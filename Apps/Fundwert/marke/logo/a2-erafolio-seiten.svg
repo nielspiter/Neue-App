@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024"
+     viewBox="0 0 1024 1024">
+  <title>Erafolio – Fundstück zwischen zwei Seiten</title>
+
+  <rect width="1024" height="1024" fill="#392269"/>
+
+  <path fill="#FFD447"
+        d="M128 222
+           Q318 204 486 286
+           V842
+           Q326 764 128 780
+           Z"/>
+
+  <path fill="#FFD447"
+        d="M896 222
+           Q706 204 538 286
+           V842
+           Q698 764 896 780
+           Z"/>
+
+  <path fill="#392269"
+        d="M380 344
+           H644
+           V402
+           H598
+           C598 467 710 477 710 576
+           C710 648 645 685 590 700
+           L614 750
+           H410
+           L434 700
+           C379 685 314 648 314 576
+           C314 477 426 467 426 402
+           H380
+           Z"/>
+</svg>

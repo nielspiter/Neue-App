@@ -1,4 +1,4 @@
-/* Fundwert */
+/* Estimaro */
 "tab.discover" = "Discover";
 "tab.collection" = "Collection";
 "tab.flea" = "Flea market";
@@ -26,7 +26,7 @@
 "flea.scan.tip.2" = "If allowed: turn it over briefly and photograph the mark.";
 "flea.scan.extra.hint" = "Optional, but often decisive for the value.";
 "q.welcome.title" = "What is your find worth?";
-"q.welcome.sub" = "Fundwert assesses antiques and art from a photo.";
+"q.welcome.sub" = "Estimaro assesses antiques and art from a photo.";
 "q.welcome.b1" = "Estimate period and style, read marks and signatures: what it is or what it resembles";
 "q.welcome.b2" = "Rough value range and an honest hint when an appraiser is worth it";
 "q.welcome.b3" = "See instantly at the flea market whether the price is right";
@@ -98,7 +98,7 @@
 "result.advice" = "Advice";
 "result.channel" = "Best route";
 "result.search" = "See comparable sold pieces";
-"result.disclaimer" = "AI assessment from photos, no authenticity check and not an appraisal. Fundwert is independent and not affiliated with any auction house.";
+"result.disclaimer" = "AI assessment from photos, no authenticity check and not an appraisal. Estimaro is independent and not affiliated with any auction house.";
 "result.save" = "Add to collection";
 "result.open" = "Check the details";
 "appraisal.title" = "An appraiser is worth it";
@@ -230,7 +230,7 @@
 "dossier.checked" = "Checked by owner:";
 "dossier.notes" = "Notes";
 "dossier.estimate" = "Rough estimate from photos: %@";
-"dossier.footer" = "Made with Fundwert. Assessment from photos, no authenticity check, please examine the original.";
+"dossier.footer" = "Made with Estimaro. Assessment from photos, no authenticity check, please examine the original.";
 "paywall.headline" = "Assess more pieces";
 "paywall.sub" = "With a subscription up to 10 assessments a day and 100 a month, questions about a piece included. Collection, details checklist, inventory, guides and backup always stay free.";
 "paywall.b.scans" = "Assessments of antiques, art and furniture, also at the flea market";
@@ -253,9 +253,9 @@
 "badge.centuries_3.d" = "Objects from three centuries.";
 "badge.treasure" = "Treasure";
 "badge.treasure.d" = "An object with an estimated value over 500.";
-"profile.app" = "Fundwert";
+"profile.app" = "Estimaro";
 "profile.redo" = "Answer the questions again";
-"profile.independent" = "Fundwert is independent and not affiliated with auction houses, dealers or marketplaces. All values are estimates, not appraisals.";
+"profile.independent" = "Estimaro is independent and not affiliated with auction houses, dealers or marketplaces. All values are estimates, not appraisals.";
 "sample.1" = "Lidded vase in 18th-century style, porcelain with gilding";
 "sample.1.p" = "around 1880 to 1900";
 "sample.2" = "Bentwood chair with cane seat";
@@ -279,7 +279,7 @@
 "value.dealer" = "Dealers and auctions";
 "value.dealer.hint" = "Asking prices and estimates from dealers and auction houses, also estimated. Asking prices are not selling prices: what you get yourself is usually lower.";
 "refine.title" = "What you know";
-"refine.lead" = "Read a mark, measured it or know where it comes from? Add it. Fundwert re-assesses the object with your details and the saved photos.";
+"refine.lead" = "Read a mark, measured it or know where it comes from? Add it. Estimaro re-assesses the object with your details and the saved photos.";
 "refine.mark" = "Mark, stamp or signature";
 "refine.mark.placeholder" = "e.g. crossed swords, blue, under the glaze";
 "refine.material" = "Material";
@@ -297,7 +297,7 @@
 "refine.card.body" = "Add mark, material, size or provenance and get a new assessment.";
 "refine.card.done" = "Your details: %@";
 "dossier.ownerFacts" = "Owner's details";
-"inventory.title" = "Fundwert inventory, as of %@";
+"inventory.title" = "Estimaro inventory, as of %@";
 "inventory.appraised" = "Appraised value: %@";
 "inventory.estimated" = "Estimated (AI, from photos): %@";
 "inventory.paid" = "Paid: %@";
@@ -328,11 +328,11 @@
 "core.consent.send.title" = "The photos of your piece go to %@";
 "core.consent.send.detail" = "Only so the AI can assess mark, period and value. The transfer is encrypted via our relay service at Cloudflare, without location or camera data, together with your answer about your situation (e.g. inheritance or flea market). We do not store the photos or use them for training. The AI service may retain requests briefly.";
 "core.consent.local.title" = "Your collection stays with you";
-"core.consent.local.detail" = "Fundwert saves your collection, evidence photos, notes and appraisal values only on this iPhone. There is no account.";
+"core.consent.local.detail" = "Estimaro saves your collection, evidence photos, notes and appraisal values only on this iPhone. There is no account.";
 "core.consent.control.title" = "You can withdraw anytime";
 "core.consent.agree" = "Got it, photograph the piece";
 "core.capture.private" = "The photos go to the AI service only for the assessment. We do not store them or use them for training; the service may retain requests briefly. Your collection stays on your iPhone.";
-"core.onboarding.price" = "%1$d assessments are free. After that Fundwert costs %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
+"core.onboarding.price" = "%1$d assessments are free. After that Estimaro costs %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "core.onboarding.price.free" = "%d assessments are free. You see the subscription price before anything is charged.";
 "result.refine" = "Know more? Add mark, material or size";
 "acq.title" = "Acquisition";
@@ -683,7 +683,7 @@
 "mw.tab.profile" = "Profile";
 "collection.furniture" = "Furniture";
 "furniture.scan" = "Assess a piece of furniture";
-"furniture.lead" = "For furniture Fundwert also works out: leave as is, refresh or restore, what it costs and what is left. All values are estimated ranges.";
+"furniture.lead" = "For furniture Estimaro also works out: leave as is, refresh or restore, what it costs and what is left. All values are estimated ranges.";
 "furniture.guide" = "Furniture clue guide";
 "home.mode.furniture" = "Furniture: keep, refresh or sell?";
 "home.mode.furniture.d" = "Photograph label, joints and damage, plus the numbers for refreshing it.";
@@ -716,9 +716,9 @@
 "backup.ready" = "Backup is ready";
 "backup.ready.body" = "The file contains %d objects with photos, evidence photos, notes and appraisals. Save it to Files or iCloud Drive, or send it to yourself.";
 "backup.save" = "Save file";
-"backup.hint" = "Fundwert does not upload the backup anywhere. It contains finds and furniture. Restore it from the menu at the top right of the collection.";
+"backup.hint" = "Estimaro does not upload the backup anywhere. It contains finds and furniture. Restore it from the menu at the top right of the collection.";
 "backup.restored" = "%d objects restored from the backup. Existing objects were not duplicated.";
-"backup.failed" = "The backup could not be read or written. Is it a Fundwert backup?";
+"backup.failed" = "The backup could not be read or written. Is it a Estimaro backup?";
 "mw.result.wood" = "Wood";
 "paywall.b.ask" = "Questions about a piece and re-assessing with your details";
 "paywall.free.whileScans" = "while free ones last";
@@ -830,13 +830,13 @@
 "export.source.undetermined" = "Not identified yet";
 "export.source.unclear" = "AI estimate, uncertain";
 "export.source.estimate" = "AI estimate from photos";
-"export.pdf.piece.file" = "Fundwert %@";
-"export.pdf.collection.file" = "Fundwert collection";
+"export.pdf.piece.file" = "Estimaro %@";
+"export.pdf.collection.file" = "Estimaro collection";
 "export.pdf.piece.title" = "Report on the object · %@";
 "export.pdf.collection.title" = "My collection";
 "export.pdf.identification" = "Identification";
 "export.pdf.notes" = "Notes";
-"export.pdf.footer" = "Created with Fundwert. Values are rough estimates from photos or your own entries, not an appraisal and no proof of authenticity.";
+"export.pdf.footer" = "Created with Estimaro. Values are rough estimates from photos or your own entries, not an appraisal and no proof of authenticity.";
 "export.pdf" = "Report as PDF";
 "export.pdf.collection" = "Collection as PDF";
 "export.csv" = "As spreadsheet (CSV)";

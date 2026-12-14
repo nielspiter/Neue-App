@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024"
+     viewBox="0 0 1024 1024">
+  <title>Vitrino – Der ausgestellte Stuhl</title>
+
+  <rect width="1024" height="1024" fill="#1F3A93"/>
+
+  <path fill="#F4F1E8"
+        d="M182 848
+           V468
+           A330 330 0 0 1 842 468
+           V848
+           Z"/>
+
+  <path fill="#14171C" fill-rule="evenodd"
+        d="M322 350
+           Q512 238 702 350
+           L668 570
+           H356
+           Z
+
+           M410 393
+           Q512 341 614 393
+           L596 504
+           H428
+           Z"/>
+
+  <path fill="#14171C"
+        d="M350 594
+           H439
+           L392 762
+           H308
+           Z"/>
+
+  <path fill="#14171C"
+        d="M585 594
+           H674
+           L716 762
+           H632
+           Z"/>
+
+  <path fill="#D0312D"
+        d="M298 541
+           H726
+           V622
+           H298
+           Z"/>
+</svg>

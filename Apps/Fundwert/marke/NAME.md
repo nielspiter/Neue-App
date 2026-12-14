@@ -33,6 +33,25 @@ Platz 1 **Valoro** · Platz 2 **Provena** · Platz 3 **Antiqo**.
   Markenzeichen der App (Astra Runde 1: „gute, unmittelbar produktbezogene Signatur“), passt zu Valoro (Wert).
 - c3-karte.svg: Vasen-Silhouette auf Karteikarte vor Tintenblau; klar, aber Vase als Antiquitäten-Klischee.
 
-## Astra
+## Astra Runde 1 (14.12.2026, `astra-runde1.md`)
+Astra-Namen: Estimaro 17, Erafolio 16, Vitrino 16, Valuma, Artempo, Rarivo, Lotivo, Reperto; Symbole a1 messendes E, a2 Seiten mit ausgesparter Vase, a3 Stuhl in Vitrine (`logo/a*.svg`).
+Astra-Gesamtrangliste über alle 16: 1 Estimaro 17, 2 Valoro 17, 3 Erafolio 16; Wert-Lineal (unser c2) „beste Idee des anderen Teams“, Stempel abgelehnt.
+
+## Claude blind über alle 16 (A B C D)
+| Name | A | B | C | D | Summe | Anmerkung |
+|---|---|---|---|---|---|---|
+| **Estimaro** | 4 | 5 | 5 | 4 | **18** | „estim-“ in allen 8 Sprachen (estimate, estimer, estimar, stimare, estimeren, estymacja) = genau unsere Aussage „Schätzung, kein Gutachten“ |
+| Valoro | 5 | 4 | 3 | 5 | 17 | Valora (große Schweizer Handelsgruppe) und viele Valor-Finanzmarken → C runter |
+| Erafolio | 4 | 3 | 5 | 4 | 16 | schön, aber sagt den Wert nicht |
+| Vitrino | 4 | 3 | 4 | 5 | 16 | Vitrina-Firmen |
+| Provena | 4 | 3 | 4 | 5 | 16 | |
+| übrige | ≤ 15 | | | | | |
+
+## Ergebnis (übernommen ohne Rückfrage, SOLL.md 19:40 Nr. 4)
+**Name: Estimaro** – beide Listen Platz 1 (Astra: Gleichstand mit Valoro, Entscheid nach C; Claude: 18 vor 17). Keine Runde 2 nötig.
+**Markenidee:** „Estimaro macht aus einem unsicheren Fund eine nachvollziehbare Einschätzung – was es ist, was es wert sein kann und wie sicher das ist.“
+**Symbol:** messendes E (Astra a1), dessen Mittelbalken das Wert-Lineal mit Standpreis-Kerbe ist; nach Projektstandard Design (23:25) monochrom auf Weiß: `logo/e1-estimaro-mono.svg` (+ `-dunkel`), Vorschau `logo/vorschau-estimaro.png`.
+**Grundstil:** Inventarkarte und Scherenschnitt sind durch den Projektstandard Design 23:25 überholt (Papier, Stempel, Mono, Rahmen verboten). Neu: „Estimaro Galerie“ – Weiß/kühles Grau, feine Karten, SF Pro, Akzent Schwarz/Monochrom (in v2 noch frei), Markenzeichen Wert-Lineal + messendes E.
+Reserve: Valoro, dann Erafolio. Markenprüfung (DPMA/EUIPO/USPTO, App Store) als Hürde vor Veröffentlichung.
 Auftrag cznay1 `docs/qualitaet/gegenlesen/eingabe/name-fundwert-auftrag.md`, Zeile `frage-name-fundwert-1`. Danach gemeinsame blinde Bewertung, bis 3 Runden,
 Ergebnis ohne Rückfrage übernehmen (SOLL.md 19:40 Nr. 4). Bis dahin bleibt „Fundwert“ als Arbeitsname in der App.

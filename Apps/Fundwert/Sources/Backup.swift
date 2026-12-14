@@ -102,7 +102,7 @@ enum Backup {
     /// Schreibt die Sicherung in eine Datei zum Teilen oder Ablegen.
     static func write(_ finds: [Find], pieces: [Piece] = [], now: Date = .now) throws -> URL {
         let day = now.formatted(.iso8601.year().month().day())
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Fundwert-Sicherung-\(day).json")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Estimaro-Sicherung-\(day).json")
         try encode(finds, pieces: pieces, now: now).write(to: url, options: .atomic)
         return url
     }

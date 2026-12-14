@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024"
+     viewBox="0 0 1024 1024">
+  <title>Estimaro – Das messende E</title>
+
+  <rect width="1024" height="1024" fill="#14171C"/>
+
+  <path fill="#E8ECEE"
+        d="M214 196
+           H750
+           V330
+           H354
+           V694
+           H750
+           V828
+           H214
+           Z"/>
+
+  <path fill="#D0312D"
+        d="M354 434
+           H538
+           L608 518
+           L678 434
+           H832
+           V590
+           H354
+           Z"/>
+</svg>

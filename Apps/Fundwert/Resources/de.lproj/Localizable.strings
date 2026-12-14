@@ -1,4 +1,4 @@
-/* Fundwert */
+/* Estimaro */
 "tab.discover" = "Entdecken";
 "tab.collection" = "Sammlung";
 "tab.flea" = "Flohmarkt";
@@ -26,7 +26,7 @@
 "flea.scan.tip.2" = "Wenn du darfst: kurz umdrehen und die Marke fotografieren.";
 "flea.scan.extra.hint" = "Optional, aber oft entscheidend für den Wert.";
 "q.welcome.title" = "Was ist dein Fundstück wert?";
-"q.welcome.sub" = "Fundwert schätzt Antiquitäten und Kunst nach einem Foto ein.";
+"q.welcome.sub" = "Estimaro schätzt Antiquitäten und Kunst nach einem Foto ein.";
 "q.welcome.b1" = "Zeit und Stil einschätzen, Marken und Signaturen lesen: was es ist oder wem es ähnelt";
 "q.welcome.b2" = "Grobe Wertspanne und ehrlicher Hinweis, wann ein Gutachter lohnt";
 "q.welcome.b3" = "Am Flohmarkt sofort sehen, ob der Preis stimmt";
@@ -98,7 +98,7 @@
 "result.advice" = "Rat";
 "result.channel" = "Bester Weg";
 "result.search" = "Verkaufte Vergleichsstücke ansehen";
-"result.disclaimer" = "Einschätzung nach Foto durch eine KI, keine Echtheitsprüfung und kein Gutachten. Fundwert ist unabhängig und mit keinem Auktionshaus verbunden.";
+"result.disclaimer" = "Einschätzung nach Foto durch eine KI, keine Echtheitsprüfung und kein Gutachten. Estimaro ist unabhängig und mit keinem Auktionshaus verbunden.";
 "result.save" = "In die Sammlung aufnehmen";
 "result.open" = "Merkmale prüfen";
 "appraisal.title" = "Ein Gutachter lohnt sich";
@@ -230,7 +230,7 @@
 "dossier.checked" = "Selbst geprüft:";
 "dossier.notes" = "Notizen";
 "dossier.estimate" = "Grobe Schätzung nach Fotos: %@";
-"dossier.footer" = "Erstellt mit Fundwert. Einschätzung nach Foto, keine Echtheitsprüfung, bitte am Original prüfen.";
+"dossier.footer" = "Erstellt mit Estimaro. Einschätzung nach Foto, keine Echtheitsprüfung, bitte am Original prüfen.";
 "paywall.headline" = "Mehr Stücke einschätzen";
 "paywall.sub" = "Mit Abo bis zu 10 Einschätzungen am Tag und 100 im Monat, Fragen zum Stück eingeschlossen. Sammlung, Merkmal-Checkliste, Bestandsliste, Leitfäden und Sicherung bleiben immer gratis.";
 "paywall.b.scans" = "Einschätzungen von Antiquitäten, Kunst und Möbeln, auch am Flohmarkt";
@@ -253,9 +253,9 @@
 "badge.centuries_3.d" = "Stücke aus drei Jahrhunderten.";
 "badge.treasure" = "Schatzfund";
 "badge.treasure.d" = "Ein Stück mit über 500 € geschätztem Wert.";
-"profile.app" = "Fundwert";
+"profile.app" = "Estimaro";
 "profile.redo" = "Fragen neu beantworten";
-"profile.independent" = "Fundwert ist unabhängig und nicht mit Auktionshäusern, Händlern oder Marktplätzen verbunden. Alle Werte sind Schätzungen, keine Gutachten.";
+"profile.independent" = "Estimaro ist unabhängig und nicht mit Auktionshäusern, Händlern oder Marktplätzen verbunden. Alle Werte sind Schätzungen, keine Gutachten.";
 "sample.1" = "Deckelvase im Stil des 18. Jahrhunderts, Porzellan mit Gold";
 "sample.1.p" = "um 1880 bis 1900";
 "sample.2" = "Bugholzstuhl mit Rohrgeflecht";
@@ -279,7 +279,7 @@
 "value.dealer" = "Händler und Auktion";
 "value.dealer.hint" = "Angebots- und Schätzpreise von Händlern und Auktionshäusern, ebenfalls geschätzt. Angebotspreise sind keine Verkaufspreise: Was du selbst bekommst, liegt meist darunter.";
 "refine.title" = "Eigenes Wissen";
-"refine.lead" = "Du hast eine Marke gelesen, nachgemessen oder kennst die Herkunft? Trag es ein. Fundwert schätzt das Stück mit deinen Angaben und den gespeicherten Fotos neu ein.";
+"refine.lead" = "Du hast eine Marke gelesen, nachgemessen oder kennst die Herkunft? Trag es ein. Estimaro schätzt das Stück mit deinen Angaben und den gespeicherten Fotos neu ein.";
 "refine.mark" = "Marke, Stempel oder Signatur";
 "refine.mark.placeholder" = "z. B. gekreuzte Schwerter, blau, unter der Glasur";
 "refine.material" = "Material";
@@ -297,7 +297,7 @@
 "refine.card.body" = "Marke, Material, Maße oder Herkunft eintragen und neu einschätzen lassen.";
 "refine.card.done" = "Deine Angaben: %@";
 "dossier.ownerFacts" = "Angaben des Besitzers";
-"inventory.title" = "Bestandsliste Fundwert, Stand %@";
+"inventory.title" = "Bestandsliste Estimaro, Stand %@";
 "inventory.appraised" = "Wert laut Gutachten: %@";
 "inventory.estimated" = "Geschätzt (KI, aus Fotos): %@";
 "inventory.paid" = "Bezahlt: %@";
@@ -328,11 +328,11 @@
 "core.consent.send.title" = "Die Fotos deines Stücks gehen an %@";
 "core.consent.send.detail" = "Nur damit die KI Marke, Zeit und Wert einschätzen kann. Die Übertragung läuft verschlüsselt über unseren Vermittlungs-Dienst bei Cloudflare, ohne Standort- und Kameradaten, mit deiner Antwort zur Lage (z. B. Erbe oder Flohmarkt). Wir speichern die Fotos nicht und nutzen sie nicht zum Training. Der KI-Dienst kann Anfragen kurz vorhalten.";
 "core.consent.local.title" = "Deine Sammlung bleibt bei dir";
-"core.consent.local.detail" = "Deine Sammlung, Belegfotos, Notizen und Gutachten-Werte speichert Fundwert nur auf diesem iPhone. Ein Konto gibt es nicht.";
+"core.consent.local.detail" = "Deine Sammlung, Belegfotos, Notizen und Gutachten-Werte speichert Estimaro nur auf diesem iPhone. Ein Konto gibt es nicht.";
 "core.consent.control.title" = "Jederzeit widerrufbar";
 "core.consent.agree" = "Verstanden, Stück fotografieren";
 "core.capture.private" = "Die Fotos gehen nur zur Einschätzung an den KI-Dienst. Wir speichern sie nicht und nutzen sie nicht zum Training; der Dienst kann Anfragen kurz vorhalten. Deine Sammlung bleibt auf dem iPhone.";
-"core.onboarding.price" = "%1$d Einschätzungen sind gratis. Danach kostet Fundwert %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
+"core.onboarding.price" = "%1$d Einschätzungen sind gratis. Danach kostet Estimaro %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "core.onboarding.price.free" = "%d Einschätzungen sind gratis. Den Abo-Preis siehst du, bevor etwas abgebucht wird.";
 "result.refine" = "Du weißt mehr? Marke, Material oder Maße ergänzen";
 "acq.title" = "Erwerb";
@@ -683,7 +683,7 @@
 "mw.tab.profile" = "Profil";
 "collection.furniture" = "Möbel";
 "furniture.scan" = "Möbelstück einschätzen";
-"furniture.lead" = "Für Möbel rechnet Fundwert zusätzlich: so lassen, auffrischen oder restaurieren, was kostet das und was bleibt übrig. Alle Werte sind geschätzte Spannen.";
+"furniture.lead" = "Für Möbel rechnet Estimaro zusätzlich: so lassen, auffrischen oder restaurieren, was kostet das und was bleibt übrig. Alle Werte sind geschätzte Spannen.";
 "furniture.guide" = "Merkmal-Fibel für Möbel";
 "home.mode.furniture" = "Möbel: behalten, herrichten oder verkaufen?";
 "home.mode.furniture.d" = "Mit Etikett, Verbindungen und Schäden fotografieren, dazu die Rechnung fürs Herrichten.";
@@ -716,9 +716,9 @@
 "backup.ready" = "Sicherung ist fertig";
 "backup.ready.body" = "Die Datei enthält %d Fundstücke mit Fotos, Belegfotos, Notizen und Gutachten. Leg sie in „Dateien“ oder iCloud Drive ab oder schick sie dir selbst.";
 "backup.save" = "Datei sichern";
-"backup.hint" = "Fundwert lädt die Sicherung nirgends hoch. Sie enthält Fundstücke und Möbel. Einspielen über das Menü oben rechts in der Sammlung.";
+"backup.hint" = "Estimaro lädt die Sicherung nirgends hoch. Sie enthält Fundstücke und Möbel. Einspielen über das Menü oben rechts in der Sammlung.";
 "backup.restored" = "%d Stücke aus der Sicherung übernommen. Vorhandene Stücke wurden nicht doppelt angelegt.";
-"backup.failed" = "Die Sicherung konnte nicht gelesen oder geschrieben werden. Ist es eine Fundwert-Sicherung?";
+"backup.failed" = "Die Sicherung konnte nicht gelesen oder geschrieben werden. Ist es eine Estimaro-Sicherung?";
 "mw.result.wood" = "Holz";
 "paywall.b.ask" = "Fragen zum Stück und neu einschätzen mit deinen Angaben";
 "paywall.free.whileScans" = "solange Gratis übrig";
@@ -830,13 +830,13 @@
 "export.source.undetermined" = "Noch nicht bestimmt";
 "export.source.unclear" = "KI-Schätzung, unsicher";
 "export.source.estimate" = "KI-Schätzung aus Fotos";
-"export.pdf.piece.file" = "Fundwert %@";
-"export.pdf.collection.file" = "Fundwert Sammlung";
+"export.pdf.piece.file" = "Estimaro %@";
+"export.pdf.collection.file" = "Estimaro Sammlung";
 "export.pdf.piece.title" = "Bericht zum Stück · %@";
 "export.pdf.collection.title" = "Meine Sammlung";
 "export.pdf.identification" = "Bestimmung";
 "export.pdf.notes" = "Notizen";
-"export.pdf.footer" = "Erstellt mit Fundwert. Werte sind grobe Schätzungen aus Fotos oder eigene Angaben, kein Gutachten und kein Echtheitsnachweis.";
+"export.pdf.footer" = "Erstellt mit Estimaro. Werte sind grobe Schätzungen aus Fotos oder eigene Angaben, kein Gutachten und kein Echtheitsnachweis.";
 "export.pdf" = "Bericht als PDF";
 "export.pdf.collection" = "Sammlung als PDF";
 "export.csv" = "Als Tabelle (CSV)";

@@ -1,4 +1,16 @@
-# Soll-Konzept: Fundwert
+# Soll-Konzept: Estimaro (Arbeitsname bis 14.12.2026: Fundwert)
+
+## Marke und Gestaltung (SOLL.md 19:40/19:50, Projektstandard Design 23:25; gilt vor allen älteren Stil-Nachträgen unten)
+1. **Name: Estimaro** – international, in allen 8 Sprachen sprechbar, „estim-“ = schätzen (estimate, estimer, estimar, stimare, estymacja). Gewählt von Claude + Astra
+   (beide Platz 1, `marke/NAME.md`). Untertitel im App Store je Sprache übersetzt, Name gleich. Markenprüfung EU/USA + App-Store-Name: Hürde vor Veröffentlichung.
+2. **Markenidee:** „Estimaro macht aus einem unsicheren Fund eine nachvollziehbare Einschätzung – was es ist, was es wert sein kann und wie sicher das ist.“
+3. **Symbol:** messendes E – der Mittelbalken ist das Wert-Lineal mit Standpreis-Kerbe; Schwarz auf Weiß (`marke/logo/e1-estimaro-mono.svg`).
+4. **Grundstil „Galerie“** (Projektstandard Design): Hintergrund #F6F7F9 / Karten #FFFFFF mit feiner Linie #ECEDF0, Radius 20, SF Pro (Zahlen SF Pro Rounded),
+   Akzent Schwarz/Monochrom #111114, Nebentext #6B7280, Pillen-Knöpfe, viel Weißraum. Markenzeichen: Wert-Lineal (Spanne als schwarzes Band auf heller Skala,
+   Standpreis als Dreieck) und das messende E. Verboten: Papier, Stempel, Mono-Etiketten, Serifen, dicke Rahmen, Beige/Rot/Ocker.
+5. **Mehrsprachig:** 8 Sprachen, Sprachumschalter im Profil (vorhanden).
+6. Ältere Stil-Nachträge (Inventarkarte, Ochsenblut) unten sind überholt und bleiben nur als Verlauf stehen.
+
 
 ## Nachtrag 14.12.2026 (Konto 2): Eigenes Aussehen „Inventarkarte“ und Kein KI-Look (gilt vor dem Leitbild-Soll beim Aussehen)
 

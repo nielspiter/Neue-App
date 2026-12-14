@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Grundstil „Inventarkarte“ (SOLL.md Nachtrag, Platz 1 der Entwurfsrunde 2): Papier, Tinte, Stempelrot, Tintenblau.
-/// Alle Stil-Werte stehen hier zentral, damit ein späterer Wechsel des Grundstils nur diese Datei betrifft.
+/// Grundstil „Estimaro Galerie“ nach Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026 23:25):
+/// Weiß und kühles Hellgrau, feine Karten mit großem Radius, SF Pro, Akzent Schwarz/Monochrom.
+/// Alle Stil-Werte stehen hier zentral (Namen aus dem früheren Grundstil „Inventarkarte“ beibehalten, damit ein Wechsel nur diese Datei betrifft).
 enum Inv {
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -10,51 +11,75 @@ enum Inv {
         })
     }
 
-    /// Hintergrund der Bildschirme (Papier).
-    static let paper = dynamic(0xE8ECEE, 0x12161B)
-    /// Fläche einer Karteikarte.
-    static let card = dynamic(0xF7F9FA, 0x1A1F26)
-    /// Schrift und Rahmen.
-    static let ink = dynamic(0x14171C, 0xE6EAEE)
-    /// Feine Linien und Teilstriche.
-    static let line = dynamic(0xA9B3BC, 0x3A434E)
-    /// Stempelrot: Werte und Stempel.
-    static let stamp = dynamic(0xD0312D, 0xFF6B66)
-    /// Tintenblau: zweite Akzentfarbe (Hinweise, Marken).
-    static let blue = dynamic(0x1F3A93, 0x8FA6F0)
+    /// Hintergrund der Bildschirme: kühles Hellgrau.
+    static let paper = dynamic(0xF6F7F9, 0x0B0B0F)
+    /// Fläche einer Karte.
+    static let card = dynamic(0xFFFFFF, 0x16171C)
+    /// Schrift, Hauptknopf.
+    static let ink = dynamic(0x111114, 0xF4F4F6)
+    /// Feine Linien.
+    static let line = dynamic(0xECEDF0, 0x2A2B31)
+    /// Akzent (Werte, Wert-Band): Monochrom.
+    static let stamp = dynamic(0x111114, 0xF4F4F6)
+    /// Zweitfarbe: Nebentext und Hinweise.
+    static let blue = dynamic(0x6B7280, 0x9CA3AF)
+    /// Helle Tönung für Pillen und Skala.
+    static let tint = dynamic(0xF1F1F3, 0x232429)
+    /// Eckenradius der Karten.
+    static let radius: CGFloat = 20
 }
 
-/// Schriften des Grundstils: Archivo für Überschriften und Text, IBM Plex Mono für Nummern, Werte und Feldnamen.
-/// Beide unter SIL Open Font License (Texte in Resources/Fonts). Fehlt eine Schrift, nimmt iOS die Systemschrift.
+/// Schriften: iOS-Systemschrift (SF Pro), Zahlen in SF Pro Rounded mit gleich breiten Ziffern.
+/// Größen wachsen mit der Textgröße des iPhones.
 enum InvFont {
+    private static func scaled(_ size: CGFloat, _ style: Font.TextStyle) -> CGFloat {
+        let ui: UIFont.TextStyle
+        switch style {
+        case .largeTitle: ui = .largeTitle
+        case .title: ui = .title1
+        case .title2: ui = .title2
+        case .title3: ui = .title3
+        case .headline: ui = .headline
+        case .subheadline: ui = .subheadline
+        case .callout: ui = .callout
+        case .footnote: ui = .footnote
+        case .caption: ui = .caption1
+        case .caption2: ui = .caption2
+        default: ui = .body
+        }
+        return UIFontMetrics(forTextStyle: ui).scaledValue(for: size)
+    }
+
     static func head(_ size: CGFloat, relativeTo style: Font.TextStyle = .title2) -> Font {
-        Font.custom("Archivo", size: size, relativeTo: style).weight(.heavy)
+        .system(size: scaled(size, style), weight: .semibold)
     }
 
     static func text(_ size: CGFloat, relativeTo style: Font.TextStyle = .body, weight: Font.Weight = .regular) -> Font {
-        Font.custom("Archivo", size: size, relativeTo: style).weight(weight)
+        .system(size: scaled(size, style), weight: weight)
     }
 
     static func mono(_ size: CGFloat, relativeTo style: Font.TextStyle = .footnote, bold: Bool = false) -> Font {
-        Font.custom(bold ? "IBMPlexMono-SemiBold" : "IBMPlexMono-Regular", size: size, relativeTo: style)
+        .system(size: scaled(size, style), weight: bold ? .semibold : .regular, design: .rounded).monospacedDigit()
     }
 }
 
-/// Markenzeichen 1: schräger Stempel mit Rahmen (z. B. „geschätzt“, „geprüft“).
+/// Feine Form für Karten (Radius aus `Inv.radius`).
+extension Shape where Self == RoundedRectangle {
+    static var invCard: RoundedRectangle { RoundedRectangle(cornerRadius: Inv.radius, style: .continuous) }
+}
+
+/// Kennzeichnung „Schätzung“ als leichte Pille (früher schräger Stempel; Stempel sind im Projektstandard verboten).
 struct Stempel: View {
     let text: String
-    var color: Color = Inv.stamp
-    var angle: Double = -6
+    var color: Color = Inv.ink
 
     var body: some View {
-        Text(text.uppercased())
-            .font(InvFont.mono(11, bold: true))
-            .tracking(0.9)
+        Text(text)
+            .font(InvFont.text(12, relativeTo: .caption, weight: .semibold))
             .foregroundStyle(color)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .overlay(Rectangle().strokeBorder(color, lineWidth: 2))
-            .rotationEffect(.degrees(angle))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Inv.tint, in: Capsule())
             .accessibilityLabel(text)
     }
 }
@@ -84,17 +109,17 @@ struct WertLineal: View {
                 var axis = Path()
                 axis.move(to: CGPoint(x: left, y: base))
                 axis.addLine(to: CGPoint(x: right, y: base))
-                context.stroke(axis, with: .color(Inv.ink), lineWidth: 1)
+                context.stroke(axis, with: .color(Inv.line), lineWidth: 2)
                 // Teilstriche: 10 kleine, die Mitte und die Enden lang (Astra: weniger Striche, ruhiger).
                 for i in 0...10 {
                     let tx = left + CGFloat(i) / 10 * (right - left)
                     var tick = Path()
                     tick.move(to: CGPoint(x: tx, y: base))
                     tick.addLine(to: CGPoint(x: tx, y: base + (i % 5 == 0 ? 8 : 4)))
-                    context.stroke(tick, with: .color(Inv.ink), lineWidth: 1)
+                    context.stroke(tick, with: .color(Inv.blue.opacity(0.5)), lineWidth: 1)
                 }
                 let band = CGRect(x: x(value.low), y: base - 12, width: max(x(value.high) - x(value.low), 3), height: 12)
-                context.fill(Path(band), with: .color(Inv.stamp))
+                context.fill(Path(roundedRect: band, cornerRadius: 6), with: .color(Inv.stamp))
                 if asking > 0 {
                     let ax = x(asking)
                     var tri = Path()
@@ -143,29 +168,28 @@ struct RegisterTabs: View {
     let tabs: [(id: String, title: String)]
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 4) {
-            ForEach(tabs.indices, id: \.self) { index in
-                let tab = tabs[index]
-                let selected = tab.id == selection
-                Button { selection = tab.id } label: {
-                    Text(tab.title)
-                        .font(InvFont.mono(12, relativeTo: .subheadline, bold: selected))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .foregroundStyle(selected ? Inv.ink : Color.secondary)
-                        .padding(.horizontal, 10)
-                        .frame(maxWidth: .infinity, minHeight: selected ? 44 : 38)
-                        .background(selected ? Inv.card : Inv.paper)
-                        .overlay(alignment: .top) { Rectangle().fill(selected ? Inv.stamp : Inv.line).frame(height: selected ? 3 : 1) }
-                        .overlay(alignment: .leading) { Rectangle().fill(Inv.line).frame(width: 1) }
-                        .overlay(alignment: .trailing) { Rectangle().fill(Inv.line).frame(width: 1) }
-                        .contentShape(Rectangle())
+        // Leichte Pillen statt Karteireiter (Projektstandard Design).
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(tabs.indices, id: \.self) { index in
+                    let tab = tabs[index]
+                    let selected = tab.id == selection
+                    Button { selection = tab.id } label: {
+                        Text(tab.title)
+                            .font(InvFont.text(15, relativeTo: .subheadline, weight: selected ? .semibold : .regular))
+                            .lineLimit(1)
+                            .foregroundStyle(selected ? Inv.card : Inv.ink)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 40)
+                            .background(selected ? Inv.ink : Inv.tint, in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
             }
+            .padding(.vertical, 2)
         }
-        .overlay(alignment: .bottom) { Rectangle().fill(Inv.ink).frame(height: 1) }
     }
 }
 
@@ -211,9 +235,9 @@ struct DreiMaerkte: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(.horizontal, 12)
-        .background(Inv.card)
-        .overlay(Rectangle().strokeBorder(Inv.ink, lineWidth: 1))
+        .padding(.horizontal, 16)
+        .background(Inv.card, in: RoundedRectangle.invCard)
+        .overlay(RoundedRectangle.invCard.strokeBorder(Inv.line, lineWidth: 1))
     }
 }
 
@@ -270,6 +294,6 @@ struct InvAbschnitt<Content: View>: View {
                     .padding(.bottom, 14)
             }
         }
-        .overlay(alignment: .top) { Rectangle().fill(Inv.ink).frame(height: 1) }
+        .overlay(alignment: .top) { Rectangle().fill(Inv.line).frame(height: 1) }
     }
 }

@@ -1,4 +1,4 @@
-/* Fundwert */
+/* Estimaro */
 "tab.discover" = "Ontdekken";
 "tab.collection" = "Collectie";
 "tab.flea" = "Rommelmarkt";
@@ -26,7 +26,7 @@
 "flea.scan.tip.2" = "Als het mag: draai het even om en fotografeer het merkteken.";
 "flea.scan.extra.hint" = "Optioneel, maar vaak doorslaggevend voor de waarde.";
 "q.welcome.title" = "Wat is je vondst waard?";
-"q.welcome.sub" = "Fundwert beoordeelt antiek en kunst aan de hand van een foto.";
+"q.welcome.sub" = "Estimaro beoordeelt antiek en kunst aan de hand van een foto.";
 "q.welcome.b1" = "Periode en stijl schatten, merktekens en signaturen lezen: wat het is of waar het op lijkt";
 "q.welcome.b2" = "Ruwe waardebandbreedte en een eerlijke tip wanneer een taxateur de moeite waard is";
 "q.welcome.b3" = "Op de rommelmarkt meteen zien of de prijs klopt";
@@ -98,7 +98,7 @@
 "result.advice" = "Advies";
 "result.channel" = "Beste route";
 "result.search" = "Vergelijkbare verkochte stukken bekijken";
-"result.disclaimer" = "AI-beoordeling op basis van foto's, geen echtheidscontrole en geen taxatie. Fundwert is onafhankelijk en niet verbonden aan een veilinghuis.";
+"result.disclaimer" = "AI-beoordeling op basis van foto's, geen echtheidscontrole en geen taxatie. Estimaro is onafhankelijk en niet verbonden aan een veilinghuis.";
 "result.save" = "Aan collectie toevoegen";
 "result.open" = "De details controleren";
 "appraisal.title" = "Een taxateur is de moeite waard";
@@ -230,7 +230,7 @@
 "dossier.checked" = "Gecontroleerd door de eigenaar:";
 "dossier.notes" = "Notities";
 "dossier.estimate" = "Ruwe schatting op basis van foto's: %@";
-"dossier.footer" = "Gemaakt met Fundwert. Beoordeling op basis van foto's, geen echtheidscontrole, onderzoek het origineel graag zelf.";
+"dossier.footer" = "Gemaakt met Estimaro. Beoordeling op basis van foto's, geen echtheidscontrole, onderzoek het origineel graag zelf.";
 "paywall.headline" = "Meer stukken beoordelen";
 "paywall.sub" = "Met een abonnement tot 10 beoordelingen per dag en 100 per maand, inclusief vragen over een stuk. Collectie, checklist met details, inventaris, gidsen en back-up blijven altijd gratis.";
 "paywall.b.scans" = "Beoordelingen van antiek, kunst en meubels, ook op de rommelmarkt";
@@ -253,9 +253,9 @@
 "badge.centuries_3.d" = "Voorwerpen uit drie eeuwen.";
 "badge.treasure" = "Schat";
 "badge.treasure.d" = "Een voorwerp met een geschatte waarde boven 500.";
-"profile.app" = "Fundwert";
+"profile.app" = "Estimaro";
 "profile.redo" = "De vragen opnieuw beantwoorden";
-"profile.independent" = "Fundwert is onafhankelijk en niet verbonden aan veilinghuizen, handelaren of marktplaatsen. Alle waarden zijn schattingen, geen taxaties.";
+"profile.independent" = "Estimaro is onafhankelijk en niet verbonden aan veilinghuizen, handelaren of marktplaatsen. Alle waarden zijn schattingen, geen taxaties.";
 "sample.1" = "Dekselvaas in stijl van de 18e eeuw, porselein met vergulding";
 "sample.1.p" = "rond 1880 tot 1900";
 "sample.2" = "Gebogen houten stoel met rieten zitting";
@@ -279,7 +279,7 @@
 "value.dealer" = "Handelaren en veilingen";
 "value.dealer.hint" = "Vraagprijzen en schattingen van handelaren en veilinghuizen, eveneens geschat. Vraagprijzen zijn geen verkoopprijzen: wat jijzelf krijgt, is meestal lager.";
 "refine.title" = "Wat je weet";
-"refine.lead" = "Heb je een merkteken gelezen, iets opgemeten of weet je waar het vandaan komt? Voeg het toe. Fundwert beoordeelt het voorwerp opnieuw met jouw gegevens en de bewaarde foto's.";
+"refine.lead" = "Heb je een merkteken gelezen, iets opgemeten of weet je waar het vandaan komt? Voeg het toe. Estimaro beoordeelt het voorwerp opnieuw met jouw gegevens en de bewaarde foto's.";
 "refine.mark" = "Merkteken, stempel of signatuur";
 "refine.mark.placeholder" = "bijv. gekruiste zwaarden, blauw, onder het glazuur";
 "refine.material" = "Materiaal";
@@ -297,7 +297,7 @@
 "refine.card.body" = "Voeg merkteken, materiaal, afmeting of herkomst toe en krijg een nieuwe beoordeling.";
 "refine.card.done" = "Jouw gegevens: %@";
 "dossier.ownerFacts" = "Gegevens van de eigenaar";
-"inventory.title" = "Fundwert-inventaris, stand van %@";
+"inventory.title" = "Estimaro-inventaris, stand van %@";
 "inventory.appraised" = "Getaxeerde waarde: %@";
 "inventory.estimated" = "Geschat (AI, op basis van foto's): %@";
 "inventory.paid" = "Betaald: %@";
@@ -328,11 +328,11 @@
 "core.consent.send.title" = "De foto's van je stuk gaan naar %@";
 "core.consent.send.detail" = "Alleen zodat de AI merkteken, periode en waarde kan beoordelen. De overdracht is versleuteld via onze doorgeefdienst bij Cloudflare, zonder locatie- of cameragegevens, samen met je antwoord over je situatie (bijv. erfenis of rommelmarkt). Wij slaan de foto's niet op en gebruiken ze niet om te trainen. De AI-dienst kan verzoeken kort bewaren.";
 "core.consent.local.title" = "Je collectie blijft bij jou";
-"core.consent.local.detail" = "Fundwert bewaart je collectie, bewijsfoto's, notities en getaxeerde waarden alleen op deze iPhone. Er is geen account.";
+"core.consent.local.detail" = "Estimaro bewaart je collectie, bewijsfoto's, notities en getaxeerde waarden alleen op deze iPhone. Er is geen account.";
 "core.consent.control.title" = "Je kunt altijd intrekken";
 "core.consent.agree" = "Begrepen, fotografeer het stuk";
 "core.capture.private" = "De foto's gaan alleen voor de beoordeling naar de AI-dienst. Wij slaan ze niet op en gebruiken ze niet om te trainen; de dienst kan verzoeken kort bewaren. Je collectie blijft op je iPhone.";
-"core.onboarding.price" = "%1$d beoordelingen zijn gratis. Daarna kost Fundwert %2$@ per %3$@, op elk moment opzegbaar. Daarvoor wordt niets afgeschreven.";
+"core.onboarding.price" = "%1$d beoordelingen zijn gratis. Daarna kost Estimaro %2$@ per %3$@, op elk moment opzegbaar. Daarvoor wordt niets afgeschreven.";
 "core.onboarding.price.free" = "%d beoordelingen zijn gratis. Je ziet de abonnementsprijs voordat er iets wordt afgeschreven.";
 "result.refine" = "Weet je meer? Voeg merkteken, materiaal of afmeting toe";
 "acq.title" = "Aankoop";
@@ -683,7 +683,7 @@
 "mw.tab.profile" = "Profiel";
 "collection.furniture" = "Meubels";
 "furniture.scan" = "Een meubelstuk beoordelen";
-"furniture.lead" = "Bij meubels berekent Fundwert ook: laten zoals het is, opfrissen of restaureren, wat het kost en wat er overblijft. Alle waarden zijn geschatte bandbreedtes.";
+"furniture.lead" = "Bij meubels berekent Estimaro ook: laten zoals het is, opfrissen of restaureren, wat het kost en wat er overblijft. Alle waarden zijn geschatte bandbreedtes.";
 "furniture.guide" = "Aanwijzingengids voor meubels";
 "home.mode.furniture" = "Meubels: houden, opfrissen of verkopen?";
 "home.mode.furniture.d" = "Fotografeer etiket, verbindingen en schade, plus de cijfers om het op te frissen.";
@@ -716,9 +716,9 @@
 "backup.ready" = "Back-up is klaar";
 "backup.ready.body" = "Het bestand bevat %d voorwerpen met foto's, bewijsfoto's, notities en taxaties. Bewaar het in Bestanden of iCloud Drive, of stuur het naar jezelf.";
 "backup.save" = "Bestand bewaren";
-"backup.hint" = "Fundwert uploadt de back-up nergens naartoe. Hij bevat vondsten en meubels. Zet hem terug via het menu rechtsboven in de collectie.";
+"backup.hint" = "Estimaro uploadt de back-up nergens naartoe. Hij bevat vondsten en meubels. Zet hem terug via het menu rechtsboven in de collectie.";
 "backup.restored" = "%d voorwerpen teruggezet uit de back-up. Bestaande voorwerpen zijn niet dubbel toegevoegd.";
-"backup.failed" = "De back-up kon niet worden gelezen of geschreven. Is het een Fundwert-back-up?";
+"backup.failed" = "De back-up kon niet worden gelezen of geschreven. Is het een Estimaro-back-up?";
 "mw.result.wood" = "Hout";
 "paywall.b.ask" = "Vragen over een stuk en opnieuw beoordelen met je gegevens";
 "paywall.free.whileScans" = "zolang de gratis duren";
@@ -830,13 +830,13 @@
 "export.source.undetermined" = "Nog niet herkend";
 "export.source.unclear" = "AI-schatting, onzeker";
 "export.source.estimate" = "AI-schatting op basis van foto's";
-"export.pdf.piece.file" = "Fundwert %@";
-"export.pdf.collection.file" = "Fundwert-collectie";
+"export.pdf.piece.file" = "Estimaro %@";
+"export.pdf.collection.file" = "Estimaro-collectie";
 "export.pdf.piece.title" = "Rapport over het voorwerp · %@";
 "export.pdf.collection.title" = "Mijn collectie";
 "export.pdf.identification" = "Herkenning";
 "export.pdf.notes" = "Notities";
-"export.pdf.footer" = "Gemaakt met Fundwert. Waarden zijn ruwe schattingen op basis van foto's of je eigen invoer, geen taxatie en geen bewijs van echtheid.";
+"export.pdf.footer" = "Gemaakt met Estimaro. Waarden zijn ruwe schattingen op basis van foto's of je eigen invoer, geen taxatie en geen bewijs van echtheid.";
 "export.pdf" = "Rapport als pdf";
 "export.pdf.collection" = "Collectie als pdf";
 "export.csv" = "Als spreadsheet (csv)";

@@ -38,11 +38,11 @@ struct DiscoverView: View {
                                 Spacer()
                                 Image(systemName: "arrow.right").font(.subheadline.weight(.bold))
                             }
-                            .foregroundStyle(Inv.blue)
+                            .foregroundStyle(Inv.ink)
                             .padding(.vertical, 14)
                             .frame(minHeight: 48)
                             .contentShape(Rectangle())
-                            .overlay(alignment: .bottom) { Rectangle().fill(Inv.ink).frame(height: 1) }
+                            .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
                         }
                         .buttonStyle(.plain)
                     }
@@ -61,7 +61,7 @@ struct DiscoverView: View {
                         }
                         if finds.count > 3 {
                             Button(action: onCollection) {
-                                Text(T("inv.start.all", finds.count)).font(InvFont.text(15, weight: .semibold)).foregroundStyle(Inv.blue)
+                                Text(T("inv.start.all", finds.count)).font(InvFont.text(15, weight: .semibold)).foregroundStyle(Inv.ink)
                                     .frame(minHeight: 44)
                             }
                             .buttonStyle(.plain)
@@ -91,7 +91,7 @@ struct DiscoverView: View {
                 .padding(.bottom, 24)
             }
             .background(Inv.paper.ignoresSafeArea())
-            .navigationTitle("Fundwert")
+            .navigationTitle("Estimaro")
             .solidHeader()
             .navigationDestination(isPresented: $showGuides) { AntiqueGuidesView() }
             .navigationDestination(item: $conditionFind) { FindDetailView(find: $0) }
@@ -119,8 +119,8 @@ struct DiscoverView: View {
             .foregroundStyle(Inv.paper)
             .padding(16)
             .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
-            .background(Inv.ink)
-            .contentShape(Rectangle())
+            .background(Inv.ink, in: RoundedRectangle.invCard)
+            .contentShape(RoundedRectangle.invCard)
         }
         .buttonStyle(.plain)
         .accessibilityHint(core.purchases.hasAccess ? "" : T("home.free.line", core.gate.freeScansLeft))
@@ -144,8 +144,8 @@ struct DiscoverView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .background(Inv.card)
-            .overlay(Rectangle().strokeBorder(Inv.line, lineWidth: 1))
+            .background(Inv.card, in: RoundedRectangle.invCard)
+            .overlay(RoundedRectangle.invCard.strokeBorder(Inv.line, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -180,7 +180,7 @@ struct DiscoverView: View {
             InvLabel(T("inv.first.label"))
             ForEach(["inv.first.what", "inv.first.age", "inv.first.value", "inv.first.mark"], id: \.self) { key in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Rectangle().fill(Inv.stamp).frame(width: 8, height: 8).accessibilityHidden(true)
+                    Circle().fill(Inv.stamp).frame(width: 6, height: 6).accessibilityHidden(true)
                     Text(T(key)).font(InvFont.text(16)).foregroundStyle(Inv.ink).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -189,8 +189,8 @@ struct DiscoverView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Inv.card)
-        .overlay(Rectangle().strokeBorder(Inv.line, lineWidth: 1))
+        .background(Inv.card, in: RoundedRectangle.invCard)
+        .overlay(RoundedRectangle.invCard.strokeBorder(Inv.line, lineWidth: 1))
     }
 
     private func nextTitle(_ find: Find) -> String {
@@ -244,7 +244,7 @@ private struct RegisterLabel: View {
                 Text(key)
                     .font(InvFont.mono(12, bold: true))
                     .frame(width: 24, height: 24)
-                    .overlay(Rectangle().strokeBorder(Inv.ink, lineWidth: 1))
+                    .overlay(RoundedRectangle.invCard.strokeBorder(Inv.line, lineWidth: 1))
                     .accessibilityHidden(true)
                 Text(title).font(InvFont.text(16, weight: .semibold)).multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
@@ -266,7 +266,7 @@ private struct KarteiKarte: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("INV. \(nummer) · \(find.createdAt.formatted(.dateTime.day().month(.twoDigits).year().locale(FundLanguage.locale)))")
+                Text("#\(nummer) · \(find.createdAt.formatted(.dateTime.day().month(.twoDigits).year().locale(FundLanguage.locale)))")
                 Spacer()
                 if let category = find.analysis?.object.categoryTitle { Text(category) }
             }
@@ -295,18 +295,8 @@ private struct KarteiKarte: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Inv.card)
-        .overlay(Rectangle().strokeBorder(Inv.ink, lineWidth: 1))
-        .background(alignment: .top) {
-            // Zwei Kartenkanten dahinter: der Karteikasten.
-            ZStack(alignment: .top) {
-                Rectangle().fill(Inv.card).overlay(Rectangle().strokeBorder(Inv.line, lineWidth: 1))
-                    .frame(height: 20).padding(.leading, 14).padding(.trailing, -4).offset(y: -14)
-                Rectangle().fill(Inv.card).overlay(Rectangle().strokeBorder(Inv.line, lineWidth: 1))
-                    .frame(height: 20).padding(.leading, 7).padding(.trailing, 2).offset(y: -7)
-            }
-        }
-        .padding(.top, 14)
+        .background(Inv.card, in: RoundedRectangle.invCard)
+        .overlay(RoundedRectangle.invCard.strokeBorder(Inv.line, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 }

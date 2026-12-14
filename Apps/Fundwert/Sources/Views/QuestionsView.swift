@@ -63,7 +63,7 @@ struct QuestionsView: View {
                 FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox.fill", size: 64)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(find.title).font(InvFont.head(19, relativeTo: .title3)).foregroundStyle(Inv.ink).lineLimit(2)
-                    Text("INV. \(Inventar.nummer(find, in: finds))").font(InvFont.mono(11)).foregroundStyle(.secondary)
+                    Text("#\(Inventar.nummer(find, in: finds))").font(InvFont.mono(11)).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 4)
             }
@@ -72,12 +72,12 @@ struct QuestionsView: View {
                     Text(T("inv.ask.field")).font(InvFont.text(16)).foregroundStyle(.secondary)
                         .multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
-                    Image(systemName: "square.and.pencil").foregroundStyle(Inv.blue)
+                    Image(systemName: "square.and.pencil").foregroundStyle(Inv.ink)
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                .background(Inv.paper)
-                .overlay(Rectangle().strokeBorder(Inv.ink, lineWidth: 1))
+                .background(Inv.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle.invCard.strokeBorder(Inv.line, lineWidth: 1))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -85,15 +85,15 @@ struct QuestionsView: View {
             .accessibilityHint(find.title)
             if collection.count > 1 {
                 Button { choosing = true } label: {
-                    Text(T("inv.ask.other")).font(InvFont.text(15, weight: .semibold)).foregroundStyle(Inv.blue)
+                    Text(T("inv.ask.other")).font(InvFont.text(15, weight: .semibold)).foregroundStyle(Inv.ink)
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(14)
-        .background(Inv.card)
-        .overlay(Rectangle().strokeBorder(Inv.ink, lineWidth: 1))
+        .background(Inv.card, in: RoundedRectangle.invCard)
+        .overlay(RoundedRectangle.invCard.strokeBorder(Inv.line, lineWidth: 1))
     }
 
     private var empty: some View {
@@ -127,8 +127,8 @@ struct QuestionsView: View {
         }
         .padding(12)
         .frame(minHeight: 44)
-        .background(Inv.card)
-        .overlay(Rectangle().strokeBorder(Inv.line, lineWidth: 1))
+        .background(Inv.card, in: RoundedRectangle.invCard)
+        .overlay(RoundedRectangle.invCard.strokeBorder(Inv.line, lineWidth: 1))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(T("questions.row.meta", find.title, find.questions.count) + ". " + (find.questions.last?.question ?? ""))
     }

@@ -1,4 +1,4 @@
-/* Fundwert */
+/* Estimaro */
 "tab.discover" = "Descobrir";
 "tab.collection" = "Coleção";
 "tab.flea" = "Velharias";
@@ -26,7 +26,7 @@
 "flea.scan.tip.2" = "Se for possível: vira-o por um momento e fotografa a marca.";
 "flea.scan.extra.hint" = "Opcional, mas muitas vezes decisivo para o valor.";
 "q.welcome.title" = "Quanto vale a tua descoberta?";
-"q.welcome.sub" = "O Fundwert avalia antiguidades e arte a partir de uma foto.";
+"q.welcome.sub" = "O Estimaro avalia antiguidades e arte a partir de uma foto.";
 "q.welcome.b1" = "Estima a época e o estilo, lê marcas e assinaturas: o que é ou com o que se parece";
 "q.welcome.b2" = "Intervalo de valor aproximado e uma dica honesta sobre quando compensa chamar um avaliador";
 "q.welcome.b3" = "Na feira de velharias vês logo se o preço é justo";
@@ -98,7 +98,7 @@
 "result.advice" = "Conselho";
 "result.channel" = "Melhor via";
 "result.search" = "Ver peças semelhantes vendidas";
-"result.disclaimer" = "Avaliação da IA a partir de fotos, sem verificação de autenticidade e não é uma peritagem. O Fundwert é independente e não está ligado a nenhuma casa de leilões.";
+"result.disclaimer" = "Avaliação da IA a partir de fotos, sem verificação de autenticidade e não é uma peritagem. O Estimaro é independente e não está ligado a nenhuma casa de leilões.";
 "result.save" = "Adicionar à coleção";
 "result.open" = "Verificar os detalhes";
 "appraisal.title" = "Compensa um avaliador";
@@ -230,7 +230,7 @@
 "dossier.checked" = "Verificado pelo proprietário:";
 "dossier.notes" = "Notas";
 "dossier.estimate" = "Estimativa aproximada a partir de fotos: %@";
-"dossier.footer" = "Criado com o Fundwert. Avaliação a partir de fotos, sem verificação de autenticidade: examina o original.";
+"dossier.footer" = "Criado com o Estimaro. Avaliação a partir de fotos, sem verificação de autenticidade: examina o original.";
 "paywall.headline" = "Avalia mais peças";
 "paywall.sub" = "Com a subscrição, até 10 avaliações por dia e 100 por mês, perguntas sobre uma peça incluídas. Coleção, lista de verificação, inventário, guias e cópia de segurança continuam sempre grátis.";
 "paywall.b.scans" = "Avaliações de antiguidades, arte e mobiliário, também na feira de velharias";
@@ -253,9 +253,9 @@
 "badge.centuries_3.d" = "Objetos de três séculos.";
 "badge.treasure" = "Tesouro";
 "badge.treasure.d" = "Um objeto com valor estimado acima de 500.";
-"profile.app" = "Fundwert";
+"profile.app" = "Estimaro";
 "profile.redo" = "Responder outra vez às perguntas";
-"profile.independent" = "O Fundwert é independente e não está ligado a casas de leilões, comerciantes ou plataformas. Todos os valores são estimativas, não avaliações periciais.";
+"profile.independent" = "O Estimaro é independente e não está ligado a casas de leilões, comerciantes ou plataformas. Todos os valores são estimativas, não avaliações periciais.";
 "sample.1" = "Vaso com tampa em estilo do século XVIII, porcelana com douramentos";
 "sample.1.p" = "por volta de 1880 a 1900";
 "sample.2" = "Cadeira de madeira curvada com assento de palhinha";
@@ -279,7 +279,7 @@
 "value.dealer" = "Comerciantes e leilões";
 "value.dealer.hint" = "Preços pedidos e estimativas de comerciantes e casas de leilões, também estimados. Preços pedidos não são preços de venda: o que recebes tu costuma ser menos.";
 "refine.title" = "O que sabes";
-"refine.lead" = "Leste uma marca, mediste ou sabes de onde vem? Acrescenta. O Fundwert volta a avaliar o objeto com os teus dados e as fotos guardadas.";
+"refine.lead" = "Leste uma marca, mediste ou sabes de onde vem? Acrescenta. O Estimaro volta a avaliar o objeto com os teus dados e as fotos guardadas.";
 "refine.mark" = "Marca, punção ou assinatura";
 "refine.mark.placeholder" = "p. ex. espadas cruzadas, azul, sob o vidrado";
 "refine.material" = "Material";
@@ -297,7 +297,7 @@
 "refine.card.body" = "Acrescenta marca, material, tamanho ou proveniência e recebe uma nova avaliação.";
 "refine.card.done" = "Os teus dados: %@";
 "dossier.ownerFacts" = "Dados do proprietário";
-"inventory.title" = "Inventário Fundwert, a %@";
+"inventory.title" = "Inventário Estimaro, a %@";
 "inventory.appraised" = "Valor da peritagem: %@";
 "inventory.estimated" = "Estimado (IA, a partir de fotos): %@";
 "inventory.paid" = "Pago: %@";
@@ -328,11 +328,11 @@
 "core.consent.send.title" = "As fotos da tua peça seguem para %@";
 "core.consent.send.detail" = "Só para que a IA possa avaliar a marca, a época e o valor. A transferência é cifrada através do nosso serviço de reencaminhamento na Cloudflare, sem dados de localização nem da câmara, juntamente com a tua resposta sobre a tua situação (p. ex. herança ou feira de velharias). Não guardamos as fotos nem as usamos para treino. O serviço de IA pode reter os pedidos por pouco tempo.";
 "core.consent.local.title" = "A tua coleção fica contigo";
-"core.consent.local.detail" = "O Fundwert guarda a tua coleção, as fotos como prova, as notas e os valores de peritagem apenas neste iPhone. Não há conta.";
+"core.consent.local.detail" = "O Estimaro guarda a tua coleção, as fotos como prova, as notas e os valores de peritagem apenas neste iPhone. Não há conta.";
 "core.consent.control.title" = "Podes retirar o consentimento a qualquer momento";
 "core.consent.agree" = "Percebi, fotografar a peça";
 "core.capture.private" = "As fotos seguem para o serviço de IA só para a avaliação. Não as guardamos nem as usamos para treino; o serviço pode reter os pedidos por pouco tempo. A tua coleção fica no teu iPhone.";
-"core.onboarding.price" = "%1$d avaliações são grátis. Depois, o Fundwert custa %2$@ por %3$@, cancela quando quiseres. Até lá não é cobrado nada.";
+"core.onboarding.price" = "%1$d avaliações são grátis. Depois, o Estimaro custa %2$@ por %3$@, cancela quando quiseres. Até lá não é cobrado nada.";
 "core.onboarding.price.free" = "%d avaliações são grátis. Vês o preço da subscrição antes de ser cobrado qualquer valor.";
 "result.refine" = "Sabes mais? Acrescenta marca, material ou tamanho";
 "acq.title" = "Aquisição";
@@ -683,7 +683,7 @@
 "mw.tab.profile" = "Perfil";
 "collection.furniture" = "Mobiliário";
 "furniture.scan" = "Avaliar uma peça de mobiliário";
-"furniture.lead" = "Para mobiliário, o Fundwert calcula também: deixar como está, renovar ou restaurar, quanto custa e o que sobra. Todos os valores são intervalos estimados.";
+"furniture.lead" = "Para mobiliário, o Estimaro calcula também: deixar como está, renovar ou restaurar, quanto custa e o que sobra. Todos os valores são intervalos estimados.";
 "furniture.guide" = "Guia de pistas sobre mobiliário";
 "home.mode.furniture" = "Mobiliário: guardar, renovar ou vender?";
 "home.mode.furniture.d" = "Fotografa a etiqueta, as juntas e os danos, mais os números para o renovar.";
@@ -716,9 +716,9 @@
 "backup.ready" = "A cópia de segurança está pronta";
 "backup.ready.body" = "O ficheiro contém %d objetos com fotos, fotos como prova, notas e peritagens. Guarda-o em Ficheiros ou no iCloud Drive, ou envia-o para ti.";
 "backup.save" = "Guardar ficheiro";
-"backup.hint" = "O Fundwert não envia a cópia de segurança para lado nenhum. Contém objetos e mobiliário. Restaura-a a partir do menu no canto superior direito da coleção.";
+"backup.hint" = "O Estimaro não envia a cópia de segurança para lado nenhum. Contém objetos e mobiliário. Restaura-a a partir do menu no canto superior direito da coleção.";
 "backup.restored" = "%d objetos restaurados a partir da cópia de segurança. Os objetos já existentes não foram duplicados.";
-"backup.failed" = "Não foi possível ler ou escrever a cópia de segurança. É uma cópia de segurança do Fundwert?";
+"backup.failed" = "Não foi possível ler ou escrever a cópia de segurança. É uma cópia de segurança do Estimaro?";
 "mw.result.wood" = "Madeira";
 "paywall.b.ask" = "Perguntas sobre uma peça e nova avaliação com os teus dados";
 "paywall.free.whileScans" = "enquanto durarem as grátis";
@@ -830,13 +830,13 @@
 "export.source.undetermined" = "Ainda não identificado";
 "export.source.unclear" = "Estimativa da IA, incerta";
 "export.source.estimate" = "Estimativa da IA a partir de fotos";
-"export.pdf.piece.file" = "Fundwert %@";
-"export.pdf.collection.file" = "Coleção Fundwert";
+"export.pdf.piece.file" = "Estimaro %@";
+"export.pdf.collection.file" = "Coleção Estimaro";
 "export.pdf.piece.title" = "Relatório do objeto · %@";
 "export.pdf.collection.title" = "A minha coleção";
 "export.pdf.identification" = "Identificação";
 "export.pdf.notes" = "Notas";
-"export.pdf.footer" = "Criado com o Fundwert. Os valores são estimativas aproximadas a partir de fotos ou de dados teus, não são uma avaliação pericial nem prova de autenticidade.";
+"export.pdf.footer" = "Criado com o Estimaro. Os valores são estimativas aproximadas a partir de fotos ou de dados teus, não são uma avaliação pericial nem prova de autenticidade.";
 "export.pdf" = "Relatório em PDF";
 "export.pdf.collection" = "Coleção em PDF";
 "export.csv" = "Como folha de cálculo (CSV)";

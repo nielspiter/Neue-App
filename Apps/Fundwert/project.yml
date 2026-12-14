@@ -29,7 +29,7 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Fundwert
+        CFBundleDisplayName: Estimaro
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
@@ -38,7 +38,7 @@ targets:
         # Grundstil Inventarkarte: Schriften unter SIL Open Font License (Resources/Fonts).
         UIAppFonts: [Archivo-Variable.ttf, IBMPlexMono-Regular.ttf, IBMPlexMono-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Fundwert fotografiert dein Fundstück, um Epoche, Merkmale und einen groben Wert zu schätzen."
+        NSCameraUsageDescription: "Estimaro fotografiert dein Fundstück, um Epoche, Merkmale und einen groben Wert zu schätzen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

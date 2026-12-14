@@ -5,21 +5,21 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "antique"
 
-    /// Grundstil „Inventarkarte“ (SOLL.md): Papier, Tinte, Stempelrot, Tintenblau; flache Karten mit Rand, eckige Knöpfe.
+    /// Grundstil „Estimaro Galerie“ (Projektstandard Design 23:25): Weiß/kühles Grau, feine Karten, Pillen-Knöpfe, Akzent Monochrom.
     /// Werte zentral in `Inv` (Views/Inventar.swift).
     static let theme = Theme(
         accent: Inv.stamp,
         accentSecondary: Inv.blue,
-        // Auf dem hellen Stempelrot im dunklen Modus ist dunkle Schrift lesbarer als weiße.
-        onAccent: Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(Color(hex: 0x12161B)) : .white }),
+        // Akzent ist im dunklen Modus fast weiß: dann dunkle Schrift darauf.
+        onAccent: Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(Color(hex: 0x111114)) : .white }),
         fontDesign: .default,
-        cornerRadius: 2,
+        cornerRadius: 20,
         scanSymbol: "camera.fill",
-        surface: .outlined,
-        buttonShape: .block,
+        surface: .elevated,
+        buttonShape: .capsule,
         buttonFill: .solid,
-        backdrop: .plain,
-        headingWeight: .heavy,
+        backdrop: .grouped,
+        headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .dock,
             onboardingProgress: .bar,
@@ -41,7 +41,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Fundwert",
+        displayName: "Estimaro",
         theme: theme,
         freeScans: 3,
         subscriptions: SubscriptionConfig(
