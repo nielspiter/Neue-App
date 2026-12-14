@@ -55,6 +55,7 @@
 "today.ovulation" = "Ovulation about %@";
 "today.estimatedOn" = "estimated · %@";
 "today.estimated" = "estimated";
+"today.updated" = "Forecast updated";
 "today.start" = "Period starts today";
 "today.end" = "Period has ended";
 "today.first.title" = "Welcome";
@@ -94,6 +95,7 @@
 "entry.note.placeholder" = "Write something …";
 "entry.temp.placeholder" = "Basal temperature, e.g. 36.45";
 "entry.temp.invalid" = "Please between 34 and 42 °C";
+"entry.more" = "More: fertility and pill";
 "entry.save" = "Save";
 "entry.save.count" = "Save (%d)";
 "group.flow" = "Bleeding";
@@ -149,6 +151,7 @@
 "sym.pillMissed" = "pill missed";
 "cal.prev" = "Previous month";
 "cal.next" = "Next month";
+"cal.backToday" = "Back to today";
 "cal.edit" = "Edit period days";
 "cal.edit.hint" = "Tap the days of your period, then Save. You can also add earlier months.";
 "cal.day.empty" = "No entries on this day.";

@@ -55,6 +55,7 @@
 "today.ovulation" = "Ovulação por volta de %@";
 "today.estimatedOn" = "estimado · %@";
 "today.estimated" = "estimado";
+"today.updated" = "Previsão atualizada";
 "today.start" = "A menstruação começa hoje";
 "today.end" = "A menstruação terminou";
 "today.first.title" = "Bem-vinda";
@@ -94,6 +95,7 @@
 "entry.note.placeholder" = "Escreve algo …";
 "entry.temp.placeholder" = "Temperatura basal, p. ex. 36,45";
 "entry.temp.invalid" = "Indica um valor entre 34 e 42 °C";
+"entry.more" = "Mais: desejo de engravidar e pílula";
 "entry.save" = "Guardar";
 "entry.save.count" = "Guardar (%d)";
 "group.flow" = "Fluxo";
@@ -149,6 +151,7 @@
 "sym.pillMissed" = "pílula esquecida";
 "cal.prev" = "Mês anterior";
 "cal.next" = "Mês seguinte";
+"cal.backToday" = "Voltar a hoje";
 "cal.edit" = "Editar dias de menstruação";
 "cal.edit.hint" = "Toca nos dias da tua menstruação e depois em Guardar. Também podes acrescentar meses anteriores.";
 "cal.day.empty" = "Sem registos neste dia.";

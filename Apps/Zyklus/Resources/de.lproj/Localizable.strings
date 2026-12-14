@@ -55,6 +55,7 @@
 "today.ovulation" = "Eisprung ca. %@";
 "today.estimatedOn" = "geschätzt · %@";
 "today.estimated" = "geschätzt";
+"today.updated" = "Vorausschau aktualisiert";
 "today.start" = "Periode beginnt heute";
 "today.end" = "Periode endet";
 "today.first.title" = "Willkommen";
@@ -94,6 +95,7 @@
 "entry.note.placeholder" = "Etwas aufschreiben …";
 "entry.temp.placeholder" = "Basaltemperatur, z. B. 36,45";
 "entry.temp.invalid" = "Bitte zwischen 34 und 42 °C";
+"entry.more" = "Mehr: Kinderwunsch und Pille";
 "entry.save" = "Speichern";
 "entry.save.count" = "Speichern (%d)";
 "group.flow" = "Blutung";
@@ -149,6 +151,7 @@
 "sym.pillMissed" = "Pille vergessen";
 "cal.prev" = "Voriger Monat";
 "cal.next" = "Nächster Monat";
+"cal.backToday" = "Zurück zu heute";
 "cal.edit" = "Periodentage bearbeiten";
 "cal.edit.hint" = "Tippe auf die Tage deiner Periode und dann auf Speichern. Du kannst auch frühere Monate nachtragen.";
 "cal.day.empty" = "Keine Einträge an diesem Tag.";

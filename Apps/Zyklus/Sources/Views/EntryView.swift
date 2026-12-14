@@ -38,11 +38,17 @@ struct EntryView: View {
     private let settings = CycleSettings.load()
 
     private var selectedDay: Date { draft.day ?? CycleMath.day(day) }
+    @State private var showMore = false
+    /// Zwei Stufen wie im Leitbild (Video-Auswertung 14.12.): Alltags-Gruppen immer, Kinderwunsch und Pille unter „Mehr“ –
+    /// im Ziel Kinderwunsch steht Kinderwunsch oben und ist immer offen.
+    private static let extra: Set<SymptomGroup> = [.fertility, .pill]
     private var groups: [SymptomGroup] {
         var g = SymptomGroup.allCases
         if settings.goal == .conceive, let i = g.firstIndex(of: .fertility) { g.remove(at: i); g.insert(.fertility, at: 0) }
-        return g
+        let alwaysOpen = showMore || draft.symptoms.contains { Self.extra.contains($0.group) }
+        return g.filter { alwaysOpen || !Self.extra.contains($0) || (settings.goal == .conceive && $0 == .fertility) }
     }
+    private var hasHiddenGroups: Bool { groups.count < SymptomGroup.allCases.count }
 
     var body: some View {
         NavigationStack {
@@ -66,6 +72,13 @@ struct EntryView: View {
                             }
                         }
                         if g == .fertility { temperatureField }
+                    }
+                    if hasHiddenGroups {
+                        Button { withAnimation(Motion.selectAnimation) { showMore = true } } label: {
+                            Label(T("entry.more"), systemImage: "plus.circle")
+                        }
+                        .textRole(.bodyStrong)
+                        .foregroundStyle(Palette.garnet)
                     }
                     VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
                         sectionTitle(T("entry.note"))

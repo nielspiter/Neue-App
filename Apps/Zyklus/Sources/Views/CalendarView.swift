@@ -56,6 +56,21 @@ struct CalendarView: View {
         }
         .foregroundStyle(Palette.plum)
         .padding(.top, PremiumMetrics.tight)
+        .overlay(alignment: .bottom) {
+            // „Zurück zu heute“ (Leitbild-Stärke laut Video-Auswertung), nur wenn ein anderer Monat offen ist.
+            if !CycleMath.calendar.isDate(month, equalTo: today, toGranularity: .month) {
+                Button(T("cal.backToday")) {
+                    withAnimation(Motion.selectAnimation) {
+                        month = CycleMath.calendar.date(from: CycleMath.calendar.dateComponents([.year, .month], from: today)) ?? today
+                        selected = today
+                    }
+                }
+                .textRole(.note)
+                .foregroundStyle(Palette.garnet)
+                .offset(y: 18)
+            }
+        }
+        .padding(.bottom, 8)
     }
 
     private func shift(_ by: Int) {

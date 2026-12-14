@@ -119,3 +119,13 @@ Clue-Kreisgrafik und Clue-Farben.
 ## 4. Offene Punkte für die Video-Auswertung (Aufgabe 6)
 Reiter-Namen und Reihenfolge; Aufbau Heute von oben nach unten; genaue Symptom-Gruppen; Zahl der Tipps je Kernablauf;
 Fragebogen Seite für Seite; Bezahlseite (wann, Preise, Testzeit); Erinnerungen; Verlauf/Grafiken.
+
+## Nachtrag 14.12.2026: Video-Auswertung (10 Videos, `docs/leitbild/videos/Zyklus/` auf cznay1, Gemini, maschinell)
+- Menü (neuste Fassung 2026): Heute · Einblicke · Geheime Chats · Partner · Mehr (iOS teils 4 Reiter). Bestätigt unsere Auswahl ohne Gemeinschaft/Partner.
+- Startseite: Profil oben links, Kalender-Symbol oben rechts, Wochenband, Kreis mit „Periode in x Tagen“ + Schwangerschaftschance, Knopf „Periode eingeben“, danach „Periodentage bearbeiten“; Rückmeldung „Vorausschau aktualisiert“.
+- Periode eintragen: 3–8 Tipps (Knopf → Kalender → Tage → Speichern). Unsere Lösung: 1 Tipp („Periode beginnt heute“), Nachtragen im Kalender.
+- Symptome: Plus → Tagesseite mit Gruppen (Sex, Stimmung, Symptome, Ausfluss, Anderes, Notiz, Aktivität) und „Mehr Parameter“ (Temperatur, Tests, Pille) → Speichern.
+- Kalender: Periode gefüllt, Vorausschau gestrichelt, Eisprung markiert, **keine Legende**, Knopf „Zurück zu heute“.
+- Erinnerungen: Zyklus (Periode bald, Beginn, Ende, Eisprung mit Uhrzeit), Pille, Lebensstil.
+- Bezahlseite: teils sofort beim Öffnen; **Jahr 59,99 $**, Familie 79,99 $; Test umschaltbar; Grund-Tracking gratis.
+- Übernommen (14.12.): „Vorausschau aktualisiert“, „Zurück zu heute“, zweistufiges Eintragen („Mehr: Kinderwunsch und Pille“). Nicht übernommen: Gemeinschaft, Partner, Konto, Bezahlseite beim Öffnen, Symptom-Prüfer (Diagnose).

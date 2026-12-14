@@ -66,6 +66,7 @@ S = {
  "today.ovulation": ("Eisprung ca. %@", "Ovulation about %@"),
  "today.estimatedOn": ("geschätzt · %@", "estimated · %@"),
  "today.estimated": ("geschätzt", "estimated"),
+ "today.updated": ("Vorausschau aktualisiert", "Forecast updated"),
  "today.start": ("Periode beginnt heute", "Period starts today"),
  "today.end": ("Periode endet", "Period has ended"),
  "today.first.title": ("Willkommen", "Welcome"),
@@ -108,6 +109,7 @@ S = {
  "entry.note.placeholder": ("Etwas aufschreiben …", "Write something …"),
  "entry.temp.placeholder": ("Basaltemperatur, z. B. 36,45", "Basal temperature, e.g. 36.45"),
  "entry.temp.invalid": ("Bitte zwischen 34 und 42 °C", "Please between 34 and 42 °C"),
+ "entry.more": ("Mehr: Kinderwunsch und Pille", "More: fertility and pill"),
  "entry.save": ("Speichern", "Save"),
  "entry.save.count": ("Speichern (%d)", "Save (%d)"),
  "group.flow": ("Blutung", "Bleeding"),
@@ -164,6 +166,7 @@ S = {
  # Kalender
  "cal.prev": ("Voriger Monat", "Previous month"),
  "cal.next": ("Nächster Monat", "Next month"),
+ "cal.backToday": ("Zurück zu heute", "Back to today"),
  "cal.edit": ("Periodentage bearbeiten", "Edit period days"),
  "cal.edit.hint": ("Tippe auf die Tage deiner Periode und dann auf Speichern. Du kannst auch frühere Monate nachtragen.", "Tap the days of your period, then Save. You can also add earlier months."),
  "cal.day.empty": ("Keine Einträge an diesem Tag.", "No entries on this day."),

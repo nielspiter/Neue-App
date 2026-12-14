@@ -254,7 +254,10 @@
   "paywall.b.fertility": "Analyse désir d’enfant (température, LH)",
   "paywall.b.reportAll": "Rapport sur tous les cycles",
   "paywall.free": "Gratuit pour toujours : saisie illimitée, calendrier, prévision, rappels, rapport des 3 derniers cycles.",
-  "paywall.cancel": "Résiliable à tout moment dans les réglages de ton iPhone."
+  "paywall.cancel": "Résiliable à tout moment dans les réglages de ton iPhone.",
+  "entry.more": "Plus : désir d’enfant et pilule",
+  "cal.backToday": "Revenir à aujourd’hui",
+  "today.updated": "Prévision mise à jour"
  },
  "es": {
   "tab.today": "Hoy",
@@ -511,7 +514,10 @@
   "paywall.b.fertility": "Análisis para buscar embarazo (temperatura, LH)",
   "paywall.b.reportAll": "Informe de todos los ciclos",
   "paywall.free": "Gratis para siempre: registros ilimitados, calendario, previsión, recordatorios, informe de los últimos 3 ciclos.",
-  "paywall.cancel": "Cancela cuando quieras en los ajustes de tu iPhone."
+  "paywall.cancel": "Cancela cuando quieras en los ajustes de tu iPhone.",
+  "entry.more": "Más: búsqueda de embarazo y píldora",
+  "cal.backToday": "Volver a hoy",
+  "today.updated": "Previsión actualizada"
  },
  "it": {
   "tab.today": "Oggi",
@@ -768,7 +774,10 @@
   "paywall.b.fertility": "Analisi per la ricerca di gravidanza (temperatura, LH)",
   "paywall.b.reportAll": "Report su tutti i cicli",
   "paywall.free": "Gratis per sempre: registrazioni illimitate, calendario, previsione, promemoria, report degli ultimi 3 cicli.",
-  "paywall.cancel": "Disdici quando vuoi nelle impostazioni del tuo iPhone."
+  "paywall.cancel": "Disdici quando vuoi nelle impostazioni del tuo iPhone.",
+  "entry.more": "Altro: ricerca di gravidanza e pillola",
+  "cal.backToday": "Torna a oggi",
+  "today.updated": "Previsione aggiornata"
  },
  "pt": {
   "tab.today": "Hoje",
@@ -1025,7 +1034,10 @@
   "paywall.b.fertility": "Análise para engravidar (temperatura, LH)",
   "paywall.b.reportAll": "Relatório de todos os ciclos",
   "paywall.free": "Grátis para sempre: registos ilimitados, calendário, previsão, lembretes, relatório dos últimos 3 ciclos.",
-  "paywall.cancel": "Cancela quando quiseres nas definições do teu iPhone."
+  "paywall.cancel": "Cancela quando quiseres nas definições do teu iPhone.",
+  "entry.more": "Mais: desejo de engravidar e pílula",
+  "cal.backToday": "Voltar a hoje",
+  "today.updated": "Previsão atualizada"
  },
  "nl": {
   "tab.today": "Vandaag",
@@ -1282,7 +1294,10 @@
   "paywall.b.fertility": "Inzichten bij kinderwens (temperatuur, LH)",
   "paywall.b.reportAll": "Rapport over alle cycli",
   "paywall.free": "Altijd gratis: onbeperkt invoeren, kalender, voorspelling, herinneringen, rapport van de laatste 3 cycli.",
-  "paywall.cancel": "Altijd opzegbaar in de instellingen van je iPhone."
+  "paywall.cancel": "Altijd opzegbaar in de instellingen van je iPhone.",
+  "entry.more": "Meer: kinderwens en pil",
+  "cal.backToday": "Terug naar vandaag",
+  "today.updated": "Voorspelling bijgewerkt"
  },
  "pl": {
   "tab.today": "Dziś",
@@ -1539,6 +1554,9 @@
   "paywall.b.fertility": "Analiza starań o dziecko (temperatura, LH)",
   "paywall.b.reportAll": "Raport ze wszystkich cykli",
   "paywall.free": "Zawsze za darmo: zapisywanie bez limitu, kalendarz, prognoza, przypomnienia, raport z ostatnich 3 cykli.",
-  "paywall.cancel": "Możesz anulować w każdej chwili w ustawieniach iPhone’a."
+  "paywall.cancel": "Możesz anulować w każdej chwili w ustawieniach iPhone’a.",
+  "entry.more": "Więcej: starania o dziecko i tabletka",
+  "cal.backToday": "Wróć do dziś",
+  "today.updated": "Prognoza zaktualizowana"
  }
 }

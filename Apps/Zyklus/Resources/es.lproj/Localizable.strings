@@ -55,6 +55,7 @@
 "today.ovulation" = "Ovulación hacia el %@";
 "today.estimatedOn" = "estimado · %@";
 "today.estimated" = "estimado";
+"today.updated" = "Previsión actualizada";
 "today.start" = "La regla empieza hoy";
 "today.end" = "La regla ha terminado";
 "today.first.title" = "Te damos la bienvenida";
@@ -94,6 +95,7 @@
 "entry.note.placeholder" = "Escribe algo …";
 "entry.temp.placeholder" = "Temperatura basal, p. ej. 36,45";
 "entry.temp.invalid" = "Entre 34 y 42 °C, por favor";
+"entry.more" = "Más: búsqueda de embarazo y píldora";
 "entry.save" = "Guardar";
 "entry.save.count" = "Guardar (%d)";
 "group.flow" = "Sangrado";
@@ -149,6 +151,7 @@
 "sym.pillMissed" = "píldora olvidada";
 "cal.prev" = "Mes anterior";
 "cal.next" = "Mes siguiente";
+"cal.backToday" = "Volver a hoy";
 "cal.edit" = "Editar días de regla";
 "cal.edit.hint" = "Toca los días de tu regla y luego Guardar. También puedes añadir meses anteriores.";
 "cal.day.empty" = "No hay registros este día.";

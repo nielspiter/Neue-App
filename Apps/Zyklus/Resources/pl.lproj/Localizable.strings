@@ -55,6 +55,7 @@
 "today.ovulation" = "Owulacja ok. %@";
 "today.estimatedOn" = "szacunek · %@";
 "today.estimated" = "szacunek";
+"today.updated" = "Prognoza zaktualizowana";
 "today.start" = "Okres zaczyna się dziś";
 "today.end" = "Okres się skończył";
 "today.first.title" = "Witaj";
@@ -94,6 +95,7 @@
 "entry.note.placeholder" = "Zapisz coś …";
 "entry.temp.placeholder" = "Temperatura podstawowa, np. 36,45";
 "entry.temp.invalid" = "Podaj wartość od 34 do 42 °C";
+"entry.more" = "Więcej: starania o dziecko i tabletka";
 "entry.save" = "Zapisz";
 "entry.save.count" = "Zapisz (%d)";
 "group.flow" = "Krwawienie";
@@ -149,6 +151,7 @@
 "sym.pillMissed" = "tabletka pominięta";
 "cal.prev" = "Poprzedni miesiąc";
 "cal.next" = "Następny miesiąc";
+"cal.backToday" = "Wróć do dziś";
 "cal.edit" = "Edytuj dni okresu";
 "cal.edit.hint" = "Stuknij dni swojego okresu, a potem Zapisz. Możesz też uzupełnić wcześniejsze miesiące.";
 "cal.day.empty" = "Brak wpisów w tym dniu.";

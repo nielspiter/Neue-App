@@ -55,6 +55,7 @@
 "today.ovulation" = "Ovulazione circa il %@";
 "today.estimatedOn" = "stimato · %@";
 "today.estimated" = "stimato";
+"today.updated" = "Previsione aggiornata";
 "today.start" = "Le mestruazioni iniziano oggi";
 "today.end" = "Le mestruazioni sono finite";
 "today.first.title" = "Benvenuta";
@@ -94,6 +95,7 @@
 "entry.note.placeholder" = "Scrivi qualcosa …";
 "entry.temp.placeholder" = "Temperatura basale, ad es. 36,45";
 "entry.temp.invalid" = "Inserisci un valore tra 34 e 42 °C";
+"entry.more" = "Altro: ricerca di gravidanza e pillola";
 "entry.save" = "Salva";
 "entry.save.count" = "Salva (%d)";
 "group.flow" = "Flusso";
@@ -149,6 +151,7 @@
 "sym.pillMissed" = "pillola dimenticata";
 "cal.prev" = "Mese precedente";
 "cal.next" = "Mese successivo";
+"cal.backToday" = "Torna a oggi";
 "cal.edit" = "Modifica giorni di mestruazioni";
 "cal.edit.hint" = "Tocca i giorni delle tue mestruazioni, poi Salva. Puoi anche aggiungere mesi precedenti.";
 "cal.day.empty" = "Nessuna registrazione in questo giorno.";

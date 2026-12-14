@@ -55,6 +55,7 @@
 "today.ovulation" = "Ovulation vers le %@";
 "today.estimatedOn" = "estimé · %@";
 "today.estimated" = "estimé";
+"today.updated" = "Prévision mise à jour";
 "today.start" = "Les règles commencent aujourd’hui";
 "today.end" = "Les règles sont terminées";
 "today.first.title" = "Bienvenue";
@@ -94,6 +95,7 @@
 "entry.note.placeholder" = "Écrire quelque chose …";
 "entry.temp.placeholder" = "Température basale, p. ex. 36,45";
 "entry.temp.invalid" = "Entre 34 et 42 °C, s’il te plaît";
+"entry.more" = "Plus : désir d’enfant et pilule";
 "entry.save" = "Enregistrer";
 "entry.save.count" = "Enregistrer (%d)";
 "group.flow" = "Saignement";
@@ -149,6 +151,7 @@
 "sym.pillMissed" = "pilule oubliée";
 "cal.prev" = "Mois précédent";
 "cal.next" = "Mois suivant";
+"cal.backToday" = "Revenir à aujourd’hui";
 "cal.edit" = "Modifier les jours de règles";
 "cal.edit.hint" = "Touche les jours de tes règles, puis Enregistrer. Tu peux aussi compléter les mois précédents.";
 "cal.day.empty" = "Aucune saisie ce jour-là.";

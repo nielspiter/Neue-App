@@ -1,5 +1,5 @@
 ## Nächster Schritt
-0. (Wecker 14.12. 13:52 UTC) Neu zu tun: (a) Video-Auswertung liegt vor: `docs/leitbild/videos/Zyklus/ZUSAMMENFASSUNG.md` + 10 Videos (cznay1) → LEITBILD/SOLL/Bau abgleichen;
+0. (Wecker 14.12. 13:52 UTC) Neu zu tun: (a) ERLEDIGT 14:30 UTC (LEITBILD Nachtrag, 3 Verbesserungen gebaut). Video-Auswertung liegt vor: `docs/leitbild/videos/Zyklus/ZUSAMMENFASSUNG.md` + 10 Videos (cznay1) → LEITBILD/SOLL/Bau abgleichen;
    (b) Entwurfsseite nach Aufträgen 14:40/14:50/15:00 neu aufbauen (oben „Grunddesign wählen“ mit 4–5 Farbwelten + Empfehlung; je Bildschirm
    5 Varianten: 1× „So macht es der Marktführer (Flo)“ als Vergleich, 4 eigene, eine „Empfehlung“), Seite auch als Datei im Repo und in zyklus.json `ergebnisse` mit `repo_pfad`;
    (c) NIE send_later/send_message/ArtifactData/Workflow – die Steuerung weckt stündlich.

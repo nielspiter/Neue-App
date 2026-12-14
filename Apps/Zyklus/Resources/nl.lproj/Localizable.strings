@@ -55,6 +55,7 @@
 "today.ovulation" = "Eisprong rond %@";
 "today.estimatedOn" = "geschat · %@";
 "today.estimated" = "geschat";
+"today.updated" = "Voorspelling bijgewerkt";
 "today.start" = "Menstruatie begint vandaag";
 "today.end" = "Menstruatie is voorbij";
 "today.first.title" = "Welkom";
@@ -94,6 +95,7 @@
 "entry.note.placeholder" = "Schrijf iets op …";
 "entry.temp.placeholder" = "Basale temperatuur, bijv. 36,45";
 "entry.temp.invalid" = "Graag tussen 34 en 42 °C";
+"entry.more" = "Meer: kinderwens en pil";
 "entry.save" = "Bewaar";
 "entry.save.count" = "Bewaar (%d)";
 "group.flow" = "Bloeding";
@@ -149,6 +151,7 @@
 "sym.pillMissed" = "pil vergeten";
 "cal.prev" = "Vorige maand";
 "cal.next" = "Volgende maand";
+"cal.backToday" = "Terug naar vandaag";
 "cal.edit" = "Menstruatiedagen bewerken";
 "cal.edit.hint" = "Tik op de dagen van je menstruatie en daarna op Bewaar. Je kunt ook eerdere maanden aanvullen.";
 "cal.day.empty" = "Geen invoer op deze dag.";

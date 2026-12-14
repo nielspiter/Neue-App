@@ -12,6 +12,7 @@ struct TodayView: View {
     @State private var settings = CycleSettings.load()
     @State private var pickFirst = false
     @State private var endedTick = 0
+    @State private var updatedNote = false
     let onAdd: () -> Void
 
     private var today: Date { CycleMath.day(.now) }
@@ -34,6 +35,12 @@ struct TodayView: View {
                         firstPeriodCard
                     } else {
                         hero
+                        if updatedNote {
+                            Label(T("today.updated"), systemImage: "checkmark.circle")
+                                .textRole(.note)
+                                .foregroundStyle(Palette.sageText)
+                                .transition(.opacity)
+                        }
                         mainButton
                     }
                     tiles
@@ -125,12 +132,22 @@ struct TodayView: View {
             Button {
                 Diary.startPeriod(on: today, in: context)
                 Haptics.success()
+                showUpdated()
                 core.notePositiveMoment()
                 Achievements.evaluate(periods: Diary.periodSpans(Diary.all(context)), hasEntries: true, badges: badges)
             } label: {
                 Label(T("today.start"), systemImage: "drop.fill")
             }
             .buttonStyle(GarnetButtonStyle())
+        }
+    }
+
+    /// Kurze Rückmeldung „Vorausschau aktualisiert“ nach dem Eintragen (Leitbild: „Predictions updated“).
+    private func showUpdated() {
+        withAnimation(Motion.selectAnimation) { updatedNote = true }
+        Task {
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            withAnimation(Motion.selectAnimation) { updatedNote = false }
         }
     }
 
