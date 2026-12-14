@@ -22,7 +22,7 @@ Blindurteil Astra: „bewusst gestaltetes Marken- und Produktkonzept, kein typis
 - Übernommen: „gebraucht meist 45–70 €“ behauptet eine Verteilung → „Schätzung: 45–70 €“ (Preis-Etikett, 8 Sprachen).
 - Schon so gebaut: geführte Reihe mit „Börse 1 von 2“ und Inseraten der Börse; „online“ setzt nur der Nutzer selbst („Ist online“-Knopf), nie die App.
 - Schon so gebaut: Profil-Stempel nur bei echter Verbindung (eBay), andere „Übergabe an die App“.
-- Später (Aufgabe): Inserate-Prüfliste mit ganzer antippbarer Zeile je fehlender Angabe und Etikett-Motiv (Astras „Hüllen-Test“); Knopf „Entwürfe erstellen“ statt „Angebot erstellen“;
+- Später (Aufgabe): Inserate-Prüfliste mit ganzer antippbarer Zeile je fehlender Angabe und Etikett-Motiv (Astras „Hüllen-Test“); (Knopf „Angebot erstellen“ bleibt: Wort des Inhabers aus „Mein Film 12“, geht vor Astras „Entwürfe erstellen“);
   Profil einspaltig gruppiert statt zweispaltig; Lochung so zeichnen, dass sie nicht wie ein Auswahlknopf wirkt; ruhigere Null in den Preisziffern prüfen.
 - Nicht übernommen: Laufband je Inserat statt je Teil – das Laufband zählt Teile nach ihrem weitesten Stand (`StackFilter`), Einzelheiten je Börse stehen am Teil.
 
