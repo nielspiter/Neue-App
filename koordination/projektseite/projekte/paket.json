@@ -3,7 +3,7 @@
   "zustaendig": "Konto 1",
   "leitbild": "pkge (Abgleich Parcel)",
   "kurz": "Alle Pakete in einer Liste: was heute kommt, was abgeholt werden muss, wo noch Geld aus einer Rücksendung aussteht. Sendung in 3 Tipps (scannen oder einfügen).",
-  "aktualisiert": "2026-12-14 17:30 Wien",
+  "aktualisiert": "2026-12-14 18:00 Wien",
   "von": "1 App-Programmierung › Paket-Verfolgung (Konto 2)",
   "links": [
     {
@@ -497,11 +497,12 @@
       "nr": 36,
       "phase": "Bau",
       "titel": "App auf Platz 1 „Briefmarke“ umbauen (Start, Abholen, Retouren, Menüleiste, Schriften)",
-      "status": "in Arbeit",
+      "status": "erledigt",
       "datum": "2026-12-14",
-      "ergebnis": "Code fertig, Probebau läuft (claude/paket-lauf)",
+      "ergebnis": "Probebau grün (Lauf 49339191382)",
       "link": "",
-      "stunden": 3
+      "stunden": 3,
+      "stunden_ist": 3
     },
     {
       "nr": 37,
