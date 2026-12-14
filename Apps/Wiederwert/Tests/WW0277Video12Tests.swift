@@ -194,7 +194,7 @@ final class WW0277Video12Tests: XCTestCase {
         XCTAssertTrue(stack.contains("if atPlatform > 0, !mergesSections {"))
         XCTAssertTrue(stack.contains("return stageFilter.apply(mergesSections ? Video12Overview.merged(all) : all)"))
         let root = try source("Sources/Views/RootView.swift")
-        XCTAssertTrue(root.contains("].filter { $0.id != \"earnings\" || showsEarningsTab },"))
+        XCTAssertTrue(root.contains("].filter { ($0.id != \"earnings\" || showsEarningsTab) && ($0.id != \"bargain\" || showsBargainTab) },"))
         XCTAssertTrue(root.contains("private var showsEarningsTab: Bool { !Video12Archive.hides(.earningsTab) }"))
         let profile = try source("Sources/Views/OtherViews.swift")
         XCTAssertTrue(profile.contains("if NewFlow.isOn { BoersenProfileSection() } else if NewSurface.isOn { MarketStateSection() }"))
