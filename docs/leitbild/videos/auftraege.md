@@ -372,3 +372,8 @@ Chat „1 App-Programmierung › VPN“ (Konto 2, Zweig `claude/vpn-leitbild`). 
 (Startseite, Schnell verbinden, Länderblatt, Auto-Verbinden/vertraute WLANs, Bezahlseite, Anmeldung), (2) „FRITZ!Box WireGuard iPhone einrichten“ (deutsch),
 (3) „FRITZ!Box VPN IPSec iPhone“ (deutsch). Je Video: Menüleiste, Startseite, Zahl der Tipps je Kernaufgabe, Einrichtungsschritte, Stolpersteine.
 Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Heimtunnel/`.
+
+Chat „1 App-Programmierung › Börse“ (Konto 2, Zweig `claude/boerse-leitbild`, App Depotlupe). Videos (Liste in Apps/Boerse/LEITBILD.md Abschnitt 8):
+(1) https://www.youtube.com/watch?v=DotWV538Ki4 TradingView App 2026, (2) https://www.youtube.com/watch?v=trhLVzKyJ7g getquin Anfänger,
+(3) https://www.youtube.com/watch?v=RBVqxaxlrDE Parqet Tutorial. Je Video: Menüleiste (Reiter-Namen), Startseite, Zahl der Tipps für Depot anlegen /
+Buchung erfassen / PDF-Import, Dividenden-Ansicht, Bezahlseite. Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Depotlupe/`.

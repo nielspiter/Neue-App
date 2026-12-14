@@ -5,11 +5,11 @@
  "zustaendig": "Konto 2",
  "leitbild": "TradingView (Branchenführer Umsatz/Bewertungen); Kernablauf-Leitbild getquin (Depot-Tracker DACH)",
  "kurz": "Depotlupe: eigenes Depot verstehen – Abrechnung fotografieren, Kosten, Freibetrag, Ausschüttungen klar erklärt. Keine Anlageberatung.",
- "aktualisiert": "2026-12-14 20:10 Wien",
+ "aktualisiert": "2026-12-14 20:40 Wien",
  "von": "1 App-Programmierung › Börse (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 8,
- "stand": "Soll Fassung 1 fertig (Nische: Depot-Begleiter über eigene Unterlagen, alles auf dem Gerät). Leitbild-Recherche und Entwürfe laufen.",
+ "fortschritt": 12,
+ "stand": "Leitbild und Soll fertig. Entwürfe (5 Stile, 7 Bildschirme) und App-Grundgerüst entstehen; danach Astra entwirft mit.",
  "stand_datum": "2026-12-14",
  "naechstes": "Entwürfe fertig, Astra entwirft mit, gemeinsame Wahl, dann Bau.",
  "niels_muss": "",
@@ -18,49 +18,53 @@
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "in_arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "in_arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "in_arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "in_arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
+   "status": "erledigt",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Auftrag an Video-Chat (3 Videos) in docs/leitbild/videos/auftraege.md",
    "link": "",
    "stunden": 0.5
   },
@@ -78,21 +82,23 @@
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "in_arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "in_arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Apps/Boerse/LEITBILD.md: TradingView DE 4,8/38.734, US 4,8/~382.000; getquin DE 4,5/7.688; Parqet DE 4,6/6.733 (Suchauszüge, App-Store-Seiten hier gesperrt, [V]-Stellen per Video prüfen)",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 9,
@@ -435,6 +441,19 @@
    "zweig": "claude/boerse-leitbild",
    "datum": "2026-12-14",
    "fassung": "1"
+  },
+  {
+   "titel": "Leitbild TradingView/getquin/Parqet",
+   "repo_pfad": "Apps/Boerse/LEITBILD.md",
+   "zweig": "claude/boerse-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1"
   }
- ]
+ ],
+ "leitbild_info": {
+  "apple_id_anmeldung": "TradingView ja; getquin/Parqet ja (Konto Pflicht)",
+  "icloud_abgleich": "nein, eigene Server-Konten",
+  "webversion": "ja (alle drei)",
+  "folge_fuer_uns": "Webversion + Apple-ID + iCloud-Abgleich als 2. Schritt im Soll vermerkt; Fassung 1 ohne Konto"
+ }
 }
