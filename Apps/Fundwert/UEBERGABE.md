@@ -62,8 +62,19 @@ Start Nr. 2 Karteikasten · Aufnahme Nr. 3 Schritt für Schritt („Foto 2 von 4
   `FindResultView` Wert-Lineal statt `AskingBar` (Struktur noch vorhanden, unbenutzt). `project.yml`: `UIAppFonts`, 8 `CFBundleLocalizations`.
   Großbuchstaben nur im Stempel (Leitfaden verbietet Großbuchstaben als Schmuck; Feldnamen darum in normaler Schreibung).
 - Test `Tests/InventarTests.swift` (Schriften geladen, neue Texte in 8 Sprachen). Prüflauf: siehe VERLAUF.md / CI des Zweigs.
+- **Wichtig:** Fundwert steht nicht in `scripts/aktive_apps.txt` (Pause des Inhabers) → frühere „grüne“ Läufe (8d51c8cc, 2948b2b0) haben die App
+  NIE gebaut („App bauen“ übersprungen). Seit 1ce40e4d steht auf DIESEM Zweig nur `Fundwert` in `aktive_apps.txt` (wie Schlaf/Wandklar/Pulsbuch);
+  beim Einmischen in den Sammelzweig diese Datei NICHT übernehmen. Immer die Job-Liste prüfen („App bauen (Fundwert)“ muss laufen).
+  Gemeldet in `koordination/meldungen/an-steuerung.md`. Erster echter Bau: Lauf 49322723320.
+- 14.6 begonnen: Sammlung mit waagrechten Karteireitern (`RegisterTabs`) statt Segment-Schalter, Papier-Hintergrund, Gesamtwert in Mono;
+  Reiter Fragen als Karteikarten je Stück (Inventarnummer, Fragenzahl); Ergebnis mit `DreiMaerkte` (schnell = unterer Wert, mit Geduld =
+  üblich–oben, Händler = `dealerPrice`, Sicherheit je Zeile), Händlerpreis darum nicht mehr doppelt in `ValueEvidence` (`showsDealer: false`).
+- Astra-Auftrag `design-fundwert-auftrag.md` (cznay1) um Teil 7 „eigene Entwürfe“ ergänzt (SOLL 18:35). Achtung: `qa/gegenlesen.py` nimmt nur die
+  ersten 8 Zeilen von `anfrage.txt`; Fundwert war Zeile 9 → Ergebnis kann dauern (Steuerung räumt die Liste).
+- Offen in 14.6: Aufnahme „Foto 2 von 4: Boden“ (Kern-`ScanFlowView`, nur über Texte der `ExtraShot`s machbar), Profil Stammblatt (Kern-Profil).
 
 ## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
+0. (Teil 2) Lauf 49322723320 prüfen; lokal liegen danach 2 Commits (Fragen, Drei Märkte) zum Pushen. Punkte 1 und 3 unten gelten weiter, Punkt 2 ist erledigt.
 1. Astra-Ergebnis lesen (`git show FETCH_HEAD:docs/qualitaet/gegenlesen/frage-design-fundwert-1.md`), Abweichungen in `entwuerfe/abstimmung.md` mit
    Stellungnahme; bei Abweichung Runde 2 (Zeile `frage-design-fundwert-2: <stellungnahme.md> <bilder>`), höchstens 3 Runden; Kosten in docs/qualitaet/kosten.md prüfen.
 2. Bau Aufgabe 14.5 (Grundstil):
