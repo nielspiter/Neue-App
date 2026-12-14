@@ -12,7 +12,7 @@ Zuhause – sachlich, neutral, ohne Partei. Bildwelt: Fahrplan/Zeitband, Kerbe =
 - Lesetext ≥ 16 px, Nebentext ≥ 13 px, Tippflächen ≥ 44 px. Statusleiste oben (9:41) andeuten, Menüleiste unten (wo passend): **Heute · Plan · Ausgaben · Kinder · Ich**.
 - Echte Beispielinhalte (deutsch): Kinder **Leo (8)** und **Mia (5)**; Elternteile **„ich“** und **„Jana“** (der andere Elternteil); Modell **Wechselmodell 2-2-5-5**;
   Übergabe **Mi 16. Dez · 16:30 · Kita Sonnenblume**; Bundesland **Bayern**; Ausgaben: **Winterjacke Leo 59,90 €** (50/50), **Kita-Beitrag Dezember 182,00 €** (Jana zahlt),
-  **Brille Mia 120,00 €** (60/40), Saldo **„Jana schuldet dir 43,15 €“**; Anteil Dezember: **bei mir 15 Tage (48 %) · bei Jana 16 Tage (52 %)**.
+  **Brille Mia 120,00 €** (60/40, abgelehnt: Beleg fehlt), **Schwimmkurs Leo 26,40 €** (50/50), Saldo **„Jana schuldet dir 43,15 €“**; Anteil Dezember: **bei mir 15 Tage (48 %) · bei Jana 16 Tage (52 %)**.
 
 ## Kein KI-Look (bindend)
 Höchstens 1 dieser Muster je Entwurf: gleich runde Karten mit weichem Schatten; 2×2-Kacheln mit Zahl + grauem Untertitel; Symbol im farbigen Kreis vor jeder Zeile;

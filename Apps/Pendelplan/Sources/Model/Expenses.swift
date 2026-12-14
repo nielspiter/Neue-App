@@ -1,0 +1,126 @@
+import Foundation
+
+/// Kategorien wie im Rezept des Vermittlungs-Dienstes (`proxy/src/recipes/pendelplan.ts`, EXPENSE_CATEGORIES).
+enum ExpenseCategory: String, Codable, CaseIterable, Identifiable, Sendable {
+    case clothing, school, childcare, health, activities, food, transport, holiday, gifts, other
+
+    var id: String { rawValue }
+
+    var symbol: String {
+        switch self {
+        case .clothing: return "tshirt"
+        case .school: return "pencil.and.ruler"
+        case .childcare: return "figure.and.child.holdinghands"
+        case .health: return "cross.case"
+        case .activities: return "figure.run"
+        case .food: return "fork.knife"
+        case .transport: return "tram"
+        case .holiday: return "suitcase"
+        case .gifts: return "gift"
+        case .other: return "tray"
+        }
+    }
+
+    /// Unbekannte Werte (z. B. aus einer neueren Antwort) werden zu „Sonstiges“.
+    static func from(_ raw: String) -> ExpenseCategory { ExpenseCategory(rawValue: raw) ?? .other }
+}
+
+/// Stand einer Ausgabe zwischen den Eltern, von Hand gesetzt.
+enum ExpenseStatus: String, Codable, CaseIterable, Sendable {
+    /// Noch nicht ausgeglichen: zählt im Saldo.
+    case open
+    /// Ausgeglichen: zählt nicht mehr.
+    case paid
+    /// Von der Gegenseite abgelehnt: zählt nicht.
+    case declined
+}
+
+/// Eine gemeinsame Ausgabe für die Kinder.
+struct Expense: Codable, Hashable, Identifiable, Sendable {
+    var id = UUID()
+    var title: String
+    /// Betrag in Cent (59,90 € = 5990).
+    var amountCents: Int
+    var day: CivilDay
+    var category: ExpenseCategory
+    /// Mein Anteil in Prozent (0–100); der Rest trägt der andere Elternteil.
+    var myShare: Int = 50
+    var paidBy: ParentRole = .me
+    var status: ExpenseStatus = .open
+    /// Tag, an dem der Stand zuletzt gesetzt wurde.
+    var statusDay: CivilDay?
+    var childIDs: [UUID] = []
+    /// Dateiname des Belegfotos im App-Ordner (nur auf diesem iPhone), sonst nil.
+    var receiptFile: String?
+    var note: String = ""
+
+    /// Was der andere Elternteil mir schuldet (positiv) oder ich ihm (negativ), solange die Ausgabe offen ist.
+    var balanceCents: Int {
+        guard status == .open else { return 0 }
+        let share = min(max(myShare, 0), 100)
+        switch paidBy {
+        case .me:
+            return Money2.percent(amountCents, 100 - share)
+        case .other:
+            return -Money2.percent(amountCents, share)
+        }
+    }
+}
+
+/// Saldo „wer schuldet wem“ über alle offenen Ausgaben.
+struct ExpenseBalance: Equatable, Sendable {
+    /// Positiv: der andere Elternteil schuldet mir; negativ: ich schulde ihm.
+    var cents: Int
+    var openCount: Int
+
+    init(_ expenses: [Expense]) {
+        cents = expenses.reduce(0) { $0 + $1.balanceCents }
+        openCount = expenses.filter { $0.status == .open }.count
+    }
+
+    /// Wer schuldet: nil = ausgeglichen.
+    var debtor: ParentRole? {
+        if cents > 0 { return .other }
+        if cents < 0 { return .me }
+        return nil
+    }
+}
+
+/// Geldbeträge in Cent rechnen und anzeigen (eigener Name, weil der Kern schon `Money` hat).
+enum Money2 {
+    /// Anteil in Prozent, kaufmännisch auf Cent gerundet.
+    static func percent(_ cents: Int, _ percent: Int) -> Int {
+        let product = cents * percent
+        return product >= 0 ? (product + 50) / 100 : -((-product + 50) / 100)
+    }
+
+    /// Betrag aus der Auswertung (z. B. 59.9) in Cent.
+    static func cents(from amount: Double) -> Int { Int((amount * 100).rounded()) }
+
+    /// Anzeige in Euro in der Sprache der App, z. B. „59,90 €“.
+    static func format(_ cents: Int, currency: String = "EUR") -> String {
+        let value = Decimal(cents) / 100
+        return value.formatted(.currency(code: currency).locale(LanguageSettings.locale))
+    }
+
+    /// Liest eine Eingabe wie „59,90“ oder „59.90“ in Cent.
+    static func parse(_ text: String) -> Int? {
+        let cleaned = text.replacingOccurrences(of: "€", with: "")
+            .replacingOccurrences(of: " ", with: "")
+            .replacingOccurrences(of: "\u{00a0}", with: "")
+        guard !cleaned.isEmpty else { return nil }
+        var normalized = cleaned
+        if let comma = cleaned.lastIndex(of: ","), let dot = cleaned.lastIndex(of: ".") {
+            // Das hintere Zeichen ist das Dezimalzeichen.
+            if comma > dot {
+                normalized = cleaned.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
+            } else {
+                normalized = cleaned.replacingOccurrences(of: ",", with: "")
+            }
+        } else {
+            normalized = cleaned.replacingOccurrences(of: ",", with: ".")
+        }
+        guard let value = Double(normalized), value >= 0, value < 1_000_000 else { return nil }
+        return cents(from: value)
+    }
+}
