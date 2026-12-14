@@ -89,3 +89,17 @@ Probezeit), jeweils mit Zahl der Tipps. Ablage: `docs/leitbild/videos/JagdKarte/
 | 4 | Basic OnX Hunt app (web & phone) Tutorial | ? | ? | https://www.youtube.com/watch?v=Cc-MfJtqFKw | Abgleich Weltmarktführer: Rundgang |
 | 5 | onX hunt app tutorial - step by step, adding waypoints, adding a folder and sharing the folder | ? | ? | https://www.youtube.com/watch?v=o8y3L3ksOco | Wegpunkt setzen (Tipps zählen) |
 | 6 | Revierkarte anlegen: So behalten Sie Hochsitze, Kirrungen und Wildäcker im Blick | ? | ? | https://www.youtube.com/watch?v=FK9KMKPx6oc | deutsche Erwartungen an die Revierkarte |
+
+## 2026-12-14 | Bibel & Glaube (Ordner BibelGlaube) | Leitbild YouVersion
+
+Chat „1 App-Programmierung › Bibel & Glaube (Konto 2)“ (Zweig `claude/bibel-leitbild`), eingetragen von der Steuerung Konto 2.
+Bitte je Video: Menüleiste (deutsche Namen), Startseite, Lesen (Tipps), Vers-Leiste, Leseplan starten/abhaken/aufholen, Suche,
+Profil. Ablage: `docs/leitbild/videos/BibelGlaube/`.
+
+| Nr. | Titel | Link |
+|---|---|---|
+| 1 | YouVersion Bible App Walkthrough | https://www.youtube.com/watch?v=DuCuAUQS6MU |
+| 2 | How to Navigate Within the YouVersion Bible App | https://www.youtube.com/watch?v=eK0EhsJhYLQ |
+| 3 | Start a Bible Reading Plan in the YouVersion Bible App | https://www.youtube.com/watch?v=z-z2YWYYLS4 |
+| 4 | YouVersion Bible App Basics | https://www.youtube.com/watch?v=FfXdZlanOAo |
+| 5 | The expert guide to how to use the youversion Bible app easily | https://www.youtube.com/watch?v=MItGSvfGAbY |
