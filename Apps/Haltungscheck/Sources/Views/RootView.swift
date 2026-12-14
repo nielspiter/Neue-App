@@ -158,11 +158,17 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             if let start = ScreenshotSupport.startTab { tab = start }
             // Bildschirmfoto „laufendes Training“ (`-shotWorkout YES`): Einsteiger-Plan A mit Vorwerten starten.
-            if UserDefaults.standard.bool(forKey: "shotWorkout"), session.current == nil {
+            if UserDefaults.standard.bool(forKey: "shotWorkout") {
                 let plan = StarterPlan.all[0]
+                // Laufendes Training aus einem früheren Foto (andere Sprache) verwerfen und neu beginnen.
+                if session.current != nil { session.discard() }
                 session.start(title: plan.title, routineID: nil, items: plan.items) { liftID in
                     LogMath.previousSets(liftID: liftID, before: .now, in: workouts)
                 }
+            }
+            else if UserDefaults.standard.bool(forKey: "seedDemo"), session.current != nil {
+                // Andere Bildschirmfotos ohne übrig gebliebenes Training aus einem früheren Foto.
+                session.discard()
             }
             if UserDefaults.standard.bool(forKey: "showPicker") { showPicker = true }
             // Nach dem Fragebogen geht es zum Tagebuch, nicht mehr direkt zur Kamera (Tagebuch zuerst).

@@ -4,8 +4,17 @@ import SwiftData
 /// Beispiel-Trainings für Bildschirmfotos (`-seedDemo YES`). Nur in diesem Modus, nie im normalen Betrieb.
 enum DemoLog {
     static func seed(context: ModelContext, now: Date = .now) {
+        // Bildschirmfotos laufen nacheinander in derselben Installation, je Sprache: Beispiel-Daten in einer anderen
+        // Sprache werden ersetzt, damit Trainings- und Routinen-Namen zur gewählten Sprache passen.
+        let languageKey = "demoSeedLanguage"
+        let language = AppLanguage.effective
         let existing = (try? context.fetchCount(FetchDescriptor<Workout>())) ?? 0
-        guard existing == 0 else { return }
+        if existing > 0 {
+            guard UserDefaults.standard.string(forKey: languageKey) != language else { return }
+            try? context.delete(model: Workout.self)
+            try? context.delete(model: Routine.self)
+        }
+        UserDefaults.standard.set(language, forKey: languageKey)
         func sets(_ kg: Double?, _ reps: [Int], warmup: Double? = nil) -> [LoggedSet] {
             var list: [LoggedSet] = []
             if let warmup { list.append(LoggedSet(kind: .warmup, kg: warmup, reps: 10, done: true)) }
