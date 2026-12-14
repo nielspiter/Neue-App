@@ -105,3 +105,15 @@ Vorlage für Apps mit 28 Schritten (Leitbild mit Videos und Funktionsliste, Soll
 Andere Projekte legen eigene Aufgaben in gleicher Feinheit an. Nach JEDER erledigten oder begonnenen Aufgabe Status, Datum, Ergebnis nachziehen
 (immer die ganze Liste schicken). Zusätzliche Aufgaben (z. B. einzelne Videos, einzelne Funktionen) dürfen und sollen als eigene Zeilen dazukommen.
 Die Seite zeigt sie als Tabelle „Aufgaben im Einzelnen“ und in der Übersicht „x/y erledigt, jetzt: …“.
+
+## Nachtrag 14.12.2026: Branchenführer-Angaben und Ergebnisse (Inhaber)
+- `leitbild` (Name) und `leitbild_info` `{apple_login, icloud, web, weitere_geraete, quellen:[https…], folge, stand}`: Gibt es beim Branchenführer
+  Anmeldung mit Apple-ID, Abgleich über iCloud/eigenes Konto, eine Webversion? Inhaber: „Das muss ich dann immer auf den neuesten Stand beziehen.“
+  → Bei jeder Leitbild-Prüfung und mindestens einmal im Monat neu prüfen, `stand` mit Datum. Gibt es Webversion und/oder Konto-Abgleich, steht im Soll
+  (`folge` und Soll-Datei): 2. Schritt Webversion plus Anmeldung mit Apple-ID und Abgleich über die eigene iCloud des Nutzers (Daten beim Nutzer, nicht bei uns).
+  Erstbefüllung 14.12. aus einer Suche der Steuerung (Herstellerseiten teils gesperrt, „unklar“ = nicht belegt) – Projekt-Chats bitte bestätigen oder berichtigen.
+- `ergebnisse`: Liste `{titel, art (Webseite|Download|Bildschirme|Analyse|Entwürfe|Testversion|Bericht), version, datum, url (https), beschreibung}`.
+  Inhaber: „sämtliche aktuellen Versionen sämtlicher produktiver Ergebnisse … zusammengefasst … und in der einzelnen Version.“ Jede neue Fassung als
+  eigene Zeile anhängen (alte bleiben), nach JEDEM Ergebnis sofort eintragen. Beispiele: Apotheken-Gehirn die Webseite, Milchglas der Download der App,
+  Apps Bildschirmfotos (als Seite/Artefakt), Entwurfsseiten, Analysen, TestFlight-Hinweis. Reiter „Ergebnisse“ je Projekt (#p-<id>-ergebnisse) und Tabelle
+  „Neueste Ergebnisse aller Projekte“ in der Übersicht. Jede Chat-Antwort an den Inhaber nennt zusätzlich den Link #p-<id>-ergebnisse.
