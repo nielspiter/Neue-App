@@ -39,10 +39,13 @@ final class Recorder {
     }
 
     /// Sprache der Erkennung: Einstellung „Ich“ oder Sprache des iPhones.
-    static var preferredLanguage: String {
+    nonisolated static var preferredLanguage: String {
         if let saved = UserDefaults.standard.string(forKey: "wortlaut.language"), !saved.isEmpty { return saved }
         let id = Locale.current.identifier.replacingOccurrences(of: "_", with: "-")
-        return id.hasPrefix("en") ? "en-US" : "de-DE"
+        let fallback = ["en": "en-GB", "fr": "fr-FR", "es": "es-ES", "it": "it-IT", "pt": "pt-PT", "nl": "nl-NL", "pl": "pl-PL", "tr": "tr-TR"]
+        if id.hasPrefix("de") { return id.hasPrefix("de-AT") ? "de-AT" : id.hasPrefix("de-CH") ? "de-CH" : "de-DE" }
+        if id.hasPrefix("en-US") { return "en-US" }
+        return fallback[String(id.prefix(2))] ?? "de-DE"
     }
 
     var isActive: Bool { phase == .recording || phase == .paused }
