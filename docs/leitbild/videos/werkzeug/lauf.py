@@ -96,7 +96,7 @@ def gemini_anfrage(text, video=None, timeout=900):
     """Gibt (antworttext, tokens_ein, tokens_aus) zurück; wirft urllib.error.HTTPError weiter."""
     if BACKEND == "vertex":
         parts = [{"text": text}] + ([{"fileData": {"mimeType": "video/*", "fileUri": video}}] if video else [])
-        body = {"contents": [{"role": "user", "parts": parts}]}
+        body = {"contents": [{"role": "user", "parts": parts}]}  # Inhaber 14.12.: volle Qualität, KEIN gekürztes „Nachdenken“ (thinkingLevel nicht senken)
         req = urllib.request.Request(f"https://aiplatform.googleapis.com/v1/publishers/google/models/{MODEL}:generateContent",
             data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": "proxy-injected"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
