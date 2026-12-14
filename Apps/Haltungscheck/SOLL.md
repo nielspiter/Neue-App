@@ -77,6 +77,18 @@ Technik: unverändert aus dem Anhang (Sperrfehler: Entwarnung bei rundem Rücken
 | X4 | Versprechen von Muskelzuwachs oder Kraft „in X Wochen“ | keine solchen Texte |
 | X5 | Leistungsdruck für Einsteiger (Rangliste, Vergleich mit anderen) | nur Vergleich mit sich selbst |
 
+## 7b. Kein KI-Look und eigenständiges Aussehen (Inhaber 14.12.2026, SOLL.md Nachträge 16:30–18:15, Pflicht)
+
+| Nr. | Anforderung | Woran ein Test sie erkennt |
+| --- | --- | --- |
+| K1 | Kein KI-Standardmuster außer höchstens einem begründeten: keine gleich runden Karten mit weichem Schatten, kein 2×2-Kachelraster mit Zahl + grauem Untertitel, kein Symbol im farbigen Quadrat vor jeder Zeile, kein Fortschrittsring als Hauptelement, keine Verläufe/Glas, keine Emoji, keine Funkel-Symbole, keine Begrüßung als Kopf | Durchsicht aller Bildschirmfotos gegen die Liste |
+| K2 | Eigene Schrift-Rangordnung mit mindestens 3 Stufen und eigenen, eingebetteten Schriften (Grundstil „Wettkampfscheibe“: Teko für Titel/Zahlen, Archivo für Text) | Schriften in der App, nicht nur Systemschrift |
+| K3 | Eigenes Diagramm zur Sache: Wochenziel als Hantelstange mit Scheiben je Training (statt Ring); Farbe mit Bedeutung wie beim Wettkampf (Gelb = jetzt dran, Rot = Rekord) | Startseite und „Ich“ zeigen die Hantel, kein Ring |
+| K4 | Zwei Markenzeichen auf dem Start, die der Marktführer nicht hat: Hantel-Wochenziel mit „Als Nächstes · Starten“ und Zeitleiste mit Datumsspalte und Rekord-Siegel | Startseite |
+| K5 | Abstand zum Marktführer (Hevy): je Bildschirm ≥ 4 von 6 sichtbaren und ≥ 3 von 6 Aufbau-Punkten anders; Graustufen-Gegenprobe „klar andere App“ | `entwuerfe/bewertung.md` |
+| K6 | Blindprüfung „KI-Standard oder Agentur?“ durch Claude-Unter-Agent und Astra bestanden („Agentur“, keiner anderen App ähnlich) | `entwuerfe/bewertung.md`, `entwuerfe/abstimmung.md` |
+| K7 | Alle Stil-Werte zentral im Theme (`Recipe.swift`), Bildschirm-Varianten austauschbar; übrige Entwürfe bleiben in `entwuerfe/` erhalten | Wechsel des Grundstils ohne Umbau des Ablaufs |
+
 ## 8. Datenblatt
 
 Das Tagebuch selbst verlässt das iPhone nie (Trainings, Routinen, Maße, eigene Übungen). Übertragen wird nur beim KI-Technik-Check,

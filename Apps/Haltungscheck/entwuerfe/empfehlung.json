@@ -1,28 +1,28 @@
 {
  "grunddesign": {
   "id": "nacht",
-  "name": "Nachtstudio",
+  "name": "Wettkampfscheibe",
   "farben": {
-   "akzent": "#FACC15",
-   "akzent2": "#FB7185",
-   "hintergrund": "#0E0E11",
-   "flaeche": "#1A1A1F",
-   "text": "#F4F4F5"
+   "akzent": "#F5C400",
+   "akzent2": "#E0262B",
+   "hintergrund": "#111214",
+   "flaeche": "#1B1C20",
+   "text": "#F2F2EF"
   },
-  "schrift": "Barlow Condensed 700 für Titel (Großbuchstaben) und alle Zahlen, Barlow 400/600/700 für Text; in SwiftUI ersatzweise SF Pro mit .fontWidth(.condensed) für Titel und Zahlen",
-  "ecken": "8 pt Karten, Bänder und Knöpfe; 6 pt Eingabefelder und Haken-Felder; 4 pt Chips und Tagespunkte; Karten mit 1 pt Rand #2E2E36 statt Schatten",
-  "begruendung": "Signalgelb auf Graphit ist die kontrastreichste Wahl: Gewichte und der Erledigt-Knopf sind aus Armlänge und unter Studiolicht sofort lesbar, die schmale, kräftige Schrift passt große Zahlen in große Felder, und der dunkle Grund blendet nicht und schont den Akku. Beste Lesbarkeit beim schnellen Blick zwischen zwei Sätzen, wirkt kraftvoll und motivierend, und keiner der großen Mitbewerber nutzt Gelb auf Graphit (der Marktführer setzt auf Blau).",
+  "schrift": "Teko 600 für Titel (Großbuchstaben) und alle Zahlen, Archivo 400/600/700 für Text; beide Schriften (SIL OFL) werden in die App eingebettet, bis dahin SF Pro .condensed als Ersatz",
+  "ecken": "3 pt Karten, Bänder, Knöpfe und Felder; 2 pt Chips; Satz-Punkte rund wie Scheiben; Karten mit 1 pt Rand #34363D statt Schatten",
+  "begruendung": "Übernommen vom Wettkampf: Farbe hat Bedeutung (Gelb = jetzt dran, Rot = Rekord) und Zahlen stehen groß wie auf der Anzeigetafel. Eigen: Graphit statt Bühnenschwarz, Satz-Punkte als kleine Scheiben, schmale Tafel-Ziffern; aus Armlänge und unter Studiolicht am besten lesbar. Beste Lesbarkeit beim schnellen Blick zwischen zwei Sätzen, Farbe mit Bedeutung statt Schmuck, und kein Mitbewerber nutzt Gelb/Rot auf Graphit (der Marktführer setzt auf Blau auf Weiß). Gegenprobe siehe bewertung.md.",
   "weitere_farben": {
-   "flaeche2": "#2A2A31",
-   "text_gedaempft": "#A1A1AA",
-   "linie": "#2E2E36",
-   "auf_akzent": "#111111",
-   "akzent_hell": "#3A3212",
-   "akzent_hell_text": "#FDE047",
+   "flaeche2": "#26282E",
+   "text_gedaempft": "#A3A3A0",
+   "linie": "#34363D",
+   "auf_akzent": "#0B0B0B",
+   "akzent_hell": "#3A3110",
+   "akzent_hell_text": "#FFD84D",
    "satz_erledigt": "#2A2610",
-   "leiste": "#141418"
+   "leiste": "#141518"
   },
-  "symbole": "SF Symbols in Strichstärke .bold/.heavy, eckige Enden; aktive Reiter in Akzentfarbe mit Kapsel in akzent_hell"
+  "symbole": "SF Symbols in Strichstärke .bold/.heavy, eckige Enden; aktiver Reiter in Akzentfarbe mit Strich darüber (keine Kapsel)"
  },
  "bildschirme": [
   {
@@ -72,7 +72,7 @@
    "empfehlung_id": "Fluss-3",
    "name": "Als-Nächstes-Fluss mit Stilblatt",
    "begruendung": "Passt zu den empfohlenen Bildschirmen, braucht die wenigsten Tipps (Routine bis erster Satz: 3), zeigt Stimmung und Kernmoment zugleich (Platz 1 der alten Rangliste) und ist im Ablauf klar anders als der Marktführer (kein Konto, kein Strom, Bezahlseite erst danach).",
-   "aufbau": "Start-Reiter „Verlauf“ (beim allerersten Öffnen „Training“); Verlauf-Band › Starten › Fokus-Übung › Beenden & Speichern (Titel, Notiz, Gefühl 1–5) › Zusammenfassung „Dein 43. Training“ mit Rekorden und Serie › einmalig Bezahlseite nach Training 1; Technik über Übung › Technik › Aufnehmen (3 Tipps); App-Symbol: Strichfigur in der Kniebeuge auf Akzentfarbe."
+   "aufbau": "Start-Reiter „Verlauf“ (beim allerersten Öffnen „Training“); Verlauf-Band › Starten › Fokus-Übung › Beenden & Speichern (Titel, Notiz, Gefühl 1–5) › Zusammenfassung „Dein 142. Training“ mit Rekorden und Serie › einmalig Bezahlseite nach Training 1; Technik über Übung › Technik › Aufnehmen (3 Tipps); App-Symbol: Strichfigur in der Kniebeuge auf Akzentfarbe."
   }
  ]
 }

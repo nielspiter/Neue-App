@@ -1,5 +1,22 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 14.12.2026 ca. 16:35 Wien (Konto 2, Teil 3, session_017o49zAPVS2R1mBgfQNNWv4)
+- **Grundstile neu** nach SOLL.md 16:30 in `entwuerfe/bauen2.py` (ids bleiben): Platz 1 **Wettkampfscheibe** (Gelb #F5C400 / Rot #E0262B auf Graphit #111214,
+  Teko + Archivo, 3-px-Ecken, Scheiben-Punkte), Trainingskarte, Kreidetafel, Gummiboden, Vereinsheft. Im Stilregister (cznay1) eingetragen.
+- **Kein KI-Look**: SOLL.md Abschnitt 7b (K1–K7). Entwürfe: Ich-3 = Hantel-Wochenziel (`barbell()`) + Werte-Liste statt Ring/Kacheln; Verlauf-3 mit Hantel;
+  Reiter Training ohne Symbol-Quadrate, Band nur als Umriss; Menüleiste mit Strich statt Kapsel.
+- **Marktführer-Variante** wird jetzt immer in Hevys Aussehen gezeichnet (`.t-hevy`), vorher fälschlich umgefärbt.
+- Bilder: `entwuerfe/bilder/*.png` (+ `grau/`), erzeugt mit Playwright (Skripte im Notizordner, Muster: `.ph` je Variante abfotografieren).
+- **Bewertung**: `entwuerfe/bewertung.md` (Claude + blinder Unter-Agent, `zweitbewertung-runde1.md`). **Astra Runde 1** angefragt (`entwuerfe/abstimmung.md`).
+- TestFlight 49316308757 und Fotos 49316313873 stehen seit 15:01 UTC in der Warteschlange (Mac-Rechner bei GitHub belegt).
+
+## Nächste Schritte (Teil 3 / Nachfolger)
+1. Astra-Ergebnis lesen (cznay1 `docs/qualitaet/gegenlesen/frage-design-satzbuch-1.md`), in `abstimmung.md` eintragen; Runde 2 mit korrigierten Bildern
+   und den offenen Punkten aus `bewertung.md` (Pause in Fokus-Karte, Zahlenspalten statt grauer Untertitel, Ampel mit Formen, kein violetter Schimmer).
+2. Platz 1 in die App bauen: Theme in `Recipe.swift` auf Wettkampfscheibe, Schriften Teko/Archivo (OFL) einbetten (`project.yml` UIAppFonts),
+   Hantel-Wochenziel in Verlauf und Ich, Menüleiste mit Strich; Prüflauf.
+3. Danach alte Nächste Schritte unten (APP.md, Store-Fotos prüfen).
+
 ## Stand 14.12.2026 ca. 16:20 Wien (Konto 2 übernimmt, Startauftrag koordination/start-konto2/training.md)
 - Konto 2 übernimmt das Trainings-Tagebuch bis Mi 16.12. 9:00 Wien (Konto-1-Chat darf still enden). Stündlicher Wecker „Wecker › Trainings-Tagebuch (stündlich)“.
 - Teil 2 (session_017o49zBpwuTe2Ru4Rvs7JdW) hat nur übernommen und übergibt wegen Verlaufslänge an Teil 3.

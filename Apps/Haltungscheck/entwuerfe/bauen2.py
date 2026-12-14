@@ -13,52 +13,57 @@ E = html.escape
 
 # --------------------------------------------------------------------------------------------- Grunddesigns
 GRUND = [
-    dict(id="kraft", name="Fuchsia-Kraft", art="bunt · hell", schrift="Plus Jakarta Sans", ecken="weich (16 px Karten, Kapsel-Knöpfe)",
-         symbole="Linie, rund", empf=False,
-         v=dict(bg="#F6F2F8", sf="#FFFFFF", sf2="#F0E8F3", tx="#1A1020", mu="#6E6678", ln="#E6DEEA", cb="transparent",
-                ac="#C026D3", act="#A21CAF", onac="#FFFFFF", ac2="#6D28D9", onac2="#FFFFFF", acs="#F6DDF9", acst="#A21CAF",
-                hero="#6D28D9", onhero="#FFFFFF", done="#FBE7FD", bar="rgba(255,255,255,.97)",
-                fh="'Plus Jakarta Sans',system-ui,sans-serif", fb="'Plus Jakarta Sans',system-ui,sans-serif", hw="800", htt="none", hls="-.02em",
-                r="16px", rb="26px", rf="10px", rc="12px", rdot="50%", bw="0px", sh="0 1px 2px rgba(40,10,50,.06),0 4px 14px rgba(40,10,50,.08)",
-                iw="1.9", icap="round", ijoin="round", ifl="none"),
-         satz="Die bisherigen App-Farben: Fuchsia macht Knöpfe und Rekorde auffällig und wirkt frisch und motivierend; auf hellem Grund gut lesbar, im dunklen Studio blendet die große helle Fläche aber etwas."),
-    dict(id="nacht", name="Nachtstudio", art="dunkel · stark", schrift="Barlow Condensed (Titel, Zahlen) + Barlow (Text)", ecken="knapp (8 px Karten und Knöpfe, 6 px Felder)",
-         symbole="kräftig, eckig", empf=True,
-         v=dict(bg="#0E0E11", sf="#1A1A1F", sf2="#2A2A31", tx="#F4F4F5", mu="#A1A1AA", ln="#2E2E36", cb="#2E2E36",
-                ac="#FACC15", act="#FACC15", onac="#111111", ac2="#FB7185", onac2="#1A0A0E", acs="#3A3212", acst="#FDE047",
-                hero="#FACC15", onhero="#111111", done="#2A2610", bar="#141418",
-                fh="'Barlow Condensed','Arial Narrow',sans-serif", fb="'Barlow',system-ui,sans-serif", hw="700", htt="uppercase", hls=".01em",
-                r="8px", rb="8px", rf="6px", rc="4px", rdot="4px", bw="1px", sh="none",
+    dict(id="nacht", name="Wettkampfscheibe", art="dunkel · stark", schrift="Teko (Titel, alle Zahlen) + Archivo (Text)", ecken="knapp (3 px Karten und Knöpfe), Satz-Punkte als Scheiben",
+         symbole="kräftig, eckig, eigene Scheiben-Punkte", empf=True,
+         inspiration="Wettkampf-Hantelscheiben (Farbcode nach Gewicht: Gelb 15 kg, Rot 25 kg) und die Anzeigetafel der Kampfrichter beim Gewichtheben",
+         v=dict(bg="#111214", sf="#1B1C20", sf2="#26282E", tx="#F2F2EF", mu="#A3A3A0", ln="#34363D", cb="#34363D",
+                ac="#F5C400", act="#F5C400", onac="#0B0B0B", ac2="#E0262B", onac2="#FFFFFF", acs="#3A3110", acst="#FFD84D",
+                hero="#F5C400", onhero="#0B0B0B", done="#2A2610", bar="#141518",
+                fh="'Teko','Arial Narrow',sans-serif", fb="'Archivo',system-ui,sans-serif", hw="600", htt="uppercase", hls=".02em",
+                r="3px", rb="3px", rf="3px", rc="2px", rdot="50%", bw="1px", sh="none",
                 iw="2.4", icap="square", ijoin="miter", ifl="none"),
-         satz="Signalgelb auf Graphit ist die kontrastreichste Wahl: Gewichte und der Erledigt-Knopf sind aus Armlänge und unter Studiolicht sofort lesbar, die schmale, kräftige Schrift passt große Zahlen in große Felder, und der dunkle Grund blendet nicht und schont den Akku.",
-         grund="Beste Lesbarkeit beim schnellen Blick zwischen zwei Sätzen, wirkt kraftvoll und motivierend, und keiner der großen Mitbewerber nutzt Gelb auf Graphit (der Marktführer setzt auf Blau)."),
-    dict(id="kreide", name="Kreide & Signalrot", art="hell · klar", schrift="Space Grotesk", ecken="eckig (0 px, harte Schatten)",
-         symbole="Linie, kantig", empf=False,
-         v=dict(bg="#FFFFFF", sf="#F5F5F3", sf2="#E8E8E4", tx="#0A0A0A", mu="#555555", ln="#D6D6D1", cb="#0A0A0A",
-                ac="#FF3B30", act="#D70015", onac="#FFFFFF", ac2="#0A0A0A", onac2="#FFFFFF", acs="#FFE3E1", acst="#B3000F",
-                hero="#0A0A0A", onhero="#FFFFFF", done="#FFE3E1", bar="#FFFFFF",
-                fh="'Space Grotesk',system-ui,sans-serif", fb="'Space Grotesk',system-ui,sans-serif", hw="700", htt="none", hls="-.03em",
-                r="0px", rb="0px", rf="0px", rc="0px", rdot="0px", bw="2px", sh="4px 4px 0 #0A0A0A",
-                iw="2.2", icap="butt", ijoin="miter", ifl="none"),
-         satz="Schwarz auf Weiß mit Signalrot und eckigen Kanten wie ein Trainingsplan auf Papier: unter grellem Licht am besten ablesbar und sehr eigenständig, wirkt aber streng und weniger einladend."),
-    dict(id="gletscher", name="Gletscher", art="kühl · ruhig", schrift="Manrope", ecken="rund (22 px Karten, Kapseln)",
-         symbole="Linie, fein", empf=False,
-         v=dict(bg="#EAF1F7", sf="#FFFFFF", sf2="#E0E9F1", tx="#0F1E2E", mu="#5B6B7C", ln="#D5E0EA", cb="transparent",
-                ac="#0891B2", act="#0E7490", onac="#FFFFFF", ac2="#1E293B", onac2="#FFFFFF", acs="#D7F0F6", acst="#0E7490",
-                hero="#0F1E2E", onhero="#FFFFFF", done="#DDF2F7", bar="rgba(255,255,255,.97)",
-                fh="'Manrope',system-ui,sans-serif", fb="'Manrope',system-ui,sans-serif", hw="800", htt="none", hls="-.02em",
-                r="22px", rb="999px", rf="14px", rc="999px", rdot="50%", bw="0px", sh="0 8px 24px rgba(15,30,46,.08)",
-                iw="1.5", icap="round", ijoin="round", ifl="none"),
-         satz="Eisgrau mit Petrol und weichen Kapsel-Formen wirkt ruhig, sauber und technisch und passt zur Technik-Prüfung; von allen Vorschlägen ist es aber am nächsten an der blauen Welt des Marktführers und motiviert am wenigsten."),
-    dict(id="koralle", name="Koralle & Tinte", art="bunt · warm", schrift="Outfit", ecken="sehr rund (24 px Karten)",
-         symbole="zweifarbig gefüllt", empf=False,
-         v=dict(bg="#FFF3EE", sf="#FFFFFF", sf2="#FFE7DE", tx="#231B42", mu="#6F6585", ln="#F3DCD2", cb="transparent",
-                ac="#EF4B3F", act="#C8362B", onac="#FFFFFF", ac2="#2E2A7A", onac2="#FFFFFF", acs="#FFE1DC", acst="#B42A20",
-                hero="#2E2A7A", onhero="#FFFFFF", done="#FFE9E4", bar="rgba(255,255,255,.97)",
-                fh="'Outfit',system-ui,sans-serif", fb="'Outfit',system-ui,sans-serif", hw="700", htt="none", hls="-.01em",
-                r="24px", rb="18px", rf="14px", rc="10px", rdot="50%", bw="0px", sh="0 2px 0 rgba(35,27,66,.05),0 10px 24px rgba(239,75,63,.12)",
-                iw="2", icap="round", ijoin="round", ifl="color-mix(in srgb,currentColor 22%,transparent)"),
-         satz="Koralle und Tinten-Indigo auf warmem Creme mit sehr runden Formen und zweifarbigen Symbolen: freundlich und einladend für Einsteiger, für das schnelle Ablesen im Studio aber etwas weich."),
+         satz="Übernommen vom Wettkampf: Farbe hat Bedeutung (Gelb = jetzt dran, Rot = Rekord) und Zahlen stehen groß wie auf der Anzeigetafel. Eigen: Graphit statt Bühnenschwarz, Satz-Punkte als kleine Scheiben, schmale Tafel-Ziffern; aus Armlänge und unter Studiolicht am besten lesbar.",
+         grund="Beste Lesbarkeit beim schnellen Blick zwischen zwei Sätzen, Farbe mit Bedeutung statt Schmuck, und kein Mitbewerber nutzt Gelb/Rot auf Graphit (der Marktführer setzt auf Blau auf Weiß). Gegenprobe siehe bewertung.md."),
+    dict(id="kraft", name="Trainingskarte", art="hell · Papier", schrift="Space Mono (Titel, Zahlen) + Instrument Sans (Text)", ecken="eckig (0 px), Karo-Linien, Stempel-Etiketten",
+         symbole="Linie, wie mit Filzstift", empf=False,
+         inspiration="Papier-Trainingskarte aus dem Karteikasten am Studio-Eingang, mit Leuchtmarker angestrichen",
+         v=dict(bg="#FFFFFF", sf="#FFFFFF", sf2="#F4F0F6", tx="#151316", mu="#6A6470", ln="#E2DCE6", cb="#151316",
+                ac="#C026D3", act="#A21CAF", onac="#FFFFFF", ac2="#151316", onac2="#FFFFFF", acs="#F7DBFA", acst="#A21CAF",
+                hero="#151316", onhero="#FFFFFF", done="#FBE7FD", bar="#FFFFFF",
+                fh="'Space Mono',ui-monospace,monospace", fb="'Instrument Sans',system-ui,sans-serif", hw="700", htt="none", hls="-.02em",
+                r="0px", rb="0px", rf="0px", rc="0px", rdot="0px", bw="1.5px", sh="none",
+                iw="2", icap="round", ijoin="round", ifl="none"),
+         satz="Übernommen: Spalten wie auf der Karteikarte (Satz · kg · Wdh.). Eigen: Fuchsia als Leuchtmarker nur für das Wichtigste, Schreibmaschinen-Zahlen, harte Linien statt Karten. Sehr klar, im dunklen Studio aber hell."),
+    dict(id="kreide", name="Kreidetafel", art="dunkel · handgemacht", schrift="Kalam (Titel) + Atkinson Hyperlegible (Text, Zahlen)", ecken="eckig (0 px), gestrichelte Kreidelinien",
+         symbole="Linie, unregelmäßig", empf=False,
+         inspiration="Kreidetafel mit dem Tagesplan im Box-Studio und Magnesia an den Händen",
+         v=dict(bg="#22252A", sf="#2B2F35", sf2="#353A41", tx="#EDEDE6", mu="#A6A9A4", ln="#4A4F57", cb="#4A4F57",
+                ac="#FF8A3D", act="#FF8A3D", onac="#1A1200", ac2="#F2F2EA", onac2="#22252A", acs="#4A3324", acst="#FFB27D",
+                hero="#2B2F35", onhero="#EDEDE6", done="#3A332B", bar="#1D2024",
+                fh="'Kalam',cursive", fb="'Atkinson Hyperlegible',system-ui,sans-serif", hw="700", htt="none", hls="0",
+                r="0px", rb="0px", rf="0px", rc="0px", rdot="0px", bw="1.5px", sh="none",
+                iw="2", icap="round", ijoin="round", ifl="none"),
+         satz="Übernommen: die handgeschriebene Tafel des Tagesplans. Eigen: Orange als einzige Kreidefarbe, Zahlen in einer Schrift für schlechte Augen. Persönlich und eigen, Handschrift-Titel aber nicht in jeder Sprache gleich gut."),
+    dict(id="gletscher", name="Gummiboden", art="dunkel · bunt gesprenkelt", schrift="Sofia Sans Extra Condensed (Titel, Zahlen) + Sofia Sans (Text)", ecken="weich-dick (12 px, 2 px Kanten wie Gummimatten)",
+         symbole="gefüllt, rund", empf=False,
+         inspiration="Gesprenkelter Gummiboden im Freihantelbereich",
+         v=dict(bg="#2A2B2E", sf="#34363A", sf2="#3F4146", tx="#F5F3F0", mu="#B4B1AC", ln="#4B4D52", cb="#4B4D52",
+                ac="#FF4F8B", act="#FF4F8B", onac="#1B0710", ac2="#FFD23F", onac2="#1B1400", acs="#4A2735", acst="#FF8DB3",
+                hero="#FF4F8B", onhero="#1B0710", done="#45303A", bar="#24252A",
+                fh="'Sofia Sans Extra Condensed','Arial Narrow',sans-serif", fb="'Sofia Sans',system-ui,sans-serif", hw="800", htt="uppercase", hls=".01em",
+                r="12px", rb="12px", rf="10px", rc="8px", rdot="50%", bw="2px", sh="none",
+                iw="2.2", icap="round", ijoin="round", ifl="color-mix(in srgb,currentColor 30%,transparent)"),
+         satz="Übernommen: die Farbsprenkel des Studiobodens als kleine Punkte im Hintergrund. Eigen: Pink und Gelb als Sprenkelfarben, dicke Kanten. Lebendig, aber unruhiger als Platz 1."),
+    dict(id="koralle", name="Vereinsheft", art="hell · klassisch", schrift="Zilla Slab (Titel, Zahlen) + Libre Franklin (Text)", ecken="2 px, Doppellinien, Rekorde als Siegel",
+         symbole="Linie, mit Rahmen", empf=False,
+         inspiration="Mitgliedsheft und Urkunde eines Sportvereins (Vereinsrot, Siegel, Doppellinien)",
+         v=dict(bg="#FFFFFF", sf="#FFFFFF", sf2="#F5F1F1", tx="#1A1414", mu="#6B6060", ln="#E5DCDC", cb="#1A1414",
+                ac="#D7002B", act="#B40024", onac="#FFFFFF", ac2="#1A1414", onac2="#FFFFFF", acs="#FCE0E5", acst="#B40024",
+                hero="#D7002B", onhero="#FFFFFF", done="#FCE9EC", bar="#FFFFFF",
+                fh="'Zilla Slab',Georgia,serif", fb="'Libre Franklin',system-ui,sans-serif", hw="700", htt="none", hls="-.01em",
+                r="2px", rb="2px", rf="2px", rc="2px", rdot="50%", bw="1px", sh="none",
+                iw="1.8", icap="butt", ijoin="miter", ifl="none"),
+         satz="Übernommen: Vereinsrot, Siegel für Rekorde, Doppellinien wie auf einer Urkunde. Eigen: weiße Seite statt Creme, Slab-Ziffern. Vertraut und ehrlich, wirkt aber eher wie Verein als wie Studio."),
 ]
 EMPF_GRUND = next(g for g in GRUND if g["empf"])
 
@@ -68,6 +73,13 @@ def theme_css():
     for g in GRUND:
         decl = ";".join(f"--{k}:{v}" for k, v in g["v"].items())
         out.append(f'body[data-theme="{g["id"]}"],.t-{g["id"]}{{{decl}}}')
+    # Marktführer-Nachzeichnung bleibt immer in dessen Aussehen (Blau auf Weiß, Systemschrift), damit der Abstand sichtbar wird.
+    hv = dict(bg="#FFFFFF", sf="#FFFFFF", sf2="#F2F3F5", tx="#111827", mu="#6B7280", ln="#E5E7EB", cb="#E5E7EB",
+              ac="#1E88E5", act="#1E88E5", onac="#FFFFFF", ac2="#1E88E5", onac2="#FFFFFF", acs="#E3F0FC", acst="#1565C0",
+              hero="#1E88E5", onhero="#FFFFFF", done="#E8F5E9", bar="#FFFFFF",
+              fh="-apple-system,'Helvetica Neue',Arial,sans-serif", fb="-apple-system,'Helvetica Neue',Arial,sans-serif", hw="700", htt="none", hls="0",
+              r="10px", rb="10px", rf="8px", rc="8px", rdot="50%", bw="0px", sh="none", iw="1.8", icap="round", ijoin="round", ifl="none")
+    out.append(".shot.t-hevy,.t-hevy{" + ";".join(f"--{k}:{v}" for k, v in hv.items()) + "}")
     return "\n".join(out)
 
 
@@ -217,6 +229,25 @@ def line_chart(vals, w=330, h=110, area=False):
     return f'<svg viewBox="0 0 {w} {h}" width="100%" height="{h}" preserveAspectRatio="none" aria-hidden="true">{ar}<path d="{d}" fill="none" stroke="var(--ac)" stroke-width="3"/>{dots}</svg>'
 
 
+def barbell(done, goal, w=200, h=58, fg="currentColor"):
+    """Eigenes Diagramm: Wochenziel als Hantelstange, je Training eine Scheibe (voll = erledigt, Umriss = offen)."""
+    cx = w / 2; parts = [f'<rect x="4" y="{h/2-2.5}" width="{w-8}" height="5" fill="{fg}" opacity=".55"/>',
+                         f'<rect x="{cx-14}" y="{h/2-5}" width="28" height="10" fill="{fg}" opacity=".35"/>']
+    per = (goal + 1) // 2
+    for side in (-1, 1):
+        parts.append(f'<rect x="{cx+side*20-(4 if side<0 else 0)}" y="{h/2-9}" width="4" height="18" fill="{fg}"/>')
+        for k in range(per):
+            idx = k * 2 + (0 if side < 0 else 1)
+            if idx >= goal: continue
+            x = cx + side * (30 + k * 15) - (12 if side < 0 else 0)
+            hh = h - 6 - k * 6
+            if idx < done:
+                parts.append(f'<rect x="{x}" y="{(h-hh)/2}" width="12" height="{hh}" rx="2" fill="{fg}"/>')
+            else:
+                parts.append(f'<rect x="{x+1}" y="{(h-hh)/2+1}" width="10" height="{hh-2}" rx="2" fill="none" stroke="{fg}" stroke-width="2" stroke-dasharray="3 2"/>')
+    return f'<svg class="bb" viewBox="0 0 {w} {h}" width="{w}" height="{h}" aria-label="{done} von {goal} Trainings diese Woche">{"".join(parts)}</svg>'
+
+
 def tiles(items, cols=2, h=96):
     return f'<div class="tg" style="grid-template-columns:repeat({cols},1fr)">' + "".join(
         f'<div class="tl" style="min-height:{h}px"><span class="ib2">{I(ic)}</span><b>{t}</b>{f"<span class=mu>{s}</span>" if s else ""}</div>' for t, ic, s in items) + "</div>"
@@ -299,7 +330,7 @@ def s1v3():
     wk = "".join(f'<i style="height:{h}px"></i>' for h in (10, 14, 12, 18, 14, 20, 16, 22, 18, 24, 20, 14))
     band = ('<div class="band"><div class="r"><b class="num" style="font-size:66px;line-height:.85">7</b>'
             '<span class="col0"><b style="font-size:18px">Wochen in Folge</b><span style="opacity:.8;font-size:13px">diese Woche 2 von 3 Trainings</span></span>'
-            f'<span class="sp"></span><span class="wk">{wk}</span></div><div class="bdv"></div>'
+            f'<span class="sp"></span>{barbell(2, 3, 120, 52)}</div><div class="bdv"></div>'
             '<div class="r"><span class="col0"><span style="opacity:.8;font-size:12px;font-weight:700;letter-spacing:.06em">ALS NÄCHSTES</span>'
             '<b style="font-size:18px">Pull A · 5 Übungen</b></span><span class="sp"></span><span class="bt sm inv">' + I("play", "f", 16) + ' Starten</span></div></div>')
     rows = (tlrow("MO", "14", "Push A", "58 Min · 6.240 kg · 18 Sätze", '<span class="r g6"><span class="ch k2">' + I("trophy", s=13) + ' 2 Rekorde</span></span>')
@@ -308,7 +339,7 @@ def s1v3():
             + tlrow("MO", "7", "Push A", "55 Min · 6.020 kg · 18 Sätze")
             + tlrow("SA", "5", "Beine", "61 Min · 9.400 kg · 16 Sätze"))
     body = '<div class="h1">Verlauf</div>' + band + '<div class="lb">Dezember</div><div class="tln">' + rows + "</div>"
-    return phone(body, tb(OURS, 0, "cap"))
+    return phone(body, tb(OURS, 0, "ln"))
 
 
 def s1v4():
@@ -459,19 +490,19 @@ def s3v2():
 
 
 def s3v3():
-    hero = ('<div class="band col"><span style="font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.85">ALS NÄCHSTES · 2 VON 3 IN PUSH/PULL</span>'
+    hero = ('<div class="band col ol"><span style="font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.85">ALS NÄCHSTES · 2 VON 3 IN PUSH/PULL</span>'
             '<b class="num" style="font-size:34px;line-height:1">Pull A</b><span style="opacity:.85;font-size:14px">5 Übungen · ca. 55 Min · zuletzt vor 4 Tagen</span>'
-            '<div class="bt inv" style="margin-top:4px">' + I("play", "f", 20) + ' Starten</div></div>')
-    two = ('<div class="tg"><div class="tl r"><span class="ib2">' + I("plus") + '</span><b>Leeres Training</b></div>'
-           '<div class="tl r"><span class="ib2">' + I("camera") + '</span><b>Technik prüfen</b></div></div>')
+            '<div class="bt" style="margin-top:4px">' + I("play", "f", 20) + ' Starten</div></div>')
+    two = ('<div class="r g6 lnk"><span class="lk">' + I("plus", s=18) + ' Leeres Training</span><span class="sp"></span>'
+           '<span class="lk">' + I("camera", s=18) + ' Technik prüfen</span></div>')
     pl = lambda: f'<span class="pl">{I("play", "f", 14)}</span>'
     body = ('<div class="h1">Training</div>' + hero + two
             + '<div class="r"><span class="lb">Routinen</span><span class="sp"></span><b class="ac" style="font-size:14px">+ Neu</b></div>'
             + '<div class="lst">' + "".join(f'<div><span class="col0 sp"><b>{a}</b><span class="mu">{b}</span></span>{pl()}</div>' for a, b in
                                             (("Push A", "6 Übungen · vor 2 Tagen"), ("Beine", "5 Übungen · vor 2 Tagen"))) +
-            f'<div><span class="ib2">{I("folder")}</span><span class="col0 sp"><b>Ganzkörper</b><span class="mu">Ordner · 3 Routinen</span></span><span class="chev">{I("next", s=16)}</span></div></div>'
+            f'<div><span class="col0 sp"><b>Ganzkörper</b><span class="mu">Ordner · 3 Routinen</span></span><span class="chev">{I("next", s=16)}</span></div></div>'
             + '<div class="lb">Einsteiger-Pläne</div><div class="r g6"><span class="ch gr">Ganzkörper 2×</span><span class="ch gr">Ober/Unter</span><span class="ch gr">Push Pull Beine</span></div>')
-    return phone(body, tb(OURS, 1, "cap"))
+    return phone(body, tb(OURS, 1, "ln"))
 
 
 def s3v4():
@@ -666,15 +697,16 @@ def s6v2():
 
 
 def s6v3():
-    head = ('<div class="cd r" style="gap:16px">' + ring(0.75, 112, 13, "3/4", "Woche") +
-            '<div class="col0" style="gap:6px"><b class="h2">Wochenziel</b><span class="mu">noch 1 Training bis Sonntag</span>'
-            '<span class="ch">' + I("flame", s=13) + ' Serie 7 Wochen</span><span class="mu">142 Trainings gesamt</span></div></div>')
-    t = ('<div class="tg" style="grid-template-columns:repeat(3,1fr)">' + "".join(
-        f'<div class="tl sm ctr"><span class="ib2">{I(ic)}</span><b>{a}</b><span class="mu">{b}</span></div>' for a, ic, b in
-        (("Statistik", "chart", "72 t"), ("Übungen", "training", "64"), ("Maße", "ruler", "82,4 kg"), ("Kalender", "cal", "Dez."),
-         ("Technik", "camera", '<span class="ac" style="font-weight:700">2 offen</span>'), ("Einstellungen", "gear", ""))) + "</div>")
-    body = '<div class="h1">Ich</div>' + head + t + '<div class="sp"></div>' + footer_abo()
-    return phone(body, tb(OURS, 2, "cap"))
+    head = ('<div class="band col" style="gap:4px"><span style="font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.85">WOCHENZIEL · NOCH 1 BIS SONNTAG</span>'
+            '<div class="r"><b class="num" style="font-size:58px;line-height:.85">2/3</b><span class="sp"></span>' + barbell(2, 3, 150, 58) + '</div>'
+            '<span style="font-size:13px;opacity:.85">Serie 7 Wochen · 142 Trainings seit März</span></div>')
+    rows = "".join(f'<div class="tr"><b>{a}</b><span class="sp"></span><span class="num tv">{v}</span><span class="tu">{u}</span></div>' for a, v, u in
+                   (("Statistik", "72", "t gesamt"), ("Übungen", "64", "3 eigene"), ("Maße", "82,4", "kg · 12.12."), ("Kalender", "142", "Trainings")))
+    tech = '<div class="tr hi"><b>Technik</b><span class="sp"></span><span class="ch k2">2 OFFEN</span></div>'
+    body = ('<div class="h1">Ich</div>' + head + '<div class="tl2">' + rows + tech + '</div>'
+            + '<div class="tr sm"><span class="mu">Einstellungen · Sprache · Daten</span><span class="sp"></span><span class="chev">' + I("next", s=16) + '</span></div>'
+            + '<div class="sp"></div>' + footer_abo())
+    return phone(body, tb(OURS, 2, "ln"))
 
 
 def s6v4():
@@ -732,7 +764,7 @@ def swatches():
 def s7v3():
     head = ('<div class="r" style="gap:14px">' + appicon(76) + '<div class="col0" style="gap:4px"><b class="h1" style="margin:0;font-size:30px">Satzbuch</b>' + swatches() + '</div></div>')
     summ = ('<div class="band col" style="gap:4px"><span style="opacity:.85;font-size:12px;font-weight:700;letter-spacing:.06em">GESCHAFFT</span>'
-            '<b class="num" style="font-size:30px;line-height:1">Dein 43. Training</b>'
+            '<b class="num" style="font-size:30px;line-height:1">Dein 142. Training</b>'
             '<span style="opacity:.9;font-size:14px">58 Min · 6.240 kg · 2 neue Rekorde · Serie 7 Wochen</span></div>')
     body = (head
             + flow([("Öffnen: Verlauf mit Serien-Band", "sofort sichtbar: Serie und nächstes Training", "", False),
@@ -869,7 +901,7 @@ SCREENS = [
              dict(fn=s7v3, name="Als-Nächstes-Fluss mit Stilblatt", alt="Gesamtbild-A2", empf=True,
                   text="Die App öffnet mit dem eigenen Verlauf und dem nächsten Training, startet es mit einem Tipp, trägt in der Fokus-Übung ein und endet mit einer Zusammenfassung; dazu App-Symbol (Figur in der Kniebeuge) und Farben.",
                   grund="Passt zu den empfohlenen Bildschirmen, braucht die wenigsten Tipps (Routine bis erster Satz: 3), zeigt Stimmung und Kernmoment zugleich (Platz 1 der alten Rangliste) und ist im Ablauf klar anders als der Marktführer (kein Konto, kein Strom, Bezahlseite erst danach).",
-                  aufbau="Start-Reiter „Verlauf“ (beim allerersten Öffnen „Training“); Verlauf-Band › Starten › Fokus-Übung › Beenden & Speichern (Titel, Notiz, Gefühl 1–5) › Zusammenfassung „Dein 43. Training“ mit Rekorden und Serie › einmalig Bezahlseite nach Training 1; Technik über Übung › Technik › Aufnehmen (3 Tipps); App-Symbol: Strichfigur in der Kniebeuge auf Akzentfarbe."),
+                  aufbau="Start-Reiter „Verlauf“ (beim allerersten Öffnen „Training“); Verlauf-Band › Starten › Fokus-Übung › Beenden & Speichern (Titel, Notiz, Gefühl 1–5) › Zusammenfassung „Dein 142. Training“ mit Rekorden und Serie › einmalig Bezahlseite nach Training 1; Technik über Übung › Technik › Aufnehmen (3 Tipps); App-Symbol: Strichfigur in der Kniebeuge auf Akzentfarbe."),
              dict(fn=s7v4, name="Technik als vierter Reiter", alt="neu", text="Die Technik-Prüfung bekommt einen eigenen Platz in der Leiste (vier Reiter); beim Marktführer gibt es drei.",
                   aufbau="Leiste Verlauf · Training · Technik · Ich."),
              dict(fn=s7v5, name="Direkt ins Training", alt="neu", text="Keine Leiste: die App öffnet mit einem großen Startknopf für das heutige Training, Verlauf und Ich hinter Zeichen oben.",
@@ -883,9 +915,10 @@ for s in SCREENS:
         v["id"] = f'{s["key"]}-{n}'
 
 # --------------------------------------------------------------------------------------------- Seite
-FONTS = ("https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700"
-         "&family=Manrope:wght@400;600;800&family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;800"
-         "&family=Space+Grotesk:wght@400;500;700&display=swap")
+FONTS = ("https://fonts.googleapis.com/css2?family=Teko:wght@500;600&family=Archivo:wght@400;600;700"
+         "&family=Space+Mono:wght@400;700&family=Instrument+Sans:wght@400;600;700&family=Kalam:wght@700"
+         "&family=Atkinson+Hyperlegible:wght@400;700&family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;800"
+         "&family=Zilla+Slab:wght@600;700&family=Libre+Franklin:wght@400;600;700&display=swap")
 
 CSS = r"""
 :root{color-scheme:light dark;--pg-bg:#F7F7F8;--pg-card:#FFFFFF;--pg-ink:#17171A;--pg-mu:#5E5E66;--pg-line:#E2E2E6;--pg-soft:#EFEFF2}
@@ -1051,6 +1084,13 @@ footer{padding-block:28px 60px;color:var(--pg-mu);font-size:14px;border-top:1px 
 .ui .dim{position:absolute;inset:0;background:var(--tx);opacity:.25}
 .ui .sheet{position:absolute;left:0;right:0;bottom:0;top:60px;background:var(--bg);border-radius:var(--r) var(--r) 0 0;padding:10px 16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
 .ui .grab{width:40px;height:5px;border-radius:3px;background:var(--ln);align-self:center}
+.ui .lnk{padding:2px 2px}.ui .lk{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px;color:var(--act);border-bottom:2px solid var(--ac);padding-bottom:3px}
+.ui .tl2{border-top:2px solid var(--tx)}.ui .tl2 .tr{display:flex;align-items:baseline;gap:10px;padding:11px 2px;border-bottom:1px solid var(--ln)}
+.ui .tl2 .tr b{font-size:16px}.ui .tl2 .tv{font-size:30px;line-height:1;font-family:var(--fh);font-weight:var(--hw)}.ui .tl2 .tu{font-size:12px;color:var(--mu);min-width:72px}
+.ui .tr.sm{display:flex;align-items:center;padding:8px 2px;font-size:13px}
+.ui .ch.sg{background:var(--ac2);color:var(--onac2);font-family:var(--fh);letter-spacing:.06em;font-size:12px}
+.ui .bb{flex:none}
+.ui .band.ol{background:transparent;color:var(--tx);border:2px solid var(--ac)}
 .ui .tb{flex:none;height:84px;display:flex;background:var(--bar);border-top:1px solid var(--ln);padding:8px 6px 0}
 .ui .tb a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mu);position:relative}
 .ui .tb .ib{display:flex;align-items:center;justify-content:center;width:58px;height:30px;border-radius:var(--rc)}
@@ -1132,14 +1172,14 @@ def gd_card(g):
     return (f'<button class="gd t-{g["id"]}" data-set="{g["id"]}" aria-pressed="false" type="button">{prev}<div class="meta">'
             f'<div class="nm"><b>{E(g["name"])}</b><span class="tag">{E(g["art"])}</span></div>'
             f'<div class="hexs">{hexs}</div>'
-            f'<p class="facts">Schrift: {E(g["schrift"])} · Ecken: {E(g["ecken"])} · Symbole: {E(g["symbole"])}</p>'
+            f'<p class="facts">Herkunft: {E(g.get("inspiration",""))} · Schrift: {E(g["schrift"])} · Ecken: {E(g["ecken"])} · Symbole: {E(g["symbole"])}</p>'
             f'<p class="why">{E(g["satz"])}</p>{emp}<span class="sel">Klicken zum Anwenden</span></div></button>')
 
 
 def vcard(s, n, v):
     if n == 1:
         return (f'<article class="vc mf" id="{v["id"]}"><span class="vn">Variante 1</span><span class="mk mf">So macht es der Marktführer (Hevy)</span>'
-                f'<div class="shot">{v["fn"]()}</div><h3>{E(v["name"])}</h3><p>{E(v["text"])}</p><p class="alt">{E(HEVY_NOTE)}</p></article>')
+                f'<div class="shot t-hevy">{v["fn"]()}</div><h3>{E(v["name"])}</h3><p>{E(v["text"])}</p><p class="alt">{E(HEVY_NOTE)}</p></article>')
     em = v.get("empf")
     badge = '<span class="mk em">★ Empfehlung</span>' if em else ""
     why = f'<p class="gr"><b>Warum Empfehlung:</b> {E(v["grund"])}</p>' if em else ""
@@ -1173,7 +1213,7 @@ def page():
 <header class="top"><div class="wrap">
 <h1>Satzbuch: Design auswählen</h1>
 <p class="marks">Zwei Zeichen helfen beim Vergleich: <span class="mk mf">So macht es der Marktführer (Hevy)</span> zeigt nur zum Vergleich nachgezeichnet, wie die erfolgreichste Trainings-App den Bildschirm aufbaut (wird nie gebaut), und <span class="mk em">★ Empfehlung</span> markiert in jeder Reihe die Variante, die wir bauen würden.</p>
-<p>Oben zuerst das Grunddesign wählen (Farben, Schrift, Ecken, Symbole): ein Klick färbt alle Bildschirme darunter sofort um, auch die Vergleichs-Nachzeichnung. Danach je Bildschirm eine Variante wählen, zum Beispiel „Nachtstudio; Verlauf 3, Training 3 …“. Alle Namen und Zahlen sind Beispiele.</p>
+<p>Oben zuerst das Grunddesign wählen (Farben, Schrift, Ecken, Symbole): ein Klick färbt alle eigenen Bildschirme darunter sofort um; die Nachzeichnung des Marktführers bleibt in dessen Aussehen (Blau auf Weiß). Danach je Bildschirm eine Variante wählen, zum Beispiel „Wettkampfscheibe; Verlauf 3, Training 3 …“. Alle Namen und Zahlen sind Beispiele.</p>
 </div></header>
 <div class="sticky"><div class="wrap"><b>Grunddesign:</b><div class="dotsel">{dots}</div><span class="cur" id="cur"></span></div></div>
 <section class="band" id="grund"><div class="wrap"><h2>Grunddesign wählen</h2>
@@ -1194,12 +1234,12 @@ def empfehlung():
         "grunddesign": {
             "id": g["id"], "name": g["name"],
             "farben": {"akzent": v["ac"], "akzent2": v["ac2"], "hintergrund": v["bg"], "flaeche": v["sf"], "text": v["tx"]},
-            "schrift": "Barlow Condensed 700 für Titel (Großbuchstaben) und alle Zahlen, Barlow 400/600/700 für Text; in SwiftUI ersatzweise SF Pro mit .fontWidth(.condensed) für Titel und Zahlen",
-            "ecken": "8 pt Karten, Bänder und Knöpfe; 6 pt Eingabefelder und Haken-Felder; 4 pt Chips und Tagespunkte; Karten mit 1 pt Rand #2E2E36 statt Schatten",
+            "schrift": "Teko 600 für Titel (Großbuchstaben) und alle Zahlen, Archivo 400/600/700 für Text; beide Schriften (SIL OFL) werden in die App eingebettet, bis dahin SF Pro .condensed als Ersatz",
+            "ecken": "3 pt Karten, Bänder, Knöpfe und Felder; 2 pt Chips; Satz-Punkte rund wie Scheiben; Karten mit 1 pt Rand #34363D statt Schatten",
             "begruendung": g["satz"] + " " + g["grund"],
             "weitere_farben": {"flaeche2": v["sf2"], "text_gedaempft": v["mu"], "linie": v["ln"], "auf_akzent": v["onac"],
                                "akzent_hell": v["acs"], "akzent_hell_text": v["acst"], "satz_erledigt": v["done"], "leiste": v["bar"]},
-            "symbole": "SF Symbols in Strichstärke .bold/.heavy, eckige Enden; aktive Reiter in Akzentfarbe mit Kapsel in akzent_hell",
+            "symbole": "SF Symbols in Strichstärke .bold/.heavy, eckige Enden; aktiver Reiter in Akzentfarbe mit Strich darüber (keine Kapsel)",
         },
         "bildschirme": [
             {"bildschirm": s["name"], "empfehlung_id": e["id"], "name": e["name"], "begruendung": e["grund"], "aufbau": e["aufbau"]}

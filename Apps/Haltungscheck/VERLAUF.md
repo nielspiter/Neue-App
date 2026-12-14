@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis. Die jüngste Anweisung zum Projekt gilt.
 
+- 14.12. 16:35 · Konto 2 (Teil 3) · Wecker/Startauftrag: „Lies UEBERGABE.md … und mach weiter“ · Ergebnis: Grundstile neu (Platz 1 Wettkampfscheibe, Teko/Archivo), Stilregister, SOLL.md 7b Kein KI-Look, Hantel-Wochenziel statt Ring, Marktführer-Nachzeichnung korrigiert, Bewertung A–F mit blindem Zweitbewerter, Astra Runde 1 angefragt
 - 14.12. 16:20 · Konto 2 · Startauftrag koordination/start-konto2/training.md (Inhaber 14.12.: „übernimm sofort alle Apps bis Mittwoch 9 Uhr“) · Ergebnis: Konto 2 übernimmt Trainings-Tagebuch; Übergabe an Teil 3 (Verlaufslänge)
 - 14.12. 16:10 · Konto 1 · Steuerung (auftraege.md 15:00): „Entwurfsseiten NEU aufbauen … Grunddesign wählen … 5 Varianten … danach mit beiden Empfehlungen bauen“ · Ergebnis: entwuerfe/auswahl.html neu (5 Grunddesigns, 7×5 Varianten), Nachtstudio + empfohlene Bildschirme + neues Symbol gebaut, Prüflauf 49313224731 grün (49 Tests), TestFlight 2 und Store-Fotos gestartet
 - 14.12. 14:55 · Konto 1 · (Schritt) · Ergebnis: Prüflauf grün (49 Tests), Übersetzungen gegengelesen (4 Korrekturen), TestFlight 1.0 (145) hochgeladen, App-Store-Texte 8 Sprachen, Datenschutz-/Hilfeseite, Store-Fotos je Sprache gestartet
