@@ -6,3 +6,4 @@
 - 14.12.2026 19:45 Annahme: Zielgruppe Medizin-/Pflege-Studierende und Azubis; Arbeitsname „Lernvisite“ (Markenprüfung = Hürde); Preise 6,99 €/Monat, 39,99 €/Jahr (Hürde Geld); Fotos an die KI = Kernfunktion, im Datenblatt.
 - 14.12.2026 21:15 Annahme (Chat Teil 3): Aus der Video-Auswertung (45 Videos) übernommen: Fallfragen zweistufig (zweite Chance, Lösung bleibt nach Fehler verdeckt), Antworten durchstreichen, Export der eigenen Stapel für Anki (Textdatei, nur auf dem Gerät erzeugt), Fachbegriffe je Stapel. Nicht übernommen: Bibliothek, Arzneimittel-Werkzeuge, KI-Chat (Nische, Recht).
 - 14.12.2026 21:15 Annahme: App-Symbol vorläufig Logo C („R aus Antwortkästchen“), bis Name/Logo mit Astra abgestimmt sind.
+- 14.12.2026 23:00 Abstimmung Claude + Astra (Runde 1, vorab freigegeben): Name **TintaTempo**, App-Symbol Astra B. Recallo verworfen (App „Recallio: Flashcard Maker“ mit gleicher Funktion). Markenprüfung bleibt Hürde. Apps/MedizinWissen/marke/ABSTIMMUNG.md.

@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
  "kurz": "Recallo (vorläufig): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
- "aktualisiert": "2026-12-14T21:15",
+ "aktualisiert": "2026-12-14T23:00",
  "von": "1 App-Programmierung › Medizin-Wissen (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 45,
- "stand": "Erste Fassung gebaut und mit der Video-Auswertung verbessert (zweite Chance bei Fallfragen, Antworten durchstreichen, Export für Anki); Übersetzungen gegengelesen. Prüflauf wartet auf einen Mac-Rechner. Astra-Läufe in der Warteschlange.",
+ "fortschritt": 50,
+ "stand": "Name „TintaTempo“ und App-Symbol mit Astra abgestimmt und eingebaut. App mit allen Bildschirmen, 8 Sprachen, Verbesserungen aus 45 Videos. Prüflauf wartet auf einen Mac-Rechner; Astra-Entwürfe der Bildschirme stehen noch aus.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf grün, dann TestFlight; Astra-Ergebnisse (Name, Logo, Entwürfe) einarbeiten.",
+ "naechstes": "Prüflauf grün, dann TestFlight; Astra-Bildschirmentwürfe abstimmen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -400,26 +400,28 @@
    "nr": 37,
    "phase": "Entwürfe",
    "titel": "Name international (19:50): Vorschläge Claude, Astra-Auftrag, Abstimmung",
-   "status": "in_arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "8 Vorschläge in marke/namen.md, vorläufig „Recallo“; Astra angefragt",
-   "link": "Apps/MedizinWissen/marke/namen.md",
-   "stunden": 2
+   "ergebnis": "TintaTempo (Astra), von Claude und Astra auf Platz 1; Recallo fiel aus (Recallio im App Store)",
+   "link": "Apps/MedizinWissen/marke/ABSTIMMUNG.md (claude/medizinwissen-leitbild)",
+   "stunden": 2,
+   "stunden_ist": 1
   },
   {
    "nr": 38,
    "phase": "Entwürfe",
    "titel": "Logo/App-Symbol Claude + Astra",
-   "status": "in_arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "App-Symbol vorläufig Logo C (R aus Antwortkästchen); Astra-Symbole in der Warteschlange",
-   "link": "Apps/MedizinWissen/marke/logo/uebersicht.png",
-   "stunden": 2
+   "ergebnis": "Astra-Symbol B (Aufnahme-Ecken + angekreuzte Antwort), blind auf Platz 1 bei beiden; als App-Symbol eingebaut",
+   "link": "Apps/MedizinWissen/marke/logo/vergleich-blind.png (claude/medizinwissen-leitbild)",
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "nr": 39,
    "phase": "Veröffentlichung",
-   "titel": "Hürde: Markenprüfung neuer Name (DPMA/EUIPO/USPTO, Domains)",
+   "titel": "Hürde: Markenprüfung „TintaTempo“ (DPMA/EUIPO/USPTO Kl. 9/41/42, Nähe „Tempo“, Domains)",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
@@ -490,6 +492,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Name TintaTempo und App-Symbol (Astra B) gemeinsam mit Astra gewählt."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Video-Auswertung eingearbeitet, Übersetzungen verbessert, neuer Prüflauf."
   },
   {
@@ -539,6 +545,13 @@
    "fassung": "1",
    "datum": "2026-12-14",
    "repo_pfad": "Apps/MedizinWissen/Resources/Assets.xcassets/AppIcon.appiconset/icon.png",
+   "zweig": "claude/medizinwissen-leitbild"
+  },
+  {
+   "titel": "Name und App-Symbol: Abstimmung Runde 1 (Vergleich blind)",
+   "fassung": "1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/MedizinWissen/marke/logo/vergleich-blind.png",
    "zweig": "claude/medizinwissen-leitbild"
   }
  ],
