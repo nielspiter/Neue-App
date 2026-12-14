@@ -196,7 +196,7 @@ S["willkommen"] = ("Willkommen", {
 <div class="pad" style="padding-top:90px"><div class="lab">1 / 2</div><div class="h" style="font-size:38px;margin-top:6px">Worauf warten Sie gerade?</div>
 {''.join(f'<div style="border-bottom:2px solid var(--line);padding:18px 0;font-size:19px;font-weight:600">{t}</div>' for t in ('Technik','Haushalt und Wohnen','Kinder und Familie','Alles Mögliche'))}</div>"""),
 })
-REC = {"wache": "V3", "add": "V1", "detail": "V1", "gekauft": "V3", "ich": "V1", "willkommen": "V2"}
+REC = {"wache": "V3", "add": "V1", "detail": "V1", "gekauft": "V3", "ich": "V4", "willkommen": "V2"}
 
 def page(inner, stil):
     s = STILE[stil]
