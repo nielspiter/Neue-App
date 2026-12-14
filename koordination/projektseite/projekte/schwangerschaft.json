@@ -1,6 +1,6 @@
 {
  "id": "schwangerschaft",
- "stand": "Konto 2 hat übernommen. Neues, eigenständiges Aussehen „Mutterpass“ entworfen (kein KI-Look, blinde Prüfung bestanden) und im Bau; Zweitprüfung durch Astra folgt.",
+ "stand": "Neues Aussehen „Mutterpass“ ist in den Hauptbildschirmen gebaut; Prüflauf wartet auf einen Rechner. Astra prüft und entwirft selbst mit.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
  "fortschritt": 70,
@@ -412,10 +412,16 @@
    "ergebnis": ""
   },
   {
-   "titel": "Neues Aussehen „Mutterpass“ in der App bauen (Start fertig, übrige Bildschirme folgen)",
+   "titel": "Neues Aussehen „Mutterpass“ in der App bauen (Heute, Woche, Werkzeuge, Wehen, Tritte, Ergebnis, Ich gebaut; Prüflauf wartet)",
    "status": "in Arbeit",
    "datum": "2026-12-14",
    "ergebnis": ""
+  },
+  {
+   "titel": "Astra entwirft selbst (je Bildschirm 2 Varianten + 1 Grundstil, SOLL.md 18:35), danach gemeinsame Wahl über alle Entwürfe",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Auftrag frage-design-schwangerschaft-entwurf-1 eingereicht"
   }
  ],
  "ergebnisse": [
