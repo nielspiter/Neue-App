@@ -32,6 +32,15 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   Guide (Typenschild-Ergebnis → geht/geht nicht, Schritt-Schlüssel guide.<marke>.<n>), Store (Geräte, Taste mit Tippgefühl, Kopplung, Prüfung);
   `Tests/SchaltpultTests.swift`; Proxy-Rezept `proxy/src/recipes/schaltpult.ts` + Test (lokal 94/94 grün). Swift noch nie kompiliert.
 
+## Stand Teil 4 (laufend, 14.12. ab 22:40 Wien)
+- Prüflauf alt 49393687261 abgebrochen (überholt). Neuer Code-Commit 07b19640 (enthält alles aus Teil 3 + Google-TV-Texteingabe) → Prüflauf prüfen:
+  `gh api "repos/nielspiter/neue-app/actions/runs?branch=claude/fernbedienung-leitbild&per_page=3"`. Mac-Warteschlange lang (~30 Läufe).
+- Google TV Texteingabe gebaut (`ATVMessage.imeText`, Feld 21; Zähler aus Feld 20/21 in der Empfangsschleife; Funktion IME=4 angemeldet), Test
+  `testImeTextAndCounters`, Hinweis `kb.atvHint` (8 Sprachen): erst Suchfeld am Fernseher öffnen.
+- App-Symbol vorläufig = Logo G (Z aus Gleislinien, gelber Schaltpunkt), 1024er PNG ohne Transparenz aus SVG gerendert. Nach Astra
+  `frage-logo-schaltpult-1` ggf. tauschen (Skript: Playwright, svg → png, dann RGB).
+- Astra-Lauf „Konzept-Gegenlesen“ 49396861694 lief um 22:40; Ergebnisse logo/design danach in docs/qualitaet/gegenlesen/ auf cznay1.
+
 ## Stand Teil 3 (23:50 Wien)
 - **Name entschieden: „Zapuno“** (Claude + Astra einig; Astra `frage-name-schaltpult-1.md` auf cznay1, Entscheidung in koordination/entscheidungen/fernbedienung.md).
   Sichtbarer Name umgestellt: CFBundleDisplayName, Kamera-/Netzwerk-Texte, alle 8 Sprachen, Anzeige am Fernseher (Samsung/LG/Google TV), Recipe.displayName.
