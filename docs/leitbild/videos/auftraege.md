@@ -325,6 +325,13 @@ Lieder-Bibliothek (Filter, Schwierigkeit), Notenblatt-Ansicht, tägliches Traini
 | 2 | WALKTHROUGH/TEST: SIMPLY PIANO App | https://www.youtube.com/watch?v=rerfu_6HiZQ | Einrichtung, Familienkonten, Menü |
 | 3 | Simply Piano HONEST Review: A Piano Teacher's Opinion | https://www.youtube.com/watch?v=f6yHKLVLjx0 | Lernpfad, Grenzen, Rückmeldung |
 | 4 | Is Simply Piano the Best Piano App for Beginners? | https://www.youtube.com/watch?v=hkDKKza0Jug | Einstieg, Bezahlseite |
+## 2026-12-14 | Sprachen lernen (Ordner Wortfang) | Leitbild Duolingo, Abgleich Babbel
+
+Chat „1 App-Programmierung › Sprachen lernen“ (Konto 2, Zweig `claude/sprachen-leitbild`). Die Websuche hier fand am 14.12. keine YouTube-Links; bitte
+2–4 aktuelle Rundgänge (2026, nach dem Reiter-Umbau, möglichst deutsche Oberfläche) selbst suchen. Je Video beschreiben: Menüleiste (Zahl, Namen, Reihenfolge),
+Startseite (Pfad, Kopfzeile Serie/Edelsteine/Energie), Ablauf einer Lektion mit Zahl der Tipps und Aufgabenarten, Üben-Reiter, Ligen/Aufgaben, Einstieg/Fragebogen,
+Bezahlseite (wann, Stufen, Preise in €, Testzeit), Energie leer. Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Wortfang/`.
+
 ## KI-Chat → Nachgefragt (Konto 2, 14.12.2026)
 
 Chat „1 App-Programmierung › KI-Chat“ (Konto 2, Zweig `claude/kichat-leitbild`). Leitbild ChatGPT (OpenAI). Links aus echter Websuche (14.12.2026, youtube.com).
