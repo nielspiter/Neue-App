@@ -3,7 +3,7 @@
  "zustaendig": "Konto 1",
  "leitbild": "pkge (Abgleich Parcel)",
  "kurz": "Alle Pakete in einer Liste: was heute kommt, was abgeholt werden muss, wo noch Geld aus einer Rücksendung aussteht. Sendung in 3 Tipps (scannen oder einfügen).",
- "aktualisiert": "2026-12-14T19:22:00Z",
+ "aktualisiert": "2026-12-14T20:22:00Z",
  "von": "1 App-Programmierung › Paket-Verfolgung (Konto 2)",
  "links": [
   {
@@ -536,6 +536,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Retouren: zwei Summen (noch zurückzuschicken / Erstattung ausstehend) und je Vorgang die nächste Handlung."
+  },
   {
    "datum": "2026-12-14",
    "text": "Abholen: Datum am Abholschein, Code im Vollbild mit voller Helligkeit (Astra-Bau-Liste Punkt 4)."
