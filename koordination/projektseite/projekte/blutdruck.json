@@ -16,7 +16,7 @@
  },
  "ampel": "gruen",
  "fortschritt": 70,
- "stand": "Abgestimmter Grundstil „Praxisblatt“ wird eingebaut: Menüleiste mit vier Wort-Reitern und neue Startseite mit Messsäule fertig, Prüflauf läuft. Astra-Runde 2 wartet auf Guthaben.",
+ "stand": "Neues Aussehen „Praxisblatt“ wird eingebaut: Startseite mit Messsäule und Menüleiste (Prüflauf grün), Eintragen und Verlauf fertig; Bericht und Profil folgen. Astra-Runde 2 wartet in der Reihe.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
  "naechstes": "Astra Runde 2 auswerten, Bildschirme auf Platz 1 umbauen, dann Name und Logo mit Astra, Prüflauf und TestFlight.",
@@ -342,7 +342,7 @@
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Lauf 1 (49290794979) und Lauf 2 mit 8 Sprachen und Pflaume & Honig (49307426179) grün",
+   "ergebnis": "Lauf 1 (49290794979) und Lauf 2 mit 8 Sprachen und Pflaume & Honig (49307426179) grün; Lauf mit neuer Startseite (49387738971) grün",
    "link": "",
    "stunden": 1,
    "stunden_ist": 1
@@ -434,7 +434,7 @@
    "titel": "Bildschirme auf abgestimmten Platz 1 umbauen (Satz C Runde 2, Stil Praxisblatt)",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "Stil Praxisblatt, Menüleiste und Startseite umgebaut; Eintragen, Verlauf, Bericht, Ich folgen; Prüflauf 49387738971 läuft",
+   "ergebnis": "Startseite, Menüleiste (Prüflauf grün), Eintragen und Verlauf umgebaut; Bericht und Ich folgen",
    "link": "",
    "stunden": 4
   }
@@ -484,5 +484,12 @@
    "zweig": "claude/blutdruck-leitbild",
    "link": ""
   }
- ]
+ ],
+ "besitzer": {
+  "konto": "Konto 2",
+  "chat": "1 App-Programmierung › Blutdruck-Tagebuch (Teil 2)",
+  "sitzung": "session_017o49zAi2eb2ncJkEEmj4eR",
+  "wecker": "trig_01TG63BAQy1x7b3AQ7Jhsxwm (stündlich :38)",
+  "zeit": "2026-12-14T21:45Z"
+ }
 }
