@@ -25,6 +25,11 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 - Befund: Ablage-Apps mit Ablaufdaten existieren (Arkive, The Binder, Docs24, Papersort, Orrdo) → SOLL.md Konkurrenz ergänzt; Nische = Notfallmappe + Frist mit Textstelle + Vollständigkeit.
 - Nächstes: Astra-Ergebnisse (Name, Entwurf) abholen → marke/abstimmung.md blind → Ergebnis übernehmen; parallel Bau beginnen (App-Ordner, project.yml, Recipe, L10n 8 Sprachen) mit Anzeigename aus einer Stelle (später tauschbar).
 
+## Teil 2 (21:10 UTC)
+- Bau: Helfer-Agent baut App (Zwischenstand Sources/Resources/Config/project.yml gepusht fd9da7d), war 18–20:10 UTC durch Nutzungslimit gestoppt, läuft wieder. Letzter Commit ohne [skip ci] → CI prüfen.
+- Zwischenstand Platz 1: Akte Aktenplan (+Fristenleiste), Scannen Kamera mit Seitenstreifen, Ablegen Laufzettel, Dokument Deckblatt, Fristen Zeitstrahl, Notfallmappe „Für wen?“, Ich „Datenschutz zuerst“.
+- Nachbesserung 23:40 nach 47 Videos: entwuerfe/abstimmung.md. Katalog an Astra-Entwurfsauftrag angehängt. Astra-Zeilen (Entwurf, Name) noch offen.
+
 ## Nächste Schritte
 1. (erledigt) Aufbau-Variante: classic · counter · rows · straightToScan · calm · stepper · serif.
 2. Astra-Ergebnis frage-design-hausakte-entwurf-1 in docs/qualitaet/gegenlesen/ (cznay1) holen, HTML nach Apps/Hausakte/entwuerfe/astra/ rendern, gemeinsame Bewertung (Auftrag design-hausakte-abstimmung, bis 3 Runden), Platz 1 sofort bauen. (Ursprünglich: STILREGISTER lesen, 5 Grundstile (Registratur, …), je Bildschirm Marktführer-Nachzeichnung + 4 eigene; Astra-Entwürfe (≥ 2 je Bildschirm, ≥ 1 Grundstil)
