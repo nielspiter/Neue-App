@@ -20,3 +20,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 14.12.2026 18:00 · Konto 2 · Wecker + Auftrag 20:20 „Astra wieder da“ · Astra-Aufträge laufen im aktuellen Lauf mit; Aufgabe 36: Schriften Anton/Public Sans gebündelt, eigene Schrift-Rangordnung `jkRole` (nicht kompiliert).
 - 14.12.2026 21:45 · Konto 2 · Wecker + Aufträge 19:50 „Vollgas“/20:20 · Astra-Warteschlange bereinigt (7 erledigte Zeilen); Aufgabe 40 begonnen: Leer-Hinweise mit Absperrband-Kante, Plus-Menü als Daumen-Raster.
 - 14.12.2026 22:15 · Konto 2 · Wecker (stündlich) · Aufgabe 40 Teil 2: Ansitz-Bildschirm nach Platz 1 „Ampel groß“ (Wind/Büchsenlicht groß, Sitz-Felder mit Ampel-Kante), 3 neue Texte in 8 Sprachen.
+- 14.12.2026 22:45 · Konto 2 · Wecker · Astra-Namensbericht abgeholt; Einigung auf **VentoMap** (Runde 2); Hürde Marke; Astra-Symbole gesichert.

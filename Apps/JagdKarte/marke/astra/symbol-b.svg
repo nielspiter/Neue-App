@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title">
+  <title id="title">VentoMap – Gefaltetes V</title>
+
+  <style>
+    .background { fill: #F1F4F6; }
+    .outer      { fill: #101419; }
+    .middle     { fill: #39434D; }
+    .letter     { fill: #FF5F00; }
+
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #101419; }
+      .outer      { fill: #FF5F00; }
+      .middle     { fill: #FF873F; }
+      .letter     { fill: #101419; }
+    }
+  </style>
+
+  <rect class="background"
+        fill="#F1F4F6"
+        width="1024" height="1024"/>
+
+  <!-- Linke Kartenfläche -->
+  <path class="outer"
+        fill="#101419"
+        d="M104 248
+           L376 142
+           V776
+           L104 882Z"/>
+
+  <!-- Mittlere Kartenfläche -->
+  <path class="middle"
+        fill="#39434D"
+        d="M376 142
+           L648 248
+           V882
+           L376 776Z"/>
+
+  <!-- Rechte Kartenfläche -->
+  <path class="outer"
+        fill="#101419"
+        d="M648 248
+           L920 142
+           V776
+           L648 882Z"/>
+
+  <!-- Geometrisch konstruiertes V -->
+  <path class="letter"
+        fill="#FF5F00"
+        d="M188 310
+           H350
+           L512 588
+           L674 310
+           H836
+           L586 730
+           H438Z"/>
+</svg>

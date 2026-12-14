@@ -91,10 +91,15 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - 14.12. ~22:15 Wien (Konto 2): Aufgabe 40 Teil 2 – **Ansitz nach Platz 1 „Ampel groß“** (nicht kompiliert): Kopf mit zwei großen Zahlen (Wind jetzt / Büchsenlicht bis
   + Restzeit, 3-px-Rahmen), Sitze als breite Felder mit Farbkante, Ampel-Wort als Etikett, Begründung; Sonnenbogen und Mond klein darunter, Ecken hart.
   Neue Texte `sit.windNow`, `sit.lightUntil`, `sit.remaining` in 8 Sprachen (i18n ergänzt, strings_gen gelaufen). Astra-Lauf 49385352801 läuft, unser Entwurf im nächsten.
+- 14.12. ~22:45 Wien (Konto 2): **Name entschieden: VentoMap** (Astra-Bericht `frage-design-jagdkarte-name-1.md` auf cznay1; Claude schließt sich an, Einigung
+  Runde 2, `marke/NAME.md`). Astra-Symbole A/B/C in `marke/astra/` (Vorschau). Hürde Marke in `koordination/HUERDEN.md`. App heißt im Code noch „Jagd-Karte“
+  (Umbenennen: `CFBundleDisplayName`, Texte mit „Jagd-Karte“, Store-Texte, privacy/support – eigener Schritt nach dem Symbol).
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
+0b. **Symbol (Stufe c):** ≥ 3 eigene Claude-Symbole für VentoMap (SVG, 60 px erkennbar, hell/dunkel, kein KI-Look), blind gemeinsam mit
+   Astras A/B/C bewerten (Unter-Agent + Astra-Runde), dann App-Symbol (`icon_motif.py`/Assets) und Umbenennen auf VentoMap.
 1. **Astra-Entwürfe abholen** (Aufgabe 38, SOLL 18:35): Lauf prüfen; `frage-design-jagdkarte-entwurf-1.md` lesen, HTML-Blöcke + Astra-Grundstil nach
    `entwuerfe/astra/` (Variablen wie `v3/VERTRAG.md`), mit `v3/render.js`-Art zu Bildern rendern (Marke „Entwurf Astra“). Kosten-Zeile prüfen (`docs/qualitaet/kosten.md`).
 2. **Gemeinsame blinde Wahl** über alle Entwürfe (unsere 4 je Bildschirm + 2 Astra, ohne Marktführer): Claude + Unter-Agent ohne Vorwissen + Astra

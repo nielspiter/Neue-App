@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title">
+  <title id="title">VentoMap – Windpunkt</title>
+
+  <style>
+    .background { fill: #FF5F00; }
+    .solid      { fill: #101419; }
+    .support    { stroke: #101419; }
+    .stripe     { fill: #F1F4F6; }
+    .cutout     { fill: #FF5F00; }
+
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #101419; }
+      .solid      { fill: #FF5F00; }
+      .support    { stroke: #FF5F00; }
+      .stripe     { fill: #101419; }
+      .cutout     { fill: #101419; }
+    }
+  </style>
+
+  <rect class="background"
+        fill="#FF5F00"
+        width="1024" height="1024"/>
+
+  <!-- Ortsmarkierung am Boden -->
+  <ellipse class="solid"
+           fill="#101419"
+           cx="294" cy="790"
+           rx="196" ry="82"/>
+
+  <ellipse class="cutout"
+           fill="#FF5F00"
+           cx="294" cy="790"
+           rx="112" ry="30"/>
+
+  <!-- Mast -->
+  <path class="solid"
+        fill="#101419"
+        d="M258 150
+           H330
+           V766
+           H258Z"/>
+
+  <!-- Aufhängung -->
+  <path class="support"
+        fill="none"
+        stroke="#101419"
+        stroke-width="44"
+        stroke-linejoin="miter"
+        d="M464 216
+           L310 354
+           L464 496"/>
+
+  <!-- Windsack -->
+  <path class="solid"
+        fill="#101419"
+        d="M438 164
+           L918 340
+           V474
+           L438 538Z"/>
+
+  <!-- Einer statt vieler kleiner Signalstreifen -->
+  <path class="stripe"
+        fill="#F1F4F6"
+        d="M572 213
+           L704 262
+           V503
+           L572 520Z"/>
+</svg>
