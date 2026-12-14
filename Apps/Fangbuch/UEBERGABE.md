@@ -70,6 +70,9 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
      Aufträge `eingabe/design-fangbuch-auftrag-{a,b,c}.md`, Bilder `eingabe/fangbuch/`. Vor uns ca. 20 Zeilen anderer Apps, je Lauf nur 8 →
      kann Stunden dauern. Ergebnis: docs/qualitaet/gegenlesen/frage-design-fangbuch-1{a,b,c}.md. Danach: Zeilen mit „# erledigt:“ auskommentieren,
      `entwuerfe/abstimmung.md` schreiben, bei Abweichung Stellungnahme (Runde 2, bis 3).
+   - Astra-Entwürfe (SOLL.md 18:35) angefragt: Zeile `frage-design-fangbuch-entwurf-1` (Auftrag `eingabe/design-fangbuch-entwurf-auftrag.md`, Soll,
+     Fishbrain-Graustufen `eingabe/design-fangbuch/m-1..7`). Ergebnis-HTML rendern → `entwuerfe/astra/`, dann Runde 2: alle Entwürfe (v3 + Astra) blind
+     von Claude-Unter-Agent und Astra bewerten lassen, bis 3 Runden, Platz 1 sofort bauen. Kostenrahmen jetzt 60 $ gesamt.
    - Parallel (Vorab-Zusage 18:15 A): Platz 1 v3 bauen – eigene Schriften (OFL, ins App-Bundle, Info.plist UIAppFonts über project.yml),
      Theme-Werte in `Recipe.swift`, Start als Fangliste-Tabelle, Messbrett-Leiste, Stempel, Schonzeit-Band. Kern nicht ändern (Leiste = `.dock`, nur Farben).
 3. Offene Punkte aus STORE.md: Bezahlseite verspricht „∞“, der Vermittler hat keine faire Obergrenze – klären; Name/Marke, Preis (Inhaber).
