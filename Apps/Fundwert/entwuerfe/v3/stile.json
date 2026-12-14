@@ -1,0 +1,38 @@
+{
+ "galerie": {
+  "name": "Galerie",
+  "akzent": "#111114",
+  "toenung": "#F1F1F3",
+  "grund": "#F6F7F9",
+  "karte": "#FFFFFF",
+  "schrift": "Inter",
+  "zahl": "Inter",
+  "zahl_gewicht": 300,
+  "idee": "Auktionskatalog in Schwarz-Weiß: das Foto des Stücks ist die einzige Farbe, alles andere tritt zurück.",
+  "marken": "Losnummer je Stück wie im Auktionskatalog · Objekte auf Studio-Grau · Wert-Lineal mit Standpreis-Strich"
+ },
+ "kobalt": {
+  "name": "Kobalt",
+  "akzent": "#2547F4",
+  "toenung": "#ECF0FE",
+  "grund": "#FFFFFF",
+  "karte": "#F6F7F9",
+  "schrift": "Manrope",
+  "zahl": "Manrope",
+  "zahl_gewicht": 400,
+  "idee": "Gutachter-Werkzeug: kühles Kobaltblau wie Tinte eines Prüfstifts, hellgraue Flächen auf Weiß.",
+  "marken": "Sicherheits-Balken in Kobalt · Wert-Lineal in Kobalt"
+ },
+ "auktionslicht": {
+  "name": "Auktionslicht",
+  "akzent": "#E5470F",
+  "toenung": "#FFF0EA",
+  "grund": "#FAFAFB",
+  "karte": "#FFFFFF",
+  "schrift": "Onest",
+  "zahl": "Inter",
+  "zahl_gewicht": 300,
+  "idee": "Der Moment des Zuschlags: Orange nur für das Wichtigste (Knopf, Standpreis), sonst ruhiges Weiß.",
+  "marken": "Orange nur für Aufnahme und Wertband · Losnummer · Studio-Grau"
+ }
+}
