@@ -38,6 +38,7 @@ enum Sheet: Identifiable {
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(LogbookStore.self) private var store
+    @Environment(AutoTracker.self) private var tracker
     @State private var tab = "inbox"
     @State private var sheet: Sheet?
     @MainActor private static var didSeed = false
@@ -92,6 +93,12 @@ struct RootView: View {
         }
         .reviewPrompt(core: core, isBusy: sheet != nil)
         .onAppear(perform: prepare)
+        // Fahrterkennung gehört zum Abo: Zugang nach dem Laden der Käufe weitergeben (auch wenn er endet).
+        .task {
+            await core.purchases.refreshEntitlements()
+            tracker.setAccess(core.purchases.hasAccess)
+        }
+        .onChange(of: core.purchases.hasAccess) { _, access in tracker.setAccess(access) }
     }
 
     /// Neue Fahrt nur innerhalb der Gratis-Grenze oder mit Abo; sonst ehrlich die Bezahlseite.

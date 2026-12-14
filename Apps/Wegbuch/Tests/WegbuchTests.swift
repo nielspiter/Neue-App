@@ -181,6 +181,158 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(String(data: data.prefix(4), encoding: .ascii), "%PDF")
     }
 
+    // MARK: Automatische Fahrterkennung (reine Regeln, ohne Standortdienst)
+
+    private let t0: Double = 1_800_000_000
+
+    /// Punkt `north` Meter nördlich eines festen Orts, `t` Sekunden nach dem Start.
+    private func geo(_ t: Double, _ north: Double, speed: Double = -1, accuracy: Double = 10) -> GeoPoint {
+        GeoPoint(latitude: 52.0 + north / 111_194.93, longitude: 8.5, time: t0 + t, accuracy: accuracy, speed: speed)
+    }
+
+    /// Alle Proben einspeisen; gibt die zuletzt beendete Fahrt zurück.
+    private func run(_ detector: inout DriveDetector, _ samples: [DriveSample]) -> DetectedDrive? {
+        var ended: DetectedDrive?
+        for sample in samples {
+            if let drive = detector.feed(sample) { ended = drive }
+        }
+        return ended
+    }
+
+    /// Fahrt mit 54 km/h: alle 10 s 150 m nach Norden, von `from` bis `to` Sekunden.
+    private func driving(from: Double, to: Double, startNorth: Double = 0) -> [DriveSample] {
+        stride(from: from, through: to, by: 10).map { t -> DriveSample in .location(geo(t, startNorth + (t - from) * 15, speed: 15)) }
+    }
+
+    /// Stillstand am Ort `north` mit Messrauschen von wenigen Metern.
+    private func standing(from: Double, to: Double, at north: Double) -> [DriveSample] {
+        stride(from: from, through: to, by: 10).map { t -> DriveSample in
+            .location(geo(t, north + (Int(t) % 20 == 0 ? 4 : -3), speed: 0))
+        }
+    }
+
+    func testDriveStartsOnlyInCarAboveFifteenKmh() {
+        var d = DriveDetector()
+        _ = d.feed(.motion(time: t0, automotive: false))
+        _ = d.feed(.location(geo(0, 0, speed: 8)))
+        XCTAssertFalse(d.isDriving, "nicht im Auto (z. B. Rad)")
+        _ = d.feed(.motion(time: t0 + 5, automotive: true))
+        _ = d.feed(.location(geo(10, 30, speed: 3)))
+        XCTAssertFalse(d.isDriving, "11 km/h reichen nicht")
+        _ = d.feed(.location(geo(20, 90, speed: 6)))
+        XCTAssertTrue(d.isDriving, "22 km/h im Auto")
+        XCTAssertEqual(d.current?.startTime, t0 + 10, "Start am letzten Punkt davor")
+    }
+
+    func testWithoutMotionSensorSpeedAloneStartsAndUnknownSpeedIsComputed() {
+        var settings = DriveDetector.Settings()
+        settings.motionAvailable = false
+        var d = DriveDetector(settings: settings)
+        _ = d.feed(.location(geo(0, 0)))
+        XCTAssertFalse(d.isDriving)
+        _ = d.feed(.location(geo(10, 100)))
+        XCTAssertTrue(d.isDriving, "100 m in 10 s = 36 km/h aus zwei Punkten")
+    }
+
+    func testDriveEndsAfterThreeMinutesStandingAndSumsKilometres() {
+        var d = DriveDetector()
+        _ = d.feed(.motion(time: t0, automotive: true))
+        let drive = run(&d, driving(from: 0, to: 200) + standing(from: 210, to: 370, at: 3000))
+        XCTAssertNil(drive, "nach 170 s Stillstand läuft die Fahrt noch")
+        XCTAssertTrue(d.isDriving)
+        let ended = run(&d, standing(from: 380, to: 400, at: 3000))
+        XCTAssertNotNil(ended)
+        XCTAssertEqual(ended?.km ?? 0, 3.0, accuracy: 0.01, "Messrauschen im Stand zählt nicht")
+        XCTAssertEqual(ended?.startTime, t0)
+        XCTAssertEqual(ended?.endTime, t0 + 200, "Ende = letzter Punkt in Bewegung")
+        XCTAssertFalse(d.isDriving)
+    }
+
+    func testInaccuratePointsAndJumpsAreIgnored() {
+        var clean = DriveDetector()
+        _ = clean.feed(.motion(time: t0, automotive: true))
+        let a = run(&clean, driving(from: 0, to: 120) + standing(from: 130, to: 320, at: 1800))
+
+        var noisy = DriveDetector()
+        _ = noisy.feed(.motion(time: t0, automotive: true))
+        var samples = driving(from: 0, to: 120)
+        samples.insert(.location(geo(55, 9_000, speed: 15, accuracy: 200)), at: 6)   // ungenau
+        samples.insert(.location(geo(65, 20_000, speed: 15, accuracy: 5)), at: 8)    // Sprung, 19 km in 5 s
+        let b = run(&noisy, samples + standing(from: 130, to: 320, at: 1800))
+
+        XCTAssertNotNil(a)
+        XCTAssertEqual(a?.km ?? 0, 1.8, accuracy: 0.01)
+        XCTAssertEqual(b?.km ?? -1, a?.km ?? 0, accuracy: 0.001)
+    }
+
+    func testLeavingTheCarEndsTheDrive() {
+        var d = DriveDetector()
+        _ = d.feed(.motion(time: t0, automotive: true))
+        var samples = driving(from: 0, to: 100)
+        samples.append(.motion(time: t0 + 100, automotive: false))
+        // Danach 18 km/h ohne Auto (z. B. Rad): zählt nach drei Minuten Nachlauf nicht mehr als Fahrt.
+        samples += stride(from: 110.0, through: 600, by: 10).map { t -> DriveSample in .location(geo(t, 1500 + (t - 100) * 5, speed: 5)) }
+        let ended = run(&d, samples)
+        XCTAssertNotNil(ended)
+        XCTAssertLessThan(ended?.endTime ?? .infinity, t0 + 280)
+        XCTAssertFalse(d.isDriving)
+    }
+
+    func testTimerEndsDriveWithoutNewPointsAndShortDrivesAreDropped() {
+        var d = DriveDetector()
+        _ = d.feed(.motion(time: t0, automotive: true))
+        _ = run(&d, driving(from: 0, to: 60))
+        XCTAssertNil(d.check(now: t0 + 60 + 179))
+        XCTAssertTrue(d.isDriving)
+        XCTAssertEqual(d.check(now: t0 + 60 + 180)?.km ?? 0, 0.9, accuracy: 0.01)
+
+        var short = DriveDetector()
+        _ = short.feed(.motion(time: t0, automotive: true))
+        _ = run(&short, driving(from: 0, to: 20))
+        XCTAssertNil(short.check(now: t0 + 400), "300 m sind keine Fahrt")
+        XCTAssertFalse(short.isDriving)
+    }
+
+    func testDetectorStateSurvivesRestart() throws {
+        var d = DriveDetector()
+        _ = d.feed(.motion(time: t0, automotive: true))
+        _ = run(&d, driving(from: 0, to: 50))
+        let data = try JSONEncoder().encode(d)
+        var restored = try JSONDecoder().decode(DriveDetector.self, from: data)
+        XCTAssertEqual(restored, d)
+        XCTAssertEqual(restored.check(now: t0 + 50 + 180)?.km ?? 0, 0.75, accuracy: 0.01)
+    }
+
+    func testDetectedDriveBecomesOpenAutomaticTripWithSuggestion() {
+        let drive = DetectedDrive(start: geo(0, 0), end: geo(600, 12_345), meters: 12_345)
+        let places = [Place(name: "Meier GmbH", address: "Industriestr. 5, Bielefeld", purpose: .business, partner: "Meier GmbH")]
+        let match = AutoTripRules.matchPlace(address: "Industriestr. 5, 33602 Bielefeld", places: places)
+        XCTAssertEqual(match?.name, "Meier GmbH")
+        XCTAssertNil(AutoTripRules.matchPlace(address: "Hauptstr. 1, Herford", places: places))
+
+        let t = AutoTripRules.trip(for: drive, vehicleID: "v1", from: "Hauptstr. 1, Herford", to: match?.name ?? "")
+        XCTAssertEqual(t.origin, .automatic)
+        XCTAssertTrue(t.isOpen)
+        XCTAssertNil(t.odoStart)
+        XCTAssertEqual(t.gpsKm, 12.3)
+        XCTAssertEqual(t.distance, 12.3, accuracy: 0.0001)
+        XCTAssertEqual(Rules.inbox([t]).map(\.id), [t.id])
+        XCTAssertEqual(Rules.suggestion(for: t, history: [], places: places, workHours: WorkHours(enabled: false), calendar: cal).purpose, .business)
+        XCTAssertEqual(AutoTripRules.coordinateText(geo(0, 0)), "52.0000, 8.5000")
+
+        let existing = trip(Date(timeIntervalSince1970: t0 + 300), minutes: 30, vehicle: "v1")
+        XCTAssertTrue(AutoTripRules.overlaps(drive, trips: [existing], vehicleID: "v1"))
+        XCTAssertFalse(AutoTripRules.overlaps(drive, trips: [existing], vehicleID: "v2"))
+        let later = trip(Date(timeIntervalSince1970: t0 + 700), vehicle: "v1")
+        XCTAssertFalse(AutoTripRules.overlaps(drive, trips: [later], vehicleID: "v1"))
+    }
+
+    func testOdometerStillWinsOverLocationKilometres() {
+        var t = trip(date(2026, 12, 1), odo: (100, 110))
+        t.gpsKm = 12.3
+        XCTAssertEqual(t.distance, 10)
+    }
+
     // MARK: Texte
 
     func testNoForbiddenPromisesInTexts() {

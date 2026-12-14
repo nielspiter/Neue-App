@@ -19,10 +19,11 @@ abläuft; Änderungen bleiben sichtbar (Prüfsummen-Kette), Monatsbericht als PD
 | --- | --- |
 | Fahrten, Kilometerstände, Fahrzeuge, Orte, Arbeitszeiten | nein |
 | PDF/CSV | nur, wenn der Nutzer selbst teilt |
-| Standort, Kamera, KI | in diesem Stand nicht genutzt |
+| Standort, Bewegung (nur mit Schalter „Fahrten automatisch erkennen“, Abo, Standard aus) | Standortpunkte bleiben auf dem iPhone und werden nach der Fahrt gelöscht; gespeichert werden Start, Ziel, Zeiten, km. Für die Adresse gehen Start- und Zielpunkt an Apples Kartendienst (CLGeocoder) |
+| Kamera, KI | in diesem Stand nicht genutzt |
 
 ## Offen
-- Automatische Fahrterkennung im Hintergrund (Standort + Bewegung), danach Tacho-Foto (Proxy-Rezept `odometer`), 1-%-Vergleich (Entwurf Bericht A2), Österreich.
+- Automatische Fahrterkennung gebaut 14.12. (`Sources/AutoTrip.swift`, `AutoTracker.swift`, nicht kompiliert); Datenschutzseite `docs/wegbuch/` um Standort ergänzen. Danach Tacho-Foto (Proxy-Rezept `odometer`), 1-%-Vergleich (Entwurf Bericht A2), Österreich.
 - Zeile in `docs/VARIANTEN.md` und Eintrag in `scripts/aktive_apps.txt` (für den Prüflauf) durch die Steuerung.
 - Steuerberater-Prüfung der Annahmen (`ANNAHMEN.md`) vor der Veröffentlichung.
 

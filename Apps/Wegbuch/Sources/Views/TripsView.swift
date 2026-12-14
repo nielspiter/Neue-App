@@ -270,7 +270,9 @@ struct TripDetailView: View {
                     line(T("field.to"), trip.to.isEmpty ? "–" : trip.to)
                     line(T("field.odoStart"), trip.odoStart?.odo ?? "–")
                     line(T("field.odoEnd"), trip.odoEnd?.odo ?? "–")
-                    line(T("field.km"), trip.distance.km, last: true)
+                    let byLocation = trip.origin == .automatic && (trip.odoStart == nil || trip.odoEnd == nil)
+                    line(byLocation ? T("field.km.gps") : T("field.km"), trip.distance.km, last: trip.origin != .automatic)
+                    if trip.origin == .automatic { line(T("field.origin"), T("trip.origin.auto"), last: true) }
                 }
                 .padding(.horizontal, 12)
                 .wegFrame()

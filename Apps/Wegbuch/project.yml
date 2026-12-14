@@ -37,6 +37,12 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # Automatische Fahrterkennung (Mehr → „Fahrten automatisch erkennen“, Standard aus). Genauer Standort im Hintergrund nur
+        # während einer Fahrt, sonst nur wesentliche Ortswechsel. Texte je Sprache in Resources/<sprache>.lproj/InfoPlist.strings.
+        UIBackgroundModes: [location]
+        NSLocationWhenInUseUsageDescription: "Wegbuch erkennt Ihre Fahrten und trägt Start, Ziel, Uhrzeit und Kilometer als offene Fahrt in den Eingang ein. Die einzelnen Standortpunkte werden nach der Fahrt gelöscht."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Mit „Immer“ erkennt Wegbuch Fahrten auch, wenn die App geschlossen ist. Gespeichert werden nur Start, Ziel, Uhrzeit und Kilometer auf diesem iPhone; die Standortpunkte werden nach der Fahrt gelöscht. Abschaltbar unter Mehr."
+        NSMotionUsageDescription: "Wegbuch erkennt am Bewegungssensor, ob Sie im Auto sitzen, damit Fußwege und Radfahrten nicht als Fahrt zählen."
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
         # Schriften „Wegweiser“ (Sofia Sans, OFL; Lizenz: Resources/Fonts/OFL.txt). Feste Schnitte aus der

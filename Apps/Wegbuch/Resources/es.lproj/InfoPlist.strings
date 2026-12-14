@@ -1,1 +1,4 @@
 "CFBundleDisplayName" = "Wegbuch";
+"NSLocationWhenInUseUsageDescription" = "Wegbuch detecta tus viajes y añade inicio, destino, hora y kilómetros como viaje pendiente en la bandeja. Los puntos de ubicación se borran tras el viaje.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Con «Siempre», Wegbuch detecta viajes incluso con la app cerrada. Solo se guardan inicio, destino, hora y kilómetros en este iPhone; los puntos de ubicación se borran tras el viaje. Se desactiva en Más.";
+"NSMotionUsageDescription" = "Wegbuch usa el sensor de movimiento para saber si vas en coche, para que caminar o ir en bici no cuente como viaje.";

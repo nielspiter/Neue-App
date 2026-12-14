@@ -64,6 +64,7 @@ enum AppRecipe {
             subheadline: T("paywall.sub"),
             benefits: [
                 PaywallBenefit(systemImage: "car", text: T("paywall.b.trips"), freeValue: "\(Rules.freeTripsPerMonth)", premiumValue: "∞"),
+                PaywallBenefit(systemImage: "location", text: T("paywall.b.auto"), freeValue: "–", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "tray", text: T("paywall.b.inbox"), freeValue: "✓", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "lock.doc", text: T("paywall.b.chain"), freeValue: "✓", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.report"), freeValue: "✓", premiumValue: "✓"),

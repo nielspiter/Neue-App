@@ -168,7 +168,8 @@ struct InboxView: View {
                 HStack(alignment: .top, spacing: 0) {
                     DueCell(days: days, highlighted: index == 0 || days <= 1)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(TripText.when(trip)).weg(.note).foregroundStyle(W.mute)
+                        Text(trip.origin == .automatic ? TripText.when(trip) + " · " + T("trip.origin.auto") : TripText.when(trip))
+                            .weg(.note).foregroundStyle(W.mute)
                         Text(TripText.destination(trip)).weg(.rowTitle).foregroundStyle(W.fg)
                             .lineLimit(2)
                         HStack(alignment: .firstTextBaseline, spacing: 4) {

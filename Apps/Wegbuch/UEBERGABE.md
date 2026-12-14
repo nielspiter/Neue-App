@@ -4,6 +4,11 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 14.12.2026 spät (Konto 2): **Automatische Fahrterkennung gebaut** (nicht kompiliert, nicht committet): Regeln `Sources/AutoTrip.swift`
+  (Start im Auto ab 15 km/h, Ende nach 3 min Stillstand/nicht im Auto, Genauigkeitsfilter ≤ 65 m, Ausreißer > 250 km/h, < 500 m verworfen),
+  Dienst `Sources/AutoTracker.swift` (Ruhe: wesentliche Ortswechsel + Besuche; genauer Standort nur beim Aufwachen 4 min und während der Fahrt;
+  Adresse per CLGeocoder; Fahrt offen im Eingang, Herkunft „automatisch“, km laut Standort in `Trip.gpsKm`, Tacho bleibt leer),
+  Erklärschritt `Views/AutoExplainView.swift`, Schalter in Mehr (Abo, Standard aus), 8 Sprachen + InfoPlist.strings, 9 neue Tests.
 - 14.12.2026 abends (Konto 2): **Marke + Recherche.** Name „Wegbuch“ fällt durch (deutsch, SOLL 19:50). Claude-Seite fertig (`marke/`): Platz 1 **Kilovia**,
   2 Etapo, 3 Balizo; Markenidee Kilometerstein mit gelber Kappe; 3 Symbole (Empfehlung Kilometerstein). App Store/Domains/Marken hier gesperrt → Hürde.
   Astra-Auftrag `frage-name-wegbuch-1` in der Warteschlange. Danach blinde gemeinsame Bewertung (Namen + Symbole), Ergebnis ohne Rückfrage übernehmen,

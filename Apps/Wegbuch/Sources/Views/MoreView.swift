@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
 /// „Mehr“ – Platz 1 „Fahrzeugschein oben“ (`entwuerfe/bilder/mehr-2.jpg`): Fahrzeug mit Kennzeichen und
@@ -6,14 +7,21 @@ import PhotoCore
 /// Darunter das Profil des Kerns (Abo, Datenschutz, Hilfe, Rechtliches, Alle Daten löschen).
 struct MoreView: View {
     @Environment(LogbookStore.self) private var store
+    @Environment(CoreServices.self) private var core
+    @Environment(AutoTracker.self) private var tracker
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.openURL) private var openURL
     @AppStorage("wb.remindersOn") private var remindersOn = true
     @AppStorage(WegLanguage.key) private var language = ""
     @State private var checkResult: String?
+    @State private var explainAuto = false
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(appSectionFirst: true, onDeleteAllData: { store.deleteAll() }) {
+            CoreSettingsView(appSectionFirst: true, onDeleteAllData: {
+                tracker.setEnabled(false)
+                store.deleteAll()
+            }) {
                 Section {
                     WegHeader(title: T("tab.more"))
                         .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 4, trailing: 12))
@@ -35,6 +43,7 @@ struct MoreView: View {
             .wegScreen()
             .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.more"))
+            .sheet(isPresented: $explainAuto) { AutoExplainView() }
         }
     }
 
@@ -151,6 +160,58 @@ struct MoreView: View {
             }
             .padding(.vertical, 10)
             WegRule()
+            autoRule
+            WegRule()
+        }
+    }
+
+    // MARK: Automatische Fahrterkennung (Abo, Standard aus)
+
+    private var autoRule: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle(isOn: Binding(get: { tracker.isOn }, set: { on in switchAuto(on) })) {
+                sentence(T("more.rule.auto"), T("more.rule.auto.part"))
+            }
+            .toggleStyle(WegToggleStyle())
+            Text(autoStatus).weg(.note).foregroundStyle(W.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            if tracker.enabled && core.purchases.hasAccess && (tracker.permission == .denied || tracker.permission == .whenInUse) {
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                } label: {
+                    Text(T("auto.settings")).weg(.noteStrong).underline().foregroundStyle(W.fg)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.vertical, 10)
+    }
+
+    private var autoStatus: String {
+        if !core.purchases.hasAccess { return T("auto.status.premium") }
+        if tracker.enabled && tracker.permission == .denied { return T("auto.status.denied") }
+        guard tracker.isOn else { return T("auto.status.off") }
+        if tracker.isDriving { return T("auto.status.driving") }
+        if tracker.permission == .whenInUse { return T("auto.status.whenInUse") }
+        if let last = tracker.lastDetected { return T("auto.status.on") + " " + T("auto.status.last", "\(last.dayShort) · \(last.timeShort)") }
+        return T("auto.status.on")
+    }
+
+    /// Einschalten nur mit Abo (sonst ehrlich die Bezahlseite) und nach dem Erklärschritt vor der Standort-Abfrage.
+    private func switchAuto(_ on: Bool) {
+        guard on else {
+            tracker.setEnabled(false)
+            return
+        }
+        guard core.purchases.hasAccess else {
+            core.isPaywallPresented = true
+            return
+        }
+        tracker.setAccess(true)
+        if tracker.permission == .always {
+            tracker.setEnabled(true)
+        } else {
+            explainAuto = true
         }
     }
 

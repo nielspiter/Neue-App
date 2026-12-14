@@ -28,6 +28,8 @@ enum TripOrigin: String, Codable, Sendable {
     case manual
     /// Mit „Fahrt starten / beenden“ aufgezeichnet.
     case recorded
+    /// Von der automatischen Fahrterkennung (Bewegung + Standort) erkannt.
+    case automatic
 }
 
 /// Eine Fahrt. Wird nie überschrieben: jede Änderung ist eine neue Zeile im Buch.
@@ -49,6 +51,8 @@ struct Trip: Codable, Equatable, Identifiable, Sendable {
     var detour: String = ""
     var note: String = ""
     var origin: TripOrigin = .manual
+    /// Kilometer laut Standort (nur bei automatisch erkannten Fahrten; Tachostände trägt der Nutzer ein).
+    var gpsKm: Double?
     /// Zeitpunkt der Einordnung (für „nach Frist eingeordnet“, A3).
     var classifiedTime: Double?
     /// Gelöschte Fahrten bleiben im Buch und im Protokoll sichtbar.
@@ -57,10 +61,10 @@ struct Trip: Codable, Equatable, Identifiable, Sendable {
     var start: Date { Date(timeIntervalSince1970: startTime) }
     var end: Date { Date(timeIntervalSince1970: endTime) }
 
-    /// Gefahrene Kilometer aus den Tachoständen.
+    /// Gefahrene Kilometer aus den Tachoständen; ohne Tachostände die Kilometer laut Standort.
     var distance: Double {
-        guard let a = odoStart, let b = odoEnd, b >= a else { return 0 }
-        return b - a
+        if let a = odoStart, let b = odoEnd { return b >= a ? b - a : 0 }
+        return gpsKm ?? 0
     }
 
     var isOpen: Bool { purpose == nil && !deleted }
