@@ -171,13 +171,14 @@ struct BuchungsZeile: View {
                     .font(stil.textStark)
                     .foregroundStyle(stil.tinte)
                 Text(buchung.datum.local(date: .abbreviated, time: .omitted)
-                     + (buchung.stueck > 0 ? " · " + T("position.pieces", buchung.stueck.eingabe) : ""))
+                     + (buchung.art == .kapitalmassnahme ? " · " + T("field.pieces.after") + " " + buchung.stueck.eingabe
+                        : buchung.stueck > 0 ? " · " + T("position.pieces", buchung.stueck.eingabe) : ""))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(buchung.betrag.geld)
+                Text(buchung.art == .kapitalmassnahme && buchung.betrag == 0 ? "–" : buchung.betrag.geld)
                     .font(stil.zahl)
                     .foregroundStyle(stil.tinte)
                 if buchung.gebuehren > 0 || buchung.steuern > 0 {
