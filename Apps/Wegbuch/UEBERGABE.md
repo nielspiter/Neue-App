@@ -4,6 +4,10 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 14.12.2026 spät (Konto 2, Teil 1 endet): App-Symbol „Kilometerstein“ eingesetzt (`Resources/Assets.xcassets/AppIcon.appiconset`, hell/dunkel/getönt,
+  Quelle `marke/logo-claude-1*.svg`, Skript `marke/render_appicon.js`, `icon_motif.py` angepasst). Nachfolger „1 App-Programmierung › Fahrtenbuch (Teil 2)“
+  übernimmt mit dem stündlichen Wecker. Arbeitsweise Teil 1: große Schritte an Hilfs-Agenten (Agent-Werkzeug) geben, eigene Arbeit = Repo-Pflege;
+  Koordinations-Zweig in eigenem Worktree (`git worktree add <scratchpad>/cz origin/claude/project-thread-cznay1`), Projektdatei per kleinem Skript ändern.
 - 14.12.2026 17:49 Wien (Konto 2): **Astra gesperrt** (OpenAI-Guthaben leer, HTTP 429 credit_balance_exhausted, gemeldet). Bis zum Aufladen gelten
   Claudes Ergebnisse als Annahme: Design Platz 1 (gebaut), Name **Kilovia** (Anzeigename, Texte, Rezept umgestellt; Ordner/Targets heißen weiter Wegbuch).
   Automatische Fahrterkennung gebaut (`AutoTrip.swift`, `AutoTracker.swift`, `Views/AutoExplainView.swift`, 9 Tests), Datenschutzseite ergänzt.
