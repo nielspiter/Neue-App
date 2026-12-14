@@ -15,8 +15,8 @@
  },
  "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Fangbuch“), Zweig claude/fangbuch-leitbild",
  "ampel": "gruen",
- "fortschritt": 50,
- "stand": "Aussehen nach Platz 1 gebaut, Sprachauswahl mit 8 Sprachen eingebaut; erster Prüflauf auf GitHub läuft.",
+ "fortschritt": 51,
+ "stand": "Prüflauf grün; als Nächstes Testversion.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
  "naechstes": "Prüflauf auswerten, Fehler beheben, dann Testversion auf TestFlight.",
@@ -61,10 +61,10 @@
   {
    "titel": "Prüflauf auf GitHub grün",
    "soll": "Bau und Tests ohne Fehler",
-   "ist": "läuft",
-   "status": "laeuft",
+   "ist": "grün",
+   "status": "erledigt",
    "datum": "2026-12-15",
-   "schaetzung": true,
+   "schaetzung": false,
    "niels": ""
   },
   {
@@ -267,6 +267,16 @@
    "stunden_ist": 0
   },
   {
+   "nr": 14.1,
+   "phase": "Entwürfe",
+   "titel": "Entwurfsseite neu: Grunddesign wählen (4–5 Farbwelten) + 5 Varianten je Bildschirm inkl. „So macht es Fishbrain“",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "In Arbeit (Auftrag 14.12. 15:00).",
+   "link": "",
+   "stunden": 3
+  },
+  {
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
@@ -309,6 +319,16 @@
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/Sources/Views/ProfileScreen.swift",
    "stunden": 3,
    "stunden_ist": 3
+  },
+  {
+   "nr": 18.1,
+   "phase": "Bau",
+   "titel": "Empfohlenes Grunddesign als eigenes Theme bauen (statt Oliv/Gold)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 19,
@@ -357,20 +377,20 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "laeuft",
-   "datum": "",
-   "ergebnis": "Erster Prüflauf.",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49291448209",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Prüflauf grün.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49302502616",
    "stunden": 3
   },
   {
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "ergebnis": "Upload zu TestFlight läuft.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49306274429",
    "stunden": 2
   },
   {
@@ -447,14 +467,14 @@
    "version": "1.0 (1)",
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/tree/claude/fangbuch-leitbild/Apps/Fangbuch",
-   "beschreibung": "8 Sprachen, Prüflauf läuft"
+   "beschreibung": "8 Sprachen, Prüflauf grün"
   },
   {
    "titel": "Prüflauf",
    "art": "Test",
    "version": "1",
    "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49291448209",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49302502616",
    "beschreibung": "Bau und Tests auf GitHub"
   }
  ],
