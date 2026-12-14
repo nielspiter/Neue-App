@@ -143,7 +143,7 @@ private struct QuestionBubble: View {
 }
 
 /// Vorschläge als Knöpfe, die umbrechen.
-private struct FlowChips: View {
+struct FlowChips: View {
     @Environment(\.theme) private var theme
     let keys: [String]
     let onPick: (String) -> Void
