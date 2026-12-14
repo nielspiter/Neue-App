@@ -3,7 +3,11 @@
 Stand: 14.12.2026 ca. 14:10 Wien · Chat „1 App-Programmierung › GainPlate (Kalorama)“ (Konto 1) · Arbeitszweig `claude/gp-0356-auswahl`
 Leitbild: Cal AI. Regeln: koordination/SOLL.md (Nachtrag 14:00 „Alles auf Auto“), koordination/entscheidungen/gainplate.md (cznay1).
 
-## Was läuft
+## Ergebnis 14.12.
+- Testversion 143 auf TestFlight, CI 49293086989 grün (2.742 Tests). Entwurfsseite: entwuerfe/auswahl.html.
+- Hinweis: Mac-Rechner bei GitHub stark ausgelastet; wartende Test-Jobs wurden zweimal nach ca. 30–40 Min. abgebrochen, „rerun-failed-jobs“ hilft.
+
+## Was läuft (Stand Mittag)
 - Prüflauf + Testversion: Wegwerf-Zweig `claude/gp-0356-auswahl-lauf2` (Auswahl 13.12. + Sprachauswahl + 8 Sprachen + Sollbereich ab Werk an; CI 49293086989, TestFlight 49293086532). Nicht einmischen.
   Lauf Nr. 1 (`claude/gp-0356-auswahl-lauf`) hatte nur einen Testfehler (APP.md-Zeile `gp.archive.profileTen`, behoben); sein TestFlight stand noch in der Warteschlange und wurde zugunsten von Nr. 2 abgebrochen.
 - Übersetzung FR, ES, IT, PT, NL, PL FERTIG (je 5.549/5.549, ca. 10 $; Stichprobe gegengelesen: docs/uebersetzung/gegenlesen.md). Store-Texte: STORE_SPRACHEN.md. Werkzeug: `.github/workflows/gp-uebersetzen.yml` (startet bei Änderung von `Apps/GainPlate/tools/uebersetzen-anfrage.txt`
