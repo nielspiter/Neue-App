@@ -506,6 +506,13 @@
       "zweig": "claude/boerse-leitbild",
       "datum": "2026-12-14",
       "fassung": "1.1"
+    },
+    {
+      "titel": "Entwürfe v2 leicht und modern (4 Grundstile, 7×5 Bildschirme) + App-Symbol",
+      "repo_pfad": "Apps/Boerse/entwuerfe/auswahl.html",
+      "zweig": "claude/boerse-leitbild",
+      "fassung": "v2",
+      "datum": "2026-12-14"
     }
   ],
   "leitbild_info": {

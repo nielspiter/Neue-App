@@ -1,0 +1,391 @@
+{
+ "id": "boerse-entwuerfe-v2",
+ "projekt": "boerse",
+ "titel": "Belego: neue leichte Grundstile und Bildschirme (Runde v2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht und modern, Vorbild Cal AI, kein Beige“ neu: 4 helle Grundstile (Weißraum, Gletscher, Lagune, Grafit) und je Bildschirm 5 Entwürfe (der erste zeigt zum Vergleich den Marktführer getquin, er wird nie gebaut). Ein unabhängiger Prüfer, der nur die Bilder sah, fand „Lagune“ (Weiß mit Petrol) am besten; die App ist darauf umgestellt, mit neuem App-Symbol (ein „b“, dessen Bauch ein Beleg ist). Der Startbildschirm beginnt jetzt mit einem Satz: „Ihr Depot ist … wert. Bezahlt haben Sie …“. Astra bewertet gerade dieselben Entwürfe; weicht sie ab, gibt es bis zu zwei weitere Runden. Vorab freigegeben, Sie können jederzeit anders wählen.",
+ "stile": [
+  {
+   "name": "Weißraum",
+   "marke": "",
+   "inspiration": "Cal AI und moderne Gesundheits-Apps: reines Weiß, eine große leichte Zahl je Bildschirm, kühlgraue Flächen, ein einziger Farbakzent",
+   "text": "Leicht wie Cal AI, aber eigen: reines Weiß, kühlgraue Karten ohne Rahmen-Schwere, Manrope mit großen Zahlen in Strichstärke 300, ein tiefes Tannengrün als einziger Akzent (nicht für Gewinne), Violett nur für „bitte prüfen“, 20-px-Rundung. Empfohlen, weil am ruhigsten und am klarsten lesbar und am weitesten weg von getquin (dunkel, Blau-Lila, Charts). Kontrast Text 18,8:1, Nebentext 7,3:1, Akzent 7,0:1.",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--fg": "#0F1217",
+    "--mute": "#4A5261",
+    "--ac": "#0A6553",
+    "--ac2": "#6236B0",
+    "--card": "#F5F6F8",
+    "--line": "#E2E5EA",
+    "--radius": "20px",
+    "--font": "'Manrope', sans-serif",
+    "--font-head": "'Manrope', sans-serif",
+    "--onac": "#FFFFFF",
+    "--lw": "1px",
+    "--pos": "#0E6B3A",
+    "--neg": "#A3262A"
+   },
+   "fonts": "https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap"
+  },
+  {
+   "name": "Gletscher",
+   "marke": "",
+   "inspiration": "Skandinavische Bank-Apps und Wetter-Apps an klaren Wintertagen: kühles Hellgrau als Grund, weiße schwebende Karten, ein Beerenton als Akzent",
+   "text": "Weiße Karten schweben mit zartem Schatten auf kühlem Hellgrau; Outfit für leichte Zahlen und Titel, Plus Jakarta Sans für Text, Beere als Akzent, Stahlblau nur für Hinweise, 16-px-Rundung. Wirkt etwas wärmer und persönlicher, bleibt aber sachlich. Kontrast Text 16,7:1, Nebentext 7,2:1, Akzent 7,6:1.",
+   "vars": {
+    "--bg": "#F1F4F7",
+    "--fg": "#0D1420",
+    "--mute": "#465264",
+    "--ac": "#941B49",
+    "--ac2": "#1F5C86",
+    "--card": "#FFFFFF",
+    "--line": "#DCE2E9",
+    "--radius": "16px",
+    "--font": "'Plus Jakarta Sans', sans-serif",
+    "--font-head": "'Outfit', sans-serif",
+    "--onac": "#FFFFFF",
+    "--lw": "1px",
+    "--pos": "#13693F",
+    "--neg": "#A1232E"
+   },
+   "fonts": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap"
+  },
+  {
+   "name": "Lagune",
+   "marke": "empfehlung",
+   "inspiration": "Klares Wasser und Fitness-Tracker: weißer Grund, Karten ganz zart wassergrün getönt, sehr runde Formen, Sora als ruhige Zahlenschrift",
+   "text": "Weißer Grund mit kaum sichtbar wassergrün getönten Flächen, sehr runde 26-px-Formen, Sora für Zahlen in Strichstärke 300, Figtree für Text, Petrol-Türkis als Akzent, Magenta nur für Hinweise. Am weichsten und freundlichsten. Kontrast Text 17,8:1, Nebentext 7,2:1, Akzent 7,6:1.",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--fg": "#0C1A1E",
+    "--mute": "#43555A",
+    "--ac": "#005C6F",
+    "--ac2": "#9C2C63",
+    "--card": "#F1F7F8",
+    "--line": "#DAE6E8",
+    "--radius": "26px",
+    "--font": "'Figtree', sans-serif",
+    "--font-head": "'Sora', sans-serif",
+    "--onac": "#FFFFFF",
+    "--lw": "1px",
+    "--pos": "#0F6A43",
+    "--neg": "#A0282D"
+   },
+   "fonts": "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@300;400;500;600&display=swap"
+  },
+  {
+   "name": "Grafit",
+   "marke": "",
+   "inspiration": "Schlichte Uhren- und Kamera-Apps: fast nur Schwarz auf Hellgrau, schwarze Pillen-Knöpfe, Farbe nur als feiner blauer Hinweis",
+   "text": "Fast einfarbig: Schwarz auf hellem Grau, schwarze Pillen-Knöpfe, Geologica für Zahlen, Instrument Sans für Text, 14-px-Rundung, Kobaltblau nur für „bitte prüfen“. Am strengsten und technischsten; Akzent ohne Farbe. Kontrast Text 17,2:1, Nebentext 7,6:1, Akzent 16,3:1.",
+   "vars": {
+    "--bg": "#F5F6F7",
+    "--fg": "#111317",
+    "--mute": "#4B4F57",
+    "--ac": "#17191E",
+    "--ac2": "#2A55B8",
+    "--card": "#FFFFFF",
+    "--line": "#E1E3E7",
+    "--radius": "14px",
+    "--font": "'Instrument Sans', sans-serif",
+    "--font-head": "'Geologica', sans-serif",
+    "--onac": "#FFFFFF",
+    "--lw": "1px",
+    "--pos": "#14683E",
+    "--neg": "#A3252B"
+   },
+   "fonts": "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Geologica:wght@300;400;500;600&display=swap"
+  }
+ ],
+ "stile_bild": "Apps/Boerse/entwuerfe/bilder/stile.jpg",
+ "zweig": "claude/boerse-leitbild",
+ "bildschirme": [
+  {
+   "titel": "1 Depot (Start)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (getquin)",
+     "text": "Großer Depotwert, Linienchart mit Zeitraum-Chips, Positionsliste mit Logo-Kreisen.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s1-v1.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Ruhige Übersicht",
+     "text": "Statt Kurve und Zeitraum-Chips: Stand-Datum vorne, eine große leichte Zahl, Freibetrag-Zählwerk und laufende Kosten in einer Karte, Positionen ohne Grün/Rot.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s1-v2.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Zählwerk zuerst",
+     "text": "Der Freibetrag als großes leichtes Zählwerk ist das Hauptelement, der Depotwert steht erst darunter als Buchungszeile.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s1-v3.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Waage statt Kurve",
+     "text": "Statt Linienchart ein einziger Waagen-Balken für das Gewicht der Positionen, Freibetrag und Kosten als zwei schlichte Zahlen.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s1-v4.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "In einem Satz",
+     "text": "Das Depot als ausgeschriebener Satz, Positionen als Kontoauszug mit Summenlinie, Erfassen als schwebende Pille.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s1-v5.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "2 Erfassen (Abrechnung prüfen)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (getquin)",
+     "text": "Leeres Formular „Transaktion hinzufügen“ mit Kauf/Verkauf, Datum, Stück, Preis, Gebühren.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s2-v1.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Gelesene Zeilen",
+     "text": "Statt leerem Formular die aus dem Foto gelesenen Zeilen mit Haken, eine Zeile „bitte prüfen“, Rechenprobe und „1 von 3“.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s2-v2.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Markiertes Foto",
+     "text": "Das fotografierte Dokument mit nummerierten Markierungen, darunter dieselben Nummern als Liste.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s2-v3.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Eine Zeile zur Zeit",
+     "text": "Nur die unsichere Zeile groß mit Ja/Ändern und dem gelesenen Wortlaut, Fortschritt als neun feine Striche.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s2-v4.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Stapel und Felder",
+     "text": "Mehrere Dokumente als Reiter oben, vorausgefüllte Felder statt leerer, Buchungsart inklusive Kapitalmaßnahme.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s2-v5.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "3 Menüleiste (auf „Wissen“)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (getquin)",
+     "text": "Vier Symbol-Reiter unten (Home, Analyse, Entdecken, Profil) auf einer Entdecken-Seite mit Suche und Beiträgen.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s3-v1.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Leiste mit Pille",
+     "text": "Fünf ausgeschriebene Reiter statt vier Symbolen, der aktive mit zarter Farbpille; die Seite erklärt Wörter aus den eigenen Unterlagen statt Beiträge.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s3-v2.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Schwebende Leiste",
+     "text": "Die Menüleiste schwebt als runde Insel über dem Inhalt, aktiver Reiter mit Punkt darunter.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s3-v3.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Erfassen in der Mitte",
+     "text": "Erfassen als runder Kamera-Knopf in der Mitte, die übrigen vier Reiter links und rechts.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s3-v4.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Reiter oben",
+     "text": "Die fünf Reiter stehen oben als Umschalter, unten bleibt nur der Hinweis „keine Anlageberatung“.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s3-v5.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "4 Position (Vanguard FTSE All-World)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (getquin)",
+     "text": "Kurs groß, Tageschart mit Chips, Reiter, Kennzahlen-Raster, Knopf „Transaktion hinzufügen“.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s4-v1.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Erklärt und belegt",
+     "text": "Statt Kurs und Tageschart: „Was ist das?“, Bezahlt gegen Heute als zwei Waagen-Balken, Kosten und Ausschüttungen in Euro.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s4-v2.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Was bisher geschah",
+     "text": "Die Position als senkrechte Zeitleiste aus Käufen und Ausschüttungen, die erwartete gestrichelt.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s4-v3.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Steckbrief",
+     "text": "Zwei ruhige Karten „Bestand“ und „Kosten und Erträge“ mit Feldern statt Kennzahlen-Raster.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s4-v4.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Vier Fragen",
+     "text": "Vier Alltagsfragen mit Antworten in großer leichter Schrift, Inhalt des Fonds als Waagen-Balken.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s4-v5.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "5 Auswertung (Streuung & Kosten)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (getquin)",
+     "text": "Donut-Diagramme für Sektoren und Länder mit Umschalter und Legende.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s5-v1.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Waagen und Beleg",
+     "text": "Statt Donuts drei gestapelte Waagen-Balken, eine Feststellung ohne Rat und der Kosten-Beleg mit Abriss.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s5-v2.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Kosten zuerst",
+     "text": "Laufende Kosten als große Zahl und Beleg, die Streuung nur als drei Zeilen mit dem größten Gewicht.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s5-v3.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Von je 100 Euro",
+     "text": "100 Punkte zeigen, wo je 100 € liegen, Kosten als „0,14 € je 100 €“.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s5-v4.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Ein Thema, feine Balken",
+     "text": "Umschalter Länder/Branchen/Anbieter/Kosten, je Zeile ein feiner Balken, Klumpen als Feststellung.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s5-v5.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "6 Ausschüttungen",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (getquin)",
+     "text": "Senkrechte Monatsbalken, Jahres-Chips, Liste erhaltener Dividenden mit Logo-Kreisen.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s6-v1.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Zwölf Zeilen",
+     "text": "Statt 12 senkrechter Balken zwölf waagrechte Monatszeilen, Dezember gestrichelt als Annahme, Steuer einbehalten daneben.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s6-v2.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Gutschriften-Auszug",
+     "text": "Gutschriften als Kontoauszug mit Datum und Summenlinie, erwartete Zahlung gestrichelt oben.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s6-v3.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "In Worten",
+     "text": "Kennzahlen als Satz (12 Monate, im Schnitt, auf den Einstand), nur Monate mit Zahlung und wer gezahlt hat.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s6-v4.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Monat aufgeklappt",
+     "text": "Monatszeilen, der Mai ist aufgeklappt und zeigt, wer wann gezahlt hat.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s6-v5.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "7 Ich (Profil)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (getquin)",
+     "text": "Profilbild, Name und Follower, Premium-Banner, gruppierte Einstellungslisten.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s7-v1.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Auf diesem iPhone",
+     "text": "Kein Profilbild und kein Follower: zuerst „Nur auf diesem iPhone“, Steuerland als Umschalter, App-Sperre, Löschen getrennt.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s7-v2.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Drei Fragen",
+     "text": "Die wichtigsten Einstellungen als Fragen mit großen Antwort-Knöpfen, der Rest darunter als Liste.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s7-v3.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Was die App weiß",
+     "text": "Zuerst drei Zahlen zu den gespeicherten Daten mit Export und Löschen, dann die Einstellungen.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s7-v4.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Mit Erklärsatz",
+     "text": "Jede Einstellung mit einem Satz, wofür sie da ist, Löschen ganz unten in Rot.",
+     "bild_repo": "Apps/Boerse/entwuerfe/bilder/s7-v5.jpg",
+     "zweig": "claude/boerse-leitbild",
+     "marke": ""
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Empfehlung bauen (vorausgewählt)",
+  "Andere Wahl (bitte im Kommentar)"
+ ],
+ "empfehlung": "Empfehlung bauen (vorausgewählt)",
+ "status": "erledigt",
+ "datum": "2026-12-14"
+}
