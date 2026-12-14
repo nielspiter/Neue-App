@@ -138,7 +138,7 @@ frage-design-flugtracker-1: docs/qualitaet/gegenlesen/eingabe/design-flugtracker
 frage-design-lichtprobe-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-lichtprobe-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-lichtprobe-soll.md docs/qualitaet/gegenlesen/eingabe/design-lichtprobe/m-1.jpg docs/qualitaet/gegenlesen/eingabe/design-lichtprobe/m-2.jpg docs/qualitaet/gegenlesen/eingabe/design-lichtprobe/m-3.jpg docs/qualitaet/gegenlesen/eingabe/design-lichtprobe/m-4.jpg docs/qualitaet/gegenlesen/eingabe/design-lichtprobe/m-5.jpg 
 frage-design-sammelklagen-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-sammelklagen-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-sammelklagen-soll.md
 # erledigt: frage-name-wohnidee-1: docs/qualitaet/gegenlesen/eingabe/name-wohnidee-auftrag.md
-frage-design-preiswacht-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-preiswacht-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-preiswacht-soll.md
+# ersetzt durch frage-prio-design-preiswacht-entwurf-2 (23:05 leicht und modern): frage-design-preiswacht-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-preiswacht-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-preiswacht-soll.md
 # erledigt: frage-name-sammelklagen-1: docs/qualitaet/gegenlesen/eingabe/name-sammelklagen-auftrag.md
 # Lauf: Pflanzen bestimmen (Blattkunde) – Astra entwirft selbst (SOLL.md 18:35): 1 Grundstil + 2 Varianten je Bildschirm, nur Marktführer-Bilder, Konto 2
 frage-design-pflanzen-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-pflanzen-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-pflanzen-soll.md docs/qualitaet/gegenlesen/eingabe/design-pflanzen/marktfuehrer-1-start.jpg docs/qualitaet/gegenlesen/eingabe/design-pflanzen/marktfuehrer-2-kamera.jpg docs/qualitaet/gegenlesen/eingabe/design-pflanzen/marktfuehrer-3-ergebnis.jpg docs/qualitaet/gegenlesen/eingabe/design-pflanzen/marktfuehrer-4-doktor.jpg docs/qualitaet/gegenlesen/eingabe/design-pflanzen/marktfuehrer-5-garten.jpg docs/qualitaet/gegenlesen/eingabe/design-pflanzen/marktfuehrer-6-profil.jpg 
@@ -309,7 +309,7 @@ frage-logo-pictolex-1: docs/qualitaet/gegenlesen/eingabe/logo-pictolex-auftrag.m
 frage-logo-instrument-2: docs/qualitaet/gegenlesen/eingabe/logo-instrument-2-auftrag.md docs/qualitaet/gegenlesen/eingabe/logo-instrument/logo-astra-1.jpg docs/qualitaet/gegenlesen/eingabe/logo-instrument/logo-astra-2.jpg docs/qualitaet/gegenlesen/eingabe/logo-instrument/logo-astra-3.jpg docs/qualitaet/gegenlesen/eingabe/logo-instrument/logo-claude-1.jpg docs/qualitaet/gegenlesen/eingabe/logo-instrument/logo-claude-2.jpg docs/qualitaet/gegenlesen/eingabe/logo-instrument/logo-claude-3.jpg docs/qualitaet/gegenlesen/eingabe/logo-instrument/logo-gemeinsam-1.jpg 
 # Lauf: Monatsrest (haushaltsbuch) – Grundstile + Varianten NEU leicht und modern (auftraege.md 23:05, SOLL.md 22:55/23:00), Astra entwirft ≥ 3 Grundstile + 2 Varianten je Bildschirm, Konto 2
 frage-prio-design-monatsrest-entwurf-2: docs/qualitaet/gegenlesen/eingabe/design-monatsrest-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-monatsrest-soll.md
-frage-design-preiswacht-name-2: docs/qualitaet/gegenlesen/eingabe/design-preiswacht-name-2-auftrag.md
+frage-prio-design-preiswacht-name-2: docs/qualitaet/gegenlesen/eingabe/design-preiswacht-name-2-auftrag.md
 # Lauf: Belego (Börse) – App-Übersetzungen gegenlesen (SOLL.md 04:30), Konto 2
 frage-uebersetzung-boerse-1: docs/qualitaet/gegenlesen/eingabe/uebersetzung-boerse-auftrag.md docs/qualitaet/gegenlesen/eingabe/uebersetzung-boerse-texte.md
 frage-name-fuehrerschein-2: docs/qualitaet/gegenlesen/eingabe/name-fuehrerschein-2-auftrag.md docs/qualitaet/gegenlesen/eingabe/name-fuehrerschein-2/symbole.png
@@ -321,3 +321,5 @@ frage-design-vpn-v2-1: docs/qualitaet/gegenlesen/eingabe/design-vpn-v2-auftrag.m
 frage-name-hausakte-2: docs/qualitaet/gegenlesen/eingabe/name-hausakte-auftrag-2.md
 # Lauf: Lichtung – blinde gemeinsame Namenswahl Runde 2 (15 Namen aus Claude + Astra, anonym), nur Text, Konto 2
 frage-name-lichtung-2: docs/qualitaet/gegenlesen/eingabe/name-lichtung-2-auftrag.md
+# Lauf: Lowtag (Preisalarme) – Grundstile + Varianten NEU leicht und modern (auftraege.md 23:05), Astra entwirft 3 Grundstile + 2 Varianten je Bildschirm, Konto 2
+frage-prio-design-preiswacht-entwurf-2: docs/qualitaet/gegenlesen/eingabe/design-preiswacht-entwurf-2-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-preiswacht-soll.md
