@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Wortfang";
+"NSCameraUsageDescription" = "Wortfang fotografiert Dinge und Schilder um dich herum und macht daraus Wörter zum Lernen.";
+"NSMicrophoneUsageDescription" = "Wortfang hört beim Nachsprechen zu, damit du deine Aussprache üben kannst.";
+"NSSpeechRecognitionUsageDescription" = "Wortfang erkennt beim Nachsprechen auf dem iPhone, welches Wort du gesagt hast.";

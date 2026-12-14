@@ -1,0 +1,16 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-begruessung -shotStage 0
+1-fragebogen-sprache -shotStage 0 -shotQuestion 1
+2-plan -shotStage 1 -learn.language it
+3-heute -shotStage 2 -seedDemo YES -learn.language it
+4-tagesrunde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round
+5-szenen -shotStage 2 -seedDemo YES -learn.language it -startTab scenes
+6-szene -shotStage 2 -seedDemo YES -learn.language it -shotOpen scene
+7-woerter -shotStage 2 -seedDemo YES -learn.language it -startTab words
+8-ich -shotStage 2 -seedDemo YES -learn.language it -startTab me
+9-fangen-ergebnis -shotStage 2 -seedDemo YES -learn.language it -shotScan YES
+9-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+3-heute-franzoesisch -shotStage 2 -seedDemo YES -learn.language it -app.language fr
+dark
+3-heute-dunkel -shotStage 2 -seedDemo YES -learn.language it

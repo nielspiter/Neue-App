@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Wortfang";
+"NSCameraUsageDescription" = "Wortfang fotografa oggetti e cartelli intorno a te e li trasforma in parole da imparare.";
+"NSMicrophoneUsageDescription" = "Wortfang ascolta quando ripeti una parola, così puoi esercitare la pronuncia.";
+"NSSpeechRecognitionUsageDescription" = "Wortfang riconosce sul tuo iPhone quale parola hai detto ripetendola.";

@@ -1,0 +1,181 @@
+import Foundation
+import PhotoCore
+
+/// Ein Wort in der Lernsprache mit allem, was zum Lernen gehört. Gespeichert nur auf dem iPhone.
+struct WordCard: Codable, Identifiable, Hashable {
+    var id = UUID()
+    /// Lernsprache des Worts (ISO 639-1).
+    var language: String
+    var lemma: String
+    /// Bestimmter Artikel in der Lernsprache; leer bei Nicht-Nomen und im Polnischen.
+    var article: String
+    /// Mehrzahl mit Artikel; leer, wenn es keine übliche gibt.
+    var plural: String
+    var example: String
+    /// Beispielsatz in der Sprache der App.
+    var exampleTranslation: String
+    /// Übersetzung in die Sprache der App (mit Artikel).
+    var translation: String
+    /// Sicherheitsstufe der KI: "high", "medium", "low" (Startpaket: "high").
+    var confidence: String
+    /// „Bitte prüfen“: unsicher erkannt und noch nicht vom Nutzer bestätigt.
+    var needsReview: Bool
+    /// Fach im Karteikasten (0 bis 4), bestimmt den nächsten Abstand (`Wiederholung.abstaende`).
+    var box = 0
+    /// Ab diesem Zeitpunkt ist das Wort wieder dran.
+    var due: Date
+    var lastSeen: Date?
+    var correct = 0
+    var wrong = 0
+    /// Kennung im Startpaket (z. B. "cafe.kaffee"), sonst `nil`.
+    var starterID: String?
+
+    /// Wort mit Artikel, z. B. „la tazza“ oder „l'uscita“.
+    var display: String { WordCard.join(article, lemma) }
+
+    var trust: Confidence { Confidence(confidence) }
+
+    /// Neu, wenn es noch nie in einer Runde vorkam.
+    var isNew: Bool { lastSeen == nil }
+
+    /// Artikel und Wort zusammensetzen; nach Apostroph (l', d') ohne Leerzeichen.
+    static func join(_ article: String, _ lemma: String) -> String {
+        let a = article.trimmingCharacters(in: .whitespaces)
+        if a.isEmpty { return lemma }
+        if a.hasSuffix("'") || a.hasSuffix("’") { return a + lemma }
+        return a + " " + lemma
+    }
+}
+
+/// Eine Szene: ein eigenes Foto (oder eine Szene aus dem Startpaket) mit ihren Wörtern.
+struct SceneEntry: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var title: String
+    var language: String
+    var date: Date
+    /// Dateiname des Fotos im Ordner der App (nur eigene Szenen).
+    var photoFile: String?
+    /// Kennung im Startpaket (z. B. "cafe"); der Titel kommt dann aus den Übersetzungen.
+    var starterID: String?
+    var symbol: String
+    var words: [WordCard]
+
+    var isStarter: Bool { starterID != nil }
+
+    /// Titel in der Sprache der App.
+    var displayTitle: String {
+        if let starterID { return T("starter.\(starterID)") }
+        return title.isEmpty ? T("scene.untitled") : title
+    }
+
+    func dueCount(now: Date) -> Int { words.filter { $0.due <= now }.count }
+}
+
+/// Antwort des Proxy-Rezepts `wortfang` (proxy/src/recipes/wortfang.ts). Großzügig gelesen: Fehlt ein Feld, gilt ein leerer Wert.
+struct CaptureResult: Codable {
+    var isUsable: Bool
+    /// "objects", "text" oder "unusable".
+    var kind: String
+    var sceneTitle: String
+    var items: [CaughtWord]
+    var lines: [TextLine]
+    var tip: String
+
+    enum CodingKeys: String, CodingKey {
+        case isUsable = "is_usable", kind, sceneTitle = "scene_title", items, lines, tip
+    }
+
+    init(isUsable: Bool, kind: String, sceneTitle: String, items: [CaughtWord], lines: [TextLine], tip: String) {
+        self.isUsable = isUsable
+        self.kind = kind
+        self.sceneTitle = sceneTitle
+        self.items = items
+        self.lines = lines
+        self.tip = tip
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        isUsable = (try? c.decode(Bool.self, forKey: .isUsable)) ?? false
+        kind = (try? c.decode(String.self, forKey: .kind)) ?? "objects"
+        sceneTitle = (try? c.decode(String.self, forKey: .sceneTitle)) ?? ""
+        items = (try? c.decode([CaughtWord].self, forKey: .items)) ?? []
+        lines = (try? c.decode([TextLine].self, forKey: .lines)) ?? []
+        tip = (try? c.decode(String.self, forKey: .tip)) ?? ""
+    }
+
+    /// Brauchbar: erkannt und mindestens ein Wort mit Inhalt.
+    var hasWords: Bool { isUsable && items.contains { !$0.lemma.trimmingCharacters(in: .whitespaces).isEmpty } }
+    var isText: Bool { kind == "text" }
+}
+
+/// Ein erkanntes Wort, bevor es gespeichert wird (in der Ergebnis-Ansicht änderbar).
+struct CaughtWord: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var lemma: String
+    var article: String
+    var plural: String
+    var example: String
+    var exampleTranslation: String
+    var translation: String
+    var confidence: String
+    var note: String
+
+    enum CodingKeys: String, CodingKey {
+        case lemma, article, plural, example, exampleTranslation = "example_translation", translation, confidence, note
+    }
+
+    init(lemma: String, article: String, plural: String, example: String, exampleTranslation: String,
+         translation: String, confidence: String, note: String) {
+        self.lemma = lemma
+        self.article = article
+        self.plural = plural
+        self.example = example
+        self.exampleTranslation = exampleTranslation
+        self.translation = translation
+        self.confidence = confidence
+        self.note = note
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func text(_ key: CodingKeys) -> String {
+            ((try? c.decode(String.self, forKey: key)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        lemma = text(.lemma)
+        article = text(.article)
+        plural = text(.plural)
+        example = text(.example)
+        exampleTranslation = text(.exampleTranslation)
+        translation = text(.translation)
+        confidence = text(.confidence)
+        note = text(.note)
+    }
+
+    var display: String { WordCard.join(article, lemma) }
+    var trust: Confidence { Confidence(confidence) }
+
+    /// Als Lernwort speichern: unsichere Wörter bleiben „bitte prüfen“, bis der Nutzer sie bestätigt oder ändert.
+    func card(language: String, now: Date) -> WordCard {
+        WordCard(language: language, lemma: lemma, article: article, plural: plural, example: example,
+                 exampleTranslation: exampleTranslation, translation: translation, confidence: confidence,
+                 needsReview: trust != .high, due: now)
+    }
+}
+
+/// Eine gelesene Zeile eines Text-Fotos (Speisekarte, Schild) mit Übersetzung.
+struct TextLine: Codable, Hashable {
+    var original: String
+    var translation: String
+
+    init(original: String, translation: String) {
+        self.original = original
+        self.translation = translation
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        original = (try? c.decode(String.self, forKey: .original)) ?? ""
+        translation = (try? c.decode(String.self, forKey: .translation)) ?? ""
+    }
+}
