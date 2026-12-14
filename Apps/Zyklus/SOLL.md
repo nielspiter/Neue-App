@@ -78,6 +78,13 @@ Knappste: Stilfaden (7). Geprüft mit Skript (Abstand je Zeile), Meldung zum Ein
 - Fruchtbare Tage anzeigen: Empfehlung **ja**, immer „geschätzt“ und „nicht zur Verhütung“ (wie Flo und Clue). Hinter einem
   Schalter `FertileWindow.enabled`; vor der Veröffentlichung nur mit seinem Ja.
 
+## 14. Kein KI-Look (Pflicht, koordination/SOLL.md Nachtrag 18:15 B)
+Verbotene Standardmuster höchstens eines, begründet; Pflicht: eigenes Raster mit bewusster Ungleichheit, eigene Schrift-Rangordnung (≥ 3 Stufen),
+eigene Symbole, ein zur Sache erfundenes Zyklus-Bild statt Standard-Ring, echte Beispielinhalte, eigener Tonfall. Der bisherige Platz 1
+(Punkte-Ring, 2×2-Kacheln mit Symbol im Farbquadrat, Leinen + Granat) fällt darunter und wird über die Entwurfs-Runde v2 (5 Grundstile,
+5 Varianten je Bildschirm inkl. Flo-Nachzeichnung, Astra-Abstimmung) ersetzt. Platz 1 nach der Abstimmung wird ohne Rückfrage gebaut (18:15 A);
+alle anderen Entwürfe bleiben in `entwuerfe/` erhalten und sind über das zentrale Theme austauschbar.
+
 ## 13. Verlauf der Runden
 - 14.12.2026: Entwurfsseite Platz 1–4 (https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc); gebaut wird mit Platz 1 bis zur Wahl des Inhabers.
   Menüleiste nach Kern-`floating`: Pille Heute · Kalender · Verlauf · Ich, Eintragen-Knopf rechts daneben (Entwurf Leiste-A2).
