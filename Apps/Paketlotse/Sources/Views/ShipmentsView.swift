@@ -9,6 +9,7 @@ struct ShipmentsView: View {
     @Query(sort: \Shipment.createdAt, order: .reverse) private var shipments: [Shipment]
     @Query private var returns: [ReturnCase]
     @State private var showArchive = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var open: [Shipment] { shipments.filter(\.isOpen) }
     private var archive: [Shipment] { shipments.filter { !$0.isOpen } }
@@ -23,13 +24,13 @@ struct ShipmentsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     Headline(meta: Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)), title: headline)
-                    if !open.isEmpty { ArrivalBand(shipments: open.filter { !$0.needsPickup }).padding(.top, 4) }
                     if shipments.isEmpty {
                         EmptyHint(symbol: "shippingbox", title: T("empty.title"), text: T("empty.text"),
                                   button: T("add.title")) { nav.showAdd = true; nav.addReturn = false }
                     }
-                    pickupTickets
                     section(.today, T("group.today"), tint: Palette.accent)
+                    pickupTickets
+                    weekBand
                     section(.problem, T("group.problem"), tint: Palette.bad)
                     section(.onTheWay, T("group.onTheWay"))
                     if !archive.isEmpty { archiveSection }
@@ -42,6 +43,17 @@ struct ShipmentsView: View {
                 if let s = shipments.first(where: { $0.uuid == id }) { ShipmentDetailView(shipment: s) }
             }
             .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    /// Wochenband unter den heutigen Sendungen (Astra Runde 1: das Heute zuerst). Bei sehr großer Schrift entfällt es,
+    /// die Listen darunter zeigen dieselben Pakete.
+    @ViewBuilder
+    private var weekBand: some View {
+        let expected = open.filter { !$0.needsPickup && $0.expectedDate != nil }
+        if !expected.isEmpty && !typeSize.isAccessibilitySize {
+            GroupHeader(title: T("band.title"))
+            ArrivalBand(shipments: expected)
         }
     }
 

@@ -177,3 +177,14 @@
 "route.depot" = "Dépôt local";
 "route.out" = "En livraison";
 "route.done" = "Arrivé";
+"ticket.until" = "jusqu’au %@";
+"pickup.full.hint" = "Touche pour afficher le code en plein écran.";
+"action.close" = "Fermer";
+"returns.sum.toSend" = "encore à renvoyer";
+"returns.sum.refund" = "remboursement en attente";
+"returns.next.send" = "À renvoyer avant le %@";
+"returns.next.sendLate" = "Délai dépassé (%@) – contacte la boutique";
+"returns.next.refund" = "Vérifier le remboursement avant le %@";
+"returns.next.refundLate" = "Remboursement en retard – contacte la boutique";
+"returns.next.setDeadline" = "Ajouter le délai de retour";
+"band.title" = "Cette semaine";

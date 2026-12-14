@@ -177,3 +177,14 @@
 "route.depot" = "Zustellbasis";
 "route.out" = "Im Wagen";
 "route.done" = "Da";
+"ticket.until" = "bis %@";
+"pickup.full.hint" = "Antippen zeigt den Code im Vollbild.";
+"action.close" = "Schließen";
+"returns.sum.toSend" = "noch zurückzuschicken";
+"returns.sum.refund" = "Erstattung ausstehend";
+"returns.next.send" = "Bis %@ abschicken";
+"returns.next.sendLate" = "Frist verpasst (%@) – beim Shop nachfragen";
+"returns.next.refund" = "Erstattung bis %@ prüfen";
+"returns.next.refundLate" = "Erstattung überfällig – beim Shop nachfragen";
+"returns.next.setDeadline" = "Rücksendefrist eintragen";
+"band.title" = "Diese Woche";

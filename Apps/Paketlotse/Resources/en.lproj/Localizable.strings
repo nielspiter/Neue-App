@@ -177,3 +177,14 @@
 "route.depot" = "Local depot";
 "route.out" = "On the van";
 "route.done" = "Here";
+"ticket.until" = "until %@";
+"pickup.full.hint" = "Tap to show the code full screen.";
+"action.close" = "Close";
+"returns.sum.toSend" = "still to send back";
+"returns.sum.refund" = "refund pending";
+"returns.next.send" = "Send back by %@";
+"returns.next.sendLate" = "Deadline missed (%@) – ask the shop";
+"returns.next.refund" = "Check refund by %@";
+"returns.next.refundLate" = "Refund overdue – ask the shop";
+"returns.next.setDeadline" = "Add return deadline";
+"band.title" = "This week";

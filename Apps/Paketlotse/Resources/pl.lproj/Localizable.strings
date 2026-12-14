@@ -177,3 +177,14 @@
 "route.depot" = "Oddział";
 "route.out" = "W doręczeniu";
 "route.done" = "Jest";
+"ticket.until" = "do %@";
+"pickup.full.hint" = "Dotknij, aby pokazać kod na pełnym ekranie.";
+"action.close" = "Zamknij";
+"returns.sum.toSend" = "do odesłania";
+"returns.sum.refund" = "zwrot pieniędzy w toku";
+"returns.next.send" = "Odeślij do %@";
+"returns.next.sendLate" = "Termin minął (%@) – zapytaj sklep";
+"returns.next.refund" = "Sprawdź zwrot do %@";
+"returns.next.refundLate" = "Zwrot opóźniony – zapytaj sklep";
+"returns.next.setDeadline" = "Dodaj termin zwrotu";
+"band.title" = "Ten tydzień";

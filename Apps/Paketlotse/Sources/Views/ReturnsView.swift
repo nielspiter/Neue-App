@@ -40,18 +40,23 @@ struct ReturnsView: View {
         }
     }
 
-    /// Große Wertziffer statt farbiger Karte: wie viel Geld noch aussteht.
+    /// Zwei Summen statt einer (Astra Runde 1, Punkt 5): was noch zurück muss, und welches Geld noch aussteht.
     private var sumCard: some View {
-        let sum = Ledger.openSum(cases)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(T("returns.openSum.detail", open.count)).font(Typo.label).foregroundStyle(Palette.ink.opacity(0.8))
-            Text(sum.money()).font(Typo.value(52, .largeTitle)).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.5)
-                .accessibilityIdentifier("openSum")
-            Text(T("returns.openSum")).font(Typo.head(20, .title3)).foregroundStyle(Palette.ink)
+        HStack(alignment: .top, spacing: 16) {
+            sum(Ledger.toSendSum(cases), T("returns.sum.toSend"))
+            sum(Ledger.refundPendingSum(cases), T("returns.sum.refund"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 6)
+    }
+
+    private func sum(_ value: Double, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value.money()).font(Typo.value(34, .largeTitle)).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.5)
+            Text(label).font(Typo.label).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
@@ -75,16 +80,18 @@ struct ReturnsView: View {
     }
 }
 
-/// Eine Rücksendung als Tabellenzeile: Name und Betrag, darunter das Frist-Lineal der laufenden Frist
-/// (Rücksendefrist, danach Erstattungsfrist) und die drei Stufen in einer Zeile.
+/// Eine Rücksendung als Tabellenzeile: Name und Betrag, darunter die nächste Handlung und die drei Stufen.
 struct ReturnRow: View {
     let item: ReturnCase
 
-    private var ruler: (Date, Date)? {
-        switch item.phase {
-        case .toSend: return item.returnBy.map { (item.createdAt, $0) }
-        case .waitingRefund: return item.refundBy.map { (item.sentAt ?? item.createdAt, $0) }
-        case .done: return nil
+    private var next: (String, Color)? {
+        switch Ledger.nextStep(item) {
+        case .sendBy(let d): return (T("returns.next.send", d.shortDay), Palette.signal)
+        case .sendLate(let d): return (T("returns.next.sendLate", d.shortDay), Palette.bad)
+        case .checkRefund(let d): return (T("returns.next.refund", d.shortDay), Palette.ink)
+        case .refundLate: return (T("returns.next.refundLate"), Palette.bad)
+        case .setDeadline: return (T("returns.next.setDeadline"), Palette.muted)
+        case .none: return nil
         }
     }
 
@@ -99,7 +106,9 @@ struct ReturnRow: View {
                 Text(item.amount.money(item.currency)).font(Typo.value(20, .headline))
                     .foregroundStyle(item.phase == .done ? Palette.good : Palette.ink)
             }
-            if let r = ruler { DeadlineRuler(start: r.0, end: r.1) }
+            if let n = next {
+                Label(n.0, systemImage: "arrow.right.circle").font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(n.1)
+            }
             HStack(spacing: 6) {
                 step(T("returns.step.by"), item.returnBy, done: item.sentAt != nil, warn: item.phase == .toSend)
                 step(T("returns.step.sent"), item.sentAt, done: item.sentAt != nil)

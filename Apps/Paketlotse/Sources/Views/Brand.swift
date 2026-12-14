@@ -159,6 +159,11 @@ struct PickupTicket: View {
                     Text(T("ticket.daysLeft")).font(Typo.text(11.5, .semibold, .caption))
                         .foregroundStyle(d <= 3 ? Palette.signal : Palette.ink)
                         .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                    if let date = shipment.pickupDeadline {
+                        Text(T("ticket.until", date.shortDay)).font(Typo.text(11, .medium, .caption))
+                            .foregroundStyle(Palette.muted)
+                            .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                    }
                 } else {
                     Text("–").font(Typo.value(30)).foregroundStyle(Palette.muted)
                 }

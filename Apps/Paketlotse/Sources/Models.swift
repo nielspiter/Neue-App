@@ -182,6 +182,33 @@ enum Ledger {
         cases.reduce(0) { $0 + $1.openAmount }
     }
 
+    /// Noch zurückzuschicken (nicht abgeschickt) und Erstattung ausstehend (abgeschickt, Geld nicht da) – getrennt (Astra Runde 1, Punkt 5).
+    static func toSendSum(_ cases: [ReturnCase]) -> Double {
+        cases.filter { $0.phase == .toSend }.reduce(0) { $0 + $1.amount }
+    }
+
+    static func refundPendingSum(_ cases: [ReturnCase]) -> Double {
+        cases.filter { $0.phase == .waitingRefund }.reduce(0) { $0 + $1.amount }
+    }
+
+    /// Nächste Handlung je Rücksendung.
+    enum NextStep: Equatable {
+        case sendBy(Date), sendLate(Date), checkRefund(Date), refundLate, setDeadline, none
+    }
+
+    static func nextStep(_ r: ReturnCase, now: Date = .now) -> NextStep {
+        switch r.phase {
+        case .toSend:
+            guard let by = r.returnBy else { return .setDeadline }
+            return daysUntil(by, from: now) < 0 ? .sendLate(by) : .sendBy(by)
+        case .waitingRefund:
+            guard let by = r.refundBy else { return .none }
+            return daysUntil(by, from: now) < 0 ? .refundLate : .checkRefund(by)
+        case .done:
+            return .none
+        }
+    }
+
     /// Spätester Erstattungstag, wenn der Händler nichts angibt: 14 Tage nach Absenden (Widerrufsrecht, § 357 Abs. 1 BGB:
     /// 14 Tage nach Zugang des Widerrufs; das Absenden ist ein vorsichtiger Näherungswert).
     static func defaultRefundBy(sentAt: Date, calendar: Calendar = .current) -> Date {

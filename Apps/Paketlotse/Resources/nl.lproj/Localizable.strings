@@ -177,3 +177,14 @@
 "route.depot" = "Depot";
 "route.out" = "In de bus";
 "route.done" = "Binnen";
+"ticket.until" = "tot %@";
+"pickup.full.hint" = "Tik om de code schermvullend te tonen.";
+"action.close" = "Sluiten";
+"returns.sum.toSend" = "nog terug te sturen";
+"returns.sum.refund" = "terugbetaling open";
+"returns.next.send" = "Terugsturen vóór %@";
+"returns.next.sendLate" = "Termijn verlopen (%@) – vraag het de winkel";
+"returns.next.refund" = "Terugbetaling controleren vóór %@";
+"returns.next.refundLate" = "Terugbetaling te laat – vraag het de winkel";
+"returns.next.setDeadline" = "Retourtermijn invullen";
+"band.title" = "Deze week";
