@@ -2,20 +2,21 @@
  "id": "handfest-entwuerfe",
  "projekt": "handfest",
  "art": "entscheidung",
- "frage": "Für „Angebote & E-Rechnung“ gibt es je Bildschirm vier Entwürfe mit Platz 1 bis 4. Möchten Sie etwas anders als Platz 1?",
- "warum": "Gebaut ist mit Platz 1. Eine andere Wahl lässt sich vor der ersten Testversion noch leicht umsetzen.",
+ "frage": "Für „Angebote & E-Rechnung“ können Sie oben ein Grunddesign (5 Farbwelten) und je Bildschirm eine von 5 Varianten wählen. Möchten Sie etwas anders als die Empfehlung?",
+ "warum": "Gebaut ist mit der Empfehlung (Kobalt & Signalgelb, je Bildschirm Variante 2). Eine andere Wahl lässt sich leicht umsetzen.",
  "optionen": [
-  "Platz 1 überall ist gut",
-  "Ich wähle einzelne Bildschirme anders (bitte im Feld „Eigene Antwort“, z. B. „Senden: Platz 2“)",
+  "Die Empfehlungen passen",
+  "Ich wähle anders (bitte im Feld „Eigene Antwort“, z. B. „Grunddesign 3, Start 4“)",
   "Ich schaue es mir später an"
  ],
  "empfehlung": 0,
  "anleitung": [
-  "Entwurfsseite öffnen (Link im Reiter „Ergebnisse“ dieses Projekts).",
-  "Je Bildschirm die vier Handy-Bilder ansehen; Platz 1 ist markiert."
+  "Entwurfsseite öffnen (Reiter „Ergebnisse“ dieses Projekts, „Entwurfsseite neu“).",
+  "Oben ein Grunddesign antippen: alle Bildschirme färben sich um.",
+  "Je Bildschirm die 5 Varianten ansehen; Variante 1 zeigt zum Vergleich den Marktführer."
  ],
  "prio": 3,
  "status": "offen",
- "quelle": "Apps/Handfest/entwuerfe/auswahl.html",
- "erstellt": "2026-12-14T15:00:00Z"
+ "quelle": "Apps/Handfest/entwuerfe/auswahl.html (Zweig claude/handfest-erechnung)",
+ "erstellt": "2026-12-14T15:45:00Z"
 }
