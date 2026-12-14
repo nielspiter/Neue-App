@@ -1,409 +1,425 @@
 {
- "id": "haushaltsbuch",
- "name": "Haushaltsbuch",
- "bereich_id": "apps",
- "zustaendig": "Konto 2",
- "leitbild": "Finanzguru (DE: 4,7 bei ca. 115–127 Tsd. Bewertungen, ca. 3/4 der Kategorie; Umsatz 2025 ca. 40 Mio €); Hand-Eingabe: Money Manager (Realbyte)",
- "kurz": "Monatsrest: Haushaltsbuch ohne Bankzugang – Kassenbon fotografieren, KI ordnet ein, Daten bleiben auf dem iPhone.",
- "aktualisiert": "2026-12-14 21:55 Wien",
- "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
- "ampel": "gelb",
- "fortschritt": 40,
- "stand": "Erster Stand gebaut mit Platz 1 (Stil Überweisungsträger): Monat, Tippen, Bon-KI, Buchungen, Töpfe, Fix, Profil, 8 Sprachen, 10 Tests. Prüflauf in der Cloud läuft.",
- "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf grün machen, dann Testversion (TestFlight).",
- "niels_muss": "",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Finanzguru = Branchenführer DE (Bewertungen, Umsatz); YNAB US-Maßstab",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "App-Store-Angaben über Suchauszüge (apps.apple.com hier gesperrt)",
-   "link": "",
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Hilfe-Seiten Finanzguru/Money Manager ausgewertet",
-   "link": "",
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Klagen: Bankverbindung bricht ab, vieles im Abo, Bargeld kaum erfassbar, Datenschutz – Chance für Monatsrest",
-   "link": "",
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "10 Links an den Video-Chat (docs/leitbild/videos/auftraege.md)",
-   "link": "",
-   "stunden_ist": 0.2
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "38 Funktionen in LEITBILD.md Abschnitt 9",
-   "link": "",
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menüleiste Übersicht·Verträge·Analysen·Versicherungen·Mehr; Tipps je Ablauf (Schätzung, im Video prüfen)",
-   "link": "",
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Monatsrest/SOLL.md (Kein KI-Look, eigener Nutzen Bon-KI ohne Bank)",
-   "link": "",
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe: 5 eigene Grundstile + je Bildschirm Marktführer-Nachzeichnung und 4 eigene Varianten (Stilregister, kein KI-Look)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "entwuerfe/entwuerfe.json, index.html, 35 Bilder, bewertung.md",
-   "link": "",
-   "stunden": 4,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Astra entwirft mit (≥ 2 Varianten je Bildschirm + 1 Grundstil), Bilder nach entwuerfe/astra/",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "Astra-Lauf scheiterte am OpenAI-Guthaben; wird nachgeholt",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Gemeinsame Bewertung A–F, Abstand, KI-Look-Prüfung, bis zu 3 Runden mit Astra (abstimmung.md)",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Runde 1 mit zwei Claude-Bewertern erledigt (abstimmung.md); Astra fehlt (Guthaben)",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Platz 1 je Bildschirm bauen (vorab freigegeben, SOLL.md 18:15/18:35)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Platz 1 überall V2 eingebaut, andere Stile umschaltbar",
-   "link": "",
-   "stunden": 3,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Rezept receipt.ts, Budget.swift, BudgetStore.swift, 8 Tests",
-   "link": "",
-   "stunden_ist": 1
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "",
-   "stunden_ist": 1
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Tippen + Bon (ScanFlow, Rezept receipt)",
-   "link": "",
-   "stunden_ist": 1
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "",
-   "stunden_ist": 1
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Kern-Bezahlseite, 10 Bons/Monat gratis, KI-Zustimmung über Kern",
-   "link": "",
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "248 Schlüssel × 8 Sprachen, Sprachwahl im Profil",
-   "link": "",
-   "stunden_ist": 1
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "nr": 21
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "check_strings grün, Proxy-Tests grün",
-   "link": "",
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Prüflauf auf claude/haushaltsbuch-leitbild gestartet",
-   "link": ""
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Kassenbon-Foto verlässt das Handy zur KI-Auswertung (Datenblatt, Hinweis in der App)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1,
-   "nr": 30
-  },
-  {
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Abo-Preise festlegen (Geld, Inhaber)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5,
-   "nr": 31
-  },
-  {
-   "phase": "Entwürfe",
-   "titel": "Hürde: OpenAI-Guthaben für Astra (Abstimmung nachholen)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5,
-   "nr": 32
+  "id": "haushaltsbuch",
+  "name": "Haushaltsbuch",
+  "bereich_id": "apps",
+  "zustaendig": "Konto 2",
+  "leitbild": "Finanzguru (DE: 4,7 bei ca. 115–127 Tsd. Bewertungen, ca. 3/4 der Kategorie; Umsatz 2025 ca. 40 Mio €); Hand-Eingabe: Money Manager (Realbyte)",
+  "kurz": "Monatsrest: Haushaltsbuch ohne Bankzugang – Kassenbon fotografieren, KI ordnet ein, Daten bleiben auf dem iPhone.",
+  "aktualisiert": "2026-12-14 22:55",
+  "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
+  "ampel": "gelb",
+  "fortschritt": 40,
+  "stand": "Prüflauf grün (49339122146, Bau + Tests). Testversion wird hochgeladen (TestFlight-Lauf 49389842436). Neu nach Inhaber 22:55/23:00: Grundstile und Varianten werden leicht und modern neu entworfen (alter Stil „Überweisungsträger“ zu schwer); Astra entwirft mit.",
+  "stand_datum": "2026-12-14",
+  "naechstes": "Neue leichte Grundstile (Claude ≥ 3, Astra ≥ 3) und alle Bildschirm-Varianten, Abstimmung, Platz 1 einbauen; Testversion prüfen.",
+  "niels_muss": "",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Finanzguru = Branchenführer DE (Bewertungen, Umsatz); YNAB US-Maßstab",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "App-Store-Angaben über Suchauszüge (apps.apple.com hier gesperrt)",
+      "link": "",
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Hilfe-Seiten Finanzguru/Money Manager ausgewertet",
+      "link": "",
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Klagen: Bankverbindung bricht ab, vieles im Abo, Bargeld kaum erfassbar, Datenschutz – Chance für Monatsrest",
+      "link": "",
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "10 Links an den Video-Chat (docs/leitbild/videos/auftraege.md)",
+      "link": "",
+      "stunden_ist": 0.2
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "38 Funktionen in LEITBILD.md Abschnitt 9",
+      "link": "",
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menüleiste Übersicht·Verträge·Analysen·Versicherungen·Mehr; Tipps je Ablauf (Schätzung, im Video prüfen)",
+      "link": "",
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Monatsrest/SOLL.md (Kein KI-Look, eigener Nutzen Bon-KI ohne Bank)",
+      "link": "",
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe: 5 eigene Grundstile + je Bildschirm Marktführer-Nachzeichnung und 4 eigene Varianten (Stilregister, kein KI-Look)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "entwuerfe/entwuerfe.json, index.html, 35 Bilder, bewertung.md",
+      "link": "",
+      "stunden": 4,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Astra entwirft mit (≥ 2 Varianten je Bildschirm + 1 Grundstil), Bilder nach entwuerfe/astra/",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "Fassung 2 (leicht/modern, 3 Grundstile) angefragt: frage-prio-design-monatsrest-entwurf-2",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Gemeinsame Bewertung A–F, Abstand, KI-Look-Prüfung, bis zu 3 Runden mit Astra (abstimmung.md)",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "Runde 1 mit zwei Claude-Bewertern erledigt (abstimmung.md); Astra fehlt (Guthaben)",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Platz 1 je Bildschirm bauen (vorab freigegeben, SOLL.md 18:15/18:35)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Platz 1 überall V2 eingebaut, andere Stile umschaltbar",
+      "link": "",
+      "stunden": 3,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Rezept receipt.ts, Budget.swift, BudgetStore.swift, 8 Tests",
+      "link": "",
+      "stunden_ist": 1
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": "",
+      "stunden_ist": 1
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Tippen + Bon (ScanFlow, Rezept receipt)",
+      "link": "",
+      "stunden_ist": 1
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": "",
+      "stunden_ist": 1
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Kern-Bezahlseite, 10 Bons/Monat gratis, KI-Zustimmung über Kern",
+      "link": "",
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "248 Schlüssel × 8 Sprachen, Sprachwahl im Profil",
+      "link": "",
+      "stunden_ist": 1
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "nr": 21
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "check_strings grün, Proxy-Tests grün",
+      "link": "",
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Prüflauf 49339122146 grün beim ersten Versuch (Bau + 10 Tests)",
+      "link": ""
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "TestFlight-Lauf 49389842436 gestartet",
+      "link": ""
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Kassenbon-Foto verlässt das Handy zur KI-Auswertung (Datenblatt, Hinweis in der App)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1,
+      "nr": 30
+    },
+    {
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Abo-Preise festlegen (Geld, Inhaber)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5,
+      "nr": 31
+    },
+    {
+      "phase": "Entwürfe",
+      "titel": "Hürde: OpenAI-Guthaben für Astra (Abstimmung nachholen)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Astra läuft wieder; Entwurfsauftrag v2 gestellt",
+      "link": "",
+      "stunden": 0.5,
+      "nr": 32
+    },
+    {
+      "nr": 33,
+      "phase": "Entwürfe",
+      "titel": "Varianten überarbeiten: Grundstile + alle Bildschirme leicht und modern (Cal AI-Vorbild, kein Beige), Claude ≥ 3 + Astra ≥ 3, Abstimmung, Platz 1 einbauen",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 6
+    }
+  ],
+  "meilensteine": [
+    {
+      "titel": "Leitbild + Soll",
+      "datum": "2026-12-15",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Entwürfe mit Astra, Platz 1 gewählt",
+      "datum": "2026-12-16",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Bau erster Stand (8 Sprachen)",
+      "datum": "2026-12-19",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Erste Testversion (TestFlight)",
+      "datum": "2026-12-23",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Rückmeldung eingearbeitet",
+      "datum": "2027-01-10",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Store-Texte, Fotos, Datenschutz",
+      "datum": "2027-01-20",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Ja des Inhabers, Einreichen bei Apple",
+      "datum": "2027-01-27",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "datum": "2027-02-03",
+      "status": "offen",
+      "schaetzung": true
+    }
+  ],
+  "festlegungen": [
+    {
+      "datum": "2026-12-14",
+      "text": "Daten nur auf dem Gerät; Bankanbindung nur mit Ja des Inhabers."
+    }
+  ],
+  "verlauf": [],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild Finanzguru",
+      "repo_pfad": "Apps/Monatsrest/LEITBILD.md",
+      "zweig": "claude/haushaltsbuch-leitbild",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Soll-Konzept",
+      "repo_pfad": "Apps/Monatsrest/SOLL.md",
+      "zweig": "claude/haushaltsbuch-leitbild",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Entwürfe (Stilwahl + 7×5 Bildschirme)",
+      "repo_pfad": "Apps/Monatsrest/entwuerfe/index.html",
+      "zweig": "claude/haushaltsbuch-leitbild",
+      "datum": "2026-12-14"
+    }
+  ],
+  "leitbild_info": "Finanzguru: Apple-Anmeldung nicht belegt (eher nein), kein iCloud-Abgleich (eigenes Konto auf Anbieter-Servern), keine Webversion (iOS, Android, Mac-App, Chrome-Erweiterung). Money Manager: keine Anmeldung, iCloud nur Sicherung, Geräte-Abgleich kostenpflichtig, PC-Manager im WLAN statt Web.",
+  "besitzer": {
+    "konto": 2,
+    "chat": "1 App-Programmierung › Haushaltsbuch (Teil 2)",
+    "sitzung": "session_017o49zBhgb4gWVDE2V2hH2h",
+    "zeit": "2026-12-14 22:55 Wien"
   }
- ],
- "meilensteine": [
-  {
-   "titel": "Leitbild + Soll",
-   "datum": "2026-12-15",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Entwürfe mit Astra, Platz 1 gewählt",
-   "datum": "2026-12-16",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Bau erster Stand (8 Sprachen)",
-   "datum": "2026-12-19",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Erste Testversion (TestFlight)",
-   "datum": "2026-12-23",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Rückmeldung eingearbeitet",
-   "datum": "2027-01-10",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Store-Texte, Fotos, Datenschutz",
-   "datum": "2027-01-20",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Ja des Inhabers, Einreichen bei Apple",
-   "datum": "2027-01-27",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "datum": "2027-02-03",
-   "status": "offen",
-   "schaetzung": true
-  }
- ],
- "festlegungen": [
-  {
-   "datum": "2026-12-14",
-   "text": "Daten nur auf dem Gerät; Bankanbindung nur mit Ja des Inhabers."
-  }
- ],
- "verlauf": [],
- "ergebnisse": [
-  {
-   "titel": "Leitbild Finanzguru",
-   "repo_pfad": "Apps/Monatsrest/LEITBILD.md",
-   "zweig": "claude/haushaltsbuch-leitbild",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Soll-Konzept",
-   "repo_pfad": "Apps/Monatsrest/SOLL.md",
-   "zweig": "claude/haushaltsbuch-leitbild",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Entwürfe (Stilwahl + 7×5 Bildschirme)",
-   "repo_pfad": "Apps/Monatsrest/entwuerfe/index.html",
-   "zweig": "claude/haushaltsbuch-leitbild",
-   "datum": "2026-12-14"
-  }
- ],
- "leitbild_info": "Finanzguru: Apple-Anmeldung nicht belegt (eher nein), kein iCloud-Abgleich (eigenes Konto auf Anbieter-Servern), keine Webversion (iOS, Android, Mac-App, Chrome-Erweiterung). Money Manager: keine Anmeldung, iCloud nur Sicherung, Geräte-Abgleich kostenpflichtig, PC-Manager im WLAN statt Web."
 }

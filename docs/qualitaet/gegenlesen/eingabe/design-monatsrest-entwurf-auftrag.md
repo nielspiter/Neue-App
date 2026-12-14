@@ -1,4 +1,6 @@
-# Auftrag: Eigene Entwürfe für das Haushaltsbuch „Monatsrest“ (Astra, unabhängig; SOLL.md Nachtrag 18:35)
+# Auftrag: Eigene Entwürfe für das Haushaltsbuch „Monatsrest“ (Astra, unabhängig; SOLL.md Nachträge 18:35, 22:55, 23:00) – Fassung 2, leicht und modern
+
+NEU (Inhaber 14.12. 22:55/23:00, bindend und vorrangig): Der Grundstil muss **leicht und modern** wirken wie eine aktuelle Spitzen-App (Stil-Vorbild Cal AI, nicht kopieren): hell und luftig, viel Weißraum, reines Weiß oder kühles Hellgrau als Hintergrund, moderne Grotesk mit feinen bis mittleren Strichstärken, große leichte Zahlen, feine Linien (1–1,5 px) oder dezente Schatten statt dicker Rahmen, sanft gerundete Flächen (12–24 px), wenige gezielte Farbakzente, klare Hierarchie. VERBOTEN: schwer, dunkle oder dicke Balken/Bänder, harte Kanten und schwere Rahmen als Grundmotiv, Retro/Papier/Stempel/Etiketten/Formular-Kästchen, klobige Knöpfe, Folien-Optik mit großen einfarbigen Kästen, viele kräftige Farben; **kein Beige/Creme/Sand/Papyrus/warmes Off-White** und keine Buch-Serifen (auch nicht als Variante). Dunkel nur als echter Dunkelmodus. Diese Regel geht allen Beispielen weiter unten vor.
 
 Du entwirfst selbst, ohne unsere Entwürfe zu kennen. App: Haushaltsbuch fürs iPhone ohne Bankzugang (Deutschland zuerst). Kassenbon fotografieren
 oder Betrag tippen; die Kernzahl ist der „Monatsrest“ (was vom Monat nach Fixkosten und Ausgaben noch übrig ist) und „pro Tag noch“.
@@ -21,9 +23,10 @@ Gut lesbar, 8 Sprachen (lange Wörter). Kein Petrol/Türkis-Weiß wie Finanzguru
 Bereits vergebene Stilwelten anderer Apps meiden (u. a. Signalgelb+Schwarz, Bonrot #D2241A mit Golos, Ultramarin mit Archivo, Pflaume mit Schibsted).
 
 Liefere:
-1. Einen eigenen Grundstil: Name, Inspiration (1 Satz), Schriftpaar (Google Fonts), und genau diese CSS-Variablen mit Werten:
-   --bg --card --ink --sub --line --hair --ac --onac --ac2 --warn --ok --tint --radius --rule --font --font-head --font-num
-2. Für JEDEN der 7 Bildschirme 2 Varianten (also 14) als statisches HTML: je ein Codeblock ```html … ``` mit davor einer Zeile
+1. DREI eigene, klar verschiedene leichte Grundstile (je: Name, Inspiration (1 Satz), Schriftpaar (Google Fonts), und genau diese CSS-Variablen mit Werten:
+   --bg --card --ink --sub --line --hair --ac --onac --ac2 --warn --ok --tint --radius --rule --font --font-head --font-num)
+   --rule höchstens 2px, --line nicht Schwarz (feine Linie), --bg Weiß/kühles Hellgrau (kein warmer Ton). Nenne Deinen Favoriten.
+2. Für JEDEN der 7 Bildschirme 2 Varianten im Favoriten-Stil (also 14) als statisches HTML: je ein Codeblock ```html … ``` mit davor einer Zeile
    „### <Bildschirm-Nr>-<a|b> <Name>: <ein Satz Unterschied zum Marktführer>“. Jeder Block ist EIN Element
    <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">…</div>
    mit Inline-Styles; Farben, Schriften, Ecken, Linien NUR über die Variablen (var(--…)); kein Script, keine Bilder von außen, keine Logos; je Block höchstens ca. 6 KB.
