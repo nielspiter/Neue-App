@@ -437,3 +437,7 @@
 "metal.copper" = "Copper";
 "metal.nickel" = "Nickel";
 "metal.base_alloy" = "Base alloy";
+/* Sprachauswahl 14.12.2026 */
+"profile.language" = "Language";
+"profile.language.system" = "Same as iPhone";
+"profile.language.footer" = "Applies to this app right away. Some general sections (subscription, privacy) follow on the next launch.";

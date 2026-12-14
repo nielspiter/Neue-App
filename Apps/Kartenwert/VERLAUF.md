@@ -1,0 +1,8 @@
+# Kartenwert – Gesprächsbuch (neueste oben)
+
+Format: `JJJJ-MM-TT HH:MM Wien · Konto 1|2 · Anweisung (wörtlich) · Ergebnis`. Gültig ist immer die jüngste Anweisung des Inhabers.
+
+- 2026-12-14 14:00 Wien · Konto 1 · Steuerung (Startauftrag koordination/start/kartenwert.md, im Auftrag des Inhabers): „weiter bis zur Veröffentlichungsreife; mehrsprachig mit Sprachauswahl in der App“, Grundregel „Alles auf Auto“ · Ergebnis: übernommen von Konto 2 (Teil 2). Sprachauswahl im Profil (Wie das iPhone + DE, EN, FR, ES, IT, PT, NL, PL, sofort wirksam), Texte in 8 Sprachen, Prüflauf auf GitHub gestartet. Annahme zur Frage „Sprache der Karten“ in koordination/entscheidungen/kartenwert.md.
+- 2026-12-14 01:55 Wien · Konto 2 · Steuerung Konto 2: „Kartenwert bitte NICHT warten lassen: … mit Platz 1 je Bildschirm als vorläufiger Wahl bauen“ · Ergebnis: Bau nach Platz 1 (Menü, Start, Ergebnis, Ausgabe-Auswahl, Sammlung, Profil, Münzen), offline geprüft (UEBERGABE.md).
+- 2026-12-14 01:44 Wien · Konto 2 · Entwurfsseite mit 42 Entwürfen veröffentlicht: https://claude.ai/artifact/ATicxdbEdMzGWui9aa7A2c
+- 2026-12-14 01:38 Wien · Konto 2 · Leitbild CoinSnap (Abgleich Collectr), Soll mit Karte + Münze.

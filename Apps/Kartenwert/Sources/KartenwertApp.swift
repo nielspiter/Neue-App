@@ -6,6 +6,8 @@ import PhotoCore
 struct KartenwertApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    /// Sprachauswahl in der App (SOLL.md 14.12.2026 04:40): Wechsel zeichnet die App sofort neu, ohne Neustart.
+    @AppStorage(AppLang.key) private var languageRaw = ""
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoCard", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -20,8 +22,9 @@ struct KartenwertApp: App {
                 onAnswers: { _ in },
                 // Bei diesem Einstieg gibt es keine Plan-Seite: nach der Begrüßung kommt sofort das erste Foto.
                 plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView() }
+                main: { RootView().id(languageRaw) }
             )
+            .environment(\.locale, AppLang.locale)
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)

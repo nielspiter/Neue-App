@@ -160,6 +160,7 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage("kartenwert.gradingCost") private var gradingCost: Double = Valuation.gradingCost
+    @AppStorage(AppLang.key) private var languageRaw = ""
 
     var body: some View {
         NavigationStack {
@@ -178,6 +179,20 @@ struct ProfileScreen: View {
                     Text(T("profile.collection"))
                 } footer: {
                     Text(T("profile.gradingCost.footer"))
+                }
+                // Sprachauswahl in der App (SOLL.md 14.12.2026 04:40): „Wie das iPhone“ + acht Sprachen, sofort wirksam.
+                Section {
+                    Picker(T("profile.language"), selection: Binding(
+                        get: { languageRaw },
+                        set: { AppLang.set($0.isEmpty ? nil : $0); languageRaw = $0 }
+                    )) {
+                        Text(T("profile.language.system")).tag("")
+                        ForEach(AppLang.codes, id: \.self) { code in
+                            Text(AppLang.names[code] ?? code).tag(code)
+                        }
+                    }
+                } footer: {
+                    Text(T("profile.language.footer"))
                 }
                 Section {
                     Text(T("profile.sources.body")).font(.footnote).foregroundStyle(.secondary)

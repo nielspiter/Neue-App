@@ -437,3 +437,7 @@
 "metal.copper" = "Kupfer";
 "metal.nickel" = "Nickel";
 "metal.base_alloy" = "Unedle Legierung";
+/* Sprachauswahl 14.12.2026 */
+"profile.language" = "Sprache";
+"profile.language.system" = "Wie das iPhone";
+"profile.language.footer" = "Gilt sofort für diese App. Einige allgemeine Bereiche (Abo, Datenschutz) folgen beim nächsten Start.";
