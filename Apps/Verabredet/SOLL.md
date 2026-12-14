@@ -88,3 +88,15 @@ müssen für andere sichtbar sein).
 ## 13. Hürden (koordination/HUERDEN.md)
 H1 Apple 4.3(b) Dating · H2 Server, Moderation, Kosten (Geld/Vertrag) · H3 Jugendschutz/Altersprüfung, DSA-Meldewege, Impressum, AGB (Recht) ·
 H4 Bilder an KI-Anbieter (Datenblatt, Zustimmung) · H5 Apple „User Generated Content“ 1.2 (Melden, Blockieren, Filter, Kontakt) – im Bau umgesetzt.
+
+## 14. Marke und Gestaltung (Nachträge 19:40/19:50, feste Anforderung)
+1. Internationaler Name für alle Länder (≤ 12 Zeichen, in DE/EN/FR/ES/IT/PT/NL/PL sprechbar, ohne unpassende Bedeutung, Marke EU/USA frei, App-Store-Name frei);
+   Untertitel je Sprache übersetzt. „Verabredet“ ist nur Arbeitsname (deutsch, fällt durch). Favorit Claude: **Venio** („ich komme“), Astra schlägt unabhängig vor,
+   blinde gemeinsame Wahl in bis zu 3 Runden (`marke/`).
+2. 8 Sprachen und Sprachumschalter von Anfang an (Ich → Sprache, sofort wirksam).
+3. Reihenfolge: Name → Markenidee in einem Satz → Logo (je ≥ 3 Symbole Claude + Astra) → Grundstile aus derselben Markenidee → Bildschirme. Der Grundstil
+   „Programmheft“ (Programm, Termin, Zusage-Stempel) wird nach der Namenswahl auf Passung geprüft.
+
+## 15. Nachtrag Konkurrenz (Websuche 14.12.): ähnliche Plan-zuerst-Apps
+Plugg („dating without the swipe anxiety“), Leeva („Real Dates“), Instant Date („Schedule & Meet“), One Date. Für die Prüfnotiz gegen 4.3(b): unser Unterschied
+ist die Verbindung aus Wochen-Kontingent, Chat nur mit Termin (48 Std.), Treffen-Begleiter und Echtheits-Prüfung per Foto-KI – im Test vergleichen.
