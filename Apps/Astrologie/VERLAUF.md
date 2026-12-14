@@ -9,3 +9,4 @@
 | 14.12.2026 ca. 18:30 | Konto 2 | Bau läuft parallel (Nachtrag 19:15) | Horoskop-Rechnung auf dem Gerät (Swift + Python-Referenz, gegen PyEphem geprüft) |
 | 14.12.2026 ca. 18:40 | Konto 2 | Stündliche Runde (Wecker) | Himmel-per-Kamera-Rechnung + Tagestransite gebaut, gegen PyEphem geprüft; Astra-Namen noch ausstehend (Lauf belegt) |
 | 14.12.2026 ca. 22:15 | Konto 2 | Stündliche Runde; Aufträge 22:00/22:10 (Engstellen zuerst) | 3 eigene App-Symbole (SVG) vorab; Astra-Namensauftrag weiter in der Warteschlange (frage-name-, Vorrang) |
+| 14.12.2026 ca. 23:30 | Konto 2 | Stündliche Runde; Astra-Namen da; Projektstandard Design 23:25 | Runde 1 blind bewertet (SkyTally/Aspekta vorne, Sextant verworfen), Runde 2 eingereiht |
