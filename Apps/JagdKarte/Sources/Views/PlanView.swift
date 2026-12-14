@@ -22,9 +22,9 @@ struct PlanView: View {
                     HStack(alignment: .top, spacing: PremiumMetrics.row) {
                         Text("\(item.offset + 1)")
                             .font(.headline)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppRecipe.onSignal)
                             .frame(width: 32, height: 32)
-                            .background(AppRecipe.signal, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .background(AppRecipe.signal, in: Circle())
                         VStack(alignment: .leading, spacing: 2) {
                             Label(T(item.element.1), systemImage: item.element.0).jkRole(.bodyStrong)
                             Text(T(item.element.2)).jkRole(.note).foregroundStyle(.secondary)

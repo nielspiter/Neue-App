@@ -22,3 +22,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 14.12.2026 22:15 · Konto 2 · Wecker (stündlich) · Aufgabe 40 Teil 2: Ansitz-Bildschirm nach Platz 1 „Ampel groß“ (Wind/Büchsenlicht groß, Sitz-Felder mit Ampel-Kante), 3 neue Texte in 8 Sprachen.
 - 14.12.2026 22:45 · Konto 2 · Wecker · Astra-Namensbericht abgeholt; Einigung auf **VentoMap** (Runde 2); Hürde Marke; Astra-Symbole gesichert.
 - 14.12.2026 23:00 · Konto 2 · Wecker · Symbole: 3 eigene, blinde Bewertung aller 6 (Platz 1 Hochsitz-Signal), Verbesserung 3b, Astra-Runde 2 eingereiht.
+- 15.12.2026 00:00 · Konto 2 · Wecker + Aufträge 23:25/23:35 „Projektstandard Design“ · Symbol-Einigung Hochsitz (Prüfer + Astra); Akzent Gelb reserviert (Orange vergeben); App auf hell/feine Karten/SF Pro umgestellt.

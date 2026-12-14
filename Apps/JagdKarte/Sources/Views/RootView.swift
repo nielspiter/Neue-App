@@ -107,7 +107,7 @@ struct RootView: View {
 
 /// Auswahl hinter dem Plus (Entwurf „Plus als Daumen-Raster“, Platz 1 in `entwuerfe/bewertung.md`):
 /// Abschuss als großer Signal-Block unten in der Daumenzone, die übrigen Einträge als schlichte große Zeilen
-/// ohne Untertitel und ohne Symbol-Spalte (SOLL.md 6a „Kein KI-Look“). Getrennt durch 3-px-Linien wie beim Grundstil.
+/// ohne Untertitel und ohne Symbol-Spalte (SOLL.md 6a „Kein KI-Look“), feine Trennlinien (Projektstandard Design).
 struct EntryMenu: View {
     let onPick: (EntryKind) -> Void
     @Environment(\.dismiss) private var dismiss
@@ -115,7 +115,7 @@ struct EntryMenu: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text(T("entry.title")).jkRole(.note).textCase(.uppercase).foregroundStyle(.secondary)
+                Text(T("entry.title")).jkRole(.bodyStrong)
                 Spacer()
                 Button(T("common.close")) { dismiss() }.jkRole(.bodyStrong)
             }
@@ -123,7 +123,7 @@ struct EntryMenu: View {
             ForEach([EntryKind.sighting, .facility, .revier]) { kind in
                 Button { onPick(kind) } label: {
                     HStack {
-                        Text(kind.title).font(JKFont.heading(24)).foregroundStyle(.primary)
+                        Text(kind.title).font(JKFont.heading(20)).foregroundStyle(.primary)
                         Spacer()
                         Image(systemName: "chevron.right").font(.body.weight(.bold)).foregroundStyle(.secondary)
                     }
@@ -131,18 +131,18 @@ struct EntryMenu: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                Rectangle().fill(AppRecipe.ink).frame(height: 3).accessibilityHidden(true)
+                Rectangle().fill(AppRecipe.hairline).frame(height: 1).accessibilityHidden(true)
             }
             Spacer(minLength: 12)
             Button { onPick(.harvest) } label: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(EntryKind.harvest.title).font(JKFont.display(34))
+                    Text(EntryKind.harvest.title).font(JKFont.heading(28))
                     Text(EntryKind.harvest.detail).jkRole(.note)
                 }
                 .foregroundStyle(AppRecipe.onSignal)
                 .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
                 .padding(.horizontal, 16)
-                .background(AppRecipe.signal, in: RoundedRectangle(cornerRadius: 2))
+                .background(AppRecipe.signal, in: RoundedRectangle(cornerRadius: AppRecipe.cardRadius, style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityHint(EntryKind.harvest.detail)

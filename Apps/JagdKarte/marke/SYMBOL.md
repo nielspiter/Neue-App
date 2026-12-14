@@ -20,5 +20,7 @@ Platz 1: Blind 4 (Claude 3), Platz 2: Blind 6 (Claude 2). Astras eigene Wahl war
 Verbesserung nach Runde 1: **Claude 3b „Hochsitz mit Witterungskeil“** (`claude/symbol-3b-hochsitz-witterung.svg`, Vorschau `claude/vorschau-3b.png`):
 Kanzeldach, Witterungskeil statt Strichen. Risiko: Keil kann als Scheinwerfer gelesen werden.
 
-## Runde 2 – Astra (blind, gleiche 6 Bilder)
-Angefragt: `frage-design-jagdkarte-symbol-1` (cznay1, anfrage.txt). Danach Runde 3 mit 3b, falls keine Einigung.
+## Runde 2 – Astra (blind, gleiche 6 Bilder; `frage-design-jagdkarte-symbol-1.md`, 22:10 UTC)
+Astra: Nr. 4 (Claude 3 Hochsitz) 20/25 Platz 1, Nr. 6 (Claude 2 Revier) 18 Platz 2, Astra B 17, Claude 1 15, Astra C 13, Astra A 12.
+**Einigung: Hochsitz mit Witterung** (beide Prüfer Platz 1). Astra liefert Verbesserung 4B „Kanzel mit Witterungsfahne“ (`astra/symbol-4b-kanzel-witterungsfahne.svg`).
+Farben nach Projektstandard Design 23:25: Akzent Gelb #FFC700 statt Orange → Symbol in Gelb/Schwarz umsetzen (Endfassung aus 3b/4B beim Einbau).

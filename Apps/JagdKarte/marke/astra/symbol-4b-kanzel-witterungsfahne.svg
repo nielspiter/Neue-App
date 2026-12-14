@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024"
+     height="1024"
+     viewBox="0 0 1024 1024">
+
+  <!-- Vollflächiger Signal-Orange-Hintergrund -->
+  <rect width="1024" height="1024" fill="#FF5F00"/>
+
+  <!-- Witterungsfahne:
+       ein zusammenhängender, sich öffnender Kegel
+       mit zwei kantigen Einschnitten -->
+  <path fill="#FFFFFF"
+        d="M 536 324
+           L 848 200
+           V 278
+           L 690 336
+           H 896
+           V 400
+           H 690
+           L 848 458
+           V 536
+           L 536 412
+           Z"/>
+
+  <!-- Hochsitz -->
+  <g fill="#101418">
+
+    <!-- Linkes Standbein -->
+    <path d="M 224 472
+             H 316
+             L 232 864
+             H 136
+             Z"/>
+
+    <!-- Rechtes Standbein -->
+    <path d="M 412 472
+             H 504
+             L 592 864
+             H 496
+             Z"/>
+
+    <!-- Querstreben -->
+    <path d="M 228 588
+             H 500
+             V 646
+             H 228
+             Z"/>
+
+    <path d="M 198 718
+             H 530
+             V 776
+             H 198
+             Z"/>
+
+    <!-- Kanzel mit ausgespartem Fenster -->
+    <path fill-rule="evenodd"
+          d="M 192 246
+             L 536 188
+             V 512
+             H 192
+             Z
+
+             M 256 324
+             H 472
+             V 412
+             H 256
+             Z"/>
+
+    <!-- Geneigtes Dach mit beidseitigem Überstand -->
+    <path d="M 144 230
+             L 576 158
+             V 236
+             L 144 308
+             Z"/>
+
+  </g>
+</svg>

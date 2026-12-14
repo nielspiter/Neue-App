@@ -97,11 +97,21 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - 14.12. ~23:00 Wien (Konto 2): **Symbol Stufe c**: 3 Claude-Symbole (`marke/claude/`), blinder Prüfer über alle 6 → Platz 1 Claude 3 „Hochsitz-Signal“ (19/25),
   Astras A fällt als Apple-Standard-Windsymbol durch (11). Verbessert zu 3b „Hochsitz mit Witterungskeil“. Astra-Runde 2 eingereiht (`frage-design-jagdkarte-symbol-1`).
   Protokoll `marke/SYMBOL.md`. 24 erledigte Zeilen in anfrage.txt markiert (Lauf nimmt jetzt 24 je Lauf).
+- 15.12. ~00:00 Wien (Konto 2): **Symbol-Einigung:** Astra (blind, `frage-design-jagdkarte-symbol-1.md`) wählt wie der Prüfer Nr. 4 = Claude „Hochsitz“ (20/25);
+  Astras Verbesserung `marke/astra/symbol-4b-kanzel-witterungsfahne.svg`, unsere `marke/claude/symbol-3b-…`. **Neuer Vorrang-Auftrag 23:25/23:35 Projektstandard
+  Design** (`koordination/DESIGN_STANDARD.md`): weiß/kühl-hell, feine Karten R 20, SF Pro, EIN Akzent je App ohne Doppelung. Orange war schon vergeben (Zutatenklar,
+  Estimaro) → **VentoMap-Akzent Gelb #FFC700 „Warnlicht“** im Stilregister reserviert (Gelb nur als Fläche, Schrift darauf schwarz; Hauptknopf schwarz).
+  App umgestellt (nicht kompiliert): `Recipe.swift` (signal=Gelb, ink=Schwarz/Weiß, onInk, hairline, cardRadius 20; Theme accent=ink, Knopf capsule/solid,
+  Ecken 20), `Fonts.swift` auf SF Pro/SF Pro Rounded + `.jkCard()`, Anton/Public Sans aus dem Bundle genommen (liegen in `entwuerfe/v3/schriften/`, UIAppFonts entfernt),
+  Hinweis/Plus-Menü/Ansitz ohne dicke Rahmen und Großbuchstaben, Kontraste (Punkte, Plan, Schilder) angepasst.
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
-0b. **Symbol (Stufe c):** ≥ 3 eigene Claude-Symbole für VentoMap (SVG, 60 px erkennbar, hell/dunkel, kein KI-Look), blind gemeinsam mit
+0a. **Design-Standard 23:25 fertig umsetzen:** Karte (Wind-Kopf + Sitz-Ampel-Reihe als feine Karten), Abschuss, Strecke, Ich; App-Symbol = Hochsitz
+   (Einigung) in Gelb/Schwarz (`icon_motif.py`); Entwurfs-Frage `fragen/jagdkarte-entwuerfe-v2.json` (vorab freigegeben) mit Bildern; Blindtest Standard §4
+   (Unter-Agent + Astra); Abstand Aufbau-Variante (`capsule, solid`) mit `docs/VARIANTEN.md` prüfen; Umbenennen auf VentoMap.
+0b. ~~Symbol~~ entschieden (Hochsitz). Alte Notiz: **Symbol (Stufe c):** ≥ 3 eigene Claude-Symbole für VentoMap (SVG, 60 px erkennbar, hell/dunkel, kein KI-Look), blind gemeinsam mit
    Astras A/B/C bewerten (Unter-Agent + Astra-Runde), dann App-Symbol (`icon_motif.py`/Assets) und Umbenennen auf VentoMap.
 1. **Astra-Entwürfe abholen** (Aufgabe 38, SOLL 18:35): Lauf prüfen; `frage-design-jagdkarte-entwurf-1.md` lesen, HTML-Blöcke + Astra-Grundstil nach
    `entwuerfe/astra/` (Variablen wie `v3/VERTRAG.md`), mit `v3/render.js`-Art zu Bildern rendern (Marke „Entwurf Astra“). Kosten-Zeile prüfen (`docs/qualitaet/kosten.md`).

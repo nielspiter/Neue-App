@@ -6,20 +6,31 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "jagdkarte"
 
-    /// Grundstil „Drückjagd-Signal“ (Empfehlung der Entwürfe v3, 14.12.2026, bis zur Wahl des Inhabers): Signalorange als Fläche,
-    /// Tintenblau als zweite Farbe, harte Kanten. Hell: Orange abgedunkelt, damit es auch als Schrift auf Grau lesbar bleibt.
+    /// Grundstil „Warnlicht“ nach Projektstandard Design 23:25 (`koordination/DESIGN_STANDARD.md`, Stilregister): weiße/kühl-helle Grundlage,
+    /// feine Karten, SF Pro; EIN Akzent Warnwesten-Gelb nur als Fläche (Markierung, Balken, Schild), nie als Schrift. Hauptknopf Schwarz.
+    /// Frühere Fassung „Drückjagd-Signal“ (Orange, Anton, harte Rahmen) bleibt in `entwuerfe/v3/` erhalten.
     static let signal = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0xFF / 255, green: 0x7A / 255, blue: 0x26 / 255, alpha: 1)
-            : UIColor(red: 0xC8 / 255, green: 0x4A / 255, blue: 0x00 / 255, alpha: 1)
+            ? UIColor(red: 0xFF / 255, green: 0xD2 / 255, blue: 0x3F / 255, alpha: 1)
+            : UIColor(red: 0xFF / 255, green: 0xC7 / 255, blue: 0x00 / 255, alpha: 1)
     })
-    /// Schrift auf Signal-Flächen: hell Weiß (Kontrast 4,6:1 auf #C84A00), dunkel Schwarz (auf #FF7A26 über 7:1).
-    static let onSignal = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? .black : .white })
+    /// Helle Tönung des Akzents für Hintergründe von Markierungen.
+    static let signalTint = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x2A / 255, green: 0x24 / 255, blue: 0x0C / 255, alpha: 1) : UIColor(red: 0xFF / 255, green: 0xF7 / 255, blue: 0xD6 / 255, alpha: 1) })
+    /// Schrift auf Gelb: immer fast Schwarz (Kontrast über 12:1).
+    static let onSignal = Color(red: 0x11 / 255, green: 0x12 / 255, blue: 0x14 / 255)
+    /// Haupt-Tinte für Knöpfe, Zeichen und Linien: hell fast Schwarz, dunkel fast Weiß.
     static let ink = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0x9D / 255, green: 0xAE / 255, blue: 0xF0 / 255, alpha: 1)
-            : UIColor(red: 0x1A / 255, green: 0x25 / 255, blue: 0x50 / 255, alpha: 1)
+            ? UIColor(red: 0xF2 / 255, green: 0xF3 / 255, blue: 0xF5 / 255, alpha: 1)
+            : UIColor(red: 0x11 / 255, green: 0x12 / 255, blue: 0x14 / 255, alpha: 1)
     })
+    /// Schrift auf `ink`-Flächen (Hauptknopf).
+    static let onInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0x11 / 255, green: 0x12 / 255, blue: 0x14 / 255, alpha: 1) : .white })
+    /// Feine Linie #ECEDF0 (dunkel #26272C) und Kartenradius 20 nach Standard.
+    static let hairline = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x26 / 255, green: 0x27 / 255, blue: 0x2C / 255, alpha: 1) : UIColor(red: 0xEC / 255, green: 0xED / 255, blue: 0xF0 / 255, alpha: 1) })
+    static let cardRadius: CGFloat = 20
     static let good = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0.44, green: 0.85, blue: 0.62, alpha: 1) : UIColor(red: 0x00 / 255, green: 0x47 / 255, blue: 0x2E / 255, alpha: 1) })
     static let borderline = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
@@ -37,19 +48,20 @@ enum AppRecipe {
     }
 
     /// Aufbau-Variante (Vorschlag für `docs/VARIANTEN.md`, Abstand 8 von 15 zu jeder vergebenen Zeile):
-    /// dock · segments · tiles · mittig · planThenMain · timeline · calm · none · cards · outlined · block, gradient · grouped · default, bold.
+    /// dock · segments · tiles · mittig · planThenMain · timeline · calm · none · cards · outlined · capsule, solid · grouped · default, bold
+    /// (Knopf-Form/-Füllung am 14.12. auf Projektstandard Design umgestellt; Abstand zu `docs/VARIANTEN.md` neu prüfen).
     /// Strenge Gestaltung (`system = .premium`) wie alle neuen Apps (Handbuch Schritt 6).
     static let theme: Theme = {
         var theme = Theme(
-            accent: AppRecipe.signal,
-            accentSecondary: AppRecipe.ink,
-            onAccent: .white,
+            accent: AppRecipe.ink,
+            accentSecondary: AppRecipe.signal,
+            onAccent: AppRecipe.onInk,
             fontDesign: .default,
-            cornerRadius: 4,
+            cornerRadius: 20,
             scanSymbol: "plus",
             surface: .outlined,
-            buttonShape: .block,
-            buttonFill: .gradient,
+            buttonShape: .capsule,
+            buttonFill: .solid,
             backdrop: .grouped,
             headingWeight: .bold,
             layout: LayoutVariants(

@@ -60,7 +60,7 @@ struct SitView: View {
                                 .accessibilityHidden(true)
                             Text("\(w.title) \(wind.strength)").font(JKFont.display(40)).minimumScaleFactor(0.6).lineLimit(1)
                         } else {
-                            Text(T("wind.choose")).font(JKFont.heading(22))
+                            Text(T("wind.choose")).font(JKFont.heading(20))
                         }
                     }
                     Text(wind.direction == nil ? T("sit.wind.manual") : T("wind.bft", wind.strength)).jkRole(.note).foregroundStyle(.secondary)
@@ -70,7 +70,7 @@ struct SitView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            Rectangle().fill(AppRecipe.ink).frame(width: 3).accessibilityHidden(true)
+            Rectangle().fill(AppRecipe.hairline).frame(width: 1).padding(.vertical, 12).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("sit.lightUntil")).jkRole(.note).foregroundStyle(.secondary)
                 Text(day.civilDusk?.clock ?? "–").font(JKFont.display(40)).minimumScaleFactor(0.6).lineLimit(1)
@@ -84,7 +84,7 @@ struct SitView: View {
             .padding(12)
             .accessibilityElement(children: .combine)
         }
-        .overlay(Rectangle().stroke(AppRecipe.ink, lineWidth: 3))
+        .jkCard()
     }
 
     // MARK: Licht
@@ -109,8 +109,7 @@ struct SitView: View {
             }
         }
         .padding(PremiumMetrics.outer)
-        .background(Color(uiColor: .secondarySystemGroupedBackground))
-        .overlay(Rectangle().stroke(AppRecipe.ink.opacity(0.5), lineWidth: 1))
+        .jkCard()
     }
 
     private func labelled(_ title: String, _ value: String?) -> some View {
@@ -135,8 +134,7 @@ struct SitView: View {
         }
         .padding(PremiumMetrics.row)
         .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-        .background(Color(uiColor: .secondarySystemGroupedBackground))
-        .overlay(Rectangle().stroke(AppRecipe.ink.opacity(0.5), lineWidth: 1))
+        .jkCard()
     }
 
     // MARK: Sitze
@@ -150,24 +148,22 @@ struct SitView: View {
                 ForEach(seats) { f in
                     let fit = f.fit(wind.direction)
                     HStack(spacing: 0) {
-                        Rectangle().fill(AppRecipe.color(fit)).frame(width: 10).accessibilityHidden(true)
+                        Capsule().fill(AppRecipe.color(fit)).frame(width: 4).padding(.vertical, 12).padding(.leading, 12).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(f.name).font(JKFont.heading(24))
+                            Text(f.name).font(JKFont.heading(20))
                             Text(reason(f)).jkRole(.note).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(fit.title)
                                 .font(JKFont.label)
-                                .textCase(.uppercase)
                                 .padding(.horizontal, 8).padding(.vertical, 4)
-                                .foregroundStyle(fit == .unknown ? Color.primary : (fit == .borderline ? Color.black : AppRecipe.onSignal))
-                                .background(fit == .unknown ? Color.clear : AppRecipe.color(fit), in: Rectangle())
-                                .overlay(Rectangle().stroke(fit == .unknown ? AppRecipe.ink : .clear, lineWidth: 1))
+                                .foregroundStyle(fit == .unknown ? Color.primary : (fit == .borderline ? Color.black : AppRecipe.onInk))
+                                .background(fit == .unknown ? Color.clear : AppRecipe.color(fit), in: Capsule())
+                                .overlay(Capsule().stroke(fit == .unknown ? AppRecipe.hairline : .clear, lineWidth: 1))
                         }
                         .padding(12)
                         Spacer(minLength: 0)
                     }
-                    .background(Color(uiColor: .secondarySystemGroupedBackground))
-                    .overlay(Rectangle().stroke(AppRecipe.ink, lineWidth: fit == .good ? 3 : 1))
+                    .jkCard()
                     .accessibilityElement(children: .combine)
                 }
             }

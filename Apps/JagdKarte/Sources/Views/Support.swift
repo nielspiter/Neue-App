@@ -155,15 +155,16 @@ struct FacilityPin: View {
     }
 }
 
-/// Runder Punkt für Abschuss (Rost, Kreuz) und Sichtung (Dämmerblau, Auge).
+/// Runder Punkt für Abschuss (Gelb, Kreuz) und Sichtung (Schwarz, Auge).
 struct EntryDot: View {
     let color: Color
     let symbol: String
+    var foreground: Color = .white
 
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 10, weight: .bold))
-            .foregroundStyle(.white)
+            .foregroundStyle(foreground)
             .frame(width: 22, height: 22)
             .background(color, in: Circle())
             .overlay(Circle().stroke(.white, lineWidth: 2))
