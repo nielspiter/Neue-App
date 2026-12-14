@@ -82,8 +82,8 @@
 "grading.maybe" = "La gradazione conviene appena";
 "grading.not" = "La gradazione non conviene";
 "grading.expected" = "Voto previsto";
-"grading.gradedValue" = "Valore gradata";
-"grading.raw" = "Valore non gradata";
+"grading.gradedValue" = "Valore con gradazione";
+"grading.raw" = "Valore senza gradazione";
 "grading.cost" = "Costo della gradazione";
 "grading.net" = "Guadagno netto";
 "game.sports" = "Carta sportiva";
@@ -224,7 +224,7 @@
 "csv.currency" = "Valuta";
 "csv.source" = "Fonte";
 "csv.estimate" = "Stima IA";
-"grade.mint.help" = "Appena uscita dalla bustina, nessun segno nemmeno con la lente.";
+"grade.mint.help" = "Appena uscita dal booster, nessun segno nemmeno con la lente.";
 "grade.near_mint.help" = "Quasi nuova: al massimo segni minuscoli da cercare.";
 "grade.excellent.help" = "Ottima: leggero sbiancamento su bordi o angoli, superficie pulita.";
 "grade.good.help" = "Buona: usura visibile su angoli e bordi, piccoli graffi.";
@@ -356,7 +356,7 @@
 "start.empty" = "Fotografa una carta o una moneta. Vedi subito cos’è e quanto vale.";
 "start.identify" = "Identifica";
 "start.condition" = "Valuta la condizione";
-"start.hint.card" = "Appoggia la carta, fuori dalla bustina";
+"start.hint.card" = "Appoggia la carta piatta, fuori dalla bustina";
 "start.hint.coin" = "Prima il dritto, poi il rovescio";
 "start.glance.value" = "Valore";
 "start.glance.pieces" = "Pezzi";

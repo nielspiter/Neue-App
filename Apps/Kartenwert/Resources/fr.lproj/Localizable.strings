@@ -63,7 +63,7 @@
 "cond.surface" = "Surface";
 "cond.a11y" = "%1$@ : %2$d sur 10";
 "cond.photoNote" = "Jugé d’après la photo. Les petites rayures ne se voient souvent qu’à la lumière.";
-"grade.mint" = "Mint";
+"grade.mint" = "Mint (neuve)";
 "grade.mint.short" = "MT";
 "grade.near_mint" = "Near Mint (quasi neuve)";
 "grade.near_mint.short" = "NM";
@@ -307,7 +307,7 @@
 "listing.condition" = "État : %1$@ (%2$@), évalué d’après photos.";
 "listing.flaws" = "Visible : %@.";
 "listing.quantity" = "Quantité : %ld";
-"listing.storage" = "Rangée dans : %@";
+"listing.storage" = "Conservée dans : %@";
 "listing.price" = "Prix : %@";
 "listing.photos" = "Voir les photos.";
 "listing.private" = "Vente entre particuliers, ni reprise ni échange.";
@@ -338,7 +338,7 @@
 "q.welcome.l1" = "Un prix avec sa source";
 "q.welcome.l1.detail" = "Prix du marché avec source et date, sinon une fourchette honnête.";
 "q.welcome.l2" = "De vraies ventes plutôt que des prix inventés";
-"q.welcome.l2.detail" = "Sans preuve, pas de prix : tu as plutôt le chemin vers les annonces vendues.";
+"q.welcome.l2.detail" = "Sans preuve, pas de prix : on te montre plutôt le chemin vers les annonces vendues.";
 "q.welcome.l3" = "Ton classeur avec l’évolution de sa valeur";
 "q.welcome.l3.detail" = "Chaque carte avec ta photo, mois après mois.";
 "q.welcome.privacy" = "Ton classeur est enregistré uniquement sur ton iPhone. Pour l’analyse, la photo est envoyée au service d’IA. Pour les prix du marché, seuls le nom de la carte, l’extension et le numéro sont envoyés à des bases de données de cartes gratuites, jamais ta photo.";

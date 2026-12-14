@@ -341,7 +341,7 @@
 "q.welcome.l2.detail" = "Bez dowodu nie ma ceny: zamiast tego prowadzimy cię do sprzedanych ofert.";
 "q.welcome.l3" = "Twój album z historią wartości";
 "q.welcome.l3.detail" = "Każda karta z twoim zdjęciem, miesiąc po miesiącu.";
-"q.welcome.privacy" = "Twój album jest zapisywany tylko na twoim iPhonie. Do analizy zdjęcie trafia do usługi AI. Po ceny rynkowe do darmowych baz danych kart trafiają tylko nazwa karty, dodatek i numer, nigdy twoje zdjęcie.";
+"q.welcome.privacy" = "Twój album jest zapisywany tylko na twoim iPhonie. Do analizy zdjęcie trafia do usługi AI. Przy cenach rynkowych do darmowych baz danych kart trafiają tylko nazwa karty, dodatek i numer, nigdy twoje zdjęcie.";
 "tier.valuable.presumed" = "Prawdopodobnie cenna";
 "tier.medium.presumed" = "Prawdopodobnie warta kilka euro";
 "tier.bulk.presumed" = "Prawdopodobnie bulk (centy)";
@@ -422,7 +422,7 @@
 "coin.disclaimer" = "Wszystko to szacunki na podstawie zdjęcia. Aplikacja nie potrafi z pewnością stwierdzić, czy moneta jest oryginalna.";
 "coin.added" = "W twojej kolekcji";
 "coin.next" = "Następna moneta";
-"coin.grade.poor" = "Bardzo słaby";
+"coin.grade.poor" = "Zły";
 "coin.grade.good" = "Dostateczny";
 "coin.grade.fine" = "Dobry";
 "coin.grade.very_fine" = "Bardzo dobry";

@@ -82,10 +82,10 @@
 "grading.maybe" = "Graden loont maar net";
 "grading.not" = "Graden loont niet";
 "grading.expected" = "Verwacht cijfer";
-"grading.gradedValue" = "Waarde gegradeerd";
-"grading.raw" = "Waarde niet gegradeerd";
+"grading.gradedValue" = "Waarde na grading";
+"grading.raw" = "Waarde zonder grading";
 "grading.cost" = "Kosten grading";
-"grading.net" = "Netto winst";
+"grading.net" = "Nettowinst";
 "game.sports" = "Sportkaart";
 "game.other" = "Verzamelkaart";
 "storage.binder" = "Map";
@@ -182,7 +182,7 @@
 "profile.gradingCost.footer" = "Hiermee berekent de app of graden loont. Inclusief kosten, verzending en verzekering.";
 "profile.redo" = "Vragen opnieuw beantwoorden";
 "profile.sources" = "Waar de prijzen vandaan komen";
-"profile.sources.body" = "Herkenning, staat en schatting doet een AI op basis van je foto. Daarvoor wordt de foto verstuurd, niet door ons bewaard en niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Voor kaarten uit grote spellen haalt de app marktprijzen uit vrij toegankelijke kaartdatabases (Scryfall, TCGdex, YGOPRODeck). Alleen de kaartnaam, set en het nummer worden verstuurd, nooit je foto.";
+"profile.sources.body" = "Herkenning, staat en schatting doet een AI op basis van je foto. Daarvoor wordt de foto verstuurd, niet door ons bewaard en niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Voor kaarten uit grote spellen haalt de app marktprijzen uit vrij toegankelijke kaartdatabases (Scryfall, TCGdex, YGOPRODeck). Alleen de kaartnaam, de set en het nummer worden verstuurd, nooit je foto.";
 "profile.independent" = "Kartenwert is onafhankelijk en niet verbonden aan kaartuitgevers, Cardmarket, eBay of Kleinanzeigen. Alle namen zijn van hun eigenaren.";
 
 /* Runde 1 nach Soll-Konzept */
@@ -276,7 +276,7 @@
 "price.estimate.detail" = "Voor deze kaart is er geen prijsdatabase. AI-schatting op basis van je foto, daarom als bandbreedte.";
 "price.estimate.noMarket" = "Op dit moment geen marktprijs gevonden. AI-schatting op basis van je foto, daarom als bandbreedte.";
 "price.unverified.title" = "Geen bewezen prijs";
-"price.unverified.detail" = "De AI denkt dat deze kaart waardevol is, grofweg ongeveer %@. Zonder bewijs tonen we geen prijs en tellen we hem niet mee in je totaal. Bekijk echte verkopen en vul de prijs daarna zelf in.";
+"price.unverified.detail" = "De AI denkt dat deze kaart waardevol is, ongeveer %@. Zonder bewijs tonen we geen prijs en tellen we hem niet mee in je totaal. Bekijk echte verkopen en vul de prijs daarna zelf in.";
 "price.unverified.noHint" = "We hebben geen prijs voor deze kaart. Bekijk echte verkopen en vul de prijs daarna zelf in.";
 "price.sold" = "Verkochte advertenties bekijken";
 "price.open.title" = "Nog open";

@@ -16,7 +16,7 @@
 "scan.extra.back" = "Reverso";
 "scan.extra.back.hint" = "El reverso muestra muy bien los bordes y las esquinas.";
 "scan.extra.corners" = "Primer plano";
-"scan.extra.corners.hint" = "Una esquina, un arañazo o una doblez de cerca: así el estado es más preciso.";
+"scan.extra.corners.hint" = "Una esquina, un arañazo o un doblez de cerca: así el estado es más preciso.";
 "q.welcome.title" = "¿Cuánto vale tu carta?";
 "q.welcome.sub" = "Fotografía una carta coleccionable: ves qué carta es, y un precio solo con su fuente. Sin prueba, te mostramos ventas reales.";
 "q.collects.title" = "¿Qué coleccionas?";
@@ -82,7 +82,7 @@
 "grading.maybe" = "Gradearla apenas compensa";
 "grading.not" = "No compensa gradearla";
 "grading.expected" = "Nota esperada";
-"grading.gradedValue" = "Valor gradeada";
+"grading.gradedValue" = "Valor con gradeo";
 "grading.raw" = "Valor sin gradear";
 "grading.cost" = "Coste del gradeo";
 "grading.net" = "Ganancia neta";
@@ -120,7 +120,7 @@
 "detail.quantity" = "Copias";
 "detail.paid" = "Pagado por carta";
 "detail.paid.placeholder" = "opcional";
-"detail.storage" = "Almacenamiento";
+"detail.storage" = "Dónde la guardas";
 "detail.forTrade" = "Para cambiar o vender";
 "detail.added" = "En tu carpeta desde el %@";
 "detail.favorite" = "Marcar como favorita";
@@ -183,7 +183,7 @@
 "profile.redo" = "Responder de nuevo a las preguntas";
 "profile.sources" = "De dónde salen los precios";
 "profile.sources.body" = "El reconocimiento, el estado y la estimación los hace una IA a partir de tu foto. Para ello se envía la foto; nosotros no la guardamos ni se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. Para cartas de los grandes juegos, la app obtiene precios de mercado de bases de datos de cartas de libre acceso (Scryfall, TCGdex, YGOPRODeck). Solo se envían el nombre de la carta, la expansión y el número, nunca tu foto.";
-"profile.independent" = "Kartenwert es independiente y no está vinculada a editoriales de cartas, Cardmarket, eBay ni Kleinanzeigen. Todos los nombres pertenecen a sus propietarios.";
+"profile.independent" = "Kartenwert es independiente y no tiene relación con editoriales de cartas, Cardmarket, eBay ni Kleinanzeigen. Todos los nombres pertenecen a sus propietarios.";
 
 /* Runde 1 nach Soll-Konzept */
 "tier.valuable" = "Valiosa";
@@ -276,7 +276,7 @@
 "price.estimate.detail" = "No hay base de datos de precios para esta carta. Estimación de la IA a partir de tu foto, por eso se muestra como rango.";
 "price.estimate.noMarket" = "Ahora mismo no se ha encontrado precio de mercado. Estimación de la IA a partir de tu foto, por eso se muestra como rango.";
 "price.unverified.title" = "Sin precio demostrado";
-"price.unverified.detail" = "La IA cree que esta carta es valiosa, aproximadamente unos %@. Sin prueba no mostramos ningún precio ni la sumamos a tu total. Mira ventas reales y luego introduce el precio tú mismo.";
+"price.unverified.detail" = "La IA cree que esta carta es valiosa, unos %@. Sin prueba no mostramos ningún precio ni la sumamos a tu total. Mira ventas reales y luego introduce el precio tú mismo.";
 "price.unverified.noHint" = "No tenemos precio para esta carta. Mira ventas reales y luego introduce el precio tú mismo.";
 "price.sold" = "Ver anuncios vendidos";
 "price.open.title" = "Aún pendiente";
@@ -413,7 +413,7 @@
 "coin.fix.coin" = "Moneda";
 "coin.value" = "Valor";
 "coin.value.basis" = "Estimado para el estado «%@», a partir de la foto. No es un consejo de compra ni de inversión.";
-"coin.faceValue" = "Por esta moneda, los coleccionistas suelen pagar solo su valor nominal.";
+"coin.faceValue" = "Por una moneda así, los coleccionistas suelen pagar solo su valor nominal.";
 "coin.grade.yours" = "la tuya";
 "coin.condition" = "Estado";
 "coin.condition.photo" = "Estimado a partir de la foto. Los arañazos pequeños a menudo no se ven en las fotos.";
@@ -423,7 +423,7 @@
 "coin.added" = "En tu colección";
 "coin.next" = "Siguiente moneda";
 "coin.grade.poor" = "Mala conservación";
-"coin.grade.good" = "Muy circulada";
+"coin.grade.good" = "Regular conservación";
 "coin.grade.fine" = "Bien conservada";
 "coin.grade.very_fine" = "Muy bien conservada";
 "coin.grade.extremely_fine" = "Extraordinariamente bien conservada";
