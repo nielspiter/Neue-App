@@ -30,8 +30,11 @@ Stand 14.12.2026 ca. 23:50 Wien (Teil 2) · Zweig `claude/preisalarme-leitbild` 
 - Wecker 16:53 UTC: Astra wieder da (Auftrag 20:20). Zeilen frage-design-preiswacht-entwurf-1 und -name-1 in anfrage.txt offen; Lauf 49339915189 lief schon → keinen parallel starten.
   Ergebnisse dann in docs/qualitaet/gegenlesen/frage-design-preiswacht-*.md (cznay1). Logo-Form `TagMark` + `TagOutline` (Brand.swift) im Start-Kopf eingebaut (nicht kompiliert).
 
+- Runde 20:53 UTC: Prüflauf 49332429589 (erste Fassung) **grün**. -leitbild in -lauf gemergt (9405c9f6) → neuer Prüflauf **49390307278** (Platz 1 + Lowtag + TagMark).
+  Astra: Gegenlese-Lauf 49385352801 läuft (nicht parallel starten), unsere Zeilen noch offen. Video-Abgleich (Unter-Agent) → LUECKEN_VIDEOS.md.
+
 ## Nächste Schritte (Teil 3, in dieser Reihenfolge)
-1. Prüflauf 49332429589 (claude/preisalarme-leitbild-lauf, Stand 3d14ca95 = erste Fassung) prüfen: gh api repos/nielspiter/neue-app/actions/runs/49332429589/jobs.
+1. ERLEDIGT (grün). Jetzt Prüflauf 49390307278 prüfen; bei Fehlern auf -leitbild beheben, wieder in -lauf mergen. Alt: Prüflauf 49332429589 (claude/preisalarme-leitbild-lauf, Stand 3d14ca95 = erste Fassung) prüfen: gh api repos/nielspiter/neue-app/actions/runs/49332429589/jobs.
    Stand 23:50: noch in der Mac-Warteschlange. Nicht durch neuen Push ersetzen, solange er wartet (Platz in der Schlange). Danach: Fehler auf -leitbild beheben,
    -leitbild in -lauf mergen (aktive_apps.txt bleibt „Preiswacht“), Push OHNE [skip ci] → neuer Lauf mit Platz-1-Fassung.
 2. ERLEDIGT (Teil 3): Markenprüfung Lowtag/Lowmark (Websuche EUIPO/USPTO, Domains), Ergebnis in marke/NAMEN.md. Hält Lowtag: Markenidee + ≥ 3 Logo-SVGs (marke/), Blindbewertung,
