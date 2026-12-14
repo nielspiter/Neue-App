@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024"
+     viewBox="0 0 1024 1024"
+     role="img" aria-labelledby="title">
+  <title id="title">Bonfila – Drei Bons an der Küchenschiene</title>
+
+  <!-- Schwarzer Hintergrund -->
+  <rect width="1024" height="1024" fill="#111315"/>
+
+  <!-- Linker Bon -->
+  <path fill="#FFFFFF"
+        d="M104 280
+           H310
+           V646
+           L258.5 598
+           L207 646
+           L155.5 598
+           L104 646
+           Z"/>
+
+  <!-- Rechter Bon -->
+  <path fill="#FFFFFF"
+        d="M714 280
+           H920
+           V646
+           L868.5 598
+           L817 646
+           L765.5 598
+           L714 646
+           Z"/>
+
+  <!-- Aktiver Bon -->
+  <path fill="#D2241A"
+        d="M360 280
+           H664
+           V830
+           L588 766
+           L512 830
+           L436 766
+           L360 830
+           Z"/>
+
+  <!-- Großer Haken -->
+  <path d="M419 516
+           L484 581
+           L608 437"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="58"
+        stroke-linejoin="miter"
+        stroke-linecap="square"/>
+
+  <!-- Durchgehende Edelstahlschiene -->
+  <rect x="64" y="190"
+        width="896" height="90"
+        fill="#E4E7EA"/>
+</svg>

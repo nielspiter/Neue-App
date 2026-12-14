@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024"
+     viewBox="0 0 1024 1024"
+     role="img" aria-labelledby="title">
+  <title id="title">Pinota – Tomatenpin auf Rezeptbon</title>
+
+  <!-- Bonroter Hintergrund -->
+  <rect width="1024" height="1024" fill="#D2241A"/>
+
+  <!-- Weißer Rezeptbon mit grober Abrisskante -->
+  <path fill="#FFFFFF"
+        d="M200 160
+           H824
+           V864
+           L746 804
+           L668 864
+           L590 804
+           L512 864
+           L434 804
+           L356 864
+           L278 804
+           L200 864
+           Z"/>
+
+  <!-- Tomaten-Stecknadel -->
+  <g transform="translate(552 405) rotate(28)">
+
+    <!-- Schwarze Nadel -->
+    <path fill="#111315"
+          d="M-37 87
+             H37
+             L29 245
+             L0 365
+             L-29 245
+             Z"/>
+
+    <!-- Breiter Tomatenkopf -->
+    <path fill="#D2241A"
+          d="M0 -120
+             C91 -177 191 -114 191 -9
+             C191 87 106 151 0 151
+             C-106 151 -191 87 -191 -9
+             C-191 -114 -91 -177 0 -120
+             Z"/>
+
+    <!-- Markanter Tomatenkelch -->
+    <path fill="#111315"
+          d="M-23 -124
+             L-35 -197
+             L20 -206
+             L25 -127
+             Q88 -166 141 -124
+             Q107 -69 39 -80
+             Q36 -34 0 -9
+             Q-37 -37 -39 -80
+             Q-107 -69 -141 -124
+             Q-90 -160 -23 -124
+             Z"/>
+  </g>
+</svg>
