@@ -156,6 +156,20 @@
    "stunden": 2
   },
   {
+   "nr": "R1",
+   "phase": "Leitbild",
+   "titel": "Recherche Videos (Mindestumfang 15, Hauptabläufe Bild für Bild)",
+   "status": "laeuft",
+   "stunden": 2
+  },
+  {
+   "nr": "R2",
+   "phase": "Leitbild",
+   "titel": "Recherche Internet (App-Store DE/US, Hilfeartikel, ≥ 40 Bewertungen, Tests/Foren, Links)",
+   "status": "laeuft",
+   "stunden": 3
+  },
+  {
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
@@ -331,6 +345,27 @@
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/index.html",
    "stunden": 3,
    "stunden_ist": 0.5
+  },
+  {
+   "nr": "M1",
+   "phase": "Marke",
+   "titel": "Internationaler Name: Claude ≥ 8 + Astra ≥ 8, Prüfung, Abstimmung (SOLL 19:40/19:50)",
+   "status": "laeuft",
+   "stunden": 3
+  },
+  {
+   "nr": "M2",
+   "phase": "Marke",
+   "titel": "Markenidee + App-Symbol (Claude ≥ 3, Astra ≥ 3), Abstimmung",
+   "status": "laeuft",
+   "stunden": 3
+  },
+  {
+   "nr": "M3",
+   "phase": "Marke",
+   "titel": "Grundstile und App auf Name/Markenidee abstimmen",
+   "status": "offen",
+   "stunden": 3
   },
   {
    "nr": "13.1",
@@ -560,6 +595,27 @@
    "ergebnis": "",
    "link": "",
    "stunden": 0
+  },
+  {
+   "nr": "H1",
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Finanzamt-Anforderungen – Steuerberater prüft die Annahmen",
+   "status": "offen",
+   "stunden": 1
+  },
+  {
+   "nr": "H2",
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Marke des neuen Namens (EU/USA) prüfen",
+   "status": "offen",
+   "stunden": 1
+  },
+  {
+   "nr": "H3",
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Werbetexte ohne Finanzamt-/GoBD-Versprechen, Österreich gesondert",
+   "status": "offen",
+   "stunden": 1
   }
  ],
  "meilensteine": [
@@ -719,7 +775,7 @@
   "Apps/Wegbuch/ANNAHMEN.md",
   "koordination/entscheidungen/fahrtenbuch.md"
  ],
- "aktualisiert": "2026-12-14T15:59:10Z",
+ "aktualisiert": "2026-12-14T16:28:19Z",
  "von": "1 App-Programmierung › Fahrtenbuch (Konto 2)",
  "ergebnisse": [
   {

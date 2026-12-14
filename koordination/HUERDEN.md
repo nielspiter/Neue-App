@@ -5,6 +5,8 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 
 | Projekt | Hürde | Art | Was zu tun ist | Wer | Stand |
 |---|---|---|---|---|---|
+| fahrtenbuch | Neuer internationaler App-Name (ersetzt „Wegbuch“): Marken EU/USA, App-Store-Name | Recht (Marke) | DPMA/EUIPO/USPTO-Suche vor Veröffentlichung | Chat + Inhaber | offen |
+| fahrtenbuch | Nie „vom Finanzamt anerkannt“/„GoBD-konform“ werben; Österreich-Regeln (BMF) gesondert | Recht | Texte vor Veröffentlichung prüfen lassen | Inhaber | offen |
 | fahrtenbuch | Finanzamt-Anforderungen an ein elektronisches Fahrtenbuch | Recht | Steuerberater prüft vor Veröffentlichung | Inhaber | offen |
 | handfest | Werbung mit „E-Rechnung“ (welche Formate/Pflichten) | Recht | Formulierung prüfen lassen | Inhaber | offen |
 | blutdruck | Keine Diagnose, Leitlinien-Farben | Recht (Medizinprodukt) | Abgrenzung prüfen | Inhaber | offen |
