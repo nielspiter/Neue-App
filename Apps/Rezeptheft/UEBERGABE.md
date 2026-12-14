@@ -16,10 +16,17 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
   outlined/rounded-gradient/grouped/serif-heavy, Abstand ≥ 8 von 15; Preis 35,99 €/Jahr, 5,49 €/Monat; Datenblatt: nichts verlässt
   das Gerät). Entwurfs-Auftrag `entwuerfe/AUFTRAG.md` (8 Bildschirme), Satz A und Satz B (zweites Modell) in Arbeit.
 
+- 14.12.: Entwürfe A/B, Rangliste, Entwurfsseite https://claude.ai/artifact/EAQrZcLwN5q7XJEGTMgqjE (Platz 1 fast überall „Heft“ A1,
+  `entwuerfe/README.md`). Gebaut: Logik (`Sources/Logic`: Zutaten zerlegen/umrechnen/zusammenzählen, Gänge, Rezept-Leser JSON-LD + Text,
+  Importer mit Apple-Texterkennung), Modelle, alle Bildschirme (`Sources/Views`), Tests (`Tests/RezeptheftTests.swift`), DE/EN,
+  Datenschutz/Hilfe `docs/rezeptheft/`. Noch NIE kompiliert (kein Mac hier) → erster Prüflauf zeigt Fehler.
+- Annahmen (Alles auf Auto): Bau mit Platz 1; keine KI für Video-Links; Teilen-Erweiterung erst Fassung 2.
+- Aufgabe beim Inhaber: App-Eintrag bei Apple (`koordination/projektseite/fragen/rezepte-appstore-eintrag.json`), sonst kein TestFlight.
+
 ## Nächster Schritt
-1. Entwürfe Satz A/B rendern, Rangliste Platz 1–4, Entwurfsseite (Artifact) veröffentlichen.
-2. Bau mit Platz 1 bis zur ersten Testversion (Vorlage für eine App ohne Foto-KI mit eigener Leiste: `Apps/BibelGlaube` auf `claude/bibel-leitbild`).
-3. Sprachen DE, EN, FR, ES, IT, PT, NL, PL + Sprachauswahl im Profil (SOLL.md 04:30/04:40).
+1. Übersetzungen FR, ES, IT, PT, NL, PL (laufen), dann `scripts/aktive_apps.txt` auf diesem Zweig = nur `Rezeptheft`, EIN Prüflauf ohne `[skip ci]`.
+2. Rote Stellen beheben (höchstens ein Reparaturlauf), dann TestFlight (`testflight.yml`, App `Rezeptheft`), sobald der App-Eintrag besteht.
+3. Variantenzeile in `docs/VARIANTEN.md` trägt die Steuerung ein (gemeldet).
 
 ## Meilensteine (Schätzung)
 | Meilenstein | Datum |
