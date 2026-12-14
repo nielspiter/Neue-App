@@ -10,6 +10,11 @@ Offen: (1) CI-Ergebnis prüfen und Fehler beheben; (2) Astra-Runde (anfrage.txt 
 (4) Kern-Wünsche in APP.md (Tages-Gratiszähler, öffentliche Zustimmungs-Seite, Menü mit Wörtern bei großer Schrift); (5) TestFlight.
 Hinweis: scripts/aktive_apps.txt enthält Nachgefragt (angehängt, andere Einträge bleiben, damit beim Einmischen nichts abgeschaltet wird).
 
+## Nachtrag 14.12.2026 ~19:00 Wien
+Prüflauf 49335268189 grün (Gerüst). Rätselheft-Aussehen eingebaut (44a38ce6: Style.swift, Parts.swift, eigene Schriften Inclusive Sans + Arvo, Polnisch-Titel in Systemschrift,
+Menü „Fragen · Prüfen · Meine Zettel“). Zweiter Prüflauf mit diesem Commit. Vorläufiger Name „Klarilo“ (marke/), Umbenennung erst nach Astra.
+Astra-Zeilen in anfrage.txt: frage-design-nachgefragt-entwurf-1, frage-marke-nachgefragt-1 (warten in der Schlange).
+
 ## Meilensteine (Schätzung)
 | Meilenstein | Datum |
 |---|---|
