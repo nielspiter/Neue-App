@@ -20,7 +20,7 @@ Projekt-id „schwangerschaft“. Entscheidungen: `koordination/entscheidungen/s
   - `screenshots.txt`: 5-woche, 6-werkzeuge statt Liste/Verlauf.
 
 ## Nächste Schritte
-1. Code-Gegenlesen (läuft), Übersetzungen gegenlesen lassen (zweites Modell, sicherheitsrelevante Texte zuerst).
+1. Erledigt: Code und Übersetzungen gegengelesen; Prüflauf 49295106530 grün (Bau + Tests).
 2. Ein Prüflauf (Push ohne [skip ci]) – erlaubt nach LEITBILD_VERFAHREN Schritt 6, ein Lauf je fertiger Testversion; Fehler beheben.
 3. Testversion TestFlight; Antwort auf die Entwurfs-Frage abholen (`koordination/projektseite/antworten/`).
 4. Variante: Steuerung soll Einstieg planThenMain in VARIANTEN.md nachziehen (gemeldet).

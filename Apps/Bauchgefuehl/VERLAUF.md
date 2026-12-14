@@ -7,3 +7,4 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 - 2026-12-14 14:30 Wien · Konto 1 · (Schritt 3) · SOLL.md neu (oberer Teil).
 - 2026-12-14 15:30 Wien · Konto 1 · (Schritt 4) · Entwürfe A (dieser Chat) und B (zweites Modell), Rangliste, Entwurfsseite https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx; Frage auf der Projektseite.
 - 2026-12-14 16:30 Wien · Konto 1 · (Schritt 5, Bau mit Platz 1) · Fassung 2 gebaut (Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Sprachwahl), Texte in 8 Sprachen, Tests; noch ohne CI.
+- 2026-12-14 17:00 Wien · Konto 1 · (Schritt 6, ein Prüflauf) · Lauf 49295106530: erster Versuch ohne freien Mac abgebrochen, Wiederholung grün (Bau + alle Tests). Übersetzungen vom zweiten Modell gegengelesen (144 Korrekturen). TestFlight-Upload gestartet (Lauf 49304390930).
