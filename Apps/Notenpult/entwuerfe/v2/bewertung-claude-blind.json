@@ -1,0 +1,392 @@
+{
+ "stile": [
+  {
+   "name": "Volta",
+   "note": 8.3,
+   "leicht": true,
+   "ki_look": false,
+   "kommentar": "Weiß mit Tomatenrot wirkt frisch, warm und eigenständig; Rot nur für Hauptknopf, aktuelle Stufe und ‚heute‘ – gute Akzent-Disziplin. Schwäche: weißer Text auf Tomatenrot liegt bei etwa 3:1 Kontrast (nur bei großer fetter Schrift zulässig); ‚wackelig‘ wechselt zwischen Gelb und Rot."
+  },
+  {
+   "name": "Kammerton",
+   "note": 7.4,
+   "leicht": true,
+   "ki_look": false,
+   "kommentar": "Hellgrau mit Blau ist ruhig und sehr gut lesbar, Kontrast des Knopfes gut. Aber das Standard-iOS-Blau macht die App austauschbar – wirkt wie jede Einstellungs-App, wenig eigene Handschrift; Mint kaum sichtbar."
+  },
+  {
+   "name": "Pianissimo",
+   "note": 6.6,
+   "leicht": true,
+   "ki_look": true,
+   "kommentar": "Weiß mit Violett/Rosa wirkt leicht, aber dieses Violett ist genau der typische KI-/Startup-Standardton. Rosa für ‚wackelig‘ und Violett für ‚heute‘ konkurrieren; Statusfarbe wirkt eher dekorativ als bedeutungsvoll."
+  }
+ ],
+ "stil_platz1": "Volta",
+ "bildschirme": [
+  {
+   "nr": 1,
+   "varianten": [
+    {
+     "v": "2",
+     "A": 9,
+     "B": 8,
+     "C": 8,
+     "D": 9,
+     "E": 8,
+     "F": 9,
+     "summe": 8.45,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Klarste Startseite: Takt-Streifen mit Beschriftung und Legende, große leichte 76, Tempo-Treppe als feine Linie, eindeutiger Knopf ‚Takte 9–16 üben‘. Beide Markenzeichen gut lesbar. Etwas viel Leerraum zwischen Metronom/Stimmgerät und Knopf."
+    },
+    {
+     "v": "3",
+     "A": 7,
+     "B": 8,
+     "C": 7,
+     "D": 7,
+     "E": 8,
+     "F": 8,
+     "summe": 7.5,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Sehr große 76 und Treppe als Säulen wirken eigenständig, aber die gestrichelten Säulen erinnern an ein Standard-Balkendiagramm. Takt-Streifen klein und farblich widersprüchlich (wackelig einmal rot, einmal gelb). Knopf ‚Üben‘ sagt nicht, welche Takte."
+    },
+    {
+     "v": "4",
+     "A": 8,
+     "B": 8,
+     "C": 8,
+     "D": 8,
+     "E": 7,
+     "F": 7,
+     "summe": 7.7,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Abschnitte als senkrechter Streifen mit aufgeklappter Karte für heute: gute Idee. Die Zahlenzeile ‚41 Tage / 2 h 15 diese Woche‘ ist das Zahl-mit-grauem-Untertitel-Muster; Metronom/Stimmgerät nur als Symbole ohne Beschriftung. Treppe klein."
+    }
+   ],
+   "platz1": "2",
+   "verbesserungen": [
+    "Freien Raum über dem Hauptknopf nutzen: ‚Vorspiel in 41 Tagen‘ als eine leise Zeile, statt leer zu lassen.",
+    "Weißer Text auf Tomatenrot hat knapp 3:1 Kontrast – Knopftext fett und ≥ 18 pt halten oder Rot im Knopf etwas dunkler wählen."
+   ]
+  },
+  {
+   "nr": 2,
+   "varianten": [
+    {
+     "v": "2",
+     "A": 8,
+     "B": 8,
+     "C": 9,
+     "D": 9,
+     "E": 7,
+     "F": 8,
+     "summe": 8.05,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Großes Notenfoto mit nummerierten Rahmen und gestrichelten schweren Stellen, klarer Satz ‚Wir schlagen 5 Abschnitte vor‘. Die Viererzeile Tonart/Takt/Tempo/Takte ist ein typisches Kachel-Muster (Zahl + grauer Untertitel) und braucht in langen Sprachen Platz."
+    },
+    {
+     "v": "3",
+     "A": 7,
+     "B": 7,
+     "C": 9,
+     "D": 7,
+     "E": 8,
+     "F": 8,
+     "summe": 7.6,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Große Tempo-Ziffer 120 und Liste mit ‚schwer‘ – eigenständig und ehrlich (‚erkannt aus 1 Foto‘). Das Notenfoto ist aber klein, die Rahmen kaum prüfbar; Takt-Streifen doppelt die Liste."
+    },
+    {
+     "v": "4",
+     "A": 9,
+     "B": 8,
+     "C": 9,
+     "D": 9,
+     "E": 9,
+     "F": 8,
+     "summe": 8.7,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Foto zuerst, randlos, Angaben im Blatt von unten – wirkt wie eine moderne Kamera-App, sehr eigenständig. Rahmen direkt auf dem Foto mit Abschnittsmarke, ‚Neu aufnehmen‘ und ‚Korrigieren‘ sofort erreichbar, Abschnitte 1–5 als Streifen. 5. Abschnitt liegt unter dem Blatt."
+    }
+   ],
+   "platz1": "4",
+   "verbesserungen": [
+    "Abschnitt 5 im Foto sichtbar machen (Blatt anfangs niedriger oder Foto passend verkleinern), damit alle 5 Rahmen prüfbar sind.",
+    "Antippen eines Abschnitts-Feldes (1–5) sollte den Rahmen im Foto hervorheben und das Verschieben der Grenze anbieten – als Hinweis-Zeile sichtbar machen."
+   ]
+  },
+  {
+   "nr": 3,
+   "varianten": [
+    {
+     "v": "2",
+     "A": 8,
+     "B": 8,
+     "C": 8,
+     "D": 8,
+     "E": 8,
+     "F": 9,
+     "summe": 8.1,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Ruhig und klar: Schlagpunkte, riesige 76, Treppe mit ‚nach 2× sauber: 80‘, zwei große Knöpfe. Aber der Notenausschnitt ist klein – beim Spielen muss man die Noten lesen. Protokoll nur als eine Zeile, Text ‚nach 2× sauber‘ passt nicht zu bereits 1× sauber."
+    },
+    {
+     "v": "3",
+     "A": 9,
+     "B": 8,
+     "C": 9,
+     "D": 8,
+     "E": 8,
+     "F": 8,
+     "summe": 8.4,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Notenausschnitt groß und mit Taktzahlen – das Wichtigste beim Üben ist lesbar. Laufender Takt markiert, Metronom-Pause oben, Protokoll der Durchgänge ehrlich (‚noch 1× sauber bis 80‘). Schlag-Anzeige (4 Striche) etwas klein, Treppe dünn."
+    },
+    {
+     "v": "4",
+     "A": 7,
+     "B": 7,
+     "C": 6,
+     "D": 7,
+     "E": 8,
+     "F": 7,
+     "summe": 7.05,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Tempo-Treppe als großes Hauptelement ist eigenständig, aber das Notenbild ist zu klein zum Spielen. Runde Riesen-Knöpfe wirken etwas wuchtig. Widersprüche: Kopf ‚Durchgang 3‘ vs. Protokoll ‚5× · 3 sauber‘, Start 68 statt 64."
+    }
+   ],
+   "platz1": "3",
+   "verbesserungen": [
+    "Count-in 4-3-2-1 und Schlag-Anzeige deutlicher (größere Punkte direkt unter dem Notenausschnitt), damit man aus dem Augenwinkel den Schlag sieht.",
+    "Lehrer-Notiz zum Abschnitt (aus Variante 4) als eine leise Zeile über dem Protokoll übernehmen."
+   ]
+  },
+  {
+   "nr": 4,
+   "varianten": [
+    {
+     "v": "2",
+     "A": 9,
+     "B": 8,
+     "C": 9,
+     "D": 8,
+     "E": 8,
+     "F": 9,
+     "summe": 8.5,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Offene Liste ohne Karten: Titel, große leichte Tempo-Zahl ‚76 von 120‘, Takt-Streifen und eine Statuszeile je Stück. ‚nur auf diesem iPhone‘ ehrlich. Plus-Knopf oben doppelt den Kamera-Knopf in der Mitte."
+    },
+    {
+     "v": "3",
+     "A": 8,
+     "B": 8,
+     "C": 8,
+     "D": 8,
+     "E": 7,
+     "F": 8,
+     "summe": 7.8,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Großes Titelbild mit Notenausschnitt für das aktuelle Stück, darunter kompakte Zeilen. Hübsch, aber die Hauptkarte wiederholt fast genau die Startseite; Schatten-Karte plus Bildvorschau wirkt etwas schablonenhaft."
+    },
+    {
+     "v": "4",
+     "A": 7,
+     "B": 7,
+     "C": 8,
+     "D": 7,
+     "E": 7,
+     "F": 8,
+     "summe": 7.25,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Gruppierung nach Auftritt ist eine gute Idee, aber Suchfeld bei 3 Stücken unnötig, Gruppenüberschriften (‚Ohne Termin‘, ‚Kann ich‘) zu leise, Mini-Treppe klein. Wirkt unruhiger."
+    }
+   ],
+   "platz1": "2",
+   "verbesserungen": [
+    "Plus-Knopf oben entfernen oder klar als ‚Aus Fotos wählen‘ beschriften, damit es nicht zwei Wege für dasselbe gibt.",
+    "Farbe ‚wackelig‘ einheitlich halten: hier 9–16 rot, auf der Startseite gelb mit rotem Rand – eine Bedeutung pro Farbe."
+   ]
+  },
+  {
+   "nr": 5,
+   "varianten": [
+    {
+     "v": "2",
+     "A": 9,
+     "B": 9,
+     "C": 9,
+     "D": 8,
+     "E": 7,
+     "F": 9,
+     "summe": 8.5,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Wochensumme 2 h 15 groß und leicht, schlanke Tages-Säulen mit 20-Minuten-Linie, Einheiten mit Tempo-Verlauf und Lehrer-Notiz. Sehr gut lesbar. Säulendiagramm ist bekannt (Fitness-Apps), daher weniger eigenständig."
+    },
+    {
+     "v": "3",
+     "A": 7,
+     "B": 8,
+     "C": 9,
+     "D": 7,
+     "E": 8,
+     "F": 8,
+     "summe": 7.8,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Tagebuch als Tempo-Verlauf eines Abschnitts mit Treppen-Kurve – eigenständig und ehrlich (‚noch 11 Stufen‘). Aber die Hauptfrage ‚was habe ich diese Woche geübt?‘ beantwortet es nur für einen Abschnitt; Auswahl-Menü nötig."
+    },
+    {
+     "v": "4",
+     "A": 5,
+     "B": 4,
+     "C": 7,
+     "D": 7,
+     "E": 7,
+     "F": 5,
+     "summe": 5.7,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Kalender-Streifen und Tagesansicht mit Takt-Streifen sind eine gute Idee, aber sichtbarer Darstellungsfehler: die Lehrer-Notiz bricht Wort für Wort um und überlappt den Knopf ‚Notiz zu diesem Tag‘. In dieser Form nicht vorzeigbar."
+    }
+   ],
+   "platz1": "2",
+   "verbesserungen": [
+    "Den Wochen-Säulen eine eigene Note geben: z. B. Tempo-Gewinn pro Tag als kleine Zahl über der Säule (‚+4‘), damit es nicht wie jede Fitness-App wirkt.",
+    "Symbol für ‚Stücke‘ in der Menüleiste ist hier anders als auf Bildschirm 4 – vereinheitlichen."
+   ]
+  },
+  {
+   "nr": 6,
+   "varianten": [
+    {
+     "v": "2",
+     "A": 9,
+     "B": 9,
+     "C": 9,
+     "D": 8,
+     "E": 8,
+     "F": 9,
+     "summe": 8.7,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Große leichte 41, Takt-Streifen mit Legende, je Abschnitt Tempo-Regler mit Wert und Stand, ehrliche Einschätzung in einem Satz und klarer Knopf zum heutigen Abschnitt. Hauptaufgabe sofort erfasst. ‚sauber‘ bei ♩112 (unter Ziel) ist missverständlich."
+    },
+    {
+     "v": "3",
+     "A": 8,
+     "B": 8,
+     "C": 8,
+     "D": 9,
+     "E": 8,
+     "F": 8,
+     "summe": 8.1,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Echter Fahrplan nach Wochen mit Zeitleiste und Puffer vor dem Vorspiel – fachlich stark. Die kleinen Strich-Markierungen rechts sind ohne Erklärung unverständlich; Stand je Abschnitt nur indirekt."
+    },
+    {
+     "v": "4",
+     "A": 7,
+     "B": 6,
+     "C": 9,
+     "D": 6,
+     "E": 8,
+     "F": 6,
+     "summe": 7.1,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Tempo-Treppe je Abschnitt als Säulen – sehr eigenständig, und die Rechnung (57 Stufen, ~2 pro Übetag) ist ehrlich. Aber dicht und klein: viele feine Rahmen, Zahlen überlappen die Stufen, bei großer Schrift schwer umzusetzen."
+    }
+   ],
+   "platz1": "2",
+   "verbesserungen": [
+    "Wochenplan aus Variante 3 als aufklappbaren Abschnitt ‚So kommst du hin‘ unter der Einschätzung anbieten.",
+    "Bei T. 1–8 ‚sauber bei ♩112, Ziel 120‘ schreiben oder den Status anders nennen, damit ‚sauber‘ nicht ‚fertig‘ bedeutet."
+   ]
+  },
+  {
+   "nr": 7,
+   "varianten": [
+    {
+     "v": "2",
+     "A": 8,
+     "B": 8,
+     "C": 9,
+     "D": 8,
+     "E": 7,
+     "F": 8,
+     "summe": 7.95,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Vollständig: Instrument, Stimmton, Erinnerung, Sprache, Plus mit ehrlichen Preisen und ‚Käufe wiederherstellen‘, Datenschutz-Satz. Sprachen nur als Kürzel (DE, PL …) – für Nutzer anderer Sprachen schlechter erkennbar als Eigennamen; Pillen-Raster wirkt etwas verspielt."
+    },
+    {
+     "v": "3",
+     "A": 8,
+     "B": 9,
+     "C": 9,
+     "D": 8,
+     "E": 8,
+     "F": 8,
+     "summe": 8.35,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Große leichte Werte (‚Klavier‘, ‚18:00‘) mit Wochentagen, Sprachen in ihrem eigenen Namen, ehrlicher Plus-Text mit ‚nicht aktiv‘. Klare Hierarchie, eigenständig. Es fehlen Stimmton und ‚Käufe wiederherstellen‘, Datenschutz nur als leise Zeile."
+    },
+    {
+     "v": "4",
+     "A": 8,
+     "B": 8,
+     "C": 8,
+     "D": 9,
+     "E": 6,
+     "F": 9,
+     "summe": 7.8,
+     "leicht": true,
+     "ki_look": false,
+     "kopie": false,
+     "kommentar": "Schlichte Einstellungsliste mit Sprach-Blatt – sehr iOS-typisch, gut baubar, ‚Ändert nur NotaVolta, nicht das iPhone‘ ist hilfreich. Aber wenig Eigenständigkeit, Datenschutz und Menüleiste nicht sichtbar."
+    }
+   ],
+   "platz1": "3",
+   "verbesserungen": [
+    "‚Käufe wiederherstellen‘ und ‚Stimmton a′ = 440 Hz‘ ergänzen (Apple verlangt Wiederherstellen gut auffindbar).",
+    "Datenschutz-Zeile antippbar mit Pfeil und ≥ 44 pt Höhe gestalten, statt nur grauer Text."
+   ]
+  }
+ ]
+}
