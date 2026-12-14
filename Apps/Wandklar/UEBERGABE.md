@@ -17,6 +17,13 @@ Erledigt (Vorrang a):
   (kein CI-Lauf). Ergebnis kommt nach `docs/qualitaet/gegenlesen/frage-design-wandklar-1.md` (cznay1); Kosten in docs/qualitaet/kosten.md.
 - Annahme Kreidekreis in `koordination/entscheidungen/wandklar.md`; Soll-Punkt „5a. Kein KI-Look“ in `SOLL.md`.
 
+**Stand 14.12. ca. 17:15 UTC:** Astra Runde 1 ist da (einig nur bei Befund und Lüften). Stellungnahme mit allen Übernahmen und Ablehnungen
+steht in `entwuerfe/abstimmung.md` – als Erstes umsetzen: gen_stile.py je strittigem Bildschirm eine zusammengeführte V6 (Start V2+V4 Erststart,
+Prüfen V5 + Foto, Verlauf V4 + Stellenliste ohne cm, Profil V4 einspaltig, Befund mit Hauptsatz oben), Kreidekreis-Akzent #5B3CC4 statt #3346E0,
+Bilder neu, Stellungnahme als eigene Datei `docs/qualitaet/gegenlesen/stellungnahme-design-wandklar-1.md` auf cznay1, dann Runde 2 einreihen.
+Zusätzlich Nachtrag 18:35: Astra-Entwurfsauftrag `design-wandklar-entwurf-auftrag.md` (Vorbild: andere Apps in anfrage.txt, z. B. design-paket-entwurf).
+Hürden stehen in koordination/HUERDEN.md (4 Zeilen wandklar). Warteschlange in anfrage.txt ist lang (max. 8 Zeilen je Lauf) – eigene Zeile nach Ergebnis auskommentieren.
+
 Nächste Schritte (in dieser Reihenfolge):
 1. Astra-Ergebnis lesen, in `abstimmung.md` eintragen. Bei Abweichung: Stellungnahme schreiben oder Entwurf verbessern, Runde 2 an Astra
    (neue Bilder aus `stile/bilder/` + `grau-*.png` nach `docs/qualitaet/gegenlesen/eingabe/design-wandklar/` auf cznay1, neue Zeile
