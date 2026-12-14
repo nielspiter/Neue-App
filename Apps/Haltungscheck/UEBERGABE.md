@@ -1,4 +1,13 @@
-# Übergabe: Trainings-Tagebuch (App-Ordner Haltungscheck) → Konto 2
+# Übergabe: Trainings-Tagebuch (App-Ordner Haltungscheck)
+
+## Aktueller Stand (Konto 2, Chat „1 App-Programmierung › Trainings-Tagebuch“, Sitzung session_017o49zAdo9xXS5TzYwEozpc)
+- 14.12. 00:51 UTC: ÜBERNOMMEN von Konto 1 gemeldet (cznay1, koordination/meldungen/an-steuerung.md). Sammelzweig hebc7k eingemischt.
+- Freigabeliste `.claude/settings.json` vom Sammelzweig zu übernehmen wurde in dieser Sitzung von der Sicherheitsprüfung abgelehnt → nicht übernommen (INFO an Steuerung).
+- Läuft: Recherche Hevy/Strong/Fitbod → `Apps/Haltungscheck/leitbild-recherche.md`; danach LEITBILD.md, Soll, Entwurfsseite.
+- Video-Ergebnisse unter `docs/leitbild/videos/Haltungscheck/` (cznay1): noch keine (nur suche.md).
+
+---
+(Ältere Übergabe von Konto 1:)
 
 Stand 14.12.2026 ~00:50 UTC · von Chat „Trainings-Tagebuch · Leitbild“ (Konto 1) · Zweig `claude/training-leitbild`
 (abgezweigt von `claude/project-thread-hebc7k`). Grund: `koordination/SOLL.md` Nachtrag 14.12. ca. 01:50 Wien (Konto 2 baut).
