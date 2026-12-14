@@ -12,6 +12,7 @@ struct HistoryScreen: View {
     let onStart: () -> Void
 
     var body: some View {
+        let recordCounts = LogMath.recordCounts(workouts)
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
@@ -28,7 +29,7 @@ struct HistoryScreen: View {
                         SectionHeader(T("history.workouts"), trailing: T("history.count", workouts.count))
                         ForEach(workouts) { workout in
                             NavigationLink(value: workout.id) {
-                                WorkoutCard(workout: workout, custom: custom, records: LogMath.newRecords(in: workout, all: workouts).count)
+                                WorkoutCard(workout: workout, custom: custom, records: recordCounts[workout.id] ?? 0)
                             }
                             .buttonStyle(.plain)
                         }

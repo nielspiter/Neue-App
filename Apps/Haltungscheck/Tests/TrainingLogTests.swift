@@ -75,6 +75,8 @@ final class TrainingLogTests: XCTestCase {
         // Kreuzheben zum ersten Mal: Startwert, kein Rekord.
         XCTAssertEqual(found.map { $0.liftID }, ["bench_press"])
         XCTAssertEqual(found.first?.kind, "heaviest")
+        XCTAssertEqual(LogMath.recordCounts(all)[new.id], 1)
+        XCTAssertEqual(LogMath.recordCounts(all)[old.id], 0)
     }
 
     func testPreviousSetsSkipsEmptyAndLaterWorkouts() {

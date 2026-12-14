@@ -431,7 +431,7 @@ struct RestBar: View {
                     }
                     .frame(height: 3)
                 }
-                .onChange(of: left == 0) { _, ended in
+                .onChange(of: left == 0, initial: true) { _, ended in
                     if ended {
                         Haptics.success()
                         session.stopRest()

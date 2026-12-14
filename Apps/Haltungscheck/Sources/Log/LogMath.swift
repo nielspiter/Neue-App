@@ -66,6 +66,30 @@ enum LogMath {
         return found
     }
 
+    /// Zahl neuer Rekorde je Training in einem Durchgang (älteste zuerst), für die Karten im Verlauf.
+    static func recordCounts(_ workouts: [Workout]) -> [UUID: Int] {
+        var best: [String: (kg: Double, orm: Double, reps: Int)] = [:]
+        var counts: [UUID: Int] = [:]
+        for workout in workouts.sorted(by: { $0.start < $1.start }) {
+            var found = 0
+            for entry in workout.entries {
+                let sets = entry.doneSets.filter { $0.kind.isWorking }
+                guard !sets.isEmpty else { continue }
+                let kg = sets.map { $0.kg ?? 0 }.max() ?? 0
+                let orm = sets.map { oneRepMax(kg: $0.kg ?? 0, reps: $0.reps ?? 0) }.max() ?? 0
+                let reps = sets.map { $0.reps ?? 0 }.max() ?? 0
+                if let before = best[entry.liftID] {
+                    if kg > before.kg || orm > before.orm + 0.01 || reps > before.reps { found += 1 }
+                    best[entry.liftID] = (max(kg, before.kg), max(orm, before.orm), max(reps, before.reps))
+                } else {
+                    best[entry.liftID] = (kg, orm, reps)
+                }
+            }
+            counts[workout.id] = found
+        }
+        return counts
+    }
+
     /// Hinweis „Steigern?“ mit Begründung aus dem letzten Mal.
     enum Advice: Equatable {
         /// Alle Arbeitssätze erreicht: Gewicht um `step` erhöhen (oder 1 Wdh. / 5 s mehr ohne Gewicht).

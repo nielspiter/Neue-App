@@ -18,7 +18,7 @@ struct LiftPickerSheet: View {
     private var lifts: [Lift] {
         // Bibliothek: Suche über deutschen und englischen Namen, ohne Akzente (ExerciseLibrary.search).
         let own = custom.map(\.lift).filter { lift in
-            (muscle == nil || lift.muscle == muscle) &&
+            (muscle.map { lift.muscles.contains($0) } ?? true) &&
             (search.isEmpty || ExerciseLibrary.normalize(lift.name).contains(ExerciseLibrary.normalize(search)))
         }
         return own + ExerciseLibrary.search(search, muscle: muscle).map(Lift.init)
