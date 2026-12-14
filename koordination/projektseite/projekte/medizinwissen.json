@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
  "kurz": "Recallo (vorläufig): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
- "aktualisiert": "2026-12-14",
+ "aktualisiert": "2026-12-14T18:15",
  "von": "1 App-Programmierung › Medizin-Wissen (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 25,
- "stand": "Bau begonnen (Grundgerüst, Wiederholung, Tests); 4 Logo-Vorschläge für „Recallo“. Astra-Ergebnisse (Entwürfe, Name, Symbole) stehen in der Warteschlange. Nächstes: Bildschirme und Texte in 8 Sprachen.",
+ "fortschritt": 40,
+ "stand": "Erste Fassung gebaut: Lernen, Skripte, Ich, Ergebnis, Lernplan, 8 Sprachen, App-Symbol. Prüflauf auf GitHub läuft. Astra-Läufe (Entwürfe, Name, Symbole) in der Warteschlange.",
  "stand_datum": "2026-12-14",
- "naechstes": "Bildschirme (Lernen, Skripte, Ich), Texte in 8 Sprachen, erster Prüflauf; Astra-Ergebnisse einarbeiten.",
+ "naechstes": "Prüflauf grün machen, dann TestFlight; Astra-Ergebnisse (Name, Logo, Entwürfe) einarbeiten.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -180,51 +180,56 @@
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü Lernen·Skripte·Ich mit Foto-Knopf; Start mit Zahl fälliger Karten, Minuten-Plan, Stapel-Kante, Prüfungs-Lineal",
+   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+   "stunden": 4,
+   "stunden_ist": 3
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "in_arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Datenformat und Wiederholungs-Logik fertig, Bildschirme folgen",
-   "link": "",
-   "stunden": 4
+   "ergebnis": "Foto → Ergebnis „Vom Foto zum Stapel“ → Lernen mit Quellen-Kante, Fallfragen mit 5 Kästchen, Wiederholung im Abstand",
+   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+   "stunden": 4,
+   "stunden_ist": 3
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Skripte als Fächer-Regal mit Anteil sicher gewusst, Stapel-Ansicht, „Ich“ mit Prüfungstermin und Tagesziel",
+   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+   "stunden": 4,
+   "stunden_ist": 2
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bezahlseite aus dem Kern (3 Fotos frei, 7 Tage Test, kein Wochenabo), Hinweis „Lernhilfe, keine Diagnose“, Schwärzen von Patientenfeldern",
+   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+   "stunden": 4,
+   "stunden_ist": 0.5
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "147 Texte × 8 Sprachen + Kamera-/Foto-Texte (InfoPlist.strings); Datenblatt folgt mit den App-Store-Texten",
+   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+   "stunden": 4,
+   "stunden_ist": 2
   },
   {
    "phase": "Bau",
@@ -240,19 +245,20 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün; Namenskonflikte mit dem Kern geprüft",
+   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+   "stunden": 4,
+   "stunden_ist": 0.3
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Lauf 49343632171 gestartet (Commit edd83bca)",
    "link": "",
    "stunden": 4
   },
@@ -370,11 +376,12 @@
    "nr": 35,
    "phase": "Bau",
    "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Ich → Sprache, sofort wirksam (L10n.swift)",
+   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+   "stunden": 4,
+   "stunden_ist": 0.3
   },
   {
    "nr": 36,
@@ -403,7 +410,7 @@
    "titel": "Logo/App-Symbol Claude + Astra",
    "status": "in_arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "4 Claude-Symbole für „Recallo“ mit Startbildschirm-Probe (Favorit C: R aus Antwortkästchen); Astra-Symbole angefragt",
+   "ergebnis": "App-Symbol vorläufig Logo C (R aus Antwortkästchen); Astra-Symbole in der Warteschlange",
    "link": "Apps/MedizinWissen/marke/logo/uebersicht.png",
    "stunden": 2
   },
@@ -481,6 +488,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Bau erste Fassung: alle Bildschirme, Texte in 8 Sprachen, App-Symbol; erster Prüflauf."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Start Konto 2: Leitbild AMBOSS, Soll Fassung 1."
   },
   {
@@ -515,6 +526,13 @@
    "fassung": "1",
    "datum": "2026-12-14",
    "repo_pfad": "Apps/MedizinWissen/marke/logo/uebersicht.png",
+   "zweig": "claude/medizinwissen-leitbild"
+  },
+  {
+   "titel": "App-Symbol (vorläufig, Logo C)",
+   "fassung": "1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/MedizinWissen/Resources/Assets.xcassets/AppIcon.appiconset/icon.png",
    "zweig": "claude/medizinwissen-leitbild"
   }
  ],
