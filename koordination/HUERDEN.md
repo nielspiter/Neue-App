@@ -37,3 +37,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | sprachen | Markenname „Wortfang“ | Recht | DPMA/EUIPO/App Store prüfen | Chat, dann Inhaber | offen |
 | sprachen | Fotos an KI-Anbieter | Daten verlassen das Handy | Datenblatt + Zustimmung vor erstem Foto (Kernfunktion, erlaubt 19:00) | Chat | offen |
 | sprachen | Qualität KI-Wörter/Artikel | Qualität/Apple | Prüfliste 200 Wörter je Lernsprache | Chat | offen |
+| fahrzeugcheck | Historien-Daten (Unfälle, Kilometer, Diebstahl) kosten Geld | Geld/Vertrag | ohne Datenkauf bauen; Partner (z. B. Vermittlungsprovision) später als Frage | Inhaber | offen (Annahme: ohne) |
+| fahrzeugcheck | KI-Prüfbericht ist kein Gutachten (Haftung, Werbung) | Recht | Hinweis im Bericht und in den App-Store-Texten; Formulierung prüfen lassen | Inhaber | offen |
+| fahrzeugcheck | Fotos zur Auswertung an die KI | Daten verlassen das Handy | Kernfunktion, im Datenblatt ausweisen (Kennzeichen im Foto: Hinweis) | Chat | offen |
+| fahrzeugcheck | Name „Autolupe“ | Marke | Markenprüfung DE/EU vor Einreichung | Inhaber | offen |
