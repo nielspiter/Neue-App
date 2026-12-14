@@ -1,0 +1,181 @@
+import Foundation
+import SwiftData
+import CoreLocation
+
+/// Revier mit Grenze. Die Grenze liegt als JSON in `boundaryData` (robuster als Listen eigener Typen in SwiftData).
+@Model
+final class Revier {
+    var id: UUID = UUID()
+    var name: String = ""
+    var boundaryData: Data = Data()
+    var created: Date = Date()
+
+    init(name: String, boundary: [Coord] = []) {
+        self.id = UUID()
+        self.name = name
+        self.created = Date()
+        self.boundaryData = (try? JSONEncoder().encode(boundary)) ?? Data()
+    }
+
+    var boundary: [Coord] {
+        get { (try? JSONDecoder().decode([Coord].self, from: boundaryData)) ?? [] }
+        set { boundaryData = (try? JSONEncoder().encode(newValue)) ?? Data() }
+    }
+
+    var hectares: Double { Geo.hectares(boundary) }
+
+    var center: Coord? {
+        let b = boundary
+        guard !b.isEmpty else { return nil }
+        return Coord(lat: b.map(\.lat).reduce(0, +) / Double(b.count), lon: b.map(\.lon).reduce(0, +) / Double(b.count))
+    }
+}
+
+/// Einrichtung: Hochsitz, Kanzel, Kirrung, Wildkamera …
+@Model
+final class Facility {
+    var id: UUID = UUID()
+    var name: String = ""
+    var kindRaw: String = FacilityKind.highSeat.rawValue
+    var lat: Double = 0
+    var lon: Double = 0
+    /// Gute Windrichtungen (Herkunft des Windes), z. B. „sw,w“.
+    var goodWindsRaw: String = ""
+    var note: String = ""
+    var lastCheck: Date?
+    var revierID: UUID?
+    var created: Date = Date()
+
+    init(name: String, kind: FacilityKind, at coord: Coord, goodWinds: [WindDir] = [], revierID: UUID? = nil) {
+        self.id = UUID()
+        self.name = name
+        self.kindRaw = kind.rawValue
+        self.lat = coord.lat
+        self.lon = coord.lon
+        self.goodWindsRaw = WindDir.encode(goodWinds)
+        self.revierID = revierID
+        self.created = Date()
+    }
+
+    var kind: FacilityKind {
+        get { FacilityKind(rawValue: kindRaw) ?? .highSeat }
+        set { kindRaw = newValue.rawValue }
+    }
+
+    var goodWinds: [WindDir] {
+        get { WindDir.decode(goodWindsRaw) }
+        set { goodWindsRaw = WindDir.encode(newValue) }
+    }
+
+    var coord: Coord {
+        get { Coord(lat: lat, lon: lon) }
+        set { lat = newValue.lat; lon = newValue.lon }
+    }
+
+    func fit(_ wind: WindDir?) -> WindFit { WindFit.rate(wind: wind, good: goodWinds) }
+}
+
+/// Erlegtes Stück.
+@Model
+final class Harvest {
+    var id: UUID = UUID()
+    var speciesRaw: String = Species.reh.rawValue
+    var sexRaw: String = Sex.unknown.rawValue
+    var ageRaw: String = AgeClass.unknown.rawValue
+    var weightKg: Double?
+    var date: Date = Date()
+    var lat: Double = 0
+    var lon: Double = 0
+    var facilityID: UUID?
+    var revierID: UUID?
+    var huntRaw: String = HuntType.stand.rawValue
+    var windRaw: String?
+    var note: String = ""
+    @Attribute(.externalStorage) var photo: Data?
+
+    init(species: Species, sex: Sex, age: AgeClass, date: Date, at coord: Coord) {
+        self.id = UUID()
+        self.speciesRaw = species.rawValue
+        self.sexRaw = sex.rawValue
+        self.ageRaw = age.rawValue
+        self.date = date
+        self.lat = coord.lat
+        self.lon = coord.lon
+    }
+
+    var species: Species { get { Species(rawValue: speciesRaw) ?? .sonstige } set { speciesRaw = newValue.rawValue } }
+    var sex: Sex { get { Sex(rawValue: sexRaw) ?? .unknown } set { sexRaw = newValue.rawValue } }
+    var age: AgeClass { get { AgeClass(rawValue: ageRaw) ?? .unknown } set { ageRaw = newValue.rawValue } }
+    var hunt: HuntType { get { HuntType(rawValue: huntRaw) ?? .other } set { huntRaw = newValue.rawValue } }
+    var wind: WindDir? { get { windRaw.flatMap(WindDir.init(rawValue:)) } set { windRaw = newValue?.rawValue } }
+    var coord: Coord { get { Coord(lat: lat, lon: lon) } set { lat = newValue.lat; lon = newValue.lon } }
+    var displayName: String { GameName.name(species, sex, age) }
+}
+
+/// Wild gesehen.
+@Model
+final class Sighting {
+    var id: UUID = UUID()
+    var speciesRaw: String = Species.reh.rawValue
+    var count: Int = 1
+    var date: Date = Date()
+    var lat: Double = 0
+    var lon: Double = 0
+    var facilityID: UUID?
+    var revierID: UUID?
+    var note: String = ""
+
+    init(species: Species, count: Int, date: Date, at coord: Coord) {
+        self.id = UUID()
+        self.speciesRaw = species.rawValue
+        self.count = count
+        self.date = date
+        self.lat = coord.lat
+        self.lon = coord.lon
+    }
+
+    var species: Species { get { Species(rawValue: speciesRaw) ?? .sonstige } set { speciesRaw = newValue.rawValue } }
+    var coord: Coord { get { Coord(lat: lat, lon: lon) } set { lat = newValue.lat; lon = newValue.lon } }
+}
+
+/// Auswertungen ohne Datenbank (testbar).
+enum Tally {
+    struct Line: Identifiable, Equatable {
+        var species: Species
+        var sex: Sex
+        var age: AgeClass
+        var count: Int
+        var id: String { "\(species.rawValue)-\(sex.rawValue)-\(age.rawValue)" }
+    }
+
+    /// Streckenliste: Stück je Wildart, Geschlecht und Altersklasse, Schalenwild zuerst, sonst nach Anzahl.
+    static func lines(_ items: [(Species, Sex, AgeClass)]) -> [Line] {
+        var counts: [String: Line] = [:]
+        for (s, x, a) in items {
+            let key = "\(s.rawValue)-\(x.rawValue)-\(a.rawValue)"
+            counts[key, default: Line(species: s, sex: x, age: a, count: 0)].count += 1
+        }
+        let order = Species.allCases
+        return counts.values.sorted {
+            let i = order.firstIndex(of: $0.species) ?? 0, j = order.firstIndex(of: $1.species) ?? 0
+            if i != j { return i < j }
+            if $0.sex != $1.sex { return $0.sex.rawValue > $1.sex.rawValue }
+            return (AgeClass.allCases.firstIndex(of: $0.age) ?? 0) < (AgeClass.allCases.firstIndex(of: $1.age) ?? 0)
+        }
+    }
+
+    /// Streckenliste als CSV (Semikolon, für Tabellen in deutscher Einstellung). Vorlage für die Meldung, keine Meldung.
+    static func csv(title: String, lines: [Line]) -> String {
+        var out = [title, "\(T("csv.species"));\(T("csv.sex"));\(T("csv.age"));\(T("csv.count"))"]
+        for l in lines {
+            out.append("\(l.species.title);\(l.sex.title);\(l.age.title(for: l.species));\(l.count)")
+        }
+        out.append("\(T("csv.total"));;;\(lines.map(\.count).reduce(0, +))")
+        return out.joined(separator: "\n")
+    }
+
+    /// Stück je Einrichtung (für die Wärmekarte der Sitze).
+    static func perFacility(_ ids: [UUID?]) -> [UUID: Int] {
+        ids.compactMap { $0 }.reduce(into: [:]) { $0[$1, default: 0] += 1 }
+    }
+}

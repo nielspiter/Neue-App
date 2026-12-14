@@ -18,11 +18,17 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - Vorschlag Aufbau-Variante (Abstand 8 von 15 zu jeder vergebenen Zeile, gerechnet aus `docs/VARIANTEN.md` auf cznay1):
   dock · segments · tiles · mittig · planThenMain · timeline · calm · none · cards · outlined · block, gradient · grouped · default, bold.
 
+- 14.12.: `LEITBILD.md` (Leitbild Jagdgefährte, Abgleich onX Hunt, Gegner Waidly) und `SOLL.md` (Menü Karte · Strecke · [+] · Ansitz · Ich,
+  Preis 22,99 €/Jahr, 2,99 €/Monat nach Preis-Regel). Video-Auftrag (6 Links) in `docs/leitbild/videos/auftraege.md` (cznay1).
+- 14.12.: Entwürfe fertig (`entwuerfe/`, Satz A dieser Chat, Satz B zweites Modell Sonnet), Rangliste in `entwuerfe/README.md`.
+  **Entwurfsseite: https://claude.ai/artifact/EC5T4SgGJZWNZYGr4n7igT** (privat in Konto 2; der Inhaber muss sie ggf. über „Teilen“ freigeben).
+  Platz 1: Karte-B1, Abschuss-B1, Leiste-A1, Strecke-B1, Ansitz-B1, Ich-B1, Gesamtbild-A1 (Farben Rost/Dämmerblau). Wahl des Inhabers steht aus.
+
 ## Nächster Schritt
-1. `LEITBILD.md` (Branchenführer DACH + US, Menü, Abläufe, Bezahlseite, Quellen mit Datum).
-2. `SOLL.md`, `APP.md` (Steckbrief, eigenes Aussehen, eigener Nutzen).
-3. Entwürfe `entwuerfe/` (Satz A dieser Chat, Satz B zweites Modell), Rangliste Platz 1–4, Entwurfsseite als Artifact.
-4. Bau mit Platz 1 (offline geprüft).
+1. Bau mit Platz 1 (offline geprüft, kein CI-Lauf ohne Ja): Quelltext unter `Sources/` angefangen (Game, Astro, Models, Recipe,
+   App, Standort, Wind); es fehlen Ansichten (`Views/`), Texte DE/EN, project.yml, Symbol, Tests, APP.md, Datenschutzseiten.
+2. Nach Video-Auswertung `LEITBILD.md` nachtragen (Menünamen Jagdgefährte).
+3. Wahl des Inhabers einarbeiten, sobald sie kommt.
 
 ## Offene Fragen
 - keine
