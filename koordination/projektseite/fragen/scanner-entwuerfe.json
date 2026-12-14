@@ -395,7 +395,7 @@
  ],
  "empfehlung": 0,
  "prio": 2,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "Apps/Hausakte/entwuerfe (Zweig claude/scanner-leitbild)",
  "vorschau": [
   "Apps/Hausakte/entwuerfe/bilder/stil1.jpg",
@@ -930,5 +930,6 @@
   ],
   "gegenprobe_gesamt": "steht aus"
  },
- "bewertung_datei": "Apps/Hausakte/entwuerfe/bewertung.md (Zweig claude/scanner-leitbild)"
+ "bewertung_datei": "Apps/Hausakte/entwuerfe/bewertung.md (Zweig claude/scanner-leitbild)",
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }

@@ -2,7 +2,7 @@
  "id": "laufen-entwuerfe",
  "projekt": "laufen",
  "titel": "Hausrunde: Grundstil und Bildschirme",
- "status": "offen",
+ "status": "erledigt",
  "frage": "Für Hausrunde gibt es 5 Grundstile und je Bildschirm 5 Entwürfe. Empfohlen ist der Stil „Startnummer“ mit Platz 1 je Bildschirm (zwei Bewerter, blind). Damit wird jetzt gebaut; Sie können jederzeit wechseln. „So macht es der Marktführer“ ist nur zum Vergleich da. Astra bewertet nach, sobald wieder OpenAI-Guthaben da ist.",
  "stile": [
   {
@@ -1053,5 +1053,6 @@
    "text": "Anderer Stil/andere Variante (bitte im Kommentar)"
   }
  ],
- "einigung": "Claude + blinder Zweitbewerter einig über Platz 1 (Mittelwert); Astra ausstehend (Guthaben)"
+ "einigung": "Claude + blinder Zweitbewerter einig über Platz 1 (Mittelwert); Astra ausstehend (Guthaben)",
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }

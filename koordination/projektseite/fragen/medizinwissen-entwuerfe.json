@@ -1,7 +1,7 @@
 {
  "id": "medizinwissen-entwuerfe",
  "projekt": "medizinwissen",
- "status": "offen",
+ "status": "erledigt",
  "datum": "2026-12-14",
  "titel": "Lernvisite (Medizin-Wissen): Aussehen – 5 Grundstile, 7 Bildschirme je 5 Varianten",
  "text": "Variante „So macht es der Marktführer (AMBOSS)“ nur zum Vergleich. Empfehlung = Platz 1 nach Bewertung A–F zweier Bewerter (Grundstil „Antwortbogen“, Karteikasten fiel bei „Kein KI-Look“ durch). Astra entwirft und bewertet noch mit (bis 3 Runden); das Ergebnis ist vorab freigegeben (Nachtrag 18:15 A) und wird ohne Rückfrage gebaut. Sie müssen nichts tun.",
@@ -478,5 +478,6 @@
    "Prüfungs-Lineal: Tage bis zum Examen mit Fach-Abschnitten"
   ],
   "gegenprobe": "Start, Ablauf, Menü, Analyse: klar andere App; Lernen: erkennbar anders (wird nachgeschärft)"
- }
+ },
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }

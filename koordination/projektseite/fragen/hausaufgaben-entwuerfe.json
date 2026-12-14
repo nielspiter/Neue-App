@@ -2,7 +2,7 @@
  "id": "hausaufgaben-entwuerfe",
  "projekt": "hausaufgaben",
  "datum": "2026-12-14",
- "status": "offen",
+ "status": "erledigt",
  "frage": "Entwürfe Runde 1 der Hausaufgaben-Hilfe: Empfehlung ist je Bildschirm Variante A im Grundstil „Heftrand“. Die gemeinsame Wahl mit Astra läuft; das Ergebnis wird ohne Rückfrage gebaut (Ihre Vorab-Zusage). Sie können hier trotzdem jederzeit anders wählen.",
  "empfehlung": "Je Bildschirm A, Grundstil Heftrand",
  "optionen": [
@@ -175,5 +175,6 @@
   "claude": "Apps/Rotstift/entwuerfe/bewertung.md",
   "astra": "läuft (frage-design-hausaufgaben-entwurf-1)"
  },
- "einigung": "offen"
+ "einigung": "offen",
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }

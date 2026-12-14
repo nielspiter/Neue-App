@@ -16,7 +16,8 @@
   "Je Bildschirm seitlich wischen; „Empfehlung“ ist markiert."
  ],
  "prio": 3,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "Apps/Paketlotse/entwuerfe/README.md",
- "erstellt": "2026-12-14"
+ "erstellt": "2026-12-14",
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }

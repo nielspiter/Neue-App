@@ -752,11 +752,12 @@
  },
  "einigung": "Claude-intern einig: Variante 2 auf allen 5 Bildschirmen, Grundstil Rätselheft; Astra Runde 1 ausstehend (frage-design-nachgefragt-entwurf-1)",
  "prio": "niedrig",
- "status": "erledigt – vorab freigegeben",
+ "status": "erledigt",
  "quelle": "Apps/Nachgefragt/entwuerfe/v1 (claude/kichat-leitbild)",
  "vorschau": "Apps/Nachgefragt/entwuerfe/v1/auswahl.html",
  "zweig": "claude/kichat-leitbild",
  "bewertung_datei": "Apps/Nachgefragt/entwuerfe/v1/bewertung.md",
  "erstellt": "2026-12-14",
- "aktualisiert": "2026-12-14"
+ "aktualisiert": "2026-12-14",
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }

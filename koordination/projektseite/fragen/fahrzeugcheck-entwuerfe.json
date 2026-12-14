@@ -1851,7 +1851,8 @@
   "Andere Wahl (bitte im Kommentar)"
  ],
  "empfehlung": "Empfehlung bauen (vorausgewählt)",
- "status": "erledigt – vorab freigegeben",
+ "status": "erledigt",
  "datum": "2026-12-14",
- "stile_bild": "Apps/Autolupe/entwuerfe/bilder/stile.jpg"
+ "stile_bild": "Apps/Autolupe/entwuerfe/bilder/stile.jpg",
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }

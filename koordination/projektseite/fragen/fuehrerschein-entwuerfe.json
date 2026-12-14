@@ -941,9 +941,10 @@
  ],
  "empfehlung": 0,
  "prio": 3,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "Apps/Vorfahrt/entwuerfe/auswahl.html (Zweig claude/fuehrerschein-leitbild)",
  "zweig": "claude/fuehrerschein-leitbild",
  "erstellt": "2026-12-14T19:30:00Z",
- "bewertung_datei": "Apps/Vorfahrt/entwuerfe/bewertung.md (Zweig claude/fuehrerschein-leitbild)"
+ "bewertung_datei": "Apps/Vorfahrt/entwuerfe/bewertung.md (Zweig claude/fuehrerschein-leitbild)",
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }

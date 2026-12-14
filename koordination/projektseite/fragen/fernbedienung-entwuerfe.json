@@ -1277,7 +1277,7 @@
  ],
  "empfehlung": 0,
  "prio": 2,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "Apps/Schaltpult/entwuerfe/ (Zweig claude/fernbedienung-leitbild): stile.json, bildschirme.json, auswahl.html, bewertung.md, bilder/",
  "erstellt": "2026-12-14T20:30:00Z",
  "zweig": "claude/fernbedienung-leitbild",
@@ -1321,5 +1321,6 @@
     "summe": 92.0
    }
   ]
- }
+ },
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }

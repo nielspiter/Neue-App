@@ -370,7 +370,7 @@
  ],
  "empfehlung": 0,
  "prio": 2,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "Apps/JagdKarte/entwuerfe/v3 (Zweig claude/jagdkarte-leitbild)",
  "vorschau": [
   "Apps/JagdKarte/entwuerfe/v3/bilder/stil1.jpg",
@@ -689,5 +689,6 @@
   "gegenprobe_gesamt": "eine klar andere App",
   "ki_look": "Agentur"
  },
- "bewertung_datei": "Apps/JagdKarte/entwuerfe/bewertung.md (Zweig claude/jagdkarte-leitbild)"
+ "bewertung_datei": "Apps/JagdKarte/entwuerfe/bewertung.md (Zweig claude/jagdkarte-leitbild)",
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }

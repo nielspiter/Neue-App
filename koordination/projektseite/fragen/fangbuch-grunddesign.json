@@ -16,7 +16,8 @@
   "Je Bildschirm eine der 5 Varianten wählen; Variante 1 zeigt zum Vergleich, wie Fishbrain es macht."
  ],
  "prio": 3,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "koordination/auftraege.md 14.12. 15:00",
- "erstellt": "2026-12-14T14:55:00Z"
+ "erstellt": "2026-12-14T14:55:00Z",
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }

@@ -949,9 +949,10 @@
  ],
  "empfehlung": 0,
  "prio": 3,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "Apps/Wandklar/entwuerfe/gen_stile.py",
  "repo_pfad": "Apps/Wandklar/entwuerfe/stile/auswahl.html",
  "zweig": "claude/wandklar-leitbild",
- "erstellt": "2026-12-14T18:40:00Z"
+ "erstellt": "2026-12-14T18:40:00Z",
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }

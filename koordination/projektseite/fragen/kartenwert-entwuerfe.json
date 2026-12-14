@@ -1141,12 +1141,13 @@
  ],
  "empfehlung": 0,
  "prio": 2,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "Apps/Kartenwert/entwuerfe/kartenwert-entwuerfe.json (Zweig claude/kartenwert-leitbild)",
  "erstellt": "2026-12-14T19:00:00Z",
  "bewertung": {
   "regel": "SOLL.md 17:00/17:15/17:30/18:15, Gewichte A25 B20 C15 D10 E20 F10, Summe = Σ Punkte×Gewicht/5 (max. 100); Bewerter: App-Chat; Astra-Runde steht aus",
   "datei": "Apps/Kartenwert/entwuerfe/bewertung.md"
  },
- "zweig": "claude/kartenwert-leitbild"
+ "zweig": "claude/kartenwert-leitbild",
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }

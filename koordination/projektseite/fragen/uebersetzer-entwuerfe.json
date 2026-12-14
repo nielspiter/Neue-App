@@ -815,7 +815,7 @@
  ],
  "empfehlung": 0,
  "prio": 2,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "Apps/Zeilenweise/entwuerfe (Zweig claude/uebersetzer-leitbild)",
  "vorschau": [
   "Apps/Zeilenweise/entwuerfe/bilder/stil1.jpg",
@@ -1182,5 +1182,6 @@
   "gegenprobe_gesamt": "ausstehend (Astra-Abstimmung folgt)",
   "ki_look": "Selbstprüfung: keine Schattenkarten, kein 2×2-Raster, keine Symbole in Farbkreisen, keine Begrüßung, kein Ring; Blindprüfung steht aus"
  },
- "bewertung_datei": "Apps/Zeilenweise/entwuerfe/bewertung.md (Zweig claude/uebersetzer-leitbild)"
+ "bewertung_datei": "Apps/Zeilenweise/entwuerfe/bewertung.md (Zweig claude/uebersetzer-leitbild)",
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
 }
