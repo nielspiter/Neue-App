@@ -18,6 +18,8 @@ Projekt-Chat **sofort** seine Zeilen in der Datenablage nach. Ohne Rückfrage, o
 Antworten des Inhabers holt jeder Projekt-Chat **zu Beginn jeder Runde** ab (siehe unten).
 
 ## Werkzeug
+**Ab 14.12.2026 05:00 Wien: Projekt-Chats schreiben NICHT mehr selbst (Erlauben-Fenster beim Inhaber), sondern Dateien nach koordination/projektseite/LIESMICH.md. Nur die Steuerung schreibt in die Seite.**
+
 In Claude Code: Werkzeug `ArtifactData` (mit ToolSearch `select:ArtifactData` laden), immer mit
 `url: "https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii"`. Lesen: `get`/`list`/`query`. Schreiben: `update` (Felder
 zusammenführen) oder `set` (ganz ersetzen), mehrere auf einmal mit `batch`. **Jedes Schreiben auf ein vorhandenes Dokument braucht
