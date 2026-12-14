@@ -39,7 +39,7 @@
 "devices.manual.where" = "Adres można znaleźć na telewizorze w Ustawienia › Sieć › Stan sieci.";
 "devices.mine" = "Moje telewizory";
 "devices.none" = "Nic nie znaleziono. Czy telewizor jest włączony i w tej samej sieci Wi-Fi? Jeśli nie, proszę wpisać jego IP ręcznie.";
-"devices.pin.body" = "Proszę wpisać liczbę, którą teraz pokazuje telewizor (Sony: klucz wstępny z ustawień sieci).";
+"devices.pin.body" = "Proszę wpisać kod, który teraz pokazuje telewizor (Google TV: 6 znaków z cyfr i liter; Sony: klucz wstępny z ustawień sieci).";
 "devices.pin.title" = "PIN z telewizora";
 "devices.remove" = "Usuń";
 "devices.rename" = "Zmień nazwę";
@@ -63,7 +63,7 @@
 "err.protocol" = "Telewizor odpowiedział nieoczekiwanie.";
 "err.reach" = "Telewizor nie odpowiada.";
 "err.timeout" = "Brak odpowiedzi na czas.";
-"guide.android.1" = "Google TV / Android TV pojawi się w jednej z kolejnych wersji. Do tego czasu pomoże aplikacja Google TV.";
+"guide.android.1" = "Proszę włączyć telewizor, iPhone w tej samej sieci Wi-Fi. Przy łączeniu telewizor pokaże 6-znakowy kod z cyfr i liter – proszę go wpisać.";
 "guide.demo.1" = "Przykładowy telewizor pokazuje każdy krok bez prawdziwego urządzenia.";
 "guide.lg.1" = "Proszę włączyć telewizor i połączyć go z tą samą siecią Wi-Fi co iPhone.";
 "guide.lg.2" = "Ustawienia › Ogólne › Urządzenia › Zarządzanie telewizorem: włącz „Włącz przez aplikację mobilną”.";

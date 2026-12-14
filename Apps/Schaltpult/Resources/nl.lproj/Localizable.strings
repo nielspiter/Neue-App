@@ -39,7 +39,7 @@
 "devices.manual.where" = "Het adres vindt u op de tv onder Instellingen › Netwerk › Netwerkstatus.";
 "devices.mine" = "Mijn tv's";
 "devices.none" = "Niets gevonden. Staat de tv aan en zit hij op hetzelfde wifinetwerk? Voer anders het IP-adres handmatig in.";
-"devices.pin.body" = "Voer het getal in dat de tv nu toont (Sony: de vooraf gedeelde sleutel uit de netwerkinstellingen).";
+"devices.pin.body" = "Voer de code in die de tv nu toont (Google TV: 6 tekens met cijfers en letters; Sony: de vooraf gedeelde sleutel uit de netwerkinstellingen).";
 "devices.pin.title" = "Pincode van de tv";
 "devices.remove" = "Verwijderen";
 "devices.rename" = "Wijzig naam";
@@ -63,7 +63,7 @@
 "err.protocol" = "De tv gaf een onverwacht antwoord.";
 "err.reach" = "De tv reageert niet.";
 "err.timeout" = "Geen antwoord op tijd.";
-"guide.android.1" = "Google TV / Android TV volgt in een volgende versie. Tot die tijd helpt de Google TV-app.";
+"guide.android.1" = "Zet de tv aan, iPhone op hetzelfde wifi. Bij het verbinden toont de tv een code van 6 tekens (cijfers en letters) – voer die in.";
 "guide.demo.1" = "De voorbeeld-tv laat elke stap zien zonder echt apparaat.";
 "guide.lg.1" = "Zet de tv aan en verbind hem met hetzelfde wifinetwerk als de iPhone.";
 "guide.lg.2" = "Instellingen › Algemeen › Apparaten › Tv-beheer: zet ‘Inschakelen via mobiele app’ aan.";

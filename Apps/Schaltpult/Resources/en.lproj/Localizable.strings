@@ -39,7 +39,7 @@
 "devices.manual.where" = "Find the address on the TV under Settings › Network › Network status.";
 "devices.mine" = "My TVs";
 "devices.none" = "Nothing found. Is the TV on and on the same Wi-Fi? Otherwise enter its IP by hand.";
-"devices.pin.body" = "Enter the number the TV shows now (Sony: the pre-shared key from the network settings).";
+"devices.pin.body" = "Enter the code the TV shows now (Google TV: 6 characters of digits and letters; Sony: the pre-shared key from the network settings).";
 "devices.pin.title" = "PIN from the TV";
 "devices.remove" = "Remove";
 "devices.rename" = "Rename";
@@ -63,7 +63,7 @@
 "err.protocol" = "The TV answered unexpectedly.";
 "err.reach" = "The TV is not answering.";
 "err.timeout" = "No answer in time.";
-"guide.android.1" = "Google TV / Android TV follows in an upcoming version. Until then the Google TV app helps.";
+"guide.android.1" = "Turn the TV on and keep the iPhone on the same Wi-Fi. When you connect, the TV shows a 6-character code of digits and letters – enter it.";
 "guide.demo.1" = "The sample TV shows every flow without a real device.";
 "guide.lg.1" = "Switch the TV on and join the same Wi-Fi as the iPhone.";
 "guide.lg.2" = "Settings › General › Devices › TV Management: turn on “Turn on via mobile app”.";

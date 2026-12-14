@@ -39,7 +39,7 @@
 "devices.manual.where" = "La dirección está en el televisor, en Ajustes › Red › Estado de la red.";
 "devices.mine" = "Mis televisores";
 "devices.none" = "No se ha encontrado nada. ¿Está el televisor encendido y en la misma wifi? Si no, introduzca su IP a mano.";
-"devices.pin.body" = "Introduzca el número que muestra ahora el televisor (Sony: la clave precompartida de los ajustes de red).";
+"devices.pin.body" = "Introduzca el código que muestra ahora el televisor (Google TV: 6 caracteres de cifras y letras; Sony: la clave precompartida de los ajustes de red).";
 "devices.pin.title" = "PIN del televisor";
 "devices.remove" = "Eliminar";
 "devices.rename" = "Cambiar nombre";
@@ -63,7 +63,7 @@
 "err.protocol" = "El televisor ha respondido de forma inesperada.";
 "err.reach" = "El televisor no responde.";
 "err.timeout" = "Sin respuesta a tiempo.";
-"guide.android.1" = "Google TV / Android TV llegará en una próxima versión. Mientras tanto, la app Google TV le puede ayudar.";
+"guide.android.1" = "Encienda el televisor, con el iPhone en la misma wifi. Al conectar, el televisor muestra un código de 6 caracteres (cifras y letras): introdúzcalo.";
 "guide.demo.1" = "El televisor de ejemplo muestra cada paso sin un aparato real.";
 "guide.lg.1" = "Encienda el televisor y conéctelo a la misma wifi que el iPhone.";
 "guide.lg.2" = "Configuración › General › Dispositivos › Gestión de TV: active «Encender a través de la aplicación móvil».";

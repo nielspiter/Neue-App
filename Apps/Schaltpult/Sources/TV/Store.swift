@@ -82,10 +82,34 @@ final class TVStore {
         }
     }
 
-    /// Koppeln (Samsung/LG: „Zulassen“ am Fernseher; Sony: PIN/Vorab-Schlüssel).
+    /// Laufende Google-TV-Kopplungen je Adresse (Code wird am Fernseher gezeigt).
+    private var atvPairings: [String: AndroidTVPairing] = [:]
+
+    /// Google TV: Kopplung beginnen, danach zeigt der Fernseher einen 6-stelligen Code.
+    func startPairing(host: String) async -> TVError? {
+        busy = true
+        defer { busy = false }
+        atvPairings[host]?.cancel()
+        let p = AndroidTVPairing(host: host)
+        do {
+            try await p.start()
+            atvPairings[host] = p
+            return nil
+        } catch let e as TVError { return e } catch { return .notReachable }
+    }
+
+    /// Koppeln (Samsung/LG: „Zulassen“ am Fernseher; Sony: PIN/Vorab-Schlüssel; Google TV: Code vom Fernseher).
     func pair(_ d: TVDevice, pin: String? = nil) async -> TVError? {
         busy = true
         defer { busy = false }
+        if d.brand == .androidTV {
+            guard let p = atvPairings[d.host], let pin else { return .needsPairing }
+            do {
+                try await p.finish(pin: pin)
+                atvPairings[d.host] = nil
+                PairingStore.save("paired", for: d)
+            } catch let e as TVError { return e } catch { return .notReachable }
+        }
         let c = TVClients.make(for: d, pin: pin)
         do {
             try await c.connect()

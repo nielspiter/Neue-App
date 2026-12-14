@@ -51,8 +51,8 @@ enum TVBrand: String, Codable, CaseIterable, Identifiable {
 
     enum Pairing: String, Codable { case none, allowOnTV, pin }
 
-    /// Im ersten Bau steuerbar (Google/Android TV folgt mit Protokoll v2, siehe UEBERGABE.md).
-    var supported: Bool { self != .androidTV }
+    /// Steuerbar (Google/Android TV seit Teil 3 über Protokoll v2).
+    var supported: Bool { true }
 }
 
 /// Taste der Fernbedienung, unabhängig von der Marke.

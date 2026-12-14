@@ -39,7 +39,7 @@
 "devices.manual.where" = "Die Adresse steht am Fernseher unter Einstellungen › Netzwerk › Netzwerkstatus.";
 "devices.mine" = "Meine Fernseher";
 "devices.none" = "Nichts gefunden. Ist der Fernseher an und im selben WLAN? Sonst die IP von Hand eingeben.";
-"devices.pin.body" = "Geben Sie die Zahl ein, die der Fernseher jetzt zeigt (bei Sony: den Vorab-Schlüssel aus den Netzwerk-Einstellungen).";
+"devices.pin.body" = "Geben Sie die Zahl ein, die der Fernseher jetzt zeigt (Google TV: 6 Zeichen aus Ziffern und Buchstaben; Sony: den Vorab-Schlüssel aus den Netzwerk-Einstellungen).";
 "devices.pin.title" = "PIN vom Fernseher";
 "devices.remove" = "Entfernen";
 "devices.rename" = "Umbenennen";
@@ -63,7 +63,7 @@
 "err.protocol" = "Der Fernseher hat unerwartet geantwortet.";
 "err.reach" = "Der Fernseher antwortet nicht.";
 "err.timeout" = "Keine Antwort in der Zeit.";
-"guide.android.1" = "Google TV / Android TV folgt in einer der nächsten Fassungen. Bis dahin hilft die Google-TV-App.";
+"guide.android.1" = "Fernseher einschalten, iPhone im selben WLAN. Beim Verbinden zeigt der Fernseher einen 6-stelligen Code aus Ziffern und Buchstaben – diesen eingeben.";
 "guide.demo.1" = "Der Beispiel-Fernseher zeigt alle Abläufe ohne echtes Gerät.";
 "guide.lg.1" = "Fernseher einschalten und ins selbe WLAN wie das iPhone.";
 "guide.lg.2" = "Einstellungen › Allgemein › Geräte › TV-Verwaltung: „Über mobile App einschalten“ an.";

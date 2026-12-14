@@ -39,7 +39,7 @@
 "devices.manual.where" = "L'adresse se trouve sur le téléviseur sous Paramètres › Réseau › État du réseau.";
 "devices.mine" = "Mes téléviseurs";
 "devices.none" = "Rien trouvé. Le téléviseur est-il allumé et sur le même Wi-Fi ? Sinon, saisissez son adresse IP manuellement.";
-"devices.pin.body" = "Saisissez le nombre affiché maintenant sur le téléviseur (Sony : la clé pré-partagée des paramètres réseau).";
+"devices.pin.body" = "Saisissez le code affiché maintenant sur le téléviseur (Google TV : 6 caractères, chiffres et lettres ; Sony : la clé pré-partagée des paramètres réseau).";
 "devices.pin.title" = "Code PIN du téléviseur";
 "devices.remove" = "Supprimer";
 "devices.rename" = "Renommer";
@@ -63,7 +63,7 @@
 "err.protocol" = "Le téléviseur a répondu de façon inattendue.";
 "err.reach" = "Le téléviseur ne répond pas.";
 "err.timeout" = "Pas de réponse à temps.";
-"guide.android.1" = "Google TV / Android TV arrive dans une prochaine version. En attendant, l'application Google TV peut vous aider.";
+"guide.android.1" = "Allumez le téléviseur, iPhone sur le même Wi-Fi. À la connexion, le téléviseur affiche un code de 6 caractères (chiffres et lettres) : saisissez-le.";
 "guide.demo.1" = "Le téléviseur d'exemple montre chaque étape sans appareil réel.";
 "guide.lg.1" = "Allumez le téléviseur et connectez-le au même Wi-Fi que l'iPhone.";
 "guide.lg.2" = "Paramètres › Général › Appareils › Gestion du téléviseur : activez « Allumer via l'application mobile ».";

@@ -37,7 +37,9 @@ struct DevicesView: View {
         .disabled(store.busy)
         .overlay { if store.busy { pairingOverlay } }
         .alert(T("devices.pin.title"), isPresented: Binding(get: { pairing?.brand.pairing == .pin }, set: { if !$0 { pairing = nil } })) {
-            TextField("0000", text: $pin).keyboardType(.numberPad)
+            TextField(pairing?.brand == .androidTV ? "A1B2C3" : "0000", text: $pin)
+                .keyboardType(pairing?.brand == .androidTV ? .asciiCapable : .numberPad)
+                .textInputAutocapitalization(.characters).autocorrectionDisabled()
             Button(T("devices.connect")) { if let p = pairing { pairing = nil; Task { await connect(p, pin: pin) } } }
             Button(T("common.cancel"), role: .cancel) { pairing = nil }
         } message: { Text(T("devices.pin.body")) }
@@ -161,6 +163,13 @@ struct DevicesView: View {
             return
         }
         pairError = nil
+        if tv.brand == .androidTV {
+            // Erst verbinden, dann zeigt der Fernseher den Code; danach fragen wir ihn ab.
+            Task {
+                if let e = await store.startPairing(host: tv.host) { pairError = e } else { pin = ""; pairing = tv }
+            }
+            return
+        }
         if tv.brand.pairing == .pin { pin = ""; pairing = tv; return }
         Task { await connect(tv, pin: nil) }
     }

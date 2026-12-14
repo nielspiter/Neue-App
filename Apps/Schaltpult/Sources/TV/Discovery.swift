@@ -51,7 +51,7 @@ struct FoundTV: Identifiable, Hashable {
 /// Sucht Fernseher im eigenen WLAN: offene Steuer-Ports abfragen, dann Marke und Namen bestätigen.
 enum TVFinder {
     /// Reihenfolge der Proben je Adresse.
-    static let probes: [TVBrand] = [.roku, .samsung, .lg, .philips, .sony]
+    static let probes: [TVBrand] = [.roku, .samsung, .lg, .philips, .sony, .androidTV]
 
     /// Ist der Port offen? (TCP-Verbindungsaufbau, kurze Wartezeit.)
     static func isOpen(host: String, port: UInt16, timeout: Double = 0.6) async -> Bool {
@@ -119,7 +119,10 @@ enum TVFinder {
             guard let u = URL(string: "http://\(host)/sony/system"), case let (_, r)? = try? await LocalTrust.session.data(from: u),
                   ((r as? HTTPURLResponse)?.statusCode ?? 0) > 0 else { return nil }
             return FoundTV(host: host, brand: .sony, name: "Sony Bravia", model: "")
-        case .androidTV, .demo:
+        case .androidTV:
+            // Port 6466 offen = Google TV / Android TV (Sony wird vorher über /sony/system erkannt).
+            return FoundTV(host: host, brand: .androidTV, name: "Google TV", model: "")
+        case .demo:
             return nil
         }
     }

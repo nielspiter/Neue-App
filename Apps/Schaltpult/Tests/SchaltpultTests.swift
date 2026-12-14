@@ -86,3 +86,63 @@ final class TVLogicTests: XCTestCase {
         XCTAssertEqual(c.typed, "Tatort")
     }
 }
+
+final class AndroidTVTests: XCTestCase {
+    private func hex(_ d: Data) -> String { d.map { String(format: "%02x", $0) }.joined() }
+
+    func testVarintAndFraming() {
+        XCTAssertEqual(hex(Proto.varint(300)), "ac02")
+        XCTAssertEqual(hex(Proto.varint(0)), "00")
+        var buf = Proto.framed(Data([1, 2, 3])) + Data([5])
+        XCTAssertEqual(Proto.unframe(&buf), Data([1, 2, 3]))
+        XCTAssertNil(Proto.unframe(&buf), "unvollständige Nachricht bleibt im Puffer")
+        XCTAssertEqual(buf, Data([5]))
+    }
+
+    func testPairingMessagesMatchProtocol() {
+        XCTAssertEqual(hex(ATVMessage.pairingRequest(client: "Schaltpult")),
+                       "080210c80152170a0961747672656d6f7465120a536368616c7470756c74")
+        XCTAssertEqual(hex(ATVMessage.key(24)), "520408181003")
+        let ack = Proto.int(1, 2) + Proto.int(2, 200) + Proto.bytes(11, Data())
+        XCTAssertEqual(ATVMessage.pairingKind(ack).status, 200)
+        XCTAssertEqual(ATVMessage.pairingKind(ack).kind, 11)
+        XCTAssertEqual(ATVMessage.pairingKind(Proto.int(1, 2) + Proto.int(2, 402)).status, 402)
+    }
+
+    func testRemoteKinds() {
+        XCTAssertEqual(ATVMessage.remoteKind(Proto.bytes(8, Proto.int(1, 7) + Proto.int(2, 1))), .ping(7))
+        XCTAssertEqual(ATVMessage.remoteKind(ATVMessage.remoteConfigure()), .configure)
+        XCTAssertEqual(ATVMessage.remoteKind(ATVMessage.remoteSetActive()), .setActive)
+        XCTAssertEqual(ATVMessage.remoteKind(Proto.bytes(40, Data())), .other)
+    }
+
+    func testPairingSecretChecksFirstByte() {
+        let c = RSAPublic(modulus: Data([0xC1, 0x02]), exponent: Data([1, 0, 1]))
+        let s = RSAPublic(modulus: Data([0xD3, 0x04]), exponent: Data([1, 0, 1]))
+        let d = ATVSecret.secret(pin: "e5abcd", client: c, server: s)
+        XCTAssertEqual(d.map(hex), "e539ba80321eb66d6628b670e04196413c06e5a88613d0851d8d2ab9e886f67e")
+        XCTAssertNil(ATVSecret.secret(pin: "E6ABCD", client: c, server: s), "Tippfehler wird erkannt")
+        XCTAssertNil(ATVSecret.normalized("12345"))
+        XCTAssertNil(ATVSecret.normalized("12345G"))
+    }
+
+    func testDERLengthsAndRSAKeyRoundTrip() {
+        XCTAssertEqual(hex(DER.length(5)), "05")
+        XCTAssertEqual(hex(DER.length(200)), "81c8")
+        XCTAssertEqual(hex(DER.length(300)), "82012c")
+        let n = Data([0x00, 0xC1] + [UInt8](repeating: 7, count: 255))
+        let pkcs1 = DER.seq(DER.integer(n), DER.integer(Data([1, 0, 1])))
+        let k = DER.rsaPublic(pkcs1: pkcs1)
+        XCTAssertEqual(k?.modulus.count, 256)
+        XCTAssertEqual(k?.modulus.first, 0xC1)
+        XCTAssertEqual(k?.exponent, Data([1, 0, 1]))
+    }
+
+    func testAndroidKeymapComplete() {
+        for k in TVKey.allCases { XCTAssertNotNil(Keymap.androidTV(k), "Android \(k)") }
+        XCTAssertEqual(Keymap.androidTV(.digit0), 7)
+        XCTAssertEqual(Keymap.androidTV(.digit9), 16)
+        XCTAssertTrue(TVBrand.androidTV.supported)
+        XCTAssertTrue(TVFinder.probes.contains(.androidTV))
+    }
+}

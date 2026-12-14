@@ -39,7 +39,7 @@
 "devices.manual.where" = "L'indirizzo si trova sul televisore in Impostazioni › Rete › Stato della rete.";
 "devices.mine" = "I miei televisori";
 "devices.none" = "Nessun risultato. Il televisore è acceso e sullo stesso Wi-Fi? Altrimenti inserisca il suo IP a mano.";
-"devices.pin.body" = "Inserisca il numero che il televisore mostra ora (Sony: la chiave precondivisa delle impostazioni di rete).";
+"devices.pin.body" = "Inserisca il codice che il televisore mostra ora (Google TV: 6 caratteri tra cifre e lettere; Sony: la chiave precondivisa delle impostazioni di rete).";
 "devices.pin.title" = "PIN del televisore";
 "devices.remove" = "Rimuovi";
 "devices.rename" = "Rinomina";
@@ -63,7 +63,7 @@
 "err.protocol" = "Il televisore ha risposto in modo inatteso.";
 "err.reach" = "Il televisore non risponde.";
 "err.timeout" = "Nessuna risposta in tempo.";
-"guide.android.1" = "Google TV / Android TV arriverà in una prossima versione. Nel frattempo può aiutare l'app Google TV.";
+"guide.android.1" = "Accenda il televisore, iPhone sulla stessa rete Wi-Fi. Alla connessione il televisore mostra un codice di 6 caratteri (cifre e lettere): lo inserisca.";
 "guide.demo.1" = "Il televisore di esempio mostra ogni passaggio senza un apparecchio reale.";
 "guide.lg.1" = "Accenda il televisore e lo colleghi allo stesso Wi-Fi dell'iPhone.";
 "guide.lg.2" = "Impostazioni › Generale › Dispositivi › Gestione TV: attivi «Accendi tramite app mobile».";

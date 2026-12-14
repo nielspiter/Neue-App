@@ -142,4 +142,31 @@ enum Keymap {
         default: TVKey.digits.firstIndex(of: k).map { "Digit\($0)" }
         }
     }
+
+    /// Google TV / Android TV: Android-Tastencodes (KeyEvent), gesendet über RemoteKeyInject.
+    static func androidTV(_ k: TVKey) -> Int? {
+        switch k {
+        case .power: 26
+        case .up: 19
+        case .down: 20
+        case .left: 21
+        case .right: 22
+        case .ok: 23
+        case .back: 4
+        case .home: 3
+        case .menu: 82
+        case .volumeUp: 24
+        case .volumeDown: 25
+        case .mute: 164
+        case .channelUp: 166
+        case .channelDown: 167
+        case .source: 178
+        case .info: 165
+        case .play: 126
+        case .pause: 127
+        case .rewind: 89
+        case .forward: 90
+        default: TVKey.digits.firstIndex(of: k).map { 7 + $0 }
+        }
+    }
 }

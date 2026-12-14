@@ -20,7 +20,8 @@ enum TVClients {
         case .lg: LGClient(device: device)
         case .sony: SonyClient(device: device, psk: pin ?? PairingStore.secret(for: device) ?? "")
         case .philips: PhilipsClient(device: device)
-        case .demo, .androidTV: DemoClient(device: device)
+        case .androidTV: AndroidTVClient(device: device)
+        case .demo: DemoClient(device: device)
         }
     }
 }
