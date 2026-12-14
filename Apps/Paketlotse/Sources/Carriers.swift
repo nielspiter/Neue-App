@@ -1,0 +1,142 @@
+import Foundation
+
+/// Ein Paketdienst: Name, Symbol und Adresse seiner offiziellen Verfolgungsseite.
+/// Die Seite wird erst auf Tippen geöffnet („Beim Paketdienst ansehen“); vorher verlässt die Nummer das iPhone nicht.
+struct Carrier: Identifiable, Hashable, Sendable {
+    let id: String
+    let name: String
+    /// Adresse mit `{n}` als Platzhalter für die Sendungsnummer.
+    let trackingTemplate: String
+    /// Farbe des Kürzels in Listen (nur zur Unterscheidung, keine Marken-Logos).
+    let hue: UInt32
+
+    func trackingURL(for number: String) -> URL? {
+        let clean = Carriers.normalize(number)
+        let encoded = clean.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? clean
+        return URL(string: trackingTemplate.replacingOccurrences(of: "{n}", with: encoded))
+    }
+
+    /// Zwei Buchstaben für das runde Kürzel, z. B. „DH“ für DHL.
+    var initials: String {
+        let letters = name.filter { $0.isLetter || $0.isNumber }
+        return String(letters.prefix(2)).uppercased()
+    }
+}
+
+/// Erkennung des Paketdienstes am Muster der Nummer, ganz auf dem Gerät.
+/// Freigabetest (SOLL.md 3): Bei Zweifel liefert `detect` mehrere Kandidaten und die App fragt nach – nie still falsch.
+enum Carriers {
+    static let dhl = Carrier(id: "dhl", name: "DHL",
+                             trackingTemplate: "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode={n}",
+                             hue: 0xD9A400)
+    static let post = Carrier(id: "dpag", name: "Deutsche Post",
+                              trackingTemplate: "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode={n}",
+                              hue: 0xC98E00)
+    static let hermes = Carrier(id: "hermes", name: "Hermes",
+                                trackingTemplate: "https://www.myhermes.de/empfangen/sendungsverfolgung/sendungsinformation#{n}",
+                                hue: 0x1A73B8)
+    static let dpd = Carrier(id: "dpd", name: "DPD",
+                             trackingTemplate: "https://tracking.dpd.de/status/de_DE/parcel/{n}",
+                             hue: 0xB0102D)
+    static let gls = Carrier(id: "gls", name: "GLS",
+                             trackingTemplate: "https://gls-group.com/DE/de/paketverfolgung?match={n}",
+                             hue: 0x1B3D8F)
+    static let ups = Carrier(id: "ups", name: "UPS",
+                             trackingTemplate: "https://www.ups.com/track?tracknum={n}",
+                             hue: 0x5B3A1E)
+    static let fedex = Carrier(id: "fedex", name: "FedEx",
+                               trackingTemplate: "https://www.fedex.com/fedextrack/?trknbr={n}",
+                               hue: 0x4D148C)
+    static let amazon = Carrier(id: "amazon", name: "Amazon",
+                                trackingTemplate: "https://track.amazon.de/tracking/{n}",
+                                hue: 0x232F3E)
+    static let postAT = Carrier(id: "postat", name: "Österreichische Post",
+                                trackingTemplate: "https://www.post.at/s/sendungsdetails?snr={n}",
+                                hue: 0xC9A100)
+    static let postCH = Carrier(id: "postch", name: "Die Post (Schweiz)",
+                                trackingTemplate: "https://service.post.ch/ekp-web/ui/entry/search/{n}",
+                                hue: 0xB8860B)
+    static let postNL = Carrier(id: "postnl", name: "PostNL",
+                                trackingTemplate: "https://jouw.postnl.nl/track-and-trace/{n}",
+                                hue: 0xE36B00)
+    static let other = Carrier(id: "other", name: "Weltweit (17TRACK)",
+                               trackingTemplate: "https://t.17track.net/de#nums={n}",
+                               hue: 0x5E6670)
+
+    /// Reihenfolge in der Auswahl „Paketdienst ändern“.
+    static let all: [Carrier] = [dhl, post, hermes, dpd, gls, ups, fedex, amazon, postAT, postCH, postNL, other]
+
+    static func carrier(_ id: String) -> Carrier {
+        all.first { $0.id == id } ?? other
+    }
+
+    /// Großbuchstaben, ohne Leerzeichen, Punkte und Bindestriche.
+    static func normalize(_ raw: String) -> String {
+        raw.uppercased().filter { $0.isLetter || $0.isNumber }
+    }
+
+    /// Kandidaten für eine Nummer, wahrscheinlichster zuerst. Leer = kein Muster passt (Nutzer wählt selbst).
+    static func detect(_ raw: String) -> [Carrier] {
+        let n = normalize(raw)
+        guard n.count >= 8, n.count <= 35 else { return [] }
+
+        // Eindeutige Muster
+        if matches(n, #"^1Z[0-9A-Z]{16}$"#) { return [ups] }
+        if matches(n, #"^TBA[0-9]{9,15}$"#) { return [amazon] }
+        if matches(n, #"^JJD[0-9]{14,}$"#) || matches(n, #"^JVGL[0-9]{8,}$"#) || matches(n, #"^00340434[0-9]{12}$"#) { return [dhl] }
+        if matches(n, #"^99[0-9]{16}$"#) { return [postCH] }
+        if matches(n, #"^3S[0-9A-Z]{11,13}$"#) { return [postNL] }
+
+        // Weltpost-Muster (UPU S10): zwei Buchstaben, neun Ziffern, Länderkennung
+        if matches(n, #"^[A-Z]{2}[0-9]{9}[A-Z]{2}$"#) {
+            switch String(n.suffix(2)) {
+            case "DE": return [post, dhl]
+            case "AT": return [postAT]
+            case "CH": return [postCH]
+            case "NL": return [postNL]
+            default: return [other]
+            }
+        }
+
+        // Nur Ziffern: hier überschneiden sich die Dienste, darum mehrere Kandidaten
+        guard n.allSatisfy(\.isNumber) else { return [] }
+        switch n.count {
+        case 12: return [dhl, gls, fedex]
+        case 14: return n.hasPrefix("0") ? [dpd, hermes] : [hermes, dpd]
+        case 11: return [gls]
+        case 15: return [fedex]
+        case 20: return [dhl]
+        case 22: return [postAT]
+        case 16, 18, 19: return [hermes, dhl]
+        default: return []
+        }
+    }
+
+    /// Ist die Erkennung eindeutig?
+    static func isCertain(_ raw: String) -> Bool { detect(raw).count == 1 }
+
+    /// Sucht in einem Text (Zwischenablage, Versandmail, erkannter Etikett-Text) die erste Zeichenfolge,
+    /// die wie eine Sendungsnummer aussieht. Bevorzugt eindeutige Treffer.
+    static func extractNumber(from text: String) -> String? {
+        let tokens = candidates(in: text)
+        if let certain = tokens.first(where: { isCertain($0) }) { return certain }
+        return tokens.first { !detect($0).isEmpty }
+    }
+
+    static func candidates(in text: String) -> [String] {
+        // Zusammenhängende Blöcke aus Ziffern/Buchstaben, Leerzeichen innerhalb von Ziffernfolgen zulassen (z. B. „0034 0434 …“).
+        var out: [String] = []
+        let pattern = #"[A-Za-z0-9]{2,}(?:[ \-.][0-9]{2,})*"#
+        guard let re = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let ns = text as NSString
+        for m in re.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            let token = normalize(ns.substring(with: m.range))
+            if token.count >= 8, token.contains(where: \.isNumber), !out.contains(token) { out.append(token) }
+        }
+        return out
+    }
+
+    private static func matches(_ s: String, _ pattern: String) -> Bool {
+        s.range(of: pattern, options: .regularExpression) != nil
+    }
+}

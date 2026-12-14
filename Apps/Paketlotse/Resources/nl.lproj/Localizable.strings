@@ -1,0 +1,161 @@
+/* Paketlotse – Nederlands */
+"tab.shipments" = "Zendingen";
+"tab.pickup" = "Ophalen";
+"tab.returns" = "Retouren";
+"tab.me" = "Ik";
+
+"action.cancel" = "Annuleer";
+"action.save" = "Bewaar";
+"action.change" = "Wijzig";
+"action.delete" = "Verwijder";
+"action.delivered" = "Markeer als bezorgd";
+"action.restore" = "Herstel";
+"action.remove" = "Haal weg";
+"delete.confirm" = "Deze zending verwijderen?";
+
+"status.added" = "Toegevoegd";
+"status.inTransit" = "Onderweg";
+"status.outForDelivery" = "In bezorging";
+"status.pickupReady" = "Klaar om op te halen";
+"status.delivered" = "Bezorgd";
+"status.problem" = "Probleem";
+"source.user" = "door jou ingevoerd";
+"source.carrier" = "van de vervoerder";
+
+"place.packstation" = "Packstation (afhaalkluis)";
+"place.postOffice" = "Postkantoor";
+"place.parcelShop" = "Pakketpunt";
+"place.neighbour" = "Buurman";
+"place.other" = "Andere plek";
+
+"carrier.other" = "Wereldwijd (17TRACK)";
+
+"summary.none" = "Niets onderweg";
+"summary.line" = "%d open · %d vandaag · %d op te halen";
+"group.today" = "Vandaag verwacht";
+"group.pickup" = "Ophalen";
+"group.problem" = "Probleem";
+"group.onTheWay" = "Onderweg";
+"group.delivered" = "Bezorgd";
+"list.expected" = "verwacht %@";
+"list.pickupBy" = "ophalen tot %@";
+"empty.title" = "Nog geen zendingen";
+"empty.text" = "Scan het etiket of plak het nummer uit de verzendmail. De app herkent de vervoerder zelf.";
+
+"add.title" = "Zending toevoegen";
+"add.scan" = "Etiket scannen";
+"add.scan.footer" = "Tik op het trackingnummer of de barcode. Het camerabeeld wordt niet bewaard.";
+"add.scan.unavailable" = "Scannen kan niet op dit apparaat. Plak het nummer of typ het over.";
+"add.number" = "Trackingnummer";
+"add.number.placeholder" = "Nummer invoeren of plakken";
+"add.carrier" = "Vervoerder";
+"add.detected" = "%@ herkend";
+"add.carrier.ambiguous" = "Dit nummer past bij meerdere vervoerders. Welke is het?";
+"add.carrier.unknown" = "Vervoerder niet herkend. Kies er een:";
+"add.carrier.other" = "Andere vervoerder";
+"add.name" = "Naam (optioneel)";
+"add.name.placeholder" = "bijv. hardloopschoenen";
+
+"detail.open" = "Bekijk bij %@";
+"detail.open.footer" = "Opent de trackingpagina van de vervoerder. Alleen het trackingnummer gaat naar de vervoerder.";
+"detail.copied" = "Nummer gekopieerd";
+"detail.setStatus" = "Status invullen";
+"detail.expected" = "Verwacht op";
+"detail.addExpected" = "Verwachte dag invullen";
+"detail.timeline" = "Verloop";
+"detail.carrier" = "Vervoerder";
+"detail.note" = "Notitie";
+
+"pickup.code" = "Afhaalcode";
+"pickup.place" = "Plek";
+"pickup.address" = "Adres of naam van de plek";
+"pickup.deadline" = "Ophalen tot";
+"pickup.footer" = "De app herinnert je een dag voor de uiterste datum.";
+"pickup.count" = "%d zendingen wachten op je";
+"pickup.empty.title" = "Niets op te halen";
+"pickup.empty.text" = "Ligt er een pakket in een Packstation of op het postkantoor, zet de status dan op “Klaar om op te halen” en vul de code in.";
+"pickup.edit" = "Ophaling bewerken";
+"pickup.until" = "tot %@ · nog %d dagen";
+"pickup.overdue" = "Uiterste datum verstreken (%@)";
+"pickup.done" = "Opgehaald";
+
+"returns.openSum" = "Nog open";
+"returns.openSum.detail" = "uit %d retouren";
+"returns.open" = "Open";
+"returns.done" = "Terugbetaald";
+"returns.add" = "Retour toevoegen";
+"returns.edit" = "Retour";
+"returns.empty.title" = "Geen open retouren";
+"returns.empty.text" = "Vul in wat terug gaat. De app herinnert je aan de uiterste datum en of het geld is aangekomen.";
+"returns.step.by" = "Terug vóór";
+"returns.step.sent" = "Verstuurd";
+"returns.step.refund" = "Geld binnen";
+"returns.field.title" = "Wat gaat er terug?";
+"returns.field.shop" = "Webshop";
+"returns.field.amount" = "Bedrag in euro";
+"returns.field.hasBy" = "Retourtermijn";
+"returns.field.sent" = "Al verstuurd";
+"returns.field.number" = "Trackingnummer (optioneel)";
+"returns.field.refundBy" = "Geld verwacht vóór";
+"returns.field.refunded" = "Het geld is aangekomen";
+"returns.footer" = "Zonder opgave van de webshop rekent de app met 14 dagen na verzending. Dat is een schatting, geen juridisch advies.";
+
+"remind.expected" = "Vandaag verwacht.";
+"remind.pickup" = "Morgen is de uiterste ophaaldatum (%@).";
+"remind.return" = "De retourtermijn eindigt op %@.";
+"remind.refund" = "Is %@ terug op je rekening? Controleer het nu.";
+
+"me.open" = "open";
+"me.delivered" = "bezorgd";
+"me.returns" = "Retouren";
+"me.settings" = "Instellingen";
+"me.datasheet" = "Gegevensoverzicht";
+"me.datasheet.footer" = "Geen account, geen reclame. Je zendingen worden alleen in deze app op deze iPhone bewaard.";
+"settings.language" = "Taal";
+"settings.language.system" = "Zoals de iPhone";
+"settings.reminders" = "Herinneringen";
+"settings.appearance" = "Weergave";
+"settings.appearance.system" = "Zoals de iPhone";
+"settings.appearance.light" = "Licht";
+"settings.appearance.dark" = "Donker";
+
+"sheet.local.title" = "Alleen in de app bewaard";
+"sheet.local.1" = "Trackingnummers, namen, afhaalcodes, bedragen en notities.";
+"sheet.local.2" = "De camera leest alleen het nummer. Het beeld wordt niet bewaard en niet verzonden.";
+"sheet.local.3" = "De iPhone plant herinneringen zelf in, zonder server.";
+"sheet.out.title" = "Gaat alleen weg als je tikt";
+"sheet.out.1" = "„Bekijk bij …” opent de pagina van de vervoerder met het trackingnummer.";
+"sheet.out.2" = "Automatische opvraag (komt later, uit te schakelen): alleen trackingnummer en vervoerder, daar wordt niets bewaard.";
+"sheet.never.title" = "Bestaat niet";
+"sheet.never.1" = "Geen account, geen inlog.";
+"sheet.never.2" = "Geen reclame, geen doorgave aan reclamebedrijven.";
+"sheet.never.3" = "Geen toegang tot je mailbox.";
+
+"paywall.headline" = "Paketlotse Plus";
+"paywall.sub" = "Voor wie veel bestelt en retourneert.";
+"paywall.b.unlimited" = "Open zendingen";
+"paywall.b.returns" = "Open retouren";
+"paywall.b.reminders" = "Herinneringen aan bezorgdag, uiterste ophaaldatum en terugbetaling";
+"paywall.b.noads" = "Geen reclame, geen account";
+"paywall.free" = "Zonder Plus blijven tot %d open zendingen gratis, met alle basisfuncties.";
+
+"q.welcome.title" = "Alle pakketten op één plek";
+"q.welcome.sub" = "Paketlotse laat zien wat er vandaag komt, wat je moet ophalen en waar nog geld van een retour openstaat.";
+"q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS en meer: de vervoerder wordt herkend";
+"q.welcome.b2" = "Afhaalcode groot om te laten zien";
+"q.welcome.b3" = "Geen account, geen reclame";
+"q.focus.title" = "Wat vind je het belangrijkst?";
+"q.focus.incoming" = "Weten wanneer het komt";
+"q.focus.pickup" = "Ophalen niet vergeten";
+"q.focus.returns" = "Geld van retouren";
+"q.focus.all" = "Alles hiervan";
+"q.finish" = "Eerste zending toevoegen";
+
+"demo.shoes" = "Hardloopschoenen";
+"demo.book" = "Boekenbestelling";
+"demo.cable" = "Oplaadkabel";
+"demo.jacket" = "Winterjas";
+"demo.lamp" = "Bureaulamp";
+"demo.dress" = "Jurk, maat 38";
+"demo.boots" = "Laarzen";
+"demo.shirt" = "Overhemd";

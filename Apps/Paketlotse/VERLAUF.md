@@ -3,6 +3,9 @@
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 Zeiten: Uhr des Containers (die Steuerung schreibt teils etwa eine Stunde später).
 
+- 2026-12-14 13:40 Wien · Konto 1 (Nachfolger) · (Schritt) Bau mit Platz 1 · Ergebnis: App-Code (Sendungen, Hinzufügen mit Scanner/Einfügen, Detail mit Zeitleiste, Abholen, Rücksende-Wächter, Ich mit Sprache und Datenblatt), Tests, 8 Sprachen.
+- 2026-12-14 13:30 Wien · Konto 1 (Nachfolger) · (Schritt) Entwurfsseite · Ergebnis: 32 Entwürfe (Satz A, Satz B zweites Modell), Rangliste, https://claude.ai/artifact/9g6QJHjatFsMKWmnQCo28S.
+- 2026-12-14 13:00 Wien · Konto 1 (Nachfolger) · Steuerung: „Die DHL-/Paketdienst-Frage mit Annahme entscheiden und weiter.“ · Ergebnis: Annahme in entscheidungen/paket.md (Fassung 1 ohne Schlüssel).
 - 2026-12-14 02:55 Wien · Konto 1 · (Schritt) Soll-Konzept · Ergebnis: `SOLL.md` (Menü Sendungen · Abholen · [＋] · Rücksendungen · Ich; Vorsprung Rücksende-Wächter und Abholen; Preis-Vorschlag 9,99 €/Jahr, 1,99 €/Monat; Variante).
 - 2026-12-14 02:50 Wien · Konto 1 · Inhaber (über die Steuerung, Entscheidungsdatei): „Bei Paketverfolgung, okay, dann ist das so, dann verlässt das halt das Handy. Das ist in Ordnung.“ · Ergebnis: umgesetzt als austauschbarer Abfrage-Baustein; es fehlt nur ein Abfrage-Schlüssel (Frage `paket-schluessel` auf der Projektseite).
 - 2026-12-14 02:40 Wien · Konto 1 · Steuerung: Startauftrag `koordination/start/paket.md` · Ergebnis: Zweig `claude/paket-leitbild`, `LEITBILD.md` (pkge), Video-Auftrag (6 Videos), Entscheidungsdatei.

@@ -1,0 +1,161 @@
+/* Paketlotse – Español */
+"tab.shipments" = "Envíos";
+"tab.pickup" = "Recoger";
+"tab.returns" = "Devoluciones";
+"tab.me" = "Yo";
+
+"action.cancel" = "Cancelar";
+"action.save" = "Guardar";
+"action.change" = "Cambiar";
+"action.delete" = "Eliminar";
+"action.delivered" = "Marcar como entregado";
+"action.restore" = "Restaurar";
+"action.remove" = "Quitar";
+"delete.confirm" = "¿Eliminar este envío?";
+
+"status.added" = "Añadido";
+"status.inTransit" = "En camino";
+"status.outForDelivery" = "En reparto";
+"status.pickupReady" = "Listo para recoger";
+"status.delivered" = "Entregado";
+"status.problem" = "Problema";
+"source.user" = "añadido por ti";
+"source.carrier" = "de la empresa de transporte";
+
+"place.packstation" = "Taquilla Packstation";
+"place.postOffice" = "Oficina de correos";
+"place.parcelShop" = "Punto de recogida";
+"place.neighbour" = "Vecino";
+"place.other" = "Otro lugar";
+
+"carrier.other" = "Todo el mundo (17TRACK)";
+
+"summary.none" = "Nada en camino";
+"summary.line" = "%d abiertos · %d hoy · %d por recoger";
+"group.today" = "Esperados hoy";
+"group.pickup" = "Recoger";
+"group.problem" = "Problema";
+"group.onTheWay" = "En camino";
+"group.delivered" = "Entregados";
+"list.expected" = "previsto %@";
+"list.pickupBy" = "recoger antes del %@";
+"empty.title" = "Aún no hay envíos";
+"empty.text" = "Escanea la etiqueta o pega el número del correo de envío. La app reconoce la empresa de transporte sola.";
+
+"add.title" = "Añadir envío";
+"add.scan" = "Escanear etiqueta";
+"add.scan.footer" = "Toca el número de seguimiento o el código de barras. La imagen de la cámara no se guarda.";
+"add.scan.unavailable" = "El escaneo no está disponible en este dispositivo. Pega el número o escríbelo.";
+"add.number" = "Número de seguimiento";
+"add.number.placeholder" = "Escribe o pega el número";
+"add.carrier" = "Empresa de transporte";
+"add.detected" = "%@ detectado";
+"add.carrier.ambiguous" = "Este número encaja con varias empresas. ¿Cuál es?";
+"add.carrier.unknown" = "Empresa no reconocida. Elige una:";
+"add.carrier.other" = "Otra empresa";
+"add.name" = "Nombre (opcional)";
+"add.name.placeholder" = "p. ej. zapatillas de running";
+
+"detail.open" = "Ver en %@";
+"detail.open.footer" = "Abre la página de seguimiento de la empresa de transporte. Solo se le envía el número de seguimiento.";
+"detail.copied" = "Número copiado";
+"detail.setStatus" = "Indicar estado";
+"detail.expected" = "Previsto el";
+"detail.addExpected" = "Indicar día previsto";
+"detail.timeline" = "Historial";
+"detail.carrier" = "Empresa de transporte";
+"detail.note" = "Nota";
+
+"pickup.code" = "Código de recogida";
+"pickup.place" = "Lugar";
+"pickup.address" = "Dirección o nombre del lugar";
+"pickup.deadline" = "Recoger antes del";
+"pickup.footer" = "La app te avisa un día antes del plazo.";
+"pickup.count" = "%d envíos te están esperando";
+"pickup.empty.title" = "Nada que recoger";
+"pickup.empty.text" = "Si un paquete te espera en una taquilla Packstation o en una oficina de correos, cambia el estado a «Listo para recoger» e introduce el código.";
+"pickup.edit" = "Editar recogida";
+"pickup.until" = "hasta el %@ · quedan %d días";
+"pickup.overdue" = "Plazo vencido (%@)";
+"pickup.done" = "Recogido";
+
+"returns.openSum" = "Aún pendiente";
+"returns.openSum.detail" = "de %d devoluciones";
+"returns.open" = "Pendientes";
+"returns.done" = "Reembolsado";
+"returns.add" = "Añadir devolución";
+"returns.edit" = "Devolución";
+"returns.empty.title" = "Ninguna devolución pendiente";
+"returns.empty.text" = "Anota lo que vuelve. La app te recuerda el plazo y si el dinero ya ha llegado.";
+"returns.step.by" = "Devolver antes del";
+"returns.step.sent" = "Enviado";
+"returns.step.refund" = "Dinero recibido";
+"returns.field.title" = "¿Qué se devuelve?";
+"returns.field.shop" = "Tienda";
+"returns.field.amount" = "Importe en euros";
+"returns.field.hasBy" = "Plazo de devolución";
+"returns.field.sent" = "Ya enviado";
+"returns.field.number" = "Número de seguimiento (opcional)";
+"returns.field.refundBy" = "Reembolso previsto antes del";
+"returns.field.refunded" = "El dinero ha llegado";
+"returns.footer" = "Si no indicas el plazo de la tienda, la app cuenta 14 días desde el envío. Es una estimación, no asesoramiento jurídico.";
+
+"remind.expected" = "Esperado hoy.";
+"remind.pickup" = "Mañana vence el plazo de recogida (%@).";
+"remind.return" = "El plazo de devolución termina el %@.";
+"remind.refund" = "¿Ya han vuelto %@ a tu cuenta? Compruébalo ahora.";
+
+"me.open" = "abiertos";
+"me.delivered" = "entregados";
+"me.returns" = "Devoluciones";
+"me.settings" = "Ajustes";
+"me.datasheet" = "Ficha de datos";
+"me.datasheet.footer" = "Sin cuenta, sin publicidad. Tus envíos solo se guardan en esta app, en este iPhone.";
+"settings.language" = "Idioma";
+"settings.language.system" = "Como el iPhone";
+"settings.reminders" = "Recordatorios";
+"settings.appearance" = "Apariencia";
+"settings.appearance.system" = "Como el iPhone";
+"settings.appearance.light" = "Claro";
+"settings.appearance.dark" = "Oscuro";
+
+"sheet.local.title" = "Guardado solo en la app";
+"sheet.local.1" = "Números de seguimiento, nombres, códigos de recogida, importes y notas.";
+"sheet.local.2" = "La cámara solo lee el número. La imagen ni se guarda ni se envía.";
+"sheet.local.3" = "El iPhone programa los recordatorios por sí mismo, sin servidor.";
+"sheet.out.title" = "Solo se envía cuando tocas";
+"sheet.out.1" = "«Ver en …» abre la página de la empresa de transporte con el número de seguimiento.";
+"sheet.out.2" = "Consulta automática (llegará más adelante, se puede desactivar): solo número de seguimiento y empresa de transporte, allí no se guarda nada.";
+"sheet.never.title" = "No existe";
+"sheet.never.1" = "Sin cuenta, sin inicio de sesión.";
+"sheet.never.2" = "Sin publicidad, sin cesión a empresas de publicidad.";
+"sheet.never.3" = "Sin acceso a tu buzón de correo.";
+
+"paywall.headline" = "Paketlotse Plus";
+"paywall.sub" = "Para quienes piden y devuelven mucho.";
+"paywall.b.unlimited" = "Envíos abiertos";
+"paywall.b.returns" = "Devoluciones pendientes";
+"paywall.b.reminders" = "Recordatorios del día de entrega, del plazo de recogida y del reembolso";
+"paywall.b.noads" = "Sin publicidad, sin cuenta";
+"paywall.free" = "Sin Plus, hasta %d envíos abiertos siguen siendo gratis, con todas las funciones básicas.";
+
+"q.welcome.title" = "Todos tus paquetes en un solo lugar";
+"q.welcome.sub" = "Paketlotse te muestra qué llega hoy, qué tienes que recoger y dónde falta dinero por una devolución.";
+"q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS y más: se reconoce la empresa";
+"q.welcome.b2" = "Código de recogida en grande para enseñarlo";
+"q.welcome.b3" = "Sin cuenta, sin publicidad";
+"q.focus.title" = "¿Qué es lo más importante para ti?";
+"q.focus.incoming" = "Saber cuándo llega";
+"q.focus.pickup" = "No olvidarme de recoger";
+"q.focus.returns" = "El dinero de las devoluciones";
+"q.focus.all" = "Todo eso";
+"q.finish" = "Añadir el primer envío";
+
+"demo.shoes" = "Zapatillas de running";
+"demo.book" = "Pedido de libros";
+"demo.cable" = "Cable de carga";
+"demo.jacket" = "Chaqueta de invierno";
+"demo.lamp" = "Lámpara de escritorio";
+"demo.dress" = "Vestido, talla 38";
+"demo.boots" = "Botas";
+"demo.shirt" = "Camisa";

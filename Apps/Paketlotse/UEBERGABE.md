@@ -1,4 +1,4 @@
-# Übergabe Paket-Verfolgung (Arbeitsname „Paketlotse“) · Stand 14.12.2026
+# Übergabe Paket-Verfolgung (Arbeitsname „Paketlotse“) · Stand 14.12.2026 (Nachmittag)
 
 Auftrag: Startauftrag `koordination/start/paket.md` und Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md`, beide auf `claude/project-thread-cznay1`).
 Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-paket). Zweig `claude/paket-leitbild`
@@ -14,12 +14,18 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
   9,99 €/Jahr, 1,99 €/Monat, gratis 5 offene Sendungen; Variante floating · segments · tiles · links · straightToScan · timeline ·
   calm · none · cards · outlined · block, gradient · grouped · default, heavy.
 
+## Stand Bau (14.12.2026, Konto 1 Nachfolger)
+- Annahme Paketdienst-Frage: Fassung 1 ohne Schlüssel (Erkennung am Muster, offizielle Seite auf Tipp, Stand per Fingertipp); Abfrage-Baustein später.
+- Entwurfsseite Platz 1–4: https://claude.ai/artifact/9g6QJHjatFsMKWmnQCo28S (`entwuerfe/README.md`); gebaut mit Platz 1, Farbwelt A1.
+- Code: `Sources/` (Carriers, Models, Recipe, L10n mit Sprachauswahl, 8 Bildschirme), `Tests/PaketlotseTests.swift`,
+  8 Sprachen (Übersetzung zweites Modell). Noch nicht kompiliert (kein Mac) → nächster Schritt: ein Prüflauf auf GitHub.
+
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
 | Meilenstein | Datum |
 | --- | --- |
 | Leitbild + Soll | 14.12.2026 (erledigt) |
-| Entwurfsseite Platz 1–4 | ca. 15.12.2026 |
-| Bau mit Platz 1, offline geprüft | ca. 18.12.2026 |
+| Entwurfsseite Platz 1–4 | 14.12.2026 (erledigt) |
+| Bau mit Platz 1, offline geprüft | ca. 15.12.2026 (Code steht) |
 | Prüflauf + erste Testversion | ca. 20.12.2026 |
 | Automatische Abfrage (nach Schlüssel) | ca. 23.12.2026 |
 | Rückmelderunde Inhaber | ca. 30.12.2026 |
@@ -27,4 +33,4 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
 | Veröffentlichung im App Store | ca. 17.01.2027 |
 
 ## Nächster Schritt
-Entwurfsseite (Satz A eigener, Satz B zweites Modell), dann Bau mit Platz 1.
+Prüflauf auf GitHub (Wegwerf-Zweig, nur Paketlotse), Fehler beheben, dann TestFlight-Testversion.

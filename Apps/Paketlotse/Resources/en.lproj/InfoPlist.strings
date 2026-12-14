@@ -1,0 +1,2 @@
+"CFBundleDisplayName" = "Paketlotse";
+"NSCameraUsageDescription" = "Paketlotse uses the camera to read the tracking number from the label. The image is not saved and not transmitted.";

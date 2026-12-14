@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><title>Paketlotse · Sendung hinzufügen</title><style>
+body{margin:0;background:#888}
+.ph{width:390px;height:844px;overflow:hidden;position:relative;font-family:-apple-system,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;
+color:#1F2A30;background:#F5F1EA;display:flex;flex-direction:column}
+.ph *{box-sizing:border-box}
+.ph svg{flex:none}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-weight:600;font-size:15px;flex:none}
+.hd{padding:2px 20px 10px;flex:none}
+.hd h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.01em}
+.hd .s{color:#5E6B70;font-size:14px}
+.sc{flex:1;overflow:hidden;padding:0 16px 110px;display:flex;flex-direction:column;gap:12px}
+.sc>*{flex:none}
+.cd{background:#FFFFFF;border-radius:18px;padding:14px 16px;border:1px solid #E2DBD0}
+.lb{font-size:12px;font-weight:700;color:#5E6B70;letter-spacing:.06em;text-transform:uppercase;margin:4px 2px 0;display:flex;justify-content:space-between}
+.t{font-size:16px;font-weight:600;margin:0}
+.m{font-size:13px;color:#5E6B70;margin:2px 0 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:26px;border:0;color:#fff;
+font:700 17px -apple-system,system-ui,sans-serif;background:#0F6A6E;width:100%}
+.btn.o{background:transparent;color:#0F6A6E;border:2px solid #0F6A6E}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:#FFFFFF;
+border:1.5px solid #E2DBD0;font-size:13px;white-space:nowrap;font-weight:600}
+.chip.on{background:#0F6A6E;color:#fff;border-color:#0F6A6E}
+.row{display:flex;align-items:center;gap:12px;min-height:52px}
+.row+.row{border-top:1px solid #E2DBD0}
+.f1{flex:1;min-width:0}
+.bd{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 7px;border-radius:6px;background:#ECE6DC;
+color:#1F2A30;font-size:11px;font-weight:800;letter-spacing:.03em}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;font-size:12px;font-weight:700}
+.note{font-size:12px;color:#5E6B70;text-align:center;line-height:1.4}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl{position:absolute;left:16px;right:16px;bottom:26px;height:68px;border-radius:34px;background:#FFFFFF;border:1px solid #E2DBD0;
+display:flex;align-items:center;justify-content:space-around;padding:0 6px;box-shadow:0 12px 30px rgba(10,20,30,0.16)}
+.ti{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;color:#7D888C;width:64px}
+.ti.on{color:#0F6A6E}
+.pl{width:54px;height:54px;border-radius:27px;background:#0F6A6E;display:flex;align-items:center;justify-content:center;
+box-shadow:0 6px 16px rgba(0,0,0,.25);margin-top:-14px}
+.seg{display:flex;background:#ECE6DC;border-radius:12px;padding:3px;gap:3px}
+.seg span{flex:1;text-align:center;font-size:13px;font-weight:700;padding:8px 0;border-radius:9px;color:#5E6B70}
+.seg span.on{background:#FFFFFF;color:#1F2A30;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:24px 24px 0 0;padding:10px 18px 30px;
+box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+.grab{width:40px;height:5px;border-radius:3px;background:#E2DBD0;margin:0 auto 12px}
+.step{display:flex;align-items:center;gap:8px;font-size:12px;color:#5E6B70;font-weight:700}
+.step b{display:inline-flex;width:22px;height:22px;border-radius:11px;align-items:center;justify-content:center;background:#ECE6DC;color:#1F2A30;font-size:12px}
+.step b.on{background:#0F6A6E;color:#fff}
+.tog{width:51px;height:31px;border-radius:16px;background:#2F7D4A;position:relative;flex:none}
+.tog::after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff}
+.tog.off{background:#E2DBD0}
+.tog.off::after{right:auto;left:2px}
+</style></head>
+<body><div class="ph"><div class="sb"><span>9:41</span><span style="letter-spacing:2px">▂▄▆ ◉ ▭</span></div><div style="display:flex;align-items:center;justify-content:space-between;padding:4px 18px 10px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5E6B70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+<div style="font-weight:700;font-size:17px">Sendung hinzufügen</div><span style="width:24px"></span></div>
+<div class="sc" style="padding-bottom:20px"><div style="display:flex;gap:14px;justify-content:center"><span class="step"><b class="on">1</b>Nummer</span>
+<span class="step"><b class="on">2</b>Dienst</span><span class="step"><b>3</b>Speichern</span></div><div style="position:relative;height:300px;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#3A3F44,#0E1417)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><svg width="210" height="120" viewBox="0 0 210 120" style="transform:rotate(-3deg)">
+<rect width="210" height="120" rx="6" fill="#F4F1EA"/><rect x="10" y="10" width="80" height="8" fill="#BBB"/><rect x="10" y="24" width="120" height="6" fill="#CCC"/>
+<g transform="translate(38,38)"><rect x="0" y="0" width="3" height="58" fill="#111"/><rect x="5" y="0" width="1" height="58" fill="#111"/><rect x="8" y="0" width="2" height="58" fill="#111"/><rect x="12" y="0" width="4" height="58" fill="#111"/><rect x="18" y="0" width="1" height="58" fill="#111"/><rect x="21" y="0" width="3" height="58" fill="#111"/><rect x="26" y="0" width="1" height="58" fill="#111"/><rect x="29" y="0" width="2" height="58" fill="#111"/><rect x="33" y="0" width="4" height="58" fill="#111"/><rect x="39" y="0" width="1" height="58" fill="#111"/><rect x="42" y="0" width="2" height="58" fill="#111"/><rect x="46" y="0" width="3" height="58" fill="#111"/><rect x="51" y="0" width="1" height="58" fill="#111"/><rect x="54" y="0" width="4" height="58" fill="#111"/><rect x="60" y="0" width="2" height="58" fill="#111"/><rect x="64" y="0" width="1" height="58" fill="#111"/><rect x="67" y="0" width="3" height="58" fill="#111"/><rect x="72" y="0" width="1" height="58" fill="#111"/><rect x="75" y="0" width="2" height="58" fill="#111"/><rect x="79" y="0" width="4" height="58" fill="#111"/><rect x="85" y="0" width="1" height="58" fill="#111"/><rect x="88" y="0" width="3" height="58" fill="#111"/><rect x="93" y="0" width="2" height="58" fill="#111"/><rect x="97" y="0" width="1" height="58" fill="#111"/><rect x="100" y="0" width="4" height="58" fill="#111"/><rect x="106" y="0" width="2" height="58" fill="#111"/><rect x="110" y="0" width="1" height="58" fill="#111"/><rect x="113" y="0" width="3" height="58" fill="#111"/><rect x="118" y="0" width="2" height="58" fill="#111"/><rect x="122" y="0" width="1" height="58" fill="#111"/><rect x="125" y="0" width="3" height="58" fill="#111"/><rect x="130" y="0" width="2" height="58" fill="#111"/></g><text x="105" y="112" font-size="10" text-anchor="middle" fill="#333" font-family="monospace">00340434 1612 3456 7890</text></svg></div>
+<svg width="270" height="150" viewBox="0 0 270 150" style="position:absolute;left:calc(50% - 135px);top:calc(50% - 75px)">
+<path d="M0 26V6a6 6 0 0 1 6-6h20" transform="translate(3,3)" fill="none" stroke="#0F6A6E" stroke-width="5" stroke-linecap="round"/><path d="M0 26V6a6 6 0 0 1 6-6h20" transform="translate(267,3) scale(-1,1)" fill="none" stroke="#0F6A6E" stroke-width="5" stroke-linecap="round"/><path d="M0 26V6a6 6 0 0 1 6-6h20" transform="translate(3,147) scale(1,-1)" fill="none" stroke="#0F6A6E" stroke-width="5" stroke-linecap="round"/><path d="M0 26V6a6 6 0 0 1 6-6h20" transform="translate(267,147) scale(-1,-1)" fill="none" stroke="#0F6A6E" stroke-width="5" stroke-linecap="round"/>
+<line x1="20" y1="75" x2="250" y2="75" stroke="#0F6A6E" stroke-width="2" opacity=".8"/></svg>
+<div style="position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#fff;font-size:12px;font-weight:600">Strichcode in den Rahmen · Bild bleibt auf dem iPhone</div></div>
+<div style="display:flex;gap:10px"><div class="btn o" style="flex:1;height:46px;font-size:15px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0F6A6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6"/></svg> Einfügen</div>
+<div class="btn o" style="flex:1;height:46px;font-size:15px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0F6A6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg> Eintippen</div></div>
+<div class="cd" style="display:flex;align-items:center;gap:12px;border:2px solid #2F7D4A;background:#DFF0E4">
+<div style="width:36px;height:36px;border-radius:18px;background:#2F7D4A;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
+<div class="f1"><p class="t">DHL erkannt</p><p class="m" style="font-family:ui-monospace,Menlo,monospace">00340434 1612 3456 7890</p></div>
+<span style="color:#0F6A6E;font-weight:700;font-size:15px">Ändern</span></div><div class="cd" style="padding:10px 14px"><div class="m" style="margin:0 0 4px">Name (freiwillig)</div>
+<div style="font-size:17px;font-weight:600">Winterstiefel<span style="display:inline-block;width:2px;height:19px;background:#0F6A6E;vertical-align:-3px;margin-left:1px"></span></div>
+<div style="display:flex;gap:6px;margin-top:10px"><span class="chip">Zalando</span><span class="chip">Amazon</span><span class="chip">Geschenk</span></div></div><div class="btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg> Speichern</div>
+<div class="note">höchstens 3 Tipps: Scannen oder Einfügen · Dienst prüfen · Speichern</div></div></div></body></html>

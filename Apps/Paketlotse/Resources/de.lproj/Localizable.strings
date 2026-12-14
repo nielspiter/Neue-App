@@ -1,0 +1,161 @@
+/* Paketlotse – Deutsch */
+"tab.shipments" = "Sendungen";
+"tab.pickup" = "Abholen";
+"tab.returns" = "Rücksendungen";
+"tab.me" = "Ich";
+
+"action.cancel" = "Abbrechen";
+"action.save" = "Speichern";
+"action.change" = "Ändern";
+"action.delete" = "Löschen";
+"action.delivered" = "Als zugestellt markieren";
+"action.restore" = "Wiederherstellen";
+"action.remove" = "Entfernen";
+"delete.confirm" = "Diese Sendung löschen?";
+
+"status.added" = "Hinzugefügt";
+"status.inTransit" = "Unterwegs";
+"status.outForDelivery" = "In Zustellung";
+"status.pickupReady" = "Liegt zur Abholung";
+"status.delivered" = "Zugestellt";
+"status.problem" = "Problem";
+"source.user" = "von dir eingetragen";
+"source.carrier" = "vom Paketdienst";
+
+"place.packstation" = "Packstation";
+"place.postOffice" = "Filiale";
+"place.parcelShop" = "Paketshop";
+"place.neighbour" = "Nachbar";
+"place.other" = "Anderer Ort";
+
+"carrier.other" = "Weltweit (17TRACK)";
+
+"summary.none" = "Nichts unterwegs";
+"summary.line" = "%d offen · %d heute · %d abholen";
+"group.today" = "Heute erwartet";
+"group.pickup" = "Abholen";
+"group.problem" = "Problem";
+"group.onTheWay" = "Unterwegs";
+"group.delivered" = "Zugestellt";
+"list.expected" = "erwartet %@";
+"list.pickupBy" = "abholen bis %@";
+"empty.title" = "Noch keine Sendung";
+"empty.text" = "Scanne das Etikett oder füge die Nummer aus der Versandmail ein. Den Paketdienst erkennt die App selbst.";
+
+"add.title" = "Sendung hinzufügen";
+"add.scan" = "Etikett scannen";
+"add.scan.footer" = "Tippe auf die Sendungsnummer oder den Strichcode. Das Kamerabild wird nicht gespeichert.";
+"add.scan.unavailable" = "Scannen geht auf diesem Gerät nicht. Füge die Nummer ein oder tippe sie ab.";
+"add.number" = "Sendungsnummer";
+"add.number.placeholder" = "Nummer eingeben oder einfügen";
+"add.carrier" = "Paketdienst";
+"add.detected" = "%@ erkannt";
+"add.carrier.ambiguous" = "Diese Nummer passt zu mehreren Diensten. Welcher ist es?";
+"add.carrier.unknown" = "Dienst nicht erkannt. Bitte auswählen:";
+"add.carrier.other" = "Anderer Dienst";
+"add.name" = "Name (freiwillig)";
+"add.name.placeholder" = "z. B. Laufschuhe";
+
+"detail.open" = "Bei %@ ansehen";
+"detail.open.footer" = "Öffnet die Verfolgungsseite des Paketdienstes. Dabei geht nur die Sendungsnummer an den Dienst.";
+"detail.copied" = "Nummer kopiert";
+"detail.setStatus" = "Stand eintragen";
+"detail.expected" = "Erwartet am";
+"detail.addExpected" = "Erwarteten Tag eintragen";
+"detail.timeline" = "Verlauf";
+"detail.carrier" = "Paketdienst";
+"detail.note" = "Notiz";
+
+"pickup.code" = "Abholcode";
+"pickup.place" = "Ort";
+"pickup.address" = "Adresse oder Name des Orts";
+"pickup.deadline" = "Abholen bis";
+"pickup.footer" = "Einen Tag vor der Frist erinnert dich die App.";
+"pickup.count" = "%d Sendungen warten auf dich";
+"pickup.empty.title" = "Nichts abzuholen";
+"pickup.empty.text" = "Liegt ein Paket in der Packstation oder Filiale, setze den Stand auf „Liegt zur Abholung“ und trage den Code ein.";
+"pickup.edit" = "Abholung bearbeiten";
+"pickup.until" = "bis %@ · noch %d Tage";
+"pickup.overdue" = "Frist abgelaufen (%@)";
+"pickup.done" = "Abgeholt";
+
+"returns.openSum" = "Noch offen";
+"returns.openSum.detail" = "aus %d Rücksendungen";
+"returns.open" = "Offen";
+"returns.done" = "Erstattet";
+"returns.add" = "Rücksendung anlegen";
+"returns.edit" = "Rücksendung";
+"returns.empty.title" = "Keine Rücksendung offen";
+"returns.empty.text" = "Trage ein, was zurückgeht. Die App erinnert dich an die Frist und daran, ob das Geld angekommen ist.";
+"returns.step.by" = "Zurück bis";
+"returns.step.sent" = "Abgeschickt";
+"returns.step.refund" = "Geld da";
+"returns.field.title" = "Was geht zurück?";
+"returns.field.shop" = "Shop";
+"returns.field.amount" = "Betrag in Euro";
+"returns.field.hasBy" = "Rücksendefrist";
+"returns.field.sent" = "Schon abgeschickt";
+"returns.field.number" = "Sendungsnummer (freiwillig)";
+"returns.field.refundBy" = "Geld erwartet bis";
+"returns.field.refunded" = "Geld ist angekommen";
+"returns.footer" = "Ohne Angabe des Shops rechnet die App mit 14 Tagen nach dem Abschicken. Das ist eine Schätzung, keine Rechtsauskunft.";
+
+"remind.expected" = "Heute erwartet.";
+"remind.pickup" = "Morgen ist die Abholfrist (%@).";
+"remind.return" = "Rücksendefrist endet am %@.";
+"remind.refund" = "Sind %@ zurück auf deinem Konto? Jetzt prüfen.";
+
+"me.open" = "offen";
+"me.delivered" = "zugestellt";
+"me.returns" = "Rücksendungen";
+"me.settings" = "Einstellungen";
+"me.datasheet" = "Datenblatt";
+"me.datasheet.footer" = "Kein Konto, keine Werbung. Deine Sendungen werden nur in dieser App auf diesem iPhone gespeichert.";
+"settings.language" = "Sprache";
+"settings.language.system" = "Wie das iPhone";
+"settings.reminders" = "Erinnerungen";
+"settings.appearance" = "Aussehen";
+"settings.appearance.system" = "Wie das iPhone";
+"settings.appearance.light" = "Hell";
+"settings.appearance.dark" = "Dunkel";
+
+"sheet.local.title" = "Nur in der App gespeichert";
+"sheet.local.1" = "Sendungsnummern, Namen, Abholcodes, Beträge und Notizen.";
+"sheet.local.2" = "Die Kamera liest nur die Nummer. Das Bild wird weder gespeichert noch übertragen.";
+"sheet.local.3" = "Erinnerungen plant das iPhone selbst, ohne Server.";
+"sheet.out.title" = "Geht nur auf dein Tippen hinaus";
+"sheet.out.1" = "„Bei … ansehen“ öffnet die Seite des Paketdienstes mit der Sendungsnummer.";
+"sheet.out.2" = "Automatische Abfrage (kommt später, abschaltbar): nur Sendungsnummer und Paketdienst, nichts wird dort gespeichert.";
+"sheet.never.title" = "Gibt es nicht";
+"sheet.never.1" = "Kein Konto, keine Anmeldung.";
+"sheet.never.2" = "Keine Werbung, keine Weitergabe an Werbefirmen.";
+"sheet.never.3" = "Kein Zugriff auf dein Postfach.";
+
+"paywall.headline" = "Paketlotse Plus";
+"paywall.sub" = "Für alle, die viel bestellen und zurückschicken.";
+"paywall.b.unlimited" = "Offene Sendungen";
+"paywall.b.returns" = "Offene Rücksendungen";
+"paywall.b.reminders" = "Erinnerungen an Liefertag, Abholfrist und Erstattung";
+"paywall.b.noads" = "Keine Werbung, kein Konto";
+"paywall.free" = "Ohne Plus bleiben bis zu %d offene Sendungen gratis, mit allen Grundfunktionen.";
+
+"q.welcome.title" = "Alle Pakete an einem Ort";
+"q.welcome.sub" = "Paketlotse zeigt, was heute kommt, was du abholen musst und wo noch Geld aus einer Rücksendung aussteht.";
+"q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS und mehr: der Dienst wird erkannt";
+"q.welcome.b2" = "Abholcode groß zum Vorzeigen";
+"q.welcome.b3" = "Kein Konto, keine Werbung";
+"q.focus.title" = "Was ist dir am wichtigsten?";
+"q.focus.incoming" = "Wissen, wann es kommt";
+"q.focus.pickup" = "Abholen nicht vergessen";
+"q.focus.returns" = "Geld aus Rücksendungen";
+"q.focus.all" = "Alles davon";
+"q.finish" = "Erste Sendung hinzufügen";
+
+"demo.shoes" = "Laufschuhe";
+"demo.book" = "Buch-Bestellung";
+"demo.cable" = "Ladekabel";
+"demo.jacket" = "Winterjacke";
+"demo.lamp" = "Schreibtischlampe";
+"demo.dress" = "Kleid, Größe 38";
+"demo.boots" = "Stiefel";
+"demo.shirt" = "Hemd";

@@ -1,0 +1,30 @@
+# Paketlotse
+
+**Zweck:** Alle Pakete in einer Liste: was heute kommt, was abgeholt werden muss und wo noch Geld aus einer Rücksendung
+aussteht. Neue Sendung in höchstens drei Tipps (Etikett scannen oder Nummer einfügen, Dienst wird erkannt, Speichern).
+
+**Bauvorgabe:** `SOLL.md` · Leitbild `LEITBILD.md` (pkge) · Entwürfe `entwuerfe/README.md` (Entwurfsseite https://claude.ai/artifact/9g6QJHjatFsMKWmnQCo28S).
+
+| Was | Wert |
+|---|---|
+| Bundle-ID | `com.nielspiter.paketlotse` |
+| Proxy | keiner (keine Foto-KI; Texterkennung des iPhones) |
+| Abos | `paketlotse.plus.yearly` (9,99 €, 7 Tage gratis), `paketlotse.plus.monthly` (1,99 €); kein Wochenabo |
+| Gratis | bis 5 offene Sendungen und 2 offene Rücksendungen, alle Grundfunktionen |
+| Aufbau (SOLL.md 10) | floating · segments · tiles · links · straightToScan · timeline · calm · none · cards · outlined · block, gradient · grouped · default, heavy |
+| Farben | Petrol `#0F6A6E`, Bernstein `#9A5B00` (Fristen), Sand `#F5F1EA` (Platz 1, Entwurf A1) |
+| Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl in „Ich → Sprache“ |
+| Symbol | Paket mit Weg-Punkten (`icon_motif.py`) |
+
+## Eigener Nutzen (Apple 4.3)
+- **Rücksende-Wächter:** Frist, abgeschickt am, Erstattung erwartet bis (sonst 14 Tage nach Absenden), Betrag; Summe „Noch offen“; Erinnerungen.
+- **Abholen:** Abholcode groß zum Vorzeigen, Ort, Frist mit Erinnerung am Vortag, „Abgeholt“ mit einem Tipp.
+- **Ehrlicher Stand:** nur vom Paketdienst oder vom Nutzer; Zeitleiste zeigt, woher jeder Eintrag stammt. Keine erfundenen Zeiten.
+
+## Datenblatt
+Auf dem iPhone: Sendungen, Namen, Abholcodes, Beträge, Notizen. Kamera liest nur Text/Strichcode (VisionKit), kein Bild gespeichert.
+Hinaus nur auf Tippen: „Bei … ansehen“ öffnet die Seite des Dienstes mit der Nummer. Automatische Abfrage folgt (Sendungsnummer + Dienst,
+Inhaber-Ja 14.12.2026), sobald ein Abfrage-Schlüssel da ist (`koordination/entscheidungen/paket.md`).
+
+## Wünsche an den Kern
+- `TabShell` mit frei belegbarem Mittelknopf (heute eigene Leiste in `Views/RootView.swift`, weil der Kern-Knopf die Foto-Auswertung startet).

@@ -1,0 +1,2 @@
+"CFBundleDisplayName" = "Paketlotse";
+"NSCameraUsageDescription" = "Paketlotse usa la cámara para leer el número de seguimiento de la etiqueta. La imagen ni se guarda ni se envía.";

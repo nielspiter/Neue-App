@@ -1,0 +1,161 @@
+/* Paketlotse – Polski */
+"tab.shipments" = "Przesyłki";
+"tab.pickup" = "Odbiór";
+"tab.returns" = "Zwroty";
+"tab.me" = "Ja";
+
+"action.cancel" = "Anuluj";
+"action.save" = "Zapisz";
+"action.change" = "Zmień";
+"action.delete" = "Usuń";
+"action.delivered" = "Oznacz jako dostarczoną";
+"action.restore" = "Przywróć";
+"action.remove" = "Usuń z listy";
+"delete.confirm" = "Usunąć tę przesyłkę?";
+
+"status.added" = "Dodana";
+"status.inTransit" = "W drodze";
+"status.outForDelivery" = "W doręczeniu";
+"status.pickupReady" = "Czeka na odbiór";
+"status.delivered" = "Dostarczona";
+"status.problem" = "Problem";
+"source.user" = "wpisane przez ciebie";
+"source.carrier" = "od przewoźnika";
+
+"place.packstation" = "Packstation (paczkomat)";
+"place.postOffice" = "Urząd pocztowy";
+"place.parcelShop" = "Punkt odbioru";
+"place.neighbour" = "Sąsiad";
+"place.other" = "Inne miejsce";
+
+"carrier.other" = "Cały świat (17TRACK)";
+
+"summary.none" = "Nic nie jest w drodze";
+"summary.line" = "%d otwartych · %d dziś · %d do odbioru";
+"group.today" = "Oczekiwane dziś";
+"group.pickup" = "Do odbioru";
+"group.problem" = "Problem";
+"group.onTheWay" = "W drodze";
+"group.delivered" = "Dostarczone";
+"list.expected" = "oczekiwana %@";
+"list.pickupBy" = "odbierz do %@";
+"empty.title" = "Jeszcze brak przesyłek";
+"empty.text" = "Zeskanuj etykietę lub wklej numer z maila o wysyłce. Aplikacja sama rozpozna przewoźnika.";
+
+"add.title" = "Dodaj przesyłkę";
+"add.scan" = "Skanuj etykietę";
+"add.scan.footer" = "Dotknij numeru przesyłki lub kodu kreskowego. Obraz z aparatu nie jest zapisywany.";
+"add.scan.unavailable" = "Skanowanie nie działa na tym urządzeniu. Wklej numer lub wpisz go ręcznie.";
+"add.number" = "Numer przesyłki";
+"add.number.placeholder" = "Wpisz lub wklej numer";
+"add.carrier" = "Przewoźnik";
+"add.detected" = "Rozpoznano: %@";
+"add.carrier.ambiguous" = "Ten numer pasuje do kilku przewoźników. Który to?";
+"add.carrier.unknown" = "Nie rozpoznano przewoźnika. Wybierz go:";
+"add.carrier.other" = "Inny przewoźnik";
+"add.name" = "Nazwa (opcjonalnie)";
+"add.name.placeholder" = "np. buty do biegania";
+
+"detail.open" = "Zobacz w %@";
+"detail.open.footer" = "Otwiera stronę śledzenia przewoźnika. Do przewoźnika trafia tylko numer przesyłki.";
+"detail.copied" = "Skopiowano numer";
+"detail.setStatus" = "Ustaw status";
+"detail.expected" = "Oczekiwana dnia";
+"detail.addExpected" = "Wpisz oczekiwany dzień";
+"detail.timeline" = "Przebieg";
+"detail.carrier" = "Przewoźnik";
+"detail.note" = "Notatka";
+
+"pickup.code" = "Kod odbioru";
+"pickup.place" = "Miejsce";
+"pickup.address" = "Adres lub nazwa miejsca";
+"pickup.deadline" = "Odbierz do";
+"pickup.footer" = "Aplikacja przypomni ci o tym dzień przed terminem.";
+"pickup.count" = "Czeka na ciebie: %d";
+"pickup.empty.title" = "Nic do odbioru";
+"pickup.empty.text" = "Jeśli paczka czeka w Packstation (paczkomacie) lub w urzędzie pocztowym, ustaw status „Czeka na odbiór” i wpisz kod.";
+"pickup.edit" = "Edytuj odbiór";
+"pickup.until" = "do %@ · zostało dni: %d";
+"pickup.overdue" = "Termin minął (%@)";
+"pickup.done" = "Odebrana";
+
+"returns.openSum" = "Jeszcze otwarte";
+"returns.openSum.detail" = "z liczby zwrotów: %d";
+"returns.open" = "Otwarte";
+"returns.done" = "Zwrócono pieniądze";
+"returns.add" = "Dodaj zwrot";
+"returns.edit" = "Zwrot";
+"returns.empty.title" = "Brak otwartych zwrotów";
+"returns.empty.text" = "Wpisz, co wraca do sklepu. Aplikacja przypomni ci o terminie i o tym, czy pieniądze już dotarły.";
+"returns.step.by" = "Odeślij do";
+"returns.step.sent" = "Wysłano";
+"returns.step.refund" = "Pieniądze są";
+"returns.field.title" = "Co wraca?";
+"returns.field.shop" = "Sklep";
+"returns.field.amount" = "Kwota w euro";
+"returns.field.hasBy" = "Termin zwrotu";
+"returns.field.sent" = "Już wysłano";
+"returns.field.number" = "Numer przesyłki (opcjonalnie)";
+"returns.field.refundBy" = "Pieniądze oczekiwane do";
+"returns.field.refunded" = "Pieniądze dotarły";
+"returns.footer" = "Jeśli nie podasz terminu ze sklepu, aplikacja liczy 14 dni od wysłania. To szacunek, a nie porada prawna.";
+
+"remind.expected" = "Oczekiwana dziś.";
+"remind.pickup" = "Jutro mija termin odbioru (%@).";
+"remind.return" = "Termin zwrotu kończy się %@.";
+"remind.refund" = "Czy %@ wróciło na twoje konto? Sprawdź teraz.";
+
+"me.open" = "otwarte";
+"me.delivered" = "dostarczone";
+"me.returns" = "Zwroty";
+"me.settings" = "Ustawienia";
+"me.datasheet" = "Karta danych";
+"me.datasheet.footer" = "Bez konta, bez reklam. Twoje przesyłki są zapisywane tylko w tej aplikacji na tym iPhonie.";
+"settings.language" = "Język";
+"settings.language.system" = "Jak w iPhonie";
+"settings.reminders" = "Przypomnienia";
+"settings.appearance" = "Wygląd";
+"settings.appearance.system" = "Jak w iPhonie";
+"settings.appearance.light" = "Jasny";
+"settings.appearance.dark" = "Ciemny";
+
+"sheet.local.title" = "Zapisane tylko w aplikacji";
+"sheet.local.1" = "Numery przesyłek, nazwy, kody odbioru, kwoty i notatki.";
+"sheet.local.2" = "Aparat odczytuje tylko numer. Obraz nie jest ani zapisywany, ani przesyłany.";
+"sheet.local.3" = "Przypomnienia planuje sam iPhone, bez serwera.";
+"sheet.out.title" = "Wysyłane tylko po dotknięciu";
+"sheet.out.1" = "„Zobacz w …” otwiera stronę przewoźnika z numerem przesyłki.";
+"sheet.out.2" = "Automatyczne sprawdzanie (pojawi się później, można wyłączyć): tylko numer przesyłki i przewoźnik, nic tam nie jest zapisywane.";
+"sheet.never.title" = "Tego nie ma";
+"sheet.never.1" = "Bez konta, bez logowania.";
+"sheet.never.2" = "Bez reklam, bez przekazywania firmom reklamowym.";
+"sheet.never.3" = "Bez dostępu do twojej skrzynki pocztowej.";
+
+"paywall.headline" = "Paketlotse Plus";
+"paywall.sub" = "Dla tych, którzy dużo zamawiają i odsyłają.";
+"paywall.b.unlimited" = "Otwarte przesyłki";
+"paywall.b.returns" = "Otwarte zwroty";
+"paywall.b.reminders" = "Przypomnienia o dniu dostawy, terminie odbioru i zwrocie pieniędzy";
+"paywall.b.noads" = "Bez reklam, bez konta";
+"paywall.free" = "Bez Plus do %d otwartych przesyłek pozostaje za darmo, ze wszystkimi podstawowymi funkcjami.";
+
+"q.welcome.title" = "Wszystkie paczki w jednym miejscu";
+"q.welcome.sub" = "Paketlotse pokazuje, co przyjdzie dziś, co musisz odebrać i gdzie nadal czekają pieniądze za zwrot.";
+"q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS i inni: przewoźnik jest rozpoznawany";
+"q.welcome.b2" = "Kod odbioru dużymi literami do okazania";
+"q.welcome.b3" = "Bez konta, bez reklam";
+"q.focus.title" = "Co jest dla ciebie najważniejsze?";
+"q.focus.incoming" = "Wiedzieć, kiedy przyjdzie";
+"q.focus.pickup" = "Nie zapomnieć o odbiorze";
+"q.focus.returns" = "Pieniądze ze zwrotów";
+"q.focus.all" = "Wszystko naraz";
+"q.finish" = "Dodaj pierwszą przesyłkę";
+
+"demo.shoes" = "Buty do biegania";
+"demo.book" = "Zamówienie książek";
+"demo.cable" = "Kabel do ładowania";
+"demo.jacket" = "Kurtka zimowa";
+"demo.lamp" = "Lampka biurkowa";
+"demo.dress" = "Sukienka, rozmiar 38";
+"demo.boots" = "Kozaki";
+"demo.shirt" = "Koszula";

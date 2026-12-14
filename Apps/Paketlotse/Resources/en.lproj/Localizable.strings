@@ -1,0 +1,161 @@
+/* Paketlotse – English */
+"tab.shipments" = "Shipments";
+"tab.pickup" = "Pick up";
+"tab.returns" = "Returns";
+"tab.me" = "Me";
+
+"action.cancel" = "Cancel";
+"action.save" = "Save";
+"action.change" = "Change";
+"action.delete" = "Delete";
+"action.delivered" = "Mark as delivered";
+"action.restore" = "Restore";
+"action.remove" = "Remove";
+"delete.confirm" = "Delete this shipment?";
+
+"status.added" = "Added";
+"status.inTransit" = "In transit";
+"status.outForDelivery" = "Out for delivery";
+"status.pickupReady" = "Ready for pickup";
+"status.delivered" = "Delivered";
+"status.problem" = "Problem";
+"source.user" = "entered by you";
+"source.carrier" = "from the carrier";
+
+"place.packstation" = "Packstation";
+"place.postOffice" = "Post office";
+"place.parcelShop" = "Parcel shop";
+"place.neighbour" = "Neighbor";
+"place.other" = "Other place";
+
+"carrier.other" = "Worldwide (17TRACK)";
+
+"summary.none" = "Nothing on the way";
+"summary.line" = "%d open · %d today · %d to pick up";
+"group.today" = "Expected today";
+"group.pickup" = "Pick up";
+"group.problem" = "Problem";
+"group.onTheWay" = "In transit";
+"group.delivered" = "Delivered";
+"list.expected" = "expected %@";
+"list.pickupBy" = "pick up by %@";
+"empty.title" = "No shipments yet";
+"empty.text" = "Scan the label or paste the number from the shipping email. The app recognizes the carrier by itself.";
+
+"add.title" = "Add shipment";
+"add.scan" = "Scan label";
+"add.scan.footer" = "Tap the tracking number or the barcode. The camera image is not saved.";
+"add.scan.unavailable" = "Scanning isn’t available on this device. Paste the number or type it in.";
+"add.number" = "Tracking number";
+"add.number.placeholder" = "Enter or paste number";
+"add.carrier" = "Carrier";
+"add.detected" = "%@ detected";
+"add.carrier.ambiguous" = "This number matches several carriers. Which one is it?";
+"add.carrier.unknown" = "Carrier not recognized. Please choose:";
+"add.carrier.other" = "Other carrier";
+"add.name" = "Name (optional)";
+"add.name.placeholder" = "e.g. running shoes";
+
+"detail.open" = "View on %@";
+"detail.open.footer" = "Opens the carrier’s tracking page. Only the tracking number is sent to the carrier.";
+"detail.copied" = "Number copied";
+"detail.setStatus" = "Set status";
+"detail.expected" = "Expected on";
+"detail.addExpected" = "Add expected day";
+"detail.timeline" = "History";
+"detail.carrier" = "Carrier";
+"detail.note" = "Note";
+
+"pickup.code" = "Pickup code";
+"pickup.place" = "Place";
+"pickup.address" = "Address or name of the place";
+"pickup.deadline" = "Pick up by";
+"pickup.footer" = "The app reminds you one day before the deadline.";
+"pickup.count" = "%d shipments waiting for you";
+"pickup.empty.title" = "Nothing to pick up";
+"pickup.empty.text" = "If a parcel is waiting at a Packstation or post office, set the status to “Ready for pickup” and enter the code.";
+"pickup.edit" = "Edit pickup";
+"pickup.until" = "until %@ · %d days left";
+"pickup.overdue" = "Deadline passed (%@)";
+"pickup.done" = "Picked up";
+
+"returns.openSum" = "Still open";
+"returns.openSum.detail" = "from %d returns";
+"returns.open" = "Open";
+"returns.done" = "Refunded";
+"returns.add" = "Add return";
+"returns.edit" = "Return";
+"returns.empty.title" = "No open returns";
+"returns.empty.text" = "Add what is going back. The app reminds you of the deadline and of whether the money has arrived.";
+"returns.step.by" = "Return by";
+"returns.step.sent" = "Sent";
+"returns.step.refund" = "Money back";
+"returns.field.title" = "What is going back?";
+"returns.field.shop" = "Shop";
+"returns.field.amount" = "Amount in euros";
+"returns.field.hasBy" = "Return deadline";
+"returns.field.sent" = "Already sent";
+"returns.field.number" = "Tracking number (optional)";
+"returns.field.refundBy" = "Refund expected by";
+"returns.field.refunded" = "Money has arrived";
+"returns.footer" = "If you don’t enter the shop’s deadline, the app assumes 14 days after sending. This is an estimate, not legal advice.";
+
+"remind.expected" = "Expected today.";
+"remind.pickup" = "Tomorrow is the pickup deadline (%@).";
+"remind.return" = "Return deadline ends on %@.";
+"remind.refund" = "Is %@ back in your account? Check now.";
+
+"me.open" = "open";
+"me.delivered" = "delivered";
+"me.returns" = "Returns";
+"me.settings" = "Settings";
+"me.datasheet" = "Data sheet";
+"me.datasheet.footer" = "No account, no ads. Your shipments are only stored in this app on this iPhone.";
+"settings.language" = "Language";
+"settings.language.system" = "Same as iPhone";
+"settings.reminders" = "Reminders";
+"settings.appearance" = "Appearance";
+"settings.appearance.system" = "Same as iPhone";
+"settings.appearance.light" = "Light";
+"settings.appearance.dark" = "Dark";
+
+"sheet.local.title" = "Stored only in the app";
+"sheet.local.1" = "Tracking numbers, names, pickup codes, amounts and notes.";
+"sheet.local.2" = "The camera only reads the number. The image is neither saved nor transmitted.";
+"sheet.local.3" = "The iPhone schedules reminders itself, without a server.";
+"sheet.out.title" = "Only sent when you tap";
+"sheet.out.1" = "“View on …” opens the carrier’s page with the tracking number.";
+"sheet.out.2" = "Automatic lookup (coming later, can be turned off): only tracking number and carrier, nothing is stored there.";
+"sheet.never.title" = "Does not exist";
+"sheet.never.1" = "No account, no sign-in.";
+"sheet.never.2" = "No ads, no sharing with advertising companies.";
+"sheet.never.3" = "No access to your mailbox.";
+
+"paywall.headline" = "Paketlotse Plus";
+"paywall.sub" = "For everyone who orders and returns a lot.";
+"paywall.b.unlimited" = "Open shipments";
+"paywall.b.returns" = "Open returns";
+"paywall.b.reminders" = "Reminders for delivery day, pickup deadline and refund";
+"paywall.b.noads" = "No ads, no account";
+"paywall.free" = "Without Plus, up to %d open shipments stay free, with all basic features.";
+
+"q.welcome.title" = "All parcels in one place";
+"q.welcome.sub" = "Paketlotse shows what arrives today, what you have to pick up and where money from a return is still outstanding.";
+"q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS and more: the carrier is recognized";
+"q.welcome.b2" = "Pickup code in large type to show";
+"q.welcome.b3" = "No account, no ads";
+"q.focus.title" = "What matters most to you?";
+"q.focus.incoming" = "Knowing when it arrives";
+"q.focus.pickup" = "Not forgetting to pick up";
+"q.focus.returns" = "Money from returns";
+"q.focus.all" = "All of these";
+"q.finish" = "Add first shipment";
+
+"demo.shoes" = "Running shoes";
+"demo.book" = "Book order";
+"demo.cable" = "Charging cable";
+"demo.jacket" = "Winter jacket";
+"demo.lamp" = "Desk lamp";
+"demo.dress" = "Dress, size 8";
+"demo.boots" = "Boots";
+"demo.shirt" = "Shirt";
