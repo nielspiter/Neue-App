@@ -1,6 +1,6 @@
 {
  "id": "instrument",
- "name": "Instrument lernen",
+ "name": "NotaVolta (Instrument lernen)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
  "leitbild": "Simply Piano (Simply Ltd.)",
@@ -8,10 +8,10 @@
  "aktualisiert": "2026-12-14 Teil 2",
  "von": "1 App-Programmierung › Instrument lernen (Teil 2, Konto 2)",
  "ampel": "gelb",
- "fortschritt": 66,
- "stand": "Prüflauf grün (Bau + Tests) mit eingebautem Platz 1. Astra-Lauf (Entwürfe, Name/Logo) arbeitet die Warteschlange ab. 40 weitere Videos bestellt (Variante C).",
+ "fortschritt": 70,
+ "stand": "Name NotaVolta festgelegt (Claude + Astra einig) und eingebaut, App-Symbol vorläufig; Prüflauf läuft. TestFlight wartet auf den App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
- "naechstes": "Astra-Ergebnis abstimmen, Name + Logo übernehmen, TestFlight-Testversion ca. 18.12.",
+ "naechstes": "Prüflauf, Astra Logo-Runde 2 und Entwurfs-Abstimmung, App-Store-Texte 8 Sprachen; TestFlight sobald App-Eintrag angelegt.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -363,11 +363,12 @@
    "nr": 37,
    "phase": "Marke",
    "titel": "Internationaler Name + Logo (Claude 10 Namen, 3 Logos; Prüfung; Astra blind)",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Claude: Ripeto/Takto gleichauf (Repeto-Ähnlichkeit), Logo-Empfehlung Wiederholung+Tempo-Treppe",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Name NotaVolta (Einigung Claude+Astra Runde 1) übernommen; Logo vorläufig, Astra Runde 2 angefragt",
    "link": "Apps/Notenpult/marke/namen-claude.md",
-   "stunden": 3
+   "stunden": 3,
+   "stunden_ist": 2
   },
   {
    "nr": 38,
@@ -388,6 +389,26 @@
    "ergebnis": "",
    "link": "docs/leitbild/videos/auftraege.md",
    "stunden": 4
+  },
+  {
+   "nr": 40,
+   "phase": "Marke",
+   "titel": "Logo NotaVolta: Astra Runde 2 (bis 3 Runden), dann endgültig",
+   "status": "in Arbeit",
+   "datum": "",
+   "ergebnis": "vorläufig eingebaut: Wiederholungszeichen + Tempo-Treppe",
+   "link": "Apps/Notenpult/marke/logo-gemeinsam-1.png",
+   "stunden": 1
+  },
+  {
+   "nr": 41,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: App-Eintrag NotaVolta in App Store Connect (Inhaber) – Voraussetzung für TestFlight",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md",
+   "stunden": 0.3
   }
  ],
  "meilensteine": [
@@ -440,6 +461,10 @@
   {
    "datum": "2026-12-14",
    "text": "Prüflauf grün; Video-Zusammenfassung (35) gelesen, 40 weitere Videos bestellt."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Name NotaVolta mit Astra entschieden und eingebaut; App-Symbol vorläufig; Astra Logo-Runde 2 angefragt."
   }
  ],
  "ergebnisse": [
@@ -456,6 +481,13 @@
    "datum": "2026-12-14",
    "repo_pfad": "Apps/Notenpult/entwuerfe/v1/bilder",
    "zweig": "claude/instrument-leitbild"
+  },
+  {
+   "titel": "Logo-Entwürfe NotaVolta (Astra + Claude, 7 Stück)",
+   "repo_pfad": "Apps/Notenpult/marke/",
+   "zweig": "claude/instrument-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1"
   }
  ],
  "leitbild_info": {
