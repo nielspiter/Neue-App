@@ -64,26 +64,25 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   nennen auf allen 6 Bildschirmen dieselbe beste Variante = bisherige Empfehlung (Mittel: Karte 86,5 · Abschuss 88 · Plus 86 · Strecke 86,5 · Ansitz 91 · Ich 78).
   Sichtbar 6/6 anders, Aufbau 3–5/6 anders (Ich knapp 3/6), Graustufen-Gegenprobe (`v3/pruefung/graustufen_x_y.jpg`): „klar andere App“, Eindruck „Agentur“.
   Markenzeichen: Wind-Kopf „SW 2 · 1 Sitz passt“ mit Büchsenlicht-Countdown; Sitz-Ampel mit Witterungsfahnen. Schwächste: Ich (6), Strecke (4) → in Aufgabe 39.
+- 14.12. ~17:00 Wien (Konto 2, Teil 2): Neuer Auftrag 18:35 („Astra entwirft immer mit“): **Astra-Entwurfsauftrag gestartet**
+  (`docs/qualitaet/gegenlesen/eingabe/design-jagdkarte-entwurf-auftrag.md` + `design-jagdkarte-entwurf/m-1..6.jpg`, Zeile `frage-design-jagdkarte-entwurf-1` in anfrage.txt,
+  Lauf https://github.com/nielspiter/Neue-App/actions/runs/49326955105). Ergebnis kommt als `docs/qualitaet/gegenlesen/frage-design-jagdkarte-entwurf-1.md` (cznay1).
+  SOLL.md Punkt 6a „Kein KI-Look“ mit Befund; Stilregister Jagd-Karte um Startaufbau/Diagrammart ergänzt.
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
-1. ~~Aufgabe 37~~ erledigt (siehe Stand). Alte Beschreibung: **Bewertung und Abstand** (SOLL.md 17:00/17:15/17:30 auf cznay1): je Bildschirm der v3-Entwürfe (`entwuerfe/v3/`) Punkte A–F
-   (Gewichte A25 B20 C15 D10 E20 F10), Abstand zu Jagdgefährte (6 sichtbare Punkte, ≥ 4 anders; 6 Aufbau-Punkte a–f, ≥ 3 anders), 2 Markenzeichen auf dem
-   Start (Vorschlag: Sitz-Ampel „Welcher Sitz passt heute?“ und Witterungspfeil/Ringe am Sitz), zweiter Bewerter = Unter-Agent ohne Vorwissen,
-   Graustufen-Gegenprobe „klar andere App?“. Ergebnis `entwuerfe/bewertung.md` und Felder `bewertung`/`abstand` in
-   `koordination/projektseite/fragen/jagdkarte-entwuerfe.json` (cznay1).
-2. **Aufgabe 39 – Kein KI-Look** (SOLL.md 18:15 B): Punkt „Kein KI-Look“ in `SOLL.md`; verbotene Muster prüfen (heute vermutlich: gleich runde Karten,
-   Symbol vor jeder Zeile in EntryMenu/Profil, Titel + grauer Untertitel überall, zentrierte Leer-Zustände über `StateNotice`) und Entwürfe danach umgestalten;
-   `koordination/STILREGISTER.md` um „Hauptelement Startbildschirm“ (Jagd-Karte: Vollbild-Karte mit Sitz-Ampel) und „Diagrammart“ (Sonnenbogen, Balken je Sitz) ergänzen.
-3. **Aufgabe 38 – Astra-Abstimmung** (SOLL.md 17:45): Auftrag `docs/qualitaet/gegenlesen/eingabe/design-jagdkarte-auftrag.md` (cznay1) mit Bildern
-   (≤ 16 je Lauf), Zeile in `docs/qualitaet/gegenlesen/anfrage.txt`, Kosten in `docs/qualitaet/kosten.md` (Rahmen 40 $ für alle Apps). Bis 3 Runden; Ergebnis
-   `entwuerfe/abstimmung.md`. Ergebnis gilt als vom Inhaber freigegeben (18:15 A).
-4. **Aufgabe 40 – bauen:** abgestimmten Platz 1 in die App (Farben/Schriften/Formen nur über `Recipe.swift`/Theme; übrige Entwürfe bleiben), Aufgabe 36
-   (Schriften Anton/Public Sans bündeln, Lizenz OFL in `Resources/Fonts/LIZENZEN.md`). Ein Prüflauf je Testversion ist erlaubt (Auftrag 13.12., „Alles auf Auto“).
-5. **TestFlight** (Aufgabe 24): wartet auf den App-Eintrag in App Store Connect (Frage `jagdkarte-appstore-eintrag`); danach `testflight.yml` mit app=JagdKarte.
-6. Danach: Wind-Vorhersage (30), geprüfte Jagdzeiten (31), Store-Texte/Bildschirmfotos (26), Video-Auswertung lesen (6, `docs/leitbild/videos/JagdKarte/` auf cznay1).
+1. **Astra-Entwürfe abholen** (Aufgabe 38, SOLL 18:35): Lauf prüfen; `frage-design-jagdkarte-entwurf-1.md` lesen, HTML-Blöcke + Astra-Grundstil nach
+   `entwuerfe/astra/` (Variablen wie `v3/VERTRAG.md`), mit `v3/render.js`-Art zu Bildern rendern (Marke „Entwurf Astra“). Kosten-Zeile prüfen (`docs/qualitaet/kosten.md`).
+2. **Gemeinsame blinde Wahl** über alle Entwürfe (unsere 4 je Bildschirm + 2 Astra, ohne Marktführer): Claude + Unter-Agent ohne Vorwissen + Astra
+   (Auftrag `design-jagdkarte-auftrag.md`, ≤ 16 Bilder je Teil, Zeile in anfrage.txt, Commit OHNE [skip ci], sonst startet der Lauf nicht). Bis 3 Runden; Ergebnis
+   `entwuerfe/abstimmung.md`, Felder `einigung` in der Entwurfs-Frage. Ergebnis ist vorab freigegeben (18:15 A / 18:35 Nr. 4): sofort bauen.
+3. **Aufgabe 40 – bauen:** Platz 1 in die App (nur über `Recipe.swift`/Theme), dabei Kein-KI-Look-Befunde aus SOLL 6a (StateNotice-Leer-Zustände, Plus-Menü,
+   Ich mit Revierkarte, Strecke als Striche); Aufgabe 36 Schriften Anton/Public Sans bündeln (OFL in `Resources/Fonts/LIZENZEN.md`). Ein Prüflauf je Testversion.
+4. **TestFlight** (Aufgabe 24): wartet auf den App-Eintrag in App Store Connect (Frage `jagdkarte-appstore-eintrag`); danach `testflight.yml` mit app=JagdKarte.
+5. Danach: Wind-Vorhersage (30), geprüfte Jagdzeiten (31), Store-Texte/Bildschirmfotos (26), Video-Auswertung lesen (6, `docs/leitbild/videos/JagdKarte/` auf cznay1).
 
 Regeln: verboten send_message, send_later, ArtifactData, Workflow; kein Push während ein Bau läuft; nichts unter `scripts/` ändern (Ausnahme laut
-Vorgänger: `scripts/aktive_apps.txt` nennt auf diesem Zweig nur JagdKarte); Kern nicht ändern; Commits mit `[skip ci]` und Mitautor-Zeile.
+Vorgänger: `scripts/aktive_apps.txt` nennt auf diesem Zweig nur JagdKarte); Kern nicht ändern; Commits mit `[skip ci]` und Mitautor-Zeile
+(Ausnahme: Astra-Anfrage auf cznay1 ohne [skip ci]).
 
 ## Offene Fragen
 - Keine an den Inhaber offen außer der Wahl je Bildschirm. Preis-Vorschlag 22,99 €/Jahr, 2,99 €/Monat steht als „schon erledigt“

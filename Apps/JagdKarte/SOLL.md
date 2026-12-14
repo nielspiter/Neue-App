@@ -58,6 +58,21 @@ daraus der Witterungspfeil), Schussrichtung (optional), Notiz, Zustand/letzte Ko
 3. **Heatmap der Strecke je Sitz** und Sichtungen je Tageszeit (aus eigenen Einträgen, lokal).
 4. **Großzügige Gratis-Stufe:** 1 Revier, 8 Einrichtungen, Strecke und Sichtungen unbegrenzt (Gegner: 3 Stück/Jahr).
 
+## 6a. Kein KI-Look (Inhaber 14.12.2026, SOLL-Nachtrag 18:15 B, bindend)
+Die App darf nicht wie mit KI-Standard gebaut aussehen. Prüfung durch Claude-Unter-Agent ohne Vorwissen und Astra: „KI-Standard oder Agentur?“ und „ähnelt einer anderen App?“;
+nur „Agentur“ und „nein“ bestehen (sonst nicht Platz 1).
+- **Verboten** (höchstens 1, begründet): gleich runde Schattenkarten; 2×2-Kacheln mit Zahl + grauem Untertitel; Symbol im Farbkreis vor jeder Zeile; Begrüßung als Kopf;
+  Fortschrittsring als Hauptelement; Verläufe/Glas; Emoji; Funkel-/KI-Symbole; nur Systemschrift; überall Titel + grauer Untertitel; gleiche Abstände überall;
+  zentrierte Leer-Zustände (Symbol, Satz, Knopf); Creme mit Grün/Rost; jede Seite nach derselben Schablone.
+- **Pflicht bei Jagd-Karte:** Schrift-Rangordnung in 3 Stufen (Anton groß für Wind/Zahlen/Sitznamen, Public Sans halbfett für Zeilen, Public Sans klein für Begründung);
+  bewusste Ungleichheit (Wind-Kopf und Sitz-Ampel groß, Nebensachen klein); eigene Darstellungen zur Sache: Witterungsfahne am Sitz, Sitz-Ampel „passt / knapp / heute nicht“,
+  Büchsenlicht-Countdown, Sonnenbogen, Strecken-Balken als Streckenlegung (Stückzahl als Striche statt Standard-Balken, Ziel Aufgabe 40); Details mit Absicht: Sitze als
+  Nummernschild (01, 02 …), Absperrband-Schraffur als Kopfkante, 3-px-Linien; Tonfall der Jäger (Strecke, Anblick, Witterung, Büchsenlicht, weidmännische Namen).
+- **Stand 14.12. (Prüfung der gebauten Fassung):** offen sind zwei zentrierte Leer-Zustände über `StateNotice` (Strecke leer, keine Sitze) → als Hinweiszeile mit
+  Handlung am Platz des späteren Inhalts; Plus-Menü mit Titel + grauem Untertitel je Feld → nur Abschuss als großer Block, Rest als schlichte große Zeilen;
+  „Ich“ nahe an gruppierter Liste → Revierfelder mit kleiner Revierkarte (aus Entwurf „Revier-Kacheln mit Karte“). Umsetzung in Aufgabe 40.
+- Entwürfe-Prüfung 14.12.: Graustufen-Gegenprobe „klar andere App“, Urteil „Agentur“ (`entwuerfe/bewertung.md`).
+
 ## 7. Vermeiden
 - Keine Flurstücke, keine Eigentümer, keine Behördenmeldung („Vorlage, bitte selbst melden“).
 - Jagdzeiten nur mit Quelle und Prüfdatum, „ohne Gewähr, Landesrecht geht vor“; ungeprüfte Länder zeigen „nicht geprüft“.
