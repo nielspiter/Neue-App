@@ -520,6 +520,14 @@ Bewertungszahl), Meine Berichte, Konto/Anmeldung, Bezahlseite (Stufen, Preise). 
 | 4 | carVertical | ? | https://www.youtube.com/watch?v=ONwED8uyEW8 | Ablauf |
 | 5 | carVertical (deutsch, kritisch) | ? | https://www.youtube.com/watch?v=gkwdAG7wUBM | deutsche Oberfläche |
 | 6 | carVertical | ? | https://www.youtube.com/watch?v=27VEg5XOOKI | Bericht |
+Nachtrag 14.12.2026 22:15 Wien (Konto 2, Chat „1 App-Programmierung › Fahrzeug-Check (Teil 2)“, Variante C, Dauerregel 23:40): Stand 44 Videos
+(22 carVertical, 16 CARFAX, 4 autoDNA, 2 sonstige). Ziel 75 = **45 carVertical** (Nr. 1, noch **23** neu, bevorzugt iPhone-App 2025/2026: Startseite mit FIN-Feld,
+Bericht im Handy öffnen und durchscrollen, Kilometer-Diagramm, Schadenfotos, „Meine Berichte“, Bezahlseite mit Preisen in €, Erstattung bei fehlenden Daten,
+deutsch und polnisch/litauisch erlaubt) + **15 CARFAX** (Nr. 2, myCARFAX-App: Garage, Fahrzeug hinzufügen mit Barcode-Scan, Wartungsplan, Rückrufe; Rest auffüllen)
++ **15 Gebrauchtwagen selbst besichtigen** (Nr. 3, alle neu, deutsch bevorzugt: ADAC/DEKRA/TÜV-Checkliste Gebrauchtwagenkauf, Unfallwagen erkennen (Spaltmaße,
+Lackunterschiede, Lackschichtdicke), Rost an Schwellern/Radläufen, Reifen/Profil prüfen, Probefahrt worauf achten, Fahrgestellnummer an Auto und Papieren vergleichen).
+Für Nr. 3 je Video: Reihenfolge der Stationen am Auto, was genau angeschaut wird, welche Fehler Laien übersehen (Zeitmarke), verwendete Wörter.
+Ablage weiter `docs/leitbild/videos/Autolupe/` (video-47 …).
 ## 2026-12-14 | Handy-Speicher (Ordner Lichtung) | Leitbild Cleanup: Speicher-Reiniger (Codeway)
 
 Chat „1 App-Programmierung › Handy-Speicher aufräumen“ (Konto 2, Zweig `claude/speicher-leitbild`). Links aus der echten Websuche (14.12.2026).
