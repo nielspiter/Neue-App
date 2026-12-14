@@ -3,7 +3,7 @@
  "zustaendig": "Konto 1",
  "leitbild": "pkge (Abgleich Parcel)",
  "kurz": "Alle Pakete in einer Liste: was heute kommt, was abgeholt werden muss, wo noch Geld aus einer Rücksendung aussteht. Sendung in 3 Tipps (scannen oder einfügen).",
- "aktualisiert": "2026-12-14T14:22:00Z",
+ "aktualisiert": "2026-12-14T14:23:00Z",
  "von": "1 App-Programmierung › Paket-Verfolgung",
  "links": [
   {
@@ -397,7 +397,7 @@
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "DE und EN fertig (Längen nachgezählt), FR–PL in Arbeit; Bildschirmfotos folgen",
+   "ergebnis": "Store-Texte in allen 8 Sprachen fertig (Längen geprüft); Bildschirmfotos siehe Aufgabe 31",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/STORE.md",
    "stunden": 3
   },
