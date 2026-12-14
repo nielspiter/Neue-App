@@ -719,7 +719,7 @@
 "me.goal.a11y" = "Cel tygodniowy: %d z %d treningów";
 "me.total" = "%d treningów łącznie";
 "me.measures.short" = "Waga";
-"me.tech.open" = "%d otwarte";
+"me.tech.open" = "%d uwagi";
 "me.tech.checks" = "%d sprawdzeń";
 "me.settings.d" = "Przerwa, przypomnienia";
 "me.plus.line" = "Satzbuch Plus · więcej rutyn i sprawdzeń techniki przez AI";

@@ -719,7 +719,7 @@
 "me.goal.a11y" = "Wochenziel: %d von %d Trainings";
 "me.total" = "%d Trainings gesamt";
 "me.measures.short" = "Gewicht";
-"me.tech.open" = "%d offen";
+"me.tech.open" = "%d Hinweise";
 "me.tech.checks" = "%d Prüfungen";
 "me.settings.d" = "Pause, Erinnerungen";
 "me.plus.line" = "Satzbuch Plus · mehr Routinen und KI-Technik-Checks";

@@ -719,7 +719,7 @@
 "me.goal.a11y" = "Weekly goal: %d of %d workouts";
 "me.total" = "%d workouts in total";
 "me.measures.short" = "Weight";
-"me.tech.open" = "%d open";
+"me.tech.open" = "%d notes";
 "me.tech.checks" = "%d checks";
 "me.settings.d" = "Rest, reminders";
 "me.plus.line" = "Satzbuch Plus · more routines and AI technique checks";

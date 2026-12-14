@@ -1,5 +1,12 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 14.12.2026 ca. 17:35 Wien (Teil 4)
+- **Astra Runde 1 da und EINIG mit Claude** (3-3-3-2-2-3-3, Wettkampfscheibe): `entwuerfe/abstimmung.md` (übernommen/offen).
+- Ich: Kacheln → **Zahlenregister** (`RegisterRow` in MeScreen.swift), „offen“ → „Hinweise“ (8 Sprachen). Push ohne [skip ci] → neuer Prüflauf ersetzt den wartenden 49326095936.
+- TestFlight 49316308757 und Fotos 49316313873 wurden abgebrochen (nicht von mir); nach grünem Prüflauf TestFlight 3 + Fotos neu starten.
+- Zweiter Wecker für Teil 4 aufgetaucht: trig_01MnFryDLzZmML2XmUYn4J4S (von der Steuerung, xx:32) neben meinem trig_01PiFGYP7bPHpBk9yx2ER19e (xx:46). Beide lassen.
+- Neue Aufträge 19:40/19:50 (Name + Logo mit Astra, internationaler Name, Markenidee) noch nicht begonnen → nächste Runden.
+
 ## Stand 14.12.2026 ca. 16:40 Wien (Konto 2, Teil 4, session_017o49zExiZKfz5Ps2AYiuw5)
 - **Wecker geordnet:** eigener Wecker trig_01PiFGYP7bPHpBk9yx2ER19e (xx:46, weckt Teil 4). Alte Wecker trig_01Uh5tTcQAnbCeLaJgtk7QCf (Teil 3)
   und trig_01J8UwJofN81A77nhbrNbeNH (Teil 2) abgeschaltet (nicht gelöscht). Der Hinweis unten („Umhängen abgelehnt“) ist damit erledigt.

@@ -140,42 +140,42 @@ struct MeScreen: View {
         return left == 1 ? T("me.goal.left.one") : T("me.goal.left", left)
     }
 
-    // MARK: Kacheln
+    // MARK: Zahlenregister (Entwurf Ich-3, Astra Runde 1: Kacheln → Liste mit rechtsbündigen Zahlen)
 
     private var tileGrid: some View {
-        let count = typeSize.isAccessibilitySize ? 2 : 3
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: count)
         let open = ProgressMath.openFaults(checks).count
         let used = Set(workouts.flatMap { $0.entries.map(\.liftID) }).count
         let total = workouts.reduce(0.0) { $0 + $1.volume }
-        return LazyVGrid(columns: columns, spacing: 10) {
+        return VStack(spacing: 0) {
             NavigationLink { StatsScreen() } label: {
-                MeTile(title: T("me.stats"), symbol: "chart.bar.fill", detail: LogMath.volume(total))
+                RegisterRow(title: T("me.stats"), value: LogMath.volume(total))
             }
-            .buttonStyle(.plain)
+            Divider().overlay(Brand.line)
             NavigationLink { LiftsListScreen() } label: {
-                MeTile(title: T("me.lifts"), symbol: "dumbbell.fill", detail: "\(used)")
+                RegisterRow(title: T("me.lifts"), value: "\(used)")
             }
-            .buttonStyle(.plain)
+            Divider().overlay(Brand.line)
             NavigationLink { MeasuresScreen() } label: {
-                MeTile(title: T("me.measures.short"), symbol: "scalemass.fill",
-                       detail: measures.first.map { T("volume.kg", LogMath.kg($0.weightKg)) } ?? "–")
+                RegisterRow(title: T("me.measures.short"),
+                            value: measures.first.map { T("volume.kg", LogMath.kg($0.weightKg)) } ?? "–")
             }
-            .buttonStyle(.plain)
+            Divider().overlay(Brand.line)
             NavigationLink { CalendarScreen() } label: {
-                MeTile(title: T("me.calendar"), symbol: "calendar", detail: Date.now.formatted(.dateTime.month(.abbreviated)))
+                RegisterRow(title: T("me.calendar"), value: Date.now.formatted(.dateTime.month(.abbreviated)))
             }
-            .buttonStyle(.plain)
+            Divider().overlay(Brand.line)
             Button { sheet = .faults } label: {
-                MeTile(title: T("me.technique"), symbol: "figure.strengthtraining.functional",
-                       detail: open > 0 ? T("me.tech.open", open) : T("me.tech.checks", checks.count), highlighted: open > 0)
+                // Sachlich statt Alarm (Astra: kein rotes „2 OFFEN“): Anzahl Hinweise in normaler Farbe.
+                RegisterRow(title: T("me.technique"),
+                            value: open > 0 ? T("me.tech.open", open) : T("me.tech.checks", checks.count))
             }
-            .buttonStyle(.plain)
+            Divider().overlay(Brand.line)
             Button { sheet = .settings } label: {
-                MeTile(title: T("me.settings"), symbol: "gearshape.fill", detail: T("me.settings.d"))
+                RegisterRow(title: T("me.settings"), value: "")
             }
-            .buttonStyle(.plain)
         }
+        .buttonStyle(.plain)
+        .cardSurface()
     }
 
     // MARK: Weitere Zeilen
@@ -236,6 +236,35 @@ struct MeScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("me.plus"))
+    }
+}
+
+/// Zeile im Zahlenregister „Ich“: Name links, Tafel-Zahl rechtsbündig, Pfeil.
+struct RegisterRow: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title)
+                .font(Brand.font(.body, weight: .semibold))
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Text(value)
+                .font(Brand.number(.title3))
+                .monospacedDigit()
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(.tertiary)
+        }
+        .padding(.horizontal, 16)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

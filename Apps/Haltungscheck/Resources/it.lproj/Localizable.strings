@@ -719,7 +719,7 @@
 "me.goal.a11y" = "Obiettivo settimanale: %d di %d allenamenti";
 "me.total" = "%d allenamenti in totale";
 "me.measures.short" = "Peso";
-"me.tech.open" = "%d aperti";
+"me.tech.open" = "%d note";
 "me.tech.checks" = "%d controlli";
 "me.settings.d" = "Pausa, promemoria";
 "me.plus.line" = "Satzbuch Plus · più routine e controlli tecnici con IA";

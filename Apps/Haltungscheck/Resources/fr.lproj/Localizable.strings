@@ -719,7 +719,7 @@
 "me.goal.a11y" = "Objectif hebdo : %d séances sur %d";
 "me.total" = "%d séances au total";
 "me.measures.short" = "Poids";
-"me.tech.open" = "%d en cours";
+"me.tech.open" = "%d remarques";
 "me.tech.checks" = "%d vérifications";
 "me.settings.d" = "Repos, rappels";
 "me.plus.line" = "Satzbuch Plus · plus de routines et d'analyses de technique par IA";
