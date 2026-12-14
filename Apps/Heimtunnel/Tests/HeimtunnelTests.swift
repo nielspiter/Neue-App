@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 import NetworkExtension
 @testable import Heimtunnel
 
@@ -467,5 +468,31 @@ final class AutoPauseTests: XCTestCase {
         XCTAssertTrue(AutoPause.istPausiert(regelnVorhanden: true, eingeschaltet: false))
         XCTAssertFalse(AutoPause.istPausiert(regelnVorhanden: true, eingeschaltet: true))
         XCTAssertFalse(AutoPause.istPausiert(regelnVorhanden: false, eingeschaltet: false))
+    }
+}
+
+/// Regeln 22:55/23:00: aktiver Grundstil leicht, Hintergrund nicht beige/creme, Schriften eingebunden.
+final class GrundstilTests: XCTestCase {
+    private func istBeige(_ hex: UInt32) -> Bool {
+        let r = CGFloat((hex >> 16) & 0xFF) / 255, g = CGFloat((hex >> 8) & 0xFF) / 255, b = CGFloat(hex & 0xFF) / 255
+        var h: CGFloat = 0, s: CGFloat = 0, v: CGFloat = 0, a: CGFloat = 0
+        UIColor(red: r, green: g, blue: b, alpha: 1).getHue(&h, saturation: &s, brightness: &v, alpha: &a)
+        return h * 360 >= 20 && h * 360 <= 60 && s >= 0.03 && v >= 0.85
+    }
+
+    func testAktiverStilIstLeichtUndNichtBeige() {
+        let s = HTStyle.aktiv
+        XCTAssertTrue(s.leicht)
+        XCTAssertLessThanOrEqual(s.rahmen, 1)
+        XCTAssertEqual(s.unterkante, 0)
+        XCTAssertFalse(istBeige(s.grund.hell))
+        XCTAssertFalse(istBeige(s.feld.hell))
+    }
+
+    func testSchriftenDesAktivenStilsVorhanden() {
+        let s = HTStyle.aktiv
+        for name in [s.titelFett, s.textNormal, s.textMittel, s.monoNormal] + (s.zahlLeicht.map { [$0] } ?? []) {
+            XCTAssertNotNil(UIFont(name: name, size: 12), name)
+        }
     }
 }

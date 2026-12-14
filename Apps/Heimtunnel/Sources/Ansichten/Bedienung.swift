@@ -27,6 +27,58 @@ struct Wippschalter: View {
     let aktion: () -> Void
 
     var body: some View {
+        if HTStyle.aktiv.leicht {
+            leicht
+        } else {
+            schwer
+        }
+    }
+
+    /// Leichter Grundstil: aus = breiter Akzentknopf mit Ziel darunter; an = helle Fläche mit Statuspunkt und Wort, Tipp trennt.
+    private var leicht: some View {
+        Button(action: aktion) {
+            HStack(spacing: 12) {
+                if an {
+                    Circle()
+                        .fill(seitenLeuchte?.farbe ?? HTStyle.Farbe.gut)
+                        .frame(width: HTStyle.Mass.leuchte, height: HTStyle.Mass.leuchte)
+                }
+                VStack(alignment: an ? .leading : .center, spacing: 2) {
+                    Text(titel)
+                        .font(HTStyle.Schrift.wippe)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(unter)
+                        .font(HTStyle.Schrift.wippeUnter)
+                        .opacity(0.8)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .multilineTextAlignment(an ? .leading : .center)
+                .frame(maxWidth: .infinity, alignment: an ? .leading : .center)
+                if an {
+                    Text(seitenText)
+                        .font(HTStyle.Schrift.kleinStark)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: HTStyle.Mass.wippeHoehe)
+            .foregroundStyle(an ? HTStyle.Farbe.text : (aktiv ? HTStyle.Farbe.aufAkzent : HTStyle.Farbe.leise))
+            .background(an || !aktiv ? HTStyle.Farbe.flaeche : HTStyle.Farbe.akzent)
+            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous))
+            .shadow(color: Color.black.opacity(an || !aktiv ? 0 : 0.08), radius: 12, x: 0, y: 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!aktiv)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(titel))
+        .accessibilityHint(Text(unter))
+        .accessibilityValue(Text(seitenText))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var schwer: some View {
         Button(action: aktion) {
             HStack(spacing: 0) {
                 VStack(spacing: 4) {

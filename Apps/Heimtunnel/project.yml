@@ -36,9 +36,15 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
-        # Schriften des Stils „Statuslampen“ (OFL, Resources/Fonts; Geologica und Sometype Mono als statische Schnitte
+        # Schriften der Stile „Klarlicht“ (SUSE, Azeret Mono) und „Statuslampen“ (OFL, Resources/Fonts; statische Schnitte
         # aus den variablen Google-Fonts-Dateien erzeugt). Fehlt eine, nimmt HTStyle die Systemschrift.
         UIAppFonts:
+          - SUSE-Light.ttf
+          - SUSE-Regular.ttf
+          - SUSE-Medium.ttf
+          - SUSE-SemiBold.ttf
+          - AzeretMono-Light.ttf
+          - AzeretMono-Medium.ttf
           - BaiJamjuree-SemiBold.ttf
           - BaiJamjuree-Bold.ttf
           - Geologica-Regular.ttf

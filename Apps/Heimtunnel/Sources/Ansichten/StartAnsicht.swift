@@ -62,7 +62,7 @@ struct StartAnsicht: View {
     private var kopf: some View {
         HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
             Text(daten.letzterBefund?.name ?? T(daten.letzterBefund?.sicherheit == .keinWLAN ? "start.place.cellular" : "start.place.unknown"))
-                .font(HTStyle.Schrift.ort)
+                .font(HTStyle.Schrift.ortGross)
                 .foregroundStyle(HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)

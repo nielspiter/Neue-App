@@ -1,5 +1,8 @@
-# Grundstile Heimtunnel (Projekt vpn). Alle Entwürfe nutzen nur diese CSS-Variablen.
-# Gegenprobe gegen koordination/STILREGISTER.md (14.12.2026): keine dieser Schriften ist dort Haupt- oder Titelschrift.
+# Grundstile Homevia (Projekt vpn), Fassung 2 – LEICHT und MODERN (SOLL.md Nachträge 22:55 und 23:00, Auftrag 23:05).
+# Alle Entwürfe nutzen nur diese CSS-Variablen. Alte, schwere Stile: ../alt/quellen/stile.py.
+# Gegenprobe koordination/STILREGISTER.md (14.12.2026 23:30): SUSE, Parkinsans, Fustat sind bei keiner anderen App Haupt- oder Titelschrift.
+# Prüfregel 23:00: Hintergrund nie warm/beige (Farbton 20–60° mit Sättigung 5–35 % bei hoher Helligkeit verboten) – siehe pruefe_hintergrund().
+import colorsys
 
 
 def gf(q):
@@ -8,82 +11,63 @@ def gf(q):
 
 STILE = [
     dict(
-        name="Statuslampen",
-        inspiration="Rückseite und Front eines Heimrouters: mattes Gehäusegrau, beschriftete Buchsen, Wipp-/Schiebeschalter und die kleinen Status-Leuchten",
-        text="Der Router steht bei jedem im Flur – seine Leuchten versteht jeder: Grün „läuft“, Bernstein „Achtung/ungewiss“, Rot „Problem“. Übernommen sind "
-             "Leuchtpunkte, Wipp- und Schiebeschalter, kleine Buchsen-Etiketten und Tasten mit dickerer Unterkante; eigen sind das kühle Gehäusegrau, "
-             "Bai-Jamjuree-Titel mit Geologica-Text und dass Farbe nur als Leuchte vorkommt, Flächen bleiben Schwarz/Grau. Kein Dunkelblau, kein Schild.",
-        vars={"--bg": "#DDE0E3", "--fg": "#16181A", "--mute": "#4A5056", "--ac": "#16181A", "--ac2": "#F29100",
-              "--warn": "#B3241D", "--ok": "#1E9E4A", "--on-ac": "#F2F4F5", "--card": "#ECEEF0", "--line": "#16181A", "--hair": "#B4BAC0",
-              "--radius": "4px", "--stroke": "4px",
-              "--font": "'Geologica',Arial,sans-serif", "--font-head": "'Bai Jamjuree',Arial,sans-serif",
-              "--font-mono": "'Sometype Mono',Menlo,monospace"},
-        fonts=gf("family=Bai+Jamjuree:wght@500;600;700&family=Geologica:wght@400;500;700&family=Sometype+Mono:wght@400;600"),
-        formensprache="Gehäusegrau, 4-px-Ecken, Leuchtpunkte (grün/bernstein/rot) statt Farbflächen, Wippschalter und Tasten mit dicker Unterkante, kleine Buchsen-Etiketten",
-        hauptelement_start="Strecke iPhone · WLAN · Zuhause als Anzeige-Feld mit Leuchten + drei Prüf-Leuchten in Worten mit „gemessen/vermutet“ + Wippschalter „aus | Nach Hause tunneln“",
-        diagrammart="Zählwerk (11/12) und 24-Std.-Tagesbänder je Wochentag; Netzplan der Zuhause mit Leitungen; Leuchtenreihe als Einrichtungs-Fortschritt",
-        hex="#16181A Gehäuseschwarz (Leuchten #1E9E4A / #F29100 / #B3241D)", hg="#DDE0E3 Gehäusegrau",
-        schrift="Geologica / Bai Jamjuree (+ Sometype Mono für Zählwerk und Preis)",
+        name="Klarlicht",
+        inspiration="Die kleine grüne Leuchte am Router auf einer weißen Wand: fast alles ist Weiß und feine Linie, Farbe ist nur der Zustand",
+        text="Reines Weiß, eine schwarzgrüne Tinte und genau eine Farbe, die etwas bedeutet: Grün = Tunnel steht. Große, leichte Zahlen in SUSE Light, "
+             "Haarlinien statt Kästen, 18-px-Rundungen nur am Hauptknopf und an Blättern. Der Status ist ein feiner Punkt, immer mit Wort daneben.",
+        vars={"--bg": "#FFFFFF", "--fg": "#0E1A17", "--mute": "#66736F", "--ac": "#0E9F6E", "--ac2": "#E8A33D",
+              "--warn": "#E0483E", "--ok": "#0E9F6E", "--on-ac": "#FFFFFF", "--card": "#F3F6F5", "--line": "#D9E1DE", "--hair": "#E8EDEB",
+              "--radius": "18px", "--stroke": "2px", "--shadow": "0 1px 2px rgba(14,26,23,.04),0 8px 24px rgba(14,26,23,.06)", "--w-num": "300",
+              "--font": "'SUSE',Arial,sans-serif", "--font-head": "'SUSE',Arial,sans-serif",
+              "--font-mono": "'Azeret Mono',Menlo,monospace"},
+        fonts=gf("family=SUSE:wght@200;300;400;500;600;700&family=Azeret+Mono:wght@300;400;500"),
+        formensprache="Weiß, Haarlinien (1 px #E8EDEB), feiner Statuspunkt 8 px mit Wort, große leichte Zahlen (SUSE 300), ein grüner Akzent, weiche Schatten nur am Hauptknopf",
+        hauptelement_start="Feine Strecke iPhone · WLAN · Zuhause (2-px-Linie, Punkte 10 px) unter einem großen leichten Ortsnamen; WLAN-Zeugnis als drei Sätze mit Haarlinien; breiter Knopf unten",
+        diagrammart="Wochenleiste aus feinen 24-Std.-Linien (geschützte Stunden als grüne Strecke); große leichte Zahl „11 von 12“",
+        hex="#0E9F6E Leuchtgrün (+ #E8A33D Bernstein-Punkt, #E0483E Rot-Punkt)", hg="#FFFFFF Weiß",
+        schrift="SUSE / SUSE (+ Azeret Mono für Zahlen)",
         marke="empfehlung"),
     dict(
-        name="Schaltplan",
-        inspiration="Elektro-Schaltplan im Sicherungskasten: Rasterpapier, Leitungen mit Knotenpunkten, Schalter-Zeichen, rote Prüfmarkierungen (ersetzt „Liniennetz“, das blind als KI-Standard galt)",
-        text="Wer einen Heimtunnel baut, legt eine Leitung – der Schaltplan ist das Blatt dazu. Übernommen sind Knotenpunkte, feine Leitungen und die rote "
-             "Prüfer-Markierung; eigen sind Anek-Latin-Schmalschrift, Zinnober als einzige Farbe und blassgraues Rasterpapier statt Weiß.",
-        vars={"--bg": "#F1F2EE", "--fg": "#15171A", "--mute": "#55595F", "--ac": "#C2381A", "--ac2": "#15171A",
-              "--warn": "#C2381A", "--ok": "#15171A", "--on-ac": "#FFFFFF", "--card": "#E4E6E1", "--line": "#15171A", "--hair": "#C9CCC5",
-              "--radius": "0px", "--stroke": "3px",
-              "--font": "'Spline Sans',Arial,sans-serif", "--font-head": "'Anek Latin','Arial Narrow',sans-serif",
-              "--font-mono": "'Victor Mono',Menlo,monospace"},
-        fonts=gf("family=Anek+Latin:wdth,wght@75,600;75,800&family=Spline+Sans:wght@400;500;700&family=Victor+Mono:wght@400;600"),
-        formensprache="Rasterpapier, 0-px-Ecken, 3-px-Leitungen mit Knotenpunkten, Zinnober nur als Prüfmarkierung",
-        hauptelement_start="wie Statuslampen (Stil wechselt nur Aussehen)", diagrammart="wie Statuslampen",
-        hex="#C2381A Prüfer-Zinnober", hg="#F1F2EE Rastergrau",
-        schrift="Spline Sans / Anek Latin (+ Victor Mono)", marke=""),
+        name="Lagune",
+        inspiration="Ruhiges Wasser an einem kühlen Morgen: kühles Hellgrau, weiße Blätter, ein frisches Türkis als Weg nach Hause",
+        text="Kühles Hellgrau als Grund, weiße Blätter mit sehr weichem Schatten (wie Cal AI), Türkis als einziger Weg-Akzent, Koralle nur für Warnungen. "
+             "Parkinsans gibt den Titeln eine freundliche, runde Moderne, Afacad bleibt beim Lesen ruhig. 22-px-Rundungen, keine Rahmen.",
+        vars={"--bg": "#F4F6F9", "--fg": "#101826", "--mute": "#687285", "--ac": "#0A9BB0", "--ac2": "#7C5CFA",
+              "--warn": "#F0624D", "--ok": "#0A9BB0", "--on-ac": "#FFFFFF", "--card": "#FFFFFF", "--line": "#DDE3EB", "--hair": "#E7ECF2",
+              "--radius": "22px", "--stroke": "2px", "--shadow": "0 2px 6px rgba(16,24,38,.04),0 12px 32px rgba(16,24,38,.07)", "--w-num": "400",
+              "--font": "'Afacad',Arial,sans-serif", "--font-head": "'Parkinsans',Arial,sans-serif",
+              "--font-mono": "'Sometype Mono',Menlo,monospace"},
+        fonts=gf("family=Parkinsans:wght@300;400;500;600&family=Afacad:wght@400;500;600&family=Sometype+Mono:wght@400;500"),
+        formensprache="kühles Hellgrau, weiße Blätter mit weichem Schatten, 22-px-Rundungen, Türkis-Weg, Punkte statt Symbole",
+        hauptelement_start="wie Klarlicht (Stil wechselt nur Aussehen)", diagrammart="wie Klarlicht",
+        hex="#0A9BB0 Lagunentürkis (+ #F0624D Koralle für Warnungen)", hg="#F4F6F9 Kühles Hellgrau",
+        schrift="Afacad / Parkinsans (+ Sometype Mono)", marke=""),
     dict(
-        name="Zimmerkarte",
-        inspiration="Bedruckte Hotel-Schlüsselkarte: kräftig gefärbter Kunststoff, schwarzer Magnetstreifen, geprägte Zimmernummer (nachgebessert: vorher dunkel mit Koralle, blind als KI-Standard eingestuft)",
-        text="Fremde WLANs trifft man im Hotel – die Karte ist dort das Zeichen für „Zutritt“. Jetzt als kräftige Welt: ganze Fläche Korallrot wie die Karte, "
-             "Schwarz für Schrift und Streifen, Weiß nur für Felder; 16-px-Kartenecken und Wix-Madefor-Schriften.",
-        vars={"--bg": "#FF7A5C", "--fg": "#17130F", "--mute": "#4A2016", "--ac": "#17130F", "--ac2": "#FFFFFF",
-              "--warn": "#17130F", "--ok": "#FFFFFF", "--on-ac": "#FF7A5C", "--card": "#FFD9CE", "--line": "#17130F", "--hair": "#E0543A",
-              "--radius": "16px", "--stroke": "5px",
-              "--font": "'Wix Madefor Text',Arial,sans-serif", "--font-head": "'Wix Madefor Display',Arial,sans-serif",
-              "--font-mono": "'Ubuntu Sans Mono',Menlo,monospace"},
-        fonts=gf("family=Wix+Madefor+Display:wght@600;700;800&family=Wix+Madefor+Text:wght@400;600;700&family=Ubuntu+Sans+Mono:wght@400;600"),
-        formensprache="ganze Fläche Kartenfarbe, 16-px-Kartenecken, schwarze Magnetstreifen-Balken, weiße Felder",
-        hauptelement_start="wie Statuslampen", diagrammart="wie Statuslampen",
-        hex="#FF7A5C Kartenkoralle (Fläche) + #17130F Schwarz", hg="#FF7A5C Koralle",
-        schrift="Wix Madefor Text / Wix Madefor Display (+ Ubuntu Sans Mono)", marke=""),
-    dict(
-        name="Abfahrtstafel",
-        inspiration="LED-Zugzielanzeiger am Bahnsteig und im Railjet (Bernstein-Punktmatrix auf Schwarz)",
-        text="Im Zug ist das fremde WLAN am häufigsten – und die Punktmatrix-Tafel ist dort die vertrauteste Anzeige. Übernommen sind Punktmatrix-Titel, "
-             "harte Ecken und Zeilen wie Abfahrten; eigen sind ruhiger Fließtext in Radio Canada Big und Orange-Rot nur für Warnungen. "
-             "Einwand Zweitprüfer: Punktmatrix schwer lesbar – im Bau nur für Zahlen.",
-        vars={"--bg": "#0C0C0D", "--fg": "#F3F1EC", "--mute": "#94959A", "--ac": "#FFB21C", "--ac2": "#FF7A2F",
-              "--warn": "#FF4A3D", "--ok": "#FFB21C", "--on-ac": "#0C0C0D", "--card": "#18191B", "--line": "#FFB21C", "--hair": "#2E2F33",
-              "--radius": "0px", "--stroke": "4px",
-              "--font": "'Radio Canada Big',Arial,sans-serif", "--font-head": "'Doto','Courier New',monospace",
-              "--font-mono": "'Doto','Courier New',monospace"},
-        fonts=gf("family=Doto:wght@700;900&family=Radio+Canada+Big:wght@400;500;700"),
-        formensprache="harte Ecken, Punktmatrix nur für Titel und Zahlen, Zeilen wie Abfahrten, Bernstein auf Schwarz",
-        hauptelement_start="wie Statuslampen", diagrammart="wie Statuslampen",
-        hex="#FFB21C Bernstein (+ #FF4A3D Warnrot)", hg="#0C0C0D Schwarz",
-        schrift="Radio Canada Big / Doto", marke=""),
-    dict(
-        name="Patchfeld",
-        inspiration="Netzwerk-Patchfeld im Technikschrank: nummerierte Ports, farbige Patchkabel (Pink, Blau), Beschriftungsstreifen",
-        text="Wer seine FRITZ!Box selbst einrichtet, kennt das Gefühl, Kabel richtig zu stecken. Übernommen sind Port-Nummern, Kabelfarben als Zuordnung "
-             "und weiße Beschriftungsstreifen; eigen sind Reddit-Sans-Schmalschrift, Pink als Hauptkabel und 8-px-Ecken wie Stecker.",
-        vars={"--bg": "#E9ECEF", "--fg": "#111315", "--mute": "#565E66", "--ac": "#C8266D", "--ac2": "#0096CF",
-              "--warn": "#C8401A", "--ok": "#0096CF", "--on-ac": "#FFFFFF", "--card": "#FFFFFF", "--line": "#111315", "--hair": "#C3C9CF",
-              "--radius": "8px", "--stroke": "5px",
-              "--font": "'Reddit Sans',Arial,sans-serif", "--font-head": "'Reddit Sans Condensed','Arial Narrow',sans-serif",
-              "--font-mono": "'Reddit Mono',Menlo,monospace"},
-        fonts=gf("family=Reddit+Sans:wght@400;500;700&family=Reddit+Sans+Condensed:wght@600;800&family=Reddit+Mono:wght@400;600"),
-        formensprache="Port-Nummern, Kabelfarben als Zuordnung, weiße Beschriftungsstreifen, 8-px-Stecker-Ecken",
-        hauptelement_start="wie Statuslampen", diagrammart="wie Statuslampen",
-        hex="#C8266D Kabel-Pink (+ #0096CF Kabel-Blau)", hg="#E9ECEF Schrankgrau",
-        schrift="Reddit Sans / Reddit Sans Condensed (+ Reddit Mono)", marke=""),
+        name="Stillgrau",
+        inspiration="Ein moderner Lichtschalter aus mattem Weiß: Grafit-Schrift, ein einziger Funke Limette für „an“",
+        text="Weiß mit hellgrauen Flächen, Grafit als Knopf (Pille), Limette als einziges Zeichen für „geschützt“ – fast monochrom, sehr ruhig. "
+             "Fustat mit großen, dünnen Zahlen; Linien 1 px; 14-px-Rundungen. Wirkt wie ein hochwertiges Gerät, nicht wie ein Sicherheitsprogramm.",
+        vars={"--bg": "#FFFFFF", "--fg": "#17181B", "--mute": "#6E7178", "--ac": "#17181B", "--ac2": "#B8E04A",
+              "--warn": "#E5484D", "--ok": "#5FA80F", "--on-ac": "#FFFFFF", "--card": "#F4F4F5", "--line": "#E2E3E6", "--hair": "#ECEDEF",
+              "--radius": "14px", "--stroke": "2px", "--shadow": "0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05)", "--w-num": "200",
+              "--font": "'Fustat',Arial,sans-serif", "--font-head": "'Fustat',Arial,sans-serif",
+              "--font-mono": "'Azeret Mono',Menlo,monospace"},
+        fonts=gf("family=Fustat:wght@200;300;400;500;600;700&family=Azeret+Mono:wght@300;400;500"),
+        formensprache="fast monochrom, Grafit-Pillen, Limettenpunkt für „an“, 1-px-Linien, 14-px-Rundungen",
+        hauptelement_start="wie Klarlicht", diagrammart="wie Klarlicht",
+        hex="#17181B Grafit (+ #B8E04A Limette, #5FA80F Grün für Text)", hg="#FFFFFF Weiß",
+        schrift="Fustat / Fustat (+ Azeret Mono)", marke=""),
 ]
+
+
+def pruefe_hintergrund(hexv):
+    """True = erlaubt (nicht beige/creme). Regel SOLL.md 23:00 Nr. 3."""
+    r, g, b = (int(hexv[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    warm = 20 / 360 <= h <= 60 / 360
+    return not (warm and 0.05 <= s <= 0.35 and l >= 0.85) and not (warm and s > 0.35 and l >= 0.9)
+
+
+for _s in STILE:
+    for _k in ("--bg", "--card"):
+        assert pruefe_hintergrund(_s["vars"][_k]), (_s["name"], _k)

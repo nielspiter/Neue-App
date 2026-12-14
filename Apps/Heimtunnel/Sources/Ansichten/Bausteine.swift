@@ -50,7 +50,10 @@ struct HerkunftsEtikett: View {
             .foregroundStyle(HTStyle.Farbe.leise)
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
-            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusEtikett).stroke(HTStyle.Farbe.haar, lineWidth: HTStyle.Mass.linie))
+            .background(HTStyle.aktiv.leicht ? HTStyle.Farbe.flaeche : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusEtikett))
+            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusEtikett)
+                .stroke(HTStyle.aktiv.leicht ? Color.clear : HTStyle.Farbe.haar, lineWidth: HTStyle.Mass.linie))
             .fixedSize()
     }
 }

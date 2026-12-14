@@ -41,9 +41,17 @@ Keine runden Schatten-Karten, kein 2×2-Kachelraster, kein Fortschrittsring/Glü
 keine „Guten Morgen“-Köpfe, keine Symbol-in-Kreis-Zeilen. Stattdessen: eigenes Hauptelement (Tunnel-Strecke Handy → WLAN → Zuhause als Linie mit Stationen),
 eigene Schrift-Rangordnung, Symbole im App-Stil, echte Beispielinhalte („Café Hawelka – offenes WLAN“), Tonfall: ruhig, handwerklich, wie ein guter Hausmeister.
 
+## Grundstil leicht und modern (Nachträge 22:55 und 23:00, feste Anforderung)
+- Vorbild Cal AI (nicht kopieren): hell, luftig, viel Weißraum, moderne Grotesk, große leichte Zahlen, Haarlinien oder dezente Schatten statt Rahmen,
+  sanft gerundet, wenige Akzente. Verboten: dicke Rahmen/Balken, schwarze Flächen, harte Kanten als Motiv, Retro/Stempel/Etiketten, klobige Knöpfe,
+  Folien-Optik; kein Beige/Creme/Papyrus, keine Buch-Serifen (Prüfung `pruefe_hintergrund` in entwuerfe/quellen/stile.py und Test `GrundstilTests`).
+- Fassung 1 „Statuslampen“ (Gehäusegrau, Schwarz, Wippschalter) ist zu schwer → ersetzt. Fassung 2: drei leichte Claude-Grundstile (Klarlicht, Lagune,
+  Stillgrau) + drei von Astra; vorläufiger Platz 1 **Klarlicht** (Weiß #FFFFFF, Leuchtgrün #0E9F6E, SUSE) ist in HTStyle.swift eingebaut, bis die
+  Abstimmung (bis 3 Runden) entscheidet. Alte Entwürfe: entwuerfe/alt/.
+
 ## Markenzeichen (≥ 2, Startbildschirm)
-1. **Strecke** statt Knopf-Kreis: Handy · WLAN · Zuhause als waagrechte Linie; geschützte Abschnitte werden durchgezogen.
-2. **WLAN-Zeugnis**: drei Zeilen in Worten (verschlüsselt? Anmeldeseite? Zuhause erreichbar?) über dem Hauptknopf.
+1. **Strecke** statt Knopf-Kreis: Handy · WLAN · Zuhause als feine Linie (2 pt, Punkte statt Ringe); geschützte Abschnitte werden durchgezogen.
+2. **WLAN-Zeugnis**: drei Sätze in Worten (verschlüsselt? Anmeldeseite? Zuhause erreichbar?) mit Haarlinien über dem Hauptknopf; Status als feiner Punkt, immer mit Wort.
 
 ## Hürden (koordination/HUERDEN.md)
 Apple 5.4 (VPN-Apps nur von Organisationen; Inhaber ist als Einzelperson angemeldet) · Personal-VPN-Berechtigung im Apple-Konto · Anbieter-Server = Geld/Vertrag (nur Option) ·

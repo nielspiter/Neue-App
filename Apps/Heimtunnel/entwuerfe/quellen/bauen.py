@@ -1,4 +1,4 @@
-# Baut aus stile.py + bildschirme.py + bewertung_daten.py:
+# Fassung 2 (leicht und modern). Baut aus stile.py + bildschirme2.py (s_*.py) + bewertung_daten.py:
 #   quellen/stile.json, quellen/bildschirme.json, quellen/blind.json, ../auswahl.html, ../vpn-entwuerfe.json
 # Aufruf: python3 Apps/Heimtunnel/entwuerfe/quellen/bauen.py ; danach node .../render.js
 import json, os, sys, html as H
@@ -6,13 +6,15 @@ import json, os, sys, html as H
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from stile import STILE  # noqa: E402
-from bildschirme import S, ORDER  # noqa: E402
+from bildschirme2 import S, ORDER  # noqa: E402
 import bewertung_daten as BD  # noqa: E402
 
 ZWEIG = "claude/vpn-leitbild"
 # Blinde Reihenfolge für Astra/Zweitbewerter (Variante n an Position A..E); Marktführer nicht immer vorn
-BLIND = {"Start": [3, 1, 5, 2, 4], "WLAN": [2, 4, 1, 5, 3], "Zuhause": [5, 2, 3, 1, 4], "Einrichten": [4, 3, 2, 5, 1],
-         "Tagebuch": [2, 5, 4, 3, 1], "Profil": [3, 1, 4, 2, 5], "Bezahlen": [5, 3, 1, 4, 2]}
+import random
+BLIND = {}
+for _i, (_k, _) in enumerate(ORDER):
+    _o = list(range(1, len(S[_k]) + 1)); random.Random(100 + _i).shuffle(_o); BLIND[_k] = _o
 
 screens = []
 for key, titel in ORDER:
@@ -30,7 +32,7 @@ for key, titel in ORDER:
             d["abstand"] = ab
         vs.append(d)
     screens.append(dict(key=key, titel=titel, varianten=vs))
-    assert [x["marke"] for x in vs].count("marktfuehrer") == 1 and [x["marke"] for x in vs].count("empfehlung") == 1
+    assert [x["marke"] for x in vs].count("marktfuehrer") == 1 and [x["marke"] for x in vs].count("empfehlung") <= 1
 
 stile = []
 for s in STILE:
@@ -41,26 +43,29 @@ for s in STILE:
     stile.append(d)
 
 json.dump(stile, open(os.path.join(HERE, "stile.json"), "w"), ensure_ascii=False, indent=1)
-json.dump(screens, open(os.path.join(HERE, "bildschirme.json"), "w"), ensure_ascii=False, indent=1)
+json.dump(screens, open(os.environ.get("VJSON") or os.path.join(HERE, "bildschirme.json"), "w"), ensure_ascii=False, indent=1)
+if os.environ.get("VJSON"):  # nur Vorschau für einen Unter-Agenten, nichts anderes schreiben
+    sys.exit(0)
 json.dump(BLIND, open(os.path.join(HERE, "blind.json"), "w"))
 
 # ---------------------------------------------------------------- Entwurfs-Frage (Format koordination/projektseite/LIESMICH.md)
 frage = dict(
-    id="vpn-entwuerfe", projekt="vpn", art="auswahl",
-    frage="Heimtunnel: Grundstil und Aufbau je Bildschirm (Entwürfe 2)",
-    warum="Nach Ihren Vorgaben vom 14.12. (15:40–18:35): 5 eigene Grundstile, je Bildschirm „So macht es der Marktführer (NordVPN)“ + 4 eigene Varianten. "
-          "Platz 1 nach Bewertung A–F, Abstand und KI-Look-Prüfung; Astra-Abstimmung (eigene Entwürfe + blinde Bewertung) läuft. "
-          "Gilt nach der Abstimmung als vorab freigegeben – nur zum Ansehen, Wechsel jederzeit möglich.",
+    id="vpn-entwuerfe-v2", projekt="vpn", art="auswahl",
+    frage="Homevia: Grundstil und Aufbau je Bildschirm – neu, leicht und modern (Entwürfe 3)",
+    warum="Nach Ihrer Vorgabe vom 14.12. 22:55/23:00 (leicht und modern wie Cal AI, kein Beige): alle Grundstile und Varianten neu. "
+          "Je Bildschirm „So macht es der Marktführer (NordVPN)“ + 4 eigene leichte Varianten, dazu Astras eigene Entwürfe. "
+          "Platz 1 nach Bewertung A–F, Abstand, KI-Look- und Leichtigkeits-Prüfung; Abstimmung mit Astra bis 3 Runden. "
+          "Vorab freigegeben – nur zum Ansehen, Wechsel jederzeit möglich. Alte Entwürfe: Apps/Heimtunnel/entwuerfe/alt/.",
     stile=stile,
     bildschirme=[dict(titel=s["titel"], varianten=[{k: v[k] for k in v if k != "html"} | {"html": v["html"]} for v in s["varianten"]]) for s in screens],
-    optionen=["Empfehlung übernehmen (Statuslampen, jeweils Variante 2)", "Anderen Stil/andere Variante (bitte im Kommentar nennen)"],
-    empfehlung="Empfehlung übernehmen (Statuslampen, jeweils Variante 2)",
+    optionen=[BD.EMPF_TEXT, "Anderen Stil/andere Variante (bitte im Kommentar nennen)"],
+    empfehlung=BD.EMPF_TEXT,
     bewertung=BD.FRAGE_BEWERTUNG,
     abstand=BD.FRAGE_ABSTAND,
     einigung=BD.EINIGUNG,
     prio="niedrig", status=BD.STATUS,
-    quelle="Apps/Heimtunnel/entwuerfe (%s)" % ZWEIG, erstellt="2026-12-14")
-json.dump(frage, open(os.path.join(HERE, "..", "vpn-entwuerfe.json"), "w"), ensure_ascii=False, indent=1)
+    quelle="Apps/Heimtunnel/entwuerfe (%s)" % ZWEIG, erstellt="2026-12-14", ersetzt="vpn-entwuerfe")
+json.dump(frage, open(os.path.join(HERE, "..", "vpn-entwuerfe-v2.json"), "w"), ensure_ascii=False, indent=1)
 
 # ---------------------------------------------------------------- auswahl.html (Stilwechsel ohne Script über :has)
 MARKE = {"marktfuehrer": "So macht es der Marktführer (NordVPN) – nur zum Vergleich, wird nie gebaut", "empfehlung": "Empfehlung"}
@@ -86,7 +91,7 @@ for s in screens:
     sec.append('<section id="%s"><h2>%s</h2><div class=g>%s</div></section>' % (s["key"], H.escape(s["titel"]), "".join(figs)))
 
 page = """<!doctype html><html lang=de><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Heimtunnel Entwürfe</title>%s
+<title>Homevia Entwürfe</title>%s
 <style>
 :root{--pbg:#f4f4f6;--pin:#17151b;--pmu:#5d5a66;--pli:#d9d6de;--pac:#1E7A3E;--pmf:#5a5a5a}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--pbg:#141317;--pin:#eeeaf2;--pmu:#a9a4b3;--pli:#35323b;--pac:#6fd093;--pmf:#bdbdbd}}
@@ -107,7 +112,7 @@ figure.marktfuehrer .fr{border:3px dashed var(--pmf)}figure.empfehlung .fr{borde
 figcaption{font-size:14px;margin-top:8px}figcaption p{color:var(--pmu);margin:4px 0 0;font-size:13px;line-height:1.4}.sc{display:block;font-size:12px;color:var(--pac)}
 %s
 </style></head><body><main>
-<h1>Heimtunnel: Entwürfe je Bildschirm</h1>
+<h1>Homevia: Entwürfe je Bildschirm (leicht und modern)</h1>
 <p class=lead>VPN zur eigenen FRITZ!Box – Auto-Schutz in fremden WLANs, WLAN-Zeugnis, Tagebuch. <b>Grau gestrichelt „So macht es der Marktführer (NordVPN)“</b> = Nachzeichnung des Aufbaus nur zum Vergleich (eigene Farben, keine Logos, wird nie gebaut). <b>„Empfehlung“</b> = unser Platz 1: eigenständig, am leichtesten zu bedienen. Gebaut wird bis zur Abstimmung mit Claude und Astra mit der Empfehlung.</p>
 <p class=lead><b>Grunddesign wählen</b> – ein Klick färbt alle Bildschirme um:</p>
 <div class=sts>%s</div>

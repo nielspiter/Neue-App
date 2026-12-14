@@ -57,10 +57,50 @@ struct HTStilSatz {
     /// Eckenradius und Strichstärke der Strecke.
     let radius: CGFloat
     let strecke: CGFloat
+
+    /// Leichter Grundstil (Regel 22:55 „leicht und modern“): Hauptknopf ohne Rahmen/Unterkante mit weichem Schatten,
+    /// runde Schiebeschalter, Wippschalter als breiter Knopf, große Zahlen in leichter Schrift.
+    var leicht = false
+    /// Rahmenstärke von Knöpfen und Feldern.
+    var rahmen: CGFloat = 2
+    /// Unterkante der Taste (0 = keine).
+    var unterkante: CGFloat = 6
+    /// Schrift für große Zahlen (Zählwerk, Preis); nil = Zahlen-Schrift.
+    var zahlLeicht: String?
 }
 
 extension HTStilSatz {
-    /// Platz 1: „Statuslampen“ (Gehäusegrau, Leuchten, Wipp- und Schiebeschalter). Schriften liegen in `Resources/Fonts`.
+    /// Platz 1 Fassung 2 (vorläufig bis zur Astra-Abstimmung, Regeln 22:55/23:00): „Klarlicht“ – Weiß, Haarlinien, ein grüner Akzent,
+    /// große leichte Zahlen (SUSE Light). Werte: `entwuerfe/quellen/stile.py`. Schriften liegen in `Resources/Fonts`.
+    static let klarlicht = HTStilSatz(
+        name: "Klarlicht",
+        grund: HTFarbPaar(0xFFFFFF, 0x0F1413),
+        text: HTFarbPaar(0x0E1A17, 0xE8EEEC),
+        leise: HTFarbPaar(0x66736F, 0x9AA7A3),
+        akzent: HTFarbPaar(0x0E9F6E, 0x14B47F),
+        aufAkzent: HTFarbPaar(0xFFFFFF),
+        feld: HTFarbPaar(0xF3F6F5, 0x1A2120),
+        linie: HTFarbPaar(0xD9E1DE, 0x2C3533),
+        haar: HTFarbPaar(0xE8EDEB, 0x222A28),
+        gut: HTFarbPaar(0x0E9F6E, 0x2BC48F),
+        vorsicht: HTFarbPaar(0xE8A33D, 0xF0B455),
+        schlecht: HTFarbPaar(0xE0483E, 0xFF6B60),
+        titelFett: "SUSE-SemiBold",
+        titelHalbfett: "SUSE-Medium",
+        textNormal: "SUSE-Regular",
+        textMittel: "SUSE-Medium",
+        textFett: "SUSE-SemiBold",
+        monoNormal: "AzeretMono-Light",
+        monoHalbfett: "AzeretMono-Medium",
+        radius: 18,
+        strecke: 2,
+        leicht: true,
+        rahmen: 1,
+        unterkante: 0,
+        zahlLeicht: "SUSE-Light"
+    )
+
+    /// Fassung 1 (bis 14.12. 23:30 gebaut, nach Regel 22:55 zu schwer): „Statuslampen“ (Gehäusegrau, Leuchten, Wipp- und Schiebeschalter). Schriften liegen in `Resources/Fonts`.
     static let statuslampen = HTStilSatz(
         name: "Statuslampen",
         grund: HTFarbPaar(0xDDE0E3, 0x17191B),
@@ -134,15 +174,15 @@ extension HTStilSatz {
         radius: 8, strecke: 5
     )
 
-    static let alle: [HTStilSatz] = [statuslampen, schaltplan, zimmerkarte, abfahrtstafel, patchfeld]
+    static let alle: [HTStilSatz] = [klarlicht, statuslampen, schaltplan, zimmerkarte, abfahrtstafel, patchfeld]
 }
 
 /// Einzige Stelle für Farben, Schriften, Abstände und Radien der App.
-/// Regeln (SOLL „Kein KI-Look“): keine Schatten, keine Verläufe, keine Karten-Stapel, keine Symbole im Kreis.
-/// Farbe kommt nur als Leuchte vor; Flächen bleiben Schwarz/Grau.
+/// Regeln (SOLL „Kein KI-Look“ + „Grundstil leicht und modern“): keine Verläufe, keine Karten-Stapel, keine Symbole im Kreis;
+/// Haarlinien statt Rahmen, Schatten nur weich am Hauptknopf, Status als kleiner Punkt immer mit Wort.
 enum HTStyle {
     /// Aktiver Grundstil. Ein Wechsel ist nur dieser eine Wert.
-    static let aktiv: HTStilSatz = .statuslampen
+    static let aktiv: HTStilSatz = .klarlicht
 
     enum Farbe {
         static let grund = farbe(HTStyle.aktiv.grund)
@@ -191,7 +231,7 @@ enum HTStyle {
         static let frage = kopfSchrift(HTStyle.aktiv.titelFett, 23, .title2, .bold)
         static let zielName = kopfSchrift(HTStyle.aktiv.titelFett, 19, .title3, .bold)
         static let wippe = kopfSchrift(HTStyle.aktiv.titelFett, 20, .title3, .bold)
-        static let preis = kopfSchrift(HTStyle.aktiv.titelFett, 52, .largeTitle, .bold)
+        static let preis = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 52, .largeTitle, HTStyle.aktiv.leicht ? .light : .bold)
         static let taste = kopfSchrift(HTStyle.aktiv.titelFett, 19, .headline, .bold)
         static let knopf = kopfSchrift(HTStyle.aktiv.titelFett, 15, .subheadline, .bold)
         static let knopfKlein = kopfSchrift(HTStyle.aktiv.titelHalbfett, 13, .footnote, .semibold)
@@ -218,7 +258,10 @@ enum HTStyle {
         static let etikett = monoSchrift(HTStyle.aktiv.monoNormal, 11, .caption2, .regular)
         static let uhrzeit = monoSchrift(HTStyle.aktiv.monoNormal, 13, .footnote, .regular)
         static let zahl = monoSchrift(HTStyle.aktiv.monoHalbfett, 20, .title3, .semibold)
-        static let zaehlwerk = monoSchrift(HTStyle.aktiv.monoHalbfett, 64, .largeTitle, .semibold)
+        static let zaehlwerk = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 64, .largeTitle, .light) }
+            ?? monoSchrift(HTStyle.aktiv.monoHalbfett, 64, .largeTitle, .semibold)
+        /// Großer leichter Ortsname/Titel auf dem Start (nur leichte Stile; sonst wie `ort`).
+        static let ortGross = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 34, .largeTitle, .light) } ?? ort
 
         private static func vorhanden(_ name: String) -> Bool {
             UIFont(name: name, size: 12) != nil
@@ -245,37 +288,52 @@ enum HTStyle {
         static let abstand: CGFloat = 16
         static let eng: CGFloat = 8
         static let radius: CGFloat = HTStyle.aktiv.radius
-        static let radiusEtikett: CGFloat = 2
-        static let radiusTaste: CGFloat = 3
+        static let radiusEtikett: CGFloat = HTStyle.aktiv.leicht ? 6 : 2
+        static let radiusTaste: CGFloat = HTStyle.aktiv.leicht ? 10 : 3
         static let linie: CGFloat = 1
-        static let rahmen: CGFloat = 2
+        static let rahmen: CGFloat = HTStyle.aktiv.rahmen
         static let strecke: CGFloat = HTStyle.aktiv.strecke
-        static let station: CGFloat = 24
-        static let stationRahmen: CGFloat = 3
-        static let leuchte: CGFloat = 12
-        static let leuchteReiter: CGFloat = 8
+        static let station: CGFloat = HTStyle.aktiv.leicht ? 12 : 24
+        static let stationRahmen: CGFloat = HTStyle.aktiv.leicht ? 1.5 : 3
+        static let leuchte: CGFloat = HTStyle.aktiv.leicht ? 8 : 12
+        static let leuchteReiter: CGFloat = HTStyle.aktiv.leicht ? 4 : 8
         static let wippeHoehe: CGFloat = 72
         static let wippeAus: CGFloat = 74
-        static let tastenUnterkante: CGFloat = 6
-        static let schalterBreite: CGFloat = 58
-        static let schalterHoehe: CGFloat = 30
+        static let tastenUnterkante: CGFloat = HTStyle.aktiv.unterkante
+        static let schalterBreite: CGFloat = HTStyle.aktiv.leicht ? 51 : 58
+        static let schalterHoehe: CGFloat = HTStyle.aktiv.leicht ? 31 : 30
         static let symbol: CGFloat = 26
-        static let symbolStrich: CGFloat = 2
+        static let symbolStrich: CGFloat = HTStyle.aktiv.leicht ? 1.5 : 2
         static let reiterHoehe: CGFloat = 50
         static let knopfHoehe: CGFloat = 58
         static let minZiel: CGFloat = 44
         /// Strichmuster der ungeschützten Strecke (3 Strich, 9 Lücke).
-        static let strichMuster: [CGFloat] = [3, 9]
+        static let strichMuster: [CGFloat] = HTStyle.aktiv.leicht ? [1, 7] : [3, 9]
     }
 }
 
-/// Hauptknopf als Taste: schwarze Fläche, 2-pt-Rahmen, dicke Unterkante (gedrückt: dünn).
+/// Hauptknopf. Leicht: Akzentfläche, sanft gerundet, weicher Schatten, kein Rahmen.
+/// Schwer (Fassung 1): Taste mit schwarzer Fläche, 2-pt-Rahmen, dicke Unterkante (gedrückt: dünn).
 struct HTHauptKnopf: ButtonStyle {
     var aktiv = true
 
     func makeBody(configuration: Configuration) -> some View {
+        if HTStyle.aktiv.leicht {
+            return AnyView(configuration.label
+                .font(HTStyle.Schrift.taste)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(aktiv ? HTStyle.Farbe.aufAkzent : HTStyle.Farbe.leise)
+                .padding(.horizontal, HTStyle.Mass.abstand)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, minHeight: HTStyle.Mass.knopfHoehe)
+                .background(aktiv ? HTStyle.Farbe.akzent : HTStyle.Farbe.flaeche)
+                .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous))
+                .shadow(color: Color.black.opacity(aktiv ? 0.08 : 0), radius: 12, x: 0, y: 6)
+                .opacity(configuration.isPressed ? 0.85 : 1)
+                .scaleEffect(configuration.isPressed ? 0.99 : 1))
+        }
         let unterkante = configuration.isPressed ? HTStyle.Mass.rahmen : HTStyle.Mass.tastenUnterkante
-        return configuration.label
+        let schwer = configuration.label
             .font(HTStyle.Schrift.taste)
             .multilineTextAlignment(.center)
             .foregroundStyle(aktiv ? HTStyle.Farbe.aufAkzent : HTStyle.Farbe.leise)
@@ -288,6 +346,7 @@ struct HTHauptKnopf: ButtonStyle {
             }
             .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
             .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
+        return AnyView(schwer)
     }
 }
 
@@ -330,23 +389,7 @@ struct HTSchiebeschalter: ToggleStyle {
             HStack(alignment: .center, spacing: 14) {
                 configuration.label
                     .frame(maxWidth: .infinity, alignment: .leading)
-                ZStack {
-                    RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste)
-                        .fill(HTStyle.Farbe.flaeche)
-                    RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste)
-                        .stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen)
-                    HStack(spacing: 0) {
-                        if configuration.isOn {
-                            Circle().fill(HTStyle.Farbe.gut).frame(width: 8, height: 8).padding(.leading, 6)
-                            Spacer(minLength: 0)
-                            RoundedRectangle(cornerRadius: HTStyle.Mass.radiusEtikett).fill(HTStyle.Farbe.linie).frame(width: 22, height: 20)
-                        } else {
-                            RoundedRectangle(cornerRadius: HTStyle.Mass.radiusEtikett).fill(HTStyle.Farbe.leise).frame(width: 22, height: 20)
-                            Spacer(minLength: 0)
-                        }
-                    }
-                    .padding(.horizontal, 4)
-                }
+                schalterBild(an: configuration.isOn)
                 .frame(width: HTStyle.Mass.schalterBreite, height: HTStyle.Mass.schalterHoehe)
                 .accessibilityHidden(true)
             }
@@ -358,4 +401,37 @@ struct HTSchiebeschalter: ToggleStyle {
         .accessibilityAddTraits(.isToggle)
         .accessibilityValue(Text(configuration.isOn ? T("common.on") : T("common.off")))
     }
+
+    @ViewBuilder
+    private func schalterBild(an: Bool) -> some View {
+        if HTStyle.aktiv.leicht {
+            // Leicht: runde Spur, weißer Knopf, an = Akzentfarbe (wie ein moderner Schalter, ohne Rahmen).
+            ZStack(alignment: an ? .trailing : .leading) {
+                Capsule().fill(an ? HTStyle.Farbe.gut : HTStyle.Farbe.linie)
+                Circle().fill(Color.white)
+                    .shadow(color: Color.black.opacity(0.12), radius: 2, x: 0, y: 1)
+                    .padding(2)
+            }
+            .animation(.easeOut(duration: 0.15), value: an)
+        } else {
+            ZStack {
+                RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste)
+                    .fill(HTStyle.Farbe.flaeche)
+                RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste)
+                    .stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen)
+                HStack(spacing: 0) {
+                    if an {
+                        Circle().fill(HTStyle.Farbe.gut).frame(width: 8, height: 8).padding(.leading, 6)
+                        Spacer(minLength: 0)
+                        RoundedRectangle(cornerRadius: HTStyle.Mass.radiusEtikett).fill(HTStyle.Farbe.linie).frame(width: 22, height: 20)
+                    } else {
+                        RoundedRectangle(cornerRadius: HTStyle.Mass.radiusEtikett).fill(HTStyle.Farbe.leise).frame(width: 22, height: 20)
+                        Spacer(minLength: 0)
+                    }
+                }
+                .padding(.horizontal, 4)
+            }
+        }
+    }
+
 }
