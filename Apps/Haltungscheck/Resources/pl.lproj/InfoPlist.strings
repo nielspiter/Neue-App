@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "Satzbuch używa aparatu do zdjęć i filmów z twoim ćwiczeniem. Filmy są analizowane tylko na twoim iPhonie; zdjęcie jest wysyłane do analizy i nie przechowujemy go.";
+"NSMicrophoneUsageDescription" = "Podczas nagrywania filmu iOS nagrywa też dźwięk. Satzbuch nie analizuje dźwięku, a film nigdy nie opuszcza twojego iPhone’a.";

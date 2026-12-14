@@ -88,7 +88,7 @@
 "confidence.high" = "Bien visible";
 "issue.no_person" = "Aucune personne visible";
 "issue.several" = "Une seule personne sur la photo, s’il te plaît";
-"issue.underage" = "Haltungscheck est réservé aux 16 ans et plus";
+"issue.underage" = "Satzbuch est réservé aux 16 ans et plus";
 "issue.underage.d" = "Nous ne pouvons pas analyser cette photo.";
 "issue.dark" = "Trop sombre ou floue";
 "issue.cut" = "Le corps n’est pas entièrement dans le cadre";
@@ -96,9 +96,9 @@
 "issue.no_exercise" = "Aucun exercice visible";
 "issue.generic.d" = "Place ton téléphone sur le côté à hauteur de hanche, à deux ou trois mètres, avec une bonne lumière. Ça marchera.";
 "pain.title" = "Si ça fait mal : arrête";
-"pain.result" = "Tu as mentionné une douleur. Arrête l’exercice et fais-la examiner par un médecin ou un kinésithérapeute. Haltungscheck ne donne aucun conseil à ce sujet.";
-"pain.onboarding" = "Tu as indiqué avoir mal en bougeant. Fais d’abord examiner cela par un médecin ou un kinésithérapeute. Haltungscheck aide pour la technique, pas pour les douleurs.";
-"disclaimer" = "Haltungscheck donne des conseils de technique, pas des conseils médicaux. Arrête immédiatement si quelque chose fait mal.";
+"pain.result" = "Tu as mentionné une douleur. Arrête l’exercice et fais-la examiner par un médecin ou un kinésithérapeute. Satzbuch ne donne aucun conseil à ce sujet.";
+"pain.onboarding" = "Tu as indiqué avoir mal en bougeant. Fais d’abord examiner cela par un médecin ou un kinésithérapeute. Satzbuch aide pour la technique, pas pour les douleurs.";
+"disclaimer" = "Satzbuch donne des conseils de technique, pas des conseils médicaux. Arrête immédiatement si quelque chose fait mal.";
 
 /* Training */
 "train.greeting" = "Une répétition propre vaut mieux que dix rapides.";
@@ -209,7 +209,7 @@
 "q.goal.comeback" = "Reprendre";
 "q.goal.comeback.sub" = "Redémarrer en douceur après une pause";
 "q.birth.title" = "En quelle année es-tu né(e) ?";
-"q.birth.sub" = "Haltungscheck est réservé aux 16 ans et plus.";
+"q.birth.sub" = "Satzbuch est réservé aux 16 ans et plus.";
 "q.exp.title" = "Depuis combien de temps t’entraînes-tu ?";
 "q.exp.beginner" = "Débutant";
 "q.exp.beginner.sub" = "Moins de six mois";
@@ -233,7 +233,7 @@
 "q.sessions.4" = "4 fois";
 "q.sessions.5" = "5 fois ou plus";
 "q.pain.title" = "As-tu mal en bougeant ?";
-"q.pain.sub" = "Sois honnête. Haltungscheck ne remplace pas un examen médical.";
+"q.pain.sub" = "Sois honnête. Satzbuch ne remplace pas un examen médical.";
 "q.pain.no" = "Non";
 "q.pain.sometimes" = "Parfois une petite gêne";
 "q.pain.yes" = "Oui";
@@ -258,7 +258,7 @@
 "profile.rem.recheck" = "Le samedi : vérifier à nouveau un exercice";
 "profile.safety" = "Sécurité";
 "profile.safety.1" = "Arrête l’exercice immédiatement si ça fait mal.";
-"profile.safety.2" = "Haltungscheck ne remplace pas l’avis d’un médecin ou d’un kinésithérapeute.";
+"profile.safety.2" = "Satzbuch ne remplace pas l’avis d’un médecin ou d’un kinésithérapeute.";
 "profile.safety.3" = "Une photo est envoyée pour l’analyse, n’est pas conservée par nous et ne sert pas à l’entraînement de l’IA ; le service d’IA peut garder les requêtes brièvement. Les vidéos, les photos et l’historique restent sur ton iPhone.";
 "rem.drill" = "Travaille brièvement ta correction la plus importante avant de commencer.";
 "rem.recheck" = "C’est l’heure d’une nouvelle photo : l’erreur a-t-elle disparu ?";
@@ -374,7 +374,7 @@
 "export.video" = "Vidéo";
 "export.photo" = "Photo";
 "share.cue" = "Pour ta prochaine série : %@";
-"share.footer" = "Créé avec Haltungscheck. Évaluation d’un instant, pas un avis médical.";
+"share.footer" = "Créé avec Satzbuch. Évaluation d’un instant, pas un avis médical.";
 "result.speak" = "Lire la consigne à voix haute";
 "result.share" = "Partager le résultat";
 "result.otherExercise.change" = "Autre exercice";

@@ -88,7 +88,7 @@
 "confidence.high" = "Visto com clareza";
 "issue.no_person" = "Nenhuma pessoa visível";
 "issue.several" = "Apenas uma pessoa na foto, por favor";
-"issue.underage" = "O Haltungscheck é para maiores de 16 anos";
+"issue.underage" = "O Satzbuch é para maiores de 16 anos";
 "issue.underage.d" = "Não podemos analisar esta foto.";
 "issue.dark" = "Demasiado escura ou desfocada";
 "issue.cut" = "O corpo não está todo no enquadramento";
@@ -96,9 +96,9 @@
 "issue.no_exercise" = "Nenhum exercício visível";
 "issue.generic.d" = "Coloca o telemóvel de lado, à altura da anca, a dois ou três metros, com boa luz. Assim já funciona.";
 "pain.title" = "Se doer: para";
-"pain.result" = "Indicaste dor. Para o exercício e procura a avaliação de um médico ou fisioterapeuta. O Haltungscheck não dá conselhos sobre isto.";
-"pain.onboarding" = "Disseste que sentes dor ao movimentar-te. Procura primeiro a avaliação de um médico ou fisioterapeuta. O Haltungscheck ajuda com a técnica, não com queixas.";
-"disclaimer" = "O Haltungscheck dá dicas de técnica, não conselhos médicos. Para imediatamente se algo doer.";
+"pain.result" = "Indicaste dor. Para o exercício e procura a avaliação de um médico ou fisioterapeuta. O Satzbuch não dá conselhos sobre isto.";
+"pain.onboarding" = "Disseste que sentes dor ao movimentar-te. Procura primeiro a avaliação de um médico ou fisioterapeuta. O Satzbuch ajuda com a técnica, não com queixas.";
+"disclaimer" = "O Satzbuch dá dicas de técnica, não conselhos médicos. Para imediatamente se algo doer.";
 
 /* Training */
 "train.greeting" = "Uma repetição limpa vale mais do que dez rápidas.";
@@ -209,7 +209,7 @@
 "q.goal.comeback" = "Voltar a treinar";
 "q.goal.comeback.sub" = "Recomeçar com calma depois de uma pausa";
 "q.birth.title" = "Em que ano nasceste?";
-"q.birth.sub" = "O Haltungscheck é para maiores de 16 anos.";
+"q.birth.sub" = "O Satzbuch é para maiores de 16 anos.";
 "q.exp.title" = "Há quanto tempo treinas?";
 "q.exp.beginner" = "Iniciante";
 "q.exp.beginner.sub" = "Menos de seis meses";
@@ -233,7 +233,7 @@
 "q.sessions.4" = "4 vezes";
 "q.sessions.5" = "5 vezes ou mais";
 "q.pain.title" = "Sentes dor ao movimentar-te?";
-"q.pain.sub" = "Ser sincero é o melhor. O Haltungscheck não substitui uma avaliação médica.";
+"q.pain.sub" = "Ser sincero é o melhor. O Satzbuch não substitui uma avaliação médica.";
 "q.pain.no" = "Não";
 "q.pain.sometimes" = "Às vezes uma pontada";
 "q.pain.yes" = "Sim";
@@ -258,7 +258,7 @@
 "profile.rem.recheck" = "Aos sábados: verificar outra vez um exercício";
 "profile.safety" = "Segurança";
 "profile.safety.1" = "Para o exercício imediatamente se doer.";
-"profile.safety.2" = "O Haltungscheck não substitui o aconselhamento de um médico ou fisioterapeuta.";
+"profile.safety.2" = "O Satzbuch não substitui o aconselhamento de um médico ou fisioterapeuta.";
 "profile.safety.3" = "Uma foto é enviada para a análise, não é guardada por nós nem usada para treinar modelos; o serviço de IA pode guardar os pedidos por pouco tempo. Os vídeos, as fotos e o histórico ficam no teu iPhone.";
 "rem.drill" = "Antes de começares, pratica rapidamente a tua correção mais importante.";
 "rem.recheck" = "Está na hora de uma nova foto: o erro já desapareceu?";
@@ -374,7 +374,7 @@
 "export.video" = "Vídeo";
 "export.photo" = "Foto";
 "share.cue" = "Para a tua próxima série: %@";
-"share.footer" = "Feito com o Haltungscheck. Avaliação de um momento, não é aconselhamento médico.";
+"share.footer" = "Feito com o Satzbuch. Avaliação de um momento, não é aconselhamento médico.";
 "result.speak" = "Ler a dica em voz alta";
 "result.share" = "Partilhar resultado";
 "result.otherExercise.change" = "Outro exercício";

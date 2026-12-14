@@ -1,2 +1,2 @@
-"NSCameraUsageDescription" = "Haltungscheck usa la cámara para hacer fotos y vídeos de tu ejercicio. Los vídeos se analizan solo en tu iPhone; una foto se envía para el análisis y no la guardamos.";
-"NSMicrophoneUsageDescription" = "Cuando grabas un vídeo, iOS también graba el sonido. Haltungscheck no analiza el sonido, y el vídeo nunca sale de tu iPhone.";
+"NSCameraUsageDescription" = "Satzbuch usa la cámara para hacer fotos y vídeos de tu ejercicio. Los vídeos se analizan solo en tu iPhone; una foto se envía para el análisis y no la guardamos.";
+"NSMicrophoneUsageDescription" = "Cuando grabas un vídeo, iOS también graba el sonido. Satzbuch no analiza el sonido, y el vídeo nunca sale de tu iPhone.";

@@ -88,7 +88,7 @@
 "confidence.high" = "Sicher gesehen";
 "issue.no_person" = "Keine Person zu sehen";
 "issue.several" = "Bitte nur eine Person im Bild";
-"issue.underage" = "Haltungscheck ist ab 16 Jahren";
+"issue.underage" = "Satzbuch ist ab 16 Jahren";
 "issue.underage.d" = "Diese Aufnahme können wir nicht auswerten.";
 "issue.dark" = "Zu dunkel oder unscharf";
 "issue.cut" = "Nicht der ganze Körper im Bild";
@@ -96,9 +96,9 @@
 "issue.no_exercise" = "Keine Übung zu erkennen";
 "issue.generic.d" = "Stell das Handy seitlich auf Hüfthöhe, zwei bis drei Meter entfernt, mit gutem Licht. Dann klappt es.";
 "pain.title" = "Bei Schmerzen: abbrechen";
-"pain.result" = "Du hast Schmerzen erwähnt. Bitte brich die Übung ab und lass das ärztlich oder physiotherapeutisch abklären. Haltungscheck gibt dazu keinen Rat.";
-"pain.onboarding" = "Du hast Schmerzen bei Bewegung angegeben. Bitte lass das zuerst ärztlich oder physiotherapeutisch abklären. Haltungscheck hilft bei der Technik, nicht bei Beschwerden.";
-"disclaimer" = "Haltungscheck gibt Hinweise zur Technik, keine medizinische Beratung. Bei Schmerzen sofort aufhören.";
+"pain.result" = "Du hast Schmerzen erwähnt. Bitte brich die Übung ab und lass das ärztlich oder physiotherapeutisch abklären. Satzbuch gibt dazu keinen Rat.";
+"pain.onboarding" = "Du hast Schmerzen bei Bewegung angegeben. Bitte lass das zuerst ärztlich oder physiotherapeutisch abklären. Satzbuch hilft bei der Technik, nicht bei Beschwerden.";
+"disclaimer" = "Satzbuch gibt Hinweise zur Technik, keine medizinische Beratung. Bei Schmerzen sofort aufhören.";
 
 /* Training */
 "train.greeting" = "Eine saubere Wiederholung ist mehr wert als zehn schnelle.";
@@ -209,7 +209,7 @@
 "q.goal.comeback" = "Wieder einsteigen";
 "q.goal.comeback.sub" = "Nach einer Pause behutsam starten";
 "q.birth.title" = "In welchem Jahr bist du geboren?";
-"q.birth.sub" = "Haltungscheck ist ab 16 Jahren.";
+"q.birth.sub" = "Satzbuch ist ab 16 Jahren.";
 "q.exp.title" = "Wie lange trainierst du schon?";
 "q.exp.beginner" = "Einsteiger";
 "q.exp.beginner.sub" = "Weniger als ein halbes Jahr";
@@ -233,7 +233,7 @@
 "q.sessions.4" = "4-mal";
 "q.sessions.5" = "5-mal oder öfter";
 "q.pain.title" = "Hast du Schmerzen bei Bewegung?";
-"q.pain.sub" = "Ehrlich ist am besten. Haltungscheck ersetzt keine ärztliche Untersuchung.";
+"q.pain.sub" = "Ehrlich ist am besten. Satzbuch ersetzt keine ärztliche Untersuchung.";
 "q.pain.no" = "Nein";
 "q.pain.sometimes" = "Manchmal ein Ziehen";
 "q.pain.yes" = "Ja";
@@ -258,7 +258,7 @@
 "profile.rem.recheck" = "Samstags: Übung neu prüfen";
 "profile.safety" = "Sicherheit";
 "profile.safety.1" = "Bei Schmerzen die Übung sofort abbrechen.";
-"profile.safety.2" = "Haltungscheck ersetzt keine ärztliche oder physiotherapeutische Beratung.";
+"profile.safety.2" = "Satzbuch ersetzt keine ärztliche oder physiotherapeutische Beratung.";
 "profile.safety.3" = "Ein Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Videos, Fotos und Verlauf bleiben auf deinem iPhone.";
 "rem.drill" = "Kurz die wichtigste Korrektur üben, bevor du loslegst.";
 "rem.recheck" = "Zeit für eine neue Aufnahme: Ist der Fehler schon weg?";
@@ -374,7 +374,7 @@
 "export.video" = "Video";
 "export.photo" = "Foto";
 "share.cue" = "Für den nächsten Satz: %@";
-"share.footer" = "Erstellt mit Haltungscheck. Einschätzung für einen Moment, keine medizinische Beratung.";
+"share.footer" = "Erstellt mit Satzbuch. Einschätzung für einen Moment, keine medizinische Beratung.";
 "result.speak" = "Merksatz vorlesen";
 "result.share" = "Ergebnis teilen";
 "result.otherExercise.change" = "Andere Übung";
