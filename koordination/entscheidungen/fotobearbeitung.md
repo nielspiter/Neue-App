@@ -7,3 +7,8 @@
 - 14.12.2026 17:15 Chat (Annahme): Alles auf dem Gerät (Vision/Core Image), Version 1 ohne KI-Server; „Zweite Meinung“ per KI erst später und nur mit Zustimmung.
 - 14.12.2026 17:15 Chat (Annahme): Preise gratis 5 Befunde/Woche ohne Wasserzeichen; Voll 3,99 €/Monat, 24,99 €/Jahr, 49,99 € einmal (unter CapCut). Hürde Geld eingetragen.
 - 14.12.2026 17:15 Chat (Annahme): Grundstil „Farbmischkopf“ und je Bildschirm die Empfehlung werden gebaut (Vorab-Zusage 17:00/18:15), Astra-Entwürfe beantragt, Abstimmung folgt.
+- 14.12.2026 ca. 23:00 Chat Teil 2 (Annahme): Version 1 nur Foto; kurzes Video (SOLL 1.5) folgt in Version 1.1, weil Bild-Befund der Kern ist und der Prüflauf schlank bleibt.
+- 14.12.2026 ca. 23:00 Chat Teil 2 (Annahme): Schrift vorerst Systemschrift in Mono-Ausführung für Köpfe/Werte (statt Sometype Mono + Hanken Grotesk), bis die Schriftdateien mit OFL-Lizenz beiliegen; Stilwerte zentral in Farbmischkopf.swift.
+- 14.12.2026 ca. 23:00 Chat Teil 2 (Annahme): Bezahlseite vorerst Kern-Bezahlseite in Ausführung „Vergleich Gratis/Voll“ (ehrlich, geprüft); eigener „Preiszettel“ (Platz 1) folgt nach dem ersten Prüflauf.
+- 14.12.2026 ca. 23:00 Chat Teil 2 (Annahme): Sichern als Kopie in Fotos (nur Recht „hinzufügen“), Original bleibt; nicht-zerstörende Bearbeitung in Fotos später. Gratis-Grenze 5 Befunde je Kalenderwoche zählt die App selbst.
+- 14.12.2026 ca. 23:00 Chat Teil 2: Name „Lichtprobe“ fällt nach SOLL.md 19:50 durch (deutsch). Name + Symbol bei Astra angefragt (frage-name-lichtprobe-1), Claude-Vorschläge in Apps/Lichtprobe/marke/namen-claude.md (Platz 1 Aplomb). Bis zur Einigung bleibt „Lichtprobe“ Arbeitsname; Name steht zentral in AppRecipe.displayName.

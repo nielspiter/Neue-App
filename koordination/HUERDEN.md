@@ -103,6 +103,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | fotobearbeitung | Abo-Produkte (3,99 €/Monat, 24,99 €/Jahr, 49,99 € einmal) in App Store Connect anlegen | Geld | Preise bestätigen, Produkte anlegen | Inhaber | offen |
 | fotobearbeitung | Schriften Hanken Grotesk + Sometype Mono in der App | Lizenz | OFL-Lizenztexte beilegen | Chat | offen |
 | fotobearbeitung | Schreiben in die Fotomediathek (PhotoKit, Bearbeitung nicht-zerstörend) | Daten | Zugriffs-Texte (NSPhotoLibrary…) ehrlich formulieren, nichts verlässt das Handy | Chat | offen |
+| fotobearbeitung | Name „Lichtprobe“ ist deutsch (SOLL.md 19:50) – neuer internationaler Name mit Astra, dann Marken-/App-Store-/Domain-Prüfung | Recht/Marke | Name prüfen (DPMA/EUIPO/USPTO, App Store, Domains) | Chat | offen |
 | astrologie | Apple 4.3: Astrologie/Wahrsagen gilt als volle Kategorie (4.3(b) seit 6/2026 strenger) | Apple-Regel | eigenen Nutzen klar belegen (Gerät-only, Himmel per Kamera, Foto-Tagebuch), Prüfnotiz für Apple | Chat/Inhaber | offen |
 | eltern | Rechtsprüfung Familienrecht: Betreuungsanteil/Unterhalt-Hinweise, Wortwahl „nachvollziehbar“ statt „gerichtsfest“ | Recht | Prüfung vor Store-Texten; Hinweis „keine Rechtsberatung“ | Chat, dann Inhaber | offen |
 | eltern | Sensible Kinder-/Gesundheitsdaten (Medikamente, Allergien) | Daten | nur Gerät, Face-ID-Sperre, Datenblatt | Chat | offen |
