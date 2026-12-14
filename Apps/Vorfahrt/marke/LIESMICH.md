@@ -19,3 +19,12 @@ Astra schlägt getrennt vor (anfrage.txt: frage-name-fuehrerschein-1), danach bl
 
 ## Nicht prüfbar (Hürde vor Veröffentlichung)
 App-Store-Suche, Domains, DPMA/EUIPO/USPTO (in der Umgebung gesperrt; nur Websuche), Muttersprachler-Gegenlesen.
+
+## Astra Runde 1 (14.12. 21:05 UTC, `astra-runde1.md`)
+Name Platz 1 **Etavo** (Etappe), 2 Gradino, 3 Passora. Symbole `logo-astra-1..3(-hell).svg`: A „Etappen-E“ (Favorit), B „Die freie Spur“
+(Raute mit Straße im Negativraum), C „Etappenziel“ (Haken + Punkt). Achtung: Etavo ähnelt „Etapo“ (Platz 2 der Fahrtenbuch-App) – Abgrenzung prüfen.
+
+## Runde 2 (blind)
+Claude-Blindbewertung: `bewertung-blind.md` (Unter-Agent, Namen N1–N6, Symbole S1–S6 in `bilder/blind-symbole.png`;
+Zuordnung S1=claude-1, S2=astra-2, S3=claude-3, S4=astra-1, S5=claude-2, S6=astra-3). Astra-Blindbewertung: frage-name-fuehrerschein-2 (anfrage.txt).
+Wenn beide denselben Platz 1 nennen → übernehmen (project.yml-Name, InfoPlist, Texte „app.name“, Symbol als App-Icon). Sonst Runde 3.

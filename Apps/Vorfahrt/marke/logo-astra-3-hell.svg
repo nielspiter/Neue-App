@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024" height="1024"
+     role="img" aria-labelledby="titleC">
+  <title id="titleC">Etavo – Etappenziel</title>
+
+  
+
+  <rect class="background"
+        width="1024" height="1024"
+        fill="#FFD23F"/>
+
+  <g transform="translate(0 -8)">
+    <path class="route"
+          d="M216 508 L410 702 L646 466"
+          fill="none"
+          stroke="#1E2023"
+          stroke-width="132"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <circle class="destination"
+            cx="789" cy="323" r="95"
+            fill="#1E2023"/>
+  </g>
+</svg>

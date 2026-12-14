@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024" height="1024"
+     role="img" aria-labelledby="titleA">
+  <title id="titleA">Etavo – Etappen-E</title>
+
+  
+
+  <rect class="background"
+        width="1024" height="1024"
+        fill="#FFD23F"/>
+
+  <g transform="matrix(1 0 -0.16 1 82 0)">
+    <path class="symbol"
+          fill="#1E2023"
+          fill-rule="evenodd"
+          d="
+            M270 212
+            H810
+            V348
+            H470
+            V444
+            H746
+            V580
+            H470
+            V676
+            H810
+            V812
+            H270
+            Z
+
+            M346 270
+            H394
+            V386
+            H346
+            Z
+
+            M346 454
+            H394
+            V570
+            H346
+            Z
+
+            M346 638
+            H394
+            V754
+            H346
+            Z
+          "/>
+  </g>
+</svg>

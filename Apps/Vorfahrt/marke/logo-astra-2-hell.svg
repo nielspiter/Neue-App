@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024" height="1024"
+     role="img" aria-labelledby="titleB">
+  <title id="titleB">Etavo – Die freie Spur</title>
+
+  
+
+  <rect class="background"
+        width="1024" height="1024"
+        fill="#FFD23F"/>
+
+  <path class="symbol"
+        fill="#1E2023"
+        transform="translate(0 42)"
+        d="
+          M460 146
+          Q512 94 564 146
+          L878 460
+          Q930 512 878 564
+          L638 804
+
+          C552 624
+           772 530
+           574 296
+
+          H496
+
+          C608 528
+           358 578
+           386 804
+
+          L146 564
+          Q94 512 146 460
+          Z
+        "/>
+</svg>
