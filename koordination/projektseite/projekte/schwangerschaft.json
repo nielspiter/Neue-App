@@ -1,9 +1,9 @@
 {
  "id": "schwangerschaft",
- "stand": "Leitbild, Soll und Entwurfsseite fertig; Bau mit Platz 1 läuft (Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Bericht, Sprachwahl), Übersetzungen in 7 Sprachen laufen.",
+ "stand": "Erste Fassung gebaut (8 Sprachen, gegengelesen); Prüflauf auf GitHub läuft.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
- "fortschritt": 35,
+ "fortschritt": 55,
  "naechstes": "Übersetzungen prüfen, Aussehen nach Platz 1, Prüfungen ohne Mac; danach ein Prüflauf und Testversion (ca. 22.12.)",
  "niels_muss": [],
  "leitbild": "Pregnancy+ (Schwangerschaft+), dazu Nara",
@@ -32,9 +32,8 @@
   },
   {
    "titel": "Erste Fassung gebaut (Platz 1, 8 Sprachen)",
-   "datum": "2026-12-19",
-   "status": "offen",
-   "schaetzung": true
+   "datum": "2026-12-14",
+   "status": "erledigt"
   },
   {
    "titel": "Prüflauf und Testversion auf TestFlight",
@@ -216,91 +215,108 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Werkzeuge, Woche, Heute, Menü im Code (noch nicht übersetzt geprüft).",
-   "link": ""
+   "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
+   "stunden": 4,
+   "stunden_ist": 2
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Werkzeuge, Woche, Heute, Menü im Code (noch nicht übersetzt geprüft).",
-   "link": ""
+   "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
+   "stunden": 4,
+   "stunden_ist": 2
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Werkzeuge, Woche, Heute, Menü im Code (noch nicht übersetzt geprüft).",
-   "link": ""
+   "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
+   "stunden": 4,
+   "stunden_ist": 2
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Werkzeuge, Woche, Heute, Menü im Code (noch nicht übersetzt geprüft).",
-   "link": ""
+   "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
+   "stunden": 4,
+   "stunden_ist": 2
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
+   "stunden": 4,
+   "stunden_ist": 2
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Deutsch fertig (ca. 800 Texte), 7 Sprachen in Arbeit.",
-   "link": ""
+   "ergebnis": "801 Texte in DE, EN, FR, ES, IT, PT, NL, PL.",
+   "link": "",
+   "stunden": 4,
+   "stunden_ist": 1
   },
   {
    "nr": 20.1,
    "phase": "Bau",
    "titel": "Sprachauswahl in der App (Ich → Sprache, sofort wirksam)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Grundlage in L10n.swift angelegt.",
+   "ergebnis": "Ich → Sprache, sofort wirksam.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/Sources/L10n.swift",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Zweites Modell las gegen: 144 Korrekturen (u. a. „Schwangerschaft beenden“ klang nach Abbruch).",
    "link": "",
-   "nr": 21
+   "nr": 21,
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Texte-Prüfung grün, Code von zweitem Modell gegengelesen.",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Prüflauf auf GitHub gestartet.",
    "link": ""
   },
   {
@@ -393,6 +409,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Erste Fassung fertig gebaut, Übersetzungen gegengelesen, Prüflauf gestartet."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Entwurfsseite veröffentlicht; Bau mit Platz 1 begonnen; Übersetzungen in Arbeit."
   },
   {
@@ -400,6 +420,6 @@
    "text": "Gestartet; Leitbild und Soll fertig; Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14T15:00:00Z",
+ "aktualisiert": "2026-12-14T16:10:00Z",
  "von": "1 App-Programmierung › Schwangerschaft"
 }
