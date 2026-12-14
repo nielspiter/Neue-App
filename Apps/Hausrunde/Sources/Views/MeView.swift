@@ -1,0 +1,227 @@
+import SwiftUI
+import SwiftData
+import StoreKit
+import PhotoCore
+
+/// Ich (Platz 1 „Ich-2“): Wochenziel mit − / +, Einheiten, Sprache, Bestleistungen, Daten sichern, Plus mit beiden Preisen.
+/// Eigene Ansicht statt `CoreSettingsView`, weil dessen Datenschutz-Block von Fotos und KI spricht – Hausrunde überträgt nichts.
+struct MeView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(\.modelContext) private var context
+    @Environment(\.openURL) private var openURL
+    @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
+    @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
+    @AppStorage(Prefs.goalKey) private var goal = 20.0
+    @AppStorage(Prefs.milesKey) private var miles = false
+    @State private var showManage = false
+    @State private var confirmDelete = false
+    @State private var restoreNote: String?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(T("tab.me").uppercased()).font(S.head(30)).foregroundStyle(S.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    HStack(spacing: 8) {
+                        Image(systemName: "lock.fill").font(.system(size: 13, weight: .bold))
+                        Text(T("me.private")).font(S.text(14, weight: .medium))
+                    }
+                    .foregroundStyle(S.ink)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(S.tint)
+
+                    goalBib
+                    settings
+                    plusBib
+                    account
+                    legal
+                }
+                .padding(.horizontal, 16).padding(.vertical, 12)
+            }
+            .hrScreen()
+            .manageSubscriptionsSheet(isPresented: $showManage)
+            .confirmationDialog(T("me.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(T("me.delete"), role: .destructive) { Library.deleteAll(context: context) }
+            }
+        }
+    }
+
+    private var goalBib: some View {
+        Bib(header: T("me.goal")) {
+            HStack {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(goal.formatted(.number.precision(.fractionLength(0)))).font(S.num(54)).foregroundStyle(S.ink).monospacedDigit()
+                    Text(Units.distanceUnit).font(S.text(16)).foregroundStyle(S.sub)
+                }
+                .accessibilityElement(children: .combine)
+                Spacer()
+                stepButton("minus", T("me.goal.less")) { goal = max(5, goal - 5) }
+                stepButton("plus", T("me.goal.more")) { goal = min(300, goal + 5) }
+            }
+        }
+    }
+
+    private func stepButton(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            Haptics.tick()
+        } label: {
+            Image(systemName: symbol).font(.system(size: 20, weight: .bold)).foregroundStyle(S.ink)
+                .frame(width: 48, height: 48)
+                .overlay(Rectangle().strokeBorder(S.edge, lineWidth: 2))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
+    private var settings: some View {
+        VStack(spacing: 0) {
+            row(T("me.units")) {
+                Picker(T("me.units"), selection: $miles) {
+                    Text(T("unit.km")).tag(false)
+                    Text(T("unit.mi")).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 120)
+            }
+            line
+            row(T("me.language")) { LanguagePicker().tint(S.ink) }
+            line
+            NavigationLink { BestsView() } label: {
+                rowContent(T("me.bests"), detail: bestsLine)
+            }
+            .buttonStyle(.plain)
+            line
+            if let url = Export.csv(activities, routes: routes) {
+                ShareLink(item: url) { rowContent(T("me.export"), detail: T("me.export.detail")) }
+                    .buttonStyle(.plain)
+            }
+            line
+            rowContent(T("me.health"), detail: T("me.health.later"), chevron: false)
+        }
+        .background(S.card)
+        .overlay(Rectangle().strokeBorder(S.edge, lineWidth: S.rule))
+    }
+
+    private var line: some View { Rectangle().fill(S.hair).frame(height: 1) }
+
+    private func row<C: View>(_ title: String, @ViewBuilder control: () -> C) -> some View {
+        HStack {
+            Text(title).font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
+            Spacer()
+            control()
+        }
+        .padding(.horizontal, 14).frame(minHeight: 52)
+    }
+
+    private func rowContent(_ title: String, detail: String, chevron: Bool = true) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
+                Text(detail).font(S.text(13)).foregroundStyle(S.sub).lineLimit(2)
+            }
+            Spacer()
+            if chevron { Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(S.sub) }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 10).frame(minHeight: 52)
+        .contentShape(Rectangle())
+    }
+
+    private var bestsLine: String {
+        let bests = Library.personalBests(activities, sport: .run).filter { $0.meters == 5000 || $0.meters == 10_000 }
+        guard !bests.isEmpty else { return T("me.bests.none") }
+        return bests.map { "\(BestsView.label($0.meters)) \(RouteMath.durationText($0.time))" }.joined(separator: " · ")
+    }
+
+    private var plusBib: some View {
+        Bib(header: core.purchases.hasAccess ? T("me.plus.active") : T("plus.title"), headerColor: S.ink) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("me.plus.body")).font(S.text(15)).foregroundStyle(S.ink)
+                if !core.purchases.hasAccess {
+                    HStack(alignment: .firstTextBaseline, spacing: 18) {
+                        // Echte Preise aus dem App Store; bis sie geladen sind, die Beispielpreise des Rezepts.
+                        price(core.purchases.yearly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleYearlyPrice), T("me.plus.year"))
+                        price(core.purchases.monthly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleMonthlyPrice), T("me.plus.month"))
+                    }
+                    Button { core.isPaywallPresented = true } label: { Text(T("me.plus.try")) }
+                        .buttonStyle(StartButtonStyle())
+                }
+                Text(T("me.plus.fair")).font(S.text(13)).foregroundStyle(S.sub)
+            }
+        }
+    }
+
+    private func samplePrice(_ value: Double) -> String {
+        value.formatted(.currency(code: "EUR").locale(LanguageChoice.locale))
+    }
+
+    private func price(_ value: String, _ per: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(value).font(S.num(28)).foregroundStyle(S.ink)
+            Text(per).font(S.text(13)).foregroundStyle(S.sub)
+        }
+    }
+
+    private var account: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button(T("me.manage")) { showManage = true }
+            Button(T("me.restore")) {
+                Task { restoreNote = await core.purchases.restore() ? T("me.restore.ok") : T("me.restore.none") }
+            }
+            if let restoreNote { Text(restoreNote).font(S.text(13)).foregroundStyle(S.sub) }
+            Button(T("me.delete"), role: .destructive) { confirmDelete = true }
+        }
+        .font(S.text(15, weight: .medium))
+        .tint(S.ink)
+    }
+
+    private var legal: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("me.privacy.body")).font(S.text(13)).foregroundStyle(S.sub)
+            HStack(spacing: 16) {
+                Button(T("me.privacy.link")) { openURL(core.config.legal.privacy) }
+                Button(T("me.terms")) { openURL(core.config.legal.terms) }
+                if let support = core.config.legal.support { Button(T("me.support")) { openURL(support) } }
+            }
+            .font(S.text(13, weight: .medium))
+            .tint(S.ink)
+            Text(T("me.notMedical")).font(S.text(12)).foregroundStyle(S.sub)
+        }
+        .padding(.top, 6)
+    }
+}
+
+/// Bestleistungen (aus allen Einheiten auf dem Gerät berechnet).
+struct BestsView: View {
+    @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
+
+    static func label(_ meters: Double) -> String {
+        if meters == 21_097.5 { return T("bests.half") }
+        return "\(Int(meters / 1000)) km"
+    }
+
+    var body: some View {
+        List {
+            ForEach([Sport.run, Sport.ride]) { sport in
+                let bests = Library.personalBests(activities, sport: sport)
+                Section(sport.title) {
+                    if bests.isEmpty {
+                        Text(T("me.bests.none")).foregroundStyle(S.sub)
+                    }
+                    ForEach(0..<bests.count, id: \.self) { i in
+                        let b = bests[i]
+                        HStack {
+                            Text(Self.label(b.meters)).font(S.text(16, weight: .medium))
+                            Spacer()
+                            Text(RouteMath.durationText(b.time)).font(S.num(20)).monospacedDigit()
+                        }
+                    }
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .hrScreen()
+        .navigationTitle(T("me.bests"))
+    }
+}

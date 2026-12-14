@@ -1,0 +1,241 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Auswertung (Platz 1 „Heute gegen Bestzeit“): Gesamtzeit groß, Abstand zur Bestzeit, Tafel je Abschnitt mit
+/// Abweichungsbalken, Höhenprofil, Speichern-Block. Auch für gespeicherte Einheiten (ohne Speichern-Knopf).
+struct SummaryView: View {
+    enum Mode {
+        case new(Recording)
+        case saved(Activity)
+    }
+
+    let mode: Mode
+    let onDone: () -> Void
+    @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
+    @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
+    @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
+    @State private var savedNote: String?
+    @State private var confirmDelete = false
+
+    private var sport: Sport {
+        switch mode {
+        case .new(let r): return r.sport
+        case .saved(let a): return a.sport
+        }
+    }
+    private var start: Date {
+        switch mode {
+        case .new(let r): return r.start
+        case .saved(let a): return a.start
+        }
+    }
+    private var points: [GeoPoint] {
+        switch mode {
+        case .new(let r): return r.points
+        case .saved(let a): return a.points
+        }
+    }
+    private var moving: TimeInterval {
+        switch mode {
+        case .new(let r): return r.moving
+        case .saved(let a): return a.moving
+        }
+    }
+    private var distance: Double {
+        switch mode {
+        case .new(let r): return r.distance
+        case .saved(let a): return a.distance
+        }
+    }
+
+    /// Bestzeit zum Vergleich: vorgewählte/erkannte Runde, bei gespeicherten Einheiten die schnellste andere Einheit der Runde.
+    private var target: RouteTarget? {
+        switch mode {
+        case .new(let r):
+            if let t = r.target { return t }
+            // Ohne Ziel: passt die Spur zu einer Runde?
+            for route in routes where route.sport == r.sport && RouteMatcher.isSameRoute(r.points, route.shape) {
+                return Library.target(for: route, activities: activities)
+            }
+            return nil
+        case .saved(let a):
+            guard let rid = a.routeID, let route = routes.first(where: { $0.id == rid }) else { return nil }
+            return Library.target(for: route, activities: activities.filter { $0.id != a.id })
+        }
+    }
+
+    var body: some View {
+        let target = self.target
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    header(target)
+                    if let target {
+                        if core.purchases.hasAccess || DemoData.requested {
+                            splitTable(target)
+                        } else {
+                            plusTeaser
+                            plainSplits
+                        }
+                    } else {
+                        plainSplits
+                    }
+                    elevation
+                    if case .new = mode { saveBlock } else { savedActions }
+                }
+                .padding(16)
+            }
+            .hrScreen()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    if case .saved = mode { Button(T("common.done")) { onDone() } }
+                }
+            }
+        }
+    }
+
+    private func header(_ target: RouteTarget?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("\(target?.name ?? sport.title) · \(start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale)))")
+                .font(S.text(15, weight: .semibold)).foregroundStyle(S.sub)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(RouteMath.durationText(moving)).font(S.num(72)).foregroundStyle(S.ink).monospacedDigit()
+                    .minimumScaleFactor(0.6).lineLimit(1)
+                if let target, core.purchases.hasAccess || DemoData.requested {
+                    let d = moving - target.bestTime
+                    Text(Units.gap(d)).font(S.num(30)).foregroundStyle(d > 0 ? S.warn : S.ok).monospacedDigit()
+                }
+            }
+            HStack(spacing: 14) {
+                Text("\(Units.distance(distance)) \(Units.distanceUnit)")
+                Text(sport.showsSpeed ? "\(Units.speed(seconds: moving, meters: distance)) \(Units.speedUnit)"
+                                      : "\(Units.pace(seconds: moving, meters: distance)) \(Units.paceUnit)")
+                Text(T("sum.ascent", Int(RouteBook.ascent(points).rounded())))
+            }
+            .font(S.text(15, weight: .medium)).foregroundStyle(S.ink)
+        }
+    }
+
+    /// Tafel: Abschnitt · heute · Abstand · Bestzeit.
+    private func splitTable(_ target: RouteTarget) -> some View {
+        let rows = RouteBook.compareSplits(today: points, best: target.best, every: Units.unitMeters)
+        let rest = RouteBook.restMeters(points, every: Units.unitMeters)
+        return VStack(spacing: 0) {
+            HStack {
+                Text(Units.distanceUnit).frame(width: 34, alignment: .leading)
+                Text(T("sum.today")).frame(width: 52, alignment: .trailing)
+                Text(T("sum.gap")).frame(maxWidth: .infinity)
+                Text(T("sum.best")).frame(width: 52, alignment: .trailing)
+            }
+            .font(S.text(12, weight: .semibold)).foregroundStyle(S.sub)
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            ForEach(0..<rows.count, id: \.self) { i in
+                Rectangle().fill(S.hair).frame(height: 1)
+                HStack {
+                    Text(i == rows.count - 1 && rest > 20 && rows.count > Int(distance / Units.unitMeters)
+                         ? (rest / Units.unitMeters).formatted(.number.precision(.fractionLength(1)).locale(LanguageChoice.locale))
+                         : "\(i + 1)")
+                        .font(S.num(17, bold: false)).frame(width: 34, alignment: .leading)
+                    Text(RouteMath.durationText(rows[i].today)).font(S.num(17)).frame(width: 52, alignment: .trailing)
+                    DeviationBar(seconds: rows[i].best.map { rows[i].today - $0 } ?? 0).frame(maxWidth: .infinity).padding(.horizontal, 8)
+                    Text(rows[i].best.map { RouteMath.durationText($0) } ?? "–").font(S.num(17, bold: false))
+                        .foregroundStyle(S.sub).frame(width: 52, alignment: .trailing)
+                }
+                .foregroundStyle(S.ink).monospacedDigit()
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .background(S.card)
+        .overlay(Rectangle().strokeBorder(S.edge, lineWidth: S.rule))
+    }
+
+    /// Abschnitte ohne Vergleich (gratis, oder ohne Runde).
+    private var plainSplits: some View {
+        let s = RouteMath.splits(points, every: Units.unitMeters)
+        return VStack(alignment: .leading, spacing: 6) {
+            SectionLabel(text: T("sum.splits"))
+            if s.isEmpty {
+                Text(T("sum.noSplits")).font(S.text(14)).foregroundStyle(S.sub)
+            } else {
+                FlowRow(items: s.enumerated().map { "\($0.offset + 1) · \(RouteMath.durationText($0.element))" })
+            }
+        }
+    }
+
+    private var plusTeaser: some View {
+        Button { core.isPaywallPresented = true } label: {
+            Bib(header: T("plus.title"), holes: false) {
+                Text(T("sum.plusTeaser")).font(S.text(15)).foregroundStyle(S.ink).multilineTextAlignment(.leading)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var elevation: some View {
+        let profile = RouteBook.elevationProfile(points)
+        return Group {
+            if profile.count > 2 {
+                VStack(alignment: .leading, spacing: 6) {
+                    SectionLabel(text: T("sum.elevation"))
+                    ElevationView(profile: profile).frame(height: 70)
+                }
+            }
+        }
+    }
+
+    private var saveBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let target {
+                Text(T("sum.counts", target.name)).font(S.text(14)).foregroundStyle(S.sub)
+            }
+            Button {
+                if case .new(let r) = mode {
+                    Library.save(r, context: context)
+                    Haptics.success()
+                    core.notePositiveMoment()
+                }
+                onDone()
+            } label: { Text(T("sum.save")) }
+            .buttonStyle(StartButtonStyle())
+            Button(role: .destructive) { onDone() } label: { Text(T("rec.discard")) }
+                .buttonStyle(OutlineButtonStyle())
+        }
+    }
+
+    @ViewBuilder private var savedActions: some View {
+        if case .saved(let a) = mode {
+            VStack(spacing: 10) {
+                if let url = Export.gpx(a) {
+                    ShareLink(item: url) { Label(T("sum.gpx"), systemImage: "square.and.arrow.up") }
+                        .buttonStyle(OutlineButtonStyle())
+                }
+                Button(role: .destructive) { confirmDelete = true } label: { Label(T("sum.delete"), systemImage: "trash") }
+                    .buttonStyle(OutlineButtonStyle())
+            }
+            .confirmationDialog(T("sum.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(T("sum.delete"), role: .destructive) {
+                    context.delete(a)
+                    try? context.save()
+                    onDone()
+                }
+            }
+        }
+    }
+}
+
+/// Einfache Zeilen mit Umbruch (Abschnittszeiten).
+struct FlowRow: View {
+    let items: [String]
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 6, alignment: .leading)], alignment: .leading, spacing: 6) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                Text(item).font(S.num(16, bold: false)).foregroundStyle(S.ink).monospacedDigit()
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .overlay(Rectangle().strokeBorder(S.hair, lineWidth: 1.5))
+            }
+        }
+    }
+}
