@@ -128,3 +128,5 @@ frage-design-schaltpult-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-scha
 frage-design-lichtung-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-lichtung-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-lichtung-soll.md
 # Lauf: Lernvisite/Medizin-Wissen – Astra entwirft selbst (SOLL.md 18:35): 1 Grundstil + 2 Varianten je Bildschirm, Konto 2
 frage-design-medizinwissen-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-medizinwissen-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-medizinwissen-soll.md
+# Astra entwirft selbst für Zyklusbuch (SOLL.md Nachtrag 18:35)
+frage-design-zyklus-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-zyklus-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-zyklus-soll.md docs/qualitaet/gegenlesen/eingabe/zyklus/Heute-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Eintragen-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Kalender-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Verlauf-1.jpg docs/qualitaet/gegenlesen/eingabe/zyklus/Ich-1.jpg
