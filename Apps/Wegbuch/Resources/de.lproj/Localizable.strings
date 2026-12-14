@@ -188,8 +188,22 @@
 "classify.missing" = "fehlt";
 "classify.edit.a11y" = "%@ ändern";
 "classify.allDetails" = "Alle Angaben (Zeit, Tacho, Notiz)";
-"classify.ok" = "Stimmt so";
 "classify.swipeHint" = "oder wischen: rechts geschäftlich · links privat";
+"classify.field.from" = "Start";
+"classify.field.odo" = "Tachostände";
+"classify.odo" = "Tacho %@";
+"classify.required.count" = "%ld von %ld erfüllt";
+"classify.stillMissing" = "Noch offen: %@. Sie können trotzdem übernehmen und später ergänzen.";
+"classify.take.business" = "Als dienstlich übernehmen";
+"classify.take.commute" = "Als Arbeitsweg übernehmen";
+"classify.take.privat" = "Als privat übernehmen";
+"more.odo.last" = "letzter Stand im Buch";
+"more.group.suggest" = "Vorschläge";
+"more.group.record" = "Aufzeichnung";
+"more.group.remind" = "Erinnerungen";
+"more.group.admin" = "Verwaltung";
+"more.hours.value" = "%ld–%ld Uhr";
+"more.language" = "Sprache";
 "due.tag" = "Frist: %@";
 "due.cell.today" = "bis heute";
 "due.cell.tomorrow" = "bis morgen";
@@ -256,8 +270,6 @@
 "more.since.none" = "noch keine Einträge";
 "more.vehicle.switch" = "wechseln";
 "more.plate.add" = "Kennzeichen eintragen";
-"more.language.value" = "Sprache: %@";
-"more.vehicles.count" = "Fahrzeuge: %ld";
 "more.rule.auto" = "Fahrten %@";
 "more.rule.auto.part" = "automatisch erkennen";
 "auto.status.on" = "An: Kilovia erkennt Fahrten im Hintergrund und legt sie offen in den Eingang.";
@@ -286,8 +298,6 @@
 "field.origin" = "Herkunft";
 "field.km.gps" = "Kilometer (Standort)";
 "paywall.b.auto" = "Fahrten automatisch erkennen";
-
-/* Rückfahrt und Aufteilen */
 "editor.returnTrip" = "Rückfahrt anlegen";
 "editor.split" = "Fahrt aufteilen";
 "editor.more.footer" = "Rückfahrt: Start und Ziel getauscht, Angaben übernommen. Aufteilen: z. B. privater Halt auf einer Dienstfahrt.";
@@ -296,8 +306,6 @@
 "split.stop" = "Name des Halts";
 "split.footer" = "Der erste Teil bleibt mit Vermerk „Aufgeteilt“ im Buch, der zweite Teil kommt offen in den Eingang.";
 "reason.split" = "Aufgeteilt";
-
-/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
 "inbox.confirmReady" = "%ld vollständige bestätigen";
 "inbox.confirmNone" = "Erst Angaben ergänzen";
 "inbox.needsInfo.one" = "1 Fahrt braucht noch Angaben und bleibt im Eingang.";

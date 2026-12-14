@@ -4,6 +4,16 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~00:15 Wien (Konto 2, Teil 3): **App-Symbol „Straßenbuch“ eingesetzt** (Commit da4866ff; `render_appicon.js` zeigt auf
+  `logo-platz1-strassenbuch*.svg`), Reiter-Symbol Eingang = offenes Buch mit Mittelstreifen (`WegGlyphs.swift`), Markenidee in `marke/` nachgezogen.
+  **Einordnen C5 + Mehr Betriebsblatt gebaut** (nicht kompiliert): `ClassifyView` mit Tacho-Zeile, Pflichtangaben-Häkchen, gelber Fehlstelle,
+  Zähler „x von y“, Knopf „Als dienstlich übernehmen“ (bleibt aktiv, Hinweis „Noch offen …“); neue Regel `Rules.missing(_:as:)` + 2 Tests;
+  `MoreView` als Betriebsblatt (Fahrzeugtafel, Gruppen Vorschläge/Aufzeichnung/Erinnerungen/Verwaltung, echte Schalter, Datensicherung als Zeile).
+  15 neue Texte × 8 Sprachen, 3 alte entfernt. Kompilier-Risiken: großer VStack in `ClassifyView.proposal` (ggf. zerlegen), `Field.from` vs.
+  `MissingField.from`, `Rectangle().strokeBorder(_:style:)`, Toggle neben NavigationLink in Listenzeile. `WegToggleStyle` ungenutzt.
+  Astra: Lauf „Konzept-Gegenlesen“ läuft (+1 wartet), Runde 2 Wegbuch noch ohne Antwort → nicht neu starten.
+  **Nächste Schritte:** 1) Video-Lücken (Mitteilung nach Fahrt, Rückgängig 5 s, Anlass-Auswahl, Routen-km, Zusammenführen),
+  2) nach Astra Runde 2: Grundstil Straßenatlas in `WegStyle.swift` (Gelb `W.ac2` dort noch rot), 3) Prüflauf, sobald `Wegbuch` in der Bau-Liste.
 - 14.12.2026 ~23:00 Wien (Konto 2, Teil 2 endet): **Gebaut** (nicht kompiliert, Commit 18e8881c): „N vollständige bestätigen“ (`Rules.confirmable`),
   Datensicherung als JSON in Mehr (`ReportBuilder.backup`, `wb.lastBackup`), Fahrten als Tachokette (`ChainAxis`, `GapRow` „Lücke prüfen“),
   Ersteinrichtung nach Astra; 26 neue Texte × 8 Sprachen (über `werkzeuge/texte.py`), 3 neue Tests. Kompilier-Risiken: TextField-Initialisierer in

@@ -188,8 +188,22 @@
 "classify.missing" = "manque";
 "classify.edit.a11y" = "Modifier %@";
 "classify.allDetails" = "Tous les détails (heure, compteur, note)";
-"classify.ok" = "C'est correct";
 "classify.swipeHint" = "ou glisser : à droite pro · à gauche perso";
+"classify.field.from" = "Départ";
+"classify.field.odo" = "Compteur";
+"classify.odo" = "Compteur %@";
+"classify.required.count" = "%ld sur %ld remplis";
+"classify.stillMissing" = "Il manque encore : %@. Vous pouvez valider quand même et compléter plus tard.";
+"classify.take.business" = "Valider comme professionnel";
+"classify.take.commute" = "Valider comme domicile-travail";
+"classify.take.privat" = "Valider comme personnel";
+"more.odo.last" = "dernier relevé du carnet";
+"more.group.suggest" = "Suggestions";
+"more.group.record" = "Enregistrement";
+"more.group.remind" = "Rappels";
+"more.group.admin" = "Gestion";
+"more.hours.value" = "%ld h–%ld h";
+"more.language" = "Langue";
 "due.tag" = "Délai : %@";
 "due.cell.today" = "aujourd'hui";
 "due.cell.tomorrow" = "demain";
@@ -256,8 +270,6 @@
 "more.since.none" = "aucune entrée";
 "more.vehicle.switch" = "changer";
 "more.plate.add" = "Ajouter l'immatriculation";
-"more.language.value" = "Langue : %@";
-"more.vehicles.count" = "Véhicules : %ld";
 "more.rule.auto" = "Détecter les trajets %@";
 "more.rule.auto.part" = "automatiquement";
 "auto.status.on" = "Activé : Kilovia détecte les trajets en arrière-plan et les place à trier.";
@@ -286,8 +298,6 @@
 "field.origin" = "Origine";
 "field.km.gps" = "Kilomètres (position)";
 "paywall.b.auto" = "Détection automatique des trajets";
-
-/* Rückfahrt und Aufteilen */
 "editor.returnTrip" = "Ajouter le retour";
 "editor.split" = "Diviser le trajet";
 "editor.more.footer" = "Retour : départ et arrivée inversés, informations reprises. Diviser : p. ex. un arrêt privé pendant un trajet professionnel.";
@@ -296,8 +306,6 @@
 "split.stop" = "Nom de l’arrêt";
 "split.footer" = "La première partie reste dans le carnet avec la mention « Divisé », la seconde arrive à classer dans la boîte de réception.";
 "reason.split" = "Divisé";
-
-/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
 "inbox.confirmReady" = "Confirmer les %ld complets";
 "inbox.confirmNone" = "Complétez d'abord les informations";
 "inbox.needsInfo.one" = "1 trajet nécessite encore des informations et reste à trier.";

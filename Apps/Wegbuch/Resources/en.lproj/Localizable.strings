@@ -188,8 +188,22 @@
 "classify.missing" = "missing";
 "classify.edit.a11y" = "Edit %@";
 "classify.allDetails" = "All details (time, odometer, note)";
-"classify.ok" = "That's right";
 "classify.swipeHint" = "or swipe: right business · left personal";
+"classify.field.from" = "Start";
+"classify.field.odo" = "Odometer";
+"classify.odo" = "Odometer %@";
+"classify.required.count" = "%ld of %ld complete";
+"classify.stillMissing" = "Still missing: %@. You can accept anyway and add it later.";
+"classify.take.business" = "Accept as business";
+"classify.take.commute" = "Accept as commute";
+"classify.take.privat" = "Accept as personal";
+"more.odo.last" = "last reading in the logbook";
+"more.group.suggest" = "Suggestions";
+"more.group.record" = "Recording";
+"more.group.remind" = "Reminders";
+"more.group.admin" = "Manage";
+"more.hours.value" = "%ld:00–%ld:00";
+"more.language" = "Language";
 "due.tag" = "Deadline: %@";
 "due.cell.today" = "due today";
 "due.cell.tomorrow" = "due tomorrow";
@@ -256,8 +270,6 @@
 "more.since.none" = "no entries yet";
 "more.vehicle.switch" = "switch";
 "more.plate.add" = "Add licence plate";
-"more.language.value" = "Language: %@";
-"more.vehicles.count" = "Vehicles: %ld";
 "more.rule.auto" = "Detect trips %@";
 "more.rule.auto.part" = "automatically";
 "auto.status.on" = "On: Kilovia detects trips in the background and puts them open in your inbox.";
@@ -286,8 +298,6 @@
 "field.origin" = "Source";
 "field.km.gps" = "Distance (location)";
 "paywall.b.auto" = "Detect trips automatically";
-
-/* Rückfahrt und Aufteilen */
 "editor.returnTrip" = "Add return trip";
 "editor.split" = "Split trip";
 "editor.more.footer" = "Return trip: start and destination swapped, details copied. Split: e.g. a private stop during a business trip.";
@@ -296,8 +306,6 @@
 "split.stop" = "Name of the stop";
 "split.footer" = "The first part stays in the log marked “Split”, the second part goes to the inbox to be sorted.";
 "reason.split" = "Split";
-
-/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
 "inbox.confirmReady" = "Confirm %ld complete";
 "inbox.confirmNone" = "Add details first";
 "inbox.needsInfo.one" = "1 trip still needs details and stays in the inbox.";

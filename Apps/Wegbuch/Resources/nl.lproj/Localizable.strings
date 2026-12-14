@@ -188,8 +188,22 @@
 "classify.missing" = "ontbreekt";
 "classify.edit.a11y" = "%@ wijzigen";
 "classify.allDetails" = "Alle gegevens (tijd, km-stand, notitie)";
-"classify.ok" = "Klopt";
 "classify.swipeHint" = "of veeg: rechts zakelijk · links privé";
+"classify.field.from" = "Vertrek";
+"classify.field.odo" = "Kilometerstanden";
+"classify.odo" = "Kilometerteller %@";
+"classify.required.count" = "%ld van %ld ingevuld";
+"classify.stillMissing" = "Nog open: %@. Je kunt toch overnemen en later aanvullen.";
+"classify.take.business" = "Overnemen als zakelijk";
+"classify.take.commute" = "Overnemen als woon-werk";
+"classify.take.privat" = "Overnemen als privé";
+"more.odo.last" = "laatste stand in het logboek";
+"more.group.suggest" = "Voorstellen";
+"more.group.record" = "Registratie";
+"more.group.remind" = "Herinneringen";
+"more.group.admin" = "Beheer";
+"more.hours.value" = "%ld–%ld uur";
+"more.language" = "Taal";
 "due.tag" = "Termijn: %@";
 "due.cell.today" = "vandaag";
 "due.cell.tomorrow" = "morgen";
@@ -256,8 +270,6 @@
 "more.since.none" = "nog geen regels";
 "more.vehicle.switch" = "wisselen";
 "more.plate.add" = "Kenteken invullen";
-"more.language.value" = "Taal: %@";
-"more.vehicles.count" = "Voertuigen: %ld";
 "more.rule.auto" = "Ritten %@";
 "more.rule.auto.part" = "automatisch herkennen";
 "auto.status.on" = "Aan: Kilovia herkent ritten op de achtergrond en zet ze open in de inbox.";
@@ -286,8 +298,6 @@
 "field.origin" = "Herkomst";
 "field.km.gps" = "Kilometers (locatie)";
 "paywall.b.auto" = "Ritten automatisch herkennen";
-
-/* Rückfahrt und Aufteilen */
 "editor.returnTrip" = "Terugrit toevoegen";
 "editor.split" = "Rit splitsen";
 "editor.more.footer" = "Terugrit: vertrek en bestemming omgedraaid, gegevens overgenomen. Splitsen: bijv. een privéstop tijdens een zakelijke rit.";
@@ -296,8 +306,6 @@
 "split.stop" = "Naam van de stop";
 "split.footer" = "Het eerste deel blijft in het logboek met de vermelding ‘Gesplitst’, het tweede deel komt in de inbox om in te delen.";
 "reason.split" = "Gesplitst";
-
-/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
 "inbox.confirmReady" = "%ld volledige bevestigen";
 "inbox.confirmNone" = "Vul eerst gegevens aan";
 "inbox.needsInfo.one" = "1 rit heeft nog gegevens nodig en blijft in de inbox.";

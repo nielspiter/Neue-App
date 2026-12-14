@@ -63,6 +63,22 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(Rules.missing(trip(date(2026, 12, 1))), [.purpose])
     }
 
+    func testMissingAsSuggestedPurposeMarksOnlyTheGap() {
+        // Einordnen: Häkchen je Pflichtangabe, gelb nur die Fehlstelle (hier der Partner).
+        var t = trip(date(2026, 12, 1), odo: (48_134, 48_215), to: "Messe Augsburg")
+        t.reason = "Messebesuch"
+        XCTAssertEqual(Rules.missing(t, as: .business), [.partner])
+        XCTAssertTrue(Rules.missing(t, as: .privat).isEmpty)
+        XCTAssertNil(t.purpose)
+        XCTAssertEqual(Rules.missing(t), [.purpose])
+    }
+
+    func testMissingAsPurposeNeedsOdometerForEveryPurpose() {
+        let t = trip(date(2026, 12, 1), to: "Büro")
+        XCTAssertEqual(Set(Rules.missing(t, as: .commute)), [.odoStart, .odoEnd])
+        XCTAssertEqual(Set(Rules.missing(t, as: .business)), [.odoStart, .odoEnd, .reason, .partner])
+    }
+
     // MARK: Lücken (A6)
 
     func testGapIsShownNotSmoothed() {

@@ -2,8 +2,10 @@ import SwiftUI
 import PhotoCore
 
 /// Einordnen – Platz 1 „Vorschlag mit Begründung“ (`entwuerfe/bilder/einordnen-5.jpg`).
-/// Eine offene Fahrt pro Blatt: Zweck groß mit Grund („weil: …“), Angaben fürs Finanzamt zum Ändern,
-/// unten in Daumenhöhe „Stimmt so“ und die beiden anderen Zwecke; Wischen geht auch. Danach öffnet die nächste offene Fahrt.
+/// Eine offene Fahrt pro Blatt: Fahrtzeile mit Tachoständen darunter, Zweck groß mit Grund („weil: …“),
+/// Pflichtangaben fürs Finanzamt mit Häkchen und gelb markierter Fehlstelle (Abstimmung Runde 1b, Bildschirm 2),
+/// unten in Daumenhöhe „Als dienstlich übernehmen“ und die beiden anderen Zwecke; Wischen geht auch.
+/// Danach öffnet die nächste offene Fahrt.
 struct ClassifyView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -16,7 +18,7 @@ struct ClassifyView: View {
     @State private var drag: CGFloat = 0
     @FocusState private var focus: Field?
 
-    private enum Field: Hashable { case to, reason, partner }
+    private enum Field: Hashable { case from, to, reason, partner }
 
     init(first: Trip) {
         _currentID = State(initialValue: first.id)
@@ -69,30 +71,59 @@ struct ClassifyView: View {
 
     // MARK: Vorschlag
 
+    /// Zustand einer Pflichtangaben-Zeile: erfüllt (Häkchen), fehlt (gelb markiert) oder hier nicht nötig.
+    private enum RowState { case done, missing, optional }
+
     private func proposal(suggested: Purpose, basis: SuggestionBasis) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let missing: [MissingField] = Rules.missing(draft, as: suggested)
+        let business: Bool = suggested == .business
+        let odoState: RowState = state([.odoStart, .odoEnd], in: missing, filled: true)
+        let fromState: RowState = state([.from], in: missing, filled: !draft.from.trimmed.isEmpty)
+        let toState: RowState = state([.to], in: missing, filled: !draft.to.trimmed.isEmpty)
+        let reasonState: RowState = state([.reason], in: missing, filled: !draft.reason.trimmed.isEmpty)
+        let partnerState: RowState = state([.partner], in: missing, filled: !draft.partner.trimmed.isEmpty)
+        var states: [RowState] = [.done, fromState, toState, odoState]
+        if business { states += [reasonState, partnerState] }
+        let required: Int = states.filter { $0 != .optional }.count
+        let open: Int = states.filter { $0 == .missing }.count
+        return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(TripText.when(draft)).weg(.note).foregroundStyle(W.mute)
                 Spacer(minLength: 8)
                 DueBadge(trip: draft)
             }
             Text(routeLine).weg(.rowTitle).monospacedDigit().foregroundStyle(W.fg)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(odoLine).weg(.note).monospacedDigit().foregroundStyle(W.mute)
             Text(T(suggested.titleKey)).weg(.hero).foregroundStyle(W.fg)
                 .accessibilityLabel(T("classify.purpose.a11y", T(suggested.titleKey)))
+                .padding(.top, 4)
             HStack(spacing: 8) {
                 Rectangle().fill(W.ac).frame(width: 4)
                 Text(T("classify.because", BasisText.long(basis))).weg(.body).foregroundStyle(W.fg)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .fixedSize(horizontal: false, vertical: true)
-            Text(T("classify.tax")).weg(.label).foregroundStyle(W.fg).padding(.top, 4)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T("classify.tax")).weg(.label).foregroundStyle(W.fg)
+                Spacer(minLength: 8)
+                Text(T("classify.required.count", required - open, required))
+                    .weg(.noteStrong).monospacedDigit().foregroundStyle(open > 0 ? W.fg : W.mute)
+            }
+            .padding(.top, 4)
             VStack(spacing: 0) {
-                field(.to, T("classify.field.to"), text: $draft.to, required: suggested == .business)
-                if suggested == .business {
+                staticRow(.done, title: T("field.date"), value: draft.start.dayShort, action: nil)
+                WegRule(dashed: true)
+                field(.from, T("classify.field.from"), text: $draft.from, state: fromState)
+                WegRule(dashed: true)
+                field(.to, T("classify.field.to"), text: $draft.to, state: toState)
+                WegRule(dashed: true)
+                staticRow(odoState, title: T("classify.field.odo"), value: odoValue, action: { showEditor = true })
+                if business {
                     WegRule(dashed: true)
-                    field(.reason, T("classify.field.reason"), text: $draft.reason, required: true)
+                    field(.reason, T("classify.field.reason"), text: $draft.reason, state: reasonState)
                     WegRule(dashed: true)
-                    field(.partner, T("classify.field.partner"), text: $draft.partner, required: true)
+                    field(.partner, T("classify.field.partner"), text: $draft.partner, state: partnerState)
                 }
             }
             .overlay(alignment: .top) { WegRule(dashed: true) }
@@ -101,14 +132,78 @@ struct ClassifyView: View {
         .wegFrame()
     }
 
+    private func state(_ fields: [MissingField], in missing: [MissingField], filled: Bool) -> RowState {
+        if fields.contains(where: { missing.contains($0) }) { return .missing }
+        return filled ? .done : .optional
+    }
+
     private var routeLine: String {
         let route = TripText.route(draft)
         return draft.distance > 0 ? T("classify.route", route, draft.distance.kmShort) : route
     }
 
-    private func field(_ id: Field, _ title: String, text: Binding<String>, required: Bool) -> some View {
-        let missing = required && text.wrappedValue.trimmed.isEmpty
-        return HStack(alignment: .firstTextBaseline, spacing: 10) {
+    /// Tachostände unter der Fahrtzeile („Tacho 48.134 → 48.215“); fehlende Stände als Strich.
+    private var odoLine: String {
+        T("classify.odo", odoValue)
+    }
+
+    private var odoValue: String {
+        let a: String = draft.odoStart?.odo ?? "–"
+        let b: String = draft.odoEnd?.odo ?? "–"
+        return a + " → " + b
+    }
+
+    /// Kästchen links: Häkchen (erfüllt), gelbes Feld (fehlt) oder leer (hier nicht nötig).
+    @ViewBuilder
+    private func marker(_ state: RowState) -> some View {
+        switch state {
+        case .done:
+            WegIcon(kind: .check, size: 16, lineWidth: 2.4)
+                .foregroundStyle(W.fg)
+                .frame(width: 20, height: 20)
+        case .missing:
+            Rectangle().fill(W.ac2)
+                .frame(width: 16, height: 16)
+                .overlay(Rectangle().strokeBorder(W.line, lineWidth: W.hairline))
+                .frame(width: 20, height: 20)
+        case .optional:
+            Rectangle().strokeBorder(W.line, style: StrokeStyle(lineWidth: W.hairline, dash: [3, 2]))
+                .frame(width: 16, height: 16)
+                .frame(width: 20, height: 20)
+        }
+    }
+
+    private var missingTag: some View {
+        Text(T("classify.missing")).weg(.noteStrong)
+            .padding(.horizontal, 4)
+            .foregroundStyle(W.onAc2)
+            .background(W.ac2)
+    }
+
+    /// Zeile ohne Eingabefeld (Datum, Tachostände); Tippen öffnet bei Bedarf das ganze Formular.
+    private func staticRow(_ state: RowState, title: String, value: String, action: (() -> Void)?) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            marker(state)
+            Text(title).weg(.note).foregroundStyle(W.mute)
+                .frame(minWidth: 64, alignment: .leading)
+            Text(value).weg(.bodyStrong).monospacedDigit().foregroundStyle(W.fg)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if state == .missing { missingTag }
+            if let action {
+                Button { action() } label: { WegIcon(kind: .pencil, size: 16, lineWidth: 1.8).foregroundStyle(W.fg) }
+                    .buttonStyle(.plain)
+                    .frame(minWidth: 32, minHeight: 32)
+                    .accessibilityLabel(T("classify.edit.a11y", title))
+            }
+        }
+        .padding(.vertical, 6)
+        .padding(.horizontal, 6)
+        .overlay { missingFrame(state) }
+    }
+
+    private func field(_ id: Field, _ title: String, text: Binding<String>, state: RowState) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            marker(state)
             Text(title).weg(.note).foregroundStyle(W.mute)
                 .frame(minWidth: 64, alignment: .leading)
             TextField(T("classify.field.empty"), text: text)
@@ -116,27 +211,43 @@ struct ClassifyView: View {
                 .foregroundStyle(W.fg)
                 .focused($focus, equals: id)
                 .submitLabel(.done)
-            if missing {
-                Text(T("classify.missing")).weg(.noteStrong)
-                    .padding(.horizontal, 4)
-                    .foregroundStyle(W.onAc2)
-                    .background(W.ac2)
-            }
+            if state == .missing { missingTag }
             Button { focus = id } label: { WegIcon(kind: .pencil, size: 16, lineWidth: 1.8).foregroundStyle(W.fg) }
                 .buttonStyle(.plain)
                 .frame(minWidth: 32, minHeight: 32)
                 .accessibilityLabel(T("classify.edit.a11y", title))
         }
         .padding(.vertical, 6)
+        .padding(.horizontal, 6)
+        .overlay { missingFrame(state) }
+    }
+
+    /// Gelber Rand um die Fehlstelle (Astra „Buchungsprobe“).
+    @ViewBuilder
+    private func missingFrame(_ state: RowState) -> some View {
+        if state == .missing {
+            Rectangle().strokeBorder(W.ac2, lineWidth: W.border + 0.5)
+                .allowsHitTesting(false)
+        }
     }
 
     // MARK: Knöpfe unten
 
+    /// Hauptknopf „Als dienstlich übernehmen“ (Astra), darunter die beiden anderen Zwecke.
     private func actions(suggested: Purpose) -> some View {
         let others = Purpose.allCases.filter { $0 != suggested }
+        let missing: [MissingField] = Rules.missing(draft, as: suggested)
+        let missingNames: String = missing.map { T($0.titleKey) }.joined(separator: ", ")
         return VStack(spacing: 8) {
+            if !missing.isEmpty {
+                Text(T("classify.stillMissing", missingNames))
+                    .weg(.note)
+                    .foregroundStyle(W.fg)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Button { confirm(suggested) } label: {
-                Text(T("classify.ok"))
+                Text(takeTitle(suggested))
                     .weg(.button)
                     .multilineTextAlignment(.center)
             }
@@ -155,6 +266,14 @@ struct ClassifyView: View {
         .padding(.top, 8)
         .padding(.bottom, 8)
         .background(W.bg)
+    }
+
+    private func takeTitle(_ purpose: Purpose) -> String {
+        switch purpose {
+        case .business: return T("classify.take.business")
+        case .commute: return T("classify.take.commute")
+        case .privat: return T("classify.take.privat")
+        }
     }
 
     private var swipe: some Gesture {

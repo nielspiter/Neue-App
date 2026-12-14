@@ -198,6 +198,14 @@ enum Rules {
         return result
     }
 
+    /// Fehlende Pflichtangaben, wenn die Fahrt als `purpose` eingeordnet würde (Häkchen beim Einordnen, gelbe Fehlstelle).
+    /// Die Fahrt selbst bleibt unverändert.
+    static func missing(_ trip: Trip, as purpose: Purpose) -> [MissingField] {
+        var next = trip
+        next.purpose = purpose
+        return missing(next)
+    }
+
     /// Plausibilität der Tachostände einer Fahrt.
     static func odometerProblem(_ trip: Trip) -> Bool {
         guard let a = trip.odoStart, let b = trip.odoEnd else { return false }

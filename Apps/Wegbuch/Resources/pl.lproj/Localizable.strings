@@ -188,8 +188,22 @@
 "classify.missing" = "brak";
 "classify.edit.a11y" = "Zmień: %@";
 "classify.allDetails" = "Wszystkie dane (czas, licznik, notatka)";
-"classify.ok" = "Zgadza się";
 "classify.swipeHint" = "lub przesuń: w prawo służbowy · w lewo prywatny";
+"classify.field.from" = "Skąd";
+"classify.field.odo" = "Stany licznika";
+"classify.odo" = "Licznik %@";
+"classify.required.count" = "uzupełniono %ld z %ld";
+"classify.stillMissing" = "Jeszcze brakuje: %@. Możesz mimo to przyjąć i uzupełnić później.";
+"classify.take.business" = "Przyjmij jako służbowy";
+"classify.take.commute" = "Przyjmij jako dojazd do pracy";
+"classify.take.privat" = "Przyjmij jako prywatny";
+"more.odo.last" = "ostatni stan w ewidencji";
+"more.group.suggest" = "Propozycje";
+"more.group.record" = "Rejestrowanie";
+"more.group.remind" = "Przypomnienia";
+"more.group.admin" = "Zarządzanie";
+"more.hours.value" = "%ld–%ld";
+"more.language" = "Język";
 "due.tag" = "Termin: %@";
 "due.cell.today" = "dziś";
 "due.cell.tomorrow" = "jutro";
@@ -256,8 +270,6 @@
 "more.since.none" = "brak wpisów";
 "more.vehicle.switch" = "zmień";
 "more.plate.add" = "Dodaj numer rejestracyjny";
-"more.language.value" = "Język: %@";
-"more.vehicles.count" = "Pojazdy: %ld";
 "more.rule.auto" = "Wykrywaj przejazdy %@";
 "more.rule.auto.part" = "automatycznie";
 "auto.status.on" = "Wł.: Kilovia wykrywa przejazdy w tle i dodaje je do sprawdzenia.";
@@ -286,8 +298,6 @@
 "field.origin" = "Źródło";
 "field.km.gps" = "Kilometry (lokalizacja)";
 "paywall.b.auto" = "Automatyczne wykrywanie przejazdów";
-
-/* Rückfahrt und Aufteilen */
 "editor.returnTrip" = "Dodaj powrót";
 "editor.split" = "Podziel przejazd";
 "editor.more.footer" = "Powrót: start i cel zamienione, dane skopiowane. Podział: np. prywatny postój w trakcie przejazdu służbowego.";
@@ -296,8 +306,6 @@
 "split.stop" = "Nazwa postoju";
 "split.footer" = "Pierwsza część zostaje w ewidencji z adnotacją „Podzielono”, druga trafia do skrzynki do przypisania.";
 "reason.split" = "Podzielono";
-
-/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
 "inbox.confirmReady" = "Potwierdź kompletne (%ld)";
 "inbox.confirmNone" = "Najpierw uzupełnij dane";
 "inbox.needsInfo.one" = "1 przejazd wymaga jeszcze danych i zostaje do sprawdzenia.";

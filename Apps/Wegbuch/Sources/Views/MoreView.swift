@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// „Mehr“ – Platz 1 „Fahrzeugschein oben“ (`entwuerfe/bilder/mehr-2.jpg`): Fahrzeug mit Kennzeichen und
-/// Kilometer-Rolle, Regeln „So ordnet Wegbuch vor“ als Sätze mit Schalter (an/aus), kleine Rahmen-Knöpfe, Stempel.
+/// „Mehr“ – Platz 1 Astra „Betriebsblatt“ mit Fahrzeugtafel aus „Fahrzeugschein oben“ (Abstimmung Runde 1b, Bildschirm 6):
+/// oben das Fahrzeug mit Kennzeichen und Kilometer-Rolle, darunter die Gruppen Vorschläge · Aufzeichnung · Erinnerungen ·
+/// Verwaltung mit echten iOS-Schaltern, die Vorschlagsregeln als Sätze und die Datensicherung als eigene Zeile, Stempel.
 /// Darunter das Profil des Kerns (Abo, Datenschutz, Hilfe, Rechtliches, Alle Daten löschen).
 struct MoreView: View {
     @Environment(LogbookStore.self) private var store
@@ -29,11 +30,13 @@ struct MoreView: View {
                         .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 4, trailing: 12))
                     vehicleCard
                         .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
-                    rules
+                    suggestionsGroup
                         .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
-                    backup
+                    recordingGroup
                         .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
-                    buttons
+                    remindersGroup
+                        .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
+                    adminGroup
                         .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
                     stamp
                         .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 12, trailing: 12))
@@ -71,18 +74,28 @@ struct MoreView: View {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
                     plateView(plate)
-                    KmRoll(value: odo, compact: true)
+                    odoBlock(odo)
                 }
             } else {
                 HStack(alignment: .center) {
                     plateView(plate)
                     Spacer(minLength: 8)
-                    KmRoll(value: odo, compact: true)
+                    odoBlock(odo)
                 }
             }
         }
         .padding(12)
         .wegFrame()
+    }
+
+    /// Kilometer-Rolle mit „letzter Stand im Buch“ (nie als scheinbar aktueller Tachostand).
+    private func odoBlock(_ odo: Double?) -> some View {
+        VStack(alignment: .trailing, spacing: 4) {
+            KmRoll(value: odo, compact: true)
+            Text(T("more.odo.last")).weg(.note).foregroundStyle(W.mute)
+                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     /// Kennzeichen mit Länder-Streifen; ohne Kennzeichen ein Hinweis zum Eintragen.
@@ -124,47 +137,73 @@ struct MoreView: View {
         return T("more.since", first.formatted(.dateTime.day().month(.defaultDigits).year().locale(WegLanguage.locale)))
     }
 
-    // MARK: Regeln
+    // MARK: Gruppen
 
-    private var rules: some View {
+    /// Gruppenkopf des Betriebsblatts: Wort in der Etikettschrift, darunter die kräftige Linie.
+    private func groupHead(_ title: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).weg(.label).foregroundStyle(W.fg)
+                .accessibilityAddTraits(.isHeader)
+            WegRule(thick: true)
+        }
+    }
+
+    /// Vorschläge: die Regeln als ganze Sätze („So ordnet Kilovia vor“).
+    private var suggestionsGroup: some View {
         let hours = store.workHours
         return VStack(alignment: .leading, spacing: 0) {
-            Text(T("more.rules")).weg(.label).foregroundStyle(W.fg).padding(.bottom, 6)
-            WegRule(thick: true)
-            HStack(spacing: 8) {
+            groupHead(T("more.group.suggest"))
+            Text(T("more.rules")).weg(.note).foregroundStyle(W.mute)
+                .padding(.top, 8)
+            HStack(alignment: .center, spacing: 12) {
                 NavigationLink { WorkHoursView() } label: {
                     sentence(T("more.rule.hours"), T("more.rule.hours.link", hours.startHour, hours.endHour))
                 }
-                Toggle(isOn: Binding(get: { store.workHours.enabled }, set: { on in
+                Toggle(isOn: Binding<Bool>(get: { store.workHours.enabled }, set: { on in
                     var next = store.workHours
                     next.enabled = on
                     store.saveWorkHours(next)
                 })) { EmptyView() }
-                .toggleStyle(WegToggleStyle())
-                .fixedSize()
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .tint(W.ac)
                 .accessibilityLabel(T("hours.enabled"))
             }
             .padding(.vertical, 10)
             WegRule()
             NavigationLink { PlacesView() } label: {
-                HStack {
+                HStack(alignment: .center, spacing: 12) {
                     sentence(T("more.rule.places"), T("more.rule.places.link", store.places.count))
-                    Spacer(minLength: 8)
                     WegIcon(kind: .arrowRight, size: 18).foregroundStyle(W.fg)
                 }
             }
             .padding(.vertical, 10)
             WegRule()
+        }
+    }
+
+    /// Aufzeichnung: automatische Fahrterkennung (Abo).
+    private var recordingGroup: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            groupHead(T("more.group.record"))
+            autoRule
+            WegRule()
+        }
+    }
+
+    /// Erinnerungen: Frist-Erinnerung an/aus.
+    private var remindersGroup: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            groupHead(T("more.group.remind"))
             Toggle(isOn: $remindersOn) {
                 sentence(T("more.rule.remind"), T("more.rule.remind.days", Rules.deadlineDays - Rules.reminderLeadDays))
             }
-            .toggleStyle(WegToggleStyle())
+            .toggleStyle(.switch)
+            .tint(W.ac)
             .onChange(of: remindersOn) { _, _ in
                 Task { await DeadlineReminders.refresh(open: store.openTrips) }
             }
             .padding(.vertical, 10)
-            WegRule()
-            autoRule
             WegRule()
         }
     }
@@ -176,7 +215,8 @@ struct MoreView: View {
             Toggle(isOn: Binding(get: { tracker.isOn }, set: { on in switchAuto(on) })) {
                 sentence(T("more.rule.auto"), T("more.rule.auto.part"))
             }
-            .toggleStyle(WegToggleStyle())
+            .toggleStyle(.switch)
+            .tint(W.ac)
             Text(autoStatus).weg(.note).foregroundStyle(W.mute)
                 .fixedSize(horizontal: false, vertical: true)
             if tracker.enabled && core.purchases.hasAccess && (tracker.permission == .denied || tracker.permission == .whenInUse) {
@@ -243,9 +283,8 @@ struct MoreView: View {
             return added == 1 ? T("backup.last.one", last.dayMonth) : T("backup.last.many", last.dayMonth, added)
         }()
         return VStack(alignment: .leading, spacing: 0) {
-            Text(T("backup.title")).weg(.label).foregroundStyle(W.fg).padding(.bottom, 6)
-            WegRule(thick: true)
             VStack(alignment: .leading, spacing: 8) {
+                Text(T("backup.title")).weg(.body).foregroundStyle(W.fg)
                 Text(status).weg(.bodyStrong).monospacedDigit().foregroundStyle(W.fg)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(T("backup.note")).weg(.note).foregroundStyle(W.mute)
@@ -287,43 +326,70 @@ struct MoreView: View {
         Haptics.tick()
     }
 
-    // MARK: Knöpfe und Stempel
+    // MARK: Verwaltung und Stempel
 
-    private var buttons: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            FlowLayout(spacing: 8) {
-                Menu {
-                    Picker(selection: $language) {
-                        ForEach(WegLanguage.codes, id: \.self) { Text(WegLanguage.name($0)).tag($0) }
-                    } label: {
-                        EmptyView()
-                    }
-                } label: {
-                    smallFrame(T("more.language.value", WegLanguage.name(language)))
-                }
-                NavigationLink { VehiclesView() } label: {
-                    smallFrame(T("more.vehicles.count", store.vehicles.count))
-                }
-                NavigationLink { WorkHoursView() } label: { smallFrame(T("more.hours")) }
-                Button {
-                    checkResult = store.chainProblem == nil ? T("more.check.ok", store.chain.entries.count) : T("error.chain")
-                    Haptics.tick()
-                } label: {
-                    smallFrame(T("more.check"))
-                }
-                .buttonStyle(.plain)
+    /// Verwaltung: Fahrzeuge, Orte, Arbeitszeiten, Sprache, Buch prüfen und die Datensicherung als eigene Zeile.
+    private var adminGroup: some View {
+        let hours = store.workHours
+        let hoursValue: String = hours.enabled ? T("more.hours.value", hours.startHour, hours.endHour) : T("toggle.off")
+        return VStack(alignment: .leading, spacing: 0) {
+            groupHead(T("more.group.admin"))
+            NavigationLink { VehiclesView() } label: {
+                adminRow(T("more.vehicles"), value: "\(store.vehicles.count)", arrow: true)
             }
-            if let checkResult { Text(checkResult).weg(.note).foregroundStyle(W.fg) }
+            WegRule()
+            NavigationLink { PlacesView() } label: {
+                adminRow(T("more.places"), value: "\(store.places.count)", arrow: true)
+            }
+            WegRule()
+            NavigationLink { WorkHoursView() } label: {
+                adminRow(T("more.hours"), value: hoursValue, arrow: true)
+            }
+            WegRule()
+            Menu {
+                Picker(selection: $language) {
+                    ForEach(WegLanguage.codes, id: \.self) { Text(WegLanguage.name($0)).tag($0) }
+                } label: {
+                    EmptyView()
+                }
+            } label: {
+                adminRow(T("more.language"), value: WegLanguage.name(language), arrow: true)
+            }
+            WegRule()
+            Button {
+                checkResult = store.chainProblem == nil ? T("more.check.ok", store.chain.entries.count) : T("error.chain")
+                Haptics.tick()
+            } label: {
+                adminRow(T("more.check"), value: "", arrow: true)
+            }
+            .buttonStyle(.plain)
+            if let checkResult {
+                Text(checkResult).weg(.note).foregroundStyle(W.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 8)
+            }
+            WegRule()
+            backup
         }
     }
 
-    private func smallFrame(_ title: String) -> some View {
-        Text(title)
-            .weg(.bodyStrong)
-            .foregroundStyle(W.fg)
-            .padding(.horizontal, 10)
-            .frame(minHeight: 40)
-            .wegFrame()
+    /// Zeile der Verwaltung: Name links, Wert rechts, Pfeil.
+    private func adminRow(_ title: String, value: String, arrow: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(title).weg(.body).foregroundStyle(W.fg)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            if !value.isEmpty {
+                Text(value).weg(.note).monospacedDigit().foregroundStyle(W.mute)
+                    .multilineTextAlignment(.trailing)
+            }
+            if arrow {
+                WegIcon(kind: .arrowRight, size: 14, lineWidth: 2).foregroundStyle(W.fg)
+            }
+        }
+        .padding(.vertical, 12)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 
     private var stamp: some View {

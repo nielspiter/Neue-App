@@ -188,8 +188,22 @@
 "classify.missing" = "manca";
 "classify.edit.a11y" = "Modifica %@";
 "classify.allDetails" = "Tutti i dati (ora, km, nota)";
-"classify.ok" = "È corretto";
 "classify.swipeHint" = "oppure scorri: destra lavoro · sinistra privato";
+"classify.field.from" = "Partenza";
+"classify.field.odo" = "Contachilometri";
+"classify.odo" = "Contachilometri %@";
+"classify.required.count" = "%ld di %ld completi";
+"classify.stillMissing" = "Manca ancora: %@. Puoi accettare comunque e completare dopo.";
+"classify.take.business" = "Accetta come lavoro";
+"classify.take.commute" = "Accetta come casa-lavoro";
+"classify.take.privat" = "Accetta come privato";
+"more.odo.last" = "ultima lettura nel registro";
+"more.group.suggest" = "Proposte";
+"more.group.record" = "Registrazione";
+"more.group.remind" = "Promemoria";
+"more.group.admin" = "Gestione";
+"more.hours.value" = "%ld–%ld";
+"more.language" = "Lingua";
 "due.tag" = "Scadenza: %@";
 "due.cell.today" = "oggi";
 "due.cell.tomorrow" = "domani";
@@ -256,8 +270,6 @@
 "more.since.none" = "ancora nessuna voce";
 "more.vehicle.switch" = "cambia";
 "more.plate.add" = "Aggiungi targa";
-"more.language.value" = "Lingua: %@";
-"more.vehicles.count" = "Veicoli: %ld";
 "more.rule.auto" = "Rileva i viaggi %@";
 "more.rule.auto.part" = "automaticamente";
 "auto.status.on" = "Attivo: Kilovia rileva i viaggi in background e li mette in arrivo da ordinare.";
@@ -286,8 +298,6 @@
 "field.origin" = "Origine";
 "field.km.gps" = "Chilometri (posizione)";
 "paywall.b.auto" = "Rilevamento automatico dei viaggi";
-
-/* Rückfahrt und Aufteilen */
 "editor.returnTrip" = "Aggiungi ritorno";
 "editor.split" = "Dividi viaggio";
 "editor.more.footer" = "Ritorno: partenza e destinazione invertite, dati copiati. Dividi: ad es. una sosta privata durante un viaggio di lavoro.";
@@ -296,8 +306,6 @@
 "split.stop" = "Nome della sosta";
 "split.footer" = "La prima parte resta nel registro con la nota «Diviso», la seconda va nella posta in arrivo da ordinare.";
 "reason.split" = "Diviso";
-
-/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
 "inbox.confirmReady" = "Conferma i %ld completi";
 "inbox.confirmNone" = "Prima completa i dati";
 "inbox.needsInfo.one" = "1 viaggio richiede ancora dati e resta in arrivo.";

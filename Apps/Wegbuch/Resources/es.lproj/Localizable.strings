@@ -188,8 +188,22 @@
 "classify.missing" = "falta";
 "classify.edit.a11y" = "Cambiar %@";
 "classify.allDetails" = "Todos los datos (hora, km, nota)";
-"classify.ok" = "Es correcto";
 "classify.swipeHint" = "o desliza: derecha trabajo · izquierda personal";
+"classify.field.from" = "Salida";
+"classify.field.odo" = "Kilometraje";
+"classify.odo" = "Cuentakilómetros %@";
+"classify.required.count" = "%ld de %ld completos";
+"classify.stillMissing" = "Aún falta: %@. Puedes aceptarlo igualmente y completarlo después.";
+"classify.take.business" = "Aceptar como trabajo";
+"classify.take.commute" = "Aceptar como ida al trabajo";
+"classify.take.privat" = "Aceptar como personal";
+"more.odo.last" = "última lectura del libro";
+"more.group.suggest" = "Sugerencias";
+"more.group.record" = "Registro";
+"more.group.remind" = "Recordatorios";
+"more.group.admin" = "Gestión";
+"more.hours.value" = "%ld–%ld h";
+"more.language" = "Idioma";
 "due.tag" = "Plazo: %@";
 "due.cell.today" = "hoy";
 "due.cell.tomorrow" = "mañana";
@@ -256,8 +270,6 @@
 "more.since.none" = "sin entradas aún";
 "more.vehicle.switch" = "cambiar";
 "more.plate.add" = "Añadir matrícula";
-"more.language.value" = "Idioma: %@";
-"more.vehicles.count" = "Vehículos: %ld";
 "more.rule.auto" = "Detectar viajes %@";
 "more.rule.auto.part" = "automáticamente";
 "auto.status.on" = "Activado: Kilovia detecta viajes en segundo plano y los deja pendientes en la bandeja.";
@@ -286,8 +298,6 @@
 "field.origin" = "Origen";
 "field.km.gps" = "Kilómetros (ubicación)";
 "paywall.b.auto" = "Detección automática de viajes";
-
-/* Rückfahrt und Aufteilen */
 "editor.returnTrip" = "Añadir viaje de vuelta";
 "editor.split" = "Dividir viaje";
 "editor.more.footer" = "Vuelta: origen y destino intercambiados, datos copiados. Dividir: p. ej. una parada privada en un viaje de trabajo.";
@@ -296,8 +306,6 @@
 "split.stop" = "Nombre de la parada";
 "split.footer" = "La primera parte queda en el libro con la nota «Dividido»; la segunda pasa a la bandeja de entrada para clasificarla.";
 "reason.split" = "Dividido";
-
-/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
 "inbox.confirmReady" = "Confirmar los %ld completos";
 "inbox.confirmNone" = "Primero completa los datos";
 "inbox.needsInfo.one" = "1 viaje necesita aún datos y se queda en la bandeja.";

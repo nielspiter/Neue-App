@@ -188,8 +188,22 @@
 "classify.missing" = "falta";
 "classify.edit.a11y" = "Alterar %@";
 "classify.allDetails" = "Todos os dados (hora, km, nota)";
-"classify.ok" = "Está certo";
 "classify.swipeHint" = "ou deslize: direita profissional · esquerda pessoal";
+"classify.field.from" = "Partida";
+"classify.field.odo" = "Conta-quilómetros";
+"classify.odo" = "Conta-quilómetros %@";
+"classify.required.count" = "%ld de %ld preenchidos";
+"classify.stillMissing" = "Ainda falta: %@. Pode aceitar mesmo assim e completar depois.";
+"classify.take.business" = "Aceitar como profissional";
+"classify.take.commute" = "Aceitar como casa-trabalho";
+"classify.take.privat" = "Aceitar como pessoal";
+"more.odo.last" = "última leitura no livro";
+"more.group.suggest" = "Sugestões";
+"more.group.record" = "Registo";
+"more.group.remind" = "Lembretes";
+"more.group.admin" = "Gestão";
+"more.hours.value" = "%ld–%ld h";
+"more.language" = "Idioma";
 "due.tag" = "Prazo: %@";
 "due.cell.today" = "hoje";
 "due.cell.tomorrow" = "amanhã";
@@ -256,8 +270,6 @@
 "more.since.none" = "ainda sem registos";
 "more.vehicle.switch" = "trocar";
 "more.plate.add" = "Adicionar matrícula";
-"more.language.value" = "Idioma: %@";
-"more.vehicles.count" = "Veículos: %ld";
 "more.rule.auto" = "Detetar viagens %@";
 "more.rule.auto.part" = "automaticamente";
 "auto.status.on" = "Ativo: o Kilovia deteta viagens em segundo plano e coloca-as na entrada por classificar.";
@@ -286,8 +298,6 @@
 "field.origin" = "Origem";
 "field.km.gps" = "Quilómetros (localização)";
 "paywall.b.auto" = "Deteção automática de viagens";
-
-/* Rückfahrt und Aufteilen */
 "editor.returnTrip" = "Adicionar regresso";
 "editor.split" = "Dividir viagem";
 "editor.more.footer" = "Regresso: origem e destino trocados, dados copiados. Dividir: p. ex. uma paragem privada numa viagem de trabalho.";
@@ -296,8 +306,6 @@
 "split.stop" = "Nome da paragem";
 "split.footer" = "A primeira parte fica no registo com a nota «Dividida»; a segunda vai para a caixa de entrada para classificar.";
 "reason.split" = "Dividida";
-
-/* Bestätigen, Datensicherung, Tachokette, Ersteinrichtung */
 "inbox.confirmReady" = "Confirmar as %ld completas";
 "inbox.confirmNone" = "Primeiro complete os dados";
 "inbox.needsInfo.one" = "1 viagem ainda precisa de dados e fica na entrada.";
