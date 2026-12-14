@@ -15,8 +15,8 @@
  },
  "zustaendig": "Konto 2 (bis Mi 16.12. 9:00 Wien)",
  "ampel": "gruen",
- "fortschritt": 60,
- "stand": "Neues eigenes Aussehen „Bonschiene“ eingebaut, erster Prüflauf grün. Recherche nachgeholt. Name (international) und Abstimmung mit Astra laufen.",
+ "fortschritt": 65,
+ "stand": "App mit eigenem Aussehen „Bonschiene“ (Runde 2) und 8 neuen Funktionen gebaut, Prüflauf grün. Abstimmung mit Astra zu Design und Namen läuft.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht (SOLL.md), noch nichts gebaut.",
  "naechstes": "Astra-Abstimmung abschließen, Prüflauf-Fehler beheben, Testversion.",
@@ -424,7 +424,7 @@
    "titel": "Design-Abstimmung mit Astra (Astra bewertet blind und entwirft selbst, bis 3 Runden)",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "Runde 1: einig 6/8 + Grundstil; Runde 2 (Menüleiste neu, Kochmodus, Einkauf) an Astra geschickt",
+   "ergebnis": "Runde 1 einig 6/8; Runde 2 an Astra; Runde 3 Blindwahl aller Entwürfe inkl. Astra-Entwürfe: Claude-Prüfer 6/8 für unsere, Astra ausstehend",
    "stunden": 1.5
   },
   {
@@ -462,7 +462,7 @@
    "titel": "Internationaler Name (Claude + Astra je ≥ 8, Prüfung, bis 3 Runden)",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "Claude: 10 geprüft, Platz 1 „Cookrail“; Astra-Vorschläge ausstehend",
+   "ergebnis": "Astra: Pinota, Bonfila, Planola; Claude: Cookrail, Cookpass, Dishrail; gemeinsame Blindwahl aller 18 läuft",
    "stunden": 2
   },
   {
@@ -487,19 +487,21 @@
    "nr": 39,
    "phase": "Bau",
    "titel": "Funktionen aus Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, „Trotzdem prüfen“, Timer, Liste teilen, Abhaken, Sortieren",
-   "status": "laeuft",
-   "datum": "",
-   "ergebnis": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Funktionen eingebaut, Prüflauf grün",
+   "stunden": 4,
+   "stunden_ist": 2
   },
   {
    "nr": 40,
    "phase": "Bau",
    "titel": "Design Runde 2 in die App (Menüleiste Bon-Reiter, Kochmodus, Einkauf mit „Im Laden“)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bon-Reiter-Menüleiste, Kochmodus mit gemerktem Stand, Einkauf „Im Laden“ – Prüflauf grün",
+   "stunden": 3,
+   "stunden_ist": 2
   },
   {
    "nr": 41,
@@ -594,6 +596,6 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-14T20:45:00Z",
+ "aktualisiert": "2026-12-14T22:40:00Z",
  "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 2)"
 }
