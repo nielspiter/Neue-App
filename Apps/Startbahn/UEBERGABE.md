@@ -9,6 +9,12 @@ Wecker „Wecker › Flug-Tracker (stündlich)“ legt die Steuerung an – kein
 - Entwürfe Runde 1 (`entwuerfe/`, 5 Grundstile, 6 Bildschirme × 4); Platz 1 = Variante A je Bildschirm im Stil **Bordkarte** (`bewertung.md`).
 - Blindprüfung durch Unter-Agent: Ergebnis in `entwuerfe/abstimmung.md`. Astra: Zeile `frage-design-flugtracker-1` in `docs/qualitaet/gegenlesen/anfrage.txt` (cznay1).
 
+## Stand 14.12.2026 17:55 Wien (Ende Teil 1)
+- Astra-Zeile `frage-design-flugtracker-1` steht in `anfrage.txt`; ein Gegenlesen-Lauf (49339915189) war um 16:50 UTC in der Schlange → Ergebnis
+  `docs/qualitaet/gegenlesen/frage-design-flugtracker-1.md` abholen, nie parallel einen Lauf starten (auftraege.md 20:20).
+- Projektseite, Fragen `flugtracker-entwuerfe` (erledigt) und `flugtracker-flugdaten` (offen), Hürden, Stilregister, Video-Auftrag: alles auf cznay1.
+- Nachfolger-Chat: „1 App-Programmierung › Flug-Tracker (Teil 2)“, Wecker auf ihn umgestellt.
+
 ## Nächste Schritte (in dieser Reihenfolge)
 1. Astra-Ergebnis lesen (`docs/qualitaet/gegenlesen/frage-design-flugtracker-1.md`), Runde 2 falls nötig, `abstimmung.md`.
 2. App-Gerüst bauen wie `Apps/Paketlotse` (Zweig claude/paket-leitbild): project.yml, Recipe, L10n mit Sprachauswahl (8 Sprachen),
