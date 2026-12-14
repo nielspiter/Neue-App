@@ -18,8 +18,11 @@ Konto 1 hört nach Regel 18:05 hier auf; folgendes ist fertig oder läuft:
   Astras Hauptkritik: „Schlafdauer“ vs. „Zeit im Bett“ sauber trennen; nur EIN „Gute Nacht“-Knopf je Bildschirm; Gestaltung fürs dunkle Schlafzimmer.
 - **Astra-Entwürfe** (Regel 18:35) gerendert: `entwuerfe/astra/Astra-<Bildschirm>-<1|2>.html/.jpg` (Start, Morgen, Tagebuch, Verlauf) und
   eigener Grundstil „Nachtdruck“ (#211D27/#F5E9D5/#FFB476/#8FDED1, Literata + Source Sans 3, 0–8 px). Astras Favoriten: 1-1, 2-2, 4-1, 5-1.
-- **Blinde Claude-Bewertung** aller Entwürfe (ohne Vorwissen) wird nach `entwuerfe/abstimmung-claude-1.md` geschrieben (läuft beim Übergeben noch; wenn die Datei
-  fehlt, neu starten). Danach: Runde 2 mit Astra (bis zu 3 Runden), Ergebnis in `entwuerfe/abstimmung.md`, Platz 1 ohne Rückfrage einbauen (Vorab-Zusage 18:15 A);
+- **Blinde Claude-Bewertung** aller Entwürfe (ohne Vorwissen) wird nach `entwuerfe/abstimmung-claude-1.md` geschrieben (fertig): Platz 1 Start Astra-1-1 (4,60), Morgen Astra-2-2 (4,70), Leiste Astra-Textreiter mit 4 Reitern + großem
+  „Gute Nacht“ auf der Nacht-Seite (4,10), Tagebuch Astra-4-1 (+4-2 als Detail), Verlauf Astra-5-1 (+5-2 als Vergleich), Profil: keiner besteht
+  (Profil-3 im Stil Nachtdruck neu zeichnen, dann neu abstimmen), Grundstil 6 „Nachtdruck“ (Kontrast Grau auf #211D27 prüfen). Unsere A–D fallen
+  durch (zu nah am pastelligen Look, 2–5 KI-Muster). Urteil zum Sieger-Satz: „Design-Agentur“. Astra (Runde 1) und Claude sind sich damit NICHT
+  einig (Astra wählte bei unseren A–D und Stil Mondlicht, hatte aber seine eigenen Entwürfe nicht mitbewertet). Nächster Schritt: Runde 2 mit Astra über ALLE Entwürfe inkl. Astra-*.jpg und dieser Bewertung (bis zu 3 Runden), Ergebnis in `entwuerfe/abstimmung.md`, Platz 1 ohne Rückfrage einbauen (Vorab-Zusage 18:15 A);
   die Frage `schlaf-entwuerfe` dann als „erledigt – vorab freigegeben“ schließen.
 - Die App steht derzeit im Grunddesign „Morgenröte“ (Prüflauf 49310522061 grün). Bildschirmfotos-Wiederholung 49329900421 und TestFlight 49317541093 warten auf Macs.
 
