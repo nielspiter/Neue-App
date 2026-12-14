@@ -10,14 +10,14 @@ Bericht: `docs/qualitaet/gegenlesen/frage-design-paket-1.md` (cznay1). Kandidat 
   damit fällt Astras Start- und Retouren-Wahl mit A (überarbeitet) zusammen → **Einigung auf A (überarbeitet) für alle 8 Bildschirme**; Runde 2 prüft die Überarbeitung.
 
 ## Übernommen (Bau-Liste, Stand Runde 1)
-1. Start: direkt unter dem Satz die heutigen Sendungen konkret (Name, Dienst, Stand); Wochenband darunter, bei großer Schrift Liste; abholbereite Pakete
+1. [gebaut 14.12. 21:35] Start: direkt unter dem Satz die heutigen Sendungen konkret (Name, Dienst, Stand); Wochenband darunter, bei großer Schrift Liste; abholbereite Pakete
    nicht als „kommt“ zählen; Stationen-Striche in Zeilen raus, stattdessen klarer Stand; Beispieldaten widerspruchsfrei.
 2. Hinzufügen: neben „Erkannt: DHL“ immer „Ändern“; Einfügen/Manuell ohne Kamera-Erlaubnis sofort; Abbrechen sichtbar; Nummer ohne ungünstigen Umbruch.
 3. Detail: „Laut DHL · zuletzt abgerufen …“ bzw. „von Ihnen eingetragen“; Uhrzeit-Zusage nur mit Datenquelle („Heute erwartet“/„Termin unbekannt“);
    „Als erhalten markieren“ als Nebenaktion; „Sendungsverlauf“ statt „Fahrplan“; Stationen nur, wenn passend; Ausnahmen (Zustellversuch, Verzögerung).
-4. Abholen: konkretes Datum „bis Fr., 18.12.“ neben den Tagen; Antippen → Vollbild-Code mit Helligkeit; Codeart (PIN/Barcode/App des Dienstes) unterscheiden;
+4. [gebaut 14.12. 20:25, Konto 1] Abholen: konkretes Datum „bis Fr., 18.12.“ neben den Tagen; Antippen → Vollbild-Code mit Helligkeit; Codeart (PIN/Barcode/App des Dienstes) unterscheiden;
    „Abgeholt“ im Vollbild. Produktrisiko (DHL dynamische Codes) in SOLL.md vermerken.
-5. Retouren: Frist-Lineale raus; zwei Summen („noch zurückzuschicken“ / „Erstattung ausstehend“); Zustände geplant → abgeschickt → angekommen → erstattet;
+5. [gebaut 14.12. 21:25, Konto 1] Retouren: Frist-Lineale raus; zwei Summen („noch zurückzuschicken“ / „Erstattung ausstehend“); Zustände geplant → abgeschickt → angekommen → erstattet;
    je Vorgang die nächste Handlung („Bis Freitag abschicken“ / „Erstattung prüfen“); Rückgabefrist ≠ Erstattungsfrist; Teilerstattung.
 6. Ich: „4 von 5 aktiven Sendungen“ + wann ein Platz frei wird; „Plus ansehen“/„Abo verwalten“; „Datenschutz“ statt „Datenblatt“, „Einstellungen“ statt „Ihr Lotse“.
 7. Einstieg: Titel „Heute geliefert. Rechtzeitig abgeholt.“; ehrlicher Datensatz („Ohne Konto. Deine Paketliste bleibt auf diesem iPhone.“ – Ansprache an App anpassen);

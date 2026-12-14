@@ -187,3 +187,4 @@
 "returns.next.refund" = "Verificar reembolso até %@";
 "returns.next.refundLate" = "Reembolso em atraso – contacte a loja";
 "returns.next.setDeadline" = "Adicionar prazo de devolução";
+"band.title" = "Esta semana";

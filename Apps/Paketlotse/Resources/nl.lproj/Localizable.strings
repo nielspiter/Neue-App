@@ -187,3 +187,4 @@
 "returns.next.refund" = "Terugbetaling controleren vóór %@";
 "returns.next.refundLate" = "Terugbetaling te laat – vraag het de winkel";
 "returns.next.setDeadline" = "Retourtermijn invullen";
+"band.title" = "Deze week";

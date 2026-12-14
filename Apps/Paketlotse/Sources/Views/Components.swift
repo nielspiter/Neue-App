@@ -38,7 +38,7 @@ struct StatusChip: View {
     }
 }
 
-/// Zeile einer Sendung (Tabelle statt Karte): Tag der Ankunft links, Name und Stand, Stationen-Strich, Kürzel des Dienstes.
+/// Zeile einer Sendung (Tabelle statt Karte): Tag der Ankunft links, Name und klarer Stand, Kürzel des Dienstes.
 struct ShipmentTile: View {
     let shipment: Shipment
 
@@ -55,7 +55,6 @@ struct ShipmentTile: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(shipment.displayTitle).font(Typo.text(16, .bold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
                 StatusChip(status: shipment.status)
-                StationStrip(status: shipment.status).padding(.top, 3)
             }
             Spacer(minLength: 0)
             CarrierBadge(carrier: shipment.carrier, size: 40)

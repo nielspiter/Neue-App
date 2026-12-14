@@ -187,3 +187,4 @@
 "returns.next.refund" = "Sprawdź zwrot do %@";
 "returns.next.refundLate" = "Zwrot opóźniony – zapytaj sklep";
 "returns.next.setDeadline" = "Dodaj termin zwrotu";
+"band.title" = "Ten tydzień";

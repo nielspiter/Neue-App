@@ -187,3 +187,4 @@
 "returns.next.refund" = "Controlla il rimborso entro il %@";
 "returns.next.refundLate" = "Rimborso in ritardo – chiedi al negozio";
 "returns.next.setDeadline" = "Aggiungi scadenza del reso";
+"band.title" = "Questa settimana";

@@ -187,3 +187,4 @@
 "returns.next.refund" = "Check refund by %@";
 "returns.next.refundLate" = "Refund overdue – ask the shop";
 "returns.next.setDeadline" = "Add return deadline";
+"band.title" = "This week";

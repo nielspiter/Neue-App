@@ -187,3 +187,4 @@
 "returns.next.refund" = "Vérifier le remboursement avant le %@";
 "returns.next.refundLate" = "Remboursement en retard – contacte la boutique";
 "returns.next.setDeadline" = "Ajouter le délai de retour";
+"band.title" = "Cette semaine";
