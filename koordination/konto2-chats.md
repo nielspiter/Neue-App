@@ -13,7 +13,7 @@ Regel: höchstens 6 Bau-Chats gleichzeitig, Konto 2 bis ca. 90 % Wochenverbrauch
 | 1 App-Programmierung › GainPlate | session_017o49zACtCwmMvWV1NiMyHk | Spiegel (bleibt bei Konto 1) | claude/gp-0356-auswahl |
 | 1 App-Programmierung › Mitschrift | session_017o49zETVPxiqqS3jByZcgF | wartet (Wahl + Prüflauf-Ja des Inhabers) | claude/mitschrift-leitbild · Apps/Wortlaut |
 | 1 App-Programmierung › Trainings-Tagebuch | session_017o49zAdo9xXS5TzYwEozpc | aktiv (gestartet 00:49 UTC) | claude/training-leitbild |
-| 1 App-Programmierung › Jagd-Karte | session_017o49zAaicZh8vWFHXsVNs2 | aktiv | claude/jagdkarte-leitbild · Apps/JagdKarte |
+| 1 App-Programmierung › Jagd-Karte | session_017o49zAaicZh8vWFHXsVNs2 | wartet (Wahl + Prüflauf-Ja des Inhabers) | claude/jagdkarte-leitbild · Apps/JagdKarte |
 | 1 App-Programmierung › Bibel & Glaube (Teil 2) | session_017o49zCqviE2DxRt32i94BC | wartet (Wahl + Bau-Ja des Inhabers; Teil 1 session_017o49zEPJd1Ua1xwiBbkYTL) | claude/bibel-leitbild · Apps/BibelGlaube |
 | 1 App-Programmierung › Fangbuch | session_017o49zEqvXA5w7TdE53Fh1M | wartet (Prüflauf braucht Ja des Inhabers, Platz frei) | claude/fangbuch-leitbild |
 | 1 App-Programmierung › Angebote & E-Rechnung (Teil 2) | session_017o49zEQ9jRNFa34JNJ5kHr | aktiv (Bau mit Platz 1; Teil 1 session_017o49zCmb2MPsZMqtdMgjJq voll) | claude/handfest-erechnung · Apps/Handfest |
