@@ -23,8 +23,8 @@ Kontrast: Schwarz auf Weiß 18:1, Weiß auf #C8102E 5,9:1, #111317 auf #E3A600 9
 
 ## Schrift (Google Fonts, Lizenz SIL Open Font License 1.1)
 
-- Titel und Zahlen: **Sofia Sans Extra Condensed** 800 (ExtraBold), Großbuchstaben, Sperrung +3 %.
-- Text: **Sofia Sans** 400 / 500 / 700.
+- Titel und Zahlen: **Encode Sans Condensed** 800 (ExtraBold), Großbuchstaben, Sperrung +3 %.
+- Text: **Encode Sans** 400 / 500 / 700.
 - Stufen: Zahl 36–42 pt · Titel 30 pt · Text 15–16 pt · Etikett-Kleinschrift 11–12 pt, 700, Großbuchstaben, Sperrung +8 %.
 - Einbau: TTF-Dateien nach `Apps/Kartenwert/Resources/Fonts/` (mit `OFL.txt`), `project.yml` → `UIAppFonts`. Im Code `Font.custom("SofiaSansExtraCondensed-ExtraBold", size:, relativeTo: .largeTitle)`
   (dynamische Schriftgröße bleibt). Der Kern-`Theme` kennt nur `fontDesign`; deshalb ein app-eigenes `AppRecipe.style` (z. B. `struct KWStyle` mit `head(_:)`, `text(_:)`,

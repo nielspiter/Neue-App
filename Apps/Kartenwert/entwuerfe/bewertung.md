@@ -108,7 +108,7 @@ Vermieden:
 - Fortschrittsring als Hauptelement → eigene Diagramme: Wertband (Spanne auf Skala), Fächer-Streifen (Füllstand der letzten Ordnerseite), Seltenheit als 5 Felder
 - Verläufe, Glas, Lila/Blau-Pastell → keine; die Strichcode-Kante ist ein hartes Streifenmuster, kein Farbverlauf
 - Emoji, Funkel-/KI-Symbole → eigene Strich-Symbole (Etikett, Ordner-Stapel, Sucher, Wertsäulen, Ecken prüfen)
-- nur Systemschrift ohne Rangordnung → Sofia Sans Extra Condensed 800 in Großbuchstaben (Titel, Zahlen) + Sofia Sans; 4 Stufen: Zahl 36–42, Titel 30, Text 14–16, Etikett-Kleinschrift 11–12 gesperrt
+- nur Systemschrift ohne Rangordnung → Encode Sans Condensed 800 in Großbuchstaben (Titel, Zahlen) + Encode Sans; 4 Stufen: Zahl 36–42, Titel 30, Text 14–16, Etikett-Kleinschrift 11–12 gesperrt
 - überall Titel + grauer Untertitel / gleiche Abstände → ungleiche Gewichtung (Sucher-Feld 186 px hoch, Zweitweg klein daneben)
 - zentrierte Leer-Zustände mit Symbol, Satz und Knopf → in den Entwürfen nicht verwendet; Leer-Zustand im Bau: Etikett zeigt „noch leer“ + Sucher
 - Creme mit Grün/Rost → acrylgrau, Schwarz, Signalrot

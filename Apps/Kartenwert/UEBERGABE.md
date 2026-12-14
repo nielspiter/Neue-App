@@ -1,4 +1,22 @@
-# Kartenwert – Übergabe (Stand 14.12.2026 16:20 Wien: **Konto 2 übernimmt** bis Mi 16.12. 9:00 Wien)
+# Kartenwert – Übergabe (Stand 14.12.2026 ca. 17:50 Wien, Konto 2 Teil 3, Übernahme bis Mi 16.12. 9:00 Wien)
+
+**Teil 3 (Konto 2), Stand jetzt:**
+- TestFlight-Lauf 49312954999 **grün** (Testversion hochgeladen).
+- SOLL-Nachträge 16:30–18:15 umgesetzt im Entwurf: `entwuerfe/kartenwert-entwuerfe.json` (5 eigene Grundstile, 7 Bildschirme × 5 Varianten inkl.
+  Marktführer-Nachzeichnung), Erzeuger `entwuerfe/gen_stile.py`, Bilder `entwuerfe/bilder/` (Platz 1 + Marktführer, farbig + grau),
+  `bewertung.md`, `abstimmung.md`, `theme-empfehlung.md`, `stilregister-zeilen.md`. **Empfehlung: Grading-Etikett** (Signalrot #C8102E auf Acrylgrau
+  #E6E9ED, **Encode Sans / Encode Sans Condensed** – Sofia Sans war inzwischen von Satzbuch belegt, deshalb gewechselt). Stilregister + Frage
+  `koordination/projektseite/fragen/kartenwert-entwuerfe.json` auf cznay1 eingetragen. `SOLL.md` Punkt 9 „Kein KI-Look“.
+- Blinde Gegenprobe (Claude-Unter-Agent): Platz 1 je Bildschirm bestätigt, „klar andere App“, „Agentur statt KI-Standard“ (abstimmung.md).
+- **Astra Runde 1** beantragt: Zeilen `frage-design-kartenwert-1a/1b/1c` (Bewertung, blind) und `frage-design-kartenwert-entwurf-1` (Astra entwirft
+  selbst, Nachtrag 18:35) in `docs/qualitaet/gegenlesen/anfrage.txt` (cznay1). Die Warteschlange hat > 8 aktive Zeilen; das Skript nimmt je Lauf die
+  ersten 8 und markiert nichts selbst. Ich habe Zeilen mit vorhandenem Bericht als „# erledigt“ markiert. **Nächste Runde:** prüfen, ob
+  `docs/qualitaet/gegenlesen/frage-design-kartenwert-*.md` da sind; sonst erledigte Zeilen davor markieren und Lauf per
+  `gh api -X POST repos/nielspiter/neue-app/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1` starten (nur wenn kein Lauf
+  wartet/läuft). Danach: Astra-HTML rendern nach `entwuerfe/astra/`, alle Entwürfe blind gemeinsam bewerten (bis 3 Runden), Ergebnis in abstimmung.md.
+- **Umbau der App auf Grading-Etikett** (Style.swift, Encode-Schriften, Start/Ausgabe/Ergebnis/Sammlung/Profil nach Platz 1) lief bei Übergabe in einem
+  Helfer; Stand siehe Verlauf unten. Danach: Prüflauf (CI) auf GitHub, neue TestFlight-Version.
+- Kosten Astra: 4 Aufrufe, geschätzt 1–2 $ (Rahmen 60 $ gesamt, `docs/qualitaet/kosten.md`).
 
 **Konto 2 (ab 14.12. 16:20 Wien, Startauftrag `koordination/start-konto2/kartenwert.md` auf cznay1):** Übernahme gemeldet. Nächste Arbeit in
 dieser Reihenfolge (aus `koordination/auftraege.md` 15:40–18:25 und Startauftrag Nr. 3): (a) SOLL.md-Nachträge 16:30–18:15 umsetzen –
