@@ -1,0 +1,889 @@
+{
+ "id": "wandklar-entwuerfe",
+ "projekt": "wandklar",
+ "art": "entscheidung",
+ "frage": "Wandklar: 5 eigene Grundstile und je Bildschirm 5 Varianten (eine zeigt, wie es der Marktführer Mold Finder AI macht). Platz 1 nach fester Bewertung: Grundstil „Kreidekreis“ und je Bildschirm die markierte Empfehlung. Möchten Sie etwas anders?",
+ "warum": "Neu nach Ihren Vorgaben vom 14.12. (16:30–18:15): eigene Stilwelten mit eigener Schrift und Form, klarer Abstand zum Marktführer in Aussehen und Aufbau, kein KI-Standard-Aussehen. Die bisher gebaute Startseite glich dem Marktführer (ein Satz, zwei Knöpfe) und wird ersetzt. Gebaut wird mit Platz 1; alle anderen Entwürfe bleiben erhalten.",
+ "stile": [
+  {
+   "name": "Kreidekreis",
+   "marke": "empfehlung",
+   "inspiration": "Handwerker und Gutachter umkreisen einen Fleck mit Markierkreide und schreiben das Datum daneben.",
+   "text": "Übernommen: das Markieren und Datieren, genau das tut Wandklar (Stelle merken, beobachten, vergleichen). Eigen: kühles Putzgrau statt Creme, blaue Markierkreide als Akzent, gelbe Kreide nur für die Markierung von Stellen, eckige Flächen ohne Schatten, Haarlinien statt Karten, Datumsstempel in Schreibmaschinenschrift. Schriften Bricolage Grotesque (Titel, kräftig, leicht eigenwillig) und Atkinson Hyperlegible (für schlechte Sicht entworfen, Kriterium B). Kein Grün/Rost/Petrol, keine runden Karten.",
+   "form": "0–2 px Ecken, 1,5 px Haarlinien, handgezogene Kreidekreise um Fotos, gedrehte Stempel, große Zahl als Kopf",
+   "vars": {
+    "--bg": "#ECEEEC",
+    "--fg": "#17191A",
+    "--mute": "#5D6466",
+    "--ac": "#3346E0",
+    "--onac": "#FFFFFF",
+    "--ac2": "#F2C230",
+    "--card": "#F7F8F7",
+    "--line": "#BFC5C4",
+    "--radius": "2px",
+    "--stroke": "1.5px",
+    "--font": "'Atkinson Hyperlegible',sans-serif",
+    "--font-head": "'Bricolage Grotesque',sans-serif",
+    "--mono": "'IBM Plex Mono',monospace",
+    "--ok": "#2E7D4F",
+    "--warn": "#C25E00",
+    "--bad": "#B3261E",
+    "--wall": "#CFCBC3",
+    "--mold": "#3B3A32"
+   },
+   "fonts": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;700;800&family=Atkinson+Hyperlegible:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500;700;800&display=swap\">",
+   "hauptfarbe": "#3346E0",
+   "hintergrund": "#ECEEEC",
+   "schrift": "Bricolage Grotesque / Atkinson Hyperlegible"
+  },
+  {
+   "name": "Feuchtemesser",
+   "marke": "",
+   "inspiration": "Digitales Feuchte-Messgerät vom Bau: graugrünes Flüssigkristall-Feld, Siebensegment-Ziffern, orangenes Gehäuse.",
+   "text": "Übernommen: die Anzeige wie ein Messgerät, große Ziffern, Knopf-Leisten. Eigen: keine Geräte-Nachbildung, nur Farb- und Zahlengefühl; Orange als einzige Signalfarbe. Schriften Tomorrow (technisch, schmal) und IBM Plex Sans.",
+   "form": "eckige Felder mit 4 px Ecken, eingelassene Anzeigen, Segment-Ziffern, dicke Gehäusekanten",
+   "vars": {
+    "--bg": "#DCE3D3",
+    "--fg": "#17231A",
+    "--mute": "#4E5E50",
+    "--ac": "#FF6A1A",
+    "--onac": "#1A0E05",
+    "--ac2": "#17231A",
+    "--card": "#C9D3BF",
+    "--line": "#93A08C",
+    "--radius": "4px",
+    "--stroke": "2px",
+    "--font": "'IBM Plex Sans',sans-serif",
+    "--font-head": "'Tomorrow',sans-serif",
+    "--mono": "'IBM Plex Mono',monospace",
+    "--ok": "#2F6B3A",
+    "--warn": "#B84A00",
+    "--bad": "#A01F1F",
+    "--wall": "#CFCBC3",
+    "--mold": "#3B3A32"
+   },
+   "fonts": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Tomorrow:wght@400;500;700;800&family=IBM+Plex+Sans:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500;700;800&display=swap\">",
+   "hauptfarbe": "#FF6A1A",
+   "hintergrund": "#DCE3D3",
+   "schrift": "Tomorrow / IBM Plex Sans"
+  },
+  {
+   "name": "Lichtpause",
+   "marke": "",
+   "inspiration": "Alte Baupläne als Lichtpause: tiefblaues Papier, weiße Linien, Maßketten und Bemaßungspfeile.",
+   "text": "Übernommen: Maßketten, Raster und Beschriftung wie im Bauplan, Stellen als Bemaßung. Eigen: dunkler Grund für abends, Gelb nur für Gefahr. Schriften Archivo Narrow (Plan-Beschriftung) und Archivo.",
+   "form": "0 px Ecken, Raster im Hintergrund, Maßpfeile, nur Linien und Konturen, keine Flächen",
+   "vars": {
+    "--bg": "#14306E",
+    "--fg": "#F4F7FF",
+    "--mute": "#A9B8DC",
+    "--ac": "#F4F7FF",
+    "--onac": "#14306E",
+    "--ac2": "#FFD23F",
+    "--card": "#1B3A80",
+    "--line": "#5671B0",
+    "--radius": "0px",
+    "--stroke": "1px",
+    "--font": "'Archivo',sans-serif",
+    "--font-head": "'Archivo Narrow',sans-serif",
+    "--mono": "'Martian Mono',monospace",
+    "--ok": "#7EE2A8",
+    "--warn": "#FFD23F",
+    "--bad": "#FF7A6B",
+    "--wall": "#CFCBC3",
+    "--mold": "#3B3A32"
+   },
+   "fonts": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;500;700;800&family=Archivo:wght@400;500;700;800&family=Martian+Mono:wght@400;500;700;800&display=swap\">",
+   "hauptfarbe": "#F4F7FF",
+   "hintergrund": "#14306E",
+   "schrift": "Archivo Narrow / Archivo"
+  },
+  {
+   "name": "Taupunkt",
+   "marke": "",
+   "inspiration": "Beschlagene Fensterscheibe am Morgen: dunkles Glas, Tropfen, kaltes Licht von draußen.",
+   "text": "Übernommen: Tropfen als Formsprache, Kälte der Scheibe. Eigen: Nachtansicht ohne Lila-Verlauf und ohne Glas-Effekt, Eisblau plus warmes Bernstein. Schriften Red Hat Display und Red Hat Text.",
+   "form": "große Rundungen nur an Knöpfen (Tropfen), sonst flache Linien, Punktraster wie Tröpfchen",
+   "vars": {
+    "--bg": "#0F1417",
+    "--fg": "#E6EEF0",
+    "--mute": "#8C9AA0",
+    "--ac": "#8BE0F2",
+    "--onac": "#06181D",
+    "--ac2": "#FFB547",
+    "--card": "#172025",
+    "--line": "#2A363C",
+    "--radius": "22px",
+    "--stroke": "1px",
+    "--font": "'Red Hat Text',sans-serif",
+    "--font-head": "'Red Hat Display',sans-serif",
+    "--mono": "'Red Hat Mono',monospace",
+    "--ok": "#7FD69A",
+    "--warn": "#FFB547",
+    "--bad": "#FF8A7A",
+    "--wall": "#CFCBC3",
+    "--mold": "#3B3A32"
+   },
+   "fonts": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;800&family=Red+Hat+Text:wght@400;500;700;800&family=Red+Hat+Mono:wght@400;500;700;800&display=swap\">",
+   "hauptfarbe": "#8BE0F2",
+   "hintergrund": "#0F1417",
+   "schrift": "Red Hat Display / Red Hat Text"
+  },
+  {
+   "name": "Fliesenfuge",
+   "marke": "",
+   "inspiration": "Weiß gefliestes Bad: 10er-Fliesenraster, graue Fugen, eine Silikonkartusche in Himbeerrot.",
+   "text": "Übernommen: das Fliesenraster als Ordnung, Fugen als Linien; das Bad ist der häufigste Ort für Schimmel. Eigen: Himbeerrot als einziger Akzent, quadratische Felder. Schriften Schibsted Grotesk und Azeret Mono.",
+   "form": "quadratisches Raster, 0 px Ecken, Fugenlinien 2 px, Felder in Fliesengröße",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--fg": "#0E2A33",
+    "--mute": "#5B6D73",
+    "--ac": "#C2185B",
+    "--onac": "#FFFFFF",
+    "--ac2": "#0E2A33",
+    "--card": "#F2F4F5",
+    "--line": "#D3DADD",
+    "--radius": "0px",
+    "--stroke": "2px",
+    "--font": "'Schibsted Grotesk',sans-serif",
+    "--font-head": "'Schibsted Grotesk',sans-serif",
+    "--mono": "'Azeret Mono',monospace",
+    "--ok": "#2E7D4F",
+    "--warn": "#B85C00",
+    "--bad": "#B3261E",
+    "--wall": "#CFCBC3",
+    "--mold": "#3B3A32"
+   },
+   "fonts": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Azeret+Mono:wght@400;500;700;800&display=swap\">",
+   "hauptfarbe": "#C2185B",
+   "hintergrund": "#FFFFFF",
+   "schrift": "Schibsted Grotesk / Azeret Mono"
+  }
+ ],
+ "bildschirme": [
+  {
+   "titel": "Start",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Mold Finder AI)",
+     "text": "Ein Satz in der Mitte, zwei große runde Knöpfe, Menüleiste mit drei Symbolen. Nur zum Vergleich, wird nie gebaut.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\" style=\"padding-top:14px\"><div class=\"h2\" style=\"text-align:center\">Prüfen</div><p style=\"text-align:center;margin:150px 20px 34px;font-size:19px\">Mach ein Foto der verdächtigen Stelle oder wähle eines aus deinen Fotos.</p><div class=\"btn\" style=\"border-radius:16px;margin-bottom:12px\">Foto aufnehmen</div><div class=\"btn\" style=\"border-radius:16px;margin-bottom:16px\">Aus Fotos wählen</div><p class=\"mu sm\" style=\"text-align:center\">Aus Zwischenablage einfügen</p></div><div class=\"tb\"><span class=\"on\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Prüfen</span><span class=\"\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Verlauf</span><span class=\"\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Einstellungen</span></div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Wandliste mit Kreidekreis",
+     "text": "Große Zahl „1 Stelle wächst“ oben, darunter alle markierten Stellen mit Kreidekreis-Foto, Stempel und gemessener Größe, dann die Kontroll-Leiste der nächsten 14 Tage. Der Fotoknopf sitzt in der Menüleiste („Markieren“). Anders als der Marktführer: Startseite zeigt den Zustand der Wohnung statt einer leeren Aufforderung.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\" style=\"padding-top:6px\"><div class=\"lab\">Wohnung · 3 Stellen · 14. Dez.</div><div class=\"row\" style=\"align-items:flex-end;margin:10px 0 4px\"><div class=\"big ac\">1</div><div class=\"h1\" style=\"padding-bottom:4px\">Stelle<br>wächst.</div></div><p class=\"sm\" style=\"margin-bottom:12px\">Bad, Fensterlaibung: heute Kontrollfoto machen.</p><div class=\"hr\"></div><div class=\"row\" style=\"padding:14px 0;border-bottom:var(--stroke) solid var(--line)\"><div class=\"photo\" style=\"width:64px;height:64px;border-radius:var(--radius);flex:none;overflow:visible\"><svg width=\"76\" height=\"76\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" style=\"position:absolute;left:-6px;top:-6px;overflow:visible\"><path d=\"M50 6 C78 5 95 24 94 50 C93 77 74 95 47 94 C22 93 5 74 7 48 C9 25 27 9 55 8\" fill=\"none\" style=\"stroke:var(--ac2)\" stroke-width=\"4\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/></svg></div><div style=\"flex:1;margin-left:6px\"><div style=\"font:700 17px var(--font-head)\">Bad</div><div class=\"mu sm\">Fensterlaibung</div><div class=\"wa\" style=\"margin-top:6px\"><span class=\"stamp\">Bald handeln</span></div></div><div style=\"text-align:right\"><div class=\"mono\" style=\"font-size:15px;font-weight:600\">17 cm</div><div class=\"mu sm mono\">+3 cm</div></div></div><div class=\"row\" style=\"padding:14px 0;border-bottom:var(--stroke) solid var(--line)\"><div class=\"photo\" style=\"width:64px;height:64px;border-radius:var(--radius);flex:none;overflow:visible\"><svg width=\"76\" height=\"76\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" style=\"position:absolute;left:-6px;top:-6px;overflow:visible\"><path d=\"M50 6 C78 5 95 24 94 50 C93 77 74 95 47 94 C22 93 5 74 7 48 C9 25 27 9 55 8\" fill=\"none\" style=\"stroke:var(--ac2)\" stroke-width=\"4\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/></svg></div><div style=\"flex:1;margin-left:6px\"><div style=\"font:700 17px var(--font-head)\">Schlafzimmer</div><div class=\"mu sm\">Außenwandecke</div><div class=\"ok\" style=\"margin-top:6px\"><span class=\"stamp\">Beobachten</span></div></div><div style=\"text-align:right\"><div class=\"mono\" style=\"font-size:15px;font-weight:600\">9 cm</div><div class=\"mu sm mono\">gleich</div></div></div><div class=\"row\" style=\"padding:14px 0;border-bottom:var(--stroke) solid var(--line)\"><div class=\"photo\" style=\"width:64px;height:64px;border-radius:var(--radius);flex:none;overflow:visible\"><svg width=\"76\" height=\"76\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" style=\"position:absolute;left:-6px;top:-6px;overflow:visible\"><path d=\"M50 6 C78 5 95 24 94 50 C93 77 74 95 47 94 C22 93 5 74 7 48 C9 25 27 9 55 8\" fill=\"none\" style=\"stroke:var(--ac2)\" stroke-width=\"4\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/></svg></div><div style=\"flex:1;margin-left:6px\"><div style=\"font:700 17px var(--font-head)\">Keller</div><div class=\"mu sm\">Hinter dem Regal</div><div class=\"ba\" style=\"margin-top:6px\"><span class=\"stamp\">Fachleute nötig</span></div></div><div style=\"text-align:right\"><div class=\"mono\" style=\"font-size:15px;font-weight:600\">48 cm</div><div class=\"mu sm mono\">+11 cm</div></div></div><div class=\"lab\" style=\"margin:14px 0 6px\">Kontrollfotos · nächste 14 Tage</div><div style=\"display:flex;align-items:flex-end\"><i style=\"flex:1;height:26px;margin-right:3px;background:var(--ac)\"></i><i style=\"flex:1;height:12px;margin-right:3px;background:var(--line)\"></i><i style=\"flex:1;height:12px;margin-right:3px;background:var(--line)\"></i><i style=\"flex:1;height:12px;margin-right:3px;background:var(--line)\"></i><i style=\"flex:1;height:12px;margin-right:3px;background:var(--line)\"></i><i style=\"flex:1;height:12px;margin-right:3px;background:var(--line)\"></i><i style=\"flex:1;height:12px;margin-right:3px;background:var(--ac)\"></i><i style=\"flex:1;height:12px;margin-right:3px;background:var(--line)\"></i><i style=\"flex:1;height:12px;margin-right:3px;background:var(--line)\"></i><i style=\"flex:1;height:12px;margin-right:3px;background:var(--ac)\"></i><i style=\"flex:1;height:12px;margin-right:3px;background:var(--line)\"></i><i style=\"flex:1;height:12px;margin-right:3px;background:var(--line)\"></i><i style=\"flex:1;height:12px;margin-right:3px;background:var(--line)\"></i><i style=\"flex:1;height:12px;margin-right:3px;background:var(--line)\"></i></div><div class=\"row mono sm mu\" style=\"justify-content:space-between;margin-top:4px\"><span>heute</span><span>20.</span><span>23.</span><span>27.</span></div><p class=\"sm\" style=\"margin-top:14px\"><u>Foto aus der Mediathek prüfen</u></p></div><div class=\"tb\"><span class=\"on\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 5,
+       "C": 5,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 4.8
+      }
+     },
+     "abstand": {
+      "sichtbar": {
+       "Farbwelt": "anders (Putzgrau + Markierblau/Kreidegelb statt Weiß + Standardblau)",
+       "Schrift": "anders (Bricolage Grotesque / Atkinson Hyperlegible / Plex Mono statt Systemschrift)",
+       "Formen": "anders (eckig, Haarlinien, Kreidekreis, Stempel statt runder Karten)",
+       "Symbole": "anders (Wörter und Stempel statt Kreis-Symbole)",
+       "Startanordnung": "anders (Zustand der Wohnung mit großer Zahl statt Satz + zwei Knöpfe)",
+       "Wortwahl": "anders (Markieren, Stelle, Bald handeln, Könnte auch sein statt Schimmel erkannt / Analysiere)"
+      },
+      "aufbau": {
+       "a": "anders: Stellenliste mit Zustand statt Aufforderung",
+       "b": "anders: Zustand oben, Aktion in der Leiste",
+       "c": "anders: Kontroll-Leiste (14 Tage)",
+       "d": "anders: Kamera als Markier-Block in der Leiste statt zwei Knöpfe Mitte",
+       "e": "anders: drei Stellen mit Größe auf einen Blick",
+       "f": "anders: Start und Verlauf zusammengefasst"
+      },
+      "aufbau_anders": 6,
+      "sichtbar_anders": 6,
+      "markenzeichen": [
+       "Kreidekreis um jedes Foto einer Stelle (zeigt: markiert und beobachtet)",
+       "Kontroll-Leiste der nächsten 14 Tage auf dem Start (wann welches Kontrollfoto fällig ist)",
+       "Wachstumsmaß in Zentimetern je Stelle (statt Prozent-Sicherheit)"
+      ],
+      "gegenprobe": "ausstehend (Claude-Unter-Agent blind, dann Astra)"
+     }
+    },
+    {
+     "name": "Grundriss",
+     "text": "Die Wohnung als einfacher Grundriss, Stellen als Punkte im Raum. Sehr eigen, aber Grundriss anlegen kostet Zeit.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Grundriss</div><div class=\"h1\" style=\"margin:6px 0 14px\">Wo ist es feucht?</div><div style=\"position:relative;height:420px\"><div style=\"position:absolute;left:0px;top:0px;width:150px;height:150px;border:var(--stroke) solid var(--fg);padding:6px\"><span class=\"lab\" style=\"color:var(--fg)\">Bad</span><i class=\"wa\" style=\"position:absolute;right:12px;bottom:12px;width:18px;height:18px;border-radius:50%;background:currentColor;box-shadow:0 0 0 5px var(--ac2)\"></i></div><div style=\"position:absolute;left:156px;top:0px;width:190px;height:110px;border:var(--stroke) solid var(--fg);padding:6px\"><span class=\"lab\" style=\"color:var(--fg)\">Küche</span></div><div style=\"position:absolute;left:0px;top:156px;width:200px;height:170px;border:var(--stroke) solid var(--fg);padding:6px\"><span class=\"lab\" style=\"color:var(--fg)\">Schlafzimmer</span><i class=\"ok\" style=\"position:absolute;right:12px;bottom:12px;width:18px;height:18px;border-radius:50%;background:currentColor;box-shadow:0 0 0 5px var(--ac2)\"></i></div><div style=\"position:absolute;left:206px;top:116px;width:140px;height:90px;border:var(--stroke) solid var(--fg);padding:6px\"><span class=\"lab\" style=\"color:var(--fg)\">Flur</span></div><div style=\"position:absolute;left:206px;top:212px;width:140px;height:200px;border:var(--stroke) solid var(--fg);padding:6px\"><span class=\"lab\" style=\"color:var(--fg)\">Wohnzimmer</span></div><div style=\"position:absolute;left:0px;top:332px;width:200px;height:80px;border:var(--stroke) solid var(--fg);padding:6px\"><span class=\"lab\" style=\"color:var(--fg)\">Keller</span><i class=\"ba\" style=\"position:absolute;right:12px;bottom:12px;width:18px;height:18px;border-radius:50%;background:currentColor;box-shadow:0 0 0 5px var(--ac2)\"></i></div></div><div class=\"btn\" style=\"margin-top:14px\">Raum antippen und fotografieren</div></div><div class=\"tb\"><span class=\"on\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 4,
+       "D": 2,
+       "E": 5,
+       "F": 2,
+       "summe": 3.55
+      }
+     }
+    },
+    {
+     "name": "Erst der Raum",
+     "text": "Eine Frage zuerst: in welchem Raum? Dann Kamera. Gibt der Einschätzung Zusammenhang, ein Tipp mehr.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\" style=\"margin-top:20px\">Neue Stelle</div><div class=\"h1\" style=\"font-size:40px;margin:8px 0 22px\">Wo ist<br>der Fleck?</div><div class=\"btn2\" style=\"margin-bottom:8px;text-align:left\">Bad oder Dusche</div><div class=\"btn2\" style=\"margin-bottom:8px;text-align:left\">Schlafzimmer</div><div class=\"btn2\" style=\"margin-bottom:8px;text-align:left\">Küche</div><div class=\"btn2\" style=\"margin-bottom:8px;text-align:left\">Keller</div><div class=\"btn2\" style=\"margin-bottom:8px;text-align:left\">Anderer Raum</div><p class=\"mu sm\" style=\"margin-top:14px\">Danach Kamera. Der Raum hilft bei der Einschätzung (z. B. Bad = oft Feuchte vom Duschen).</p></div><div class=\"tb\"><span class=\"on\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 5,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 4.1
+      }
+     }
+    },
+    {
+     "name": "Tagebuch der Wohnung",
+     "text": "Zeilen wie ein Protokoll mit Uhrzeit: Fotos, Lüften, Beobachtungen. Ruhig, aber der Zustand ist schwerer zu erfassen.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Tagebuch der Wohnung</div><div class=\"h1\" style=\"margin:6px 0 4px\">Heute</div><p class=\"sm\" style=\"margin-bottom:12px\">Nächster Schritt: Bad fotografieren, mittags lüften.</p><div class=\"row mono sm\" style=\"padding:9px 0;border-bottom:1px dashed var(--line)\"><span class=\"mu\" style=\"width:62px\">08:10</span><span>Bad gelüftet, 10 Min.</span></div><div class=\"row mono sm\" style=\"padding:9px 0;border-bottom:1px dashed var(--line)\"><span class=\"mu\" style=\"width:62px\">07:55</span><span>Fenster Schlafzimmer beschlagen</span></div><div class=\"row mono sm\" style=\"padding:9px 0;border-bottom:1px dashed var(--line)\"><span class=\"mu\" style=\"width:62px\">13.12.</span><span>Keller: Foto, +11 cm</span></div><div class=\"row mono sm\" style=\"padding:9px 0;border-bottom:1px dashed var(--line)\"><span class=\"mu\" style=\"width:62px\">12.12.</span><span>Bad: Foto, +3 cm</span></div><div class=\"row mono sm\" style=\"padding:9px 0;border-bottom:1px dashed var(--line)\"><span class=\"mu\" style=\"width:62px\">10.12.</span><span>Schlafzimmer: Foto, gleich</span></div><div class=\"btn\" style=\"margin-top:20px\">Eintrag oder Foto</div></div><div class=\"tb\"><span class=\"on\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 4,
+       "D": 2,
+       "E": 4,
+       "F": 4,
+       "summe": 3.55
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titel": "Kernablauf (Prüfen)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Mold Finder AI)",
+     "text": "Foto oben mit runden Ecken, Drehkreis und Balken „Analysiere“. Nur zum Vergleich.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\" style=\"padding-top:20px\"><div class=\"photo\" style=\"height:330px;border-radius:18px\"></div><div style=\"width:54px;height:54px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--ac);margin:46px auto 18px\"></div><p class=\"h2\" style=\"text-align:center\">Analysiere …</p><div style=\"height:8px;border-radius:4px;background:var(--line);margin:22px 30px\"><div style=\"width:62%;height:8px;border-radius:4px;background:var(--ac)\"></div></div></div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Prüfprotokoll mit Kreidekreis",
+     "text": "Foto randlos, die gefundene Stelle wird mit Kreide umkreist; darunter füllt sich ein Protokoll Zeile für Zeile (was schon erkannt ist). Kein Drehkreis, keine Prozent: man sieht, was die Auswertung tut.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"photo\" style=\"height:400px;overflow:visible\"><div style=\"position:absolute;left:110px;top:120px;width:170px;height:150px\"><svg width=\"170\" height=\"150\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" style=\"position:absolute;left:0px;top:0px;overflow:visible\"><path d=\"M50 6 C78 5 95 24 94 50 C93 77 74 95 47 94 C22 93 5 74 7 48 C9 25 27 9 55 8\" fill=\"none\" style=\"stroke:var(--ac2)\" stroke-width=\"4\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/></svg></div><span class=\"lab\" style=\"position:absolute;left:22px;bottom:14px;color:var(--fg);background:var(--bg);padding:3px 6px\">Bad · Fensterlaibung · 14.12. 09:41</span></div><div class=\"pd\" style=\"padding-top:16px\"><div class=\"lab\">Prüfprotokoll</div><div class=\"row \" style=\"padding:9px 0;border-bottom:1px solid var(--line)\"><b class=\"mono\" style=\"width:20px\">✓</b><span>Fläche gefunden: etwa 12 × 8 cm</span></div><div class=\"row \" style=\"padding:9px 0;border-bottom:1px solid var(--line)\"><b class=\"mono\" style=\"width:20px\">✓</b><span>Untergrund: Putz an der Fensterlaibung</span></div><div class=\"row ac\" style=\"padding:9px 0;border-bottom:1px solid var(--line)\"><b class=\"mono\" style=\"width:20px\">…</b><span>Farbe, Rand und Muster werden verglichen</span></div><div class=\"row mu\" style=\"padding:9px 0;border-bottom:1px solid var(--line)\"><b class=\"mono\" style=\"width:20px\">□</b><span>Zweite mögliche Erklärung prüfen</span></div><div class=\"row mu\" style=\"padding:9px 0;border-bottom:1px solid var(--line)\"><b class=\"mono\" style=\"width:20px\">□</b><span>Was heute zu tun ist</span></div><p class=\"mu sm\" style=\"margin-top:12px\">Das Foto geht nur zur Auswertung weg und wird nicht gespeichert.</p></div></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 4.6
+      }
+     },
+     "abstand": {
+      "sichtbar": {
+       "Farbwelt": "anders (Putzgrau + Markierblau/Kreidegelb statt Weiß + Standardblau)",
+       "Schrift": "anders (Bricolage Grotesque / Atkinson Hyperlegible / Plex Mono statt Systemschrift)",
+       "Formen": "anders (eckig, Haarlinien, Kreidekreis, Stempel statt runder Karten)",
+       "Symbole": "anders (Wörter und Stempel statt Kreis-Symbole)",
+       "Startanordnung": "anders (Zustand der Wohnung mit großer Zahl statt Satz + zwei Knöpfe)",
+       "Wortwahl": "anders (Markieren, Stelle, Bald handeln, Könnte auch sein statt Schimmel erkannt / Analysiere)"
+      },
+      "aufbau": {
+       "a": "anders: Protokoll statt Drehkreis",
+       "b": "anders: Foto randlos, Protokoll unten",
+       "c": "anders: Zeilen statt Fortschrittsbalken",
+       "d": "gleich: kein Knopf",
+       "e": "anders: Zwischenergebnisse sichtbar",
+       "f": "gleich: ein Bildschirm"
+      },
+      "aufbau_anders": 4,
+      "sichtbar_anders": 6,
+      "markenzeichen": [],
+      "gegenprobe": "ausstehend (Claude-Unter-Agent blind, dann Astra)"
+     }
+    },
+    {
+     "name": "Maßband",
+     "text": "Vor der Auswertung: Vergleichsgegenstand für die Größe. Genauer, aber ein Schritt mehr.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Messen</div><div class=\"h1\" style=\"margin:4px 0 12px\">Leg etwas Bekanntes daneben.</div><div class=\"photo\" style=\"height:340px;overflow:visible\"><div style=\"position:absolute;left:20px;bottom:24px;width:340px;height:16px\"><i style=\"position:absolute;left:0px;top:0;width:1px;height:14px;background:var(--fg)\"></i><i style=\"position:absolute;left:13px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:26px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:39px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:52px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:65px;top:0;width:1px;height:14px;background:var(--fg)\"></i><i style=\"position:absolute;left:78px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:91px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:104px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:117px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:130px;top:0;width:1px;height:14px;background:var(--fg)\"></i><i style=\"position:absolute;left:143px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:156px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:169px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:182px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:195px;top:0;width:1px;height:14px;background:var(--fg)\"></i><i style=\"position:absolute;left:208px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:221px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:234px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:247px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:260px;top:0;width:1px;height:14px;background:var(--fg)\"></i><i style=\"position:absolute;left:273px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:286px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:299px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:312px;top:0;width:1px;height:7px;background:var(--fg)\"></i><i style=\"position:absolute;left:325px;top:0;width:1px;height:14px;background:var(--fg)\"></i><i style=\"position:absolute;left:338px;top:0;width:1px;height:7px;background:var(--fg)\"></i></div></div><p class=\"sm\" style=\"margin:12px 0\">Eine Münze oder Karte im Bild macht die Größe genauer. Ohne geht es auch.</p><div class=\"btn\">Ohne Vergleich weiter</div></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 3,
+       "summe": 3.55
+      }
+     }
+    },
+    {
+     "name": "Nah und weit",
+     "text": "Zwei Fotos (nah und Umgebung). Bessere Einschätzung, ein Foto mehr.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Zwei Fotos</div><div class=\"h1\" style=\"margin:4px 0 14px\">Nah und weit.</div><div class=\"row\" style=\"align-items:stretch\"><div style=\"flex:1\"><div class=\"photo\" style=\"height:250px\"></div><p class=\"lab\" style=\"margin-top:6px\">1 · nah ✓</p></div><div style=\"flex:1;border:var(--stroke) dashed var(--line);display:flex;align-items:center;justify-content:center;height:250px\"><span class=\"lab\">2 · weit</span></div></div><p class=\"sm\" style=\"margin:16px 0\">Das weite Foto zeigt Fenster und Ecke: Hilft, Kondenswasser von Schimmel zu unterscheiden.</p><div class=\"btn\">Weites Foto aufnehmen</div></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 3,
+       "summe": 3.55
+      }
+     }
+    },
+    {
+     "name": "Fragen während des Wartens",
+     "text": "Wartezeit wird für drei kurze Fragen genutzt (Geruch, Lüften, seit wann).",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"photo\" style=\"height:300px\"></div><div class=\"pd\" style=\"padding-top:18px\"><div class=\"lab ac\">Wird ausgewertet · Frage dazu</div><div class=\"h1\" style=\"margin:8px 0 18px\">Riecht es dort muffig?</div><div class=\"row\"><div class=\"btn\" style=\"flex:1\">Ja</div><div class=\"btn2\" style=\"flex:1\">Nein</div><div class=\"btn2\" style=\"flex:1\">Weiß nicht</div></div><p class=\"mu sm\" style=\"margin-top:16px\">Frage 1 von 3. Die Antworten fließen in die Einschätzung ein.</p></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 3.65
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titel": "Menüleiste",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Mold Finder AI)",
+     "text": "Drei Bereiche mit runden Symbolen über dem Wort: Prüfen, Verlauf, Einstellungen.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\" style=\"opacity:.35\"><div class=\"lab\">Wohnung · 3 Stellen</div><div class=\"h1\" style=\"margin:10px 0\">1 Stelle wächst.</div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div></div><div class=\"tb\"><span class=\"on\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Prüfen</span><span class=\"\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Verlauf</span><span class=\"\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Einstellungen</span></div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Wörter mit Markier-Block",
+     "text": "Vier Bereiche als kurze Wörter in Schreibmaschinenschrift, aktiv mit gelbem Kreidestrich; in der Mitte ein eckiger, erhöhter Block „+ Markieren“ für die Kamera. Keine Symbole, die man raten muss.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\" style=\"opacity:.35\"><div class=\"lab\">Wohnung · 3 Stellen</div><div class=\"h1\" style=\"margin:10px 0\">1 Stelle wächst.</div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div></div><div class=\"tb\"><span class=\"on\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 5,
+       "C": 4,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 4.45
+      }
+     },
+     "abstand": {
+      "sichtbar": {
+       "Farbwelt": "anders (Putzgrau + Markierblau/Kreidegelb statt Weiß + Standardblau)",
+       "Schrift": "anders (Bricolage Grotesque / Atkinson Hyperlegible / Plex Mono statt Systemschrift)",
+       "Formen": "anders (eckig, Haarlinien, Kreidekreis, Stempel statt runder Karten)",
+       "Symbole": "anders (Wörter und Stempel statt Kreis-Symbole)",
+       "Startanordnung": "anders (Zustand der Wohnung mit großer Zahl statt Satz + zwei Knöpfe)",
+       "Wortwahl": "anders (Markieren, Stelle, Bald handeln, Könnte auch sein statt Schimmel erkannt / Analysiere)"
+      },
+      "aufbau": {
+       "a": "anders: Wörter statt Symbole",
+       "b": "anders: 4 Bereiche + Mittelblock statt 3",
+       "c": "gleich: kein Diagramm",
+       "d": "anders: erhöhter eckiger Markier-Block",
+       "e": "anders: Lüften als eigener Bereich",
+       "f": "anders: Kamera immer erreichbar"
+      },
+      "aufbau_anders": 5,
+      "sichtbar_anders": 6,
+      "markenzeichen": [],
+      "gegenprobe": "ausstehend (Claude-Unter-Agent blind, dann Astra)"
+     }
+    },
+    {
+     "name": "Schwebende Leiste mit Plus rechts",
+     "text": "Eine schwebende Leiste, Plus rechts am Daumen. Modern, aber verdeckt Inhalt.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\" style=\"opacity:.35\"><div class=\"lab\">Wohnung · 3 Stellen</div><div class=\"h1\" style=\"margin:10px 0\">1 Stelle wächst.</div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div></div><div style=\"position:absolute;left:16px;right:16px;bottom:26px;display:flex;gap:10px;align-items:center\"><div style=\"flex:1;border:var(--stroke) solid var(--fg);border-radius:var(--radius);display:flex;justify-content:space-around;padding:14px 0;background:var(--bg)\"><span class=\"lab\" style=\"color:var(--fg)\">Prüfen</span><span class=\"lab\" style=\"color:var(--mute)\">Verlauf</span><span class=\"lab\" style=\"color:var(--mute)\">Lüften</span><span class=\"lab\" style=\"color:var(--mute)\">Profil</span></div><div class=\"btn\" style=\"width:62px;padding:15px 0\">+</div></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 3,
+       "F": 4,
+       "summe": 3.7
+      }
+     }
+    },
+    {
+     "name": "Reiter oben",
+     "text": "Bereiche als Reiter oben, Kamera-Knopf unten breit. Ungewohnt auf dem iPhone.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"row\" style=\"border:var(--stroke) solid var(--fg);margin-bottom:14px\"><span class=\"lab\" style=\"flex:1;text-align:center;padding:10px 0;background:var(--fg);color:var(--bg)\">Prüfen</span><span class=\"lab\" style=\"flex:1;text-align:center;padding:10px 0;\">Verlauf</span><span class=\"lab\" style=\"flex:1;text-align:center;padding:10px 0;\">Lüften</span><span class=\"lab\" style=\"flex:1;text-align:center;padding:10px 0;\">Profil</span></div></div><div class=\"pd\" style=\"opacity:.35\"><div class=\"lab\">Wohnung · 3 Stellen</div><div class=\"h1\" style=\"margin:10px 0\">1 Stelle wächst.</div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div></div><div class=\"btn\" style=\"position:absolute;left:22px;right:22px;bottom:34px\">+ Stelle markieren</div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 4,
+       "D": 2,
+       "E": 3,
+       "F": 4,
+       "summe": 3.35
+      }
+     }
+    },
+    {
+     "name": "Nur Symbole",
+     "text": "Fünf große Symbole ohne Wörter. Ruhig, aber schwerer verständlich.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\" style=\"opacity:.35\"><div class=\"lab\">Wohnung · 3 Stellen</div><div class=\"h1\" style=\"margin:10px 0\">1 Stelle wächst.</div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div><div class=\"hr\" style=\"height:84px\"></div></div><div class=\"tb\"><span><i class=\"ic\" style=\"width:34px;height:34px;border-color:var(--ac)\"></i></span><span><i class=\"ic\" style=\"width:34px;height:34px;\"></i></span><span><i class=\"ic\" style=\"width:34px;height:34px;\"></i></span><span><i class=\"ic\" style=\"width:34px;height:34px;\"></i></span><span><i class=\"ic\" style=\"width:34px;height:34px;\"></i></span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 2,
+       "C": 3,
+       "D": 3,
+       "E": 3,
+       "F": 5,
+       "summe": 3.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titel": "Verlauf",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Mold Finder AI)",
+     "text": "Liste aller Prüfungen als runde Karten mit Bild, „Schimmel erkannt“ und Datum.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"h2\" style=\"text-align:center;margin:6px 0 16px\">Verlauf</div><div class=\"row\" style=\"padding:12px;margin-bottom:10px;background:var(--card);border-radius:14px\"><div class=\"photo\" style=\"width:56px;height:56px;border-radius:var(--radius);flex:none;overflow:visible\"></div><div style=\"flex:1\"><b>Schimmel erkannt</b><div class=\"mu sm\">14. Dez. 2026, 09:41</div></div><span class=\"mu\">›</span></div><div class=\"row\" style=\"padding:12px;margin-bottom:10px;background:var(--card);border-radius:14px\"><div class=\"photo\" style=\"width:56px;height:56px;border-radius:var(--radius);flex:none;overflow:visible\"></div><div style=\"flex:1\"><b>Schimmel erkannt</b><div class=\"mu sm\">12. Dez. 2026, 18:02</div></div><span class=\"mu\">›</span></div><div class=\"row\" style=\"padding:12px;margin-bottom:10px;background:var(--card);border-radius:14px\"><div class=\"photo\" style=\"width:56px;height:56px;border-radius:var(--radius);flex:none;overflow:visible\"></div><div style=\"flex:1\"><b>Schimmel erkannt</b><div class=\"mu sm\">10. Dez. 2026, 08:15</div></div><span class=\"mu\">›</span></div><div class=\"row\" style=\"padding:12px;margin-bottom:10px;background:var(--card);border-radius:14px\"><div class=\"photo\" style=\"width:56px;height:56px;border-radius:var(--radius);flex:none;overflow:visible\"></div><div style=\"flex:1\"><b>Schimmel erkannt</b><div class=\"mu sm\">3. Dez. 2026, 20:30</div></div><span class=\"mu\">›</span></div></div><div class=\"tb\"><span class=\"\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Prüfen</span><span class=\"on\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Verlauf</span><span class=\"\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Einstellungen</span></div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Wachstumsmaß je Stelle",
+     "text": "Nach Stellen statt nach Prüfungen geordnet; je Stelle ein Filmstreifen der Kontrollfotos und darunter ein Maßbalken in Zentimetern: man sieht sofort, ob es wächst. Vergleich und PDF als zwei gleich große Knöpfe.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Verlauf · Wachstumsmaß je Stelle</div><div class=\"h1\" style=\"margin:6px 0 8px\">3 Stellen</div><div style=\"padding:12px 0;border-bottom:var(--stroke) solid var(--line)\"><div class=\"row\" style=\"justify-content:space-between;margin-bottom:8px\"><b style=\"font:700 16px var(--font-head)\">Bad · Fensterlaibung</b><span class=\"wa\"><span class=\"stamp\">Bald handeln</span></span></div><div style=\"display:flex;gap:6px\"><div style=\"flex:1\"><div class=\"photo\" style=\"height:52px;border-radius:var(--radius)\"></div><div style=\"height:6px;margin-top:6px;background:var(--line)\"><div class=\"wa\" style=\"height:6px;width:24%;background:currentColor\"></div></div><div class=\"mono\" style=\"font-size:11px;margin-top:3px\">12 cm · 1.12.</div></div><div style=\"flex:1\"><div class=\"photo\" style=\"height:52px;border-radius:var(--radius)\"></div><div style=\"height:6px;margin-top:6px;background:var(--line)\"><div class=\"wa\" style=\"height:6px;width:28%;background:currentColor\"></div></div><div class=\"mono\" style=\"font-size:11px;margin-top:3px\">14 cm · 6.12.</div></div><div style=\"flex:1\"><div class=\"photo\" style=\"height:52px;border-radius:var(--radius)\"></div><div style=\"height:6px;margin-top:6px;background:var(--line)\"><div class=\"wa\" style=\"height:6px;width:28%;background:currentColor\"></div></div><div class=\"mono\" style=\"font-size:11px;margin-top:3px\">14 cm · 10.12.</div></div><div style=\"flex:1\"><div class=\"photo\" style=\"height:52px;border-radius:var(--radius)\"></div><div style=\"height:6px;margin-top:6px;background:var(--line)\"><div class=\"wa\" style=\"height:6px;width:34%;background:currentColor\"></div></div><div class=\"mono\" style=\"font-size:11px;margin-top:3px\">17 cm · 14.12.</div></div></div></div><div style=\"padding:12px 0;border-bottom:var(--stroke) solid var(--line)\"><div class=\"row\" style=\"justify-content:space-between;margin-bottom:8px\"><b style=\"font:700 16px var(--font-head)\">Schlafzimmer · Außenwandecke</b><span class=\"ok\"><span class=\"stamp\">Beobachten</span></span></div><div style=\"display:flex;gap:6px\"><div style=\"flex:1\"><div class=\"photo\" style=\"height:52px;border-radius:var(--radius)\"></div><div style=\"height:6px;margin-top:6px;background:var(--line)\"><div class=\"ok\" style=\"height:6px;width:18%;background:currentColor\"></div></div><div class=\"mono\" style=\"font-size:11px;margin-top:3px\">9 cm · 28.11.</div></div><div style=\"flex:1\"><div class=\"photo\" style=\"height:52px;border-radius:var(--radius)\"></div><div style=\"height:6px;margin-top:6px;background:var(--line)\"><div class=\"ok\" style=\"height:6px;width:18%;background:currentColor\"></div></div><div class=\"mono\" style=\"font-size:11px;margin-top:3px\">9 cm · 5.12.</div></div><div style=\"flex:1\"><div class=\"photo\" style=\"height:52px;border-radius:var(--radius)\"></div><div style=\"height:6px;margin-top:6px;background:var(--line)\"><div class=\"ok\" style=\"height:6px;width:18%;background:currentColor\"></div></div><div class=\"mono\" style=\"font-size:11px;margin-top:3px\">9 cm · 12.12.</div></div></div></div><div style=\"padding:12px 0;border-bottom:var(--stroke) solid var(--line)\"><div class=\"row\" style=\"justify-content:space-between;margin-bottom:8px\"><b style=\"font:700 16px var(--font-head)\">Keller · Hinter dem Regal</b><span class=\"ba\"><span class=\"stamp\">Fachleute nötig</span></span></div><div style=\"display:flex;gap:6px\"><div style=\"flex:1\"><div class=\"photo\" style=\"height:52px;border-radius:var(--radius)\"></div><div style=\"height:6px;margin-top:6px;background:var(--line)\"><div class=\"ba\" style=\"height:6px;width:60%;background:currentColor\"></div></div><div class=\"mono\" style=\"font-size:11px;margin-top:3px\">30 cm · 20.11.</div></div><div style=\"flex:1\"><div class=\"photo\" style=\"height:52px;border-radius:var(--radius)\"></div><div style=\"height:6px;margin-top:6px;background:var(--line)\"><div class=\"ba\" style=\"height:6px;width:74%;background:currentColor\"></div></div><div class=\"mono\" style=\"font-size:11px;margin-top:3px\">37 cm · 1.12.</div></div><div style=\"flex:1\"><div class=\"photo\" style=\"height:52px;border-radius:var(--radius)\"></div><div style=\"height:6px;margin-top:6px;background:var(--line)\"><div class=\"ba\" style=\"height:6px;width:96%;background:currentColor\"></div></div><div class=\"mono\" style=\"font-size:11px;margin-top:3px\">48 cm · 13.12.</div></div></div></div><div class=\"row\" style=\"margin-top:14px\"><div class=\"btn2\" style=\"flex:1\">Früher ↔ heute</div><div class=\"btn2\" style=\"flex:1\">PDF für Vermieter</div></div></div><div class=\"tb\"><span class=\"\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"on\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 4.6
+      }
+     },
+     "abstand": {
+      "sichtbar": {
+       "Farbwelt": "anders (Putzgrau + Markierblau/Kreidegelb statt Weiß + Standardblau)",
+       "Schrift": "anders (Bricolage Grotesque / Atkinson Hyperlegible / Plex Mono statt Systemschrift)",
+       "Formen": "anders (eckig, Haarlinien, Kreidekreis, Stempel statt runder Karten)",
+       "Symbole": "anders (Wörter und Stempel statt Kreis-Symbole)",
+       "Startanordnung": "anders (Zustand der Wohnung mit großer Zahl statt Satz + zwei Knöpfe)",
+       "Wortwahl": "anders (Markieren, Stelle, Bald handeln, Könnte auch sein statt Schimmel erkannt / Analysiere)"
+      },
+      "aufbau": {
+       "a": "anders: nach Stellen statt nach Prüfungen",
+       "b": "anders: Raum-Gruppen",
+       "c": "anders: Maßbalken in cm",
+       "d": "anders: zwei Knöpfe unten (Vergleich, PDF)",
+       "e": "anders: Filmstreifen je Stelle",
+       "f": "anders: Vergleich im Verlauf statt eigener Bildschirm"
+      },
+      "aufbau_anders": 6,
+      "sichtbar_anders": 6,
+      "markenzeichen": [],
+      "gegenprobe": "ausstehend (Claude-Unter-Agent blind, dann Astra)"
+     }
+    },
+    {
+     "name": "Kalender",
+     "text": "Monatsansicht mit markierten Fototagen. Übersichtlich über Zeit, aber Größe fehlt.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Dezember 2026</div><div class=\"h1\" style=\"margin:6px 0 12px\">Kalender</div><div style=\"display:flex;flex-wrap:wrap\"><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;color:var(--ac);font-weight:700;text-decoration:underline\">1</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">2</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">3</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">4</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">5</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;color:var(--ac);font-weight:700;text-decoration:underline\">6</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">7</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">8</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">9</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;color:var(--ac);font-weight:700;text-decoration:underline\">10</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">11</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;color:var(--ac);font-weight:700;text-decoration:underline\">12</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;color:var(--ac);font-weight:700;text-decoration:underline\">13</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;color:var(--ac);font-weight:700;text-decoration:underline\">14</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">15</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">16</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">17</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">18</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">19</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">20</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">21</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">22</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">23</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">24</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">25</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">26</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">27</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">28</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">29</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">30</span><span class=\"mono\" style=\"width:14.28%;text-align:center;padding:9px 0;\">31</span></div><div class=\"hr\" style=\"margin:12px 0\"></div><p class=\"sm\">14.12.: Bad, 17 cm, Bald handeln</p></div><div class=\"tb\"><span class=\"\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"on\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 3,
+       "D": 3,
+       "E": 3,
+       "F": 4,
+       "summe": 3.3
+      }
+     }
+    },
+    {
+     "name": "Früher und heute groß",
+     "text": "Nur die dringendste Stelle als großer Vorher-heute-Vergleich.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Bad · Fensterlaibung</div><div class=\"h1\" style=\"margin:6px 0 12px\">Früher und heute</div><div class=\"row\"><div style=\"flex:1\"><div class=\"photo\" style=\"height:300px\"></div><p class=\"lab\" style=\"margin-top:6px\">1.12. · 12 cm</p></div><div style=\"flex:1\"><div class=\"photo\" style=\"height:300px;--mold:var(--fg)\"></div><p class=\"lab\" style=\"margin-top:6px\">14.12. · 17 cm</p></div></div><p class=\"h2 wa\" style=\"margin-top:14px\">+5 cm in 13 Tagen</p></div><div class=\"tb\"><span class=\"\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"on\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 5,
+       "C": 4,
+       "D": 3,
+       "E": 3,
+       "F": 5,
+       "summe": 3.75
+      }
+     }
+    },
+    {
+     "name": "Tabelle",
+     "text": "Alle Fotos als Tabelle mit Datum, Raum, Größe, Stufe. Dicht, gut für Vermieter.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Alle Fotos</div><div class=\"h1\" style=\"margin:6px 0 12px\">Tabelle</div><table class=\"mono sm\" style=\"width:100%;border-collapse:collapse\"><tr class=\"lab\"><td>Datum</td><td>Raum</td><td>cm</td><td>Stufe</td></tr><tr style=\"border-bottom:1px solid var(--line)\"><td style=\"padding:10px 0\">14.12.</td><td>Bad</td><td>17</td><td class=\"wa\">bald</td></tr><tr style=\"border-bottom:1px solid var(--line)\"><td style=\"padding:10px 0\">13.12.</td><td>Keller</td><td>48</td><td class=\"ba\">Fach</td></tr><tr style=\"border-bottom:1px solid var(--line)\"><td style=\"padding:10px 0\">12.12.</td><td>Schlafz.</td><td>9</td><td class=\"ok\">beob.</td></tr><tr style=\"border-bottom:1px solid var(--line)\"><td style=\"padding:10px 0\">10.12.</td><td>Bad</td><td>14</td><td class=\"wa\">bald</td></tr><tr style=\"border-bottom:1px solid var(--line)\"><td style=\"padding:10px 0\">1.12.</td><td>Keller</td><td>37</td><td class=\"ba\">Fach</td></tr></table></div><div class=\"tb\"><span class=\"\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"on\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 3,
+       "C": 4,
+       "D": 3,
+       "E": 3,
+       "F": 4,
+       "summe": 3.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titel": "Befund",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Mold Finder AI)",
+     "text": "Foto groß oben, Titel „Schimmel erkannt“, Prozent-Sicherheit, vier aufklappbare Karten.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"photo\" style=\"height:250px;border-radius:16px\"></div><div class=\"h1\" style=\"margin:14px 0 2px;font-size:26px\">Schimmel erkannt</div><p class=\"mu sm\">14. Dez. 2026 · Sicherheit 87 %</p><div style=\"height:12px\"></div><div class=\"row\" style=\"justify-content:space-between;padding:15px 14px;margin-bottom:8px;background:var(--card);border-radius:12px\"><b>Beschreibung</b><span>⌄</span></div><div class=\"row\" style=\"justify-content:space-between;padding:15px 14px;margin-bottom:8px;background:var(--card);border-radius:12px\"><b>Risiken</b><span>⌄</span></div><div class=\"row\" style=\"justify-content:space-between;padding:15px 14px;margin-bottom:8px;background:var(--card);border-radius:12px\"><b>Ursachen</b><span>⌄</span></div><div class=\"row\" style=\"justify-content:space-between;padding:15px 14px;margin-bottom:8px;background:var(--card);border-radius:12px\"><b>Empfehlungen</b><span>⌄</span></div></div><div class=\"tb\"><span class=\"on\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Prüfen</span><span class=\"\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Verlauf</span><span class=\"\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Einstellungen</span></div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Protokollblatt: Stufe und Schritte zuerst",
+     "text": "Oben ein Stempel mit der Stufe und Sicherheit in Worten, das Foto klein mit Kreidekreis und Maß daneben; dann drei nummerierte Schritte für heute, eine gestrichelte „Könnte auch sein“-Box (zweite Erklärung) und die Grenzen in einem Satz. Keine Prozent, keine Aufklapp-Karten.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"row\" style=\"justify-content:space-between;align-items:flex-start\"><div><div class=\"lab\">Bad · Fensterlaibung · 14.12.</div><div class=\"wa\" style=\"margin:12px 0 6px\"><span class=\"stamp\" style=\"font-size:17px;padding:6px 12px;border-width:3px\">Bald handeln</span></div><p class=\"sm\">Sicherheit der Einschätzung: <b>mittel</b></p></div><div style=\"position:relative;margin:8px 6px 0 0\"><div class=\"photo\" style=\"width:96px;height:96px;border-radius:var(--radius);flex:none;overflow:visible\"><svg width=\"108\" height=\"108\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" style=\"position:absolute;left:-6px;top:-6px;overflow:visible\"><path d=\"M50 6 C78 5 95 24 94 50 C93 77 74 95 47 94 C22 93 5 74 7 48 C9 25 27 9 55 8\" fill=\"none\" style=\"stroke:var(--ac2)\" stroke-width=\"4\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/></svg></div><p class=\"mono\" style=\"font-size:10.5px;margin-top:8px;text-align:center\">≈ 12 × 8 cm</p></div></div><div class=\"lab\" style=\"margin:16px 0 2px\">Heute tun</div><div class=\"row\" style=\"align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)\"><b style=\"font:800 26px/1 var(--font-head);width:28px\" class=\"ac\">1</b><span>Heute 3× 10 Min. stoßlüften, Heizung nicht unter 18 °C.</span></div><div class=\"row\" style=\"align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)\"><b style=\"font:800 26px/1 var(--font-head);width:28px\" class=\"ac\">2</b><span>Möbel 10 cm von der Außenwand abrücken.</span></div><div class=\"row\" style=\"align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)\"><b style=\"font:800 26px/1 var(--font-head);width:28px\" class=\"ac\">3</b><span>In 7 Tagen Kontrollfoto – Wandklar erinnert.</span></div><div style=\"border:var(--stroke) dashed var(--fg);padding:10px 12px;margin:14px 0\"><div class=\"lab\">Könnte auch sein</div><p class=\"sm\">Wasserfleck von Kondenswasser am Fenster. Riecht es nicht muffig und lässt es sich abwischen, eher das.</p></div><p class=\"mu sm\">Was ich sehe · Größe · Gesundheit und Fachbetrieb ›</p><p class=\"mu\" style=\"font-size:11.5px;margin-top:8px\">Einschätzung aus einem Foto, kein Gutachten. Keine Bestimmung der Schimmelart.</p></div><div class=\"tb\"><span class=\"on\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 4.6
+      }
+     },
+     "abstand": {
+      "sichtbar": {
+       "Farbwelt": "anders (Putzgrau + Markierblau/Kreidegelb statt Weiß + Standardblau)",
+       "Schrift": "anders (Bricolage Grotesque / Atkinson Hyperlegible / Plex Mono statt Systemschrift)",
+       "Formen": "anders (eckig, Haarlinien, Kreidekreis, Stempel statt runder Karten)",
+       "Symbole": "anders (Wörter und Stempel statt Kreis-Symbole)",
+       "Startanordnung": "anders (Zustand der Wohnung mit großer Zahl statt Satz + zwei Knöpfe)",
+       "Wortwahl": "anders (Markieren, Stelle, Bald handeln, Könnte auch sein statt Schimmel erkannt / Analysiere)"
+      },
+      "aufbau": {
+       "a": "anders: Stempel und Schritte statt Foto oben",
+       "b": "anders: Stufe → Schritte → zweite Erklärung → Details",
+       "c": "anders: Sicherheit in Worten, Maß statt Prozent",
+       "d": "anders: keine Aufklapp-Karten",
+       "e": "anders: zweite Erklärung Pflicht",
+       "f": "gleich: ein Bildschirm"
+      },
+      "aufbau_anders": 5,
+      "sichtbar_anders": 6,
+      "markenzeichen": [],
+      "gegenprobe": "ausstehend (Claude-Unter-Agent blind, dann Astra)"
+     }
+    },
+    {
+     "name": "Foto zuerst, Fließtext",
+     "text": "Großes Foto, dann Stempel und ein durchgehender Text. Ruhig, aber Schritte schwerer zu finden.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"photo\" style=\"height:300px\"></div><div class=\"pd\" style=\"padding-top:14px\"><span class=\"wa\"><span class=\"stamp\">Bald handeln</span></span><div class=\"h1\" style=\"margin:10px 0\">Dunkle Flecken an der Laibung</div><p class=\"sm\">Was ich sehe: punktförmige dunkle Flecken auf Putz, Rand unscharf, etwa 12 × 8 cm. Wie dringend: in den nächsten Tagen handeln. Was jetzt tun: lüften, abrücken, Kontrollfoto.</p></div><div class=\"tb\"><span class=\"on\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 3,
+       "F": 5,
+       "summe": 3.65
+      }
+     }
+    },
+    {
+     "name": "Stufen-Treppe",
+     "text": "Drei Stufen als Treppe, die aktuelle gefüllt. Sehr klar für die Dringlichkeit, wenig Details.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Bad · 14.12.</div><div class=\"h1\" style=\"margin:6px 0 40px\">Stufe 2 von 3</div><div style=\"position:relative;height:200px\"><div class=\"ok\" style=\"position:absolute;left:0px;bottom:0;width:104px;height:60px;border:var(--stroke) solid currentColor;\"><span class=\"lab\" style=\"position:absolute;top:-18px;left:0;color:var(--fg)\">Beobachten</span></div><div class=\"wa\" style=\"position:absolute;left:110px;bottom:0;width:104px;height:110px;border:var(--stroke) solid currentColor;background:currentColor\"><span class=\"lab\" style=\"position:absolute;top:-18px;left:0;color:var(--fg)\">Bald handeln</span></div><div class=\"ba\" style=\"position:absolute;left:220px;bottom:0;width:104px;height:160px;border:var(--stroke) solid currentColor;\"><span class=\"lab\" style=\"position:absolute;top:-18px;left:0;color:var(--fg)\">Fachleute</span></div></div><p class=\"sm\" style=\"margin-top:20px\">Was jetzt tun: lüften, Möbel abrücken, Kontrollfoto in 7 Tagen.</p></div><div class=\"tb\"><span class=\"on\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 5,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 4.1
+      }
+     }
+    },
+    {
+     "name": "Als Brief",
+     "text": "Befund als förmlicher Brief, gleich für den Vermieter. Gut zum Weitergeben, fürs eigene Handeln zu lang.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\" style=\"padding-top:20px\"><div class=\"lab\">Einschätzung Nr. 14</div><p style=\"margin:14px 0;font-size:15px\">Sehr geehrte Mieterin, sehr geehrter Mieter,<br><br>auf dem Foto vom 14.12. sind an der Fensterlaibung im Bad dunkle Flecken von etwa 12 × 8 cm zu sehen. Wir empfehlen, in den nächsten Tagen zu handeln …</p><div class=\"btn2\">Als Brief an Vermieter</div></div><div class=\"tb\"><span class=\"on\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 2,
+       "B": 3,
+       "C": 4,
+       "D": 2,
+       "E": 4,
+       "F": 4,
+       "summe": 3.1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titel": "Profil",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Mold Finder AI)",
+     "text": "Einstellungen mit großem Premium-Banner oben und einer schlichten Liste.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"h2\" style=\"text-align:center;margin:6px 0 16px\">Einstellungen</div><div style=\"background:var(--ac);color:var(--onac);border-radius:16px;padding:18px;margin-bottom:16px\"><b>Premium holen</b><p class=\"sm\">Unbegrenzt prüfen, PDF-Bericht, keine Werbung</p></div><div class=\"row\" style=\"justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line)\"><span>Dunkle Ansicht</span><span class=\"mu\">›</span></div><div class=\"row\" style=\"justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line)\"><span>App bewerten</span><span class=\"mu\">›</span></div><div class=\"row\" style=\"justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line)\"><span>Datenschutz</span><span class=\"mu\">›</span></div><div class=\"row\" style=\"justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line)\"><span>Nutzungsbedingungen</span><span class=\"mu\">›</span></div><div class=\"row\" style=\"justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line)\"><span>Kontakt</span><span class=\"mu\">›</span></div></div><div class=\"tb\"><span class=\"\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Prüfen</span><span class=\"\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Verlauf</span><span class=\"on\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Einstellungen</span></div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Wohnungs-Steckbrief",
+     "text": "Oben die Wohnung als Steckbrief (Wohnen, Baujahr, Räume, heute gelüftet) in zwei Spalten, darunter Zeilen mit dem aktuellen Wert rechts. Kein Werbe-Banner; Abo steht ehrlich als Zeile.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Profil</div><div class=\"h1\" style=\"margin:6px 0 10px\">Unsere Wohnung</div><div style=\"display:grid;grid-template-columns:1fr 1fr;column-gap:18px\"><div style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><div class=\"lab\">Wohnen</div><div style=\"font:700 19px var(--font-head)\">Miete</div></div><div style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><div class=\"lab\">Baujahr</div><div style=\"font:700 19px var(--font-head)\">1968</div></div><div style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><div class=\"lab\">Räume</div><div style=\"font:700 19px var(--font-head)\">3 + Keller</div></div><div style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><div class=\"lab\">Gelüftet heute</div><div style=\"font:700 19px var(--font-head)\">2 von 3</div></div></div><div style=\"height:18px\"></div><div class=\"row\" style=\"justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)\"><span>Sprache</span><span class=\"mu sm\">Wie das iPhone</span></div><div class=\"row\" style=\"justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)\"><span>Erinnerungen</span><span class=\"mu sm\">Kontrollfotos, Lüften</span></div><div class=\"row\" style=\"justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)\"><span>Abo</span><span class=\"mu sm\">Jahr, bis 3.12.2027</span></div><div class=\"row\" style=\"justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)\"><span>Daten und Datenschutz</span><span class=\"mu sm\">nur auf diesem iPhone</span></div><div class=\"row\" style=\"justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)\"><span>Hilfe und Grenzen</span><span class=\"mu sm\"></span></div></div><div class=\"tb\"><span class=\"\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"on\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 5,
+       "C": 5,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 4.6
+      }
+     },
+     "abstand": {
+      "sichtbar": {
+       "Farbwelt": "anders (Putzgrau + Markierblau/Kreidegelb statt Weiß + Standardblau)",
+       "Schrift": "anders (Bricolage Grotesque / Atkinson Hyperlegible / Plex Mono statt Systemschrift)",
+       "Formen": "anders (eckig, Haarlinien, Kreidekreis, Stempel statt runder Karten)",
+       "Symbole": "anders (Wörter und Stempel statt Kreis-Symbole)",
+       "Startanordnung": "anders (Zustand der Wohnung mit großer Zahl statt Satz + zwei Knöpfe)",
+       "Wortwahl": "anders (Markieren, Stelle, Bald handeln, Könnte auch sein statt Schimmel erkannt / Analysiere)"
+      },
+      "aufbau": {
+       "a": "anders: Wohnungs-Steckbrief statt Premium-Banner",
+       "b": "anders: Wohnung oben, Einstellungen darunter",
+       "c": "gleich: kein Diagramm",
+       "d": "anders: kein Werbeknopf",
+       "e": "anders: Werte rechts in den Zeilen",
+       "f": "gleich: ein Bildschirm"
+      },
+      "aufbau_anders": 4,
+      "sichtbar_anders": 6,
+      "markenzeichen": [],
+      "gegenprobe": "ausstehend (Claude-Unter-Agent blind, dann Astra)"
+     }
+    },
+    {
+     "name": "Formular",
+     "text": "Alles als ausfüllbares Formular mit Feldnamen. Klar, aber trocken.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Profil</div><div class=\"h1\" style=\"margin:6px 0 14px\">Einstellungen</div><div style=\"padding:10px 0\"><div class=\"lab\">Wohnsituation</div><div style=\"border-bottom:var(--stroke) solid var(--fg);padding:8px 0\">Miete</div></div><div style=\"padding:10px 0\"><div class=\"lab\">Baujahr</div><div style=\"border-bottom:var(--stroke) solid var(--fg);padding:8px 0\">1968</div></div><div style=\"padding:10px 0\"><div class=\"lab\">Sprache</div><div style=\"border-bottom:var(--stroke) solid var(--fg);padding:8px 0\">Wie das iPhone</div></div><div style=\"padding:10px 0\"><div class=\"lab\">Erinnerung Kontrollfoto</div><div style=\"border-bottom:var(--stroke) solid var(--fg);padding:8px 0\">alle 7 Tage</div></div><div style=\"padding:10px 0\"><div class=\"lab\">Erinnerung Lüften</div><div style=\"border-bottom:var(--stroke) solid var(--fg);padding:8px 0\">7, 13, 21 Uhr</div></div></div><div class=\"tb\"><span class=\"\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"on\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 3,
+       "F": 4,
+       "summe": 3.7
+      }
+     }
+    },
+    {
+     "name": "Zwei Reiter",
+     "text": "Reiter „Wohnung“ und „App“ trennen die Angaben.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"row\" style=\"border:var(--stroke) solid var(--fg);margin:6px 0 16px\"><span class=\"lab\" style=\"flex:1;text-align:center;padding:10px;background:var(--fg);color:var(--bg)\">Wohnung</span><span class=\"lab\" style=\"flex:1;text-align:center;padding:10px\">App</span></div><div style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><div class=\"lab\">Wohnen</div><div style=\"font:700 19px var(--font-head)\">Miete</div></div><div style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><div class=\"lab\">Baujahr</div><div style=\"font:700 19px var(--font-head)\">1968</div></div><div style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><div class=\"lab\">Räume</div><div style=\"font:700 19px var(--font-head)\">3 + Keller</div></div><div style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><div class=\"lab\">Gelüftet heute</div><div style=\"font:700 19px var(--font-head)\">2 von 3</div></div></div><div class=\"tb\"><span class=\"\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"on\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 3,
+       "F": 4,
+       "summe": 3.7
+      }
+     }
+    },
+    {
+     "name": "Zwei Spalten",
+     "text": "Wohnung links, App rechts. Auf kleinen iPhones eng.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Profil</div><div class=\"h1\" style=\"margin:6px 0 14px\">Ich</div><div class=\"row\" style=\"align-items:flex-start;gap:18px\"><div style=\"flex:1\"><div style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><div class=\"lab\">Wohnen</div><div style=\"font:700 19px var(--font-head)\">Miete</div></div><div style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><div class=\"lab\">Baujahr</div><div style=\"font:700 19px var(--font-head)\">1968</div></div><div style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><div class=\"lab\">Räume</div><div style=\"font:700 19px var(--font-head)\">3 + Keller</div></div><div style=\"padding:10px 0;border-bottom:1px solid var(--line)\"><div class=\"lab\">Gelüftet heute</div><div style=\"font:700 19px var(--font-head)\">2 von 3</div></div></div><div style=\"flex:1\"><p style=\"padding:10px 0;border-bottom:1px solid var(--line)\">Sprache</p><p style=\"padding:10px 0;border-bottom:1px solid var(--line)\">Erinnerungen</p><p style=\"padding:10px 0;border-bottom:1px solid var(--line)\">Abo</p><p style=\"padding:10px 0;border-bottom:1px solid var(--line)\">Daten</p><p style=\"padding:10px 0;border-bottom:1px solid var(--line)\">Hilfe</p></div></div></div><div class=\"tb\"><span class=\"\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"on\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 3,
+       "C": 4,
+       "D": 3,
+       "E": 3,
+       "F": 2,
+       "summe": 3.05
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titel": "Lüften",
+   "varianten": [
+    {
+     "name": "Wie beim Marktführer (Mold Finder AI: Aktionsplan)",
+     "text": "Der Marktführer hat keinen Lüften-Bereich; am nächsten kommt sein Aktionsplan: Karten mit Symbol im Kreis und kurzem Tipp. Nur zum Vergleich.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"h2\" style=\"text-align:center;margin:6px 0 16px\">Aktionsplan</div><div class=\"row\" style=\"padding:14px;margin-bottom:10px;background:var(--card);border-radius:14px\"><i class=\"ic\" style=\"border-radius:50%;margin:0\"></i><div><b>Lüften</b><div class=\"mu sm\">Mehrmals täglich lüften</div></div></div><div class=\"row\" style=\"padding:14px;margin-bottom:10px;background:var(--card);border-radius:14px\"><i class=\"ic\" style=\"border-radius:50%;margin:0\"></i><div><b>Feuchtigkeit</b><div class=\"mu sm\">Luftfeuchte unter 60 % halten</div></div></div><div class=\"row\" style=\"padding:14px;margin-bottom:10px;background:var(--card);border-radius:14px\"><i class=\"ic\" style=\"border-radius:50%;margin:0\"></i><div><b>Reinigen</b><div class=\"mu sm\">Kleine Flächen säubern</div></div></div><div class=\"row\" style=\"padding:14px;margin-bottom:10px;background:var(--card);border-radius:14px\"><i class=\"ic\" style=\"border-radius:50%;margin:0\"></i><div><b>Fachmann</b><div class=\"mu sm\">Bei großen Flächen</div></div></div></div><div class=\"tb\"><span class=\"on\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Prüfen</span><span class=\"\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Verlauf</span><span class=\"\" style=\"text-transform:none;letter-spacing:0;font-family:var(--font)\"><i class=\"ic\" style=\"border-radius:50%\"></i>Einstellungen</span></div></div>",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Lüft-Band des Tages",
+     "text": "Große Zahl „2 von 3 Mal“, darunter ein Tagesband von 6 bis 24 Uhr mit den drei Lüftzeiten (gefüllt = erledigt, gelber Strich = jetzt), ein breiter Knopf „Jetzt gelüftet“ und drei nummerierte Sätze, warum es wirkt.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Lüften · heute</div><div class=\"row\" style=\"align-items:flex-end;margin:8px 0 18px\"><div class=\"big\">2</div><div class=\"h1\" style=\"padding-bottom:4px\">von 3<br>Mal.</div></div><div style=\"position:relative;height:60px;border-bottom:var(--stroke) solid var(--line);margin-bottom:28px\"><div style=\"position:absolute;left:5.555555555555555%;top:0;bottom:0;width:14px;background:var(--ac);border:var(--stroke) solid var(--ac)\"></div><span class=\"mono\" style=\"position:absolute;left:5.555555555555555%;top:66px;font-size:11px\">7:00</span><div style=\"position:absolute;left:38.88888888888889%;top:0;bottom:0;width:14px;background:var(--ac);border:var(--stroke) solid var(--ac)\"></div><span class=\"mono\" style=\"position:absolute;left:38.88888888888889%;top:66px;font-size:11px\">13:00</span><div style=\"position:absolute;left:83.33333333333334%;top:0;bottom:0;width:14px;background:transparent;border:var(--stroke) solid var(--ac)\"></div><span class=\"mono\" style=\"position:absolute;left:83.33333333333334%;top:66px;font-size:11px\">21:00</span><div style=\"position:absolute;left:53.9%;top:-8px;bottom:-8px;width:2px;background:var(--ac2)\"></div></div><div class=\"btn\" style=\"margin-bottom:16px\">Jetzt gelüftet</div><div class=\"lab\">So wirkt es</div><div class=\"row\" style=\"align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)\"><b class=\"mono ac\" style=\"width:24px\">1</b><span>Fenster ganz auf, 5–10 Minuten. Kippen bringt fast nichts.</span></div><div class=\"row\" style=\"align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)\"><b class=\"mono ac\" style=\"width:24px\">2</b><span>Nach dem Duschen sofort, Tür zu.</span></div><div class=\"row\" style=\"align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)\"><b class=\"mono ac\" style=\"width:24px\">3</b><span>Möbel an Außenwänden 10 cm abrücken.</span></div></div><div class=\"tb\"><span class=\"\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"on\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "empfehlung",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 5,
+       "C": 4,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 4.65
+      }
+     },
+     "abstand": {
+      "sichtbar": {
+       "Farbwelt": "anders (Putzgrau + Markierblau/Kreidegelb statt Weiß + Standardblau)",
+       "Schrift": "anders (Bricolage Grotesque / Atkinson Hyperlegible / Plex Mono statt Systemschrift)",
+       "Formen": "anders (eckig, Haarlinien, Kreidekreis, Stempel statt runder Karten)",
+       "Symbole": "anders (Wörter und Stempel statt Kreis-Symbole)",
+       "Startanordnung": "anders (Zustand der Wohnung mit großer Zahl statt Satz + zwei Knöpfe)",
+       "Wortwahl": "anders (Markieren, Stelle, Bald handeln, Könnte auch sein statt Schimmel erkannt / Analysiere)"
+      },
+      "aufbau": {
+       "a": "anders: Tagesband statt Kartenliste",
+       "b": "anders: Zahl, Band, Knopf, Gründe",
+       "c": "anders: eigenes Tagesband 6–24 Uhr",
+       "d": "anders: breiter Knopf „Jetzt gelüftet“",
+       "e": "anders: Zählung heute",
+       "f": "anders: eigener Bereich (Marktführer: im Aktionsplan)"
+      },
+      "aufbau_anders": 6,
+      "sichtbar_anders": 6,
+      "markenzeichen": [],
+      "gegenprobe": "ausstehend (Claude-Unter-Agent blind, dann Astra)"
+     }
+    },
+    {
+     "name": "Abhakliste",
+     "text": "Vier Punkte zum Abhaken. Einfach, aber wie jede Aufgaben-App.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Lüften</div><div class=\"h1\" style=\"margin:6px 0 14px\">Heute</div><div class=\"row\" style=\"padding:14px 0;border-bottom:1px solid var(--line)\"><b class=\"mono\" style=\"width:26px\">☑</b><span>Morgens stoßlüften</span></div><div class=\"row\" style=\"padding:14px 0;border-bottom:1px solid var(--line)\"><b class=\"mono\" style=\"width:26px\">☑</b><span>Nach dem Duschen lüften</span></div><div class=\"row\" style=\"padding:14px 0;border-bottom:1px solid var(--line)\"><b class=\"mono\" style=\"width:26px\">☐</b><span>Abends stoßlüften</span></div><div class=\"row\" style=\"padding:14px 0;border-bottom:1px solid var(--line)\"><b class=\"mono\" style=\"width:26px\">☐</b><span>Schlafzimmer 18 °C halten</span></div></div><div class=\"tb\"><span class=\"\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"on\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 5,
+       "B": 5,
+       "C": 4,
+       "D": 4,
+       "E": 2,
+       "F": 5,
+       "summe": 4.15
+      }
+     }
+    },
+    {
+     "name": "Hygrometer-Wert",
+     "text": "Eigenen Messwert eintragen, Balken mit 60-%-Grenze. Braucht ein Hygrometer.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Luftfeuchte vom Hygrometer</div><div class=\"big\" style=\"margin:18px 0\">64 %</div><div style=\"height:10px;background:var(--line);position:relative\"><div style=\"position:absolute;left:0;width:64%;height:10px;background:var(--warn)\"></div><div style=\"position:absolute;left:60%;top:-6px;width:2px;height:22px;background:var(--fg)\"></div></div><p class=\"sm\" style=\"margin-top:14px\">Über 60 %: jetzt lüften. Wert vom eigenen Hygrometer eintragen.</p></div><div class=\"tb\"><span class=\"\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"on\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 3.65
+      }
+     }
+    },
+    {
+     "name": "Wochenbalken",
+     "text": "Lüften pro Tag als Säulen über die Woche.",
+     "html": "<div class=\"ph\"><style>\n.ph{width:390px;height:844px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);box-sizing:border-box}\n.ph *{box-sizing:border-box;margin:0;padding:0}\n.sb{height:46px;padding:14px 26px 0;font:600 15px var(--font);display:flex;justify-content:space-between}\n.pd{padding:0 22px}\n.lab{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}\n.h1{font:800 32px/1.05 var(--font-head);letter-spacing:-.01em}\n.h2{font:700 20px/1.15 var(--font-head)}\n.big{font:800 86px/.86 var(--font-head);letter-spacing:-.03em}\n.mu{color:var(--mute)} .ac{color:var(--ac)} .sm{font-size:13px} .mono{font-family:var(--mono)}\n.hr{border-top:var(--stroke) solid var(--line)}\n.btn{display:block;background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:17px 18px;font:700 17px var(--font-head);text-align:center}\n.btn2{display:block;border:var(--stroke) solid var(--fg);border-radius:var(--radius);padding:14px 16px;font:700 15px var(--font-head);text-align:center}\n.stamp{display:inline-block;border:2px solid currentColor;padding:2px 7px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border-radius:var(--radius);transform:rotate(-3deg)}\n.ok{color:var(--ok)} .wa{color:var(--warn)} .ba{color:var(--bad)}\n.photo{position:relative;background:radial-gradient(ellipse 28% 22% at 48% 46%,var(--mold) 0 30%,transparent 72%),radial-gradient(ellipse 14% 10% at 64% 60%,var(--mold) 0 25%,transparent 70%),radial-gradient(ellipse 9% 7% at 36% 62%,var(--mold) 0 20%,transparent 75%),linear-gradient(160deg,var(--wall),var(--wall));overflow:hidden}\n.row{display:flex;gap:14px;align-items:center}\n.tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:var(--stroke) solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}\n.tb span{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}\n.tb .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--ac2)}\n.ic{display:block;width:24px;height:24px;margin:0 auto 4px;border:2px solid currentColor;border-radius:6px}\n</style><div class=\"sb\"><span>9:41</span><span>●●● ▮</span></div><div class=\"pd\"><div class=\"lab\">Lüften · Woche</div><div class=\"h1\" style=\"margin:6px 0 20px\">16 von 21</div><div style=\"display:flex;align-items:flex-end;height:120px\"><div style=\"flex:1;text-align:center\"><div style=\"height:84px;background:var(--ac);margin:0 4px\"></div><span class=\"lab\">Mo</span></div><div style=\"flex:1;text-align:center\"><div style=\"height:56px;background:var(--ac);margin:0 4px\"></div><span class=\"lab\">Di</span></div><div style=\"flex:1;text-align:center\"><div style=\"height:84px;background:var(--ac);margin:0 4px\"></div><span class=\"lab\">Mi</span></div><div style=\"flex:1;text-align:center\"><div style=\"height:28px;background:var(--ac);margin:0 4px\"></div><span class=\"lab\">Do</span></div><div style=\"flex:1;text-align:center\"><div style=\"height:84px;background:var(--ac);margin:0 4px\"></div><span class=\"lab\">Fr</span></div><div style=\"flex:1;text-align:center\"><div style=\"height:56px;background:var(--ac);margin:0 4px\"></div><span class=\"lab\">Sa</span></div><div style=\"flex:1;text-align:center\"><div style=\"height:56px;background:var(--ac);margin:0 4px\"></div><span class=\"lab\">So</span></div></div></div><div class=\"tb\"><span class=\"\" style=\"padding:4px 2px 6px\">Prüfen</span><span class=\"\" style=\"padding:4px 2px 6px\">Verlauf</span><span style=\"margin-top:-30px;background:var(--ac);color:var(--onac);width:64px;height:58px;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px var(--mono);letter-spacing:.08em\"><b style=\"font:800 26px/1 var(--font-head)\">+</b>MARKIEREN</span><span class=\"on\" style=\"padding:4px 2px 6px\">Lüften</span><span class=\"\" style=\"padding:4px 2px 6px\">Profil</span></div></div>",
+     "marke": "",
+     "bewertung": {
+      "claude": {
+       "A": 3,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 3,
+       "F": 4,
+       "summe": 3.45
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Die Empfehlungen sind gut",
+  "Ich wähle anders (z. B. „Grundstil: Taupunkt, Start: Grundriss“)",
+  "Ich schaue es mir später an"
+ ],
+ "empfehlung": 0,
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Wandklar/entwuerfe/gen_stile.py",
+ "repo_pfad": "Apps/Wandklar/entwuerfe/stile/auswahl.html",
+ "zweig": "claude/wandklar-leitbild",
+ "erstellt": "2026-12-14T18:40:00Z"
+}

@@ -201,6 +201,17 @@ Nutzerstimmen und Reddit fehlen im Marktbericht; die Schwächen stammen vor alle
 | F4 | Rechtsberatung vortäuschen | Mängelanzeige heißt Muster, Verweis auf Mieterverein | erfüllt. `letter.legal` |
 | F5 | Falsche Genauigkeit | Fläche und Ursachen als Bereich oder grobe Stufe, nicht als genaue Zahl | erfüllt (Runde 1). Ursachen als „wahrscheinlich / möglich / eher nicht“ mit drei festen Balkenlängen; „Sehr sicher“ gestrichen |
 
+## 5a. Kein KI-Look und eigenständiges Design (Inhaber 14.12.2026, SOLL.md Nachträge 16:30–18:15)
+
+- Grundstil Platz 1 „Kreidekreis“: kühles Putzgrau #ECEEEC, Markierblau #3346E0, Kreidegelb #F2C230 nur für Markierungen;
+  Bricolage Grotesque / Atkinson Hyperlegible / IBM Plex Mono; eckig, Haarlinien statt Karten, Stempel, große Zahl als Kopf.
+- Markenzeichen auf dem Start: Kreidekreis um jedes Stellen-Foto, 14-Tage-Kontroll-Leiste, Wachstumsmaß in cm je Stelle.
+- Verbotene KI-Standardmuster (runde Schattenkarten, 2×2-Kacheln, Symbol im Farbkreis, Fortschrittsring, Verläufe, Emoji,
+  „Guten Morgen“-Kopf, zentrierte Leerzustände, Creme + Grün/Rost): keines in Platz 1.
+- Abstand zum Marktführer Mold Finder AI: 6 von 6 sichtbaren Punkten anders, je Bildschirm ≥ 4 von 6 Aufbau-Punkten anders
+  (Einzelheiten `entwuerfe/bewertung.md`). Prüfung blind durch Claude-Unter-Agent und Astra (`entwuerfe/abstimmung.md`).
+- Alle anderen Grundstile und Varianten bleiben erhalten (`entwuerfe/gen_stile.py`, `entwuerfe/stile/`); Stil-Werte zentral im Theme.
+
 ## 6. Punktzahl
 
 - Allgemeine Messlatte (Teil A, 40 Punkte): **26,2** (27,5 von 42 Einzelpunkten)
