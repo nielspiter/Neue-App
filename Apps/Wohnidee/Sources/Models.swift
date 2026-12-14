@@ -124,6 +124,36 @@ enum Style: String, CaseIterable, Identifiable {
     }
 }
 
+extension Style {
+    /// Materialtafel (Grundriss, Stil und Budget P1): drei Farbstreifen je Stil, eigene Werte.
+    var materialColors: [Color] {
+        switch self {
+        case .scandinavian: return [Color(hex: 0xF1EFEA), Color(hex: 0xC9D3DA), Color(hex: 0x5E6B73)]
+        case .japandi: return [Color(hex: 0xD8CBB8), Color(hex: 0x8C7B65), Color(hex: 0x3F3A34)]
+        case .industrial: return [Color(hex: 0x9EA3A6), Color(hex: 0x4E4E4E), Color(hex: 0xB5603A)]
+        case .country: return [Color(hex: 0xEDE6D6), Color(hex: 0x9DB09A), Color(hex: 0x7A5C43)]
+        case .modern: return [Color(hex: 0xF2F2F2), Color(hex: 0x9A9A9A), Color(hex: 0x222222)]
+        case .boho: return [Color(hex: 0xE8CDB0), Color(hex: 0xB5583A), Color(hex: 0x6B7F4A)]
+        case .midcentury: return [Color(hex: 0xD99A4E), Color(hex: 0x3E6E73), Color(hex: 0x5B3A29)]
+        case .minimal: return [Color(hex: 0xFAFAFA), Color(hex: 0xCFCFCF), Color(hex: 0xB99772)]
+        case .classic: return [Color(hex: 0xE9E1D3), Color(hex: 0x7A5C3E), Color(hex: 0x2F3B4C)]
+        case .mediterranean: return [Color(hex: 0xF3E3C3), Color(hex: 0x3B6FA0), Color(hex: 0xC46A3C)]
+        case .artdeco: return [Color(hex: 0x1F3B3B), Color(hex: 0xC9A24A), Color(hex: 0xE8E0D0)]
+        case .natural: return [Color(hex: 0xDFE6D5), Color(hex: 0x6F8C5A), Color(hex: 0xB99772)]
+        case .coastal: return [Color(hex: 0xEAF1F4), Color(hex: 0x4D7EA8), Color(hex: 0xD8C9A8)]
+        case .cozy: return [Color(hex: 0xEADBC8), Color(hex: 0x9C5B3B), Color(hex: 0x5A4636)]
+        case .colorful: return [Color(hex: 0xF6C945), Color(hex: 0xD3456E), Color(hex: 0x2A7F9E)]
+        case .loft: return [Color(hex: 0xB9A693), Color(hex: 0x4A3F38), Color(hex: 0x8A8D90)]
+        }
+    }
+
+    /// Drei Materialwörter je Stil, z. B. „Eiche hell · Leinen · Papierlampe“.
+    var materials: String { T("style.\(rawValue).m") }
+
+    /// Farbstreifen für „Passend“ (die KI wählt den Stil): neutrale Grautöne.
+    static let autoColors: [Color] = [Color(hex: 0xDADDDF), Color(hex: 0x9AA0A6), Color(hex: Grundriss.inkHex)]
+}
+
 /// Budget-Stufen (Soll V3). 0 = frei.
 enum Budget: Int, CaseIterable, Identifiable {
     case small = 100, medium = 500, large = 2000, open = 0
@@ -171,6 +201,27 @@ final class SavedRoom {
     var progress: Double { stepCount == 0 ? 0 : Double(doneCount) / Double(stepCount) }
     var nextIndex: Int? { proposal.flatMap { p in p.changes.indices.first { !done.contains($0) } } }
     var isFinished: Bool { afterPhoto != nil && nextIndex == nil }
+}
+
+extension SavedRoom {
+    /// Geschätzte Kosten der erledigten Schritte als Spanne aus dem Vorschlag (keine gemessenen Ausgaben).
+    func doneCost(in proposal: InteriorProposal) -> (min: Int, max: Int) {
+        var low = 0
+        var high = 0
+        for index in done where proposal.changes.indices.contains(index) {
+            low += max(0, proposal.changes[index].priceMin)
+            high += max(0, proposal.changes[index].priceMax)
+        }
+        return (min: low, max: high)
+    }
+}
+
+extension InteriorProposal {
+    /// Preisspanne als Text: „150 € – 300 €“, ein Betrag, wenn beide gleich sind, „kostenlos“ bei 0.
+    static func rangeText(_ low: Int, _ high: Int) -> String {
+        if high <= 0 { return T("price.free") }
+        return low == high ? high.euro : "\(low.euro) – \(high.euro)"
+    }
 }
 
 extension Color {

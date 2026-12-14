@@ -5,22 +5,24 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "interior"
 
-    /// Grunddesign „Pflaume & Rosé“ (Empfehlung der Entwurfsseite, SOLL.md 15:00): wie ein Wohnmagazin, klar anders als Weiß-Rot des Marktführers.
-    /// Zeile „Wohnidee“ (Vorschlag) für docs/VARIANTEN.md, Abstand 9 von 15 zu jeder vergebenen Zeile.
+    /// Grundstil „Grundriss“ (Entwürfe Fassung 4, `entwuerfe/v4/`, je Bildschirm Variante P1): Pauspapier-Grau,
+    /// Tusche-Schwarz, ein Fineliner-Ultramarin, keine Rundung, Haarlinien, schwere Titel. Farben und Maße der
+    /// app-eigenen Bausteine stehen in `Views/Grundriss.swift`.
     static let theme = Theme(
-        accent: Color(hex: 0x7A2E63),
-        accentSecondary: Color(hex: 0xE58C8A),
-        onAccent: .white,
-        fontDesign: .serif,
-        cornerRadius: 18,
+        accent: Grundriss.accentFill,
+        accentSecondary: Color(hex: Grundriss.inkHex),
+        onAccent: Grundriss.onAccent,
+        fontDesign: .default,
+        cornerRadius: 0,
         scanSymbol: "camera.fill",
-        surface: .filled,
-        buttonShape: .capsule,
-        buttonFill: .gradient,
+        surface: .outlined,
+        buttonShape: .block,
+        buttonFill: .solid,
         backdrop: .grouped,
-        headingWeight: .bold,
+        headingWeight: .heavy,
         layout: LayoutVariants(
-            shell: .floating,
+            // Klassische Leiste: Wörter unten, Kamera als beschrifteter eckiger Knopf rechts (Menüleiste P1).
+            shell: .classic,
             onboardingProgress: .bar,
             onboardingOptions: .tiles,
             onboardingCentered: true,
@@ -28,7 +30,9 @@ enum AppRecipe {
             paywall: .comparison,
             discovery: .calm,
             captureFrame: .none,
-            roadmap: .stepper
+            roadmap: .stepper,
+            // Abo im Profil als schlichte Zeilen, kein Werbeband (Profil P1).
+            profile: .list
         )
     )
 

@@ -1,107 +1,149 @@
 import SwiftUI
 import PhotoCore
 
-/// Startseite „Ideen“: großes Werkzeug „Zimmer umgestalten“, vier weitere Werkzeuge, zuletzt bearbeiteter Raum.
+/// Startseite „Raumblatt“ (Grundriss, Startseite P1): der Raum in Arbeit als Plan mit Foto, Maßketten für Schritte
+/// und Budget, darunter der nächste Schritt; die Werkzeuge als Nummern-Verzeichnis.
 struct IdeasView: View {
     let rooms: [SavedRoom]
     let onTool: (Tool) -> Void
     let onOpen: (SavedRoom) -> Void
-    @Environment(\.theme) private var theme
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-                    // Entwurf Start-B2 (Empfehlung): wer schon einen Raum begonnen hat, sieht zuerst „Weitermachen“.
-                    if let room = rooms.first(where: { !$0.isFinished }) {
-                        Button { onOpen(room) } label: { continueCard(room) }.buttonStyle(.plain)
+                VStack(alignment: .leading, spacing: 0) {
+                    if let room = rooms.first(where: { !$0.isFinished }), let proposal = room.proposal {
+                        roomSheet(room, proposal)
                     } else {
-                        Button { onTool(.room) } label: { heroTile }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("tool.room")
+                        start
                     }
-                    SectionHeader(T("ideas.sub"))
-                    Card(padding: 0) {
-                        VStack(spacing: 0) {
-                            ForEach(Tool.allCases) { tool in
-                                Button { onTool(tool) } label: { toolRow(tool) }
-                                    .buttonStyle(.plain)
-                                    .accessibilityIdentifier("tool.list.\(tool.rawValue)")
-                                if tool != Tool.allCases.last { Divider().padding(.leading, 56) }
-                            }
-                        }
-                    }
+                    directory
+                        .padding(.horizontal, Grundriss.gutter)
+                        .padding(.top, PremiumMetrics.section)
                 }
-                .padding(PremiumMetrics.outer)
-                .padding(.bottom, 90)
+                .padding(.top, PremiumMetrics.tight)
+                .padding(.bottom, PremiumMetrics.section)
             }
             .navigationTitle(T("tab.ideas"))
-            .screenBackground()
+            .toolbar(.hidden, for: .navigationBar)
+            .grundrissScreen()
         }
     }
 
-    private var heroTile: some View {
-        Card(padding: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                RoomArt(style: .japandi).frame(height: 150).clipped()
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(Tool.room.title).font(theme.heading(.title3))
-                    Text(Tool.room.detail).textRole(.note).foregroundStyle(.secondary)
-                }
-                .padding(14)
+    // MARK: Ohne Raum in Arbeit
+
+    private var start: some View {
+        VStack(alignment: .leading, spacing: PremiumMetrics.row) {
+            GrundrissTitle(title: T("tab.ideas"), label: T("ideas.sub"))
+            Text(Tool.room.detail).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+            Button(T("ideas.new")) { onTool(.room) }
+                .buttonStyle(.grundriss)
+                .accessibilityIdentifier("tool.room")
+        }
+        .padding(.horizontal, Grundriss.gutter)
+    }
+
+    // MARK: Raumblatt
+
+    private func roomSheet(_ room: SavedRoom, _ proposal: InteriorProposal) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            GrundrissTitle(title: room.name, label: T("ideas.sheet.label", room.style?.title ?? proposal.styleTitle))
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.bottom, PremiumMetrics.row)
+
+            Button { onOpen(room) } label: {
+                Color.clear
+                    .frame(height: 200)
+                    .frame(maxWidth: .infinity)
+                    .overlay { RoomThumb(room: room) }
+                    .clipped()
             }
-        }
-    }
+            .buttonStyle(.plain)
+            .accessibilityLabel(room.name)
 
-    private func toolRow(_ tool: Tool) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: tool.symbol).font(.title3).foregroundStyle(theme.accent).frame(width: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(tool.title).textRole(.bodyStrong).foregroundStyle(.primary)
-                Text(tool.detail).textRole(.note).foregroundStyle(.secondary).lineLimit(1)
+            VStack(alignment: .leading, spacing: PremiumMetrics.row) {
+                Masskette(progress: room.progress,
+                          leading: T("ideas.steps", room.doneCount, room.stepCount),
+                          trailing: "\(Int((room.progress * 100).rounded())) %")
+                BudgetMasskette(room: room, proposal: proposal)
+                nextStep(room, proposal)
+                    .padding(.top, PremiumMetrics.tight)
             }
-            Spacer()
-            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+            .padding(.horizontal, Grundriss.gutter)
+            .padding(.top, PremiumMetrics.row)
         }
-        .padding(.horizontal, 14).padding(.vertical, 12)
-        .contentShape(Rectangle())
     }
 
-    /// Weitermachen: Ring mit Fortschritt, nächster Schritt, Knopf zum Fahrplan.
-    private func continueCard(_ room: SavedRoom) -> some View {
-        Card {
-            HStack(spacing: 14) {
-                ZStack {
-                    ProgressRing(progress: room.progress, lineWidth: 7, color: theme.accent)
-                    Text("\(room.doneCount)/\(room.stepCount)").textRole(.note).monospacedDigit()
-                }
-                .frame(width: 62, height: 62)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(T("ideas.continue.title")).textRole(.note).foregroundStyle(.secondary)
-                    Text(room.name).font(theme.heading(.title3)).foregroundStyle(.primary)
-                    if let next = room.nextIndex, let change = room.proposal?.changes[next] {
-                        Text(T("ideas.next", change.title)).textRole(.note).foregroundStyle(.secondary).lineLimit(2)
+    /// Kasten „Nächster Schritt“ mit großer Nummer; tippen öffnet den Raum.
+    @ViewBuilder
+    private func nextStep(_ room: SavedRoom, _ proposal: InteriorProposal) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            SectionLabel(T("ideas.next.label"))
+            Button { onOpen(room) } label: {
+                HStack(alignment: .center, spacing: 12) {
+                    if let next = room.nextIndex, proposal.changes.indices.contains(next) {
+                        let change = proposal.changes[next]
+                        Text(Grundriss.number(next + 1))
+                            .font(Grundriss.bigFigure)
+                            .foregroundStyle(Grundriss.accent)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(change.title).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text((change.diy ? T("result.diy") : T("result.pro")) + " · " + change.priceText)
+                                .font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                        }
+                    } else {
+                        Text(Grundriss.number(room.stepCount))
+                            .font(Grundriss.bigFigure)
+                            .foregroundStyle(Grundriss.accent)
+                        Text(room.afterPhoto == nil ? T("plan.after.next") : T("plan.finished"))
+                            .font(Grundriss.strong).foregroundStyle(Grundriss.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    Spacer(minLength: 8)
+                    Text("→").font(Grundriss.figure).foregroundStyle(Grundriss.ink).accessibilityHidden(true)
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .grundrissBox()
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    // MARK: Verzeichnis der Werkzeuge
+
+    private var directory: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            SectionLabel(T("ideas.index"))
+            VStack(spacing: 0) {
+                ForEach(Array(Tool.allCases.enumerated()), id: \.offset) { index, tool in
+                    Button { onTool(tool) } label: {
+                        IndexRow(number: index + 1, title: tool.title, detail: tool.detail, showsArrow: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("tool.list.\(tool.rawValue)")
+                }
             }
         }
     }
 }
 
-/// Gezeichneter Beispielraum (kein Foto, keine fremden Bilder).
+/// Gezeichneter Beispielraum (kein Foto, keine fremden Bilder), flach in den Farben des Stils.
 struct RoomArt: View {
     var style: Style = .japandi
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
+            let colors = style.materialColors
             ZStack(alignment: .topLeading) {
-                style.swatch.0
-                Rectangle().fill(style.swatch.1.opacity(0.55)).frame(height: h * 0.28).offset(y: h * 0.72)
-                RoundedRectangle(cornerRadius: 2).fill(Color.white.opacity(0.85)).frame(width: w * 0.2, height: h * 0.42).offset(x: w * 0.1, y: h * 0.14)
-                RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0x7A2E63).opacity(0.85)).frame(width: w * 0.32, height: h * 0.22).offset(x: w * 0.36, y: h * 0.5)
-                Circle().fill(Color(hex: 0xE58C8A).opacity(0.8)).frame(width: h * 0.14).offset(x: w * 0.6, y: h * 0.24)
+                colors[0]
+                Rectangle().fill(colors[1].opacity(0.7)).frame(height: h * 0.28).offset(y: h * 0.72)
+                Rectangle().fill(Color.white.opacity(0.85)).frame(width: w * 0.2, height: h * 0.42).offset(x: w * 0.1, y: h * 0.14)
+                Rectangle().fill(colors[2].opacity(0.9)).frame(width: w * 0.32, height: h * 0.22).offset(x: w * 0.36, y: h * 0.5)
+                Rectangle().fill(colors[1]).frame(width: 3, height: h * 0.4).offset(x: w * 0.74, y: h * 0.32)
             }
         }
         .accessibilityHidden(true)

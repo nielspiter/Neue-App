@@ -3,7 +3,7 @@ import SwiftData
 import PhotosUI
 import PhotoCore
 
-/// „Meine Räume“: alle gespeicherten Räume mit Bild, Stil, Datum und Fortschritt.
+/// „Meine Räume“ als Raumbuch (Grundriss, Meine Räume P1): je Raum eine Zeile mit Nummer, Name, Budget, Stil und Maßkette.
 struct RoomsView: View {
     let rooms: [SavedRoom]
     @Binding var openRoom: SavedRoom?
@@ -11,42 +11,71 @@ struct RoomsView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if rooms.isEmpty {
-                    EmptyStateView(systemImage: "square.grid.2x2", title: T("rooms.empty"), message: T("rooms.empty.d"),
-                                   actionTitle: T("tool.room"), action: onNew)
-                } else {
-                    List(rooms) { room in
-                        Button { openRoom = room } label: { RoomRow(room: room) }
-                            .buttonStyle(.plain)
+            ScrollView {
+                VStack(alignment: .leading, spacing: PremiumMetrics.row) {
+                    GrundrissTitle(title: T("rooms.book"), label: T("tab.rooms"))
+                    if rooms.isEmpty {
+                        Text(T("rooms.empty")).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
+                        Text(T("rooms.empty.d")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(T("ideas.new"), action: onNew)
+                            .buttonStyle(.grundriss)
+                            .padding(.top, PremiumMetrics.tight)
+                    } else {
+                        LazyVStack(spacing: 0) {
+                            ForEach(Array(rooms.enumerated()), id: \.offset) { index, room in
+                                Button { openRoom = room } label: { RoomRow(number: index + 1, room: room) }
+                                    .buttonStyle(.plain)
+                            }
+                        }
                     }
-                    .listStyle(.insetGrouped)
-                    .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 80) }
                 }
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.top, PremiumMetrics.tight)
+                .padding(.bottom, PremiumMetrics.section)
             }
             .navigationTitle(T("tab.rooms"))
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(item: $openRoom) { RoomDetailView(room: $0) }
-            .screenBackground()
+            .grundrissScreen()
         }
     }
 }
 
+/// Zeile im Raumbuch: Nummer, Name, Budget rechts, darunter Stil und Datum, dann der Fortschritt als Maßkette.
 struct RoomRow: View {
+    let number: Int
     let room: SavedRoom
-    @Environment(\.theme) private var theme
+
     var body: some View {
-        HStack(spacing: 12) {
-            RoomThumb(room: room).frame(width: 68, height: 68).clipShape(RoundedRectangle(cornerRadius: 12))
-            VStack(alignment: .leading, spacing: 4) {
-                Text(room.name).textRole(.bodyStrong)
-                Text([room.style?.title, room.createdAt.formatted(.dateTime.day().month().locale(AppLanguage.locale))]
-                        .compactMap { $0 }.joined(separator: " · "))
-                    .textRole(.note).foregroundStyle(.secondary)
-                ProgressView(value: room.progress).tint(theme.accent)
+        let proposal = room.proposal
+        let percent = Int((room.progress * 100).rounded())
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(Grundriss.number(number))
+                    .font(Grundriss.figure)
+                    .foregroundStyle(Grundriss.accent)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(room.name).font(Grundriss.heading).foregroundStyle(Grundriss.ink)
+                        Spacer(minLength: 8)
+                        Text(room.budget > 0 ? room.budget.euro : T("budget.open"))
+                            .font(Grundriss.label)
+                            .foregroundStyle(Grundriss.mute)
+                    }
+                    Text([room.style?.title ?? proposal?.styleTitle,
+                          room.createdAt.formatted(.dateTime.day().month().locale(AppLanguage.locale))]
+                            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                        .font(Grundriss.note)
+                        .foregroundStyle(Grundriss.mute)
+                    Masskette(progress: room.progress, trailing: room.isFinished ? "✓" : "\(percent) %")
+                        .padding(.top, 2)
+                }
             }
-            Text(room.isFinished ? "✓" : "\(Int((room.progress * 100).rounded())) %").textRole(.note).foregroundStyle(.secondary)
+            .padding(.vertical, 12)
+            Hairline()
         }
-        .padding(.vertical, 4)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
@@ -55,7 +84,6 @@ struct RoomRow: View {
 struct RoomDetailView: View {
     @Bindable var room: SavedRoom
     @Environment(\.modelContext) private var context
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @State private var afterItem: PhotosPickerItem?
     @State private var confirmDelete = false
@@ -63,18 +91,20 @@ struct RoomDetailView: View {
     var body: some View {
         ScrollView {
             if let proposal = room.proposal {
-                VStack(alignment: .leading, spacing: PremiumMetrics.row) {
+                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
                     PlanHeader(room: room, proposal: proposal, onDone: toggle)
+                        .padding(.horizontal, Grundriss.gutter)
                     ProposalContent(photo: room.photo.flatMap(UIImage.init(data:)), proposal: proposal, done: room.done, onToggle: toggle)
-                        .padding(-PremiumMetrics.outer)
-                        .padding(.vertical, PremiumMetrics.outer)
                     afterSection
+                        .padding(.horizontal, Grundriss.gutter)
                 }
-                .padding(PremiumMetrics.outer)
-                .padding(.bottom, 90)
+                .padding(.top, PremiumMetrics.tight)
+                .padding(.bottom, PremiumMetrics.section)
             }
         }
         .navigationTitle(room.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -99,35 +129,47 @@ struct RoomDetailView: View {
                 }
             }
         }
-        .screenBackground()
+        .grundrissScreen()
     }
 
     private var afterSection: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(T("room.after"), systemImage: "camera.fill").textRole(.bodyStrong)
-                if let data = room.afterPhoto, let image = UIImage(data: data) {
-                    HStack(spacing: 8) {
-                        if let before = room.photo.flatMap(UIImage.init(data:)) {
-                            labeled(before, T("room.before.label"))
-                        }
-                        labeled(image, T("room.after.label"))
+        VStack(alignment: .leading, spacing: 10) {
+            SectionLabel(T("room.after"))
+            if let data = room.afterPhoto, let image = UIImage(data: data) {
+                HStack(spacing: 8) {
+                    if let before = room.photo.flatMap(UIImage.init(data:)) {
+                        labeled(before, T("room.before.label"))
                     }
-                } else {
-                    Text(T("room.after.d")).textRole(.note).foregroundStyle(.secondary)
+                    labeled(image, T("room.after.label"))
                 }
-                PhotosPicker(selection: $afterItem, matching: .images) {
-                    Text(room.afterPhoto == nil ? T("room.after.add") : T("room.after.change"))
-                }
-                .buttonStyle(.secondary)
+            } else {
+                Text(T("room.after.d"))
+                    .font(Grundriss.note)
+                    .foregroundStyle(Grundriss.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            PhotosPicker(selection: $afterItem, matching: .images) {
+                Text(room.afterPhoto == nil ? T("room.after.add") : T("room.after.change"))
+            }
+            .buttonStyle(.grundrissOutline)
         }
     }
 
     private func labeled(_ image: UIImage, _ label: String) -> some View {
-        Image(uiImage: image).resizable().scaledToFill().frame(height: 130).frame(maxWidth: .infinity).clipped()
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(alignment: .topLeading) { InfoPill(label, systemImage: "photo").padding(6) }
+        Color.clear
+            .frame(height: 130)
+            .frame(maxWidth: .infinity)
+            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .clipped()
+            .overlay(alignment: .topLeading) {
+                SectionLabel(label, color: Grundriss.ink)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(Grundriss.card)
+                    .padding(6)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
     }
 
     private var shareText: String {
@@ -146,45 +188,54 @@ struct RoomDetailView: View {
     }
 }
 
-/// Fahrplan-Kopf: Punkte-Leiste, großer nächster Schritt mit „Erledigt“.
+/// Fahrplan-Kopf (Grundriss, Fahrplan P1): Fortschritt als Maßkette, darunter im Akzentrahmen groß der nächste Schritt
+/// mit „Erledigt“.
 struct PlanHeader: View {
     let room: SavedRoom
     let proposal: InteriorProposal
     let onDone: (Int) -> Void
-    @Environment(\.theme) private var theme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 6) {
-                ForEach(0..<room.stepCount, id: \.self) { i in
-                    Capsule().fill(isDone(i) ? theme.accent : Color.secondary.opacity(0.2)).frame(height: 8)
-                }
-            }
-            .accessibilityElement()
-            .accessibilityLabel(T("plan.progress", room.doneCount, room.stepCount))
-            if let next = room.nextIndex {
+        VStack(alignment: .leading, spacing: PremiumMetrics.row) {
+            Masskette(progress: room.progress,
+                      leading: T("plan.progress", room.doneCount, room.stepCount),
+                      trailing: "\(Int((room.progress * 100).rounded())) %")
+            if let next = room.nextIndex, proposal.changes.indices.contains(next) {
                 let change = proposal.changes[next]
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(T("plan.step", next + 1, room.stepCount)).textRole(.note).opacity(0.85)
-                    Text(change.title).font(theme.heading(.title2))
-                    Text("\(change.priceText) · " + (change.diy ? T("result.diy") : T("result.pro"))).textRole(.note).opacity(0.85)
+                VStack(alignment: .leading, spacing: PremiumMetrics.row) {
+                    SectionLabel(T("plan.step", next + 1, room.stepCount))
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(Grundriss.number(next + 1))
+                            .font(Grundriss.bigFigure)
+                            .foregroundStyle(Grundriss.accent)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(change.title)
+                                .font(Grundriss.heading)
+                                .foregroundStyle(Grundriss.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text((change.diy ? T("result.diy") : T("result.pro")) + " · " + change.priceText
+                                 + " · " + T("result.minutes", change.minutes))
+                                .font(Grundriss.note)
+                                .foregroundStyle(Grundriss.mute)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                     Button(T("plan.done")) { onDone(next) }
-                        .buttonStyle(.borderedProminent).tint(.white).foregroundStyle(theme.accentSecondary)
+                        .buttonStyle(.grundriss)
                         .accessibilityIdentifier("plan.done")
                 }
-                .foregroundStyle(.white)
-                .padding(16)
+                .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: PremiumMetrics.cardRadius).fill(theme.accentSecondary))
-            } else if room.afterPhoto == nil {
-                InfoPill(T("plan.after.next"), systemImage: "camera.fill", tint: theme.accent)
+                .grundrissBox(accented: true)
             } else {
-                InfoPill(T("plan.finished"), systemImage: "checkmark.seal.fill", tint: theme.accent)
+                Text(room.afterPhoto == nil ? T("plan.after.next") : T("plan.finished"))
+                    .font(Grundriss.strong)
+                    .foregroundStyle(Grundriss.ink)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .grundrissBox()
             }
         }
-    }
-
-    private func isDone(_ i: Int) -> Bool {
-        i < proposal.changes.count ? room.done.contains(i) : room.afterPhoto != nil
     }
 }

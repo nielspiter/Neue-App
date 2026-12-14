@@ -23,7 +23,7 @@ Stand 14.12.2026 ca. 17:00 Wien · Chat „1 App-Programmierung › Einrichten m
 | 30 | Fassung 4 nach Nachträgen 16:30–18:15: 5 eigene Grundstile, je Bildschirm 5 Varianten (`entwuerfe/v4/`), Grundstil „Grundriss“ | erledigt 14.12. (Konto 2) |
 | 31 | Bewertung A–F mit blindem Zweitbewerter, Kopie-Probe, KI-Look (`entwuerfe/bewertung.md`) | erledigt 14.12.: einig 7/7, „klar andere App“, „eher Agentur“ |
 | 32 | Astra-Abstimmung (bis 3 Runden, `entwuerfe/abstimmung.md`) | Runde 1 eingereiht (`frage-design-wohnidee-1` auf cznay1) |
-| 33 | Umbau aller Bildschirme auf Grundriss (Funktionen bleiben) | in Arbeit |
+| 33 | Umbau aller Bildschirme auf Grundriss (Funktionen bleiben; `Sources/Views/Grundriss.swift` hält alle Stilwerte) | erledigt 14.12., nicht kompiliert. Offen: Nummern im Foto und Wochenplan brauchen Positions-/Zeitangaben der KI (Proxy-Rezept); Schriften als Systemschrift (Schriftdateien fehlen); VARIANTEN.md-Zeile (Leiste jetzt classic) durch Steuerung |
 | 23 | Prüflauf | wartet: CI baut nur Apps aus `scripts/aktive_apps.txt` (Steuerung gefragt) |
 
 ## Meilensteine (Schätzung)

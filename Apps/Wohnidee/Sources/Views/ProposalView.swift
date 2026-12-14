@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis: wichtigste Aussage groß (Stil), dann was bleibt, Farben, Umsetzungsliste mit Preis, ein klarer nächster Schritt.
+/// Ergebnis (Grundriss, Ergebnis P1 „Kostenaufstellung mit Farbkarte“): Etikett und Stil als Titel, das Foto,
+/// die Farbkarte als benannte Streifen, die Schritte als Tabelle mit Preisen und eine ehrliche Summe als Spanne.
 struct ProposalView: View {
     let photo: UIImage
     let proposal: InteriorProposal
@@ -15,24 +16,46 @@ struct ProposalView: View {
     var body: some View {
         if proposal.isUsable {
             NavigationStack {
-                ScrollView { ProposalContent(photo: photo, proposal: proposal, isDemo: isDemo, done: []) .padding(.bottom, 90) }
-                    .safeAreaInset(edge: .bottom) {
-                        Button(T("result.save")) { save() }
-                            .buttonStyle(.primary)
-                            .padding(PremiumMetrics.outer)
-                            .background(.bar)
-                            .accessibilityIdentifier("result.save")
-                    }
-                    .toolbar {
-                        ToolbarItem(placement: .topBarLeading) { Button(T("result.retake"), action: onRetake) }
-                    }
-                    .screenBackground()
+                ScrollView {
+                    ProposalContent(photo: photo, proposal: proposal, isDemo: isDemo, done: [])
+                        .padding(.vertical, PremiumMetrics.tight)
+                        .padding(.bottom, PremiumMetrics.section)
+                }
+                .safeAreaInset(edge: .bottom) {
+                    Button(T("result.save")) { save() }
+                        .buttonStyle(.grundriss)
+                        .padding(Grundriss.gutter)
+                        .background(Grundriss.bg)
+                        .overlay(alignment: .top) { Hairline() }
+                        .accessibilityIdentifier("result.save")
+                }
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) { Button(T("result.retake"), action: onRetake) }
+                }
+                .grundrissScreen()
             }
         } else {
-            EmptyStateView(systemImage: "camera.metering.unknown", title: T("result.unusable"),
-                           message: proposal.room.summary.isEmpty ? T("result.unusable.d") : proposal.room.summary,
-                           actionTitle: T("result.retake"), action: onRetake)
+            unusable
         }
+    }
+
+    /// Kein Raum erkannt: sachlich wie ein Prüfvermerk, ein Knopf für ein neues Foto.
+    private var unusable: some View {
+        VStack(alignment: .leading, spacing: PremiumMetrics.row) {
+            GrundrissTitle(title: T("result.unusable"), font: Grundriss.title2)
+            Text(proposal.room.summary.isEmpty ? T("result.unusable.d") : proposal.room.summary)
+                .font(.body)
+                .foregroundStyle(Grundriss.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("result.retake"), action: onRetake)
+                .buttonStyle(.grundriss)
+                .padding(.top, PremiumMetrics.tight)
+            Spacer(minLength: 0)
+        }
+        .padding(Grundriss.gutter)
+        .padding(.top, PremiumMetrics.section)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .grundrissScreen()
     }
 
     private func save() {
@@ -45,87 +68,186 @@ struct ProposalView: View {
     }
 }
 
-/// Inhalt des Vorschlags, auch in der Raum-Ansicht benutzt.
+/// Inhalt des Vorschlags, auch in der Raum-Ansicht benutzt (dort mit Abhak-Kästchen je Schritt).
+/// Polstert sich selbst: Texte mit Seitenrand, das Foto über die ganze Breite.
 struct ProposalContent: View {
     let photo: UIImage?
     let proposal: InteriorProposal
     var isDemo = false
     var done: Set<Int>
     var onToggle: ((Int) -> Void)?
-    @Environment(\.theme) private var theme
 
-    /// Entwurf Ergebnis-A2 (Empfehlung): Stil groß, Farben als Band, Foto klein neben „bleibt“, Schritte nummeriert.
     var body: some View {
         VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-            if isDemo { InfoPill(T("result.demo"), systemImage: "info.circle") }
-            Text(T("result.kicker", T("room.kind.\(proposal.room.kind)"))).textRole(.note).foregroundStyle(.secondary)
-            Text(proposal.styleTitle).font(theme.heading(.largeTitle)).accessibilityAddTraits(.isHeader)
-            Text(proposal.idea).textRole(.body)
-            HStack(spacing: 0) {
-                ForEach(proposal.palette, id: \.self) { swatch in
-                    swatch.color.overlay(alignment: .bottomLeading) {
-                        Text(swatch.name).font(.caption2).padding(5)
-                            .foregroundStyle(swatch.isDark ? Color.white : Color.black.opacity(0.75))
-                    }
-                    .accessibilityElement().accessibilityLabel("\(swatch.name): \(swatch.use)")
-                }
+            header.padding(.horizontal, Grundriss.gutter)
+            if let photo {
+                Color.clear
+                    .frame(height: 200)
+                    .frame(maxWidth: .infinity)
+                    .overlay { Image(uiImage: photo).resizable().scaledToFill() }
+                    .clipped()
+                    .accessibilityHidden(true)
             }
-            .frame(height: 70)
-            .clipShape(RoundedRectangle(cornerRadius: PremiumMetrics.cardRadius))
-            HStack(alignment: .top, spacing: 8) {
-                if let photo {
-                    Image(uiImage: photo).resizable().scaledToFill()
-                        .frame(maxWidth: .infinity).frame(height: 120).clipped()
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                }
-                Card {
+            VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+                if !proposal.palette.isEmpty { colourCard }
+                if !proposal.keeps.isEmpty { keeps }
+                steps
+                notes
+            }
+            .padding(.horizontal, Grundriss.gutter)
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
+            if isDemo {
+                SectionLabel(T("result.demo"), color: Grundriss.accent)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .overlay(Rectangle().strokeBorder(Grundriss.accent, lineWidth: Grundriss.hairline))
+            }
+            GrundrissTitle(title: proposal.styleTitle,
+                           label: T("result.kicker", T("room.kind.\(proposal.room.kind)")),
+                           font: Grundriss.title2)
+            Text(proposal.idea)
+                .font(.body)
+                .foregroundStyle(Grundriss.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Farbkarte: fünf (oder so viele wie geliefert) benannte Streifen.
+    private var colourCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            SectionLabel(T("result.palette"))
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(proposal.palette, id: \.self) { swatch in
                     VStack(alignment: .leading, spacing: 4) {
-                        Label(T("result.keeps"), systemImage: "lock.fill").textRole(.bodyStrong).foregroundStyle(theme.accentSecondary)
-                        Text(proposal.keeps.joined(separator: "\n")).textRole(.note)
+                        swatch.color.frame(height: 54)
+                        Text(swatch.name)
+                            .font(Grundriss.label)
+                            .foregroundStyle(Grundriss.ink)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.trailing, 2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(swatch.name): \(swatch.use)")
                 }
             }
-            SectionHeader(T("result.steps"), trailing: proposal.totalText)
+            Text(proposal.palette.map { "\($0.name): \($0.use)" }.joined(separator: " · "))
+                .font(Grundriss.note)
+                .foregroundStyle(Grundriss.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var keeps: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            SectionLabel(T("result.keeps"))
+            ForEach(Array(proposal.keeps.enumerated()), id: \.offset) { _, item in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text("—").font(Grundriss.figure).foregroundStyle(Grundriss.mute).accessibilityHidden(true)
+                    Text(item).font(Grundriss.note).foregroundStyle(Grundriss.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    /// Schritte als Tabelle: Nummer in Akzent, Text, Preis rechts; darunter Doppellinie und Summe als Spanne.
+    private var steps: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionLabel(T("result.steps")).padding(.bottom, 4)
+            Hairline()
             ForEach(Array(proposal.changes.enumerated()), id: \.offset) { index, change in
-                Card { changeRow(index, change) }
+                changeRow(index, change)
+                Hairline()
             }
-            if !proposal.palette.isEmpty {
-                Text(proposal.palette.map { "\($0.name): \($0.use)" }.joined(separator: " · ")).textRole(.note).foregroundStyle(.secondary)
+            DoubleRule().padding(.top, 2)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T("result.sum")).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
+                Spacer(minLength: 8)
+                Text(proposal.totalMax <= 0 ? proposal.totalText : T("result.approx", proposal.totalText))
+                    .font(.system(.callout, design: .monospaced, weight: .semibold))
+                    .foregroundStyle(Grundriss.ink)
+                    .multilineTextAlignment(.trailing)
             }
+            .padding(.top, 10)
+            .accessibilityElement(children: .combine)
+            Text(T("result.ranges"))
+                .font(Grundriss.note)
+                .foregroundStyle(Grundriss.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+        }
+    }
+
+    private var notes: some View {
+        VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
             if !proposal.renterNote.isEmpty {
-                Label(proposal.renterNote, systemImage: "key.fill").textRole(.note).foregroundStyle(.secondary)
+                Label(proposal.renterNote, systemImage: "key")
+                    .font(Grundriss.note).foregroundStyle(Grundriss.mute)
             }
             if !proposal.avoid.isEmpty {
-                Label(proposal.avoid, systemImage: "hand.raised.fill").textRole(.note).foregroundStyle(.secondary)
+                Label(proposal.avoid, systemImage: "hand.raised")
+                    .font(Grundriss.note).foregroundStyle(Grundriss.mute)
             }
-            Text(T("result.disclaimer")).textRole(.note).foregroundStyle(.secondary)
+            Text(T("result.disclaimer"))
+                .font(Grundriss.note)
+                .foregroundStyle(Grundriss.mute)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(PremiumMetrics.outer)
     }
 
     private func changeRow(_ index: Int, _ change: InteriorProposal.Change) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        let isDone = done.contains(index)
+        return HStack(alignment: .firstTextBaseline, spacing: 10) {
             if let onToggle {
                 Button { onToggle(index) } label: {
-                    Image(systemName: done.contains(index) ? "checkmark.circle.fill" : "circle")
-                        .font(.title2).foregroundStyle(theme.accent)
+                    ZStack {
+                        Rectangle().fill(isDone ? Grundriss.accentFill : Color.clear)
+                        Rectangle().strokeBorder(isDone ? Grundriss.accentFill : Grundriss.line, lineWidth: 1.5)
+                        if isDone {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(Grundriss.onAccent)
+                        }
+                    }
+                    .frame(width: 22, height: 22)
+                    .frame(width: PremiumMetrics.tapTarget, height: PremiumMetrics.tapTarget)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(done.contains(index) ? T("plan.undo") : T("plan.done"))
-            } else {
-                Text("\(index + 1)").textRole(.bodyStrong).foregroundStyle(.white)
-                    .frame(width: 28, height: 28).background(Circle().fill(theme.accentSecondary))
+                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
+                .accessibilityLabel(isDone ? T("plan.undo") : T("plan.done"))
             }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(change.title).textRole(.bodyStrong).strikethrough(done.contains(index))
-                Text(change.detail).textRole(.note).foregroundStyle(.secondary)
+            Text(Grundriss.number(index + 1))
+                .font(Grundriss.figure)
+                .foregroundStyle(Grundriss.accent)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(change.title)
+                    .font(Grundriss.rowTitle)
+                    .strikethrough(isDone)
+                    .foregroundStyle(isDone ? Grundriss.mute : Grundriss.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(change.detail)
+                    .font(Grundriss.note)
+                    .foregroundStyle(Grundriss.mute)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text((change.diy ? T("result.diy") : T("result.pro")) + " · " + T("result.minutes", change.minutes))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(Grundriss.label)
+                    .foregroundStyle(Grundriss.mute)
             }
             Spacer(minLength: 8)
-            Text(change.priceText).textRole(.bodyStrong).monospacedDigit()
+            Text(change.priceText)
+                .font(Grundriss.figure)
+                .foregroundStyle(Grundriss.ink)
+                .multilineTextAlignment(.trailing)
         }
+        .padding(.vertical, 10)
         .accessibilityElement(children: onToggle == nil ? .combine : .contain)
     }
 }
