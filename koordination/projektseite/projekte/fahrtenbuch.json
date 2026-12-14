@@ -686,8 +686,12 @@
       "nr": "13.6",
       "phase": "Bau",
       "titel": "Abstimmung Runde 1b einbauen: Einordnen C5 „Vorschlag mit Begründung“, Mehr als Betriebsblatt mit Fahrzeugtafel",
-      "status": "laeuft",
-      "stunden": 3
+      "status": "erledigt",
+      "stunden": 3,
+      "datum": "2026-12-15",
+      "stunden_ist": 0.5,
+      "ergebnis": "Einordnen zeigt Vorschlag, Begründung und fehlende Pflichtangaben gelb; Mehr als Betriebsblatt mit Fahrzeugtafel (nicht kompiliert).",
+      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch/Sources/Views"
     }
   ],
   "meilensteine": [
@@ -779,10 +783,10 @@
   "zustaendig": "Konto 2",
   "name": "Fahrtenbuch",
   "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
-  "stand": "Gebaut: Platz-1-Design, Fahrterkennung, Rückfahrt, Aufteilen, Fahrzeug wechseln, Tachokette, Datensicherung, neues App-Symbol (nicht kompiliert). Umbau Einordnen und Mehr läuft. Astra Runde 2 (Design, Name) läuft.",
+  "stand": "Gebaut: Platz-1-Design, Fahrterkennung, Rückfahrt, Aufteilen, Fahrzeug wechseln, Tachokette, Datensicherung, neues App-Symbol, Einordnen mit Pflichtangaben, Mehr als Betriebsblatt (nicht kompiliert). Astra Runde 2 (Design, Name) läuft.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "Einordnen und Mehr nach Abstimmung fertig, dann Video-Lücken (Mitteilung nach Fahrt, Rückgängig, Anlass-Auswahl); Stil Straßenatlas nach Astra Runde 2.",
+  "naechstes": "Video-Lücken bauen (Mitteilung nach Fahrt, Rückgängig, Anlass-Auswahl); Stil Straßenatlas nach Astra Runde 2; Prüflauf sobald Wegbuch in der Bau-Liste steht.",
   "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
   "festlegungen": [
     {
@@ -802,6 +806,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "Einordnen zeigt jetzt fehlende Pflichtangaben gelb; Mehr neu geordnet wie ein Betriebsblatt."
+    },
     {
       "datum": "2026-12-15",
       "text": "Neues App-Symbol „Straßenbuch“ eingesetzt (Straße im aufgeschlagenen Buch)."
@@ -855,7 +863,7 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-14T23:10:00Z",
+  "aktualisiert": "2026-12-14T23:25:00Z",
   "von": "1 App-Programmierung › Fahrtenbuch (Teil 3, Konto 2)",
   "ergebnisse": [
     {
