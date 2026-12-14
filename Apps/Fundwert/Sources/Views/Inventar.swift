@@ -136,3 +136,35 @@ enum Inventar {
         return String(format: "%04d", rank)
     }
 }
+
+/// Waagrechte Karteireiter: der gewählte Reiter ist mit der Linie darunter verbunden (Karteikasten).
+struct RegisterTabs: View {
+    @Binding var selection: String
+    let tabs: [(id: String, title: String)]
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 4) {
+            ForEach(tabs.indices, id: \.self) { index in
+                let tab = tabs[index]
+                let selected = tab.id == selection
+                Button { selection = tab.id } label: {
+                    Text(tab.title)
+                        .font(InvFont.mono(12, relativeTo: .subheadline, bold: selected))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .foregroundStyle(selected ? Inv.ink : Color.secondary)
+                        .padding(.horizontal, 10)
+                        .frame(maxWidth: .infinity, minHeight: selected ? 44 : 38)
+                        .background(selected ? Inv.card : Inv.paper)
+                        .overlay(alignment: .top) { Rectangle().fill(selected ? Inv.stamp : Inv.line).frame(height: selected ? 3 : 1) }
+                        .overlay(alignment: .leading) { Rectangle().fill(Inv.line).frame(width: 1) }
+                        .overlay(alignment: .trailing) { Rectangle().fill(Inv.line).frame(width: 1) }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
+            }
+        }
+        .overlay(alignment: .bottom) { Rectangle().fill(Inv.ink).frame(height: 1) }
+    }
+}

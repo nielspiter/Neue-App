@@ -43,12 +43,12 @@ struct CollectionView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
                             summary
-                            Picker("", selection: $mode) {
-                                Text(T("collection.timeline")).tag("timeline")
-                                Text(T("collection.byCategory")).tag("category")
-                                Text(T("collection.furniture")).tag("furniture")
-                            }
-                            .pickerStyle(.segmented)
+                            // Platz 1 Sammlung: Karteikasten mit waagrechten Registern statt Segment-Schalter.
+                            RegisterTabs(selection: $mode, tabs: [
+                                ("timeline", T("collection.timeline")),
+                                ("category", T("collection.byCategory")),
+                                ("furniture", T("collection.furniture"))
+                            ])
                             if mode != "furniture" { shelfBar }
                             if mode != "furniture" && visibleFinds.isEmpty && !finds.isEmpty {
                                 Text(searchText.isEmpty ? T("search.none", shelf) : T("search.none", searchText))
@@ -67,7 +67,7 @@ struct CollectionView: View {
                     }
                 }
             }
-            .screenBackground()
+            .background(Inv.paper.ignoresSafeArea())
             .navigationTitle(T("tab.collection"))
             .solidHeader()
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic), prompt: T("search.prompt"))
@@ -125,8 +125,8 @@ struct CollectionView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("collection.total")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                 Text(Money.range(totals.estimate.normalized))
-                    .font(.system(.title2, design: .serif, weight: .bold))
-                    .monospacedDigit().foregroundStyle(theme.accent)
+                    .font(InvFont.mono(26, relativeTo: .title2, bold: true))
+                    .foregroundStyle(Inv.stamp)
                     .minimumScaleFactor(0.7).lineLimit(1)
                 HStack(spacing: 10) {
                     StatTile(value: "\(totals.count)", label: T("collection.pieces"), systemImage: "square.grid.2x2.fill")
