@@ -317,3 +317,5 @@ Inhaber: „Zugang 1 [ist] der Hauptzugang zur Koordination und soll nicht kompl
 - Die Steuerung in Konto 1 prüft den Verbrauch beider Konten (eigener: get_session rate_limit_info; Konto 2: dessen Zeile in koordination/lebenszeichen/zugang-2.md, die Konto 2 bei jeder Runde mit seinem Prozentwert schreibt) und verschiebt Apps nach dieser Regel über die Auftragsliste in docs/abstimmung/an-zweiten-zugang.md.
 
 - 14.12.2026 ca. 02:30 Wien: Inhaber hat den GitHub-Actions-Rahmen auf 50 $ im Monat gesetzt (Stopp bei Grenze bleibt an). Ziel: 2 Monate Ruhe, auch wenn der Mac aus ist. Windows- und Mac-Läufe im privaten Repo apotheken-gehirn nur wenn nötig; ist der Mac an, laufen Prüfungen dort kostenlos.
+
+- 14.12.2026 ca. 02:45 Wien: Inhaber zur Frage „USA in die Rangliste einrechnen?“: „b“ = nein, bei Europa bleiben (DACH, GB/IE, Südeuropa, übriges Europa). Die 10 Apps bleiben wie in docs/LEITBILD_VERFAHREN.md. Nicht erneut vorschlagen, außer der Inhaber fragt.
