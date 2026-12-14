@@ -45,7 +45,7 @@ struct InvoiceListView: View {
                         emptyState
                     }
                 } else {
-                    ForEach(groups, id: \.title) { group in
+                    ForEach(groups) { group in
                         Section(group.title) {
                             ForEach(group.docs) { doc in
                                 NavigationLink(value: DocRoute(id: doc.id)) {
@@ -74,14 +74,20 @@ struct InvoiceListView: View {
     }
 
     /// Nach Monat gruppiert („Dezember 2026“).
-    private var groups: [(title: String, docs: [BillingDocument])] {
-        var result: [(title: String, docs: [BillingDocument])] = []
+    struct MonthGroup: Identifiable {
+        let title: String
+        var docs: [BillingDocument]
+        var id: String { title }
+    }
+
+    private var groups: [MonthGroup] {
+        var result: [MonthGroup] = []
         for doc in visible {
             let title = doc.issueDate.formatted(.dateTime.month(.wide).year())
             if let last = result.indices.last, result[last].title == title {
                 result[last].docs.append(doc)
             } else {
-                result.append((title, [doc]))
+                result.append(MonthGroup(title: title, docs: [doc]))
             }
         }
         return result

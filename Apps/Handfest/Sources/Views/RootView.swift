@@ -72,9 +72,11 @@ struct RootView: View {
         }
         .reviewPrompt(core: core, isBusy: showScan || showNew)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
-            // Nach dem Fragebogen nicht gleich die Kamera: Rechnungen sind der Einstieg.
+            // Bei `.planThenMain` setzt der Kern das nur für Bildschirmfotos und Kamera-Tests (`-shotScan YES`):
+            // dann „Aus Foto“ öffnen. Sonst sind die Rechnungen der Einstieg.
             guard wants else { return }
             core.wantsImmediateScan = false
+            showScan = true
         }
     }
 
