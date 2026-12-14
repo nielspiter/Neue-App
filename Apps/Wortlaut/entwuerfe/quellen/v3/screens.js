@@ -416,7 +416,7 @@ S.push({
 <h1 class="h1" style="font-size:28px">Wie oft nehmen Sie Gespräche auf?</h1>
 <div class="plan"><span class="rd"></span><span class="sp"><b>Ab und zu</b><br><span class="xs mu">bis 3 in der Woche</span></span></div>
 <div class="plan on"><span class="rd"></span><span class="sp"><b>Oft</b><br><span class="xs mu">Vorlesungen, Kundentermine</span></span></div>
-<div class="box"><div class="lab">Unser Vorschlag</div><div class="h3">Plus im Jahr: 39,99 €</div><div class="sm">Unbegrenzt Gespräche, Export als PDF und Untertitel, Ordner. Bei „ab und zu“ reicht gratis.</div></div>
+<div class="box"><div class="lab">Unser Vorschlag</div><div class="h3">Plus im Jahr: 39,99 €</div><div class="sm">Unbegrenzte Gespräche, Export als PDF und Untertitel, Ordner. Bei „ab und zu“ reicht gratis.</div></div>
 <div style="flex:1"></div>
 <span class="btn">7 Tage testen</span>
 <div class="xs mu" style="margin-bottom:20px">Erinnerung an Tag 5, Abbuchung an Tag 7. Beispielpreise.</div>
@@ -427,9 +427,9 @@ S.push({
 <div class="row"><span class="sp"></span><span class="ib">${I("x")}</span></div>
 <h1 class="h1" style="font-size:30px">Wortlaut Plus</h1>
 <div class="row" style="gap:10px;align-items:stretch"><div class="ptag on"><span class="lab">Jahr</span><span class="num big">39,99</span><span class="xs">€ · 3,33 € im Monat</span></div><div class="ptag"><span class="lab">Monat</span><span class="num big">5,99</span><span class="xs">€ im Monat</span></div></div>
-<div class="lines"><div>Unbegrenzt Gespräche (gratis: 3 je Woche)</div><div>Export als PDF, Text und Untertitel</div><div>Ordner ohne Grenze</div></div>
+<div class="lines"><div>Unbegrenzte Gespräche (gratis: 3 je Woche)</div><div>Export als PDF, Text und Untertitel</div><div>Ordner ohne Grenze</div></div>
 <div style="flex:1"></div>
-<span class="btn" style="height:58px;flex-direction:column;gap:0">7 Tage testen<small class="xs" style="font-weight:500">Erinnerung an Tag 5</small></span>
+<div class="xs" style="margin-bottom:6px">7 Tage kostenlos, danach 39,99 € pro Jahr. Verlängert sich automatisch, jederzeit in den Einstellungen kündbar.</div><span class="btn" style="height:58px;flex-direction:column;gap:0">7 Tage testen<small class="xs" style="font-weight:500">Erinnerung an Tag 5</small></span>
 <div class="sm" style="text-align:center;text-decoration:underline;margin-bottom:20px">Gratis weiter nutzen</div>
 </div>`) }
   ],

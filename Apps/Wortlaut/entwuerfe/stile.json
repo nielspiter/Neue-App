@@ -49,7 +49,7 @@
    "--sb": "#121212"
   },
   "fonts": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap\">",
-  "marke": "empfehlung",
+  "marke": "",
   "hauptfarbe_hex": "#E5432D",
   "hintergrund_hex": "#F3F3EF",
   "schriften": "Familjen Grotesk (+ Systemschrift für Zahlen)",
@@ -65,7 +65,7 @@
    "--bg": "#EAF0E8",
    "--fg": "#16223A",
    "--mute": "#556072",
-   "--ac": "#C8322B",
+   "--ac": "#16223A",
    "--ac-ink": "#FFFFFF",
    "--ac2": "#2D4E86",
    "--card": "#F4F8F2",
@@ -107,7 +107,7 @@
    "--sb": "#16223A"
   },
   "fonts": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Commissioner:wght@500;700;800&family=Gantari:wght@400;500;600;700&display=swap\">",
-  "marke": "",
+  "marke": "empfehlung",
   "hauptfarbe_hex": "#C8322B",
   "hintergrund_hex": "#EAF0E8",
   "schriften": "Commissioner / Gantari",

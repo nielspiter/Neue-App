@@ -1,7 +1,7 @@
 // Fünf Grundstile für Wortlaut (v3). Alle Handy-Bildschirme lesen nur diese Variablen.
 module.exports = [
   {
-    id: "spur", name: "Sprecherspur", marke: "empfehlung",
+    id: "spur", name: "Sprecherspur", marke: "",
     inspiration: "Mehrspur-Schnittplatz beim Radio: jede Stimme hat ihre eigene farbige Spur; dazu Abhör-Kopfhörer und Schnittmarken",
     text: "Wortlaut trennt Stimmen – also ist die Sprecherfarbe das Markenzeichen: Ein farbiges Band (Rot, Grün, Gelb je Sprecher) läuft durch Start, Aufnahme, Abschrift und Suche. Eine einzige kräftige Grotesk mit eigenem Charakter (Familjen Grotesk), Zahlen in der Systemschrift. Gefüllte Flächen statt Rahmenkästen, keine Großbuchstaben-Überzeilen, keine Stempel, Grundschrift 17 pt. Kein Blau, keine runden Karten, kein schwebender Knopf – klar anders als Otter; keine Zeitungs-Serif, kein Creme – kein KI-Standard.",
     hauptfarbe_hex: "#E5432D", hintergrund_hex: "#F3F3EF", schriften: "Familjen Grotesk (+ Systemschrift für Zahlen)",
@@ -21,7 +21,7 @@ module.exports = [
     }
   },
   {
-    id: "steno", name: "Stenoblock", marke: "",
+    id: "steno", name: "Stenoblock", marke: "empfehlung",
     inspiration: "Stenoblock der Gerichts- und Parlamentsstenografen: grünliches Augenschonpapier, blaue Linien, rote Randlinie, Zeitmarken am Rand",
     text: "Wortlaut tut, was früher Stenografen taten: mitschreiben, Wort für Wort. Übernommen vom Stenoblock: das grünstichige, blendarme Papier, die feinen blauen Zeilen und die rote Randlinie, links davon stehen Uhrzeit und Sprecher wie die Randnotizen der Stenografin. Eigen: kräftige Grotesk-Titel statt Schreibschrift, eckige Formen (2 px), ein eckiger roter Aufnahme-Knopf und ein Stempel „Nur auf diesem iPhone“. Kein Weiß, kein Blau als Knopffarbe, keine runden Karten – klar anders als Otter. Gut lesbar im Hörsaal, im Sprechzimmer und am Schreibtisch.",
     hauptfarbe_hex: "#C8322B", hintergrund_hex: "#EAF0E8", schriften: "Commissioner / Gantari",
@@ -30,7 +30,7 @@ module.exports = [
     diagrammart: "Sprecher-Streifen (Sprechanteil als gestückelter Strich) und Zeiger-Pegel wie ein Aussteuerungsmesser",
     fonts: "Commissioner:wght@500;700;800|Gantari:wght@400;500;600;700",
     vars: {
-      "--bg": "#EAF0E8", "--fg": "#16223A", "--mute": "#556072", "--ac": "#C8322B", "--ac-ink": "#FFFFFF", "--ac2": "#2D4E86",
+      "--bg": "#EAF0E8", "--fg": "#16223A", "--mute": "#556072", "--ac": "#16223A", "--ac-ink": "#FFFFFF", "--ac2": "#2D4E86",
       "--card": "#F4F8F2", "--card2": "#DCE6DA", "--line": "#B9CAD9", "--rule": "#D0352E", "--rw": "2px",
       "--rec": "#C8322B", "--rec-ink": "#FFFFFF", "--hl": "#FFE58A", "--sp1": "#C8322B", "--sp2": "#2D4E86", "--sp3": "#8A6A12",
       "--radius": "2px", "--radius-s": "2px", "--btn-r": "3px", "--rec-r": "3px", "--dot-r": "1px", "--bw": "1.5px",

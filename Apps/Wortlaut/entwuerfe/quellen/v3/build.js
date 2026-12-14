@@ -268,6 +268,23 @@ const PHONE_CSS = `
 .dl{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:12px;font-size:14.5px}
 .dl.on{background:var(--card2);font-weight:700}
 .dl .ic{width:19px;height:19px;color:var(--mute)}
+/* ======== Stenoblock beruhigt (v6): Astra Runde 1 + Claude-Blindprüfungen ======== */
+.s-steno{--ruled:none;--line:#D3DDD8;--rule:#2D4E86;--rw:2px}
+.s-steno .scr{font-size:16.5px;line-height:1.45}
+.s-steno .bd:not(.ot) .sm{font-size:14.5px}.s-steno .bd:not(.ot) .xs{font-size:13px}
+.s-steno .bd:not(.ot) .q,.s-steno .bd:not(.ot) .mg .q{font-size:15.5px;line-height:1.4}
+.s-steno .bd:not(.ot) .mg>.l{font-size:13px}.s-steno .bd:not(.ot) .mg>.l b{font-size:14.5px}
+.s-steno .bd:not(.ot) .proto p{font-size:16.5px}
+.s-steno .bd:not(.ot) .lab,.s-steno .bd:not(.ot) .recl,.s-steno .bd:not(.ot) .cmp th,.s-steno .bd:not(.ot) .kc .kt{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:600}
+.s-steno .bd:not(.ot) .recl{color:var(--rec)}
+.s-steno .bd:not(.ot) .stamp{border:0;padding:0;transform:none;text-transform:none;letter-spacing:0;font-family:var(--font);font-weight:500;font-size:13px!important;color:var(--mute)}
+.s-steno .bd:not(.ot) .stamp br{display:none}.s-steno .bd:not(.ot) .stamp.corner{display:none}
+.s-steno .bd:not(.ot) .hl{box-shadow:none}
+.s-steno .bd:not(.ot) .flagm{color:var(--ac2)}
+.s-steno .bd:not(.ot) .wtabs .on{box-shadow:inset 0 -3px 0 var(--fg)}
+.s-steno .bd:not(.ot) .h1,.s-steno .bd:not(.ot) .h2{text-wrap:balance}
+.s-steno .bd:not(.ot) .mg .q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s-steno .tb a{font-size:11.5px}
 /* ======== Sprecherspur (v5): Hinweise der Blindprüfung vom 14.12. ======== */
 .s-spur .scr{font-size:17px;line-height:1.42}
 .s-spur .bd:not(.ot) .sm{font-size:15px}.s-spur .bd:not(.ot) .xs{font-size:13.5px}
