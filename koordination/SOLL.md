@@ -452,3 +452,14 @@ Inhaber: „Ein wichtiger Punkt, sehe bei allen Apps eine mehrsprachige Version,
 - Der Kern (Packages/PhotoCore) hat heute nur de/en: Die Kern-Übersetzungen in die 6 weiteren Sprachen sind eine eigene zentrale Aufgabe (nicht in App-Chats,
   Regel „neue Apps ändern den Kern nicht“); bis sie da ist, zeigen Kern-Bildschirme Englisch.
 - Aufgabenvorlage ergänzt (koordination/AUFGABEN_VORLAGE.json, jetzt 29 Schritte).
+
+## Nachtrag 14.12.2026 ca. 04:40 Wien: Sprachauswahl in jeder App, sofort (Inhaber, bindend; präzisiert 04:30)
+
+Inhaber: „Also, mach's anders. Sehe bei allen Apps sofort, dass man die in mehreren Sprachen verwenden kann, also, dass man da die Sprache auswählen kann.“
+- Jede App hat ab ihrer ersten Fassung (auch die schon laufenden, bei der nächsten Fassung) eine Sprachauswahl IN der App: Profil/Einstellungen → „Sprache“
+  mit „Wie das iPhone“ (Standard) und den 8 Sprachen DE, EN, FR, ES, IT, PT, NL, PL, jeweils im eigenen Namen (Deutsch, English, Français …). Umschalten
+  wirkt sofort, ohne Neustart; die Wahl wird lokal gespeichert. Beim ersten Start wird die Sprache des iPhones genommen.
+- Umsetzung je App in `Sources/L10n.swift`: `T()` liest die gewählte Sprache (UserDefaults) und lädt das passende `<sprache>.lproj`; SwiftUI-Ansichten
+  werden beim Wechsel neu gezeichnet (z. B. `.id(sprache)` an der Wurzel und `.environment(\.locale, …)` für Zahlen/Datum).
+- Der Kern braucht dasselbe für seine eigenen Texte (CoreSettingsView, Bezahlseite, Fragebogen …): zentrale Kern-Aufgabe (Auftrag 04:40), bis dahin zeigen
+  Kern-Bildschirme die Sprache des iPhones (de oder en).

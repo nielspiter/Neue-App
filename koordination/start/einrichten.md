@@ -10,3 +10,4 @@ Regeln: Nie warten, nie den Inhaber etwas bestätigen lassen; Fragen nur auf der
 
 
 Nachtrag 04:30 Wien (Inhaber): Die App wird mehrsprachig gebaut: DE, EN, FR, ES, IT, PT, NL, PL (SOLL.md Nachtrag 04:30).
+Nachtrag 04:40 Wien (Inhaber): Sprachauswahl in der App von Anfang an (Profil → Sprache), SOLL.md Nachtrag 04:40.
