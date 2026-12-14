@@ -217,3 +217,5 @@ frage-name-zeilenweise-1: docs/qualitaet/gegenlesen/eingabe/name-zeilenweise-auf
 # Lauf: Nachgefragt (kichat, KI-Helfer ab 60) – Name und Symbol international, Astra unabhängig (SOLL.md 19:40/19:50), Konto 2
 frage-marke-nachgefragt-1: docs/qualitaet/gegenlesen/eingabe/marke-nachgefragt-auftrag.md
 frage-name-wiederwert-1: docs/qualitaet/gegenlesen/eingabe/name-wiederwert-auftrag.md
+# Lauf: Pflanzen bestimmen – Astra Name + Symbol (SOLL.md 19:40/19:50), Konto 2
+frage-name-pflanzen-1: docs/qualitaet/gegenlesen/eingabe/name-pflanzen-auftrag.md
