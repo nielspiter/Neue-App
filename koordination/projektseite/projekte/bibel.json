@@ -506,6 +506,56 @@
    "link": "https://github.com/nielspiter/Neue-App/tree/claude/bibel-leitbild/Apps/BibelGlaube/entwuerfe/abstimmung",
    "stunden": 3,
    "stunden_ist": 2
+  },
+  {
+   "nr": 37,
+   "phase": "Hürden",
+   "titel": "Hürde: Gemeinfreiheit aller Bibeltexte gegenprüfen (LIZENZ.md)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "in koordination/HUERDEN.md",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 38,
+   "phase": "Hürden",
+   "titel": "Hürde: Name, Anschrift, Support-E-Mail für Datenschutz-/Hilfeseite (Inhaber)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "in koordination/HUERDEN.md",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 39,
+   "phase": "Hürden",
+   "titel": "Hürde: internationaler Name + Markenprüfung (mit Astra, SOLL.md 19:40/19:50)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "in koordination/HUERDEN.md",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 40,
+   "phase": "Hürden",
+   "titel": "Hürde: Recherche-Quellen gesperrt (App Store, YouTube) – Video-Auftrag",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "in koordination/HUERDEN.md",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 41,
+   "phase": "Test",
+   "titel": "Prüflauf Laudes-Fassung + Stiller Abschluss",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "CI-Lauf 49340321451 (vorheriger 49318433968 wegen Mac-Warteschlange abgebrochen)",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49340321451",
+   "stunden": 0.5
   }
  ],
  "ergebnisse": [
@@ -635,6 +685,6 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-14T16:10:00Z",
+ "aktualisiert": "2026-12-14T17:00:00Z",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)"
 }
