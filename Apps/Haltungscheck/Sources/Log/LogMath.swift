@@ -215,4 +215,24 @@ enum LogMath {
     static func volume(_ kg: Double) -> String {
         kg >= 10_000 ? T("volume.t", (kg / 1000).oneDecimal) : T("volume.kg", kg.whole)
     }
+
+    // MARK: Scheibenrechner
+
+    /// Übliche Scheiben im Studio (kg), schwerste zuerst.
+    static let standardPlates: [Double] = [25, 20, 15, 10, 5, 2.5, 1.25]
+
+    /// Welche Scheiben je Seite auf die Stange gehören, damit `target` erreicht wird.
+    /// Gierig von der schwersten Scheibe an; `rest` ist, was sich mit den Scheiben nicht legen lässt (je Seite).
+    static func platesPerSide(target: Double, bar: Double, plates: [Double] = standardPlates) -> (plates: [Double], rest: Double) {
+        guard target > bar else { return ([], 0) }
+        var left = (target - bar) / 2
+        var result: [Double] = []
+        for plate in plates.sorted(by: >) {
+            while left + 0.0001 >= plate {
+                result.append(plate)
+                left -= plate
+            }
+        }
+        return (result, max(0, (left * 100).rounded() / 100))
+    }
 }

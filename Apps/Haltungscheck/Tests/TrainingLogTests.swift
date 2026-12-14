@@ -125,4 +125,29 @@ final class TrainingLogTests: XCTestCase {
         session.discard()
         XCTAssertNil(session.current)
     }
+
+    func testPlatesPerSide() {
+        let a = LogMath.platesPerSide(target: 100, bar: 20)
+        XCTAssertEqual(a.plates, [25, 15])
+        XCTAssertEqual(a.rest, 0)
+        let b = LogMath.platesPerSide(target: 142.5, bar: 20)
+        XCTAssertEqual(b.plates, [25, 25, 10, 1.25])
+        XCTAssertEqual(b.rest, 0)
+        XCTAssertTrue(LogMath.platesPerSide(target: 20, bar: 20).plates.isEmpty)
+        XCTAssertEqual(LogMath.platesPerSide(target: 21, bar: 20).rest, 0.5)
+    }
+
+    func testReplaceKeepsSetCountAndClearsValues() {
+        let session = WorkoutSession()
+        session.discard()
+        session.startEmpty()
+        session.add(liftIDs: ["bench"])
+        guard let entry = session.current?.entries.first else { return XCTFail("kein Eintrag") }
+        session.addSet(to: entry.id)
+        session.replace(entry: entry.id, with: "squat")
+        XCTAssertEqual(session.current?.entries.first?.liftID, "squat")
+        XCTAssertEqual(session.current?.entries.first?.sets.count, 2)
+        XCTAssertNil(session.current?.entries.first?.sets.first?.kg)
+        session.discard()
+    }
 }

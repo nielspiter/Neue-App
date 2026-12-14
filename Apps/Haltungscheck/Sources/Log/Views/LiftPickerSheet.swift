@@ -8,6 +8,8 @@ struct LiftPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(CoreServices.self) private var core
     @Query(sort: \CustomLift.created) private var custom: [CustomLift]
+    /// Nur eine Übung wählen (Übung tauschen): Tippen übernimmt sofort.
+    var single = false
     let onAdd: ([String]) -> Void
 
     @State private var search = ""
@@ -48,7 +50,10 @@ struct LiftPickerSheet: View {
                     ForEach(lifts) { lift in
                         Button {
                             Haptics.tick()
-                            if let index = selected.firstIndex(of: lift.id) {
+                            if single {
+                                onAdd([lift.id])
+                                dismiss()
+                            } else if let index = selected.firstIndex(of: lift.id) {
                                 selected.remove(at: index)
                             } else {
                                 selected.append(lift.id)

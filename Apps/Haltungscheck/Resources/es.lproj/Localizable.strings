@@ -732,3 +732,13 @@
 "stats.change" = "%@ %%";
 "stats.change.d" = "Cambio frente al periodo anterior de igual duración";
 "stats.free" = "Todo el historial gratis, sin suscripción.";
+"workout.replace" = "Cambiar ejercicio";
+"plates.title" = "Calculadora de discos";
+"plates.target" = "Peso objetivo";
+"plates.bar" = "Barra";
+"plates.bar.kg" = "Barra %@ kg";
+"plates.perside" = "Por lado";
+"plates.none" = "Solo la barra, sin discos.";
+"plates.plate.kg" = "Disco de %@ kg";
+"plates.rest" = "Faltan %@ kg por lado que no se pueden poner con discos estándar.";
+"plates.a11y" = "Discos por lado: %@";

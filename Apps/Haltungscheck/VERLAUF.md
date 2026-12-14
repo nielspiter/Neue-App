@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis. Die jüngste Anweisung zum Projekt gilt.
 
+- 14.12. 21:55 · Konto 2 (Teil 5) · Startsatz: „Lies Apps/Haltungscheck/UEBERGABE.md … und mach weiter“ · Ergebnis: Wecker trig_01T2miRCQef8mAs7fyh1Jfi3 zeigt auf Teil 5 (alte abgeschaltet); Nachbesserung nach Video-Katalog (Auftrag 19:50 Vollgas): „Übung tauschen“ im Training und Scheibenrechner gratis (Strong: nur Pro), 8 Sprachen, 2 Tests; nicht kompiliert (Prüflauf 49386343522 wartet)
 - 14.12. 21:45 · Konto 2 (Teil 4) · Wecker (7 aufgelaufene Weckrufe) · Ergebnis: Prüflauf 49386343522 neu gestartet (voriger von außen abgebrochen), 3 Claude-Symbole (SVG + 60-px-Probe), Übergabe an Teil 5
 - 14.12. 17:55 · Konto 2 (Teil 4) · Wecker „Stündliche Runde“ (Aufträge 19:40/19:50 Name + Logo) · Ergebnis: 8 Claude-Namen (Platz 1 Platelog), Astra-Auftrag Name + Symbole eingereiht, SOLL „Marke und Gestaltung“, Hürden eingetragen
 - 14.12. 17:35 · Konto 2 (Teil 4) · Wecker „Stündliche Runde“ · Ergebnis: Astra Runde 1 einig mit Claude (3-3-3-2-2-3-3, Wettkampfscheibe), eingetragen; Ich als Zahlenregister, „Hinweise“ statt rotem „offen“; neuer Prüflauf

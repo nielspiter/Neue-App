@@ -732,3 +732,13 @@
 "stats.change" = "%@ %%";
 "stats.change.d" = "Change compared with the previous period of the same length";
 "stats.free" = "Full history free, no subscription.";
+"workout.replace" = "Replace exercise";
+"plates.title" = "Plate calculator";
+"plates.target" = "Target weight";
+"plates.bar" = "Bar";
+"plates.bar.kg" = "Bar %@ kg";
+"plates.perside" = "Per side";
+"plates.none" = "Just the bar, no plates.";
+"plates.plate.kg" = "%@ kg plate";
+"plates.rest" = "%@ kg per side can’t be made with standard plates.";
+"plates.a11y" = "Plates per side: %@";

@@ -732,3 +732,13 @@
 "stats.change" = "%@ %%";
 "stats.change.d" = "Variazione rispetto al periodo precedente di pari durata";
 "stats.free" = "Tutto lo storico gratis, senza abbonamento.";
+"workout.replace" = "Sostituisci esercizio";
+"plates.title" = "Calcolatore dischi";
+"plates.target" = "Peso obiettivo";
+"plates.bar" = "Bilanciere";
+"plates.bar.kg" = "Bilanciere %@ kg";
+"plates.perside" = "Per lato";
+"plates.none" = "Solo bilanciere, nessun disco.";
+"plates.plate.kg" = "Disco da %@ kg";
+"plates.rest" = "Mancano %@ kg per lato, non ottenibili con dischi standard.";
+"plates.a11y" = "Dischi per lato: %@";

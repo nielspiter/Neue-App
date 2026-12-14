@@ -732,3 +732,13 @@
 "stats.change" = "%@ %%";
 "stats.change.d" = "Variação face ao período anterior com a mesma duração";
 "stats.free" = "Todo o histórico grátis, sem assinatura.";
+"workout.replace" = "Trocar exercício";
+"plates.title" = "Calculadora de anilhas";
+"plates.target" = "Peso-alvo";
+"plates.bar" = "Barra";
+"plates.bar.kg" = "Barra %@ kg";
+"plates.perside" = "Por lado";
+"plates.none" = "Só a barra, sem anilhas.";
+"plates.plate.kg" = "Anilha de %@ kg";
+"plates.rest" = "Faltam %@ kg por lado que não dá para montar com anilhas padrão.";
+"plates.a11y" = "Anilhas por lado: %@";

@@ -19,6 +19,8 @@ struct ActiveWorkoutView: View {
     @State private var finishing = false
     @State private var confirmDiscard = false
     @State private var noteFor: LoggedExercise?
+    @State private var replacing: LoggedExercise?
+    @State private var platesFor: LoggedExercise?
     @State private var editingTitle = false
     /// Von Hand geöffnete Übung; ohne Wahl ist die erste Übung mit offenem Satz offen.
     @State private var focusID: UUID?
@@ -93,6 +95,15 @@ struct ActiveWorkoutView: View {
             .sheet(isPresented: $finishing) {
                 FinishWorkoutSheet(onSave: save)
                     .presentationDetents([.large])
+            }
+            .sheet(item: $replacing) { entry in
+                LiftPickerSheet(single: true) { ids in
+                    if let id = ids.first { session.replace(entry: entry.id, with: id) }
+                }
+            }
+            .sheet(item: $platesFor) { entry in
+                PlateCalculatorSheet(start: entry.sets.first(where: { !$0.done })?.kg ?? entry.sets.last?.kg ?? 60)
+                    .presentationDetents([.medium, .large])
             }
             .sheet(item: $noteFor) { entry in
                 NoteSheet(note: entry.note) { session.setNote($0, for: entry.id) }
@@ -302,6 +313,10 @@ struct ActiveWorkoutView: View {
                         session.isPresented = false
                         launcher.check(technique)
                     } label: { Label(T("workout.technique"), systemImage: "figure.strengthtraining.functional") }
+                }
+                Button { replacing = entry } label: { Label(T("workout.replace"), systemImage: "arrow.triangle.2.circlepath") }
+                if lift.equipment == .barbell || lift.equipment == .ezBar {
+                    Button { platesFor = entry } label: { Label(T("plates.title"), systemImage: "circle.circle") }
                 }
                 Button { session.move(entry: entry.id, by: -1) } label: { Label(T("workout.up"), systemImage: "arrow.up") }
                 Button { session.move(entry: entry.id, by: 1) } label: { Label(T("workout.down"), systemImage: "arrow.down") }

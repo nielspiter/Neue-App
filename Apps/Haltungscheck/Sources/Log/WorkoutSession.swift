@@ -98,6 +98,13 @@ final class WorkoutSession {
         }
     }
 
+    /// Übung tauschen (Gerät belegt): gleiche Satzzahl und Ziel, Werte leer, erledigte Sätze bleiben nur bei derselben Übung.
+    func replace(entry id: UUID, with liftID: String) {
+        guard let e = index(of: id), let old = current?.entries[e], old.liftID != liftID else { return }
+        let sets = old.sets.map { LoggedSet(kind: $0.kind) }
+        current?.entries[e] = LoggedExercise(liftID: liftID, sets: sets.isEmpty ? [LoggedSet()] : sets, targetReps: old.targetReps)
+    }
+
     func remove(entry id: UUID) {
         current?.entries.removeAll { $0.id == id }
     }

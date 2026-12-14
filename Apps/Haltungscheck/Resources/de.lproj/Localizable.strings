@@ -732,3 +732,13 @@
 "stats.change" = "%@ %%";
 "stats.change.d" = "Veränderung gegenüber dem gleich langen Zeitraum davor";
 "stats.free" = "Ganzer Zeitraum gratis, ohne Abo.";
+"workout.replace" = "Übung tauschen";
+"plates.title" = "Scheibenrechner";
+"plates.target" = "Zielgewicht";
+"plates.bar" = "Stange";
+"plates.bar.kg" = "Stange %@ kg";
+"plates.perside" = "Je Seite";
+"plates.none" = "Nur die Stange, keine Scheiben.";
+"plates.plate.kg" = "Scheibe %@ kg";
+"plates.rest" = "Je Seite fehlen %@ kg, die sich mit üblichen Scheiben nicht legen lassen.";
+"plates.a11y" = "Scheiben je Seite: %@";

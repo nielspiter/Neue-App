@@ -1,5 +1,15 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 14.12.2026 ca. 21:55 Wien (Teil 5, session_017o49zAoGRYgkUspNRApSJx)
+- Wecker „Wecker › Trainings-Tagebuch (stündlich)“ trig_01T2miRCQef8mAs7fyh1Jfi3 (xx:46) zeigt auf Teil 5; Teil-4-Wecker sind abgeschaltet.
+- **Nachbesserung nach Video-Katalog** (`docs/leitbild/videos/Haltungscheck/ZUSAMMENFASSUNG.md`, 46 Videos; Auftrag 19:50 „Vollgas“), NICHT kompiliert, Commit [skip ci]:
+  - „Übung tauschen“ im Training (Menü der Fokus-Karte; `WorkoutSession.replace`, `LiftPickerSheet(single: true)`): gleiche Satzzahl, Werte leer.
+  - Scheibenrechner gratis (Strong nur im Abo): `Log/Views/PlateCalculatorSheet.swift`, Rechnung `LogMath.platesPerSide`, Scheiben in Wettkampffarben; im Menü bei Langhantel/SZ-Stange. Nur kg (Annahme: App rechnet in kg).
+  - Texte 8 Sprachen (check_strings OK), Tests `testPlatesPerSide`, `testReplaceKeepsSetCountAndClearsValues`.
+- Weitere Lücken laut Katalog (nächste Runden): Supersätze, „Als Routine speichern“ nach freiem Training prüfen, Warnung bei sehr kurzer Dauer, Abfrage offener Sätze beim Beenden, Aufwärm-Rechner, Einheit lbs.
+- Prüflauf 49386343522 (213ee9e7) wartete 20:40 UTC noch auf einen Mac-Rechner. Danach neuen Prüflauf für diesen Stand (dispatch), dann Fotos + TestFlight 3.
+- Astra: „Konzept-Gegenlesen“ 49381566512 lief 20:40 UTC; Zeile `frage-name-satzbuch-1` offen → erst danach einen Lauf starten.
+
 ## Stand 14.12.2026 ca. 21:45 Wien (Teil 4 → Teil 5)
 - Runden 18:33–21:33 ausgefallen (Arbeitsprozess der Sitzung wurde mehrfach neu gestartet); jetzt nachgeholt.
 - **CI 49336222737 (fd87aeb2) ist NICHT fehlgeschlagen beim Übersetzen**, sondern „App bauen“ wurde nach 24 Min abgebrochen (von außen). **Neuer Prüflauf 49386343522** (213ee9e7) läuft.

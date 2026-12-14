@@ -732,3 +732,13 @@
 "stats.change" = "%@ %%";
 "stats.change.d" = "Verandering ten opzichte van de vorige even lange periode";
 "stats.free" = "Volledige geschiedenis gratis, zonder abonnement.";
+"workout.replace" = "Oefening vervangen";
+"plates.title" = "Schijvencalculator";
+"plates.target" = "Doelgewicht";
+"plates.bar" = "Stang";
+"plates.bar.kg" = "Stang %@ kg";
+"plates.perside" = "Per kant";
+"plates.none" = "Alleen de stang, geen schijven.";
+"plates.plate.kg" = "Schijf van %@ kg";
+"plates.rest" = "Per kant ontbreekt %@ kg die met gewone schijven niet lukt.";
+"plates.a11y" = "Schijven per kant: %@";

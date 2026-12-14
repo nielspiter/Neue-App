@@ -732,3 +732,13 @@
 "stats.change" = "%@ %%";
 "stats.change.d" = "Zmiana względem poprzedniego okresu o tej samej długości";
 "stats.free" = "Cała historia za darmo, bez subskrypcji.";
+"workout.replace" = "Zamień ćwiczenie";
+"plates.title" = "Kalkulator talerzy";
+"plates.target" = "Docelowy ciężar";
+"plates.bar" = "Gryf";
+"plates.bar.kg" = "Gryf %@ kg";
+"plates.perside" = "Na stronę";
+"plates.none" = "Sam gryf, bez talerzy.";
+"plates.plate.kg" = "Talerz %@ kg";
+"plates.rest" = "Brakuje %@ kg na stronę, których nie da się ułożyć ze standardowych talerzy.";
+"plates.a11y" = "Talerze na stronę: %@";
