@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "PictureThis (Glority)",
  "kurz": "Neue App aus dem Branchenreport (aussortiert (voll, Foto-KI)).",
- "aktualisiert": "2026-12-14 23:15 Wien",
+ "aktualisiert": "2026-12-14 23:55 Wien",
  "von": "1 App-Programmierung › Pflanzen bestimmen (Teil 2, Konto 2)",
  "ampel": "gelb",
  "fortschritt": 45,
- "stand": "Testversion gebaut (vorläufiger Name Specimo, Stil Herbarbeleg): Bestimmen mit Giftband und Sicherheitsstufe, Doktor mit Fallblatt und Nachkontrolle, Garten mit Gießstreifen und Erinnerungen, Herbar, Profil mit Sprachwahl; KI-Anleitungen im Proxy (Tests grün). 8 Sprachen fertig, Prüflauf läuft. Astra-Ergebnisse (Design, Name) stehen noch aus.",
+ "stand": "Testversion gebaut und auf den neuen Projektstandard Design umgestellt (weiß, SF Pro, feine Karten, Akzent Petrol-Türkis); 8 Sprachen fertig; Prüflauf 49405366420 läuft. Astra-Namensvorschlag da (Botanomi, Folivena, Sepalio), gemeinsame Bewertung folgt; vorläufig Specimo.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auf GitHub (Bau + Tests), Fehler beheben; Astra-Ergebnisse abholen und Platz 1 prüfen; Video-Recherche auf 15+.",
+ "naechstes": "Prüflauf auswerten und Fehler beheben; Namen gemeinsam bewerten (Specimo vs. Botanomi/Folivena/Sepalio); Astra-Entwurf nach Design-Standard + Blindtest; Entwurfs-Frage fragen/pflanzen-entwuerfe-v2.json.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -234,7 +234,7 @@
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "in_arbeit",
    "datum": "",
-   "ergebnis": "CI-Lauf 49396105543",
+   "ergebnis": "CI-Lauf 49405366420",
    "link": ""
   },
   {
