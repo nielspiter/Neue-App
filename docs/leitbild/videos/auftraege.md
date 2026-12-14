@@ -529,3 +529,10 @@ Ablage: `docs/leitbild/videos/Astrologie/`.
 | 5 | https://www.youtube.com/watch?v=yO6lAJlejkw | Abläufe |
 | 6 | https://www.youtube.com/watch?v=liPaAdOt34s | Abläufe |
 | 7 | https://www.youtube.com/watch?v=aN0AtSHxN6Q | Vergleich/Bezahlseite |
+## 2026-12-14 | Getrennte Eltern (Ordner Pendelplan) | Leitbild OurFamilyWizard
+
+Chat „1 App-Programmierung › Getrennte Eltern“ (Konto 1, Zweig `claude/eltern-leitbild`). Links:
+https://www.youtube.com/watch?v=Wv79WpuRBr4 · https://www.youtube.com/watch?v=q9WzMQI8rPk · https://www.youtube.com/watch?v=Pc_tQ12UX6k · https://www.youtube.com/watch?v=jHD7mdbxhmA
+Je Video: Menüleiste (Reiter, Reihenfolge), Dashboard/Start, Umgangsplan anlegen (Vorlage bis Speichern, Tipps zählen, %-Übersicht),
+Tauschanfrage, Ausgabe mit Beleg und Aufteilung, Journal/Check-in, Info Bank, PDF-Bericht, Bezahlseite. Keine Bilder übernehmen.
+Ablage: `docs/leitbild/videos/Pendelplan/`.

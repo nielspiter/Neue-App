@@ -1,4 +1,12 @@
-# Entscheidungen Getrennte Eltern
+# Entscheidungen Getrennte Eltern (App „Pendelplan“, Projekt-id eltern)
 
-- 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
-- 14.12.2026 19:00 Steuerung: Inhaber 13.12.: kein Teilen über iCloud/Server. Darum: alle Daten nur auf dem Gerät; Austausch nur, wenn ein Elternteil selbst etwas exportiert (z. B. als PDF/Nachricht).
+| Datum | Art | Entscheidung | Begründung |
+|---|---|---|---|
+| 2026-12-14 19:00 | Inhaber | App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“) | Auftrag |
+| 2026-12-13 | Inhaber (über Steuerung) | Kein Teilen über iCloud/Server; alle Daten nur auf dem Gerät; Austausch nur per selbst ausgelöstem Export (PDF/Nachricht) | Inhaber |
+| 2026-12-14 17:45 | Annahme A1 | Leitbild OurFamilyWizard; deutsche Feinheiten (Wechselmodell, Ferien, Kindergeld) aus Elterntakt/Coping | US-Marktführer (4,5★/30.200), in DE kein Führer |
+| 2026-12-14 17:45 | Annahme A2 | Arbeitsname „Pendelplan“, Ordner Apps/Pendelplan | im Repo frei, beschreibt das Pendeln der Kinder |
+| 2026-12-14 17:45 | Annahme A3 | Kein Chat/keine Nachrichten zwischen Eltern; jeder führt sein eigenes Buch; Export PDF mit Prüfsumme/.ics/Text | ohne Server keine Zustellung; Inhaber 13.12. |
+| 2026-12-14 17:45 | Annahme A4 | Gratis: Plan, Heute, Kinder-Infos; Plus 3,99 €/Monat, 29,99 €/Jahr, 7 Tage gratis | OFW 150–300 $/Jahr, Elterntakt 6,99 €/Monat; nur ein Elternteil zahlt |
+| 2026-12-14 17:45 | Annahme A5 | Nie „gerichtsfest“ werben; „geordnet und nachvollziehbar“, Hinweis „keine Rechtsberatung“ | DE-Recht, Hürde H1 |
+| 2026-12-14 17:45 | Annahme A6 | KI nur für Dokumentfotos (Elternbrief → Termine, Beleg → Ausgabe), keine Kinderfotos | Datensparsamkeit, Kern „Foto rein, KI raus“ |

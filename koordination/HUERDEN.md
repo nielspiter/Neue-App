@@ -104,3 +104,9 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | fotobearbeitung | Schriften Hanken Grotesk + Sometype Mono in der App | Lizenz | OFL-Lizenztexte beilegen | Chat | offen |
 | fotobearbeitung | Schreiben in die Fotomediathek (PhotoKit, Bearbeitung nicht-zerstörend) | Daten | Zugriffs-Texte (NSPhotoLibrary…) ehrlich formulieren, nichts verlässt das Handy | Chat | offen |
 | astrologie | Apple 4.3: Astrologie/Wahrsagen gilt als volle Kategorie (4.3(b) seit 6/2026 strenger) | Apple-Regel | eigenen Nutzen klar belegen (Gerät-only, Himmel per Kamera, Foto-Tagebuch), Prüfnotiz für Apple | Chat/Inhaber | offen |
+| eltern | Rechtsprüfung Familienrecht: Betreuungsanteil/Unterhalt-Hinweise, Wortwahl „nachvollziehbar“ statt „gerichtsfest“ | Recht | Prüfung vor Store-Texten; Hinweis „keine Rechtsberatung“ | Chat, dann Inhaber | offen |
+| eltern | Sensible Kinder-/Gesundheitsdaten (Medikamente, Allergien) | Daten | nur Gerät, Face-ID-Sperre, Datenblatt | Chat | offen |
+| eltern | Dokumentfotos (Elternbrief, Beleg) gehen an KI-Anbieter | Daten verlassen das Handy | Kernfunktion, Datenblatt, Zustimmung (Kern); keine Kinderfotos | Chat | offen |
+| eltern | Nutzen ohne gemeinsame Ansicht beider Eltern (kein Server/iCloud, Inhaber 13.12.) ungeprüft | Markt | Probe mit Testeltern; Export/Datei-Übernahme als Ausgleich | Chat / Inhaber | offen |
+| eltern | Ferien je Bundesland/Kanton: Quelle und jährliche Pflege | Qualität/Lizenz | KMK-Daten (amtlich), Aktualisierung je App-Fassung | Chat | offen |
+| eltern | Apple 4.3: Co-Parenting-Kategorie mit vielen Apps | Apple | eigener Nutzen SOLL.md 3 (nur Gerät, DE-Modelle, Anteil, Foto→Termin), Prüfnotiz | Chat | offen |
