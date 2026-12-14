@@ -232,3 +232,5 @@
 "lock.unlock" = "Entsperren";
 "profile.lock" = "App-Sperre (Face ID oder Code)";
 "profile.lock.footer" = "Beim Öffnen fragt die App nach Face ID, Touch ID oder Ihrem Gerätecode. Hilft, wenn andere Ihr iPhone in der Hand haben.";
+"amounts.hide" = "Beträge ausblenden";
+"amounts.show" = "Beträge zeigen";

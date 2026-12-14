@@ -232,3 +232,5 @@
 "lock.unlock" = "Déverrouiller";
 "profile.lock" = "Verrouillage (Face ID ou code)";
 "profile.lock.footer" = "À l’ouverture, l’app demande Face ID, Touch ID ou votre code. Utile quand d’autres tiennent votre iPhone.";
+"amounts.hide" = "Masquer les montants";
+"amounts.show" = "Afficher les montants";

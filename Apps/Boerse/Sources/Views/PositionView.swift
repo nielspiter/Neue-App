@@ -3,6 +3,7 @@ import SwiftData
 
 /// Eine Position: Wert, Einstand, Kosten, Ausschüttungen, „Was ist das?“, Buchungen und Angaben zum Nachtragen.
 struct PositionView: View {
+    @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
     @Bindable var position: Position
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss

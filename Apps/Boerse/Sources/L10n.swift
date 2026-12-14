@@ -73,15 +73,24 @@ extension Date {
     }
 }
 
+/// „Beträge ausblenden“ (Auge oben im Depot): alle Geldbeträge erscheinen als „•••• €“, Prozente bleiben sichtbar.
+enum BetraegeAusblenden {
+    static let key = "hideAmounts"
+    static var aktiv: Bool { UserDefaults.standard.bool(forKey: key) }
+    static var platzhalter: String { "•••• " + (Locale(identifier: "de_DE@currency=" + Steuerland.aktuell.waehrung).currencySymbol ?? "") }
+}
+
 extension Double {
     /// Geldbetrag in der Währung des gewählten Landes, z. B. "2.960,50 €".
     var geld: String {
-        formatted(.currency(code: Steuerland.aktuell.waehrung).locale(AppSprache.locale))
+        if BetraegeAusblenden.aktiv { return BetraegeAusblenden.platzhalter }
+        return formatted(.currency(code: Steuerland.aktuell.waehrung).locale(AppSprache.locale))
     }
 
     /// Geldbetrag ohne Nachkommastellen, z. B. "26.275 €".
     var geldGanz: String {
-        formatted(.currency(code: Steuerland.aktuell.waehrung).precision(.fractionLength(0)).locale(AppSprache.locale))
+        if BetraegeAusblenden.aktiv { return BetraegeAusblenden.platzhalter }
+        return formatted(.currency(code: Steuerland.aktuell.waehrung).precision(.fractionLength(0)).locale(AppSprache.locale))
     }
 
     /// Prozentwert (0–100) mit einer Nachkommastelle, z. B. "20,2 %".

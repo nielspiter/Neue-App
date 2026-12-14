@@ -4,6 +4,7 @@ import PhotoCore
 
 /// Start: Gesamtwert groß mit Stand-Datum, Freibetrag-Uhr (Zählwerk), Kosten-Beleg, Positionsliste.
 struct DepotView: View {
+    @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
     var onErfassen: () -> Void = {}
 
     @Environment(CoreServices.self) private var core
@@ -62,6 +63,16 @@ struct DepotView: View {
             }
             .papierGrund()
             .navigationTitle(T("tab.depot"))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        betraegeAus.toggle()
+                    } label: {
+                        Image(systemName: betraegeAus ? "eye.slash" : "eye")
+                    }
+                    .accessibilityLabel(T(betraegeAus ? "amounts.show" : "amounts.hide"))
+                }
+            }
         }
     }
 
@@ -243,8 +254,10 @@ struct FreibetragUhr: View {
 struct Zaehlwerk: View {
     let wert: Int
     var stellen: Int = 4
+    @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
 
     private var ziffern: [String] {
+        if betraegeAus { return Array(repeating: "•", count: stellen) }
         let text = String(max(0, wert))
         let auffuellen = max(0, stellen - text.count)
         return Array(repeating: "0", count: auffuellen) + text.map { String($0) }

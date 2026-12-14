@@ -4,6 +4,7 @@ import PhotoCore
 
 /// Ausschüttungen: 12 Monatsstreifen, Summe und einbehaltene Steuer im Jahr, Liste der Gutschriften.
 struct AusschuettungenView: View {
+    @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
     @Environment(CoreServices.self) private var core
     @Query(sort: \Buchung.datum, order: .reverse) private var buchungen: [Buchung]
     @State private var jahr = Calendar.current.component(.year, from: .now)

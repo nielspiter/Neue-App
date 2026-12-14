@@ -232,3 +232,5 @@
 "lock.unlock" = "Sblocca";
 "profile.lock" = "Blocco app (Face ID o codice)";
 "profile.lock.footer" = "All’apertura l’app chiede Face ID, Touch ID o il codice. Utile quando altri hanno in mano il suo iPhone.";
+"amounts.hide" = "Nascondi importi";
+"amounts.show" = "Mostra importi";

@@ -232,3 +232,5 @@
 "lock.unlock" = "Unlock";
 "profile.lock" = "App lock (Face ID or passcode)";
 "profile.lock.footer" = "When opened, the app asks for Face ID, Touch ID or your passcode. Helpful when others hold your iPhone.";
+"amounts.hide" = "Hide amounts";
+"amounts.show" = "Show amounts";

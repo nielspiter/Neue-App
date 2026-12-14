@@ -232,3 +232,5 @@
 "lock.unlock" = "Ontgrendel";
 "profile.lock" = "App-slot (Face ID of code)";
 "profile.lock.footer" = "Bij openen vraagt de app om Face ID, Touch ID of uw toegangscode. Handig als anderen uw iPhone vasthouden.";
+"amounts.hide" = "Bedragen verbergen";
+"amounts.show" = "Bedragen tonen";

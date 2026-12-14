@@ -232,3 +232,5 @@
 "lock.unlock" = "Odblokuj";
 "profile.lock" = "Blokada aplikacji (Face ID lub kod)";
 "profile.lock.footer" = "Przy otwarciu aplikacja prosi o Face ID, Touch ID lub kod. Przydatne, gdy ktoś inny trzyma Pana/Pani iPhone’a.";
+"amounts.hide" = "Ukryj kwoty";
+"amounts.show" = "Pokaż kwoty";

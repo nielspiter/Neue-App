@@ -4,6 +4,7 @@ import PhotoCore
 
 /// Auswertung (zweite Ebene im Depot): Streuung als gestapelter Waagen-Balken, Kosten-Beleg, Klumpen als Feststellung.
 struct AuswertungView: View {
+    @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
     @Environment(CoreServices.self) private var core
     @Query(sort: \Position.name) private var positionen: [Position]
     @Query(sort: \Buchung.datum, order: .reverse) private var buchungen: [Buchung]
