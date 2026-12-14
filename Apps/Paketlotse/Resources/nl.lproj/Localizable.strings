@@ -1,4 +1,4 @@
-/* Paketlotse – Nederlands */
+/* Pakuno – Nederlands */
 "tab.shipments" = "Zendingen";
 "tab.pickup" = "Ophalen";
 "tab.returns" = "Retouren";
@@ -131,7 +131,7 @@
 "sheet.never.2" = "Geen reclame, geen doorgave aan reclamebedrijven.";
 "sheet.never.3" = "Geen toegang tot je mailbox.";
 
-"paywall.headline" = "Paketlotse Plus";
+"paywall.headline" = "Pakuno Plus";
 "paywall.sub" = "Voor wie veel bestelt en retourneert.";
 "paywall.b.unlimited" = "Open zendingen";
 "paywall.b.returns" = "Open retouren";
@@ -140,7 +140,7 @@
 "paywall.free" = "Zonder Plus blijven tot %d open zendingen gratis, met alle basisfuncties.";
 
 "q.welcome.title" = "Alle pakketten op één plek";
-"q.welcome.sub" = "Paketlotse laat zien wat er vandaag komt, wat je moet ophalen en waar nog geld van een retour openstaat.";
+"q.welcome.sub" = "Pakuno laat zien wat er vandaag komt, wat je moet ophalen en waar nog geld van een retour openstaat.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS en meer: de vervoerder wordt herkend";
 "q.welcome.b2" = "Afhaalcode groot om te laten zien";
 "q.welcome.b3" = "Geen account, geen reclame";

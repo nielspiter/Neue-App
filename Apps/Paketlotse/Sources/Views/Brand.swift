@@ -1,47 +1,58 @@
 import SwiftUI
 import PhotoCore
 
-/// Schriften des Grundstils „Briefmarke“: Young Serif für Überschriften, Rethink Sans für Text und Wertziffern
-/// (beide SIL Open Font License, `Resources/Fonts`). Alle Größen wachsen mit der Textgröße des iPhones mit.
+/// Schriften nach DESIGN_STANDARD.md: iOS-Systemschrift (SF Pro), Zahlen in SF Pro Rounded; Titel semibold, große Zahlen leicht.
+/// Die Grundgröße wächst mit der Textgröße des iPhones mit (UIFontMetrics der passenden Textrolle).
 enum Typo {
     static func head(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
-        .custom("YoungSerif-Regular", size: size, relativeTo: style)
+        make(size, .semibold, style, rounded: false)
     }
 
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        .custom("Rethink Sans", size: size, relativeTo: style).weight(weight)
+        make(size, weight, style, rounded: false)
     }
 
-    /// Wertziffern (Codes, Beträge, Tage) mit gleich breiten Ziffern.
+    /// Wertziffern (Codes, Beträge, Tage): SF Pro Rounded, gleich breite Ziffern; große Zahlen leicht.
     static func value(_ size: CGFloat, _ style: Font.TextStyle = .title) -> Font {
-        .custom("Rethink Sans", size: size, relativeTo: style).weight(.heavy).monospacedDigit()
+        make(size, size >= 40 ? .regular : .semibold, style, rounded: true).monospacedDigit()
     }
 
-    /// Kleine Bezeichnung über einem Feld (wie auf einem Etikett), dunkel statt grau.
-    static let label = text(12.5, .semibold, .caption)
-}
+    static let label = text(13, .medium, .footnote)
 
-/// Zackenrand einer Briefmarke als obere Kante jedes Hauptbildschirms (Markenzeichen des Stils).
-struct StampEdge: View {
-    var body: some View {
-        GeometryReader { geo in
-            Path { p in
-                let w: CGFloat = 12, h: CGFloat = 8
-                p.move(to: .zero)
-                var x: CGFloat = 0
-                while x < geo.size.width {
-                    p.addLine(to: CGPoint(x: x, y: h))
-                    p.addArc(center: CGPoint(x: x + w / 2, y: h), radius: w / 2 - 0.5,
-                             startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
-                    x += w
-                }
-                p.addLine(to: CGPoint(x: geo.size.width, y: 0))
-                p.closeSubpath()
-            }
-            .fill(Palette.accent)
+    private static func make(_ size: CGFloat, _ weight: Font.Weight, _ style: Font.TextStyle, rounded: Bool) -> Font {
+        var font = UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
+        if rounded, let d = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: d, size: size) }
+        return Font(UIFontMetrics(forTextStyle: uiStyle(style)).scaledFont(for: font))
+    }
+
+    private static func uiWeight(_ w: Font.Weight) -> UIFont.Weight {
+        switch w {
+        case .ultraLight: return .ultraLight
+        case .thin: return .thin
+        case .light: return .light
+        case .medium: return .medium
+        case .semibold: return .semibold
+        case .bold: return .bold
+        case .heavy: return .heavy
+        case .black: return .black
+        default: return .regular
         }
-        .frame(height: 8)
-        .accessibilityHidden(true)
+    }
+
+    private static func uiStyle(_ s: Font.TextStyle) -> UIFont.TextStyle {
+        switch s {
+        case .largeTitle: return .largeTitle
+        case .title: return .title1
+        case .title2: return .title2
+        case .title3: return .title3
+        case .headline: return .headline
+        case .subheadline: return .subheadline
+        case .callout: return .callout
+        case .footnote: return .footnote
+        case .caption: return .caption1
+        case .caption2: return .caption2
+        default: return .body
+        }
     }
 }
 
@@ -53,7 +64,7 @@ struct Headline: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(meta).font(Typo.label).foregroundStyle(Palette.ink.opacity(0.8))
+            Text(meta).font(Typo.label).foregroundStyle(Palette.muted)
             Text(title).font(Typo.head(32)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .minimumScaleFactor(0.7)
@@ -95,7 +106,7 @@ struct ArrivalBand: View {
         .frame(minHeight: 104)
         .background(Palette.paper)
         .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.ink, lineWidth: Palette.rule))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.frame, lineWidth: 1))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(T("band.a11y", shipments.filter { $0.expectedDate != nil }.count))
     }
@@ -106,7 +117,7 @@ struct ArrivalBand: View {
         return VStack(spacing: 4) {
             Text(day.formatted(.dateTime.weekday(.abbreviated)))
                 .font(Typo.text(11, .bold, .caption2))
-                .foregroundStyle(today ? Palette.paper : Palette.muted)
+                .foregroundStyle(today ? Palette.accent : Palette.muted)
                 .lineLimit(1).minimumScaleFactor(0.6)
             if compact {
                 if !list.isEmpty {
@@ -127,7 +138,7 @@ struct ArrivalBand: View {
         }
         .padding(.vertical, 6).padding(.horizontal, 3)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(today ? Palette.ink : Color.clear)
+        .background(today ? Palette.tint : Color.clear)
     }
 }
 
@@ -152,7 +163,7 @@ struct PickupTicket: View {
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             Rectangle().fill(Color.clear).frame(width: 1)
-                .overlay(Rectangle().stroke(Palette.ink, style: StrokeStyle(lineWidth: 1.5, dash: [4, 4])))
+                .overlay(Rectangle().stroke(Palette.frame, lineWidth: 1))
             VStack(spacing: 2) {
                 if let d = daysLeft {
                     Text("\(max(d, 0))").font(Typo.value(30)).foregroundStyle(d <= 3 ? Palette.signal : Palette.ink)
@@ -172,7 +183,7 @@ struct PickupTicket: View {
             .padding(.vertical, 10)
         }
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.ink, lineWidth: Palette.rule))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.frame, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 
@@ -230,7 +241,7 @@ struct DeadlineRuler: View {
                     }
                     .stroke(Palette.ink.opacity(0.7), lineWidth: 1)
                     Rectangle().fill(Palette.tint).frame(width: x, height: 8)
-                    Rectangle().fill(Palette.ink).frame(height: Palette.rule)
+                    Rectangle().fill(Palette.frame).frame(height: 1)
                     Rectangle().fill(Palette.signal).frame(width: 2, height: geo.size.height).offset(x: x)
                 }
             }
@@ -259,7 +270,7 @@ struct RouteStations: View {
                     HStack(spacing: 0) {
                         Rectangle().fill(i == 0 ? Color.clear : (i < n ? Palette.accent : Palette.line)).frame(height: 2)
                         Rectangle().fill(i < n ? Palette.accent : Palette.paper).frame(width: 14, height: 14)
-                            .overlay(Rectangle().stroke(i < n ? Palette.accent : Palette.ink, lineWidth: Palette.rule))
+                            .overlay(Rectangle().stroke(i < n ? Palette.accent : Palette.muted, lineWidth: 1))
                         Rectangle().fill(i == 4 ? Color.clear : (i + 1 < n ? Palette.accent : Palette.line)).frame(height: 2)
                     }
                     .frame(height: 14)

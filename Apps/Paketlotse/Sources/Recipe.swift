@@ -14,10 +14,10 @@ enum AppRecipe {
         accentSecondary: Palette.accent2,
         onAccent: Palette.onAccent,
         fontDesign: .default,
-        cornerRadius: 14,
+        cornerRadius: 20,
         scanSymbol: "plus",
         surface: .outlined,
-        buttonShape: .block,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .grouped,
         headingWeight: .heavy,
@@ -36,7 +36,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Paketlotse",
+        displayName: "Pakuno",
         theme: theme,
         freeScans: 0,
         subscriptions: SubscriptionConfig(
@@ -88,25 +88,25 @@ enum AppRecipe {
     }
 }
 
-/// Grundstil „Briefmarke“ (Platz 1 nach Runde 2 und blinder Gegenprobe, `entwuerfe/stil2/`): Weiß und Tintenblau,
-/// Zinnober als einzige Signalfarbe, Zackenrand oben, Wertziffern groß. Alle Farben nur hier; andere Stile siehe
-/// `entwuerfe/stil2/gen_stil2.py` (gleiche Rollen), damit ein Wechsel ohne Umbau der Bildschirme geht.
+/// Grundstil „Leicht“ nach koordination/DESIGN_STANDARD.md (Inhaber 14.12.2026 23:25): Weiß, feine Flächen und Linien,
+/// Systemschrift, EINE Akzentfarbe „Pakuno-Pink“ (#C41E6E, Stilregister). Alle Farben nur hier.
 enum Palette {
-    static let accent = dynamic(0xE5482D, 0xFF7A5C)
-    static let accent2 = dynamic(0x1B1F3B, 0xC9CCF0)
-    static let onAccent = dynamic(0xFFFFFF, 0x1B0A05)
-    static let ink = dynamic(0x1B1F3B, 0xF1F1FA)
-    static let signal = dynamic(0xB3361E, 0xFF9A7A)
-    static let good = dynamic(0x1E7A55, 0x5BD69B)
-    static let bad = dynamic(0xB3261E, 0xFF8A80)
-    static let muted = dynamic(0x4E5270, 0xB0B3CC)
-    static let line = dynamic(0xF0D9D3, 0x343850)
-    static let tint = dynamic(0xFDE7E1, 0x3A2420)
-    static let paper = dynamic(0xFFFFFF, 0x12142A)
-    static let card = dynamic(0xFFF4F1, 0x1D2040)
-    /// Ecken und Linien des Stils.
-    static let radius: CGFloat = 14
-    static let rule: CGFloat = 1.5
+    static let accent = dynamic(0xC41E6E, 0xFF5FA2)
+    static let accent2 = dynamic(0x111318, 0xF2F3F5)
+    static let onAccent = dynamic(0xFFFFFF, 0x1A0610)
+    static let ink = dynamic(0x111318, 0xF2F3F5)
+    static let signal = dynamic(0xC2410C, 0xFF8A4C)
+    static let good = dynamic(0x15803D, 0x4ADE80)
+    static let bad = dynamic(0xB91C1C, 0xF87171)
+    static let muted = dynamic(0x6B7280, 0x9CA3AF)
+    static let line = dynamic(0xECEDF0, 0x26272E)
+    /// Feine Umrandung von Flächen (statt dicker dunkler Rahmen).
+    static let frame = dynamic(0xECEDF0, 0x2A2B33)
+    static let tint = dynamic(0xFCE7F1, 0x3A1628)
+    static let paper = dynamic(0xFFFFFF, 0x0B0B0F)
+    static let card = dynamic(0xF6F7F9, 0x16171C)
+    static let radius: CGFloat = 20
+    static let rule: CGFloat = 1
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in

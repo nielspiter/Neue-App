@@ -13,7 +13,7 @@ struct CarrierBadge: View {
             .lineLimit(1).minimumScaleFactor(0.6)
             .padding(.horizontal, 4)
             .frame(minWidth: size * 0.9, minHeight: size * 0.55)
-            .overlay(RoundedRectangle(cornerRadius: 3).stroke(Palette.ink, lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: 3).stroke(Palette.frame, lineWidth: 1))
             .accessibilityLabel(carrier.displayName)
     }
 }
@@ -117,6 +117,6 @@ struct EmptyHint: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
-            .stroke(Palette.ink, style: StrokeStyle(lineWidth: Palette.rule, dash: [6, 5])))
+            .stroke(Palette.frame, lineWidth: 1))
     }
 }

@@ -95,8 +95,7 @@ struct AddShipmentView: View {
                         .font(Typo.text(14, .heavy, .subheadline))
                         .foregroundStyle(Palette.good)
                         .padding(.horizontal, 6).padding(.vertical, 3)
-                        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Palette.good, lineWidth: 2))
-                        .rotationEffect(.degrees(-3))
+                        .background(Palette.good.opacity(0.12), in: Capsule())
                     Spacer()
                     Menu(T("action.change")) { carrierMenu }
                 }

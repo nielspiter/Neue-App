@@ -1,4 +1,4 @@
-/* Paketlotse – Português */
+/* Pakuno – Português */
 "tab.shipments" = "Encomendas";
 "tab.pickup" = "Levantar";
 "tab.returns" = "Devoluções";
@@ -131,7 +131,7 @@
 "sheet.never.2" = "Sem publicidade, sem partilha com empresas de publicidade.";
 "sheet.never.3" = "Sem acesso à sua caixa de correio.";
 
-"paywall.headline" = "Paketlotse Plus";
+"paywall.headline" = "Pakuno Plus";
 "paywall.sub" = "Para quem encomenda e devolve muito.";
 "paywall.b.unlimited" = "Encomendas em aberto";
 "paywall.b.returns" = "Devoluções em aberto";
@@ -140,7 +140,7 @@
 "paywall.free" = "Sem o Plus, até %d encomendas em aberto continuam grátis, com todas as funções básicas.";
 
 "q.welcome.title" = "Todas as encomendas num só lugar";
-"q.welcome.sub" = "O Paketlotse mostra o que chega hoje, o que você tem de levantar e onde ainda falta dinheiro de uma devolução.";
+"q.welcome.sub" = "O Pakuno mostra o que chega hoje, o que você tem de levantar e onde ainda falta dinheiro de uma devolução.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS e mais: a transportadora é reconhecida";
 "q.welcome.b2" = "Código de levantamento em grande para mostrar";
 "q.welcome.b3" = "Sem conta, sem publicidade";
