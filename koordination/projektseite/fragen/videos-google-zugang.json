@@ -27,7 +27,8 @@
   "KONTROLLE: Antworten Sie hier mit „Weg A erledigt“ oder „Weg B erledigt“ – ich teste sofort mit einem einzelnen Aufruf (kostet unter 1 Cent). Wenn eine Seite anders aussieht als beschrieben: bitte ein Bildschirmfoto schicken, nichts raten."
  ],
  "prio": 1,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "docs/leitbild/videos/UEBERGABE.md, Abschnitt STAND 14.12.2026",
- "erstellt": "2026-12-14T19:05:00Z"
+ "erstellt": "2026-12-14T19:05:00Z",
+ "antwort": "14.12. ~19:30 UTC: Projekt „Apps“ läuft in AI Studio über „My Billing Account“ (Preisstufe 1, Bildschirmfoto des Inhabers). AI-Studio-Weg (OpenAI-Form) antwortet wieder; Lauf gestartet."
 }

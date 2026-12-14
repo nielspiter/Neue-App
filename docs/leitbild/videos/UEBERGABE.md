@@ -1,5 +1,18 @@
 # Übergabe: Hilfsmittel „Videos der Marktführer lesen“ (Projekt-id videos)
 
+## STAND 14.12.2026 ~19:35 UTC (Teil 3) – GELÖST
+
+- Zugang geht: Projekt „Apps“ ist in AI Studio an „My Billing Account“ gebunden (Preisstufe 1, Nachzahlung). Weg =
+  https://generativelanguage.googleapis.com/v1beta/openai/chat/completions mit „Authorization: Bearer proxy-injected“ (Proxy setzt Schlüssel ein).
+  lauf.py steht jetzt standardmäßig auf BACKEND=studio. Vertex nimmt den AI-Studio-Schlüssel nicht (401) – nicht mehr benutzen.
+- Lauf `ZIEL=45 CAP_USD=250 PAR=10` läuft (Protokoll im Arbeitsordner der Sitzung, Kosten in kosten.csv).
+- 485 neue Links in nachsuche.md (Wozu „Nr. 2 …“/„Nr. 3 …“ bzw. Nr. 1–3 für Baukasten-Apotheke/-Friseur/-Kern). Suchgrenze 200 je Runde erreicht.
+  NOCH OFFEN (Nr. 2/3): BibelGlaube, Blattkunde, Blutdruck, Fundwert, JagdKarte, Kartenwert, Lichtprobe, Paketlotse, SchlafTagebuch, Wegbuch,
+  Wohnidee, Zutatenklar, Pendelplan, Monatsrest, Verabredet, Wortfang, Zeilenweise, Hausrunde, Schaltpult, Vorfahrt, Mitklage, Fangbuch, Wandklar,
+  GainPlate, Wiederwert; Lücken: Astrologie (The Pattern 4), Autolupe (autoDNA 4), Bauchgefuehl (3/4), Rezeptheft (Mela 4), Notenpult (flowkey 0),
+  Lichtung, MedizinWissen, Preiswacht (Geizhals 9), Depotlupe (14/14). Baukasten: WINAPO 10/45, awinta 3, Salonized 7/45 (meist NL), Shore/Fresha 0, Kern 1/15.
+  Tipp: WebSearch mit allowed_domains ["youtube.com"] statt „site:“.
+
 ## STAND 14.12.2026 ~19:05 UTC (Teil 3)
 
 - Zugang weiter blockiert. Test: Vertex v1/v1beta1 (3.5-flash, 2.5-flash, auch ?key=, Bearer, Projektpfad) → 401 „API keys are not supported“;

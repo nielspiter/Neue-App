@@ -41,6 +41,34 @@ Ablage: `docs/leitbild/videos/Depotlupe/`.
 | 28 | How to Add Stocks to Your Portfolio on GetQuin (Easy Guide 2026) | https://www.youtube.com/watch?v=8DIMjdMqA7g | getquin Aktie hinzufügen |
 | 29 | How to Add ETFs to Your Portfolio on GetQuin (Easy Guide 2026) | https://www.youtube.com/watch?v=n4-wv2NVkX4 | getquin ETF hinzufügen |
 | 30 | getquin Review: Is getquin the Best Investment Tracking App? | https://www.youtube.com/watch?v=5SMhTCCzjX8 | getquin Bewertung |
+| 31 | How To USE getquin (QUICK & EASY) 2026 | https://www.youtube.com/watch?v=-GY6OFmhQIc | Nr. 2 getquin: Kurzanleitung 2026 |
+| 32 | How to manually import data into Getquin? | https://www.youtube.com/watch?v=O7wpudyAOFI | Nr. 2 getquin: Daten manuell importieren |
+| 33 | Ist Getquin der beste Depottracker? (Test) | https://www.youtube.com/watch?v=SSNDx4VvpKc | Nr. 2 getquin: Test mit wichtigsten Funktionen |
+| 34 | Getquin Erfahrungsbericht & Import von Portfolio Performance | https://www.youtube.com/watch?v=gmpMZwVRslU | Nr. 2 getquin: Erfahrungsbericht und Import |
+| 35 | Wie hat sich das Sparplanoffensive Depot entwickelt? Update und tracking mit getquin | https://www.youtube.com/watch?v=6-OQIgfQW3I | Nr. 2 getquin: Depot-Auswertung in der App |
+| 36 | Getquin Review | https://www.youtube.com/watch?v=eX6yinWJ92s | Nr. 2 getquin: Review Funktionen und Preise |
+| 37 | GETQUIN APP IM TEST (MEINE ERFAHRUNGEN) | https://www.youtube.com/watch?v=QOxONxWDTbQ | Nr. 2 getquin: App-Test Erfahrungen |
+| 38 | Getquin Honest Review - Is It Still Worth It in 2026? | https://www.youtube.com/watch?v=eWZOdYl6zCU | Nr. 2 getquin: Review 2026 |
+| 39 | GetQuin Review for my Dividend Portfolio Performance - Investment Tracking | https://www.youtube.com/watch?v=OAGMIqnsZx8 | Nr. 2 getquin: Dividenden-Tracking Review |
+| 40 | Getquin Premium Review | https://www.youtube.com/watch?v=liGeT_04cdU | Nr. 2 getquin: Premium-Abo Review |
+| 41 | Best FREE Dividend Tracker App - GetQuin | https://www.youtube.com/watch?v=8PZBOjrBwMA | Nr. 2 getquin: Gratis-Funktionen Dividenden |
+| 42 | How to Import CSV to Getquin | https://www.youtube.com/watch?v=TXwTTWV8gqA | Nr. 2 getquin: CSV-Import |
+| 43 | My Dividend Portfolio Review & UPDATE with GetQuin Dividend Tracking | https://www.youtube.com/watch?v=MBhR4gWt4yo | Nr. 2 getquin: Dividenden-Ansicht im Einsatz |
+| 44 | Getquin - Depotvorstellungen | https://www.youtube.com/watch?v=3cjQztBCKGU | Nr. 2 getquin: Depots in der App gezeigt |
+| 45 | Parqet im Test | https://www.youtube.com/watch?v=UQ3V3yCcqLY | Nr. 3 Parqet: Test Dashboard, X-Ray, Analysen |
+| 46 | Parqet Terminal | https://www.youtube.com/watch?v=IzUwF2D6Fiw | Nr. 3 Parqet: Terminal-Funktion |
+| 47 | Parqet Terminal geht live! | https://www.youtube.com/watch?v=95oYNFLZs4o | Nr. 3 Parqet: Terminal-Start offiziell |
+| 48 | Parqet App Test (2026) Erfahrungen & Tutorial | https://www.youtube.com/watch?v=GvsKGMTcx4U | Nr. 3 Parqet: App-Test und Tutorial 2026 |
+| 49 | Portfolio Performance vs Parqet Review 2026 | https://www.youtube.com/watch?v=Oz5nz7_4uGc | Nr. 3 Parqet: Vergleich mit Portfolio Performance |
+| 50 | Beste Dividenden Übersicht: Parqet Dividendenkalender | https://www.youtube.com/watch?v=Wg102XYgAYU | Nr. 3 Parqet: Dividendenkalender |
+| 51 | Portfolio konfigurieren & Beta Circle | https://www.youtube.com/watch?v=Xe5nnBm6cnQ | Nr. 3 Parqet: Portfolio einstellen (offiziell) |
+| 52 | Parqet (Tresor One), das ausführliche Tutorial Teil 1 | https://www.youtube.com/watch?v=TlhIlqU6vqA | Nr. 3 Parqet: ausführliches Tutorial Teil 1 |
+| 53 | Neue iOS-App, Dividenden Upgrade, Überraschungsgast? Friday Fireside | https://www.youtube.com/watch?v=7A7GZLxraOo | Nr. 3 Parqet: neue iOS-App vorgestellt |
+| 54 | Dein Vergleich: Parqet (Tresor.one), Portfolio Performance, Rentablo | https://www.youtube.com/watch?v=IVjl429kJso | Nr. 3 Parqet: Vergleich mit Alternativen |
+| 55 | Parqet im Test 2026: Lohnt sich der Vermögens-Tracker wirklich? | https://www.youtube.com/watch?v=HWl5-T_4fAk | Nr. 3 Parqet: Test 2026 inkl. Plus |
+| 56 | PARQET & Trade Republic - PDF Import in unter 30 Sekunden! | https://www.youtube.com/watch?v=v1cYEXzrArw | Nr. 3 Parqet: PDF-Import Trade Republic |
+| 57 | B_002 PARQET - Euer Vermögen im Blick (Tutorial)! | https://www.youtube.com/watch?v=0IUzlndgu60 | Nr. 3 Parqet: Tutorial Vermögensübersicht |
+| 58 | Performance Vergleich #parqet | https://www.youtube.com/watch?v=Bz1PHLadynw | Nr. 3 Parqet: Performance-Vergleich Funktion |
 
 ## 2026-12-14 | Haushaltsbuch (Ordner Monatsrest) | Leitbild Finanzguru, Money Manager (Realbyte), YNAB
 
@@ -134,6 +162,22 @@ Ablage: `docs/leitbild/videos/Astrologie/`.
 | 18 | How To Save A Horoscope On CoStar? | https://www.youtube.com/watch?v=JC3Wo_oe1CM | Horoskop speichern |
 | 19 | CoStar app for iPhone & Android | https://www.youtube.com/watch?v=gjg6DVzJTQs | App-Vorstellung |
 | 20 | i try the co-star astrology machine | https://www.youtube.com/watch?v=w5sVWqM_tuI | Frage-Funktion (Short) |
+| 21 | Nebula App Review | https://www.youtube.com/watch?v=tGwsPEsUuys | Nr. 2 Nebula: Review |
+| 22 | Nebula App Review | https://www.youtube.com/watch?v=obifFfv5iCo | Nr. 2 Nebula: Review |
+| 23 | Nebula App Scam | https://www.youtube.com/watch?v=ws6uVitBWIE | Nr. 2 Nebula: Kritik Abo/Kosten |
+| 24 | I Investigated Nebula Astrology - Here's What They Don't Want You to See | https://www.youtube.com/watch?v=ZrHfEiHd1KU | Nr. 2 Nebula: Untersuchung Abo-Modell |
+| 25 | Nebula Astrology Exposed - Real Nebula Reviews with Proof of Hidden Charges | https://www.youtube.com/watch?v=xX6c58CwGZg | Nr. 2 Nebula: versteckte Kosten |
+| 26 | How to Read Your Nebula Birth Chart | https://www.youtube.com/watch?v=VKNm7KPTcFE | Nr. 2 Nebula: Geburtshoroskop-Funktion |
+| 27 | Nebula Astrology Insights Changed How I See Myself! | https://www.youtube.com/watch?v=xFqDtgH8q6k | Nr. 2 Nebula: Erfahrungsbericht |
+| 28 | Nebula: Horoscope & Astrology | https://www.youtube.com/watch?v=OyR7zR2Qb8I | Nr. 2 Nebula: App-Vorstellung |
+| 29 | Nebula Astrology Reviews Inspired Me To Try It: My Honest Take on the App | https://www.youtube.com/watch?v=5qpt-HdvON8 | Nr. 2 Nebula: Selbsttest Review |
+| 30 | Nebula App | https://www.youtube.com/watch?v=g7SuctromF0 | Nr. 2 Nebula: App-Vorstellung |
+| 31 | Guide From Nebula to Cancel Subscription on iOS | https://www.youtube.com/watch?v=rMUGPw3rMQA | Nr. 2 Nebula: Abo kuendigen iOS |
+| 32 | Nebula astrology cancel subscription on Mobile Web (Step-by-Step Guide) | https://www.youtube.com/watch?v=SPaBAWvrUUg | Nr. 2 Nebula: Abo kuendigen Web |
+| 33 | The Pattern: The App That Will Make You Doubt Your Free Will | https://www.youtube.com/watch?v=aCmt7zv4WW8 | Nr. 3 The Pattern: Review |
+| 34 | Can Astrology Help You Find Your Perfect Match? (The Pattern) | https://www.youtube.com/watch?v=_-j6ydGOlKE | Nr. 3 The Pattern: Partner-/Kompatibilitaets-Funktion |
+| 35 | The Pattern App Says I'm Hardworking and Reliable! | https://www.youtube.com/watch?v=9ml9grmvwX0 | Nr. 3 The Pattern: Selbsttest Persoenlichkeitstexte |
+| 36 | The Pattern App: Help Center | https://www.youtube.com/watch?v=sED8PAlyQck | Nr. 3 The Pattern: Hilfe-Bereich in der App |
 
 ## 2026-12-14 | Autolupe (Ordner Autolupe) | Leitbild carVertical (Fahrzeughistorie per VIN), Abgleich CARFAX, AutoDNA
 
@@ -166,6 +210,24 @@ Ablage: `docs/leitbild/videos/Autolupe/`.
 | 28 | Check a Car's Full History in 60 Seconds! #carvertical | https://www.youtube.com/watch?v=qPzoc7xKI4g | Kurzvideo Ablauf |
 | 29 | Jak sprawdzić historię auta przed zakupem? carVertical | https://www.youtube.com/watch?v=nTLerC54HV0 | Kurzvideo Ablauf (polnisch) |
 | 30 | L'outil idéal pour vérifier l'historique d'un véhicule d'occasion avec carVertical | https://www.youtube.com/watch?v=A4coxoFfKfc | Kurzvideo Ablauf (französisch) |
+| 31 | How To Use the MyCarfax Auto Maintenance App | https://www.youtube.com/watch?v=_oQyKA3R0xg | Nr. 2 CARFAX: Anleitung myCARFAX-App |
+| 32 | Never forget car maintenance again! My CarFax | https://www.youtube.com/watch?v=5nWpGcgPdmY | Nr. 2 CARFAX: Wartungs-Erinnerung in der App |
+| 33 | CARFAX Free Car Maintenance Reminder App Review | https://www.youtube.com/watch?v=Fd-bRhnJSk4 | Nr. 2 CARFAX: App-Review Wartungs-Erinnerung |
+| 34 | How To Use a CARFAX REPORT when Buying a Used Car - Kevin Hunter The Homework Guy | https://www.youtube.com/watch?v=ORKK80OFTo8 | Nr. 2 CARFAX: Bericht beim Gebrauchtwagenkauf lesen |
+| 35 | CARFAX App | https://www.youtube.com/watch?v=ogOHmFszS-E | Nr. 2 CARFAX: App-Vorstellung |
+| 36 | CARFAX - Vehicle History Report Explained with Examples (GOOD vs BAD) | https://www.youtube.com/watch?v=gCeGnYsuJjE | Nr. 2 CARFAX: Bericht erklaert mit Beispielen |
+| 37 | Carfax Guide - Vehicle History Reports Explained - Car Buying Tips - Part 2 | https://www.youtube.com/watch?v=uAlkikqp9qw | Nr. 2 CARFAX: Bericht erklaert |
+| 38 | COMPLETE GUIDE: How to read a CarFax report | https://www.youtube.com/watch?v=anVuuwh0l44 | Nr. 2 CARFAX: Bericht lesen Komplettanleitung |
+| 39 | How To Order & Analyze a CARFAX Vehicle History Report | https://www.youtube.com/watch?v=tZXtgTS9L3Q | Nr. 2 CARFAX: Bericht bestellen und auswerten |
+| 40 | FREE Carfax Vehicle Service History Report | https://www.youtube.com/watch?v=Jf3_4BS2ufQ | Nr. 2 CARFAX: kostenlose Servicehistorie |
+| 41 | 5 Surprising Facts a Carfax Report Can Tell You | https://www.youtube.com/watch?v=FsatDNye7io | Nr. 2 CARFAX: Inhalte des Berichts |
+| 42 | Carfax Car Care App | https://www.youtube.com/watch?v=kRmQsq7G388 | Nr. 2 CARFAX: Car-Care-App Vorstellung |
+| 43 | CARFAX : The PROS and CONS - DonohooAuto | https://www.youtube.com/watch?v=RpjTe19mEr8 | Nr. 2 CARFAX: Vor- und Nachteile |
+| 44 | How To Save Carfax Report As PDF (Full Guide) | https://www.youtube.com/watch?v=kk-RSU5m_Kk | Nr. 2 CARFAX: Bericht als PDF speichern |
+| 45 | AutoDNA Car Check Honest Review - Watch Before Using | https://www.youtube.com/watch?v=W2p6_i62uac | Nr. 3 autoDNA: Review |
+| 46 | What will you find in the autoDNA vehicle history report? | https://www.youtube.com/watch?v=b3NBMIToC3k | Nr. 3 autoDNA: Inhalt des Berichts (Short, Anbieter) |
+| 47 | Check VIN number with autoDNA.com - more than 26 ... | https://www.youtube.com/watch?v=XWB4aN-sZsM | Nr. 3 autoDNA: VIN-Abfrage auf der Seite (Anbieter) |
+| 48 | Check VIN number with autoDNA.com - more than 26 ... | https://www.youtube.com/watch?v=cqGEVdUUvbY | Nr. 3 autoDNA: VIN-Abfrage (Anbieter, zweite Fassung) |
 
 ## 2026-12-14 | Bauchgefuehl (Ordner Bauchgefuehl) | Leitbild Pregnancy+ / Schwangerschaft+ (Philips), What to Expect, BabyCenter, Nara Baby
 
@@ -183,6 +245,13 @@ Ablage: `docs/leitbild/videos/Bauchgefuehl/`.
 | 18 | How To Download Pregnancy Plus App On Android Phone (Step By Step) | https://www.youtube.com/watch?v=YzPk784mttU | Download Android |
 | 19 | How To Download Pregnancy Plus App On Samsung Phone (Full Guide) | https://www.youtube.com/watch?v=RQNdMGyRy0M | Download Samsung |
 | 20 | Pregnancy + App Not Working: How to FIX | https://www.youtube.com/watch?v=Dl18oadfWZI | Fehlerbehebung, Bildschirme |
+| 21 | New What to Expect Apple Watch App | https://www.youtube.com/watch?v=j624hXLHt6w | Nr. 2 What to Expect: Apple-Watch-App |
+| 22 | What to Expect Pregnancy App Gets A Disney Makeover | https://www.youtube.com/watch?v=gKIxrzV1fJ0 | Nr. 2 What to Expect: Disney-Design in der App (Short) |
+| 23 | Track Baby Feedings on the What to Expect App | https://www.youtube.com/watch?v=bVx_wure8AQ | Nr. 2 What to Expect: Stillen/Fuettern erfassen (Short) |
+| 24 | Pregnancy Tracker App for Android | https://www.youtube.com/watch?v=28KHDshg2G8 | Nr. 3 BabyCenter: App-Vorstellung Android (Anbieter) |
+| 25 | BabyCenter's Pregnancy & Parenting App for Android | https://www.youtube.com/watch?v=dWceZ5ZU55E | Nr. 3 BabyCenter: App-Vorstellung Android |
+| 26 | My Pregnancy & Baby Today by BabyCenter | https://www.youtube.com/watch?v=PUfm3ct4dpU | Nr. 3 BabyCenter: App-Vorstellung |
+| 27 | Say hello to a fresh new look! BabyCenter | https://www.youtube.com/watch?v=vTt9wUSH_Wk | Nr. 3 BabyCenter: neues App-Design (Anbieter) |
 
 ## 2026-12-14 | BibelGlaube (Ordner BibelGlaube) | Leitbild YouVersion Bible App (Bibel-App), Abgleich Glorify/Hallow nur 1–2
 
@@ -391,6 +460,36 @@ Ablage: `docs/leitbild/videos/Haltungscheck/`.
 | 31 | Hevy Workout Tracker Feature Update | https://www.youtube.com/watch?v=aTQDbfWHOsY | Neue Funktionen |
 | 32 | Hevy Trainer is now live and included in Hevy Pro | https://www.youtube.com/watch?v=7YBvZWnq8fc | KI-Trainer (Pro) |
 | 33 | Hevy Workout Tracker Feature Update | https://www.youtube.com/watch?v=9KA7Hd_XIIQ | Neue Funktionen |
+| 34 | Strong Workout App | https://www.youtube.com/watch?v=GvPmtjUQ8J8 | Nr. 2 Strong: Anleitung Training anlegen, Sätze, Pausentimer |
+| 35 | How to Use the Strong Workout App (EP22 - Gym Beginner) | https://www.youtube.com/watch?v=JtFDmIhGicg | Nr. 2 Strong: Einsteiger-Anleitung Routine loggen |
+| 36 | Strong Workout Tracker Tutorial | https://www.youtube.com/watch?v=iZoo4PkkJnQ | Nr. 2 Strong: Tutorial Tracker |
+| 37 | Strong Workout App (Charts und Verlauf) | https://www.youtube.com/watch?v=96aaggKE4Bs | Nr. 2 Strong: Diagramme und Übungsverlauf |
+| 38 | Strong Workout App (Daten bearbeiten) | https://www.youtube.com/watch?v=Nhq1OCmtsOQ | Nr. 2 Strong: frühere Trainings bearbeiten |
+| 39 | Strong - Workout Tracker for Strength and Fitness | https://www.youtube.com/watch?v=XnTZA-rSeh8 | Nr. 2 Strong: offizielle Vorstellung der App |
+| 40 | Getting started with a shared Strong app workout | https://www.youtube.com/watch?v=1_J7pFOB04A | Nr. 2 Strong: geteiltes Training importieren |
+| 41 | How to add a superset in the Strong app 2024 (iphone) | https://www.youtube.com/watch?v=B2OZSbNuQsk | Nr. 2 Strong: Supersatz anlegen iPhone |
+| 42 | Strong App Review and walkthrough | https://www.youtube.com/watch?v=Tp-wXIDzttc | Nr. 2 Strong: Review mit Rundgang |
+| 43 | Strong App Review: Honest User Experience and Features Overview | https://www.youtube.com/watch?v=KXXonzcZ4hQ | Nr. 2 Strong: Review Funktionsüberblick |
+| 44 | Strong Pro App Review | https://www.youtube.com/watch?v=kOJjyHztnfA | Nr. 2 Strong: Review Pro-Abo vs. kostenlos |
+| 45 | Strong App Review 2026: Pros and Cons | https://www.youtube.com/watch?v=AsOh8tX8ujU | Nr. 2 Strong: Review 2026 Vor- und Nachteile |
+| 46 | I Used the Strong App to Track My Workouts for 100 Days. Is It Worth It? | https://www.youtube.com/watch?v=nSxliX45qF0 | Nr. 2 Strong: 100-Tage-Erfahrung |
+| 47 | Strong Workout App | https://www.youtube.com/watch?v=59OCI_baFYc | Nr. 2 Strong: App-Vorstellung |
+| 48 | Strong App | https://www.youtube.com/watch?v=diBcmGhxzmc | Nr. 2 Strong: App-Vorstellung |
+| 49 | Fitbod Review | https://www.youtube.com/watch?v=1nHpxQTLqow | Nr. 3 Fitbod: Review |
+| 50 | FITBOD AI Review 2026 | https://www.youtube.com/watch?v=NLB5InFsjoA | Nr. 3 Fitbod: Review 2026 |
+| 51 | Fitbod App Review 2026 | https://www.youtube.com/watch?v=4TEbHTmlVS4 | Nr. 3 Fitbod: Review 2026 |
+| 52 | Fitbod App Review 2026: The Honest Pros and Cons | https://www.youtube.com/watch?v=E1ARKLG-n4U | Nr. 3 Fitbod: Review Vor- und Nachteile |
+| 53 | Fitbod App Review: Personalized Workout Tracking | https://www.youtube.com/watch?v=AM3t4Mb8x8U | Nr. 3 Fitbod: Review personalisierte Pläne |
+| 54 | Fitbod App Review 2025 Best AI Workout Planner for Muscle and Strength | https://www.youtube.com/watch?v=diCqLVVyucQ | Nr. 3 Fitbod: Review 2025 |
+| 55 | Fitbod App Review Is Fitbod Worth It For Strength Training | https://www.youtube.com/watch?v=AOAQ-OkpxpI | Nr. 3 Fitbod: Review lohnt es sich |
+| 56 | How To USE Fitbod App (FULL GUIDE) 2026 | https://www.youtube.com/watch?v=cgidALj_Cs8 | Nr. 3 Fitbod: vollständige Anleitung 2026 |
+| 57 | How to Use Fitbod with Workout Recommendations 2025 | https://www.youtube.com/watch?v=4OSQF5BZtt0 | Nr. 3 Fitbod: Trainingsvorschläge nutzen |
+| 58 | How To Use Fitbod App - Quick and Easy (2025) | https://www.youtube.com/watch?v=JFMtsg7e1ec | Nr. 3 Fitbod: Schnell-Anleitung |
+| 59 | How To START A WORKOUT On Fitbod (QUICK and EASY) 2026 | https://www.youtube.com/watch?v=eYLjICwQez4 | Nr. 3 Fitbod: Training starten |
+| 60 | How To Create a New Workout in Fitbod Tutorial | https://www.youtube.com/watch?v=XLj6Y5A4uoE | Nr. 3 Fitbod: neues Training anlegen |
+| 61 | FITBOD AI For Beginners / Worth it or Waste of Money in 2026? | https://www.youtube.com/watch?v=yhSGoHinXHA | Nr. 3 Fitbod: Einsteiger-Überblick und Preis |
+| 62 | How To Customize Muscle Groups in Fitbod Tutorial | https://www.youtube.com/watch?v=Wr2c4RCI10U | Nr. 3 Fitbod: Muskelgruppen anpassen |
+| 63 | FitBod Fitness App Review (Fitness App for AppleWatch Ipad or Iphone) | https://www.youtube.com/watch?v=IOBjXqP3XXo | Nr. 3 Fitbod: Review iPhone und Apple Watch |
 
 ## 2026-12-14 | Handfest (Ordner Handfest) | Leitbild Invoice Simple (iPhone), Abgleich sevdesk App, Invoice2go
 
@@ -414,6 +513,36 @@ Ablage: `docs/leitbild/videos/Handfest/`.
 | 19 | Estimating & Invoicing from Your iPad | https://www.youtube.com/watch?v=XUOE_NRDbrQ | Herstellervideo iPad |
 | 20 | Invoice Simple Review 2026: Is the $6.99 Plan Actually Enough? | https://www.youtube.com/watch?v=Rk6bWHlyy8Y | Preise und Abo-Stufen |
 | 21 | Collect Deposits with Invoice Simple Payments | https://www.youtube.com/watch?v=jJQe_0Em7g4 | Anzahlung und Zahlungen |
+| 22 | How to invoice clients using Invoice2go | https://www.youtube.com/watch?v=welPx6Z913E | Nr. 2 Invoice2go: Rechnung an Kunden senden |
+| 23 | How to customize invoices and estimates | https://www.youtube.com/watch?v=nMzNPJwVPhw | Nr. 2 Invoice2go: Rechnungen und Angebote gestalten |
+| 24 | How to set up payment reminders | https://www.youtube.com/watch?v=ol4IIvd9Khg | Nr. 2 Invoice2go: Zahlungserinnerungen einrichten |
+| 25 | How to set up online payments | https://www.youtube.com/watch?v=m6AyjgblYbQ | Nr. 2 Invoice2go: Online-Zahlung einrichten |
+| 26 | How to send a client receipt | https://www.youtube.com/watch?v=4zj_u9NQEJM | Nr. 2 Invoice2go: Quittung an Kunden senden |
+| 27 | How to send an estimate | https://www.youtube.com/watch?v=Uq2I-LZNaOs | Nr. 2 Invoice2go: Angebot senden |
+| 28 | How To Use Invoice2go | https://www.youtube.com/watch?v=zOW2VajtUiw | Nr. 2 Invoice2go: Einsteiger-Anleitung Konto und erste Schritte |
+| 29 | Invoice To Go: How To Create Invoices From Your Mobile Device | https://www.youtube.com/watch?v=GFGpY4xAV2U | Nr. 2 Invoice2go: Rechnung am Handy erstellen |
+| 30 | How to create an invoice in Invoice2Go | https://www.youtube.com/watch?v=a0XgqDpUvso | Nr. 2 Invoice2go: Rechnung erstellen am Handy (Spanisch) |
+| 31 | Invoice2go Tutorial | https://www.youtube.com/watch?v=IA-moDKqPX4 | Nr. 2 Invoice2go: Tutorial |
+| 32 | Invoice2go Review | https://www.youtube.com/watch?v=UenWB41iJRQ | Nr. 2 Invoice2go: Review |
+| 33 | Invoice2go - Invoices Fast and Easy and Professional - 6 year user review | https://www.youtube.com/watch?v=2J1oK_1LKiE | Nr. 2 Invoice2go: Langzeit-Review 6 Jahre |
+| 34 | Invoice2go Review: Pros and Cons | https://www.youtube.com/watch?v=o-VAkT3Nrbg | Nr. 2 Invoice2go: Review Vor- und Nachteile |
+| 35 | Invoice2go Review: Honest User Experience and Deep Dive into Features | https://www.youtube.com/watch?v=MSP6O3tL1rw | Nr. 2 Invoice2go: Review Funktionen im Detail |
+| 36 | Invoice2Go review, a must for your Ipad | https://www.youtube.com/watch?v=kttd8XVyMBs | Nr. 2 Invoice2go: Review iPad-App |
+| 37 | Einfach Belege einscannen | https://www.youtube.com/watch?v=J3RyLO2tAmY | Nr. 3 sevdesk: Belege mit iOS-App scannen |
+| 38 | Bewirtungsbelege einfach scannen | https://www.youtube.com/watch?v=Jt36YZnomDQ | Nr. 3 sevdesk: Kurzvideo Bewirtungsbeleg per App scannen |
+| 39 | Fliegende Belege per App scannen inkl. Bewirtungsbelegen | https://www.youtube.com/watch?v=YNukL-SDqH8 | Nr. 3 sevdesk: Belege per App scannen |
+| 40 | Beleg erfassen mit sevdesk | https://www.youtube.com/watch?v=Uy2OVacpHsE | Nr. 3 sevdesk: Beleg erfassen |
+| 41 | Belegerkennung mit sevdesk | https://www.youtube.com/watch?v=sFWrodWv8u8 | Nr. 3 sevdesk: KI-Belegerkennung |
+| 42 | Rechnung erstellen mit sevdesk | https://www.youtube.com/watch?v=nFbRwvDyBCs | Nr. 3 sevdesk: Rechnung erstellen |
+| 43 | Rechnungen schreiben mit sevdesk | https://www.youtube.com/watch?v=tppLE6jLhDY | Nr. 3 sevdesk: Rechnungen schreiben |
+| 44 | Einführung in sevdesk | https://www.youtube.com/watch?v=580xIFa2lAc | Nr. 3 sevdesk: Einführung Rundgang |
+| 45 | Erste Schritte in sevdesk | https://www.youtube.com/watch?v=oGisNLn-ggU | Nr. 3 sevdesk: erste Schritte Webinar |
+| 46 | Tutorial: Online-Banking mit sevdesk | https://www.youtube.com/watch?v=QABOupsjJ1g | Nr. 3 sevdesk: Bankkonto verbinden |
+| 47 | sevDesk Erfahrungen nach 4 Jahren Praxistest | https://www.youtube.com/watch?v=sbpahvE_vQk | Nr. 3 sevdesk: Erfahrungsbericht 4 Jahre |
+| 48 | SevDesk Erfahrungen nach 1 Jahr | https://www.youtube.com/watch?v=KNQAABvlRQI | Nr. 3 sevdesk: Erfahrungsbericht 1 Jahr |
+| 49 | Buchhaltungssoftware sevDesk im Test | https://www.youtube.com/watch?v=GIX-VssTOFk | Nr. 3 sevdesk: Test |
+| 50 | Buchhaltung mit sevDesk? Erfahrungen, Kosten und Gutschein | https://www.youtube.com/watch?v=ia8V6zG9kXQ | Nr. 3 sevdesk: Erfahrungen und Tarife |
+| 51 | sevDesk Test 2022: Erfahrungsbericht Version Buchhaltung | https://www.youtube.com/watch?v=mzCC4PpIhjQ | Nr. 3 sevdesk: Test Tarif Buchhaltung |
 
 ## 2026-12-14 | Hausakte (Ordner Hausakte) | Leitbild CamScanner (iPhone), Abgleich Adobe Scan, Genius Scan
 
@@ -457,6 +586,36 @@ Ablage: `docs/leitbild/videos/Hausakte/`.
 | 34 | How To Edit A CamScanner PDF | https://www.youtube.com/watch?v=HRBb0TvBlG8 | PDF bearbeiten |
 | 35 | OCR App Demo CamScanner | https://www.youtube.com/watch?v=X1Id-F6mokc | Texterkennung-Demo |
 | 36 | How To Convert Images Into Text On Cam Scanner | https://www.youtube.com/watch?v=D-gKXvKQ1zo | Texterkennung |
+| 37 | How to USE the Adobe Scan App (Step by Step) 2025 | https://www.youtube.com/watch?v=WnHxEYwcV2k | Nr. 2 Adobe Scan: Schritt-für-Schritt-Anleitung 2025 |
+| 38 | Adobe Scan Tutorial | https://www.youtube.com/watch?v=QBdB-x1n1Xs | Nr. 2 Adobe Scan: Tutorial |
+| 39 | Installing and Using Adobe Scan | https://www.youtube.com/watch?v=IJVNGQOzAj0 | Nr. 2 Adobe Scan: Installation und Nutzung |
+| 40 | Using Adobe Scan to create one PDF from multiple images | https://www.youtube.com/watch?v=HE3IRDblu8U | Nr. 2 Adobe Scan: mehrere Seiten zu einem PDF |
+| 41 | Adobe Scan App Tutorial | https://www.youtube.com/watch?v=G5JMKbGNF84 | Nr. 2 Adobe Scan: App-Tutorial |
+| 42 | How to use the Adobe Scan app to scan and submit a document | https://www.youtube.com/watch?v=apnlX0RWFR0 | Nr. 2 Adobe Scan: scannen, zuschneiden, abgeben |
+| 43 | Adobe Scan Quick Tutorial | https://www.youtube.com/watch?v=EjssxDFfDVw | Nr. 2 Adobe Scan: Kurz-Tutorial |
+| 44 | How To Scan A Document With Adobe Scan | https://www.youtube.com/watch?v=FdbeNy5xul0 | Nr. 2 Adobe Scan: Dokument scannen |
+| 45 | Adobe Scan Instructions | https://www.youtube.com/watch?v=IA_AsnJxgiw | Nr. 2 Adobe Scan: Anleitung |
+| 46 | How To Scan and File Documents from your iPhone - Adobe Scan | https://www.youtube.com/watch?v=HndMy_U0cz0 | Nr. 2 Adobe Scan: iPhone scannen und in Google Drive ablegen |
+| 47 | How to scan documents on iPhone and convert to PDF with Adobe Scan | https://www.youtube.com/watch?v=GHH80oF6P7k | Nr. 2 Adobe Scan: iPhone Scan zu PDF |
+| 48 | How to Use the Adobe Scan App | https://www.youtube.com/watch?v=tsDuKTnRGuU | Nr. 2 Adobe Scan: Anleitung |
+| 49 | Scanning Documents with Adobe Scan App | https://www.youtube.com/watch?v=47Nu5vdGnw4 | Nr. 2 Adobe Scan: Dokumente scannen |
+| 50 | How to Use Adobe Scan App (2025) - Using the Best Document Scanning App | https://www.youtube.com/watch?v=Qxxn4InGoMc | Nr. 2 Adobe Scan: Anleitung und Einschätzung 2025 |
+| 51 | Best document scanner app for Mobile - How to scan documents in PDF - Adobe Scan | https://www.youtube.com/watch?v=ueMx70gbd10 | Nr. 2 Adobe Scan: Handy-Scan zu PDF |
+| 52 | Using Genius Scan | https://www.youtube.com/watch?v=PAmUKvvUjgs | Nr. 3 Genius Scan: Kurzanleitung iPhone |
+| 53 | How to Install and Send a Document with Genius Scan | https://www.youtube.com/watch?v=b8Dbdoghadk | Nr. 3 Genius Scan: installieren und Dokument senden |
+| 54 | How to use the app Genius Scan on iOS iPhone iPad | https://www.youtube.com/watch?v=GMpCMixsRN8 | Nr. 3 Genius Scan: Anleitung iPhone/iPad |
+| 55 | Genius Scan- PDF Scanner Tutorial | https://www.youtube.com/watch?v=8z6PHHd2Exc | Nr. 3 Genius Scan: Tutorial Gratisversion |
+| 56 | Uploading files to Canvas using the Genius Scan App | https://www.youtube.com/watch?v=5bAUDCdsQbU | Nr. 3 Genius Scan: Scan als PDF hochladen |
+| 57 | Genius Scan Tutorial | https://www.youtube.com/watch?v=pEXRg6iOf4U | Nr. 3 Genius Scan: Tutorial |
+| 58 | Genius Scan How-to | https://www.youtube.com/watch?v=742TBHzopvg | Nr. 3 Genius Scan: Anleitung |
+| 59 | How to digitize old family photos with Genius Scan | https://www.youtube.com/watch?v=XVIcBxHIOVk | Nr. 3 Genius Scan: alte Fotos digitalisieren |
+| 60 | How to use Genius Scan for homework uploads | https://www.youtube.com/watch?v=GXqjI9uuDiE | Nr. 3 Genius Scan: Hausaufgaben scannen |
+| 61 | Genius Scan App Review for iPhone | https://www.youtube.com/watch?v=WkUPuh4pjLU | Nr. 3 Genius Scan: Review iPhone |
+| 62 | Review Microsoft Lens vs Genius Scan Documents | https://www.youtube.com/watch?v=XVkScQtnlkA | Nr. 3 Genius Scan: Vergleich mit Microsoft Lens |
+| 63 | Genius Scan for iPhone: it Rocks! | https://www.youtube.com/watch?v=DEJ-u19mulI | Nr. 3 Genius Scan: Review iPhone |
+| 64 | Easily Scan Documents With Genius Scan App Review | https://www.youtube.com/watch?v=qDTZFMp9n3c | Nr. 3 Genius Scan: Review |
+| 65 | How to Use Your iPhone as a Scanner with Genius Scan | https://www.youtube.com/watch?v=ywiRAj14f2s | Nr. 3 Genius Scan: iPhone als Scanner |
+| 66 | How To Use Genius Scan To Send A Signed Document | https://www.youtube.com/watch?v=7tXlC3ZXwDQ | Nr. 3 Genius Scan: unterschriebenes Dokument senden |
 
 ## 2026-12-14 | Laufen & Rad (Ordner Hausrunde) | Leitbild Strava iPhone (Aufzeichnen, Segmente, Abo), Abgleich Runna, Komoot
 
@@ -543,6 +702,36 @@ Ablage: `docs/leitbild/videos/Heimtunnel/`.
 | 34 | NordVPN einrichten: Schritt-für-Schritt-Anleitung 2026 | https://www.youtube.com/watch?v=adxRIe9a2nQ | Anleitung deutsch 2026 |
 | 35 | NordVPN Tutorial 2026 - VPN Verbindung einrichten und anonym surfen | https://www.youtube.com/watch?v=gUAxhK8pl0o | Anleitung deutsch 2026 |
 | 36 | Wie man NordVPN im Jahr 2026 verwendet: Anleitung für Anfänger | https://www.youtube.com/watch?v=s036SAtngFI | Einsteiger deutsch |
+| 37 | How to set up ExpressVPN on your iOS device | https://www.youtube.com/watch?v=ibLcgGh2hEk | Nr. 2 ExpressVPN: Einrichtung iPhone/iPad (offiziell) |
+| 38 | ExpressVPN iPhone / iOS Tutorial & Setup Guide | https://www.youtube.com/watch?v=vUIfS4Y0qyw | Nr. 2 ExpressVPN: iPhone-Tutorial |
+| 39 | Set up ExpressVPN on iOS 10/9 (iPhone, iPad & iPod) | https://www.youtube.com/watch?v=MyQR7Nxh0sc | Nr. 2 ExpressVPN: ältere iOS-Einrichtung |
+| 40 | Setting Up ExpressVPN On Your iPhones iOS VPN Tutorial | https://www.youtube.com/watch?v=IIFfRErG6rQ | Nr. 2 ExpressVPN: Einrichtung iPhone |
+| 41 | How to enable VPN protection with ExpressVPN on iPhone - Quick Tutorial | https://www.youtube.com/watch?v=NrHT37ZVpNA | Nr. 2 ExpressVPN: Schutz einschalten iPhone |
+| 42 | How to Install ExpressVPN PC, Mac, Android, iPhone, iPad | https://www.youtube.com/watch?v=tdwm0rhNJCU | Nr. 2 ExpressVPN: Installation alle Geräte |
+| 43 | ExpressVPN Review 2025: The Good, The Bad & The Ugly! | https://www.youtube.com/watch?v=rgR8aF6TkrU | Nr. 2 ExpressVPN: Review 2025 |
+| 44 | ExpressVPN Review: How Good Is It Really? | https://www.youtube.com/watch?v=iA3dFkW5C1w | Nr. 2 ExpressVPN: Review |
+| 45 | ExpressVPN Review 2025: WHY it's one of the Best VPNs | https://www.youtube.com/watch?v=xLPTeSPtHos | Nr. 2 ExpressVPN: Review 2025 |
+| 46 | Why ExpressVPN Isn't Perfect in 2026 - My Full Review! | https://www.youtube.com/watch?v=iuqt1rGdEeg | Nr. 2 ExpressVPN: Review 2026 mit Schwächen |
+| 47 | Honest ExpressVPN Review 2025: Is Express VPN Worth It? | https://www.youtube.com/watch?v=3EJRuCkyhcA | Nr. 2 ExpressVPN: Review Preis/Nutzen |
+| 48 | Is ExpressVPN Worth It in 2025? My Honest ExpressVPN Review | https://www.youtube.com/watch?v=LlYceWjEJDY | Nr. 2 ExpressVPN: Review 2025 |
+| 49 | ExpressVPN Review 2025: Why It Reigns as the Best VPN? | https://www.youtube.com/watch?v=tfqNSs0D09M | Nr. 2 ExpressVPN: Review 2025 |
+| 50 | ExpressVPN Review (2025) | https://www.youtube.com/watch?v=rA_8R4TJc1k | Nr. 2 ExpressVPN: Review 2025 |
+| 51 | ExpressVPN Review 2025: Is It Good and Worth the Price? | https://www.youtube.com/watch?v=39qmrbL1kjE | Nr. 2 ExpressVPN: Review Preis |
+| 52 | How to setup Surfshark VPN on your iPhone or iPad | https://www.youtube.com/watch?v=rYoCyCADyHw | Nr. 3 Surfshark: Einrichtung iPhone/iPad |
+| 53 | How to Use Surfshark VPN on iPhone - Set Up, Connect, Pick a Country and Turn On Kill Switch | https://www.youtube.com/watch?v=oiV1wbH-ues | Nr. 3 Surfshark: iPhone Einrichtung, Land, Kill Switch |
+| 54 | Surfshark iPhone / iOS Tutorial & Setup Guide | https://www.youtube.com/watch?v=d8LydS5sjDU | Nr. 3 Surfshark: iPhone-Tutorial |
+| 55 | How to Use Surfshark VPN on iPhone | https://www.youtube.com/watch?v=kOA8CwhMG7o | Nr. 3 Surfshark: Bedienung iPhone |
+| 56 | How to use Surfshark on iPhone - Best iOS Tutorial Setup Guide | https://www.youtube.com/watch?v=hqSuD3MJohE | Nr. 3 Surfshark: iOS-Einrichtung |
+| 57 | How to Install Surfshark VPN PC, Mac, Android, iPhone, iPad | https://www.youtube.com/watch?v=aWJ8rIbiztc | Nr. 3 Surfshark: Installation alle Geräte |
+| 58 | How to Use Surfshark VPN on iPhone (Security Made Simple) | https://www.youtube.com/watch?v=Nekdt3pF9Eg | Nr. 3 Surfshark: Bedienung iPhone |
+| 59 | How to connect Surfshark VPN on iPhone with iOS settings - Quick Tutorial | https://www.youtube.com/watch?v=lvVvH7RmJww | Nr. 3 Surfshark: Verbindung über iOS-Einstellungen |
+| 60 | Surfshark Review - Is it The Best VPN in 2025? | https://www.youtube.com/watch?v=fFlTzverk94 | Nr. 3 Surfshark: Review 2025 |
+| 61 | Surfshark Review 2025 | https://www.youtube.com/watch?v=ODnVZ3JhbKc | Nr. 3 Surfshark: Review 2025 |
+| 62 | Surfshark VPN Review 2025 - Still the Best Budget VPN? | https://www.youtube.com/watch?v=2MnGtumok_g | Nr. 3 Surfshark: Review günstiger VPN |
+| 63 | Surfshark VPN Review 2025: A Fast and Versatile Option | https://www.youtube.com/watch?v=JPU36D515BI | Nr. 3 Surfshark: Review 2025 |
+| 64 | Surfshark VPN Review - The Only HONEST Surfshark Review | https://www.youtube.com/watch?v=z4LQnji-_gw | Nr. 3 Surfshark: Review |
+| 65 | Is Surfshark VPN Reliable? My Experience with Surfshark (2025 Review) | https://www.youtube.com/watch?v=t8uhMb0Kp1g | Nr. 3 Surfshark: Erfahrungsbericht 2025 |
+| 66 | Surfshark VPN Review: VPN einrichten, Speed Test und Tutorial des VPN Anbieters! | https://www.youtube.com/watch?v=NNToixq_MEE | Nr. 3 Surfshark: deutsch Einrichtung und Speed-Test |
 
 ## 2026-12-14 | JagdKarte (Ordner JagdKarte) | Leitbild Jagdgefährte App, Abgleich onX Hunt, Waidly, Revierwelt
 
@@ -662,6 +851,28 @@ Ablage: `docs/leitbild/videos/Lichtung/`.
 | 19 | How To Cancel The Cleanup App Subscription On iPhone | https://www.youtube.com/watch?v=RT4hECYxXoU | Abo kündigen |
 | 20 | How To Cancel Subscription for Cleanup App on iPhone - (Full Guide) | https://www.youtube.com/watch?v=2F-s19l9BzY | Abo kündigen (Anleitung) |
 | 21 | How To Cancel Cleanup Subscription On Iphone | https://www.youtube.com/watch?v=nLiPuAfV07Q | Abo kündigen |
+| 22 | CleanMy®Phone | https://www.youtube.com/watch?v=ypq1zxHPrDc | Nr. 2 CleanMyPhone: offizielles App-Video (Aufräumen mit KI) |
+| 23 | CleanMy®Phone | https://www.youtube.com/watch?v=HNEwvVqhOI8 | Nr. 2 CleanMyPhone: offizielles App-Video |
+| 24 | CleanMy®Phone | https://www.youtube.com/watch?v=ki3TAwhGyUI | Nr. 2 CleanMyPhone: offizielles App-Video (alte Fotos) |
+| 25 | CleanMy®Phone | https://www.youtube.com/watch?v=cAsa7rm57wk | Nr. 2 CleanMyPhone: offizielles App-Video |
+| 26 | 5 Best iPhone Cleaner Apps Reviewed to Clean Up Storage | https://www.youtube.com/watch?v=arPZfJWPF8w | Nr. 2 CleanMyPhone: Vergleich Aufräum-Apps mit CleanMyPhone |
+| 27 | How to Clear System Storage on iPhone: 5 Fast Fixes, No Reset Needed | https://www.youtube.com/watch?v=5yj_xyeKY9g | Nr. 2 CleanMyPhone: Speicher-Tipps mit Smart Cleanup der App |
+| 28 | How to Clear Storage on Your iPhone & Free Up Space | https://www.youtube.com/watch?v=8_CpOXU-I8g | Nr. 2 CleanMyPhone: Speicher freigeben, Doppelte mit der App löschen |
+| 29 | Gemini Photos: Review | https://www.youtube.com/watch?v=KQ1ppXevzV8 | Nr. 2 CleanMyPhone: Review Vorgänger-App Gemini Photos (gleiche App, alter Name) |
+| 30 | Gemini Photos 2 Review | https://www.youtube.com/watch?v=ySc67zsmjRY | Nr. 2 CleanMyPhone: Review Vorgänger-App Gemini Photos 2 |
+| 31 | Clever Cleaner App - 100% Free iPhone Cleaner - No Ads, No Paywalls! | https://www.youtube.com/watch?v=PJZfJnOUmRE | Nr. 3 Clever Cleaner: Vorstellung, kostenlos ohne Bezahlschranke |
+| 32 | Clever Cleaner App - Free iPhone Cleaner - New & Improved | https://www.youtube.com/watch?v=afQmcTM9oa4 | Nr. 3 Clever Cleaner: neue Version, Rundgang |
+| 33 | Clever Cleaner Review: Is This the Best Free iPhone Cleaner App? | https://www.youtube.com/watch?v=9fvBrwI8PD0 | Nr. 3 Clever Cleaner: Review |
+| 34 | iPhone Cleaner App (No Ads! Truly Free) | https://www.youtube.com/watch?v=OuMDgeGoj1k | Nr. 3 Clever Cleaner: Vorstellung |
+| 35 | 100% Free iPhone Cleaner App - Clever Cleaner | https://www.youtube.com/watch?v=pg48sd1oIlw | Nr. 3 Clever Cleaner: Vorstellung und Bedienung |
+| 36 | Clever Cleaner App - Time to CleanUp your iPhone correctly | https://www.youtube.com/watch?v=qUVkfQqrwsk | Nr. 3 Clever Cleaner: Anleitung Aufräumen |
+| 37 | This App Clears Storage on iPhone! | https://www.youtube.com/watch?v=e4GZ-ceicmI | Nr. 3 Clever Cleaner: Kurzvideo Speicher freigeben |
+| 38 | Delete Duplicate Photos on iPhone | https://www.youtube.com/watch?v=uEoh4sOkR9U | Nr. 3 Clever Cleaner: Kurzvideo doppelte Fotos löschen |
+| 39 | How to Delete Duplicate Photos on iPhone (100% FREE and Quick!) | https://www.youtube.com/watch?v=wd29f-Ojd-M | Nr. 3 Clever Cleaner: Kurzvideo Duplikate |
+| 40 | 100% Free iPhone Cleaner App to Free Up Storage - Clever Cleaner | https://www.youtube.com/watch?v=g-oBMrNE57g | Nr. 3 Clever Cleaner: Kurzvideo Speicher |
+| 41 | How do I get rid of duplicate photos on my iPhone? #CleverCleaner | https://www.youtube.com/watch?v=HHpFZOoMlE0 | Nr. 3 Clever Cleaner: Kurzvideo Duplikate |
+| 42 | What is the Best Free iPhone Cleaner App #CleverCleaner | https://www.youtube.com/watch?v=dQ8WK1EBEU4 | Nr. 3 Clever Cleaner: Kurzvideo Vorstellung |
+| 43 | How to see duplicate photos on iPhone #CleverCleaner | https://www.youtube.com/watch?v=BtY8OgjzpK8 | Nr. 3 Clever Cleaner: Kurzvideo Duplikate anzeigen |
 
 ## 2026-12-14 | MedizinWissen (Ordner MedizinWissen) | Leitbild AMBOSS App (Medizin, Qbank), Abgleich UpToDate, Pflege-Apps
 
@@ -698,6 +909,30 @@ Ablage: `docs/leitbild/videos/MedizinWissen/`.
 | 31 | AMBOSS Inside UWorld: Boost Your Weak Points | https://www.youtube.com/watch?v=0SUpDkzOl88 | Neue Integration |
 | 32 | AMBOSS | https://www.youtube.com/watch?v=356eoolMIhA | Vorstellung |
 | 33 | AMBOSS | https://www.youtube.com/watch?v=kpvTaWnhuKU | Vorstellung |
+| 34 | UpToDate: How to register and install the mobile App | https://www.youtube.com/watch?v=A_wBqjh-RqY | Nr. 2 UpToDate: Registrierung und Installation App |
+| 35 | Reed Health Sciences Library: Mobile Resources: UpToDate App | https://www.youtube.com/watch?v=H_-Rg8Ryixw | Nr. 2 UpToDate: Handy-App Rundgang (Bibliothek) |
+| 36 | Use UpToDate Mobile Apps to Answer Medical Questions Where and When They Arise | https://www.youtube.com/watch?v=GCtC0pcTHQQ | Nr. 2 UpToDate: offizielle Vorführung iOS-App |
+| 37 | IS THE UPTODATE APP WORTH USING? (EXPLAINED) | https://www.youtube.com/watch?v=LaLcL3SCHdQ | Nr. 2 UpToDate: Bewertung der App |
+| 38 | UpToDate Introduction and Tutorial | https://www.youtube.com/watch?v=sLlbqN5IkF8 | Nr. 2 UpToDate: Einführung und Anleitung |
+| 39 | How to use UpToDate | https://www.youtube.com/watch?v=jcvP67rTA8c | Nr. 2 UpToDate: Anleitung Suche und Themen |
+| 40 | How to Use UpToDate: Step-by-Step Tutorial for Doctors & Students | https://www.youtube.com/watch?v=G0Mts3SxfBk | Nr. 2 UpToDate: Schritt-für-Schritt-Anleitung |
+| 41 | How to use UpToDate in medical school and residency | https://www.youtube.com/watch?v=RT601xaCfAs | Nr. 2 UpToDate: Nutzung im Studium und Klinik |
+| 42 | Introduction to Using UpToDate | https://www.youtube.com/watch?v=1Z3KRhYLBHo | Nr. 2 UpToDate: Einführung |
+| 43 | UpToDate Lexidrug Mobile App Basics | https://www.youtube.com/watch?v=tPQBP8DQRCo | Nr. 2 UpToDate: Lexidrug-Handy-App Grundlagen |
+| 44 | UpToDate Lexidrug mobile app installation | https://www.youtube.com/watch?v=OYqWhi_CZQc | Nr. 2 UpToDate: Lexidrug-App einrichten |
+| 45 | Using the Drug Interactions Tool in UpToDate | https://www.youtube.com/watch?v=Sm-0OdChX9Y | Nr. 2 UpToDate: Funktion Wechselwirkungs-Prüfung |
+| 46 | Using UpToDate's Calculator & Drug Interactive Features | https://www.youtube.com/watch?v=97kQVTVeFjY | Nr. 2 UpToDate: Funktionen Rechner und Wechselwirkungen |
+| 47 | Medscape App | https://www.youtube.com/watch?v=lMCy8breA7E | Nr. 3 Medscape: Anleitung Medikamenten-Suche in der App |
+| 48 | Pt. 1: Registering an Account | https://www.youtube.com/watch?v=INWg0OZFCWA | Nr. 3 Medscape: Konto anlegen |
+| 49 | Pt. 2: Updating your Medscape Profile | https://www.youtube.com/watch?v=XnMV9fAl9iw | Nr. 3 Medscape: Profil bearbeiten |
+| 50 | Pt. 4: How to setup your feed | https://www.youtube.com/watch?v=DLJYfWKUkUU | Nr. 3 Medscape: Feed einrichten |
+| 51 | Medscape App Review | https://www.youtube.com/watch?v=GaPpM_5FQSw | Nr. 3 Medscape: Review der App |
+| 52 | Medscape - The best medical advisor for you | https://www.youtube.com/watch?v=gwMBtq7TXe0 | Nr. 3 Medscape: App-Vorstellung |
+| 53 | Medscape Mobile Application Presentation | https://www.youtube.com/watch?v=N9ZF6jCb4Ew | Nr. 3 Medscape: Vorstellung Handy-App |
+| 54 | Medscape Consult | https://www.youtube.com/watch?v=gxJI5PBtMTA | Nr. 3 Medscape: Funktion Consult (Fallfragen) |
+| 55 | Medscape AI | https://www.youtube.com/watch?v=PeHVlvf0B7I | Nr. 3 Medscape: Kurzvideo KI-Funktion |
+| 56 | Made by Medscape AI. Curated by Clinicians. | https://www.youtube.com/watch?v=kFduSGYZ_JM | Nr. 3 Medscape: Kurzvideo KI-Funktion |
+| 57 | Top 10 Medical Apps for Doctors! | https://www.youtube.com/watch?v=i2N3taLFdwU | Nr. 3 Medscape: Vergleich Medizin-Apps (Medscape dabei) |
 
 ## 2026-12-14 | Sammelklagen (Ordner Mitklage) | Leitbild Catch Class Action Finder, Settlemate, Claimed, Flightright, Flugärger (VZ NRW), Verbandsklage/Sammelklage anmelden
 
@@ -769,6 +1004,35 @@ Ablage: `docs/leitbild/videos/Mitschrift/`.
 | 34 | Otter ai Review: AI Meeting Notes That Keep Up Live | https://www.youtube.com/watch?v=QV6qwsWVDJQ | Live-Mitschrift |
 | 35 | Otter AI Tutorial (2025) | https://www.youtube.com/watch?v=vZi2RRJyJd0 | Rundgang 2025 |
 | 36 | How To Start Using Otter ai For Beginners 2025! (Full Tutorial) | https://www.youtube.com/watch?v=r2DQdl3fcBg | Einsteiger-Anleitung |
+| 37 | Plaud Mobile App Introduction | https://www.youtube.com/watch?v=MWLjXrud4Qo | Nr. 2 Plaud: Rundgang nur durch die App |
+| 38 | Plaud NotePin S Quick Start Guide | https://www.youtube.com/watch?v=WSuQ_f69SZw | Nr. 2 Plaud: Einrichtung NotePin S mit App |
+| 39 | How to Use: Plaud Note AI User Manual | https://www.youtube.com/watch?v=W9nyQ6FvMAA | Nr. 2 Plaud: Anleitung Plaud Note |
+| 40 | How to Use the PLAUD Note Pro | https://www.youtube.com/watch?v=Z0k2ctBxPTQ | Nr. 2 Plaud: Anleitung Note Pro |
+| 41 | HOW TO USE PLAUD NOTE PRO 2026! (FULL GUIDE) | https://www.youtube.com/watch?v=KN5N1BHhA6Y | Nr. 2 Plaud: komplette Anleitung 2026 |
+| 42 | Plaud Note Pro Review + How To Use: The Only Tutorial You'll Ever Need | https://www.youtube.com/watch?v=yBBcVYsl7ok | Nr. 2 Plaud: Review und Anleitung Note Pro |
+| 43 | How To Use The Plaud Note Pro - Step By Step | https://www.youtube.com/watch?v=aGFhdGPlVIE | Nr. 2 Plaud: Schritt-für-Schritt-Anleitung |
+| 44 | Plaud Note Review: The AI Gadget that Replaced my Phone's Recorder | https://www.youtube.com/watch?v=pewA4Lpnv6Q | Nr. 2 Plaud: Review mit App |
+| 45 | Plaud Note Review: Is This AI Voice Recorder Worth Buying? | https://www.youtube.com/watch?v=EfGnBGaIsUI | Nr. 2 Plaud: Review Kaufentscheidung |
+| 46 | Plaud Note Pro Review: A Searchable Memory for Your Thoughts | https://www.youtube.com/watch?v=DyNZn3ID0II | Nr. 2 Plaud: Review Note Pro |
+| 47 | Plaud NotePin im Test: Das smarte KI Diktiergerät für unterwegs | https://www.youtube.com/watch?v=2G8gX1tje2E | Nr. 2 Plaud: deutscher Test NotePin |
+| 48 | Plaud NotePin: Testbericht nach zwei Wochen | https://www.youtube.com/watch?v=CYMbpjh_pSQ | Nr. 2 Plaud: deutscher Alltagstest |
+| 49 | Plaud Note Pro & NotePin S | https://www.youtube.com/watch?v=zTAwbv-Wihs | Nr. 2 Plaud: deutscher Vergleich Note Pro und NotePin S |
+| 50 | Damit arbeitest du produktiver - Plaud Note Pin Review! | https://www.youtube.com/watch?v=ebYob4oHq1k | Nr. 2 Plaud: deutsches Review NotePin |
+| 51 | How to Use Notta AI | https://www.youtube.com/watch?v=wbZbQdGJiUs | Nr. 3 Notta: Rundgang Aufnahme und Mitschrift |
+| 52 | Notta Tutorial 2025 - Transcribe & Summarize Meetings in Seconds! | https://www.youtube.com/watch?v=oHI9s-hkBdQ | Nr. 3 Notta: Anleitung 2025 |
+| 53 | How to Use Notta - AI | https://www.youtube.com/watch?v=096SglCH2Bs | Nr. 3 Notta: offizielle Anleitung (Teil der Reihe) |
+| 54 | How to Use Notta - AI | https://www.youtube.com/watch?v=5u6wnsYACEc | Nr. 3 Notta: offizielle Anleitung (Teil der Reihe) |
+| 55 | How to Use Notta AI Dashboard | https://www.youtube.com/watch?v=O6Gxu1POvWc | Nr. 3 Notta: Übersicht und Verwaltung der Mitschriften |
+| 56 | How to Use Notta - AI | https://www.youtube.com/watch?v=1vy3Xsucm_w | Nr. 3 Notta: offizielle Anleitung (Teil der Reihe) |
+| 57 | How To Transcribe Meetings In Notta AI Notetaker (Working Method) | https://www.youtube.com/watch?v=uSNhHHDQPPo | Nr. 3 Notta: Besprechungen mitschreiben |
+| 58 | Notta ai Tutorial (2024) | https://www.youtube.com/watch?v=C6CLII20mcs | Nr. 3 Notta: Anleitung 2024 |
+| 59 | Audio to Text Converter App - Notta-AI Transcription & Meeting Notetaker | https://www.youtube.com/watch?v=_ZbKbRaI_Sk | Nr. 3 Notta: Handy-App Vorstellung |
+| 60 | Notta AI Review: Lots of Features with One Big Flaw | https://www.youtube.com/watch?v=1951eqIzLcQ | Nr. 3 Notta: Review mit Schwachstelle |
+| 61 | Notta AI Review - 2025 | https://www.youtube.com/watch?v=ADBMVqqFafU | Nr. 3 Notta: Review 2025 |
+| 62 | Notta AI Review 2025 (Demo, Features, & Pricing) | https://www.youtube.com/watch?v=G5IX0_TaeSg | Nr. 3 Notta: Review mit Preisen |
+| 63 | Notta Review: AI Notetaker to Visualize Meeting Decisions | https://www.youtube.com/watch?v=hRRGsKScSkQ | Nr. 3 Notta: Review Mindmap und Teilen |
+| 64 | Notta Ai Review - Is It Worth It? (2025) | https://www.youtube.com/watch?v=6JrH_4u3lXE | Nr. 3 Notta: Review Lohnt es sich |
+| 65 | Notta Memo Review | https://www.youtube.com/watch?v=HWKXNlViLxM | Nr. 3 Notta: Review Notta Memo Aufnahmegerät mit App |
 
 ## 2026-12-14 | KI-Chat (Ordner Nachgefragt) | Leitbild ChatGPT iPhone App (Anfänger, Senioren, Sprachmodus, Kamera), Abgleich Gemini App
 
@@ -813,6 +1077,35 @@ Ablage: `docs/leitbild/videos/Nachgefragt/`.
 | 37 | How to Stop ChatGPT From Saving Your Chat History & Memories | https://www.youtube.com/watch?v=9uhRutZT2aQ | Verlauf und Datenschutz |
 | 38 | ChatGPT Memory: Read, Edit & Delete What It Knows About You | https://www.youtube.com/watch?v=WWZWThvtbaE | Gedächtnis verwalten |
 | 39 | How to Clear ChatGPT Memory - Reset All ChatGPT Memory | https://www.youtube.com/watch?v=hLviE-mMu8U | Gedächtnis löschen |
+| 40 | How To Use Google Gemini on iPhone | https://www.youtube.com/watch?v=tJ0rSSUhloM | Nr. 2 Google Gemini: Anleitung iPhone |
+| 41 | Gemini on iPhone: What You Need to Know | https://www.youtube.com/watch?v=sV2oIZDrABo | Nr. 2 Google Gemini: Überblick iPhone-App |
+| 42 | How To Use Google Gemini on iPhone | https://www.youtube.com/watch?v=J9MdnGOMNcw | Nr. 2 Google Gemini: Anleitung iPhone (zweites Video) |
+| 43 | How to Get Google Gemini on iPhone (Official iOS Setup) | https://www.youtube.com/watch?v=CUa7LY4LN9Y | Nr. 2 Google Gemini: Einrichtung iPhone |
+| 44 | How To Use Google Gemini AI In Mobile (Beginner Friendly Tutorial) | https://www.youtube.com/watch?v=a3YkSAR4DtI | Nr. 2 Google Gemini: Anleitung Handy für Anfänger |
+| 45 | How to Add Google Gemini to iPhone Home Screen | https://www.youtube.com/watch?v=1k3eJ_CUXn4 | Nr. 2 Google Gemini: Home-Bildschirm einrichten |
+| 46 | Hands-On: Gemini Live with Camera on iOS | https://www.youtube.com/watch?v=bc2bteseAxw | Nr. 2 Google Gemini: Gemini Live mit Kamera auf iPhone |
+| 47 | How to Use Gemini AI Mobile App | https://www.youtube.com/watch?v=lKBB4c9-VZI | Nr. 2 Google Gemini: Anleitung Handy-App |
+| 48 | Gemini Live: Talk to Gemini With Your Camera and Screen | https://www.youtube.com/watch?v=KChGgwEk6DY | Nr. 2 Google Gemini: Gemini Live Kamera und Bildschirm |
+| 49 | How to Use Gemini Better Than 99% of People | https://www.youtube.com/watch?v=Sx4Mpx1zQD4 | Nr. 2 Google Gemini: Funktionen im Überblick |
+| 50 | How To Upgrade To Gemini Pro (Easy Guide) | https://www.youtube.com/watch?v=xa5xmA9jy2E | Nr. 2 Google Gemini: Abo-Upgrade Bezahlseite |
+| 51 | How to Cancel Gemini Pro Subscription (2026) | https://www.youtube.com/watch?v=GX0d-eJzwMs | Nr. 2 Google Gemini: Abo kündigen (auch iPhone) |
+| 52 | Gemini Free vs. Pro vs. Ultra: Don't Waste Your Money! | https://www.youtube.com/watch?v=eglZFyzqu_M | Nr. 2 Google Gemini: Abo-Stufen im Vergleich |
+| 53 | How To Access Microsoft Copilot on iPhone (and Android) | https://www.youtube.com/watch?v=2FLAEzEMcDo | Nr. 3 Microsoft Copilot: Zugang auf dem Handy |
+| 54 | How to Install Microsoft Copilot on iPhone | https://www.youtube.com/watch?v=9D54ouLJruI | Nr. 3 Microsoft Copilot: Installation iPhone |
+| 55 | How To: Install Microsoft Copilot App On iPhone - (Easy Guide) | https://www.youtube.com/watch?v=mK48NtFxlZY | Nr. 3 Microsoft Copilot: Installation iPhone (zweites Video) |
+| 56 | Copilot AI + iOS Action Button: Set It Up and Start Talking! | https://www.youtube.com/watch?v=ZMV5Wv0NPcE | Nr. 3 Microsoft Copilot: Aktionstaste einrichten |
+| 57 | How to Get Microsoft Copilot on iPhone (Step-by-Step) | https://www.youtube.com/watch?v=i7RSj78b2DI | Nr. 3 Microsoft Copilot: Einrichtung Schritt für Schritt |
+| 58 | Copilot for iPhone: Your AI Writing Assistant on the Go | https://www.youtube.com/watch?v=GfuKMGFUFNc | Nr. 3 Microsoft Copilot: Schreibhilfe auf dem iPhone |
+| 59 | What You Can Do With the Microsoft Copilot App | https://www.youtube.com/watch?v=9T8CsdR5598 | Nr. 3 Microsoft Copilot: Funktionen der App |
+| 60 | Using Microsoft Copilot on Your Phone: A Step-by-Step Guide | https://www.youtube.com/watch?v=2huVUuRqKdw | Nr. 3 Microsoft Copilot: Anleitung Handy |
+| 61 | How to Get and Use Copilot on Your iPhone | https://www.youtube.com/watch?v=TUUrJiHO0Cw | Nr. 3 Microsoft Copilot: Einrichtung und Bedienung iPhone |
+| 62 | Microsoft's Copilot iOS app has dropped | https://www.youtube.com/watch?v=JHd1ErzL21o | Nr. 3 Microsoft Copilot: erster Blick iOS-App |
+| 63 | Microsoft Copilot FREE Mobile App for iPhone and Android | https://www.youtube.com/watch?v=z6037j-TJzo | Nr. 3 Microsoft Copilot: Vorstellung Handy-App |
+| 64 | Meet Microsoft Copilot App: Your Ultimate FREE AI Assistant! | https://www.youtube.com/watch?v=AJKrLn5xRns | Nr. 3 Microsoft Copilot: Rundgang App |
+| 65 | Microsoft Copilot App - How to use on iPhone and iPad? | https://www.youtube.com/watch?v=lZH9I0_v21s | Nr. 3 Microsoft Copilot: Anleitung iPhone und iPad |
+| 66 | How To Use Copilot Vision on Your Phone! Tutorial | https://www.youtube.com/watch?v=sbyKmC67Puw | Nr. 3 Microsoft Copilot: Copilot Vision auf dem Handy |
+| 67 | Best AI Voice Assistant of 2025? Copilot Vision Hands-On Demo! | https://www.youtube.com/watch?v=GasnpzRoS1o | Nr. 3 Microsoft Copilot: Vision und Sprache, Vorführung |
+| 68 | How to use Copilot Vision | https://www.youtube.com/watch?v=Xn7VpOl8Z3c | Nr. 3 Microsoft Copilot: Anleitung Copilot Vision |
 
 ## 2026-12-14 | Notenpult (Ordner Notenpult) | Leitbild Simply Piano (iPhone/iPad), Abgleich Yousician, flowkey
 
@@ -844,6 +1137,16 @@ Ablage: `docs/leitbild/videos/Notenpult/`.
 | 25 | Simply Piano: Nein, Danke! Autodidaktisch Klavier lernen | https://www.youtube.com/watch?v=GYgvi18AbUE | Deutsch, Kritik |
 | 26 | Simply piano review 2027 | https://www.youtube.com/watch?v=DopH2sgc5II | Test |
 | 27 | Connect a Digital Piano to iPad Pro to Learn with Simply Piano | https://www.youtube.com/watch?v=yHzxp_ZUQgg | Einrichtung iPad |
+| 28 | Yousician Review - Is It Really Worth It? | https://www.youtube.com/watch?v=vWN6yMGsNzY | Nr. 2 Yousician: Review Lohnt es sich |
+| 29 | Yousician guitar review 2022: Better or Worse? | https://www.youtube.com/watch?v=PxGq0lETbAw | Nr. 2 Yousician: Gitarren-Review 2022 |
+| 30 | Yousician Review | https://www.youtube.com/watch?v=6eRk-PtP-tU | Nr. 2 Yousician: Review |
+| 31 | Yousician Review - A Beginners Guide - Should Yousician Teach You Guitar? | https://www.youtube.com/watch?v=FnIoibbzmAI | Nr. 2 Yousician: Review für Anfänger |
+| 32 | Yousician guitar review 2021: Good or Bad? | https://www.youtube.com/watch?v=D8ieAiuo-Dg | Nr. 2 Yousician: Gitarren-Review 2021 |
+| 33 | Is Yousician worth it? | https://www.youtube.com/watch?v=PXpPArgNzfI | Nr. 2 Yousician: Erfahrungsbericht |
+| 34 | Honest Review: My Love for Yousician Level 6 out 12 | https://www.youtube.com/watch?v=mILN-w_aU18 | Nr. 2 Yousician: Erfahrungsbericht Level 6 |
+| 35 | Why you CAN'T TRUST Yousician, Rocksmith, etc. | https://www.youtube.com/watch?v=Lb0YIDnd54I | Nr. 2 Yousician: kritische Einschätzung |
+| 36 | Yousician Piano Progress | https://www.youtube.com/watch?v=q4bA2HSXyK0 | Nr. 2 Yousician: Klavier-Fortschritt mit der App |
+| 37 | Yousician vs Ultimate Guitar | https://www.youtube.com/watch?v=H6KzAlgg0GM | Nr. 2 Yousician: Vergleich mit Ultimate Guitar |
 
 ## 2026-12-14 | Paketlotse (Ordner Paketlotse) | Leitbild pkge / Posylka App, Parcel (iOS), Deliveries (Junecloud), 17TRACK, Paket-Apps deutsch
 
@@ -894,6 +1197,30 @@ Ablage: `docs/leitbild/videos/Preiswacht/`.
 | 22 | IDEALO AVIS : notre TEST COMPLET et DÉTAILLÉ de 2023 | https://www.youtube.com/watch?v=b4lUHaDR2GM | Test (FR) |
 | 23 | What is Idealo and how does it work? | https://www.youtube.com/watch?v=_7Q8-k5sMH4 | Erklärung (ES) |
 | 24 | Compara antes de comprar | https://www.youtube.com/watch?v=yS60zsv-Odw | Werbefilm (ES) |
+| 25 | Full Keepa Tutorial - Beginner to Expert | https://www.youtube.com/watch?v=x6zA174mgCE | Nr. 2 Keepa: kompletter Rundgang Anfänger bis Profi |
+| 26 | Keepa FULL Tutorial (2025) | https://www.youtube.com/watch?v=ZFcqJVBjSoI | Nr. 2 Keepa: vollständiges Tutorial 2025 |
+| 27 | Keepa Charts: The Ultimate Amazon FBA Tutorial for 2026 | https://www.youtube.com/watch?v=wwNw5vNAyeM | Nr. 2 Keepa: Preisverlauf-Diagramme lesen 2026 |
+| 28 | Keepa Tutorial - How to Use Keepa for Amazon Arbitrage for FBA Beginners | https://www.youtube.com/watch?v=fKAUlgC1JRA | Nr. 2 Keepa: Tutorial für Einsteiger |
+| 29 | How to use Keepa to Analyze Deals on Amazon? | https://www.youtube.com/watch?v=Fj_zuIgDtuE | Nr. 2 Keepa: Angebote mit Preisverlauf prüfen |
+| 30 | How to Read Keepa Like a Pro (FULL TUTORIAL for Beginners!) | https://www.youtube.com/watch?v=2XM2wmpHTLI | Nr. 2 Keepa: Diagramm richtig lesen |
+| 31 | How To Use Keepa For Amazon FBA COMPLETE Tutorial (2026) | https://www.youtube.com/watch?v=UCWWuCIqvQM | Nr. 2 Keepa: Komplett-Tutorial 2026 |
+| 32 | Keepa Tutorial | https://www.youtube.com/watch?v=h-BSuBlh9DI | Nr. 2 Keepa: Tutorial |
+| 33 | Keepa Price Tracker - Know Your Perfect Price Point In Minutes! | https://www.youtube.com/watch?v=5jLojSnamb8 | Nr. 2 Keepa: Preis-Tracker vorgestellt |
+| 34 | What is Keepa: Features, Pricing, and Review | https://www.youtube.com/watch?v=kwc4NwvDVCM | Nr. 2 Keepa: Funktionen, Preise, Review |
+| 35 | Track prices with the Keepa extension! (must have for Amazon shoppers) | https://www.youtube.com/watch?v=sYNbSOq4mow | Nr. 2 Keepa: Browser-Erweiterung für Käufer |
+| 36 | Amazon Produktrecherche mit Keepa Preistracker - Einfache Preisüberwachung | https://www.youtube.com/watch?v=JSac4njLp-s | Nr. 2 Keepa: deutsche Anleitung Preisüberwachung |
+| 37 | So prüfst du JEDEN Amazon-Preis | https://www.youtube.com/watch?v=iffAJ3XuKIQ | Nr. 2 Keepa: Kurzvideo Preisverlauf prüfen (DE) |
+| 38 | Keepa Basics: How to Read Price, Offers, and Buy Box Data | https://www.youtube.com/watch?v=56s-Exv40IE | Nr. 2 Keepa: Grundlagen Preis- und Angebotsdaten |
+| 39 | KEEPA: Ultimate Amazon Price Tracker Guide [Analysis] | https://www.youtube.com/watch?v=tOpNIRbupGY | Nr. 2 Keepa: ausführlicher Preis-Tracker-Leitfaden |
+| 40 | So spart ihr bei RAM, SSD & GPU | https://www.youtube.com/watch?v=TOSkDCrCxys | Nr. 3 Geizhals: Spartipps mit Preisvergleich |
+| 41 | GEIZ ist GEIL!! So baust du deinen Gaming-PC | https://www.youtube.com/watch?v=-ekGC_MiD08 | Nr. 3 Geizhals: PC zusammenstellen mit Geizhals |
+| 42 | Geizhals | https://www.youtube.com/watch?v=dByoZzXeZqc | Nr. 3 Geizhals: Vorstellung Preisalarm und Preisverlauf |
+| 43 | Preisvergleich zahlt sich nicht aus? LOL #geizhals | https://www.youtube.com/watch?v=kTaLFJzw-1c | Nr. 3 Geizhals: Kurzvideo Preisvergleich |
+| 44 | Der Ryzen 7 9800X3D fällt bei Geizhals auf ab 383,48 Euro | https://www.youtube.com/watch?v=Ps5aNb2va5k | Nr. 3 Geizhals: Kurzvideo Preissturz/Preisverlauf |
+| 45 | Geizhals Wunschlisten richtig benutzen | https://www.youtube.com/watch?v=AbPMHZY89yE | Nr. 3 Geizhals: Wunschlisten-Anleitung |
+| 46 | Technik nie wieder zu teuer einkaufen: Geizhals - Webtipps | https://www.youtube.com/watch?v=BGHdQOmrrzA | Nr. 3 Geizhals: Vorstellung und Bedienung |
+| 47 | Jetzt Preisalarm nutzen und Black November Deals sichern! | https://www.youtube.com/watch?v=J06fMvMh__I | Nr. 3 Geizhals: Kurzvideo Preisalarm (vermutlich Geizhals-Kanal) |
+| 48 | Nie mehr zu viel für Produkte zahlen: Preisalarm setzen und automatische Notification erhalten | https://www.youtube.com/watch?v=DFZT4NwOpU0 | Nr. 3 Geizhals: Preisalarm setzen (Zuordnung zu Geizhals nicht sicher) |
 
 ## 2026-12-14 | Rezeptheft (Ordner Rezeptheft) | Leitbild ReciMe, Abgleich Paprika, Mela, Samsung Food
 
@@ -916,6 +1243,25 @@ Ablage: `docs/leitbild/videos/Rezeptheft/`.
 | 30 | How To Install And Use The ReciMe Chrome Extension 2025! Tutorial | https://www.youtube.com/watch?v=okgXGksHimw | Browser-Erweiterung |
 | 31 | How To Fix App Asking Me To Subscribe Issue In ReciMe 2025! Tutorial | https://www.youtube.com/watch?v=whOMSsVRCaU | Abo-Aufforderung / Bezahlseite |
 | 32 | My new favorite app | https://www.youtube.com/watch?v=G49dgwdmJhU | Nutzer-Vorstellung |
+| 33 | Discover Paprika: The Ultimate Recipe Manager! | https://www.youtube.com/watch?v=iGpbX4Semb0 | Nr. 2 Paprika: Vorstellung der App |
+| 34 | Paprika Recipe Manager App for iPhone, iPad, Mac, Windows, & Android - [Review] Get Organized! | https://www.youtube.com/watch?v=TWhVkT3hAN8 | Nr. 2 Paprika: Review über alle Geräte |
+| 35 | Paprika Recipe Manager App | https://www.youtube.com/watch?v=ljySKFxfwXk | Nr. 2 Paprika: Vorstellung der App |
+| 36 | Paprika Recipe Manager 3 App Explained In 2 Minutes | https://www.youtube.com/watch?v=Cw0We7SvpOE | Nr. 2 Paprika: Kurzerklärung in 2 Minuten |
+| 37 | Paprika, The Recipe Manager that does it all | https://www.youtube.com/watch?v=Ffjj5gLn5JM | Nr. 2 Paprika: Review Funktionsumfang |
+| 38 | Paprika Recipe Manager 3 App Overview - What To Know | https://www.youtube.com/watch?v=0gJbVjMK308 | Nr. 2 Paprika: Überblick Funktionen |
+| 39 | Paprika // The BEST Recipe and Meal Planning App | https://www.youtube.com/watch?v=bzT4ohX0jdU | Nr. 2 Paprika: Review Rezepte und Essensplan |
+| 40 | Paprika Recipe Manager - One Day, One App #10 | https://www.youtube.com/watch?v=ErWc6xD7B7s | Nr. 2 Paprika: Kurzvorstellung (Short) |
+| 41 | Scan Recipes into Paprika App with iPhone | https://www.youtube.com/watch?v=tm7JbEkz550 | Nr. 2 Paprika: Rezepte mit iPhone einscannen |
+| 42 | Tech Topic: Paprika 3 - Recipe & Shopping List App for IOS | https://www.youtube.com/watch?v=Lomx_EL03ck | Nr. 2 Paprika: Rundgang iOS mit Einkaufsliste |
+| 43 | PAPRIKA Recipe/Meal Planning/Grocery App - Tips on Using This Awesome App | https://www.youtube.com/watch?v=gBA-TaG-rjg | Nr. 2 Paprika: Tipps Essensplan und Einkauf |
+| 44 | Three Pro Tips for Meal Planning with Paprika App | https://www.youtube.com/watch?v=KRzdkQhompU | Nr. 2 Paprika: Essensplanung Tipps |
+| 45 | Paprika Recipe Manager | https://www.youtube.com/watch?v=ZD2pUhEjbck | Nr. 2 Paprika: Vorstellung der App |
+| 46 | PAPRIKA 3 REVIEW!!! | https://www.youtube.com/watch?v=PDnRx1QT-_U | Nr. 2 Paprika: Review Paprika 3 |
+| 47 | How a Busy Tutoring Mom Schedules Meals: Paprika Recipe Manager Review | https://www.youtube.com/watch?v=r7cmY0oCtks | Nr. 2 Paprika: Review Alltag Essensplan |
+| 48 | Tip - Mela Update - Preview | https://www.youtube.com/watch?v=FvuFoXb_Omc | Nr. 3 Mela: Update mit Video-Import und Websuche |
+| 49 | How to use Mela for free | https://www.youtube.com/watch?v=duchAFqMvx4 | Nr. 3 Mela: Nutzung ohne Kauf (Bezahlstufe) |
+| 50 | What's new in Mela 1.5? | https://www.youtube.com/watch?v=RetPobPkV0M | Nr. 3 Mela: Neuerungen 1.5 |
+| 51 | What's new in Mela 1.3? | https://www.youtube.com/watch?v=j7398I28G9k | Nr. 3 Mela: Neuerungen 1.3 |
 
 ## 2026-12-14 | Rotstift (Ordner Rotstift) | Leitbild Gauth (homework helper), Abgleich Photomath, GradeUp
 
@@ -947,6 +1293,36 @@ Ablage: `docs/leitbild/videos/Rotstift/`.
 | 28 | What Is Gauth AI? The Homework App's Hidden Features Explained | https://www.youtube.com/watch?v=l-opbP8UxbE | Versteckte Funktionen (Short) |
 | 29 | An App for That: Gauth AI | https://www.youtube.com/watch?v=Z_xs8Glborw | Rundgang (Bibliothek) |
 | 30 | How to Fix Gauthmath Not Working | https://www.youtube.com/watch?v=2ka68p23FBQ | Fehlerbehebung |
+| 31 | How to use Photomath | https://www.youtube.com/watch?v=V7IF0kauzac | Nr. 2 Photomath: Anleitung inkl. Photomath Plus |
+| 32 | PhotoMath Tutorial: Solve Math Problems Instantly! | https://www.youtube.com/watch?v=pqNEA7H8gDo | Nr. 2 Photomath: Tutorial Scannen und Lösungsweg |
+| 33 | How to Use Photomath: Scan, Solve, Succeed | https://www.youtube.com/watch?v=spJFBgkcdsA | Nr. 2 Photomath: Anleitung Scannen und Lösen |
+| 34 | How to use Photomath - Photomath tutorial 2023 | https://www.youtube.com/watch?v=cEjs4Vq0Jeo | Nr. 2 Photomath: Tutorial 2023 |
+| 35 | How to Solve Basic Math Problems in Photomath? | https://www.youtube.com/watch?v=V8HcCfsTXo0 | Nr. 2 Photomath: einfache Rechenaufgaben lösen |
+| 36 | Photomath 4.0 Tutorial Android Apps | https://www.youtube.com/watch?v=4EPNxD2CUcI | Nr. 2 Photomath: Tutorial Version 4.0 Handy |
+| 37 | Master Math With The Photomath App | https://www.youtube.com/watch?v=jFIZJUA_kQY | Nr. 2 Photomath: Rundgang Funktionen |
+| 38 | Photomath App Review - Useful Or Overrated? | https://www.youtube.com/watch?v=W0jS8JpU4Wc | Nr. 2 Photomath: Review |
+| 39 | Amazing! Photomath App solves math problems by taking a picture of them | https://www.youtube.com/watch?v=pyjZ58tTWUI | Nr. 2 Photomath: Vorführung Foto-Lösung |
+| 40 | Photomath's app can now solve handwritten math problems | https://www.youtube.com/watch?v=jeRCvbN_bLA | Nr. 2 Photomath: Handschrift erkennen |
+| 41 | Using PhotoMath App for iOS | https://www.youtube.com/watch?v=ObHbww7JUNs | Nr. 2 Photomath: Nutzung auf iOS |
+| 42 | How to Cancel PhotoMath Plus Subscription 2025? | https://www.youtube.com/watch?v=ao6Pm6_Meg4 | Nr. 2 Photomath: Plus-Abo kündigen |
+| 43 | Photomath - Eine App, die für euch rechnet | https://www.youtube.com/watch?v=yIYYzytDBb0 | Nr. 2 Photomath: Vorstellung auf Deutsch |
+| 44 | Matheaufgaben in Sekunden scannen & lösen! | https://www.youtube.com/watch?v=OkIBOTLPWaI | Nr. 2 Photomath: Scannen und Lösen (Deutsch) |
+| 45 | Gute App zum Lösen von Gleichungen: photomath | https://www.youtube.com/watch?v=M8ywM19Xxp8 | Nr. 2 Photomath: Gleichungen, Lösungsweg, Graph (Deutsch) |
+| 46 | Brainly App Tutorial for Beginners - Search Answers, Scan to Solve, Ask, Test Prep and Plus Trial | https://www.youtube.com/watch?v=gXW5X40RNgM | Nr. 3 Brainly: Einsteiger-Tutorial inkl. Scan und Plus-Probe |
+| 47 | How to ask or answer questions on Brainly | https://www.youtube.com/watch?v=V5WDhdKSPT4 | Nr. 3 Brainly: Fragen stellen und beantworten |
+| 48 | How To Download & Install Brainly App On Android Mobile | https://www.youtube.com/watch?v=j9vXMKZzdmo | Nr. 3 Brainly: Installation und Einrichtung Handy |
+| 49 | How To Create A Brainly Account | https://www.youtube.com/watch?v=mFcQS_Sp4dU | Nr. 3 Brainly: Konto anlegen |
+| 50 | How to Login in Brainly App | https://www.youtube.com/watch?v=JhR_Mcm_ke0 | Nr. 3 Brainly: Anmeldung in der App |
+| 51 | How to Log into Brainly app! 2024! | https://www.youtube.com/watch?v=m1xbNmrRyfo | Nr. 3 Brainly: Anmeldung 2024 |
+| 52 | how to use brainly app | https://www.youtube.com/watch?v=3GfO2VpK52M | Nr. 3 Brainly: Nutzung der App |
+| 53 | How is AI helping Brainly Learners with their homework? | https://www.youtube.com/watch?v=vB8yOpnuD9k | Nr. 3 Brainly: KI-Funktionen |
+| 54 | Brainly App - The Homework App - (Full Demo and Review) recommended for students | https://www.youtube.com/watch?v=qKq9qrVaZZc | Nr. 3 Brainly: Demo und Review |
+| 55 | Brainly App Review - What to Know (Explained) | https://www.youtube.com/watch?v=Id7Z3tmb2ak | Nr. 3 Brainly: Review |
+| 56 | Brainly - The Homework App Worth Installing | https://www.youtube.com/watch?v=_xD12nKQqYs | Nr. 3 Brainly: Review |
+| 57 | Streamlining Homework Help with Brainly AI | https://www.youtube.com/watch?v=qBiDyYIEBaw | Nr. 3 Brainly: KI-Hausaufgabenhilfe |
+| 58 | Brainly App Review | https://www.youtube.com/watch?v=mIEa7eLclQQ | Nr. 3 Brainly: Review |
+| 59 | Introducing Ginny and Brainly's New AI Features | https://www.youtube.com/watch?v=YHS8XQpehGk | Nr. 3 Brainly: neue KI-Funktionen Ginny |
+| 60 | HOW TO CANCEL BRAINLY SUBSCRIPTION 2025! (STEP-BY-STEP GUIDE) | https://www.youtube.com/watch?v=7Q6e7C2nIdw | Nr. 3 Brainly: Abo kündigen |
 
 ## 2026-12-14 | TV-Fernbedienung (Ordner Schaltpult) | Leitbild Universal TV Remote Apps iPhone (Smart TV Remote, TV Remote Universal Control), Fernbedienungs-Apps Test
 
@@ -1056,6 +1432,36 @@ Ablage: `docs/leitbild/videos/Startbahn/`.
 | 29 | Flighty Friends — Now You Can See Where Your Friends Are Flying | https://www.youtube.com/watch?v=TPppFi_jmfQ | Neue Funktion Freunde |
 | 30 | Getting Flighty Passport on the Flighty App: A Quick Guide - 2025 | https://www.youtube.com/watch?v=-S_znRZSacE | Pass-Funktion |
 | 31 | Flighty Passport: Unlock Premium Features - 2025 | https://www.youtube.com/watch?v=OvOKwndhMjM | Pass und Premium |
+| 32 | Mobile tutorial: aircraft view options while tracking | https://www.youtube.com/watch?v=7Kbr8MwQD9M | Nr. 2 Flightradar24: Ansichten beim Antippen eines Flugzeugs (3D, Route, Folgen), Handy |
+| 33 | Tutorial: using filters in the Flightradar24 app | https://www.youtube.com/watch?v=HnJCB8ZXK7M | Nr. 2 Flightradar24: Filter anlegen und speichern in der App |
+| 34 | How To Track Any Aircraft (using Flightradar24) | https://www.youtube.com/watch?v=THQKBMBEt40 | Nr. 2 Flightradar24: Flugzeug suchen und verfolgen, Grundlagen |
+| 35 | Tutorial: Creating a custom alert on the Flightradar24 mobile app | https://www.youtube.com/watch?v=3qHalUSAO2k | Nr. 2 Flightradar24: eigene Benachrichtigung anlegen (Flugnummer, Typ, Kennzeichen) |
+| 36 | Mobile tutorial: using Flightradar24 filters | https://www.youtube.com/watch?v=Lm0WlmT5UkE | Nr. 2 Flightradar24: Filter in 60 Sekunden, Handy |
+| 37 | Mobile tutorial: most tracked flights list | https://www.youtube.com/watch?v=6R8iBbbswxc | Nr. 2 Flightradar24: Liste meistverfolgte Flüge, Handy |
+| 38 | How to Download & Install Flightradar24 (Step-by-Step Beginner Guide) | https://www.youtube.com/watch?v=Kt2sUvWIsNg | Nr. 2 Flightradar24: Installieren und Einrichtung für Einsteiger |
+| 39 | Flightradar24 App Review: Why I Upgraded to the Gold Plan | https://www.youtube.com/watch?v=saSTQh0t2N4 | Nr. 2 Flightradar24: Review mit Gold-Abo und Probezeitraum |
+| 40 | Flightradar 24 - App-Review | https://www.youtube.com/watch?v=RbmSNmUWWAw | Nr. 2 Flightradar24: App-Review (Deutsch) |
+| 41 | Flightradar24 Major Update! Full Review | https://www.youtube.com/watch?v=NTVJ8_hO2es | Nr. 2 Flightradar24: Review großes App-Update |
+| 42 | Tutorial: aeronautical charts in the Flightradar24 iOS mobile app | https://www.youtube.com/watch?v=gI0i7_zHf-I | Nr. 2 Flightradar24: Luftfahrtkarten in der iOS-App (Bezahlfunktion) |
+| 43 | Tutorial: all about Visibility settings on iOS | https://www.youtube.com/watch?v=h1Q4AfkGKAg | Nr. 2 Flightradar24: Sichtbarkeits-Einstellungen iOS |
+| 44 | Tutorial: navigating Flightradar24 Map Settings | https://www.youtube.com/watch?v=y_0KBvEOSF0 | Nr. 2 Flightradar24: Karteneinstellungen |
+| 45 | Identify Aircraft Around You - FlightRadar24 Mobile App With AR | https://www.youtube.com/watch?v=Fcotx1a50rg | Nr. 2 Flightradar24: Flugzeuge per AR-Kamera bestimmen, Handy |
+| 46 | Tutorial: how to use Alerts on the Flightradar24 mobile app (iOS) | https://www.youtube.com/watch?v=aLoe_bxTXN4 | Nr. 2 Flightradar24: Benachrichtigungen iOS |
+| 47 | Flightaware App Showcase | https://www.youtube.com/watch?v=UGY6qDH5DnQ | Nr. 3 FlightAware: Rundgang durch die App |
+| 48 | How to Log Into FlightAware App | https://www.youtube.com/watch?v=5UnGRY9Vehc | Nr. 3 FlightAware: Anmelden in der App |
+| 49 | FlightAware Tracker App Review 2026 | https://www.youtube.com/watch?v=6ActaM15G_c | Nr. 3 FlightAware: Review 2026 mit Vor- und Nachteilen |
+| 50 | How to Use Flight Aware to Check Your Flight & More | https://www.youtube.com/watch?v=dDJQI87yTB0 | Nr. 3 FlightAware: eigenen Flug prüfen, Anleitung |
+| 51 | Using the FlightAware App for Travel | https://www.youtube.com/watch?v=MzmIrXCppBY | Nr. 3 FlightAware: App auf Reisen nutzen |
+| 52 | FlightAware App Full Tutorial | https://www.youtube.com/watch?v=p3ABHNZ6n5s | Nr. 3 FlightAware: vollständiges App-Tutorial |
+| 53 | FlightAware for Android | https://www.youtube.com/watch?v=aKBqtAt_RhQ | Nr. 3 FlightAware: Android-App vorgestellt |
+| 54 | Flight Aware App | https://www.youtube.com/watch?v=BEbwonVLkik | Nr. 3 FlightAware: App-Vorstellung iOS |
+| 55 | Flighty vs FlightAware | https://www.youtube.com/watch?v=SruMZsY4SaE | Nr. 3 FlightAware: Vergleich mit Flighty |
+| 56 | Flight Radar 24 vs Flightaware (2026) - Which One Is BETTER? | https://www.youtube.com/watch?v=BLs6sgEYmoU | Nr. 3 FlightAware: Vergleich mit Flightradar24, 2026 |
+| 57 | Flightradar24 vs Flightaware vs Plane Finder (2026) - Which One Is BEST? | https://www.youtube.com/watch?v=hmBapps4k7E | Nr. 3 FlightAware: Dreiervergleich 2026 |
+| 58 | FlightAware FREE Flight Tracker Tutorial | https://www.youtube.com/watch?v=VEsCdhFKGQ0 | Nr. 3 FlightAware: Gratis-Tracker Tutorial, Kennzeichen und Flugzeit finden |
+| 59 | Flight Alerts from FlightAware.com | https://www.youtube.com/watch?v=GdV22QPLLKk | Nr. 3 FlightAware: Flug-Benachrichtigungen (Verspätung, Freunde informieren) |
+| 60 | Is FlightRadar more accurate than FlightAware? | https://www.youtube.com/watch?v=J9kNDtqUizs | Nr. 3 FlightAware: Genauigkeit im Vergleich zu Flightradar24 |
+| 61 | Ready To Taxi - Surface Movement Alerts from FlightAware | https://www.youtube.com/watch?v=KUEzbCfIFNE | Nr. 3 FlightAware: Rollfeld-Benachrichtigungen (Funktion) |
 
 ## 2026-12-14 | Partnersuche (Ordner Verabredet) | Leitbild Tinder (iPhone 2025/2026), Hinge, Bumble
 
@@ -1355,3 +1761,106 @@ Ablage: `docs/leitbild/videos/Zyklus/`.
 | 35 | Flo Period Tracker App Review | https://www.youtube.com/watch?v=zImwMxcycoo | Test |
 | 36 | How To Use Flo App To Track My Menstrual Cycle and Ovulation | https://www.youtube.com/watch?v=9BygQ4ryW8k | Zyklus und Eisprung erfassen |
 | 37 | Why download Flo as your period and ovulation tracker and pregnancy app | https://www.youtube.com/watch?v=-iv_yGdZUMo | Werbevideo |
+| 38 | How to track menstrual cycle-related experiences in the Clue app | https://www.youtube.com/watch?v=_WMDO1nPhBg | Nr. 2 Clue: Symptome und Erlebnisse erfassen |
+| 39 | How to add or update previous missed periods in the Clue app | https://www.youtube.com/watch?v=nzhKUnaAwUs | Nr. 2 Clue: vergangene Perioden nachtragen |
+| 40 | How To Use CLUE Period Tracker | https://www.youtube.com/watch?v=r88NN8gaaZU | Nr. 2 Clue: Anleitung Grundbedienung |
+| 41 | How to RESET PERIOD TRACKER in Clue (Step by Step) 2025 | https://www.youtube.com/watch?v=6_yTcQkpdQA | Nr. 2 Clue: Tracker zurücksetzen 2025 |
+| 42 | How To Edit Period Dates In Clue (Working 2026) | https://www.youtube.com/watch?v=7gvGwQjSfTg | Nr. 2 Clue: Periodendaten bearbeiten 2026 |
+| 43 | How To Delete A Period Log In Clue (Full Guide) | https://www.youtube.com/watch?v=GIT85PahCzU | Nr. 2 Clue: Eintrag löschen |
+| 44 | How To Add Your Birth Control On Clue Period Ovulation Tracker App | https://www.youtube.com/watch?v=EUaf7paVpNM | Nr. 2 Clue: Verhütung eintragen |
+| 45 | Get a Clue: How to use Clue | https://www.youtube.com/watch?v=JaYifWxwecM | Nr. 2 Clue: offizieller Rundgang |
+| 46 | How to Set Up Clue [2026 Full Guide] | https://www.youtube.com/watch?v=H9N544jzkYw | Nr. 2 Clue: Einrichtung iPhone/Android 2026 |
+| 47 | How to connect your partner on the Clue app | https://www.youtube.com/watch?v=kKyg2Tdyj9M | Nr. 2 Clue: Partner verbinden (Clue Connect) |
+| 48 | Get a Clue: How to use Clue Connect | https://www.youtube.com/watch?v=PcJzPekOQ90 | Nr. 2 Clue: Clue Connect Funktion |
+| 49 | Clue - Cycle Charting App Review | https://www.youtube.com/watch?v=9iIPOMVtxBI | Nr. 2 Clue: Review Zyklus-Charting |
+| 50 | How to personalize your tracking in Clue | https://www.youtube.com/watch?v=FA2KsmNkRW0 | Nr. 2 Clue: Tracking personalisieren |
+| 51 | How to Change Period Date in Clue [2026 Full Guide] | https://www.youtube.com/watch?v=ALvF9_FVZE8 | Nr. 2 Clue: Periodendatum ändern 2026 |
+| 52 | How to hide a menstrual cycle in the Clue app | https://www.youtube.com/watch?v=OAmc37mjgUs | Nr. 2 Clue: Zyklus ausblenden |
+| 53 | How to sync your temperature to the app with the NC thermometer | https://www.youtube.com/watch?v=WP2mZICcrFQ | Nr. 3 Natural Cycles: Temperatur synchronisieren |
+| 54 | The FDA-Approved Natural Birth Control Method App | https://www.youtube.com/watch?v=0yxv4a7SrZs | Nr. 3 Natural Cycles: Erfahrungsbericht mit App |
+| 55 | Before You Use Natural Cycles, Watch This | https://www.youtube.com/watch?v=qTISXinT70k | Nr. 3 Natural Cycles: Erfahrungen vor dem Start |
+| 56 | How to switch modes in the NC app | https://www.youtube.com/watch?v=WrSmNi5q_Ag | Nr. 3 Natural Cycles: Modus wechseln |
+| 57 | Fertility tracking made easy with Natural Cycles | https://www.youtube.com/watch?v=VBq_OPE_L00 | Nr. 3 Natural Cycles: offizielle App-Vorstellung |
+| 58 | Learn how to measure & sync with the NC Thermometer Gen3 | https://www.youtube.com/watch?v=plWaNDOtsUo | Nr. 3 Natural Cycles: Messen und Sync Gen3 |
+| 59 | How to pair your NC Thermometer Gen2 with the app | https://www.youtube.com/watch?v=y0S1SpycRew | Nr. 3 Natural Cycles: Thermometer koppeln (Short) |
+| 60 | 3 TIPS FOR Natural Cycles BEGINNERS | https://www.youtube.com/watch?v=0ppPq9d9Ztg | Nr. 3 Natural Cycles: Tipps für Einsteiger (Short) |
+| 61 | OB/GYN: My HONEST review of the Natural Cycles app | https://www.youtube.com/watch?v=24ZY2JViBkk | Nr. 3 Natural Cycles: Review Frauenärztin |
+| 62 | My Honest Review After 1 Year Using Oura Ring and Natural Cycles | https://www.youtube.com/watch?v=-x4Ag8Xb9AU | Nr. 3 Natural Cycles: Review nach 1 Jahr mit Oura |
+| 63 | Natural Cycles Review- No More Birth Control?! | https://www.youtube.com/watch?v=HSAzYxIHwOE | Nr. 3 Natural Cycles: Nutzer-Review |
+| 64 | I Tried All-Natural Birth Control for 3 Months... (Natural Cycles Review) | https://www.youtube.com/watch?v=qEUCXCjMDVY | Nr. 3 Natural Cycles: 3-Monats-Test |
+| 65 | Natural Cycles Fertility Monitor App Review | https://www.youtube.com/watch?v=fpadUYaKtMo | Nr. 3 Natural Cycles: App-Review |
+| 66 | HONEST REVIEW - Oura Ring and Natural Cycles app | https://www.youtube.com/watch?v=1MVidRWlPeA | Nr. 3 Natural Cycles: Review mit Oura Ring |
+| 67 | How to connect your Apple Watch to your NC account for the first time | https://www.youtube.com/watch?v=MFwoaHIoRdk | Nr. 3 Natural Cycles: Apple Watch verbinden |
+
+## 2026-12-14 | Baukasten-Apotheke (Ordner Baukasten-Apotheke) | Leitbild Pharmatechnik IXOS · AWINTA (Funktionslogik)
+
+Je Video beschreiben (Soll-Nachtrag 19:30, Hauptabläufe Bild für Bild): Menüleiste (Zahl, Namen, Reihenfolge der Reiter), Startseite von oben nach unten, Einstieg/Fragebogen Seite für Seite, Hauptaufgabe Schritt für Schritt mit Zahl der Tipps, Ergebnis/Fortschritt/Verlauf, Einstellungen/Profil, Bezahlseite (wann, Stufen, Preise, Testzeit, Gratis-Grenze), Konto/Anmeldung, Stärken und Beschwerden. Keine Bilder übernehmen.
+Ablage: `docs/leitbild/videos/Baukasten-Apotheke/`.
+
+| Nr. | Titel | Link | Wozu |
+|---|---|---|---|
+| 1 | NEU - und schon von WINAPO begeistert. Teil 2 | https://www.youtube.com/watch?v=FFtGoJJSkS4 | Nr. 1 WINAPO: Erfahrungsbericht Apothekerin zum Systemwechsel (Gründe, Service), wenig Bedienung |
+| 2 | NEU - und schon von WINAPO begeistert. Teil 5 | https://www.youtube.com/watch?v=6nBS_Tv99LM | Nr. 1 WINAPO: Erfahrungsbericht Apotheker, Umstieg im Zuge des Apothekenumbaus |
+| 3 | Schon über 900 Systemwechsler zu WINAPO Teil 1 | https://www.youtube.com/watch?v=-Jpu3f4mB1M | Nr. 1 WINAPO: Anwenderstimme WINAPO 64, warum gewechselt wurde |
+| 4 | Schon über 900 Systemwechsler zu WINAPO Teil 3 | https://www.youtube.com/watch?v=Fun7BQsNQRM | Nr. 1 WINAPO: Anwenderstimme zu Anbindungsmöglichkeiten (Großhandel, Geräte) |
+| 5 | Schon über 900 Systemwechsler zu WINAPO Teil 4 | https://www.youtube.com/watch?v=ZzzRB80Wslk | Nr. 1 WINAPO: Anwenderstimme zu Zuverlässigkeit und Betreuung |
+| 6 | Mein WINAPO - Einfach besser! | https://www.youtube.com/watch?v=u_ifvm5ZGuA | Nr. 1 WINAPO: Produktfilm Lauer-Fischer zu WINAPO, Überblick über Arbeitsbereiche |
+| 7 | WINAPO -- das ganze Film-Erlebnis in der Sprachversion! | https://www.youtube.com/watch?v=VeME7kC0134 | Nr. 1 WINAPO: Vorstellungsfilm WINAPO 64 (Expopharm 2010) mit Sprecher, Funktionsüberblick |
+| 8 | E Rezept in der Apotheke FAQ Video CGM LAUER | https://www.youtube.com/watch?v=uHKq88exz4g | Nr. 1 WINAPO: CGM LAUER beantwortet Fragen zum E-Rezept-Ablauf in der Apotheke |
+| 9 | Online-Seminar zur Vorstellung des Apoware Onlineshops I CGM LAUER | https://www.youtube.com/watch?v=0vWYGXSmUDI | Nr. 1 WINAPO: Webinar-Aufzeichnung Onlineshop-Anbindung (Bestellungen aus dem Shop in die Apotheke) |
+| 10 | Erfahrungen mit CGM LAUER: Ein lohnenswerter Umstieg | https://www.youtube.com/watch?v=8WdHJ234xAE | Nr. 1 WINAPO: Apothekerin berichtet vom Wechsel zu CGM LAUER |
+| 11 | IXOS Pulse Folge 2: Smarte Hilfe in der Apothekensoftware | https://www.youtube.com/watch?v=HGTsoKF4SNs | Nr. 2 IXOS: eingebaute Hilfe-Funktionen in IXOS |
+| 12 | App Meine Apotheke: App Kundenbestellungen in IXOS bearbeiten | https://www.youtube.com/watch?v=DVcOWPDcqds | Nr. 2 IXOS: Ablauf App-Vorbestellung bis Bearbeitung am Arbeitsplatz |
+| 13 | App Meine Apotheke: Einstellungen zur App in IXOS | https://www.youtube.com/watch?v=lRzr61D-jR4 | Nr. 2 IXOS: Einrichtung der Kunden-App-Anbindung |
+| 14 | IXOS Faktura 12: Vorablieferung Kasse | https://www.youtube.com/watch?v=ppr4bA8uhZ4 | Nr. 2 IXOS: Vorablieferung an der Kasse anlegen und später abrechnen |
+| 15 | IXOS Basics 29 - Kasse 9: Pharmazeutische Funktionen und Informationen der IXOS Kasse | https://www.youtube.com/watch?v=iSJf6_MZpVE | Nr. 2 IXOS: Schulung Kasse, pharmazeutische Prüfungen und Infos beim Verkauf |
+| 16 | IXOS.U5 Botendienst - Auftrag an der Kasse Teil 3 | https://www.youtube.com/watch?v=8v21meo0c8I | Nr. 2 IXOS: Botenauftrag an der Kasse erfassen |
+| 17 | IXOS Basics 21 | https://www.youtube.com/watch?v=uz2_RWJh6ys | Nr. 2 IXOS: Schulungsreihe Basics (Kasse/Verkauf) |
+| 18 | IXOS Basics 22 | https://www.youtube.com/watch?v=cJk_xE3oCeo | Nr. 2 IXOS: Schulungsreihe Basics (Kasse/Verkauf) |
+| 19 | IXOS Basics 24 | https://www.youtube.com/watch?v=YxbkokmnJ7k | Nr. 2 IXOS: Schulungsreihe Basics (Kasse/Verkauf) |
+| 20 | IXOS Basics 25 | https://www.youtube.com/watch?v=BeILBfXY94g | Nr. 2 IXOS: Schulungsreihe Basics (Kasse/Verkauf) |
+| 21 | IXOS Basics 14 | https://www.youtube.com/watch?v=LbqNnOLTY90 | Nr. 2 IXOS: Schulung Rabatte im Wareneingang erfassen |
+| 22 | IXOS Tipps & Tricks - Unabhängiger Wareneingang | https://www.youtube.com/watch?v=BSD8IHEl3PA | Nr. 2 IXOS: Wareneingang ohne Bestellbezug buchen |
+| 23 | Schulungs-Video: App Mobiler Wareneingang - Teil 1 (XT & IXOS) | https://www.youtube.com/watch?v=yxseXPfpHJ8 | Nr. 2 IXOS: Wareneingang per Mobilgerät scannen |
+| 24 | Schulungs-Video: App Mobiler Wareneingang - Teil 2 (IXOS) | https://www.youtube.com/watch?v=Fh__CDFQxBI | Nr. 2 IXOS: mobiler Wareneingang, Abgleich und Buchung |
+| 25 | securPharm in IXOS Teil 1 - N-Ident Zertifikat hinterlegen | https://www.youtube.com/watch?v=Z03kpftngoA | Nr. 2 IXOS: Einrichtung Fälschungsschutz, Zertifikat hinterlegen |
+| 26 | securPharm in IXOS Teil 2 | https://www.youtube.com/watch?v=lVeLVVTiNAs | Nr. 2 IXOS: Echtheitsprüfung einschalten |
+| 27 | securPharm in IXOS Teil 3 | https://www.youtube.com/watch?v=ddZIqySAcJQ | Nr. 2 IXOS: Packungen beim Verkauf prüfen und ausbuchen |
+| 28 | securPharm in IXOS Teil 4 | https://www.youtube.com/watch?v=KDTXi_7qnM4 | Nr. 2 IXOS: Echtheitsprüfung schon im Wareneingang |
+| 29 | Kassensicherungsverordnung und IXOS | https://www.youtube.com/watch?v=7pJux3lmiTM | Nr. 2 IXOS: Kassenvorschriften (TSE) und was sich in der Kasse ändert |
+| 30 | IXOS.HIGHLIGHTS.2017.1 | https://www.youtube.com/watch?v=5JdPyxDGvzI | Nr. 2 IXOS: Neuerungen, u. a. Dosierungsetikett und Bonausdruck an der Kasse |
+| 31 | IXOS.HIGHLIGHTS.2022.11 | https://www.youtube.com/watch?v=rIeuyUC6BeQ | Nr. 2 IXOS: Neuerungen der Version 2022.11 |
+| 32 | Ablauf einer IXOS Installation | https://www.youtube.com/watch?v=tC4_fCniC0E | Nr. 2 IXOS: wie Umstellung und Installation in der Apotheke ablaufen |
+| 33 | Warum brauchen Apotheker das DMS IXOS ORBIZ? | https://www.youtube.com/watch?v=-1vxNOlQfok | Nr. 2 IXOS: Dokumentenablage (Scans, Belege) in der Cloud |
+| 34 | Warum brauchen Apotheker das IXOS DMS? | https://www.youtube.com/watch?v=itRvzfdsCFc | Nr. 2 IXOS: Dokumentenverwaltung, Nutzen und Ablauf |
+| 35 | IXOS ist eGK ready! | https://www.youtube.com/watch?v=zXYKGnhVqPM | Nr. 2 IXOS: Gesundheitskarte einlesen für E-Rezept-Abruf |
+| 36 | Pharmazeutische Dienstleistungen (pDL) wirtschaftlich ertragreich anbieten | https://www.youtube.com/watch?v=Vl0MJ-RIlxM | Nr. 2 IXOS: Modul IXOS.PDL, Dienstleistungen erfassen und abrechnen |
+| 37 | Der Wechsel zu IXOS ist so einfach | https://www.youtube.com/watch?v=4AUauoeWqQc | Nr. 2 IXOS: Ablauf Systemwechsel |
+| 38 | Herr Kay Klindwort spricht über die Vorteile mehrere IXOS KIM Adressen zu nutzen | https://www.youtube.com/watch?v=H-5l6rrDORQ | Nr. 2 IXOS: Anwender zu KIM-Nachrichten (sichere Post mit Praxen) |
+| 39 | awintaONE ready - awintaONE in 3 Minuten erklärt | https://www.youtube.com/watch?v=JdfBfKX_4wo | Nr. 3 awinta: Kurzerklärung awintaONE (Zusammenführung der Systeme, Aufbau) |
+| 40 | awintaONE | https://www.youtube.com/watch?v=BN67xZk8RWU | Nr. 3 awinta: Vorstellung awintaONE |
+| 41 | awinta aHelp | https://www.youtube.com/watch?v=S0u818MqeyM | Nr. 3 awinta: Hilfe direkt im System (aHelp) |
+
+## 2026-12-14 | Baukasten-Friseur (Ordner Baukasten-Friseur) | Leitbild Shore · Fresha/Treatwell (Funktionslogik)
+
+Je Video beschreiben (Soll-Nachtrag 19:30, Hauptabläufe Bild für Bild): Menüleiste (Zahl, Namen, Reihenfolge der Reiter), Startseite von oben nach unten, Einstieg/Fragebogen Seite für Seite, Hauptaufgabe Schritt für Schritt mit Zahl der Tipps, Ergebnis/Fortschritt/Verlauf, Einstellungen/Profil, Bezahlseite (wann, Stufen, Preise, Testzeit, Gratis-Grenze), Konto/Anmeldung, Stärken und Beschwerden. Keine Bilder übernehmen.
+Ablage: `docs/leitbild/videos/Baukasten-Friseur/`.
+
+| Nr. | Titel | Link | Wozu |
+|---|---|---|---|
+| 1 | Salonized Tutorials: Het rooster instellen | https://www.youtube.com/watch?v=3Cx79GV72r0 | Nr. 1 Salonized: Öffnungs- und Arbeitszeiten der Mitarbeiter einstellen (NL) |
+| 2 | Salonized Webinars - Zo zet jij je salon op de kaart met Stories | https://www.youtube.com/watch?v=CMsmEsf7RVI | Nr. 1 Salonized: Webinar Marketing mit Stories (NL) |
+| 3 | Salonized Academy - Marketing Omgeving in het PRO plan uitgelegd | https://www.youtube.com/watch?v=yy82b_hAMy4 | Nr. 1 Salonized: Marketing-Bereich (Kampagnen) im PRO-Tarif (NL) |
+| 4 | Salonized Academy - Klantbestand filters gebruiken | https://www.youtube.com/watch?v=zaIm7H4WqaU | Nr. 1 Salonized: Kundenkartei filtern für Mailings (NL) |
+| 5 | Salonized Academy - Klantenbestand filters aanmaken | https://www.youtube.com/watch?v=mb1UljncjhY | Nr. 1 Salonized: Kundenfilter anlegen (NL) |
+| 6 | Salonized Academy - Automatische e-mails personaliseren in je account | https://www.youtube.com/watch?v=P7cNJf0feJU | Nr. 1 Salonized: automatische Mails (Erinnerung, Bestätigung) anpassen (NL) |
+| 7 | Salonized IFrame Tracking with Google Tag Manager | https://www.youtube.com/watch?v=jb1id0DsNr4 | Nr. 1 Salonized: Online-Buchungsformular auf Website einbinden und messen (EN) |
+
+## 2026-12-14 | Baukasten-Kern (Ordner Baukasten-Kern) | Leitbild Ergänzung auf 75 (Funktionslogik)
+
+Je Video beschreiben (Soll-Nachtrag 19:30, Hauptabläufe Bild für Bild): Menüleiste (Zahl, Namen, Reihenfolge der Reiter), Startseite von oben nach unten, Einstieg/Fragebogen Seite für Seite, Hauptaufgabe Schritt für Schritt mit Zahl der Tipps, Ergebnis/Fortschritt/Verlauf, Einstellungen/Profil, Bezahlseite (wann, Stufen, Preise, Testzeit, Gratis-Grenze), Konto/Anmeldung, Stärken und Beschwerden. Keine Bilder übernehmen.
+Ablage: `docs/leitbild/videos/Baukasten-Kern/`.
+
+| Nr. | Titel | Link | Wozu |
+|---|---|---|---|
+| 1 | Tutorial Bestellung und Bestelleingang in der Lexware Warenwirtschaft 2012 | https://www.youtube.com/watch?v=_cIkGgg3z2I | Kern Lexware Warenwirtschaft (nicht Lexware Office): Bestellung anlegen und Wareneingang buchen |

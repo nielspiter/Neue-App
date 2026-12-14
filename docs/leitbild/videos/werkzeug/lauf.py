@@ -76,7 +76,7 @@ Je Punkt des Auftrags eine Unterüberschrift mit den Befunden.
 3–7 Stichpunkte: Muster, Stärken, Schwächen, Beschwerden, die man beim Nachbauen der Menüführung beachten sollte.
 """
 
-BACKEND = os.environ.get("BACKEND", "vertex")  # vertex = Google Cloud (Rechnungskonto), studio = AI Studio (Vorauszahlung)
+BACKEND = os.environ.get("BACKEND", "studio")  # studio = AI Studio, seit 14.12. abends über „My Billing Account“ abgerechnet (geht); vertex lehnt AI-Studio-Schlüssel ab
 def gemini_anfrage(text, video=None, timeout=900):
     """Gibt (antworttext, tokens_ein, tokens_aus) zurück; wirft urllib.error.HTTPError weiter."""
     if BACKEND == "vertex":
