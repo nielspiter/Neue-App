@@ -5,7 +5,7 @@ from stile import STILE
 import s_heute, s_frage, s_ergebnis, s_themen, s_kamera, s_ich
 
 APP = "/home/user/Neue-App"
-E = f"{APP}/Apps/Vorfahrt/entwuerfe"
+E = f"{APP}/Apps/Vorfahrt/entwuerfe/alt"  # v1 liegt seit v2 in alt/
 B = f"{E}/bilder"
 M = f"{APP}/docs/qualitaet/gegenlesen/eingabe/design-fuehrerschein-entwurf"
 K = "/tmp/claude-0/s/442136702967/scratchpad/k/koordination/projektseite/fragen/fuehrerschein-entwuerfe.json"
@@ -65,7 +65,7 @@ def build_data():
             size = len(v["html"].encode())
             assert size <= 8192, (key, n, size)
             item = dict(name=v["name"], text=v["text"], html=v["html"], marke=v["marke"],
-                        bild_repo=f"Apps/Vorfahrt/entwuerfe/bilder/{key}-V{n}.jpg", zweig=ZWEIG)
+                        bild_repo=f"Apps/Vorfahrt/entwuerfe/alt/bilder/{key}-V{n}.jpg", zweig=ZWEIG)
             if n > 1:
                 d, anders, a = wertung(key, n)
                 item["bewertung"] = dict(claude=d, pruefer=None, astra=None, aufbau_anders=anders, sperre=sperre(d, anders))
