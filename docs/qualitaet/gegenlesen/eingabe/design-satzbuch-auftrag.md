@@ -12,6 +12,7 @@ Bilder (Dateinamen):
   zeichnet Hevy nach und darf nicht gewählt werden. Alle im selben Grundstil.
 - stil-1 … stil-5: zwei Bildschirme in fünf Grundstilen (Wettkampfscheibe, Trainingskarte, Kreidetafel, Gummiboden, Vereinsheft).
 - grau-1, grau-2: Graustufen-Paare je Bildschirm, „M“ = Marktführer, „X“ = ein Kandidat.
+  Die Marktführer-Variante ist in dessen eigenem Aussehen (Blau auf Weiß, Systemschrift) nachgezeichnet.
 
 Feste Bewertung je eigener Variante, 1–5 Punkte: A Hauptaufgabe schnell erledigt (25 %), B gut lesbar im echten Einsatz
 (20 %), C ehrlich und vertrauenswürdig (15 %), D vertrauter Ablauf (10 %), E eigenständig, keiner Konkurrenz und keinem
