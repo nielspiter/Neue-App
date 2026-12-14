@@ -80,6 +80,8 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.page3"), hint: T("scan.extra.hint")),
                 ExtraShot(title: T("scan.extra.page4"), hint: T("scan.extra.hint"))
             ],
+            // Skripte haben kleine Schrift: schärfer hochladen (2048 px).
+            sendsFineDetail: true,
             // Patientendaten sollen gar nicht erst übertragen werden: typische Felder werden geschwärzt.
             redaction: RedactionConfig(
                 keywords: ["patient", "geburtsdatum", "geb.", "versichertennummer", "fallnummer", "date of birth", "mrn"],

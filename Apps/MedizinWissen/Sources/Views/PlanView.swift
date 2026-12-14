@@ -20,7 +20,7 @@ struct PlanView: View {
                     Rectangle().fill(Palette.line).frame(height: 1)
                     row(T("plan.minutes"), T("minutes.value", minutes))
                     Rectangle().fill(Palette.line).frame(height: 1)
-                    row(T("plan.boxes"), Repetition.intervals.dropFirst().map(String.init).joined(separator: " · "))
+                    row(T("plan.boxes"), Repetition.intervals.dropFirst().map { String($0) }.joined(separator: " · "))
                 }
                 .background(Palette.card)
                 .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
