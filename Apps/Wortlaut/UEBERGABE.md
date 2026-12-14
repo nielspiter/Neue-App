@@ -1,6 +1,12 @@
 # Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~18:05 Wien
 
 ---
+## Konto 2 Teil 3 (14.12. ~21:45 Wien, Wecker)
+- App-Store-Prüfung der Namen (Websuche, itunes.apple.com gesperrt): `marke/namen-pruefung.md`. **Verba raus** (es gibt „Verba: AI Meeting Notes“ = fast gleiche App),
+  Verbatim/Dicto/Parlo/Sermo/Dixa raus. Vorläufiger Favorit **Ipsis** („ipsis verbis“), Markenprüfung offen.
+- Astra wieder da (auftraege 20:20): `frage-design-wortlaut-1` und `frage-name-wortlaut-1` stehen in anfrage.txt; Ergebnisse unter docs/qualitaet/gegenlesen/ abholen,
+  dann gemeinsame Bewertung (Name, danach Design Runde 2 mit Sprecherspur-Bildern `bilder-v5/`).
+
 ## Konto 1 (14.12. ~21:20 Wien, Wecker)
 - Namensvorschläge Claude: `marke/namen-claude.md` (Favorit Verba; App-Store-Prüfung offen, itunes.apple.com hier gesperrt).
 - Astra-Namensauftrag eingereiht: `docs/qualitaet/gegenlesen/eingabe/name-wortlaut-auftrag.md`, Zeile `frage-name-wortlaut-1` in anfrage.txt (cznay1). Ergebnis später in docs/qualitaet/gegenlesen/frage-name-wortlaut-1*.md; dann gemeinsame Bewertung (bis 3 Runden).
