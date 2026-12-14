@@ -15,11 +15,11 @@
   "stand": "2026-12-14"
  },
  "ampel": "gruen",
- "fortschritt": 70,
- "stand": "Neues Aussehen „Praxisblatt“ wird eingebaut: Startseite mit Messsäule und Menüleiste (Prüflauf grün), Eintragen und Verlauf fertig; Bericht und Profil folgen. Astra-Runde 2 wartet in der Reihe.",
+ "fortschritt": 74,
+ "stand": "Design-Abstimmung mit Astra abgeschlossen (Grundstil „Praxisblatt“). Alle Hauptbildschirme sind umgebaut, die letzten zwei Prüfläufe waren grün, ein weiterer läuft.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
- "naechstes": "Astra Runde 2 auswerten, Bildschirme auf Platz 1 umbauen, dann Name und Logo mit Astra, Prüflauf und TestFlight.",
+ "naechstes": "Farben von Fragebogen und Bezahlseite angleichen, dann Name und Logo mit Astra, Testversion auf TestFlight.",
  "niels_muss": "App-Eintrag in App Store Connect anlegen (ca. 3 Minuten, Anleitung im Fragendurchgang). Wenn Sie mögen: auf der Entwurfsseite Grunddesign und Varianten wählen.",
  "meilensteine": [
   {
@@ -242,9 +242,9 @@
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (bis dahin wird mit Platz 1 gebaut)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Entwurfssatz C (SOLL 15:40–18:15): 5 eigene Stile, 30 Varianten, Platz 1 nach Bewertung von 2 Bewertern; Astra Runde 1 läuft. Danach gilt Platz 1 als vorab freigegeben (SOLL 18:15).",
+   "ergebnis": "Vorab freigegeben nach Abstimmung mit Astra (SOLL 18:15); andere Entwürfe bleiben in Apps/Pulsbuch/entwuerfe/",
    "link": "",
    "stunden": 0
   },
@@ -422,11 +422,12 @@
    "nr": 31,
    "phase": "Entwürfe",
    "titel": "Design-Abstimmung mit Astra (bis 3 Runden)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Runde 1 (0,58 $): einig bei 4 von 6 Bildschirmen, Astras Wahl bei Start, Bericht und Grundstil (Praxisblatt) übernommen, Fehler behoben; Runde 2 eingereicht",
+   "ergebnis": "Abgeschlossen nach Runde 2: Grundstil Praxisblatt, Start Messsäule, unten 3 Reiter + Einstellungen oben rechts; 6 Schlussänderungen umgesetzt; gilt als vorab freigegeben",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 2
   },
   {
    "nr": 32,
@@ -434,7 +435,7 @@
    "titel": "Bildschirme auf abgestimmten Platz 1 umbauen (Satz C Runde 2, Stil Praxisblatt)",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "Startseite, Menüleiste (Prüflauf grün), Eintragen und Verlauf umgebaut; Bericht und Ich folgen",
+   "ergebnis": "Alle Hauptbildschirme umgebaut (Start, Leiste, Eintragen, Verlauf, Bericht, Einstellungen-Text); Prüflauf 49411139945; Fragebogen/Bezahlseite-Farben folgen",
    "link": "",
    "stunden": 4
   }
@@ -490,6 +491,6 @@
   "chat": "1 App-Programmierung › Blutdruck-Tagebuch (Teil 2)",
   "sitzung": "session_017o49zAi2eb2ncJkEEmj4eR",
   "wecker": "trig_01TG63BAQy1x7b3AQ7Jhsxwm (stündlich :38)",
-  "zeit": "2026-12-14T21:45Z"
+  "zeit": "2026-12-14T22:55Z"
  }
 }

@@ -44,7 +44,7 @@
   "stand": "Testversion auf TestFlight. App auf den eigenen Stil „Grading-Etikett“ umgebaut (blind geprüft: klar andere App als der Marktführer, kein KI-Look); Prüflauf läuft, Astra-Abstimmung in der Warteschlange.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
-  "naechstes": "Prüflauf 49398886035 abwarten, dann TestFlight; Astra Runde 2 (Grundstil) auswerten.",
+  "naechstes": "Prüflauf 49410590692 abwarten, TestFlight; Blindtest Claude + Astra zum neuen leichten Design.",
   "niels_muss": "Nichts nötig; Testversion in der TestFlight-App ansehen, wenn Sie mögen. Vor der Einreichung: Ihr Ja (Frage auf der Seite).",
   "meilensteine": [
     {
@@ -584,6 +584,14 @@
       "datum": "2026-12-15",
       "stunden": 3,
       "ergebnis": "Eingebaut (a04c7242) + Name Valtago (45d24a43); Prüflauf CI 49398886035 läuft, danach TestFlight."
+    },
+    {
+      "nr": 40,
+      "titel": "Design nach Projektstandard 23:25 (leicht, Cal-AI-nah) umstellen, Blindtest Claude + Astra, bis 3 Runden, Platz 1 einbauen",
+      "status": "laeuft",
+      "datum": "2026-12-15",
+      "stunden": 4,
+      "ergebnis": "Claude-Fassung „Valtago leicht“ eingebaut (13ba4c63, Akzent Signalrot); Prüflauf CI 49410590692; Astra-Blindtest offen"
     }
   ]
 }
