@@ -1,0 +1,20 @@
+{
+ "id": "handfest-erechnung-werbung",
+ "projekt": "handfest",
+ "art": "entscheidung",
+ "frage": "Darf die App „Angebote & E-Rechnung“ mit E-Rechnung werben, und wie weit?",
+ "warum": "Zusagen wie „rechtssicher“ oder „GoBD-konform“ wären ein rechtliches Versprechen. Bis zu Ihrer Antwort gilt die Empfehlung.",
+ "optionen": [
+  "Nur „erstellt E-Rechnungen im Format XRechnung (EN 16931)“, keine Zusage „rechtssicher“, Hinweis auf den Steuerberater (Empfehlung)",
+  "Gar keine Werbung mit E-Rechnung, die Funktion gibt es nur in der App",
+  "Zusagen erst nach Prüfung durch einen Steuerberater"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Eine Antwort antippen. Mehr ist nicht nötig."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "Apps/Handfest/SOLL.md Abschnitt 0 (Zweig claude/handfest-erechnung)",
+ "erstellt": "2026-12-14T15:00:00Z"
+}

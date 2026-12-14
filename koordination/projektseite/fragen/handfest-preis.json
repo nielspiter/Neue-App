@@ -1,0 +1,20 @@
+{
+ "id": "handfest-preis",
+ "projekt": "handfest",
+ "art": "entscheidung",
+ "frage": "Preis für „Angebote & E-Rechnung“: 12,99 € im Monat oder 134,99 € im Jahr, 7 Tage kostenlos testen, 3 Dokumente gratis. Passt das?",
+ "warum": "Der Branchenführer kostet in der Stufe ohne Obergrenze etwa 14,99 $ im Monat. Bis zu Ihrer Antwort gilt der Vorschlag.",
+ "optionen": [
+  "Ja, so (Empfehlung)",
+  "Günstiger (bitte Betrag im Feld „Eigene Antwort“)",
+  "Teurer (bitte Betrag im Feld „Eigene Antwort“)"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Eine Antwort antippen."
+ ],
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Handfest/SOLL.md Abschnitt 0",
+ "erstellt": "2026-12-14T15:00:00Z"
+}
