@@ -102,7 +102,8 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            openScan(.card, false)
+            // Erstes Foto nach der Begrüßung und Bildschirmfotos: die auf der Startseite gewählte Art (Karte oder Münze).
+            openScan(ItemKind(rawValue: kindRaw) ?? .card, false)
         }
     }
 

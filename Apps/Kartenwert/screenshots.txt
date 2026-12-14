@@ -4,6 +4,8 @@
 3-ordner -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4-ergebnis-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin
+2-start -shotStage 2 -seedDemo YES -startTab start
 5-wert -shotStage 2 -seedDemo YES -startTab value
 6-profil -shotStage 2 -seedDemo YES -startTab profile
 6-einzel-inserat -shotStage 2 -seedDemo YES -shotSheet listing

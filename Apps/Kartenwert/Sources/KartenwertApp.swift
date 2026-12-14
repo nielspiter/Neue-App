@@ -10,7 +10,9 @@ struct KartenwertApp: App {
     @AppStorage(AppLang.key) private var languageRaw = ""
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoCard", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        // Vorführmodus (ohne Vermittler): Münz-Ergebnis, wenn beim Start „Münze“ gewählt ist (auch für Bildschirmfotos `-kartenwert.kind coin`).
+        let demoName = UserDefaults.standard.string(forKey: ItemKind.storageKey) == ItemKind.coin.rawValue ? "DemoCoin" : "DemoCard"
+        let demo = Bundle.main.url(forResource: demoName, withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
 

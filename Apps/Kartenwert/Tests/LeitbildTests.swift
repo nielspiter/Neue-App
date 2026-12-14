@@ -24,6 +24,13 @@ final class LeitbildTests: XCTestCase {
         try JSONDecoder().decode(CoinAnalysis.self, from: Data(coinJSON.utf8))
     }
 
+    /// Vorführ-Ergebnis für Münzen (Bildschirmfotos ohne Vermittler) muss sich lesen lassen.
+    func testDemoCoinDecodes() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoCoin", withExtension: "json"))
+        let analysis = try JSONDecoder().decode(CoinAnalysis.self, from: Data(contentsOf: url))
+        XCTAssertTrue(analysis.isUsable)
+    }
+
     func testCoinDecodesAndDescribesItself() throws {
         let analysis = try coin()
         XCTAssertTrue(analysis.isUsable)
