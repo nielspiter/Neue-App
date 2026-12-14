@@ -264,11 +264,11 @@
    "nr": 19,
    "phase": "Marke",
    "titel": "Name „Kalorama“ international prüfen (Marken, App Store, Domains, 8 Sprachen) mit Claude + Astra; bei Treffer Alternativen (SOLL 19:40/19:50)",
-   "status": "laeuft",
-   "datum": "2026-12-16",
-   "ergebnis": "Astra-Auftrag frage-name-kalorama-1 eingereiht (docs/qualitaet/gegenlesen)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Astra: „Kalorama“ behalten mit Vorsicht (Platz 1); Risiken: Schreibweise Calorama in 6 Sprachen, Pflege-Organisation Kalorama (NL), Kalorama Information, Festival MEO Kalorama (PT). Bericht docs/qualitaet/gegenlesen/frage-name-kalorama-1.md",
    "stunden": 2,
-   "stunden_ist": 0.3
+   "stunden_ist": 0.5
   },
   {
    "nr": 20,
@@ -278,6 +278,16 @@
    "datum": "2026-12-17",
    "ergebnis": "",
    "stunden": 4,
+   "stunden_ist": 0
+  },
+  {
+   "nr": 21,
+   "phase": "Freigabe",
+   "titel": "Markenrecherche „Kalorama“ (EUIPO/DPMA, App Store, Domain calorama/kalorama) vor dem Einreichen",
+   "status": "offen",
+   "datum": "2026-12-20",
+   "ergebnis": "",
+   "stunden": 1.5,
    "stunden_ist": 0
   }
  ],
@@ -330,6 +340,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Namensprüfung mit Astra: Kalorama bleibt (mit Vorsicht)."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Tests zu Testversion 143: 2.742 grün."
   },
   {
@@ -364,6 +378,6 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-14T17:15:00Z",
+ "aktualisiert": "2026-12-14T20:20:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)"
 }
