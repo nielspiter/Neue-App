@@ -56,8 +56,8 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T("home.title")).font(ZKStyle.head(34)).textCase(.uppercase)
                 .foregroundStyle(ZKStyle.ink).accessibilityAddTraits(.isHeader)
-            Text(T("home.subtitle")).font(ZKStyle.text(13)).textCase(.uppercase).tracking(0.6)
-                .foregroundStyle(ZKStyle.mute)
+            Text(T("home.subtitle")).font(ZKStyle.text(16, weight: .semibold))
+                .foregroundStyle(ZKStyle.ink)
         }
     }
 
@@ -67,18 +67,14 @@ struct HomeView: View {
         Button(action: onScan) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("home.frame.label")).font(ZKStyle.head(22)).textCase(.uppercase)
-                ZStack {
-                    Rectangle()
-                        .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [7, 5]))
-                        .foregroundStyle(ZKStyle.mute)
-                    HStack(spacing: 10) {
-                        Image(systemName: "text.viewfinder").font(.system(size: 26, weight: .regular))
-                        Text(T("home.frame.tap")).font(ZKStyle.text(19, weight: .bold)).multilineTextAlignment(.leading)
-                    }
-                    .padding(.horizontal, 16)
+                // Astra Runde 1: kein innerer Strich-Rahmen mehr, eine große eindeutige Aktion; die ganze Fläche ist der Knopf.
+                HStack(spacing: 12) {
+                    Image(systemName: "camera.viewfinder").font(.system(size: 30, weight: .regular))
+                    Text(T("home.frame.tap")).font(ZKStyle.text(21, weight: .bold)).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(minHeight: 150)
-                Text(T("home.frame.hint")).font(ZKStyle.text(14))
+                .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
+                Text(T("home.frame.hint")).font(ZKStyle.text(15))
                 if !core.purchases.hasAccess {
                     Text(core.gate.freeScansLeft == 1 ? T("home.free.one") : T("home.free", core.gate.freeScansLeft))
                         .font(ZKStyle.text(13, weight: .semibold)).foregroundStyle(ZKStyle.mute)

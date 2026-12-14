@@ -104,7 +104,11 @@ struct ShelfView: View {
             ForEach(open.prefix(3)) { check in
                 NavigationLink { CheckDetailView(check: check) } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(check.displayName).font(ZKStyle.text(15)).lineLimit(1)
+                        Text(check.displayName).font(ZKStyle.text(16, weight: .semibold)).lineLimit(1)
+                        let askedAbout = openIngredients(check)
+                        if !askedAbout.isEmpty {
+                            Text(askedAbout).font(ZKStyle.text(14)).foregroundStyle(ZKStyle.mute).lineLimit(2)
+                        }
                         if let asked = check.askedMakerAt {
                             Text(T("shelf.asked.since", asked.formatted(.dateTime.day().month())) + " · " + T("shelf.waiting.enter"))
                                 .font(ZKStyle.text(13, weight: .semibold)).underline()
@@ -120,6 +124,13 @@ struct ShelfView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(Rectangle().strokeBorder(ZKStyle.ink, lineWidth: ZKStyle.ruleMedium))
         .overlay(alignment: .top) { ZKRule(weight: ZKStyle.ruleHeavy) }
+    }
+
+    /// Zutaten, nach denen gefragt wurde (fraglich für das eigene Profil), als kurze Zeile.
+    private func openIngredients(_ check: Check) -> String {
+        guard let reading = check.reading else { return "" }
+        return Rules.results(for: reading, overrides: check.overrides, profile: profile)
+            .filter { $0.worst == .unclear }.map(\.displayName).joined(separator: ", ")
     }
 
     /// Zählleiste: je Urteil Striche, Zahl und Wort; Tippen filtert die Tabelle (noch einmal tippen: alle).
@@ -192,19 +203,17 @@ struct ShelfRow: View {
     let status: CheckStatus
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(check.date.formatted(.dateTime.day().month())).font(ZKStyle.text(12)).foregroundStyle(ZKStyle.mute)
-                .frame(width: 46, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
+        // Astra Runde 1: keine Datumsspalte mehr, Name und Urteil groß, Datum und Hinweis darunter.
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(check.displayName + (check.onShelf ? " ★" : "") + (check.onList ? " ☐" : ""))
-                    .font(ZKStyle.text(16, weight: .semibold))
+                    .font(ZKStyle.text(17, weight: .semibold))
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                if !subtitle.isEmpty {
-                    Text(subtitle).font(ZKStyle.text(12)).foregroundStyle(ZKStyle.mute).lineLimit(1)
-                }
+                Spacer(minLength: 6)
+                VerdictWord(text: status.word, color: status.color, size: 14)
             }
-            Spacer(minLength: 6)
-            VerdictWord(text: status.word, color: status.color, size: 12)
+            Text(([check.date.formatted(.dateTime.day().month().year())] + (subtitle.isEmpty ? [] : [subtitle])).joined(separator: " · "))
+                .font(ZKStyle.text(14)).foregroundStyle(ZKStyle.mute).lineLimit(2)
         }
         .foregroundStyle(ZKStyle.ink)
         .padding(.vertical, 4)

@@ -329,10 +329,10 @@
 "language.system" = "Come l'iPhone";
 "language.footer" = "Vale subito per i testi di questa app. Alcune schermate comuni seguono alla prossima apertura dell'app. La scelta resta su questo iPhone.";
 "home.title" = "Cosa contiene?";
-"home.subtitle" = "Fotografa l’elenco ingredienti · senza codice a barre";
+"home.subtitle" = "Senza codice a barre. Anche prodotti importati.";
 "home.frame.label" = "Ingredienti:";
-"home.frame.tap" = "Tocca qui e fotografa l’elenco";
-"home.frame.hint" = "Tieni il retro piatto · anche prodotti importati · 1–4 foto";
+"home.frame.tap" = "Fotografa l’elenco ingredienti";
+"home.frame.hint" = "1–4 foto per prodotto, anche confezioni rotonde";
 "home.checkedfor" = "Verificato per";
 "result.read.marked" = "Ingredienti, come letti";
 "shelf.waiting" = "In attesa di risposta · %d";

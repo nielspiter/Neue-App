@@ -49,14 +49,17 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 - Mögliche Baufehler beim ersten Prüflauf: `word.backgroundColor = marker` (AttributedString, SwiftUI-Bereich; bei Mehrdeutigkeit
   `AttributeContainer().backgroundColor` oder `word[AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute.self]` nehmen).
 
-## Nächste Schritte
+## Stand 14.12.2026 ca. 17:30 Wien
+- Astra Runde 1 da: EINIGUNG auf allen vier Bildschirmen (gleich wie unser Platz 1), Graustufen „klar andere App“. Verbesserungen eingebaut,
+  Stellungnahme in `entwuerfe/abstimmung.md`. Offene Folgeaufgabe daraus: Strenge als „Bei unbekannter Herkunft“ (Regeln + Tests).
+
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
-2. Astra-Antwort lesen (sobald `frage-design-zutatenklar-1.md` auf cznay1 liegt): Buchstaben über `astra-zuordnung.json` zurückübersetzen,
-   in `abstimmung.md` eintragen; bei Abweichung Stellungnahme oder Entwurf verbessern und Runde 2, höchstens 3 Runden; Ergebnis in Frage-JSON.
+2. (erledigt 17:30: Astra Runde 1 = Einigung.) Neu: Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich
+   ausschließen“ (Rules.swift, Tests, Texte) – nach grünem Prüflauf.
 3. SOLL.md Nachtrag 18:35 (cznay1): Astra-Entwurfsauftrag `docs/qualitaet/gegenlesen/eingabe/design-zutatenklar-entwurf-auftrag.md`
    (≥ 2 eigene HTML-Varianten je Bildschirm + 1 Grundstil, ohne unsere Entwürfe, mit Soll, Marktführer-Bildern, Regeln 16:30/17:15/17:30/18:15 B),
    Zeile in `docs/qualitaet/gegenlesen/anfrage.txt`; Antwort rendern nach `entwuerfe/astra/`, dann gemeinsame Bewertung aller Entwürfe.
-   Kostenrahmen 60 $ gesamt (docs/qualitaet/kosten.md). Noch kein Vorbild einer anderen App gefunden (Stand 17:00).
+   Kostenrahmen 60 $ gesamt (docs/qualitaet/kosten.md). Vorbilder anderer Apps: `docs/qualitaet/gegenlesen/eingabe/design-*-entwurf-auftrag.md` (cznay1). Danach Aufträge 19:30 (Recherche-Mindestumfang), 19:40/19:50 (Name, Logo, Marke mit Astra) lesen und einplanen.
 4. Offene Punkte aus der Zweitprüfung: App-Symbol mit Textmarker-Motiv (`icon_motif.py`), Textmarker-Bewegung beim Auswerten, leere untere Hälften,
    dunkle Ansicht und große Schrift prüfen; Bildkarte zum Teilen (`ShareCard`) und Lexikon-/Blatt-Ansichten noch im alten Stil.
 5. Danach Prüflauf grün → TestFlight (testflight.yml, App „Zutatenklar“). Video-Auswertung einarbeiten, sobald da.

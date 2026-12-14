@@ -190,14 +190,21 @@ struct CheckResultContent: View {
         .tint(ZKStyle.ink)
         .safeAreaInset(edge: .bottom) {
             if let onRetake {
-                HStack(spacing: 12) {
-                    if !isDemo, !questions.isEmpty {
-                        Button { asking = true } label: { Label(T("ask.button"), systemImage: "envelope") }
-                            .buttonStyle(ZKBlockButtonStyle(filled: false))
+                // Bei Fraglichem ist „Hersteller fragen“ der Hauptknopf, sonst „Nächstes Produkt“; bei großer Schrift untereinander.
+                let canAsk = !isDemo && !questions.isEmpty
+                let ask = Button { asking = true } label: { Label(T("ask.button"), systemImage: "envelope") }
+                    .buttonStyle(ZKBlockButtonStyle(filled: true))
+                let next = Button { onRetake() } label: { Text(T("result.nextProduct")) }
+                    .buttonStyle(ZKBlockButtonStyle(filled: !canAsk))
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        if canAsk { ask }
+                        next
                     }
-                    // Tempo im Laden: gleich das nächste Produkt, die Kamera öffnet sofort wieder.
-                    Button { onRetake() } label: { Text(T("result.nextProduct")) }
-                        .buttonStyle(ZKBlockButtonStyle())
+                    VStack(spacing: 8) {
+                        if canAsk { ask }
+                        next
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
@@ -267,16 +274,21 @@ struct CheckResultContent: View {
                 .font(ZKStyle.head(40)).textCase(.uppercase).foregroundStyle(status.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel(T("result.hero.for", profile.diets.map(\.title).joined(separator: " · ")) + ": " + status.word)
-            FlowLayout(spacing: 14) {
+            // Astra Runde 1: Ergebnis je Ernährungsweise untereinander (auch bei vier Ernährungsweisen und großer Schrift lesbar).
+            VStack(alignment: .leading, spacing: 4) {
                 ForEach(products, id: \.diet) { product in
                     let shown = Self.word(for: product)
-                    HStack(alignment: .firstTextBaseline, spacing: 5) {
-                        Text(product.diet.title).font(ZKStyle.text(15, weight: .semibold))
-                        VerdictWord(text: shown.0, color: shown.1, size: 13)
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(product.diet.title).font(ZKStyle.text(17, weight: .semibold))
+                        Spacer(minLength: 8)
+                        VerdictWord(text: shown.0, color: shown.1, size: 16)
                     }
+                    .padding(.vertical, 2)
                     .accessibilityElement(children: .combine)
+                    ZKRule(weight: ZKStyle.ruleHair)
                 }
             }
+            .padding(.top, 4)
             ForEach(products, id: \.diet) { product in
                 ForEach(product.notes, id: \.self) { note in
                     Text(note).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)

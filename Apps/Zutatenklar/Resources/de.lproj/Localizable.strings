@@ -329,10 +329,10 @@
 "language.system" = "Wie das iPhone";
 "language.footer" = "Gilt sofort für die Texte dieser App. Einige gemeinsame Bildschirme folgen nach dem nächsten Öffnen der App. Die Wahl bleibt auf diesem iPhone.";
 "home.title" = "Was steht drin?";
-"home.subtitle" = "Zutatenliste fotografieren · kein Barcode nötig";
+"home.subtitle" = "Ohne Barcode. Auch bei Importware.";
 "home.frame.label" = "Zutaten:";
-"home.frame.tap" = "Hier tippen und Liste fotografieren";
-"home.frame.hint" = "Rückseite flach halten · auch Importware · 1–4 Fotos";
+"home.frame.tap" = "Zutatenliste fotografieren";
+"home.frame.hint" = "1–4 Fotos je Produkt, auch bei runden Packungen";
 "home.checkedfor" = "Geprüft für";
 "result.read.marked" = "Zutaten, wie gelesen";
 "shelf.waiting" = "Warten auf Antwort · %d";
