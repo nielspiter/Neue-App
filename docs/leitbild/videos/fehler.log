@@ -6638,3 +6638,27 @@
   }
 }
 
+2026-12-14T18:39:23Z Mitklage 19 https://www.youtube.com/watch?v=8Mv80qP0P7o HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:39:43Z Bauchgefuehl 19 https://www.youtube.com/watch?v=RQNdMGyRy0M HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:40:09Z Lichtung 19 https://www.youtube.com/watch?v=RT4hECYxXoU HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+

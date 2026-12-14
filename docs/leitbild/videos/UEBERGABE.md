@@ -7,6 +7,9 @@
   ais-gemini-key-35630b604cae4ff@955197226310.iam.gserviceaccount.com mit Rolle „Agent Platform User“. Abrechnung über „My Billing Account“.
 - lauf.py wählt selbst (BACKEND=auto: erst vertex, dann studio). AI Studio (Vorauszahlung) ist leer – NIE nachkaufen.
 - Gesperrte Videos (403 „caller does not have permission“) sind fast alle dieselben wie früher (60 von 61) – normal.
+- Kosten: kosten.csv zählt beim Vertex-Weg das „Nachdenken“ mit (Schätzung ~15 ct/Video), beim AI-Studio-Weg nicht (~11 ct). Echte AI-Studio-Rechnung:
+  28,40 € für ~640 Videos ≈ 4–5 ct/Video. Inhaber schickt in 1–2 Tagen Bildschirmfoto der Cloud-Abrechnung; ist Vertex je Video deutlich teurer,
+  BACKEND=studio (dann AI-Studio-Vorauszahlung nötig, nur mit Ja des Inhabers). Volles Nachdenken bleibt (Test: sparsam −21–25 % Inhalt).
 - Hinweis Sicherheit: Teile des Schlüssels waren auf einem Bildschirmfoto im Chat; Niels später anbieten, den Schlüssel zu tauschen.
 
 ## (überholt) STAND 14.12.2026 ~18:20 UTC (Teil 3) – KORREKTUR: NICHT GELÖST
