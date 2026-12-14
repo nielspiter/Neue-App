@@ -200,6 +200,9 @@
 "sit.wind" = "Wind %@";
 "sit.wind.manual" = "Tap to set";
 "sit.moonLit" = "%d %% lit";
+"sit.windNow" = "Wind now";
+"sit.lightUntil" = "Shooting light until";
+"sit.remaining" = "%@ left";
 "sit.which" = "Which stand fits today?";
 "sit.noSeats.title" = "No stands yet";
 "sit.noSeats.message" = "Add high seats with the plus or by long-pressing the map.";

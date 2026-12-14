@@ -200,6 +200,9 @@
 "sit.wind" = "Vento %@";
 "sit.wind.manual" = "Toca para escolher";
 "sit.moonLit" = "%d %% iluminada";
+"sit.windNow" = "Vento agora";
+"sit.lightUntil" = "Luz de tiro até";
+"sit.remaining" = "faltam %@";
 "sit.which" = "Que posto serve hoje?";
 "sit.noSeats.title" = "Ainda sem postos";
 "sit.noSeats.message" = "Coloca torres de caça com o mais ou mantendo o mapa premido.";

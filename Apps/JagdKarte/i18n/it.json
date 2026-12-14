@@ -291,5 +291,8 @@
  "move.title": "Sposta struttura",
  "move.hint": "Tocca il nuovo punto per «%@».",
  "plist.NSLocationWhenInUseUsageDescription": "Jagd-Karte mostra la tua posizione sulla mappa e la usa per le nuove voci. Viene salvata solo sul tuo iPhone.",
- "plist.NSPhotoLibraryUsageDescription": "Per le foto di un abbattimento (solo sul tuo iPhone)."
+ "plist.NSPhotoLibraryUsageDescription": "Per le foto di un abbattimento (solo sul tuo iPhone).",
+ "sit.windNow": "Vento ora",
+ "sit.lightUntil": "Luce di tiro fino alle",
+ "sit.remaining": "ancora %@"
 }

@@ -100,6 +100,7 @@ S = {
  "sit.noLight": ("Heute keine Dämmerung berechenbar", "No twilight can be calculated today"),
  "sit.sunrise": ("Aufgang", "Sunrise"), "sit.sunset": ("Untergang", "Sunset"), "sit.night": ("Nachtzeit ab", "Night from"),
  "sit.wind": ("Wind %@", "Wind %@"), "sit.wind.manual": ("Tippen zum Wählen", "Tap to set"), "sit.moonLit": ("%d %% beleuchtet", "%d %% lit"),
+ "sit.windNow": ("Wind jetzt", "Wind now"), "sit.lightUntil": ("Büchsenlicht bis", "Shooting light until"), "sit.remaining": ("noch %@", "%@ left"),
  "sit.which": ("Welcher Sitz passt heute?", "Which stand fits today?"),
  "sit.noSeats.title": ("Noch keine Sitze", "No stands yet"), "sit.noSeats.message": ("Setze Hochsitze über das Plus oder mit langem Druck auf die Karte.", "Add high seats with the plus or by long-pressing the map."),
  "sit.reason.noWinds": ("Gute Windrichtungen fehlen noch", "Good wind directions missing"),

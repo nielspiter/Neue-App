@@ -803,6 +803,18 @@
   "de": "%d %% beleuchtet",
   "en": "%d %% lit"
  },
+ "sit.windNow": {
+  "de": "Wind jetzt",
+  "en": "Wind now"
+ },
+ "sit.lightUntil": {
+  "de": "Büchsenlicht bis",
+  "en": "Shooting light until"
+ },
+ "sit.remaining": {
+  "de": "noch %@",
+  "en": "%@ left"
+ },
  "sit.which": {
   "de": "Welcher Sitz passt heute?",
   "en": "Which stand fits today?"

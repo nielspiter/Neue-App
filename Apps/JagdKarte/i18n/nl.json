@@ -291,5 +291,8 @@
  "move.title": "Voorziening verplaatsen",
  "move.hint": "Tik op de nieuwe plek voor ‘%@’.",
  "plist.NSLocationWhenInUseUsageDescription": "Jagd-Karte toont je locatie op de kaart en neemt die over voor nieuwe invoer. Hij wordt alleen op je iPhone bewaard.",
- "plist.NSPhotoLibraryUsageDescription": "Voor foto's bij een afschot (alleen op je iPhone)."
+ "plist.NSPhotoLibraryUsageDescription": "Voor foto's bij een afschot (alleen op je iPhone).",
+ "sit.windNow": "Wind nu",
+ "sit.lightUntil": "Schietlicht tot",
+ "sit.remaining": "nog %@"
 }

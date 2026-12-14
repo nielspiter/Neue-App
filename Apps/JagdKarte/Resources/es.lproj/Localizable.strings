@@ -200,6 +200,9 @@
 "sit.wind" = "Viento %@";
 "sit.wind.manual" = "Toca para elegir";
 "sit.moonLit" = "%d %% iluminada";
+"sit.windNow" = "Viento ahora";
+"sit.lightUntil" = "Luz de tiro hasta";
+"sit.remaining" = "quedan %@";
 "sit.which" = "¿Qué puesto encaja hoy?";
 "sit.noSeats.title" = "Aún no hay puestos";
 "sit.noSeats.message" = "Coloca torretas con el más o manteniendo pulsado el mapa.";

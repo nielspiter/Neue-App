@@ -200,6 +200,9 @@
 "sit.wind" = "Vent %@";
 "sit.wind.manual" = "Touche pour choisir";
 "sit.moonLit" = "%d %% éclairée";
+"sit.windNow" = "Vent actuel";
+"sit.lightUntil" = "Lumière de tir jusqu’à";
+"sit.remaining" = "encore %@";
 "sit.which" = "Quel poste convient aujourd’hui ?";
 "sit.noSeats.title" = "Pas encore de postes";
 "sit.noSeats.message" = "Place des miradors avec le plus ou en appuyant longuement sur la carte.";

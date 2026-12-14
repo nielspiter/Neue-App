@@ -200,6 +200,9 @@
 "sit.wind" = "Wind %@";
 "sit.wind.manual" = "Tik om te kiezen";
 "sit.moonLit" = "%d %% verlicht";
+"sit.windNow" = "Wind nu";
+"sit.lightUntil" = "Schietlicht tot";
+"sit.remaining" = "nog %@";
 "sit.which" = "Welke hoogzit past vandaag?";
 "sit.noSeats.title" = "Nog geen hoogzitten";
 "sit.noSeats.message" = "Plaats hoogzitten met de plus of door lang op de kaart te drukken.";

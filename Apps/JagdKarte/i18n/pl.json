@@ -291,5 +291,8 @@
  "move.title": "Przesuń urządzenie",
  "move.hint": "Dotknij nowego miejsca dla „%@”.",
  "plist.NSLocationWhenInUseUsageDescription": "Jagd-Karte pokazuje twoją lokalizację na mapie i używa jej w nowych wpisach. Jest zapisywana tylko na twoim iPhonie.",
- "plist.NSPhotoLibraryUsageDescription": "Do zdjęć odstrzału (tylko na twoim iPhonie)."
+ "plist.NSPhotoLibraryUsageDescription": "Do zdjęć odstrzału (tylko na twoim iPhonie).",
+ "sit.windNow": "Wiatr teraz",
+ "sit.lightUntil": "Światło strzeleckie do",
+ "sit.remaining": "jeszcze %@"
 }

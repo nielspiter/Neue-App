@@ -200,6 +200,9 @@
 "sit.wind" = "Vento %@";
 "sit.wind.manual" = "Tocca per scegliere";
 "sit.moonLit" = "%d %% illuminata";
+"sit.windNow" = "Vento ora";
+"sit.lightUntil" = "Luce di tiro fino alle";
+"sit.remaining" = "ancora %@";
 "sit.which" = "Quale postazione va bene oggi?";
 "sit.noSeats.title" = "Ancora nessuna postazione";
 "sit.noSeats.message" = "Posiziona le altane con il più o tenendo premuto sulla mappa.";

@@ -200,6 +200,9 @@
 "sit.wind" = "Wind %@";
 "sit.wind.manual" = "Tippen zum Wählen";
 "sit.moonLit" = "%d %% beleuchtet";
+"sit.windNow" = "Wind jetzt";
+"sit.lightUntil" = "Büchsenlicht bis";
+"sit.remaining" = "noch %@";
 "sit.which" = "Welcher Sitz passt heute?";
 "sit.noSeats.title" = "Noch keine Sitze";
 "sit.noSeats.message" = "Setze Hochsitze über das Plus oder mit langem Druck auf die Karte.";

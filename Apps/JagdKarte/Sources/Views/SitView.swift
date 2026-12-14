@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ansitz heute (Platz 1: Ansitz-B1): Büchsenlicht groß mit Sonnenbogen, Auf-/Untergang, Wind, Mond und
-/// „Welcher Sitz passt heute?“ mit kurzer Begründung je Sitz. Alles auf dem iPhone gerechnet.
+/// Ansitz heute (Entwürfe v3, Platz 1 „Ansitz · Ampel groß“, `entwuerfe/bewertung.md`): oben Wind und Büchsenlicht-Ende als zwei
+/// große Zahlen, darunter jeder Sitz als breites Feld mit Farbkante, Wort „passt / knapp / heute nicht“ und Begründung;
+/// Sonne, Mond und Sonnenbogen klein darunter. Alles auf dem iPhone gerechnet.
 struct SitView: View {
     @Environment(WindStore.self) private var wind
     @Environment(LocationProvider.self) private var location
@@ -25,12 +26,10 @@ struct SitView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    lightCard
-                    HStack(spacing: PremiumMetrics.row) {
-                        windTile
-                        moonTile
-                    }
+                    headline
                     seatSection
+                    lightCard
+                    moonTile
                     perSeatSection
                     Text(T("sit.footer")).jkRole(.note).foregroundStyle(.secondary)
                 }
@@ -45,6 +44,47 @@ struct SitView: View {
             }
             .sheet(isPresented: $showWind) { WindPicker().presentationDetents([.medium]) }
         }
+    }
+
+    // MARK: Kopf: Wind und Büchsenlicht als zwei große Zahlen
+
+    private var headline: some View {
+        HStack(spacing: 0) {
+            Button { showWind = true } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("sit.windNow")).jkRole(.note).foregroundStyle(.secondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        if let w = wind.direction {
+                            Image(systemName: "location.north.fill")
+                                .rotationEffect(.degrees(w.scentDegrees))
+                                .accessibilityHidden(true)
+                            Text("\(w.title) \(wind.strength)").font(JKFont.display(40)).minimumScaleFactor(0.6).lineLimit(1)
+                        } else {
+                            Text(T("wind.choose")).font(JKFont.heading(22))
+                        }
+                    }
+                    Text(wind.direction == nil ? T("sit.wind.manual") : T("wind.bft", wind.strength)).jkRole(.note).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
+                .padding(12)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Rectangle().fill(AppRecipe.ink).frame(width: 3).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("sit.lightUntil")).jkRole(.note).foregroundStyle(.secondary)
+                Text(day.civilDusk?.clock ?? "–").font(JKFont.display(40)).minimumScaleFactor(0.6).lineLimit(1)
+                if let dusk = day.civilDusk, dusk > date, Calendar.current.isDate(dusk, inSameDayAs: date) {
+                    Text(T("sit.remaining", dusk.timeIntervalSince(date).hoursMinutes)).jkRole(.note).foregroundStyle(.secondary)
+                } else {
+                    Text(T("sit.light")).jkRole(.note).foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
+            .padding(12)
+            .accessibilityElement(children: .combine)
+        }
+        .overlay(Rectangle().stroke(AppRecipe.ink, lineWidth: 3))
     }
 
     // MARK: Licht
@@ -69,7 +109,8 @@ struct SitView: View {
             }
         }
         .padding(PremiumMetrics.outer)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: PremiumMetrics.cardRadius, style: .continuous))
+        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .overlay(Rectangle().stroke(AppRecipe.ink.opacity(0.5), lineWidth: 1))
     }
 
     private func labelled(_ title: String, _ value: String?) -> some View {
@@ -79,33 +120,7 @@ struct SitView: View {
         }
     }
 
-    // MARK: Wind und Mond
-
-    private var windTile: some View {
-        Button { showWind = true } label: {
-            HStack(spacing: PremiumMetrics.row) {
-                ZStack {
-                    Circle().stroke(Color.secondary.opacity(0.4), lineWidth: 1.5)
-                    Text("N").font(.caption2.weight(.bold)).offset(y: -20)
-                    if let w = wind.direction {
-                        Image(systemName: "location.north.fill")
-                            .foregroundStyle(AppRecipe.ink)
-                            .rotationEffect(.degrees(w.scentDegrees))
-                    }
-                }
-                .frame(width: 52, height: 52)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(wind.direction.map { T("sit.wind", $0.title) } ?? T("wind.choose")).jkRole(.bodyStrong)
-                    Text(wind.direction == nil ? T("sit.wind.manual") : T("wind.bft", wind.strength)).jkRole(.note).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(PremiumMetrics.row)
-            .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: PremiumMetrics.cardRadius, style: .continuous))
-        }
-        .buttonStyle(.plain)
-    }
+    // MARK: Mond
 
     private var moonTile: some View {
         HStack(spacing: PremiumMetrics.row) {
@@ -120,7 +135,8 @@ struct SitView: View {
         }
         .padding(PremiumMetrics.row)
         .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: PremiumMetrics.cardRadius, style: .continuous))
+        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .overlay(Rectangle().stroke(AppRecipe.ink.opacity(0.5), lineWidth: 1))
     }
 
     // MARK: Sitze
@@ -131,22 +147,28 @@ struct SitView: View {
             if seats.isEmpty {
                 JKHint(title: T("sit.noSeats.title"), message: T("sit.noSeats.message"))
             } else {
-                GroupedSection {
-                    ForEach(Array(seats.enumerated()), id: \.element.id) { index, f in
-                        if index > 0 { GroupedDivider() }
-                        HStack(spacing: PremiumMetrics.row) {
-                            Circle().fill(AppRecipe.color(f.fit(wind.direction))).frame(width: 12, height: 12)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(f.name).jkRole(.bodyStrong)
-                                Text(reason(f)).jkRole(.note).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            FitPill(fit: f.fit(wind.direction))
+                ForEach(seats) { f in
+                    let fit = f.fit(wind.direction)
+                    HStack(spacing: 0) {
+                        Rectangle().fill(AppRecipe.color(fit)).frame(width: 10).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(f.name).font(JKFont.heading(24))
+                            Text(reason(f)).jkRole(.note).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(fit.title)
+                                .font(JKFont.label)
+                                .textCase(.uppercase)
+                                .padding(.horizontal, 8).padding(.vertical, 4)
+                                .foregroundStyle(fit == .unknown ? Color.primary : (fit == .borderline ? Color.black : AppRecipe.onSignal))
+                                .background(fit == .unknown ? Color.clear : AppRecipe.color(fit), in: Rectangle())
+                                .overlay(Rectangle().stroke(fit == .unknown ? AppRecipe.ink : .clear, lineWidth: 1))
                         }
-                        .padding(.horizontal, PremiumMetrics.outer)
-                        .padding(.vertical, PremiumMetrics.row)
-                        .accessibilityElement(children: .combine)
+                        .padding(12)
+                        Spacer(minLength: 0)
                     }
+                    .background(Color(uiColor: .secondarySystemGroupedBackground))
+                    .overlay(Rectangle().stroke(AppRecipe.ink, lineWidth: fit == .good ? 3 : 1))
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
@@ -231,4 +253,11 @@ struct SeatCount: Identifiable {
     var seat: Facility
     var count: Int
     var id: UUID { seat.id }
+}
+
+extension TimeInterval {
+    /// Restzeit „2 h 18 min“ in der gewählten App-Sprache.
+    var hoursMinutes: String {
+        Duration.seconds(self).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated).locale(LanguageChoice.locale))
+    }
 }

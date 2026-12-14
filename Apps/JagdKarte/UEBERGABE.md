@@ -88,6 +88,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   `StateNotice`-Leer-Zustände), Plus-Menü neu nach Platz 1 „Daumen-Raster“ (Abschuss als großer Signal-Block unten, übrige als große Zeilen ohne Untertitel,
   3-px-Linien), `AppRecipe.onSignal` (Schrift auf Signal-Flächen, Kontrast geprüft). Offen in 40: Karte (Wind-Kopf + Sitz-Ampel-Reihe + 2 große Knöpfe),
   Abschuss-Daumen-Seite, Strecke große Zahlen/Striche, Ansitz Ampel groß, Ich mit Revierkarte.
+- 14.12. ~22:15 Wien (Konto 2): Aufgabe 40 Teil 2 – **Ansitz nach Platz 1 „Ampel groß“** (nicht kompiliert): Kopf mit zwei großen Zahlen (Wind jetzt / Büchsenlicht bis
+  + Restzeit, 3-px-Rahmen), Sitze als breite Felder mit Farbkante, Ampel-Wort als Etikett, Begründung; Sonnenbogen und Mond klein darunter, Ecken hart.
+  Neue Texte `sit.windNow`, `sit.lightUntil`, `sit.remaining` in 8 Sprachen (i18n ergänzt, strings_gen gelaufen). Astra-Lauf 49385352801 läuft, unser Entwurf im nächsten.
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
