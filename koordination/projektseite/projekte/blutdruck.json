@@ -15,12 +15,12 @@
   "stand": "2026-12-14"
  },
  "ampel": "gruen",
- "fortschritt": 60,
- "stand": "Erste Fassung nach Platz 1 gebaut, jetzt mit Sprachauswahl und Texten in 8 Sprachen (gegengelesen). Erster Prüflauf auf GitHub wartet auf einen Mac-Rechner.",
+ "fortschritt": 65,
+ "stand": "Erste Fassung gebaut, erster Prüflauf grün. Neu: Sprachauswahl mit 8 Sprachen (gegengelesen), Grunddesign „Pflaume & Honig“ (Empfehlung der neuen Entwurfsseite). Zweiter Prüflauf läuft, danach TestFlight.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
  "naechstes": "Prüflauf auswerten und Fehler beheben, 8 Sprachen fertig, dann Testversion auf TestFlight.",
- "niels_muss": "Nichts. Wenn Sie mögen: je Bildschirm einen Entwurf wählen (sonst bleibt Platz 1).",
+ "niels_muss": "Nichts. Wenn Sie mögen: auf der Entwurfsseite ein Grunddesign und je Bildschirm eine Variante wählen (sonst gelten die Empfehlungen).",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -233,8 +233,8 @@
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "https://claude.ai/artifact/NACe3TAUFGK8u1pUQYCSrN",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/entwuerfe/README.md",
+   "ergebnis": "Neu nach Nachträgen 14:50/15:00: https://claude.ai/artifact/RbjmzETh5vV4jhbRGyWHDr (5 Grunddesigns, 5 Varianten je Bildschirm)",
+   "link": "https://claude.ai/artifact/RbjmzETh5vV4jhbRGyWHDr",
    "stunden": 2,
    "stunden_ist": 1
   },
@@ -244,7 +244,7 @@
    "titel": "Ihre Wahl je Bildschirm (bis dahin wird mit Platz 1 gebaut)",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Annahme Platz 1 (Entscheidungen 14.12.)",
+   "ergebnis": "Annahme: Empfehlungen (Pflaume & Honig, je Bildschirm A1), umgesetzt",
    "link": "",
    "stunden": 0
   },
@@ -342,9 +342,10 @@
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Lauf 49290794979 gestartet",
+   "ergebnis": "Lauf 1 (49290794979) grün; Lauf 2 mit 8 Sprachen und neuem Design (49307426179) läuft",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 24,
@@ -408,6 +409,12 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Entwurfsseite neu: Grunddesign wählen + 5 Varianten je Bildschirm",
+   "link": "https://claude.ai/artifact/RbjmzETh5vV4jhbRGyWHDr",
+   "fassung": "2",
+   "datum": "2026-12-14"
+  },
   {
    "titel": "Entwurfsseite (Platz 1–4 je Bildschirm)",
    "link": "https://claude.ai/artifact/NACe3TAUFGK8u1pUQYCSrN",
