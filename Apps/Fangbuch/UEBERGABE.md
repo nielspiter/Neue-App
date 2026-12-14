@@ -6,6 +6,23 @@ Zuständig seit 14.12.2026 ca. 16:20 Wien: **Konto 2** (ab ~16:20 Chat „Fangbu
 Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-thread-cznay1`). Arbeitszweig `claude/fangbuch-leitbild`,
 abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[skip ci]`; ein Prüflauf erst für die fertige Testversion.
 
+## STAND FÜR TEIL 4 (14.12. ~23:45 Wien, von Teil 3) – hier anfangen
+- NEU und vorrangig: Projektstandard Design (cznay1 koordination/DESIGN_STANDARD.md, auftraege 23:05/23:25): ALLES leicht/hell wie Cal AI neu,
+  „Chartreuse und Tusche“ (Stempel, Papier, dunkle Bänder) ist jetzt VERBOTEN. Akzent Fangbuch = Petrol-Türkis #0E9AA7 (STILREGISTER reserviert).
+  - Claude: 3 leichte Grundstile × 5 Bildschirme in `entwuerfe/v4/` (index.html, bilder/, README.md); alte Entwürfe nach `entwuerfe/alt/`.
+  - Astra: `frage-prio-design-fangbuch-entwurf-2` (cznay1, Auftrag eingabe/design-fangbuch-entwurf-2-auftrag.md); alte Zeilen 1a/1b/1c/entwurf-1 zurückgezogen.
+  - Danach: Astra-HTML nach `entwuerfe/v4/astra/` rendern, Blindtest (Claude-Unter-Agent + Astra, Fragen DESIGN_STANDARD §4), Rangliste, Platz 1 bauen
+    (`Sources/Style/FangStyle.swift` + `FangComponents.swift` umstellen: SF Pro, weiß, Petrol, feine Karten; Stempel/Messbrett-Leiste/Strichliste entschärfen),
+    Entwurfs-Frage `koordination/projektseite/fragen/fangbuch-entwuerfe-v2.json` (Format: LIESMICH.md „Fragen mit Entwürfen“).
+- Name: Astra R1 Pescala; Claude blind R2 Pescanota 25 / Finmetra 24 / Pescala 24, Symbol S4 = a4-pescala-anschlag (Farben dann auf Petrol umstellen).
+  Astra R2 `frage-name-fangbuch-2` läuft vorrangig → Ergebnis `docs/qualitaet/gegenlesen/frage-name-fangbuch-2.md`; dann Namen festlegen
+  (CFBundleDisplayName in project.yml, Store-Texte STORE.md 8 Sprachen, Symbol über scripts/make_icon.py), Markenprüfung als Hürde in koordination/HUERDEN.md.
+- Prüflauf 49385033035 (Befund 2c, 7492cbbe): Mac-Job zweimal ohne freien Mac abgebrochen (GitHub-Kapazität, betrifft alle Apps), 22:10 UTC erneut angestoßen.
+  Prüfen: `gh api repos/nielspiter/Neue-App/actions/runs/49385033035/jobs`. Grün → Befund 2c in VERLAUF als erledigt.
+- Videos: Bremse 250 $ (auftraege 23:10): keine neuen Videos; Fangbuch hat 21 → Lücke kostenlos per Internet-Recherche + Bildschirm-Katalog aus vorhandenen
+  21 Videos selbst schreiben (docs/leitbild/videos/Fangbuch/BILDSCHIRME.md auf cznay1 bzw. Apps/Fangbuch/BILDSCHIRME.md), dann Nachbesserung.
+- Neue Grundregeln: koordination/WUENSCHE_INHABER.md jede Runde lesen; qa/frei_llm.py als kostenlose Hilfe.
+
 ## STAND FÜR TEIL 3 (14.12. ~21:30 Wien, von Teil 2) – hier anfangen
 - Gebaut und grün: Aussehen Platz 1 v3 „Chartreuse und Tusche“ (8a940da6, Prüflauf 49329268587, 44 Tests). Testversion 3 auf TestFlight
   (Lauf 49334042822 erfolgreich). Fotolauf 49334047186 abgebrochen; Konto 1 hat danach Fotos `docs/screenshots/Fangbuch-11-*.jpg` gemacht (Befund 2c unten).
