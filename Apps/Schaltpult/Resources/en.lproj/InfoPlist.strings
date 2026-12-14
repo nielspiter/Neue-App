@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Schaltpult";
+"NSCameraUsageDescription" = "If you choose, Schaltpult photographs your TV's rating label to recognise brand and model. The photo is sent only for this and is not stored.";
+"NSLocalNetworkUsageDescription" = "Schaltpult finds your TV on your own Wi-Fi and sends it the button presses. None of this leaves your home.";

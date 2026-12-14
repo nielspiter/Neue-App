@@ -1,0 +1,179 @@
+import SwiftUI
+import PhotoCore
+
+/// „Gleisplan der Fernseher“ (Platz 1): eigene Fernseher als Stationen an einer Linie mit Raum, Modell und Zustand;
+/// „Typenschild fotografieren“ als Hauptweg für neue Geräte, daneben Suche im WLAN und IP von Hand.
+struct DevicesView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(TVStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    @State private var scanning = false
+    @State private var progress = 0.0
+    @State private var found: [FoundTV] = []
+    @State private var searched = false
+    @State private var manualIP = ""
+    @State private var manualFailed = false
+    @State private var pairing: FoundTV?
+    @State private var pin = ""
+    @State private var pairError: TVError?
+    @State private var renaming: TVDevice?
+    @State private var newName = ""
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                PageTitle(text: T("tab.devices"))
+                if !store.devices.isEmpty { track }
+                SignalButton(title: T("devices.label"), symbol: "camera.viewfinder") { nav.showLabelScan = true }
+                Text(T("devices.label.sub")).font(StyleFont.text(13)).foregroundStyle(Palette.sub)
+                search
+                manual
+                if let pairError { ErrorBar(error: pairError) { nav.showCheck = true } }
+                Button(T("devices.demo")) { add(FoundTV(host: "demo", brand: .demo, name: T("devices.demo.name"), model: "")) }
+                    .font(StyleFont.label(14)).foregroundStyle(Palette.sub)
+            }
+            .padding(16)
+        }
+        .disabled(store.busy)
+        .overlay { if store.busy { pairingOverlay } }
+        .alert(T("devices.pin.title"), isPresented: Binding(get: { pairing?.brand.pairing == .pin }, set: { if !$0 { pairing = nil } })) {
+            TextField("0000", text: $pin).keyboardType(.numberPad)
+            Button(T("devices.connect")) { if let p = pairing { pairing = nil; Task { await connect(p, pin: pin) } } }
+            Button(T("common.cancel"), role: .cancel) { pairing = nil }
+        } message: { Text(T("devices.pin.body")) }
+        .alert(T("devices.rename"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField(T("devices.rename.placeholder"), text: $newName)
+            Button(T("common.save")) { if let r = renaming { store.rename(r.id, to: newName) }; renaming = nil }
+            Button(T("common.cancel"), role: .cancel) { renaming = nil }
+        }
+    }
+
+    /// Gleisplan: senkrechte Linie, jede Station ein Quadrat mit Raum und Modell.
+    private var track: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FieldTitle(text: T("devices.mine"))
+            ForEach(store.devices) { d in
+                let on = d.id == store.current?.id
+                HStack(alignment: .top, spacing: 14) {
+                    VStack(spacing: 0) {
+                        Rectangle().fill(Palette.ink).frame(width: Palette.rule, height: 12)
+                        Rectangle().fill(on ? Palette.accent : Palette.card).frame(width: 18, height: 18)
+                            .overlay(Rectangle().stroke(Palette.ink, lineWidth: 2))
+                        Rectangle().fill(Palette.ink).frame(width: Palette.rule).frame(maxHeight: .infinity)
+                    }
+                    .frame(width: 18)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(d.name).font(StyleFont.label(20)).textCase(.uppercase).foregroundStyle(Palette.ink)
+                        Text(d.subtitle).font(StyleFont.text(14)).foregroundStyle(Palette.sub)
+                        Text(d.host).font(StyleFont.number(12)).foregroundStyle(Palette.sub)
+                        HStack(spacing: 14) {
+                            Button(on ? T("devices.active") : T("devices.use")) { store.select(d.id); nav.tab = .pult }
+                                .foregroundStyle(on ? Palette.sub : Palette.accent)
+                            Button(T("devices.rename")) { newName = d.name; renaming = d }
+                            Button(T("devices.remove"), role: .destructive) { store.remove(d.id) }
+                        }
+                        .font(StyleFont.label(13))
+                        .foregroundStyle(Palette.accent)
+                        .padding(.top, 4)
+                    }
+                    .padding(.vertical, 10)
+                    Spacer()
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var search: some View {
+        Panel {
+            FieldTitle(text: T("devices.search"))
+            if scanning {
+                ProgressView(value: progress).tint(Palette.accent)
+                Text(T("devices.searching")).font(StyleFont.text(14)).foregroundStyle(Palette.sub)
+            } else {
+                SignalButton(title: T("devices.search.start"), symbol: "wifi", filled: false) { Task { await scan() } }
+            }
+            ForEach(found) { tv in
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(tv.name.isEmpty ? tv.brand.name : tv.name).font(StyleFont.text(16, bold: true)).foregroundStyle(Palette.ink)
+                        Text([tv.brand.name, tv.model, tv.host].filter { !$0.isEmpty }.joined(separator: " · "))
+                            .font(StyleFont.text(13)).foregroundStyle(Palette.sub)
+                    }
+                    Spacer()
+                    Button(T("devices.connect")) { add(tv) }.font(StyleFont.label(14)).foregroundStyle(Palette.accent)
+                }
+                .padding(.vertical, 4)
+            }
+            if searched && found.isEmpty && !scanning {
+                Text(T("devices.none")).font(StyleFont.text(14)).foregroundStyle(Palette.sub)
+            }
+        }
+    }
+
+    private var manual: some View {
+        Panel {
+            FieldTitle(text: T("devices.manual"))
+            HStack {
+                TextField("192.168.178.40", text: $manualIP)
+                    .keyboardType(.decimalPad)
+                    .font(StyleFont.number(17))
+                    .foregroundStyle(Palette.ink)
+                    .padding(10)
+                    .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
+                Button(T("devices.manual.check")) { Task { await checkManual() } }
+                    .font(StyleFont.label(14)).foregroundStyle(Palette.accent)
+                    .disabled(!LocalNet.isValidIPv4(manualIP))
+            }
+            if manualFailed { Text(T("devices.manual.fail")).font(StyleFont.text(13)).foregroundStyle(Palette.warn) }
+            Text(T("devices.manual.where")).font(StyleFont.text(13)).foregroundStyle(Palette.sub)
+        }
+    }
+
+    private var pairingOverlay: some View {
+        VStack(spacing: 12) {
+            ProgressView().tint(Palette.accent)
+            Text(T("devices.allowOnTV")).font(StyleFont.text(16, bold: true)).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
+        }
+        .padding(24)
+        .background(Palette.card)
+        .overlay(Rectangle().stroke(Palette.accent, lineWidth: 2))
+        .padding(32)
+    }
+
+    private func scan() async {
+        scanning = true; progress = 0; found = []
+        let result = await TVFinder.scan { p in Task { @MainActor in progress = p } }
+        found = result.filter { tv in !store.devices.contains { $0.host == tv.host && $0.brand == tv.brand } }
+        scanning = false; searched = true
+    }
+
+    private func checkManual() async {
+        manualFailed = false
+        if let tv = await TVFinder.identify(host: manualIP) { add(tv) } else { manualFailed = true }
+    }
+
+    /// Hinzufügen: Gratis 1 Fernseher, danach Bezahlseite. Koppeln je nach Marke.
+    private func add(_ tv: FoundTV) {
+        let isNew = !store.devices.contains { $0.host == tv.host && $0.brand == tv.brand }
+        if isNew && store.devices.count >= TVStore.freeDevices && !core.purchases.hasAccess {
+            core.isPaywallPresented = true
+            return
+        }
+        pairError = nil
+        if tv.brand.pairing == .pin { pin = ""; pairing = tv; return }
+        Task { await connect(tv, pin: nil) }
+    }
+
+    private func connect(_ tv: FoundTV, pin: String?) async {
+        let name = tv.name.isEmpty ? tv.brand.name : tv.name
+        let device = TVDevice(name: name, brand: tv.brand, host: tv.host, model: tv.model, lastSeen: Date())
+        if tv.brand.pairing != .none, let e = await store.pair(device, pin: pin) {
+            pairError = e
+            return
+        }
+        store.add(device)
+        found.removeAll { $0.id == tv.id }
+        nav.tab = .pult
+    }
+}

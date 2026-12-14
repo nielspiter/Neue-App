@@ -4,3 +4,4 @@
 | --- | --- | --- | --- |
 | 14.12.2026 ca. 20:00 | 2 | „übernimm alle Apps und starte die 23 neuen Apps, jeden Chat mit stündlichem Wecker.“ / „Mach wirklich die letzten 23 Apps auch noch hinzu …“ (Inhaber 19:00, über Startauftrag) | Zweig `claude/fernbedienung-leitbild` angelegt; Leitbild (Smart Fernbedienung Universal, Abgleich TV Remote - Universal Control), Soll mit Nische „ehrlich, Foto-Einrichtung, Großtasten-Tafel“, Hürden H1–H5 |
 | 14.12.2026 ca. 21:30 | 2 | (Fortsetzung Startauftrag) | Entwürfe (5 Stile, 7×5, Empfehlung Stellwerk), Astra-Auftrag eingereiht, Technik-Schicht + Proxy-Rezept auf claude/fernbedienung-bau; Übergabe an Teil 2 |
+| 14.12.2026 ca. 17:45 (Teil 2) | 2 | „übernimm alle Apps und starte die 23 neuen Apps, jeden Chat mit stündlichem Wecker“ (Startauftrag Teil 2) | Bau-Zweig eingemischt; App-Gerüst und 7 Bildschirme nach Platz 1 (Stil Stellwerk), Texte DE/EN + 6 Sprachen, Symbol; Prüflauf angestoßen |

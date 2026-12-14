@@ -1,6 +1,6 @@
 # Übergabe Schaltpult (TV-Fernbedienung, Projekt-id fernbedienung)
 
-Stand 14.12.2026 ca. 21:30 Wien (Teil 1 übergibt an „1 App-Programmierung › TV-Fernbedienung (Teil 2)“) · Konto 2 · Chat „1 App-Programmierung › TV-Fernbedienung“ · Zweig `claude/fernbedienung-leitbild`
+Stand 14.12.2026 ca. 17:45 Wien (Teil 2 arbeitet; davor Teil 1) · Konto 2 · Chat „1 App-Programmierung › TV-Fernbedienung“ · Zweig `claude/fernbedienung-leitbild`
 Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; keinen eigenen anlegen.
 
 ## Erledigt
@@ -32,7 +32,27 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   Guide (Typenschild-Ergebnis → geht/geht nicht, Schritt-Schlüssel guide.<marke>.<n>), Store (Geräte, Taste mit Tippgefühl, Kopplung, Prüfung);
   `Tests/SchaltpultTests.swift`; Proxy-Rezept `proxy/src/recipes/schaltpult.ts` + Test (lokal 94/94 grün). Swift noch nie kompiliert.
 
-## Nächste Schritte Teil 2
+## Stand Teil 2 (17:45 Wien)
+- `claude/fernbedienung-bau` eingemischt (Technik-Schicht `Sources/TV/`, Tests, Proxy-Rezept).
+- App-Gerüst fertig: `project.yml` (Kamera, Lokales Netz, Bonjour, ATS lokal, Dunkel fest, 4 Schriften), `Config/Base.xcconfig`,
+  `Sources/SchaltpultApp.swift` (CoreRoot, TVStore/AppNav als Umgebung), `Recipe.swift` (Theme, Kauf: Einmalkauf `schaltpult.voll.lifetime`
+  + Jahr `schaltpult.voll.yearly`, 3 Typenschild-Prüfungen gratis, 1 Fernseher gratis; Palette/StyleFont „Stellwerk“ zentral), `L10n.swift`.
+- Bildschirme nach Platz 1 (`Sources/Views/`): RootView (eigene Stelltisch-Leiste PULT·TAFEL·APPS·GERÄTE·ICH), PultView (+ VolumeWheel),
+  TafelView (Haltesperre, 3 Lieblingssender), AppsView (Roku-App-Liste, sonst ehrlicher Hinweis), DevicesView (Gleisplan, WLAN-Suche, IP von Hand,
+  Koppeln mit PIN, Beispiel-Fernseher), LabelScanView/LabelResultView (Prüfschein mit Stempel), CheckView (Prüfstrecke), KeyboardView, ProfileView + Datenblatt.
+- Resources: Schriften (OFL), AppIcon (vorläufig, Stelltisch-Kreuz + Lautstärke-Säule), AccentColor, PrivacyInfo, DemoLabel.json, de/en fertig,
+  fr/es/it/pt/nl/pl per Unter-Agent. `scripts/aktive_apps.txt`: Schaltpult nur auf diesem Zweig ergänzt (nie in den Sammelzweig mischen).
+- Aufbau-Variante als Vorschlag in Recipe.swift; VARIANTEN-Zeile bei der Steuerung erbeten (Meldung 16:34 UTC).
+
+## Nächste Schritte Teil 3 (bzw. weiter Teil 2)
+1. Prüflauf auf GitHub ansehen (CI auf `claude/fernbedienung-leitbild`, Job „App bauen“ Schaltpult); Fehler beheben, bis grün.
+2. Nachträge 19:40/19:50 (SOLL.md cznay1): Name international prüfen (≥ 8 Namen Claude + Astra), Markenidee, Logo (≥ 3 Symbole), dann Stil/Bildschirme
+   aus derselben Markenidee; Abschnitt „Marke und Gestaltung“ in SOLL.md. Astra über docs/qualitaet/gegenlesen/anfrage.txt.
+3. Blinde Zweitprüfung der Entwürfe (Unter-Agent), RECHERCHE_KONTO1.md ins Leitbild, Recherche-Mindestumfang 19:30 (≥ 15 Videos, ≥ 40 Bewertungen).
+4. Google TV / Android TV (Protokoll v2, TLS + PIN) nachrüsten; Typenschild-Ergebnis „Gerät suchen“ mit Marke vorbelegen.
+5. TestFlight (testflight.yml), Produkte in App Store Connect (asc-abos.yml) – Kauf-IDs siehe Recipe.swift.
+
+## Nächste Schritte Teil 2 (aus Teil 1, Punkte 1 und 3 erledigt)
 1. `git merge origin/claude/fernbedienung-bau` hier einmischen.
 2. Blinde Zweitprüfung (Unter-Agent) nachholen, Mittelwert in bewertung.md + Frage-Datei; RECHERCHE_KONTO1.md ins Leitbild.
 3. App-Gerüst nach Apps/Paketlotse (Zweig claude/paket-leitbild): project.yml (NSLocalNetworkUsageDescription, NSBonjourServices _googlecast._tcp _androidtvremote2._tcp,

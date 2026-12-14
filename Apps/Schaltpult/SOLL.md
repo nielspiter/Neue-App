@@ -92,3 +92,13 @@ Leitbild hat keine Webversion und kein Konto → entfällt. Kür: Geräteliste �
 H1 Apple 4.3 (volle Kategorie) – Begründung Abschnitt 3 · H2 Multicast-Berechtigung (com.apple.developer.networking.multicast) bei Apple beantragen (kostenlos, Formular) –
 bis dahin ohne SSDP · H3 Marken-/Protokollnutzung: Herstellernamen nur beschreibend („für Samsung-Fernseher“), keine Logos; Nutzungsbedingungen der Hersteller-Schnittstellen prüfen ·
 H4 Bildschirm spiegeln (Kür) braucht Broadcast-Erweiterung und Streaming-Empfänger am TV (DLNA/Cast) – erst nach Test · H5 Typenschild-Foto an KI-Anbieter (Datenblatt, Zustimmung).
+
+## Marke und Gestaltung (Nachträge 19:40 und 19:50, Stand Teil 2)
+- Reihenfolge: Name → Markenidee → Logo → Grundstile → Bildschirm-Varianten, alles aus derselben Markenidee; jede Stufe Claude + Astra, bis 3 Runden.
+- Name: „Schaltpult“ ist Arbeitsname (Annahme A1). Für weltweit nötig: ≥ 8 Namen von Claude und Astra, Prüfung Marken (EUIPO/USPTO),
+  App Store, Domains, Aussprache in 8 Sprachen; offen (nächster Schritt Teil 3). Risiko: „Schaltpult“ ist für EN/FR/ES schwer auszusprechen.
+- Markenidee (vorläufig, aus dem Stil „Stellwerk“): Das Wohnzimmer-Pult – eine Fernbedienung, die wie ein ruhiges Stellpult arbeitet:
+  eine gelbe Meldelampe zeigt, wo der Daumen hin soll; Gleislinien verbinden Geräte und Prüfschritte; Klartext statt Symbolrätsel.
+- Logo: vorläufiges Symbol (eckiges Steuerkreuz mit gelbem OK + Lautstärke-Säule) in `Resources/Assets.xcassets`; Astra-Runde offen.
+- Gebaut ist der bisherige Platz 1 (vorab freigegeben, SOLL.md 18:15); Werte zentral in `Recipe.swift` (Palette, StyleFont), damit ein
+  späterer Wechsel nach der Marken-Runde ohne Umbau der Bildschirme geht.

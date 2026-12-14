@@ -1,0 +1,199 @@
+import SwiftUI
+
+/// Start „Stelltisch mit Daumenrad“ (Platz 1): Geräte-Schalter oben, Verbindung als Klartext-Satz,
+/// eckiges Steuerkreuz links, hohes Lautstärke-Rad am rechten Rand für den Daumen.
+struct PultView: View {
+    @Environment(TVStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    @State private var showDigits = false
+    @State private var reachable: Bool?
+    @State private var replyMs: Int?
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                switcher
+                statusLine
+                if let e = store.lastError { ErrorBar(error: e) { nav.showCheck = true } }
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(spacing: 10) {
+                        HStack(spacing: 8) {
+                            PultKey(T("key.power"), symbol: "power", danger: true) { store.press(.power) }
+                                .layoutPriority(1)
+                            PultKey(T("key.source")) { store.press(.source) }
+                            PultKey("123", lit: showDigits) { showDigits.toggle() }
+                        }
+                        if showDigits { digits } else { dpad }
+                        HStack(spacing: 8) {
+                            PultKey(T("key.back"), symbol: "arrow.uturn.backward") { store.press(.back) }
+                            PultKey(T("key.home"), symbol: "house") { store.press(.home) }
+                            PultKey(T("key.mute"), symbol: "speaker.slash") { store.press(.mute) }
+                        }
+                        HStack(spacing: 8) {
+                            PultKey(T("key.chDown"), symbol: "chevron.down", repeats: true) { store.press(.channelDown) }
+                            PultKey(T("key.chUp"), symbol: "chevron.up", repeats: true) { store.press(.channelUp) }
+                        }
+                        HStack(spacing: 8) {
+                            PultKey(T("key.keyboard"), symbol: "keyboard") { nav.showKeyboard = true }
+                            PultKey(T("key.touchpad"), symbol: "hand.point.up.left") { nav.showKeyboard = true }
+                        }
+                    }
+                    VolumeWheel()
+                        .frame(width: 74)
+                }
+                FieldTitle(text: T("pult.hint"))
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+        }
+        .task(id: store.currentID) { await probe() }
+    }
+
+    /// Geräte-Schalter: alle Fernseher als Schiebeschalter nebeneinander.
+    private var switcher: some View {
+        VStack(spacing: 6) {
+            FieldTitle(text: T("pult.switch"))
+            if store.devices.isEmpty {
+                SignalButton(title: T("pult.addFirst"), symbol: "plus") { nav.tab = .devices }
+            } else {
+                HStack(spacing: 0) {
+                    ForEach(store.devices) { d in
+                        let on = d.id == store.current?.id
+                        Button { store.select(d.id) } label: {
+                            Text(d.name)
+                                .font(StyleFont.label(15))
+                                .textCase(.uppercase)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .frame(maxWidth: .infinity, minHeight: 46)
+                                .foregroundStyle(on ? Palette.onAccent : Palette.ink)
+                                .background(on ? Palette.accent : Palette.card)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+                .overlay(Rectangle().stroke(Palette.ink, lineWidth: Palette.rule))
+            }
+        }
+    }
+
+    /// „LG OLED65C3 hört dich – antwortet in 40 ms“ als Satz statt Symbol.
+    private var statusLine: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Lamp(state: reachable == nil ? .off : (reachable! ? .ok : .fail)).padding(.top, 5)
+            VStack(alignment: .leading, spacing: 2) {
+                if let d = store.current {
+                    Text(reachable == false ? T("pult.status.off", d.subtitle) :
+                            (replyMs.map { T("pult.status.ok", d.subtitle, $0) } ?? T("pult.status.wait", d.subtitle)))
+                        .font(StyleFont.text(16, bold: true))
+                        .foregroundStyle(Palette.ink)
+                    Text(d.host).font(StyleFont.number(12)).foregroundStyle(Palette.sub)
+                } else {
+                    Text(T("pult.status.none")).font(StyleFont.text(16, bold: true)).foregroundStyle(Palette.ink)
+                }
+            }
+            Spacer()
+        }
+        .onTapGesture { nav.showCheck = true }
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(T("check.open"))
+    }
+
+    private var dpad: some View {
+        let s: CGFloat = 72
+        return VStack(spacing: 6) {
+            PultKey("", symbol: "chevron.up", height: s, repeats: true) { store.press(.up) }.frame(width: s)
+                .accessibilityLabel(T("key.up"))
+            HStack(spacing: 6) {
+                PultKey("", symbol: "chevron.left", height: s, repeats: true) { store.press(.left) }.frame(width: s)
+                    .accessibilityLabel(T("key.left"))
+                PultKey("OK", lit: true, height: s) { store.press(.ok) }.frame(width: s)
+                PultKey("", symbol: "chevron.right", height: s, repeats: true) { store.press(.right) }.frame(width: s)
+                    .accessibilityLabel(T("key.right"))
+            }
+            PultKey("", symbol: "chevron.down", height: s, repeats: true) { store.press(.down) }.frame(width: s)
+                .accessibilityLabel(T("key.down"))
+        }
+    }
+
+    private var digits: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+            ForEach([1, 2, 3, 4, 5, 6, 7, 8, 9], id: \.self) { n in
+                PultKey("\(n)", height: 52) { store.press(.digit(n)) }
+            }
+            PultKey("", symbol: "info.circle", height: 52) { store.press(.info) }.accessibilityLabel(T("key.info"))
+            PultKey("0", height: 52) { store.press(.digit(0)) }
+            PultKey("", symbol: "line.3.horizontal", height: 52) { store.press(.menu) }.accessibilityLabel(T("key.menu"))
+        }
+        .font(StyleFont.number(20))
+    }
+
+    private func probe() async {
+        reachable = nil; replyMs = nil
+        guard let d = store.current else { return }
+        if d.brand == .demo { reachable = true; replyMs = 12; return }
+        let start = Date()
+        let open = await TVFinder.isOpen(host: d.host, port: d.brand.probePort, timeout: 1.5)
+        reachable = open
+        replyMs = open ? Int(Date().timeIntervalSince(start) * 1000) : nil
+    }
+}
+
+/// Hohes Lautstärke-Rad: mit dem Daumen schieben = lauter/leiser; Plus/Minus an den Enden.
+/// Die echte Lautstärke liefern nicht alle Marken, darum zeigt das Feld die Änderung dieser Sitzung (ehrlich, kein Schein-Wert).
+struct VolumeWheel: View {
+    @Environment(TVStore.self) private var store
+    @State private var delta = 0
+    @State private var lastStep: CGFloat = 0
+    private let step: CGFloat = 16
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Button { change(+1) } label: { Image(systemName: "plus").frame(maxWidth: .infinity, minHeight: 52) }
+                .accessibilityLabel(T("key.volUp"))
+            GeometryReader { geo in
+                ZStack {
+                    VStack(spacing: 9) {
+                        ForEach(0..<Int(geo.size.height / 10), id: \.self) { _ in
+                            Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 12)
+                        }
+                    }
+                    Text(delta == 0 ? "±0" : (delta > 0 ? "+\(delta)" : "\(delta)"))
+                        .font(StyleFont.number(20))
+                        .foregroundStyle(Palette.onAccent)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(Palette.accent)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 4).onChanged { v in
+                    let steps = (-v.translation.height / step).rounded(.towardZero)
+                    let diff = Int(steps - lastStep)
+                    if diff != 0 { change(diff > 0 ? 1 : -1); lastStep += diff > 0 ? 1 : -1 }
+                }.onEnded { _ in lastStep = 0 })
+            }
+            .frame(minHeight: 300)
+            Button { change(-1) } label: { Image(systemName: "minus").frame(maxWidth: .infinity, minHeight: 52) }
+                .accessibilityLabel(T("key.volDown"))
+        }
+        .font(.system(size: 20, weight: .semibold))
+        .foregroundStyle(Palette.ink)
+        .background(Palette.card)
+        .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(T("pult.volume"))
+        .accessibilityAdjustableAction { dir in
+            switch dir {
+            case .increment: change(+1)
+            case .decrement: change(-1)
+            @unknown default: break
+            }
+        }
+    }
+
+    private func change(_ d: Int) {
+        delta += d
+        store.press(d > 0 ? .volumeUp : .volumeDown)
+    }
+}

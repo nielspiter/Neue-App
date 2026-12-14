@@ -1,0 +1,63 @@
+import SwiftUI
+import PhotoCore
+
+@main
+struct SchaltpultApp: App {
+    @State private var core: CoreServices
+    @State private var store = TVStore()
+    @State private var nav = AppNav()
+    /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
+    @AppStorage(AppLang.key) private var language = ""
+
+    init() {
+        let demo = Bundle.main.url(forResource: "DemoLabel", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            CoreRoot(
+                questions: AppRecipe.questions,
+                finishTitle: T("q.finish"),
+                onAnswers: { answers in
+                    if let brand = answers["brand"] { UserDefaults.standard.set(brand, forKey: Prefs.brandKey) }
+                },
+                plan: { _, next in Color.clear.onAppear(perform: next) },
+                main: { RootView() }
+            )
+            .environment(core)
+            .environment(store)
+            .environment(nav)
+            .environment(\.theme, AppRecipe.theme)
+            .environment(\.locale, AppLang.locale)
+            .preferredColorScheme(.dark)
+            .tint(Palette.accent)
+            .id(language)
+            .onChange(of: language) { _, _ in
+                core.paywall = AppRecipe.paywall
+            }
+        }
+    }
+}
+
+/// Einstellungen der App (nur lokal).
+enum Prefs {
+    static let brandKey = "schaltpult.brand"
+    static let favouritesKey = "schaltpult.favourites"
+    static let hapticsKey = "schaltpult.haptics"
+}
+
+/// Navigation zwischen den Bereichen.
+@MainActor
+@Observable
+final class AppNav {
+    enum Tab: String, CaseIterable, Identifiable {
+        case pult, tafel, apps, devices, me
+        var id: String { rawValue }
+        var titleKey: String { "tab.\(rawValue)" }
+    }
+    var tab: Tab = .pult
+    var showKeyboard = false
+    var showCheck = false
+    var showLabelScan = false
+}
