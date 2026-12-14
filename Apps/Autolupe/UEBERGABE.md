@@ -70,3 +70,9 @@ fehlt noch (Handbuch Schritt 5).
 
 ## Meilensteine (Schätzung)
 Leitbild+Soll 15.12. · Entwürfe+Astra 16.12. · Testversion 1 19.12. · Testversion 2 23.12. · Store-Texte 30.12. · Einreichen (nach Ja) 8.1.2027 · Veröffentlichung 15.1.2027
+
+## Prüflauf (14.12.2026, Konto 2)
+Lauf-Zweig `claude/fahrzeugcheck-lauf` (Wegwerf, `scripts/aktive_apps.txt` = nur Autolupe, nie einmischen). CI-Lauf 49343009122 per Auslösen gestartet.
+Nächste Runde: Ergebnis lesen (`gh api repos/nielspiter/Neue-App/actions/runs/49343009122/jobs`), Fehler auf `claude/fahrzeugcheck-leitbild` beheben,
+Lauf-Zweig mit `git merge` nachziehen und neu auslösen (höchstens 3 echte Bau-Läufe am Tag). Grün → TestFlight-Workflow mit Ordner `Autolupe`.
+Astra: `frage-name-autolupe-1` (Name+Symbol) und `frage-design-autolupe-entwurf-1` (Entwürfe) in der Warteschlange; Ergebnisse in docs/qualitaet/gegenlesen/ auf cznay1.
