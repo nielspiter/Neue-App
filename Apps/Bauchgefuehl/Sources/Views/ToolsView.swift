@@ -33,10 +33,16 @@ struct ToolsView: View {
     }
 
     /// Register wie im Vorsorgeheft: drei Gruppen, je Zeile Name und kurze Erklärung, Plus als Stempelwort.
-    private static let groups: [(key: String, tools: [Tool])] = [
-        ("tools.group.count", [.kicks, .contractions, .measure, .symptoms]),
-        ("tools.group.plan", [.appointments, .bag, .plan, .names, .bump]),
-        ("tools.group.food", [.lexicon, .checks, .report])
+    private struct ToolGroup: Identifiable {
+        let key: String
+        let tools: [Tool]
+        var id: String { key }
+    }
+
+    private static let groups: [ToolGroup] = [
+        ToolGroup(key: "tools.group.count", tools: [.kicks, .contractions, .measure, .symptoms]),
+        ToolGroup(key: "tools.group.plan", tools: [.appointments, .bag, .plan, .names, .bump]),
+        ToolGroup(key: "tools.group.food", tools: [.lexicon, .checks, .report])
     ]
 
     var body: some View {
@@ -47,7 +53,7 @@ struct ToolsView: View {
                         .font(Pass.body(14))
                         .foregroundStyle(Pass.mute)
                         .padding(.bottom, 8)
-                    ForEach(Self.groups, id: \.key) { group in
+                    ForEach(Self.groups) { group in
                         Text(T(group.key).uppercased())
                             .font(Pass.caption).tracking(0.9)
                             .foregroundStyle(Pass.ink)
