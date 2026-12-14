@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Gauth (ByteDance; US 4,8 bei ca. 1,4 Mio. Bewertungen); Nachbar für Eltern: GradeUp",
  "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 11).",
- "aktualisiert": "2026-12-14 21:20 Wien",
+ "aktualisiert": "2026-12-14 22:30 Wien",
  "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 24,
- "stand": "Entwürfe Runde 1 fertig: 5 Grundstile aus der Markenidee „Heftrand“, Start/Ergebnis/Lernstand je 5 Varianten (inkl. Gauth-Nachzeichnung), Bewertung A–F; Empfehlung je Bildschirm A im Stil Heftrand. Astra: Namens- und Entwurfsauftrag in der Warteschlange, Lauf gestartet.",
+ "fortschritt": 34,
+ "stand": "Entwürfe Runde 1 fertig (Empfehlung Heftrand, je Bildschirm A). App: 8 Sprachen mit Sprachauswahl im Profil, Grundstil Heftrand als zentrale Stil-Werte; Prüflauf läuft. Astra: Name und Entwürfe in der Warteschlange.",
  "stand_datum": "2026-12-14",
- "naechstes": "Astra-Ergebnisse (Name, Entwürfe) abholen, gemeinsame Wahl bis 3 Runden; dann Platz 1 in die App einbauen (Stil-Werte zentral).",
+ "naechstes": "Prüflauf auswerten; Bildschirme Start/Ergebnis/Lernstand nach Variante A umbauen; Astra-Ergebnisse einarbeiten.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -191,17 +191,17 @@
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "DE EN FR ES IT PT NL PL je 387 Texte, check_strings grün; Sprachauswahl Profil → Sprache.",
+   "link": "Apps/Rotstift/Resources"
   },
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
    "status": "offen",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Gegenlesen durch Astra steht aus.",
    "link": "",
    "nr": 21
   },
@@ -209,19 +209,19 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün.",
    "link": ""
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Lauf 49394562015 (nur Rotstift).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49394562015"
   },
   {
    "nr": 24,
@@ -387,6 +387,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "8 Sprachen mit Sprachauswahl, Grundstil Heftrand in der App, Prüflauf gestartet."
+  },
   {
    "datum": "2026-12-14",
    "text": "Entwürfe Runde 1 mit Bewertung; Astra-Lauf gestartet, Entwurfsauftrag eingereiht."
