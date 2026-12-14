@@ -1,472 +1,480 @@
 {
-  "id": "preisalarme",
-  "name": "Preisalarme (App „Preiswacht“)",
-  "bereich_id": "apps",
-  "zustaendig": "Konto 2",
-  "leitbild": "idealo (Preiswecker, DE 4,7 / ca. 146.000 Bewertungen); Keepa für Preisverlauf",
-  "kurz": "Preisalarm für jeden Preis: Foto vom Preisschild, Shop-Link oder Hand-Eingabe; Wunschpreis-Mitteilung; Nachkauf-Wache (Geld zurück bei Preissenkung).",
-  "aktualisiert": "2026-12-14",
-  "von": "Preisalarme (Teil 3)",
-  "ampel": "gelb",
-  "fortschritt": 50,
-  "stand": "Erste Fassung grün. Nachbesserung aus 45 Videos gebaut: Versandkosten, Wunschpreis per Tipp (−5/−10/−15 %), Durchschnitt/Tief/Hoch, Diagramm zum Anfassen, Hinweis bei abgeschalteten Mitteilungen, „Gespart“ im Profil. Prüflauf Platz-1/Lowtag wartet auf Mac.",
-  "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf auswerten, Video-Verbesserungen in den nächsten Prüflauf; Astra-Abstimmung (Entwürfe, Name/Logo) sobald Ergebnis da; dann TestFlight.",
-  "niels_muss": "",
-  "aufgaben": [
-    {
-      "nr": 1,
-      "phase": "Leitbild",
-      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "idealo (DE) und Keepa (US/Amazon) bestimmt, LEITBILD.md §1",
-      "link": "",
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 2,
-      "phase": "Leitbild",
-      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "App-Store-Seiten ausgewertet, LEITBILD.md §2–3",
-      "link": "",
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 3,
-      "phase": "Leitbild",
-      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Hilfe/Berichte (dealdoktor) gelesen, LEITBILD.md §2",
-      "link": "",
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 4,
-      "phase": "Leitbild",
-      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "LEITBILD.md §4",
-      "link": "",
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 5,
-      "phase": "Leitbild",
-      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Auftrag in docs/leitbild/videos/auftraege.md (Block Preiswacht)",
-      "link": ""
-    },
-    {
-      "nr": 6,
-      "phase": "Leitbild",
-      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": ""
-    },
-    {
-      "nr": 7,
-      "phase": "Leitbild",
-      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "LEITBILD.md §5",
-      "link": "",
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 8,
-      "phase": "Leitbild",
-      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "LEITBILD.md §2",
-      "link": "",
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 9,
-      "phase": "Soll",
-      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Apps/Preiswacht/SOLL.md (P1–P7, Kein KI-Look, 4.3, Datenblatt)",
-      "link": "",
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 10,
-      "phase": "Soll",
-      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "quiet · counter · rows · planThenMain · comparison · checklist · corners · stepper · panel (Recipe.swift)",
-      "link": "",
-      "stunden_ist": 1
-    },
-    {
-      "nr": 11,
-      "phase": "Entwürfe",
-      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Apps/Preiswacht/entwuerfe (auswahl.html, bewertung.md, bewertung-blind.md)",
-      "link": ""
-    },
-    {
-      "nr": 12,
-      "phase": "Entwürfe",
-      "titel": "Entwürfe Satz B von einem zweiten Modell",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Apps/Preiswacht/entwuerfe (auswahl.html, bewertung.md, bewertung-blind.md)",
-      "link": ""
-    },
-    {
-      "nr": 13,
-      "phase": "Entwürfe",
-      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Apps/Preiswacht/entwuerfe (auswahl.html, bewertung.md, bewertung-blind.md)",
-      "link": ""
-    },
-    {
-      "nr": 14,
-      "phase": "Entwürfe",
-      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Platz 1 (Claude + blinder Zweitbewerter) eingebaut 14.12. (Commit d0a6355f): Wache „Nächster Treffer“, Gekauft „Summe zuerst“ mit Knopf „Zurückholen“, Ich „Datenblatt zuerst“, Link-erkannt-Kasten, eigene Leisten-Symbole. Astra-Runde wartet auf OpenAI-Guthaben. Astra wieder verfügbar, Auftrag in der Warteschlange.",
-      "link": ""
-    },
-    {
-      "nr": 15,
-      "phase": "Bau",
-      "titel": "App-Ordner, Bauplan und Rezept anlegen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Apps/Preiswacht: project.yml, Recipe, Proxy-Rezept preiswacht.ts",
-      "link": "",
-      "stunden_ist": 1
-    },
-    {
-      "nr": 16,
-      "phase": "Bau",
-      "titel": "Menü und Startseite bauen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "RootView mit eigener Leiste, WatchListView",
-      "link": "",
-      "stunden_ist": 1
-    },
-    {
-      "nr": 17,
-      "phase": "Bau",
-      "titel": "Kernablauf bauen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "AddWatchView (Foto per KI, Link, Hand), WatchService, PriceFetcher",
-      "link": "",
-      "stunden_ist": 1
-    },
-    {
-      "nr": 18,
-      "phase": "Bau",
-      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "WatchDetailView (Preistreppe), BoughtView, ProfileView",
-      "link": "",
-      "stunden_ist": 1
-    },
-    {
-      "nr": 19,
-      "phase": "Bau",
-      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Bezahlseite (3 Wachen gratis), KI-Zustimmung, Datenblatt",
-      "link": "",
-      "stunden_ist": 1
-    },
-    {
-      "nr": 20,
-      "phase": "Bau",
-      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "8 Sprachen, check_strings grün",
-      "link": "",
-      "stunden_ist": 1
-    },
-    {
-      "phase": "Bau",
-      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "Wartet auf Astra (OpenAI-Guthaben leer).",
-      "link": "",
-      "nr": 21
-    },
-    {
-      "nr": 22,
-      "phase": "Bau",
-      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "check_strings grün, Proxy-Test grün",
-      "link": "",
-      "stunden_ist": 1
-    },
-    {
-      "nr": 23,
-      "phase": "Test",
-      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-      "status": "in Arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "Erste Fassung grün (Lauf 49332429589). Platz-1-Fassung mit Lowtag im Lauf 49390307278.",
-      "link": ""
-    },
-    {
-      "nr": 24,
-      "phase": "Test",
-      "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": ""
-    },
-    {
-      "nr": 25,
-      "phase": "Test",
-      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": ""
-    },
-    {
-      "nr": 26,
-      "phase": "Veröffentlichung",
-      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "STORE.md: 8 Sprachen mit Langbeschreibung (FR–PL ergänzt 14.12.); Bildschirmfotos nach Prüflauf.",
-      "link": ""
-    },
-    {
-      "nr": 27,
-      "phase": "Veröffentlichung",
-      "titel": "Freigabe nach der Messlatte und Ihr Ja",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": ""
-    },
-    {
-      "nr": 28,
-      "phase": "Veröffentlichung",
-      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": ""
-    },
-    {
-      "nr": 29,
-      "phase": "Veröffentlichung",
-      "titel": "Veröffentlichung im App Store",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": ""
-    },
-    {
-      "nr": 30,
-      "phase": "Veröffentlichung",
-      "titel": "Hürde: AGB der Shops zum automatischen Preisabruf prüfen (Recht)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 1
-    },
-    {
-      "nr": 31,
-      "phase": "Veröffentlichung",
-      "titel": "Hürde: Datenblatt – Foto an KI, Preisabruf direkt beim Shop",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 1
-    },
-    {
-      "nr": 32,
-      "phase": "Veröffentlichung",
-      "titel": "Hürde: Preisangaben ohne Gewähr, keine Shop-Logos (Recht/Marken)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 1
-    },
-    {
-      "nr": 33,
-      "phase": "Marke",
-      "titel": "Internationaler Name + Markenidee + Logo (Claude + Astra, bis 3 Runden; SOLL 19:40/19:50)",
-      "status": "in Arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "Name „Lowtag“ (Claude + blind Platz 1, Websuche: keine gleichnamige Marke/App; nah nur LOTAG US Kl. 9 Ladegeräte). Markenidee: Preisschild mit gelber Wunschpreis-Kerbe. 3 Logos, Platz 1 „Kerbe“ (blind 19/25) als App-Symbol eingesetzt, App sichtbar in Lowtag umbenannt. Astra-Runde + amtliche Markenrecherche offen. Astra Runde 1: PricePing (belegt, verworfen) / Prezilo; Runde 2 eingereiht.",
-      "link": "Apps/Preiswacht/marke/NAMEN.md",
-      "stunden": 4
-    },
-    {
-      "nr": 34,
-      "phase": "Hürden",
-      "titel": "Hürde: Astra-Läufe scheitern (OpenAI-Guthaben aufgebraucht) – betrifft Abstimmung, Gegenlesen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "OpenAI aufgeladen (Nachtrag 20:20); Astra-Aufträge entwurf-1 und name-1 in der Warteschlange.",
-      "link": "",
-      "stunden": 0
-    },
-    {
-      "nr": 35,
-      "phase": "Bau",
-      "titel": "Nachbesserung aus Videos/Bildschirm-Katalog (Auftrag 19:50/23:40)",
-      "status": "in Arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "Top 5 + Profil gebaut (Commit 87585362), Prüflauf folgt; 4 Punkte später (mehrere Shops, lieferbar, Notiz, Shop-Hinweis).",
-      "link": "Apps/Preiswacht/LUECKEN_VIDEOS.md",
-      "stunden": 4
-    }
-  ],
-  "meilensteine": [
-    {
-      "titel": "Leitbild und Soll",
-      "datum": "2026-12-14",
-      "status": "erledigt"
-    },
-    {
-      "titel": "Erste Fassung gebaut (8 Sprachen)",
-      "datum": "2026-12-16",
-      "status": "in Arbeit",
-      "schaetzung": true
-    },
-    {
-      "titel": "Entwürfe + Astra-Abstimmung, Platz 1 eingebaut",
-      "datum": "2026-12-17",
-      "status": "offen",
-      "schaetzung": true
-    },
-    {
-      "titel": "Testversion auf TestFlight",
-      "datum": "2026-12-18",
-      "status": "offen",
-      "schaetzung": true
-    },
-    {
-      "titel": "Hürden erledigt (AGB, Datenblatt)",
-      "datum": "2027-01-08",
-      "status": "offen",
-      "schaetzung": true
-    },
-    {
-      "titel": "Veröffentlichung im App Store",
-      "datum": "2027-01-20",
-      "status": "offen",
-      "schaetzung": true
-    }
-  ],
-  "festlegungen": [
-    {
-      "datum": "2026-12-14",
-      "text": "Preisabfragen verlassen das Handy – Kernfunktion; AGB der Shops prüfen (Recht)."
-    }
-  ],
-  "verlauf": [
-    {
-      "datum": "2026-12-14",
-      "text": "Teil 2: Platz 1 eingebaut, Store-Langbeschreibungen FR–PL ergänzt; Astra wegen leerem OpenAI-Guthaben blockiert."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "Leitbild (idealo, Keepa) und Soll geschrieben; App heißt Preiswacht."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "Erste Fassung gebaut, Prüflauf gestartet."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "Entwürfe Runde 1 und blinde Bewertung; Astra angefragt."
-    }
-  ],
-  "ergebnisse": [
-    {
-      "titel": "Leitbild",
-      "repo_pfad": "Apps/Preiswacht/LEITBILD.md",
-      "zweig": "claude/preisalarme-leitbild",
-      "fassung": "1",
-      "datum": "2026-12-14"
-    },
-    {
-      "titel": "Soll-Konzept",
-      "repo_pfad": "Apps/Preiswacht/SOLL.md",
-      "zweig": "claude/preisalarme-leitbild",
-      "fassung": "1",
-      "datum": "2026-12-14"
-    },
-    {
-      "titel": "App-Quelltext erste Fassung",
-      "repo_pfad": "Apps/Preiswacht/Sources",
-      "zweig": "claude/preisalarme-leitbild",
-      "fassung": "1",
-      "datum": "2026-12-14"
-    },
-    {
-      "titel": "Datenschutz und Hilfe",
-      "repo_pfad": "docs/preiswacht/privacy.html",
-      "zweig": "claude/preisalarme-leitbild",
-      "fassung": "1",
-      "datum": "2026-12-14"
-    },
-    {
-      "titel": "Entwurfsseite Runde 1",
-      "repo_pfad": "Apps/Preiswacht/entwuerfe/auswahl.html",
-      "zweig": "claude/preisalarme-leitbild",
-      "fassung": "1",
-      "datum": "2026-12-14"
-    },
-    {
-      "titel": "Logo-Entwürfe Lowtag (3, Platz 1 Kerbe)",
-      "fassung": "1",
-      "datum": "2026-12-14",
-      "repo_pfad": "Apps/Preiswacht/marke/logo/uebersicht.png",
-      "zweig": "claude/preisalarme-leitbild"
-    },
-    {
-      "titel": "Lückenliste aus 45 Videos (idealo, Keepa, Geizhals)",
-      "fassung": "1",
-      "datum": "2026-12-14",
-      "repo_pfad": "Apps/Preiswacht/LUECKEN_VIDEOS.md",
-      "zweig": "claude/preisalarme-leitbild"
-    }
-  ],
-  "leitbild_info": {
-    "apple_id_anmeldung": "ja (idealo-Konto mit Apple/Google/E-Mail)",
-    "icloud_abgleich": "ja (Merkzettel/Preiswecker über idealo-Konto)",
-    "webversion": "ja (idealo.de)",
-    "folge": "Soll 9: 2. Schritt Webversion + Apple-ID + iCloud-Abgleich"
+ "id": "preisalarme",
+ "name": "Preisalarme (App „Preiswacht“)",
+ "bereich_id": "apps",
+ "zustaendig": "Konto 2",
+ "leitbild": "idealo (Preiswecker, DE 4,7 / ca. 146.000 Bewertungen); Keepa für Preisverlauf",
+ "kurz": "Preisalarm für jeden Preis: Foto vom Preisschild, Shop-Link oder Hand-Eingabe; Wunschpreis-Mitteilung; Nachkauf-Wache (Geld zurück bei Preissenkung).",
+ "aktualisiert": "2026-12-14T23:30:00Z",
+ "von": "Preisalarme (Teil 3)",
+ "ampel": "gelb",
+ "fortschritt": 52,
+ "stand": "Entwürfe neu „leicht und modern“ (Klarwasser) und in die App eingebaut; Astra-Runde 2 und Prüflauf laufen.",
+ "stand_datum": "2026-12-14",
+ "naechstes": "Prüflauf abwarten, dann Runde 2 kompilieren; Astra-Antworten (Name, Stile) einarbeiten; TestFlight.",
+ "niels_muss": "",
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "idealo (DE) und Keepa (US/Amazon) bestimmt, LEITBILD.md §1",
+   "link": "",
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Store-Seiten ausgewertet, LEITBILD.md §2–3",
+   "link": "",
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Hilfe/Berichte (dealdoktor) gelesen, LEITBILD.md §2",
+   "link": "",
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md §4",
+   "link": "",
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Auftrag in docs/leitbild/videos/auftraege.md (Block Preiswacht)",
+   "link": ""
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md §5",
+   "link": "",
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md §2",
+   "link": "",
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Preiswacht/SOLL.md (P1–P7, Kein KI-Look, 4.3, Datenblatt)",
+   "link": "",
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "quiet · counter · rows · planThenMain · comparison · checklist · corners · stepper · panel (Recipe.swift)",
+   "link": "",
+   "stunden_ist": 1
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Preiswacht/entwuerfe (auswahl.html, bewertung.md, bewertung-blind.md)",
+   "link": ""
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Preiswacht/entwuerfe (auswahl.html, bewertung.md, bewertung-blind.md)",
+   "link": ""
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Preiswacht/entwuerfe (auswahl.html, bewertung.md, bewertung-blind.md)",
+   "link": ""
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "in Arbeit",
+   "datum": "",
+   "ergebnis": "Platz 1 (Claude + blinder Zweitbewerter) eingebaut 14.12. (Commit d0a6355f): Wache „Nächster Treffer“, Gekauft „Summe zuerst“ mit Knopf „Zurückholen“, Ich „Datenblatt zuerst“, Link-erkannt-Kasten, eigene Leisten-Symbole. Astra-Runde wartet auf OpenAI-Guthaben. Astra wieder verfügbar, Auftrag in der Warteschlange.",
+   "link": ""
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Preiswacht: project.yml, Recipe, Proxy-Rezept preiswacht.ts",
+   "link": "",
+   "stunden_ist": 1
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "RootView mit eigener Leiste, WatchListView",
+   "link": "",
+   "stunden_ist": 1
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "AddWatchView (Foto per KI, Link, Hand), WatchService, PriceFetcher",
+   "link": "",
+   "stunden_ist": 1
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "WatchDetailView (Preistreppe), BoughtView, ProfileView",
+   "link": "",
+   "stunden_ist": 1
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bezahlseite (3 Wachen gratis), KI-Zustimmung, Datenblatt",
+   "link": "",
+   "stunden_ist": 1
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Sprachen, check_strings grün",
+   "link": "",
+   "stunden_ist": 1
+  },
+  {
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Wartet auf Astra (OpenAI-Guthaben leer).",
+   "link": "",
+   "nr": 21
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün, Proxy-Test grün",
+   "link": "",
+   "stunden_ist": 1
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Erste Fassung grün (Lauf 49332429589). Platz-1-Fassung mit Lowtag im Lauf 49390307278.",
+   "link": ""
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "in Arbeit",
+   "datum": "",
+   "ergebnis": "STORE.md: 8 Sprachen mit Langbeschreibung (FR–PL ergänzt 14.12.); Bildschirmfotos nach Prüflauf.",
+   "link": ""
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
+  },
+  {
+   "nr": 30,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: AGB der Shops zum automatischen Preisabruf prüfen (Recht)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 31,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Datenblatt – Foto an KI, Preisabruf direkt beim Shop",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Preisangaben ohne Gewähr, keine Shop-Logos (Recht/Marken)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 33,
+   "phase": "Marke",
+   "titel": "Internationaler Name + Markenidee + Logo (Claude + Astra, bis 3 Runden; SOLL 19:40/19:50)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Name „Lowtag“ (Claude + blind Platz 1, Websuche: keine gleichnamige Marke/App; nah nur LOTAG US Kl. 9 Ladegeräte). Markenidee: Preisschild mit gelber Wunschpreis-Kerbe. 3 Logos, Platz 1 „Kerbe“ (blind 19/25) als App-Symbol eingesetzt, App sichtbar in Lowtag umbenannt. Astra-Runde + amtliche Markenrecherche offen. Astra Runde 1: PricePing (belegt, verworfen) / Prezilo; Runde 2 eingereiht.",
+   "link": "Apps/Preiswacht/marke/NAMEN.md",
+   "stunden": 4
+  },
+  {
+   "nr": 34,
+   "phase": "Hürden",
+   "titel": "Hürde: Astra-Läufe scheitern (OpenAI-Guthaben aufgebraucht) – betrifft Abstimmung, Gegenlesen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "OpenAI aufgeladen (Nachtrag 20:20); Astra-Aufträge entwurf-1 und name-1 in der Warteschlange.",
+   "link": "",
+   "stunden": 0
+  },
+  {
+   "nr": 35,
+   "phase": "Bau",
+   "titel": "Nachbesserung aus Videos/Bildschirm-Katalog (Auftrag 19:50/23:40)",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Top 5 + Profil gebaut (Commit 87585362), Prüflauf folgt; 4 Punkte später (mehrere Shops, lieferbar, Notiz, Shop-Hinweis).",
+   "link": "Apps/Preiswacht/LUECKEN_VIDEOS.md",
+   "stunden": 4
+  },
+  {
+   "nr": 36,
+   "titel": "Entwürfe Runde 2 leicht und modern (3 Stile, 24 Bildschirme, Astra Fassung 2), Platz 1 eingebaut",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Klarwasser eingebaut (Blind 8,0); Astra läuft",
+   "stunden": 1.5
   }
+ ],
+ "meilensteine": [
+  {
+   "titel": "Leitbild und Soll",
+   "datum": "2026-12-14",
+   "status": "erledigt"
+  },
+  {
+   "titel": "Erste Fassung gebaut (8 Sprachen)",
+   "datum": "2026-12-16",
+   "status": "in Arbeit",
+   "schaetzung": true
+  },
+  {
+   "titel": "Entwürfe + Astra-Abstimmung, Platz 1 eingebaut",
+   "datum": "2026-12-17",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Testversion auf TestFlight",
+   "datum": "2026-12-18",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Hürden erledigt (AGB, Datenblatt)",
+   "datum": "2027-01-08",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "datum": "2027-01-20",
+   "status": "offen",
+   "schaetzung": true
+  }
+ ],
+ "festlegungen": [
+  {
+   "datum": "2026-12-14",
+   "text": "Preisabfragen verlassen das Handy – Kernfunktion; AGB der Shops prüfen (Recht)."
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Teil 2: Platz 1 eingebaut, Store-Langbeschreibungen FR–PL ergänzt; Astra wegen leerem OpenAI-Guthaben blockiert."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Leitbild (idealo, Keepa) und Soll geschrieben; App heißt Preiswacht."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Erste Fassung gebaut, Prüflauf gestartet."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwürfe Runde 1 und blinde Bewertung; Astra angefragt."
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild",
+   "repo_pfad": "Apps/Preiswacht/LEITBILD.md",
+   "zweig": "claude/preisalarme-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Soll-Konzept",
+   "repo_pfad": "Apps/Preiswacht/SOLL.md",
+   "zweig": "claude/preisalarme-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "App-Quelltext erste Fassung",
+   "repo_pfad": "Apps/Preiswacht/Sources",
+   "zweig": "claude/preisalarme-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Datenschutz und Hilfe",
+   "repo_pfad": "docs/preiswacht/privacy.html",
+   "zweig": "claude/preisalarme-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwurfsseite Runde 1",
+   "repo_pfad": "Apps/Preiswacht/entwuerfe/auswahl.html",
+   "zweig": "claude/preisalarme-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Logo-Entwürfe Lowtag (3, Platz 1 Kerbe)",
+   "fassung": "1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Preiswacht/marke/logo/uebersicht.png",
+   "zweig": "claude/preisalarme-leitbild"
+  },
+  {
+   "titel": "Lückenliste aus 45 Videos (idealo, Keepa, Geizhals)",
+   "fassung": "1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Preiswacht/LUECKEN_VIDEOS.md",
+   "zweig": "claude/preisalarme-leitbild"
+  }
+ ],
+ "leitbild_info": {
+  "apple_id_anmeldung": "ja (idealo-Konto mit Apple/Google/E-Mail)",
+  "icloud_abgleich": "ja (Merkzettel/Preiswecker über idealo-Konto)",
+  "webversion": "ja (idealo.de)",
+  "folge": "Soll 9: 2. Schritt Webversion + Apple-ID + iCloud-Abgleich"
+ }
 }

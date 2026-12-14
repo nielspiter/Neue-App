@@ -1,0 +1,131 @@
+{
+ "id": "preisalarme-entwuerfe-v2",
+ "projekt": "preisalarme",
+ "art": "entscheidung",
+ "titel": "Lowtag: Grundstile und Bildschirme v2 (leicht & modern)",
+ "text": "Nach Ihren Vorgaben vom 14.12. (22:55 leicht und modern wie Cal AI, 23:00 kein Beige/Papier) sind alle Entwürfe neu: 3 Grundstile von Claude, 24 Bildschirme; Astra entwirft 3 eigene Stile und 12 Bildschirme und bewertet mit. Bis zur gemeinsamen Wahl ist „Klarwasser“ in der App eingebaut (Platz 1 Claude und Blindprüfung). Alte Entwürfe: Apps/Preiswacht/entwuerfe/alt/.",
+ "frage": "Zum Ansehen (vorab freigegeben): Passt die Richtung – Stil „Klarwasser“ mit den empfohlenen Bildschirmen?",
+ "optionen": [
+  "Ja, so weiter",
+  "Lieber „Mintkante“",
+  "Anders (bitte kurz beschreiben)"
+ ],
+ "empfehlung": 0,
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Preiswacht/entwuerfe/bewertung-v2.md",
+ "erstellt": "2026-12-14T23:30:00Z",
+ "zweig": "claude/preisalarme-leitbild",
+ "bildschirme": [
+  {
+   "titel": "Grundstile v2 (Startbildschirm)",
+   "varianten": [
+    {
+     "name": "Grundstil A „Klarwasser“",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/stil-klar-wache.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Reines Weiß, Lagunen-Türkis als einziger Akzent, Zitronengelb nur für die Kerbe (Ihr Wunschpreis). Große leichte Zahlen, Schrift Onest, Akzent #0898A8, Hintergrund #FFFFFF.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Grundstil B „Mintkante“",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/stil-minze-wache.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Kühles Hellgrau mit weißen, schwebenden Karten; Frischgrün für fallende Preise, Lila-Kerbe. Schrift Rethink Sans, Akzent #14B87A, Hintergrund #F5F7FA."
+    },
+    {
+     "name": "Grundstil C „Abendindigo“",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/stil-indigo-wache.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Weiß mit zartem Indigo, warmes Gelb als Kerbe, sehr weiche Formen. Schrift Hubot Sans, Akzent #5150E8. Blindprüfung: wirkt eher nach KI-Standard."
+    }
+   ]
+  },
+  {
+   "titel": "Wache (Start)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (idealo)",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/wache-M.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Suchfeld, Deals-Karussell, Merkzettel mit Bildern – nur zum Vergleich, wird nie gebaut.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Nächster Treffer",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/wache-V1.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Das Produkt am nächsten am Wunschpreis groß mit Preistreppe, die übrigen als leichte Zeilen.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Abstand zuerst",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/wache-V2.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Statt Preisen stehen die Euro bis zum Wunschpreis groß."
+    },
+    {
+     "name": "Pegel-Spalte",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/wache-V3.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Jedes Produkt schwebt auf seiner Höhe über der Kerbe."
+    }
+   ]
+  },
+  {
+   "titel": "Produkt-Detail",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (idealo)",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/detail-M.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Bild, Angebotsliste, Preisverlauf-Linie, Glocke.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Preis leicht + Treppe",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/detail-V1.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Preis groß und leicht, Preistreppe mit Kerben-Linie, Ø/Tief/Hoch.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Treppe zuerst",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/detail-V2.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Treppe füllt die obere Hälfte."
+    },
+    {
+     "name": "Messungen",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/detail-V3.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Liste der Messungen als Hauptelement."
+    }
+   ]
+  },
+  {
+   "titel": "Gekauft (Nachkauf-Wache)",
+   "varianten": [
+    {
+     "name": "Summe zuerst",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/gekauft-V1.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Zurückholbare Summe groß, darunter je Kauf eine Karte mit Frist.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Frist-Zeitstrahl",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/gekauft-V2.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Feiner Zeitstrahl vom Kauf bis Fristende."
+    },
+    {
+     "name": "Leise Liste",
+     "bild_repo": "Apps/Preiswacht/entwuerfe/bilder/gekauft-V3.png",
+     "zweig": "claude/preisalarme-leitbild",
+     "text": "Nur der Kauf mit Geld zurück bekommt Farbe."
+    }
+   ]
+  }
+ ]
+}
