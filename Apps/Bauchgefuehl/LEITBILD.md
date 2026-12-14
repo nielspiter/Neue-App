@@ -62,6 +62,97 @@ healthappinsider.com/en/parenting/nara-baby-app-review, everydayindustries.com/c
 onclarity.com/leaderboard/insight/naraorganics, milkdiary.com/compare/milk-diary-vs-nara-baby, momappreview.com/blog/nara-baby-review-2026,
 techcrunch.com (29.7.2025), vivibaby.app/alternatives/is-nara-baby-free.
 
-## 3. Pregnancy+ (Hauptleitbild für Menü und Schwangerschafts-Funktionen)
+## 3. Pregnancy+ / Schwangerschaft+ (Hauptleitbild für Menü und Schwangerschafts-Funktionen)
 
-(folgt, Recherche läuft)
+**Kennzahlen (belegt, Suchauszüge 14.12.2026):** US 4,8 / ca. 77.800 Bewertungen (apps.apple.com/us/app/id505864483), **DE 4,8 / ca. 44.800–45.500**
+(apps.apple.com/DE/app/id505864483); über 80 Mio. Downloads in über 20 Sprachen, in DE über 600.000 (Eigenangabe Philips). Anbieter Philips Digital UK.
+**Preise:** US Monat 3,99 $, 3 Monate 9,99 $, Jahr 29,99 $ (Store-Auszug; andere Quelle 34,99 $/Jahr); DE älterer Stand Jahr 39,99 €, Monat 4,99 €,
+Einmalkauf „Premium Schwangerschafts-Tools“ 3,99 €; AT Jahr 29,99 €. Werbe-Freischaltung abgeschafft mit 7.1.1 (Aug. 2025).
+**Gratis:** Wochen-Infos, Größenvergleich, 3D-Bilder, Tagesartikel, Tagebuch (Gewicht, Termine). **Premium:** Wehen-Timer, Tritte zählen, Kliniktasche,
+Geburtsplan, Kurse (philips.com/a-w/pregnancy-plus-app.html; Widerspruch bei Testseiten, die Wehen/Tritte als gratis nennen → vermutlich je Land/Fassung).
+
+### Menüleiste (teils belegt)
+- Belegt: Leiste unten mit getrennten Bereichen Übersicht, Inhalte, Werkzeuge (screensdesign-Auszug); Bildschirme „Today“ und „Profile“ (Hilfe-Seiten);
+  Abläufe „Today, Discover, Timeline, Weight Tracking“ (appllama.io); ein neu gestalteter Bildschirm „Tools“ (Nutzerbewertung).
+- **Vermutet (Video-Auswertung prüft):** Heute · Entdecken · Zeitleiste · Werkzeuge · Profil (5 Reiter).
+
+### Startseite „Heute“ (teils belegt)
+1. Oben die **Fortschrittskarte** mit „Termin ändern“ (belegt, Hilfe-Artikel „How do I change my due date“); Woche und Tage bis zum Termin (vermutet).
+2. **Größenvergleich der Woche** (Obst, Tiere, Süßes) beim Öffnen (belegt, motherandbaby.com).
+3. **3D-Bild des Babys** der Woche, drehbar (belegt, Forbes).
+4. **Tagesartikel**, kurz (belegt).
+5. Vermutet: Kacheln zu den Werkzeugen (Tritte, Wehen, Gewicht).
+
+### Kernabläufe Schritt für Schritt
+- **Woche ansehen:** Heute → Fortschrittskarte → Wochenseite Baby / Mutter (Tipps: 1). Zeitleiste: alle Wochen mit Meilensteinen (belegt, Google Play).
+- **Tritte zählen:** Werkzeuge → Tritte → Start → je Tritt ein Tipp auf das Fuß-Symbol → Stopp; nur in Echtzeit, kein Nachtragen (belegt; Hersteller: gewollt).
+  Tipps: 2 + Tritte + 1. Übliche Faustregel (nicht aus der App): 10 Bewegungen in bis zu 2 Stunden (Cleveland Clinic).
+- **Wehen-Timer:** Werkzeuge → Wehen → Start bei Beginn → Stopp bei Ende; Liste mit Dauer (belegt); Abstand und „wann in die Klinik“ (vermutet).
+  Tipps je Wehe: 2.
+- **Gewicht:** Werkzeuge/Tagebuch → Gewicht → Wert → Speichern; Kurve (belegt). Tipps: 3–4.
+- **Termine:** Tagebuch → Termin → Datum, Art, Notiz → Speichern (belegt). Tipps: ca. 5.
+- **Kliniktasche, Geburtsplan, To-dos:** Listen zum Abhaken, Geburtsplan zum Teilen (belegt, Forbes).
+- **Babynamen:** „Tausende“ Namen, Favoriten, teilbar (belegt, Google Play; Zahl offen).
+- **Bauchfotos „My Bump“:** Foto je Woche, Foto-Tagebuch (belegt).
+- **Termin berechnen:** Profil → Schwangerschaft → Termin-Rechner (belegt); Eingabe Termin oder letzte Periode (+280 Tage, vermutet); IVF offen
+  (Faustregel WebMD: Transfer Tag 3 → +263, Tag 5 → +261 Tage).
+- **Verlust:** eigene Auswahl „Verlust“, achtsamer Umgang (belegt, Consumer Reports „excellent“).
+
+### Bezahlseite
+Abo Monat/3 Monate/Jahr, dazu alter Einmalkauf; Werkzeuge hinter Premium, Inhalte gratis (belegt, Store/Philips). Kein Gratis-Test belegt.
+
+### Leitbild-Info (Projektseite)
+Konto über E-Mail oder anderen Anmeldeweg; ohne Konto bleiben Daten auf dem Gerät (alte FAQ philips.team-hp.com); Abgleich über Server (vermutet);
+keine Webversion, keine Apple Watch, Widget teilweise/fehlt; keine Gemeinschaft. Mozilla 2022 „sehr unheimlich“ (Datenweitergabe).
+
+### Bewertungen
+- **Gelobt:** 3D-Bilder; wöchentlicher Größenvergleich; kurze Tagesartikel; Kliniktasche/Geburtsplan/Termine; Wehen-Timer; ruhig, wenig Werbung;
+  achtsamer Umgang mit Verlust.
+- **Beklagt:** Kauf wird nicht erkannt/Wiederherstellen schlägt fehl; Premium nach Umbau verloren; viel gesperrter Inhalt; Abo-Überraschungen, Anmeldung,
+  Abstürze; Tritte nicht nachtragbar; unklare Datenweitergabe.
+- **Gewünscht:** echte Zwillings-Verfolgung; Neustart nach Verlust; Widget, Apple Watch.
+
+### Abgleich What to Expect / BabyCenter (belegt, Suchauszüge)
+What to Expect: fünf Reiter u. a. „Today“ und „Community“ (UX-Bericht 2023), großes Forum, Wochenartikel, Termin-Rechner, Tritte, Wehen-Timer,
+Wunschliste; Kritik: Werbung, viele Mitteilungen. BabyCenter: Reiter „Calendar“ (Tag für Tag), „Birth Clubs“, Werkzeuge Termin-Rechner, Geburtsplan,
+Wehen-Timer, Namen, Tritte, Countdown.
+
+Quellen Pregnancy+: apps.apple.com/us/app/pregnancy-tracker-app/id505864483, apps.apple.com/DE/app/id505864483, apps.apple.com/at/app/pregnancy/id505864483,
+prebabyapp.com/best-pregnancy-apps, partner.philips-digital.com, philips.de (Avent Academy, Pregnancy-App-Qualität), appllama.io/apps/505864483,
+philips.com/a-w/pregnancy-plus-app.html, pregnancy-help.philips-digital.com (Artikel 13847498964637, 13961875513629), motherandbaby.com (best pregnancy apps),
+forbes.com/health/womens-health/pregnancy/best-pregnancy-apps, play.google.com (com.hp.pregnancy.lite), philips-digital.com/pregnancy-new,
+philips.team-hp.com/pregnancy/pregnancy-app-faqs, mozillafoundation.org/de/privacynotincluded/pregnancy, qz.com (Consumer Reports), appvulture.com,
+go-go-gaia.com, designerdigital.uk, pregnancyapp.com, webmd.com/women/estimate-due-date. Alle Abruf 14.12.2026 als Suchauszug.
+
+## 4. Funktionsliste (Aufgabe 7) und Übernahme
+
+| Nr. | Funktion | Leitbild (Quelle) | Übernahme |
+| --- | --- | --- | --- |
+| F1 | Fortschrittskarte: SSW + Tag, Drittel, Tage bis zum Termin | Pregnancy+ (Hilfe) | ja |
+| F2 | Größenvergleich der Woche (eigene Gegenstände, eigene Zeichnungen) | Pregnancy+ | ja, eigene Bilder/Symbole |
+| F3 | Wochenseite Baby / Mutter mit kurzem Text | Pregnancy+ | ja, eigene Texte (40 Wochen) |
+| F4 | 3D-Modell | Pregnancy+ | nein (Erstfassung): eigene schlichte Zeichnung statt 3D |
+| F5 | Tagesartikel | Pregnancy+ | teilweise: ein „Tipp des Tages“ je Woche |
+| F6 | Zeitleiste aller Wochen mit Meilensteinen | Pregnancy+ | ja |
+| F7 | Tritte zählen (Echtzeit) | Pregnancy+ (Premium) | ja, gratis |
+| F8 | Wehen-Timer mit Dauer und Abstand | Pregnancy+ (Premium) | ja, mit „Klinik anrufen“-Hinweis nach Faustregel 5-1-1, ohne Diagnose |
+| F9 | Gewicht mit Kurve | Pregnancy+, Nara | ja, ohne Bewertung des Körpers |
+| F10 | Blutdruck, Blutzucker | Nara | ja (einfaches Eintragen, keine Bewertung) |
+| F11 | Beschwerden und Stimmung | Nara | ja |
+| F12 | Termine (Vorsorge) mit Erinnerung | Pregnancy+, Nara | ja, mit deutschen Vorsorge-Vorschlägen |
+| F13 | Kliniktasche, To-dos, Geburtsplan | Pregnancy+ (Premium) | ja (Plus) |
+| F14 | Babynamen mit Favoriten | Pregnancy+ | ja (kleine eigene Liste, Erstfassung) |
+| F15 | Bauchfotos je Woche | Pregnancy+ | ja, Fotos bleiben auf dem iPhone |
+| F16 | Termin-Rechner (Termin, letzte Periode, IVF) | Pregnancy+ | ja |
+| F17 | Verlust achtsam | Pregnancy+ | ja (Profil → „Schwangerschaft beenden“, ruhiger Text, Daten löschen) |
+| F18 | Partner/Familie teilen | Pregnancy+, Nara | nein (Daten verlassen sonst das Handy); später nur iCloud der Nutzerin |
+| F19 | Gemeinschaft/Forum | What to Expect, BabyCenter | nein |
+| F20 | Baby-Tracking nach der Geburt | Nara | nein (Erstfassung), später möglich |
+| F21 | Export CSV/PDF | Nara | ja: Bericht für Hebamme/Ärztin (PDF) |
+| F22 | Widgets, Apple Watch | Nara | später |
+| **E1** | **Essens-Prüfung per Foto (Ampel je Zutat)** | eigener Nutzen (vorhandene App) | ja, bleibt Herzstück |
+| **E2** | **Lebensmittel-Liste ohne Internet, Koffein-Zähler, Folsäure/Jod abhaken** | eigener Nutzen | ja |
+
+## 5. Was daraus folgt (Kurzfassung für das Soll)
+Menü wie Pregnancy+ (Heute · Woche/Zeitleiste · Werkzeuge · Profil) mit unserem großen Knopf für die Essens-Prüfung; Werkzeuge wie Nara schnell
+eintragbar; ehrlicher Preis mit Einmalkauf-Gedanken (Nara, PregnancyPlate) – bis der Kern Einmalkauf kann: Jahr und Monat. Alles ohne Konto.

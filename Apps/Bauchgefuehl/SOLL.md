@@ -1,3 +1,81 @@
+# Soll-Konzept: Bauchgefühl – Schwangerschaft Woche für Woche (Projekt „schwangerschaft“)
+
+Stand 14.12.2026 · Grundlage `LEITBILD.md` (Hauptleitbild Pregnancy+/Schwangerschaft+, dazu Nara; Abgleich What to Expect, BabyCenter) ·
+Verfahren `docs/LEITBILD_VERFAHREN.md` Schritt 3: Funktionen und Menüführung wie das Leitbild, eigenes Aussehen, eigene Texte.
+Das bisherige Soll der Essens-Prüfung (Fassung 3.0, Freigabetest, Sperrfehler) gilt unverändert weiter und steht unten ab „Bisheriges Soll“.
+
+## 1. Anspruch
+Eine Schwangere sieht jeden Tag in einem Blick, in welcher Woche sie ist, wie groß das Baby gerade ist und was diese Woche wichtig ist; sie zählt
+Tritte und Wehen, trägt Gewicht, Blutdruck, Beschwerden und Vorsorge-Termine in wenigen Tipps ein – **ohne Konto, ohne Werbung, alles auf dem
+iPhone** – und kann bei jedem Essen per Foto prüfen, ob es in der Schwangerschaft passt (eigener Nutzen, kein Leitbild hat das).
+Kein Medizinprodukt: keine Diagnose, keine Aussagen über die Gesundheit des Kindes.
+
+## 2. Bedarfsblatt
+- Wer: Schwangere in DACH und Europa (8 Sprachen), vor allem erstes Kind; Partner lesen mit (am selben iPhone, kein Teilen über das Netz).
+- Schmerz bei den Leitbildern: Konto-Pflicht und Datenweitergabe (Mozilla „sehr unheimlich“), Werbung und gesperrte Inhalte, plötzliche
+  Bezahlschranke (Nara seit 10/2026), Kauf wird nicht erkannt, Tritte nicht nachtragbar.
+- Zahlt für: unbegrenzte Essens-Prüfung, Bericht für Hebamme/Ärztin (PDF), Kliniktasche + Geburtsplan, Bauchfoto-Album, Namensliste.
+  **Gratis bleibt:** Woche, Größe, Zeitleiste, Tritte, Wehen-Timer, Gewicht/Blutdruck/Beschwerden, Termine, Lebensmittel-Liste, Koffein, 3 Prüfungen.
+
+## 3. Abgrenzung zur Geschwister-App Zyklusbuch (Apple 4.3)
+Zyklusbuch endet beim positiven Test; Bauchgefühl beginnt dort (Wochen, Termine, Baby-Entwicklung, Geburt). Keine Zyklus-Vorausschau hier, keine
+Schwangerschaft dort. Andere Leitbilder (Flo / Pregnancy+), andere Aufbau-Variante (dock statt floating), andere Farbwelt, eigener Foto-Nutzen.
+
+## 4. Menü (wie Leitbild: Heute · Zeitleiste · Werkzeuge · Profil, eigene Namen)
+**Heute · Woche · [Essen prüfen] · Werkzeuge · Ich** (Kern-Leiste `.dock` mit großem Mittelknopf für die Foto-Prüfung).
+- **Heute:** Fortschrittskarte (SSW 23+4, Drittel, „noch 116 Tage“, Fortschrittsring, „Termin ändern“) → Größenvergleich der Woche (eigene Symbole,
+  Länge und Gewicht als Richtwert) → „Diese Woche“: Baby / Du (je 2–3 Sätze) → Tipp des Tages → Schnell-Kacheln (Tritte, Wehen, Gewicht, Termin) →
+  Koffein heute und Folsäure/Jod abhaken → letzte Prüfungen.
+- **Woche:** Zeitleiste 4–42 mit Meilensteinen und Vorsorge-Hinweisen; Wochenseite Baby / Du / Tipp, blätterbar.
+- **Werkzeuge** (Kacheln, wie Leitbild „Tools“): Tritte zählen · Wehen-Timer · Gewicht · Blutdruck & Zucker · Beschwerden · Termine · Kliniktasche ·
+  Geburtsplan · Namen · Bauchfotos · Lebensmittel-Liste · Prüf-Verlauf · Bericht (PDF).
+- **Ich:** Termin/Rechner, Ernährungsform, Toxoplasmose, Erinnerungen, **Sprache** (Wie das iPhone + 8), Abo, Daten exportieren/löschen,
+  „Schwangerschaft beenden“ (achtsam, auch bei Verlust), Hinweise, Datenschutz.
+
+## 5. Kernabläufe (Tipps wie Leitbild oder weniger)
+- **Tritte:** Kachel → großer Knopf „Tritt“ (Zeit läuft ab dem ersten Tipp) → „Fertig“. Tipps 1 + n + 1. Anders als das Leitbild: nachtragen möglich
+  (Beschwerde). Hinweis ohne Diagnose: „Weniger Bewegungen als sonst? Ruf deine Hebamme oder die Klinik an.“
+- **Wehen:** Kachel → „Wehe beginnt“ / „Wehe endet“ (ein Knopf, 2 Tipps je Wehe); Liste mit Dauer und Abstand, Mittel der letzten Stunde.
+  Faustregel-Hinweis (Abstand ≤ 5 Min, Dauer ≥ 1 Min, seit ≥ 1 Std.): „Jetzt Klinik oder Hebamme anrufen“ – als Faustregel, nie als Diagnose.
+  Immer sichtbar: „Bei Blutung, Fruchtwasser oder Sorge sofort anrufen.“
+- **Gewicht / Blutdruck & Zucker:** Kachel → Zahl → Speichern (3 Tipps); Kurve; keine Bewertung von Körper oder Gewicht, keine Zielwerte.
+- **Beschwerden:** Chips (Übelkeit, Sodbrennen, Rücken, Müdigkeit, Wassereinlagerung, Stimmung …) → Speichern (1 + n + 1).
+- **Termine:** + → Art (Vorschläge: Vorsorge, Ultraschall, Zuckertest, Hebamme, Geburtsvorbereitung) → Datum → Speichern; Erinnerung am Vortag.
+- **Essen prüfen:** unverändert (Kamera → Ampel je Zutat → Gelb-Frage → speichern).
+
+## 6. Vorsprung
+1. Kein Konto, keine Werbung, Gesundheitsdaten nur auf dem iPhone. 2. Essens-Prüfung per Foto mit deutscher Quelle. 3. Wehen- und Tritte-Werkzeug
+gratis, Tritte nachtragbar. 4. Ehrlicher Preis, kein Wochenabo, Kauf bleibt erhalten (Wiederherstellen sichtbar). 5. Bericht für die Hebamme.
+6. Achtsamer Abschluss bei Verlust (Leitbild-Stärke, Nutzerwunsch Neustart).
+
+## 7. Vermeiden
+3D-Modelle, Bilder, Obst-Grafiken, Texte und Farben der Leitbilder; Gemeinschaft; Teilen über Server; Wochenabo; Aussagen über Gesundheit des
+Kindes oder „normal/nicht normal“; Gewichtsziele.
+
+## 8. Datenblatt (Ergänzung)
+Termin, Wochen, Tritte, Wehen, Gewicht, Blutdruck, Zucker, Beschwerden, Termine, Listen, Namen, Bauchfotos: nur auf dem iPhone (SwiftData /
+App-Ordner). Zur Auswertung geht wie bisher nur die Essens-Prüfung (`APP.md`, Datenblatt). Bericht verlässt das Gerät nur, wenn die Nutzerin teilt.
+
+## 9. Preis (vorläufig, wie APP.md)
+Jahr 29,99 € (7 Tage gratis), Monat 5,99 €; Umfeld: Pregnancy+ DE 39,99 €/Jahr bzw. 4,99 €/Monat (älterer Stand), Nara 9,99 $/Monat oder 99,99 $ einmalig.
+Einmalkauf „für die ganze Schwangerschaft“ bleibt Wunsch an den Kern.
+
+## 10. Aufbau-Variante
+Zeile „Bauchgefühl“ in `docs/VARIANTEN.md` bleibt (dock · bar · tiles · mittig · … · outlined · rounded, gradient · tinted · rounded, semibold),
+**geändert nur der Einstieg:** `.planThenMain` statt `.straightToScan` (Startseite ist jetzt „Heute“, nicht die Kamera). Bitte Steuerung: Zeile nachziehen.
+
+## 11. Sprachen
+Erste Fassung DE, EN, FR, ES, IT, PT, NL, PL; Auswahl in Ich → Sprache, sofort wirksam (SOLL.md Nachträge 04:30/04:40). Kern-Bildschirme zeigen bis
+zur Kern-Übersetzung die iPhone-Sprache (de/en).
+
+## 12. Freigabetest (Ergänzung)
+Eine Person ohne Erklärung findet in unter 1 Minute Woche und Tage bis zum Termin, zählt 3 Tritte, misst 2 Wehen und trägt ein Gewicht ein –
+jeweils mit höchstens den Tipps aus Abschnitt 5. Kein Text behauptet „normal“, „gesund“ oder „sicher“.
+
+---
+
+# Bisheriges Soll (Essens-Prüfung, gilt weiter)
+
 # Soll-Konzept: Bauchgefühl
 
 Stand: 2026-11-28 · Code-Stand 10bacfb · Messlatte-Fassung: 3.0 · Punktzahl: **nicht nach Fassung 3.0 bewertet, gibt nichts frei** (zuletzt 46 von 100 vorläufig nach 2.2 (ohne Belegfotos nach 2.1; mit Belegfotos 61, siehe Abschnitt 11; Grundniveau 70 nicht erreicht, 6 Sperrpunkte nicht voll erfüllt). Erlebnis-Zahl: vergibt der unabhängige Prüfer)
