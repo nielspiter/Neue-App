@@ -111,3 +111,9 @@ Vorschlag siehe `APP.md` („Aufbau“); Abstand zu jeder vergebenen Zeile minde
 - Eigene Elemente: Raumfoto mit nummerierten Stellen = Schrittliste; Maßkette für Fortschritt und Budget; Materialtafeln statt Stilbilder; Farbkarte mit Namen; Raumbuch; Bauzeitenplan; Datenblatt „Was Ihr Foto verlässt“.
 - Je Bildschirm ein eigenes Hauptelement (gegen „gleiche Schablone“); Etiketten mind. 12 pt.
 - Prüfung: blinder Zweitbewerter 14.12. „eher Agentur“; Astra-Runde läuft (`entwuerfe/abstimmung.md`).
+
+## Marke und Gestaltung (SOLL.md Nachtrag 19:50)
+1. Internationaler Name für alle Länder (≤ 12 Zeichen, sprechbar in DE/EN/FR/ES/IT/PT/NL/PL, Marke EU/USA frei, App-Store-Name frei); Untertitel je Sprache übersetzt. „Wohnidee“ fällt durch → Name-Abstimmung Claude + Astra (`marke/namen.md`).
+2. 8 Sprachen und Sprachumschalter im Profil (vorhanden).
+3. Reihenfolge: Name → Markenidee → Logo → Grundstile → Bildschirme; der Grundstil „Grundriss“ wird nach der Namenswahl gegen Name und Markenidee geprüft (Zusatzkriterium „passt zu Name und Markenidee“).
+4. Jede Stufe: Claude und Astra unabhängig, blind gemeinsam bewertet, bis 3 Runden, dann übernommen; alle Vorschläge bleiben in `marke/`.
