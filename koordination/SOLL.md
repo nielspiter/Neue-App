@@ -538,3 +538,18 @@ anzeigst … organisiere die Arbeit so, dass die Projekte sich selbst vervollst�
 Ursache der falschen Zahl (28 %): Seit 05:00 schreiben die Chats ihren Stand als Dateien, die Übertragung auf die Seite lief nicht. Behoben 15:05 (61 %, 814 von 1.324 Std.).
 Dauerhaft: stündlicher Abgleich durch die Steuerung (Wecker „0 Projektsteuerung › Projektseite abgleichen“), stündliche Wecker je App-Chat; jeder Chat schreibt
 nach JEDER Aufgabe seine Datei koordination/projektseite/projekte/<id>.json, legt fehlende Aufgaben bis zur Veröffentlichung selbst an und arbeitet sie mit Annahmen ab.
+
+## Nachtrag 14.12.2026 ca. 15:40 Wien: Marktführer-Variante sichtbar, ≥ 3 Alternativen, 5 Grundstile, kein „Claude-Einheitslook“ (Inhaber, bindend, alle Apps)
+Inhaber: „Ich sehe … immer noch nicht, welche Ansicht pro Bildschirm diejenige ist, die von dem Marktführer mehr oder weniger übernommen wurde. Das wurde ignoriert
+bisher … ich brauche noch mindestens 3 Alternativen pro Bildschirm … ich will nicht, dass alle Apps aussehen, als wenn die von Claude erstellt werden … für jede App
+… den generellen Stil … mindestens 5 Varianten … sobald ich den Stil aussuche, … dass die anderen Bildschirme sich entsprechend anpassen.“
+Pflichtformat jeder Entwurfs-Frage (koordination/projektseite/fragen/<app>-entwuerfe.json) – ersetzt alte Fragen mit Bildern:
+- `stile`: mindestens 5 Grundstile `{name, text (warum passend), vars:{--bg,--fg,--mute,--ac,--ac2,--card,--line,--radius,--font,--font-head …}, fonts (optional <link> Google Fonts), marke:"empfehlung"|""}`.
+  Verboten als Grundmuster: cremefarbener/erdiger Hintergrund mit Serifen-Titel und Grün/Rost/Petrol-Akzent, abgerundete weiße Karten mit weichem Schatten – das ist der
+  bisherige Einheitslook. Je App 5 klar verschiedene Welten (z. B. kräftig-bunt, kühl-technisch, dunkel-edel, verspielt-rund, grafisch-flach/brutalistisch, hell-minimal),
+  jede mit eigener Schriftwahl und Formensprache, begründet aus Zielgruppe und Einsatz.
+- `bildschirme`: je Bildschirm 5 Varianten `{name, text, html, marke}`: genau 1 × `marke:"marktfuehrer"` = „So macht es der Marktführer“ (Aufbau, Anordnung, Inhalte des
+  Branchenführers möglichst genau nachgezeichnet, nur zum Vergleich), 4 eigene Alternativen mit eigenem Aufbau, davon genau 1 × `marke:"empfehlung"`.
+  `html` = statischer Handy-Bildschirm (ca. 390×844, kein Script, max. ca. 8 KB), der Farben/Schriften/Radien NUR über die CSS-Variablen der `stile` nutzt –
+  dann färbt die Projektseite alle Bildschirme beim Stilwechsel sofort um. Keine Bilder von außen, keine fremden Logos.
+- `optionen` mit Vorauswahl (`empfehlung`). Gebaut wird bis zur Antwort mit Empfehlungs-Stil und Empfehlungs-Varianten.
