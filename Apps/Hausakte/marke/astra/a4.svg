@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024"
+     viewBox="0 0 1024 1024"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Registratur – Die herausgezogene Akte</title>
+  <desc id="desc">
+    Drei abstrahierte Ordnerrücken mit Griffloch.
+    Der mittlere rote Rücken ist herausgezogen.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#222C34"/>
+
+  <path fill="#A3B1BA"
+        d="M152 274
+           H352
+           V844
+           H152
+           Z"/>
+
+  <path fill="#E34B35"
+        d="M412 148
+           H560
+           L612 200
+           V844
+           H412
+           Z"/>
+
+  <path fill="#F5F3ED"
+        d="M672 274
+           H872
+           V844
+           H672
+           Z"/>
+
+  <g fill="#222C34">
+    <circle cx="252" cy="714" r="49"/>
+    <circle cx="512" cy="714" r="49"/>
+    <circle cx="772" cy="714" r="49"/>
+  </g>
+
+  <path fill="#222C34"
+        d="M196 354
+           H308
+           V398
+           H196
+           Z
+
+           M456 246
+           H568
+           V290
+           H456
+           Z
+
+           M716 354
+           H828
+           V398
+           H716
+           Z"/>
+</svg>

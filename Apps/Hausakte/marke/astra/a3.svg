@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024"
+     viewBox="0 0 1024 1024"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Docordo – Fristen-D</title>
+  <desc id="desc">
+    Weißes D auf zinnoberrotem Grund.
+    Sein kreisförmiger Innenraum ist zugleich eine Uhr.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#CF412F"/>
+
+  <path fill="#FAF7F0" fill-rule="evenodd"
+        d="M204 180
+           H514
+           A332 332 0 0 1 514 844
+           H204
+           Z
+
+           M716 512
+           A202 202 0 1 1 312 512
+           A202 202 0 1 1 716 512
+           Z"/>
+
+  <path d="M514 382
+           V512
+           L616 574"
+        fill="none"
+        stroke="#FAF7F0"
+        stroke-width="56"
+        stroke-linecap="square"
+        stroke-linejoin="miter"/>
+</svg>

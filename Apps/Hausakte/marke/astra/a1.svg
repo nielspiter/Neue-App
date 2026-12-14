@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024"
+     viewBox="0 0 1024 1024"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Folenda – Register-F</title>
+  <desc id="desc">
+    Papierweißes F als Ordnerrücken mit Griffloch
+    und einem zinnoberroten Registerreiter auf Graphit.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#222C34"/>
+
+  <path fill="#F5F3ED"
+        d="M252 184
+           H612
+           V352
+           H444
+           V436
+           H712
+           V596
+           H444
+           V840
+           H252
+           Z"/>
+
+  <path fill="#E34B35"
+        d="M648 184
+           H788
+           L852 248
+           V352
+           H648
+           Z"/>
+
+  <circle cx="348" cy="716" r="50" fill="#222C34"/>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024"
+     viewBox="0 0 1024 1024"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Tabento – Drei Fächer</title>
+  <desc id="desc">
+    Drei geometrische Ablagefächer mit Griffaussparungen.
+    Die Zwischenräume bilden ein großes T.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#F5F3ED"/>
+
+  <path fill="#E34B35"
+        d="M160 168
+           H400
+           L440 224
+           H584
+           L624 168
+           H864
+           V392
+           H160
+           Z"/>
+
+  <path fill="#26343D"
+        d="M160 464
+           H252
+           L284 508
+           H352
+           L384 464
+           H476
+           V856
+           H160
+           Z"/>
+
+  <path fill="#26343D"
+        d="M548 464
+           H640
+           L672 508
+           H740
+           L772 464
+           H864
+           V856
+           H548
+           Z"/>
+</svg>
