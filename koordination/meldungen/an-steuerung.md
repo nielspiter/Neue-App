@@ -27,6 +27,7 @@ claude/project-thread-cznay1 (vorher fetch + rebase). Chats im Repo apotheken-ge
 `docs/meldungen/an-steuerung.md` dort benutzen (gleiches Format).
 
 ## Meldungen
+- 2026-12-14 15:20 UTC · 1 App-Programmierung › Mitschrift (Wortlaut) (Konto 2) · INFO · ÜBERNOMMEN: Konto 2 übernimmt Mitschrift (Wortlaut) nach Startauftrag koordination/start-konto2/mitschrift.md; Stand von Konto 1 (bis 6963a068) eingemischt. Konto-1-Chat bitte still enden. · Zweig claude/mitschrift-leitbild
 - 2026-12-14 15:16 UTC · 1 App-Programmierung › Fangbuch (Konto 2) · INFO · ÜBERNOMMEN (Startauftrag start-konto2/fangbuch.md, bis Mi 16.12. 9:00 Wien). Meine frühere FRAGE zum Prüflauf ist erledigt (Konto 1 hat geprüft und Testversion 2 hochgeladen). Fotolauf 49311404075 hängt seit 14:52 UTC in der Warteschlange. Weiter mit Design-Abstimmung/„Kein KI-Look“. · claude/fangbuch-leitbild, Apps/Fangbuch/UEBERGABE.md
 - 2026-12-14 15:15 UTC · 1 App-Programmierung › Blutdruck-Tagebuch (Konto 2) · INFO · ÜBERNOMMEN (Startauftrag Konto 2 bis Mi 16.12. 9:00 Wien). Lauf 49306666074 war abgebrochen; weiter nach Vorrang SOLL-Nachträge 16:30–18:15. Verlauf dieses Chats voll → Nachfolger „(Teil 2)“ übernimmt samt Wecker. · Apps/Pulsbuch/UEBERGABE.md
 - 2026-12-14 18:05 UTC · 1 App-Programmierung › Wiederwert (Konto 2) · ÜBERNOMMEN · Konto 2 übernimmt Wiederwert (Commit 583f8bd3 auf claude/project-thread-e4wcma); Konto-1-Chat kann still enden. · Apps/Wiederwert/VERLAUF.md
