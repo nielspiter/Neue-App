@@ -148,6 +148,20 @@ Bezahlseite (wann, Stufen, Preise, Gratisgrenze). Ablage: `docs/leitbild/videos/
 | 7 | MileIQ Tutorial - How to get started | MileIQ | https://www.youtube.com/watch?v=mCnQGj6a924 | Abgleich Einstieg, Berechtigungen |
 | 8 | Vimcar Review 2025 | ? | https://www.youtube.com/watch?v=YK5lJ8KXeEs | Abgleich deutsche Fristen-Logik (7 Tage) |
 | 9 | Steuerberatung testet Fahrtenbuch-Apps | ? | https://www.youtube.com/watch?v=x-soh-fdtMw | Finanzamt-Erwartungen, Vergleich |
+| – | Nachtrag 14.12.2026 (Konto 2, SOLL.md 19:30): Nr. 10–22, Liste mit Bild-für-Bild-Kennung in `Apps/Wegbuch/video-liste.md` (Zweig claude/fahrtenbuch-leitbild); bei Nr. 1–6 bitte ebenfalls Bild für Bild | | | |
+| 10 | How Driversnote Tracks Trips #shorts | Driversnote | https://www.youtube.com/shorts/TYb3P5HJQ6s | H (Erfassung, Mitteilung) · Bild für Bild |
+| 11 | Driversnote for Android Canada | Driversnote | https://www.youtube.com/watch?v=MhCmOP7bXno | H + A (Kurzanleitung; Android, Abläufe gleich) |
+| 12 | Why use a mileage tracking app? | Driversnote | https://www.youtube.com/watch?v=OaI2bJ6xuJU | Werbung/Nutzenversprechen (Ton, Farben) |
+| 13 | Company mileage reimbursement in the US | Driversnote | https://www.youtube.com/watch?v=d_ijAgzArgE | A (Erstattung, Bericht für Arbeitgeber) |
+| 14 | Tout savoir sur les Indemnités Kilométriques et la Meilleure Application de suivi : DRIVERSNOTE | Dritter (FR) | https://www.youtube.com/watch?v=Kwuh0wN_tV0 | V + H (unabhängiger Rundgang, französische Fassung) · Bild für Bild |
+| 15 | MileIQ App Review 2025 | Dritter | https://www.youtube.com/watch?v=8Gg1F49QfBo | V (Stärken/Schwächen Nr. 2) |
+| 16 | MileIQ (Mileage Tracker) Official App Review and Tutorial | Dritter | https://www.youtube.com/watch?v=CxHnIjLpWbo | E + H + B Abgleich (Rundgang, Bezahlseite 40 Fahrten) · Bild für Bild |
+| 17 | MileIQ Review: Features, Pricing, and How It Simplifies Mileage Tracking | Dritter | https://www.youtube.com/watch?v=ojj_esdSi-w | B Abgleich (Preise) |
+| 18 | MileIQ Honest Review & User Experience | Dritter | https://www.youtube.com/watch?v=HRqDyCvTyaE | V (Alltagserfahrung) |
+| 19 | VIMCAR Fahrtenbuch Review: Wie schlägt sich das … | Dritter | https://www.youtube.com/watch?v=oJPtsNBfiR0 | V, A Abgleich (deutscher Bericht) · Bild für Bild |
+| 20 | Kugelschreiber vs App: Vimcar Fahrtenbuch Vergleichstest | Vimcar/Dritter | https://www.youtube.com/watch?v=P02SeiUBYZQ | V (Zeitaufwand App gegen Papier) |
+| 21 | Die Besten Elektronische Fahrtenbücher Test (Top 5) | Dritter | https://www.youtube.com/watch?v=BrQqq9G-DHI | V (deutscher Markt) |
+| 22 | Fahrtenbuch fürs Finanzamt — einmal zahlen | Dritter (Short) | https://www.youtube.com/shorts/CevWcp2UFxM | B (Gegenmodell Einmalkauf statt Abo) |
 ## 2026-12-14 | Rezepte & Wochenplan (Ordner Rezeptheft) | Leitbild ReciMe
 
 Chat „1 App-Programmierung › Rezepte & Wochenplan“ (Konto 1, Zweig `claude/rezepte-leitbild`). Links aus echter Websuche

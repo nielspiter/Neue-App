@@ -160,14 +160,17 @@
    "phase": "Leitbild",
    "titel": "Recherche Videos (Mindestumfang 15, Hauptabläufe Bild für Bild)",
    "status": "laeuft",
-   "stunden": 2
+   "stunden": 2,
+   "ergebnis": "22 Videos (12 Bild für Bild) an den Video-Chat; Auswertung steht aus"
   },
   {
    "nr": "R2",
    "phase": "Leitbild",
    "titel": "Recherche Internet (App-Store DE/US, Hilfeartikel, ≥ 40 Bewertungen, Tests/Foren, Links)",
-   "status": "laeuft",
-   "stunden": 3
+   "status": "erledigt",
+   "stunden": 3,
+   "datum": "2026-12-14",
+   "ergebnis": "48 Quellen, 46 Bewertungen (31 Klagen), 62 Hilfeartikel, 11 Tests/Foren, 40 Funktionen verglichen (Apps/Wegbuch/RECHERCHE.md); App Store/Hilfeseiten direkt gesperrt, nur Suchauszüge"
   },
   {
    "nr": 7,
@@ -777,7 +780,7 @@
   "Apps/Wegbuch/ANNAHMEN.md",
   "koordination/entscheidungen/fahrtenbuch.md"
  ],
- "aktualisiert": "2026-12-14T16:35:26Z",
+ "aktualisiert": "2026-12-14T16:36:34Z",
  "von": "1 App-Programmierung › Fahrtenbuch (Konto 2)",
  "ergebnisse": [
   {
