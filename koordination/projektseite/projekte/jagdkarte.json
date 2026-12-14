@@ -20,7 +20,7 @@
  "stand": "Erste Fassung in 8 Sprachen, Farbwelt „Drückjagd-Signal“ (Empfehlung), Abschuss bearbeiten, Sicherung einlesen. Neue Entwurfs-Frage (5 Stile) liegt bei Ihnen. Dritter Bau läuft; für TestFlight fehlt der App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Wind-Vorhersage und geprüfte Jagdzeiten fehlen noch.",
- "naechstes": "Weiter Aufgabe 40 (Karte, Abschuss, Strecke, Ansitz, Ich nach Platz 1); Astra-Entwürfe kommen im übernächsten Gegenlesen-Lauf.",
+ "naechstes": "App-Symbol für VentoMap (Claude-Entwürfe, gemeinsame Wahl mit Astra); Astra-Bildschirm-Entwürfe abholen; Bau Aufgabe 40 weiter.",
  "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung in der Frage).",
  "meilensteine": [
   {
@@ -527,19 +527,20 @@
    "nr": 41,
    "phase": "Marke",
    "titel": "Internationaler Name (SOLL 19:40/19:50): Claude + Astra je ≥ 8 Vorschläge, Prüfung, Abstimmung; Ergebnis marke/NAME.md",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "„Jagd-Karte“ fällt durch (deutsch). Claude-Vorschläge: Revira (Empfehlung), Ventora, Silvo, Pirsa, Duskmap, Stando, Venato, Windeck. Astra-Teil wartet auf OpenAI-Guthaben.",
+   "ergebnis": "Name „VentoMap“ (Claude + Astra einig in Runde 2; Markenidee: Revierkarte, die auf einen Blick zeigt, welcher Sitz heute zum Wind passt). Markenprüfung vor Veröffentlichung offen (HUERDEN).",
    "link": "Apps/JagdKarte/marke/NAME.md",
-   "stunden": 3
+   "stunden": 3,
+   "stunden_ist": 1.5
   },
   {
    "nr": 42,
    "phase": "Marke",
    "titel": "Markenidee und App-Symbol aus dem Namen (Claude + Astra, je ≥ 3 SVG, Probebild Startbildschirm); Grundstil daran prüfen",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Astra: 3 Symbole (Windmarke, Gefaltetes V, Windpunkt) liegen vor; Claude-Symbole folgen, dann gemeinsame Wahl.",
    "link": "",
    "stunden": 4
   }
@@ -617,6 +618,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Neuer internationaler Name: „VentoMap“ (Claude und Astra einig). Markenprüfung vor Veröffentlichung."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Ansitz-Bildschirm nach Platz 1 umgebaut (Wind und Büchsenlicht groß, Sitz-Ampel)."
   },
   {
@@ -660,6 +665,6 @@
    "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
   }
  ],
- "aktualisiert": "2026-12-14T21:15:00Z",
+ "aktualisiert": "2026-12-14T21:45:00Z",
  "von": "1 App-Programmierung › Jagd-Karte (Konto 2)"
 }
