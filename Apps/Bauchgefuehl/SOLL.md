@@ -396,3 +396,14 @@ gelaufen ist und die Fotos die Punkte bestätigen, gilt die Rechnung darunter (F
 - Internationaler Name **Mamora** (8 Sprachen gleich, 6 Zeichen), Untertitel im App Store je Sprache übersetzt. Herleitung und alle Vorschläge: `marke/README.md`.
 - Markenidee: persönliches Vorsorgeheft für 40 Wochen, ruhig, genau, warm. Logo: Stempel-Oval mit „M“. Grundstil „Mutterpass“ ist aus derselben Idee abgeleitet.
 - 8 Sprachen und Sprachumschalter (Ich → Sprache) sind vorhanden. Marken- und App-Store-Prüfung vor der Veröffentlichung (koordination/HUERDEN.md).
+
+## Abgleich Bildschirm-Katalog (23 Videos, 14.12.2026; `docs/leitbild/videos/Bauchgefuehl/BILDSCHIRME.md` auf cznay1)
+Nr. 1 Pregnancy+, Nr. 2 What to Expect (8 Videos), Nr. 3 BabyCenter (10 Videos). Folgen für Mamora:
+- **Hoch, wird gebaut:** Vorsorge-Fahrplan über die ganze Schwangerschaft (übliche Untersuchungen wie Bluttest, Ultraschall-Termine, Zuckertest) als Zeitleiste
+  auf „Woche“, verknüpft mit eigenen Terminen. Passt zur Markenidee „Vorsorgeheft“ (Videos 1, 8, 9).
+- **Hoch, bewusst anders:** kein drehbares 3D-Babybild auf „Heute“ (Markenzeichen des Marktführers; Abstand 17:15/17:30). Stattdessen große Wochenzahl,
+  Wochen-Streifen und Maßband; Größenvergleich bleibt als Text, später wählbare Vergleichsthemen wie bei What to Expect (Video 8, 22).
+- Mittel: Aufgaben-Vorschläge je Woche plus eigene Aufgaben (Videos 1, 7); Tageszähler und Tages-Info (Videos 1, 3); Ratgeber zur Geburt (Video 2).
+- Belegter Vorteil, schon so gebaut: Tritte zählen und Wehen-Timer gratis (bei Pregnancy+ hinter Premium, Video 8); Wehen-Timer mit großem Knopf und
+  Durchschnitt der letzten Stunde (Videos 14, 16).
+- Lücke: Einstieg, Preise, Einstellungen und die Werkzeug-Bildschirme des Marktführers zeigt kein Video; weitere Videos (Ziel 45 + 15 + 15) beim Video-Chat.
