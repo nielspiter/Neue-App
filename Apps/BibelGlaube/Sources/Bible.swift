@@ -1,0 +1,234 @@
+import Foundation
+
+/// Ein Buch der Bibel (66 Bücher, Kürzel wie in der Quelldatei, siehe LIZENZ.md).
+struct BookInfo: Identifiable, Hashable, Sendable {
+    let code: String
+    let german: String
+    let english: String
+    let chapters: Int
+    var id: String { code }
+    var isNewTestament: Bool { (Bible.order[code] ?? 0) >= 39 }
+
+    /// Name in der Sprache des iPhones (Deutsch, sonst Englisch).
+    var name: String { Bible.prefersGerman ? german : english }
+}
+
+/// Eine Stelle: Buch, Kapitel, Vers.
+struct VerseRef: Hashable, Codable, Sendable, Comparable {
+    let book: String
+    let chapter: Int
+    let verse: Int
+
+    var bookInfo: BookInfo? { Bible.book(book) }
+    var bookOrder: Int { Bible.order[book] ?? 999 }
+
+    /// z. B. „Johannes 3,16“ bzw. „John 3:16“.
+    var label: String {
+        let name = bookInfo?.name ?? book
+        return Bible.prefersGerman ? "\(name) \(chapter),\(verse)" : "\(name) \(chapter):\(verse)"
+    }
+
+    static func < (a: VerseRef, b: VerseRef) -> Bool {
+        (a.bookOrder, a.chapter, a.verse) < (b.bookOrder, b.chapter, b.verse)
+    }
+}
+
+/// Eine Stelle auf Kapitel-Ebene (für Lesepläne und „Weiterlesen“).
+struct ChapterRef: Hashable, Codable, Sendable {
+    let book: String
+    let chapter: Int
+
+    var label: String { "\(Bible.book(book)?.name ?? book) \(chapter)" }
+}
+
+/// Gemeinfreie Übersetzungen, die in der App liegen (Belege: LIZENZ.md).
+enum Translation: String, CaseIterable, Identifiable, Sendable {
+    case luther1912
+    case bsb
+
+    var id: String { rawValue }
+    var file: String { rawValue }
+    var short: String { self == .luther1912 ? "LUT1912" : "BSB" }
+    var title: String { self == .luther1912 ? "Lutherbibel 1912" : "Berean Standard Bible" }
+    var source: String {
+        self == .luther1912 ? "Lutherbibel 1912 – gemeinfrei, Text: eBible.org" : "Berean Standard Bible – gemeinfrei (CC0), berean.bible"
+    }
+
+    /// Voreinstellung nach Sprache des iPhones.
+    static var standard: Translation { Bible.prefersGerman ? .luther1912 : .bsb }
+}
+
+/// Text einer Übersetzung, aus der Datei im App-Paket geladen (eine Zeile je Vers: Buch, Kapitel, Vers, Text).
+final class BibleText: @unchecked Sendable {
+    let translation: Translation
+    /// [Buch: [Kapitel: [(Vers, Text)]]]
+    private(set) var chapters: [String: [Int: [(Int, String)]]] = [:]
+    private(set) var verseCount = 0
+
+    init(translation: Translation, contents: String) {
+        self.translation = translation
+        parse(contents)
+    }
+
+    convenience init?(translation: Translation, bundle: Bundle = .main) {
+        guard let url = bundle.url(forResource: translation.file, withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        self.init(translation: translation, contents: text)
+    }
+
+    private func parse(_ contents: String) {
+        var result: [String: [Int: [(Int, String)]]] = [:]
+        var count = 0
+        contents.enumerateLines { line, _ in
+            let parts = line.split(separator: "\t", maxSplits: 3, omittingEmptySubsequences: false)
+            guard parts.count == 4, let c = Int(parts[1]), let v = Int(parts[2]) else { return }
+            result[String(parts[0]), default: [:]][c, default: []].append((v, String(parts[3])))
+            count += 1
+        }
+        chapters = result
+        verseCount = count
+    }
+
+    func verses(_ book: String, _ chapter: Int) -> [(Int, String)] {
+        chapters[book]?[chapter] ?? []
+    }
+
+    func text(_ ref: VerseRef) -> String? {
+        verses(ref.book, ref.chapter).first { $0.0 == ref.verse }?.1
+    }
+
+    func chapterCount(_ book: String) -> Int {
+        chapters[book]?.keys.max() ?? 0
+    }
+
+    /// Volltextsuche (Groß/Klein und Umlaute egal), höchstens `limit` Treffer in Bibel-Reihenfolge.
+    func search(_ query: String, limit: Int = 200) -> [(VerseRef, String)] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard needle.count >= 2 else { return [] }
+        var hits: [(VerseRef, String)] = []
+        for book in Bible.books {
+            guard let byChapter = chapters[book.code] else { continue }
+            for c in byChapter.keys.sorted() {
+                for (v, t) in byChapter[c] ?? [] where t.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil {
+                    hits.append((VerseRef(book: book.code, chapter: c, verse: v), t))
+                    if hits.count >= limit { return hits }
+                }
+            }
+        }
+        return hits
+    }
+}
+
+/// Zugriff auf Bücher und geladene Texte.
+enum Bible {
+    static var prefersGerman: Bool {
+        (Locale.preferredLanguages.first ?? "de").hasPrefix("de")
+    }
+
+    /// Lädt eine Übersetzung einmal und hält sie im Speicher.
+    static func text(_ translation: Translation) -> BibleText? {
+        BibleCache.shared.text(translation)
+    }
+
+    static func book(_ code: String) -> BookInfo? { byCode[code] }
+    static let byCode: [String: BookInfo] = Dictionary(uniqueKeysWithValues: books.map { ($0.code, $0) })
+    static let order: [String: Int] = Dictionary(uniqueKeysWithValues: books.enumerated().map { ($1.code, $0) })
+    static var oldTestament: [BookInfo] { Array(books.prefix(39)) }
+    static var newTestament: [BookInfo] { Array(books.suffix(27)) }
+    static var totalChapters: Int { books.reduce(0) { $0 + $1.chapters } }
+
+    /// Alle Kapitel der Reihe nach (für Jahrespläne).
+    static var allChapters: [ChapterRef] {
+        books.flatMap { b in (1...b.chapters).map { ChapterRef(book: b.code, chapter: $0) } }
+    }
+
+    static func chapters(of code: String) -> [ChapterRef] {
+        guard let b = book(code) else { return [] }
+        return (1...b.chapters).map { ChapterRef(book: code, chapter: $0) }
+    }
+
+    static let books: [BookInfo] = [
+        BookInfo(code: "GEN", german: "1. Mose", english: "Genesis", chapters: 50),
+        BookInfo(code: "EXO", german: "2. Mose", english: "Exodus", chapters: 40),
+        BookInfo(code: "LEV", german: "3. Mose", english: "Leviticus", chapters: 27),
+        BookInfo(code: "NUM", german: "4. Mose", english: "Numbers", chapters: 36),
+        BookInfo(code: "DEU", german: "5. Mose", english: "Deuteronomy", chapters: 34),
+        BookInfo(code: "JOS", german: "Josua", english: "Joshua", chapters: 24),
+        BookInfo(code: "JDG", german: "Richter", english: "Judges", chapters: 21),
+        BookInfo(code: "RUT", german: "Rut", english: "Ruth", chapters: 4),
+        BookInfo(code: "1SA", german: "1. Samuel", english: "1 Samuel", chapters: 31),
+        BookInfo(code: "2SA", german: "2. Samuel", english: "2 Samuel", chapters: 24),
+        BookInfo(code: "1KI", german: "1. Könige", english: "1 Kings", chapters: 22),
+        BookInfo(code: "2KI", german: "2. Könige", english: "2 Kings", chapters: 25),
+        BookInfo(code: "1CH", german: "1. Chronik", english: "1 Chronicles", chapters: 29),
+        BookInfo(code: "2CH", german: "2. Chronik", english: "2 Chronicles", chapters: 36),
+        BookInfo(code: "EZR", german: "Esra", english: "Ezra", chapters: 10),
+        BookInfo(code: "NEH", german: "Nehemia", english: "Nehemiah", chapters: 13),
+        BookInfo(code: "EST", german: "Ester", english: "Esther", chapters: 10),
+        BookInfo(code: "JOB", german: "Hiob", english: "Job", chapters: 42),
+        BookInfo(code: "PSA", german: "Psalmen", english: "Psalms", chapters: 150),
+        BookInfo(code: "PRO", german: "Sprüche", english: "Proverbs", chapters: 31),
+        BookInfo(code: "ECC", german: "Prediger", english: "Ecclesiastes", chapters: 12),
+        BookInfo(code: "SNG", german: "Hoheslied", english: "Song of Songs", chapters: 8),
+        BookInfo(code: "ISA", german: "Jesaja", english: "Isaiah", chapters: 66),
+        BookInfo(code: "JER", german: "Jeremia", english: "Jeremiah", chapters: 52),
+        BookInfo(code: "LAM", german: "Klagelieder", english: "Lamentations", chapters: 5),
+        BookInfo(code: "EZK", german: "Hesekiel", english: "Ezekiel", chapters: 48),
+        BookInfo(code: "DAN", german: "Daniel", english: "Daniel", chapters: 12),
+        BookInfo(code: "HOS", german: "Hosea", english: "Hosea", chapters: 14),
+        BookInfo(code: "JOL", german: "Joel", english: "Joel", chapters: 3),
+        BookInfo(code: "AMO", german: "Amos", english: "Amos", chapters: 9),
+        BookInfo(code: "OBA", german: "Obadja", english: "Obadiah", chapters: 1),
+        BookInfo(code: "JON", german: "Jona", english: "Jonah", chapters: 4),
+        BookInfo(code: "MIC", german: "Micha", english: "Micah", chapters: 7),
+        BookInfo(code: "NAM", german: "Nahum", english: "Nahum", chapters: 3),
+        BookInfo(code: "HAB", german: "Habakuk", english: "Habakkuk", chapters: 3),
+        BookInfo(code: "ZEP", german: "Zefanja", english: "Zephaniah", chapters: 3),
+        BookInfo(code: "HAG", german: "Haggai", english: "Haggai", chapters: 2),
+        BookInfo(code: "ZEC", german: "Sacharja", english: "Zechariah", chapters: 14),
+        BookInfo(code: "MAL", german: "Maleachi", english: "Malachi", chapters: 3),
+        BookInfo(code: "MAT", german: "Matthäus", english: "Matthew", chapters: 28),
+        BookInfo(code: "MRK", german: "Markus", english: "Mark", chapters: 16),
+        BookInfo(code: "LUK", german: "Lukas", english: "Luke", chapters: 24),
+        BookInfo(code: "JHN", german: "Johannes", english: "John", chapters: 21),
+        BookInfo(code: "ACT", german: "Apostelgeschichte", english: "Acts", chapters: 28),
+        BookInfo(code: "ROM", german: "Römer", english: "Romans", chapters: 16),
+        BookInfo(code: "1CO", german: "1. Korinther", english: "1 Corinthians", chapters: 16),
+        BookInfo(code: "2CO", german: "2. Korinther", english: "2 Corinthians", chapters: 13),
+        BookInfo(code: "GAL", german: "Galater", english: "Galatians", chapters: 6),
+        BookInfo(code: "EPH", german: "Epheser", english: "Ephesians", chapters: 6),
+        BookInfo(code: "PHP", german: "Philipper", english: "Philippians", chapters: 4),
+        BookInfo(code: "COL", german: "Kolosser", english: "Colossians", chapters: 4),
+        BookInfo(code: "1TH", german: "1. Thessalonicher", english: "1 Thessalonians", chapters: 5),
+        BookInfo(code: "2TH", german: "2. Thessalonicher", english: "2 Thessalonians", chapters: 3),
+        BookInfo(code: "1TI", german: "1. Timotheus", english: "1 Timothy", chapters: 6),
+        BookInfo(code: "2TI", german: "2. Timotheus", english: "2 Timothy", chapters: 4),
+        BookInfo(code: "TIT", german: "Titus", english: "Titus", chapters: 3),
+        BookInfo(code: "PHM", german: "Philemon", english: "Philemon", chapters: 1),
+        BookInfo(code: "HEB", german: "Hebräer", english: "Hebrews", chapters: 13),
+        BookInfo(code: "JAS", german: "Jakobus", english: "James", chapters: 5),
+        BookInfo(code: "1PE", german: "1. Petrus", english: "1 Peter", chapters: 5),
+        BookInfo(code: "2PE", german: "2. Petrus", english: "2 Peter", chapters: 3),
+        BookInfo(code: "1JN", german: "1. Johannes", english: "1 John", chapters: 5),
+        BookInfo(code: "2JN", german: "2. Johannes", english: "2 John", chapters: 1),
+        BookInfo(code: "3JN", german: "3. Johannes", english: "3 John", chapters: 1),
+        BookInfo(code: "JUD", german: "Judas", english: "Jude", chapters: 1),
+        BookInfo(code: "REV", german: "Offenbarung", english: "Revelation", chapters: 22)
+    ]
+}
+
+/// Speicher für geladene Übersetzungen (einmal laden, dann behalten).
+final class BibleCache: @unchecked Sendable {
+    static let shared = BibleCache()
+    private let lock = NSLock()
+    private var cache: [Translation: BibleText] = [:]
+
+    func text(_ translation: Translation) -> BibleText? {
+        lock.lock()
+        defer { lock.unlock() }
+        if let t = cache[translation] { return t }
+        let t = BibleText(translation: translation)
+        cache[translation] = t
+        return t
+    }
+}

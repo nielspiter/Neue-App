@@ -1,0 +1,174 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Entdecken: Suche, Verse nach Thema und Gebetsliste.
+struct DiscoverView: View {
+    @Environment(AppNav.self) private var nav
+    @State private var section = 0
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("tab.discover")).textRole(.title).foregroundStyle(Palette.ink)
+                    .padding(.horizontal, 20).padding(.top, 8)
+                Picker("", selection: $section) {
+                    Text(T("discover.topics")).tag(0)
+                    Text(T("discover.search")).tag(1)
+                    Text(T("discover.prayers")).tag(2)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 20)
+                switch section {
+                case 1:
+                    SearchContent { ref in nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) }
+                case 2:
+                    PrayerList()
+                default:
+                    TopicList()
+                }
+            }
+            .paperBackground()
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+}
+
+/// Themen mit ausgewählten Versen (eigene Auswahl, nur Stellenangaben; Text aus der gemeinfreien Übersetzung).
+struct VerseTopic: Identifiable, Hashable {
+    let id: String
+    let symbol: String
+    let refs: [VerseRef]
+    var title: String { T("vtopic.\(id)") }
+
+    static func r(_ b: String, _ c: Int, _ v: Int) -> VerseRef { VerseRef(book: b, chapter: c, verse: v) }
+
+    static let all: [VerseTopic] = [
+        VerseTopic(id: "comfort", symbol: "heart", refs: [r("PSA", 23, 4), r("MAT", 11, 28), r("2CO", 1, 3), r("PSA", 34, 18), r("REV", 21, 4), r("ISA", 66, 13)]),
+        VerseTopic(id: "fear", symbol: "shield", refs: [r("ISA", 41, 10), r("JOS", 1, 9), r("PSA", 27, 1), r("2TI", 1, 7), r("1JN", 4, 18), r("PSA", 56, 3)]),
+        VerseTopic(id: "hope", symbol: "sun.max", refs: [r("ROM", 15, 13), r("JER", 29, 11), r("LAM", 3, 23), r("ISA", 40, 31), r("HEB", 11, 1), r("ROM", 5, 5)]),
+        VerseTopic(id: "peace", symbol: "leaf", refs: [r("JHN", 14, 27), r("PHP", 4, 7), r("ISA", 26, 3), r("PSA", 4, 8), r("MAT", 5, 9), r("COL", 3, 15)]),
+        VerseTopic(id: "thanks", symbol: "sparkles", refs: [r("PSA", 103, 2), r("1TH", 5, 18), r("PSA", 118, 24), r("COL", 3, 17), r("PSA", 136, 1), r("EPH", 5, 20)]),
+        VerseTopic(id: "love", symbol: "heart.circle", refs: [r("JHN", 3, 16), r("1CO", 13, 4), r("1CO", 13, 13), r("ROM", 8, 38), r("1JN", 4, 8), r("JHN", 15, 13)])
+    ]
+}
+
+struct TopicList: View {
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(VerseTopic.all) { topic in
+                    NavigationLink { TopicDetail(topic: topic) } label: {
+                        LineRow(symbol: topic.symbol, title: topic.title, value: T("topic.verses", topic.refs.count))
+                    }
+                    .buttonStyle(.plain)
+                    Divider().overlay(Palette.line)
+                }
+            }
+            .padding(.horizontal, 20)
+        }
+    }
+}
+
+struct TopicDetail: View {
+    let topic: VerseTopic
+    @Environment(AppNav.self) private var nav
+    @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
+
+    private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(topic.refs, id: \.self) { ref in
+                    Button { nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(Bible.text(translation)?.text(ref) ?? "")
+                                .font(.system(.body, design: .serif)).foregroundStyle(Palette.ink)
+                                .multilineTextAlignment(.leading)
+                            Text(ref.label).font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
+                        }
+                        .paperCard()
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(20)
+        }
+        .paperBackground()
+        .navigationTitle(topic.title)
+    }
+}
+
+/// Gebetsliste: eigene Anliegen, „erhört“ abhaken (mit Abo; ansehen und das erste Anliegen gratis).
+struct PrayerList: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Prayer.created, order: .reverse) private var prayers: [Prayer]
+    @State private var draft = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        List {
+            Section {
+                HStack {
+                    TextField(T("prayer.placeholder"), text: $draft, axis: .vertical)
+                        .focused($focused)
+                    Button(T("prayer.add")) { add() }
+                        .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .fontWeight(.semibold)
+                }
+                .frame(minHeight: 44)
+            } footer: {
+                Text(T("prayer.private"))
+            }
+            let openOnes = prayers.filter { $0.answeredAt == nil }
+            let answered = prayers.filter { $0.answeredAt != nil }
+            if !openOnes.isEmpty {
+                Section(T("prayer.open")) {
+                    ForEach(openOnes) { p in row(p) }
+                        .onDelete { idx in idx.forEach { context.delete(openOnes[$0]) } }
+                }
+            }
+            if !answered.isEmpty {
+                Section(T("prayer.answered")) {
+                    ForEach(answered) { p in row(p) }
+                        .onDelete { idx in idx.forEach { context.delete(answered[$0]) } }
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+    }
+
+    private func row(_ p: Prayer) -> some View {
+        Button {
+            p.answeredAt = p.answeredAt == nil ? .now : nil
+            Haptics.tick()
+        } label: {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: p.answeredAt == nil ? "circle" : "checkmark.circle.fill")
+                    .foregroundStyle(p.answeredAt == nil ? Palette.muted : Palette.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(p.text).foregroundStyle(Palette.ink)
+                    Text(p.answeredAt.map { T("prayer.answeredOn", $0.formatted(date: .abbreviated, time: .omitted)) }
+                         ?? T("prayer.since", p.created.formatted(date: .abbreviated, time: .omitted)))
+                        .font(.caption).foregroundStyle(Palette.muted)
+                }
+            }
+        }
+        .accessibilityHint(T("prayer.hint"))
+    }
+
+    private func add() {
+        if !core.purchases.hasAccess && !prayers.isEmpty {
+            core.isPaywallPresented = true
+            return
+        }
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        context.insert(Prayer(text: text))
+        try? context.save()
+        draft = ""
+        focused = false
+    }
+}

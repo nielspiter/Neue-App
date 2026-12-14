@@ -1,0 +1,12 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-fragebogen -shotStage 0
+1-fragebogen-auswahl -shotStage 0 -shotQuestion 1
+2-erster-plan -shotStage 1
+3-heute -shotStage 2 -seedDemo YES
+4-lesen -shotStage 2 -seedDemo YES -startTab bible
+5-plaene -shotStage 2 -seedDemo YES -startTab plans
+6-entdecken -shotStage 2 -seedDemo YES -startTab discover
+7-ich -shotStage 2 -seedDemo YES -startTab me
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+9-lesen-dunkel -shotStage 2 -seedDemo YES -startTab bible
