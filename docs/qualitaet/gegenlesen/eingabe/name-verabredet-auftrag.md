@@ -11,3 +11,8 @@ Liefere:
    Nutzen (Treffen/Plan/Zusage), klar anders als Tinder/Hinge/Bumble. Je Name: Herkunft/Bedeutung, Aussprache, Risiko (bekannte Marke, App-Store-Name, Domain – nach
    deinem Wissen), Punkte 1–5 je Kriterium (merkbar, Nutzen, international, unterscheidbar, Symbol-Beschriftung) und eine Markenidee in einem Satz.
 2. Deine Rangliste Platz 1–3 mit Begründung.
+3. **Erst danach** (Teil 1 und 2 nicht mehr ändern): bewerte BLIND alle Namen gemeinsam – deine aus Teil 1 und die Liste B eines anderen Teilnehmers –
+   mit denselben fünf Kriterien (je 1–5), Tabelle mit Summe, gemeinsamer Platz 1–3 mit Begründung, je Platz 1–3 das größte Risiko.
+   Liste B: Venio (lat. „ich komme“), Plado (Plan + do), Okazio (Esperanto „Gelegenheit“), Agendo (lat. „was zu tun ist“), Rendo (aus „Rendezvous“),
+   Ondate („on date“), Hora („Stunde“), Meetwise (meet + wise).
+Antworte auf Deutsch, knapp, mit Tabellen.
