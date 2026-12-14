@@ -1,0 +1,55 @@
+# Soll-Konzept: Notenpult (Projekt „instrument“, Instrument lernen)
+
+Stand 14.12.2026 (Fassung 1, Konto 2). Vorlage docs/SOLL_VORLAGE.md, Leitbild: LEITBILD.md (Simply Piano).
+
+## 1. Eigener Nutzen (Apple 4.3) – die Nische
+
+**Der Übe-Begleiter für die eigenen Noten.** Für alle, die schon ein Instrument spielen oder Unterricht haben (Musikschule, Lehrer, Chor,
+Blaskapelle, Wiedereinsteiger) – egal welches Instrument. Simply Piano bringt fertige Kurse für ein Instrument; Notenpult arbeitet mit
+dem Notenblatt, das auf dem Pult liegt:
+
+1. **Notenblatt fotografieren** (bis zu 4 Seiten, Kern-Ablauf `ScanFlowView`): die KI liest Titel, Tonart, Taktart, Tempo-Angabe, Zahl der Takte,
+   schwierige Stellen (Vorzeichenwechsel, schnelle Läufe, Lagenwechsel) und schlägt einen **Übeplan in Abschnitten** vor (Takte 1–8, 9–16 …).
+2. **Abschnitt üben** mit eingebautem **Metronom mit Tempo-Leiter** (langsam beginnen, nach sauberem Durchgang +4 Schläge/Minute)
+   und **Stimmgerät** (Mikrofon, alles auf dem Gerät).
+3. **Übe-Tagebuch**: Minuten, Tempo erreicht je Abschnitt, Notiz vom Lehrer; Aufnahme eines Durchgangs zum Selbstvergleich (bleibt auf dem Gerät).
+4. **Fahrplan bis zum Auftritt/zur Stunde**: Datum eingeben → wie viel pro Tag (Kern `RoadmapView`).
+
+Nicht übernommen vom Leitbild: eigene Kurse/Liedbibliothek (Lizenz- und Inhaltskosten, Kapital „B“), Spielerkennung Note für Note (zu schwer
+und ungenau laut Bewertungen). Übernommen (vertrauter Ablauf): Fragebogen beim Einstieg, tägliche kurze Übung, Serien, Sterne → bei uns
+„sauber gespielt“-Häkchen je Abschnitt, Bezahlseite mit Probezeit.
+
+## 2. Daten
+
+Nur das Foto des Notenblatts geht zur Auswertung an den Proxy (Kernfunktion, im Datenblatt; Proxy speichert nichts). Tagebuch, Aufnahmen,
+Stimmgerät, Metronom: nur auf dem Gerät. Kein Konto, keine Anmeldung; später Abgleich über iCloud des Nutzers (2. Schritt).
+
+## 3. Menüleiste (Variante je docs/VARIANTEN.md: eigene, fünf Punkte)
+
+Pult (Start: heutiges Stück + nächster Abschnitt) · Stücke (Liste der fotografierten Noten) · [Foto, Mitte] · Tagebuch · Profil.
+Werkzeuge Metronom und Stimmgerät liegen als dauerhafte Leiste auf dem Pult (ein Tipp), nicht im Menü versteckt.
+
+## 4. Bezahlseite (ehrlich)
+
+Frei: 1 Stück, Metronom, Stimmgerät, Tagebuch. Plus: unbegrenzt Stücke, Fahrplan, Aufnahmen-Vergleich. Annahme: 4,99 €/Monat, 29,99 €/Jahr
+(deutlich unter Simply Piano ca. 170 $/Jahr), 7 Tage Probezeit. Preise sind Annahme → Hürde „Preis festlegen“.
+
+## 5. Kein KI-Look (Pflicht, SOLL.md Nachtrag 18:15 B)
+
+Keine gleich runden Karten mit Schatten, keine 2×2-Kacheln, keine Symbole in farbigen Kreisen, keine Begrüßung „Guten Morgen“, kein
+Fortschrittsring als Hauptelement, keine Verläufe/Glas, keine Emoji, keine Funkel-/KI-Symbole. Stattdessen: Notenlinien und Taktstriche als
+Raster, Abschnitte als Takt-Streifen, Tempo-Leiter als eigenes Diagramm (Stufen wie eine Tonleiter), Pult-Kante als Kopfelement, eigene
+Symbole (Stimmgabel, Pendel, Fermate), Texte im Ton des Musikunterrichts („Takte 9–16 noch wackelig – heute bei 76“).
+
+## 6. Markenzeichen auf dem Start (≥ 2)
+
+1. **Takt-Streifen** des aktuellen Stücks: jeder Abschnitt ein Kästchen zwischen Taktstrichen, gefüllt = sauber, schraffiert = wackelig.
+2. **Tempo-Leiter**: Treppe vom Start- zum Zieltempo, aktueller Stand markiert.
+
+## 7. Sprachen
+
+DE, EN, FR, ES, IT, PT, NL, PL, Sprachauswahl im Profil (Nachtrag 04:40). Musikbegriffe je Land prüfen (H/B, Do-Re-Mi in FR/ES/IT/PT).
+
+## 8. Zweiter Schritt (später)
+
+Abgleich über iCloud, Apple-Watch-Metronom (Vibration), MIDI-Eingang.
