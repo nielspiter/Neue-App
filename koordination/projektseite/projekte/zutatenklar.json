@@ -544,6 +544,16 @@
       "ergebnis": "Claude: 5 Stile (Fassung 2); Astra-Entwürfe frage-design-zutatenklar-entwurf-1 ausstehend",
       "link": "",
       "stunden": 3
+    },
+    {
+      "nr": 34,
+      "phase": "Planung",
+      "titel": "Recherche Internet (App Store, Hilfe, ≥ 40 Bewertungen, Tests)",
+      "status": "läuft",
+      "datum": "2026-12-14",
+      "ergebnis": "65 Bewertungen (Sterne nur bei 9 sichtbar), 26 Hilfeartikel, 10 Tests/Foren: Apps/Zutatenklar/docs/recherche-internet.md",
+      "link": "",
+      "stunden": 2
     }
   ],
   "ergebnisse": [
