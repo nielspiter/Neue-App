@@ -22,12 +22,16 @@ Stand 14.12.2026 22:15 Wien. Zweig claude/laufen-leitbild (von claude/project-th
 - docs/hausrunde/privacy.html + support.html. scripts/aktive_apps.txt: Hausrunde ergänzt (sonst baut die CI nicht; Steuerung informiert).
 - Prüflauf CI 49392460143 gestartet – Ergebnis prüfen, Fehler beheben.
 
+## Stilwechsel 14.12. ca. 23:30 (SOLL 22:55/23:00)
+- Style.swift neu: Grundstil „Leicht“ (Werte in SOLL.md 7d); Oswald entfernt, Jost Light ergänzt; neues App-Symbol (weiße Runde auf Blau, Minzpunkt).
+- CI: Lauf 1 (27d607ed) kompilierte, 2 Tests scheiterten an Rundung → behoben (bdc12f0c). Lauf 49404645521 (412b9b75) prüft Stil + Tests.
+
 ## Nächste Schritte (Teil 2/3)
 1. CI-Lauf auswerten, Kompilierfehler beheben (Push ohne [skip ci]), bis grün.
 2. TestFlight-Lauf (einmal am Tag): Workflow „TestFlight“ mit Ordner Hausrunde. Abo-IDs/App-ID in App Store Connect = Teil des Inhabers (docs/EINRICHTUNG.md).
 3. Noch offen im Bau: Sperrbildschirm-Anzeige (Live Activity), Apple Health (braucht Berechtigung in der App-ID → Hürde), Teilen als Bild mit Wohnungs-Schutzzone, Karte in der Auswertung.
 4. Marke (SOLL 19:40/19:50): internationaler Name + Logo mit Astra (Hürde Name), dann Anzeigename nur in texte/strings4.py INFO und Recipe.displayName ändern.
-5. Stile Zielfoto + Höhenlinie ersetzen; Astra-Läufe nachholen (Guthaben wieder da, SOLL 20:20) – nie parallel starten.
+5. Varianten überarbeiten (Auftrag 23:05): alte Entwürfe nach entwuerfe/alt/, Claude ≥ 3 + Astra ≥ 3 leichte Grundstile, Bildschirme neu, Frage laufen-entwuerfe-v2.json; Astra-Läufe nachholen (Guthaben wieder da, SOLL 20:20) – nie parallel starten.
 6. Übersetzungen gegenlesen lassen (zweites Modell).
 
 ## Meilensteine (Schätzung)

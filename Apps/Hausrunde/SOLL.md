@@ -60,3 +60,9 @@ Noch keine (vor Testversion).
 
 ## 10. Verlauf der Runden
 - 14.12.2026: Leitbild Strava, Soll, Entwürfe (5 Grundstile × 6 Bildschirme × 5 Varianten) in Arbeit, Astra-Entwurf beauftragt.
+
+## 7d. Grundstil leicht und modern (SOLL.md Nachtrag 22:55/23:00, bindend)
+Gebaut 14.12. 23:30: Grundstil „Leicht“ ersetzt „Startnummer“ (dicke Tuschekanten, Etiketten, dunkle Bänder fielen durch). Hintergrund #F4F6F9 (kühl, kein Beige),
+Flächen #FFFFFF mit Radius 18, Linie 0,75 pt #E3E7ED und weichem Schatten; Schrift Jost (Grotesk), große Zahlen Jost Light; Akzent #2F5BFF, Minze #12B886 nur für
+Bestzeit-Ich/Gewinn, Rot #E5484D nur für Zeitverlust. Wochenband als feine Kapsel-Säulen, Runden-Silhouetten in Blau. Abläufe und Aufbau aus Platz 1 bleiben.
+Offen: Claude ≥ 3 + Astra ≥ 3 neue leichte Grundstile und Bildschirm-Varianten (Auftrag 23:05), Abstimmung bis 3 Runden, alte Entwürfe nach entwuerfe/alt/.
