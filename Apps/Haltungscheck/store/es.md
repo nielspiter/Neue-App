@@ -1,11 +1,11 @@
-# Satzbuch: App-Store-Texte, Español (es-ES)
+# Setfolio: App-Store-Texte, Español (es-ES)
 
 Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
 ```text
-Satzbuch – Diario de gym
+Setfolio – Diario de gym
 ```
 
 ## Untertitel / Subtitle
@@ -29,13 +29,13 @@ gimnasio,fitness,pesas,musculación,rutina,entrenamiento,descanso,temporizador,t
 ## Beschreibung / Description
 
 ```text
-Satzbuch es un diario de entrenamiento de fuerza, sin entrenador y sin cuenta. Apuntas series, peso y repeticiones en pocos toques, ves lo que hiciste la última vez y sigues tu progreso.
+Setfolio es un diario de entrenamiento de fuerza, sin entrenador y sin cuenta. Apuntas series, peso y repeticiones en pocos toques, ves lo que hiciste la última vez y sigues tu progreso.
 
 APUNTA TU ENTRENO
 • Empieza un entreno vacío con un toque o abre una rutina.
 • En cada serie: valores de la última vez, kg, repeticiones, marca. Un toque en los valores anteriores los copia.
 • El temporizador de descanso arranca al marcar una serie, ±15 segundos, con aviso si quieres.
-• «¿Subir?»: si la última vez completaste todas las series, Satzbuch propone un poco más y te dice por qué.
+• «¿Subir?»: si la última vez completaste todas las series, Setfolio propone un poco más y te dice por qué.
 
 RUTINAS Y EJERCICIOS
 • Tus propias rutinas, ordenadas en carpetas.
@@ -64,13 +64,13 @@ El pago se carga a tu Apple ID. La suscripción se renueva automáticamente salv
 Condiciones de uso (EULA estándar de Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacidad: https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html
 
-Satzbuch es para mayores de 16 años. Da indicaciones sobre la técnica y no sustituye a un entrenador ni el consejo médico. Si algo duele, detén el ejercicio.
+Setfolio es para mayores de 16 años. Da indicaciones sobre la técnica y no sustituye a un entrenador ni el consejo médico. Si algo duele, detén el ejercicio.
 ```
 
 ## Neu in 1.0 / What's New in 1.0
 
 ```text
-Primera versión de Satzbuch: apunta tus entrenos rápido con los valores anteriores y temporizador de descanso, rutinas y planes para principiantes, estadísticas, calendario y récords, además de la revisión de técnica por foto o vídeo.
+Primera versión de Setfolio: apunta tus entrenos rápido con los valores anteriores y temporizador de descanso, rutinas y planes para principiantes, estadísticas, calendario y récords, además de la revisión de técnica por foto o vídeo.
 ```
 
 ## Zeichenzahlen / Character counts

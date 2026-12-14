@@ -1,27 +1,20 @@
-"""App-Symbol-Motiv für Satzbuch (Grunddesign „Nachtstudio“): signalgelbe Figur in der Kniebeuge auf Graphit, Winkel-Bogen am Knie.
-Erzeugen: python3 scripts/make_icon.py Apps/Haltungscheck/Resources/Assets.xcassets/AppIcon.appiconset/icon.png "#26262D" "#0E0E11" Apps/Haltungscheck/icon_motif.py"""
+"""App-Symbol-Motiv für Setfolio (Grundstil „Limette“, Motiv C aus der Abstimmung Claude + Astra, frage-name-satzbuch-2):
+drei Hantelscheiben wie Buchrücken auf einer feinen Stange; die dritte Scheibe ist ein Lesezeichen in Limette (gespeicherter Satz).
+Hell und leicht: tiefes Schwarz auf Weiß, runde Formen, ein Akzent.
+Erzeugen: python3 scripts/make_icon.py Apps/Haltungscheck/Resources/Assets.xcassets/AppIcon.appiconset/icon.png "#FFFFFF" "#EEF0EC" Apps/Haltungscheck/icon_motif.py"""
+
+INK = (17, 19, 21, 255)
+LIME = (185, 232, 47, 255)
 
 
 def draw(d, S, W):
-    W = (250, 204, 21, 255)  # Signalgelb #FACC15 statt Weiß
-    soft = (250, 204, 21, 90)
-    # Gelenkpunkte einer seitlichen Kniebeuge (Blick nach rechts).
-    head = (470, 250)
-    shoulder = (430, 360)
-    hip = (330, 600)
-    knee = (600, 620)
-    ankle = (520, 830)
-    hand = (690, 420)
-    elbow = (560, 400)
-    # Winkel-Bogen am Knie (zwischen Oberschenkel und Schienbein).
-    d.pieslice((knee[0] - 150, knee[1] - 150, knee[0] + 150, knee[1] + 150), start=112, end=182, fill=soft)
-    # Boden-Linie
-    d.rounded_rectangle((210, 850, 814, 880), radius=15, fill=soft)
-    line = 54
-    for a, b in [(shoulder, hip), (hip, knee), (knee, ankle), (shoulder, elbow), (elbow, hand)]:
-        d.line([a, b], fill=W, width=line)
-    for p in [shoulder, hip, knee, ankle, elbow, hand]:
-        r = 40
-        d.ellipse((p[0] - r, p[1] - r, p[0] + r, p[1] + r), fill=W)
-    r = 74
-    d.ellipse((head[0] - r, head[1] - r, head[0] + r, head[1] + r), fill=W)
+    # Stange (fein, durchgehend)
+    d.rounded_rectangle((150, 494, 874, 530), radius=18, fill=INK)
+    # zwei Scheiben/Buchrücken in Schwarz
+    for x in (262, 432):
+        d.rounded_rectangle((x, 236, x + 130, 788), radius=65, fill=INK)
+    # Lesezeichen in Limette mit Kerbe unten, feiner schwarzer Rand für Lesbarkeit auf Weiß
+    x0, x1, top, bot, notch = 602, 762, 216, 830, 92
+    poly = [(x0, top + 60), (x0 + 20, top + 14), (x0 + 60, top), (x1 - 60, top), (x1 - 20, top + 14), (x1, top + 60),
+            (x1, bot), ((x0 + x1) / 2, bot - notch), (x0, bot)]
+    d.polygon(poly, fill=LIME, outline=INK, width=14)

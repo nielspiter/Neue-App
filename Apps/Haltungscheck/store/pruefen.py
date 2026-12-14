@@ -13,18 +13,18 @@ T = {}
 
 T["de"] = dict(
     lang="Deutsch (de-DE)",
-    name="Satzbuch – Trainingstagebuch",
+    name="Setfolio – Trainingstagebuch",
     subtitle="Krafttraining ohne Konto",
     promo="Sätze, kg und Wiederholungen in wenigen Tipps eintragen, den Vorwert vom letzten Mal sehen, die Pausen-Uhr nutzen. Ganzer Verlauf immer gratis, ohne Konto.",
     keywords="gym,fitness,workout,kraftsport,hantel,muskelaufbau,pausentimer,trainingsplan,übungen,technik,log",
-    description=f"""Satzbuch ist ein Trainingstagebuch für Krafttraining, ohne Trainer und ohne Konto. Du trägst Sätze, Gewicht und Wiederholungen in wenigen Tipps ein, siehst, was du letztes Mal geschafft hast, und behältst deinen Fortschritt im Blick.
+    description=f"""Setfolio ist ein Trainingstagebuch für Krafttraining, ohne Trainer und ohne Konto. Du trägst Sätze, Gewicht und Wiederholungen in wenigen Tipps ein, siehst, was du letztes Mal geschafft hast, und behältst deinen Fortschritt im Blick.
 
 TRAINING EINTRAGEN
 • Leeres Training mit einem Tipp starten oder eine Routine öffnen.
 • Je Satz: Vorwert vom letzten Mal, kg, Wiederholungen, Haken. Ein Tipp auf den Vorwert übernimmt ihn.
 • Satz-Arten: Aufwärmen, normal, Drop-Satz, bis zum Versagen.
 • Die Pausen-Uhr startet nach dem Haken, ±15 Sekunden, auf Wunsch mit Mitteilung.
-• „Steigern?“: Hast du letztes Mal alle Sätze geschafft, schlägt Satzbuch etwas mehr vor und nennt den Grund.
+• „Steigern?“: Hast du letztes Mal alle Sätze geschafft, schlägt Setfolio etwas mehr vor und nennt den Grund.
 • Ein laufendes Training bleibt erhalten, auch wenn du die App schließt.
 
 ROUTINEN UND ÜBUNGEN
@@ -54,24 +54,24 @@ Die Zahlung läuft über deine Apple-ID. Das Abo verlängert sich automatisch, w
 Nutzungsbedingungen (Apple-Standard-EULA): {EULA}
 Datenschutz: {PRIVACY}
 
-Satzbuch ist ab 16 Jahren. Die App gibt Hinweise zur Technik und ersetzt keine Trainerin, keinen Trainer und keine medizinische Beratung. Bei Schmerzen brich die Übung ab.""",
-    whatsnew="Die erste Version von Satzbuch: Training schnell eintragen mit Vorwert und Pausen-Uhr, Routinen und Einsteiger-Pläne, Statistik, Kalender und Rekorde, dazu der Technik-Check per Foto oder Video.",
+Setfolio ist ab 16 Jahren. Die App gibt Hinweise zur Technik und ersetzt keine Trainerin, keinen Trainer und keine medizinische Beratung. Bei Schmerzen brich die Übung ab.""",
+    whatsnew="Die erste Version von Setfolio: Training schnell eintragen mit Vorwert und Pausen-Uhr, Routinen und Einsteiger-Pläne, Statistik, Kalender und Rekorde, dazu der Technik-Check per Foto oder Video.",
 )
 
 T["en"] = dict(
     lang="English (en-US / en-GB)",
-    name="Satzbuch – Workout Log",
+    name="Setfolio – Workout Log",
     subtitle="Strength training, no account",
     promo="Log sets, kg and reps in a few taps, see last time's numbers and run a rest timer. Your full history is always free, with no account.",
     keywords="gym,fitness,lifting,weightlifting,tracker,planner,routine,rest,timer,technique,progress,diary,sets",
-    description=f"""Satzbuch is a training log for strength training, without a coach and without an account. Log sets, weight and reps in a few taps, see what you did last time and keep an eye on your progress.
+    description=f"""Setfolio is a training log for strength training, without a coach and without an account. Log sets, weight and reps in a few taps, see what you did last time and keep an eye on your progress.
 
 LOG YOUR WORKOUT
 • Start an empty workout with one tap or open a routine.
 • Each set: last time's numbers, kg, reps, check mark. Tap last time's numbers to copy them.
 • Set types: warm-up, normal, drop set, to failure.
 • The rest timer starts when you check off a set, ±15 seconds, with a notification if you like.
-• "Go up?": if you hit every set last time, Satzbuch suggests a little more and tells you why.
+• "Go up?": if you hit every set last time, Setfolio suggests a little more and tells you why.
 • A workout in progress is kept, even if you close the app.
 
 ROUTINES AND EXERCISES
@@ -101,24 +101,24 @@ Payment is charged to your Apple ID. The subscription renews automatically unles
 Terms of use (Apple standard EULA): {EULA}
 Privacy policy: {PRIVACY}
 
-Satzbuch is for ages 16 and up. It gives pointers on technique and does not replace a coach or medical advice. If something hurts, stop the exercise.""",
-    whatsnew="The first version of Satzbuch: fast workout logging with last time's numbers and a rest timer, routines and beginner plans, statistics, calendar and records, plus the technique check by photo or video.",
+Setfolio is for ages 16 and up. It gives pointers on technique and does not replace a coach or medical advice. If something hurts, stop the exercise.""",
+    whatsnew="The first version of Setfolio: fast workout logging with last time's numbers and a rest timer, routines and beginner plans, statistics, calendar and records, plus the technique check by photo or video.",
 )
 
 T["fr"] = dict(
     lang="Français (fr-FR)",
-    name="Satzbuch – Carnet de muscu",
+    name="Setfolio – Carnet de muscu",
     subtitle="Musculation, sans compte",
     promo="Note séries, kg et répétitions en quelques touches, retrouve tes valeurs de la dernière fois, lance le repos. Historique complet toujours gratuit, sans compte.",
     keywords="salle,fitness,entraînement,poids,haltères,force,programme,minuteur,repos,séance,technique,suivi",
-    description=f"""Satzbuch est un carnet d’entraînement pour la musculation, sans coach et sans compte. Tu notes séries, poids et répétitions en quelques touches, tu vois ce que tu as fait la dernière fois et tu suis tes progrès.
+    description=f"""Setfolio est un carnet d’entraînement pour la musculation, sans coach et sans compte. Tu notes séries, poids et répétitions en quelques touches, tu vois ce que tu as fait la dernière fois et tu suis tes progrès.
 
 NOTER TA SÉANCE
 • Lance une séance vide d’une touche ou ouvre une routine.
 • Pour chaque série : valeurs de la dernière fois, kg, répétitions, coche. Une touche sur les valeurs précédentes les reprend.
 • Types de série : échauffement, normale, série dégressive, jusqu’à l’échec.
 • Le minuteur de repos démarre quand tu coches une série, ±15 secondes, avec une notification si tu veux.
-• « Augmenter ? » : si tu as réussi toutes les séries la dernière fois, Satzbuch propose un peu plus et explique pourquoi.
+• « Augmenter ? » : si tu as réussi toutes les séries la dernière fois, Setfolio propose un peu plus et explique pourquoi.
 • Une séance en cours est conservée, même si tu fermes l’app.
 
 ROUTINES ET EXERCICES
@@ -148,24 +148,24 @@ Le paiement est débité de ton identifiant Apple. L’abonnement se renouvelle 
 Conditions d’utilisation (CLUF standard d’Apple) : {EULA}
 Confidentialité : {PRIVACY}
 
-Satzbuch est destiné aux personnes de 16 ans et plus. L’app donne des conseils de technique et ne remplace ni un coach ni un avis médical. En cas de douleur, arrête l’exercice.""",
-    whatsnew="Première version de Satzbuch : noter ses séances rapidement avec valeurs précédentes et minuteur de repos, routines et programmes débutant, statistiques, calendrier et records, plus le contrôle de technique par photo ou vidéo.",
+Setfolio est destiné aux personnes de 16 ans et plus. L’app donne des conseils de technique et ne remplace ni un coach ni un avis médical. En cas de douleur, arrête l’exercice.""",
+    whatsnew="Première version de Setfolio : noter ses séances rapidement avec valeurs précédentes et minuteur de repos, routines et programmes débutant, statistiques, calendrier et records, plus le contrôle de technique par photo ou vidéo.",
 )
 
 T["es"] = dict(
     lang="Español (es-ES)",
-    name="Satzbuch – Diario de gym",
+    name="Setfolio – Diario de gym",
     subtitle="Entreno de fuerza sin cuenta",
     promo="Apunta series, kg y repeticiones en pocos toques, mira tus valores de la última vez y usa el temporizador de descanso. Historial completo siempre gratis, sin cuenta.",
     keywords="gimnasio,fitness,pesas,musculación,rutina,entrenamiento,descanso,temporizador,técnica,ejercicios",
-    description=f"""Satzbuch es un diario de entrenamiento de fuerza, sin entrenador y sin cuenta. Apuntas series, peso y repeticiones en pocos toques, ves lo que hiciste la última vez y sigues tu progreso.
+    description=f"""Setfolio es un diario de entrenamiento de fuerza, sin entrenador y sin cuenta. Apuntas series, peso y repeticiones en pocos toques, ves lo que hiciste la última vez y sigues tu progreso.
 
 APUNTA TU ENTRENO
 • Empieza un entreno vacío con un toque o abre una rutina.
 • En cada serie: valores de la última vez, kg, repeticiones, marca. Un toque en los valores anteriores los copia.
 • Tipos de serie: calentamiento, normal, drop set, al fallo.
 • El temporizador de descanso arranca al marcar una serie, ±15 segundos, con aviso si quieres.
-• «¿Subir?»: si la última vez completaste todas las series, Satzbuch propone un poco más y te dice por qué.
+• «¿Subir?»: si la última vez completaste todas las series, Setfolio propone un poco más y te dice por qué.
 • Un entreno en curso se conserva aunque cierres la app.
 
 RUTINAS Y EJERCICIOS
@@ -195,24 +195,24 @@ El pago se carga a tu Apple ID. La suscripción se renueva automáticamente salv
 Condiciones de uso (EULA estándar de Apple): {EULA}
 Privacidad: {PRIVACY}
 
-Satzbuch es para mayores de 16 años. Da indicaciones sobre la técnica y no sustituye a un entrenador ni el consejo médico. Si algo duele, detén el ejercicio.""",
-    whatsnew="Primera versión de Satzbuch: apunta tus entrenos rápido con los valores anteriores y temporizador de descanso, rutinas y planes para principiantes, estadísticas, calendario y récords, además de la revisión de técnica por foto o vídeo.",
+Setfolio es para mayores de 16 años. Da indicaciones sobre la técnica y no sustituye a un entrenador ni el consejo médico. Si algo duele, detén el ejercicio.""",
+    whatsnew="Primera versión de Setfolio: apunta tus entrenos rápido con los valores anteriores y temporizador de descanso, rutinas y planes para principiantes, estadísticas, calendario y récords, además de la revisión de técnica por foto o vídeo.",
 )
 
 T["it"] = dict(
     lang="Italiano (it-IT)",
-    name="Satzbuch – Diario palestra",
+    name="Setfolio – Diario palestra",
     subtitle="Allenamento pesi senza account",
     promo="Segna serie, kg e ripetizioni in pochi tocchi, vedi i valori dell’ultima volta e usa il timer di recupero. Cronologia completa sempre gratis, senza account.",
     keywords="fitness,gym,bodybuilding,scheda,esercizi,recupero,timer,tecnica,progressi,forza,routine,muscoli",
-    description=f"""Satzbuch è un diario di allenamento per i pesi, senza personal trainer e senza account. Segni serie, peso e ripetizioni in pochi tocchi, vedi cosa hai fatto l’ultima volta e tieni d’occhio i tuoi progressi.
+    description=f"""Setfolio è un diario di allenamento per i pesi, senza personal trainer e senza account. Segni serie, peso e ripetizioni in pochi tocchi, vedi cosa hai fatto l’ultima volta e tieni d’occhio i tuoi progressi.
 
 SEGNA IL TUO ALLENAMENTO
 • Avvia un allenamento vuoto con un tocco o apri una routine.
 • Per ogni serie: valori dell’ultima volta, kg, ripetizioni, spunta. Un tocco sui valori precedenti li riprende.
 • Tipi di serie: riscaldamento, normale, drop set, a cedimento.
 • Il timer di recupero parte quando spunti una serie, ±15 secondi, con notifica se vuoi.
-• «Aumentare?»: se l’ultima volta hai completato tutte le serie, Satzbuch propone un po’ di più e ti dice perché.
+• «Aumentare?»: se l’ultima volta hai completato tutte le serie, Setfolio propone un po’ di più e ti dice perché.
 • Un allenamento in corso resta salvato anche se chiudi l’app.
 
 ROUTINE ED ESERCIZI
@@ -242,24 +242,24 @@ Il pagamento viene addebitato sul tuo ID Apple. L’abbonamento si rinnova autom
 Condizioni d’uso (EULA standard di Apple): {EULA}
 Privacy: {PRIVACY}
 
-Satzbuch è per persone dai 16 anni in su. Dà indicazioni sulla tecnica e non sostituisce un personal trainer né un consulto medico. Se senti dolore, interrompi l’esercizio.""",
-    whatsnew="Prima versione di Satzbuch: segna gli allenamenti in fretta con i valori precedenti e il timer di recupero, routine e programmi per principianti, statistiche, calendario e record, più il controllo della tecnica con foto o video.",
+Setfolio è per persone dai 16 anni in su. Dà indicazioni sulla tecnica e non sostituisce un personal trainer né un consulto medico. Se senti dolore, interrompi l’esercizio.""",
+    whatsnew="Prima versione di Setfolio: segna gli allenamenti in fretta con i valori precedenti e il timer di recupero, routine e programmi per principianti, statistiche, calendario e record, più il controllo della tecnica con foto o video.",
 )
 
 T["pt"] = dict(
     lang="Português (pt-PT)",
-    name="Satzbuch – Diário de treino",
+    name="Setfolio – Diário de treino",
     subtitle="Musculação, sem conta",
     promo="Regista séries, kg e repetições em poucos toques, vê os valores da última vez e usa o temporizador de descanso. Histórico completo sempre grátis, sem conta.",
     keywords="ginásio,fitness,pesos,força,rotina,exercícios,descanso,temporizador,técnica,progresso,halteres",
-    description=f"""O Satzbuch é um diário de treino de força, sem treinador e sem conta. Registas séries, peso e repetições em poucos toques, vês o que fizeste da última vez e acompanhas o teu progresso.
+    description=f"""O Setfolio é um diário de treino de força, sem treinador e sem conta. Registas séries, peso e repetições em poucos toques, vês o que fizeste da última vez e acompanhas o teu progresso.
 
 REGISTA O TEU TREINO
 • Começa um treino vazio com um toque ou abre uma rotina.
 • Em cada série: valores da última vez, kg, repetições, visto. Um toque nos valores anteriores copia-os.
 • Tipos de série: aquecimento, normal, drop set, até à falha.
 • O temporizador de descanso arranca quando marcas uma série, ±15 segundos, com notificação se quiseres.
-• «Subir?»: se da última vez completaste todas as séries, o Satzbuch sugere um pouco mais e diz porquê.
+• «Subir?»: se da última vez completaste todas as séries, o Setfolio sugere um pouco mais e diz porquê.
 • Um treino em curso fica guardado, mesmo que feches a app.
 
 ROTINAS E EXERCÍCIOS
@@ -289,24 +289,24 @@ O pagamento é cobrado no teu ID Apple. A subscrição renova-se automaticamente
 Termos de utilização (EULA padrão da Apple): {EULA}
 Privacidade: {PRIVACY}
 
-O Satzbuch destina-se a maiores de 16 anos. Dá indicações sobre a técnica e não substitui um treinador nem aconselhamento médico. Se sentires dor, para o exercício.""",
-    whatsnew="Primeira versão do Satzbuch: regista treinos depressa com os valores anteriores e temporizador de descanso, rotinas e planos para principiantes, estatísticas, calendário e recordes, e ainda a verificação da técnica por foto ou vídeo.",
+O Setfolio destina-se a maiores de 16 anos. Dá indicações sobre a técnica e não substitui um treinador nem aconselhamento médico. Se sentires dor, para o exercício.""",
+    whatsnew="Primeira versão do Setfolio: regista treinos depressa com os valores anteriores e temporizador de descanso, rotinas e planos para principiantes, estatísticas, calendário e recordes, e ainda a verificação da técnica por foto ou vídeo.",
 )
 
 T["nl"] = dict(
     lang="Nederlands (nl-NL)",
-    name="Satzbuch – Trainingslogboek",
+    name="Setfolio – Trainingslogboek",
     subtitle="Krachttraining zonder account",
     promo="Noteer sets, kg en herhalingen in een paar tikken, zie je waarden van vorige keer en gebruik de rusttimer. Je volledige geschiedenis is altijd gratis, zonder account.",
     keywords="gym,fitness,sportschool,gewichten,schema,oefeningen,rust,timer,techniek,voortgang,routine,dagboek",
-    description=f"""Satzbuch is een trainingslogboek voor krachttraining, zonder trainer en zonder account. Je noteert sets, gewicht en herhalingen in een paar tikken, ziet wat je vorige keer deed en houdt je voortgang bij.
+    description=f"""Setfolio is een trainingslogboek voor krachttraining, zonder trainer en zonder account. Je noteert sets, gewicht en herhalingen in een paar tikken, ziet wat je vorige keer deed en houdt je voortgang bij.
 
 JE WORKOUT NOTEREN
 • Start een lege workout met één tik of open een routine.
 • Per set: waarden van vorige keer, kg, herhalingen, vinkje. Tik op de vorige waarden om ze over te nemen.
 • Soorten sets: warming-up, normaal, dropset, tot falen.
 • De rusttimer start zodra je een set afvinkt, ±15 seconden, met een melding als je wilt.
-• ‘Omhoog?’: haalde je vorige keer alle sets, dan stelt Satzbuch iets meer voor en zegt waarom.
+• ‘Omhoog?’: haalde je vorige keer alle sets, dan stelt Setfolio iets meer voor en zegt waarom.
 • Een lopende workout blijft bewaard, ook als je de app sluit.
 
 ROUTINES EN OEFENINGEN
@@ -336,24 +336,24 @@ De betaling wordt via je Apple ID in rekening gebracht. Het abonnement wordt aut
 Gebruiksvoorwaarden (standaard-EULA van Apple): {EULA}
 Privacy: {PRIVACY}
 
-Satzbuch is voor mensen vanaf 16 jaar. De app geeft aanwijzingen over techniek en vervangt geen trainer en geen medisch advies. Doet iets pijn, stop dan met de oefening.""",
-    whatsnew="De eerste versie van Satzbuch: snel workouts noteren met de waarden van vorige keer en een rusttimer, routines en beginnersschema’s, statistieken, kalender en records, plus de techniekcheck met foto of video.",
+Setfolio is voor mensen vanaf 16 jaar. De app geeft aanwijzingen over techniek en vervangt geen trainer en geen medisch advies. Doet iets pijn, stop dan met de oefening.""",
+    whatsnew="De eerste versie van Setfolio: snel workouts noteren met de waarden van vorige keer en een rusttimer, routines en beginnersschema’s, statistieken, kalender en records, plus de techniekcheck met foto of video.",
 )
 
 T["pl"] = dict(
     lang="Polski (pl-PL)",
-    name="Satzbuch – Dziennik treningów",
+    name="Setfolio – Dziennik treningów",
     subtitle="Trening siłowy bez konta",
     promo="Zapisuj serie, kg i powtórzenia w kilku dotknięciach, sprawdzaj wyniki z ostatniego razu i korzystaj z minutnika przerwy. Pełna historia zawsze za darmo, bez konta.",
     keywords="siłownia,fitness,ciężary,ćwiczenia,przerwa,minutnik,technika,postęp,rutyna,mięśnie,hantle",
-    description=f"""Satzbuch to dziennik treningu siłowego, bez trenera i bez konta. Zapisujesz serie, ciężar i powtórzenia w kilku dotknięciach, widzisz, co zrobiłeś ostatnio, i śledzisz swoje postępy.
+    description=f"""Setfolio to dziennik treningu siłowego, bez trenera i bez konta. Zapisujesz serie, ciężar i powtórzenia w kilku dotknięciach, widzisz, co zrobiłeś ostatnio, i śledzisz swoje postępy.
 
 ZAPISZ TRENING
 • Zacznij pusty trening jednym dotknięciem albo otwórz rutynę.
 • W każdej serii: wynik z ostatniego razu, kg, powtórzenia, odhaczenie. Dotknięcie poprzedniego wyniku go przepisuje.
 • Rodzaje serii: rozgrzewka, normalna, drop set, do upadku.
 • Minutnik przerwy startuje po odhaczeniu serii, ±15 sekund, z powiadomieniem, jeśli chcesz.
-• „Więcej?”: jeśli ostatnio zaliczyłeś wszystkie serie, Satzbuch proponuje trochę więcej i mówi dlaczego.
+• „Więcej?”: jeśli ostatnio zaliczyłeś wszystkie serie, Setfolio proponuje trochę więcej i mówi dlaczego.
 • Trwający trening zostaje zapisany, nawet gdy zamkniesz aplikację.
 
 RUTYNY I ĆWICZENIA
@@ -383,8 +383,8 @@ Płatność jest pobierana z Twojego Apple ID. Subskrypcja odnawia się automaty
 Warunki korzystania (standardowa umowa EULA Apple): {EULA}
 Prywatność: {PRIVACY}
 
-Satzbuch jest dla osób od 16 lat. Daje wskazówki dotyczące techniki i nie zastępuje trenera ani porady lekarskiej. Jeśli coś boli, przerwij ćwiczenie.""",
-    whatsnew="Pierwsza wersja Satzbuch: szybkie zapisywanie treningów z wynikiem z ostatniego razu i minutnikiem przerwy, rutyny i plany dla początkujących, statystyki, kalendarz i rekordy, a także sprawdzanie techniki ze zdjęcia lub wideo.",
+Setfolio jest dla osób od 16 lat. Daje wskazówki dotyczące techniki i nie zastępuje trenera ani porady lekarskiej. Jeśli coś boli, przerwij ćwiczenie.""",
+    whatsnew="Pierwsza wersja Setfolio: szybkie zapisywanie treningów z wynikiem z ostatniego razu i minutnikiem przerwy, rutyny i plany dla początkujących, statystyki, kalendarz i rekordy, a także sprawdzanie techniki ze zdjęcia lub wideo.",
 )
 
 HEAD = [("name", "Name"), ("subtitle", "Untertitel / Subtitle"), ("promo", "Werbetext / Promotional text"),
@@ -441,7 +441,7 @@ for code, t in T.items():
             f"Schlüsselwörter {counts['keywords']}/100 Zeichen ({kwb} Bytes UTF-8) · Beschreibung {counts['description']}/4000 · "
             f"Neu in 1.0 {counts['whatsnew']}/4000")
     summary.append(f"{code}: {line}")
-    md = [f"# Satzbuch: App-Store-Texte, {t['lang']}", "",
+    md = [f"# Setfolio: App-Store-Texte, {t['lang']}", "",
           "Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). "
           "Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.", ""]
     for k, h in HEAD:

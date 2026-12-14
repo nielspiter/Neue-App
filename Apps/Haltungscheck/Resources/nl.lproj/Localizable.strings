@@ -88,7 +88,7 @@
 "confidence.high" = "Duidelijk gezien";
 "issue.no_person" = "Geen persoon zichtbaar";
 "issue.several" = "Graag maar één persoon op de foto";
-"issue.underage" = "Satzbuch is voor 16 jaar en ouder";
+"issue.underage" = "Setfolio is voor 16 jaar en ouder";
 "issue.underage.d" = "We kunnen deze foto niet analyseren.";
 "issue.dark" = "Te donker of onscherp";
 "issue.cut" = "Niet het hele lichaam in beeld";
@@ -96,9 +96,9 @@
 "issue.no_exercise" = "Geen oefening zichtbaar";
 "issue.generic.d" = "Zet je telefoon opzij op heuphoogte, twee tot drie meter weg, met goed licht. Dan lukt het.";
 "pain.title" = "Doet het pijn: stop";
-"pain.result" = "Je gaf pijn aan. Stop met de oefening en laat het nakijken door een arts of fysiotherapeut. Satzbuch geeft hierover geen advies.";
-"pain.onboarding" = "Je gaf aan dat je pijn voelt bij het bewegen. Laat dit eerst nakijken door een arts of fysiotherapeut. Satzbuch helpt met techniek, niet met klachten.";
-"disclaimer" = "Satzbuch geeft techniektips, geen medisch advies. Stop meteen als iets pijn doet.";
+"pain.result" = "Je gaf pijn aan. Stop met de oefening en laat het nakijken door een arts of fysiotherapeut. Setfolio geeft hierover geen advies.";
+"pain.onboarding" = "Je gaf aan dat je pijn voelt bij het bewegen. Laat dit eerst nakijken door een arts of fysiotherapeut. Setfolio helpt met techniek, niet met klachten.";
+"disclaimer" = "Setfolio geeft techniektips, geen medisch advies. Stop meteen als iets pijn doet.";
 
 /* Training */
 "train.greeting" = "Eén nette herhaling is meer waard dan tien snelle.";
@@ -209,7 +209,7 @@
 "q.goal.comeback" = "Weer instappen";
 "q.goal.comeback.sub" = "Rustig beginnen na een pauze";
 "q.birth.title" = "In welk jaar ben je geboren?";
-"q.birth.sub" = "Satzbuch is voor 16 jaar en ouder.";
+"q.birth.sub" = "Setfolio is voor 16 jaar en ouder.";
 "q.exp.title" = "Hoe lang train je al?";
 "q.exp.beginner" = "Beginner";
 "q.exp.beginner.sub" = "Korter dan zes maanden";
@@ -233,7 +233,7 @@
 "q.sessions.4" = "4 keer";
 "q.sessions.5" = "5 keer of vaker";
 "q.pain.title" = "Voel je pijn bij het bewegen?";
-"q.pain.sub" = "Eerlijk is het best. Satzbuch vervangt geen medisch onderzoek.";
+"q.pain.sub" = "Eerlijk is het best. Setfolio vervangt geen medisch onderzoek.";
 "q.pain.no" = "Nee";
 "q.pain.sometimes" = "Soms een steekje";
 "q.pain.yes" = "Ja";
@@ -258,7 +258,7 @@
 "profile.rem.recheck" = "Zaterdag: een oefening opnieuw checken";
 "profile.safety" = "Veiligheid";
 "profile.safety.1" = "Stop meteen met de oefening als het pijn doet.";
-"profile.safety.2" = "Satzbuch vervangt geen advies van een arts of fysiotherapeut.";
+"profile.safety.2" = "Setfolio vervangt geen advies van een arts of fysiotherapeut.";
 "profile.safety.3" = "Eén foto wordt voor de analyse verzonden, niet door ons bewaard en niet gebruikt om AI te trainen; de AI-dienst kan verzoeken kort bewaren. Video’s, foto’s en geschiedenis blijven op je iPhone.";
 "rem.drill" = "Oefen kort je belangrijkste verbeterpunt voordat je begint.";
 "rem.recheck" = "Tijd voor een nieuwe foto: is de fout al weg?";
@@ -374,7 +374,7 @@
 "export.video" = "Video";
 "export.photo" = "Foto";
 "share.cue" = "Voor je volgende set: %@";
-"share.footer" = "Gemaakt met Satzbuch. Beoordeling van één moment, geen medisch advies.";
+"share.footer" = "Gemaakt met Setfolio. Beoordeling van één moment, geen medisch advies.";
 "result.speak" = "Tip voorlezen";
 "result.share" = "Resultaat delen";
 "result.otherExercise.change" = "Andere oefening";
@@ -722,7 +722,7 @@
 "me.tech.open" = "%d tips";
 "me.tech.checks" = "%d checks";
 "me.settings.d" = "Rust, herinneringen";
-"me.plus.line" = "Satzbuch Plus · meer routines en AI-techniekchecks";
+"me.plus.line" = "Setfolio Plus · meer routines en AI-techniekchecks";
 "stats.span" = "Periode";
 "stats.span.weeks4" = "4 wk";
 "stats.span.months3" = "3 mnd";

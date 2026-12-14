@@ -88,7 +88,7 @@
 "confidence.high" = "Wyraźnie widoczne";
 "issue.no_person" = "Nie widać żadnej osoby";
 "issue.several" = "Na zdjęciu tylko jedna osoba";
-"issue.underage" = "Satzbuch jest dla osób od 16 lat";
+"issue.underage" = "Setfolio jest dla osób od 16 lat";
 "issue.underage.d" = "Nie możemy przeanalizować tego zdjęcia.";
 "issue.dark" = "Za ciemno lub nieostro";
 "issue.cut" = "Nie całe ciało w kadrze";
@@ -96,9 +96,9 @@
 "issue.no_exercise" = "Nie widać ćwiczenia";
 "issue.generic.d" = "Postaw telefon z boku na wysokości bioder, dwa do trzech metrów od siebie, przy dobrym świetle. Wtedy się uda.";
 "pain.title" = "Jeśli boli: przerwij";
-"pain.result" = "Piszesz o bólu. Przerwij ćwiczenie i skonsultuj to z lekarzem lub fizjoterapeutą. Satzbuch nie doradza w tej sprawie.";
-"pain.onboarding" = "Podajesz, że odczuwasz ból przy ruchu. Najpierw skonsultuj to z lekarzem lub fizjoterapeutą. Satzbuch pomaga w technice, nie w dolegliwościach.";
-"disclaimer" = "Satzbuch daje wskazówki techniczne, nie porady medyczne. Przerwij natychmiast, jeśli coś boli.";
+"pain.result" = "Piszesz o bólu. Przerwij ćwiczenie i skonsultuj to z lekarzem lub fizjoterapeutą. Setfolio nie doradza w tej sprawie.";
+"pain.onboarding" = "Podajesz, że odczuwasz ból przy ruchu. Najpierw skonsultuj to z lekarzem lub fizjoterapeutą. Setfolio pomaga w technice, nie w dolegliwościach.";
+"disclaimer" = "Setfolio daje wskazówki techniczne, nie porady medyczne. Przerwij natychmiast, jeśli coś boli.";
 
 /* Training */
 "train.greeting" = "Jedno czyste powtórzenie jest warte więcej niż dziesięć szybkich.";
@@ -209,7 +209,7 @@
 "q.goal.comeback" = "Powrót do treningów";
 "q.goal.comeback.sub" = "Łagodny start po przerwie";
 "q.birth.title" = "Twój rok urodzenia?";
-"q.birth.sub" = "Satzbuch jest dla osób od 16 lat.";
+"q.birth.sub" = "Setfolio jest dla osób od 16 lat.";
 "q.exp.title" = "Jak długo już trenujesz?";
 "q.exp.beginner" = "Początkujący";
 "q.exp.beginner.sub" = "Mniej niż pół roku";
@@ -233,7 +233,7 @@
 "q.sessions.4" = "4 razy";
 "q.sessions.5" = "5 razy lub więcej";
 "q.pain.title" = "Czy odczuwasz ból przy ruchu?";
-"q.pain.sub" = "Szczerość się opłaca. Satzbuch nie zastępuje badania lekarskiego.";
+"q.pain.sub" = "Szczerość się opłaca. Setfolio nie zastępuje badania lekarskiego.";
 "q.pain.no" = "Nie";
 "q.pain.sometimes" = "Czasem coś ciągnie";
 "q.pain.yes" = "Tak";
@@ -258,7 +258,7 @@
 "profile.rem.recheck" = "W soboty: sprawdź ćwiczenie ponownie";
 "profile.safety" = "Bezpieczeństwo";
 "profile.safety.1" = "Natychmiast przerwij ćwiczenie, jeśli boli.";
-"profile.safety.2" = "Satzbuch nie zastępuje porady lekarza ani fizjoterapeuty.";
+"profile.safety.2" = "Setfolio nie zastępuje porady lekarza ani fizjoterapeuty.";
 "profile.safety.3" = "Jedno zdjęcie jest wysyłane do analizy, nie przechowujemy go i nie służy do trenowania AI; usługa AI może krótko przechowywać zapytania. Filmy, zdjęcia i historia zostają na twoim iPhonie.";
 "rem.drill" = "Przed startem przećwicz krótko najważniejszą poprawkę.";
 "rem.recheck" = "Czas na nowe zdjęcie: czy błąd już zniknął?";
@@ -374,7 +374,7 @@
 "export.video" = "Film";
 "export.photo" = "Zdjęcie";
 "share.cue" = "Na następną serię: %@";
-"share.footer" = "Zrobione w Satzbuch. Ocena jednego momentu, nie porada medyczna.";
+"share.footer" = "Zrobione w Setfolio. Ocena jednego momentu, nie porada medyczna.";
 "result.speak" = "Przeczytaj wskazówkę na głos";
 "result.share" = "Udostępnij wynik";
 "result.otherExercise.change" = "Inne ćwiczenie";
@@ -722,7 +722,7 @@
 "me.tech.open" = "%d uwagi";
 "me.tech.checks" = "%d sprawdzeń";
 "me.settings.d" = "Przerwa, przypomnienia";
-"me.plus.line" = "Satzbuch Plus · więcej rutyn i sprawdzeń techniki przez AI";
+"me.plus.line" = "Setfolio Plus · więcej rutyn i sprawdzeń techniki przez AI";
 "stats.span" = "Okres";
 "stats.span.weeks4" = "4 tyg.";
 "stats.span.months3" = "3 mies.";

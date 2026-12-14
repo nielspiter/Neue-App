@@ -1,11 +1,11 @@
-# Satzbuch: App-Store-Texte, Nederlands (nl-NL)
+# Setfolio: App-Store-Texte, Nederlands (nl-NL)
 
 Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
 ```text
-Satzbuch – Trainingslogboek
+Setfolio – Trainingslogboek
 ```
 
 ## Untertitel / Subtitle
@@ -29,13 +29,13 @@ gym,fitness,sportschool,gewichten,schema,oefeningen,rust,timer,techniek,voortgan
 ## Beschreibung / Description
 
 ```text
-Satzbuch is een trainingslogboek voor krachttraining, zonder trainer en zonder account. Je noteert sets, gewicht en herhalingen in een paar tikken, ziet wat je vorige keer deed en houdt je voortgang bij.
+Setfolio is een trainingslogboek voor krachttraining, zonder trainer en zonder account. Je noteert sets, gewicht en herhalingen in een paar tikken, ziet wat je vorige keer deed en houdt je voortgang bij.
 
 JE WORKOUT NOTEREN
 • Start een lege workout met één tik of open een routine.
 • Per set: waarden van vorige keer, kg, herhalingen, vinkje. Tik op de vorige waarden om ze over te nemen.
 • De rusttimer start zodra je een set afvinkt, ±15 seconden, met een melding als je wilt.
-• ‘Omhoog?’: haalde je vorige keer alle sets, dan stelt Satzbuch iets meer voor en zegt waarom.
+• ‘Omhoog?’: haalde je vorige keer alle sets, dan stelt Setfolio iets meer voor en zegt waarom.
 
 ROUTINES EN OEFENINGEN
 • Je eigen routines, geordend in mappen.
@@ -64,13 +64,13 @@ De betaling wordt via je Apple ID in rekening gebracht. Het abonnement wordt aut
 Gebruiksvoorwaarden (standaard-EULA van Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy: https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html
 
-Satzbuch is voor mensen vanaf 16 jaar. De app geeft aanwijzingen over techniek en vervangt geen trainer en geen medisch advies. Doet iets pijn, stop dan met de oefening.
+Setfolio is voor mensen vanaf 16 jaar. De app geeft aanwijzingen over techniek en vervangt geen trainer en geen medisch advies. Doet iets pijn, stop dan met de oefening.
 ```
 
 ## Neu in 1.0 / What's New in 1.0
 
 ```text
-De eerste versie van Satzbuch: snel workouts noteren met de waarden van vorige keer en een rusttimer, routines en beginnersschema’s, statistieken, kalender en records, plus de techniekcheck met foto of video.
+De eerste versie van Setfolio: snel workouts noteren met de waarden van vorige keer en een rusttimer, routines en beginnersschema’s, statistieken, kalender en records, plus de techniekcheck met foto of video.
 ```
 
 ## Zeichenzahlen / Character counts

@@ -1,2 +1,2 @@
-"NSCameraUsageDescription" = "Satzbuch utilise l’appareil photo pour des photos et vidéos de ton exercice. Les vidéos sont analysées uniquement sur ton iPhone ; une photo est envoyée pour l’analyse et n’est pas conservée par nous.";
-"NSMicrophoneUsageDescription" = "Quand tu filmes une vidéo, iOS enregistre aussi le son. Satzbuch n’analyse pas le son, et la vidéo ne quitte jamais ton iPhone.";
+"NSCameraUsageDescription" = "Setfolio utilise l’appareil photo pour des photos et vidéos de ton exercice. Les vidéos sont analysées uniquement sur ton iPhone ; une photo est envoyée pour l’analyse et n’est pas conservée par nous.";
+"NSMicrophoneUsageDescription" = "Quand tu filmes une vidéo, iOS enregistre aussi le son. Setfolio n’analyse pas le son, et la vidéo ne quitte jamais ton iPhone.";

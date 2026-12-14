@@ -1,11 +1,11 @@
-# Satzbuch: App-Store-Texte, English (en-US / en-GB)
+# Setfolio: App-Store-Texte, English (en-US / en-GB)
 
 Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
 ```text
-Satzbuch – Workout Log
+Setfolio – Workout Log
 ```
 
 ## Untertitel / Subtitle
@@ -29,13 +29,13 @@ gym,fitness,lifting,weightlifting,tracker,planner,routine,rest,timer,technique,p
 ## Beschreibung / Description
 
 ```text
-Satzbuch is a training log for strength training, without a coach and without an account. Log sets, weight and reps in a few taps, see what you did last time and keep an eye on your progress.
+Setfolio is a training log for strength training, without a coach and without an account. Log sets, weight and reps in a few taps, see what you did last time and keep an eye on your progress.
 
 LOG YOUR WORKOUT
 • Start an empty workout with one tap or open a routine.
 • Each set: last time's numbers, kg, reps, check mark. Tap last time's numbers to copy them.
 • The rest timer starts when you check off a set, ±15 seconds, with a notification if you like.
-• "Go up?": if you hit every set last time, Satzbuch suggests a little more and tells you why.
+• "Go up?": if you hit every set last time, Setfolio suggests a little more and tells you why.
 
 ROUTINES AND EXERCISES
 • Your own routines, sorted into folders.
@@ -64,13 +64,13 @@ Payment is charged to your Apple ID. The subscription renews automatically unles
 Terms of use (Apple standard EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy policy: https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html
 
-Satzbuch is for ages 16 and up. It gives pointers on technique and does not replace a coach or medical advice. If something hurts, stop the exercise.
+Setfolio is for ages 16 and up. It gives pointers on technique and does not replace a coach or medical advice. If something hurts, stop the exercise.
 ```
 
 ## Neu in 1.0 / What's New in 1.0
 
 ```text
-The first version of Satzbuch: fast workout logging with last time's numbers and a rest timer, routines and beginner plans, statistics, calendar and records, plus the technique check by photo or video.
+The first version of Setfolio: fast workout logging with last time's numbers and a rest timer, routines and beginner plans, statistics, calendar and records, plus the technique check by photo or video.
 ```
 
 ## Zeichenzahlen / Character counts

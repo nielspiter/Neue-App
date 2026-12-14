@@ -1,11 +1,11 @@
-# Satzbuch: App-Store-Texte, Italiano (it-IT)
+# Setfolio: App-Store-Texte, Italiano (it-IT)
 
 Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
 ```text
-Satzbuch – Diario palestra
+Setfolio – Diario palestra
 ```
 
 ## Untertitel / Subtitle
@@ -29,13 +29,13 @@ fitness,gym,bodybuilding,scheda,esercizi,recupero,timer,tecnica,progressi,forza,
 ## Beschreibung / Description
 
 ```text
-Satzbuch è un diario di allenamento per i pesi, senza personal trainer e senza account. Segni serie, peso e ripetizioni in pochi tocchi, vedi cosa hai fatto l’ultima volta e tieni d’occhio i tuoi progressi.
+Setfolio è un diario di allenamento per i pesi, senza personal trainer e senza account. Segni serie, peso e ripetizioni in pochi tocchi, vedi cosa hai fatto l’ultima volta e tieni d’occhio i tuoi progressi.
 
 SEGNA IL TUO ALLENAMENTO
 • Avvia un allenamento vuoto con un tocco o apri una routine.
 • Per ogni serie: valori dell’ultima volta, kg, ripetizioni, spunta. Un tocco sui valori precedenti li riprende.
 • Il timer di recupero parte quando spunti una serie, ±15 secondi, con notifica se vuoi.
-• «Aumentare?»: se l’ultima volta hai completato tutte le serie, Satzbuch propone un po’ di più e ti dice perché.
+• «Aumentare?»: se l’ultima volta hai completato tutte le serie, Setfolio propone un po’ di più e ti dice perché.
 
 ROUTINE ED ESERCIZI
 • Le tue routine, ordinate in cartelle.
@@ -64,13 +64,13 @@ Il pagamento viene addebitato sul tuo ID Apple. L’abbonamento si rinnova autom
 Condizioni d’uso (EULA standard di Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy: https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html
 
-Satzbuch è per persone dai 16 anni in su. Dà indicazioni sulla tecnica e non sostituisce un personal trainer né un consulto medico. Se senti dolore, interrompi l’esercizio.
+Setfolio è per persone dai 16 anni in su. Dà indicazioni sulla tecnica e non sostituisce un personal trainer né un consulto medico. Se senti dolore, interrompi l’esercizio.
 ```
 
 ## Neu in 1.0 / What's New in 1.0
 
 ```text
-Prima versione di Satzbuch: segna gli allenamenti in fretta con i valori precedenti e il timer di recupero, routine e programmi per principianti, statistiche, calendario e record, più il controllo della tecnica con foto o video.
+Prima versione di Setfolio: segna gli allenamenti in fretta con i valori precedenti e il timer di recupero, routine e programmi per principianti, statistiche, calendario e record, più il controllo della tecnica con foto o video.
 ```
 
 ## Zeichenzahlen / Character counts

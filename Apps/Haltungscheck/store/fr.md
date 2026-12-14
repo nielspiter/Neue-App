@@ -1,11 +1,11 @@
-# Satzbuch: App-Store-Texte, Français (fr-FR)
+# Setfolio: App-Store-Texte, Français (fr-FR)
 
 Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
 ```text
-Satzbuch – Carnet de muscu
+Setfolio – Carnet de muscu
 ```
 
 ## Untertitel / Subtitle
@@ -29,13 +29,13 @@ salle,fitness,entraînement,poids,haltères,force,programme,minuteur,repos,séan
 ## Beschreibung / Description
 
 ```text
-Satzbuch est un carnet d’entraînement pour la musculation, sans coach et sans compte. Tu notes séries, poids et répétitions en quelques touches, tu vois ce que tu as fait la dernière fois et tu suis tes progrès.
+Setfolio est un carnet d’entraînement pour la musculation, sans coach et sans compte. Tu notes séries, poids et répétitions en quelques touches, tu vois ce que tu as fait la dernière fois et tu suis tes progrès.
 
 NOTER TA SÉANCE
 • Lance une séance vide d’une touche ou ouvre une routine.
 • Pour chaque série : valeurs de la dernière fois, kg, répétitions, coche. Une touche sur les valeurs précédentes les reprend.
 • Le minuteur de repos démarre quand tu coches une série, ±15 secondes, avec une notification si tu veux.
-• « Augmenter ? » : si tu as réussi toutes les séries la dernière fois, Satzbuch propose un peu plus et explique pourquoi.
+• « Augmenter ? » : si tu as réussi toutes les séries la dernière fois, Setfolio propose un peu plus et explique pourquoi.
 
 ROUTINES ET EXERCICES
 • Tes propres routines, rangées dans des dossiers.
@@ -64,13 +64,13 @@ Le paiement est débité de ton identifiant Apple. L’abonnement se renouvelle 
 Conditions d’utilisation (CLUF standard d’Apple) : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Confidentialité : https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html
 
-Satzbuch est destiné aux personnes de 16 ans et plus. L’app donne des conseils de technique et ne remplace ni un coach ni un avis médical. En cas de douleur, arrête l’exercice.
+Setfolio est destiné aux personnes de 16 ans et plus. L’app donne des conseils de technique et ne remplace ni un coach ni un avis médical. En cas de douleur, arrête l’exercice.
 ```
 
 ## Neu in 1.0 / What's New in 1.0
 
 ```text
-Première version de Satzbuch : noter ses séances rapidement avec valeurs précédentes et minuteur de repos, routines et programmes débutant, statistiques, calendrier et records, plus le contrôle de technique par photo ou vidéo.
+Première version de Setfolio : noter ses séances rapidement avec valeurs précédentes et minuteur de repos, routines et programmes débutant, statistiques, calendrier et records, plus le contrôle de technique par photo ou vidéo.
 ```
 
 ## Zeichenzahlen / Character counts

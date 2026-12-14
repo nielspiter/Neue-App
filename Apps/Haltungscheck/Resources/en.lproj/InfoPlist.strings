@@ -1,2 +1,2 @@
-"NSCameraUsageDescription" = "Satzbuch uses the camera for photos and videos of your exercise. Videos are analysed only on your iPhone; a photo is sent for analysis and not stored by us.";
-"NSMicrophoneUsageDescription" = "When you record a video, iOS records sound too. Satzbuch does not analyse the sound, and the video never leaves your iPhone.";
+"NSCameraUsageDescription" = "Setfolio uses the camera for photos and videos of your exercise. Videos are analysed only on your iPhone; a photo is sent for analysis and not stored by us.";
+"NSMicrophoneUsageDescription" = "When you record a video, iOS records sound too. Setfolio does not analyse the sound, and the video never leaves your iPhone.";

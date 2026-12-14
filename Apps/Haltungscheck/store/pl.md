@@ -1,11 +1,11 @@
-# Satzbuch: App-Store-Texte, Polski (pl-PL)
+# Setfolio: App-Store-Texte, Polski (pl-PL)
 
 Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
 ```text
-Satzbuch – Dziennik treningów
+Setfolio – Dziennik treningów
 ```
 
 ## Untertitel / Subtitle
@@ -29,13 +29,13 @@ siłownia,fitness,ciężary,ćwiczenia,przerwa,minutnik,technika,postęp,rutyna,
 ## Beschreibung / Description
 
 ```text
-Satzbuch to dziennik treningu siłowego, bez trenera i bez konta. Zapisujesz serie, ciężar i powtórzenia w kilku dotknięciach, widzisz, co zrobiłeś ostatnio, i śledzisz swoje postępy.
+Setfolio to dziennik treningu siłowego, bez trenera i bez konta. Zapisujesz serie, ciężar i powtórzenia w kilku dotknięciach, widzisz, co zrobiłeś ostatnio, i śledzisz swoje postępy.
 
 ZAPISZ TRENING
 • Zacznij pusty trening jednym dotknięciem albo otwórz rutynę.
 • W każdej serii: wynik z ostatniego razu, kg, powtórzenia, odhaczenie. Dotknięcie poprzedniego wyniku go przepisuje.
 • Minutnik przerwy startuje po odhaczeniu serii, ±15 sekund, z powiadomieniem, jeśli chcesz.
-• „Więcej?”: jeśli ostatnio zaliczyłeś wszystkie serie, Satzbuch proponuje trochę więcej i mówi dlaczego.
+• „Więcej?”: jeśli ostatnio zaliczyłeś wszystkie serie, Setfolio proponuje trochę więcej i mówi dlaczego.
 
 RUTYNY I ĆWICZENIA
 • Własne rutyny, uporządkowane w folderach.
@@ -64,13 +64,13 @@ Płatność jest pobierana z Twojego Apple ID. Subskrypcja odnawia się automaty
 Warunki korzystania (standardowa umowa EULA Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Prywatność: https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html
 
-Satzbuch jest dla osób od 16 lat. Daje wskazówki dotyczące techniki i nie zastępuje trenera ani porady lekarskiej. Jeśli coś boli, przerwij ćwiczenie.
+Setfolio jest dla osób od 16 lat. Daje wskazówki dotyczące techniki i nie zastępuje trenera ani porady lekarskiej. Jeśli coś boli, przerwij ćwiczenie.
 ```
 
 ## Neu in 1.0 / What's New in 1.0
 
 ```text
-Pierwsza wersja Satzbuch: szybkie zapisywanie treningów z wynikiem z ostatniego razu i minutnikiem przerwy, rutyny i plany dla początkujących, statystyki, kalendarz i rekordy, a także sprawdzanie techniki ze zdjęcia lub wideo.
+Pierwsza wersja Setfolio: szybkie zapisywanie treningów z wynikiem z ostatniego razu i minutnikiem przerwy, rutyny i plany dla początkujących, statystyki, kalendarz i rekordy, a także sprawdzanie techniki ze zdjęcia lub wideo.
 ```
 
 ## Zeichenzahlen / Character counts

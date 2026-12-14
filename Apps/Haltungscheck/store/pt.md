@@ -1,11 +1,11 @@
-# Satzbuch: App-Store-Texte, Português (pt-PT)
+# Setfolio: App-Store-Texte, Português (pt-PT)
 
 Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
 ```text
-Satzbuch – Diário de treino
+Setfolio – Diário de treino
 ```
 
 ## Untertitel / Subtitle
@@ -29,13 +29,13 @@ ginásio,fitness,pesos,força,rotina,exercícios,descanso,temporizador,técnica,
 ## Beschreibung / Description
 
 ```text
-O Satzbuch é um diário de treino de força, sem treinador e sem conta. Registas séries, peso e repetições em poucos toques, vês o que fizeste da última vez e acompanhas o teu progresso.
+O Setfolio é um diário de treino de força, sem treinador e sem conta. Registas séries, peso e repetições em poucos toques, vês o que fizeste da última vez e acompanhas o teu progresso.
 
 REGISTA O TEU TREINO
 • Começa um treino vazio com um toque ou abre uma rotina.
 • Em cada série: valores da última vez, kg, repetições, visto. Um toque nos valores anteriores copia-os.
 • O temporizador de descanso arranca quando marcas uma série, ±15 segundos, com notificação se quiseres.
-• «Subir?»: se da última vez completaste todas as séries, o Satzbuch sugere um pouco mais e diz porquê.
+• «Subir?»: se da última vez completaste todas as séries, o Setfolio sugere um pouco mais e diz porquê.
 
 ROTINAS E EXERCÍCIOS
 • As tuas rotinas, organizadas em pastas.
@@ -64,13 +64,13 @@ O pagamento é cobrado no teu ID Apple. A subscrição renova-se automaticamente
 Termos de utilização (EULA padrão da Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacidade: https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html
 
-O Satzbuch destina-se a maiores de 16 anos. Dá indicações sobre a técnica e não substitui um treinador nem aconselhamento médico. Se sentires dor, para o exercício.
+O Setfolio destina-se a maiores de 16 anos. Dá indicações sobre a técnica e não substitui um treinador nem aconselhamento médico. Se sentires dor, para o exercício.
 ```
 
 ## Neu in 1.0 / What's New in 1.0
 
 ```text
-Primeira versão do Satzbuch: regista treinos depressa com os valores anteriores e temporizador de descanso, rotinas e planos para principiantes, estatísticas, calendário e recordes, e ainda a verificação da técnica por foto ou vídeo.
+Primeira versão do Setfolio: regista treinos depressa com os valores anteriores e temporizador de descanso, rotinas e planos para principiantes, estatísticas, calendário e recordes, e ainda a verificação da técnica por foto ou vídeo.
 ```
 
 ## Zeichenzahlen / Character counts

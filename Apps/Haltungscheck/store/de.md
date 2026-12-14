@@ -1,11 +1,11 @@
-# Satzbuch: App-Store-Texte, Deutsch (de-DE)
+# Setfolio: App-Store-Texte, Deutsch (de-DE)
 
 Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
 ```text
-Satzbuch – Trainingstagebuch
+Setfolio – Trainingstagebuch
 ```
 
 ## Untertitel / Subtitle
@@ -29,13 +29,13 @@ gym,fitness,workout,kraftsport,hantel,muskelaufbau,pausentimer,trainingsplan,üb
 ## Beschreibung / Description
 
 ```text
-Satzbuch ist ein Trainingstagebuch für Krafttraining, ohne Trainer und ohne Konto. Du trägst Sätze, Gewicht und Wiederholungen in wenigen Tipps ein, siehst, was du letztes Mal geschafft hast, und behältst deinen Fortschritt im Blick.
+Setfolio ist ein Trainingstagebuch für Krafttraining, ohne Trainer und ohne Konto. Du trägst Sätze, Gewicht und Wiederholungen in wenigen Tipps ein, siehst, was du letztes Mal geschafft hast, und behältst deinen Fortschritt im Blick.
 
 TRAINING EINTRAGEN
 • Leeres Training mit einem Tipp starten oder eine Routine öffnen.
 • Je Satz: Vorwert vom letzten Mal, kg, Wiederholungen, Haken. Ein Tipp auf den Vorwert übernimmt ihn.
 • Die Pausen-Uhr startet nach dem Haken, ±15 Sekunden, auf Wunsch mit Mitteilung.
-• „Steigern?“: Hast du letztes Mal alle Sätze geschafft, schlägt Satzbuch etwas mehr vor und nennt den Grund.
+• „Steigern?“: Hast du letztes Mal alle Sätze geschafft, schlägt Setfolio etwas mehr vor und nennt den Grund.
 
 ROUTINEN UND ÜBUNGEN
 • Eigene Routinen, sortiert in Ordnern.
@@ -64,13 +64,13 @@ Die Zahlung läuft über deine Apple-ID. Das Abo verlängert sich automatisch, w
 Nutzungsbedingungen (Apple-Standard-EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Datenschutz: https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html
 
-Satzbuch ist ab 16 Jahren. Die App gibt Hinweise zur Technik und ersetzt keine Trainerin, keinen Trainer und keine medizinische Beratung. Bei Schmerzen brich die Übung ab.
+Setfolio ist ab 16 Jahren. Die App gibt Hinweise zur Technik und ersetzt keine Trainerin, keinen Trainer und keine medizinische Beratung. Bei Schmerzen brich die Übung ab.
 ```
 
 ## Neu in 1.0 / What's New in 1.0
 
 ```text
-Die erste Version von Satzbuch: Training schnell eintragen mit Vorwert und Pausen-Uhr, Routinen und Einsteiger-Pläne, Statistik, Kalender und Rekorde, dazu der Technik-Check per Foto oder Video.
+Die erste Version von Setfolio: Training schnell eintragen mit Vorwert und Pausen-Uhr, Routinen und Einsteiger-Pläne, Statistik, Kalender und Rekorde, dazu der Technik-Check per Foto oder Video.
 ```
 
 ## Zeichenzahlen / Character counts

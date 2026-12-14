@@ -1,5 +1,12 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 15.12.2026 ca. 00:15 Wien (Teil 6)
+- Prüflauf 49387052151 **grün** (alter Stand d91d8b05). Neuer Prüflauf per dispatch für Limette gestartet (22:48 UTC) → Ergebnis prüfen, Fehler beheben, dann Fotos + TestFlight 3.
+- **Name entschieden: Setfolio** (Astra Runde 1 und blinde Runde 2 Platz 1, 23/25; Claude stimmt zu: Platelog zu nah an GainPlate). Websuche: keine App „Setfolio“ gefunden
+  (Marken-/Domainprüfung = Hürde vor Einreichung). Umgestellt: Recipe displayName, project.yml, alle Texte 8 Sprachen, Store-Texte (Grenzen ok), docs/haltungscheck. Interne Speicher-Schlüssel `satzbuch.*` bleiben.
+- **Symbol:** Motiv C (Astra-Sieger): zwei Scheiben/Buchrücken schwarz + Lesezeichen in Limette auf Weiß, `icon_motif.py` (Aufruf im Kopf der Datei), Probe `marke/setfolio-symbol-probe.png`.
+- Entwurfsseite/Frage zeigen noch „Satzbuch“ als Titel (nur Entwurfsbilder; bei nächster Überarbeitung umbenennen). DESIGN_STANDARD.md (cznay1, 23:25/23:35) geprüft: Limette erfüllt ihn (weiß, ein Akzent, Pillen-Knöpfe, feine Karten).
+
 ## Stand 15.12.2026 ca. 00:05 Wien (Teil 6)
 - **To-do 4 erledigt (NICHT kompiliert, Commit 86997956 [skip ci]):** Limette eingebaut.
   - `Sources/Log/Brand.swift`: Farben `lime` #B9E82F, `limeText` (#456B00 hell / Limette dunkel), `ink`, `line`, `surface2`, `corner` 22; Scheibenfarben nur noch für den Scheibenrechner;
