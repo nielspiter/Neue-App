@@ -45,10 +45,12 @@ final class AlarmEngine {
     func start(alarm: Date?, windowMinutes: Int, now: Date = .now) {
         startedAt = now
         state = .sleeping(alarm: alarm, window: windowMinutes)
+        // Ohne Wecker bleibt die App nicht wach: Hintergrund-Audio nur, wenn morgens wirklich ein Ton kommt (Apple 2.5.4).
+        guard let alarm else { return }
         configureSession()
         silence = player(resource: "stille", volume: 0.0)
         silence?.play()
-        if let alarm { scheduleBackup(at: alarm) }
+        scheduleBackup(at: alarm)
         startTimer()
     }
 

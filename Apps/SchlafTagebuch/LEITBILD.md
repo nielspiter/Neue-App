@@ -94,3 +94,22 @@ Begriffe „Sleep Quality“/„Sleep Notes“ wörtlich, Weckton-Namen, Kurven-
 ## 4. Offen
 - Menünamen und Startseite am echten iPhone prüfen (App Store gesperrt).
 - Deutsche Preise je Laufzeit belegen (Suchauszug nennt Beträge ohne Laufzeit).
+
+## 5. Abgleich mit den Video-Auswertungen (14.12.2026, Konto 2)
+Quelle: `docs/leitbild/videos/SchlafTagebuch/ZUSAMMENFASSUNG.md` und `video-01` … `video-06` (Zweig `claude/project-thread-cznay1`, Gemini, maschinell).
+Bestätigt: 5 Reiter in den Fassungen 2024 (Schlafen · Programme · Tagebuch · Statistik · Profil), Startseite = Weckzeit-Walze, Zeile mit
+Weckfenster, großer Start-Knopf; Schlafnotizen direkt nach „Start“ (Video 6, 13:35); Nachtbildschirm dunkel mit Uhr und „Stop“;
+Fenster 10/15/20/30/45 Min; Preis iOS DE **39,99 €/Jahr** mit 7 Tagen Test (Video 5, 15:54) – damit ist „vermutet“ oben belegt.
+
+| Befund aus den Videos | Nachtbuch | Folge |
+| --- | --- | --- |
+| Drei Weck-Arten: Fenster, feste Zeit, nur Analyse | Fenster 0/10/20/30 Min (0 = feste Zeit), Wecker aus = „Ohne Wecker, nur Tagebuch“ | schon da |
+| Notizen nach „Start“, nachträglich ergänzbar | Abend-Notizen vor „Gute Nacht“, im Morgen-Eintrag „Gestern Abend“ änderbar | schon da |
+| Stimmung morgens per 3 Gesichtern (nur Video 6) | Gefühl 1–5 mit Gesichtern | schon da, feiner |
+| Qualitäts-% wird als undurchsichtig kritisiert (Video 5, 14:08) | keine Zahl, nur eigenes Gefühl + Dauer + Regelmäßigkeit | Vorsprung, im Store-Text nennen |
+| Hoher Akkuverbrauch durch Messung (Video 3, 4) | keine Messung, stiller Ton nur zum Wachhalten | Vorsprung, im Store-Text nennen |
+| Partner/Ventilator verfälschen Messung (Video 5, 6) | misst nichts | Vorsprung |
+| Kein Video zeigt Export für den Arzt | Schlafprotokoll als PDF | Vorsprung bestätigt |
+| Langzeittrends hinter Abo (Frust) | 7 Tage Verlauf gratis, 30 Tage + Vergleich + PDF mit Plus | so lassen |
+| Bis zu 8 Tipps zum Ablegen des Handys | 1 Satz „App offen, iPhone am Ladekabel“ | reicht, weil nichts gemessen wird |
+| Apple-Watch-Vibration (Video 5) | – | später (eigene Uhr-App nötig) |

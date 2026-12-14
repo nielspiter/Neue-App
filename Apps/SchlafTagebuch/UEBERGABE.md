@@ -44,8 +44,17 @@ Eigener Wecker: „Wecker › Schlaf-Tagebuch (stündlich)“ trig_01UeFxyf9ZyB5
 - Projektseite: `koordination/projektseite/projekte/schlaf.json`, Fragen `schlaf-entwuerfe`, `schlaf-mikrofon`, `schlaf-appstore-eintrag`
   (auf cznay1); Entscheidungen in `koordination/entscheidungen/schlaf.md`; Gesprächsbuch `VERLAUF.md`.
 
+- 14.12. 17:20 Wien (Konto 2, Teil 2): Video-Abgleich Sleep Cycle in `LEITBILD.md` Abschnitt 5 (Abläufe bestätigt, Preis 39,99 €/Jahr
+  belegt, keine Lücke). Fehler behoben: „Ohne Wecker“ startete trotzdem den stillen Hintergrund-Ton (`AlarmEngine.start` endet jetzt
+  ohne Wecker vor dem Ton). Prüfer-Hinweis für Apple in `APPREVIEW.md`. Hürden (3 Zeilen „schlaf“) in koordination/HUERDEN.md und
+  als Aufgaben in projekte/schlaf.json. Astra-Runde `frage-design-nachtbuch-1` (Bewertung blind + Astra-Entwürfe für 4 Bildschirme,
+  Punkt 7 des Auftrags) steht in anfrage.txt auf cznay1 und wartet auf den Lauf „Konzept-Gegenlesen“; Ergebnis kommt als
+  docs/qualitaet/gegenlesen/frage-design-nachtbuch-1.md. Bildschirmfotos 49315387289 und TestFlight 49317541093 warten auf einen Mac-Rechner.
+
 ## Nächster Schritt
-1. Prüflauf (Run 49290833236) auswerten, Fehler beheben, erneut laufen lassen („Alles auf Auto“: Prüfläufe ohne Rückfrage).
+1. Astra-Ergebnis frage-design-nachtbuch-1.md (cznay1) lesen, Astra-HTML zu Bildern (entwuerfe/astra/), alle Entwürfe bewerten
+   (Claude + Unter-Agent blind), Runde 2 falls keine Einigung, Ergebnis in entwuerfe/abstimmung.md, Platz 1 sofort einbauen.
+   Auch prüfen: „Guten Morgen!“ als Kopf des Morgen-Eintrags ist ein verbotenes KI-Muster (SOLL 18:15 B) – ersetzen.
 2. Bildschirmfotos prüfen (Nacht, Morgen-Eintrag, Tagebuch, Verlauf, Ich, Nachtbildschirm), gegen Platz 1 vergleichen.
 3. Wahl des Inhabers auf der Entwurfsseite abholen und einarbeiten.
 4. Danach: Bewertungshinweis für Apple (Hintergrund-Audio nur in der Nacht), App Store Connect (Inhaber), Testversion.
