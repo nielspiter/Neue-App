@@ -1,4 +1,16 @@
-# Kartenwert – Übergabe (Stand 14.12.2026, Bau nach Platz 1 erledigt, nicht kompiliert)
+# Kartenwert – Übergabe (Stand 14.12.2026 ca. 14:15 Wien, Konto 1: Sprachauswahl + 8 Sprachen, Prüflauf läuft)
+
+**Neu (Konto 1, Chat „1 App-Programmierung › Kartenwert“, Startauftrag `koordination/start/kartenwert.md` auf cznay1):**
+- Sprachauswahl im Profil (`Sources/L10n.swift` `AppLang`, `ValueView.swift` `ProfileScreen`): Wie das iPhone + DE, EN, FR, ES, IT, PT, NL, PL;
+  eigene Texte sofort (`.id(languageRaw)` an der Wurzel, `.environment(\.locale)`), Kern-Texte und Sprache der Auswertung ab dem nächsten Start
+  (`AppleLanguages`). Eigener Typname `AppLang`, damit `PhotoCore.AppLanguage` nicht verdeckt wird. Tests `Tests/LanguageTests.swift`.
+- Texte in 8 Sprachen (`Resources/<sprache>.lproj`), zweites Modell liest gegen; `project.yml` `CFBundleLocalizations` mit allen 8.
+- `scripts/aktive_apps.txt` **nur auf diesem Zweig** = Kartenwert (sonst baut die CI Kartenwert nicht). Nie in den Sammelzweig übernehmen.
+- Annahmen (Grundregel „Alles auf Auto“): Entwürfe Platz 1; keine Einstellung „Sprache der Karten“ (Frage `kartenwert-kartensprache`). Siehe `koordination/entscheidungen/kartenwert.md`.
+- Gesprächsbuch: `VERLAUF.md`. Projektseite: `koordination/projektseite/projekte/kartenwert.json` (cznay1).
+- Nächste Schritte: Prüflauf grün machen → TestFlight (`testflight.yml`, app=Kartenwert) → Vorführ-Ergebnis Münzen → Store-Texte + Bildschirmfotos in 8 Sprachen → Frage „Einreichen“ als Datei.
+
+(Ab hier Stand Konto 2:)
 
 Zweig: `claude/kartenwert-leitbild` (von `claude/project-thread-hebc7k`). Chat: „1 App-Programmierung › Kartenwert (Konto 2)“.
 Startsatz für einen Nachfolger: „Lies Apps/Kartenwert/UEBERGABE.md auf deinem Zweig claude/kartenwert-leitbild und mach weiter.“
