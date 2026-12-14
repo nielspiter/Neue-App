@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Pescala</title>
+  <desc id="desc">
+    Schwarze Fischsilhouette mit ausgesparten Messstrichen
+    auf chartreusefarbenem Grund.
+  </desc>
+
+  <!-- Vollflächiger Hintergrund -->
+  <rect width="1024" height="1024" fill="#C9E22C"/>
+
+  <!-- Fischkörper und Messkante als einzige Silhouette -->
+  <path fill="#121416" d="
+    M 100 510
+    C 164 371 303 284 450 284
+    C 555 284 636 333 698 406
+    L 906 284
+    L 850 512
+    L 906 740
+    L 698 618
+    C 661 673 619 712 576 732
+    L 554 732
+    L 554 626
+    L 508 626
+    L 508 732
+    L 456 732
+    L 456 544
+    L 410 544
+    L 410 732
+    L 358 732
+    L 358 626
+    L 312 626
+    L 312 732
+    C 216 705 140 618 100 510
+    Z"/>
+
+  <!-- Auge -->
+  <circle cx="252" cy="474" r="42" fill="#C9E22C"/>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Rivanota</title>
+  <desc id="desc">
+    Ein aufgeschlagenes Buch aus einer hellen und einer
+    chartreusefarbenen Seite mit einem Fluss im Mittelfalz.
+  </desc>
+
+  <!-- Tusche -->
+  <rect width="1024" height="1024" fill="#121416"/>
+
+  <!-- Linke Buchseite -->
+  <path fill="#F1F2EF" d="
+    M 128 258
+    Q 296 176 462 254
+    C 604 414 244 512 414 812
+    Q 282 730 128 786
+    Z"/>
+
+  <!-- Rechte Buchseite -->
+  <path fill="#C9E22C" d="
+    M 548 254
+    Q 722 176 896 258
+    L 896 786
+    Q 738 730 610 812
+    C 324 552 738 442 548 254
+    Z"/>
+</svg>

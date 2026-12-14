@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Pescala – Messanschlag</title>
+  <desc id="desc">
+    Heller Fisch auf einem chartreusefarbenen Messbrett
+    mit linkem Anschlag auf dunklem Hintergrund.
+  </desc>
+
+  <!-- Tusche -->
+  <rect width="1024" height="1024" fill="#121416"/>
+
+  <!-- Fisch -->
+  <path fill="#F1F2EF" d="
+    M 218 430
+    C 280 306 390 257 511 257
+    C 608 257 678 306 732 368
+    L 894 275
+    L 849 432
+    L 894 589
+    L 732 496
+    C 668 558 598 599 497 599
+    C 376 599 276 539 218 430
+    Z"/>
+
+  <!-- Auge -->
+  <circle cx="343" cy="408" r="36" fill="#121416"/>
+
+  <!-- Anschlag und Messbrett -->
+  <path fill="#C9E22C" d="
+    M 126 245
+    L 218 245
+    L 218 724
+    L 898 724
+    L 898 812
+    L 126 812
+    Z"/>
+
+  <!-- Gut sichtbare Teilstriche -->
+  <g fill="#C9E22C">
+    <rect x="292" y="659" width="44" height="70"/>
+    <rect x="428" y="625" width="44" height="104"/>
+    <rect x="564" y="659" width="44" height="70"/>
+    <rect x="700" y="625" width="44" height="104"/>
+    <rect x="836" y="659" width="44" height="70"/>
+  </g>
+</svg>

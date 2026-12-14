@@ -29,5 +29,11 @@ Platz 1 **Catchmark** · Platz 2 Piscato · Platz 3 Mesura.
 ## Logo (Claude, Entwürfe in marke/logo/, Vorschau 180 px + 60 px: logo/vorschau.png)
 Entwürfe c1-messbrett.svg (Empfehlung: Fisch auf dem Messbrett, rote Schonmaß-Linie – auf 60 px klar), c2-stempel.svg (Stempelrahmen mit „C“ und Teilstrichen, passt nur zu Catchmark), c3-haken.svg (Haken über Lineal; Widerhaken noch nachzeichnen). Ideen: (1) Messbrett-Kante mit Fischkopf an der Null, Chartreuse auf Tusche; (2) Stempelrahmen mit „C“ und Teilstrichen; (3) Haken als Schonmaß-Strich auf Lineal.
 
-## Astra
-Auftrag cznay1 `docs/qualitaet/gegenlesen/eingabe/name-fangbuch-auftrag.md`, Zeile `frage-name-fangbuch-1`. Danach gemeinsame Bewertung bis 3 Runden.
+## Astra Runde 1 (14.12. 21:05 UTC, cznay1 docs/qualitaet/gegenlesen/frage-name-fangbuch-1.md, 0,56 $)
+Namen: **Pescala** 20/20 (pesca + scala: Angeln + Maßstab), Finota 17, Rivanota 17, Merilo 16, Pescanota 16, Finmetra 15, Mezura 15, Finatlas 14,
+Mezuro (Konflikt: niederländische Firma Mezuro). Markenregister nicht geprüft. Vorschlag Store: „Pescala – Fangbuch“, Untertitel „Fisch erkennen, Länge schätzen“.
+Symbole: logo/a1-pescala-fisch.svg (Empfehlung 19/20: Fischsilhouette, Unterkante mit Messstrichen), a2-finota-liste, a3-rivanota-buch, a4-pescala-anschlag.
+
+## Runde 2 (blind, alle 17 Namen + 7 Symbole)
+Unterlagen `runde2/` (auftrag.md, vorschau.png, S1–S7.svg). Claude-Unter-Agent → `runde2/claude-bewertung.md`; Astra → cznay1 Zeile `frage-name-fangbuch-2`.
+Schlüssel N/S → Namen/Dateien wird nach beiden Bewertungen in `runde2/schluessel.json` abgelegt.
