@@ -258,3 +258,5 @@ frage-design-schwangerschaft-2: docs/qualitaet/gegenlesen/eingabe/design-schwang
 
 # Lauf: Design-Abstimmung Wegbuch/Kilovia Runde 2 (Erwiderung), nur Text, Konto 2
 frage-design-wegbuch-2: docs/qualitaet/gegenlesen/eingabe/design-wegbuch-runde2-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-wegbuch-abstimmung-r1.md
+# Lauf: Verabredet (Partnersuche) – Symbol Runde 1 (SOLL.md 19:40/19:50), Konto 2
+frage-logo-verabredet-1: docs/qualitaet/gegenlesen/eingabe/logo-verabredet-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-verabredet-soll.md docs/qualitaet/gegenlesen/eingabe/logo-verabredet/logo-verabredet-entwuerfe.png docs/qualitaet/gegenlesen/eingabe/logo-verabredet/logo-verabredet-start-A.png docs/qualitaet/gegenlesen/eingabe/logo-verabredet/logo-verabredet-start-B.png docs/qualitaet/gegenlesen/eingabe/logo-verabredet/logo-verabredet-start-C.png docs/qualitaet/gegenlesen/eingabe/logo-verabredet/logo-verabredet-start-D.png docs/qualitaet/gegenlesen/eingabe/logo-verabredet/logo-verabredet-start-E.png
