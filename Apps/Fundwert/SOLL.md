@@ -1,5 +1,35 @@
 # Soll-Konzept: Fundwert
 
+## Leitbild-Soll 14.12.2026 (gilt vor allen älteren Abschnitten dieser Datei)
+
+Grundlage: `LEITBILD.md` (Leitbild **AntiqSnap**, Abgleich Curio; WorthPoint nur für „Marke nachschlagen“), Leitbild-Verfahren Schritt 3:
+Menüführung und Kernabläufe des Leitbilds übernehmen, eigenes Aussehen (Ochsenblut/Messing, Serifenschrift, eigenes Symbol, eigene Texte).
+
+**Menüleiste (neu):** Start · Fragen · [Kamera, schwebend in der Mitte] · Sammlung · Profil.
+- **Start:** große Karte „Stück bestimmen“, darunter Werkzeugkasten (Flohmarkt-Preis prüfen, Möbel einschätzen, Marke zeigen,
+  Zustand prüfen), darunter Leitfäden (offline) und die letzten Funde.
+- **Fragen:** alle Fragen zu eigenen Stücken als Liste (heute je Stück versteckt); neue Frage mit Stückwahl. Kein freier Plauder-Chat,
+  jede Antwort bezieht sich auf ein gespeichertes Stück (Daten wie im Datenblatt).
+- **Kamera:** ein Tipp in den Aufnahme-Ablauf des Kerns (bis vier Fotos). Vor der ersten Aufnahme einmal die Foto-Tipps (gut/zu nah/zu weit/unscharf).
+- **Sammlung:** Vitrine mit Gesamtspanne, Filter nach Art und Sortieren oben sichtbar, Suche, Regale, Verlauf (inkl. Flohmarkt-Verlauf), Bericht/CSV.
+- **Profil:** Kern-Profil plus **Sprache** (Wie das iPhone, Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski),
+  sofort wirksam, lokal gespeichert.
+- **Ergebnis** in der Reihenfolge des Leitbilds: Foto → Name → Wertspanne → Sicherheit/Seltenheit als Stufe → Knopf „In die Sammlung“ →
+  verkaufte Vergleichsstücke (Link) → Geschichte/Datierung → Merkmale → Rat. 3 Tipps vom Start bis gespeichert (wie Leitbild).
+
+**Nicht übernommen:** Bezahlseite vor dem ersten Ergebnis, Wochenabo, Konto beim Anbieter, fremde Bilder ähnlicher Stücke.
+**Eigener Nutzen bleibt:** Spannen statt Einzelpreis, Original-oder-Nachbau, Flohmarkt-Urteil, Möbel mit Herrichten-Rechnung, Gutachter-Mappe.
+
+**Sprachen (Inhaber 14.12., 04:30/04:40):** erste Fassung in DE, EN, FR, ES, IT, PT, NL, PL (`Resources/<sprache>.lproj`), App-Store-Texte je Sprache,
+Gegenlesen durch ein zweites Modell. Kern-Bildschirme zeigen bis zur Kern-Aufgabe die Sprache des iPhones.
+
+**2. Schritt:** Sicherung und Abgleich über die eigene iCloud des Nutzers, Anmeldung mit Apple-ID (Leitbild hat ein Konto, keine Webversion).
+
+**Aufbau-Variante (Änderung gegenüber Welle 2):** Leiste mit schwebendem Mittelknopf statt klassisch; sonst bleibt die Zeile in `docs/VARIANTEN.md`
+(Fragebogen Balken + Kacheln, linksbündig, direkt zur Kamera, Spotlight-Bezahlseite, Scan-Strahl, Ecken-Rahmen, Fahrplan Stufen,
+gefüllte Karten, einfarbige abgerundete Knöpfe, getönter Hintergrund, Serifenschrift sehr fett). Meldung an die Steuerung für VARIANTEN.md.
+
+
 Stand: 2026-11-28 · Punktzahl: Selbstbewertung 76 (Messlatte 1.2), **Gegenprüfung 58,2** (Messlatte 2.0: „erfüllt“ nur
 mit Foto, Test oder Messwert). Runde 2 behebt die Befunde der Gegenprüfung; neue Prüfung steht aus.
 
