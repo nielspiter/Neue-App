@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<rect width="1024" height="1024" fill="#17191B"/>
+<!-- Strecke diagonal: rot gestrichelt (offen) bis zur Weiche, dann schwarz durchgezogen bis ins Haus mit Leuchte -->
+<path d="M170 854 L404 620" fill="none" stroke="#FF5A4E" stroke-width="64" stroke-dasharray="70 54" stroke-linecap="butt"/>
+<path d="M404 620 L640 384" fill="none" stroke="#E9ECEE" stroke-width="72" stroke-linecap="square"/>
+<path d="M664 168 L868 336 V560 H460 V336 Z" fill="#E9ECEE"/>
+<circle cx="664" cy="430" r="66" fill="#1E9E4A"/>
+</svg>

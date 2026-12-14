@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<rect width="1024" height="1024" fill="#DDE0E3"/>
+<!-- Kontrollleuchte von vorn: schwarze Fassung, Linse in Hausform -->
+<circle cx="512" cy="512" r="360" fill="#16181A"/>
+<path d="M512 282 L702 440 V700 H322 V440 Z" fill="#1E9E4A"/>
+</svg>

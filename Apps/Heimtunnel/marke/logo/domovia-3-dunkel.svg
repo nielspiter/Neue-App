@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<rect width="1024" height="1024" fill="#17191B"/>
+<!-- Dach und Leitung: Leitung kommt von unten, endet unter dem Dach an der Leuchte -->
+<path d="M196 540 L512 262 L828 540" fill="none" stroke="#E9ECEE" stroke-width="92" stroke-linecap="square" stroke-linejoin="miter"/>
+<path d="M512 880 V612" fill="none" stroke="#E9ECEE" stroke-width="76" stroke-linecap="square"/>
+<circle cx="512" cy="500" r="74" fill="#1E9E4A"/>
+</svg>

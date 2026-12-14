@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<rect width="1024" height="1024" fill="#DDE0E3"/>
+<!-- D als Tunnelmund: schwarze D-Form, innen die Öffnung mit grüner Leuchte -->
+<path d="M262 190 H500 A322 322 0 0 1 500 834 H262 Z" fill="#16181A"/>
+<path d="M402 330 H500 A182 182 0 0 1 500 694 H402 Z" fill="#DDE0E3"/>
+<circle cx="528" cy="512" r="74" fill="#1E9E4A"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<rect width="1024" height="1024" fill="#17191B"/>
+<!-- Leitung: offene Station (iPhone) unten links, Leitung um die Ecke zur gefüllten Station (Zuhause) mit grüner Leuchte -->
+<rect x="178" y="654" width="216" height="216" fill="#232629" stroke="#E9ECEE" stroke-width="56"/>
+<path d="M394 762 H724 V450" fill="none" stroke="#E9ECEE" stroke-width="72" stroke-linecap="square"/>
+<rect x="574" y="150" width="300" height="300" fill="#E9ECEE"/>
+<circle cx="724" cy="300" r="74" fill="#1E9E4A"/>
+</svg>

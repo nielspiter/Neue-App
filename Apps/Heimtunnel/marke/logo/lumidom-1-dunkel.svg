@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<rect width="1024" height="1024" fill="#17191B"/>
+<!-- Hausumriss als Fassung, darin eine große grüne Leuchte -->
+<path d="M512 176 L838 446 V850 H186 V446 Z" fill="#232629" stroke="#E9ECEE" stroke-width="80" stroke-linejoin="miter"/>
+<circle cx="512" cy="616" r="150" fill="#1E9E4A"/>
+</svg>
