@@ -21,7 +21,9 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 
 ## Stand 14.12.2026 ca. 16:50 Wien (Konto 2 hat übernommen)
 - Konto 2 übernimmt bis Mi 16.12. 9:00 Wien (Startauftrag `koordination/start-konto2/zutatenklar.md`, cznay1). Stündlicher Wecker
-  „Wecker › Zutatenklar (stündlich)“ (trig_012dVNb8kEE7UeqKSU8DqSkn) zeigt auf den jeweils aktiven Konto-2-Chat.
+  „Wecker › Zutatenklar (stündlich)“ trig_01MSxVkqATyA4c3V3W5A7QZZ weckt „Zutatenklar (Teil 2)“ (session_017o49zBCvDi9w6N2AUzRd5T).
+  Der alte Wecker trig_012dVNb8kEE7UeqKSU8DqSkn (weckt Teil 1, session_017o49zCF2zW1MK8LoGxYyBr) ließ sich nicht löschen; Teil 1 arbeitet bei
+  diesem Wecken nicht mehr, sondern verweist auf Teil 2. Der Inhaber oder die Steuerung kann ihn löschen.
 - Entwürfe Fassung 2 nach SOLL.md 16:30–18:15: `entwuerfe/gen_frage2.py` → `auswahl2.html`, Bilder `entwuerfe/bilder2/`, Frage
   `koordination/projektseite/fragen/zutatenklar-entwuerfe.json` (cznay1). 5 eigene Stile (Zutatenverzeichnis = Empfehlung, Kassenbon, Kreidetafel,
   Prüfstempel, Gewürzregal), im Stilregister eingetragen. Fassung 1 (`gen_frage.py`) bleibt erhalten.
