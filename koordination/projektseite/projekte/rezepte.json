@@ -436,6 +436,51 @@
    "ergebnis": "Bonschiene eingebaut (cfaad7be), Prüflauf läuft",
    "stunden": 4,
    "stunden_ist": 2
+  },
+  {
+   "nr": 34,
+   "phase": "Leitbild",
+   "titel": "Recherche Videos (mind. 15, Hauptabläufe Bild für Bild) – SOLL.md 19:30",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "bisher 7 Video-Links",
+   "stunden": 2
+  },
+  {
+   "nr": 35,
+   "phase": "Leitbild",
+   "titel": "Recherche Internet (App-Store DE/US, Hilfeartikel, ≥ 40 Bewertungen, Tests/Foren, Quellen mit Link)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "stunden": 2
+  },
+  {
+   "nr": 36,
+   "phase": "Marke",
+   "titel": "Internationaler Name (Claude + Astra je ≥ 8, Prüfung, bis 3 Runden)",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "„Rezeptheft“ fällt durch (deutsch); Vorschläge laufen",
+   "stunden": 2
+  },
+  {
+   "nr": 37,
+   "phase": "Marke",
+   "titel": "Markenidee und App-Symbol (Claude + Astra je ≥ 3 SVG, 60-px- und Startbildschirm-Probe)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "stunden": 2
+  },
+  {
+   "nr": 38,
+   "phase": "Marke",
+   "titel": "Grundstil an Name und Markenidee anpassen, in App übernehmen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "stunden": 2
   }
  ],
  "ergebnisse": [
@@ -521,6 +566,6 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-14T16:05:00Z",
+ "aktualisiert": "2026-12-14T16:35:00Z",
  "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 2)"
 }
