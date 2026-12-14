@@ -263,3 +263,18 @@ Inhaber: nur Actions auf 30 $ anheben, die anderen Budgets (Packages, Git LFS, A
 Wecker auf frische Chats umgestellt (Tagesrunde trig_01FzYkqicDJ4nEXcGryW5SMc, Überplanung trig_01HLM7r9uewDJx1NL4XkhzMi,
 Wochenbericht trig_01HzP2fDfDnDyegqAuHCbefN, Kurzprüfung Samstag trig_01EShGYJGbsCu8NjWRGSXoE7, Modell-Prüfung
 trig_01LWFfCjP5R6CT8au1WKnSQ1); die alten an diesen Chat gebundenen sind aus.
+
+## Nachtrag 14.12.2026 ca. 01:10 Wien: Baumstruktur, zentrale Steuerung, Soll-Konzept je Projekt (Inhaber, bindend)
+
+- Baumstruktur (Inhaber: „ganz oben steht die Projektstruktur … App-Programmierung … Business-Steuerung mit KI … Apothekengehirn … KI-Baukasten … sonstige Programme … Milchglas. Wenn es andere Dinge gibt, dann brauche ich da wieder eine Oberstruktur“):
+  - 0 Projektsteuerung (zentraler Chat; Unterpunkt: Projektseiten)
+  - 1 App-Programmierung › je App ein Chat (Kartenwert, Blutdruck-Tagebuch, GainPlate, Mitschrift, Trainings-Tagebuch, Jagd-Karte, Bibel & Glaube, Fangbuch, Angebote & E-Rechnung, Schlaf-Tagebuch); Hilfsmittel: Videos der Marktführer lesen
+  - 2 Business-Steuerung mit KI › Apotheken-Gehirn, KI-Baukasten
+  - 3 Sonstige Programme › Milchglas (Mac-App, dann iPhone)
+  - 4 Technik › Mac Bau-Rechner, Zweiter Zugang
+  - Z Archiv › alte Chats
+  Chat-Titel immer „<Nr> <Oberkategorie> › <Projekt>“. Neues bekommt eine passende Oberkategorie; Nummern nicht umwidmen.
+- Bindung: Was der Inhaber in der Projektsteuerung sagt, gilt für alle Projekt-Chats als seine Anweisung. Er öffnet keine Projekt-Chats mehr zum Nachsehen.
+- Rückweg: koordination/meldungen/an-steuerung.md (Neue-App, cznay1) bzw. docs/meldungen/an-steuerung.md (apotheken-gehirn). Die Steuerung liest beides bei jeder Nachricht des Inhabers, die Tagesrunde jeden Morgen.
+- Prüfbarkeit: Projekt-Chats dürfen und sollen bei Geld oder Daueraufgaben die eigenen Worte des Inhabers selbst nachlesen (list_events auf session_01MbRKuBkEy8VzVofEastSnz, kinds user). Bleibt Zweifel: FRAGE-Zeile, die Steuerung fragt ihn.
+- Je Projekt (Inhaber): grafisches Soll-Konzept (worauf festgelegt, Quellen: seine Sprachnachrichten, frühere Chats und Projekte, verwandte Apps; Zeitleiste; „was wird von Ihnen verlangt“) und Fragendurchgang (Auswahlknöpfe, immer eigene Antwort, jede Aufgabe mit Schritt-für-Schritt-Anleitung), nach jeder Änderung aktuell. In der Steuerung als Erstes: Zusammenfassung aller Projekte + ein gemeinsamer Fragendurchgang + Umschalter zwischen Projekten. Umsetzung: Chat „0 Projektsteuerung › Projektseiten“, Anleitung koordination/PROJEKTSEITEN.md.
