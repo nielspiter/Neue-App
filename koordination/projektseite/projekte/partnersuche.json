@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Tinder (Abgleich Hinge)",
  "kurz": "„Verabredet“: Partnersuche – erst der Plan, dann die Person. Treffen vorschlagen statt wischen, Chat nur mit Termin, Echtheits-Prüfung per Foto-KI.",
- "aktualisiert": "2026-12-14 17:50 UTC",
+ "aktualisiert": "2026-12-14 18:30 UTC",
  "von": "1 App-Programmierung › Partnersuche (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 22,
- "stand": "Entwürfe Runde 1 fertig; internationaler Name gesucht (Favorit „Venio“), Astra-Aufträge für Entwürfe und Namen eingereiht; App-Bau erste Fassung läuft.",
+ "fortschritt": 40,
+ "stand": "Erste App-Fassung gebaut (alle Bildschirme Platz 1, 8 Sprachen, Beispiel-Dienst, Proxy-Rezept, Tests); Prüflauf 49340891066 läuft.",
  "stand_datum": "2026-12-14",
- "naechstes": "Astra-Ergebnisse auswerten (Name, Entwürfe), Logo, dann Prüflauf der ersten Fassung.",
+ "naechstes": "Prüflauf auswerten und Fehler beheben; Astra-Ergebnisse (Name, Entwürfe) einarbeiten; dann TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -166,61 +166,67 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Ordner, project.yml, Recipe",
+   "link": "Apps/Verabredet/",
+   "stunden": 3,
+   "stunden_ist": 1
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Wochenblatt + Menüleiste",
+   "link": "Apps/Verabredet/",
+   "stunden": 3,
+   "stunden_ist": 1
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Vorschlagen, Plan ansehen, Bewerben, Treffen/Chat",
+   "link": "Apps/Verabredet/",
+   "stunden": 3,
+   "stunden_ist": 1
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Meine Pläne, Echtheits-Prüfung, Ich/Steckbrief",
+   "link": "Apps/Verabredet/",
+   "stunden": 3,
+   "stunden_ist": 1
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bezahlseite über Kern, Altersgrenze, Melden/Blockieren",
+   "link": "Apps/Verabredet/",
+   "stunden": 3,
+   "stunden_ist": 1
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Sprachen, check_strings grün",
+   "link": "Apps/Verabredet/",
+   "stunden": 3,
+   "stunden_ist": 1
   },
   {
    "phase": "Bau",
@@ -236,19 +242,20 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün, Proxy-Tests 95/95",
+   "link": "Apps/Verabredet/",
+   "stunden": 3,
+   "stunden_ist": 1
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "läuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Lauf 49340891066 (Zweig claude/partnersuche-lauf)",
    "link": "",
    "stunden": 3
   },
@@ -443,6 +450,10 @@
   {
    "datum": "2026-12-14",
    "text": "Entwürfe Runde 1, Platz 1 „Programmheft“ bestätigt, Astra angefragt."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Erste App-Fassung gebaut (5e47c7d2), Prüflauf gestartet."
   }
  ],
  "ergebnisse": [
