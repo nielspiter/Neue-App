@@ -6,6 +6,12 @@ Nachfolger ab 14.12.2026 ca. 22:00 Wien: „1 App-Programmierung › Haushaltsbu
 Offen jetzt: Prüflauf CI 49339122146 (claude/haushaltsbuch-leitbild) auswerten und grün machen.
 
 ## Stand (neueste oben)
+- 14.12.2026 ca. 22:55 Wien (Teil 2): **Prüflauf 49339122146 grün** beim ersten Versuch (Bau + Tests). **TestFlight-Lauf 49389842436** gestartet
+  (wartet auf Mac-Rechner). Neue Inhaber-Regeln 22:55/23:00/23:05 (leicht und modern, Cal AI-Vorbild, kein Beige, alle Varianten neu): alter Stil
+  „Überweisungsträger“ (0-px-Ecken, Ziffern-Kästchen) fällt durch → Entwürfe v2 laufen (Unter-Agent: ≥ 3 leichte Grundstile, 7 × 5 Varianten, alt → entwuerfe/alt/,
+  Bauwerte entwuerfe/theme-platz1-v2.md, blinde Astra-Eingabe entwuerfe/astra-eingabe-v2/). Astra-Zeilen 1a/1b/1c + entwurf-1 in anfrage.txt zurückgezogen,
+  neu `frage-prio-design-monatsrest-entwurf-2` (Astra: 3 leichte Grundstile + 14 Varianten; Ergebnis docs/qualitaet/gegenlesen/frage-prio-design-monatsrest-entwurf-2.md).
+  Besitzer-Feld in projekte/haushaltsbuch.json gesetzt (Teil 2).
 - 14.12.2026 ca. 21:50 Wien: **Erster Stand gebaut** (nicht kompiliert): eigene Menüleiste, Monat (Tagesstreifen), Tippen (3 Tipps + Rückgängig),
   Bon über Kern-`ScanFlowView` mit `recipeID: "receipt"`, Buchungen, Töpfe (Gläser mit Heute-Strich), Fix (Kalender, als bezahlt buchen), Profil
   (Satz zum Monat, Stilwahl `MRStil`, Sprache, CSV), 248 Texte × 8 Sprachen (`werkzeuge/texte.py`), 10 Tests, `docs/monatsrest/`.
@@ -26,13 +32,12 @@ Offen jetzt: Prüflauf CI 49339122146 (claude/haushaltsbuch-leitbild) auswerten 
 - 14.12.2026 19:45 Wien: Start, Name Monatsrest (Annahme), Projektseite, Hürde (Bonfoto → KI) in `koordination/HUERDEN.md`.
 
 ## Nächste Schritte
-1. Entwürfe prüfen (Bilder ansehen), zweiter Bewerter blind (Unter-Agent), Stilregister-Zeilen eintragen (cznay1), Frage
-   `koordination/projektseite/fragen/haushaltsbuch-entwuerfe.json` (status „erledigt – vorab freigegeben“ nach Abstimmung).
-2. Astra Runde 1 blind über alle Entwürfe (eigene + Astra), bis zu 3 Runden → `entwuerfe/abstimmung.md`.
-3. Bau mit Platz 1: `project.yml`, `Recipe.swift`, `L10n.swift`, eigener Stil (zentral, austauschbar), Monat/Buchungen/＋/Töpfe/Fix/Profil,
-   Bon-Foto über Kern-Kamera + Rezept `receipt`, Bezahlseite, 8 Sprachen (`werkzeuge/texte.py` wie Wegbuch), check_strings.
-4. Steuerung: `Monatsrest` in `scripts/aktive_apps.txt`, Zeile in `docs/VARIANTEN.md`; Proxy veröffentlichen (Rezept `receipt`).
-5. Ein Prüflauf → Testversion.
+1. TestFlight-Lauf 49389842436 prüfen (bei „App fehlt in App Store Connect“: Hürde/Frage an Inhaber, App-Eintrag anlegen).
+2. Entwürfe v2 (Unter-Agent) ansehen, Bilder für Astra-Blindbewertung nach docs/qualitaet/gegenlesen/eingabe/design-monatsrest-v2/ (cznay1) + Zeile
+   `frage-prio-design-monatsrest-v2-1`; Astra-Entwürfe (entwurf-2) rendern und mitbewerten; bis 3 Runden → entwuerfe/abstimmung.md.
+3. Platz 1 v2 in MRStyle.swift + Views einbauen (Kern nie ändern), ein Prüflauf ohne [skip ci], dann neue Testversion.
+4. Entwurfs-Frage `koordination/projektseite/fragen/haushaltsbuch-entwuerfe-v2.json` (Bilder, vorab freigegeben); Stilregister-Zeile mit Hintergrund-Hex und „leicht/modern geprüft“.
+5. SOLL.md: Punkt „Grundstil leicht und modern“ ergänzen.
 
 ## Meilensteine bis zum App Store (Schätzungen)
 | Meilenstein | Datum | Status |

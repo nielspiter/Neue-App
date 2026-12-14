@@ -66,3 +66,9 @@ Premium: unbegrenzt Bon-Fotos, beliebig viele Töpfe, Fix-Erinnerungen an Kündi
 ## 9. Schutz und Ehrlichkeit
 Keine Finanz- oder Anlageberatung, keine Schuldnerberatung; bei sehr negativem Monatsrest ruhiger Hinweis auf kostenlose Schuldnerberatung
 (Verbraucherzentrale) ohne Druck. KI-Bonlesung ist eine Schätzung („bitte prüfen“), nie automatisch gebucht ohne Bestätigung.
+
+## Grundstil leicht und modern (Inhaber 14.12.2026 22:55/23:00, bindend)
+Hell und luftig wie eine aktuelle Spitzen-App (Stil-Vorbild Cal AI, nicht kopieren): reines Weiß oder kühles Hellgrau, moderne Grotesk, große leichte Zahlen,
+feine Linien oder dezente Schatten, sanft gerundete Flächen, wenige Akzente. Verboten: schwere Bänder/Rahmen, harte Kanten als Grundmotiv, Papier-/Stempel-/
+Formular-Optik (der bisherige Stil „Überweisungsträger“ fällt deshalb weg), Folien-Optik, Beige/Creme/Papyrus, Buch-Serifen. Sperrkriterium in E: wirkt ein
+Entwurf schwer oder altbacken, kann er nicht Platz 1 werden (Blindprüfung Claude-Unter-Agent + Astra).
