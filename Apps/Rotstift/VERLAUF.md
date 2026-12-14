@@ -6,3 +6,4 @@
 | 2026-12-14 18:25 (Systemuhr Wien) | 2 | Inhaber 14.12.: „übernimm alle Apps und starte die 23 neuen Apps …“ | Soll: Marke und Gestaltung, Kein KI-Look; Namen Claude (Favorit Margino) + 3 Symbole; Astra-Namensauftrag eingereiht |
 | 2026-12-14 18:20 (Systemuhr Wien) | 2 | Stündliche Runde | 15 Video-Auswertungen eingearbeitet (Bedienwege, Funktionsliste Gauth gegen Rotstift) |
 | 2026-12-14 21:15 Wien | 2 | Stündliche Runde; Auftrag 19:50 „Vollgas“ | Astra-Lauf gestartet (keiner lief); Entwürfe Runde 1 (5 Stile × 3 Bildschirme × 5 Varianten), Bewertung, Astra-Entwurfsauftrag |
+| 2026-12-14 22:30 Wien | 2 | Stündliche Runde | 8 Sprachen + Sprachauswahl, Grundstil Heftrand zentral, Prüflauf 49394562015 gestartet; Astra-Lauf läuft (Name, Entwürfe in der Schlange) |
