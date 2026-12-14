@@ -24,7 +24,8 @@ final class LanguageChoiceTests: XCTestCase {
         XCTAssertEqual(defaults.stringArray(forKey: "AppleLanguages"), ["it"])
         AppLanguageChoice.save(.system, defaults: defaults)
         XCTAssertEqual(AppLanguageChoice.code(defaults, preferred: ["de-DE"]), "de")
-        XCTAssertNil(defaults.object(forKey: "AppleLanguages"))
+        // `object(forKey:)` sähe auch die Systemsprachen (globaler Bereich); geprüft wird nur, was die App selbst speichert.
+        XCTAssertNil(defaults.persistentDomain(forName: "zk.lang.choice")?["AppleLanguages"])
     }
 
     func testEightLanguagesPlusSystem() {
