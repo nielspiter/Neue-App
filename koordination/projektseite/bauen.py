@@ -13,7 +13,7 @@ def load(d):
         except Exception as e: print('FEHLER',f,e); continue
         x.setdefault('id',os.path.basename(f)[:-5]); out.append(x)
     return out
-files={'daten.json':os.path.join(A,'daten.json'),'fragen-bilder.json':os.path.join(A,'fragen-bilder.json')}
+files={'recherche.json':os.path.join(A,'recherche.json'),'daten.json':os.path.join(A,'daten.json'),'fragen-bilder.json':os.path.join(A,'fragen-bilder.json')}
 fr=load('fragen');fehl=[]
 for q in fr:
     for b in q.get('bildschirme') or []:
@@ -33,6 +33,7 @@ daten={'projekte':load('projekte'),'fragen':fr}
 if os.path.exists(os.path.join(H,'bereiche.json')): daten['bereiche']=json.load(open(os.path.join(H,'bereiche.json')))
 json.dump(daten,open(files['daten.json'],'w'),ensure_ascii=False)
 shutil.copy(os.path.join(H,'fragen-bilder.json'),files['fragen-bilder.json'])
+shutil.copy(os.path.join(H,'recherche.json'),files['recherche.json'])
 shutil.copy(os.path.join(H,'seite.html'),os.path.join(A,'seite.html'))
 json.dump(files,open(os.path.join(A,'dateien.json'),'w'),indent=1)
 print('Bilder nicht gefunden (Pfad als "zweig:pfad" angeben):',len(fehl)) if fehl else None

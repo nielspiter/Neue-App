@@ -363,3 +363,6 @@ Siehe SOLL.md Nachtrag 20:00 – gilt für alle Projekte und Aufgaben in Konto 2
 
 ## 14.12.2026 ca. 20:20 Wien, Zugang 1: OpenAI aufgeladen, Astra-Rückstand nachholen
 Siehe SOLL.md Nachtrag 20:20 (bindend für alle Konto-2-Chats).
+
+## 14.12.2026 ca. 23:40 Wien, Zugang 1: Dauerregel Recherche für alle Projekte, Nachbesserung, Guthaben-Schutz
+Siehe SOLL.md Nachtrag 23:40 (bindend für alle Konto-2-Chats, auch Apotheke/Baukasten).

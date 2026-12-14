@@ -1,0 +1,259 @@
+{
+ "schwangerschaft": {
+  "videos": 15,
+  "ziel": 75,
+  "ordner": "Bauchgefuehl",
+  "astra": 1
+ },
+ "bibel": {
+  "videos": 15,
+  "ziel": 75,
+  "ordner": "BibelGlaube",
+  "astra": 1
+ },
+ "blutdruck": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "Blutdruck",
+  "astra": 1
+ },
+ "fundwert": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "Fundwert",
+  "astra": 1
+ },
+ "training": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "Haltungscheck",
+  "astra": 1
+ },
+ "handfest": {
+  "videos": 11,
+  "ziel": 75,
+  "ordner": "Handfest",
+  "astra": 3
+ },
+ "jagdkarte": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "JagdKarte",
+  "astra": 0
+ },
+ "kartenwert": {
+  "videos": 12,
+  "ziel": 75,
+  "ordner": "Kartenwert",
+  "astra": 0
+ },
+ "mitschrift": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "Mitschrift",
+  "astra": 0
+ },
+ "paket": {
+  "videos": 12,
+  "ziel": 75,
+  "ordner": "Paketlotse",
+  "astra": 2
+ },
+ "rezepte": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "Rezeptheft",
+  "astra": 0
+ },
+ "schlaf": {
+  "videos": 12,
+  "ziel": 75,
+  "ordner": "SchlafTagebuch",
+  "astra": 1
+ },
+ "fahrtenbuch": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "Wegbuch",
+  "astra": 1
+ },
+ "einrichten": {
+  "videos": 11,
+  "ziel": 75,
+  "ordner": "Wohnidee",
+  "astra": 1
+ },
+ "zutatenklar": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "Zutatenklar",
+  "astra": 1
+ },
+ "zyklus": {
+  "videos": 28,
+  "ziel": 75,
+  "ordner": "Zyklus",
+  "astra": 0
+ },
+ "fangbuch": {
+  "videos": 10,
+  "ziel": 75,
+  "ordner": "Fangbuch",
+  "astra": 0
+ },
+ "wandklar": {
+  "videos": 14,
+  "ziel": 75,
+  "ordner": "Wandklar",
+  "astra": 1
+ },
+ "gainplate": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "GainPlate",
+  "astra": 0
+ },
+ "astrologie": {
+  "videos": 15,
+  "ziel": 75,
+  "ordner": "Astrologie",
+  "astra": 0
+ },
+ "fahrzeugcheck": {
+  "videos": 15,
+  "ziel": 75,
+  "ordner": "Autolupe",
+  "astra": 0
+ },
+ "pflanzen": {
+  "videos": 15,
+  "ziel": 75,
+  "ordner": "Blattkunde",
+  "astra": 0
+ },
+ "boerse": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "Depotlupe",
+  "astra": 0
+ },
+ "scanner": {
+  "videos": 11,
+  "ziel": 75,
+  "ordner": "Hausakte",
+  "astra": 0
+ },
+ "laufen": {
+  "videos": 14,
+  "ziel": 75,
+  "ordner": "Hausrunde",
+  "astra": 0
+ },
+ "vpn": {
+  "videos": 11,
+  "ziel": 75,
+  "ordner": "Heimtunnel",
+  "astra": 0
+ },
+ "fotobearbeitung": {
+  "videos": 11,
+  "ziel": 75,
+  "ordner": "Lichtprobe",
+  "astra": 0
+ },
+ "speicher": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "Lichtung",
+  "astra": 0
+ },
+ "medizinwissen": {
+  "videos": 14,
+  "ziel": 75,
+  "ordner": "MedizinWissen",
+  "astra": 0
+ },
+ "sammelklagen": {
+  "videos": 11,
+  "ziel": 75,
+  "ordner": "Mitklage",
+  "astra": 0
+ },
+ "haushaltsbuch": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "Monatsrest",
+  "astra": 0
+ },
+ "kichat": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "Nachgefragt",
+  "astra": 0
+ },
+ "instrument": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "Notenpult",
+  "astra": 0
+ },
+ "eltern": {
+  "videos": 12,
+  "ziel": 75,
+  "ordner": "Pendelplan",
+  "astra": 0
+ },
+ "preisalarme": {
+  "videos": 11,
+  "ziel": 75,
+  "ordner": "Preiswacht",
+  "astra": 0
+ },
+ "hausaufgaben": {
+  "videos": 15,
+  "ziel": 75,
+  "ordner": "Rotstift",
+  "astra": 0
+ },
+ "fernbedienung": {
+  "videos": 14,
+  "ziel": 75,
+  "ordner": "Schaltpult",
+  "astra": 0
+ },
+ "flugtracker": {
+  "videos": 10,
+  "ziel": 75,
+  "ordner": "Startbahn",
+  "astra": 0
+ },
+ "partnersuche": {
+  "videos": 13,
+  "ziel": 75,
+  "ordner": "Verabredet",
+  "astra": 0
+ },
+ "fuehrerschein": {
+  "videos": 11,
+  "ziel": 75,
+  "ordner": "Vorfahrt",
+  "astra": 0
+ },
+ "sprachen": {
+  "videos": 14,
+  "ziel": 75,
+  "ordner": "Wortfang",
+  "astra": 0
+ },
+ "uebersetzer": {
+  "videos": 14,
+  "ziel": 75,
+  "ordner": "Zeilenweise",
+  "astra": 0
+ },
+ "wiederwert": {
+  "videos": 0,
+  "ziel": 75,
+  "astra": 1
+ }
+}

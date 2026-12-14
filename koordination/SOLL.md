@@ -766,3 +766,24 @@ Inhaber hat 200 € OpenAI-Guthaben aufgeladen: „schaue, wo die Arbeit gestock
    Gegenlesen“ läuft, startet einen (gh api -X POST repos/nielspiter/Neue-App/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1).
 3. Jeder App-Chat: Ergebnis von Astra abholen (docs/qualitaet/gegenlesen/<name>.md), Runde 2/3 anstoßen, Ergebnis einbauen. Was mit „Astra wartet auf Guthaben“
    übersprungen wurde, jetzt nachholen (Entwürfe, Abstimmung, Name, Logo, Funktionsliste). Hürde „OpenAI-Guthaben“ in HUERDEN.md und Aufgaben auf erledigt setzen.
+
+## Nachtrag 14.12.2026 ca. 23:40 Wien: Dauerregel Recherche gilt für ALLE Softwareprojekte; Nachbesserung bisheriger Entwürfe; Schutz gegen leeres Guthaben (Inhaber, bindend)
+Inhaber: Recherche, Design, Funktionen, Bedienung, Name, Logo, Mehrsprachigkeit „dauerhaft für alle Softwareprojekte, auch Apps und andere Projekte, den KI-Baukasten,
+Apotheken-Gehirn, Milchglas und zukünftige Projekte … dezentral festgeschrieben … beide Zugänge … ununterbrochen“. Vorher (Google im Minus, OpenAI leer) wurde
+teils mit zu wenig Videos und ohne Astra entschieden.
+1. Geltung: docs/LEITBILD_VERFAHREN.md „Dauerregel: Recherche, Bildschirm-Katalog, Designvorlagen, Name und Logo“ (Variante C: 45 Videos Nr. 1 + 15 Nr. 2 + 15 Nr. 3,
+   Bildschirm-Katalog, ≥ 6 Designvorlagen je 3 von Claude und Astra, kritische Besprechung, Platz 1 wird umgesetzt; Name und Logo genauso) und alle Nachträge
+   14.12. gelten für JEDES Softwareprojekt: Apps, Apotheken-Gehirn, KI-Baukasten, Milchglas, künftige. Bei Projekten ohne App-Store-Marktführer gilt als Nr. 1–3
+   das führende Produkt der Branche (Apotheke: Warenwirtschaft/Assistenz-Systeme für Apotheken; Baukasten: Betriebs-Software für kleine Betriebe; Milchglas:
+   vergleichbare Mac-Apps) – Recherche, Bildschirm-Katalog, Design-Team und Abstimmung genauso. Die Chats dieser Projekte übernehmen das in ihre Soll-Konzepte
+   (Apotheke/Baukasten: Repo apotheken-gehirn, docs/baukasten/SOLLKONZEPT.md und Apotheken-Soll).
+2. Nachbesserung (Pflicht): Sobald für eine App mehr Videos ausgewertet sind als beim letzten Entwurf (spätestens bei 30, 45 und 75) und der Bildschirm-Katalog
+   vorliegt, prüft der App-Chat Funktionsliste, Bedienwege, Designvorlagen, Bildschirm-Platz-1, Name und Logo erneut gegen den Katalog (Claude + Astra, bis zu 3 Runden).
+   Was besser wird, wird eingebaut (ohne Rückfrage); was gleich bleibt, mit Begründung „bestätigt mit N Videos“. Notiz in Apps/<App>/entwuerfe/abstimmung.md.
+3. Freigabe-Sperre: Keine App geht in die Phase „Veröffentlichung“, bevor (a) Variante C ausgewertet ist (oder alle vorhandenen Videos, Lücke benannt), (b) der
+   Bildschirm-Katalog fertig ist, (c) Design, Name und Logo mit Astra abgestimmt sind. Bauen und TestFlight laufen vorher weiter.
+4. Schutz gegen leeres Guthaben: Meldet Google (402/Rechnung) oder OpenAI (insufficient_quota) einen Fehler, schreibt der Chat sofort eine Zeile „GUTHABEN“ in
+   koordination/meldungen/an-steuerung.md und eine Aufgabe-Frage an den Inhaber auf der Projektseite (mit Klick-Anleitung), merkt sich alle betroffenen Schritte als
+   „nachholen“ und holt sie nach dem Aufladen automatisch nach. Entscheidungen, die ohne Videos/Astra fielen, gelten nur als vorläufig.
+5. Projektseite: Spalte „Recherche“ je Projekt (Videos / Ziel 75, Astra-Ergebnisse) aus koordination/projektseite/recherche.json; der Video-Chat und die Tagesrunde
+   halten sie aktuell.
