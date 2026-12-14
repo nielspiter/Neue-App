@@ -15,6 +15,8 @@ struct GainPlateApp: App {
         let store = PlanStore()
         _planStore = State(initialValue: store)
         _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall(), demoResult: demo))
+        // GP-0358: Sollbereich ab Werk an (Annahme 14.12.), eigene Wahl bleibt.
+        Z2TargetRange.seedFactoryOn()
         ScreenshotSupport.seedOnboardingGoalIfRequested()
         ScreenshotSupport.seedPendingIfRequested()
     }

@@ -194,12 +194,21 @@ enum Z2TargetRange {
 // MARK: GP-0300 (Rückmeldung Niels 9.12., Teile 2 bis 4): Schalter, Hinweis-Grenzen, Monats-Stufen, Rest des Tages
 
 extension Z2TargetRange {
-    /// Schalter: Sollbereich statt der Prozentregel (95 %…115 %/105 %) auf „Heute“ und im Fortschritt. Ab Werk AUS, bis
-    /// Niels die Grenzen bestätigt hat (Koordinator 9.12., Kollision a).
+    /// Schalter: Sollbereich statt der Prozentregel (95 %…115 %/105 %) auf „Heute“ und im Fortschritt. Ohne gespeicherten
+    /// Wert aus; seit GP-0358 setzt `seedFactoryOn` ihn beim ersten Start auf an (vorher: aus bis zu Niels' Bestätigung, 9.12.).
     static let switchKey = "gp.targetRangeOn"
 
     static func isOn(defaults: UserDefaults = .standard) -> Bool {
         Z2Balance.isOn(defaults: defaults) && defaults.bool(forKey: switchKey)
+    }
+
+    /// GP-0358 (Annahme 14.12.2026, koordination/start/gainplate.md: „ab Werk an“, Empfehlung, solange Niels nichts anderes
+    /// sagt): Beim Start der App wird der Sollbereich eingeschaltet, wenn noch nie jemand den Schalter gestellt hat. Eine
+    /// eigene Wahl im Vorschau-Bereich bleibt. Nicht im Test-Wirt (Logik-Tests rechnen mit dem gespeicherten Wert).
+    static func seedFactoryOn(defaults: UserDefaults = .standard,
+                              testHost: Bool = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil) {
+        guard !testHost, defaults.object(forKey: switchKey) == nil else { return }
+        defaults.set(true, forKey: switchKey)
     }
 
     /// Hinweis-Kasten auf dem Ziel-Bildschirm, wenn eine Grenze weiter vom Bedarf weg liegt als jeder Vorschlag (aus den

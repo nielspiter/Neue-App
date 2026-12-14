@@ -64,3 +64,19 @@ final class Gp0357AppLanguageTests: XCTestCase {
         }
     }
 }
+
+/// GP-0358 (Annahme 14.12.2026): Sollbereich ab Werk an, eigene Wahl bleibt, Test-Wirt unberührt.
+final class Gp0358RangeFactoryTests: XCTestCase {
+    func testSeedsOnlyWhenNeverSet() {
+        let suite = "gp358-\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: suite)!
+        defer { d.removePersistentDomain(forName: suite) }
+        Z2TargetRange.seedFactoryOn(defaults: d, testHost: true)
+        XCTAssertNil(d.object(forKey: Z2TargetRange.switchKey), "im Test-Wirt nichts setzen")
+        Z2TargetRange.seedFactoryOn(defaults: d, testHost: false)
+        XCTAssertTrue(d.bool(forKey: Z2TargetRange.switchKey))
+        d.set(false, forKey: Z2TargetRange.switchKey)
+        Z2TargetRange.seedFactoryOn(defaults: d, testHost: false)
+        XCTAssertFalse(d.bool(forKey: Z2TargetRange.switchKey), "eigene Wahl bleibt")
+    }
+}
