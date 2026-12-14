@@ -200,40 +200,43 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "laeuft",
-   "datum": "2026-12-15",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2.5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Satz A: 14 Entwürfe (7 Bildschirme × 2).",
+   "link": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
+   "stunden": 1.5,
+   "stunden_ist": 0.7
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2.5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Satz B: 14 Entwürfe von einem zweiten Modell, unabhängig.",
+   "link": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
+   "stunden": 1,
+   "stunden_ist": 0.3
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2.5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Rangliste je Bildschirm; Platz 1 meist Satz B (Start, Ablauf, Leiste, Sammlung, Ergebnis), Fragen und Profil Satz A.",
+   "link": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
+   "stunden": 1,
+   "stunden_ist": 0.4
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
+   "status": "wartet",
    "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "ergebnis": "Frage auf der Projektseite; gebaut wird mit Platz 1.",
+   "link": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
    "stunden": 2.5
   },
   {
@@ -251,11 +254,11 @@
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Leiste mit rundem Kamera-Knopf (Start · Fragen · Kamera · Sammlung · Profil), Werkzeugkasten auf Start, Reiter Fragen gebaut.",
    "link": "",
-   "stunden": 4
+   "stunden": 3
   },
   {
    "nr": 17,
@@ -293,9 +296,9 @@
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Sprachauswahl im Profil gebaut; Übersetzung FR, ES, IT, PT, NL, PL läuft.",
    "link": "",
    "stunden": 4
   },
@@ -390,7 +393,7 @@
    "stunden": 1.5
   }
  ],
- "aktualisiert": "2026-12-14T12:47:00Z",
+ "aktualisiert": "2026-12-14T12:55:00Z",
  "von": "1 App-Programmierung › Fundwert (Antiquitäten)",
  "links": [
   {
@@ -413,11 +416,11 @@
   "koordination/entscheidungen/fundwert.md"
  ],
  "ampel": "gruen",
- "fortschritt": 30,
- "stand": "Leitbild AntiqSnap (statt WorthPoint) und Soll fertig; 7 Videos beim Video-Chat; App besteht seit November (DE/EN), Umbau auf Leitbild-Menü und 8 Sprachen folgt.",
+ "fortschritt": 40,
+ "stand": "Leitbild AntiqSnap, Soll und Entwurfsseite (28 Entwürfe, Platz 1–4) fertig; Umbau auf Leitbild-Menü und Sprachauswahl läuft, Übersetzung in 6 weitere Sprachen läuft.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
- "naechstes": "Entwurfsseite Platz 1–4 (ca. 15.12.), dann Bau mit Platz 1 inkl. Sprachauswahl (ca. 17.12.).",
+ "naechstes": "Übersetzungen fertig und gegenlesen, Ergebnis-Reihenfolge nach Platz 1, dann ein Prüflauf und erste Testversion (ca. 17.12.).",
  "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja, Name „Fundwert“ prüfen, Abos in App Store Connect.",
  "meilensteine": [
   {
@@ -432,17 +435,17 @@
   {
    "titel": "Entwurfsseite Platz 1–4",
    "soll": "je Bildschirm 4 Entwürfe mit Rangliste",
-   "ist": "",
-   "status": "laeuft",
-   "datum": "2026-12-15",
-   "schaetzung": true,
+   "ist": "veröffentlicht",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
   },
   {
    "titel": "Bau mit Platz 1, offline geprüft",
    "soll": "Leitbild-Menü, Sprachauswahl",
    "ist": "",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "2026-12-17",
    "schaetzung": true,
    "niels": ""
@@ -527,10 +530,22 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Entwurfsseite veröffentlicht; Bau mit Platz 1 begonnen (Menü, Fragen-Reiter, Sprachauswahl)."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Leitbild AntiqSnap und Soll fertig; 7 Videos beauftragt."
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "art": "Entwürfe",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
+   "beschreibung": "7 Bildschirme × 4 Entwürfe (Satz A eigenes Modell, Satz B zweites Modell) mit Rangliste"
+  },
   {
    "titel": "Leitbild AntiqSnap",
    "art": "Analyse",

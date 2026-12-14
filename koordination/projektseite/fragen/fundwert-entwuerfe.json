@@ -1,0 +1,18 @@
+{
+ "id": "fundwert-entwuerfe",
+ "projekt": "fundwert",
+ "art": "auswahl",
+ "frage": "Fundwert bekommt die Bedienung der erfolgreichsten Antiquitäten-App (AntiqSnap) in eigenem Aussehen. Auf der Entwurfsseite stehen je Bildschirm vier Entwürfe mit Platz 1 bis 4. Passt Platz 1 überall?",
+ "warum": "Gebaut wird schon mit Platz 1. Eine andere Wahl je Bildschirm kann jederzeit eingebaut werden.",
+ "optionen": [
+  "Ja, Platz 1 überall",
+  "Bei einzelnen Bildschirmen anders (bitte Nummer und Platz nennen, z. B. „5: Platz 2“)",
+  "Später ansehen"
+ ],
+ "empfehlung": 0,
+ "anleitung": ["Entwurfsseite: https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9"],
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Fundwert/entwuerfe/rank.json",
+ "erstellt": "2026-12-14T14:00:00Z"
+}
