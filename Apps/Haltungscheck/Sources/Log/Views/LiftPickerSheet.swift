@@ -11,15 +11,17 @@ struct LiftPickerSheet: View {
     let onAdd: ([String]) -> Void
 
     @State private var search = ""
-    @State private var muscle: Muscle?
+    @State private var muscle: MuscleGroup?
     @State private var selected: [String] = []
     @State private var creating = false
 
     private var lifts: [Lift] {
-        LiftLibrary.allLifts(custom: custom).filter { lift in
+        // Bibliothek: Suche über deutschen und englischen Namen, ohne Akzente (ExerciseLibrary.search).
+        let own = custom.map(\.lift).filter { lift in
             (muscle == nil || lift.muscle == muscle) &&
-            (search.isEmpty || lift.name.localizedCaseInsensitiveContains(search))
+            (search.isEmpty || ExerciseLibrary.normalize(lift.name).contains(ExerciseLibrary.normalize(search)))
         }
+        return own + ExerciseLibrary.search(search, muscle: muscle).map(Lift.init)
     }
 
     var body: some View {
@@ -29,7 +31,7 @@ struct LiftPickerSheet: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             filterChip(nil, T("picker.all"))
-                            ForEach(Muscle.allCases) { m in filterChip(m, m.title) }
+                            ForEach(MuscleGroup.allCases, id: \.self) { m in filterChip(m, m.title) }
                         }
                         .padding(.vertical, 4)
                     }
@@ -105,7 +107,7 @@ struct LiftPickerSheet: View {
         }
     }
 
-    private func filterChip(_ value: Muscle?, _ title: String) -> some View {
+    private func filterChip(_ value: MuscleGroup?, _ title: String) -> some View {
         let active = muscle == value
         return Button {
             muscle = value
@@ -130,7 +132,7 @@ struct CustomLiftEditor: View {
     let onCreated: (String) -> Void
 
     @State private var name = ""
-    @State private var muscle: Muscle = .chest
+    @State private var muscle: MuscleGroup = .chest
     @State private var equipment: Equipment = .barbell
     @State private var measure: Measure = .weightReps
 
@@ -140,10 +142,10 @@ struct CustomLiftEditor: View {
                 if canCreate {
                     TextField(T("lift.custom.name"), text: $name)
                     Picker(T("lift.custom.muscle"), selection: $muscle) {
-                        ForEach(Muscle.allCases) { Text($0.title).tag($0) }
+                        ForEach(MuscleGroup.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                     Picker(T("lift.custom.equipment"), selection: $equipment) {
-                        ForEach(Equipment.allCases) { Text($0.title).tag($0) }
+                        ForEach(Equipment.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                     Picker(T("lift.custom.measure"), selection: $measure) {
                         Text(T("lift.measure.weight")).tag(Measure.weightReps)

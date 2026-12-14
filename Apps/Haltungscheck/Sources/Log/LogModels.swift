@@ -111,12 +111,12 @@ final class Routine {
 final class CustomLift {
     var liftID: String = ""
     var name: String = ""
-    var muscleRaw: String = Muscle.fullBody.rawValue
+    var muscleRaw: String = MuscleGroup.fullBody.rawValue
     var equipmentRaw: String = Equipment.bodyweight.rawValue
     var measureRaw: String = Measure.weightReps.rawValue
     var created: Date = Date()
 
-    init(name: String, muscle: Muscle, equipment: Equipment, measure: Measure) {
+    init(name: String, muscle: MuscleGroup, equipment: Equipment, measure: Measure) {
         self.liftID = "custom.\(UUID().uuidString)"
         self.name = name
         self.muscleRaw = muscle.rawValue
@@ -125,7 +125,7 @@ final class CustomLift {
     }
 
     var lift: Lift {
-        Lift(id: liftID, name: name, muscle: Muscle(rawValue: muscleRaw) ?? .fullBody,
+        Lift(id: liftID, name: name, muscle: MuscleGroup(rawValue: muscleRaw) ?? .fullBody,
              equipment: Equipment(rawValue: equipmentRaw) ?? .bodyweight,
              measure: Measure(rawValue: measureRaw) ?? .weightReps, technique: nil)
     }
@@ -157,9 +157,9 @@ struct StarterPlan: Identifiable {
     static let all: [StarterPlan] = [
         StarterPlan(id: "full_a", items: [item("squat", 3, 8), item("bench_press", 3, 8), item("barbell_row", 3, 8), item("plank", 3, 30)]),
         StarterPlan(id: "full_b", items: [item("deadlift", 3, 5), item("overhead_press", 3, 8), item("lat_pulldown", 3, 10), item("lunge", 3, 10)]),
-        StarterPlan(id: "home", items: [item("bodyweight_squat", 3, 15), item("push_up", 3, 10), item("glute_bridge", 3, 15), item("plank", 3, 30)]),
+        StarterPlan(id: "home", items: [item("push_up", 3, 10), item("lunge", 3, 10), item("back_extension", 3, 12), item("plank", 3, 30)]),
         StarterPlan(id: "upper", items: [item("db_bench_press", 3, 10), item("db_row", 3, 10), item("db_shoulder_press", 3, 10), item("db_curl", 2, 12), item("triceps_pushdown", 2, 12)]),
-        StarterPlan(id: "lower", items: [item("goblet_squat", 3, 10), item("romanian_deadlift", 3, 10), item("leg_press", 3, 12), item("calf_raise", 3, 15)]),
-        StarterPlan(id: "machines", items: [item("leg_press", 3, 12), item("chest_press_machine", 3, 12), item("lat_pulldown", 3, 12), item("seated_cable_row", 3, 12), item("leg_curl", 3, 12)])
+        StarterPlan(id: "lower", items: [item("goblet_squat", 3, 10), item("romanian_deadlift", 3, 10), item("leg_press", 3, 12), item("standing_calf_raise", 3, 15)]),
+        StarterPlan(id: "machines", items: [item("leg_press", 3, 12), item("machine_chest_press", 3, 12), item("lat_pulldown", 3, 12), item("seated_cable_row", 3, 12), item("leg_curl", 3, 12)])
     ]
 }

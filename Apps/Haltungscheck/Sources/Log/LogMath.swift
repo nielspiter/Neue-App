@@ -142,16 +142,16 @@ enum LogMath {
     }
 
     /// Erledigte Arbeitssätze je Muskelgruppe in den letzten `days` Tagen.
-    static func muscleSets(_ workouts: [Workout], custom: [CustomLift], days: Int = 30, now: Date = .now) -> [(muscle: Muscle, sets: Int)] {
+    static func muscleSets(_ workouts: [Workout], custom: [CustomLift], days: Int = 30, now: Date = .now) -> [(muscle: MuscleGroup, sets: Int)] {
         let since = now.addingTimeInterval(-Double(days) * 86_400)
-        var counts: [Muscle: Int] = [:]
+        var counts: [MuscleGroup: Int] = [:]
         for workout in workouts where workout.start >= since {
             for entry in workout.entries {
                 let muscle = LiftLibrary.lift(entry.liftID, custom: custom).muscle
                 counts[muscle, default: 0] += entry.doneSets.filter { $0.kind.isWorking }.count
             }
         }
-        let list: [(muscle: Muscle, sets: Int)] = counts.map { (muscle: $0.key, sets: $0.value) }
+        let list: [(muscle: MuscleGroup, sets: Int)] = counts.map { (muscle: $0.key, sets: $0.value) }
         return list.filter { $0.sets > 0 }.sorted { $0.sets > $1.sets }
     }
 

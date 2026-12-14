@@ -13,22 +13,16 @@ final class TrainingLogTests: XCTestCase {
         return Workout(start: start, end: start.addingTimeInterval(3_600), title: "T", entries: entries)
     }
 
-    func testLibraryIDsAreUniqueAndNamed() {
-        let ids = LiftLibrary.all.map(\.id)
-        XCTAssertEqual(ids.count, Set(ids).count)
-        XCTAssertGreaterThanOrEqual(ids.count, 60)
-        for lift in LiftLibrary.all {
-            XCTAssertNotEqual(lift.name, "lift.\(lift.id)", "Name fehlt für \(lift.id)")
-        }
-        // Jede Technik-Prüfung ist von mindestens einer Übung aus erreichbar.
-        for exercise in Exercise.allCases {
-            XCTAssertTrue(LiftLibrary.all.contains { $0.technique == exercise }, "\(exercise) ohne Übung")
-        }
+    func testStarterPlansUseLibraryExercises() {
         for plan in StarterPlan.all {
+            XCTAssertNotEqual(plan.title, "starter.\(plan.id)")
             for item in plan.items {
-                XCTAssertNotEqual(LiftLibrary.lift(item.liftID).name, T("lift.unknown"), item.liftID)
+                XCTAssertNotNil(ExerciseLibrary.exercise(id: item.liftID), item.liftID)
             }
         }
+        XCTAssertEqual(LiftLibrary.lift("plank").measure, .time)
+        XCTAssertEqual(LiftLibrary.lift("push_up").measure, .reps)
+        XCTAssertEqual(LiftLibrary.lift("gibt_es_nicht").name, T("lift.unknown"))
     }
 
     func testOneRepMax() {
