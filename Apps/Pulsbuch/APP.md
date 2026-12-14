@@ -1,0 +1,29 @@
+# Pulsbuch
+
+**Zweck:** Blutdruck, Puls und auf Wunsch Gewicht in Sekunden eintragen, Verlauf und Mittelwerte sehen und dem Arzt einen
+Bericht (PDF/CSV) mitgeben. Nur Tagebuch: misst nicht, deutet nicht, ersetzt keinen Arzt (kein Medizinprodukt).
+
+**Zielgruppe:** Erwachsene, die auf Rat ihres Arztes regelmäßig Blutdruck messen, und Angehörige, die Werte für sie führen.
+
+| Was | Wert |
+|---|---|
+| Ordner / Anzeigename | `Apps/Pulsbuch` / „Pulsbuch“ (Arbeitsname, Marke prüfen) |
+| Bundle-ID | `com.nielspiter.pulsbuch` |
+| Proxy-ID | keine (keine KI-Auswertung) |
+| Abos | `pulsbuch.premium.yearly` 39,99 € (7 Tage gratis), `pulsbuch.premium.monthly` 6,99 €; **kein Wochenabo** |
+| Gratis | eintragen ohne Grenze, Verlauf, Filter, Diagramm 30 Tage, Arzt-Bericht PDF/CSV, Erinnerungen, Apple Health |
+| Abo | mehrere Personen, Morgen/Abend-Muster und Zeitraum-Vergleich, 90 Tage/alles im Diagramm, weitere Werte (Blutzucker) |
+| Aufbau | Leiste mit Mittelknopf: Heute · Verlauf · [+] · Bericht · Ich; Fragebogen mit Abschnitten, Zeilen, links; Fragen → Plan → App; Bezahlseite „ruhig“; Fahrplan Punkte-Leiste; Karten gefüllt; Knöpfe eckig mit Verlauf; Hintergrund gruppiert; Schrift rund/halbfett |
+| Farben | siehe Entwurfsseite (Platz 1 „Gesamtbild“) |
+
+## Eigener Nutzen (Apple 4.3)
+Schnellster Eintrage-Ablauf (3 Zahlen + 1 Tipp), Arzt-Bericht gratis, eigener Zielbereich statt fremder Ampel, keine Werbung,
+kein Konto, alles lokal. Keine zweite Gesundheits-App mit gleichem Zweck im Portfolio.
+
+## Restrisiko ohne Prüfung
+Keine Aussage „gesund/krank“, keine Diagnose, keine Therapie-Empfehlung; Leitlinien-Farben nur auf Wunsch mit Quelle und
+Satz „Orientierung, keine Diagnose“. Damit kein Medizinprodukt (MDR) – bleibt Einschätzung ohne Fachprüfung.
+
+## Offene Punkte
+- Name/Marke prüfen (Niels). Datenschutz/Impressum: Name und Anschrift (Niels).
+- Fragen: Leitlinien-Farben; Foto-Ablesen des Messgeräts (Daten verlassen das Handy).

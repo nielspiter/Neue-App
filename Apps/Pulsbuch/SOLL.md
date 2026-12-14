@@ -1,0 +1,66 @@
+# Soll-Konzept: Pulsbuch (Blutdruck- und Werte-Tagebuch)
+
+Stand 14.12.2026 · Grundlage `LEITBILD.md` (Leitbild SmartBP, DE-Abgleich „Blutdruck App“ von Folkerts) ·
+Verfahren `docs/LEITBILD_VERFAHREN.md` Schritt 3 (Funktionen und Menüführung wie Leitbild, eigenes Aussehen).
+
+## 1. Anspruch
+Blutdruck und Puls in unter 10 Sekunden eintragen und dem Arzt einen sauberen Bericht (PDF/CSV) mitgeben – ohne Konto,
+ohne Werbung, alles bleibt auf dem iPhone. **Kein Medizinprodukt:** misst nicht, deutet nicht, empfiehlt keine Behandlung.
+
+## 2. Bedarfsblatt: Wer zahlt wofür
+- Menschen mit Bluthochdruck (in DE ca. 20–30 Mio. Betroffene), die auf Anweisung des Arztes zweimal täglich messen und
+  Werte notieren sollen. Schmerz: Zettelwirtschaft, Werbung und Kaufaufforderungen in Gratis-Apps, Bericht kostet extra.
+- Angehörige, die für Eltern Werte führen (mehrere Personen = Abo).
+- Zahlt für: mehrere Personen, Auswertungen (Morgen/Abend-Muster, Zeiträume vergleichen), weitere Werte (Gewicht,
+  Blutzucker), Apple-Watch-Anzeige später. **Nicht** hinter dem Abo: eintragen, Verlauf, einfacher Arzt-Bericht.
+
+## 3. Freigabetest
+Eine Person ohne Erklärung trägt einen Wert in höchstens 3 Zahlen + 1 Tipp ein, findet ihn im Verlauf, erstellt den
+PDF-Bericht für 30 Tage und schickt ihn per Mail – in unter 2 Minuten. Kein Satz der App deutet einen Wert als Krankheit.
+
+## 4. Stärkste Konkurrenten
+SmartBP (Leitbild), „Blutdruck App“ (Folkerts, gratis, schlicht), OMRON connect (Gerät), Withings (Gerät),
+Blood Pressure Log (Custom Arts). Apple Health selbst speichert Werte, hat aber keinen bequemen Eintrage-Ablauf und keinen Arzt-Bericht.
+
+## 5. Pflicht
+- Menü wie Leitbild, eigene Namen: **Heute · Verlauf · [+] · Bericht · Ich** (Leiste `.dock`, Plus mittig).
+- Eintragen: oberer Wert → springt weiter → unterer Wert → Puls; Gewicht optional; Stichwort-Chips (linker/rechter Arm,
+  sitzend/liegend/stehend, morgens/abends automatisch, Medikament genommen); Notiz; Zeit = jetzt, änderbar; Speichern.
+  Eingaben auf Plausibilität prüfen (oberer > unterer, Bereiche 50–300 / 30–200 / 30–250), sonst Hinweis „Bitte prüfen“.
+- Heute: letzter Wert groß, 7-Tage-Mittel morgens und abends, Knopf „Wert eintragen“, nächste Erinnerung.
+- Verlauf: Liste nach Tagen, Filter Zeitraum (7/30/90/alles) und Stichwort, Mittel der Auswahl, bearbeiten, löschen.
+- Bericht: Diagramm 7/30/90 Tage (oberer/unterer Wert, Puls), Morgen/Abend-Mittel, Pulsdruck; PDF und CSV teilen (gratis).
+- Einordnung: ab Werk nur **eigener Zielbereich** (vom Arzt, vom Nutzer eingetragen; Vorgabe leer). Leitlinien-Farben
+  (ESH 2023, mit Quelle) nur auf Wunsch, Satz „Orientierung, keine Diagnose“ (Frage an den Inhaber, bis dahin so).
+- Ich: Mess-Erinnerungen morgens/abends (lokale Mitteilungen), Apple Health schreiben (lesen später), Einheiten
+  (mmHg, kg/lb), Zielbereich, Export, Hinweis „misst nicht, ersetzt keinen Arzt“, Datenschutz, Abo verwalten.
+- Hinweis „misst nicht, ersetzt keinen Arzt“ sichtbar im Fragebogen und im PDF-Bericht. Bei sehr hohen Werten
+  (oberer ≥ 180 oder unterer ≥ 120) nur der neutrale Satz „Sehr hoher Wert. Bei Beschwerden 112 anrufen, sonst mit
+  Ihrem Arzt besprechen.“ – keine Deutung.
+
+## 6. Vorsprung
+1. Keine Werbung, kein Konto, keine Cloud, keine Kaufaufforderung beim Start (Hauptkritik am Leitbild).
+2. Arzt-Bericht (PDF/CSV) gratis.
+3. Eintragen in 3 Zahlen + 1 Tipp (Leitbild 3 Zahlen + 2 bis 4 Tipps, offen).
+4. Ehrliche Bezahlseite `.calm` mit Abbuchungstag und „was gratis bleibt“.
+
+## 7. Vermeiden
+Werbung; Kaufaufforderung bei jedem Start; Abo schwer kündbar (Knopf „Abo verwalten oder kündigen“ in „Ich“);
+Datenverlust nach Update (SwiftData lokal, Export jederzeit); Farbampel ohne Quelle; Aussagen wie „gesund“/„krank“.
+
+## 8. Datenblatt
+Werte, Stichworte, Notizen nur auf dem iPhone (SwiftData). Kein Server, keine KI-Auswertung, kein Konto. Apple Health nur
+nach Zustimmung (auf dem Gerät). Bericht verlässt das Gerät nur, wenn der Nutzer ihn selbst teilt.
+Optional später (Frage an den Inhaber): Foto des Messgeräts ablesen – Foto ginge zur Auswertung an den Proxy.
+
+## 9. Preis (Preis-Regel, Handbuch Teil E)
+Marktführer SmartBP: LU 44,99 €/Jahr, US 39,99 $/Jahr, 14,99 $/Monat (apppricinglab.com, Stand März 2026); Umfeld OMRON
+79,99 €/Jahr, 9,99 €/Monat. Gewählt: **Jahr 39,99 €** (gut 10 % unter 44,99 €), **Monat 6,99 €** (unter Umfeld), 7 Tage
+Test, kein Wochenabo. DE-Preis von SmartBP noch offen (Store gesperrt) → nachprüfen.
+
+## 10. Aufbau-Variante (Abstand 8 von 15 zu jeder vergebenen Zeile, `docs/VARIANTEN.md` cznay1 + Vorschlag Jagd-Karte)
+dock · segments · rows · links · planThenMain · calm · calm · rounded · stepper · filled · block, gradient · grouped · rounded, semibold.
+Meldung an Zugang 1 zum Eintragen.
+
+## 11. Verlauf der Runden
+- 14.12.2026: Soll angelegt (Konto 2).
