@@ -1,35 +1,46 @@
 import SwiftUI
 
-/// Menüleiste wie beim Leitbild (Start · Prüfen · Zuhause · Tagebuch · Profil), eigene Namen.
-/// Einrichten und Bezahlseite öffnen als Blatt.
+/// Eigene Menüleiste Unterwegs · Zuhause · Tagebuch · Ich (Linien-Symbole, aktiver Reiter mit grüner Leuchte).
+/// Die WLAN-Prüfung öffnet sich innerhalb von „Unterwegs“; Einrichten und Bezahlseite öffnen als Blatt.
 struct RootView: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
     @EnvironmentObject private var plus: PlusStore
     @Environment(\.scenePhase) private var phase
     @State private var tab = "start"
+    @State private var zeigePruefung = false
     @State private var zeigeEinrichten = false
     @State private var zeigeBezahlseite = false
 
+    private let reiter: [MenueEintrag] = [
+        MenueEintrag(id: "start", titelKey: "tab.start", symbol: .weg),
+        MenueEintrag(id: "homes", titelKey: "tab.homes", symbol: .haus),
+        MenueEintrag(id: "diary", titelKey: "tab.diary", symbol: .heft),
+        MenueEintrag(id: "profile", titelKey: "tab.profile", symbol: .person)
+    ]
+
     var body: some View {
-        TabView(selection: $tab) {
-            StartAnsicht(zeigeEinrichten: einrichten, zeigeBezahlseite: { zeigeBezahlseite = true })
-                .tabItem { Label(T("tab.start"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
-                .tag("start")
-            WLANAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true })
-                .tabItem { Label(T("tab.check"), systemImage: "wifi") }
-                .tag("check")
-            ZuhauseAnsicht(zeigeEinrichten: einrichten, zeigeBezahlseite: { zeigeBezahlseite = true })
-                .tabItem { Label(T("tab.homes"), systemImage: "house") }
-                .tag("homes")
-            TagebuchAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true })
-                .tabItem { Label(T("tab.diary"), systemImage: "list.bullet.rectangle") }
-                .tag("diary")
-            ProfilAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true })
-                .tabItem { Label(T("tab.profile"), systemImage: "person") }
-                .tag("profile")
+        VStack(spacing: 0) {
+            ZStack {
+                switch tab {
+                case "homes":
+                    ZuhauseAnsicht(zeigeEinrichten: einrichten, zeigeBezahlseite: { zeigeBezahlseite = true })
+                case "diary":
+                    TagebuchAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true })
+                case "profile":
+                    ProfilAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true })
+                default:
+                    StartAnsicht(zeigePruefung: $zeigePruefung,
+                                 zeigeEinrichten: einrichten,
+                                 zeigeBezahlseite: { zeigeBezahlseite = true },
+                                 zeigeZuhause: { tab = "homes" })
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            MenueLeiste(auswahl: $tab, eintraege: reiter)
         }
-        .tint(HTStyle.Farbe.akzent)
+        .background(HTStyle.Farbe.grund.ignoresSafeArea())
+        .tint(HTStyle.Farbe.text)
         .sheet(isPresented: $zeigeEinrichten) { EinrichtenAnsicht() }
         .sheet(isPresented: $zeigeBezahlseite) { BezahlAnsicht() }
         .task {
@@ -44,8 +55,16 @@ struct RootView: View {
         }
         .onAppear {
             // Startargumente für Bildschirmfotos: -startTab check|homes|diary|profile, -showPaywall YES, -showSetup YES.
+            // „check“ öffnet die WLAN-Prüfung innerhalb von „Unterwegs“.
             let d = UserDefaults.standard
-            if let start = d.string(forKey: "startTab") { tab = start }
+            if let start = d.string(forKey: "startTab") {
+                if start == "check" {
+                    tab = "start"
+                    zeigePruefung = true
+                } else {
+                    tab = start
+                }
+            }
             if d.bool(forKey: "showPaywall") { zeigeBezahlseite = true }
             if d.bool(forKey: "showSetup") { zeigeEinrichten = true }
         }

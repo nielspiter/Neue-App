@@ -36,6 +36,16 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # Schriften des Stils „Statuslampen“ (OFL, Resources/Fonts; Geologica und Sometype Mono als statische Schnitte
+        # aus den variablen Google-Fonts-Dateien erzeugt). Fehlt eine, nimmt HTStyle die Systemschrift.
+        UIAppFonts:
+          - BaiJamjuree-SemiBold.ttf
+          - BaiJamjuree-Bold.ttf
+          - Geologica-Regular.ttf
+          - Geologica-Medium.ttf
+          - Geologica-Bold.ttf
+          - SometypeMono-Regular.ttf
+          - SometypeMono-SemiBold.ttf
         # WLAN-Prüfung „Anmeldeseite?“: Apples Prüfseite gibt es nur über http (ohne s). Ausnahme nur für diese eine Adresse.
         NSAppTransportSecurity:
           NSExceptionDomains:

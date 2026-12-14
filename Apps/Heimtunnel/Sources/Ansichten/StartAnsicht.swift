@@ -1,92 +1,152 @@
 import SwiftUI
 
-/// Start: Zustand, Strecke Handy · WLAN · Zuhause, WLAN-Zeugnis, Hauptknopf „Nach Hause tunneln“.
+/// Unterwegs (Start): Ort + Uhrzeit, Strecke iPhone · WLAN · Zuhause, Satz mit Leuchte, drei Prüf-Leuchten mit Herkunft,
+/// Ziel-Zeile und Wippschalter „Nach Hause tunneln“. Die ausführliche WLAN-Prüfung öffnet sich von hier.
 struct StartAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
     @EnvironmentObject private var plus: PlusStore
+    @Binding var zeigePruefung: Bool
     let zeigeEinrichten: () -> Void
     let zeigeBezahlseite: () -> Void
+    let zeigeZuhause: () -> Void
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: HTStyle.Mass.abstand) {
+                VStack(alignment: .leading, spacing: 0) {
                     kopf
-                    StreckeAnsicht(geschuetzt: tunnel.zustand == .verbunden,
-                                   verbindet: tunnel.zustand == .verbindet,
-                                   wlanName: daten.letzterBefund?.name,
-                                   zuhauseName: daten.aktivesZuhause?.name)
-                        .padding(.vertical, HTStyle.Mass.eng)
-                    zeugnis
-                    hauptknopf
+                    StreckeAnsicht(zustand: tunnel.zustand,
+                                   befund: daten.letzterBefund,
+                                   zuhauseName: daten.aktivesZuhause?.name,
+                                   autoText: autoKurz)
+                        .padding(.top, 12)
+                        .padding(.horizontal, HTStyle.Mass.randFeld)
+                    satz
+                        .padding(.horizontal, HTStyle.Mass.rand)
+                        .padding(.top, 14)
+                    pruefLeuchten
+                        .padding(.horizontal, HTStyle.Mass.rand)
+                        .padding(.top, HTStyle.Mass.abstand)
                     if let key = tunnel.fehlerKey {
                         Text(T(key))
                             .font(HTStyle.Schrift.klein)
                             .foregroundStyle(HTStyle.Farbe.schlecht)
                             .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, HTStyle.Mass.rand)
+                            .padding(.top, HTStyle.Mass.eng)
                     }
                     autoZeile
+                        .padding(.horizontal, HTStyle.Mass.rand)
+                        .padding(.top, HTStyle.Mass.eng)
                 }
-                .padding(.horizontal, HTStyle.Mass.rand)
-                .padding(.bottom, HTStyle.Mass.abstand * 2)
+                .padding(.bottom, HTStyle.Mass.abstand)
             }
             .background(HTStyle.Farbe.grund)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                unten
+            }
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $zeigePruefung) {
+                WLANAnsicht(zeigeEinrichten: zeigeEinrichten, zeigeBezahlseite: zeigeBezahlseite)
+            }
             .task {
                 if daten.letzterBefund == nil { await pruefen() }
             }
         }
+        .tint(HTStyle.Farbe.text)
     }
 
+    // MARK: Kopf
+
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("app.name"))
-                .font(HTStyle.Schrift.abschnitt)
-                .foregroundStyle(HTStyle.Farbe.leise)
-            Text(T(zustandKey))
-                .font(HTStyle.Schrift.zustand)
+        HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+            Text(daten.letzterBefund?.name ?? T(daten.letzterBefund?.sicherheit == .keinWLAN ? "start.place.cellular" : "start.place.unknown"))
+                .font(HTStyle.Schrift.ort)
                 .foregroundStyle(HTStyle.Farbe.text)
-            Text(unterzeile)
-                .font(HTStyle.Schrift.klein)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: HTStyle.Mass.eng)
+            Text(Date(), style: .time)
+                .font(HTStyle.Schrift.uhrzeit)
                 .foregroundStyle(HTStyle.Farbe.leise)
         }
+        .padding(.horizontal, HTStyle.Mass.rand)
         .padding(.top, HTStyle.Mass.abstand)
+    }
+
+    // MARK: Satz mit Leuchte
+
+    private var satzInhalt: (LeuchtenFarbe, String) {
+        switch tunnel.zustand {
+        case .verbunden:
+            return (.gruen, T("start.sentence.on", daten.aktivesZuhause?.name ?? T("route.home")))
+        case .verbindet:
+            return (.bernstein, T("start.state.connecting"))
+        default:
+            break
+        }
+        guard let b = daten.letzterBefund else { return (.aus, T("start.sentence.unchecked")) }
+        switch b.sicherheit {
+        case .offen, .wep: return (.rot, T("start.sentence.open"))
+        case .wpaPersonal, .wpaEnterprise:
+            return b.vertraut ? (.gruen, T("start.sentence.trusted")) : (.bernstein, T("start.sentence.encrypted"))
+        case .unbekannt, .keinWLAN: return (.bernstein, T("start.sentence.direct"))
+        }
+    }
+
+    private var satz: some View {
+        let inhalt = satzInhalt
+        return HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+            Leuchte(farbe: inhalt.0)
+                .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
+            Text(inhalt.1)
+                .font(HTStyle.Schrift.satz)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
         .accessibilityElement(children: .combine)
     }
 
-    private var zustandKey: String {
-        switch tunnel.zustand {
-        case .verbunden: return "start.state.on"
-        case .verbindet: return "start.state.connecting"
-        case .trennt: return "start.state.disconnecting"
-        case .aus, .nichtEingerichtet: return "start.state.off"
-        }
-    }
-
-    private var unterzeile: String {
-        guard let home = daten.aktivesZuhause else { return T("start.sub.nohome") }
-        if tunnel.zustand == .verbunden, let seit = tunnel.verbundenSeit {
-            return T("start.sub.since", home.name, Date().timeIntervalSince(seit).dauerText)
-        }
-        return T("start.sub.target", home.name)
-    }
+    // MARK: Prüf-Leuchten
 
     @ViewBuilder
-    private var zeugnis: some View {
-        Abschnitt(titel: T("start.report")) {
+    private var pruefLeuchten: some View {
+        VStack(alignment: .leading, spacing: 0) {
             if daten.pruefungLaeuft {
+                Haarlinie()
                 HStack(spacing: HTStyle.Mass.eng) {
                     ProgressView()
                     Text(T("check.running")).font(HTStyle.Schrift.zeile).foregroundStyle(HTStyle.Farbe.leise)
                 }
                 .frame(minHeight: HTStyle.Mass.minZiel)
             } else if let befund = daten.letzterBefund {
-                ZeugnisAnsicht(befund: befund)
-                Button(T("check.again")) { Task { await pruefen() } }
-                    .font(HTStyle.Schrift.klein.weight(.semibold))
-                    .foregroundStyle(HTStyle.Farbe.akzent)
-                    .frame(minHeight: HTStyle.Mass.minZiel)
+                let z = WLANBewertung.zeugnis(befund)
+                ForEach(Array(z.zeilen.enumerated()), id: \.offset) { _, zeile in
+                    Haarlinie()
+                    Button {
+                        zeigePruefung = true
+                    } label: {
+                        PruefLeuchtenZeile(leuchte: LeuchtenFarbe(zeile.ampel),
+                                           text: T(WLANBewertung.kurzKey(zeile)),
+                                           herkunft: T(WLANBewertung.herkunft(zeile, befund: befund).textKey))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text(T("start.check.details")))
+                }
+                Haarlinie()
+                HStack {
+                    Button(T("check.again")) { Task { await pruefen() } }
+                        .font(HTStyle.Schrift.kleinStark)
+                        .foregroundStyle(HTStyle.Farbe.text)
+                        .frame(minHeight: HTStyle.Mass.minZiel)
+                    Spacer()
+                    Button(T("start.check.details")) { zeigePruefung = true }
+                        .font(HTStyle.Schrift.klein)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                        .frame(minHeight: HTStyle.Mass.minZiel)
+                }
             } else {
                 Button(T("check.start")) { Task { await pruefen() } }
                     .buttonStyle(HTNebenKnopf())
@@ -94,25 +154,13 @@ struct StartAnsicht: View {
         }
     }
 
-    @ViewBuilder
-    private var hauptknopf: some View {
-        if let home = daten.aktivesZuhause {
-            switch tunnel.zustand {
-            case .verbunden, .verbindet:
-                Button(T("start.button.off")) { Task { await tunnel.trennen() } }
-                    .buttonStyle(HTNebenKnopf())
-            case .trennt:
-                Button(T("start.state.disconnecting")) {}
-                    .buttonStyle(HTHauptKnopf(aktiv: false))
-                    .disabled(true)
-            case .aus, .nichtEingerichtet:
-                Button(T("start.button.on")) { Task { await verbinden(home) } }
-                    .buttonStyle(HTHauptKnopf())
-            }
-        } else {
-            Button(T("start.button.setup"), action: zeigeEinrichten)
-                .buttonStyle(HTHauptKnopf())
-        }
+    // MARK: Auto-Schutz
+
+    private var autoKurz: String {
+        guard plus.hatPlus else { return T("route.phone.manual") }
+        if !daten.autoSchutz.aktiv { return T("route.phone.autooff") }
+        if tunnel.autoPausiert { return T("route.phone.autopaused") }
+        return T("route.phone.autoon")
     }
 
     @ViewBuilder
@@ -130,20 +178,42 @@ struct StartAnsicht: View {
         } else {
             Button(T("start.auto.plus"), action: zeigeBezahlseite)
                 .font(HTStyle.Schrift.klein)
-                .foregroundStyle(HTStyle.Farbe.akzent)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .multilineTextAlignment(.leading)
                 .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
         }
     }
 
-    private func verbinden(_ home: HomeTunnel) async {
-        let auto = plus.hatPlus ? daten.autoSchutz : nil
-        if tunnel.eingerichteteID != home.id {
-            guard await tunnel.uebernehmen(home, autoSchutz: auto) else { return }
+    // MARK: Ziel + Wippschalter
+
+    private var unten: some View {
+        VStack(spacing: 10) {
+            if let home = daten.aktivesZuhause {
+                HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+                    Text(T("start.target.label"))
+                        .font(HTStyle.Schrift.zeile)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                    Text(home.name)
+                        .font(HTStyle.Schrift.zeileStark)
+                        .foregroundStyle(HTStyle.Farbe.text)
+                        .frame(maxWidth: .infinity)
+                        .multilineTextAlignment(.center)
+                    Button(T("start.target.change"), action: zeigeZuhause)
+                        .font(HTStyle.Schrift.zeile)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                        .frame(minHeight: HTStyle.Mass.minZiel)
+                }
+                .padding(.horizontal, HTStyle.Mass.rand - HTStyle.Mass.randFeld)
+            }
+            TunnelWippe(zeigeEinrichten: zeigeEinrichten)
         }
-        await tunnel.verbinden(autoSchutz: auto)
+        .padding(.horizontal, HTStyle.Mass.randFeld)
+        .padding(.top, 6)
+        .padding(.bottom, 12)
+        .background(HTStyle.Farbe.grund)
     }
 
     private func pruefen() async {
-        await daten.wlanPruefen(tunnelAn: tunnel.zustand == .verbunden, tagebuchAn: plus.freischaltung.erlaubt(.tagebuch))
+        await TunnelBedienung.pruefen(daten: daten, tunnel: tunnel, plus: plus)
     }
 }

@@ -277,3 +277,69 @@ final class FreischaltungTests: XCTestCase {
         XCTAssertEqual(Produkt.plusID, "com.nielspiter.heimtunnel.plus")
     }
 }
+
+/// Platz 1 „Statuslampen“: Herkunfts-Etiketten, Tagesbänder, Zählwerk, Besuche, Tabelle.
+final class StatuslampenLogikTests: XCTestCase {
+    private var utc: Calendar {
+        var k = Calendar(identifier: .gregorian)
+        k.timeZone = TimeZone(identifier: "UTC") ?? .current
+        return k
+    }
+
+    func testHerkunftEhrlich() {
+        let offen = WLANBefund(name: "Café", sicherheit: .offen, anmeldeseite: .vermutet, zuhause: .adresseGefunden)
+        let z = WLANBewertung.zeugnis(offen)
+        XCTAssertEqual(z.zeilen.map { WLANBewertung.herkunft($0, befund: offen) }, [.vonIOS, .vermutet, .adresseOk])
+        let unbekannt = WLANBefund(name: nil, sicherheit: .unbekannt, anmeldeseite: .keine, zuhause: .nichtGeprueft)
+        let z2 = WLANBewertung.zeugnis(unbekannt)
+        XCTAssertEqual(z2.zeilen.map { WLANBewertung.herkunft($0, befund: unbekannt) }, [.nichtPruefbar, .gemessen, .nichtPruefbar])
+        XCTAssertEqual(WLANBewertung.kurzKey(z.zeilen[0]), "check.enc.open.short")
+        XCTAssertEqual(WLANBewertung.titelKey(.zuhause), "check.row.home")
+    }
+
+    func testTagesAbschnitteWerdenAmTagAbgeschnitten() {
+        let tag = Date(timeIntervalSince1970: 86_400 * 10)          // 00:00 UTC
+        let tb = Tagebuch(eintraege: [
+            TagebuchEintrag(beginn: tag.addingTimeInterval(6 * 3_600), wlanName: "A", dauer: 6 * 3_600, geschuetzt: true),
+            TagebuchEintrag(beginn: tag.addingTimeInterval(-3_600), wlanName: "B", dauer: 7_200, geschuetzt: true),
+            TagebuchEintrag(beginn: tag.addingTimeInterval(18 * 3_600), wlanName: "C", dauer: 0, geschuetzt: false),
+            TagebuchEintrag(beginn: tag.addingTimeInterval(-86_400), wlanName: "D", dauer: 60, geschuetzt: true)
+        ])
+        let a = tb.abschnitte(am: tag.addingTimeInterval(3_600), kalender: utc, mindestens: 1_800)
+        XCTAssertEqual(a.count, 3)
+        XCTAssertEqual(a[0], TagesAbschnitt(von: 0, bis: 1.0 / 24, geschuetzt: true))
+        XCTAssertEqual(a[1], TagesAbschnitt(von: 0.25, bis: 0.5, geschuetzt: true))
+        XCTAssertEqual(a[2].von, 0.75, accuracy: 0.0001)
+        XCTAssertEqual(a[2].bis, 0.75 + 0.5 / 24, accuracy: 0.0001)
+        XCTAssertFalse(a[2].geschuetzt)
+    }
+
+    func testZaehlwerkZaehltVerschiedeneWLANsDerLetzten7Tage() {
+        let jetzt = Date(timeIntervalSince1970: 86_400 * 20 + 3_600)
+        let tb = Tagebuch(eintraege: [
+            TagebuchEintrag(beginn: jetzt.addingTimeInterval(-600), wlanName: "Café", dauer: 0, geschuetzt: false),
+            TagebuchEintrag(beginn: jetzt.addingTimeInterval(-300), wlanName: "Café", dauer: 300, geschuetzt: true),
+            TagebuchEintrag(beginn: jetzt.addingTimeInterval(-86_400 * 2), wlanName: "Zug", dauer: 0, geschuetzt: false),
+            TagebuchEintrag(beginn: jetzt.addingTimeInterval(-86_400 * 3), wlanName: nil, dauer: 600, geschuetzt: true),
+            TagebuchEintrag(beginn: jetzt.addingTimeInterval(-86_400 * 9), wlanName: "Alt", dauer: 600, geschuetzt: true)
+        ])
+        XCTAssertEqual(tb.zaehlwerk(bis: jetzt, tage: 7, kalender: utc), Zaehlwerk(geschuetzt: 1, gesamt: 2))
+        XCTAssertEqual(Tagebuch().zaehlwerk(bis: jetzt, kalender: utc), Zaehlwerk(geschuetzt: 0, gesamt: 0))
+    }
+
+    func testBesucheUndTabelle() {
+        let tb = Tagebuch(eintraege: [
+            TagebuchEintrag(beginn: Date(timeIntervalSince1970: 0), wlanName: "Café; Ecke", dauer: 1_800, geschuetzt: true),
+            TagebuchEintrag(beginn: Date(timeIntervalSince1970: 60), wlanName: "Café; Ecke", dauer: 0, geschuetzt: false),
+            TagebuchEintrag(beginn: Date(timeIntervalSince1970: 120), wlanName: nil, dauer: 90, geschuetzt: true)
+        ])
+        XCTAssertEqual(tb.besuche(wlan: "Café; Ecke"), Besuche(gesamt: 2, geschuetzt: 1))
+        XCTAssertEqual(tb.besuche(wlan: "Zug"), Besuche(gesamt: 0, geschuetzt: 0))
+        let csv = tb.tabelle(kopf: ["Beginn", "WLAN", "Minuten", "Mit Tunnel"], ja: "ja", nein: "nein", ohneWLAN: "Mobilfunk")
+        let zeilen = csv.split(separator: "\n").map(String.init)
+        XCTAssertEqual(zeilen.count, 4)
+        XCTAssertEqual(zeilen[0], "Beginn;WLAN;Minuten;Mit Tunnel")
+        XCTAssertEqual(zeilen[1], "1970-01-01T00:02:00Z;Mobilfunk;2;ja")
+        XCTAssertEqual(zeilen[3], "1970-01-01T00:00:00Z;\"Café; Ecke\";30;ja")
+    }
+}

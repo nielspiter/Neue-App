@@ -1,70 +1,105 @@
 import SwiftUI
 
-/// Abschnitts-Überschrift in Versalien mit Linie darunter.
+/// Farbe einer Leuchte. `aus` ist ein leerer Ring (nichts geprüft / nicht prüfbar).
+enum LeuchtenFarbe: Equatable {
+    case gruen, bernstein, rot, aus
+
+    init(_ a: Ampel) {
+        switch a {
+        case .gruen: self = .gruen
+        case .gelb: self = .bernstein
+        case .rot: self = .rot
+        }
+    }
+
+    var farbe: Color {
+        switch self {
+        case .gruen: return HTStyle.Farbe.gut
+        case .bernstein: return HTStyle.Farbe.warnung
+        case .rot: return HTStyle.Farbe.schlecht
+        case .aus: return HTStyle.Farbe.linie
+        }
+    }
+}
+
+/// Runde Leuchte (Ø 12 pt). Farbe nur als Punkt, nie als Fläche.
+struct Leuchte: View {
+    let farbe: LeuchtenFarbe
+    var groesse: CGFloat = HTStyle.Mass.leuchte
+
+    var body: some View {
+        ZStack {
+            if farbe == .aus {
+                Circle().stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen)
+            } else {
+                Circle().fill(farbe.farbe)
+            }
+        }
+        .frame(width: groesse, height: groesse)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Kleines Buchsen-Etikett in Mono-Schrift mit 1-pt-Rahmen („gemessen“, „vermutet“, „STANDARD“).
+struct HerkunftsEtikett: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(HTStyle.Schrift.etikett)
+            .foregroundStyle(HTStyle.Farbe.leise)
+            .padding(.horizontal, 4)
+            .padding(.vertical, 1)
+            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusEtikett).stroke(HTStyle.Farbe.haar, lineWidth: HTStyle.Mass.linie))
+            .fixedSize()
+    }
+}
+
+/// Abschnitt: kleine Überschrift (keine Versalien) mit Haarlinie darunter.
 struct Abschnitt<Inhalt: View>: View {
     let titel: String
     @ViewBuilder var inhalt: Inhalt
 
     var body: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            Text(titel.uppercased(with: AppLanguageChoice.locale))
+            Text(titel)
                 .font(HTStyle.Schrift.abschnitt)
                 .foregroundStyle(HTStyle.Farbe.leise)
                 .accessibilityAddTraits(.isHeader)
-            Rectangle().fill(HTStyle.Farbe.linie).frame(height: HTStyle.Mass.linie)
+            Rectangle().fill(HTStyle.Farbe.haar).frame(height: HTStyle.Mass.linie)
             inhalt
         }
         .padding(.top, HTStyle.Mass.abstand)
     }
 }
 
-/// Eine Zeugnis-Zeile: farbiger Balken links (Ampel) und ein ganzer Satz.
-struct ZeugnisZeilenAnsicht: View {
-    let zeile: ZeugnisZeile
-
+/// Haarlinie über die ganze Breite.
+struct Haarlinie: View {
     var body: some View {
-        HStack(alignment: .top, spacing: HTStyle.Mass.eng + 4) {
-            Rectangle()
-                .fill(HTStyle.Farbe.ampel(zeile.ampel))
-                .frame(width: HTStyle.Mass.ampelBalken)
-                .accessibilityHidden(true)
-            Text(T(zeile.textKey))
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(verbatim: "\(T(zeile.ampel.textKey)): \(T(zeile.textKey))"))
+        Rectangle().fill(HTStyle.Farbe.haar).frame(height: HTStyle.Mass.linie).accessibilityHidden(true)
     }
 }
 
-/// Das WLAN-Zeugnis (Markenzeichen 2): drei Zeilen in Worten.
-struct ZeugnisAnsicht: View {
-    let befund: WLANBefund
+/// Eine Prüf-Leuchten-Zeile: Leuchte, Satz, Herkunfts-Etikett rechts.
+struct PruefLeuchtenZeile: View {
+    let leuchte: LeuchtenFarbe
+    let text: String
+    let herkunft: String
 
     var body: some View {
-        let z = WLANBewertung.zeugnis(befund)
-        VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(befund.name ?? T("check.unknownNetwork"))
-                    .font(HTStyle.Schrift.zeileStark)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                Spacer()
-                Text(T(z.ampel.textKey))
-                    .font(HTStyle.Schrift.klein.weight(.semibold))
-                    .foregroundStyle(HTStyle.Farbe.ampel(z.ampel))
-            }
-            ForEach(Array(z.zeilen.enumerated()), id: \.offset) { _, zeile in
-                ZeugnisZeilenAnsicht(zeile: zeile)
-            }
-            Text(T(z.empfehlungKey))
-                .font(HTStyle.Schrift.klein)
-                .foregroundStyle(HTStyle.Farbe.leise)
+        HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+            Leuchte(farbe: leuchte)
+                .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
+            Text(text)
+                .font(HTStyle.Schrift.zeile)
+                .foregroundStyle(HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HerkunftsEtikett(text: herkunft)
         }
+        .padding(.vertical, 9)
+        .frame(minHeight: HTStyle.Mass.minZiel)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -81,6 +116,69 @@ struct PlusHinweis: View {
                 .fixedSize(horizontal: false, vertical: true)
             Button(T("plus.show"), action: oeffnen)
                 .buttonStyle(HTNebenKnopf())
+        }
+    }
+}
+
+/// Waagrechte Linie in der Mitte des Rahmens (für Strecke, Tagesbänder, gestrichelte Abzweige).
+struct GestrichelteLinie: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return p
+    }
+}
+
+/// Senkrechte Linie in der Mitte des Rahmens.
+struct SenkrechteLinie: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        return p
+    }
+}
+
+/// Zeilen, die bei Platzmangel umbrechen (Etiketten, Menüweg-Tasten).
+struct UmbruchLayout: Layout {
+    var abstand: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let breite = proposal.width ?? .infinity
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var zeilenHoehe: CGFloat = 0
+        var maxX: CGFloat = 0
+        for sv in subviews {
+            let g = sv.sizeThatFits(ProposedViewSize(width: breite, height: nil))
+            if x > 0 && x + g.width > breite {
+                x = 0
+                y += zeilenHoehe + abstand
+                zeilenHoehe = 0
+            }
+            x += g.width + abstand
+            maxX = max(maxX, x - abstand)
+            zeilenHoehe = max(zeilenHoehe, g.height)
+        }
+        let w = breite.isFinite ? breite : maxX
+        return CGSize(width: w, height: y + zeilenHoehe)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        var y = bounds.minY
+        var zeilenHoehe: CGFloat = 0
+        for sv in subviews {
+            let g = sv.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
+            if x > bounds.minX && x + g.width > bounds.maxX {
+                x = bounds.minX
+                y += zeilenHoehe + abstand
+                zeilenHoehe = 0
+            }
+            sv.place(at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: ProposedViewSize(width: min(g.width, bounds.width), height: g.height))
+            x += g.width + abstand
+            zeilenHoehe = max(zeilenHoehe, g.height)
         }
     }
 }

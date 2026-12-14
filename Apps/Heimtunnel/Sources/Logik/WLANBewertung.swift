@@ -62,6 +62,22 @@ struct WLANZeugnis: Equatable {
     let empfehlungKey: String
 }
 
+/// Woher eine Aussage stammt (Herkunfts-Etikett): ehrlich unterscheiden, was gemessen und was nur vermutet ist.
+enum Herkunft: Equatable {
+    case vonIOS, gemessen, vermutet, adresseOk, nichtPruefbar, tagebuch
+
+    var textKey: String {
+        switch self {
+        case .vonIOS: return "origin.ios"
+        case .gemessen: return "origin.measured"
+        case .vermutet: return "origin.guessed"
+        case .adresseOk: return "origin.address"
+        case .nichtPruefbar: return "origin.uncheckable"
+        case .tagebuch: return "origin.diary"
+        }
+    }
+}
+
 /// Reine Bewertung (SOLL „WLAN-Prüfung“): Eingaben → Ampel + Sätze. Keine Netz-Zugriffe, voll testbar.
 enum WLANBewertung {
     static func zeugnis(_ b: WLANBefund) -> WLANZeugnis {
@@ -95,6 +111,37 @@ enum WLANBewertung {
         case .erreichbar: return ZeugnisZeile(thema: .zuhause, ampel: .gruen, textKey: "check.home.ok")
         case .adresseGefunden: return ZeugnisZeile(thema: .zuhause, ampel: .gruen, textKey: "check.home.found")
         case .nichtGefunden: return ZeugnisZeile(thema: .zuhause, ampel: .rot, textKey: "check.home.notfound")
+        }
+    }
+
+    /// Herkunft einer Zeugnis-Zeile: Verschlüsselung meldet iOS, Anmeldeseite „vermutet“ nur bei fremder Antwort,
+    /// Zuhause „Adresse ok“, solange nur der Name gefunden wurde.
+    static func herkunft(_ zeile: ZeugnisZeile, befund b: WLANBefund) -> Herkunft {
+        switch zeile.thema {
+        case .verschluesselung:
+            return b.sicherheit == .unbekannt ? .nichtPruefbar : .vonIOS
+        case .anmeldeseite:
+            return b.anmeldeseite == .vermutet ? .vermutet : .gemessen
+        case .zuhause:
+            switch b.zuhause {
+            case .nichtGeprueft: return .nichtPruefbar
+            case .adresseGefunden: return .adresseOk
+            case .erreichbar, .nichtGefunden: return .gemessen
+            }
+        }
+    }
+
+    /// Kurzfassung einer Zeugnis-Zeile für die Prüf-Leuchten auf „Unterwegs“ (Schlüssel + ".short").
+    static func kurzKey(_ zeile: ZeugnisZeile) -> String {
+        zeile.textKey + ".short"
+    }
+
+    /// Überschrift eines Prüfpunkts im Prüfprotokoll.
+    static func titelKey(_ thema: ZeugnisThema) -> String {
+        switch thema {
+        case .verschluesselung: return "check.row.enc"
+        case .anmeldeseite: return "check.row.portal"
+        case .zuhause: return "check.row.home"
         }
     }
 

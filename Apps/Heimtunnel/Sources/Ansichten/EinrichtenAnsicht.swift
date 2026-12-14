@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Assistent: Zuhause einrichten in Schritten. FRITZ!Box-IPSec mit Textanleitung, IKEv2 für eigene Server.
+/// Assistent: Zuhause einrichten in Schritten. FRITZ!Box-IPSec mit Textanleitung und Menüweg als Tasten, IKEv2 für eigene Server.
+/// Fortschritt als Leuchtenreihe wie an der Router-Front (erledigt grün, jetzt bernstein, offen leer).
 /// WireGuard (QR-Code) ist ehrlich als „kommt bald“ gekennzeichnet (SOLL Phase 2).
 struct EinrichtenAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
@@ -10,6 +11,16 @@ struct EinrichtenAnsicht: View {
 
     private enum Schritt: Int, CaseIterable {
         case art, anleitung, adresse, zugang, name
+
+        var lampenKey: String {
+            switch self {
+            case .art: return "setup.lamp.kind"
+            case .anleitung: return "setup.lamp.guide"
+            case .adresse: return "setup.lamp.address"
+            case .zugang: return "setup.lamp.access"
+            case .name: return "setup.lamp.name"
+            }
+        }
     }
 
     @State private var schritt: Schritt = .art
@@ -22,11 +33,8 @@ struct EinrichtenAnsicht: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: HTStyle.Mass.abstand) {
-                    Text(T("setup.step", String(schritt.rawValue + 1), String(Schritt.allCases.count)))
-                        .font(HTStyle.Schrift.abschnitt)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .padding(.top, HTStyle.Mass.eng)
                     fortschritt
+                        .padding(.top, HTStyle.Mass.eng)
                     inhalt
                     if let speicherFehler {
                         Text(speicherFehler)
@@ -42,24 +50,45 @@ struct EinrichtenAnsicht: View {
             .background(HTStyle.Farbe.grund)
             .navigationTitle(T("setup.title"))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(HTStyle.Farbe.grund, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.cancel")) { schliessen() }
+                        .foregroundStyle(HTStyle.Farbe.text)
                 }
             }
         }
     }
 
-    /// Fünf Abschnitte einer Linie (kein Ring), erledigte durchgezogen.
+    /// Leuchtenreihe im 2-pt-Rahmen: erledigt grün, aktueller Schritt bernstein auf Feld-Grau, offen leerer Ring.
     private var fortschritt: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 0) {
             ForEach(Schritt.allCases, id: \.rawValue) { s in
-                Rectangle()
-                    .fill(s.rawValue <= schritt.rawValue ? HTStyle.Farbe.akzent : HTStyle.Farbe.linie)
-                    .frame(height: HTStyle.Mass.strecke)
+                if s.rawValue > 0 {
+                    Rectangle().fill(HTStyle.Farbe.haar).frame(width: HTStyle.Mass.linie)
+                }
+                VStack(spacing: 6) {
+                    Leuchte(farbe: s.rawValue < schritt.rawValue ? .gruen : (s == schritt ? .bernstein : .aus))
+                    Text(T(s.lampenKey))
+                        .font(s == schritt ? HTStyle.Schrift.miniStark : HTStyle.Schrift.mini)
+                        .foregroundStyle(HTStyle.Farbe.text)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                }
+                .padding(.horizontal, 2)
+                .padding(.top, 10)
+                .padding(.bottom, 8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(s == schritt ? HTStyle.Farbe.flaeche : Color.clear)
             }
         }
-        .accessibilityHidden(true)
+        .fixedSize(horizontal: false, vertical: true)
+        .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
+        .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(T("setup.step", String(schritt.rawValue + 1), String(Schritt.allCases.count))))
+        .accessibilityValue(Text(T(schritt.lampenKey)))
     }
 
     @ViewBuilder
@@ -77,7 +106,7 @@ struct EinrichtenAnsicht: View {
 
     private var artWahl: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            Text(T("setup.kind.title")).font(HTStyle.Schrift.titel)
+            Text(T("setup.kind.title")).font(HTStyle.Schrift.frage).fixedSize(horizontal: false, vertical: true)
             artZeile(.fritzIPSec, titel: T("kind.fritz"), text: T("setup.kind.fritz"))
             artZeile(.ikev2, titel: T("kind.ikev2"), text: T("setup.kind.ikev2"))
             VStack(alignment: .leading, spacing: 2) {
@@ -95,10 +124,9 @@ struct EinrichtenAnsicht: View {
         return Button {
             eingabe.art = art
         } label: {
-            HStack(alignment: .top, spacing: HTStyle.Mass.eng + 4) {
-                Rectangle()
-                    .fill(gewaehlt ? HTStyle.Farbe.akzent : HTStyle.Farbe.linie)
-                    .frame(width: HTStyle.Mass.ampelBalken)
+            HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng + 2) {
+                Leuchte(farbe: gewaehlt ? .gruen : .aus)
+                    .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(titel).font(HTStyle.Schrift.zeileStark).foregroundStyle(HTStyle.Farbe.text)
                     Text(text).font(HTStyle.Schrift.klein).foregroundStyle(HTStyle.Farbe.leise)
@@ -107,8 +135,16 @@ struct EinrichtenAnsicht: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.vertical, HTStyle.Mass.eng)
+            .padding(12)
+            .frame(minHeight: HTStyle.Mass.minZiel)
             .fixedSize(horizontal: false, vertical: true)
+            .background(gewaehlt ? HTStyle.Farbe.flaeche : Color.clear)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(HTStyle.Farbe.linie).frame(height: gewaehlt ? HTStyle.Mass.rahmen : HTStyle.Mass.tastenUnterkante)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
+            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(gewaehlt ? .isSelected : [])
@@ -119,16 +155,24 @@ struct EinrichtenAnsicht: View {
     private var anleitung: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
             Text(T(eingabe.art == .fritzIPSec ? "setup.guide.fritz.title" : "setup.guide.ikev2.title"))
-                .font(HTStyle.Schrift.titel)
+                .font(HTStyle.Schrift.frage).fixedSize(horizontal: false, vertical: true)
             let schritte = eingabe.art == .fritzIPSec
                 ? ["setup.guide.fritz.1", "setup.guide.fritz.2", "setup.guide.fritz.3", "setup.guide.fritz.4", "setup.guide.fritz.5"]
                 : ["setup.guide.ikev2.1", "setup.guide.ikev2.2", "setup.guide.ikev2.3"]
+            if eingabe.art == .fritzIPSec {
+                Text(fett(T("setup.path.intro")))
+                    .font(HTStyle.Schrift.zeile)
+                    .foregroundStyle(HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                menueweg(["setup.path.1", "setup.path.2", "setup.path.3"])
+                    .padding(.bottom, HTStyle.Mass.eng)
+            }
             ForEach(Array(schritte.enumerated()), id: \.offset) { nr, key in
                 HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
-                    Text(verbatim: "\(nr + 1).")
-                        .font(HTStyle.Schrift.zahl)
-                        .foregroundStyle(HTStyle.Farbe.akzent)
-                        .frame(minWidth: 28, alignment: .leading)
+                    Text(verbatim: "\(nr + 1)")
+                        .font(HTStyle.Schrift.uhrzeit)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                        .frame(minWidth: 22, alignment: .leading)
                     Text(T(key))
                         .font(HTStyle.Schrift.zeile)
                         .fixedSize(horizontal: false, vertical: true)
@@ -146,7 +190,7 @@ struct EinrichtenAnsicht: View {
 
     private var adresse: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            Text(T("setup.address.title")).font(HTStyle.Schrift.titel)
+            Text(T("setup.address.title")).font(HTStyle.Schrift.frage).fixedSize(horizontal: false, vertical: true)
             Text(T(eingabe.art == .fritzIPSec ? "setup.address.help.fritz" : "setup.address.help.ikev2"))
                 .font(HTStyle.Schrift.klein)
                 .foregroundStyle(HTStyle.Farbe.leise)
@@ -161,7 +205,7 @@ struct EinrichtenAnsicht: View {
 
     private var zugang: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            Text(T("setup.access.title")).font(HTStyle.Schrift.titel)
+            Text(T("setup.access.title")).font(HTStyle.Schrift.frage).fixedSize(horizontal: false, vertical: true)
             feld(T("setup.access.account"), text: $eingabe.konto, beispiel: "anna")
             fehlerText(fuer: [.kontoFehlt])
             geheimFeld(T("setup.access.password"), text: $eingabe.kennwort)
@@ -187,7 +231,7 @@ struct EinrichtenAnsicht: View {
 
     private var nameSchritt: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            Text(T("setup.name.title")).font(HTStyle.Schrift.titel)
+            Text(T("setup.name.title")).font(HTStyle.Schrift.frage).fixedSize(horizontal: false, vertical: true)
             feld(T("setup.name.field"), text: $eingabe.name, beispiel: T("demo.home1"))
             fehlerText(fuer: [.nameFehlt])
             Text(T("setup.name.ios"))
@@ -199,28 +243,61 @@ struct EinrichtenAnsicht: View {
 
     // MARK: Bausteine
 
+    /// Text mit **fett** markierten Stellen (Markdown); bei Fehlern unformatiert.
+    private func fett(_ s: String) -> AttributedString {
+        (try? AttributedString(markdown: s)) ?? AttributedString(s)
+    }
+
+    /// Menüweg als Tasten mit „›“ dazwischen, bricht bei Platzmangel um.
+    private func menueweg(_ keys: [String]) -> some View {
+        UmbruchLayout(abstand: 6) {
+            ForEach(Array(keys.enumerated()), id: \.offset) { nr, key in
+                HStack(spacing: 6) {
+                    if nr > 0 {
+                        Text(verbatim: "›")
+                            .font(HTStyle.Schrift.zeile)
+                            .foregroundStyle(HTStyle.Farbe.leise)
+                    }
+                    Text(T(key))
+                        .font(HTStyle.Schrift.zeileStark)
+                        .foregroundStyle(HTStyle.Farbe.text)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 5)
+                        .background(HTStyle.Farbe.flaeche)
+                        .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste))
+                        .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     private func feld(_ titel: String, text: Binding<String>, beispiel: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(titel).font(HTStyle.Schrift.klein.weight(.semibold)).foregroundStyle(HTStyle.Farbe.text)
+            Text(titel).font(HTStyle.Schrift.kleinStark).foregroundStyle(HTStyle.Farbe.text)
             TextField(beispiel, text: text)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .font(HTStyle.Schrift.zeile)
                 .padding(.horizontal, HTStyle.Mass.eng)
                 .frame(minHeight: HTStyle.Mass.minZiel)
-                .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.linie))
+                .background(HTStyle.Farbe.flaeche)
+                .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
+                .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
                 .accessibilityLabel(titel)
         }
     }
 
     private func geheimFeld(_ titel: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(titel).font(HTStyle.Schrift.klein.weight(.semibold)).foregroundStyle(HTStyle.Farbe.text)
+            Text(titel).font(HTStyle.Schrift.kleinStark).foregroundStyle(HTStyle.Farbe.text)
             SecureField("", text: text)
                 .font(HTStyle.Schrift.zeile)
                 .padding(.horizontal, HTStyle.Mass.eng)
                 .frame(minHeight: HTStyle.Mass.minZiel)
-                .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.linie))
+                .background(HTStyle.Farbe.flaeche)
+                .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
+                .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
                 .accessibilityLabel(titel)
         }
     }

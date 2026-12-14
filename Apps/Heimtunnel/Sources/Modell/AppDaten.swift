@@ -9,6 +9,8 @@ final class AppDaten: ObservableObject {
     @Published private(set) var tagebuch = Tagebuch()
     /// Letzte WLAN-Prüfung (nur im Speicher, wird bei jedem Start neu gemessen).
     @Published var letzterBefund: WLANBefund?
+    /// Zeitpunkt der letzten WLAN-Prüfung (für „geprüft um …“).
+    @Published private(set) var letztePruefung: Date?
     @Published private(set) var pruefungLaeuft = false
 
     private let ablage: Ablage
@@ -83,6 +85,7 @@ final class AppDaten: ObservableObject {
         pruefungLaeuft = true
         let befund = await WLANPruefung.pruefen(zuhauseAdresse: aktivesZuhause?.serverAdresse, einstellungen: autoSchutz)
         letzterBefund = befund
+        letztePruefung = Date()
         pruefungLaeuft = false
         if tagebuchAn, !tunnelAn, let name = befund.name, !befund.vertraut,
            Tagebuch.sollUngeschuetztVermerken(name: name, letzter: tagebuch.eintraege.first, jetzt: Date()) {
@@ -130,5 +133,6 @@ final class AppDaten: ObservableObject {
         })
         letzterBefund = WLANBefund(name: "Café Hawelka", sicherheit: .offen, anmeldeseite: .keine,
                                    zuhause: .adresseGefunden, vertraut: false)
+        letztePruefung = jetzt
     }
 }

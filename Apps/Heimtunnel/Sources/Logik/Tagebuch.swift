@@ -47,3 +47,82 @@ struct Tagebuch: Codable, Equatable {
         Set(eintraege.filter(\.geschuetzt).compactMap(\.wlanName)).count
     }
 }
+
+/// Ein Stück eines Tagesbands: Anteil des Tages von/bis (0…1), mit oder ohne Tunnel.
+struct TagesAbschnitt: Equatable {
+    let von: Double
+    let bis: Double
+    let geschuetzt: Bool
+}
+
+/// Zählwerk „geschützt / gesamt“ der fremden WLANs eines Zeitraums.
+struct Zaehlwerk: Equatable {
+    let geschuetzt: Int
+    let gesamt: Int
+}
+
+/// Wie oft ein WLAN im Tagebuch steht und wie oft davon mit Tunnel.
+struct Besuche: Equatable {
+    let gesamt: Int
+    let geschuetzt: Int
+}
+
+extension Tagebuch {
+    /// Abschnitte eines Kalendertags für die Tagesbänder. Einträge ohne Dauer (fremdes WLAN ohne Tunnel)
+    /// werden mit `mindestens` Sekunden gezeigt, damit sie sichtbar sind.
+    func abschnitte(am tag: Date, kalender: Calendar = .current, mindestens: TimeInterval = 1_800) -> [TagesAbschnitt] {
+        let beginn = kalender.startOfDay(for: tag)
+        let ende = kalender.date(byAdding: .day, value: 1, to: beginn) ?? beginn.addingTimeInterval(86_400)
+        let laenge = ende.timeIntervalSince(beginn)
+        guard laenge > 0 else { return [] }
+        var out: [TagesAbschnitt] = []
+        for e in eintraege {
+            let s = e.beginn
+            let t = e.beginn.addingTimeInterval(Swift.max(e.dauer, mindestens))
+            if t <= beginn || s >= ende { continue }
+            let von = Swift.max(s, beginn).timeIntervalSince(beginn) / laenge
+            let bis = Swift.min(t, ende).timeIntervalSince(beginn) / laenge
+            out.append(TagesAbschnitt(von: von, bis: bis, geschuetzt: e.geschuetzt))
+        }
+        return out.sorted { $0.von < $1.von }
+    }
+
+    /// Verschiedene WLANs der letzten `tage` Kalendertage (heute eingeschlossen): wie viele davon mindestens einmal geschützt.
+    func zaehlwerk(bis jetzt: Date, tage: Int = 7, kalender: Calendar = .current) -> Zaehlwerk {
+        let heute = kalender.startOfDay(for: jetzt)
+        let ab = kalender.date(byAdding: .day, value: -(Swift.max(tage, 1) - 1), to: heute) ?? heute
+        var alle = Set<String>()
+        var geschuetzt = Set<String>()
+        for e in eintraege where e.beginn >= ab && e.beginn <= jetzt {
+            guard let name = e.wlanName else { continue }
+            alle.insert(name)
+            if e.geschuetzt { geschuetzt.insert(name) }
+        }
+        return Zaehlwerk(geschuetzt: geschuetzt.count, gesamt: alle.count)
+    }
+
+    /// Einträge zu einem WLAN-Namen.
+    func besuche(wlan: String) -> Besuche {
+        let passend = eintraege.filter { $0.wlanName == wlan }
+        return Besuche(gesamt: passend.count, geschuetzt: passend.filter(\.geschuetzt).count)
+    }
+
+    /// Tagebuch als Tabelle (CSV mit Semikolon, ISO-Zeit), zum Teilen. Texte für Kopf und Werte kommen von außen.
+    func tabelle(kopf: [String], ja: String, nein: String, ohneWLAN: String) -> String {
+        let f = ISO8601DateFormatter()
+        var zeilen = [kopf.map(Self.zelle).joined(separator: ";")]
+        for e in eintraege {
+            let minuten = String(Int((e.dauer / 60).rounded()))
+            zeilen.append([f.string(from: e.beginn), e.wlanName ?? ohneWLAN, minuten, e.geschuetzt ? ja : nein]
+                .map(Self.zelle).joined(separator: ";"))
+        }
+        return zeilen.joined(separator: "\n") + "\n"
+    }
+
+    private static func zelle(_ s: String) -> String {
+        if s.contains(";") || s.contains("\"") || s.contains("\n") {
+            return "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+        }
+        return s
+    }
+}
