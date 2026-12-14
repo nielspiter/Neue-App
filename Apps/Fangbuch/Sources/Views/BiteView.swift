@@ -74,7 +74,7 @@ struct BiteView: View {
             }
             .foregroundStyle(FangStyle.ink)
             .padding(.vertical, 12)
-            .overlay(alignment: .top) { Rectangle().fill(FangStyle.ink).frame(height: FangStyle.rule) }
+            .overlay(alignment: .top) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
             .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
             .contentShape(Rectangle())
         }
@@ -105,7 +105,7 @@ struct BiteSection: View {
                 ForEach(0..<12, id: \.self) { index in
                     VStack(spacing: 3) {
                         Rectangle()
-                            .fill(months[index] > 0 ? FangStyle.ink : FangStyle.hairline)
+                            .fill(months[index] > 0 ? FangStyle.petrol : FangStyle.hairline)
                             .frame(height: months[index] > 0 ? max(40 * CGFloat(months[index]) / CGFloat(maxMonth), 3) : 1)
                         Text(index < initials.count ? initials[index] : "")
                             .font(FangStyle.label(10))
@@ -177,11 +177,11 @@ struct BiteClock: View {
                     for index in 0..<values[hour] {
                         let bx = x(Double(hour)) + (column - box) / 2
                         let by = axisY - 2 - CGFloat(index + 1) * cell
-                        context.fill(Path(CGRect(x: bx, y: by, width: box, height: box)), with: .color(FangStyle.ink))
+                        context.fill(Path(CGRect(x: bx, y: by, width: box, height: box)), with: .color(FangStyle.petrol))
                     }
                 }
                 // Achse mit Stunden
-                context.fill(Path(CGRect(x: 0, y: axisY, width: size.width, height: FangStyle.rule)), with: .color(FangStyle.ink))
+                context.fill(Path(CGRect(x: 0, y: axisY, width: size.width, height: FangStyle.rule)), with: .color(FangStyle.hairline))
                 for hour in 0...24 {
                     let hx = min(max(x(Double(hour)), 0.5), size.width - 1)
                     let major = hour % 6 == 0
@@ -282,7 +282,7 @@ struct SeasonBandTable: View {
                     GeometryReader { geo in
                         let band = max(geo.size.width - Self.nameWidth - Self.sizeWidth - 2 * Self.spacing, 1)
                         Rectangle()
-                            .fill(FangStyle.ink)
+                            .fill(FangStyle.petrol)
                             .frame(width: FangStyle.rule, height: geo.size.height)
                             .position(x: Self.nameWidth + Self.spacing + band * CGFloat(today / 12), y: geo.size.height / 2)
                     }

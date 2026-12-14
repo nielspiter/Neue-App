@@ -58,11 +58,8 @@ struct WaterView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(Date.now.formatted(.dateTime.weekday(.wide).locale(FangLanguage.locale)))
                 .font(FangStyle.label(13))
-                .tracking(1.2)
-                .textCase(.uppercase)
             Text(Date.now.formatted(.dateTime.day().month(.wide).locale(FangLanguage.locale)))
                 .font(FangStyle.display(60, relativeTo: .largeTitle))
-                .textCase(.uppercase)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
@@ -90,7 +87,7 @@ struct WaterView: View {
                     .textInputAutocapitalization(.words)
                     .submitLabel(.done)
                     .padding(.vertical, 10)
-                    .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.ink).frame(height: FangStyle.rule) }
+                    .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
             }
             if editingSession {
                 VStack(alignment: .leading, spacing: 6) {

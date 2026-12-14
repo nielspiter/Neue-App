@@ -164,7 +164,7 @@ struct RecordBar: View {
                     }
                     if measured > 0 {
                         Rectangle()
-                            .fill(FangStyle.ink)
+                            .fill(FangStyle.petrol)
                             .frame(width: max(width * CGFloat(measured / scale), 4))
                     }
                 }

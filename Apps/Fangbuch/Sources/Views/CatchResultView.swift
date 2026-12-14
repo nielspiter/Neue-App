@@ -140,20 +140,17 @@ struct CatchResultView: View {
             HStack(alignment: .center, spacing: 10) {
                 Text(speciesName)
                     .font(FangStyle.display(54, relativeTo: .largeTitle))
-                    .textCase(.uppercase)
                     .lineLimit(2)
                     .minimumScaleFactor(0.5)
                     .accessibilityAddTraits(.isHeader)
                 Text(chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed"))
                     .font(FangStyle.label(11))
-                    .tracking(0.8)
-                    .textCase(.uppercase)
                     .lineLimit(2)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
                     .overlay(
                         RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous)
-                            .strokeBorder(FangStyle.ink, lineWidth: 1.5)
+                            .strokeBorder(FangStyle.hairline, lineWidth: 1)
                     )
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -307,7 +304,7 @@ struct CatchResultView: View {
                 }
                 .disabled(saved)
             }
-            Rectangle().fill(FangStyle.ink).frame(height: FangStyle.rule)
+            Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
             RulesSummary(species: species, region: region)
             Text(T("rules.stricter"))
                 .font(FangStyle.text(.footnote, bold: true))
@@ -326,7 +323,7 @@ struct CatchResultView: View {
                     .font(FangStyle.text(.body))
                     .textInputAutocapitalization(.words)
                     .padding(.vertical, 8)
-                    .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.ink).frame(height: FangStyle.hair) }
+                    .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
                     .disabled(saved)
             }
             VStack(alignment: .leading, spacing: 6) {
@@ -704,7 +701,7 @@ struct ShareCardView: View {
                 .frame(width: 360, height: 270)
                 .clipped()
             VStack(alignment: .leading, spacing: 6) {
-                Text(species).font(FangStyle.display(30)).textCase(.uppercase)
+                Text(species).font(FangStyle.display(30))
                 HStack {
                     Text(length).font(FangStyle.display(24)).monospacedDigit()
                     Spacer()

@@ -131,7 +131,7 @@ struct LogView: View {
         }
         .foregroundStyle(FangStyle.ink)
         .padding(.vertical, 12)
-        .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.ink).frame(height: FangStyle.rule) }
+        .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
     }
 
     /// Arten als Textreiter: „Alle 41 · Barsch 14 …“, die gewählte unterstrichen.
@@ -156,7 +156,7 @@ struct LogView: View {
                 .foregroundStyle(selected ? FangStyle.ink : FangStyle.sub)
                 .padding(.vertical, 8)
                 .overlay(alignment: .bottom) {
-                    Rectangle().fill(selected ? FangStyle.ink : Color.clear).frame(height: 3)
+                    Rectangle().fill(selected ? FangStyle.petrol : Color.clear).frame(height: 2)
                 }
                 .contentShape(Rectangle())
         }
@@ -168,10 +168,9 @@ struct LogView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(date.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale)))
                 .font(FangStyle.display(28, relativeTo: .title))
-                .textCase(.uppercase)
                 .foregroundStyle(FangStyle.ink)
                 .accessibilityAddTraits(.isHeader)
-            Rectangle().fill(FangStyle.ink).frame(height: FangStyle.rule)
+            Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
         }
         .padding(.top, 18)
     }
@@ -186,7 +185,7 @@ struct LogView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 10)
             .padding(.bottom, 6)
-            .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.ink).frame(height: FangStyle.hair) }
+            .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
     }
 
     private func delete(_ items: [Catch]) {

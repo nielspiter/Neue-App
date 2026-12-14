@@ -127,7 +127,7 @@ struct VerdictBanner: View {
             Rectangle().fill(tint).frame(width: 4)
             VStack(alignment: .leading, spacing: 4) {
                 Text(verdict.decision)
-                    .font(FangStyle.label(12)).tracking(1).textCase(.uppercase).foregroundStyle(tint)
+                    .font(FangStyle.label(12)).foregroundStyle(tint)
                 Text(verdict.title).font(FangStyle.text(.headline, bold: true)).foregroundStyle(tint)
                 Text(verdict.detail).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.ink)
                 if let lookalike {

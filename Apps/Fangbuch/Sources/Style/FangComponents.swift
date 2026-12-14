@@ -3,13 +3,13 @@ import PhotoCore
 
 // MARK: - Messbrett-Leiste (Markenzeichen 1)
 
-/// Lineal mit Teilstrichen: Tusche-Linie oben, kurze Striche, jeder fünfte länger, jeder zehnte ganz lang.
-/// Als Trennlinie unter großen Titeln und als Kante des Fang-Knopfs.
+/// Feine Längenskala: Haarlinie oben, kurze Striche, jeder fünfte länger, jeder zehnte ganz lang (Stil „Messbrett“).
+/// Als leise Trennlinie unter großen Titeln.
 struct FangRuler: View {
     /// Abstand der Teilstriche in Punkten.
     var spacing: CGFloat = 8
-    var height: CGFloat = 10
-    var color: Color = FangStyle.ink
+    var height: CGFloat = 6
+    var color: Color = FangStyle.petrol
     /// Tusche-Linie an der Oberkante.
     var baseline = true
 
@@ -24,7 +24,7 @@ struct FangRuler: View {
                 let long = index % 10 == 0
                 let mid = index % 5 == 0
                 let tick: CGFloat = long ? size.height : (mid ? size.height * 0.7 : size.height * 0.42)
-                let width: CGFloat = mid ? 1.5 : 1
+                let width: CGFloat = 1
                 context.fill(Path(CGRect(x: min(x, size.width - width), y: 0, width: width, height: tick)), with: .color(color))
                 index += 1
                 x += spacing
@@ -37,7 +37,7 @@ struct FangRuler: View {
 
 // MARK: - Überschriften
 
-/// Großer schmaler Titel mit Messbrett-Leiste darunter.
+/// Großer leichter Titel mit feiner Längenskala darunter.
 struct FangTitle: View {
     let text: String
     var kicker: String? = nil
@@ -48,14 +48,11 @@ struct FangTitle: View {
         VStack(alignment: .leading, spacing: 4) {
             if let kicker {
                 Text(kicker)
-                    .font(FangStyle.label(12))
-                    .tracking(1.2)
-                    .textCase(.uppercase)
-                    .foregroundStyle(FangStyle.ink)
+                    .font(FangStyle.label(13))
+                    .foregroundStyle(FangStyle.sub)
             }
             Text(text)
                 .font(FangStyle.display(size, relativeTo: .largeTitle))
-                .textCase(.uppercase)
                 .foregroundStyle(FangStyle.ink)
                 .lineLimit(2)
                 .minimumScaleFactor(0.5)
@@ -63,15 +60,15 @@ struct FangTitle: View {
             if let subtitle {
                 Text(subtitle)
                     .font(FangStyle.text(.subheadline))
-                    .foregroundStyle(FangStyle.ink)
+                    .foregroundStyle(FangStyle.sub)
             }
-            FangRuler().padding(.top, 6)
+            FangRuler().opacity(0.6).padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Kleine Überschrift in Großbuchstaben, auf Wunsch mit Tusche-Linie darunter.
+/// Kleine Abschnitts-Überschrift (normale Schreibweise, Nebentextfarbe), auf Wunsch mit Haarlinie darunter.
 struct FangLabel: View {
     let text: String
     var trailing: String?
@@ -90,12 +87,10 @@ struct FangLabel: View {
                 Spacer(minLength: 8)
                 if let trailing { Text(trailing) }
             }
-            .font(FangStyle.label(12))
-            .tracking(1.1)
-            .textCase(.uppercase)
-            .foregroundStyle(FangStyle.ink)
+            .font(FangStyle.label(13))
+            .foregroundStyle(FangStyle.sub)
             if ruled {
-                Rectangle().fill(FangStyle.ink).frame(height: FangStyle.rule)
+                Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
             }
         }
         .accessibilityElement(children: .combine)
@@ -105,36 +100,25 @@ struct FangLabel: View {
 
 // MARK: - Knöpfe
 
-/// Breiter Chartreuse-Knopf mit Tusche-Schrift, Tusche-Rahmen und Lineal-Kante (Fang eintragen, Ins Fangbuch).
+/// Breiter Petrol-Knopf als Pille mit weißer Schrift (Fang eintragen, Ins Fangbuch). Ein Hauptknopf je Bildschirm.
 struct FangPrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(FangStyle.display(26, relativeTo: .title2))
-            .textCase(.uppercase)
+            .font(FangStyle.text(.headline, bold: true))
             .lineLimit(1)
-            .minimumScaleFactor(0.6)
+            .minimumScaleFactor(0.7)
             .foregroundStyle(FangStyle.onChartreuse)
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .frame(maxWidth: .infinity, minHeight: 64)
-            .background(FangStyle.chartreuse)
-            .overlay(alignment: .top) {
-                FangRuler(spacing: 7, height: 8, color: FangStyle.onChartreuse, baseline: false)
-                    .padding(.horizontal, 6)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous)
-                    .strokeBorder(FangStyle.onChartreuse, lineWidth: FangStyle.rule)
-            )
-            .opacity(configuration.isPressed ? 0.8 : (isEnabled ? 1 : 0.45))
-            .contentShape(Rectangle())
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(Capsule().fill(FangStyle.chartreuse))
+            .opacity(configuration.isPressed ? 0.85 : (isEnabled ? 1 : 0.45))
+            .contentShape(Capsule())
     }
 }
 
-/// Zweitrangiger Knopf: Tusche-Rahmen auf dem Grund.
+/// Zweitrangiger Knopf: Pille mit Haarlinie auf dem Grund.
 struct FangOutlineButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -144,19 +128,16 @@ struct FangOutlineButtonStyle: ButtonStyle {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(FangStyle.ink)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(configuration.isPressed ? FangStyle.shade : FangStyle.paper)
-            .overlay(
-                RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous)
-                    .strokeBorder(FangStyle.ink, lineWidth: FangStyle.rule)
-            )
+            .background(Capsule().fill(configuration.isPressed ? FangStyle.shade : FangStyle.paper))
+            .overlay(Capsule().strokeBorder(FangStyle.hairline, lineWidth: FangStyle.hair))
             .opacity(isEnabled ? 1 : 0.45)
-            .contentShape(Rectangle())
+            .contentShape(Capsule())
     }
 }
 
-/// Textlink mit Unterstrich (z. B. „ohne Foto eintragen“, „ändern“).
+/// Textlink in Petrol (z. B. „ohne Foto eintragen“, „ändern“).
 struct FangLink: View {
     let title: String
     var systemImage: String? = nil
@@ -166,10 +147,10 @@ struct FangLink: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let systemImage { Image(systemName: systemImage).font(.footnote.weight(.semibold)) }
-                Text(title).underline()
+                Text(title)
             }
             .font(FangStyle.text(.subheadline, bold: true))
-            .foregroundStyle(FangStyle.ink)
+            .foregroundStyle(FangStyle.chartreuse)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
@@ -177,36 +158,29 @@ struct FangLink: View {
     }
 }
 
-// MARK: - Stempel-Urteil (Markenzeichen 3)
+// MARK: - Urteil (früher Stempel)
 
-/// Urteil als leicht gedrehter Stempel mit doppeltem Rahmen in der Ampelfarbe, immer mit Wort.
+/// Urteil als ruhige Pille: kleiner Ampelpunkt + Wort auf ganz hellem Grund, ohne Drehung und Rahmen.
+/// Name bleibt aus dem Vorgänger-Stil, damit die Ansichten unverändert bleiben.
 struct VerdictStamp: View {
     let verdict: Verdict
 
     var body: some View {
         let tint = VerdictBanner.color(verdict)
-        Text(T("stamp.\(verdict.rawValue)"))
-            .font(FangStyle.display(22, relativeTo: .title3))
-            .tracking(0.8)
-            .textCase(.uppercase)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .foregroundStyle(tint)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(FangStyle.paper)
-            .overlay(
-                RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous)
-                    .strokeBorder(tint, lineWidth: 2.5)
-                    .padding(3)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous)
-                    .strokeBorder(tint, lineWidth: 1)
-            )
-            .rotationEffect(.degrees(-4))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(verdict.title)
+        HStack(spacing: 8) {
+            Circle().fill(tint).frame(width: 8, height: 8)
+            Text(T("stamp.\(verdict.rawValue)"))
+                .font(FangStyle.text(.subheadline, bold: true))
+                .foregroundStyle(FangStyle.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(Capsule().fill(FangStyle.paper))
+        .overlay(Capsule().strokeBorder(FangStyle.hairline, lineWidth: FangStyle.hair))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(verdict.title)
     }
 }
 
@@ -305,24 +279,15 @@ struct SeasonBand: View {
                 let mx = x(Double(month))
                 context.fill(Path(CGRect(x: mx - 0.5, y: 0, width: FangStyle.hair, height: size.height)), with: .color(FangStyle.hairline))
             }
-            // Schonzeit schraffiert
+            // Schonzeit als leise Fläche mit feiner Kante
             for segment in segments {
                 let rect = CGRect(x: x(segment.lowerBound), y: 0, width: max(x(segment.upperBound) - x(segment.lowerBound), 2), height: size.height)
-                var hatch = context
-                hatch.clip(to: Path(rect))
-                var offset: CGFloat = -size.height
-                while offset < rect.width + size.height {
-                    var line = Path()
-                    line.move(to: CGPoint(x: rect.minX + offset, y: size.height))
-                    line.addLine(to: CGPoint(x: rect.minX + offset + size.height, y: 0))
-                    hatch.stroke(line, with: .color(FangStyle.bad), lineWidth: 1.2)
-                    offset += 5
-                }
-                context.stroke(Path(rect.insetBy(dx: 0.75, dy: 0.75)), with: .color(FangStyle.bad), lineWidth: 1.5)
+                context.fill(Path(roundedRect: rect, cornerRadius: 4), with: .color(FangStyle.bad.opacity(0.16)))
+                context.stroke(Path(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: 4), with: .color(FangStyle.bad.opacity(0.7)), lineWidth: 1)
             }
             // Rahmen
-            context.stroke(Path(CGRect(x: 0.75, y: 0.75, width: width - 1.5, height: size.height - 1.5)),
-                           with: .color(FangStyle.ink), lineWidth: 1.5)
+            context.stroke(Path(roundedRect: CGRect(x: 0.5, y: 0.5, width: width - 1, height: size.height - 1), cornerRadius: 6),
+                           with: .color(FangStyle.hairline), lineWidth: 1)
             // Heute
             if let today {
                 let tx = x(today)
@@ -374,7 +339,7 @@ struct MonthInitialsRow: View {
             ForEach(Array(SeasonBandMath.monthInitials.enumerated()), id: \.offset) { _, initial in
                 Text(initial)
                     .font(FangStyle.label(11))
-                    .foregroundStyle(FangStyle.ink)
+                    .foregroundStyle(FangStyle.sub)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -387,7 +352,7 @@ struct MonthInitialsRow: View {
 /// Strichliste: je fünf Striche ein Bündel (vier senkrecht, einer quer).
 struct TallyMarks: View {
     let count: Int
-    var color: Color = FangStyle.ink
+    var color: Color = FangStyle.petrol
 
     /// Bündel zu je fünf, der Rest am Ende; höchstens `maxGroups` Bündel (darüber steht nur die Zahl daneben).
     static func groups(_ count: Int, maxGroups: Int = 8) -> [Int] {
@@ -468,13 +433,11 @@ struct CatchTableHeader: View {
                 .frame(width: CatchTable.mark)
             }
             .font(FangStyle.label(11))
-            .tracking(1)
-            .textCase(.uppercase)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(FangStyle.ink)
             .padding(.vertical, 6)
-            Rectangle().fill(FangStyle.ink).frame(height: FangStyle.rule)
+            Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
         }
         .accessibilityHidden(true)
     }
@@ -503,8 +466,6 @@ struct CatchTableRow: View {
                     if let note = CatchTable.note(item.verdict) {
                         Text(note)
                             .font(FangStyle.label(10))
-                            .tracking(0.4)
-                            .textCase(.uppercase)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                             .foregroundStyle(VerdictBanner.color(item.verdict))

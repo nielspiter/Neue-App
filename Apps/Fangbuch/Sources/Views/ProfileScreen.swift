@@ -29,12 +29,9 @@ struct ProfileScreen: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T("me.head.kicker"))
                 .font(FangStyle.label(12))
-                .tracking(1.2)
-                .textCase(.uppercase)
             if let head = Self.headline(catches) {
                 Text(head.count)
                     .font(FangStyle.display(56, relativeTo: .largeTitle))
-                    .textCase(.uppercase)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                 Text(head.detail)

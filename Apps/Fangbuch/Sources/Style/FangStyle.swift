@@ -2,29 +2,35 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil „Chartreuse und Tusche“ (Entwürfe v3, Platz 1, `entwuerfe/bewertung.md`): steingrauer Grund, schwarze Tusche-Linien
-/// statt Karten und Schatten, Chartreuse nur als Fläche mit Tusche-Schrift, schmale Titel (Sofia Sans Condensed) und eine
-/// Textschrift für schlechte Sicht (Atkinson Hyperlegible). Alle Stil-Werte stehen nur hier, damit der Grundstil austauschbar bleibt.
-/// Die Ampel (Grün maßig, Gelb knapp, Rot zurück) steht immer zusammen mit einem Wort.
+/// Grundstil „Messbrett“ (Entwürfe v4, Stil A; Projektstandard Design 14.12.2026 23:25): weißer Grund, feine 1-pt-Linien statt
+/// Schatten, große leichte Zahlen, Systemschrift SF Pro, eine Akzentfarbe Petrol-Türkis #0E9AA7 (STILREGISTER).
+/// Die Namen `paper`, `ink`, `chartreuse` stammen aus dem Vorgänger-Stil und bleiben, damit alle Ansichten unverändert weiterlaufen:
+/// `paper` = Grund, `ink` = Schrift, `chartreuse` = Akzentfläche (jetzt Petrol), `onChartreuse` = Schrift darauf.
+/// Alle Stil-Werte stehen nur hier, damit der Grundstil austauschbar bleibt.
+/// Die Ampel (Grün maßig, Gelb knapp, Rot zurück) steht immer klein und zusammen mit einem Wort.
 enum FangStyle {
     // MARK: Farben
 
-    /// Grund (hell #F1F2EF, dunkel #0E0F10).
-    static let paper = dynamic(light: 0xF1F2EF, dark: 0x0E0F10)
-    /// Tusche: Schrift und Linien (hell #121416, dunkel #ECEDE8).
-    static let ink = dynamic(light: 0x121416, dark: 0xECEDE8)
-    /// Chartreuse: nur als Fläche, darauf immer `onChartreuse`.
-    static let chartreuse = Color(hex: 0xC9E22C)
-    /// Schrift auf Chartreuse, in beiden Fassungen schwarz.
-    static let onChartreuse = Color(hex: 0x121416)
+    /// Grund (hell #FFFFFF, dunkel #0B0C0E).
+    static let paper = dynamic(light: 0xFFFFFF, dark: 0x0B0C0E)
+    /// Schrift und feste Linien (hell #0B0B0C, dunkel #F2F3F5).
+    static let ink = dynamic(light: 0x0B0B0C, dark: 0xF2F3F5)
+    /// Petrol-Türkis als Fläche (Knöpfe, Fang-Strich). Hell etwas dunkler (#0A7F8A), damit weiße Schrift 4,7:1 erreicht.
+    static let chartreuse = dynamic(light: 0x0A7F8A, dark: 0x2CC2CF)
+    /// Markenfarbe für Striche und Grafiken (#0E9AA7).
+    static let petrol = dynamic(light: 0x0E9AA7, dark: 0x2CC2CF)
+    /// Ganz helles Petrol für Spannen und Flächen hinter Zahlen.
+    static let petrolSoft = dynamic(light: 0xE7F5F6, dark: 0x12303A)
+    /// Schrift auf der Akzentfläche.
+    static let onChartreuse = dynamic(light: 0xFFFFFF, dark: 0x0B0C0E)
     /// Nebentext (mindestens 4,5:1 auf dem Grund).
-    static let sub = dynamic(light: 0x4A4E52, dark: 0xA9ACA6)
-    /// Haarlinien der Tabellen.
-    static let hairline = dynamic(light: 0xB4B8B1, dark: 0x3C3F42)
+    static let sub = dynamic(light: 0x6B7280, dark: 0x9CA3AF)
+    /// Haarlinien der Karten und Tabellen.
+    static let hairline = dynamic(light: 0xECEDF0, dark: 0x26282C)
     /// Leise Fläche (z. B. Nacht im Beißzeit-Bild).
-    static let shade = dynamic(light: 0xD6D9D2, dark: 0x25282B)
+    static let shade = dynamic(light: 0xF3F4F6, dark: 0x1A1C20)
     /// Hintergrund hinter dem Fangfoto.
-    static let photoBackdrop = Color(hex: 0x3A444C)
+    static let photoBackdrop = dynamic(light: 0xEEF1F3, dark: 0x1A1C20)
     /// Ampel: maßig.
     static let ok = dynamic(light: 0x2E7D32, dark: 0x6CC070)
     /// Ampel: knapp, prüfen.
@@ -44,46 +50,47 @@ enum FangStyle {
 
     /// Haarlinie (Tabellen, Trennlinien).
     static let hair: CGFloat = 1
-    /// Tusche-Linie (unter Überschriften, Rahmen).
-    static let rule: CGFloat = 2
-    /// Ecken: klein 2, normal 3, groß 4 pt.
-    static let cornerSmall: CGFloat = 2
-    static let corner: CGFloat = 3
-    static let cornerLarge: CGFloat = 4
+    /// Linie unter Überschriften und um Karten (leicht: 1 pt).
+    static let rule: CGFloat = 1
+    /// Ecken: klein 10, normal 16, groß 20 pt.
+    static let cornerSmall: CGFloat = 10
+    static let corner: CGFloat = 16
+    static let cornerLarge: CGFloat = 20
     /// Seitenrand der Bildschirme.
     static let gutter: CGFloat = 20
 
     // MARK: Schriften
 
-    /// PostScript-Namen der eingebundenen Schriften (Resources/Fonts, in project.yml unter `UIAppFonts`).
-    enum Face {
-        static let display = "SofiaSansCondensed-ExtraBold"
-        static let displayBold = "SofiaSansCondensed-Bold"
-        static let text = "AtkinsonHyperlegible-Regular"
-        static let textBold = "AtkinsonHyperlegible-Bold"
-        static let all = [display, displayBold, text, textBold]
-    }
-
-    /// Welche Schriften wirklich geladen sind. Fehlt eine, nimmt die App die Systemschrift.
-    static let loadedFaces: Set<String> = Set(Face.all.filter { UIFont(name: $0, size: 12) != nil })
-
-    /// Titel und Zahlen (Sofia Sans Condensed), wächst mit der Textgröße des iPhones.
+    /// Titel und Zahlen in der Systemschrift (SF Pro): große Zahlen leicht (ab 34 pt), Titel halbfett. Wächst mit der Textgröße.
     static func display(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle, bold: Bool = false) -> Font {
-        let name = bold ? Face.displayBold : Face.display
-        if loadedFaces.contains(name) { return .custom(name, size: size, relativeTo: style) }
-        return .system(size: size, weight: bold ? .bold : .heavy).width(.condensed)
+        let weight: Font.Weight = bold ? .semibold : (size >= 34 ? .light : .semibold)
+        return .system(size: UIFontMetrics(forTextStyle: uiStyle(style)).scaledValue(for: size), weight: weight)
     }
 
-    /// Kleine Überschrift in Großbuchstaben (z. B. „HEUTIGE SEITE · FANGLISTE“).
-    static func label(_ size: CGFloat = 12) -> Font {
-        display(size, relativeTo: .caption, bold: true)
+    /// Kleine Überschrift über Abschnitten (normale Schreibweise, halbfett, Nebentextfarbe in der Ansicht).
+    static func label(_ size: CGFloat = 13) -> Font {
+        .system(size: UIFontMetrics(forTextStyle: .footnote).scaledValue(for: size), weight: .semibold)
     }
 
-    /// Fließtext (Atkinson Hyperlegible), wächst mit der Textgröße des iPhones.
+    /// Fließtext in der Systemschrift, wächst mit der Textgröße des iPhones.
     static func text(_ style: Font.TextStyle = .body, bold: Bool = false) -> Font {
-        let name = bold ? Face.textBold : Face.text
-        if loadedFaces.contains(name) { return .custom(name, size: baseSize(style), relativeTo: style) }
-        return .system(style, weight: bold ? .bold : .regular)
+        .system(style, weight: bold ? .semibold : .regular)
+    }
+
+    static func uiStyle(_ style: Font.TextStyle) -> UIFont.TextStyle {
+        switch style {
+        case .largeTitle: return .largeTitle
+        case .title: return .title1
+        case .title2: return .title2
+        case .title3: return .title3
+        case .headline: return .headline
+        case .callout: return .callout
+        case .subheadline: return .subheadline
+        case .footnote: return .footnote
+        case .caption: return .caption1
+        case .caption2: return .caption2
+        default: return .body
+        }
     }
 
     /// Grundgröße je Textstil (wie die Systemschrift bei Standard-Textgröße).

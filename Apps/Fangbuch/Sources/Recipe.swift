@@ -5,22 +5,21 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "fishing"
 
-    /// Grundstil „Chartreuse und Tusche“ (Entwürfe v3, Platz 1). Werte stehen zentral in `FangStyle`.
-    /// Im Kern ist die Akzentfarbe die Tusche: die Menüleiste zeigt den aktiven Reiter und den Mittelknopf in Tusche, Knöpfe
-    /// des Kerns (Bezahlseite, Fragebogen) ebenso. Chartreuse liegt als Fläche nur auf den App-Knöpfen (Fang eintragen,
-    /// Ins Fangbuch), weil der Kern die Akzentfarbe auch für Schrift nutzt und Chartreuse als Schrift auf hellem Grund unlesbar wäre.
+    /// Grundstil „Messbrett“ (Entwürfe v4, Stil A). Werte stehen zentral in `FangStyle`.
+    /// Im Kern ist die Akzentfarbe Petrol-Türkis (`FangStyle.chartreuse`, hell #0A7F8A, damit weiße Schrift lesbar bleibt):
+    /// aktiver Reiter, Mittelknopf und Knöpfe des Kerns (Bezahlseite, Fragebogen) als Pille.
     static let theme = Theme(
-        accent: FangStyle.ink,
-        accentSecondary: FangStyle.ink,
-        onAccent: FangStyle.paper,
+        accent: FangStyle.chartreuse,
+        accentSecondary: FangStyle.petrol,
+        onAccent: FangStyle.onChartreuse,
         fontDesign: .default,
         cornerRadius: FangStyle.corner,
         scanSymbol: "camera",
         surface: .outlined,
-        buttonShape: .block,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .grouped,
-        headingWeight: .heavy,
+        headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .dock,
             onboardingProgress: .counter,

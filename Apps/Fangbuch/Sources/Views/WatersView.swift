@@ -29,7 +29,7 @@ struct WatersView: View {
                                 row(stat)
                                     .overlay(alignment: .bottom) {
                                         Rectangle()
-                                            .fill(index == 0 ? FangStyle.ink : FangStyle.hairline)
+                                            .fill(index == 0 ? FangStyle.petrol : FangStyle.hairline)
                                             .frame(height: index == 0 ? FangStyle.rule : FangStyle.hair)
                                     }
                             }
@@ -57,19 +57,16 @@ struct WatersView: View {
                 HStack(alignment: .center, spacing: 8) {
                     Text(stat.name)
                         .font(FangStyle.display(28, relativeTo: .title2))
-                        .textCase(.uppercase)
                         .lineLimit(2)
                         .minimumScaleFactor(0.7)
                     if CatchInsights.speciesKey(stat.name) == CatchInsights.speciesKey(currentWater) {
                         Text(T("waters.today"))
                             .font(FangStyle.label(11))
-                            .tracking(1)
-                            .textCase(.uppercase)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 2)
                             .overlay(
                                 RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous)
-                                    .strokeBorder(FangStyle.ink, lineWidth: 1.5)
+                                    .strokeBorder(FangStyle.hairline, lineWidth: 1)
                             )
                     }
                 }
@@ -114,8 +111,6 @@ struct WaterCatchesView: View {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(item.date.formatted(.dateTime.day().month(.abbreviated).year().locale(FangLanguage.locale)))
                                 .font(FangStyle.label(11))
-                                .tracking(0.6)
-                                .textCase(.uppercase)
                                 .foregroundStyle(FangStyle.sub)
                                 .padding(.top, 6)
                             CatchTableRow(item: item)
