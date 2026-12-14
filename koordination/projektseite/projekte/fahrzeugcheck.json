@@ -1,447 +1,484 @@
 {
- "id": "fahrzeugcheck",
- "name": "Fahrzeug-Check (Autolupe)",
- "bereich_id": "apps",
- "zustaendig": "Konto 2",
- "leitbild": "carVertical (DE: App Store 4,7★, ca. 2.000–2.850 Bewertungen; Firma 75,8 Mio € Umsatz 2025) · US: CARFAX (4,9★, ca. 368.000)",
- "kurz": "Gebrauchtwagen-Besichtigung mit Fotos und KI: Prüfbericht, Verhandlungsliste, Fahrgestellnummer offline – ohne Datenkauf, ohne Konto.",
- "aktualisiert": "2026-12-14 21:57 Wien",
- "von": "1 App-Programmierung › Fahrzeug-Check (Konto 2)",
- "ampel": "gruen",
- "fortschritt": 58,
- "stand": "Prüflauf 1: App übersetzt, nur Tests rot → behoben, Prüflauf 2 läuft. 31 Videos ausgewertet. Astra (Name, Entwürfe) in der Warteschlange.",
- "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf 2 auswerten, TestFlight; Astra-Ergebnisse einarbeiten (Teil 2 des Chats).",
- "niels_muss": "",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "carVertical DE 4,7★ (2.000–2.850), US CARFAX 4,9★ (368.000); LEITBILD.md §1",
-   "link": ""
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Preise 24,99 € (App)/38,99 € (Web); Bildschirmfotos nicht abrufbar (Netz gesperrt) – Nachtrag über Videos",
-   "link": ""
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Ablauf VIN → Bericht holen → Paket → Zahlung → Bericht/PDF",
-   "link": ""
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Lob: schnell, Verhandeln, Tacho-Betrug; Klage: teuer, leere Berichte, Erstattung",
-   "link": ""
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "6 Videos an den Video-Chat (docs/leitbild/videos/auftraege.md)",
-   "link": ""
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "LEITBILD.md §7",
-   "link": ""
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "LEITBILD.md §8 (Tabs aus Hilfe abgeleitet)",
-   "link": ""
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "SOLL.md: Foto-Rundgang + VIN offline, ohne Datenkauf",
-   "link": ""
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "classic|segments|tiles|mittig|straightToScan|calm|checklist|none|timeline|filled|rounded,solid|grouped|default,heavy (Abstand ≥ 8)",
-   "link": ""
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Grundstile (Empfehlung Prüfbericht #D9381E, Bai Jamjuree/Antonio), 7×5 Varianten inkl. Nachzeichnung carVertical",
-   "link": ""
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Blinder Zweitprüfer (frische Läufe): Graustufen-Gegenprobe 7/7 „klar andere App“, KI-Look „Agentur“",
-   "link": ""
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Platz 1 überall Variante 2 (Summen 82–91), Apps/Autolupe/entwuerfe/bewertung.md",
-   "link": ""
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Vorab freigegeben (18:15 A); Frage fahrzeugcheck-entwuerfe als erledigt mit Bildern",
-   "link": ""
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Autolupe, project.yml, Rezept, Theme Prüfbericht zentral",
-   "link": ""
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Klassische Leiste + Garage (FIN-Streifen, Draufsicht-Schadenkarte)",
-   "link": ""
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Rundgang 12 Stationen über Kern-Fotoablauf, Prüfbericht mit Vertrauens-Bausteinen, PDF",
-   "link": ""
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Berichte + Vergleich bis 3 Autos, Checklisten, Profil",
-   "link": ""
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Bezahlseite 6,99 €/24,99 €, 3 Tage gratis, 1 Besichtigung gratis; Hinweis kein Gutachten",
-   "link": ""
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "303 Schlüssel × 8 Sprachen, Datenblatt, Datenschutz-/Hilfeseite",
-   "link": ""
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "nr": 21
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "check_strings, texte.py, Proxy 99/99, kernimport, quellwaechter grün",
-   "link": ""
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Historien-Daten kosten Geld (ohne Datenkauf gebaut; Partner später als Frage)",
-   "nr": 30,
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: KI-Prüfbericht ist kein Gutachten – Hinweis und Formulierung prüfen lassen",
-   "nr": 31,
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Fotos zur KI-Auswertung im Datenblatt ausweisen",
-   "nr": 32,
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Markenprüfung Name „Autolupe“",
-   "nr": 33,
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "phase": "Entwürfe",
-   "titel": "Astra entwirft mit (≥ 1 Grundstil, je Bildschirm 2 Varianten) und Abstimmung bis zu 3 Runden, Platz 1 bauen",
-   "nr": 34,
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "phase": "Bau",
-   "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen)",
-   "nr": 35,
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Wie das iPhone + 8 Sprachen, sofort wirksam; km/Meilen",
-   "link": ""
-  },
-  {
-   "phase": "Entwürfe",
-   "titel": "Internationaler Name + Markenidee + Logo mit Astra (SOLL 19:40/19:50), dann Stil darauf abstimmen",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "nr": 36,
-   "ergebnis": "",
-   "link": ""
+  "id": "fahrzeugcheck",
+  "name": "Fahrzeug-Check (Autolupe)",
+  "bereich_id": "apps",
+  "zustaendig": "Konto 2",
+  "leitbild": "carVertical (DE: App Store 4,7★, ca. 2.000–2.850 Bewertungen; Firma 75,8 Mio € Umsatz 2025) · US: CARFAX (4,9★, ca. 368.000)",
+  "kurz": "Gebrauchtwagen-Besichtigung mit Fotos und KI: Prüfbericht, Verhandlungsliste, Fahrgestellnummer offline – ohne Datenkauf, ohne Konto.",
+  "aktualisiert": "2026-12-14 22:02 Wien",
+  "von": "1 App-Programmierung › Fahrzeug-Check (Konto 2)",
+  "ampel": "gruen",
+  "fortschritt": 60,
+  "stand": "Prüflauf 2 wartet auf einen freien Mac bei GitHub. Neu: Fahrgestellnummer per Kamera scannen, Beispiel-Ergebnis in 8 Sprachen, Zahlen-Liste mit Quellen. 44 Videos ausgewertet. Astra (Name, Entwürfe) in der Warteschlange.",
+  "stand_datum": "2026-12-14",
+  "naechstes": "Prüflauf 2 auswerten, danach ein Lauf mit Kamera-Scan; TestFlight; Astra-Ergebnisse einarbeiten.",
+  "niels_muss": "",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "carVertical DE 4,7★ (2.000–2.850), US CARFAX 4,9★ (368.000); LEITBILD.md §1",
+      "link": ""
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Preise 24,99 € (App)/38,99 € (Web); Bildschirmfotos nicht abrufbar (Netz gesperrt) – Nachtrag über Videos",
+      "link": ""
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Ablauf VIN → Bericht holen → Paket → Zahlung → Bericht/PDF",
+      "link": ""
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Lob: schnell, Verhandeln, Tacho-Betrug; Klage: teuer, leere Berichte, Erstattung",
+      "link": ""
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "6 Videos an den Video-Chat (docs/leitbild/videos/auftraege.md)",
+      "link": ""
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "44 Auswertungen da (Ziel 75). Übernommen: Kamera-Scan der Fahrgestellnummer (Vorbild myCARFAX). Offen: Ampel-Statuskarten, Bericht-Reiterleiste prüfen.",
+      "link": ""
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "LEITBILD.md §7",
+      "link": ""
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "LEITBILD.md §8 (Tabs aus Hilfe abgeleitet)",
+      "link": ""
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "SOLL.md: Foto-Rundgang + VIN offline, ohne Datenkauf",
+      "link": ""
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "classic|segments|tiles|mittig|straightToScan|calm|checklist|none|timeline|filled|rounded,solid|grouped|default,heavy (Abstand ≥ 8)",
+      "link": ""
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Grundstile (Empfehlung Prüfbericht #D9381E, Bai Jamjuree/Antonio), 7×5 Varianten inkl. Nachzeichnung carVertical",
+      "link": ""
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Blinder Zweitprüfer (frische Läufe): Graustufen-Gegenprobe 7/7 „klar andere App“, KI-Look „Agentur“",
+      "link": ""
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Platz 1 überall Variante 2 (Summen 82–91), Apps/Autolupe/entwuerfe/bewertung.md",
+      "link": ""
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Vorab freigegeben (18:15 A); Frage fahrzeugcheck-entwuerfe als erledigt mit Bildern",
+      "link": ""
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Autolupe, project.yml, Rezept, Theme Prüfbericht zentral",
+      "link": ""
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Klassische Leiste + Garage (FIN-Streifen, Draufsicht-Schadenkarte)",
+      "link": ""
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Rundgang 12 Stationen über Kern-Fotoablauf, Prüfbericht mit Vertrauens-Bausteinen, PDF",
+      "link": ""
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Berichte + Vergleich bis 3 Autos, Checklisten, Profil",
+      "link": ""
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Bezahlseite 6,99 €/24,99 €, 3 Tage gratis, 1 Besichtigung gratis; Hinweis kein Gutachten",
+      "link": ""
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "303 Schlüssel × 8 Sprachen, Datenblatt, Datenschutz-/Hilfeseite",
+      "link": ""
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "nr": 21
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "check_strings, texte.py, Proxy 99/99, kernimport, quellwaechter grün",
+      "link": ""
+    },
+    {
+      "nr": 37,
+      "phase": "Bau",
+      "titel": "Fahrgestellnummer mit der Kamera scannen (Strichcode, Schild, Fahrzeugschein), alles auf dem iPhone",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Neue Kamera-Ansicht, Lesefehler O/0 und I/1 werden ausgebessert, 3 neue Tests, 8 Sprachen",
+      "link": "",
+      "stunden": 2.0,
+      "stunden_ist": 2.0
+    },
+    {
+      "nr": 38,
+      "phase": "Bau",
+      "titel": "Beispiel-Bestand für Bildschirmfotos in allen 8 Sprachen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "25 Texte je Sprache",
+      "link": "",
+      "stunden": 1.0,
+      "stunden_ist": 1.0
+    },
+    {
+      "nr": 39,
+      "phase": "Bau",
+      "titel": "Feste Zahlen der App mit Quelle und Stand je Zeile (Apps/Autolupe/ZAHLEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "12 Zahlen; 5 noch mit Quelle zu belegen",
+      "link": "",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Historien-Daten kosten Geld (ohne Datenkauf gebaut; Partner später als Frage)",
+      "nr": 30,
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: KI-Prüfbericht ist kein Gutachten – Hinweis und Formulierung prüfen lassen",
+      "nr": 31,
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Fotos zur KI-Auswertung im Datenblatt ausweisen",
+      "nr": 32,
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Markenprüfung Name „Autolupe“",
+      "nr": 33,
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "phase": "Entwürfe",
+      "titel": "Astra entwirft mit (≥ 1 Grundstil, je Bildschirm 2 Varianten) und Abstimmung bis zu 3 Runden, Platz 1 bauen",
+      "nr": 34,
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "phase": "Bau",
+      "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen)",
+      "nr": 35,
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Wie das iPhone + 8 Sprachen, sofort wirksam; km/Meilen",
+      "link": ""
+    },
+    {
+      "phase": "Entwürfe",
+      "titel": "Internationaler Name + Markenidee + Logo mit Astra (SOLL 19:40/19:50), dann Stil darauf abstimmen",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "nr": 36,
+      "ergebnis": "",
+      "link": ""
+    }
+  ],
+  "meilensteine": [
+    {
+      "titel": "Leitbild und Soll fertig",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Entwürfe, Platz 1 gewählt (Astra-Abstimmung folgt)",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Testversion 1 auf TestFlight",
+      "datum": "2026-12-17",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "Name + Logo mit Astra, Testversion 2",
+      "datum": "2026-12-21",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "App-Store-Texte, Bilder, Datenschutz in 8 Sprachen",
+      "datum": "2026-12-30",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "Einreichen bei Apple (nach Ihrem Ja und erledigten Hürden)",
+      "datum": "2027-01-08",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "datum": "2027-01-15",
+      "schaetzung": true,
+      "status": "offen"
+    }
+  ],
+  "festlegungen": [
+    {
+      "datum": "2026-12-14",
+      "text": "Annahmen: Name Autolupe, Nische Foto-Besichtigung ohne Datenkauf, Preis Monat 6,99 €/Jahr 24,99 € (Vorschlag) – siehe koordination/entscheidungen/fahrzeugcheck.md"
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-14",
+      "text": "Fahrgestellnummer per Kamera scannen eingebaut (3 Tests, 8 Sprachen), Beispiel-Ergebnis übersetzt, Zahlen-Liste mit Quellen angelegt."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Prüflauf 1 ausgewertet, Fehler in den Tests behoben, Lauf 2 gestartet; Übergabe an Teil 2."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Bau Testversion 1, erster Prüflauf gestartet."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Entwürfe + blinde Zweitbewertung, Stilregister, Astra-Auftrag."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Leitbild (carVertical/CARFAX), Soll, Aufbau-Variante, Video-Auftrag."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Start durch Konto 2: Zweig, Steckbrief, Annahmen, Hürden, Leitbild-Recherche."
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild carVertical",
+      "repo_pfad": "Apps/Autolupe/LEITBILD.md",
+      "zweig": "claude/fahrzeugcheck-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Soll-Konzept",
+      "repo_pfad": "Apps/Autolupe/SOLL.md",
+      "zweig": "claude/fahrzeugcheck-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Entwürfe (5 Stile, 35 Bildschirme, Bewertung)",
+      "repo_pfad": "Apps/Autolupe/entwuerfe/",
+      "zweig": "claude/fahrzeugcheck-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Testversion 1 – Quelltext",
+      "repo_pfad": "Apps/Autolupe/",
+      "zweig": "claude/fahrzeugcheck-leitbild",
+      "fassung": "1 (noch nicht kompiliert)",
+      "datum": "2026-12-14"
+    }
+  ],
+  "leitbild_info": {
+    "apple_id": "ja (auch Google)",
+    "icloud_abgleich": "Konto mit „Meine Berichte“ und Guthaben (eigene Cloud, nicht iCloud)",
+    "webversion": "ja, Hauptweg"
   }
- ],
- "meilensteine": [
-  {
-   "titel": "Leitbild und Soll fertig",
-   "datum": "2026-12-14",
-   "status": "erledigt"
-  },
-  {
-   "titel": "Entwürfe, Platz 1 gewählt (Astra-Abstimmung folgt)",
-   "datum": "2026-12-14",
-   "status": "erledigt"
-  },
-  {
-   "titel": "Testversion 1 auf TestFlight",
-   "datum": "2026-12-17",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "Name + Logo mit Astra, Testversion 2",
-   "datum": "2026-12-21",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "App-Store-Texte, Bilder, Datenschutz in 8 Sprachen",
-   "datum": "2026-12-30",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "Einreichen bei Apple (nach Ihrem Ja und erledigten Hürden)",
-   "datum": "2027-01-08",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "datum": "2027-01-15",
-   "schaetzung": true,
-   "status": "offen"
-  }
- ],
- "festlegungen": [
-  {
-   "datum": "2026-12-14",
-   "text": "Annahmen: Name Autolupe, Nische Foto-Besichtigung ohne Datenkauf, Preis Monat 6,99 €/Jahr 24,99 € (Vorschlag) – siehe koordination/entscheidungen/fahrzeugcheck.md"
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-14",
-   "text": "Prüflauf 1 ausgewertet, Fehler in den Tests behoben, Lauf 2 gestartet; Übergabe an Teil 2."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Bau Testversion 1, erster Prüflauf gestartet."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Entwürfe + blinde Zweitbewertung, Stilregister, Astra-Auftrag."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Leitbild (carVertical/CARFAX), Soll, Aufbau-Variante, Video-Auftrag."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Start durch Konto 2: Zweig, Steckbrief, Annahmen, Hürden, Leitbild-Recherche."
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild carVertical",
-   "repo_pfad": "Apps/Autolupe/LEITBILD.md",
-   "zweig": "claude/fahrzeugcheck-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Soll-Konzept",
-   "repo_pfad": "Apps/Autolupe/SOLL.md",
-   "zweig": "claude/fahrzeugcheck-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Entwürfe (5 Stile, 35 Bildschirme, Bewertung)",
-   "repo_pfad": "Apps/Autolupe/entwuerfe/",
-   "zweig": "claude/fahrzeugcheck-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Testversion 1 – Quelltext",
-   "repo_pfad": "Apps/Autolupe/",
-   "zweig": "claude/fahrzeugcheck-leitbild",
-   "fassung": "1 (noch nicht kompiliert)",
-   "datum": "2026-12-14"
-  }
- ],
- "leitbild_info": {
-  "apple_id": "ja (auch Google)",
-  "icloud_abgleich": "Konto mit „Meine Berichte“ und Guthaben (eigene Cloud, nicht iCloud)",
-  "webversion": "ja, Hauptweg"
- }
 }
