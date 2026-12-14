@@ -1,0 +1,191 @@
+import XCTest
+@testable import Lichtung
+
+final class ByteFormatTests: XCTestCase {
+    private let de = Locale(identifier: "de_DE")
+    private let en = Locale(identifier: "en_US")
+
+    func testGigabytesOneDecimal() {
+        XCTAssertEqual(ByteFormat.parts(2_400_000_000, locale: de).number, "2,4")
+        XCTAssertEqual(ByteFormat.parts(2_400_000_000, locale: de).unit, "GB")
+        XCTAssertEqual(ByteFormat.string(2_440_000_000, locale: en), "2.4\u{00A0}GB")
+    }
+
+    func testMegabytes() {
+        XCTAssertEqual(ByteFormat.string(310_000_000, locale: de), "310\u{00A0}MB")
+        XCTAssertEqual(ByteFormat.string(8_500_000, locale: de), "8,5\u{00A0}MB")
+        XCTAssertEqual(ByteFormat.string(900_000, locale: de), "0,9\u{00A0}MB")
+    }
+
+    func testTinyAndZero() {
+        XCTAssertEqual(ByteFormat.string(12_000, locale: de), "0,1\u{00A0}MB")
+        XCTAssertEqual(ByteFormat.string(0, locale: de), "0,0\u{00A0}MB")
+        XCTAssertEqual(ByteFormat.string(-5, locale: de), "0,0\u{00A0}MB")
+    }
+
+    func testLargeGigabytesWithoutDecimals() {
+        XCTAssertEqual(ByteFormat.parts(118_000_000_000, locale: de).number, "118")
+    }
+
+    func testDuration() {
+        XCTAssertEqual(ByteFormat.duration(252), "4:12")
+        XCTAssertEqual(ByteFormat.duration(3725), "1:02:05")
+    }
+}
+
+final class FreeAllowanceTests: XCTestCase {
+    private var cal: Calendar = { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Europe/Vienna")!; return c }()
+    private func day(_ y: Int, _ m: Int, _ d: Int) -> Date { cal.date(from: DateComponents(year: y, month: m, day: d, hour: 12))! }
+
+    func testCountsUpToLimit() {
+        let now = day(2026, 12, 14)
+        var a = FreeAllowance(month: FreeAllowance.monthKey(now, calendar: cal), used: 0)
+        XCTAssertTrue(a.allows(150, premium: false, now: now, calendar: cal))
+        XCTAssertFalse(a.allows(151, premium: false, now: now, calendar: cal))
+        a = a.recording(100, premium: false, now: now, calendar: cal)
+        XCTAssertEqual(a.remaining(now: now, calendar: cal), 50)
+        XCTAssertFalse(a.allows(51, premium: false, now: now, calendar: cal))
+        XCTAssertTrue(a.allows(51, premium: true, now: now, calendar: cal))
+    }
+
+    func testPremiumDoesNotCount() {
+        let now = day(2026, 12, 14)
+        let a = FreeAllowance(month: "2026-12", used: 10).recording(500, premium: true, now: now, calendar: cal)
+        XCTAssertEqual(a.used, 10)
+    }
+
+    func testNewMonthResets() {
+        let a = FreeAllowance(month: "2026-12", used: 150)
+        XCTAssertEqual(a.remaining(now: day(2026, 12, 31), calendar: cal), 0)
+        XCTAssertEqual(a.remaining(now: day(2027, 1, 1), calendar: cal), 150)
+        XCTAssertEqual(a.recording(3, premium: false, now: day(2027, 1, 2), calendar: cal), FreeAllowance(month: "2027-01", used: 3))
+    }
+
+    func testNextReset() {
+        let reset = FreeAllowance.nextReset(after: day(2026, 12, 14), calendar: cal)
+        XCTAssertEqual(cal.component(.year, from: reset), 2027)
+        XCTAssertEqual(cal.component(.month, from: reset), 1)
+        XCTAssertEqual(cal.component(.day, from: reset), 1)
+    }
+
+    func testNeverAboveLimit() {
+        let a = FreeAllowance(month: "2026-12", used: 149).recording(5, premium: false, now: day(2026, 12, 20), calendar: cal)
+        XCTAssertEqual(a.used, 150)
+    }
+}
+
+final class SeriesGroupingTests: XCTestCase {
+    private let start = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func c(_ id: String, _ seconds: Double, _ w: Int = 4032, _ h: Int = 3024) -> SeriesCandidate {
+        SeriesCandidate(id: id, date: start.addingTimeInterval(seconds), pixelWidth: w, pixelHeight: h)
+    }
+
+    /// Abstand aus der Kennung: gleiche Anfangsbuchstaben = ähnlich.
+    private func dist(_ a: SeriesCandidate, _ b: SeriesCandidate) -> Float? {
+        a.id.first == b.id.first ? 0.2 : 0.9
+    }
+
+    func testGroupsCloseSimilarShots() {
+        let items = [c("a1", 0), c("a2", 2), c("a3", 5), c("b1", 300), c("b2", 303), c("x", 1000)]
+        let groups = SeriesGrouping.group(items, distance: dist)
+        XCTAssertEqual(groups.map { $0.map(\.id) }, [["a1", "a2", "a3"], ["b1", "b2"]])
+    }
+
+    func testTimeGapSplits() {
+        let items = [c("a1", 0), c("a2", 11)]
+        XCTAssertTrue(SeriesGrouping.group(items, distance: dist).isEmpty)
+    }
+
+    func testDissimilarSplits() {
+        let items = [c("a1", 0), c("b1", 2), c("a2", 4)]
+        XCTAssertTrue(SeriesGrouping.group(items, distance: dist).isEmpty)
+    }
+
+    func testUnknownDistanceSplits() {
+        let items = [c("a1", 0), c("a2", 1)]
+        XCTAssertTrue(SeriesGrouping.group(items, distance: { _, _ in nil }).isEmpty)
+    }
+
+    func testNeighborsOnlyNearShots() {
+        let items = [c("a", 0), c("b", 4), c("c", 100), c("d", 500), c("e", 509)]
+        XCTAssertEqual(Set(SeriesGrouping.neighbors(items).map(\.id)), ["a", "b", "d", "e"])
+    }
+
+    func testBestPrefersOpenEyesOverSharpness() {
+        let metrics = [
+            ShotMetrics(sharpness: 900, faceQuality: 0.6, eyesOpen: 1, faces: 2, brightness: 0.5),
+            ShotMetrics(sharpness: 700, faceQuality: 0.6, eyesOpen: 2, faces: 2, brightness: 0.5),
+        ]
+        let best = SeriesGrouping.best(metrics)
+        XCTAssertEqual(best.index, 1)
+        XCTAssertEqual(best.reasons, [.eyesOpen])
+        XCTAssertEqual(SeriesGrouping.rejectReason(metrics[0], best: metrics[1]), .eyesClosed)
+    }
+
+    func testBestSharpestWithoutFaces() {
+        let metrics = [
+            ShotMetrics(sharpness: 200, faceQuality: nil, eyesOpen: 0, faces: 0, brightness: 0.5),
+            ShotMetrics(sharpness: 800, faceQuality: nil, eyesOpen: 0, faces: 0, brightness: 0.5),
+            ShotMetrics(sharpness: 760, faceQuality: nil, eyesOpen: 0, faces: 0, brightness: 0.5),
+        ]
+        let best = SeriesGrouping.best(metrics)
+        XCTAssertEqual(best.index, 1)
+        XCTAssertEqual(best.reasons, [.sharpest])
+        XCTAssertEqual(SeriesGrouping.rejectReason(metrics[0], best: metrics[1]), .blurry)
+        XCTAssertEqual(SeriesGrouping.rejectReason(metrics[2], best: metrics[1]), .nearDuplicate)
+    }
+
+    func testDuplicatesNeedSameSizeAndZeroDistance() {
+        let items = [c("a1", 0), c("a2", 9999), c("a3", 50, 1000, 1000), c("b1", 5)]
+        let zero: (SeriesCandidate, SeriesCandidate) -> Float? = { a, b in a.id.first == b.id.first ? 0.0 : 0.8 }
+        let groups = SeriesGrouping.duplicates(items, distance: zero)
+        XCTAssertEqual(groups.map { Set($0) }, [Set(["a1", "a2"])])
+    }
+
+    func testLaplacianFlatVsEdges() {
+        let w = 8, h = 8
+        let flat = [UInt8](repeating: 128, count: w * h)
+        var stripes = [UInt8](repeating: 0, count: w * h)
+        for y in 0..<h { for x in 0..<w where x % 2 == 0 { stripes[y * w + x] = 255 } }
+        XCTAssertEqual(SeriesGrouping.laplacianVariance(flat, width: w, height: h), 0, accuracy: 0.0001)
+        XCTAssertGreaterThan(SeriesGrouping.laplacianVariance(stripes, width: w, height: h), 1000)
+    }
+}
+
+final class ReportTests: XCTestCase {
+    func testDemoTotalIsAbout24GB() {
+        let report = DemoLibrary.report()
+        let gb = Double(report.proposedBytes) / 1_000_000_000
+        XCTAssertEqual(gb, 2.4, accuracy: 0.05)
+        XCTAssertEqual(report.expired.count, 14)
+        XCTAssertEqual(report.series.count, 41)
+        XCTAssertEqual(report.monthItems.count, 112)
+    }
+
+    func testRemoveUpdatesSeriesAndPassOrder() {
+        var report = DemoLibrary.report()
+        let first = report.series[0]
+        let away = Set(first.deletable().map(\.id))
+        report.remove(away)
+        XCTAssertNil(report.series.first { $0.id == first.id })
+        let order = report.passOrder
+        XCTAssertEqual(order.count, report.monthItems.count)
+        if let firstHint = order.first.flatMap({ report.passReason(for: $0.id) }) {
+            if case .expired = firstHint {} else { XCTFail("Abgelaufenes zuerst") }
+        } else {
+            XCTFail("Abgelaufenes zuerst")
+        }
+    }
+
+    func testLedgerRecordsPerMonth() {
+        var ledger = Ledger()
+        let now = DemoLibrary.date(2026, 12, 14)
+        ledger.record(bytes: 1_000, count: 2, area: .series, now: now)
+        ledger.record(bytes: 500, count: 1, area: nil, now: now)
+        XCTAssertEqual(ledger.month(now).freed, 1_500)
+        XCTAssertEqual(ledger.month(now).byArea["series"], 1_000)
+        XCTAssertEqual(ledger.month(now).byArea["pass"], 500)
+        XCTAssertEqual(ledger.firstMonth, "2026-12")
+    }
+}

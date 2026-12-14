@@ -1,0 +1,4 @@
+// Grundeinstellungen. Lichtung braucht keinen Proxy: alles läuft auf dem iPhone.
+// Das Team kommt beim Cloud-Build aus den GitHub-Geheimnissen (Secrets.xcconfig, nie ins Repo hochladen).
+APPLE_TEAM_ID =
+#include? "Secrets.xcconfig"

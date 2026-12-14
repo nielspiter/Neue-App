@@ -1,0 +1,144 @@
+import Foundation
+
+/// Beispieldaten für Bildschirmfotos (`-seedDemo YES`), ohne Fotozugriff.
+/// Bordkarte VIE→BER 3.11., Abholcode Paketshop 418-22, Konzert Stadthalle 12.5., zusammen 2,4 GB.
+enum DemoLibrary {
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
+
+    private static let mb: Int64 = 1_000_000
+
+    static func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12, _ min: Int = 0, _ s: Int = 0) -> Date {
+        Calendar.current.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min, second: s)) ?? .now
+    }
+
+    private static func shot(_ id: String, _ kb: Int64, _ date: Date, head: String) -> LibItem {
+        LibItem(id: id, bytes: kb * 1000, date: date, isVideo: false, duration: 0, pixelWidth: 1179, pixelHeight: 2556,
+                isScreenshot: true, demo: DemoLook(head: head, tone: 0.8))
+    }
+
+    private static func photo(_ id: String, _ bytes: Int64, _ date: Date, tone: Double) -> LibItem {
+        LibItem(id: id, bytes: bytes, date: date, isVideo: false, duration: 0, pixelWidth: 4032, pixelHeight: 3024,
+                demo: DemoLook(head: "", tone: tone))
+    }
+
+    static func report(now: Date = .now) -> LibraryReport {
+        var r = LibraryReport()
+        let year = Calendar.current.component(.year, from: now)
+
+        // Abgelaufene Screenshots (14)
+        let expired: [(String, String, ScreenshotKind, Date, Bool, Double, Int64)] = [
+            ("OS 211 VIE-BER", T("demo.boarding"), .boardingPass, date(year, 11, 3), true, 0.95, 2_100),
+            ("PAKETSHOP 418-22", T("demo.parcel"), .parcelCode, date(year, 11, 30), true, 0.9, 900),
+            ("STADTHALLE 12.5.", T("demo.concert"), .ticket, date(year, 5, 12), true, 0.95, 3_000),
+            ("HOTEL BERGEN", T("demo.hotel"), .reservation, date(year, 11, 6), true, 0.9, 1_400),
+            ("SENDUNG 00340", T("demo.tracking"), .parcelCode, date(year, 11, 21), true, 0.9, 1_100),
+            ("PARKSCHEIN", T("demo.parking"), .ticket, date(year, 9, 30), false, 0.55, 600),
+            ("CODE 482913", T("demo.code"), .oneTimeCode, date(year, 12, 2), false, 0.9, 400),
+            ("ÖBB WIEN-GRAZ", T("demo.train"), .ticket, date(year, 10, 18), true, 0.9, 1_800),
+            ("KINO 7 REIHE F", T("demo.cinema"), .ticket, date(year, 10, 4), true, 0.9, 2_200),
+            ("GUTSCHEIN -20 %", T("demo.voucher"), .voucher, date(year, 10, 31), true, 0.85, 1_300),
+            ("OS 212 BER-VIE", T("demo.boarding2"), .boardingPass, date(year, 11, 6), true, 0.95, 2_000),
+            ("PACKSTATION 105", T("demo.parcel2"), .parcelCode, date(year, 10, 12), true, 0.9, 900),
+            ("TISCH 19:30", T("demo.table"), .reservation, date(year, 11, 14), true, 0.9, 1_000),
+            ("MUSEUM 2 ERW.", T("demo.museum"), .ticket, date(year, 8, 22), true, 0.9, 1_900),
+        ]
+        r.expired = expired.enumerated().map { i, e in
+            let captured = Calendar.current.date(byAdding: .day, value: -2, to: e.3) ?? e.3
+            return ExpiredShot(item: shot("demo-exp-\(i)", e.6, captured, head: e.0), kind: e.2, expiresOn: e.3,
+                               dateFromText: e.4, confidence: e.5, headline: e.1)
+        }
+
+        // 41 Serien, zusammen ca. 1,48 GB, die erste ist „Seeufer, 12. Okt.“ mit 7 Bildern.
+        var series: [PhotoSeries] = []
+        let seeufer: [ShotMetrics] = [
+            ShotMetrics(sharpness: 410, faceQuality: 0.41, eyesOpen: 3, faces: 3, brightness: 0.5),
+            ShotMetrics(sharpness: 820, faceQuality: 0.48, eyesOpen: 2, faces: 3, brightness: 0.5),
+            ShotMetrics(sharpness: 1260, faceQuality: 0.71, eyesOpen: 3, faces: 3, brightness: 0.52),
+            ShotMetrics(sharpness: 300, faceQuality: 0.35, eyesOpen: 3, faces: 3, brightness: 0.47),
+            ShotMetrics(sharpness: 1180, faceQuality: 0.66, eyesOpen: 3, faces: 3, brightness: 0.5),
+            ShotMetrics(sharpness: 990, faceQuality: 0.52, eyesOpen: 1, faces: 3, brightness: 0.49),
+            ShotMetrics(sharpness: 520, faceQuality: 0.44, eyesOpen: 3, faces: 3, brightness: 0.5),
+        ]
+        func makeSeries(_ id: String, _ start: Date, _ metrics: [ShotMetrics], _ each: Int64) -> PhotoSeries {
+            let members = metrics.enumerated().map { i, m in
+                SeriesMember(item: photo("\(id)-\(i)", each + Int64(i) * 37_000, start.addingTimeInterval(Double(i) * 1.5),
+                                         tone: 0.35 + Double(i % 3) * 0.08), metrics: m)
+            }
+            let best = SeriesGrouping.best(metrics)
+            return PhotoSeries(id: id, members: members, keepIndex: best.index, keepReasons: best.reasons)
+        }
+        series.append(makeSeries("demo-ser-0", date(year, 10, 12, 16, 4), seeufer, 3_400_000))
+        for k in 1..<41 {
+            let count = 2 + (k % 4)
+            let metrics = (0..<count).map { i in
+                ShotMetrics(sharpness: Double(400 + ((i * 37 + k * 11) % 9) * 110), faceQuality: k % 3 == 0 ? nil : 0.5,
+                            eyesOpen: 1, faces: k % 3 == 0 ? 0 : 1, brightness: 0.5)
+            }
+            let m = 1 + (k % 11)
+            series.append(makeSeries("demo-ser-\(k)", date(year, m, 1 + (k % 27), 10 + (k % 8), k % 60), metrics, 10_000_000))
+        }
+        r.series = series
+
+        // 63 exakte Kopien (ca. 640 MB)
+        r.duplicates = (0..<21).map { g in
+            let d = date(year, 1 + (g % 11), 3 + g, 9)
+            let size = Int64(13_400_000 + g * 260_000)
+            return DuplicateGroup(items: (0..<4).map { photo("demo-dup-\(g)-\($0)", size, d, tone: 0.45) })
+        }
+
+        // Alte Screenshots (älter als 1 Jahr, ohne Datum), ca. 250 MB
+        r.oldScreenshots = (0..<212).map { i in
+            shot("demo-old-\(i)", 1_700 + Int64(i % 5), date(year - 2, 1 + (i % 12), 1 + (i % 28)), head: "")
+        }
+
+        // Große Videos (9, zusammen 6,5 GB) – die wählt man selbst.
+        let vids: [(String, Int64, Double, Int, Date, Bool, String)] = [
+            ("vid-oma", 1_840, 252, 2160, date(year, 6, 22), false, T("demo.v.birthday")),
+            ("vid-hochzeit", 1_210, 400, 2160, date(year, 9, 7), false, T("demo.v.wedding")),
+            ("vid-kita", 890, 545, 1080, date(year, 7, 12), false, T("demo.v.kita")),
+            ("vid-screen", 760, 680, 1080, date(year, 10, 3), true, ""),
+            ("vid-konzert", 720, 178, 2160, date(year, 5, 12), false, T("demo.v.concert")),
+            ("vid-grado", 640, 72, 1080, date(year, 8, 14), false, T("demo.v.beach")),
+            ("vid-schulweg", 410, 210, 1080, date(year, 9, 2), false, T("demo.v.timelapse")),
+            ("vid-garten", 330, 160, 1080, date(year, 4, 19), false, T("demo.v.garden")),
+            ("vid-rad", 310, 140, 1080, date(year, 6, 1), false, T("demo.v.bike")),
+        ]
+        r.videos = vids.map { v in
+            LibItem(id: "demo-\(v.0)", bytes: v.1 * mb, date: v.4, isVideo: true, duration: v.2, pixelWidth: v.3 * 16 / 9,
+                    pixelHeight: v.3, isScreenRecording: v.5, demo: DemoLook(head: "", tone: 0.3, label: v.6))
+        }
+
+        // Durchgang: 112 Bilder im laufenden Monat, die Bordkarte zuerst.
+        var month: [LibItem] = [r.expired[6].item]
+        let start = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: now)) ?? now
+        for i in 0..<111 {
+            month.append(photo("demo-month-\(i)", Int64(2_200_000 + (i % 7) * 400_000), start.addingTimeInterval(Double(i) * 3_600 * 5),
+                               tone: 0.3 + Double(i % 5) * 0.1))
+        }
+        // Bordkarte ganz vorne zeigen
+        month.insert(r.expired[0].item, at: 0)
+        month.removeLast()
+        r.monthItems = month
+        r.scannedCount = 8_412
+        r.scannedBytes = 118_000_000_000
+        r.scannedAt = now
+        return r
+    }
+
+    /// Bilanz-Beispiel: 6,1 GB seit September.
+    static func ledger(now: Date = .now) -> Ledger {
+        var l = Ledger()
+        let cal = Calendar.current
+        let year = cal.component(.year, from: now)
+        l.record(bytes: 1_600_000_000, count: 210, area: .series, now: date(year, 9, 20))
+        l.record(bytes: 1_400_000_000, count: 160, area: .duplicates, now: date(year, 10, 11))
+        l.record(bytes: 1_200_000_000, count: 3, area: .videos, now: date(year, 11, 2))
+        l.record(bytes: 38_000_000, count: 12, area: .expired, now: now)
+        l.record(bytes: 980_000_000, count: 118, area: .series, now: now)
+        l.record(bytes: 890_000_000, count: 2, area: .videos, now: now)
+        return l
+    }
+
+    /// Beispiel-Löschung für das Bildschirmfoto der Bilanz (`-shotBalance YES`).
+    static let deletion = DeletionResult(bytes: 1_908_000_000, count: 132, area: nil, date: .now)
+}

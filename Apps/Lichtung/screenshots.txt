@@ -1,0 +1,15 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# -seedDemo YES zeigt Beispieldaten ohne Fotozugriff (Bordkarte VIE→BER 3.11., Abholcode 418-22, Konzert 12.5., 2,4 GB).
+1-fragebogen -shotStage 0
+2-fotozugriff -shotStage 1 -seedDemo YES
+3-start -shotStage 2 -seedDemo YES
+4-abgelaufen -shotStage 2 -seedDemo YES -startTab expired
+5-serie -shotStage 2 -seedDemo YES -startTab serie
+6-durchgang -shotStage 2 -seedDemo YES -startTab pass
+7-bilanz -shotStage 2 -seedDemo YES -shotBalance YES
+8-videos -shotStage 2 -seedDemo YES -startTab videos
+9-ich -shotStage 2 -seedDemo YES -startTab me
+9b-grenze -shotStage 2 -seedDemo YES -startTab me -shotLimit YES
+9c-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+3-start-dunkel -shotStage 2 -seedDemo YES

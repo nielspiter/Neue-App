@@ -1,0 +1,144 @@
+import Foundation
+
+/// Ein Foto als Eingabe für die Serien-Bildung (reine Daten, ohne PhotoKit).
+struct SeriesCandidate: Equatable {
+    let id: String
+    let date: Date
+    let pixelWidth: Int
+    let pixelHeight: Int
+}
+
+/// Messwerte eines Bildes für die Wahl des besten Bildes einer Serie.
+struct ShotMetrics: Hashable {
+    /// Schärfe (Laplace-Varianz), höher = schärfer.
+    var sharpness: Double
+    /// Gesichtsqualität von Apple (0…1), nil = kein Gesicht.
+    var faceQuality: Double?
+    /// Gesichter mit offenen Augen / Gesichter insgesamt.
+    var eyesOpen: Int
+    var faces: Int
+    /// Mittlere Helligkeit 0…1.
+    var brightness: Double
+}
+
+/// Grund, warum ein Bild bleibt oder weg kann.
+enum ShotReason: String, Hashable {
+    case sharpest, eyesOpen, bestFace
+    case blurry, eyesClosed, nearDuplicate, tooDark, tooBright
+}
+
+/// Serien bilden und das beste Bild wählen. Reine Logik, getestet in `LichtungTests`.
+enum SeriesGrouping {
+    /// Höchstens so viele Sekunden zwischen zwei Bildern einer Serie.
+    static let maxGap: TimeInterval = 10
+    /// Abstand der Bild-Merkmale (Apple-Bilderkennung), bis zu dem zwei Bilder als ähnlich gelten.
+    static let similarDistance: Float = 0.55
+    /// Abstand, bis zu dem zwei gleich große Bilder als exakt gleich gelten.
+    static let duplicateDistance: Float = 0.02
+
+    /// Gruppiert zeitlich nahe, ähnliche Bilder. `distance` vergleicht zwei Bilder (nil = unbekannt → nicht ähnlich).
+    /// Ergebnis: nur Gruppen mit mindestens zwei Bildern, in Aufnahme-Reihenfolge.
+    static func group(_ items: [SeriesCandidate], maxGap: TimeInterval = maxGap, threshold: Float = similarDistance,
+                      distance: (SeriesCandidate, SeriesCandidate) -> Float?) -> [[SeriesCandidate]] {
+        let sorted = items.sorted { $0.date < $1.date }
+        var groups: [[SeriesCandidate]] = []
+        var current: [SeriesCandidate] = []
+        for item in sorted {
+            if let last = current.last, item.date.timeIntervalSince(last.date) <= maxGap,
+               let d = distance(last, item), d <= threshold {
+                current.append(item)
+            } else {
+                if current.count >= 2 { groups.append(current) }
+                current = [item]
+            }
+        }
+        if current.count >= 2 { groups.append(current) }
+        return groups
+    }
+
+    /// Nur Bilder, die einen zeitlichen Nachbarn haben, brauchen eine teure Bild-Merkmal-Berechnung.
+    static func neighbors(_ items: [SeriesCandidate], maxGap: TimeInterval = maxGap) -> [SeriesCandidate] {
+        let sorted = items.sorted { $0.date < $1.date }
+        guard sorted.count > 1 else { return [] }
+        return sorted.indices.filter { i in
+            (i > 0 && sorted[i].date.timeIntervalSince(sorted[i - 1].date) <= maxGap)
+                || (i < sorted.count - 1 && sorted[i + 1].date.timeIntervalSince(sorted[i].date) <= maxGap)
+        }.map { sorted[$0] }
+    }
+
+    /// Punktzahl für „bestes Bild“: Augen offen zählt am meisten, dann Gesichtsqualität, dann Schärfe.
+    static func score(_ m: ShotMetrics, maxSharpness: Double) -> Double {
+        let sharp = maxSharpness > 0 ? m.sharpness / maxSharpness : 0
+        let eyes = m.faces > 0 ? Double(m.eyesOpen) / Double(m.faces) : 1
+        let face = m.faceQuality ?? 0.5
+        let exposurePenalty = (m.brightness < 0.12 || m.brightness > 0.92) ? 0.3 : 0
+        return eyes * 2 + face + sharp * 1.5 - exposurePenalty
+    }
+
+    /// Index des besten Bildes und die Gründe dafür.
+    static func best(_ metrics: [ShotMetrics]) -> (index: Int, reasons: [ShotReason]) {
+        guard !metrics.isEmpty else { return (0, []) }
+        let maxSharp = metrics.map(\.sharpness).max() ?? 0
+        var bestIndex = 0
+        var bestScore = -Double.infinity
+        for (i, m) in metrics.enumerated() {
+            let s = score(m, maxSharpness: maxSharp)
+            if s > bestScore { bestScore = s; bestIndex = i }
+        }
+        let b = metrics[bestIndex]
+        var reasons: [ShotReason] = []
+        if b.sharpness >= maxSharp { reasons.append(.sharpest) }
+        if b.faces > 0 && b.eyesOpen == b.faces { reasons.append(.eyesOpen) }
+        if reasons.isEmpty, b.faceQuality != nil { reasons.append(.bestFace) }
+        if reasons.isEmpty { reasons.append(.sharpest) }
+        return (bestIndex, reasons)
+    }
+
+    /// Kurzer Grund, warum ein anderes Bild der Serie weg kann.
+    static func rejectReason(_ m: ShotMetrics, best: ShotMetrics) -> ShotReason {
+        if m.faces > 0 && m.eyesOpen < m.faces { return .eyesClosed }
+        if m.brightness < 0.12 { return .tooDark }
+        if m.brightness > 0.92 { return .tooBright }
+        if best.sharpness > 0 && m.sharpness < best.sharpness * 0.6 { return .blurry }
+        return .nearDuplicate
+    }
+
+    /// Exakt gleiche Bilder: gleiche Pixelgröße und Abstand fast null. Gibt Gruppen von Kennungen zurück.
+    static func duplicates(_ items: [SeriesCandidate], distance: (SeriesCandidate, SeriesCandidate) -> Float?) -> [[String]] {
+        var buckets: [String: [SeriesCandidate]] = [:]
+        for item in items { buckets["\(item.pixelWidth)x\(item.pixelHeight)", default: []].append(item) }
+        var result: [[String]] = []
+        for (_, bucket) in buckets where bucket.count > 1 {
+            var used = Set<String>()
+            for (i, a) in bucket.enumerated() where !used.contains(a.id) {
+                var group = [a.id]
+                for b in bucket[(i + 1)...] where !used.contains(b.id) {
+                    if let d = distance(a, b), d <= duplicateDistance { group.append(b.id); used.insert(b.id) }
+                }
+                if group.count > 1 { used.insert(a.id); result.append(group) }
+            }
+        }
+        return result
+    }
+
+    /// Laplace-Varianz eines Graustufenbildes (Zeilen hintereinander) als Schärfe-Maß.
+    static func laplacianVariance(_ pixels: [UInt8], width: Int, height: Int) -> Double {
+        guard width > 2, height > 2, pixels.count >= width * height else { return 0 }
+        var sum = 0.0, sumSq = 0.0
+        var n = 0.0
+        for y in 1..<(height - 1) {
+            for x in 1..<(width - 1) {
+                let c = Int(pixels[y * width + x])
+                let l = Int(pixels[y * width + x - 1]) + Int(pixels[y * width + x + 1])
+                    + Int(pixels[(y - 1) * width + x]) + Int(pixels[(y + 1) * width + x]) - 4 * c
+                let v = Double(l)
+                sum += v
+                sumSq += v * v
+                n += 1
+            }
+        }
+        guard n > 0 else { return 0 }
+        let mean = sum / n
+        return sumSq / n - mean * mean
+    }
+}
