@@ -183,7 +183,7 @@
 "profile.redo" = "Fragen neu beantworten";
 "profile.sources" = "Herkunft der Preise";
 "profile.sources.body" = "Erkennung, Zustand und Schätzung macht eine KI anhand deines Fotos. Das Foto wird dafür übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Marktpreise holt die App für Karten aus großen Spielen aus frei zugänglichen Karten-Datenbanken (Scryfall, TCGdex, YGOPRODeck). Dafür wird nur der Kartenname, das Set und die Nummer gesendet, nie dein Foto.";
-"profile.independent" = "Kartenwert ist unabhängig und nicht mit Kartenherstellern, Cardmarket, eBay oder Kleinanzeigen verbunden. Alle Namen gehören ihren Inhabern.";
+"profile.independent" = "Valtago ist unabhängig und nicht mit Kartenherstellern, Cardmarket, eBay oder Kleinanzeigen verbunden. Alle Namen gehören ihren Inhabern.";
 
 /* Runde 1 nach Soll-Konzept */
 "tier.valuable" = "Wertvoll";
@@ -351,7 +351,7 @@
 /* Leitbild-Bau 14.12.2026: Menü, Start, Ergebnis, Auswahl, Sammlung, Profil, Münzen */
 "tab.start" = "Start";
 "tab.scan" = "Bestimmen";
-"start.title" = "Kartenwert";
+"start.title" = "Valtago";
 "start.value" = "Deine Sammlung ist etwa wert";
 "start.empty" = "Fotografiere eine Karte oder Münze. Du siehst sofort, was sie ist und was sie wert ist.";
 "start.identify" = "Bestimmen";

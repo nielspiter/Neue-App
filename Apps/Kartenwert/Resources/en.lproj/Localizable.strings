@@ -183,7 +183,7 @@
 "profile.redo" = "Answer the questions again";
 "profile.sources" = "Where prices come from";
 "profile.sources.body" = "Recognition, condition and estimate are done by an AI from your photo. The photo is sent for this, not stored by us and not used for training; the AI service may keep requests briefly. For cards from big games the app fetches market prices from freely available card databases (Scryfall, TCGdex, YGOPRODeck). Only the card name, set and number are sent, never your photo.";
-"profile.independent" = "Kartenwert is independent and not affiliated with card publishers, Cardmarket, eBay or Kleinanzeigen. All names belong to their owners.";
+"profile.independent" = "Valtago is independent and not affiliated with card publishers, Cardmarket, eBay or Kleinanzeigen. All names belong to their owners.";
 
 /* Runde 1 nach Soll-Konzept */
 "tier.valuable" = "Valuable";
@@ -351,7 +351,7 @@
 /* Design build 14 Dec 2026: menu, home, result, choice, collection, profile, coins */
 "tab.start" = "Home";
 "tab.scan" = "Identify";
-"start.title" = "Kartenwert";
+"start.title" = "Valtago";
 "start.value" = "Your collection is worth about";
 "start.empty" = "Take a photo of a card or coin. You see right away what it is and what it is worth.";
 "start.identify" = "Identify";

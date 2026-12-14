@@ -183,7 +183,7 @@
 "profile.redo" = "Répondre à nouveau aux questions";
 "profile.sources" = "D’où viennent les prix";
 "profile.sources.body" = "La reconnaissance, l’état et l’estimation sont réalisés par une IA à partir de ta photo. Pour cela, la photo est envoyée, mais nous ne la stockons pas et elle ne sert pas à l’entraînement ; le service d’IA peut conserver brièvement les requêtes. Pour les cartes des grands jeux, l’app récupère les prix du marché dans des bases de données de cartes librement accessibles (Scryfall, TCGdex, YGOPRODeck). Seuls le nom de la carte, l’extension et le numéro sont envoyés, jamais ta photo.";
-"profile.independent" = "Kartenwert est indépendante et n’est affiliée ni aux éditeurs de cartes, ni à Cardmarket, eBay ou Kleinanzeigen. Tous les noms appartiennent à leurs propriétaires.";
+"profile.independent" = "Valtago est indépendante et n’est affiliée ni aux éditeurs de cartes, ni à Cardmarket, eBay ou Kleinanzeigen. Tous les noms appartiennent à leurs propriétaires.";
 
 /* Runde 1 nach Soll-Konzept */
 "tier.valuable" = "Précieuse";
@@ -351,7 +351,7 @@
 /* Design build 14 Dec 2026: menu, home, result, choice, collection, profile, coins */
 "tab.start" = "Accueil";
 "tab.scan" = "Identifier";
-"start.title" = "Kartenwert";
+"start.title" = "Valtago";
 "start.value" = "Ta collection vaut environ";
 "start.empty" = "Prends en photo une carte ou une pièce. Tu vois tout de suite ce que c’est et ce que ça vaut.";
 "start.identify" = "Identifier";

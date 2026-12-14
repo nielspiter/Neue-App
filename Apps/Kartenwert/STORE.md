@@ -1,5 +1,7 @@
 # Kartenwert: Store-Paket (Entwurf, Stand 14.12.2026)
 
+> **Neuer Name ab 14.12.2026: Valtago** (Claude + Astra, `marke/ergebnis.md`). Im Fließtext unten „Kartenwert“ als „Valtago“ lesen; Namenszeilen FR–PL beim nächsten Durchgang nachziehen.
+
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
 Grundlage: App-Stand auf `claude/kartenwert-leitbild` (Bau nach Platz 1 vom 14.12.2026, Sprachauswahl mit 8 Sprachen),
 `Apps/Kartenwert/APP.md` (Datenblatt), `UEBERGABE.md` („Gebaut“, „Neu“), `LEITBILD.md`, deutsche Texte der App
@@ -41,7 +43,7 @@ Stichwörter mit Komma ohne Leerzeichen danach). Die Zahl in Klammern ist die Ze
 
 ## Deutsch
 
-**Name, Vorschlag (27):** Kartenwert: Karten & Münzen
+**Name, Vorschlag (25):** Valtago: Karten & Münzen
 
 **Untertitel (30):** Sammelkarten per Foto bewerten
 
@@ -53,7 +55,7 @@ Kartenwert sagt dir, welche Sammelkarte oder Münze du in der Hand hast, in welc
 
 SO GEHT'S
 • Oben Karte oder Münze wählen und fotografieren. Bis zu vier Fotos: Vorderseite, Rückseite, Nahaufnahme der Ecken oder des Prägezeichens.
-• Kartenwert nennt Name, Set, Nummer, Seltenheit, Variante (zum Beispiel Holo oder 1. Edition) und Sprache.
+• Valtago nennt Name, Set, Nummer, Seltenheit, Variante (zum Beispiel Holo oder 1. Edition) und Sprache.
 • Ist die Ausgabe nicht sicher erkannt, fragt die App nach: „Welche Ausgabe ist es?“ Einen Wert siehst du erst, wenn du gewählt hast.
 • Ein Satz ganz oben sagt dir sofort, woran du bist: wertvoll, ein paar Euro oder Kleinkram.
 
@@ -98,7 +100,7 @@ PREMIUM
 
 ## English (UK)
 
-**Name, proposal (29):** Kartenwert: Card & Coin Value
+**Name, proposal (26):** Valtago: Card & Coin Value
 
 **Subtitle (28):** Value trading cards by photo
 

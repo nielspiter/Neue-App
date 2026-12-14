@@ -29,7 +29,7 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Kartenwert
+        CFBundleDisplayName: Valtago
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
@@ -44,7 +44,7 @@ targets:
           - EncodeSans-Bold.ttf
           - EncodeSansCondensed-Bold.ttf
           - EncodeSansCondensed-ExtraBold.ttf
-        NSCameraUsageDescription: "Kartenwert fotografiert deine Sammelkarte, um sie zu erkennen und Zustand und Wert zu schätzen."
+        NSCameraUsageDescription: "Valtago fotografiert deine Sammelkarte, um sie zu erkennen und Zustand und Wert zu schätzen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

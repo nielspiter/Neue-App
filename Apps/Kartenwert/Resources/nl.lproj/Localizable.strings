@@ -183,7 +183,7 @@
 "profile.redo" = "Vragen opnieuw beantwoorden";
 "profile.sources" = "Waar de prijzen vandaan komen";
 "profile.sources.body" = "Herkenning, staat en schatting doet een AI op basis van je foto. Daarvoor wordt de foto verstuurd, niet door ons bewaard en niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Voor kaarten uit grote spellen haalt de app marktprijzen uit vrij toegankelijke kaartdatabases (Scryfall, TCGdex, YGOPRODeck). Alleen de kaartnaam, de set en het nummer worden verstuurd, nooit je foto.";
-"profile.independent" = "Kartenwert is onafhankelijk en niet verbonden aan kaartuitgevers, Cardmarket, eBay of Kleinanzeigen. Alle namen zijn van hun eigenaren.";
+"profile.independent" = "Valtago is onafhankelijk en niet verbonden aan kaartuitgevers, Cardmarket, eBay of Kleinanzeigen. Alle namen zijn van hun eigenaren.";
 
 /* Runde 1 nach Soll-Konzept */
 "tier.valuable" = "Waardevol";
@@ -351,7 +351,7 @@
 /* Design build 14 Dec 2026: menu, home, result, choice, collection, profile, coins */
 "tab.start" = "Start";
 "tab.scan" = "Herkennen";
-"start.title" = "Kartenwert";
+"start.title" = "Valtago";
 "start.value" = "Je collectie is ongeveer waard";
 "start.empty" = "Maak een foto van een kaart of munt. Je ziet meteen wat het is en wat het waard is.";
 "start.identify" = "Herkennen";

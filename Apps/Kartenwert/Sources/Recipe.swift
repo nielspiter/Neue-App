@@ -43,7 +43,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Kartenwert",
+        displayName: "Valtago",
         theme: theme,
         freeScans: 5,
         subscriptions: SubscriptionConfig(

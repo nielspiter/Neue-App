@@ -183,7 +183,7 @@
 "profile.redo" = "Odpowiedz ponownie na pytania";
 "profile.sources" = "Skąd pochodzą ceny";
 "profile.sources.body" = "Rozpoznanie, stan i szacunek wykonuje AI na podstawie twojego zdjęcia. W tym celu zdjęcie jest wysyłane, nie jest przez nas przechowywane ani używane do trenowania; usługa AI może krótko przechowywać zapytania. Dla kart z dużych gier aplikacja pobiera ceny rynkowe z ogólnodostępnych baz danych kart (Scryfall, TCGdex, YGOPRODeck). Wysyłane są tylko nazwa karty, dodatek i numer, nigdy twoje zdjęcie.";
-"profile.independent" = "Kartenwert jest niezależny i niepowiązany z wydawcami kart, Cardmarket, eBay ani Kleinanzeigen. Wszystkie nazwy należą do ich właścicieli.";
+"profile.independent" = "Valtago jest niezależny i niepowiązany z wydawcami kart, Cardmarket, eBay ani Kleinanzeigen. Wszystkie nazwy należą do ich właścicieli.";
 
 /* Runde 1 nach Soll-Konzept */
 "tier.valuable" = "Cenna";
@@ -351,7 +351,7 @@
 /* Design build 14 Dec 2026: menu, home, result, choice, collection, profile, coins */
 "tab.start" = "Start";
 "tab.scan" = "Rozpoznaj";
-"start.title" = "Kartenwert";
+"start.title" = "Valtago";
 "start.value" = "Twoja kolekcja jest warta ok.";
 "start.empty" = "Zrób zdjęcie karty lub monety. Od razu zobaczysz, co to jest i ile jest warte.";
 "start.identify" = "Rozpoznaj";

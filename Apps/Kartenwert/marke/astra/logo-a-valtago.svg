@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024"
+     height="1024"
+     viewBox="0 0 1024 1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Valtago – Wertetikett</title>
+  <desc id="desc">
+    Rotes Wertetikett mit weißer Sammelkarte
+    und schwarzer Münze mit weißem V.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#E6E9ED"/>
+
+  <!-- Eigenständige Silhouette des Wertetiketts -->
+  <path fill="#C8102E"
+        d="M152 184
+           H562
+           Q598 184 624 210
+           L924 460
+           Q980 512 924 564
+           L624 814
+           Q598 840 562 840
+           H152
+           Q80 840 80 768
+           V256
+           Q80 184 152 184
+           Z"/>
+
+  <!-- Loch des Etiketts -->
+  <circle cx="786" cy="512" r="52" fill="#E6E9ED"/>
+
+  <!-- Sammelkarte -->
+  <rect x="180" y="288"
+        width="300" height="448"
+        rx="30" fill="#FFFFFF"/>
+
+  <!-- Breite Trennkante zwischen Karte und Münze -->
+  <circle cx="505" cy="574" r="190" fill="#C8102E"/>
+
+  <!-- Münze -->
+  <circle cx="505" cy="574" r="154" fill="#111317"/>
+
+  <!-- Geometrisches V-Monogramm -->
+  <path fill="#FFFFFF"
+        d="M409 500
+           H475
+           L505 590
+           L535 500
+           H601
+           L539 650
+           H471
+           Z"/>
+</svg>
