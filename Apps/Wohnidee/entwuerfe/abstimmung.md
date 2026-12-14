@@ -24,3 +24,16 @@ Claude-Unter-Agent ohne Vorwissen (`astra/blind_claude.md`), Platz 1 je Bildschi
 | Profil | D | 4,25 | eigene V2 |
 
 Astras Bewertung derselben Kandidaten: eingereiht als `frage-design-wohnidee-alle-1…4`. Gebaut wird erst nach beiden Urteilen (Mittelwert, SOLL.md 18:35 Nr. 3); bis dahin gilt der Stand von Runde 1/2.
+
+## Nachprüfung mit 15 Videos (SOLL.md 23:40 Nr. 2, 14.12. abends, Quelle `docs/leitbild/videos/Wohnidee/ZUSAMMENFASSUNG.md` auf cznay1)
+| Punkt aus den Videos | Urteil für Wohnidee |
+|---|---|
+| Geführter 4-Schritte-Assistent (Empfehlung 1) | **bestätigt anders mit 15 Videos**: wir bleiben bei einem Bildschirm für Stil + Budget (Kriterium A, von Claude, Zweitbewerter und Astra auf Platz 1) |
+| Architektur verzerrt, Möbel nicht kaufbar (Beschwerden) | **bestätigt** unseren Kern: kein Fantasiebild, sondern Plan am echten Raum („was bleibt“) mit Preisspannen |
+| Stilkopie aus Inspirationsfoto (Empfehlung 3) | **neu aufnehmen**: zweites Foto als Stil-Vorlage (Kern erlaubt bis 4 Fotos); Proxy-Rezept `interior` erweitern; Aufgabe angelegt |
+| Farbpalette mit Farbcodes exportieren (Empfehlung 8) | **neu aufnehmen**: Farbkarte im Ergebnis teilen/kopieren mit Farbcodes |
+| Bewertungs-Abfrage direkt beim ersten Ergebnis stört (Video 8) | **prüfen**: Zeitpunkt der Bewertungsbitte (Kern `reviewPrompt`) erst nach erledigtem Schritt, nicht beim ersten Vorschlag |
+| 24-Stunden-Pass (Empfehlung 9) | nur Vorschlag (Geld → Inhaber); Preise bleiben wie APP.md |
+| Datenschutz zeigt kein Video (Lücke) | **bestätigt** Datenblatt „Was wird übertragen?“ als Unterschied |
+| Pinsel-Korrektur, Tag/Nacht-Licht, Warte-Spiel | entfällt in Fassung 1 (kein Bild-Ausgang); für Fassung 2 vormerken |
+Menüleiste, Start und Fahrplan: Ergebnis der gemeinsamen Astra-Wahl abwarten (frage-design-wohnidee-alle-1…4).
