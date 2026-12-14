@@ -1,4 +1,7 @@
-# Übergabe Fangbuch (Bau-Chat, Zugang 1) · Stand 14.12.2026
+# Übergabe Fangbuch (Bau-Chat) · Stand 14.12.2026
+
+Zuständig seit 14.12.2026: **Konto 2** (Chat „1 App-Programmierung › Fangbuch (Konto 2)“), übernommen von Konto 1
+(Anweisung des Inhabers 14.12. 01:50, `koordination/SOLL.md` auf cznay1). Konto 1 hatte kein „ÜBERGEBEN“ gemeldet.
 
 Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-thread-cznay1`). Arbeitszweig `claude/fangbuch-leitbild`,
 abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[skip ci]`; ein Prüflauf erst für die fertige Testversion.
@@ -15,9 +18,25 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
   - `LogView`/`RecordsView` mit `embedded`, geöffnet aus „Ich“ (`ProfileScreen`, Navigationspfad). Bildschirmfoto-Kennungen
     `log|records|profile` → „Ich“ (`ScreenshotSupport.tabID`, `startLink`); neue Bilder `3-gewaesser`, `3-beisszeit`.
 
+- 14.12. (Konto 2) Aussehen nach Platz 1 gebaut, offline geprüft (kernimport 0, check_strings OK, quellwaechter wie bisher 2 bekannte
+  Treffer), **nicht kompiliert, kein Prüflauf**:
+  - Start-A1 (`WaterView`): Datum, Knopf „Fang eintragen“ ganz oben (+ „ohne Foto“ und Gratis-Zähler), Am-Wasser-Zeile mit „Ändern“
+    (Gewässer + Köder), Karte „Schonzeit heute · <Land>“ aus der geprüften Tabelle (`SeasonToday`, getestet; führt zum Kalender),
+    letzte Fänge mit Ampel-Wort (`CatchRow(showsDecision:)`), darunter heutige Bilanz, Saisonziele, Tipp.
+  - Fang-B2 (`CatchResultView`): Urteil oben, dann „1 · Art“, „2 · Länge“ (Messbrett + Selbst messen), „3 · Eintrag“; Foto flacher.
+  - Fangbuch-A1 (`LogView`): Suche (`CatchInsights.search`, getestet), Filterreihe „Alle 41 · Hecht 9 …“ statt Menü,
+    Tageszeile „Sonntag, 13. Dezember · Ammersee“. Tage ohne Fang fehlen (die App speichert keine Angeltage ohne Fang).
+  - Statistik-B1 (`RecordsView`, Titel „Statistik“): drei Zahlen oben, Rekorde je Art mit Längenbalken (Schätzungen blass),
+    Köder, Beißzeit mit Monaten.
+  - Profil-A1 (`ProfileScreen`): Kopf „Dein Fangbuch · 41 Fänge · 9 Arten · seit Mai 2026“ (getestet), Gruppen Regeln (Region,
+    Kalender, Erinnerung, Vereinsregeln), Fangbuch (Fangbuch, Statistik, Fangliste teilen, Abzeichen x von y), dann Zielfische,
+    Köder und der Konto-Block des Kerns (`appSectionFirst: true`).
+  - Leiste-A1 nicht umgesetzt: die Leiste kommt aus dem Kern (`.dock`); Goldrand am Plus hieße Kern ändern (für App-Zweige verboten).
+- Projektseite (`koordination/PROJEKTSEITEN.md`): Konto 2 kann die Datenablage von Konto 1 nicht lesen („no such artifact or no
+  access“). Antworten des Inhabers zum Fangbuch daher nur über die Meldungsdatei bzw. die Steuerung von Konto 1.
+
 ## Offen (nächste Schritte, in dieser Reihenfolge)
-1. Aussehen nach Platz 1 je Bildschirm (`entwuerfe/README.md`): Start-A1 (Knopf oben, Am-Wasser-Zeile, Schonzeit-Hinweis, letzte Fänge),
-   Fang-B2 (Urteil ganz oben), Leiste-A1, Fangbuch-A1, Statistik-B1, Profil-A1. Sobald die Wahl des Inhabers kommt, danach richten.
-2. „Ich“: Kopf mit Fänge · Arten (Profil-A1), Gruppen Regeln/Fangbuch/Konto.
-3. Danach ein Prüflauf (Ja der Steuerung für die Testversion), Bildschirmfotos prüfen, Testversion.
-4. Leitbild-Lücken am echten iPhone schließen (Menünamen, deutsche Preise).
+1. Wahl des Inhabers je Bildschirm abwarten (Auswahlseite oben); bei anderer Wahl danach richten.
+2. Ein Prüflauf für die Testversion (Ja des Inhabers/der Steuerung nötig, Regel 10.12.), Bildschirmfotos prüfen (Kennungen
+   unverändert: `-startTab today|waters|bite|log|records|profile`), Kompilierfehler beheben, Testversion.
+3. Leitbild-Lücken am echten iPhone schließen (Menünamen, deutsche Preise).
