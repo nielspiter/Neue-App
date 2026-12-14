@@ -41,7 +41,7 @@
 "row.validUntil" = "valido fino al %@";
 "row.dueOn" = "scade il %@";
 "invoices.search" = "Cerca cliente o numero";
-"invoices.open" = "Ancora aperte";
+"invoices.open" = "Da incassare";
 "invoices.overdue" = "Scadute";
 "invoices.empty.title" = "Ancora nessuna fattura";
 "invoices.empty.message" = "Crea la tua prima fattura, anche come fattura elettronica se vuoi.";
@@ -56,7 +56,7 @@
 "offer.convert.footer" = "La fattura riprende cliente e voci. Il preventivo viene poi considerato accettato.";
 "offer.partial30" = "Acconto del 30 %";
 "offer.decision" = "Risposta del cliente";
-"partial.line" = "Pagamento parziale %@ %% sul preventivo %@";
+"partial.line" = "Acconto del %@ %% sul preventivo %@";
 "editor.customer" = "Cliente";
 "editor.customer.choose" = "Scegli o aggiungi un cliente";
 "editor.customer.edit" = "Modifica indirizzo";
@@ -73,7 +73,7 @@
 "editor.discount.value" = "Sconto su tutto: %d %%";
 "editor.totals" = "Totale";
 "editor.note" = "Nota sul documento";
-"editor.note.placeholder" = "ad es. Grazie per il tuo ordine";
+"editor.note.placeholder" = "ad es. Grazie per l’incarico";
 "editor.preview" = "Anteprima";
 "editor.toSend" = "Continua per inviare";
 "editor.duplicate" = "Duplica";
@@ -81,7 +81,7 @@
 "editor.delete.confirm" = "Eliminare questo documento?";
 "editor.more" = "Altre azioni";
 "item.add" = "Voce";
-"item.fromArticles" = "Salvate";
+"item.fromArticles" = "Articoli";
 "item.fromPhoto" = "Da foto";
 "item.accept" = "Accetta";
 "item.acceptAll" = "Accetta tutti i suggerimenti";
@@ -99,7 +99,7 @@
 "item.netPreview" = "Netto di questa voce: %@";
 "item.invalid" = "Inserisci quantità e prezzo come numeri, ad es. 2,5 e 65,00.";
 "item.remember" = "Salva come articolo";
-"item.new" = "Nuovo articolo";
+"item.new" = "Nuova voce";
 "tax.percent" = "%@ %%";
 "tax.zero" = "0 % (ad es. pannelli solari)";
 "tax.exempt19" = "esente (piccola impresa)";
@@ -108,7 +108,7 @@
 "unit.HUR" = "h";
 "unit.MTK" = "m²";
 "unit.MTR" = "m";
-"unit.LS" = "forfait";
+"unit.LS" = "a corpo";
 "unit.MTQ" = "m³";
 "unit.KGM" = "kg";
 "sum.net" = "Netto";
@@ -118,7 +118,7 @@
 "sum.gross" = "Totale fattura";
 "sum.offerTotal" = "Totale preventivo";
 "sum.paid" = "Già pagato";
-"sum.due" = "Importo dovuto";
+"sum.due" = "Importo residuo";
 "sum.smallBusiness" = "Piccola impresa: senza IVA.";
 "sum.reverseCharge" = "Per le voci secondo il § 13b l’imposta è dovuta dal cliente. Aggiungi una nota in merito.";
 "note.smallBusiness" = "Nessuna IVA addebitata ai sensi del § 19 UStG (piccola impresa, legge tedesca sull’IVA).";
@@ -142,7 +142,7 @@
 "customers.empty.message" = "I clienti compaiono qui automaticamente quando crei un preventivo o una fattura.";
 "customers.none" = "Nessun cliente trovato";
 "customers.docs" = "%d documenti";
-"customers.open" = "aperti";
+"customers.open" = "da incassare";
 "party.name" = "Nome o azienda";
 "party.contact" = "Persona di contatto (facoltativa)";
 "party.street" = "Via e numero";
@@ -172,7 +172,7 @@
 "bank.name" = "Banca (facoltativa)";
 "bank.footer" = "Mostrato sulla fattura perché i clienti possano pagare. La fattura elettronica richiede l’IBAN.";
 "overview.title" = "Panoramica";
-"overview.open" = "Ancora aperto";
+"overview.open" = "Da incassare";
 "overview.overdue" = "Di cui scaduto";
 "overview.paidYear" = "Incassato quest’anno";
 "overview.footer" = "Solo a scopo informativo, non è contabilità.";
@@ -192,7 +192,7 @@
 "send.share.pdf" = "Condividi PDF";
 "send.markSent" = "Segna come inviata";
 "send.sentOn" = "Inviata il %@";
-"send.footer" = "Condividi via e-mail o messaggio, oppure salva in File. Poi segna come inviata per tenere traccia della scadenza.";
+"send.footer" = "Condividi via e-mail o messaggio, oppure salva in File. Poi segna come inviata per tenere traccia di scadenza e solleciti.";
 "check.sellerName" = "Il tuo nome o la ragione sociale";
 "check.sellerName.fix" = "Aggiungilo in Altro › Azienda e contatto";
 "check.sellerAddress" = "Il tuo indirizzo completo";
@@ -234,7 +234,7 @@
 "pdf.col.price" = "Prezzo €";
 "pdf.col.tax" = "IVA";
 "pdf.col.net" = "Netto €";
-"pdf.payTo" = "Si prega di versare %@ sul conto %@ indicando %@.";
+"pdf.payTo" = "Si prega di versare %@ sul conto %@ indicando la causale %@.";
 "pdf.taxNumber" = "Codice fiscale";
 "pdf.vatID" = "Partita IVA";
 "pdf.title.offer" = "Preventivo";
@@ -284,7 +284,7 @@
 "plan.step.3" = "Verifica e invia";
 "plan.step.3.sub" = "La lista di controllo mostra cosa manca; condividi PDF e XRechnung";
 "plan.einvoice" = "Per i clienti aziendali Handfest crea la fattura elettronica come XRechnung.";
-"plan.start" = "Si parte";
+"plan.start" = "Iniziamo";
 "q.welcome.title" = "Preventivi e fatture in pochi minuti";
 "q.welcome.sub" = "Per artigiani e piccole imprese";
 "q.welcome.b1" = "Crea un preventivo e trasformalo in fattura con un tocco";
@@ -305,7 +305,7 @@
 "q.small.no.sub" = "Fatture con IVA al 19 % o al 7 %";
 "q.small.yes" = "Sì";
 "q.small.yes.sub" = "Fatture senza IVA, con una nota";
-"q.small.unsure" = "Non so";
+"q.small.unsure" = "Non lo so";
 "q.small.unsure.sub" = "Si può impostare dopo in Altro; chiedi al tuo commercialista";
 "q.clients.title" = "Per chi lavori?";
 "q.clients.sub" = "Aziende ed enti pubblici si aspettano fatture elettroniche";
@@ -380,25 +380,25 @@
 "quote.add" = "Aggiungi un preventivo";
 "quote.company" = "Azienda (facoltativa)";
 "quote.amount" = "Prezzo totale in euro";
-"quote.hint" = "Meglio inserire il prezzo totale, con chiamata, materiali e IVA.";
+"quote.hint" = "Meglio inserire il prezzo totale, con diritto di chiamata, materiali e IVA.";
 "quote.unnamed" = "Preventivo";
 "quote.best" = "Migliore";
 "quote.delete" = "Elimina";
 "quote.fair" = "Nella fascia abituale";
 "quote.fair.d" = "Il prezzo corrisponde alla stima.";
 "quote.high" = "Leggermente sopra la fascia abituale";
-"quote.high.d" = "Chiedi a cosa serve la differenza, ad es. intervento urgente o ricambi migliori.";
+"quote.high.d" = "Chiedi a cosa è dovuto il sovrapprezzo, ad es. intervento urgente o ricambi migliori.";
 "quote.tooHigh" = "Ben sopra la fascia abituale";
 "quote.tooHigh.d" = "Possibili motivi: intervento urgente, difficile accesso, danni nascosti o più lavoro di quanto mostri la foto. Chiedi e richiedi un secondo preventivo.";
-"quote.suspiciouslyLow" = "Sospettosamente economico";
-"quote.suspiciouslyLow.d" = "Chiedi se chiamata e materiali sono inclusi.";
+"quote.suspiciouslyLow" = "Prezzo sospettosamente basso";
+"quote.suspiciouslyLow.d" = "Chiedi se diritto di chiamata e materiali sono inclusi.";
 "approx" = "circa %@";
 "approx.short" = "circa";
 "quote.item.callout" = "Diritto di chiamata";
 "quote.item.labour" = "Manodopera";
 "quote.item.material" = "Materiale";
 "quote.item.vat" = "IVA";
-"quote.missing" = "Non nel preventivo: %@. Chiedi se verrà aggiunto.";
+"quote.missing" = "Non incluso nel preventivo: %@. Chiedi se verrà aggiunto.";
 "quote.neutral" = "Handfest non ti indirizza ad aziende e non guadagna nulla dagli artigiani. L’intervallo è una stima basata sulla tua foto.";
 "quote.items.title" = "Cosa c’è nel preventivo?";
 "quote.items.footer" = "Spunta ciò che il preventivo elenca esplicitamente. Vedrai così cosa manca.";
@@ -408,7 +408,7 @@
 "quote.read.footer" = "Handfest legge l’importo, l’azienda e ogni riga, e spiega ciascuna in una frase. Fino a quattro pagine. Non conserviamo le immagini né le usiamo per l’addestramento; il servizio di IA può conservare brevemente le richieste.";
 "quote.read.working" = "Lettura del preventivo …";
 "quote.read.lines" = "%d righe spiegate";
-"quote.read.missing" = "Mancante nel preventivo";
+"quote.read.missing" = "Manca nel preventivo";
 "quote.read.unreadable" = "Impossibile aprire il file. Prova con una foto della pagina.";
 "quote.read.consent" = "Accetta prima l’analisi con IA (alla tua prima foto di un danno o nel tuo profilo).";
 "quote.read.notQuote" = "Non sembra un preventivo né una fattura.";

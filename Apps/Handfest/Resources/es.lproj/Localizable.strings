@@ -26,11 +26,11 @@
 "kind.finalInvoice" = "Factura final";
 "filter.title" = "Mostrar";
 "filter.all" = "Todas";
-"filter.open" = "Abiertas";
+"filter.open" = "Pendientes";
 "filter.overdue" = "Vencidas";
 "filter.paid" = "Pagadas";
 "ofilter.all" = "Todos";
-"ofilter.open" = "Abiertos";
+"ofilter.open" = "Pendientes";
 "ofilter.accepted" = "Aceptados";
 "ofilter.declined" = "Rechazados";
 "doc.noCustomer" = "Aún sin cliente";
@@ -41,7 +41,7 @@
 "row.validUntil" = "válido hasta el %@";
 "row.dueOn" = "vence el %@";
 "invoices.search" = "Buscar cliente o número";
-"invoices.open" = "Aún abiertas";
+"invoices.open" = "Pendientes";
 "invoices.overdue" = "Vencidas";
 "invoices.empty.title" = "Aún no hay facturas";
 "invoices.empty.message" = "Crea tu primera factura, como factura electrónica si quieres.";
@@ -56,7 +56,7 @@
 "offer.convert.footer" = "La factura toma el cliente y las partidas. El presupuesto pasa a contar como aceptado.";
 "offer.partial30" = "Anticipo del 30 %";
 "offer.decision" = "Respuesta del cliente";
-"partial.line" = "Pago parcial %@ %% del presupuesto %@";
+"partial.line" = "Anticipo del %@ %% sobre el presupuesto %@";
 "editor.customer" = "Cliente";
 "editor.customer.choose" = "Elegir o añadir cliente";
 "editor.customer.edit" = "Editar dirección";
@@ -73,15 +73,15 @@
 "editor.discount.value" = "Descuento sobre todo: %d %%";
 "editor.totals" = "Total";
 "editor.note" = "Nota en el documento";
-"editor.note.placeholder" = "p. ej. Gracias por tu pedido";
+"editor.note.placeholder" = "p. ej. Gracias por su encargo";
 "editor.preview" = "Vista previa";
-"editor.toSend" = "Continuar para enviar";
+"editor.toSend" = "Continuar al envío";
 "editor.duplicate" = "Duplicar";
 "editor.delete" = "Eliminar";
 "editor.delete.confirm" = "¿Eliminar este documento?";
 "editor.more" = "Más acciones";
 "item.add" = "Partida";
-"item.fromArticles" = "Guardadas";
+"item.fromArticles" = "Artículos";
 "item.fromPhoto" = "Desde foto";
 "item.accept" = "Aceptar";
 "item.acceptAll" = "Aceptar todas las sugerencias";
@@ -99,7 +99,7 @@
 "item.netPreview" = "Neto de esta partida: %@";
 "item.invalid" = "Introduce la cantidad y el precio como números, p. ej. 2,5 y 65,00.";
 "item.remember" = "Guardar como artículo";
-"item.new" = "Artículo nuevo";
+"item.new" = "Partida nueva";
 "tax.percent" = "%@ %%";
 "tax.zero" = "0 % (p. ej. paneles solares)";
 "tax.exempt19" = "exento (pequeña empresa)";
@@ -108,7 +108,7 @@
 "unit.HUR" = "h";
 "unit.MTK" = "m²";
 "unit.MTR" = "m";
-"unit.LS" = "a tanto alzado";
+"unit.LS" = "global";
 "unit.MTQ" = "m³";
 "unit.KGM" = "kg";
 "sum.net" = "Neto";
@@ -120,7 +120,7 @@
 "sum.paid" = "Ya pagado";
 "sum.due" = "Importe pendiente";
 "sum.smallBusiness" = "Pequeña empresa: sin IVA.";
-"sum.reverseCharge" = "En las partidas según § 13b, el impuesto lo debe el cliente. Añade una nota que lo indique.";
+"sum.reverseCharge" = "En las partidas con inversión del sujeto pasivo (§ 13b), el impuesto lo debe el cliente. Añade una nota que lo indique.";
 "note.smallBusiness" = "No se cobra IVA según el § 19 UStG (pequeña empresa, ley alemana del IVA).";
 "pay.title" = "Pagos";
 "pay.add" = "Registrar pago";
@@ -142,7 +142,7 @@
 "customers.empty.message" = "Los clientes aparecen aquí automáticamente cuando creas un presupuesto o una factura.";
 "customers.none" = "No se encontró ningún cliente";
 "customers.docs" = "%d documentos";
-"customers.open" = "abiertos";
+"customers.open" = "pendiente";
 "party.name" = "Nombre o empresa";
 "party.contact" = "Persona de contacto (opcional)";
 "party.street" = "Calle y número";
@@ -172,8 +172,8 @@
 "bank.name" = "Banco (opcional)";
 "bank.footer" = "Se muestra en la factura para que los clientes puedan pagar. La factura electrónica necesita el IBAN.";
 "overview.title" = "Resumen";
-"overview.open" = "Aún abierto";
-"overview.overdue" = "De ello vencido";
+"overview.open" = "Pendiente de cobro";
+"overview.overdue" = "De lo cual, vencido";
 "overview.paidYear" = "Cobrado este año";
 "overview.footer" = "Solo orientativo, no es contabilidad.";
 "overview.invoices" = "Facturas";
@@ -192,7 +192,7 @@
 "send.share.pdf" = "Compartir PDF";
 "send.markSent" = "Marcar como enviada";
 "send.sentOn" = "Enviada el %@";
-"send.footer" = "Comparte por correo o mensaje, o guarda en Archivos. Luego márcala como enviada para controlar el vencimiento.";
+"send.footer" = "Comparte por correo o mensaje, o guarda en Archivos. Luego márcala como enviada para controlar el vencimiento y los recordatorios.";
 "check.sellerName" = "Tu nombre o razón social";
 "check.sellerName.fix" = "Añádelo en Más › Empresa y contacto";
 "check.sellerAddress" = "Tu dirección completa";
@@ -226,7 +226,7 @@
 "pdf.number" = "Número";
 "pdf.date" = "Fecha";
 "pdf.serviceDate" = "Fecha del servicio";
-"pdf.due" = "Pagadero hasta";
+"pdf.due" = "Vencimiento";
 "pdf.validUntil" = "Válido hasta";
 "pdf.reference" = "Su referencia";
 "pdf.col.item" = "Concepto";
@@ -234,7 +234,7 @@
 "pdf.col.price" = "Precio €";
 "pdf.col.tax" = "IVA";
 "pdf.col.net" = "Neto €";
-"pdf.payTo" = "Transfiera %@ a la cuenta %@ indicando %@.";
+"pdf.payTo" = "Le rogamos transfiera %@ a la cuenta %@ indicando el concepto %@.";
 "pdf.taxNumber" = "Número fiscal";
 "pdf.vatID" = "NIF-IVA";
 "pdf.title.offer" = "Presupuesto";
@@ -267,7 +267,7 @@
 "paywall.b.einvoice" = "Factura electrónica XRechnung con lista de control";
 "paywall.b.convert" = "Convierte un presupuesto en factura con un toque";
 "paywall.b.photo" = "Sugerencias de partidas a partir de una foto";
-"paywall.b.payments" = "Seguimiento de facturas abiertas y pagadas";
+"paywall.b.payments" = "Seguimiento de facturas pendientes y pagadas";
 "plan.title" = "Tu negocio";
 "plan.unknown" = "sin indicar";
 "plan.row.trade" = "Oficio";
@@ -365,7 +365,7 @@
 "step.quotes.d" = "Pregunta al menos a dos empresas (%@) e introduce sus precios.";
 "step.compare" = "Revisar los presupuestos";
 "step.compare.d" = "Compara con la estimación y haz las preguntas de abajo.";
-"step.book" = "Reservar una cita";
+"step.book" = "Concertar una cita";
 "step.book.d" = "Pide que confirmen precio y fecha por escrito.";
 "step.finish.pro" = "Revisar el trabajo terminado";
 "step.finish.diy" = "Hecho y revisado";
@@ -387,7 +387,7 @@
 "quote.fair" = "Dentro del rango habitual";
 "quote.fair.d" = "El precio coincide con la estimación.";
 "quote.high" = "Algo por encima del rango habitual";
-"quote.high.d" = "Pregunta por qué es el extra, p. ej. desplazamiento urgente o piezas de mejor calidad.";
+"quote.high.d" = "Pregunta a qué se debe el sobrecoste, p. ej. desplazamiento urgente o piezas de mejor calidad.";
 "quote.tooHigh" = "Muy por encima del rango habitual";
 "quote.tooHigh.d" = "Posibles motivos: desplazamiento urgente, difícil acceso, daños ocultos o más trabajo del que muestra la foto. Pregunta y pide un segundo presupuesto.";
 "quote.suspiciouslyLow" = "Sospechosamente barato";

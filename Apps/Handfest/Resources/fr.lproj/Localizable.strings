@@ -41,7 +41,7 @@
 "row.validUntil" = "valable jusqu’au %@";
 "row.dueOn" = "échéance le %@";
 "invoices.search" = "Rechercher un client ou un numéro";
-"invoices.open" = "Encore ouvertes";
+"invoices.open" = "Non réglées";
 "invoices.overdue" = "En retard";
 "invoices.empty.title" = "Aucune facture pour le moment";
 "invoices.empty.message" = "Rédigez votre première facture – en facture électronique si vous le souhaitez.";
@@ -81,7 +81,7 @@
 "editor.delete.confirm" = "Supprimer ce document ?";
 "editor.more" = "Plus d’actions";
 "item.add" = "Ligne";
-"item.fromArticles" = "Enregistrées";
+"item.fromArticles" = "Articles";
 "item.fromPhoto" = "À partir d’une photo";
 "item.accept" = "Accepter";
 "item.acceptAll" = "Accepter toutes les suggestions";
@@ -99,12 +99,12 @@
 "item.netPreview" = "Montant HT de cette ligne : %@";
 "item.invalid" = "Veuillez saisir la quantité et le prix sous forme de nombres, p. ex. 2,5 et 65,00.";
 "item.remember" = "Enregistrer comme article";
-"item.new" = "Nouvel article";
+"item.new" = "Nouvelle ligne";
 "tax.percent" = "%@ %%";
 "tax.zero" = "0 % (p. ex. panneaux solaires)";
 "tax.exempt19" = "exonéré (petite entreprise)";
 "tax.reverse" = "Autoliquidation (§ 13b)";
-"unit.H87" = "pièces";
+"unit.H87" = "pce";
 "unit.HUR" = "h";
 "unit.MTK" = "m²";
 "unit.MTR" = "m";
@@ -118,9 +118,9 @@
 "sum.gross" = "Total de la facture";
 "sum.offerTotal" = "Total du devis";
 "sum.paid" = "Déjà payé";
-"sum.due" = "Montant dû";
+"sum.due" = "Reste à payer";
 "sum.smallBusiness" = "Petite entreprise : pas de TVA.";
-"sum.reverseCharge" = "Pour les lignes selon § 13b, le client doit la taxe. Ajoutez une remarque en ce sens.";
+"sum.reverseCharge" = "Pour les lignes en autoliquidation (§ 13b), le client est redevable de la TVA. Ajoutez une mention dans la remarque.";
 "note.smallBusiness" = "Aucune TVA n’est facturée selon le § 19 UStG (petite entreprise, loi allemande sur la TVA).";
 "pay.title" = "Paiements";
 "pay.add" = "Enregistrer un paiement";
@@ -142,7 +142,7 @@
 "customers.empty.message" = "Les clients apparaissent ici automatiquement dès que vous rédigez un devis ou une facture.";
 "customers.none" = "Aucun client trouvé";
 "customers.docs" = "%d documents";
-"customers.open" = "ouverts";
+"customers.open" = "non réglé";
 "party.name" = "Nom ou entreprise";
 "party.contact" = "Personne de contact (facultatif)";
 "party.street" = "Rue et numéro";
@@ -172,7 +172,7 @@
 "bank.name" = "Banque (facultatif)";
 "bank.footer" = "Affiché sur la facture pour que les clients puissent payer. La facture électronique requiert l’IBAN.";
 "overview.title" = "Aperçu";
-"overview.open" = "Encore ouvert";
+"overview.open" = "Reste à encaisser";
 "overview.overdue" = "Dont en retard";
 "overview.paidYear" = "Encaissé cette année";
 "overview.footer" = "À titre indicatif uniquement, ce n’est pas de la comptabilité.";
@@ -192,7 +192,7 @@
 "send.share.pdf" = "Partager le PDF";
 "send.markSent" = "Marquer comme envoyée";
 "send.sentOn" = "Envoyée le %@";
-"send.footer" = "Partagez par e-mail ou message, ou enregistrez dans Fichiers. Marquez ensuite comme envoyée pour suivre l’échéance.";
+"send.footer" = "Partagez par e-mail ou message, ou enregistrez dans Fichiers. Marquez ensuite comme envoyée pour suivre l’échéance et les relances.";
 "check.sellerName" = "Votre nom ou raison sociale";
 "check.sellerName.fix" = "À renseigner sous Plus › Entreprise et contact";
 "check.sellerAddress" = "Votre adresse complète";
@@ -226,7 +226,7 @@
 "pdf.number" = "Numéro";
 "pdf.date" = "Date";
 "pdf.serviceDate" = "Date de la prestation";
-"pdf.due" = "À payer avant le";
+"pdf.due" = "À payer au plus tard le";
 "pdf.validUntil" = "Valable jusqu’au";
 "pdf.reference" = "Votre référence";
 "pdf.col.item" = "Désignation";
@@ -234,7 +234,7 @@
 "pdf.col.price" = "Prix €";
 "pdf.col.tax" = "TVA";
 "pdf.col.net" = "HT €";
-"pdf.payTo" = "Merci de virer %@ sur le compte %@ en indiquant %@.";
+"pdf.payTo" = "Merci de virer %@ sur le compte %@ en indiquant la référence %@.";
 "pdf.taxNumber" = "Numéro fiscal";
 "pdf.vatID" = "N° de TVA";
 "pdf.title.offer" = "Devis";
@@ -367,7 +367,7 @@
 "step.compare.d" = "Comparez avec l’estimation et posez les questions ci-dessous.";
 "step.book" = "Prendre rendez-vous";
 "step.book.d" = "Faites confirmer le prix et la date par écrit.";
-"step.finish.pro" = "Contrôler le travail terminé";
+"step.finish.pro" = "Réceptionner les travaux";
 "step.finish.diy" = "Terminé et vérifié";
 "step.finish.d" = "Revérifiez l’endroit après un jour et saisissez le coût.";
 "step.shop" = "Acheter les matériaux";
@@ -390,7 +390,7 @@
 "quote.high.d" = "Demandez à quoi correspond le surcoût, p. ex. déplacement en urgence ou pièces de meilleure qualité.";
 "quote.tooHigh" = "Bien au-dessus de la fourchette habituelle";
 "quote.tooHigh.d" = "Raisons possibles : déplacement en urgence, accès difficile, dégâts cachés ou plus de travail que sur la photo. Posez la question et demandez un deuxième devis.";
-"quote.suspiciouslyLow" = "Suspect de bon marché";
+"quote.suspiciouslyLow" = "Prix étonnamment bas";
 "quote.suspiciouslyLow.d" = "Demandez si le déplacement et les matériaux sont inclus.";
 "approx" = "environ %@";
 "approx.short" = "environ";
