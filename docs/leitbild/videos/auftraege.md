@@ -446,6 +446,15 @@ Chat „1 App-Programmierung › VPN“ (Konto 2, Zweig `claude/vpn-leitbild`). 
 (Startseite, Schnell verbinden, Länderblatt, Auto-Verbinden/vertraute WLANs, Bezahlseite, Anmeldung), (2) „FRITZ!Box WireGuard iPhone einrichten“ (deutsch),
 (3) „FRITZ!Box VPN IPSec iPhone“ (deutsch). Je Video: Menüleiste, Startseite, Zahl der Tipps je Kernaufgabe, Einrichtungsschritte, Stolpersteine.
 Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Heimtunnel/`.
+Nachtrag 14.12.2026 21:55 Wien (Konto 2, Chat „1 App-Programmierung › VPN (Teil 2)“, Variante C, LEITBILD_VERFAHREN Dauerregel): Stand 53 Videos
+(11 FRITZ!Box/WireGuard, 18 NordVPN, 9 ExpressVPN, 15 Surfshark). Ziel 75 = **45 NordVPN** (Nr. 1, noch **27** neu, nur iPhone/iOS, 2025/2026: Einstieg/Anmeldung,
+Bezahlseite mit Preisen und Probezeit, Auto-Verbinden + vertraute WLANs, Kill Switch, Meshnet/Geräte im eigenen Netz, Pause-Knopf mit Zeitwahl, Benachrichtigungen,
+Widget/Kurzbefehle, Fehlerfall „Verbindung scheitert“, Einstellungen vollständig) + **15 Proton VPN** (Nr. 2, alle neu: Gratis-Stufe, Start, Profile, Secure Core,
+NetShield, Auto-Verbinden, Bezahlseite) + **15 WireGuard/Router-Heimtunnel** (Nr. 3; Surfshark gilt mit 15 als erfüllt): WireGuard-App iOS On-Demand und SSID-Regeln,
+FRITZ!Box 7530/7590/5590 WireGuard **mit FRITZ!OS 8**, Speedport/Telekom, UniFi Teleport/WiFiman, Tailscale iPhone (Heimnetz unterwegs, Exit-Node), Synology/QNAP VPN Server iPhone.
+Links selbst suchen (Suchwörter: „NordVPN iPhone tutorial 2026“, „NordVPN iOS auto connect trusted wifi“, „NordVPN meshnet iphone“, „NordVPN pause vpn iphone“,
+„Proton VPN iPhone tutorial“, „Proton VPN free iOS review“, „WireGuard iPhone on demand ssid“, „FRITZ!OS 8 WireGuard iPhone“, „Tailscale iPhone exit node home“,
+„UniFi Teleport iPhone“). Bereits ausgewertete nicht doppelt. Danach BILDSCHIRME.md und ZUSAMMENFASSUNG.md fortschreiben (Zählstand 30/45/75 vermerken, der App-Chat bessert nach).
 
 Chat „1 App-Programmierung › Börse“ (Konto 2, Zweig `claude/boerse-leitbild`, App Depotlupe). Videos (Liste in Apps/Boerse/LEITBILD.md Abschnitt 8):
 (1) https://www.youtube.com/watch?v=DotWV538Ki4 TradingView App 2026, (2) https://www.youtube.com/watch?v=trhLVzKyJ7g getquin Anfänger,
