@@ -5,7 +5,7 @@
   "zustaendig": "Konto 2",
   "leitbild": "Cleanup: Speicher-Reiniger (Codeway)",
   "kurz": "Lichtung (Arbeitsname): ehrlicher Foto-Aufräumer auf dem iPhone – abgelaufene Screenshots, bestes Bild je Serie mit Begründung, echte Megabyte, kein Wochenabo.",
-  "aktualisiert": "2026-12-14T23:00",
+  "aktualisiert": "2026-12-14T23:15",
   "von": "1 App-Programmierung › Handy-Speicher aufräumen (Teil 2)",
   "ampel": "gelb",
   "fortschritt": 66,
@@ -368,9 +368,19 @@
       "titel": "Recherche Variante C (45 + 15 + 15 Videos, SOLL.md 23:40) und Bildschirm-Katalog",
       "status": "läuft",
       "datum": "",
-      "ergebnis": "40 Videos ausgewertet (Ziel 75), Zusammenfassung da; Nachbesserung bei 30 als nächster Schritt",
+      "ergebnis": "40 Videos ausgewertet (Ziel 75); Nachbesserung bei 40 erledigt: 5 Punkte bestätigt, „dauerhaft behalten“ eingebaut, 2 verworfen mit Grund (Apps/Lichtung/entwuerfe/abstimmung.md)",
       "link": "",
       "stunden": 3
+    },
+    {
+      "nr": 35,
+      "phase": "Bau",
+      "titel": "Fassung 2: Videos und Live-Fotos verkleinern (Stärke der Konkurrenz laut Videos)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4
     }
   ],
   "meilensteine": [
