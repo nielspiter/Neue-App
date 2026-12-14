@@ -5,7 +5,7 @@
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
  "fortschritt": 55,
- "naechstes": "Empfohlenen Stil als Theme, dann erste Testversion auf TestFlight (ca. 16.12.2026)",
+ "naechstes": "Prüflauf mit neuem Stil, dann erste Testversion auf TestFlight (ca. 15.–16.12.2026)",
  "niels_muss": "Nichts nötig. Optional: Frage zum Leitbild beantworten.",
  "leitbild_info": {
   "apple_login": "unklar (Konto ist Pflicht laut Verbraucherzentrale; Anmeldearten nicht belegt)",
@@ -374,11 +374,12 @@
    "nr": 23.5,
    "phase": "Test",
    "titel": "Empfohlenen Grundstil „Klar und kühl“ als Theme der App umsetzen (Kobaltblau, Gelb, serifenlose Schrift)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kobaltblau/Gelb, serifenlos, AccentColor; Prüflauf am 15.12. (Tagesgrenze 3 Läufe erreicht).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Sources/Recipe.swift",
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "nr": 24,
