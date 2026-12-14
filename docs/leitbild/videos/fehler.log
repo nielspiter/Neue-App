@@ -5374,3 +5374,11 @@
   }
 }
 
+2026-12-14T18:33:30Z Lichtung 16 https://www.youtube.com/watch?v=KYOwD7dx5kQ HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
