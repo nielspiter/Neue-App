@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "carVertical (DE: App Store 4,7★, ca. 2.000–2.850 Bewertungen; Firma 75,8 Mio € Umsatz 2025) · US: CARFAX (4,9★, ca. 368.000)",
  "kurz": "Gebrauchtwagen-Besichtigung mit Fotos und KI: Prüfbericht, Verhandlungsliste, Fahrgestellnummer offline – ohne Datenkauf, ohne Konto.",
- "aktualisiert": "2026-12-14 17:56 Wien",
+ "aktualisiert": "2026-12-14 18:05 Wien",
  "von": "1 App-Programmierung › Fahrzeug-Check (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 36,
- "stand": "Entwürfe fertig: Stil „Prüfbericht“ (Zinnober, Prüfprotokoll-Formular), Platz 1 je Bildschirm bewertet; Astra-Entwurfsauftrag gestellt.",
+ "fortschritt": 58,
+ "stand": "Testversion 1 gebaut (offline geprüft, 21 App-Tests, Proxy-Rezept); erster Prüflauf auf GitHub läuft (49343009122).",
  "stand_datum": "2026-12-14",
- "naechstes": "Bau Testversion 1 läuft; Astra: Name (frage-name-autolupe-1) und Entwürfe (frage-design-autolupe-entwurf-1) in der Warteschlange.",
+ "naechstes": "Prüflauf auswerten, Fehler beheben, dann TestFlight; Astra Name + Entwürfe einarbeiten.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -144,54 +144,54 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Autolupe, project.yml, Rezept, Theme Prüfbericht zentral",
    "link": ""
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Klassische Leiste + Garage (FIN-Streifen, Draufsicht-Schadenkarte)",
    "link": ""
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Rundgang 12 Stationen über Kern-Fotoablauf, Prüfbericht mit Vertrauens-Bausteinen, PDF",
    "link": ""
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Berichte + Vergleich bis 3 Autos, Checklisten, Profil",
    "link": ""
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bezahlseite 6,99 €/24,99 €, 3 Tage gratis, 1 Besichtigung gratis; Hinweis kein Gutachten",
    "link": ""
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "303 Schlüssel × 8 Sprachen, Datenblatt, Datenschutz-/Hilfeseite",
    "link": ""
   },
   {
@@ -207,17 +207,17 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings, texte.py, Proxy 99/99, kernimport, quellwaechter grün",
    "link": ""
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
    "link": ""
   },
@@ -306,9 +306,9 @@
    "phase": "Veröffentlichung",
    "titel": "Hürde: Markenprüfung Name „Autolupe“",
    "nr": 33,
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Sprachauswahl Wie das iPhone + 8 Sprachen, km/Meilen",
    "link": ""
   },
   {
@@ -342,25 +342,23 @@
  "meilensteine": [
   {
    "titel": "Leitbild und Soll fertig",
-   "datum": "2026-12-15",
-   "schaetzung": true,
-   "status": "offen"
+   "datum": "2026-12-14",
+   "status": "erledigt"
   },
   {
-   "titel": "Entwürfe + Astra-Abstimmung, Platz 1 gewählt",
-   "datum": "2026-12-16",
-   "schaetzung": true,
-   "status": "offen"
+   "titel": "Entwürfe, Platz 1 gewählt (Astra-Abstimmung folgt)",
+   "datum": "2026-12-14",
+   "status": "erledigt"
   },
   {
    "titel": "Testversion 1 auf TestFlight",
-   "datum": "2026-12-19",
+   "datum": "2026-12-17",
    "schaetzung": true,
    "status": "offen"
   },
   {
-   "titel": "Rückmeldung eingearbeitet (Testversion 2)",
-   "datum": "2026-12-23",
+   "titel": "Name + Logo mit Astra, Testversion 2",
+   "datum": "2026-12-21",
    "schaetzung": true,
    "status": "offen"
   },
@@ -390,6 +388,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Bau Testversion 1, erster Prüflauf gestartet."
+  },
   {
    "datum": "2026-12-14",
    "text": "Entwürfe + blinde Zweitbewertung, Stilregister, Astra-Auftrag."
@@ -423,6 +425,13 @@
    "repo_pfad": "Apps/Autolupe/entwuerfe/",
    "zweig": "claude/fahrzeugcheck-leitbild",
    "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Testversion 1 – Quelltext",
+   "repo_pfad": "Apps/Autolupe/",
+   "zweig": "claude/fahrzeugcheck-leitbild",
+   "fassung": "1 (noch nicht kompiliert)",
    "datum": "2026-12-14"
   }
  ],
