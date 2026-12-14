@@ -488,3 +488,14 @@ Folgen:
 4. Informationsfluss vollautomatisch: Steuerung → Chats über koordination/auftraege.md und koordination/start/<id>.md (Chats lesen jede Runde,
    wecken sich stündlich selbst); Chats → Steuerung über Dateien; die Steuerung überträgt stündlich (Wecker an sich selbst) und täglich (Tagesrunde);
    Konto 2 über docs/abstimmung/an-zweiten-zugang.md. Keine Werkzeuge, die beim Inhaber ein Fenster öffnen (Nachtrag 13:45).
+
+## Nachtrag 14.12.2026 ca. 14:40 Wien: Entwurfsseiten zeigen „wie beim Marktführer“ und „Empfehlung“ (Inhaber, bindend, alle Projekte)
+
+Inhaber: „Wenn du Bilder zeigst, zum Beispiel Entwürfe je Bildschirm, egal welches Projekt, dann möchte ich, dass du anzeigst, welches Modell dort ungefähr dem des
+Marktführers entspricht. Das musst du irgendwie herausheben … Und dann, welches von den übrigen Varianten aus deiner Sicht am geeignetsten wäre. Weil die anderen
+Varianten sollen sich designtechnisch davon unterscheiden … trifft dann eine Auswahl oder eine Empfehlung. Das gilt für alle Projekte.“
+- Jede Entwurfs-/Auswahlseite kennzeichnet je Bildschirm genau EINEN Entwurf mit einer deutlichen Marke „Wie beim Marktführer (<Name>)“: der Entwurf, dessen
+  Aufbau, Anordnung und Ablauf dem Branchenführer am nächsten kommt (Aussehen trotzdem eigen: eigene Farben, Schrift, Symbole, keine fremden Bilder/Logos/Texte, Apple 4.1).
+- Unter den übrigen Entwürfen, die sich im Design deutlich davon unterscheiden, trägt genau einer die Marke „Empfehlung“ mit einem Satz Begründung.
+- Oben auf der Seite ein Satz, was die beiden Marken bedeuten. Bis zur Wahl des Inhabers wird mit der Empfehlung gebaut (Annahme), nicht mehr automatisch mit Platz 1.
+- Gilt rückwirkend: Alle bestehenden Entwurfsseiten werden bei der nächsten Runde so ergänzt und neu bereitgestellt (Konto-1-Kopie durch die Steuerung).
