@@ -1,0 +1,90 @@
+{
+  "hinweis": "Pflichtwerte: --bg --card --ink --sub --line --ac --tint --warn --radius --font --font-num. Weitere Werte steuern Schatten, Abstände und Knopf.",
+  "favorit": "haarlinie",
+  "stile": {
+    "lichtblatt": {
+      "name": "Lichtblatt",
+      "idee": "Kühles Hellgrau als Grund, weiße Karten mit sehr weichem Schatten. Ruhig, klar gegliedert, Knopf schwarz.",
+      "vars": {
+        "--bg": "#F6F7F9",
+        "--card": "#FFFFFF",
+        "--card-solid": "#FFFFFF",
+        "--ink": "#0F1115",
+        "--sub": "#6B7280",
+        "--line": "#ECEDF0",
+        "--line2": "#E3E5EA",
+        "--ac": "#6A4BE0",
+        "--tint": "#F0ECFD",
+        "--warn": "#DC4A3D",
+        "--warnbg": "#FDF3F1",
+        "--radius": "20px",
+        "--radius-foto": "20px",
+        "--font": "-apple-system, \"SF Pro Text\", system-ui, Inter, sans-serif",
+        "--font-num": "ui-rounded, \"SF Pro Rounded\", -apple-system, Inter, sans-serif",
+        "--shadow": "0 4px 16px rgba(0,0,0,.05)",
+        "--cardline": "0",
+        "--sep": "0",
+        "--pad": "16px",
+        "--gap": "16px",
+        "--btn": "#0F1115",
+        "--bar": "#FFFFFF"
+      }
+    },
+    "haarlinie": {
+      "name": "Haarlinie",
+      "idee": "Reines Weiß ohne Karten. Abschnitte nur durch feine Linien getrennt, viel Luft. Knopf schwarz, Violett nur für die Markenzeichen.",
+      "vars": {
+        "--bg": "#FFFFFF",
+        "--card": "transparent",
+        "--card-solid": "#FFFFFF",
+        "--ink": "#111318",
+        "--sub": "#6B7280",
+        "--line": "#ECEDF0",
+        "--line2": "#E5E7EB",
+        "--ac": "#6A4BE0",
+        "--tint": "#F0ECFD",
+        "--warn": "#D9483B",
+        "--warnbg": "#FEF4F2",
+        "--radius": "0px",
+        "--radius-foto": "16px",
+        "--font": "-apple-system, \"SF Pro Text\", system-ui, Inter, sans-serif",
+        "--font-num": "ui-rounded, \"SF Pro Rounded\", -apple-system, Inter, sans-serif",
+        "--shadow": "none",
+        "--cardline": "0",
+        "--sep": "1px solid #ECEDF0",
+        "--pad": "16px 0",
+        "--gap": "8px",
+        "--btn": "#111318",
+        "--bar": "#FFFFFF"
+      }
+    },
+    "kuehlbogen": {
+      "name": "Kühlbogen",
+      "idee": "Weißer Grund, Inhalte auf kühl-grauen Bögen ohne Schatten und Rand, große Rundung. Weich, flächig, Knopf schwarz.",
+      "vars": {
+        "--bg": "#FFFFFF",
+        "--card": "#F6F7F9",
+        "--card-solid": "#F6F7F9",
+        "--ink": "#101216",
+        "--sub": "#6B7280",
+        "--line": "#E8EAEE",
+        "--line2": "#DFE2E7",
+        "--ac": "#6A4BE0",
+        "--tint": "#F0ECFD",
+        "--warn": "#DC4A3D",
+        "--warnbg": "#FDF3F1",
+        "--radius": "24px",
+        "--radius-foto": "24px",
+        "--font": "-apple-system, \"SF Pro Text\", system-ui, Inter, sans-serif",
+        "--font-num": "ui-rounded, \"SF Pro Rounded\", -apple-system, Inter, sans-serif",
+        "--shadow": "none",
+        "--cardline": "0",
+        "--sep": "0",
+        "--pad": "16px 20px",
+        "--gap": "12px",
+        "--btn": "#101216",
+        "--bar": "#FFFFFF"
+      }
+    }
+  }
+}

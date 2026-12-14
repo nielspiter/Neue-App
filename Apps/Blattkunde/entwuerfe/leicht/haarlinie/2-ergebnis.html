@@ -1,0 +1,105 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390,initial-scale=1"><title>Sepalio – Ergebnis</title><style>:root{--bg:#FFFFFF;--card:transparent;--card-solid:#FFFFFF;--ink:#111318;--sub:#6B7280;--line:#ECEDF0;--line2:#E5E7EB;--ac:#6A4BE0;--tint:#F0ECFD;--warn:#D9483B;--warnbg:#FEF4F2;--radius:0px;--radius-foto:16px;--font:-apple-system, "SF Pro Text", system-ui, Inter, sans-serif;--font-num:ui-rounded, "SF Pro Rounded", -apple-system, Inter, sans-serif;--shadow:none;--cardline:0;--sep:1px solid #ECEDF0;--pad:16px 0;--gap:8px;--btn:#111318;--bar:#FFFFFF;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.35;
+ -webkit-font-smoothing:antialiased;position:relative;letter-spacing:-.01em}
+.status{height:47px;display:flex;justify-content:space-between;align-items:center;padding:4px 28px 0 34px;
+ font:600 16px/1 var(--font);letter-spacing:0}
+.si{display:flex;gap:6px;align-items:center}.si svg{fill:var(--ink)}
+.scr{position:absolute;top:47px;left:0;right:0;bottom:83px;overflow:hidden;padding:0 16px 96px}
+.ic{display:block;flex:none}
+h1{font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.1}
+.h1s{font-size:28px}
+.h2{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.h3{font-size:17px;font-weight:600;letter-spacing:-.015em;margin-bottom:8px}
+.m0{margin:0}
+.sub{color:var(--sub);font-size:13px}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:400;letter-spacing:0}
+.num.m{font-size:17px;color:var(--ink)}.num small{font-size:13px;color:var(--sub)}
+.kopf{padding:16px 0 16px}.kopf .sub{margin-bottom:4px}
+.kopf.row{display:flex;justify-content:space-between;align-items:flex-end}
+.rund{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);display:grid;place-items:center;
+ margin-bottom:2px;background:var(--card-solid)}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:var(--cardline);
+ padding:var(--pad);margin-bottom:var(--gap)}
+.card + .card,.alt + .card{border-top:var(--sep)}
+.nav{height:48px;display:flex;align-items:center;justify-content:space-between;margin:0 -4px}
+.nt{font-size:17px;font-weight:600}
+.btn{height:52px;border-radius:26px;background:var(--btn);color:#fff;display:grid;place-items:center;
+ font-size:16px;font-weight:600;margin-top:16px;letter-spacing:-.01em}
+.unten{position:fixed;left:0;right:0;bottom:83px;padding:12px 16px 16px;background:var(--bg)}.unten .btn{margin:0}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
+.slot .leer{width:76px;height:76px;border-radius:12px;border:1px dashed #D1D5DB;display:grid;place-items:center;color:#9CA3AF}
+.slot.voll span{color:var(--ink)}
+.foto{display:block}
+.kz{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.zeile{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0}
+.zeile + .zeile{border-top:1px solid var(--line)}
+.zt{flex:1;display:flex;flex-direction:column;gap:2px;font-size:16px}
+.zr{display:flex;align-items:center}
+.chev{color:#C4C8CF}
+.ring{width:24px;height:24px;border-radius:12px;border:1.5px solid #CBD0D8;display:block}
+/* Gift */
+.gift{background:var(--warnbg);border-radius:14px;padding:10px 14px;margin:0 0 12px}
+.gz{display:grid;grid-template-columns:repeat(3,1fr)}
+.gz div{display:flex;flex-direction:column;gap:2px}
+.gw{font-size:12px;color:var(--sub)}
+.gz b{font-size:15px;font-weight:600}
+.rot{color:var(--warn)}.org{color:#D97706}
+.gq{font-size:12px;color:var(--sub);margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.05)}
+/* Ergebnis */
+.fotobox{position:relative}
+.name{margin:12px 0 8px}.bot{font-style:italic;color:var(--sub);font-size:16px;margin-top:4px}
+.sicher{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:var(--gap)}
+.bars{display:inline-flex;gap:3px}.bars i{width:14px;height:3px;border-radius:2px;background:var(--line2)}
+.bars i.an{background:var(--ac)}
+.sicher.kl{font-size:13px;color:var(--sub);margin:0;gap:8px}.sicher.kl .bars i{width:10px}
+.mm{display:flex;gap:12px;align-items:flex-start;padding:5px 0}
+.mm>div{display:flex;flex-direction:column;gap:2px;font-size:15px}
+.nr{width:24px;height:24px;flex:none;border-radius:12px;border:1.5px solid var(--ac);color:var(--ac);display:grid;place-items:center;
+ font:600 12px/1 var(--font-num)}
+.alt{margin:-8px 0 var(--gap) 58px}
+/* Diagnose */
+.ths{display:flex;gap:8px;margin:4px 0 0}
+.th{position:relative}.th span{position:absolute;left:6px;top:6px;width:20px;height:20px;border-radius:10px;background:#fff;
+ font:600 11px/20px var(--font-num);text-align:center;color:var(--ink)}
+.ur{padding:10px 0;display:flex;flex-direction:column;gap:2px}.ur + .ur{border-top:1px solid var(--line)}
+.urk{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+/* Streifen */
+.streifen{display:grid;grid-template-columns:repeat(7,1fr);margin:12px -4px 4px}
+.tag{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 10px;border-radius:14px}
+.tag.heute{background:var(--tint)}
+.tn{font-size:12px;color:var(--sub)}.td{font:400 17px/1 var(--font-num)}
+.tag.heute .td,.tag.heute .tn{color:var(--ac);font-weight:600}
+.p{width:8px;height:8px;border-radius:4px;display:block}
+.p.voll{background:var(--ac)}.p.ring{border:1.5px solid var(--ac)}.p.leer{width:4px;height:4px;margin:2px;background:#D1D5DB}
+.leg{display:flex;gap:16px;font-size:12px;color:var(--sub);margin-top:8px}.leg span{display:flex;align-items:center;gap:6px}
+/* Detail */
+.dl{display:grid;grid-template-columns:96px 1fr;padding:9px 0;font-size:15px;align-items:baseline}
+.dl + .dl{border-top:1px solid var(--line)}
+/* Licht */
+.sucher{display:flex;flex-direction:column;align-items:center}
+.grosszahl{display:flex;align-items:baseline;gap:6px;margin-top:16px}
+.num.xl{font-size:56px;font-weight:300;line-height:1;letter-spacing:-.02em}
+.einheit{font:400 20px var(--font-num);color:var(--sub)}
+.lt{display:flex;align-items:baseline;gap:10px;margin:8px 0 16px;font-size:20px;letter-spacing:-.015em}.lt b{font-weight:600}
+.licht{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:24px}
+.lb i{display:block;height:4px;border-radius:2px;background:var(--line2)}.lb.an i{background:var(--ac)}
+.lb span{display:block;font-size:12px;color:var(--sub);margin-top:8px;white-space:nowrap}.lb.re span{text-align:right}.lb.akt span{color:var(--ink);font-weight:600}
+.passt{display:flex;gap:16px;font-size:15px}
+/* Profil */
+.wahlen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.wahl{height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;
+ border:1px solid var(--line)}
+.wahl.an{background:var(--tint);border-color:transparent;color:var(--ac);font-weight:600}
+.fuss{text-align:center;margin-top:24px;padding:0 24px}
+/* Tableiste */
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:83px;background:var(--bar);border-top:1px solid var(--line);
+ display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px 0}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#9CA3AF;font-weight:500}
+.tab.an{color:var(--ink)}
+.tab.mitte{color:var(--ink)}
+.mk{width:52px;height:32px;border-radius:16px;background:var(--ink);color:#fff;display:grid;place-items:center;margin-bottom:-1px;margin-top:-4px}
+</style></head><body><div class="status"><span>9:41</span><span class="si"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.8 5.7 2.2l1.1-1.2A9.8 9.8 0 0 0 7.5.5 9.8 9.8 0 0 0 .7 3.2l1.1 1.2a8.3 8.3 0 0 1 5.7-2.2zm0 3.4c1.3 0 2.5.5 3.4 1.3l1.1-1.2a6.6 6.6 0 0 0-9 0l1.1 1.2c.9-.8 2.1-1.3 3.4-1.3zm0 3.3L9.4 7a2.8 2.8 0 0 0-3.8 0z"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="8" rx="2"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" opacity=".4"/></svg></span></div><main class="scr"><div class="nav"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg><span class="nt">Ergebnis</span><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M8.5 7L12 3.5 15.5 7M6 11v7.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V11"/></svg></div><div class="gift"><div class="gz"><div><span class="gw">Katze</span><b class="rot">giftig</b></div><div><span class="gw">Hund</span><b class="rot">giftig</b></div><div><span class="gw">Kind</span><b class="org">Vorsicht</b></div></div><div class="gq">Calciumoxalat im Saft · Quelle: ASPCA, Tox Info Suisse</div></div><div class="fotobox"><svg class="foto" width="358" height="168" viewBox="0 0 358 168" style="border-radius:var(--radius-foto)"><rect width="358" height="168" fill="#E7EBE6"/><path d="M179.0 134C169.0 92.4 129.0 70.56 109.0 60.48" stroke="#6F8E76" stroke-width="3" fill="none"/><path d="M179.0 134C185.0 84.0 219.0 50.4 237.0 43.68" stroke="#6F8E76" stroke-width="3" fill="none"/><g transform="translate(107.0 60.48) rotate(-28) scale(0.6884615384615385)"><path d="M0 58C-12 50-60 32-61-6C-62-42-30-62 0-50C30-62 62-42 61-6C60 32 12 50 0 58Z" fill="#85A38A"/><path d="M-58 -12L-26 -5M-50 14L-22 8M-36 36L-14 22M-46 -36L-20 -22M58 -12L26 -5M50 14L22 8M36 36L14 22M46 -36L20 -22" stroke="#E7EBE6" stroke-width="5" stroke-linecap="round"/><path d="M0 56L0-46" stroke="#B9CDBB" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></g><g transform="translate(241.0 47.040000000000006) rotate(22) scale(0.8325581395348837)"><path d="M0 58C-12 50-60 32-61-6C-62-42-30-62 0-50C30-62 62-42 61-6C60 32 12 50 0 58Z" fill="#6F8E76"/><path d="M-58 -12L-26 -5M-50 14L-22 8M-36 36L-14 22M-46 -36L-20 -22M58 -12L26 -5M50 14L22 8M36 36L14 22M46 -36L20 -22" stroke="#E7EBE6" stroke-width="5" stroke-linecap="round"/><path d="M0 56L0-46" stroke="#B9CDBB" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></g><g transform="translate(175.0 104.16) rotate(-4) scale(0.5966666666666667)"><path d="M0 58C-12 50-60 32-61-6C-62-42-30-62 0-50C30-62 62-42 61-6C60 32 12 50 0 58Z" fill="#9DB7A0"/><path d="M-58 -12L-26 -5M-50 14L-22 8M-36 36L-14 22M-46 -36L-20 -22M58 -12L26 -5M50 14L22 8M36 36L14 22M46 -36L20 -22" stroke="#E7EBE6" stroke-width="5" stroke-linecap="round"/><path d="M0 56L0-46" stroke="#B9CDBB" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></g><path d="M118.13999999999999 137.04h121.72000000000001l-9.7376 36.96h-102.24480000000001z" fill="#D5D8DC"/><rect x="115.13999999999999" y="137.04" width="127.72000000000001" height="8" rx="2" fill="#C9CDD2"/><g transform="translate(89.5 50.4)"><circle r="12" fill="#fff"/><circle r="12" fill="none" stroke="var(--ac)" stroke-width="1.5"/><text y="4.3" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ac)" font-family="var(--font-num)">1</text></g><g transform="translate(236.28 36.96)"><circle r="12" fill="#fff"/><circle r="12" fill="none" stroke="var(--ac)" stroke-width="1.5"/><text y="4.3" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ac)" font-family="var(--font-num)">2</text></g><g transform="translate(157.52 107.52)"><circle r="12" fill="#fff"/><circle r="12" fill="none" stroke="var(--ac)" stroke-width="1.5"/><text y="4.3" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ac)" font-family="var(--font-num)">3</text></g></svg></div><div class="name"><h1 class="h1s">Fensterblatt</h1><div class="bot">Monstera deliciosa</div></div><div class="sicher"><span class="bars"><i class="an"></i><i class="an"></i><i class="an"></i></span><span>Sicher · alle drei Merkmale passen</span></div><p class="alt sub">Auch möglich: Baumfreund, Schlitzblatt</p><section class="card"><div class="h3">Erkannt an</div><div class="mm"><b class="nr">1</b><div><span>Blattrand</span><span class="sub">Tief eingeschnitten, mit Fenstern</span></div></div><div class="mm"><b class="nr">2</b><div><span>Adern</span><span class="sub">Fiedrig vom Mittelnerv aus</span></div></div><div class="mm"><b class="nr">3</b><div><span>Luftwurzel</span><span class="sub">Braun, am Stamm entlang</span></div></div></section><div class="unten"><div class="btn">In meinen Garten</div></div></main><nav class="tabbar"><div class="tab"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15 9l-1.8 4.2L9 15l1.8-4.2z"/></svg><span>Entdecken</span></div><div class="tab"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h4l2-4.5 4 9 2-4.5h5"/></svg><span>Diagnose</span></div><div class="tab mitte"><span class="mk"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><circle cx="12" cy="12" r="3"/></svg></span><span>Bestimmen</span></div><div class="tab"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 18.5C5.5 10.5 10 5.5 18.5 5.5c0 8.5-5 13-13 13z"/><path d="M5.5 18.5l7.5-7.5"/></svg><span>Mein Garten</span></div><div class="tab"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.3-3.3 3.9-5 7-5s5.7 1.7 7 5"/></svg><span>Profil</span></div></nav></body></html>
