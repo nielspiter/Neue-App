@@ -21,6 +21,27 @@ und Bezahlseite (wann, Stufen, Preise, Gratis-Grenze, Probezeit). Ablage: `docs/
 | 5 | Best Recipe App for Meal Planning? ReciMe Review | https://www.youtube.com/watch?v=PyDP_CIiO5o | Plan und Liste im Alltag |
 | 6 | ReciMe App Review 2025 | https://www.youtube.com/watch?v=kRogcc-_gP0 | Abgleich älterer Stand |
 | 7 | How To Share A Recipe From ReciMe ! Tutorial | https://www.youtube.com/watch?v=EwHrmEp_7Nk | Rezeptseite, Teilen |
+## 2026-12-14 | Zyklus & Baby (Ordner Zyklus) | Leitbild Flo, Abgleich Clue
+
+Chat „1 App-Programmierung › Zyklus & Baby“ (Konto 1, Zweig `claude/zyklus-leitbild`). Links aus echter Websuche (14.12.2026, Domäne
+youtube.com). Bitte je Video beschreiben: Menüleiste (Namen und Reihenfolge der Reiter), Startseite „Heute“ von oben nach unten (Kreis,
+Knöpfe, Kacheln), Ablauf „Periode eintragen“ und „Periodentage im Kalender bearbeiten“ mit Zahl der Tipps, Ablauf „Symptome eintragen“
+(alle Gruppen und Einträge, Zahl der Tipps), Kalender (Zeichen und Legende), Zyklus-Verlauf/Grafiken, Erinnerungen, Ziel wechseln
+(Zyklus → Kinderwunsch), Fragebogen beim ersten Start Seite für Seite, Bezahlseite (wann, Preise, Testzeit, was gratis bleibt).
+Ablage: `docs/leitbild/videos/Zyklus/`.
+
+| Nr. | Titel | Link | Wozu |
+|---|---|---|---|
+| 1 | How to Use Flo App (2025 Guide to Track Period, Ovulation & Pregnancy Accurately) | https://www.youtube.com/watch?v=o4GWme8G-yw | Rundgang, aktueller Stand |
+| 2 | Flo Period Tracker App Setup Guide | https://www.youtube.com/watch?v=JIHTnwddJNA | Fragebogen, Bezahlseite |
+| 3 | How To Set Up Flo Period Tracker | https://www.youtube.com/watch?v=eHSeb0nRUGs | Fragebogen, Abgleich |
+| 4 | How to Log Your Period on Flo App (Step-by-Step Guide for Beginners) | https://www.youtube.com/watch?v=bZX2amFZEtY | Kernablauf Periode, Tipps |
+| 5 | How to Change Flo Period Start Date! (Easy Step by Step Cycle Tracking Guide 2026) | https://www.youtube.com/watch?v=8ys9xcn5H54 | Kalender bearbeiten, Stand 2026 |
+| 6 | How to Set Cycle Reminders on Flo App (Step-by-Step Guide for Beginners) | https://www.youtube.com/watch?v=8BX23YnI98U | Erinnerungen |
+| 7 | Flo App Review 2026 | https://www.youtube.com/watch?v=h8qibk4vYjo | Menü, Premium, Stand 2026 |
+| 8 | Flo App Honest Review 2025 | https://www.youtube.com/watch?v=qzpGWt_q7GU | Stärken/Schwächen, Bezahlseite |
+| 9 | How to Update Cycle History on Flo App (Step-by-Step Guide for Beginners) | https://www.youtube.com/watch?v=YUYWMv6zV58 | Verlauf nachtragen |
+| 10 | Zyklus tracken als Sportlerin mit Flo App (deutsch) | https://www.youtube.com/watch?v=EQhg26nXW3E | deutsche Oberfläche, Begriffe |
 
 ## 2026-12-14 | Angebote & E-Rechnung (Ordner Handfest) | Leitbild Invoice Simple
 
