@@ -553,9 +553,20 @@
    "titel": "Prüflauf Laudes-Fassung + Stiller Abschluss",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "CI-Lauf 49340321451 (vorheriger 49318433968 wegen Mac-Warteschlange abgebrochen)",
+   "ergebnis": "Lauf 49340321451 nach 90 Min ohne Mac-Runner abgebrochen (Warteschlange), kein Codefehler; neuer Lauf folgt.",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49340321451",
    "stunden": 0.5
+  },
+  {
+   "nr": 42,
+   "phase": "Bau",
+   "titel": "Verbesserungen aus der Design-Abstimmung einbauen",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Erledigt: Stiller Abschluss, Heute lesen, Ausgabe am Tagesvers, Stelle eintippen, ehrlicher Datenschutzsatz. Offen: Lesen-Liste bei großer Schrift, Ich-Zugänge, Gebete kompakt, Rückstand ruhig.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/entwuerfe/abstimmung.md",
+   "stunden": 4,
+   "stunden_ist": 1.5
   }
  ],
  "ergebnisse": [
@@ -685,6 +696,6 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-14T17:00:00Z",
+ "aktualisiert": "2026-12-14T21:55:00Z",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)"
 }
