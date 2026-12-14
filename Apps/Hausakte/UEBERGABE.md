@@ -6,6 +6,9 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 - Leitbild CamScanner (Aufgaben 1, 2 über Store-Auszüge, 3 teilweise, 4, 7, 8) – `LEITBILD.md`.
 - Soll mit eigener Nische gegen Apple 4.3 („Hausakte“: Ablage + Fristen + Notfallmappe, alles auf dem Gerät) – `SOLL.md` (Aufgabe 9).
 - Video-Auftrag gestellt (Aufgabe 5).
+- Aufbau-Variante (Aufgabe 10), Hürden in koordination/HUERDEN.md.
+- Astra-Entwurfsauftrag eingereiht (frage-design-hausakte-entwurf-1, Lauf Konzept-Gegenlesen per Hand gestartet 14.12. ~20:10 Wien); Ergebnis erscheint in docs/qualitaet/gegenlesen/ auf cznay1.
+- Eigene Entwürfe in Arbeit (Apps/Hausakte/entwuerfe/).
 
 ## Nächste Schritte
 1. (erledigt) Aufbau-Variante: classic · counter · rows · straightToScan · calm · stepper · serif.
