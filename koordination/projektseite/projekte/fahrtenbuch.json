@@ -354,17 +354,19 @@
       "nr": "M1",
       "phase": "Marke",
       "titel": "Internationaler Name: Claude ≥ 8 + Astra ≥ 8, Prüfung, Abstimmung (SOLL 19:40/19:50)",
-      "status": "laeuft",
+      "status": "erledigt",
       "stunden": 3,
-      "ergebnis": "Claude-Seite: 15 Namen geprüft, Platz 1 Kilovia, 2 Etapo, 3 Balizo (Apps/Wegbuch/marke/namen-claude.md); Astra-Vorschläge stehen aus"
+      "ergebnis": "Name Kilovia bleibt (Claude + Astra + 2 Blindprüfer), Runde 2 an Astra; Markenprüfung = Hürde H2",
+      "datum": "2026-12-14"
     },
     {
       "nr": "M2",
       "phase": "Marke",
       "titel": "Markenidee + App-Symbol (Claude ≥ 3, Astra ≥ 3), Abstimmung",
-      "status": "laeuft",
+      "status": "erledigt",
       "stunden": 3,
-      "ergebnis": "Claude-Seite: Markenidee „Kilometerstein am Wegrand“, 3 Symbole (Empfehlung Kilometerstein); Astra steht aus"
+      "ergebnis": "Symbol Platz 1: Astras „Straßenbuch“ (Apps/Wegbuch/marke/abstimmung-name.md); App-Symbol noch tauschen",
+      "datum": "2026-12-14"
     },
     {
       "nr": "M3",
@@ -415,16 +417,16 @@
       "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis gilt als freigegeben (SOLL 17:45/18:15)",
       "status": "laeuft",
       "stunden": 2,
-      "ergebnis": "Runde 1 bewertet (entwuerfe/abstimmung.md): Astra Platz 1 bei Fahrten und Ersteinrichtung, Claude bei 5 Bildschirmen, Grundstil Straßenatlas; Runde 2 an Astra gestellt"
+      "ergebnis": "Runde 1 + 1b bewertet (Astra-Blindbewertung eingerechnet): Einordnen C5, Mehr Astra Betriebsblatt, Fahrten/Ersteinrichtung Astra; Runde 2 läuft"
     },
     {
       "nr": "13.5",
       "phase": "Bau",
       "titel": "Gebaute App auf Platz 1 und Empfehlungs-Stil umbauen (zentrale Stil-Werte)",
-      "status": "erledigt",
+      "status": "laeuft",
       "stunden": 6,
       "datum": "2026-12-14",
-      "ergebnis": "Views und zentrale Stil-Werte umgebaut (WegStyle.swift), Schrift Sofia Sans eingebunden, check_strings OK; nicht kompiliert"
+      "ergebnis": "Gebaut: vollständige bestätigen, Datensicherung, Tachokette, Ersteinrichtung (nicht kompiliert); Stil Straßenatlas nach Astra Runde 2"
     },
     {
       "nr": 14,
@@ -665,8 +667,16 @@
       "nr": "13.5",
       "phase": "Bau",
       "titel": "Platz 1 Runde 1 einbauen: Tachokette, vollständige bestätigen, Datensicherung, Ersteinrichtung (Astra); Stil Straßenatlas nach Runde 2",
+      "status": "laeuft",
+      "stunden": 6,
+      "ergebnis": "Gebaut: vollständige bestätigen, Datensicherung, Tachokette, Ersteinrichtung (nicht kompiliert); Stil Straßenatlas nach Astra Runde 2"
+    },
+    {
+      "nr": "M4",
+      "phase": "Marke",
+      "titel": "App-Symbol „Straßenbuch“ einsetzen (hell, dunkel, getönt)",
       "status": "offen",
-      "stunden": 6
+      "stunden": 1
     }
   ],
   "meilensteine": [
@@ -758,10 +768,10 @@
   "zustaendig": "Konto 2",
   "name": "Fahrtenbuch",
   "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
-  "stand": "Gebaut: Platz-1-Design, automatische Fahrterkennung, Rückfahrt, Aufteilen, Fahrzeug wechseln (nicht kompiliert). Astra-Runde 1 und 28 Videos ausgewertet; Astra-Runde 2 läuft.",
+  "stand": "Gebaut: Platz-1-Design, Fahrterkennung, Rückfahrt, Aufteilen, Fahrzeug wechseln, Tachokette, Datensicherung (nicht kompiliert). Name Kilovia bestätigt, Symbol Straßenbuch. Astra Runde 2 (Design, Name) läuft.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "Platz 1 Runde 1 und Video-Lücken einbauen; Prüflauf, sobald Wegbuch in der Bau-Liste steht.",
+  "naechstes": "App-Symbol tauschen, Video-Lücken bauen, Stil Straßenatlas nach Astra Runde 2; Prüflauf sobald Wegbuch in der Bau-Liste steht.",
   "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
   "festlegungen": [
     {
@@ -830,7 +840,7 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-14T20:37:38Z",
+  "aktualisiert": "2026-12-14T21:36:29Z",
   "von": "1 App-Programmierung › Fahrtenbuch (Konto 2)",
   "ergebnisse": [
     {
