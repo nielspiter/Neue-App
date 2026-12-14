@@ -6,11 +6,23 @@
 "cat": "job",
 "meaning": {
 "de": "Bauer mit eigenem Hof und einer vollen Hufe Land.",
-"en": "Farmer owning his farm and a full hide of land."
+"en": "Farmer owning his farm and a full hide of land.",
+"fr": "Paysan possédant sa ferme et une manse entière de terre.",
+"es": "Campesino dueño de su granja y de un manso completo de tierra.",
+"it": "Contadino proprietario del podere e di un manso intero di terra.",
+"pt": "Camponês dono da sua quinta e de um manso inteiro de terra.",
+"nl": "Boer met een eigen hoeve en een volle hoeve land.",
+"pl": "Chłop posiadający własne gospodarstwo i pełny łan ziemi."
 },
 "today": {
 "de": "Landwirt mit Vollhof",
-"en": "full-holding farmer"
+"en": "full-holding farmer",
+"fr": "exploitant d’une ferme entière",
+"es": "agricultor con granja completa",
+"it": "agricoltore con podere intero",
+"pt": "agricultor com exploração inteira",
+"nl": "volle boer",
+"pl": "rolnik z pełnym gospodarstwem"
 }
 },
 {
@@ -20,11 +32,23 @@
 "cat": "job",
 "meaning": {
 "de": "Besitzer einer kleinen Kate mit wenig Land; meist Tagelöhner nebenbei.",
-"en": "Owner of a small cottage with little land, often also a day labourer."
+"en": "Owner of a small cottage with little land, often also a day labourer.",
+"fr": "Propriétaire d’une petite chaumière avec peu de terre, souvent aussi journalier.",
+"es": "Dueño de una pequeña choza con poca tierra, a menudo también jornalero.",
+"it": "Proprietario di una piccola casupola con poca terra, spesso anche bracciante.",
+"pt": "Dono de uma pequena casa com pouca terra, muitas vezes também jornaleiro.",
+"nl": "Bezitter van een klein huisje met weinig land, vaak ook dagloner.",
+"pl": "Właściciel małej chałupy z niewielką ziemią, często także robotnik dniówkowy."
 },
 "today": {
 "de": "Kleinbauer",
-"en": "smallholder"
+"en": "smallholder",
+"fr": "petit paysan",
+"es": "pequeño campesino",
+"it": "piccolo contadino",
+"pt": "pequeno agricultor",
+"nl": "keuterboer",
+"pl": "małorolny chłop"
 }
 },
 {
@@ -34,11 +58,23 @@
 "cat": "job",
 "meaning": {
 "de": "Landarbeiter ohne eigenes Haus, wohnte zur Miete auf einem Hof.",
-"en": "Farm labourer without a house of his own, lodging on a farm."
+"en": "Farm labourer without a house of his own, lodging on a farm.",
+"fr": "Ouvrier agricole sans maison à lui, logé dans une ferme.",
+"es": "Peón agrícola sin casa propia, alojado en una granja.",
+"it": "Lavoratore agricolo senza casa propria, alloggiato in un podere.",
+"pt": "Trabalhador rural sem casa própria, alojado numa quinta.",
+"nl": "Landarbeider zonder eigen huis, inwonend op een boerderij.",
+"pl": "Robotnik rolny bez własnego domu, mieszkający w gospodarstwie."
 },
 "today": {
 "de": "Landarbeiter",
-"en": "farm labourer"
+"en": "farm labourer",
+"fr": "ouvrier agricole",
+"es": "peón agrícola",
+"it": "lavoratore agricolo",
+"pt": "trabalhador rural",
+"nl": "landarbeider",
+"pl": "robotnik rolny"
 }
 },
 {
@@ -48,11 +84,23 @@
 "cat": "job",
 "meaning": {
 "de": "Stellte Fässer und Bottiche aus Holz her.",
-"en": "Made wooden barrels and tubs."
+"en": "Made wooden barrels and tubs.",
+"fr": "Fabriquait des tonneaux et des cuves en bois.",
+"es": "Fabricaba barriles y tinas de madera.",
+"it": "Costruiva botti e tini di legno.",
+"pt": "Fazia barris e tinas de madeira.",
+"nl": "Maakte houten vaten en kuipen.",
+"pl": "Wyrabiał drewniane beczki i kadzie."
 },
 "today": {
 "de": "Fassbauer",
-"en": "cooper"
+"en": "cooper",
+"fr": "tonnelier",
+"es": "tonelero",
+"it": "bottaio",
+"pt": "tanoeiro",
+"nl": "kuiper",
+"pl": "bednarz"
 }
 },
 {
@@ -62,11 +110,23 @@
 "cat": "job",
 "meaning": {
 "de": "Besaß ein Haus, aber kaum Land; lebte von Lohnarbeit.",
-"en": "Owned a house but hardly any land; lived on wage work."
+"en": "Owned a house but hardly any land; lived on wage work.",
+"fr": "Possédait une maison mais presque pas de terre ; vivait du travail salarié.",
+"es": "Tenía casa pero casi nada de tierra; vivía del trabajo asalariado.",
+"it": "Possedeva una casa ma quasi niente terra; viveva di lavoro salariato.",
+"pt": "Tinha casa mas quase nenhuma terra; vivia do trabalho assalariado.",
+"nl": "Bezat een huis maar nauwelijks land; leefde van loonwerk.",
+"pl": "Miał dom, ale prawie bez ziemi; żył z pracy najemnej."
 },
 "today": {
 "de": "Kleinstellenbesitzer",
-"en": "cottager"
+"en": "cottager",
+"fr": "petit propriétaire sans terre",
+"es": "pequeño propietario sin tierras",
+"it": "piccolo proprietario senza terra",
+"pt": "pequeno proprietário sem terra",
+"nl": "huisman zonder land",
+"pl": "chałupnik"
 }
 },
 {
@@ -76,11 +136,23 @@
 "cat": "job",
 "meaning": {
 "de": "Arbeiter, der tageweise bezahlt wurde.",
-"en": "Worker paid by the day."
+"en": "Worker paid by the day.",
+"fr": "Ouvrier payé à la journée.",
+"es": "Trabajador pagado por día.",
+"it": "Lavoratore pagato a giornata.",
+"pt": "Trabalhador pago à jorna.",
+"nl": "Arbeider die per dag betaald werd.",
+"pl": "Robotnik opłacany za dzień pracy."
 },
 "today": {
 "de": "Gelegenheitsarbeiter",
-"en": "day labourer"
+"en": "day labourer",
+"fr": "journalier",
+"es": "jornalero",
+"it": "bracciante",
+"pt": "jornaleiro",
+"nl": "dagloner",
+"pl": "robotnik dniówkowy"
 }
 },
 {
@@ -90,11 +162,23 @@
 "cat": "job",
 "meaning": {
 "de": "Männlicher Dienstbote auf einem Hof.",
-"en": "Male farm servant."
+"en": "Male farm servant.",
+"fr": "Valet de ferme.",
+"es": "Mozo de labranza.",
+"it": "Garzone di fattoria.",
+"pt": "Criado de lavoura.",
+"nl": "Mannelijke knecht op een boerderij.",
+"pl": "Parobek w gospodarstwie."
 },
 "today": {
 "de": "Landarbeiter",
-"en": "farmhand"
+"en": "farmhand",
+"fr": "valet de ferme",
+"es": "mozo de labranza",
+"it": "garzone agricolo",
+"pt": "moço de lavoura",
+"nl": "boerenknecht",
+"pl": "parobek"
 }
 },
 {
@@ -104,11 +188,23 @@
 "cat": "job",
 "meaning": {
 "de": "Weibliche Dienstbotin auf Hof oder im Haus.",
-"en": "Female servant on a farm or in a household."
+"en": "Female servant on a farm or in a household.",
+"fr": "Servante dans une ferme ou une maison.",
+"es": "Criada en una granja o en una casa.",
+"it": "Serva in una fattoria o in una casa.",
+"pt": "Criada numa quinta ou numa casa.",
+"nl": "Dienstmeid op een boerderij of in een huishouden.",
+"pl": "Służąca w gospodarstwie lub w domu."
 },
 "today": {
 "de": "Hauswirtschafterin",
-"en": "maid"
+"en": "maid",
+"fr": "servante",
+"es": "criada",
+"it": "domestica",
+"pt": "criada",
+"nl": "dienstmeid",
+"pl": "służąca"
 }
 },
 {
@@ -118,11 +214,23 @@
 "cat": "job",
 "meaning": {
 "de": "Kirchendiener; oft zugleich Lehrer und Schreiber der Kirchenbücher.",
-"en": "Sexton; often also teacher and keeper of the parish registers."
+"en": "Sexton; often also teacher and keeper of the parish registers.",
+"fr": "Sacristain ; souvent aussi instituteur et tenant des registres paroissiaux.",
+"es": "Sacristán; a menudo también maestro y encargado de los libros parroquiales.",
+"it": "Sagrestano; spesso anche maestro e custode dei registri parrocchiali.",
+"pt": "Sacristão; muitas vezes também professor e guarda dos registos paroquiais.",
+"nl": "Koster; vaak ook onderwijzer en bewaarder van de kerkboeken.",
+"pl": "Kościelny; często także nauczyciel i opiekun ksiąg parafialnych."
 },
 "today": {
 "de": "Kirchendiener",
-"en": "sexton"
+"en": "sexton",
+"fr": "sacristain",
+"es": "sacristán",
+"it": "sagrestano",
+"pt": "sacristão",
+"nl": "koster",
+"pl": "kościelny"
 }
 },
 {
@@ -132,11 +240,23 @@
 "cat": "job",
 "meaning": {
 "de": "Lehrer der Dorfschule.",
-"en": "Village schoolteacher."
+"en": "Village schoolteacher.",
+"fr": "Instituteur de village.",
+"es": "Maestro de pueblo.",
+"it": "Maestro di villaggio.",
+"pt": "Professor de aldeia.",
+"nl": "Dorpsonderwijzer.",
+"pl": "Wiejski nauczyciel."
 },
 "today": {
 "de": "Lehrer",
-"en": "teacher"
+"en": "teacher",
+"fr": "instituteur",
+"es": "maestro",
+"it": "maestro",
+"pt": "professor",
+"nl": "onderwijzer",
+"pl": "nauczyciel"
 }
 },
 {
@@ -146,11 +266,23 @@
 "cat": "job",
 "meaning": {
 "de": "Gastwirt einer Dorfschänke.",
-"en": "Keeper of a village inn."
+"en": "Keeper of a village inn.",
+"fr": "Tenancier d’une auberge de village.",
+"es": "Dueño de una posada de pueblo.",
+"it": "Gestore di un’osteria di villaggio.",
+"pt": "Dono de uma estalagem de aldeia.",
+"nl": "Uitbater van een dorpsherberg.",
+"pl": "Prowadzący wiejską karczmę."
 },
 "today": {
 "de": "Gastwirt",
-"en": "innkeeper"
+"en": "innkeeper",
+"fr": "aubergiste",
+"es": "posadero",
+"it": "oste",
+"pt": "estalajadeiro",
+"nl": "herbergier",
+"pl": "karczmarz"
 }
 },
 {
@@ -160,11 +292,23 @@
 "cat": "measure",
 "meaning": {
 "de": "Flächenmaß: was ein Gespann an einem Vormittag pflügt, je nach Land 0,25–0,6 ha.",
-"en": "Area a team could plough in a morning, 0.25–0.6 ha depending on region."
+"en": "Area a team could plough in a morning, 0.25–0.6 ha depending on region.",
+"fr": "Surface qu’un attelage labourait en une matinée, 0,25–0,6 ha selon la région.",
+"es": "Superficie que una yunta araba en una mañana, 0,25–0,6 ha según la región.",
+"it": "Superficie che un tiro arava in una mattina, 0,25–0,6 ha secondo la regione.",
+"pt": "Área que uma junta lavrava numa manhã, 0,25–0,6 ha conforme a região.",
+"nl": "Oppervlak dat een span in een ochtend ploegde, 0,25–0,6 ha naargelang de streek.",
+"pl": "Powierzchnia zaorana zaprzęgiem w jedno przedpołudnie, 0,25–0,6 ha zależnie od regionu."
 },
 "today": {
 "de": "etwa 0,25–0,6 Hektar",
-"en": "about 0.25–0.6 hectares"
+"en": "about 0.25–0.6 hectares",
+"fr": "environ 0,25–0,6 hectare",
+"es": "unas 0,25–0,6 hectáreas",
+"it": "circa 0,25–0,6 ettari",
+"pt": "cerca de 0,25–0,6 hectares",
+"nl": "ongeveer 0,25–0,6 hectare",
+"pl": "około 0,25–0,6 hektara"
 }
 },
 {
@@ -174,11 +318,23 @@
 "cat": "measure",
 "meaning": {
 "de": "Bauernstelle mit so viel Land, wie eine Familie ernährt; oft 7–15 ha.",
-"en": "Holding large enough to feed a family; often 7–15 ha."
+"en": "Holding large enough to feed a family; often 7–15 ha.",
+"fr": "Exploitation assez grande pour nourrir une famille ; souvent 7–15 ha.",
+"es": "Finca suficiente para alimentar a una familia; a menudo 7–15 ha.",
+"it": "Podere sufficiente a sfamare una famiglia; spesso 7–15 ha.",
+"pt": "Terra suficiente para sustentar uma família; muitas vezes 7–15 ha.",
+"nl": "Hoeve groot genoeg om een gezin te voeden; vaak 7–15 ha.",
+"pl": "Gospodarstwo wystarczające do wyżywienia rodziny; często 7–15 ha."
 },
 "today": {
 "de": "etwa 7–15 Hektar",
-"en": "about 7–15 hectares"
+"en": "about 7–15 hectares",
+"fr": "environ 7–15 hectares",
+"es": "unas 7–15 hectáreas",
+"it": "circa 7–15 ettari",
+"pt": "cerca de 7–15 hectares",
+"nl": "ongeveer 7–15 hectare",
+"pl": "około 7–15 hektarów"
 }
 },
 {
@@ -188,11 +344,23 @@
 "cat": "measure",
 "meaning": {
 "de": "Längenmaß, je nach Ort 55–80 cm.",
-"en": "Measure of length, 55–80 cm depending on the town."
+"en": "Measure of length, 55–80 cm depending on the town.",
+"fr": "Mesure de longueur, 55–80 cm selon la ville.",
+"es": "Medida de longitud, 55–80 cm según la ciudad.",
+"it": "Misura di lunghezza, 55–80 cm secondo la città.",
+"pt": "Medida de comprimento, 55–80 cm conforme a cidade.",
+"nl": "Lengtemaat, 55–80 cm naargelang de stad.",
+"pl": "Miara długości, 55–80 cm zależnie od miasta."
 },
 "today": {
 "de": "etwa 55–80 cm",
-"en": "about 55–80 cm"
+"en": "about 55–80 cm",
+"fr": "environ 55–80 cm",
+"es": "unos 55–80 cm",
+"it": "circa 55–80 cm",
+"pt": "cerca de 55–80 cm",
+"nl": "ongeveer 55–80 cm",
+"pl": "około 55–80 cm"
 }
 },
 {
@@ -202,11 +370,23 @@
 "cat": "measure",
 "meaning": {
 "de": "Hohlmaß für Getreide, in Preußen knapp 55 Liter.",
-"en": "Dry measure for grain, about 55 litres in Prussia."
+"en": "Dry measure for grain, about 55 litres in Prussia.",
+"fr": "Mesure de capacité pour les grains, environ 55 litres en Prusse.",
+"es": "Medida de capacidad para grano, unos 55 litros en Prusia.",
+"it": "Misura di capacità per il grano, circa 55 litri in Prussia.",
+"pt": "Medida de capacidade para cereais, cerca de 55 litros na Prússia.",
+"nl": "Inhoudsmaat voor graan, ongeveer 55 liter in Pruisen.",
+"pl": "Miara objętości zboża, około 55 litrów w Prusach."
 },
 "today": {
 "de": "etwa 55 Liter",
-"en": "about 55 litres"
+"en": "about 55 litres",
+"fr": "environ 55 litres",
+"es": "unos 55 litros",
+"it": "circa 55 litri",
+"pt": "cerca de 55 litros",
+"nl": "ongeveer 55 liter",
+"pl": "około 55 litrów"
 }
 },
 {
@@ -216,11 +396,23 @@
 "cat": "measure",
 "meaning": {
 "de": "Maß für Holz oder Tiefe: Spannweite der Arme, etwa 1,8–1,9 m.",
-"en": "Fathom: arm span, about 1.8–1.9 m; also a stack of firewood."
+"en": "Fathom: arm span, about 1.8–1.9 m; also a stack of firewood.",
+"fr": "Brasse : envergure des bras, environ 1,8–1,9 m ; aussi une pile de bois de chauffage.",
+"es": "Braza: envergadura de los brazos, unos 1,8–1,9 m; también una pila de leña.",
+"it": "Braccio: apertura delle braccia, circa 1,8–1,9 m; anche una catasta di legna.",
+"pt": "Braça: envergadura dos braços, cerca de 1,8–1,9 m; também uma pilha de lenha.",
+"nl": "Vadem: armspanne, ongeveer 1,8–1,9 m; ook een stapel brandhout.",
+"pl": "Sążeń: rozpiętość ramion, około 1,8–1,9 m; także stos drewna opałowego."
 },
 "today": {
 "de": "etwa 1,8 m",
-"en": "about 1.8 m"
+"en": "about 1.8 m",
+"fr": "environ 1,8 m",
+"es": "unos 1,8 m",
+"it": "circa 1,8 m",
+"pt": "cerca de 1,8 m",
+"nl": "ongeveer 1,8 m",
+"pl": "około 1,8 m"
 }
 },
 {
@@ -230,11 +422,23 @@
 "cat": "measure",
 "meaning": {
 "de": "Silbermünze; 1 Taler = 30 Silbergroschen (Preußen ab 1821).",
-"en": "Silver coin; 1 thaler = 30 silver groschen (Prussia from 1821)."
+"en": "Silver coin; 1 thaler = 30 silver groschen (Prussia from 1821).",
+"fr": "Pièce d’argent ; 1 thaler = 30 gros d’argent (Prusse à partir de 1821).",
+"es": "Moneda de plata; 1 tálero = 30 groschen de plata (Prusia desde 1821).",
+"it": "Moneta d’argento; 1 tallero = 30 grossi d’argento (Prussia dal 1821).",
+"pt": "Moeda de prata; 1 táler = 30 groschen de prata (Prússia a partir de 1821).",
+"nl": "Zilveren munt; 1 daalder = 30 zilvergroschen (Pruisen vanaf 1821).",
+"pl": "Srebrna moneta; 1 talar = 30 srebrnych groszy (Prusy od 1821)."
 },
 "today": {
 "de": "Währung bis 1873",
-"en": "currency until 1873"
+"en": "currency until 1873",
+"fr": "monnaie jusqu’en 1873",
+"es": "moneda hasta 1873",
+"it": "moneta fino al 1873",
+"pt": "moeda até 1873",
+"nl": "munt tot 1873",
+"pl": "waluta do 1873"
 }
 },
 {
@@ -244,11 +448,23 @@
 "cat": "measure",
 "meaning": {
 "de": "Kleinere Münze, meist 1/24 oder 1/30 Taler.",
-"en": "Smaller coin, usually 1/24 or 1/30 of a thaler."
+"en": "Smaller coin, usually 1/24 or 1/30 of a thaler.",
+"fr": "Pièce plus petite, en général 1/24 ou 1/30 de thaler.",
+"es": "Moneda menor, por lo general 1/24 o 1/30 de tálero.",
+"it": "Moneta più piccola, di solito 1/24 o 1/30 di tallero.",
+"pt": "Moeda menor, em geral 1/24 ou 1/30 de táler.",
+"nl": "Kleinere munt, meestal 1/24 of 1/30 daalder.",
+"pl": "Mniejsza moneta, zwykle 1/24 lub 1/30 talara."
 },
 "today": {
 "de": "Kleingeld",
-"en": "small coin"
+"en": "small coin",
+"fr": "petite pièce",
+"es": "moneda pequeña",
+"it": "spicciolo",
+"pt": "moeda pequena",
+"nl": "kleingeld",
+"pl": "drobna moneta"
 }
 },
 {
@@ -258,11 +474,23 @@
 "cat": "measure",
 "meaning": {
 "de": "Münze in Norddeutschland; 48 Schilling = 1 Reichstaler (Hamburg).",
-"en": "Coin in northern Germany; 48 schillings = 1 thaler (Hamburg)."
+"en": "Coin in northern Germany; 48 schillings = 1 thaler (Hamburg).",
+"fr": "Pièce du nord de l’Allemagne ; 48 schillings = 1 thaler (Hambourg).",
+"es": "Moneda del norte de Alemania; 48 chelines = 1 tálero (Hamburgo).",
+"it": "Moneta della Germania settentrionale; 48 scellini = 1 tallero (Amburgo).",
+"pt": "Moeda do norte da Alemanha; 48 xelins = 1 táler (Hamburgo).",
+"nl": "Munt in Noord-Duitsland; 48 schelling = 1 daalder (Hamburg).",
+"pl": "Moneta w północnych Niemczech; 48 szylingów = 1 talar (Hamburg)."
 },
 "today": {
 "de": "Kleingeld",
-"en": "small coin"
+"en": "small coin",
+"fr": "petite pièce",
+"es": "moneda pequeña",
+"it": "spicciolo",
+"pt": "moeda pequena",
+"nl": "kleingeld",
+"pl": "drobna moneta"
 }
 },
 {
@@ -272,11 +500,23 @@
 "cat": "measure",
 "meaning": {
 "de": "Gewicht, etwa 1/30 bis 1/32 Pfund (rund 15 g).",
-"en": "Weight, about 1/30 to 1/32 pound (about 15 g)."
+"en": "Weight, about 1/30 to 1/32 pound (about 15 g).",
+"fr": "Poids, environ 1/30 à 1/32 de livre (environ 15 g).",
+"es": "Peso, aproximadamente 1/30 a 1/32 de libra (unos 15 g).",
+"it": "Peso, circa da 1/30 a 1/32 di libbra (circa 15 g).",
+"pt": "Peso, cerca de 1/30 a 1/32 de libra (cerca de 15 g).",
+"nl": "Gewicht, ongeveer 1/30 tot 1/32 pond (ongeveer 15 g).",
+"pl": "Waga, około 1/30 do 1/32 funta (około 15 g)."
 },
 "today": {
 "de": "etwa 15 g",
-"en": "about 15 g"
+"en": "about 15 g",
+"fr": "environ 15 g",
+"es": "unos 15 g",
+"it": "circa 15 g",
+"pt": "cerca de 15 g",
+"nl": "ongeveer 15 g",
+"pl": "około 15 g"
 }
 },
 {
@@ -286,11 +526,23 @@
 "cat": "illness",
 "meaning": {
 "de": "Langsames Abmagern, meist Tuberkulose.",
-"en": "Slow wasting away, mostly tuberculosis."
+"en": "Slow wasting away, mostly tuberculosis.",
+"fr": "Dépérissement lent, le plus souvent la tuberculose.",
+"es": "Consunción lenta, casi siempre tuberculosis.",
+"it": "Lento deperimento, per lo più tubercolosi.",
+"pt": "Definhamento lento, quase sempre tuberculose.",
+"nl": "Langzaam wegkwijnen, meestal tuberculose.",
+"pl": "Powolne wyniszczenie, najczęściej gruźlica."
 },
 "today": {
 "de": "Tuberkulose",
-"en": "tuberculosis"
+"en": "tuberculosis",
+"fr": "tuberculose",
+"es": "tuberculosis",
+"it": "tubercolosi",
+"pt": "tuberculose",
+"nl": "tuberculose",
+"pl": "gruźlica"
 }
 },
 {
@@ -300,11 +552,23 @@
 "cat": "illness",
 "meaning": {
 "de": "Fieber mit Verwirrtheit, meist Typhus oder Fleckfieber.",
-"en": "Fever with confusion, mostly typhoid or typhus."
+"en": "Fever with confusion, mostly typhoid or typhus.",
+"fr": "Fièvre avec confusion, le plus souvent typhoïde ou typhus.",
+"es": "Fiebre con confusión, casi siempre fiebre tifoidea o tifus.",
+"it": "Febbre con confusione mentale, per lo più tifo addominale o petecchiale.",
+"pt": "Febre com confusão, quase sempre febre tifoide ou tifo.",
+"nl": "Koorts met verwardheid, meestal buiktyfus of vlektyfus.",
+"pl": "Gorączka z zaburzeniami świadomości, najczęściej dur brzuszny lub plamisty."
 },
 "today": {
 "de": "Typhus",
-"en": "typhoid fever"
+"en": "typhoid fever",
+"fr": "fièvre typhoïde",
+"es": "fiebre tifoidea",
+"it": "febbre tifoide",
+"pt": "febre tifoide",
+"nl": "tyfus",
+"pl": "dur brzuszny"
 }
 },
 {
@@ -314,11 +578,23 @@
 "cat": "illness",
 "meaning": {
 "de": "Krampfartiger Husten, gefährlich für Kleinkinder.",
-"en": "Convulsive cough, dangerous for small children."
+"en": "Convulsive cough, dangerous for small children.",
+"fr": "Toux convulsive, dangereuse pour les petits enfants.",
+"es": "Tos convulsiva, peligrosa para los niños pequeños.",
+"it": "Tosse convulsa, pericolosa per i bambini piccoli.",
+"pt": "Tosse convulsa, perigosa para crianças pequenas.",
+"nl": "Krampachtige hoest, gevaarlijk voor kleine kinderen.",
+"pl": "Napadowy kaszel, groźny dla małych dzieci."
 },
 "today": {
 "de": "Keuchhusten",
-"en": "whooping cough"
+"en": "whooping cough",
+"fr": "coqueluche",
+"es": "tos ferina",
+"it": "pertosse",
+"pt": "tosse convulsa",
+"nl": "kinkhoest",
+"pl": "krztusiec"
 }
 },
 {
@@ -328,11 +604,23 @@
 "cat": "illness",
 "meaning": {
 "de": "Schwellungen durch Wasser im Körper, oft Herz- oder Nierenleiden.",
-"en": "Swelling from fluid in the body, often heart or kidney disease."
+"en": "Swelling from fluid in the body, often heart or kidney disease.",
+"fr": "Gonflement dû à du liquide dans le corps, souvent maladie du cœur ou des reins.",
+"es": "Hinchazón por líquido en el cuerpo, a menudo enfermedad del corazón o del riñón.",
+"it": "Gonfiore per liquido nel corpo, spesso malattia di cuore o reni.",
+"pt": "Inchaço por líquido no corpo, muitas vezes doença do coração ou dos rins.",
+"nl": "Zwelling door vocht in het lichaam, vaak hart- of nierziekte.",
+"pl": "Obrzęk od płynu w ciele, często choroba serca lub nerek."
 },
 "today": {
 "de": "Ödeme, Herzschwäche",
-"en": "oedema, heart failure"
+"en": "oedema, heart failure",
+"fr": "œdème, insuffisance cardiaque",
+"es": "edema, insuficiencia cardiaca",
+"it": "edema, scompenso cardiaco",
+"pt": "edema, insuficiência cardíaca",
+"nl": "oedeem, hartfalen",
+"pl": "obrzęki, niewydolność serca"
 }
 },
 {
@@ -342,11 +630,23 @@
 "cat": "illness",
 "meaning": {
 "de": "Infektion nach der Geburt, häufige Todesursache junger Mütter.",
-"en": "Infection after childbirth, a common cause of death of young mothers."
+"en": "Infection after childbirth, a common cause of death of young mothers.",
+"fr": "Infection après l’accouchement, cause fréquente de décès des jeunes mères.",
+"es": "Infección tras el parto, causa frecuente de muerte de madres jóvenes.",
+"it": "Infezione dopo il parto, causa frequente di morte delle giovani madri.",
+"pt": "Infeção após o parto, causa frequente de morte de mães jovens.",
+"nl": "Infectie na de bevalling, vaak doodsoorzaak van jonge moeders.",
+"pl": "Zakażenie po porodzie, częsta przyczyna śmierci młodych matek."
 },
 "today": {
 "de": "Wochenbettinfektion",
-"en": "puerperal fever"
+"en": "puerperal fever",
+"fr": "fièvre puerpérale",
+"es": "fiebre puerperal",
+"it": "febbre puerperale",
+"pt": "febre puerperal",
+"nl": "kraamvrouwenkoorts",
+"pl": "gorączka połogowa"
 }
 },
 {
@@ -356,11 +656,23 @@
 "cat": "illness",
 "meaning": {
 "de": "Plötzlicher Tod oder Lähmung, meist Schlaganfall.",
-"en": "Sudden death or paralysis, mostly a stroke."
+"en": "Sudden death or paralysis, mostly a stroke.",
+"fr": "Mort subite ou paralysie, le plus souvent un AVC.",
+"es": "Muerte súbita o parálisis, casi siempre un ictus.",
+"it": "Morte improvvisa o paralisi, per lo più un ictus.",
+"pt": "Morte súbita ou paralisia, quase sempre um AVC.",
+"nl": "Plotselinge dood of verlamming, meestal een beroerte.",
+"pl": "Nagła śmierć lub paraliż, najczęściej udar."
 },
 "today": {
 "de": "Schlaganfall",
-"en": "stroke"
+"en": "stroke",
+"fr": "accident vasculaire cérébral",
+"es": "ictus",
+"it": "ictus",
+"pt": "AVC",
+"nl": "beroerte",
+"pl": "udar mózgu"
 }
 },
 {
@@ -370,11 +682,23 @@
 "cat": "illness",
 "meaning": {
 "de": "Halsentzündung mit Atemnot, oft Diphtherie.",
-"en": "Throat infection with breathlessness, often diphtheria."
+"en": "Throat infection with breathlessness, often diphtheria.",
+"fr": "Infection de la gorge avec étouffement, souvent la diphtérie.",
+"es": "Infección de garganta con ahogo, a menudo difteria.",
+"it": "Infezione della gola con affanno, spesso difterite.",
+"pt": "Infeção da garganta com falta de ar, muitas vezes difteria.",
+"nl": "Keelontsteking met benauwdheid, vaak difterie.",
+"pl": "Zakażenie gardła z dusznością, często błonica."
 },
 "today": {
 "de": "Diphtherie",
-"en": "diphtheria"
+"en": "diphtheria",
+"fr": "diphtérie",
+"es": "difteria",
+"it": "difterite",
+"pt": "difteria",
+"nl": "difterie",
+"pl": "błonica"
 }
 },
 {
@@ -384,11 +708,23 @@
 "cat": "illness",
 "meaning": {
 "de": "Tod im hohen Alter ohne genannte Krankheit.",
-"en": "Death in old age without a named illness."
+"en": "Death in old age without a named illness.",
+"fr": "Décès dans la vieillesse sans maladie nommée.",
+"es": "Muerte en la vejez sin enfermedad concreta.",
+"it": "Morte in età avanzata senza una malattia precisa.",
+"pt": "Morte na velhice sem doença indicada.",
+"nl": "Overlijden op hoge leeftijd zonder genoemde ziekte.",
+"pl": "Śmierć w starości bez wskazanej choroby."
 },
 "today": {
 "de": "Altersschwäche",
-"en": "old age"
+"en": "old age",
+"fr": "vieillesse",
+"es": "vejez",
+"it": "vecchiaia",
+"pt": "velhice",
+"nl": "ouderdom",
+"pl": "starość"
 }
 },
 {
@@ -398,11 +734,23 @@
 "cat": "abbr",
 "meaning": {
 "de": "„den“, „der“ oder „dem“ vor Datum und Namen.",
-"en": "“the” (den/der/dem) before dates and names."
+"en": "“the” (den/der/dem) before dates and names.",
+"fr": "« le/la » (den/der/dem) devant les dates et les noms.",
+"es": "«el/la» (den/der/dem) delante de fechas y nombres.",
+"it": "«il/la» (den/der/dem) davanti a date e nomi.",
+"pt": "«o/a» (den/der/dem) antes de datas e nomes.",
+"nl": "„de” (den/der/dem) vóór data en namen.",
+"pl": "rodzajnik (den/der/dem) przed datami i imionami."
 },
 "today": {
 "de": "den",
-"en": "the"
+"en": "the",
+"fr": "le",
+"es": "el",
+"it": "il",
+"pt": "o",
+"nl": "de",
+"pl": "rodzajnik"
 }
 },
 {
@@ -412,11 +760,23 @@
 "cat": "abbr",
 "meaning": {
 "de": "„und“.",
-"en": "“and”."
+"en": "“and”.",
+"fr": "« et ».",
+"es": "«y».",
+"it": "«e».",
+"pt": "«e».",
+"nl": "„en”.",
+"pl": "„i”."
 },
 "today": {
 "de": "und",
-"en": "and"
+"en": "and",
+"fr": "et",
+"es": "y",
+"it": "e",
+"pt": "e",
+"nl": "en",
+"pl": "i"
 }
 },
 {
@@ -426,11 +786,23 @@
 "cat": "abbr",
 "meaning": {
 "de": "„selig“: bereits verstorben.",
-"en": "“blessed”: already deceased."
+"en": "“blessed”: already deceased.",
+"fr": "« bienheureux » : déjà décédé.",
+"es": "«bienaventurado»: ya fallecido.",
+"it": "«beato»: già defunto.",
+"pt": "«bem-aventurado»: já falecido.",
+"nl": "„zalig”: reeds overleden.",
+"pl": "„błogosławionej pamięci”: już zmarły."
 },
 "today": {
 "de": "verstorben",
-"en": "deceased"
+"en": "deceased",
+"fr": "décédé",
+"es": "fallecido",
+"it": "defunto",
+"pt": "falecido",
+"nl": "overleden",
+"pl": "zmarły"
 }
 },
 {
@@ -440,11 +812,23 @@
 "cat": "abbr",
 "meaning": {
 "de": "„geboren“ oder „geborene“ (Mädchenname).",
-"en": "“born” or “née” (maiden name)."
+"en": "“born” or “née” (maiden name).",
+"fr": "« né » ou « née » (nom de jeune fille).",
+"es": "«nacido» o «de soltera» (apellido de soltera).",
+"it": "«nato» o «nata» (cognome da nubile).",
+"pt": "«nascido» ou «em solteira» (apelido de solteira).",
+"nl": "„geboren” of meisjesnaam.",
+"pl": "„urodzony” lub „z domu” (nazwisko panieńskie)."
 },
 "today": {
 "de": "geboren",
-"en": "born / née"
+"en": "born / née",
+"fr": "né / née",
+"es": "nacido / de soltera",
+"it": "nato / nata",
+"pt": "nascido / em solteira",
+"nl": "geboren / meisjesnaam",
+"pl": "urodzony / z domu"
 }
 },
 {
@@ -454,11 +838,23 @@
 "cat": "abbr",
 "meaning": {
 "de": "Ehefrau.",
-"en": "Wife."
+"en": "Wife.",
+"fr": "Épouse.",
+"es": "Esposa.",
+"it": "Moglie.",
+"pt": "Esposa.",
+"nl": "Echtgenote.",
+"pl": "Żona."
 },
 "today": {
 "de": "Ehefrau",
-"en": "wife"
+"en": "wife",
+"fr": "épouse",
+"es": "esposa",
+"it": "moglie",
+"pt": "esposa",
+"nl": "echtgenote",
+"pl": "żona"
 }
 },
 {
@@ -468,11 +864,23 @@
 "cat": "abbr",
 "meaning": {
 "de": "Sohn (filius) oder Tochter (filia).",
-"en": "Son (filius) or daughter (filia)."
+"en": "Son (filius) or daughter (filia).",
+"fr": "Fils (filius) ou fille (filia).",
+"es": "Hijo (filius) o hija (filia).",
+"it": "Figlio (filius) o figlia (filia).",
+"pt": "Filho (filius) ou filha (filia).",
+"nl": "Zoon (filius) of dochter (filia).",
+"pl": "Syn (filius) lub córka (filia)."
 },
 "today": {
 "de": "Sohn/Tochter",
-"en": "son/daughter"
+"en": "son/daughter",
+"fr": "fils/fille",
+"es": "hijo/hija",
+"it": "figlio/figlia",
+"pt": "filho/filha",
+"nl": "zoon/dochter",
+"pl": "syn/córka"
 }
 },
 {
@@ -482,11 +890,23 @@
 "cat": "abbr",
 "meaning": {
 "de": "Getraut (Heiratseintrag).",
-"en": "Married (marriage entry)."
+"en": "Married (marriage entry).",
+"fr": "Marié (acte de mariage).",
+"es": "Casado (partida de matrimonio).",
+"it": "Sposato (atto di matrimonio).",
+"pt": "Casado (registo de casamento).",
+"nl": "Getrouwd (huwelijksakte).",
+"pl": "Zaślubiony (akt małżeństwa)."
 },
 "today": {
 "de": "getraut",
-"en": "married"
+"en": "married",
+"fr": "marié",
+"es": "casado",
+"it": "sposato",
+"pt": "casado",
+"nl": "getrouwd",
+"pl": "zaślubiony"
 }
 },
 {
@@ -496,11 +916,23 @@
 "cat": "abbr",
 "meaning": {
 "de": "Getauft.",
-"en": "Baptised."
+"en": "Baptised.",
+"fr": "Baptisé.",
+"es": "Bautizado.",
+"it": "Battezzato.",
+"pt": "Batizado.",
+"nl": "Gedoopt.",
+"pl": "Ochrzczony."
 },
 "today": {
 "de": "getauft",
-"en": "baptised"
+"en": "baptised",
+"fr": "baptisé",
+"es": "bautizado",
+"it": "battezzato",
+"pt": "batizado",
+"nl": "gedoopt",
+"pl": "ochrzczony"
 }
 },
 {
@@ -510,11 +942,23 @@
 "cat": "abbr",
 "meaning": {
 "de": "Begraben.",
-"en": "Buried."
+"en": "Buried.",
+"fr": "Inhumé.",
+"es": "Sepultado.",
+"it": "Sepolto.",
+"pt": "Sepultado.",
+"nl": "Begraven.",
+"pl": "Pochowany."
 },
 "today": {
 "de": "begraben",
-"en": "buried"
+"en": "buried",
+"fr": "inhumé",
+"es": "sepultado",
+"it": "sepolto",
+"pt": "sepultado",
+"nl": "begraven",
+"pl": "pochowany"
 }
 },
 {
@@ -524,11 +968,23 @@
 "cat": "abbr",
 "meaning": {
 "de": "Name unbekannt.",
-"en": "Name unknown."
+"en": "Name unknown.",
+"fr": "Nom inconnu.",
+"es": "Nombre desconocido.",
+"it": "Nome sconosciuto.",
+"pt": "Nome desconhecido.",
+"nl": "Naam onbekend.",
+"pl": "Imię nieznane."
 },
 "today": {
 "de": "unbekannt",
-"en": "unknown"
+"en": "unknown",
+"fr": "inconnu",
+"es": "desconocido",
+"it": "sconosciuto",
+"pt": "desconhecido",
+"nl": "onbekend",
+"pl": "nieznane"
 }
 },
 {
@@ -538,11 +994,23 @@
 "cat": "abbr",
 "meaning": {
 "de": "Nach dem Tod (z. B. Kind nach dem Tod des Vaters geboren).",
-"en": "After death (e.g. child born after the father died)."
+"en": "After death (e.g. child born after the father died).",
+"fr": "Après la mort (p. ex. enfant né après le décès du père).",
+"es": "Después de la muerte (p. ej., hijo nacido tras morir el padre).",
+"it": "Dopo la morte (ad es. figlio nato dopo la morte del padre).",
+"pt": "Após a morte (p. ex. filho nascido depois da morte do pai).",
+"nl": "Na de dood (bv. kind geboren na het overlijden van de vader).",
+"pl": "Po śmierci (np. dziecko urodzone po śmierci ojca)."
 },
 "today": {
 "de": "nach dem Tod",
-"en": "after death"
+"en": "after death",
+"fr": "après le décès",
+"es": "tras la muerte",
+"it": "dopo la morte",
+"pt": "após a morte",
+"nl": "na de dood",
+"pl": "po śmierci"
 }
 },
 {
@@ -552,11 +1020,23 @@
 "cat": "abbr",
 "meaning": {
 "de": "Post von und zu Soldaten im Krieg, portofrei befördert.",
-"en": "Mail to and from soldiers in wartime, sent free of charge."
+"en": "Mail to and from soldiers in wartime, sent free of charge.",
+"fr": "Courrier des soldats en temps de guerre, acheminé gratuitement.",
+"es": "Correo de y para los soldados en tiempo de guerra, gratuito.",
+"it": "Posta da e per i soldati in tempo di guerra, gratuita.",
+"pt": "Correio de e para soldados em tempo de guerra, gratuito.",
+"nl": "Post van en naar soldaten in oorlogstijd, gratis verzonden.",
+"pl": "Poczta do i od żołnierzy w czasie wojny, bezpłatna."
 },
 "today": {
 "de": "Soldatenpost",
-"en": "forces mail"
+"en": "forces mail",
+"fr": "poste militaire",
+"es": "correo militar",
+"it": "posta militare",
+"pt": "correio militar",
+"nl": "veldpost",
+"pl": "poczta polowa"
 }
 }
 ]

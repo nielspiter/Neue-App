@@ -38,7 +38,7 @@ Pflicht-Verbesserungen aus `entwuerfe/abstimmung.md` 1–5 eingebaut (Muster sta
 einheitlicher Fotosatz, Start ohne leere Fläche).
 
 ## Offene Punkte
-- Wörterbuch-Bedeutungen nur DE + EN; FR, ES, IT, PT, NL, PL zeigen Englisch (Übersetzung nachziehen).
+- Wörterbuch-Bedeutungen in allen 8 Sprachen (FR, ES, IT, PT, NL, PL am 14.12. ergänzt; Gegenlesen durch Astra beantragt).
 - Name „Zeilenweise“ ist Arbeitsname: Namens- und Logo-Abstimmung (Auftrag 19:40/19:50) steht aus; Symbol ist Platzhalter.
 - Schärfere Fotos (`sendsFineDetail`) an: Kosten je Seite messen (Hürde H4).
 

@@ -77,7 +77,10 @@ final class ZeilenweiseTests: XCTestCase {
         XCTAssertTrue(Glossary.used(in: ["Das Brod ist knapp, sagte der Hufner."]).contains("Hufner"))
         for entry in Glossary.all {
             XCTAssertFalse(entry.meaningText("de").isEmpty, entry.term)
-            XCTAssertFalse(entry.meaningText("pl").isEmpty, entry.term) // fällt auf Englisch zurück
+            for lang in AppLang.codes {
+                XCTAssertNotNil(entry.meaning[lang], "\(entry.term) \(lang)")
+                XCTAssertNotNil(entry.today[lang], "\(entry.term) \(lang)")
+            }
             XCTAssertTrue(Glossary.categories.contains(entry.cat), entry.term)
         }
     }

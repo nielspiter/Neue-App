@@ -1,7 +1,7 @@
 import Foundation
 
-/// Wörterbuch alter Begriffe (Resources/glossary.json), offline. Bedeutungen auf Deutsch und Englisch;
-/// die übrigen sechs Sprachen zeigen bis zur Übersetzung den englischen Text (APP.md, offene Punkte).
+/// Wörterbuch alter Begriffe (Resources/glossary.json), offline. Bedeutungen in allen acht Sprachen;
+/// fehlt eine Sprache, erscheint der englische Text.
 struct GlossaryEntry: Codable, Identifiable, Equatable {
     var term: String
     var also: String
