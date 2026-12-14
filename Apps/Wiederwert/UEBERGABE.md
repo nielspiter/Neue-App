@@ -18,6 +18,18 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
 - Offene Zweige (nicht eingemischt): `claude/konto1-ww-0273` (`371c63477`, Scharfschalten Stufe A, braucht Ja des Inhabers und geprüfte Kategoriepfade, liegt auf altem Stand);
   `claude/konto1-ww-0276` (`8f04aec3a`, zurückgestellt, nicht weiterbauen).
 
+## Fenster der Börse in der App (WW-0083, 14.12.2026, Inhaber nach Test 147)
+- Befund des Inhabers: „An willhaben übergeben“ öffnet willhaben, füllt aber nichts aus (so gebaut: Fotos in Fotos, Text kopiert).
+- Neu: `Sources/MarketWindow.swift` (WKWebView mit dauerhafter Anmeldung auf diesem iPhone), Knopf auf „Veröffentlichen“
+  (`Views/Video12OfferViews.swift`) „Im App-Fenster bei … einstellen (Test)“ für willhaben und Kleinanzeigen, nur TestFlight
+  (`MarketWindow.available`). Der Nutzer meldet sich auf der echten Seite an; „Formular ausfüllen“ sucht Felder nach Name/Beschriftung
+  und trägt Titel, Beschreibung, Preis und Fotos ein (Fotos über das Foto-Feld der Seite). Kategorie, Zustand usw. wählt der Nutzer,
+  abschicken tut er selbst. Test `Tests/WW0083MarketWindowTests.swift`.
+- Ungeprüft am Gerät: welche Felder auf den echten Formularen wirklich gefunden werden und ob die Börse Fotos über das Foto-Feld annimmt.
+  Anmelden mit Google im Fenster sperrt Google selbst (dann E-Mail und Passwort der Börse nehmen). Nächster Schritt nach der Rückmeldung:
+  Feldnamen je Börse fest eintragen, Kategorie und Zustand mit ausfüllen.
+- Reiter „Angebot prüfen“: Archiv-Eintrag `bargainTab` (Video12Archive), ab Werk weg, im Archiv zurückholbar.
+
 ## Sprachauswahl (14.12.2026, SOLL.md 04:30/04:40)
 - `Sources/L10n.swift`: `AppLanguage` (Schlüssel `appLanguage`, leer = wie das iPhone), `T()` liest das gewählte `<sprache>.lproj`;
   `WiederwertApp` zeichnet `RootView` bei Wechsel neu (`.id`) und setzt `\.locale`. Profilzeile „Sprache“ in `Views/OtherViews.swift`.
