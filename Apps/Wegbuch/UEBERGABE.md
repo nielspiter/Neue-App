@@ -1,9 +1,13 @@
 # Übergabe: Wegbuch (Projekt „fahrtenbuch“)
 
-Chat: „1 App-Programmierung › Fahrtenbuch“ (Konto 1) · Zweig `claude/fahrtenbuch-leitbild` (von `claude/project-thread-hebc7k`)
+Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Startauftrag `koordination/start-konto2/fahrtenbuch.md`; vorher Konto 1) · Zweig `claude/fahrtenbuch-leitbild` (von `claude/project-thread-hebc7k`)
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 14.12.2026 (Konto 2): **Übernahme durch Konto 2.** Vorrang jetzt: Entwürfe nach SOLL.md-Nachträgen 15:40–18:15 neu
+  (5 eigene Grundstile + Stilregister, je Bildschirm 5 Varianten mit Driversnote-Nachzeichnung, Bewertung A–F mit zweitem Bewerter,
+  Abstand ≥ 4/6 sichtbar und ≥ 3/6 Aufbau, 2 Markenzeichen, kein KI-Look) → Astra-Abstimmung → App auf Platz 1 umbauen.
+  Ergebnisse unter `entwuerfe/` (entwuerfe.json, bewertung.md, theme-platz1.md, bilder/), alte Entwürfe in `entwuerfe/alt/`. SOLL.md Punkt 9 ergänzt.
 - 14.12.2026: **Bau erster Stand mit Platz 1** (nicht kompiliert, kein Prüflauf): Eingang mit Frist und Wischen, „Alle bestätigen“,
   Fahrten nach Monat mit Lücken und Änderungsverlauf, ＋ (Fahrt von Hand, Kilometerstand, Fahrt starten/beenden), Bericht PDF + CSV
   mit Änderungsprotokoll und Prüfsumme (Kern `ReportPDF`, `SealedBook`), Mehr (Fahrzeuge, Orte, Arbeitszeiten, Erinnerung, Sprache,
@@ -14,6 +18,9 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch ·
   (9 Links, `docs/leitbild/videos/auftraege.md` auf cznay1). Bau erlaubt mit Annahmen (Inhaber 14.12. 04:00).
 
 ## Nächste Schritte
+0. (Konto 2, jetzt) Neue Entwürfe fertig → Frage `fahrtenbuch-entwuerfe` im neuen Format (cznay1) → Astra-Abstimmung
+   (`docs/qualitaet/gegenlesen/anfrage.txt`, Auftrag `eingabe/design-wegbuch-auftrag.md`, Bilder auf cznay1) → `entwuerfe/abstimmung.md` →
+   Theme und Views auf Platz 1 umbauen.
 1. Steuerung: `Wegbuch` in `scripts/aktive_apps.txt`, Zeile in `docs/VARIANTEN.md`, Entwurfsseite veröffentlichen.
 2. Ein Prüflauf (CI) → Fehler beheben → Testversion (TestFlight-Workflow mit Ordner `Wegbuch`).
 3. Zweiter Schritt: automatische Fahrterkennung (CoreLocation + CoreMotion, Erklärschritt vor „Standort: immer“), dann Tacho-Foto.

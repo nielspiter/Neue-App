@@ -54,3 +54,13 @@ Ziffern. Symbol: Weg mit Haken (kein Auto, keine Marke). Name Wegbuch, Untertite
 ## 8. Preis (Vorschlag 4.12., Geld entscheidet der Inhaber)
 Jahr 44,99 €, Monat 5,99 €, 7 Tage gratis, kein Wochenabo. Gratis: Buch von Hand bis 15 Fahrten im Monat; Lesen und Export bereits
 gespeicherter Fahrten immer.
+
+## 9. Design-Regeln 14.12.2026 (SOLL.md Nachträge 15:40–18:15, Konto 2)
+- **Kein KI-Look** (Nachtrag 18:15 B, feste Anforderung): keine gleich runden Karten mit weichem Schatten, kein 2×2-Kachelraster, keine Symbole
+  im farbigen Kreis, keine Begrüßung als Kopf, kein Fortschrittsring als Hauptelement, keine Verläufe/Glas, keine Emoji- oder Funkel-Symbole,
+  keine Creme-Grün-Welt, keine zentrierten Standard-Leerzustände. Höchstens eines davon, begründet. Pflicht: bewusste Ungleichheit im Raster,
+  mind. 3 Schriftstufen, eigene Symbole, Diagramme aus der Sache (Tacho, Kilometer-Kette, Frist), echte Beispielinhalte, Tonfall der Zielgruppe.
+- **Eigenständig** (15:40–17:30): 5 eigene Grundstile mit eigenem Schriftpaar (Stilregister), je Bildschirm 5 Varianten inkl. Marktführer-Nachzeichnung
+  (Driversnote); Platz 1 nur mit ≥ 4/6 sichtbaren und ≥ 3/6 Aufbau-Unterschieden, 2 Markenzeichen auf dem Start, Bewertung A25 B20 C15 D10 E20 F10.
+- **Abstimmung mit Astra** (17:45/18:15 A): bis zu 3 Runden; Ergebnis gilt als freigegeben. Alle anderen Entwürfe bleiben in `entwuerfe/`
+  und sind über zentrale Stil-Werte austauschbar. Ablauf: `entwuerfe/bewertung.md`, `entwuerfe/abstimmung.md`.
