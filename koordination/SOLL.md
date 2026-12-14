@@ -429,3 +429,14 @@ auf welchen Branchenführer sich die App bezieht, wenn es die Funktionalität we
 - Projektseite: Feld `leitbild` je Projekt (Branchenführer, dessen Funktionen nachgebaut werden; eigene Idee = „kein Nachbau“), Spalte in der Übersicht
   und Zeile im Soll-Konzept. Jeder Projekt-Chat hält es aktuell.
 - Schlaf-Tagebuch („Nachtbuch“, Vorbild Sleep Cycle) wird weitergebaut (Konto 2, Zweig claude/schlaf-leitbild).
+
+## Nachtrag 14.12.2026 ca. 03:50 Wien: Aufgaben fein aufgelistet, alle 20 Apps gleichzeitig (Inhaber, bindend)
+
+Inhaber: „dass die Meilensteine da wesentlich feiner sind … dass die Aufgaben dort genau auftauchen … wenn verglichen wird bei den Marktführern …
+welche Funktionalitäten … dass da YouTube-Videos geschaut werden … möglichst alles so detailliert wie möglich … und dass an allen 20 Apps begonnen
+wird und dass dort die Aufgaben auch parallel abgearbeitet werden, ohne Unterbrechung.“
+- Feld `aufgaben` je Projekt auf der Projektseite (koordination/PROJEKTSEITEN.md, Vorlage koordination/AUFGABEN_VORLAGE.json), nach jeder Aufgabe nachziehen.
+- Alle 20 Apps laufen gleichzeitig, je App ein Chat. Konto 1 hat für die 8 neuen Apps (Zyklus & Baby, Fundwert, Einrichten mit KI, Rezepte & Wochenplan,
+  Zutatenklar, Schwangerschaft, Paket-Verfolgung, Fahrtenbuch) am 14.12. je einen Chat gestartet. Konto 2 baut weiter die übrigen.
+  Diese Anweisung ist jünger als die 60-%-Grenze (Nachtrag 02:00) und geht ihr vor; die feste Reserve für die Steuerung (ab ca. 85 % Konto 1) bleibt:
+  dann übergeben die Konto-1-Bau-Chats per UEBERGABE.md an Konto 2 und ruhen, bis Konto 1 wieder frei ist (Mi 11:00 Wien).

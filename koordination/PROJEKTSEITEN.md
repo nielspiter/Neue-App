@@ -98,3 +98,10 @@ Die Steuerung stößt ihn dafür bei jeder Runde mit einer Nachricht an („Meld
 | mac, zugang2 | „4 Technik > Mac Bau-Rechner“ bzw. die Steuerung |
 Projekte ohne eigenen Chat pflegt die Steuerung. Erstbefüllung am 14.12. aus den Repo-Dateien; Apotheke, Baukasten und Milchglas
 sind noch leer und werden von ihren Chats gefüllt.
+
+## Nachtrag 14.12.2026: Aufgaben im Einzelnen (Inhaber: „möglichst alles so detailliert wie möglich“)
+Feld `aufgaben` je Projekt: Liste `{nr, phase, titel, status: offen/laeuft/erledigt/wartet, datum (JJJJ-MM-TT, erledigt am bzw. geplant), ergebnis (ein Satz, was herauskam), link (https, optional)}`.
+Vorlage für Apps mit 28 Schritten (Leitbild mit Videos und Funktionsliste, Soll, Entwürfe, Bau, Test, Veröffentlichung): `koordination/AUFGABEN_VORLAGE.json`.
+Andere Projekte legen eigene Aufgaben in gleicher Feinheit an. Nach JEDER erledigten oder begonnenen Aufgabe Status, Datum, Ergebnis nachziehen
+(immer die ganze Liste schicken). Zusätzliche Aufgaben (z. B. einzelne Videos, einzelne Funktionen) dürfen und sollen als eigene Zeilen dazukommen.
+Die Seite zeigt sie als Tabelle „Aufgaben im Einzelnen“ und in der Übersicht „x/y erledigt, jetzt: …“.
