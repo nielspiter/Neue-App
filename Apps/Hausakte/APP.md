@@ -1,0 +1,7 @@
+# Hausakte (Arbeitsname, Projekt-id: scanner)
+
+Scanner für die wichtigen Papiere eines Haushalts: Ausweis, Verträge, Policen, Zeugnisse, Garantien fotografieren, als saubere PDF
+ablegen, automatisch in die richtige Mappe sortieren und an Ablaufdaten und Kündigungsfristen erinnern. Dazu die „Notfallmappe“ als
+ein PDF für Angehörige. Alles bleibt auf dem Gerät; nur auf Wunsch liest die Foto-KI einzelne Felder aus.
+Zweig: `claude/scanner-leitbild` (von `claude/project-thread-hebc7k`). Leitbild CamScanner. Soll: `SOLL.md`. Stand: `UEBERGABE.md`.
+Abgrenzung zur Schwester-App Briefklar: Briefklar erklärt eingehende Briefe und schreibt Antworten; Hausakte verwahrt Dokumente auf Dauer.
