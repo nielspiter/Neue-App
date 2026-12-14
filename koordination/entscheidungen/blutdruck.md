@@ -2,3 +2,9 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-14 14:10 Wien · Sprachauswahl im Profil („Ich“ → Sprache: Wie das iPhone + DE, EN, FR, ES, IT, PT, NL, PL), sofort wirksam, Datum/Uhrzeit folgen der gewählten Sprache · Inhaber SOLL-Nachtrag 04:40
+- 2026-12-14 14:10 Wien · Prüflauf gestartet (gedeckt durch Startauftrag und SOLL-Nachtrag 14:00); dafür steht auf dem Zweig claude/blutdruck-leitbild nur Pulsbuch in scripts/aktive_apps.txt (vor dem Einmischen in den Sammelzweig zurücksetzen) · Konto 1, Chat „1 App-Programmierung › Blutdruck-Tagebuch“
+- 2026-12-14 14:00 Wien · Annahme: Preis 39,99 €/Jahr und 6,99 €/Monat, Arzt-Bericht (PDF/CSV) bleibt gratis · Apps/Pulsbuch/APP.md
+- 2026-12-14 14:00 Wien · Annahme: Kein Ablesen des Messgeräts per Foto in der ersten Fassung; alle Daten bleiben auf dem iPhone. Grund: Datenschutz-Versprechen der App, Fragestellung offen · Apps/Pulsbuch/UEBERGABE.md
+- 2026-12-14 14:00 Wien · Annahme: Leitlinien-Farben (ESH 2023) nicht ab Werk; nur der eigene, vom Arzt genannte Zielbereich wird verglichen. Grund: kein Medizinprodukt, keine Deutung · Apps/Pulsbuch/SOLL.md
+- 2026-12-14 14:00 Wien · Annahme: Entwürfe nach Platz 1 je Bildschirm (Start-A1, Eintragen-A1, Leiste-A1, Verlauf-A1, Bericht-A1, Profil-A1, Gesamtbild-A1; Petrol + Aprikose), bis der Inhaber anders wählt. Grund: Grundregel „Alles auf Auto“, Rangliste der Entwurfsseite https://claude.ai/artifact/NACe3TAUFGK8u1pUQYCSrN · Apps/Pulsbuch/UEBERGABE.md

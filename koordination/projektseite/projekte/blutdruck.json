@@ -1,0 +1,434 @@
+{
+ "name": "Blutdruck-Tagebuch (Pulsbuch)",
+ "kurz": "Blutdruck, Puls und Gewicht in Sekunden eintragen, Verlauf und Mittel morgens/abends, Bericht für den Arzt als PDF gratis. Misst nicht, keine Diagnose; alles bleibt auf dem iPhone.",
+ "zustaendig": "Konto 1 + Konto 2",
+ "leitbild": "SmartBP (DE-Abgleich „Blutdruck App“ von Folkerts)",
+ "leitbild_info": {
+  "apple_login": "unklar",
+  "icloud": "nein (eigene Cloud des Anbieters, Premium)",
+  "web": "unklar",
+  "weitere_geraete": "ja (iPad, Apple Watch, Abgleich über eigene Cloud)",
+  "quellen": [
+   "https://apps.apple.com/us/app/id519076558"
+  ],
+  "folge": "2. Schritt im Soll: Abgleich über die iCloud des Nutzers (statt fremder Cloud), Anmeldung mit Apple-ID nur falls nötig",
+  "stand": "2026-12-14"
+ },
+ "ampel": "gruen",
+ "fortschritt": 55,
+ "stand": "Erste Fassung nach Platz 1 gebaut (Heute, Eintragen, Verlauf, Bericht mit PDF/CSV, Ich). Sprachauswahl mit 8 Sprachen eingebaut, Übersetzungen laufen. Erster Prüflauf auf GitHub läuft.",
+ "stand_datum": "2026-12-14",
+ "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
+ "naechstes": "Prüflauf auswerten und Fehler beheben, 8 Sprachen fertig, dann Testversion auf TestFlight.",
+ "niels_muss": "Nichts. Wenn Sie mögen: je Bildschirm einen Entwurf wählen (sonst bleibt Platz 1).",
+ "meilensteine": [
+  {
+   "titel": "Leitbild und Soll",
+   "soll": "SmartBP erforscht, Soll",
+   "ist": "fertig",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "soll": "je Bildschirm 4 Entwürfe",
+   "ist": "fertig",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
+  },
+  {
+   "titel": "Erste Fassung in 8 Sprachen",
+   "soll": "Heute, Eintragen, Verlauf, Bericht, Ich; Sprachauswahl",
+   "ist": "gebaut, Prüflauf läuft",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "soll": "auf Ihrem iPhone",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-17",
+   "schaetzung": true,
+   "niels": "ausprobieren"
+  },
+  {
+   "titel": "Runde 2: Apple Health, mehrere Personen, Rückmeldung",
+   "soll": "",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-08",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Store-Texte, Fotos, Datenschutz in 8 Sprachen",
+   "soll": "",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-15",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Freigabe und Einreichen",
+   "soll": "Messlatte + Ihr Ja",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-22",
+   "schaetzung": true,
+   "niels": "Ja zum Einreichen"
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "soll": "Endziel",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-29",
+   "schaetzung": true,
+   "niels": ""
+  }
+ ],
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SmartBP (US 4,5/61.400, DE 4,3/3.399); DE-Abgleich „Blutdruck App“ (Folkerts)",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Links in docs/leitbild/videos/auftraege.md",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Auswertung liegt noch nicht vor",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "in LEITBILD.md",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen, eigener Nutzen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md: nur Tagebuch, keine Diagnose, Arzt-Bericht gratis, kein Konto",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/SOLL.md",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Variante mit Abstand 8 (APP.md)",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/APP.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "entwuerfe/",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/entwuerfe/README.md",
+   "stunden": 3,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "entwuerfe/quellen/b",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/entwuerfe/README.md",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "https://claude.ai/artifact/NACe3TAUFGK8u1pUQYCSrN",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/entwuerfe/README.md",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (bis dahin wird mit Platz 1 gebaut)",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Annahme Platz 1 (Entscheidungen 14.12.)",
+   "link": "",
+   "stunden": 0
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "project.yml, Recipe.swift",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/project.yml",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Heute · Verlauf · Eintragen · Bericht · Ich",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/Sources/Views/RootView.swift",
+   "stunden": 3,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Eintragen: oben, unten, Puls, springt selbst weiter",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/Sources/Views/EntryView.swift",
+   "stunden": 4,
+   "stunden_ist": 3
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Verlauf, Bericht (PDF/CSV), Ich",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/Sources/Views/ReportView.swift",
+   "stunden": 5,
+   "stunden_ist": 4
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Arzt-Bericht gratis; Hinweis „misst nicht“",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/Sources/Recipe.swift",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Sprachauswahl, Datenblatt",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Sprachauswahl im Profil gebaut; Übersetzungen FR–PL in Arbeit",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/Sources/L10n.swift",
+   "stunden": 4
+  },
+  {
+   "nr": 21,
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün, Quelltext gegengelesen",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Lauf 49290794979 gestartet",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Entwurfsseite (Platz 1–4 je Bildschirm)",
+   "link": "https://claude.ai/artifact/NACe3TAUFGK8u1pUQYCSrN",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Projektseite Zielkonzept und Fragenrunde",
+   "link": "https://claude.ai/artifact/VGqd7KeYFJQk7eGnNtfNb8",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Leitbild SmartBP",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/LEITBILD.md",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Quelltext erste Fassung",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/blutdruck-leitbild/Apps/Pulsbuch",
+   "fassung": "1.0.0",
+   "datum": "2026-12-14"
+  }
+ ]
+}
