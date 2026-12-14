@@ -479,6 +479,15 @@
    "stunden_ist": 4
   },
   {
+   "nr": "F1",
+   "phase": "Bau",
+   "titel": "Automatische Fahrterkennung (Bewegung + Standort, Erklärschritt, Abo)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "AutoTrip.swift/AutoTracker.swift, 9 Tests, 8 Sprachen, Datenschutzseite ergänzt; nicht kompiliert",
+   "stunden": 6
+  },
+  {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
@@ -712,7 +721,7 @@
  "zustaendig": "Konto 2",
  "name": "Fahrtenbuch",
  "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
- "stand": "App auf Platz 1 umgebaut (Stil Wegweiser zentral, eigene Symbole und Menüleiste, neues Einordnen-Blatt, 8 Sprachen), noch nicht kompiliert. Astra-Entwürfe und Abstimmung stehen in der Warteschlange (Plätze 9 und 21).",
+ "stand": "App auf Platz 1 umgebaut, automatische Fahrterkennung eingebaut (nicht kompiliert). Recherche auf Mindestumfang. Name: Claude-Vorschlag Kilovia, Astra-Runden (Design, Name) in der Warteschlange.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
  "naechstes": "Astra-Ergebnisse einarbeiten; Prüflauf auf GitHub, sobald Wegbuch in der Bau-Liste steht.",
@@ -780,7 +789,7 @@
   "Apps/Wegbuch/ANNAHMEN.md",
   "koordination/entscheidungen/fahrtenbuch.md"
  ],
- "aktualisiert": "2026-12-14T16:36:34Z",
+ "aktualisiert": "2026-12-14T16:48:46Z",
  "von": "1 App-Programmierung › Fahrtenbuch (Konto 2)",
  "ergebnisse": [
   {

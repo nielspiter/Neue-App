@@ -2,6 +2,9 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-14 abends Wien · Annahme (Konto 2): Name „Wegbuch“ wird nach SOLL 19:50 durch einen internationalen Namen ersetzt; Claude-Vorschlag Platz 1 „Kilovia“, endgültig nach Astra-Abstimmung (ohne Rückfrage) · Apps/Wegbuch/marke/
+- 2026-12-14 abends Wien · Annahme (Konto 2): Automatische Fahrterkennung jetzt gebaut (ab Werk aus, nur im Abo, Erklärschritt vor „Standort: immer“); nur Start/Ziel/Zeiten/km bleiben, Punkte werden gelöscht; Adressen über Apples Kartendienst (Entscheidung 4.12. „Adresssuche über Apple“) · Apps/Wegbuch/Sources/AutoTracker.swift
+- 2026-12-14 abends Wien · Annahme (Konto 2): Automatisch erkannte Fahrten ohne Tachostand bleiben „unvollständig“, bis der Nutzer einen Tachostand einträgt; die App schlägt KEINE Tachostände aus GPS-km vor (Finanzamt erwartet abgelesene Stände, ANNAHMEN.md) – vor Veröffentlichung mit dem Steuerberater klären · HUERDEN.md
 - 2026-12-14 13:50 Wien · Projektseite nur noch über Dateien `koordination/projektseite/` (Steuerung 05:00, kein ArtifactData aus Projekt-Chats) · koordination/auftraege.md
 - 2026-12-14 04:30/04:40 Wien · Inhaber: jede App in DE, EN, FR, ES, IT, PT, NL, PL; Sprachauswahl im Profil („Wie das iPhone“ + 8 Sprachen), sofort wirksam · koordination/SOLL.md
 - 2026-12-14 ~05:00 Wien · Leitbild ist Driversnote (meistbewertete reine Handy-Fahrtenbuch-App im deutschen Store); Abgleich MileIQ (Wisch-Einordnung) und Vimcar (7-Tage-Sperre). Übernommen wird der Ablauf Posteingang → einordnen → bestätigen → Bericht; nicht übernommen: Konto, Cloud, Teams, Bluetooth-Plakette · Chat „1 App-Programmierung › Fahrtenbuch“, Apps/Wegbuch/LEITBILD.md
