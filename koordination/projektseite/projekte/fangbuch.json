@@ -13,13 +13,13 @@
   "folge": "2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers.",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Fangbuch“), Zweig claude/fangbuch-leitbild",
+ "zustaendig": "Konto 2 (Chat „1 App-Programmierung › Fangbuch (Teil 2)“, bis Mi 16.12. 9:00 Wien), Zweig claude/fangbuch-leitbild",
  "ampel": "gruen",
  "fortschritt": 62,
- "stand": "Prüflauf grün, Testversion 2 (neues Grunddesign) auf TestFlight, Grunddesign Seeblau/Signalorange, Store-Texte und Datenschutz in 8 Sprachen; Fotos je Sprache laufen.",
+ "stand": "Testversion 2 (Grunddesign Seeblau/Signalorange) auf TestFlight; 35 Entwurfsbilder für die Design-Abstimmung mit Astra als Dateien im Repo; Fotolauf wartet in der Warteschlange.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
- "naechstes": "Design-Abstimmung mit Astra (Kein KI-Look), dann Platz 1 bauen.",
+ "naechstes": "Entwürfe auf Abstand und „Kein KI-Look“ nachprüfen, dann Design-Abstimmung mit Astra (bis 3 Runden) und Platz 1 bauen.",
  "niels_muss": "Nichts. Wenn Sie mögen: Grunddesign und Bildschirme auf der neuen Entwurfsseite wählen; Testversion in TestFlight ansehen.",
  "meilensteine": [
   {
@@ -550,6 +550,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Konto 2 übernimmt; Entwurfsbilder v2 (Apps/Fangbuch/entwuerfe/bilder/v2) für Astra vorbereitet."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Store-Texte und Datenschutz in 8 Sprachen; Standort fürs Wetter jetzt ehrlich genannt."
   },
   {
@@ -574,6 +578,6 @@
   "uebergabe": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/UEBERGABE.md",
   "verlauf": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VERLAUF.md"
  },
- "aktualisiert": "2026-12-14",
- "von": "1 App-Programmierung › Fangbuch (Konto 1)"
+ "aktualisiert": "2026-12-14T15:45:00Z",
+ "von": "1 App-Programmierung › Fangbuch (Konto 2)"
 }
