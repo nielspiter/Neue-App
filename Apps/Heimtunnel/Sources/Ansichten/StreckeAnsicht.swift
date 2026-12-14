@@ -19,16 +19,16 @@ struct StreckeAnsicht: View {
         VStack(spacing: 6) {
             HStack(spacing: 0) {
                 Color.clear.frame(width: HTStyle.Mass.station / 2)
-                abschnittsText(T(abschnitt1Key), warn: !geschuetzt && wlanOffen)
-                abschnittsText(T(abschnitt2Key), warn: false)
+                abschnittsText(T(abschnitt1Key), warn: !geschuetzt && wlanOffen, gut: geschuetzt)
+                abschnittsText(T(abschnitt2Key), warn: false, gut: geschuetzt)
                 Color.clear.frame(width: HTStyle.Mass.station / 2)
             }
             HStack(spacing: 0) {
-                station(gefuellt: false, leuchte: nil)
+                station(.iphone, gefuellt: false, leuchte: nil)
                 linie(stil: abschnitt1Stil)
-                station(gefuellt: false, leuchte: wlanLeuchte)
+                station(.wlan, gefuellt: false, leuchte: wlanLeuchte)
                 linie(stil: abschnitt2Stil)
-                station(gefuellt: zuhauseName != nil, leuchte: zuhauseLeuchte)
+                station(.zuhause, gefuellt: zuhauseName != nil, leuchte: zuhauseLeuchte)
             }
             .frame(height: HTStyle.Mass.station)
             HStack(alignment: .top, spacing: 4) {
@@ -38,12 +38,14 @@ struct StreckeAnsicht: View {
             }
             .padding(.top, 4)
         }
-        .padding(.horizontal, HTStyle.Mass.abstand)
-        .padding(.top, 14)
-        .padding(.bottom, 12)
-        .background(HTStyle.Farbe.flaeche)
+        // Leicht: frei auf dem Grund, ohne Feld und Rahmen (Entwurf Start 2).
+        .padding(.horizontal, HTStyle.aktiv.leicht ? 0 : HTStyle.Mass.abstand)
+        .padding(.top, HTStyle.aktiv.leicht ? 0 : 14)
+        .padding(.bottom, HTStyle.aktiv.leicht ? 0 : 12)
+        .background(HTStyle.aktiv.leicht ? Color.clear : HTStyle.Farbe.flaeche)
         .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
-        .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.haar, lineWidth: HTStyle.Mass.linie))
+        .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius)
+            .stroke(HTStyle.aktiv.leicht ? Color.clear : HTStyle.Farbe.haar, lineWidth: HTStyle.Mass.linie))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(geschuetzt ? T("route.a11y.on", zuhauseName ?? T("route.home")) : T("route.a11y.off"))
     }
@@ -103,7 +105,42 @@ struct StreckeAnsicht: View {
 
     // MARK: Bausteine
 
-    private func station(gefuellt: Bool, leuchte: LeuchtenFarbe?) -> some View {
+    private enum Halt { case iphone, wlan, zuhause }
+
+    @ViewBuilder
+    private func station(_ halt: Halt, gefuellt: Bool, leuchte: LeuchtenFarbe?) -> some View {
+        if HTStyle.aktiv.leicht {
+            stationLeicht(halt, gefuellt: gefuellt, leuchte: leuchte)
+        } else {
+            stationSchwer(gefuellt: gefuellt, leuchte: leuchte)
+        }
+    }
+
+    /// Leicht: iPhone voller kleiner Punkt, WLAN feiner Ring in Statusfarbe, Zuhause etwas größerer voller Punkt.
+    @ViewBuilder
+    private func stationLeicht(_ halt: Halt, gefuellt: Bool, leuchte: LeuchtenFarbe?) -> some View {
+        switch halt {
+        case .iphone:
+            Circle()
+                .fill(HTStyle.Farbe.text)
+                .frame(width: 10, height: 10)
+                .frame(width: HTStyle.Mass.station, height: HTStyle.Mass.station)
+        case .wlan:
+            Circle()
+                .fill(HTStyle.Farbe.grund)
+                .overlay(Circle().stroke(leuchte?.farbe ?? HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.stationRahmen))
+                .frame(width: 10, height: 10)
+                .frame(width: HTStyle.Mass.station, height: HTStyle.Mass.station)
+        case .zuhause:
+            Circle()
+                .fill(gefuellt ? (leuchte?.farbe ?? HTStyle.Farbe.linie) : HTStyle.Farbe.grund)
+                .overlay(Circle().stroke(gefuellt ? Color.clear : HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.stationRahmen))
+                .frame(width: 14, height: 14)
+                .frame(width: HTStyle.Mass.station, height: HTStyle.Mass.station)
+        }
+    }
+
+    private func stationSchwer(gefuellt: Bool, leuchte: LeuchtenFarbe?) -> some View {
         ZStack {
             RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste)
                 .fill(gefuellt ? HTStyle.Farbe.linie : HTStyle.Farbe.grund)
@@ -120,8 +157,9 @@ struct StreckeAnsicht: View {
     private func linie(stil: LinienStil) -> some View {
         switch stil {
         case .durchgezogen:
+            // Leicht: geschützte Strecke in Grün (Entwurf), schwer: schwarz.
             GestrichelteLinie()
-                .stroke(HTStyle.Farbe.linie, style: StrokeStyle(lineWidth: HTStyle.Mass.strecke, lineCap: .round))
+                .stroke(HTStyle.aktiv.leicht ? HTStyle.Farbe.gut : HTStyle.Farbe.linie, style: StrokeStyle(lineWidth: HTStyle.Mass.strecke, lineCap: .round))
                 .frame(maxWidth: .infinity)
         case .warnGestrichelt:
             GestrichelteLinie()
@@ -133,15 +171,17 @@ struct StreckeAnsicht: View {
                 .frame(maxWidth: .infinity)
         case .aus:
             GestrichelteLinie()
-                .stroke(HTStyle.Farbe.haar, style: StrokeStyle(lineWidth: HTStyle.Mass.strecke, lineCap: .round))
+                .stroke(HTStyle.aktiv.leicht ? HTStyle.Farbe.linie : HTStyle.Farbe.haar,
+                        style: StrokeStyle(lineWidth: HTStyle.aktiv.leicht ? HTStyle.Mass.linie : HTStyle.Mass.strecke, lineCap: .round))
                 .frame(maxWidth: .infinity)
         }
     }
 
-    private func abschnittsText(_ text: String, warn: Bool) -> some View {
-        Text(text)
+    private func abschnittsText(_ text: String, warn: Bool, gut: Bool) -> some View {
+        let farbe: Color = warn ? HTStyle.Farbe.schlecht : ((gut && HTStyle.aktiv.leicht) ? HTStyle.Farbe.gut : HTStyle.Farbe.leise)
+        return Text(text)
             .font(HTStyle.Schrift.streckenText)
-            .foregroundStyle(warn ? HTStyle.Farbe.schlecht : HTStyle.Farbe.leise)
+            .foregroundStyle(farbe)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)

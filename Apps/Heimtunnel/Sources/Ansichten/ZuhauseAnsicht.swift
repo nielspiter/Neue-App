@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Meine Zuhause als Netzplan: senkrechte Leitung ab „Dieses iPhone“, je Ziel ein Abzweig mit Name, Leuchte, Zustand,
-/// Router-Art und Knopf „Verbinden“ (bzw. „Prüfen“ bei rot). Am Ende ein gestrichelter Abzweig „+ Zuhause hinzufügen“.
-/// Gratis 1 Zuhause, mit Plus mehrere.
+/// Meine Zuhause, Entwurf „Standard-Ziel groß, weitere Zuhause leise“ (Fassung 2): oben Anzahl und „+ Zuhause hinzufügen“,
+/// das Standard-Ziel groß und leicht mit Statuspunkt und eigenem Verbinden-Knopf, darunter die übrigen Zuhause als ruhige
+/// Zeilen mit „Verbinden“ als Wort rechts (grau, solange nicht erreichbar). Gratis 1 Zuhause, mit Plus mehrere.
 struct ZuhauseAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
@@ -11,37 +11,36 @@ struct ZuhauseAnsicht: View {
     let zeigeBezahlseite: () -> Void
     @State private var zuLoeschen: HomeTunnel?
 
-    /// Linker Einzug des Netzplans (Leitung bei 10 pt, Abzweige bis 36 pt).
-    let einzug: CGFloat = 40
-
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(T("homes.title"))
-                            .font(HTStyle.Schrift.titel)
-                            .foregroundStyle(HTStyle.Farbe.text)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                        Text(T("homes.count", String(daten.zuhause.count)))
-                            .font(HTStyle.Schrift.klein)
-                            .foregroundStyle(HTStyle.Farbe.leise)
-                    }
-                    .padding(.horizontal, HTStyle.Mass.rand)
-                    .padding(.top, HTStyle.Mass.abstand)
+                    kopf
+                        .padding(.horizontal, HTStyle.Mass.rand)
+                        .padding(.top, HTStyle.Mass.eng)
 
-                    netzplan
-                        .padding(.leading, HTStyle.Mass.rand)
-                        .padding(.trailing, HTStyle.Mass.randFeld)
-                        .padding(.top, 18)
+                    if let home = daten.aktivesZuhause {
+                        standardZiel(home)
+                            .padding(.horizontal, HTStyle.Mass.rand)
+                            .padding(.top, 22)
+                    } else {
+                        leer
+                            .padding(.horizontal, HTStyle.Mass.rand)
+                            .padding(.top, 22)
+                    }
+
+                    if !weitere.isEmpty {
+                        weitereListe
+                            .padding(.horizontal, HTStyle.Mass.rand)
+                            .padding(.top, 36)
+                    }
 
                     Text(plus.hatPlus ? T("homes.footer.plus") : T("homes.footer.free"))
-                        .font(HTStyle.Schrift.klein)
+                        .font(HTStyle.Schrift.mini)
                         .foregroundStyle(HTStyle.Farbe.leise)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, HTStyle.Mass.rand)
-                        .padding(.top, HTStyle.Mass.abstand)
+                        .padding(.top, 28)
                 }
                 .padding(.bottom, HTStyle.Mass.abstand * 2)
             }
@@ -61,114 +60,142 @@ struct ZuhauseAnsicht: View {
         }
     }
 
-    // MARK: Netzplan
+    // MARK: Kopf
 
-    private var netzplan: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 0) {
-                RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste)
-                    .fill(HTStyle.Farbe.linie)
-                    .frame(width: 18, height: 18)
-                    .padding(.leading, 2)
-                    .frame(width: einzug, alignment: .leading)
-                Text(T("homes.thisphone"))
-                    .font(HTStyle.Schrift.klein)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-            }
-            .padding(.bottom, HTStyle.Mass.eng)
-            if daten.zuhause.isEmpty {
-                Text(T("homes.empty"))
+    private var kopf: some View {
+        HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+            Text(verbatim: T("homes.title") + " · " + String(daten.zuhause.count))
+                .font(HTStyle.Schrift.abschnitt)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: HTStyle.Mass.eng)
+            Button(T("homes.add.plus"), action: hinzufuegenTippen)
+                .font(HTStyle.Schrift.zeileMittel)
+                .foregroundStyle(HTStyle.Farbe.akzent)
+                .frame(minHeight: HTStyle.Mass.minZiel)
+                .accessibilityLabel(Text(T("homes.add")))
+        }
+    }
+
+    private var leer: some View {
+        VStack(alignment: .leading, spacing: HTStyle.Mass.abstand) {
+            Text(T("homes.empty"))
+                .font(HTStyle.Schrift.satz)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("start.button.setup"), action: hinzufuegenTippen)
+                .buttonStyle(HTHauptKnopf())
+        }
+    }
+
+    // MARK: Standard-Ziel
+
+    private func artText(_ home: HomeTunnel) -> String {
+        T(home.art == .fritzIPSec ? "kind.fritz" : "kind.ikev2")
+    }
+
+    private func standardZiel(_ home: HomeTunnel) -> some View {
+        let nutzbar = plus.freischaltung.nutzbar(daten.zuhause).contains(home)
+        let zustand = zielZustand(home, nutzbar: nutzbar, aktiv: true)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(T("homes.default.target"))
+                .font(HTStyle.Schrift.abschnitt)
+                .foregroundStyle(HTStyle.Farbe.leise)
+            Text(home.name)
+                .font(HTStyle.Schrift.zielGross)
+                .foregroundStyle(nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+                .accessibilityAddTraits(.isHeader)
+            Text(verbatim: artText(home) + " · " + home.serverAdresse)
+                .font(HTStyle.Schrift.zeile)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .lineLimit(2)
+                .padding(.top, 6)
+            HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+                Leuchte(farbe: zustand.0)
+                    .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
+                Text(zustand.1)
                     .font(HTStyle.Schrift.zeile)
                     .foregroundStyle(HTStyle.Farbe.text)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, einzug)
-                    .padding(.vertical, HTStyle.Mass.eng)
-                    .background(alignment: .leading) { leitung(bisUnten: true) }
             }
-            ForEach(daten.zuhause) { home in
-                ziel(home)
-                    .background(alignment: .topLeading) { abzweig(letzter: false) }
-            }
-            hinzufuegen
+            .accessibilityElement(children: .combine)
+            .padding(.top, 18)
+            grosserKnopf(home, nutzbar: nutzbar)
+                .padding(.top, 22)
+            loeschKnopf(home)
+        }
+        .contextMenu {
+            Button(T("homes.delete"), role: .destructive) { zuLoeschen = home }
         }
     }
 
-    /// Senkrechte Leitung links über die ganze Zeilenhöhe.
-    private func leitung(bisUnten: Bool) -> some View {
-        Rectangle()
-            .fill(HTStyle.Farbe.linie)
-            .frame(width: HTStyle.Mass.strecke)
-            .frame(maxHeight: .infinity)
-            .padding(.leading, 10 - HTStyle.Mass.strecke / 2 + 1)
-            .accessibilityHidden(true)
+    // MARK: Weitere Zuhause
+
+    private var weitere: [HomeTunnel] {
+        let aktivID = daten.aktivesZuhause?.id
+        return daten.zuhause.filter { $0.id != aktivID }
     }
 
-    /// Leitung + waagrechter Abzweig auf Höhe des Namens.
-    private func abzweig(letzter: Bool) -> some View {
-        ZStack(alignment: .topLeading) {
-            leitung(bisUnten: !letzter)
-            Rectangle()
-                .fill(HTStyle.Farbe.linie)
-                .frame(width: 26, height: HTStyle.Mass.strecke)
-                .padding(.leading, 10)
-                .padding(.top, 24)
+    private var weitereListe: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("homes.more"))
+                .font(HTStyle.Schrift.abschnitt)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .padding(.bottom, 6)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(weitere) { home in
+                Haarlinie()
+                weitereZeile(home)
+            }
         }
-        .accessibilityHidden(true)
     }
 
-    private func ziel(_ home: HomeTunnel) -> some View {
+    private func weitereZeile(_ home: HomeTunnel) -> some View {
         let nutzbar = plus.freischaltung.nutzbar(daten.zuhause).contains(home)
-        let aktiv = daten.aktivesZuhause?.id == home.id
-        let zustand = zielZustand(home, nutzbar: nutzbar, aktiv: aktiv)
+        let zustand = zielZustand(home, nutzbar: nutzbar, aktiv: false)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: HTStyle.Mass.eng) {
+            HStack(alignment: .center, spacing: 12) {
                 Button {
                     if nutzbar { daten.aktiveID = home.id } else { zeigeBezahlseite() }
                 } label: {
                     VStack(alignment: .leading, spacing: 3) {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text(home.name)
-                                .font(HTStyle.Schrift.zielName)
-                                .foregroundStyle(nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
-                                .fixedSize(horizontal: false, vertical: true)
-                            if aktiv {
-                                HerkunftsEtikett(text: T("homes.standard"))
-                            }
-                        }
+                        Text(home.name)
+                            .font(HTStyle.Schrift.zeilenTitel)
+                            .foregroundStyle(nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
+                            .fixedSize(horizontal: false, vertical: true)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Leuchte(farbe: zustand.0)
                                 .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
-                            Text(verbatim: "\(zustand.1) · \(T(home.art == .fritzIPSec ? "kind.fritz" : "kind.ikev2"))")
+                            Text(verbatim: zustand.1 + " · " + artText(home))
                                 .font(HTStyle.Schrift.klein)
-                                .foregroundStyle(HTStyle.Farbe.text)
+                                .foregroundStyle(HTStyle.Farbe.leise)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        Text(home.serverAdresse)
-                            .font(HTStyle.Schrift.klein)
-                            .foregroundStyle(HTStyle.Farbe.leise)
-                            .lineLimit(2)
                     }
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(aktiv ? .isSelected : [])
                 .accessibilityHint(Text(T("homes.select.hint")))
-                zielKnopf(home, nutzbar: nutzbar)
+                wortKnopf(home, nutzbar: nutzbar)
             }
-            Button(T("homes.delete")) { zuLoeschen = home }
-                .font(HTStyle.Schrift.mini)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
-                .accessibilityLabel(Text(T("homes.delete.a11y", home.name)))
-            Haarlinie()
+            .padding(.top, 14)
+            loeschKnopf(home)
         }
-        .padding(.leading, einzug)
-        .padding(.top, 12)
         .contextMenu {
             Button(T("homes.delete"), role: .destructive) { zuLoeschen = home }
         }
+    }
+
+    private func loeschKnopf(_ home: HomeTunnel) -> some View {
+        Button(T("homes.delete")) { zuLoeschen = home }
+            .font(HTStyle.Schrift.mini)
+            .foregroundStyle(HTStyle.Farbe.leise)
+            .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
+            .accessibilityLabel(Text(T("homes.delete.a11y", home.name)))
     }
 
     private func zielZustand(_ home: HomeTunnel, nutzbar: Bool, aktiv: Bool) -> (LeuchtenFarbe, String) {
@@ -189,50 +216,78 @@ struct ZuhauseAnsicht: View {
         }
     }
 
-    @ViewBuilder
-    private func zielKnopf(_ home: HomeTunnel, nutzbar: Bool) -> some View {
-        if !nutzbar {
-            Button(T("homes.button.plus"), action: zeigeBezahlseite)
-                .buttonStyle(HTZeilenKnopf())
-        } else if tunnel.eingerichteteID == home.id && (tunnel.zustand == .verbunden || tunnel.zustand == .verbindet) {
-            Button(T("homes.button.disconnect")) { Task { await tunnel.trennen() } }
-                .buttonStyle(HTZeilenKnopf())
-        } else if daten.aktivesZuhause?.id == home.id && daten.letzterBefund?.zuhause == .nichtGefunden {
-            Button(T("homes.button.check")) {
-                Task { await TunnelBedienung.pruefen(daten: daten, tunnel: tunnel, plus: plus) }
-            }
-            .buttonStyle(HTZeilenKnopf())
-            .disabled(daten.pruefungLaeuft)
-        } else {
-            Button(T("homes.button.connect")) {
-                daten.aktiveID = home.id
-                Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
-            }
-            .buttonStyle(HTZeilenKnopf())
-            .disabled(tunnel.zustand == .trennt)
+    // MARK: Knöpfe
+
+    /// Was der Knopf eines Zuhauses gerade tut (gleiche Regeln für den großen Knopf und das Wort rechts).
+    private enum Aktion { case plus, trennen, pruefen, verbinden }
+
+    private func aktion(_ home: HomeTunnel, nutzbar: Bool) -> Aktion {
+        if !nutzbar { return .plus }
+        if tunnel.eingerichteteID == home.id && (tunnel.zustand == .verbunden || tunnel.zustand == .verbindet) { return .trennen }
+        if daten.aktivesZuhause?.id == home.id && daten.letzterBefund?.zuhause == .nichtGefunden { return .pruefen }
+        return .verbinden
+    }
+
+    private func ausfuehren(_ a: Aktion, _ home: HomeTunnel) {
+        switch a {
+        case .plus:
+            zeigeBezahlseite()
+        case .trennen:
+            Task { await tunnel.trennen() }
+        case .pruefen:
+            Task { await TunnelBedienung.pruefen(daten: daten, tunnel: tunnel, plus: plus) }
+        case .verbinden:
+            daten.aktiveID = home.id
+            Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
         }
     }
 
-    private var hinzufuegen: some View {
-        Button(action: hinzufuegenTippen) {
-            HStack(spacing: 0) {
-                GestrichelteLinie()
-                    .stroke(HTStyle.Farbe.haar, style: StrokeStyle(lineWidth: HTStyle.Mass.strecke, dash: [6, 4]))
-                    .frame(width: 26, height: HTStyle.Mass.strecke)
-                    .padding(.leading, 10)
-                    .frame(width: einzug, alignment: .leading)
-                Text(T("homes.add.plus"))
-                    .font(HTStyle.Schrift.zeileStark)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
-            .frame(minHeight: HTStyle.Mass.minZiel)
-            .contentShape(Rectangle())
+    private func gesperrt(_ a: Aktion) -> Bool {
+        switch a {
+        case .pruefen: return daten.pruefungLaeuft
+        case .verbinden: return tunnel.zustand == .trennt
+        case .plus, .trennen: return false
         }
-        .buttonStyle(.plain)
-        .padding(.top, 6)
-        .accessibilityLabel(Text(T("homes.add")))
+    }
+
+    /// Großer Knopf unter dem Standard-Ziel: „Mit … verbinden“ als Hauptknopf, sonst ein leiser Rahmenknopf.
+    @ViewBuilder
+    private func grosserKnopf(_ home: HomeTunnel, nutzbar: Bool) -> some View {
+        let a = aktion(home, nutzbar: nutzbar)
+        switch a {
+        case .verbinden:
+            Button(T("homes.connect.named", home.name)) { ausfuehren(a, home) }
+                .buttonStyle(HTHauptKnopf(aktiv: !gesperrt(a)))
+                .disabled(gesperrt(a))
+        case .trennen:
+            Button(T("homes.button.disconnect")) { ausfuehren(a, home) }
+                .buttonStyle(HTNebenKnopf())
+        case .pruefen:
+            Button(T("homes.button.check")) { ausfuehren(a, home) }
+                .buttonStyle(HTNebenKnopf())
+                .disabled(gesperrt(a))
+        case .plus:
+            Button(T("homes.button.plus")) { ausfuehren(a, home) }
+                .buttonStyle(HTNebenKnopf())
+        }
+    }
+
+    /// Wort rechts in der Zeile: „Verbinden“ in Akzentfarbe, grau solange nicht erreichbar oder gesperrt.
+    private func wortKnopf(_ home: HomeTunnel, nutzbar: Bool) -> some View {
+        let a = aktion(home, nutzbar: nutzbar)
+        let key: String
+        switch a {
+        case .verbinden: key = "homes.button.connect"
+        case .trennen: key = "homes.button.disconnect"
+        case .pruefen: key = "homes.button.check"
+        case .plus: key = "homes.button.plus"
+        }
+        let farbe: Color = (a == .verbinden && !gesperrt(a)) ? HTStyle.Farbe.akzent : HTStyle.Farbe.leise
+        return Button(T(key)) { ausfuehren(a, home) }
+            .font(HTStyle.Schrift.zeileMittel)
+            .foregroundStyle(farbe)
+            .frame(minWidth: HTStyle.Mass.minZiel, minHeight: HTStyle.Mass.minZiel, alignment: .trailing)
+            .disabled(gesperrt(a))
     }
 
     private func hinzufuegenTippen() {

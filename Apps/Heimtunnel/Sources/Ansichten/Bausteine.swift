@@ -83,26 +83,127 @@ struct Haarlinie: View {
     }
 }
 
-/// Eine Prüf-Leuchten-Zeile: Leuchte, Satz, Herkunfts-Etikett rechts.
+/// Eine Prüf-Zeile: Statuspunkt, Befund als Satz, darunter die Herkunft als Wort (Grotesk, gut lesbar).
 struct PruefLeuchtenZeile: View {
     let leuchte: LeuchtenFarbe
     let text: String
     let herkunft: String
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
             Leuchte(farbe: leuchte)
                 .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
-            Text(text)
-                .font(HTStyle.Schrift.zeile)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(text)
+                    .font(HTStyle.Schrift.zeilenTitel)
+                    .foregroundStyle(HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(herkunft)
+                    .font(HTStyle.Schrift.herkunft)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 12)
+        .frame(minHeight: HTStyle.Mass.minZiel)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Herkunft einer Aussage als kleines Zeichen mit Wort: voll = gemessen, Ring = vermutet, gestrichelt = nicht prüfbar.
+struct HerkunftsMarke: View {
+    let herkunft: Herkunft
+
+    var body: some View {
+        HStack(spacing: 5) {
+            zeichen
+                .frame(width: 7, height: 7)
+                .accessibilityHidden(true)
+            Text(T(herkunft.textKey))
+                .font(HTStyle.Schrift.herkunft)
                 .foregroundStyle(HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            HerkunftsEtikett(text: herkunft)
         }
-        .padding(.vertical, 9)
-        .frame(minHeight: HTStyle.Mass.minZiel)
-        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var zeichen: some View {
+        switch herkunft {
+        case .gemessen, .vonIOS:
+            Circle().fill(HTStyle.Farbe.text)
+        case .vermutet, .adresseOk:
+            Circle().stroke(HTStyle.Farbe.text, lineWidth: HTStyle.Mass.linie)
+        case .nichtPruefbar, .tagebuch:
+            Circle().stroke(HTStyle.Farbe.leise, style: StrokeStyle(lineWidth: HTStyle.Mass.linie, dash: [1.5, 1.5]))
+        }
+    }
+}
+
+/// Stand eines Halts auf der Schritt-Linie.
+enum SchrittStand: Equatable {
+    case erledigt, jetzt, offen
+}
+
+/// Ein Halt auf einer senkrechten feinen Linie (Einrichten, Anmeldeseite): Punkt links, Inhalt rechts,
+/// die Linie läuft bis zum nächsten Halt. Mit `nummer` wird der Punkt ein kleiner Kreis mit Ziffer.
+struct SchrittHalt<Inhalt: View>: View {
+    let stand: SchrittStand
+    var nummer: Int? = nil
+    var letzter = false
+    @ViewBuilder var inhalt: Inhalt
+
+    private var groesse: CGFloat { nummer == nil ? HTStyle.Mass.halt : HTStyle.Mass.haltNummer }
+
+    var body: some View {
+        inhalt
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, HTStyle.Mass.haltEinzug)
+            .padding(.bottom, letzter ? 0 : 18)
+            .background(alignment: .topLeading) {
+                ZStack(alignment: .top) {
+                    if !letzter {
+                        Rectangle()
+                            .fill(HTStyle.Farbe.linie)
+                            .frame(width: HTStyle.Mass.linie)
+                            .frame(maxHeight: .infinity)
+                    }
+                    marke
+                        .padding(.top, nummer == nil ? 5 : 0)
+                }
+                .frame(width: HTStyle.Mass.haltNummer)
+                .accessibilityHidden(true)
+            }
+    }
+
+    @ViewBuilder
+    private var marke: some View {
+        ZStack {
+            Circle().fill(fuellung)
+            Circle().stroke(randFarbe, lineWidth: stand == .jetzt && nummer == nil ? 2 : HTStyle.Mass.linie)
+            if let nummer {
+                Text(verbatim: "\(nummer)")
+                    .font(HTStyle.Schrift.miniStark)
+                    .foregroundStyle(stand == .offen ? HTStyle.Farbe.leise : HTStyle.Farbe.aufAkzent)
+            }
+        }
+        .frame(width: groesse, height: groesse)
+    }
+
+    private var fuellung: Color {
+        switch stand {
+        case .erledigt: return HTStyle.Farbe.gut
+        case .jetzt: return nummer == nil ? HTStyle.Farbe.grund : HTStyle.Farbe.akzent
+        case .offen: return HTStyle.Farbe.grund
+        }
+    }
+
+    private var randFarbe: Color {
+        switch stand {
+        case .erledigt: return HTStyle.Farbe.gut
+        case .jetzt: return HTStyle.Farbe.akzent
+        case .offen: return nummer == nil ? HTStyle.Farbe.leise : HTStyle.Farbe.linie
+        }
     }
 }
 

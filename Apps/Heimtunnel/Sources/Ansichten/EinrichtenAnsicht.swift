@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Assistent: Zuhause einrichten in Schritten. FRITZ!Box-IPSec mit Textanleitung und Menüweg als Tasten, IKEv2 für eigene Server.
-/// Fortschritt als Leuchtenreihe wie an der Router-Front (erledigt grün, jetzt bernstein, offen leer).
-/// WireGuard (QR-Code) ist ehrlich als „kommt bald“ gekennzeichnet (SOLL Phase 2).
+/// Assistent: Zuhause einrichten, Entwurf „Alle Schritte auf einer feinen Linie“ (Fassung 2): Titel groß und leicht,
+/// alle Schritte an einer senkrechten Haarlinie (erledigt grün, aktueller aufgeklappt, offene leise), der letzte Halt zeigt die
+/// iOS-Abfrage „VPN-Konfiguration hinzufügen“ vorab, gekennzeichnet als „So sieht es gleich aus“.
+/// FRITZ!Box-IPSec mit Menüweg, IKEv2 für eigene Server. WireGuard (QR-Code) ist ehrlich als „kommt bald“ gekennzeichnet.
 struct EinrichtenAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
@@ -32,23 +33,30 @@ struct EinrichtenAnsicht: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: HTStyle.Mass.abstand) {
-                    fortschritt
+                VStack(alignment: .leading, spacing: 0) {
+                    kopf
                         .padding(.top, HTStyle.Mass.eng)
-                    inhalt
+                    schritte
+                        .padding(.top, 26)
                     if let speicherFehler {
                         Text(speicherFehler)
                             .font(HTStyle.Schrift.klein)
                             .foregroundStyle(HTStyle.Farbe.schlecht)
                             .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, HTStyle.Mass.abstand)
                     }
-                    knoepfe
                 }
                 .padding(.horizontal, HTStyle.Mass.rand)
                 .padding(.bottom, HTStyle.Mass.abstand * 2)
             }
             .background(HTStyle.Farbe.grund)
-            .navigationTitle(T("setup.title"))
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                knoepfe
+                    .padding(.horizontal, HTStyle.Mass.randFeld)
+                    .padding(.top, 6)
+                    .padding(.bottom, HTStyle.Mass.eng)
+                    .background(HTStyle.Farbe.grund)
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(HTStyle.Farbe.grund, for: .navigationBar)
             .toolbar {
@@ -56,39 +64,64 @@ struct EinrichtenAnsicht: View {
                     Button(T("common.cancel")) { schliessen() }
                         .foregroundStyle(HTStyle.Farbe.text)
                 }
+                ToolbarItem(placement: .primaryAction) {
+                    Text(T("setup.step", String(schritt.rawValue + 1), String(Schritt.allCases.count)))
+                        .font(HTStyle.Schrift.abschnitt)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                }
             }
         }
     }
 
-    /// Leuchtenreihe im 2-pt-Rahmen: erledigt grün, aktueller Schritt bernstein auf Feld-Grau, offen leerer Ring.
-    private var fortschritt: some View {
-        HStack(spacing: 0) {
+    // MARK: Kopf
+
+    private var kopf: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("setup.title"))
+                .font(HTStyle.Schrift.ortGross)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(T("setup.lead"))
+                .font(HTStyle.Schrift.klein)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: Schritte auf der feinen Linie
+
+    private var schritte: some View {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(Schritt.allCases, id: \.rawValue) { s in
-                if s.rawValue > 0 {
-                    Rectangle().fill(HTStyle.Farbe.haar).frame(width: HTStyle.Mass.linie)
+                SchrittHalt(stand: stand(s), letzter: s == .name) {
+                    haltInhalt(s)
                 }
-                VStack(spacing: 6) {
-                    Leuchte(farbe: s.rawValue < schritt.rawValue ? .gruen : (s == schritt ? .bernstein : .aus))
-                    Text(T(s.lampenKey))
-                        .font(s == schritt ? HTStyle.Schrift.miniStark : HTStyle.Schrift.mini)
-                        .foregroundStyle(HTStyle.Farbe.text)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                }
-                .padding(.horizontal, 2)
-                .padding(.top, 10)
-                .padding(.bottom, 8)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(s == schritt ? HTStyle.Farbe.flaeche : Color.clear)
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
-        .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(T("setup.step", String(schritt.rawValue + 1), String(Schritt.allCases.count))))
-        .accessibilityValue(Text(T(schritt.lampenKey)))
+    }
+
+    private func stand(_ s: Schritt) -> SchrittStand {
+        if s.rawValue < schritt.rawValue { return .erledigt }
+        return s == schritt ? .jetzt : .offen
+    }
+
+    /// Aktueller Schritt aufgeklappt, erledigte leise mit „erledigt“, offene nur mit Namen.
+    @ViewBuilder
+    private func haltInhalt(_ s: Schritt) -> some View {
+        if s == schritt {
+            inhalt
+        } else if s.rawValue < schritt.rawValue {
+            Text(verbatim: T(s.lampenKey) + " · " + T("setup.done"))
+                .font(HTStyle.Schrift.zeile)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            Text(T(s.lampenKey))
+                .font(HTStyle.Schrift.zeilenTitel)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     @ViewBuilder
@@ -139,11 +172,9 @@ struct EinrichtenAnsicht: View {
             .frame(minHeight: HTStyle.Mass.minZiel)
             .fixedSize(horizontal: false, vertical: true)
             .background(gewaehlt ? HTStyle.Farbe.flaeche : Color.clear)
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(HTStyle.Farbe.linie).frame(height: gewaehlt ? HTStyle.Mass.rahmen : HTStyle.Mass.tastenUnterkante)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
-            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
+            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste, style: .continuous)
+                .stroke(gewaehlt ? Color.clear : HTStyle.Farbe.haar, lineWidth: HTStyle.Mass.linie))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -238,7 +269,52 @@ struct EinrichtenAnsicht: View {
                 .font(HTStyle.Schrift.klein)
                 .foregroundStyle(HTStyle.Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
+            iosVorschau
+                .padding(.top, HTStyle.Mass.eng)
         }
+    }
+
+    /// Nachgebaute iOS-Abfrage, deutlich als Vorschau gekennzeichnet (Zweitprüfer). Nicht antippbar.
+    private var iosVorschau: some View {
+        VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
+            Text(T("setup.ios.preview"))
+                .font(HTStyle.Schrift.abschnitt)
+                .foregroundStyle(HTStyle.Farbe.leise)
+            VStack(spacing: 0) {
+                VStack(spacing: 4) {
+                    Text(T("setup.ios.title"))
+                        .font(HTStyle.Schrift.zeileStark)
+                        .foregroundStyle(HTStyle.Farbe.text)
+                    Text(T("setup.ios.body"))
+                        .font(HTStyle.Schrift.mini)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, HTStyle.Mass.abstand)
+                .padding(.vertical, 14)
+                Haarlinie()
+                HStack(spacing: 0) {
+                    Text(T("setup.ios.deny"))
+                        .font(HTStyle.Schrift.klein)
+                        .frame(maxWidth: .infinity)
+                    Rectangle().fill(HTStyle.Farbe.haar).frame(width: HTStyle.Mass.linie)
+                    Text(T("setup.ios.allow"))
+                        .font(HTStyle.Schrift.kleinStark)
+                        .frame(maxWidth: .infinity)
+                }
+                .foregroundStyle(HTStyle.Farbe.akzent)
+                .frame(minHeight: HTStyle.Mass.minZiel)
+            }
+            .frame(maxWidth: HTStyle.Mass.iosAbfrage)
+            .background(HTStyle.Farbe.grund)
+            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous)
+                .stroke(HTStyle.Farbe.haar, lineWidth: HTStyle.Mass.linie))
+            .shadow(color: HTStyle.Farbe.schatten, radius: 12, x: 0, y: 6)
+            .frame(maxWidth: .infinity)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Bausteine
@@ -248,7 +324,7 @@ struct EinrichtenAnsicht: View {
         (try? AttributedString(markdown: s)) ?? AttributedString(s)
     }
 
-    /// Menüweg als Tasten mit „›“ dazwischen, bricht bei Platzmangel um.
+    /// Menüweg als Akzent-Wörter mit „›“ dazwischen, bricht bei Platzmangel um.
     private func menueweg(_ keys: [String]) -> some View {
         UmbruchLayout(abstand: 6) {
             ForEach(Array(keys.enumerated()), id: \.offset) { nr, key in
@@ -259,13 +335,8 @@ struct EinrichtenAnsicht: View {
                             .foregroundStyle(HTStyle.Farbe.leise)
                     }
                     Text(T(key))
-                        .font(HTStyle.Schrift.zeileStark)
-                        .foregroundStyle(HTStyle.Farbe.text)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 5)
-                        .background(HTStyle.Farbe.flaeche)
-                        .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste))
-                        .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
+                        .font(HTStyle.Schrift.zeileMittel)
+                        .foregroundStyle(HTStyle.Farbe.akzent)
                 }
             }
         }
@@ -323,7 +394,7 @@ struct EinrichtenAnsicht: View {
     }
 
     private var knoepfe: some View {
-        VStack(spacing: HTStyle.Mass.eng) {
+        VStack(spacing: 2) {
             Button(schritt == .name ? T("setup.finish") : T("common.next")) { weiter() }
                 .buttonStyle(HTHauptKnopf(aktiv: !speichert))
                 .disabled(speichert)
@@ -332,10 +403,11 @@ struct EinrichtenAnsicht: View {
                     fehlerAnzeigen = false
                     if let s = Schritt(rawValue: schritt.rawValue - 1) { schritt = s }
                 }
-                .buttonStyle(HTNebenKnopf())
+                .font(HTStyle.Schrift.zeileMittel)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .frame(minHeight: HTStyle.Mass.minZiel)
             }
         }
-        .padding(.top, HTStyle.Mass.abstand)
     }
 
     private func weiter() {

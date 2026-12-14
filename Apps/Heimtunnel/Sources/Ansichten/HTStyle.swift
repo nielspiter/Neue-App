@@ -197,6 +197,8 @@ enum HTStyle {
         static let warnung = farbe(HTStyle.aktiv.vorsicht)
         static let schlecht = farbe(HTStyle.aktiv.schlecht)
         static let streckeAus = farbe(HTStyle.aktiv.haar)
+        /// Weicher Schatten (nur Hauptknopf und die nachgebaute iOS-Abfrage).
+        static let schatten = Color.black.opacity(0.08)
 
         static func ampel(_ a: Ampel) -> Color {
             switch a {
@@ -262,6 +264,14 @@ enum HTStyle {
             ?? monoSchrift(HTStyle.aktiv.monoHalbfett, 64, .largeTitle, .semibold)
         /// Großer leichter Ortsname/Titel auf dem Start (nur leichte Stile; sonst wie `ort`).
         static let ortGross = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 34, .largeTitle, .light) } ?? ort
+        /// Großer leichter Name des Standard-Ziels („Meine Zuhause“).
+        static let zielGross = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 46, .largeTitle, .light) } ?? titelGross
+        /// Urteil in einem Satz (WLAN-Prüfung).
+        static let urteil = kopfSchrift(HTStyle.aktiv.titelHalbfett, 20, .title3, .semibold)
+        /// Titel einer Zeile (Befund, Schritt, weiteres Zuhause).
+        static let zeilenTitel = textSchrift(HTStyle.aktiv.textMittel, 16, .body, .medium)
+        /// Herkunft einer Aussage („gemessen“, „vermutet“) in Grotesk statt Mono, gut lesbar.
+        static let herkunft = textSchrift(HTStyle.aktiv.textMittel, 13, .footnote, .medium)
 
         private static func vorhanden(_ name: String) -> Bool {
             UIFont(name: name, size: 12) != nil
@@ -297,6 +307,13 @@ enum HTStyle {
         static let stationRahmen: CGFloat = HTStyle.aktiv.leicht ? 1.5 : 3
         static let leuchte: CGFloat = HTStyle.aktiv.leicht ? 8 : 12
         static let leuchteReiter: CGFloat = HTStyle.aktiv.leicht ? 4 : 8
+        /// Halt auf der senkrechten Schritt-Linie (ohne / mit Nummer).
+        static let halt: CGFloat = 12
+        static let haltNummer: CGFloat = 22
+        /// Einzug des Inhalts rechts der Schritt-Linie.
+        static let haltEinzug: CGFloat = 34
+        /// Breite der nachgebauten iOS-Abfrage beim Einrichten.
+        static let iosAbfrage: CGFloat = 270
         static let wippeHoehe: CGFloat = 72
         static let wippeAus: CGFloat = 74
         static let tastenUnterkante: CGFloat = HTStyle.aktiv.unterkante

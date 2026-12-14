@@ -39,6 +39,12 @@
 "check.portal.none.short" = "Geen inlogpagina";
 "check.portal.offline" = "Er is nu geen internet bereikbaar.";
 "check.portal.offline.short" = "Geen internet bereikbaar";
+"check.portal.step1" = "Inlogpagina openen";
+"check.portal.step1.text" = "Open een pagina in Safari en log daar in, bijv. met kamernummer en naam.";
+"check.portal.step2" = "Terug naar Homevia";
+"check.portal.step2.text" = "Tik op ‘Opnieuw controleren’ – dan controleert Homevia de wifi opnieuw.";
+"check.portal.step3" = "Tunnel starten";
+"check.portal.step3.text" = "Tik op ‘Naar huis tunnelen’ – of de autobescherming neemt het over.";
 "check.portal.yes" = "Er zit waarschijnlijk een inlogpagina voor (hotel, trein). Eerst daar inloggen, dan tunnelen.";
 "check.portal.yes.short" = "Inlogpagina: waarschijnlijk wel";
 "check.row.enc" = "Wachtwoord en versleuteling";
@@ -114,7 +120,9 @@
 "homes.button.connect" = "Verbinden";
 "homes.button.disconnect" = "Verbreken";
 "homes.button.plus" = "Plus";
+"homes.connect.named" = "Verbinden met %@";
 "homes.count" = "Bestemmingen: %@";
+"homes.default.target" = "Standaardbestemming";
 "homes.delete" = "Verwijderen";
 "homes.delete.a11y" = "%@ verwijderen";
 "homes.delete.confirm" = "Thuis verwijderen";
@@ -124,6 +132,7 @@
 "homes.footer.free" = "Gratis: één thuis. Met Plus zoveel je wilt, bijv. vakantiewoning of ouders.";
 "homes.footer.plus" = "Tik op een thuis om het als bestemming te kiezen.";
 "homes.locked" = "Bruikbaar met Plus";
+"homes.more" = "Andere thuizen";
 "homes.select.hint" = "Kiezen als bestemming voor ‘Naar huis tunnelen’";
 "homes.standard" = "Standaard";
 "homes.state.connected" = "verbonden";
@@ -147,6 +156,7 @@
 "pause.notif.body" = "Tik hier zodat auto-beveiliging weer werkt op onbekende wifi.";
 "pause.notif.title" = "Pauze voorbij";
 "pause.until" = "Gepauzeerd tot %@. Daarna zet de app auto-beveiliging weer aan zodra je haar opent of op de melding tikt.";
+"pay.auto.lead" = "Met autobescherming opent iOS de tunnel zelf op elke onbekende wifi – ook als je er niet aan denkt.";
 "pay.buy.price" = "Kopen voor %@";
 "pay.col.free" = "Blijft gratis";
 "pay.col.plus" = "Plus voegt toe";
@@ -168,13 +178,19 @@
 "pay.loading" = "Prijs laden …";
 "pay.once" = "Eenmalige aankoop via Apple. Geen verlenging, niets op te zeggen. Geldt op al je apparaten met dezelfde Apple ID.";
 "pay.once.detail" = "geen verlenging, geen proefperiode";
+"pay.once.short" = "eenmalig, geen abonnement";
 "pay.once.word" = "eenmalig";
 "pay.pending" = "De aankoop wacht nog op goedkeuring (bijv. delen met gezin). Plus wordt ontgrendeld zodra die er is.";
+"pay.plan.later" = "later";
+"pay.plan.norenewal" = "geen verlenging";
+"pay.plan.notrial" = "geen proefperiode";
+"pay.plan.today" = "vandaag";
 "pay.restore" = "Aankoop herstellen";
 "pay.restore.failed" = "Herstellen is niet gelukt. Controleer internet en probeer opnieuw.";
 "pay.restore.none" = "Plus is met deze Apple ID nog niet gekocht.";
 "pay.restore.ok" = "Aankoop gevonden – Plus is ontgrendeld.";
 "pay.thanks" = "Bedankt! Plus is nu ontgrendeld.";
+"pay.title" = "Eén keer betalen.\nJe router blijft de server.";
 "plus.show" = "Homevia Plus bekijken";
 "profile.auto" = "Auto-beveiliging";
 "profile.auto.cellular" = "Ook op mobiel netwerk tunnelen";
@@ -233,6 +249,7 @@
 "setup.address.help.fritz" = "Het MyFRITZ!-adres, bijv. abc123xyz.myfritz.net – of je eigen DynDNS-naam.";
 "setup.address.help.ikev2" = "De DynDNS-naam of het vaste IP-adres van je server.";
 "setup.address.title" = "Adres van je thuis";
+"setup.done" = "klaar";
 "setup.error.account" = "Vul de gebruikersnaam in.";
 "setup.error.address" = "Vul het adres in.";
 "setup.error.addressInvalid" = "Het adres lijkt niet te kloppen. Er hoort een punt in, bijv. abc123xyz.myfritz.net.";
@@ -252,6 +269,11 @@
 "setup.guide.ikev2.3" = "De kenmerk van de server (remote-ID). Leeg laten: Homevia neemt het adres.";
 "setup.guide.ikev2.title" = "Wat je van je server nodig hebt";
 "setup.guide.note" = "Homevia verbindt alleen met je eigen router. Wij hebben geen server en zien je verkeer niet.";
+"setup.ios.allow" = "Sta toe";
+"setup.ios.body" = "Alle netwerkactiviteit op deze iPhone kan via vpn worden gefilterd of gecontroleerd.";
+"setup.ios.deny" = "Sta niet toe";
+"setup.ios.preview" = "Dit krijg je zo te zien";
+"setup.ios.title" = "‘Homevia’ wil VPN-configuraties toevoegen";
 "setup.kind.fritz" = "De meeste FRITZ!Boxen kunnen vpn met IPSec. Je hebt een FRITZ!Box-gebruiker met vpn-recht nodig.";
 "setup.kind.ikev2" = "Voor een eigen server of router met IKEv2 en gebruikersnaam/wachtwoord.";
 "setup.kind.title" = "Wat staat er bij jou thuis?";
@@ -261,6 +283,7 @@
 "setup.lamp.guide" = "Box voorbereiden";
 "setup.lamp.kind" = "Router";
 "setup.lamp.name" = "Naam";
+"setup.lead" = "Ongeveer 3 minuten. Geen account, geen aanmelding bij ons.";
 "setup.name.field" = "Naam";
 "setup.name.ios" = "Na ‘Klaar’ vraagt iOS of Homevia een vpn mag toevoegen. Bevestig met je code of Face ID.";
 "setup.name.title" = "Hoe moet dit thuis heten?";
@@ -280,6 +303,7 @@
 "start.check.details" = "Volledige controle bekijken";
 "start.place.cellular" = "Mobiel netwerk";
 "start.place.unknown" = "Onderweg";
+"start.protected.since" = "Beschermd sinds";
 "start.sentence.direct" = "Zonder tunnel gaat je verkeer rechtstreeks via dit netwerk.";
 "start.sentence.encrypted" = "De wifi is versleuteld. Wie hem beheert, ziet toch waar je naartoe surft.";
 "start.sentence.on" = "Je verkeer gaat nu door de tunnel naar %@.";

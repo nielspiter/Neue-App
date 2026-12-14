@@ -39,6 +39,12 @@
 "check.portal.none.short" = "No login page";
 "check.portal.offline" = "No internet is reachable right now.";
 "check.portal.offline.short" = "No internet reachable";
+"check.portal.step1" = "Open the sign-in page";
+"check.portal.step1.text" = "Open any page in Safari and sign in there, e.g. with room number and name.";
+"check.portal.step2" = "Back to Homevia";
+"check.portal.step2.text" = "Tap “Check again” – Homevia then checks the Wi-Fi anew.";
+"check.portal.step3" = "Start the tunnel";
+"check.portal.step3.text" = "Tap “Tunnel home” – or auto-protect takes over.";
 "check.portal.yes" = "There’s probably a sign-in page first (hotel, train). Sign in there, then tunnel.";
 "check.portal.yes.short" = "Login page: probably yes";
 "check.row.enc" = "Password and encryption";
@@ -114,7 +120,9 @@
 "homes.button.connect" = "Connect";
 "homes.button.disconnect" = "Disconnect";
 "homes.button.plus" = "Plus";
+"homes.connect.named" = "Connect to %@";
 "homes.count" = "Destinations: %@";
+"homes.default.target" = "Default destination";
 "homes.delete" = "Delete";
 "homes.delete.a11y" = "Delete %@";
 "homes.delete.confirm" = "Delete home";
@@ -124,6 +132,7 @@
 "homes.footer.free" = "Free: one home. With Plus as many as you like, e.g. holiday flat or parents.";
 "homes.footer.plus" = "Tap a home to make it the destination.";
 "homes.locked" = "Usable with Plus";
+"homes.more" = "Other homes";
 "homes.select.hint" = "Choose as destination for “Tunnel home”";
 "homes.standard" = "Default";
 "homes.state.connected" = "connected";
@@ -147,6 +156,7 @@
 "pause.notif.body" = "Tap here so auto-protect works again on unfamiliar Wi-Fi.";
 "pause.notif.title" = "Pause is over";
 "pause.until" = "Paused until %@. Then the app turns auto-protect back on as soon as you open it or tap the notification.";
+"pay.auto.lead" = "With auto-protect, iOS opens the tunnel on every unfamiliar Wi-Fi by itself – even when you don’t think of it.";
 "pay.buy.price" = "Buy for %@";
 "pay.col.free" = "Stays free";
 "pay.col.plus" = "Plus adds";
@@ -168,13 +178,19 @@
 "pay.loading" = "Loading price …";
 "pay.once" = "One-time purchase through Apple. No renewal, nothing to cancel. Works on all your devices with the same Apple ID.";
 "pay.once.detail" = "no renewal, no trial";
+"pay.once.short" = "once, no subscription";
 "pay.once.word" = "once";
 "pay.pending" = "The purchase is waiting for approval (e.g. Family Sharing). Plus unlocks as soon as it arrives.";
+"pay.plan.later" = "later";
+"pay.plan.norenewal" = "no renewal";
+"pay.plan.notrial" = "no trial";
+"pay.plan.today" = "today";
 "pay.restore" = "Restore purchase";
 "pay.restore.failed" = "Restoring didn’t work. Please check the internet and try again.";
 "pay.restore.none" = "Plus hasn’t been bought with this Apple ID yet.";
 "pay.restore.ok" = "Purchase found – Plus is unlocked.";
 "pay.thanks" = "Thank you! Plus is now unlocked.";
+"pay.title" = "Pay once.\nYour router stays the server.";
 "plus.show" = "See Homevia Plus";
 "profile.auto" = "Auto-protect";
 "profile.auto.cellular" = "Also tunnel on mobile data";
@@ -233,6 +249,7 @@
 "setup.address.help.fritz" = "The MyFRITZ! address, e.g. abc123xyz.myfritz.net – or your own DynDNS name.";
 "setup.address.help.ikev2" = "Your server’s DynDNS name or fixed IP address.";
 "setup.address.title" = "Your home’s address";
+"setup.done" = "done";
 "setup.error.account" = "Please enter the username.";
 "setup.error.address" = "Please enter the address.";
 "setup.error.addressInvalid" = "The address doesn’t look right. It needs a dot, e.g. abc123xyz.myfritz.net.";
@@ -252,6 +269,11 @@
 "setup.guide.ikev2.3" = "The server’s identifier (remote ID). If empty, Homevia uses the address.";
 "setup.guide.ikev2.title" = "What you need from your server";
 "setup.guide.note" = "Homevia only connects to your own router. We run no server and don’t see your traffic.";
+"setup.ios.allow" = "Allow";
+"setup.ios.body" = "All network activity on this iPhone may be filtered or monitored when using VPN.";
+"setup.ios.deny" = "Don’t Allow";
+"setup.ios.preview" = "This is what you’ll see next";
+"setup.ios.title" = "“Homevia” Would Like to Add VPN Configurations";
 "setup.kind.fritz" = "Most FRITZ!Boxes support VPN with IPSec. You need a FRITZ!Box user with VPN permission.";
 "setup.kind.ikev2" = "For your own server or router with IKEv2 and username/password.";
 "setup.kind.title" = "What do you have at home?";
@@ -261,6 +283,7 @@
 "setup.lamp.guide" = "Prepare box";
 "setup.lamp.kind" = "Router";
 "setup.lamp.name" = "Name";
+"setup.lead" = "About 3 minutes. No account, no sign-up with us.";
 "setup.name.field" = "Name";
 "setup.name.ios" = "After “Done”, iOS asks whether Homevia may add a VPN. Confirm with your passcode or Face ID.";
 "setup.name.title" = "What should this home be called?";
@@ -280,6 +303,7 @@
 "start.check.details" = "See full check";
 "start.place.cellular" = "Mobile data";
 "start.place.unknown" = "On the go";
+"start.protected.since" = "Protected since";
 "start.sentence.direct" = "Without the tunnel, your traffic goes straight through this network.";
 "start.sentence.encrypted" = "The Wi-Fi is encrypted. Whoever runs it still sees where you go online.";
 "start.sentence.on" = "Your traffic is going through the tunnel to %@.";

@@ -39,6 +39,12 @@
 "check.portal.none.short" = "Sem página de início de sessão";
 "check.portal.offline" = "Neste momento não há internet.";
 "check.portal.offline.short" = "Sem acesso à internet";
+"check.portal.step1" = "Abrir a página de início de sessão";
+"check.portal.step1.text" = "Abre uma página no Safari e inicia sessão, p. ex. com número do quarto e nome.";
+"check.portal.step2" = "Voltar ao Homevia";
+"check.portal.step2.text" = "Toca em «Verificar novamente» – o Homevia volta a verificar o Wi-Fi.";
+"check.portal.step3" = "Abrir o túnel";
+"check.portal.step3.text" = "Toca em «Túnel para casa» – ou a proteção automática trata disso.";
 "check.portal.yes" = "Provavelmente há uma página de início de sessão (hotel, comboio). Entra primeiro e depois abre o túnel.";
 "check.portal.yes.short" = "Página de início de sessão: provavelmente sim";
 "check.row.enc" = "Palavra-passe e encriptação";
@@ -114,7 +120,9 @@
 "homes.button.connect" = "Ligar";
 "homes.button.disconnect" = "Desligar";
 "homes.button.plus" = "Plus";
+"homes.connect.named" = "Ligar a %@";
 "homes.count" = "Destinos: %@";
+"homes.default.target" = "Destino predefinido";
 "homes.delete" = "Apagar";
 "homes.delete.a11y" = "Apagar %@";
 "homes.delete.confirm" = "Apagar casa";
@@ -124,6 +132,7 @@
 "homes.footer.free" = "Grátis: uma casa. Com Plus, quantas quiseres, p. ex. casa de férias ou pais.";
 "homes.footer.plus" = "Toca numa casa para a escolher como destino.";
 "homes.locked" = "Disponível com Plus";
+"homes.more" = "Outras casas";
 "homes.select.hint" = "Escolher como destino de «Túnel para casa»";
 "homes.standard" = "Predefinido";
 "homes.state.connected" = "ligado";
@@ -147,6 +156,7 @@
 "pause.notif.body" = "Toca aqui para a proteção automática voltar a funcionar em Wi-Fi desconhecidos.";
 "pause.notif.title" = "Pausa terminada";
 "pause.until" = "Em pausa até %@. Depois, a app volta a ligar a proteção automática assim que a abrires ou tocares na notificação.";
+"pay.auto.lead" = "Com a proteção automática, o iOS abre o túnel sozinho em cada Wi-Fi desconhecido – mesmo que te esqueças.";
 "pay.buy.price" = "Comprar por %@";
 "pay.col.free" = "Continua grátis";
 "pay.col.plus" = "Plus acrescenta";
@@ -168,13 +178,19 @@
 "pay.loading" = "A carregar o preço …";
 "pay.once" = "Compra única através da Apple. Sem renovação, nada para cancelar. Vale em todos os teus dispositivos com o mesmo ID Apple.";
 "pay.once.detail" = "sem renovação nem teste";
+"pay.once.short" = "uma vez, sem subscrição";
 "pay.once.word" = "uma vez";
 "pay.pending" = "A compra aguarda aprovação (p. ex. Partilha com a família). O Plus desbloqueia assim que chegar.";
+"pay.plan.later" = "depois";
+"pay.plan.norenewal" = "sem renovação";
+"pay.plan.notrial" = "sem teste";
+"pay.plan.today" = "hoje";
 "pay.restore" = "Restaurar compra";
 "pay.restore.failed" = "O restauro falhou. Verifica a internet e tenta de novo.";
 "pay.restore.none" = "O Plus ainda não foi comprado com este ID Apple.";
 "pay.restore.ok" = "Compra encontrada: o Plus está desbloqueado.";
 "pay.thanks" = "Obrigado! O Plus está agora desbloqueado.";
+"pay.title" = "Paga uma vez.\nO teu router continua a ser o servidor.";
 "plus.show" = "Ver Homevia Plus";
 "profile.auto" = "Proteção automática";
 "profile.auto.cellular" = "Também nos dados móveis";
@@ -233,6 +249,7 @@
 "setup.address.help.fritz" = "O endereço MyFRITZ!, p. ex. abc123xyz.myfritz.net, ou o teu próprio nome DynDNS.";
 "setup.address.help.ikev2" = "O nome DynDNS ou o IP fixo do teu servidor.";
 "setup.address.title" = "Endereço da tua casa";
+"setup.done" = "feito";
 "setup.error.account" = "Introduz o utilizador.";
 "setup.error.address" = "Introduz o endereço.";
 "setup.error.addressInvalid" = "O endereço não parece correto. Precisa de um ponto, p. ex. abc123xyz.myfritz.net.";
@@ -252,6 +269,11 @@
 "setup.guide.ikev2.3" = "O identificador do servidor (ID remoto). Se ficar vazio, o Homevia usa o endereço.";
 "setup.guide.ikev2.title" = "O que precisas do teu servidor";
 "setup.guide.note" = "O Homevia só liga ao teu próprio router. Não temos servidores e não vemos o teu tráfego.";
+"setup.ios.allow" = "Permitir";
+"setup.ios.body" = "Toda a atividade de rede deste iPhone pode ser filtrada ou monitorizada através da VPN.";
+"setup.ios.deny" = "Não permitir";
+"setup.ios.preview" = "É isto que vais ver a seguir";
+"setup.ios.title" = "“Homevia” gostaria de adicionar configurações VPN";
 "setup.kind.fritz" = "A maioria das FRITZ!Box suporta VPN com IPSec. Precisas de um utilizador da FRITZ!Box com permissão de VPN.";
 "setup.kind.ikev2" = "Para o teu próprio servidor ou router com IKEv2 e utilizador/palavra-passe.";
 "setup.kind.title" = "O que tens em casa?";
@@ -261,6 +283,7 @@
 "setup.lamp.guide" = "Preparar router";
 "setup.lamp.kind" = "Router";
 "setup.lamp.name" = "Nome";
+"setup.lead" = "Cerca de 3 minutos. Sem conta nem registo connosco.";
 "setup.name.field" = "Nome";
 "setup.name.ios" = "Depois de «Concluído», o iOS pergunta se o Homevia pode adicionar uma VPN. Confirma com o código ou Face ID.";
 "setup.name.title" = "Que nome dás a esta casa?";
@@ -280,6 +303,7 @@
 "start.check.details" = "Ver a verificação completa";
 "start.place.cellular" = "Dados móveis";
 "start.place.unknown" = "Em viagem";
+"start.protected.since" = "Protegido desde";
 "start.sentence.direct" = "Sem túnel, o teu tráfego passa diretamente por esta rede.";
 "start.sentence.encrypted" = "O Wi-Fi está encriptado. Quem o gere vê na mesma por onde navegas.";
 "start.sentence.on" = "O teu tráfego passa pelo túnel para %@.";
