@@ -5,11 +5,11 @@
  "zustaendig": "Konto 2",
  "leitbild": "TradingView (Branchenführer Umsatz/Bewertungen); Kernablauf-Leitbild getquin (Depot-Tracker DACH)",
  "kurz": "Depotlupe: eigenes Depot verstehen – Abrechnung fotografieren, Kosten, Freibetrag, Ausschüttungen klar erklärt. Keine Anlageberatung.",
- "aktualisiert": "2026-12-14 20:40 Wien",
+ "aktualisiert": "2026-12-14 21:00 Wien",
  "von": "1 App-Programmierung › Börse (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 12,
- "stand": "Leitbild und Soll fertig. Entwürfe (5 Stile, 7 Bildschirme) und App-Grundgerüst entstehen; danach Astra entwirft mit.",
+ "fortschritt": 18,
+ "stand": "Leitbild, Soll und eigene Entwürfe fertig (5 Stile, 35 Bildschirm-Varianten). Astra entwirft gerade mit; App-Grundgerüst entsteht.",
  "stand_datum": "2026-12-14",
  "naechstes": "Entwürfe fertig, Astra entwirft mit, gemeinsame Wahl, dann Bau.",
  "niels_muss": "",
@@ -124,19 +124,20 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "in_arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "5 Grundstile + 7 Bildschirme × 5 Varianten (1 Marktführer-Nachzeichnung getquin) in Arbeit",
+   "ergebnis": "5 Grundstile (Empfehlung „Sparbuch“: Petrol auf Leinengrau, Geist/Geist Mono) + 7 Bildschirme × 5 Varianten (v1 getquin-Nachzeichnung), Apps/Boerse/entwuerfe/auswahl.html",
    "link": "",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 1
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Astra entwirft mit: eigener Grundstil + je Bildschirm 2 Varianten (SOLL.md 18:35)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Astra-Lauf frage-design-boerse-entwurf-1 eingereicht",
    "link": "",
    "stunden": 2
   },
@@ -445,6 +446,13 @@
   {
    "titel": "Leitbild TradingView/getquin/Parqet",
    "repo_pfad": "Apps/Boerse/LEITBILD.md",
+   "zweig": "claude/boerse-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1"
+  },
+  {
+   "titel": "Entwürfe: 5 Grundstile, 7 Bildschirme × 5 Varianten",
+   "repo_pfad": "Apps/Boerse/entwuerfe/auswahl.html",
    "zweig": "claude/boerse-leitbild",
    "datum": "2026-12-14",
    "fassung": "1"
