@@ -369,3 +369,6 @@ Siehe SOLL.md Nachtrag 23:40 (bindend für alle Konto-2-Chats, auch Apotheke/Bau
 
 ## 14.12.2026 ca. 19:50 Wien, Zugang 1: Google und OpenAI laufen – Konto 2 jetzt mit voller Kraft
 Inhaber: „jetzt machen, ohne Pause … hauptsächlich muss Zugang 2 benutzt werden“. Siehe koordination/auftraege.md 19:50. Jeder Konto-2-Chat: Videos abholen, Nachbesserung mit Astra, Platz 1 einbauen. Konto 2 bis ca. 90 % ausnutzen.
+
+## 14.12.2026 ca. 22:00 Wien, Zugang 1: Engstellen zuerst, Astra jetzt parallel
+Siehe SOLL.md Nachtrag 22:00 (bindend für alle Konto-2-Chats).

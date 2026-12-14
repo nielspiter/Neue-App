@@ -790,3 +790,15 @@ teils mit zu wenig Videos und ohne Astra entschieden.
 
 ## Nachtrag 14.12.2026 abends: Apotheken-Gehirn und KI-Baukasten nur Funktionslogik, Milchglas wie Apps (Inhaber, bindend)
 Apotheken-Gehirn und KI-Baukasten: bestehendes Design bleibt; Recherche (viele Videos über Gemini, Internet) dient dem Verstehen und Nachbauen der Funktionslogik (Datenfluss Eingabe → Verarbeitung → Ausgabe, Auswertungen, Rechenwege); Astra liest die Kataloge gegen. Keine Design-, Namens- oder Logo-Runden dort. Milchglas: volles Verfahren wie die 43 Apps. Details im Repo apotheken-gehirn: REGELN-ALLGEMEIN.md, Pakete AP-0287, BK-0008, MG-0025.
+
+## Nachtrag 14.12.2026 ca. 22:00 Wien: Engstellen früh erkennen und zuerst beseitigen (Inhaber, bindend, alle Projekte, beide Konten)
+Inhaber: „Bitte strategische Engstellen erkennen und frühzeitig begegnen … wenn der gesamte Prozess angehalten wird … dass kein richtiger Name entsteht … dann hat das
+Priorität, dann muss die Engstelle erstmal beseitigt werden, damit die Arbeit nicht steht.“
+1. Engstelle = ein Schritt, auf den andere Arbeit wartet (z. B. Name → Logo → Design → Store-Texte; Guthaben; Zugang; ein Prüflauf, der alle Bauten blockiert).
+   Engstellen haben Vorrang vor allem anderen; Aufträge, die nur verfeinern, warten.
+2. Astra: Aufträge zu Name, Logo/Symbol, Marke oder mit „prio“ im Namen werden automatisch zuerst geschickt (qa/gegenlesen.py sortiert sie nach vorn). Jeder Lauf
+   schickt jetzt bis zu 24 Aufträge, 6 gleichzeitig (vorher 8 nacheinander) – etwa viermal mehr Durchsatz. Bereits Erledigtes wird nicht erneut geschickt.
+   Blockierende Aufträge benennen: frage-name-…, frage-symbol-…, frage-logo-… oder frage-prio-….
+3. Nie warten: Solange Astra noch nicht geantwortet hat, arbeitet der Chat mit dem Claude-Platz-1 weiter (vorläufig) und baut das Astra-Ergebnis später ein.
+4. Steuerrunde (alle 3 Std.) prüft Engstellen: Warteschlangenlänge und Wartezeit bei Astra und Gemini, Apps, deren Name/Logo seit über 6 Std. offen ist,
+   Guthaben, hängende Prüfläufe. Gegenmaßnahme sofort (Lauf anstoßen, Priorität setzen, Parallelität erhöhen, Frage an den Inhaber bei Geld/Zugang).

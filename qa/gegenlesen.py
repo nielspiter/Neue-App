@@ -13,7 +13,10 @@ Aufruf: python3 qa/gegenlesen.py   (braucht OPENAI_API_KEY). Kostenbremse: höch
 import base64
 import datetime, json, os, re, sys, urllib.error, urllib.request
 
-MAX_AUFTRAEGE = 8
+MAX_AUFTRAEGE = int(os.environ.get("GEGENLESE_MAX", "24"))
+PARALLEL = int(os.environ.get("GEGENLESE_PARALLEL", "6"))
+# Engstellen zuerst (Inhaber 14.12.2026): Name, Logo/Symbol und mit „prio“ markierte Aufträge blockieren ganze Apps.
+PRIO = re.compile(r"(?i)(^|[-_])(prio|name|symbol|logo|marke)([-_]|$)")
 MAX_ZEICHEN = 170000
 MAX_BILDER = 16
 MAX_BILDER_VORLAGE = 44
@@ -511,8 +514,12 @@ def main():
     if os.environ.get("GEGENLESE_ZEILE"):  # Gutachter-Versuch: genau eine Anfrage, nicht anfrage.txt
         zeilen = [os.environ["GEGENLESE_ZEILE"].strip()]
     else:
-        zeilen = [z.strip() for z in open("docs/qualitaet/gegenlesen/anfrage.txt", encoding="utf-8")
-                  if z.strip() and not z.startswith("#")][:MAX_AUFTRAEGE]
+        alle = [z.strip() for z in open("docs/qualitaet/gegenlesen/anfrage.txt", encoding="utf-8")
+                if z.strip() and not z.startswith("#")]
+        # Fertige nicht noch einmal schicken (Ergebnisdatei existiert schon).
+        alle = [z for z in alle if not os.path.exists(f"docs/qualitaet/gegenlesen/{z.partition(':')[0].strip()}.md")]
+        alle.sort(key=lambda z: 0 if PRIO.search(z.partition(":")[0].strip()) else 1)  # stabil: sonst alte Reihenfolge
+        zeilen = alle[:MAX_AUFTRAEGE]
     summe, n, fehler = 0.0, 0, 0
     # Mitleser (ab Werk aus): GEGENLESE_MITLESER=1 nur mit GEGENLESE_ANBIETER=openrouter. Dann nur reine Textaufgaben
     # (keine Bilder, keine Videos, keine fremden App-Unterlagen) und vorher ein Probe-Aufruf.
@@ -528,7 +535,7 @@ def main():
             raise SystemExit(f"Mitleser {MODELLE[0]}: Probe-Aufruf gescheitert, nichts weiter gesendet")
         if isinstance(pu.get("cost"), (int, float)):
             summe += pu["cost"]
-    for z in zeilen:
+    def eins(z):
         name, _, rest = z.partition(":")
         # Liegt eine frühere Kritik oder Stellungnahme bei, ist es eine Erwiderungs-Runde.
         name = name.strip()
@@ -581,8 +588,7 @@ def main():
                 modell, antwort, usage = frage(text, bilder)
         except RuntimeError as e:
             print(f"{name}: gescheitert ({e})", file=sys.stderr)
-            fehler += 1
-            continue
+            return 0.0, False
         ein, aus = PREISE.get(modell.split(" ")[0], (8.0, 40.0))
         if OPENROUTER:
             ein = float(os.environ.get("GEGENLESE_PREIS_IN") or ein)
@@ -590,8 +596,6 @@ def main():
         kosten = usage.get("prompt_tokens", 0) / 1e6 * ein + usage.get("completion_tokens", 0) / 1e6 * aus
         if OPENROUTER and isinstance(usage.get("cost"), (int, float)):
             kosten = usage["cost"]  # von OpenRouter abgerechnet
-        summe += kosten
-        n += 1
         ziel = f"docs/qualitaet/gegenlesen/{name}.md"
         if OPENROUTER:
             os.makedirs("docs/qualitaet/gegenlesen/versuch", exist_ok=True)
@@ -603,6 +607,15 @@ def main():
                     f"geschätzte Kosten: {kosten:.2f} $\n\nKritik eines zweiten KI-Modells, noch nicht geprüft. "
                     f"Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.\n\n{antwort}\n")
         print(f"{name}: fertig ({modell}, ca. {kosten:.2f} $)")
+        return kosten, True
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=max(1, PARALLEL)) as ex:
+        for kosten, ok in ex.map(eins, zeilen):
+            if ok:
+                summe += kosten
+                n += 1
+            else:
+                fehler += 1
     if n:
         with open("docs/qualitaet/kosten.md", "a", encoding="utf-8") as f:
             f.write(f"| {heute} | Konzept-Gegenlesen | {n} | {summe:.2f} $ |\n")
