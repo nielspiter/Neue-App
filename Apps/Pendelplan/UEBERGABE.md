@@ -7,13 +7,19 @@ Stand 14.12.2026 ca. 17:40 Wien · Konto 1 (sparsam, Hauptarbeit bis 16.12. 9:00
 - Soll-Konzept – `SOLL.md` (Aufgabe 9), Steckbrief + Aufbau-Vorschlag – `APP.md` (Aufgabe 10 vorläufig). Name „Pendelplan“ = Arbeitsname (A2).
 - Video-Auftrag in docs/leitbild/videos/auftraege.md (cznay1), Hürden H1–H6 in koordination/HUERDEN.md.
 
-## Stand Konto 2 (14.12.2026 ca. 21:50 Wien, Chat „1 App-Programmierung › Getrennte Eltern“, Konto 2 Hauptarbeit)
-- Recherche nachgeholt: `recherche/` (76 Bewertungen, ~100 Quellen, Funktionsliste 45 OFW-Funktionen, Bedienwege, Chancen). Videos: 10/75; Auftrag Variante C (45 OFW + 15 TalkingParents + 15 AppClose) in docs/leitbild/videos/auftraege.md (cznay1).
-- Name: `marke/NAMENSPRUEFUNG.md` – Claude 1 „Tando“, 2 „Bicasa“, 3 „Ambilo“ (vorläufig). Astra: `frage-name-eltern-1` → Ergebnis docs/qualitaet/gegenlesen/frage-name-eltern-1.md abholen, Abstimmung bis 3 Runden, Ergebnis in marke/ und Brand.swift (einzige Stelle) + project.yml.
-- Entwürfe: `entwuerfe/` – 5 Grundstile (`stile.json`, Empfehlung Zeitkarte), 8 Bildschirme × 5 (`html/`, Bilder `bilder/`), Notizen der Entwerfer, `bewertung-zweitpruefer.md`, `bewertung.md` (vorläufiger Platz 1 = v2 überall, mit übernommenen Ideen und Pflicht-Korrekturen).
-  Astra: `frage-design-eltern-entwurf-1` (eigene Entwürfe + 3 Grundstile) → abholen, Bilder rendern (render.js) nach entwuerfe/astra/, gemeinsame Bewertung, Platz 1 einbauen (vorab freigegeben).
-- App erste Fassung (noch nie kompiliert vor diesem Lauf): Model/, Export/, Views/, L10n (8 Sprachen, Sprachwahl), Tests. `scripts/aktive_apps.txt` enthält Pendelplan (nur auf diesem Zweig). CI-Lauf 49386925946.
-- Offen: Schulferien.json leer (kmk.org gesperrt), Schriften der Entwürfe nicht eingebunden, Platz-1-Bildschirme noch nicht 1:1 umgesetzt (erste Fassung nach SPEC), HKDF→PBKDF2, Erinnerung Testwoche Tag 5.
+## Stand Konto 2 (14.12.2026 ca. 23:15 Wien) – ÜBERGABE an „1 App-Programmierung › Getrennte Eltern (Teil 2)“
+- **App baut grün:** CI 49399312804 (Bau + 32 Tests). Platz-1-Bildschirme (alle v2 + übernommene Ideen, `entwuerfe/bewertung.md`) mit Stil „Zeitkarte“ und
+  eingebundenen Schriften (Alata, Mukta, Anonymous Pro; `Resources/Fonts`, OFL) umgesetzt. `scripts/aktive_apps.txt` enthält Pendelplan (nur dieser Zweig).
+- Recherche: `recherche/` (76 Bewertungen, ~100 Quellen, Funktionsliste 45). Videos 10/75, Auftrag Variante C gestellt (docs/leitbild/videos/auftraege.md, cznay1) –
+  bei 30/45/75 Videos Nachbesserung gegen BILDSCHIRME.md (SOLL 23:40).
+- Name: Claude vorläufig „Tando“ (`marke/NAMENSPRUEFUNG.md`; Name nur in `Sources/Brand.swift` + project.yml). **Astra ausstehend:** `frage-name-eltern-1`
+  → docs/qualitaet/gegenlesen/frage-name-eltern-1.md abholen, blinde gemeinsame Bewertung, bis 3 Runden, Ergebnis übernehmen; danach Symbol (SVG) einbauen
+  (AppIcon ist Platzhalter, `icon_motif.py`).
+- Design: **Astra ausstehend:** `frage-design-eltern-entwurf-1` → Astras 3 Grundstile + 2 Varianten je Bildschirm rendern (`entwuerfe/render.js`, nach
+  `entwuerfe/astra/`), alle Entwürfe gemeinsam blind bewerten (A–F, Abstand, KI-Look), Platz 1 neu bestimmen, Abweichungen einbauen; `entwuerfe/abstimmung.md`.
+  Läufe nie parallel starten; nur dispatchen, wenn kein „Konzept-Gegenlesen“ läuft.
+- Offen: Schulferien.json leer (kmk.org gesperrt); Kern-Bezahlseite vs. eigene PlusPage (zwei Wege); HKDF → PBKDF2 für Datensicherung; Hürden in
+  koordination/HUERDEN.md (eltern). Danach TestFlight (testflight.yml, nach Bauhandbuch) und App-Store-Texte 8 Sprachen.
 
 ## Nächste Schritte (wer zuerst kommt, Konto 2 bevorzugt)
 1. Entwürfe: STILREGISTER lesen; 5 eigene Grundstile (kein Pastell-Familien-Klischee); Bildschirme: Heute (Pendel-Leiste), Plan-Assistent,
