@@ -76,3 +76,12 @@ Ungleichheit (Weckzeit groß, Nebensachen klein), mindestens 3 Schriftstufen, ei
 erfunden (z. B. Nachtstreifen statt Standard-Balken), echte Beispielinhalte, Tonfall ruhig und freundlich. Prüfung blind durch einen
 Claude-Unter-Agenten und Astra („KI-Standard oder Agentur?“); Ergebnis in `entwuerfe/abstimmung.md`. Der Gesamtsieger der
 Abstimmung wird ohne Rückfrage eingebaut (Vorab-Zusage 18:15 A); alle anderen Entwürfe bleiben in `entwuerfe/` erhalten.
+
+## 13. Marke und Gestaltung (SOLL.md Nachträge 19:40/19:50, 14.12.2026)
+1. Internationaler Name: „Nachtbuch“ ist deutsch und wird ersetzt (Funktionen bleiben). Claude und Astra schlagen unabhängig je ≥ 8 Namen vor,
+   blinde gemeinsame Bewertung, bis zu 3 Runden, Ergebnis ohne Rückfrage. Vorschläge Claude: `marke/namen-claude-1.md` (Favorit „Aubade“),
+   Astra: `frage-name-nachtbuch-1` (cznay1). Marken-, App-Store- und Domainprüfung: Hürde vor Veröffentlichung (aus der Cloud gesperrt).
+2. Mehrsprachig von Anfang an: 8 Sprachen, Umschalter Ich → Sprache (gebaut). Name gleich in allen Ländern, Untertitel je Sprache.
+3. Reihenfolge: Name → Markenidee (1 Satz) → App-Symbol → Grundstil → Bildschirme. Der Grundstil „Nachtdruck“ (Design-Abstimmung Runde 2) wird nach
+   der Namenswahl auf die Markenidee geprüft und bei Bedarf angepasst.
+4. Bis zur Wahl bleibt „Nachtbuch“ Anzeigename; Bundle-ID `com.nielspiter.nachtbuch` bleibt (für Nutzer unsichtbar).

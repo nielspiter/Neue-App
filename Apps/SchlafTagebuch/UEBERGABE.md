@@ -74,7 +74,15 @@ Konto 1 hört nach Regel 18:05 hier auf; folgendes ist fertig oder läuft:
   Claude-6-1 „Ich“ und Claude-7-1 Nachtbildschirm (`entwuerfe/claude-x/`, HTML + Bild). Zwischenstand Claude: Stil 6 „Nachtdruck“,
   Start Astra-1-1, Morgen Astra-2-2, Tagebuch Astra-4-1, Verlauf Astra-5-1, Menü 4 Text-Reiter + „Gute Nacht“.
 
+- 14.12. 22:00 Wien (Konto 2, Teil 2): Prüflauf 49341816305 wieder OHNE Rechner abgebrochen (Mac-Warteschlange), neu eingereiht (workflow_dispatch).
+  Runde 2 Design (frage-design-nachtbuch-2) steht noch in der Astra-Warteschlange (≈ 94 offene Zeilen). NEU: Name „Nachtbuch“ fällt durch
+  Nachtrag 19:50 (deutsch) → Namenssuche: Claude `marke/namen-claude-1.md` (Favorit Aubade), Astra `frage-name-nachtbuch-1` angefragt;
+  SOLL.md Abschnitt 13 „Marke und Gestaltung“; Hürde „Name prüfen“ in HUERDEN.md.
+
 ## Nächster Schritt
+0. Astra-Ergebnisse frage-name-nachtbuch-1.md und frage-design-nachtbuch-2.md (cznay1) abholen. Name: Runde 2 = beide Listen blind
+   gemeinsam bewerten (Auftrag mit beiden Listen ohne Herkunft), dann Name übernehmen, Symbol (Claude ≥ 3 SVG + Astra), danach Stil prüfen.
+   Prüflauf/TestFlight: sobald CI grün, TestFlight + Bildschirmfotos per workflow_dispatch (app=SchlafTagebuch).
 1. Ergebnis docs/qualitaet/gegenlesen/frage-design-nachtbuch-2.md (cznay1) lesen; bei Einigung Platz 1 (voraussichtlich Stil 6
    „Nachtdruck“) sofort in Palette.swift + Views einbauen, abstimmung.md schreiben; sonst Runde 3. Prüflauf/TestFlight im Blick behalten.
    (Alt:) Astra-Ergebnis frage-design-nachtbuch-1.md (cznay1) lesen, Astra-HTML zu Bildern (entwuerfe/astra/), alle Entwürfe bewerten
