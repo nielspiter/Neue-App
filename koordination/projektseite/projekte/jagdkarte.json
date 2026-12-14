@@ -540,8 +540,8 @@
    "titel": "Markenidee und App-Symbol aus dem Namen (Claude + Astra, je ≥ 3 SVG, Probebild Startbildschirm); Grundstil daran prüfen",
    "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "Astra: 3 Symbole (Windmarke, Gefaltetes V, Windpunkt) liegen vor; Claude-Symbole folgen, dann gemeinsame Wahl.",
-   "link": "",
+   "ergebnis": "6 Symbole (3 Astra, 3 Claude); blinder Prüfer: Platz 1 „Hochsitz-Signal“, verbessert zu „Hochsitz mit Witterungskeil“; Astra-Runde 2 läuft.",
+   "link": "Apps/JagdKarte/marke/SYMBOL.md",
    "stunden": 4
   }
  ],
@@ -618,6 +618,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "App-Symbol: 6 Entwürfe blind bewertet, Platz 1 Hochsitz-Signal; Abstimmung mit Astra läuft."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Neuer internationaler Name: „VentoMap“ (Claude und Astra einig). Markenprüfung vor Veröffentlichung."
   },
   {
@@ -665,6 +669,6 @@
    "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
   }
  ],
- "aktualisiert": "2026-12-14T21:45:00Z",
+ "aktualisiert": "2026-12-14T22:05:00Z",
  "von": "1 App-Programmierung › Jagd-Karte (Konto 2)"
 }
