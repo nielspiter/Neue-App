@@ -171,3 +171,9 @@
 "head.onTheWay" = "%d a caminho, nada hoje.";
 "head.counts" = "Hoje %d, para levantar %d.";
 "pickup.head" = "Mostrar, ler, levar.";
+"detail.number" = "Número de envio";
+"route.added" = "Adicionado";
+"route.transit" = "A caminho";
+"route.depot" = "Centro local";
+"route.out" = "Em entrega";
+"route.done" = "Chegou";

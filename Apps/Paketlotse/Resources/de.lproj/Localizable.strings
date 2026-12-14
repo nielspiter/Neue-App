@@ -171,3 +171,9 @@
 "head.onTheWay" = "%d unterwegs, heute nichts.";
 "head.counts" = "Heute %d, abholen %d.";
 "pickup.head" = "Zeigen, scannen, mitnehmen.";
+"detail.number" = "Sendungsnummer";
+"route.added" = "Eingetragen";
+"route.transit" = "Unterwegs";
+"route.depot" = "Zustellbasis";
+"route.out" = "Im Wagen";
+"route.done" = "Da";

@@ -171,3 +171,9 @@
 "head.onTheWay" = "W drodze: %d, dziś nic.";
 "head.counts" = "Dziś %d, do odbioru %d.";
 "pickup.head" = "Pokaż, zeskanuj, zabierz.";
+"detail.number" = "Numer przesyłki";
+"route.added" = "Dodano";
+"route.transit" = "W drodze";
+"route.depot" = "Oddział";
+"route.out" = "W doręczeniu";
+"route.done" = "Jest";

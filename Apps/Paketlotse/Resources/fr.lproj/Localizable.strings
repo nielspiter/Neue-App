@@ -171,3 +171,9 @@
 "head.onTheWay" = "%d en route, rien aujourd’hui.";
 "head.counts" = "Aujourd’hui %d, à retirer %d.";
 "pickup.head" = "Montrer, scanner, emporter.";
+"detail.number" = "Numéro de suivi";
+"route.added" = "Ajouté";
+"route.transit" = "En route";
+"route.depot" = "Dépôt local";
+"route.out" = "En livraison";
+"route.done" = "Arrivé";
