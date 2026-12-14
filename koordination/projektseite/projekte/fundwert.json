@@ -1,651 +1,656 @@
 {
- "name": "Fundwert (Antiquitäten)",
- "zustaendig": "Konto 1",
- "leitbild": "AntiqSnap (Abgleich Curio; WorthPoint nur Marken-Suche)",
- "leitbild_info": {
-  "apple_login": "unklar",
-  "icloud": "nein (eigenes Konto mit Löschen in den Einstellungen)",
-  "web": "nein (WorthPoint: ja)",
-  "weitere_geraete": "iPhone, iPad, Android",
-  "quellen": [
-   "https://apps.apple.com/us/app/-/id6752929120",
-   "https://screensdesign.com/discover/apps/antiqsnap-antique-id-value/",
-   "https://apps.apple.com/us/app/-/id1472512649"
+  "name": "Fundwert (Antiquitäten)",
+  "zustaendig": "Konto 1",
+  "leitbild": "AntiqSnap (Abgleich Curio; WorthPoint nur Marken-Suche)",
+  "leitbild_info": {
+    "apple_login": "unklar",
+    "icloud": "nein (eigenes Konto mit Löschen in den Einstellungen)",
+    "web": "nein (WorthPoint: ja)",
+    "weitere_geraete": "iPhone, iPad, Android",
+    "quellen": [
+      "https://apps.apple.com/us/app/-/id6752929120",
+      "https://screensdesign.com/discover/apps/antiqsnap-antique-id-value/",
+      "https://apps.apple.com/us/app/-/id1472512649"
+    ],
+    "folge": "2. Schritt: Sicherung über die eigene iCloud des Nutzers und Anmeldung mit Apple-ID; Webversion nicht nötig.",
+    "stand": "2026-12-14"
+  },
+  "kurz": "Antiquität fotografieren: was ist es, aus welcher Zeit, was ist es grob wert (nur Spannen), Original oder Nachbau, Flohmarkt-Urteil, Bereich Möbel. Alles bleibt auf dem iPhone.",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "WorthPoint (vorläufig) verworfen: App 2,1/104, keine Foto-Bestimmung. Leitbild AntiqSnap (US 4,7/ca. 32.000, DE 4,4/403), Abgleich Curio.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
+      "stunden": 1.5,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "App Store hier nur als Suchauszug; Preise, Bewertungen, Beschreibung aus Auszügen und Bildschirm-Sammlung.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Keine Hilfe-Seiten von AntiqSnap gefunden; WorthPoint-Anleitungen (Marken, Bibliothek) und Bildschirm-Sammlungen ausgewertet.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gelobt: schnell, Geschichte. Beklagt: Werte zu hoch, Preise unklar, Wochenabo.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "7 Video-Links an den Video-Chat.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/auftraege.md",
+      "stunden": 1,
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 5.1,
+      "phase": "Leitbild",
+      "titel": "Video: AntiqSnap Review (2026)",
+      "status": "wartet",
+      "datum": "",
+      "ergebnis": "beim Video-Chat beauftragt",
+      "link": "https://www.youtube.com/watch?v=Hp0pGZiK4zY",
+      "stunden": 0.3
+    },
+    {
+      "nr": 5.2,
+      "phase": "Leitbild",
+      "titel": "Video: AntiqSnap auf dem Flohmarkt",
+      "status": "wartet",
+      "datum": "",
+      "ergebnis": "beim Video-Chat beauftragt",
+      "link": "https://www.youtube.com/watch?v=3Ck9IgI4cgA",
+      "stunden": 0.3
+    },
+    {
+      "nr": 5.3,
+      "phase": "Leitbild",
+      "titel": "Video: Curio-Test deutsch",
+      "status": "wartet",
+      "datum": "",
+      "ergebnis": "beim Video-Chat beauftragt",
+      "link": "https://www.youtube.com/watch?v=mJhoL0Ag_0Q",
+      "stunden": 0.3
+    },
+    {
+      "nr": 5.4,
+      "phase": "Leitbild",
+      "titel": "Video: Curio How to use",
+      "status": "wartet",
+      "datum": "",
+      "ergebnis": "beim Video-Chat beauftragt",
+      "link": "https://www.youtube.com/watch?v=e5dhWpedvaQ",
+      "stunden": 0.3
+    },
+    {
+      "nr": 5.5,
+      "phase": "Leitbild",
+      "titel": "Video: WorthPoint All Access Rundgang",
+      "status": "wartet",
+      "datum": "",
+      "ergebnis": "beim Video-Chat beauftragt",
+      "link": "https://www.youtube.com/watch?v=RHUCAjLmYlQ",
+      "stunden": 0.3
+    },
+    {
+      "nr": 5.6,
+      "phase": "Leitbild",
+      "titel": "Video: WorthPoint Werte ermitteln",
+      "status": "wartet",
+      "datum": "",
+      "ergebnis": "beim Video-Chat beauftragt",
+      "link": "https://www.youtube.com/watch?v=qqvi42YMsuk",
+      "stunden": 0.3
+    },
+    {
+      "nr": 5.7,
+      "phase": "Leitbild",
+      "titel": "Video: Relic-Test",
+      "status": "wartet",
+      "datum": "",
+      "ergebnis": "beim Video-Chat beauftragt",
+      "link": "https://www.youtube.com/watch?v=dxSY6gkR4Xo",
+      "stunden": 0.3
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "wartet",
+      "datum": "",
+      "ergebnis": "wartet auf den Video-Chat; Bau läuft mit Bildschirm-Sammlung weiter",
+      "link": "",
+      "stunden": 1.5
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "15 Funktionen mit Quelle und Soll (LEITBILD.md Abschnitt 3).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menü Start · Helfer · [Kamera] · Sammlung · Einstellungen, Kernablauf 3 Tipps, Bezahlseite vor erstem Ergebnis.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
+      "stunden": 1.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menü Start · Fragen · [Kamera] · Sammlung · Profil; nicht übernommen: Bezahlseite vor Ergebnis, Wochenabo, Konto.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/SOLL.md",
+      "stunden": 1.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Welle-2-Zeile bleibt, nur Menü mit schwebendem Mittelknopf.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/SOLL.md",
+      "stunden": 0.5,
+      "stunden_ist": 0.2
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Satz A: 14 Entwürfe (7 Bildschirme × 2).",
+      "link": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
+      "stunden": 1.5,
+      "stunden_ist": 0.7
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Satz B: 14 Entwürfe von einem zweiten Modell, unabhängig.",
+      "link": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
+      "stunden": 1,
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Rangliste je Bildschirm; Platz 1 meist Satz B (Start, Ablauf, Leiste, Sammlung, Ergebnis), Fragen und Profil Satz A.",
+      "link": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
+      "stunden": 1,
+      "stunden_ist": 0.4
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Vorab freigegeben (Inhaber 18:15): Platz 1 nach Astra-Abstimmung wird gebaut, alle Entwürfe bleiben erhalten",
+      "link": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
+      "stunden": 2.5
+    },
+    {
+      "nr": 14.1,
+      "phase": "Design",
+      "titel": "Entwurfsrunde 2: 5 eigene Grundstile, 6 Bildschirme × 5 Varianten inkl. Marktführer-Nachzeichnung",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Fundwert/entwuerfe/v2/tafeln/",
+      "link": "",
+      "stunden": 2.0
+    },
+    {
+      "nr": 14.2,
+      "phase": "Design",
+      "titel": "Zweitprüfer blind (Claude-Unter-Agent): Punkte A–F, Graustufen-Gegenprobe, KI-Look",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Urteil „Agentur“, alle Paare „klar andere App“ (Apps/Fundwert/entwuerfe/v2/pruefer-claude.md)",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 14.3,
+      "phase": "Design",
+      "titel": "Astra-Abstimmung Runde 1 (blind)",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "angefragt, Ergebnis docs/qualitaet/gegenlesen/frage-design-fundwert-1.md (cznay1)",
+      "link": "",
+      "stunden": 0.3
+    },
+    {
+      "nr": 14.4,
+      "phase": "Design",
+      "titel": "Astra-Erwiderung Runde 2–3 bis Einigung, Ergebnis in entwuerfe/abstimmung.md",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.0
+    },
+    {
+      "nr": 14.5,
+      "phase": "Bau",
+      "titel": "Grundstil „Inventarkarte“ in der App: Schriften Archivo + IBM Plex Mono, Farben, Start mit Karteikarte und Wert-Lineal",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Gebaut: Schriften Archivo + IBM Plex Mono, Farben Papier/Tinte/Stempelrot/Tintenblau, Start mit Aufnahme-Balken, Karteikarte und Wert-Lineal, Werkzeug A–D, 8 Sprachen. Prüflauf läuft.",
+      "link": "",
+      "stunden": 3.0,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 14.6,
+      "phase": "Bau",
+      "titel": "Bildschirme nach Platz 1 umbauen (Aufnahme, Ergebnis, Sammlung mit Registern, Fragen je Stück, Stammblatt)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4.0
+    },
+    {
+      "nr": 14.7,
+      "phase": "Design",
+      "titel": "„Kein KI-Look“ in SOLL.md, Stilregister eingetragen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.3
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "App-Ordner, Bauplan und Rezept bestehen seit November (Sammelzweig).",
+      "link": "",
+      "stunden": 0.5,
+      "stunden_ist": 0
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Leiste mit rundem Kamera-Knopf, Werkzeugkasten auf Start, Flohmarkt als Werkzeug.",
+      "link": "",
+      "stunden": 3,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Kernablauf (bis 4 Fotos, Ergebnis, Sammlung) besteht; Reihenfolge des Ergebnisses wird beim Bau angepasst.",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 0
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Neuer Reiter Fragen; Sammlung und Profil (mit Sprache) nach Platz 1.",
+      "link": "",
+      "stunden": 3,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Ehrliche Bezahlseite, Zustimmung, Datenblatt bestehen.",
+      "link": "",
+      "stunden": 0.5,
+      "stunden_ist": 0
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "8 Sprachen mit je 922 Texten, Sprachauswahl im Profil.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/Resources",
+      "stunden": 4,
+      "stunden_ist": 1
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Zweites Modell las gegen: 171 Korrekturen (u. a. ES „tasación“ → „valoración“, PL neutrale Anrede).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/UEBERSETZUNG_GEGENLESEN.md",
+      "nr": 21,
+      "stunden": 2,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "check_strings OK, Kern-Import 0 auffällig, Quelltext-Wächter wie Basis.",
+      "link": "",
+      "stunden": 0.5,
+      "stunden_ist": 0.2
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "CI grün (Lauf 49293166802)",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49293166802",
+      "stunden": 2
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.5
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.5
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.5
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.5
+    }
   ],
-  "folge": "2. Schritt: Sicherung über die eigene iCloud des Nutzers und Anmeldung mit Apple-ID; Webversion nicht nötig.",
-  "stand": "2026-12-14"
- },
- "kurz": "Antiquität fotografieren: was ist es, aus welcher Zeit, was ist es grob wert (nur Spannen), Original oder Nachbau, Flohmarkt-Urteil, Bereich Möbel. Alles bleibt auf dem iPhone.",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "WorthPoint (vorläufig) verworfen: App 2,1/104, keine Foto-Bestimmung. Leitbild AntiqSnap (US 4,7/ca. 32.000, DE 4,4/403), Abgleich Curio.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
-   "stunden": 1.5,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "App Store hier nur als Suchauszug; Preise, Bewertungen, Beschreibung aus Auszügen und Bildschirm-Sammlung.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Keine Hilfe-Seiten von AntiqSnap gefunden; WorthPoint-Anleitungen (Marken, Bibliothek) und Bildschirm-Sammlungen ausgewertet.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gelobt: schnell, Geschichte. Beklagt: Werte zu hoch, Preise unklar, Wochenabo.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "7 Video-Links an den Video-Chat.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/auftraege.md",
-   "stunden": 1,
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 5.1,
-   "phase": "Leitbild",
-   "titel": "Video: AntiqSnap Review (2026)",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
-   "link": "https://www.youtube.com/watch?v=Hp0pGZiK4zY",
-   "stunden": 0.3
-  },
-  {
-   "nr": 5.2,
-   "phase": "Leitbild",
-   "titel": "Video: AntiqSnap auf dem Flohmarkt",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
-   "link": "https://www.youtube.com/watch?v=3Ck9IgI4cgA",
-   "stunden": 0.3
-  },
-  {
-   "nr": 5.3,
-   "phase": "Leitbild",
-   "titel": "Video: Curio-Test deutsch",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
-   "link": "https://www.youtube.com/watch?v=mJhoL0Ag_0Q",
-   "stunden": 0.3
-  },
-  {
-   "nr": 5.4,
-   "phase": "Leitbild",
-   "titel": "Video: Curio How to use",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
-   "link": "https://www.youtube.com/watch?v=e5dhWpedvaQ",
-   "stunden": 0.3
-  },
-  {
-   "nr": 5.5,
-   "phase": "Leitbild",
-   "titel": "Video: WorthPoint All Access Rundgang",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
-   "link": "https://www.youtube.com/watch?v=RHUCAjLmYlQ",
-   "stunden": 0.3
-  },
-  {
-   "nr": 5.6,
-   "phase": "Leitbild",
-   "titel": "Video: WorthPoint Werte ermitteln",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
-   "link": "https://www.youtube.com/watch?v=qqvi42YMsuk",
-   "stunden": 0.3
-  },
-  {
-   "nr": 5.7,
-   "phase": "Leitbild",
-   "titel": "Video: Relic-Test",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
-   "link": "https://www.youtube.com/watch?v=dxSY6gkR4Xo",
-   "stunden": 0.3
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "wartet auf den Video-Chat; Bau läuft mit Bildschirm-Sammlung weiter",
-   "link": "",
-   "stunden": 1.5
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "15 Funktionen mit Quelle und Soll (LEITBILD.md Abschnitt 3).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menü Start · Helfer · [Kamera] · Sammlung · Einstellungen, Kernablauf 3 Tipps, Bezahlseite vor erstem Ergebnis.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
-   "stunden": 1.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menü Start · Fragen · [Kamera] · Sammlung · Profil; nicht übernommen: Bezahlseite vor Ergebnis, Wochenabo, Konto.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/SOLL.md",
-   "stunden": 1.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Welle-2-Zeile bleibt, nur Menü mit schwebendem Mittelknopf.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/SOLL.md",
-   "stunden": 0.5,
-   "stunden_ist": 0.2
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Satz A: 14 Entwürfe (7 Bildschirme × 2).",
-   "link": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
-   "stunden": 1.5,
-   "stunden_ist": 0.7
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Satz B: 14 Entwürfe von einem zweiten Modell, unabhängig.",
-   "link": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
-   "stunden": 1,
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Rangliste je Bildschirm; Platz 1 meist Satz B (Start, Ablauf, Leiste, Sammlung, Ergebnis), Fragen und Profil Satz A.",
-   "link": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
-   "stunden": 1,
-   "stunden_ist": 0.4
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Vorab freigegeben (Inhaber 18:15): Platz 1 nach Astra-Abstimmung wird gebaut, alle Entwürfe bleiben erhalten",
-   "link": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
-   "stunden": 2.5
-  },
-  {
-   "nr": 14.1,
-   "phase": "Design",
-   "titel": "Entwurfsrunde 2: 5 eigene Grundstile, 6 Bildschirme × 5 Varianten inkl. Marktführer-Nachzeichnung",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Fundwert/entwuerfe/v2/tafeln/",
-   "link": "",
-   "stunden": 2.0
-  },
-  {
-   "nr": 14.2,
-   "phase": "Design",
-   "titel": "Zweitprüfer blind (Claude-Unter-Agent): Punkte A–F, Graustufen-Gegenprobe, KI-Look",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Urteil „Agentur“, alle Paare „klar andere App“ (Apps/Fundwert/entwuerfe/v2/pruefer-claude.md)",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 14.3,
-   "phase": "Design",
-   "titel": "Astra-Abstimmung Runde 1 (blind)",
-   "status": "laeuft",
-   "datum": "2026-12-14",
-   "ergebnis": "angefragt, Ergebnis docs/qualitaet/gegenlesen/frage-design-fundwert-1.md (cznay1)",
-   "link": "",
-   "stunden": 0.3
-  },
-  {
-   "nr": 14.4,
-   "phase": "Design",
-   "titel": "Astra-Erwiderung Runde 2–3 bis Einigung, Ergebnis in entwuerfe/abstimmung.md",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.0
-  },
-  {
-   "nr": 14.5,
-   "phase": "Bau",
-   "titel": "Grundstil „Inventarkarte“ in der App: Schriften Archivo + IBM Plex Mono, Farben, Start mit Karteikarte und Wert-Lineal",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "Schriften liegen in Resources/Fonts",
-   "link": "",
-   "stunden": 3.0
-  },
-  {
-   "nr": 14.6,
-   "phase": "Bau",
-   "titel": "Bildschirme nach Platz 1 umbauen (Aufnahme, Ergebnis, Sammlung mit Registern, Fragen je Stück, Stammblatt)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4.0
-  },
-  {
-   "nr": 14.7,
-   "phase": "Design",
-   "titel": "„Kein KI-Look“ in SOLL.md, Stilregister eingetragen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.3
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "App-Ordner, Bauplan und Rezept bestehen seit November (Sammelzweig).",
-   "link": "",
-   "stunden": 0.5,
-   "stunden_ist": 0
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Leiste mit rundem Kamera-Knopf, Werkzeugkasten auf Start, Flohmarkt als Werkzeug.",
-   "link": "",
-   "stunden": 3,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Kernablauf (bis 4 Fotos, Ergebnis, Sammlung) besteht; Reihenfolge des Ergebnisses wird beim Bau angepasst.",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 0
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Neuer Reiter Fragen; Sammlung und Profil (mit Sprache) nach Platz 1.",
-   "link": "",
-   "stunden": 3,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Ehrliche Bezahlseite, Zustimmung, Datenblatt bestehen.",
-   "link": "",
-   "stunden": 0.5,
-   "stunden_ist": 0
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "8 Sprachen mit je 922 Texten, Sprachauswahl im Profil.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/Resources",
-   "stunden": 4,
-   "stunden_ist": 1
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Zweites Modell las gegen: 171 Korrekturen (u. a. ES „tasación“ → „valoración“, PL neutrale Anrede).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/UEBERSETZUNG_GEGENLESEN.md",
-   "nr": 21,
-   "stunden": 2,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "check_strings OK, Kern-Import 0 auffällig, Quelltext-Wächter wie Basis.",
-   "link": "",
-   "stunden": 0.5,
-   "stunden_ist": 0.2
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "CI grün (Lauf 49293166802)",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49293166802",
-   "stunden": 2
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.5
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.5
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.5
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.5
-  }
- ],
- "aktualisiert": "2026-12-14T15:45:00Z",
- "von": "1 App-Programmierung › Fundwert (Antiquitäten) (Konto 2)",
- "links": [
-  {
-   "titel": "Leitbild",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md"
-  },
-  {
-   "titel": "Soll",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/SOLL.md"
-  },
-  {
-   "titel": "Übergabe",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/UEBERGABE.md"
-  }
- ],
- "quellen": [
-  "Apps/Fundwert/LEITBILD.md",
-  "Apps/Fundwert/SOLL.md",
-  "Apps/Fundwert/UEBERGABE.md",
-  "koordination/entscheidungen/fundwert.md"
- ],
- "ampel": "gruen",
- "fortschritt": 55,
- "stand": "Konto 2 hat übernommen. Neue Entwürfe (Grundstil „Inventarkarte“), Zweitprüfer: „Agentur“, klar andere App als AntiqSnap; Astra-Abstimmung läuft; Prüflauf grün. Nächstes: Inventarkarte in die App bauen.",
- "stand_datum": "2026-12-14",
- "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
- "naechstes": "Grundstil Inventarkarte in die App bauen (Aufgabe 14.5), Astra-Ergebnis einarbeiten",
- "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja, Name „Fundwert“ prüfen, Abos in App Store Connect.",
- "meilensteine": [
-  {
-   "titel": "Leitbild + Soll",
-   "soll": "AntiqSnap erforscht, Soll mit Menü und Sprachen",
-   "ist": "fertig",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
-  },
-  {
-   "titel": "Entwurfsseite Platz 1–4",
-   "soll": "je Bildschirm 4 Entwürfe mit Rangliste",
-   "ist": "veröffentlicht",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
-  },
-  {
-   "titel": "Bau mit Platz 1, offline geprüft",
-   "soll": "Leitbild-Menü, Sprachauswahl",
-   "ist": "gebaut, Prüflauf läuft",
-   "status": "laeuft",
-   "datum": "2026-12-17",
-   "schaetzung": true,
-   "niels": ""
-  },
-  {
-   "titel": "Texte in 8 Sprachen, gegengelesen",
-   "soll": "DE EN FR ES IT PT NL PL",
-   "ist": "fertig",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
-  },
-  {
-   "titel": "Prüflauf + erste Testversion",
-   "soll": "TestFlight",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-19",
-   "schaetzung": true,
-   "niels": "auf dem iPhone ansehen"
-  },
-  {
-   "titel": "Rückmelderunde",
-   "soll": "Ihre Hinweise eingebaut",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-30",
-   "schaetzung": true,
-   "niels": "Rückmeldung"
-  },
-  {
-   "titel": "App-Store-Texte und Bilder in 8 Sprachen",
-   "soll": "",
-   "ist": "",
-   "status": "offen",
-   "datum": "2027-01-08",
-   "schaetzung": true,
-   "niels": ""
-  },
-  {
-   "titel": "Einreichen bei Apple",
-   "soll": "nur mit Ihrem Ja",
-   "ist": "",
-   "status": "offen",
-   "datum": "2027-01-15",
-   "schaetzung": true,
-   "niels": "Ja zur Einreichung"
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "soll": "Endziel",
-   "ist": "",
-   "status": "offen",
-   "datum": "2027-01-22",
-   "schaetzung": true,
-   "niels": ""
-  }
- ],
- "festlegungen": [
-  {
-   "text": "Leitbild AntiqSnap statt WorthPoint (WorthPoint-App 2,1 Sterne, keine Foto-Bestimmung); Abgleich Curio.",
-   "datum": "2026-12-14",
-   "quelle": "koordination/entscheidungen/fundwert.md"
-  },
-  {
-   "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
-   "datum": "2026-12-14",
-   "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
-  },
-  {
-   "text": "Abos Jahr 34,99 € (7 Tage gratis), Monat 7,99 €, kein Wochenabo, 3 gratis.",
-   "datum": "2026-12-04",
-   "quelle": "Apps/Fundwert/APP.md"
-  },
-  {
-   "text": "Möbelwert ist Bereich in Fundwert (Apple 4.3).",
-   "datum": "2026-11-28",
-   "quelle": "Inhaber"
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-14",
-   "text": "8 Sprachen fertig und gegengelesen; Prüflauf gestartet."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Entwurfsseite veröffentlicht; Bau mit Platz 1 begonnen (Menü, Fragen-Reiter, Sprachauswahl)."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Leitbild AntiqSnap und Soll fertig; 7 Videos beauftragt."
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Entwurfsseite Platz 1–4",
-   "art": "Entwürfe",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
-   "beschreibung": "7 Bildschirme × 4 Entwürfe (Satz A eigenes Modell, Satz B zweites Modell) mit Rangliste"
-  },
-  {
-   "titel": "Leitbild AntiqSnap",
-   "art": "Analyse",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
-   "beschreibung": "Branchenführer, Menü, Abläufe, Funktionsliste"
-  },
-  {
-   "titel": "Bildschirmfotos Fassung November",
-   "art": "Bildschirme",
-   "version": "Nov 2026",
-   "datum": "2026-11-30",
-   "url": "https://github.com/nielspiter/Neue-App/tree/claude/project-thread-cznay1/docs/screenshots",
-   "beschreibung": "Dateien Fundwert-*.jpg (altes Menü, DE)"
-  },
-  {
-   "titel": "Entwurfsrunde 2 (Tafeln je Bildschirm, Graustufen, Stile)",
-   "repo_pfad": "Apps/Fundwert/entwuerfe/v2/tafeln/",
-   "zweig": "claude/fundwert-leitbild",
-   "datum": "2026-12-14"
-  }
- ]
+  "aktualisiert": "2026-12-14T15:35:00Z",
+  "von": "1 App-Programmierung › Fundwert (Antiquitäten) (Konto 2)",
+  "links": [
+    {
+      "titel": "Leitbild",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md"
+    },
+    {
+      "titel": "Soll",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/SOLL.md"
+    },
+    {
+      "titel": "Übergabe",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/UEBERGABE.md"
+    }
+  ],
+  "quellen": [
+    "Apps/Fundwert/LEITBILD.md",
+    "Apps/Fundwert/SOLL.md",
+    "Apps/Fundwert/UEBERGABE.md",
+    "koordination/entscheidungen/fundwert.md"
+  ],
+  "ampel": "gruen",
+  "fortschritt": 55,
+  "stand": "Grundstil „Inventarkarte“ ist in die App eingebaut (Startseite als Karteikasten, Wert-Lineal, eigene Schriften); Prüflauf läuft. Astra-Ergebnis steht noch aus.",
+  "stand_datum": "2026-12-14",
+  "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
+  "naechstes": "Prüflauf prüfen, dann übrige Bildschirme nach Platz 1 umbauen (Aufgabe 14.6), Astra-Ergebnis einarbeiten",
+  "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja, Name „Fundwert“ prüfen, Abos in App Store Connect.",
+  "meilensteine": [
+    {
+      "titel": "Leitbild + Soll",
+      "soll": "AntiqSnap erforscht, Soll mit Menü und Sprachen",
+      "ist": "fertig",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": ""
+    },
+    {
+      "titel": "Entwurfsseite Platz 1–4",
+      "soll": "je Bildschirm 4 Entwürfe mit Rangliste",
+      "ist": "veröffentlicht",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
+    },
+    {
+      "titel": "Bau mit Platz 1, offline geprüft",
+      "soll": "Leitbild-Menü, Sprachauswahl",
+      "ist": "gebaut, Prüflauf läuft",
+      "status": "laeuft",
+      "datum": "2026-12-17",
+      "schaetzung": true,
+      "niels": ""
+    },
+    {
+      "titel": "Texte in 8 Sprachen, gegengelesen",
+      "soll": "DE EN FR ES IT PT NL PL",
+      "ist": "fertig",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": ""
+    },
+    {
+      "titel": "Prüflauf + erste Testversion",
+      "soll": "TestFlight",
+      "ist": "",
+      "status": "offen",
+      "datum": "2026-12-19",
+      "schaetzung": true,
+      "niels": "auf dem iPhone ansehen"
+    },
+    {
+      "titel": "Rückmelderunde",
+      "soll": "Ihre Hinweise eingebaut",
+      "ist": "",
+      "status": "offen",
+      "datum": "2026-12-30",
+      "schaetzung": true,
+      "niels": "Rückmeldung"
+    },
+    {
+      "titel": "App-Store-Texte und Bilder in 8 Sprachen",
+      "soll": "",
+      "ist": "",
+      "status": "offen",
+      "datum": "2027-01-08",
+      "schaetzung": true,
+      "niels": ""
+    },
+    {
+      "titel": "Einreichen bei Apple",
+      "soll": "nur mit Ihrem Ja",
+      "ist": "",
+      "status": "offen",
+      "datum": "2027-01-15",
+      "schaetzung": true,
+      "niels": "Ja zur Einreichung"
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "soll": "Endziel",
+      "ist": "",
+      "status": "offen",
+      "datum": "2027-01-22",
+      "schaetzung": true,
+      "niels": ""
+    }
+  ],
+  "festlegungen": [
+    {
+      "text": "Leitbild AntiqSnap statt WorthPoint (WorthPoint-App 2,1 Sterne, keine Foto-Bestimmung); Abgleich Curio.",
+      "datum": "2026-12-14",
+      "quelle": "koordination/entscheidungen/fundwert.md"
+    },
+    {
+      "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
+      "datum": "2026-12-14",
+      "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
+    },
+    {
+      "text": "Abos Jahr 34,99 € (7 Tage gratis), Monat 7,99 €, kein Wochenabo, 3 gratis.",
+      "datum": "2026-12-04",
+      "quelle": "Apps/Fundwert/APP.md"
+    },
+    {
+      "text": "Möbelwert ist Bereich in Fundwert (Apple 4.3).",
+      "datum": "2026-11-28",
+      "quelle": "Inhaber"
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-14",
+      "text": "Grundstil „Inventarkarte“ in die App gebaut (Aufgabe 14.5), Prüflauf gestartet."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "8 Sprachen fertig und gegengelesen; Prüflauf gestartet."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Entwurfsseite veröffentlicht; Bau mit Platz 1 begonnen (Menü, Fragen-Reiter, Sprachauswahl)."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Leitbild AntiqSnap und Soll fertig; 7 Videos beauftragt."
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Entwurfsseite Platz 1–4",
+      "art": "Entwürfe",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9",
+      "beschreibung": "7 Bildschirme × 4 Entwürfe (Satz A eigenes Modell, Satz B zweites Modell) mit Rangliste"
+    },
+    {
+      "titel": "Leitbild AntiqSnap",
+      "art": "Analyse",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
+      "beschreibung": "Branchenführer, Menü, Abläufe, Funktionsliste"
+    },
+    {
+      "titel": "Bildschirmfotos Fassung November",
+      "art": "Bildschirme",
+      "version": "Nov 2026",
+      "datum": "2026-11-30",
+      "url": "https://github.com/nielspiter/Neue-App/tree/claude/project-thread-cznay1/docs/screenshots",
+      "beschreibung": "Dateien Fundwert-*.jpg (altes Menü, DE)"
+    },
+    {
+      "titel": "Entwurfsrunde 2 (Tafeln je Bildschirm, Graustufen, Stile)",
+      "repo_pfad": "Apps/Fundwert/entwuerfe/v2/tafeln/",
+      "zweig": "claude/fundwert-leitbild",
+      "datum": "2026-12-14"
+    }
+  ]
 }
