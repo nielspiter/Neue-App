@@ -171,3 +171,9 @@
 "head.onTheWay" = "%d on the way, none today.";
 "head.counts" = "Today %d, to collect %d.";
 "pickup.head" = "Show, scan, take it home.";
+"detail.number" = "Tracking number";
+"route.added" = "Added";
+"route.transit" = "In transit";
+"route.depot" = "Local depot";
+"route.out" = "On the van";
+"route.done" = "Here";

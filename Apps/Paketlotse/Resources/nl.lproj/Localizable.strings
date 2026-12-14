@@ -171,3 +171,9 @@
 "head.onTheWay" = "%d onderweg, vandaag niets.";
 "head.counts" = "Vandaag %d, ophalen %d.";
 "pickup.head" = "Laten zien, scannen, meenemen.";
+"detail.number" = "Zendingsnummer";
+"route.added" = "Toegevoegd";
+"route.transit" = "Onderweg";
+"route.depot" = "Depot";
+"route.out" = "In de bus";
+"route.done" = "Binnen";

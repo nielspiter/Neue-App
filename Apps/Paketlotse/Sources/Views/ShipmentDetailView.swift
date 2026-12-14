@@ -14,24 +14,15 @@ struct ShipmentDetailView: View {
     var body: some View {
         Form {
             Section {
-                HStack(spacing: 14) {
-                    CarrierBadge(carrier: shipment.carrier, size: 52)
-                    VStack(alignment: .leading, spacing: 4) {
-                        TextField(T("add.name.placeholder"), text: $shipment.title)
-                            .font(.title3.weight(.heavy))
-                        Button {
-                            UIPasteboard.general.string = shipment.number
-                            Haptics.tick()
-                            copied = true
-                        } label: {
-                            Label(copied ? T("detail.copied") : shipment.number, systemImage: copied ? "checkmark" : "doc.on.doc")
-                                .font(.caption.monospaced())
-                                .lineLimit(1)
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Palette.muted)
-                    }
+                VStack(alignment: .leading, spacing: 12) {
+                    TextField(T("add.name.placeholder"), text: $shipment.title)
+                        .font(Typo.head(28, .title))
+                        .foregroundStyle(Palette.ink)
+                    labelBox
+                    RouteStations(status: shipment.status)
                 }
+                .listRowBackground(Palette.paper)
+                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                 if let url = shipment.carrier.trackingURL(for: shipment.number) {
                     Button {
                         openURL(url)
@@ -100,6 +91,41 @@ struct ShipmentDetailView: View {
         .onDisappear { try? context.save() }
     }
 
+    /// Etikett-Kasten: Sendungsnummer (Tippen kopiert) und Paketdienst, darunter der erwartete Tag.
+    private var labelBox: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                UIPasteboard.general.string = shipment.number
+                Haptics.tick()
+                copied = true
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(T("detail.number")) · \(shipment.carrier.displayName)").font(Typo.label)
+                            .foregroundStyle(Palette.ink.opacity(0.8))
+                        Text(copied ? T("detail.copied") : shipment.number).font(Typo.value(17, .body))
+                            .foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.7)
+                    }
+                    Spacer()
+                    Image(systemName: copied ? "checkmark" : "doc.on.doc").foregroundStyle(Palette.ink)
+                }
+                .padding(12)
+            }
+            .buttonStyle(.plain)
+            if let e = shipment.expectedDate, shipment.isOpen {
+                Rectangle().fill(Palette.line).frame(height: 1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("detail.expected")).font(Typo.label).foregroundStyle(Palette.ink.opacity(0.8))
+                    Text(e.formatted(.dateTime.weekday(.wide).day().month(.wide))).font(Typo.head(20, .title3))
+                        .foregroundStyle(Palette.ink)
+                }
+                .padding(12)
+            }
+        }
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.ink, lineWidth: Palette.rule))
+    }
+
     private var expectedRow: some View {
         let binding = Binding<Date>(
             get: { shipment.expectedDate ?? Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now },
@@ -144,31 +170,25 @@ struct ShipmentDetailView: View {
     }
 }
 
-/// Ein Punkt der Zeitleiste mit Linie (Stand, Zeit, Herkunft).
+/// Eine Zeile im Fahrplan: Zeit links in fester Spalte, Stand rechts (statt Punkt-Zeitleiste).
 struct TimelineRow: View {
     let event: TrackEvent
     let isFirst: Bool
     let isLast: Bool
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(spacing: 0) {
-                Rectangle().fill(isFirst ? Color.clear : Palette.line).frame(width: 2, height: 8)
-                Circle()
-                    .fill(isFirst ? Palette.accent : Palette.line)
-                    .frame(width: 14, height: 14)
-                    .overlay(Circle().stroke(Palette.card, lineWidth: 2))
-                Rectangle().fill(isLast ? Color.clear : Palette.line).frame(width: 2).frame(maxHeight: .infinity)
-            }
-            .frame(width: 14)
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(event.date.dayAndTime).font(Typo.text(12.5, .medium, .caption))
+                .foregroundStyle(Palette.ink.opacity(0.8))
+                .frame(width: 96, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                Text(T(event.status.titleKey)).font(.subheadline.weight(isFirst ? .heavy : .regular))
-                Text(event.date.dayAndTime).font(.caption).foregroundStyle(Palette.muted)
-                Text(T(event.source == .user ? "source.user" : "source.carrier")).font(.caption2).foregroundStyle(Palette.muted)
-                if !event.note.isEmpty { Text(event.note).font(.caption) }
+                Text(T(event.status.titleKey)).font(Typo.text(15, isFirst ? .bold : .regular))
+                    .foregroundStyle(isFirst ? Palette.accent : Palette.ink)
+                Text(T(event.source == .user ? "source.user" : "source.carrier")).font(Typo.text(12, .regular, .caption2))
+                    .foregroundStyle(Palette.muted)
+                if !event.note.isEmpty { Text(event.note).font(Typo.text(13, .regular, .footnote)) }
             }
-            .padding(.bottom, 6)
-            Spacer()
+            Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
     }

@@ -240,3 +240,31 @@ struct DeadlineRuler: View {
         .accessibilityLabel(T("ruler.left", max(left, 0)))
     }
 }
+
+/// Stationen von „Eingetragen“ bis „Da“ als Quadrate auf einer Linie (Sendungs-Bildschirm).
+struct RouteStations: View {
+    let status: ShipmentStatus
+    private let keys = ["route.added", "route.transit", "route.depot", "route.out", "route.done"]
+
+    var body: some View {
+        let n = StationStrip.stage(status)
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(0..<5, id: \.self) { i in
+                VStack(spacing: 6) {
+                    HStack(spacing: 0) {
+                        Rectangle().fill(i == 0 ? Color.clear : (i < n ? Palette.accent : Palette.line)).frame(height: 2)
+                        Rectangle().fill(i < n ? Palette.accent : Palette.paper).frame(width: 14, height: 14)
+                            .overlay(Rectangle().stroke(i < n ? Palette.accent : Palette.ink, lineWidth: Palette.rule))
+                        Rectangle().fill(i == 4 ? Color.clear : (i + 1 < n ? Palette.accent : Palette.line)).frame(height: 2)
+                    }
+                    .frame(height: 14)
+                    Text(T(keys[i])).font(Typo.text(11, .semibold, .caption2)).foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T(status.titleKey))
+    }
+}
