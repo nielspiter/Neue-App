@@ -919,7 +919,7 @@
 "questions.choose" = "Zu welchem Stück?";
 "profile.language" = "Sprache";
 "profile.language.system" = "Wie das iPhone";
-"profile.language.footer" = "Wirkt sofort. Einige allgemeine Seiten (Bezahlseite, Fragebogen) folgen vorerst der Sprache des iPhones.";
+"profile.language.footer" = "Wirkt sofort. Allgemeine Seiten wie Bezahlseite und Fragebogen wechseln spätestens beim nächsten Start der App.";
 "home.tools" = "Werkzeugkasten";
 "home.tool.condition" = "Zustand prüfen";
 "home.tool.condition.d" = "Merkmale Schritt für Schritt abhaken";

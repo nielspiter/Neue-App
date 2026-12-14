@@ -919,7 +919,7 @@
 "questions.choose" = "Which piece?";
 "profile.language" = "Language";
 "profile.language.system" = "Same as iPhone";
-"profile.language.footer" = "Takes effect immediately. Some general screens (subscription, questionnaire) follow the iPhone language for now.";
+"profile.language.footer" = "Takes effect immediately. General screens such as the subscription page and questionnaire switch at the latest when the app next starts.";
 "home.tools" = "Toolbox";
 "home.tool.condition" = "Check condition";
 "home.tool.condition.d" = "Tick off the features step by step";

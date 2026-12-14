@@ -113,12 +113,13 @@ struct FindResultView: View {
                 if markLookup { markFirst }
                 titleBlock
                 valueBlock.id("value")
+                // Entwurf Platz 1 (14.12.2026): „Original oder Nachbau?“ direkt unter der Spanne, wie beim Leitbild die Einstufung.
+                AuthenticityCard(risk: analysis.reproductionRisk, signals: analysis.authenticitySignals)
                 RecommendationCard(recommendation: Valuation.recommendation(for: analysis, asking: askingPrice))
                 if Valuation.appraisalAdvised(analysis) { AppraisalCard(appraisal: analysis.appraisal) }
                 if !isFlea && !undetermined { NextStepShare(analysis: analysis) }
                 if !markLookup { MarksSection(marks: analysis.marks) }
                 checklistPreview
-                AuthenticityCard(risk: analysis.reproductionRisk, signals: analysis.authenticitySignals)
                 ConditionCard(condition: analysis.condition)
                 adviceBlock.id("advice")
                 if !analysis.note.isEmpty {

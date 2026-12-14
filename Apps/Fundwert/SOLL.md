@@ -10,7 +10,7 @@ Menüführung und Kernabläufe des Leitbilds übernehmen, eigenes Aussehen (Ochs
   Zustand prüfen), darunter Leitfäden (offline) und die letzten Funde.
 - **Fragen:** alle Fragen zu eigenen Stücken als Liste (heute je Stück versteckt); neue Frage mit Stückwahl. Kein freier Plauder-Chat,
   jede Antwort bezieht sich auf ein gespeichertes Stück (Daten wie im Datenblatt).
-- **Kamera:** ein Tipp in den Aufnahme-Ablauf des Kerns (bis vier Fotos). Vor der ersten Aufnahme einmal die Foto-Tipps (gut/zu nah/zu weit/unscharf).
+- **Kamera (Mittelknopf):** ein Tipp in den Aufnahme-Ablauf des Kerns (bis vier Fotos). Vor der ersten Aufnahme einmal die Foto-Tipps (gut/zu nah/zu weit/unscharf).
 - **Sammlung:** Vitrine mit Gesamtspanne, Filter nach Art und Sortieren oben sichtbar, Suche, Regale, Verlauf (inkl. Flohmarkt-Verlauf), Bericht/CSV.
 - **Profil:** Kern-Profil plus **Sprache** (Wie das iPhone, Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski),
   sofort wirksam, lokal gespeichert.
@@ -25,7 +25,7 @@ Gegenlesen durch ein zweites Modell. Kern-Bildschirme zeigen bis zur Kern-Aufgab
 
 **2. Schritt:** Sicherung und Abgleich über die eigene iCloud des Nutzers, Anmeldung mit Apple-ID (Leitbild hat ein Konto, keine Webversion).
 
-**Aufbau-Variante (Änderung gegenüber Welle 2):** Leiste mit schwebendem Mittelknopf statt klassisch; sonst bleibt die Zeile in `docs/VARIANTEN.md`
+**Aufbau-Variante (Änderung gegenüber Welle 2):** Leiste über die ganze Breite mit rundem Mittelknopf (Kern `.dock`) statt klassisch; sonst bleibt die Zeile in `docs/VARIANTEN.md`
 (Fragebogen Balken + Kacheln, linksbündig, direkt zur Kamera, Spotlight-Bezahlseite, Scan-Strahl, Ecken-Rahmen, Fahrplan Stufen,
 gefüllte Karten, einfarbige abgerundete Knöpfe, getönter Hintergrund, Serifenschrift sehr fett). Meldung an die Steuerung für VARIANTEN.md.
 

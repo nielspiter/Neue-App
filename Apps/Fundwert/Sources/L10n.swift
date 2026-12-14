@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 
 /// Sprachauswahl in der App (Inhaber 14.12.2026): „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, lokal gespeichert.
-enum AppLanguage {
+enum FundLanguage {
     static let key = "fundwert.language"
     /// Kennung, eigener Name. Leere Kennung = wie das iPhone.
     static let options: [(id: String, name: String)] = [
@@ -27,6 +27,17 @@ enum AppLanguage {
 
     static var locale: Locale { Locale(identifier: effective) }
 
+    /// Wahl speichern. Zusätzlich die bevorzugte Sprache dieser App setzen: Dann sprechen auch die allgemeinen Seiten des Kerns
+    /// und die Antworten der KI (Kern sendet `Locale.preferredLanguages`) diese Sprache, spätestens ab dem nächsten Start.
+    static func choose(_ code: String) {
+        let defaults = UserDefaults.standard
+        if code.isEmpty {
+            defaults.removeObject(forKey: "AppleLanguages")
+        } else {
+            defaults.set([code], forKey: "AppleLanguages")
+        }
+    }
+
     /// Bundle der gezeigten Sprache; fehlt es, das Haupt-Bundle.
     static var bundle: Bundle { BundleCache.shared.bundle(for: effective) }
 }
@@ -48,8 +59,8 @@ final class BundleCache: @unchecked Sendable {
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
 func T(_ key: String) -> String {
-    let text = AppLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)
-    if text == key, AppLanguage.bundle != .main {
+    let text = FundLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)
+    if text == key, FundLanguage.bundle != .main {
         // Fehlt ein Schlüssel in der gewählten Sprache, lieber Englisch zeigen als den Schlüssel.
         return BundleCache.shared.bundle(for: "en").localizedString(forKey: key, value: nil, table: nil)
     }
@@ -57,24 +68,24 @@ func T(_ key: String) -> String {
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: T(key), locale: AppLanguage.locale, arguments: args)
+    String(format: T(key), locale: FundLanguage.locale, arguments: args)
 }
 
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLanguage.locale)) }
+    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(FundLanguage.locale)) }
     /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.locale)) }
+    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(FundLanguage.locale)) }
 }
 
 /// Zeile „Sprache“ im Profil.
 struct LanguagePicker: View {
-    @AppStorage(AppLanguage.key) private var language = ""
+    @AppStorage(FundLanguage.key) private var language = ""
 
     var body: some View {
-        Picker(T("profile.language"), selection: $language) {
+        Picker(T("profile.language"), selection: Binding(get: { language }, set: { FundLanguage.choose($0); language = $0 })) {
             Text(T("profile.language.system")).tag("")
-            ForEach(AppLanguage.options, id: \.id) { option in
+            ForEach(FundLanguage.options, id: \.id) { option in
                 Text(option.name).tag(option.id)
             }
         }

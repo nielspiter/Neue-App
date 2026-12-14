@@ -7,7 +7,7 @@ struct FundwertApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges + FurnitureRecipe.badges)
     /// Gewählte Sprache: Wechsel zeichnet die App-Bildschirme sofort neu (Kern-Texte folgen der Sprache des iPhones).
-    @AppStorage(AppLanguage.key) private var language = ""
+    @AppStorage(FundLanguage.key) private var language = ""
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoFind", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -27,7 +27,7 @@ struct FundwertApp: App {
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.locale, AppLanguage.locale)
+            .environment(\.locale, FundLanguage.locale)
         }
         .modelContainer(for: [Find.self, Piece.self])
     }
