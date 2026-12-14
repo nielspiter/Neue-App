@@ -17,10 +17,10 @@
   "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
   "ampel": "gruen",
   "fortschritt": 70,
-  "stand": "Aussehen muss neu: Der Inhaber will leicht und modern (wie Cal AI); das dunkle „Wettkampfscheibe“ fällt durch. Neue Entwürfe laufen (Claude und Astra). Vier neue Funktionen aus den Video-Auswertungen eingebaut, Prüflauf wartet auf einen Rechner. Name: Astra empfiehlt Setfolio, blinde Runde 2 läuft.",
-  "stand_datum": "2026-12-14",
+  "stand": "Neues leichtes Aussehen entworfen: Empfehlung „Limette“ (weiß, Schwarz, Limettengrün, dünne große Zahlen), vom unabhängigen Zweitbewerter auf Platz 1. Alle Bildschirme neu gezeichnet; Astra bewertet noch gegen. Einbau in die App folgt als Nächstes. Prüflauf für die neuen Funktionen wartet weiter auf einen Rechner.",
+  "stand_datum": "2026-12-14T22:45:00Z",
   "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
-  "naechstes": "Leichte Grundstile entwerfen und abstimmen, Platz 1 einbauen; Name nach Runde 2 festlegen; dann Testversion 3.",
+  "naechstes": "Limette in die App einbauen; Astra-Gegenrunde einarbeiten; Name nach Runde 2 festlegen; dann Testversion 3.",
   "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
   "meilensteine": [
     {
@@ -589,8 +589,8 @@
       "titel": "Varianten überarbeiten: leicht und modern (Vorbild Cal AI), kein Beige (Auftrag 23:05)",
       "status": "laeuft",
       "datum": "2026-12-14",
-      "ergebnis": "Bisheriger Stil „Wettkampfscheibe“ fällt durch (dunkel, schwer). Astra-Auftrag für ≥ 3 eigene leichte Grundstile eingereiht; Claude-Entwürfe folgen.",
-      "link": "",
+      "ergebnis": "Claude: 3 leichte Grundstile (Limette, Eisluft, Magnesia), alle 7 Bildschirme × 5 Varianten neu gezeichnet, Beige-Prüfung bestanden, blinder Zweitbewerter: Limette Platz 1 (83,5 von 100). Alte Entwürfe in entwuerfe/alt/. Astra-Gegenrunde offen, Einbau Limette folgt.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/entwuerfe/bewertung.md",
       "stunden": 8
     },
     {
@@ -602,6 +602,16 @@
       "ergebnis": "Astra Runde 1: Setfolio vor Repalto, Setivo (Claude: Platelog, Pondo, Barlo). Blinde Runde 2 eingereiht.",
       "link": "",
       "stunden": 1
+    },
+    {
+      "nr": 47,
+      "phase": "Design",
+      "titel": "Platz 1 „Limette“ einbauen (Brand.swift, Schriften Outfit/Figtree, leichte Hantel)",
+      "status": "offen",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 3
     }
   ],
   "ergebnisse": [
@@ -676,6 +686,16 @@
       "datum": "2026-12-14",
       "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/entwuerfe/auswahl.html",
       "beschreibung": "Bitte von der Steuerung als Seite bereitstellen"
+    },
+    {
+      "titel": "Entwürfe v2 (leicht und modern)",
+      "art": "Entwürfe",
+      "version": "2",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/entwuerfe/auswahl.html",
+      "repo_pfad": "Apps/Haltungscheck/entwuerfe/auswahl.html",
+      "zweig": "claude/training-leitbild",
+      "beschreibung": "3 leichte Grundstile, 7 Bildschirme × 5 Varianten, Empfehlung Limette"
     }
   ],
   "festlegungen": [
@@ -758,7 +778,7 @@
       "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
     }
   ],
-  "aktualisiert": "2026-12-14T22:05:00Z",
+  "aktualisiert": "2026-12-14T22:45:00Z",
   "von": "Konto 2 · Trainings-Tagebuch (Teil 5)",
   "besitzer": {
     "konto": "Konto 2",

@@ -1,0 +1,326 @@
+{
+ "id": "training-entwuerfe-v2",
+ "projekt": "training",
+ "art": "entscheidung",
+ "titel": "Satzbuch: Grundstile und Bildschirme v2 (leicht & modern)",
+ "text": "Nach Ihren Vorgaben vom 14.12. (22:55 leicht und modern wie Cal AI, 23:00 kein Beige/Papier) ist das bisherige Aussehen „Wettkampfscheibe“ (dunkel, Gelb/Rot) ersetzt. Neu: drei leichte Grundstile von Claude (Astra entwirft mindestens drei eigene und bewertet blind mit), alle sieben Bildschirme in je fünf Varianten im empfohlenen Stil „Limette“ (Platz 1 beim blinden Zweitbewerter). Die Empfehlung wird ohne Rückfrage eingebaut; alte Entwürfe liegen in Apps/Haltungscheck/entwuerfe/alt/.",
+ "frage": "Zum Ansehen (vorab freigegeben): Passt die Richtung – Grundstil „Limette“ und je Bildschirm die markierte Empfehlung?",
+ "optionen": [
+  "Passt, weiter so (Empfehlung)",
+  "Anderen Stil oder andere Variante (bitte im Kommentar nennen)"
+ ],
+ "empfehlung": 0,
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Haltungscheck/entwuerfe/README.md",
+ "erstellt": "2026-12-14T22:40:00Z",
+ "zweig": "claude/training-leitbild",
+ "bildschirme": [
+  {
+   "titel": "Grundstile v2 (leicht und modern)",
+   "varianten": [
+    {
+     "name": "Grundstil „Magnesia“",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/grundstil-magnesia.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Übernommen: das Weiß der Magnesia und der rote Scheibenrand als einziger Akzent. Eigen: große, dünne Zahlen (Manrope 300) für Gewicht und Wiederholungen, Koralle nur für „jetzt dran“ und Rekorde, sonst Schwarz auf Weiß mit feinen Linien. Schrift Manrope (Titel 600, Zahlen 300) + Inter (Text), Akzent #FF5B3A, Hintergrund #FFFFFF.",
+     "marke": ""
+    },
+    {
+     "name": "Grundstil „Eisluft“",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/grundstil-eisluft.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Übernommen: die Ruhe eines leeren Studios am Morgen. Eigen: weiße Karten schweben mit weichem Schatten auf kühlem Grau, Violett als einzige Farbe, Sora-Zahlen dünn und groß. Schrift Sora (Titel 600, Zahlen 300) + DM Sans (Text), Akzent #6B4EFF, Hintergrund #F3F5F9.",
+     "marke": ""
+    },
+    {
+     "name": "Grundstil „Limette“",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/grundstil-limette.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Übernommen: Schwarz-Weiß-Klarheit moderner Spitzen-Apps. Eigen: Limette als Fortschrittsfarbe (erledigte Sätze, Wochenziel), Outfit-Zahlen dünn und rund, kein Blau. Schrift Outfit (Titel 600, Zahlen 300) + Figtree (Text), Akzent #B9E82F, Hintergrund #FFFFFF.",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "Startseite „Verlauf“",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Hevy): Strom fremder Trainings",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Verlauf-1.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Oben „Folge ich“ mit Umschalter, darunter Trainings anderer Leute mit Gefällt-mir und Kommentaren und ein Band mit vorgeschlagenen Sportlern; die eigenen Trainings stehen erst im Profil.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Karten-Verlauf",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Verlauf-2.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Statt fremder Trainings nur die eigenen als Karten mit Dauer, Volumen und Übungen, darüber die Wochen-Serie; aufgebaut wie die Karten im Strom des Marktführers, nur ohne Gefällt-mir.",
+     "marke": ""
+    },
+    {
+     "name": "Serien-Band und Zeitleiste",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Verlauf-3.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Kein Strom und kein Kartenstapel: oben ein farbiges Band mit Wochen-Serie und dem nächsten Training (Starten mit einem Tipp), darunter eine dichte Zeitleiste mit Datumsspalte.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Kalender oben",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Verlauf-4.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Monatskalender mit markierten Trainingstagen als Startbild, darunter Trainings nach Kalenderwochen; der Marktführer versteckt den Kalender im Profil.",
+     "marke": ""
+    },
+    {
+     "name": "Fortschritt zuerst",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Verlauf-5.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Zahlen der Woche und neue Rekorde stehen vorne, einzelne Trainings erst darunter; der Marktführer zeigt Zahlen nur je Training.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Training eintragen (laufendes Training)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Hevy): Lange Tabelle aller Übungen",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Training-1.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Kopf mit Dauer, Volumen und Sätzen; jede Übung mit Notiz, Pausen-Uhr-Zeile und Tabelle Satz · Vorher · kg · Wdh. · Haken untereinander; unten „Übung hinzufügen“, Pausen-Leiste am unteren Rand.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Tabelle groß mit Steigern-Hinweis",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Training-2.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Gleiche Tabelle wie beim Marktführer, aber größere Felder, je Übung eine Karte und ein begründeter Steigern-Hinweis direkt unter der Übung.",
+     "marke": ""
+    },
+    {
+     "name": "Fokus-Übung",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Training-3.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Statt einer langen Tabelle ist nur die aktuelle Übung offen: große Zahlenfelder mit Minus und Plus, Vorwert zum Übernehmen und ein großer Erledigt-Knopf; erledigte und kommende Übungen stehen eingeklappt darüber und darunter.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Pausen-Ring oben",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Training-4.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Ein großer Pausen-Ring steht ganz oben, darunter die Sätze und eine Vorschau auf die nächste Übung; beim Marktführer ist die Pause nur eine schmale Leiste.",
+     "marke": ""
+    },
+    {
+     "name": "Ein Satz pro Bildschirm",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Training-5.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Jeder Satz füllt den ganzen Bildschirm mit riesigen Zahlen wie eine Fernbedienung, andere Übungen nur per Wischen; der Marktführer zeigt alles in einer Liste.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Reiter „Training“ mit Menüleiste",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Hevy): Schnellstart und Routinen-Ordner",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Leiste-1.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Breiter Knopf „Leeres Training starten“, darunter Routinen mit „Neue Routine“ und „Entdecken“, aufklappbarer Ordner und je Routine eine Karte mit eigenem Start-Knopf; Leiste Start · Training · Profil.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Ordner-Karten",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Leiste-2.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Ordner als eigene Karten statt aufklappbarer Liste, zuletzt benutzte Routinen mit Start-Chip und Einsteiger-Pläne als Kacheln; schlichte Leiste nur mit Farbwechsel.",
+     "marke": ""
+    },
+    {
+     "name": "Als Nächstes",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Leiste-3.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Die nächste fällige Routine steht fertig oben und startet mit einem Tipp; „Leeres Training“ und „Technik prüfen“ als zwei Kacheln daneben, Routinen als schlanke Liste mit Start-Zeichen.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Vier große Kacheln",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Leiste-4.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Vier große Kacheln (Leer, Routine, Einsteiger-Plan, Technik) ersetzen die Routinen-Liste; Leiste mit Strich über dem aktiven Reiter.",
+     "marke": ""
+    },
+    {
+     "name": "Start-Knopf in der Leiste",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Leiste-5.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Kein eigener Trainings-Reiter: ein runder Start-Knopf in der Mitte der Leiste öffnet ein Blatt mit Leer und Routinen.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Übungs-Seite mit Technik",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Hevy): Übersicht ohne Technik",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Uebung-1.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Reiter Übersicht · Verlauf · Anleitung, oben ein Übungsbild, Muskeln, Diagramm „Schwerstes Gewicht“ und persönliche Rekorde; eine Technik-Prüfung gibt es beim Marktführer nicht.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Skala mit Zielzone und Ampel",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Uebung-2.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Eigener Reiter „Technik“: Aufnahme mit Winkellinien, Winkel als Spanne auf einer Skala mit Zielzone, Hinweise mit Ampelpunkten, ehrliche Sicherheit und ein klarer nächster Schritt.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Strichfigur kompakt",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Uebung-3.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Kleine Strichfigur mit großem Winkelwert, drei nummerierte Hinweise und ein Merksatz; ohne Skala, dafür sehr knapp.",
+     "marke": ""
+    },
+    {
+     "name": "Halbkreis-Anzeige und Fehler-Verlauf",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Uebung-4.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Eine Tacho-Anzeige zeigt den Winkel, darunter wie sich die Fehlerbilder über mehrere Prüfungen verändert haben.",
+     "marke": ""
+    },
+    {
+     "name": "Vorher und Nachher",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Uebung-5.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Zwei Aufnahmen nebeneinander mit Winkel im Bild, darunter was besser wurde und was bleibt.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Statistik",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Hevy): Körperbild und Netzdiagramm",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Statistik-1.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Oben Körperbild der letzten 7 Tage, darunter Muskelverteilung als Netzdiagramm mit Zeitwahl, Monatsbericht und Jahresrückblick; Diagramme älter als 3 Monate nur mit Abo.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Drei Diagramme untereinander",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Statistik-2.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Kein Körperbild und kein Netzdiagramm, sondern drei schlichte, beschriftete Diagramme untereinander (Volumen je Woche, Sätze je Muskel, Rekorde mit Datum); alles ohne Abo.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Kennzahl-Kacheln und Säulen",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Statistik-3.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Vier Kennzahl-Kacheln mit Veränderung, darunter Säulen mit Umschalter Dauer, Volumen, Wiederholungen.",
+     "marke": ""
+    },
+    {
+     "name": "Flächen-Linie und Ring",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Statistik-4.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Volumen als Flächen-Linie, Muskeln als Ring mit Legende; modern, aber Ringe sind schwerer abzulesen.",
+     "marke": ""
+    },
+    {
+     "name": "Je Übung",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Statistik-5.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Statt Muskeln steht eine Übung im Mittelpunkt: Höchstgewicht als Linie und ein Raster der Trainingstage.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Reiter „Ich“",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Hevy): Profil mit Followern",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Ich-1.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Benutzername oben, Bild, Name und Zahlen für Trainings, Follower und „Folge ich“, Wochen-Diagramm mit Umschalter, vier Kacheln (Statistik, Übungen, Maße, Kalender) und darunter die eigenen Trainings.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Kopf und schlichte Liste",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Ich-2.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Gleiche Ordnung wie beim Marktführer, aber ohne Follower, Bild und Namen: Kopf mit eigener Trainingszahl und 12-Wochen-Diagramm, darunter eine Liste inklusive Technik-Korrekturen.",
+     "marke": ""
+    },
+    {
+     "name": "Wochenziel und Kacheln",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Ich-3.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Statt Profil mit Followern ein selbst gesetztes Wochenziel als Ring mit Serie, darunter sechs große Kacheln; das Abo nur als kleine Zeile am Ende.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Zahlen in den Zeilen",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Ich-4.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Nur eine Liste, aber jede Zeile trägt ihre wichtigste Zahl (Volumen, Gewicht, Trainings); kein Kopf und keine Kacheln.",
+     "marke": ""
+    },
+    {
+     "name": "Großer Zahlen-Kopf",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Ich-5.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Ein großer farbiger Kopf mit der Trainingszahl, darunter zwei Kacheln und eine Liste gemischt.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Gesamtbild und Fluss",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (Hevy): Konto, Bezahlseite, Strom, Training",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Fluss-1.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Konto ist Pflicht, die Bezahlseite kommt vor dem ersten Training, danach öffnet die App mit dem Strom fremder Trainings; bis zum ersten gespeicherten Satz etwa 8 Tipps.",
+     "marke": "marktfuehrer"
+    },
+    {
+     "name": "Gleicher Ablauf ohne Konto",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Fluss-2.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Derselbe Ablauf wie beim Marktführer, aber ohne Konto, mit nur 3 Fragen und der Bezahlseite erst nach dem ersten Training; 6 Tipps.",
+     "marke": ""
+    },
+    {
+     "name": "Als-Nächstes-Fluss mit Stilblatt",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Fluss-3.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Die App öffnet mit dem eigenen Verlauf und dem nächsten Training, startet es mit einem Tipp, trägt in der Fokus-Übung ein und endet mit einer Zusammenfassung; dazu App-Symbol (Figur in der Kniebeuge) und Farben.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Technik als vierter Reiter",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Fluss-4.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Die Technik-Prüfung bekommt einen eigenen Platz in der Leiste (vier Reiter); beim Marktführer gibt es drei.",
+     "marke": ""
+    },
+    {
+     "name": "Direkt ins Training",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/Fluss-5.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Keine Leiste: die App öffnet mit einem großen Startknopf für das heutige Training, Verlauf und Ich hinter Zeichen oben.",
+     "marke": ""
+    }
+   ]
+  }
+ ]
+}
