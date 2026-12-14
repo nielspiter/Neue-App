@@ -1,0 +1,30 @@
+import Foundation
+import PhotoCore
+
+/// Beispieldaten nur für automatische Bildschirmfotos (`-seedDemo YES`): eine eigene Szene aus dem Demo-Ergebnis,
+/// verteilter Lernstand im Karteikasten und eine Serie mit einem freien Tag.
+enum DemoDaten {
+    static func seed(_ store: WortSpeicher, now: Date = CoreClock.now, calendar: Calendar = .current) {
+        let language = Lernsprache.code
+        guard !store.sceneList(language: language).contains(where: { !$0.isStarter }) else { return }
+        if let url = Bundle.main.url(forResource: "DemoFang", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let demo = try? JSONDecoder().decode(CaptureResult.self, from: data) {
+            let cards = demo.items.map { $0.card(language: language, now: now) }
+            store.addScene(title: demo.sceneTitle, language: language, words: cards, image: nil,
+                           now: calendar.date(byAdding: .day, value: -1, to: now) ?? now)
+        }
+        // Lernstand: Wörter über die Fächer verteilt, ein Teil heute fällig.
+        for (index, word) in store.words(language: language).enumerated() where word.starterID != nil {
+            var changed = word
+            changed.box = index % Wiederholung.abstaende.count
+            changed.lastSeen = calendar.date(byAdding: .day, value: -2, to: now)
+            changed.due = index % 4 == 0 ? now : Wiederholung.tage(Wiederholung.abstaende[changed.box], ab: now, calendar: calendar)
+            changed.correct = changed.box
+            store.update(changed)
+        }
+        // Serie: die letzten sieben Tage, einer davon frei (zählt nicht, reißt aber nicht).
+        let days = [1, 2, 4, 5, 6, 7].compactMap { calendar.date(byAdding: .day, value: -$0, to: now) }
+        store.seedRounds(days)
+    }
+}

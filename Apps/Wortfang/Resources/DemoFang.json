@@ -1,0 +1,15 @@
+{
+  "is_usable": true,
+  "kind": "objects",
+  "scene_title": "Meine Küche",
+  "items": [
+    {"lemma": "tazza", "article": "la", "plural": "le tazze", "example": "La tazza è sul tavolo.", "example_translation": "Die Tasse steht auf dem Tisch.", "translation": "die Tasse", "confidence": "high", "note": ""},
+    {"lemma": "bollitore", "article": "il", "plural": "i bollitori", "example": "Accendo il bollitore.", "example_translation": "Ich schalte den Wasserkocher ein.", "translation": "der Wasserkocher", "confidence": "high", "note": ""},
+    {"lemma": "tagliere", "article": "il", "plural": "i taglieri", "example": "Il pane è sul tagliere.", "example_translation": "Das Brot liegt auf dem Schneidebrett.", "translation": "das Schneidebrett", "confidence": "high", "note": ""},
+    {"lemma": "barattolo", "article": "il", "plural": "i barattoli", "example": "Il barattolo è pieno di caffè.", "example_translation": "Die Dose ist voller Kaffee.", "translation": "die Dose", "confidence": "medium", "note": "Könnte auch ein Glas sein"},
+    {"lemma": "mestolo", "article": "il", "plural": "i mestoli", "example": "Mi passi il mestolo?", "example_translation": "Gibst du mir die Schöpfkelle?", "translation": "die Schöpfkelle", "confidence": "low", "note": "Nur halb im Bild"},
+    {"lemma": "finestra", "article": "la", "plural": "le finestre", "example": "Apro la finestra.", "example_translation": "Ich mache das Fenster auf.", "translation": "das Fenster", "confidence": "high", "note": ""}
+  ],
+  "lines": [],
+  "tip": "Sag die Wörter beim Kochen laut – so bleiben sie hängen."
+}
