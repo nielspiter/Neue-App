@@ -585,3 +585,15 @@ Inhaber: „… ich nehme für alle Bildschirme Platz 1 und du machst das fertig
    Die Marktführer-Nachzeichnung selbst kann nicht Platz 1 werden (sie wird nie gebaut).
    Zwei Bewerter unabhängig: der App-Chat und ein zweites Modell/Unter-Agent ohne Vorwissen; Mittelwert zählt. Punkte je Variante in die Entwurfs-Frage
    (Feld `bewertung`: {A..F, summe}) und in Apps/<App>/entwuerfe/bewertung.md schreiben.
+
+## Nachtrag 14.12.2026 ca. 17:15 Wien: Mindestabstand zum Marktführer für Platz 1 (Inhaber, bindend, alle Apps)
+Inhaber fragt, ob Platz 1 sichtbar keine Kopie des Marktführers ist. Antwort bisher: nicht sicher (Bewertung D belohnte Nähe, E zählte nur 10 %). Deshalb:
+1. Sperrregel vor der Punktwertung: Ein Entwurf kann nur Platz 1 werden, wenn er sich vom Marktführer in mindestens 4 der 6 sichtbaren Punkte klar unterscheidet:
+   Farbwelt, Schrift, Formen (Ecken, Linien, Flächen), Symbole, Anordnung des Startbildschirms, eigene Bezeichnungen/Wortwahl.
+   Übernommen werden darf, was Nutzer gewohnt sind: Reihenfolge der Schritte, Lage der Menüleiste, übliche Begriffe.
+2. Gegenprobe: Ein zweites Modell ohne Vorwissen sieht Platz 1 und den Marktführer nebeneinander (ohne Namen) und beantwortet:
+   „Würde ein normaler Nutzer denken, das ist dieselbe App oder eine Kopie?“ Bei Ja: nicht Platz 1.
+3. Neue Gewichte: A 25 %, B 20 %, C 15 %, D 10 % (vertrauter Ablauf, nicht Aussehen), E 20 % (Eigenständigkeit), F 10 %.
+4. Jetzt nachprüfen: Jeder App-Chat prüft seinen bisherigen Platz 1 je Bildschirm nach 1–2. Fällt er durch, wird die beste bestehende Variante genommen oder
+   das Aussehen (Grundstil, Formen, Symbole, Wortwahl) eigenständiger gemacht – Ablauf bleibt. Weiterbauen ohne Pause (Aussehen liegt zentral im Theme).
+   Ergebnis in Apps/<App>/entwuerfe/bewertung.md und in der Entwurfs-Frage (`bewertung`, `abstand`: Liste der 6 Punkte mit gleich/anders).
