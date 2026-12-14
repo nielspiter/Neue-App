@@ -1,6 +1,6 @@
 # Wiederwert: Übergabe (für jeden Chat beider Konten)
 
-Stand: 14.12.2026 ca. 16:50 Wien · Chat „1 App-Programmierung › Wiederwert“ (Konto 2, session_017o49zEeGnLs3xLxMSi3ucV; übernommen von Konto 1 session_01MbRKuDXfV4g4rgN44wMM37). Wecker „Wecker › Wiederwert (stündlich)“ bis Mi 16.12. 9:00 Wien.
+Stand: 14.12.2026 ca. 17:00 Wien · Chat „1 App-Programmierung › Wiederwert (Teil 2)“ (Konto 2, session_017o49zAnEf3icVmNk45BwJu; davor session_017o49zEeGnLs3xLxMSi3ucV; übernommen von Konto 1 session_01MbRKuDXfV4g4rgN44wMM37). Wecker „Wecker › Wiederwert (stündlich)“ bis Mi 16.12. 9:00 Wien.
 Startsatz für einen Nachfolger oder den gleichnamigen Chat in Konto 2: „Lies Apps/Wiederwert/UEBERGABE.md auf deinem Zweig und mach weiter.“
 
 Vor jeder Arbeit lesen (alle auf `claude/project-thread-cznay1`, mit `git fetch origin claude/project-thread-cznay1; git show FETCH_HEAD:<pfad>`):
@@ -47,7 +47,11 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
 - Astra: Lauf mit `frage-design-wiederwert-1` als 1. Zeile wartet (49321781480). Danach: Ergebnis lesen, Zuordnung über `entwuerfe/astra-zuordnung.json`, Abweichungen in
   `entwuerfe/abstimmung.md` mit Stellungnahme; Runde 2 als neue Zeile `frage-design-wiederwert-2` (Auftrag mit Stellungnahme + nur die strittigen Bilder; Bilder aus
   `entwuerfe/bilder/` neu erzeugen). Erledigte Zeile in anfrage.txt als „# erledigt:“ auskommentieren (sonst laufen immer wieder dieselben ersten 8). Kosten in docs/qualitaet/kosten.md prüfen (Rahmen 40 $ alle Apps).
-- Offen beim Bau von Platz 1 (Reihenfolge): (1) Inserate-Prüfliste „erst was fehlt“ (`Video12OfferViews.swift`, nach „Angebot erstellen“), (2) Veröffentlichen als geführte Reihe je Börse
+- Gebaut (Teil 2): Inserate-Prüfliste „erst was fehlt, dann fertig“ (`OfferListSection`: Kopf „Teile · Börsen“, „Inserate N“ + Kästchen je Inserat,
+  Gruppen `ww277.offer.check.*`; `Video12Offer.checklist/scope`, Test `WWOfferChecklistTests`). Noch nicht im Prüflauf 49322055941.
+- Astra-Entwürfe (SOLL 18:35): Zeile `frage-design-wiederwert-entwurf-1` (Auftrag `eingabe/design-wiederwert-entwurf-auftrag.md`, 6 Marktführer-Bilder) am Ende von anfrage.txt.
+  Ergebnis: HTML-Blöcke rendern (Playwright) nach `entwuerfe/astra/`, Marke „Entwurf Astra“, dann gemeinsame Bewertung aller Entwürfe (Runde 2).
+- Offen beim Bau von Platz 1 (Reihenfolge): (2) Veröffentlichen als geführte Reihe je Börse
   mit Häkchen je Inserat und ehrlicher Zeile, (3) Inserat-Ansicht mit Preis-Etikett (`ItemResultView`), (4) Fotokiste mit Zähler, (5) Profil: Stempel „verbunden“ (Zeilen gibt es schon,
   `MarketStateSection` steht oben), (6) Kassenzettel „diese Woche verkauft“ auf dem Start. Je Schritt: Tests, check_strings (8 Sprachen), kernimport/quellwaechter (`koordination/zugang1/*.py <ref> Wiederwert`).
 - Bekannte Grenze: Fließtext bleibt Systemschrift (Textrollen liegen im Kern); eigene Schriften nur für Titel, Zahlen, Preise.
