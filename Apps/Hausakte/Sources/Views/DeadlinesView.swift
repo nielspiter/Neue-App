@@ -31,7 +31,7 @@ struct DeadlinesView: View {
                     .padding(.horizontal, 20).padding(.top, 12)
                 }
 
-                Text(T("deadlines.today", Date.now.numeric).uppercased())
+                Text(T("deadlines.today", Date.now.numeric))
                     .font(Typo.mono(12)).foregroundStyle(Palette.tab)
                     .padding(.horizontal, 20).padding(.top, 16)
 
@@ -104,7 +104,7 @@ struct DeadlinesView: View {
             Rectangle()
                 .fill(hot ? Palette.warn : Palette.paper)
                 .frame(width: 10, height: 10)
-                .overlay(Rectangle().stroke(hot ? Palette.warn : Palette.ink, lineWidth: Palette.rule))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(hot ? Palette.warn : Palette.hair, lineWidth: 1))
                 .rotationEffect(.degrees(45))
                 .padding(.top, 5)
                 .padding(.leading, 15)

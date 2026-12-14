@@ -26,9 +26,9 @@ struct MeView: View {
                         .listRowBackground(Color.clear)
                 } header: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T("me.meta", store.docs.count, store.upcoming().count).uppercased())
+                        Text(T("me.meta", store.docs.count, store.upcoming().count))
                             .font(Typo.mono(12)).foregroundStyle(Palette.sub)
-                        Text(T("tab.me").uppercased()).font(Typo.head(40)).foregroundStyle(Palette.ink)
+                        Text(T("tab.me")).font(Typo.head(40)).foregroundStyle(Palette.ink)
                     }
                     .textCase(nil)
                 }
@@ -124,12 +124,12 @@ struct MeView: View {
     /// Stempel „Nur auf diesem iPhone“ mit Zahlen; doppelte grüne Linie, leicht schräg wie ein echter Stempel.
     private var privacyStamp: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("me.stamp.title").uppercased()).font(Typo.head(24, .title2)).foregroundStyle(Palette.ok)
+            Text(T("me.stamp.title")).font(Typo.head(24, .title2)).foregroundStyle(Palette.ok)
             Text(T("me.stamp.body")).font(Typo.text(16)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text(T("me.stamp.ai")).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("me.stamp.stats", store.docs.count).uppercased()).font(Typo.mono(11.5)).foregroundStyle(Palette.sub)
+            Text(T("me.stamp.stats", store.docs.count)).font(Typo.mono(11.5)).foregroundStyle(Palette.sub)
                 .padding(.top, 2)
         }
         .padding(14)

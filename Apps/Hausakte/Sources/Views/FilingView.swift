@@ -158,7 +158,7 @@ struct FilingView: View {
                                 .foregroundStyle(on ? Palette.onInk : Palette.ink)
                                 .padding(.horizontal, 9).padding(.vertical, 5)
                                 .background(on ? Palette.ink : Color.clear)
-                                .overlay(Rectangle().stroke(Palette.ink, lineWidth: 1))
+                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
                     }
@@ -182,11 +182,11 @@ struct FilingView: View {
 
     private func slip(_ d: FilingDraft) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("filing.slip").uppercased()).font(Typo.mono(12)).tracking(1)
-                .foregroundStyle(Palette.paper)
-                .padding(.horizontal, 10).padding(.vertical, 5)
+            Text(T("filing.slip")).font(Typo.text(13, .semibold, .footnote))
+                .foregroundStyle(Palette.tab)
+                .padding(.horizontal, 12).padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.ink)
+                .background(Palette.tint)
 
             row(T("filing.kind")) {
                 Text(d.kind.title)
@@ -269,7 +269,7 @@ struct FilingView: View {
     /// Zeile des Laufzettels; bei großer Schrift steht die Beschriftung über dem Wert.
     private func row<V: View, C: View>(_ label: String, @ViewBuilder value: () -> V, @ViewBuilder change: () -> C) -> some View {
         let stacked = typeSize >= .xxLarge
-        let labelText = Text(label.uppercased()).font(Typo.text(12.5, .bold, .caption)).tracking(0.6)
+        let labelText = Text(label).font(Typo.text(12.5, .bold, .caption)).tracking(0.6)
             .foregroundStyle(Palette.sub)
         return Group {
             if stacked {

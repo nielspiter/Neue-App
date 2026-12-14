@@ -74,7 +74,7 @@ struct ArchiveView: View {
             }
             .font(Typo.mono(11.5)).foregroundStyle(Palette.sub)
             .padding(.vertical, 6)
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.ink).frame(height: Palette.rule) }
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.hair).frame(height: 1) }
             ForEach(Folder.allCases) { folder in
                 NavigationLink(value: folder) { FolderPlanRow(folder: folder) }
                     .buttonStyle(.plain)

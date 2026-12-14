@@ -19,11 +19,11 @@ enum AppRecipe {
         accent: Palette.ink,
         accentSecondary: Palette.tab,
         onAccent: Palette.onInk,
-        fontDesign: .serif,
+        fontDesign: .default,
         cornerRadius: Palette.radius,
         scanSymbol: "doc.viewfinder",
-        surface: .filled,
-        buttonShape: .block,
+        surface: .elevated,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .grouped,
         headingWeight: .semibold,
@@ -99,22 +99,23 @@ enum AppRecipe {
 /// Grundstil „Registratur“ (Platz 1, `entwuerfe/entwuerfe.json`): Stahlgrau und Graphit, Zinnober nur für Reiter und
 /// Markierungen, Fristrot nur für Fristen. Harte 2-px-Linien statt Schatten, Ecken 3 px. Alle Farben nur hier.
 enum Palette {
-    static let paper = dynamic(0xE8EAED, 0x121418)
-    static let card = dynamic(0xFFFFFF, 0x1C1F25)
-    static let ink = dynamic(0x1B1E24, 0xE9EBEF)
-    static let onInk = dynamic(0xFFFFFF, 0x121418)
-    static let sub = dynamic(0x525966, 0xA3AAB6)
-    static let hair = dynamic(0xC9CED5, 0x3A3F48)
-    /// Zinnober: Reiter und Markierungen.
-    static let tab = dynamic(0xE0562A, 0xFF7A4D)
-    static let onTab = dynamic(0xFFFFFF, 0x1B0A05)
+    /// Projektstandard Design (14.12.2026 23:25): kühles helles Grau, weiße Karten, eine Akzentfarbe (Amethyst).
+    static let paper = dynamic(0xF6F7F9, 0x0B0B0F)
+    static let card = dynamic(0xFFFFFF, 0x16171C)
+    static let ink = dynamic(0x111318, 0xF2F3F5)
+    static let onInk = dynamic(0xFFFFFF, 0x0B0B0F)
+    static let sub = dynamic(0x6B7280, 0x9CA3AF)
+    static let hair = dynamic(0xECEDF0, 0x2A2C33)
+    /// Amethyst: Akzent für Markierungen, Reiter, aktive Stellen (Stilregister: Folenda).
+    static let tab = dynamic(0x9A3BD9, 0xC58BF2)
+    static let onTab = dynamic(0xFFFFFF, 0x1A0E24)
     /// Fristrot: nur für Fristen und „fehlt“.
-    static let warn = dynamic(0xC21F3A, 0xFF6B7F)
-    static let ok = dynamic(0x1E7A55, 0x5BD69B)
-    static let tint = dynamic(0xFBE6DD, 0x3A231B)
+    static let warn = dynamic(0xD92D45, 0xFF6B7F)
+    static let ok = dynamic(0x1E8A5A, 0x5BD69B)
+    static let tint = dynamic(0xF5ECFD, 0x2A1F36)
 
-    static let radius: CGFloat = 3
-    static let rule: CGFloat = 2
+    static let radius: CGFloat = 20
+    static let rule: CGFloat = 1
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in

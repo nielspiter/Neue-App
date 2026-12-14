@@ -100,9 +100,9 @@ struct RootView: View {
                     GlyphView(glyph: .scan, size: 22, weight: 2)
                     Text(T("tab.scan")).font(Typo.text(13, .bold, .caption)).lineLimit(1).minimumScaleFactor(0.7)
                 }
-                .foregroundStyle(Palette.onInk)
+                .foregroundStyle(Palette.onTab)
                 .frame(width: 92, height: 50)
-                .background(Palette.ink, in: RoundedRectangle(cornerRadius: Palette.radius))
+                .background(Palette.tab, in: Capsule())
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 2)
@@ -114,8 +114,8 @@ struct RootView: View {
         .padding(.horizontal, 6)
         .padding(.top, 7)
         .frame(maxWidth: .infinity)
-        .background(Palette.paper.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: Palette.rule) }
+        .background(Palette.card.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
 
     private func tabButton(_ tab: AppNav.Tab, _ title: String, _ glyph: Glyph) -> some View {
@@ -126,11 +126,10 @@ struct RootView: View {
         } label: {
             VStack(spacing: 3) {
                 GlyphView(glyph: glyph, size: 22)
-                Text(title).font(Typo.text(11.5, .bold, .caption2)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(title).font(Typo.text(11.5, .semibold, .caption2)).lineLimit(1).minimumScaleFactor(0.6)
                     .padding(.bottom, 1)
-                    .overlay(alignment: .bottom) { Rectangle().fill(on ? Palette.tab : .clear).frame(height: 2) }
-            }
-            .foregroundStyle(on ? Palette.ink : Palette.sub)
+                                }
+            .foregroundStyle(on ? Palette.tab : Palette.sub)
             .frame(maxWidth: .infinity, minHeight: 50)
             .contentShape(Rectangle())
         }
@@ -208,7 +207,7 @@ struct LockView: View {
         VStack(spacing: 18) {
             Spacer()
             Rectangle().fill(Palette.tab).frame(width: 40, height: 6)
-            Text(AppBrand.displayName.uppercased()).font(Typo.head(44)).foregroundStyle(Palette.ink)
+            Text(AppBrand.displayName).font(Typo.head(44)).foregroundStyle(Palette.ink)
             Text(T("lock.title")).font(Typo.text(17)).foregroundStyle(Palette.sub).multilineTextAlignment(.center)
             Spacer()
             Button(T("lock.unlock"), action: onUnlock).buttonStyle(.slab).padding(.horizontal, 20)

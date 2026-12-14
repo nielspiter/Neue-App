@@ -53,7 +53,7 @@ struct EmergencyView: View {
                         choice = .custom
                     }
                 }
-                .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: Palette.rule) }
+                .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
                 .padding(.horizontal, 20).padding(.top, 10)
 
                 if choice == .custom { customPicker }
@@ -114,7 +114,7 @@ struct EmergencyView: View {
                     .foregroundStyle(Palette.onInk)
                     .frame(width: 24, height: 24)
                     .background(selected ? Palette.ink : Color.clear)
-                    .overlay(Rectangle().stroke(Palette.ink, lineWidth: Palette.rule))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(Typo.text(17, .bold)).foregroundStyle(Palette.ink)
                     Text(detail).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
@@ -146,7 +146,7 @@ struct EmergencyView: View {
                         Text(on ? "✓" : "").font(Typo.text(13, .bold)).foregroundStyle(Palette.onInk)
                             .frame(width: 20, height: 20)
                             .background(on ? Palette.ink : Color.clear)
-                            .overlay(Rectangle().stroke(Palette.ink, lineWidth: Palette.rule))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                         Rectangle().fill(Palette.tab).frame(width: 6, height: 22)
                         Text(folder.title).font(Typo.text(16)).foregroundStyle(Palette.ink)
                         Spacer()
@@ -184,7 +184,7 @@ struct EmergencyView: View {
         .padding(10)
         .frame(width: 140, height: 186, alignment: .topLeading)
         .background(Palette.card)
-        .overlay(Rectangle().stroke(Palette.ink, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.hair, lineWidth: 1))
         .accessibilityHidden(true)
     }
 

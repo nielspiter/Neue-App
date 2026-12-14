@@ -36,10 +36,10 @@ struct DocumentView: View {
     private func content(_ doc: Doc) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("doc.meta", doc.reference, doc.created.numeric).uppercased())
+                Text(T("doc.meta", doc.reference, doc.created.numeric))
                     .font(Typo.mono(12)).tracking(0.6).foregroundStyle(Palette.sub)
                     .padding(.horizontal, 20)
-                Text(doc.title.uppercased()).font(Typo.head(36)).foregroundStyle(Palette.ink)
+                Text(doc.title).font(Typo.head(36)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 20).padding(.top, 2)
                     .accessibilityAddTraits(.isHeader)
@@ -180,7 +180,7 @@ struct DocumentView: View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(Array(doc.pageTexts.enumerated()), id: \.offset) { i, text in
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("doc.textPage", i + 1).uppercased()).font(Typo.mono(11.5)).foregroundStyle(Palette.sub)
+                    Text(T("doc.textPage", i + 1)).font(Typo.mono(11.5)).foregroundStyle(Palette.sub)
                     Text(text.isEmpty ? T("doc.noText") : text).font(Typo.text(15)).foregroundStyle(Palette.ink)
                         .textSelection(.enabled)
                 }

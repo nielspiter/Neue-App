@@ -1,31 +1,46 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
-/// Schriften des Grundstils „Registratur“ (SIL Open Font License, `Resources/Fonts`, aus github.com/google/fonts):
-/// Big Shoulders Display für schmale Versal-Titel wie auf Rückenschildern, Hanken Grotesk für Text,
-/// JetBrains Mono für Aktenzeichen und Daten. Alle Größen wachsen mit der Textgröße des iPhones mit.
+/// Schriften nach Projektstandard Design (14.12.2026 23:25): iOS-Systemschrift (SF Pro), Zahlen und Daten in SF Pro Rounded.
+/// Keine Versal-Titel, keine Serifen. Alle Größen wachsen mit der Textgröße des iPhones mit.
 enum Typo {
+    private static func scaled(_ size: CGFloat, _ style: Font.TextStyle) -> CGFloat {
+        UIFontMetrics(forTextStyle: uiStyle(style)).scaledValue(for: size)
+    }
+
+    private static func uiStyle(_ style: Font.TextStyle) -> UIFont.TextStyle {
+        switch style {
+        case .largeTitle: return .largeTitle
+        case .title: return .title1
+        case .title2: return .title2
+        case .title3: return .title3
+        case .headline: return .headline
+        case .subheadline: return .subheadline
+        case .callout: return .callout
+        case .footnote: return .footnote
+        case .caption: return .caption1
+        case .caption2: return .caption2
+        default: return .body
+        }
+    }
+
+    /// Titel: halbfett, etwas kleiner als die früheren schmalen Versal-Titel.
     static func head(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
-        .custom("BigShouldersDisplay-ExtraBold", size: size, relativeTo: style)
+        .system(size: scaled(size * 0.74, style), weight: .semibold)
     }
 
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        let name: String
-        switch weight {
-        case .bold, .heavy, .black: name = "HankenGrotesk-Bold"
-        case .semibold, .medium: name = "HankenGrotesk-SemiBold"
-        default: name = "HankenGrotesk-Regular"
-        }
-        return .custom(name, size: size, relativeTo: style)
+        .system(size: scaled(size, style), weight: weight)
     }
 
     /// Aktenzeichen, Daten, Seitenzahlen.
     static func mono(_ size: CGFloat, _ style: Font.TextStyle = .caption) -> Font {
-        .custom("JetBrainsMono-Medium", size: size, relativeTo: style)
+        .system(size: scaled(size, style), weight: .medium, design: .rounded)
     }
 
-    /// Kleine Versal-Überschrift über einem Abschnitt.
-    static let label = text(13, .bold, .footnote)
+    /// Kleine Überschrift über einem Abschnitt.
+    static let label = text(13, .semibold, .footnote)
 }
 
 /// Eigene Strich-Symbole (Entwurf „Registratur“: keine Farbkreise, keine SF-Symbole in der Leiste).
@@ -159,9 +174,9 @@ struct ScreenHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(meta.uppercased()).font(Typo.mono(12)).foregroundStyle(Palette.sub).tracking(0.6)
+                Text(meta).font(Typo.mono(12)).foregroundStyle(Palette.sub).tracking(0.6)
                     .lineLimit(2).minimumScaleFactor(0.8)
-                Text(title.uppercased()).font(Typo.head(40)).foregroundStyle(Palette.ink)
+                Text(title).font(Typo.head(40)).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -186,7 +201,7 @@ struct SectionLabel: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title.uppercased()).font(Typo.label).tracking(1).foregroundStyle(Palette.ink)
+            Text(title).font(Typo.label).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             if let detail { Text(detail).font(Typo.text(13, .semibold, .footnote)).foregroundStyle(Palette.sub) }
@@ -195,18 +210,18 @@ struct SectionLabel: View {
     }
 }
 
-/// Großer, flacher Knopf in Graphit (eckig, kein Verlauf, kein Schatten).
+/// Großer Pillenknopf in Schwarz (kein Verlauf, kein Schatten).
 struct SlabButtonStyle: ButtonStyle {
     var filled = true
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Typo.text(18, .bold, .headline))
+            .font(Typo.text(17, .semibold, .headline))
             .foregroundStyle(filled ? Palette.onInk : Palette.ink)
             .frame(maxWidth: .infinity, minHeight: 56)
             .padding(.horizontal, 12)
-            .background(filled ? Palette.ink : Color.clear, in: RoundedRectangle(cornerRadius: Palette.radius))
-            .overlay(RoundedRectangle(cornerRadius: Palette.radius).stroke(Palette.ink, lineWidth: filled ? 0 : Palette.rule))
+            .background(filled ? Palette.ink : Palette.card, in: Capsule())
+            .overlay(Capsule().stroke(Palette.hair, lineWidth: filled ? 0 : Palette.rule))
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }
@@ -238,30 +253,33 @@ struct QuoteBox: View {
         VStack(alignment: .leading, spacing: 5) {
             Text("„" + quote + "“").font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(source.uppercased()).font(Typo.mono(11.5)).foregroundStyle(Palette.sub)
+            Text(source).font(Typo.mono(11.5)).foregroundStyle(Palette.sub)
         }
         .padding(.horizontal, 11).padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.tint)
-        .overlay(alignment: .leading) { Rectangle().fill(Palette.tab).frame(width: 3) }
+        .background(Palette.tint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Flacher Kasten mit 2-px-Rand (statt Karte mit Schatten).
+/// Weiße Karte mit feiner Linie (Projektstandard Design: Radius 16, Linie #ECEDF0, sehr leichter Schatten).
 struct RuledBox: ViewModifier {
-    var color: Color = Palette.ink
+    var color: Color = Palette.hair
     var dashed = false
 
     func body(content: Content) -> some View {
-        content.overlay(
-            Rectangle().stroke(color, style: StrokeStyle(lineWidth: Palette.rule, dash: dashed ? [6, 4] : []))
-        )
+        content
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(color, style: StrokeStyle(lineWidth: Palette.rule, dash: dashed ? [6, 4] : []))
+            )
+            .shadow(color: .black.opacity(dashed ? 0 : 0.05), radius: 8, x: 0, y: 4)
     }
 }
 
 extension View {
-    func ruled(_ color: Color = Palette.ink, dashed: Bool = false) -> some View { modifier(RuledBox(color: color, dashed: dashed)) }
+    func ruled(_ color: Color = Palette.hair, dashed: Bool = false) -> some View { modifier(RuledBox(color: color, dashed: dashed)) }
 
     /// Haarlinie unter einer Zeile.
     func hairline() -> some View {
