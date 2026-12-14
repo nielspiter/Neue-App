@@ -1,0 +1,75 @@
+# Soll-Konzept: Paketlotse (Paket-Verfolgung, Rücksendungen, Abholen)
+
+Stand: 14.12.2026 · Leitbild: pkge (`LEITBILD.md`), Abgleich Parcel · Code-Stand: noch kein Code · Punktzahl: keine (prüft Zugang 1) ·
+Vermerk: Vorsprung ungeprüft
+
+## 1. Anspruch
+Wer mehrere Bestellungen gleichzeitig unterwegs hat, sieht mit Paketlotse in einer Liste, was heute kommt, was abgeholt werden
+muss und wo noch Geld aus einer Rücksendung aussteht, und trägt eine neue Sendung in höchstens drei Tipps ein (scannen oder
+einfügen). Stärkste Alternativen: pkge (viele Dienste, aber Werbung, Status hängt, Abo-Ärger), Parcel (schlank, englisch),
+die Apps der Paketdienste (je Dienst eine App).
+
+## 2. Bedarfsblatt
+| Wer zahlt | Moment | Wie oft | Heutige Alternative | Modell | Beleg |
+| --- | --- | --- | --- | --- | --- |
+| Viel-Besteller (Mode, Technik, Marktplätze), Familien, Wiederverkäufer | Versandmail kommt; Abholschein im Briefkasten; Rücksendung abgeschickt | mehrmals pro Woche | pkge, Parcel, Hersteller-Apps, Mails durchsuchen | Abo Jahr/Monat, günstig | mittel (Kategorie DE 7.567 Bewertungen, Rangliste ohne Kapital) |
+
+Zurückstellen, wenn nach 4 Wochen Test weniger als 30 % der Testnutzer mehr als eine Sendung pro Woche eintragen.
+
+## 3. Freigabetest (keine Foto-KI)
+- Paketdienst-Erkennung am Muster der Nummer auf dem Gerät; bei Zweifel fragt die App (Auswahl), nie still falsch.
+- Status kommt nur vom Paketdienst (Abfrage, sobald der Schlüssel da ist) oder vom Nutzer (Fingertipp). Die App erfindet keinen
+  Stand und keine Ankunftszeit; geschätzte Termine heißen „erwartet“ und stammen vom Nutzer oder vom Dienst.
+- Sperrfehler: falscher Dienst ohne Rückfrage; Erinnerung an eine Frist kommt nicht.
+
+## 4. Konkurrenz
+| App oder Weg | Stärke | Schwäche | Beleg |
+| --- | --- | --- | --- |
+| pkge | 600+ Dienste, Erkennung, Mitteilungen | Status hängt, Werbung, Abo-Ärger | LEITBILD.md |
+| Parcel | schlank, Widgets, Scanner | gratis nur 3 Sendungen, englisch | LEITBILD.md |
+| Post & DHL, Hermes, DPD | Umleiten, Ablageort | je Dienst eine App | LEITBILD.md |
+
+## 5. Pflicht
+| Nr. | Punkt | Woran ein Test es erkennt |
+| --- | --- | --- |
+| P1 | Menü: Sendungen · Abholen · [＋] · Rücksendungen · Ich (schwebende Leiste, Plus in der Mitte) | Bildschirmfoto Leiste |
+| P2 | Sendung hinzufügen in höchstens 3 Tipps (Scannen oder Einfügen → Dienst erkannt → Speichern) | Zählung |
+| P3 | Erkennung für DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Schweizer Post, weitere über Auswahl | Test der Muster |
+| P4 | Detail mit Zeitleiste, „Beim Paketdienst ansehen“ (offizielle Seite), Stand per Fingertipp | Bildschirmfoto |
+| P5 | Archiv (zugestellt), Wiederherstellen, Löschen | Test |
+| P6 | Erinnerungen lokal: Liefertag, Abholfrist, Rücksendefrist, Erstattung | Test Erinnerungs-Planer |
+| P7 | Ehrliche Bezahlseite, Jahr + Monat, kein Wochenabo, keine Werbung | Bildschirmfoto |
+| P8 | Automatische Abfrage, sobald der Schlüssel da ist; im Datenblatt ausgewiesen | Test mit Testnummer |
+
+## 6. Vorsprung
+| Nr. | Punkt | Woran ein Test es erkennt |
+| --- | --- | --- |
+| V1 | **Rücksende-Wächter**: Frist bis zur Rücksendung, abgeschickt am, Erstattung erwartet bis, Betrag; Summe „noch offen: 84,90 €“ | Bildschirmfoto Rücksendungen |
+| V2 | **Abholen**: Abholcode groß zum Vorzeigen, Ort (Filiale, Packstation, Paketshop), Frist mit Erinnerung | Bildschirmfoto Abholen |
+| V3 | Kein Konto, keine Werbung, Daten auf dem Handy; nur Nummer + Dienst gehen zur Abfrage | Datenblatt |
+
+## 7. Vermeiden
+Werbung; „Live-Verfolgung“ versprechen; Wochenabo; Konto-Pflicht; Postfach-Zugriff; erfundene Ankunftszeiten.
+
+## 8. Datenblatt
+Auf dem Handy: alle Sendungen, Namen, Beträge, Notizen, Abholcodes. Hinaus (nur für die Abfrage, sobald eingeschaltet):
+Sendungsnummer und Paketdienst, an den Abfragedienst bzw. den Paketdienst; nichts wird dort gespeichert (Inhaber-Ja 14.12.2026).
+„Beim Paketdienst ansehen“ öffnet die Seite des Dienstes erst auf Tippen. Kamera nur zum Scannen, Bild verlässt das Gerät nicht.
+
+## 9. Preis (Preis-Regel Teil E)
+Leitbild pkge: Premium ca. 9,99 $ (Laufzeit unklar), Umfeld DE 59,99 €/Jahr (Packages, PackPath), Parcel ca. 4,99 $/Jahr.
+Vorschlag: **gratis bis 5 offene Sendungen** mit allen Grundfunktionen; **Plus 9,99 €/Jahr oder 1,99 €/Monat**, 7 Tage Test:
+unbegrenzt viele Sendungen, Rücksende-Wächter mit Summe, später automatische Abfrage und Mitteilungen. Am iPhone nachprüfen;
+der Inhaber kann widersprechen.
+
+## 10. Aufbau-Variante (Vorschlag, `docs/VARIANTEN.md`)
+floating · segments · tiles · links · straightToScan · timeline · calm · none · cards · outlined · block, gradient · grouped ·
+default, heavy (unterscheidet sich in mind. 9 von 15 Einstellungen von jeder vergebenen Zeile; Rechnung 14.12.2026).
+
+## Kein KI-Look (Inhaber 14.12.2026, SOLL.md Nachtrag 18:15 B, feste Anforderung)
+- Keine weichen Schattenkarten, keine 2×2-Zahlenkacheln, kein Symbol im farbigen Kreis, keine Begrüßung, kein Fortschrittsring, keine Verläufe/Glas,
+  keine Emoji, keine zentrierten Leer-Zustände. Stattdessen: eigene Schriften (Young Serif / Rethink Sans), Zackenrand, Abholschein mit Abrisskante,
+  Wochen-Ankunftsband, Stationen-Strich, Frist-Lineal, Sätze als Überschriften, Tabellenzeilen statt Karten.
+- Prüfung: blinder Unter-Agent („Agentur“, alle 8 Bildschirme „klar andere App“ als pkge) und Astra (`entwuerfe/stil2/abstimmung.md`).
+- Grundstil Platz 1: „Briefmarke“ (`entwuerfe/stil2/`); die übrigen Stile und alle früheren Entwürfe bleiben erhalten, Farben nur in `Palette`.
+
