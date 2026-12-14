@@ -1,0 +1,233 @@
+{
+ "name": "GainPlate (Kalorama)",
+ "zustaendig": "Konto 1",
+ "bereich_id": "apps",
+ "reihenfolge": 3,
+ "leitbild": "Cal AI",
+ "kurz": "Essen fotografieren, Kalorien und Eiweiß schätzen, Tagebuch mit Sollbereich, Fortschritt und Kalender; Daten bleiben auf dem iPhone.",
+ "ziel": "Veröffentlichung im App Store (DE zuerst, 8 Sprachen).",
+ "ampel": "gruen",
+ "fortschritt": 72,
+ "stand": "Auswahl vom 13.12. gebaut; Prüflauf und Testversion laufen. Neu: Sprache in der App wählbar, Übersetzung in 6 weitere Sprachen läuft, Sollbereich ab Werk an.",
+ "stand_datum": "2026-12-14",
+ "soll_ist": "Funktionen nah an Cal AI mit eigenem Aussehen (Kreide und Kobalt); fehlt: 8 Sprachen fertig, Store-Texte je Sprache, Abnahme der Testversion.",
+ "naechstes": "Testversion mit der Auswahl vom 13.12. auf Ihr iPhone; danach Übersetzungen gegenlesen.",
+ "niels_muss": "",
+ "meilensteine": [
+  {
+   "titel": "Auswahl vom 13.12. gebaut",
+   "soll": "2026-12-14",
+   "ist": "2026-12-14",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": false
+  },
+  {
+   "titel": "Testversion mit der Auswahl auf TestFlight",
+   "soll": "2026-12-14",
+   "ist": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "schaetzung": true,
+   "niels": false
+  },
+  {
+   "titel": "Sprachauswahl + 8 Sprachen in der App",
+   "soll": "2026-12-15",
+   "ist": "",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "schaetzung": true,
+   "niels": false
+  },
+  {
+   "titel": "Ihre Rückmeldung zur Testversion (Video oder Auswahl)",
+   "soll": "2026-12-18",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-18",
+   "schaetzung": true,
+   "niels": true
+  },
+  {
+   "titel": "Store-Texte und Bildschirmfotos in 8 Sprachen",
+   "soll": "2026-12-20",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-20",
+   "schaetzung": true,
+   "niels": false
+  },
+  {
+   "titel": "Freigabe nach Messlatte, Einreichen-Frage an Sie",
+   "soll": "2026-12-23",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-23",
+   "schaetzung": true,
+   "niels": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "soll": "2027-01-08",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-08",
+   "schaetzung": true,
+   "niels": false
+  }
+ ],
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Bau",
+   "titel": "Auswahl 13.12. bauen (Kalender, Mahlzeiten, Fortschritt, Profil, Kreide und Kobalt)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Zweig claude/gp-0356-auswahl",
+   "stunden": 4,
+   "stunden_ist": 4
+  },
+  {
+   "nr": 2,
+   "phase": "Prüfung",
+   "titel": "Prüflauf + Testversion (TestFlight)",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Wegwerf-Zweig claude/gp-0356-auswahl-lauf",
+   "stunden": 1.5,
+   "stunden_ist": 0.3
+  },
+  {
+   "nr": 3,
+   "phase": "Sprachen",
+   "titel": "Sprachauswahl im Profil (Wie das iPhone + Sprachen im eigenen Namen, sofort wirksam)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "GP-0357, Sources/AppLanguage.swift",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 4,
+   "phase": "Sprachen",
+   "titel": "Übersetzung FR, ES, IT, PT, NL, PL (5.549 Texte je Sprache)",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Werkzeug tools/uebersetzen.py + Lauf gp-uebersetzen.yml",
+   "stunden": 2,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5,
+   "phase": "Sprachen",
+   "titel": "Übersetzungen durch zweites Modell gegenlesen (Stichproben je Sprache)",
+   "status": "offen",
+   "datum": "2026-12-15",
+   "ergebnis": "",
+   "stunden": 2,
+   "stunden_ist": 0
+  },
+  {
+   "nr": 6,
+   "phase": "Bau",
+   "titel": "Sollbereich ab Werk an (Annahme)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "GP-0358",
+   "stunden": 0.5,
+   "stunden_ist": 0.3
+  },
+  {
+   "nr": 7,
+   "phase": "Prüfung",
+   "titel": "Kompilier- und Testlauf mit Sprachauswahl und Übersetzungen",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "",
+   "stunden": 1,
+   "stunden_ist": 0
+  },
+  {
+   "nr": 8,
+   "phase": "Store",
+   "titel": "App-Store-Texte in 8 Sprachen",
+   "status": "offen",
+   "datum": "2026-12-20",
+   "ergebnis": "",
+   "stunden": 3,
+   "stunden_ist": 0
+  },
+  {
+   "nr": 9,
+   "phase": "Store",
+   "titel": "Bildschirmfotos je Sprache",
+   "status": "offen",
+   "datum": "2026-12-20",
+   "ergebnis": "",
+   "stunden": 3,
+   "stunden_ist": 0
+  },
+  {
+   "nr": 10,
+   "phase": "Freigabe",
+   "titel": "Freigaberegel der Messlatte prüfen, Einreichen-Frage als Datei",
+   "status": "offen",
+   "datum": "2026-12-23",
+   "ergebnis": "",
+   "stunden": 2,
+   "stunden_ist": 0
+  }
+ ],
+ "ergebnisse": [
+  {
+   "datum": "2026-12-14",
+   "text": "Sprache in der App wählbar (Profil → Sprache)."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Sollbereich ab Werk an (Annahme, jederzeit änderbar)."
+  }
+ ],
+ "festlegungen": [
+  {
+   "text": "Auswahl 13.12.: Name Kalorama, Kalender Woche→Monat→Jahr, Fortschritt Platz 1, Profil Häufiges zuerst, Kreide und Kobalt",
+   "datum": "2026-12-13",
+   "quelle": "docs/auftraege/gainplate-auswahl-2026-12-13.md"
+  },
+  {
+   "text": "Alle Apps mehrsprachig mit Sprachauswahl in der App",
+   "datum": "2026-12-14",
+   "quelle": "koordination/SOLL.md 04:30/04:40"
+  },
+  {
+   "text": "Annahme: Sollbereich ab Werk an",
+   "datum": "2026-12-14",
+   "quelle": "koordination/start/gainplate.md"
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Prüflauf + Testversion gestartet; Sprachauswahl gebaut; Übersetzung in 6 Sprachen läuft; Sollbereich ab Werk an."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Auswahl vom 13.12. gebaut (Zweig claude/gp-0356-auswahl)."
+  }
+ ],
+ "links": [
+  {
+   "titel": "Zweig",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/gp-0356-auswahl"
+  }
+ ],
+ "quellen": [
+  "Apps/GainPlate/UEBERGABE.md",
+  "Apps/GainPlate/VERLAUF.md",
+  "koordination/entscheidungen/gainplate.md"
+ ],
+ "aktualisiert": "2026-12-14T13:10:00Z",
+ "von": "1 App-Programmierung › GainPlate (Kalorama)"
+}
