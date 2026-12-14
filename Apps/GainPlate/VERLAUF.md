@@ -5,6 +5,7 @@ sofort pushen. Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. 
 Format: `Zeit Wien · Konto · Anweisung (wörtlich bzw. Quelle) · Ergebnis`
 
 ## Einträge (neueste zuerst)
+- 14.12. 02:10 · Konto 1 · Steuerung: nicht warten, offene Fragen mit der Empfehlung weiterbauen · Sollbereich: Empfehlung „erst nach der nächsten Testversion entscheiden“ heißt, Werkszustand bleibt (Vorschau-Schalter aus, im Vorschau-Bereich zuschaltbar); kein Umbau nötig. Zweig bleibt bereit für den Sammellauf.
 - 14.12. 01:55 · Konto 1 · Steuerung: Projektseite nachziehen, Fragen nur dort · Schreiben in die Datenablage ohne Freigabe abgewiesen, zurückgestellt; Frage „Sollbereich ab Werk?“ steht dort schon (INFO in an-steuerung.md).
 - 14.12. 01:45 · Konto 1 · Steuerung: Freigabeliste vom Sammelzweig übernehmen · nicht übernommen (Rechte-Änderung nur mit Ja des Inhabers direkt im Bau-Chat), INFO gemeldet.
 - 14.12. 01:10 · Konto 1 · Steuerung: Rückmeldungen nur über koordination/meldungen/an-steuerung.md · FERTIG- und FRAGE-Zeile (Sollbereich) eingetragen.
