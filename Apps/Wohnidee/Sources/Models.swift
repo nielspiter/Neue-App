@@ -176,6 +176,9 @@ final class SavedRoom {
     /// Erledigte Schritte des Fahrplans (Indizes in `proposal.changes`), z. B. "0,2".
     var doneRaw: String = ""
     var finishedAt: Date?
+    /// Zuletzt bearbeitet (Schritt abgehakt oder wieder geöffnet); für „Weiterarbeiten“ auf der Startseite.
+    /// Optional, damit vorhandene Räume ohne Umzug weiter geladen werden.
+    var editedAt: Date?
 
     init(name: String, tool: Tool, style: Style?, budget: Int, photo: Data?, proposal: InteriorProposal) {
         self.name = name
@@ -192,7 +195,10 @@ final class SavedRoom {
 
     var done: Set<Int> {
         get { Set(doneRaw.split(separator: ",").compactMap { Int($0) }) }
-        set { doneRaw = newValue.sorted().map(String.init).joined(separator: ",") }
+        set {
+            doneRaw = newValue.sorted().map(String.init).joined(separator: ",")
+            editedAt = Date()
+        }
     }
 
     /// Schritte des Fahrplans: Umsetzungsliste plus Nachher-Foto am Ende.
@@ -201,6 +207,8 @@ final class SavedRoom {
     var progress: Double { stepCount == 0 ? 0 : Double(doneCount) / Double(stepCount) }
     var nextIndex: Int? { proposal.flatMap { p in p.changes.indices.first { !done.contains($0) } } }
     var isFinished: Bool { afterPhoto != nil && nextIndex == nil }
+    /// Zeitpunkt der letzten Arbeit am Raum (ohne Bearbeitung: Anlage).
+    var lastWorkedAt: Date { editedAt ?? createdAt }
 }
 
 extension SavedRoom {

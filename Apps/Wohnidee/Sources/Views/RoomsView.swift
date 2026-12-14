@@ -124,6 +124,7 @@ struct RoomDetailView: View {
             Task {
                 if let data = try? await item?.loadTransferable(type: Data.self) {
                     room.afterPhoto = UIImage(data: data)?.jpegData(compressionQuality: 0.8)
+                    room.editedAt = .now
                     if room.isFinished { room.finishedAt = .now }
                     try? context.save()
                 }
@@ -188,18 +189,22 @@ struct RoomDetailView: View {
     }
 }
 
-/// Fahrplan-Kopf (Grundriss, Fahrplan P1): Fortschritt als Maßkette, darunter im Akzentrahmen groß der nächste Schritt
-/// mit „Erledigt“.
+/// Fahrplan-Kopf (Grundriss, Fahrplan M): optional Fortschritt als Maßkette, darunter im Akzentrahmen „Als Nächstes“
+/// mit großer Nummer, Schritt, geschätztem Preis und breitem Knopf „Erledigt“.
 struct PlanHeader: View {
     let room: SavedRoom
     let proposal: InteriorProposal
+    /// Maßkette „x von y erledigt“ über dem Kasten (im Reiter Fahrplan aus, dort steht „n erledigt“ unter der Liste).
+    var showsProgress = true
     let onDone: (Int) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-            Masskette(progress: room.progress,
-                      leading: T("plan.progress", room.doneCount, room.stepCount),
-                      trailing: "\(Int((room.progress * 100).rounded())) %")
+            if showsProgress {
+                Masskette(progress: room.progress,
+                          leading: T("plan.progress", room.doneCount, room.stepCount),
+                          trailing: "\(Int((room.progress * 100).rounded())) %")
+            }
             if let next = room.nextIndex, proposal.changes.indices.contains(next) {
                 let change = proposal.changes[next]
                 VStack(alignment: .leading, spacing: PremiumMetrics.row) {
@@ -214,7 +219,8 @@ struct PlanHeader: View {
                                 .font(Grundriss.heading)
                                 .foregroundStyle(Grundriss.ink)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text((change.diy ? T("result.diy") : T("result.pro")) + " · " + change.priceText
+                            Text((change.diy ? T("result.diy") : T("result.pro")) + " · "
+                                 + (change.priceMax > 0 ? T("plan.estimate", change.priceText) : change.priceText)
                                  + " · " + T("result.minutes", change.minutes))
                                 .font(Grundriss.note)
                                 .foregroundStyle(Grundriss.mute)

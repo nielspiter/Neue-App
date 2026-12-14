@@ -1,26 +1,34 @@
 import SwiftUI
 import PhotoCore
 
-/// Startseite „Raumblatt“ (Grundriss, Startseite P1): der Raum in Arbeit als Plan mit Foto, Maßketten für Schritte
-/// und Budget, darunter der nächste Schritt; die Werkzeuge als Nummern-Verzeichnis.
+/// Startseite „Raumverzeichnis mit aktivem Raum“ (Grundriss, Startseite M): oben der zuletzt bearbeitete, nicht fertige
+/// Raum im Akzentrahmen mit kleinem Foto, Stand und nächstem Schritt; darunter alle übrigen Räume als nummeriertes
+/// Verzeichnis, dann „Neuen Raum fotografieren“ und die Werkzeuge. Beim Erststart ein klar beschriftetes Beispiel.
 struct IdeasView: View {
     let rooms: [SavedRoom]
     let onTool: (Tool) -> Void
     let onOpen: (SavedRoom) -> Void
 
+    /// Zuletzt bearbeiteter Raum, der noch nicht fertig ist und einen Vorschlag hat.
+    private var activeRoom: SavedRoom? {
+        rooms.filter { !$0.isFinished && $0.proposal != nil }.max { $0.lastWorkedAt < $1.lastWorkedAt }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if let room = rooms.first(where: { !$0.isFinished }), let proposal = room.proposal {
-                        roomSheet(room, proposal)
+                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+                    if rooms.isEmpty {
+                        firstStart
                     } else {
-                        start
+                        roomIndex
                     }
+                    Button(T("ideas.new")) { onTool(.room) }
+                        .buttonStyle(.grundriss)
+                        .accessibilityIdentifier("tool.room")
                     directory
-                        .padding(.horizontal, Grundriss.gutter)
-                        .padding(.top, PremiumMetrics.section)
                 }
+                .padding(.horizontal, Grundriss.gutter)
                 .padding(.top, PremiumMetrics.tight)
                 .padding(.bottom, PremiumMetrics.section)
             }
@@ -30,87 +38,184 @@ struct IdeasView: View {
         }
     }
 
-    // MARK: Ohne Raum in Arbeit
+    // MARK: Räume
 
-    private var start: some View {
-        VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-            GrundrissTitle(title: T("tab.ideas"), label: T("ideas.sub"))
-            Text(Tool.room.detail).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-            Button(T("ideas.new")) { onTool(.room) }
-                .buttonStyle(.grundriss)
-                .accessibilityIdentifier("tool.room")
-        }
-        .padding(.horizontal, Grundriss.gutter)
-    }
-
-    // MARK: Raumblatt
-
-    private func roomSheet(_ room: SavedRoom, _ proposal: InteriorProposal) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            GrundrissTitle(title: room.name, label: T("ideas.sheet.label", room.style?.title ?? proposal.styleTitle))
-                .padding(.horizontal, Grundriss.gutter)
-                .padding(.bottom, PremiumMetrics.row)
-
-            Button { onOpen(room) } label: {
-                Color.clear
-                    .frame(height: 200)
-                    .frame(maxWidth: .infinity)
-                    .overlay { RoomThumb(room: room) }
-                    .clipped()
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(room.name)
-
-            VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-                Masskette(progress: room.progress,
-                          leading: T("ideas.steps", room.doneCount, room.stepCount),
-                          trailing: "\(Int((room.progress * 100).rounded())) %")
-                BudgetMasskette(room: room, proposal: proposal)
-                nextStep(room, proposal)
-                    .padding(.top, PremiumMetrics.tight)
-            }
-            .padding(.horizontal, Grundriss.gutter)
-            .padding(.top, PremiumMetrics.row)
-        }
-    }
-
-    /// Kasten „Nächster Schritt“ mit großer Nummer; tippen öffnet den Raum.
     @ViewBuilder
-    private func nextStep(_ room: SavedRoom, _ proposal: InteriorProposal) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            SectionLabel(T("ideas.next.label"))
-            Button { onOpen(room) } label: {
-                HStack(alignment: .center, spacing: 12) {
-                    if let next = room.nextIndex, proposal.changes.indices.contains(next) {
-                        let change = proposal.changes[next]
-                        Text(Grundriss.number(next + 1))
-                            .font(Grundriss.bigFigure)
-                            .foregroundStyle(Grundriss.accent)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(change.title).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text((change.diy ? T("result.diy") : T("result.pro")) + " · " + change.priceText)
-                                .font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                        }
-                    } else {
-                        Text(Grundriss.number(room.stepCount))
-                            .font(Grundriss.bigFigure)
-                            .foregroundStyle(Grundriss.accent)
-                        Text(room.afterPhoto == nil ? T("plan.after.next") : T("plan.finished"))
-                            .font(Grundriss.strong).foregroundStyle(Grundriss.ink)
+    private var roomIndex: some View {
+        let active = activeRoom
+        let others = rooms.filter { $0.id != active?.id }
+        let offset = active == nil ? 1 : 2
+        VStack(alignment: .leading, spacing: 0) {
+            GrundrissTitle(title: active == nil ? T("tab.rooms") : T("ideas.home.title"))
+                .padding(.bottom, PremiumMetrics.row)
+            if let active, let proposal = active.proposal {
+                activeBox(active, proposal)
+            }
+            ForEach(Array(others.enumerated()), id: \.offset) { index, room in
+                Button { onOpen(room) } label: { directoryRow(number: index + offset, room: room) }
+                    .buttonStyle(.plain)
+            }
+        }
+    }
+
+    /// Hervorgehobener Kasten des aktiven Raums; tippen öffnet den Raum.
+    private func activeBox(_ room: SavedRoom, _ proposal: InteriorProposal) -> some View {
+        Button { onOpen(room) } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 12) {
+                    Color.clear
+                        .frame(width: 112, height: 84)
+                        .overlay { RoomThumb(room: room) }
+                        .clipped()
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        SectionLabel(T("ideas.active.label", room.style?.title ?? proposal.styleTitle))
+                        Text(room.name)
+                            .font(Grundriss.heading)
+                            .foregroundStyle(Grundriss.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(activeStatus(room, proposal))
+                            .font(Grundriss.note)
+                            .foregroundStyle(Grundriss.mute)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 8)
-                    Text("→").font(Grundriss.figure).foregroundStyle(Grundriss.ink).accessibilityHidden(true)
+                    Spacer(minLength: 0)
                 }
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .grundrissBox()
-                .contentShape(Rectangle())
+                nextLine(room, proposal)
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .grundrissBox(accented: true)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("ideas.active")
+    }
+
+    /// „3 / 7 erledigt“, mit Preisen im Vorschlag dazu „ca. … geschätzt von …“ (Schätzung aus dem Vorschlag, keine Ausgaben).
+    private func activeStatus(_ room: SavedRoom, _ proposal: InteriorProposal) -> String {
+        var parts = [T("ideas.done.of", room.doneCount, room.stepCount)]
+        if proposal.totalMax > 0 {
+            let cost = room.doneCost(in: proposal)
+            let doneText = cost.max <= 0 ? Int.zero.euro : T("result.approx", InteriorProposal.rangeText(cost.min, cost.max))
+            let ofText = room.budget > 0 ? room.budget.euro : T("result.approx", proposal.totalText)
+            parts.append(T("ideas.cost.est", doneText, ofText))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    /// Zeile „Als Nächstes“: Etikett, darunter Nummer, Schritt, Preisspanne.
+    private func nextLine(_ room: SavedRoom, _ proposal: InteriorProposal) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            SectionLabel(T("plan.next.title"))
+            nextStep(room, proposal)
+        }
+    }
+
+    @ViewBuilder
+    private func nextStep(_ room: SavedRoom, _ proposal: InteriorProposal) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            if let next = room.nextIndex, proposal.changes.indices.contains(next) {
+                let change = proposal.changes[next]
+                Text(Grundriss.number(next + 1))
+                    .font(Grundriss.bigFigure)
+                    .foregroundStyle(Grundriss.accent)
+                Text(change.title)
+                    .font(Grundriss.strong)
+                    .foregroundStyle(Grundriss.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(change.priceText)
+                    .font(Grundriss.figure)
+                    .foregroundStyle(Grundriss.ink)
+            } else {
+                Text(Grundriss.number(room.stepCount))
+                    .font(Grundriss.bigFigure)
+                    .foregroundStyle(Grundriss.accent)
+                Text(T("plan.after.next"))
+                    .font(Grundriss.strong)
+                    .foregroundStyle(Grundriss.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    /// Verzeichniszeile eines Raums: Nummer in Akzent, Name groß, darunter Stil und Stand.
+    private func directoryRow(number: Int, room: SavedRoom) -> some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                Text(Grundriss.number(number))
+                    .font(Grundriss.figure)
+                    .foregroundStyle(Grundriss.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(room.name)
+                        .font(Grundriss.heading)
+                        .foregroundStyle(Grundriss.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(roomState(room))
+                        .font(Grundriss.note)
+                        .foregroundStyle(Grundriss.mute)
+                }
+                Spacer(minLength: 8)
+                Text("→").font(Grundriss.figure).foregroundStyle(Grundriss.ink).accessibilityHidden(true)
+            }
+            .padding(.vertical, 14)
+            Hairline()
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    /// „Skandinavisch · fertig“, „Mediterran · 1 / 5 erledigt“ oder „noch kein Vorschlag“.
+    private func roomState(_ room: SavedRoom) -> String {
+        guard let proposal = room.proposal else { return T("ideas.state.none") }
+        let style = room.style?.title ?? proposal.styleTitle
+        let state = room.isFinished ? T("ideas.state.finished") : T("ideas.done.of", room.doneCount, room.stepCount)
+        return [style, state].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    // MARK: Erststart
+
+    /// Ohne Räume: Überschrift und ein kleines, klar als Beispiel beschriftetes Plan-Muster.
+    private var firstStart: some View {
+        VStack(alignment: .leading, spacing: PremiumMetrics.row) {
+            GrundrissTitle(title: T("tab.ideas"), label: T("ideas.sub"))
+            Text(T("ideas.example.title"))
+                .font(Grundriss.strong)
+                .foregroundStyle(Grundriss.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 0) {
+                SectionLabel(T("ideas.example.label"))
+                    .padding(.bottom, 4)
+                Hairline()
+                ForEach(Self.exampleSteps, id: \.number) { step in
+                    IndexRow(number: step.number, title: step.title,
+                             trailing: InteriorProposal.rangeText(step.low, step.high),
+                             numberColor: Grundriss.accent)
+                }
+            }
+            .padding(12)
+            .grundrissBox()
+            .accessibilityElement(children: .contain)
+        }
+    }
+
+    /// Feste Beispielschritte (keine echten Daten, als „Beispiel“ beschriftet).
+    private struct ExampleStep {
+        let number: Int
+        let title: String
+        let low: Int
+        let high: Int
+    }
+
+    private static var exampleSteps: [ExampleStep] {
+        [
+            ExampleStep(number: 1, title: T("ideas.example.1"), low: 40, high: 80),
+            ExampleStep(number: 2, title: T("ideas.example.2"), low: 80, high: 160),
+            ExampleStep(number: 3, title: T("ideas.example.3"), low: 120, high: 250)
+        ]
     }
 
     // MARK: Verzeichnis der Werkzeuge

@@ -325,14 +325,15 @@ struct BudgetMasskette: View {
     var body: some View {
         let cost = room.doneCost(in: proposal)
         let spent = Double(cost.min + cost.max) / 2
-        let spentText = cost.max <= 0 ? Int.zero.euro : T("result.approx", InteriorProposal.rangeText(cost.min, cost.max))
+        // Geschätzt aus den Preisspannen der erledigten Schritte; tatsächliche Ausgaben speichert die App nicht.
+        let spentText = cost.max <= 0 ? Int.zero.euro : InteriorProposal.rangeText(cost.min, cost.max)
         if room.budget > 0 {
             Masskette(progress: spent / Double(room.budget),
-                      leading: T("ideas.cost.done", spentText),
+                      leading: T("plan.cost.done", spentText),
                       trailing: T("ideas.cost.budget", room.budget.euro))
         } else if proposal.totalMax > 0 {
             Masskette(progress: spent / (Double(proposal.totalMin + proposal.totalMax) / 2),
-                      leading: T("ideas.cost.done", spentText),
+                      leading: T("plan.cost.done", spentText),
                       trailing: T("ideas.cost.plan", proposal.totalText))
         }
     }
