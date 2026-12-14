@@ -9,7 +9,7 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
 ## STAND FÜR TEIL 4 (14.12. ~23:45 Wien, von Teil 3) – hier anfangen
 - NEU und vorrangig: Projektstandard Design (cznay1 koordination/DESIGN_STANDARD.md, auftraege 23:05/23:25): ALLES leicht/hell wie Cal AI neu,
   „Chartreuse und Tusche“ (Stempel, Papier, dunkle Bänder) ist jetzt VERBOTEN. Akzent Fangbuch = Petrol-Türkis #0E9AA7 (STILREGISTER reserviert).
-  - Claude: 3 leichte Grundstile × 5 Bildschirme in `entwuerfe/v4/` (index.html, bilder/, README.md); alte Entwürfe nach `entwuerfe/alt/`.
+  - Claude FERTIG: `entwuerfe/v4/` (index.html, bilder/{a,b,c}-{1..5}.jpg, README.md, werkzeug/): A Messbrett (Weiß, Petrol #0E9AA7, Manrope, Längenskala + 24-h-Streifen) = Claude-Empfehlung, B Seenebel (Beißzeit-Ring, Schonzeit-Band), C Tusche (Schwarz + Petrol-Spur, Sätze statt Kästen). Alte Entwürfe in `entwuerfe/alt/`.
   - Astra: `frage-prio-design-fangbuch-entwurf-2` (cznay1, Auftrag eingabe/design-fangbuch-entwurf-2-auftrag.md); alte Zeilen 1a/1b/1c/entwurf-1 zurückgezogen.
   - Danach: Astra-HTML nach `entwuerfe/v4/astra/` rendern, Blindtest (Claude-Unter-Agent + Astra, Fragen DESIGN_STANDARD §4), Rangliste, Platz 1 bauen
     (`Sources/Style/FangStyle.swift` + `FangComponents.swift` umstellen: SF Pro, weiß, Petrol, feine Karten; Stempel/Messbrett-Leiste/Strichliste entschärfen),
@@ -71,7 +71,7 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
     Kalender, Erinnerung, Vereinsregeln), Fangbuch (Fangbuch, Statistik, Fangliste teilen, Abzeichen x von y), dann Zielfische,
     Köder und der Konto-Block des Kerns (`appSectionFirst: true`).
   - Leiste-A1 nicht umgesetzt: die Leiste kommt aus dem Kern (`.dock`); Goldrand am Plus hieße Kern ändern (für App-Zweige verboten).
-- 14.12. Aussehen „Platz 1 v3“ (Grundstil „Chartreuse und Tusche“, `entwuerfe/auswahl-v3.html`, Bilder `bilder/v3/*-2.jpg`):
+- 14.12. Aussehen „Platz 1 v3“ (Grundstil „Chartreuse und Tusche“, `entwuerfe/alt/auswahl-v3.html`, Bilder `bilder/v3/*-2.jpg`):
   - Stil-Werte zentral in `Sources/Style/FangStyle.swift` (Farben hell/dunkel, Ampel, Schriften, Linien, Ecken 2–4 pt);
     Bausteine in `Sources/Style/FangComponents.swift`: Messbrett-Leiste `FangRuler`, `FangTitle`, `FangLabel`, Chartreuse-Knopf
     `FangPrimaryButtonStyle`, `VerdictStamp` (Stempel-Urteil), `SeasonBand` + `SeasonBandMath` (Schonzeit-Band, getestet),
@@ -113,7 +113,7 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
    Warteschlange (vermutlich kein freier Mac-Läufer/Budget) – Ergebnis prüfen, wenn er läuft (Fotos in docs/screenshots/, Sprachen sichtbar?).
 2. Design-Abstimmung mit Astra (SOLL.md 17:45, 18:15). Stand 14.12. ~16:45 Wien (Konto 2, Teil 2):
    - Selbstprüfung: v2 (`auswahl.html`) fiel bei „Kein KI-Look“ durch (Karten, Symbol-Quadrate, Kacheln, Systemschrift, Blau ≈ Fishbrain;
-     sichtbarer Abstand nur 2/6). Neu: **`entwuerfe/auswahl-v3.html`**, Bilder `entwuerfe/bilder/v3/`, Render `node entwuerfe/shot-v3.js <html> <ordner>`,
+     sichtbarer Abstand nur 2/6). Neu: **`entwuerfe/alt/auswahl-v3.html`**, Bilder `entwuerfe/bilder/v3/`, Render `node entwuerfe/shot-v3.js <html> <ordner>`,
      Erzeuger-Skripte `Apps/Fangbuch/werkzeug/gen_v3*.py` (Pfade darin ggf. anpassen). v2 bleibt erhalten.
    - Platz 1 (Claude): Grundstil „Chartreuse und Tusche“ (#F1F2EF, Tusche #121416, Chartreuse #C9E22C; Sofia Sans Condensed / Atkinson Hyperlegible;
      Linien statt Schatten), auf allen 7 Bildschirmen Variante 2. Markenzeichen: Messbrett-Leiste, Fangliste als Tabelle, Stempel-Urteil,
