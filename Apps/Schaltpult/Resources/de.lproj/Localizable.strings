@@ -32,7 +32,7 @@
 "devices.demo" = "Ohne Fernseher ausprobieren";
 "devices.demo.name" = "Beispiel";
 "devices.label" = "Typenschild fotografieren";
-"devices.label.sub" = "Hinten am Fernseher klebt ein Schild mit Modell und Jahr. Schaltpult sagt Ihnen, ob es geht und was einzustellen ist.";
+"devices.label.sub" = "Hinten am Fernseher klebt ein Schild mit Modell und Jahr. Zapuno sagt Ihnen, ob es geht und was einzustellen ist.";
 "devices.manual" = "IP von Hand";
 "devices.manual.check" = "Prüfen";
 "devices.manual.fail" = "Unter dieser Adresse antwortet kein bekannter Fernseher.";
@@ -78,7 +78,7 @@
 "guide.sony.1" = "Fernseher einschalten und ins selbe WLAN wie das iPhone.";
 "guide.sony.2" = "Einstellungen › Netzwerk › Heimnetzwerk › IP-Steuerung: „Authentifizierung“ auf „Normal und Pre-Shared Key“.";
 "guide.sony.3" = "Dort einen Vorab-Schlüssel festlegen, z. B. 0000.";
-"guide.sony.4" = "Beim Verbinden in Schaltpult denselben Schlüssel eingeben.";
+"guide.sony.4" = "Beim Verbinden in Zapuno denselben Schlüssel eingeben.";
 "kb.pad" = "Wischfläche";
 "kb.padHint" = "Wischen = Pfeil · Tippen = OK";
 "kb.placeholder" = "Suchwort für den Fernseher";
@@ -131,13 +131,13 @@
 "label.why" = "Woran erkannt";
 "label.year" = "Baujahr";
 "me.datasheet" = "Datenblatt";
-"me.datasheet.footer" = "Was Schaltpult speichert und was es überträgt.";
+"me.datasheet.footer" = "Was Zapuno speichert und was es überträgt.";
 "paywall.b.devices" = "Fernseher";
 "paywall.b.keyboard" = "Tastatur und Wischfläche";
 "paywall.b.label" = "Typenschild-Prüfungen";
 "paywall.b.tafel" = "Große Tafel mit Lieblingssendern";
 "paywall.free" = "Kein Wochenabo. Einmal kaufen genügt.";
-"paywall.headline" = "Schaltpult Voll";
+"paywall.headline" = "Zapuno Voll";
 "paywall.sub" = "Gratis bleibt: ein Fernseher mit allen Tasten. Voll gibt dazu:";
 "pult.addFirst" = "Ersten Fernseher hinzufügen";
 "pult.hint" = "Rechts: Daumen schiebt die Lautstärke";
@@ -153,7 +153,7 @@
 "q.welcome.b1" = "Samsung, LG, Roku, Sony und Philips";
 "q.welcome.b2" = "Typenschild fotografieren: Sie erfahren sofort, ob es geht";
 "q.welcome.b3" = "Große Tafel für Eltern, Großeltern und Kinder";
-"q.welcome.sub" = "Schaltpult steuert Ihren Fernseher über das eigene WLAN – ohne Konto, ohne Werbung.";
+"q.welcome.sub" = "Zapuno steuert Ihren Fernseher über das eigene WLAN – ohne Konto, ohne Werbung.";
 "q.welcome.title" = "Ihr Fernseher, Ihr Pult";
 "settings.language" = "Sprache";
 "settings.language.system" = "Wie das iPhone";

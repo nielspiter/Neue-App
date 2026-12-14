@@ -32,7 +32,7 @@
 "devices.demo" = "Wypróbuj bez telewizora";
 "devices.demo.name" = "Przykład";
 "devices.label" = "Sfotografuj tabliczkę znamionową";
-"devices.label.sub" = "Na tylnej ściance telewizora jest naklejka z modelem i rokiem. Schaltpult powie, czy zadziała i co trzeba włączyć.";
+"devices.label.sub" = "Na tylnej ściance telewizora jest naklejka z modelem i rokiem. Zapuno powie, czy zadziała i co trzeba włączyć.";
 "devices.manual" = "IP ręcznie";
 "devices.manual.check" = "Sprawdź";
 "devices.manual.fail" = "Pod tym adresem nie odpowiada żaden znany telewizor.";
@@ -78,7 +78,7 @@
 "guide.sony.1" = "Proszę włączyć telewizor i połączyć go z tą samą siecią Wi-Fi co iPhone.";
 "guide.sony.2" = "Ustawienia › Sieć › Sieć domowa › Sterowanie IP: ustaw „Uwierzytelnianie” na „Normalne i klucz wstępny”.";
 "guide.sony.3" = "Tam ustaw klucz wstępny, np. 0000.";
-"guide.sony.4" = "Przy łączeniu wpisz ten sam klucz w Schaltpult.";
+"guide.sony.4" = "Przy łączeniu wpisz ten sam klucz w Zapuno.";
 "kb.pad" = "Gładzik";
 "kb.padHint" = "Przesuń = strzałka · Dotknij = OK";
 "kb.placeholder" = "Tekst wyszukiwania dla telewizora";
@@ -131,13 +131,13 @@
 "label.why" = "Skąd to wiemy";
 "label.year" = "Rok";
 "me.datasheet" = "Karta danych";
-"me.datasheet.footer" = "Co Schaltpult zapisuje i co wysyła.";
+"me.datasheet.footer" = "Co Zapuno zapisuje i co wysyła.";
 "paywall.b.devices" = "Telewizory";
 "paywall.b.keyboard" = "Klawiatura i gładzik";
 "paywall.b.label" = "Sprawdzanie naklejek";
 "paywall.b.tafel" = "Duży panel z ulubionymi kanałami";
 "paywall.free" = "Bez subskrypcji tygodniowej. Jeden zakup na zawsze.";
-"paywall.headline" = "Schaltpult Pełny";
+"paywall.headline" = "Zapuno Pełny";
 "paywall.sub" = "Zawsze za darmo: jeden telewizor ze wszystkimi przyciskami. Pełny dodaje:";
 "pult.addFirst" = "Dodaj pierwszy telewizor";
 "pult.hint" = "Po prawej: przesuń kciukiem, aby zmienić głośność";
@@ -153,7 +153,7 @@
 "q.welcome.b1" = "Samsung, LG, Roku, Sony i Philips";
 "q.welcome.b2" = "Zdjęcie tabliczki znamionowej: od razu wiadomo, czy zadziała";
 "q.welcome.b3" = "Panel z dużymi przyciskami dla rodziców, dziadków i dzieci";
-"q.welcome.sub" = "Schaltpult steruje telewizorem przez własną sieć Wi-Fi – bez konta, bez reklam.";
+"q.welcome.sub" = "Zapuno steruje telewizorem przez własną sieć Wi-Fi – bez konta, bez reklam.";
 "q.welcome.title" = "Twój telewizor, Twój pilot";
 "settings.language" = "Język";
 "settings.language.system" = "Jak w iPhonie";

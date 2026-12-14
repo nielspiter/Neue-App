@@ -36,7 +36,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Schaltpult",
+        displayName: "Zapuno",
         theme: theme,
         freeScans: 3,
         subscriptions: SubscriptionConfig(

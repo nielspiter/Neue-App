@@ -1,3 +1,3 @@
-"CFBundleDisplayName" = "Schaltpult";
-"NSCameraUsageDescription" = "Schaltpult fotografiert auf Wunsch das Typenschild Ihres Fernsehers, um Marke und Modell zu erkennen. Das Foto wird nur dafür übertragen und nicht gespeichert.";
-"NSLocalNetworkUsageDescription" = "Schaltpult sucht Ihren Fernseher im eigenen WLAN und schickt ihm die Tasten. Nichts davon verlässt Ihr Zuhause.";
+"CFBundleDisplayName" = "Zapuno";
+"NSCameraUsageDescription" = "Zapuno fotografiert auf Wunsch das Typenschild Ihres Fernsehers, um Marke und Modell zu erkennen. Das Foto wird nur dafür übertragen und nicht gespeichert.";
+"NSLocalNetworkUsageDescription" = "Zapuno sucht Ihren Fernseher im eigenen WLAN und schickt ihm die Tasten. Nichts davon verlässt Ihr Zuhause.";

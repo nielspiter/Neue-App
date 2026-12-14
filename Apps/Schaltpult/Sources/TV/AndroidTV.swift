@@ -124,7 +124,7 @@ enum ATVMessage {
     }
 
     static func remoteConfigure() -> Data {
-        let info = Proto.string(1, "iPhone") + Proto.string(2, "Schaltpult") + Proto.int(3, 1) + Proto.string(4, "1")
+        let info = Proto.string(1, "iPhone") + Proto.string(2, "Zapuno") + Proto.int(3, 1) + Proto.string(4, "1")
             + Proto.string(5, "schaltpult") + Proto.string(6, "1.0.0")
         return Proto.bytes(1, Proto.int(1, features) + Proto.bytes(2, info))
     }
@@ -450,7 +450,7 @@ final class AndroidTVPairing {
         let l = ATVLink(host: host, port: 6467, identity: id)
         try await l.open()
         link = l
-        try await exchange(ATVMessage.pairingRequest(client: "Schaltpult"), expect: 11)
+        try await exchange(ATVMessage.pairingRequest(client: "Zapuno"), expect: 11)
         try await exchange(ATVMessage.options(), expect: 20)
         try await exchange(ATVMessage.configuration(), expect: 31)
     }

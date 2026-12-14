@@ -32,7 +32,7 @@
 "devices.demo" = "Try without a TV";
 "devices.demo.name" = "Sample";
 "devices.label" = "Photograph the rating label";
-"devices.label.sub" = "The back of your TV has a label with model and year. Schaltpult tells you whether it works and what to switch on.";
+"devices.label.sub" = "The back of your TV has a label with model and year. Zapuno tells you whether it works and what to switch on.";
 "devices.manual" = "IP by hand";
 "devices.manual.check" = "Check";
 "devices.manual.fail" = "No known TV answers at this address.";
@@ -78,7 +78,7 @@
 "guide.sony.1" = "Switch the TV on and join the same Wi-Fi as the iPhone.";
 "guide.sony.2" = "Settings › Network › Home network › IP control: set “Authentication” to “Normal and Pre-Shared Key”.";
 "guide.sony.3" = "Set a pre-shared key there, e.g. 0000.";
-"guide.sony.4" = "Enter the same key in Schaltpult when connecting.";
+"guide.sony.4" = "Enter the same key in Zapuno when connecting.";
 "kb.pad" = "Touchpad";
 "kb.padHint" = "Swipe = arrow · Tap = OK";
 "kb.placeholder" = "Search text for the TV";
@@ -131,13 +131,13 @@
 "label.why" = "How we know";
 "label.year" = "Year";
 "me.datasheet" = "Data sheet";
-"me.datasheet.footer" = "What Schaltpult stores and what it sends.";
+"me.datasheet.footer" = "What Zapuno stores and what it sends.";
 "paywall.b.devices" = "TVs";
 "paywall.b.keyboard" = "Keyboard and touchpad";
 "paywall.b.label" = "Label checks";
 "paywall.b.tafel" = "Big board with favourite channels";
 "paywall.free" = "No weekly subscription. Buy once and keep it.";
-"paywall.headline" = "Schaltpult Full";
+"paywall.headline" = "Zapuno Full";
 "paywall.sub" = "Free forever: one TV with every button. Full adds:";
 "pult.addFirst" = "Add your first TV";
 "pult.hint" = "Right: slide your thumb for volume";
@@ -153,7 +153,7 @@
 "q.welcome.b1" = "Samsung, LG, Roku, Sony and Philips";
 "q.welcome.b2" = "Snap the rating label: you know right away if it works";
 "q.welcome.b3" = "Big-button board for parents, grandparents and kids";
-"q.welcome.sub" = "Schaltpult controls your TV over your own Wi-Fi – no account, no ads.";
+"q.welcome.sub" = "Zapuno controls your TV over your own Wi-Fi – no account, no ads.";
 "q.welcome.title" = "Your TV, your remote";
 "settings.language" = "Language";
 "settings.language.system" = "Same as iPhone";

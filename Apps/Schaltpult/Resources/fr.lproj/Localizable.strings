@@ -32,7 +32,7 @@
 "devices.demo" = "Essayer sans téléviseur";
 "devices.demo.name" = "Exemple";
 "devices.label" = "Photographier la plaque signalétique";
-"devices.label.sub" = "Au dos de votre téléviseur se trouve une étiquette avec le modèle et l'année. Schaltpult vous dit s'il est compatible et ce qu'il faut activer.";
+"devices.label.sub" = "Au dos de votre téléviseur se trouve une étiquette avec le modèle et l'année. Zapuno vous dit s'il est compatible et ce qu'il faut activer.";
 "devices.manual" = "IP manuelle";
 "devices.manual.check" = "Vérifier";
 "devices.manual.fail" = "Aucun téléviseur connu ne répond à cette adresse.";
@@ -78,7 +78,7 @@
 "guide.sony.1" = "Allumez le téléviseur et connectez-le au même Wi-Fi que l'iPhone.";
 "guide.sony.2" = "Paramètres › Réseau › Réseau domestique › Contrôle IP : réglez « Authentification » sur « Normal et clé pré-partagée ».";
 "guide.sony.3" = "Définissez-y une clé pré-partagée, p. ex. 0000.";
-"guide.sony.4" = "Saisissez la même clé dans Schaltpult lors de la connexion.";
+"guide.sony.4" = "Saisissez la même clé dans Zapuno lors de la connexion.";
 "kb.pad" = "Pavé tactile";
 "kb.padHint" = "Glisser = flèche · Toucher = OK";
 "kb.placeholder" = "Texte à chercher sur le téléviseur";
@@ -131,13 +131,13 @@
 "label.why" = "Comment nous le savons";
 "label.year" = "Année";
 "me.datasheet" = "Fiche de données";
-"me.datasheet.footer" = "Ce que Schaltpult enregistre et ce qu'il envoie.";
+"me.datasheet.footer" = "Ce que Zapuno enregistre et ce qu'il envoie.";
 "paywall.b.devices" = "Téléviseurs";
 "paywall.b.keyboard" = "Clavier et pavé tactile";
 "paywall.b.label" = "Vérifications d'étiquette";
 "paywall.b.tafel" = "Grand tableau avec chaînes favorites";
 "paywall.free" = "Pas d'abonnement hebdomadaire. Un seul achat, à vous pour toujours.";
-"paywall.headline" = "Schaltpult Complet";
+"paywall.headline" = "Zapuno Complet";
 "paywall.sub" = "Gratuit pour toujours : un téléviseur avec toutes les touches. Complet ajoute :";
 "pult.addFirst" = "Ajouter votre premier téléviseur";
 "pult.hint" = "À droite : faites glisser le pouce pour le volume";
@@ -153,7 +153,7 @@
 "q.welcome.b1" = "Samsung, LG, Roku, Sony et Philips";
 "q.welcome.b2" = "Photographiez la plaque signalétique : vous savez tout de suite si c'est compatible";
 "q.welcome.b3" = "Tableau à grandes touches pour parents, grands-parents et enfants";
-"q.welcome.sub" = "Schaltpult commande votre téléviseur via votre propre Wi-Fi – sans compte, sans publicité.";
+"q.welcome.sub" = "Zapuno commande votre téléviseur via votre propre Wi-Fi – sans compte, sans publicité.";
 "q.welcome.title" = "Votre télé, votre télécommande";
 "settings.language" = "Langue";
 "settings.language.system" = "Comme l'iPhone";

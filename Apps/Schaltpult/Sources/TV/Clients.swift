@@ -149,7 +149,7 @@ final class SamsungClient: TVClient {
     private var socket: URLSessionWebSocketTask?
     init(device: TVDevice) { self.device = device }
 
-    static let appName = "Schaltpult"
+    static let appName = "Zapuno"
 
     static func url(host: String, token: String?) -> URL? {
         let name = Data(appName.utf8).base64EncodedString()
@@ -222,8 +222,8 @@ final class LGClient: TVClient {
         var payload: [String: Any] = ["forcePairing": false, "pairingType": "PROMPT",
                                       "manifest": ["manifestVersion": 1, "appVersion": "1.0", "permissions": permissions,
                                                    "signed": ["appId": "com.nielspiter.schaltpult", "vendorId": "com.nielspiter",
-                                                              "created": "20261214", "localizedAppNames": ["": "Schaltpult"],
-                                                              "localizedVendorNames": ["": "Schaltpult"], "permissions": permissions,
+                                                              "created": "20261214", "localizedAppNames": ["": "Zapuno"],
+                                                              "localizedVendorNames": ["": "Zapuno"], "permissions": permissions,
                                                               "serial": "1"],
                                                    "signatures": [["signatureVersion": 1, "signature": ""]]]]
         if let clientKey { payload["client-key"] = clientKey }

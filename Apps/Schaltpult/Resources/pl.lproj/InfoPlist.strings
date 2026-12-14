@@ -1,3 +1,3 @@
-"CFBundleDisplayName" = "Schaltpult";
-"NSCameraUsageDescription" = "Na życzenie Schaltpult fotografuje tabliczkę znamionową telewizora, aby rozpoznać markę i model. Zdjęcie jest wysyłane tylko w tym celu i nie jest przechowywane.";
-"NSLocalNetworkUsageDescription" = "Schaltpult wyszukuje telewizor we własnej sieci Wi-Fi i wysyła mu naciśnięcia przycisków. Nic z tego nie opuszcza domu.";
+"CFBundleDisplayName" = "Zapuno";
+"NSCameraUsageDescription" = "Na życzenie Zapuno fotografuje tabliczkę znamionową telewizora, aby rozpoznać markę i model. Zdjęcie jest wysyłane tylko w tym celu i nie jest przechowywane.";
+"NSLocalNetworkUsageDescription" = "Zapuno wyszukuje telewizor we własnej sieci Wi-Fi i wysyła mu naciśnięcia przycisków. Nic z tego nie opuszcza domu.";

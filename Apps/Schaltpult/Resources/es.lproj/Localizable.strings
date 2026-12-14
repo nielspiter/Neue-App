@@ -32,7 +32,7 @@
 "devices.demo" = "Probar sin televisor";
 "devices.demo.name" = "Ejemplo";
 "devices.label" = "Fotografiar la placa de características";
-"devices.label.sub" = "En la parte trasera de su televisor hay una etiqueta con el modelo y el año. Schaltpult le dice si funciona y qué debe activar.";
+"devices.label.sub" = "En la parte trasera de su televisor hay una etiqueta con el modelo y el año. Zapuno le dice si funciona y qué debe activar.";
 "devices.manual" = "IP a mano";
 "devices.manual.check" = "Comprobar";
 "devices.manual.fail" = "Ningún televisor conocido responde en esta dirección.";
@@ -78,7 +78,7 @@
 "guide.sony.1" = "Encienda el televisor y conéctelo a la misma wifi que el iPhone.";
 "guide.sony.2" = "Ajustes › Red › Red doméstica › Control IP: ponga «Autenticación» en «Normal y clave precompartida».";
 "guide.sony.3" = "Establezca ahí una clave precompartida, p. ej., 0000.";
-"guide.sony.4" = "Introduzca la misma clave en Schaltpult al conectar.";
+"guide.sony.4" = "Introduzca la misma clave en Zapuno al conectar.";
 "kb.pad" = "Panel táctil";
 "kb.padHint" = "Deslizar = flecha · Tocar = OK";
 "kb.placeholder" = "Texto de búsqueda para el televisor";
@@ -131,13 +131,13 @@
 "label.why" = "Cómo lo sabemos";
 "label.year" = "Año";
 "me.datasheet" = "Hoja de datos";
-"me.datasheet.footer" = "Qué guarda Schaltpult y qué envía.";
+"me.datasheet.footer" = "Qué guarda Zapuno y qué envía.";
 "paywall.b.devices" = "Televisores";
 "paywall.b.keyboard" = "Teclado y panel táctil";
 "paywall.b.label" = "Comprobaciones de etiqueta";
 "paywall.b.tafel" = "Panel grande con canales favoritos";
 "paywall.free" = "Sin suscripción semanal. Compre una vez y es suyo.";
-"paywall.headline" = "Schaltpult Completo";
+"paywall.headline" = "Zapuno Completo";
 "paywall.sub" = "Gratis para siempre: un televisor con todos los botones. Completo añade:";
 "pult.addFirst" = "Añadir su primer televisor";
 "pult.hint" = "Derecha: deslice el pulgar para el volumen";
@@ -153,7 +153,7 @@
 "q.welcome.b1" = "Samsung, LG, Roku, Sony y Philips";
 "q.welcome.b2" = "Fotografíe la placa de características: sabrá al instante si funciona";
 "q.welcome.b3" = "Panel de botones grandes para padres, abuelos y niños";
-"q.welcome.sub" = "Schaltpult controla su televisor a través de su propia wifi, sin cuenta y sin anuncios.";
+"q.welcome.sub" = "Zapuno controla su televisor a través de su propia wifi, sin cuenta y sin anuncios.";
 "q.welcome.title" = "Su tele, su mando";
 "settings.language" = "Idioma";
 "settings.language.system" = "Igual que el iPhone";

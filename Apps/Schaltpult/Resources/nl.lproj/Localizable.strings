@@ -32,7 +32,7 @@
 "devices.demo" = "Proberen zonder tv";
 "devices.demo.name" = "Voorbeeld";
 "devices.label" = "Typeplaatje fotograferen";
-"devices.label.sub" = "Op de achterkant van uw tv zit een sticker met model en jaar. Schaltpult vertelt u of het werkt en wat u moet inschakelen.";
+"devices.label.sub" = "Op de achterkant van uw tv zit een sticker met model en jaar. Zapuno vertelt u of het werkt en wat u moet inschakelen.";
 "devices.manual" = "IP handmatig";
 "devices.manual.check" = "Controleren";
 "devices.manual.fail" = "Op dit adres reageert geen bekende tv.";
@@ -78,7 +78,7 @@
 "guide.sony.1" = "Zet de tv aan en verbind hem met hetzelfde wifinetwerk als de iPhone.";
 "guide.sony.2" = "Instellingen › Netwerk › Thuisnetwerk › IP-besturing: zet ‘Verificatie’ op ‘Normaal en vooraf gedeelde sleutel’.";
 "guide.sony.3" = "Stel daar een vooraf gedeelde sleutel in, bijv. 0000.";
-"guide.sony.4" = "Voer dezelfde sleutel in Schaltpult in bij het verbinden.";
+"guide.sony.4" = "Voer dezelfde sleutel in Zapuno in bij het verbinden.";
 "kb.pad" = "Touchpad";
 "kb.padHint" = "Vegen = pijl · Tikken = OK";
 "kb.placeholder" = "Zoektekst voor de tv";
@@ -131,13 +131,13 @@
 "label.why" = "Hoe we dat weten";
 "label.year" = "Jaar";
 "me.datasheet" = "Gegevensblad";
-"me.datasheet.footer" = "Wat Schaltpult bewaart en wat het verstuurt.";
+"me.datasheet.footer" = "Wat Zapuno bewaart en wat het verstuurt.";
 "paywall.b.devices" = "Tv's";
 "paywall.b.keyboard" = "Toetsenbord en touchpad";
 "paywall.b.label" = "Stickercontroles";
 "paywall.b.tafel" = "Groot bord met favoriete zenders";
 "paywall.free" = "Geen weekabonnement. Eén keer kopen en voor altijd houden.";
-"paywall.headline" = "Schaltpult Volledig";
+"paywall.headline" = "Zapuno Volledig";
 "paywall.sub" = "Altijd gratis: één tv met alle toetsen. Volledig voegt toe:";
 "pult.addFirst" = "Voeg uw eerste tv toe";
 "pult.hint" = "Rechts: schuif met uw duim voor het volume";
@@ -153,7 +153,7 @@
 "q.welcome.b1" = "Samsung, LG, Roku, Sony en Philips";
 "q.welcome.b2" = "Fotografeer het typeplaatje: u weet meteen of het werkt";
 "q.welcome.b3" = "Bord met grote knoppen voor ouders, grootouders en kinderen";
-"q.welcome.sub" = "Schaltpult bedient uw tv via uw eigen wifi – zonder account, zonder reclame.";
+"q.welcome.sub" = "Zapuno bedient uw tv via uw eigen wifi – zonder account, zonder reclame.";
 "q.welcome.title" = "Uw tv, uw afstandsbediening";
 "settings.language" = "Taal";
 "settings.language.system" = "Zelfde als iPhone";

@@ -1,3 +1,3 @@
-"CFBundleDisplayName" = "Schaltpult";
-"NSCameraUsageDescription" = "Si vous le souhaitez, Schaltpult photographie la plaque signalétique de votre téléviseur pour reconnaître la marque et le modèle. La photo est envoyée uniquement à cette fin et n'est pas conservée.";
-"NSLocalNetworkUsageDescription" = "Schaltpult trouve votre téléviseur sur votre propre Wi-Fi et lui envoie les touches. Rien de tout cela ne quitte votre domicile.";
+"CFBundleDisplayName" = "Zapuno";
+"NSCameraUsageDescription" = "Si vous le souhaitez, Zapuno photographie la plaque signalétique de votre téléviseur pour reconnaître la marque et le modèle. La photo est envoyée uniquement à cette fin et n'est pas conservée.";
+"NSLocalNetworkUsageDescription" = "Zapuno trouve votre téléviseur sur votre propre Wi-Fi et lui envoie les touches. Rien de tout cela ne quitte votre domicile.";
