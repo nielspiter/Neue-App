@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
  "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
- "aktualisiert": "2026-12-14 22:20 Wien",
+ "aktualisiert": "2026-12-14 22:30 Wien",
  "von": "1 App-Programmierung › Sammelklagen (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 22,
- "stand": "19 Videos ausgewertet und ins Leitbild/Soll übernommen (P11–P15: Prüfen ohne Foto, Beleg-Kennzeichen, ehrliche Dauer, Vertrauensanker, Einstieg ohne Konto). Entwürfe Runde 2 in Arbeit; Astra-Antworten (Name, Entwürfe) stehen noch aus.",
+ "fortschritt": 28,
+ "stand": "Entwürfe Runde 2 fertig (Prüfen ohne Foto, Vertrauensanker, Bezahlseite als Gebührenzettel). 19 Videos eingearbeitet. Astra-Antworten zu Name und Entwürfen stehen aus.",
  "stand_datum": "2026-12-14",
- "naechstes": "Entwürfe Runde 2 fertig; Astra-Name/Logo und -Entwürfe abholen, Abstimmung; Videos bis 45/75.",
+ "naechstes": "Astra-Name/Logo und -Entwürfe abholen, gemeinsame Abstimmung, dann Bau von Platz 1.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -425,7 +425,7 @@
    "titel": "Entwürfe (5 Grundstile, 7 Bildschirme × 5 Varianten)",
    "repo_pfad": "Apps/Sammelklagen/entwuerfe/auswahl.html",
    "zweig": "claude/sammelklagen-leitbild",
-   "fassung": "1",
+   "fassung": "2",
    "datum": "2026-12-14"
   },
   {
