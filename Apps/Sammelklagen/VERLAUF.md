@@ -7,3 +7,4 @@
 | 14.12.2026 ~17:45 Wien | 2 | Wecker „Stündliche Runde …“; Auftrag 19:50 (internationaler Name) | Recherche 73 Bewertungen, Entwürfe 5 Grundstile × 7 Bildschirme, Aufbau-Variante, Stilregister; Namenswahl gestartet (Restituo), Astra-Aufträge gestellt |
 | 14.12.2026 ~18:20 Wien | 2 | Wecker „Stündliche Runde …“; Aufträge 19:40/20:20 | 3 App-Symbole (Claude); blinde Zweitbewertung bestätigt Platz 1 überall; Uhrzeiten früherer Einträge korrigiert |
 | 14.12.2026 ~22:30 Wien | 2 | Wecker (4 Runden nachgeholt nach Neustart); Aufträge 19:50 VOLLGAS, 22:00, 22:10, 23:40 | 19 Videos eingearbeitet, Soll P11–P15, Entwürfe Runde 2; Astra-Antworten (Name, Entwürfe) noch ausstehend |
+| 14.12.2026 ~23:40 Wien | 2 | Wecker; Aufträge 23:15/23:25 (Design-Standard) | Name Restitu (Einigung mit Astra), Design v2 nach Standard (Empfehlung „Rückweg“), Übergabe an Teil 2 |

@@ -1,42 +1,37 @@
-# Übergabe Sammelklagen („Mitklage“, Projekt-id sammelklagen)
+# Übergabe Restitu (früher „Mitklage“; Projekt-id sammelklagen)
 
-Stand 14.12.2026 ca. 17:45 Wien · **Konto 2 übernimmt** (Lastverteilung 18:05) · Chat „1 App-Programmierung › Sammelklagen“ · Zweig `claude/sammelklagen-leitbild`
-Wecker „Wecker › Sammelklagen (stündlich)“ (von der Steuerung angelegt; keinen eigenen anlegen). Konto 1: bei Wecker still enden (Konto 2 committet).
+Stand 14.12.2026 ca. 23:40 Wien · Konto 2 · Chat „1 App-Programmierung › Sammelklagen“ → Nachfolger „1 App-Programmierung › Sammelklagen (Teil 2)“
+Zweig `claude/sammelklagen-leitbild` (von hebc7k). Ordner bleibt `Apps/Sammelklagen` (für den Bau: `Apps/Restitu` anlegen).
+Wecker „Wecker › Sammelklagen (stündlich)“ (trig_01Dgvnmx5dXmgU1hBegHZKfp) zeigt auf den Nachfolger. Verboten: send_message, send_later, ArtifactData, Workflow.
 
 ## Erledigt
-- Konto 1 (17:10): Leitbild (Bedienung Catch, Umsatz Settlemate, Verbandsklagen DE), Soll Entwurf 1 – Aufgaben 1–4, 7–9.
-- Konto 2 (17:15): Leitbild ergänzt (Settlemate-Klagen, Flugärger/Flightright), Soll Abschnitt 14 (Fahrgastrechte-Modul, Länder-Katalog, Menü, V5–V7, Hürden).
+- Leitbild (Konto 1: Catch/Settlemate, Verbandsklagen DE; Konto 2: Settlemate-Klagen, Flugärger/Flightright) – `LEITBILD.md` §1–7 (inkl. 19 Videos).
+- Recherche-Mindestumfang Internet: `RECHERCHE.md` (73 Bewertungen, 61 Quellen, Funktionsliste mit Vergleich). Videos: 19 (docs/leitbild/videos/Mitklage/ auf cznay1).
+- Soll `SOLL.md` §1–17: Verbandsklagen + Modul Fahrgastrechte (Flug/Bahn, Berechnung auf dem Gerät), P11–P15 nach Videos, Marke und Gestaltung, Design-Standard.
+- Aufbau-Variante in docs/VARIANTEN.md (cznay1).
+- Name **Restitu** (Einigung Claude + Astra) – `marke/NAME.md`, Astra-Antwort und -Logos in `marke/astra/`.
+- Entwürfe: Runde 1/2 im alten Stil „Eingangsstempel“ (`entwuerfe/`, bleibt erhalten, gilt nicht mehr: DESIGN_STANDARD 23:25);
+  **v2 nach Projektstandard** `entwuerfe/v2/` (auswahl-v2.html, bilder/, bewertung.md, Logos): 4 Grundstile – Empfehlung „Rückweg“ Schwarz #15171C
+  auf #F6F7F9, SF Pro, Radius 22; Markenzeichen „Fristfaden“ und „Rückhol-Bogen“; Platz 1 = V2 auf allen 7 Bildschirmen (87–94); Logo `v2/logo-restitu.svg`.
+  Stilregister-Zeile „Rückweg“ eingetragen (cznay1).
 
-- Konto 2 (17:45): Aufbau-Variante in docs/VARIANTEN.md; RECHERCHE.md (73 Bewertungen, 61 Quellen, Funktionsliste mit Vergleich);
-  entwuerfe/ (5 Grundstile, Empfehlung „Eingangsstempel“ Oswald/PT Sans/Anonymous Pro; 7×5 Varianten; bewertung.md: Platz 1 = Variante 2 je Bildschirm);
-  Stilregister eingetragen. Marke: „Mitklage“ fällt nach 19:50 durch (deutsch) → marke/namen-claude.md (Platz 1 Restituo).
-- Astra in der Warteschlange (koordination docs/qualitaet/gegenlesen/anfrage.txt): frage-design-sammelklagen-entwurf-1, frage-name-sammelklagen-1.
-  Antworten erscheinen als docs/qualitaet/gegenlesen/frage-design-sammelklagen-entwurf-1.md bzw. frage-name-sammelklagen-1.md auf cznay1.
+## Offen bei Astra (docs/qualitaet/gegenlesen/anfrage.txt auf cznay1)
+- `frage-design-sammelklagen-entwurf-1` (Auftrag auf Standard + Restitu umgestellt) – Antwort erscheint als docs/qualitaet/gegenlesen/frage-design-sammelklagen-entwurf-1.md.
 
-- Blinde Zweitbewertung (entwuerfe/bewertung-blind.md): gleicher Platz 1 (Variante 2) auf allen 7 Bildschirmen (86,5–88,5), Grundstil „Eingangsstempel“ Platz 1 (88);
-  Grundstil 4 „Hängeregister“ fällt in der KI-Look-Prüfung durch. Hinweise für Runde 2: Stempel nur noch auf Fristen und Prüfen (sonst Masche),
-  „Geprüft 10.12.“ auf „Ich“ umformulieren (kein fremdes Prüfsiegel), Bezahlseite eigenständiger gestalten.
-
-- Konto 2 (~22:30 Wien): 19 Videos ins LEITBILD §7, SOLL §16 (P11–P15); Entwürfe Runde 2 (Platz-1-Varianten 2–7 nachgebessert: Prüfen ohne Foto,
-  Vertrauensanker, Stempel nur auf 1–2, Beleg-Kennzeichen, Bezahlseite als Gebührenzettel); alte Bilder in entwuerfe/bilder/runde1/.
-
-## Nächste Schritte
-1. Videos (≥ 15) über den Video-Chat; Astra liest die Funktionsliste gegen.
-2. Zweiter blinder Prüfer (Claude-Unter-Agent ohne Vorwissen): KI-Look und Platz 1 je Bildschirm.
-3. Name mit Astra abstimmen → Markenidee → Logo → Grundstile anpassen.
-4. Entwürfe: STILREGISTER lesen; 5 eigene Grundstile; je Bildschirm Marktführer-Nachzeichnung (Catch) + 4 eigene; Astra-Entwürfe (≥ 2/Bildschirm, ≥ 1 Grundstil);
-   Abstimmung bis 3 Runden; Platz 1 sofort bauen. Bildschirme: Fristen (Start), Prüfen (Kamera + Ergebnis), Verfahren-Katalog, Fall-Detail mit Anmeldung/Anschreiben,
-   Meine Akten/Rückhol-Konto, Bezahlseite, Profil (Sprache, Land).
-4. Bau: Apps/Mitklage (XcodeGen, Recipe, L10n 8 Sprachen mit Sprachauswahl), Regeln VO 261/2004, 2021/782, 181/2011 mit Tests, Katalog-JSON, Proxy-Rezept `mitklage`.
-5. Prüflauf, TestFlight.
+## Nächste Schritte (Teil 2)
+1. Blindtest v2 nach DESIGN_STANDARD §4: Claude-Unter-Agent ohne Vorwissen (a leicht/modern wie Cal AI? b menschliches Studio oder KI-Standard? c ähnelt einer anderen App?)
+   + Astra (neue Zeile `frage-prio-design-sammelklagen-blind-1` mit den v2-Bildern). Astras eigene Entwürfe dazunehmen, bis 3 Runden, Platz 1 übernehmen.
+2. Entwurfs-Frage zum Ansehen: koordination/projektseite/fragen/sammelklagen-entwuerfe-v2.json (vorab freigegeben, status erledigt, Bilder `bild_repo`).
+3. Bau `Apps/Restitu` nach Paketlotse-/Restlos-Muster: XcodeGen, Recipe, L10n 8 Sprachen + Sprachumschalter, Regeln VO 261/2004, 2021/782, 181/2011 mit Tests,
+   Verfahren-Katalog JSON, Proxy-Rezept `restitu`, App in die aktive-Apps-Liste; Prüflauf, TestFlight.
+4. Videos weiter auf 45/75 (Video-Chat), neue Ergebnisse gegen Entwürfe prüfen (SOLL.md 23:40).
 
 ## Meilensteine (Schätzung)
 | Meilenstein | Datum | Schätzung |
 | --- | --- | --- |
-| Leitbild + Soll | 14.12.2026 | nein (erledigt) |
-| Recherche Mindestumfang | 16.12.2026 | ja |
-| Entwürfe + Abstimmung mit Astra, Platz 1 | 18.12.2026 | ja |
+| Leitbild + Soll + Recherche | 14.12.2026 | nein (erledigt) |
+| Design v2 + Abstimmung mit Astra, Platz 1 | 17.12.2026 | ja |
 | Erste Testversion (TestFlight) | 23.12.2026 | ja |
-| Rechtsprüfung (RDG, Haftung, US-Fassung) durch Inhaber veranlasst | 15.01.2027 | ja |
+| Rechtsprüfung (RDG, Haftung, US-Fassung), Markenprüfung Restitu | 15.01.2027 | ja |
 | Einreichen bei Apple (nach Hürden und Ja) | 01.02.2027 | ja |
 | Veröffentlichung im App Store | 15.02.2027 | ja |
