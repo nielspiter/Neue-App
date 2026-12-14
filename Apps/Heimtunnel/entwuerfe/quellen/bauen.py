@@ -47,14 +47,14 @@ json.dump(BLIND, open(os.path.join(HERE, "blind.json"), "w"))
 # ---------------------------------------------------------------- Entwurfs-Frage (Format koordination/projektseite/LIESMICH.md)
 frage = dict(
     id="vpn-entwuerfe", projekt="vpn", art="auswahl",
-    frage="Heimtunnel: Grundstil und Aufbau je Bildschirm (Entwürfe 1)",
+    frage="Heimtunnel: Grundstil und Aufbau je Bildschirm (Entwürfe 2)",
     warum="Nach Ihren Vorgaben vom 14.12. (15:40–18:35): 5 eigene Grundstile, je Bildschirm „So macht es der Marktführer (NordVPN)“ + 4 eigene Varianten. "
           "Platz 1 nach Bewertung A–F, Abstand und KI-Look-Prüfung; Astra-Abstimmung (eigene Entwürfe + blinde Bewertung) läuft. "
           "Gilt nach der Abstimmung als vorab freigegeben – nur zum Ansehen, Wechsel jederzeit möglich.",
     stile=stile,
     bildschirme=[dict(titel=s["titel"], varianten=[{k: v[k] for k in v if k != "html"} | {"html": v["html"]} for v in s["varianten"]]) for s in screens],
-    optionen=["Empfehlung übernehmen (Liniennetz, jeweils Variante 2)", "Anderen Stil/andere Variante (bitte im Kommentar nennen)"],
-    empfehlung="Empfehlung übernehmen (Liniennetz, jeweils Variante 2)",
+    optionen=["Empfehlung übernehmen (Statuslampen, jeweils Variante 2)", "Anderen Stil/andere Variante (bitte im Kommentar nennen)"],
+    empfehlung="Empfehlung übernehmen (Statuslampen, jeweils Variante 2)",
     bewertung=BD.FRAGE_BEWERTUNG,
     abstand=BD.FRAGE_ABSTAND,
     einigung=BD.EINIGUNG,
@@ -88,9 +88,9 @@ for s in screens:
 page = """<!doctype html><html lang=de><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Heimtunnel Entwürfe</title>%s
 <style>
-:root{--pbg:#f4f4f6;--pin:#17151b;--pmu:#5d5a66;--pli:#d9d6de;--pac:#7A2E9E;--pmf:#5a5a5a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--pbg:#141317;--pin:#eeeaf2;--pmu:#a9a4b3;--pli:#35323b;--pac:#c99be0;--pmf:#bdbdbd}}
-:root[data-theme=dark]{--pbg:#141317;--pin:#eeeaf2;--pmu:#a9a4b3;--pli:#35323b;--pac:#c99be0;--pmf:#bdbdbd}
+:root{--pbg:#f4f4f6;--pin:#17151b;--pmu:#5d5a66;--pli:#d9d6de;--pac:#1E7A3E;--pmf:#5a5a5a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--pbg:#141317;--pin:#eeeaf2;--pmu:#a9a4b3;--pli:#35323b;--pac:#6fd093;--pmf:#bdbdbd}}
+:root[data-theme=dark]{--pbg:#141317;--pin:#eeeaf2;--pmu:#a9a4b3;--pli:#35323b;--pac:#6fd093;--pmf:#bdbdbd}
 *{box-sizing:border-box}body{margin:0;background:var(--pbg);color:var(--pin);font:16px/1.5 system-ui,-apple-system,sans-serif;overflow-x:clip}
 main{max-width:1500px;margin:0 auto;padding:24px 16px 60px}h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 10px}
 .lead{max-width:80ch;color:var(--pmu);margin:0 0 8px}.lead b{color:var(--pin)}

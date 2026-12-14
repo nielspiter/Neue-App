@@ -1,4 +1,5 @@
-# Punkte je Variante (Bewerter 1 = App-Chat Claude, 14.12.2026). Bewerter 2 (Unter-Agent ohne Vorwissen) und Astra: ausstehend.
+# Punkte je Variante (Bewerter 1 = App-Chat Claude, Bewerter 2 = Unter-Agent ohne Vorwissen, 14.12.2026; bewertet Fassung 1). Astra: ausstehend.
+# Fassung 2 (Platz-1-Varianten überarbeitet nach den Einwänden des Zweitprüfers) ist noch nicht neu bewertet.
 G = dict(A=.25, B=.20, C=.15, D=.10, E=.20, F=.10)
 ROH = {
     "Start":      {1: "545214", 2: "554454", 3: "544344", 4: "444343", 5: "445353"},
@@ -40,20 +41,23 @@ for k, s in AB.items():
                   2: {c: ("anders" if x == "a" else "gleich") for c, x in zip("abcdef", s)}}
 
 STIL_GEGENPROBE = {
-    "Liniennetz": "Selbstprüfung: wirkt gestaltet (Agentur), keiner App im Register ähnlich; Zweitprüfer und Astra ausstehend.",
-    "Statuslampen": "Selbstprüfung: eigenständig, aber ruhig-grau, Gefahr „Technik-Standard“; Zweitprüfer ausstehend.",
-    "Zimmerkarte": "Selbstprüfung: eigenständig; Dunkel + Koralle nahe an „App-Standard dunkel“, Zweitprüfer ausstehend.",
-    "Abfahrtstafel": "Selbstprüfung: sehr eigen, Punktmatrix-Titel bei großer Schrift/8 Sprachen schwerer lesbar; Zweitprüfer ausstehend.",
-    "Patchfeld": "Selbstprüfung: eigenständig, Pink nahe an Kartenwert/Fundwert-Pink (andere Schrift, erlaubt); Zweitprüfer ausstehend.",
+    "Statuslampen": "Gegenprobe Zweitprüfer (blind): wie von einer Design-Agentur, Rang 1 von 5 („zurückhaltend, druckartig, Rot trägt allein die Warnung“). Keiner App im Register ähnlich.",
+    "Schaltplan": "Neu (ersetzt Liniennetz, das blind als KI-Standard galt: Lila auf Weiß + Dachzeilen); noch nicht gegengeprüft.",
+    "Zimmerkarte": "Nachgebessert (Fassung 1 dunkel + Koralle blind als KI-Standard eingestuft, Rang 4); jetzt kräftige Kartenfarbe als Fläche; noch nicht gegengeprüft.",
+    "Abfahrtstafel": "Gegenprobe Zweitprüfer: Agentur (mutig), Rang 3; Punktmatrix schwer lesbar und heikel für 8 Sprachen.",
+    "Patchfeld": "Gegenprobe Zweitprüfer: Agentur, Rang 2; Magenta-Knopf neben Rot-Warnung trennen (Warnrot jetzt #C8401A).",
 }
-FRAGE_BEWERTUNG = {"quelle": "Apps/Heimtunnel/entwuerfe/bewertung.md",
-                   "bewerter": "Claude (App-Chat); Zweitprüfer ohne Vorwissen und Astra ausstehend",
-                   "platz1": {k: WERTE[k][2]["mittel"] for k in WERTE}}
+STIL_PUNKTE = {  # A–F für den Grundstil (Start-Empfehlung in 5 Stilen), Mittel beider Bewerter nach Stil-Rang
+    "Statuslampen": 4.45, "Patchfeld": 4.25, "Abfahrtstafel": 3.95, "Zimmerkarte": 3.60, "Schaltplan": None}
+FRAGE_BEWERTUNG = {"quelle": "Apps/Heimtunnel/entwuerfe/bewertung.md (+ bewertung-zweiter.md)",
+                   "bewerter": "Claude (App-Chat) + Unter-Agent ohne Vorwissen; Astra ausstehend",
+                   "platz1": {k: {"claude": WERTE[k][2]["claude"], "zweit": WERTE[k][2]["zweit"], "mittel": WERTE[k][2]["mittel"]} for k in WERTE}}
 FRAGE_ABSTAND = {"sichtbar": "6/6 anders (Farbwelt, Schrift, Formen, Symbole, Startanordnung, Wortwahl)",
                  "aufbau": "Start 6/6, WLAN 5/6, Zuhause 6/6, Einrichten 5/6, Tagebuch 6/6, Profil 5/6, Bezahlen 4/6 anders",
-                 "graustufen": "klar andere App (Selbstprüfung; Zweitprüfer/Astra ausstehend)",
-                 "markenzeichen": ["Strecke iPhone · WLAN · Zuhause als Linie mit Halten (gestrichelt = ungeschützt)",
-                                   "WLAN-Zeugnis in drei Sätzen über dem Hauptknopf",
-                                   "Menüleiste als Linie mit vier Haltestellen"]}
-EINIGUNG = "ausstehend (Astra Runde 1: eigene Entwürfe + blinde Bewertung)"
+                 "graustufen": "klar andere App in allen 7 Paaren (Zweitprüfer, blind)",
+                 "ki_look": "Fassung 1: Stil Liniennetz und gemeinsames Editorial-Gerüst als KI-Standard eingestuft → Grundstil gewechselt (Statuslampen), Gerüst je Bildschirm aufgebrochen (Fassung 2)",
+                 "markenzeichen": ["Strecke iPhone · WLAN · Zuhause als Anzeige-Feld mit Leuchten (gestrichelt = ungeschützt)",
+                                   "WLAN-Zeugnis als drei Prüf-Leuchten in Worten mit „gemessen/vermutet“",
+                                   "Wippschalter „aus | Nach Hause tunneln“"]}
+EINIGUNG = "ausstehend (Astra Runde 1: eigene Entwürfe + blinde Bewertung); Runde 0 Claude + Zweitprüfer einig: überall Variante 2"
 STATUS = "erledigt"

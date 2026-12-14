@@ -8,14 +8,16 @@ BASE = ("&{width:390px;height:844px;position:relative;overflow:hidden;background
         ".k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}"
         ".sb{height:44px;padding:15px 26px 0;font-size:14px;font-weight:700;display:flex;justify-content:space-between}")
 
-# Eigene Menüleiste: eine Linie mit vier Haltestellen
-OT = (".tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair)}"
-      ".tb i{position:absolute;left:58px;right:58px;top:23px;height:var(--stroke);border-radius:9px;background:var(--line)}"
-      ".tb div{display:flex;justify-content:space-between;padding:0 20px;position:relative}"
-      ".tb b{width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-top:50px;position:relative}"
-      ".tb b:before{content:'';position:absolute;top:16px;left:28px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}"
-      ".tb .on{color:var(--fg)}.tb .on:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac)}")
-OT_NAMES = ["Strecke", "Zuhause", "Tagebuch", "Ich"]
+# Eigene Menüleiste: eigene Linien-Symbole + klare Namen; aktiver Reiter mit Status-Leuchte darüber
+OT = (".tb{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);border-top:1px solid var(--hair);display:flex;padding:6px 6px 0}"
+      ".tb b{flex:1;text-align:center;font-size:11px;font-weight:600;color:var(--mute);position:relative}"
+      ".tb svg{display:block;margin:7px auto 2px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}"
+      ".tb .on{color:var(--fg);font-weight:800}.tb .on:before{content:'';position:absolute;top:0;left:50%;margin-left:-4px;width:8px;height:8px;border-radius:50%;background:var(--ok)}")
+OT_NAMES = ["Unterwegs", "Zuhause", "Tagebuch", "Ich"]
+OT_ICON = {"Unterwegs": '<circle cx=4 cy=18 r=2 /><circle cx=20 cy=6 r=2 /><path d="M6 18h5a3 3 0 0 0 3-3v-6a3 3 0 0 1 3-3h1"/>',
+           "Zuhause": '<path d="M3 11l9-7 9 7M6 9v11h12V9M12 14v3"/>',
+           "Tagebuch": '<rect x=5 y=3 width=14 height=18 rx=1 /><path d="M9 8h6M9 12h6M9 16h3"/>',
+           "Ich": '<circle cx=12 cy=8 r=3.5 /><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>'}
 
 # Menüleiste wie beim Marktführer: Symbol-Kästchen + Name, vier Reiter
 FT = (".ft{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--hair);display:flex;padding-top:10px}"
@@ -46,7 +48,7 @@ def page(X, css, body, tab=None, mf=False):
         if mf:
             t = "<nav class=ft>" + "".join("<b%s>%s</b>" % (" class=on" if n == tab else "", n) for n in FT_NAMES) + "</nav>"
         else:
-            t = "<nav class=tb><i></i><div>" + "".join("<b%s>%s</b>" % (" class=on" if n == tab else "", n) for n in OT_NAMES) + "</div></nav>"
+            t = "<nav class=tb>" + "".join("<b%s><svg viewBox='0 0 24 24'>%s</svg>%s</b>" % (" class=on" if n == tab else "", OT_ICON[n], n) for n in OT_NAMES) + "</nav>"
     sb = "<div class=sb><span>9:41</span><span>●●●&nbsp;▮</span></div>"
     return '<div class="%s"><style>%s</style>%s%s%s</div>' % (X, scope(BASE + css, X), sb, body, t)
 
@@ -61,6 +63,7 @@ GO = (".go{position:absolute;left:16px;right:16px;bottom:100px;height:64px;backg
 
 
 def go(t, s=""):
+    s = s.replace("→", "").replace("1 Tipp", "").replace("2 Tipps", "").strip()
     return "<div class=go><span>%s</span><small>%s</small></div>" % (t, s)
 
 
@@ -127,11 +130,11 @@ S["Start"] = [
       '<div class=zg><div class=k><span>WLAN-Zeugnis</span><span class=m>alle Punkte ›</span></div>'
       '<div class=zr><b>Verschlüsselt?</b><span><em class=w>Nein.</em> Andere im Café können mitlesen.</span></div>'
       '<div class=zr><b>Anmeldeseite?</b><span><em>Keine.</em> Der Tunnel kann sofort starten.</span></div>'
-      '<div class=zr><b>Zuhause erreichbar?</b><span><em>Ja,</em> Ihre FRITZ!Box antwortet in 32 ms.</span></div></div>'
+      '<div class=zr><b>Zuhause erreichbar?</b><span><em>Ja,</em> Adresse Ihrer FRITZ!Box gefunden.</span></div></div>'
       '<p class=au><b>Auto-Schutz an:</b> In fremden WLANs startet der Tunnel künftig von selbst.</p>'
       '<div class=zl><span>Ziel: <b>FRITZ!Box 7590 · Wien 7.</b></span><span>ändern</span></div>'
       + go("Nach Hause tunneln", "1 Tipp →"),
-      tab="Strecke"),
+      tab="Unterwegs"),
 
     V("Abfahrtstafel der Zuhause",
       "Statt eines Schnell-Knopfs stehen alle Zuhause wie Abfahrten untereinander, jede Zeile startet den Tunnel; das WLAN-Zeugnis steht als Laufzeile oben.",
@@ -144,12 +147,12 @@ S["Start"] = [
       ".br s{text-decoration:none;text-align:center;font-size:12px;color:var(--warn);font-weight:700}"
       ".au{position:absolute;left:16px;right:16px;bottom:104px;font-size:14px;border-top:2px solid var(--line);padding-top:10px}",
       '<div class=wl><b>Café am Naschmarkt · offen</b><p>kein Kennwort · keine Anmeldeseite · Zuhause erreichbar</p></div>'
-      '<div class=bd><div class=bh><span>Ziel</span><span>Antwort</span><span></span></div>'
-      '<div class=br><div><b class=h>Zuhause Wien 7.</b><small>FRITZ!Box 7590 · WireGuard</small></div><span class=mo>32 ms</span><u>Los</u></div>'
-      '<div class=br><div><b class=h>Ferienwohnung Grado</b><small>FRITZ!Box 6660 · IPSec</small></div><span class=mo>61 ms</span><u>Los</u></div>'
+      '<div class=bd><div class=bh><span>Ziel</span><span>Zustand</span><span></span></div>'
+      '<div class=br><div><b class=h>Zuhause Wien 7.</b><small>FRITZ!Box 7590 · WireGuard</small></div><span>bereit</span><u>Los</u></div>'
+      '<div class=br><div><b class=h>Ferienwohnung Grado</b><small>FRITZ!Box 6660 · IPSec</small></div><span>bereit</span><u>Los</u></div>'
       '<div class=br><div><b class=h>Büro Neubaugasse</b><small>Raspberry Pi · WireGuard</small></div><span class="mo m">–</span><s>nicht<br>erreichbar</s></div></div>'
       '<div class=au><b>Auto-Schutz an.</b> <span class=m>In fremden WLANs startet der Tunnel zu „Wien 7.“ von selbst.</span></div>',
-      tab="Strecke"),
+      tab="Unterwegs"),
 
     V("Ein Satz und Wisch-Schieber",
       "Statt Knopf in der Mitte: der Zustand als großer Satz, die Strecke klein darüber und ein breiter Schieber unten, der den Tunnel mit einer Wischbewegung startet.",
@@ -163,8 +166,8 @@ S["Start"] = [
       '<div class=big>Offenes WLAN.<br>Ihr Verkehr geht <em>ungeschützt</em> durchs Café.</div>'
       '<div class=zz><span><i class=w>nein</i>Kennwort / Verschlüsselung</span><span><i>keine</i>Anmeldeseite</span><span><i class=a>ja</i>FRITZ!Box Wien 7. erreichbar</span></div>'
       '<div class=dst>Ziel: Zuhause Wien 7. · WireGuard</div>'
-      '<div class=sl><i>→</i><b>Nach Hause wischen</b></div>',
-      tab="Strecke"),
+      '<div class=sl><i>»</i><b>Nach Hause wischen</b></div>',
+      tab="Unterwegs"),
 
     V("Senkrechter Linienplan",
       "Statt Karte und Blatt verläuft die Strecke von oben nach unten wie ein Linienplan: jede Haltestelle trägt ihren Prüfsatz, der Knopf schließt die Linie unten ab.",
@@ -180,7 +183,7 @@ S["Start"] = [
       '<div class=s><div class="k m">Tunnel aus</div><b class=h>Internet</b><p class=m>MyFRITZ!-Adresse gefunden</p></div>'
       '<div class="s z" style="height:60px"><div class="k a">Ziel</div><b class=h>Zuhause Wien 7.</b></div></div>'
       + go("Anmelden und tunneln", "2 Tipps →"),
-      tab="Strecke"),
+      tab="Unterwegs"),
 ]
 
 # =========================================================================== WLAN-PRÜFUNG
@@ -211,11 +214,11 @@ S["WLAN"] = [
       '<div class=ls>'
       '<div class=r><i class=x></i><div><div class=k>Verschlüsselung</div><b>Keine.</b><p>Das WLAN hat kein Kennwort. Jeder in Reichweite kann unverschlüsselten Verkehr sehen.</p></div></div>'
       '<div class=r><i></i><div><div class=k>Anmeldeseite</div><b>Keine gefunden.</b><p>Der Tunnel kann sofort starten.</p></div></div>'
-      '<div class=r><i></i><div><div class=k>Zuhause</div><b>Erreichbar.</b><p>FRITZ!Box 7590 antwortet über MyFRITZ! in 32 ms.</p></div></div>'
+      '<div class=r><i></i><div><div class=k>Zuhause</div><b>Erreichbar.</b><p>MyFRITZ!-Adresse gefunden (Name auflösbar).</p></div></div>'
       '<div class=r><i class=n></i><div><div class=k>Schon einmal hier?</div><b>3× seit November.</b><p>Zuletzt am 9. Dezember, jedes Mal geschützt.</p></div></div></div>'
       '<div class=vt><b>Als vertraut merken?</b><span>nur für eigene WLANs</span></div>'
       + go("Nach Hause tunneln", "Wien 7. →"),
-      tab="Strecke"),
+      tab="Unterwegs"),
 
     V("Dreiteiliger Ampelstreifen",
       "Statt Schutzkarte ein waagrechter Streifen unsicher · mit Tunnel gut · sicher mit Zeiger, darunter die Gründe als kurze Liste.",
@@ -229,9 +232,9 @@ S["WLAN"] = [
       '<div class=hd><div class="k m">Jetzt verbunden mit</div><b>Café am Naschmarkt</b></div>'
       '<div class=am><i></i><i></i><i></i></div><div class=al><b>unsicher</b><span>mit Tunnel gut</span><span>sicher</span></div>'
       '<div class=wd>Unsicher.</div>'
-      '<div class=gd><p><b>Kennwort</b>keines – offen für alle</p><p><b>Anmeldung</b>nicht nötig</p><p><b>Zuhause</b>erreichbar (32 ms)</p><p><b>Empfehlung</b>Tunnel einschalten</p></div>'
+      '<div class=gd><p><b>Kennwort</b>keines – offen für alle</p><p><b>Anmeldung</b>nicht nötig</p><p><b>Zuhause</b>Adresse gefunden</p><p><b>Empfehlung</b>Tunnel einschalten</p></div>'
       + go("Tunnel einschalten", "→"),
-      tab="Strecke"),
+      tab="Unterwegs"),
 
     V("Gegenüberstellung: hier und zu Hause",
       "Statt Kacheln eine Tabelle mit zwei Spalten: das fremde WLAN neben dem eigenen Zuhause-WLAN, damit der Unterschied ohne Fachwort sichtbar wird.",
@@ -246,7 +249,7 @@ S["WLAN"] = [
       '<span class=l>Anmeldeseite</span><span>keine</span><span>–</span>'
       '<span class=l>Tunnel nötig?</span><span class=x>ja</span><span>nein, vertraut</span></div>'
       + go("Nach Hause tunneln", "→"),
-      tab="Strecke"),
+      tab="Unterwegs"),
 
     V("Sonderfall Hotel-Anmeldeseite",
       "Eigener Ablauf für WLANs mit Anmeldeseite: nummerierte Schritte statt Schalter, damit der Tunnel nicht vor der Anmeldung hängen bleibt.",
@@ -259,7 +262,7 @@ S["WLAN"] = [
       '<div><span><b>Zurück zu Heimtunnel</b><span>Wir prüfen das WLAN neu</span></span></div>'
       '<div><span><b>Tunnel startet von selbst</b><span>Ziel: Zuhause Wien 7.</span></span></div></div>'
       + go("Anmeldeseite öffnen", "Schritt 1 →"),
-      tab="Strecke"),
+      tab="Unterwegs"),
 ]
 
 # =========================================================================== MEINE ZUHAUSE
@@ -276,7 +279,7 @@ S["Zuhause"] = [
       tab="Start", mf=True),
 
     V("Liniennetz der Zuhause",
-      "Statt einer alphabetischen Länderliste ein kleiner Linienplan: vom iPhone zweigt zu jedem eigenen Zuhause eine Linie ab, mit Router, Antwortzeit und was im Heimnetz erreichbar ist.",
+      "Statt einer alphabetischen Länderliste ein kleiner Linienplan: vom iPhone zweigt zu jedem eigenen Zuhause eine Linie ab, mit Router, Zustand und was im Heimnetz erreichbar ist.",
       "empfehlung", "s3v2",
       ".hd{padding:8px 22px 0;display:flex;justify-content:space-between;align-items:flex-end}.hd h1{font:800 32px/1 var(--font-head)}.hd span{font-size:13px;color:var(--mute)}"
       ".net{position:relative;margin:22px 22px 0 22px;padding-left:44px}.net:before{content:'';position:absolute;left:12px;top:8px;bottom:58px;width:var(--stroke);border-radius:6px;background:var(--line)}"
@@ -295,15 +298,15 @@ S["Zuhause"] = [
       tab="Zuhause"),
 
     V("Fahrplan-Tabelle",
-      "Statt Liste mit Flaggen eine dichte Tabelle wie ein Fahrplan: Name, Weg, Antwortzeit, letzte Nutzung je Zeile, Standard oben.",
+      "Statt Liste mit Flaggen eine dichte Tabelle wie ein Fahrplan: Name, Weg, Zustand, letzte Nutzung je Zeile, Standard oben.",
       "", "s3v3",
       ".t{padding:10px 18px 0;font:800 30px var(--font-head)}"
       ".tb3{margin:18px 18px 0;font-size:14px}.tb3 div{display:grid;grid-template-columns:1fr 64px 76px;padding:13px 0;border-bottom:1px solid var(--hair);align-items:baseline}"
       ".tb3 .hh{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--line);padding:6px 0}"
       ".tb3 b{font-size:16px}.tb3 small{display:block;color:var(--mute);font-size:12px}.ad{margin:22px 18px 0;border:2px dashed var(--hair);border-radius:var(--radius);padding:16px;text-align:center;font-weight:700}",
-      '<div class=t>Zuhause</div><div class=tb3><div class=hh><span>Ziel</span><span>Antwort</span><span>zuletzt</span></div>'
-      '<div><span><b>Wien 7. ★</b><small>FRITZ!Box 7590 · WireGuard</small></span><span class=mo>32 ms</span><span>heute 08:12</span></div>'
-      '<div><span><b>Grado</b><small>FRITZ!Box 6660 · IPSec</small></span><span class=mo>61 ms</span><span>2. Aug.</span></div>'
+      '<div class=t>Zuhause</div><div class=tb3><div class=hh><span>Ziel</span><span>Zustand</span><span>zuletzt</span></div>'
+      '<div><span><b>Wien 7. ★</b><small>FRITZ!Box 7590 · WireGuard</small></span><span>bereit</span><span>heute 08:12</span></div>'
+      '<div><span><b>Grado</b><small>FRITZ!Box 6660 · IPSec</small></span><span>bereit</span><span>2. Aug.</span></div>'
       '<div><span><b>Büro</b><small>Raspberry Pi · WireGuard</small></span><span class="mo w">aus</span><span>Fr 17:40</span></div></div>'
       '<div class=ad>+ Neues Zuhause</div>',
       tab="Zuhause"),
@@ -317,8 +320,8 @@ S["Zuhause"] = [
       ".ds b{font:800 24px/1.1 var(--font-head);display:block}.ds span{font-size:13px;color:var(--mute)}.ds em{display:block;font-style:normal;margin-top:8px;font-weight:700;color:var(--ac)}"
       ".ds.o{border-style:dashed}.ds.o em{color:var(--warn)}",
       '<div class=t>Meine Türen</div>'
-      '<div class=ds><b>Wien 7., Kaiserstraße</b><span>FRITZ!Box 7590 · WireGuard</span><em>bereit · 32 ms</em></div>'
-      '<div class=ds><b>Grado, Ferienwohnung</b><span>FRITZ!Box 6660 Cable · IPSec</span><em>bereit · 61 ms</em></div>'
+      '<div class=ds><b>Wien 7., Kaiserstraße</b><span>FRITZ!Box 7590 · WireGuard</span><em>bereit</em></div>'
+      '<div class=ds><b>Grado, Ferienwohnung</b><span>FRITZ!Box 6660 Cable · IPSec</span><em>bereit</em></div>'
       '<div class="ds o"><b>Büro Neubaugasse</b><span>Raspberry Pi · WireGuard</span><em>nicht erreichbar</em></div>'
       '<div class="ds o" style="text-align:center;color:var(--mute)">+ neue Tür einrichten</div>',
       tab="Zuhause"),
@@ -332,7 +335,7 @@ S["Zuhause"] = [
       ".tg.big{width:130px;background:var(--ac);color:var(--on-ac);margin-top:-6px}.tg.off{transform:rotate(6deg);opacity:.75}"
       ".nt{margin:26px 22px 0;font-size:14px;color:var(--mute);border-top:1px solid var(--hair);padding-top:12px}",
       '<div class=t>Schlüsselbund</div><div class=ring></div>'
-      '<div class=tags><div class=tg style="transform:rotate(-6deg)"><b>Grado</b>FRITZ!Box 6660<br>61 ms</div><div class="tg big"><b>Wien 7.</b>FRITZ!Box 7590<br>32 ms · Standard</div><div class="tg off"><b>Büro</b>Raspberry Pi<br>aus</div></div>'
+      '<div class=tags><div class=tg style="transform:rotate(-6deg)"><b>Grado</b>FRITZ!Box 6660<br>bereit</div><div class="tg big"><b>Wien 7.</b>FRITZ!Box 7590<br>bereit · Standard</div><div class="tg off"><b>Büro</b>Raspberry Pi<br>aus</div></div>'
       '<div class=nt>Schlüssel antippen = verbinden. Lange drücken = bearbeiten. Neuer Schlüssel über „+“ oben.</div>',
       tab="Zuhause"),
 ]
@@ -440,8 +443,8 @@ S["Tagebuch"] = [
           ("So", '<u style="left:34%;width:4%"></u><u style="left:50%;width:7%"></u>')])
       + '<div class=ax><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div></div>'
       '<div class=ls><div class="k m" style="padding-top:8px">Heute, Sonntag</div>'
-      '<div class=e><span class=mo>14:32–</span><div><b>Café am Naschmarkt</b><span>offen · Auto-Schutz an · 42 MB</span></div></div>'
-      '<div class=e><span class=mo>12:05–12:41</span><div><b>ÖBB Railjet</b><span>mit Anmeldeseite · geschützt · 184 MB</span></div></div>'
+      '<div class=e><span class=mo>14:32–</span><div><b>Café am Naschmarkt</b><span>offen · Auto-Schutz an · seit 26 Min.</span></div></div>'
+      '<div class=e><span class=mo>12:05–12:41</span><div><b>ÖBB Railjet</b><span>mit Anmeldeseite · geschützt · 36 Min.</span></div></div>'
       '<div class=e><span class=mo>08:00–11:50</span><div><b>Zuhause-Wien-5G</b><span>vertraut · kein Tunnel nötig</span></div></div></div>'
       '<div class=ft2><span>Nur auf diesem iPhone gespeichert</span><span>Als Tabelle teilen ›</span></div>',
       tab="Tagebuch"),
@@ -454,15 +457,15 @@ S["Tagebuch"] = [
       ".dy{margin:22px 22px 0;border-top:2px solid var(--line);padding-top:10px;font-size:14px}.dy p{padding:8px 0;border-bottom:1px solid var(--hair)}",
       '<div class=t>Dezember</div><div class=cal>' + "".join('<span class=w>%s</span>' % d for d in "MDMDFSS")
       + "".join('<span>%d<i class=%s></i></span>' % (n, ("o" if n in (4, 11) else ("n" if n % 6 == 0 else ""))) for n in range(1, 15))
-      + '</div><div class=dy><b>Sonntag, 14.</b><p>Café am Naschmarkt · geschützt · 42 MB</p><p>ÖBB Railjet · geschützt · 184 MB</p></div>',
+      + '</div><div class=dy><b>Sonntag, 14.</b><p>Café am Naschmarkt · geschützt · 26 Min.</p><p>ÖBB Railjet · geschützt · 36 Min.</p></div>',
       tab="Tagebuch"),
 
     V("Große Zahl, dann Liste",
-      "Eine große Zahl der geschützten Daten im Monat, darunter die letzten Orte als schlichte Liste mit Uhrzeit.",
+      "Eine große Zahl der geschützten Stunden im Monat, darunter die letzten Orte als schlichte Liste mit Uhrzeit.",
       "", "s5v4",
       ".k1{padding:14px 22px 0}.n{font:800 88px/0.9 var(--font-head);margin:8px 22px 0;color:var(--ac)}.n small{font-size:28px;color:var(--fg)}.u{margin:8px 22px 0;font-size:15px}"
       ".ls{margin:26px 22px 0;border-top:2px solid var(--line)}.ls p{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--hair);font-size:14px}.ls span{color:var(--mute)}",
-      '<div class="k1 k m">Dezember bisher</div><div class=n>3,4<small> GB</small></div><div class=u>über Ihre eigene Leitung geschützt, in 23 fremden WLANs.</div>'
+      '<div class="k1 k m">Dezember bisher</div><div class=n>41<small> Std.</small></div><div class=u>über Ihre eigene Leitung geschützt, in 23 fremden WLANs.</div>'
       '<div class=ls><p><b>Café am Naschmarkt</b><span>heute 14:32</span></p><p><b>ÖBB Railjet</b><span>heute 12:05</span></p><p><b>Hotel Kärntnerhof</b><span>Do 21:10</span></p><p><b>Flughafen Wien</b><span>Mo 06:40</span></p></div>',
       tab="Tagebuch"),
 
@@ -615,6 +618,192 @@ S["Bezahlen"] = [
       '<div class=ex><b>Beispiel von heute</b>14:32 Café am Naschmarkt: offenes WLAN erkannt, Tunnel nach Wien 7. gestartet, ohne Tipp.</div>'
       '<p class=al>Mit Plus außerdem: mehrere Zuhause, Tagebuch, Widget.</p><p class=pr><b>9,99 € einmal.</b> Kein Abo, kein Konto.</p>' + go("Auto-Schutz freischalten", "9,99 €")),
 ]
+
+
+# =========================================================================== ÜBERARBEITUNG 2 (Zweitbewerter 14.12.): Platz-1-Varianten neu
+# Jede Seite mit eigener Rangordnung (kein Dachzeile+Riesentitel+Haarlinie+Pfeilknopf-Gerüst), Statusleuchten, ehrliches Zeugnis.
+LED = (".led{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);vertical-align:-1px}"
+       ".led.r{background:var(--warn);border-color:var(--warn)}.led.g{background:var(--ok);border-color:var(--ok)}.led.y{background:var(--ac2);border-color:var(--ac2)}")
+# Wippschalter statt Pfeil-Knopf: links „aus“ (gedrückt), rechts Ziel
+WIP = (".wp{position:absolute;left:16px;right:16px;bottom:100px;height:72px;display:flex;border:2px solid var(--line);border-radius:var(--radius)}"
+       ".wp i{width:74px;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--mute);background:var(--card);border-right:2px solid var(--line)}"
+       ".wp b{flex:1;background:var(--ac);color:var(--on-ac);display:flex;flex-direction:column;justify-content:center;padding:0 18px;font:700 20px/1.15 var(--font-head)}"
+       ".wp b small{font:500 13px var(--font);opacity:.85}")
+
+
+def wip(t, sub, off="aus"):
+    return "<div class=wp><i>%s</i><b>%s<small>%s</small></b></div>" % (off, t, sub)
+
+
+def strecke2():
+    st = ('<svg width=326 height=86 style="display:block;overflow:visible">'
+          '<line x1=16 y1=26 x2=163 y2=26 style="stroke:var(--warn);stroke-width:var(--stroke);stroke-dasharray:3 9;stroke-linecap:round"/>'
+          '<line x1=163 y1=26 x2=310 y2=26 style="stroke:var(--hair);stroke-width:var(--stroke);stroke-linecap:round"/>'
+          '<rect x=4 y=14 width=24 height=24 rx=3 style="fill:var(--bg);stroke:var(--line);stroke-width:3"/>'
+          '<rect x=151 y=14 width=24 height=24 rx=3 style="fill:var(--bg);stroke:var(--line);stroke-width:3"/><circle cx=163 cy=26 r=5 style="fill:var(--warn)"/>'
+          '<rect x=298 y=14 width=24 height=24 rx=3 style="fill:var(--line);stroke:var(--line);stroke-width:3"/><circle cx=310 cy=26 r=5 style="fill:var(--ok)"/>'
+          '<text x=0 y=62 style="fill:var(--fg);font:700 13px var(--font)">iPhone</text>'
+          '<text x=163 y=62 text-anchor=middle style="fill:var(--fg);font:700 13px var(--font)">Café-WLAN</text>'
+          '<text x=326 y=62 text-anchor=end style="fill:var(--fg);font:700 13px var(--font)">Zuhause</text>'
+          '<text x=0 y=80 style="fill:var(--mute);font:12px var(--font)">Auto-Schutz an</text>'
+          '<text x=163 y=80 text-anchor=middle style="fill:var(--mute);font:12px var(--font)">offen</text>'
+          '<text x=326 y=80 text-anchor=end style="fill:var(--mute);font:12px var(--font)">FRITZ!Box Wien 7.</text>'
+          '<text x=90 y=10 text-anchor=middle style="fill:var(--warn);font:700 11px var(--font)">ungeschützt</text>'
+          '<text x=236 y=10 text-anchor=middle style="fill:var(--mute);font:600 11px var(--font)">Tunnel aus</text></svg>')
+    return st
+
+
+S["Start"][1] = V(
+    "Strecke als Gerätefront mit Prüf-Leuchten",
+    "Statt Knopf-Kreis und Länder-Blatt: oben die Strecke iPhone · WLAN · Zuhause als Anzeige-Feld, darunter drei Prüf-Leuchten in Worten mit Angabe, wie sicher die Aussage ist, unten ein Wippschalter „aus | Nach Hause tunneln“.",
+    "empfehlung", "s1v2",
+    ".pl{display:flex;justify-content:space-between;align-items:baseline;padding:6px 20px 0}.pl b{font:700 22px var(--font-head)}.pl span{font-size:13px;color:var(--mute)}"
+    ".fe{margin:12px 16px 0;background:var(--card);border:1px solid var(--hair);border-radius:var(--radius);padding:22px 16px 12px}"
+    ".sa{margin:14px 20px 0;font-size:17px;line-height:1.35}.sa .led{margin-right:8px}"
+    ".zg{margin:16px 20px 0}.zr{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:baseline;padding:9px 0;border-top:1px solid var(--hair);font-size:15px}"
+    ".zr small{font:11px var(--font-mono);color:var(--mute);border:1px solid var(--hair);border-radius:2px;padding:1px 4px}"
+    ".zl{position:absolute;left:20px;right:20px;bottom:182px;display:flex;justify-content:space-between;font-size:14px}.zl span{color:var(--mute)}" + LED + WIP,
+    '<div class=pl><b>Café am Naschmarkt</b><span>14:32</span></div>'
+    '<div class=fe>' + strecke2() + '</div>'
+    '<p class=sa><i class="led r"></i>Hier geht Ihr Verkehr gerade offen durchs Café.</p>'
+    '<div class=zg>'
+    '<div class=zr><i class="led r"></i><span>Offenes WLAN, kein Kennwort</span><small>von iOS</small></div>'
+    '<div class=zr><i class="led y"></i><span>Anmeldeseite: vermutlich keine</span><small>vermutet</small></div>'
+    '<div class=zr><i class="led g"></i><span>Zuhause gefunden: Wien 7.</span><small>Adresse ok</small></div></div>'
+    '<div class=zl><span>Ziel</span><b>FRITZ!Box 7590 · Wien 7.</b><span>ändern</span></div>'
+    + wip("Nach Hause tunneln", "Ziel: FRITZ!Box Wien 7."),
+    tab="Unterwegs")
+
+S["WLAN"][1] = V(
+    "Prüfprotokoll mit Sicherheit der Aussage",
+    "Statt Schalter-Karte und Zähl-Kacheln ein Protokoll: je Prüfpunkt Befund und ob er gemessen, vermutet oder nicht prüfbar ist; das Urteil steht als gerahmtes Feld direkt über dem Wippschalter.",
+    "empfehlung", "s2v2",
+    ".hd{padding:6px 20px 0}.hd b{font:700 26px/1.1 var(--font-head);display:block}.hd span{font-size:14px;color:var(--mute)}"
+    ".pt{margin:18px 16px 0;border:2px solid var(--line);border-radius:var(--radius)}"
+    ".ph2{display:grid;grid-template-columns:1fr 88px;padding:7px 12px;font-size:11px;font-weight:700;color:var(--mute);border-bottom:2px solid var(--line)}"
+    ".rw{display:grid;grid-template-columns:22px 1fr 88px;gap:4px;padding:10px 12px;border-bottom:1px solid var(--hair);font-size:14px;align-items:start}.rw:last-child{border-bottom:0}"
+    ".rw b{display:block;font-size:15px}.rw p{font-size:12px;color:var(--mute);margin-top:2px}.rw small{font:11px var(--font-mono);color:var(--mute);padding-top:3px}"
+    ".ur{position:absolute;left:16px;right:16px;bottom:186px;border:2px solid var(--warn);border-radius:var(--radius);padding:10px 14px;font-size:16px;font-weight:700;display:flex;gap:10px;align-items:center}"
+    ".vt{position:absolute;left:20px;right:20px;bottom:180px;font-size:13px;color:var(--mute);text-align:right;transform:translateY(-62px)}" + LED + WIP,
+    '<div class=hd><b>Café am Naschmarkt</b><span>2,4 GHz · geprüft um 14:32</span></div>'
+    '<div class=pt><div class=ph2><span>Prüfpunkt und Befund</span><span>Aussage</span></div>'
+    '<div class=rw><i class="led r"></i><div><b>Kein Kennwort</b><p>Offenes WLAN – unverschlüsselte Seiten kann jeder in Reichweite mitlesen.</p></div><small>gemessen (iOS)</small></div>'
+    '<div class=rw><i class="led y"></i><div><b>Keine Anmeldeseite gesehen</b><p>Manche Hotels zeigen sie erst später.</p></div><small>vermutet</small></div>'
+    '<div class=rw><i class="led g"></i><div><b>Zuhause gefunden</b><p>x7k2…myfritz.net lässt sich auflösen.</p></div><small>gemessen</small></div>'
+    '<div class=rw><i class=led></i><div><b>Ob jemand mitliest</b><p>Kann keine App feststellen.</p></div><small>nicht prüfbar</small></div>'
+    '<div class=rw><i class=led></i><div><b>3× hier seit November</b><p>Jedes Mal geschützt.</p></div><small>Tagebuch</small></div></div>'
+    '<div class=ur><i class="led r"></i>Urteil: nur mit Tunnel benutzen.</div>'
+    + wip("Nach Hause tunneln", "Ziel: FRITZ!Box Wien 7."),
+    tab="Unterwegs")
+
+S["Zuhause"][1] = V(
+    "Netzplan der Zuhause mit Verbinden je Ziel",
+    "Statt alphabetischer Länderliste ein kleiner Netzplan: vom iPhone zweigt zu jedem eigenen Zuhause eine Leitung ab, mit Leuchte, Router, was im Heimnetz erreichbar ist und eigenem „Verbinden“.",
+    "empfehlung", "s3v2",
+    ".hd{padding:6px 20px 0;display:flex;justify-content:space-between;align-items:baseline}.hd b{font:700 24px var(--font-head)}.hd span{font-size:13px;color:var(--mute)}"
+    ".net{position:relative;margin:18px 16px 0 20px;padding-left:40px}.net:before{content:'';position:absolute;left:10px;top:8px;bottom:62px;width:var(--stroke);background:var(--line)}"
+    ".o{font-size:13px;color:var(--mute);margin-bottom:8px;position:relative}.o:before{content:'';position:absolute;left:-38px;top:0;width:18px;height:18px;border-radius:3px;background:var(--line)}"
+    ".z{position:relative;padding:12px 0 14px;border-bottom:1px solid var(--hair)}.z:before{content:'';position:absolute;left:-30px;top:24px;width:26px;height:var(--stroke);background:var(--line)}"
+    ".z b{font:700 19px/1.15 var(--font-head);display:block;max-width:220px}.z .rt{font-size:13px;margin-top:3px;max-width:220px}.z p{font-size:13px;color:var(--mute);margin-top:4px;max-width:220px}"
+    ".z u{position:absolute;right:0;top:14px;text-decoration:none;border:2px solid var(--line);border-radius:var(--radius);padding:6px 10px;font-size:13px;font-weight:700}"
+    ".z .sd{font-size:10px;font-weight:700;border:1px solid var(--mute);border-radius:2px;padding:0 4px;margin-left:6px;vertical-align:3px;color:var(--mute)}"
+    ".nw{position:relative;margin-top:14px;font-weight:700}.nw:before{content:'';position:absolute;left:-30px;top:9px;width:26px;border-top:var(--stroke) dashed var(--hair)}" + LED,
+    '<div class=hd><b>Meine Zuhause</b><span>3 Ziele</span></div>'
+    '<div class=net><div class=o>Dieses iPhone</div>'
+    '<div class=z><b>Wien 7.<span class=sd>STANDARD</span></b><div class=rt><i class="led g"></i> bereit · FRITZ!Box 7590 · WireGuard</div><p>Im Heimnetz: NAS „Archiv“, Drucker im Flur, 2 Kameras</p><u>Verbinden</u></div>'
+    '<div class=z><b>Ferienwohnung Grado</b><div class=rt><i class="led g"></i> bereit · FRITZ!Box 6660 · IPSec</div><p>Im Heimnetz: Fernseher, Heizungsregler</p><u>Verbinden</u></div>'
+    '<div class=z><b>Büro Neubaugasse</b><div class=rt><i class="led r"></i> nicht erreichbar seit Samstag</div><p>Raspberry Pi · WireGuard. Strom oder Internet im Büro prüfen.</p><u>Prüfen</u></div>'
+    '<div class=nw>+ Zuhause hinzufügen</div></div>',
+    tab="Zuhause")
+
+S["Einrichten"][1] = V(
+    "Vier Leuchten wie an der Router-Front",
+    "Statt Konto und Willkommensbild: der Fortschritt als vier Leuchten in einer Reihe (wie an der Router-Front), darunter nur der aktuelle Schritt mit dem genauen FRITZ!Box-Menüweg und dem QR-Sucher.",
+    "empfehlung", "s4v2",
+    ".lr{display:flex;margin:8px 16px 0;border:2px solid var(--line);border-radius:var(--radius)}.lr div{flex:1;text-align:center;padding:10px 2px 8px;font-size:11px;font-weight:600;border-right:1px solid var(--hair)}"
+    ".lr div:last-child{border-right:0}.lr .led{display:block;margin:0 auto 6px}.lr .on{background:var(--card);font-weight:800}"
+    ".q{margin:20px 20px 0;font:700 23px/1.15 var(--font-head)}.q+p{margin:6px 20px 0;font-size:15px}"
+    ".mp{display:flex;flex-wrap:wrap;gap:6px;margin:14px 20px 0;font-size:14px;font-weight:700}.mp span{border:2px solid var(--line);border-radius:3px;padding:5px 8px;background:var(--card)}.mp i{font-style:normal;color:var(--mute);padding-top:6px}"
+    ".qr{margin:18px 20px 0;height:200px;border-radius:var(--radius);background:var(--fg);position:relative;color:var(--bg);font-size:13px;text-align:center;padding-top:88px}.qr i{position:absolute;width:30px;height:30px;border:0 solid var(--ac2)}"
+    ".alt{margin:12px 20px 0;font-size:14px}.alt b{text-decoration:underline}"
+    ".ky{position:absolute;left:16px;right:16px;bottom:40px;height:60px;border:2px solid var(--line);border-bottom-width:6px;border-radius:var(--radius);background:var(--ac);color:var(--on-ac);text-align:center;font:700 19px/52px var(--font-head)}" + LED,
+    '<div class=lr><div><i class="led g"></i>Box öffnen</div><div class=on><i class="led y"></i>Zugang anlegen</div><div><i class=led></i>QR scannen</div><div><i class=led></i>Probe</div></div>'
+    '<p class=q>Zugang für dieses iPhone in der FRITZ!Box anlegen</p><p>Am Computer im Heimnetz <b>fritz.box</b> öffnen und klicken:</p>'
+    '<div class=mp><span>Internet</span><i>›</i><span>Freigaben</span><i>›</i><span>VPN (WireGuard)</span><i>›</i><span>Verbindung hinzufügen</span><i>›</i><span>Einzelgerät</span></div>'
+    '<div class=qr><i style="left:14px;top:14px;border-width:4px 0 0 4px"></i><i style="right:14px;top:14px;border-width:4px 4px 0 0"></i><i style="left:14px;bottom:14px;border-width:0 0 4px 4px"></i><i style="right:14px;bottom:14px;border-width:0 4px 4px 0"></i>Kamera startet, sobald der Code am Computer steht</div>'
+    '<p class=alt>Kein QR-Code, älteres FRITZ!OS? <b>IPSec-Daten eintippen</b></p>'
+    '<div class=ky>Code steht da – scannen</div>')
+
+S["Tagebuch"][1] = V(
+    "Zählwerk und Wochenbänder",
+    "Statt Laufzeit-Uhr und Kurve: oben ein Zählwerk „11 von 12“ fremden WLANs geschützt, darunter je Wochentag ein 24-Stunden-Band und die Einträge von heute mit Dauer statt Datenmenge.",
+    "empfehlung", "s5v2",
+    ".zw{display:flex;align-items:flex-end;gap:14px;margin:8px 20px 0}.zw b{font:600 64px/0.9 var(--font-mono);letter-spacing:-.04em}.zw b em{font-style:normal;color:var(--mute)}.zw p{font-size:15px;padding-bottom:4px}"
+    ".wk{margin:20px 20px 0;border:1px solid var(--hair);border-radius:var(--radius);padding:10px 10px 6px}.d{display:grid;grid-template-columns:26px 1fr;align-items:center;height:21px;font-size:12px;font-weight:700;color:var(--mute)}"
+    ".d i{display:block;height:2px;background:var(--hair);position:relative}.d u,.d s{position:absolute;top:-3px;height:8px;border-radius:2px;background:var(--line)}"
+    ".d s{background:repeating-linear-gradient(90deg,var(--warn) 0 3px,transparent 3px 6px)}.ax{display:flex;justify-content:space-between;margin-left:26px;font-size:10px;color:var(--mute)}"
+    ".lg{margin:8px 20px 0;font-size:12px;color:var(--mute)}.lg i{display:inline-block;width:16px;height:6px;background:var(--line);margin:0 4px 1px 0}.lg s{display:inline-block;width:16px;height:6px;margin:0 4px 1px 10px;background:repeating-linear-gradient(90deg,var(--warn) 0 3px,transparent 3px 6px)}"
+    ".e{display:grid;grid-template-columns:70px 1fr;gap:8px;margin:0 20px;padding:9px 0;border-bottom:1px solid var(--hair);font-size:14px}.e:first-of-type{margin-top:14px;border-top:2px solid var(--line)}"
+    ".e span:first-child{font:13px var(--font-mono);padding-top:1px}.e small{display:block;font-size:12px;color:var(--mute)}"
+    ".ft2{position:absolute;left:20px;right:20px;bottom:98px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between}",
+    '<div class=zw><b>11<em>/12</em></b><p>fremde WLANs diese Woche<br>geschützt (8.–14. Dez.)</p></div>'
+    '<div class=wk>'
+    + "".join('<div class=d>%s<i>%s</i></div>' % (d, b) for d, b in [
+        ("Mo", '<u style="left:30%;width:6%"></u><u style="left:70%;width:5%"></u>'), ("Di", '<u style="left:31%;width:5%"></u>'),
+        ("Mi", '<u style="left:30%;width:7%"></u><u style="left:52%;width:4%"></u><u style="left:71%;width:6%"></u>'),
+        ("Do", '<s style="left:47%;width:4%"></s><u style="left:51%;width:5%"></u>'), ("Fr", '<u style="left:33%;width:30%"></u>'),
+        ("Sa", ''), ("So", '<u style="left:50%;width:3%"></u><u style="left:60%;width:4%"></u>')])
+    + '<div class=ax><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div></div>'
+    '<p class=lg><i></i>Tunnel an<s></s>fremdes WLAN ohne Tunnel</p>'
+    '<div class=e><span>14:32</span><span>Café am Naschmarkt<small>offen · Auto-Schutz · seit 26 Min.</small></span></div>'
+    '<div class=e><span>12:05</span><span>ÖBB Railjet<small>Anmeldeseite, danach geschützt · 36 Min.</small></span></div>'
+    '<div class=e><span>08:00</span><span>Zuhause-Wien-5G<small>vertraut · kein Tunnel nötig</small></span></div>'
+    '<div class=ft2><span>Nur auf diesem iPhone</span><span>Als Tabelle teilen</span></div>',
+    tab="Tagebuch")
+
+S["Profil"][1] = V(
+    "Regeln in Sätzen mit Schiebeschaltern",
+    "Statt Konto-Kopf und Symbol-Zeilen: die Automatik als ganze Sätze mit kleinen Schiebeschaltern, vertraute WLANs als Etiketten, Sprache als eine Zeile und der Satz „Bei uns gespeichert: nichts“.",
+    "empfehlung", "s6v2",
+    ".hd{padding:6px 20px 0;font:700 24px var(--font-head)}"
+    ".sc{margin:14px 20px 0}.sc h3{font:600 14px var(--font);color:var(--mute);margin-bottom:2px}"
+    ".rl{display:grid;grid-template-columns:1fr 58px;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--hair);font-size:16px}"
+    ".sw{width:58px;height:30px;border:2px solid var(--line);border-radius:3px;position:relative;background:var(--card)}"
+    ".sw:after{content:'';position:absolute;left:3px;top:3px;width:22px;height:20px;border-radius:2px;background:var(--mute)}"
+    ".sw.on:after{left:auto;right:3px;background:var(--line)}.sw.on:before{content:'';position:absolute;left:8px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--ok)}"
+    ".tg{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0;border-top:1px solid var(--hair)}.tg span{border:2px solid var(--line);border-radius:3px;padding:4px 9px;font-size:14px}.tg .ad{border-style:dashed;color:var(--mute)}"
+    ".ln{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--hair);font-size:16px}.ln span{color:var(--mute)}"
+    ".dt{margin:18px 20px 0;padding:12px 14px;border:2px solid var(--line);border-radius:var(--radius);font-size:14px;line-height:1.5}",
+    '<div class=hd>Ich</div>'
+    '<div class=sc><h3>Von selbst</h3>'
+    '<div class=rl><span>In <b>fremden WLANs</b> den Tunnel nach Hause starten.</span><i class="sw on"></i></div>'
+    '<div class=rl><span>Auch im <b>Mobilfunk</b> tunneln.</span><i class=sw></i></div></div>'
+    '<div class=sc><h3>Vertraute WLANs – hier kein Tunnel</h3><div class=tg><span>Zuhause-Wien-5G</span><span>Büro Neubaugasse</span><span>Oma Linz</span><span class=ad>+ hinzufügen</span></div></div>'
+    '<div class=sc><div class=ln><b>Sprache</b><span>Wie das iPhone (Deutsch) ›</span></div>'
+    '<div class=ln><b>Heimtunnel Plus</b><span>gekauft am 3.12. ›</span></div></div>'
+    '<div class=dt><b>Bei uns gespeichert: nichts.</b> Kein Konto. Zugangsdaten liegen im Schlüsselbund dieses iPhones, das Tagebuch nur hier. <u>Datenblatt</u></div>',
+    tab="Ich")
+
+S["Bezahlen"][1] = V(
+    "Fahrkarte: einmal 9,99 €",
+    "Statt Abo-Paketen eine einzige Fahrkarte mit Einmalpreis; links, was gratis bleibt, rechts, was Plus dazugibt; „Server-Abo 0 €“ als stärkstes Argument; Kaufen und Gratis-weiter gleich gut sichtbar.",
+    "empfehlung", "s7v2",
+    ".hd{padding:8px 20px 0;font:700 24px/1.15 var(--font-head)}"
+    ".tk{margin:18px 16px 0;border:2px solid var(--line);border-radius:var(--radius);position:relative;background:var(--card)}"
+    ".tp{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:2px dashed var(--line)}"
+    ".pr{font:700 52px/0.9 var(--font-head)}.nm{text-align:right;font-size:14px;line-height:1.35}.nm b{display:block;font-size:17px}"
+    ".tk:before,.tk:after{content:'';position:absolute;top:76px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}.tk:before{left:-11px}.tk:after{right:-11px}"
+    ".cl{display:grid;grid-template-columns:1fr 1fr;font-size:14px}.cl div{padding:12px 14px}.cl div+div{border-left:1px solid var(--hair)}.cl h4{font-size:12px;color:var(--mute);margin-bottom:4px}.cl p{padding:2px 0}"
+    ".ho{margin:14px 20px 0;font-size:14px}.ho p{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--hair)}.ho span{color:var(--mute);text-align:right}"
+    ".bt{position:absolute;left:16px;right:16px;bottom:30px;display:grid;grid-template-columns:1fr 1fr;gap:10px}"
+    ".bt b,.bt i{height:58px;border:2px solid var(--line);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font:700 15px var(--font-head);font-style:normal;text-align:center;padding:0 6px}"
+    ".bt b{background:var(--ac);color:var(--on-ac);grid-column:1/3}.rs{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:var(--mute)}",
+    '<div class=hd>Heimtunnel Plus: einmal zahlen, kein Abo.</div>'
+    '<div class=tk><div class=tp><div class=pr>9,99 €</div><div class=nm><b>einmal</b>keine Verlängerung,<br>keine Probezeit</div></div>'
+    '<div class=cl><div><h4>Bleibt gratis</h4><p>1 Zuhause</p><p>Verbinden von Hand</p><p>WLAN-Prüfung</p></div>'
+    '<div><h4>Plus gibt dazu</h4><p>+ Auto-Schutz</p><p>+ mehrere Zuhause</p><p>+ Tagebuch</p><p>+ Widget</p></div></div></div>'
+    '<div class=ho><p>Server-Abo<span>0 € – Ihr Router ist der Server</span></p><p>Konto<span>keins</span></p><p>Wer sieht Ihren Verkehr?<span>nur Ihr eigener Router</span></p></div>'
+    '<div class=bt><b>Für 9,99 € kaufen</b><i>Gratis weiter</i><i>Kauf wiederherstellen</i></div>')
 
 ORDER = [("Start", "Start (Verbinden)"), ("WLAN", "WLAN-Prüfung"), ("Zuhause", "Meine Zuhause"), ("Einrichten", "Einrichten (QR/FRITZ!Box)"),
          ("Tagebuch", "Tagebuch"), ("Profil", "Profil / Einstellungen"), ("Bezahlen", "Bezahlseite")]

@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const HERE = __dirname;
 const OUT = path.join(HERE, '..', 'bilder');
-const AST = path.join(HERE, '..', '..', '..', '..', 'docs', 'qualitaet', 'gegenlesen', 'eingabe', 'design-vpn');
+const AST = process.env.AST || path.join(HERE, '..', '..', '..', '..', 'docs', 'qualitaet', 'gegenlesen', 'eingabe', 'design-vpn');
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(AST, { recursive: true });
 const stile = JSON.parse(fs.readFileSync(path.join(HERE, 'stile.json')));

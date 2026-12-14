@@ -1,64 +1,63 @@
-# Platz 1 für den Bau – Heimtunnel (Stand 14.12.2026, Runde 0; nach Astra-Abstimmung ggf. anpassen)
+# Platz 1 für den Bau – Heimtunnel (Fassung 2, 14.12.2026; nach Astra-Abstimmung ggf. anpassen)
 
 Alles Aussehen nur über zentrale Stil-Werte (Theme), damit Grundstil oder Bildschirm-Variante ohne Umbau wechseln können (17:00 Nr. 1, 18:15 A).
 Vorlage je Bildschirm: `bilder/<Bildschirm>-2.jpg`, HTML in `quellen/bildschirme.json` (Variante 2). Andere Stile: `quellen/stile.json`.
 
-## Grundstil „Liniennetz“ (Empfehlung)
+## Grundstil „Statuslampen“ (Hauptstil)
 
 | Wert | Hell (Standard) | Verwendung |
 |---|---|---|
-| bg | `#FFFFFF` | Hintergrund, keine Karten |
-| fg / line | `#16131A` | Text, Linien, Haltestellen-Ring, Menüleisten-Linie |
-| mute | `#5F5A68` | Nebentext, Etiketten (Kontrast 6,7:1 auf Weiß) |
-| ac (Linienviolett) | `#7A2E9E` | geschützte Strecke, Hauptknopf, aktive Haltestelle (Weiß darauf 7,7:1) |
-| on-ac | `#FFFFFF` | Schrift auf Violett |
-| ac2 (Umstieg-Orange) | `#F59B00` | nur Unterstreichung des Urteils / Hinweis, nie Text auf Weiß |
-| warn | `#D2361E` | „ungeschützt“, „nicht erreichbar“, gestrichelte Strecke (4,9:1 auf Weiß) |
-| card | `#F3F1F6` | QR-Sucherfläche, sehr sparsam |
-| hair | `#D8D4DE` | Haarlinien zwischen Zeilen, Tunnel-aus-Strecke |
-| Dunkelmodus (Vorschlag) | bg `#121015`, fg `#F2EEF5`, mute `#A9A2B3`, ac `#B57AD6`, warn `#FF6A4D`, hair `#34303A` | gleiche Rollen |
+| bg | `#DDE0E3` Gehäusegrau | Hintergrund |
+| fg / line / ac | `#16181A` Gehäuseschwarz | Text, Rahmen, Wippschalter-Fläche, Tasten, Leitungen (13,4:1 auf bg) |
+| on-ac | `#F2F4F5` | Schrift auf Schwarz |
+| mute | `#4A5056` | Nebentext (6,2:1 auf bg) |
+| card | `#ECEEF0` | Anzeige-Feld, „aus“-Hälfte des Wippschalters, Fahrkarte |
+| hair | `#B4BAC0` | Trennlinien, Tunnel-aus-Strecke |
+| ok (Leuchte grün) | `#1E9E4A` | bereit / geschützt / aktiver Reiter – nur als Punkt, nie als Text |
+| ac2 (Leuchte bernstein) | `#F29100` | vermutet / läuft gerade – nur als Punkt |
+| warn (Leuchte rot) | `#B3241D` | ungeschützt / nicht erreichbar – Punkt, Rahmen, kurzer Text (5,0:1 auf bg) |
+| Dunkelmodus (Vorschlag) | bg `#17191B`, fg `#E9ECEE`, card `#232629`, mute `#A3AAB1`, hair `#3A3F44`, ac `#E9ECEE`, on-ac `#17191B`, Leuchten gleich, warn `#FF5A4E` | gleiche Rollen |
 
-Schriften (Google Fonts, OFL, als Dateien in die App einbinden):
-- Titel: **Funnel Display** 700/800 – Ortsname Start 36 pt, Bildschirmtitel 28–32 pt, Knopf 21 pt, Preis 54 pt.
-- Text: **Funnel Sans** 400/500/700 – Fließtext 15–17 pt, Etiketten 11 pt Versalien +12 % Laufweite (bei langen Sprachen ohne Versalien).
-- Werte: **Fragment Mono** 400 – Zeiten, Antwortzeit (32 ms), Router-Typ.
-- Rangordnung: ≥ 3 Stufen je Bildschirm (Titel 28–36 / Text 15–17 / Etikett 11–13). Dynamic Type: alle Größen relativ (`.relativeTo`).
+Schriften (Google Fonts, OFL, als Dateien einbinden):
+- Titel: **Bai Jamjuree** 600/700 – Ort/Bildschirmtitel 22–26 pt (bewusst nicht riesig), Wippschalter 20 pt, Preis 52 pt, Frage im Einrichten 23 pt.
+- Text: **Geologica** 400/500/700 – Fließtext 15–17 pt, Nebentext 12–13 pt.
+- Zahlen/Herkunft: **Sometype Mono** 400/600 – Zählwerk „11/12“ 64 pt, Uhrzeiten, Herkunfts-Etiketten („gemessen“, „vermutet“) 11 pt mit 1-pt-Rahmen.
+- Keine Versalien-Dachzeilen; Rangordnung je Bildschirm verschieden (siehe unten).
 
-Formen: Ecken 6 pt (Knopf, Etiketten-Rahmen 3 pt); Strecken- und Menüleisten-Linie 6 pt dick, runde Enden; Haltestelle Ø 22 pt mit 4-pt-Ring;
-aktive Haltestelle gefüllt Violett + 4 pt Weißabstand + 2 pt Violett-Ring; gestrichelte Strecke 2/12 pt; Trennlinien 1 pt `hair`, Abschnittslinie 2 pt `fg`.
-Keine Schatten, keine Verläufe, keine Karten, keine Symbole im Kreis.
+Formen: Ecken 4 pt (Etiketten 2–3 pt); Rahmen 2 pt; Leuchte Ø 12 pt; Strecken-Leitung 4 pt, gestrichelt 3/9 für ungeschützt; Stationen als 24-pt-Quadrate
+mit 3-pt-Rahmen (Zuhause gefüllt schwarz mit grüner Leuchte); **Wippschalter** 72 pt hoch: links 74 pt „aus“ (card), rechts Schwarz mit Titel + Ziel;
+**Taste** (Einrichten) 2-pt-Rahmen, Unterkante 6 pt; **Schiebeschalter** 58×30 pt eckig, an = schwarzer Schieber rechts + grüne Leuchte links.
+Keine Schatten, Verläufe, Karten-Stapel, Symbole im Kreis.
 
-Menüleiste (eigene Leiste, Kern `TabShell` nur über Theme/Variante): vier Haltestellen auf einer Linie – **Strecke · Zuhause · Tagebuch · Ich**,
-Name unter der Haltestelle 12 pt; Höhe 84 pt inkl. Home-Balken.
+Menüleiste: **Unterwegs · Zuhause · Tagebuch · Ich**, eigene Linien-Symbole (Weg mit zwei Punkten, Haus mit Schlüsselstrich, Heft, Person), 2-pt-Strich,
+Name 11 pt darunter; aktiver Reiter fett + grüne Leuchte (8 pt) darüber. Höhe 84 pt.
 
 ## Bildschirme (Platz 1 = Variante 2)
 
-1. **Start „Strecke“** – Kopf: Etikett „UNTERWEGS · Ort, Uhrzeit“, WLAN-Name als großer Titel, ein Satz Zustand („… ist gerade ungeschützt“).
-   Darunter die Strecke (3 Halte: Dieses iPhone · WLAN · Zuhause; Abschnitt 1 gestrichelt `warn` = ungeschützt bzw. durchgezogen `ac` = Tunnel;
-   Abschnitt 2 Haarlinie = Tunnel aus). Dann „WLAN-Zeugnis“ (2-pt-Linie oben, 3 Zeilen: Frage links 13 pt, Antwort fett + Satz rechts),
-   Zeile „Auto-Schutz an: …“, Zeile „Ziel: FRITZ!Box 7590 · Wien 7. – ändern“, unten breiter Knopf „Nach Hause tunneln“ (64 pt, 1 Tipp).
-   Verbunden: Strecke durchgezogen violett, Knopf „Tunnel trennen“ (Umriss). Hotel-Fall (aus WLAN-5): Knopf „Anmeldeseite öffnen“, danach Tunnel von selbst.
-2. **WLAN-Prüfung** – Etikett „WLAN-ZEUGNIS · geprüft 14:32“, Name + Band/Signal, Urteil als Satz 32 pt mit Orange-Unterstreichung
-   („Nur mit Tunnel benutzen.“ / „Sicher – Tunnel nicht nötig.“). Vier Zeilen mit 6-pt-Farbstrich links (rot = schlecht, violett = gut, grau = Info):
-   Verschlüsselung, Anmeldeseite, Zuhause erreichbar, Schon einmal hier. Unten „Als vertraut merken?“ (nur für eigene WLANs) und Hauptknopf.
-3. **Meine Zuhause** – Titel + „3 Ziele“; Netzplan: senkrechte Linie vom Punkt „Dieses iPhone“, je Zuhause ein Abzweig mit Ring (violett bereit,
-   rot nicht erreichbar), Name 21 pt, Router · Verfahren · Antwortzeit in Mono, „Im Heimnetz: …“, Etikett STANDARD; Ende gestrichelter Abzweig
-   „+ Zuhause hinzufügen“. Antippen = verbinden, Wischen = bearbeiten.
-4. **Einrichten** – (Schritt 0 aus Einrichten-3: „Welcher Router?“) dann Haltestellen-Leiste senkrecht mit 4 Halten (fritz.box öffnen · WireGuard-Zugang
-   anlegen · QR-Code scannen · Probe-Verbindung), aktueller Halt mit Menüweg als Kästchen „Internet › Freigaben › VPN (WireGuard) › Verbindung hinzufügen“,
-   Kamera-Sucher (Fläche `card`, Ecken violett), Ausweg „Kein QR-Code? IPSec-Daten eintippen“, Knopf „QR-Code scannen“. Danach iOS-Abfrage (systemseitig).
-5. **Tagebuch** – Etikett Woche, Satz „Diese Woche 11 von 12 fremden WLANs geschützt.“ (Zahl violett), 7 Tagesbänder (0–24 Uhr, Haarlinie,
-   geschützte Zeiten 6-pt-violett, ungeschützte Abschnitte rot gestrichelt), Achse 0/6/12/18/24; darunter „Heute“ als Fahrtenbuch-Zeilen
-   (Zeit in Mono · Ort fett · Art · Datenmenge). Fuß: „Nur auf diesem iPhone gespeichert“ · „Als Tabelle teilen“ (CSV).
-6. **Ich (Profil)** – Abschnitte mit 2-pt-Linie: Auto-Schutz als ganze Sätze mit Linien-Schalter (Linie + Haltestelle, an = violett rechts);
-   Vertraute WLANs als umrandete Etiketten + „+ hinzufügen“ (gestrichelt); Sprache „wie das iPhone (Deutsch)“ + 8 Kürzel-Felder (aktiv schwarz gefüllt);
-   Heimtunnel Plus (gekauft am … / kaufen); „Kein Konto. Alles bleibt auf diesem iPhone.“ + Datenblatt.
-7. **Bezahlseite** – Etikett „HEIMTUNNEL PLUS“, Titel „Ihr Zuhause als Schutz – einmal zahlen.“, Fahrkarte (2-pt-Rahmen, gestrichelte Abrisslinie mit
-   zwei Halbkreis-Kerben): links Preis 54 pt „9,99 €“ + „einmal · kein Abo“, rechts „Plus – einmal kaufen, für immer frei“; unten zwei Spalten
-   „Bleibt gratis“ (1 Zuhause, Verbinden von Hand, WLAN-Zeugnis) | „Plus gibt dazu“ (Auto-Schutz, mehrere Zuhause, Tagebuch, Widget).
-   Drei ehrliche Sätze (keine Probezeit, keine Server von uns, kein Konto), Knopf „Für 9,99 € kaufen“, darunter „Kauf wiederherstellen“ · „Gratis weiter“.
-   Preis aus StoreKit (lokalisiert), nie fest im Text.
+1. **Unterwegs (Start)** – Kopfzeile: WLAN-/Ortsname 22 pt + Uhrzeit rechts. Anzeige-Feld (card, 1-pt-Rahmen) mit Strecke iPhone · Café-WLAN · Zuhause
+   (Abschnitt 1 rot gestrichelt „ungeschützt“, Abschnitt 2 grau „Tunnel aus“; verbunden: beide schwarz durchgezogen, Beschriftung „Tunnel an“).
+   Satz mit Leuchte („Hier geht Ihr Verkehr gerade offen durchs Café.“). Drei Prüf-Leuchten-Zeilen mit Herkunfts-Etikett:
+   rot „Offenes WLAN, kein Kennwort“ [von iOS] · bernstein „Anmeldeseite: vermutlich keine“ [vermutet] · grün „Zuhause gefunden: Wien 7.“ [Adresse ok].
+   Zeile „Ziel FRITZ!Box 7590 · Wien 7. ändern“, Wippschalter „aus | Nach Hause tunneln – Ziel: FRITZ!Box Wien 7.“ (1 Tipp).
+2. **WLAN-Prüfung** – Name 26 pt + „2,4 GHz · geprüft um 14:32“. Gerahmtes Protokoll (2 pt) mit Kopf „Prüfpunkt und Befund | Aussage“, 5 Zeilen:
+   Kennwort/Sicherheitsart (gemessen, `NEHotspotNetwork.securityType`), Anmeldeseite (vermutet), Zuhause (Name auflösbar → gemessen),
+   Ob jemand mitliest (nicht prüfbar), Schon hier gewesen (Tagebuch). Urteil als rot gerahmtes Feld über dem Wippschalter; „Als vertraut merken“ nur für eigene WLANs.
+3. **Meine Zuhause** – Titel 24 pt + „3 Ziele“. Netzplan: senkrechte Leitung ab „Dieses iPhone“, je Ziel Abzweig mit Name 19 pt (+ Etikett STANDARD),
+   Leuchte + Zustand + Router + Verfahren, „Im Heimnetz: …“, rechts Knopf „Verbinden“ (bzw. „Prüfen“ bei rot). Ende: gestrichelter Abzweig „+ Zuhause hinzufügen“.
+4. **Einrichten** – (Schritt 0 aus Einrichten-3: „Welcher Router?“). Leuchtenreihe oben mit 4 Feldern (Box öffnen ✓ grün · Zugang anlegen bernstein, hervorgehoben ·
+   QR scannen · Probe). Frage 23 pt, Satz mit **fritz.box**, Menüweg als Tasten „Internet › Freigaben › VPN (WireGuard) › Verbindung hinzufügen › Einzelgerät“,
+   schwarzer Kamera-Sucher mit bernsteinfarbenen Ecken, Ausweg „IPSec-Daten eintippen“, Taste „Code steht da – scannen“.
+5. **Tagebuch** – Zählwerk „11/12“ (Mono 64 pt) + „fremde WLANs diese Woche geschützt“. Gerahmtes Feld mit 7 Tagesbändern (0–24 Uhr; Tunnel an = schwarzer Balken,
+   fremdes WLAN ohne Tunnel = rot gestrichelt) + Legende. Heute als Zeilen: Uhrzeit (Mono) · Ort · Art · Dauer (keine Datenmengen). Fuß: „Nur auf diesem iPhone“ · „Als Tabelle teilen“.
+6. **Ich** – Titel 24 pt. „Von selbst“: Sätze mit Schiebeschaltern (fremde WLANs an, Mobilfunk aus). „Vertraute WLANs – hier kein Tunnel“: gerahmte Etiketten + „+ hinzufügen“.
+   Zeilen „Sprache – Wie das iPhone (Deutsch) ›“ (Liste mit 8 Sprachen dahinter, sofort wirksam) und „Heimtunnel Plus – gekauft am … ›“.
+   Gerahmter Satz „Bei uns gespeichert: nichts. Kein Konto. Zugangsdaten im Schlüsselbund dieses iPhones …“ + Datenblatt.
+7. **Bezahlseite** – Titel 24 pt „Heimtunnel Plus: einmal zahlen, kein Abo.“ Fahrkarte (card, 2-pt-Rahmen, gestrichelte Abrisslinie mit zwei Kerben):
+   Preis 52 pt (aus StoreKit, lokalisiert) + „einmal – keine Verlängerung, keine Probezeit“; Spalten „Bleibt gratis“ | „Plus gibt dazu“.
+   Zeilen „Server-Abo 0 € – Ihr Router ist der Server“, „Konto keins“, „Wer sieht Ihren Verkehr? nur Ihr eigener Router“.
+   Knöpfe: „Für 9,99 € kaufen“ (schwarz, volle Breite), darunter gleich groß „Gratis weiter“ und „Kauf wiederherstellen“.
 
 ## Offen für den Bau
-- Familienfreigabe / Kauf auch auf iPad: erst nach Einstellung im App Store Connect behaupten.
-- Doto/Funnel-Dateien: Lizenz OFL prüfen und `OFL.txt` mitliefern.
+- Familienfreigabe / Kauf auch auf iPad erst behaupten, wenn in App Store Connect eingestellt.
+- Sicherheitsart des WLANs nur mit Ortungs-Erlaubnis bzw. Hotspot-Berechtigung lesbar; ohne sie Zeile „nicht prüfbar (Erlaubnis fehlt)“.
+- OFL-Lizenztexte der drei Schriften mitliefern.

@@ -1,68 +1,77 @@
 # Bewertung Entwürfe Heimtunnel (SOLL.md Nachträge 17:00/17:15/17:30/18:15 B, Gewichte A25 B20 C15 D10 E20 F10)
 
-Stand 14.12.2026. Bilder: `bilder/<Bildschirm>-<n>.jpg` im Empfehlungs-Stil Liniennetz (1 = Nachzeichnung NordVPN, nie gebaut; 2 = Empfehlung).
-Bewerter 1: App-Chat (Claude). **Bewerter 2 (Unter-Agent ohne Vorwissen): ausstehend** – in diesem Lauf stand kein Werkzeug zum Starten eines
-Unter-Agenten zur Verfügung; Auftrag liegt fertig in `zweitbewerter-auftrag.md` (nur Bilder + Kriterien, blind). Mittelwert wird nachgetragen.
-Bewerter 3: Astra (blind) und Astras eigene Entwürfe → `abstimmung.md`.
+Stand 14.12.2026, **Fassung 2**. Bilder: `bilder/<Bildschirm>-<n>.jpg` im Hauptstil Statuslampen (1 = Nachzeichnung NordVPN, nie gebaut; 2 = Platz 1).
+Bewerter 1: App-Chat (Claude). Bewerter 2: Unter-Agent ohne Vorwissen, blind (`bewertung-zweiter.md`; erkannte die NordVPN-Nachzeichnung auf allen 7 Tafeln).
+Bewerter 3: Astra → `abstimmung.md`. Beide Bewerter haben **Fassung 1** bewertet; Fassung 2 ändert nur das Aussehen und behebt die Einwände des
+Zweitprüfers (unten), Ablauf und Aufbau jeder Variante bleiben gleich.
 
-Kriterien: A Hauptaufgabe schnell · B lesbar im Einsatz · C ehrlich · D vertrauter Ablauf · E eigenständig/kein KI-Look · F baubar (8 Sprachen, große Schrift).
+## Punkte (Claude / Zweitprüfer / Mittel) und Platz 1
 
-## Punkte (Bewerter 1)
+| Bildschirm | V2 | V3 | V4 | V5 | Platz 1 (Mittel) |
+|---|---|---|---|---|---|
+| Start | 4,65 / 4,30 / **4,47** | 4,15 / 4,05 / 4,10 | 3,80 / 3,65 / 3,72 | 4,15 / 3,75 / 3,95 | Start-2 Strecke als Gerätefront mit Prüf-Leuchten |
+| WLAN-Prüfung | 4,65 / 4,10 / **4,38** | 3,80 / 4,25 / 4,03 | 3,95 / 3,95 / 3,95 | 4,05 / 3,95 / 4,00 | WLAN-2 Prüfprotokoll |
+| Meine Zuhause | 4,35 / 4,05 / **4,20** | 4,05 / 3,45 / 3,75 | 4,20 / 4,00 / 4,10 | 3,20 / 3,40 / 3,30 | Zuhause-2 Netzplan mit „Verbinden“ je Ziel |
+| Einrichten | 4,50 / 3,85 / **4,17** | 4,10 / 3,95 / 4,03 | 4,05 / 4,15 / 4,10 | 3,60 / 3,25 / 3,42 | Einrichten-2 Vier Leuchten wie an der Router-Front |
+| Tagebuch | 4,35 / 3,95 / **4,15** | 3,80 / 3,25 / 3,52 | 3,90 / 3,60 / 3,75 | 3,90 / 4,15 / 4,03 | Tagebuch-2 Zählwerk und Wochenbänder |
+| Profil | 4,60 / 4,30 / **4,45** | 3,30 / 2,80 / 3,05 | 4,35 / 4,20 / 4,28 | 4,05 / 3,95 / 4,00 | Profil-2 Regeln in Sätzen |
+| Bezahlseite | 4,60 / 4,30 / **4,45** | 4,20 / 3,80 / 4,00 | 4,05 / 4,10 / 4,07 | 4,15 / 4,00 / 4,08 | Bezahlen-2 Fahrkarte 9,99 € |
 
-| Bildschirm | V1 Marktführer | V2 | V3 | V4 | V5 | Platz 1 |
-|---|---|---|---|---|---|---|
-| Start | 3,60 (nie Platz 1) | **4,65** (A5 B5 C4 D4 E5 F4) | 4,15 | 3,80 | 4,15 | Start-2 Strecke mit WLAN-Zeugnis |
-| WLAN-Prüfung | 2,95 | **4,65** (A5 B5 C4 D4 E5 F4) | 3,80 | 3,95 | 4,05 | WLAN-2 Zeugnis Zeile für Zeile mit Urteil |
-| Meine Zuhause | 3,45 | **4,35** (A4 B4 C5 D4 E5 F4) | 4,05 | 4,20 | 3,20 | Zuhause-2 Liniennetz der Zuhause |
-| Einrichten | 2,60 | **4,50** (A5 B4 C5 D4 E5 F3) | 4,10 | 4,05 | 3,60 | Einrichten-2 Geführte Strecke mit vier Halten |
-| Tagebuch | 3,00 | **4,35** (A4 B4 C5 D4 E5 F4) | 3,80 | 3,90 | 3,90 | Tagebuch-2 Wochen-Tagesbänder + Fahrtenbuch |
-| Profil | 3,30 | **4,60** (A5 B4 C5 D4 E5 F4) | 3,30 | 4,35 | 4,05 | Profil-2 Regeln in Sätzen |
-| Bezahlseite | 3,05 | **4,60** (A5 B4 C5 D4 E5 F4) | 4,20 | 4,05 | 4,15 | Bezahlen-2 Fahrkarte: einmal 9,99 € |
+Marktführer-Nachzeichnung (V1, nie Platz 1): Claude 2,60–3,60, Zweitprüfer 1,80–2,60.
+Abweichungen: Der Zweitprüfer hatte bei WLAN V3 (4,25), Einrichten V4 (4,15) und Tagebuch V5 (4,15) seinen Platz 1; nach Mittelwert bleibt jeweils V2 vorn
+(4,38 / 4,17 / 4,15). Einigkeit bei Start, Zuhause, Profil, Bezahlen. Kriterium A bei jedem Platz 1 ≥ 4 (beide Bewerter).
 
-Nächstbeste je Bildschirm: Start-3/-5 (4,15), WLAN-5 (Sonderfall Hotel, wird als Zustand von WLAN-2 übernommen), Zuhause-4 Türschilder (4,20),
-Einrichten-3 Router zuerst (4,10, wird als Schritt 0 vor Einrichten-2 gebaut), Tagebuch-4/-5 (3,90), Profil-4 Eine Frage (4,35), Bezahlen-3 (4,20).
-Kriterium A (Hauptaufgabe) liegt bei jedem Platz 1 ≥ 4 (Nachtrag 17:30 Nr. 5).
+## Grundstil
 
-Grundstil: **Liniennetz** (Rang 1), dann Patchfeld, Abfahrtstafel, Zimmerkarte, Statuslampen. Begründung: einzige Welt, in der das Markenzeichen
-(Strecke mit Halten) und die Menüleiste (Linie mit Haltestellen) aus demselben Bild kommen; Weiß + Linienviolett liest sich draußen am besten.
+Fassung 1 hatte „Liniennetz“ (Lila auf Weiß) gewählt. Zweitprüfer blind: Stil 1 Liniennetz und Stil 3 Zimmerkarte = **KI-Standard**, Rangfolge 2 > 5 > 4 > 3 > 1.
+Nach 18:15 B darf ein KI-Standard-Stil nicht Platz 1 sein. A–F für die Stile (Start-Bildschirm je Stil; Punkte Claude, Zweitprüfer gab nur die Rangfolge): Statuslampen 4,45 · Patchfeld 4,25 ·
+Abfahrtstafel 3,95 (Punktmatrix schwer lesbar, B/F schwach) · Zimmerkarte 3,60. → **Neuer Grundstil: Statuslampen.**
+Katalog: Liniennetz **ersetzt** durch „Schaltplan“ (Rasterpapier, Zinnober, Anek Latin/Spline Sans); Zimmerkarte **nachgebessert** (kräftige Kartenkoralle
+als ganze Fläche statt Dunkel + Koralle). Beide neuen Fassungen sind noch nicht gegengeprüft (Astra-Lauf).
 
-## Abstand zum Marktführer (Platz 1)
+## Was Fassung 2 ändert (Einwände Zweitprüfer)
+1. **KI-Gerüst gebrochen** (Dachzeile in Versalien + Riesentitel mit Farbwort + Haarlinie + Pfeilknopf): jeder Platz-1-Bildschirm hat eine eigene Rangordnung –
+   Start: Anzeige-Feld oben, Leuchten-Zeilen, Wippschalter; WLAN: gerahmtes Protokoll mit Spalte „Aussage“, Urteil als Rahmen; Zuhause: Netzplan mit
+   Knöpfen je Ziel; Einrichten: Leuchtenreihe als Fortschritt, Menüweg-Tasten, Taste mit dicker Unterkante; Tagebuch: Zählwerk 11/12 in Mono;
+   Profil: Schiebeschalter, Datenschutz-Rahmen; Bezahlen: Fahrkarte + drei gleichrangige Knöpfe. Kein „→“ mehr in Knöpfen, keine „1 Tipp“-Angabe.
+2. **Menüleiste** mit eigenen Linien-Symbolen (Weg, Haus, Heft, Person) und klaren Namen; „Strecke“ heißt jetzt **„Unterwegs“**; aktiver Reiter mit Leuchte.
+3. **WLAN-Variante A**: Markierbalken entfernt (las sich wie Durchstreichen).
+4. **Ehrliches Zeugnis**: je Aussage „gemessen (iOS)“ (Sicherheitsart über NEHotspotNetwork.securityType), „vermutet“ (Anmeldeseite),
+   „Adresse ok“/„gemessen“ (Zuhause = Name auflösbar), „nicht prüfbar“ (ob jemand mitliest). Keine Millisekunden mehr („antwortet in 32 ms“ entfernt).
+5. **Keine Datenmengen** (MB/GB) mehr – mit Systemprofil (NEVPNManager) nicht messbar; Tagebuch zeigt Dauer.
+6. Übernommen aus den Vorschlägen: „Verbinden“ je Zuhause, „Server-Abo 0 €“ auf der Bezahlseite, „Gratis weiter“ gleich groß wie Kaufen-Nebenknopf,
+   Sprache als eine Zeile statt 8 Kürzel, „Bei uns gespeichert: nichts“.
 
-Sichtbar (17:15), gegen die echte NordVPN-App: Farbwelt anders (Weiß + Linienviolett statt Marineblau + Hellblau) · Schrift anders (Funnel Display/Sans) ·
-Formen anders (Linien, Haltestellen, 6-px-Ecken statt Pillen und Karten) · Symbole anders (Haltestellen statt Symbol-Leiste/Weltkarte) ·
-Startanordnung anders (Ort + Strecke + Zeugnis + Knopf unten statt Zustand + Knopf mittig + Länder-Blatt) · Wortwahl anders („Nach Hause tunneln“,
-„WLAN-Zeugnis“, „Meine Zuhause“, „Strecke/Ich“ statt „Schnell verbinden“, „Länder“, „Meshnet“). → **6/6 anders, Sperrregel bestanden.**
+## Abstand zum Marktführer (Platz 1, Fassung 2)
 
-Aufbau a–f (17:30) – a Hauptelement · b Anordnung · c Diagrammart · d Hauptknöpfe · e Gruppierung/Menge · f Aufteilung:
+Sichtbar (17:15) gegen die echte NordVPN-App: Farbwelt (Gehäusegrau/Schwarz + Leuchten statt Marineblau/Hellblau) · Schrift (Bai Jamjuree/Geologica) ·
+Formen (Anzeige-Feld, Wippschalter, 4-px-Ecken statt Pillen/Karten) · Symbole (eigene Linien-Symbole, Leuchten statt Weltkarte) · Startanordnung · Wortwahl
+(„Nach Hause tunneln“, „Unterwegs“, „Meine Zuhause“) → **6/6 anders.**
 
-| Bildschirm | a | b | c | d | e | f | anders |
+| Bildschirm | a Hauptelement | b Anordnung | c Diagrammart | d Hauptknöpfe | e Gruppierung | f Aufteilung | anders |
 |---|---|---|---|---|---|---|---|
-| Start | Strecke statt Knopf/Karte | Ort → Strecke → Zeugnis → Knopf | Linien-Strecke statt Karte | breite Leiste unten statt Pille mittig | 1 Ziel + 3 Prüfsätze statt Länderliste | Zuhause-Liste eigener Reiter | 6/6 |
-| WLAN-Prüfung | Urteil-Satz statt Schalter-Karte | anders | Farbstriche statt Zähl-Kacheln | Tunnel-Knopf unten statt Schalter | 4 Prüfpunkte mit Erklärung | gleich (eigener Bildschirm) | 5/6 |
-| Meine Zuhause | Netzplan statt Flaggenliste | keine Suche/Reiter oben | Abzweig-Linien | „+ Zuhause“ als gestrichelter Abzweig | Router, Antwortzeit, Heimnetz je Ziel | eigener Reiter statt Blatt | 6/6 |
-| Einrichten | Haltestellen-Schritte statt Willkommensbild | anders | Menüweg als Kästchen | ein breiter Knopf statt zwei Pillen | ohne Konto | gleich (iOS-Abfrage bleibt) | 5/6 |
-| Tagebuch | Wochenbänder statt Laufzeit-Uhr | anders | 24-Std.-Bänder statt Kurve | kein Trennen-Knopf | Woche + heutige Einträge | eigener Reiter | 6/6 |
-| Profil | Sätze mit Schalter statt Symbolzeilen | anders | gleich (keine Diagramme) | Schalter direkt statt Unterseiten | Automatik, WLANs, Sprache, Kauf auf einer Seite | ohne Konto-Kopf | 5/6 |
-| Bezahlseite | Fahrkarte statt Paketkarten | anders | Spaltenvergleich statt Rabatt-Aufkleber | gleich (breiter Knopf unten, üblich) | 1 Preis statt 3 Laufzeiten | gleich (ein Bildschirm) | 4/6 |
+| Start | Strecke-Feld statt Knopf/Karte | Feld → Satz → Leuchten → Schalter | Strecke statt Karte | Wippschalter unten statt Pille mittig | 1 Ziel + 3 Prüfungen statt Länderliste | Zuhause eigener Reiter | 6/6 |
+| WLAN-Prüfung | Protokoll statt Schalter-Karte | anders | Leuchten + „Aussage“-Spalte statt Zähl-Kacheln | Wippschalter statt Schalter | 5 Prüfpunkte | gleich (eigener Bildschirm) | 5/6 |
+| Meine Zuhause | Netzplan statt Flaggenliste | ohne Suche/Reiter | Leitungen | „Verbinden“ je Ziel | Router, Zustand, Heimnetz | Reiter statt Blatt | 6/6 |
+| Einrichten | Leuchtenreihe statt Willkommensbild | anders | Menüweg-Tasten | Taste statt zwei Pillen | ohne Konto | gleich (iOS-Abfrage bleibt) | 5/6 |
+| Tagebuch | Zählwerk statt Laufzeit-Uhr | anders | 24-Std.-Bänder statt Kurve | kein Trennen | Woche + heute | eigener Reiter | 6/6 |
+| Profil | Sätze mit Schaltern statt Symbolzeilen | anders | gleich (keine Diagramme) | Schalter direkt | Automatik, WLANs, Sprache, Kauf, Daten | ohne Konto-Kopf | 5/6 |
+| Bezahlseite | Fahrkarte statt Paketkarten | anders | Spaltenvergleich statt Rabatt | gleich (Kaufknopf unten) | 1 Preis statt 3 Laufzeiten | gleich | 4/6 |
 
-Alle Bildschirme ≥ 3/6 → bestanden. Markenzeichen auf dem Start: Strecke iPhone · WLAN · Zuhause (gestrichelt = ungeschützt), WLAN-Zeugnis in drei Sätzen,
-dazu die Menüleiste als Linie mit Haltestellen.
+Alle ≥ 3/6 → bestanden. Markenzeichen Start: Strecke-Feld mit Leuchten, WLAN-Zeugnis als Prüf-Leuchten mit „gemessen/vermutet“, Wippschalter.
 
 ## Gegenproben
 
-| Probe | Ergebnis Bewerter 1 | Zweitprüfer | Astra |
+| Probe | Claude | Zweitprüfer (blind, Fassung 1) | Astra |
 |---|---|---|---|
-| Graustufen Platz 1 vs. Marktführer (`docs/qualitaet/gegenlesen/eingabe/design-vpn/vpn-grau-1/-2.jpg`, `bilder/graustufen-platz1-vs-marktfuehrer.jpg`) | „klar andere App“: links Kreis-Knopf, Karte, Länderblatt, Kacheln; rechts Linien, Sätze, Tabellen-Zeilen | ausstehend | ausstehend |
-| Blindprüfung „KI-Standard oder Agentur?“ | Liniennetz: Agentur (eigenes Raster, 3+ Schriftstufen, eigene Leiste, keine Karten/Ringe/Verläufe/Emoji). Höchstens 1 Standardmuster: Titel + grauer Untertitel in Listenzeilen (Zuhause, Tagebuch) – bewusst, weil Router-Typ und Zeit Nebeninfo sind. Statuslampen am ehesten „Technik-Standard“, Zimmerkarte nahe „Dunkel-Standard“ | ausstehend | ausstehend |
-| Ähnlichkeit zu anderen Apps (Stilregister) | keine Schrift doppelt; Violett kommt bei Paketlotse (Archivo) und Fangbuch (Zilla Slab) vor, andere Schrift → erlaubt; Startaufbau „Strecke mit Halten“ gibt es im Register nicht | ausstehend | ausstehend |
+| Graustufen Platz 1 vs. Marktführer | klar andere App | **klar andere App in allen 7 Paaren** (Bild 2 und 6 etwas näher, eindeutig verschieden) | ausstehend |
+| KI-Standard oder Agentur? | – | Stil 1 + 3 KI-Standard; 2, 5, 4 Agentur; gemeinsames Editorial-Gerüst = KI-Muster → in Fassung 2 behoben | ausstehend |
+| Ähnlich zu anderen Apps (Register) | Statuslampen: keine Schrift doppelt, Grau/Schwarz + Leuchten kommt nicht vor | – | ausstehend |
 
-## Verbesserungen schon eingearbeitet
-- Menüleiste: Beschriftung rückte unter den aktiven Ring (Überdeckung) – Abstand vergrößert.
-- Start-2: Zeile „Auto-Schutz an“ ergänzt (Leerraum über dem Ziel, Nutzer sieht, dass er nicht jedes Mal tippen muss).
-- Bezahlen-2: unsichere Aussage „gilt auf iPhone und iPad“ ersetzt durch „einmal kaufen, für immer frei“ (Familienfreigabe/Universal-Kauf noch offen).
+Neue Bilder Fassung 2 für Astra: `/tmp/claude-0/s/443005132814/scratchpad/cz/docs/qualitaet/gegenlesen/eingabe/design-vpn/` (gleiche Dateinamen).
 
 ## Für den Bau (Pflicht)
-1. Bedienfelder ≥ 44 pt; Haltestellen-Leiste mit Symbol-Ersatz für VoiceOver (Reiter-Namen als Text).
-2. Zeugnis-Spalte (118 px) bei großer Schrift/langen Sprachen über die Zeile stellen (ViewThatFits).
-3. Strecke: Beschriftung bei langen WLAN-Namen kürzen (Ort im Titel, Strecke nur „WLAN“).
-4. WLAN-Hotel-Fall (WLAN-5) als Zustand von WLAN-2/Start-2 übernehmen; Router-Wahl (Einrichten-3) als Schritt vor Einrichten-2.
+1. Bedienfelder ≥ 44 pt; Menüleiste mit Symbol + Text, VoiceOver-Namen.
+2. Ortsname/Titel höchstens 2 Zeilen, Zeugnis bei großer Schrift einklappbar, damit der Wippschalter sichtbar bleibt (Zweitprüfer Einwand 7).
+3. Zeugnis-Aussagen nur mit Herkunft („gemessen/vermutet/nicht prüfbar“); keine Datenmengen ohne Tunnel-Erweiterung.
+4. Hotel-Fall (WLAN-5) als Zustand von Start/WLAN; Router-Wahl (Einrichten-3) als Schritt vor Einrichten-2; „Als vertraut merken?“ im Tagebuch als Knopf.
