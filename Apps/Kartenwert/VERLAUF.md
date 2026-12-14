@@ -2,6 +2,7 @@
 
 Format: `JJJJ-MM-TT HH:MM Wien · Konto 1|2 · Anweisung (wörtlich) · Ergebnis`. Gültig ist immer die jüngste Anweisung des Inhabers.
 
+- 2026-12-14 20:15 Wien · Konto 1 · Wecker · Ergebnis: Prüflauf 49327906086 (Grading-Etikett) grün, TestFlight für diese Fassung gestartet.
 - 2026-12-14 17:45 Wien · Konto 2 Teil 4 · Auftrag 19:40/19:50 (Name + Logo mit Astra) · Ergebnis: „Kartenwert“ fällt durch; Claude-Vorschläge (Platz 1 Rarivo) + 3 Symbole in marke/, Astra-Anfrage frage-name-kartenwert-1 eingereiht; Prüflauf 49327906086 wartet in der Schlange.
 - 2026-12-14 16:25 Wien · Konto 1 · Ergebnis: Testversion zu TestFlight hochgeladen (https://github.com/nielspiter/Neue-App/actions/runs/49312954999). Konto 1 endet hier, Konto 2 (Teil 3) übernimmt.
 - 2026-12-14 15:50 Wien · Konto 1 · Ergebnis: Prüflauf grün (Bau + Tests, https://github.com/nielspiter/Neue-App/actions/runs/49307337960). Store-Texte in 8 Sprachen (STORE.md), Vorführ-Ergebnis Münze. TestFlight-Hochladen gestartet.
