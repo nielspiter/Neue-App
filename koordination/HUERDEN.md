@@ -91,3 +91,6 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | flugtracker | Fluggastrechte-Prüfer (EU 261): keine Rechtsberatung, Formulierung „voraussichtlich“, kein Inkasso | Recht | Texte vor Veröffentlichung prüfen lassen | Inhaber | offen |
 | flugtracker | Name „Startbahn“ (Arbeitsname) im App Store/Marke frei? | Recht | Namensprüfung vor Einreichung | Chat | offen |
 | flugtracker | Flugnummer + Datum verlassen das Handy (sobald Schnittstelle) | Daten | Kernfunktion, im Datenblatt (Inhaber 14.12. 19:00) | Chat | offen |
+| zyklus | Fruchtbare Tage/Eisprung anzeigen (nur „geschätzt“, „nicht zur Verhütung“) | Recht (Medizinprodukt-Abgrenzung) | Formulierung und Schalter prüfen; Ja des Inhabers | Inhaber | offen |
+| zyklus | Name/Marke (Arbeitsname „Zyklusbuch“ oder Ergebnis der Namens-Abstimmung) | Recht (Marke) | DPMA/EUIPO-Recherche vor Veröffentlichung | Chat, dann Inhaber | offen |
+| zyklus | Datenschutzerklärung: Name, Anschrift, E-Mail des Verantwortlichen (docs/zyklus/privacy.html) | Recht | Angaben des Inhabers eintragen | Inhaber | offen |
