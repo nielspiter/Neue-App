@@ -78,12 +78,14 @@ Knappste: Stilfaden (7). Geprüft mit Skript (Abstand je Zeile), Meldung zum Ein
 - Fruchtbare Tage anzeigen: Empfehlung **ja**, immer „geschätzt“ und „nicht zur Verhütung“ (wie Flo und Clue). Hinter einem
   Schalter `FertileWindow.enabled`; vor der Veröffentlichung nur mit seinem Ja.
 
-## 14. Kein KI-Look (Pflicht, koordination/SOLL.md Nachtrag 18:15 B)
-Verbotene Standardmuster höchstens eines, begründet; Pflicht: eigenes Raster mit bewusster Ungleichheit, eigene Schrift-Rangordnung (≥ 3 Stufen),
-eigene Symbole, ein zur Sache erfundenes Zyklus-Bild statt Standard-Ring, echte Beispielinhalte, eigener Tonfall. Der bisherige Platz 1
-(Punkte-Ring, 2×2-Kacheln mit Symbol im Farbquadrat, Leinen + Granat) fällt darunter und wird über die Entwurfs-Runde v2 (5 Grundstile,
-5 Varianten je Bildschirm inkl. Flo-Nachzeichnung, Astra-Abstimmung) ersetzt. Platz 1 nach der Abstimmung wird ohne Rückfrage gebaut (18:15 A);
-alle anderen Entwürfe bleiben in `entwuerfe/` erhalten und sind über das zentrale Theme austauschbar.
+## 14. Kein KI-Look und eigenständiges Design (Inhaber 14.12.2026, SOLL.md Nachträge 15:40–18:15 auf cznay1)
+- 5 eigene Grundstile mit Inspiration, eigenem Schriftpaar und eigener Formensprache; nicht Creme + Serife + Grün/Rost, keine weißen Rundkarten mit weichem Schatten,
+  keine Verläufe, kein Glas, keine Emoji, keine Funkel-Symbole. Eintrag im Stilregister (cznay1), kein gleicher Startaufbau wie eine andere App.
+- Je Bildschirm 5 Varianten: 1 × „So macht es der Marktführer (Flo)“ (nur Vergleich, nie gebaut), 4 eigene, 1 Empfehlung. Platz 1 nach Bewertung A25 B20 C15 D10 E20 F10
+  (zwei Bewerter), nur bei ≥ 4 von 6 sichtbaren und ≥ 3 von 6 Aufbau-Punkten anders als Flo und Graustufen-Gegenprobe „klar andere App“.
+- Mindestens 2 eigene Markenzeichen auf „Heute“; höchstens 1 KI-Standardmuster (begründet); Schrift-Rangordnung mit ≥ 3 Stufen; Diagramme passend zur Sache.
+- Abstimmung mit Astra (bis 3 Runden), Ergebnis `entwuerfe/abstimmung.md`; Ergebnis gilt als vorab freigegeben, alle anderen Entwürfe bleiben erhalten.
+- Umsetzung: alle Farben, Schriften, Ecken nur über zentrale Stil-Werte (`Palette`/Theme in `Recipe.swift`), damit ein Stilwechsel ohne Umbau geht.
 
 ## 13. Verlauf der Runden
 - 14.12.2026: Entwurfsseite Platz 1–4 (https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc); gebaut wird mit Platz 1 bis zur Wahl des Inhabers.
