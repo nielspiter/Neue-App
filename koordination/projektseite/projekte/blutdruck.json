@@ -15,7 +15,7 @@
   "stand": "2026-12-14"
  },
  "ampel": "gruen",
- "fortschritt": 65,
+ "fortschritt": 68,
  "stand": "Erste Fassung gebaut, erster Prüflauf grün. Neu: Sprachauswahl mit 8 Sprachen (gegengelesen), Grunddesign „Pflaume & Honig“ (Empfehlung der neuen Entwurfsseite). Zweiter Prüflauf läuft, danach TestFlight.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
@@ -371,10 +371,10 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Store-Texte in 8 Sprachen (Entwurf, Längen geprüft, gegengelesen); Bildschirmfotos und Datenschutzangaben folgen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/STORE.md",
    "stunden": 6
   },
   {
@@ -437,6 +437,12 @@
    "titel": "Quelltext erste Fassung",
    "link": "https://github.com/nielspiter/Neue-App/tree/claude/blutdruck-leitbild/Apps/Pulsbuch",
    "fassung": "1.0.0",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "App-Store-Texte in 8 Sprachen (Entwurf)",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/Apps/Pulsbuch/STORE.md",
+   "fassung": "1",
    "datum": "2026-12-14"
   }
  ]
