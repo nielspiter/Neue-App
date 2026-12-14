@@ -1,0 +1,77 @@
+<title>Rezeptheft Entwürfe</title>
+<meta name="claude:search" content="Auswahlseite mit Bildschirm-Entwürfen der iPhone-App Rezeptheft (Rezepte sammeln, Wochenplan, Einkaufsliste). Je Bildschirm vier Entwürfe nebeneinander in einer Rangfolge von Platz 1 bis 4 mit kurzer Begründung. Ähnlich einer Design-Abnahme oder Moodboard-Auswahl.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: eine Abnahme-Mappe
+   IDEA Andruckbogen in einer Druckerei: Entwürfe nebeneinander, Platz markiert
+   PICTURE je Bildschirm die vier Entwürfe in Rangfolge als ein Bild
+   COLOUR Papierweiß, Tinte, Tomate als Markierung von Platz 1, Basilikum für Hinweise
+   TYPE Fraunces für Titel, Inter für Text
+   LAYOUT Titel mit Kurzfazit oben, dann je Bildschirm Bild über ganzer Breite und vier Begründungen in Spalten */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf9,#16130f);--ink:light-dark(#241c17,#f1ebe3);--mut:light-dark(#655950,#b5a99e);--line:light-dark(#e6ddd1,#3a342d);--tom:light-dark(#b24a31,#e98a6f);--bas:light-dark(#35603f,#8fc39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font:600 clamp(32px,5vw,48px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0 0 12px}
+h2{font:600 clamp(24px,3vw,32px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.01em;margin:0 0 14px}
+.lead{max-width:68ch;color:var(--ink);margin:0}
+.note{margin-top:16px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid var(--bas);border-radius:10px;max-width:72ch}
+section{border-top:1px solid var(--line)}
+.shot{border:1px solid var(--line);border-radius:12px;overflow-x:auto;background:#fbf7f0}
+.shot img{display:block;width:100%;min-width:640px;height:auto}
+ol{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+li{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+li b{display:block;font-weight:600}
+li.p1{border-color:var(--tom);box-shadow:inset 0 0 0 1px var(--tom)}
+li.p1 b{color:var(--tom)}
+.src{color:var(--mut);font-size:14px}
+</style>
+<div class="band">
+<h1>Rezeptheft: Entwürfe zur Auswahl</h1>
+<p class="lead">Für jeden Bildschirm gibt es vier Entwürfe: zwei von diesem Chat (Satz A) und zwei, die ein zweites Modell unabhängig gezeichnet hat (Satz B). Sie stehen nach Rang geordnet, Platz 1 links. Menü und Abläufe folgen dem Vorbild ReciMe, Aussehen und Texte sind eigen. Alle Zahlen sind Beispiele.</p>
+<p class="note"><b>Was jetzt passiert:</b> Gebaut wird mit Platz 1, fast überall Richtung „Heft“ (A1): Papierweiß, Serifenschrift, feine Linien. Wenn Sie einen anderen Platz möchten, sagen Sie einfach „Bildschirm, Platz“, zum Beispiel „Plan Platz 3“.</p>
+</div>
+<section class="band" id="start"><h2>1 · Startseite</h2><div class="shot"><img src="platz-1.jpg" alt="Startseite, Entwürfe Platz 1 bis 4"></div><ol>
+<li class="p1"><b>Platz 1 · Start-A1</b>Heute geplantes Gericht mit Knopf „Kochen“ oben, darunter zuletzt gespeichert und zwei Kacheln für Einkauf und Woche. Alles Wichtige auf einen Blick, ruhig.</li>
+<li><b>Platz 2 · Start-B1</b>Gleicher Aufbau mit großem Bild und grünem Einkaufsband. Sehr freundlich, das Bild nimmt aber viel Platz.</li>
+<li><b>Platz 3 · Start-A2</b>Dunkelgrünes Kopfband, Ring für freie Importe. Kräftig, wirkt aber schwerer.</li>
+<li><b>Platz 4 · Start-B2</b>Dunkle Abendküche. Stimmungsvoll, tagsüber schlechter lesbar.</li></ol></section>
+<section class="band" id="speichern"><h2>2 · Rezept speichern (Plus-Knopf)</h2><div class="shot"><img src="platz-2.jpg" alt="Rezept speichern, Entwürfe Platz 1 bis 4"></div><ol>
+<li class="p1"><b>Platz 1 · Speichern-A1</b>Fünf Wege als klare Liste. Ein Link in der Zwischenablage wird gleich angeboten, und „Plus“ steht offen dran. Darunter der Hinweis auf den schnellsten Weg mit drei Tipps.</li>
+<li><b>Platz 2 · Speichern-B1</b>Gleiche Liste mit Untertiteln, etwas weniger Hinweise.</li>
+<li><b>Platz 3 · Speichern-A2</b>Drei-Schritte-Band und Kacheln. Anschaulich, braucht aber mehr Blicke.</li>
+<li><b>Platz 4 · Speichern-B2</b>Dunkel, mit großem Link-Knopf. Gut zu treffen, die anderen Wege treten zurück.</li></ol></section>
+<section class="band" id="pruefen"><h2>3 · Gelesenes Rezept prüfen</h2><div class="shot"><img src="platz-3.jpg" alt="Prüfen, Entwürfe Platz 1 bis 4"></div><ol>
+<li class="p1"><b>Platz 1 · Pruefen-A1</b>Menge und Zutat als saubere Tabelle, „10 von 11 Zeilen sicher“. Die unsichere Zeile ist gelb markiert und hat den Knopf „Prüfen“.</li>
+<li><b>Platz 2 · Pruefen-B1</b>Gleiche Tabelle mit roten Mengen, klar, etwas lauter.</li>
+<li><b>Platz 3 · Pruefen-A2</b>Großes Bild und Schritte-Leiste. Schön, schiebt die Zutaten nach unten.</li>
+<li><b>Platz 4 · Pruefen-B2</b>Zutaten als Chips, auf dunklem Grund. Schnell überflogen, aber Mengen schwerer zu vergleichen.</li></ol></section>
+<section class="band" id="rezept"><h2>4 · Rezeptseite</h2><div class="shot"><img src="platz-4.jpg" alt="Rezeptseite, Entwürfe Platz 1 bis 4"></div><ol>
+<li class="p1"><b>Platz 1 · Rezept-A1</b>Portionen und metrisch/US direkt unter dem Titel, Zutaten und Schritte im Fluss, unten feste Knöpfe „Planen“ und „Kochen“.</li>
+<li><b>Platz 2 · Rezept-B1</b>Ebenso vollständig, das Bild ist größer, man scrollt länger.</li>
+<li><b>Platz 3 · Rezept-A2</b>Reiter Zutaten/Zubereitung und Kennzahlen-Kacheln. Ordentlich, aber ein Tipp mehr.</li>
+<li><b>Platz 4 · Rezept-B2</b>Dunkel und sehr edel, in der Küche bei Licht aber zu dunkel.</li></ol></section>
+<section class="band" id="plan"><h2>5 · Wochenplan</h2><div class="shot"><img src="platz-5.jpg" alt="Wochenplan, Entwürfe Platz 1 bis 4"></div><ol>
+<li class="p1"><b>Platz 1 · Plan-A1</b>Tage untereinander mit Mahlzeit und Gericht, leere Tage mit „+ Rezept“, oben die Einkaufsliste aus dieser Woche. Lesbar wie ein Wochenzettel.</li>
+<li><b>Platz 2 · Plan-B1</b>Gleiche Liste mit Karten je Tag, etwas luftiger.</li>
+<li><b>Platz 3 · Plan-A2</b>Raster Tag × Mahlzeit. Zeigt Lücken sofort, Gerichtnamen werden aber klein.</li>
+<li><b>Platz 4 · Plan-B2</b>Zeitleiste auf dunklem Grund. Elegant, weniger Einträge auf einmal.</li></ol></section>
+<section class="band" id="einkauf"><h2>6 · Einkaufsliste (zählt zusammen)</h2><div class="shot"><img src="platz-6.jpg" alt="Einkaufsliste, Entwürfe Platz 1 bis 4"></div><ol>
+<li class="p1"><b>Platz 1 · Einkauf-A1</b>„3 Zitronen · aus 2 Rezepten“ mit Rezeptnamen, Gänge als feine Überschriften, „Habe ich immer“ unten. Unser Vorsprung ist hier am deutlichsten.</li>
+<li><b>Platz 2 · Einkauf-A2</b>Weiße Karte mit Rezept-Bildchen, „Habe ich immer“ als Chips. Sehr griffig.</li>
+<li><b>Platz 3 · Einkauf-B1</b>Gänge mit „+ 3 weitere“. Klar, aber man sieht weniger auf einmal.</li>
+<li><b>Platz 4 · Einkauf-B2</b>Dunkel mit Serifen-Gängen. Im hellen Supermarkt schwerer lesbar.</li></ol></section>
+<section class="band" id="profil"><h2>7 · Profil</h2><div class="shot"><img src="platz-7.jpg" alt="Profil, Entwürfe Platz 1 bis 4"></div><ol>
+<li class="p1"><b>Platz 1 · Profil-A1</b>Drei Zahlen oben, Sprache, Einheiten, Haushalt, Plan und Einkauf als Listen, Abo ruhig und „Alles bleibt auf diesem iPhone“.</li>
+<li><b>Platz 2 · Profil-B1</b>Gleich aufgebaut, das Abo als rote Fläche, etwas werblicher.</li>
+<li><b>Platz 3 · Profil-A2</b>Kacheln in Farbe. Freundlich, aber unruhiger.</li>
+<li><b>Platz 4 · Profil-B2</b>Dunkel, schön gesetzt, passt nicht zum hellen Rest.</li></ol></section>
+<section class="band" id="gesamt"><h2>8 · Gesamtbild</h2><div class="shot"><img src="platz-8.jpg" alt="Gesamtbild, Entwürfe Platz 1 bis 4"></div><ol>
+<li class="p1"><b>Platz 1 · Gesamtbild-A1</b>„Heft“: Papier, Serifen, feine Linien, roter Plus-Knopf. Ruhig, eigenständig, gut lesbar in der Küche.</li>
+<li><b>Platz 2 · Gesamtbild-B1</b>Helles Heft mit runden Karten, sehr nah an Platz 1.</li>
+<li><b>Platz 3 · Gesamtbild-A2</b>„Tisch“: kräftiges Grün, große Bilder, Raster-Plan.</li>
+<li><b>Platz 4 · Gesamtbild-B2</b>„Abendküche“: dunkel und ruhig.</li></ol>
+<p class="src">Stand 14.12.2026 · Quellen: Apps/Rezeptheft/entwuerfe (Zweig claude/rezepte-leitbild), Auftrag AUFTRAG.md, Rangliste rangliste.json.</p></section>
