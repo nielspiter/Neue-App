@@ -9,5 +9,3 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 14:00 Wien · Annahme: Kein Ablesen des Messgeräts per Foto in der ersten Fassung; alle Daten bleiben auf dem iPhone. Grund: Datenschutz-Versprechen der App, Fragestellung offen · Apps/Pulsbuch/UEBERGABE.md
 - 2026-12-14 14:00 Wien · Annahme: Leitlinien-Farben (ESH 2023) nicht ab Werk; nur der eigene, vom Arzt genannte Zielbereich wird verglichen. Grund: kein Medizinprodukt, keine Deutung · Apps/Pulsbuch/SOLL.md
 - 2026-12-14 14:00 Wien · Annahme: Entwürfe nach Platz 1 je Bildschirm (Start-A1, Eintragen-A1, Leiste-A1, Verlauf-A1, Bericht-A1, Profil-A1, Gesamtbild-A1; Petrol + Aprikose), bis der Inhaber anders wählt. Grund: Grundregel „Alles auf Auto“, Rangliste der Entwurfsseite https://claude.ai/artifact/NACe3TAUFGK8u1pUQYCSrN · Apps/Pulsbuch/UEBERGABE.md
-
-- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).
