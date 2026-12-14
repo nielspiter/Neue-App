@@ -38,9 +38,15 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   - Symbol (`icon_motif.py`), Tests (Sonne, Mond, Wind, Jagdjahr, Fläche, Streckenliste), `screenshots.txt`, `APP.md`,
     `docs/jagdkarte/privacy.html`, `support.html`.
 
+- 14.12. (Konto 1, Chat „1 App-Programmierung › Jagd-Karte“): **8 Sprachen** (DE, EN, FR, ES, IT, PT, NL, PL) mit **Sprachauswahl**
+  im Profil (`L10n.swift`: `LanguageChoice`, `LanguagePicker`; Wurzel `.id(sprache)` + `.environment(\.locale)`). Texte: DE/EN in
+  `strings_gen.py`, übrige in `i18n/<sprache>.json` (Quelle `i18n/quelle.json`), von Sonnet gegengelesen (17 Korrekturen); check_strings grün.
+  Soll um Sprachen (9a) und 2. Schritt Web + Apple-ID + iCloud (9b) ergänzt. Gesprächsbuch `VERLAUF.md`. Projektseite:
+  `koordination/projektseite/projekte/jagdkarte.json` (cznay1). **Ein Prüflauf gestartet:** https://github.com/nielspiter/Neue-App/actions/runs/49290014740
+
 ## Nächster Schritt
 1. Gegenlesen auf Übersetzungsfehler erledigt (14.12., zweites Modell): kein sicherer Fehler; `frame()` vorsorglich in `frameCamera()` umbenannt.
-2. Ein Prüflauf (CI) für die erste Testversion – nur mit Ja (Regel 10.12.); vorher `scripts/aktive_apps.txt` NICHT ändern
+2. Prüflauf 49290014740 auswerten (Auftrag 13.12. gilt als Ja für einen Lauf je Testversion); bei Fehlern beheben, dann Testversion; vorher `scripts/aktive_apps.txt` NICHT ändern
    (Datei unter scripts/); CI baut geänderte Apps über `changed_apps.sh`. Danach Bildschirmfotos prüfen.
 3. Wahl des Inhabers je Bildschirm einarbeiten, sobald sie kommt (Entwurfsseite oben).
 4. Danach: Wind-Vorhersage (WeatherKit, braucht Fähigkeit an der App-ID → Inhaber/Steuerung), geprüfte Jagdzeiten-Tabellen je Land,
