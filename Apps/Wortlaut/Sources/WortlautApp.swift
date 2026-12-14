@@ -5,6 +5,8 @@ import PhotoCore
 @main
 struct WortlautApp: App {
     @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+    /// Sprache der App (Ich › Sprache der App). Ein Wechsel zeichnet die Hauptansicht sofort neu.
+    @AppStorage(AppLanguageChoice.storageKey) private var appLanguage = ""
 
     var body: some Scene {
         WindowGroup {
@@ -18,10 +20,11 @@ struct WortlautApp: App {
                     // Beim Einstieg `.straightToScan` zeigt der Kern keinen Plan; nur zur Sicherheit.
                     Color.clear.onAppear(perform: next)
                 },
-                main: { RootView() }
+                main: { RootView().id(appLanguage) }
             )
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.locale, AppLanguageChoice.locale)
         }
         .modelContainer(for: [Conversation.self, Folder.self])
     }

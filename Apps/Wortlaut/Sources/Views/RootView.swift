@@ -7,7 +7,8 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Query(sort: \Conversation.createdAt, order: .reverse) private var conversations: [Conversation]
-    @State private var tab = "home"
+    /// Bleibt beim Wechsel der App-Sprache erhalten (die Ansicht wird dabei neu gezeichnet).
+    @SceneStorage("wortlaut.tab") private var tab = "home"
     @State private var showRecorder = false
     @State private var showConsentNote = false
     @State private var homePath: [Conversation] = []

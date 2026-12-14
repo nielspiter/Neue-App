@@ -116,6 +116,8 @@
 "me.trust.body" = "Audio and text live only on this iPhone. No account, no cloud.";
 "me.storage" = "Storage";
 "me.storage.value" = "%d conversations · %@";
+"me.appLanguage" = "App language";
+"me.appLanguage.system" = "Same as iPhone";
 "me.language" = "Recognition language";
 "me.language.notOnDevice" = "Your iPhone can’t transcribe this language offline right now. You can often download it in iPhone Settings › General › Keyboard › Dictation.";
 "me.export" = "Sharing";

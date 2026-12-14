@@ -1,4 +1,15 @@
-# Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026
+# Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~15:30 Wien
+
+## Neu (Konto 1, Chat „1 App-Programmierung › Mitschrift (Wortlaut)“, Nachfolger, Startauftrag koordination/start/mitschrift.md)
+- Grundregel „Alles auf Auto“ (SOLL.md Nachtrag 14:00): Prüfläufe ohne Rückfrage. Alte Zeilen unten („kein Lauf ohne Ja“) sind überholt.
+- Sprachauswahl in der App: `Sources/L10n.swift` (`AppLanguageChoice`, `T()` liest die gewählte Sprache), Ich › „Sprache der App“
+  (Wie das iPhone + 8 Sprachen im eigenen Namen), Wechsel sofort (`RootView().id(appLanguage)`, Reiter bleibt über `@SceneStorage`).
+  Getrennt davon Ich › „Sprache der Erkennung“ (jetzt auch pt-PT, nl-NL, pl-PL). Kern-Texte folgen der Wahl erst, wenn der Kern das kann
+  (zentrale Aufgabe 04:40); eigene Kern-Überschreibungen (`kern.paywall.*`) gelten nach Neustart.
+- Texte FR, ES, IT, PT, NL, PL (`Resources/<sprache>.lproj`), `CFBundleLocalizations` mit 8 Sprachen.
+- `scripts/aktive_apps.txt` NUR auf diesem Zweig = Wortlaut (damit der Prüflauf nur Wortlaut baut). Vor dem Einmischen in den Sammelzweig zurücksetzen!
+- Projektseite über Dateien: `koordination/projektseite/projekte/mitschrift.json`, Fragen `fragen/mitschrift-*.json`, Annahmen in
+  `koordination/entscheidungen/wortlaut.md` (alles auf cznay1).
 
 Bau-Chat „1 App-Programmierung › Mitschrift (Konto 2)“, übernommen von Konto 1 (Zugang 1) am 14.12.2026 auf Anweisung des
 Inhabers (docs/abstimmung/an-zweiten-zugang.md auf cznay1, Nachtrag „Konto 2 übernimmt die Hauptarbeit“).

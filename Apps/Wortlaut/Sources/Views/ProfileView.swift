@@ -15,6 +15,7 @@ struct ProfileView: View {
     @Environment(\.openURL) private var openURL
     @Query private var conversations: [Conversation]
     @AppStorage("wortlaut.language") private var language = ""
+    @AppStorage(AppLanguageChoice.storageKey) private var appLanguage = ""
     @AppStorage("wortlaut.consentEachTime") private var consentEachTime = false
     @State private var options = ExportOptions.saved
     @State private var showManage = false
@@ -37,6 +38,12 @@ struct ProfileView: View {
                 Section {
                     LabeledContent(T("me.storage"), value: T("me.storage.value", conversations.count,
                                                               ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)))
+                    Picker(T("me.appLanguage"), selection: $appLanguage) {
+                        Text(T("me.appLanguage.system")).tag("")
+                        ForEach(AppLanguageChoice.codes, id: \.self) { code in
+                            Text(AppLanguageChoice.ownName(code)).tag(code)
+                        }
+                    }
                     Picker(T("me.language"), selection: languageBinding) {
                         ForEach(Self.languages, id: \.self) { code in
                             Text(Self.languageName(code)).tag(code)
@@ -139,10 +146,11 @@ struct ProfileView: View {
         Binding(get: { language.isEmpty ? Recorder.preferredLanguage : language }, set: { language = $0 })
     }
 
-    static let languages = ["de-DE", "de-AT", "de-CH", "en-US", "en-GB", "fr-FR", "it-IT", "es-ES", "tr-TR"]
+    static let languages = ["de-DE", "de-AT", "de-CH", "en-GB", "en-US", "fr-FR", "es-ES", "it-IT",
+                            "pt-PT", "nl-NL", "pl-PL", "tr-TR"]
 
     static func languageName(_ code: String) -> String {
-        Locale.current.localizedString(forIdentifier: code) ?? code
+        AppLanguageChoice.locale.localizedString(forIdentifier: code) ?? code
     }
 
     static func isOnDevice(_ code: String) -> Bool {

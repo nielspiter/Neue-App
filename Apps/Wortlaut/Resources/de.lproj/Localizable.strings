@@ -116,6 +116,8 @@
 "me.trust.body" = "Ton und Text liegen nur auf diesem iPhone. Kein Konto, keine Cloud.";
 "me.storage" = "Speicher";
 "me.storage.value" = "%d Gespräche · %@";
+"me.appLanguage" = "Sprache der App";
+"me.appLanguage.system" = "Wie das iPhone";
 "me.language" = "Sprache der Erkennung";
 "me.language.notOnDevice" = "Diese Sprache kann Ihr iPhone zurzeit nicht ohne Internet abschreiben. In den iPhone-Einstellungen unter Allgemein › Tastaturen › Diktat lässt sie sich oft laden.";
 "me.export" = "Teilen";
