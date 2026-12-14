@@ -27,51 +27,78 @@ Startauftrag: koordination/start/sprachen.md (cznay1). Entscheidungen: koordinat
 | App-Store-Texte/Bilder 8 Sprachen | 15.01.2027 | ja |
 | Veröffentlichung im App Store (nach Ja des Inhabers) | 29.01.2027 | ja |
 
-## Code-Stand (14.12.2026, erste Fassung, noch nie kompiliert)
-Kein Mac in der Arbeitsumgebung: Swift ist nur offline geprüft, der erste CI-Lauf steht aus (Commits mit `[skip ci]`).
+## Code-Stand (14.12.2026 abends: Prägeband gebaut, nach CI-Lauf 49336086454)
+Kein Mac in der Arbeitsumgebung: Die erste Fassung hat in CI-Lauf 49336086454 kompiliert und die Tests bestanden.
+Der Prägeband-Bau (Commits ab 42bfe0ae, alle `[skip ci]`) ist nur offline geprüft; der nächste CI-Lauf steht aus.
 
 **Was es gibt** (`Apps/Wortfang`, XcodeGen `project.yml`, Bundle `com.nielspiter.wortfang`, Proxy-ID `wortfang`):
 - Einstieg über `CoreRoot`/`CoreServices`; Fragebogen (Lernsprache aus 8, Anlass, Niveau, Minuten/Tag), Plan-Seite, dann Hauptbereich.
   Aufbau-Variante im Rezept: shell floating · Fortschritt counter · Antworten tiles · Titel links · Bezahlseite calm · Analyse rings.
-- Eigene Fünfer-Leiste (`Views/RootView.swift`): Heute · Szenen · Fangen (Kamera, Mitte) · Wörter · Ich.
-- Heute: Serie, Tagesrunde mit 1 Tipp startbar, Karteikasten mit 5 Fächern als Fortschrittsbild (kein Ring), „Neue Wörter fangen“, letzte Szenen.
-- Tagesrunde (`Views/RoundView.swift`, Logik `Lernlogik.swift`): 10–15 Aufgaben aus fälligen Wörtern (aufgefüllt mit neuen): Bedeutung → Wort,
-  Hören → Wort (iOS-Stimme `Aussprache.swift`, auch langsam), Satz aus Kacheln legen, Paare. Fehler: Wort kommt am Rundenende noch einmal,
-  Fach −1, morgen wieder dran; keine Sperre, keine Energie. Zähler „3 / 14“, Schließen jederzeit.
-- Wiederholung 1–3–7–14–30 Tage (`Wiederholung`), Serie mit einem freien Tag je Kalenderwoche (`Serie`).
-- Fangen: `ScanFlowView` (Auswertung startet nach dem Auslösen) → Ergebnis mit Sicherheitsstufe (`ConfidenceBadge`), „Bitte prüfen“, Wort ändern/löschen,
-  Titel, „Als Szene sichern“ (Foto → Szene in 3 Tipps). Text-Fotos (Speisekarte, Schild): Zeilen mit Übersetzung, wenn die KI `kind: text` meldet.
-- Szenen (eigene oben, Startpaket darunter), Szene mit Foto, Wörtern, Aussprache, Umbenennen/Löschen. Wörter: Suche, Filter (alle/heute dran/bitte prüfen), Fach-Zeichen.
-- Ich: Lernsprache, Minuten/Tag, tägliche Erinnerung (lokal), Sprache der App („Wie das iPhone“ + 8, sofort), Abo, Datenblatt, `CoreSettingsView`.
-- Speicher nur auf dem iPhone: `WortSpeicher` (JSON in Application Support, Fotos als JPEG daneben), keine SwiftData.
-- Startpaket `Resources/Startpaket.json`: 12 Szenen × 6 Wörter, je Wort Artikel, Grundform, Mehrzahl, gleichbedeutender Satz in **de, en, it, fr, es**
-  (Italienisch vollständig; jede dieser 5 als Lern- und Übersetzungssprache nutzbar). pt, nl, pl: noch kein Startpaket (Hinweis in „Szenen“, Fotos gehen).
-- Bezahlseite: `wortfang.premium.yearly` 49,99 €/Jahr, `wortfang.premium.monthly` 8,99 €/Monat (nur Beispielpreise im Code), 7 Tage Test, 3 Gratis-Fotos;
-  Startpaket und Tagesrunde immer gratis.
-- Texte: 189 Schlüssel in de, en, fr, es, it, pt, nl, pl (`Localizable.strings`, `InfoPlist.strings` mit Kamera-, Mikrofon-, Spracherkennungs-Text).
-- Aussehen zentral in `Sources/Stil.swift` (Platzhalter-Farben Tannengrün/Signal-Orange); der gewählte Entwurf aus `entwuerfe/` wird dort eingesetzt.
-- Proxy-Rezept `proxy/src/recipes/wortfang.ts` + Test `proxy/test/wortfang.test.ts`; `docs/wortfang/privacy.html`, `support.html` (Platzhalter für Name/E-Mail);
-  `screenshots.txt`; Wortfang in `scripts/aktive_apps.txt` eingetragen (wie Nachtbuch), sonst baut die CI die App nicht.
+- **Grundstil Prägeband** (Platz 1, `entwuerfe/bewertung.md`) zentral in `Sources/Stil.swift`: Farben hell/dunkel (Kühlgrau #EDEEF0,
+  Tinte #141414, Prägeband-Blau #1747A6, Rot #D7261E), Schrift-Rollen (Kopf 32 · Band-Zahl 22 · Titel/Wort 20 · Text 16 · Band 15 ·
+  Notiz 13 · Etikett 11, alle mit Dynamic Type `relativeTo:`), 3-pt-Ecken, 2-pt-Linien statt Schatten, `PraegeBand` mit schrägem
+  Anschnitt (`BandForm`), `PruefStempel`, `Etikett`, Tasten `WortTaste`/`WortRandTaste`/`WortLinkTaste`.
+- **Schriften** in `Resources/Fonts` (SIL OFL, Lizenztexte daneben), in `project.yml` unter `UIAppFonts`: Staatliches-Regular und
+  Assistant 400/600/800 (feste Schnitte aus der variablen Schrift von google/fonts mit fontTools erzeugt). Fehlt eine Schrift, nimmt die
+  App die Systemschrift in derselben Rolle. Assistant hat ą, ć, ń, ź, ż nicht: bei Polnisch (App- oder Lernsprache) Systemschrift für Text.
+- Eigene Fünfer-Leiste (`Views/RootView.swift`): Heute · Szenen · Fangen (Kamera, Mitte, blaues Feld mit Tinte-Rand) · Wörter · Ich.
+- **Heute** (Entwurf Heute V2): Kopf mit Datum, Lernsprache, Serie als Zahl + 7 Striche (freier Tag rot); Tagesrunde oben
+  („14 KARTEN FÄLLIG“, aus welchen Szenen, ca. Minuten, ohne Strafpunkte, ein Tipp); **Merktreppe** (`MerktreppeBild`, 5 Stufen
+  1–3–7–14–30 Tage mit Wortzahl auf Bändern, ersetzt den Karteikasten); eigene Foto-Szenen mit Wort-Etiketten; Reise-Streifen
+  („BOLOGNA · 12.04.2027 · noch 119 Tage“), sobald im Lernausweis eine Reise eingetragen ist.
+- **Tagesrunde** (Entwurf Runde V2, `Views/RoundView.swift`, Logik `Lernlogik.swift`): Zähler „5/14“ + Bandleiste; Aufgaben im Wechsel
+  Bild/Bedeutung → Wort (eigenes Foto mit roter Markierung am Ding, wenn die Lage bekannt ist; Antwort-Streifen mit Artikel-Spalte,
+  erst wählen, dann „Prüfen“), Hören, Satz aus Bändern legen, **Tippen** (Artikel freiwillig, Akzente egal), **Sprechen**
+  (`Spracherkennung.swift`: `SFSpeechRecognizer` mit `requiresOnDeviceRecognition = true`; ohne Erkennung oder Erlaubnis wird übersprungen,
+  „Kann gerade nicht sprechen“ macht weitere Sprech-Aufgaben zu Hör-Aufgaben), Paare. Fehler: kein Abzug, das Wort kommt am Ende
+  der Runde noch einmal und morgen wieder; Abschluss nennt die wiederholten Fehler.
+- Wiederholung 1–3–7–14–30 Tage (`Wiederholung`, `Merktreppe`), Plan-Vorschau heute/morgen/diese Woche (`Planvorschau`),
+  Serie mit einem freien Tag je Kalenderwoche (`Serie`, Wochenansicht `Serie.woche`).
+- **Fangen** (Entwurf Fangen V2): `ScanFlowView` → Ergebnis mit nummerierten Marken am Foto (Lage `x`, `y` aus dem Proxy-Rezept,
+  Ersatzlagen, wenn sie fehlen), Wortliste mit Sicherheit als Wort („sicher“, „ziemlich“, Stempel „bitte prüfen“), Zeile antippen =
+  ändern/löschen mit Spickzettel, Szenen-Name, „Als Szene sichern · n Wörter“. Text-Fotos zeigen die gelesenen Zeilen.
+- **Szenen** (Entwurf Szenen V2): Reiter Meine · Startpaket · Reise; Zeilen mit Foto-Ausschnitt, Wortzahl, fällig, Datum, Mini-Stapel;
+  Startpaket zusätzlich als zweispaltige Liste. Szene: Foto mit Nummern, Wörter, Spickzettel, „Für die Reise“, Umbenennen/Löschen.
+- **Wörter** (Entwurf Wörter V2): Merktreppe groß, Plan-Kasten heute/morgen/diese Woche, Suche, Filter, Liste mit „Stufe 3 · 21.12.“;
+  Wort antippen = Bearbeiten mit Spickzettel (Artikel + Geschlecht, Mehrzahl, Regel der Lernsprache) und Stufe/Termin.
+- **Ich** (Entwurf Ich V2): Lernausweis (Lerne, Niveau, Anlass, Abreise, Pro Tag, Erinnerung – jedes Feld direkt änderbar), Serie als
+  7 Kästchen der Woche mit freiem Tag, App-Sprache „Wie das iPhone“ + 8 in zwei Spalten (sofort), Datenblatt, Abo, `CoreSettingsView`.
+- Speicher nur auf dem iPhone: `WortSpeicher` (JSON in Application Support, Fotos als JPEG daneben), keine SwiftData. Neu je Wort `px/py`
+  (Lage im Foto), je Szene `trip`; beide optional, ältere Daten bleiben lesbar.
+- Startpaket `Resources/Startpaket.json`: 12 Szenen × 6 Wörter in **allen 8 Sprachen** (neu: pt in europäischem Portugiesisch, nl, pl;
+  Polnisch ohne Artikel, Mehrzahl ohne Artikel). Prüfliste durch Muttersprachler steht vor der Freigabe noch aus (SOLL Abschnitt 4).
+- Bezahlseite (Kern, Aufbau `calm`): Titel „Ehrlich gerechnet.“, zuerst was gratis bleibt (`paywall.free`), Vorteile, beide Preise
+  (Jahr vorausgewählt), Abbuchungstag, Erinnerung und Kündigen-Hinweis setzt der Kern. `wortfang.premium.yearly` 49,99 €/Jahr,
+  `wortfang.premium.monthly` 8,99 €/Monat (Beispielpreise), 7 Tage Test, 3 Gratis-Fotos; Startpaket und Tagesrunde immer gratis.
+  Die Beleg-Optik des Entwurfs (gestrichelter Ablauf-Kasten) kann der Kern nicht; dafür wäre ein Kern-Wunsch nötig.
+- Texte: 264 Schlüssel in de, en, fr, es, it, pt, nl, pl (`Localizable.strings`, `InfoPlist.strings` mit Kamera-, Mikrofon-,
+  Spracherkennungs-Text); alte Karteikasten-Texte entfernt.
+- Proxy-Rezept `proxy/src/recipes/wortfang.ts` (Fassung 2: zusätzlich `x`, `y` je Wort) + Test `proxy/test/wortfang.test.ts`;
+  `docs/wortfang/privacy.html`, `support.html` (Platzhalter für Name/E-Mail); `screenshots.txt`; Eintrag in `scripts/aktive_apps.txt`.
 
-**Offline-Prüfungen (14.12.)**
-- `python3 scripts/check_strings.py`: Übersetzungen OK (nur Hinweise „unbenutzt“ für dynamische Schlüssel `lang.*`, `starter.*`, `tab.*`).
-- `cd proxy && npm test`: 95 von 95 grün (3 neue für wortfang); `npm run typecheck`: ohne Fehler.
-- `koordination/zugang1/kernimport.py HEAD Wortfang`: 19 Dateien, 0 auffällig.
-- `koordination/zugang1/quellwaechter.py HEAD Wortfang`: Teil 2 (Quelltext-Wächter in Tests) 0 Treffer; Teil 1 meldet 2 Treffer zu
-  `DataSheetTests` – diese Tests gibt es in Wortfang nicht (Menüwahl meldet dieselben 2), also nicht zutreffend.
-- Syntax aller 19 Swift-Dateien mit tree-sitter-swift geparst: 0 Fehler (ersetzt keinen Compiler).
+**Offline-Prüfungen (14.12. abends, Prägeband-Bau)**
+- `python3 scripts/check_strings.py`: Übersetzungen OK (nur Hinweise „unbenutzt“ für dynamische Schlüssel `lang.*`, `starter.*`, `tab.*`,
+  `hint.rule.*`, `gender.*`); kein pauschaler Datenschutz-Satz in Wortfang.
+- `cd proxy && npm test`: 95 von 95 grün; `npm run typecheck`: ohne Fehler.
+- `koordination/zugang1/kernimport.py HEAD Wortfang`: 21 Dateien, 0 auffällig.
+- `koordination/zugang1/quellwaechter.py HEAD Wortfang`: 2 Treffer zu `DataSheetTests` wie vorher (gibt es in Wortfang nicht, nicht zutreffend).
+- Syntax aller 21 Swift-Dateien mit tree-sitter-swift geparst: 0 Fehler (ersetzt keinen Compiler).
+- Tests ergänzt: Startpaket vollständig in allen 8 Sprachen (12 × 6, erlaubte Artikel), Merktreppe-Zählung, Plan-Vorschau, Wochen-Serie
+  mit freiem Tag, Tippen/Sprechen-Vergleich, Spickzettel, Reise-Tage, Lage im Foto, Runde mit/ohne Sprech-Aufgabe.
 
 **Offen**
-- Erster CI-Bau (Kompilierfehler möglich, siehe Risiken). Danach Bildschirmfotos.
-- Sprechen-Aufgabe mit Spracherkennung auf dem iPhone (SOLL P7) fehlt noch; Texte für Mikrofon/Spracherkennung sind schon da.
+- CI-Lauf für den Prägeband-Bau (Kompilierfehler möglich, siehe Risiken). Danach Bildschirmfotos mit dem neuen Stil.
 - „3 Fotos je Tag gratis“ (SOLL V2): der Kern kennt nur eine Gesamtzahl → jetzt 3 insgesamt (Wunsch an den Kern in APP.md).
-- Reise-Modus (V4), Startpaket pt/nl/pl, Prüfliste 200 Alltagswörter je Sprache (Artikel/Geschlecht), Entwurf aus `entwuerfe/` in `Stil.swift` einsetzen,
-  App-Symbol (Platzhalter), Fragebogen-Texte des Kerns folgen der iPhone-Sprache (Kern hat nur de/en).
+- Prüfliste 200 Alltagswörter je Sprache (Artikel/Geschlecht) und Muttersprachler-Durchsicht des Startpakets (besonders pt, nl, pl).
+- Proxy mit Fassung 2 des Rezepts veröffentlichen (`proxy.yml`), sonst fehlen die Lagen und die App nutzt Ersatzlagen.
+- Name („Etiqo“?) und App-Symbol (Platzhalter); Fragebogen-Texte des Kerns folgen der iPhone-Sprache (Kern hat nur de/en).
 
-**Risiken für den ersten Kompilierlauf**
-- Nie kompiliert: Tippfehler in Typen/Argumenten möglich; besonders `@Observable`-Speicher (`WortSpeicher`), generische `RundenPlan.baue(…, rng:)`,
-  `ScanFlowView<CaptureResult, CatchResultView>`, `FlowLayout` aus dem Kern, `Section`-Kopf/Fuß-Schreibweise.
-- Tests lesen `Startpaket.json`/`DemoFang.json` aus `Bundle.main` (gehostete Tests wie bei Menüwahl).
+**Risiken für den nächsten Kompilierlauf**
+- Neu und nie kompiliert: `Spracherkennung.swift` (`AVAudioApplication`, `SFSpeechRecognizer`, `installTap`), `Font.custom(…, relativeTo:)`
+  mit `.width(.condensed)`-Ersatz, `switch` über `Font.Weight`, `.textCase(nil)` im Ternär, Tupel-Listen in `SzenenFoto`,
+  `Menu { Picker }` im Lernausweis, `Text + Text` mit `.font`/`.foregroundColor`.
+- Schriften: Die PostScript-Namen (`Staatliches-Regular`, `Assistant-Regular/-SemiBold/-ExtraBold`) sind in den Dateien gesetzt;
+  stimmen sie nicht, greift still die Systemschrift (kein Absturz).
 - Achtung Zweig: Die Entwurfs-Commits 1123a10d und baeba4a8 haben Code, Proxy-Rezept und den CI-Eintrag versehentlich gelöscht
   (wiederhergestellt mit 46aab916 und 16d6d298). Vor jedem Entwurfs-Commit nur `Apps/Wortfang/entwuerfe/` aufnehmen
-  (`git commit -- Apps/Wortfang/entwuerfe`) und danach prüfen: `git ls-tree -r --name-only HEAD Apps/Wortfang/Sources | wc -l` muss 18 sein.
+  (`git commit -- Apps/Wortfang/entwuerfe`) und danach prüfen: `git ls-tree -r --name-only HEAD Apps/Wortfang/Sources | wc -l` muss mindestens 20 sein (seit dem Prägeband-Bau).
