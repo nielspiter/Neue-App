@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Revier-Grenze als gestrichelte Linie, darin ein Sitz mit Witterungsfahne (das Markenzeichen des Startbildschirms). -->
+  <rect width="1024" height="1024" fill="#F1F4F6"/>
+  <path d="M190 330 L470 170 L850 300 L800 760 L330 860 L160 610 Z" fill="none" stroke="#101419" stroke-width="44" stroke-dasharray="90 50" stroke-linejoin="miter"/>
+  <path d="M470 600 L720 280 L850 500 Z" fill="#FF5F00"/>
+  <circle cx="470" cy="600" r="78" fill="#101419"/>
+</svg>

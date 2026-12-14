@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- 3b (nach blinder Bewertung): Hochsitz mit Kanzeldach als Silhouette, von der Kanzel geht der Witterungskeil (Geruchsfahne) aus. -->
+  <rect width="1024" height="1024" fill="#FF5F00"/>
+  <path d="M250 300 L450 210 L650 300 Z" fill="#101419"/>
+  <rect x="280" y="300" width="340" height="170" fill="#101419"/>
+  <path d="M310 470 L240 840 L320 840 L380 470 Z M520 470 L580 840 L660 840 L590 470 Z" fill="#101419"/>
+  <rect x="300" y="590" width="300" height="48" fill="#101419"/>
+  <rect x="285" y="715" width="330" height="48" fill="#101419"/>
+  <path d="M620 385 L900 250 L900 520 Z" fill="#F1F4F6"/>
+</svg>

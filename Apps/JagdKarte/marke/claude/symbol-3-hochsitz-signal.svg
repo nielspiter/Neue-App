@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Hochsitz als Nummernschild der Drückjagd: schwarze Leiter-Silhouette auf Signal-Orange, oben die Kanzel, rechts drei Windstriche. -->
+  <rect width="1024" height="1024" fill="#FF5F00"/>
+  <rect x="300" y="250" width="300" height="190" fill="#101419"/>
+  <path d="M320 440 L250 840 L330 840 L390 440 Z M510 440 L570 840 L650 840 L580 440 Z" fill="#101419"/>
+  <rect x="300" y="560" width="300" height="50" fill="#101419"/>
+  <rect x="290" y="690" width="320" height="50" fill="#101419"/>
+  <rect x="660" y="270" width="160" height="44" fill="#F1F4F6"/>
+  <rect x="660" y="350" width="220" height="44" fill="#F1F4F6"/>
+  <rect x="660" y="430" width="120" height="44" fill="#F1F4F6"/>
+</svg>

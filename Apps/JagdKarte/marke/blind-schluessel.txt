@@ -1,0 +1,1 @@
+Blind-Reihenfolge: 1=astra-b, 2=claude-1, 3=astra-a, 4=claude-3, 5=astra-c, 6=claude-2

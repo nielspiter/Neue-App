@@ -94,6 +94,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - 14.12. ~22:45 Wien (Konto 2): **Name entschieden: VentoMap** (Astra-Bericht `frage-design-jagdkarte-name-1.md` auf cznay1; Claude schließt sich an, Einigung
   Runde 2, `marke/NAME.md`). Astra-Symbole A/B/C in `marke/astra/` (Vorschau). Hürde Marke in `koordination/HUERDEN.md`. App heißt im Code noch „Jagd-Karte“
   (Umbenennen: `CFBundleDisplayName`, Texte mit „Jagd-Karte“, Store-Texte, privacy/support – eigener Schritt nach dem Symbol).
+- 14.12. ~23:00 Wien (Konto 2): **Symbol Stufe c**: 3 Claude-Symbole (`marke/claude/`), blinder Prüfer über alle 6 → Platz 1 Claude 3 „Hochsitz-Signal“ (19/25),
+  Astras A fällt als Apple-Standard-Windsymbol durch (11). Verbessert zu 3b „Hochsitz mit Witterungskeil“. Astra-Runde 2 eingereiht (`frage-design-jagdkarte-symbol-1`).
+  Protokoll `marke/SYMBOL.md`. 24 erledigte Zeilen in anfrage.txt markiert (Lauf nimmt jetzt 24 je Lauf).
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Witterungs-V: vom Sitz (Punkt unten) öffnet sich die Geruchsfahne als V nach oben; drei Ringe = Entfernung. -->
+  <rect width="1024" height="1024" fill="#101419"/>
+  <path d="M512 800 L200 250 L380 250 L512 520 L644 250 L824 250 Z" fill="#FF5F00"/>
+  <circle cx="512" cy="800" r="70" fill="#F1F4F6"/>
+  <circle cx="512" cy="800" r="30" fill="#101419"/>
+</svg>
