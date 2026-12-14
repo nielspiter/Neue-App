@@ -43,6 +43,8 @@ struct HaltungscheckApp: App {
             .environment(launcher)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLanguage.locale)
+            .preferredColorScheme(.dark)
+            .tint(AppRecipe.theme.accent)
             .id(language)
         }
         .modelContainer(for: [TechniqueCheck.self, DrillLog.self, Workout.self, Routine.self, CustomLift.self, BodyMeasure.self])

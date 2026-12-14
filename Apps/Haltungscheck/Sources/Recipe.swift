@@ -5,19 +5,20 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "exercise"
 
-    /// Aufbau-Zeile „Haltungscheck“ aus docs/VARIANTEN.md.
+    /// Grunddesign „Nachtstudio“ (Empfehlung der Entwurfsseite 14.12.2026, entwuerfe/empfehlung.json; Annahme bis zur Wahl des Inhabers):
+    /// Signalgelb auf Graphit, dunkel, hoher Kontrast für kurze Blicke zwischen den Sätzen. Menü-Aufbau weiter nach Zeile „Haltungscheck“ (docs/VARIANTEN.md).
     static let theme = Theme(
-        accent: Color(hex: 0xC026D3),
-        accentSecondary: Color(hex: 0x6D28D9),
-        onAccent: .white,
+        accent: Color(hex: 0xFACC15),
+        accentSecondary: Color(hex: 0xFB7185),
+        onAccent: Color(hex: 0x0E0E11),
         fontDesign: .default,
-        cornerRadius: 18,
+        cornerRadius: 8,
         scanSymbol: "figure.strengthtraining.functional",
-        surface: .elevated,
-        buttonShape: .capsule,
+        surface: .outlined,
+        buttonShape: .rounded,
         buttonFill: .solid,
         backdrop: .grouped,
-        headingWeight: .bold,
+        headingWeight: .heavy,
         layout: LayoutVariants(
             shell: .classic,
             onboardingProgress: .segments,

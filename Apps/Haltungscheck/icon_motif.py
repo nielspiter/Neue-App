@@ -1,8 +1,10 @@
-"""App-Symbol-Motiv für Haltungscheck: Figur in der Kniebeuge als Linien-Skelett mit Winkel-Bogen am Knie."""
+"""App-Symbol-Motiv für Satzbuch (Grunddesign „Nachtstudio“): signalgelbe Figur in der Kniebeuge auf Graphit, Winkel-Bogen am Knie.
+Erzeugen: python3 scripts/make_icon.py Apps/Haltungscheck/Resources/Assets.xcassets/AppIcon.appiconset/icon.png "#26262D" "#0E0E11" Apps/Haltungscheck/icon_motif.py"""
 
 
 def draw(d, S, W):
-    soft = (255, 255, 255, 110)
+    W = (250, 204, 21, 255)  # Signalgelb #FACC15 statt Weiß
+    soft = (250, 204, 21, 90)
     # Gelenkpunkte einer seitlichen Kniebeuge (Blick nach rechts).
     head = (470, 250)
     shoulder = (430, 360)
