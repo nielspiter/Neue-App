@@ -527,8 +527,8 @@
       "titel": "Platz 1 nach Abstimmung in die App: Grundstil Wettkampfscheibe, Schriften Teko/Archivo einbetten, Hantel-Wochenziel, Prüflauf",
       "status": "laeuft",
       "datum": "2026-12-14",
-      "ergebnis": "Gebaut (Brand.swift, Schriften eingebettet, Hantel-Wochenziel in Ich und Verlauf); Prüflauf steht aus.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/Sources/Log/Brand.swift",
+      "ergebnis": "Gebaut (Brand.swift, Schriften eingebettet, Hantel-Wochenziel in Ich und Verlauf); Prüflauf läuft.",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49326095936",
       "stunden": 5
     }
   ],
@@ -686,6 +686,6 @@
       "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
     }
   ],
-  "aktualisiert": "2026-12-14T15:40:00Z",
+  "aktualisiert": "2026-12-14T15:50:00Z",
   "von": "Konto 2 · Trainings-Tagebuch (Teil 4)"
 }
