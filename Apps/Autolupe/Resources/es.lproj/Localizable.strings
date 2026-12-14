@@ -305,3 +305,30 @@
 "vin.scan" = "Escanear con la cámara";
 "vin.scan.title" = "Escanear el número de bastidor";
 "vin.scan.hint" = "Apunta la cámara al código de barras de la puerta del conductor, a la placa en la base del parabrisas o al campo E del permiso de circulación.";
+
+/* Beispiel-Bestand für Bildschirmfotos */
+"demo.1.t" = "La pintura de la aleta delantera derecha no coincide";
+"demo.1.r" = "A contraluz más clara que la puerta, superficie más fina: probablemente repintada.";
+"demo.1.q" = "¿Se pintó o se cambió la aleta? ¿Hay factura?";
+"demo.2.t" = "Neumáticos delanteros solo 3,0 mm";
+"demo.2.r" = "Pronto harán falta dos neumáticos de verano nuevos.";
+"demo.2.q" = "¿Incluye neumáticos de invierno?";
+"demo.3.t" = "Holgura del capó a la derecha 2 mm mayor";
+"demo.3.r" = "Puede ser solo ajuste; pregunta junto con la estación 2.";
+"demo.3.q" = "¿Tuvo el coche un golpe delante a la derecha?";
+"demo.4.t" = "Arañazo en el lateral trasero izquierdo";
+"demo.4.r" = "Superficial, no se ve la imprimación.";
+"demo.4.q" = "¿El arañazo ya está incluido en el precio?";
+"demo.5.t" = "Impactos de piedras en el capó";
+"demo.5.r" = "Muchos impactos pequeños, típicos de autopista.";
+"demo.6.t" = "Abolladura en la aleta delantera derecha";
+"demo.6.r" = "El reflejo de luz se quiebra.";
+"demo.6.q" = "¿De dónde viene la abolladura?";
+"demo.7.t" = "Puerta trasera izquierda de otro tono";
+"demo.7.r" = "Con luz rasante más oscura que la puerta delantera.";
+"demo.7.q" = "¿Se pintó la puerta?";
+"demo.8.t" = "Inicio de óxido en el estribo derecho";
+"demo.8.r" = "Ampollas marrones en la unión con el paso de rueda.";
+"demo.8.q" = "¿Se ha tratado ya el estribo?";
+"demo.9.t" = "Neumáticos delanteros solo 2,1 mm";
+"demo.9.r" = "Justo por encima del límite legal.";

@@ -305,3 +305,30 @@
 "vin.scan" = "Mit der Kamera scannen";
 "vin.scan.title" = "Fahrgestellnummer scannen";
 "vin.scan.hint" = "Kamera auf den Strichcode in der Fahrertür, das Schild unten an der Frontscheibe oder Feld E im Fahrzeugschein halten.";
+
+/* Beispiel-Bestand für Bildschirmfotos */
+"demo.1.t" = "Lack Kotflügel vorn rechts weicht ab";
+"demo.1.r" = "Im Gegenlicht heller als die Tür, feinere Oberfläche – wahrscheinlich nachlackiert.";
+"demo.1.q" = "Wurde der Kotflügel lackiert oder getauscht? Gibt es eine Rechnung?";
+"demo.2.t" = "Reifen vorn nur 3,0 mm";
+"demo.2.r" = "Zwei neue Sommerreifen werden bald fällig.";
+"demo.2.q" = "Gibt es noch Winterreifen dazu?";
+"demo.3.t" = "Spalt Haube rechts 2 mm breiter";
+"demo.3.r" = "Kann Einstellung sein; zusammen mit Station 2 nachfragen.";
+"demo.3.q" = "Hatte das Auto vorn rechts einen Schaden?";
+"demo.4.t" = "Kratzer Seitenteil hinten links";
+"demo.4.r" = "Oberflächlich, Grundierung nicht sichtbar.";
+"demo.4.q" = "Ist der Kratzer schon im Preis berücksichtigt?";
+"demo.5.t" = "Steinschläge Haube";
+"demo.5.r" = "Viele kleine Einschläge, typisch für Autobahn.";
+"demo.6.t" = "Delle Kotflügel vorn rechts";
+"demo.6.r" = "Lichtreflex knickt ab.";
+"demo.6.q" = "Woher stammt die Delle?";
+"demo.7.t" = "Tür links hinten Farbton anders";
+"demo.7.r" = "Im Schräglicht dunkler als die Vordertür.";
+"demo.7.q" = "Wurde die Tür lackiert?";
+"demo.8.t" = "Schweller rechts Rostansatz";
+"demo.8.r" = "Braune Blasen am Übergang zum Radlauf.";
+"demo.8.q" = "Wurde der Schweller schon einmal behandelt?";
+"demo.9.t" = "Reifen vorn nur 2,1 mm";
+"demo.9.r" = "Knapp über der gesetzlichen Grenze.";

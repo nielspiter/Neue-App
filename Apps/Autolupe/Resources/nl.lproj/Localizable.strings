@@ -305,3 +305,30 @@
 "vin.scan" = "Scannen met de camera";
 "vin.scan.title" = "Chassisnummer scannen";
 "vin.scan.hint" = "Richt de camera op de streepjescode in de bestuurdersdeur, het plaatje onderaan de voorruit of veld E van het kentekenbewijs.";
+
+/* Beispiel-Bestand für Bildschirmfotos */
+"demo.1.t" = "Lak voorspatbord rechts wijkt af";
+"demo.1.r" = "In tegenlicht lichter dan de deur, fijner oppervlak – waarschijnlijk overgespoten.";
+"demo.1.q" = "Is het spatbord gespoten of vervangen? Is er een factuur?";
+"demo.2.t" = "Banden voor nog maar 3,0 mm";
+"demo.2.r" = "Binnenkort zijn twee nieuwe zomerbanden nodig.";
+"demo.2.q" = "Horen er winterbanden bij?";
+"demo.3.t" = "Kier motorkap rechts 2 mm breder";
+"demo.3.r" = "Kan afstelling zijn; samen met station 2 navragen.";
+"demo.3.q" = "Heeft de auto rechtsvoor schade gehad?";
+"demo.4.t" = "Kras zijpaneel linksachter";
+"demo.4.r" = "Oppervlakkig, grondverf niet zichtbaar.";
+"demo.4.q" = "Is de kras al in de prijs verwerkt?";
+"demo.5.t" = "Steenslag op motorkap";
+"demo.5.r" = "Veel kleine inslagen, typisch voor snelweg.";
+"demo.6.t" = "Deuk voorspatbord rechts";
+"demo.6.r" = "De lichtreflectie knikt.";
+"demo.6.q" = "Waar komt de deuk vandaan?";
+"demo.7.t" = "Deur linksachter andere tint";
+"demo.7.r" = "In strijklicht donkerder dan de voordeur.";
+"demo.7.q" = "Is de deur overgespoten?";
+"demo.8.t" = "Beginnende roest dorpel rechts";
+"demo.8.r" = "Bruine blaasjes bij de overgang naar de wielkast.";
+"demo.8.q" = "Is de dorpel al eens behandeld?";
+"demo.9.t" = "Banden voor nog maar 2,1 mm";
+"demo.9.r" = "Net boven de wettelijke grens.";

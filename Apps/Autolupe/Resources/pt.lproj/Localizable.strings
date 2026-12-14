@@ -305,3 +305,30 @@
 "vin.scan" = "Ler com a câmara";
 "vin.scan.title" = "Ler o número do quadro";
 "vin.scan.hint" = "Aponte a câmara para o código de barras na porta do condutor, para a placa no fundo do para-brisas ou para o campo E do documento do veículo.";
+
+/* Beispiel-Bestand für Bildschirmfotos */
+"demo.1.t" = "Pintura do guarda-lamas dianteiro direito diferente";
+"demo.1.r" = "Contra a luz mais clara do que a porta, superfície mais fina – provavelmente repintado.";
+"demo.1.q" = "O guarda-lamas foi pintado ou substituído? Há fatura?";
+"demo.2.t" = "Pneus da frente só 3,0 mm";
+"demo.2.r" = "Em breve serão precisos dois pneus de verão novos.";
+"demo.2.q" = "Vem com pneus de inverno?";
+"demo.3.t" = "Folga do capô à direita 2 mm maior";
+"demo.3.r" = "Pode ser só afinação; pergunte junto com a estação 2.";
+"demo.3.q" = "O carro teve algum dano à frente do lado direito?";
+"demo.4.t" = "Risco no painel traseiro esquerdo";
+"demo.4.r" = "Superficial, primário não visível.";
+"demo.4.q" = "O risco já está considerado no preço?";
+"demo.5.t" = "Picadas de pedra no capô";
+"demo.5.r" = "Muitas picadas pequenas, típicas de autoestrada.";
+"demo.6.t" = "Mossa no guarda-lamas dianteiro direito";
+"demo.6.r" = "O reflexo da luz quebra.";
+"demo.6.q" = "De onde vem a mossa?";
+"demo.7.t" = "Porta traseira esquerda com outro tom";
+"demo.7.r" = "Com luz rasante mais escura do que a porta da frente.";
+"demo.7.q" = "A porta foi pintada?";
+"demo.8.t" = "Início de ferrugem na embaladeira direita";
+"demo.8.r" = "Bolhas castanhas na ligação à cava da roda.";
+"demo.8.q" = "A embaladeira já foi tratada?";
+"demo.9.t" = "Pneus da frente só 2,1 mm";
+"demo.9.r" = "Mesmo acima do limite legal.";
