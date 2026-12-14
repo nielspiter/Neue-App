@@ -122,10 +122,12 @@
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "wartet auf Video-Chat",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "11 Video-Auswertungen gelesen: Menü Pregnancy+ Heute · Baby · Ich · Premium · Mehr bestätigt; gesperrte Werkzeuge sind die Hauptbeschwerde.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 7,
@@ -205,12 +207,23 @@
    "stunden_ist": 0.5
   },
   {
+   "nr": 13.1,
+   "phase": "Entwürfe",
+   "titel": "Entwurfsseite neu nach Vorgabe 15:40: 5 Grundstile, je Bildschirm 5 Varianten (Marktführer + 4 eigene, 1 Empfehlung)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Stile (Rosé & Apricot empfohlen, Mitternacht, Klar, Sorbet, Plakat), 35 Varianten, Seite färbt beim Stilwechsel um.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/entwuerfe/auswahl.html",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
    "status": "wartet",
    "datum": "2026-12-14",
-   "ergebnis": "Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut.",
+   "ergebnis": "Neue Frage schwangerschaft-entwuerfe (5 Grundstile, je Bildschirm 5 Varianten); bis dahin gilt die Empfehlung.",
    "link": "https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx"
   },
   {
@@ -412,6 +425,16 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49304390930",
    "beschreibung": "In der TestFlight-App auf dem iPhone, sobald Apple sie aufbereitet hat"
+  },
+  {
+   "titel": "Entwurfsseite 2: Grundstile und Varianten",
+   "art": "Entwürfe",
+   "version": "2",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/entwuerfe/auswahl.html",
+   "repo_pfad": "Apps/Bauchgefuehl/entwuerfe/auswahl.html",
+   "zweig": "claude/schwangerschaft-leitbild",
+   "beschreibung": "5 Grundstile zum Umschalten, je Bildschirm 5 Varianten mit Marktführer und Empfehlung"
   }
  ],
  "festlegungen": [
@@ -421,6 +444,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Videos ausgewertet; Entwurfsseite nach neuer Vorgabe (5 Stile, 5 Varianten) neu gebaut, neue Frage gestellt."
+  },
   {
    "datum": "2026-12-14",
    "text": "Prüflauf grün, Testversion auf TestFlight hochgeladen."
@@ -438,6 +465,6 @@
    "text": "Gestartet; Leitbild und Soll fertig; Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14T14:30:00Z",
+ "aktualisiert": "2026-12-14T15:25:00Z",
  "von": "1 App-Programmierung › Schwangerschaft"
 }
