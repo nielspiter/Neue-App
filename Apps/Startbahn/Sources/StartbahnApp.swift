@@ -49,7 +49,7 @@ final class AppNav {
     var rightsFlight: UUID?
 }
 
-/// Lokale Erinnerungen (SOLL.md P4): Vorabend, Check-in (24 h), 3 h vor Abflug. Alles bleibt auf dem iPhone.
+/// Lokale Erinnerungen (SOLL.md P4): Check-in (24 h) und 3 h vor Abflug. Alles bleibt auf dem iPhone.
 enum ReminderPlanner {
     static let prefix = "flug."
 

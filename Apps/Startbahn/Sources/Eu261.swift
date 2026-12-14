@@ -103,7 +103,7 @@ enum Eu261 {
     }
 
     static func evaluate(_ input: Input, calendar: Calendar = .current) -> Result {
-        let deadline = deadline(for: input.flightDate, calendar: calendar)
+        let deadline = Self.deadline(for: input.flightDate, calendar: calendar)
         guard let a = Airports.find(input.from), let b = Airports.find(input.to) else {
             return Result(verdict: .unknown, distanceKm: nil, tier: 0, reduced: false,
                           checks: [Check(key: "rights.check.airport", value: "?", passed: nil)], deadline: deadline)
@@ -113,7 +113,7 @@ enum Eu261 {
         let full = tier(distanceKm: d, intraEU: intraEU)
         var checks: [Check] = []
 
-        let applies = applies(from: a, to: b, airlineCode: input.airlineCode)
+        let applies = Self.applies(from: a, to: b, airlineCode: input.airlineCode)
         checks.append(Check(key: a.inEU261Area ? "rights.check.departEU" : "rights.check.arriveEU",
                             value: applies ? "✓" : "✗", passed: applies))
         checks.append(Check(key: "rights.check.distance", value: "\(Int(d.rounded()))", passed: nil))
