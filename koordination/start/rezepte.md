@@ -15,3 +15,5 @@ Nachtrag 05:00 Wien: Nicht selbst in die Projektseite schreiben, sondern koordin
 
 
 Wichtig (05:00 Wien): NIE ArtifactData benutzen (weder lesen noch schreiben) – das löst beim Inhaber ein Erlauben-Fenster aus. Projektseite nur über Dateien: koordination/projektseite/LIESMICH.md. Keine Nachrichten an andere Chats (send_message), keine Aktion, die den Inhaber etwas bestätigen lässt.
+
+Nachtrag 14:00 Wien: GRUNDREGEL „Alles auf Auto“ (SOLL.md Nachtrag 14:00). Verboten: ArtifactData, send_message, Workflow (öffnen beim Inhaber ein Fenster).
