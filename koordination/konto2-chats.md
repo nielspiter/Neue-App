@@ -51,7 +51,7 @@ Jeder App-Chat baut (kein Spiegel mehr) und hat einen eigenen stündlichen Wecke
 | Zutatenklar | session_017o49zCF2zW1MK8LoGxYyBr | claude/zutatenklar-leitbild | trig_012dVNb8kEE7UeqKSU8DqSkn |
 | Schwangerschaft | session_017o49zB1PRe6aXvt3phKQum | claude/schwangerschaft-leitbild | trig_011zYDLEuB4K7qi6uTmRTar2 |
 | Paket-Verfolgung | session_017o49zE7xtiPf4jT7YNxud3 | claude/paket-leitbild | trig_015Ycq3HGdwDt6Zn3dRaVFPd |
-| Fahrtenbuch | session_017o49zAVJRzcxdoN3VTjhGg | claude/fahrtenbuch-leitbild | trig_01TCUBxGFRm9jSF1tZYA4ZUy |
+| Fahrtenbuch (Teil 2) | session_017o49zBuwniNDRi4fkjnn1x | claude/fahrtenbuch-leitbild | trig_017YNBZFpGT1BsxRWRYfxhLr |
 | Hilfsmittel: Videos der Marktführer lesen | session_017o49zCz9p5ZS6LZsnz84Ku | claude/project-thread-hebc7k | (folgt) |
 
 ## 23 neue Apps (SOLL.md Nachtrag 19:00), gestartet 14.12.2026 ca. 17:05 Wien vom Chat „1 App-Programmierung › Zyklus & Baby“ auf Anweisung des Inhabers
