@@ -87,7 +87,6 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | pflanzen | Foto der Pflanze geht zur KI | Daten verlassen das Handy | Kernfunktion, im Datenblatt ausweisen (Steuerung 14.12.) | Chat | offen |
 | pflanzen | Giftigkeits-Angaben (Kinder/Haustiere) können falsch sein | Recht/Haftung | Hinweis „kein Ersatz für Giftnotruf/Tierarzt“, Notrufnummern; prüfen lassen | Inhaber | offen, vor Veröffentlichung |
 | pflanzen | App-Store-/Hilfe-Seiten des Branchenführers aus der Cloud gesperrt (apps.apple.com, itunes.apple.com) | Technik | Leitbild aus Websuche; Videos über Video-Chat | Chat | umgangen |
-| flugtracker | Flugdaten-Schnittstelle kostet Lizenz (z. B. AeroDataBox, FlightAware AeroAPI, Cirium; OpenSky nur nicht-gewerblich) | Geld/Lizenz | Anbieter + Kosten wählen, Ja des Inhabers; bis dahin Beispieldaten + Eingabe per Hand | Inhaber | offen |
 | flugtracker | Fluggastrechte-Prüfer (EU 261): keine Rechtsberatung, Formulierung „voraussichtlich“, kein Inkasso | Recht | Texte vor Veröffentlichung prüfen lassen | Inhaber | offen |
 | flugtracker | Name „Startbahn“ (Arbeitsname) im App Store/Marke frei? | Recht | Namensprüfung vor Einreichung | Chat | offen |
 | flugtracker | Flugnummer + Datum verlassen das Handy (sobald Schnittstelle) | Daten | Kernfunktion, im Datenblatt (Inhaber 14.12. 19:00) | Chat | offen |
