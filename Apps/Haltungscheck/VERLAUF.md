@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis. Die jüngste Anweisung zum Projekt gilt.
 
+- 14.12. 03:05 · Konto 2 · (Schritt) · Ergebnis: Tagebuch mit Platz 1 gebaut (offline, ohne Prüflauf): Menü Verlauf · Training · Ich, 64 Grundübungen, eigene Übungen, Routinen in Ordnern, 6 Einsteiger-Pläne, laufendes Training mit Vorwert, Pausen-Uhr und Steigern-Hinweis, Speichern/Zusammenfassung, Übungs-Seite mit Reiter Technik, Statistik, Kalender, Körpergewicht; Bezahlseite einmal nach dem ersten Training; Texte DE+EN geprüft; Tests `TrainingLogTests.swift`. Code noch nicht übersetzt (kein Mac)
 - 14.12. 02:20 · Konto 2 · Steuerung Konto 2: „Lies Apps/Haltungscheck/UEBERGABE.md … SOLL.md nachziehen und mit Platz 1 je Bildschirm vorläufig bauen“ · Ergebnis: Teil 2 übernommen (Meldung an Steuerung); `SOLL.md` neu: Tagebuch zuerst (Pflicht P1–P13, Vorsprung V1–V4, Vermeiden X1–X5), altes Haltungscheck-Soll als Anhang „Baustein Technik“; Name/Preis weiter offen (Arbeitsname „Satzbuch“)
 - 14.12. 02:50 · Konto 2 · (Schritt) · Ergebnis: Entwurfsseite Platz 1–4 je Bildschirm veröffentlicht https://claude.ai/artifact/CbAohDaUwkWM67G826LVea; Fragen Name/Preis an die Steuerung; weiter mit Bau nach Platz 1
 - 14.12. 02:20 · Konto 2 · Steuerung Konto 2: „Lies Apps/Haltungscheck/UEBERGABE.md … und mach weiter“ · ÜBERNOMMEN gemeldet; Recherche `leitbild-recherche.md` und `LEITBILD.md` (Leitbild Hevy, Abgleich Strong, Soll mit Menü Verlauf · Training · Ich, Technik-Prüfung als Reiter der Übungs-Seite) fertig; als Nächstes Entwurfsseite Platz 1–4

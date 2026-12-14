@@ -1,0 +1,194 @@
+import Foundation
+
+/// Rechnungen über das Tagebuch. Nur was eingetragen ist, keine Schätzung über den Körper.
+enum LogMath {
+    /// Geschätztes Maximum für eine Wiederholung (Epley). Nur als Vergleichswert mit sich selbst, ab 1 bis 12 Wdh.
+    static func oneRepMax(kg: Double, reps: Int) -> Double {
+        guard kg > 0, reps > 0 else { return 0 }
+        if reps == 1 { return kg }
+        return kg * (1 + Double(min(reps, 12)) / 30)
+    }
+
+    /// Letzte Sätze einer Übung vor `date` (für die Vorwert-Spalte).
+    static func previousSets(liftID: String, before date: Date, in workouts: [Workout]) -> [LoggedSet] {
+        let earlier = workouts.filter { $0.start < date }.sorted { $0.start > $1.start }
+        for workout in earlier {
+            if let entry = workout.entries.first(where: { $0.liftID == liftID }), !entry.doneSets.isEmpty {
+                return entry.doneSets
+            }
+        }
+        return []
+    }
+
+    /// Bestwerte einer Übung.
+    struct Records: Equatable {
+        var heaviest: Double = 0
+        var heaviestDate: Date?
+        var bestOneRepMax: Double = 0
+        var bestOneRepMaxDate: Date?
+        var mostReps: Int = 0
+        var mostRepsDate: Date?
+        var bestSetVolume: Double = 0
+
+        var isEmpty: Bool { heaviest == 0 && mostReps == 0 }
+    }
+
+    static func records(liftID: String, in workouts: [Workout], before date: Date? = nil) -> Records {
+        var r = Records()
+        for workout in workouts where date == nil || workout.start < date! {
+            for entry in workout.entries where entry.liftID == liftID {
+                for set in entry.doneSets where set.kind.isWorking {
+                    let kg = set.kg ?? 0
+                    let reps = set.reps ?? 0
+                    if kg > r.heaviest { r.heaviest = kg; r.heaviestDate = workout.start }
+                    let orm = oneRepMax(kg: kg, reps: reps)
+                    if orm > r.bestOneRepMax { r.bestOneRepMax = orm; r.bestOneRepMaxDate = workout.start }
+                    if reps > r.mostReps { r.mostReps = reps; r.mostRepsDate = workout.start }
+                    r.bestSetVolume = max(r.bestSetVolume, kg * Double(reps))
+                }
+            }
+        }
+        return r
+    }
+
+    /// Neue Rekorde in einem Training gegenüber allen Trainings davor: (Übung, Art des Rekords).
+    static func newRecords(in workout: Workout, all workouts: [Workout]) -> [(liftID: String, kind: String)] {
+        var found: [(liftID: String, kind: String)] = []
+        for entry in workout.entries {
+            let before = records(liftID: entry.liftID, in: workouts, before: workout.start)
+            // Erstes Mal ist kein Rekord, sondern ein Startwert.
+            guard !before.isEmpty else { continue }
+            let now = records(liftID: entry.liftID, in: [workout])
+            if now.heaviest > before.heaviest { found.append((liftID: entry.liftID, kind: "heaviest")) }
+            else if now.bestOneRepMax > before.bestOneRepMax + 0.01 { found.append((liftID: entry.liftID, kind: "orm")) }
+            else if now.mostReps > before.mostReps { found.append((liftID: entry.liftID, kind: "reps")) }
+        }
+        return found
+    }
+
+    /// Hinweis „Steigern?“ mit Begründung aus dem letzten Mal.
+    enum Advice: Equatable {
+        /// Alle Arbeitssätze erreicht: Gewicht um `step` erhöhen (oder 1 Wdh. / 5 s mehr ohne Gewicht).
+        case increase(from: Double, step: Double, sets: Int, reps: Int)
+        case moreReps(reps: Int)
+        case moreTime(seconds: Int)
+        /// Nicht alle Sätze erreicht: halten. `setNumber` ist der erste zu kurze Satz.
+        case hold(setNumber: Int, got: Int, target: Int)
+    }
+
+    /// Regel: Ziel ist die Wiederholungszahl der Routine, sonst 10 (bei Halte-Übungen keine Steigerung ohne Ziel).
+    /// Steigern nur, wenn jeder Arbeitssatz des letzten Mals das Ziel erreicht hat, mit demselben Gewicht.
+    static func advice(lift: Lift, previous: [LoggedSet], target: Int?) -> Advice? {
+        let working = previous.filter { $0.kind.isWorking && $0.done }
+        guard working.count >= 2 else { return nil }
+        let goal = target ?? 10
+        if let short = working.enumerated().first(where: { ($0.element.reps ?? 0) < goal }) {
+            return .hold(setNumber: short.offset + 1, got: short.element.reps ?? 0, target: goal)
+        }
+        switch lift.measure {
+        case .time:
+            return .moreTime(seconds: 5)
+        case .reps where (working.first?.kg ?? 0) == 0:
+            return .moreReps(reps: 1)
+        default:
+            let weights = Set(working.map { $0.kg ?? 0 })
+            guard weights.count == 1, let kg = weights.first, kg > 0 else { return nil }
+            return .increase(from: kg, step: lift.increment, sets: working.count, reps: goal)
+        }
+    }
+
+    /// Wochen in Folge mit mindestens einem Training, bis zur aktuellen Woche (die laufende Woche zählt mit, wenn trainiert).
+    static func weekStreak(_ workouts: [Workout], now: Date = .now, calendar: Calendar = .current) -> Int {
+        let weeks = Set(workouts.compactMap { calendar.dateInterval(of: .weekOfYear, for: $0.start)?.start })
+        guard var cursor = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return 0 }
+        // Laufende Woche ohne Training bricht die Serie noch nicht.
+        if !weeks.contains(cursor) {
+            guard let last = calendar.date(byAdding: .weekOfYear, value: -1, to: cursor) else { return 0 }
+            cursor = last
+        }
+        var count = 0
+        while weeks.contains(cursor) {
+            count += 1
+            guard let previous = calendar.date(byAdding: .weekOfYear, value: -1, to: cursor) else { break }
+            cursor = previous
+        }
+        return count
+    }
+
+    /// Trainingstage der laufenden Woche (Montag bis Sonntag nach Kalender) als Wahrheitswerte.
+    struct DayMark: Identifiable {
+        let day: Date
+        let trained: Bool
+        var id: Date { day }
+    }
+
+    static func weekDays(_ workouts: [Workout], now: Date = .now, calendar: Calendar = .current) -> [DayMark] {
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return [] }
+        return (0..<7).compactMap { offset in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: week.start) else { return nil }
+            return DayMark(day: day, trained: workouts.contains { calendar.isDate($0.start, inSameDayAs: day) })
+        }
+    }
+
+    /// Volumen je Woche für die letzten `weeks` Wochen (älteste zuerst).
+    static func weeklyVolume(_ workouts: [Workout], weeks: Int = 12, now: Date = .now, calendar: Calendar = .current) -> [(week: Date, volume: Double, count: Int)] {
+        guard let current = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
+        return (0..<weeks).reversed().compactMap { back in
+            guard let start = calendar.date(byAdding: .weekOfYear, value: -back, to: current),
+                  let end = calendar.date(byAdding: .weekOfYear, value: 1, to: start) else { return nil }
+            let inWeek = workouts.filter { $0.start >= start && $0.start < end }
+            return (week: start, volume: inWeek.reduce(0) { $0 + $1.volume }, count: inWeek.count)
+        }
+    }
+
+    /// Erledigte Arbeitssätze je Muskelgruppe in den letzten `days` Tagen.
+    static func muscleSets(_ workouts: [Workout], custom: [CustomLift], days: Int = 30, now: Date = .now) -> [(muscle: Muscle, sets: Int)] {
+        let since = now.addingTimeInterval(-Double(days) * 86_400)
+        var counts: [Muscle: Int] = [:]
+        for workout in workouts where workout.start >= since {
+            for entry in workout.entries {
+                let muscle = LiftLibrary.lift(entry.liftID, custom: custom).muscle
+                counts[muscle, default: 0] += entry.doneSets.filter { $0.kind.isWorking }.count
+            }
+        }
+        let list: [(muscle: Muscle, sets: Int)] = counts.map { (muscle: $0.key, sets: $0.value) }
+        return list.filter { $0.sets > 0 }.sorted { $0.sets > $1.sets }
+    }
+
+    /// Bester Satz je Training einer Übung (für das Diagramm auf der Übungs-Seite), älteste zuerst.
+    static func bestPerWorkout(liftID: String, in workouts: [Workout]) -> [(date: Date, kg: Double, oneRepMax: Double, reps: Int)] {
+        workouts.sorted { $0.start < $1.start }.compactMap { workout in
+            guard let entry = workout.entries.first(where: { $0.liftID == liftID }) else { return nil }
+            let sets = entry.doneSets.filter { $0.kind.isWorking }
+            guard !sets.isEmpty else { return nil }
+            let kg = sets.map { $0.kg ?? 0 }.max() ?? 0
+            let orm = sets.map { oneRepMax(kg: $0.kg ?? 0, reps: $0.reps ?? 0) }.max() ?? 0
+            let reps = sets.map { $0.reps ?? 0 }.max() ?? 0
+            return (date: workout.start, kg: kg, oneRepMax: orm, reps: reps)
+        }
+    }
+
+    /// Laufende Zeit als „12:05“ oder „1:02:05“.
+    static func clock(_ seconds: TimeInterval) -> String {
+        let total = max(0, Int(seconds))
+        let h = total / 3600, m = (total % 3600) / 60, s = total % 60
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
+    }
+
+    /// Gewicht ohne überflüssige Nachkommastellen: „60“, „62,5“.
+    static func kg(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(0...2)))
+    }
+
+    /// Dauer als „1:05 h“ oder „45 min“.
+    static func duration(_ seconds: TimeInterval) -> String {
+        let minutes = Int(seconds / 60)
+        if minutes >= 60 { return T("time.hours", minutes / 60, minutes % 60) }
+        return T("time.minutes", max(minutes, 1))
+    }
+
+    /// Volumen kurz: „4.250 kg“ oder „12,3 t“.
+    static func volume(_ kg: Double) -> String {
+        kg >= 10_000 ? T("volume.t", (kg / 1000).oneDecimal) : T("volume.kg", kg.whole)
+    }
+}

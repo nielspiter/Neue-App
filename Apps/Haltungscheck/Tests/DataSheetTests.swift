@@ -41,7 +41,7 @@ final class DataSheetTests: XCTestCase {
     }
 
     private lazy var container: ModelContainer = {
-        try! ModelContainer(for: TechniqueCheck.self, DrillLog.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        try! ModelContainer(for: TechniqueCheck.self, DrillLog.self, Workout.self, Routine.self, CustomLift.self, BodyMeasure.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }()
 
     override func setUp() {

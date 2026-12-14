@@ -1,0 +1,195 @@
+import Foundation
+import Observation
+import UserNotifications
+
+/// Laufendes, noch nicht gespeichertes Training. Wird bei jeder Änderung auf dem iPhone abgelegt,
+/// damit es Schließen und Neustart der App übersteht (Soll P12).
+struct ActiveWorkout: Codable, Equatable {
+    var start: Date = .now
+    var title: String
+    var routineID: UUID?
+    var entries: [LoggedExercise] = []
+
+    var doneSetCount: Int { entries.reduce(0) { $0 + $1.doneSets.count } }
+    var volume: Double { entries.reduce(0) { $0 + $1.volume } }
+}
+
+@Observable
+final class WorkoutSession {
+    private static let key = "satzbuch.activeWorkout"
+    private static let restKey = "satzbuch.restDefault"
+    private static let restNotification = "satzbuch.rest"
+
+    var current: ActiveWorkout? {
+        didSet { save() }
+    }
+    /// Ob das laufende Training gerade groß offen ist (sonst kleine Leiste über dem Menü).
+    var isPresented = false
+
+    /// Pausen-Uhr: rechnet mit der Endzeit, nicht mit einem Zähler, damit sie im Hintergrund nicht nachgeht (Vermeiden X3).
+    private(set) var restEnd: Date?
+    private(set) var restTotal: Int = 0
+
+    /// Standard-Pause in Sekunden (Einstellungen), 0 = aus.
+    var restDefault: Int {
+        get { UserDefaults.standard.object(forKey: Self.restKey) as? Int ?? 90 }
+        set { UserDefaults.standard.set(newValue, forKey: Self.restKey) }
+    }
+
+    init() {
+        if let data = UserDefaults.standard.data(forKey: Self.key) {
+            current = try? JSONDecoder().decode(ActiveWorkout.self, from: data)
+        }
+    }
+
+    private func save() {
+        if let current, let data = try? JSONEncoder().encode(current) {
+            UserDefaults.standard.set(data, forKey: Self.key)
+        } else {
+            UserDefaults.standard.removeObject(forKey: Self.key)
+        }
+    }
+
+    // MARK: Starten und Beenden
+
+    func startEmpty() {
+        guard current == nil else { isPresented = true; return }
+        current = ActiveWorkout(title: Self.defaultTitle())
+        isPresented = true
+    }
+
+    /// Startet eine Routine oder einen Einsteiger-Plan. Vorwerte füllt die Ansicht aus dem Verlauf.
+    func start(title: String, routineID: UUID?, items: [RoutineItem], previous: (String) -> [LoggedSet]) {
+        guard current == nil else { isPresented = true; return }
+        let entries = items.map { item -> LoggedExercise in
+            let last = previous(item.liftID).filter { $0.kind.isWorking }
+            let sets = (0..<max(item.sets, 1)).map { index -> LoggedSet in
+                // Startwerte: Gewicht vom letzten Mal (gleicher Satz, sonst letzter), sonst aus der Routine.
+                let before = index < last.count ? last[index] : last.last
+                return LoggedSet(kind: .normal, kg: before?.kg ?? item.kg, reps: nil)
+            }
+            return LoggedExercise(liftID: item.liftID, sets: sets, targetReps: item.reps)
+        }
+        current = ActiveWorkout(title: title, routineID: routineID, entries: entries)
+        isPresented = true
+    }
+
+    func discard() {
+        stopRest()
+        current = nil
+        isPresented = false
+    }
+
+    static func defaultTitle(now: Date = .now) -> String {
+        let hour = Calendar.current.component(.hour, from: now)
+        switch hour {
+        case 5..<11: return T("workout.title.morning")
+        case 11..<17: return T("workout.title.midday")
+        default: return T("workout.title.evening")
+        }
+    }
+
+    // MARK: Übungen und Sätze
+
+    func add(liftIDs: [String]) {
+        guard current != nil else { return }
+        for id in liftIDs {
+            current?.entries.append(LoggedExercise(liftID: id, sets: [LoggedSet()]))
+        }
+    }
+
+    func remove(entry id: UUID) {
+        current?.entries.removeAll { $0.id == id }
+    }
+
+    func move(entry id: UUID, by offset: Int) {
+        guard let entries = current?.entries, let index = entries.firstIndex(where: { $0.id == id }) else { return }
+        let target = index + offset
+        guard entries.indices.contains(target) else { return }
+        current?.entries.swapAt(index, target)
+    }
+
+    func addSet(to entry: UUID) {
+        guard let e = index(of: entry) else { return }
+        let last = current?.entries[e].sets.last
+        current?.entries[e].sets.append(LoggedSet(kind: .normal, kg: last?.kg, reps: last?.reps))
+    }
+
+    func removeSet(_ set: UUID, from entry: UUID) {
+        guard let e = index(of: entry) else { return }
+        current?.entries[e].sets.removeAll { $0.id == set }
+    }
+
+    func update(_ set: LoggedSet, in entry: UUID) {
+        guard let e = index(of: entry), let s = current?.entries[e].sets.firstIndex(where: { $0.id == set.id }) else { return }
+        current?.entries[e].sets[s] = set
+    }
+
+    func setNote(_ note: String, for entry: UUID) {
+        guard let e = index(of: entry) else { return }
+        current?.entries[e].note = note
+    }
+
+    /// Haken setzen oder entfernen. Ein gesetzter Haken startet die Pausen-Uhr.
+    func toggleDone(_ set: LoggedSet, in entry: UUID) {
+        var changed = set
+        changed.done.toggle()
+        update(changed, in: entry)
+        if changed.done, restDefault > 0 { startRest(seconds: restDefault) }
+    }
+
+    private func index(of entry: UUID) -> Int? {
+        current?.entries.firstIndex { $0.id == entry }
+    }
+
+    // MARK: Pausen-Uhr
+
+    func startRest(seconds: Int) {
+        restTotal = seconds
+        restEnd = Date.now.addingTimeInterval(TimeInterval(seconds))
+        scheduleRestNotification()
+    }
+
+    func adjustRest(by seconds: Int) {
+        guard let end = restEnd else { return }
+        let newEnd = end.addingTimeInterval(TimeInterval(seconds))
+        if newEnd <= .now { stopRest(); return }
+        restEnd = newEnd
+        restTotal = max(restTotal + seconds, 1)
+        scheduleRestNotification()
+    }
+
+    func stopRest() {
+        restEnd = nil
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.restNotification])
+    }
+
+    func restRemaining(at date: Date = .now) -> Int? {
+        guard let restEnd else { return nil }
+        let left = Int(ceil(restEnd.timeIntervalSince(date)))
+        return left > 0 ? left : nil
+    }
+
+    /// Mitteilung am Ende der Pause, falls die App im Hintergrund ist. Fragt nur, wenn schon erlaubt (keine Bitte mitten im Satz).
+    private func scheduleRestNotification() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.restNotification])
+        guard let restEnd else { return }
+        let interval = restEnd.timeIntervalSinceNow
+        guard interval > 1 else { return }
+        center.getNotificationSettings { settings in
+            guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
+            let content = UNMutableNotificationContent()
+            content.title = T("rest.done.title")
+            content.body = T("rest.done.body")
+            content.sound = .default
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
+            center.add(UNNotificationRequest(identifier: Self.restNotification, content: content, trigger: trigger))
+        }
+    }
+
+    /// Einmal nach Erlaubnis fragen (in den Einstellungen bei „Pausen-Uhr“).
+    static func requestNotificationPermission() async -> Bool {
+        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+    }
+}

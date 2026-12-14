@@ -1,0 +1,176 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Übung wählen: Suche, Filter nach Muskel, Mehrfachauswahl, eigene Übung anlegen (gratis bis 7).
+struct LiftPickerSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    @Environment(CoreServices.self) private var core
+    @Query(sort: \CustomLift.created) private var custom: [CustomLift]
+    let onAdd: ([String]) -> Void
+
+    @State private var search = ""
+    @State private var muscle: Muscle?
+    @State private var selected: [String] = []
+    @State private var creating = false
+
+    private var lifts: [Lift] {
+        LiftLibrary.allLifts(custom: custom).filter { lift in
+            (muscle == nil || lift.muscle == muscle) &&
+            (search.isEmpty || lift.name.localizedCaseInsensitiveContains(search))
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            filterChip(nil, T("picker.all"))
+                            ForEach(Muscle.allCases) { m in filterChip(m, m.title) }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
+                }
+                Section {
+                    Button {
+                        creating = true
+                    } label: {
+                        Label(T("lift.custom.new"), systemImage: "plus.circle")
+                    }
+                }
+                Section {
+                    ForEach(lifts) { lift in
+                        Button {
+                            Haptics.tick()
+                            if let index = selected.firstIndex(of: lift.id) {
+                                selected.remove(at: index)
+                            } else {
+                                selected.append(lift.id)
+                            }
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: lift.symbol)
+                                    .foregroundStyle(theme.accent)
+                                    .frame(width: 32, height: 32)
+                                    .background(theme.accent.opacity(0.12), in: Circle())
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(lift.name).foregroundStyle(.primary)
+                                    Text(lift.muscle.title + " · " + lift.equipment.title + (lift.technique != nil ? " · " + T("picker.hastechnique") : ""))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                if let index = selected.firstIndex(of: lift.id) {
+                                    Text("\(index + 1)")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(theme.onAccent)
+                                        .frame(width: 24, height: 24)
+                                        .background(theme.accent, in: Circle())
+                                }
+                            }
+                        }
+                        .accessibilityAddTraits(selected.contains(lift.id) ? .isSelected : [])
+                    }
+                }
+            }
+            .searchable(text: $search, prompt: T("picker.search"))
+            .navigationTitle(T("workout.add"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) { dismiss() }
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                if !selected.isEmpty {
+                    Button(T("picker.add", selected.count)) {
+                        onAdd(selected)
+                        dismiss()
+                    }
+                    .buttonStyle(.primary)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .background(.bar)
+                }
+            }
+            .sheet(isPresented: $creating) {
+                CustomLiftEditor(canCreate: core.purchases.hasAccess || custom.count < FreeLimits.customLifts) { id in
+                    selected.append(id)
+                }
+            }
+        }
+    }
+
+    private func filterChip(_ value: Muscle?, _ title: String) -> some View {
+        let active = muscle == value
+        return Button {
+            muscle = value
+        } label: {
+            Text(title)
+                .font(theme.font(.subheadline, weight: active ? .semibold : .regular))
+                .foregroundStyle(active ? theme.onAccent : Color.primary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(active ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.12)), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+}
+
+/// Eigene Übung anlegen.
+struct CustomLiftEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    let canCreate: Bool
+    let onCreated: (String) -> Void
+
+    @State private var name = ""
+    @State private var muscle: Muscle = .chest
+    @State private var equipment: Equipment = .barbell
+    @State private var measure: Measure = .weightReps
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if canCreate {
+                    TextField(T("lift.custom.name"), text: $name)
+                    Picker(T("lift.custom.muscle"), selection: $muscle) {
+                        ForEach(Muscle.allCases) { Text($0.title).tag($0) }
+                    }
+                    Picker(T("lift.custom.equipment"), selection: $equipment) {
+                        ForEach(Equipment.allCases) { Text($0.title).tag($0) }
+                    }
+                    Picker(T("lift.custom.measure"), selection: $measure) {
+                        Text(T("lift.measure.weight")).tag(Measure.weightReps)
+                        Text(T("lift.measure.reps")).tag(Measure.reps)
+                        Text(T("lift.measure.time")).tag(Measure.time)
+                    }
+                } else {
+                    Text(T("limit.lifts.msg", FreeLimits.customLifts)).foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle(T("lift.custom.new"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                if canCreate {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(T("common.save")) {
+                            let lift = CustomLift(name: name.trimmingCharacters(in: .whitespaces), muscle: muscle, equipment: equipment, measure: measure)
+                            context.insert(lift)
+                            try? context.save()
+                            onCreated(lift.liftID)
+                            dismiss()
+                        }
+                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+            }
+        }
+    }
+}

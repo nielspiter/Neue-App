@@ -7,10 +7,16 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @Environment(WorkoutSession.self) private var session
+    @Environment(TechniqueLauncher.self) private var launcher
     @Environment(\.modelContext) private var context
     @Query(sort: \TechniqueCheck.date, order: .reverse) private var checks: [TechniqueCheck]
+    @Query private var workouts: [Workout]
+    /// Bezahlseite einmal nach dem ersten gespeicherten Training (Soll V4, Messlatte A1).
+    @AppStorage("satzbuch.paywallAfterFirst") private var paywallShown = false
 
-    @State private var tab = "train"
+    @State private var tab = "training"
+    @State private var summaryID: SummaryRoute?
     @State private var exercise: Exercise = .squat
     @State private var showPicker = false
     @State private var scanAfterPicker = false
@@ -22,28 +28,49 @@ struct RootView: View {
     @State private var stillImages: [UIImage] = []
 
     var body: some View {
+        @Bindable var session = session
         TabShell(
             tabs: [
-                ShellTab(id: "train", title: T("tab.train"), systemImage: "figure.strengthtraining.functional") {
-                    TrainView(onCheck: startCheck, onShowFaults: { tab = "faults" })
+                ShellTab(id: "history", title: T("tab.history"), systemImage: "clock.arrow.circlepath") {
+                    HistoryScreen(onStart: { tab = "training" })
                 },
-                ShellTab(id: "faults", title: T("tab.faults"), systemImage: "list.bullet.clipboard") {
-                    FaultsView(onCheck: startCheck)
+                ShellTab(id: "training", title: T("tab.training"), systemImage: "dumbbell.fill") {
+                    TrainingScreen(onTechnique: { startCheck(nil) })
                 },
-                ShellTab(id: "progress", title: T("tab.progress"), systemImage: "chart.line.uptrend.xyaxis") {
-                    ProgressScreen(onCheck: startCheck)
-                },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
-                    ProfileScreen()
+                ShellTab(id: "me", title: T("tab.me"), systemImage: "person.crop.circle") {
+                    MeScreen()
                 }
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
-            // Kein schwebender Knopf: aufgenommen wird über den einen großen Knopf auf „Training“
-            // und die Knöpfe in den Bereichen (Urteil Runde 1, Nr. 5).
-            hidesScanButtonOn: ["train", "faults", "progress", "profile"],
+            // Kein schwebender Knopf: Training startet über den großen Knopf auf „Training“,
+            // die Technik-Prüfung über die Übungs-Seite (Soll P1, V1).
+            hidesScanButtonOn: ["history", "training", "me"],
             onScan: { startCheck(nil) }
         )
+        .fullScreenCover(isPresented: $session.isPresented) {
+            ActiveWorkoutView(onSaved: { workout in
+                let id = workout.id
+                // Zusammenfassung erst, wenn das Training-Fenster zu ist.
+                Task {
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    summaryID = SummaryRoute(id: id)
+                }
+            })
+        }
+        .sheet(item: $summaryID, onDismiss: offerPaywallAfterFirstWorkout) { route in
+            WorkoutSummaryView(workoutID: route.id, onClose: { summaryID = nil })
+        }
+        .onChange(of: launcher.request) { _, request in
+            guard let request else { return }
+            launcher.request = nil
+            // Erst schließen, was offen ist (laufendes Training, Blätter), dann die Technik-Prüfung öffnen.
+            session.isPresented = false
+            Task {
+                try? await Task.sleep(nanoseconds: 650_000_000)
+                startCheck(request.exercise)
+            }
+        }
         .badgeCelebration(store: badges)
         // Vor der Kamera: Übung wählen und Handy richtig aufstellen.
         .sheet(isPresented: $showPicker, onDismiss: {
@@ -131,10 +158,17 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             if let start = ScreenshotSupport.startTab { tab = start }
             if UserDefaults.standard.bool(forKey: "showPicker") { showPicker = true }
-            if FirstCheck.pending {
-                FirstCheck.pending = false
-                startCheck(nil)
-            }
+            // Nach dem Fragebogen geht es zum Tagebuch, nicht mehr direkt zur Kamera (Tagebuch zuerst).
+            FirstCheck.pending = false
+        }
+    }
+
+    private func offerPaywallAfterFirstWorkout() {
+        guard !paywallShown, !core.purchases.hasAccess, workouts.count >= 1 else { return }
+        paywallShown = true
+        Task {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            core.isPaywallPresented = true
         }
     }
 
@@ -147,6 +181,11 @@ struct RootView: View {
             showPicker = true
         }
     }
+}
+
+/// Kennung der Zusammenfassung nach dem Speichern.
+struct SummaryRoute: Identifiable {
+    let id: UUID
 }
 
 /// Auswahl der Übung und Aufbau-Hilfe, bevor die Kamera aufgeht.

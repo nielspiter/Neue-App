@@ -7,7 +7,7 @@ import PhotoCore
 final class HaltungscheckTests: XCTestCase {
     /// SwiftData-Objekte brauchen einen Speicher; im Test nur im Arbeitsspeicher.
     private lazy var container: ModelContainer = {
-        try! ModelContainer(for: TechniqueCheck.self, DrillLog.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        try! ModelContainer(for: TechniqueCheck.self, DrillLog.self, Workout.self, Routine.self, CustomLift.self, BodyMeasure.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }()
 
     private func demo() throws -> TechniqueAnalysis {

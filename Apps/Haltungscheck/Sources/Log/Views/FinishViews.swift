@@ -1,0 +1,148 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Speichern-Seite: Titel, Notiz, Gefühl 1–5. Keine Sichtbarkeit: das Tagebuch ist privat.
+struct FinishWorkoutSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    @Environment(WorkoutSession.self) private var session
+    let onSave: (String, String, Int) -> Void
+
+    @State private var title = ""
+    @State private var note = ""
+    @State private var feeling = 0
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let current = session.current {
+                    Section {
+                        LabeledContent(T("detail.duration"), value: LogMath.duration(Date.now.timeIntervalSince(current.start)))
+                        LabeledContent(T("detail.volume"), value: LogMath.volume(current.volume))
+                        LabeledContent(T("detail.sets"), value: "\(current.doneSetCount)")
+                    }
+                    let open = current.entries.reduce(0) { $0 + $1.sets.filter { !$0.done }.count }
+                    if open > 0 {
+                        Section {
+                            Label(T("finish.open", open), systemImage: "info.circle").foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Section(T("finish.title")) {
+                    TextField(T("finish.title"), text: $title)
+                    TextField(T("finish.note"), text: $note, axis: .vertical).lineLimit(2...6)
+                }
+                Section(T("finish.feeling")) {
+                    HStack {
+                        ForEach(1...5, id: \.self) { value in
+                            Button {
+                                feeling = feeling == value ? 0 : value
+                                Haptics.tick()
+                            } label: {
+                                VStack(spacing: 4) {
+                                    Image(systemName: Feeling.symbols[value]).font(.title3)
+                                    Text(Feeling.label(value)).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
+                                }
+                                .foregroundStyle(feeling == value ? theme.accent : Color.secondary)
+                                .frame(maxWidth: .infinity, minHeight: 52)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(feeling == value ? .isSelected : [])
+                        }
+                    }
+                }
+            }
+            .navigationTitle(T("finish.nav"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button(T("finish.save")) {
+                    let clean = title.trimmingCharacters(in: .whitespaces)
+                    onSave(clean.isEmpty ? (session.current?.title ?? WorkoutSession.defaultTitle()) : clean, note, feeling)
+                }
+                .buttonStyle(.primary)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(.bar)
+            }
+            .onAppear { if title.isEmpty { title = session.current?.title ?? "" } }
+        }
+    }
+}
+
+/// Zusammenfassung nach dem Speichern: n-tes Training, Wochen-Serie, Dauer, Volumen, neue Rekorde.
+struct WorkoutSummaryView: View {
+    @Environment(\.theme) private var theme
+    @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
+    @Query private var custom: [CustomLift]
+    let workoutID: UUID
+    let onClose: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                if let workout = workouts.first(where: { $0.id == workoutID }) {
+                    content(workout)
+                }
+            }
+            .screenBackground()
+            .safeAreaInset(edge: .bottom) {
+                Button(T("common.done"), action: onClose)
+                    .buttonStyle(.primary)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .background(.bar)
+            }
+        }
+    }
+
+    private func content(_ workout: Workout) -> some View {
+        let number = workouts.filter { $0.start <= workout.start }.count
+        let records = LogMath.newRecords(in: workout, all: workouts)
+        let streak = LogMath.weekStreak(workouts)
+        return VStack(alignment: .leading, spacing: 16) {
+            VStack(spacing: 8) {
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.system(size: 54, weight: .semibold))
+                    .foregroundStyle(theme.gradient)
+                Text(T("summary.number", number)).font(theme.heading(.title2)).multilineTextAlignment(.center)
+                Text(streak == 1 ? T("streak.one") : T("streak.many", streak))
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 24)
+
+            HStack(spacing: 10) {
+                StatTile(value: LogMath.duration(workout.duration), label: T("detail.duration"), systemImage: "clock")
+                StatTile(value: LogMath.volume(workout.volume), label: T("detail.volume"), systemImage: "scalemass")
+                StatTile(value: "\(workout.doneSetCount)", label: T("detail.sets"), systemImage: "checkmark.circle")
+            }
+
+            if !records.isEmpty {
+                SectionHeader(T("summary.records"))
+                Card {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(records.enumerated()), id: \.offset) { _, record in
+                            Label {
+                                Text(LiftLibrary.lift(record.liftID, custom: custom).name + " · " + T("record.kind.\(record.kind)"))
+                            } icon: {
+                                Image(systemName: "trophy.fill").foregroundStyle(theme.accent)
+                            }
+                        }
+                    }
+                }
+            } else if number > 1 {
+                Text(T("summary.norecords")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            }
+
+            SectionHeader(T("summary.exercises"))
+            WorkoutCard(workout: workout, custom: custom, records: records.count)
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 24)
+    }
+}

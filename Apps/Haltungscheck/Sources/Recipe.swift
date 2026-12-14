@@ -62,13 +62,14 @@ enum AppRecipe {
             headline: headline,
             subheadline: T("paywall.sub"),
             benefits: [
+                PaywallBenefit(systemImage: "clock.arrow.circlepath", text: T("paywall.b.history"), freeValue: "✓"),
+                PaywallBenefit(systemImage: "list.bullet.rectangle.fill", text: T("paywall.b.faults"), freeValue: "\(FreeLimits.routines)"),
+                PaywallBenefit(systemImage: "dumbbell.fill", text: T("paywall.b.progress"), freeValue: "\(FreeLimits.customLifts)"),
                 PaywallBenefit(systemImage: "angle", text: T("paywall.b.angles"), freeValue: "3×"),
                 PaywallBenefit(systemImage: "video.fill", text: T("paywall.b.video"), freeValue: "✓"),
-                PaywallBenefit(systemImage: "list.bullet.clipboard.fill", text: T("paywall.b.faults")),
-                PaywallBenefit(systemImage: "chart.line.uptrend.xyaxis", text: T("paywall.b.progress")),
                 PaywallBenefit(systemImage: "lock.shield.fill", text: T("paywall.b.private"))
             ],
-            symbol: "figure.strengthtraining.functional"
+            symbol: "dumbbell.fill"
         )
     }
 
@@ -119,7 +120,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "figure.strengthtraining.functional", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .info(systemImage: "dumbbell.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
             ),
             OnboardingQuestion(id: "birthYear", title: T("q.birth.title"), subtitle: T("q.birth.sub"), kind: .birthYear),
             OnboardingQuestion(

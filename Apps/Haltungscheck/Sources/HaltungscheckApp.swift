@@ -7,6 +7,8 @@ struct HaltungscheckApp: App {
     @State private var core: CoreServices
     @State private var planStore: PlanStore
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @State private var session = WorkoutSession()
+    @State private var launcher = TechniqueLauncher()
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoTechnique", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -35,8 +37,10 @@ struct HaltungscheckApp: App {
             .environment(core)
             .environment(planStore)
             .environment(badges)
+            .environment(session)
+            .environment(launcher)
             .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: [TechniqueCheck.self, DrillLog.self])
+        .modelContainer(for: [TechniqueCheck.self, DrillLog.self, Workout.self, Routine.self, CustomLift.self, BodyMeasure.self])
     }
 }

@@ -1,0 +1,132 @@
+import XCTest
+import SwiftData
+@testable import Haltungscheck
+
+/// Rechnungen des Trainings-Tagebuchs (Soll P4, P9, P11, V2).
+final class TrainingLogTests: XCTestCase {
+    private func set(_ kg: Double?, _ reps: Int, kind: SetKind = .normal, done: Bool = true) -> LoggedSet {
+        LoggedSet(kind: kind, kg: kg, reps: reps, done: done)
+    }
+
+    private func workout(daysAgo: Double, _ entries: [LoggedExercise]) -> Workout {
+        let start = Date.now.addingTimeInterval(-daysAgo * 86_400)
+        return Workout(start: start, end: start.addingTimeInterval(3_600), title: "T", entries: entries)
+    }
+
+    func testLibraryIDsAreUniqueAndNamed() {
+        let ids = LiftLibrary.all.map(\.id)
+        XCTAssertEqual(ids.count, Set(ids).count)
+        XCTAssertGreaterThanOrEqual(ids.count, 60)
+        for lift in LiftLibrary.all {
+            XCTAssertNotEqual(lift.name, "lift.\(lift.id)", "Name fehlt für \(lift.id)")
+        }
+        // Jede Technik-Prüfung ist von mindestens einer Übung aus erreichbar.
+        for exercise in Exercise.allCases {
+            XCTAssertTrue(LiftLibrary.all.contains { $0.technique == exercise }, "\(exercise) ohne Übung")
+        }
+        for plan in StarterPlan.all {
+            for item in plan.items {
+                XCTAssertNotEqual(LiftLibrary.lift(item.liftID).name, T("lift.unknown"), item.liftID)
+            }
+        }
+    }
+
+    func testOneRepMax() {
+        XCTAssertEqual(LogMath.oneRepMax(kg: 100, reps: 1), 100)
+        XCTAssertEqual(LogMath.oneRepMax(kg: 100, reps: 10), 100 * (1 + 10.0 / 30), accuracy: 0.001)
+        XCTAssertEqual(LogMath.oneRepMax(kg: 0, reps: 10), 0)
+    }
+
+    func testAdviceIncreaseWhenAllSetsReachTarget() {
+        let squat = LiftLibrary.lift("squat")
+        let previous = [set(20, 10, kind: .warmup), set(60, 8), set(60, 8), set(60, 9)]
+        XCTAssertEqual(LogMath.advice(lift: squat, previous: previous, target: 8), .increase(from: 60, step: 5, sets: 3, reps: 8))
+        let bench = LiftLibrary.lift("bench_press")
+        XCTAssertEqual(LogMath.advice(lift: bench, previous: [set(50, 8), set(50, 8)], target: 8), .increase(from: 50, step: 2.5, sets: 2, reps: 8))
+    }
+
+    func testAdviceHoldNamesShortSet() {
+        let squat = LiftLibrary.lift("squat")
+        let previous = [set(60, 8), set(60, 8), set(60, 6)]
+        XCTAssertEqual(LogMath.advice(lift: squat, previous: previous, target: 8), .hold(setNumber: 3, got: 6, target: 8))
+        // Ohne Ziel aus der Routine gilt 10.
+        XCTAssertEqual(LogMath.advice(lift: squat, previous: previous, target: nil), .hold(setNumber: 1, got: 8, target: 10))
+        // Ein Satz reicht nicht für eine Aussage.
+        XCTAssertNil(LogMath.advice(lift: squat, previous: [set(60, 12)], target: 8))
+    }
+
+    func testAdviceBodyweightAndTime() {
+        XCTAssertEqual(LogMath.advice(lift: LiftLibrary.lift("push_up"), previous: [set(nil, 12), set(nil, 11)], target: 10), .moreReps(reps: 1))
+        XCTAssertEqual(LogMath.advice(lift: LiftLibrary.lift("plank"), previous: [set(nil, 30), set(nil, 30)], target: 30), .moreTime(seconds: 5))
+    }
+
+    func testVolumeCountsOnlyDoneSets() {
+        let entry = LoggedExercise(liftID: "squat", sets: [set(60, 10), set(60, 10, done: false)])
+        XCTAssertEqual(entry.volume, 600)
+        let w = workout(daysAgo: 0, [entry])
+        XCTAssertEqual(w.volume, 600)
+        XCTAssertEqual(w.doneSetCount, 1)
+        XCTAssertEqual(w.entries, [entry], "Übungen überstehen das Speichern als JSON")
+    }
+
+    func testRecordsAndNewRecords() {
+        let old = workout(daysAgo: 7, [LoggedExercise(liftID: "bench_press", sets: [set(50, 8), set(50, 8)])])
+        let new = workout(daysAgo: 0, [LoggedExercise(liftID: "bench_press", sets: [set(52.5, 6)]),
+                                      LoggedExercise(liftID: "deadlift", sets: [set(100, 5)])])
+        let all = [old, new]
+        let records = LogMath.records(liftID: "bench_press", in: all)
+        XCTAssertEqual(records.heaviest, 52.5)
+        XCTAssertEqual(records.mostReps, 8)
+        let found = LogMath.newRecords(in: new, all: all)
+        // Kreuzheben zum ersten Mal: Startwert, kein Rekord.
+        XCTAssertEqual(found.map { $0.liftID }, ["bench_press"])
+        XCTAssertEqual(found.first?.kind, "heaviest")
+    }
+
+    func testPreviousSetsSkipsEmptyAndLaterWorkouts() {
+        let a = workout(daysAgo: 10, [LoggedExercise(liftID: "squat", sets: [set(60, 8)])])
+        let b = workout(daysAgo: 3, [LoggedExercise(liftID: "squat", sets: [set(70, 5, done: false)])])
+        let c = workout(daysAgo: 0, [LoggedExercise(liftID: "squat", sets: [set(80, 3)])])
+        let previous = LogMath.previousSets(liftID: "squat", before: Date.now.addingTimeInterval(-3_600), in: [a, b, c])
+        XCTAssertEqual(previous.map { $0.kg ?? 0 }, [60])
+    }
+
+    func testWeekStreak() {
+        let calendar = Calendar(identifier: .iso8601)
+        let now = Date.now
+        let thisWeek = workout(daysAgo: 0, [])
+        let lastWeek = workout(daysAgo: 7, [])
+        let twoAgo = workout(daysAgo: 14, [])
+        XCTAssertEqual(LogMath.weekStreak([thisWeek, lastWeek, twoAgo], now: now, calendar: calendar), 3)
+        // Laufende Woche ohne Training bricht die Serie nicht.
+        XCTAssertEqual(LogMath.weekStreak([lastWeek, twoAgo], now: now, calendar: calendar), 2)
+        XCTAssertEqual(LogMath.weekStreak([twoAgo], now: now, calendar: calendar), 0)
+    }
+
+    func testNumberParsing() {
+        XCTAssertEqual(NumberCell.parse("62,5"), 62.5)
+        XCTAssertEqual(NumberCell.parse("62."), 62)
+        XCTAssertNil(NumberCell.parse(""))
+        XCTAssertNil(NumberCell.parse("abc"))
+        XCTAssertEqual(NumberCell.format(62.5, decimals: true), LogMath.kg(62.5))
+        XCTAssertEqual(NumberCell.format(8, decimals: false), "8")
+    }
+
+    func testSessionStartsRoutineWithPreviousWeights() {
+        let session = WorkoutSession()
+        session.discard()
+        session.start(title: "R", routineID: nil, items: [RoutineItem(liftID: "squat", sets: 3, reps: 5)]) { _ in
+            [LoggedSet(kind: .normal, kg: 80, reps: 5, done: true), LoggedSet(kind: .normal, kg: 82.5, reps: 5, done: true)]
+        }
+        let sets = session.current?.entries.first?.sets ?? []
+        XCTAssertEqual(sets.count, 3)
+        XCTAssertEqual(sets.map(\.kg), [80, 82.5, 82.5])
+        XCTAssertEqual(session.current?.entries.first?.targetReps, 5)
+        if let first = sets.first, let entry = session.current?.entries.first?.id {
+            session.toggleDone(first, in: entry)
+            XCTAssertEqual(session.current?.doneSetCount, 1)
+        }
+        session.discard()
+        XCTAssertNil(session.current)
+    }
+}
