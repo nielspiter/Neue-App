@@ -37,6 +37,8 @@ final class MedizinWissenTests: XCTestCase {
         XCTAssertEqual(deck.cards.count, 8)
         XCTAssertEqual(deck.cards.filter(\.isQuestion).count, 2)
         XCTAssertEqual(deck.title, "Skript Innere: Diabetes")
+        XCTAssertEqual(deck.termNames.count, analysis.keyTerms.count)
+        XCTAssertEqual(deck.termShorts.count, deck.termNames.count)
     }
 
     func testRefusalIsNotUsable() throws {

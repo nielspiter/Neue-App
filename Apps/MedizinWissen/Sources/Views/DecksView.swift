@@ -105,6 +105,15 @@ struct DeckDetailView: View {
                 LabeledContent(T("deck.secure"), value: "\(Repetition.securePercent(deck.cards)) %")
                 LabeledContent(T("deck.created"), value: deck.created.local(date: .abbreviated, time: .omitted))
             }
+            if !deck.termNames.isEmpty {
+                Section(T("result.terms")) {
+                    ForEach(Array(zip(deck.termNames, deck.termShorts).enumerated()), id: \.offset) { _, term in
+                        DisclosureGroup(term.0) {
+                            Text(term.1).font(.subheadline).foregroundStyle(Palette.muted)
+                        }
+                    }
+                }
+            }
             Section(T("deck.cards")) {
                 ForEach(deck.cards.sorted { $0.due < $1.due }) { card in
                     HStack(alignment: .top, spacing: 10) {

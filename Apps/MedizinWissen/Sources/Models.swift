@@ -82,6 +82,9 @@ final class Deck {
     /// Verkleinerte Fotos des Skripts (für „Quelle zeigen“); bleiben auf dem Gerät.
     @Attribute(.externalStorage) var photos: [Data] = []
     var note: String = ""
+    /// Fachbegriffe mit Kurzerklärung aus der Auswertung (gleich lange Listen).
+    var termNames: [String] = []
+    var termShorts: [String] = []
     @Relationship(deleteRule: .cascade, inverse: \StudyCard.deck) var cards: [StudyCard] = []
 
     init(title: String, subject: String, photos: [Data] = [], note: String = "") {
@@ -129,6 +132,8 @@ extension StudyAnalysis {
     func makeDeck(photos: [Data], now: Date = .now) -> Deck {
         let title = sourceTitle.isEmpty ? topic : sourceTitle
         let deck = Deck(title: title, subject: subject, photos: photos, note: note)
+        deck.termNames = keyTerms.map(\.term)
+        deck.termShorts = keyTerms.map(\.short)
         for draft in cards {
             let card = StudyCard(front: draft.front, back: draft.back)
             card.sourcePhoto = draft.sourcePhoto
