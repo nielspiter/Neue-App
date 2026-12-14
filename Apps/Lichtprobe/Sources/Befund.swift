@@ -15,6 +15,8 @@ struct Messung: Equatable, Sendable {
     var blauRot: Double
     /// Kantenstärke 0…1 als Maß der Schärfe (klein = unscharf).
     var schaerfe: Double
+    /// Lage des größten Gesichts (0…1, Ursprung unten links wie bei Vision) für die Fettstift-Markierung.
+    var gesichtRahmen: CGRect? = nil
 }
 
 enum BefundArt: String, CaseIterable, Codable, Sendable {
@@ -121,6 +123,7 @@ struct Labor {
         let mittel = durchschnitt(klein, in: klein.extent)
         let luma = 0.2126 * mittel.r + 0.7152 * mittel.g + 0.0722 * mittel.b
         var gesicht: Double?
+        var rahmen: CGRect?
         let gesichter = VNDetectFaceRectanglesRequest()
         let horizont = VNDetectHorizonRequest()
         let handler = VNImageRequestHandler(ciImage: klein, options: [:])
@@ -131,6 +134,7 @@ struct Labor {
                            width: f.boundingBox.width * e.width, height: f.boundingBox.height * e.height)
             let g = durchschnitt(klein, in: r)
             gesicht = 0.2126 * g.r + 0.7152 * g.g + 0.0722 * g.b
+            rahmen = f.boundingBox
         }
         let grad = horizont.results?.first.map { Double($0.angle) * 180 / .pi }
         let kanten = CIFilter.edges()
@@ -138,7 +142,8 @@ struct Labor {
         kanten.intensity = 1
         let k = kanten.outputImage.map { durchschnitt($0, in: klein.extent) } ?? (r: 0, g: 0, b: 0)
         return Messung(helligkeit: luma, horizontGrad: grad, gesichtHelligkeit: gesicht,
-                       blauRot: mittel.b / max(mittel.r, 0.01), schaerfe: (k.r + k.g + k.b) / 3)
+                       blauRot: mittel.b / max(mittel.r, 0.01), schaerfe: (k.r + k.g + k.b) / 3,
+                       gesichtRahmen: rahmen)
     }
 
     func anwenden(_ k: Korrektur, auf bild: CIImage) -> CIImage {
