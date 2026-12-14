@@ -5,15 +5,22 @@
   "zustaendig": "Konto 2",
   "leitbild": "Flighty – Live Flight Tracker",
   "kurz": "Eigene Flüge verfolgen, Logbuch, und bei Verspätung sofort sehen, ob Entschädigung (EU 261) zusteht.",
-  "aktualisiert": "2026-12-14T21:55",
+  "aktualisiert": "2026-12-14T23:30",
   "von": "1 App-Programmierung › Flug-Tracker (Konto 2)",
   "ampel": "gruen",
   "fortschritt": 35,
-  "stand": "App-Gerüst mit Beispieldaten gebaut: 6 Bildschirme im Stil „Bordkarte“, EU-261-Rechner mit Tests, Logbuch, 8 Sprachen mit Sprachauswahl. Noch nicht kompiliert (kein Prüflauf). Astra-Runde läuft.",
+  "stand": "Grundstil auf „leicht und modern“ umgestellt (Höhenluft: Weiß, Kobalt, große leichte Zeiten); App-Gerüst mit Beispieldaten, EU-261-Rechner, 8 Sprachen. Astra entwirft eigene Stile und Namen. Noch kein Prüflauf.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Astra-Ergebnisse (Design, Name) einarbeiten, Namen prüfen und übernehmen, Prüflauf",
+  "naechstes": "Astra-Ergebnisse (Stile, Name) einarbeiten, Prüflauf",
   "niels_muss": "Später: Ja zu Kosten der Flugdaten (Frage).",
   "aufgaben": [
+    {
+      "titel": "Grundstil leicht und modern (22:55/23:00): 3 neue Claude-Stile, Platz 1 eingebaut, Astra ≥ 3 Stile + Blindurteil",
+      "status": "in_arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Höhenluft eingebaut; Runde 1 nach entwuerfe/alt",
+      "stunden": 3
+    },
     {
       "nr": 0,
       "phase": "Leitbild",
@@ -348,7 +355,7 @@
     {
       "titel": "Entwürfe + Abstimmung",
       "soll": "5 Grundstile, Platz 1, Astra",
-      "ist": "Runde 1 fertig, Astra läuft",
+      "ist": "Runde 2 (leicht und modern) gebaut, Astra läuft",
       "status": "in_arbeit",
       "datum": "2026-12-15",
       "schaetzung": true,
@@ -400,6 +407,10 @@
   "verlauf": [
     {
       "datum": "2026-12-14",
+      "text": "Grundstil Runde 2 „Höhenluft“ (leicht und modern) eingebaut, Bordkarte verworfen"
+    },
+    {
+      "datum": "2026-12-14",
       "text": "App-Gerüst Startbahn mit Beispieldaten, EU-261-Rechner, 8 Sprachen (Teil 2)"
     },
     {
@@ -438,5 +449,6 @@
     "icloud": "Abgleich über eigenes Konto (iPhone, iPad, Mac)",
     "webversion": "nein (nur geteilte Flug-Links)",
     "folge": "2. Schritt: Abgleich über iCloud des Nutzers, kein eigenes Konto"
-  }
+  },
+  "besitzer": "1 App-Programmierung › Flug-Tracker (Teil 2), Konto 2"
 }
