@@ -1,4 +1,4 @@
-# Übergabe Heimtunnel / vorläufig „Homevia“ (Projekt vpn) – Stand 14.12.2026 ca. 22:55 Wien (Teil 3 läuft, Stand 23:55)
+# Übergabe Heimtunnel / vorläufig „Homevia“ (Projekt vpn) – Stand 14.12.2026 ca. 22:55 Wien (Übergabe Teil 3 → „1 App-Programmierung › VPN (Teil 4)“, Stand 15.12. ca. 00:20)
 
 Chat: „1 App-Programmierung › VPN (Teil 3)“ session_017o49zAdvr1tLyhSRizxfLW (Konto 2). Zweig: claude/vpn-leitbild (von hebc7k). Wecker „Wecker › VPN (stündlich)“ = trig_01CDWpmipA7Kaiq3KcdVxozL (weckt Teil 3) – keinen neuen anlegen. Alte Wecker trig_01RSjxZtpZnDfdurFJDeoZgt (Teil 1) und trig_01866guz9NthajWw4hSee66L (Teil 2) sind pausiert (Löschen vom Auto-Modus blockiert).
 Koordination (cznay1): koordination/entscheidungen/vpn.md, HUERDEN.md (5 vpn-Zeilen), projektseite/projekte/vpn.json, fragen/vpn-entwuerfe.json, STILREGISTER (5 Heimtunnel-Zeilen).
@@ -49,10 +49,18 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
 - Astra eingereiht (cznay1 anfrage.txt): frage-prio-design-vpn-entwurf-2 (Astra entwirft 3 leichte Stile + 14 Varianten), frage-design-vpn-v2-1 (blinde Bewertung,
   Tafeln eingabe/design-vpn/vpn2-*.jpg). Blinder Claude-Zweitprüfer gestartet → Ergebnis in entwuerfe/abstimmung.md eintragen.
 
+- Runde 1 Abstimmung (entwuerfe/abstimmung.md): Claude + blinder Zweitprüfer einig bei Start 2, WLAN 2, Zuhause 2, Einrichten 3, Bezahlen 2; Tagebuch 2 vs 4 Gleichstand,
+  Profil 2 knapp vorn; Stil Claude Klarlicht vs Zweitprüfer Stillgrau (Lagune fällt aus).
+- Die 5 einigen Bildschirme sind in SwiftUI umgebaut (Commit c838e1b2, Prüflauf läuft – NICHT lokal kompiliert!). Unsichere Stellen laut Bau-Agent:
+  BezahlAnsicht `Decimal(0).formatted(p.priceFormatStyle)` (import StoreKit ergänzt), StartAnsicht TimelineView(.everyMinute), Bausteine.swift SchrittHalt
+  (generisch, Etikett `stand:` vs Methode `stand(s)`), Bausteine.swift ~183 lineWidth Int/CGFloat, EinrichtenAnsicht Text in ToolbarItem, StreckeAnsicht enum Halt.
+  Nicht umgesetzt: Antwortzeit-Zahl (keine Messung), QR-Sucher (WireGuard Schritt 2), grüne Text-Wörter nur ~3:1 Kontrast → dunkleres Text-Grün in HTStyle ergänzen.
+  26 neue Text-Schlüssel (texte_d.py); unbenutzt: pay.headline, pay.once.word, pay.once.detail, homes.count, homes.standard, homes.thisphone.
+
 ## Läuft / Nächste Schritte (Teil 4)
-0. Abstimmung Fassung 2: Zweitprüfer + Astra (frage-design-vpn-v2-1, frage-prio-design-vpn-entwurf-2 → Astra-HTML nach entwuerfe/astra/ rendern) → bis 3 Runden →
+0. Abstimmung Fassung 2 (Runde 2 mit Astra; Tagebuch/Profil/Stil offen, danach Tagebuch + Profil in SwiftUI; ggf. Stil auf Stillgrau): Zweitprüfer + Astra (frage-design-vpn-v2-1, frage-prio-design-vpn-entwurf-2 → Astra-HTML nach entwuerfe/astra/ rendern) → bis 3 Runden →
    Platz 1 je Bildschirm in die Ansichten (StartAnsicht, WLAN, Zuhause, Einrichten, Tagebuch, Profil, Bezahlen) einbauen; Grundstil in HTStyle.aktiv. Logo leicht a als App-Symbol.
-1. CI 49402690215 prüfen (alter Lauf 49390973259 abgebrochen); bei Fehlern Log, beheben, ein Lauf.
+1. CI-Lauf zu Commit c838e1b2 (Branch claude/vpn-leitbild) prüfen (`gh api "repos/nielspiter/Neue-App/actions/runs?branch=claude/vpn-leitbild&per_page=3"`); bei Fehlern Log, beheben, ein Lauf.
 2. (erledigt bis auf App-Symbol) CFBundleDisplayName „Homevia“ (project.yml + texte/gen_strings.py InfoPlist), App-Name in Texten (Heimtunnel Plus → Homevia Plus, KonfigName-Präfix
    nur mit Migration!), App-Symbol aus marke/logo homevia-2 (nach Leichtigkeits-Prüfung). Ordner/Bundle bleiben Heimtunnel.
 3. Weitere Astra-Ergebnisse abholen (Design, Store, Übersetzung) → einarbeiten. Nie parallel Läufe starten.
