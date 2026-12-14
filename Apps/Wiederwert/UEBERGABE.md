@@ -1,6 +1,6 @@
 # Wiederwert: Übergabe (für jeden Chat beider Konten)
 
-Stand: 14.12.2026 ca. 21:20 UTC · Chat „1 App-Programmierung › Wiederwert (Teil 2)“ (Konto 2, session_017o49zAnEf3icVmNk45BwJu; davor session_017o49zEeGnLs3xLxMSi3ucV; übernommen von Konto 1 session_01MbRKuDXfV4g4rgN44wMM37). Wecker „Wecker › Wiederwert (stündlich)“ bis Mi 16.12. 9:00 Wien.
+Stand: 14.12.2026 ca. 22:30 UTC · Chat „1 App-Programmierung › Wiederwert (Teil 2)“ (Konto 2, session_017o49zAnEf3icVmNk45BwJu; davor session_017o49zEeGnLs3xLxMSi3ucV; übernommen von Konto 1 session_01MbRKuDXfV4g4rgN44wMM37). Wecker „Wecker › Wiederwert (stündlich)“ bis Mi 16.12. 9:00 Wien.
 Startsatz für einen Nachfolger oder den gleichnamigen Chat in Konto 2: „Lies Apps/Wiederwert/UEBERGABE.md auf deinem Zweig und mach weiter.“
 
 Vor jeder Arbeit lesen (alle auf `claude/project-thread-cznay1`, mit `git fetch origin claude/project-thread-cznay1; git show FETCH_HEAD:<pfad>`):
@@ -75,6 +75,8 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
 - Marke (SOLL 19:40/19:50, `SOLL.md` Abschnitt 19): „Wiederwert“ fällt als deutscher Name durch. Claude-Vorschläge `marke/namen-claude.md` (Etiqo, Tagora, Relisto),
   Astra-Auftrag `frage-name-wiederwert-1` (cznay1, ganz hinten in der Warteschlange, ca. 70 Zeilen vor uns, 8 je Lauf). Nach Ergebnis: blind gemeinsam
   bewerten (bis 3 Runden), dann Markenidee, Logo (je ≥ 3 SVG von Claude und Astra), dann Name an einer Stelle umsetzen.
+- Name Runde 1 fertig: Astra Platz 1 **Etikami** (Etikett + Origami), Claude Etiqo – beide Etikett-Idee. Runde 2 blind (16 Namen + 6 Symbole, `marke/LIESMICH.md`,
+  `marke/zuordnung-runde2.json`): Astra `frage-name-wiederwert-2`, Claude-Unter-Agent läuft. Vorläufig gilt Etikami. Danach Name + Symbol umsetzen.
 - Astra-Warteschlange (SOLL 20:20): Läufe nie parallel; nur wenn kein „Konzept-Gegenlesen“-Lauf läuft und offene Zeilen da sind, per
   `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1` starten.
 - Bekannte Grenze: Fließtext bleibt Systemschrift (Textrollen liegen im Kern); eigene Schriften nur für Titel, Zahlen, Preise.
