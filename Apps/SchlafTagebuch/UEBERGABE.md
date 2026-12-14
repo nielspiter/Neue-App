@@ -10,6 +10,19 @@ Dieser Chat hat auf Anweisung des Inhabers (an-zweiten-zugang.md 17:55/18:25) 10
 (trig_015u4GiZSb4dS7XEFEA2juuL). Liste: koordination/konto2-chats.md, Startaufträge: koordination/start-konto2/ (cznay1).
 Eigener Wecker: „Wecker › Schlaf-Tagebuch (stündlich)“ trig_01HmzwBgiRyrpH6b7fd7f3o3 (Teil 2; alter Wecker trig_01UeFxyf9ZyB5jGqjuo5Huu1 gehörte Teil 1). Startauftrag: koordination/start-konto2/schlaf.md.
 
+## Übergabe von Konto 1 an Konto 2 (14.12.2026 ca. 17:25 Wien)
+Konto 1 hört nach Regel 18:05 hier auf; folgendes ist fertig oder läuft:
+- **Astra Runde 1 da** (`entwuerfe/astra/runde1-astra.md`, Kosten 1,19 $; Quelle docs/qualitaet/gegenlesen/frage-design-nachtbuch-1.md).
+  Astras Platz 1 (Buchstaben = Nr. 2–5 in `entwuerfe/bilder/v2/<Bildschirm>-n.jpg`, A=2 … D=5): Start A, Morgen C, Menü C,
+  Tagebuch A, Verlauf D, Ich A, Gesamtbild B. Grundstil-Rang: 5 Mondlicht (4,2) vor 3 Schwarz/Leuchtfarbe, 2 Befund, 1 Morgenröte (2,8, „pastellig/KI“), 4 Lavendel.
+  Astras Hauptkritik: „Schlafdauer“ vs. „Zeit im Bett“ sauber trennen; nur EIN „Gute Nacht“-Knopf je Bildschirm; Gestaltung fürs dunkle Schlafzimmer.
+- **Astra-Entwürfe** (Regel 18:35) gerendert: `entwuerfe/astra/Astra-<Bildschirm>-<1|2>.html/.jpg` (Start, Morgen, Tagebuch, Verlauf) und
+  eigener Grundstil „Nachtdruck“ (#211D27/#F5E9D5/#FFB476/#8FDED1, Literata + Source Sans 3, 0–8 px). Astras Favoriten: 1-1, 2-2, 4-1, 5-1.
+- **Blinde Claude-Bewertung** aller Entwürfe (ohne Vorwissen) wird nach `entwuerfe/abstimmung-claude-1.md` geschrieben (läuft beim Übergeben noch; wenn die Datei
+  fehlt, neu starten). Danach: Runde 2 mit Astra (bis zu 3 Runden), Ergebnis in `entwuerfe/abstimmung.md`, Platz 1 ohne Rückfrage einbauen (Vorab-Zusage 18:15 A);
+  die Frage `schlaf-entwuerfe` dann als „erledigt – vorab freigegeben“ schließen.
+- Die App steht derzeit im Grunddesign „Morgenröte“ (Prüflauf 49310522061 grün). Bildschirmfotos-Wiederholung 49329900421 und TestFlight 49317541093 warten auf Macs.
+
 ## Stand (14.12.2026)
 - Ruhepause der Steuerung beendet („Weiter“, ca. 00:54 UTC).
 - Schritt 1–2: `LEITBILD.md` fertig (Leitbild **Sleep Cycle**; App Store/Hilfeseiten gesperrt → Teile „vermutet“).
