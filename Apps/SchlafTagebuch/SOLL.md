@@ -68,3 +68,11 @@ Webversion war nicht zu finden (Quellen: support.sleepcycle.com „What is Onlin
 Darum als **2. Schritt** nach der ersten Testversion: Abgleich zwischen iPhone und iPad über die **eigene iCloud des Nutzers** (SwiftData
 mit CloudKit, privater Bereich, kein eigenes Konto, kein Server, nichts an uns) und auf Wunsch Anmeldung mit Apple-ID nur, falls
 der Abgleich sie braucht. Webversion: keine (Leitbild hat keine). Datenblatt bleibt „nichts an den Anbieter“.
+
+## 12. Kein KI-Look (Inhaber 14.12.2026, SOLL.md Nachtrag 18:15 B)
+Nachtbuch darf nicht wie „mit KI gebaut“ wirken. Höchstens ein verbotenes Standardmuster (z. B. gleich runde Karten mit Schatten,
+Pastell-/Lila-Verläufe, Fortschrittsring als Hauptelement, Symbol im Farbkreis vor jeder Zeile). Pflicht: eigenes Raster mit bewusster
+Ungleichheit (Weckzeit groß, Nebensachen klein), mindestens 3 Schriftstufen, eigene Symbole im App-Stil, Diagramme passend zum Schlaf
+erfunden (z. B. Nachtstreifen statt Standard-Balken), echte Beispielinhalte, Tonfall ruhig und freundlich. Prüfung blind durch einen
+Claude-Unter-Agenten und Astra („KI-Standard oder Agentur?“); Ergebnis in `entwuerfe/abstimmung.md`. Der Gesamtsieger der
+Abstimmung wird ohne Rückfrage eingebaut (Vorab-Zusage 18:15 A); alle anderen Entwürfe bleiben in `entwuerfe/` erhalten.
