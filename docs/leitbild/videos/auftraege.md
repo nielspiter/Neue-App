@@ -3,6 +3,25 @@
 Je Chat ein Block: Links nur aus echten Suchergebnissen. Der Chat „2 Apps · Videos · Gemini“ wertet aus;
 Ergebnisse landen in `docs/leitbild/videos/<App>/`.
 
+## 2026-12-14 | Schlaf-Tagebuch (Ordner SchlafTagebuch, App „Nachtbuch“) | Leitbild Sleep Cycle
+
+Chat „1 App-Programmierung › Schlaf-Tagebuch“ (Konto 1, Zweig `claude/schlaf-leitbild`). Links aus der echten Websuche (14.12.2026).
+Je Video beschreiben: Menüleiste (Zahl, Namen, Reihenfolge der Reiter), Startseite (Weckzeit, Weckfenster, Start-Knopf), Ablauf „Schlafen gehen“
+Schritt für Schritt mit Zahl der Tipps (Notizen vor dem Schlafen, Nachtbildschirm, Schlummern, Aufstehen), Morgen-Ansicht (Stimmung, Auswertung),
+Tagebuch/Verlauf (Woche, Monat, Diagramme, Notizen-Vergleich), Einstellungen Wecker (Töne, Fenster, Schlummern), Einstieg/Fragebogen, Bezahlseite
+(wann, Stufen, Preise, Testzeit), Konto/Anmeldung/Online-Sicherung. Messung (Mikrofon, Schnarchen) nur kurz – Nachtbuch misst nichts. Keine Bilder übernehmen.
+Ablage: `docs/leitbild/videos/SchlafTagebuch/`.
+
+| Nr. | Titel | Kanal | Link | Wozu |
+|---|---|---|---|---|
+| 1 | How To Use Sleep Cycle App (2024) | ? | https://www.youtube.com/watch?v=OJc2qATj1kc | aktueller Rundgang, Menü |
+| 2 | A Beginner’s Guide to the Sleep Cycle App | ? | https://www.youtube.com/watch?v=4FS2gXR3O6w | Abläufe, Einstellungen |
+| 3 | Sleep Cycle Sleep Tracking App Honest Review | ? | https://www.youtube.com/watch?v=dDx_giQ4ge8 | Wecker, Auswertung, Premium |
+| 4 | #HEROTech Sleep Cycle App Review + How To Use It | HEROTech | https://www.youtube.com/watch?v=t5VIr5wPO24 | Einstieg |
+| 5 | Sleep Cycle Erfahrung | ? | https://www.youtube.com/watch?v=fXnIxxIkzPM | deutsche Oberfläche |
+| 6 | Schlafen nach App — So funktioniert Sleep Cycle | ? | https://www.youtube.com/watch?v=zDmy5ST5Kf8 | deutsche Oberfläche, Ablauf |
+| 7 | STOP SNORING: Sleep Cycle full unbiased one-year review | ? | https://www.youtube.com/watch?v=eRCpm91PX5U | Langzeit, Verlauf |
+
 ## 2026-12-14 | Schwangerschaft (Ordner Bauchgefuehl) | Leitbild Pregnancy+ (Schwangerschaft+), Abgleich Nara, What to Expect, BabyCenter
 
 Chat „1 App-Programmierung › Schwangerschaft“ (Konto 1, Zweig `claude/schwangerschaft-leitbild`). Links aus der echten Websuche (14.12.2026).
