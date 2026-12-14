@@ -13,12 +13,12 @@
   "folge": "keine Webfassung nötig; Daten bleiben auf dem iPhone",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 1 (Konto 2 gleichnamig)",
+ "zustaendig": "Konto 2 (1 App-Programmierung › Wandklar) bis Mi 16.12. 9:00",
  "ampel": "gruen",
  "fortschritt": 68,
- "stand": "Entwurfsseite neu (5 Grunddesigns, je Bildschirm 5 Varianten mit Marktführer-Vergleich); App mit den Empfehlungen gebaut (Klarblau, Befund „Stufe zuerst“). Testversion 1 ist auf TestFlight, Prüflauf für Testversion 2 läuft.",
+ "stand": "Konto 2 hat übernommen. Neue Entwürfe nach den Regeln vom 14.12. (16:30–18:15): 5 eigene Grundstile (Platz 1 „Kreidekreis“), je Bildschirm 5 Varianten mit Bewertung und Abstand zum Marktführer. Blinder Prüfer (Claude) wählt dieselben Platz-1-Varianten, Urteil „eher Agentur“; Verbesserungen eingebaut. Astra-Runde läuft. Danach Umbau der App auf Kreidekreis.",
  "stand_datum": "2026-12-14",
- "naechstes": "Testversion 2 mit den Empfehlungen auf TestFlight (ca. 15.12.).",
+ "naechstes": "Astra-Abstimmung abschließen (bis 3 Runden), dann App auf Grundstil Kreidekreis und Platz-1-Bildschirme umbauen, Prüflauf, Testversion 3.",
  "niels_muss": "Nichts. Wenn Sie wollen: Grunddesign und Varianten auf der Entwurfsseite ansehen und anders wählen.",
  "meilensteine": [
   {
@@ -429,9 +429,61 @@
    "nr": 31,
    "phase": "Bau",
    "titel": "Empfehlungen bauen: Theme Klarblau, App-Symbol, Befund „Stufe und Schritte zuerst“",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Commit 73929e8a (überholt durch neue Entwürfe)",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Entwürfe",
+   "titel": "Eigene Grundstile (5) + 7×5 Varianten nach SOLL 16:30/17:00/17:15/17:30/18:15, Stilregister, Bewertung, Abstand",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Wandklar/entwuerfe/stile/ (Zweig claude/wandklar-leitbild), bewertung.md",
+   "link": "",
+   "stunden": 3,
+   "stunden_ist": 2.5
+  },
+  {
+   "nr": 33,
+   "phase": "Entwürfe",
+   "titel": "Blinde Gegenprobe Claude-Unter-Agent (KI-Look, Graustufen, Platz 1)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "gleiche Wahl auf 7/7 Bildschirmen, „eher Agentur“, 5 Verbesserungen eingebaut (abstimmung.md)",
+   "link": "",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 34,
+   "phase": "Entwürfe",
+   "titel": "Design-Abstimmung mit Astra (bis 3 Runden)",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Commit 73929e8a, Prüflauf läuft",
+   "ergebnis": "Runde 1 gestartet (anfrage.txt Lauf 39)",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 35,
+   "phase": "Bau",
+   "titel": "App auf Grundstil Kreidekreis + Platz-1-Bildschirme umbauen (Schriften einbinden, Start, Verlauf, Befund, Lüften, Profil)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 36,
+   "phase": "Bau",
+   "titel": "Prüflauf + Testversion 3 auf TestFlight",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
    "link": "",
    "stunden": 1
   }
@@ -468,6 +520,13 @@
    "link": "https://testflight.apple.com",
    "fassung": "1.0.0",
    "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe nach SOLL 16:30–18:15 (5 Grundstile, 7×5 Varianten)",
+   "repo_pfad": "Apps/Wandklar/entwuerfe/stile/auswahl.html",
+   "zweig": "claude/wandklar-leitbild",
+   "fassung": "Runde 2",
+   "datum": "2026-12-14"
   }
  ],
  "festlegungen": [
@@ -479,6 +538,7 @@
   "Ehrliche Bezahlseite: kein Wochenabo, 3 Einschätzungen frei"
  ],
  "verlauf": [
+  "14.12. Konto 2 übernimmt; neue Entwürfe, blinde Gegenprobe bestanden, Astra läuft",
   {
    "datum": "2026-12-14",
    "text": "Entwurfsseite neu (Grunddesign + 5 Varianten), Empfehlungen gebaut"
