@@ -5,3 +5,4 @@ ablegen, automatisch in die richtige Mappe sortieren und an Ablaufdaten und Kün
 ein PDF für Angehörige. Alles bleibt auf dem Gerät; nur auf Wunsch liest die Foto-KI einzelne Felder aus.
 Zweig: `claude/scanner-leitbild` (von `claude/project-thread-hebc7k`). Leitbild CamScanner. Soll: `SOLL.md`. Stand: `UEBERGABE.md`.
 Abgrenzung zur Schwester-App Briefklar: Briefklar erklärt eingehende Briefe und schreibt Antworten; Hausakte verwahrt Dokumente auf Dauer.
+Aufbau-Variante (docs/VARIANTEN.md auf cznay1): classic · counter · rows · links · straightToScan · calm · calm · portrait · stepper · filled · block/solid · grouped · serif/semibold.

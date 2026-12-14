@@ -8,7 +8,7 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 - Video-Auftrag gestellt (Aufgabe 5).
 
 ## Nächste Schritte
-1. Aufbau-Variante (docs/VARIANTEN.md) – Aufgabe 10.
+1. (erledigt) Aufbau-Variante: classic · counter · rows · straightToScan · calm · stepper · serif.
 2. Entwürfe: STILREGISTER lesen, 5 Grundstile (Registratur, …), je Bildschirm Marktführer-Nachzeichnung + 4 eigene; Astra-Entwürfe (≥ 2 je Bildschirm, ≥ 1 Grundstil)
    über qa/gegenlesen.py; Abstimmung bis 3 Runden; Platz 1 sofort bauen. Bildschirme: Akte (Start), Scannen, Ablegen, Dokument, Fristen, Notfallmappe, Ich, Bezahlseite.
 3. Bau nach Paketlotse-/Verabredet-Muster (XcodeGen, Recipe, L10n + Sprachauswahl, 8 Sprachen), VisionKit-Dokumentkamera, Vision-Texterkennung, Proxy-Rezept `hausakte`.
