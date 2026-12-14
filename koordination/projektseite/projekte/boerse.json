@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "TradingView (Branchenführer Umsatz/Bewertungen); Kernablauf-Leitbild getquin (Depot-Tracker DACH)",
  "kurz": "Depotlupe: eigenes Depot verstehen – Abrechnung fotografieren, Kosten, Freibetrag, Ausschüttungen klar erklärt. Keine Anlageberatung.",
- "aktualisiert": "2026-12-14 23:00 Wien",
- "von": "1 App-Programmierung › Börse (Konto 2)",
+ "aktualisiert": "2026-12-14 23:20 Wien",
+ "von": "1 App-Programmierung › Börse (Teil 2, Konto 2)",
  "ampel": "gruen",
- "fortschritt": 35,
- "stand": "Grundgerüst der App steht (5 Reiter, Dokument-Erfassung, Kosten, Steuer je Land, 8 Sprachen). Erster Prüflauf läuft; Astra-Entwürfe und gemeinsame Wahl folgen, dann Platz 1 einbauen.",
+ "fortschritt": 38,
+ "stand": "Grundgerüst steht (5 Reiter, Dokument-Erfassung auf dem iPhone, Kosten, Steuer je Land, 8 Sprachen). Namenssuche: eigene 8 Vorschläge geprüft (engere Wahl Folivo, Belego, Kapira), Astra-Vorschläge folgen. Datenschutz- und Hilfeseite angelegt. Erster Prüflauf wartet auf einen Mac-Rechner.",
  "stand_datum": "2026-12-14",
- "naechstes": "Teil 2: internationaler Name mit Astra, Prüflauf auswerten, Platz 1 einbauen.",
+ "naechstes": "Prüflauf auswerten und Fehler beheben; Astra-Namen und -Entwürfe einordnen, gemeinsam wählen; Platz 1 einbauen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -463,6 +463,20 @@
   {
    "titel": "Entwürfe: 5 Grundstile, 7 Bildschirme × 5 Varianten",
    "repo_pfad": "Apps/Boerse/entwuerfe/auswahl.html",
+   "zweig": "claude/boerse-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1"
+  },
+  {
+   "titel": "Datenschutz- und Hilfeseite (Arbeitsname)",
+   "repo_pfad": "docs/depotlupe/privacy.html",
+   "zweig": "claude/boerse-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1"
+  },
+  {
+   "titel": "Namensprüfung Claude Runde 1",
+   "repo_pfad": "Apps/Boerse/marke/name-claude.md",
    "zweig": "claude/boerse-leitbild",
    "datum": "2026-12-14",
    "fassung": "1"
