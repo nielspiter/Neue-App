@@ -1,0 +1,51 @@
+SECTIONS = [
+ ('heute', '1 · Startseite „Heute“', [
+   (heute2, 'Heutige Seite der Fangkarte', 'Statt fremder Fänge im Strom steht oben groß dein Datum und dein See, darunter das Schonzeit-Band und die heutige Seite deiner Fangkarte als Tabelle; der breite Fang-Knopf sitzt unten am Daumen.',
+    'Am Wasser zählen drei Dinge: welcher Tag, was ist geschont, was habe ich schon. Das steht hier auf einen Blick, und der Fang-Knopf ist mit einem Tipp und mit dem Daumen erreichbar.',
+    'Abstand: sichtbar 6/6 · Aufbau a b c d e f'),
+   (heute3, 'Der Tag als Zeitleiste', 'Der Tag läuft von oben (5 Uhr) nach unten (21 Uhr) wie ein Lineal; deine Fänge stehen an ihrer Uhrzeit, der Fang-Knopf sitzt genau bei „jetzt“.', None, None),
+   (heute4, 'Fang-Knopf als halbe Seite', 'Fast die halbe Seite ist der Fang-Knopf, darunter stehen die heutigen Fänge als Marken auf einem Messbrett mit der Schonmaß-Linie für Hecht.', None, None),
+   (heute5, 'Erst die Regeln des Tages', 'Die Startseite beantwortet zuerst „Was darf heute raus?“: geschont, mit Mindestmaß, ohne Maß; die eigenen Fänge stehen nur in einer Zeile darunter.', None, None)]),
+ ('fang', '2 · Fang-Ergebnis (Kernablauf)', [
+   (fang2, 'Stempel, Messbrett, ein Knopf', 'Statt eines Formulars mit „Länge eingeben“ kommt sofort das Urteil als Stempel, die Länge als Spanne auf dem Messbrett mit roter Schonmaß-Linie und nur ein Hauptknopf „Ins Fangbuch“.',
+    'Beantwortet die Frage am Wasser „darf ich ihn behalten?“ vor allem anderen, ehrlich als Spanne, und das Urteil steht immer als Wort, nicht nur als Farbe.',
+    'Abstand: sichtbar 6/6 · Aufbau a b c d e f'),
+   (fang3, 'Messbrett auf dem Foto', 'Das Foto bleibt groß, das Messbrett liegt direkt unter dem Fisch im Bild, Stempel oben links; alles Weitere in einem schmalen Streifen unten.', None, None),
+   (fang4, 'Nachmessen Schritt für Schritt', 'Eine Seite nur für die Länge: große Zahl, Maßband zum Ablesen mit Nadel und Plus/Minus für nasse Finger; danach springt der Stempel auf „Maßig“.', None, None),
+   (fang5, 'Fangzettel zum Ausfüllen', 'Der Fang erscheint als Papierzettel mit Linien wie eine Fangkarte, Foto als kleiner Abzug oben, Stempel in der Ecke, Ankreuzfelder für entnommen oder zurück.', None, None)]),
+ ('leiste', '3 · Menüleiste (Inhalt: Gewässer)', [
+   (leiste2, 'Eckiger Fang-Knopf mit Messbrett-Kante', 'Kein rundes Plus, sondern ein eckiger Chartreuse-Knopf mit Teilstrichen an der Oberkante und dem Wort „Fang“; der aktive Reiter ist unterstrichen statt eingefärbt, eigene Symbole (See, Pose, Fangkarte).',
+    'Gleiche fünf Plätze wie gewohnt, aber der wichtigste Knopf ist groß, beschriftet und eckig wie ein Messbrett: man trifft ihn auch mit Handschuh, und er sieht nach Fangbuch aus, nicht nach Fishbrain.',
+    'Abstand: sichtbar 6/6 · Aufbau a d e (Plätze kommen aus dem Kern)'),
+   (leiste3, 'Leiste als Lineal, nur Wörter', 'Die ganze Leiste trägt oben eine cm-Skala, die Reiter sind nur Wörter mit einer Nadel über dem aktiven, der Fang-Knopf ist ein breiter Block in der Leiste.', None, None),
+   (leiste4, 'Fang-Knopf als Pose', 'Der Mittelknopf ragt wie eine Pose aus der Leiste (spitz nach oben), der aktive Reiter ist schwarz hinterlegt; die Gewässer zeigen ihre Fänge als Strichliste.', None, None),
+   (leiste5, 'Dunkle Leiste, heller Inhalt', 'Die Leiste ist eine dunkle Tusche-Fläche wie der Griff einer Rute, der Fang-Knopf ein Chartreuse-Quadrat bündig darin, der aktive Reiter hell unterstrichen.', None, None)]),
+ ('liste', '4 · Fangbuch (Liste)', [
+   (liste2, 'Fangkarte als Tabelle', 'Statt einer Bilderwand eine linierte Tabelle wie die amtliche Papier-Fangkarte: Zeit, Art, cm, Köder, entnommen ✓ oder zurück ↩, mit Monats- und Tagestrennern und Schneidertagen.',
+    'So sieht die Fangmeldung beim Verein aus, und Länge, Köder und Verbleib sind ohne Antippen lesbar; Filter als unterstrichene Wörter statt Pillen.',
+    'Abstand: sichtbar 6/6 · Aufbau a b d e f'),
+   (liste3, 'Saisonblatt mit allen Tagen', 'Jeder Monat ist eine Zeile mit allen Tagen: Angeltage gefüllt, Schneidertage leer umrandet, Schonzeit schraffiert; darunter die Fänge des gewählten Tages.', None, None),
+   (liste4, 'Abzüge nach Monaten', 'Fotos als eckige Abzüge im Dreier-Raster, die Länge als Etikett im Bild und ✓/↩ in der Ecke, links nach Monaten getrennt.', None, None),
+   (liste5, 'Register nach Art', 'Wie ein Register mit Griffleiste am Rand (A, B, D, H …): je Art alle Fänge als Messbrett-Balken mit roter Schonmaß-Linie.', None, None)]),
+ ('statistik', '5 · Statistik und Rekorde', [
+   (statistik2, 'Ein Satz, ein Messbrett, eine Strichliste', 'Statt Reitern und Abo-Sperre: die drei Zahlen als Satz, Rekorde als Messbrett-Balken (gemessen voll, geschätzt schraffiert), Köder als Strichliste, Beißzeit als 24-Stunden-Band.',
+    'Beantwortet die drei Anglerfragen (wie groß, womit, wann) auf einer Seite mit Bildern, die jeder Angler kennt: Messbrett und Strichliste statt Ringen und Säulen.',
+    'Abstand: sichtbar 6/6 · Aufbau a b c d e f'),
+   (statistik3, 'Bestenliste wie im Vereinsheim', 'Nur die Rekorde, als große Zahlen untereinander wie auf der Tafel im Vereinsheim, der größte Fang doppelt so groß.', None, None),
+   (statistik4, 'Strichliste je Monat', 'Jeder Monat bekommt seine Striche wie auf dem Notizblock, Monate ohne Fang stehen ehrlich mit „Schneidertag“ da.', None, None),
+   (statistik5, 'Köder-Tabelle', 'Eine Tabelle Köder mal Art zeigt, was bei dir wirklich fängt, starke Felder hinterlegt; dazu ein Satz mit der wichtigsten Erkenntnis.', None, None)]),
+ ('beiss', '6 · Beißzeit und Schonzeit-Kalender', [
+   (beiss2, '24-Stunden-Band und Schonzeit-Band', 'Keine Sterne-Vorhersage: jedes Kästchen ist ein eigener Fang auf dem 24-Stunden-Band mit Nacht schraffiert; darunter alle Schonzeiten als Jahresband mit „heute“-Linie.',
+    'Ehrlich (nur eigene Fänge, keine erfundene Vorhersage), ohne Abo-Sperre, und der Schonzeit-Kalender steht dort, wo man den nächsten Angeltag plant.',
+    'Abstand: sichtbar 6/6 · Aufbau a b c d e f'),
+   (beiss3, 'Der Tag als senkrechtes Lineal', 'Die 24 Stunden laufen von oben nach unten, die Fänge stehen als Striche nach rechts, die besten Zeiten sind mit Klammern beschriftet.', None, None),
+   (beiss4, 'Je Zielfisch Tag und Jahr', 'Für Hecht, Zander und Barsch je ein Tagesband und darunter das Schonzeit-Band; zeigt, wann welcher Fisch beißt und wann er tabu ist.', None, None),
+   (beiss5, 'Monatskalender mit Schonzeit', 'Ein Monatsblatt mit schraffierten Schontagen, deinen Angeltagen und dem Hinweis, was am 1. Mai frei wird.', None, None)]),
+ ('ich', '7 · Profil „Ich“', [
+   (ich2, 'Großer Kopf, Gruppen mit Werten', 'Kein öffentliches Profil mit Bild und Folgenden: oben groß „41 Fänge“, darunter Gruppen Regeln, Fangbuch, Zielfische und Köder, Konto, jede Zeile mit Wert rechts und ohne Symbol-Quadrat.',
+    'Alles Wichtige in einem Blick, die Region steht mit Prüfdatum, und „Abo verwalten“ ist nicht versteckt.',
+    'Abstand: sichtbar 6/6 · Aufbau a b d e f'),
+   (ich3, 'Dein Fangbuch als Ausweis', 'Oben eine Karte wie ein Erlaubnisschein mit Stempel „Regeln geprüft“, darunter die Einstellungen als Liste.', None, None),
+   (ich4, 'Inhaltsverzeichnis', 'Die Seite liest sich wie das Inhaltsverzeichnis eines Buchs: Nummern, Punktlinie, Wert rechts.', None, None),
+   (ich5, 'Zielfische zuerst', 'Oben deine Zielfische mit Schonzeit-Band und Schonmaß, die übrigen Punkte darunter knapp.', None, None)]),
+]

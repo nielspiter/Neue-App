@@ -1,6 +1,6 @@
 # Übergabe Fangbuch (Bau-Chat) · Stand 14.12.2026
 
-Zuständig seit 14.12.2026 ca. 16:20 Wien: **Konto 2** (koordination/start-konto2/fangbuch.md, bis Mi 16.12. 9:00 Wien), davor ab ca. 14:00 Konto 1; davor Konto 2 (Chat „1 App-Programmierung › Fangbuch (Konto 2)“), übernommen von Konto 1
+Zuständig seit 14.12.2026 ca. 16:20 Wien: **Konto 2** (ab ~16:20 Chat „Fangbuch (Teil 2)“) (koordination/start-konto2/fangbuch.md, bis Mi 16.12. 9:00 Wien), davor ab ca. 14:00 Konto 1; davor Konto 2 (Chat „1 App-Programmierung › Fangbuch (Konto 2)“), übernommen von Konto 1
 (Anweisung des Inhabers 14.12. 01:50, `koordination/SOLL.md` auf cznay1). Konto 1 hatte kein „ÜBERGEBEN“ gemeldet.
 
 Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-thread-cznay1`). Arbeitszweig `claude/fangbuch-leitbild`,
@@ -59,18 +59,18 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
 ## Offen (nächste Schritte, in dieser Reihenfolge)
 1. Testversion 2 ist auf TestFlight (Lauf 49309863113 erfolgreich, 15:12 UTC). Fotolauf 49311404075 wartet seit 14:52 UTC in der
    Warteschlange (vermutlich kein freier Mac-Läufer/Budget) – Ergebnis prüfen, wenn er läuft (Fotos in docs/screenshots/, Sprachen sichtbar?).
-2. Design-Abstimmung mit Astra (SOLL.md 17:45) inkl. „Kein KI-Look“ (18:15 B, Punkt steht in SOLL.md); Platz 1 danach sofort bauen
-   (Vorab-Zusage des Inhabers 18:15 A, keine Frage mehr). Vorbereitet (Konto 2, 14.12. ~16:40 Wien):
-   - Bilder der aktuellen Entwurfsseite gerendert: `entwuerfe/bilder/v2/<bildschirm>-<1..5>.jpg` (heute, fang, leiste, liste,
-     statistik, beiss, ich; Variante 1 = Nachzeichnung Fishbrain, wird nie gebaut) und `grunddesign.jpg`.
-     Neu rendern: `node Apps/Fangbuch/entwuerfe/shot.js <abs. Pfad auswahl.html> <abs. Ausgabeordner>` (Skript: Playwright, `.dev`-Elemente je `#s-<id>`).
-   - Vor Astra laut 17:45 Schritt 1 erst selbst nachprüfen: Mindestabstand ≥ 4/6 (17:15), Aufbau ≥ 3/6 (17:30), Verbotsliste KI-Look
-     (18:15 B: z. B. Symbol im farbigen Kreis vor jeder Zeile, 2×2-Kacheln, gleich runde Karten mit Schatten, zentrierte Leer-Zustände),
-     Stilregister `koordination/STILREGISTER.md` (cznay1) um „Hauptelement Startbildschirm“ und „Diagrammart“ für Fangbuch ergänzen.
-     Durchfallende Varianten in `auswahl.html` neu entwerfen, Bewertung A–F in `entwuerfe/bewertung.md`.
-   - Astra-Lauf: Auftrag `docs/qualitaet/gegenlesen/eingabe/design-fangbuch-auftrag.md` + Bilder (≤ 16 je Lauf, also in Teilen) auf
-     cznay1 ablegen und eine Zeile `design-fangbuch-1: <Auftrag> <Bilder…>` in `docs/qualitaet/gegenlesen/anfrage.txt` (cznay1, fetch+rebase)
-     – der Push startet „Konzept-Gegenlesen“ (.github/workflows/gegenlesen.yml). Kosten je Zeile in docs/qualitaet/kosten.md, Rahmen 40 $
-     für alle Apps. Bis zu 3 Runden, Ergebnis in `entwuerfe/abstimmung.md`.
+2. Design-Abstimmung mit Astra (SOLL.md 17:45, 18:15). Stand 14.12. ~16:45 Wien (Konto 2, Teil 2):
+   - Selbstprüfung: v2 (`auswahl.html`) fiel bei „Kein KI-Look“ durch (Karten, Symbol-Quadrate, Kacheln, Systemschrift, Blau ≈ Fishbrain;
+     sichtbarer Abstand nur 2/6). Neu: **`entwuerfe/auswahl-v3.html`**, Bilder `entwuerfe/bilder/v3/`, Render `node entwuerfe/shot-v3.js <html> <ordner>`,
+     Erzeuger-Skripte `Apps/Fangbuch/werkzeug/gen_v3*.py` (Pfade darin ggf. anpassen). v2 bleibt erhalten.
+   - Platz 1 (Claude): Grundstil „Chartreuse und Tusche“ (#F1F2EF, Tusche #121416, Chartreuse #C9E22C; Sofia Sans Condensed / Atkinson Hyperlegible;
+     Linien statt Schatten), auf allen 7 Bildschirmen Variante 2. Markenzeichen: Messbrett-Leiste, Fangliste als Tabelle, Stempel-Urteil,
+     Schonzeit-Band. Punkte und Abstand: `entwuerfe/bewertung.md`. Stilregister (cznay1) eingetragen.
+   - Astra Runde 1 angefragt (cznay1 76a9cb08): Zeilen `frage-design-fangbuch-1a/1b/1c` in docs/qualitaet/gegenlesen/anfrage.txt,
+     Aufträge `eingabe/design-fangbuch-auftrag-{a,b,c}.md`, Bilder `eingabe/fangbuch/`. Vor uns ca. 20 Zeilen anderer Apps, je Lauf nur 8 →
+     kann Stunden dauern. Ergebnis: docs/qualitaet/gegenlesen/frage-design-fangbuch-1{a,b,c}.md. Danach: Zeilen mit „# erledigt:“ auskommentieren,
+     `entwuerfe/abstimmung.md` schreiben, bei Abweichung Stellungnahme (Runde 2, bis 3).
+   - Parallel (Vorab-Zusage 18:15 A): Platz 1 v3 bauen – eigene Schriften (OFL, ins App-Bundle, Info.plist UIAppFonts über project.yml),
+     Theme-Werte in `Recipe.swift`, Start als Fangliste-Tabelle, Messbrett-Leiste, Stempel, Schonzeit-Band. Kern nicht ändern (Leiste = `.dock`, nur Farben).
 3. Offene Punkte aus STORE.md: Bezahlseite verspricht „∞“, der Vermittler hat keine faire Obergrenze – klären; Name/Marke, Preis (Inhaber).
 4. Freigabe nach Messlatte, Einreichen nur mit Ja des Inhabers.
