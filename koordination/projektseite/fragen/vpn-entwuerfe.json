@@ -972,5 +972,6 @@
  "prio": "niedrig",
  "status": "erledigt",
  "quelle": "Apps/Heimtunnel/entwuerfe (claude/vpn-leitbild)",
- "erstellt": "2026-12-14"
+ "erstellt": "2026-12-14",
+ "ersetzt_durch": "vpn-entwuerfe-v2"
 }
