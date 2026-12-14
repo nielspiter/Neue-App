@@ -141,7 +141,6 @@ struct CoinResultView: View {
                     .font(KWStyle.head(28, relativeTo: .title))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                BarcodeEdge(height: 6)
                 Text(T("coin.choose.body"))
                     .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                     .fixedSize(horizontal: false, vertical: true)
@@ -188,6 +187,7 @@ struct CoinResultView: View {
                     .font(KWStyle.head(42, relativeTo: .largeTitle)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.5)
                 ValueBand(low: price.low, high: price.high, currency: price.currency)
+                AINote()
                 Text(T("coin.value.basis", analysis.condition.title))
                     .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                 let grades = analysis.gradePrices ?? []

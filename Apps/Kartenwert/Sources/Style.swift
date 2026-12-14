@@ -412,14 +412,9 @@ struct ValueBand: View {
                 }
             }
             .frame(height: 17)
-            HStack(alignment: .firstTextBaseline) {
-                Text(Money.format(0, currency: currency, cents: false, locale: AppLang.locale))
-                Spacer(minLength: 4)
-                Text(rangeCaption)
-                    .multilineTextAlignment(.center)
-                Spacer(minLength: 4)
-                Text(Money.format(top, currency: currency, cents: false, locale: AppLang.locale))
-            }
+            // Nur die Spanne beschriften; die Skala dient der Lage, ihre Enden sind keine Aussage (Astra-Abstimmung Runde 1).
+            Text(rangeCaption)
+                .frame(maxWidth: .infinity, alignment: .center)
             .font(KWStyle.body(12, relativeTo: .caption))
             .foregroundStyle(KWStyle.mute)
             .monospacedDigit()
@@ -445,6 +440,16 @@ struct ValueBand: View {
             magnitude *= 10
         }
         return target
+    }
+}
+
+/// Fester Satz am Wert: ehrlich, woher die Zahl kommt (kein Zertifizierungs-Anspruch).
+struct AINote: View {
+    var body: some View {
+        Label(T("value.aiNote"), systemImage: "info.circle")
+            .font(KWStyle.body(12, weight: .medium, relativeTo: .caption))
+            .foregroundStyle(KWStyle.mute)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

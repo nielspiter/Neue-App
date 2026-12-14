@@ -318,7 +318,7 @@ struct SubscriptionReceipt: View {
             }
         }
         Button(T("receipt.getPremium")) { core.isPaywallPresented = true }
-            .buttonStyle(.kwFilled)
+            .buttonStyle(.kwOutline)
     }
 
     private func row(_ title: String, _ date: Date) -> some View {

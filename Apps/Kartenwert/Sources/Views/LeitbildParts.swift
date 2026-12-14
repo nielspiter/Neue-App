@@ -188,17 +188,41 @@ struct EditionOption: Identifiable {
     let action: () -> Void
 }
 
-/// Ausgaben als Etiketten (Kernablauf B3 im Grundstil): antippen wählt, der breite Knopf nimmt die gewählte Ausgabe.
-/// Kein Preis je Zeile, solange die Ausgabe offen ist (Messlatte Nr. 37).
+/// Ausgabe „Frage für Frage“ (Astra-Abstimmung Runde 1): Hat eine Ausgabe ein Erkennungsmerkmal, fragt die App zuerst
+/// genau danach („Siehst du …?“) mit Ja und Nein gleich gewichtet. Ja nimmt diese Ausgabe, Nein fragt nach dem Merkmal
+/// der nächsten Ausgabe. „Ich weiß nicht – alle Ausgaben zeigen“ (und das Ende der Fragen) zeigt die Liste aller
+/// Ausgaben ohne Vorauswahl; der breite Knopf nimmt die angetippte. Kein Preis je Zeile (Messlatte Nr. 37).
 struct EditionPicker: View {
     let options: [EditionOption]
     var onFix: (() -> Void)?
-    @State private var selected = 0
+    @State private var selected: Int?
+    /// Position in `askable`, nach der gerade gefragt wird; `nil` = Liste aller Ausgaben.
+    @State private var asking: Int? = 0
+
+    /// Ausgaben mit Erkennungsmerkmal, nach denen einzeln gefragt werden kann.
+    private var askable: [EditionOption] { options.filter { !$0.hint.isEmpty } }
+
+    private var current: EditionOption? {
+        guard let asking, asking < askable.count, options.count > 1 else { return nil }
+        return askable[asking]
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            ForEach(options) { option in
-                row(option)
+            if let option = current {
+                question(option)
+            } else {
+                ForEach(options) { option in
+                    row(option)
+                }
+                Button {
+                    Haptics.success()
+                    if let selected, let option = options.first(where: { $0.id == selected }) { option.action() }
+                } label: {
+                    Text(T("choose.take"))
+                }
+                .buttonStyle(.kwFilled)
+                .disabled(selected == nil)
             }
             HStack(alignment: .firstTextBaseline) {
                 if let onFix {
@@ -212,16 +236,65 @@ struct EditionPicker: View {
                     .font(KWStyle.body(12, relativeTo: .caption))
                     .foregroundStyle(KWStyle.mute)
             }
-            Button {
-                Haptics.success()
-                let index = min(selected, options.count - 1)
-                if index >= 0 { options[index].action() }
-            } label: {
-                Text(T("choose.take"))
-            }
-            .buttonStyle(.kwFilled)
-            .disabled(options.isEmpty)
         }
+        .onAppear {
+            if options.count == 1 { selected = options.first?.id }
+        }
+    }
+
+    /// Eine Frage zum Erkennungsmerkmal einer Ausgabe; Ja und Nein gleich groß.
+    private func question(_ option: EditionOption) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("choose.ask.step", (asking ?? 0) + 1, askable.count))
+                    .font(KWStyle.body(12, weight: .bold, relativeTo: .caption))
+                    .foregroundStyle(KWStyle.mute)
+                Text(T("choose.ask", option.hint))
+                    .font(KWStyle.body(20, weight: .bold, relativeTo: .title3))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    if !option.code.isEmpty {
+                        Text(option.code)
+                            .font(KWStyle.body(12, weight: .bold, relativeTo: .caption))
+                            .padding(.horizontal, 4)
+                            .padding(.vertical, 1)
+                            .overlay { Rectangle().strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
+                    }
+                    Text(T("choose.ask.then", option.title))
+                        .font(KWStyle.body(14, relativeTo: .subheadline))
+                        .foregroundStyle(KWStyle.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .kwCard()
+            KWButtonPair {
+                Button {
+                    Haptics.success()
+                    option.action()
+                } label: { Text(T("choose.yes")) }
+                .buttonStyle(.kwOutline)
+                Button {
+                    Haptics.tick()
+                    let next = (asking ?? 0) + 1
+                    asking = next < askable.count ? next : nil
+                } label: { Text(T("choose.no")) }
+                .buttonStyle(.kwOutline)
+            }
+            Button {
+                Haptics.tick()
+                asking = nil
+            } label: {
+                Text(T("choose.showAll"))
+                    .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
+                    .underline()
+                    .foregroundStyle(KWStyle.fg)
+            }
+            .buttonStyle(.plain)
+        }
+        .foregroundStyle(KWStyle.fg)
     }
 
     private func row(_ option: EditionOption) -> some View {

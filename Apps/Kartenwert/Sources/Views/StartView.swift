@@ -82,6 +82,9 @@ struct StartView: View {
                             .minimumScaleFactor(0.5)
                         ValueBand(low: totalLow, high: totalHigh)
                     } else {
+                        Text(T("start.empty.title"))
+                            .font(KWStyle.headBold(22, relativeTo: .title2))
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(T("start.empty"))
                             .font(KWStyle.body(15, relativeTo: .subheadline))
                             .fixedSize(horizontal: false, vertical: true)

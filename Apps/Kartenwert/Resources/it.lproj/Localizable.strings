@@ -190,7 +190,7 @@
 "tier.valuable.tip" = "Vendila singolarmente, meglio su Cardmarket. Nel frattempo proteggila in bustina e toploader.";
 "tier.medium" = "Vale qualche euro";
 "tier.medium.tip" = "Venderla da sola conviene appena. Insieme ad altre carte della stessa espansione è più facile.";
-"tier.bulk" = "Bulk (centesimi)";
+"tier.bulk" = "Valore di mercato basso (centesimi)";
 "tier.bulk.tip" = "Non conviene venderla da sola. Raccogli carte così e vendile in lotto, per esempio su un sito di annunci.";
 "live.caveat.english" = "Il prezzo di mercato si riferisce alla versione inglese. Le carte in altre lingue spesso si vendono a prezzi diversi.";
 "live.caveat.prints" = "Per Yu-Gi-Oh! è il prezzo più basso tra tutte le stampe di questa carta; espansione e rarità possono cambiare molto il prezzo.";
@@ -260,7 +260,7 @@
 "bundle.includes" = "Tra cui: %@.";
 "bundle.condition" = "Condizioni miste, guarda le foto. Vendita tra privati, nessun reso.";
 "bundle.share" = "Annuncio del lotto";
-"bundle.export" = "Carte bulk come annuncio di lotto";
+"bundle.export" = "Carte di poco valore come annuncio di lotto";
 
 /* Gutachten Kartenwert 1: Herkunft je Preis, offene Erkennung, Wertverlauf, Einzel-Inserat */
 "approx.range" = "circa %@";
@@ -344,7 +344,7 @@
 "q.welcome.privacy" = "Il tuo raccoglitore è salvato solo sul tuo iPhone. Per l’analisi, la foto viene inviata al servizio di IA. Per i prezzi di mercato, solo nome della carta, espansione e numero vanno a database di carte gratuiti, mai la tua foto.";
 "tier.valuable.presumed" = "Probabilmente preziosa";
 "tier.medium.presumed" = "Probabilmente vale qualche euro";
-"tier.bulk.presumed" = "Probabilmente bulk (centesimi)";
+"tier.bulk.presumed" = "Probabilmente valore di mercato basso (centesimi)";
 "approx.belowOne" = "meno di %@";
 "bundle.photos" = "%ld foto dal tuo raccoglitore accompagnano l’annuncio.";
 
@@ -453,7 +453,7 @@
 "band.a11y" = "Fascia di valore %@";
 "stamp.valuable" = "Di valore";
 "stamp.medium" = "Qualche euro";
-"stamp.bulk" = "Sfuso";
+"stamp.bulk" = "Valore basso";
 "sold.short" = "Vendite reali";
 "steps.1" = "1 Foto";
 "steps.2" = "2 Edizione";
@@ -493,8 +493,19 @@
 "receipt.ends" = "Termina il";
 "receipt.toMonthly" = "Passa al mensile";
 "receipt.toYearly" = "Passa all’annuale";
-"receipt.cancel" = "Disdici";
+"receipt.cancel" = "Gestisci abbonamento nell’App Store";
 "receipt.free" = "Gratis";
 "receipt.freeLeft" = "Analisi gratuite";
 "receipt.freeLeft.value" = "ancora %1$d su %2$d";
 "receipt.getPremium" = "Scopri Premium";
+
+/* Astra-Abstimmung Runde 1 */
+"shell.identify" = "Identifica carta o moneta";
+"start.empty.title" = "Identifica il tuo primo pezzo";
+"value.aiNote" = "Stima IA, non prezzo di un commerciante";
+"choose.ask.step" = "Domanda %1$d di %2$d";
+"choose.ask" = "Vedi questo: %@?";
+"choose.ask.then" = "Allora è: %@";
+"choose.yes" = "Sì";
+"choose.no" = "No";
+"choose.showAll" = "Non lo so – mostra tutte le edizioni";

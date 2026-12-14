@@ -83,6 +83,7 @@ struct PriceBlock: View {
         case .estimate(let low, let high):
             bigValue(T("approx.range", Valuation.rangeText(low, high, currency: currency)))
             ValueBand(low: low, high: high, currency: currency)
+            AINote()
             Text(supportsLive ? T("price.estimate.noMarket") : T("price.estimate.detail"))
                 .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -286,7 +287,6 @@ struct IdentityConfirmCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .minimumScaleFactor(0.8)
                     .accessibilityAddTraits(.isHeader)
-                BarcodeEdge(height: 6)
             }
             EditionPicker(options: options, onFix: onFix)
         }

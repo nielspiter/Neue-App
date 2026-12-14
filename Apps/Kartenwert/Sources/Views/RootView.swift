@@ -17,9 +17,9 @@ struct RootView: View {
     @State private var shotCards: [CollectedCard] = []
 
     var body: some View {
-        // Menüleiste A1 (Entwurf): Start · Sammlung · [Kamera] · Wert · Profil. Im Grundstil „Grading-Etikett“ nur Farben
-        // (Signalrot, einfarbig) und Symbole ohne Füllung; Form des Mittelknopfs bestimmt der Kern (`TabShell`, unverändert).
-        TabShell(
+        // Menü „Breiter Knopf über vier Reitern“ (Astra-Abstimmung Runde 1): ein breiter roter Knopf „Karte oder Münze
+        // bestimmen“ über Start · Sammlung · Wert · Profil. Eigene Leiste der App (`KWShell`), Kern-`TabShell` unverändert.
+        KWShell(
             tabs: [
                 ShellTab(id: "start", title: T("tab.start"), systemImage: "list.bullet.rectangle") {
                     StartView(onScan: openScan, onOpenCollection: { tab = "binder" })
@@ -35,9 +35,7 @@ struct RootView: View {
                 }
             ],
             selection: $tab,
-            scanLabel: T("scan.button"),
-            scanTitle: T("tab.scan"),
-            labelsAllTabs: true,
+            scanTitle: T("shell.identify"),
             onScan: { openScan(ItemKind(rawValue: kindRaw) ?? .card, false) }
         )
         .badgeCelebration(store: badges)
@@ -113,6 +111,100 @@ struct RootView: View {
         scanForCondition = forCondition
         showScan = true
     }
+}
+
+/// Menüleiste der App: breiter roter Knopf zum Bestimmen über vier gleich breiten Reitern (Symbol + Wort).
+/// Undurchsichtig, damit nie Inhalt unter der Schrift liegt; bei Bedienungshilfe-Größen nur Symbole (VoiceOver liest den Namen).
+struct KWShell: View {
+    let tabs: [ShellTab]
+    @Binding var selection: String
+    let scanTitle: String
+    let onScan: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var barHeight: CGFloat = 120
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            TabView(selection: $selection) {
+                ForEach(tabs) { tab in
+                    tab.content
+                        .safeAreaInset(edge: .bottom, spacing: 0) {
+                            Color.clear.frame(height: barHeight).allowsHitTesting(false)
+                        }
+                        .tag(tab.id)
+                        .toolbar(.hidden, for: .tabBar)
+                }
+            }
+            bar
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: KWBarHeightKey.self, value: proxy.size.height)
+                    }
+                }
+        }
+        .onPreferenceChange(KWBarHeightKey.self) { barHeight = $0 }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+    }
+
+    private var bar: some View {
+        VStack(spacing: 6) {
+            Button {
+                Haptics.tap()
+                onScan()
+            } label: {
+                Label(scanTitle, systemImage: "viewfinder")
+                    .lineLimit(2)
+            }
+            .buttonStyle(.kwFilled)
+            .padding(.horizontal, 16)
+            .padding(.top, 10)
+            HStack(spacing: 0) {
+                ForEach(tabs) { tab in
+                    tabButton(tab)
+                }
+            }
+            .padding(.horizontal, 8)
+        }
+        .background {
+            KWStyle.card
+                .overlay(alignment: .top) { Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline) }
+                .ignoresSafeArea(edges: .bottom)
+        }
+    }
+
+    private func tabButton(_ tab: ShellTab) -> some View {
+        let isOn = selection == tab.id
+        return Button {
+            if !isOn { Haptics.tick() }
+            selection = tab.id
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: tab.systemImage)
+                    .font(.system(size: 18, weight: isOn ? .bold : .regular))
+                if !typeSize.isAccessibilitySize {
+                    Text(tab.title)
+                        .font(KWStyle.body(11, weight: isOn ? .bold : .medium, relativeTo: .caption2))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.85)
+                }
+                Rectangle()
+                    .fill(isOn ? KWStyle.ac : Color.clear)
+                    .frame(width: 22, height: 3)
+            }
+            .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(tab.title)
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+private struct KWBarHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 120
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
 /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab value`).

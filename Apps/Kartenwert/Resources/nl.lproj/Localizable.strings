@@ -190,7 +190,7 @@
 "tier.valuable.tip" = "Verkoop hem los, het liefst op Cardmarket. Bescherm hem tot die tijd in een sleeve en toploader.";
 "tier.medium" = "Een paar euro waard";
 "tier.medium.tip" = "Los verkopen loont maar net. Samen met andere kaarten uit dezelfde set gaat het makkelijker.";
-"tier.bulk" = "Bulk (centen)";
+"tier.bulk" = "Lage marktwaarde (centen)";
 "tier.bulk.tip" = "Los verkopen loont niet. Spaar zulke kaarten en verkoop ze als partij, bijvoorbeeld op een advertentiesite.";
 "live.caveat.english" = "De marktprijs geldt voor de Engelse druk. Kaarten in andere talen gaan vaak voor andere prijzen weg.";
 "live.caveat.prints" = "Bij Yu-Gi-Oh! is het de laagste prijs over alle drukken van deze kaart; set en zeldzaamheid kunnen de prijs sterk veranderen.";
@@ -260,7 +260,7 @@
 "bundle.includes" = "Onder andere: %@.";
 "bundle.condition" = "Gemengde staat, zie de foto's. Particuliere verkoop, geen retour.";
 "bundle.share" = "Advertentie voor partij";
-"bundle.export" = "Bulkkaarten als advertentie voor partij";
+"bundle.export" = "Kaarten met lage waarde als advertentie voor partij";
 
 /* Gutachten Kartenwert 1: Herkunft je Preis, offene Erkennung, Wertverlauf, Einzel-Inserat */
 "approx.range" = "ongeveer %@";
@@ -344,7 +344,7 @@
 "q.welcome.privacy" = "Je map wordt alleen op je iPhone opgeslagen. Voor de analyse gaat de foto naar de AI-dienst. Voor marktprijzen gaan alleen kaartnaam, set en nummer naar gratis kaartdatabases, nooit je foto.";
 "tier.valuable.presumed" = "Waarschijnlijk waardevol";
 "tier.medium.presumed" = "Waarschijnlijk een paar euro waard";
-"tier.bulk.presumed" = "Waarschijnlijk bulk (centen)";
+"tier.bulk.presumed" = "Waarschijnlijk lage marktwaarde (centen)";
 "approx.belowOne" = "minder dan %@";
 "bundle.photos" = "%ld foto's uit je map gaan mee met de advertentie.";
 
@@ -453,7 +453,7 @@
 "band.a11y" = "Waardebereik %@";
 "stamp.valuable" = "Waardevol";
 "stamp.medium" = "Paar euro";
-"stamp.bulk" = "Bulk";
+"stamp.bulk" = "Lage waarde";
 "sold.short" = "Echte verkopen";
 "steps.1" = "1 Foto";
 "steps.2" = "2 Editie";
@@ -493,8 +493,19 @@
 "receipt.ends" = "Loopt af op";
 "receipt.toMonthly" = "Overstappen naar maand";
 "receipt.toYearly" = "Overstappen naar jaar";
-"receipt.cancel" = "Opzeggen";
+"receipt.cancel" = "Abonnement beheren in de App Store";
 "receipt.free" = "Gratis";
 "receipt.freeLeft" = "Gratis analyses";
 "receipt.freeLeft.value" = "nog %1$d van %2$d";
 "receipt.getPremium" = "Premium bekijken";
+
+/* Astra-Abstimmung Runde 1 */
+"shell.identify" = "Kaart of munt herkennen";
+"start.empty.title" = "Herken je eerste stuk";
+"value.aiNote" = "AI-schatting, geen handelaarsprijs";
+"choose.ask.step" = "Vraag %1$d van %2$d";
+"choose.ask" = "Zie je dit: %@?";
+"choose.ask.then" = "Dan is het: %@";
+"choose.yes" = "Ja";
+"choose.no" = "Nee";
+"choose.showAll" = "Weet ik niet – toon alle edities";

@@ -190,7 +190,7 @@
 "tier.valuable.tip" = "Sell it on its own, ideally on Cardmarket. Until then protect it in a sleeve and toploader.";
 "tier.medium" = "Worth a few euros";
 "tier.medium.tip" = "Selling it alone is just about worth it. Together with other cards from the same set it's easier.";
-"tier.bulk" = "Bulk (cents)";
+"tier.bulk" = "Low market value (cents)";
 "tier.bulk.tip" = "Not worth selling alone. Collect cards like this and sell them as a lot, for example on Kleinanzeigen.";
 "live.caveat.english" = "The market price is for the English print. Cards in other languages often sell for different prices.";
 "live.caveat.prints" = "For Yu-Gi-Oh! it is the lowest price across all prints of this card; set and rarity can change the price a lot.";
@@ -260,7 +260,7 @@
 "bundle.includes" = "Including: %@.";
 "bundle.condition" = "Mixed condition, please see the photos. Private sale, no returns.";
 "bundle.share" = "Lot listing";
-"bundle.export" = "Bulk cards as a lot listing";
+"bundle.export" = "Low-value cards as a lot listing";
 
 /* Gutachten Kartenwert 1: Herkunft je Preis, offene Erkennung, Wertverlauf, Einzel-Inserat */
 "approx.range" = "about %@";
@@ -344,7 +344,7 @@
 "q.welcome.privacy" = "Your binder is saved only on your iPhone. For the analysis, the photo goes to the AI service. For market prices, only card name, set and number go to free card databases, never your photo.";
 "tier.valuable.presumed" = "Probably valuable";
 "tier.medium.presumed" = "Probably worth a few euros";
-"tier.bulk.presumed" = "Probably bulk (cents)";
+"tier.bulk.presumed" = "Probably low market value (cents)";
 "approx.belowOne" = "under %@";
 "bundle.photos" = "%ld photos from your binder go with the listing.";
 
@@ -453,7 +453,7 @@
 "band.a11y" = "Value range %@";
 "stamp.valuable" = "Valuable";
 "stamp.medium" = "A few euros";
-"stamp.bulk" = "Bulk";
+"stamp.bulk" = "Low market value";
 "sold.short" = "Real sales";
 "steps.1" = "1 Photo";
 "steps.2" = "2 Edition";
@@ -493,8 +493,19 @@
 "receipt.ends" = "Ends on";
 "receipt.toMonthly" = "Switch to monthly";
 "receipt.toYearly" = "Switch to yearly";
-"receipt.cancel" = "Cancel subscription";
+"receipt.cancel" = "Manage subscription in the App Store";
 "receipt.free" = "Free";
 "receipt.freeLeft" = "Free checks";
 "receipt.freeLeft.value" = "%1$d of %2$d left";
 "receipt.getPremium" = "See Premium";
+
+/* Astra-Abstimmung Runde 1 */
+"shell.identify" = "Identify a card or coin";
+"start.empty.title" = "Identify your first piece";
+"value.aiNote" = "AI estimate, not a dealer price";
+"choose.ask.step" = "Question %1$d of %2$d";
+"choose.ask" = "Do you see this: %@?";
+"choose.ask.then" = "Then it is: %@";
+"choose.yes" = "Yes";
+"choose.no" = "No";
+"choose.showAll" = "I don’t know – show all editions";

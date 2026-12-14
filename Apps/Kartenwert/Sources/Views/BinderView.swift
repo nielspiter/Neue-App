@@ -140,7 +140,7 @@ struct BinderView: View {
     /// Wert-Etikett: Summe als Spanne mit Wertband (belegte Preise plus geschätzte Spanne); Karten ohne Beleg oder offen
     /// stehen daneben, nicht darin.
     private var valueHero: some View {
-        KWLabel(barcode: true) {
+        KWLabel {
             VStack(alignment: .leading, spacing: 8) {
                 KWLabelHead(text: cards.isEmpty ? T("binder.hero.empty")
                             : (summary.isAllProven ? T("binder.label.head", summary.cardCount) : T("binder.label.headEstimate", summary.cardCount)))
@@ -257,7 +257,7 @@ struct BinderView: View {
                     Text(T("binder.empty.title")).font(theme.heading(.title3)).multilineTextAlignment(.center)
                     Text(T("binder.empty.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     Button(action: onScan) { Label(T("scan.button"), systemImage: "viewfinder") }
-                        .buttonStyle(.kwFilled)
+                        .buttonStyle(.kwOutline)
                         .frame(maxWidth: 240)
                     Button { showLookup = true } label: { Label(T("lookup.button"), systemImage: "magnifyingglass") }
                         .font(theme.font(.subheadline, weight: .semibold))
