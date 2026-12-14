@@ -17,7 +17,7 @@
  "zustaendig": "Konto 2 · 1 App-Programmierung › Wiederwert",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "Konto 2 hat übernommen (14.12.). Design neu: 5 eigene Grundstile, 30 Bildschirm-Varianten, zwei Claude-Bewerter einig (Grundstil „Preisauszeichner“, alle Bildschirme klar andere App als der Marktführer). Bau von Platz 1 läuft, Astra-Abstimmung eingereiht.",
+ "stand": "Konto 2 baut. Design Platz 1 (Grundstil „Preisauszeichner“) auf allen 6 Bildschirmen eingebaut; Prüflauf wartet auf einen Mac-Rechner, danach Testversion. Astra-Abstimmung und eigene Astra-Entwürfe eingereiht.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll nach „Mein Film 12“ ist in Testversion 140 gebaut; offen sind Rückmeldung, Name/Logo, Freischalten für alle und die Schritte bis zum App Store.",
  "naechstes": "Platz 1 fertig bauen und Testversion mit neuem Aussehen (ca. 15.12.).",
@@ -260,10 +260,10 @@
   },
   {
    "phase": "Design",
-   "titel": "Platz 1 bauen: Grundstil „Preisauszeichner“ (Stil-Werte, Schriften, Laufband)",
-   "status": "in Arbeit",
+   "titel": "Platz 1 bauen: Grundstil „Preisauszeichner“ und alle 6 Bildschirme",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Stil-Werte, Schriften, Laufband (7a5c80be); Hängeetiketten im Stapel, Summe groß; Inserate als Prüfliste „erst was fehlt, dann fertig“ mit Kästchen-Reihe (14.12.). Offen: Veröffentlichen als geführte Reihe, Inserat mit Preis-Etikett, Fotokiste, Profil-Stempel, Kassenzettel.",
+   "ergebnis": "Stil-Werte, Schriften, Laufband, Hängeetiketten, Inserate-Prüfliste, geführte Reihe beim Veröffentlichen, Preis-Etikett, Fotokiste, Stempel „verbunden“, Kassenzettel „diese Woche verkauft“ (Zweig e4wcma). Noch ungeprüft im Bau.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/Sources/Design/SurfaceStyle.swift",
    "stunden": 10,
    "stunden_ist": 2,
@@ -272,9 +272,10 @@
   {
    "phase": "Design",
    "titel": "Prüflauf und Testversion mit neuem Grundstil",
-   "status": "offen",
+   "status": "in Arbeit",
    "stunden": 1,
-   "nr": 11
+   "nr": 11,
+   "ergebnis": "Prüflauf auf claude/wiederwert-lauf (8e4b712d) wartet auf Mac-Rechner; danach TestFlight."
   },
   {
    "nr": 12,
@@ -431,6 +432,6 @@
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/VERLAUF.md"
   }
  ],
- "aktualisiert": "2026-12-14T16:45:00Z",
+ "aktualisiert": "2026-12-14T16:40:00Z",
  "von": "Konto 2"
 }
