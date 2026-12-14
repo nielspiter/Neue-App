@@ -20,7 +20,7 @@
  "stand": "Erste Fassung in 8 Sprachen, Farbwelt „Drückjagd-Signal“ (Empfehlung), Abschuss bearbeiten, Sicherung einlesen. Neue Entwurfs-Frage (5 Stile) liegt bei Ihnen. Dritter Bau läuft; für TestFlight fehlt der App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Wind-Vorhersage und geprüfte Jagdzeiten fehlen noch.",
- "naechstes": "Astra-Entwürfe abholen und als Bilder neben unsere legen, dann gemeinsame blinde Wahl (Aufgabe 38); danach Platz 1 bauen (40).",
+ "naechstes": "Astra-Teile (Entwürfe, Name) laufen, sobald OpenAI-Guthaben da ist; bis dahin Platz 1 (von zwei Claude-Bewertern bestätigt) in die App bauen (Aufgabe 40).",
  "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung in der Frage).",
  "meilensteine": [
   {
@@ -498,7 +498,7 @@
    "titel": "Design-Abstimmung mit Astra (SOLL 17:45/18:35): Astra entwirft 2 Varianten je Bildschirm + 1 Grundstil, dann gemeinsame blinde Wahl über alle Entwürfe, bis 3 Runden; entwuerfe/abstimmung.md",
    "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "Astra-Entwurfsauftrag gestartet 14.12. (Lauf Konzept-Gegenlesen, 6 Marktführer-Bilder).",
+   "ergebnis": "Astra-Entwurfsauftrag gestartet 14.12. (Lauf Konzept-Gegenlesen, 6 Marktführer-Bilder). Lauf abgebrochen; seit ca. 17:27 Wien kein OpenAI-Guthaben (alle Astra-Läufe scheitern). Auftrag bleibt in anfrage.txt offen.",
    "link": "docs/qualitaet/gegenlesen/eingabe/design-jagdkarte-entwurf-auftrag.md",
    "stunden": 3
   },
@@ -521,6 +521,26 @@
    "ergebnis": "",
    "link": "",
    "stunden": 6
+  },
+  {
+   "nr": 41,
+   "phase": "Marke",
+   "titel": "Internationaler Name (SOLL 19:40/19:50): Claude + Astra je ≥ 8 Vorschläge, Prüfung, Abstimmung; Ergebnis marke/NAME.md",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "„Jagd-Karte“ fällt durch (deutsch). Claude-Vorschläge: Revira (Empfehlung), Ventora, Silvo, Pirsa, Duskmap, Stando, Venato, Windeck. Astra-Teil wartet auf OpenAI-Guthaben.",
+   "link": "Apps/JagdKarte/marke/NAME.md",
+   "stunden": 3
+  },
+  {
+   "nr": 42,
+   "phase": "Marke",
+   "titel": "Markenidee und App-Symbol aus dem Namen (Claude + Astra, je ≥ 3 SVG, Probebild Startbildschirm); Grundstil daran prüfen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
   }
  ],
  "ergebnisse": [
@@ -596,6 +616,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Name geprüft: „Jagd-Karte“ ist nicht international; Vorschläge mit Empfehlung „Revira“. Astra wartet auf Guthaben."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Astra entwirft eigene Varianten (Auftrag gestartet); Punkt „Kein KI-Look“ im Soll, Stilregister ergänzt."
   },
   {
@@ -623,6 +647,6 @@
    "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
   }
  ],
- "aktualisiert": "2026-12-14T16:00:00Z",
+ "aktualisiert": "2026-12-14T16:45:00Z",
  "von": "1 App-Programmierung › Jagd-Karte (Konto 2)"
 }

@@ -170,3 +170,5 @@ frage-design-verabredet-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-vera
 frage-name-lichtprobe-1: docs/qualitaet/gegenlesen/eingabe/name-lichtprobe-auftrag.md
 # Lauf: Name + Symbol Fahrtenbuch/Wegbuch (SOLL.md 19:40/19:50), nur Text, Konto 2
 frage-name-wegbuch-1: docs/qualitaet/gegenlesen/eingabe/name-wegbuch-auftrag.md
+# Lauf: Jagd-Karte Name + Symbol (SOLL.md 19:40/19:50), Astra unabhängig, Konto 2 (wartet auf OpenAI-Guthaben)
+frage-design-jagdkarte-name-1: docs/qualitaet/gegenlesen/eingabe/design-jagdkarte-name-auftrag.md
