@@ -16,8 +16,8 @@
  },
  "zustaendig": "Konto 1 (Projekt-Chat Trainings-Tagebuch), Zweig claude/training-leitbild",
  "ampel": "gruen",
- "fortschritt": 72,
- "stand": "Testversion 1.0 (145) auf TestFlight; Prüflauf grün; 8 Sprachen; App-Store-Texte in 8 Sprachen fertig.",
+ "fortschritt": 57,
+ "stand": "Testversion 1.0 (145) auf TestFlight; Entwurfsseite wird nach Ihren neuen Vorgaben neu gebaut (Grunddesign + 5 Varianten); Store-Fotos laufen.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
  "naechstes": "Ihre Rückmeldung zur Testversion; App-Store-Bildschirmfotos in 8 Sprachen.",
@@ -417,6 +417,56 @@
    "ergebnis": "",
    "link": "",
    "stunden": 1
+  },
+  {
+   "nr": 30,
+   "phase": "Entwürfe",
+   "titel": "Entwurfsseite neu: Grunddesign wählen (4–5 Farbwelten) + je Bildschirm 5 Varianten mit „So macht es der Marktführer“ und „Empfehlung“",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 31,
+   "phase": "Bau",
+   "titel": "Empfohlenes Grunddesign als Theme und empfohlene Bildschirm-Varianten einbauen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 32,
+   "phase": "Test",
+   "titel": "Zweiter Prüflauf + Testversion 2 mit neuem Aussehen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 33,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Bildschirmfotos in 8 Sprachen (Simulator)",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 34,
+   "phase": "Veröffentlichung",
+   "titel": "Datenblatt/Datenschutzangaben in App Store Connect, Webseiten mit Name und Anschrift",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
   }
  ],
  "ergebnisse": [
@@ -552,6 +602,6 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-14 14:50",
+ "aktualisiert": "2026-12-14 15:25",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)"
 }
