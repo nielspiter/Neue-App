@@ -234,8 +234,16 @@
        "F": 4,
        "summe": 92.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 92.0
+      "pruefer": {
+       "A": 5,
+       "B": 3,
+       "C": 5,
+       "D": 4,
+       "E": 4,
+       "F": 3,
+       "summe": 82.0
+      },
+      "mittel": 87.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/heute-2.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -256,8 +264,16 @@
        "F": 4,
        "summe": 83.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 83.0
+      "pruefer": {
+       "A": 5,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 5,
+       "F": 3,
+       "summe": 87.0
+      },
+      "mittel": 85.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/heute-3.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -278,8 +294,16 @@
        "F": 3,
        "summe": 76.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 76.0
+      "pruefer": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 5,
+       "F": 3,
+       "summe": 80.0
+      },
+      "mittel": 78.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/heute-4.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -300,8 +324,16 @@
        "F": 4,
        "summe": 78.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 78.0
+      "pruefer": {
+       "A": 3,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 73.0
+      },
+      "mittel": 75.5
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/heute-5.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -318,7 +350,7 @@
      "f": "anders"
     },
     "aufbau_anders": "6/6",
-    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+    "gegenprobe": "klar andere App"
    }
   },
   {
@@ -362,7 +394,15 @@
        "F": 4,
        "summe": 92.0
       },
-      "pruefer": "ausstehend",
+      "pruefer": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 92.0
+      },
       "mittel": 92.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/runde-2.jpg",
@@ -384,8 +424,16 @@
        "F": 4,
        "summe": 78.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 78.0
+      "pruefer": {
+       "A": 4,
+       "B": 4,
+       "C": 3,
+       "D": 4,
+       "E": 4,
+       "F": 2,
+       "summe": 73.0
+      },
+      "mittel": 75.5
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/runde-3.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -406,8 +454,16 @@
        "F": 5,
        "summe": 89.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 89.0
+      "pruefer": {
+       "A": 5,
+       "B": 5,
+       "C": 4,
+       "D": 5,
+       "E": 3,
+       "F": 4,
+       "summe": 87.0
+      },
+      "mittel": 88.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/runde-4.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -428,8 +484,16 @@
        "F": 4,
        "summe": 80.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 80.0
+      "pruefer": {
+       "A": 4,
+       "B": 4,
+       "C": 3,
+       "D": 4,
+       "E": 3,
+       "F": 4,
+       "summe": 73.0
+      },
+      "mittel": 76.5
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/runde-5.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -446,7 +510,7 @@
      "f": "gleich"
     },
     "aufbau_anders": "3/6",
-    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+    "gegenprobe": "klar andere App"
    }
   },
   {
@@ -490,8 +554,16 @@
        "F": 4,
        "summe": 92.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 92.0
+      "pruefer": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 5,
+       "F": 3,
+       "summe": 90.0
+      },
+      "mittel": 91.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/fangen-2.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -512,8 +584,16 @@
        "F": 3,
        "summe": 81.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 81.0
+      "pruefer": {
+       "A": 4,
+       "B": 3,
+       "C": 4,
+       "D": 3,
+       "E": 5,
+       "F": 2,
+       "summe": 74.0
+      },
+      "mittel": 77.5
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/fangen-3.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -534,8 +614,16 @@
        "F": 4,
        "summe": 81.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 81.0
+      "pruefer": {
+       "A": 4,
+       "B": 4,
+       "C": 3,
+       "D": 3,
+       "E": 4,
+       "F": 4,
+       "summe": 75.0
+      },
+      "mittel": 78.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/fangen-4.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -556,7 +644,15 @@
        "F": 4,
        "summe": 81.0
       },
-      "pruefer": "ausstehend",
+      "pruefer": {
+       "A": 4,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 4,
+       "F": 3,
+       "summe": 81.0
+      },
       "mittel": 81.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/fangen-5.jpg",
@@ -574,7 +670,7 @@
      "f": "anders"
     },
     "aufbau_anders": "5/6",
-    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+    "gegenprobe": "klar andere App"
    }
   },
   {
@@ -618,8 +714,16 @@
        "F": 4,
        "summe": 89.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 89.0
+      "pruefer": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 4,
+       "F": 3,
+       "summe": 78.0
+      },
+      "mittel": 83.5
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/szenen-2.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -640,8 +744,16 @@
        "F": 3,
        "summe": 76.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 76.0
+      "pruefer": {
+       "A": 4,
+       "B": 3,
+       "C": 3,
+       "D": 4,
+       "E": 5,
+       "F": 3,
+       "summe": 75.0
+      },
+      "mittel": 75.5
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/szenen-3.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -662,7 +774,15 @@
        "F": 5,
        "summe": 82.0
       },
-      "pruefer": "ausstehend",
+      "pruefer": {
+       "A": 4,
+       "B": 5,
+       "C": 4,
+       "D": 4,
+       "E": 3,
+       "F": 5,
+       "summe": 82.0
+      },
       "mittel": 82.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/szenen-4.jpg",
@@ -684,8 +804,16 @@
        "F": 4,
        "summe": 78.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 78.0
+      "pruefer": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 4,
+       "F": 3,
+       "summe": 76.0
+      },
+      "mittel": 77.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/szenen-5.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -702,7 +830,7 @@
      "f": "anders"
     },
     "aufbau_anders": "6/6",
-    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+    "gegenprobe": "klar andere App"
    }
   },
   {
@@ -746,8 +874,16 @@
        "F": 4,
        "summe": 92.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 92.0
+      "pruefer": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 4,
+       "E": 5,
+       "F": 3,
+       "summe": 90.0
+      },
+      "mittel": 91.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/woerter-2.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -768,8 +904,16 @@
        "F": 4,
        "summe": 78.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 78.0
+      "pruefer": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 3,
+       "F": 4,
+       "summe": 76.0
+      },
+      "mittel": 77.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/woerter-3.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -790,7 +934,15 @@
        "F": 3,
        "summe": 67.0
       },
-      "pruefer": "ausstehend",
+      "pruefer": {
+       "A": 3,
+       "B": 3,
+       "C": 4,
+       "D": 5,
+       "E": 3,
+       "F": 3,
+       "summe": 67.0
+      },
       "mittel": 67.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/woerter-4.jpg",
@@ -812,8 +964,16 @@
        "F": 3,
        "summe": 73.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 73.0
+      "pruefer": {
+       "A": 3,
+       "B": 3,
+       "C": 3,
+       "D": 3,
+       "E": 4,
+       "F": 2,
+       "summe": 62.0
+      },
+      "mittel": 67.5
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/woerter-5.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -830,7 +990,7 @@
      "f": "gleich"
     },
     "aufbau_anders": "5/6",
-    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+    "gegenprobe": "klar andere App"
    }
   },
   {
@@ -874,8 +1034,16 @@
        "F": 4,
        "summe": 92.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 92.0
+      "pruefer": {
+       "A": 4,
+       "B": 4,
+       "C": 5,
+       "D": 3,
+       "E": 4,
+       "F": 3,
+       "summe": 79.0
+      },
+      "mittel": 85.5
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/ich-2.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -896,8 +1064,16 @@
        "F": 5,
        "summe": 80.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 80.0
+      "pruefer": {
+       "A": 4,
+       "B": 5,
+       "C": 5,
+       "D": 5,
+       "E": 4,
+       "F": 5,
+       "summe": 91.0
+      },
+      "mittel": 85.5
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/ich-3.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -918,8 +1094,16 @@
        "F": 3,
        "summe": 76.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 76.0
+      "pruefer": {
+       "A": 3,
+       "B": 4,
+       "C": 4,
+       "D": 3,
+       "E": 3,
+       "F": 3,
+       "summe": 67.0
+      },
+      "mittel": 71.5
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/ich-4.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -940,7 +1124,15 @@
        "F": 4,
        "summe": 80.0
       },
-      "pruefer": "ausstehend",
+      "pruefer": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 80.0
+      },
       "mittel": 80.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/ich-5.jpg",
@@ -958,7 +1150,7 @@
      "f": "anders"
     },
     "aufbau_anders": "5/6",
-    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+    "gegenprobe": "klar andere App"
    }
   },
   {
@@ -1002,8 +1194,16 @@
        "F": 4,
        "summe": 92.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 92.0
+      "pruefer": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 5,
+       "E": 4,
+       "F": 3,
+       "summe": 88.0
+      },
+      "mittel": 90.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/bezahl-2.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -1024,8 +1224,16 @@
        "F": 4,
        "summe": 79.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 79.0
+      "pruefer": {
+       "A": 5,
+       "B": 4,
+       "C": 5,
+       "D": 5,
+       "E": 4,
+       "F": 4,
+       "summe": 90.0
+      },
+      "mittel": 84.5
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/bezahl-3.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -1046,8 +1254,16 @@
        "F": 5,
        "summe": 87.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 87.0
+      "pruefer": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 5,
+       "F": 4,
+       "summe": 84.0
+      },
+      "mittel": 85.5
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/bezahl-4.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -1068,8 +1284,16 @@
        "F": 4,
        "summe": 78.0
       },
-      "pruefer": "ausstehend",
-      "mittel": 78.0
+      "pruefer": {
+       "A": 4,
+       "B": 4,
+       "C": 4,
+       "D": 4,
+       "E": 4,
+       "F": 4,
+       "summe": 80.0
+      },
+      "mittel": 79.0
      },
      "bild_repo": "Apps/Wortfang/entwuerfe/bilder/bezahl-5.jpg",
      "zweig": "claude/sprachen-leitbild",
@@ -1086,7 +1310,7 @@
      "f": "gleich"
     },
     "aufbau_anders": "4/6",
-    "gegenprobe": "ausstehend (blinder Prüfer gestartet, noch nicht gelaufen)"
+    "gegenprobe": "klar andere App"
    }
   }
  ],
@@ -1104,26 +1328,26 @@
     {
      "name": "Runde oben, Merktreppe, Foto-Szenen",
      "claude": 92.0,
-     "pruefer": null,
-     "mittel": 92.0
+     "pruefer": 82.0,
+     "mittel": 87.0
     },
     {
      "name": "Abfahrtstafel",
      "claude": 83.0,
-     "pruefer": null,
-     "mittel": 83.0
+     "pruefer": 87.0,
+     "mittel": 85.0
     },
     {
      "name": "Foto zuerst",
      "claude": 76.0,
-     "pruefer": null,
-     "mittel": 76.0
+     "pruefer": 80.0,
+     "mittel": 78.0
     },
     {
      "name": "Wochenzettel",
      "claude": 78.0,
-     "pruefer": null,
-     "mittel": 78.0
+     "pruefer": 73.0,
+     "mittel": 75.5
     }
    ]
   },
@@ -1140,26 +1364,26 @@
     {
      "name": "Karte aus der eigenen Küche",
      "claude": 92.0,
-     "pruefer": null,
+     "pruefer": 92.0,
      "mittel": 92.0
     },
     {
      "name": "Satz aus Prägeband legen",
      "claude": 78.0,
-     "pruefer": null,
-     "mittel": 78.0
+     "pruefer": 73.0,
+     "mittel": 75.5
     },
     {
      "name": "Karte umdrehen",
      "claude": 89.0,
-     "pruefer": null,
-     "mittel": 89.0
+     "pruefer": 87.0,
+     "mittel": 88.0
     },
     {
      "name": "Hören und Lücke",
      "claude": 80.0,
-     "pruefer": null,
-     "mittel": 80.0
+     "pruefer": 73.0,
+     "mittel": 76.5
     }
    ]
   },
@@ -1176,25 +1400,25 @@
     {
      "name": "Nummern am Foto + Wortliste",
      "claude": 92.0,
-     "pruefer": null,
-     "mittel": 92.0
+     "pruefer": 90.0,
+     "mittel": 91.0
     },
     {
      "name": "Etiketten am Bild",
      "claude": 81.0,
-     "pruefer": null,
-     "mittel": 81.0
+     "pruefer": 74.0,
+     "mittel": 77.5
     },
     {
      "name": "Text-Foto: Speisekarte Zeile für Zeile",
      "claude": 81.0,
-     "pruefer": null,
-     "mittel": 81.0
+     "pruefer": 75.0,
+     "mittel": 78.0
     },
     {
      "name": "Wörterbuch-Einträge",
      "claude": 81.0,
-     "pruefer": null,
+     "pruefer": 81.0,
      "mittel": 81.0
     }
    ]
@@ -1212,26 +1436,26 @@
     {
      "name": "Registerkarten + Szenen-Liste",
      "claude": 89.0,
-     "pruefer": null,
-     "mittel": 89.0
+     "pruefer": 78.0,
+     "mittel": 83.5
     },
     {
      "name": "Kontaktbogen",
      "claude": 76.0,
-     "pruefer": null,
-     "mittel": 76.0
+     "pruefer": 75.0,
+     "mittel": 75.5
     },
     {
      "name": "Nach Orten gruppiert",
      "claude": 82.0,
-     "pruefer": null,
+     "pruefer": 82.0,
      "mittel": 82.0
     },
     {
      "name": "Szenen als Abfahrten",
      "claude": 78.0,
-     "pruefer": null,
-     "mittel": 78.0
+     "pruefer": 76.0,
+     "mittel": 77.0
     }
    ]
   },
@@ -1248,26 +1472,26 @@
     {
      "name": "Merktreppe + Plan",
      "claude": 92.0,
-     "pruefer": null,
-     "mittel": 92.0
+     "pruefer": 90.0,
+     "mittel": 91.0
     },
     {
      "name": "Fälligkeits-Streifen 30 Tage",
      "claude": 78.0,
-     "pruefer": null,
-     "mittel": 78.0
+     "pruefer": 76.0,
+     "mittel": 77.0
     },
     {
      "name": "Wörterbuch A–Z mit Daumenregister",
      "claude": 67.0,
-     "pruefer": null,
+     "pruefer": 67.0,
      "mittel": 67.0
     },
     {
      "name": "Etiketten-Wand",
      "claude": 73.0,
-     "pruefer": null,
-     "mittel": 73.0
+     "pruefer": 62.0,
+     "mittel": 67.5
     }
    ]
   },
@@ -1284,25 +1508,25 @@
     {
      "name": "Lernausweis",
      "claude": 92.0,
-     "pruefer": null,
-     "mittel": 92.0
+     "pruefer": 79.0,
+     "mittel": 85.5
     },
     {
      "name": "Einstellungs-Liste mit Kopfzahl",
      "claude": 80.0,
-     "pruefer": null,
-     "mittel": 80.0
+     "pruefer": 91.0,
+     "mittel": 85.5
     },
     {
      "name": "Sprachen-Tafel",
      "claude": 76.0,
-     "pruefer": null,
-     "mittel": 76.0
+     "pruefer": 67.0,
+     "mittel": 71.5
     },
     {
      "name": "Jahres-Kalenderblatt",
      "claude": 80.0,
-     "pruefer": null,
+     "pruefer": 80.0,
      "mittel": 80.0
     }
    ]
@@ -1320,26 +1544,26 @@
     {
      "name": "Beleg mit Abbuchungstag",
      "claude": 92.0,
-     "pruefer": null,
-     "mittel": 92.0
+     "pruefer": 88.0,
+     "mittel": 90.0
     },
     {
      "name": "Zwei Spalten gratis/voll",
      "claude": 79.0,
-     "pruefer": null,
-     "mittel": 79.0
+     "pruefer": 90.0,
+     "mittel": 84.5
     },
     {
      "name": "Zeitleiste zuerst",
      "claude": 87.0,
-     "pruefer": null,
-     "mittel": 87.0
+     "pruefer": 84.0,
+     "mittel": 85.5
     },
     {
      "name": "Preisschild-Etiketten",
      "claude": 78.0,
-     "pruefer": null,
-     "mittel": 78.0
+     "pruefer": 80.0,
+     "mittel": 79.0
     }
    ]
   }
@@ -1373,7 +1597,7 @@
      "e": "anders",
      "f": "anders"
     },
-    "gegenprobe": "ausstehend"
+    "gegenprobe": "klar andere App"
    },
    {
     "bildschirm": "Tagesrunde (eine Aufgabe)",
@@ -1385,7 +1609,7 @@
      "e": "anders",
      "f": "gleich"
     },
-    "gegenprobe": "ausstehend"
+    "gegenprobe": "klar andere App"
    },
    {
     "bildschirm": "Fangen (Ergebnis nach dem Foto)",
@@ -1397,7 +1621,7 @@
      "e": "anders",
      "f": "anders"
     },
-    "gegenprobe": "ausstehend"
+    "gegenprobe": "klar andere App"
    },
    {
     "bildschirm": "Szenen (eigene + Startpaket)",
@@ -1409,7 +1633,7 @@
      "e": "anders",
      "f": "anders"
     },
-    "gegenprobe": "ausstehend"
+    "gegenprobe": "klar andere App"
    },
    {
     "bildschirm": "Wörter (Sammlung + Wiederholungsplan)",
@@ -1421,7 +1645,7 @@
      "e": "anders",
      "f": "gleich"
     },
-    "gegenprobe": "ausstehend"
+    "gegenprobe": "klar andere App"
    },
    {
     "bildschirm": "Ich (Profil, Sprache, Serie)",
@@ -1433,7 +1657,7 @@
      "e": "anders",
      "f": "anders"
     },
-    "gegenprobe": "ausstehend"
+    "gegenprobe": "klar andere App"
    },
    {
     "bildschirm": "Bezahlseite",
@@ -1445,15 +1669,15 @@
      "e": "anders",
      "f": "gleich"
     },
-    "gegenprobe": "ausstehend"
+    "gegenprobe": "klar andere App"
    }
   ],
   "markenzeichen": [
    "Merktreppe als Fortschrittsbild: fünf nach rechts ansteigende Stufen (1–3–7–14–30 Tage), auf jeder ein Prägeband mit der Wortzahl; oben angekommen sitzt das Wort – statt Pfad, Ring oder Balken",
    "Eigene Foto-Szenen auf dem Start („Meine Küche“, „Bar Centrale“) mit Wort-Etiketten an den Dingen, dazu der Reise-Streifen „Bologna · 12.04.2027 · noch 119 Tage“"
   ],
-  "gegenprobe_gesamt": "ausstehend",
-  "ki_look": "Agentur (Selbstprüfung); blinder Prüfer ausstehend"
+  "gegenprobe_gesamt": "alle 7 Paare „klar andere App“; Marktführer-Seite jedes Mal richtig erkannt",
+  "ki_look": "Agentur (blinder Claude-Prüfer, 14.12.2026)"
  },
  "vorschau": [
   "Apps/Wortfang/entwuerfe/bilder/stil-1.jpg",
