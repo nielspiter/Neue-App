@@ -138,3 +138,4 @@ frage-name-zyklus-1: docs/qualitaet/gegenlesen/eingabe/name-zyklus-auftrag.md
 frage-design-lichtprobe-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-lichtprobe-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-lichtprobe-soll.md docs/qualitaet/gegenlesen/eingabe/design-lichtprobe/m-1.jpg docs/qualitaet/gegenlesen/eingabe/design-lichtprobe/m-2.jpg docs/qualitaet/gegenlesen/eingabe/design-lichtprobe/m-3.jpg docs/qualitaet/gegenlesen/eingabe/design-lichtprobe/m-4.jpg docs/qualitaet/gegenlesen/eingabe/design-lichtprobe/m-5.jpg 
 frage-design-sammelklagen-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-sammelklagen-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-sammelklagen-soll.md
 frage-name-wohnidee-1: docs/qualitaet/gegenlesen/eingabe/name-wohnidee-auftrag.md
+frage-design-preiswacht-entwurf-1: docs/qualitaet/gegenlesen/eingabe/design-preiswacht-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-preiswacht-soll.md
