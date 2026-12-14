@@ -55,6 +55,11 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   `koordination/projektseite/fragen/blutdruck-appstore-eintrag.json`). STORE.md in 8 Sprachen (Entwurf). SOLL.md um „Kein KI-Look“
   ergänzt (Umbau der Bildschirme steht aus, Astra-Abstimmung Nachtrag 17:45). Konto 1 ruht.
 
+- 14.12. ~16:20 Wien: Nachfolger **„1 App-Programmierung › Blutdruck-Tagebuch (Teil 2)“** gestartet
+  (session_017o49zAi2eb2ncJkEEmj4eR). Der Wecker trig_01Gb11jPumiwLsJoQtkTMVHj (stündlich :38) zeigt noch auf Teil 1
+  (session_017o49zASTGWJtfXX42Syp3v); das Umhängen auf Teil 2 wurde von der Freigabe-Prüfung abgelehnt und wartet auf die
+  Erlaubnis des Inhabers. Bis dahin arbeitet Teil 2 ohne Wecker; Teil 1 tut bei Weckrufen nichts mehr am Code.
+
 ## Nächster Schritt
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,
    `koordination/projektseite/projekte/blutdruck.json` (cznay1) nachziehen, pushen. Vorrang laut Startauftrag: SOLL-Nachträge
