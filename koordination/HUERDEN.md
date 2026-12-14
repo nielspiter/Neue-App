@@ -111,3 +111,5 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | eltern | Ferien je Bundesland/Kanton: Quelle und jährliche Pflege | Qualität/Lizenz | KMK-Daten (amtlich), Aktualisierung je App-Fassung | Chat | offen |
 | eltern | Apple 4.3: Co-Parenting-Kategorie mit vielen Apps | Apple | eigener Nutzen SOLL.md 3 (nur Gerät, DE-Modelle, Anteil, Foto→Termin), Prüfnotiz | Chat | offen |
 - 2026-12-14 · Wohnidee (Einrichten mit KI) · Name: neuer internationaler Name (Favorit Tracea) nur per Websuche geprüft; vor Veröffentlichung amtlich prüfen (DPMA/EUIPO/USPTO, App Store) · Apps/Wohnidee/marke/namen.md
+| pflanzen | Preise/Abo (3,99 €/Monat, 24,99 €/Jahr) | Geld | Ja des Inhabers | Inhaber | vor Veröffentlichung |
+| pflanzen | Gift-/Pflegeangaben aus KI: Quelle und Haftung (Hinweis Giftnotruf, keine Essbarkeit, keine Pilze) | Recht | Hinweistexte prüfen lassen | Inhaber | vor Veröffentlichung |

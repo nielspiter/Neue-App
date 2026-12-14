@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "PictureThis (Glority)",
  "kurz": "Neue App aus dem Branchenreport (aussortiert (voll, Foto-KI)).",
- "aktualisiert": "2026-12-14 21:45 Wien",
- "von": "1 App-Programmierung › Pflanzen bestimmen (Konto 1)",
+ "aktualisiert": "2026-12-14 21:15 Wien",
+ "von": "1 App-Programmierung › Pflanzen bestimmen (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 8,
- "stand": "Leitbild + Soll 1 fertig (Apps/Blattkunde). Videos beauftragt (6/15).",
+ "fortschritt": 18,
+ "stand": "Leitbild + Soll fertig; Entwürfe v1 fertig (5 Grundstile, 6 Bildschirme × 5 Varianten), Platz 1 je Bildschirm bewertet; Astra entwirft mit.",
  "stand_datum": "2026-12-14",
- "naechstes": "Weitere Videos (bis 15), Funktionsliste, Entwürfe 5 Grundstile + Astra.",
+ "naechstes": "Astra-Entwürfe einlesen, gemeinsame Wahl (bis 3 Runden), dann Bau der Testversion mit Platz 1 (Grundstil Herbarbeleg).",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -77,19 +77,21 @@
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste 12 Punkte mit Quelle (LEITBILD.md Ergänzung + Abschnitt 4)",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menüleiste, Start, Abläufe, Bezahlseite in LEITBILD.md",
+   "link": "",
+   "stunden_ist": 0.5
   },
   {
    "nr": 9,
@@ -105,45 +107,48 @@
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Eigene Aufbau-Variante: Start · Doktor · [Bestimmen] · Garten · Profil, Start = Herbarbogen + Gießstreifen + Gift-Zeile",
+   "link": "",
+   "stunden_ist": 0.3
   },
   {
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Grundstile × 6 Bildschirme × 5 Varianten (je 1 Marktführer-Nachzeichnung), Apps/Blattkunde/entwuerfe/v1",
+   "link": "",
+   "stunden_ist": 2
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Astra entwirft selbst: Lauf frage-design-pflanzen-entwurf-1 eingetragen",
    "link": ""
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bewertung A–F, 2 Bewerter (Chat + Unter-Agent blind), Platz 1 je Bildschirm = Empfehlung; Graustufen-Gegenprobe und KI-Look-Prüfung bestanden (bewertung.md)",
+   "link": "",
+   "stunden_ist": 0.5
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Vorab freigegeben (SOLL.md 18:15 A / 18:35): Platz 1 wird ohne Rückfrage gebaut",
    "link": ""
   },
   {
@@ -280,6 +285,16 @@
    "datum": "",
    "ergebnis": "",
    "link": ""
+  },
+  {
+   "nr": 30,
+   "phase": "Entwürfe",
+   "titel": "Astra-Abstimmung bis 3 Runden, Runde 2 mit Verbesserungen (Lesbarkeit, Foto-Einstieg, Giftband, Nutzerfoto mit Merkmalen)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
   }
  ],
  "meilensteine": [
@@ -320,7 +335,12 @@
    "text": "Foto geht zur Auswertung an die KI (wie bei den anderen Foto-Apps, Datenblatt)."
   }
  ],
- "verlauf": [],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Konto 2 übernimmt; Entwürfe v1 und Bewertung fertig, Astra-Lauf beauftragt."
+  }
+ ],
  "ergebnisse": [
   {
    "titel": "Leitbild PictureThis",
@@ -335,6 +355,27 @@
    "zweig": "claude/pflanzen-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe v1: alle Bildschirme Platz 1 (Herbarbeleg)",
+   "fassung": "v1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Blattkunde/entwuerfe/v1/tafeln/empfehlung-herbar.png",
+   "zweig": "claude/pflanzen-leitbild"
+  },
+  {
+   "titel": "Entwürfe v1: Marktführer-Nachzeichnung (PictureThis)",
+   "fassung": "v1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Blattkunde/entwuerfe/v1/tafeln/marktfuehrer.png",
+   "zweig": "claude/pflanzen-leitbild"
+  },
+  {
+   "titel": "Entwürfe v1: 5 Grundstile (Startbildschirm)",
+   "fassung": "v1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Blattkunde/entwuerfe/v1/tafeln/stile-start.png",
+   "zweig": "claude/pflanzen-leitbild"
   }
  ],
  "leitbild_info": {
