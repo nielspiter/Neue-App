@@ -1,7 +1,20 @@
 # Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~18:05 Wien
 
 ---
-## Konto 2 Teil 3 (14.12. ~23:00 Wien, Wecker) – zuerst lesen
+## Konto 2 Teil 3 (15.12. ~00:15 Wien) – ZUERST LESEN (neuester Stand)
+- **Inhaber-Projektstandard Design** (koordination/DESIGN_STANDARD.md, 14.12. 23:25/23:35) hat Vorrang: hell wie Cal AI, keine Grün-/Erdtöne als Grund, keine Serifen/Stempel,
+  eine frische Akzentfarbe. Stenoblock (Salbeigrün) ist damit raus, obwohl Claude + Astra sich geeinigt hatten. Astra R2 gestrichen.
+- Neuer Grundstil **Hellzeile** (themes.js `hell` ★, CSS-Block „Hellzeile (v7)“ in build.js, Bilder `entwuerfe/bilder-v7/`): #F6F7F9, weiße Karten 20 px, Inter/SF Pro,
+  Pillen schwarz, Akzent Aufnahme-Orange #FF6B1A. Im Stilregister eingetragen.
+- Claude-Blindtest: leicht ja, Otter-nah nein, aber **„eher KI-Standard“** → v8 nötig; To-do-Liste am Ende von `entwuerfe/abstimmung.md`.
+- Astra R3 `frage-design-wortlaut-3` eingereiht (Zuordnung: Aufnahme A=v2/B=v4, Suche A=v5/B=v2, Ich A=v2/B=v5). Ergebnis abholen: docs/qualitaet/gegenlesen/frage-design-wortlaut-3.md.
+- Bildschirme (Annahme): Start v3, Aufnahme v4, Abschrift v2, Ordner v4, Suche v5, Bezahl v5, Ich v2 (+Datenkarte).
+- **Name:** gemeinsamer Platz 1 **Fonotinta** (Astra 1., Claude zugestimmt; Ersatz Silabro), Websuche ohne Treffer; Markenprüfung offen (HUERDEN.md). `marke/namen-runde1.md`,
+  SOLL.md Abschnitt „Marke und Gestaltung“. Nächste Stufe: Logo/Symbol (Claude ≥ 3 + Astra ≥ 3, frage-logo-wortlaut-1 – Präfix frage-logo- läuft bevorzugt).
+- **Danach Bau:** Recipe.swift-Palette Hellzeile (Systemschrift, keine eigenen Fonts nötig), Bildschirme nach Annahme, Beispieldaten stimmig, ein Prüflauf.
+- Neue Pflichtlektüre jede Runde: koordination/WUENSCHE_INHABER.md (cznay1).
+
+## Konto 2 Teil 3 (14.12. ~23:00 Wien, Wecker) – überholt
 - **Astra R1 ausgewertet** (`entwuerfe/abstimmung.md`): Astra wählt Stenoblock „beruhigt“ als Grundstil. Umgesetzt als `steno` ★ (`bilder-v6/`), Claude-Blindprüfung:
   **„Agentur“ – bestanden** (Sprecherspur dagegen KI-Standard).
 - **Einig (Claude + Astra):** Grundstil Stenoblock beruhigt · Start v3 · Abschrift v2 · Ordner v4 · Bezahl v5. **Offen bis Astra R2** (`frage-design-wortlaut-2`, cznay1 anfrage.txt,

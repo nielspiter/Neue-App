@@ -30,3 +30,12 @@ Claude: Blindprüfung derselben Bilder (Unter-Agent). **Annahme bis zum Ergebnis
 Inhaber 14.12. 23:25/23:35 (koordination/DESIGN_STANDARD.md): hell wie Cal AI, keine Grün-/Erdtöne als Grund, keine Serifen/Stempel, eine frische Akzentfarbe.
 → Stenoblock (Salbeigrün) entfällt trotz Einigung; Astra R2 gestrichen. Neuer Grundstil **Hellzeile** (`hell` ★, `bilder-v7/`), gleiche einig gewählte Aufbauten.
 Astra R3 `frage-design-wortlaut-3` (Aufnahme A=v2/B=v4, Suche A=v5/B=v2, Ich A=v2/B=v5) und Claude-Blindtest nach Standard laufen.
+
+## Claude-Blindtest Hellzeile nach Standard (15.12. ~00:10 Wien, Bilder design-wortlaut-3)
+(a) leicht/modern wie Cal AI: **eher ja** (noch nicht ganz hochwertig) · (b) Studio oder KI: **gemischt, eher KI-Standard** (Inter + Hellgrau + weiße Karten + Standard-Orange
+wirkt wie Vorlage; eigenständig: Zeitspalte mit Sprecherlinie, Datenkarte „Nirgendwohin. 0 Byte“) · (c) Otter-nah: **nein**. → Standard (b) noch **nicht bestanden**.
+A/B: Aufnahme **v4** (4,45 : 3,40; v2 ohne Stopp) · Suche **v5** (4,00 : 3,95) · Ich **v2** (4,05 : 3,95; Datenkarte aus v2 über Liste aus v5).
+Orange passt – aber Löschen nie orange (rot oder neutral); Ordnerstreifen-Bedeutung unklar.
+Nächste Fassung (v8) – zu tun: eigene Zeichen stärker (Zeitspalte + „gesprochener Satz groß“ überall gleich, Datenkarte als Vertrauenszeichen), Ordner-Kürzel „GE/ST“ raus
+(Symbole), Dauer „18 Min.“ statt „18:42“, Mindestschrift 15 pt (Sprecher, Zeitmarken, Menüleiste 12 pt+ dunkler), Aufnahme v4 + letzte zwei Sätze groß,
+Beispieldaten stimmig (38 Gespräche = Summe Ordner; 09:10–09:28 = 18 Min.; Zitat in Suche wörtlich wie Abschrift; Speicherbalken 2,1/128 GB; „€“ nicht umbrechen).
