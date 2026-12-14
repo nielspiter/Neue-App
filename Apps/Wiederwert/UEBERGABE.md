@@ -14,7 +14,7 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
 ## Stand
 - Arbeitszweig `claude/project-thread-e4wcma` (Sprachauswahl + 8 Sprachen + Aufräumen WW-0278 eingemischt; vorher `acb3b2eab` grün). Testversion 140 (11.12.) = Umbau nach dem Video „Mein Film 12“ vom 10.12.
 - Die neue Oberfläche läuft nur in TestFlight (`Sources/NewSurface.swift`, `released = false`); App Store ab Werk alt.
-- Rückmeldung des Inhabers zu 140 steht aus (Frage `wiederwert-testversion` auf der Projektseite).
+- Testversion 147 (14.12.) = 140 + Sprachauswahl + 8 Sprachen. Rückmeldung des Inhabers zu 140/147 steht aus (Frage `wiederwert-testversion` auf der Projektseite).
 - Offene Zweige (nicht eingemischt): `claude/konto1-ww-0273` (`371c63477`, Scharfschalten Stufe A, braucht Ja des Inhabers und geprüfte Kategoriepfade, liegt auf altem Stand);
   `claude/konto1-ww-0276` (`8f04aec3a`, zurückgestellt, nicht weiterbauen).
 
@@ -26,7 +26,7 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
   Bereichsnamen aus („pile“, „pila“, „pilha“, „stapel“, „stos“) statt `{area…}`-Platzhaltern: bei einer Umbenennung dort mit ändern.
 - Grenzen: Kern-Bildschirme (Bezahlseite, Fragebogen, Teile des Profils) folgen der Wahl erst mit der Kern-Aufgabe; Texte, die beim Start
   einmal gebaut werden (`AppRecipe.config`, Fragebogen), wechseln erst nach Neustart. App-Store-Texte je Sprache erst nach dem Namen.
-- Prüflauf: Wegwerf-Zweig `claude/wiederwert-lauf` (nur `scripts/aktive_apps.txt` = Wiederwert), Lauf 49293331823. Grün → TestFlight 141.
+- Prüflauf: Wegwerf-Zweig `claude/wiederwert-lauf` (nur `scripts/aktive_apps.txt` = Wiederwert), Lauf 49293331823. Lauf grün (Neustart nach fehlendem Mac-Rechner); TestFlight-Lauf 49302497365 hat Build **147** hochgeladen (14.12.2026 14:10 UTC).
 
 ## Wer baut
 Konto 1 baut wieder (Nachtrag 03:50 „alle 20 Apps gleichzeitig“ geht der 60-%-Grenze vor), bis ca. 85 % Wochenverbrauch; dann Übergabe an Konto 2.
@@ -35,7 +35,7 @@ Konto 1 baut wieder (Nachtrag 03:50 „alle 20 Apps gleichzeitig“ geht der 60-
 | Meilenstein | Datum | Status | Inhaber nötig |
 |---|---|---|---|
 | Testversion 140 nach „Mein Film 12“ | 11.12. | erledigt | – |
-| Sprachauswahl + 8 Sprachen, Testversion 141 | ca. 16.12. | läuft | – |
+| Sprachauswahl + 8 Sprachen, Testversion 147 | 14.12. | erledigt | – |
 | Kategoriepfade und Felder je Börse prüfen (öffentliche Seiten, ohne Anmeldung) | ca. 18.12. | offen (Konto 2) | – |
 | Rückmeldung zu Testversion 140 | ca. 18.12. | wartet | ansehen |
 | Rückmeldung einarbeiten, Testversion 141 | ca. 21.12. | offen | – |
