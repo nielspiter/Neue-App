@@ -90,3 +90,8 @@ H-Katalog-Quelle (BfJ-Register, US-Verwalter: Nutzungsrechte, Pflege).
 Verbandsklagen (Empfehlung 2) – das amtliche BfJ-Formular bleibt der Weg (RDG), wir begleiten Schritt für Schritt mit kopierfertigen Angaben; bei Fahrgastrechten
 geht das Anschreiben direkt aus der App (Mail/PDF teilen). Postfach-Durchsuchen („Autopilot“) – Daten bleiben auf dem Gerät.
 Entwürfe: Bildschirm 2 (Prüfen) um die 2 Felder ergänzen, Bildschirm 7 (Ich) um Vertrauensanker; in der Astra-Runde mitgeben.
+
+## 17. Name und Design-Standard (14.12.2026 spät)
+Name **Restitu** (Einigung Claude + Astra, `marke/NAME.md`). Design ab jetzt nach koordination/DESIGN_STANDARD.md (Vorrang vor Abschnitt 9/10 und 15):
+weiß/kühl-helle Grundlage, feine Karten, SF Pro, EINE freie Akzentfarbe (keine Grün/Braun/Rot/Ocker/Oliv), keine Stempel/Papier/Serifen/Großbuchstaben-Etiketten.
+Der bisherige Grundstil „Eingangsstempel“ fällt damit weg (bleibt als Entwurf erhalten); Abläufe und Bildschirm-Inhalte (Runde 2) bleiben.

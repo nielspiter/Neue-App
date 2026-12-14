@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Folitra – Die persönliche Akte</title>
+  <desc id="desc">
+    Ein gelber, gelochter Fahrschein steckt in einer weißen
+    Aktenmappe auf kobaltblauem Hintergrund.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#243FBA"/>
+
+  <g transform="rotate(12 582 410)">
+    <path fill="#FFD36A"
+          d="
+            M 392 185
+            H 515
+            C 515 222 545 252 582 252
+            C 619 252 649 222 649 185
+            H 772
+            Q 806 185 806 219
+            V 631
+            Q 806 665 772 665
+            H 392
+            Q 358 665 358 631
+            V 219
+            Q 358 185 392 185
+            Z
+          "/>
+
+    <rect x="423" y="316"
+          width="318" height="56" rx="12"
+          fill="#243FBA"/>
+  </g>
+
+  <path fill="#F8F8F4"
+        stroke="#243FBA"
+        stroke-width="72"
+        stroke-linejoin="round"
+        paint-order="stroke fill"
+        d="
+          M 154 421
+          Q 154 368 207 368
+          H 340
+          Q 371 368 393 390
+          L 483 480
+          H 817
+          Q 870 480 870 533
+          V 757
+          Q 870 816 811 816
+          H 213
+          Q 154 816 154 757
+          Z
+        "/>
+
+  <rect x="244" y="586"
+        width="244" height="63" rx="14"
+        fill="#243FBA"/>
+</svg>

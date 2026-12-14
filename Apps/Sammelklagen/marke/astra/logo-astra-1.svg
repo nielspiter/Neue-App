@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Restitu – Der zurückkehrende Beleg</title>
+  <desc id="desc">
+    Ein mintfarbener Beleg geht auf dunkelpetrolfarbenem
+    Hintergrund in einen nach oben gerichteten Rückführungs­
+    pfeil über.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#083F43"/>
+
+  <path fill="#B8F2CF"
+        d="
+          M 204 460
+          H 110
+          L 314 206
+          L 518 460
+          H 424
+          V 530
+          C 424 591 473 640 534 640
+          C 595 640 644 591 644 530
+          V 164
+          L 699 213
+          L 754 164
+          L 809 213
+          L 864 164
+          V 530
+          C 864 712 716 860 534 860
+          C 352 860 204 712 204 530
+          Z
+        "/>
+
+  <rect x="687" y="303"
+        width="134" height="51" rx="12"
+        fill="#083F43"/>
+
+  <rect x="687" y="400"
+        width="134" height="51" rx="12"
+        fill="#083F43"/>
+</svg>

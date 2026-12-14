@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Remburso – Das R mit Rückbuchung</title>
+  <desc id="desc">
+    Ein kräftiges cremefarbenes R mit einem ausgesparten,
+    nach links gerichteten Pfeil auf bordeauxrotem Grund.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#601D36"/>
+
+  <path fill="#FFF7EA"
+        d="
+          M 190 838
+          V 186
+          H 556
+          C 725 186 834 276 834 421
+          C 834 520 783 596 696 633
+          L 858 838
+          H 602
+          L 416 589
+          V 838
+          Z
+        "/>
+
+  <path fill="#601D36"
+        d="
+          M 310 415
+          L 482 272
+          V 334
+          H 558
+          C 617 334 652 360 652 415
+          C 652 470 617 496 558 496
+          H 482
+          V 558
+          Z
+        "/>
+</svg>
