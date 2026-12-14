@@ -707,3 +707,16 @@ Inhaber: „Sämtliche Rechtsfragen oder Dinge, die noch im Raum stehen … wir 
    Recht/Daten/Geld „nur bis kurz davor“ bauen ließ (auch Nachtrag 19:00).
 3. Für ALLE Apps (bisherige 20 und neue 23) gilt ab sofort das Design-Team Claude + Astra (Nachträge 17:45, 18:15, 18:35): Astra entwirft mit, gemeinsame
    Bewertung aller Entwürfe, bis zu 3 Abstimmungsrunden, Platz 1 sofort bauen. Jetzt damit beginnen (Läufe über den Workflow „Konzept-Gegenlesen“ nacheinander).
+
+## Nachtrag 14.12.2026 ca. 19:30 Wien: Mindestumfang der Marktführer-Recherche (Inhaber, bindend, ALLE 43 Apps, auch nachholen)
+Inhaber: umfangreiche Recherche „im Internet, bei YouTube und sonst wo … Design, Funktionen, Funktionalität, wie etwas funktioniert … mindestens so gut … wie der Marktführer“.
+Ist-Stand 14.12. (ehrlich): 16 Apps je 4–11 Videos über Gemini ausgewertet; Fangbuch und Wandklar keine; GainPlate am gründlichsten (ganze Bildschirmaufnahmen
+MacroFactor/BULKR Bild für Bild); Internet-Recherche je App in LEITBILD.md (80–170 Zeilen), Tiefe unterschiedlich, Quellen oft ohne Link.
+Mindestumfang je App ab jetzt (fehlende Teile nachholen, ohne den Bau anzuhalten):
+1. Videos: mind. 15 je App (Rundgang/Walkthrough des Marktführers, Anleitungen, Testberichte, Vergleiche, auch 1–2 Videos der Nr. 2 und 3); die wichtigsten
+   Abläufe (Einstieg, Hauptaufgabe, Auswertung/Fortschritt, Bezahlseite) Bild für Bild (wie MacroFactor bei GainPlate). Über den Video-Chat (Gemini), Kosten in kosten.csv.
+2. Internet: App-Store-Seiten DE/US (Text, alle Bildschirmfotos, Versionsverlauf), alle Hilfe-/Support-Artikel, mind. 40 Nutzerbewertungen (davon die Hälfte 1–3 Sterne:
+   was fehlt, was nervt), Testberichte und Foren (Reddit u. a.), Preise und Bezahlseite. Jede Quelle mit Link und Abrufdatum.
+3. Ergebnis: Funktionsliste des Marktführers vollständig (jede Funktion: haben wir / besser / bewusst nicht), Bedienwege-Karte, Design-Merkmale, Schwächen = unsere
+   Chancen. Astra liest die Funktionsliste gegen (fehlt etwas?).
+4. Projektseite: Aufgaben „Recherche Videos (Anzahl)“ und „Recherche Internet (Quellen)“ mit Zahlen im Ergebnis.

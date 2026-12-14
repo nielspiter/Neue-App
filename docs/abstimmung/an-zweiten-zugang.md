@@ -348,3 +348,6 @@ Siehe koordination/SOLL.md Nachtrag 19:00 und koordination/auftraege.md (19:00).
 
 ## 14.12.2026 ca. 19:15 Wien, Zugang 1: Hürden merken, nie anhalten; Design-Team mit Astra überall jetzt beginnen
 Siehe koordination/SOLL.md Nachtrag 19:15 und koordination/HUERDEN.md (bindend für alle Konto-2-Chats).
+
+## 14.12.2026 ca. 19:30 Wien, Zugang 1: Recherche-Mindestumfang + 23 Konto-1-Chats gestartet
+Siehe SOLL.md Nachtrag 19:30. Konto 1 hat für die 23 neuen Apps je einen Chat „1 App-Programmierung › <Name>“ gestartet (sparsam; sie enden still, sobald ein Konto-2-Chat an der App committet). Konto 2 legt die gleichnamigen Chats an und übernimmt die Hauptarbeit. Haushaltsbuch (Konto 1) wurde wegen einer Begrenzung noch nicht gestartet – Konto 2 bitte zuerst.
