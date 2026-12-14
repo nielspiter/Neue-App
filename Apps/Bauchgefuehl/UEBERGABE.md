@@ -4,6 +4,7 @@
 - CI grün auf 4a432cf3 (Bau + Tests Bauchgefuehl). Astra wieder aktiv: Runde 1 = EINIGUNG auf Mutterpass (alle 6 Bildschirme, „Agentur“).
 - Astra-Entwürfe „Nachtmaß“ gerendert (`entwuerfe/astra/`); gemeinsame Wahl Runde 2: Unter-Agent punktet Astra höher, aber „nah am KI-Standard“ → Mutterpass bleibt;
   Astra Runde 2 (`frage-design-schwangerschaft-2`) eingereicht → Ergebnis abholen, in abstimmung.md eintragen, ggf. Runde 3.
+- Astra Name+Logo Runde 1 eingereicht (`frage-name-schwangerschaft-1`). Vorsorge-Fahrplan gebaut (CarePlanView). TestFlight-Lauf 49390601843 (Stand vor dem Fahrplan) wartet.
 - Offen aus Aufträgen 19:50/23:40: Videos bis 45+15+15 (docs/leitbild/videos/Bauchgefuehl/), Bildschirm-Katalog lesen, Nachbesserung; Name/Logo-Runde mit Astra;
   Symbol-„M“ in Epilogue neu erzeugen; TestFlight nach grünem Lauf.
 
