@@ -1,4 +1,12 @@
-# Entscheidungen Partnersuche
+# Entscheidungen Partnersuche (App „Verabredet“)
 
-- 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
-- 14.12.2026 19:00 Steuerung: Daten verlassen das Handy (Profile, Nachrichten) – Kernfunktion; Server/Moderation/Jugendschutz: bis dahin bauen, dann Frage (Geld/Verträge/Recht).
+| Datum | Wer | Entscheidung | Art |
+| --- | --- | --- | --- |
+| 2026-12-14 19:00 | Inhaber | App wird gebaut wie alle anderen; Daten verlassen das Handy, weil Kernfunktion (Profile, Pläne, Nachrichten), immer im Datenblatt | Inhaber |
+| 2026-12-14 19:15 | Inhaber | Hürden merken, nie deswegen anhalten; nur Einreichen bei Apple wartet | Inhaber |
+| 2026-12-14 19:30 | Chat | Leitbild Tinder (US-Führer laut Rangliste), Abgleich Hinge | Annahme |
+| 2026-12-14 19:30 | Chat | A1: Arbeitsname „Verabredet“; vor Einreichen Namens-/Markenprüfung | Annahme |
+| 2026-12-14 19:30 | Chat | A2: Nische „erst der Plan, dann die Person“ (Treffen-Vorschläge statt Wischen, Wochen-Kontingent, Chat nur mit Termin, Echtheits-Prüfung per Foto-KI) als eigener Nutzen gegen Apple 4.3(b) | Annahme |
+| 2026-12-14 19:30 | Chat | A3: Bis der Server steht, Beispiel-Dienst auf dem Gerät, damit alle Abläufe in TestFlight testbar sind | Annahme |
+| 2026-12-14 19:30 | Chat | A4: Preis gratis 1 Plan + 2 Bewerbungen/Woche; Plus 9,99 €/Monat, 59,99 €/Jahr; kein Wochenabo, kein Boost | Annahme |
+| 2026-12-14 19:30 | Chat | A5: Nur ab 18, Stadtteil statt genauer Standort | Annahme |

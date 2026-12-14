@@ -304,3 +304,11 @@ Einstieg/Fragebogen und Bezahlseite (wann sie erscheint, Stufen, Preise, Testzei
 | 8 | Home AI how to use (Nachsuche Videos-Chat 14.12.) | https://www.youtube.com/watch?v=ZPz1-2u2KA8 | Ersatz: Video 1 zeigt nur eine Web-Plattform, Video 4 gesperrt |
 | 9 | Télécharger HOME AI App (französisch, Nachsuche 14.12.) | https://www.youtube.com/watch?v=QBLWt5S8EVs | Ersatz: Einstieg, Bezahlseite |
 
+
+## 2026-12-14 | Partnersuche (Ordner Verabredet, App „Verabredet“) | Leitbild Tinder
+
+Chat „1 App-Programmierung › Partnersuche“ (Konto 2, Zweig `claude/partnersuche-leitbild`). Die Websuche lieferte keine prüfbaren YouTube-Links
+(nur Text-Anleitungen, ein ungeprüfter Hinweis „How To Use Tinder (Quick Tutorial 2025)“, Kanal How2TECH). Bitte selbst 3–5 aktuelle Rundgänge
+suchen (Tinder 2025/2026, dazu 1 Hinge-Rundgang). Je Video beschreiben: Menüleiste (Reiter, Reihenfolge), Startseite (Kartenstapel, Knöpfe),
+Profil anlegen Schritt für Schritt mit Zahl der Tipps, Match-Moment, Chat, Foto-Verifizierung, Sicherheits-Werkzeuge (Melden, Treffen teilen),
+Bezahlseite (wann, Stufen, Preise), Anmeldung (Apple-ID?). Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Verabredet/`.
