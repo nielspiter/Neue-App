@@ -141,3 +141,5 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | wandklar | Neuer internationaler Name (Vorschlag Muralis) als Marke und App-Store-Name frei? | Recht (Marke) | DPMA/EUIPO/USPTO + App-Store-Suche | Inhaber/Chat | offen |
 | pflanzen | Name (Specimo/Folivo/Herbaro o. Astra) als Marke EU/USA und Domains prüfen | Recht | EUIPO/USPTO/DPMA + WHOIS | Steuerung/Inhaber | vor Veröffentlichung |
 | astrologie | Name/Marke international noch ungeprüft (DPMA/EUIPO/USPTO, App-Store-Name) | Recht/Marke | Markensuche vor Veröffentlichung | Chat/Inhaber | offen |
+| fundwert | Neuer internationaler App-Name (ersetzt „Fundwert“, Vorschlag Valoro/Provena/Antiqo): App-Store-Name, Domains, Marken EU/USA – Prüfung aus der Arbeitsumgebung gesperrt (itunes.apple.com) | Recht (Marke) | DPMA/EUIPO/USPTO- und App-Store-Suche vor Veröffentlichung | Chat + Inhaber | offen |
+| fundwert | Wertangaben ohne Gutachten/Echtheitsgarantie; Hinweis „Schätzung aus Fotos“ überall | Recht | Texte vor Veröffentlichung prüfen lassen | Inhaber | offen |

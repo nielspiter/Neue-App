@@ -263,9 +263,9 @@
       "nr": 14.3,
       "phase": "Design",
       "titel": "Astra-Abstimmung Runde 1 (blind)",
-      "status": "laeuft",
-      "datum": "2026-12-14",
-      "ergebnis": "angefragt, Ergebnis docs/qualitaet/gegenlesen/frage-design-fundwert-1.md (cznay1)",
+      "status": "erledigt",
+      "datum": "14.12.2026",
+      "ergebnis": "Astra Runde 1 (1,14 $): Platz 1 je Bildschirm; nach Stellungnahme Einigung auf allen 6 Bildschirmen (Apps/Fundwert/entwuerfe/abstimmung.md)",
       "link": "",
       "stunden": 0.3
     },
@@ -273,9 +273,9 @@
       "nr": 14.4,
       "phase": "Design",
       "titel": "Astra-Erwiderung Runde 2–3 bis Einigung, Ergebnis in entwuerfe/abstimmung.md",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "14.12.2026",
+      "ergebnis": "Keine Runde 2 nötig: Einigung in Runde 1; Astra-Entwürfe (Scherenschnitt) bewertet und abgelegt (entwuerfe/astra1/)",
       "link": "",
       "stunden": 1.0
     },
@@ -283,9 +283,9 @@
       "nr": 14.5,
       "phase": "Bau",
       "titel": "Grundstil „Inventarkarte“ in der App: Schriften Archivo + IBM Plex Mono, Farben, Start mit Karteikarte und Wert-Lineal",
-      "status": "laeuft",
-      "datum": "2026-12-14",
-      "ergebnis": "Gebaut: Schriften Archivo + IBM Plex Mono, Farben Papier/Tinte/Stempelrot/Tintenblau, Start mit Aufnahme-Balken, Karteikarte und Wert-Lineal, Werkzeug A–D, 8 Sprachen. Prüflauf läuft.",
+      "status": "erledigt",
+      "datum": "14.12.2026",
+      "ergebnis": "Inventarkarte gebaut, Prüflauf 49345759957 grün (App bauen + Tests)",
       "link": "",
       "stunden": 3.0,
       "stunden_ist": 1
@@ -296,7 +296,7 @@
       "titel": "Bildschirme nach Platz 1 umbauen (Aufnahme, Ergebnis, Sammlung mit Registern, Fragen je Stück, Stammblatt)",
       "status": "laeuft",
       "datum": "2026-12-14",
-      "ergebnis": "Sammlung mit Karteireitern, Fragen als Karteikarten, Ergebnis mit Drei Märkten gebaut; Aufnahme und Profil offen.",
+      "ergebnis": "Start als Fundbuch, Ergebnis aufklappbar mit „Geschätzter Privatverkauf · Sicherheit“, Fragen als Anfragezettel gebaut (Lauf 49345759957 grün); offen: Aufnahme „Foto 2 · freiwillig“, Profil",
       "link": "",
       "stunden": 4.0
     },
@@ -309,6 +309,36 @@
       "ergebnis": "",
       "link": "",
       "stunden": 0.3
+    },
+    {
+      "nr": "14.8",
+      "phase": "Entwurf",
+      "titel": "Internationaler Name + Logo (Claude + Astra, SOLL.md 19:40/19:50)",
+      "status": "laeuft",
+      "datum": "",
+      "ergebnis": "Claude: 8 Namen (Platz 1 Valoro), 3 Symbole (Apps/Fundwert/marke/); Astra-Auftrag frage-name-fundwert-1",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": "14.9",
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Name/Marke EU/USA und App-Store-Name prüfen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": "14.10",
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Wertangaben ohne Gutachten rechtlich prüfen lassen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
     },
     {
       "nr": 15,
@@ -469,7 +499,7 @@
       "stunden": 1.5
     }
   ],
-  "aktualisiert": "2026-12-14T16:20:00Z",
+  "aktualisiert": "2026-12-14 21:20 Wien",
   "von": "1 App-Programmierung › Fundwert (Antiquitäten) (Konto 2)",
   "links": [
     {
@@ -492,11 +522,11 @@
     "koordination/entscheidungen/fundwert.md"
   ],
   "ampel": "gruen",
-  "fortschritt": 55,
-  "stand": "Grundstil „Inventarkarte“, Sammlung mit Registern, Fragen als Karteikarten und „Drei Märkte“ im Ergebnis gebaut. Erster echter Bau der App wartet auf den Mac (frühere Prüfläufe hatten die App übersprungen).",
-  "stand_datum": "2026-12-14",
+  "fortschritt": 60,
+  "stand": "Erster echter Bau grün (Lauf 49345759957: App bauen + Tests). Design mit Astra in Runde 1 geeinigt; Start, Ergebnis und Fragen danach umgebaut. Name: „Fundwert“ ist deutsch, Vorschläge Valoro/Provena/Antiqo, Astra gefragt.",
+  "stand_datum": "14.12.2026",
   "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
-  "naechstes": "Bau-Ergebnis prüfen und Fehler beheben; internationaler Name und Logo mit Astra (Auftrag 19:40/19:50)",
+  "naechstes": "Astra-Namensrunde auswerten und Namen übernehmen; Aufnahme „Foto 2 · freiwillig“ und Profil umbauen; dann TestFlight",
   "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja, Name „Fundwert“ prüfen, Abos in App Store Connect.",
   "meilensteine": [
     {
