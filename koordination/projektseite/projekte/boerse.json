@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "TradingView (Branchenführer Umsatz/Bewertungen); Kernablauf-Leitbild getquin (Depot-Tracker DACH)",
   "kurz": "Depotlupe: eigenes Depot verstehen – Abrechnung fotografieren, Kosten, Freibetrag, Ausschüttungen klar erklärt. Keine Anlageberatung.",
-  "aktualisiert": "2026-12-14T22:10:00Z",
+  "aktualisiert": "2026-12-14T21:55:00Z",
   "von": "1 App-Programmierung › Börse (Teil 2, Konto 2)",
   "ampel": "gruen",
   "fortschritt": 45,
-  "stand": "Alle 9 Punkte aus der Video-Auswertung sind eingebaut: jetzt auch mehrere Abrechnungen auf einmal einlesen, Aktiensplits und Ein-/Ausbuchungen, schnellere Handeingabe („Speichern und nächste“) und eine Liste der verkauften Positionen. Ein neuer Prüflauf auf dem aktuellen Stand läuft. Namensvorschläge von Claude stehen (engere Wahl Belego, Folivo, Kapira); Astras Namen und Entwürfe stehen in der Warteschlange.",
+  "stand": "Alle 9 Punkte aus der Video-Auswertung sind eingebaut. Nach Ihrer Vorgabe „leichter und moderner, kein Beige“ werden alle Entwürfe neu gemacht (alte liegen im Ordner „alt“): Claude entwirft 4 neue Grundstile, Astra 3. Name: Astras Vorschläge sind da; blinde Bewertung bisher Belego vorn, Astras Bewertung folgt. Der Prüflauf wartet auf einen Mac-Rechner.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf auswerten und Fehler beheben; Name gemeinsam mit Astra wählen und übernehmen; Platz 1 der Entwürfe einbauen.",
+  "naechstes": "Neue leichte Entwürfe gemeinsam mit Astra bewerten und Platz 1 einbauen; Name festlegen und übernehmen; Prüflauf auswerten.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -397,6 +397,12 @@
       "datum": "2026-12-14",
       "stunden": 3,
       "stunden_ist": 1.5
+    },
+    {
+      "titel": "Varianten überarbeiten: leicht und modern, kein Beige (Auftrag 23:05) – Claude 4 Grundstile + Astra 3, Abstimmung, Platz 1 einbauen",
+      "status": "in_arbeit",
+      "datum": "2026-12-14",
+      "stunden": 6
     }
   ],
   "meilensteine": [
