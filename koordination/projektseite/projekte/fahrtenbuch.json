@@ -333,12 +333,47 @@
    "stunden_ist": 0.5
   },
   {
+   "nr": "13.1",
+   "phase": "Entwurf",
+   "titel": "Grundstile neu: 5 eigene Stilwelten mit eigenem Schriftpaar, Stilregister (SOLL 15:40/16:30)",
+   "status": "laeuft",
+   "stunden": 3
+  },
+  {
+   "nr": "13.2",
+   "phase": "Entwurf",
+   "titel": "Je Bildschirm 5 Varianten: Marktführer-Nachzeichnung + 4 eigene, 1 Empfehlung (SOLL 15:40)",
+   "status": "laeuft",
+   "stunden": 4
+  },
+  {
+   "nr": "13.3",
+   "phase": "Entwurf",
+   "titel": "Bewertung A–F mit zweitem Bewerter, Abstand zum Marktführer, kein KI-Look (SOLL 17:00–18:15)",
+   "status": "laeuft",
+   "stunden": 2
+  },
+  {
+   "nr": "13.4",
+   "phase": "Entwurf",
+   "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis gilt als freigegeben (SOLL 17:45/18:15)",
+   "status": "offen",
+   "stunden": 2
+  },
+  {
+   "nr": "13.5",
+   "phase": "Bau",
+   "titel": "Gebaute App auf Platz 1 und Empfehlungs-Stil umbauen (zentrale Stil-Werte)",
+   "status": "offen",
+   "stunden": 6
+  },
+  {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "wartet",
+   "status": "erledigt",
    "datum": "",
-   "ergebnis": "Frage „Entwürfe Wegbuch“; bis dahin Bau mit Platz 1.",
+   "ergebnis": "Inhaber 14.12. 17:00/18:15: Platz 1 bauen; Ergebnis der Astra-Abstimmung gilt als freigegeben.",
    "link": "",
    "stunden": 0.5
   },
@@ -596,13 +631,13 @@
  "ampel": "gruen",
  "fortschritt": 40,
  "leitbild": "Driversnote (Abgleich MileIQ, Vimcar)",
- "zustaendig": "Konto 1",
+ "zustaendig": "Konto 2",
  "name": "Fahrtenbuch",
  "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
- "stand": "Erster Stand gebaut (Eingang, Fahrten, Plus, Bericht, Mehr, 8 Sprachen, 13 Tests); Prüflauf wartet auf Freischaltung in der Bau-Liste.",
+ "stand": "Konto 2 hat übernommen (14.12.). Entwürfe werden nach den neuen Design-Regeln neu gemacht (5 eigene Grundstile, je Bildschirm 5 Varianten, kein KI-Look), danach Abstimmung mit Astra und Umbau der gebauten App auf Platz 1.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
- "naechstes": "Ein Prüflauf auf GitHub, Fehler beheben, Testversion auf TestFlight.",
+ "naechstes": "Neue Entwürfe fertig bewerten, Abstimmung mit Astra, App auf Platz 1 umbauen; Prüflauf sobald die App in der Bau-Liste steht.",
  "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
  "festlegungen": [
   {
@@ -622,6 +657,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Konto 2 übernimmt das Fahrtenbuch; Entwürfe werden nach den neuen Design-Regeln neu gemacht."
+  },
   {
    "datum": "2026-12-14",
    "text": "Erster Stand der App gebaut (noch nicht kompiliert)."
@@ -663,6 +702,6 @@
   "Apps/Wegbuch/ANNAHMEN.md",
   "koordination/entscheidungen/fahrtenbuch.md"
  ],
- "aktualisiert": "2026-12-14T14:30:00Z",
- "von": "1 App-Programmierung › Fahrtenbuch"
+ "aktualisiert": "2026-12-14T15:14:50Z",
+ "von": "1 App-Programmierung › Fahrtenbuch (Konto 2)"
 }
