@@ -13,6 +13,7 @@ struct LogView: View {
     @State private var showSightings = false
     @State private var year = HuntingYear.startYear(of: Date())
     @State private var filter: Species?
+    @State private var editingHarvest: Harvest?
 
     private var yearRange: Range<Date> { HuntingYear.range(startYear: year) }
     private var yearHarvests: [Harvest] { harvests.filter { yearRange.contains($0.date) && (filter == nil || $0.species == filter) } }
@@ -65,6 +66,7 @@ struct LogView: View {
             .safeAreaInset(edge: .bottom) {
                 if !showSightings, !yearHarvests.isEmpty { shareBar }
             }
+            .sheet(item: $editingHarvest) { h in HarvestForm(start: nil, facilityID: nil, editing: h) }
         }
     }
 
@@ -104,13 +106,16 @@ struct LogView: View {
 
     private var harvestRows: some View {
         ForEach(monthGroups(yearHarvests.map(\.date)), id: \.self) { month in
-            Section(month.formatted(.dateTime.month(.wide).year())) {
+            Section(month.formatted(.dateTime.month(.wide).year().locale(LanguageChoice.locale))) {
                 ForEach(yearHarvests.filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month) }) { h in
-                    row(date: h.date, title: h.displayName,
-                        detail: [h.age == .unknown ? nil : h.age.title(for: h.species),
-                                 h.weightKg.map { T("form.kg", $0.oneDecimal) },
-                                 seatName(h.facilityID)].compactMap { $0 }.joined(separator: " · "),
-                        tag: h.hunt.title)
+                    Button { editingHarvest = h } label: {
+                        row(date: h.date, title: h.displayName,
+                            detail: [h.age == .unknown ? nil : h.age.title(for: h.species),
+                                     h.weightKg.map { T("form.kg", $0.oneDecimal) },
+                                     seatName(h.facilityID)].compactMap { $0 }.joined(separator: " · "),
+                            tag: h.hunt.title)
+                    }
+                    .foregroundStyle(.primary)
                 }
                 .onDelete { idx in
                     let items = yearHarvests.filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month) }
@@ -123,7 +128,7 @@ struct LogView: View {
 
     private var sightingRows: some View {
         ForEach(monthGroups(yearSightings.map(\.date)), id: \.self) { month in
-            Section(month.formatted(.dateTime.month(.wide).year())) {
+            Section(month.formatted(.dateTime.month(.wide).year().locale(LanguageChoice.locale))) {
                 ForEach(yearSightings.filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month) }) { s in
                     row(date: s.date, title: T("log.sighting.title", s.count, s.species.title),
                         detail: [s.date.clock, seatName(s.facilityID)].compactMap { $0 }.joined(separator: " · "), tag: nil)
@@ -140,8 +145,8 @@ struct LogView: View {
     private func row(date: Date, title: String, detail: String, tag: String?) -> some View {
         HStack(spacing: PremiumMetrics.row) {
             VStack(spacing: 0) {
-                Text(date.formatted(.dateTime.day(.twoDigits))).font(.title3.weight(.bold)).monospacedDigit()
-                Text(date.formatted(.dateTime.month(.abbreviated))).textRole(.note).foregroundStyle(.secondary)
+                Text(date.formatted(.dateTime.day(.twoDigits).locale(LanguageChoice.locale))).font(.title3.weight(.bold)).monospacedDigit()
+                Text(date.formatted(.dateTime.month(.abbreviated).locale(LanguageChoice.locale))).textRole(.note).foregroundStyle(.secondary)
             }
             .frame(width: 44)
             VStack(alignment: .leading, spacing: 2) {

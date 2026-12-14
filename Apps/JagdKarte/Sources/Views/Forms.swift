@@ -13,6 +13,8 @@ func startCoord(_ given: Coord?, location: LocationProvider, reviere: [Revier]) 
 struct HarvestForm: View {
     let start: Coord?
     let facilityID: UUID?
+    /// Gesetzt: vorhandenen Abschuss bearbeiten (Ort und Wind bleiben, wie sie waren).
+    var editing: Harvest? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(WindStore.self) private var wind
@@ -32,6 +34,7 @@ struct HarvestForm: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var photo: Data?
     @State private var showAll = false
+    @State private var loaded = false
 
     var body: some View {
         NavigationStack {
@@ -88,13 +91,13 @@ struct HarvestForm: View {
                     Text(T("form.photo.footer"))
                 }
             }
-            .navigationTitle(T("entry.harvest"))
+            .navigationTitle(editing == nil ? T("entry.harvest") : T("form.edit.harvest"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
             }
             .safeAreaInset(edge: .bottom) {
-                Button(action: save) { Text(T("form.save.harvest")).frame(maxWidth: .infinity) }
+                Button(action: save) { Text(editing == nil ? T("form.save.harvest") : T("form.update")).frame(maxWidth: .infinity) }
                     .buttonStyle(.primary)
                     .padding(.horizontal, PremiumMetrics.outer)
                     .padding(.vertical, PremiumMetrics.tight)
@@ -104,11 +107,30 @@ struct HarvestForm: View {
             .onChange(of: photoItem) { _, item in
                 Task { photo = try? await item?.loadTransferable(type: Data.self) }
             }
-            .onAppear { seat = facilityID ?? nearestSeat()?.id }
+            .onAppear(perform: load)
         }
     }
 
+    private func load() {
+        guard !loaded else { return }
+        loaded = true
+        guard let h = editing else {
+            seat = facilityID ?? nearestSeat()?.id
+            return
+        }
+        species = h.species
+        sex = h.sex
+        age = h.age
+        weight = h.weightKg ?? 0
+        date = h.date
+        seat = h.facilityID
+        hunt = h.hunt
+        note = h.note
+        photo = h.photo
+    }
+
     private var coord: Coord {
+        if let h = editing, seat == h.facilityID { return h.coord }
         if let seat, let f = facilities.first(where: { $0.id == seat }), start == nil { return f.coord }
         return startCoord(start, location: location, reviere: reviere)
     }
@@ -132,15 +154,20 @@ struct HarvestForm: View {
     }
 
     private func save() {
-        let h = Harvest(species: species, sex: sex, age: age, date: date, at: coord)
+        let h = editing ?? Harvest(species: species, sex: sex, age: age, date: date, at: coord)
+        h.species = species
+        h.sex = sex
+        h.age = age
+        h.date = date
+        h.coord = coord
         h.weightKg = weight > 0 ? weight : nil
         h.facilityID = seat
         h.revierID = reviere.first { Geo.contains($0.boundary, coord) }?.id
         h.hunt = hunt
-        h.wind = wind.direction
+        if editing == nil { h.wind = wind.direction }
         h.note = note
         h.photo = photo
-        context.insert(h)
+        if editing == nil { context.insert(h) }
         try? context.save()
         dismiss()
     }

@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import StoreKit
 import PhotoCore
+import UniformTypeIdentifiers
 
 /// Profil „Ich“ (Platz 1: Ich-B1): Reviere mit Größe, Region, Daten sichern, Abo verwalten und kündigen, Datenschutz.
 /// Eigene Seite statt `CoreSettingsView`, weil diese App keine KI-Auswertung hat (deren Zustimmungs-Zeilen wären falsch).
@@ -19,6 +20,8 @@ struct ProfileScreen: View {
     @State private var renaming: Revier?
     @State private var newName = ""
     @State private var restoreNote: String?
+    @State private var importing = false
+    @State private var importNote: String?
 
     var body: some View {
         NavigationStack {
@@ -66,10 +69,11 @@ struct ProfileScreen: View {
                               preview: SharePreview(T("me.backup.name"))) {
                         Label(T("me.backup"), systemImage: "square.and.arrow.up")
                     }
+                    Button { importing = true } label: { Label(T("me.import"), systemImage: "square.and.arrow.down") }
                 } header: {
                     Text(T("me.section.hunt"))
                 } footer: {
-                    Text(T("me.backup.footer"))
+                    Text(importNote ?? T("me.backup.footer"))
                 }
                 Section {
                     if core.purchases.hasAccess {
@@ -100,6 +104,16 @@ struct ProfileScreen: View {
             }
             .navigationTitle(T("tab.me"))
             .manageSubscriptionsSheet(isPresented: $manage)
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .plainText, .text]) { result in
+                guard case .success(let url) = result else { return }
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                if let data = try? Data(contentsOf: url), let added = try? Backup.restore(data, into: context) {
+                    importNote = T("me.import.ok", added)
+                } else {
+                    importNote = T("me.import.fail")
+                }
+            }
             .confirmationDialog(T("me.deleteAll.q"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("me.deleteAll"), role: .destructive, action: deleteAll)
             }
@@ -158,5 +172,53 @@ enum Backup {
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         enc.dateEncodingStrategy = .iso8601
         return (try? enc.encode(p)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+    }
+
+    /// Liest eine Sicherung ein. Schon vorhandene Reviere und Einrichtungen (gleiche Kennung) und gleiche Einträge
+    /// (gleiche Wildart, Zeit und Stelle) werden übersprungen. Gibt die Zahl neu angelegter Einträge zurück.
+    @MainActor
+    static func restore(_ data: Data, into context: ModelContext) throws -> Int {
+        let dec = JSONDecoder()
+        dec.dateDecodingStrategy = .iso8601
+        let p = try dec.decode(Payload.self, from: data)
+        let reviere = Set(try context.fetch(FetchDescriptor<Revier>()).map(\.id))
+        let facilities = Set(try context.fetch(FetchDescriptor<Facility>()).map(\.id))
+        let harvests = Set(try context.fetch(FetchDescriptor<Harvest>()).map { key($0.speciesRaw, $0.date, $0.lat, $0.lon) })
+        let sightings = Set(try context.fetch(FetchDescriptor<Sighting>()).map { key($0.speciesRaw, $0.date, $0.lat, $0.lon) })
+        var added = 0
+        for r in p.reviere where !reviere.contains(r.id) {
+            let n = Revier(name: r.name, boundary: r.boundary)
+            n.id = r.id
+            context.insert(n); added += 1
+        }
+        for f in p.facilities where !facilities.contains(f.id) {
+            let n = Facility(name: f.name, kind: FacilityKind(rawValue: f.kind) ?? .highSeat, at: Coord(lat: f.lat, lon: f.lon), revierID: f.revierID)
+            n.id = f.id
+            n.goodWindsRaw = f.goodWinds
+            n.note = f.note
+            context.insert(n); added += 1
+        }
+        for h in p.harvests where !harvests.contains(key(h.species, h.date, h.lat, h.lon)) {
+            let n = Harvest(species: Species(rawValue: h.species) ?? .sonstige, sex: Sex(rawValue: h.sex) ?? .unknown,
+                            age: AgeClass(rawValue: h.age) ?? .unknown, date: h.date, at: Coord(lat: h.lat, lon: h.lon))
+            n.weightKg = h.weightKg
+            n.facilityID = h.facilityID
+            n.huntRaw = h.hunt
+            n.note = h.note
+            context.insert(n); added += 1
+        }
+        for s in p.sightings where !sightings.contains(key(s.species, s.date, s.lat, s.lon)) {
+            let n = Sighting(species: Species(rawValue: s.species) ?? .sonstige, count: s.count, date: s.date, at: Coord(lat: s.lat, lon: s.lon))
+            n.facilityID = s.facilityID
+            n.note = s.note
+            context.insert(n); added += 1
+        }
+        try context.save()
+        return added
+    }
+
+    /// Vergleichsschlüssel: Sekunden genau (ISO-Datum verliert Bruchteile), Stelle auf etwa 1 m.
+    static func key(_ species: String, _ date: Date, _ lat: Double, _ lon: Double) -> String {
+        "\(species)|\(Int(date.timeIntervalSince1970))|\(Int((lat * 1e5).rounded()))|\(Int((lon * 1e5).rounded()))"
     }
 }

@@ -282,3 +282,8 @@
 "me.language" = "Język";
 "me.language.system" = "Jak w iPhonie";
 "me.language.footer" = "Obowiązuje od razu dla wszystkich tekstów tej aplikacji.";
+"form.edit.harvest" = "Edytuj odstrzał";
+"form.update" = "Zapisz zmiany";
+"me.import" = "Przywróć kopię";
+"me.import.ok" = "Przywrócone wpisy: %d, istniejące pominięto.";
+"me.import.fail" = "Ten plik nie jest kopią Jagd-Karte.";

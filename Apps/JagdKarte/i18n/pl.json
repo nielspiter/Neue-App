@@ -282,6 +282,11 @@
  "me.language": "Język",
  "me.language.system": "Jak w iPhonie",
  "me.language.footer": "Obowiązuje od razu dla wszystkich tekstów tej aplikacji.",
+ "form.edit.harvest": "Edytuj odstrzał",
+ "form.update": "Zapisz zmiany",
+ "me.import": "Przywróć kopię",
+ "me.import.ok": "Przywrócone wpisy: %d, istniejące pominięto.",
+ "me.import.fail": "Ten plik nie jest kopią Jagd-Karte.",
  "plist.NSLocationWhenInUseUsageDescription": "Jagd-Karte pokazuje twoją lokalizację na mapie i używa jej w nowych wpisach. Jest zapisywana tylko na twoim iPhonie.",
  "plist.NSPhotoLibraryUsageDescription": "Do zdjęć odstrzału (tylko na twoim iPhonie)."
 }

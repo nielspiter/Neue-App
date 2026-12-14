@@ -172,5 +172,5 @@ struct EntryDot: View {
 
 extension Date {
     var shortDay: String { formatted(.dateTime.day().month(.abbreviated)) }
-    var clock: String { formatted(date: .omitted, time: .shortened) }
+    var clock: String { formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: LanguageChoice.locale)) }
 }

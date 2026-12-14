@@ -282,3 +282,8 @@
 "me.language" = "Taal";
 "me.language.system" = "Zoals de iPhone";
 "me.language.footer" = "Geldt meteen voor alle teksten in deze app.";
+"form.edit.harvest" = "Afschot bewerken";
+"form.update" = "Wijzigingen bewaren";
+"me.import" = "Back-up terugzetten";
+"me.import.ok" = "%d items teruggezet, bestaande overgeslagen.";
+"me.import.fail" = "Dit bestand is geen back-up van Jagd-Karte.";

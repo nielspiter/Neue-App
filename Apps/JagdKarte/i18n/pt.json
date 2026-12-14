@@ -282,6 +282,11 @@
  "me.language": "Idioma",
  "me.language.system": "Como no iPhone",
  "me.language.footer": "Aplica-se de imediato a todos os textos desta app.",
+ "form.edit.harvest": "Editar abate",
+ "form.update": "Guardar alterações",
+ "me.import": "Restaurar cópia",
+ "me.import.ok": "%d entradas restauradas, as existentes foram ignoradas.",
+ "me.import.fail": "Este ficheiro não é uma cópia da Jagd-Karte.",
  "plist.NSLocationWhenInUseUsageDescription": "A Jagd-Karte mostra a tua localização no mapa e usa-a em novos registos. Só é guardada no teu iPhone.",
  "plist.NSPhotoLibraryUsageDescription": "Para fotos de um abate (só no teu iPhone)."
 }

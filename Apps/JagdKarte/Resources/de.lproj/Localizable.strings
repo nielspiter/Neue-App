@@ -282,3 +282,8 @@
 "me.language" = "Sprache";
 "me.language.system" = "Wie das iPhone";
 "me.language.footer" = "Gilt sofort für alle Texte dieser App.";
+"form.edit.harvest" = "Abschuss bearbeiten";
+"form.update" = "Änderungen sichern";
+"me.import" = "Sicherung einlesen";
+"me.import.ok" = "%d Einträge eingelesen, schon vorhandene übersprungen.";
+"me.import.fail" = "Diese Datei ist keine Sicherung der Jagd-Karte.";

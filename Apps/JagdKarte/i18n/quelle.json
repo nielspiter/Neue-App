@@ -1131,6 +1131,26 @@
   "de": "Gilt sofort für alle Texte dieser App.",
   "en": "Applies at once to all texts in this app."
  },
+ "form.edit.harvest": {
+  "de": "Abschuss bearbeiten",
+  "en": "Edit harvest"
+ },
+ "form.update": {
+  "de": "Änderungen sichern",
+  "en": "Save changes"
+ },
+ "me.import": {
+  "de": "Sicherung einlesen",
+  "en": "Restore backup"
+ },
+ "me.import.ok": {
+  "de": "%d Einträge eingelesen, schon vorhandene übersprungen.",
+  "en": "%d entries restored, existing ones skipped."
+ },
+ "me.import.fail": {
+  "de": "Diese Datei ist keine Sicherung der Jagd-Karte.",
+  "en": "This file is not a Jagd-Karte backup."
+ },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "Jagd-Karte zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
   "en": "Jagd-Karte shows your location on the map and uses it for new entries. It is saved on your iPhone only."

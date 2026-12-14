@@ -282,3 +282,8 @@
 "me.language" = "Lingua";
 "me.language.system" = "Come l'iPhone";
 "me.language.footer" = "Vale subito per tutti i testi di questa app.";
+"form.edit.harvest" = "Modifica abbattimento";
+"form.update" = "Salva modifiche";
+"me.import" = "Ripristina backup";
+"me.import.ok" = "%d voci ripristinate, quelle esistenti saltate.";
+"me.import.fail" = "Questo file non è un backup di Jagd-Karte.";

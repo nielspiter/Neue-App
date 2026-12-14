@@ -155,6 +155,11 @@ S = {
  # Sprache (Inhaber 14.12.2026)
  "me.language": ("Sprache", "Language"), "me.language.system": ("Wie das iPhone", "Same as iPhone"),
  "me.language.footer": ("Gilt sofort für alle Texte dieser App.", "Applies at once to all texts in this app."),
+ # Bearbeiten und Einlesen (14.12.2026)
+ "form.edit.harvest": ("Abschuss bearbeiten", "Edit harvest"), "form.update": ("Änderungen sichern", "Save changes"),
+ "me.import": ("Sicherung einlesen", "Restore backup"),
+ "me.import.ok": ("%d Einträge eingelesen, schon vorhandene übersprungen.", "%d entries restored, existing ones skipped."),
+ "me.import.fail": ("Diese Datei ist keine Sicherung der Jagd-Karte.", "This file is not a Jagd-Karte backup."),
 }
 
 PLIST = {

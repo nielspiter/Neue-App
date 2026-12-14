@@ -282,6 +282,11 @@
  "me.language": "Langue",
  "me.language.system": "Comme l’iPhone",
  "me.language.footer": "S’applique tout de suite à tous les textes de cette app.",
+ "form.edit.harvest": "Modifier le prélèvement",
+ "form.update": "Enregistrer",
+ "me.import": "Restaurer une sauvegarde",
+ "me.import.ok": "%d entrées restaurées, entrées existantes ignorées.",
+ "me.import.fail": "Ce fichier n’est pas une sauvegarde de Jagd-Karte.",
  "plist.NSLocationWhenInUseUsageDescription": "Jagd-Karte affiche ta position sur la carte et la reprend pour les nouvelles entrées. Elle est enregistrée uniquement sur ton iPhone.",
  "plist.NSPhotoLibraryUsageDescription": "Pour les photos d’un prélèvement (uniquement sur ton iPhone)."
 }

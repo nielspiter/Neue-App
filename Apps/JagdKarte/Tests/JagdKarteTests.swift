@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 @testable import JagdKarte
 
 final class JagdKarteTests: XCTestCase {
@@ -83,5 +84,28 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(Tally.perFacility([nil, UUID(uuidString: "00000000-0000-0000-0000-000000000001"), UUID(uuidString: "00000000-0000-0000-0000-000000000001")]).values.first, 2)
         XCTAssertFalse(GameName.name(.reh, .male, .adult).isEmpty)
         XCTAssertNotEqual(GameName.name(.schwarzwild, .male, .adult), GameName.name(.schwarzwild, .female, .adult))
+    }
+
+    /// Sicherung schreiben und in ein leeres Lager einlesen; zweites Einlesen legt nichts doppelt an.
+    @MainActor
+    func testBackupRoundTrip() throws {
+        let schema = Schema([Revier.self, Facility.self, Harvest.self, Sighting.self])
+        let src = try ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true)).mainContext
+        let r = Revier(name: "Eichwald", boundary: [Coord(lat: 50, lon: 8), Coord(lat: 50.01, lon: 8), Coord(lat: 50.01, lon: 8.01)])
+        let f = Facility(name: "Eichenkanzel", kind: .pulpit, at: Coord(lat: 50.005, lon: 8.005), goodWinds: [.w, .sw], revierID: r.id)
+        let h = Harvest(species: .reh, sex: .male, age: .yearling, date: date(2026, 5, 3, 6), at: f.coord)
+        h.weightKg = 14.5
+        let s = Sighting(species: .schwarzwild, count: 4, date: date(2026, 5, 4, 21), at: f.coord)
+        src.insert(r); src.insert(f); src.insert(h); src.insert(s)
+        let json = Backup.json(reviere: [r], facilities: [f], harvests: [h], sightings: [s])
+
+        let dst = try ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true)).mainContext
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: dst), 4)
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: dst), 0)
+        let facility = try XCTUnwrap(dst.fetch(FetchDescriptor<Facility>()).first)
+        XCTAssertEqual(facility.id, f.id)
+        XCTAssertEqual(facility.goodWinds, [.sw, .w])
+        XCTAssertEqual(try dst.fetch(FetchDescriptor<Harvest>()).first?.weightKg, 14.5)
+        XCTAssertThrowsError(try Backup.restore(Data("kein json".utf8), into: dst))
     }
 }
