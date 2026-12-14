@@ -1,0 +1,3 @@
+/* Testi di Info.plist (nome sotto l’icona dell’app, domanda per la fotocamera). */
+"CFBundleDisplayName" = "Rezeptheft";
+"NSCameraUsageDescription" = "Rezeptheft fotografa le pagine dei ricettari per leggere la ricetta sull’iPhone.";

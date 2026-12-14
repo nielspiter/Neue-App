@@ -1,0 +1,3 @@
+/* Teksten uit Info.plist (naam onder het app-symbool, cameravraag). */
+"CFBundleDisplayName" = "Rezeptheft";
+"NSCameraUsageDescription" = "Rezeptheft fotografeert kookboekpagina’s om het recept op de iPhone te lezen.";

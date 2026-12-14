@@ -1,0 +1,3 @@
+/* Teksty z Info.plist (nazwa pod ikoną aplikacji, pytanie o aparat). */
+"CFBundleDisplayName" = "Rezeptheft";
+"NSCameraUsageDescription" = "Rezeptheft fotografuje strony książek kucharskich, aby odczytać przepis na iPhonie.";
