@@ -372,3 +372,5 @@ frage-logo-wortlaut-1: docs/qualitaet/gegenlesen/eingabe/logo-wortlaut-auftrag.m
 frage-logo-folenda-1: docs/qualitaet/gegenlesen/eingabe/logo-folenda-auftrag.md docs/qualitaet/gegenlesen/eingabe/logo-folenda-claude.png
 # Lauf: Folenda – Astra entwirft selbst, Fassung 2 nach Projektstandard Design (weiß, leicht, Akzent), Konto 2
 frage-design-folenda-2: docs/qualitaet/gegenlesen/eingabe/design-folenda-v2-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-hausakte-soll.md docs/leitbild/videos/Hausakte/BILDSCHIRME.md
+# Lauf: Metriva (Handfest) – Entwürfe v2 nach Projektstandard Design 23:25, Blindtest DESIGN_STANDARD Nr. 4, Konto 2 Teil 5
+frage-prio-design-metriva-1: docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-metriva-v2/s1.jpg docs/qualitaet/gegenlesen/eingabe/design-metriva-v2/s2.jpg docs/qualitaet/gegenlesen/eingabe/design-metriva-v2/s3.jpg docs/qualitaet/gegenlesen/eingabe/design-metriva-v2/s4.jpg docs/qualitaet/gegenlesen/eingabe/design-metriva-v2/s5.jpg docs/qualitaet/gegenlesen/eingabe/design-metriva-v2/s6.jpg docs/qualitaet/gegenlesen/eingabe/design-metriva-v2/s7.jpg
