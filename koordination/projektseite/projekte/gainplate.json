@@ -8,7 +8,7 @@
  "ziel": "Veröffentlichung im App Store (DE zuerst, 8 Sprachen).",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "Auswahl vom 13.12. gebaut; Prüflauf und Testversion laufen. Neu: Sprache in der App wählbar, Übersetzung in 6 weitere Sprachen läuft, Sollbereich ab Werk an.",
+ "stand": "Auswahl 13.12. gebaut, App in 8 Sprachen mit Sprachauswahl, Sollbereich ab Werk an; Prüflauf mit Testversion läuft (Lauf Nr. 2).",
  "stand_datum": "2026-12-14",
  "soll_ist": "Funktionen nah an Cal AI mit eigenem Aussehen (Kreide und Kobalt); fehlt: 8 Sprachen fertig, Store-Texte je Sprache, Abnahme der Testversion.",
  "naechstes": "Testversion mit der Auswahl vom 13.12. auf Ihr iPhone; danach Übersetzungen gegenlesen.",
@@ -35,8 +35,8 @@
   {
    "titel": "Sprachauswahl + 8 Sprachen in der App",
    "soll": "2026-12-15",
-   "ist": "",
-   "status": "laeuft",
+   "ist": "2026-12-14",
+   "status": "erledigt",
    "datum": "2026-12-15",
    "schaetzung": true,
    "niels": false
@@ -95,7 +95,7 @@
    "titel": "Prüflauf + Testversion (TestFlight)",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Wegwerf-Zweig claude/gp-0356-auswahl-lauf",
+   "ergebnis": "Lauf Nr. 2: claude/gp-0356-auswahl-lauf2 (Nr. 1: ein Testfehler, behoben)",
    "stunden": 1.5,
    "stunden_ist": 0.3
   },
@@ -113,21 +113,21 @@
    "nr": 4,
    "phase": "Sprachen",
    "titel": "Übersetzung FR, ES, IT, PT, NL, PL (5.549 Texte je Sprache)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Werkzeug tools/uebersetzen.py + Lauf gp-uebersetzen.yml",
+   "ergebnis": "5.549/5.549 je Sprache, ca. 10 $",
    "stunden": 2,
-   "stunden_ist": 0.5
+   "stunden_ist": 1
   },
   {
    "nr": 5,
    "phase": "Sprachen",
    "titel": "Übersetzungen durch zweites Modell gegenlesen (Stichproben je Sprache)",
-   "status": "offen",
-   "datum": "2026-12-15",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Stichprobe: docs/uebersetzung/gegenlesen.md",
    "stunden": 2,
-   "stunden_ist": 0
+   "stunden_ist": 0.3
   },
   {
    "nr": 6,
@@ -153,11 +153,11 @@
    "nr": 8,
    "phase": "Store",
    "titel": "App-Store-Texte in 8 Sprachen",
-   "status": "offen",
-   "datum": "2026-12-20",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "STORE_SPRACHEN.md (Muttersprachler-Lesung vor dem Einreichen)",
    "stunden": 3,
-   "stunden_ist": 0
+   "stunden_ist": 0.5
   },
   {
    "nr": 9,
@@ -181,6 +181,10 @@
   }
  ],
  "ergebnisse": [
+  {
+   "datum": "2026-12-14",
+   "text": "App vollständig in FR, ES, IT, PT, NL, PL übersetzt; Store-Texte in 6 Sprachen."
+  },
   {
    "datum": "2026-12-14",
    "text": "Sprache in der App wählbar (Profil → Sprache)."
@@ -210,6 +214,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Übersetzungen fertig, Store-Texte, Testversion aus Lauf Nr. 2."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Prüflauf + Testversion gestartet; Sprachauswahl gebaut; Übersetzung in 6 Sprachen läuft; Sollbereich ab Werk an."
   },
   {
@@ -228,6 +236,6 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-14T13:10:00Z",
+ "aktualisiert": "2026-12-14T13:50:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)"
 }
