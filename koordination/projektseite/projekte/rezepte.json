@@ -13,13 +13,13 @@
   "folge": "2. Schritt nach der Veröffentlichung: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers.",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 1",
+ "zustaendig": "Konto 2 (bis Mi 16.12. 9:00 Wien)",
  "ampel": "gruen",
  "fortschritt": 46,
- "stand": "Entwurfsseite veröffentlicht (Platz 1: Richtung „Heft“); Grundgerüst und Rechenlogik gebaut, Bildschirme in Arbeit.",
+ "stand": "Konto 2 hat übernommen. Aussehen wird nach den neuen Regeln (eigene Stilwelten, kein KI-Look, Abstand zum Marktführer) neu entworfen; erster Prüflauf neu angestoßen.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht (SOLL.md), noch nichts gebaut.",
- "naechstes": "Bildschirme fertig, 8 Sprachen, Prüfungen ohne Mac, dann ein Prüflauf und Testversion.",
+ "naechstes": "5 neue Grundstile + je Bildschirm 5 Varianten, Bewertung mit zweitem Prüfer und Astra, dann Platz 1 in die App einbauen.",
  "niels_muss": "Nichts. Wenn Sie mögen: je Bildschirm einen anderen Platz wählen (Entwurfsseite).",
  "meilensteine": [
   {
@@ -255,9 +255,9 @@
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Bildschirme werden gebaut.",
+   "ergebnis": "Alle Bildschirme gebaut (Konto 1), Aussehen wird neu gestaltet.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/",
    "stunden": 4
   },
@@ -265,9 +265,9 @@
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Speichern (Link, Text, Foto, Bildschirmfoto, von Hand) und Prüfen werden gebaut.",
+   "ergebnis": "Speichern (Link, Text, Foto), Prüfen, Plan, Einkauf, Kochmodus gebaut.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/",
    "stunden": 4
   },
@@ -275,9 +275,9 @@
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "2026-12-17",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kochbücher, Plan, Profil gebaut.",
    "link": "",
    "stunden": 4
   },
@@ -295,9 +295,9 @@
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "2026-12-18",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Texte in 8 Sprachen.",
    "link": "",
    "stunden": 4
   },
@@ -325,9 +325,9 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "2026-12-19",
-   "ergebnis": "",
+   "ergebnis": "Erster Lauf wurde in der Warteschlange abgebrochen; neu angestoßen 14.12.",
    "link": "",
    "stunden": 2
   },
@@ -390,6 +390,42 @@
    "ergebnis": "",
    "link": "",
    "stunden": 1.5
+  },
+  {
+   "nr": 30,
+   "phase": "Entwürfe",
+   "titel": "Neu: 5 eigene Grundstile (Stilregister, eigene Schriften, kein KI-Look) und je Bildschirm 5 Varianten mit Marktführer-Nachzeichnung",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "",
+   "stunden": 3
+  },
+  {
+   "nr": 31,
+   "phase": "Entwürfe",
+   "titel": "Bewertung A–F mit zweitem Prüfer, Abstand zum Marktführer (6 sichtbare + 6 Aufbau-Punkte), Graustufen-Gegenprobe",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "stunden": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Entwürfe",
+   "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis gilt als freigegeben",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 33,
+   "phase": "Bau",
+   "titel": "Platz 1 und Grundstil in die App einbauen (zentrale Stil-Werte, eigene Schriften)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "stunden": 4
   }
  ],
  "ergebnisse": [
@@ -468,6 +504,6 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-14T13:06:00Z",
- "von": "1 App-Programmierung › Rezepte & Wochenplan"
+ "aktualisiert": "2026-12-14T15:25:00Z",
+ "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 2)"
 }
