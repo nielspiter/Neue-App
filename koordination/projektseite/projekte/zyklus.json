@@ -307,15 +307,18 @@
    "titel": "Recherche Videos (Ziel ≥ 15; bisher 10)",
    "status": "laeuft",
    "stunden": 2,
-   "datum": ""
+   "datum": "",
+   "ergebnis": "10 ausgewertet + 20 neue beim Video-Chat beantragt (30 gesamt)"
   },
   {
    "nr": 21,
    "phase": "Recherche",
    "titel": "Recherche Internet (App Store DE/US, Hilfe, ≥ 40 Bewertungen, Foren, Quellen mit Link)",
-   "status": "laeuft",
+   "status": "erledigt",
    "stunden": 3,
-   "datum": ""
+   "datum": "2026-12-14",
+   "stunden_ist": 1,
+   "ergebnis": "78 Quellen mit Link, 61 Bewertungen (43 mit 1–3 Sternen); App Store/Reddit direkt gesperrt → Suchauszüge (Apps/Zyklus/recherche/)"
   },
   {
    "nr": 22,
@@ -323,7 +326,8 @@
    "titel": "Funktionsliste Flo vollständig + Bedienwege-Karte, Gegenlesen durch Astra",
    "status": "laeuft",
    "stunden": 1.5,
-   "datum": ""
+   "datum": "",
+   "ergebnis": "52 Funktionen (20 haben wir, 11 besser, 14 bewusst nicht, 7 später), Bedienwege 11 Aufgaben; Astra-Gegenlesen offen"
   },
   {
    "nr": 23,
@@ -331,7 +335,8 @@
    "titel": "Name: je ≥ 8 Vorschläge Claude + Astra, Prüfung (App Store, Marke, Domain, 8 Sprachen), Abstimmung bis 3 Runden",
    "status": "laeuft",
    "stunden": 2,
-   "datum": ""
+   "datum": "",
+   "ergebnis": "Claude: 10 internationale Namen, Empfehlung Calendula; Astra-Vorschläge ausstehend"
   },
   {
    "nr": 24,
@@ -339,7 +344,8 @@
    "titel": "App-Symbol: je ≥ 3 Entwürfe Claude + Astra, Probebild Startbildschirm, Abstimmung",
    "status": "laeuft",
    "stunden": 2,
-   "datum": ""
+   "datum": "",
+   "ergebnis": "Claude: 3 Symbole, Empfehlung Datumsstempel „1“; Astra ausstehend"
   },
   {
    "nr": 25,
@@ -517,6 +523,26 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Name und Symbol – Vorschläge Claude",
+   "art": "Marke",
+   "version": "1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Zyklus/marke/homescreen-hell.png",
+   "zweig": "claude/zyklus-leitbild",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/zyklus-leitbild/Apps/Zyklus/marke",
+   "beschreibung": "Calendula, Prevista, Ciclara; Symbol Datumsstempel „1“. Abstimmung mit Astra folgt."
+  },
+  {
+   "titel": "Recherche Flo (Quellen, Bewertungen, Funktionen)",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Zyklus/recherche/FUNKTIONEN.md",
+   "zweig": "claude/zyklus-leitbild",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/zyklus-leitbild/Apps/Zyklus/recherche",
+   "beschreibung": "78 Quellen, 61 Bewertungen, 52 Flo-Funktionen mit Vergleich."
+  },
+  {
    "titel": "Entwürfe v2 (5 Grundstile, 5×5 Varianten)",
    "art": "Entwürfe",
    "version": "2",
@@ -560,6 +586,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Recherche nachgeholt (78 Quellen, 61 Bewertungen, 52 Funktionen), 20 Videos beantragt; Namensvorschläge (international) und Symbole."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "App auf neuen Stil umgebaut; Prüflauf 2 läuft; Astra entwirft mit; Recherche und Name/Logo gestartet."
   },
   {
@@ -587,6 +617,6 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14 17:20 Wien",
+ "aktualisiert": "2026-12-14 17:45 Wien",
  "von": "1 App-Programmierung › Zyklus & Baby (Konto 2)"
 }
