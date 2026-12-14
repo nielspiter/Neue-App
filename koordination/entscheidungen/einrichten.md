@@ -14,3 +14,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 20:30 Wien · Aufträge 14:50/15:00 umgesetzt: Entwurfsseite Fassung 3; Grunddesign-Empfehlung „Pflaume & Rosé“ (Pflaume #7A2E63, Rosé #E58C8A, Serifenschrift), Bau damit bis zur Wahl des Inhabers; Profil mit Datenschutz-Karte (Profil-B2) · Apps/Wohnidee/entwuerfe/README.md
 
 - 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).
+- 2026-12-14 16:50 Wien · Konto 2 übernimmt Einrichten mit KI (Startauftrag koordination/start-konto2/einrichten.md) · Apps/Wohnidee/VERLAUF.md
+- 2026-12-14 16:50 Wien · Annahme: Grundstil „Grundriss“ (Ultramarin #2B3BE8, Schibsted Grotesk / IBM Plex Mono, Maßketten) ersetzt „Pflaume & Rosé“; Platz 1 je Bildschirm = P1 (beide Bewerter einig, Kopie-Probe bestanden). Zweitbewerter sah „Delfter Fliese“ knapp vorn; Grundriss bleibt wegen Register-Nähe Kobalt und Baubarkeit, endgültig nach Astra (vorab freigegeben, SOLL.md 18:15 A) · Apps/Wohnidee/entwuerfe/bewertung.md

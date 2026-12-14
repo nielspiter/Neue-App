@@ -1,6 +1,6 @@
 {
  "name": "Einrichten mit KI",
- "zustaendig": "Konto 1",
+ "zustaendig": "1 App-Programmierung › Einrichten mit KI (Konto 2)",
  "ampel": "gruen",
  "fortschritt": 46,
  "leitbild": "Home AI (HUBX); Abgleich AI Decor – KI Hausdesigner, DecAI",
@@ -18,10 +18,10 @@
  },
  "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
  "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
- "stand": "Entwürfe mit Auswahl-Frage (35 Bilder), Bau mit Empfehlungen, Store-Texte 8 Sprachen, Datenschutz-/Hilfe-Seite. Prüflauf wartet auf CI-Liste und App-Eintrag.",
+ "stand": "Konto 2 hat übernommen. Entwürfe Fassung 4 fertig (Grundstil „Grundriss“, zwei Bewerter einig, keine Kopie, kein KI-Look); Astra-Runde 1 läuft; App wird auf den neuen Stil umgebaut.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
- "naechstes": "Prüflauf auf GitHub (sobald freigeschaltet), dann Testversion; Video-Auswertungen einarbeiten.",
+ "naechstes": "Astra-Ergebnis einarbeiten, Umbau prüfen und pushen, dann Prüflauf.",
  "niels_muss": "Bei Gelegenheit: Ja oder Nein zu laufenden Kosten für Umgestaltungs-Bilder (Frage auf dieser Seite).",
  "meilensteine": [
   {
@@ -591,6 +591,46 @@
    "ergebnis": "",
    "link": "",
    "stunden": 1.5
+  },
+  {
+   "nr": 30,
+   "phase": "Entwürfe",
+   "titel": "Fassung 4: 5 eigene Grundstile, je Bildschirm 5 Varianten (Nachträge 16:30–18:15)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Grundstil „Grundriss“, Platz 1 je Bildschirm; Stilregister eingetragen",
+   "link": "Apps/Wohnidee/entwuerfe/v4/auswahl.html",
+   "stunden": 2.5
+  },
+  {
+   "nr": 31,
+   "phase": "Entwürfe",
+   "titel": "Feste Bewertung A–F mit blindem Zweitbewerter, Kopie-Probe in Graustufen, KI-Look-Prüfung",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "beide Bewerter einig auf 7/7 Bildschirmen; überall „klar andere App“; „eher Agentur“",
+   "link": "Apps/Wohnidee/entwuerfe/bewertung.md",
+   "stunden": 1.0
+  },
+  {
+   "nr": 32,
+   "phase": "Entwürfe",
+   "titel": "Design-Abstimmung mit Astra (bis zu 3 Runden)",
+   "status": "in Arbeit",
+   "datum": "",
+   "ergebnis": "Runde 1 eingereiht",
+   "link": "docs/qualitaet/gegenlesen/eingabe/design-wohnidee-auftrag.md",
+   "stunden": 1.0
+  },
+  {
+   "nr": 33,
+   "phase": "Bau",
+   "titel": "App auf Grundriss-Stil umbauen (alle Bildschirme, Funktionen bleiben)",
+   "status": "in Arbeit",
+   "datum": "",
+   "ergebnis": "",
+   "link": "Apps/Wohnidee/Sources/",
+   "stunden": 3.0
   }
  ],
  "ergebnisse": [
@@ -647,6 +687,11 @@
    "repo_pfad": "Apps/Wohnidee/entwuerfe/auswahl.html",
    "zweig": "claude/einrichten-leitbild",
    "beschreibung": "5 Grunddesigns zum Umschalten; je Bildschirm Marktführer-Nachzeichnung (Home AI), 4 eigene Varianten, Empfehlung"
+  },
+  {
+   "titel": "Entwurfsseite Fassung 4 (Grundriss)",
+   "repo_pfad": "Apps/Wohnidee/entwuerfe/v4/auswahl.html",
+   "zweig": "claude/einrichten-leitbild"
   }
  ],
  "festlegungen": [
@@ -711,6 +756,6 @@
   "Apps/Wohnidee/APP.md",
   "koordination/entscheidungen/einrichten.md"
  ],
- "aktualisiert": "2026-12-14T16:05:00Z",
- "von": "1 App-Programmierung › Einrichten mit KI"
+ "aktualisiert": "2026-12-14T15:27Z",
+ "von": "Einrichten mit KI (Konto 2)"
 }
