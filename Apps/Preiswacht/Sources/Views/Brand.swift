@@ -121,6 +121,39 @@ struct TrendMark: View {
     }
 }
 
+/// Umriss des Lowtag-Anhängers: Rechteck, unten spitz zulaufend (Logo „Kerbe“).
+struct TagOutline: Shape {
+    func path(in r: CGRect) -> Path {
+        let tip = r.width * 0.42
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - tip))
+        p.addLine(to: CGPoint(x: r.midX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX, y: r.maxY - tip))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Kleines Markenzeichen wie das App-Symbol: Anhänger mit Lochkreis und gelber Wunschpreis-Kerbe.
+struct TagMark: View {
+    var width: CGFloat = 18
+
+    var body: some View {
+        let h = width * 1.73
+        ZStack(alignment: .top) {
+            TagOutline().fill(Palette.accent)
+            Circle().fill(Palette.paper).frame(width: width * 0.24, height: width * 0.24)
+                .padding(.top, width * 0.2)
+            Rectangle().fill(Palette.mark).frame(width: width * 1.3, height: width * 0.16)
+                .padding(.top, h * 0.56)
+        }
+        .frame(width: width, height: h)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Großer Knopf im Stil: eckig, gefüllt.
 struct BlockButton: View {
     let title: String

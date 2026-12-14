@@ -60,7 +60,10 @@ struct WatchListView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("tab.watch")).font(Typo.head(watches.isEmpty ? 44 : 30)).foregroundStyle(Palette.ink)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                TagMark(width: watches.isEmpty ? 22 : 16)
+                Text(T("tab.watch")).font(Typo.head(watches.isEmpty ? 44 : 30)).foregroundStyle(Palette.ink)
+            }
             let reached = watches.filter { PriceRules.gap(current: $0.current, target: $0.targetPrice) == 0 }.count
             Text(T("list.summary", watches.count, reached))
                 .font(Typo.text(15, .medium)).foregroundStyle(Palette.muted)
