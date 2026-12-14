@@ -9,6 +9,6 @@ def draw(d, S, W):
     # Tropfen vorne
     d.polygon([(512, 290), (657, 560), (367, 560)], fill=W)
     d.ellipse((364, 420, 660, 716), fill=W)
-    # Haken, ausgestanzt in Salbeigrün
-    cut = (79, 125, 87, 255)
+    # Haken, ausgestanzt in Klarblau
+    cut = (31, 95, 174, 255)
     d.line([(430, 575), (492, 635), (600, 512)], fill=cut, width=44, joint="curve")

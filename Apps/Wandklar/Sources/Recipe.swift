@@ -5,12 +5,14 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "mold"
 
-    /// Salbeigrün und Ocker auf reinem Weiß, Serifenschrift: wirkt wie ein ruhiges Gutachten.
+    /// Klarblau und Hellblau auf reinem Weiß, kräftige Überschriften: wirkt wie ein vertrauenswürdiges Prüfgerät.
     static let theme = Theme(
-        accent: Color(hex: 0x4F7D57),
-        accentSecondary: Color(hex: 0xC98A2B),
+        // Grunddesign „Klarblau“ (Empfehlung der Entwurfsseite entwuerfe/auswahl.html, Annahme bis zur Wahl des Inhabers):
+        // kühles Blau für frische Luft und trockene Wände, Orange bleibt frei für die Stufe „Bald handeln“.
+        accent: Color(hex: 0x1F5FAE),
+        accentSecondary: Color(hex: 0x0B7FA0),
         onAccent: .white,
-        fontDesign: .serif,
+        fontDesign: .default,
         cornerRadius: 10,
         scanSymbol: "viewfinder",
         surface: .elevated,

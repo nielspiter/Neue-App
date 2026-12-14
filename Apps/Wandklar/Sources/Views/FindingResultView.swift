@@ -48,8 +48,8 @@ struct FindingResultView: View {
         CauseCheck.rank(ai: analysis.causes, answers: target?.causeAnswers ?? [:])
     }
 
-    /// Offene Blöcke des Befunds; „Größe“ startet zu, der Rest offen (Sicherheit und nächste Schritte sofort sichtbar).
-    @State private var openBlocks: Set<String> = ["see", "urgency", "todo"]
+    /// Offene Blöcke des Befunds. „Gesundheit und Fachbetrieb“ startet offen (Sicherheitsgrenze sofort sichtbar), die übrigen zu.
+    @State private var openBlocks: Set<String> = ["health"]
 
     var body: some View {
         NavigationStack {
@@ -117,14 +117,15 @@ struct FindingResultView: View {
                         }
                     }
                 }
-                // Gewählter Entwurf Befund B1 (Annahme Platz 1): vier aufklappbare Blöcke wie beim Leitbild.
+                // Empfehlung der Entwurfsseite (Befund, Variante 3 „Stufe und Schritte zuerst“, Annahme bis zur Wahl des Inhabers):
+                // Stufe und was heute zu tun ist stehen immer offen oben, Einzelheiten in aufklappbaren Blöcken darunter.
+                UrgencyLine(level: urgency, reason: Rules.urgencyReason(analysis, sensitive: sensitive))
+                if !analysis.immediateSteps.isEmpty {
+                    ReportCard(title: T("result.today")) { NumberedList(items: analysis.immediateSteps) }
+                }
                 FoldBlock(id: "see", title: T("block.see"), systemImage: "eye", open: $openBlocks) {
                     if !analysis.alternatives.isEmpty { alternativesCard }
                     if !ranked.isEmpty { causeCard }
-                }
-                FoldBlock(id: "urgency", title: T("block.urgency"), systemImage: "exclamationmark.circle", open: $openBlocks) {
-                    UrgencyLine(level: urgency, reason: Rules.urgencyReason(analysis, sensitive: sensitive))
-                    healthCard
                 }
                 if target?.latest != nil || analysis.areaCm2 > 0 || analysis.moldLikely {
                     FoldBlock(id: "size", title: T("block.size"), systemImage: "ruler", open: $openBlocks) {
@@ -143,10 +144,8 @@ struct FindingResultView: View {
                         }
                     }
                 }
-                FoldBlock(id: "todo", title: T("block.todo"), systemImage: "checklist", open: $openBlocks) {
-                    if !analysis.immediateSteps.isEmpty {
-                        ReportCard(title: T("result.today")) { NumberedList(items: analysis.immediateSteps) }
-                    }
+                FoldBlock(id: "health", title: T("block.health"), systemImage: "cross.case", open: $openBlocks) {
+                    healthCard
                     decisionCard
                     if AppRecipe.isTenant && !analysis.tenantNote.isEmpty {
                         ReportCard(title: T("result.tenant")) {

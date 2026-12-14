@@ -30,6 +30,15 @@ der Proxy kennt NL/PL noch nicht (Antworten dann englisch, gemeldet von Fundwert
 Sammelzweig NICHT übernehmen). Ein Push ohne `[skip ci]` startet den einen Prüflauf. Danach TestFlight
 (`testflight.yml`, app=Wandklar).
 
+## Neu 14.12.2026 ca. 16:30 Wien: Entwurfsseite neu (Aufträge 14:40/14:50/15:00)
+
+`entwuerfe/auswahl.html` (Erzeuger `entwuerfe/gen_auswahl.py`): oben „Grunddesign wählen“ mit 5 Farbwelten (Klarblau = Empfehlung,
+Taupunkt-Nacht, Werkzeug-Gelb, Kalkweiß & Indigo, Petrol & Koralle), ein Klick färbt alle Bildschirme um; darunter 7 Bildschirme
+(Start, Kernablauf, Menüleiste, Verlauf, Befund, Profil, Lüften) mit je 5 Varianten: 1 = „So macht es der Marktführer (Mold Finder AI)“,
+2–5 eigene, eine „Empfehlung“. Gebaut sind jetzt die Empfehlungen (Annahme): **Grunddesign Klarblau** (Theme, AccentColor, App-Symbol)
+und je Bildschirm Variante 2, beim **Befund Variante 3 „Stufe und Schritte zuerst“** (Stufe und Heute-Schritte immer oben, Blöcke
+Was ich sehe · Größe und Ausbreitung · Gesundheit und Fachbetrieb). Die alte Seite (`entwuerfe/project/`, Platz 1–4) ist überholt.
+
 ## Meilensteine (Schätzungen)
 
 | Meilenstein | Datum | Stand |
@@ -38,6 +47,7 @@ Sammelzweig NICHT übernehmen). Ein Push ohne `[skip ci]` startet den einen Prü
 | Bau nach Platz 1 + 8 Sprachen + Sprachauswahl | 14.12.2026 | erledigt (00739c72) |
 | Prüflauf grün | 14.12.2026 | erledigt (CI-Lauf 49291503649) |
 | Testversion auf TestFlight | 14.12.2026 | erledigt (Lauf 49295514019, hochgeladen) |
+| Testversion 2: Empfehlungen (Klarblau, Befund V3) | 14.12.2026 | Prüflauf läuft |
 | Rückmeldung des Inhabers eingearbeitet | 23.12.2026 | offen |
 | App-Store-Texte und Bildschirmfotos in 8 Sprachen | 30.12.2026 | offen |
 | Freigabe nach Messlatte + Ja des Inhabers | 8.1.2027 | offen |

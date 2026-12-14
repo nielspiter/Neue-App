@@ -2,6 +2,7 @@
 
 Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis
 
+- 14.12. 17:30 · Konto 1 · (Steuerung, Aufträge 14:40/14:50/15:00) Entwurfsseite neu mit Grunddesign und 5 Varianten, dann mit den Empfehlungen bauen · entwuerfe/auswahl.html angelegt, Klarblau und Befund V3 gebaut, Prüflauf für Testversion 2 gestartet.
 - 14.12. 16:45 · Konto 1 · (Fortsetzung Startauftrag) · Prüflauf grün, Testversion auf TestFlight hochgeladen.
 - 14.12. 16:00 · Konto 1 · (Steuerung, Startauftrag) „Wahl der Entwürfe: Annahme Platz 1“, Leitbild-Verfahren bis zur Testversion, mehrsprachig mit Sprachauswahl · Bau nach Platz 1 (Start B1, Ablauf A2, Leiste A1, Verlauf B1, Befund B1, Profil A1, Gesamt A1), Sprachauswahl + FR/ES/IT/PT/NL/PL, Prüflauf gestartet.
 - 14.12. 01:55 · Konto 1 · (Steuerung) „Apps/Wandklar/UEBERGABE.md … aktuell und gepusht, ÜBERGEBEN an Konto 2, danach ruhen“ · Übergabe von Konto 2 übernommen (Seite https://claude.ai/artifact/8VE8YvKPJKwNScyCvBhSwM), Meldung geschrieben; Konto 1 wartet auf Ansprache des Inhabers.
