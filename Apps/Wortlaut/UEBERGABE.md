@@ -1,7 +1,9 @@
 # Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~18:05 Wien
 
 ---
-## Konto 2 Teil 3 (15.12. ~00:15 Wien) – ZUERST LESEN (neuester Stand)
+## Für den Nachfolger (Teil 4) – Vorgänger Teil 3 = session_017o49zAKyqsurxhzGjjjWyj · Stand 15.12. ~00:15 Wien – ZUERST LESEN
+- Auftrag unverändert: koordination/start-konto2/mitschrift.md (cznay1). Wecker „Wecker › Mitschrift (Wortlaut) (stündlich)“ ist auf Teil 4 umgehängt.
+- Nächster Schritt: Astra R3 abholen, dann Hellzeile v8 (To-do am Ende von entwuerfe/abstimmung.md), Blindtest Claude + Astra nach DESIGN_STANDARD §4; parallel Logo-Runde; dann Bau.
 - **Inhaber-Projektstandard Design** (koordination/DESIGN_STANDARD.md, 14.12. 23:25/23:35) hat Vorrang: hell wie Cal AI, keine Grün-/Erdtöne als Grund, keine Serifen/Stempel,
   eine frische Akzentfarbe. Stenoblock (Salbeigrün) ist damit raus, obwohl Claude + Astra sich geeinigt hatten. Astra R2 gestrichen.
 - Neuer Grundstil **Hellzeile** (themes.js `hell` ★, CSS-Block „Hellzeile (v7)“ in build.js, Bilder `entwuerfe/bilder-v7/`): #F6F7F9, weiße Karten 20 px, Inter/SF Pro,
