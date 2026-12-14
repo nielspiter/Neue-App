@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kochbücher: „Alle Rezepte“ und eigene Kochbücher (anlegen, umbenennen, löschen), Suche über Titel und Zutaten.
+/// Kochbücher (Bonschiene: Register mit großen Zahlen): „Alle Rezepte“ und eigene Kochbücher (anlegen, umbenennen, löschen), Suche über Titel und Zutaten.
 struct CookbooksView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -25,18 +25,21 @@ struct CookbooksView: View {
                 } else {
                     Section {
                         if results.isEmpty {
-                            Text(T("books.search.none")).foregroundStyle(Palette.muted)
+                            Text(T("books.search.none"))
+                                .font(Typo.body())
+                                .foregroundStyle(Palette.mute)
+                                .bonRow()
                         }
                         ForEach(results) { recipe in
                             NavigationLink { RecipeDetailView(recipe: recipe) } label: { RecipeRow(recipe: recipe) }
+                                .bonRow()
                         }
                     }
-                    .listRowBackground(Palette.card)
                 }
             }
-            .listStyle(.insetGrouped)
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .paperBackground()
+            .steelBackground()
             .navigationTitle(T("tab.cookbooks"))
             .searchable(text: $query, prompt: T("books.search"))
             .toolbar {
@@ -45,8 +48,15 @@ struct CookbooksView: View {
                         nameText = ""
                         showNew = true
                     } label: {
-                        Image(systemName: "folder.badge.plus")
+                        Label(T("books.newShort"), systemImage: "plus")
+                            .labelStyle(.titleAndIcon)
+                            .font(Typo.button(17))
+                            .foregroundStyle(Palette.ink)
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 44)
+                            .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.border))
                     }
+                    .buttonStyle(.plain)
                     .accessibilityLabel(T("books.new"))
                 }
             }
@@ -70,19 +80,36 @@ struct CookbooksView: View {
         }
     }
 
+    /// Register: dunkler Kopf-Bon „Alle Rezepte“, darunter ein Bon mit allen Kochbüchern (große Zahlen), Zackenkante.
     private var booksSection: some View {
         Section {
             NavigationLink {
                 RecipeListView(bookID: nil, title: T("books.all"))
             } label: {
-                bookLabel(symbol: "books.vertical", name: T("books.all"), count: recipes.count)
+                HStack(spacing: 14) {
+                    Text("\(recipes.count)")
+                        .font(Typo.number(34))
+                        .foregroundStyle(Palette.onDark)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text(T("books.all"))
+                        .font(Typo.rowTitle(20))
+                        .foregroundStyle(Palette.onDark)
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: 64)
+                .accessibilityElement(children: .combine)
             }
+            .listRowInsets(EdgeInsets(top: 4, leading: 30, bottom: 4, trailing: 30))
+            .listRowBackground(Palette.dark.padding(.horizontal, 16).padding(.bottom, 8))
+            .listRowSeparator(.hidden)
             ForEach(cookbooks) { book in
                 NavigationLink {
                     RecipeListView(bookID: book.id, title: book.name)
                 } label: {
-                    bookLabel(symbol: book.symbol, name: book.name, count: recipes.filter { $0.cookbookIDs.contains(book.id) }.count)
+                    bookLabel(book)
                 }
+                .bonRow(rule: true)
                 .contextMenu {
                     Button {
                         nameText = book.name
@@ -108,7 +135,7 @@ struct CookbooksView: View {
                     } label: {
                         Label(T("books.rename"), systemImage: "pencil")
                     }
-                    .tint(Palette.basil)
+                    .tint(Palette.ink)
                 }
             }
             Button {
@@ -116,43 +143,63 @@ struct CookbooksView: View {
                 showNew = true
             } label: {
                 Label(T("books.new"), systemImage: "plus")
-                    .foregroundStyle(Palette.tomato)
+                    .font(Typo.button(17))
+                    .foregroundStyle(Palette.accent)
+                    .frame(minHeight: 48)
             }
-        } footer: {
-            if cookbooks.isEmpty { Text(T("books.footer")) }
+            .bonRow(rule: !cookbooks.isEmpty)
+            tearRow
+            Text(T("books.footer"))
+                .font(Typo.note())
+                .foregroundStyle(Palette.mute)
+                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 12, trailing: 16))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
         }
-        .listRowBackground(Palette.card)
+    }
+
+    /// Zackenkante als eigene Listenzeile unter dem Bon.
+    private var tearRow: some View {
+        ZigzagEdge()
+            .fill(Palette.card)
+            .frame(height: Bon.tear)
+            .padding(.horizontal, 16)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .accessibilityHidden(true)
     }
 
     private var recentSection: some View {
         Section {
             ForEach(Array(recipes.prefix(10))) { recipe in
                 NavigationLink { RecipeDetailView(recipe: recipe) } label: { RecipeRow(recipe: recipe) }
+                    .bonRow(rule: true)
             }
+            tearRow
         } header: {
-            Text(T("home.recent"))
-                .font(.heft(.title3))
-                .foregroundStyle(Palette.ink)
+            Kicker(T("home.recent"))
                 .textCase(nil)
+                .padding(.top, 8)
         }
-        .listRowBackground(Palette.card)
     }
 
-    private func bookLabel(symbol: String, name: String, count: Int) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: symbol)
-                .foregroundStyle(Palette.tomato)
-                .frame(width: 28)
-            Text(name)
-                .font(.heft(.headline, weight: .semibold))
-                .foregroundStyle(Palette.ink)
-            Spacer()
+    private func bookLabel(_ book: Cookbook) -> some View {
+        let count = recipes.filter { $0.cookbookIDs.contains(book.id) }.count
+        return HStack(spacing: 14) {
             Text("\(count)")
-                .font(.subheadline)
-                .foregroundStyle(Palette.muted)
-                .monospacedDigit()
+                .font(Typo.number(26))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(width: 50, alignment: .trailing)
+            Text(book.name)
+                .font(Typo.rowTitle(19))
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
         }
-        .padding(.vertical, 4)
+        .frame(minHeight: 60)
         .accessibilityElement(children: .combine)
     }
 
@@ -205,17 +252,20 @@ struct RecipeListView: View {
             if items.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(query.isEmpty ? T("books.empty") : T("books.search.none"))
-                        .foregroundStyle(Palette.muted)
+                        .font(Typo.body())
+                        .foregroundStyle(Palette.mute)
                     if query.isEmpty {
                         Button {
                             nav.showAdd = true
                         } label: {
                             Label(T("home.empty.button"), systemImage: "plus")
                         }
-                        .foregroundStyle(Palette.tomato)
+                        .font(Typo.button(17))
+                        .foregroundStyle(Palette.accent)
+                        .frame(minHeight: 48)
                     }
                 }
-                .listRowBackground(Palette.card)
+                .bonRow()
             }
             ForEach(items) { recipe in
                 NavigationLink { RecipeDetailView(recipe: recipe) } label: { RecipeRow(recipe: recipe) }
@@ -230,13 +280,29 @@ struct RecipeListView: View {
                             .tint(Palette.warn)
                         }
                     }
+                    .bonRow(rule: true)
             }
-            .listRowBackground(Palette.card)
         }
-        .listStyle(.insetGrouped)
+        .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .paperBackground()
+        .steelBackground()
         .navigationTitle(title)
         .searchable(text: $query, prompt: T("books.search"))
+    }
+}
+
+extension View {
+    /// Listenzeile als Teil eines Bons: weiße Fläche mit Rand 16, auf Wunsch gestrichelte Linie oben.
+    func bonRow(rule: Bool = false) -> some View {
+        self
+            .listRowInsets(EdgeInsets(top: 4, leading: 30, bottom: 4, trailing: 30))
+            .listRowSeparator(.hidden)
+            .listRowBackground(
+                Palette.card
+                    .overlay(alignment: .top) {
+                        if rule { DashedRule().padding(.horizontal, 14) }
+                    }
+                    .padding(.horizontal, 16)
+            )
     }
 }

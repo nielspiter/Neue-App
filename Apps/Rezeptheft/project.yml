@@ -36,6 +36,8 @@ targets:
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         NSCameraUsageDescription: "Rezeptheft fotografiert Kochbuch-Seiten, um das Rezept auf dem iPhone zu lesen."
         UILaunchScreen: {}
+        # Schriften des Grundstils „Bonschiene“ (Resources/Fonts, Lizenz SIL OFL 1.1, Texte daneben).
+        UIAppFonts: [GolosText-Regular.ttf, GolosText-Bold.ttf, GolosText-ExtraBold.ttf, JetBrainsMono-ExtraBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)

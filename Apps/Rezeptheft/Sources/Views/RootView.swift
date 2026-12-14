@@ -38,12 +38,12 @@ struct RootView: View {
             if appearanceReady {
                 content
             } else {
-                // Einen Augenblick warten, bis die Serifen-Titel eingestellt sind (gilt nur für neu erzeugte Leisten).
-                Palette.paper.ignoresSafeArea()
+                // Einen Augenblick warten, bis die Titelschrift eingestellt ist (gilt nur für neu erzeugte Leisten).
+                Palette.bg.ignoresSafeArea()
             }
         }
         .onAppear {
-            HeftAppearance.apply()
+            BonAppearance.apply()
             appearanceReady = true
         }
     }
@@ -62,8 +62,8 @@ struct RootView: View {
             bar
         }
         .environment(nav)
-        .paperBackground()
-        .tint(Palette.tomato)
+        .steelBackground()
+        .tint(Palette.accent)
         .sheet(isPresented: $nav.showAdd) {
             AddRecipeSheet(flow: addFlow)
                 .environment(nav)
@@ -73,17 +73,16 @@ struct RootView: View {
         .onAppear(perform: seedForScreenshots)
     }
 
-    /// Leiste mit rundem Plus-Knopf in der Mitte (Entwurf Start-A1).
+    /// Menüleiste (Bonschiene): dunkler Grund, aktiver Reiter mit Strich oben, in der Mitte der eckige rote Plus-Block.
     private var bar: some View {
         HStack(alignment: .bottom, spacing: 0) {
             ForEach(leftItems) { tabButton($0) }
             plusButton
             ForEach(rightItems) { tabButton($0) }
         }
-        .padding(.top, 6)
+        .padding(.horizontal, 4)
         .padding(.bottom, 2)
-        .background(Palette.paper.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .background(Palette.bar.ignoresSafeArea(edges: .bottom))
     }
 
     private func tabButton(_ item: TabItem) -> some View {
@@ -92,17 +91,23 @@ struct RootView: View {
             if !on { Haptics.tick() }
             nav.tab = item.id
         } label: {
-            VStack(spacing: 3) {
+            VStack(spacing: 4) {
                 Image(systemName: on ? item.selectedSymbol : item.symbol)
-                    .font(.system(size: 21, weight: .regular))
-                    .frame(height: 26)
+                    .font(.system(size: 23, weight: .semibold))
+                    .frame(height: 28)
                 Text(item.title)
-                    .font(.caption2.weight(.semibold))
+                    .font(Typo.tab())
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.8)
             }
-            .foregroundStyle(on ? Palette.tomato : Palette.muted)
-            .frame(maxWidth: .infinity, minHeight: 50)
+            .foregroundStyle(on ? Palette.barOn : Palette.barFg)
+            .padding(.top, 10)
+            .frame(maxWidth: .infinity, minHeight: 58)
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(on ? Palette.barOn : Color.clear)
+                    .frame(height: 3)
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -110,24 +115,28 @@ struct RootView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
+    /// Eckiger Plus-Block, 10 pt über die Leiste gezogen, mit Beschriftung.
     private var plusButton: some View {
         Button {
             Haptics.tap()
             nav.showAdd = true
         } label: {
-            Image(systemName: "plus")
-                .font(.system(size: 28, weight: .semibold))
-                .foregroundStyle(Palette.onAccent)
-                .frame(width: 62, height: 62)
-                .background(
-                    LinearGradient(colors: [Palette.tomato, Palette.tomatoDeep], startPoint: .top, endPoint: .bottom),
-                    in: Circle()
-                )
-                .overlay(Circle().strokeBorder(Palette.paper, lineWidth: 5))
-                .shadow(color: Palette.tomatoDeep.opacity(0.25), radius: 8, y: 3)
+            VStack(spacing: 2) {
+                Image(systemName: "plus")
+                    .font(.system(size: 26, weight: .bold))
+                Text(T("tab.add"))
+                    .font(Typo.tab())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(Palette.onAccent)
+            .padding(.horizontal, 4)
+            .frame(width: 68, height: 58)
+            .background(Palette.accent)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .offset(y: -14)
+        .offset(y: -10)
         .frame(maxWidth: .infinity)
         .accessibilityLabel(T("add.title"))
     }

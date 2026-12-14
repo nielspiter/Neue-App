@@ -4,15 +4,16 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
 /// Aufbau-Variante laut `SOLL.md` §10 (dock · segments · tiles · mittig · planThenMain · calm · rings · rounded · stepper ·
-/// outlined · rounded/gradient · grouped · serif/heavy). Farben: Tomate, Basilikum, Papier.
+/// outlined · rounded/gradient · grouped · serif/heavy). Farben und Schriften: Grundstil „Bonschiene“ (`Palette`, `Typo`, `Bon`).
 enum AppRecipe {
     /// Keine KI, kein Proxy-Rezept: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "rezeptheft"
 
     static let theme: Theme = {
         var theme = Theme(
-            accent: Palette.tomato,
-            accentSecondary: Palette.tomatoDeep,
+            accent: Palette.accent,
+            // Gleiche Farbe zweimal: der Verlauf des Kerns wird so zur ruhigen Fläche (Bonschiene: keine Verläufe).
+            accentSecondary: Palette.accent,
             onAccent: Palette.onAccent,
             fontDesign: .serif,
             cornerRadius: 14,
@@ -140,21 +141,39 @@ enum Prefs {
     }
 }
 
-/// Farben „Tomate & Basilikum auf Papier“, hell und dunkel.
+/// Farben des Grundstils „Bonschiene“ (Entwurf v2, Platz 1), hell und dunkel.
+/// Ein anderer Grundstil braucht nur neue Werte hier sowie in `Typo` und `Bon` (Sources/Views/Bonschiene.swift).
 enum Palette {
-    static let paper = dynamic(0xFBF7F0, 0x151311)
-    static let card = dynamic(0xFFFFFF, 0x1F1C19)
-    static let ink = dynamic(0x2A211C, 0xF1EBE3)
-    static let muted = dynamic(0x6B5E55, 0xB3A79C)
-    static let line = dynamic(0xE7DED2, 0x34302B)
-    static let tomato = dynamic(0xC2553A, 0xE07A5F)
-    static let tomatoDeep = dynamic(0xA8432B, 0xC9614A)
-    static let tomatoSoft = dynamic(0xF8E4DC, 0x3A241D)
-    static let basil = dynamic(0x3F6B4A, 0x86B892)
-    static let basilSoft = dynamic(0xE3EEE5, 0x1F3125)
-    static let onAccent = dynamic(0xFFFFFF, 0x1A0F0B)
-    static let warn = dynamic(0x8A5A00, 0xE3B451)
-    static let warnSoft = dynamic(0xFBF0D9, 0x3A2F17)
+    /// Edelstahl: Bildschirmgrund.
+    static let bg = dynamic(0xE4E7EA, 0x121416)
+    /// Bon: Karten und Zackenkante.
+    static let card = dynamic(0xFFFFFF, 0x1E2124)
+    /// Tinte: Text, 2-pt-Rahmen, aktive Segmente.
+    static let ink = dynamic(0x111315, 0xF1F3F4)
+    /// Etiketten und Nebentext.
+    static let mute = dynamic(0x454C53, 0xA4ACB3)
+    /// Bonrot: Haupthandlung, Stempel „heute“, Plus-Block.
+    static let accent = dynamic(0xD2241A, 0xFF4B3E)
+    static let onAccent = dynamic(0xFFFFFF, 0x111315)
+    /// Dunkle Kopfleisten („Alle Rezepte“, Einkaufsliste der Woche).
+    static let dark = dynamic(0x111315, 0xF1F3F4)
+    static let onDark = dynamic(0xFFFFFF, 0x111315)
+    /// Gestrichelte Trennlinien in Bons.
+    static let sep = dynamic(0x111315, 0x5A6168)
+    /// Schiene über den Tages-Bons.
+    static let rail = dynamic(0x8E979E, 0x4A5258)
+    /// Menüleiste.
+    static let bar = dynamic(0x111315, 0x000000)
+    static let barFg = dynamic(0xD3D8DC, 0xC3C9CE)
+    static let barOn = dynamic(0xFFFFFF, 0xFFFFFF)
+    /// Feld „Nicht sicher gelesen“.
+    static let hi = dynamic(0xFFE1DC, 0x3A1512)
+    static let onHi = dynamic(0x8E140D, 0xFF8A80)
+    /// Selten: gespeichert / Hinweis.
+    static let ok = dynamic(0x1E7A3C, 0x4CC27A)
+    static let warn = dynamic(0x9A4B00, 0xFFB454)
+    /// Speisefelder, solange ein Rezept kein eigenes Bild hat.
+    static let food: [Color] = [dynamic(0xE0603E, 0xE0603E), dynamic(0xE9C547, 0xE9C547), dynamic(0x7FA650, 0x7FA650)]
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in

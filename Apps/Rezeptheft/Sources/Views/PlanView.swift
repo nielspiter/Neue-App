@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wochenplan (Entwurf Plan-A1): Woche vor/zurück, Tage untereinander, oben die Einkaufsliste dieser Woche.
+/// Wochenplan (Bonschiene: Wochenschiene): Woche vor/zurück, dunkle Leiste zur Einkaufsliste, Tagesstempel mit Bons.
 struct PlanView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -38,22 +38,37 @@ struct PlanView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 12) {
                     header
-                    weekSwitcher
-                    shoppingCard
-                    VStack(spacing: 0) {
+                    if !calendar.isDate(nav.weekStart, inSameDayAs: Week.start(of: .now)) {
+                        Button {
+                            Haptics.tick()
+                            nav.weekStart = Week.start(of: .now)
+                        } label: {
+                            Text(T("plan.week.today"))
+                                .font(Typo.button(16))
+                                .foregroundStyle(Palette.accent)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    shoppingBar
+                    Rectangle()
+                        .fill(Palette.rail)
+                        .frame(height: Bon.rail)
+                        .padding(.top, 4)
+                        .accessibilityHidden(true)
+                    VStack(spacing: 8) {
                         ForEach(days, id: \.self) { day in
                             dayRow(day)
-                            Rectangle().fill(Palette.line).frame(height: 1)
                         }
                     }
-                    .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
             }
-            .paperBackground()
+            .steelBackground()
             .navigationTitle(T("tab.plan"))
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $addingDay) { target in
@@ -62,80 +77,63 @@ struct PlanView: View {
         }
     }
 
+    /// Kopf: „14.–20. Dezember“, „Woche 51“, rechts ‹ › und Teilen.
     private var header: some View {
-        HStack {
-            Text(T("tab.plan"))
-                .font(.heft(.largeTitle))
-                .foregroundStyle(Palette.ink)
-            Spacer()
-            ShareLink(item: planText) {
-                Image(systemName: "square.and.arrow.up")
-                    .font(.title3)
-                    .foregroundStyle(Palette.tomato)
-                    .frame(width: 44, height: 44)
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                Kicker(WeekLabel.range(nav.weekStart), color: Palette.mute)
+                Text(T("plan.week.title", calendar.component(.weekOfYear, from: nav.weekStart)))
+                    .font(Typo.screenTitle())
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
             }
+            Spacer(minLength: 6)
+            SquareIconButton(symbol: "chevron.left", label: T("plan.week.prev")) {
+                Haptics.tick()
+                nav.weekStart = calendar.date(byAdding: .day, value: -7, to: nav.weekStart) ?? nav.weekStart
+            }
+            SquareIconButton(symbol: "chevron.right", label: T("plan.week.next")) {
+                Haptics.tick()
+                nav.weekStart = calendar.date(byAdding: .day, value: 7, to: nav.weekStart) ?? nav.weekStart
+            }
+            ShareLink(item: planText) {
+                SquareIcon(symbol: "square.and.arrow.up")
+            }
+            .buttonStyle(.plain)
             .accessibilityLabel(T("plan.share"))
         }
         .padding(.top, 8)
     }
 
-    private var weekSwitcher: some View {
-        HStack {
-            Button {
-                Haptics.tick()
-                nav.weekStart = calendar.date(byAdding: .day, value: -7, to: nav.weekStart) ?? nav.weekStart
-            } label: {
-                Image(systemName: "chevron.left").frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(T("plan.week.prev"))
-            Spacer()
-            VStack(spacing: 2) {
-                Text(WeekLabel.range(nav.weekStart))
-                    .font(.headline)
-                    .foregroundStyle(Palette.ink)
-                if !calendar.isDate(nav.weekStart, inSameDayAs: Week.start(of: .now)) {
-                    Button(T("plan.week.today")) { nav.weekStart = Week.start(of: .now) }
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Palette.tomato)
-                }
-            }
-            Spacer()
-            Button {
-                Haptics.tick()
-                nav.weekStart = calendar.date(byAdding: .day, value: 7, to: nav.weekStart) ?? nav.weekStart
-            } label: {
-                Image(systemName: "chevron.right").frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(T("plan.week.next"))
-        }
-        .foregroundStyle(Palette.ink)
-        .buttonStyle(.plain)
-    }
-
-    private var shoppingCard: some View {
+    /// Dunkle Leiste „Einkaufsliste dieser Woche“ → Einkauf.
+    private var shoppingBar: some View {
         Button {
             Haptics.tap()
             nav.tab = .shopping
         } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "basket")
-                    .font(.title3)
-                    .foregroundStyle(Palette.onAccent)
-                    .frame(width: 48, height: 48)
-                    .background(Palette.tomato, in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(T("plan.shopping.title"))
-                        .font(.headline)
-                        .foregroundStyle(Palette.ink)
+                        .font(Typo.section(17))
+                        .foregroundStyle(Palette.onDark)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(T("plan.shopping.sub", plannedRecipes))
-                        .font(.subheadline)
-                        .foregroundStyle(Palette.muted)
+                        .font(Typo.note())
+                        .foregroundStyle(Palette.onDark)
+                        .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 4)
-                Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(Palette.onDark)
             }
-            .heftCard(padding: 12, radius: 18)
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .background(Palette.dark)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -143,44 +141,41 @@ struct PlanView: View {
     private func dayRow(_ day: Date) -> some View {
         let isToday = calendar.isDateInToday(day)
         let list = entries(on: day)
-        return HStack(alignment: .top, spacing: 12) {
+        let weekday = day.formatted(.dateTime.weekday(.short).locale(AppLanguage.locale))
+            .replacingOccurrences(of: ".", with: "")
+            .uppercased(with: AppLanguage.locale)
+        return HStack(alignment: .top, spacing: 8) {
             VStack(spacing: 2) {
-                Text(day.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale)).uppercased(with: AppLanguage.locale))
-                    .font(.caption.weight(.bold))
-                    .tracking(1)
-                    .foregroundStyle(Palette.muted)
+                Text(weekday)
+                    .font(Typo.label(15))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 Text(day.formatted(.dateTime.day().locale(AppLanguage.locale)))
-                    .font(.system(.title, design: .serif, weight: .semibold))
-                    .foregroundStyle(isToday ? Palette.onAccent : Palette.ink)
-                    .frame(width: 46, height: 46)
-                    .background(isToday ? Palette.tomato : Color.clear, in: Circle())
+                    .font(Typo.amount(15))
             }
-            .frame(width: 54)
-            .accessibilityElement(children: .combine)
+            .foregroundStyle(isToday ? Palette.onAccent : Palette.ink)
+            .frame(width: 56)
+            .frame(minHeight: 58)
+            .background(isToday ? Palette.accent : Palette.card)
+            .overlay(Rectangle().strokeBorder(isToday ? Palette.ink : Color.clear, lineWidth: Bon.border))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))
+                                + (isToday ? ", " + T("home.day.today") : ""))
             VStack(spacing: 8) {
                 ForEach(list) { entry in entryCard(entry) }
                 addButton(day: day, compact: !list.isEmpty)
             }
         }
-        .padding(.vertical, 10)
     }
 
     @ViewBuilder
     private func entryCard(_ entry: PlanEntry) -> some View {
         let recipe = entry.recipeID.flatMap { byID[$0] }
-        let card = HStack(spacing: 12) {
-            if let recipe {
-                RecipeImage(data: recipe.imageData, title: recipe.title, cornerRadius: 10)
-                    .frame(width: 46, height: 46)
-            } else {
-                Image(systemName: "note.text")
-                    .foregroundStyle(Palette.muted)
-                    .frame(width: 46, height: 46)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Kicker(entry.mealKind.title, color: Palette.tomato)
+        let card = HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Kicker(entry.mealKind.title, color: Palette.mute)
                 Text(recipe?.title ?? (entry.text.isEmpty ? T("plan.entry.missing") : entry.text))
-                    .font(.headline)
+                    .font(Typo.rowTitle(16))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -188,11 +183,14 @@ struct PlanView: View {
             Spacer(minLength: 0)
             if recipe != nil {
                 Text(T("plan.entry.servings", entry.servings))
-                    .font(.caption)
-                    .foregroundStyle(Palette.muted)
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.mute)
             }
         }
-        .heftCard(padding: 10, radius: 16)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+        .background(Palette.card)
         .contentShape(Rectangle())
         .contextMenu {
             Button {
@@ -222,38 +220,27 @@ struct PlanView: View {
         }
     }
 
+    /// Freier Tag: gestrichelter Kasten „+ Rezept einplanen“; an geplanten Tagen ein schmaler Zusatz-Knopf.
     private func addButton(day: Date, compact: Bool) -> some View {
         Button {
             Haptics.tap()
             addingDay = AddTarget(day: day)
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Image(systemName: "plus")
-                Text(T("plan.add"))
-                    .font(.headline)
+                    .font(.system(size: 16, weight: .bold))
+                Text(compact ? T("plan.add") : T("plan.add.long"))
+                    .font(Typo.button(compact ? 16 : 18))
                 Spacer(minLength: 4)
-                if !compact && isFirstFree(day) {
-                    Text(Prefs.meals.map(\.title).joined(separator: " · "))
-                        .font(.caption)
-                        .foregroundStyle(Palette.muted)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
             }
-            .foregroundStyle(compact ? Palette.muted : Palette.tomato)
+            .foregroundStyle(Palette.ink)
             .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: compact ? 36 : 52)
-            .dashedBox(radius: 14)
+            .frame(maxWidth: .infinity, minHeight: compact ? 44 : 58)
+            .dashedBox()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("plan.add.a11y", day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))))
-    }
-
-    private func isFirstFree(_ day: Date) -> Bool {
-        let today = calendar.startOfDay(for: .now)
-        let free = days.first { $0 >= today && entries(on: $0).isEmpty }
-        return free.map { calendar.isDate($0, inSameDayAs: day) } ?? false
     }
 
     private func remove(_ entry: PlanEntry) {
@@ -309,14 +296,14 @@ struct PlanAddSheet: View {
                         TextField(T("plan.add.free.placeholder"), text: $freeText)
                         Button(T("plan.add.free.go")) { addText() }
                             .disabled(freeText.trimmingCharacters(in: .whitespaces).isEmpty || saved)
-                            .foregroundStyle(Palette.tomato)
+                            .foregroundStyle(Palette.accent)
                     }
                 }
                 .listRowBackground(Palette.card)
                 Section(T("plan.add.recipes")) {
                     if results.isEmpty {
                         Text(recipes.isEmpty ? T("plan.add.norecipes") : T("books.search.none"))
-                            .foregroundStyle(Palette.muted)
+                            .foregroundStyle(Palette.mute)
                     }
                     ForEach(results) { recipe in
                         Button {
@@ -332,7 +319,7 @@ struct PlanAddSheet: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .paperBackground()
+            .steelBackground()
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: T("books.search"))
             .navigationTitle(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale)))
             .navigationBarTitleDisplayMode(.inline)
@@ -343,7 +330,7 @@ struct PlanAddSheet: View {
             }
             .onAppear(perform: chooseMeal)
         }
-        .tint(Palette.tomato)
+        .tint(Palette.accent)
     }
 
     /// Erste noch freie Mahlzeit dieses Tages vorschlagen (sonst Abend).

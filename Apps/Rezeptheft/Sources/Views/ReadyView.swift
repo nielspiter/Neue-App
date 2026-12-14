@@ -18,14 +18,14 @@ struct ReadyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Kicker(T("ready.kicker"), color: Palette.tomato)
+                    Kicker(T("ready.kicker"), color: Palette.ink)
                     Text(T("ready.title"))
-                        .font(.heft(.largeTitle))
+                        .font(Typo.screenTitle())
                         .foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(T("ready.sub"))
-                        .font(.body)
-                        .foregroundStyle(Palette.muted)
+                        .font(Typo.body())
+                        .foregroundStyle(Palette.mute)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 24)
@@ -34,20 +34,18 @@ struct ReadyView: View {
                     ForEach(steps.indices, id: \.self) { i in
                         let step = steps[i]
                         HStack(alignment: .top, spacing: 14) {
-                            ZStack {
-                                Circle().strokeBorder(Palette.tomato, lineWidth: 1.2)
-                                Text("\(i + 1)")
-                                    .font(.heft(.headline))
-                                    .foregroundStyle(Palette.tomato)
-                            }
-                            .frame(width: 34, height: 34)
+                            Text("\(i + 1)")
+                                .font(Typo.amount(18))
+                                .foregroundStyle(Palette.onAccent)
+                                .frame(width: 34, height: 34)
+                                .background(Palette.accent)
                             VStack(alignment: .leading, spacing: 3) {
                                 Label(step.1, systemImage: step.0)
-                                    .font(.headline)
+                                    .font(Typo.rowTitle())
                                     .foregroundStyle(Palette.ink)
                                 Text(step.2)
-                                    .font(.subheadline)
-                                    .foregroundStyle(Palette.muted)
+                                    .font(Typo.note())
+                                    .foregroundStyle(Palette.mute)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 0)
@@ -55,28 +53,28 @@ struct ReadyView: View {
                         .padding(.vertical, 12)
                         .accessibilityElement(children: .combine)
                         if i < steps.count - 1 {
-                            Divider().overlay(Palette.line)
+                            DashedRule()
                         }
                     }
                 }
-                .heftCard(padding: 16)
+                .bon(padding: 16)
 
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "square.and.arrow.up")
                         .font(.title3)
-                        .foregroundStyle(Palette.basil)
+                        .foregroundStyle(Palette.ink)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(T("ready.fast.title"))
-                            .font(.subheadline.weight(.bold))
+                            .font(Typo.bodyBold(16))
                         Text(T("ready.fast.text"))
-                            .font(.subheadline)
+                            .font(Typo.note())
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .foregroundStyle(Palette.basil)
+                    .foregroundStyle(Palette.ink)
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.basilSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .dashedBox()
                 .accessibilityElement(children: .combine)
             }
             .padding(.horizontal, 20)
@@ -94,8 +92,8 @@ struct ReadyView: View {
             .buttonStyle(FilledButtonStyle())
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
-            .background(Palette.paper)
+            .background(Palette.bg)
         }
-        .paperBackground()
+        .steelBackground()
     }
 }

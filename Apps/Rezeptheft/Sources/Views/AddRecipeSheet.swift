@@ -5,7 +5,8 @@ import VisionKit
 import UIKit
 import PhotoCore
 
-/// Plus-Blatt „Rezept speichern“ (Entwurf Speichern-A1): fünf Wege, danach Prüfen und Speichern.
+/// Plus-Blatt „Neues Rezept holen“ (Bonschiene): erkannter Link groß oben, zwei Felder (Foto, Text), von Hand schreiben,
+/// Lochstreifen mit den freien Importen; danach Prüfen und Speichern.
 /// Gratis: 5 gelungene Importe pro Woche, von Hand schreiben immer. Foto und Bildschirmfoto nur mit Plus.
 struct AddRecipeSheet: View {
     @Environment(CoreServices.self) private var core
@@ -17,6 +18,7 @@ struct AddRecipeSheet: View {
     @State private var showPicker = false
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var clipboardHasLink = false
+    @State private var showPhotoChoice = false
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
@@ -31,12 +33,12 @@ struct AddRecipeSheet: View {
                                      onCancel: cancelDraft, onSave: save)
                 }
             }
-            .paperBackground()
+            .steelBackground()
             .overlay {
                 if flow.busy && flow.screen != .review { busyOverlay }
             }
         }
-        .tint(Palette.tomato)
+        .tint(Palette.accent)
         .interactiveDismissDisabled(flow.busy)
         .presentationDragIndicator(.visible)
         .fullScreenCover(isPresented: $showScanner) {
@@ -63,135 +65,199 @@ struct AddRecipeSheet: View {
 
     private var chooseScreen: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("add.title"))
-                            .font(.heft(.largeTitle))
-                            .foregroundStyle(Palette.ink)
-                        Text(T("add.sub"))
-                            .font(.body)
-                            .foregroundStyle(Palette.muted)
-                    }
-                    Spacer()
-                    RoundIconButton(symbol: "xmark", label: T("common.close")) { nav.showAdd = false }
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .center, spacing: 12) {
+                    Text(T("add.sheet.title"))
+                        .font(Typo.screenTitle(26))
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    SquareIconButton(symbol: "xmark", label: T("common.close")) { nav.showAdd = false }
                 }
                 .padding(.top, 20)
+                .padding(.bottom, 4)
 
                 if let error = flow.error { errorBanner(error) }
 
-                VStack(spacing: 0) {
-                    wayRow(symbol: "link", title: T("add.link"),
-                           detail: clipboardHasLink ? T("add.link.ready") : T("add.link.sub"), plus: false) {
-                        startImport(.link)
+                linkBlock
+
+                HStack(alignment: .top, spacing: 10) {
+                    wayField(symbol: "camera", stamp: core.purchases.hasAccess ? nil : T("common.plus"),
+                             title: T("add.way.photo")) {
+                        if core.purchases.hasAccess {
+                            showPhotoChoice = true
+                        } else {
+                            nav.presentPaywall(core)
+                        }
                     }
-                    divider
-                    wayRow(symbol: "doc.plaintext", title: T("add.text"), detail: T("add.text.sub"), plus: false) {
+                    wayField(symbol: "text.alignleft", stamp: T("add.way.import"), title: T("add.way.text")) {
                         startImport(.text)
                     }
-                    divider
-                    wayRow(symbol: "camera", title: T("add.photo"), detail: T("add.photo.sub"), plus: !core.purchases.hasAccess) {
-                        startPhoto()
-                    }
-                    divider
-                    wayRow(symbol: "iphone", title: T("add.screenshot"), detail: T("add.screenshot.sub"), plus: !core.purchases.hasAccess) {
-                        startScreenshot()
-                    }
-                    divider
-                    wayRow(symbol: "pencil", title: T("add.manual"), detail: T("add.manual.sub"), plus: false) {
-                        startManual()
-                    }
                 }
-                .heftCard(padding: 0, radius: 18)
+                .fixedSize(horizontal: false, vertical: true)
 
-                if !core.purchases.hasAccess {
-                    Text(T("add.remaining", ImportAllowance.remaining(), ImportAllowance.freePerWeek))
-                        .font(.footnote)
-                        .foregroundStyle(Palette.muted)
+                Button {
+                    guard !flow.busy else { return }
+                    Haptics.tap()
+                    startManual()
+                } label: {
+                    Text(T("add.way.manual"))
+                        .font(Typo.button(18))
+                        .underline()
+                        .foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .disabled(flow.busy)
 
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.title3)
-                    Text(T("add.fast"))
-                        .font(.subheadline)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(Palette.basil)
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.basilSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .accessibilityElement(children: .combine)
+                punchStrip
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .confirmationDialog(T("add.way.photo"), isPresented: $showPhotoChoice, titleVisibility: .visible) {
+            // Kurz warten, bis die Auswahl geschlossen ist, sonst öffnet iOS das nächste Fenster nicht.
+            Button(T("add.photo")) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startPhoto() }
+            }
+            Button(T("add.screenshot")) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startScreenshot() }
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
     }
 
-    private var divider: some View {
-        Rectangle().fill(Palette.line).frame(height: 1).padding(.leading, 76)
+    /// Erkannter Link groß oben (ohne ihn vorab zu lesen); ohne Link „Link einfügen“ an derselben Stelle.
+    private var linkBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if clipboardHasLink {
+                HStack(alignment: .center, spacing: 10) {
+                    Stamp(T("add.link.found"))
+                    Text(T("add.link.clipboard"))
+                        .font(Typo.note())
+                        .foregroundStyle(Palette.mute)
+                        .lineLimit(2)
+                }
+                Text(T("add.link.ready"))
+                    .font(Typo.rowTitle(20))
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(T("add.link"))
+                    .font(Typo.rowTitle(20))
+                    .foregroundStyle(Palette.ink)
+                Text(T("add.link.sub"))
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button {
+                guard !flow.busy else { return }
+                Haptics.tap()
+                startImport(.link)
+            } label: {
+                HStack(spacing: 8) {
+                    Text(clipboardHasLink ? T("add.link.fetch") : T("add.link"))
+                    Image(systemName: "chevron.right").font(.system(size: 16, weight: .bold))
+                }
+            }
+            .buttonStyle(FilledButtonStyle(height: 62))
+            .disabled(flow.busy)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.bg)
+        .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.border))
     }
 
-    private func wayRow(symbol: String, title: String, detail: String, plus: Bool, action: @escaping () -> Void) -> some View {
+    /// Breites Feld mit Symbol oben links, Etikett oben rechts und Text unten.
+    private func wayField(symbol: String, stamp: String?, title: String, action: @escaping () -> Void) -> some View {
         Button {
             guard !flow.busy else { return }
             Haptics.tap()
             action()
         } label: {
-            HStack(spacing: 14) {
-                Image(systemName: symbol)
-                    .font(.system(size: 19, weight: .medium))
-                    .foregroundStyle(Palette.tomato)
-                    .frame(width: 44, height: 44)
-                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.line, lineWidth: 1))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title)
-                        .font(.headline)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top) {
+                    Image(systemName: symbol)
+                        .font(.system(size: 24, weight: .semibold))
                         .foregroundStyle(Palette.ink)
-                    HStack(spacing: 8) {
-                        Text(detail)
-                            .font(.subheadline)
-                            .foregroundStyle(Palette.muted)
-                            .lineLimit(2)
-                        if plus { PlusBadge() }
-                    }
+                    Spacer(minLength: 4)
+                    if let stamp { Stamp(stamp, color: Palette.ink) }
                 }
-                Spacer(minLength: 4)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Palette.muted)
+                Spacer(minLength: 8)
+                Text(title)
+                    .font(Typo.rowTitle(19))
+                    .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 150, maxHeight: .infinity, alignment: .topLeading)
+            .background(Palette.card)
+            .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.border))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(flow.busy)
     }
 
+    /// Lochstreifen: freie Importe dieser Woche und der Teilen-Tipp.
+    private var punchStrip: some View {
+        let free = ImportAllowance.freePerWeek
+        let remaining = ImportAllowance.remaining()
+        return VStack(alignment: .leading, spacing: 10) {
+            if !core.purchases.hasAccess {
+                HStack(spacing: 8) {
+                    ForEach(0..<free, id: \.self) { i in
+                        Rectangle()
+                            .fill(i < free - remaining ? Palette.ink : Color.clear)
+                            .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.border))
+                            .frame(width: 26, height: 26)
+                    }
+                    Text(T("add.free.count", remaining, free))
+                        .font(Typo.bodyBold(18))
+                        .foregroundStyle(Palette.ink)
+                        .padding(.leading, 6)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("add.remaining", remaining, free))
+            }
+            Text(T("add.fast"))
+                .font(Typo.note())
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .dashedBox()
+    }
+
     private func errorBanner(_ text: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "exclamationmark.triangle")
             Text(text)
-                .font(.subheadline)
+                .font(Typo.bodyBold(16))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .foregroundStyle(Palette.warn)
+        .foregroundStyle(Palette.onHi)
         .padding(14)
-        .background(Palette.warnSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Palette.hi)
         .accessibilityElement(children: .combine)
     }
 
     private var busyOverlay: some View {
         ZStack {
-            Palette.paper.opacity(0.85).ignoresSafeArea()
+            Palette.bg.opacity(0.9).ignoresSafeArea()
             VStack(spacing: 14) {
-                ProgressView().controlSize(.large).tint(Palette.tomato)
+                ProgressView().controlSize(.large).tint(Palette.accent)
                 Text(T("add.reading"))
-                    .font(.heft(.title3))
+                    .font(Typo.section())
                     .foregroundStyle(Palette.ink)
             }
         }
@@ -204,8 +270,8 @@ struct AddRecipeSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(T("add.link.help"))
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.muted)
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.mute)
                     .fixedSize(horizontal: false, vertical: true)
                 PasteButton(payloadType: String.self) { strings in
                     let text = strings.first ?? ""
@@ -213,15 +279,16 @@ struct AddRecipeSheet: View {
                         flow.linkText = Importer.firstURL(in: text)?.absoluteString ?? text
                     }
                 }
-                .buttonBorderShape(.capsule)
-                .tint(Palette.tomato)
+                .buttonBorderShape(.roundedRectangle(radius: 0))
+                .tint(Palette.accent)
                 TextField(T("add.link.placeholder"), text: $flow.linkText, axis: .vertical)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .focused($fieldFocused)
                     .lineLimit(1...4)
-                    .heftCard(padding: 14, radius: 14)
+                    .font(Typo.body())
+                    .bonField(padding: 14)
                 if let error = flow.error { errorBanner(error) }
                 Button {
                     Task { await importLink() }
@@ -243,13 +310,14 @@ struct AddRecipeSheet: View {
     private var textScreen: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(T("add.text.help"))
-                .font(.subheadline)
-                .foregroundStyle(Palette.muted)
+                .font(Typo.note())
+                .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
             TextEditor(text: $flow.pasteText)
                 .focused($fieldFocused)
                 .scrollContentBackground(.hidden)
-                .heftCard(padding: 8, radius: 14)
+                .font(Typo.body())
+                .bonField(padding: 8)
             if let error = flow.error { errorBanner(error) }
             Button {
                 importText()

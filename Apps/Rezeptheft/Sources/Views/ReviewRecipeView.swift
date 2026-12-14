@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Prüfen vor dem Speichern (Entwurf Pruefen-A1). Nichts geht still verloren: unsichere Zeilen sind gelb markiert.
+/// Prüfen vor dem Speichern (Bonschiene: Korrekturbon). Nichts geht still verloren: unsichere Zeilen stehen gestempelt oben.
 /// Wird auch zum Bearbeiten eines gespeicherten Rezepts benutzt (`isNew == false`).
 struct ReviewRecipeView: View {
     @Binding var draft: RecipeDraft
@@ -16,35 +16,54 @@ struct ReviewRecipeView: View {
     @State private var editIngredients = false
     @State private var editSteps = false
     @State private var pickBooks = false
+    /// Unsichere Zeilen, die der Nutzer mit „So lassen“ bestätigt hat (nur für diese Ansicht).
+    @State private var kept: Set<String> = []
+    @State private var showAllLines = false
 
     private var parsed: [IngredientLine] { draft.parsedIngredients }
     private var sureCount: Int { parsed.filter(\.confident).count }
     private var unsure: [IngredientLine] { parsed.filter { !$0.confident } }
     private var canSave: Bool { !draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSaving }
 
-    private var bookNames: String {
-        let names = cookbooks.filter { books.contains($0.id) }.map(\.name)
-        return names.isEmpty ? T("review.book.none") : names.joined(separator: ", ")
+    /// Unsichere Zeilen mit ihrer Stelle in `draft.ingredients` (ohne die mit „So lassen“ bestätigten).
+    private var openUnsure: [UnsureItem] {
+        parsed.enumerated()
+            .filter { !$0.element.confident && !kept.contains($0.element.raw) }
+            .map { UnsureItem(index: $0.offset, line: $0.element) }
     }
+
+    struct UnsureItem: Identifiable {
+        let index: Int
+        let line: IngredientLine
+        var id: Int { index }
+    }
+
+    /// Erste Zeilen der Tabelle; der Rest klappt auf.
+    private static let collapsedLines = 6
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                if isNew && draft.origin != "manual" && !parsed.isEmpty { status }
-                header
-                pills
-                ingredientsSection
-                if !unsure.isEmpty { unsureBanner }
+            VStack(alignment: .leading, spacing: 14) {
+                receipt
                 stepsSection
-                bookRow
-                Button(T("common.save")) { onSave() }
-                    .buttonStyle(FilledButtonStyle())
-                    .disabled(!canSave)
+                bookSection
             }
             .padding(16)
         }
         .scrollDismissesKeyboard(.interactively)
-        .paperBackground()
+        .steelBackground()
+        .safeAreaInset(edge: .bottom) {
+            Button {
+                onSave()
+            } label: {
+                Text(T("common.save"))
+            }
+            .buttonStyle(FilledButtonStyle(height: 60))
+            .disabled(!canSave)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(Palette.bg)
+        }
         .navigationTitle(isNew ? T("review.title") : T("review.edit"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -69,220 +88,278 @@ struct ReviewRecipeView: View {
         }
     }
 
-    private var status: some View {
-        HStack(spacing: 6) {
-            Image(systemName: unsure.isEmpty ? "checkmark.circle" : "exclamationmark.circle")
-                .foregroundStyle(unsure.isEmpty ? Palette.basil : Palette.warn)
-            Text(T("review.read"))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(unsure.isEmpty ? Palette.basil : Palette.warn)
-            Text("· " + T("review.sure", sureCount, parsed.count))
-                .font(.subheadline)
-                .foregroundStyle(Palette.muted)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var header: some View {
-        HStack(alignment: .center, spacing: 14) {
-            RecipeImage(data: draft.imageData, title: draft.title, cornerRadius: 14)
-                .frame(width: 72, height: 72)
-            VStack(alignment: .leading, spacing: 4) {
-                TextField(T("review.title.placeholder"), text: $draft.title, axis: .vertical)
-                    .font(.heft(.title))
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1...3)
-                if let source = draft.sourceName ?? draft.sourceURL {
-                    Label(source, systemImage: "link")
-                        .font(.subheadline)
-                        .foregroundStyle(Palette.muted)
-                        .lineLimit(1)
+    /// Korrekturbon: Titel, Angaben, oben das Unsichere gestempelt, darunter die Zutaten-Tabelle.
+    private var receipt: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if isNew && draft.origin != "manual" && !parsed.isEmpty {
+                HStack {
+                    Spacer()
+                    Text(T("review.sure.short", sureCount, parsed.count))
+                        .font(Typo.bodyBold(17))
+                        .foregroundStyle(Palette.ink)
+                        .accessibilityLabel(T("review.sure", sureCount, parsed.count))
                 }
             }
+            TextField(T("review.title.placeholder"), text: $draft.title, axis: .vertical)
+                .font(Typo.dishTitle())
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1...4)
+            if let source = draft.sourceName ?? draft.sourceURL {
+                Text(source)
+                    .font(Typo.amount(14))
+                    .foregroundStyle(Palette.mute)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            pills
+            ForEach(openUnsure) { item in
+                unsureField(index: item.index, line: item.line)
+            }
+            ingredientsTable
         }
+        .bon(padding: 16, torn: true)
     }
 
-    private var pills: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 10) {
-                Button {
-                    if draft.servings > 1 { draft.servings -= 1; Haptics.tick() }
-                } label: {
-                    Image(systemName: "minus")
-                }
-                .accessibilityLabel(T("detail.servings.less"))
-                Label(T("common.servings", draft.servings), systemImage: "person.2")
-                    .font(.subheadline.weight(.medium))
-                    .monospacedDigit()
-                Button {
-                    if draft.servings < 50 { draft.servings += 1; Haptics.tick() }
-                } label: {
-                    Image(systemName: "plus")
-                }
-                .accessibilityLabel(T("detail.servings.more"))
-            }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 40)
-            .overlay(Capsule().strokeBorder(Palette.line, lineWidth: 1))
-
-            HStack(spacing: 10) {
-                Button {
-                    if let m = draft.minutes { draft.minutes = m > 5 ? m - 5 : nil; Haptics.tick() }
-                } label: {
-                    Image(systemName: "minus")
-                }
-                .accessibilityLabel(T("review.minutes.less"))
-                Label(draft.minutes.map { T("common.minutes", $0) } ?? T("review.minutes.none"), systemImage: "clock")
-                    .font(.subheadline.weight(.medium))
-                    .monospacedDigit()
-                Button {
-                    draft.minutes = min(600, (draft.minutes ?? 0) + 5)
-                    Haptics.tick()
-                } label: {
-                    Image(systemName: "plus")
-                }
-                .accessibilityLabel(T("review.minutes.more"))
-            }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 40)
-            .overlay(Capsule().strokeBorder(Palette.line, lineWidth: 1))
-        }
-        .foregroundStyle(Palette.ink)
-        .buttonStyle(.borderless)
-    }
-
-    private var ingredientsSection: some View {
+    /// Feld „Nicht sicher gelesen“ mit drei Antworten: so lassen, Menge eintragen, löschen.
+    private func unsureField(index: Int, line: IngredientLine) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionTitle(T("detail.ingredients")) {
-                Button(T("common.edit")) { editIngredients = true }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Palette.tomato)
-            }
-            Text(T("review.columns"))
-                .font(.footnote)
-                .foregroundStyle(Palette.muted)
-            VStack(spacing: 0) {
-                if parsed.isEmpty {
-                    Button {
-                        editIngredients = true
-                    } label: {
-                        Label(T("review.ingredients.add"), systemImage: "plus")
-                            .foregroundStyle(Palette.tomato)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 12)
-                    }
-                    .buttonStyle(.plain)
+            Stamp(T("review.unsure.stamp"), color: Palette.onHi)
+            Text(verbatim: "„" + line.raw + "“")
+                .font(Typo.section(18))
+                .foregroundStyle(Palette.onHi)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                unsureButton(T("review.keep")) {
+                    Haptics.tick()
+                    kept.insert(line.raw)
                 }
-                ForEach(Array(parsed.enumerated()), id: \.offset) { index, line in
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(IngredientFormat.amount(line).isEmpty ? "–" : IngredientFormat.amount(line))
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(IngredientFormat.amount(line).isEmpty ? Palette.line : Palette.ink)
-                            .monospacedDigit()
-                            .frame(width: 76, alignment: .trailing)
-                        Text(line.confident ? line.name : line.raw)
-                            .font(.body)
-                            .foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        if !line.confident {
-                            Button(T("review.check")) { editIngredients = true }
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(Palette.warn)
-                                .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.vertical, 9)
-                    .padding(.horizontal, 6)
-                    .background(line.confident ? Color.clear : Palette.warnSoft, in: RoundedRectangle(cornerRadius: 8))
-                    .accessibilityElement(children: .combine)
-                    if index < parsed.count - 1 {
-                        Rectangle().fill(Palette.line).frame(height: 1)
+                unsureButton(T("review.amount.add")) {
+                    editIngredients = true
+                }
+                unsureButton(T("common.delete")) {
+                    Haptics.tick()
+                    if index >= 0 && index < draft.ingredients.count {
+                        draft.ingredients.remove(at: index)
                     }
                 }
             }
-            .heftCard(padding: 12, radius: 16)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.hi)
+    }
+
+    private func unsureButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(Typo.button(15))
+                .foregroundStyle(Palette.onHi)
+                .multilineTextAlignment(.center)
+                .lineLimit(3)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 4)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .overlay(Rectangle().strokeBorder(Palette.onHi, lineWidth: Bon.border))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Portionen und Minuten mit eckigen Knöpfen.
+    private var pills: some View {
+        HStack(spacing: 8) {
+            stepper(value: T("common.servings", draft.servings),
+                    less: T("detail.servings.less"), more: T("detail.servings.more"),
+                    onLess: { if draft.servings > 1 { draft.servings -= 1; Haptics.tick() } },
+                    onMore: { if draft.servings < 50 { draft.servings += 1; Haptics.tick() } })
+            stepper(value: draft.minutes.map { T("common.minutes", $0) } ?? T("review.minutes.none"),
+                    less: T("review.minutes.less"), more: T("review.minutes.more"),
+                    onLess: { if let m = draft.minutes { draft.minutes = m > 5 ? m - 5 : nil; Haptics.tick() } },
+                    onMore: { draft.minutes = min(600, (draft.minutes ?? 0) + 5); Haptics.tick() })
         }
     }
 
-    private var unsureBanner: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Image(systemName: "exclamationmark.triangle")
-                .font(.title3)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("review.unsure.title"))
-                    .font(.subheadline.weight(.bold))
-                Text(unsure.count == 1
-                     ? "„\(unsure[0].raw)“"
-                     : T("review.unsure.many", unsure.count))
-                    .font(.subheadline)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 4)
-            Button(T("review.check")) { editIngredients = true }
-                .buttonStyle(OutlineButtonStyle(tint: Palette.warn))
+    private func stepper(value: String, less: String, more: String,
+                         onLess: @escaping () -> Void, onMore: @escaping () -> Void) -> some View {
+        HStack(spacing: 0) {
+            SquareIconButton(symbol: "minus", label: less, size: 44, action: onLess)
+            Text(value)
+                .font(Typo.amount(14))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 4)
+            SquareIconButton(symbol: "plus", label: more, size: 44, action: onMore)
         }
-        .foregroundStyle(Palette.warn)
-        .padding(14)
-        .background(Palette.warnSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Palette.warn.opacity(0.3), lineWidth: 1))
+        .frame(maxWidth: .infinity)
     }
+
+    private var ingredientsTable: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center) {
+                Kicker(T("detail.ingredients"))
+                Spacer(minLength: 4)
+                Button {
+                    editIngredients = true
+                } label: {
+                    Text(T("common.edit"))
+                        .font(Typo.button(16))
+                        .foregroundStyle(Palette.accent)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            if parsed.isEmpty {
+                DashedRule()
+                Button {
+                    editIngredients = true
+                } label: {
+                    Label(T("review.ingredients.add"), systemImage: "plus")
+                        .font(Typo.button(17))
+                        .foregroundStyle(Palette.accent)
+                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            ForEach(Array(visibleLines.enumerated()), id: \.offset) { _, line in
+                DashedRule()
+                HStack(alignment: .firstTextBaseline, spacing: 14) {
+                    Text(IngredientFormat.amount(line).isEmpty ? "–" : IngredientFormat.amount(line))
+                        .font(Typo.amount(16))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(width: 76, alignment: .trailing)
+                    Text(line.confident ? line.name : line.raw)
+                        .font(Typo.body())
+                        .foregroundStyle(line.confident ? Palette.ink : Palette.onHi)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 10)
+                .accessibilityElement(children: .combine)
+            }
+            if hiddenCount > 0 {
+                DashedRule()
+                Button {
+                    showAllLines = true
+                } label: {
+                    Text(T("review.more", hiddenCount, draft.steps.count))
+                        .font(Typo.note())
+                        .foregroundStyle(Palette.mute)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    /// Zeilen der Tabelle: zuerst nur die ersten sechs, wenn der Rest sicher gelesen ist.
+    private var visibleLines: [IngredientLine] {
+        let rest = parsed.dropFirst(Self.collapsedLines)
+        if showAllLines || rest.isEmpty || rest.contains(where: { !$0.confident }) { return parsed }
+        return Array(parsed.prefix(Self.collapsedLines))
+    }
+
+    private var hiddenCount: Int { parsed.count - visibleLines.count }
 
     private var stepsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionTitle(T("detail.steps")) {
-                Button(T("common.edit")) { editSteps = true }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Palette.tomato)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                if draft.steps.isEmpty {
-                    Button {
-                        editSteps = true
-                    } label: {
-                        Label(T("review.steps.add"), systemImage: "plus")
-                            .foregroundStyle(Palette.tomato)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .buttonStyle(.plain)
+            HStack(alignment: .center) {
+                Text(T("detail.steps.head", draft.steps.count))
+                    .font(Typo.section(17))
+                    .foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 4)
+                Button {
+                    editSteps = true
+                } label: {
+                    Text(T("common.edit"))
+                        .font(Typo.button(16))
+                        .foregroundStyle(Palette.accent)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
-                ForEach(Array(draft.steps.enumerated()), id: \.offset) { index, step in
-                    HStack(alignment: .top, spacing: 10) {
-                        Text("\(index + 1)")
-                            .font(.footnote.weight(.bold))
-                            .foregroundStyle(Palette.tomato)
-                            .frame(width: 24, height: 24)
-                            .overlay(Circle().strokeBorder(Palette.tomato.opacity(0.6), lineWidth: 1))
-                        Text(step)
-                            .font(.subheadline)
-                            .foregroundStyle(Palette.ink)
-                            .lineLimit(4)
-                    }
+                .buttonStyle(.plain)
+            }
+            if draft.steps.isEmpty {
+                Button {
+                    editSteps = true
+                } label: {
+                    Label(T("review.steps.add"), systemImage: "plus")
+                        .font(Typo.button(17))
+                        .foregroundStyle(Palette.accent)
+                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            ForEach(Array(draft.steps.enumerated()), id: \.offset) { index, step in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text("\(index + 1)")
+                        .font(Typo.amount(17))
+                        .foregroundStyle(Palette.accent)
+                        .frame(minWidth: 24, alignment: .leading)
+                    Text(step)
+                        .font(Typo.body(16))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(4)
                 }
             }
-            .heftCard(padding: 14, radius: 16)
         }
+        .bon(padding: 16)
     }
 
-    private var bookRow: some View {
-        Button {
-            pickBooks = true
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "book.closed")
-                    .foregroundStyle(Palette.ink)
-                Text(T("review.book"))
-                    .foregroundStyle(Palette.muted)
-                Spacer(minLength: 8)
-                Text(bookNames)
-                    .font(.headline)
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Palette.muted)
+    /// Kochbücher als Etiketten zum Antippen (gewählt = gefüllt), „+ Neu“ öffnet die Auswahl.
+    private var bookSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Kicker(T("review.book"), color: Palette.mute)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(cookbooks) { book in
+                        let on = books.contains(book.id)
+                        Button {
+                            Haptics.tick()
+                            if on { books.remove(book.id) } else { books.insert(book.id) }
+                        } label: {
+                            Text(book.name.uppercased(with: AppLanguage.locale))
+                                .font(Typo.label(14))
+                                .tracking(Typo.labelTracking)
+                                .lineLimit(1)
+                                .foregroundStyle(on ? Palette.card : Palette.ink)
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: 44)
+                                .background(on ? Palette.ink : Palette.card)
+                                .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.stamp))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                    Button {
+                        pickBooks = true
+                    } label: {
+                        Text("+ " + T("books.newShort").uppercased(with: AppLanguage.locale))
+                            .font(Typo.label(14))
+                            .tracking(Typo.labelTracking)
+                            .lineLimit(1)
+                            .foregroundStyle(Palette.ink)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 44)
+                            .background(Palette.card)
+                            .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.stamp))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("books.picker.title"))
+                }
+                .padding(.vertical, 1)
             }
-            .heftCard(padding: 16, radius: 16)
         }
-        .buttonStyle(.plain)
     }
 }
