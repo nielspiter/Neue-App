@@ -47,3 +47,8 @@ Alle Dateien angelegt (kein Mac/Swift in der Umgebung; Code von Hand gegen die K
 3. Ab iOS 26 `SpeechAnalyzer` statt `SFSpeechRecognizer` (bessere lange Aufnahmen).
 4. Videos auswerten lassen (Reiter-Namen, Bezahlseite des Leitbilds), Preise nach Handbuch Teil E.
 5. Frage für später: Aufnahmen aus der iCloud-Sicherung des iPhones ausnehmen? (Zurzeit nicht ausgenommen; Wortlaut selbst überträgt nichts.)
+
+## Projektseite (koordination/PROJEKTSEITEN.md)
+- Von Konto 2 aus nicht erreichbar (ArtifactData: „no such artifact … or no access“, 14.12. ~03:45 UTC). Die Seite liegt in
+  Konto 1. Stand wird deshalb über koordination/meldungen/an-steuerung.md gemeldet; die Steuerung trägt ihn ein oder teilt
+  die Seite mit Konto 2.
