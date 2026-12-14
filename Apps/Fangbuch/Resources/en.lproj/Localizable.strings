@@ -6,10 +6,8 @@
 "unit.cm" = "%@ cm";
 "unit.kg" = "%@ kg";
 "unit.g" = "%@ g";
-"tab.water" = "At the water";
 "tab.log" = "Logbook";
 "tab.records" = "Records";
-"tab.profile" = "Profile";
 "q.welcome.title" = "Your fishing logbook";
 "q.welcome.sub" = "Photograph your catch, the app does the rest.";
 "q.welcome.b3" = "Logbook, records and fishing spots stay on your iPhone. The photo is sent for the check, not stored by us and not used for training; the AI service may keep requests briefly.";
@@ -369,3 +367,22 @@
 "detail.measure.confirm" = "Measured yourself?";
 "detail.measure.confirm.yes" = "Yes, measured %@ myself";
 "detail.measure.confirm.body" = "The length then counts as measured for the verdict and records.";
+
+/* Leitbild-Menü (14.12.2026) */
+"tab.today" = "Today";
+"tab.waters" = "Waters";
+"tab.bite" = "Bite times";
+"tab.me" = "Me";
+"tab.catch" = "Catch";
+"waters.empty.title" = "No waters yet";
+"waters.empty.body" = "Enter the name of the water when you log a catch. You will then see your catches, species and best bait for each water here.";
+"waters.footer" = "Only the names you entered. Fangbuch never asks for your location.";
+"waters.today" = "today";
+"waters.row.detail" = "%lld catches · %lld species";
+"waters.row.bait" = "Best bait: %@";
+"bite.empty.title" = "No catches yet";
+"bite.empty.body" = "Fangbuch works out bite times only from your own catches. After a few catches you will see here when they bite for you.";
+"me.section.book" = "Your logbook";
+"me.log" = "Logbook";
+"me.records" = "Records and stats";
+"me.book.footer" = "Fangbuch saves catches, photos and records only on this iPhone.";

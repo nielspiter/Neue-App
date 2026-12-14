@@ -34,7 +34,7 @@ struct WaterView: View {
                 .padding(.bottom, 24)
             }
             .screenBackground()
-            .navigationTitle(T("tab.water"))
+            .navigationTitle(T("tab.today"))
             .sheet(isPresented: $showManual) { ManualEntryView() }
         }
     }

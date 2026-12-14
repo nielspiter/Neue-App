@@ -10,6 +10,8 @@ struct LogView: View {
     @State private var speciesFilter: String?
     @State private var showManual = false
     let onScan: () -> Void
+    /// `true`: im Bereich „Ich“ geöffnet (dort gibt es schon einen Navigationsstapel).
+    var embedded = false
 
     private var filtered: [Catch] {
         guard let speciesFilter else { return catches }
@@ -30,7 +32,14 @@ struct LogView: View {
     private var year: Int { Calendar.current.component(.year, from: .now) }
 
     var body: some View {
-        NavigationStack {
+        if embedded {
+            content
+        } else {
+            NavigationStack { content }
+        }
+    }
+
+    private var content: some View {
             Group {
                 if catches.isEmpty {
                     EmptyStateView(systemImage: "book.closed", title: T("log.empty.title"), message: T("log.empty.body"),
@@ -55,7 +64,6 @@ struct LogView: View {
                     }
                 }
             }
-        }
     }
 
     private var list: some View {

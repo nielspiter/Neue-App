@@ -2,17 +2,37 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil: Bundesland, Zielfische, Schonzeit-Erinnerungen und Lieblingsköder, dazu die gemeinsamen Einstellungen.
+/// Reiter „Ich“ (eigener Bereich wie im Leitbild): oben Fangbuch und Rekorde, darunter Bundesland, Zielfische,
+/// Schonzeit-Erinnerungen, Lieblingsköder und die gemeinsamen Einstellungen.
 struct ProfileScreen: View {
+    enum MeLink: Hashable { case log, records }
+
     @Environment(\.modelContext) private var context
+    @Query private var catches: [Catch]
+    @State private var path: [MeLink] = []
     @Environment(BadgeStore.self) private var badges
     @AppStorage(SeasonReminders.enabledKey) private var remindersOn = false
     @State private var profile = AnglerProfile(answers: OnboardingStore.load())
     @State private var remindersDenied = false
+    let onScan: () -> Void
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             CoreSettingsView(onDeleteAllData: deleteAll) {
+                Section {
+                    NavigationLink(value: MeLink.log) {
+                        Label(T("me.log"), systemImage: "book.closed")
+                    }
+                    .badge(catches.count)
+                    NavigationLink(value: MeLink.records) {
+                        Label(T("me.records"), systemImage: "trophy")
+                    }
+                    .badge(CatchInsights.records(catches).count)
+                } header: {
+                    Text(T("me.section.book"))
+                } footer: {
+                    Text(T("me.book.footer"))
+                }
                 Section {
                     Picker(T("profile.region"), selection: $profile.region) {
                         ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
@@ -47,7 +67,16 @@ struct ProfileScreen: View {
                     Text(T("profile.baits.footer"))
                 }
             }
-            .navigationTitle(T("tab.profile"))
+            .navigationTitle(T("tab.me"))
+            .onAppear {
+                if let link = ScreenshotSupport.startLink, path.isEmpty { path = [link] }
+            }
+            .navigationDestination(for: MeLink.self) { link in
+                switch link {
+                case .log: LogView(onScan: onScan, embedded: true)
+                case .records: RecordsView(onScan: onScan, embedded: true)
+                }
+            }
             .onChange(of: profile) { _, new in
                 var answers = OnboardingStore.load()
                 new.apply(to: &answers)

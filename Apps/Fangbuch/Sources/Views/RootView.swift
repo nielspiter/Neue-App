@@ -6,37 +6,37 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
-    @State private var tab = "water"
+    @State private var tab = "today"
     @State private var showScan = false
     @State private var shotCatch: Catch?
     @State private var shotCalendar = false
     @State private var shotClub = false
 
     var body: some View {
+        // Menü wie im Leitbild (LEITBILD.md): Heute · Gewässer · [Fang] · Beißzeit · Ich, Mittelknopf aus der Kern-Leiste.
         TabShell(
             tabs: [
-                ShellTab(id: "water", title: T("tab.water"), systemImage: "water.waves") {
-                    WaterView(onScan: { showScan = true }, onShowLog: { tab = "log" })
+                ShellTab(id: "today", title: T("tab.today"), systemImage: "house") {
+                    WaterView(onScan: { showScan = true }, onShowLog: { tab = "me" })
                 },
-                ShellTab(id: "log", title: T("tab.log"), systemImage: "book.closed") {
-                    LogView(onScan: { showScan = true })
+                ShellTab(id: "waters", title: T("tab.waters"), systemImage: "water.waves") {
+                    WatersView(onScan: { showScan = true })
                 },
-                ShellTab(id: "records", title: T("tab.records"), systemImage: "trophy") {
-                    RecordsView(onScan: { showScan = true })
+                ShellTab(id: "bite", title: T("tab.bite"), systemImage: "clock") {
+                    BiteView(onScan: { showScan = true })
                 },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
-                    ProfileScreen()
+                ShellTab(id: "me", title: T("tab.me"), systemImage: "person.crop.circle") {
+                    ProfileScreen(onScan: { showScan = true })
                 }
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
-            // Schwebender Knopf nur im Fangbuch; „Am Wasser“ hat den Foto-Knopf in der Karte, Rekorde und Profil brauchen keinen.
-            hidesScanButtonOn: ["water", "records", "profile"],
+            scanTitle: T("tab.catch"),
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
         .onAppear {
-            if let start = ScreenshotSupport.startTab { tab = start }
+            if let start = ScreenshotSupport.startTab { tab = ScreenshotSupport.tabID(for: start) }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             switch ScreenshotSupport.shotOpen {
             case "calendar": shotCalendar = true
@@ -65,7 +65,7 @@ struct RootView: View {
                     image: scan.image, analysis: scan.output.cleaned, isDemo: scan.isDemo,
                     onRetake: scan.retake,
                     onDone: { saved in
-                        if saved { tab = "log" }
+                        if saved { tab = "today" }
                         scan.close()
                     }
                 )
@@ -84,6 +84,22 @@ struct RootView: View {
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    /// Alte Kennungen der Bildschirmfotos (`log`, `records`, `profile`) liegen seit dem Leitbild-Menü unter „Ich“.
+    static func tabID(for start: String) -> String {
+        switch start {
+        case "log", "records", "profile": return "me"
+        case "water": return "today"
+        default: return start
+        }
+    }
+    /// Fangbuch oder Rekorde im Bereich „Ich“ gleich geöffnet (aus `-startTab log|records`).
+    static var startLink: ProfileScreen.MeLink? {
+        switch startTab {
+        case "log": return .log
+        case "records": return .records
+        default: return nil
+        }
+    }
     /// `-shotOpen calendar|detail|club`: öffnet eine Ansicht für die Gegenprüfung.
     static var shotOpen: String? { UserDefaults.standard.string(forKey: "shotOpen") }
     /// `-shotFocus bite`: Rekorde bis zur Beißzeit-Auswertung scrollen.

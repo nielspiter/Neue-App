@@ -24,7 +24,7 @@ enum AppRecipe {
         backdrop: .grouped,
         headingWeight: .semibold,
         layout: LayoutVariants(
-            shell: .classic,
+            shell: .dock,
             onboardingProgress: .counter,
             onboardingOptions: .rows,
             onboardingCentered: true,

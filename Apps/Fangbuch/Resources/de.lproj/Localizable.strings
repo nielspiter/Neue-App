@@ -6,10 +6,8 @@
 "unit.cm" = "%@ cm";
 "unit.kg" = "%@ kg";
 "unit.g" = "%@ g";
-"tab.water" = "Am Wasser";
 "tab.log" = "Fangbuch";
 "tab.records" = "Rekorde";
-"tab.profile" = "Profil";
 "q.welcome.title" = "Dein Fangbuch";
 "q.welcome.sub" = "Fang aufs Foto, Rest erledigt Fangbuch.";
 "q.welcome.b3" = "Fangbuch, Rekorde und Fangstellen bleiben auf deinem iPhone. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten.";
@@ -369,3 +367,22 @@
 "detail.measure.confirm" = "Selbst gemessen?";
 "detail.measure.confirm.yes" = "Ja, %@ selbst gemessen";
 "detail.measure.confirm.body" = "Die Länge zählt dann als Messwert für Ampel und Rekorde.";
+
+/* Leitbild-Menü (14.12.2026) */
+"tab.today" = "Heute";
+"tab.waters" = "Gewässer";
+"tab.bite" = "Beißzeit";
+"tab.me" = "Ich";
+"tab.catch" = "Fang";
+"waters.empty.title" = "Noch keine Gewässer";
+"waters.empty.body" = "Trag beim Fang den Namen des Gewässers ein. Hier siehst du dann je Gewässer deine Fänge, Arten und den besten Köder.";
+"waters.footer" = "Nur die Namen, die du eingetragen hast. Fangbuch fragt nie nach deinem Standort.";
+"waters.today" = "heute";
+"waters.row.detail" = "%lld Fänge · %lld Arten";
+"waters.row.bait" = "Bester Köder: %@";
+"bite.empty.title" = "Noch keine Fänge";
+"bite.empty.body" = "Die Beißzeiten rechnet Fangbuch nur aus deinen eigenen Fängen. Nach ein paar Fängen siehst du hier, wann es bei dir beißt.";
+"me.section.book" = "Dein Fangbuch";
+"me.log" = "Fangbuch";
+"me.records" = "Rekorde und Statistik";
+"me.book.footer" = "Fänge, Fotos und Rekorde speichert Fangbuch nur auf diesem iPhone.";

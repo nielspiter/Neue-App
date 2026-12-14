@@ -290,6 +290,16 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(baits.first?.count, 3)
         XCTAssertEqual(CatchInsights.bestBait(for: FishSpecies.perch.title, in: catches), .softbait)
         XCTAssertEqual(CatchInsights.waters(catches).count, 2)
+        // Reiter „Gewässer“: gleiche Gruppen wie `waters` (Groß/Klein egal), zuletzt beangeltes zuerst.
+        let waterStats = CatchInsights.waterStats(catches)
+        XCTAssertEqual(waterStats.map(\.name), ["Ammersee", "Isar"])
+        XCTAssertEqual(waterStats.map(\.count), [2, 2])
+        XCTAssertEqual(waterStats.map(\.speciesCount), [1, 1])
+        XCTAssertEqual(waterStats.last?.bestBait, .softbait)
+        // Menü nach Leitbild: alte Kennungen der Bildschirmfotos landen im Bereich „Ich“.
+        XCTAssertEqual(ScreenshotSupport.tabID(for: "log"), "me")
+        XCTAssertEqual(ScreenshotSupport.tabID(for: "water"), "today")
+        XCTAssertEqual(ScreenshotSupport.tabID(for: "bite"), "bite")
         XCTAssertEqual(CatchInsights.fishingDays(catches), 3)
         XCTAssertEqual(CatchInsights.releaseShare(catches), 0.75, accuracy: 0.001)
         let year = Calendar.current.component(.year, from: .now)

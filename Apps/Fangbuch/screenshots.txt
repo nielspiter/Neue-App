@@ -4,6 +4,8 @@
 1-fragebogen-zielfische -shotStage 0 -shotQuestion 2
 2-plan -shotStage 1 -seedDemo YES
 3-am-wasser -shotStage 2 -seedDemo YES
+3-gewaesser -shotStage 2 -seedDemo YES -startTab waters
+3-beisszeit -shotStage 2 -seedDemo YES -startTab bite
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg
 5-fangbuch -shotStage 2 -seedDemo YES -startTab log
