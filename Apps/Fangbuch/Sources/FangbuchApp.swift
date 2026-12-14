@@ -7,7 +7,7 @@ struct FangbuchApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
-    @AppStorage(AppLanguage.key) private var language = ""
+    @AppStorage(FangLanguage.key) private var language = ""
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoCatch", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -28,7 +28,7 @@ struct FangbuchApp: App {
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.locale, AppLanguage.locale)
+            .environment(\.locale, FangLanguage.locale)
             .id(language)
             .onChange(of: language) { _, _ in
                 badges = BadgeStore(badges: AppRecipe.badges)
