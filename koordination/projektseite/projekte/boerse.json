@@ -5,11 +5,11 @@
   "zustaendig": "Konto 2",
   "leitbild": "TradingView (Branchenführer Umsatz/Bewertungen); Kernablauf-Leitbild getquin (Depot-Tracker DACH)",
   "kurz": "Depotlupe: eigenes Depot verstehen – Abrechnung fotografieren, Kosten, Freibetrag, Ausschüttungen klar erklärt. Keine Anlageberatung.",
-  "aktualisiert": "2026-12-14T22:05:00Z",
+  "aktualisiert": "2026-12-14",
   "von": "1 App-Programmierung › Börse (Teil 2, Konto 2)",
   "ampel": "gruen",
   "fortschritt": 45,
-  "stand": "Neuer Name: Belego (Claude und Astra haben unabhängig und ohne Herkunft der Vorschläge beide Belego auf Platz 1 gesetzt), in der App und auf den Hilfeseiten übernommen. Alle Entwürfe werden nach Ihrer Vorgabe leicht und modern neu gemacht; Astra liest die Übersetzungen gegen. Prüflauf wartet auf einen Mac-Rechner.",
+  "stand": "Grundstil Lagune eingebaut (hell, kein Papiergrund), Prüflauf läuft, Astra-Abstimmung angefragt",
   "stand_datum": "2026-12-14",
   "naechstes": "Neue leichte Entwürfe gemeinsam mit Astra bewerten und Platz 1 einbauen; Name festlegen und übernehmen; Prüflauf auswerten.",
   "niels_muss": "",
@@ -402,7 +402,8 @@
       "titel": "Varianten überarbeiten: leicht und modern, kein Beige (Auftrag 23:05) – Claude 4 Grundstile + Astra 3, Abstimmung, Platz 1 einbauen",
       "status": "in_arbeit",
       "datum": "2026-12-14",
-      "stunden": 6
+      "stunden": 6,
+      "ergebnis": "Runde 1: Claude blind → Grundstil Lagune (Petrol, Sora/Figtree), eingebaut in Stil.swift; Start als Satz; Prüfmaske mit Rechenprobe. Astra-Runde frage-prio-abstimmung-boerse-1 angefragt."
     }
   ],
   "meilensteine": [
@@ -457,7 +458,12 @@
       "text": "Annahme: Nische Depot-Begleiter für Einsteiger/Ältere DACH statt Chart-App (Apple 4.3)."
     }
   ],
-  "verlauf": [],
+  "verlauf": [
+    {
+      "datum": "2026-12-14",
+      "text": "Teil 4: Grundstil Lagune (leicht, modern) statt Papiergrund eingebaut; Start als Satz; neuer Prüflauf."
+    }
+  ],
   "ergebnisse": [
     {
       "titel": "Soll-Konzept Fassung 1",
