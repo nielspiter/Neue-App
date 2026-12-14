@@ -463,3 +463,10 @@ Inhaber: „Also, mach's anders. Sehe bei allen Apps sofort, dass man die in meh
   werden beim Wechsel neu gezeichnet (z. B. `.id(sprache)` an der Wurzel und `.environment(\.locale, …)` für Zahlen/Datum).
 - Der Kern braucht dasselbe für seine eigenen Texte (CoreSettingsView, Bezahlseite, Fragebogen …): zentrale Kern-Aufgabe (Auftrag 04:40), bis dahin zeigen
   Kern-Bildschirme die Sprache des iPhones (de oder en).
+
+## Nachtrag 14.12.2026 ca. 13:45 Wien: Verbotene Werkzeuge (lösen beim Inhaber ein Erlauben-Fenster aus, nicht abschaltbar)
+
+Belegt am 14.12. durch Bildschirmfotos des Inhabers: `send_message` („Claude erlauben, eine Nachricht an eine andere Sitzung zu senden? This connector call
+requires your approval“) und `ArtifactData` aus Projekt-Chats („… erlauben?“ mit der Seiten-Adresse). Beide sind ab sofort für ALLE Chats verboten.
+Ersatz: Aufträge nur als Datei (koordination/auftraege.md, koordination/start/<id>.md), neue oder angehaltene Chats nur per create_session mit Startauftrag;
+Projektseite nur über koordination/projektseite/ (die Steuerung überträgt). interrupt_session nur, wenn danach ein Nachfolger per create_session übernimmt.
