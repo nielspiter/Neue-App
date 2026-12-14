@@ -40,8 +40,9 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
 - App umgebaut auf Platz 1 „Briefmarke“: `Sources/Views/Brand.swift` (Typo, Zackenrand, ArrivalBand, PickupTicket, StationStrip, DeadlineRuler),
   `Palette` in `Recipe.swift`, Start/Abholen/Retouren/Menüleiste/Zeilen neu, Schriften `Resources/Fonts` (OFL, `UIAppFonts` in project.yml),
   neue Texte in 8 Sprachen. Prüflauf: Wegwerf-Zweig `claude/paket-lauf` (Commit 9c1a3594, `scripts/aktive_apps.txt` dort nur Paketlotse).
-- Offen danach: Sendung (Detail) und Hinzufügen im Runde-2-Aufbau (Etikett-Kasten, Stationen, Fahrplan-Tabelle; Stempel „Erkannt“),
-  Ich-Bildschirm, Einstieg; Bildschirmfotos neu.
+- Sendung (Detail) umgebaut (Etikett-Kasten, `RouteStations`, Fahrplan-Zeilen), Commit nach dem Prüflauf 9c1a3594 – noch nicht gebaut:
+  beim nächsten Prüflauf mit prüfen (Baum von claude/paket-leitbild auf claude/paket-lauf legen, dort `scripts/aktive_apps.txt` = Paketlotse lassen).
+- Offen danach: Hinzufügen (Stempel „Erkannt“), Ich-Bildschirm, Einstieg; Bildschirmfotos neu.
 
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
 | Meilenstein | Datum |
