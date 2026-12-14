@@ -1,12 +1,12 @@
 {
  "id": "schwangerschaft",
- "stand": "Mamora: neues Aussehen „Mutterpass“ ist gebaut und geprüft (Prüflauf grün). Astra hat es auf allen Bildschirmen auf Platz 1 gesetzt; Astras eigene Entwürfe sind verglichen, gute Ideen übernommen.",
+ "stand": "Testversion „Mamora“ mit neuem Aussehen, Namen und Symbol ist auf TestFlight. Vorsorge-Fahrplan gebaut, Prüflauf wartet. Astra prüft Name und Logo.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
  "fortschritt": 70,
  "naechstes": "Übrige Bildschirme im neuen Aussehen bauen, Astra-Urteil einarbeiten, neue Testversion",
  "niels_muss": [
-  "Nichts – das neue Aussehen gilt nach Ihrer Vorab-Zusage als freigegeben; Testversion folgt"
+  "Wenn Sie mögen: neue Testversion „Mamora“ in der TestFlight-App ansehen (nichts zu entscheiden)"
  ],
  "leitbild": "Pregnancy+ (Schwangerschaft+), dazu Nara",
  "leitbild_info": {
@@ -444,9 +444,9 @@
   },
   {
    "titel": "Testversion Mamora auf TestFlight",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Lauf 49390601843 wartet auf Mac-Rechner"
+   "ergebnis": "Hochgeladen (Lauf 49390601843): neues Aussehen, Name Mamora, neues Symbol"
   }
  ],
  "ergebnisse": [
