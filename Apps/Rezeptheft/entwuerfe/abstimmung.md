@@ -63,3 +63,13 @@ _offen (Antwort Astra)_
 ## Runde 3
 
 _offen_
+
+## Runde 3 – gemeinsame Blindwahl über alle Entwürfe (SOLL.md 18:35 Nr. 2), 14.12. ca. 22:40 Wien
+Je Bildschirm drei Entwürfe X/Y/Z (unser Platz 1 aus Runde 2, Astra-Entwurf a und b, Grundstil „Passzettel“), Schlüssel `r3-schluessel.json`.
+Einschränkung: Die Grundstile unterscheiden sich sichtbar, die Urheberschaft ist daher erahnbar.
+- Claude-Prüfer (unabhängig, ohne Vorwissen, `r3-claude-blind.md`): unser Entwurf gewinnt 6/8 (Start, Rezept, Kochmodus, Plan, Einkauf, Kochbücher);
+  Astra gewinnt Speichern (Astra 2-a „Der erkannte Link“) und Prüfen (Astra 3-b „Die offene Frage“). Grundstil: Bonschiene. Aussehen nicht mischen,
+  Inhalte übernehmen: eine große Frage mit „Weiter ohne Größenangabe“ + Original zitieren; „Zählt nur, wenn das Einlesen klappt“, „Kein Konto nötig“;
+  im Laden ein Gang pro Seite mit großen Haken; Mengen im Schritttext; Schrittleiste im Kochmodus. Zu beheben: Dichte/Größe für den Supermarkt,
+  Großbuchstaben-Etiketten in 8 Sprachen, Rot zugleich Handlung und Warnung.
+- Astra: ausstehend (`frage-design-rezepte-3`).
