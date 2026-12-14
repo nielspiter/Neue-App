@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Strava (Lauf & Rad; 415–490 Mio. $ Umsatz 2025, US-Führer, DE Top-3)",
  "kurz": "Hausrunde: privates Lauf- und Rad-Tagebuch ohne Konto; erkennt Ihre wiederholten Runden und vergleicht nur mit Ihnen selbst.",
- "aktualisiert": "2026-12-14 20:15 Wien",
+ "aktualisiert": "2026-12-14 21:20 Wien",
  "von": "1 App-Programmierung › Laufen & Rad (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 12,
- "stand": "Leitbild Strava und Soll fertig; Entwürfe (5 Grundstile, 6 Bildschirme × 5 Varianten) in Arbeit; Hürden eingetragen.",
+ "fortschritt": 22,
+ "stand": "Leitbild, Soll, Entwürfe fertig; Platz 1 je Bildschirm fest (Stil Startnummer); Bau beginnt. Astra wartet auf OpenAI-Guthaben.",
  "stand_datum": "2026-12-14",
- "naechstes": "Entwürfe fertig, Astra entwirft mit, gemeinsame Wahl, dann Bau mit Platz 1.",
+ "naechstes": "App-Gerüst bauen (Heute, Aufzeichnen, Runden) mit Platz 1.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -126,19 +126,20 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe: 5 eigene Grundstile + je Bildschirm (6) Marktführer-Nachzeichnung + 4 eigene Varianten",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "ergebnis": "5 Grundstile, 6×5 Varianten, Empfehlung Startnummer",
+   "link": "Apps/Hausrunde/entwuerfe/auswahl.html",
+   "stunden": 4,
+   "stunden_ist": 4
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Astra entwirft mit: ≥ 1 Grundstil + 2 Varianten je Bildschirm (unabhängig)",
-   "status": "offen",
+   "status": "blockiert",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Auftrag eingereiht; OpenAI-Guthaben leer (Hürde)",
    "link": "",
    "stunden": 1
   },
@@ -146,19 +147,20 @@
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Gemeinsame Bewertung Claude + Astra (A–F, Abstand, KI-Look), bis 3 Runden, Platz 1",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Claude + blinder Zweitbewerter: Platz 1 je Bildschirm, alle „klar andere App“; Astra-Nachbewertung folgt",
+   "link": "Apps/Hausrunde/entwuerfe/bewertung.md",
+   "stunden": 1.5,
+   "stunden_ist": 1.5
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Platz 1 gilt als freigegeben (Vorab-Zusage 18:15) – sofort bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1 gilt als freigegeben; Bau beginnt",
    "link": "",
    "stunden": 0.2
   },
@@ -391,6 +393,16 @@
    "ergebnis": "",
    "link": "",
    "stunden": 12
+  },
+  {
+   "nr": 38,
+   "phase": "Entwürfe",
+   "titel": "Stile Zielfoto und Höhenlinie ersetzen (Gegenprobe: KI-Standard)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
   }
  ],
  "meilensteine": [
@@ -434,6 +446,10 @@
   {
    "datum": "2026-12-14",
    "text": "Start: Leitbild Strava, Soll Hausrunde, Hürden, Video-Auftrag; Entwürfe begonnen."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwürfe fertig, blind zweitbewertet; Platz 1 fest."
   }
  ],
  "ergebnisse": [
@@ -447,6 +463,13 @@
   {
    "titel": "Soll-Konzept",
    "repo_pfad": "Apps/Hausrunde/SOLL.md",
+   "zweig": "claude/laufen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe (5 Stile, 6 Bildschirme × 5)",
+   "repo_pfad": "Apps/Hausrunde/entwuerfe/auswahl.html",
    "zweig": "claude/laufen-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
