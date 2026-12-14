@@ -386,3 +386,24 @@
 "me.log" = "Fangbuch";
 "me.records" = "Rekorde und Statistik";
 "me.book.footer" = "Fänge, Fotos und Rekorde speichert Fangbuch nur auf diesem iPhone.";
+
+/* Startseite „Heute“ nach Entwurf Start-A1 */
+"water.at" = "Am Wasser: %@";
+"water.at.none" = "Wo angelst du heute?";
+"water.at.bait" = "Köder: %@ · gilt für jeden Fang heute";
+"water.at.bait.none" = "noch keiner";
+"water.at.change" = "Ändern";
+"water.at.done" = "Fertig";
+"season.today.title" = "Schonzeit heute · %@";
+"season.today.none" = "Heute ist keiner deiner Zielfische geschont.";
+"season.today.one" = "%@ ist geschont.";
+"season.today.many" = "%@ sind geschont.";
+"season.today.source" = "Laut geprüfter Tabelle, Stand %@ · ohne Gewähr";
+
+/* „Ich“ nach Entwurf Profil-A1 */
+"me.section.rules" = "Regeln";
+"me.club" = "Vereinsregel %@";
+"me.badges" = "Abzeichen";
+"me.badges.count" = "%d von %d";
+"me.summary" = "%d Fänge · %d Arten · seit %@";
+"me.summary.empty" = "Noch kein Fang. Der erste kommt über den Knopf in der Mitte.";

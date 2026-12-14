@@ -455,6 +455,33 @@ final class FangbuchTests: XCTestCase {
         XCTAssertNotEqual(SeasonCalendarView.status(species: .eel, region: .by, now: day(1, 7), calendar: calendar), .checkArea)
     }
 
+    /// Startseite „Heute“ (Entwurf Start-A1): Schonzeit-Hinweis nur aus der geprüften Tabelle.
+    func testSeasonTodayHint() {
+        let closed = SeasonToday.closed(targets: [.pike, .zander, .brown_trout, .carp], region: .by, now: day(1, 3), calendar: calendar)
+        XCTAssertEqual(Set(closed), [.pike, .brown_trout])
+        XCTAssertEqual(SeasonToday.closed(targets: [.pike], region: .by, now: day(1, 7), calendar: calendar), [])
+        XCTAssertEqual(SeasonToday.closed(targets: [.pike], region: .other, now: day(1, 3), calendar: calendar), [])
+        let all = SeasonToday.closed(targets: [], region: .by, now: day(1, 3), calendar: calendar)
+        XCTAssertTrue(all.contains(.pike))
+        XCTAssertFalse(all.contains(.carp))
+        // Aal ist nur in bestimmten Gewässern geschont: nicht als „geschont“ melden.
+        XCTAssertFalse(SeasonToday.closed(targets: [.eel], region: .by, now: day(30, 11), calendar: calendar).contains(.eel))
+        XCTAssertEqual(SeasonToday.sentence([]), T("season.today.none"))
+        XCTAssertEqual(SeasonToday.sentence([.pike]), T("season.today.one", FishSpecies.pike.title))
+    }
+
+    /// „Ich“ (Entwurf Profil-A1): Kopfzeile mit Fängen, Arten und erstem Fang.
+    func testMeSummary() throws {
+        XCTAssertEqual(ProfileScreen.summary([]), T("me.summary.empty"))
+        let first = Catch(analysis: try demo().cleaned, region: .by, lengthCm: 40, measured: true, bait: .worm,
+                          water: "See", released: true, photo: nil, date: day(3, 5))
+        let second = Catch(analysis: try demo().cleaned, region: .by, lengthCm: 45, measured: true, bait: .worm,
+                           water: "See", released: true, photo: nil, date: day(9, 6))
+        let text = ProfileScreen.summary([second, first])
+        XCTAssertTrue(text.hasPrefix("2"), text)
+        XCTAssertTrue(text.contains(day(3, 5).formatted(.dateTime.month(.wide).year())), text)
+    }
+
     func testLengthText() {
         XCTAssertTrue(CatchInsights.cm(64).hasPrefix("64"))
         XCTAssertNil(CatchInsights.weight(0))

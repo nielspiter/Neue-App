@@ -8,6 +8,7 @@ struct ProfileScreen: View {
     enum MeLink: Hashable { case log, records }
 
     @Environment(\.modelContext) private var context
+    @Environment(\.theme) private var theme
     @Query private var catches: [Catch]
     @State private var path: [MeLink] = []
     @Environment(BadgeStore.self) private var badges
@@ -16,9 +17,71 @@ struct ProfileScreen: View {
     @State private var remindersDenied = false
     let onScan: () -> Void
 
+    private var year: Int { Calendar.current.component(.year, from: .now) }
+    private var clubRules: [(FishSpecies, ClubRule)] {
+        FishSpecies.targets.compactMap { species in ClubRules.rule(for: species).map { (species, $0) } }
+    }
+
+    /// Kopf „Dein Fangbuch“: Fänge · Arten · seit (erster Fang).
+    private var summaryHeader: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "fish.fill")
+                .font(.title2)
+                .foregroundStyle(.white)
+                .frame(width: 52, height: 52)
+                .background(theme.accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(T("me.section.book")).font(.headline)
+                Text(Self.summary(catches))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// „41 Fänge · 9 Arten · seit Mai 2026“; ohne Fänge ein Satz zum Anfangen.
+    static func summary(_ catches: [Catch]) -> String {
+        guard let first = catches.map(\.date).min() else { return T("me.summary.empty") }
+        let since = first.formatted(.dateTime.month(.wide).year())
+        return T("me.summary", catches.count, CatchInsights.records(catches).count, since)
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
+            // Entwurf Profil-A1: Kopf mit Fänge · Arten, dann Gruppen Regeln, Fangbuch, Konto (Abo-Block des Kerns danach).
+            CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
+                Section {
+                    summaryHeader
+                }
+                Section {
+                    Picker(T("profile.region"), selection: $profile.region) {
+                        ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
+                    }
+                    NavigationLink {
+                        SeasonCalendarView(region: profile.region)
+                    } label: {
+                        Label(T("calendar.title"), systemImage: "calendar")
+                    }
+                    Toggle(isOn: $remindersOn) { Label(T("plan.reminders"), systemImage: "bell.badge") }
+                        .disabled(!profile.region.isVerified)
+                    ForEach(clubRules, id: \.0) { entry in
+                        LabeledContent {
+                            Text(entry.1.summary)
+                        } label: {
+                            Label(T("me.club", entry.0.title), systemImage: "person.3")
+                        }
+                    }
+                } header: {
+                    Text(T("me.section.rules"))
+                } footer: {
+                    if let table = RulesTables.table(for: profile.region) {
+                        Text(T("rules.source", table.source, table.version, table.checked, table.reviewBy))
+                    } else {
+                        Text(T("rules.notVerified", profile.region.phrase))
+                    }
+                }
                 Section {
                     NavigationLink(value: MeLink.log) {
                         Label(T("me.log"), systemImage: "book.closed")
@@ -28,27 +91,22 @@ struct ProfileScreen: View {
                         Label(T("me.records"), systemImage: "trophy")
                     }
                     .badge(CatchInsights.records(catches).count)
+                    if !catches.isEmpty {
+                        ShareLink(item: CatchInsights.seasonList(catches, year: year)) {
+                            Label(T("log.export"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                    LabeledContent {
+                        Text(T("me.badges.count", badges.unlocked.count, badges.all.count))
+                    } label: {
+                        Label(T("me.badges"), systemImage: "rosette")
+                    }
                 } header: {
                     Text(T("me.section.book"))
                 } footer: {
                     Text(T("me.book.footer"))
                 }
                 Section {
-                    Picker(T("profile.region"), selection: $profile.region) {
-                        ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
-                    }
-                } header: {
-                    Text(T("profile.section.angler"))
-                } footer: {
-                    if let table = RulesTables.table(for: profile.region) {
-                        Text(T("rules.source", table.source, table.version, table.checked, table.reviewBy))
-                    } else {
-                        Text(T("rules.notVerified", profile.region.phrase))
-                    }
-                }
-                Section {
-                    Toggle(isOn: $remindersOn) { Label(T("plan.reminders"), systemImage: "bell.badge") }
-                        .disabled(!profile.region.isVerified)
                     ForEach(FishSpecies.targets) { species in
                         Toggle(isOn: toggle(species, in: \.targets)) { Text(species.title) }
                     }

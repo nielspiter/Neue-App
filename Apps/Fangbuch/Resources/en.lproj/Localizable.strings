@@ -386,3 +386,24 @@
 "me.log" = "Logbook";
 "me.records" = "Records and stats";
 "me.book.footer" = "Fangbuch saves catches, photos and records only on this iPhone.";
+
+/* Home "Today" after design Start-A1 */
+"water.at" = "At the water: %@";
+"water.at.none" = "Where are you fishing today?";
+"water.at.bait" = "Bait: %@ · applies to every catch today";
+"water.at.bait.none" = "none yet";
+"water.at.change" = "Change";
+"water.at.done" = "Done";
+"season.today.title" = "Closed season today · %@";
+"season.today.none" = "None of your target fish is closed today.";
+"season.today.one" = "%@ is closed.";
+"season.today.many" = "%@ are closed.";
+"season.today.source" = "According to the checked table, as of %@ · no guarantee";
+
+/* "Me" after design Profil-A1 */
+"me.section.rules" = "Rules";
+"me.club" = "Club rule %@";
+"me.badges" = "Badges";
+"me.badges.count" = "%d of %d";
+"me.summary" = "%d catches · %d species · since %@";
+"me.summary.empty" = "No catch yet. The first one starts with the button in the middle.";
