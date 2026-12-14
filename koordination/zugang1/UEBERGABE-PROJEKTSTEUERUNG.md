@@ -54,3 +54,10 @@ Freigabeliste liegt auf allen App-Zweigen (14.12. 14:05). Blockiert ein Chat tro
   Wird ein Chat ersetzt: `chat` im Projekt (Datenablage) auf die neue session-id setzen (geht ohne Neuveröffentlichen) und den Wecker (Name „Wecker › <App> (stündlich)“) per update_trigger nicht möglich → neuen Wecker anlegen, alten löschen.
 - Stündliche Wecker je App-Chat (create_trigger mit persistent_session_id) laufen; send_later/send_message/ArtifactData/Workflow sind in Projekt-Chats verboten.
 - Mac-Chat „4 Technik › Mac: selbstständig arbeiten“ session_01MbRKuEhJCchXL1F3i94cgX wartet auf ein „Ja, setzen“ des Inhabers (bypassPermissions in ~/.claude/settings.json).
+
+## Stand 14.12.2026 ca. 19:15 Wien (0 Projektsteuerung, session_01MbRKuC6Vsrue96xsRrZpYA)
+- Selbststeuerung: Wecker trig_01FzYkqicDJ4nEXcGryW5SMc „0 Projektsteuerung › Steuerrunde (alle 3 Stunden)“ (neue Sitzung je Lauf): Meldungen, Stillstand → Nachfolger, Astra-Warteschlange anstoßen, recherche.json + Projektseite neu veröffentlichen (bauen.py, Dateien statt ArtifactData), Lebenszeichen. Der alte stündliche Abgleich in dieser Sitzung (trig_01DdkCnFYga4iw4pjZx72aem) scheitert (ACCESS_DENIED, Sitzung ist auf vertrauenswürdige Geräte beschränkt).
+- Projektseite liest daten.json, fragen-bilder.json, recherche.json aus den veröffentlichten Dateien (Quelle koordination/projektseite/, Bau mit bauen.py).
+- 43 Apps + Videos + Apotheke/Baukasten (nur Funktionslogik; Baukasten nur Apotheke + Friseur, Elektro pausiert) + Milchglas (wie Apps). Konto 2 Hauptarbeit bis Mi 16.12. 9:00.
+- Offene Punkte: Google/Vertex-Zugang 401 (Video-Chat Teil 3 session_01MbRKuBa9FiM7kGqXQf9xgv diagnostiziert, sonst Frage an Inhaber); Haushaltsbuch-Chat Konto 1 wegen Begrenzung nicht gestartet; OpenAI 200 € aufgeladen (Rahmen ca. 215 $), Astra-Warteschlange läuft.
+- Qualität: Nachbesserungspflicht bei 30/45/75 Videos (SOLL.md 23:40) – mehr Videos = Entwürfe, Funktionen, Namen, Logos neu prüfen und verbessern.
