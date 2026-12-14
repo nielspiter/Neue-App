@@ -6,6 +6,11 @@ Nachfolger ab 14.12.2026 ca. 22:00 Wien: „1 App-Programmierung › Haushaltsbu
 Offen jetzt: Prüflauf CI 49339122146 (claude/haushaltsbuch-leitbild) auswerten und grün machen.
 
 ## Stand (neueste oben)
+- 14.12.2026 ca. 23:55 Wien (Teil 2): **Frühlicht eingebaut** (Commit f4ae7cf12, OHNE [skip ci]): MRStil = fruehlicht (Standard)/glashaus/himbeere/kobaltluft mit
+  Hell/Dunkel, neue Bausteine in MRStyle.swift (MRPill, MRPerDayPill, MRSegment, Kapsel-Knöpfe …), alle Views nach entwuerfe/theme-platz1-v2.md, Schriften
+  Onest (Light/Regular/Medium/SemiBold) + Figtree (Regular/Medium/SemiBold) statt Geologica/Reddit, Texte 8 Sprachen neu (check_strings OK).
+  **Prüflauf 49408931912 läuft** – Compiler-Risiken laut Bau-Agent: AttributedString-Schlüssel im Profil-Satz, MRHeader mit @ViewBuilder-Init,
+  Text+Text mit foregroundStyle. Bei Fehlern: Logs lesen, nur Monatsrest-Dateien fixen, Push ohne [skip ci].
 - 14.12.2026 ca. 23:30 Wien (Teil 2): **TestFlight-Lauf 49389842436**: Archiv gebaut, Hochladen scheitert mit „Error Downloading App Information“ = App-Eintrag
   in App Store Connect fehlt → Frage `fragen/haushaltsbuch-appstore-eintrag.json` (Inhaber, Bundle-ID com.nielspiter.monatsrest, SKU monatsrest). Nach „Erledigt“:
   testflight.yml mit app=Monatsrest auf diesem Zweig erneut starten. **Entwürfe v2 fertig** (entwuerfe/: 4 Grundstile Frühlicht/Glashaus/Himbeerluft/
@@ -38,12 +43,13 @@ Offen jetzt: Prüflauf CI 49339122146 (claude/haushaltsbuch-leitbild) auswerten 
 - 14.12.2026 19:45 Wien: Start, Name Monatsrest (Annahme), Projektseite, Hürde (Bonfoto → KI) in `koordination/HUERDEN.md`.
 
 ## Nächste Schritte
-1. TestFlight-Lauf 49389842436 prüfen (bei „App fehlt in App Store Connect“: Hürde/Frage an Inhaber, App-Eintrag anlegen).
-2. Entwürfe v2 (Unter-Agent) ansehen, Bilder für Astra-Blindbewertung nach docs/qualitaet/gegenlesen/eingabe/design-monatsrest-v2/ (cznay1) + Zeile
-   `frage-prio-design-monatsrest-v2-1`; Astra-Entwürfe (entwurf-2) rendern und mitbewerten; bis 3 Runden → entwuerfe/abstimmung.md.
-3. Platz 1 v2 in MRStyle.swift + Views einbauen (Kern nie ändern), ein Prüflauf ohne [skip ci], dann neue Testversion.
-4. Entwurfs-Frage `koordination/projektseite/fragen/haushaltsbuch-entwuerfe-v2.json` (Bilder, vorab freigegeben); Stilregister-Zeile mit Hintergrund-Hex und „leicht/modern geprüft“.
-5. SOLL.md: Punkt „Grundstil leicht und modern“ ergänzen.
+1. Prüflauf 49408931912 (Frühlicht) bis grün bringen.
+2. Inhaber-Antwort auf `fragen/haushaltsbuch-appstore-eintrag.json` (koordination/projektseite/antworten/) prüfen; nach „Erledigt“ testflight.yml app=Monatsrest
+   auf diesem Zweig starten (gh api -X POST …/workflows/testflight.yml/dispatches -f ref=claude/haushaltsbuch-leitbild -f inputs[app]=Monatsrest).
+3. Astra-Ergebnisse abholen: docs/qualitaet/gegenlesen/frage-prio-design-monatsrest-v2-1.md (blind; Schlüssel entwuerfe/astra-schluessel-v2.md) und
+   …-entwurf-2.md (Astra-eigene 3 Stile + 14 HTML-Varianten → entwuerfe/astra/ rendern, mitbewerten). Bis 3 Runden → entwuerfe/abstimmung.md; weicht Platz 1 ab: umbauen.
+4. Texte mit pauschalem „bleibt auf dem Gerät“ ehrlich machen, falls check_strings sie Monatsrest zuordnet (MESSLATTE A17); unbenutzte cat.*-Schlüssel prüfen.
+5. Ab ca. 150.000 Tokens: Nachfolger „(Teil n+1)“ starten, Wecker trig_01WbWgHLkHp28QXTj3E3w31m umstellen (delete_trigger + create_trigger mit persistent_session_id).
 
 ## Meilensteine bis zum App Store (Schätzungen)
 | Meilenstein | Datum | Status |
