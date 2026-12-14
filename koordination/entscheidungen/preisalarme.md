@@ -10,3 +10,4 @@
 - 14.12.2026 23:30 Annahme (Chat, Teil 2): Wartender Prüflauf 49332429589 wird nicht durch einen neuen ersetzt (sonst Ende der Mac-Warteschlange); neue Änderungen kommen nach seinem Ergebnis auf den Prüflauf-Zweig.
 - 14.12.2026 23:30 Annahme (Chat, Teil 2): „Zurückholen“ legt einen fertigen Nachfrage-Text in die Zwischenablage und öffnet die Shop-Seite; ohne Link wird der Text geteilt. Nichts wird an uns übertragen.
 - 14.12.2026 23:30 Annahme (Chat, Teil 2): „Link erkannt“ prüft nur, ob ein Link kopiert ist (ohne Einfüge-Rückfrage); gelesen wird erst nach Tippen auf den Apple-Knopf „Einfügen“.
+- 14.12.2026 23:50 Annahme (Chat, Teil 2): „Preiswacht“ fällt als deutscher Name durch (SOLL 19:50). Namensrunde 1 Claude + blind: Platz 1 „Lowtag“ (vorläufig), Platz 2 Lowmark, Platz 3 Prixa (Apps/Preiswacht/marke/NAMEN.md). Umbenennung in der App nach Astra-Runde oder spätestens nach Markenprüfung; Astra-Auftrag eingereiht.
