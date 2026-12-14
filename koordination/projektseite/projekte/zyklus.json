@@ -2,7 +2,7 @@
  "stand": "Konto 2 hat übernommen (14.12. abends). Erster Bau-Lauf auf GitHub läuft; Entwürfe werden nach den neuen Design-Regeln neu gemacht (5 eigene Grundstile, Abstimmung mit Astra).",
  "stand_datum": "2026-12-14",
  "ampel": "gelb",
- "fortschritt": 40,
+ "fortschritt": 45,
  "naechstes": "Neue Entwürfe + Astra-Abstimmung, dann App auf Platz 1 umstellen; Testversion ca. 18.12.",
  "niels_muss": "Nichts – Platz 1 nach der Astra-Abstimmung gilt als von Ihnen freigegeben.",
  "leitbild": "Flo",
@@ -256,39 +256,46 @@
    "nr": 15,
    "phase": "Entwürfe",
    "titel": "Entwürfe v2: 5 eigene Grundstile (Inspiration, eigenes Schriftpaar, eigene Formen), Stilregister",
-   "status": "laeuft",
+   "status": "erledigt",
    "stunden": 2,
-   "datum": ""
+   "datum": "2026-12-14",
+   "stunden_ist": 1,
+   "ergebnis": "Apps/Zyklus/entwuerfe/v2 (Stil Taschenkalender empfohlen)"
   },
   {
    "nr": 16,
    "phase": "Entwürfe",
    "titel": "Entwürfe v2: je Bildschirm 5 Varianten (1 × So macht es Flo, 4 eigene, 1 Empfehlung) als HTML",
-   "status": "laeuft",
+   "status": "erledigt",
    "stunden": 3,
-   "datum": ""
+   "datum": "2026-12-14",
+   "stunden_ist": 1,
+   "ergebnis": "Apps/Zyklus/entwuerfe/v2 (Stil Taschenkalender empfohlen)"
   },
   {
    "nr": 17,
    "phase": "Entwürfe",
    "titel": "Bewertung A–F mit zweitem Bewerter, Abstand zu Flo (6 sichtbare + 6 Aufbau-Punkte), Graustufen-Gegenprobe, kein KI-Look",
-   "status": "offen",
+   "status": "erledigt",
    "stunden": 1.5,
-   "datum": ""
+   "datum": "2026-12-14",
+   "stunden_ist": 0.5,
+   "ergebnis": "bewertung.md: Platz 1 je Variante 2, Graustufen „klar andere App“"
   },
   {
    "nr": 18,
    "phase": "Entwürfe",
    "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis vorab freigegeben",
-   "status": "offen",
+   "status": "laeuft",
    "stunden": 2,
-   "datum": ""
+   "datum": "",
+   "ergebnis": "Runde 1 angemeldet (frage-design-zyklus-1)"
   },
   {
    "nr": 19,
    "phase": "Entwürfe",
    "titel": "App auf den abgestimmten Platz 1 umstellen (zentrale Stil-Werte, eigene Schriften)",
-   "status": "offen",
+   "status": "laeuft",
    "stunden": 4,
    "datum": ""
   },
@@ -452,6 +459,16 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Entwürfe v2 (5 Grundstile, 5×5 Varianten)",
+   "art": "Entwürfe",
+   "version": "2",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Zyklus/entwuerfe/v2/bilder/graustufen-platz1-vs-flo.jpg",
+   "zweig": "claude/zyklus-leitbild",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/zyklus-leitbild/Apps/Zyklus/entwuerfe/v2",
+   "beschreibung": "Stil Taschenkalender (Stempelrot auf Graupapier), je Bildschirm Flo-Nachzeichnung + 4 eigene; Platz 1 = Variante 2."
+  },
+  {
    "titel": "Leitbild Flo",
    "art": "Analyse",
    "version": "1",
@@ -485,6 +502,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Entwürfe v2 fertig und bewertet (zwei Prüfer), Astra-Abstimmung angemeldet, Umbau auf neuen Stil begonnen."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Konto 2 übernimmt; erster Prüflauf auf GitHub gestartet; Entwürfe v2 nach SOLL 15:40–18:15 begonnen."
   },
   {
@@ -504,6 +525,6 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14 19:30 Wien",
+ "aktualisiert": "2026-12-14 20:30 Wien",
  "von": "1 App-Programmierung › Zyklus & Baby (Konto 2)"
 }
