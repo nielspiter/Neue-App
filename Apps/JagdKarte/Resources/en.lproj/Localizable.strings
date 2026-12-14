@@ -279,3 +279,6 @@
 "plan.s4.d" = "Harvests and sightings in a few taps.";
 "plan.privacy" = "All entries are saved on this iPhone only. No parcels, no account.";
 "plan.go" = "Go to map";
+"me.language" = "Language";
+"me.language.system" = "Same as iPhone";
+"me.language.footer" = "Applies at once to all texts in this app.";

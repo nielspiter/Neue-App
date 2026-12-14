@@ -279,3 +279,6 @@
 "plan.s4.d" = "Abschüsse und Sichtungen mit wenigen Tipps.";
 "plan.privacy" = "Alle Einträge werden nur auf diesem iPhone gespeichert. Keine Flurstücke, kein Konto.";
 "plan.go" = "Zur Karte";
+"me.language" = "Sprache";
+"me.language.system" = "Wie das iPhone";
+"me.language.footer" = "Gilt sofort für alle Texte dieser App.";
