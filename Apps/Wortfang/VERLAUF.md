@@ -1,0 +1,5 @@
+# Verlauf Wortfang (Sprachen lernen)
+
+| Zeit | Konto | Anweisung (wörtlich) | Ergebnis |
+|---|---|---|---|
+| 14.12.2026 ~19:45 Wien | 2 | „übernimm alle Apps und starte die 23 neuen Apps, jeden Chat mit stündlichem Wecker.“ (über Startauftrag koordination/start/sprachen.md) | Zweig angelegt, LEITBILD.md (Duolingo), SOLL.md, APP.md, UEBERGABE.md |
