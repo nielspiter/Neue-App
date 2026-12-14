@@ -430,3 +430,17 @@ Bewertungszahl), Meine Berichte, Konto/Anmeldung, Bezahlseite (Stufen, Preise). 
 | 4 | carVertical | ? | https://www.youtube.com/watch?v=ONwED8uyEW8 | Ablauf |
 | 5 | carVertical (deutsch, kritisch) | ? | https://www.youtube.com/watch?v=gkwdAG7wUBM | deutsche Oberfläche |
 | 6 | carVertical | ? | https://www.youtube.com/watch?v=27VEg5XOOKI | Bericht |
+## 2026-12-14 | Handy-Speicher (Ordner Lichtung) | Leitbild Cleanup: Speicher-Reiniger (Codeway)
+
+Chat „1 App-Programmierung › Handy-Speicher aufräumen“ (Konto 2, Zweig `claude/speicher-leitbild`). Links aus der echten Websuche (14.12.2026).
+Je Video beschreiben: Menüleiste (Zahl, Namen, Reihenfolge), Startseite (Speicheranzeige? Bereiche, Reihenfolge, Zahlen/Größen), Ablauf „ähnliche Fotos löschen“
+Schritt für Schritt mit Zahl der Tipps (Vorauswahl, bestes Bild, Löschen, iOS-Rückfrage, Erfolgsmeldung), Screenshots, Videos/Verkleinern, Wisch-Bereich,
+Einstieg/Fragebogen, Bezahlseite (wann, Stufen, Preise, Probezeit), Hinweise zu „Zuletzt gelöscht“. Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Lichtung/`.
+
+| Nr. | Titel | Kanal | Link | Wozu |
+|---|---|---|---|---|
+| 1 | Cleanup App Review: The Free Trial's Real Price | ? | https://www.youtube.com/watch?v=dyyCi50Gubs | Bezahlseite, Probezeit |
+| 2 | I Tested Cleanup App — Is It Safe or a Scam? | ? | https://www.youtube.com/watch?v=p_L7oWw5tGw | Rundgang, Ergebnisse |
+| 3 | Cleanup App Review: Best iPhone Cleaner in 2026? | ? | https://www.youtube.com/watch?v=JkE7pCzfKbI | aktueller Stand, Menü |
+| 4 | Cleanup: Phone Storage Cleaner for iOS | ? | https://www.youtube.com/watch?v=Y_2RbR7v4Ew | Abläufe |
+| 5 | Cleanup App Review 2026 | ? | https://www.youtube.com/watch?v=68KQ8lO-UIc | Startseite, Bereiche |

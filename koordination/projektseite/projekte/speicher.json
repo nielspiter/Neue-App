@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Cleanup: Speicher-Reiniger (Codeway)",
  "kurz": "Lichtung (Arbeitsname): ehrlicher Foto-Aufräumer auf dem iPhone – abgelaufene Screenshots, bestes Bild je Serie mit Begründung, echte Megabyte, kein Wochenabo.",
- "aktualisiert": "2026-12-14 17:05 Wien",
+ "aktualisiert": "2026-12-14 17:08 Wien",
  "von": "1 App-Programmierung › Handy-Speicher aufräumen (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 2,
- "stand": "Branchenführer bestimmt (Cleanup, ca. 52 Mio. $ USA); Recherche App-Store-Seite, Hilfe, Bewertungen läuft.",
+ "fortschritt": 17,
+ "stand": "Leitbild und Soll fertig (eigene Nische: abgelaufene Screenshots, Begründung je Vorschlag, echte MB, kein Wochenabo). Astra-Entwurfsauftrag und Video-Auftrag gestellt.",
  "stand_datum": "2026-12-14",
- "naechstes": "LEITBILD.md und SOLL.md schreiben (15.12.)",
+ "naechstes": "Eigene Entwürfe: 5 Grundstile, 7 Bildschirme × 5 Varianten (15.12.)",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -29,49 +29,53 @@
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Teilweise: Beschreibung/Preise aus Websuche (App-Store-Seite gesperrt), Bildunterschriften offen → Video",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Keine eigene Hilfe-Seite von Codeway gefunden",
    "link": "",
-   "stunden": 0.5
+   "stunden": 0.5,
+   "stunden_ist": 0.3
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "glotier 500 Bewertungen: 30 % Probezeit, 28 % Bezahlsperre; Lob: einfach, findet Duplikate",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Videos in docs/leitbild/videos/auftraege.md (Ordner Lichtung)",
    "link": "",
-   "stunden": 0.5
+   "stunden": 0.5,
+   "stunden_ist": 0.3
   },
   {
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
+   "status": "läuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "wartet auf Video-Chat",
    "link": "",
    "stunden": 1
   },
@@ -79,41 +83,45 @@
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste in Apps/Lichtung/LEITBILD.md",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.3
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md (Aufbau so weit belegt, Rest per Video)",
    "link": "",
-   "stunden": 1.5
+   "stunden": 1.5,
+   "stunden_ist": 0.5
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md: Nische, Pflicht P1–P10, Vorsprung V1–V4, Kein KI-Look",
    "link": "",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 1.5
   },
   {
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Eigene Variante: Megabyte-Bilanz statt Ring, Menü Lichtung·Abgelaufen·Durchgang·Serien·Ich",
    "link": "",
-   "stunden": 0.5
+   "stunden": 0.5,
+   "stunden_ist": 0.3
   },
   {
    "nr": 11,
@@ -129,9 +137,9 @@
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Astra entwirft mit: ≥ 2 eigene Varianten je Bildschirm + 1 Grundstil (unabhängig)",
-   "status": "offen",
+   "status": "läuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Astra-Auftrag frage-design-lichtung-entwurf-1 in anfrage.txt",
    "link": "",
    "stunden": 2
   },
@@ -402,5 +410,21 @@
    "text": "Chat gestartet (Konto 2), Branchenführer Cleanup bestimmt, Arbeitsname Lichtung (Annahme)."
   }
  ],
- "ergebnisse": []
+ "ergebnisse": [
+  {
+   "titel": "Leitbild Cleanup",
+   "repo_pfad": "Apps/Lichtung/LEITBILD.md",
+   "zweig": "claude/speicher-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1"
+  },
+  {
+   "titel": "Soll-Konzept",
+   "repo_pfad": "Apps/Lichtung/SOLL.md",
+   "zweig": "claude/speicher-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1"
+  }
+ ],
+ "leitbild_info": "Cleanup: keine Anmeldung mit Apple-ID, kein iCloud-Abgleich, keine Webversion gefunden (nur Gmail-Anmeldung für E-Mail-Aufräumer) → kein zweiter Schritt nötig."
 }
