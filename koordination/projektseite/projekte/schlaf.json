@@ -1,595 +1,615 @@
 {
- "name": "Schlaf-Tagebuch (Nachtbuch)",
- "kurz": "Schlaf-Tagebuch und sanfter Wecker: abends „Gute Nacht“, morgens sanft geweckt, in Sekunden eintragen; Protokoll als PDF für den Arzt; misst nichts, alles bleibt auf dem iPhone.",
- "leitbild": "Sleep Cycle",
- "leitbild_info": {
-  "apple_login": "ja (Mit Apple anmelden, Google, E-Mail)",
-  "icloud": "nein (eigene Online-Sicherung im Sleep-Cycle-Konto, nur Premium)",
-  "web": "nein (keine Webversion gefunden)",
-  "weitere_geraete": "iPhone, Apple Watch, Android",
-  "quellen": [
-   "https://support.sleepcycle.com/hc/en-us/articles/206704999-What-is-Online-backup",
-   "https://support.sleepcycle.com/hc/en-us/articles/207123469-How-do-I-transfer-sleep-data-between-devices"
+  "name": "Schlaf-Tagebuch (Nachtbuch)",
+  "kurz": "Schlaf-Tagebuch und sanfter Wecker: abends „Gute Nacht“, morgens sanft geweckt, in Sekunden eintragen; Protokoll als PDF für den Arzt; misst nichts, alles bleibt auf dem iPhone.",
+  "leitbild": "Sleep Cycle",
+  "leitbild_info": {
+    "apple_login": "ja (Mit Apple anmelden, Google, E-Mail)",
+    "icloud": "nein (eigene Online-Sicherung im Sleep-Cycle-Konto, nur Premium)",
+    "web": "nein (keine Webversion gefunden)",
+    "weitere_geraete": "iPhone, Apple Watch, Android",
+    "quellen": [
+      "https://support.sleepcycle.com/hc/en-us/articles/206704999-What-is-Online-backup",
+      "https://support.sleepcycle.com/hc/en-us/articles/207123469-How-do-I-transfer-sleep-data-between-devices"
+    ],
+    "folge": "2. Schritt: Abgleich iPhone/iPad über die eigene iCloud des Nutzers (kein Konto, kein Server); keine Webversion.",
+    "stand": "2026-12-14"
+  },
+  "zustaendig": "Konto 1 und Konto 2 (gleicher Zweig claude/schlaf-leitbild)",
+  "ampel": "gruen",
+  "fortschritt": 65,
+  "stand": "Prüflauf grün (Bau + Tests) mit 8 Sprachen und Grunddesign Morgenröte; Bildschirmfotos und TestFlight-Hochladen laufen.",
+  "stand_datum": "2026-12-14",
+  "soll_ist": "Kernfunktionen nach Leitbild (ohne Messung) gebaut; Compiler-Prüfung läuft.",
+  "naechstes": "Bildschirmfotos prüfen, Testversion auf TestFlight.",
+  "niels_muss": "Nichts. Wenn Sie mögen: Auswahl auf der Entwurfsseite.",
+  "meilensteine": [
+    {
+      "titel": "Leitbild und Soll",
+      "soll": "Sleep Cycle erforscht, Soll fertig",
+      "ist": "fertig",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": ""
+    },
+    {
+      "titel": "Entwurfsseite Platz 1–4",
+      "soll": "7 Bildschirme × 4 Entwürfe",
+      "ist": "veröffentlicht",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
+    },
+    {
+      "titel": "Erste Fassung gebaut",
+      "soll": "Nacht, Tagebuch, Gute Nacht, Verlauf, Ich",
+      "ist": "gebaut",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": ""
+    },
+    {
+      "titel": "8 Sprachen + Sprachauswahl",
+      "soll": "DE, EN, FR, ES, IT, PT, NL, PL",
+      "ist": "fertig, gegengelesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": ""
+    },
+    {
+      "titel": "Prüflauf auf GitHub grün",
+      "soll": "Bau und Tests ohne Fehler",
+      "ist": "grün",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": ""
+    },
+    {
+      "titel": "Erste Testversion (TestFlight)",
+      "soll": "auf Ihrem iPhone",
+      "ist": "Hochladen läuft",
+      "status": "laeuft",
+      "datum": "2026-12-17",
+      "schaetzung": true,
+      "niels": "ausprobieren"
+    },
+    {
+      "titel": "Rückmeldung eingearbeitet",
+      "soll": "",
+      "ist": "",
+      "status": "offen",
+      "datum": "2026-12-23",
+      "schaetzung": true,
+      "niels": ""
+    },
+    {
+      "titel": "Abgleich über iCloud (2. Schritt)",
+      "soll": "iPhone und iPad",
+      "ist": "",
+      "status": "offen",
+      "datum": "2027-01-08",
+      "schaetzung": true,
+      "niels": ""
+    },
+    {
+      "titel": "Store-Texte, Fotos, Datenschutz in 8 Sprachen",
+      "soll": "",
+      "ist": "",
+      "status": "offen",
+      "datum": "2027-01-12",
+      "schaetzung": true,
+      "niels": ""
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "soll": "Endziel",
+      "ist": "",
+      "status": "offen",
+      "datum": "2027-01-20",
+      "schaetzung": true,
+      "niels": "Ja zum Einreichen"
+    }
   ],
-  "folge": "2. Schritt: Abgleich iPhone/iPad über die eigene iCloud des Nutzers (kein Konto, kein Server); keine Webversion.",
-  "stand": "2026-12-14"
- },
- "zustaendig": "Konto 1 und Konto 2 (gleicher Zweig claude/schlaf-leitbild)",
- "ampel": "gruen",
- "fortschritt": 65,
- "stand": "Prüflauf grün (Bau + Tests) mit 8 Sprachen und Grunddesign Morgenröte; Bildschirmfotos und TestFlight-Hochladen laufen.",
- "stand_datum": "2026-12-14",
- "soll_ist": "Kernfunktionen nach Leitbild (ohne Messung) gebaut; Compiler-Prüfung läuft.",
- "naechstes": "Bildschirmfotos prüfen, Testversion auf TestFlight.",
- "niels_muss": "Nichts. Wenn Sie mögen: Auswahl auf der Entwurfsseite.",
- "meilensteine": [
-  {
-   "titel": "Leitbild und Soll",
-   "soll": "Sleep Cycle erforscht, Soll fertig",
-   "ist": "fertig",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
-  },
-  {
-   "titel": "Entwurfsseite Platz 1–4",
-   "soll": "7 Bildschirme × 4 Entwürfe",
-   "ist": "veröffentlicht",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
-  },
-  {
-   "titel": "Erste Fassung gebaut",
-   "soll": "Nacht, Tagebuch, Gute Nacht, Verlauf, Ich",
-   "ist": "gebaut",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
-  },
-  {
-   "titel": "8 Sprachen + Sprachauswahl",
-   "soll": "DE, EN, FR, ES, IT, PT, NL, PL",
-   "ist": "fertig, gegengelesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
-  },
-  {
-   "titel": "Prüflauf auf GitHub grün",
-   "soll": "Bau und Tests ohne Fehler",
-   "ist": "grün",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
-  },
-  {
-   "titel": "Erste Testversion (TestFlight)",
-   "soll": "auf Ihrem iPhone",
-   "ist": "Hochladen läuft",
-   "status": "laeuft",
-   "datum": "2026-12-17",
-   "schaetzung": true,
-   "niels": "ausprobieren"
-  },
-  {
-   "titel": "Rückmeldung eingearbeitet",
-   "soll": "",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-23",
-   "schaetzung": true,
-   "niels": ""
-  },
-  {
-   "titel": "Abgleich über iCloud (2. Schritt)",
-   "soll": "iPhone und iPad",
-   "ist": "",
-   "status": "offen",
-   "datum": "2027-01-08",
-   "schaetzung": true,
-   "niels": ""
-  },
-  {
-   "titel": "Store-Texte, Fotos, Datenschutz in 8 Sprachen",
-   "soll": "",
-   "ist": "",
-   "status": "offen",
-   "datum": "2027-01-12",
-   "schaetzung": true,
-   "niels": ""
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "soll": "Endziel",
-   "ist": "",
-   "status": "offen",
-   "datum": "2027-01-20",
-   "schaetzung": true,
-   "niels": "Ja zum Einreichen"
-  }
- ],
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Branchenführer Sleep Cycle (Schlaf-Kategorie, meistgeladene Schlaf-App mit Wecker).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "App-Store-Seite aus Suchauszügen ausgewertet (Seite hier gesperrt, Teile „vermutet“).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Hilfe-Artikel (Wecker-Fenster, Online-Sicherung, Konto) ausgewertet.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Lob: sanfter Wecker; Klagen: Abo-Druck, Wecker-Ausfälle.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
-   "stunden": 0.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "Videos zu Sleep Cycle noch nicht ausgewertet (nachholen, ändert die Funktionen nicht)",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "Videos zu Sleep Cycle noch nicht ausgewertet (nachholen, ändert die Funktionen nicht)",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Funktionsliste mit Quellen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
-   "stunden": 0.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menü, Start, Abläufe, Bezahlseite beschrieben.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Soll Nachtbuch: Tagebuch + sanfter Wecker, keine Messung, PDF für den Arzt.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/SOLL.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Variante vorgeschlagen (dock · segments · tiles …), Eintrag in VARIANTEN.md durch die Steuerung.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/UEBERGABE.md",
-   "stunden": 0.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Satz A erstellt.",
-   "link": "https://claude.ai/artifact/LzdMXvfUohh24rmtZTf4QZ",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Satz B vom zweiten Modell.",
-   "link": "https://claude.ai/artifact/LzdMXvfUohh24rmtZTf4QZ",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Entwurfsseite Platz 1–4 veröffentlicht.",
-   "link": "https://claude.ai/artifact/LzdMXvfUohh24rmtZTf4QZ",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "laeuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Frage mit Bildern (Grunddesign + 7 Bildschirme × 5 Varianten) auf der Projektseite; gebaut wird mit der Empfehlung.",
-   "link": "",
-   "stunden": 0
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Ordner Apps/SchlafTagebuch, Rezept, Bauplan.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/Recipe.swift",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menü Nacht · Tagebuch · [Gute Nacht] · Verlauf · Ich, Startseite.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/Views/RootView.swift",
-   "stunden": 2,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gute-Nacht-Ablauf, Wecker mit sanftem Anstieg + Sicherung, Morgen-Eintrag.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/Views/NightFlowView.swift",
-   "stunden": 4,
-   "stunden_ist": 4
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Tagebuch, Verlauf (Diagramme), Profil „Ich“ mit PDF-Protokoll.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/Views/TrendView.swift",
-   "stunden": 3,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Bezahlseite ehrlich (gratis: Wecker, Tagebuch, 7 Tage).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/Recipe.swift",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Sprachauswahl + 8 Sprachen (196 Texte je Sprache).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/L10n.swift",
-   "stunden": 2,
-   "stunden_ist": 2
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Zweites Modell hat FR/ES/IT/PT/NL/PL gegengelesen (~90 Verbesserungen).",
-   "link": "",
-   "nr": 21,
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Texte geprüft; Bau in der CI grün.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/",
-   "stunden": 0.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Prüflauf 49310522061 grün: Bau und alle 11 Tests.",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49310522061",
-   "stunden": 2,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "laeuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Hochladen zu TestFlight gestartet (braucht den App-Eintrag bei Apple, Frage schlaf-appstore-eintrag).",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 6
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 6
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0
-  },
-  {
-   "nr": 30,
-   "phase": "Entwürfe",
-   "titel": "Entwurfsseite v2: 5 Grunddesigns, je Bildschirm 5 Varianten inkl. Marktführer-Nachzeichnung",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Veröffentlicht; Empfehlung Grunddesign „Morgenröte“.",
-   "link": "https://claude.ai/artifact/JPgGNn5o9GH9XZttqpfxdw",
-   "stunden": 3,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 31,
-   "phase": "Bau",
-   "titel": "App auf empfohlenes Grunddesign „Morgenröte“ umstellen (Farben, Schrift, Ecken)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Palette und Überschriften umgestellt.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/Palette.swift",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 32,
-   "phase": "Bau",
-   "titel": "App-Symbol im Grunddesign Morgenröte neu",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 33,
-   "phase": "Test",
-   "titel": "Bildschirmfotos prüfen (auch Französisch/Polnisch) und mit der Empfehlung vergleichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 34,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen Sleep Cycle einarbeiten (7 Videos beauftragt)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 35,
-   "phase": "Bau",
-   "titel": "2. Schritt: Abgleich iPhone/iPad über die eigene iCloud",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 8
-  },
-  {
-   "nr": 36,
-   "phase": "Bau",
-   "titel": "Wecker-Sicherung mit AlarmKit (iOS 26) prüfen und einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild Sleep Cycle",
-   "art": "Analyse",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
-   "beschreibung": "Menü, Abläufe, Funktionsliste, Preise"
-  },
-  {
-   "titel": "Soll-Konzept Nachtbuch",
-   "art": "Analyse",
-   "version": "2",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/SOLL.md",
-   "beschreibung": "mit Sprachen und 2. Schritt iCloud"
-  },
-  {
-   "titel": "Entwurfsseite v2 (Grunddesign + 5 Varianten)",
-   "art": "Entwürfe",
-   "version": "2",
-   "datum": "2026-12-14",
-   "url": "https://claude.ai/artifact/JPgGNn5o9GH9XZttqpfxdw",
-   "beschreibung": "5 Grunddesigns, 7 Bildschirme × 5 Varianten inkl. Marktführer"
-  },
-  {
-   "titel": "Entwurfsseite",
-   "art": "Entwürfe",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://claude.ai/artifact/LzdMXvfUohh24rmtZTf4QZ",
-   "beschreibung": "7 Bildschirme, je Platz 1–4"
-  },
-  {
-   "titel": "Erste Fassung (Quelltext)",
-   "art": "Download",
-   "version": "1.0 (1)",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild/Apps/SchlafTagebuch",
-   "beschreibung": "mit Sprachauswahl, 8 Sprachen"
-  }
- ],
- "festlegungen": [
-  {
-   "text": "Inhaber 14.12.: Schlaf-Tagebuch wird weitergebaut.",
-   "datum": "2026-12-14",
-   "quelle": "koordination/SOLL.md Nachtrag 03:35"
-  },
-  {
-   "text": "Inhaber 14.12.: 8 Sprachen mit Sprachauswahl im Profil.",
-   "datum": "2026-12-14",
-   "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
-  },
-  {
-   "text": "Annahme: keine Mikrofon-Messung, nur Tagebuch + Wecker.",
-   "datum": "2026-12-14",
-   "quelle": "koordination/entscheidungen/schlaf.md"
-  },
-  {
-   "text": "Annahme: Preis 35,99 €/Jahr, 8,99 €/Monat, 7 Tage Test.",
-   "datum": "2026-12-14",
-   "quelle": "Apps/SchlafTagebuch/SOLL.md"
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-14",
-   "text": "Prüflauf grün; TestFlight-Hochladen gestartet."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Entwurfsseite v2 (5 Grunddesigns, 5 Varianten je Bildschirm), App auf „Morgenröte“ umgestellt; Prüflauf 1: Bau grün, ein Test korrigiert."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Sprachauswahl (Wie das iPhone + 8 Sprachen) eingebaut, erster Prüflauf gestartet."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Erste Fassung gebaut (Platz 1 der Entwürfe)."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Leitbild Sleep Cycle, Soll, Entwurfsseite."
-  }
- ],
- "links": [
-  {
-   "titel": "Zweig",
-   "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild"
-  }
- ],
- "aktualisiert": "2026-12-14 16:30",
- "von": "1 App-Programmierung › Schlaf-Tagebuch (Konto 1)"
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Branchenführer Sleep Cycle (Schlaf-Kategorie, meistgeladene Schlaf-App mit Wecker).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "App-Store-Seite aus Suchauszügen ausgewertet (Seite hier gesperrt, Teile „vermutet“).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Hilfe-Artikel (Wecker-Fenster, Online-Sicherung, Konto) ausgewertet.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Lob: sanfter Wecker; Klagen: Abo-Druck, Wecker-Ausfälle.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "6 Videos ausgewertet; Abgleich in Apps/SchlafTagebuch/LEITBILD.md Abschnitt 5: Abläufe bestätigt, Preis 39,99 €/Jahr belegt, keine Lücke im Nachtbuch",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "6 Videos ausgewertet; Abgleich in Apps/SchlafTagebuch/LEITBILD.md Abschnitt 5: Abläufe bestätigt, Preis 39,99 €/Jahr belegt, keine Lücke im Nachtbuch",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Funktionsliste mit Quellen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menü, Start, Abläufe, Bezahlseite beschrieben.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Soll Nachtbuch: Tagebuch + sanfter Wecker, keine Messung, PDF für den Arzt.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/SOLL.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Variante vorgeschlagen (dock · segments · tiles …), Eintrag in VARIANTEN.md durch die Steuerung.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/UEBERGABE.md",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Satz A erstellt.",
+      "link": "https://claude.ai/artifact/LzdMXvfUohh24rmtZTf4QZ",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Satz B vom zweiten Modell.",
+      "link": "https://claude.ai/artifact/LzdMXvfUohh24rmtZTf4QZ",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Entwurfsseite Platz 1–4 veröffentlicht.",
+      "link": "https://claude.ai/artifact/LzdMXvfUohh24rmtZTf4QZ",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Frage mit Bildern (Grunddesign + 7 Bildschirme × 5 Varianten) auf der Projektseite; gebaut wird mit der Empfehlung.",
+      "link": "",
+      "stunden": 0
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Ordner Apps/SchlafTagebuch, Rezept, Bauplan.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/Recipe.swift",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menü Nacht · Tagebuch · [Gute Nacht] · Verlauf · Ich, Startseite.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/Views/RootView.swift",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gute-Nacht-Ablauf, Wecker mit sanftem Anstieg + Sicherung, Morgen-Eintrag.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/Views/NightFlowView.swift",
+      "stunden": 4,
+      "stunden_ist": 4
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Tagebuch, Verlauf (Diagramme), Profil „Ich“ mit PDF-Protokoll.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/Views/TrendView.swift",
+      "stunden": 3,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Bezahlseite ehrlich (gratis: Wecker, Tagebuch, 7 Tage).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/Recipe.swift",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Sprachauswahl + 8 Sprachen (196 Texte je Sprache).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/L10n.swift",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Zweites Modell hat FR/ES/IT/PT/NL/PL gegengelesen (~90 Verbesserungen).",
+      "link": "",
+      "nr": 21,
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Texte geprüft; Bau in der CI grün.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Prüflauf 49310522061 grün: Bau und alle 11 Tests.",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49310522061",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Hochladen zu TestFlight gestartet (braucht den App-Eintrag bei Apple, Frage schlaf-appstore-eintrag).",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 6
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 6
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0
+    },
+    {
+      "nr": 30,
+      "phase": "Entwürfe",
+      "titel": "Entwurfsseite v2: 5 Grunddesigns, je Bildschirm 5 Varianten inkl. Marktführer-Nachzeichnung",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Veröffentlicht; Empfehlung Grunddesign „Morgenröte“.",
+      "link": "https://claude.ai/artifact/JPgGNn5o9GH9XZttqpfxdw",
+      "stunden": 3,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 31,
+      "phase": "Bau",
+      "titel": "App auf empfohlenes Grunddesign „Morgenröte“ umstellen (Farben, Schrift, Ecken)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Palette und Überschriften umgestellt.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/Sources/Palette.swift",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 32,
+      "phase": "Bau",
+      "titel": "App-Symbol im Grunddesign Morgenröte neu",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 33,
+      "phase": "Test",
+      "titel": "Bildschirmfotos prüfen (auch Französisch/Polnisch) und mit der Empfehlung vergleichen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 34,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen Sleep Cycle einarbeiten (7 Videos beauftragt)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "6 Videos ausgewertet; Abgleich in Apps/SchlafTagebuch/LEITBILD.md Abschnitt 5: Abläufe bestätigt, Preis 39,99 €/Jahr belegt, keine Lücke im Nachtbuch",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 35,
+      "phase": "Bau",
+      "titel": "2. Schritt: Abgleich iPhone/iPad über die eigene iCloud",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 8
+    },
+    {
+      "nr": 36,
+      "phase": "Bau",
+      "titel": "Wecker-Sicherung mit AlarmKit (iOS 26) prüfen und einbauen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "titel": "Hürde: Bewertungshinweis Hintergrund-Ton (Apple 2.5.4)",
+      "status": "offen",
+      "phase": "Veröffentlichung"
+    },
+    {
+      "titel": "Hürde: Keine Diagnose, kein Medizinprodukt (Wortwahl prüfen)",
+      "status": "offen",
+      "phase": "Veröffentlichung"
+    },
+    {
+      "titel": "Hürde: Wecker-Zuverlässigkeit im Store-Text, AlarmKit prüfen",
+      "status": "offen",
+      "phase": "Veröffentlichung"
+    },
+    {
+      "titel": "Design-Abstimmung mit Astra (Runde 1 blind + Astra-Entwürfe), Platz 1 einbauen",
+      "status": "laeuft",
+      "phase": "Entwürfe"
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild Sleep Cycle",
+      "art": "Analyse",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
+      "beschreibung": "Menü, Abläufe, Funktionsliste, Preise"
+    },
+    {
+      "titel": "Soll-Konzept Nachtbuch",
+      "art": "Analyse",
+      "version": "2",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/SOLL.md",
+      "beschreibung": "mit Sprachen und 2. Schritt iCloud"
+    },
+    {
+      "titel": "Entwurfsseite v2 (Grunddesign + 5 Varianten)",
+      "art": "Entwürfe",
+      "version": "2",
+      "datum": "2026-12-14",
+      "url": "https://claude.ai/artifact/JPgGNn5o9GH9XZttqpfxdw",
+      "beschreibung": "5 Grunddesigns, 7 Bildschirme × 5 Varianten inkl. Marktführer"
+    },
+    {
+      "titel": "Entwurfsseite",
+      "art": "Entwürfe",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://claude.ai/artifact/LzdMXvfUohh24rmtZTf4QZ",
+      "beschreibung": "7 Bildschirme, je Platz 1–4"
+    },
+    {
+      "titel": "Erste Fassung (Quelltext)",
+      "art": "Download",
+      "version": "1.0 (1)",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild/Apps/SchlafTagebuch",
+      "beschreibung": "mit Sprachauswahl, 8 Sprachen"
+    }
+  ],
+  "festlegungen": [
+    {
+      "text": "Inhaber 14.12.: Schlaf-Tagebuch wird weitergebaut.",
+      "datum": "2026-12-14",
+      "quelle": "koordination/SOLL.md Nachtrag 03:35"
+    },
+    {
+      "text": "Inhaber 14.12.: 8 Sprachen mit Sprachauswahl im Profil.",
+      "datum": "2026-12-14",
+      "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
+    },
+    {
+      "text": "Annahme: keine Mikrofon-Messung, nur Tagebuch + Wecker.",
+      "datum": "2026-12-14",
+      "quelle": "koordination/entscheidungen/schlaf.md"
+    },
+    {
+      "text": "Annahme: Preis 35,99 €/Jahr, 8,99 €/Monat, 7 Tage Test.",
+      "datum": "2026-12-14",
+      "quelle": "Apps/SchlafTagebuch/SOLL.md"
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-14",
+      "text": "Prüflauf grün; TestFlight-Hochladen gestartet."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Entwurfsseite v2 (5 Grunddesigns, 5 Varianten je Bildschirm), App auf „Morgenröte“ umgestellt; Prüflauf 1: Bau grün, ein Test korrigiert."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Sprachauswahl (Wie das iPhone + 8 Sprachen) eingebaut, erster Prüflauf gestartet."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Erste Fassung gebaut (Platz 1 der Entwürfe)."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Leitbild Sleep Cycle, Soll, Entwurfsseite."
+    }
+  ],
+  "links": [
+    {
+      "titel": "Zweig",
+      "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild"
+    }
+  ],
+  "aktualisiert": "2026-12-14T16:20:00Z",
+  "von": "1 App-Programmierung › Schlaf-Tagebuch (Konto 1)"
 }

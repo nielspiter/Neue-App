@@ -22,3 +22,6 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | partnersuche | Jugendschutz, Moderation, Daten | Recht/Daten | prüfen lassen | Inhaber | offen |
 | kichat, preisalarme, flugtracker, partnersuche | Daten verlassen das Handy (Kernfunktion) | Daten | im Datenblatt ausweisen | Chat | offen |
 | astrologie, scanner, speicher, fernbedienung | Apple 4.3 (Kategorie voll) | Apple | eigene Nische begründen | Chat | offen |
+| schlaf | Hintergrund-Ton hält die App nachts wach (Apple-Regel 2.5.4) | Apple | Bewertungshinweis für Apple schreiben (nur während „Gute Nacht“ aktiv, hörbarer Wecker) | Chat | offen |
+| schlaf | Keine Diagnose, kein Medizinprodukt (Schlafprotokoll für den Arzt) | Recht (Medizinprodukt) | Wortwahl in App und Store prüfen lassen („Tagebuch“, nie „Befund“) | Inhaber | offen |
+| schlaf | Wecker-Zuverlässigkeit (App muss offen bleiben; Sicherung über Mitteilungen) | Apple/Haftung | Hinweis im Store-Text; AlarmKit (iOS 26) prüfen | Chat | offen |
