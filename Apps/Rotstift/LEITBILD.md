@@ -37,6 +37,16 @@ für Eltern statt Lösungen für Schüler zu liefern (`docs/branche/funktionen/R
 - **Beklagt (Store, Tests):** falsche Antworten, nur ein Foto je Frage, Grenze der Gratisfragen unklar, Werbung, ByteDance/Datenfrage.
 - **Gelobt:** schnell, Schritt-für-Schritt, viele Fächer.
 
+## 2b. Bewertungen (erste Auswertung 14.12., Konto 2; Ziel ≥ 40 Einzelbewertungen noch offen)
+- **Falsche Antworten, sicher vorgetragen** – häufigste Klage (Store US; Auswertung von 791 Bewertungen mehrerer Löser-Apps: 138 Klagen über falsche
+  Antworten bei Gauth, Quelle eines Mitbewerbers, mit Vorsicht). Textaufgaben und mehrschrittige Aufgaben besonders schwach; Widerspruch wird ignoriert.
+  → Rotstift: Sicherheitsstufe je Aufgabe, „unsicher – bitte selbst ansehen“ statt falscher Gewissheit; Einspruch je Aufgabe ändert die Wertung.
+- **Abo-Ärger** – Abbuchung in der „Gratis“-Probezeit (11,99 $), Kündigen schwer zu finden, Gratis-Umfang gekürzt, Lösungsschritte hinter der Bezahlschranke.
+  → Rotstift: klare Zahl Gratis-Korrekturen, Erinnerung vor Ende der Probezeit, „Abo kündigen“ im Profil sichtbar.
+- **Gelobt:** Tempo, Schritt-für-Schritt bei einfachen Gleichungen.
+Quellen: https://apps.apple.com/us/app/gauth-ai-study-companion/id1542571008?see-all=reviews · https://learn.askpoppy.ai/research/homework-app-reviews-2026/ ·
+https://www.timtis.com/blog/gauth-ai-review/ · https://aidetectplus.com/blog/gauth-review · https://justuseapp.com/en/app/1542571008/gauth-ai-study-companion/reviews
+
 ## 3. Was Rotstift davon nimmt und was nicht
 
 | Leitbild | Rotstift |
