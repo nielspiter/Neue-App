@@ -16,11 +16,11 @@
  },
  "zustaendig": "Konto 1 und Konto 2 (gleicher Zweig claude/bibel-leitbild)",
  "ampel": "gruen",
- "fortschritt": 58,
- "stand": "Erste Fassung in 8 Sprachen mit Sprachauswahl; erster Prüflauf auf GitHub grün. Testversion wartet nur auf den App-Eintrag bei Apple.",
+ "fortschritt": 62,
+ "stand": "Erste Fassung in 8 Sprachen mit Sprachauswahl; Bibeltext in 6 Sprachen; zwei Prüfläufe grün. Testversion wartet nur auf den App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
- "naechstes": "Gemeinfreie Bibeltexte für FR–PL beschaffen; Testversion, sobald der App-Eintrag steht.",
+ "naechstes": "Bibeltext für Niederländisch und Polnisch suchen; App-Store-Texte in 8 Sprachen vorbereiten; Testversion, sobald der App-Eintrag steht.",
  "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung unter Fragen).",
  "meilensteine": [
   {
@@ -89,8 +89,8 @@
   {
    "titel": "Bibeltexte in allen 8 Sprachen",
    "soll": "gemeinfreie Übersetzungen",
-   "ist": "",
-   "status": "offen",
+   "ist": "6 von 8 Sprachen (DE, EN, FR, ES, IT, PT)",
+   "status": "laeuft",
    "datum": "2027-01-08",
    "schaetzung": true,
    "niels": ""
@@ -369,8 +369,8 @@
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Prüflauf grün: Übersetzungen, Kern-Tests, App bauen und testen.",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49290702600",
+   "ergebnis": "Zwei Prüfläufe grün (Bau und Tests), zuletzt mit Bibeltexten in 6 Sprachen.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49294202424",
    "stunden": 3,
    "stunden_ist": 0.5
   },
@@ -438,11 +438,12 @@
    "nr": 30,
    "phase": "Bau",
    "titel": "Gemeinfreie Bibeltexte für FR/ES/IT/PT/NL/PL beschaffen und Lizenz belegen (z. B. Louis Segond 1910, Reina-Valera 1909, Diodati, Almeida, Statenvertaling, Biblia Gdańska)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "FR Segond 1910, ES Reina-Valera 1909, IT Riveduta 1927, PT Bíblia Portuguesa Mundial eingebaut (Prüflauf grün). Offen: NL (Datei fehlt in der Quelle), PL (nur geschützte Texte gefunden).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/LIZENZ.md",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 31,
@@ -466,6 +467,14 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Prüflauf 2 grün",
+   "art": "Bericht",
+   "version": "1.0 (1)",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49294202424",
+   "beschreibung": "mit Bibeltexten in 6 Sprachen"
+  },
   {
    "titel": "Prüflauf grün",
    "art": "Bericht",
@@ -527,6 +536,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Bibeltext jetzt auch auf Französisch, Spanisch, Italienisch, Portugiesisch; Prüflauf grün."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Erster Prüflauf grün (Bau und Tests); Übersetzungen gegengelesen."
   },
   {
@@ -560,6 +573,6 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-14 14:55",
+ "aktualisiert": "2026-12-14 15:30",
  "von": "1 App-Programmierung › Bibel & Glaube (Konto 1)"
 }
