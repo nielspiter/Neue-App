@@ -6662,3 +6662,35 @@
   }
 }
 
+2026-12-14T18:40:12Z Hausrunde 19 https://www.youtube.com/watch?v=4EQAt7rG3XE HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:40:14Z Baukasten 19 https://www.youtube.com/watch?v=YxbkokmnJ7k HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:41:09Z Rezeptheft 19 https://www.youtube.com/watch?v=KqJH2a_npJE HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:41:12Z Haltungscheck 20 https://www.youtube.com/watch?v=jMyo1PCIIdg HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
