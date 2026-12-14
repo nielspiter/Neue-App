@@ -14,13 +14,13 @@
   "folge": "2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers (kein Teilen mit anderen; Inhaber 13.12.).",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 1 und Konto 2 (gleicher Zweig claude/bibel-leitbild)",
+ "zustaendig": "Konto 2 (Übernahme bis Mi 16.12. 9:00 Wien), Zweig claude/bibel-leitbild",
  "ampel": "gruen",
  "fortschritt": 62,
  "stand": "Erste Fassung in 8 Sprachen mit Sprachauswahl; Bibeltext in 6 Sprachen; zwei Prüfläufe grün. Testversion wartet nur auf den App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
- "naechstes": "Empfohlenen Stil „Laudes – Morgenlicht“ und die Empfehlungs-Varianten in die App bauen, dann Prüflauf.",
+ "naechstes": "Design-Abstimmung mit Astra (Runde 1 läuft), Ergebnis als Platz 1 bauen; Prüflauf der Laudes-Fassung.",
  "niels_muss": "Wenn Sie mögen: Grundstil und Varianten wählen (Frage auf dieser Seite). App-Eintrag bei Apple anlegen.",
  "meilensteine": [
   {
@@ -228,7 +228,7 @@
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "Varianten-Zeile beantragt (classic, segments, rows …, serif), Eintrag durch die Steuerung offen.",
+   "ergebnis": "Varianten-Zeile beantragt (koordination/meldungen/an-steuerung.md 14.12. 15:20 UTC), Eintrag durch Steuerung/Kern offen.",
    "link": "",
    "stunden": 0.5
   },
@@ -495,6 +495,16 @@
    "ergebnis": "",
    "link": "",
    "stunden": 3
+  },
+  {
+   "nr": 36,
+   "phase": "Entwürfe",
+   "titel": "Design-Abstimmung Claude ⇄ Astra (Bewertung A–F, Abstand, kein KI-Look), höchstens 3 Runden",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Runde 1 blind gestartet: 7 Vergleichsbilder + 2 Graustufen-Bilder, zweiter Claude-Prüfer ohne Vorwissen.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/bibel-leitbild/Apps/BibelGlaube/entwuerfe/abstimmung",
+   "stunden": 3
   }
  ],
  "ergebnisse": [
@@ -575,6 +585,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Konto 2 übernimmt bis Mi 16.12. 9:00 Wien; Datenschutz-/Hilfeseite fertig; Design-Abstimmung Runde 1 gestartet."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Neue Entwurfs-Auswahl mit 5 eigenen Grundstilen; Gegenprobe durch zweites Modell."
   },
   {
@@ -616,6 +630,6 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-14 16:20",
- "von": "1 App-Programmierung › Bibel & Glaube (Konto 1)"
+ "aktualisiert": "2026-12-14T15:35:00Z",
+ "von": "Konto 2 · Bibel & Glaube (Teil 2)"
 }
