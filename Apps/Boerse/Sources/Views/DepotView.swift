@@ -177,17 +177,37 @@ struct FreibetragUhr: View {
     /// Freistellungsauftrag bei der Bank (nur DE, aus dem Profil).
     var freistellung: Double = 0
 
+    private var titel: String {
+        switch freibetrag.land {
+        case .de: return T("allowance.title", String(jahr))
+        case .at: return T("allowance.at.title", String(jahr))
+        case .ch: return T("allowance.ch.title", String(jahr))
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Marke(T("allowance.title", String(jahr)))
-            switch freibetrag.land {
-            case .de:
-                HStack(alignment: .lastTextBaseline, spacing: 10) {
-                    Zaehlwerk(wert: Int(freibetrag.verbraucht.rounded()), stellen: 4)
+            Marke(titel)
+            HStack(alignment: .lastTextBaseline, spacing: 10) {
+                Zaehlwerk(wert: Int(freibetrag.zaehlerWert.rounded()), stellen: 4)
+                    .layoutPriority(1)
+                switch freibetrag.land {
+                case .de:
                     Text(T("allowance.of", (freibetrag.grenze ?? 0).geldGanz))
                         .font(stil.notiz)
                         .foregroundStyle(stil.gedaempft)
+                case .at:
+                    Text(T("allowance.at.kest"))
+                        .font(stil.notiz)
+                        .foregroundStyle(stil.gedaempft)
+                case .ch:
+                    Text(T("allowance.ch.vst"))
+                        .font(stil.notiz)
+                        .foregroundStyle(stil.gedaempft)
                 }
+            }
+            switch freibetrag.land {
+            case .de:
                 Skala(anteil: freibetrag.anteil ?? 0)
                 Text(T("allowance.left", (freibetrag.rest ?? 0).geld))
                     .font(stil.text)
@@ -198,23 +218,11 @@ struct FreibetragUhr: View {
                         .foregroundStyle(stil.gedaempft)
                 }
             case .at:
-                HStack(alignment: .lastTextBaseline, spacing: 10) {
-                    Zaehlwerk(wert: Int((freibetrag.kest ?? 0).rounded()), stellen: 4)
-                    Text(T("allowance.at.kest"))
-                        .font(stil.notiz)
-                        .foregroundStyle(stil.gedaempft)
-                }
                 Text(T("allowance.at.text", freibetrag.verbraucht.geld))
                     .font(stil.text)
                     .foregroundStyle(stil.tinte)
             case .ch:
-                HStack(alignment: .lastTextBaseline, spacing: 10) {
-                    Zaehlwerk(wert: Int(freibetrag.verbraucht.rounded()), stellen: 4)
-                    Text(T("allowance.ch.income"))
-                        .font(stil.notiz)
-                        .foregroundStyle(stil.gedaempft)
-                }
-                Text(T("allowance.ch.text"))
+                Text(T("allowance.ch.text", freibetrag.verbraucht.geld))
                     .font(stil.text)
                     .foregroundStyle(stil.tinte)
             }
@@ -243,8 +251,10 @@ struct Zaehlwerk: View {
                 Text(eintrag.element)
                     .font(stil.zaehlwerk)
                     .foregroundStyle(stil.tinte)
+                    .lineLimit(1)
+                    .minimumScaleFactor(ziffern.count >= 5 ? 0.55 : 0.8)
                     .contentTransition(.numericText())
-                    .frame(minWidth: 26, minHeight: 38)
+                    .frame(minWidth: ziffern.count >= 5 ? 18 : 26, minHeight: ziffern.count >= 5 ? 30 : 38)
                     .background(stil.messingHell, in: RoundedRectangle(cornerRadius: stil.radiusZiffer, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: stil.radiusZiffer, style: .continuous)
                         .stroke(stil.messing, lineWidth: stil.linieFein))
@@ -286,19 +296,24 @@ struct KostenBeleg: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Marke(T("costs.title"))
-            BelegZeile(titel: T("costs.order"), wert: kosten.ordergebuehren)
             BelegZeile(titel: T("costs.custody"), wert: kosten.depotgebuehr)
             BelegZeile(titel: T("costs.funds"), wert: kosten.fondskosten)
             Rectangle()
                 .stroke(style: StrokeStyle(lineWidth: stil.linieFein, dash: stil.belegStrich))
                 .frame(height: 1)
                 .foregroundStyle(stil.gedaempft)
-            BelegZeile(titel: T("costs.sum"), wert: kosten.summe, stark: true)
+            BelegZeile(titel: T("costs.sum"), wert: kosten.laufend, stark: true)
             if let anteil = kosten.anteil(am: depotwert) {
                 Text(T("costs.share", anteil.prozent))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
             }
+            Marke(T("costs.once.title"))
+                .padding(.top, 8)
+            BelegZeile(titel: T("costs.order"), wert: kosten.ordergebuehren)
+            Text(T("costs.once.note"))
+                .font(stil.notiz)
+                .foregroundStyle(stil.gedaempft)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)

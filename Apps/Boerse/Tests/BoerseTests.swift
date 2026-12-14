@@ -133,14 +133,15 @@ final class BoerseTests: XCTestCase {
         XCTAssertEqual(kosten.ordergebuehren, 7.40, accuracy: 0.001)
         XCTAssertEqual(kosten.depotgebuehr, 12)
         XCTAssertEqual(kosten.fondskosten, 20, accuracy: 0.001)
-        XCTAssertEqual(kosten.summe, 39.40, accuracy: 0.001)
-        XCTAssertEqual(kosten.anteil(am: 15000) ?? 0, 0.2627, accuracy: 0.001)
+        // Laufende Kosten im Jahr ohne Ordergebühren (die stehen getrennt als einmalige Gebühren).
+        XCTAssertEqual(kosten.laufend, 32, accuracy: 0.001)
+        XCTAssertEqual(kosten.anteil(am: 16000) ?? 0, 0.2, accuracy: 0.0001)
     }
 
     func testAllowanceGermanyAustriaSwitzerland() {
         let buchungen = [
-            BuchungsDaten(datum: date(2026, 5, 11), art: .ausschuettung, isin: "DE0008404005", betrag: 231),
-            BuchungsDaten(datum: date(2026, 3, 20), art: .ausschuettung, isin: "IE00BK5BQT80", betrag: 51),
+            BuchungsDaten(datum: date(2026, 5, 11), art: .ausschuettung, isin: "DE0008404005", betrag: 231, steuern: 63.53),
+            BuchungsDaten(datum: date(2026, 3, 20), art: .ausschuettung, isin: "IE00BK5BQT80", betrag: 51, steuern: 14.03),
             BuchungsDaten(datum: date(2025, 12, 20), art: .ausschuettung, isin: "IE00BK5BQT80", betrag: 100),
             BuchungsDaten(datum: date(2026, 3, 15), art: .kauf, isin: "IE00BK5BQT80", stueck: 25, kurs: 118.42, betrag: 2960.50)
         ]
@@ -149,16 +150,17 @@ final class BoerseTests: XCTestCase {
         XCTAssertEqual(de.verbraucht, 282, accuracy: 0.001)
         XCTAssertEqual(de.rest ?? 0, 718, accuracy: 0.001)
         XCTAssertEqual(de.anteil ?? 0, 0.282, accuracy: 0.0001)
-        XCTAssertNil(de.kest)
+        XCTAssertEqual(de.zaehlerWert, 282, accuracy: 0.001)
         let gemeinsam = Rechner.freibetrag(land: .de, gemeinsam: true, buchungen: buchungen, jahr: 2026, calendar: calendar)
         XCTAssertEqual(gemeinsam.grenze, 2000)
         XCTAssertEqual(gemeinsam.rest ?? 0, 1718, accuracy: 0.001)
         let at = Rechner.freibetrag(land: .at, gemeinsam: false, buchungen: buchungen, jahr: 2026, calendar: calendar)
         XCTAssertNil(at.grenze)
-        XCTAssertEqual(at.kest ?? 0, 77.55, accuracy: 0.001)
+        XCTAssertEqual(at.einbehalten, 77.56, accuracy: 0.001)
+        XCTAssertEqual(at.zaehlerWert, 77.56, accuracy: 0.001)
         let ch = Rechner.freibetrag(land: .ch, gemeinsam: false, buchungen: buchungen, jahr: 2026, calendar: calendar)
         XCTAssertNil(ch.grenze)
-        XCTAssertNil(ch.kest)
+        XCTAssertEqual(ch.zaehlerWert, ch.einbehalten)
         let voll = Rechner.freibetrag(land: .de, gemeinsam: false,
                                       buchungen: [BuchungsDaten(datum: date(2026, 1, 5), art: .ausschuettung, isin: "X", betrag: 1500)],
                                       jahr: 2026, calendar: calendar)

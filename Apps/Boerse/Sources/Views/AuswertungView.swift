@@ -86,9 +86,9 @@ struct AuswertungView: View {
     private var roentgen: some View {
         let kosten = Rechner.kostenImJahr(positionen: daten, buchungen: buchungen.map(\.daten), depotgebuehr: depotgebuehr, stichtag: .now)
         let teile = [
-            KostenTeil(titel: T("costs.order"), wert: kosten.ordergebuehren),
             KostenTeil(titel: T("costs.custody"), wert: kosten.depotgebuehr),
-            KostenTeil(titel: T("costs.funds"), wert: kosten.fondskosten)
+            KostenTeil(titel: T("costs.funds"), wert: kosten.fondskosten),
+            KostenTeil(titel: T("costs.once.title"), wert: kosten.ordergebuehren)
         ]
         let groesster = max(teile.map { $0.wert }.max() ?? 0, 0.01)
         return VStack(alignment: .leading, spacing: 12) {

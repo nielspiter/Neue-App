@@ -1,0 +1,14 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-begruessung -shotStage 0
+1-fragebogen-land -shotStage 0 -shotQuestion 1
+2-startplan -shotStage 1
+3-depot -shotStage 2 -seedDemo YES
+4-erfassen -shotStage 2 -seedDemo YES -shotOpen erfassen
+5-ausschuettungen -shotStage 2 -seedDemo YES -startTab ausschuettungen
+6-wissen -shotStage 2 -seedDemo YES -startTab wissen
+7-ich -shotStage 2 -seedDemo YES -startTab ich
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+3-depot-oesterreich -shotStage 2 -seedDemo YES -depot.land at
+7-ich-franzoesisch -shotStage 2 -seedDemo YES -startTab ich -app.language fr
+dark
+3-depot-dunkel -shotStage 2 -seedDemo YES

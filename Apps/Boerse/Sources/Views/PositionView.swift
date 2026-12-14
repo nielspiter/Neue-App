@@ -16,7 +16,7 @@ struct PositionView: View {
         buchungen.filter { $0.art == .ausschuettung }.reduce(0.0) { $0 + $1.betrag }
     }
     private var kostenImJahr: Double {
-        Rechner.kostenImJahr(positionen: [position.daten], buchungen: buchungen.map(\.daten), depotgebuehr: 0, stichtag: .now).summe
+        Rechner.kostenImJahr(positionen: [position.daten], buchungen: buchungen.map(\.daten), depotgebuehr: 0, stichtag: .now).laufend
     }
 
     var body: some View {

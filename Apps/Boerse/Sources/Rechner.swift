@@ -95,21 +95,25 @@ enum Rechner {
 
     // MARK: Kosten im Jahr
 
+    /// Kosten des Depots. „Kostet mich im Jahr“ sind nur die laufenden Kosten (Depotgebühr + Fondskosten);
+    /// Ordergebühren der letzten 12 Monate stehen getrennt als einmalige Gebühren.
     struct Kosten: Equatable {
+        /// Einmalige Gebühren der letzten 12 Monate (Order, Börse, fremde Spesen, eigene Gebühren-Buchungen).
         var ordergebuehren: Double
         var depotgebuehr: Double
         var fondskosten: Double
 
-        var summe: Double { ordergebuehren + depotgebuehr + fondskosten }
+        /// Laufende Kosten im Jahr: Depotgebühr + Summe(Wert × TER). Ohne Ordergebühren.
+        var laufend: Double { depotgebuehr + fondskosten }
 
-        /// Anteil am Depotwert in Prozent; `nil` bei leerem Depot.
+        /// Laufende Kosten im Jahr als Anteil am Depotwert in Prozent; `nil` bei leerem Depot.
         func anteil(am depotwert: Double) -> Double? {
-            depotwert > 0 ? summe / depotwert * 100 : nil
+            depotwert > 0 ? laufend * 100 / depotwert : nil
         }
     }
 
-    /// Kosten der letzten 12 Monate: Ordergebühren (Gebühren aller Buchungen und eigene Gebühren-Buchungen)
-    /// + Depotgebühr + Summe(Wert × laufende Kosten).
+    /// Kosten: laufend (Depotgebühr + Summe(Wert × laufende Kosten)) und getrennt die einmaligen Gebühren
+    /// der letzten 12 Monate (Gebühren aller Buchungen und eigene Gebühren-Buchungen).
     static func kostenImJahr(positionen: [PositionsDaten], buchungen: [BuchungsDaten], depotgebuehr: Double,
                              stichtag: Date, calendar: Calendar = .current) -> Kosten {
         let beginn = calendar.date(byAdding: .month, value: -12, to: stichtag) ?? stichtag
@@ -118,7 +122,7 @@ enum Rechner {
             .reduce(0.0) { summe, buchung in
                 summe + max(0, buchung.gebuehren) + (buchung.art == .gebuehr ? abs(buchung.betrag) : 0)
             }
-        return Kosten(ordergebuehren: order, depotgebuehr: max(0, depotgebuehr), fondskosten: fondskosten(positionen))
+        return Kosten(ordergebuehren: Rechner.runde(order), depotgebuehr: max(0, depotgebuehr), fondskosten: fondskosten(positionen))
     }
 
     /// Laufende Fondskosten im Jahr: Summe(Wert × TER).
@@ -130,16 +134,19 @@ enum Rechner {
 
     static let pauschbetragDE = 1000.0
     static let pauschbetragDEGemeinsam = 2000.0
+    /// AT: Kapitalertragsteuer 27,5 % (kein Freibetrag). CH: Verrechnungssteuer 35 %. Nur zur Erklärung angezeigt.
     static let kestAT = 0.275
+    static let verrechnungssteuerCH = 0.35
 
+    /// Hauptanzeige je Land: DE Pauschbetrag-Zähler, AT einbehaltene KESt, CH einbehaltene Verrechnungssteuer.
     struct Freibetrag: Equatable {
         var land: Steuerland
         /// Sparer-Pauschbetrag (nur DE).
         var grenze: Double?
         /// Steuerpflichtige Erträge im Kalenderjahr.
         var verbraucht: Double
-        /// AT: rechnerische KESt (27,5 %) auf die Erträge, nur als Übersicht.
-        var kest: Double?
+        /// Dieses Jahr einbehaltene Steuern auf Ausschüttungen (AT: KESt, CH: Verrechnungssteuer, DE: KapESt/Soli/KiSt).
+        var einbehalten: Double
 
         var rest: Double? { grenze.map { max(0, $0 - verbraucht) } }
 
@@ -148,6 +155,9 @@ enum Rechner {
             guard let grenze, grenze > 0 else { return nil }
             return min(1, verbraucht / grenze)
         }
+
+        /// Betrag, den das Zählwerk zeigt.
+        var zaehlerWert: Double { land == .de ? verbraucht : einbehalten }
     }
 
     /// Steuerpflichtige Erträge eines Kalenderjahrs: Bruttobeträge der Ausschüttungen.
@@ -161,14 +171,9 @@ enum Rechner {
     static func freibetrag(land: Steuerland, gemeinsam: Bool, buchungen: [BuchungsDaten], jahr: Int,
                            calendar: Calendar = .current) -> Freibetrag {
         let ertraege = steuerpflichtigeErtraege(buchungen, jahr: jahr, calendar: calendar)
-        switch land {
-        case .de:
-            return Freibetrag(land: .de, grenze: gemeinsam ? pauschbetragDEGemeinsam : pauschbetragDE, verbraucht: ertraege, kest: nil)
-        case .at:
-            return Freibetrag(land: .at, grenze: nil, verbraucht: ertraege, kest: runde(ertraege * kestAT))
-        case .ch:
-            return Freibetrag(land: .ch, grenze: nil, verbraucht: ertraege, kest: nil)
-        }
+        let einbehalten = Rechner.runde(steuernAufAusschuettungen(buchungen, jahr: jahr, calendar: calendar))
+        let grenze: Double? = land == .de ? (gemeinsam ? pauschbetragDEGemeinsam : pauschbetragDE) : nil
+        return Freibetrag(land: land, grenze: grenze, verbraucht: ertraege, einbehalten: einbehalten)
     }
 
     // MARK: Streuung und Klumpen
