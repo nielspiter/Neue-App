@@ -939,3 +939,10 @@
 "inv.ruler.a11y" = "Value ruler: estimated range %@";
 "inv.ruler.a11y.asking" = "Value ruler: estimated range %1$@, asking price %2$@";
 "questions.count" = "%d questions";
+"inv.market.around" = "about %@";
+"inv.market.quick" = "Quick sale";
+"inv.market.quick.d" = "Flea market, classified ad within days";
+"inv.market.patient" = "Patient sale";
+"inv.market.patient.d" = "Good listing, online auction";
+"inv.market.dealer" = "At a dealer";
+"inv.market.dealer.d" = "Shop price you would pay there";

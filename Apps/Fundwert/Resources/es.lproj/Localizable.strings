@@ -939,3 +939,10 @@
 "inv.ruler.a11y" = "Regla de valor: rango estimado %@";
 "inv.ruler.a11y.asking" = "Regla de valor: rango estimado %1$@, precio pedido %2$@";
 "questions.count" = "%d preguntas";
+"inv.market.around" = "aprox. %@";
+"inv.market.quick" = "Venta rápida";
+"inv.market.quick.d" = "Mercadillo, anuncio en pocos días";
+"inv.market.patient" = "Venta con paciencia";
+"inv.market.patient.d" = "Buen anuncio, subasta en línea";
+"inv.market.dealer" = "En un anticuario";
+"inv.market.dealer.d" = "Precio de tienda que pagarías allí";

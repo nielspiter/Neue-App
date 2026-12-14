@@ -168,3 +168,51 @@ struct RegisterTabs: View {
         .overlay(alignment: .bottom) { Rectangle().fill(Inv.ink).frame(height: 1) }
     }
 }
+
+/// Platz 1 Ergebnis: „Drei Märkte“ als Zeilen eines Karteiblatts. Jede Zeile nennt, wo der Preis gilt, die Spanne in Mono
+/// und die Sicherheit. Zahlen kommen nur aus der Schätzung (schnell = unterer Wert, mit Geduld = üblich bis oben,
+/// Händler = Händlerpreis, nur wenn die Auswertung einen nennt).
+struct DreiMaerkte: View {
+    let analysis: AntiqueAnalysis
+
+    private var rows: [(key: String, text: String)] {
+        let value = analysis.value.normalized
+        let currency = value.currency
+        var list: [(String, String)] = [
+            ("quick", T("inv.market.around", Money.format(value.low, currency: currency))),
+            ("patient", "\(Money.format(value.typical, currency: currency))–\(Money.format(value.high, currency: currency))")
+        ]
+        if let dealer = analysis.dealerPrice, dealer.high > 0 {
+            list.append(("dealer", "\(Money.format(min(dealer.low, dealer.high), currency: currency))–\(Money.format(max(dealer.low, dealer.high), currency: currency))"))
+        }
+        return list
+    }
+
+    var body: some View {
+        let certainty = Certainty(analysis.valueConfidence)
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(rows, id: \.key) { row in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("inv.market.\(row.key)")).font(InvFont.text(15, weight: .semibold)).foregroundStyle(Inv.ink)
+                        Text(T("inv.market.\(row.key).d")).font(InvFont.text(12, relativeTo: .caption)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(row.text).font(InvFont.mono(15, relativeTo: .body, bold: true)).foregroundStyle(Inv.ink)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                        Label(certainty.title, systemImage: certainty.symbol)
+                            .font(InvFont.mono(10, relativeTo: .caption2)).foregroundStyle(certainty.color)
+                    }
+                }
+                .padding(.vertical, 10)
+                .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.horizontal, 12)
+        .background(Inv.card)
+        .overlay(Rectangle().strokeBorder(Inv.ink, lineWidth: 1))
+    }
+}

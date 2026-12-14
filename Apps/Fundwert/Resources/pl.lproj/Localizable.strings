@@ -939,3 +939,10 @@
 "inv.ruler.a11y" = "Linijka wartości: szacowany zakres %@";
 "inv.ruler.a11y.asking" = "Linijka wartości: szacowany zakres %1$@, cena na stoisku %2$@";
 "questions.count" = "Pytania: %d";
+"inv.market.around" = "ok. %@";
+"inv.market.quick" = "Szybka sprzedaż";
+"inv.market.quick.d" = "Pchli targ, ogłoszenie w kilka dni";
+"inv.market.patient" = "Sprzedaż bez pośpiechu";
+"inv.market.patient.d" = "Dobre ogłoszenie, aukcja online";
+"inv.market.dealer" = "U antykwariusza";
+"inv.market.dealer.d" = "Cena w sklepie, którą byś tam zapłacił(a)";

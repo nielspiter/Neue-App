@@ -292,6 +292,8 @@ struct IdentityNote: View {
 struct ValueEvidence: View {
     @Environment(\.theme) private var theme
     let analysis: AntiqueAnalysis
+    /// Händlerpreis hier zeigen (im Ergebnis steht er schon in „Drei Märkte“).
+    var showsDealer = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -300,7 +302,7 @@ struct ValueEvidence: View {
                 Text(basis).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let dealer = analysis.dealerPrice, dealer.high > 0 {
+            if showsDealer, let dealer = analysis.dealerPrice, dealer.high > 0 {
                 let currency = analysis.value.normalized.currency
                 VStack(alignment: .leading, spacing: 2) {
                     KeyValueRow(T("value.dealer"),

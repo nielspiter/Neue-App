@@ -939,3 +939,10 @@
 "inv.ruler.a11y" = "Régua de valor: faixa estimada %@";
 "inv.ruler.a11y.asking" = "Régua de valor: faixa estimada %1$@, preço pedido %2$@";
 "questions.count" = "%d perguntas";
+"inv.market.around" = "cerca de %@";
+"inv.market.quick" = "Venda rápida";
+"inv.market.quick.d" = "Feira, anúncio em poucos dias";
+"inv.market.patient" = "Venda com paciência";
+"inv.market.patient.d" = "Bom anúncio, leilão online";
+"inv.market.dealer" = "Num antiquário";
+"inv.market.dealer.d" = "Preço de loja que pagarias lá";

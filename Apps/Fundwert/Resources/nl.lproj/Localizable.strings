@@ -939,3 +939,10 @@
 "inv.ruler.a11y" = "Waardeliniaal: geschatte bandbreedte %@";
 "inv.ruler.a11y.asking" = "Waardeliniaal: geschatte bandbreedte %1$@, vraagprijs %2$@";
 "questions.count" = "%d vragen";
+"inv.market.around" = "ca. %@";
+"inv.market.quick" = "Snel verkocht";
+"inv.market.quick.d" = "Rommelmarkt, advertentie binnen enkele dagen";
+"inv.market.patient" = "Met geduld verkocht";
+"inv.market.patient.d" = "Goede advertentie, online veiling";
+"inv.market.dealer" = "Bij een handelaar";
+"inv.market.dealer.d" = "Winkelprijs die je daar zou betalen";

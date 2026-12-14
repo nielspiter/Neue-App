@@ -939,3 +939,10 @@
 "inv.ruler.a11y" = "Righello del valore: intervallo stimato %@";
 "inv.ruler.a11y.asking" = "Righello del valore: intervallo stimato %1$@, prezzo richiesto %2$@";
 "questions.count" = "%d domande";
+"inv.market.around" = "circa %@";
+"inv.market.quick" = "Vendita rapida";
+"inv.market.quick.d" = "Mercatino, annuncio in pochi giorni";
+"inv.market.patient" = "Vendita con pazienza";
+"inv.market.patient.d" = "Buon annuncio, asta online";
+"inv.market.dealer" = "Da un antiquario";
+"inv.market.dealer.d" = "Prezzo in negozio che pagheresti lì";

@@ -939,3 +939,10 @@
 "inv.ruler.a11y" = "Wert-Lineal: geschätzte Spanne %@";
 "inv.ruler.a11y.asking" = "Wert-Lineal: geschätzte Spanne %1$@, Standpreis %2$@";
 "questions.count" = "%d Fragen";
+"inv.market.around" = "um %@";
+"inv.market.quick" = "Schnell verkauft";
+"inv.market.quick.d" = "Flohmarkt, Kleinanzeige in wenigen Tagen";
+"inv.market.patient" = "Mit Geduld verkauft";
+"inv.market.patient.d" = "Gutes Inserat, Online-Auktion";
+"inv.market.dealer" = "Beim Händler";
+"inv.market.dealer.d" = "Ladenpreis, den du dort zahlen würdest";

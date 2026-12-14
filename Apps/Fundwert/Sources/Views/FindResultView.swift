@@ -238,7 +238,8 @@ struct FindResultView: View {
                 ValueRange(estimate: value)
                 // Markenzeichen Wert-Lineal: Spanne auf einer Skala, am Flohmarkt mit Standpreis-Dreieck.
                 WertLineal(estimate: value, asking: isFlea ? askingPrice : 0)
-                ValueEvidence(analysis: analysis)
+                DreiMaerkte(analysis: analysis)
+                ValueEvidence(analysis: analysis, showsDealer: false)
                 Text(T("result.value.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
