@@ -1,5 +1,12 @@
 # Übergabe Schwangerschaft (Bauchgefühl) · Stand 14.12.2026 ca. 20:30 Wien (Konto 2)
 
+## Stand 14.12. ca. 21:45 Wien
+- CI grün auf 4a432cf3 (Bau + Tests Bauchgefuehl). Astra wieder aktiv: Runde 1 = EINIGUNG auf Mutterpass (alle 6 Bildschirme, „Agentur“).
+- Astra-Entwürfe „Nachtmaß“ gerendert (`entwuerfe/astra/`); gemeinsame Wahl Runde 2: Unter-Agent punktet Astra höher, aber „nah am KI-Standard“ → Mutterpass bleibt;
+  Astra Runde 2 (`frage-design-schwangerschaft-2`) eingereicht → Ergebnis abholen, in abstimmung.md eintragen, ggf. Runde 3.
+- Offen aus Aufträgen 19:50/23:40: Videos bis 45+15+15 (docs/leitbild/videos/Bauchgefuehl/), Bildschirm-Katalog lesen, Nachbesserung; Name/Logo-Runde mit Astra;
+  Symbol-„M“ in Epilogue neu erzeugen; TestFlight nach grünem Lauf.
+
 ## Marke (14.12. ca. 17:30 UTC): Name jetzt **Mamora** (Annahme nach 19:40/19:50, `marke/README.md`), Symbol Stempel-„M“ eingebaut. Astra gesperrt: OpenAI-Guthaben leer (gemeldet von Instrument lernen); Astra-Runden für Design, Name und Logo nachholen, sobald es wieder Guthaben gibt.
 
 ## NEU 14.12. abends · Konto 2 hat übernommen (Startauftrag koordination/start-konto2/schwangerschaft.md)
