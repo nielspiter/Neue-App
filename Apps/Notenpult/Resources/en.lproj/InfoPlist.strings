@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Notenpult";
+"NSCameraUsageDescription" = "Notenpult photographs your sheet music to read the key, tempo and sections for your practice plan.";
+"NSMicrophoneUsageDescription" = "Notenpult uses the microphone so the tuner can detect the pitch and you can record a run-through. This stays on your iPhone.";

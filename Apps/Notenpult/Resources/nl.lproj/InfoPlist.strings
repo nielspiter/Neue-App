@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Notenpult";
+"NSCameraUsageDescription" = "Notenpult fotografeert je bladmuziek om toonsoort, tempo en delen voor je oefenplan te herkennen.";
+"NSMicrophoneUsageDescription" = "Notenpult gebruikt de microfoon zodat het stemapparaat de toonhoogte herkent en je een doorspeelbeurt kunt opnemen. Dit blijft op je iPhone.";

@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Notenpult";
+"NSCameraUsageDescription" = "Notenpult fotografía tu partitura para reconocer tonalidad, tempo y secciones para tu plan de práctica.";
+"NSMicrophoneUsageDescription" = "Notenpult usa el micrófono para que el afinador reconozca la altura y puedas grabar una pasada. Esto se queda en tu iPhone.";

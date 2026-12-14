@@ -1,0 +1,30 @@
+{
+  "is_sheet_music": true,
+  "title": "Sonatine op. 36 Nr. 1",
+  "composer": "Muzio Clementi",
+  "instrument": "Klavier",
+  "key": "C-Dur",
+  "time_signature": "4/4",
+  "tempo_marking": "Allegro",
+  "tempo_bpm": 120,
+  "total_bars": 38,
+  "pages_seen": 1,
+  "level": "elementary",
+  "sections": [
+    {"from_bar": 1, "to_bar": 8, "label": "Thema", "difficulty": 2, "start_bpm": 72, "tip": "Rechte Hand allein, gleichmäßige Achtel, dann mit dem Alberti-Bass zusammen."},
+    {"from_bar": 9, "to_bar": 15, "label": "Läufe", "difficulty": 4, "start_bpm": 64, "tip": "Läufe in Gruppen zu vier Tönen, jede Gruppe mit Pause davor."},
+    {"from_bar": 16, "to_bar": 23, "label": "Mittelteil", "difficulty": 3, "start_bpm": 68, "tip": "Linke Hand allein mit Metronom, leise und gleichmäßig."},
+    {"from_bar": 24, "to_bar": 31, "label": "Reprise", "difficulty": 2, "start_bpm": 72, "tip": "Wie das Thema, jetzt mit der Dynamik aus den Noten."},
+    {"from_bar": 32, "to_bar": 38, "label": "Schluss", "difficulty": 3, "start_bpm": 68, "tip": "Schlussakkorde einzeln greifen, dann im Takt."}
+  ],
+  "hard_spots": [
+    {"bar": 11, "kind": "fast_run", "what": "Tonleiterlauf der rechten Hand über eine Oktave.", "how_to_practice": "Rhythmisch variieren: punktiert, dann umgekehrt punktiert."},
+    {"bar": 18, "kind": "rhythm", "what": "Gleichmäßige Achtel im Alberti-Bass.", "how_to_practice": "Linke Hand allein, leise, Daumen nicht betonen."},
+    {"bar": 36, "kind": "chords", "what": "Schlussakkorde mit beiden Händen gleichzeitig.", "how_to_practice": "Hände getrennt, dann zusammen, jeden Akkord stumm vorgreifen."}
+  ],
+  "first_step": "Beginne mit dem Thema bei ♩ = 72, rechte Hand allein.",
+  "confidence": "high",
+  "missing_photo": "",
+  "note": "",
+  "answer": ""
+}

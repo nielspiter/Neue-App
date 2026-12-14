@@ -223,7 +223,7 @@ struct Piece: Codable, Identifiable, Equatable {
 
     func count(_ status: SectionStatus) -> Int { sections.filter { $0.state.status == status }.count }
 
-    func hardSpots(in section: PieceSection) -> [HardSpot] {
+    func spots(in section: PieceSection) -> [HardSpot] {
         hardSpots.filter { section.contains(bar: $0.bar) }
     }
 

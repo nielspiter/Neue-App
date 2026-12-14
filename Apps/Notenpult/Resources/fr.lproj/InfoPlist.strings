@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Notenpult";
+"NSCameraUsageDescription" = "Notenpult photographie votre partition pour repérer la tonalité, le tempo et les sections de votre plan de travail.";
+"NSMicrophoneUsageDescription" = "Notenpult utilise le micro pour que l’accordeur reconnaisse la hauteur et que vous puissiez enregistrer un passage. Cela reste sur votre iPhone.";

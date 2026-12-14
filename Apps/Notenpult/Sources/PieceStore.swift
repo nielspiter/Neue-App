@@ -21,7 +21,7 @@ final class PieceStore {
     /// Vom Nutzer gewähltes heutiges Stück.
     private(set) var selectedPieceID: UUID?
 
-    @ObservationIgnored let folder: URL
+    let folder: URL
 
     init(folder: URL? = nil) {
         self.folder = folder ?? Self.defaultFolder
@@ -108,13 +108,13 @@ final class PieceStore {
     }
 
     func setTarget(_ bpm: Int, for pieceID: UUID) {
-        guard var piece = piece(pieceID) else { return }
+        guard var piece = self.piece(pieceID) else { return }
         piece.setTarget(bpm)
         update(piece)
     }
 
     func setPerformance(_ date: Date?, for pieceID: UUID) {
-        guard var piece = piece(pieceID) else { return }
+        guard var piece = self.piece(pieceID) else { return }
         piece.performanceDate = date
         update(piece)
     }
@@ -122,7 +122,7 @@ final class PieceStore {
     /// „Sauber“ (`clean == true`) oder „nochmal“ für einen Abschnitt; gibt den neuen Stand zurück.
     @discardableResult
     func record(clean: Bool, pieceID: UUID, sectionID: UUID, now: Date = CoreClock.now) -> SectionState? {
-        guard var piece = piece(pieceID), let index = piece.sections.firstIndex(where: { $0.id == sectionID }) else { return nil }
+        guard var piece = self.piece(pieceID), let index = piece.sections.firstIndex(where: { $0.id == sectionID }) else { return nil }
         let ladder = piece.ladder(for: piece.sections[index])
         let state = piece.sections[index].state
         piece.sections[index].state = clean ? ladder.clean(state, on: now) : ladder.again(state, on: now)
@@ -150,7 +150,7 @@ final class PieceStore {
         save()
     }
 
-    func takes(pieceID: UUID, sectionID: UUID?) -> [Take] {
+    func takeList(pieceID: UUID, sectionID: UUID?) -> [Take] {
         takes.filter { $0.pieceID == pieceID && (sectionID == nil || $0.sectionID == sectionID) }
             .sorted { $0.date > $1.date }
     }

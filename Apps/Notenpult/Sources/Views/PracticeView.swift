@@ -9,7 +9,6 @@ struct PracticeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(Metronome.self) private var metronome
     @Environment(TakeRecorder.self) private var recorder
-    @Environment(TunerEngine.self) private var tuner
     @Environment(\.dismiss) private var dismiss
 
     let target: PracticeTarget
@@ -112,7 +111,7 @@ struct PracticeView: View {
                 .foregroundStyle(Stil.muted)
                 .padding(.top, 6)
 
-            if !section.tip.isEmpty || !piece.hardSpots(in: section).isEmpty {
+            if !section.tip.isEmpty || !piece.spots(in: section).isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     PultLabel(T("practice.tips"))
                     if !section.tip.isEmpty {
@@ -121,7 +120,7 @@ struct PracticeView: View {
                             .foregroundStyle(Stil.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    ForEach(piece.hardSpots(in: section)) { spot in
+                    ForEach(piece.spots(in: section)) { spot in
                         HardSpotRow(spot: spot)
                     }
                 }
@@ -265,7 +264,7 @@ struct TakesBlock: View {
     @State private var showPaywall = false
 
     var body: some View {
-        let takes = store.takes(pieceID: piece.id, sectionID: section.id)
+        let takes = store.takeList(pieceID: piece.id, sectionID: section.id)
         let visible = core.purchases.hasAccess ? takes : Array(takes.prefix(1))
         VStack(alignment: .leading, spacing: 10) {
             PultLabel(T("takes.title"))

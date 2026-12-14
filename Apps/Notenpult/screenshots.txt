@@ -1,0 +1,20 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-begruessung -shotStage 0
+1-fragebogen-instrument -shotStage 0 -shotQuestion 1
+2-plan -shotStage 1
+3-pult -shotStage 2 -seedDemo YES
+4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+5-ueben -shotStage 2 -seedDemo YES -shotOpen practice
+6-metronom -shotStage 2 -seedDemo YES -shotOpen metronome
+6b-stimmgeraet -shotStage 2 -seedDemo YES -shotOpen tuner
+7-stuecke -shotStage 2 -seedDemo YES -startTab pieces
+8-tagebuch -shotStage 2 -seedDemo YES -startTab diary
+8b-fortschritt -shotStage 2 -seedDemo YES -startTab diary -shotDiary progress
+9-profil -shotStage 2 -seedDemo YES -startTab profile
+10-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+11-pult-franzoesisch -shotStage 2 -seedDemo YES -app.language fr
+11b-pult-polnisch -shotStage 2 -seedDemo YES -app.language pl
+12-pult-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+13-pult-dunkel -shotStage 2 -seedDemo YES

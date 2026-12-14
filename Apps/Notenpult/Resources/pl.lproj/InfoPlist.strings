@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Notenpult";
+"NSCameraUsageDescription" = "Notenpult fotografuje Twoje nuty, aby rozpoznać tonację, tempo i fragmenty do planu ćwiczeń.";
+"NSMicrophoneUsageDescription" = "Notenpult korzysta z mikrofonu, aby stroik rozpoznał wysokość dźwięku i abyś mógł nagrać przejście. To zostaje na Twoim iPhonie.";
