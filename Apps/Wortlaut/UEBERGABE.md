@@ -7,6 +7,7 @@
 - TestFlight 49301220227 gescheitert: „exportArchive Error Downloading App Information“ = App-Eintrag bei Apple fehlt. Frage an den Inhaber steht schon (koordination/projektseite/fragen/mitschrift-appstore-eintrag.json). Erst danach TestFlight erneut.
 - Nächste Schritte (koordination/auftraege.md neueste oben, SOLL.md Nachträge 16:30–18:25 Wien): (1) Grundstile/Stilregister, Mindestabstand ≥4/6 sichtbar und ≥3/6 im Aufbau zu Otter, feste Bewertung A–F mit zweitem Bewerter → entwuerfe/bewertung.md; kein KI-Look (Blindprüfung) → Punkt in SOLL.md. (2) Design-Abstimmung mit Astra (Rahmen 40 $ gesamt) → entwuerfe/abstimmung.md; Platz 1 gilt als freigegeben → bauen. (3) Mit Platz 1 fertig bauen (Stil-Werte zentral in Recipe.swift), ein Prüflauf, TestFlight sobald App-Eintrag da. (4) Nach jedem Schritt UEBERGABE.md, VERLAUF.md, koordination/projektseite/projekte/mitschrift.json (cznay1) nachziehen.
 - Verboten: send_message, send_later, ArtifactData, Workflow. Rückmeldungen nur als Dateien.
+- Ergänzung Konto 1: Entwurfsseite `entwuerfe/auswahl.html` erfüllt 14:50/15:00, noch nicht 15:40–18:15 („Graphit“ = Systemschrift + weiße runde Karten → nach 16:30/18:15 B wohl ersetzen). Bezahlseite jetzt Kern-Aufbau `.comparison`; dabei fehlt die Zeile „erste Abbuchung am …“ – für ehrliche Bezahlseite prüfen. App-Symbol in Graphit neu (icon_motif.py).
 ---
 
 ## Neu (Konto 1, Chat „1 App-Programmierung › Mitschrift (Wortlaut)“, Nachfolger, Startauftrag koordination/start/mitschrift.md)
