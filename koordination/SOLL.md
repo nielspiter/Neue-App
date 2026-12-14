@@ -512,3 +512,18 @@ Aufbau jeder Entwurfsseite, je Bildschirm 5 Varianten nebeneinander:
 2.–5. Vier eigene Varianten mit eigenständigem Design (Satz A und Satz B gemischt), je ein Satz, worin sie sich vom Marktführer unterscheiden.
    Genau eine davon trägt die Marke „Empfehlung“: eigenständiges Design, beste Bedienbarkeit und gelungenstes Aussehen, mit Begründung.
 Oben ein Satz zur Bedeutung der Marken. Gebaut wird bis zur Wahl des Inhabers mit der Empfehlung. Gilt für alle Projekte, auch rückwirkend für bestehende Seiten.
+
+## Nachtrag 14.12.2026 ca. 15:00 Wien: Grunddesign zuerst wählen, Farben je App wirklich passend, Bildschirme passen sich an (Inhaber, bindend, alle Projekte)
+
+Inhaber: „Ich möchte, dass du auch bei den Farben variierst und zwar nicht nur alles nach dem gleichen System machst. Bisher hast du fast jede App irgendwie so erdig
+gemacht oder grün … Überlege dir, welche Farben wirklich am besten passen … wenn wir eine Auswahl treffen, welchen Bildschirm wir nehmen, dann geht es mir mehr um die
+Zusammenstellung der Menüs und was dort abgebildet ist … Ich brauche aber immer für jedes Projekt so eine Möglichkeit, das Grunddesign auszusuchen, und das kann ruhig
+am Anfang kommen, und … wenn man das Grunddesign ändert, dass sich dann alle Bildschirme auch anpassen.“
+1. Jede Entwurfsseite beginnt mit „Grunddesign wählen“: 4–5 deutlich verschiedene Grunddesigns (Farbwelt, Schrift, Formen/Ecken, Symbolstil), je ein Satz,
+   warum es zur App, ihren Nutzern und ihrem Einsatz passt (z. B. Licht draußen, Nacht, Medizin-Vertrauen, Freude, Profi-Werkzeug). Verboten: Erd-/Grün-/Rost-Töne
+   als Standard für alle; jede App bekommt eine eigene, begründete Farbwelt, und die Grunddesigns einer Seite unterscheiden sich klar (auch kräftige, kühle,
+   helle, dunkle, bunte Welten). Eines trägt „Empfehlung“. Kein Grunddesign darf dem Marktführer zum Verwechseln ähnlich sehen.
+2. Darunter die Bildschirme mit 5 Varianten (Nachtrag 14:50). Diese Varianten unterscheiden sich im Aufbau (Menü, Anordnung, Inhalte), nicht in der Farbe.
+3. Die Entwürfe sind echtes HTML mit Farb-/Schrift-Bausteinen (CSS-Variablen) statt fester Bilder: Wählt man oben ein anderes Grunddesign, färben sich ALLE
+   Bildschirme der Seite sofort um. Die Variante „So macht es der Marktführer“ bleibt in dessen Aufbau, nimmt aber zum fairen Vergleich ebenfalls das gewählte Grunddesign an.
+4. In der App wird das gewählte Grunddesign als eigenes Theme umgesetzt; bis zur Wahl gilt die Empfehlung.
