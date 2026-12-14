@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astra-Ergebnis-2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@600;700&display=swap');
+:root{
+ --grund:#F1EFF7;--karte:#FFFFFF;--text:#251934;
+ --gedaempft:#564F68;--akzent:#5425A3;--akzent2:#F4E65B;
+ --schrift:"Atkinson Hyperlegible",sans-serif;--titel:"Literata",serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grund);color:var(--text);
+ font:17px/1.3 var(--schrift)}
+.app{width:min(390px,100%);height:844px;margin:auto;background:var(--karte);
+ display:flex;flex-direction:column}
+main{flex:1;min-height:0;overflow:auto}
+.decision{padding:42px 23px 26px;background:var(--akzent2);
+ clip-path:polygon(0 0,100% 0,100% 92%,0 100%)}
+header{display:flex;justify-content:space-between;font-weight:700}
+header span{font-size:15px;font-weight:400}
+h1{font:700 31px/1.17 var(--titel);margin:17px 0 9px;letter-spacing:-1px}
+.decision p{margin:0;max-width:325px;font-weight:700}
+.content{padding:12px 23px 18px}
+.object{display:grid;grid-template-columns:100px 1fr;align-items:center;
+ gap:15px;border-bottom:2px solid var(--text);padding-bottom:14px}
+.object svg{width:100px;height:111px;color:var(--akzent)}
+h2{font:600 21px/1.25 var(--titel);margin:0 0 4px}
+.object p{font-size:16px;margin:0;color:var(--gedaempft)}
+.amount{font:700 29px/1.25 var(--titel);letter-spacing:-1px;
+ color:var(--akzent);margin-top:5px}
+.explain{font-size:15px;color:var(--gedaempft);margin:10px 0 20px}
+.checks{list-style:none;padding:0;margin:10px 0 16px;counter-reset:steps}
+.checks li{counter-increment:steps;position:relative;padding:8px 0 8px 36px;
+ border-bottom:1px solid var(--grund)}
+.checks li:before{content:counter(steps);position:absolute;left:0;top:5px;
+ color:var(--akzent);font:700 21px var(--titel)}
+.warning{background:var(--grund);padding:13px 15px;
+ border-left:4px solid var(--akzent);margin:0 0 17px}
+button{padding:17px 18px;font:700 18px var(--schrift);border:0;
+ text-align:left;width:100%;background:var(--akzent);color:var(--karte);
+ display:flex;justify-content:space-between;
+ clip-path:polygon(0 0,100% 0,100% 76%,96% 100%,0 100%)}
+button span{color:var(--akzent2)}
+nav{height:84px;flex:none;background:var(--karte);
+ border-top:1px solid var(--text);display:grid;
+ grid-template-columns:1fr 1fr 62px 1.35fr .9fr;
+ align-items:start;padding:8px 7px 20px}
+nav a{display:grid;justify-items:center;gap:3px;font-size:13px;
+ color:var(--gedaempft);padding-top:4px;text-decoration:none}
+nav svg{width:23px;height:23px;stroke:currentColor;fill:none;
+ stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav .cam{background:var(--akzent2);color:var(--text);height:54px;
+ align-content:center;padding:0;clip-path:polygon(0 0,100% 0,100% 78%,80% 100%,0 100%)}
+nav .cam svg{width:29px;height:29px}
+</style>
+</head>
+<body>
+<div class="app">
+<main>
+<section class="decision">
+ <header>← Am Flohmarkt <span>Preis ändern</span></header>
+ <h1>Der Standpreis liegt unter der Spanne.</h1>
+ <p>Aber nur wenn die Uhr funktioniert, ist dieser Vergleich sinnvoll.</p>
+</section>
+<section class="content">
+ <div class="object">
+  <svg viewBox="0 0 190 210" role="img" aria-label="Alter Messingwecker">
+   <path d="M41 50Q10 25 39 12Q63 0 76 23Z
+    M113 23Q137 0 159 15Q179 32 149 50Z" fill="currentColor"/>
+   <path d="M68 42Q63 14 95 13Q127 14 122 42M95 28V45
+    M47 166L34 194H48L62 174M143 166L156 194H143L128 174"
+    fill="none" stroke="currentColor" stroke-width="8"/>
+   <circle cx="95" cy="107" r="75" fill="currentColor"/>
+   <circle cx="95" cy="107" r="60" fill="var(--grund)"/>
+   <path d="M95 57V68M95 146V157M45 107H56M134 107H145
+    M60 72L68 80M130 72L122 80M60 142L68 134M130 142L122 134"
+    stroke="currentColor" stroke-width="5"/>
+   <path d="M95 76V107L121 120" fill="none" stroke="currentColor"
+    stroke-width="8" stroke-linecap="round"/>
+   <circle cx="95" cy="107" r="7" fill="currentColor"/>
+  </svg>
+  <div>
+   <h2>Messingwecker</h2>
+   <p>Vermutlich 1930er-Jahre</p>
+   <div class="amount">30–60 €</div>
+   <p>Bei funktionierendem Werk</p>
+  </div>
+ </div>
+ <p class="explain">Geschätzter Privatverkauf · geringe Sicherheit. Marke und Funktion sind nicht bestätigt.</p>
+ <h2>Vor dem Kauf prüfen</h2>
+ <ol class="checks">
+  <li>Läuft die Uhr gleichmäßig?</li>
+  <li>Funktioniert der Wecker?</li>
+  <li>Fehlen Knöpfe oder Schrauben?</li>
+ </ol>
+ <p class="warning"><b>Original oder Nachbau?</b><br>Die Bauform allein belegt das Alter nicht. Eine Aufnahme der Rückseite hilft.</p>
+ <button>Für später merken <span>+</span></button>
+</section>
+</main>
+<nav aria-label="Hauptmenü">
+ <a><svg viewBox="0 0 24 24"><path d="M3 11L12 3L21 11V21H3Z M9 21V14H15V21"/></svg>Start</a>
+ <a><svg viewBox="0 0 24 24"><path d="M3 4H21V17H10L5 21V17H3Z M8 9H16M8 13H13"/></svg>Fragen</a>
+ <a class="cam" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></a>
+ <a><svg viewBox="0 0 24 24"><path d="M4 4H20V20H4Z M4 9H20M9 13H15"/></svg>Sammlung</a>
+ <a><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21V18Q12 10 20 18V21"/></svg>Profil</a>
+</nav>
+</div>
+</body>
+</html>

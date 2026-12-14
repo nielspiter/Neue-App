@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astra-Sammlung-1</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@600;700&display=swap');
+:root{
+ --grund:#F1EFF7;--karte:#FFFFFF;--text:#251934;
+ --gedaempft:#564F68;--akzent:#5425A3;--akzent2:#F4E65B;
+ --schrift:"Atkinson Hyperlegible",sans-serif;--titel:"Literata",serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grund);color:var(--text);
+ font:17px/1.32 var(--schrift)}
+.app{width:min(390px,100%);height:844px;margin:auto;
+ background:var(--karte);display:flex;flex-direction:column}
+main{flex:1;min-height:0;overflow:auto;padding:42px 22px 20px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h1{font:700 29px/1.2 var(--titel);letter-spacing:-1px;margin:0}
+header span{font-size:16px;color:var(--akzent);font-weight:700}
+.total{margin:19px -22px 14px 0;padding:15px 18px 17px;
+ background:var(--grund);border-left:6px solid var(--akzent)}
+.total strong{display:block;font:700 32px/1.3 var(--titel);
+ letter-spacing:-1px;color:var(--akzent)}
+.total small{font-size:15px;color:var(--gedaempft)}
+.search{display:flex;align-items:center;gap:9px;border-bottom:2px solid var(--text);
+ padding:10px 0;color:var(--gedaempft)}
+.search svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.search b{margin-left:auto;color:var(--akzent);font-size:16px}
+.feature{display:grid;grid-template-columns:105px 1fr;gap:17px;
+ align-items:center;padding:15px 0;border-bottom:1px solid var(--text)}
+.feature .picture{background:var(--akzent2);height:121px;
+ clip-path:polygon(0 8%,100% 0,92% 100%,0 93%)}
+.picture svg{width:100%;height:100%;color:var(--akzent)}
+.eyebrow{font-size:15px;font-weight:700;color:var(--akzent);margin-bottom:4px}
+h2{font:600 22px/1.18 var(--titel);margin:0 0 5px}
+.feature p{margin:0;color:var(--gedaempft);font-size:16px}
+.feature strong{display:block;font-size:21px;margin-top:5px}
+.entry{display:grid;grid-template-columns:51px 1fr auto;gap:11px;
+ align-items:center;padding:12px 0;border-bottom:1px solid var(--grund)}
+.entry svg{width:51px;height:55px;color:var(--akzent)}
+.entry strong,.entry small{display:block}
+.entry small{color:var(--gedaempft);font-size:15px}
+.entry b{color:var(--akzent);white-space:nowrap}
+.note{font-size:15px;color:var(--gedaempft);margin:13px 0 0}
+nav{height:84px;flex:none;background:var(--karte);
+ border-top:1px solid var(--text);display:grid;
+ grid-template-columns:1fr 1fr 62px 1.35fr .9fr;
+ align-items:start;padding:8px 7px 20px}
+nav a{display:grid;justify-items:center;gap:3px;font-size:13px;
+ color:var(--gedaempft);padding-top:4px;text-decoration:none}
+nav svg{width:23px;height:23px;stroke:currentColor;fill:none;
+ stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav .on{color:var(--akzent);font-weight:700}
+nav .cam{background:var(--akzent2);color:var(--text);height:54px;
+ align-content:center;padding:0;clip-path:polygon(0 0,100% 0,100% 78%,80% 100%,0 100%)}
+nav .cam svg{width:29px;height:29px}
+</style>
+</head>
+<body>
+<div class="app">
+<main>
+<header><h1>Meine Sammlung</h1><span>4 Stücke</span></header>
+<section class="total">
+ Geschätzte Gesamtspanne
+ <strong>180–335 €</strong>
+ <small>Summe aus vier Einzelschätzungen</small>
+</section>
+<div class="search">
+ <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+ <span>Stück suchen</span><b>Neueste ↓</b>
+</div>
+<article class="feature">
+ <div class="picture">
+  <svg viewBox="0 0 150 210" role="img" aria-label="Steinzeugkrug">
+   <path d="M54 35C148 7 158 116 109 139L97 123C133 102 133 36 67 54Z"
+    fill="currentColor"/>
+   <path d="M31 16H87L80 33 82 64Q83 76 104 95C138 133 117 180 95 187
+    L100 196H24L30 187C3 166 5 123 28 95Q43 76 42 59L43 34Z"
+    fill="currentColor"/>
+   <path d="M43 37H81M39 72Q58 79 85 71M23 166Q66 181 110 161"
+    stroke="var(--akzent2)" stroke-width="3" fill="none"/>
+   <path d="M62 91Q38 107 52 129Q60 139 62 158Q70 135 81 126Q93 108 62 91Z"
+    fill="var(--akzent2)"/>
+  </svg>
+ </div>
+ <div>
+  <div class="eyebrow">Zuletzt aufgenommen</div>
+  <h2>Birnkrug</h2>
+  <p>Steinzeug · um 1900</p>
+  <strong>45–85 €</strong>
+ </div>
+</article>
+<article class="entry">
+ <svg viewBox="0 0 64 64" aria-label="Wecker" role="img">
+  <circle cx="32" cy="33" r="21" fill="currentColor"/>
+  <circle cx="32" cy="33" r="16" fill="var(--grund)"/>
+  <path d="M32 22V34L42 39M18 50L14 57M46 50L50 57M10 16L21 7M43 7L54 16"
+   stroke="currentColor" stroke-width="4" fill="none"/>
+ </svg>
+ <div><strong>Messingwecker</strong><small>Flohmarkt · Uhrwerk</small></div>
+ <b>30–60 €</b>
+</article>
+<article class="entry">
+ <svg viewBox="0 0 64 64" aria-label="Zinnteller" role="img">
+  <ellipse cx="32" cy="32" rx="28" ry="25" fill="currentColor"/>
+  <ellipse cx="32" cy="32" rx="22" ry="19" fill="var(--grund)"/>
+  <ellipse cx="32" cy="32" rx="16" ry="13" fill="none"
+   stroke="currentColor" stroke-width="2"/>
+ </svg>
+ <div><strong>Zinnteller</strong><small>Nachlass · Küche</small></div>
+ <b>25–50 €</b>
+</article>
+<article class="entry">
+ <svg viewBox="0 0 64 70" aria-label="Bugholzstuhl" role="img">
+  <path d="M15 62L20 37L15 14Q15 4 32 4Q49 4 49 14L44 37L49 62
+   M19 37H45M20 44H44M23 34Q37 12 43 26"
+   stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M12 35H52V42H12Z" fill="currentColor"/>
+ </svg>
+ <div><strong>Bugholzstuhl</strong><small>Nachlass · Buche</small></div>
+ <b>80–140 €</b>
+</article>
+<p class="note">Die Gesamtspanne ist kein Versicherungswert.</p>
+</main>
+<nav aria-label="Hauptmenü">
+ <a><svg viewBox="0 0 24 24"><path d="M3 11L12 3L21 11V21H3Z M9 21V14H15V21"/></svg>Start</a>
+ <a><svg viewBox="0 0 24 24"><path d="M3 4H21V17H10L5 21V17H3Z M8 9H16M8 13H13"/></svg>Fragen</a>
+ <a class="cam" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></a>
+ <a class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 4H20V20H4Z M4 9H20M9 13H15"/></svg>Sammlung</a>
+ <a><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21V18Q12 10 20 18V21"/></svg>Profil</a>
+</nav>
+</div>
+</body>
+</html>

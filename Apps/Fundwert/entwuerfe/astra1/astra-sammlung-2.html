@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astra-Sammlung-2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@600;700&display=swap');
+:root{
+ --grund:#F1EFF7;--karte:#FFFFFF;--text:#251934;
+ --gedaempft:#564F68;--akzent:#5425A3;--akzent2:#F4E65B;
+ --schrift:"Atkinson Hyperlegible",sans-serif;--titel:"Literata",serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grund);color:var(--text);
+ font:17px/1.32 var(--schrift)}
+.app{width:min(390px,100%);height:844px;margin:auto;
+ display:flex;flex-direction:column;background:var(--karte)}
+main{flex:1;min-height:0;overflow:auto}
+.head{padding:42px 23px 22px;background:var(--text);color:var(--karte)}
+header{display:flex;align-items:center;justify-content:space-between}
+h1{font:700 28px/1.2 var(--titel);margin:0;letter-spacing:-1px}
+header span{font-size:16px;color:var(--akzent2);font-weight:700}
+.head p{margin:17px 0 1px;font-size:16px}
+.total{font:700 36px/1.25 var(--titel);letter-spacing:-1px;
+ color:var(--akzent2)}
+.head small{font-size:15px}
+.views{display:flex;align-items:center;gap:23px;padding:13px 23px 0;
+ border-bottom:1px solid var(--grund)}
+.views span{padding:8px 0 10px;color:var(--gedaempft)}
+.views b{padding:8px 0 7px;color:var(--akzent);
+ border-bottom:4px solid var(--akzent)}
+.room{position:relative;isolation:isolate;min-height:181px;
+ margin:17px 23px 0;padding:12px 0 17px;border-bottom:1px solid var(--text)}
+h2{font:600 24px/1.2 var(--titel);letter-spacing:-.7px;margin:0 0 7px}
+.room .area{font-size:15px;color:var(--gedaempft);margin:0 0 8px}
+.room .price{font-size:21px;font-weight:700;color:var(--akzent)}
+.room p{position:relative;margin:8px 0 0;max-width:195px;font-size:16px}
+.room .open{display:inline-block;color:var(--akzent);font-weight:700;margin-top:10px}
+.room svg{position:absolute;right:-9px;bottom:15px;width:151px;height:146px;
+ z-index:-1;color:var(--akzent)}
+.room:before{position:absolute;content:"";right:-23px;bottom:21px;
+ width:148px;height:119px;z-index:-2;background:var(--akzent2);
+ clip-path:polygon(17% 0,100% 9%,100% 100%,0 87%)}
+.room.kitchen{padding-left:143px;min-height:175px;margin-top:10px}
+.room.kitchen svg{right:auto;left:-15px;width:147px}
+.room.kitchen:before{right:auto;left:-23px;background:var(--grund);
+ clip-path:polygon(0 9%,89% 0,100% 100%,0 94%)}
+.room.kitchen p{max-width:none}
+.add{padding:16px 23px;font-weight:700;color:var(--akzent)}
+.note{font-size:15px;color:var(--gedaempft);padding:0 23px 16px;margin:0}
+nav{height:84px;flex:none;background:var(--karte);
+ border-top:1px solid var(--text);display:grid;
+ grid-template-columns:1fr 1fr 62px 1.35fr .9fr;
+ align-items:start;padding:8px 7px 20px}
+nav a{display:grid;justify-items:center;gap:3px;font-size:13px;
+ color:var(--gedaempft);padding-top:4px;text-decoration:none}
+nav svg{width:23px;height:23px;stroke:currentColor;fill:none;
+ stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav .on{color:var(--akzent);font-weight:700}
+nav .cam{background:var(--akzent2);color:var(--text);height:54px;
+ align-content:center;padding:0;clip-path:polygon(0 0,100% 0,100% 78%,80% 100%,0 100%)}
+nav .cam svg{width:29px;height:29px}
+</style>
+</head>
+<body>
+<div class="app">
+<main>
+<section class="head">
+ <header><h1>Sammlung</h1><span>Stück suchen</span></header>
+ <p>4 Stücke in 2 Räumen</p>
+ <div class="total">180–335 €</div>
+ <small>Summe der geschätzten Einzelspannen</small>
+</section>
+<div class="views">
+ <span>Alle Stücke</span>
+ <b>Nach Raum</b>
+</div>
+<article class="room">
+ <h2>Wohnzimmer</h2>
+ <div class="area">2 Stücke</div>
+ <div class="price">110–200 €</div>
+ <p>Bugholzstuhl und Messingwecker</p>
+ <span class="open">Raum öffnen →</span>
+ <svg viewBox="0 0 170 160" role="img" aria-label="Bugholzstuhl und alter Wecker">
+  <path d="M20 150L29 84L17 29Q15 7 52 7Q88 7 85 29L76 84L87 150
+   M26 84H80M30 99H76M36 78Q62 26 74 54"
+   stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M14 79H90V94H14Z" fill="currentColor"/>
+  <path d="M22 117H82" stroke="currentColor" stroke-width="4"/>
+  <circle cx="126" cy="108" r="32" fill="currentColor"/>
+  <circle cx="126" cy="108" r="25" fill="var(--akzent2)"/>
+  <path d="M126 90V109L141 116M105 131L100 143M147 131L152 143
+   M94 82L112 68M140 68L158 82"
+   fill="none" stroke="currentColor" stroke-width="5"/>
+  <path d="M3 151H166" stroke="currentColor" stroke-width="3"/>
+ </svg>
+</article>
+<article class="room kitchen">
+ <h2>Küche</h2>
+ <div class="area">2 Stücke</div>
+ <div class="price">70–135 €</div>
+ <p>Birnkrug und Zinnteller</p>
+ <span class="open">Raum öffnen →</span>
+ <svg viewBox="0 0 165 160" role="img" aria-label="Birnkrug und Zinnteller">
+  <ellipse cx="58" cy="84" rx="48" ry="53" fill="currentColor"/>
+  <ellipse cx="58" cy="84" rx="40" ry="45" fill="var(--grund)"/>
+  <ellipse cx="58" cy="84" rx="31" ry="35" fill="none"
+   stroke="currentColor" stroke-width="3"/>
+  <path d="M101 26C158 14 171 83 135 104L129 91C148 72 147 40 105 41Z"
+   fill="currentColor"/>
+  <path d="M85 11H122L116 26 117 57Q126 69 140 91
+   C158 117 143 142 130 145H78C61 136 58 111 72 89
+   L89 61 90 26Z" fill="currentColor"/>
+  <path d="M89 35H117M83 67Q101 72 123 65M75 130Q104 140 141 126"
+   fill="none" stroke="var(--grund)" stroke-width="3"/>
+  <path d="M104 78Q79 94 104 119Q130 93 104 78Z" fill="var(--akzent2)"/>
+  <path d="M6 147H159" stroke="currentColor" stroke-width="3"/>
+ </svg>
+</article>
+<div class="add">+ Weiteren Raum anlegen</div>
+<p class="note">Die Spannen sind keine garantierten Verkaufserlöse.</p>
+</main>
+<nav aria-label="Hauptmenü">
+ <a><svg viewBox="0 0 24 24"><path d="M3 11L12 3L21 11V21H3Z M9 21V14H15V21"/></svg>Start</a>
+ <a><svg viewBox="0 0 24 24"><path d="M3 4H21V17H10L5 21V17H3Z M8 9H16M8 13H13"/></svg>Fragen</a>
+ <a class="cam" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></a>
+ <a class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 4H20V20H4Z M4 9H20M9 13H15"/></svg>Sammlung</a>
+ <a><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21V18Q12 10 20 18V21"/></svg>Profil</a>
+</nav>
+</div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astra-Start-2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@600;700&display=swap');
+:root{
+ --grund:#F1EFF7;--karte:#FFFFFF;--text:#251934;
+ --gedaempft:#564F68;--akzent:#5425A3;--akzent2:#F4E65B;
+ --schrift:"Atkinson Hyperlegible",sans-serif;--titel:"Literata",serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grund);color:var(--text);
+ font:17px/1.35 var(--schrift)}
+.app{width:min(390px,100%);height:844px;margin:auto;display:flex;
+ flex-direction:column;background:var(--karte)}
+main{flex:1;min-height:0;overflow:auto}
+.cover{background:var(--akzent);color:var(--karte);
+ padding:43px 23px 30px;position:relative;overflow:hidden;
+ clip-path:polygon(0 0,100% 0,100% 95%,0 100%)}
+header{display:flex;align-items:center;justify-content:space-between}
+.brand{font:700 25px var(--titel);letter-spacing:-1px}
+header span{font-size:16px;border-bottom:2px solid var(--akzent2)}
+h1{font:700 40px/1.12 var(--titel);margin:25px 0 0;
+ letter-spacing:-1.8px;position:relative;z-index:1}
+.scene{height:200px;position:relative}
+.scene p{position:absolute;width:143px;top:33px;left:0;
+ font-size:17px;margin:0;line-height:1.4}
+.scene:before{content:"";position:absolute;right:-31px;top:0;
+ width:209px;height:180px;background:var(--akzent2);
+ clip-path:polygon(14% 7%,100% 0,100% 84%,0 100%)}
+.scene svg{position:absolute;right:-4px;top:-12px;width:185px;
+ height:200px;color:var(--text);transform:rotate(8deg)}
+.actions{padding:18px 23px 10px}
+button{width:100%;border:0;font:700 18px var(--schrift);
+ cursor:default;text-align:left}
+.primary{padding:19px 18px;background:var(--text);color:var(--karte);
+ display:flex;align-items:center;justify-content:space-between;
+ clip-path:polygon(0 0,100% 0,100% 76%,96% 100%,0 100%)}
+.primary span{color:var(--akzent2);font-size:24px;line-height:1}
+.sub{padding:17px 0;background:var(--karte);color:var(--akzent)}
+.info{background:var(--grund);padding:18px 20px 18px 23px;
+ margin:9px 0 0 23px;border-left:5px solid var(--akzent)}
+h2{margin:0 0 8px;font:600 21px var(--titel);letter-spacing:-.5px}
+.info p{margin:0;max-width:300px}
+.bottom{display:flex;justify-content:space-between;gap:10px;
+ padding:20px 23px;color:var(--gedaempft);font-size:15px}
+.bottom b{color:var(--akzent)}
+nav{height:84px;flex:none;background:var(--karte);
+ border-top:1px solid var(--text);display:grid;
+ grid-template-columns:1fr 1fr 62px 1.35fr .9fr;
+ align-items:start;padding:8px 7px 20px}
+nav a{display:grid;justify-items:center;gap:3px;font-size:13px;
+ color:var(--gedaempft);padding-top:4px;text-decoration:none}
+nav svg{width:23px;height:23px;stroke:currentColor;fill:none;
+ stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav .on{color:var(--akzent);font-weight:700}
+nav .cam{background:var(--akzent2);color:var(--text);height:54px;
+ align-content:center;padding:0;clip-path:polygon(0 0,100% 0,100% 78%,80% 100%,0 100%)}
+nav .cam svg{width:29px;height:29px}
+</style>
+</head>
+<body>
+<div class="app">
+<main>
+<section class="cover">
+ <header><div class="brand">Fundwert</div><span>Am Stand</span></header>
+ <h1>Lohnt sich<br>der Kauf?</h1>
+ <div class="scene">
+  <p>Stück fotografieren. Danach den Standpreis mit der Schätzspanne vergleichen.</p>
+  <svg viewBox="0 0 190 210" role="img" aria-label="Historischer Doppelglockenwecker">
+   <path d="M41 50Q10 25 39 12Q63 0 76 23Z
+    M113 23Q137 0 159 15Q179 32 149 50Z" fill="currentColor"/>
+   <path d="M68 42Q63 14 95 13Q127 14 122 42M95 28V45
+    M47 166L34 194H48L62 174M143 166L156 194H143L128 174"
+    fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
+   <circle cx="95" cy="107" r="75" fill="currentColor"/>
+   <circle cx="95" cy="107" r="61" fill="var(--akzent2)"/>
+   <circle cx="95" cy="107" r="55" fill="none" stroke="currentColor" stroke-width="2"/>
+   <path d="M95 57V68M95 146V157M45 107H56M134 107H145
+    M60 72L68 80M130 72L122 80M60 142L68 134M130 142L122 134"
+    stroke="currentColor" stroke-width="5"/>
+   <path d="M95 76V107L121 120" fill="none" stroke="currentColor"
+    stroke-width="8" stroke-linecap="round"/>
+   <circle cx="95" cy="107" r="7" fill="currentColor"/>
+  </svg>
+ </div>
+</section>
+<section class="actions">
+ <button class="primary">Fund und Preis prüfen <span>→</span></button>
+ <button class="sub">Ohne Standpreis bestimmen →</button>
+</section>
+<aside class="info">
+ <h2>Ein Tipp vor dem Kauf</h2>
+ <p>Bei alten Uhren auch das Gehäuse und die Rückseite fotografieren. Ob das Werk läuft, zeigt ein Foto nicht.</p>
+</aside>
+<div class="bottom">
+ <span>Zuletzt: Messingwecker</span>
+ <b>30–60 €</b>
+</div>
+</main>
+<nav aria-label="Hauptmenü">
+ <a class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11L12 3L21 11V21H3Z M9 21V14H15V21"/></svg>Start</a>
+ <a><svg viewBox="0 0 24 24"><path d="M3 4H21V17H10L5 21V17H3Z M8 9H16M8 13H13"/></svg>Fragen</a>
+ <a class="cam" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></a>
+ <a><svg viewBox="0 0 24 24"><path d="M4 4H20V20H4Z M4 9H20M9 13H15"/></svg>Sammlung</a>
+ <a><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21V18Q12 10 20 18V21"/></svg>Profil</a>
+</nav>
+</div>
+</body>
+</html>
