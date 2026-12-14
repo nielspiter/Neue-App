@@ -2,6 +2,9 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-14 14:40 Wien · Annahme (Grundregel „Alles auf Auto“): Gebaut wird mit Platz 1 der Entwurfsseite (fast überall Richtung „Heft“ A1), https://claude.ai/artifact/EAQrZcLwN5q7XJEGTMgqjE. · Apps/Rezeptheft/entwuerfe/README.md
+- 2026-12-14 14:40 Wien · Annahme (Grundregel „Alles auf Auto“): Frage `rezepte-ki-import` → nein, keine KI-Auswertung von Video-Links; alles auf dem iPhone. · fragen/rezepte-ki-import.json
+- 2026-12-14 14:40 Wien · Annahme: Teilen-Erweiterung (Teilen → Rezeptheft) erst in Fassung 2 (braucht App-Gruppe und eigene Signierung); Fassung 1: Link kopieren → Plus → „Link einfügen“ (Zwischenablage wird angeboten). · Apps/Rezeptheft/SOLL.md P1
 - 2026-12-14 13:55 Wien · Chat-Entscheidung (Preis-Regel, Inhaber kann widersprechen): 35,99 €/Jahr, 5,49 €/Monat, 7 Tage Test freiwillig; gratis 5 Importe pro Woche, von Hand, Kochbücher, Plan, Einkauf, Kochmodus unbegrenzt. · Apps/Rezeptheft/SOLL.md §2
 - 2026-12-14 13:55 Wien · Chat-Entscheidung: Aufbau-Variante dock · segments · tiles · mittig · planThenMain · calm · rings · rounded · stepper · outlined · rounded/gradient · grouped · serif/heavy (Abstand ≥ 8 von 15); Menü Start · Kochbücher · (+) · Plan · Einkauf wie ReciMe. · Apps/Rezeptheft/SOLL.md §10
 - 2026-12-14 13:55 Wien · Chat-Entscheidung: Nährwerte, Übersetzen, KI-Helfer und Web-App nicht in der ersten Fassung; 2. Schritt Webversion + Apple-ID + iCloud-Abgleich des Nutzers. · Apps/Rezeptheft/SOLL.md §7

@@ -15,12 +15,12 @@
  },
  "zustaendig": "Konto 1",
  "ampel": "gruen",
- "fortschritt": 23,
- "stand": "Leitbild und Soll fertig; Entwürfe (zwei Sätze) werden gezeichnet.",
+ "fortschritt": 46,
+ "stand": "Entwurfsseite veröffentlicht (Platz 1: Richtung „Heft“); Grundgerüst und Rechenlogik gebaut, Bildschirme in Arbeit.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht (SOLL.md), noch nichts gebaut.",
- "naechstes": "Entwurfsseite Platz 1–4, dann Bau mit Platz 1 (8 Sprachen, Sprachauswahl im Profil).",
- "niels_muss": "Nichts sofort. Frage zur KI-Auswertung von Video-Links (Empfehlung: nein).",
+ "naechstes": "Bildschirme fertig, 8 Sprachen, Prüfungen ohne Mac, dann ein Prüflauf und Testversion.",
+ "niels_muss": "Nichts. Wenn Sie mögen: je Bildschirm einen anderen Platz wählen (Entwurfsseite).",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -34,10 +34,10 @@
   {
    "titel": "Entwurfsseite Platz 1–4",
    "soll": "je Bildschirm 4 Entwürfe mit Rangliste",
-   "ist": "",
-   "status": "laeuft",
+   "ist": "veröffentlicht",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "schaetzung": true,
+   "schaetzung": false,
    "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
   },
   {
@@ -200,70 +200,75 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "8 Bildschirme × 2 Richtungen in Arbeit.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/entwuerfe/AUFTRAG.md",
-   "stunden": 2.5
+   "ergebnis": "16 Entwürfe: Richtung „Heft“ und „Tisch“.",
+   "link": "https://claude.ai/artifact/EAQrZcLwN5q7XJEGTMgqjE",
+   "stunden": 2.5,
+   "stunden_ist": 1.5
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Zweites Modell zeichnet unabhängig.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/entwuerfe/AUFTRAG.md",
-   "stunden": 2.5
+   "ergebnis": "16 Entwürfe vom zweiten Modell: „helles Heft“ und „Abendküche“.",
+   "link": "https://claude.ai/artifact/EAQrZcLwN5q7XJEGTMgqjE",
+   "stunden": 2.5,
+   "stunden_ist": 0.5
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2.5
+   "ergebnis": "Rangliste je Bildschirm, Platz 1 fast überall „Heft“ (A1); Entwurfsseite veröffentlicht.",
+   "link": "https://claude.ai/artifact/EAQrZcLwN5q7XJEGTMgqjE",
+   "stunden": 2.5,
+   "stunden_ist": 0.5
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "2026-12-17",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2.5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Annahme (Alles auf Auto): gebaut wird mit Platz 1; Ihre Wahl jederzeit möglich.",
+   "link": "https://claude.ai/artifact/EAQrZcLwN5q7XJEGTMgqjE",
+   "stunden": 2.5,
+   "stunden_ist": 0
   },
   {
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "2026-12-15",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Ordner, project.yml, Rezept, App-Symbol, Rechenlogik mit Tests.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "2026-12-15",
-   "ergebnis": "",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Bildschirme werden gebaut.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/",
    "stunden": 4
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "2026-12-16",
-   "ergebnis": "",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Speichern (Link, Text, Foto, Bildschirmfoto, von Hand) und Prüfen werden gebaut.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/",
    "stunden": 4
   },
   {
@@ -397,6 +402,14 @@
    "beschreibung": "Menü, Abläufe, Bezahlseite, Bewertungen, 17 Funktionen."
   },
   {
+   "titel": "Entwurfsseite Platz 1–4",
+   "art": "Entwürfe",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/EAQrZcLwN5q7XJEGTMgqjE",
+   "beschreibung": "8 Bildschirme × 4 Entwürfe, Rangliste mit Begründung."
+  },
+  {
    "titel": "Soll-Konzept",
    "art": "Analyse",
    "version": "1",
@@ -425,6 +438,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Entwurfsseite veröffentlicht, Bau mit Platz 1 begonnen; Frage KI-Import per Annahme entschieden (nein)."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Soll, APP.md, Entwurfs-Auftrag; Entwürfe Satz A/B laufen."
   },
   {
@@ -451,6 +468,6 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-14T12:49:00Z",
+ "aktualisiert": "2026-12-14T13:06:00Z",
  "von": "1 App-Programmierung › Rezepte & Wochenplan"
 }
