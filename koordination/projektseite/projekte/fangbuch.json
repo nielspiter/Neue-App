@@ -1,5 +1,5 @@
 {
- "name": "Fangbuch",
+ "name": "Finmetra (Fangbuch)",
  "kurz": "Fang fotografieren: Art und Länge erkennen, Schonzeit und Mindestmaß prüfen, Fangbuch und Statistik nur auf dem iPhone.",
  "leitbild": "Fishbrain",
  "leitbild_info": {
@@ -13,13 +13,13 @@
   "folge": "2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers.",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 2 (Chat „1 App-Programmierung › Fangbuch (Teil 3)“, bis Mi 16.12. 9:00 Wien), Zweig claude/fangbuch-leitbild",
+ "zustaendig": "Konto 2 (Chat „1 App-Programmierung › Fangbuch (Teil 4)“, bis Mi 16.12. 9:00 Wien), Zweig claude/fangbuch-leitbild",
  "ampel": "gruen",
- "fortschritt": 62,
- "stand": "Fischnamen jetzt in der gewählten Sprache, Einzahl/Mehrzahl in 8 Sprachen (Prüflauf wartet auf freien Mac). Name: Astra empfiehlt „Pescala“, blinde Claude-Bewertung „Pescanota“; Runde 2 bei Astra.",
+ "fortschritt": 65,
+ "stand": "Name festgelegt: „Finmetra“ (Fisch + Messen; Claude und Astra blind, zusammen vorn), neues App-Symbol in Petrol-Türkis. Grundstil vorläufig auf hell umgestellt (weiß, Petrol, Systemschrift, Pillen-Knöpfe, keine Stempel mehr). Astras eigene helle Entwürfe sind angefragt.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
- "naechstes": "Astra Runde 2 (Name + Symbol) auswerten, Namen festlegen und einbauen; Astra-Design-Bewertung abholen.",
+ "naechstes": "Astras helle Entwürfe abholen, mit den drei Claude-Stilen blind abstimmen, Platz 1 bauen und mit einem Prüflauf testen.",
  "niels_muss": "Nichts. Wenn Sie mögen: Grunddesign und Bildschirme auf der neuen Entwurfsseite wählen; Testversion in TestFlight ansehen.",
  "meilensteine": [
   {
@@ -424,7 +424,7 @@
    "titel": "Design-Abstimmung mit Astra + Blindprüfung „Kein KI-Look“, Platz 1 bauen",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Entwürfe v3 ohne KI-Look; Platz 1 v3 (Chartreuse und Tusche) gebaut, Prüflauf grün (44 Tests); Testversion 3 lädt zu TestFlight. Astra-Bewertung und Astra-Entwürfe angefragt (Warteschlange).",
+   "ergebnis": "Projektstandard Design 23:25: Claude-Stile v4 (A Messbrett, B Seenebel, C Tusche) fertig, A vorläufig gebaut; Astra-Entwürfe Fassung 2 angefragt; danach blinde Abstimmung und Platz 1.",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49329268587",
    "stunden": 4
   },
@@ -462,14 +462,24 @@
    "nr": 26.6,
    "phase": "Veröffentlichung",
    "titel": "Internationaler Name, Markenidee, App-Symbol (Claude + Astra, bis 3 Runden), danach Design abstimmen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Runde 1: Claude Catchmark, Astra Pescala (+4 Symbole). Runde 2 blind: Claude Pescanota + Symbol „Fisch im Messbrett“; Astra läuft.",
-   "link": "",
+   "ergebnis": "Runde 2 blind: Finmetra (Astra 27/30 Platz 1, Claude 24/30 Platz 2) + Symbol S4 Fisch im Messbrett (36/40), in Petrol eingebaut. Markenprüfung als Hürde.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/marke/NAME.md",
    "stunden": 3
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Name und App-Symbol Finmetra",
+   "art": "Marke",
+   "version": "2",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/marke/logo/finmetra-symbol.svg",
+   "repo_pfad": "Apps/Fangbuch/marke/logo/finmetra-symbol.svg",
+   "zweig": "claude/fangbuch-leitbild",
+   "beschreibung": "Fisch im Messbrett, Petrol-Türkis; Begründung in marke/NAME.md"
+  },
   {
    "titel": "Leitbild Fishbrain",
    "art": "Analyse",
@@ -544,6 +554,11 @@
  ],
  "festlegungen": [
   {
+   "text": "Name „Finmetra“ und Symbol „Fisch im Messbrett“ (Petrol-Türkis), Ergebnis der blinden Abstimmung Claude + Astra Runde 2. Markenprüfung vor Veröffentlichung offen.",
+   "datum": "2026-12-14",
+   "quelle": "Apps/Fangbuch/marke/NAME.md"
+  },
+  {
    "text": "Annahme: Grunddesign „Seeblau und Signalorange“ (Empfehlung) gilt bis zu Ihrer Wahl.",
    "datum": "2026-12-14",
    "quelle": "Apps/Fangbuch/entwuerfe/auswahl.html"
@@ -565,6 +580,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Name Finmetra + Symbol S4 (Petrol) eingebaut (Anzeigename, App-Texte, Store-Texte 8 Sprachen); Grundstil Messbrett vorläufig eingebaut (Design-Standard 23:25)."
+  },
   {
    "datum": "2026-12-14",
    "text": "Konto 2 übernimmt; Entwurfsbilder v2 (Apps/Fangbuch/entwuerfe/bilder/v2) für Astra vorbereitet."
@@ -595,6 +614,6 @@
   "uebergabe": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/UEBERGABE.md",
   "verlauf": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VERLAUF.md"
  },
- "aktualisiert": "2026-12-14 22:45 Wien",
- "von": "Konto 2 · Fangbuch (Teil 3)"
+ "aktualisiert": "2026-12-14 23:40 Wien",
+ "von": "Konto 2 · Fangbuch (Teil 4)"
 }

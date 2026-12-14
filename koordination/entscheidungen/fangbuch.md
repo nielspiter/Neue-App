@@ -11,3 +11,4 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 00:05 Wien · Leitbild: Fishbrain; Menü Heute · Gewässer · [Fang] · Beißzeit · Ich · Apps/Fangbuch/LEITBILD.md
 
 - 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).
+- 2026-12-14 23:40 Wien · Annahme (Abstimmung Claude + Astra Runde 2, vorab freigegeben): App heißt **Finmetra**, Symbol Fisch im Messbrett in Petrol-Türkis #0E9AA7; „Fangbuch“ bleibt im Deutschen das Wort für das Tagebuch. Grundstil vorläufig Messbrett (v4 A) bis zur blinden Abstimmung mit Astras Entwürfen · Apps/Fangbuch/marke/NAME.md
