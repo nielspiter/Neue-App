@@ -1,5 +1,15 @@
 # Kartenwert – Übergabe (Stand 14.12.2026 ca. 17:50 Wien, Konto 2 Teil 3, Übernahme bis Mi 16.12. 9:00 Wien)
 
+**Teil 4 (Konto 2, ab 14.12. ca. 17:00 UTC), Stand jetzt:**
+- Prüflauf CI 49327906086 (Commit ce92b49c) steht noch in der Warteschlange (über 20 Läufe warten, macOS knapp). Nächste Runde: Ergebnis prüfen, Fehler beheben, TestFlight.
+- Astra Design (`frage-design-kartenwert-1a/1b/1c`, `-entwurf-1`): noch kein Bericht, Zeilen stehen in der Schlange (ca. Platz 17–20); nicht vorgezogen.
+- **Name + Logo (SOLL 19:40/19:50) begonnen:** „Kartenwert“ fällt durch (deutsch). Claude-Vorschläge unabhängig: `marke/claude-vorschlaege.md` (9 Namen, Websuche,
+  Platz 1 **Rarivo**, 2 Valoro, 3 Etiqo; Mintora belegt), 3 Symbole `marke/claude/logo-*.svg` + `probe.png` (Empfehlung Etikett mit „R“). Astra-Anfrage
+  `frage-name-kartenwert-1` (cznay1, `docs/qualitaet/gegenlesen/eingabe/name-kartenwert-auftrag.md`) eingereiht. SOLL.md Abschnitt 10 „Marke und Gestaltung“.
+  Nächste Runde: Astra-Bericht `docs/qualitaet/gegenlesen/frage-name-kartenwert-1.md` abwarten → blind gemeinsam bewerten (bis 3 Runden) → Name + Symbol
+  übernehmen (App-Name in project.yml/Store-Texten, App-Symbol), Grundstil gegen Markenidee prüfen.
+- Chat „1 App-Programmierung › Kartenwert (Teil 4)“; Arbeitskopie cznay1 als Worktree `/home/user/czn`.
+
 **Teil 3 (Konto 2), Stand jetzt:**
 - TestFlight-Lauf 49312954999 **grün** (Testversion hochgeladen).
 - SOLL-Nachträge 16:30–18:15 umgesetzt im Entwurf: `entwuerfe/kartenwert-entwuerfe.json` (5 eigene Grundstile, 7 Bildschirme × 5 Varianten inkl.

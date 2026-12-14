@@ -361,3 +361,12 @@ Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht
 - **Prüfung:** feste Bewertung A–F (A25 B20 C15 D10 E20 F10), Claude-Unter-Agent ohne Vorwissen und Astra blind; „Agentur statt KI-Standard“
   und „keiner anderen App ähnlich“ müssen beide bestehen. Ergebnis in `entwuerfe/bewertung.md` und `entwuerfe/abstimmung.md`;
   das Ergebnis der Abstimmung gilt als vom Inhaber freigegeben (Vorab-Zusage 18:15), alle anderen Entwürfe bleiben erhalten.
+
+## 10. Marke und Gestaltung (SOLL.md Nachträge 14.12.2026 19:40/19:50, Pflicht)
+1. Internationaler Name: ein Name für alle Länder, nicht deutsch, kein Wortspiel nur einer Sprache, leicht in DE EN FR ES IT PT NL PL, Marke EU/USA frei,
+   App-Store-Name weltweit frei; Untertitel je Sprache übersetzt. „Kartenwert“ fällt durch (deutsch) → neuer Name im Team Claude + Astra
+   (`marke/claude-vorschlaege.md`, Astra `frage-name-kartenwert-1`), bis 3 Runden, Ergebnis ohne Rückfrage übernehmen. Vorläufig Platz 1 Claude: **Rarivo**.
+2. Mehrsprachig von Anfang an: 8 Sprachen, Sprachumschalter im Profil (erledigt), Store-Texte und Bildschirmfotos je Sprache.
+3. Reihenfolge: Name → Markenidee in einem Satz → Logo/App-Symbol → Grundstile aus derselben Markenidee → Bildschirm-Varianten. Der gebaute Grundstil
+   „Grading-Etikett“ wird gegen Name und Markenidee geprüft (Zusatzkriterium „passt zu Name und Markenidee“ in E); Abläufe bleiben.
+4. Ergebnis und alle verworfenen Vorschläge in `marke/`; Marken-/Namensrisiko als Hürde in `koordination/HUERDEN.md` (Arbeit läuft weiter).
