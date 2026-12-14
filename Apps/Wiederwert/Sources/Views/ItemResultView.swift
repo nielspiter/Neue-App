@@ -825,8 +825,6 @@ struct ItemResultView: View {
         ResultForm.stripPhotos(main: listingImage, all: photos)
     }
 
-    /// Fotoleiste oben im Formular: alle Fotos der Aufnahme nebeneinander, Antippen vergrößert. Darunter wie bisher
-    /// „Freistellen“ und die Wahl des Fotos für die Übergabe.
     /// Hängeetikett mit dem Preis (nur Grundstil „Preisauszeichner“): Lochung links, leicht schräg, Zahl in DM Mono.
     private func priceTagView(_ tag: ResultHead.PriceTag) -> some View {
         let style = SurfaceStyle.current
@@ -875,6 +873,8 @@ struct ItemResultView: View {
         .accessibilityLabel(T("result.tag.a11y", price, low, high))
     }
 
+    /// Fotoleiste oben im Formular: alle Fotos der Aufnahme nebeneinander, Antippen vergrößert. Darunter wie bisher
+    /// „Freistellen“ und die Wahl des Fotos für die Übergabe.
     private var photoStrip: some View {
         let style = SurfaceStyle.current
         let shots = stripPhotos
@@ -910,6 +910,7 @@ struct ItemResultView: View {
                 }
                 .padding(.vertical, style.spacing.xs)
             }
+            .modifier(PhotoCrate(on: style.ownFonts, count: shots.count, limit: ItemPhotos.maxPhotos))
             LargeTypeRow(spacing: style.spacing.s) {  // WW-0154: bei größter Schrift untereinander, nichts läuft hinaus
                 Button {
                     showStudio = true
@@ -1988,6 +1989,36 @@ private struct ResultPrimaryButton: ViewModifier {
             content.buttonStyle(SurfacePrimaryButtonStyle())
         } else {
             content.buttonStyle(.primary)
+        }
+    }
+}
+
+/// Fotokiste (Design-Abstimmung 14.12.2026, Platz 1 „Fotokiste und Börsen-Liste“): die Fotoleiste in einem umrandeten
+/// Behälter, oben rechts auf dem Rand der Zähler „4 / 10 Fotos“ in der Zahlenschrift. Nur im Grundstil mit eigenen Schriften.
+struct PhotoCrate: ViewModifier {
+    let on: Bool
+    let count: Int
+    let limit: Int
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if on {
+            let style = SurfaceStyle.current
+            content
+                .padding(10)
+                .overlay(RoundedRectangle(cornerRadius: style.thumbnailRadius, style: .continuous)
+                    .strokeBorder(style.lineColor.color, lineWidth: style.lineWidth))
+                .overlay(alignment: .topTrailing) {
+                    Text(T("result.crate.count", count, limit))
+                        .font(WWFont.figure(13, relativeTo: .footnote))
+                        .foregroundStyle(style.primaryText.color)
+                        .padding(.horizontal, 6)
+                        .background(style.background.color)
+                        .offset(x: -12, y: -9)
+                }
+                .padding(.top, 6)
+        } else {
+            content
         }
     }
 }

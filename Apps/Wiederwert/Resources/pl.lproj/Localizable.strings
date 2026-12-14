@@ -1565,3 +1565,4 @@
 "result.tag.range" = "używane zwykle %1$@–%2$@ (szacunek)";
 "result.tag.suggested" = "Propozycja";
 "result.tag.a11y" = "Cena %1$@, używane zwykle od %2$@ do %3$@, szacunek";
+"result.crate.count" = "%1$d / %2$d zdjęć";
