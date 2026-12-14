@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
  "kurz": "Recallo (vorläufig): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
- "aktualisiert": "2026-12-14 21:00 Wien",
+ "aktualisiert": "2026-12-14",
  "von": "1 App-Programmierung › Medizin-Wissen (Konto 2)",
  "ampel": "gruen",
  "fortschritt": 25,
- "stand": "Entwürfe v1 + Bewertung fertig; Name wird international neu gewählt (vorläufig „Recallo“, Astra angefragt). Nächstes: Astra-Ergebnisse (Entwürfe, Name), dann Bau.",
+ "stand": "Bau begonnen (Grundgerüst, Wiederholung, Tests); 4 Logo-Vorschläge für „Recallo“. Astra-Ergebnisse (Entwürfe, Name, Symbole) stehen in der Warteschlange. Nächstes: Bildschirme und Texte in 8 Sprachen.",
  "stand_datum": "2026-12-14",
- "naechstes": "Astra-Entwürfe einarbeiten, Abstimmung, dann Bau (bis 16.12.)",
+ "naechstes": "Bildschirme (Lernen, Skripte, Ich), Texte in 8 Sprachen, erster Prüflauf; Astra-Ergebnisse einarbeiten.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -169,11 +169,12 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "project.yml, Rezept, Modelle, Wiederholung (Kästchen-System mit Prüfungsdatum), Farben Antwortbogen, 6 Tests",
+   "link": "Apps/MedizinWissen/Sources/Recipe.swift (claude/medizinwissen-leitbild)",
+   "stunden": 4,
+   "stunden_ist": 2
   },
   {
    "nr": 16,
@@ -189,9 +190,9 @@
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Datenformat und Wiederholungs-Logik fertig, Bildschirme folgen",
    "link": "",
    "stunden": 4
   },
@@ -400,10 +401,10 @@
    "nr": 38,
    "phase": "Entwürfe",
    "titel": "Logo/App-Symbol Claude + Astra",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "4 Claude-Symbole für „Recallo“ mit Startbildschirm-Probe (Favorit C: R aus Antwortkästchen); Astra-Symbole angefragt",
+   "link": "Apps/MedizinWissen/marke/logo/uebersicht.png",
    "stunden": 2
   },
   {
@@ -508,6 +509,13 @@
    "zweig": "claude/medizinwissen-leitbild",
    "fassung": "v1",
    "datum": "2026-12-14"
+  },
+  {
+   "titel": "Logo-Vorschläge Claude (Recallo, A–D)",
+   "fassung": "1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/MedizinWissen/marke/logo/uebersicht.png",
+   "zweig": "claude/medizinwissen-leitbild"
   }
  ],
  "leitbild_info": {
