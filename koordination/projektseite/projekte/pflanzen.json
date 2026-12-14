@@ -5,7 +5,7 @@
   "zustaendig": "Konto 2",
   "leitbild": "PictureThis (Glority)",
   "kurz": "Neue App aus dem Branchenreport (aussortiert (voll, Foto-KI)).",
-  "aktualisiert": "2026-12-14T23:35",
+  "aktualisiert": "2026-12-15T00:00",
   "von": "1 App-Programmierung › Pflanzen bestimmen (Teil 2, Konto 2)",
   "ampel": "gelb",
   "fortschritt": 45,
@@ -380,7 +380,35 @@
   ],
   "ergebnisse": [
     {
-      "titel": "Testversion Quelltext (Specimo, vorläufig)",
+      "titel": "App-Store-Texte 8 Sprachen",
+      "fassung": "1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Blattkunde/STORE.md",
+      "zweig": "claude/pflanzen-leitbild"
+    },
+    {
+      "titel": "Entwürfe leicht und modern (Claude): Kühlbogen, 7 Bildschirme",
+      "fassung": "leicht-1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Blattkunde/entwuerfe/leicht/tafeln/kuehlbogen.png",
+      "zweig": "claude/pflanzen-leitbild"
+    },
+    {
+      "titel": "Entwürfe leicht und modern (Claude): Lichtblatt, 7 Bildschirme",
+      "fassung": "leicht-1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Blattkunde/entwuerfe/leicht/tafeln/lichtblatt.png",
+      "zweig": "claude/pflanzen-leitbild"
+    },
+    {
+      "titel": "Entwürfe leicht und modern (Claude): Favorit Haarlinie, 7 Bildschirme",
+      "fassung": "leicht-1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Blattkunde/entwuerfe/leicht/tafeln/haarlinie.png",
+      "zweig": "claude/pflanzen-leitbild"
+    },
+    {
+      "titel": "Testversion Quelltext (Sepalio)",
       "fassung": "0.1",
       "datum": "2026-12-14",
       "repo_pfad": "Apps/Blattkunde",
@@ -404,28 +432,28 @@
       "titel": "Entwürfe v1: alle Bildschirme Platz 1 (Herbarbeleg)",
       "fassung": "v1",
       "datum": "2026-12-14",
-      "repo_pfad": "Apps/Blattkunde/entwuerfe/v1/tafeln/empfehlung-herbar.png",
+      "repo_pfad": "Apps/Blattkunde/entwuerfe/alt/v1/tafeln/empfehlung-herbar.png",
       "zweig": "claude/pflanzen-leitbild"
     },
     {
       "titel": "Entwürfe v1: Marktführer-Nachzeichnung (PictureThis)",
       "fassung": "v1",
       "datum": "2026-12-14",
-      "repo_pfad": "Apps/Blattkunde/entwuerfe/v1/tafeln/marktfuehrer.png",
+      "repo_pfad": "Apps/Blattkunde/entwuerfe/alt/v1/tafeln/marktfuehrer.png",
       "zweig": "claude/pflanzen-leitbild"
     },
     {
       "titel": "Entwürfe v1: 5 Grundstile (Startbildschirm)",
       "fassung": "v1",
       "datum": "2026-12-14",
-      "repo_pfad": "Apps/Blattkunde/entwuerfe/v1/tafeln/stile-start.png",
+      "repo_pfad": "Apps/Blattkunde/entwuerfe/alt/v1/tafeln/stile-start.png",
       "zweig": "claude/pflanzen-leitbild"
     },
     {
       "titel": "Entwürfe v2: Platz 1 je Bildschirm (verbessert)",
       "fassung": "v2",
       "datum": "2026-12-14",
-      "repo_pfad": "Apps/Blattkunde/entwuerfe/v2/tafeln/empfehlung-herbar.png",
+      "repo_pfad": "Apps/Blattkunde/entwuerfe/alt/v2/tafeln/empfehlung-herbar.png",
       "zweig": "claude/pflanzen-leitbild"
     },
     {
