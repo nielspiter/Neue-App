@@ -106,3 +106,14 @@ Bewusste Ungleichheit: eine große Frist, kleine Folgezeilen. Seiten folgen nich
 Weitere Grundstile (Vorschlag): Fahrplanaushang #FFE419/#0D0D0D Pathway Gothic One/Titillium Web · Gerichtsreportage #B0001E auf #F3F3F1 Playfair Display/Lato · Hängeregister #D6006F auf #D5DAE0 Kanit/Sarabun · Nachtbriefkasten #AFC2FF auf #111418 Bebas Neue/Heebo.
 
 Dateien: auswahl.html (Stilwahl + 7 × 5 Varianten), bilder/<nr>-<name>.png (Empfehlungen im Eingangsstempel), bilder/grundstil-<n>.png (Start in jedem Grundstil), gen*.py + render.js (Erzeugung).
+
+## Runde 2 (Nachbesserung)
+
+Nach 19 Videos (SOLL.md Abschnitt 16) und blinder Zweitbewertung; nur Platz-1-Varianten (je Variante 2) im Eingangsstempel, andere Varianten unverändert. Alte Bilder: `bilder/runde1/`.
+
+1. **2 Prüfen:** Weg ohne Foto ergänzt (Felder Flug-/Zugnummer + Datum, Knopf „Prüfen“), Foto-Knopf bleibt Hauptweg; Ergebnis-Teil mit eigener Überschrift, „Foto wird nicht gespeichert“ nach oben; passt auf 390 × 844.
+2. **7 Ich:** Vertrauensanker „Wer macht die App“ (App-Studio Niels, Arbeitsname/Platzhalter), Impressum-Zeile, „Keine Kanzlei, kein Inkasso, keine Provision“; Stempel „geprüft 10.12.“ ersetzt durch schlichte Zeile „Stand der Daten: 10.12.2026“; „Alles löschen …“ deutet Rückfrage an.
+3. **Stempel-Motiv:** nur noch auf 1 (Fristen) und 2 (Prüfen-Ergebnis); 3 ohne Stempel-Etiketten, 4 mit Aktenzeichen-Zeile und Registerreitern (Brief/Belege/Verlauf), 5 mit Kontozeile und Aktenzeichen je Akte, 7 ohne Prüf-Stempel.
+4. **3 Verfahren:** je Verfahren Kennzeichen „kein Beleg nötig“/„Beleg nötig“ und Frist (feste Farben: grün = kein Beleg, rot = Frist mit Datum, blau = betrifft Sie), neues Verfahren „demnächst“ mit Erinnern-Knopf, Zeile „Bis Geld fließt, dauert es oft 2–5 Jahre“, Nr.-Zählung entfernt.
+5. **6 Bezahlseite:** statt Vergleichstabelle ein Gebührenzettel mit Durchschlag (Posten mit 0,00 €, Plus Jahr/Monat zum Ankreuzen, „Provision auf Ihr Geld 0,00 €“ doppelt unterstrichen, Durchschlag mit Bedingungen); Inhalt unverändert.
+6. **Prüfung:** alle 7 Bilder neu gerendert und angesehen; Überlauf auf 3 (ca. 40 px) und Zeilenumbruch im Durchschlag auf 6 behoben; Tipp-Ziele ≥ 44 pt; keine Schattenkarten, Verläufe, Farbkreis-Symbole oder Emoji.

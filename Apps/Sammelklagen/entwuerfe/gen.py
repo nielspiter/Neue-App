@@ -14,8 +14,8 @@ BEGR = {
  "3": "Empfehlung: Register ordnet nach Klage-Art (wann gibt es Geld?), zeigt Verband, Gericht, Spanne und Quelle und sagt, dass Eintragen beim Amt kostenlos ist.",
  "4": "Empfehlung: Die Arbeit ist fertig erledigt (Text mit markierten Angaben), der Fristenweg zeigt, was danach kommt; nichts wird für den Nutzer eingereicht.",
  "5": "Empfehlung: Rückhol-Lineal zeigt zurückgeholt/offen/abgelehnt in Euro ohne Ring; Kontozeilen sind lesbarer als Logo-Karten.",
- "6": "Empfehlung: vollständige Gegenüberstellung, beide Preise gleich groß, Gratis-Weg gleichwertig – erfüllt „ehrliche Bezahlseite“.",
- "7": "Empfehlung: Sprache und Land sofort, dazu ein prüfbarer Vermerk, was auf dem Gerät liegt – das Gegenteil von Konto + Bankverbindung.",
+ "6": "Empfehlung: Gebührenzettel mit Durchschlag – jeder Posten mit Betrag, Gratis-Umfang offen, beide Preise gleich groß, Provision 0,00 € doppelt unterstrichen, Gratis-Weg gleichwertig – erfüllt „ehrliche Bezahlseite“.",
+ "7": "Empfehlung: Sprache und Land sofort, dazu ein prüfbarer Vermerk, was auf dem Gerät liegt, und wer die App macht (Impressum, keine Kanzlei, kein Inkasso) – das Gegenteil von Konto + Bankverbindung.",
 }
 
 def esc(t): return html.escape(t, quote=True)

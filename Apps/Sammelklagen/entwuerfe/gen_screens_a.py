@@ -99,25 +99,31 @@ S2.append(("Treffer-Karte „Bis zu 600 €“ (So macht es der Marktführer)", 
 <div style="text-align:center;font-size:12px;color:#999;margin-top:10px">Wir übernehmen den Rest · 25 % Erfolgsgebühr</div>
 """, mftabs("Entdecken"), mf=True)))
 
-S2.append(("Bescheid mit Rechenweg", "Statt „bis zu“ und Logo: gelesene Bordkarte, fester Betrag mit Bedingung, sichtbarer Rechenweg und Quelle, Anschreiben statt Abgabe an ein Portal.", "empfehlung", phone("""
-<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0 8px"><div style="font-weight:700;color:var(--mute)">‹ Prüfen</div><div class="k">Bordkarte gelesen</div></div>
+S2.append(("Bescheid mit Rechenweg", "Statt „bis zu“ und Logo: gelesene Bordkarte, fester Betrag mit Bedingung, sichtbarer Rechenweg und Quelle, Anschreiben statt Abgabe an ein Portal. Runde 2: Weg ohne Foto (Flug-/Zugnummer + Datum) über dem Ergebnis; Foto bleibt Hauptweg.", "empfehlung", phone("""
+<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:4px 0 8px;border-bottom:1.5px solid var(--line)"><div class="hd" style="font-size:30px;font-weight:600;line-height:1">Prüfen</div><div class="k">Foto wird nicht gespeichert</div></div>
+<div class="btn2" style="margin-top:10px;min-height:48px;border-width:2px;font-size:16px"><svg class="i"><use href="#i-cam"/></svg>Bordkarte oder Ticket fotografieren</div>
+<div class="k" style="margin:9px 0 4px">oder ohne Foto</div>
+<div style="display:flex;gap:6px;align-items:stretch">
+<div style="flex:1.15;min-height:44px;border:1.5px solid var(--line);background:var(--card);padding:3px 8px;border-radius:var(--radius)"><div style="font-size:10.5px;color:var(--mute);font-weight:700">Flug- oder Zugnummer</div><div class="mo" style="font-weight:700;font-size:15px">LH 1172</div></div>
+<div style="flex:.9;min-height:44px;border:1.5px solid var(--line);background:var(--card);padding:3px 8px;border-radius:var(--radius)"><div style="font-size:10.5px;color:var(--mute);font-weight:700">Datum</div><div class="mo" style="font-weight:700;font-size:15px">08.11.2026</div></div>
+<div class="btn" style="flex:none;min-height:44px;width:76px;font-size:15px;padding:0">Prüfen</div></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px;border-top:1.5px solid var(--line);padding-top:6px"><div class="hd" style="font-size:17px;font-weight:600">Ergebnis</div><div class="k">aus Bordkarte gelesen</div></div>
 <div style="display:grid;grid-template-columns:1.1fr .9fr .6fr;border:1.5px solid var(--line);background:var(--card);border-right:4px dashed var(--line)">
-<div style="padding:6px 9px;border-right:1px solid var(--line)"><div class="k" style="font-size:9.5px">Flug</div><div class="mo" style="font-weight:700;font-size:17px">LH 1172</div></div>
-<div style="padding:6px 9px;border-right:1px solid var(--line)"><div class="k" style="font-size:9.5px">Datum</div><div class="mo" style="font-weight:700;font-size:17px">08.11.</div></div>
-<div style="padding:6px 9px"><div class="k" style="font-size:9.5px">Sitz</div><div class="mo" style="font-weight:700;font-size:17px">23C</div></div>
-<div style="padding:6px 9px;border-top:1px solid var(--line);grid-column:1/4"><span class="mo" style="font-weight:700;font-size:17px">FRA → LIS</span> <span style="font-size:12.5px;color:var(--mute)">· Ankunft 3 h 40 min später</span></div></div>
-<div style="display:flex;align-items:center;gap:16px;margin:16px 0 12px">
-<div class="stamp" style="transform:rotate(-5deg);font-size:15px;font-weight:600;padding:6px 10px">Kommt in<br>Frage</div>
-<div class="mo" style="font-size:54px;font-weight:700;line-height:1">400 €</div></div>
-<div style="font-size:14px;margin-bottom:10px">… wenn die Verspätung nicht durch außergewöhnliche Umstände kam (z. B. Unwetter, Streik der Fluglotsen).</div>
-<div class="k" style="margin-bottom:2px">Rechenweg</div>
-<div style="font-size:14px">
-<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)"><span>Strecke 1.880 km</span><b>1.500–3.500 km → 400 €</b></div>
-<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)"><span>Ankunft 3 h 40 min später</span><b>ab 3 h ✓</b></div>
-<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><span>Abflug in der EU</span><b>jede Airline ✓</b></div></div>
-<div style="display:flex;justify-content:space-between;font-size:13px;margin:8px 0 12px"><span>Sicherheit: <b>hoch</b> <span style="display:inline-flex;gap:2px;vertical-align:-1px"><i style="width:10px;height:10px;background:var(--fg)"></i><i style="width:10px;height:10px;background:var(--fg)"></i><i style="width:10px;height:10px;background:var(--fg)"></i></span></span><span>Quelle: Art. 7 VO 261/2004</span></div>
+<div style="padding:4px 9px;border-right:1px solid var(--line)"><div class="k" style="font-size:9.5px">Flug</div><div class="mo" style="font-weight:700;font-size:16px">LH 1172</div></div>
+<div style="padding:4px 9px;border-right:1px solid var(--line)"><div class="k" style="font-size:9.5px">Datum</div><div class="mo" style="font-weight:700;font-size:16px">08.11.</div></div>
+<div style="padding:4px 9px"><div class="k" style="font-size:9.5px">Sitz</div><div class="mo" style="font-weight:700;font-size:16px">23C</div></div>
+<div style="padding:4px 9px;border-top:1px solid var(--line);grid-column:1/4"><span class="mo" style="font-weight:700;font-size:16px">FRA → LIS</span> <span style="font-size:12.5px;color:var(--mute)">· Ankunft 3 h 40 min später</span></div></div>
+<div style="display:flex;align-items:center;gap:16px;margin:12px 0 8px">
+<div class="stamp" style="transform:rotate(-5deg);font-size:14px;font-weight:600;padding:5px 9px">Kommt in<br>Frage</div>
+<div class="mo" style="font-size:48px;font-weight:700;line-height:1">400 €</div></div>
+<div style="font-size:13.5px;margin-bottom:6px">… wenn die Verspätung nicht durch außergewöhnliche Umstände kam (z. B. Unwetter, Fluglotsen-Streik).</div>
+<div style="font-size:13.5px">
+<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)"><span>Strecke 1.880 km</span><b>1.500–3.500 km → 400 €</b></div>
+<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)"><span>Ankunft 3 h 40 min später</span><b>ab 3 h ✓</b></div>
+<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><span>Abflug in der EU</span><b>jede Airline ✓</b></div></div>
+<div style="display:flex;justify-content:space-between;font-size:12.5px;margin:6px 0 10px"><span>Sicherheit: <b>hoch</b> <span style="display:inline-flex;gap:2px;vertical-align:-1px"><i style="width:10px;height:10px;background:var(--fg)"></i><i style="width:10px;height:10px;background:var(--fg)"></i><i style="width:10px;height:10px;background:var(--fg)"></i></span></span><span>Quelle: Art. 7 VO 261/2004</span></div>
 <div class="btn">Anschreiben an Lufthansa vorbereiten</div>
-<div class="note" style="margin-top:8px">Keine Rechtsberatung. Sie schicken das Anschreiben selbst; Mitklage reicht nichts ein und nimmt keine Provision. Das Foto wurde nicht gespeichert.</div>
+<div class="note" style="margin-top:6px">Keine Rechtsberatung. Sie schicken selbst; Mitklage reicht nichts ein und nimmt keine Provision.</div>
 """, tabbar("Prüfen"))))
 
 
@@ -166,25 +172,30 @@ S3.append(("Suchfeld und Logo-Karten (So macht es der Marktführer)", "Nachzeich
 """ + "".join(f"""<div class="cd" style="margin-bottom:10px"><div style="display:flex;gap:12px;align-items:center"><div class="logo">LOGO</div><div style="flex:1"><div style="font-weight:700">{a}</div><div style="font-size:13px;color:#777">{b}</div></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><div style="font-weight:800;font-size:18px">Bis zu {c}</div><span class="pill">Antrag</span></div></div>""" for a, b, c in [("Soziales Netzwerk", "Endet 12.01. · 2,1 Mio. Anträge", "600 €"), ("Fernwärme-Anbieter", "Endet 27.01.", "?"), ("Bank Kontogebühren", "Endet 15.03.", "250 €")]), mftabs("Entdecken"), mf=True)))
 
 
-def reg(nr, title, who, amount, src, stamp, col="var(--ac)"):
-    return f'''<div style="display:grid;grid-template-columns:34px 1fr;gap:0 8px;padding:10px 0;border-top:1px solid var(--line)">
-<div class="mo" style="font-size:13px;color:var(--mute);padding-top:3px">{nr}</div>
-<div><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="font-size:17px;line-height:1.2">{title}</b><span class="stamp" style="font-size:11px;padding:1px 5px;transform:rotate(-3deg);white-space:nowrap;outline-width:1px;border-color:{col};outline-color:{col};color:{col}">{stamp}</span></div>
-<div style="font-size:13px;color:var(--mute)">{who}</div>
-<div style="font-size:14px;margin-top:3px"><b class="mo">{amount}</b> <span style="font-size:12px;color:var(--mute)">· {src}</span></div></div></div>'''
+def reg(title, who, tags, amount, src, extra=""):
+    t = "".join(f'<span class="tag" style="{st}">{x}</span>' for x, st in tags)
+    return f'''<div style="padding:6px 0 6px 12px;border-top:1px solid var(--line);border-left:4px solid var(--soft);margin-left:-2px">
+<b style="font-size:16px;line-height:1.2">{title}</b>
+<div style="font-size:12.5px;color:var(--mute)">{who}</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:4px">{t}{extra}</div>
+<div style="font-size:13.5px;margin-top:3px"><b class="mo">{amount}</b> <span style="font-size:12px;color:var(--mute)">· {src}</span></div></div>'''
 
 
-S3.append(("Register mit Klage-Arten", "Statt Logo-Karten ein amtlich wirkendes Register, gruppiert nach Klage-Art, mit Verband, Gericht, Spanne und Quelle; Anmeldung immer beim Amt.", "empfehlung", phone(f"""
-<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:4px 0 8px"><div class="hd" style="font-size:30px;font-weight:600;line-height:1">Verfahren</div><div class="k">DE · Stand 10.12.</div></div>
-<div style="display:flex;gap:18px;font-weight:700;font-size:14px;border-bottom:1.5px solid var(--line)"><span style="padding:8px 0;border-bottom:4px solid var(--ac);margin-bottom:-1.5px">Betrifft mich (1)</span><span style="padding:8px 0;color:var(--mute)">Alle (14)</span><span style="padding:8px 0;color:var(--mute)">Österreich (3)</span></div>
-<div style="font-size:13.5px;margin:10px 0;padding:9px 10px;background:var(--card);border-left:6px solid var(--ac2)">Verbände klagen für alle. Mitmachen heißt: sich beim <b>Bundesamt für Justiz</b> eintragen – kostenlos, ohne Anwalt.</div>
-<div class="hd" style="font-size:17px;font-weight:600;margin-top:12px">Abhilfeklage <span style="font-family:var(--font);font-weight:400;font-size:13px;color:var(--mute)">– Geld direkt aus dem Urteil</span></div>
-{reg("Nr.1", "Datenleck Soziales Netzwerk 2021", "vzbv · OLG Hamburg · Sie hatten 2021 ein Konto", "möglich 100–600 €", "Quelle: Klageantrag vzbv", "Betrifft Sie")}
-{reg("Nr.2", "Kontogebühren ohne Zustimmung", "vzbv · OLG Frankfurt", "Gebühren zurück", "Höhe je Konto · Quelle: Klageantrag", "Anmelden offen", "var(--fg)")}
-<div class="hd" style="font-size:17px;font-weight:600;margin-top:12px">Musterfeststellung <span style="font-family:var(--font);font-weight:400;font-size:13px;color:var(--mute)">– erst Urteil, dann Geld</span></div>
-{reg("Nr.3", "Preiserhöhung Fernwärme", "Verbraucherzentrale · OLG Düsseldorf", "Betrag nach Urteil", "Quelle: Register", "bis 27.01.", "var(--bad)")}
-<div class="btn2" style="margin-top:12px"><svg class="i"><use href="#i-cam"/></svg>Brief fotografieren: betrifft es mich?</div>
-<div class="note" style="margin-top:6px">Keine Rechtsberatung. Quelle: Verbandsklageregister des Bundesamts für Justiz.</div>
+TG_OHNE = ("kein Beleg nötig", "color:var(--ok)")
+TG_MIT = ("Beleg nötig", "color:var(--fg)")
+S3.append(("Register mit Klage-Arten", "Statt Logo-Karten ein amtlich wirkendes Register, gruppiert nach Klage-Art, mit Verband, Gericht, Spanne und Quelle; Anmeldung immer beim Amt. Runde 2: Kennzeichen Beleg/Frist je Verfahren, ein Verfahren „demnächst“ mit Erinnern, ehrliche Dauer 2–5 Jahre, keine Stempel mehr.", "empfehlung", phone(f"""
+<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:4px 0 8px"><div class="hd" style="font-size:30px;font-weight:600;line-height:1">Verfahren</div><div class="k">Register BfJ · Stand 10.12.</div></div>
+<div style="display:flex;gap:18px;font-weight:700;font-size:14px;border-bottom:1.5px solid var(--line)"><span style="padding:12px 0 8px;border-bottom:4px solid var(--ac);margin-bottom:-1.5px">Alle (14)</span><span style="padding:12px 0 8px;color:var(--mute)">Betrifft mich (1)</span><span style="padding:12px 0 8px;color:var(--mute)">Österreich (3)</span></div>
+<div style="font-size:13px;margin:8px 0 4px;padding:7px 10px;background:var(--card);border-left:6px solid var(--ac2);line-height:1.35">Mitmachen heißt: beim <b>Bundesamt für Justiz</b> eintragen – kostenlos, ohne Anwalt.<br><b>Bis Geld fließt, dauert es oft 2–5 Jahre.</b></div>
+<div class="hd" style="font-size:16px;font-weight:600;margin-top:6px">Abhilfeklage <span style="font-family:var(--font);font-weight:400;font-size:12.5px;color:var(--mute)">– Geld direkt aus dem Urteil</span></div>
+{reg("Datenleck Soziales Netzwerk 2021", "vzbv · OLG Hamburg · Sie hatten 2021 ein Konto", [("betrifft Sie", "color:var(--ac);background:var(--card)"), TG_OHNE, ("Frist offen", "color:var(--mute)")], "möglich 100–600 €", "Quelle: Klageantrag vzbv")}
+{reg("Kontogebühren ohne Zustimmung", "vzbv · OLG Frankfurt", [TG_MIT, ("Frist offen", "color:var(--mute)")], "Gebühren zurück", "Kontoauszug als Beleg")}
+<div class="hd" style="font-size:16px;font-weight:600;margin-top:6px">Musterfeststellung <span style="font-family:var(--font);font-weight:400;font-size:12.5px;color:var(--mute)">– erst Urteil, dann Geld</span></div>
+{reg("Preiserhöhung Fernwärme", "Verbraucherzentrale · OLG Düsseldorf", [TG_MIT, ("Frist 27.01.", "color:var(--bad)")], "Betrag nach Urteil", "Quelle: Register")}
+<div class="hd" style="font-size:16px;font-weight:600;margin-top:6px">Demnächst <span style="font-family:var(--font);font-weight:400;font-size:12.5px;color:var(--mute)">– angekündigt, noch nicht im Register</span></div>
+{reg("Ticket-Servicegebühren", "vzbv · Klage angekündigt", [("demnächst", "color:var(--warn)"), TG_OHNE], "Höhe offen", "Quelle: Mitteilung vzbv", '<span class="btn2" style="min-height:44px;font-size:14px;padding:0 12px;flex:none;margin:-10px 0 -10px auto"><svg class="i" style="width:18px;height:18px"><use href="#i-clock"/></svg>Erinnern</span>')}
+<div class="btn2" style="margin-top:6px;min-height:44px;font-size:14px"><svg class="i"><use href="#i-cam"/></svg>Brief fotografieren: betrifft es mich?</div>
+<div class="note" style="margin-top:3px">Keine Rechtsberatung.</div>
 """, tabbar("Verfahren"))))
 
 S3.append(("Aktenstapel", "Laufende Verfahren als gestaffelte Aktendeckel mit Frist-Stempel auf dem Reiter; der oberste ist aufgeschlagen.", "", phone("""

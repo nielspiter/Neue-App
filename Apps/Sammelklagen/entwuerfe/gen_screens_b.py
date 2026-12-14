@@ -17,7 +17,8 @@ S4.append(("Fallseite mit „Claim“-Knopf nach draußen (So macht es der Markt
 """, mftabs("Entdecken"), mf=True)))
 
 S4.append(("Anschreiben mit Fristenweg", "Statt Knopf nach draußen: fertiges Anschreiben mit markierten Angaben zum Kopieren, darüber der Weg Geschickt → Frist 1 → Frist 2 → Schlichtung.", "empfehlung", phone(f"""
-<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0 6px"><div style="font-weight:700;color:var(--mute)">‹ Akten</div><div class="mo k">Akte F-2611</div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0 6px"><div style="font-weight:700;color:var(--mute)">‹ Akten</div><div style="display:flex;gap:2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase"><span style="padding:3px 8px;background:var(--card);border:1px solid var(--line);border-bottom:none">Brief</span><span style="padding:3px 8px;color:var(--mute);border:1px solid var(--soft);border-bottom:none">Belege</span><span style="padding:3px 8px;color:var(--mute);border:1px solid var(--soft);border-bottom:none">Verlauf</span></div></div>
+<div class="mo" style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute);border-top:1.5px solid var(--line);border-bottom:1px solid var(--line);padding:3px 0;margin-bottom:6px"><span>Az. F-2611 · Fahrgastrechte</span><span>angelegt 14.11.2026</span></div>
 <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="hd" style="font-size:28px;font-weight:600;line-height:1.05">LH 1172 · Flug</div><div class="mo" style="font-size:24px;font-weight:700">400 €</div></div>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0 4px;position:relative">
 <div style="position:absolute;left:8px;right:12%;top:7px;border-top:2px solid var(--line)"></div>
@@ -76,7 +77,8 @@ S5.append(("„Meine Anträge“ mit Summenkarte (So macht es der Marktführer)"
 
 S5.append(("Kontoblatt mit Rückhol-Lineal", "Statt Ring und Logo-Liste: ein Euro-Lineal (zurückgeholt · offen · abgelehnt) und Akten als Kontozeilen mit Datum und Betrag.", "empfehlung", phone("""
 <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:4px 0 9px;border-bottom:1.5px solid var(--line)"><div class="hd" style="font-size:30px;font-weight:600;line-height:1">Akten</div><div class="k">Rückhol-Konto 2026</div></div>
-<div style="display:flex;align-items:baseline;gap:10px;margin-top:12px"><div class="mo" style="font-size:44px;font-weight:700;line-height:1">422,48 €</div><div style="font-weight:700">zurückgeholt</div></div>
+<div class="mo" style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);padding:3px 0"><span>Konto-Nr. RK-2026 · 4 Akten</span><span>Stand 10.12.</span></div>
+<div style="display:flex;align-items:baseline;gap:10px;margin-top:10px"><div class="mo" style="font-size:44px;font-weight:700;line-height:1">422,48 €</div><div style="font-weight:700">zurückgeholt</div></div>
 <div style="position:relative;margin:14px 0 0;height:34px;display:flex;border:1.5px solid var(--line)">
 <div style="width:51.4%;background:var(--fg)"></div><div class="hatch" style="width:48.6%;border-left:2px solid var(--line)"></div></div>
 <div style="position:relative;height:20px">""" + "".join(f'<span style="position:absolute;left:{p}%;top:0;height:6px;border-left:1.5px solid var(--fg)"></span><span class="mo" style="position:absolute;left:{p}%;top:6px;font-size:10.5px;white-space:nowrap;transform:translateX({-0 if p==0 else -100 if p>95 else -50}%)">{t}</span>' for p, t in [(0, "0"), (24.3, "200"), (48.6, "400"), (72.9, "600"), (99.8, "822 €")]) + """</div>
@@ -86,7 +88,7 @@ S5.append(("Kontoblatt mit Rückhol-Lineal", "Statt Ring und Logo-Liste: ein Eur
 <div style="padding:7px 0 7px 8px;border-left:1px solid var(--line)"><div style="display:flex;align-items:center;gap:5px" class="k"><i style="width:12px;height:12px;border:1.5px solid var(--fg)"></i>abgelehnt</div><b class="mo" style="font-size:16px">0,00 €</b></div></div>
 <div style="font-size:13.5px;padding:8px 10px;background:var(--card);border-left:6px solid var(--ac2);margin-top:6px">Bei einem Inkasso-Portal hätten Sie ca. <b>126 €</b> abgegeben. Hier: <b>0 €</b>.</div>
 <div class="k" style="margin:14px 0 2px">Akten</div>
-""" + "".join(f'<div style="display:grid;grid-template-columns:48px 1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--line);align-items:baseline"><span class="mo" style="font-size:13px;color:var(--mute)">{d}</span><span><b>{a}</b><br><span style="font-size:12.5px;color:var(--mute)">{b}</span></span><span class="mo" style="font-weight:700;text-align:right;{c}">{v}</span></div>' for d, a, b, v, c in [("14.11.", "LH 1172 Frankfurt → Lissabon", "offen · Frist 1 bis 14.12.", "400,00", "color:var(--ac)"), ("09.12.", "ICE 597 Köln → München", "ausgezahlt · 25 % von 89,90 €", "+22,48", ""), ("03.07.", "EW 582 Hamburg → Palma", "ausgezahlt · annulliert", "+400,00", ""), ("–", "Datenleck 2021", "vorgemerkt · möglich 100–600 €", "–", "color:var(--mute)")]) + """
+""" + "".join(f'<div style="display:grid;grid-template-columns:48px 1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--line);align-items:baseline"><span class="mo" style="font-size:13px;color:var(--mute)">{d}</span><span><b>{a}</b><br><span style="font-size:12.5px;color:var(--mute)">{b}</span></span><span class="mo" style="font-weight:700;text-align:right;{c}">{v}</span></div>' for d, a, b, v, c in [("14.11.", "LH 1172 Frankfurt → Lissabon", "Az. F-2611 · offen · Frist 1 bis 14.12.", "400,00", "color:var(--ac)"), ("09.12.", "ICE 597 Köln → München", "Az. F-2607 · ausgezahlt · 25 % von 89,90 €", "+22,48", ""), ("03.07.", "EW 582 Hamburg → Palma", "Az. F-2603 · ausgezahlt · annulliert", "+400,00", ""), ("–", "Datenleck 2021", "Az. V-2601 · vorgemerkt · 100–600 €", "–", "color:var(--mute)")]) + """
 <div class="btn2" style="margin-top:8px;min-height:44px">Beleg-Mappe als PDF</div>
 """, tabbar("Akten"))))
 
@@ -132,20 +134,27 @@ S6.append(("Abo-Wand nach der Anmeldung (So macht es der Marktführer)", "Nachze
 <div style="text-align:center;font-size:10px;color:#aaa;margin-top:10px">Verlängert sich automatisch. 10 % Servicegebühr auf Auszahlungen über 50 $.<br>Wiederherstellen · AGB · Datenschutz</div>
 """, "", mf=True)))
 
-S6.append(("Gebührenordnung", "Statt Vorteils-Haken und vorausgewähltem Jahresabo: vollständige Tabelle gratis gegen Plus, beide Preise gleich groß, „Ohne Plus weiter“ gleichwertig.", "empfehlung", phone("""
-<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0"><div class="k">Mitklage Plus</div><div style="font-weight:700;color:var(--mute);min-width:44px;text-align:right">Schließen</div></div>
-<div class="hd" style="font-size:28px;font-weight:600;line-height:1.1;margin:4px 0 4px">Was gratis bleibt, was Plus kostet</div>
-<div style="font-size:14px;color:var(--mute);margin-bottom:10px">Vollständig. Keine Provision auf Ihr Geld.</div>
-<div style="display:grid;grid-template-columns:1fr 62px 62px;border:1.5px solid var(--line);background:var(--card);font-size:14px">
-<div class="k" style="padding:7px 8px">Leistung</div><div class="k" style="padding:7px 0;text-align:center;border-left:1px solid var(--line)">Gratis</div><div class="k" style="padding:7px 0;text-align:center;border-left:1px solid var(--line);background:var(--ac);color:var(--acfg)">Plus</div>
-""" + "".join(f'<div style="padding:8px;border-top:1px solid var(--line)">{a}</div><div style="padding:8px 0;text-align:center;border-top:1px solid var(--line);border-left:1px solid var(--line);font-weight:700">{b}</div><div style="padding:8px 0;text-align:center;border-top:1px solid var(--line);border-left:1px solid var(--line);font-weight:700">{c}</div>' for a, b, c in [("Bordkarte, Ticket, Brief prüfen", "✓", "✓"), ("Verfahren-Katalog", "✓", "✓"), ("Fall begleiten mit Anschreiben", "1", "alle"), ("Fristen-Wache mit Erinnerung", "1", "alle"), ("Beleg-Mappe als PDF", "–", "✓")]) + """</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
-<div style="border:2.5px solid var(--ac);padding:10px;background:var(--card)"><div class="k" style="color:var(--ac)">Jahr</div><div class="mo" style="font-size:24px;font-weight:700">19,99 €</div><div class="note">= 1,67 € im Monat</div></div>
-<div style="border:1.5px solid var(--line);padding:10px;background:var(--card)"><div class="k">Monat</div><div class="mo" style="font-size:24px;font-weight:700">2,99 €</div><div class="note">monatlich kündbar</div></div></div>
-<div style="font-size:13px;margin:10px 0;line-height:1.45">✓ 7 Tage gratis, Erinnerung 2 Tage vor Ende<br>✓ Kein Wochenabo, keine Provision<br>✓ Kündigen in den iPhone-Einstellungen</div>
-<div class="btn">7 Tage gratis, dann 19,99 € im Jahr</div>
-<div class="btn2" style="margin-top:8px">Ohne Plus weiter</div>
-<div class="note" style="text-align:center;margin-top:8px">Käufe wiederherstellen · Bedingungen · Datenschutz</div>
+S6.append(("Gebührenzettel mit Durchschlag", "Statt Vorteils-Haken und vorausgewähltem Jahresabo: ein amtlicher Gebührenzettel mit Posten und Beträgen, Plus zum Ankreuzen, Provision 0,00 € doppelt unterstrichen, darunter der Durchschlag für Sie; „Ohne Plus weiter“ gleichwertig.", "empfehlung", phone("""
+<div style="display:flex;justify-content:space-between;align-items:center;min-height:44px"><div class="k">Mitklage Plus</div><div style="font-weight:700;color:var(--mute);min-width:44px;text-align:right">Schließen</div></div>
+<div class="hd" style="font-size:26px;font-weight:600;line-height:1.1;margin:0 0 10px">Was gratis bleibt, was Plus kostet</div>
+<div style="position:relative;margin-right:6px">
+<div style="position:absolute;left:6px;right:-6px;top:6px;bottom:-6px;background:var(--soft);border:1px solid var(--line)"></div>
+<div style="position:relative;background:var(--card);border:1.5px solid var(--line);border-top:6px solid var(--ac2);padding:8px 12px 0">
+<div class="mo" style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute);padding-bottom:4px;border-bottom:1.5px solid var(--line)"><span>GEBÜHRENZETTEL</span><span>Nr. 0001 · 10.12.2026</span></div>
+<div class="k" style="margin-top:6px">Immer gratis</div>
+<div style="font-size:14px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid var(--soft)"><span>Prüfen: Bordkarte, Ticket, Brief</span><span class="mo" style="font-weight:700">0,00 €</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid var(--soft)"><span>Verfahren-Katalog</span><span class="mo" style="font-weight:700">0,00 €</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid var(--soft)"><span>1 Fall begleiten, mit Anschreiben</span><span class="mo" style="font-weight:700">0,00 €</span></div></div>
+<div class="k" style="margin-top:8px">Plus, freiwillig · alle Fälle, Fristen-Wache, PDF</div>
+<div style="display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--soft)"><i style="width:22px;height:22px;border:2px solid var(--ac);flex:none;display:flex;align-items:center;justify-content:center;color:var(--ac)"><svg style="width:16px;height:16px"><use href="#i-check"/></svg></i><span style="flex:1"><b>Jahr</b> <span class="note">= 1,67 € im Monat</span></span><span class="mo" style="font-weight:700;font-size:17px">19,99 €</span></div>
+<div style="display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--soft)"><i style="width:22px;height:22px;border:2px solid var(--fg);flex:none"></i><span style="flex:1"><b>Monat</b> <span class="note">monatlich kündbar</span></span><span class="mo" style="font-weight:700;font-size:17px">2,99 €</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding:8px 0 6px"><b>Provision auf Ihr Geld</b><span class="mo" style="font-weight:700;font-size:17px;border-bottom:4px double var(--fg)">0,00 €</span></div>
+<div style="border-top:2px dashed var(--line);margin:0 -12px;padding:6px 12px 8px;color:var(--ac);font-size:12.5px;line-height:1.45" class="mo">DURCHSCHLAG FÜR SIE<br>7 Tage gratis · Erinnerung 2 Tage vor Ende<br>Kein Wochenabo · keine Provision<br>Kündigen in den iPhone-Einstellungen</div>
+</div></div>
+<div class="btn" style="margin-top:16px">7 Tage gratis, dann 19,99 € im Jahr</div>
+<div class="btn2" style="margin-top:8px;min-height:50px">Ohne Plus weiter</div>
+<div class="note" style="text-align:center;margin-top:6px">Käufe wiederherstellen · Bedingungen · Datenschutz</div>
 """, "")))
 
 S6.append(("Quittung", "Der Preis steht wie auf einer Quittung, mit Posten und Summe, statt als Angebotsfläche.", "", phone("""
@@ -191,20 +200,23 @@ S7.append(("Profil mit Konto und Bankverbindung (So macht es der Marktführer)",
 <div style="text-align:center;color:#555;margin-top:18px;font-weight:600">Abmelden</div>
 """, mftabs("Profil"), mf=True)))
 
-S7.append(("Aktenvermerk „auf diesem iPhone“", "Kein Konto, kein Bild, keine Bank: Sprache und Land zuerst, dann ein Vermerk, was auf dem Gerät liegt und was es verlässt.", "empfehlung", phone("""
+S7.append(("Aktenvermerk „auf diesem iPhone“", "Kein Konto, kein Bild, keine Bank: Sprache und Land zuerst, dann ein Vermerk, was auf dem Gerät liegt und was es verlässt. Runde 2: Vertrauensanker „Wer macht die App“ mit Impressum; „Stand der Daten“ statt Prüf-Stempel.", "empfehlung", phone("""
 <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:4px 0 9px;border-bottom:1.5px solid var(--line)"><div class="hd" style="font-size:30px;font-weight:600;line-height:1">Ich</div><div class="k">kein Konto nötig</div></div>
-""" + "".join(f'<div style="display:flex;justify-content:space-between;align-items:center;min-height:50px;border-bottom:1px solid var(--line)"><span class="k" style="width:96px">{a}</span><span style="flex:1;font-weight:700;font-size:16px">{b}</span><span style="color:var(--mute)">›</span></div>' for a, b in [("Sprache", "Deutsch"), ("Land", "Deutschland · Katalog DE"), ("Reisen", "Fahrgastrechte EU"), ("Erinnern", "7, 3 und 1 Tag vor Frist")]) + """
-<div style="margin-top:16px;background:var(--card);border:1.5px solid var(--line);border-left:8px solid var(--soft);padding:12px 14px">
-<div style="display:flex;justify-content:space-between;align-items:center"><div class="hd" style="font-size:18px;font-weight:600">Vermerk: auf diesem iPhone</div><svg class="i"><use href="#i-phone"/></svg></div>
-<div class="mo" style="font-size:13.5px;line-height:1.7;margin-top:6px">
+""" + "".join(f'<div style="display:flex;justify-content:space-between;align-items:center;min-height:46px;border-bottom:1px solid var(--line)"><span class="k" style="width:96px">{a}</span><span style="flex:1;font-weight:700;font-size:15.5px">{b}</span><span style="color:var(--mute)">›</span></div>' for a, b in [("Sprache", "Deutsch"), ("Land", "Deutschland · Katalog DE"), ("Reisen", "Fahrgastrechte EU"), ("Erinnern", "7, 3 und 1 Tag vor Frist")]) + """
+<div style="margin-top:12px;background:var(--card);border:1.5px solid var(--line);border-left:8px solid var(--soft);padding:9px 12px">
+<div style="display:flex;justify-content:space-between;align-items:center"><div class="hd" style="font-size:17px;font-weight:600">Vermerk: auf diesem iPhone</div><svg class="i"><use href="#i-phone"/></svg></div>
+<div class="mo" style="font-size:13px;line-height:1.6;margin-top:4px;display:grid;grid-template-columns:1fr 1fr;column-gap:16px">
 <div style="display:flex;justify-content:space-between"><span>Akten</span><span>4</span></div>
-<div style="display:flex;justify-content:space-between"><span>Belege (Fotos)</span><span>7 · 4,2 MB</span></div>
 <div style="display:flex;justify-content:space-between"><span>Anschreiben</span><span>3</span></div>
+<div style="display:flex;justify-content:space-between"><span>Belege</span><span>7</span></div>
 <div style="display:flex;justify-content:space-between"><span>Fristen</span><span>3</span></div></div>
-<div style="font-size:13px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"><b>Verlässt das Handy:</b> nur das Foto zur Auswertung. Es wird dabei nicht gespeichert. Kein Konto, kein Tracking.</div>
-<div class="stamp" style="font-size:12px;transform:rotate(-3deg);margin:8px 0 2px 6px;padding:2px 8px">geprüft 10.12.</div></div>
-<div style="display:flex;gap:8px;margin-top:12px"><div class="btn2" style="flex:1.3">Alles als PDF sichern</div><div class="btn2" style="flex:1;color:var(--bad);border-color:var(--bad)">Alles löschen</div></div>
-<div class="note" style="margin-top:10px">Abo: Gratis · Plus ansehen ›<br>Mitklage ist keine Rechtsberatung. Eintragen beim Bundesamt für Justiz ist kostenlos.</div>
+<div style="font-size:12.5px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)"><b>Verlässt das Handy:</b> nur das Foto zur Auswertung, dabei nicht gespeichert. Kein Konto, kein Tracking.</div>
+<div class="mo" style="font-size:11.5px;color:var(--mute);margin-top:4px">Stand der Daten: 10.12.2026</div></div>
+<div style="display:flex;gap:8px;margin-top:10px"><div class="btn2" style="flex:1.3;min-height:44px">Alles als PDF sichern</div><div class="btn2" style="flex:1;min-height:44px;color:var(--bad);border-color:var(--bad)">Alles löschen …</div></div>
+<div class="k" style="margin:14px 0 0;padding-bottom:4px;border-bottom:1.5px solid var(--line)">Wer macht die App</div>
+<div style="font-size:13.5px;padding:6px 0;line-height:1.4"><b>App-Studio Niels</b> <span class="note">(Arbeitsname, Platzhalter)</span><br>Keine Kanzlei, kein Inkasso, keine Provision. Wir verdienen nur am freiwilligen Plus-Abo.</div>
+<div style="display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px"><span><b>Impressum</b> <span style="color:var(--mute)">· Anschrift, Kontakt, Datenschutz</span></span><span style="color:var(--mute)">›</span></div>
+<div class="note" style="margin-top:6px">Abo: Gratis · Plus ansehen › · Mitklage ist keine Rechtsberatung.</div>
 """, tabbar("Ich"))))
 
 S7.append(("Datenblatt-Tabelle", "Was wo liegt als Tabelle mit drei Spalten (Was · Wo · Wie lange), Einstellungen darunter.", "", phone("""
