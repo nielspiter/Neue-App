@@ -90,3 +90,13 @@ Leitbild hat weder Konto noch Webversion → kein zweiter Schritt nötig. Späte
 
 ## 14. Hürden (koordination/HUERDEN.md)
 H1 Apple 4.3 Kategorie voll · H2 Apple 2.3.1 Texte · H3 Markenprüfung „Lichtung“.
+
+## 15. Marke und Gestaltung (SOLL.md Nachtrag 19:40/19:50)
+Reihenfolge Name → Markenidee → Symbol → Grundstil → Bildschirm-Varianten, alles aus derselben Idee; jede Stufe Claude + Astra blind, bis zu 3 Runden, dann übernehmen.
+- Name: „Lichtung“ ist deutsch → nur Arbeitsname. Claude-Liste: marke/namen-claude.md (1 Fewer, 2 Tria, 3 Ordo); Astra: frage-name-lichtung-1 (läuft).
+- Markenidee (vorläufig, passt zu allen drei): „Weniger Fotos, die richtigen bleiben“ – der Bildredakteur am Kontaktbogen, der mit dem Rotstift ruhig auswählt.
+  Gefühl: aufgeräumt, ehrlich, ohne Angst. Bildwelt: Kontaktbogen, Rotstift-Kreis, Haarlinien, Megabyte in Monoschrift.
+- Symbol: Entwürfe in marke/symbole/ (Raster 3×3 mit rotem Kreis; Rahmen-Stapel mit Strich; ein helles Feld im Raster).
+- Grundstil: Kontaktbogen (#F1F2F0, #D7261E, Monoschrift) bleibt, solange die Namenswahl ihn trägt.
+- Sprachumschalter: in „Ich“ vorhanden (8 Sprachen + „Wie das iPhone“).
+- Nach der Wahl: Anzeigename (InfoPlist 8 Sprachen), Texte mit App-Namen, Symbol, docs/lichtung/*, Bundle-Kennung bleibt.

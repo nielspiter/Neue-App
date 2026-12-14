@@ -19,6 +19,7 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
 - Neu gestellt (cznay1, anfrage.txt): frage-name-lichtung-1 (internationaler Name, Regel 19:50 – „Lichtung“ fällt als deutscher Name durch) und
   sprachen-lichtung-1 (245 Texte × 8 Sprachen gegenlesen, eingabe/sprachen-lichtung-texte.md).
 - Eigene Namensliste: Apps/Lichtung/marke/namen-claude.md (Platz 1 Fewer, 2 Tria, 3 Ordo). App-Store-Abfrage hier gesperrt.
+- SOLL.md Abschnitt 15 „Marke und Gestaltung“ + 3 Symbol-Entwürfe (marke/symbole/, uebersicht.png).
 - Nächste Schritte: Ergebnisse frage-design-lichtung-entwurf-1 / frage-name-lichtung-1 / sprachen-lichtung-1 abholen; Entwürfe rendern → entwuerfe/astra/,
   blinde Bewertung (≤ 16 Bilder je Lauf); Name blind gemeinsam wählen, dann in Texten/Recipe/Symbol übernehmen; Übersetzungsbefunde einarbeiten;
   sobald Bau-Liste: Push ohne [skip ci], CI grün, TestFlight.

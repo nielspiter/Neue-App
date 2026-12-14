@@ -19,6 +19,6 @@ Platz 1 **Fewer** – Markenidee: „Weniger Fotos, die richtigen bleiben“; ru
 Platz 2 **Tria** – „Sichten wie ein Bildredakteur“; passt zum Kontaktbogen sehr gut.
 Platz 3 **Ordo** – „Ordnung ohne Druck“; Grundstil passt, Rot sparsamer.
 
-Symbole (Idee, SVG folgt nach Namenswahl): (1) Kontaktbogen 3×3 mit einem roten Kreis um ein Feld, (2) „F“ aus zwei Bildrahmen, der untere rot durchgestrichen,
+Symbole (SVG in marke/symbole/, Übersicht uebersicht.png, auf 60 px lesbar): (1) Kontaktbogen 3×3 mit einem roten Kreis um ein Feld, (2) „F“ aus zwei Bildrahmen, der untere rot durchgestrichen,
 (3) Lichtkegel im Raster: ein Feld hell, Rest grau.
 Weiter: blinde gemeinsame Bewertung mit Astra-Liste (frage-name-lichtung-1), bis zu 3 Runden, Ergebnis ohne Rückfrage übernehmen.

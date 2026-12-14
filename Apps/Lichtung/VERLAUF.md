@@ -6,3 +6,4 @@
 | 14.12.2026 ca. 17:50 UTC | 2 (Unter-Agent) | Auftrag: Testversion nach Platz 1 bauen | App gebaut (1fd29ccc), check_strings grün, CI 49338829459 grün ohne App-Bau (Lichtung fehlt in scripts/aktive_apps.txt) |
 
 - 14.12.2026 ~22:10 (Teil 2): Bau-Liste geprüft (noch nicht eingetragen); Astra-Aufträge Name international + Übersetzungen gestellt; eigene Namensliste marke/namen-claude.md.
+- 14.12.2026 ~18:05 (Teil 2, Runde 1): SOLL.md Abschnitt 15 „Marke und Gestaltung“; 3 Symbol-Entwürfe marke/symbole/ (Raster+Kreis, Rahmen+Strich, helles Feld). Astra-Läufe noch ohne Lichtung-Ergebnis; Bau-Liste unverändert.
