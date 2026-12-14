@@ -285,3 +285,11 @@ Inhaber: „Ich möchte, dass du dich selbst steuerst und solche administrativen
 seinen Nachfolger selbst (create_session, gleiche Umgebung), schreibt vorher eine Übergabe-Datei und überträgt den Inhalt. Der Inhaber
 startet keine Chats von Hand. Nachfolger der Steuerung: „0 Projektsteuerung (Teil 2)“ session_01MbRKuC6Vsrue96xsRrZpYA (gestartet von
 session_01MbRKuBkEy8VzVofEastSnz, Zweig claude/intelligent-hypatia-fza0q9 mit den nötigen Dauerfreigaben in .claude/settings.json).
+
+## Nachtrag 14.12.2026 ca. 01:30 Wien: Beide Zugänge steuern alles (Inhaber, bindend)
+
+Inhaber: „beide Zugänge sollen alle Softwareprojekte selbst steuern können … wenn zum Beispiel Zugang 1 keine Tokens mehr hat … dass Zugang 1 auch in der Lage ist, Zugang 2 mitzubearbeiten und andersherum.“
+- Normalbetrieb: Arbeit aufgeteilt (Zugang 1: Kartenwert, Blutdruck-Tagebuch, GainPlate, Mitschrift, Trainings-Tagebuch, Fangbuch; Zugang 2: Jagd-Karte, Bibel & Glaube, Angebote & E-Rechnung, Schlaf-Tagebuch), damit nie zwei Chats gleichzeitig an derselben App schreiben.
+- Übernahme: Ist ein Zugang leer (Wochengrenze) oder meldet er sich über 12 Stunden nicht in koordination/meldungen/an-steuerung.md, übernimmt der andere seine Projekte: neuer Chat je Projekt mit Startsatz „Lies Apps/<Name>/UEBERGABE.md und mach weiter“. Ist der erste wieder da, gibt der andere zurück (Zeile in der Meldungsdatei).
+- Pflicht dafür: Jeder Projekt-Chat hält Apps/<Name>/UEBERGABE.md (bzw. die Übergabe-Datei seines Projekts) nach jedem Arbeitsschritt aktuell. Alles Wissen liegt im Repo, nichts nur im Chat.
+- Beide Zugänge haben eine eigene Projektsteuerung („0 Projektsteuerung“), beide lesen dieselbe Meldungsdatei und dieselben Projektseiten. Chats des anderen Kontos sind nur sichtbar, wenn es wirklich dasselbe Konto ist; der Austausch läuft deshalb immer über das Repo.

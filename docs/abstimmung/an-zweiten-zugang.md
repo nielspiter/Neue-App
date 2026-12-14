@@ -250,3 +250,11 @@ Der Inhaber hat ein Betriebskonzept bestätigt: `docs/KONZEPT_BETRIEB.md` im Rep
    gleichzeitig, und trägt in die Tabelle ein, welche App er nimmt. Videos über den Chat „2 Apps · Videos · Gemini“ (Konto 1) per
    Eintrag in `docs/leitbild/videos/auftraege.md`.
 5. Nachrichten des Inhabers aus Konto-2-Chats wie oben beschrieben in `docs/abstimmung/an-ersten-zugang.md` weitergeben.
+
+## Nachtrag 14.12.2026 ca. 01:30 Wien: Beide Zugänge steuern alles (Inhaber, bindend)
+
+Inhaber: „beide Zugänge sollen alle Softwareprojekte selbst steuern können … wenn zum Beispiel Zugang 1 keine Tokens mehr hat … dass Zugang 1 auch in der Lage ist, Zugang 2 mitzubearbeiten und andersherum.“
+- Normalbetrieb: Arbeit aufgeteilt (Zugang 1: Kartenwert, Blutdruck-Tagebuch, GainPlate, Mitschrift, Trainings-Tagebuch, Fangbuch; Zugang 2: Jagd-Karte, Bibel & Glaube, Angebote & E-Rechnung, Schlaf-Tagebuch), damit nie zwei Chats gleichzeitig an derselben App schreiben.
+- Übernahme: Ist ein Zugang leer (Wochengrenze) oder meldet er sich über 12 Stunden nicht in koordination/meldungen/an-steuerung.md, übernimmt der andere seine Projekte: neuer Chat je Projekt mit Startsatz „Lies Apps/<Name>/UEBERGABE.md und mach weiter“. Ist der erste wieder da, gibt der andere zurück (Zeile in der Meldungsdatei).
+- Pflicht dafür: Jeder Projekt-Chat hält Apps/<Name>/UEBERGABE.md (bzw. die Übergabe-Datei seines Projekts) nach jedem Arbeitsschritt aktuell. Alles Wissen liegt im Repo, nichts nur im Chat.
+- Beide Zugänge haben eine eigene Projektsteuerung („0 Projektsteuerung“), beide lesen dieselbe Meldungsdatei und dieselben Projektseiten. Chats des anderen Kontos sind nur sichtbar, wenn es wirklich dasselbe Konto ist; der Austausch läuft deshalb immer über das Repo.
