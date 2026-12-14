@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Repalto</title>
+  <desc id="desc">
+    A yellow weight plate with a central bore,
+    two grip openings and a red upward chevron.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#111214"/>
+
+  <!-- Record chevron -->
+  <path d="
+    M160 342
+    L512 140
+    L864 342
+    V478
+    L512 276
+    L160 478
+    Z"
+    fill="#E0262B"/>
+
+  <!-- Competition plate -->
+  <path d="
+    M160 528
+    L512 326
+    L864 528
+    A352 352 0 0 1 160 528
+    Z"
+    fill="#F5C400"/>
+
+  <!-- Central bar opening -->
+  <circle cx="512" cy="528"
+          r="98"
+          fill="#111214"/>
+
+  <!-- Left grip opening -->
+  <path d="
+    M271 552
+    A242 242 0 0 0 391 738"
+    fill="none"
+    stroke="#111214"
+    stroke-width="68"
+    stroke-linecap="round"/>
+
+  <!-- Right grip opening -->
+  <path d="
+    M753 552
+    A242 242 0 0 1 633 738"
+    fill="none"
+    stroke="#111214"
+    stroke-width="68"
+    stroke-linecap="round"/>
+</svg>

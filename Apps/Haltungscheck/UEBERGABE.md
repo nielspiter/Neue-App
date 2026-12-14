@@ -1,5 +1,25 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 14.12.2026 ca. 23:00 Wien (Teil 5 → Teil 6)
+**Wichtigster neuer Auftrag (auftraege.md 23:05, SOLL.md 22:55 + 23:00, Stau-Stufe 2):** Das Aussehen „Wettkampfscheibe“ (Graphit, Gelb/Rot, Teko, 3-px-Ecken)
+fällt durch: zu schwer. Neu für ALLE Varianten: leicht und modern, Anmutung Cal AI (hell, Weißraum, kühle/neutrale helle Flächen, moderne Grotesk,
+große leichte Zahlen, feine Linien, sanft gerundet, wenige Akzente). Verboten: Beige/Creme/Papier, dunkles Hauptdesign, dicke Balken, Retro, Teko-Tafel-Look.
+Hevy ist weiß/blau → Mindestabstand (≥ 4/6 sichtbar, ≥ 3/6 Aufbau) beachten, also kein Blau-auf-Weiß-Kartenfeed.
+To-do Teil 6:
+1. Alte Varianten nach `entwuerfe/alt/` (git mv; Pfade in training.json `ergebnisse` und Fragen-Dateien anpassen).
+2. Claude ≥ 3 leichte Grundstile + alle Bildschirme (Verlauf, Training, Fokus-Karte, Übung, Statistik, Ich, Leiste) als HTML (Muster `entwuerfe/bauen2.py`,
+   Bilder per Playwright), Beige-Prüfung der Hex-Werte, blinde Prüfung durch Unter-Agent („leicht & modern? KI-Standard?“), Bewertung A–F in `bewertung.md`.
+3. Astra-Ergebnis `docs/qualitaet/gegenlesen/frage-design-satzbuch-2.md` (≥ 3 Astra-Grundstile, eingereiht 21:55 UTC) abholen; gemeinsame Abstimmung bis 3 Runden.
+4. Platz 1 einbauen: nur `Sources/Log/Brand.swift` + `Recipe.swift`-Theme + Schriften (Teko raus, leichte Grotesk rein, OFL) + `BarbellGoal`/`PlateBarView` leicht.
+5. Entwurfs-Frage `koordination/projektseite/fragen/training-entwuerfe-v2.json` (cznay1) mit Bildern (LIESMICH.md „Fragen mit Entwürfen“).
+6. Stilregister (koordination/STILREGISTER.md) mit Spalten „Hintergrund (Hex)“ und „leicht/modern geprüft“.
+**Name:** Astra Runde 1 (`frage-name-satzbuch-1.md`): 1 Setfolio, 2 Repalto, 3 Setivo; Symbole als SVG in `marke/symbole-astra/`. Claude: Platelog, Pondo, Barlo.
+Blinde Runde 2 eingereiht: `frage-name-satzbuch-2` (Auftrag `docs/qualitaet/gegenlesen/eingabe/name-satzbuch-2-auftrag.md`, Bild symbole-blind.jpg:
+A=Repalto-Astra, B=Pondo, C=Setfolio-Astra, D=Barlo, E=Setivo-Astra, F=Platelog). Danach Name in Recipe/project.yml/Texten/Store (Bundle-ID bleibt) und Symbol hell neu.
+**Prüfläufe:** 49386343522 wurde abgebrochen (ersetzt); 49387052151 (d91d8b05) wartet auf Mac-Rechner. Neuester Code bb14490e ist darin NICHT ganz enthalten →
+wenn 49387052151 fertig: Fehler beheben, dann Prüflauf per dispatch für den aktuellen Stand. Vor dem Platz-1-Einbau lohnt evtl. ein Bündel (Stau-Regel: ein Lauf je App).
+**Besitzer:** in training.json `besitzer` eintragen/erneuern (SOLL.md 22:40). Wecker-Text soll enthalten: „Wenn du gerade mitten in einer Aufgabe bist, mach einfach weiter.“
+
 ## Stand 14.12.2026 ca. 21:50 Wien (Teil 5, session_017o49zAoGRYgkUspNRApSJx)
 - Wecker „Wecker › Trainings-Tagebuch (stündlich)“ trig_01T2miRCQef8mAs7fyh1Jfi3 (xx:46) zeigt auf Teil 5; Teil-4-Wecker sind abgeschaltet.
 - **Nachbesserung nach Video-Katalog** (`docs/leitbild/videos/Haltungscheck/ZUSAMMENFASSUNG.md`, 46 Videos; Auftrag 19:50 „Vollgas“), NICHT kompiliert, Commit [skip ci]:

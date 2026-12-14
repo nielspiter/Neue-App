@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Setivo</title>
+  <desc id="desc">
+    A bold angular letter S constructed from horizontal
+    training blocks with a separate red record segment.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#111214"/>
+
+  <!-- Custom mechanical S -->
+  <path d="
+    M584 184
+    H324
+    L184 324
+    V472
+    L304 592
+    H650
+    L676 618
+    V654
+    L650 680
+    H184
+    V840
+    H700
+    L840 700
+    V552
+    L720 432
+    H374
+    L348 406
+    V370
+    L374 344
+    H584
+    Z"
+    fill="#F5C400"/>
+
+  <!-- Completed set / record segment -->
+  <path d="
+    M632 184
+    H822
+    Q840 184 840 202
+    V326
+    Q840 344 822 344
+    H632
+    Z"
+    fill="#E0262B"/>
+</svg>

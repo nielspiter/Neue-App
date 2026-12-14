@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Setfolio</title>
+  <desc id="desc">
+    Three weight plates on a bar, resembling book spines.
+    The red plate forms a bookmark.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#111214"/>
+
+  <!-- Barbell shaft -->
+  <rect x="100" y="460"
+        width="824" height="104"
+        rx="16"
+        fill="#F5C400"/>
+
+  <!-- Separation around the plates -->
+  <rect x="200" y="176"
+        width="208" height="672"
+        rx="34"
+        fill="#111214"/>
+
+  <rect x="408" y="176"
+        width="208" height="672"
+        rx="34"
+        fill="#111214"/>
+
+  <rect x="616" y="176"
+        width="208" height="672"
+        rx="34"
+        fill="#111214"/>
+
+  <!-- First weight plate / book spine -->
+  <rect x="220" y="196"
+        width="168" height="632"
+        rx="18"
+        fill="#F5C400"/>
+
+  <!-- Second weight plate / book spine -->
+  <rect x="428" y="196"
+        width="168" height="632"
+        rx="18"
+        fill="#F5C400"/>
+
+  <!-- Record plate / bookmark -->
+  <path d="
+    M654 196
+    H786
+    Q804 196 804 214
+    V828
+    L720 748
+    L636 828
+    V214
+    Q636 196 654 196
+    Z"
+    fill="#E0262B"/>
+</svg>

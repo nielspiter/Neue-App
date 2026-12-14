@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis. Die jüngste Anweisung zum Projekt gilt.
 
+- 14.12. 22:55 · Konto 2 (Teil 5) · Wecker + Auftrag 23:05 „Varianten überarbeiten“ (leicht, modern, Cal AI; kein Beige) · Ergebnis: Astra-Namen Runde 1 abgeholt (Setfolio vorn, SVGs in marke/symbole-astra), blinde Namensrunde 2 und ≥ 3 Astra-Leicht-Grundstile eingereiht, Besitzer eingetragen; Übergabe an Teil 6
 - 14.12. 21:50 · Konto 2 (Teil 5) · Wecker „Stündliche Runde“ · Ergebnis: „Als Routine speichern“ nach freiem Training (wie Strong), Test; Prüfläufe 49386343522/49387052151 warten weiter auf Mac-Rechner; Astra-Lauf 49385352801 läuft noch (Name-Zeile offen)
 - 14.12. 21:40 · Konto 2 (Teil 5) · Startsatz: „Lies Apps/Haltungscheck/UEBERGABE.md … und mach weiter“ · Ergebnis: Wecker trig_01T2miRCQef8mAs7fyh1Jfi3 zeigt auf Teil 5 (alte abgeschaltet); Nachbesserung nach Video-Katalog (Auftrag 19:50 Vollgas): „Übung tauschen“ im Training und Scheibenrechner gratis (Strong: nur Pro), 8 Sprachen, Nachfrage bei offenen Sätzen beim Beenden, 3 Tests; Prüflauf 49387052151 (versehentlich durch Merge-Commit) prüft die ersten zwei
 - 14.12. 21:45 · Konto 2 (Teil 4) · Wecker (7 aufgelaufene Weckrufe) · Ergebnis: Prüflauf 49386343522 neu gestartet (voriger von außen abgebrochen), 3 Claude-Symbole (SVG + 60-px-Probe), Übergabe an Teil 5
