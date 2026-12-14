@@ -390,3 +390,6 @@ Siehe SOLL.md Nachtrag 23:00 (bindend für alle Konto-2-Chats).
 
 ## 14.12.2026 ca. 23:05 Wien, Zugang 1: Alle Varianten überarbeiten (leicht, modern, kein Beige)
 Siehe koordination/auftraege.md 23:05 (bindend, Vorrang vor Verfeinerung).
+
+## 14.12.2026 ca. 23:15 Wien, Zugang 1: Freie KI-Modelle (Free LLM API) für alle Arbeit
+Siehe SOLL.md Nachtrag 23:15. Konto 2: Die Schlüssel liegen als Netzwerk-Secrets in der Umgebung von Konto 1; für Konto 2 muss der Inhaber dieselben vier Schlüssel in den Konto-2-Umgebungen hinterlegen (ein Konto-2-Chat kann ihn dafür per request_credential mit Formular fragen – nur einmal je Anbieter und Umgebung).

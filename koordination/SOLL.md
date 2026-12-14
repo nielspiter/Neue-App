@@ -868,3 +868,13 @@ das ist zu oft in diesen ganzen Design-Varianten der Fall.“
    KI- oder Claude-Standarddesign aus?“ – Ja = nicht Platz 1.
 4. Bestehende Entwürfe und gebaute Apps mit Beige-/Papyrus-Anmutung werden bei der Prüfung nach 22:55 gleich mit umgestellt (Stau-Stufe 2). Stilregister: Spalte
    „Hintergrund“ muss den Hex-Wert zeigen.
+
+## Nachtrag 14.12.2026 ca. 23:15 Wien: Freie KI-Modelle („Free LLM API“) als Zusatzhilfe für ALLE Claude-Code-Arbeit (Inhaber, bindend, beide Konten, alle Repos)
+Inhaber: „Free LLM API … einrichten … für alle Dinge, die ich mit Claude Code mache, insgesamt für alles … die komplette Claude-Code-Landschaft.“
+1. Werkzeug: qa/frei_llm.py (Repo Neue-App) bzw. werkzeuge/frei_llm.py (Repo apotheken-gehirn). Ein Zugang zu den Gratis-Kontingenten von Groq, Cerebras, Mistral und
+   NVIDIA, automatischer Wechsel, wenn einer ausgelastet ist. Schlüssel nur als Netzwerk-Secret der Umgebung (nie im Repo oder Chat).
+2. Einsatz überall, wo es Claude/Astra entlastet und nichts Heikles berührt: Mitlesen und Gegenlesen (Texte, Funktionslisten, Store-Texte, Übersetzungen der 8 Sprachen),
+   Namensideen (als zusätzliche Vorschläge in die Abstimmung), Zusammenfassen öffentlicher Recherche, einfache Prüf- und Sortieraufgaben.
+3. Nie: Fotos oder Daten echter Nutzer, Geheimnisse, Apotheken-/Patientendaten, Einsatz in Apps oder Diensten für Kunden (AGB der Gratis-Kontingente), Ersatz für
+   Claude oder Astra bei Entscheidungen (Design, Platz 1, Name, Logo bleiben Claude + Astra).
+4. Fällt ein Anbieter aus, einfach weiter mit dem nächsten oder ohne – nie deswegen anhalten.
