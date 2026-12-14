@@ -1,0 +1,78 @@
+{
+ "grunddesign": {
+  "id": "nacht",
+  "name": "Nachtstudio",
+  "farben": {
+   "akzent": "#FACC15",
+   "akzent2": "#FB7185",
+   "hintergrund": "#0E0E11",
+   "flaeche": "#1A1A1F",
+   "text": "#F4F4F5"
+  },
+  "schrift": "Barlow Condensed 700 für Titel (Großbuchstaben) und alle Zahlen, Barlow 400/600/700 für Text; in SwiftUI ersatzweise SF Pro mit .fontWidth(.condensed) für Titel und Zahlen",
+  "ecken": "8 pt Karten, Bänder und Knöpfe; 6 pt Eingabefelder und Haken-Felder; 4 pt Chips und Tagespunkte; Karten mit 1 pt Rand #2E2E36 statt Schatten",
+  "begruendung": "Signalgelb auf Graphit ist die kontrastreichste Wahl: Gewichte und der Erledigt-Knopf sind aus Armlänge und unter Studiolicht sofort lesbar, die schmale, kräftige Schrift passt große Zahlen in große Felder, und der dunkle Grund blendet nicht und schont den Akku. Beste Lesbarkeit beim schnellen Blick zwischen zwei Sätzen, wirkt kraftvoll und motivierend, und keiner der großen Mitbewerber nutzt Gelb auf Graphit (der Marktführer setzt auf Blau).",
+  "weitere_farben": {
+   "flaeche2": "#2A2A31",
+   "text_gedaempft": "#A1A1AA",
+   "linie": "#2E2E36",
+   "auf_akzent": "#111111",
+   "akzent_hell": "#3A3212",
+   "akzent_hell_text": "#FDE047",
+   "satz_erledigt": "#2A2610",
+   "leiste": "#141418"
+  },
+  "symbole": "SF Symbols in Strichstärke .bold/.heavy, eckige Enden; aktive Reiter in Akzentfarbe mit Kapsel in akzent_hell"
+ },
+ "bildschirme": [
+  {
+   "bildschirm": "Startseite „Verlauf“",
+   "empfehlung_id": "Verlauf-3",
+   "name": "Serien-Band und Zeitleiste",
+   "begruendung": "Beantwortet beim Öffnen sofort „Bin ich dran?“ und „Was kommt jetzt?“, startet das nächste Training mit einem Tipp, zeigt fünf Trainings statt zwei auf einen Blick und sieht dem Marktführer am wenigsten ähnlich; die Schwäche von Start-B2 (zu wenig je Training) ist mit Zahlen- und Rekord-Zeile behoben.",
+   "aufbau": "Großer Titel „Verlauf“; Band in Akzentfarbe (Ecken wie Karten) mit großer Serien-Zahl, 12 Mini-Wochenbalken und Zeile „Als Nächstes: Pull A“ mit Knopf „Starten“; darunter Abschnitt „Dezember“ als Liste: links Datumsspalte (Wochentag klein, Tag groß), rechts Titel, „58 Min · 6.240 kg · 18 Sätze“ und Rekord-Chip, Pfeil rechts."
+  },
+  {
+   "bildschirm": "Training eintragen (laufendes Training)",
+   "empfehlung_id": "Training-3",
+   "name": "Fokus-Übung",
+   "begruendung": "Größte Tippflächen für verschwitzte Hände und aus Armlänge lesbar, gleiche Tippzahl wie beim Marktführer (Vorwert und Erledigt), der Steigern-Hinweis steht genau dort, wo man hinschaut, und alle Übungen bleiben sichtbar (die Schwäche von Training-B2 ist behoben).",
+   "aufbau": "Kopf: Routinen-Name klein, Trainingsuhr groß, Volumen, Knopf „Beenden“; eingeklappte Zeile je erledigter Übung (Haken, Name, „5 von 5“); offene Karte der aktuellen Übung: Name groß, Chip „Satz 3 von 4“, Satz-Punkte, Zeile „Letztes Mal 80 kg × 8 · übernehmen“, zwei Zähler (kg, Wdh.) mit 52-pt-Knöpfen − und + und Zahl in 40 pt, Knopf „Satz erledigt“ 62 pt hoch über die ganze Breite, Steigern-Hinweis; eingeklappte Zeilen der kommenden Übungen, gestrichelte Zeile „Übung hinzufügen“; Pausen-Leiste unten mit Fortschrittsbalken, Zeit groß, −15, +15, Weiter."
+  },
+  {
+   "bildschirm": "Reiter „Training“ mit Menüleiste",
+   "empfehlung_id": "Leiste-3",
+   "name": "Als Nächstes",
+   "begruendung": "Macht den häufigsten Weg kürzer (Routine starten: 1 statt 2 Tipps), zeigt den eigenen Nutzen Technik-Prüfung sofort und behält die gewohnte Leiste mit Wörtern (Pflicht P1); Leiste-A1 war fast gleich wie beim Marktführer und ist deshalb nicht mehr Empfehlung.",
+   "aufbau": "Großer Titel „Training“; Band in Akzentfarbe: „Als Nächstes · 2 von 3 in Push/Pull“, Routinen-Name groß, „5 Übungen · ca. 55 Min · zuletzt vor 4 Tagen“, Knopf „Starten“ über die ganze Breite; zwei Kacheln nebeneinander (Leeres Training, Technik prüfen); Abschnitt „Routinen“ mit „+ Neu“, gruppierte Liste mit Start-Kreis rechts, Ordner als Zeile; Einsteiger-Pläne als Chips; Leiste Verlauf · Training · Ich mit Symbol und Wort, aktiver Reiter mit heller Kapsel hinter dem Symbol."
+  },
+  {
+   "bildschirm": "Übungs-Seite mit Technik",
+   "empfehlung_id": "Uebung-2",
+   "name": "Skala mit Zielzone und Ampel",
+   "begruendung": "Am ehrlichsten und am schnellsten verstanden: Spanne statt Scheingenauigkeit, Ampel für den Blick zwischen zwei Sätzen, Sicherheit offen genannt und „In 1 Woche erinnern“ als nächster Schritt; Platz 1 der alten Rangliste, und der Marktführer hat nichts Vergleichbares.",
+   "aufbau": "Zurück-Zeile, Titel „Kniebeuge“, Segment-Umschalter Übersicht · Verlauf · Technik · Rekorde; dunkle Bildfläche 190 pt mit Strichfigur, Winkelbogen und Schild „Video · Seitenansicht“; Karte „Kniewinkel unten · etwa 88–96°“ mit Skala (grauer Balken, helle Zielzone 80–100°, Messbereich in Akzentfarbe) und Achsen-Beschriftung; Karte mit 3 Hinweisen, je Ampelpunkt, Titel, Tipp; Chip „Sicherheit: mittel“; zwei Knöpfe „Neu prüfen“ und „In 1 Woche erinnern“."
+  },
+  {
+   "bildschirm": "Statistik",
+   "empfehlung_id": "Statistik-2",
+   "name": "Drei Diagramme untereinander",
+   "begruendung": "Balken mit Achse und Prozentzahl sind am schnellsten richtig abzulesen, Rekorde mit Datum motivieren, und nichts ist gesperrt (beim Marktführer eine häufige Klage); Platz 1 der alten Rangliste und klar anders als der Marktführer.",
+   "aufbau": "Zurück-Zeile, Titel „Statistik“, Segment 4 Wo. · 3 Mon. · Jahr · Alles; Karte „Volumen je Woche“ mit Chip „+8 %“, Säulen mit y-Achse (0/10/20 t) und Wochen-Beschriftung, aktuelle Woche in Akzentfarbe; Karte „Sätze je Muskel“ als waagrechte Balken mit Prozent; Karte „Rekorde“ mit Pokal, Übung, Wert, Datum und Hinweis „ganzer Zeitraum gratis“."
+  },
+  {
+   "bildschirm": "Reiter „Ich“",
+   "empfehlung_id": "Ich-3",
+   "name": "Wochenziel und Kacheln",
+   "begruendung": "Motiviert mit einem eigenen Ziel statt Vergleich mit anderen (Vermeiden X5), große Kacheln sind mit einem Daumen gut zu treffen, Technik-Korrekturen fallen sofort auf, und der auffällige Abo-Kasten von Ich-A2 ist zur kleinen Zeile geworden; Ich-B1 war am nächsten am Marktführer und ist deshalb nicht mehr Empfehlung.",
+   "aufbau": "Großer Titel „Ich“; Karte mit Fortschrittsring 112 pt („3/4 Woche“) links, rechts „Wochenziel“, „noch 1 Training bis Sonntag“, Chip „Serie 7 Wochen“, Gesamtzahl; Raster 3×2 Kacheln (Symbol in heller Akzent-Fläche, Name, kleine Zahl): Statistik, Übungen, Maße, Kalender, Technik („2 offen“ in Akzent), Einstellungen; unten kleine Zeile „Satzbuch Plus · mehr Routinen und KI-Technik-Checks“."
+  },
+  {
+   "bildschirm": "Gesamtbild und Fluss",
+   "empfehlung_id": "Fluss-3",
+   "name": "Als-Nächstes-Fluss mit Stilblatt",
+   "begruendung": "Passt zu den empfohlenen Bildschirmen, braucht die wenigsten Tipps (Routine bis erster Satz: 3), zeigt Stimmung und Kernmoment zugleich (Platz 1 der alten Rangliste) und ist im Ablauf klar anders als der Marktführer (kein Konto, kein Strom, Bezahlseite erst danach).",
+   "aufbau": "Start-Reiter „Verlauf“ (beim allerersten Öffnen „Training“); Verlauf-Band › Starten › Fokus-Übung › Beenden & Speichern (Titel, Notiz, Gefühl 1–5) › Zusammenfassung „Dein 43. Training“ mit Rekorden und Serie › einmalig Bezahlseite nach Training 1; Technik über Übung › Technik › Aufnehmen (3 Tipps); App-Symbol: Strichfigur in der Kniebeuge auf Akzentfarbe."
+  }
+ ]
+}

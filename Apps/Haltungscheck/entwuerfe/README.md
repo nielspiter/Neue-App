@@ -1,47 +1,97 @@
-# Trainings-Tagebuch: Entwürfe je Bildschirm und Auswahl
+# Satzbuch (Trainings-Tagebuch): Design-Auswahl
 
-Stand 14.12.2026 · Leitbild `../LEITBILD.md` (Hevy). Satz A = dieser Chat (`satz-a.html`), Satz B = zweites Modell, unabhängig (`satz-b.html`).
-Seite: https://claude.ai/artifact/CbAohDaUwkWM67G826LVea (privat). Neu bauen: `python3 bauen.py` (liest `rangliste.json`, `rahmen.html`).
-Bitte je Bildschirm einen Platz wählen; bis dahin wird mit Platz 1 gebaut.
+Stand 14.12.2026 · Regeln des Inhabers vom 14.12.2026 · Leitbild `../LEITBILD.md` (Hevy).
+Seite: `auswahl.html` (neu gebaut mit `python3 bauen2.py`, schreibt auch `empfehlung.json` und diese Datei).
+Frühere Seite und Rangliste (Platz 1–4, Satz A/B): `bauen.py`, `rangliste.json`, `satz-a.html`, `satz-b.html` bleiben als Rohmaterial liegen.
+Bitte wählen: ein Grunddesign und je Bildschirm eine Variante. Bis dahin wird mit den Empfehlungen gebaut (`empfehlung.json`).
+
+Zeichen: **So macht es der Marktführer (Hevy)** = Variante 1, nur zum Vergleich nachgezeichnet, wird nie gebaut (keine Logos, Bilder, Texte).
+**Empfehlung** = die Variante, die wir bauen würden (beste Bedienung, erfolgreiches Aussehen, eigenständig).
+
+## Grunddesigns
+
+- **Fuchsia-Kraft** (bunt · hell): Akzent `#C026D3`, Akzent 2 `#6D28D9`, Hintergrund `#F6F2F8`, Fläche `#FFFFFF`, Text `#1A1020`; Schrift Plus Jakarta Sans; Ecken weich (16 px Karten, Kapsel-Knöpfe); Symbole Linie, rund. Die bisherigen App-Farben: Fuchsia macht Knöpfe und Rekorde auffällig und wirkt frisch und motivierend; auf hellem Grund gut lesbar, im dunklen Studio blendet die große helle Fläche aber etwas.
+- **Nachtstudio** (dunkel · stark) · **Empfehlung**: Akzent `#FACC15`, Akzent 2 `#FB7185`, Hintergrund `#0E0E11`, Fläche `#1A1A1F`, Text `#F4F4F5`; Schrift Barlow Condensed (Titel, Zahlen) + Barlow (Text); Ecken knapp (8 px Karten und Knöpfe, 6 px Felder); Symbole kräftig, eckig. Signalgelb auf Graphit ist die kontrastreichste Wahl: Gewichte und der Erledigt-Knopf sind aus Armlänge und unter Studiolicht sofort lesbar, die schmale, kräftige Schrift passt große Zahlen in große Felder, und der dunkle Grund blendet nicht und schont den Akku. Warum Empfehlung: Beste Lesbarkeit beim schnellen Blick zwischen zwei Sätzen, wirkt kraftvoll und motivierend, und keiner der großen Mitbewerber nutzt Gelb auf Graphit (der Marktführer setzt auf Blau).
+- **Kreide & Signalrot** (hell · klar): Akzent `#FF3B30`, Akzent 2 `#0A0A0A`, Hintergrund `#FFFFFF`, Fläche `#F5F5F3`, Text `#0A0A0A`; Schrift Space Grotesk; Ecken eckig (0 px, harte Schatten); Symbole Linie, kantig. Schwarz auf Weiß mit Signalrot und eckigen Kanten wie ein Trainingsplan auf Papier: unter grellem Licht am besten ablesbar und sehr eigenständig, wirkt aber streng und weniger einladend.
+- **Gletscher** (kühl · ruhig): Akzent `#0891B2`, Akzent 2 `#1E293B`, Hintergrund `#EAF1F7`, Fläche `#FFFFFF`, Text `#0F1E2E`; Schrift Manrope; Ecken rund (22 px Karten, Kapseln); Symbole Linie, fein. Eisgrau mit Petrol und weichen Kapsel-Formen wirkt ruhig, sauber und technisch und passt zur Technik-Prüfung; von allen Vorschlägen ist es aber am nächsten an der blauen Welt des Marktführers und motiviert am wenigsten.
+- **Koralle & Tinte** (bunt · warm): Akzent `#EF4B3F`, Akzent 2 `#2E2A7A`, Hintergrund `#FFF3EE`, Fläche `#FFFFFF`, Text `#231B42`; Schrift Outfit; Ecken sehr rund (24 px Karten); Symbole zweifarbig gefüllt. Koralle und Tinten-Indigo auf warmem Creme mit sehr runden Formen und zweifarbigen Symbolen: freundlich und einladend für Einsteiger, für das schnelle Ablesen im Studio aber etwas weich.
+
+Nicht gewählt als Grundfarbe: erdig, grün, rost (Regel des Inhabers) und Blau auf Weiß (zu nah am Marktführer).
 
 ## 1 · Startseite „Verlauf“
-1. **Start-A1**: Am nächsten am Leitbild: eigene Trainings als Karten mit Dauer, Volumen und Übungen, darüber die Wochen-Serie mit Tagespunkten; ruhig und gut lesbar.
-2. **Start-B1**: Gleiche Ordnung mit Kennzahl-Chips und Rekord-Hinweis; etwas enger, Übungsnamen brechen öfter um.
-3. **Start-B2**: Kräftiges violettes Serien-Band mit großer Zahl und Datumsspalte, sehr eigenständig; zeigt aber weniger je Training.
-4. **Start-A2**: Monatskalender oben, Wochenzeilen darunter: viel Überblick, weicht aber am stärksten vom Leitbild ab.
 
-## 2 · Training eintragen (Kernablauf)
-1. **Training-B1**: Klarste Satz-Zeilen mit großen Eingabefeldern, Kopf mit Dauer/Volumen/Sätzen und Pausen-Leiste unten wie beim Leitbild; der Steigern-Hinweis steht direkt unter der Übung.
-2. **Training-A1**: Gleicher Ablauf mit Aufwärmsatz „A“ und mehreren Übungen untereinander; etwas kleinere Felder.
-3. **Training-B2**: Eine Übung groß mit sehr großen Zahlen und Pausen-Kreis; gut im Studio, aber andere Übungen sind versteckt.
-4. **Training-A2**: Pausen-Ring ganz oben und Vorschau auf die nächste Übung; schön, aber die Sätze rutschen nach unten.
+1. **Verlauf-1 · So macht es der Marktführer:** Strom fremder Trainings. Oben „Folge ich“ mit Umschalter, darunter Trainings anderer Leute mit Gefällt-mir und Kommentaren und ein Band mit vorgeschlagenen Sportlern; die eigenen Trainings stehen erst im Profil.
+2. **Verlauf-2 · Karten-Verlauf** (Herkunft: Start-A1): Statt fremder Trainings nur die eigenen als Karten mit Dauer, Volumen und Übungen, darüber die Wochen-Serie; aufgebaut wie die Karten im Strom des Marktführers, nur ohne Gefällt-mir.
+3. **Verlauf-3 · Serien-Band und Zeitleiste** · **Empfehlung** (Herkunft: Start-B2, verbessert): Kein Strom und kein Kartenstapel: oben ein farbiges Band mit Wochen-Serie und dem nächsten Training (Starten mit einem Tipp), darunter eine dichte Zeitleiste mit Datumsspalte.
+   - Warum: Beantwortet beim Öffnen sofort „Bin ich dran?“ und „Was kommt jetzt?“, startet das nächste Training mit einem Tipp, zeigt fünf Trainings statt zwei auf einen Blick und sieht dem Marktführer am wenigsten ähnlich; die Schwäche von Start-B2 (zu wenig je Training) ist mit Zahlen- und Rekord-Zeile behoben.
+   - Aufbau: Großer Titel „Verlauf“; Band in Akzentfarbe (Ecken wie Karten) mit großer Serien-Zahl, 12 Mini-Wochenbalken und Zeile „Als Nächstes: Pull A“ mit Knopf „Starten“; darunter Abschnitt „Dezember“ als Liste: links Datumsspalte (Wochentag klein, Tag groß), rechts Titel, „58 Min · 6.240 kg · 18 Sätze“ und Rekord-Chip, Pfeil rechts.
+4. **Verlauf-4 · Kalender oben** (Herkunft: Start-A2): Monatskalender mit markierten Trainingstagen als Startbild, darunter Trainings nach Kalenderwochen; der Marktführer versteckt den Kalender im Profil.
+5. **Verlauf-5 · Fortschritt zuerst** (Herkunft: neu (aus Start-B1 Rekord-Hinweis)): Zahlen der Woche und neue Rekorde stehen vorne, einzelne Trainings erst darunter; der Marktführer zeigt Zahlen nur je Training.
 
-## 3 · Reiter „Training“ und Menüleiste
-1. **Leiste-A1**: Wie beim Leitbild: großer Knopf „Leeres Training“, Routinen im Ordner mit Starten, Einsteiger-Pläne zum Wischen; aktiver Reiter mit heller Fuchsia-Kapsel.
-2. **Leiste-B1**: Gleiche Teile, Ordner als Karten, Pläne als drei kleine Kacheln; sehr aufgeräumt, Leiste schlicht mit Fuchsia-Zeichen.
-3. **Leiste-A2**: Vier große Kacheln inklusive „Technik prüfen“: der eigene Nutzen ist sofort sichtbar, weicht aber vom Leitbild ab.
-4. **Leiste-B2**: Dunkelviolette Leiste sehr eigen, aber schwerer; Pläne hinter einem Umschalter versteckt.
+## 2 · Training eintragen (laufendes Training)
 
-## 4 · Übungs-Seite mit Technik-Prüfung
-1. **Uebung-B1**: Ehrlichstes Bild: Winkel als Bereich auf einer Skala mit Zielzone, Hinweise mit Ampelpunkten, Sicherheit der Einschätzung und „In einer Woche wieder prüfen“.
-2. **Uebung-A1**: Kompakt mit Strichfigur und Zielbereich, drei nummerierte Hinweise mit Merksatz; Skala fehlt.
-3. **Uebung-B2**: Halbkreis-Anzeige und Verlauf der Fehlerbilder, sehr anschaulich; der dunkle Kopf nimmt viel Platz.
-4. **Uebung-A2**: Vorher/Nachher (3 → 2 Hinweise) gut, Winkel nur als kleine Chips im Bild.
+1. **Training-1 · So macht es der Marktführer:** Lange Tabelle aller Übungen. Kopf mit Dauer, Volumen und Sätzen; jede Übung mit Notiz, Pausen-Uhr-Zeile und Tabelle Satz · Vorher · kg · Wdh. · Haken untereinander; unten „Übung hinzufügen“, Pausen-Leiste am unteren Rand.
+2. **Training-2 · Tabelle groß mit Steigern-Hinweis** (Herkunft: Training-B1): Gleiche Tabelle wie beim Marktführer, aber größere Felder, je Übung eine Karte und ein begründeter Steigern-Hinweis direkt unter der Übung.
+3. **Training-3 · Fokus-Übung** · **Empfehlung** (Herkunft: Training-B2 und B1 vereint): Statt einer langen Tabelle ist nur die aktuelle Übung offen: große Zahlenfelder mit Minus und Plus, Vorwert zum Übernehmen und ein großer Erledigt-Knopf; erledigte und kommende Übungen stehen eingeklappt darüber und darunter.
+   - Warum: Größte Tippflächen für verschwitzte Hände und aus Armlänge lesbar, gleiche Tippzahl wie beim Marktführer (Vorwert und Erledigt), der Steigern-Hinweis steht genau dort, wo man hinschaut, und alle Übungen bleiben sichtbar (die Schwäche von Training-B2 ist behoben).
+   - Aufbau: Kopf: Routinen-Name klein, Trainingsuhr groß, Volumen, Knopf „Beenden“; eingeklappte Zeile je erledigter Übung (Haken, Name, „5 von 5“); offene Karte der aktuellen Übung: Name groß, Chip „Satz 3 von 4“, Satz-Punkte, Zeile „Letztes Mal 80 kg × 8 · übernehmen“, zwei Zähler (kg, Wdh.) mit 52-pt-Knöpfen − und + und Zahl in 40 pt, Knopf „Satz erledigt“ 62 pt hoch über die ganze Breite, Steigern-Hinweis; eingeklappte Zeilen der kommenden Übungen, gestrichelte Zeile „Übung hinzufügen“; Pausen-Leiste unten mit Fortschrittsbalken, Zeit groß, −15, +15, Weiter.
+4. **Training-4 · Pausen-Ring oben** (Herkunft: Training-A2): Ein großer Pausen-Ring steht ganz oben, darunter die Sätze und eine Vorschau auf die nächste Übung; beim Marktführer ist die Pause nur eine schmale Leiste.
+5. **Training-5 · Ein Satz pro Bildschirm** (Herkunft: neu): Jeder Satz füllt den ganzen Bildschirm mit riesigen Zahlen wie eine Fernbedienung, andere Übungen nur per Wischen; der Marktführer zeigt alles in einer Liste.
+
+## 3 · Reiter „Training“ mit Menüleiste
+
+1. **Leiste-1 · So macht es der Marktführer:** Schnellstart und Routinen-Ordner. Breiter Knopf „Leeres Training starten“, darunter Routinen mit „Neue Routine“ und „Entdecken“, aufklappbarer Ordner und je Routine eine Karte mit eigenem Start-Knopf; Leiste Start · Training · Profil.
+2. **Leiste-2 · Ordner-Karten** (Herkunft: Leiste-B1): Ordner als eigene Karten statt aufklappbarer Liste, zuletzt benutzte Routinen mit Start-Chip und Einsteiger-Pläne als Kacheln; schlichte Leiste nur mit Farbwechsel.
+3. **Leiste-3 · Als Nächstes** · **Empfehlung** (Herkunft: neu aus Leiste-A2 und B1): Die nächste fällige Routine steht fertig oben und startet mit einem Tipp; „Leeres Training“ und „Technik prüfen“ als zwei Kacheln daneben, Routinen als schlanke Liste mit Start-Zeichen.
+   - Warum: Macht den häufigsten Weg kürzer (Routine starten: 1 statt 2 Tipps), zeigt den eigenen Nutzen Technik-Prüfung sofort und behält die gewohnte Leiste mit Wörtern (Pflicht P1); Leiste-A1 war fast gleich wie beim Marktführer und ist deshalb nicht mehr Empfehlung.
+   - Aufbau: Großer Titel „Training“; Band in Akzentfarbe: „Als Nächstes · 2 von 3 in Push/Pull“, Routinen-Name groß, „5 Übungen · ca. 55 Min · zuletzt vor 4 Tagen“, Knopf „Starten“ über die ganze Breite; zwei Kacheln nebeneinander (Leeres Training, Technik prüfen); Abschnitt „Routinen“ mit „+ Neu“, gruppierte Liste mit Start-Kreis rechts, Ordner als Zeile; Einsteiger-Pläne als Chips; Leiste Verlauf · Training · Ich mit Symbol und Wort, aktiver Reiter mit heller Kapsel hinter dem Symbol.
+4. **Leiste-4 · Vier große Kacheln** (Herkunft: Leiste-A2): Vier große Kacheln (Leer, Routine, Einsteiger-Plan, Technik) ersetzen die Routinen-Liste; Leiste mit Strich über dem aktiven Reiter.
+5. **Leiste-5 · Start-Knopf in der Leiste** (Herkunft: neu): Kein eigener Trainings-Reiter: ein runder Start-Knopf in der Mitte der Leiste öffnet ein Blatt mit Leer und Routinen.
+
+## 4 · Übungs-Seite mit Technik
+
+1. **Uebung-1 · So macht es der Marktführer:** Übersicht ohne Technik. Reiter Übersicht · Verlauf · Anleitung, oben ein Übungsbild, Muskeln, Diagramm „Schwerstes Gewicht“ und persönliche Rekorde; eine Technik-Prüfung gibt es beim Marktführer nicht.
+2. **Uebung-2 · Skala mit Zielzone und Ampel** · **Empfehlung** (Herkunft: Uebung-B1): Eigener Reiter „Technik“: Aufnahme mit Winkellinien, Winkel als Spanne auf einer Skala mit Zielzone, Hinweise mit Ampelpunkten, ehrliche Sicherheit und ein klarer nächster Schritt.
+   - Warum: Am ehrlichsten und am schnellsten verstanden: Spanne statt Scheingenauigkeit, Ampel für den Blick zwischen zwei Sätzen, Sicherheit offen genannt und „In 1 Woche erinnern“ als nächster Schritt; Platz 1 der alten Rangliste, und der Marktführer hat nichts Vergleichbares.
+   - Aufbau: Zurück-Zeile, Titel „Kniebeuge“, Segment-Umschalter Übersicht · Verlauf · Technik · Rekorde; dunkle Bildfläche 190 pt mit Strichfigur, Winkelbogen und Schild „Video · Seitenansicht“; Karte „Kniewinkel unten · etwa 88–96°“ mit Skala (grauer Balken, helle Zielzone 80–100°, Messbereich in Akzentfarbe) und Achsen-Beschriftung; Karte mit 3 Hinweisen, je Ampelpunkt, Titel, Tipp; Chip „Sicherheit: mittel“; zwei Knöpfe „Neu prüfen“ und „In 1 Woche erinnern“.
+3. **Uebung-3 · Strichfigur kompakt** (Herkunft: Uebung-A1): Kleine Strichfigur mit großem Winkelwert, drei nummerierte Hinweise und ein Merksatz; ohne Skala, dafür sehr knapp.
+4. **Uebung-4 · Halbkreis-Anzeige und Fehler-Verlauf** (Herkunft: Uebung-B2): Eine Tacho-Anzeige zeigt den Winkel, darunter wie sich die Fehlerbilder über mehrere Prüfungen verändert haben.
+5. **Uebung-5 · Vorher und Nachher** (Herkunft: Uebung-A2): Zwei Aufnahmen nebeneinander mit Winkel im Bild, darunter was besser wurde und was bleibt.
 
 ## 5 · Statistik
-1. **Statistik-B1**: Alles Wichtige untereinander: Volumen je Woche mit Achse, Muskel-Verteilung mit Prozent und Rekorde mit Datum.
-2. **Statistik-A1**: Säulen mit Zeitwahl und vier Kennzahl-Kacheln; Rekorde fehlen auf dem ersten Blick.
-3. **Statistik-B2**: Flächen-Linie und Ring für die Muskeln, modern; Ringe sind schwerer abzulesen als Balken.
-4. **Statistik-A2**: Höchstgewicht je Übung und Trainings-Raster: gut für Fortgeschrittene, als Startseite der Statistik zu speziell.
+
+1. **Statistik-1 · So macht es der Marktführer:** Körperbild und Netzdiagramm. Oben Körperbild der letzten 7 Tage, darunter Muskelverteilung als Netzdiagramm mit Zeitwahl, Monatsbericht und Jahresrückblick; Diagramme älter als 3 Monate nur mit Abo.
+2. **Statistik-2 · Drei Diagramme untereinander** · **Empfehlung** (Herkunft: Statistik-B1): Kein Körperbild und kein Netzdiagramm, sondern drei schlichte, beschriftete Diagramme untereinander (Volumen je Woche, Sätze je Muskel, Rekorde mit Datum); alles ohne Abo.
+   - Warum: Balken mit Achse und Prozentzahl sind am schnellsten richtig abzulesen, Rekorde mit Datum motivieren, und nichts ist gesperrt (beim Marktführer eine häufige Klage); Platz 1 der alten Rangliste und klar anders als der Marktführer.
+   - Aufbau: Zurück-Zeile, Titel „Statistik“, Segment 4 Wo. · 3 Mon. · Jahr · Alles; Karte „Volumen je Woche“ mit Chip „+8 %“, Säulen mit y-Achse (0/10/20 t) und Wochen-Beschriftung, aktuelle Woche in Akzentfarbe; Karte „Sätze je Muskel“ als waagrechte Balken mit Prozent; Karte „Rekorde“ mit Pokal, Übung, Wert, Datum und Hinweis „ganzer Zeitraum gratis“.
+3. **Statistik-3 · Kennzahl-Kacheln und Säulen** (Herkunft: Statistik-A1): Vier Kennzahl-Kacheln mit Veränderung, darunter Säulen mit Umschalter Dauer, Volumen, Wiederholungen.
+4. **Statistik-4 · Flächen-Linie und Ring** (Herkunft: Statistik-B2): Volumen als Flächen-Linie, Muskeln als Ring mit Legende; modern, aber Ringe sind schwerer abzulesen.
+5. **Statistik-5 · Je Übung** (Herkunft: Statistik-A2): Statt Muskeln steht eine Übung im Mittelpunkt: Höchstgewicht als Linie und ein Raster der Trainingstage.
 
 ## 6 · Reiter „Ich“
-1. **Ich-B1**: Wie beim Leitbild: Kopf mit Zahl der Trainings und 12-Wochen-Diagramm, darunter klare Liste, Abo nur als kleine Fußzeile.
-2. **Ich-A1**: Gleiche Liste mit Zahlen in den Zeilen; das Stunden-Diagramm ist ohne Beschriftung schwerer zu lesen.
-3. **Ich-A2**: Wochenziel-Ring und Zahlen-Kacheln, sehr übersichtlich; der Abo-Kasten steht auffälliger.
-4. **Ich-B2**: Großer violetter Kopf mit Zahl, eigenständig; Kacheln und Liste gemischt wirken unruhiger.
 
-## 7 · Gesamtbild (Stilblatt)
-1. **Gesamtbild-A2**: Großes App-Symbol (Figur in der Kniebeuge) auf Violett und die Zusammenfassung nach dem Training als Muster: zeigt Stimmung und Kernmoment zugleich.
-2. **Gesamtbild-A1**: Gleiches Symbol, Farben, Knöpfe und Satz-Zeile sachlich auf einer Seite.
-3. **Gesamtbild-B2**: Hantel-Symbol mit Haken und dunkle Leiste: klar, aber das Symbol ist allgemein (viele Trainings-Apps nutzen Hanteln).
-4. **Gesamtbild-B1**: Sauberes Bauteil-Blatt, Symbol ohne Bezug zum Training.
+1. **Ich-1 · So macht es der Marktführer:** Profil mit Followern. Benutzername oben, Bild, Name und Zahlen für Trainings, Follower und „Folge ich“, Wochen-Diagramm mit Umschalter, vier Kacheln (Statistik, Übungen, Maße, Kalender) und darunter die eigenen Trainings.
+2. **Ich-2 · Kopf und schlichte Liste** (Herkunft: Ich-B1): Gleiche Ordnung wie beim Marktführer, aber ohne Follower, Bild und Namen: Kopf mit eigener Trainingszahl und 12-Wochen-Diagramm, darunter eine Liste inklusive Technik-Korrekturen.
+3. **Ich-3 · Wochenziel und Kacheln** · **Empfehlung** (Herkunft: Ich-A2, verbessert): Statt Profil mit Followern ein selbst gesetztes Wochenziel als Ring mit Serie, darunter sechs große Kacheln; das Abo nur als kleine Zeile am Ende.
+   - Warum: Motiviert mit einem eigenen Ziel statt Vergleich mit anderen (Vermeiden X5), große Kacheln sind mit einem Daumen gut zu treffen, Technik-Korrekturen fallen sofort auf, und der auffällige Abo-Kasten von Ich-A2 ist zur kleinen Zeile geworden; Ich-B1 war am nächsten am Marktführer und ist deshalb nicht mehr Empfehlung.
+   - Aufbau: Großer Titel „Ich“; Karte mit Fortschrittsring 112 pt („3/4 Woche“) links, rechts „Wochenziel“, „noch 1 Training bis Sonntag“, Chip „Serie 7 Wochen“, Gesamtzahl; Raster 3×2 Kacheln (Symbol in heller Akzent-Fläche, Name, kleine Zahl): Statistik, Übungen, Maße, Kalender, Technik („2 offen“ in Akzent), Einstellungen; unten kleine Zeile „Satzbuch Plus · mehr Routinen und KI-Technik-Checks“.
+4. **Ich-4 · Zahlen in den Zeilen** (Herkunft: Ich-A1): Nur eine Liste, aber jede Zeile trägt ihre wichtigste Zahl (Volumen, Gewicht, Trainings); kein Kopf und keine Kacheln.
+5. **Ich-5 · Großer Zahlen-Kopf** (Herkunft: Ich-B2): Ein großer farbiger Kopf mit der Trainingszahl, darunter zwei Kacheln und eine Liste gemischt.
+
+## 7 · Gesamtbild und Fluss
+
+1. **Fluss-1 · So macht es der Marktführer:** Konto, Bezahlseite, Strom, Training. Konto ist Pflicht, die Bezahlseite kommt vor dem ersten Training, danach öffnet die App mit dem Strom fremder Trainings; bis zum ersten gespeicherten Satz etwa 8 Tipps.
+2. **Fluss-2 · Gleicher Ablauf ohne Konto** (Herkunft: Gesamtbild-A1): Derselbe Ablauf wie beim Marktführer, aber ohne Konto, mit nur 3 Fragen und der Bezahlseite erst nach dem ersten Training; 6 Tipps.
+3. **Fluss-3 · Als-Nächstes-Fluss mit Stilblatt** · **Empfehlung** (Herkunft: Gesamtbild-A2): Die App öffnet mit dem eigenen Verlauf und dem nächsten Training, startet es mit einem Tipp, trägt in der Fokus-Übung ein und endet mit einer Zusammenfassung; dazu App-Symbol (Figur in der Kniebeuge) und Farben.
+   - Warum: Passt zu den empfohlenen Bildschirmen, braucht die wenigsten Tipps (Routine bis erster Satz: 3), zeigt Stimmung und Kernmoment zugleich (Platz 1 der alten Rangliste) und ist im Ablauf klar anders als der Marktführer (kein Konto, kein Strom, Bezahlseite erst danach).
+   - Aufbau: Start-Reiter „Verlauf“ (beim allerersten Öffnen „Training“); Verlauf-Band › Starten › Fokus-Übung › Beenden & Speichern (Titel, Notiz, Gefühl 1–5) › Zusammenfassung „Dein 43. Training“ mit Rekorden und Serie › einmalig Bezahlseite nach Training 1; Technik über Übung › Technik › Aufnehmen (3 Tipps); App-Symbol: Strichfigur in der Kniebeuge auf Akzentfarbe.
+4. **Fluss-4 · Technik als vierter Reiter** (Herkunft: neu): Die Technik-Prüfung bekommt einen eigenen Platz in der Leiste (vier Reiter); beim Marktführer gibt es drei.
+5. **Fluss-5 · Direkt ins Training** (Herkunft: neu): Keine Leiste: die App öffnet mit einem großen Startknopf für das heutige Training, Verlauf und Ich hinter Zeichen oben.
+
+## Abweichungen von der alten Rangliste
+
+- Verlauf: Start-A1 war Platz 1, ist aber am nächsten am Marktführer (Karten wie im Strom). Empfehlung jetzt Serien-Band und Zeitleiste (aus Start-B2, mit Zahlen je Training).
+- Training: Training-B1 war Platz 1, ist aber die Tabelle des Marktführers mit größeren Feldern. Empfehlung jetzt Fokus-Übung (B2 und B1 vereint, andere Übungen bleiben eingeklappt sichtbar).
+- Leiste: Leiste-A1 war „wie beim Leitbild“; sie ist jetzt durch Variante 1 vertreten. Empfehlung „Als Nächstes“ (1 Tipp bis zur Routine).
+- Übung (B1), Statistik (B1), Gesamtbild (A2): Platz 1 bleibt Empfehlung, weil diese nicht dem Marktführer gleichen.
+- Ich: Ich-B1 war „wie beim Leitbild“. Empfehlung jetzt Wochenziel und Kacheln (aus Ich-A2, Abo nur noch als kleine Zeile).
