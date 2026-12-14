@@ -134,3 +134,4 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | training | Neuer internationaler App-Name (ersetzt „Satzbuch“): App-Store-Name, Domains, Marken EU/USA – Prüfung aus der Arbeitsumgebung gesperrt (itunes.apple.com) | Recht (Marke) | DPMA/EUIPO/USPTO-Suche und App-Store-Suche vor Veröffentlichung | Chat + Inhaber | offen |
 | training | Schriften Teko und Archivo (SIL Open Font License) in der App | Lizenz | OFL erlaubt Einbetten; Lizenztext liegt bei (Resources/Fonts) – vor Veröffentlichung nur bestätigen | Chat | offen |
 | vpn | Neuer Name „Homevia“ (vorläufig): Marken (DPMA/EUIPO/USPTO), Domains, App-Store-Name nicht maschinell prüfbar gewesen; US-Marke HOMEVIA Klasse 26 | Marke | vor Veröffentlichung prüfen | Inhaber | offen |
+| fuehrerschein | Name (international, ersetzt Arbeitsname „Vorfahrt“): Marken-, App-Store- und Domain-Prüfung (aus der Umgebung gesperrt) | Recht/Marke | vor Veröffentlichung prüfen | Inhaber | offen |
