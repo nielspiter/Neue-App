@@ -2,7 +2,7 @@
 
 
 def draw(d, S, W):
-    olive = (77, 106, 31, 255)
+    olive = (28, 79, 214, 255)  # Seeblau
     # Messbrett unten mit Strichen
     d.rounded_rectangle((150, 640, 874, 760), radius=28, fill=W)
     for i, x in enumerate(range(190, 850, 44)):
@@ -15,4 +15,4 @@ def draw(d, S, W):
     d.polygon([(660, 460), (850, 330), (810, 460), (850, 590)], fill=W)
     # Auge und Kiemenbogen
     d.ellipse((290, 420, 338, 468), fill=olive)
-    d.arc((330, 370, 450, 550), start=300, end=60, fill=(77, 106, 31, 160), width=14)
+    d.arc((330, 370, 450, 550), start=300, end=60, fill=(28, 79, 214, 160), width=14)

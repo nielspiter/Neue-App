@@ -5,24 +5,21 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "fishing"
 
-    /// Schilfoliv und Blinker-Gold: Farben vom Ufer, klar unterscheidbar von den anderen Apps.
+    /// Seeblau und Signalorange (Grunddesign-Empfehlung der Entwurfsseite 14.12.): stärkster Kontrast in der Sonne
+    /// und in der Dämmerung, beißt sich nicht mit den Urteilsfarben Grün/Gelb/Rot, klar anders als Fishbrain (Dunkelblau/Türkis).
     static let theme = Theme(
-        // Im dunklen Modus ein helleres Oliv, damit Knöpfe und Links auf Schwarz lesbar bleiben.
-        accent: Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0x86 / 255, green: 0xA8 / 255, blue: 0x42 / 255, alpha: 1)
-                : UIColor(red: 0x4D / 255, green: 0x6A / 255, blue: 0x1F / 255, alpha: 1)
-        }),
-        accentSecondary: Color(hex: 0xE0A21B),
+        accent: dynamic(light: 0x1C4FD6, dark: 0x4F7DFF),
+        // Orange nur für den Fang-Knopf und Hervorhebungen.
+        accentSecondary: dynamic(light: 0xD9480F, dark: 0xF26B2A),
         onAccent: .white,
         fontDesign: .default,
-        cornerRadius: 14,
+        cornerRadius: 12,
         scanSymbol: "fish.fill",
         surface: .outlined,
         buttonShape: .block,
-        buttonFill: .gradient,
+        buttonFill: .solid,
         backdrop: .grouped,
-        headingWeight: .semibold,
+        headingWeight: .heavy,
         layout: LayoutVariants(
             shell: .dock,
             onboardingProgress: .counter,
@@ -35,6 +32,14 @@ enum AppRecipe {
             roadmap: .timeline
         )
     )
+
+    /// Farbe mit eigenem Wert im dunklen Modus.
+    static func dynamic(light: UInt32, dark: UInt32) -> Color {
+        func ui(_ v: UInt32) -> UIColor {
+            UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: 1)
+        }
+        return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
+    }
 
     static let config = AppConfig(
         id: appID,
