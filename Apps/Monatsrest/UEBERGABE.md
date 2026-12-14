@@ -5,6 +5,11 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-haushaltsbuch 
 Stündlicher Wecker „Wecker › Haushaltsbuch (stündlich)“ besteht (von der Steuerung angelegt) – keinen weiteren anlegen.
 
 ## Stand (neueste oben)
+- 14.12.2026 ca. 20:45 Wien: **Entwürfe fertig** (`entwuerfe/`: 5 Grundstile, Empfehlung „Überweisungsträger“ #E0521F, Geologica/Reddit Sans/Reddit Mono,
+  0-px-Ecken, Ziffern-Kästchen; 7 Bildschirme × 5, Platz 1 überall Variante 2; Bauvorlage `theme-platz1.md`). Stilregister + Entwurfs-Frage
+  (`fragen/haushaltsbuch-entwuerfe.json`, erledigt – vorab freigegeben) auf cznay1. Astra Runde 1 blind angefragt: `frage-design-monatsrest-1a/1b/1c`
+  (Ergebnis `docs/qualitaet/gegenlesen/frage-design-monatsrest-1a.md` usw.), Astra-Entwürfe `frage-design-monatsrest-entwurf-1`. Blinde Zweitbewertung
+  (Unter-Agent) → `entwuerfe/pruefer_runde1.json`. Bau mit Platz 1 läuft (Unter-Agent).
 - 14.12.2026 ca. 20:15 Wien: Leitbild (`LEITBILD.md`: Finanzguru gesamt, Money Manager für Hand-Eingabe, YNAB US-Maßstab), Soll (`SOLL.md`),
   Proxy-Rezept `proxy/src/recipes/receipt.ts` + `proxy/test/receipt.test.ts` (95 Proxy-Tests grün), Rechenlogik `Sources/Budget.swift`
   (Abrechnungsmonat ab Gehaltstag, Monatsrest, pro Tag, Fixkosten-Fälligkeiten, Kündigungsfrist, Betrag-Eingabe), `Sources/BudgetStore.swift`
