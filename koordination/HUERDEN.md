@@ -76,3 +76,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | laufen | Volle Kategorie (Strava, komoot, Nike Run Club): eigener Nutzen muss klar sein | Apple-Regel 4.3 | Hausrunden + privat ohne Konto im App-Store-Text und Prüfnotiz begründen | Chat Laufen & Rad | offen (vor Veröffentlichung) |
 | laufen | Standort im Hintergrund + Apple Health | Apple-Regeln 2.5.4/5.1.3, Daten | Zweck-Texte, Datenschutz-Angaben, Health-Daten nie für Werbung | Chat Laufen & Rad | offen (vor Veröffentlichung) |
 | laufen | Name „Hausrunde“ frei? | Recht (Marke) | Markensuche DPMA/EUIPO + App-Store-Suche | Inhaber | offen (vor Veröffentlichung) |
+| fernbedienung | Apple 4.3: Kategorie gilt als voll (H1) | Apple | Nische in der Prüfnotiz begründen (Apps/Schaltpult/SOLL.md Abschnitt 3) | Chat | offen |
+| fernbedienung | Multicast-Berechtigung für die TV-Suche (H2) | Apple | Antrag bei Apple (kostenlos); bis dahin Suche ohne SSDP | Inhaber (Apple-Konto) | offen |
+| fernbedienung | Herstellernamen/TV-Schnittstellen (H3) | Recht/Lizenz | nur beschreibend, keine Logos; Bedingungen der Schnittstellen prüfen | Inhaber | offen |
+| fernbedienung | Typenschild-Foto an KI-Anbieter (H5) | Daten verlassen das Handy | Datenblatt + Zustimmung (Kern) | Chat | offen |

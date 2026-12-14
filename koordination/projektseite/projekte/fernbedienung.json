@@ -3,61 +3,71 @@
  "name": "TV-Fernbedienung",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
- "kurz": "Neue App aus dem Branchenreport (aussortiert (4.3)).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
- "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "leitbild": "Smart Fernbedienung Universal (Abgleich: TV Remote - Universal Control)",
+ "kurz": "Schaltpult: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
+ "aktualisiert": "2026-12-14 20:10 Wien",
+ "von": "1 App-Programmierung › TV-Fernbedienung (Konto 2)",
+ "ampel": "gruen",
+ "fortschritt": 12,
+ "stand": "Leitbild und Soll-Konzept fertig (Zweig claude/fernbedienung-leitbild, Apps/Schaltpult). Nächster Schritt: Grundstile und Entwürfe mit Astra.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Entwürfe: 5 Grundstile, je Bildschirm Marktführer + 4 eigene, Astra-Entwürfe, Abstimmung (bis 17.12.)",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Smart Fernbedienung Universal (US-Führer, DE 5.600 Bew. Ø 4,05), Abgleich TV Remote - Universal Control; US-Markt 134 Mio. $",
+   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
+   "stunden_ist": 1.0,
+   "stunden": 1.0
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Nur Suchauszüge: App Store aus der Umgebung gesperrt; Kategorie-Muster (Wochenabo 6,99 $, Lebenslang 30–40 $) erfasst",
+   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
+   "stunden_ist": 0.5,
+   "stunden": 1.0
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Einrichtungsabläufe der Kategorie (gleiches WLAN, Zulassen/PIN am TV) aus Anbieter-Texten",
+   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
+   "stunden_ist": 0.5,
+   "stunden": 1.0
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Lob: ersetzt verlorene Fernbedienung; Klage: findet TV nicht, Abo-Falle, Werbung (vermutet, Videos folgen)",
+   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
+   "stunden_ist": 0.5,
+   "stunden": 1.0
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Auftrag gestellt (ohne Links, Websuche fand keine echten Videolinks)",
+   "link": "claude/fernbedienung-leitbild:docs/leitbild/videos/auftraege.md",
+   "stunden_ist": 0.3,
+   "stunden": 1.0
   },
   {
    "nr": 6,
@@ -66,34 +76,41 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste: Tasten, Touchpad, Tastatur, App-Starter, Spiegeln, Marken",
+   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
+   "stunden_ist": 0.5,
+   "stunden": 1.0
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü/Start/Abläufe mit Tipp-Zahlen (vermutet, durch Videos zu prüfen)",
+   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/LEITBILD.md",
+   "stunden_ist": 0.5,
+   "stunden": 1.0
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Nische: Foto-Einrichtung vom Typenschild, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo",
+   "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/SOLL.md",
+   "stunden_ist": 1.0,
+   "stunden": 1.0
   },
   {
    "nr": 10,
@@ -102,7 +119,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 11,
@@ -111,7 +129,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 12,
@@ -120,7 +139,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 13,
@@ -129,7 +149,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 14,
@@ -138,7 +159,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 15,
@@ -147,7 +169,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 16,
@@ -156,7 +179,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 17,
@@ -165,7 +189,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 18,
@@ -174,7 +199,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 19,
@@ -183,7 +209,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 20,
@@ -192,7 +219,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "phase": "Bau",
@@ -201,7 +229,8 @@
    "datum": "",
    "ergebnis": "",
    "link": "",
-   "nr": 21
+   "nr": 21,
+   "stunden": 1.0
   },
   {
    "nr": 22,
@@ -210,7 +239,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 23,
@@ -219,7 +249,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 24,
@@ -228,7 +259,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 25,
@@ -237,7 +269,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 26,
@@ -246,7 +279,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 27,
@@ -255,7 +289,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 28,
@@ -264,7 +299,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
   },
   {
    "nr": 29,
@@ -273,16 +309,178 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.0
+  },
+  {
+   "nr": 30,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Apple 4.3 – volle Kategorie, eigene Nische in der Prüfnotiz begründen (H1)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 31,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Multicast-Berechtigung bei Apple beantragen (kostenlos, Formular) – bis dahin Suche ohne SSDP (H2)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 32,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Herstellernamen nur beschreibend, keine Logos; Bedingungen der TV-Schnittstellen prüfen (H3)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 33,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Typenschild-Foto an KI-Anbieter – Datenblatt und Zustimmung (H5)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 34,
+   "phase": "Entwürfe",
+   "titel": "Astra-Entwürfe (≥ 2 je Bildschirm, ≥ 1 Grundstil) anfordern und als Bilder ablegen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3.0
+  },
+  {
+   "nr": 35,
+   "phase": "Entwürfe",
+   "titel": "Abstimmung Claude + Astra bis 3 Runden, Platz 1 je Bildschirm, sofort bauen (vorab freigegeben)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3.0
+  },
+  {
+   "nr": 36,
+   "phase": "Bau",
+   "titel": "Netzwerk-Schicht je Marke (Samsung, LG, Roku, Google TV, Sony, Philips) + Beispiel-Fernseher",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3.0
+  },
+  {
+   "nr": 37,
+   "phase": "Bau",
+   "titel": "Foto-Einrichtung: Proxy-Rezept schaltpult (Typenschild lesen) + Anleitung je Modell",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3.0
+  },
+  {
+   "nr": 38,
+   "phase": "Bau",
+   "titel": "Sprachauswahl im Profil (8 Sprachen, sofort wirksam)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3.0
   }
  ],
- "meilensteine": [],
+ "meilensteine": [
+  {
+   "titel": "Leitbild + Soll",
+   "datum": "2026-12-14",
+   "status": "erledigt",
+   "schaetzung": false
+  },
+  {
+   "titel": "Entwürfe + Abstimmung mit Astra, Platz 1",
+   "datum": "2026-12-17",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "datum": "2026-12-22",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Test an echten Fernsehern (6 Marken)",
+   "datum": "2027-01-10",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Einreichen bei Apple (nach Hürden und Ihrem Ja)",
+   "datum": "2027-01-25",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "datum": "2027-02-08",
+   "status": "offen",
+   "schaetzung": true
+  }
+ ],
  "festlegungen": [
   {
    "datum": "2026-12-14",
    "text": "Apple 4.3: klare Nische und eigener Nutzen nötig."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Annahme A1: Arbeitsname „Schaltpult“"
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Annahme A3: Grundtasten gratis ohne Werbung, Einmalkauf 9,99 € oder 4,99 €/Jahr, kein Wochenabo"
   }
  ],
- "verlauf": [],
- "ergebnisse": []
+ "verlauf": [
+  {
+   "datum": "2026-12-14 20:10",
+   "text": "Leitbild + Soll fertig, Hürden H1–H5 eingetragen"
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild",
+   "repo_pfad": "Apps/Schaltpult/LEITBILD.md",
+   "zweig": "claude/fernbedienung-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Soll-Konzept",
+   "repo_pfad": "Apps/Schaltpult/SOLL.md",
+   "zweig": "claude/fernbedienung-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  }
+ ],
+ "leitbild_info": {
+  "apple_id_anmeldung": "nein (vermutet)",
+  "icloud_abgleich": "nein (vermutet)",
+  "webversion": "nein",
+  "folge": "kein zweiter Schritt nötig"
+ }
 }

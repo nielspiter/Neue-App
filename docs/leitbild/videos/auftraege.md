@@ -398,3 +398,12 @@ Chat „1 App-Programmierung › Laufen & Rad“ (Konto 2, Zweig `claude/laufen-
 (Menüleiste Home/Maps/Record/Groups/You, Aufzeichnen bis Speichern), (2) „Strava subscription worth it 2026“ (Bezahlseite, was hinter dem Abo liegt),
 (3) Strava Segmente/Bestzeiten erklärt. Je Video: Menüleiste, Startseite, Zahl der Tipps je Kernaufgabe, Stolpersteine. Keine Bilder übernehmen.
 Ablage: `docs/leitbild/videos/Hausrunde/`.
+
+## 2026-12-14 | TV-Fernbedienung (Ordner Schaltpult, App „Schaltpult“) | Leitbild Smart Fernbedienung Universal, Abgleich TV Remote - Universal Control
+
+Chat „1 App-Programmierung › TV-Fernbedienung“ (Konto 2, Zweig `claude/fernbedienung-leitbild`). Die Websuche (14.12.2026) lieferte keine echten
+Videolinks; bitte selbst 3–6 aktuelle Rundgänge/Tests suchen (Suchworte: „Smart TV Remote universal app iPhone review“, „TV Remote Universal Control
+app tutorial“, „Universal Fernbedienung App iPhone Test“). Je Video beschreiben: Menüleiste (Zahl, Namen, Reiter), Startbildschirm der Fernbedienung
+(Anordnung Steuerkreuz, Lautstärke, Ziffern), Ersteinrichtung Schritt für Schritt mit Zahl der Tipps (Suche, Liste, Zulassen/PIN am TV, Fehlerfall),
+Touchpad, Tastatur, App-Starter, Spiegeln/Cast, Bezahlseite (wann, Stufen, Preise, Wochenabo, Probezeit), Werbung. Keine Bilder übernehmen.
+Ablage: `docs/leitbild/videos/Schaltpult/`.
