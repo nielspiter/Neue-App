@@ -58,7 +58,7 @@ enum Watering {
               let due = nextDue(lastWatered: specimen.lastWatered, everyDays: specimen.waterEveryDays) else { return }
         let hour = UserDefaults.standard.object(forKey: Household.reminderHourKey) as? Int ?? 8
         let at = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: due) ?? due
-        await Reminders.scheduleOnce(id: id, at: at, title: "Specimo", body: T("rem.water", specimen.displayName))
+        await Reminders.scheduleOnce(id: id, at: at, title: "Sepalio", body: T("rem.water", specimen.displayName))
     }
 }
 

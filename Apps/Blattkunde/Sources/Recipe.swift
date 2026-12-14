@@ -2,12 +2,12 @@ import SwiftUI
 import PhotoCore
 
 /// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
-/// Vorläufiger Name „Specimo“ (marke/namen-claude.md), bis die Abstimmung mit Astra den Namen festlegt.
+/// Name „Sepalio“ (blinde gemeinsame Bewertung Claude + Astra, 14.12.2026, marke/abstimmung-name.md).
 enum AppRecipe {
     static let appID = "pflanzen"
     /// Zweites KI-Rezept: Pflanzen-Doktor (proxy/src/recipes/pflanzen-doktor.ts).
     static let doctorRecipeID = "pflanzen-doktor"
-    static let displayName = "Specimo"
+    static let displayName = "Sepalio"
 
     /// Grundstil nach Projektstandard Design 23:25 (Werte zentral in `Herb`, Views/Herbar.swift). Aufbau-Zeile in docs/VARIANTEN.md (APP.md).
     static let theme = Theme(

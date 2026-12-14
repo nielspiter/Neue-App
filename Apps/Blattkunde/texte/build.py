@@ -7,8 +7,8 @@ sys.path.insert(0, str(HERE))
 from de_en import T  # noqa: E402
 
 CAMERA = {
-    "de": "Specimo fotografiert die Pflanze, um sie zu bestimmen und Pflege, Giftigkeit und Krankheiten einzuschätzen.",
-    "en": "Specimo photographs the plant to identify it and assess care, toxicity and diseases.",
+    "de": "Sepalio fotografiert die Pflanze, um sie zu bestimmen und Pflege, Giftigkeit und Krankheiten einzuschätzen.",
+    "en": "Sepalio photographs the plant to identify it and assess care, toxicity and diseases.",
 }
 
 def esc(s):

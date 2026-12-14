@@ -86,12 +86,12 @@ Videos erst 6 von 15 beauftragt; App-Store-Bildschirmfotos und 40 Bewertungen fe
 
 ## Marke und Gestaltung (SOLL.md Nachträge 19:40/19:50)
 1. Internationaler Name (ein Name für alle Länder, ≤ 12 Zeichen, in DE/EN/FR/ES/IT/PT/NL/PL gut sprechbar, nichts Peinliches, Marke EU/USA frei, App-Store-Name frei).
-   „Blattkunde“ ist Arbeitsname und fällt durch (deutsch). Kandidaten Claude: Specimo, Folivo, Herbaro (marke/namen-claude.md); Astra-Vorschläge folgen.
+   „Blattkunde“ ist Arbeitsname. Gewählt 14.12.2026: **Sepalio** (blinde gemeinsame Bewertung Claude + Astra, marke/abstimmung-name.md); Ersatz Botanomi, Folivo.
 2. 8 Sprachen und Sprachumschalter (Profil → Sprache, sofort wirksam) von Anfang an; App-Store-Untertitel je Sprache, Name gleich.
-3. Reihenfolge: Name → Markenidee → Symbol → Grundstile → Bildschirm-Varianten, alles aus derselben Markenidee (Herbarbeleg-Welt passt zu Specimo/Herbaro).
+3. Reihenfolge: Name → Markenidee → Symbol → Grundstile → Bildschirm-Varianten, alles aus derselben Markenidee (Markenidee Sepalio: „das übersehene Detail“).
 4. Jede Stufe Claude + Astra unabhängig, blind gemeinsam bewertet, bis 3 Runden, dann ohne Rückfrage übernehmen; alles in marke/.
 
 ## Nachtrag 14.12.2026 23:50 · Projektstandard Design (koordination/DESIGN_STANDARD.md)
 Grundstil „Herbarbeleg“ verworfen (Bogengrau, Ocker, Serifen, Stempel, Etiketten = Verbotsliste §3). Neu: Weiß/#F6F7F9, SF Pro, Karten Radius 20 mit feiner Linie,
-Pillenknöpfe, Akzent Petrol-Türkis #0B8F9A (Tönung #E4F5F6), Gift-Hinweis als helle Warnfläche. Markenzeichen: drei Sicherheits-Balken, nummerierte Merkmale.
+Pillenknöpfe, Akzent Veilchen-Violett #6A4BE0 (Tönung #F0ECFD; Petrol-Türkis war 22 s früher von Fangbuch reserviert), Gift-Hinweis als helle Warnfläche. Markenzeichen: drei Sicherheits-Balken, nummerierte Merkmale.
 Astra-Entwurf und Blindtest „menschlich, leicht“ folgen (bis 3 Runden).

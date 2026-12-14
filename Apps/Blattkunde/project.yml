@@ -1,6 +1,6 @@
 # XcodeGen-Beschreibung der App. Das Xcode-Projekt wird daraus automatisch erzeugt
 # (in der Cloud bei jedem Build), deshalb liegt keine .xcodeproj-Datei im Repo.
-# Ordner und Ziel heißen noch „Blattkunde“ (Arbeitsname), bis der Name mit Astra feststeht; gezeigt wird „Specimo“ (vorläufig).
+# Ordner und Ziel heißen noch „Blattkunde“ (Arbeitsname), bis der Name mit Astra feststeht; gezeigt wird „Sepalio“ (gewählt 14.12.2026).
 name: Blattkunde
 options:
   bundleIdPrefix: com.nielspiter
@@ -30,14 +30,14 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Specimo
+        CFBundleDisplayName: Sepalio
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Specimo fotografiert die Pflanze, um sie zu bestimmen und Pflege, Giftigkeit und Krankheiten einzuschätzen."
+        NSCameraUsageDescription: "Sepalio fotografiert die Pflanze, um sie zu bestimmen und Pflege, Giftigkeit und Krankheiten einzuschätzen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

@@ -1,4 +1,4 @@
-# Specimo (vorläufiger Name; Ordner „Blattkunde“ = Arbeitsname)
+# Sepalio (Name gewählt 14.12.2026, marke/abstimmung-name.md; Ordner „Blattkunde“ = Arbeitsname)
 
 Zweck: Pflanze fotografieren → Name mit ehrlicher Sicherheitsstufe, Gift-Einstufung für Kinder, Hund und Katze ganz oben,
 Grundpflege, „Nicht verwechseln mit“; Pflanzen-Doktor mit Fallblatt und Nachkontrolle; Garten mit Gießstreifen und Erinnerungen;
@@ -9,7 +9,7 @@ jede Bestimmung wird ein nummerierter Herbar-Beleg (Etikett teilbar).
 - Proxy-IDs: `pflanzen` (Bestimmen), `pflanzen-doktor` (Doktor)
 - Abos: `pflanzen.premium.yearly` (Vorschlag 24,99 €), `pflanzen.premium.monthly` (Vorschlag 3,99 €), 7 Tage Test, kein Wochenabo.
   Gratis: 3 KI-Auswertungen; Gift-Einstufung, Pflege, Garten, Erinnerungen und Herbar immer gratis.
-- Grundstil: Projektstandard Design 23:25 (weiß/kühles Hellgrau, SF Pro, feine Karten, Akzent Petrol-Türkis #0B8F9A),
+- Grundstil: Projektstandard Design 23:25 (weiß/kühles Hellgrau, SF Pro, feine Karten, Akzent Veilchen-Violett #6A4BE0),
   Werte zentral in `Sources/Views/Herbar.swift`. Der frühere Stil „Herbarbeleg“ ist verworfen (zu schwer, DESIGN_STANDARD §3).
 - Aufbau-Variante (neu, Abstand ≥ 7 zu jeder Zeile in docs/VARIANTEN.md, nächste: Briefklar 7):
   dock | segments | tiles | links | straightToScan | calm | checklist | corners | stepper | filled | capsule, solid | grouped | default, semibold

@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Grundstil nach Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026 23:25): weiß/kühles Hellgrau, feine Karten,
-/// iOS-Systemschrift, EINE frische Akzentfarbe (Petrol-Türkis). Ersetzt den Stil „Herbarbeleg“ (zu schwer).
+/// iOS-Systemschrift, EINE frische Akzentfarbe (Veilchen-Violett; Petrol-Türkis war zuerst von Fangbuch reserviert). Ersetzt den Stil „Herbarbeleg“ (zu schwer).
 /// Alle Stil-Werte stehen hier zentral; die Namen (`violet`, `ochre`, `night`) bleiben aus der ersten Fassung, damit die Ansichten unverändert bleiben.
 enum Herb {
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -21,10 +21,10 @@ enum Herb {
     static let mute = dynamic(0x6B7280, 0x9CA3AF)
     /// Feine Linien.
     static let line = dynamic(0xECEDF0, 0x2A2C33)
-    /// Akzent Petrol-Türkis (Name aus Fassung 1).
-    static let violet = dynamic(0x0B8F9A, 0x3CC6CF)
+    /// Akzent Veilchen-Violett (Name aus Fassung 1).
+    static let violet = dynamic(0x6A4BE0, 0xA48BFF)
     /// Helle Tönung des Akzents (Name aus Fassung 1).
-    static let ochre = dynamic(0xE4F5F6, 0x10323A)
+    static let ochre = dynamic(0xF0ECFD, 0x241B45)
     /// Hauptknopf: Schwarz (im Dunkelmodus hell).
     static let night = dynamic(0x111318, 0xF2F3F5)
     /// Schrift auf dem Hauptknopf.
