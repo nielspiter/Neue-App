@@ -7,3 +7,4 @@
 
 - 14.12.2026 ~22:10 (Teil 2): Bau-Liste geprüft (noch nicht eingetragen); Astra-Aufträge Name international + Übersetzungen gestellt; eigene Namensliste marke/namen-claude.md.
 - 14.12.2026 ~18:05 (Teil 2, Runde 1): SOLL.md Abschnitt 15 „Marke und Gestaltung“; 3 Symbol-Entwürfe marke/symbole/ (Raster+Kreis, Rahmen+Strich, helles Feld). Astra-Läufe noch ohne Lichtung-Ergebnis; Bau-Liste unverändert.
+- 14.12.2026 ~22:05 Wien (Teil 2, Runde 2–5 zusammen): Bau-Liste weiter ohne Lichtung; Astra-Warteschlange 94 offene Zeilen, Lichtung-Entwurf an Platz 19; Video-Nachtrag Variante C gestellt (20 Videos, Lücke benannt).
