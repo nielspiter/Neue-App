@@ -1,0 +1,305 @@
+# Homevia (Arbeitsordner Heimtunnel): Store-Texte in 8 Sprachen – Entwurf, Stand 14.12.2026
+
+Nichts davon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11), der Freigabe-Sperre (SOLL.md 23:40 Nr. 3: Variante C, Katalog, Astra) und mit dem Ja des Inhabers.
+Name **Homevia** ist vorläufig (Astra-Abstimmung + Markenprüfung offen, HUERDEN.md). Gegenlesen durch Muttersprachler/Astra steht aus.
+
+Regeln für diese Texte:
+- Beworben wird nur, was gebaut und getestet ist (Stand Commit ba51b444): IPSec/IKEv2, Auto-Schutz, Notbremse, WLAN-Prüfung, Tagebuch, mehrere Zuhause. **WireGuard/QR erst nennen, wenn die Erweiterung gebaut ist.**
+- Keine fremden App- oder Anbieternamen (Richtlinie 2.3.7); FRITZ!Box nur beschreibend im Text, nie in Name, Untertitel oder Stichwörtern, mit Markenhinweis.
+- Kein „anonym“, kein „Streaming freischalten“, keine Länderwahl: Der Nutzer surft mit der Adresse seines eigenen Anschlusses.
+- Kein fester Preis im Text, solange der Einmalkauf nicht in App Store Connect angelegt ist (Annahme 9,99 €).
+- Anrede wie in der App: du/tu/tú/je/Ty (Inhaber-Gespräch bleibt Sie).
+- Datenschutz genau: keine Daten an uns; das Datenblatt sagt „keine Daten erhoben“ (Verkehr geht nur zum eigenen Router).
+- Grenzen: Name und Untertitel ≤ 30 Zeichen, Werbetext ≤ 170 Zeichen, Stichwörter ≤ 100 Bytes (nachgezählt mit Python).
+
+## Deutsch (de)
+
+**Name (23):** Homevia: VPN nach Hause
+
+**Untertitel (29):** WLAN-Schutz über dein Zuhause
+
+**Werbetext (141):** Dein eigener Router wird dein VPN: 1 Tipp nach Hause, automatischer Schutz in Café, Hotel und Zug. Kein Konto, kein Abo, kein fremder Server.
+
+**Stichwörter (95 Bytes):** `router,heimnetz,wlan,hotspot,tunnel,ipsec,ikev2,schutz,unterwegs,café,hotel,nas,zuhause,sicher`
+
+**Beschreibung (1819 Zeichen):**
+
+```
+Homevia verbindet dein iPhone mit deinem eigenen Zuhause – über den Router, den du schon hast (zum Beispiel eine FRITZ!Box). Dein Verkehr nimmt unterwegs den Weg über deinen eigenen Anschluss, nicht über den Server einer fremden Firma.
+
+SO FUNKTIONIERT ES
+• Einrichten in 5 Schritten: Die App sagt, wo du die Angaben in deinem Router findest. Kennwörter liegen nur im Schlüsselbund deines iPhones.
+• 1 Tipp: „Nach Hause tunneln“ – die Strecke Handy · WLAN · Zuhause zeigt, welcher Abschnitt geschützt ist.
+• WLAN-Prüfung: Ist dieses WLAN verschlüsselt? Gibt es eine Anmeldeseite? Ist dein Zuhause erreichbar? Drei klare Sätze, und bei jedem steht, ob iOS es meldet, ob gemessen oder nur vermutet wurde.
+
+MIT HOMEVIA PLUS (EINMALKAUF, KEIN ABO)
+• Auto-Schutz: In fremden WLANs baut iOS den Tunnel selbst auf, in deinen vertrauten WLANs nicht – auch wenn die App geschlossen ist.
+• Notbremse: Reißt der Tunnel ab, geht nichts am Tunnel vorbei. Drucker und Fernseher im selben WLAN bleiben erreichbar.
+• Mehrere Zuhause (zum Beispiel Wohnung und Ferienhaus).
+• Tagebuch: wann und in welchem WLAN du geschützt warst – nur auf deinem Gerät, als Tabelle exportierbar.
+
+GRATIS
+1 Zuhause, Verbinden von Hand, WLAN-Prüfung.
+
+EHRLICH GESAGT
+• Homevia verkauft keine Server und keine Länderwahl. Du surfst mit der Adresse deines eigenen Anschlusses.
+• Dein Router muss VPN können (IPSec oder IKEv2) und von außen erreichbar sein, zum Beispiel über MyFRITZ! oder DynDNS.
+• Keine Daten an uns: kein Konto, keine Werbung, keine Auswertung. Das Datenblatt im App Store sagt: keine Daten erhoben.
+• Homevia ist nicht mit AVM oder einem Router-Hersteller verbunden. FRITZ!Box ist eine Marke der AVM GmbH.
+
+Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch – in der App umschaltbar.
+```
+
+## English (en)
+
+**Name (25):** Homevia: VPN to Your Home
+
+**Untertitel (28):** Safe Wi-Fi through your home
+
+**Werbetext (149):** Your own router becomes your VPN: one tap home, automatic protection in cafés, hotels and trains. No account, no subscription, no third-party server.
+
+**Stichwörter (87 Bytes):** `router,home network,wifi,hotspot,tunnel,ipsec,ikev2,secure,travel,hotel,nas,remote,safe`
+
+**Beschreibung (1636 Zeichen):**
+
+```
+Homevia connects your iPhone to your own home – through the router you already have (for example a FRITZ!Box). On the road, your traffic goes via your own internet line, not through some company's server.
+
+HOW IT WORKS
+• Set up in 5 steps: the app tells you where to find each setting in your router. Passwords stay in your iPhone's keychain.
+• One tap: "Tunnel home" – the line Phone · Wi-Fi · Home shows which part is protected.
+• Wi-Fi check: Is this Wi-Fi encrypted? Is there a login page? Can your home be reached? Three plain sentences, each marked as reported by iOS, measured, or only assumed.
+
+WITH HOMEVIA PLUS (ONE-TIME PURCHASE, NO SUBSCRIPTION)
+• Auto-protect: on unfamiliar Wi-Fi, iOS opens the tunnel by itself; on your trusted Wi-Fi it doesn't – even when the app is closed.
+• Emergency brake: if the tunnel drops, nothing bypasses it. Printers and TVs on the same Wi-Fi stay reachable.
+• Several homes (for example flat and holiday home).
+• Diary: when and on which Wi-Fi you were protected – only on your device, exportable as a table.
+
+FREE
+1 home, connect by hand, Wi-Fi check.
+
+TO BE HONEST
+• Homevia sells no servers and no country selection. You browse with your own home connection's address.
+• Your router must support VPN (IPSec or IKEv2) and be reachable from outside, e.g. via MyFRITZ! or dynamic DNS.
+• No data to us: no account, no ads, no analytics. The App Store privacy label says: data not collected.
+• Homevia is not affiliated with AVM or any router maker. FRITZ!Box is a trademark of AVM GmbH.
+
+Languages: English, German, French, Spanish, Italian, Portuguese, Dutch, Polish – switchable in the app.
+```
+
+## Français (fr)
+
+**Name (27):** Homevia : VPN vers chez toi
+
+**Untertitel (23):** Wi-Fi sûr via ta maison
+
+**Werbetext (147):** Ton propre routeur devient ton VPN : un geste pour rentrer, protection automatique au café, à l’hôtel, dans le train. Sans compte, sans abonnement.
+
+**Stichwörter (94 Bytes):** `routeur,réseau domestique,wifi,hotspot,tunnel,ipsec,ikev2,sécurité,voyage,hôtel,nas,maison`
+
+**Beschreibung (1685 Zeichen):**
+
+```
+Homevia relie ton iPhone à ton propre domicile – via le routeur que tu as déjà (par exemple une FRITZ!Box). En déplacement, ton trafic passe par ta propre connexion, pas par le serveur d’une entreprise tierce.
+
+COMMENT ÇA MARCHE
+• Configuration en 5 étapes : l’app indique où trouver chaque réglage dans ton routeur. Les mots de passe restent dans le trousseau de ton iPhone.
+• Un geste : « Tunnel vers la maison » – la ligne Téléphone · Wi-Fi · Maison montre quelle partie est protégée.
+• Contrôle du Wi-Fi : est-il chiffré ? Y a-t-il une page de connexion ? Ton domicile est-il joignable ? Trois phrases claires, chacune indiquant si iOS le signale, si c’est mesuré ou seulement supposé.
+
+AVEC HOMEVIA PLUS (ACHAT UNIQUE, SANS ABONNEMENT)
+• Protection auto : sur les Wi-Fi inconnus, iOS ouvre le tunnel tout seul ; sur tes Wi-Fi de confiance, non – même app fermée.
+• Frein d’urgence : si le tunnel tombe, rien ne passe à côté. Imprimantes et téléviseurs du même Wi-Fi restent accessibles.
+• Plusieurs domiciles (appartement et maison de vacances, par exemple).
+• Journal : quand et sur quel Wi-Fi tu étais protégé – uniquement sur ton appareil, exportable en tableau.
+
+GRATUIT
+1 domicile, connexion manuelle, contrôle du Wi-Fi.
+
+EN TOUTE HONNÊTETÉ
+• Homevia ne vend ni serveurs ni choix de pays. Tu navigues avec l’adresse de ta propre connexion.
+• Ton routeur doit gérer le VPN (IPSec ou IKEv2) et être joignable de l’extérieur, par ex. via MyFRITZ! ou DNS dynamique.
+• Aucune donnée pour nous : pas de compte, pas de pub, pas d’analyse. Étiquette App Store : aucune donnée collectée.
+• Homevia n’est lié ni à AVM ni à un fabricant de routeurs. FRITZ!Box est une marque d’AVM GmbH.
+```
+
+## Español (es)
+
+**Name (22):** Homevia: VPN a tu casa
+
+**Untertitel (29):** Wifi seguro gracias a tu casa
+
+**Werbetext (137):** Tu propio router se convierte en tu VPN: un toque a casa y protección automática en cafés, hoteles y trenes. Sin cuenta, sin suscripción.
+
+**Stichwörter (91 Bytes):** `router,red doméstica,wifi,hotspot,túnel,ipsec,ikev2,seguridad,viaje,hotel,nas,casa,remoto`
+
+**Beschreibung (1566 Zeichen):**
+
+```
+Homevia conecta tu iPhone con tu propia casa, a través del router que ya tienes (por ejemplo, una FRITZ!Box). Fuera de casa, tu tráfico pasa por tu propia conexión, no por el servidor de otra empresa.
+
+CÓMO FUNCIONA
+• Configuración en 5 pasos: la app te dice dónde encontrar cada dato en tu router. Las contraseñas se quedan en el llavero de tu iPhone.
+• Un toque: «Túnel a casa»; la línea Móvil · Wifi · Casa muestra qué tramo está protegido.
+• Revisión del wifi: ¿está cifrado? ¿Hay página de acceso? ¿Se puede llegar a tu casa? Tres frases claras, cada una indica si lo informa iOS, si se midió o solo se supone.
+
+CON HOMEVIA PLUS (PAGO ÚNICO, SIN SUSCRIPCIÓN)
+• Protección automática: en wifis desconocidos iOS abre el túnel solo; en tus wifis de confianza no, aunque la app esté cerrada.
+• Freno de emergencia: si el túnel se cae, nada pasa por fuera. Impresoras y televisores del mismo wifi siguen accesibles.
+• Varias casas (por ejemplo, piso y casa de vacaciones).
+• Diario: cuándo y en qué wifi estabas protegido; solo en tu dispositivo, exportable como tabla.
+
+GRATIS
+1 casa, conexión manual, revisión del wifi.
+
+CON FRANQUEZA
+• Homevia no vende servidores ni elección de país. Navegas con la dirección de tu propia conexión.
+• Tu router debe admitir VPN (IPSec o IKEv2) y ser accesible desde fuera, p. ej. con MyFRITZ! o DNS dinámico.
+• Ningún dato para nosotros: sin cuenta, sin anuncios, sin análisis. Etiqueta del App Store: no se recopilan datos.
+• Homevia no está vinculada a AVM ni a ningún fabricante de routers. FRITZ!Box es una marca de AVM GmbH.
+```
+
+## Italiano (it)
+
+**Name (23):** Homevia: VPN verso casa
+
+**Untertitel (29):** Wi-Fi sicuro passando da casa
+
+**Werbetext (135):** Il tuo router diventa la tua VPN: un tocco verso casa, protezione automatica in bar, hotel e treni. Niente account, niente abbonamento.
+
+**Stichwörter (86 Bytes):** `router,rete domestica,wifi,hotspot,tunnel,ipsec,ikev2,sicurezza,viaggio,hotel,nas,casa`
+
+**Beschreibung (1533 Zeichen):**
+
+```
+Homevia collega il tuo iPhone a casa tua, tramite il router che hai già (per esempio una FRITZ!Box). In giro, il tuo traffico passa dalla tua connessione, non dal server di un'altra azienda.
+
+COME FUNZIONA
+• Configurazione in 5 passi: l'app ti dice dove trovare ogni dato nel router. Le password restano nel portachiavi dell'iPhone.
+• Un tocco: «Tunnel verso casa»; la linea Telefono · Wi-Fi · Casa mostra quale tratto è protetto.
+• Controllo Wi-Fi: è cifrato? C'è una pagina di accesso? Casa è raggiungibile? Tre frasi chiare, ognuna indica se lo segnala iOS, se è misurato o solo presunto.
+
+CON HOMEVIA PLUS (ACQUISTO UNICO, NESSUN ABBONAMENTO)
+• Protezione automatica: nei Wi-Fi sconosciuti iOS apre il tunnel da solo, in quelli fidati no, anche con l'app chiusa.
+• Freno d'emergenza: se il tunnel cade, niente passa fuori. Stampanti e TV nello stesso Wi-Fi restano raggiungibili.
+• Più case (per esempio appartamento e casa vacanze).
+• Diario: quando e in quale Wi-Fi eri protetto, solo sul tuo dispositivo, esportabile come tabella.
+
+GRATIS
+1 casa, connessione manuale, controllo Wi-Fi.
+
+IN TUTTA ONESTÀ
+• Homevia non vende server né scelta del paese. Navighi con l'indirizzo della tua connessione.
+• Il router deve supportare la VPN (IPSec o IKEv2) ed essere raggiungibile dall'esterno, ad es. con MyFRITZ! o DNS dinamico.
+• Nessun dato a noi: niente account, pubblicità o analisi. Etichetta App Store: nessun dato raccolto.
+• Homevia non è collegata ad AVM né ad altri produttori di router. FRITZ!Box è un marchio di AVM GmbH.
+```
+
+## Português (pt)
+
+**Name (22):** Homevia: VPN para casa
+
+**Untertitel (28):** Wi-Fi seguro através de casa
+
+**Werbetext (136):** O teu próprio router torna-se a tua VPN: um toque para casa, proteção automática em cafés, hotéis e comboios. Sem conta, sem assinatura.
+
+**Stichwörter (87 Bytes):** `router,rede doméstica,wifi,hotspot,túnel,ipsec,ikev2,segurança,viagem,hotel,nas,casa`
+
+**Beschreibung (1571 Zeichen):**
+
+```
+O Homevia liga o teu iPhone à tua própria casa, através do router que já tens (por exemplo, uma FRITZ!Box). Fora de casa, o teu tráfego passa pela tua própria ligação, não pelo servidor de outra empresa.
+
+COMO FUNCIONA
+• Configuração em 5 passos: a app indica onde encontrar cada dado no router. As palavras-passe ficam no porta-chaves do iPhone.
+• Um toque: «Túnel para casa»; a linha Telemóvel · Wi-Fi · Casa mostra que troço está protegido.
+• Verificação do Wi-Fi: está cifrado? Há página de acesso? A tua casa está acessível? Três frases claras, cada uma indica se o iOS o informa, se foi medido ou apenas suposto.
+
+COM HOMEVIA PLUS (COMPRA ÚNICA, SEM ASSINATURA)
+• Proteção automática: em Wi-Fi desconhecidos, o iOS abre o túnel sozinho; nos de confiança não, mesmo com a app fechada.
+• Travão de emergência: se o túnel cair, nada passa por fora. Impressoras e televisores na mesma Wi-Fi continuam acessíveis.
+• Várias casas (por exemplo, apartamento e casa de férias).
+• Diário: quando e em que Wi-Fi estiveste protegido, apenas no teu dispositivo, exportável como tabela.
+
+GRÁTIS
+1 casa, ligação manual, verificação do Wi-Fi.
+
+COM FRANQUEZA
+• O Homevia não vende servidores nem escolha de país. Navegas com o endereço da tua própria ligação.
+• O router tem de suportar VPN (IPSec ou IKEv2) e estar acessível do exterior, p. ex. com MyFRITZ! ou DNS dinâmico.
+• Nenhum dado para nós: sem conta, sem anúncios, sem análises. Etiqueta da App Store: dados não recolhidos.
+• O Homevia não está ligado à AVM nem a fabricantes de routers. FRITZ!Box é uma marca da AVM GmbH.
+```
+
+## Nederlands (nl)
+
+**Name (22):** Homevia: VPN naar huis
+
+**Untertitel (30):** Veilige wifi via je eigen huis
+
+**Werbetext (129):** Je eigen router wordt je VPN: één tik naar huis, automatische bescherming in café, hotel en trein. Geen account, geen abonnement.
+
+**Stichwörter (90 Bytes):** `router,thuisnetwerk,wifi,hotspot,tunnel,ipsec,ikev2,veilig,reizen,hotel,nas,thuis,onderweg`
+
+**Beschreibung (1573 Zeichen):**
+
+```
+Homevia verbindt je iPhone met je eigen huis – via de router die je al hebt (bijvoorbeeld een FRITZ!Box). Onderweg gaat je verkeer via je eigen aansluiting, niet via de server van een ander bedrijf.
+
+ZO WERKT HET
+• Instellen in 5 stappen: de app zegt waar je elke instelling in je router vindt. Wachtwoorden blijven in de sleutelhanger van je iPhone.
+• Eén tik: „Naar huis tunnelen” – de lijn Telefoon · Wifi · Thuis laat zien welk deel beveiligd is.
+• Wifi-check: is deze wifi versleuteld? Is er een inlogpagina? Is je huis bereikbaar? Drie duidelijke zinnen, telkens met de vermelding of iOS het meldt, of het gemeten is of alleen vermoed.
+
+MET HOMEVIA PLUS (EENMALIGE AANKOOP, GEEN ABONNEMENT)
+• Auto-beveiliging: op onbekende wifi opent iOS de tunnel zelf, op vertrouwde wifi niet – ook als de app dicht is.
+• Noodrem: valt de tunnel weg, dan gaat er niets langs. Printers en tv’s op dezelfde wifi blijven bereikbaar.
+• Meerdere huizen (bijvoorbeeld woning en vakantiehuis).
+• Logboek: wanneer en op welke wifi je beveiligd was – alleen op je toestel, te exporteren als tabel.
+
+GRATIS
+1 huis, handmatig verbinden, wifi-check.
+
+EERLIJK GEZEGD
+• Homevia verkoopt geen servers en geen landkeuze. Je surft met het adres van je eigen aansluiting.
+• Je router moet VPN ondersteunen (IPSec of IKEv2) en van buitenaf bereikbaar zijn, bijv. via MyFRITZ! of dynamische DNS.
+• Geen gegevens naar ons: geen account, geen reclame, geen analyse. App Store-label: geen gegevens verzameld.
+• Homevia is niet verbonden aan AVM of een routerfabrikant. FRITZ!Box is een merk van AVM GmbH.
+```
+
+## Polski (pl)
+
+**Name (20):** Homevia: VPN do domu
+
+**Untertitel (26):** Bezpieczne Wi-Fi przez dom
+
+**Werbetext (143):** Twój własny router staje się Twoim VPN: jedno dotknięcie do domu, automatyczna ochrona w kawiarni, hotelu i pociągu. Bez konta, bez abonamentu.
+
+**Stichwörter (89 Bytes):** `router,sieć domowa,wifi,hotspot,tunel,ipsec,ikev2,ochrona,podróż,hotel,nas,dom,zdalnie`
+
+**Beschreibung (1538 Zeichen):**
+
+```
+Homevia łączy Twojego iPhone’a z Twoim domem – przez router, który już masz (na przykład FRITZ!Box). W podróży ruch idzie przez Twoje własne łącze, a nie przez serwer obcej firmy.
+
+JAK TO DZIAŁA
+• Konfiguracja w 5 krokach: aplikacja mówi, gdzie w routerze znaleźć każde ustawienie. Hasła zostają w pęku kluczy iPhone’a.
+• Jedno dotknięcie: „Tunel do domu” – linia Telefon · Wi-Fi · Dom pokazuje, który odcinek jest chroniony.
+• Sprawdzenie Wi-Fi: czy sieć jest szyfrowana? Czy jest strona logowania? Czy dom jest osiągalny? Trzy jasne zdania, przy każdym informacja, czy zgłasza to iOS, czy zmierzono, czy tylko przypuszczamy.
+
+Z HOMEVIA PLUS (JEDNORAZOWY ZAKUP, BEZ ABONAMENTU)
+• Autoochrona: w obcych Wi-Fi iOS sam otwiera tunel, w zaufanych nie – nawet gdy aplikacja jest zamknięta.
+• Hamulec awaryjny: gdy tunel padnie, nic nie idzie obok. Drukarki i telewizory w tej samej Wi-Fi pozostają dostępne.
+• Kilka domów (na przykład mieszkanie i domek letniskowy).
+• Dziennik: kiedy i w której Wi-Fi byłeś chroniony – tylko na Twoim urządzeniu, do eksportu jako tabela.
+
+ZA DARMO
+1 dom, łączenie ręczne, sprawdzenie Wi-Fi.
+
+SZCZERZE MÓWIĄC
+• Homevia nie sprzedaje serwerów ani wyboru kraju. Surfujesz z adresem własnego łącza.
+• Router musi obsługiwać VPN (IPSec lub IKEv2) i być osiągalny z zewnątrz, np. przez MyFRITZ! lub dynamiczny DNS.
+• Żadnych danych dla nas: bez konta, reklam i analiz. Etykieta App Store: dane nie są zbierane.
+• Homevia nie jest powiązana z AVM ani producentem routerów. FRITZ!Box jest znakiem towarowym AVM GmbH.
+```
