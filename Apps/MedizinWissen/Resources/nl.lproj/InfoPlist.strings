@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Recallo fotografeert je dictaat om er flashcards en examenvragen van te maken. Daarvoor wordt de foto verstuurd; je stapels blijven op deze iPhone.";
+"NSPhotoLibraryUsageDescription" = "Recallo leest foto's van je studiemateriaal om flashcards te maken.";
+"CFBundleDisplayName" = "Recallo";

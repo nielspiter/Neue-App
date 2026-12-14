@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Recallo fotografiert dein Skript, um daraus Karteikarten und Prüfungsfragen zu machen. Dazu wird das Foto übertragen; deine Stapel bleiben auf diesem iPhone.";
+"NSPhotoLibraryUsageDescription" = "Recallo liest Fotos deiner Lernunterlagen, um daraus Karteikarten zu machen.";
+"CFBundleDisplayName" = "Recallo";

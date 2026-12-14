@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "O Recallo fotografa sua apostila para criar cartões e questões de prova. Para isso a foto é enviada; seus baralhos ficam neste iPhone.";
+"NSPhotoLibraryUsageDescription" = "O Recallo lê fotos do seu material de estudo para criar cartões.";
+"CFBundleDisplayName" = "Recallo";

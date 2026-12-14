@@ -1,7 +1,15 @@
 import XCTest
+import SwiftData
 @testable import MedizinWissen
 
 final class MedizinWissenTests: XCTestCase {
+    /// Eigener Speicher im Arbeitsspeicher, damit SwiftData-Objekte in den Tests sicher angelegt werden können.
+    private var container: ModelContainer?
+
+    override func setUpWithError() throws {
+        container = try ModelContainer(for: Deck.self, StudyCard.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
     private func demo() throws -> StudyAnalysis {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoStudy", withExtension: "json"))
         return try JSONDecoder().decode(StudyAnalysis.self, from: Data(contentsOf: url))

@@ -1,0 +1,142 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// „Skripte“: Fächer-Regal (je Fach ein Regalbrett mit Stapeln, Höhe des blauen Teils = sicher gewusst).
+struct DecksView: View {
+    let onScan: () -> Void
+    @Query(sort: \Deck.created, order: .reverse) private var decks: [Deck]
+
+    private var subjects: [String] {
+        var seen: [String] = []
+        for deck in decks where !seen.contains(deck.subject) { seen.append(deck.subject) }
+        return seen
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    if decks.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text(T("decks.empty")).foregroundStyle(Palette.muted)
+                            Button(T("start.empty.button"), action: onScan).buttonStyle(.primary)
+                        }
+                        .bogenFeld()
+                    }
+                    ForEach(subjects, id: \.self) { subject in
+                        shelf(subject, decks.filter { $0.subject == subject })
+                    }
+                }
+                .padding(20)
+                .padding(.bottom, 80)
+            }
+            .bogenHintergrund()
+            .navigationTitle(T("decks.title"))
+            .navigationDestination(for: UUID.self) { id in
+                if let deck = decks.first(where: { $0.id == id }) { DeckDetailView(deck: deck) }
+            }
+        }
+    }
+
+    private func shelf(_ subject: String, _ items: [Deck]) -> some View {
+        let all = items.flatMap(\.cards)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(Subjects.title(subject)).font(.headline).foregroundStyle(Palette.ink)
+                Spacer()
+                Text(T("decks.secure", Repetition.securePercent(all)))
+                    .font(.caption.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(Palette.blue)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .bottom, spacing: 12) {
+                    ForEach(items) { deck in
+                        NavigationLink(value: deck.id) { spine(deck) }
+                            .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 2)
+            }
+            Rectangle().fill(Palette.ink).frame(height: 3)
+        }
+    }
+
+    /// Ein Stapel als Buchrücken: Höhe nach Kartenzahl, blauer Anteil = sicher gewusst.
+    private func spine(_ deck: Deck) -> some View {
+        let height = CGFloat(min(180, 90 + deck.cards.count * 4))
+        let secure = CGFloat(Repetition.securePercent(deck.cards)) / 100
+        return ZStack(alignment: .bottom) {
+            Rectangle().fill(Palette.card)
+            Rectangle().fill(Palette.blueSoft).frame(height: height * secure)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(deck.title).font(.caption.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(4)
+                Spacer(minLength: 0)
+                Text(T("decks.count", deck.cards.count)).font(.caption2.monospacedDigit()).foregroundStyle(Palette.muted)
+            }
+            .padding(8)
+        }
+        .frame(width: 96, height: height)
+        .overlay(Rectangle().stroke(Palette.blue, lineWidth: 1))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("decks.a11y", deck.title, deck.cards.count, Repetition.securePercent(deck.cards)))
+    }
+}
+
+/// Ein Stapel: alle Karten, lernen, löschen.
+struct DeckDetailView: View {
+    let deck: Deck
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var session: LearnSession?
+    @State private var confirmDelete = false
+
+    private func mark(_ card: StudyCard) -> Kaestchen.Mark {
+        if card.box >= 3 { return .crossed }
+        return card.timesWrong > 0 && card.box == 0 ? .wrong : .empty
+    }
+
+    var body: some View {
+        List {
+            Section {
+                Button(T("deck.learnAll")) { session = LearnSession(cards: deck.cards.shuffled()) }
+                    .disabled(deck.cards.isEmpty)
+                LabeledContent(T("deck.secure"), value: "\(Repetition.securePercent(deck.cards)) %")
+                LabeledContent(T("deck.created"), value: deck.created.local(date: .abbreviated, time: .omitted))
+            }
+            Section(T("deck.cards")) {
+                ForEach(deck.cards.sorted { $0.due < $1.due }) { card in
+                    HStack(alignment: .top, spacing: 10) {
+                        Kaestchen(state: mark(card), size: 18)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(card.front).foregroundStyle(Palette.ink)
+                            Text(card.isQuestion ? T("learn.question") : T("learn.card"))
+                                .font(.caption).foregroundStyle(Palette.muted)
+                        }
+                    }
+                }
+                .onDelete { offsets in
+                    let sorted = deck.cards.sorted { $0.due < $1.due }
+                    for i in offsets { context.delete(sorted[i]) }
+                    try? context.save()
+                }
+            }
+            Section {
+                Button(T("deck.delete"), role: .destructive) { confirmDelete = true }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .bogenHintergrund()
+        .navigationTitle(deck.title)
+        .confirmationDialog(T("deck.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("deck.delete"), role: .destructive) {
+                context.delete(deck)
+                try? context.save()
+                dismiss()
+            }
+        }
+        .fullScreenCover(item: $session) { session in
+            LearnView(cards: session.cards, onClose: { self.session = nil })
+        }
+    }
+}

@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Recallo photographs your notes to make flashcards and exam questions. The photo is sent for this; your decks are kept on this iPhone.";
+"NSPhotoLibraryUsageDescription" = "Recallo reads photos of your study notes to make flashcards.";
+"CFBundleDisplayName" = "Recallo";

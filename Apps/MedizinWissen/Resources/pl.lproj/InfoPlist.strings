@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Recallo fotografuje Twój skrypt, aby tworzyć fiszki i pytania egzaminacyjne. W tym celu zdjęcie jest wysyłane; Twoje talie zostają na tym iPhonie.";
+"NSPhotoLibraryUsageDescription" = "Recallo odczytuje zdjęcia Twoich materiałów, aby tworzyć fiszki.";
+"CFBundleDisplayName" = "Recallo";

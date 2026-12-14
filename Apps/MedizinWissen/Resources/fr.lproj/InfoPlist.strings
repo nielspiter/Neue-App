@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Recallo photographie vos cours pour en faire des fiches et des questions d'examen. La photo est envoyée à cet effet ; vos paquets sont conservés sur cet iPhone.";
+"NSPhotoLibraryUsageDescription" = "Recallo lit les photos de vos cours pour en faire des fiches.";
+"CFBundleDisplayName" = "Recallo";

@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Recallo fotografía tus apuntes para crear tarjetas y preguntas de examen. Para ello se envía la foto; tus mazos se guardan en este iPhone.";
+"NSPhotoLibraryUsageDescription" = "Recallo lee fotos de tus apuntes para crear tarjetas.";
+"CFBundleDisplayName" = "Recallo";

@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Recallo fotografa i tuoi appunti per creare flashcard e domande d'esame. Per questo la foto viene inviata; i tuoi mazzi restano su questo iPhone.";
+"NSPhotoLibraryUsageDescription" = "Recallo legge le foto dei tuoi appunti per creare flashcard.";
+"CFBundleDisplayName" = "Recallo";
