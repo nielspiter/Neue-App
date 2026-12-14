@@ -1,0 +1,12 @@
+// Grundeinstellungen. Echte Werte kommen beim Cloud-Build aus den GitHub-Geheimnissen
+// und werden in Secrets.xcconfig geschrieben (nie ins Repo hochladen).
+// Diese App braucht keinen Proxy (KI-Auslesen kommt später); die Werte bleiben leer.
+PROXY_BASE_URL =
+APP_SHARED_SECRET =
+APPLE_TEAM_ID =
+
+// Name der App auf dem Home-Bildschirm. Vorläufig „Clasio“ (Abstimmung mit dem zweiten Modell läuft).
+// Bei einem Wechsel nur hier und in `AppBrand.displayName` (Sources/Recipe.swift) ändern, sonst nirgends.
+APP_DISPLAY_NAME = Clasio
+
+#include? "Secrets.xcconfig"

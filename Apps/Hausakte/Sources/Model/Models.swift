@@ -1,0 +1,244 @@
+import Foundation
+
+/// Die sieben festen Mappen des Haushalts (SOLL.md 1). Reihenfolge = Nummer im Aktenplan.
+enum Folder: String, Codable, CaseIterable, Identifiable, Sendable {
+    case ids, home, insurance, car, health, work, warranty
+
+    var id: String { rawValue }
+
+    /// Nummer im Aktenplan, z. B. „01“.
+    var number: String { String(format: "%02d", (Folder.allCases.firstIndex(of: self) ?? 0) + 1) }
+
+    var title: String {
+        switch self {
+        case .ids: return T("folder.ids")
+        case .home: return T("folder.home")
+        case .insurance: return T("folder.insurance")
+        case .car: return T("folder.car")
+        case .health: return T("folder.health")
+        case .work: return T("folder.work")
+        case .warranty: return T("folder.warranty")
+        }
+    }
+
+    /// Papiere, die in dieser Mappe üblicherweise liegen sollten (Vollständigkeits-Check, SOLL.md V3).
+    var expectedKinds: [DocKind] {
+        switch self {
+        case .ids: return [.idCard, .passport]
+        case .home: return [.lease, .handover]
+        case .insurance: return [.liability, .contents]
+        case .car: return [.registration, .carInsurance]
+        case .health: return [.vaccination, .livingWill, .powerOfAttorney]
+        case .work: return [.employment]
+        case .warranty: return []
+        }
+    }
+}
+
+/// Art eines Papiers. Jede Art gehört zu einer Mappe; `other` passt überall.
+enum DocKind: String, Codable, CaseIterable, Identifiable, Sendable {
+    case idCard, passport, driverLicense, birthCertificate
+    case lease, handover, utility
+    case liability, contents, healthInsurance, carInsurance, policy
+    case registration, inspectionReport
+    case vaccination, livingWill, powerOfAttorney
+    case employment, payslip, reference
+    case receipt, warrantyCard
+    case other
+
+    var id: String { rawValue }
+
+    var folder: Folder? {
+        switch self {
+        case .idCard, .passport, .driverLicense, .birthCertificate: return .ids
+        case .lease, .handover, .utility: return .home
+        case .liability, .contents, .healthInsurance, .policy: return .insurance
+        case .carInsurance, .registration, .inspectionReport: return .car
+        case .vaccination, .livingWill, .powerOfAttorney: return .health
+        case .employment, .payslip, .reference: return .work
+        case .receipt, .warrantyCard: return .warranty
+        case .other: return nil
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .idCard: return T("kind.idCard")
+        case .passport: return T("kind.passport")
+        case .driverLicense: return T("kind.driverLicense")
+        case .birthCertificate: return T("kind.birthCertificate")
+        case .lease: return T("kind.lease")
+        case .handover: return T("kind.handover")
+        case .utility: return T("kind.utility")
+        case .liability: return T("kind.liability")
+        case .contents: return T("kind.contents")
+        case .healthInsurance: return T("kind.healthInsurance")
+        case .carInsurance: return T("kind.carInsurance")
+        case .policy: return T("kind.policy")
+        case .registration: return T("kind.registration")
+        case .inspectionReport: return T("kind.inspectionReport")
+        case .vaccination: return T("kind.vaccination")
+        case .livingWill: return T("kind.livingWill")
+        case .powerOfAttorney: return T("kind.powerOfAttorney")
+        case .employment: return T("kind.employment")
+        case .payslip: return T("kind.payslip")
+        case .reference: return T("kind.reference")
+        case .receipt: return T("kind.receipt")
+        case .warrantyCard: return T("kind.warrantyCard")
+        case .other: return T("kind.other")
+        }
+    }
+
+    /// Welche Frist bei dieser Art am ehesten gemeint ist (für den Laufzettel, wenn der Nutzer selbst einträgt).
+    var usualDeadline: Deadline.Kind {
+        switch self {
+        case .idCard, .passport, .driverLicense, .healthInsurance: return .expires
+        case .lease, .utility, .liability, .contents, .carInsurance, .policy, .employment: return .cancelBy
+        case .registration, .inspectionReport: return .inspection
+        case .receipt, .warrantyCard: return .warrantyEnd
+        default: return .expires
+        }
+    }
+}
+
+/// Wie sicher eine Erkennung ist (sichtbar auf Laufzettel und Deckblatt, SOLL.md 4).
+enum Certainty: String, Codable, Sendable {
+    case sure, likely, manual
+
+    var label: String {
+        switch self {
+        case .sure: return T("certainty.sure")
+        case .likely: return T("certainty.likely")
+        case .manual: return T("certainty.manual")
+        }
+    }
+}
+
+/// Eine Frist aus dem Papier. Erkannte Fristen tragen immer die Textstelle, aus der sie stammen.
+struct Deadline: Codable, Hashable, Sendable {
+    enum Kind: String, Codable, CaseIterable, Sendable {
+        case expires, cancelBy, contractEnd, inspection, warrantyEnd
+
+        var label: String {
+            switch self {
+            case .expires: return T("deadline.expires")
+            case .cancelBy: return T("deadline.cancelBy")
+            case .contractEnd: return T("deadline.contractEnd")
+            case .inspection: return T("deadline.inspection")
+            case .warrantyEnd: return T("deadline.warrantyEnd")
+            }
+        }
+
+        /// Wie viele Tage vorher erinnert wird (Vorschlag, änderbar).
+        var defaultLeadDays: Int {
+            switch self {
+            case .expires: return 90
+            case .cancelBy: return 28
+            case .contractEnd: return 60
+            case .inspection: return 30
+            case .warrantyEnd: return 28
+            }
+        }
+    }
+
+    var kind: Kind
+    var date: Date
+    /// Wörtliche Textstelle aus dem Papier; `nil` nur bei selbst eingetragenen Fristen.
+    var quote: String?
+    /// Seite (ab 1) und Zeile (ab 1) der Textstelle.
+    var page: Int?
+    var line: Int?
+    var certainty: Certainty
+    var leadDays: Int
+    var remind: Bool
+
+    init(kind: Kind, date: Date, quote: String? = nil, page: Int? = nil, line: Int? = nil,
+         certainty: Certainty, leadDays: Int? = nil, remind: Bool = true) {
+        self.kind = kind
+        self.date = date
+        self.quote = quote
+        self.page = page
+        self.line = line
+        self.certainty = certainty
+        self.leadDays = leadDays ?? kind.defaultLeadDays
+        self.remind = remind
+    }
+
+    /// Tag der Erinnerung (9 Uhr), nie vor heute geplant (der Planer überspringt Vergangenes).
+    func reminderDate(calendar: Calendar = .current) -> Date {
+        let day = calendar.date(byAdding: .day, value: -leadDays, to: calendar.startOfDay(for: date)) ?? date
+        return calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
+    }
+}
+
+/// Ein abgelegtes Papier. Die PDF liegt als eigene Datei neben dem Verzeichnis (`DocStore`).
+struct Doc: Codable, Identifiable, Hashable, Sendable {
+    var id: UUID
+    var title: String
+    var kind: DocKind
+    var folder: Folder
+    /// Person im Haushalt; `nil` = ganzer Haushalt.
+    var personID: UUID?
+    var created: Date
+    var pageCount: Int
+    /// Erkannter Text je Seite (auf dem Gerät erkannt).
+    var pageTexts: [String]
+    var deadline: Deadline?
+    /// Laufende Nummer in der Mappe (für das Aktenzeichen).
+    var serial: Int
+
+    init(id: UUID = UUID(), title: String, kind: DocKind, folder: Folder, personID: UUID? = nil, created: Date = .now,
+         pageCount: Int, pageTexts: [String], deadline: Deadline? = nil, serial: Int = 0) {
+        self.id = id
+        self.title = title
+        self.kind = kind
+        self.folder = folder
+        self.personID = personID
+        self.created = created
+        self.pageCount = pageCount
+        self.pageTexts = pageTexts
+        self.deadline = deadline
+        self.serial = serial
+    }
+
+    var fileName: String { id.uuidString + ".pdf" }
+
+    var fullText: String { pageTexts.joined(separator: "\n") }
+
+    /// Aktenzeichen, z. B. „03-07“ (Mappe 03, Papier 7).
+    var reference: String { folder.number + "-" + String(format: "%02d", serial) }
+
+    /// Braucht dieses Papier eine Frist, die nicht erkannt wurde? (Fristen-Bildschirm: „nicht erkannt – bitte eintragen“)
+    var missingDeadline: Bool {
+        guard deadline == nil else { return false }
+        switch kind {
+        case .idCard, .passport, .lease, .liability, .contents, .carInsurance, .registration, .warrantyCard, .utility:
+            return true
+        default:
+            return false
+        }
+    }
+}
+
+/// Eine Person im Haushalt (Haushaltsblatt).
+struct Person: Codable, Identifiable, Hashable, Sendable {
+    var id: UUID
+    var name: String
+
+    init(id: UUID = UUID(), name: String) {
+        self.id = id
+        self.name = name
+    }
+}
+
+/// Alles, was im Verzeichnis gespeichert wird (eine JSON-Datei, nur auf dem Gerät).
+struct ArchiveIndex: Codable, Sendable {
+    var version: Int = 1
+    var household: String = ""
+    var people: [Person] = []
+    var docs: [Doc] = []
+    /// Erwartete Papiere, die der Nutzer als „brauche ich nicht“ markiert hat (Vollständigkeits-Check).
+    var dismissedKinds: [DocKind] = []
+    /// Notfall-Kontakte (freier Text, eine Zeile je Kontakt) für das Kontaktblatt der Notfallmappe.
+    var contacts: [String] = []
+}
