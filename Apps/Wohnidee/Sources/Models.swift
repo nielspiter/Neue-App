@@ -1,0 +1,178 @@
+import Foundation
+import SwiftData
+import SwiftUI
+
+/// Ergebnis der KI (Proxy-Rezept `interior`, `proxy/src/recipes/interior.ts`).
+struct InteriorProposal: Codable, Equatable {
+    struct Room: Codable, Equatable {
+        var kind: String
+        var size: String
+        var light: String
+        var summary: String
+    }
+
+    struct Swatch: Codable, Equatable, Hashable {
+        var name: String
+        var hex: String
+        var use: String
+        var color: Color { Color(hexString: hex) }
+    }
+
+    struct Change: Codable, Equatable, Hashable {
+        var title: String
+        var kind: String
+        var detail: String
+        var diy: Bool
+        var priceMin: Int
+        var priceMax: Int
+        var minutes: Int
+        enum CodingKeys: String, CodingKey {
+            case title, kind, detail, diy, minutes
+            case priceMin = "price_min", priceMax = "price_max"
+        }
+        var priceText: String {
+            if priceMax <= 0 { return T("price.free") }
+            return priceMin == priceMax ? priceMax.euro : "\(priceMin.euro) – \(priceMax.euro)"
+        }
+        var symbol: String {
+            switch kind {
+            case "paint": return "paintbrush.fill"
+            case "textile": return "curtains.closed"
+            case "furniture": return "sofa.fill"
+            case "light": return "lamp.floor.fill"
+            case "plants", "outdoor": return "leaf.fill"
+            case "floor": return "square.grid.3x3.fill"
+            case "layout": return "arrow.up.and.down.and.arrow.left.and.right"
+            default: return "sparkles"
+            }
+        }
+    }
+
+    var isSpace: Bool
+    var photoProblem: String
+    var room: Room
+    var keeps: [String]
+    var styleTitle: String
+    var idea: String
+    var palette: [Swatch]
+    var changes: [Change]
+    var avoid: String
+    var renterNote: String
+
+    enum CodingKeys: String, CodingKey {
+        case room, keeps, idea, palette, changes, avoid
+        case isSpace = "is_space", photoProblem = "photo_problem", styleTitle = "style_title", renterNote = "renter_note"
+    }
+
+    var isUsable: Bool { isSpace && !changes.isEmpty }
+    var totalMin: Int { changes.reduce(0) { $0 + max(0, $1.priceMin) } }
+    var totalMax: Int { changes.reduce(0) { $0 + max(0, $1.priceMax) } }
+    var totalText: String { totalMax <= 0 ? T("price.free") : "\(totalMin.euro) – \(totalMax.euro)" }
+}
+
+/// Werkzeuge auf der Startseite (Kennungen wie im Proxy-Rezept).
+enum Tool: String, CaseIterable, Identifiable {
+    case room, exterior, garden, color, swap
+    var id: String { rawValue }
+    var title: String { T("tool.\(rawValue)") }
+    var detail: String { T("tool.\(rawValue).d") }
+    var symbol: String {
+        switch self {
+        case .room: return "sofa.fill"
+        case .exterior: return "house.fill"
+        case .garden: return "leaf.fill"
+        case .color: return "paintpalette.fill"
+        case .swap: return "arrow.left.arrow.right"
+        }
+    }
+}
+
+/// Die 16 Stile. Eigene Namen und eigene Muster-Farben (keine Bilder anderer Apps).
+enum Style: String, CaseIterable, Identifiable {
+    case scandinavian, japandi, industrial, country, modern, boho, midcentury, minimal
+    case classic, mediterranean, artdeco, natural, coastal, cozy, colorful, loft
+    var id: String { rawValue }
+    var title: String { T("style.\(rawValue)") }
+    /// Zwei Farben für die gezeichnete Musterkachel.
+    var swatch: (Color, Color) {
+        switch self {
+        case .scandinavian: return (Color(hex: 0xEDE7DE), Color(hex: 0xC7B299))
+        case .japandi: return (Color(hex: 0xD9CFC2), Color(hex: 0x6B5B4B))
+        case .industrial: return (Color(hex: 0x9A9A98), Color(hex: 0x3D3D3D))
+        case .country: return (Color(hex: 0xEFE3CF), Color(hex: 0x8C6B45))
+        case .modern: return (Color(hex: 0xF2F2F2), Color(hex: 0x222222))
+        case .boho: return (Color(hex: 0xE8CDB0), Color(hex: 0xB5583A))
+        case .midcentury: return (Color(hex: 0xE2B36B), Color(hex: 0x5A7D6A))
+        case .minimal: return (Color(hex: 0xFAFAFA), Color(hex: 0xCFCFCF))
+        case .classic: return (Color(hex: 0xE9E1D3), Color(hex: 0x7A5C3E))
+        case .mediterranean: return (Color(hex: 0xF4E6C8), Color(hex: 0x2F6F8F))
+        case .artdeco: return (Color(hex: 0x1F3B3B), Color(hex: 0xC9A24A))
+        case .natural: return (Color(hex: 0xDFE6D5), Color(hex: 0x6F8C5A))
+        case .coastal: return (Color(hex: 0xEAF1F4), Color(hex: 0x4D7EA8))
+        case .cozy: return (Color(hex: 0xEADBC8), Color(hex: 0x9C5B3B))
+        case .colorful: return (Color(hex: 0xF6C945), Color(hex: 0xD3456E))
+        case .loft: return (Color(hex: 0xB9A693), Color(hex: 0x4A3F38))
+        }
+    }
+}
+
+/// Budget-Stufen (Soll V3). 0 = frei.
+enum Budget: Int, CaseIterable, Identifiable {
+    case small = 100, medium = 500, large = 2000, open = 0
+    var id: Int { rawValue }
+    var title: String { self == .open ? T("budget.open") : rawValue.euro }
+}
+
+/// Ein Raum mit Foto, Vorschlag und Fahrplan. Alles nur auf diesem iPhone.
+@Model
+final class SavedRoom {
+    var id: UUID = UUID()
+    var createdAt: Date = Date()
+    var name: String = ""
+    var toolRaw: String = "room"
+    var styleRaw: String = ""
+    var budget: Int = 0
+    @Attribute(.externalStorage) var photo: Data?
+    @Attribute(.externalStorage) var afterPhoto: Data?
+    var proposalData: Data?
+    /// Erledigte Schritte des Fahrplans (Indizes in `proposal.changes`), z. B. "0,2".
+    var doneRaw: String = ""
+    var finishedAt: Date?
+
+    init(name: String, tool: Tool, style: Style?, budget: Int, photo: Data?, proposal: InteriorProposal) {
+        self.name = name
+        self.toolRaw = tool.rawValue
+        self.styleRaw = style?.rawValue ?? ""
+        self.budget = budget
+        self.photo = photo
+        self.proposalData = try? JSONEncoder().encode(proposal)
+    }
+
+    var proposal: InteriorProposal? { proposalData.flatMap { try? JSONDecoder().decode(InteriorProposal.self, from: $0) } }
+    var tool: Tool { Tool(rawValue: toolRaw) ?? .room }
+    var style: Style? { Style(rawValue: styleRaw) }
+
+    var done: Set<Int> {
+        get { Set(doneRaw.split(separator: ",").compactMap { Int($0) }) }
+        set { doneRaw = newValue.sorted().map(String.init).joined(separator: ",") }
+    }
+
+    /// Schritte des Fahrplans: Umsetzungsliste plus Nachher-Foto am Ende.
+    var stepCount: Int { (proposal?.changes.count ?? 0) + 1 }
+    var doneCount: Int { done.count + (afterPhoto == nil ? 0 : 1) }
+    var progress: Double { stepCount == 0 ? 0 : Double(doneCount) / Double(stepCount) }
+    var nextIndex: Int? { proposal.flatMap { p in p.changes.indices.first { !done.contains($0) } } }
+    var isFinished: Bool { afterPhoto != nil && nextIndex == nil }
+}
+
+extension Color {
+    /// "#A1B2C3" → Farbe; Unlesbares wird Grau.
+    init(hexString: String) {
+        let cleaned = hexString.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "#", with: "")
+        if cleaned.count == 6, let value = UInt32(cleaned, radix: 16) {
+            self.init(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
+        } else {
+            self = .gray
+        }
+    }
+}

@@ -1,0 +1,10 @@
+{"is_space":true,"photo_problem":"none","room":{"kind":"living","size":"medium","light":"bright","summary":"Helles Wohnzimmer mit zwei Fenstern links und grauem Sofa."},
+"keeps":["2 Fenster an der linken Wand","Tür rechts","Heizkörper unter dem Fenster"],
+"style_title":"Japandi, ruhig und warm","idea":"Weniger Teile, helles Holz und Salbei als ruhige Wandfarbe; das Sofa bleibt und bekommt Leinen-Kissen.",
+"palette":[{"name":"Reisweiß","hex":"#EDE7DC","use":"Decke, Rahmen"},{"name":"Eiche hell","hex":"#C9A77C","use":"Tisch, Regal"},{"name":"Salbei","hex":"#9DAA8F","use":"Wand hinter dem Sofa"},{"name":"Tinte","hex":"#2F3A40","use":"Lampe, Bilderrahmen"},{"name":"Ton","hex":"#B5583A","use":"Kissen, Vase"}],
+"changes":[{"title":"Wand hinter dem Sofa in Salbei","kind":"paint","detail":"Kanten abkleben, zweimal rollen, matte Farbe.","diy":true,"price_min":60,"price_max":90,"minutes":180},
+{"title":"Leichte Leinenvorhänge bis zum Boden","kind":"textile","detail":"Stange 15 cm über dem Fenster, Vorhänge hell und ungemustert.","diy":true,"price_min":40,"price_max":80,"minutes":45},
+{"title":"Flacher Couchtisch aus heller Eiche","kind":"furniture","detail":"Rund oder oval, höchstens 40 cm hoch, ersetzt den Glastisch.","diy":false,"price_min":150,"price_max":300,"minutes":20},
+{"title":"Zwei warme Stehleuchten","kind":"light","detail":"Eine neben dem Sofa, eine in der dunklen Ecke rechts; 2700 Kelvin.","diy":true,"price_min":80,"price_max":160,"minutes":20},
+{"title":"Weniger Deko auf dem Regal","kind":"decor","detail":"Drei Gruppen aus Keramik, Büchern und einer Pflanze, Rest verstauen.","diy":true,"price_min":0,"price_max":0,"minutes":30}],
+"avoid":"Dunkle Möbel an der Fensterwand würden den Raum kleiner wirken lassen.","renter_note":"Salbei ist leicht überstreichbar; vor dem Auszug wieder weiß streichen, falls der Vertrag es verlangt."}
