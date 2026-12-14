@@ -1,6 +1,6 @@
 # Übergabe Lichtprobe (Foto-/Video-Bearbeitung, Projekt-id fotobearbeitung)
 
-Stand 14.12.2026 ca. 20:45 Wien · Konto 2 · Chat „1 App-Programmierung › Foto-/Video-Bearbeitung“ · Zweig `claude/fotobearbeitung-leitbild` (von hebc7k).
+Stand 14.12.2026 ca. 17:15 Wien · Konto 2 · Chat „1 App-Programmierung › Foto-/Video-Bearbeitung“ · Zweig `claude/fotobearbeitung-leitbild` (von hebc7k).
 
 ## Erledigt
 - Leitbild CapCut (LEITBILD.md), Soll mit Nische und „Kein KI-Look“ (SOLL.md), APP.md.
