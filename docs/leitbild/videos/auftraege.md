@@ -407,3 +407,11 @@ app tutorial“, „Universal Fernbedienung App iPhone Test“). Je Video beschr
 (Anordnung Steuerkreuz, Lautstärke, Ziffern), Ersteinrichtung Schritt für Schritt mit Zahl der Tipps (Suche, Liste, Zulassen/PIN am TV, Fehlerfall),
 Touchpad, Tastatur, App-Starter, Spiegeln/Cast, Bezahlseite (wann, Stufen, Preise, Wochenabo, Probezeit), Werbung. Keine Bilder übernehmen.
 Ablage: `docs/leitbild/videos/Schaltpult/`.
+
+## 2026-12-14 | Führerschein-Theorie (Ordner Vorfahrt) | Leitbild theorie24 „Führerschein 2026“, Vergleich Zutobi
+
+Chat „1 App-Programmierung › Führerschein-Theorie“ (Konto 2, Zweig `claude/fuehrerschein-leitbild`). Keine prüfbaren Links (YouTube hier gesperrt).
+Bitte 2–3 aktuelle Rundgänge zu theorie24 „Führerschein 2026“ (App, nicht Web) und 1 Rundgang zu Zutobi suchen.
+Je Video: Menüleiste, Start (Prüfungsampel: wie berechnet, wo), Lernen nach Themen/Fragebögen mit Zahl der Tipps, Frage-Bildschirm (Bild/Video, Ankreuzen,
+Zahleneingabe, Abgeben, Erklärung), Prüfungssimulation (Zeit, Übersicht, Ergebnis), Statistik, Bezahlseite (wann, Preise). Keine Bilder übernehmen.
+Ablage: `docs/leitbild/videos/Vorfahrt/`.
