@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalorama Entwürfe</title>
+<style>
+/* ---------- Seitenrahmen (eigene, neutrale Farben) ---------- */
+:root{
+  --p-bg:#F6F6F3; --p-card:#FFFFFF; --p-text:#1C1C1E; --p-muted:#62626A; --p-line:#E2E2DC;
+  --p-rec:#F5C842; --p-rec-text:#3A2C00; --p-lead:#E6E6EA; --p-lead-text:#33333A;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--p-bg);color:var(--p-text);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}
+h2{font-size:22px;margin:40px 0 4px}
+.lead{color:var(--p-muted);max-width:760px;margin:0 0 6px}
+.note{background:var(--p-card);border:1px solid var(--p-line);border-radius:12px;padding:12px 14px;max-width:820px;margin:14px 0}
+.note b{font-weight:650}
+.badge{display:inline-block;font-size:12px;font-weight:650;border-radius:999px;padding:3px 10px;line-height:1.4;white-space:nowrap}
+.badge.rec{background:var(--p-rec);color:var(--p-rec-text)}
+.badge.lead{background:var(--p-lead);color:var(--p-lead-text);border:1px dashed #9A9AA2}
+.sec-intro{color:var(--p-muted);margin:0 0 12px;max-width:820px}
+
+/* Grunddesign-Karten */
+.designs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.dcard{background:var(--p-card);border:2px solid var(--p-line);border-radius:14px;padding:12px;cursor:pointer;text-align:left;
+  font:inherit;color:inherit;display:flex;flex-direction:column;gap:8px;width:100%}
+.dcard:hover{border-color:#B8B8B0}
+.dcard.sel{border-color:var(--p-text);box-shadow:0 0 0 2px var(--p-text) inset}
+.dcard .dn{font-weight:700;font-size:16px}
+.dcard .why{font-size:13.5px;color:var(--p-muted)}
+.dcard .meta{font-size:12px;color:var(--p-muted)}
+.dcard .selmark{font-size:12px;font-weight:650}
+.prev{background:var(--bg);color:var(--text);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;font-family:var(--font);border:1px solid rgba(0,0,0,.06)}
+.sw{display:flex;gap:4px}.sw i{flex:1;height:16px;border-radius:4px;display:block;border:1px solid rgba(0,0,0,.08)}
+.prev .aa{font-family:var(--font-head);font-weight:var(--head-w);font-size:20px}
+.prev .pb{background:var(--accent);color:var(--on-accent);border-radius:var(--btn-radius);padding:6px 10px;font-size:12px;font-weight:600;text-align:center}
+.prev .pc{background:var(--surface);border-radius:var(--radius);padding:6px 8px;font-size:11px;display:flex;align-items:center;gap:6px;border:var(--border)}
+
+/* Varianten-Reihen */
+.row5{display:flex;gap:16px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;max-width:100%}
+.vcol{flex:none;width:306px;display:flex;flex-direction:column;gap:8px;scroll-snap-align:start}
+.vhead{min-height:128px;display:flex;flex-direction:column;gap:5px}
+.vname{font-weight:700;font-size:15px}
+.vdiff{font-size:13px;color:var(--p-muted);line-height:1.4}
+.vrec{font-size:13px;line-height:1.4;background:#FFF6D6;border-radius:8px;padding:5px 8px}
+.vcol .phone{margin-top:auto}
+.vcol.isrec .phone{box-shadow:0 0 0 3px var(--p-rec),0 8px 24px rgba(0,0,0,.14)}
+.vcol.islead .phone{opacity:.97}
+.vcol.islead .phone::after{content:"Nur Vergleich · wird nicht gebaut";position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  background:#4A4A52;color:#fff;font:600 11px/1 -apple-system,Segoe UI,Roboto,sans-serif;padding:6px 10px;border-radius:999px;pointer-events:none;z-index:5}
+
+/* ---------- Grunddesigns: Farbwelten als Variablen ---------- */
+.t-kobalt{--bg:#F2F5FA;--surface:#FFFFFF;--surface2:#E6ECF7;--text:#0C1A3D;--muted:#5C6884;--line:#DCE2EE;
+  --accent:#1D4ED8;--accent2:#FF7A45;--on-accent:#FFFFFF;--band:rgba(29,78,216,.14);--band-line:#1D4ED8;--lo:#9DB0D9;
+  --radius:16px;--btn-radius:14px;--head-w:700;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-head:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-num:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+  --icon-fill:none;--icon-sw:1.9;--cap:round;
+  --shadow:0 1px 2px rgba(12,26,61,.05),0 4px 14px rgba(12,26,61,.06);--border:1px solid #E1E7F2}
+.t-nacht{--bg:#0D121D;--surface:#172033;--surface2:#232E47;--text:#EEF3FF;--muted:#8E9BB8;--line:#2A3552;
+  --accent:#4CC9FF;--accent2:#B48CFF;--on-accent:#04202E;--band:rgba(76,201,255,.2);--band-line:#4CC9FF;--lo:#4A5878;
+  --radius:22px;--btn-radius:999px;--head-w:700;
+  --font:ui-rounded,"SF Pro Rounded","Nunito","Arial Rounded MT Bold",system-ui,sans-serif;
+  --font-head:ui-rounded,"SF Pro Rounded","Nunito","Arial Rounded MT Bold",system-ui,sans-serif;
+  --font-num:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;
+  --icon-fill:currentColor;--icon-fo:.22;--icon-sw:1.8;--cap:round;
+  --shadow:none;--border:1px solid #26314C}
+.t-zitrus{--bg:#FFF8E6;--surface:#FFFFFF;--surface2:#FFEDBF;--text:#2A1B00;--muted:#7A6943;--line:#F2E2B4;
+  --accent:#FF5A1F;--accent2:#7B3FF2;--on-accent:#FFFFFF;--band:rgba(255,90,31,.16);--band-line:#FF5A1F;--lo:#E8C98A;
+  --radius:26px;--btn-radius:999px;--head-w:800;
+  --font:"Avenir Next",Avenir,"Century Gothic","Trebuchet MS",system-ui,sans-serif;
+  --font-head:"Avenir Next",Avenir,"Futura","Century Gothic","Trebuchet MS",sans-serif;
+  --font-num:"Avenir Next",Avenir,"Century Gothic",sans-serif;
+  --icon-fill:currentColor;--icon-fo:.3;--icon-sw:2.3;--cap:round;
+  --shadow:0 3px 0 #F2D98C;--border:2px solid #F7E3A8}
+.t-beere{--bg:#FFF3F6;--surface:#FFFFFF;--surface2:#FFE1EA;--text:#3A0E1E;--muted:#8B5A6A;--line:#F5D5DF;
+  --accent:#C2185B;--accent2:#14A39A;--on-accent:#FFFFFF;--band:rgba(20,163,154,.17);--band-line:#14A39A;--lo:#E7B2C4;
+  --radius:12px;--btn-radius:10px;--head-w:600;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-head:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --font-num:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --icon-fill:none;--icon-sw:1.4;--cap:round;
+  --shadow:0 2px 10px rgba(58,14,30,.07);--border:1px solid #F7DCE5}
+.t-violett{--bg:#F4F1FF;--surface:#FFFFFF;--surface2:#E7E0FF;--text:#1B1040;--muted:#625A86;--line:#DDD5FA;
+  --accent:#6A35E8;--accent2:#A8D400;--on-accent:#FFFFFF;--band:rgba(168,212,0,.28);--band-line:#7FA300;--lo:#C3B4F5;
+  --radius:6px;--btn-radius:4px;--head-w:700;
+  --font:"DIN Alternate","Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  --font-head:"DIN Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",sans-serif;
+  --font-num:"DIN Alternate","Bahnschrift","Roboto Condensed",ui-monospace,monospace;
+  --icon-fill:none;--icon-sw:2.2;--cap:square;
+  --shadow:none;--border:1.5px solid #D6CCF7}
+
+/* ---------- Telefon-Attrappen ---------- */
+.phone{position:relative;width:300px;height:620px;flex:none;border-radius:42px;background:#18181B;padding:9px}
+.scr{background:var(--bg);color:var(--text);font-family:var(--font);height:100%;border-radius:34px;overflow:hidden;
+  display:flex;flex-direction:column;position:relative;font-size:12.5px;line-height:1.35}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:10px 22px 4px;font-size:11.5px;font-weight:600;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+.sb .isl{width:78px;height:20px;background:#000;border-radius:12px}
+.bd{flex:1;overflow:hidden;padding:4px 13px 10px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.card{background:var(--surface);border-radius:var(--radius);padding:10px 11px;box-shadow:var(--shadow);border:var(--border)}
+.h1{font-family:var(--font-head);font-weight:var(--head-w);font-size:21px;line-height:1.15}
+.h2{font-family:var(--font-head);font-weight:var(--head-w);font-size:15px}
+.h3{font-weight:650;font-size:12.5px}
+.mut{color:var(--muted)}.s{font-size:10.5px}.xs{font-size:9.5px}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.big{font-family:var(--font-num);font-weight:700;font-size:30px;line-height:1}
+.acc{color:var(--accent)}.acc2{color:var(--accent2)}
+.row{display:flex;align-items:center;gap:7px}.col{display:flex;flex-direction:column;gap:6px}
+.sp{flex:1;min-width:0}.c{text-align:center}.r{text-align:right}
+.btn{background:var(--accent);color:var(--on-accent);border-radius:var(--btn-radius);padding:9px 10px;text-align:center;font-weight:650;font-size:12.5px}
+.btn2{background:var(--surface2);color:var(--text);border-radius:var(--btn-radius);padding:7px 10px;text-align:center;font-weight:600;font-size:12px}
+.chip{background:var(--surface2);border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--accent);color:var(--on-accent)}
+.seg{display:flex;background:var(--surface2);border-radius:var(--btn-radius);padding:3px;gap:2px}
+.seg>div{flex:1;text-align:center;padding:5px 2px;border-radius:calc(var(--btn-radius) - 2px);font-size:11px;font-weight:600;color:var(--muted)}
+.seg>div.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.tabs{display:flex;gap:14px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600}
+.tabs>div{padding:4px 0 6px;color:var(--muted)}.tabs>div.on{color:var(--accent);box-shadow:inset 0 -2.5px 0 var(--accent)}
+.search{display:flex;align-items:center;gap:7px;background:var(--surface);border:var(--border);border-radius:var(--btn-radius);padding:8px 10px;color:var(--muted);font-size:12px}
+.ic{fill:var(--icon-fill);fill-opacity:var(--icon-fo,1);stroke:currentColor;stroke-width:var(--icon-sw);stroke-linecap:var(--cap);stroke-linejoin:round;flex:none;vertical-align:middle}
+.pl{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;flex:none}
+.li{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.grp{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:2px 2px -2px}
+.ico-box{width:28px;height:28px;border-radius:calc(var(--radius) / 2);background:var(--surface2);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.d-in{background:var(--accent)}.d-lo{background:var(--lo)}.d-hi{background:var(--accent2)}.d-no{background:var(--line)}
+
+/* Essen (gezeichnet, keine Bilder) */
+.food{width:40px;height:40px;border-radius:calc(var(--radius) * .6);flex:none;position:relative;overflow:hidden}
+.f1{background:radial-gradient(circle at 35% 40%,#F4C35A 0 18%,transparent 19%),radial-gradient(circle at 62% 58%,#7DB75B 0 16%,transparent 17%),radial-gradient(circle at 60% 32%,#C6583A 0 14%,transparent 15%),radial-gradient(circle,#FAFAF7 0 62%,#D9D6CE 63% 68%,#8B7D6B 69%)}
+.f2{background:radial-gradient(circle at 40% 45%,#E9D7A8 0 22%,transparent 23%),radial-gradient(circle at 63% 55%,#B5483A 0 15%,transparent 16%),radial-gradient(circle at 45% 70%,#5E9B48 0 10%,transparent 11%),radial-gradient(circle,#FFFFFF 0 62%,#D3D0C8 63% 68%,#5E6B7A 69%)}
+.f3{background:radial-gradient(circle at 50% 50%,#F6E7C1 0 26%,transparent 27%),radial-gradient(circle at 38% 38%,#7A4A2A 0 9%,transparent 10%),radial-gradient(circle at 62% 62%,#D94F70 0 9%,transparent 10%),radial-gradient(circle,#FDFDFB 0 62%,#DCD8CF 63% 68%,#B08A62 69%)}
+.f4{background:radial-gradient(circle at 45% 45%,#D9A441 0 30%,transparent 31%),radial-gradient(circle at 60% 60%,#3F7D3A 0 10%,transparent 11%),radial-gradient(circle,#F9F9F6 0 62%,#D6D2C9 63% 68%,#6D7F72 69%)}
+
+/* Ringe, Bänder, Balken */
+.ring{position:relative;flex:none}.ring svg{display:block}
+.ring .ri{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.bb{position:relative;height:14px;background:var(--surface2);border-radius:999px;overflow:visible}
+.bbz{position:absolute;top:-4px;bottom:-4px;background:var(--band);border:1.5px dashed var(--band-line);border-radius:6px}
+.bbf{position:absolute;left:0;top:3px;bottom:3px;background:var(--accent);border-radius:999px;opacity:.9}
+.bbm{position:absolute;top:-6px;width:3px;height:26px;margin-left:-1.5px;background:var(--text);border-radius:2px}
+.bars{position:relative;display:flex;align-items:flex-end;gap:6px;padding:0 2px;margin-bottom:14px}
+.bars .bz{position:absolute;left:0;right:0;background:var(--band);border-top:1.5px dashed var(--band-line);border-bottom:1.5px dashed var(--band-line)}
+.bar{flex:1;position:relative;border-radius:calc(var(--btn-radius) / 3) calc(var(--btn-radius) / 3) 2px 2px;min-width:0;z-index:1}
+.bar.in{background:var(--accent)}.bar.lo{background:var(--lo)}.bar.hi{background:var(--accent2)}
+.bar i{position:absolute;bottom:-14px;left:0;right:0;text-align:center;font-style:normal;font-size:9px;color:var(--muted)}
+.prog{height:6px;border-radius:999px;background:var(--surface2);overflow:hidden}.prog>i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.strip{position:relative;height:10px;border-radius:999px;background:var(--surface2)}
+.strip .z{position:absolute;top:0;bottom:0;background:var(--band);border-left:1.5px dashed var(--band-line);border-right:1.5px dashed var(--band-line)}
+.strip .m{position:absolute;top:-3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+
+/* Wochen, Monate */
+.wk{display:flex;justify-content:space-between}
+.wd{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--muted);width:32px}
+.wd b{font-family:var(--font-num);font-size:12px;color:var(--text);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600}
+.wd.dash b{border:1.5px dashed var(--muted)}.wd.full b{border:1.5px solid var(--text)}
+.wd.today b{background:var(--accent);color:var(--on-accent)}
+.wd.k b{border-radius:calc(var(--radius) / 2)}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:10.5px}
+.mg .h{color:var(--muted);font-size:9.5px;font-weight:600}
+.mg .d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:calc(var(--radius) / 2.5);font-family:var(--font-num)}
+.mg .d.in{background:var(--accent);color:var(--on-accent)}.mg .d.lo{background:var(--lo);color:var(--text)}.mg .d.hi{background:var(--accent2);color:#fff}
+.mg .d.t{box-shadow:inset 0 0 0 2px var(--text);font-weight:700}
+.yg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ym .n{font-size:10px;font-weight:650;margin-bottom:3px}
+.ym .g{display:grid;grid-template-columns:repeat(7,1fr);gap:1.5px}
+.ym .g i{aspect-ratio:1;border-radius:1.5px;background:var(--line);display:block}
+.ym .g i.in{background:var(--accent)}.ym .g i.lo{background:var(--lo)}.ym .g i.hi{background:var(--accent2)}.ym .g i.e{background:transparent}
+
+/* Menüleisten */
+.tb{display:flex;justify-content:space-around;align-items:flex-start;background:var(--surface);border-top:1px solid var(--line);padding:7px 6px 18px;position:relative;flex:none}
+.tbi{display:flex;flex-direction:column;align-items:center;font-size:9.5px;color:var(--muted);gap:2px;width:54px;font-weight:600}
+.tbi.on{color:var(--accent)}
+.raise{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;margin-top:-28px;box-shadow:0 6px 16px rgba(0,0,0,.22),0 0 0 5px var(--bg)}
+.fab{position:absolute;right:16px;bottom:74px;width:52px;height:52px;border-radius:50%;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:3}
+.pill{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:4px;background:var(--surface);border:var(--border);border-radius:999px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.16);z-index:3}
+.pill>div{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.pill>div.on{background:var(--surface2);color:var(--accent)}
+.ghost{background:var(--surface);border-radius:var(--radius);opacity:.55;border:var(--border)}
+.hint{font-size:10px;color:var(--muted);background:var(--surface2);border-radius:8px;padding:5px 8px}
+.step{display:flex;gap:6px;align-items:center;font-size:10.5px;font-weight:600}
+.step .n{width:20px;height:20px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:10px}
+.step .n.on{background:var(--accent);color:var(--on-accent)}
+.bubble{background:var(--surface);border:var(--border);border-radius:var(--radius);border-bottom-left-radius:4px;padding:8px 10px;max-width:88%}
+.bubble.me{align-self:flex-end;background:var(--accent);color:var(--on-accent);border:0;border-radius:var(--radius);border-bottom-right-radius:4px}
+.tile{background:var(--surface);border:var(--border);border-radius:var(--radius);padding:9px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tl{position:relative;padding-left:18px}.tl::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.tl .tp{position:absolute;left:0;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.tog{width:30px;height:18px;border-radius:999px;background:var(--accent);position:relative;flex:none}.tog::after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+.tog.off{background:var(--line)}.tog.off::after{right:auto;left:2px}
+.slider{position:relative;height:6px;border-radius:999px;background:var(--surface2);margin:8px 0}
+.slider>i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:999px}
+.slider>b{position:absolute;top:-6px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--surface);border:3px solid var(--accent)}
+.field{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:var(--border);border-radius:calc(var(--radius) * .7);padding:8px 10px}
+@media (max-width:520px){h1{font-size:24px}.vhead{min-height:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kalorama Entwürfe</h1>
+  <p class="lead">Auswahlseite für die Kalorien-App „Kalorama“ (intern GainPlate). Oben wählen Sie das Grunddesign, darunter sehen Sie jeden Bildschirm in fünf Ausführungen nebeneinander. Auf dem Handy wischen Sie in jeder Reihe nach links und rechts.</p>
+  <div class="note"><span class="badge lead">So macht es der Marktführer (Cal AI)</span> zeigt, wie Cal AI diesen Bildschirm aufbaut, nur nachgezeichnet zum Vergleich und wird nie gebaut; <span class="badge rec">Empfehlung</span> ist der Vorschlag, den wir bauen würden.</div>
+  <div class="note"><b>Wichtig:</b> Alle Empfehlungen auf dieser Seite entsprechen genau Ihrer Wahl vom 13.12.2026 (Startseite Platz 1, Kalender Platz 1 mit Woche, Monat, Jahr, Menüleiste Platz 1, Mahlzeiten als Mischung aus Platz 4 und 1, Fortschritt Platz 1 oben mit den fünf Messstreifen, Profil „Häufiges zuerst“, Ziel neu berechnen wie entworfen, Grunddesign „Kreide und Kobalt“). Sie sind in der Testversion 143 schon eingebaut. Die anderen Ausführungen stehen nur zum Vergleich da.</div>
+
+  <h2>Grunddesign wählen</h2>
+  <p class="sec-intro">Ein Tipp auf eine Karte färbt alle Bildschirme unten sofort um, auch die Nachzeichnung von Cal AI, damit der Vergleich fair bleibt. Ihre Wahl merkt sich diese Seite auf Ihrem Gerät. Keines der fünf sieht aus wie Cal AI (Cal AI ist schwarz-weiß mit schwarzen Knöpfen).</p>
+  <div class="designs" id="designs"></div>
+
+  <div id="screens" class="t-kobalt"></div>
+
+  <p class="sec-intro" style="margin-top:40px">Alle Zahlen sind Beispiele (Sollbereich 2.800 bis 3.300 kcal, Gewicht 68,4 kg, Ziel 72 kg). Die Nachzeichnungen von Cal AI beruhen auf unseren Tests vom 6.12.2026 und zeigen Aufbau und Reihenfolge, keine Texte oder Zeichen von Cal AI.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Symbole (gezeichnet) ---------- */
+var P={
+ home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+ chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',
+ gear:'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
+ user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+ cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+ cam:'M3.5 8h3.5l2-3h6l2 3h3.5v11.5h-17zM12 17a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4z',
+ plus:'M12 5v14M5 12h14',
+ search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5l-4.5-4.5',
+ book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11',
+ flame:'M12 21c3.9 0 7-2.8 7-6.8 0-4-3-6.2-4.4-10.2-2 2.6-2.8 4-2.8 5.8-1.2-.8-2-2-2.2-3.6C6.8 9 5 11.4 5 14.2 5 18.2 8.1 21 12 21z',
+ star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+ scale:'M5 4h14l1.5 16h-17zM9 10a3 3 0 0 1 6 0',
+ bell:'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+ left:'M15 6l-6 6 6 6', right:'M9 6l6 6-6 6', down:'M6 9l6 6 6-6',
+ check:'M5 12.5l4.5 4.5L19 7.5',
+ menu:'M4 7h16M4 12h16M4 17h16',
+ clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.5 2',
+ grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+ shield:'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z',
+ trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+ doc:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
+ globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18',
+ heart:'M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z',
+ bolt:'M13 3L5 14h6l-1 7 8-11h-6z',
+ help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.2v.1',
+ upload:'M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v5h16v-5',
+ sliders:'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
+ target:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
+ bars:'M5 20v-6M10 20V8M15 20v-9M20 20V4',
+ apple:'M12 7c-1.5-1.4-5.5-1.6-6.5 2.5-.9 3.8 1.5 9.5 4 9.5 1 0 1.5-.6 2.5-.6s1.5.6 2.5.6c2.5 0 4.9-5.7 4-9.5C17.5 5.4 13.5 5.6 12 7zM12 7c0-2 1-3.5 3-4'
+};
+function ic(n,s){s=s||18;return '<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[n]+'"/></svg>';}
+
+/* ---------- Bausteine ---------- */
+var LO=2800,HI=3300,MX=3800;
+function ring(p,sz,w,inner,col){
+  var r=(sz-w)/2,c=2*Math.PI*r,h=sz/2;
+  return '<div class="ring" style="width:'+sz+'px;height:'+sz+'px"><svg width="'+sz+'" height="'+sz+'"><circle cx="'+h+'" cy="'+h+'" r="'+r+'" style="fill:none;stroke:var(--surface2);stroke-width:'+w+'"/><circle cx="'+h+'" cy="'+h+'" r="'+r+'" style="fill:none;stroke:'+(col||'var(--accent)')+';stroke-width:'+w+';stroke-linecap:round" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 '+h+' '+h+')"/></svg><div class="ri">'+(inner||'')+'</div></div>';
+}
+function band(v){return '<div class="bb"><div class="bbz" style="left:'+(LO/MX*100)+'%;width:'+((HI-LO)/MX*100)+'%"></div><div class="bbf" style="width:'+(v/MX*100)+'%"></div><div class="bbm" style="left:'+(v/MX*100)+'%"></div></div>';}
+function bars(vals,h,labels){
+  labels=labels||['Mo','Di','Mi','Do','Fr','Sa','So'];
+  var s='<div class="bars" style="height:'+h+'px"><div class="bz" style="bottom:'+(LO/MX*100)+'%;height:'+((HI-LO)/MX*100)+'%"></div>';
+  vals.forEach(function(v,i){s+='<div class="bar '+(v<LO?'lo':v>HI?'hi':'in')+'" style="height:'+(v/MX*100)+'%"><i>'+(labels[i]||'')+'</i></div>';});
+  return s+'</div>';
+}
+function strip(zoneL,zoneW,m){return '<div class="strip">'+(zoneW?'<div class="z" style="left:'+zoneL+'%;width:'+zoneW+'%"></div>':'')+'<div class="m" style="left:'+m+'%"></div></div>';}
+function prog(p,col){return '<div class="prog"><i style="width:'+p+'%'+(col?';background:'+col:'')+'"></i></div>';}
+function food(n){return '<div class="food f'+n+'"></div>';}
+function meal(name,kcal,time,f,extra){return '<div class="li">'+food(f)+'<div class="sp"><div class="h3">'+name+'</div><div class="mut s">'+time+'</div></div>'+(extra!==undefined?extra:'<div class="num s r">ca. '+kcal+' kcal</div>')+'</div>';}
+function addRow(name,kcal,sub){return '<div class="li"><div class="sp"><div class="h3">'+name+'</div><div class="mut s">'+sub+'</div></div><div class="num s mut">ca. '+kcal+' kcal</div><div class="pl">'+ic('plus',14)+'</div></div>';}
+function sb(){return '<div class="sb"><span>9:41</span><span class="isl"></span><span>▮▮▮ 86%</span></div>';}
+function phone(body,tab,extra){return '<div class="phone"><div class="scr">'+sb()+'<div class="bd">'+body+'</div>'+(tab||'')+(extra||'')+'</div></div>';}
+function week(kind){
+  var d=[['Mo',7,'f'],['Di',8,'f'],['Mi',9,'f'],['Do',10,'f'],['Fr',11,'t'],['Sa',12,''],['So',13,'']],s='<div class="wk">';
+  d.forEach(function(x){var cl='wd'+(kind==='k'?' k':'')+(x[2]==='t'?' today':x[2]==='f'?(kind==='c'?' dash':' full'):'');
+    s+='<div class="'+cl+'">'+x[0]+'<b>'+x[1]+'</b>'+(kind==='k'&&x[2]==='f'?'<span class="dot '+(x[1]===9?'d-lo':'d-in')+'" style="width:5px;height:5px"></span>':'')+'</div>';});
+  return s+'</div>';
+}
+function month(compact){
+  var st={1:'in',2:'in',3:'lo',4:'in',5:'hi',6:'in',7:'in',8:'in',9:'lo',10:'in'},s='<div class="mg">';
+  ['Mo','Di','Mi','Do','Fr','Sa','So'].forEach(function(h){s+='<div class="h">'+h+'</div>';});
+  s+='<div></div>';
+  for(var i=1;i<=31;i++){s+='<div class="d '+(st[i]||'')+(i===11?' t':'')+'">'+i+'</div>';}
+  return s+'</div>';
+}
+function year(){
+  var names=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],s='<div class="yg">',seed=7;
+  function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
+  names.forEach(function(n,mi){
+    s+='<div class="ym"><div class="n">'+n+'</div><div class="g">';
+    for(var i=0;i<35;i++){var cls='';
+      if(i<(mi%7))cls='e';
+      else if(mi>=8&&!(mi===11&&i>12)){var r=rnd();cls=r<.62?'in':r<.82?'lo':'hi';}
+      s+='<i class="'+cls+'"></i>';}
+    s+='</div></div>';});
+  return s+'</div>';
+}
+/* Menüleisten */
+function tbCal(on){var it=[['home','Start'],['chart','Fortschritt'],['gear','Einstellungen']],s='<div class="tb" style="justify-content:flex-start;gap:6px;padding-left:16px">';
+  it.forEach(function(x,i){s+='<div class="tbi'+(i===on?' on':'')+'" style="'+(i===on?'color:var(--text)':'')+'">'+ic(x[0],22)+x[1]+'</div>';});
+  return s+'</div><div class="fab">'+ic('plus',26)+'</div>';}
+function tbK(on){var it=[['home','Heute'],['book','Mahlzeiten'],null,['chart','Fortschritt'],['user','Profil']],s='<div class="tb">';
+  it.forEach(function(x,i){if(!x){s+='<div class="tbi"><div class="raise">'+ic('cam',26)+'</div></div>';return;}
+    s+='<div class="tbi'+(i===on?' on':'')+'">'+ic(x[0],22)+x[1]+'</div>';});
+  return s+'</div>';}
+function back(t,right){return '<div class="row" style="margin-top:2px">'+ic('left',20)+'<div class="h2 sp c">'+t+'</div>'+(right||'<span style="width:20px"></span>')+'</div>';}
+function head(t,right){return '<div class="row" style="margin-top:2px"><div class="h1 sp">'+t+'</div>'+(right||'')+'</div>';}
+
+/* ---------- Grunddesigns ---------- */
+var DESIGNS=[
+ {id:'kobalt',name:'Kreide und Kobalt',rec:true,
+  why:'Kühles Kreideweiß mit kräftigem Kobaltblau bleibt bei Tageslicht in Küche und Restaurant gut lesbar und wirkt sachlich und vertrauenswürdig, so wie man es bei Zahlen über den eigenen Körper möchte.',
+  meta:'Schrift: Apple-Systemschrift · Ecken: mittel rund · Symbole: feine Linien'},
+ {id:'nacht',name:'Mitternacht und Eisblau',
+  why:'Dunkler Grund mit leuchtendem Eisblau blendet abends beim Essen nicht und spart Akku; die runde Schrift wirkt freundlich statt streng.',
+  meta:'Schrift: rund · Ecken: weich, Knöpfe als Kapsel · Symbole: halb gefüllt'},
+ {id:'zitrus',name:'Zitrus und Sonne',
+  why:'Helles Sonnengelb mit Orange spricht Menschen an, die zunehmen wollen und Motivation brauchen: Essen soll sich hier nach Freude anfühlen, nicht nach Verzicht.',
+  meta:'Schrift: geometrisch, fett · Ecken: sehr rund · Symbole: gefüllt, kräftig'},
+ {id:'beere',name:'Beere und Pfirsich',
+  why:'Kräftiges Beerenrot mit Türkis und einer Buchschrift für Überschriften wirkt wie ein persönliches Ernährungstagebuch und hebt sich deutlich von Technik-Apps ab.',
+  meta:'Schrift: Buchschrift für Überschriften · Ecken: leicht rund · Symbole: sehr fein'},
+ {id:'violett',name:'Violett und Limette',
+  why:'Lebhaftes Violett mit Limettengrün und schmaler Sportschrift passt zu Menschen, die neben dem Training Muskeln aufbauen und Zahlen wie auf einer Anzeigetafel sehen wollen.',
+  meta:'Schrift: schmal wie eine Anzeigetafel · Ecken: fast eckig · Symbole: kantig'}
+];
+
+/* ---------- Bildschirme ---------- */
+var SCREENS=[];
+
+/* Startseite */
+SCREENS.push({title:'Startseite (Heute)',intro:'Das sehen Ihre Nutzer jedes Mal, wenn sie die App öffnen.',v:[
+ {lead:true,name:'Nachzeichnung Cal AI',diff:'Woche oben als Kreise, große Karte mit Ring „übrig“, drei Karten für Eiweiß, Kohlenhydrate und Fett, darunter „zuletzt hochgeladen“; schwebender Plus-Knopf rechts unten.',
+  html:phone(
+   head('Kalorama','<span class="chip">'+ic('flame',12)+' 5</span>')+week('c')+
+   '<div class="card row" style="padding:14px"><div class="sp"><div class="big">1.100</div><div class="mut">kcal übrig</div></div>'+ring(.64,78,8,ic('flame',22),'var(--text)')+'</div>'+
+   '<div class="g3">'+[['64 g','Eiweiß übrig',.6],['160 g','Kohlenh. übrig',.45],['38 g','Fett übrig',.55]].map(function(m){return '<div class="card" style="padding:8px"><div class="num h3">'+m[0]+'</div><div class="mut xs">'+m[1]+'</div><div style="display:flex;justify-content:center;margin-top:6px">'+ring(m[2],40,5,'','var(--text)')+'</div></div>';}).join('')+'</div>'+
+   '<div class="h3">Zuletzt hochgeladen</div><div class="card" style="padding:2px 10px">'+meal('Nudeln mit Hähnchen',650,'13:05',2)+meal('Haferbrei mit Beeren',520,'8:10',3)+'</div>',
+   tbCal(0))},
+ {rec:true,name:'Woche, Sollbereich als Band, Nährwerte getrennt',diff:'Statt einer festen Zahl „übrig“ zeigt das Band den Sollbereich von 2.800 bis 3.300 kcal; Nährwerte stehen getrennt darunter, das Kalender-Symbol neben dem Namen öffnet Monat und Jahr.',
+  why:'Ihre Wahl vom 13.12. (Platz 1): Woche oben, Kalender-Symbol neben dem Namen, Sollbereich als Band, Nährwerte getrennt.',
+  html:phone(
+   '<div class="row" style="margin-top:2px"><div class="h1">Kalorama</div><span class="acc">'+ic('cal',20)+'</span><span class="sp"></span><span class="mut s">Fr, 11. Dez.</span></div>'+week('k')+
+   '<div class="card col" style="gap:9px"><div class="row"><div class="sp"><div class="mut s">Heute gegessen</div><div class="big" style="font-size:26px;white-space:nowrap">ca. 1.950 <span class="mut" style="font-size:12px">kcal</span></div></div><div class="r s"><div class="mut">Sollbereich</div><b class="num">2.800–3.300</b></div></div>'+band(1950)+
+   '<div class="s">Noch etwa <b class="num">850 bis 1.350 kcal</b> bis in deinen Sollbereich.</div></div>'+
+   '<div class="card col" style="gap:7px"><div class="h3">Nährwerte</div>'+
+   [['Eiweiß','96 von 150–180 g',58],['Kohlenhydrate','230 von 340–420 g',60],['Fett','62 von 85–110 g',62]].map(function(n){return '<div><div class="row s"><span class="sp">'+n[0]+'</span><span class="num mut">'+n[1]+'</span></div>'+prog(n[2])+'</div>';}).join('')+'</div>'+
+   '<div class="card" style="padding:2px 10px">'+meal('Nudeln mit Hähnchen',650,'Mittag · 13:05',2)+'</div>',
+   tbK(0))},
+ {name:'Tages-Zeitleiste',diff:'Kein Ring: Die Mahlzeiten stehen wie ein Tagesablauf untereinander, mit Uhrzeit und laufender Summe; oben nur eine schmale Zeile mit Stand und Sollbereich.',
+  html:phone(
+   head('Heute','<span class="mut">'+ic('cal',20)+'</span>')+
+   '<div class="card"><div class="row s"><b class="num">ca. 1.950 kcal</b><span class="sp"></span><span class="mut">Ziel 2.800–3.300</span></div><div style="margin-top:8px">'+band(1950)+'</div></div>'+
+   '<div class="tl col" style="gap:10px;margin-top:4px">'+
+   [['8:10','Haferbrei mit Beeren','520','520',3],['10:30','Banane und Nüsse','280','800',4],['13:05','Nudeln mit Hähnchen','650','1.450',2],['16:00','Quark mit Honig','500','1.950',1]].map(function(m,i){return '<div style="position:relative"><span class="tp" style="top:12px;left:-18px"></span><div class="card row" style="padding:8px">'+food(m[4])+'<div class="sp"><div class="mut xs">'+m[0]+'</div><div class="h3">'+m[1]+'</div></div><div class="r"><div class="num s">ca. '+m[2]+'</div><div class="mut xs">Summe '+m[3]+'</div></div></div></div>';}).join('')+
+   '<div style="position:relative"><span class="tp" style="top:10px;left:-18px;background:var(--surface2)"></span><div class="hint">Abendessen: noch etwa 850–1.350 kcal</div></div></div>',
+   tbK(0))},
+ {name:'Teller-Kacheln nach Tageszeit',diff:'Vier große Kacheln für Frühstück, Mittag, Abend und Zwischendurch; jede leere Kachel ist selbst der Foto-Knopf, die Tagessumme steht klein oben.',
+  html:phone(
+   head('Freitag','<span class="chip">ca. 1.950 / 2.800–3.300</span>')+
+   '<div class="g2" style="flex:1">'+[['Frühstück','ca. 520 kcal',3],['Mittag','ca. 650 kcal',2],['Abend',null],['Zwischendurch','ca. 780 kcal',4]].map(function(t){
+     return t[1]?'<div class="tile" style="justify-content:space-between"><div class="h3">'+t[0]+'</div><div style="display:flex;justify-content:center">'+food(t[2]).replace('class="food','style="width:76px;height:76px" class="food')+'</div><div class="num s">'+t[1]+'</div></div>'
+     :'<div class="tile" style="border-style:dashed;justify-content:space-between;background:var(--surface2)"><div class="h3">'+t[0]+'</div><div class="c acc">'+ic('cam',36)+'</div><div class="s mut c">Foto machen</div></div>';}).join('')+'</div>'+
+   '<div class="card"><div class="row s"><span class="sp">Eiweiß</span><b class="num">96 g</b><span class="mut">von 150–180 g</span></div></div>',
+   '<div class="tb">'+['home','book','chart','user'].map(function(n,i){return '<div class="tbi'+(i===0?' on':'')+'">'+ic(n,22)+['Heute','Essen','Verlauf','Ich'][i]+'</div>';}).join('')+'</div>')},
+ {name:'Eine große Anzeige, Daumen-Knopf',diff:'Ein halbrunder Zeiger zeigt nur, ob du im Sollbereich liegst; darunter ein breiter Foto-Knopf in Daumenhöhe, keine Menüleiste unten, Bereiche oben als Reiter.',
+  html:phone(
+   '<div class="seg"><div class="on">Heute</div><div>Woche</div><div>Verlauf</div></div>'+
+   '<div class="card c" style="padding:16px 10px"><svg viewBox="0 0 200 110" width="220" height="121" style="display:block;margin:0 auto"><path d="M15 100 A85 85 0 0 1 185 100" style="fill:none;stroke:var(--surface2);stroke-width:16;stroke-linecap:round"/><path d="M146.5 25.5 A85 85 0 0 1 176 70" style="fill:none;stroke:var(--band-line);stroke-width:16;opacity:.35"/><path d="M15 100 A85 85 0 0 1 93 15.3" style="fill:none;stroke:var(--accent);stroke-width:16;stroke-linecap:round"/></svg>'+
+   '<div class="big" style="margin-top:-36px">ca. 1.950</div><div class="mut s">kcal heute · Sollbereich 2.800–3.300</div></div>'+
+   '<div class="g3">'+[['Eiweiß','96 g'],['Kohlenh.','230 g'],['Fett','62 g']].map(function(x){return '<div class="tile c"><div class="mut xs">'+x[0]+'</div><b class="num">'+x[1]+'</b></div>';}).join('')+'</div>'+
+   '<div class="card s" style="padding:8px 10px">Zuletzt: Nudeln mit Hähnchen · ca. 650 kcal</div><div class="sp"></div>'+
+   '<div class="row"><div class="btn sp row" style="justify-content:center;padding:14px">'+ic('cam',22)+' Essen fotografieren</div><div class="btn2" style="padding:13px">'+ic('search',20)+'</div></div>',
+   '<div style="height:14px"></div>')}
+]});
+
+/* Kalender */
+SCREENS.push({title:'Kalender',intro:'Wie man zu einem anderen Tag springt und sieht, an welchen Tagen man im Sollbereich lag.',v:[
+ {lead:true,name:'Nachzeichnung Cal AI',diff:'Kein eigener Kalender: Oben auf der Startseite läuft ein Wochenstreifen, den man seitlich wischt; ein Tipp auf einen Tag zeigt dessen Werte.',
+  html:phone(
+   head('Kalorama','<span class="chip">'+ic('flame',12)+' 5</span>')+
+   '<div class="row mut s" style="justify-content:space-between">'+ic('left',14)+'<span>wischen für frühere Wochen</span>'+ic('right',14)+'</div>'+week('c')+
+   '<div class="card row" style="padding:14px"><div class="sp"><div class="mut s">Mittwoch, 9. Dez.</div><div class="big">2.410</div><div class="mut">kcal gegessen</div></div>'+ring(.79,70,8,'','var(--text)')+'</div>'+
+   '<div class="g3">'+['Eiweiß','Kohlenh.','Fett'].map(function(x,i){return '<div class="card c" style="padding:8px"><div class="num h3">'+['128 g','290 g','84 g'][i]+'</div><div class="mut xs">'+x+'</div></div>';}).join('')+'</div>'+
+   '<div class="ghost" style="height:90px"></div>',
+   tbCal(0))},
+ {rec:true,name:'Woche → Monat → Jahr über das Kalender-Symbol',diff:'Ein Tipp auf das Kalender-Symbol klappt die Woche zum Monat auf (Dreiecke wechseln den Monat), noch ein Tipp zeigt das Jahr; jeder Tag ist gefärbt: im Sollbereich, darunter oder darüber.',
+  why:'Ihre Wahl vom 13.12. (Platz 1 mit Zusatz): Woche, Monat, Jahr durch wiederholtes Tippen auf das Kalender-Symbol, der Rest der Seite rutscht nach unten.',
+  html:phone(
+   '<div class="row" style="margin-top:2px"><div class="h1">Kalorama</div><span class="acc" style="background:var(--surface2);border-radius:8px;padding:2px 3px">'+ic('cal',20)+'</span><span class="sp"></span></div>'+
+   '<div class="seg"><div>Woche</div><div class="on">Monat</div><div>Jahr</div></div>'+
+   '<div class="card"><div class="row" style="margin-bottom:6px"><span class="acc">'+ic('left',16)+'</span><div class="h3 sp c">Dezember 2026</div><span class="acc">'+ic('right',16)+'</span></div>'+month()+
+   '<div class="row xs mut" style="margin-top:8px;justify-content:center;gap:10px"><span class="row" style="gap:3px"><i class="dot d-in"></i>im Sollbereich</span><span class="row" style="gap:3px"><i class="dot d-lo"></i>darunter</span><span class="row" style="gap:3px"><i class="dot d-hi"></i>darüber</span></div></div>'+
+   '<div class="hint">Nochmal aufs Kalender-Symbol tippen: Jahr. Danach wieder Woche.</div>'+
+   '<div class="card" style="padding:8px 10px"><div class="row s"><span class="sp">Fr, 11. Dez. · ca. 1.950 kcal</span><span class="mut">↓ Rest der Seite</span></div></div>',
+   tbK(0))},
+ {name:'Tagesliste',diff:'Statt Kästchen eine Liste aller Tage, neueste oben, je Tag Kalorien, ein Farbpunkt und die Abweichung zum Sollbereich in kcal.',
+  html:phone(
+   back('Verlauf',ic('search',18))+
+   '<div class="row" style="gap:5px"><span class="chip on">Dezember</span><span class="chip">November</span><span class="chip">Oktober</span></div>'+
+   '<div class="card" style="padding:2px 10px">'+[['Fr 11.','ca. 1.950','heute','no'],['Do 10.','ca. 3.050','im Bereich','in'],['Mi 9.','ca. 2.410','390 darunter','lo'],['Di 8.','ca. 2.950','im Bereich','in'],['Mo 7.','ca. 3.120','im Bereich','in'],['So 6.','ca. 3.020','im Bereich','in'],['Sa 5.','ca. 3.560','260 darüber','hi'],['Fr 4.','ca. 2.880','im Bereich','in']].map(function(d){return '<div class="li"><i class="dot d-'+d[3]+'"></i><b class="num" style="width:44px">'+d[0]+'</b><span class="num sp">'+d[1]+' kcal</span><span class="mut s">'+d[2]+'</span></div>';}).join('')+'</div>',
+   tbK(0))},
+ {name:'Jahresübersicht als Punkteraster',diff:'Ein ganzes Jahr auf einen Blick als kleine farbige Kästchen; ein Tipp auf einen Monat vergrößert ihn.',
+  html:phone(
+   back('2026')+'<div class="row s"><span class="sp mut">Tage im Sollbereich</span><b class="num">74 von 112</b></div>'+prog(66)+
+   '<div class="card">'+year()+'</div>'+
+   '<div class="row xs mut" style="justify-content:center;gap:10px"><span class="row" style="gap:3px"><i class="dot d-in"></i>im Bereich</span><span class="row" style="gap:3px"><i class="dot d-lo"></i>darunter</span><span class="row" style="gap:3px"><i class="dot d-hi"></i>darüber</span></div>',
+   tbK(3))},
+ {name:'Monat als Balken-Band',diff:'Jeder Tag ist ein Balken, der Sollbereich ein waagerechtes Band; man wischt Monat für Monat und sieht sofort, wie oft man darunter blieb.',
+  html:phone(
+   back('Dezember 2026',ic('cal',18))+
+   '<div class="card"><div class="row s" style="margin-bottom:8px"><span class="sp mut">Kalorien je Tag</span><span class="mut">wischen ‹ ›</span></div>'+
+   bars([2900,3050,2500,3010,3560,3020,3120,2950,2410,3050,1950],150,['1','','3','','5','','7','','9','','11'])+'</div>'+
+   '<div class="g2"><div class="tile"><div class="mut xs">Im Sollbereich</div><b class="num h2">7 Tage</b></div><div class="tile"><div class="mut xs">Darunter</div><b class="num h2">2 Tage</b></div></div>'+
+   '<div class="card s">Tipp auf einen Balken öffnet den Tag.</div>',
+   tbK(0))}
+]});
+
+/* Menüleiste */
+function shell(){return '<div class="ghost" style="height:30px;width:60%"></div><div class="ghost" style="height:120px"></div><div class="ghost" style="height:70px"></div><div class="ghost" style="height:70px"></div>';}
+SCREENS.push({title:'Menüleiste',intro:'Die Leiste am unteren Rand, über die man zwischen den Bereichen wechselt.',v:[
+ {lead:true,name:'Nachzeichnung Cal AI',diff:'Drei Bereiche (Start, Fortschritt, Einstellungen) links, dazu ein schwebender runder Plus-Knopf rechts über der Leiste.',
+  html:phone(shell()+'<div class="sp"></div>',tbCal(0))},
+ {rec:true,name:'Vier Bereiche, Foto-Knopf in der Mitte',diff:'Vier Bereiche statt drei (eigener Bereich für Mahlzeiten); der Foto-Knopf sitzt rund in der Mitte und ragt etwas über die Leiste, statt rechts zu schweben.',
+  why:'Ihre Wahl vom 13.12. (Platz 1): vier Bereiche, runder Foto-Knopf in der Mitte, ragt etwas über die Leiste.',
+  html:phone(shell()+'<div class="sp"></div>',tbK(0))},
+ {name:'Reiter oben, Foto-Leiste unten',diff:'Die Bereiche sind Reiter oben unter der Kopfzeile; unten liegt nur eine breite Leiste „Foto“ und „Suchen“, gut mit dem Daumen erreichbar.',
+  html:phone('<div class="tabs"><div class="on">Heute</div><div>Mahlzeiten</div><div>Verlauf</div><div>Ich</div></div>'+shell()+'<div class="sp"></div>',
+   '<div class="tb" style="gap:8px;padding:10px 12px 20px"><div class="btn sp row" style="justify-content:center">'+ic('cam',18)+' Foto</div><div class="btn2 row" style="justify-content:center;width:96px">'+ic('search',16)+' Suchen</div></div>')},
+ {name:'Schwebende Kapsel',diff:'Keine feste Leiste: eine kleine Kapsel schwebt über dem Inhalt, der Foto-Knopf ist Teil der Kapsel und farbig hervorgehoben.',
+  html:phone(shell()+'<div class="ghost" style="height:70px"></div>','',
+   '<div class="pill"><div class="on">'+ic('home',20)+'</div><div>'+ic('book',20)+'</div><div style="background:var(--accent);color:var(--on-accent)">'+ic('cam',20)+'</div><div>'+ic('chart',20)+'</div><div>'+ic('user',20)+'</div></div>')},
+ {name:'Seitenmenü und ein großer Knopf',diff:'Die Bereiche liegen hinter dem Menü-Symbol oben links (aufgeklappt gezeigt); unten bleibt nur ein großer Foto-Knopf.',
+  html:phone('<div class="row">'+ic('menu',22)+'<div class="h2 sp">Heute</div></div>'+
+   '<div style="position:relative;flex:1"><div class="col" style="gap:8px">'+shell()+'</div>'+
+   '<div class="card col" style="position:absolute;left:-13px;top:-6px;bottom:0;width:72%;border-radius:0 var(--radius) var(--radius) 0;gap:2px;box-shadow:8px 0 24px rgba(0,0,0,.18)">'+
+   [['home','Heute',1],['book','Mahlzeiten'],['cal','Kalender'],['chart','Fortschritt'],['user','Profil'],['help','Hilfe']].map(function(x){return '<div class="row" style="padding:8px 4px;'+(x[2]?'color:var(--accent);font-weight:700':'')+'">'+ic(x[0],18)+x[1]+'</div>';}).join('')+'</div></div>',
+   '<div style="padding:8px 13px 20px"><div class="btn row" style="justify-content:center;padding:13px">'+ic('cam',20)+' Essen fotografieren</div></div>')}
+]});
+
+/* Mahlzeiten */
+SCREENS.push({title:'Mahlzeiten',intro:'Wo man früher Gegessenes wiederfindet und mit einem Tipp erneut einträgt.',v:[
+ {lead:true,name:'Nachzeichnung Cal AI',diff:'Kein eigener Bereich: Über den Plus-Knopf öffnet sich eine Suche in der Lebensmittel-Liste mit Reitern für eigene Mahlzeiten und Gespeichertes.',
+  html:phone(back('Lebensmittel')+'<div class="search">'+ic('search',16)+'Beschreib, was du gegessen hast</div>'+
+   '<div class="tabs" style="gap:10px;font-size:11px"><div class="on" style="color:var(--text);box-shadow:inset 0 -2.5px 0 var(--text)">Alle</div><div>Meine Mahlzeiten</div><div>Meine Lebensmittel</div><div>Gespeichert</div></div>'+
+   '<div class="mut s">Vorschläge</div><div class="card" style="padding:2px 10px">'+
+   [['Haferflocken','370','100 g'],['Hähnchenbrust','165','100 g'],['Banane','105','1 Stück'],['Vollmilch','64','100 ml'],['Reis, gekocht','130','100 g'],['Erdnussbutter','190','2 EL']].map(function(r){return '<div class="li"><div class="sp"><div class="h3">'+r[0]+'</div><div class="mut s">'+r[2]+'</div></div><div class="num s mut">'+r[1]+' kcal</div><div class="pl" style="background:var(--text);color:var(--bg)">'+ic('plus',14)+'</div></div>';}).join('')+'</div>',
+   tbCal(0))},
+ {rec:true,name:'Suche, Reiter, Gruppen nach Tageszeit',diff:'Eigener Bereich mit Suchfeld, Reitern Alle, Zuletzt, Gemerkt und darunter den Gruppen Frühstück, Mittag, Abend, Zwischendurch; jede Zeile hat ein Plus zum direkten Eintragen.',
+  why:'Ihre Wahl vom 13.12. (Mischung aus Platz 4 und 1): Suchfeld, Reiter Alle/Zuletzt/Gemerkt, Gruppen nach Tageszeit, ohne den Block „Passt noch in deinen Tag“.',
+  html:phone(head('Mahlzeiten')+'<div class="search">'+ic('search',16)+'Mahlzeit suchen</div>'+
+   '<div class="tabs"><div class="on">Alle</div><div>Zuletzt</div><div>Gemerkt</div></div>'+
+   '<div class="grp">Frühstück</div><div class="card" style="padding:0 10px">'+addRow('Haferbrei mit Beeren',520,'zuletzt gestern')+addRow('Rührei mit Brot',610,'vor 3 Tagen')+'</div>'+
+   '<div class="grp">Mittag</div><div class="card" style="padding:0 10px">'+addRow('Nudeln mit Hähnchen',650,'heute')+'</div>'+
+   '<div class="grp">Abend</div><div class="card" style="padding:0 10px">'+addRow('Reis mit Lachs',780,'Mittwoch')+'</div>'+
+   '<div class="grp">Zwischendurch</div><div class="card" style="padding:0 10px">'+addRow('Quark mit Honig',500,'heute')+'</div>',
+   tbK(1))},
+ {name:'Tagebuch zum Aufklappen',diff:'Nur das Tagebuch des Tages, nach Tageszeit aufklappbar; Suchen und Merken erst über das Plus je Gruppe.',
+  html:phone(head('Tagebuch','<span class="mut s">Fr, 11. Dez.</span>')+
+   [['Frühstück','ca. 520 kcal',true,[['Haferbrei mit Beeren','520',3]]],['Zwischendurch','ca. 780 kcal',true,[['Banane und Nüsse','280',4],['Quark mit Honig','500',1]]],['Mittag','ca. 650 kcal',false],['Abend','noch leer',false]].map(function(g){
+    return '<div class="card" style="padding:8px 10px"><div class="row"><span class="mut">'+ic(g[2]?'down':'right',14)+'</span><b class="sp">'+g[0]+'</b><span class="num s mut">'+g[1]+'</span><div class="pl">'+ic('plus',14)+'</div></div>'+
+    (g[2]?'<div style="margin-top:4px">'+g[3].map(function(m){return meal(m[0],m[1],'',m[2]);}).join('')+'</div>':'')+'</div>';}).join(''),
+   tbK(1))},
+ {name:'Fotogalerie',diff:'Alle bisherigen Mahlzeiten als Bilder-Raster wie ein Fotoalbum; ein Tipp öffnet die Mahlzeit, langes Drücken trägt sie erneut ein.',
+  html:phone(head('Meine Teller',ic('search',18))+
+   '<div class="row" style="gap:5px"><span class="chip on">Alle</span><span class="chip">Viel Eiweiß</span><span class="chip">Schnell</span></div>'+
+   '<div class="g3">'+[[2,'Nudeln','650'],[3,'Haferbrei','520'],[1,'Quark','500'],[4,'Reis-Pfanne','780'],[2,'Lachs','720'],[3,'Müsli','560'],[1,'Bowl','690'],[4,'Curry','830'],[2,'Wrap','540']].map(function(t){
+    return '<div class="col" style="gap:3px">'+food(t[0]).replace('class="food','style="width:100%;height:76px" class="food')+'<div class="xs"><b>'+t[1]+'</b> <span class="mut">ca. '+t[2]+'</span></div></div>';}).join('')+'</div>',
+   tbK(1))},
+ {name:'Lieblinge nach Häufigkeit',diff:'Große Karten der meistgegessenen Gerichte mit Knopf „Nochmal essen“; sortiert danach, wie oft man sie gegessen hat.',
+  html:phone(head('Lieblinge')+'<div class="mut s">Sortiert nach: oft gegessen</div>'+
+   [['Haferbrei mit Beeren','520','14 mal',3],['Nudeln mit Hähnchen','650','9 mal',2],['Quark mit Honig','500','7 mal',1]].map(function(c){
+    return '<div class="card row" style="gap:10px">'+food(c[3]).replace('class="food','style="width:64px;height:64px" class="food')+'<div class="sp col" style="gap:3px"><div class="h3">'+c[0]+'</div><div class="mut s">ca. '+c[1]+' kcal · '+c[2]+'</div><div class="btn" style="padding:6px;font-size:11px">Nochmal essen</div></div></div>';}).join(''),
+   tbK(1))}
+]});
+
+/* Fortschritt */
+SCREENS.push({title:'Fortschritt',intro:'Ob man dem Zielgewicht näher kommt und wie gut man den Sollbereich trifft.',v:[
+ {lead:true,name:'Nachzeichnung Cal AI',diff:'Oben Gewicht mit Zielgewicht und Knopf zum Wiegen, darunter BMI mit Farbskala und eine Gewichtskurve mit Zeitraum-Knöpfen.',
+  html:phone(head('Fortschritt')+
+   '<div class="g2"><div class="card"><div class="mut xs">Mein Gewicht</div><div class="big" style="font-size:24px">68,4 <span class="s">kg</span></div><div class="mut xs">Ziel 72 kg</div><div class="btn" style="margin-top:6px;padding:5px;font-size:11px;background:var(--text);color:var(--bg)">Wiegen</div></div>'+
+   '<div class="card"><div class="mut xs">Serie</div><div class="big" style="font-size:24px">5</div><div class="mut xs">Tage am Stück</div></div></div>'+
+   '<div class="card"><div class="row"><span class="h3 sp">BMI</span><b class="num">21,6</b></div><div style="height:8px;border-radius:99px;margin:8px 0 4px;background:linear-gradient(90deg,#5AA9E6 0 25%,#5BBF7A 25% 60%,#F2C14E 60% 80%,#E46A5E 80%)"></div><div class="mut xs">Normalgewicht</div></div>'+
+   '<div class="card"><div class="row"><span class="h3 sp">Gewicht</span></div>'+
+   '<svg viewBox="0 0 240 90" width="100%" height="90"><path d="M0 75 L30 72 L60 70 L90 66 L120 64 L150 60 L180 57 L210 55 L240 52" style="fill:none;stroke:var(--text);stroke-width:2.5"/><path d="M0 20 H240" style="stroke:var(--muted);stroke-dasharray:4 4"/></svg>'+
+   '<div class="row" style="gap:4px"><span class="chip on" style="background:var(--text);color:var(--bg)">90 T</span><span class="chip">6 M</span><span class="chip">1 J</span><span class="chip">Alle</span></div></div>',
+   tbCal(1))},
+ {rec:true,name:'Ziel und Sollbereich oben, fünf Messstreifen',diff:'Statt BMI oben stehen Ziel und Sollbereich; die Tageskalorien laufen gegen das Band, darunter fünf Messstreifen in einer Karte und am Ende „Alle Zahlen“.',
+  why:'Ihre Wahl vom 13.12.: oben Platz 1 (Ziel, Sollbereich, Tageskalorien gegen das Band), darunter Platz 3 mit fünf Messstreifen, Kalorien und Gewicht als Abstand zum Sollbereich bzw. Zielgewicht, „Alle Zahlen“ am Ende.',
+  html:phone(head('Fortschritt')+
+   '<div class="card row"><div class="sp"><div class="mut xs">Ziel</div><b>Zunehmen auf 72 kg</b></div><div class="r"><div class="mut xs">Sollbereich</div><b class="num">2.800–3.300</b></div></div>'+
+   '<div class="card"><div class="row s" style="margin-bottom:6px"><span class="h3 sp">Kalorien je Tag</span><span class="mut">diese Woche</span></div>'+bars([3120,2950,2410,3050,1950,0,0],72)+'</div>'+
+   '<div class="card col" style="gap:9px">'+
+   '<div><div class="row s"><span class="sp">Zielgewicht</span><b class="num">3,6 kg darunter</b></div>'+strip(78,0,55)+'<div class="row xs mut" style="justify-content:space-between;margin-top:2px"><span>Start 66,8</span><span>Jetzt 68,4</span><span>Ziel 72</span></div></div>'+
+   '<div><div class="row s"><span class="sp">Gewichtsveränderung</span><b class="num">+1,6 kg in 30 T</b></div>'+strip(0,0,68)+'</div>'+
+   '<div><div class="row s"><span class="sp">Kalorien im Schnitt</span><b class="num">Ø 2.700 · 100 darunter</b></div>'+strip(56,30,50)+'</div>'+
+   '<div><div class="row s"><span class="sp">Verbrauch im Schnitt</span><b class="num">ca. 2.550 kcal</b></div>'+strip(0,0,52)+'</div>'+
+   '<div><div class="row s"><span class="sp">BMI</span><b class="num">21,6</b></div>'+strip(30,40,48)+'</div></div>'+
+   '<div class="card row s"><b class="sp">Alle Zahlen</b><span class="mut">'+ic('right',16)+'</span></div>',
+   tbK(3))},
+ {name:'Wochenbrief',diff:'Kein Diagramm zuerst, sondern ein kurzer Wochenbericht in ganzen Sätzen mit drei Kennzahlen; Kurven erst nach Tipp auf „Mehr“.',
+  html:phone(head('Deine Woche')+'<div class="mut s">7. bis 13. Dezember</div>'+
+   '<div class="card col" style="gap:8px"><div class="h2">Gute Woche.</div><div>Du lagst an <b>4 von 5 Tagen</b> im Sollbereich. Im Schnitt hast du <b>ca. 2.700 kcal</b> gegessen, das sind etwa 100 kcal unter dem Bereich.</div><div>Dein Gewicht ist um <b>0,4 kg</b> gestiegen. Bis zum Ziel fehlen noch 3,6 kg.</div></div>'+
+   '<div class="g3">'+[['4/5','Tage im Bereich'],['+0,4','kg Woche'],['96 g','Eiweiß Ø']].map(function(x){return '<div class="tile c"><b class="num h2">'+x[0]+'</b><div class="mut xs">'+x[1]+'</div></div>';}).join('')+'</div>'+
+   '<div class="card"><div class="h3">Tipp für nächste Woche</div><div class="s mut">Mittwochs warst du drunter. Plane da einen Snack mehr ein.</div></div><div class="btn2">Mehr ansehen</div>',
+   tbK(3))},
+ {name:'Kachel-Übersicht',diff:'Sechs gleich große Kacheln mit je einer Zahl und Mini-Kurve, frei sortierbar; man sieht alles auf einmal, ohne zu scrollen.',
+  html:phone(head('Übersicht',ic('sliders',18))+
+   '<div class="g2">'+[['Gewicht','68,4 kg','M0 20 L15 18 L30 15 L45 14 L60 10'],['Bis zum Ziel','3,6 kg','M0 8 L15 10 L30 12 L45 14 L60 16'],['Kalorien Ø','2.700','M0 12 L15 8 L30 14 L45 9 L60 11'],['Im Sollbereich','4 von 5','M0 14 L15 10 L30 12 L45 6 L60 8'],['Eiweiß Ø','96 g','M0 16 L15 12 L30 13 L45 10 L60 9'],['BMI','21,6','M0 14 L15 13 L30 13 L45 12 L60 12']].map(function(k){
+    return '<div class="tile"><div class="mut xs">'+k[0]+'</div><b class="num h2">'+k[1]+'</b><svg viewBox="0 0 60 24" width="100%" height="26"><path d="'+k[2]+'" style="fill:none;stroke:var(--accent);stroke-width:2"/></svg></div>';}).join('')+'</div>'+
+   '<div class="hint">Lange drücken, um Kacheln zu verschieben.</div>',
+   tbK(3))},
+ {name:'Großer Gewichtsverlauf mit Zielkorridor',diff:'Eine große Gewichtskurve füllt den Bildschirm, mit Zielgewicht als Linie und einer Prognose, wann das Ziel erreicht ist.',
+  html:phone(head('Gewicht')+'<div class="row s"><span class="big" style="font-size:26px">68,4</span><span class="mut">kg · +1,6 in 30 Tagen</span></div>'+
+   '<div class="seg"><div>1 M</div><div class="on">3 M</div><div>6 M</div><div>1 J</div></div>'+
+   '<div class="card"><svg viewBox="0 0 260 170" width="100%" height="170"><rect x="0" y="22" width="260" height="16" style="fill:var(--band)"/><path d="M0 30 H260" style="stroke:var(--band-line);stroke-dasharray:4 3"/><text x="4" y="18" style="font-size:10px;fill:var(--muted)">Ziel 72 kg</text>'+
+   '<path d="M0 150 L25 146 L50 140 L75 138 L100 130 L125 126 L150 118 L175 112" style="fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round"/><path d="M175 112 L260 40" style="fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:5 5;opacity:.6"/><circle cx="175" cy="112" r="5" style="fill:var(--accent)"/></svg></div>'+
+   '<div class="card s">Wenn es so weitergeht, erreichst du 72 kg etwa <b>Mitte März</b>.</div>'+
+   '<div class="btn row" style="justify-content:center">'+ic('scale',18)+' Gewicht eintragen</div>',
+   tbK(3))}
+]});
+
+/* Profil */
+function setRow(i,t,sub,right){return '<div class="li"><div class="ico-box">'+ic(i,16)+'</div><div class="sp"><div class="h3">'+t+'</div>'+(sub?'<div class="mut xs">'+sub+'</div>':'')+'</div>'+(right||'<span class="mut">'+ic('right',14)+'</span>')+'</div>';}
+SCREENS.push({title:'Profil',intro:'Einstellungen, eigene Angaben, Hilfe und das Löschen der Daten.',v:[
+ {lead:true,name:'Nachzeichnung Cal AI',diff:'Eine lange Einstellungsliste: oben persönliche Angaben, dann Anpassungen, Ziele und Rechtliches, alles in derselben Form untereinander.',
+  html:phone(head('Einstellungen')+
+   '<div class="card row"><div class="ico-box" style="border-radius:50%;width:36px;height:36px">'+ic('user',18)+'</div><div class="sp"><div class="h3">Alter 29 · 178 cm</div><div class="mut xs">68,4 kg</div></div></div>'+
+   '<div class="card" style="padding:0 10px">'+['Persönliche Angaben','Nährwertziele anpassen','Gewichtsziel','Gewichtsverlauf'].map(function(t){return '<div class="li"><span class="sp">'+t+'</span><span class="mut">'+ic('right',14)+'</span></div>';}).join('')+'</div>'+
+   '<div class="card" style="padding:0 10px">'+['Sprache','Erinnerungen','Kalorien verbrannter Aktivität'].map(function(t){return '<div class="li"><span class="sp">'+t+'</span><span class="mut">'+ic('right',14)+'</span></div>';}).join('')+'</div>'+
+   '<div class="card" style="padding:0 10px">'+['Nutzungsbedingungen','Datenschutz','Konto löschen'].map(function(t){return '<div class="li"><span class="sp">'+t+'</span><span class="mut">'+ic('right',14)+'</span></div>';}).join('')+'</div>',
+   tbCal(2))},
+ {rec:true,name:'Häufiges zuerst',diff:'Nach Häufigkeit sortiert statt nach Thema: „Oft gebraucht“ oben, „Selten gebraucht“ darunter, „Rechtliches und Löschen“ getrennt am Ende; keine Abo-Karte oben.',
+  why:'Ihre Wahl vom 13.12. (Platz 3): „Oft gebraucht“, „Selten gebraucht“, „Rechtliches und Löschen“, ohne Plan-Karte; „Ziel neu berechnen“ liegt unter „Ziel und Sollbereich“.',
+  html:phone(head('Profil')+
+   '<div class="grp">Oft gebraucht</div><div class="card" style="padding:0 10px">'+setRow('target','Ziel und Sollbereich','2.800–3.300 kcal · Ziel neu berechnen')+setRow('bell','Erinnerungen','3 am Tag')+setRow('sliders','Darstellung und Einheiten','kg, kcal')+'</div>'+
+   '<div class="grp">Selten gebraucht</div><div class="card" style="padding:0 10px">'+setRow('user','Meine Angaben')+setRow('upload','Export und Sicherung')+setRow('help','Hilfe und Fragen')+'</div>'+
+   '<div class="grp">Rechtliches und Löschen</div><div class="card" style="padding:0 10px">'+setRow('doc','Datenschutz und Bedingungen')+setRow('trash','Alle Daten löschen','','<span class="acc2">'+ic('right',14)+'</span>')+'</div>',
+   tbK(4))},
+ {name:'Kachel-Raster',diff:'Alle Einstellungen als große Symbol-Kacheln wie ein Startbildschirm, ohne Liste; Löschen und Rechtliches als Textzeile ganz unten.',
+  html:phone(head('Ich')+
+   '<div class="g3">'+[['target','Ziel'],['bell','Erinnerung'],['sliders','Anzeige'],['user','Angaben'],['upload','Export'],['help','Hilfe'],['shield','Datenschutz'],['globe','Sprache'],['heart','Health']].map(function(t){return '<div class="tile c" style="padding:12px 4px;align-items:center"><span class="acc">'+ic(t[0],24)+'</span><div class="xs">'+t[1]+'</div></div>';}).join('')+'</div>'+
+   '<div class="sp"></div><div class="c s mut" style="margin-bottom:26px">Bedingungen · Datenschutz · <span class="acc2">Daten löschen</span></div>',
+   tbK(4))},
+ {name:'Suchfeld und A bis Z',diff:'Oben ein Suchfeld für Einstellungen, darunter eine alphabetische Liste; gut für Menschen, die wissen, was sie suchen.',
+  html:phone(head('Profil')+'<div class="search">'+ic('search',16)+'Einstellung suchen</div>'+
+   '<div class="card" style="padding:0 10px">'+[['A','Angaben'],['','Apple Health'],['D','Darstellung'],['','Daten löschen'],['','Datenschutz'],['E','Einheiten'],['','Erinnerungen'],['','Export'],['H','Hilfe'],['Z','Ziel und Sollbereich']].map(function(r){return '<div class="li" style="padding:6px 0"><b class="acc" style="width:14px">'+r[0]+'</b><span class="sp">'+r[1]+'</span><span class="mut">'+ic('right',12)+'</span></div>';}).join('')+'</div>',
+   tbK(4))},
+ {name:'Profilkarte mit Schaltern',diff:'Oben eine große Karte mit deinen Körperdaten, darunter Schalter direkt in der Liste, sodass man vieles ohne Unterseite ändert.',
+  html:phone(
+   '<div class="card col" style="background:var(--accent);color:var(--on-accent);border:0;gap:4px"><div class="mut xs" style="color:inherit;opacity:.8">Dein Profil</div><div class="h1">29 Jahre · 178 cm</div><div class="row s"><span>Jetzt 68,4 kg</span><span>→</span><span>Ziel 72 kg</span></div><div class="row s" style="opacity:.9">Sollbereich 2.800–3.300 kcal</div></div>'+
+   '<div class="card" style="padding:0 10px">'+[['Erinnerung Frühstück',1],['Erinnerung Abend',1],['Wochenbericht',0],['Mit Apple Health teilen',0]].map(function(t){return '<div class="li"><span class="sp">'+t[0]+'</span><span class="tog'+(t[1]?'':' off')+'"></span></div>';}).join('')+'</div>'+
+   '<div class="card" style="padding:0 10px">'+['Ziel neu berechnen','Export','Hilfe','Rechtliches und Löschen'].map(function(t){return '<div class="li"><span class="sp">'+t+'</span><span class="mut">'+ic('right',14)+'</span></div>';}).join('')+'</div>',
+   tbK(4))}
+]});
+
+/* Ziel neu berechnen */
+SCREENS.push({title:'Ziel neu berechnen',intro:'Wenn sich Gewicht oder Alltag ändern, rechnet die App den Sollbereich neu aus.',v:[
+ {lead:true,name:'Nachzeichnung Cal AI',diff:'Vier Zahlenfelder (Kalorien, Eiweiß, Kohlenhydrate, Fett) zum Selbst-Eintippen und ein Knopf, der neue Ziele automatisch erzeugt; eine feste Zahl statt eines Bereichs.',
+  html:phone(back('Nährwertziele')+
+   [['flame','Kalorien','3.050'],['bolt','Eiweiß','150 g'],['apple','Kohlenhydrate','380 g'],['heart','Fett','95 g']].map(function(f){return '<div class="card row">'+ring(.7,36,4,ic(f[0],14),'var(--text)')+'<div class="sp"><div class="mut xs">'+f[1]+'</div><b class="num h2">'+f[2]+'</b></div></div>';}).join('')+
+   '<div class="sp"></div><div class="btn" style="background:var(--text);color:var(--bg)">Ziele automatisch erzeugen</div>',
+   '<div style="height:16px"></div>')},
+ {rec:true,name:'Zwei Schritte: Angaben prüfen, Ergebnis mit Schutzgrenze',diff:'Erst Angaben prüfen, dann ein Sollbereich statt einer Zahl, mit sichtbarer Schutzgrenze nach unten und ehrlichem Hinweis, dass es eine Schätzung ist.',
+  why:'Ihre Wahl vom 13.12.: so wie entworfen (Schritt 1 Angaben prüfen, Schritt 2 Ergebnis mit Sollbereich und Schutzgrenze; Abnehmen bleibt geschützt).',
+  html:phone(back('Ziel neu berechnen')+
+   '<div class="row" style="gap:6px"><div class="step"><span class="n" style="background:var(--accent);color:var(--on-accent)">'+ic('check',12)+'</span>Angaben</div><div class="sp" style="height:2px;background:var(--accent)"></div><div class="step"><span class="n on">2</span>Ergebnis</div></div>'+
+   '<div class="card s"><div class="row"><b class="sp">Schritt 1: Angaben geprüft</b><span class="acc">Ändern</span></div><div class="mut" style="margin-top:3px">178 cm · 68,4 kg · 29 Jahre · Bewegung mittel · Ziel: zunehmen auf 72 kg</div></div>'+
+   '<div class="card col" style="gap:8px"><div class="mut s">Schritt 2: Dein neuer Sollbereich</div><div class="big">2.800–3.300 <span style="font-size:13px" class="mut">kcal</span></div>'+band(3050)+
+   '<div class="row s"><span class="sp">Eiweiß</span><b class="num">150–180 g</b></div>'+
+   '<div class="row s" style="background:var(--surface2);border-radius:8px;padding:6px 8px"><span class="acc">'+ic('shield',16)+'</span><span class="sp">Schutzgrenze: nie unter <b class="num">2.200 kcal</b> am Tag</span></div>'+
+   '<div class="mut xs">Schätzung aus deinen Angaben, kein ärztlicher Rat.</div></div>'+
+   '<div class="sp"></div><div class="btn">Sollbereich übernehmen</div>',
+   '<div style="height:16px"></div>')},
+ {name:'Tempo-Regler',diff:'Ein Regler für das Tempo (langsam bis zügig zunehmen); der Sollbereich und das Zieldatum ändern sich sofort beim Schieben.',
+  html:phone(back('Ziel anpassen')+
+   '<div class="card"><div class="h3">Wie schnell möchtest du zunehmen?</div><div class="slider"><i style="width:40%"></i><b style="left:40%"></b></div><div class="row xs mut" style="justify-content:space-between"><span>ruhig</span><span>mittel</span><span>zügig</span></div></div>'+
+   '<div class="card c col" style="gap:6px"><div class="mut s">Pro Woche etwa</div><div class="big">+0,3 kg</div><div class="mut s">72 kg etwa Mitte März</div></div>'+
+   '<div class="card col" style="gap:7px"><div class="row s"><span class="sp">Sollbereich</span><b class="num">2.800–3.300 kcal</b></div>'+band(3050)+'<div class="row s"><span class="sp">Schutzgrenze</span><b class="num">2.200 kcal</b></div></div>'+
+   '<div class="sp"></div><div class="btn">Speichern</div>',
+   '<div style="height:16px"></div>')},
+ {name:'Frage für Frage',diff:'Wie ein kurzes Gespräch: die App stellt eine Frage nach der anderen, man tippt Antworten an, am Ende steht der Bereich als Nachricht.',
+  html:phone(back('Neu berechnen')+
+   '<div class="col" style="gap:7px"><div class="bubble">Wiegst du noch 68,4 kg?</div><div class="bubble me">Ja</div><div class="bubble">Hat sich deine Bewegung geändert?</div><div class="bubble me">Mehr Training, 4 mal pro Woche</div>'+
+   '<div class="bubble"><b>Dein neuer Sollbereich:</b><br><span class="num h2">2.800–3.300 kcal</span><br><span class="s mut">Nie unter 2.200 kcal. Eine Schätzung, kein ärztlicher Rat.</span></div></div>'+
+   '<div class="sp"></div><div class="row" style="gap:6px"><div class="btn sp">Übernehmen</div><div class="btn2">Nochmal</div></div>',
+   '<div style="height:16px"></div>')},
+ {name:'Alles auf einer Seite',diff:'Alle Angaben als Formular auf einer Seite, das Ergebnis rechnet unten mit, ohne Schritte oder Weiter-Knöpfe.',
+  html:phone(back('Ziel berechnen')+
+   [['Größe','178 cm'],['Gewicht','68,4 kg'],['Alter','29'],['Bewegung','mittel'],['Zielgewicht','72 kg'],['Tempo','ruhig']].map(function(f){return '<div class="field s"><span class="mut">'+f[0]+'</span><b class="num">'+f[1]+'</b></div>';}).join('')+
+   '<div class="card col" style="gap:6px;border:2px solid var(--accent)"><div class="row"><span class="h3 sp">Ergebnis</span><b class="num acc">2.800–3.300 kcal</b></div><div class="mut xs">Schutzgrenze 2.200 kcal · Eiweiß 150–180 g</div></div>'+
+   '<div class="btn">Speichern</div>',
+   '<div style="height:16px"></div>')}
+]});
+
+/* ---------- Ausgabe ---------- */
+var dEl=document.getElementById('designs'),sEl=document.getElementById('screens');
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+DESIGNS.forEach(function(d){
+  var b=document.createElement('button');b.type='button';b.className='dcard';b.setAttribute('data-id',d.id);
+  b.innerHTML='<div class="row" style="gap:8px;display:flex;align-items:center"><span class="dn">'+esc(d.name)+'</span>'+(d.rec?'<span class="badge rec">Empfehlung</span>':'')+'</div>'+
+   '<div class="prev t-'+d.id+'"><div class="sw"><i style="background:var(--bg)"></i><i style="background:var(--surface)"></i><i style="background:var(--accent)"></i><i style="background:var(--accent2)"></i><i style="background:var(--text)"></i></div>'+
+   '<div style="display:flex;align-items:center;gap:8px"><span class="aa">Aa 2.950</span><span style="flex:1"></span><span style="color:var(--accent)">'+ic('cam',20)+ic('chart',20)+ic('user',20)+'</span></div>'+
+   '<div class="pc"><span style="color:var(--accent)">'+ic('flame',14)+'</span>ca. 650 kcal<span style="flex:1"></span><span style="opacity:.6">Mittag</span></div><div class="pb">Essen fotografieren</div></div>'+
+   '<div class="why">'+esc(d.why)+'</div><div class="meta">'+esc(d.meta)+'</div>'+(d.rec?'<div class="meta">Von Ihnen am 13.12. gewählt.</div>':'')+'<div class="selmark"></div>';
+  b.addEventListener('click',function(){apply(d.id,true);});
+  dEl.appendChild(b);
+});
+var out='';
+SCREENS.forEach(function(s,si){
+  out+='<h2>'+(si+1)+'. '+esc(s.title)+'</h2><p class="sec-intro">'+esc(s.intro)+'</p><div class="row5">';
+  s.v.forEach(function(v,vi){
+    out+='<div class="vcol'+(v.rec?' isrec':'')+(v.lead?' islead':'')+'"><div class="vhead">'+
+      (v.lead?'<span><span class="badge lead">So macht es der Marktführer (Cal AI)</span></span>':v.rec?'<span><span class="badge rec">Empfehlung</span></span>':'<span class="mut" style="font-size:12px;color:var(--p-muted)">Ausführung '+(vi+1)+'</span>')+
+      '<div class="vname">'+(vi+1)+'. '+esc(v.name)+'</div>'+
+      (v.lead?'<div class="vdiff">'+esc(v.diff)+' Nur zum Vergleich nachgezeichnet, wird nie gebaut.</div>':'<div class="vdiff"><b>Unterschied zu Cal AI:</b> '+esc(v.diff)+'</div>')+
+      (v.rec?'<div class="vrec"><b>Warum empfohlen:</b> '+esc(v.why)+' In Testversion 143 eingebaut.</div>':'')+
+      '</div>'+v.html+'</div>';
+  });
+  out+='</div>';
+});
+sEl.innerHTML=out;
+
+function apply(id,save){
+  DESIGNS.forEach(function(d){sEl.classList.remove('t-'+d.id);});
+  sEl.classList.add('t-'+id);
+  Array.prototype.forEach.call(dEl.children,function(c){var on=c.getAttribute('data-id')===id;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on?'true':'false');c.querySelector('.selmark').textContent=on?'✓ Ausgewählt':'';});
+  if(save){try{localStorage.setItem('kalorama-grunddesign',id);}catch(e){}}
+}
+var start='kobalt';
+try{var st=localStorage.getItem('kalorama-grunddesign');if(st&&DESIGNS.some(function(d){return d.id===st;}))start=st;}catch(e){}
+apply(start,false);
+})();
+</script>
+</body>
+</html>
