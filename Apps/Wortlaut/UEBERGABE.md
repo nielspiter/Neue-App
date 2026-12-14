@@ -1,5 +1,14 @@
 # Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~15:30 Wien
 
+---
+## Jetzt (Konto 2, 14.12. ~16:20 Wien) – zuerst lesen
+- Konto 2 hat Mitschrift übernommen (Startauftrag koordination/start-konto2/mitschrift.md, Commit b47583b3, Meldung „ÜBERNOMMEN“). Der Konto-1-Chat (session_01MbRKuCSqkD3c3u94dyZgvL) soll still enden; vor jedem Push trotzdem fetch + merge.
+- CI: Lauf 49295848071 (9304911b) grün (Bau + Tests). Lauf 49311641889 (40cc2c1c, Graphit-Design) **abgebrochen, nicht rot**: Übersetzungen/Proxy grün, „App bauen (Wortlaut)“ nach 36 Min. Warteschlange abgebrochen („job was not acquired by Runner … capacity constraints macOS arm64“) – Graphit-Stand ist also noch NICHT kompiliert. Nächster Prüflauf mit dem nächsten Bau-Commit. Kein Push auf diesen Zweig, solange ein Bau läuft oder wartet.
+- TestFlight 49301220227 gescheitert: „exportArchive Error Downloading App Information“ = App-Eintrag bei Apple fehlt. Frage an den Inhaber steht schon (koordination/projektseite/fragen/mitschrift-appstore-eintrag.json). Erst danach TestFlight erneut.
+- Nächste Schritte (koordination/auftraege.md neueste oben, SOLL.md Nachträge 16:30–18:25 Wien): (1) Grundstile/Stilregister, Mindestabstand ≥4/6 sichtbar und ≥3/6 im Aufbau zu Otter, feste Bewertung A–F mit zweitem Bewerter → entwuerfe/bewertung.md; kein KI-Look (Blindprüfung) → Punkt in SOLL.md. (2) Design-Abstimmung mit Astra (Rahmen 40 $ gesamt) → entwuerfe/abstimmung.md; Platz 1 gilt als freigegeben → bauen. (3) Mit Platz 1 fertig bauen (Stil-Werte zentral in Recipe.swift), ein Prüflauf, TestFlight sobald App-Eintrag da. (4) Nach jedem Schritt UEBERGABE.md, VERLAUF.md, koordination/projektseite/projekte/mitschrift.json (cznay1) nachziehen.
+- Verboten: send_message, send_later, ArtifactData, Workflow. Rückmeldungen nur als Dateien.
+---
+
 ## Neu (Konto 1, Chat „1 App-Programmierung › Mitschrift (Wortlaut)“, Nachfolger, Startauftrag koordination/start/mitschrift.md)
 - Grundregel „Alles auf Auto“ (SOLL.md Nachtrag 14:00): Prüfläufe ohne Rückfrage. Alte Zeilen unten („kein Lauf ohne Ja“) sind überholt.
 - Sprachauswahl in der App: `Sources/L10n.swift` (`AppLanguageChoice`, `T()` liest die gewählte Sprache), Ich › „Sprache der App“
