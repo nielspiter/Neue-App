@@ -855,3 +855,16 @@ auf gar keinen Fall, sondern eher leichter. Als fester Bestandteil für die Proj
    nicht Platz 1 werden. Blindprüfung durch Claude-Unter-Agent und Astra: „Wirkt das leicht und modern wie eine aktuelle Spitzen-App (Bezug Cal AI) – ja/nein?“
 5. Umsetzung jetzt: Jede App prüft ihren gewählten Grundstil und Platz 1 gegen diese Regel (Claude + Astra, Stau-Stufe 2). Fällt er durch, wird ein leichter Grundstil
    gewählt bzw. entworfen und eingebaut; Abläufe und Funktionen bleiben. Stilregister um Spalte „leicht/modern geprüft“ ergänzen.
+
+## Nachtrag 14.12.2026 ca. 23:00 Wien: Kein „Claude-Look“ – kein Beige, kein Papyrus (Inhaber, bindend, alle Apps und Milchglas)
+Inhaber: „Sie dürfen eben auch nicht so sein, als wenn klar ist, dass es mit KI und mit Claude gemacht wird … Claude hat so einen beigen Ansatz, so einen Papyrus-Ansatz …
+das ist zu oft in diesen ganzen Design-Varianten der Fall.“
+1. Verboten als Grundton: Beige, Creme, Sand, Elfenbein, Pergament/Papyrus, warmes Off-White mit Braun-/Ocker-/Terrakotta-/Olivtönen, „Papier“-Hintergründe,
+   Serifen-Titel im Buch-Stil, gedeckte Erdfarben als Hauptpalette. Auch nicht als eine der Stil-Varianten (keine „Alibi“-Beige-Variante).
+2. Stattdessen (passend zu 22:55 „leicht und modern“): neutrale, kühle oder klare Hintergründe (reines Weiß, kühles Hellgrau, sehr helle getönte Flächen),
+   frische, eindeutige Akzentfarben je App, moderne Grotesk-Schrift. Dunkle Variante nur als echter Dunkelmodus, nicht als schweres Hauptdesign.
+3. Prüfung: Farbwerte jeder Stilvorlage werden automatisch geprüft – Hintergrund darf nicht im Beige-/Creme-Bereich liegen (warmer Farbton mit Sättigung zwischen
+   ca. 5 und 35 % bei hoher Helligkeit, z. B. #F4F0E6, #F6F1EA, #FBF7F0 sind verboten). Dazu Blindfrage an Claude-Unter-Agent und Astra: „Sieht das nach
+   KI- oder Claude-Standarddesign aus?“ – Ja = nicht Platz 1.
+4. Bestehende Entwürfe und gebaute Apps mit Beige-/Papyrus-Anmutung werden bei der Prüfung nach 22:55 gleich mit umgestellt (Stau-Stufe 2). Stilregister: Spalte
+   „Hintergrund“ muss den Hex-Wert zeigen.

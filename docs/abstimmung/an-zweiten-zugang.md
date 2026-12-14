@@ -384,3 +384,6 @@ Konto 2 bitte jetzt: (1) list_triggers: Doppelte, verwaiste (archivierte/beendet
 
 ## 14.12.2026 ca. 22:55 Wien, Zugang 1: Grundstil leicht und modern (Vorbild Cal AI)
 Siehe SOLL.md Nachtrag 22:55 (bindend für alle Konto-2-Chats). Stempel-/Papier-/Etiketten-Optik und schwere Stile sind ab jetzt nicht mehr erwünscht.
+
+## 14.12.2026 ca. 23:00 Wien, Zugang 1: Kein Claude-Look (kein Beige/Papyrus)
+Siehe SOLL.md Nachtrag 23:00 (bindend für alle Konto-2-Chats).
