@@ -78,10 +78,9 @@ struct TrendView: View {
                     .foregroundStyle(bar.isLast ? Palette.accent : Palette.accent.opacity(0.4))
                     .cornerRadius(6)
                     .annotation(position: .top) {
-                        if days <= 7 {
-                            Text(bar.hours.formatted(.number.precision(.fractionLength(1))))
-                                .font(.caption2).foregroundStyle(Palette.muted)
-                        }
+                        Text(bar.hours.formatted(.number.precision(.fractionLength(1))))
+                            .font(.caption2).foregroundStyle(Palette.muted)
+                            .opacity(days <= 7 ? 1 : 0)
                     }
             }
             .chartYAxis(.hidden)
