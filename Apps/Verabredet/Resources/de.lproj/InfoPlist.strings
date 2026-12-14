@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Verabredet";
+"NSCameraUsageDescription" = "Die App braucht die Kamera für das Selfie der Echtheits-Prüfung. Das Selfie geht nur zur Prüfung an den KI-Dienst und wird nicht gespeichert.";
+"NSPhotoLibraryUsageDescription" = "Die App öffnet deine Fotos, damit du Bilder für deinen Steckbrief auswählst.";

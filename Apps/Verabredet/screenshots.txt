@@ -1,0 +1,11 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Sprache über -app.language.
+1-begruessung -shotStage 0
+2-wochenblatt -shotStage 2 -seedDemo YES -startTab plans
+3-meine-plaene -shotStage 2 -seedDemo YES -startTab mine
+4-treffen -shotStage 2 -seedDemo YES -startTab meetings
+5-ich -shotStage 2 -seedDemo YES -startTab me
+6-vorschlagen -shotStage 2 -seedDemo YES -startTab plans -showPropose YES
+7-echtheit -shotStage 2 -seedDemo YES -shotScan YES
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+9-wochenblatt-dunkel -shotStage 2 -seedDemo YES -startTab plans dark
+10-en-wochenblatt -shotStage 2 -seedDemo YES -startTab plans -app.language en

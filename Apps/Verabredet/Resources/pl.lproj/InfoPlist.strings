@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Verabredet";
+"NSCameraUsageDescription" = "Aplikacja używa aparatu do selfie przy weryfikacji autentyczności. Selfie trafia do usługi AI tylko do weryfikacji i nie jest zapisywane.";
+"NSPhotoLibraryUsageDescription" = "Aplikacja otwiera twoje zdjęcia, aby wybrać obrazy do profilu.";

@@ -1,0 +1,21 @@
+{
+  "mode": "verify",
+  "usable": true,
+  "verification": {
+    "status": "confirmed",
+    "confidence": "high",
+    "compared": [
+      { "photo": 1, "match": "same_person", "reason": "Gesichtsform, Augen und Haaransatz stimmen überein." },
+      { "photo": 2, "match": "same_person", "reason": "Gleiche Person, nur mit Brille." },
+      { "photo": 3, "match": "not_compared", "reason": "Gruppenbild, nicht klar, welche Person gemeint ist." }
+    ],
+    "strong_filter": false,
+    "light_ok": true,
+    "retake_tip": ""
+  },
+  "photo_advice": [
+    { "photo": 1, "kind": "ok", "advice": "Gutes Foto: Gesicht frei, Tageslicht.", "because": "Man sieht dich allein und scharf." },
+    { "photo": 3, "kind": "group", "advice": "Ein Bild allein bei Tageslicht hilft mehr.", "because": "Auf dem Gruppenbild ist nicht sicher, wer du bist." }
+  ],
+  "note": ""
+}

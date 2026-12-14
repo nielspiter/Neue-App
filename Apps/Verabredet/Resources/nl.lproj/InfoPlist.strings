@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Verabredet";
+"NSCameraUsageDescription" = "De app gebruikt de camera voor de selfie van de echtheidscheck. De selfie gaat alleen voor de check naar de AI-dienst en wordt niet bewaard.";
+"NSPhotoLibraryUsageDescription" = "De app opent je foto's zodat je afbeeldingen voor je profiel kunt kiezen.";

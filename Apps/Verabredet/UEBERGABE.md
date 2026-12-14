@@ -22,6 +22,26 @@ Stand 14.12.2026 ca. 19:30 Wien · Konto 2 · Chat „1 App-Programmierung › P
    `proxy/src/recipes/verabredet.ts` (Echtheits-Prüfung, Foto-Rat).
 4. Prüflauf, TestFlight.
 
+## Stand Bau 1 (14.12.2026 abends, Konto 2)
+Erledigt:
+- App-Ordner nach Paketlotse-Muster: `project.yml`, `Config/`, `Sources/` (Recipe mit Palette „Programmheft“, L10n mit Sprachauswahl,
+  Models, Rules, DatingService + SampleDatingService + SampleContent, Views), `Resources/` (3 Schriften mit OFL, 8 Sprachen, PrivacyInfo,
+  DemoCheck.json, vorläufiges Symbol), `Tests/VerabredetTests.swift`, `screenshots.txt`, `STORE.md` (DE/EN), `docs/verabredet/` (Datenschutz, Hilfe).
+- Bildschirme nach Platz 1: Wochenblatt, Plan + Bewerben (1 Satz, 200 Zeichen), Vorschlagen (Lückensatz, 4 Tipps), Meine Pläne
+  (Annehmen/Ablehnen), Treffen (Begleiter: Teilen + Rückmelde-Erinnerung 2 Std., Gespräch nur mit Zusage, schließt 48 Std. danach),
+  Echtheits-Prüfung + Foto-Rat (Kern-Analyse-Ablauf mit fertigen Fotos), Ich/Steckbrief, Bezahlseite (Kern, Vergleichstabelle).
+- Melden/Blockieren/Absagen je 2 Tipps. 18+ über Kern-Fragebogen und Geburtsdatum im Steckbrief.
+- Proxy-Rezept `proxy/src/recipes/verabredet.ts` + Test; `npm run typecheck` und `npm test` grün (95 Tests). `check_strings.py` grün.
+- Sichtbarer Name nur in `app.name` (Localizable) und `CFBundleDisplayName` (InfoPlist.strings/project.yml); Texte ohne festen Namen.
+
+Nächste Schritte:
+1. Prüflauf (startet der Koordinator): Baum auf Wegwerf-Zweig `claude/partnersuche-lauf` legen, dort `scripts/aktive_apps.txt` = Verabredet
+   (so lief es bei Paketlotse; auf diesem Zweig ist nichts an CI-Dateien geändert). Fehler aus dem Swift-Bau beheben.
+2. Bildschirmfotos (`screenshots.txt`) und Blindprüfung gegen die Entwürfe; Tages-Kürzel beim Scrollen festhalten (Prüfer-Vorschlag, offen).
+3. Name/Logo nach Entscheidung (`marke/`): `app.name`, `CFBundleDisplayName`, Bundle-ID, Symbol (`icon_motif.py` ist vorläufig).
+4. Server (H2): zweite Umsetzung von `DatingService` (dann asynchron), Anmeldung mit Apple, Moderation der Meldungen (1.2), Löschfristen.
+5. Aufbau-Zeile in `docs/VARIANTEN.md` über `docs/abstimmung/an-ersten-zugang.md` melden (Vorschlag steht in `APP.md`).
+
 ## Meilensteine (Schätzung)
 | Meilenstein | Datum | Schätzung |
 | --- | --- | --- |
