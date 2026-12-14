@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "PictureThis (Glority)",
  "kurz": "Neue App aus dem Branchenreport (aussortiert (voll, Foto-KI)).",
- "aktualisiert": "2026-12-14 19:25 Wien",
+ "aktualisiert": "2026-12-14 22:10 Wien",
  "von": "1 App-Programmierung › Pflanzen bestimmen (Konto 2)",
  "ampel": "gelb",
  "fortschritt": 22,
  "stand": "Entwürfe v2 fertig (Platz 1 je Bildschirm verbessert), Namen + Symbole von Claude fertig; Astra-Entwürfe und Astra-Namen in der Warteschlange.",
  "stand_datum": "2026-12-14",
- "naechstes": "Astra-Ergebnisse abholen, gemeinsame Wahl von Name, Symbol und Design, dann Bau der Testversion.",
+ "naechstes": "Teil 2 baut die Testversion mit Platz 1 (vorläufiger Name Specimo); Astra-Ergebnisse werden eingearbeitet, sobald da.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -359,6 +359,10 @@
   {
    "datum": "2026-12-14",
    "text": "Konto 2 übernimmt; Entwürfe v1 und Bewertung fertig, Astra-Lauf beauftragt."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Übergabe an „Pflanzen bestimmen (Teil 2)“; Wecker umgestellt."
   }
  ],
  "ergebnisse": [
