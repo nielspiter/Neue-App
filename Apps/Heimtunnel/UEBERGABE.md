@@ -1,4 +1,4 @@
-# Übergabe Heimtunnel / vorläufig „Homevia“ (Projekt vpn) – Stand 14.12.2026 ca. 22:25 Wien (Teil 2 arbeitet)
+# Übergabe Heimtunnel / vorläufig „Homevia“ (Projekt vpn) – Stand 14.12.2026 ca. 22:55 Wien (Übergabe von Teil 2 an „1 App-Programmierung › VPN (Teil 3)“)
 
 Chat: „1 App-Programmierung › VPN“ (Konto 2). Zweig: claude/vpn-leitbild (von hebc7k). Wecker „Wecker › VPN (stündlich)“ = trig_01866guz9NthajWw4hSee66L (weckt Teil 2, session_017o49zCWWujjF5sm5K1s5Cz) – keinen neuen anlegen. Alter Wecker trig_01RSjxZtpZnDfdurFJDeoZgt (Teil 1) ist pausiert; Löschen wurde vom Auto-Modus blockiert, darf so bleiben.
 Koordination (cznay1): koordination/entscheidungen/vpn.md, HUERDEN.md (5 vpn-Zeilen), projektseite/projekte/vpn.json, fragen/vpn-entwuerfe.json, STILREGISTER (5 Heimtunnel-Zeilen).
@@ -36,16 +36,24 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
   Bildschirm-Katalog, ≥ 6 Designvorlagen (3 Claude + 3 Astra), Nachbesserung bei 30/45/75 Videos. Freigabe-Sperre bis dahin (Bauen/TestFlight laufen weiter).
 - Bei Guthaben-Fehlern: Zeile „GUTHABEN“ in meldungen + Frage auf der Projektseite.
 
-## Läuft / Nächste Schritte
-1. CI 49390973259 prüfen; bei Fehlern Log (`gh api repos/nielspiter/Neue-App/actions/jobs/<id>/logs | grep "error:"`), beheben, ein neuer Lauf.
-2. Astra-Ergebnisse abholen (docs/qualitaet/gegenlesen/frage-{design-vpn-entwurf,design-vpn,name-vpn,logo-vpn,store-vpn,uebersetzung-vpn}-1.md auf cznay1):
-   Astras HTML nach entwuerfe/astra/ rendern (Playwright), Runde 2/3 als neue Zeilen (…-2), Ergebnis einbauen; Kosten in docs/qualitaet/kosten.md.
-   Nie parallel: Lauf nur starten, wenn kein „Konzept-Gegenlesen“ läuft.
-3. Nach Namens-Einigung: CFBundleDisplayName (project.yml + gen_strings.py InfoPlist), App-Symbol aus marke/logo, App-Name in Texten, STORE.md.
-4. WireGuard Schritt 2 (TECHNIK.md „WireGuard (Phase 2, Plan)“): Packet-Tunnel-Erweiterung + WireGuardKit (Go in CI), QR-Sucher, App Group;
-   Fähigkeiten in scripts/asc_faehigkeiten.json. Danach WireGuard in STORE.md aufnehmen.
-5. Videos bei 75 → zweite Nachbesserung (Katalog neu lesen, abstimmung.md).
-6. TestFlight erneut, sobald der App-Eintrag existiert (Befehl oben). Bildschirmfotos je Sprache (screenshots.txt).
+## Astra-Ergebnisse (Runde 1) – eingetragen
+- Name: Einigung **Homevia** (marke/name.md, Abschnitt Ergebnis). Logo: Einigung **homevia-2 = G „Router unter Dach“** (marke/logo/LOGO.md; Astra-Verbesserungen: Abstand Dach/Gerät, Leuchten-Abstände).
+- Design (frage-design-vpn-entwurf-1, frage-design-vpn-1), Store (frage-store-vpn-1), Übersetzung (frage-uebersetzung-vpn-1): noch in der Warteschlange.
+
+## Läuft / Nächste Schritte (Teil 3)
+0. **HÖCHSTE PRIORITÄT – auftraege.md 23:05 + SOLL.md 22:55/23:00:** Grundstil „Statuslampen“ (Gehäusegrau, schwarze Flächen, 2-pt-Rahmen, harte Kanten, Wippschalter)
+   ist nach der neuen Regel **zu schwer** → ALLE Grundstile und ALLE Bildschirm-Varianten neu: leicht und modern (Vorbild Cal AI: weiß/kühles Hellgrau, viel Weißraum, moderne
+   Grotesk, große leichte Zahlen, feine Linien, dezente Schatten, sanft gerundet, wenige Akzente), kein Beige/Papyrus/Serifen. Claude ≥ 3 Grundstile + Astra ≥ 3
+   (neue Zeile in anfrage.txt), dann je Bildschirm Varianten, Abstimmung bis 3 Runden, Platz 1 in HTStyle.swift einbauen (alles zentral dort – Abläufe/Funktionen bleiben).
+   Alte Entwürfe nach entwuerfe/alt/ verschieben. Neue Frage koordination/projektseite/fragen/vpn-entwuerfe-v2.json mit Bildern. Markenzeichen (Strecke Handy·WLAN·Zuhause,
+   WLAN-Zeugnis) leicht neu fassen; Leuchte bleibt als feiner Punkt, immer mit Text. Logo homevia-2 auf hellen Grund/feinere Formen prüfen. SOLL.md: Punkt „Grundstil leicht und modern“.
+   Stilregister-Zeilen Heimtunnel (cznay1) mit Hex-Hintergrund und „leicht/modern geprüft“.
+1. CI 49390973259 (Commit 41e09263, Bau + 45 Tests) prüfen; bei Fehlern Log (`gh api repos/nielspiter/Neue-App/actions/jobs/<id>/logs | grep "error:"`), beheben, ein Lauf.
+2. Nach Namens-Einigung (erfolgt): CFBundleDisplayName „Homevia“ (project.yml + texte/gen_strings.py InfoPlist), App-Name in Texten (Heimtunnel Plus → Homevia Plus, KonfigName-Präfix
+   nur mit Migration!), App-Symbol aus marke/logo homevia-2 (nach Leichtigkeits-Prüfung). Ordner/Bundle bleiben Heimtunnel.
+3. Weitere Astra-Ergebnisse abholen (Design, Store, Übersetzung) → einarbeiten. Nie parallel Läufe starten.
+4. WireGuard Schritt 2 (TECHNIK.md „WireGuard (Phase 2, Plan)“). Danach WireGuard in STORE.md.
+5. Videos bei 75 → zweite Nachbesserung. 6. TestFlight erneut, sobald der App-Eintrag existiert. Bildschirmfotos je Sprache.
 
 ## Hürden
 Apple 5.4 (VPN nur Organisation; Inhaber Einzelperson) · Personal-VPN-Berechtigung · Werbeaussagen/FRITZ!Box · Name Homevia Markenprüfung · Anbieter-Server nur Option.

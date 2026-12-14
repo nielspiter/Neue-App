@@ -10,3 +10,4 @@
 | 14.12.2026 ~22:00 | Konto 2 (VPN Teil 2) | Übergabe Teil 1 abarbeiten | Video-Auftrag Variante C (+27 NordVPN, +15 Proton, +15 WireGuard/Router); Nachbesserung gegen Katalog (53 Videos): Notbremse eingebaut, WireGuard-Datei lesen (Phase 2 Schritt 1), 8 neue Tests; Prüflauf |
 | 14.12.2026 ~22:20 | Konto 2 (VPN Teil 2) | Store-Texte 8 Sprachen | STORE.md (Name, Untertitel, Werbetext, Stichwörter, Beschreibung je Sprache, Längen nachgezählt, Quelle texte/store_texte.py); Astra-Gegenlesen Store + App-Texte angemeldet |
 | 14.12.2026 ~22:20 Wien | Konto 2 (VPN Teil 2) | Nachbesserung B10 | Pause mit Zeitwahl (15 Min./1 Std./24 Std.) + Mitteilung, Pause übersteht Neustart; 3 Tests; Prüflauf |
+| 14.12.2026 ~22:55 Wien | Konto 2 (VPN Teil 2) | Astra Runde 1 Name/Logo; Auftrag 23:05 (leicht und modern) | Einigung Homevia + homevia-2; Übergabe an Teil 3 mit Neuentwurf der Grundstile als höchste Priorität |

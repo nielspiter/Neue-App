@@ -21,3 +21,9 @@ neutralen Symbolen, Übersicht `bilder/vergleich-claude-symbole.png` (180 / 60 /
 ## Zuordnung des anonymen Bogens für Astra (nicht weitergeben)
 `logo-vpn-entwuerfe.png` und `logo-vpn-start-A…I.png` auf cznay1 unter `docs/qualitaet/gegenlesen/eingabe/logo-vpn/`:
 A = lumidom-2 · B = homevia-3 · C = domovia-1 · D = homevia-1 · E = lumidom-1 · F = domovia-3 · G = homevia-2 · H = domovia-2 · I = lumidom-3
+
+## Ergebnis Abstimmung Runde 1 mit Astra (14.12.2026, docs/qualitaet/gegenlesen/frage-logo-vpn-1.md, 0,26 $)
+Astra-Rangliste A–L: **1 G „Router unter Dach“ (= homevia-2) 23/25**, 2 J „Hausleitung“ (Astra) 23, 3 L „Rückweg“ (Astra) 22. Empfehlung Astra: Homevia + G.
+Claude Platz 1: homevia-2 → **Einigung in Runde 1, übernommen.** Verbesserungen von Astra (einbauen): mehr Luft zwischen Dach und Gerät (Gehäuse ca. 3 % tiefer),
+gleiche sichtbare Abstände der drei Leuchten. Achtung SOLL 22:55/23:00 (leicht und modern): Symbol beim Neuentwurf des Grundstils auf Leichtigkeit prüfen (heller Grund, feinere Formen), Idee bleibt.
+Astras SVGs J/K/L stehen in der Gegenlesen-Datei.

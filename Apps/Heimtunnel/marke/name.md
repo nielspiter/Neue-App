@@ -67,3 +67,9 @@ Quellen der Websuche (14.12.2026): trademarks.justia.com/983/39/homevia-98339385
 markinton.com/trademark/domvia-99704460 · ipo.gov.uk Trade Mark Journal 2026/011 (DOMOVITA) und 2026/033 (DOMILO) · markinton.com/trademark/lumidoma-99653710 ·
 apps.apple.com/cl/app/id6762596178 (Casalink) · apps.apple.com/us/app/rentro/id1435766129 · producthunt.com/products/tunnello-vpn ·
 markinton.com/trademark/domilux-99686488 · markinton.com/trademark/viyalum-99527218 · apps.apple.com/ca/app/domov/id6470200281
+
+## Ergebnis Abstimmung Runde 1 mit Astra (14.12.2026, docs/qualitaet/gegenlesen/frage-name-vpn-1.md, 0,36 $)
+Astra: 8 eigene Namen (CasaPing, Pontevia, LanHop, HomeDot, Nidaro, Portuno, FaroVia, TunnelTap), gemeinsame Bewertung aller 19: **Platz 1 Homevia**, 2 CasaPing, 3 Tunelo.
+Claude Platz 1 ebenfalls Homevia → **Einigung in Runde 1, übernommen** (SOLL 19:40: ohne Rückfrage). Offen vor Veröffentlichung: Markenprüfung EUIPO/USPTO/WIPO Kl. 9/38/42,
+App-Store-Namen in 8 Märkten, Hörtest durch Muttersprachler (HUERDEN.md). Astra-Vorschlag Untertitel DE „Über deinen eigenen Router“ (Alternative zu STORE.md).
+Astra-Einwand: Grüne Leuchte nie gleichzeitig für „WLAN verschlüsselt“, „Zuhause erreichbar“ und „Tunnel an“ – Farbe immer mit Text (beim Neuentwurf beachten).
