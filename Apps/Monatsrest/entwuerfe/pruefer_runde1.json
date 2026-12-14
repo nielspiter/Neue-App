@@ -1,0 +1,414 @@
+{
+  "bildschirme": {
+    "monat": {
+      "varianten": {
+        "2": {
+          "A": 5,
+          "B": 3,
+          "C": 5,
+          "D": 4,
+          "E": 4,
+          "F": 3,
+          "summe": 82.0
+        },
+        "3": {
+          "A": 4,
+          "B": 4,
+          "C": 4,
+          "D": 4,
+          "E": 4,
+          "F": 4,
+          "summe": 80.0
+        },
+        "4": {
+          "A": 4,
+          "B": 3,
+          "C": 4,
+          "D": 4,
+          "E": 4,
+          "F": 3,
+          "summe": 74.0
+        },
+        "5": {
+          "A": 5,
+          "B": 5,
+          "C": 4,
+          "D": 4,
+          "E": 4,
+          "F": 3,
+          "summe": 87.0
+        }
+      },
+      "platz1": "5",
+      "abstand_ok": true,
+      "ki_look": "Eher Agentur: klare Satz-Ueberschrift 'Pro Tag kannst du noch', Geld-Lineal und Tagesstreifen sind eigene Ideen; leichter KI-Rest durch die vielen kleinen Versal-Etiketten (GELD-LINEAL, DIESE WOCHE).",
+      "gegenprobe": "Klar andere App: Finanzguru zeigt Saldo-Karten mit Kontenliste und Liniendiagramm, hier steht eine einzige Tageszahl als Satz ohne Karten. Einziger gemeinsamer Nenner ist das Orange.",
+      "verbesserungen": [
+        {
+          "text": "Die beiden Erfassungsknoepfe 'Bon fotografieren' / 'Tippen' und 'Fix kommt noch' aus Variante 2 uebernehmen, sonst bleibt nur das kleine Plus in der Leiste als Weg zur Hauptaufgabe. Dafuer bei Variante 2 nicht drei Erfassungswege gleichzeitig zeigen (zwei Knoepfe plus Plus-Taste).",
+          "gewicht": "hoch"
+        },
+        {
+          "text": "Akzentfarbe weg vom Orange des Marktfuehrer-Bilds (Farbe ist das einzige sichtbare Merkmal, das gleich ist); siehe Stilwahl.",
+          "gewicht": "hoch"
+        },
+        {
+          "text": "Tagesstreifen erklaeren (schwarz = ueber Plan?) und Rest-Zahl im Geld-Lineal beschriften; den Satz so bauen, dass die Zahl in allen 8 Sprachen allein auf einer Zeile steht.",
+          "gewicht": "mittel"
+        }
+      ]
+    },
+    "tippen": {
+      "varianten": {
+        "2": {
+          "A": 5,
+          "B": 4,
+          "C": 4,
+          "D": 4,
+          "E": 4,
+          "F": 4,
+          "summe": 85.0
+        },
+        "3": {
+          "A": 3,
+          "B": 4,
+          "C": 4,
+          "D": 3,
+          "E": 5,
+          "F": 4,
+          "summe": 77.0
+        },
+        "4": {
+          "A": 4,
+          "B": 4,
+          "C": 3,
+          "D": 3,
+          "E": 4,
+          "F": 2,
+          "summe": 71.0
+        },
+        "5": {
+          "A": 4,
+          "B": 5,
+          "C": 5,
+          "D": 4,
+          "E": 3,
+          "F": 4,
+          "summe": 83.0
+        }
+      },
+      "platz1": "2",
+      "abstand_ok": true,
+      "ki_look": "Agentur: Betrag in Ziffernkaestchen und 'Topf antippen = gespeichert' ist ein eigener Ablauf, kein Standardformular.",
+      "gegenprobe": "Klar andere App: Finanzguru ist ein Formular mit Feldern (Datum, Konto, Kategorie) und Speichern-Knopf; hier speichert ein Tipp auf den Topf, mit Rest je Topf und 'danach pro Tag'.",
+      "verbesserungen": [
+        {
+          "text": "Ein Tipp speichert sofort: deutlich sichtbares 'Rueckgaengig' nach dem Speichern zeigen, sonst landen Fehltipper unbemerkt im falschen Topf.",
+          "gewicht": "hoch"
+        },
+        {
+          "text": "Leere linke Ziffernkaestchen wirken wie fehlende Eingabe; nur belegte Stellen zeigen oder Kaestchen dynamisch wachsen lassen (auch fuer 1.234,00).",
+          "gewicht": "mittel"
+        },
+        {
+          "text": "'Wofuer? Cafe Ufer' als klares Eingabefeld gestalten; aus Variante 5 'Topf danach' je Zeile uebernehmen.",
+          "gewicht": "niedrig"
+        }
+      ]
+    },
+    "bon": {
+      "varianten": {
+        "2": {
+          "A": 5,
+          "B": 4,
+          "C": 4,
+          "D": 4,
+          "E": 5,
+          "F": 3,
+          "summe": 87.0
+        },
+        "3": {
+          "A": 3,
+          "B": 4,
+          "C": 3,
+          "D": 4,
+          "E": 3,
+          "F": 4,
+          "summe": 68.0
+        },
+        "4": {
+          "A": 4,
+          "B": 5,
+          "C": 4,
+          "D": 4,
+          "E": 4,
+          "F": 4,
+          "summe": 84.0
+        },
+        "5": {
+          "A": 3,
+          "B": 5,
+          "C": 4,
+          "D": 4,
+          "E": 4,
+          "F": 4,
+          "summe": 79.0
+        }
+      },
+      "platz1": "2",
+      "abstand_ok": true,
+      "ki_look": "Agentur: Bon-Abbild mit markierten Feldern, Bon-Streifen nach Betragsbreite und Aufteilen-Vorschlag sind eigenstaendig und fachlich durchdacht.",
+      "gegenprobe": "Klar andere App: Finanzguru zeigt einen Bank-Umsatz mit Buchungstext und 'Beleg hinzufuegen'; hier ist der Bon selbst das Hauptelement und wird vor dem Buchen geprueft.",
+      "verbesserungen": [
+        {
+          "text": "'SICHER' mit gruenem Haken verspricht zu viel fuer eine KI-Lesung; ehrlicher 'gut lesbar' bzw. 'bitte pruefen' und die Markierung im Bon-Bild pro Feld zuordnen (wie die Nummern in Variante 4).",
+          "gewicht": "hoch"
+        },
+        {
+          "text": "Bildschirm ist dicht: Bon-Streifen-Legende und Etiketten sind sehr klein; auf kleinen iPhones/langen Sprachen Bon-Streifen einklappbar machen.",
+          "gewicht": "mittel"
+        },
+        {
+          "text": "Gruen ist eine dritte Signalfarbe neben Orange und Schwarz; auf zwei Farben beschraenken.",
+          "gewicht": "niedrig"
+        }
+      ]
+    },
+    "buchungen": {
+      "varianten": {
+        "2": {
+          "A": 4,
+          "B": 4,
+          "C": 4,
+          "D": 5,
+          "E": 4,
+          "F": 4,
+          "summe": 82.0
+        },
+        "3": {
+          "A": 4,
+          "B": 4,
+          "C": 4,
+          "D": 4,
+          "E": 4,
+          "F": 3,
+          "summe": 78.0
+        },
+        "4": {
+          "A": 3,
+          "B": 4,
+          "C": 3,
+          "D": 4,
+          "E": 3,
+          "F": 4,
+          "summe": 68.0
+        },
+        "5": {
+          "A": 3,
+          "B": 4,
+          "C": 4,
+          "D": 4,
+          "E": 4,
+          "F": 4,
+          "summe": 75.0
+        }
+      },
+      "platz1": "2",
+      "abstand_ok": true,
+      "ki_look": "Eher Agentur: grosse Tageszahl links und Tagesbalken mit Plan-Strich je Tag sind eigen; Suchfeld und Filterleiste sind Standard.",
+      "gegenprobe": "Eher klar andere App: gleiche Gattung (nach Tagen gruppierte Liste), aber ohne Karten und Buchstaben-Kreise, mit Tagessumme gegen Plan und Herkunft BON/GETIPPT.",
+      "verbesserungen": [
+        {
+          "text": "Tagesbalken mit Plan-Strich einmal erklaeren (kleine Legende oder 'Plan 44,16 EUR' an den Strich schreiben).",
+          "gewicht": "mittel"
+        },
+        {
+          "text": "Kennzeichen BON/GETIPPT in Versalien sehr klein; als Symbol (Kamera/Stift) zeigen, das ist in 8 Sprachen kuerzer.",
+          "gewicht": "mittel"
+        },
+        {
+          "text": "Variante 4: Topf-Summen passen nicht zu den gezeigten Zeilen (Lebensmittel 112,50 EUR vs. sichtbare 34,90 EUR) - Beispieldaten pruefen.",
+          "gewicht": "niedrig"
+        }
+      ]
+    },
+    "toepfe": {
+      "varianten": {
+        "2": {
+          "A": 4,
+          "B": 4,
+          "C": 4,
+          "D": 3,
+          "E": 5,
+          "F": 3,
+          "summe": 80.0
+        },
+        "3": {
+          "A": 5,
+          "B": 5,
+          "C": 5,
+          "D": 5,
+          "E": 3,
+          "F": 5,
+          "summe": 92.0
+        },
+        "4": {
+          "A": 4,
+          "B": 4,
+          "C": 3,
+          "D": 4,
+          "E": 4,
+          "F": 4,
+          "summe": 77.0
+        },
+        "5": {
+          "A": 3,
+          "B": 4,
+          "C": 5,
+          "D": 3,
+          "E": 4,
+          "F": 4,
+          "summe": 76.0
+        }
+      },
+      "platz1": "2",
+      "abstand_ok": true,
+      "ki_look": "Agentur: Einmachglaeser mit Fuellstand sind ein eigenes, merkfaehiges Bild. Variante 3 (Balken) ist die beste Bedienung, aber Standard und zu nah an den Budget-Balken des Marktfuehrers (Abstand sichtbar und Aufbau knapp nicht erfuellt) - deshalb trotz hoeherer Punktzahl nicht Platz 1.",
+      "gegenprobe": "Klar andere App: statt Ring und Balkenliste stehen Glaeser nebeneinander, darunter eine Tabelle mit 'noch je Tag' und Vormonat.",
+      "verbesserungen": [
+        {
+          "text": "Heute-Strich aus Variante 3 in die Glaeser uebernehmen (Soll-Fuellstand fuer Tag 14), sonst sieht man nicht, ob ein Topf zu schnell leer wird.",
+          "gewicht": "hoch"
+        },
+        {
+          "text": "Mehr als 5 Toepfe und lange Namen (z. B. 'Lebensmittel' auf Finnisch/Russisch) passen nicht in eine Glaeserreihe: waagerecht blaetterbar oder zweizeilig planen.",
+          "gewicht": "hoch"
+        },
+        {
+          "text": "Bedeutung der Farben (orange/schwarz) erklaeren; 'von 420 EUR' groesser setzen.",
+          "gewicht": "mittel"
+        }
+      ]
+    },
+    "fix": {
+      "varianten": {
+        "2": {
+          "A": 5,
+          "B": 4,
+          "C": 5,
+          "D": 4,
+          "E": 4,
+          "F": 2,
+          "summe": 84.0
+        },
+        "3": {
+          "A": 3,
+          "B": 5,
+          "C": 5,
+          "D": 4,
+          "E": 4,
+          "F": 4,
+          "summe": 82.0
+        },
+        "4": {
+          "A": 4,
+          "B": 4,
+          "C": 4,
+          "D": 4,
+          "E": 4,
+          "F": 4,
+          "summe": 80.0
+        },
+        "5": {
+          "A": 4,
+          "B": 4,
+          "C": 3,
+          "D": 3,
+          "E": 4,
+          "F": 4,
+          "summe": 75.0
+        }
+      },
+      "platz1": "2",
+      "abstand_ok": true,
+      "ki_look": "Agentur: Monatskalender mit faelligen Tagen, 'kommt noch' gegen 'bezahlt' (durchgestrichen) und Kuendigungsfrist im Text sind eigenstaendig.",
+      "gegenprobe": "Klar andere App: Finanzguru zeigt eine Vertragsliste mit 'Kuendigen' je Zeile; hier steht der Kalender oben und die Liste ist nach Zeit getrennt.",
+      "verbesserungen": [
+        {
+          "text": "Knopfreihe '+ Fixkosten / Versicherung / Verein / Sparplan' passt in 8 Sprachen nicht auf kleine iPhones: ein Knopf '+ Fixkosten', Art erst im naechsten Schritt waehlen.",
+          "gewicht": "hoch"
+        },
+        {
+          "text": "Durchgestrichene Mini-Zahlen im Kalender (838, 35) sind kaum lesbar; nur Punkt im Kalender, Betraege in der Liste.",
+          "gewicht": "mittel"
+        },
+        {
+          "text": "Kuendigungs-Wecker aus Variante 4 als Abschnitt oder Hinweis einbinden (staerkster eigener Nutzen).",
+          "gewicht": "mittel"
+        }
+      ]
+    },
+    "profil": {
+      "varianten": {
+        "2": {
+          "A": 4,
+          "B": 4,
+          "C": 5,
+          "D": 3,
+          "E": 4,
+          "F": 4,
+          "summe": 81.0
+        },
+        "3": {
+          "A": 5,
+          "B": 5,
+          "C": 5,
+          "D": 4,
+          "E": 5,
+          "F": 3,
+          "summe": 94.0
+        },
+        "4": {
+          "A": 4,
+          "B": 5,
+          "C": 3,
+          "D": 5,
+          "E": 3,
+          "F": 4,
+          "summe": 79.0
+        },
+        "5": {
+          "A": 4,
+          "B": 4,
+          "C": 5,
+          "D": 4,
+          "E": 3,
+          "F": 4,
+          "summe": 79.0
+        }
+      },
+      "platz1": "3",
+      "abstand_ok": true,
+      "ki_look": "Agentur: 'Dein Monat in einem Satz' fasst die Einstellungen als Rechnung zusammen - ungewoehnlich und verstaendlich. Variante 4 wirkt wie Standard-Einstellungen mit Werbebanner.",
+      "gegenprobe": "Klar andere App: kein Nutzerkonto, keine Bankzugaenge, kein Abmelden; stattdessen Monatsrechnung und 'nur dieses iPhone'.",
+      "verbesserungen": [
+        {
+          "text": "Satz mit eingesetzten Zahlen in 8 Sprachen als festen Baustein (Zeilen statt Fliesssatz) absichern, sonst bricht die Satzstellung.",
+          "gewicht": "mittel"
+        },
+        {
+          "text": "Face-ID-Sperre fehlt; als Zeile ergaenzen und einen normalen iOS-Schalter nehmen (der eckige Schalter in Variante 2 ist unklar: an oder aus?).",
+          "gewicht": "mittel"
+        },
+        {
+          "text": "Bei 'Monatsrest Voll' kurz zeigen, was gratis bleibt (wie Variante 2) - ehrlich ohne Werbebanner.",
+          "gewicht": "niedrig"
+        }
+      ]
+    }
+  },
+  "stil": {
+    "platz1": "Einmachglas",
+    "begruendung": "Einziger Stil, der sich in Farbe (Pflaume statt Orange des Marktfuehrer-Bilds) und Form (runde Knoepfe, Kreisziffern) klar abhebt und dabei gut lesbar bleibt; passt zum Toepfe-als-Glaeser-Bild. Ueberweisungstraeger teilt das Orange mit dem Marktfuehrer, Thermobon (alles Schreibmaschinenschrift) bricht Namen um und ist schwer lesbar, Endlospapier setzt auf Rot/Gruen (schlecht bei Farbsehschwaeche), Wechselgeld nutzt eine schmale Schrift, die kleine Zahlen schwer lesbar macht. Vorbehalt: die kursive Ueberschrift sparsam einsetzen."
+  }
+}
