@@ -8,8 +8,11 @@
   des laufenden Wandklar-Laufs eintragen (sonst läuft Wandklar doppelt). Commit OHNE [skip ci], sonst startet der Lauf nicht.
 - Bau: `Sources/Style.swift` (Pass: Farben, Schriften, Stempel, Feld, Gravidogramm, Maßband, Zeile), Schriften in `Resources/Fonts` (UIAppFonts in project.yml),
   HomeView neu (Kopf, Streifen, Maßband, Termin-Stempel, nummerierte Schnellwege), Theme in Recipe.swift auf Mutterpass. 7 neue Textschlüssel in 8 Sprachen.
-- Als Nächstes: CI-Ergebnis prüfen; Wehen-Timer (Notruf-Band, 5-1-1-Feldleiste, breiter Knopf unten), Woche (Wochenleiste, Schlagzeile, Haken-Liste), Werkzeuge (Register-Liste),
-  Ich (Stammblatt), Essens-Ergebnis (Stempel + Tabelle + Warnsatz) im Mutterpass-Stil; dann Astra-Ergebnis einarbeiten, Bildschirmfotos, TestFlight.
+- Gebaut im Mutterpass-Stil (noch ohne CI-Ergebnis, Lauf auf 5091f840): Heute, Wehen-Timer (Notfall-Band, Feldleiste, Tabelle, Knopf unten), Woche (Registerleiste,
+  Schlagzeile „So groß wie …“, Text-Reiter, Messzeile), Werkzeuge (Register in 3 Gruppen), Ich (Hintergrund/Tönung; Liste bleibt Apple-Standard aus dem Kern),
+  Essens-Ergebnis (Stempel-Urteil, Warnsatz „Schätzung aus dem Foto …“, eckige Marken). Titelschrift Epilogue (Bricolage war im Register mit Blau+Rot belegt).
+- Als Nächstes: CI prüfen und Fehler beheben; Astra-Urteil (frage-design-schwangerschaft-1) abholen → abstimmung.md, ggf. Runde 2; übrige Bildschirme (Tritte, Werte,
+  Termine, Listen, Verlauf, Lexikon) im Stil nachziehen; Bildschirmfotos; TestFlight 1.0.1.
 
 
 Chat „1 App-Programmierung › Schwangerschaft“ (Konto 1). Zweig `claude/schwangerschaft-leitbild` (von `claude/project-thread-hebc7k`), Commits `[skip ci]`.

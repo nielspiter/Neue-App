@@ -12,3 +12,4 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 - 2026-12-14 16:45 Wien · Konto 1 · Aufträge 15:00–15:40 (Entwurfsseite neu, selbst vervollständigen) · Entwurfsseite mit 5 Stilen und 35 Varianten, neue Frage; Videos ins Leitbild; Store-Texte 8 Sprachen; Datenschutzseite.
 - 2026-12-14 16:12 Wien · Konto 2 · Startauftrag koordination/start-konto2/schwangerschaft.md („übernimm sofort alle Apps bis Mittwoch 9 Uhr“) · Konto 2 übernimmt Schwangerschaft.
 - 2026-12-14 16:22 Wien · Konto 2 · Startauftrag Konto 2, Vorrang (a)+(b) · Neuer Platz 1 „Mutterpass“ (kein KI-Look, 5 eigene Grundstile, blinde Gegenprobe bestanden), Startbildschirm und Theme gebaut, Schriften eingebunden; Prüflauf gestartet.
+- 2026-12-14 16:29 Wien · Konto 2 · (Vorrang b) · Woche, Werkzeuge, Wehen-Timer, Ich, Essens-Ergebnis im Mutterpass-Stil gebaut; Astra-Auftrag in der Warteschlange; Prüflauf wartet auf Rechner.
