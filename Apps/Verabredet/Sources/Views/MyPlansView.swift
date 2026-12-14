@@ -139,8 +139,8 @@ struct MyPlansView: View {
                 }
             }
             .padding(12)
-            .background(Palette.card)
-            .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
             .padding(.leading, 50)
         }
     }

@@ -143,8 +143,8 @@ struct PlanDetailView: View {
                 .font(Typo.text(17, .regular, .body))
                 .foregroundStyle(Palette.ink)
                 .padding(12)
-                .background(Palette.card)
-                .overlay(Rectangle().stroke(Palette.ink, lineWidth: Palette.rule))
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                 .focused($focused)
                 .submitLabel(.done)
                 .onChange(of: text) { _, new in
@@ -174,8 +174,8 @@ struct PlanDetailView: View {
             Text("„\(application.sentence)“").font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.card)
-                .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
             Text(statusText(application, owner: owner)).font(Typo.body).foregroundStyle(Palette.sub)
             if application.status == .accepted {
                 Button(T("apply.toMeeting")) { nav.tab = .meetings; dismiss() }.buttonStyle(.block)

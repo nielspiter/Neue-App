@@ -134,9 +134,9 @@ struct ProfileView: View {
                         }
                         .foregroundStyle(Palette.onMarker)
                         .padding(.horizontal, 4).padding(.vertical, 1)
-                        .background(Palette.marker)
+                        .background(Palette.marker, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
-                    .overlay(Rectangle().stroke(hasAdvice ? Palette.marker : Color.clear, lineWidth: 2))
+                    .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(hasAdvice ? Palette.marker : Color.clear, lineWidth: 2))
                     .contextMenu {
                         if index > 0 {
                             Button(T("me.photo.first")) { movePhoto(file) }
@@ -156,7 +156,7 @@ struct ProfileView: View {
                     .foregroundStyle(Palette.ink)
                     .frame(minWidth: 0, maxWidth: .infinity, minHeight: 90)
                     .aspectRatio(1, contentMode: .fit)
-                    .overlay(Rectangle().stroke(Palette.ink, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                    .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.ink, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
                     .contentShape(Rectangle())
                 }
                 .accessibilityLabel(T("me.photo.add"))
@@ -191,7 +191,7 @@ struct ProfileView: View {
     private var sentences: some View {
         VStack(alignment: .leading, spacing: 0) {
             Kicker(text: T("me.sentences"))
-            Rectangle().fill(Palette.ink).frame(height: Palette.rule).padding(.top, 4)
+            Rectangle().fill(Palette.hair).frame(height: Palette.hairline).padding(.top, 4)
             ForEach(0..<3, id: \.self) { i in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("\(i + 1)").font(Typo.mono(14, .body)).foregroundStyle(Palette.sub)

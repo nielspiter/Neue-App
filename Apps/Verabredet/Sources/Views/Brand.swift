@@ -1,23 +1,24 @@
 import SwiftUI
 import PhotoCore
 
-/// Schriften des Grundstils „Programmheft“: DM Serif Display (Titel), DM Sans (Text), Fragment Mono (Uhrzeiten, Zähler).
-/// Alle drei SIL Open Font License (`Resources/Fonts`). Alle Größen wachsen mit der Textgröße des iPhones mit.
+/// Schrift des Grundstils „Minze“: Manrope (variabel, SIL Open Font License, `Resources/Fonts`) – Titel halbfett, Text normal,
+/// Uhrzeiten und Zähler groß und leicht mit gleich breiten Ziffern. Alle Größen wachsen mit der Textgröße des iPhones mit.
 enum Typo {
     static func head(_ size: CGFloat, _ style: Font.TextStyle = .title) -> Font {
-        .custom("DMSerifDisplay-Regular", size: size, relativeTo: style)
+        .custom("Manrope", size: size, relativeTo: style).weight(.semibold)
     }
 
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        .custom("DM Sans", size: size, relativeTo: style).weight(weight)
+        .custom("Manrope", size: size, relativeTo: style).weight(weight)
     }
 
+    /// Große, leichte Zahlen (Uhrzeiten, Zähler).
     static func mono(_ size: CGFloat, _ style: Font.TextStyle = .title) -> Font {
-        .custom("FragmentMono-Regular", size: size, relativeTo: style)
+        .custom("Manrope", size: size, relativeTo: style).weight(.light).monospacedDigit()
     }
 
-    /// Kleine Zeile über einem Abschnitt („SAMSTAG, 19. DEZEMBER“), in Großbuchstaben, dunkelgrau.
-    static let kicker = text(12, .bold, .caption)
+    /// Kleine Zeile über einem Abschnitt („SAMSTAG, 19. DEZEMBER“), in Großbuchstaben, grau.
+    static let kicker = text(12, .semibold, .caption)
     static let body = text(16, .regular, .body)
     static let small = text(13, .regular, .footnote)
 }
@@ -35,12 +36,21 @@ struct Kicker: View {
     }
 }
 
-/// Doppelte Kopflinie (2 px + Haarlinie) wie unter einem Zeitungstitel. Markenzeichen des Stils.
+/// Trenner unter einem Titel: eine feine Haarlinie (Stil „Minze“; früher doppelte Kopflinie).
 struct DoubleRule: View {
     var body: some View {
-        VStack(spacing: 2) {
-            Rectangle().fill(Palette.ink).frame(height: Palette.rule)
-            Rectangle().fill(Palette.ink).frame(height: Palette.hairline)
+        Rectangle().fill(Palette.hair).frame(height: Palette.hairline)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Markenzeichen: zwei Punkte (Duo) – Minze und Pfirsich.
+struct DuoDots: View {
+    var size: CGFloat = 7
+    var body: some View {
+        HStack(spacing: size * 0.4) {
+            Circle().fill(Palette.accent).frame(width: size, height: size)
+            Circle().fill(Palette.marker).frame(width: size, height: size)
         }
         .accessibilityHidden(true)
     }
@@ -54,12 +64,12 @@ struct Hair: View {
     }
 }
 
-/// Stellvertreter für ein Personenbild (Beispiel-Personen haben keine Fotos): Kopf und Schultern als Fläche, eckig.
+/// Stellvertreter für ein Personenbild (Beispiel-Personen haben keine Fotos): Kopf und Schultern als Fläche, rund.
 struct Silhouette: View {
     var size: CGFloat = 24
     var body: some View {
         ZStack {
-            Rectangle().fill(Palette.hair)
+            Circle().fill(Palette.hair)
             GeometryReader { geo in
                 let w = geo.size.width
                 Circle().fill(Palette.sub).frame(width: w * 0.38, height: w * 0.38).position(x: w / 2, y: w * 0.36)
@@ -68,7 +78,7 @@ struct Silhouette: View {
             .clipped()
         }
         .frame(width: size, height: size)
-        .clipped()
+        .clipShape(Circle())
         .accessibilityHidden(true)
     }
 }
@@ -99,6 +109,7 @@ struct PersonLine: View {
     var body: some View {
         HStack(spacing: 8) {
             Silhouette(size: 22)
+            DuoDots(size: 6)
             Text("\(person.firstName), \(person.age)").font(Typo.text(14, .medium, .subheadline)).foregroundStyle(Palette.ink)
             if let detail {
                 Text(detail).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub).lineLimit(1)
@@ -108,7 +119,7 @@ struct PersonLine: View {
     }
 }
 
-/// Stempelrahmen (gerade, nicht schräg: passt auch bei großer Schrift und langen Sprachen).
+/// Hervorgehobene Kachel (früher Stempelrahmen): weiche Fläche in Minze, große leichte Zahl.
 struct Stamp: View {
     let top: String
     let big: String
@@ -123,8 +134,8 @@ struct Stamp: View {
             Text(bottom).font(Typo.text(12, .bold, .caption)).multilineTextAlignment(.center)
         }
         .foregroundStyle(color)
-        .padding(.horizontal, 10).padding(.vertical, 6)
-        .overlay(Rectangle().stroke(color, lineWidth: Palette.rule))
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(Palette.tint, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
@@ -136,24 +147,24 @@ struct Marked: View {
     var font: Font = Typo.head(30)
     var body: some View {
         Text(text).font(font).foregroundStyle(Palette.onMarker)
-            .padding(.horizontal, 3)
-            .background(Palette.marker)
+            .padding(.horizontal, 6)
+            .background(Palette.marker, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
 
-/// Großer eckiger Knopf (Flaschengrün), optional mit Zusatz rechts („noch 4 diese Woche“).
+/// Großer, weich gerundeter Knopf (Minze), optional mit Zusatz rechts („noch 4 diese Woche“).
 struct BlockButtonStyle: ButtonStyle {
     var filled = true
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Typo.text(17, .bold, .headline))
+            .font(Typo.text(17, .semibold, .headline))
             .foregroundStyle(filled ? Palette.onAccent : Palette.ink)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(filled ? Palette.accent : Palette.card)
-            .overlay(Rectangle().stroke(filled ? Palette.accent : Palette.ink, lineWidth: filled ? 0 : 1.5))
+            .background(filled ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(filled ? Color.clear : Palette.hair, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.8 : 1)
-            .contentShape(Rectangle())
+            .contentShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
     }
 }
 
@@ -162,7 +173,7 @@ extension ButtonStyle where Self == BlockButtonStyle {
     static var blockOutline: BlockButtonStyle { BlockButtonStyle(filled: false) }
 }
 
-/// Auswahlfeld in einer Reihe (Tag, Uhrzeit, Absicht): schwarz gefüllt, wenn gewählt.
+/// Auswahlfeld in einer Reihe (Tag, Uhrzeit, Absicht): dunkel gefüllt, wenn gewählt, sonst hellgraue Fläche.
 struct SegmentCell: View {
     let title: String
     var sub: String?
@@ -179,19 +190,19 @@ struct SegmentCell: View {
                     Text(sub).font(Typo.text(11, .regular, .caption2)).lineLimit(1)
                 }
             }
-            .foregroundStyle(selected ? Palette.paper : Palette.ink)
+            .foregroundStyle(selected ? Palette.card : Palette.ink)
             .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.vertical, 4)
-            .background(selected ? Palette.ink : Palette.card)
-            .overlay(Rectangle().stroke(Palette.ink, lineWidth: 1))
-            .contentShape(Rectangle())
+            .background(selected ? Palette.ink : Palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(selected ? Color.clear : Palette.hair, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
-/// Wählbares Wort (Vorschläge, Stadtteile, Satzanfänge): eckiger Rahmen.
+/// Wählbares Wort (Vorschläge, Stadtteile, Satzanfänge): runde Kapsel.
 struct WordChip: View {
     let title: String
     var selected = false
@@ -200,12 +211,12 @@ struct WordChip: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(Typo.text(15, selected ? .bold : .medium, .body))
+                .font(Typo.text(15, selected ? .semibold : .medium, .body))
                 .foregroundStyle(selected ? Palette.onAccent : Palette.ink)
-                .padding(.horizontal, 12).padding(.vertical, 9)
-                .background(selected ? Palette.accent : Palette.card)
-                .overlay(Rectangle().stroke(selected ? Palette.accent : Palette.ink, lineWidth: 1))
-                .contentShape(Rectangle())
+                .padding(.horizontal, 14).padding(.vertical, 9)
+                .background(selected ? Palette.accent : Palette.card, in: Capsule())
+                .overlay(Capsule().stroke(selected ? Color.clear : Palette.hair, lineWidth: 1))
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -238,7 +249,7 @@ struct FactRow: View {
     }
 }
 
-/// Bildschirm-Hintergrund des Stils (kühles Grau, ohne Verlauf).
+/// Bildschirm-Hintergrund des Stils (sehr helles, kühles Grau, ohne Verlauf).
 extension View {
     func paperBackground() -> some View {
         background(Palette.paper.ignoresSafeArea())

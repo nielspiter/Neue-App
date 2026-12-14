@@ -13,16 +13,16 @@ enum AppRecipe {
     static let theme: Theme = {
         var theme = Theme(
             accent: Palette.accent,
-            accentSecondary: Palette.accent,
+            accentSecondary: Palette.marker,
             onAccent: Palette.onAccent,
-            fontDesign: .serif,
-            cornerRadius: 0,
+            fontDesign: .default,
+            cornerRadius: 18,
             scanSymbol: "pencil",
-            surface: .outlined,
-            buttonShape: .block,
+            surface: .elevated,
+            buttonShape: .rounded,
             buttonFill: .solid,
-            backdrop: .tinted,
-            headingWeight: .heavy,
+            backdrop: .plain,
+            headingWeight: .semibold,
             layout: LayoutVariants(
                 shell: .quiet,
                 onboardingProgress: .counter,
@@ -123,24 +123,26 @@ enum AppRecipe {
     }
 }
 
-/// Grundstil „Programmheft“ (Platz 1 aller Bildschirme, `entwuerfe/bewertung.md`): Flaschengrün für Zusagen,
-/// Leuchtmarker-Gelb nur für das, was diese Woche zählt, kühles Grau als Papier, 0-px-Ecken, Haarlinien, keine Schatten.
-/// Alle Farben nur hier.
+/// Grundstil „Minze“ (v2, Claude-Platz 1 vorläufig bis zur Astra-Abstimmung, `entwuerfe/v2/README.md`; SOLL.md 22:55/23:00):
+/// leicht und modern – Weiß, kühles Hellgrau, Minzgrün für Zusagen, Pfirsich nur für das, was diese Woche zählt, weiche Ecken.
+/// Alle Farben nur hier. (Namen der Werte bleiben, damit ein Stilwechsel nur diese Stelle betrifft.)
 enum Palette {
-    static let accent = dynamic(0x0B6E4F, 0x4FC79A)
-    static let onAccent = dynamic(0xFFFFFF, 0x06140F)
-    /// Leuchtmarker. Text darauf immer dunkel (`onMarker`), auch im Dunkelmodus.
-    static let marker = dynamic(0xFFE03A, 0xFFE03A)
-    static let onMarker = hex(0x101214)
-    static let ink = dynamic(0x101214, 0xEEF0F1)
-    static let sub = dynamic(0x50565D, 0xA9B0B7)
-    static let hair = dynamic(0xC8CDD2, 0x3A3F45)
-    static let paper = dynamic(0xEEF0F1, 0x101214)
-    static let card = dynamic(0xFFFFFF, 0x1A1D20)
-    static let tint = dynamic(0xE2EFE9, 0x16332A)
-    static let warn = dynamic(0xB3261E, 0xFF8A80)
-    /// Dicke Linie (Kopflinie, Rahmen) und Haarlinie.
-    static let rule: CGFloat = 2
+    static let accent = dynamic(0x087F70, 0x3ED6BE)
+    static let onAccent = dynamic(0xFFFFFF, 0x04201B)
+    /// Zweiter Akzent (Pfirsich). Text darauf immer dunkel (`onMarker`), auch im Dunkelmodus.
+    static let marker = dynamic(0xFFC9B9, 0xFFB4A2)
+    static let onMarker = hex(0x13171C)
+    static let ink = dynamic(0x13171C, 0xEEF1F3)
+    static let sub = dynamic(0x6B7380, 0xA3ACB8)
+    static let hair = dynamic(0xE4E8EC, 0x2A3036)
+    static let paper = dynamic(0xF6F8F9, 0x0E1114)
+    static let card = dynamic(0xFFFFFF, 0x181C20)
+    static let tint = dynamic(0xE3F7F3, 0x123029)
+    static let warn = dynamic(0xC2362B, 0xFF8A80)
+    /// Ecken von Karten und Feldern.
+    static let radius: CGFloat = 18
+    /// Linie (Leiste, Trenner) und Haarlinie.
+    static let rule: CGFloat = 1
     static let hairline: CGFloat = 1
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {

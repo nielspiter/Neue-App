@@ -35,10 +35,10 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
-        UIAppFonts: [DMSerifDisplay-Regular.ttf, DMSans-Variable.ttf, FragmentMono-Regular.ttf]
+        UIAppFonts: [Manrope-Variable.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Verabredet braucht die Kamera für das Selfie der Echtheits-Prüfung. Das Selfie geht nur zur Prüfung an den KI-Dienst und wird nicht gespeichert."
-        NSPhotoLibraryUsageDescription: "Verabredet öffnet deine Fotos, damit du Bilder für deinen Steckbrief auswählst."
+        NSCameraUsageDescription: "PlanDuo braucht die Kamera für das Selfie der Echtheits-Prüfung. Das Selfie geht nur zur Prüfung an den KI-Dienst und wird nicht gespeichert."
+        NSPhotoLibraryUsageDescription: "PlanDuo öffnet deine Fotos, damit du Bilder für deinen Steckbrief auswählst."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

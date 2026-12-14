@@ -84,7 +84,7 @@ struct WeekView: View {
                 Stamp(top: T("stamp.left"), big: "\(left)", bottom: T("stamp.applications"),
                       color: left == 0 ? Palette.warn : Palette.ink)
                     .fixedSize()
-                    .background(Palette.card)
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("stamp.a11y", left))
@@ -108,7 +108,7 @@ struct WeekView: View {
                 Group {
                     if applied {
                         Text(day.weekdayShort).font(Typo.head(24)).foregroundStyle(Palette.onMarker)
-                            .padding(.horizontal, 2).background(Palette.marker)
+                            .padding(.horizontal, 2).background(Palette.marker, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     } else {
                         Text(day.weekdayShort).font(Typo.head(24)).foregroundStyle(Palette.ink)
                     }

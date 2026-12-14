@@ -52,7 +52,7 @@ struct RootView: View {
                 }
                 .foregroundStyle(Palette.onAccent)
                 .frame(maxWidth: .infinity, minHeight: 50)
-                .background(Palette.accent)
+                .background(Palette.accent, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -67,7 +67,7 @@ struct RootView: View {
         .padding(.top, 6)
         .frame(maxWidth: .infinity)
         .background(Palette.paper.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: Palette.rule) }
+        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: Palette.hairline) }
     }
 
     private var pendingIncoming: Int {
@@ -90,7 +90,7 @@ struct RootView: View {
                         if badge > 0 {
                             Text("\(badge)").font(Typo.mono(11, .caption2)).foregroundStyle(Palette.onMarker)
                                 .padding(.horizontal, 4).padding(.vertical, 1)
-                                .background(Palette.marker)
+                                .background(Palette.marker, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                                 .offset(x: 10, y: -6)
                         }
                     }

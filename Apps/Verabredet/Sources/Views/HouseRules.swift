@@ -29,8 +29,8 @@ struct HouseRulesCard: View {
             .accessibilityIdentifier("rulesAgree")
         }
         .padding(16)
-        .background(Palette.card)
-        .overlay(Rectangle().stroke(Palette.ink, lineWidth: Palette.hairline))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
     }
 }
 
@@ -49,7 +49,7 @@ struct PausedBanner: View {
                     .font(Typo.text(14, .bold, .subheadline)).foregroundStyle(Palette.onMarker)
             }
             .padding(10)
-            .background(Palette.marker)
+            .background(Palette.marker, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .padding(.top, 8)
         }
     }

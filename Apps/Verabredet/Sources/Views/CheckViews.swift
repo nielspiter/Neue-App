@@ -66,7 +66,7 @@ struct CheckResultView: View {
                 Kicker(text: T("check.result.kicker", Date.now.numericDay, Date.now.timeText))
                 if scan.isDemo {
                     Text(T("check.demo")).font(Typo.small).foregroundStyle(Palette.onMarker)
-                        .padding(6).background(Palette.marker)
+                        .padding(6).background(Palette.marker, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 if job.mode == .verify { verify } else { advice }
                 Text(job.mode == .verify ? T("verify.footer") : T("advice.footer"))
@@ -143,7 +143,7 @@ struct CheckResultView: View {
                         .foregroundStyle(level == v.confidence ? Palette.onAccent : Palette.ink)
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .background(level == v.confidence ? Palette.accent : Palette.card)
-                        .overlay(Rectangle().stroke(Palette.ink, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                         .lineLimit(1).minimumScaleFactor(0.6)
                 }
             }
@@ -203,7 +203,7 @@ struct CheckResultView: View {
                             .font(Typo.text(12, .bold, .caption))
                             .foregroundStyle(item.isOK ? Palette.onAccent : Palette.onMarker)
                             .padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(item.isOK ? Palette.accent : Palette.marker)
+                            .background(item.isOK ? Palette.accent : Palette.marker, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
                         Text(item.advice).font(Typo.text(15, .bold, .body)).foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(T("advice.because", item.because)).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)

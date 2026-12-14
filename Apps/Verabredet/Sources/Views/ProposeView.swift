@@ -92,7 +92,7 @@ struct ProposeView: View {
 
     private var steps: some View {
         VStack(spacing: 0) {
-            Rectangle().fill(Palette.ink).frame(height: Palette.rule)
+            Rectangle().fill(Palette.hair).frame(height: Palette.hairline)
             HStack(spacing: 6) {
                 ForEach(Step.allCases, id: \.rawValue) { s in
                     VStack(alignment: .leading, spacing: 4) {
@@ -178,8 +178,8 @@ struct ProposeView: View {
                 TextField(T("propose.what.placeholder"), text: $custom)
                     .font(Typo.text(16, .regular, .body))
                     .padding(10)
-                    .background(Palette.card)
-                    .overlay(Rectangle().stroke(Palette.ink, lineWidth: 1))
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                     .submitLabel(.next)
                     .onSubmit(takeCustom)
                     .onChange(of: custom) { _, new in if new.count > 90 { custom = String(new.prefix(90)) } }
@@ -187,7 +187,7 @@ struct ProposeView: View {
                     .font(Typo.text(15, .bold, .body))
                     .foregroundStyle(Palette.onAccent)
                     .padding(.horizontal, 14).frame(minHeight: 44)
-                    .background(Palette.accent)
+                    .background(Palette.accent, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
                     .disabled(custom.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         case .when:

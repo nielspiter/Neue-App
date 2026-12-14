@@ -150,19 +150,19 @@ struct MeetingDetail: View {
             Label(T("meeting.share"), systemImage: "square.and.arrow.up")
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(Palette.onAccent)
-                .background(Palette.accent)
+                .background(Palette.accent, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
         }
         let cancel = Button { confirmCancel = true } label: {
             Label(T("meeting.cancel"), systemImage: "xmark").frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(Palette.ink)
-                .background(Palette.card)
-                .overlay(Rectangle().stroke(Palette.ink, lineWidth: 1))
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
         }
         let report = Button { showSafety = true } label: {
             Label(T("safety.report"), systemImage: "flag").frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(Palette.ink)
-                .background(Palette.card)
-                .overlay(Rectangle().stroke(Palette.ink, lineWidth: 1))
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
         }
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 0) { share; cancel; report }
@@ -211,7 +211,7 @@ struct MeetingDetail: View {
                             .font(Typo.text(15, .regular, .body))
                             .foregroundStyle(Palette.ink)
                             .padding(10)
-                            .background(message.fromMe ? Palette.tint : Palette.paper)
+                            .background(message.fromMe ? Palette.tint : Palette.paper, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
                             .accessibilityLabel(message.fromMe ? T("chat.me", message.text) : T("chat.them", partner?.firstName ?? "", message.text))
                         if !message.fromMe { Spacer(minLength: 40) }
                     }
@@ -232,7 +232,7 @@ struct MeetingDetail: View {
                         Image(systemName: "arrow.up").font(.system(size: 16, weight: .bold))
                             .foregroundStyle(Palette.onAccent)
                             .frame(width: 40, height: 40)
-                            .background(Palette.accent)
+                            .background(Palette.accent, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -253,7 +253,7 @@ struct MeetingDetail: View {
                     .padding(12)
             }
         }
-        .background(Palette.card)
-        .overlay(Rectangle().stroke(Palette.ink, lineWidth: 1))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
     }
 }
