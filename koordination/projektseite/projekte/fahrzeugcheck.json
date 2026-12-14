@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "carVertical (DE: App Store 4,7★, ca. 2.000–2.850 Bewertungen; Firma 75,8 Mio € Umsatz 2025) · US: CARFAX (4,9★, ca. 368.000)",
  "kurz": "Gebrauchtwagen-Besichtigung mit Fotos und KI: Prüfbericht, Verhandlungsliste, Fahrgestellnummer offline – ohne Datenkauf, ohne Konto.",
- "aktualisiert": "2026-12-14 18:05 Wien",
+ "aktualisiert": "2026-12-14 21:57 Wien",
  "von": "1 App-Programmierung › Fahrzeug-Check (Konto 2)",
  "ampel": "gruen",
  "fortschritt": 58,
- "stand": "Testversion 1 gebaut (offline geprüft, 21 App-Tests, Proxy-Rezept); erster Prüflauf auf GitHub läuft (49343009122).",
+ "stand": "Prüflauf 1: App übersetzt, nur Tests rot → behoben, Prüflauf 2 läuft. 31 Videos ausgewertet. Astra (Name, Entwürfe) in der Warteschlange.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten, Fehler beheben, dann TestFlight; Astra Name + Entwürfe einarbeiten.",
+ "naechstes": "Prüflauf 2 auswerten, TestFlight; Astra-Ergebnisse einarbeiten (Teil 2 des Chats).",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -388,6 +388,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Prüflauf 1 ausgewertet, Fehler in den Tests behoben, Lauf 2 gestartet; Übergabe an Teil 2."
+  },
   {
    "datum": "2026-12-14",
    "text": "Bau Testversion 1, erster Prüflauf gestartet."
