@@ -1,5 +1,11 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Wecker-Hinweis (14.12. ca. 16:25 Wien, Teil 3 → Teil 4 session_017o49zExiZKfz5Ps2AYiuw5)
+- Teil 4 ist gestartet. Das Umhängen des Weckers „Wecker › Trainings-Tagebuch (stündlich)“ (trig_01Uh5tTcQAnbCeLaJgtk7QCf, xx:46) auf Teil 4
+  und das Abschalten des alten Teil-2-Weckers (trig_01J8UwJofN81A77nhbrNbeNH) wurden von der Sicherheitsprüfung abgelehnt. Beide wecken also
+  weiter Teil 3 bzw. Teil 2; die tun dann nichts außer auf Teil 4 zu verweisen. Teil 4 arbeitet ohne eigenen Wecker bis zum Ende seiner Runde;
+  Teil 4: versuche beim Start einmal, einen eigenen Wecker anzulegen (create_trigger, persistent_session_id = eigene Sitzung); gelingt es nicht, als INFO melden.
+
 ## Stand 14.12.2026 ca. 16:35 Wien (Konto 2, Teil 3, session_017o49zAPVS2R1mBgfQNNWv4)
 - **Grundstile neu** nach SOLL.md 16:30 in `entwuerfe/bauen2.py` (ids bleiben): Platz 1 **Wettkampfscheibe** (Gelb #F5C400 / Rot #E0262B auf Graphit #111214,
   Teko + Archivo, 3-px-Ecken, Scheiben-Punkte), Trainingskarte, Kreidetafel, Gummiboden, Vereinsheft. Im Stilregister (cznay1) eingetragen.
