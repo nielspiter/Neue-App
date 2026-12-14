@@ -6,6 +6,8 @@
 "common.cancel" = "Cancel";
 "ideas.sub" = "What would you like to refresh?";
 "ideas.continue" = "Plan %d of %d · continue";
+"ideas.continue.title" = "Continue";
+"ideas.next" = "Next: %@";
 "tool.room" = "Restyle a room";
 "tool.room.d" = "Take a photo, pick a style, get ideas for exactly this room";
 "tool.exterior" = "House exterior";

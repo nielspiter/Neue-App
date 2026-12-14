@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import SwiftUI
+import PhotoCore
 
 /// Ergebnis der KI (Proxy-Rezept `interior`, `proxy/src/recipes/interior.ts`).
 struct InteriorProposal: Codable, Equatable {
@@ -16,6 +17,13 @@ struct InteriorProposal: Codable, Equatable {
         var hex: String
         var use: String
         var color: Color { Color(hexString: hex) }
+        /// Dunkle Farbe → helle Schrift darauf.
+        var isDark: Bool {
+            let cleaned = hex.replacingOccurrences(of: "#", with: "")
+            guard cleaned.count == 6, let v = UInt32(cleaned, radix: 16) else { return false }
+            let r = Double((v >> 16) & 0xFF), g = Double((v >> 8) & 0xFF), b = Double(v & 0xFF)
+            return (0.299 * r + 0.587 * g + 0.114 * b) < 140
+        }
     }
 
     struct Change: Codable, Equatable, Hashable {

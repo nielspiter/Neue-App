@@ -54,48 +54,44 @@ struct ProposalContent: View {
     var onToggle: ((Int) -> Void)?
     @Environment(\.theme) private var theme
 
+    /// Entwurf Ergebnis-A2 (Empfehlung): Stil groß, Farben als Band, Foto klein neben „bleibt“, Schritte nummeriert.
     var body: some View {
         VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-            if let photo {
-                Image(uiImage: photo).resizable().scaledToFill()
-                    .frame(maxWidth: .infinity).frame(height: 190).clipped()
-                    .clipShape(RoundedRectangle(cornerRadius: PremiumMetrics.cardRadius))
-            }
             if isDemo { InfoPill(T("result.demo"), systemImage: "info.circle") }
             Text(T("result.kicker", T("room.kind.\(proposal.room.kind)"))).textRole(.note).foregroundStyle(.secondary)
             Text(proposal.styleTitle).font(theme.heading(.largeTitle)).accessibilityAddTraits(.isHeader)
             Text(proposal.idea).textRole(.body)
-            if !proposal.keeps.isEmpty {
+            HStack(spacing: 0) {
+                ForEach(proposal.palette, id: \.self) { swatch in
+                    swatch.color.overlay(alignment: .bottomLeading) {
+                        Text(swatch.name).font(.caption2).padding(5)
+                            .foregroundStyle(swatch.isDark ? Color.white : Color.black.opacity(0.75))
+                    }
+                    .accessibilityElement().accessibilityLabel("\(swatch.name): \(swatch.use)")
+                }
+            }
+            .frame(height: 70)
+            .clipShape(RoundedRectangle(cornerRadius: PremiumMetrics.cardRadius))
+            HStack(alignment: .top, spacing: 8) {
+                if let photo {
+                    Image(uiImage: photo).resizable().scaledToFill()
+                        .frame(maxWidth: .infinity).frame(height: 120).clipped()
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
                 Card {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Label(T("result.keeps"), systemImage: "lock.fill").textRole(.bodyStrong).foregroundStyle(theme.accentSecondary)
-                        Text(proposal.keeps.joined(separator: " · ")).textRole(.body)
+                        Text(proposal.keeps.joined(separator: "\n")).textRole(.note)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            SectionHeader(T("result.palette"))
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(proposal.palette, id: \.self) { swatch in
-                        VStack(spacing: 4) {
-                            RoundedRectangle(cornerRadius: 14).fill(swatch.color).frame(width: 64, height: 64)
-                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(.black.opacity(0.08)))
-                            Text(swatch.name).textRole(.note).lineLimit(1)
-                            Text(swatch.use).font(.caption2).foregroundStyle(.secondary).lineLimit(2).frame(width: 72)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-            }
             SectionHeader(T("result.steps"), trailing: proposal.totalText)
-            Card {
-                VStack(spacing: 0) {
-                    ForEach(Array(proposal.changes.enumerated()), id: \.offset) { index, change in
-                        changeRow(index, change)
-                        if index < proposal.changes.count - 1 { Divider() }
-                    }
-                }
+            ForEach(Array(proposal.changes.enumerated()), id: \.offset) { index, change in
+                Card { changeRow(index, change) }
+            }
+            if !proposal.palette.isEmpty {
+                Text(proposal.palette.map { "\($0.name): \($0.use)" }.joined(separator: " · ")).textRole(.note).foregroundStyle(.secondary)
             }
             if !proposal.renterNote.isEmpty {
                 Label(proposal.renterNote, systemImage: "key.fill").textRole(.note).foregroundStyle(.secondary)
@@ -118,7 +114,8 @@ struct ProposalContent: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(done.contains(index) ? T("plan.undo") : T("plan.done"))
             } else {
-                Image(systemName: change.symbol).foregroundStyle(theme.accentSecondary).frame(width: 26)
+                Text("\(index + 1)").textRole(.bodyStrong).foregroundStyle(.white)
+                    .frame(width: 28, height: 28).background(Circle().fill(theme.accentSecondary))
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(change.title).textRole(.bodyStrong).strikethrough(done.contains(index))
@@ -129,7 +126,6 @@ struct ProposalContent: View {
             Spacer(minLength: 8)
             Text(change.priceText).textRole(.bodyStrong).monospacedDigit()
         }
-        .padding(.vertical, 10)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: onToggle == nil ? .combine : .contain)
     }
 }

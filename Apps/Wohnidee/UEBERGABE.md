@@ -15,11 +15,17 @@ Stand 14.12.2026 · Chat „1 App-Programmierung › Einrichten mit KI“ (Konto
 | 6 | Video-Auswertungen lesen | wartet |
 | 7–8 | Funktionsliste, LEITBILD.md | erledigt 14.12. |
 | 9–10 | Soll, Aufbau-Variante | erledigt 14.12. |
-| 11–14 | Entwurfsseite Platz 1–4 | als Nächstes |
-| 15–22 | Bau Fassung 1 (Text-Ergebnis) | offen |
+| 11–13 | Entwurfsseite Platz 1–4 | erledigt 14.12., https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa (Quelle `entwuerfe/`) |
+| 14 | Wahl des Inhabers | Frage `einrichten-entwurf`; Bau mit Platz 1 |
+| 15–20, 22 | Bau Fassung 1: Ordner, Leiste, Start, Kernablauf (Stil+Budget → Kamera → Vorschlag), Räume, Fahrplan, Profil mit Sprachauswahl, 8 Sprachen; Proxy-Rezept `interior` + Tests | erledigt 14.12. (noch nicht kompiliert) |
+| 21 | Gegenlesen der Übersetzungen (zweites Modell) | läuft |
+| 23 | Prüflauf | wartet: CI baut nur Apps aus `scripts/aktive_apps.txt` (Steuerung gefragt) |
 
 ## Meilensteine (Schätzung)
 Entwurfsseite 15.12. · Bau erster Stand 19.12. · Prüflauf + Testversion 22.12. · Rückmeldung 29.12. · Store-Texte 8 Sprachen 8.1.2027 · Freigabe 13.1. · Einreichen 15.1. · Veröffentlichung ca. 22.1.2027.
 
 ## Offen / für den Nachfolger
+- Vor dem Prüflauf: Wohnidee in `scripts/aktive_apps.txt` (nur Steuerung), App-Eintrag in App Store Connect, Proxy mit Rezept `interior` veröffentlichen.
+- Texte: `qa/strings_gen.py` ist die Quelle aller 8 Sprachen (danach `python3 qa/strings_gen.py`).
+- Quelltext-Wächter meldet 2 Treffer, die nur Wandklar-Tests (DataSheetTests) betreffen; Wohnidee hat diese Tests nicht.
 - Bild der Umgestaltung (Fassung 2) braucht Bild-Ausgang im Proxy (zentrale Aufgabe) + Ja des Inhabers zu laufenden Kosten (Frage `einrichten-bildki`).

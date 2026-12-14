@@ -6,6 +6,8 @@
 "common.cancel" = "Abbrechen";
 "ideas.sub" = "Was möchten Sie verschönern?";
 "ideas.continue" = "Fahrplan %d von %d · weiter";
+"ideas.continue.title" = "Weitermachen";
+"ideas.next" = "Als Nächstes: %@";
 "tool.room" = "Zimmer umgestalten";
 "tool.room.d" = "Foto machen, Stil wählen, Vorschlag für genau diesen Raum";
 "tool.exterior" = "Haus außen";
