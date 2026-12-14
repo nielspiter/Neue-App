@@ -2,16 +2,16 @@
  "id": "sammelklagen",
  "name": "Restitu (Sammelklagen & Fahrgastrechte)",
  "bereich_id": "apps",
- "zustaendig": "Konto 2",
+ "zustaendig": "Konto 2 (Chat Teil 2)",
  "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
  "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
- "aktualisiert": "2026-12-14 23:20 Wien",
+ "aktualisiert": "2026-12-14 23:40 Wien",
  "von": "1 App-Programmierung › Sammelklagen (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 28,
- "stand": "Name „Restitu“ mit Astra geeinigt (übernommen). Design wird nach dem neuen Projektstandard (weiß, leicht, eine Akzentfarbe) komplett neu entworfen; Stempel-Stil entfällt. Astra-Entwurfsauftrag auf den Standard umgestellt.",
+ "fortschritt": 32,
+ "stand": "Design v2 nach Projektstandard fertig: Empfehlung „Rückweg“ (Schwarz auf kühlem Weiß, SF Pro), Markenzeichen Fristfaden und Rückhol-Bogen, Logo nach Astras Idee. Blindtest und Astra-Abstimmung folgen; Übergabe an Chat Teil 2.",
  "stand_datum": "2026-12-14",
- "naechstes": "Design v2 nach Standard fertig, Blindtest (Claude + Astra), Platz 1 bauen.",
+ "naechstes": "Blindtest v2 (Claude + Astra), Platz 1 bauen (Apps/Restitu), Prüflauf, TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -367,7 +367,7 @@
    "titel": "Design v2 nach Projektstandard (DESIGN_STANDARD.md): Grundstile, alle Bildschirme, Logo; Blindtest Claude + Astra",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "4 Grundstile, 7×4 Varianten, Logo; Empfehlung „Rückweg“, Platz 1 = V2 (87–94); Blindtest offen",
    "link": "Apps/Sammelklagen/entwuerfe/v2/",
    "stunden": 3
   },
@@ -453,6 +453,13 @@
    "repo_pfad": "Apps/Sammelklagen/RECHERCHE.md",
    "zweig": "claude/sammelklagen-leitbild",
    "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Design v2 nach Projektstandard (4 Grundstile, 7 Bildschirme, Logo)",
+   "repo_pfad": "Apps/Sammelklagen/entwuerfe/v2/auswahl-v2.html",
+   "zweig": "claude/sammelklagen-leitbild",
+   "fassung": "v2",
    "datum": "2026-12-14"
   }
  ],
