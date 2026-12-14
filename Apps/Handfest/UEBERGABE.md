@@ -48,6 +48,16 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
 - **Nächste Arbeit (Bau-Chat):** Fotos + Unterschrift im Dokument (Modell hat `photoFileNames`, `hasSignature`), Logo im PDF, XRechnung mit KoSIT-Prüfer (Erinnerung erledigt: SendView-Abschnitt „Zahlungserinnerung“ bei Überfälligkeit, Text in 8 Sprachen, PDF hängt an; noch nicht kompiliert); Rückmeldung des Inhabers einarbeiten.
 - Projektseite: `koordination/projektseite/projekte/handfest.json`, Fragen `handfest-erechnung-werbung`, `handfest-entwuerfe`, `handfest-preis` (cznay1).
 
+## Übergabe Konto 1 → Konto 2 (14.12.2026 ca. 16:50 Wien, Auftrag 18:05 Lastverteilung)
+Konto 2 hat übernommen (Meldung a3132b1d, Design-Abstimmung mit Astra läuft). Konto 1 ruht für diese App bis Mi 16.12. 9:00.
+Offen aus Konto 1:
+- Prüflauf 49315746835 (Commit 77f02bde, Stil Zollstock) wartete auf einen Mac-Rechner; der Lauf davor (01e6507b: Logo, Fotos,
+  Unterschrift, Erinnerung) war grün mit 35 Tests. Nach Grün: TestFlight `testflight.yml` mit App `Handfest` für Build 2 starten
+  (`CURRENT_PROJECT_VERSION` ist schon 2; danach für jede weitere Testversion erhöhen).
+- Ergebnis der Astra-Abstimmung einbauen (Stil-Werte liegen zentral in `Sources/Recipe.swift`; Zollstock-Farben hell/dunkel dort).
+- Eigene Schriften des Stils (Saira) noch nicht gebündelt; XRechnung-Prüfung mit KoSIT offen; App-Store-Texte in 8 Sprachen offen.
+- Meine Bewertung (zwei Bewerter, Abstand, Kopie-Gegenprobe) steht in `entwuerfe/bewertung.md`; Generator-Skripte waren nur im Arbeitsordner.
+
 ## Stand (14.12.2026, Teil 6, Konto 1)
 - Bewertung nach SOLL.md 17:00/17:15 (zwei Bewerter, Gewichte A25 B20 C15 D10 E20 F10, Mindestabstand, Gegenprobe „Kopie?“):
   `entwuerfe/bewertung.md`. 6 von 7 Bildschirmen bestätigen den heutigen Bau; „Rechnung schreiben“ Platz 1 = D „Foto zuerst“

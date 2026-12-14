@@ -2,6 +2,7 @@
 
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 
+- 2026-12-14 16:50 · Konto 1 · Auftrag 18:05 („Hat ein Konto-2-Chat in den letzten 2 Stunden … committet? Dann Übergabe pushen und still enden.“) · Konto 2 aktiv (Astra-Abstimmung) → Übergabe geschrieben, Konto 1 ruht.
 - 2026-12-14 16:50 · Konto 1 · Aufträge 15:25/15:40/16:30 (Entwurfs-Frage mit 5 eigenen Grundstilen, Stilregister, Gegenprobe) · Frage-Datei mit 5 Stilen × 7 Bildschirmen × 5 Varianten, Gegenprobe bestanden (1 Stil ersetzt), App auf „Zollstock“ umgestellt, neues Symbol; Prüflauf Build 2.
 - 2026-12-14 15:30 · Konto 1 · Aufträge 14:00–15:10 („Alles auf Auto“, Entwurfsseiten mit Grunddesign + 5 Varianten, send_later verboten) · Entwurfsseite neu, App auf Grunddesign „Kobalt & Signalgelb“ + neues Symbol, Logo/Fotos/Unterschrift im PDF, Annahmen eingetragen; Prüflauf für Build 2 gestartet.
 - 2026-12-14 · Konto 1 · (Fortsetzung, „nie warten“) · Zahlungserinnerung für überfällige Rechnungen gebaut (8 Sprachen), noch ohne Prüflauf.
