@@ -48,4 +48,6 @@
 # Lauf 37: Gutachten „erst funktional nachbauen, dann eigenständig“ für GainPlate (Wunsch des Inhabers 4.12. 20:24 Wien, über Ausrichtungs-Strang), nur Text, Mitleser Kimi
 # erledigt: frage-nachbau-1: docs/qualitaet/gegenlesen/eingabe/frage-nachbau-1-auftrag.md
 # Lauf 38: Gutachten Reihenfolge GainPlate nacheinander oder parallel (Wunsch des Inhabers 4.12., über Ausrichtungs-Strang), nur Text, Mitleser Kimi
-frage-reihenfolge-1: docs/qualitaet/gegenlesen/eingabe/frage-reihenfolge-1-auftrag.md
+# erledigt: frage-reihenfolge-1: docs/qualitaet/gegenlesen/eingabe/frage-reihenfolge-1-auftrag.md
+# Lauf 39: Design-Abstimmung Wandklar Runde 1 blind (SOLL.md Nachtrag 17:45, Rahmen 40 $), 12 Bilder
+frage-design-wandklar-1: docs/qualitaet/gegenlesen/eingabe/design-wandklar-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-wandklar/bildschirm-1.png docs/qualitaet/gegenlesen/eingabe/design-wandklar/bildschirm-2.png docs/qualitaet/gegenlesen/eingabe/design-wandklar/bildschirm-3.png docs/qualitaet/gegenlesen/eingabe/design-wandklar/bildschirm-4.png docs/qualitaet/gegenlesen/eingabe/design-wandklar/bildschirm-5.png docs/qualitaet/gegenlesen/eingabe/design-wandklar/bildschirm-6.png docs/qualitaet/gegenlesen/eingabe/design-wandklar/bildschirm-7.png docs/qualitaet/gegenlesen/eingabe/design-wandklar/stil-1.png docs/qualitaet/gegenlesen/eingabe/design-wandklar/stil-2.png docs/qualitaet/gegenlesen/eingabe/design-wandklar/stil-3.png docs/qualitaet/gegenlesen/eingabe/design-wandklar/stil-4.png docs/qualitaet/gegenlesen/eingabe/design-wandklar/stil-5.png
