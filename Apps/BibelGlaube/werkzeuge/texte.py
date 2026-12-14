@@ -95,7 +95,7 @@ X = [
  ("settings.reminderTime", "Uhrzeit", "Time"), ("settings.appearance", "Aussehen", "Appearance"),
  ("settings.appearance.system", "Wie das iPhone", "Like the iPhone"), ("settings.appearance.light", "Hell", "Light"),
  ("settings.appearance.dark", "Dunkel (Nachtmodus)", "Dark (night mode)"),
- ("about.footer", "Beide Übersetzungen sind gemeinfrei. Der Wortlaut ist unverändert übernommen; Fehler der Vorlage bleiben möglich.", "Both translations are in the public domain. The wording is unchanged; errors in the source remain possible."),
+ ("about.footer", "Alle Übersetzungen sind gemeinfrei. Der Wortlaut ist unverändert übernommen; Fehler der Vorlage bleiben möglich.", "All translations are in the public domain. The wording is unchanged; errors in the source remain possible."),
  ("about.plans", "Lesepläne, Themen und der Tagesvers sind eigene Zusammenstellungen von Bibelstellen ohne Auslegung.", "Reading plans, topics and the verse of the day are our own selections of passages, without commentary."),
  # Bezahlseite
  ("paywall.headline", "Bibel & Glaube Plus", "Bible & Faith Plus"),

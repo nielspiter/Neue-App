@@ -51,17 +51,55 @@ struct ChapterRef: Hashable, Codable, Sendable {
 enum Translation: String, CaseIterable, Identifiable, Sendable {
     case luther1912
     case bsb
+    case segond1910
+    case rv1909
+    case riveduta1927
+    case bpm
 
     var id: String { rawValue }
     var file: String { rawValue }
-    var short: String { self == .luther1912 ? "LUT1912" : "BSB" }
-    var title: String { self == .luther1912 ? "Lutherbibel 1912" : "Berean Standard Bible" }
+    var short: String {
+        switch self {
+        case .luther1912: return "LUT1912"
+        case .bsb: return "BSB"
+        case .segond1910: return "LSG"
+        case .rv1909: return "RV1909"
+        case .riveduta1927: return "RIV"
+        case .bpm: return "BPM"
+        }
+    }
+    var title: String {
+        switch self {
+        case .luther1912: return "Lutherbibel 1912"
+        case .bsb: return "Berean Standard Bible"
+        case .segond1910: return "Louis Segond 1910"
+        case .rv1909: return "Reina-Valera 1909"
+        case .riveduta1927: return "Riveduta 1927"
+        case .bpm: return "Bíblia Portuguesa Mundial"
+        }
+    }
     var source: String {
-        self == .luther1912 ? "Lutherbibel 1912 – gemeinfrei, Text: eBible.org" : "Berean Standard Bible – gemeinfrei (CC0), berean.bible"
+        switch self {
+        case .luther1912: return "Lutherbibel 1912 – gemeinfrei, Text: eBible.org"
+        case .bsb: return "Berean Standard Bible – gemeinfrei (CC0), berean.bible"
+        case .segond1910: return "Louis Segond 1910 – domaine public, texte : eBible.org"
+        case .rv1909: return "Reina-Valera 1909 – dominio público, texto: eBible.org"
+        case .riveduta1927: return "Riveduta 1927 (Luzzi) – pubblico dominio, testo: eBible.org"
+        case .bpm: return "Bíblia Portuguesa Mundial – domínio público, texto: eBible.org"
+        }
     }
 
-    /// Voreinstellung nach Sprache des iPhones.
-    static var standard: Translation { Bible.prefersGerman ? .luther1912 : .bsb }
+    /// Voreinstellung nach gewählter Sprache (Niederländisch und Polnisch: noch kein gemeinfreier Text → Englisch).
+    static var standard: Translation {
+        switch AppLang.current {
+        case "de": return .luther1912
+        case "fr": return .segond1910
+        case "es": return .rv1909
+        case "it": return .riveduta1927
+        case "pt": return .bpm
+        default: return .bsb
+        }
+    }
 }
 
 /// Text einer Übersetzung, aus der Datei im App-Paket geladen (eine Zeile je Vers: Buch, Kapitel, Vers, Text).

@@ -10,6 +10,10 @@ final class BibelGlaubeTests: XCTestCase {
     func testBibleTextsAreComplete() throws {
         XCTAssertEqual(try text(.luther1912).verseCount, 30966)
         XCTAssertEqual(try text(.bsb).verseCount, 30950)
+        XCTAssertEqual(try text(.segond1910).verseCount, 31060)
+        XCTAssertEqual(try text(.rv1909).verseCount, 30954)
+        XCTAssertEqual(try text(.riveduta1927).verseCount, 30966)
+        XCTAssertEqual(try text(.bpm).verseCount, 30959)
         XCTAssertEqual(Bible.books.count, 66)
         for book in Bible.books {
             XCTAssertEqual(try text(.luther1912).chapterCount(book.code), book.chapters, book.code)
@@ -20,6 +24,8 @@ final class BibelGlaubeTests: XCTestCase {
         let ref = VerseRef(book: "JHN", chapter: 3, verse: 16)
         XCTAssertTrue(try text(.luther1912).text(ref)?.hasPrefix("Also hat Gott die Welt geliebt") == true)
         XCTAssertTrue(try text(.bsb).text(ref)?.hasPrefix("For God so loved the world") == true)
+        XCTAssertTrue(try text(.segond1910).text(ref)?.hasPrefix("Car Dieu a tant aimé le monde") == true)
+        XCTAssertTrue(try text(.rv1909).text(ref)?.hasPrefix("Porque de tal manera amó Dios al mundo") == true)
     }
 
     /// Jeder Tagesvers und jeder Themenvers steht in beiden Übersetzungen.

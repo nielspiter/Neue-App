@@ -137,7 +137,7 @@
 "settings.appearance.system" = "Comme l’iPhone";
 "settings.appearance.light" = "Clair";
 "settings.appearance.dark" = "Sombre (mode nuit)";
-"about.footer" = "Les deux traductions sont dans le domaine public. Le texte est repris sans modification ; des erreurs de l’original restent possibles.";
+"about.footer" = "Toutes les traductions sont dans le domaine public. Le texte est repris sans modification ; des erreurs de la source restent possibles.";
 "about.plans" = "Les plans de lecture, les thèmes et le verset du jour sont nos propres sélections de passages, sans commentaire.";
 "paywall.headline" = "Bible & Foi Plus";
 "paywall.sub" = "Toute la Bible reste toujours gratuite. Plus t’offre plus d’espace pour tes plans, tes notes et tes prières.";
