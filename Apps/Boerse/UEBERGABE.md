@@ -17,6 +17,13 @@ Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlege
 - Übersetzungs-Gegenlesen (Astra sprachen-boerse-1) erst NACH der Namenswahl stellen (Name steckt in den Texten).
 - Prüflauf 49335283530 stand um 23:30 noch in der Warteschlange (Mac-Rechner knapp).
 
+## Teil 2, Runde 2 (14.12. ca. 22:30 UTC)
+- Prüflauf 49335283530: Boerse-Job bekam keinen Mac-Rechner, nach 1,5 h abgebrochen (keine Fehler bekannt) → rerun-failed-jobs gestartet, steht in Warteschlange (Stand des Laufs = alter Commit 0d742f9!). Danach einen NEUEN Lauf auf dem aktuellen Stand anstoßen (Commit ohne [skip ci]), weil seither Swift geändert wurde.
+- Video-Auswertung (45 Videos, docs/leitbild/videos/Depotlupe/ auf cznay1) gegen das Soll abgeglichen → SOLL.md §11 (9 Punkte Fassung 1).
+- Eingebaut (ungeprüft kompiliert!): Kosten-Röntgen → „Kosten-Beleg“ (8 Sprachen); Freibetrag zählt Verkaufsgewinne (Rechner.verkaeufe/realisierteGewinne, Test); App-Sperre (Sources/AppSperre.swift, Profil-Schalter, NSFaceIDUsageDescription); Auge „Beträge ausblenden“ (BetraegeAusblenden in L10n.swift); Ausschüttungen: Monat antippen, erwartet wie Vorjahr (gestrichelt), Kennzahlen (Rechner.erwartetProMonat/ausschuettungsKennzahlen, Test).
+- Noch offen aus §11: (2) mehrere Fotos/PDFs auf einmal, (8) Buchungsart Kapitalmaßnahme, (9) Handeingabe eingeklappt + „Speichern und nächste“, Liste „Verkaufte Positionen“ (Rechner.verkaeufe vorhanden).
+- Astra frage-name-boerse-1 und frage-design-boerse-entwurf-1: Ergebnis noch nicht da (Konzept-Gegenlesen lief/wartete; nie parallel starten).
+
 ## Offen (Reihenfolge)
 0. Name/Marke (SOLL §10): Astra-Lauf frage-name-boerse-1 abholen, eigene 8 Namen (marke/name-claude.md) prüfen (Websuche App Store/Marken/Domains), blind gemeinsam bewerten, übernehmen; danach Symbol und Stil abstimmen; Anzeigename in project.yml/Recipe/Texten ersetzen.
 1. CI-Lauf 49335283530 (erster Prüflauf) auswerten, Kompilierfehler beheben (unsicher: @Model get/set, Vision-Ergebnis-Typ, VNDocumentCamera-Delegate, @Bindable, Paywall aus fullScreenCover).

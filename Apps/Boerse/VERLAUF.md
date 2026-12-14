@@ -7,3 +7,4 @@
 | 14.12.2026 23:00 | Konto 2 | Wecker-Runde; Aufträge 19:40/19:50/20:20 (Name, Marke, Astra wieder da) | Soll §10 Marke, 8 Namensvorschläge, Astra-Namensauftrag, Übergabe an Teil 2 |
 | 14.12.2026 23:30 | Konto 2 (Teil 2) | Übernahme von Teil 1 | Namensprüfung Runde 1 (Folivo, Belego, Kapira), Datenschutz/Hilfe, Aufbau-Variante gemeldet, Hürde Markenregister |
 | 14.12.2026 21:50 UTC | Konto 2 (Teil 2) | Wecker-Runde; Aufträge 19:50 „Vollgas“, 23:40 Dauerregel Recherche | Prüflauf 49335283530 bekam keinen Mac-Rechner (nach 1,5 h abgebrochen) → neu gestartet; Video-Auswertung Depotlupe (Katalog) wird gegen das Soll abgeglichen |
+| 14.12.2026 22:30 UTC | Konto 2 (Teil 2) | Nachbesserung nach 45 Videos | SOLL §11; Kosten-Beleg, Freibetrag mit Verkaufsgewinnen, App-Sperre, Beträge ausblenden, Ausschüttungs-Monat/erwartet/Kennzahlen; Übergabe an Teil 3 |
