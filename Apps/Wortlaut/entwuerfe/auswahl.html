@@ -1,20 +1,1063 @@
-<title>Wortlaut Auswahl</title>
-<meta name="claude:search" content="Auswahlseite mit Entwürfen für die iPhone-App Wortlaut, die Gespräche nur auf dem Gerät aufnimmt und abschreibt. Je Bildschirm vier Handy-Entwürfe in Rangfolge Platz 1 bis 4 mit kurzer Begründung. Zum Auswählen des Aussehens.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="de" class="d-graphit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wortlaut Entwürfe</title>
+<meta name="description" content="Auswahlseite für die iPhone-App Wortlaut: fünf Grunddesigns zum Umschalten und je Bildschirm fünf Aufbau-Varianten, Variante 1 jeweils als Vergleich mit dem Marktführer Otter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F6F0E4,#15171C);--fg:light-dark(#1F2A26,#F2EEE6);--mu:light-dark(#5C625C,#B9B4AA);--ac:light-dark(#B8452A,#F0B44A);--ln:light-dark(#DDD3C1,#2E3138)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ---------- Seitenrahmen (neutral, folgt nicht dem Grunddesign) ---------- */
+:root{--pg-bg:#F4F4F2;--pg-card:#FFFFFF;--pg-ink:#1C1D20;--pg-mu:#5B5E66;--pg-line:#DEDED9;--pg-soft:#EBEBE7;--pg-star:#1C1D20;--pg-star-ink:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg-bg:#141518;--pg-card:#1D1F23;--pg-ink:#ECECEA;--pg-mu:#A3A6AD;--pg-line:#30333A;--pg-soft:#25282D;--pg-star:#ECECEA;--pg-star-ink:#141518}}
+:root[data-theme="dark"]{--pg-bg:#141518;--pg-card:#1D1F23;--pg-ink:#ECECEA;--pg-mu:#A3A6AD;--pg-line:#30333A;--pg-soft:#25282D;--pg-star:#ECECEA;--pg-star-ink:#141518}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;padding-block:24px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-main{max-width:1240px;margin:0 auto}
-h1{font:600 clamp(30px,5vw,44px)/1.1 Georgia,serif;margin:0 0 10px;letter-spacing:-.02em}
-h2{font:600 24px/1.2 Georgia,serif;color:var(--ac);margin:40px 0 14px}
-.lead{max-width:70ch;color:var(--mu)}
-.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
-figure{margin:0}figcaption{margin-bottom:6px}small{color:var(--mu)}
-img{width:100%;border-radius:14px;border:1px solid var(--ln);display:block}
-p{font-size:14px;color:var(--mu);margin:8px 0 0}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--pg-bg);color:var(--pg-ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1640px;margin:0 auto;padding:24px 16px 72px}
+@media (min-width:760px){.wrap{padding:36px 32px 96px}}
+h1{font-size:clamp(28px,4.2vw,42px);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.sec{margin-top:56px;padding-top:8px}
+.sec>p.intro{color:var(--pg-mu);margin:0 0 18px;max-width:80ch}
+.lead{font-size:17px;max-width:80ch;margin:0 0 14px}
+.marks{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:14px;padding:14px 16px;max-width:980px}
+.marks p{margin:0;flex:1 1 320px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.2;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.b-otter{border:1.5px dashed var(--pg-mu);color:var(--pg-mu);background:transparent}
+.b-rec{background:var(--pg-star);color:var(--pg-star-ink)}
+.b-rec::before{content:"★"}
+.b-own{background:var(--pg-soft);color:var(--pg-ink)}
+
+/* Umschalter oben */
+.switch{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--pg-bg) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--pg-line)}
+.switch .in{max-width:1640px;margin:0 auto;padding:10px 16px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}
+@media (min-width:760px){.switch .in{padding:10px 32px}}
+.switch .in::-webkit-scrollbar{display:none}
+.switch .lbl{font-size:13px;color:var(--pg-mu);white-space:nowrap;margin-right:4px}
+.sw{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);font:600 13px/1 system-ui,sans-serif;padding:8px 12px 8px 8px;border-radius:999px;cursor:pointer}
+.sw[aria-pressed="true"]{border-color:var(--pg-ink);box-shadow:0 0 0 1.5px var(--pg-ink)}
+.sw .sq{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--bg) 0 50%,var(--rec) 50% 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.sw .st{font-size:11px;font-weight:700}
+
+/* Grunddesign-Karten */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.dcard{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.dcard.on{border-color:var(--pg-ink);box-shadow:0 0 0 2px var(--pg-ink)}
+.dprev{background:var(--bg);color:var(--ink);padding:16px;display:grid;gap:12px;font-family:var(--font-body)}
+.dprev .aa{font:var(--hw) 30px/1 var(--font-head);letter-spacing:var(--head-ls)}
+.dprev .aa small{display:block;font:400 12px/1.3 var(--font-body);color:var(--muted);margin-top:6px;letter-spacing:0}
+.dprev .sws{display:flex;gap:6px}
+.dprev .sws i{width:26px;height:26px;border-radius:var(--radius-sm);box-shadow:inset 0 0 0 1px rgba(127,127,127,.3)}
+.dprev .demo{display:flex;gap:10px;align-items:center}
+.dprev .demo .card{flex:1;padding:8px 10px;font-size:12px}
+.dprev .demo .rb{width:44px;height:44px;border-radius:var(--rec-r);background:var(--rec);color:var(--rec-ink);display:grid;place-items:center;flex:none}
+.dprev .icons{display:flex;gap:12px;color:var(--ink)}
+.dprev .icons .ic{width:22px;height:22px}
+.dtxt{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.dtxt h3{margin:0;font-size:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dtxt p{margin:0;font-size:14.5px}
+.dtxt .meta{font-size:12.5px;color:var(--pg-mu);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.5}
+.dtxt button{margin-top:auto;align-self:flex-start;border:1px solid var(--pg-ink);background:transparent;color:var(--pg-ink);font:600 14px/1 system-ui,sans-serif;padding:10px 14px;border-radius:10px;cursor:pointer}
+.dcard.on .dtxt button{background:var(--pg-ink);color:var(--pg-bg)}
+.why{font-size:14px;margin:0;color:var(--pg-ink)}
+.why b{font-weight:650}
+
+/* Varianten-Reihen */
+.vrow{display:flex;gap:22px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.v{flex:0 0 300px;width:300px;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}
+.vh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:30px}
+.vn{font-weight:700;font-size:14px}
+.vc{font-size:14px;margin:0;color:var(--pg-mu)}
+.vc b{color:var(--pg-ink)}
+.v.is-rec .ph{box-shadow:0 0 0 3px var(--pg-bg),0 0 0 6px var(--pg-ink)}
+.v.is-otter .ph{opacity:.97}
+.hint{font-size:13px;color:var(--pg-mu);margin:0 0 8px}
+
+/* Zusammenfassung */
+table.sum{border-collapse:collapse;width:100%;max-width:1100px;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:14px;overflow:hidden;font-size:15px}
+.sum th,.sum td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--pg-line);vertical-align:top}
+.sum th{background:var(--pg-soft);font-size:13px}
+.sum tr:last-child td{border-bottom:0}
+.tblwrap{overflow-x:auto}
+.final{margin-top:18px;max-width:1100px;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:14px;padding:14px 16px}
+
+/* ================= Grunddesigns (alle Handy-Bilder lesen nur diese Variablen) ================= */
+.d-graphit{--bg:#F2F3F5;--surface:#FFFFFF;--surface2:#E7E9ED;--ink:#14161B;--muted:#5D6371;--line:#DADDE3;--accent:#14161B;--accent-ink:#FFFFFF;--tint:#E5E7EC;--rec:#EE4B3B;--rec-ink:#FFFFFF;--hl:#FFE38A;--sp1:#E0402F;--sp2:#3A4252;--sp3:#9A6A00;--radius:14px;--radius-sm:9px;--pill:999px;--btn-r:12px;--rec-r:50%;--font-head:"IBM Plex Sans",system-ui,-apple-system,sans-serif;--font-body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;--hw:600;--head-ls:-.015em;--icon-stroke:1.8;--icon-fill:none;--shadow:0 1px 2px rgba(20,22,27,.06),0 3px 12px rgba(20,22,27,.05);--card-bd:1px solid transparent;--tab-bg:rgba(255,255,255,.94);--tab-on:#14161B;--status:#14161B}
+.d-nacht{--bg:#0E0F13;--surface:#1A1C22;--surface2:#262930;--ink:#F3F1EB;--muted:#9EA2AD;--line:#2E313A;--accent:#F5B83D;--accent-ink:#1B1403;--tint:#2A2518;--rec:#FF5A4C;--rec-ink:#FFFFFF;--hl:#6A5216;--sp1:#F5B83D;--sp2:#7FD1C2;--sp3:#E3A1FF;--radius:20px;--radius-sm:12px;--pill:999px;--btn-r:16px;--rec-r:50%;--font-head:"Space Grotesk",system-ui,sans-serif;--font-body:"Inter",system-ui,sans-serif;--hw:600;--head-ls:-.02em;--icon-stroke:2.2;--icon-fill:none;--shadow:none;--card-bd:1px solid #24272E;--tab-bg:rgba(20,21,26,.96);--tab-on:#F5B83D;--status:#F3F1EB}
+.d-funke{--bg:#FAF6FF;--surface:#FFFFFF;--surface2:#F1E8FE;--ink:#1D1233;--muted:#6E6385;--line:#E6DAF8;--accent:#6D28D9;--accent-ink:#FFFFFF;--tint:#EEE4FD;--rec:#FF2D6F;--rec-ink:#FFFFFF;--hl:#FFD0E0;--sp1:#6D28D9;--sp2:#E0215E;--sp3:#C27803;--radius:24px;--radius-sm:16px;--pill:999px;--btn-r:999px;--rec-r:50%;--font-head:"Manrope",system-ui,sans-serif;--font-body:"Manrope",system-ui,sans-serif;--hw:800;--head-ls:-.03em;--icon-stroke:2;--icon-fill:color-mix(in srgb,currentColor 18%,transparent);--shadow:0 6px 18px rgba(109,40,217,.11);--card-bd:1px solid transparent;--tab-bg:rgba(255,255,255,.95);--tab-on:#6D28D9;--status:#1D1233}
+.d-protokoll{--bg:#FFFFFF;--surface:#FFFFFF;--surface2:#F3F3F3;--ink:#0A0A0A;--muted:#666666;--line:#DCDCDC;--accent:#FF5A1F;--accent-ink:#0A0A0A;--tint:#F1F1F1;--rec:#FF5A1F;--rec-ink:#0A0A0A;--hl:#FFDCC8;--sp1:#E04A10;--sp2:#0A0A0A;--sp3:#6E6E6E;--radius:3px;--radius-sm:2px;--pill:2px;--btn-r:3px;--rec-r:8px;--font-head:"IBM Plex Mono",ui-monospace,Menlo,monospace;--font-body:"IBM Plex Sans",system-ui,sans-serif;--hw:600;--head-ls:-.03em;--icon-stroke:1.4;--icon-fill:none;--shadow:none;--card-bd:1px solid #DCDCDC;--tab-bg:rgba(255,255,255,.97);--tab-on:#0A0A0A;--status:#0A0A0A}
+.d-papier{--bg:#F6F0E4;--surface:#FFFBF2;--surface2:#EEE5D2;--ink:#1F2A26;--muted:#5C625C;--line:#DDD3C1;--accent:#2F5D50;--accent-ink:#FFFBF2;--tint:#EAE1CD;--rec:#B8452A;--rec-ink:#FFFBF2;--hl:#F2D79B;--sp1:#B8452A;--sp2:#2F5D50;--sp3:#8A6A2F;--radius:10px;--radius-sm:7px;--pill:999px;--btn-r:999px;--rec-r:50%;--font-head:"Source Serif 4",Georgia,"Times New Roman",serif;--font-body:"Source Sans 3",system-ui,sans-serif;--hw:600;--head-ls:-.01em;--icon-stroke:1.6;--icon-fill:none;--shadow:none;--card-bd:1px solid #DDD3C1;--tab-bg:rgba(246,240,228,.96);--tab-on:#1F2A26;--status:#1F2A26}
+
+/* ================= Handy-Rahmen und Bausteine ================= */
+.ph{width:300px;height:620px;border-radius:44px;padding:8px;background:#0B0B0C;box-shadow:0 10px 30px rgba(0,0,0,.16)}
+.scr{position:relative;width:284px;height:604px;border-radius:36px;overflow:hidden;background:var(--bg);color:var(--ink);font:12px/1.4 var(--font-body);display:flex;flex-direction:column;transition:background .25s,color .25s}
+.sb{height:42px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 24px 0 28px;font:600 12.5px/1 system-ui,-apple-system,sans-serif;color:var(--status)}
+.sb .isl{width:80px;height:23px;border-radius:13px;background:#000}
+.sb .r{display:flex;gap:4px;align-items:center}
+.sb .bars{display:flex;gap:1.5px;align-items:flex-end;height:10px}.sb .bars i{width:3px;background:currentColor;border-radius:1px}
+.sb .bat{width:20px;height:10px;border:1.3px solid currentColor;border-radius:3px;padding:1px;opacity:.9}.sb .bat i{display:block;height:100%;width:75%;background:currentColor;border-radius:1px}
+.bd{flex:1;min-height:0;overflow:hidden;padding:2px 14px 0;position:relative;display:flex;flex-direction:column;gap:9px}
+.bd.np{padding-left:0;padding-right:0}
+.ic{width:18px;height:18px;flex:none;fill:var(--icon-fill);stroke:currentColor;stroke-width:var(--icon-stroke);stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.ic.f{fill:currentColor}
+.ic.s{width:14px;height:14px}.ic.l{width:24px;height:24px}
+.t1{font:var(--hw) 25px/1.1 var(--font-head);letter-spacing:var(--head-ls);margin:0}
+.t2{font:var(--hw) 16px/1.2 var(--font-head);letter-spacing:var(--head-ls);margin:0}
+.t3{font:var(--hw) 13px/1.25 var(--font-head);margin:0}
+.mu{color:var(--muted)}.sm{font-size:10.5px}.xs{font-size:9.5px}.b{font-weight:600}
+.cap{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--surface);border:var(--card-bd);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:10px 12px}
+.row{display:flex;align-items:center;gap:8px}
+.row.top{align-items:flex-start}
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--pill);background:var(--tint);font-size:10.5px;font-weight:500;white-space:nowrap;color:var(--ink)}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+.chip.ol{background:transparent;border:1px solid var(--line)}
+.chips{display:flex;gap:6px;overflow:hidden}
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;height:40px;border-radius:var(--btn-r);background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px;flex:none}
+.btn.rec{background:var(--rec);color:var(--rec-ink)}
+.btn.gh{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.tn{background:var(--tint);color:var(--ink)}
+.btn.big{height:50px;font-size:15px}
+.lnk{color:var(--accent);font-weight:600}
+.d-graphit .lnk,.d-protokoll .lnk{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.hl{background:var(--hl);border-radius:3px;padding:0 2px;color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--c,var(--accent))}
+.ln{height:1px;background:var(--line)}
+.lst{display:flex;flex-direction:column}
+.lst .it{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:flex-start}
+.lst .it:last-child{border-bottom:0}
+.grp{background:var(--surface);border:var(--card-bd);border-radius:var(--radius);box-shadow:var(--shadow);padding:0 12px}
+.grp .it{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:9px;align-items:center}
+.grp .it:last-child{border-bottom:0}
+.clip{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.clip2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ttl{font-weight:600;font-size:12.5px;line-height:1.25}
+.tm{font-variant-numeric:tabular-nums}
+.av{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:9.5px;font-weight:700;background:color-mix(in srgb,var(--c,var(--accent)) 20%,var(--surface));color:var(--c,var(--accent))}
+.spk{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:10.5px;padding:2px 8px 2px 6px;border-radius:var(--pill);background:color-mix(in srgb,var(--c) 14%,var(--surface));color:var(--c)}
+.spk::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.d-nacht .spk{background:color-mix(in srgb,var(--c) 18%,var(--surface))}
+.ibtn{width:32px;height:32px;border-radius:var(--rec-r);display:grid;place-items:center;flex:none;color:var(--ink)}
+.ibtn.tn{background:var(--tint)}
+.field{display:flex;align-items:center;gap:7px;height:36px;padding:0 11px;border-radius:var(--btn-r);background:var(--surface2);color:var(--muted);font-size:12px}
+.field.on{color:var(--ink);background:var(--surface);border:1.5px solid var(--accent)}
+.tg{width:32px;height:19px;border-radius:10px;background:var(--line);position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tg.on{background:var(--accent)}.tg.on::after{left:15px}
+.d-protokoll .tg,.d-protokoll .tg::after{border-radius:2px}
+.seg{display:flex;background:var(--surface2);border-radius:var(--btn-r);padding:2px;gap:2px}
+.seg span{flex:1;text-align:center;padding:5px 2px;border-radius:calc(var(--btn-r) - 2px);font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg span.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.under{display:flex;gap:16px;border-bottom:1px solid var(--line)}
+.under span{padding:6px 0;font-weight:600;font-size:11.5px;color:var(--muted)}
+.under span.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.d-graphit .under span.on{box-shadow:inset 0 -2px 0 var(--ink)}
+.lock{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)}
+.trk{height:4px;border-radius:2px;background:var(--line);position:relative}
+.trk>b{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--accent)}
+.trk>i{position:absolute;top:-3px;width:3px;height:10px;border-radius:1px;background:var(--rec)}
+.trk>u{position:absolute;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--accent);margin-left:-6px;box-shadow:0 0 0 2px var(--surface)}
+.lvl{display:flex;gap:2px;align-items:center;height:36px}
+.lvl i{flex:1;border-radius:2px;background:var(--rec);min-height:3px}
+.lvl.ac i{background:var(--accent)}.lvl.mu2 i{background:var(--line)}
+.lvl.mu2 i.p{background:var(--accent)}
+.d-graphit .lvl.ac i,.d-graphit .lvl.mu2 i.p{background:var(--ink)}
+/* Menüleiste mit Mittelknopf (Gespräche · Ordner · ● · Suche · Ich) */
+.dock{position:absolute;left:0;right:0;bottom:0;height:76px;background:var(--tab-bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px 22px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:3}
+.dock a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-size:9.5px;font-weight:500;color:var(--muted)}
+.dock a.on{color:var(--tab-on)}
+.dock a.on .ic{stroke-width:calc(var(--icon-stroke) + .3)}
+.dock .mid{margin-top:-22px}
+.dock .mid .rb{width:50px;height:50px;border-radius:var(--rec-r);background:var(--rec);color:var(--rec-ink);display:grid;place-items:center;box-shadow:0 4px 12px color-mix(in srgb,var(--rec) 38%,transparent);border:3px solid var(--bg)}
+.dock .mid .rb .ic{width:22px;height:22px}
+.dock .mid{color:var(--ink)}
+.home{position:absolute;bottom:7px;left:50%;width:100px;height:4px;margin-left:-50px;border-radius:3px;background:var(--ink);opacity:.85;z-index:5}
+.fade{position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--bg) 70%);z-index:2;pointer-events:none}
+.kb{position:absolute;left:0;right:0;bottom:0;height:196px;background:var(--surface2);padding:8px 3px 30px;display:flex;flex-direction:column;gap:7px;z-index:3}
+.kb div{display:flex;gap:4px;justify-content:center}
+.kb i{flex:0 0 22px;height:34px;border-radius:5px;background:var(--surface);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.kb i.w{flex:1 1 auto}.kb i.m{flex:0 0 34px;background:var(--line)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.42);z-index:4}
+.ring{border-radius:50%;display:grid;place-items:center;text-align:center}
 </style>
-<main><h1>Wortlaut: Entwürfe je Bildschirm</h1>
-<p class="lead">Gespräche aufnehmen und abschreiben, nur auf dem iPhone. Leitbild Otter: Menü und Abläufe wie dort, eigenes Aussehen. Je Bildschirm zwei Entwürfe aus Satz A (erster Chat) und zwei aus Satz B (zweites Modell, unabhängig), hier in gemeinsamer Rangfolge. Alle Namen und Zahlen sind Beispiele. Bitte je Bildschirm einen Platz wählen; bis dahin wird mit Platz 1 gebaut.</p>
-<section><h2>1 · Startseite „Gespräche“</h2><div class="g"><figure><figcaption><b>Platz 1</b> · Start-B1<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Start-B1.jpg" alt="Entwurf Start-B1" loading="lazy"><p>Knopf „Aufnahme starten“ ganz oben wie beim Leitbild, „Weiter mitschreiben“ und Gespräche nach Tagen mit Textanfang; passt zur Papier-und-Tinte-Welt aus dem Soll.</p></figure><figure><figcaption><b>Platz 2</b> · Start-A1<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Start-A1.jpg" alt="Entwurf Start-A1" loading="lazy"><p>Gleiche Reihenfolge, sehr ruhig in Weiß; der runde Knopf in der Karte wirkt etwas verspielt, „Weiter mitschreiben“ fehlt.</p></figure><figure><figcaption><b>Platz 3</b> · Start-A2<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Start-A2.jpg" alt="Entwurf Start-A2" loading="lazy"><p>Eigenständiger grüner Kopf mit Wochenbilanz; die Liste beginnt erst tief unten.</p></figure><figure><figcaption><b>Platz 4</b> · Start-B2<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Start-B2.jpg" alt="Entwurf Start-B2" loading="lazy"><p>Großer Knopf in Bernstein, sehr klar; ohne Liste nach Tagen sieht man nur zwei Gespräche.</p></figure></div></section><section><h2>2 · Aufnahme (Kernablauf)</h2><div class="g"><figure><figcaption><b>Platz 1</b> · Aufnahme-B1<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Aufnahme-B1.jpg" alt="Entwurf Aufnahme-B1" loading="lazy"><p>Große Zeit, Pegel, Live-Abschrift in einer Karte und drei große Knöpfe; die Einverständnis-Zeile steht fest über der Leiste.</p></figure><figure><figcaption><b>Platz 2</b> · Aufnahme-A1<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Aufnahme-A1.jpg" alt="Entwurf Aufnahme-A1" loading="lazy"><p>Hell und klar mit großem Stopp-Knopf; die Einverständnis-Zeile ist klein.</p></figure><figure><figcaption><b>Platz 3</b> · Aufnahme-B2<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Aufnahme-B2.jpg" alt="Entwurf Aufnahme-B2" loading="lazy"><p>Einverständnis-Zeile oben als Rahmen, sehr gut lesbar im Dunkeln; der Pegel ist schmal.</p></figure><figure><figcaption><b>Platz 4</b> · Aufnahme-A2<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Aufnahme-A2.jpg" alt="Entwurf Aufnahme-A2" loading="lazy"><p>Dunkel, schont den Akku; Knöpfe ohne Farbunterschied außer Stopp.</p></figure></div></section><section><h2>3 · Abschrift</h2><div class="g"><figure><figcaption><b>Platz 1</b> · Abschrift-B1<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Abschrift-B1.jpg" alt="Entwurf Abschrift-B1" loading="lazy"><p>Sprecher als farbige Marken, „Sprecher wählen“ direkt am Absatz und Markierungen auf der Abspielleiste: alles für die Kernaufgabe sichtbar.</p></figure><figure><figcaption><b>Platz 2</b> · Abschrift-A1<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Abschrift-A1.jpg" alt="Entwurf Abschrift-A1" loading="lazy"><p>Gleicher Aufbau wie beim Leitbild, das gespielte Wort hervorgehoben; Sprecher nur als farbiger Name.</p></figure><figure><figcaption><b>Platz 3</b> · Abschrift-A2<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Abschrift-A2.jpg" alt="Entwurf Abschrift-A2" loading="lazy"><p>Zusammenfassung zuerst, dann Sprechblasen: schneller Überblick, weiter weg vom Leitbild.</p></figure><figure><figcaption><b>Platz 4</b> · Abschrift-B2<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Abschrift-B2.jpg" alt="Entwurf Abschrift-B2" loading="lazy"><p>Sprechblasen im Dunkeln; braucht viel Platz, die Wort-Markierung ist grob.</p></figure></div></section><section><h2>4 · Menüleiste</h2><div class="g"><figure><figcaption><b>Platz 1</b> · Leiste-B1<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Leiste-B1.jpg" alt="Entwurf Leiste-B1" loading="lazy"><p>Fünf feste Ziele, erhöhter Mittelknopf zeigt Bereit, Läuft und Pause, laufende Aufnahme als Leiste darüber.</p></figure><figure><figcaption><b>Platz 2</b> · Leiste-A1<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Leiste-A1.jpg" alt="Entwurf Leiste-A1" loading="lazy"><p>Gleiche fünf Ziele mit rotem Mittelknopf; Zustände des Knopfs nicht gezeigt.</p></figure><figure><figcaption><b>Platz 3</b> · Leiste-B2<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Leiste-B2.jpg" alt="Entwurf Leiste-B2" loading="lazy"><p>Schwebende Kapsel, modern; liegt über dem Inhalt, Beschriftung klein.</p></figure><figure><figcaption><b>Platz 4</b> · Leiste-A2<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Leiste-A2.jpg" alt="Entwurf Leiste-A2" loading="lazy"><p>Nur vier Plätze sichtbar, „Ich“ wandert nach oben rechts: weicht vom Leitbild ab.</p></figure></div></section><section><h2>5 · Ordner und Suche</h2><div class="g"><figure><figcaption><b>Platz 1</b> · Ordner-B1<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Ordner-B1.jpg" alt="Entwurf Ordner-B1" loading="lazy"><p>Ordner als Karten mit Farbe und Zahl, „Neuer Ordner“ als breiter Knopf ganz oben (Kritik am Leitbild behoben).</p></figure><figure><figcaption><b>Platz 2</b> · Ordner-A1<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Ordner-A1.jpg" alt="Entwurf Ordner-A1" loading="lazy"><p>Ordner-Raster mit „Neuer Ordner“ als erster Kachel und Gesamtdauer; Kachel weniger auffällig.</p></figure><figure><figcaption><b>Platz 3</b> · Ordner-B2<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Ordner-B2.jpg" alt="Entwurf Ordner-B2" loading="lazy"><p>Suche: Treffer-Satz markiert, Ordnerfarbe und Sprung zur Zeitmarke; wird als Suche-Bildschirm in der Farbwelt von Platz 1 gebaut.</p></figure><figure><figcaption><b>Platz 4</b> · Ordner-A2<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Ordner-A2.jpg" alt="Entwurf Ordner-A2" loading="lazy"><p>Suche mit Treffern und Zeitmarke, ebenfalls gut; Filter-Chips schlichter.</p></figure></div></section><section><h2>6 · Bezahlseite</h2><div class="g"><figure><figcaption><b>Platz 1</b> · Bezahl-B1<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Bezahl-B1.jpg" alt="Entwurf Bezahl-B1" loading="lazy"><p>Ruhig und ehrlich: erst „Bleibt gratis“, dann „Mit Abo dazu“, Jahr und Monat, Erinnerung vor Probezeit-Ende, kein Wochenabo.</p></figure><figure><figcaption><b>Platz 2</b> · Bezahl-A1<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Bezahl-A1.jpg" alt="Entwurf Bezahl-A1" loading="lazy"><p>Fast gleich gut, mit Abbuchungstag im Text; das Kästchen „Mit Plus“ ist eng gesetzt.</p></figure><figure><figcaption><b>Platz 3</b> · Bezahl-B2<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Bezahl-B2.jpg" alt="Entwurf Bezahl-B2" loading="lazy"><p>Vergleichstabelle mit Zeitstrahl Heute–Erinnerung–Abbuchung, sehr übersichtlich, aber klein gesetzt.</p></figure><figure><figcaption><b>Platz 4</b> · Bezahl-A2<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Bezahl-A2.jpg" alt="Entwurf Bezahl-A2" loading="lazy"><p>Tabelle mit grünem Kopf, wirkt technischer.</p></figure></div></section><section><h2>7 · Ich (Profil)</h2><div class="g"><figure><figcaption><b>Platz 1</b> · Ich-B1<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Ich-B1.jpg" alt="Entwurf Ich-B1" loading="lazy"><p>Grüne Karte „Es wird nichts übertragen“ oben, dann Speicher, Sprache, Export, Einwilligungs-Hinweis und Abo als ruhige Liste.</p></figure><figure><figcaption><b>Platz 2</b> · Ich-A1<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Ich-A1.jpg" alt="Entwurf Ich-A1" loading="lazy"><p>Gleiche Inhalte mit Schaltern direkt in der Liste; Speicher steht nur im Kopf.</p></figure><figure><figcaption><b>Platz 3</b> · Ich-B2<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Ich-B2.jpg" alt="Entwurf Ich-B2" loading="lazy"><p>Speicher-Ring und Siegel oben, knappe Zeilen; Löschen einzelner Gespräche nicht sichtbar.</p></figure><figure><figcaption><b>Platz 4</b> · Ich-A2<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Ich-A2.jpg" alt="Entwurf Ich-A2" loading="lazy"><p>Zahlenkacheln oben, große Kacheln für Einstellungen; nimmt viel Platz.</p></figure></div></section><section><h2>8 · Gesamtbild (Symbol und Farben)</h2><div class="g"><figure><figcaption><b>Platz 1</b> · Gesamt-B1<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Gesamt-B1.jpg" alt="Entwurf Gesamt-B1" loading="lazy"><p>„Tinte und Papier“: warmes Papier, Tinte, Ziegelrot nur für Aufnehmen, Serifen-Überschriften wie ein Notizbuch, genau wie im Soll vorgesehen.</p></figure><figure><figcaption><b>Platz 2</b> · Gesamt-B2<br><small>Satz B · zweites Modell, unabhängig</small></figcaption><img src="bilder/Gesamt-B2.jpg" alt="Entwurf Gesamt-B2" loading="lazy"><p>„Nacht und Bernstein“, eigenständig und konzentriert; im Sonnenlicht weniger geeignet.</p></figure><figure><figcaption><b>Platz 3</b> · Gesamt-A1<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Gesamt-A1.jpg" alt="Entwurf Gesamt-A1" loading="lazy"><p>„Papier“ mit Violett, sauber, aber nah an üblichen App-Farben.</p></figure><figure><figcaption><b>Platz 4</b> · Gesamt-A2<br><small>Satz A · erster Chat</small></figcaption><img src="bilder/Gesamt-A2.jpg" alt="Entwurf Gesamt-A2" loading="lazy"><p>„Tannengrün“ mit Koralle, ruhig; Symbol mit Schallwelle weniger eindeutig.</p></figure></div></section></main>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none"/></symbol>
+<symbol id="i-talk" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4.2A1.5 1.5 0 0 1 4 14.5z"/><path d="M8 8.5h8M8 11.5h5" fill="none"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5" fill="none"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13" fill="none"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+<symbol id="i-mark" viewBox="0 0 24 24"><path d="M6.5 4h11v16.5L12 16.8l-5.5 3.7z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 7.5 12 3.5l4.5 4" fill="none"/><path d="M6 11H5v9h14v-9h-1" fill="none"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" fill="none"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2" fill="none"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.7 2.6 14.3 0 17M12 3.5c-2.6 2.7-2.6 14.3 0 17" fill="none"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none"/></symbol>
+<symbol id="i-b15" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5" fill="none"/><path d="M5 4v4h4" fill="none"/></symbol>
+<symbol id="i-f15" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none"/><path d="M19 4v4h-4" fill="none"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6" fill="none"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M9 3.5v4M15 3.5v4" fill="none"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6.3v5.2c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6.3z"/><path d="m9 12 2.2 2.2L15.5 10" fill="none"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="9.5" width="16" height="10.5" rx="1.5"/><path d="M3 9.5h18M12 9.5V20M12 9.5S10.5 4.5 8 5.5s1 4 4 4zm0 0s1.5-5 4-4-1 4-4 4z" fill="none"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2" fill="none"/></symbol>
+<symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3.2 3-4.8 5.5-4.8s4.7 1.6 5.5 4.8M15.5 6.2a3 3 0 0 1 0 5.6M17 14.5c1.8.5 3 2 3.5 4.5" fill="none"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0" fill="none"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v6V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 6.5-6 6.5-2.6 0-4-1.3-5.4-3.5L4.3 13a1.4 1.4 0 0 1 2.3-1.5z"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.7M12 16.5h.01" fill="none"/></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4 7.5 20M16.5 4 15 20M4.5 9h16M3.5 15h16" fill="none"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2" fill="none"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" fill="none"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3" fill="none"/></symbol>
+</svg>
+
+<div class="switch" role="toolbar" aria-label="Grunddesign umschalten"><div class="in" id="switch"><span class="lbl">Grunddesign:</span></div></div>
+
+<div class="wrap">
+<h1>Wortlaut: Entwürfe zur Auswahl</h1>
+<p class="lead">Gespräche aufnehmen und abschreiben, nur auf dem iPhone. Bitte zuerst ein Grunddesign wählen (alle Handy-Bilder färben sich sofort um), dann je Bildschirm eine Variante.</p>
+<div class="marks">
+  <span class="badge b-otter">So macht es der Marktführer (Otter)</span>
+  <span class="badge b-rec">Empfehlung</span>
+  <p>„So macht es der Marktführer (Otter)“ ist eine möglichst genaue Nachzeichnung nur zum Vergleich und wird nie so gebaut; „Empfehlung“ ist unsere empfohlene eigene Variante.</p>
+</div>
+
+<!-- ======================= GRUNDDESIGN ======================= -->
+<section class="sec" id="design">
+<h2>Grunddesign wählen</h2>
+<p class="intro">Fünf deutlich verschiedene Farbwelten mit eigener Schrift, eigenen Ecken und eigenem Symbol-Stil. Ein Klick färbt die ganze Seite um. Ihre Wahl merkt sich dieser Browser.</p>
+<div class="dgrid" id="dgrid"></div>
+</section>
+
+<!-- ======================= (a) START ======================= -->
+<section class="sec" id="start">
+<h2>1 · Start: Gespräche-Liste mit Menüleiste</h2>
+<p class="intro">Der erste Bildschirm nach dem Öffnen. Wichtigste Aufgabe: mit einem Tipp aufnehmen und das letzte Gespräch wiederfinden.</p>
+<p class="hint">Zum Vergleichen seitlich wischen.</p>
+<div class="vrow">
+
+<article class="v is-otter"><div class="vh"><span class="vn">Variante 1</span><span class="badge b-otter">So macht es der Marktführer (Otter)</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><svg class="ic"><use href="#i-menu"/></svg><span class="t2 sp" style="text-align:center">Start</span><span class="av" style="--c:var(--sp2)">NM</span></div>
+  <div class="field"><svg class="ic s"><use href="#i-search"/></svg>Gespräche durchsuchen</div>
+  <div class="card pad row" style="background:var(--tint)"><svg class="ic l" style="color:var(--accent)"><use href="#i-gift"/></svg><div class="sp"><div class="ttl">Freunde einladen</div><div class="sm mu">Für jede Einladung gibt es Gratis-Minuten.</div></div><span class="chip on">Einladen</span></div>
+  <div class="cap">Heute</div>
+  <div class="lst">
+    <div class="it"><span class="av" style="--c:var(--sp1)"><svg class="ic s"><use href="#i-wave"/></svg></span><div class="sp"><div class="ttl">Arzttermin Dr. Brandt</div><div class="sm mu">09:12 · 18 Min.</div><div class="sm clip2">Der Befund ist unauffällig. Wir kontrollieren den Blutdruck in sechs Wochen …</div></div></div>
+    <div class="it"><span class="av" style="--c:var(--sp2)"><svg class="ic s"><use href="#i-wave"/></svg></span><div class="sp"><div class="ttl">Teamrunde Montag</div><div class="sm mu">08:30 · 41 Min.</div><div class="sm clip2">Die Angebote für den Neukunden gehen bis Freitag raus, Frau Köhler …</div></div></div>
+    <div class="it"><span class="av" style="--c:var(--sp3)"><svg class="ic s"><use href="#i-wave"/></svg></span><div class="sp"><div class="ttl">Vorlesung Arbeitsrecht</div><div class="sm mu">Gestern · 1 Std. 21 Min.</div><div class="sm clip2">Der Kündigungsschutz greift ab dem siebten Monat …</div></div></div>
+  </div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:74px;background:var(--tab-bg);border-top:1px solid var(--line);display:flex;justify-content:space-between;padding:10px 34px 0;z-index:3" class="xs">
+  <span style="display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--tab-on)"><svg class="ic"><use href="#i-home"/></svg>Start</span>
+  <span style="display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted)"><svg class="ic"><use href="#i-user"/></svg>Konto</span>
+</div>
+<div style="position:absolute;left:50%;bottom:34px;margin-left:-29px;width:58px;height:58px;border-radius:var(--rec-r);background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;z-index:4;box-shadow:0 6px 16px rgba(0,0,0,.22)"><svg class="ic l f"><use href="#i-mic"/></svg></div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Aufbau:</b> Seitenmenü links (☰), Suchfeld oben, Werbekarte „Freunde einladen“, Liste mit Titel, Uhrzeit, Dauer und Textanfang, runder Mikrofon-Knopf schwebt unten in der Mitte, „Konto“ unten rechts. Nur zum Vergleich.</p>
+</article>
+
+<article class="v is-rec"><div class="vh"><span class="vn">Variante 2</span><span class="badge b-rec">Empfehlung</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row" style="align-items:flex-end"><h3 class="t1 sp">Gespräche</h3><span class="chip"><svg class="ic s"><use href="#i-lock"/></svg>Nur hier</span></div>
+  <div class="btn rec big"><svg class="ic f"><use href="#i-mic"/></svg>Aufnahme starten</div>
+  <div class="sm mu" style="text-align:center;margin-top:-4px">Diese Woche noch 2 Gespräche gratis</div>
+  <div class="card pad row"><div class="sp"><div class="xs mu">Zuletzt aufgenommen</div><div class="ttl">Arzttermin Dr. Brandt</div><div class="sm mu tm">18:42 · Gesundheit</div></div><span class="btn tn" style="height:30px;padding:0 12px;font-size:11.5px">Öffnen</span></div>
+  <div class="cap">Heute</div>
+  <div class="lst" style="margin-top:-6px">
+    <div class="it"><span class="dot" style="--c:var(--sp1);margin-top:4px"></span><div class="sp"><div class="row"><span class="ttl sp">Arzttermin Dr. Brandt</span><span class="sm mu tm">18:42</span></div><div class="sm mu clip">Der Befund ist unauffällig. Wir kontrollieren …</div></div></div>
+    <div class="it"><span class="dot" style="--c:var(--sp2);margin-top:4px"></span><div class="sp"><div class="row"><span class="ttl sp">Teamrunde Montag</span><span class="sm mu tm">41:07</span></div><div class="sm mu clip">Die Angebote gehen bis Freitag raus …</div></div></div>
+  </div>
+  <div class="cap">Gestern</div>
+  <div class="lst" style="margin-top:-6px">
+    <div class="it"><span class="dot" style="--c:var(--sp3);margin-top:4px"></span><div class="sp"><div class="row"><span class="ttl sp">Interview Bürgermeisterin</span><span class="sm mu tm">32:15</span></div><div class="sm mu clip">Der Radweg kommt, aber erst nach dem Haushalt …</div></div></div>
+  </div>
+</div>
+<nav class="dock" data-on="home"></nav><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> feste Leiste mit fünf beschrifteten Zielen und rotem Aufnahme-Knopf in der Mitte statt Seitenmenü, dazu ein großer Knopf „Aufnahme starten“ oben und die Liste nach Tagen.</p>
+<p class="why"><b>Warum Empfehlung:</b> Aufnehmen an zwei Stellen mit einem Tipp, Ordner und Suche immer sichtbar (behebt die Kritik am versteckten Seitenmenü), und die Liste zeigt am meisten Gespräche.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 3</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div><div class="sm mu">Montag, 14. Dezember</div><h3 class="t1">Guten Morgen</h3></div>
+  <div class="field"><svg class="ic s"><use href="#i-search"/></svg>Wort oder Name</div>
+  <div class="card pad" style="border-left:4px solid var(--sp1)"><div class="row"><span class="ttl sp">Arzttermin Dr. Brandt</span><svg class="ic s mu"><use href="#i-more"/></svg></div><div class="sm clip2" style="margin:3px 0 6px">Der Befund ist unauffällig. Wir kontrollieren den Blutdruck in sechs Wochen.</div><div class="chips"><span class="chip">Gesundheit</span><span class="chip ol tm">18:42</span><span class="chip ol">2 markiert</span></div></div>
+  <div class="card pad" style="border-left:4px solid var(--sp2)"><div class="row"><span class="ttl sp">Teamrunde Montag</span><svg class="ic s mu"><use href="#i-more"/></svg></div><div class="sm clip2" style="margin:3px 0 6px">Die Angebote für den Neukunden gehen bis Freitag raus.</div><div class="chips"><span class="chip">Arbeit</span><span class="chip ol tm">41:07</span></div></div>
+  <div class="card pad" style="border-left:4px solid var(--sp3)"><div class="row"><span class="ttl sp">Vorlesung Arbeitsrecht</span><svg class="ic s mu"><use href="#i-more"/></svg></div><div class="sm clip2" style="margin:3px 0 6px">Der Kündigungsschutz greift ab dem siebten Monat.</div><div class="chips"><span class="chip">Studium</span><span class="chip ol tm">1:21:05</span></div></div>
+</div>
+<div class="fade"></div>
+<div style="position:absolute;left:14px;bottom:26px;height:52px;width:186px;border-radius:var(--pill);background:var(--surface);box-shadow:0 6px 20px rgba(0,0,0,.16);border:var(--card-bd);display:flex;justify-content:space-around;align-items:center;z-index:3">
+  <span style="color:var(--tab-on);display:flex;flex-direction:column;align-items:center" class="xs"><svg class="ic"><use href="#i-talk"/></svg></span><span class="mu"><svg class="ic"><use href="#i-folder"/></svg></span><span class="mu"><svg class="ic"><use href="#i-search"/></svg></span><span class="mu"><svg class="ic"><use href="#i-user"/></svg></span>
+</div>
+<div style="position:absolute;right:14px;bottom:22px;width:60px;height:60px;border-radius:var(--rec-r);background:var(--rec);color:var(--rec-ink);display:grid;place-items:center;z-index:3;box-shadow:0 6px 18px color-mix(in srgb,var(--rec) 45%,transparent)"><svg class="ic l f"><use href="#i-mic"/></svg></div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> Begrüßung mit Datum, Gespräche als Karten mit Farbstreifen und Merkmalen, schwebende Kapsel mit vier Symbolen links und eigener Aufnahme-Knopf rechts unten (Daumen).</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 4</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><h3 class="t2 sp">Gespräche</h3><svg class="ic"><use href="#i-search"/></svg><span class="av" style="--c:var(--sp2)">NM</span></div>
+  <div class="chips"><span class="chip on">Alle</span><span class="chip">Arbeit</span><span class="chip">Studium</span><span class="chip">Gesundheit</span></div>
+  <div class="cap">Heute · 2 Gespräche</div>
+  <div style="display:grid;grid-template-columns:40px 1fr;gap:0 10px">
+    <div class="b tm">09:12</div><div style="border-left:2px solid var(--line);padding:0 0 10px 10px;margin-left:-6px"><div class="ttl">Arzttermin Dr. Brandt</div><div class="sm mu">18:42 · Gesundheit</div><div class="sm clip2">„Der Befund ist unauffällig …“</div></div>
+    <div class="b tm">08:30</div><div style="border-left:2px solid var(--line);padding:0 0 10px 10px;margin-left:-6px"><div class="ttl">Teamrunde Montag</div><div class="sm mu">41:07 · Arbeit</div><div class="sm clip2">„Die Angebote gehen bis Freitag raus …“</div></div>
+  </div>
+  <div class="cap">Gestern · 2 Gespräche</div>
+  <div style="display:grid;grid-template-columns:40px 1fr;gap:0 10px">
+    <div class="b tm">16:00</div><div style="border-left:2px solid var(--line);padding:0 0 10px 10px;margin-left:-6px"><div class="ttl">Interview Bürgermeisterin</div><div class="sm mu">32:15 · Interviews</div></div>
+    <div class="b tm">10:15</div><div style="border-left:2px solid var(--line);padding:0 0 10px 10px;margin-left:-6px"><div class="ttl">Vorlesung Arbeitsrecht</div><div class="sm mu">1:21:05 · Studium</div></div>
+  </div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--tab-bg);border-top:1px solid var(--line);padding:8px 12px 20px">
+  <div class="btn rec" style="height:42px"><svg class="ic f"><use href="#i-mic"/></svg>Aufnehmen</div>
+  <div style="display:flex;justify-content:space-around;margin-top:8px" class="xs">
+    <span style="color:var(--tab-on);display:flex;flex-direction:column;align-items:center"><svg class="ic"><use href="#i-talk"/></svg>Gespräche</span><span class="mu" style="display:flex;flex-direction:column;align-items:center"><svg class="ic"><use href="#i-folder"/></svg>Ordner</span><span class="mu" style="display:flex;flex-direction:column;align-items:center"><svg class="ic"><use href="#i-search"/></svg>Suche</span><span class="mu" style="display:flex;flex-direction:column;align-items:center"><svg class="ic"><use href="#i-user"/></svg>Ich</span>
+  </div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> Liste als Zeitleiste mit Uhrzeit links und Ordner-Filtern oben, breiter Balken „Aufnehmen“ direkt über einer Leiste mit vier Zielen.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 5</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><div class="seg sp"><span class="on">Gespräche</span><span>Ordner</span><span>Suche</span></div><span class="av" style="--c:var(--sp2)">NM</span></div>
+  <div style="display:grid;place-items:center;padding:8px 0 2px">
+    <div class="ring" style="width:150px;height:150px;border:10px solid color-mix(in srgb,var(--rec) 18%,transparent)"><div class="ring" style="width:110px;height:110px;background:var(--rec);color:var(--rec-ink);border-radius:var(--rec-r)"><svg class="ic" style="width:40px;height:40px;fill:currentColor"><use href="#i-mic"/></svg></div></div>
+    <div class="t3" style="margin-top:8px">Tippen zum Aufnehmen</div>
+    <div class="lock"><svg class="ic s"><use href="#i-lock"/></svg>Ton und Text bleiben auf diesem iPhone</div>
+  </div>
+  <div class="row"><span class="cap sp">Zuletzt</span><span class="sm lnk">Alle</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div class="card pad"><span class="dot" style="--c:var(--sp1)"></span><div class="ttl" style="margin-top:5px">Arzttermin Dr. Brandt</div><div class="sm mu tm">Heute · 18:42</div></div>
+    <div class="card pad"><span class="dot" style="--c:var(--sp2)"></span><div class="ttl" style="margin-top:5px">Teamrunde Montag</div><div class="sm mu tm">Heute · 41:07</div></div>
+    <div class="card pad"><span class="dot" style="--c:var(--sp3)"></span><div class="ttl" style="margin-top:5px">Interview Bürger­meisterin</div><div class="sm mu tm">Gestern · 32:15</div></div>
+    <div class="card pad"><span class="dot" style="--c:var(--accent)"></span><div class="ttl" style="margin-top:5px">Vorlesung Arbeitsrecht</div><div class="sm mu tm">Gestern · 1:21:05</div></div>
+  </div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> keine Leiste unten; Umschalter oben, riesiger runder Aufnahme-Knopf in der Mitte und die letzten Gespräche als Kacheln darunter.</p>
+</article>
+</div>
+</section>
+
+<!-- ======================= (b) AUFNAHME ======================= -->
+<section class="sec" id="aufnahme">
+<h2>2 · Aufnahme läuft</h2>
+<p class="intro">Während des Gesprächs: Zeit sehen, mitlesen, wichtige Stellen markieren, pausieren, beenden. Beispiel: Arzttermin.</p>
+<div class="vrow">
+
+<article class="v is-otter"><div class="vh"><span class="vn">Variante 1</span><span class="badge b-otter">So macht es der Marktführer (Otter)</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><svg class="ic"><use href="#i-down"/></svg><div class="sp" style="text-align:center"><div class="t3">Notiz vom 14. Dez., 09:12</div><div class="xs mu">Wird aufgenommen</div></div><svg class="ic"><use href="#i-more"/></svg></div>
+  <div class="ln"></div>
+  <div class="row top"><span class="av" style="--c:var(--sp1)">S1</span><div class="sp"><div class="sm"><b>Sprecher 1</b> <span class="mu tm">11:58</span></div><div>Die Tabletten nehmen Sie bitte immer morgens, eine halbe Stunde vor dem Frühstück.</div></div></div>
+  <div class="row top"><span class="av" style="--c:var(--sp2)">S2</span><div class="sp"><div class="sm"><b>Sprecher 2</b> <span class="mu tm">12:21</span></div><div>Gut. Und wenn mir davon schwindelig wird?</div></div></div>
+  <div class="row top"><span class="av" style="--c:var(--sp1)">S1</span><div class="sp"><div class="sm"><b>Sprecher 1</b> <span class="mu tm">12:34</span></div><div>Dann rufen Sie mich bitte an. Spätestens am Donnerstag möchte ich Sie <span class="hl">noch einmal</span></div></div></div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--surface);border-top:1px solid var(--line);padding:12px 18px 26px">
+  <div class="row"><div class="lvl ac sp" data-n="34" style="height:26px"></div><span class="b tm" style="font-size:15px">12:48</span></div>
+  <div class="row" style="justify-content:center;gap:28px;margin-top:12px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:3px" class="xs"><span class="ibtn tn" style="width:46px;height:46px"><svg class="ic"><use href="#i-pause"/></svg></span>Pause</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:3px" class="xs"><span class="ibtn" style="width:58px;height:58px;background:var(--accent);color:var(--accent-ink)"><svg class="ic f"><use href="#i-stop"/></svg></span>Stopp</div>
+  </div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Aufbau:</b> Titel mit Datum oben, Live-Abschrift mit „Sprecher 1/2“ und Zeit, unten Wellenlinie, Zeit, Pause und Stopp. Kein Hinweis auf Einwilligung der Gesprächspartner. Nur zum Vergleich.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 2</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div style="text-align:center;margin-top:6px"><span class="b xs" style="color:var(--rec);letter-spacing:.08em">● AUFNAHME LÄUFT</span><div class="tm" style="font:var(--hw) 46px/1.05 var(--font-head);letter-spacing:-.02em">12:48</div><div class="sm mu">Arzttermin · Gesundheit</div></div>
+  <div class="lvl" data-n="40" style="height:42px"></div>
+  <div class="card pad" style="flex:1;font-size:13px;line-height:1.5;overflow:hidden"><p style="margin:0" class="mu">… und die Tabletten nehmen Sie bitte immer morgens, eine halbe Stunde vor dem Frühstück.</p><p style="margin:6px 0 0">Gut, und wenn mir davon schwindelig wird?</p><p style="margin:6px 0 0">Dann rufen Sie mich bitte an, spätestens am Donnerstag möchte ich Sie <span class="hl">noch einmal sehen</span>▍</p></div>
+  <div class="lock" style="justify-content:center"><svg class="ic s"><use href="#i-lock"/></svg>Nur auf diesem iPhone · Alle Beteiligten einverstanden?</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:28px">
+    <div class="btn tn" style="flex-direction:column;height:56px;gap:2px;font-size:11px"><svg class="ic"><use href="#i-mark"/></svg>Markieren</div>
+    <div class="btn tn" style="flex-direction:column;height:56px;gap:2px;font-size:11px"><svg class="ic"><use href="#i-pause"/></svg>Pause</div>
+    <div class="btn rec" style="flex-direction:column;height:56px;gap:2px;font-size:11px"><svg class="ic f"><use href="#i-stop"/></svg>Stopp</div>
+  </div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> große Zeit oben mit Pegel, Abschrift in einer Karte, feste Einwilligungs-Zeile und drei gleich große Knöpfe (Markieren, Pause, Stopp) nebeneinander.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 3</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="lock" style="background:var(--tint);color:var(--ink);padding:7px 10px;border-radius:var(--radius-sm)"><svg class="ic s"><use href="#i-hand"/></svg>Haben alle Beteiligten zugestimmt? Nur auf diesem iPhone.</div>
+  <div class="row"><span class="dot" style="--c:var(--rec)"></span><span class="b tm">12:48</span><span class="mu sm">· Deutsch · auf dem Gerät</span></div>
+  <div style="font:500 17px/1.45 var(--font-body);display:flex;flex-direction:column;gap:10px;flex:1;overflow:hidden">
+    <p style="margin:0;opacity:.35">Nehmen Sie die Tabletten bitte morgens, eine halbe Stunde vor dem Frühstück.</p>
+    <p style="margin:0;opacity:.6">Gut, und wenn mir davon schwindelig wird?</p>
+    <p style="margin:0">Dann rufen Sie mich bitte an. Spätestens am Donnerstag möchte ich Sie <span class="hl">noch einmal sehen</span>▍</p>
+  </div>
+  <div class="card" style="display:flex;align-items:center;gap:6px;padding:6px;margin-bottom:28px;border-radius:var(--pill)">
+    <span class="ibtn tn" style="width:42px;height:42px"><svg class="ic"><use href="#i-mark"/></svg></span>
+    <span class="ibtn tn" style="width:42px;height:42px"><svg class="ic"><use href="#i-pause"/></svg></span>
+    <span class="btn rec sp" style="height:42px;border-radius:var(--pill)"><svg class="ic f s"><use href="#i-stop"/></svg>Beenden</span>
+  </div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> Einwilligungs-Frage als Band oben, die Abschrift groß wie ein Teleprompter (ältere Sätze blassen aus), alle Knöpfe in einer schmalen Kapsel unten.</p>
+</article>
+
+<article class="v is-rec"><div class="vh"><span class="vn">Variante 4</span><span class="badge b-rec">Empfehlung</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><svg class="ic"><use href="#i-down"/></svg><div class="sp" style="text-align:center"><div class="t3">Neues Gespräch</div><div class="xs mu">09:12 · Ordner: Gesundheit</div></div><span class="sm mu">Verwerfen</span></div>
+  <div style="display:grid;place-items:center">
+    <div class="ring" style="width:156px;height:156px;background:conic-gradient(var(--rec) 0 78%,color-mix(in srgb,var(--rec) 16%,transparent) 0);padding:6px"><div class="ring" style="width:144px;height:144px;background:var(--bg)"><div><div class="b xs" style="color:var(--rec);letter-spacing:.08em">● LÄUFT</div><div class="tm" style="font:var(--hw) 36px/1.05 var(--font-head);letter-spacing:-.02em">12:48</div><div class="lvl" data-n="14" style="height:16px;width:76px;margin:4px auto 0"></div></div></div></div>
+  </div>
+  <div class="lock" style="justify-content:center;margin-top:-2px"><svg class="ic s"><use href="#i-lock"/></svg>Nur auf diesem iPhone · Alle einverstanden?</div>
+  <div class="card pad" style="flex:1;font-size:12.5px;line-height:1.5;overflow:hidden"><div class="xs mu" style="margin-bottom:3px">Live-Abschrift</div><p style="margin:0" class="mu">Gut, und wenn mir davon schwindelig wird?</p><p style="margin:5px 0 0">Dann rufen Sie mich bitte an. Spätestens am Donnerstag möchte ich Sie <span class="hl">noch einmal sehen</span>▍</p></div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px 28px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:3px" class="xs"><span class="ibtn tn" style="width:48px;height:48px"><svg class="ic"><use href="#i-pause"/></svg></span>Pause</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:3px" class="xs"><span class="ibtn" style="width:68px;height:68px;background:var(--rec);color:var(--rec-ink);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--rec)"><svg class="ic l f"><use href="#i-stop"/></svg></span>Stopp</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:3px" class="xs"><span class="ibtn tn" style="width:48px;height:48px"><svg class="ic"><use href="#i-mark"/></svg></span>Markieren</div>
+  </div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> Zeit in einem großen Ring mit Pegel, Einwilligungs-Zeile darunter, Abschrift in einer Karte, unten wie bei der Kamera: Pause links, großer Stopp in der Mitte, Markieren rechts.</p>
+<p class="why"><b>Warum Empfehlung:</b> Stopp liegt genau dort, wo man in der Leiste auf Aufnehmen getippt hat (gleicher Daumenweg), der Ring ist auch aus einem Meter Entfernung lesbar und gibt der App ein eigenes Gesicht.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 5</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row" style="padding-bottom:8px;border-bottom:1px solid var(--line)"><span class="dot" style="--c:var(--rec)"></span><span class="b tm" style="font-size:15px">12:48</span><span class="sp"></span><span class="ibtn tn"><svg class="ic s"><use href="#i-pause"/></svg></span><span class="btn rec" style="height:32px;padding:0 14px;font-size:12px">Fertig</span></div>
+  <div class="t2">Arzttermin Dr. Brandt</div>
+  <div style="display:grid;grid-template-columns:34px 1fr;gap:8px 8px;font-size:12.5px;line-height:1.45;flex:1;overflow:hidden">
+    <span class="xs mu tm">11:02</span><p style="margin:0">Ihre Blutwerte sind soweit unauffällig, nur das Eisen ist etwas niedrig.</p>
+    <span class="xs tm b" style="color:var(--rec)">★ 11:40</span><p style="margin:0;padding-left:8px;border-left:3px solid var(--rec)">Drei Monate Eisentabletten, dann noch einmal messen.</p>
+    <span class="xs mu tm">12:21</span><p style="margin:0">Gut, und wenn mir davon schwindelig wird?</p>
+    <span class="xs mu tm">12:34</span><p style="margin:0">Dann rufen Sie mich bitte an, spätestens am <span class="hl">Donnerstag</span>▍</p>
+  </div>
+  <div class="lock" style="justify-content:center"><svg class="ic s"><use href="#i-lock"/></svg>Nur auf diesem iPhone · Alle einverstanden?</div>
+  <div class="btn big" style="margin-bottom:28px"><svg class="ic"><use href="#i-mark"/></svg>Wichtig markieren</div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> sieht aus wie ein Notizblatt mit Zeitrand; Stopp heißt „Fertig“ und sitzt oben, der größte Knopf unten ist „Wichtig markieren“, weil man ihn im Gespräch am häufigsten braucht.</p>
+</article>
+</div>
+</section>
+
+<!-- ======================= (c) ABSCHRIFT ======================= -->
+<section class="sec" id="abschrift">
+<h2>3 · Abschrift</h2>
+<p class="intro">Nach dem Stopp: lesen, anhören, Sprecher benennen, markieren, teilen.</p>
+<div class="vrow">
+
+<article class="v is-otter"><div class="vh"><span class="vn">Variante 1</span><span class="badge b-otter">So macht es der Marktführer (Otter)</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><svg class="ic"><use href="#i-back"/></svg><span class="sp"></span><svg class="ic"><use href="#i-share"/></svg><svg class="ic"><use href="#i-more"/></svg></div>
+  <div><div class="t2">Arzttermin Dr. Brandt</div><div class="sm mu">Mo., 14. Dez. · 09:12 · 18 Min.</div></div>
+  <div class="under"><span>Zusammenfassung</span><span class="on">Abschrift</span></div>
+  <div class="row top"><span class="av" style="--c:var(--sp1)">DB</span><div class="sp"><div class="sm"><b>Dr. Brandt</b> <span class="mu tm">0:00</span></div><div>Guten Morgen, Frau Weber. Ihre Blutwerte sind soweit unauffällig, nur das Eisen ist etwas niedrig.</div></div></div>
+  <div class="row top"><span class="av" style="--c:var(--sp2)">FW</span><div class="sp"><div class="sm"><b>Frau Weber</b> <span class="mu tm">0:21</span></div><div>Muss ich da etwas <span class="hl">einnehmen</span> oder reicht die Ernährung?</div></div></div>
+  <div class="row top"><span class="av" style="--c:var(--sp1)">DB</span><div class="sp"><div class="sm"><b>Dr. Brandt</b> <span class="mu tm">0:34</span></div><div>Ich würde zunächst drei Monate Eisentabletten empfehlen.</div></div></div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px 26px">
+  <div class="trk"><b style="width:22%"></b><u style="left:22%"></u></div>
+  <div class="row xs mu tm" style="margin-top:5px"><span>0:24</span><span class="sp"></span><span>18:42</span></div>
+  <div class="row" style="justify-content:space-between;margin-top:4px"><span class="sm b">1×</span><svg class="ic"><use href="#i-b15"/></svg><span class="ibtn" style="width:44px;height:44px;background:var(--accent);color:var(--accent-ink)"><svg class="ic f"><use href="#i-play"/></svg></span><svg class="ic"><use href="#i-f15"/></svg><span class="xs mu" style="width:44px;text-align:right">Stille über­springen</span></div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Aufbau:</b> Titel und Datum, Reiter „Zusammenfassung | Abschrift“ unterstrichen, Absätze mit rundem Kürzel, Name und Zeit, gespieltes Wort markiert, Abspielleiste unten mit Tempo und „Stille überspringen“. Teilen über Mehr (…). Nur zum Vergleich.</p>
+</article>
+
+<article class="v is-rec"><div class="vh"><span class="vn">Variante 2</span><span class="badge b-rec">Empfehlung</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><svg class="ic"><use href="#i-back"/></svg><span class="sm">Gespräche</span><span class="sp"></span><span class="ibtn tn"><svg class="ic s"><use href="#i-share"/></svg></span><span class="ibtn tn"><svg class="ic s"><use href="#i-more"/></svg></span></div>
+  <div><div class="t2">Arzttermin Dr. Brandt</div><div class="sm mu tm">Heute 09:12 · 18:42 · Gesundheit</div></div>
+  <div class="seg"><span class="on">Abschrift</span><span>Zusammenfassung</span><span>Markiert 2</span></div>
+  <div><div class="row"><span class="spk" style="--c:var(--sp1)">Dr. Brandt</span><span class="xs mu tm">00:00</span></div><div style="margin-top:3px">Guten Morgen, Frau Weber. Ihre Blutwerte sind soweit unauffällig, nur das Eisen ist etwas niedrig.</div></div>
+  <div><div class="row"><span class="spk" style="--c:var(--sp2)">Ich</span><span class="xs mu tm">00:21</span></div><div style="margin-top:3px">Muss ich da etwas <span class="hl">einnehmen</span> oder reicht die Ernährung?</div></div>
+  <div style="border-left:3px solid var(--rec);padding-left:8px"><div class="row"><span class="chip ol" style="border-style:dashed">Sprecher wählen ›</span><span class="xs mu tm">00:34</span><span class="sp"></span><svg class="ic s" style="color:var(--rec);fill:currentColor"><use href="#i-mark"/></svg></div><div style="margin-top:3px">Ich würde zunächst drei Monate Eisentabletten empfehlen und dann noch einmal messen.</div></div>
+</div>
+<div class="card" style="position:absolute;left:10px;right:10px;bottom:24px;z-index:3;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.14)">
+  <div class="trk"><b style="width:22%"></b><i style="left:3%"></i><i style="left:61%"></i><u style="left:22%"></u></div>
+  <div class="row" style="margin-top:8px"><span class="xs mu tm">04:12 / 18:42</span><span class="sp"></span><svg class="ic"><use href="#i-b15"/></svg><span class="ibtn" style="width:38px;height:38px;background:var(--accent);color:var(--accent-ink)"><svg class="ic f"><use href="#i-pause"/></svg></span><svg class="ic"><use href="#i-f15"/></svg><span class="sp"></span><span class="chip">1×</span></div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> drei Reiter als Umschalter (Abschrift, Zusammenfassung, Markiert), Sprecher als farbige Marken mit „Sprecher wählen ›“ direkt am Absatz, markierte Stellen als roter Rand und als Striche auf der Abspielleiste; Teilen als eigener Knopf oben.</p>
+<p class="why"><b>Warum Empfehlung:</b> Sprecher benennen mit zwei Tipps und Teilen mit einem Tipp weniger als beim Marktführer; die Marken auf der Abspielleiste führen direkt zu den wichtigen Stellen.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 3</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><svg class="ic"><use href="#i-back"/></svg><span class="t3 sp" style="text-align:center">Arzttermin Dr. Brandt</span><svg class="ic"><use href="#i-share"/></svg></div>
+  <div class="card pad row" style="background:var(--tint);border-color:transparent;box-shadow:none"><svg class="ic" style="color:var(--accent)"><use href="#i-spark"/></svg><div class="sp"><div class="ttl">Zusammenfassung · 3 Punkte</div><div class="sm mu clip">Eisen niedrig, 3 Monate Tabletten, Kontrolle …</div></div><svg class="ic s"><use href="#i-down"/></svg></div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div style="align-self:flex-start;max-width:84%"><div class="xs mu" style="margin:0 0 2px 8px">Dr. Brandt · 00:00</div><div class="card pad" style="border-radius:var(--radius) var(--radius) var(--radius) 4px">Ihre Blutwerte sind soweit unauffällig, nur das Eisen ist etwas niedrig.</div></div>
+    <div style="align-self:flex-end;max-width:84%"><div class="xs mu" style="margin:0 8px 2px 0;text-align:right">Ich · 00:21</div><div class="pad" style="background:var(--accent);color:var(--accent-ink);border-radius:var(--radius) var(--radius) 4px var(--radius)">Muss ich da etwas einnehmen oder reicht die Ernährung?</div></div>
+    <div style="align-self:flex-start;max-width:84%"><div class="xs mu" style="margin:0 0 2px 8px">Dr. Brandt · 00:34</div><div class="card pad" style="border-radius:var(--radius) var(--radius) var(--radius) 4px">Zunächst drei Monate <span class="hl">Eisentabletten</span>, dann messen wir noch einmal.</div></div>
+  </div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--tab-bg);border-top:1px solid var(--line);padding:10px 14px 26px" class="row"><span class="ibtn" style="background:var(--accent);color:var(--accent-ink)"><svg class="ic s f"><use href="#i-play"/></svg></span><div class="trk sp"><b style="width:22%"></b></div><span class="xs mu tm">04:12</span></div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> Zusammenfassung als aufklappbare Karte über dem Text, das Gespräch als Sprechblasen links und rechts wie im Messenger, schmale Abspielleiste unten.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 4</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><svg class="ic"><use href="#i-back"/></svg><div class="sp"><div class="t3">Interview Bürgermeisterin</div><div class="xs mu">Gestern 16:00 · 32:15 · Interviews</div></div><svg class="ic"><use href="#i-share"/></svg></div>
+  <div class="card row" style="padding:7px 9px"><span class="ibtn" style="width:30px;height:30px;background:var(--accent);color:var(--accent-ink)"><svg class="ic s f"><use href="#i-play"/></svg></span><div class="lvl mu2 sp" data-n="44" data-p="16" style="height:24px"></div><span class="xs tm">07:05</span></div>
+  <div class="row sm"><span class="b" style="box-shadow:inset 0 -2px 0 var(--accent)">Abschrift</span><span class="mu">Zusammenfassung</span><span class="mu">Markiert 4</span></div>
+  <div style="display:grid;grid-template-columns:38px 1fr;gap:10px 8px;font-size:12px;line-height:1.45">
+    <div><div class="xs mu tm">06:31</div><span class="av" style="--c:var(--sp2);margin-top:3px">IK</span></div><p style="margin:0">Frau Bürgermeisterin, wann kommt der Radweg an der Hauptstraße?</p>
+    <div><div class="xs mu tm">06:40</div><span class="av" style="--c:var(--sp1);margin-top:3px">BS</span></div><p style="margin:0">Er kommt, aber erst wenn der Haushalt im März <span class="hl">beschlossen</span> ist. Die Pläne liegen fertig in der Schublade.</p>
+    <div><div class="xs mu tm">07:12</div><span class="av" style="--c:var(--sp2);margin-top:3px">IK</span></div><p style="margin:0">Und wie viel kostet das die Stadt?</p>
+    <div><div class="xs mu tm">07:18</div><span class="av" style="--c:var(--sp1);margin-top:3px">BS</span></div><p style="margin:0">Rund 1,2 Millionen, die Hälfte trägt das Land.</p>
+  </div>
+</div>
+<div class="fade"></div><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> wie ein Drehbuch: Zeit und Sprecher-Kürzel in einer schmalen Spalte links, Text rechts; die Abspielleiste mit Tonwelle sitzt oben unter dem Titel statt unten.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 5</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><svg class="ic"><use href="#i-back"/></svg><span class="sp"></span><span class="ibtn tn"><svg class="ic s"><use href="#i-spark"/></svg></span><span class="ibtn tn"><svg class="ic s"><use href="#i-mark"/></svg></span><span class="ibtn tn"><svg class="ic s"><use href="#i-share"/></svg></span></div>
+  <div class="sm mu">Vorlesung Arbeitsrecht · Gestern</div>
+  <p style="margin:0;opacity:.4;font-size:12px">Die Vorlesung beginnt mit dem Kündigungsschutzgesetz.</p>
+  <div><span class="spk" style="--c:var(--sp3)">Prof. Hartmann · 41:02</span></div>
+  <p style="margin:0;font:500 18px/1.45 var(--font-body)">Das Gesetz gilt erst, wenn das Arbeitsverhältnis länger als <span class="hl">sechs Monate</span> besteht.</p>
+  <p style="margin:0;opacity:.4;font-size:12px">Und es gilt nur in Betrieben mit mehr als zehn Beschäftigten.</p>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;z-index:3;padding:12px 18px 28px;background:var(--surface);border-top:1px solid var(--line)">
+  <div class="trk"><b style="width:51%"></b><i style="left:30%"></i><i style="left:51%"></i><i style="left:80%"></i></div>
+  <div class="row xs mu tm" style="margin-top:5px"><span>41:02</span><span class="sp"></span><span>1:21:05</span></div>
+  <div class="row" style="justify-content:space-between;margin-top:6px"><span class="chip">1,5×</span><svg class="ic l"><use href="#i-b15"/></svg><span class="ibtn" style="width:60px;height:60px;background:var(--accent);color:var(--accent-ink)"><svg class="ic l f"><use href="#i-pause"/></svg></span><svg class="ic l"><use href="#i-f15"/></svg><span class="chip">Text</span></div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> Vorleser-Ansicht: nur der gerade gespielte Absatz groß in der Mitte, davor und danach blass; große Abspielknöpfe unten, Zusammenfassung, Markiert und Teilen als Symbole oben.</p>
+</article>
+</div>
+</section>
+
+<!-- ======================= (d) ORDNER ======================= -->
+<section class="sec" id="ordner">
+<h2>4 · Ordner</h2>
+<p class="intro">Gespräche sortieren: Arbeit, Studium, Gesundheit, Interviews. Beim Marktführer wird der Knopf „Ordner anlegen“ oft übersehen.</p>
+<div class="vrow">
+
+<article class="v is-otter"><div class="vh"><span class="vn">Variante 1</span><span class="badge b-otter">So macht es der Marktführer (Otter)</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><svg class="ic"><use href="#i-menu"/></svg><span class="t2 sp" style="text-align:center">Start</span></div>
+  <div class="field">Gespräche durchsuchen</div>
+  <div class="lst"><div class="it"><div class="sp"><div class="ttl">Arzttermin Dr. Brandt</div><div class="sm mu">09:12 · 18 Min.</div></div></div><div class="it"><div class="sp"><div class="ttl">Teamrunde Montag</div><div class="sm mu">08:30 · 41 Min.</div></div></div><div class="it"><div class="sp"><div class="ttl">Vorlesung Arbeitsrecht</div><div class="sm mu">Gestern</div></div></div></div>
+</div>
+<div class="dim"></div>
+<div style="position:absolute;left:0;top:0;bottom:0;width:214px;background:var(--surface);z-index:5;padding:52px 14px 24px;display:flex;flex-direction:column;gap:6px;font-size:12px">
+  <div class="row"><span class="av" style="--c:var(--sp2)">NM</span><div><div class="b">Nina Maier</div><div class="xs mu">Gratis-Tarif</div></div></div>
+  <div class="ln" style="margin:4px 0"></div>
+  <div class="row" style="background:var(--tint);margin:0 -6px;padding:6px;border-radius:var(--radius-sm)"><svg class="ic s"><use href="#i-home"/></svg>Start</div>
+  <div class="row" style="padding:3px 0"><svg class="ic s"><use href="#i-talk"/></svg>Meine Gespräche</div>
+  <div class="row" style="padding:3px 0"><svg class="ic s"><use href="#i-people"/></svg>Mit mir geteilt</div>
+  <div class="cap" style="margin-top:6px">Kanäle</div>
+  <div class="row" style="padding:2px 0"><svg class="ic s"><use href="#i-hash"/></svg>Team</div>
+  <div class="row" style="margin-top:6px"><span class="cap sp">Ordner</span><svg class="ic s mu" style="opacity:.55"><use href="#i-plus"/></svg></div>
+  <div class="row" style="padding:2px 0"><svg class="ic s"><use href="#i-folder"/></svg>Arbeit</div>
+  <div class="row" style="padding:2px 0"><svg class="ic s"><use href="#i-folder"/></svg>Studium</div>
+  <div class="row" style="padding:2px 0"><svg class="ic s"><use href="#i-folder"/></svg>Gesundheit</div>
+  <div style="margin-top:auto"><div class="xs mu">212 von 300 Min. diesen Monat</div><div class="trk" style="margin:5px 0 8px"><b style="width:70%"></b></div><div class="btn" style="height:30px;font-size:11.5px">Upgrade</div></div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Aufbau:</b> Ordner stecken im Seitenmenü (☰) zwischen „Kanälen“ und der Minuten-Anzeige; neuer Ordner nur über ein kleines blasses „+“. Nur zum Vergleich.</p>
+</article>
+
+<article class="v is-rec"><div class="vh"><span class="vn">Variante 2</span><span class="badge b-rec">Empfehlung</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <h3 class="t1">Ordner</h3>
+  <div class="btn"><svg class="ic"><use href="#i-plus"/></svg>Neuer Ordner</div>
+  <div class="grp">
+    <div class="it"><span class="ibtn" style="background:color-mix(in srgb,var(--sp2) 16%,var(--surface));color:var(--sp2);border-radius:var(--radius-sm)"><svg class="ic s"><use href="#i-folder"/></svg></span><div class="sp"><div class="ttl">Arbeit</div><div class="xs mu">31 Gespräche · 19 Std.</div></div><svg class="ic s mu"><use href="#i-chev"/></svg></div>
+    <div class="it"><span class="ibtn" style="background:color-mix(in srgb,var(--sp3) 16%,var(--surface));color:var(--sp3);border-radius:var(--radius-sm)"><svg class="ic s"><use href="#i-folder"/></svg></span><div class="sp"><div class="ttl">Studium</div><div class="xs mu">23 Gespräche · 27 Std.</div></div><svg class="ic s mu"><use href="#i-chev"/></svg></div>
+    <div class="it"><span class="ibtn" style="background:color-mix(in srgb,var(--sp1) 16%,var(--surface));color:var(--sp1);border-radius:var(--radius-sm)"><svg class="ic s"><use href="#i-folder"/></svg></span><div class="sp"><div class="ttl">Gesundheit</div><div class="xs mu">14 Gespräche · 4 Std.</div></div><svg class="ic s mu"><use href="#i-chev"/></svg></div>
+    <div class="it"><span class="ibtn" style="background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent);border-radius:var(--radius-sm)"><svg class="ic s"><use href="#i-folder"/></svg></span><div class="sp"><div class="ttl">Schule &amp; Kita</div><div class="xs mu">9 Gespräche · 3 Std.</div></div><svg class="ic s mu"><use href="#i-chev"/></svg></div>
+    <div class="it"><span class="ibtn" style="background:color-mix(in srgb,var(--muted) 16%,var(--surface));color:var(--muted);border-radius:var(--radius-sm)"><svg class="ic s"><use href="#i-folder"/></svg></span><div class="sp"><div class="ttl">Interviews</div><div class="xs mu">7 Gespräche · 4 Std.</div></div><svg class="ic s mu"><use href="#i-chev"/></svg></div>
+  </div>
+  <div class="sm mu" style="text-align:center">Ohne Ordner: 6</div>
+</div>
+<nav class="dock" data-on="folders"></nav><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> eigener Reiter „Ordner“ in der Leiste, breiter Knopf „Neuer Ordner“ ganz oben, jede Zeile mit Farbe, Anzahl und Gesamtdauer.</p>
+<p class="why"><b>Warum Empfehlung:</b> behebt die bekannte Kritik am Marktführer direkt, bleibt auch mit vielen Ordnern übersichtlich und entspricht dem, was iPhone-Nutzer aus „Dateien“ und „Notizen“ kennen.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 3</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div><h3 class="t1">Ordner</h3><div class="sm mu">6 Ordner · 89 Gespräche</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+    <div style="border:1.5px dashed var(--line);border-radius:var(--radius);display:grid;place-items:center;height:92px;color:var(--accent)" class="b"><div style="text-align:center"><svg class="ic l"><use href="#i-plus"/></svg><div class="sm">Neuer Ordner</div></div></div>
+    <div class="card" style="overflow:hidden;height:92px"><div style="height:30px;background:color-mix(in srgb,var(--sp2) 22%,var(--surface))"></div><div class="pad" style="padding-top:6px"><div class="ttl">Arbeit</div><div class="xs mu">31 Gespräche</div></div></div>
+    <div class="card" style="overflow:hidden;height:92px"><div style="height:30px;background:color-mix(in srgb,var(--sp3) 22%,var(--surface))"></div><div class="pad" style="padding-top:6px"><div class="ttl">Studium</div><div class="xs mu">23 Gespräche</div></div></div>
+    <div class="card" style="overflow:hidden;height:92px"><div style="height:30px;background:color-mix(in srgb,var(--sp1) 22%,var(--surface))"></div><div class="pad" style="padding-top:6px"><div class="ttl">Gesundheit</div><div class="xs mu">14 Gespräche</div></div></div>
+    <div class="card" style="overflow:hidden;height:92px"><div style="height:30px;background:color-mix(in srgb,var(--accent) 22%,var(--surface))"></div><div class="pad" style="padding-top:6px"><div class="ttl">Schule &amp; Kita</div><div class="xs mu">9 Gespräche</div></div></div>
+    <div class="card" style="overflow:hidden;height:92px"><div style="height:30px;background:color-mix(in srgb,var(--muted) 22%,var(--surface))"></div><div class="pad" style="padding-top:6px"><div class="ttl">Interviews</div><div class="xs mu">7 Gespräche</div></div></div>
+  </div>
+</div>
+<nav class="dock" data-on="folders"></nav><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> Ordner als farbige Kacheln im Zweier-Raster; die erste Kachel ist immer „Neuer Ordner“ (gestrichelt).</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 4</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><h3 class="t1 sp">Ordner</h3><span class="chip on"><svg class="ic s"><use href="#i-plus"/></svg>Ordner</span></div>
+  <div style="display:flex;flex-direction:column">
+    <div class="card" style="position:relative;margin-top:14px;padding:10px 12px 22px"><span class="chip" style="position:absolute;top:-12px;left:10px;background:color-mix(in srgb,var(--sp2) 22%,var(--surface))">Arbeit · 31</span><div class="sm" style="margin-top:4px"><b>Teamrunde Montag</b> · 41:07</div><div class="sm mu">Kundentermin Müller GmbH · 48:03</div></div>
+    <div class="card" style="position:relative;margin-top:2px;padding:10px 12px 22px"><span class="chip" style="position:absolute;top:-12px;left:70px;background:color-mix(in srgb,var(--sp3) 22%,var(--surface))">Studium · 23</span><div class="sm" style="margin-top:4px"><b>Vorlesung Arbeitsrecht</b> · 1:21:05</div><div class="sm mu">Seminar Zivilrecht · 1:29:40</div></div>
+    <div class="card" style="position:relative;margin-top:2px;padding:10px 12px 22px"><span class="chip" style="position:absolute;top:-12px;left:136px;background:color-mix(in srgb,var(--sp1) 22%,var(--surface))">Gesundheit · 14</span><div class="sm" style="margin-top:4px"><b>Arzttermin Dr. Brandt</b> · 18:42</div><div class="sm mu">Physiotherapie Befund · 09:15</div></div>
+    <div class="card" style="position:relative;margin-top:2px;padding:10px 12px 22px"><span class="chip" style="position:absolute;top:-12px;left:30px;background:color-mix(in srgb,var(--muted) 22%,var(--surface))">Interviews · 7</span><div class="sm" style="margin-top:4px"><b>Interview Bürgermeisterin</b> · 32:15</div><div class="sm mu">Interview Bäckerei Lange · 21:30</div></div>
+  </div>
+</div>
+<nav class="dock" data-on="folders"></nav><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> Ordner als Karteikarten mit Reiter-Fähnchen; jede Karte zeigt schon die zwei neuesten Gespräche, „+ Ordner“ sitzt als Knopf neben dem Titel.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 5</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <h3 class="t1">Ordner</h3>
+  <div class="chips" style="margin-right:-14px"><span class="chip ol"><svg class="ic s"><use href="#i-plus"/></svg>Neu</span><span class="chip">Alle 89</span><span class="chip on">Arbeit 31</span><span class="chip">Studium 23</span><span class="chip">Gesundheit 14</span></div>
+  <div class="card pad"><div class="row"><span class="dot" style="--c:var(--sp2)"></span><span class="t3 sp">Arbeit</span><span class="sm lnk">Bearbeiten</span></div><div class="xs mu" style="margin-top:2px">31 Gespräche · 19 Std. · zuletzt heute</div></div>
+  <div class="lst">
+    <div class="it"><div class="sp"><div class="row"><span class="ttl sp">Teamrunde Montag</span><span class="sm mu tm">41:07</span></div><div class="sm mu">Heute 08:30</div></div></div>
+    <div class="it"><div class="sp"><div class="row"><span class="ttl sp">Kundentermin Müller GmbH</span><span class="sm mu tm">48:03</span></div><div class="sm mu">Fr., 11. Dez.</div></div></div>
+    <div class="it"><div class="sp"><div class="row"><span class="ttl sp">Jahresgespräch Frau Köhler</span><span class="sm mu tm">36:20</span></div><div class="sm mu">Do., 10. Dez.</div></div></div>
+    <div class="it"><div class="sp"><div class="row"><span class="ttl sp">Projektstart Website</span><span class="sm mu tm">52:11</span></div><div class="sm mu">Di., 8. Dez.</div></div></div>
+  </div>
+</div>
+<nav class="dock" data-on="folders"></nav><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> Ordner als Wisch-Leiste oben, darunter sofort die Gespräche des gewählten Ordners – kein Wechsel in eine Unterseite.</p>
+</article>
+</div>
+</section>
+
+<!-- ======================= (e) SUCHE ======================= -->
+<section class="sec" id="suche">
+<h2>5 · Suche</h2>
+<p class="intro">Ein Wort in allen Abschriften finden und direkt an die Stelle springen. Beispiel: „Überweisung“.</p>
+<div class="vrow">
+
+<article class="v is-otter"><div class="vh"><span class="vn">Variante 1</span><span class="badge b-otter">So macht es der Marktführer (Otter)</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><div class="field on sp"><svg class="ic s"><use href="#i-search"/></svg>Überweisung▍</div><span class="sm lnk">Abbrechen</span></div>
+  <div class="row"><span class="cap sp">Ergebnisse</span><span class="xs mu">Sortiert nach Relevanz</span></div>
+  <div class="lst">
+    <div class="it"><div class="sp"><div class="ttl">Arzttermin Dr. Brandt</div><div class="xs mu">Heute · 18 Min. · 1 Treffer</div><div class="sm clip2">… ich stelle Ihnen gleich eine <b>Überweisung</b> zum Radiologen aus …</div></div></div>
+    <div class="it"><div class="sp"><div class="ttl">Beratung Elternzeit</div><div class="xs mu">10. Dez. · 26 Min. · 2 Treffer</div><div class="sm clip2">… Sie brauchen die <b>Überweisung</b> des Betrags bis zum 15. …</div></div></div>
+  </div>
+</div>
+<div class="kb"></div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Aufbau:</b> Suchfeld oben auf der Startseite mit „Abbrechen“, Treffer als Gesprächsliste mit fettem Suchwort im Textauszug, darunter die Tastatur. Nur zum Vergleich.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 2</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div><h3 class="t1">Suche</h3><div class="sm mu">in 89 Abschriften</div></div>
+  <div class="field on"><svg class="ic s"><use href="#i-search"/></svg><span class="sp">Überweisung</span><svg class="ic s mu"><use href="#i-x"/></svg></div>
+  <div class="chips"><span class="chip on">Alle</span><span class="chip">Dieser Monat</span><span class="chip">Markiert</span><span class="chip">Ordner ▾</span></div>
+  <div class="xs mu">3 Treffer · Tipp springt an die Stelle</div>
+  <div class="card pad"><div class="row"><span class="ttl sp">Arzttermin Dr. Brandt</span><span class="xs mu">Heute</span></div><div class="sm" style="margin:4px 0">„… ich stelle Ihnen gleich eine <span class="hl">Überweisung</span> zum Radiologen aus.“</div><div class="row xs"><span class="lnk"><svg class="ic s f"><use href="#i-play"/></svg> bei 11:30</span><span class="mu">· Gesundheit</span></div></div>
+  <div class="card pad"><div class="row"><span class="ttl sp">Beratung Elternzeit</span><span class="xs mu">10. Dez.</span></div><div class="sm" style="margin:4px 0">„… Sie brauchen die <span class="hl">Überweisung</span> bis zum 15. des Monats.“</div><div class="row xs"><span class="lnk"><svg class="ic s f"><use href="#i-play"/></svg> bei 07:05</span><span class="mu">· Behörden</span></div></div>
+</div>
+<nav class="dock" data-on="search"></nav><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> eigener Reiter „Suche“, Filter-Marken unter dem Feld, jeder Treffer ist der gefundene Satz mit markiertem Wort und „▶ bei 11:30“ statt nur der Gesprächstitel.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 3</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="field on"><svg class="ic s"><use href="#i-search"/></svg><span class="sp">Überweisung</span><span class="xs mu">3 Treffer</span></div>
+  <div class="row"><span class="seg sp"><span class="on">Text</span><span>Sprecher</span><span>Ordner</span></span></div>
+  <div class="card" style="padding:4px 12px">
+    <div class="row" style="padding:7px 0"><span class="dot" style="--c:var(--sp1)"></span><span class="ttl sp">Arzttermin Dr. Brandt</span><span class="chip">1</span><svg class="ic s"><use href="#i-down"/></svg></div>
+    <div class="row top" style="padding:0 0 8px"><span class="chip ol tm">11:30</span><span class="sm sp">… gleich eine <span class="hl">Überweisung</span> zum Radiologen …</span></div>
+  </div>
+  <div class="card" style="padding:4px 12px">
+    <div class="row" style="padding:7px 0"><span class="dot" style="--c:var(--muted)"></span><span class="ttl sp">Beratung Elternzeit</span><span class="chip">2</span><svg class="ic s"><use href="#i-down"/></svg></div>
+    <div class="row top" style="padding:0 0 6px"><span class="chip ol tm">07:05</span><span class="sm sp">… die <span class="hl">Überweisung</span> des Betrags bis zum 15. …</span></div>
+    <div class="row top" style="padding:0 0 8px"><span class="chip ol tm">19:48</span><span class="sm sp">… nach der <span class="hl">Überweisung</span> kommt ein Bescheid …</span></div>
+  </div>
+  <div class="card" style="padding:4px 12px"><div class="row" style="padding:7px 0"><span class="dot" style="--c:var(--sp3)"></span><span class="ttl sp">Vorlesung Zivilrecht</span><span class="chip">1</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+</div>
+<nav class="dock" data-on="search"></nav><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> Treffer nach Gespräch gebündelt und aufklappbar, jede Fundstelle mit Zeit-Marke; Umschalter oben sucht wahlweise im Text, nach Sprecher oder Ordner.</p>
+</article>
+
+<article class="v is-rec"><div class="vh"><span class="vn">Variante 4</span><span class="badge b-rec">Empfehlung</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div><h3 class="t1">Suche</h3><div class="sm mu">Durchsucht alle Abschriften auf diesem iPhone.</div></div>
+  <div class="row"><span class="cap sp">Zuletzt gesucht</span></div>
+  <div class="chips" style="margin-top:-4px"><span class="chip"><svg class="ic s"><use href="#i-clock"/></svg>Blutdruck</span><span class="chip"><svg class="ic s"><use href="#i-clock"/></svg>Frist</span><span class="chip"><svg class="ic s"><use href="#i-clock"/></svg>Radweg</span></div>
+  <div class="row"><span class="cap sp">3 Treffer</span><span class="xs mu">Tipp springt an die Stelle</span></div>
+  <div class="card pad row top" style="margin-top:-4px"><div class="sp"><div class="ttl">Arzttermin Dr. Brandt</div><div class="sm" style="margin:3px 0">„… gleich eine <span class="hl">Überweisung</span> zum Radiologen aus.“</div><div class="xs mu">Heute · bei 11:30 · Gesundheit</div></div><span class="ibtn" style="background:var(--accent);color:var(--accent-ink)"><svg class="ic s f"><use href="#i-play"/></svg></span></div>
+  <div class="card pad row top"><div class="sp"><div class="ttl">Beratung Elternzeit</div><div class="sm" style="margin:3px 0">„… die <span class="hl">Überweisung</span> bis zum 15. des Monats.“</div><div class="xs mu">10. Dez. · bei 07:05 · Behörden</div></div><span class="ibtn" style="background:var(--accent);color:var(--accent-ink)"><svg class="ic s f"><use href="#i-play"/></svg></span></div>
+</div>
+<div style="position:absolute;left:12px;right:12px;bottom:86px;z-index:4" class="field on"><svg class="ic s"><use href="#i-search"/></svg><span class="sp">Überweisung</span><svg class="ic s mu"><use href="#i-x"/></svg></div>
+<nav class="dock" data-on="search"></nav><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> Suchfeld schwebt unten direkt über der Leiste (wie in iOS 26, dort öffnet sich die Tastatur), oben „Zuletzt gesucht“, jeder Treffer mit Satz, Zeit und rundem Abspiel-Knopf.</p>
+<p class="why"><b>Warum Empfehlung:</b> das Feld liegt im Daumenbereich und bleibt beim Tippen über der Tastatur, ein Treffer wird mit einem Tipp angehört; zwei Tipps vom Start bis zur Stelle.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 5</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="field on"><svg class="ic s"><use href="#i-search"/></svg><span class="sp">Überweisung</span><svg class="ic s mu"><use href="#i-x"/></svg></div>
+  <div class="row xs mu"><span class="sp">3 Treffer in 3 Gesprächen</span><span>Neueste zuerst ▾</span></div>
+  <div class="card pad"><div class="ttl">Arzttermin Dr. Brandt</div><div class="row" style="margin:6px 0"><span class="ibtn" style="width:26px;height:26px;background:var(--accent);color:var(--accent-ink)"><svg class="ic s f"><use href="#i-play"/></svg></span><div class="lvl mu2 sp" data-n="36" data-p="22" style="height:20px"></div><span class="xs tm">11:30</span></div><div class="sm">… gleich eine <span class="hl">Überweisung</span> zum Radiologen …</div></div>
+  <div class="card pad"><div class="ttl">Beratung Elternzeit</div><div class="row" style="margin:6px 0"><span class="ibtn" style="width:26px;height:26px;background:var(--accent);color:var(--accent-ink)"><svg class="ic s f"><use href="#i-play"/></svg></span><div class="lvl mu2 sp" data-n="36" data-p="10" style="height:20px"></div><span class="xs tm">07:05</span></div><div class="sm">… die <span class="hl">Überweisung</span> bis zum 15. …</div></div>
+  <div class="card pad"><div class="ttl">Vorlesung Zivilrecht</div><div class="row" style="margin:6px 0"><span class="ibtn" style="width:26px;height:26px;background:var(--accent);color:var(--accent-ink)"><svg class="ic s f"><use href="#i-play"/></svg></span><div class="lvl mu2 sp" data-n="36" data-p="30" style="height:20px"></div><span class="xs tm">52:48</span></div></div>
+</div>
+<nav class="dock" data-on="search"></nav><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> jeder Treffer zeigt eine kleine Tonwelle mit der Fundstelle und spielt den Satz gleich in der Liste ab, ohne das Gespräch zu öffnen.</p>
+</article>
+</div>
+</section>
+
+<!-- ======================= (f) BEZAHLSEITE ======================= -->
+<section class="sec" id="bezahl">
+<h2>6 · Bezahlseite</h2>
+<p class="intro">Erscheint einmal nach der ersten fertigen Abschrift. Gratis: 3 Gespräche je Woche. Abo „Wortlaut Plus“ als Jahr oder Monat, 7 Tage gratis, kein Wochenabo. Preise stehen noch nicht fest (xx,xx €).</p>
+<div class="vrow">
+
+<article class="v is-otter"><div class="vh"><span class="vn">Variante 1</span><span class="badge b-otter">So macht es der Marktführer (Otter)</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><svg class="ic"><use href="#i-x"/></svg></div>
+  <div class="t2" style="text-align:center">Mehr Minuten, mehr Funktionen</div>
+  <div class="seg"><span>Monatlich</span><span class="on">Jährlich · spare 58 %</span></div>
+  <div class="card pad"><div class="row"><span class="t3 sp">Gratis</span><span class="chip">Aktueller Tarif</span></div><div class="xs mu">0 €</div><div class="sm" style="margin-top:3px">300 Min. je Monat · höchstens 30 Min. je Gespräch</div></div>
+  <div class="card pad" style="border:2px solid var(--accent)"><div class="row"><span class="t3 sp">Pro</span><span class="chip on">Beliebt</span></div><div class="b">99,99 € / Jahr</div><div class="xs mu">oder 19,99 € im Monat</div><div class="sm" style="margin-top:3px">✓ Mehr Minuten je Monat<br>✓ Längere Gespräche<br>✓ Export und Stille überspringen</div></div>
+  <div class="card pad"><div class="row"><span class="t3 sp">Business</span></div><div class="sm">Alles aus Pro, für Teams</div></div>
+  <div class="btn big" style="margin-top:auto;margin-bottom:28px">Kostenlos testen</div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Aufbau:</b> Umschalter Monatlich/Jährlich mit Ersparnis, drei Tarif-Karten (Gratis, Pro „Beliebt“, Business), Knopf „Kostenlos testen“. Keine Angabe, wann abgebucht wird. Nur zum Vergleich (Preise laut Store-Auszug).</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 2</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><span class="sp"></span><span class="sm mu">Später</span></div>
+  <div><div class="t2">Ihre erste Abschrift ist fertig.</div><div class="sm mu">Sie war vollständig gratis.</div></div>
+  <div class="card pad"><div class="cap">Bleibt gratis</div><div class="sm" style="margin-top:4px">✓ 3 Gespräche je Woche, beliebig lang<br>✓ Lesen, Suche, Teilen als Text</div></div>
+  <div class="card pad"><div class="cap">Mit Wortlaut Plus dazu</div><div class="sm" style="margin-top:4px">✓ Unbegrenzt viele Gespräche<br>✓ Eigene Ordner, PDF und Untertitel<br>✓ Zusammenfassung, wo das iPhone sie kann</div></div>
+  <div class="card pad row" style="border:2px solid var(--accent)"><span class="dot" style="width:14px;height:14px;box-shadow:inset 0 0 0 4px var(--surface);background:var(--accent);outline:1.5px solid var(--accent)"></span><div class="sp"><div class="ttl">Jahr · xx,xx €</div><div class="xs mu">7 Tage gratis · empfohlen</div></div></div>
+  <div class="card pad row"><span class="dot" style="width:14px;height:14px;background:transparent;outline:1.5px solid var(--line)"></span><div class="sp"><div class="ttl">Monat · x,xx €</div><div class="xs mu">monatlich kündbar</div></div></div>
+  <div class="btn big">7 Tage gratis testen</div>
+  <div class="xs mu" style="text-align:center">Erinnerung 2 Tage vor Ende. Jederzeit kündbar. Kein Wochenabo.</div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> beginnt mit dem Erfolg („Abschrift fertig“), sagt zuerst, was gratis bleibt, nur ein Abo mit zwei Laufzeiten als Auswahl-Zeilen und die Erinnerung vor Ende der Probezeit.</p>
+</article>
+
+<article class="v is-rec"><div class="vh"><span class="vn">Variante 3</span><span class="badge b-rec">Empfehlung</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd" style="gap:8px">
+  <div class="row"><svg class="ic"><use href="#i-x"/></svg><span class="sp"></span><span class="xs mu">Wiederherstellen</span></div>
+  <div><div class="t2">Wortlaut Plus</div><div class="sm mu">Alles bleibt auf Ihrem iPhone – mit und ohne Plus.</div></div>
+  <div class="card" style="padding:4px 10px;font-size:11px">
+    <div style="display:grid;grid-template-columns:1fr 52px 52px;gap:0;align-items:center">
+      <span class="xs mu" style="padding:4px 0"></span><span class="xs b" style="text-align:center">Gratis</span><span class="xs b" style="text-align:center;color:var(--accent)">Plus</span>
+      <span style="padding:4px 0;border-top:1px solid var(--line)">Gespräche je Woche</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0">3</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="b">alle</span>
+      <span style="padding:4px 0;border-top:1px solid var(--line)">Länge je Gespräch</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0">frei</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="b">frei</span>
+      <span style="padding:4px 0;border-top:1px solid var(--line)">Lesen, Suche, Text</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0">✓</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="b">✓</span>
+      <span style="padding:4px 0;border-top:1px solid var(--line)">PDF und Untertitel</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="mu">–</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="b">✓</span>
+      <span style="padding:4px 0;border-top:1px solid var(--line)">Eigene Ordner</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0">2</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="b">alle</span>
+      <span style="padding:4px 0;border-top:1px solid var(--line)">Zusammenfassung*</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="mu">–</span><span style="text-align:center;border-top:1px solid var(--line);padding:4px 0" class="b">✓</span>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div class="card pad" style="border:2px solid var(--accent);text-align:center;padding:8px"><div class="xs b" style="color:var(--accent)">JAHR · 7 TAGE GRATIS</div><div class="ttl">xx,xx €</div><div class="xs mu">= x,xx € im Monat</div></div>
+    <div class="card pad" style="text-align:center;padding:8px"><div class="xs b mu">MONAT</div><div class="ttl">x,xx €</div><div class="xs mu">ohne Probezeit</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;position:relative" class="xs">
+    <div style="position:absolute;top:5px;left:16%;right:16%;height:2px;background:var(--line)"></div>
+    <div style="position:relative"><span class="dot" style="display:block;margin:0 auto 3px;width:12px;height:12px"></span><b>Heute</b><br><span class="mu">Probezeit startet</span></div>
+    <div style="position:relative"><span class="dot" style="display:block;margin:0 auto 3px;width:12px;height:12px;--c:var(--sp3)"></span><b>Tag 5</b><br><span class="mu">Erinnerung</span></div>
+    <div style="position:relative"><span class="dot" style="display:block;margin:0 auto 3px;width:12px;height:12px;--c:var(--muted)"></span><b>Tag 7</b><br><span class="mu">erste Abbuchung</span></div>
+  </div>
+  <div class="btn big">7 Tage gratis testen</div>
+  <div class="xs mu" style="text-align:center">Jederzeit kündbar · kein Wochenabo · *wo das iPhone sie kann</div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> ein Abo statt drei Tarifen, Gratis und Plus Zeile für Zeile nebeneinander, Jahr und Monat als zwei Kästen und ein Zeitstrahl „Heute – Erinnerung – Abbuchung“.</p>
+<p class="why"><b>Warum Empfehlung:</b> der ehrlichste und am schnellsten verständliche Aufbau; er beantwortet die zwei häufigsten Ärgernisse beim Marktführer (wenig gratis, Abbuchung ohne Erinnerung) sichtbar auf einem Bildschirm.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 4</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><svg class="ic"><use href="#i-x"/></svg></div>
+  <div class="t1" style="font-size:22px">Schreiben Sie so viele Gespräche mit, wie Sie möchten.</div>
+  <div class="row"><span class="ibtn tn"><svg class="ic s"><use href="#i-talk"/></svg></span><span class="sm">Unbegrenzt Gespräche, jedes beliebig lang</span></div>
+  <div class="row"><span class="ibtn tn"><svg class="ic s"><use href="#i-doc"/></svg></span><span class="sm">Teilen als PDF und Untertitel</span></div>
+  <div class="row"><span class="ibtn tn"><svg class="ic s"><use href="#i-folder"/></svg></span><span class="sm">Eigene Ordner für alles</span></div>
+  <div style="text-align:center;margin-top:4px"><div class="t1">xx,xx €</div><div class="sm mu">im Jahr · = x,xx € im Monat</div></div>
+  <div class="sm" style="border-left:2px solid var(--line);padding-left:10px;margin-left:6px"><div><b>Heute:</b> 7 Tage gratis</div><div><b>Tag 5:</b> wir erinnern Sie</div><div><b>Tag 7:</b> erste Abbuchung</div></div>
+  <div class="btn big">Gratis testen</div>
+  <div class="sm lnk" style="text-align:center">Lieber monatlich zahlen (x,xx €)</div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> nur ein Angebot im Mittelpunkt mit großer Überschrift, drei Vorteilen, einem großen Preis und senkrechtem Zeitstrahl; die Monats-Zahlung steht als Link darunter.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 5</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="row"><span class="t3 sp">So sieht Ihr Gespräch als PDF aus</span><svg class="ic"><use href="#i-x"/></svg></div>
+  <div class="card" style="padding:12px;position:relative;transform:rotate(-1.5deg);margin:4px 8px">
+    <div class="b" style="font-size:11px">Arzttermin Dr. Brandt</div><div class="xs mu">14.12.2026 · 18:42 · 2 Sprecher</div>
+    <div class="ln" style="margin:6px 0"></div>
+    <div class="xs"><b>Dr. Brandt</b> 00:00 – Ihre Blutwerte sind soweit unauffällig …</div>
+    <div class="xs" style="margin-top:3px"><b>Ich</b> 00:21 – Muss ich da etwas einnehmen …</div>
+    <div class="xs" style="margin-top:3px;opacity:.5"><b>Dr. Brandt</b> 00:34 – Ich würde zunächst …</div>
+    <span class="chip on" style="position:absolute;right:8px;top:8px"><svg class="ic s"><use href="#i-lock"/></svg>Plus</span>
+  </div>
+  <div class="card pad sm" style="background:var(--tint);box-shadow:none;border-color:transparent">Gratis diese Woche noch: <b>2 Gespräche</b>. Lesen und Suchen bleibt immer gratis.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div class="btn" style="flex-direction:column;height:58px;gap:0"><span>Jahr</span><span class="xs" style="font-weight:500">xx,xx € · 7 Tage gratis</span></div>
+    <div class="btn gh" style="flex-direction:column;height:58px;gap:0"><span>Monat</span><span class="xs mu" style="font-weight:500">x,xx €</span></div>
+  </div>
+  <div class="xs mu" style="text-align:center">Erinnerung 2 Tage vor Ende der Probezeit.</div>
+  <div class="sm lnk" style="text-align:center">Später</div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> zeigt zuerst eine Vorschau des eigenen Gesprächs als PDF (was man mit Plus bekommt), dann den Gratis-Rest der Woche und zwei Preis-Knöpfe nebeneinander.</p>
+</article>
+</div>
+</section>
+
+<!-- ======================= (g) ICH ======================= -->
+<section class="sec" id="ich">
+<h2>7 · Ich / Einstellungen</h2>
+<p class="intro">Speicher, Sprache der App, Sprache der Erkennung, Export, Einwilligungs-Hinweis, Abo und das Datenblatt „Es wird nichts übertragen“.</p>
+<div class="vrow">
+
+<article class="v is-otter"><div class="vh"><span class="vn">Variante 1</span><span class="badge b-otter">So macht es der Marktführer (Otter)</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <div class="t2" style="text-align:center">Konto</div>
+  <div class="row"><span class="av" style="--c:var(--sp2);width:44px;height:44px;font-size:14px">NM</span><div><div class="ttl">Nina Maier</div><div class="sm mu">nina.maier@beispiel.de</div><div class="xs mu">Gratis-Tarif</div></div></div>
+  <div class="card pad"><div class="row"><span class="sm sp">Diesen Monat verbraucht</span><span class="sm b tm">212 / 300 Min.</span></div><div class="trk" style="margin:6px 0"><b style="width:70%"></b></div><div class="btn" style="height:30px;font-size:11.5px">Upgrade</div></div>
+  <div class="grp">
+    <div class="it"><svg class="ic s"><use href="#i-cal"/></svg><span class="sp">Kalender verbinden</span><span class="sm lnk">Verbinden</span></div>
+    <div class="it"><svg class="ic s"><use href="#i-globe"/></svg><span class="sp">Sprache der App</span><span class="sm mu">Deutsch</span></div>
+    <div class="it"><svg class="ic s"><use href="#i-bell"/></svg><span class="sp">Mitteilungen</span><svg class="ic s mu"><use href="#i-chev"/></svg></div>
+    <div class="it"><svg class="ic s"><use href="#i-shield"/></svg><span class="sp">Datenschutz</span><svg class="ic s mu"><use href="#i-chev"/></svg></div>
+    <div class="it"><svg class="ic s"><use href="#i-help"/></svg><span class="sp">Hilfe</span><svg class="ic s mu"><use href="#i-chev"/></svg></div>
+  </div>
+  <div class="sm" style="text-align:center;color:var(--rec)">Abmelden</div>
+</div>
+<span class="home"></span></div></div>
+<p class="vc"><b>Aufbau:</b> „Konto“ mit Name und E-Mail (Konto ist Pflicht), Minuten-Verbrauch mit Upgrade-Knopf, Kalender verbinden, Sprache, Datenschutz, Abmelden. Kein Datenblatt „Es wird nichts übertragen“, weil Ton und Text in die Cloud gehen. Nur zum Vergleich.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 2</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd" style="gap:7px">
+  <h3 class="t1">Ich</h3>
+  <div class="row"><div class="ring" style="width:58px;height:58px;background:conic-gradient(var(--accent) 0 28%,var(--surface2) 0)"><div class="ring" style="width:44px;height:44px;background:var(--bg)"><span class="xs b">1,8 GB</span></div></div><div><div class="ttl">42 Gespräche</div><div class="sm mu">nur auf diesem iPhone</div></div></div>
+  <div class="cap">Aufnahme</div>
+  <div class="grp"><div class="it"><span class="sp">Sprache der Erkennung</span><span class="sm mu">Deutsch</span></div><div class="it"><span class="sp">Hinweis vor jeder Aufnahme</span><span class="tg on"></span></div><div class="it"><span class="sp">Neuer Absatz nach Pause</span><span class="tg on"></span></div></div>
+  <div class="cap">App</div>
+  <div class="grp"><div class="it"><span class="sp">Sprache der App</span><span class="sm mu">Wie das iPhone</span></div><div class="it"><span class="sp">Export</span><span class="sm mu">PDF · Sprecher an</span></div><div class="it"><span class="sp">Wortlaut Plus</span><span class="sm lnk">Testen</span></div></div>
+  <div class="grp"><div class="it"><svg class="ic s"><use href="#i-shield"/></svg><span class="sp">Datenblatt: Es wird nichts übertragen</span><svg class="ic s mu"><use href="#i-chev"/></svg></div></div>
+</div>
+<nav class="dock" data-on="me"></nav><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> kein Konto; oben ein Speicher-Ring, dann ruhige Gruppen „Aufnahme“ und „App“ wie in den iPhone-Einstellungen, das Datenblatt als letzte Zeile.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 3</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <h3 class="t1">Ich</h3>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
+    <div class="card pad" style="text-align:center;padding:8px 4px"><div class="t2">42</div><div class="xs mu">Gespräche</div></div>
+    <div class="card pad" style="text-align:center;padding:8px 4px"><div class="t2">27 Std.</div><div class="xs mu">mitgeschrieben</div></div>
+    <div class="card pad" style="text-align:center;padding:8px 4px"><div class="t2">1,8 GB</div><div class="xs mu">auf dem iPhone</div></div>
+  </div>
+  <div class="row sm b" style="background:var(--tint);border-radius:var(--radius-sm);padding:7px 10px"><svg class="ic s"><use href="#i-lock"/></svg>Es wird nichts übertragen.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div class="card pad"><svg class="ic"><use href="#i-globe"/></svg><div class="ttl" style="margin-top:4px">Sprache der App</div><div class="xs mu">Wie das iPhone</div></div>
+    <div class="card pad"><svg class="ic"><use href="#i-mic"/></svg><div class="ttl" style="margin-top:4px">Erkennung</div><div class="xs mu">Deutsch</div></div>
+    <div class="card pad"><svg class="ic"><use href="#i-share"/></svg><div class="ttl" style="margin-top:4px">Export</div><div class="xs mu">PDF · Sprecher an</div></div>
+    <div class="card pad"><svg class="ic"><use href="#i-hand"/></svg><div class="ttl" style="margin-top:4px">Einwilligung</div><div class="xs mu">Hinweis an</div></div>
+    <div class="card pad"><svg class="ic"><use href="#i-spark"/></svg><div class="ttl" style="margin-top:4px">Wortlaut Plus</div><div class="xs mu">Gratis · Testen</div></div>
+    <div class="card pad"><svg class="ic"><use href="#i-doc"/></svg><div class="ttl" style="margin-top:4px">Datenblatt</div><div class="xs mu">Was gespeichert wird</div></div>
+  </div>
+</div>
+<nav class="dock" data-on="me"></nav><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> drei Zahlen-Kacheln oben, ein Band „Es wird nichts übertragen“, alle Einstellungen als große Kacheln mit Symbol.</p>
+</article>
+
+<article class="v is-rec"><div class="vh"><span class="vn">Variante 4</span><span class="badge b-rec">Empfehlung</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd" style="gap:8px">
+  <h3 class="t1">Ich</h3>
+  <div class="card" style="padding:10px 12px;border-top:3px solid var(--accent)">
+    <div class="row"><svg class="ic" style="color:var(--accent)"><use href="#i-shield"/></svg><span class="t3 sp">Datenblatt</span><span class="xs mu">Stand heute</span></div>
+    <div style="display:grid;grid-template-columns:72px 1fr;gap:4px 8px;margin-top:7px;font-size:11px">
+      <span class="mu">Übertragen</span><span class="b">nichts</span>
+      <span class="mu">Gespeichert</span><span>Ton, Text, Ordner, Einstellungen</span>
+      <span class="mu">Ort</span><span>nur dieses iPhone · 42 Gespräche · 1,8 GB</span>
+      <span class="mu">Konto</span><span>keins</span>
+    </div>
+    <div style="border-top:1.5px dashed var(--line);margin-top:8px;padding-top:7px" class="row sm b"><svg class="ic s"><use href="#i-lock"/></svg>Es wird nichts übertragen.</div>
+  </div>
+  <div class="grp">
+    <div class="it"><svg class="ic s"><use href="#i-globe"/></svg><span class="sp">Sprache der App</span><span class="sm mu">Wie das iPhone</span><svg class="ic s mu"><use href="#i-chev"/></svg></div>
+    <div class="it"><svg class="ic s"><use href="#i-mic"/></svg><span class="sp">Sprache der Erkennung</span><span class="sm mu">Deutsch</span><svg class="ic s mu"><use href="#i-chev"/></svg></div>
+    <div class="it"><svg class="ic s"><use href="#i-share"/></svg><span class="sp">Export</span><span class="sm mu">PDF · Sprecher an</span><svg class="ic s mu"><use href="#i-chev"/></svg></div>
+    <div class="it"><svg class="ic s"><use href="#i-hand"/></svg><span class="sp">Hinweis vor jeder Aufnahme</span><span class="tg on"></span></div>
+    <div class="it"><svg class="ic s"><use href="#i-spark"/></svg><span class="sp">Wortlaut Plus</span><span class="sm lnk">Gratis · Testen</span></div>
+  </div>
+</div>
+<nav class="dock" data-on="me"></nav><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> kein Konto und keine Minuten-Anzeige; ganz oben das Datenblatt wie ein Beleg („Übertragen: nichts“, Ort, Speicher), darunter eine Gruppe mit fünf Einstellungen.</p>
+<p class="why"><b>Warum Empfehlung:</b> zeigt den wichtigsten Unterschied zum Marktführer – nichts verlässt das iPhone – als Erstes und bleibt trotzdem eine normale, schnell lesbare Einstellungsliste.</p>
+</article>
+
+<article class="v"><div class="vh"><span class="vn">Variante 5</span><span class="badge b-own">Eigene Idee</span></div>
+<div class="ph"><div class="scr"><div class="sb"></div>
+<div class="bd">
+  <h3 class="t1">Ich</h3>
+  <div class="seg"><span class="on">Allgemein</span><span>Aufnahme</span><span>Abo</span></div>
+  <div class="cap">Sprache der App</div>
+  <div class="grp"><div class="it"><span class="sp">Wie das iPhone</span><svg class="ic s" style="color:var(--accent)"><use href="#i-check"/></svg></div><div class="it"><span class="sp">Deutsch</span></div><div class="it"><span class="sp">English</span></div></div>
+  <div class="cap">Darstellung</div>
+  <div class="seg"><span>Hell</span><span>Dunkel</span><span class="on">Automatisch</span></div>
+  <div class="card pad row top" style="background:var(--tint);box-shadow:none;border-color:transparent"><svg class="ic"><use href="#i-shield"/></svg><div class="sp"><div class="ttl">Es wird nichts übertragen.</div><div class="sm mu">Ton und Text liegen nur auf diesem iPhone. Kein Konto, keine Cloud.</div><div class="sm lnk" style="margin-top:3px">Datenblatt ansehen</div></div></div>
+</div>
+<nav class="dock" data-on="me"></nav><span class="home"></span></div></div>
+<p class="vc"><b>Anders als Otter:</b> Einstellungen in drei Reitern (Allgemein, Aufnahme, Abo); „Sprache der App“ direkt als Auswahl-Liste sichtbar, Datenblatt als Karte am Ende.</p>
+</article>
+</div>
+</section>
+
+<!-- ======================= ZUSAMMENFASSUNG ======================= -->
+<section class="sec" id="empfehlung">
+<h2>Empfehlung je Bildschirm</h2>
+<p class="intro">Die Empfehlungen passen zusammen: überall die gleiche Leiste mit fünf Zielen und rotem Aufnahme-Knopf in der Mitte.</p>
+<div class="tblwrap"><table class="sum">
+<thead><tr><th>Bildschirm</th><th>Empfehlung</th><th>Aufbau in einem Satz</th></tr></thead>
+<tbody>
+<tr><td>Grunddesign</td><td><b id="sumDesign">Graphit</b></td><td>Kühles Hellgrau, fast schwarze Schrift, Korallenrot nur für Aufnehmen, Marker-Gelb für das gespielte Wort, Schrift IBM Plex Sans, Ecken 14 px, feine Linien-Symbole.</td></tr>
+<tr><td>1 · Start</td><td>Variante 2</td><td>Großer Titel „Gespräche“, roter Knopf „Aufnahme starten“, Karte „Zuletzt aufgenommen“, Liste nach Tagen; Leiste Gespräche · Ordner · ● · Suche · Ich.</td></tr>
+<tr><td>2 · Aufnahme</td><td>Variante 4</td><td>Zeit im großen Ring mit Pegel, Einwilligungs-Zeile, Live-Abschrift in einer Karte, unten Pause · großer Stopp in der Mitte · Markieren.</td></tr>
+<tr><td>3 · Abschrift</td><td>Variante 2</td><td>Umschalter Abschrift · Zusammenfassung · Markiert, Sprecher als farbige Marken mit „Sprecher wählen ›“, schwebende Abspielleiste mit Markierungs-Strichen; Teilen oben.</td></tr>
+<tr><td>4 · Ordner</td><td>Variante 2</td><td>Breiter Knopf „Neuer Ordner“ oben, Zeilen mit Farbe, Anzahl und Gesamtdauer, darunter „Ohne Ordner“.</td></tr>
+<tr><td>5 · Suche</td><td>Variante 4</td><td>Suchfeld unten über der Leiste, oben „Zuletzt gesucht“, Treffer-Karten mit Satz, Zeit und Abspiel-Knopf.</td></tr>
+<tr><td>6 · Bezahlseite</td><td>Variante 3</td><td>Ein Abo, Tabelle Gratis gegen Plus, Jahr und Monat als zwei Kästen, Zeitstrahl Heute · Erinnerung · Abbuchung.</td></tr>
+<tr><td>7 · Ich</td><td>Variante 4</td><td>Datenblatt als Beleg oben („Übertragen: nichts“), darunter Sprache der App, Sprache der Erkennung, Export, Hinweis, Abo.</td></tr>
+</tbody></table></div>
+<div class="final"><b>Bis Sie wählen, wird die App mit den Empfehlungen gebaut</b> (Grunddesign Graphit und die markierten Varianten). Sagen Sie einfach zum Beispiel: „Design Nachtschicht, Start 3, sonst Empfehlung.“</div>
+</section>
+</div>
+
+<script>
+(function(){
+  var DESIGNS=[
+    {id:"graphit",name:"Graphit",rec:true,fonts:"IBM Plex Sans",colors:"#F2F3F5 · #FFFFFF · #14161B · Koralle #EE4B3B · Marker #FFE38A",shape:"Ecken 14 px, feine Linien-Symbole",why:"Sachlich wie ein gutes Diktiergerät: kühles Grau und klare Schrift passen in Besprechung, Arztpraxis und Hörsaal, und das Korallenrot zeigt allen sofort, dass eine Aufnahme läuft.",recWhy:"Wirkt seriös für Büro, Praxis und Presse, ist in hellen Räumen und im Hörsaal am besten lesbar und ist klar anders als das Blau des Marktführers; Farbe gibt es nur für Aufnehmen und das gespielte Wort."},
+    {id:"nacht",name:"Nachtschicht",fonts:"Space Grotesk + Inter",colors:"#0E0F13 · #1A1C22 · #F3F1EB · Bernstein #F5B83D · Rot #FF5A4C",shape:"Ecken 20 px, kräftige Linien-Symbole",why:"Dunkel mit Bernstein blendet nicht im abgedunkelten Hörsaal oder beim Abendtermin und schont bei langen Vorlesungen den Akku."},
+    {id:"funke",name:"Funke",fonts:"Manrope (sehr fett)",colors:"#FAF6FF · #FFFFFF · #1D1233 · Violett #6D28D9 · Pink #FF2D6F",shape:"Ecken 24 px, Kapsel-Knöpfe, zweifarbige Symbole",why:"Kräftiges Violett und runde Formen wirken jung und freundlich – für Studierende, die Vorlesungen mitschreiben, und auffällig im App Store."},
+    {id:"protokoll",name:"Protokoll",fonts:"IBM Plex Mono + IBM Plex Sans",colors:"#FFFFFF · #F3F3F3 · #0A0A0A · Signal-Orange #FF5A1F",shape:"Ecken 3 px, eckiger Aufnahme-Knopf, haarfeine Symbole",why:"Weiß, Schreibmaschinen-Schrift und eckige Formen wirken wie ein Gesprächsprotokoll – für Journalisten und alle, die Wortlaut als Arbeitswerkzeug sehen."},
+    {id:"papier",name:"Tinte & Papier",fonts:"Source Serif 4 + Source Sans 3",colors:"#F6F0E4 · #FFFBF2 · #1F2A26 · Tanne #2F5D50 · Ziegel #B8452A",shape:"Ecken 10 px, Linien-Symbole, Serifen-Titel",why:"Der alte Entwurf aus dem Soll: warmes Papier und Serifenschrift wie ein Notizbuch; ruhig, aber altmodisch und im dunklen Raum zu hell – nicht empfohlen."}
+  ];
+  var KEY="wortlaut-entwurf-design";
+  var root=document.documentElement;
+  var sw=document.getElementById("switch"), grid=document.getElementById("dgrid");
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+  DESIGNS.forEach(function(d){
+    var b=document.createElement("button");
+    b.className="sw d-"+d.id;b.type="button";b.dataset.design=d.id;
+    b.innerHTML='<span class="sq"></span>'+esc(d.name)+(d.rec?' <span class="st">★</span>':'');
+    sw.appendChild(b);
+    var c=document.createElement("article");
+    c.className="dcard";c.dataset.card=d.id;
+    c.innerHTML='<div class="dprev d-'+d.id+'"><div class="aa">Aa Gespräch<small>'+esc(d.fonts)+'</small></div>'+
+      '<div class="sws"><i style="background:var(--bg)"></i><i style="background:var(--surface)"></i><i style="background:var(--ink)"></i><i style="background:var(--accent)"></i><i style="background:var(--rec)"></i><i style="background:var(--hl)"></i></div>'+
+      '<div class="demo"><div class="card"><b>Arzttermin</b><br><span class="mu">„… eine <span class="hl">Überweisung</span> …“</span></div><span class="rb"><svg class="ic l f"><use href="#i-mic"/></svg></span></div>'+
+      '<div class="icons"><svg class="ic"><use href="#i-talk"/></svg><svg class="ic"><use href="#i-folder"/></svg><svg class="ic"><use href="#i-search"/></svg><svg class="ic"><use href="#i-user"/></svg><svg class="ic"><use href="#i-mark"/></svg></div></div>'+
+      '<div class="dtxt"><h3>'+esc(d.name)+(d.rec?' <span class="badge b-rec">Empfehlung</span>':'')+'</h3>'+
+      '<p>'+esc(d.why)+'</p>'+(d.rec?'<p class="why"><b>Warum Empfehlung:</b> '+esc(d.recWhy)+'</p>':'')+
+      '<div class="meta">'+esc(d.colors)+'<br>'+esc(d.shape)+'</div>'+
+      '<button type="button" data-design="'+d.id+'">Dieses Design zeigen</button></div>';
+    grid.appendChild(c);
+  });
+  function apply(id){
+    if(!DESIGNS.some(function(d){return d.id===id})) id="graphit";
+    DESIGNS.forEach(function(d){root.classList.remove("d-"+d.id)});
+    root.classList.add("d-"+id);
+    document.querySelectorAll(".sw").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.design===id?"true":"false")});
+    document.querySelectorAll(".dcard").forEach(function(c){c.classList.toggle("on",c.dataset.card===id);var bt=c.querySelector("button");bt.textContent=c.dataset.card===id?"Gerade gezeigt":"Dieses Design zeigen"});
+    try{localStorage.setItem(KEY,id)}catch(e){}
+  }
+  document.addEventListener("click",function(e){var t=e.target.closest("[data-design]");if(t)apply(t.dataset.design)});
+  var saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+  var q=(location.hash.match(/design=(\w+)/)||[])[1];
+  apply(q||saved||"graphit");
+
+  /* Statusleiste, Menüleiste, Pegel, Tastatur in allen Handy-Bildern */
+  var SB='<span>9:41</span><span class="isl"></span><span class="r"><span class="bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span><span class="bat"><i></i></span></span>';
+  document.querySelectorAll(".sb").forEach(function(e){e.innerHTML=SB});
+  var TABS=[["home","i-talk","Gespräche"],["folders","i-folder","Ordner"],["rec","i-mic","Aufnehmen"],["search","i-search","Suche"],["me","i-user","Ich"]];
+  document.querySelectorAll("nav.dock").forEach(function(n){
+    var on=n.dataset.on;
+    n.innerHTML=TABS.map(function(t){
+      if(t[0]==="rec") return '<a class="mid"><span class="rb"><svg class="ic f"><use href="#i-mic"/></svg></span>'+t[2]+'</a>';
+      return '<a class="'+(t[0]===on?"on":"")+'"><svg class="ic"><use href="#'+t[1]+'"/></svg>'+t[2]+'</a>';
+    }).join("");
+  });
+  var seed=7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+  document.querySelectorAll(".lvl").forEach(function(l){
+    var n=+l.dataset.n||30,p=l.dataset.p?+l.dataset.p:-1,h="";
+    for(var i=0;i<n;i++){var v=Math.round(18+Math.abs(Math.sin(i*.55))*50+rnd()*32);h+='<i class="'+(p>=0&&i<=p?"p":"")+'" style="height:'+Math.min(100,v)+'%"></i>'}
+    l.innerHTML=h;
+  });
+  document.querySelectorAll(".kb").forEach(function(k){
+    function r(n,cls){var s="<div>";for(var i=0;i<n;i++)s+="<i></i>";return s+"</div>"}
+    k.innerHTML=r(10)+r(9)+'<div><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i></div><div><i class="m"></i><i class="m"></i><i class="w"></i><i class="m" style="flex-basis:60px"></i></div>';
+  });
+})();
+</script>
+</body>
+</html>
