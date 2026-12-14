@@ -5,6 +5,8 @@
 "deck.created" = "Creado";
 "deck.delete" = "Eliminar mazo";
 "deck.delete.confirm" = "¿Eliminar el mazo con todas las tarjetas y fotos?";
+"deck.export" = "Exportar para Anki";
+"deck.export.footer" = "Archivo de texto con todas las tarjetas (separado por tabulaciones). Ábrelo en Anki con «Importar».";
 "deck.learnAll" = "Estudiar todo el mazo";
 "deck.secure" = "Dominado";
 "decks.a11y" = "%@, %d tarjetas, %d por ciento dominado";
@@ -25,13 +27,17 @@
 "learn.done.title" = "Hecho";
 "learn.next" = "Siguiente";
 "learn.pick" = "Marca una respuesta.";
+"learn.pick2" = "Marca otra respuesta.";
 "learn.progress" = "Tarjeta %d de %d";
 "learn.question" = "CASO CLÍNICO";
 "learn.reveal" = "Mostrar respuesta";
+"learn.secondChance" = "Casi – te queda un intento más.";
 "learn.source" = "De tu foto %d · %@";
 "learn.source.general" = "Conocimiento general, no de tu foto";
 "learn.source.hint" = "Muestra la foto de la fuente";
+"learn.strike" = "Descartar la respuesta %@";
 "learn.sure" = "Seguro";
+"learn.unstrike" = "Recuperar la respuesta %@";
 "learn.unsure" = "Con dudas";
 "minutes.value" = "%d min";
 "paywall.b.exam" = "Plan de estudio hasta el día del examen";

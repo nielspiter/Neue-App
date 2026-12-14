@@ -5,6 +5,8 @@
 "deck.created" = "Utworzono";
 "deck.delete" = "Usuń talię";
 "deck.delete.confirm" = "Usunąć talię ze wszystkimi fiszkami i zdjęciami?";
+"deck.export" = "Eksportuj do Anki";
+"deck.export.footer" = "Plik tekstowy ze wszystkimi fiszkami (rozdzielany tabulatorami). Otwórz go w Anki przez „Importuj”.";
 "deck.learnAll" = "Ucz się całej talii";
 "deck.secure" = "Opanowane";
 "decks.a11y" = "%@, fiszki: %d, opanowano %d procent";
@@ -25,13 +27,17 @@
 "learn.done.title" = "Gotowe";
 "learn.next" = "Dalej";
 "learn.pick" = "Zaznacz jedną odpowiedź.";
+"learn.pick2" = "Zaznacz inną odpowiedź.";
 "learn.progress" = "Fiszka %d z %d";
 "learn.question" = "PRZYPADEK KLINICZNY";
 "learn.reveal" = "Pokaż odpowiedź";
+"learn.secondChance" = "Nie do końca – masz jeszcze jedną próbę.";
 "learn.source" = "Z Twojego zdjęcia %d · %@";
 "learn.source.general" = "Wiedza ogólna, nie z Twojego zdjęcia";
 "learn.source.hint" = "Pokazuje zdjęcie źródła";
+"learn.strike" = "Wyklucz odpowiedź %@";
 "learn.sure" = "Na pewno";
+"learn.unstrike" = "Przywróć odpowiedź %@";
 "learn.unsure" = "Niepewnie";
 "minutes.value" = "%d min";
 "paywall.b.exam" = "Plan nauki do dnia egzaminu";

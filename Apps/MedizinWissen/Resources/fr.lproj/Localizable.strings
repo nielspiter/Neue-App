@@ -5,6 +5,8 @@
 "deck.created" = "Créé";
 "deck.delete" = "Supprimer le paquet";
 "deck.delete.confirm" = "Supprimer le paquet avec toutes les fiches et photos ?";
+"deck.export" = "Exporter pour Anki";
+"deck.export.footer" = "Fichier texte avec toutes les fiches (séparées par des tabulations). Ouvrez-le dans Anki via « Importer ».";
 "deck.learnAll" = "Réviser tout le paquet";
 "deck.secure" = "Maîtrisé";
 "decks.a11y" = "%@, %d fiches, %d pour cent maîtrisé";
@@ -25,13 +27,17 @@
 "learn.done.title" = "Terminé";
 "learn.next" = "Suivant";
 "learn.pick" = "Cochez une réponse.";
+"learn.pick2" = "Cochez une autre réponse.";
 "learn.progress" = "Fiche %d sur %d";
 "learn.question" = "CAS CLINIQUE";
 "learn.reveal" = "Afficher la réponse";
+"learn.secondChance" = "Pas tout à fait – il vous reste un essai.";
 "learn.source" = "De votre photo %d · %@";
 "learn.source.general" = "Connaissance générale, pas issue de votre photo";
 "learn.source.hint" = "Affiche la photo de la source";
+"learn.strike" = "Exclure la réponse %@";
 "learn.sure" = "Sûr";
+"learn.unstrike" = "Rétablir la réponse %@";
 "learn.unsure" = "Hésitant";
 "minutes.value" = "%d min";
 "paywall.b.exam" = "Plan de révision jusqu'au jour J";

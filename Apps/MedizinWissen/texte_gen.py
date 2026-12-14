@@ -172,6 +172,15 @@ INFO = {
 "CFBundleDisplayName": ("Recallo",)*8,
 }
 
+S.update({
+"learn.secondChance": ("Nicht ganz – du hast noch einen Versuch.","Not quite – you have one more try.","Pas tout à fait – il vous reste un essai.","Casi – te queda un intento más.","Non proprio – hai ancora un tentativo.","Quase – você tem mais uma tentativa.","Bijna – je hebt nog één poging.","Nie do końca – masz jeszcze jedną próbę."),
+"learn.pick2": ("Kreuze eine andere Antwort an.","Select another answer.","Cochez une autre réponse.","Marca otra respuesta.","Seleziona un'altra risposta.","Marque outra resposta.","Kies een ander antwoord.","Zaznacz inną odpowiedź."),
+"learn.strike": ("Antwort %@ ausschließen","Rule out answer %@","Exclure la réponse %@","Descartar la respuesta %@","Escludi la risposta %@","Descartar a resposta %@","Antwoord %@ uitsluiten","Wyklucz odpowiedź %@"),
+"learn.unstrike": ("Antwort %@ wieder zulassen","Restore answer %@","Rétablir la réponse %@","Recuperar la respuesta %@","Ripristina la risposta %@","Restaurar a resposta %@","Antwoord %@ terugzetten","Przywróć odpowiedź %@"),
+"deck.export": ("Für Anki exportieren","Export for Anki","Exporter pour Anki","Exportar para Anki","Esporta per Anki","Exportar para o Anki","Exporteren voor Anki","Eksportuj do Anki"),
+"deck.export.footer": ("Textdatei mit allen Karten (Tab-getrennt). In Anki über „Importieren“ öffnen.","Text file with all cards (tab-separated). Open it in Anki via “Import”.","Fichier texte avec toutes les fiches (séparées par des tabulations). Ouvrez-le dans Anki via « Importer ».","Archivo de texto con todas las tarjetas (separado por tabulaciones). Ábrelo en Anki con «Importar».","File di testo con tutte le flashcard (separate da tabulazioni). Aprilo in Anki con «Importa».","Arquivo de texto com todos os cartões (separados por tabulação). Abra no Anki em «Importar».","Tekstbestand met alle kaarten (tab-gescheiden). Open het in Anki via „Importeren”.","Plik tekstowy ze wszystkimi fiszkami (rozdzielany tabulatorami). Otwórz go w Anki przez „Importuj”."),
+})
+
 # Korrekturen nach dem Gegenlesen (zweiter Prüfer, 14.12.2026)
 L = {l: i for i, l in enumerate(["de","en","fr","es","it","pt","nl","pl"])}
 def fix(key, lang, new):

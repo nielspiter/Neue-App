@@ -5,6 +5,8 @@
 "deck.created" = "Angelegt";
 "deck.delete" = "Stapel löschen";
 "deck.delete.confirm" = "Stapel mit allen Karten und Fotos löschen?";
+"deck.export" = "Für Anki exportieren";
+"deck.export.footer" = "Textdatei mit allen Karten (Tab-getrennt). In Anki über „Importieren“ öffnen.";
 "deck.learnAll" = "Ganzen Stapel lernen";
 "deck.secure" = "Sicher gewusst";
 "decks.a11y" = "%@, %d Karten, %d Prozent sicher gewusst";
@@ -25,13 +27,17 @@
 "learn.done.title" = "Geschafft";
 "learn.next" = "Weiter";
 "learn.pick" = "Kreuze eine Antwort an.";
+"learn.pick2" = "Kreuze eine andere Antwort an.";
 "learn.progress" = "Karte %d von %d";
 "learn.question" = "FALLFRAGE";
 "learn.reveal" = "Antwort zeigen";
+"learn.secondChance" = "Nicht ganz – du hast noch einen Versuch.";
 "learn.source" = "Aus deinem Foto %d · %@";
 "learn.source.general" = "Allgemeinwissen, nicht aus deinem Foto";
 "learn.source.hint" = "Zeigt das Foto der Quelle";
+"learn.strike" = "Antwort %@ ausschließen";
 "learn.sure" = "Sicher";
+"learn.unstrike" = "Antwort %@ wieder zulassen";
 "learn.unsure" = "Unsicher";
 "minutes.value" = "%d Min.";
 "paywall.b.exam" = "Lernplan bis zum Prüfungstag";

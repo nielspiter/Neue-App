@@ -5,6 +5,8 @@
 "deck.created" = "Creato";
 "deck.delete" = "Elimina mazzo";
 "deck.delete.confirm" = "Eliminare il mazzo con tutte le flashcard e le foto?";
+"deck.export" = "Esporta per Anki";
+"deck.export.footer" = "File di testo con tutte le flashcard (separate da tabulazioni). Aprilo in Anki con «Importa».";
 "deck.learnAll" = "Studia tutto il mazzo";
 "deck.secure" = "Sicuro";
 "decks.a11y" = "%@, %d flashcard, %d per cento sicuro";
@@ -25,13 +27,17 @@
 "learn.done.title" = "Fatto";
 "learn.next" = "Avanti";
 "learn.pick" = "Seleziona una risposta.";
+"learn.pick2" = "Seleziona un'altra risposta.";
 "learn.progress" = "Flashcard %d di %d";
 "learn.question" = "CASO CLINICO";
 "learn.reveal" = "Mostra risposta";
+"learn.secondChance" = "Non proprio – hai ancora un tentativo.";
 "learn.source" = "Dalla tua foto %d · %@";
 "learn.source.general" = "Conoscenza generale, non dalla tua foto";
 "learn.source.hint" = "Mostra la foto della fonte";
+"learn.strike" = "Escludi la risposta %@";
 "learn.sure" = "Sicuro";
+"learn.unstrike" = "Ripristina la risposta %@";
 "learn.unsure" = "Incerto";
 "minutes.value" = "%d min";
 "paywall.b.exam" = "Piano di studio fino al giorno dell'esame";

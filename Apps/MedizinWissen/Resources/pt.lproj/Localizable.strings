@@ -5,6 +5,8 @@
 "deck.created" = "Criado";
 "deck.delete" = "Excluir baralho";
 "deck.delete.confirm" = "Excluir o baralho com todos os cartões e fotos?";
+"deck.export" = "Exportar para o Anki";
+"deck.export.footer" = "Arquivo de texto com todos os cartões (separados por tabulação). Abra no Anki em «Importar».";
 "deck.learnAll" = "Estudar o baralho todo";
 "deck.secure" = "Dominado";
 "decks.a11y" = "%@, %d cartões, %d por cento dominado";
@@ -25,13 +27,17 @@
 "learn.done.title" = "Pronto";
 "learn.next" = "Próximo";
 "learn.pick" = "Marque uma resposta.";
+"learn.pick2" = "Marque outra resposta.";
 "learn.progress" = "Cartão %d de %d";
 "learn.question" = "CASO CLÍNICO";
 "learn.reveal" = "Mostrar resposta";
+"learn.secondChance" = "Quase – você tem mais uma tentativa.";
 "learn.source" = "Da sua foto %d · %@";
 "learn.source.general" = "Conhecimento geral, não da sua foto";
 "learn.source.hint" = "Mostra a foto da fonte";
+"learn.strike" = "Descartar a resposta %@";
 "learn.sure" = "Seguro";
+"learn.unstrike" = "Restaurar a resposta %@";
 "learn.unsure" = "Inseguro";
 "minutes.value" = "%d min";
 "paywall.b.exam" = "Plano de estudo até o dia da prova";

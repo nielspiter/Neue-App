@@ -5,6 +5,8 @@
 "deck.created" = "Created";
 "deck.delete" = "Delete deck";
 "deck.delete.confirm" = "Delete deck with all cards and photos?";
+"deck.export" = "Export for Anki";
+"deck.export.footer" = "Text file with all cards (tab-separated). Open it in Anki via “Import”.";
 "deck.learnAll" = "Study whole deck";
 "deck.secure" = "Known for sure";
 "decks.a11y" = "%@, %d cards, %d percent known for sure";
@@ -25,13 +27,17 @@
 "learn.done.title" = "Done";
 "learn.next" = "Next";
 "learn.pick" = "Select one answer.";
+"learn.pick2" = "Select another answer.";
 "learn.progress" = "Card %d of %d";
 "learn.question" = "CASE QUESTION";
 "learn.reveal" = "Show answer";
+"learn.secondChance" = "Not quite – you have one more try.";
 "learn.source" = "From your photo %d · %@";
 "learn.source.general" = "General knowledge, not from your photo";
 "learn.source.hint" = "Shows the photo of the source";
+"learn.strike" = "Rule out answer %@";
 "learn.sure" = "Sure";
+"learn.unstrike" = "Restore answer %@";
 "learn.unsure" = "Unsure";
 "minutes.value" = "%d min";
 "paywall.b.exam" = "Study plan up to exam day";

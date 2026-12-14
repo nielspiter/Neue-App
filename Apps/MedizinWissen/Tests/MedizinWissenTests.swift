@@ -68,6 +68,9 @@ final class MedizinWissenTests: XCTestCase {
         let question = try XCTUnwrap(deck.cards.first(where: \.isQuestion))
         XCTAssertEqual(Repetition.answer(forChoice: 0, of: question), .sure)
         XCTAssertEqual(Repetition.answer(forChoice: 2, of: question), .again)
+        XCTAssertEqual(Repetition.answer(first: 0, second: nil, of: question), .sure)
+        XCTAssertEqual(Repetition.answer(first: 2, second: 0, of: question), .unsure)
+        XCTAssertEqual(Repetition.answer(first: 2, second: 3, of: question), .again)
         Repetition.apply(.sure, to: question, now: day("2026-12-14 09:00"), calendar: calendar)
         XCTAssertEqual(question.box, 1)
         XCTAssertEqual(question.timesRight, 1)
@@ -81,5 +84,13 @@ final class MedizinWissenTests: XCTestCase {
         XCTAssertEqual(Repetition.minutes(for: due), 4) // 6 × 20 s + 2 × 60 s = 240 s
         XCTAssertEqual(Repetition.securePercent(deck.cards), 0)
         XCTAssertEqual(Repetition.daysLeft(until: day("2026-12-20 09:00"), now: day("2026-12-14 23:00"), calendar: calendar), 6)
+    }
+
+    func testAnkiExport() throws {
+        let deck = try demo().makeDeck(photos: [])
+        let lines = AnkiExport.text(for: deck).split(separator: "\n")
+        XCTAssertEqual(lines.first, "#separator:tab")
+        XCTAssertEqual(lines.count, 2 + deck.cards.count)
+        XCTAssertTrue(lines.dropFirst(2).allSatisfy { $0.split(separator: "\t", omittingEmptySubsequences: false).count == 2 })
     }
 }

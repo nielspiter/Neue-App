@@ -46,6 +46,12 @@ enum Repetition {
         if answer == .again { card.timesWrong += 1 } else { card.timesRight += 1 }
     }
 
+    /// Fallfrage mit zweiter Chance: gleich richtig = sicher, im zweiten Versuch richtig = unsicher, sonst nochmal.
+    static func answer(first: Int, second: Int?, of card: StudyCard) -> Answer {
+        if first == card.correctIndex { return .sure }
+        return second == card.correctIndex ? .unsure : .again
+    }
+
     /// Fallfrage: richtig angekreuzt = sicher, sonst nochmal.
     static func answer(forChoice choice: Int, of card: StudyCard) -> Answer {
         choice == card.correctIndex ? .sure : .again

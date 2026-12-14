@@ -11,7 +11,10 @@ struct LearnView: View {
     @Environment(\.modelContext) private var context
     @State private var index = 0
     @State private var revealed = false
+    /// Fallfrage: erste und (nach einem Fehler) zweite Wahl; ausgeschlossene Antworten.
     @State private var choice: Int?
+    @State private var second: Int?
+    @State private var struck: Set<Int> = []
     @State private var right = 0
     @State private var showSource = false
 
@@ -82,28 +85,45 @@ struct LearnView: View {
             Text(card.front).font(.title3.weight(.bold)).foregroundStyle(Palette.ink)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(card.options.indices, id: \.self) { i in
-                    Button { pick(i, card) } label: {
-                        HStack(alignment: .top, spacing: 12) {
-                            Kaestchen(state: mark(i, card), size: 24)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("\(letter(i))  \(card.options[i])").foregroundStyle(Palette.ink)
-                                if revealed, i != card.correctIndex, i == choice, i < card.wrongExplanations.count {
-                                    Text(card.wrongExplanations[i]).font(.footnote).foregroundStyle(Palette.red)
+                    HStack(alignment: .top, spacing: 8) {
+                        Button { pick(i, card) } label: {
+                            HStack(alignment: .top, spacing: 12) {
+                                Kaestchen(state: mark(i, card), size: 24)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("\(letter(i))  \(card.options[i])")
+                                        .strikethrough(struck.contains(i) && !revealed, color: Palette.muted)
+                                        .foregroundStyle(struck.contains(i) && !revealed ? Palette.muted : Palette.ink)
+                                    if isWrongPick(i, card), i < card.wrongExplanations.count {
+                                        Text(card.wrongExplanations[i]).font(.footnote).foregroundStyle(Palette.red)
+                                    }
                                 }
+                                Spacer(minLength: 0)
                             }
-                            Spacer(minLength: 0)
+                            .padding(.vertical, 12)
+                            .contentShape(Rectangle())
                         }
-                        .padding(.vertical, 12)
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .disabled(revealed || isWrongPick(i, card) || struck.contains(i))
+                        .accessibilityLabel("\(letter(i)): \(card.options[i])")
+                        .accessibilityAddTraits(choice == i || second == i ? .isSelected : [])
+                        if !revealed && !isWrongPick(i, card) {
+                            Button { toggleStrike(i) } label: {
+                                Image(systemName: struck.contains(i) ? "arrow.uturn.backward" : "xmark")
+                                    .font(.footnote.weight(.bold))
+                                    .foregroundStyle(Palette.muted)
+                                    .frame(width: 44, height: 44)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(struck.contains(i) ? T("learn.unstrike", letter(i)) : T("learn.strike", letter(i)))
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .disabled(revealed)
-                    .accessibilityLabel("\(letter(i)): \(card.options[i])")
-                    .accessibilityAddTraits(choice == i ? .isSelected : [])
                     if i < card.options.count - 1 {
                         Rectangle().fill(Palette.line).frame(height: 1)
                     }
                 }
+            }
+            if !revealed, choice != nil {
+                Text(T("learn.secondChance")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.red)
             }
             if revealed {
                 Text(card.back).font(.body).foregroundStyle(Palette.ink).padding(.top, 4)
@@ -145,10 +165,10 @@ struct LearnView: View {
                 Button(T("learn.reveal")) { revealed = true }.buttonStyle(.primary)
             } else if card.isQuestion {
                 if revealed {
-                    Button(T("learn.next")) { answer(Repetition.answer(forChoice: choice ?? -1, of: card), card) }
+                    Button(T("learn.next")) { answer(Repetition.answer(first: choice ?? -1, second: second, of: card), card) }
                         .buttonStyle(.primary)
                 } else {
-                    Text(T("learn.pick")).font(.footnote).foregroundStyle(Palette.muted)
+                    Text(T(choice == nil ? "learn.pick" : "learn.pick2")).font(.footnote).foregroundStyle(Palette.muted)
                 }
             } else {
                 ViewThatFits(in: .horizontal) {
@@ -182,16 +202,30 @@ struct LearnView: View {
 
     private func letter(_ i: Int) -> String { ["A", "B", "C", "D", "E"][min(i, 4)] }
 
-    private func mark(_ i: Int, _ card: StudyCard) -> Kaestchen.Mark {
-        guard revealed else { return choice == i ? .crossed : .empty }
-        if i == card.correctIndex { return .crossed }
-        return i == choice ? .wrong : .empty
+    /// Falsch angekreuzt (erste oder zweite Wahl).
+    private func isWrongPick(_ i: Int, _ card: StudyCard) -> Bool {
+        i != card.correctIndex && (i == choice || i == second)
     }
 
+    private func mark(_ i: Int, _ card: StudyCard) -> Kaestchen.Mark {
+        if isWrongPick(i, card) { return .wrong }
+        return revealed && i == card.correctIndex ? .crossed : .empty
+    }
+
+    /// Zweistufig: Ist die erste Wahl falsch, bleibt die Lösung verdeckt und es gibt eine zweite Chance.
     private func pick(_ i: Int, _ card: StudyCard) {
-        choice = i
-        withAnimation(.easeOut(duration: 0.2)) { revealed = true }
         Haptics.tick()
+        if choice == nil {
+            choice = i
+            if i == card.correctIndex { withAnimation(.easeOut(duration: 0.2)) { revealed = true } }
+        } else {
+            second = i
+            withAnimation(.easeOut(duration: 0.2)) { revealed = true }
+        }
+    }
+
+    private func toggleStrike(_ i: Int) {
+        if struck.contains(i) { struck.remove(i) } else { struck.insert(i) }
     }
 
     private func answer(_ answer: Repetition.Answer, _ card: StudyCard) {
@@ -200,6 +234,8 @@ struct LearnView: View {
         try? context.save()
         revealed = false
         choice = nil
+        second = nil
+        struck = []
         index += 1
     }
 }

@@ -5,6 +5,8 @@
 "deck.created" = "Aangemaakt";
 "deck.delete" = "Stapel verwijderen";
 "deck.delete.confirm" = "Stapel met alle kaarten en foto's verwijderen?";
+"deck.export" = "Exporteren voor Anki";
+"deck.export.footer" = "Tekstbestand met alle kaarten (tab-gescheiden). Open het in Anki via „Importeren”.";
 "deck.learnAll" = "Hele stapel leren";
 "deck.secure" = "Beheerst";
 "decks.a11y" = "%@, %d kaarten, %d procent beheerst";
@@ -25,13 +27,17 @@
 "learn.done.title" = "Klaar";
 "learn.next" = "Verder";
 "learn.pick" = "Kruis één antwoord aan.";
+"learn.pick2" = "Kies een ander antwoord.";
 "learn.progress" = "Kaart %d van %d";
 "learn.question" = "CASUSVRAAG";
 "learn.reveal" = "Antwoord tonen";
+"learn.secondChance" = "Bijna – je hebt nog één poging.";
 "learn.source" = "Uit je foto %d · %@";
 "learn.source.general" = "Algemene kennis, niet uit je foto";
 "learn.source.hint" = "Toont de foto van de bron";
+"learn.strike" = "Antwoord %@ uitsluiten";
 "learn.sure" = "Zeker";
+"learn.unstrike" = "Antwoord %@ terugzetten";
 "learn.unsure" = "Twijfel";
 "minutes.value" = "%d min";
 "paywall.b.exam" = "Leerplan tot de tentamendag";

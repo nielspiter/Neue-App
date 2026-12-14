@@ -90,6 +90,7 @@ struct DeckDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var session: LearnSession?
     @State private var confirmDelete = false
+    @State private var exportURL: URL?
 
     private func mark(_ card: StudyCard) -> Kaestchen.Mark {
         if card.box >= 3 { return .crossed }
@@ -121,6 +122,15 @@ struct DeckDetailView: View {
                     try? context.save()
                 }
             }
+            if let exportURL {
+                Section {
+                    ShareLink(item: exportURL) {
+                        Label(T("deck.export"), systemImage: "square.and.arrow.up")
+                    }
+                } footer: {
+                    Text(T("deck.export.footer"))
+                }
+            }
             Section {
                 Button(T("deck.delete"), role: .destructive) { confirmDelete = true }
             }
@@ -128,6 +138,7 @@ struct DeckDetailView: View {
         .scrollContentBackground(.hidden)
         .bogenHintergrund()
         .navigationTitle(deck.title)
+        .onAppear { exportURL = AnkiExport.file(for: deck) }
         .confirmationDialog(T("deck.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("deck.delete"), role: .destructive) {
                 context.delete(deck)
@@ -138,5 +149,39 @@ struct DeckDetailView: View {
         .fullScreenCover(item: $session) { session in
             LearnView(cards: session.cards, onClose: { self.session = nil })
         }
+    }
+}
+
+/// Stapel als Textdatei für Anki (Tab-getrennt: Vorderseite, Rückseite). Wird nur auf dem Gerät erzeugt.
+enum AnkiExport {
+    static func text(for deck: Deck) -> String {
+        var lines = ["#separator:tab", "#html:false"]
+        for card in deck.cards {
+            var front = card.front
+            var back = card.back
+            if card.isQuestion {
+                let letters = ["A", "B", "C", "D", "E"]
+                let options = card.options.enumerated().map { "\(letters[min($0.offset, 4)]) \($0.element)" }
+                front = ([card.vignette, card.front] + options).filter { !$0.isEmpty }.joined(separator: " · ")
+                back = "\(letters[min(max(card.correctIndex, 0), 4)]) · \(card.back)"
+            }
+            lines.append(clean(front) + "\t" + clean(back))
+        }
+        return lines.joined(separator: "\n") + "\n"
+    }
+
+    static func file(for deck: Deck) -> URL? {
+        let name = deck.title.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: "-")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Recallo-\(name.isEmpty ? "Stapel" : name).txt")
+        do {
+            try text(for: deck).write(to: url, atomically: true, encoding: .utf8)
+            return url
+        } catch {
+            return nil
+        }
+    }
+
+    private static func clean(_ s: String) -> String {
+        s.replacingOccurrences(of: "\t", with: " ").replacingOccurrences(of: "\n", with: " ")
     }
 }
