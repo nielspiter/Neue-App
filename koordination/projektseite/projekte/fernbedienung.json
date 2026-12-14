@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "Smart Fernbedienung Universal (Abgleich: TV Remote - Universal Control)",
   "kurz": "Schaltpult: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
-  "aktualisiert": "2026-12-14T22:05:00+01:00",
-  "von": "1 App-Programmierung › TV-Fernbedienung (Teil 2)",
+  "aktualisiert": "2026-12-14T22:25:00+01:00",
+  "von": "1 App-Programmierung › TV-Fernbedienung (Teil 3)",
   "ampel": "gruen",
   "fortschritt": 55,
-  "stand": "Teil 2: App Schaltpult mit 7 Bildschirmen (Stil „Stellwerk“), 8 Sprachen; erster Prüflauf auf GitHub grün. Astra-Aufträge Name und Entwürfe in der Warteschlange.",
+  "stand": "Teil 3: Namensprüfung (Websuche): Kanalo/Tivola/Telino/Dialto mit Konflikten; vorläufig Lampio (gelbe Meldelampe) vor Zaply und Panelo. 6 Logo-Entwürfe A–F, Astra-Auftrag frage-logo-schaltpult-1 eingereiht; Name und Entwürfe warten auf Astra.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Name/Logo mit Astra (Engstelle), Google TV nachrüsten, TestFlight.",
+  "naechstes": "Astra-Ergebnisse Name/Logo/Entwürfe einarbeiten, Google TV nachrüsten, TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -403,6 +403,17 @@
       "ergebnis": "Profil › Sprache, 8 Sprachen",
       "link": "",
       "stunden": 3.0
+    },
+    {
+      "nr": 39,
+      "phase": "Marke",
+      "titel": "Name international prüfen (Claude, vorläufig) + Logo-Entwürfe A–F für Astra",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "vorläufig Lampio (A: Lampe über Steuerkreuz); Kanalo/Tivola/Telino/Dialto Konflikte",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/marke/NAME.md",
+      "stunden": 1.0,
+      "stunden_ist": 0.5
     }
   ],
   "meilensteine": [
