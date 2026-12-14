@@ -5,11 +5,11 @@
   "zustaendig": "Konto 2",
   "leitbild": "CamScanner (INTSIG); Abgleich Adobe Scan, Genius Scan",
   "kurz": "Hausakte: wichtige Papiere des Haushalts scannen, automatisch in Mappen ablegen, an Ablaufdaten und Kündigungsfristen erinnern, Notfallmappe als ein PDF. Alles auf dem Gerät.",
-  "aktualisiert": "2026-12-14T21:15:00Z",
+  "aktualisiert": "2026-12-14T22:20:00Z",
   "von": "1 App-Programmierung › Scanner & PDF (Konto 2)",
   "ampel": "gruen",
   "fortschritt": 20,
-  "stand": "47 Videos ausgewertet, Entwürfe dagegen geprüft und bestätigt. Bau der Testversion läuft (App-Gerüst gepusht). Astra-Stimmen zu Name und Entwürfen stehen in der Warteschlange.",
+  "stand": "Name: blinde Runde 2 läuft – Claude-Seite wählt „Folenda“ (Astras Vorschlag, Ablage + Fristen im Namen); Astras Stimme folgt. Bau Runde 1 gepusht; die Prüfung auf GitHub hat den App-Bau noch übersprungen – wird geklärt.",
   "stand_datum": "2026-12-14",
   "naechstes": "Astra-Namen abholen, blinde Abstimmung, Bau der App beginnen (läuft parallel)",
   "niels_muss": "",
@@ -136,16 +136,18 @@
     {
       "phase": "Marke",
       "titel": "Name + Symbole Astra (frage-name-hausakte-1)",
-      "status": "in Arbeit",
+      "status": "erledigt",
       "datum": "2026-12-14",
-      "ergebnis": "eingereiht, wartet auf freien Lauf",
-      "stunden": 0.3
+      "ergebnis": "Astra: Platz 1 Folenda, 2 Tabento, 3 Docordo; 4 Symbole (Apps/Hausakte/marke/astra/)",
+      "stunden": 0.3,
+      "stunden_ist": 0.3
     },
     {
       "phase": "Marke",
       "titel": "Blinde gemeinsame Abstimmung Name/Logo (bis 3 Runden), Markenidee, Grundstile anpassen",
-      "status": "offen",
-      "stunden": 2
+      "status": "in Arbeit",
+      "stunden": 2,
+      "ergebnis": "Runde 2 blind: Claude-Seite Platz 1 Folenda (25/30) vor Clasio/Dossio (23); Astra-Seite in der Warteschlange"
     },
     {
       "nr": 12,
