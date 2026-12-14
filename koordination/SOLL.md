@@ -499,3 +499,16 @@ Varianten sollen sich designtechnisch davon unterscheiden … trifft dann eine A
 - Unter den übrigen Entwürfen, die sich im Design deutlich davon unterscheiden, trägt genau einer die Marke „Empfehlung“ mit einem Satz Begründung.
 - Oben auf der Seite ein Satz, was die beiden Marken bedeuten. Bis zur Wahl des Inhabers wird mit der Empfehlung gebaut (Annahme), nicht mehr automatisch mit Platz 1.
 - Gilt rückwirkend: Alle bestehenden Entwurfsseiten werden bei der nächsten Runde so ergänzt und neu bereitgestellt (Konto-1-Kopie durch die Steuerung).
+
+## Nachtrag 14.12.2026 ca. 14:50 Wien: 5 Varianten je Bildschirm, eine davon „So macht es der Marktführer“ (Inhaber, bindend; präzisiert 14:40)
+
+Inhaber: „Ich möchte auch sehen, wie der Marktführer das gemacht hätte, damit ich sehen kann, inwieweit sich unser Modell dann unterscheidet … mach 5 Varianten und
+eine Variante soll dem entsprechen, was der Marktführer macht … Empfehle daraus dann einen, der ein eigenständiges Design hat und … von der Usability und vom Design
+besonders gut gelungen ist … für jedes einzelne Projekt.“
+Aufbau jeder Entwurfsseite, je Bildschirm 5 Varianten nebeneinander:
+1. „So macht es der Marktführer (<Name>)“ – Vergleichsbild: der Bildschirm des Branchenführers in Aufbau, Anordnung, Inhalten und Ablauf möglichst genau
+   nachgezeichnet (aus App-Store-Bildern, Hilfeseiten, Videos), deutlich als Nachzeichnung zum Vergleich gekennzeichnet; nur für diese interne Seite, wird nie gebaut
+   (keine fremden Logos/Bilder/Texte in die App, Apple 4.1).
+2.–5. Vier eigene Varianten mit eigenständigem Design (Satz A und Satz B gemischt), je ein Satz, worin sie sich vom Marktführer unterscheiden.
+   Genau eine davon trägt die Marke „Empfehlung“: eigenständiges Design, beste Bedienbarkeit und gelungenstes Aussehen, mit Begründung.
+Oben ein Satz zur Bedeutung der Marken. Gebaut wird bis zur Wahl des Inhabers mit der Empfehlung. Gilt für alle Projekte, auch rückwirkend für bestehende Seiten.
