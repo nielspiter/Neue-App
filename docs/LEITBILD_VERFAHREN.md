@@ -66,15 +66,15 @@ der Inhaber richtet nichts ein.
 ## Dauerregel: Recherche, Bildschirm-Katalog, Designvorlagen, Name und Logo (Inhaber, 14.12.2026 ~22:30–23:00 Wien, endgültig)
 
 Gilt für ALLE heutigen und künftigen Apps und Softwareprojekte, für Zugang 1 und Zugang 2, für Claude und Astra. Zentral gespeichert hier
-(Zweig claude/project-thread-cznay1), Vorlage für beide Zugänge. Inhaber wörtlich (gekürzt): „Ich möchte dann die Variante D haben und … den
+(Zweig claude/project-thread-cznay1), Vorlage für beide Zugänge. Inhaber wörtlich (gekürzt): „Ich möchte dann die Variante D haben [am 14.12. ~23:15 geändert auf Variante C] und … den
 Bildschirmkatalog je App … ich möchte eben auch, dass der generelle Stil, das generelle Design jeder App, dass hier unterschiedliche Varianten
 entwickelt werden … mehrere Stile, also Designvorlagen … sowohl von Claude als auch von Astra jeweils eine Erstellung … und eine Besprechung
 kritisch von beiden Seiten, was besser ist, und dann … das Favorisierte ausgewählt und umgesetzt … Und Gleiches gilt auch für den Namen und für das
 Logo.“ / „… das ist das, was auch für Zugang 1 und Zugang 2 gilt und … die Basis ist für alles … Logos … Namen … Auswahl der jeweiligen Screens.“ /
 „halte alles … im Projektwissen fest … allgemein der Entwicklung von Softwareprojekten … dezentral … Vorlage für beide.“
 
-### 1. Recherche: 90 Videos je App (Variante D), alle Bildschirme
-- **60 Videos des Marktführers + 15 der Nummer 2 + 15 der Nummer 3.** Nummer 2 und 3 = die zwei besten Alternativen (Bewertungen, Umsatz, Ruf).
+### 1. Recherche: 75 Videos je App (Variante C, Inhaber 14.12. ~23:15: „mach's etwas billiger, mach die Variante C“), alle Bildschirme
+- **45 Videos des Marktführers (≈ 97 % der Erkenntnisse) + 15 der Nummer 2 + 15 der Nummer 3.** Nummer 2 und 3 = die zwei besten Alternativen (Bewertungen, Umsatz, Ruf).
 - Ausgewertet werden **alle Bildschirme der ganzen App** (Menü, Startseite, jeder Ablauf, Ergebnis/Verlauf/Statistik, Einstellungen/Profil,
   Einstieg, Bezahlseite, Sonderfunktionen), nicht einzelne Teile.
 - Gemessen (14.12., 28 Videos Flo, https://claude.ai/artifact/UKHaUaSXGT2WHgx7URAeUF): 15 Videos ≈ 79 %, 30 ≈ 92 %, 45 ≈ 97 %, 60 ≈ 99 %
@@ -112,7 +112,7 @@ Logo.“ / „… das ist das, was auch für Zugang 1 und Zugang 2 gilt und … 
   dieselben Dateien und nennen in Bewertungen die Belege. Der Bau einer laufenden App wartet nicht; Fehlendes wird nachgeholt und eingearbeitet.
 
 ### 6. Geld
-- Gemini (Google): ca. 7 Cent je Video (gemessen), ca. 6 € je App bei 90 Videos, ca. 216 € für 43 Apps (höherer Google-Tarif bis ca. 313 €).
+- Gemini (Google): ca. 7 Cent je Video (gemessen), ca. 5 € je App bei 75 Videos, ca. 173 € zusätzlich für 43 Apps (höherer Google-Tarif bis ca. 251 €).
   Kostenbremse im Werkzeug; mindestens 10 € bleiben übrig. Astra-Kosten laufen über OpenAI (SOLL.md 20:20).
 
 ## Grobe Dauer (Schätzung aus GainPlate und Wiederwert, keine Messung)
