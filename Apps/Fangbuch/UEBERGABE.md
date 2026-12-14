@@ -88,5 +88,9 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
      von Claude-Unter-Agent und Astra bewerten lassen, bis 3 Runden, Platz 1 sofort bauen. Kostenrahmen jetzt 60 $ gesamt.
    - Parallel (Vorab-Zusage 18:15 A): Platz 1 v3 bauen – eigene Schriften (OFL, ins App-Bundle, Info.plist UIAppFonts über project.yml),
      Theme-Werte in `Recipe.swift`, Start als Fangliste-Tabelle, Messbrett-Leiste, Stempel, Schonzeit-Band. Kern nicht ändern (Leiste = `.dock`, nur Farben).
+2b. Marke (SOLL.md 19:40/19:50): „Fangbuch“ fällt als deutscher Name durch. Claude-Vorschläge in `marke/NAME.md` (Platz 1 Catchmark, 2 Piscato, 3 Mesura;
+   Prüfung App Store/Marken aus der Sitzung gesperrt → vor Veröffentlichung HUERDEN.md). Astra angefragt: `frage-name-fangbuch-1` (cznay1). Danach: blind
+   gemeinsam bewerten (bis 3 Runden), Name übernehmen (Anzeigename, Store-Texte, Symbol), Logo-Entwürfe nach `marke/logo/`, Grundstil auf Markenidee prüfen.
+   Platz 1 v3 ist gebaut (8a940da6, Prüflauf grün 49329268587); Testversion 3 TestFlight-Lauf 49334042822, Fotolauf 49334047186.
 3. Offene Punkte aus STORE.md: Bezahlseite verspricht „∞“, der Vermittler hat keine faire Obergrenze – klären; Name/Marke, Preis (Inhaber).
 4. Freigabe nach Messlatte, Einreichen nur mit Ja des Inhabers.
