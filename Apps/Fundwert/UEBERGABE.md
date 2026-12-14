@@ -34,5 +34,41 @@ Commits `[skip ci]`. Entscheidungen: `koordination/entscheidungen/fundwert.md` (
   gegengelesen von einem zweiten (`UEBERSETZUNG_GEGENLESEN.md`). Offen (gemeldet): Proxy kennt nl/pl nicht → KI antwortet dort englisch.
 - Tests: `Tests/LeitbildTests.swift`. Offline geprüft: check_strings OK, kernimport 0 auffällig, Quelltext-Wächter wie Basis.
 
-## Nächster Schritt
-Ein Prüflauf (Push ohne [skip ci]) → Fehler beheben → Testversion (TestFlight). Danach Wahl des Inhabers je Bildschirm einarbeiten.
+## Konto 2 (ab 14.12.2026 16:12 Wien, Übernahme bis Mi 16.12. 9:00)
+Startauftrag: `koordination/start-konto2/fundwert.md` (cznay1). Wecker „Wecker › Fundwert (Antiquitäten) (stündlich)“ (trig_015dEMXz6WWNXjFHGuGDu8iy).
+Meldung ÜBERNOMMEN steht in `koordination/meldungen/an-steuerung.md`.
+
+### Erledigt (Konto 2)
+- Prüflauf 8d51c8cc (Leitbild-Umbau, 8 Sprachen): CI grün.
+- Entwurfsrunde 2 nach SOLL.md 15:40–18:15: `entwuerfe/v2/` – `gen.py` (erzeugt `stile.json`, `bildschirme.json`), `render.py` + `render.js`
+  (PNG über Node-Playwright: `python3 render.py [stil]`), `tafel.js` (Übersichten in `tafeln/`), Bilder `bilder/inventar/`, Graustufen `grau/`.
+  5 Grundstile: **Inventarkarte (Empfehlung)**, Losnummer, Vitrine bei Nacht, Preisschild, Messschieber (Stilregister eingetragen).
+- Zweitprüfer blind: `entwuerfe/v2/pruefer-claude.md` („Agentur“, alle Graustufen-Paare „klar andere App“). Bewertung beider: `entwuerfe/v2/bewertung.md`.
+- Astra Runde 1 angefragt: Zeile `frage-design-fundwert-1` in `docs/qualitaet/gegenlesen/anfrage.txt` (cznay1), Bilder `docs/qualitaet/gegenlesen/eingabe/design-fundwert/`,
+  Ergebnis erscheint als `docs/qualitaet/gegenlesen/frage-design-fundwert-1.md` (cznay1).
+- Entwurfs-Frage `koordination/projektseite/fragen/fundwert-entwuerfe.json` neu (Stile + alle 30 HTML), Status „erledigt“ (vorab freigegeben 18:15).
+- SOLL.md Nachtrag „Inventarkarte“ + „Kein KI-Look“. Schriften liegen in `Resources/Fonts/` (Archivo-Variable.ttf, IBMPlexMono-Regular/SemiBold.ttf, OFL-Texte),
+  **noch nicht** in `project.yml` eingetragen.
+
+### Platz 1 (Zwischenstand, gilt bis Astra-Einigung)
+Start Nr. 2 Karteikasten · Aufnahme Nr. 3 Schritt für Schritt („Foto 2 von 4: Boden“) · Ergebnis Nr. 5 Drei Märkte + Sicherheit je Zeile + „Original oder Nachbau?“
++ Wert-Lineal · Sammlung Nr. 2 Karteikasten mit waagrechten Registern · Fragen Nr. 3 Gespräch je Stück · Profil Nr. 2 Stammblatt. Details und Abstand in `bewertung.md`.
+
+## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
+1. Astra-Ergebnis lesen (`git show FETCH_HEAD:docs/qualitaet/gegenlesen/frage-design-fundwert-1.md`), Abweichungen in `entwuerfe/abstimmung.md` mit
+   Stellungnahme; bei Abweichung Runde 2 (Zeile `frage-design-fundwert-2: <stellungnahme.md> <bilder>`), höchstens 3 Runden; Kosten in docs/qualitaet/kosten.md prüfen.
+2. Bau Aufgabe 14.5 (Grundstil):
+   - `project.yml`: `UIAppFonts: [Archivo-Variable.ttf, IBMPlexMono-Regular.ttf, IBMPlexMono-SemiBold.ttf]`; `CFBundleLocalizations` um fr, es, it, pt, nl, pl ergänzen.
+   - Neue Datei `Sources/Views/Inventar.swift`: `enum Inv` (Farben hell/dunkel: Papier #E8ECEE/#12161B, Karte #F7F9FA/#1A1F26, Tinte #14171C/#E6EAEE,
+     Linie #A9B3BC/#3A434E, Stempel #D0312D/#FF6B66, Tintenblau #1F3A93/#8FA6F0), `InvFont.head/text` = `Font.custom("Archivo", size:, relativeTo:)`,
+     `InvFont.mono` = „IBMPlexMono-Regular“/„IBMPlexMono-SemiBold“ (PostScript-Namen geprüft mit fc-scan), `Stempel`-View, `WertLineal(estimate:asking:)`
+     (Band auf Skala mit Teilstrichen, Standpreis-Dreieck; Vorbild `lineal()` in `entwuerfe/v2/gen.py`), `Inventar.nummer(find, in: finds)` (Rang nach createdAt, 4-stellig).
+   - `Recipe.swift` Theme: accent Stempelrot (dynamisch), accentSecondary Tintenblau, fontDesign .default, cornerRadius 2, surface .outlined, buttonShape .block,
+     backdrop .plain; `AppRecipe.brass` → Tintenblau, `oxblood` → Stempelrot (Namen behalten, viele Stellen nutzen sie).
+   - `DiscoverView`: oben breiter Balken „Neues Stück aufnehmen“ (Tinte gefüllt, Gratis-Rest rechts), darunter „Zuletzt eingeordnet“ als Karteikarte des neuesten
+     Funds (Nummer, Titel, Zeit/Herkunft, Spanne + Stempel + WertLineal), Werkzeug als Registerliste A–D statt `ModeTile`-Raster (2×2 ist verboten), dann Bestand-Zeile,
+     nächste Prüfung, Leitfäden, Zuletzt.
+   - `ValueRange`: Mono SemiBold in Stempelrot; `FindResultView` unter der Spanne `WertLineal` (Standpreis bei Flohmarkt-Funden); `CatalogHeading` als Mono-Feldname mit Linie.
+   - Neue Texte in allen 8 `Localizable.strings` (gleiche Schlüssel, `python3 scripts/check_strings.py`).
+3. Push ohne [skip ci] (Prüflauf), CI prüfen, Fehler beheben. Danach Aufgabe 14.6 (übrige Bildschirme), dann TestFlight (testflight.yml).
+4. Nach jeder Aufgabe `koordination/projektseite/projekte/fundwert.json` (cznay1) nachziehen.

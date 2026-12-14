@@ -1,5 +1,20 @@
 # Soll-Konzept: Fundwert
 
+## Nachtrag 14.12.2026 (Konto 2): Eigenes Aussehen „Inventarkarte“ und Kein KI-Look (gilt vor dem Leitbild-Soll beim Aussehen)
+
+**Grundstil „Inventarkarte“** (ersetzt Ochsenblut/Messing/Serifen, das dem verbotenen Einheitslook glich): Karteikarton-Grau #E8ECEE, Tinte #14171C,
+Stempelrot #D0312D nur für Wert und Stempel, Tintenblau #1F3A93 für Marken/Zahlen-Akzente; Archivo (Titel und Text), IBM Plex Mono nur für
+Nummern, Preise, Feldnamen (mind. 13 pt); Ecken 0–2 px, Haarlinien, keine Schatten. Alle Werte zentral (`AppRecipe`, `Inv`), damit ein
+Wechsel auf einen der vier anderen Grundstile (`entwuerfe/v2/stile.json`) ohne Umbau geht.
+**Markenzeichen:** (1) Karteikarte mit Inventar-Nummer und Stempel „geschätzt“, (2) Wert-Lineal (Spanne als Band auf einer Skala, Standpreis als Dreieck).
+**Platz 1 je Bildschirm:** `entwuerfe/v2/bewertung.md` (zwei Prüfer, Astra-Abstimmung folgt, Ergebnis vorab freigegeben).
+
+**Kein KI-Look (feste Anforderung, SOLL.md 18:15 B):** keine gleich runden Karten mit weichem Schatten, kein 2×2-Kachelraster (Werkzeugkasten wird
+Registerliste A–D), keine Symbole im farbigen Kreis, keine Verläufe/Glas, keine Emoji/Funkel-Symbole, keine zentrierten Leer-Zustände mit Symbol,
+nicht überall Titel + grauer Untertitel. Stattdessen: bewusste Ungleichheit (Wert groß, Feldnamen klein), drei Schriftstufen, eigene Symbole
+(gezeichnete Stücke), Lineal als eigene Diagrammart, Stempel/Linien/Karteikarte als Details. Prüfung blind durch Claude-Unter-Agent („Agentur“, 14.12.)
+und Astra.
+
 ## Leitbild-Soll 14.12.2026 (gilt vor allen älteren Abschnitten dieser Datei)
 
 Grundlage: `LEITBILD.md` (Leitbild **AntiqSnap**, Abgleich Curio; WorthPoint nur für „Marke nachschlagen“), Leitbild-Verfahren Schritt 3:
