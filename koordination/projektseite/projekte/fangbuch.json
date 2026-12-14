@@ -16,7 +16,7 @@
  "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Fangbuch“), Zweig claude/fangbuch-leitbild",
  "ampel": "gruen",
  "fortschritt": 62,
- "stand": "Prüflauf grün, Testversion auf TestFlight, Grunddesign Seeblau/Signalorange, Store-Texte und Datenschutz in 8 Sprachen; Fotos je Sprache laufen.",
+ "stand": "Prüflauf grün, Testversion 2 (neues Grunddesign) auf TestFlight, Grunddesign Seeblau/Signalorange, Store-Texte und Datenschutz in 8 Sprachen; Fotos je Sprache laufen.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
  "naechstes": "Design-Abstimmung mit Astra (Kein KI-Look), dann Platz 1 bauen.",
@@ -392,9 +392,10 @@
    "titel": "Testversion auf TestFlight für Ihr iPhone",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Testversion 1 hochgeladen (Platz-1-Aussehen); Testversion 2 mit neuem Grunddesign lädt hoch.",
+   "ergebnis": "Testversion 2 (Build 150, Seeblau/Signalorange) auf TestFlight.",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49309863113",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "nr": 25,
