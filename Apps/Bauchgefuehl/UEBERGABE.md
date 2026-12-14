@@ -21,7 +21,7 @@ Projekt-id „schwangerschaft“. Entscheidungen: `koordination/entscheidungen/s
 
 ## Nächste Schritte
 1. Erledigt: Code und Übersetzungen gegengelesen; Prüflauf 49295106530 grün (Bau + Tests).
-2. Ein Prüflauf (Push ohne [skip ci]) – erlaubt nach LEITBILD_VERFAHREN Schritt 6, ein Lauf je fertiger Testversion; Fehler beheben.
+2. Erledigt: Prüflauf grün; Testversion 1.0.0 auf TestFlight (Lauf 49304390930). Externer TestFlight-Link nur mit Ja des Inhabers.
 3. Testversion TestFlight; Antwort auf die Entwurfs-Frage abholen (`koordination/projektseite/antworten/`).
 4. Variante: Steuerung soll Einstieg planThenMain in VARIANTEN.md nachziehen (gemeldet).
 
