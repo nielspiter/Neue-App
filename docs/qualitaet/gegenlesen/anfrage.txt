@@ -228,7 +228,7 @@ frage-name-wandklar-1: docs/qualitaet/gegenlesen/eingabe/name-wandklar-auftrag.m
 # Lauf: GainPlate/Kalorama – Name international prüfen + Symbol (SOLL.md 19:40/19:50), Konto 1
 # erledigt: frage-name-kalorama-1: docs/qualitaet/gegenlesen/eingabe/name-kalorama-auftrag.md
 # Lauf: Astrologie – Name und Symbol international, Astra unabhängig (SOLL.md 19:40/19:50), nur Text, Konto 2
-frage-name-astrologie-1: docs/qualitaet/gegenlesen/eingabe/name-astrologie-auftrag.md
+# erledigt: frage-name-astrologie-1: docs/qualitaet/gegenlesen/eingabe/name-astrologie-auftrag.md
 # Lauf: Hausaufgaben-Hilfe (Rotstift) – Astra Name + Symbol international (SOLL.md 19:40/19:50), nur Text, Konto 2
 frage-name-hausaufgaben-1: docs/qualitaet/gegenlesen/eingabe/name-hausaufgaben-auftrag.md
 # Lauf: Getrennte Eltern (Pendelplan) – Name und Symbol international, Astra unabhängig (SOLL.md 19:40/19:50), nur Text, Konto 2
@@ -340,3 +340,5 @@ frage-prio-design-fangbuch-entwurf-2: docs/qualitaet/gegenlesen/eingabe/design-f
 # Name Zyklus-App Runde 2 (blind gemeinsam, Vorrang Engstelle)
 frage-name-zyklus-2: docs/qualitaet/gegenlesen/eingabe/name-zyklus-2-auftrag.md
 frage-prio-abstimmung-boerse-1: docs/qualitaet/gegenlesen/eingabe/design-boerse-abstimmung-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-boerse-abstimmung/stile.jpg docs/qualitaet/gegenlesen/eingabe/design-boerse-abstimmung/s1.jpg docs/qualitaet/gegenlesen/eingabe/design-boerse-abstimmung/s2.jpg docs/qualitaet/gegenlesen/eingabe/design-boerse-abstimmung/s3.jpg docs/qualitaet/gegenlesen/eingabe/design-boerse-abstimmung/s4.jpg docs/qualitaet/gegenlesen/eingabe/design-boerse-abstimmung/s5.jpg docs/qualitaet/gegenlesen/eingabe/design-boerse-abstimmung/s6.jpg docs/qualitaet/gegenlesen/eingabe/design-boerse-abstimmung/s7.jpg
+# Lauf: Astrologie – Namens-Abstimmung Runde 2 (blind, 16 Namen), nur Text, Konto 2
+frage-name-astrologie-2: docs/qualitaet/gegenlesen/eingabe/name-astrologie-2-auftrag.md

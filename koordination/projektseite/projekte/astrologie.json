@@ -5,11 +5,11 @@
  "zustaendig": "Konto 2",
  "leitbild": "Co–Star (Vergleich: Nebula)",
  "kurz": "Neue App aus dem Branchenreport (aussortiert (4.3 Wahrsagen)).",
- "aktualisiert": "2026-12-14 22:15 Wien",
+ "aktualisiert": "2026-12-14 23:30 Wien",
  "von": "1 App-Programmierung › Astrologie (Konto 2)",
  "ampel": "gelb",
  "fortschritt": 18,
- "stand": "Soll fertig; Rechen-Kern auf dem Gerät fertig (Horoskop, Häuser, Transite, Himmel per Kamera), geprüft. Namenssuche: Claude fertig, Astra eingereiht (Lauf belegt).",
+ "stand": "Rechen-Kern fertig. Namenswahl Runde 1 fertig (SkyTally/Aspekta vorne), Runde 2 mit Astra läuft. Design wird nach Projektstandard (leicht, weiß) neu angelegt.",
  "stand_datum": "2026-12-14",
  "naechstes": "Name mit Astra abstimmen, dann Markenidee, Logo, 5 Grundstile und Bildschirm-Entwürfe; parallel App-Ordner und Horoskop-Rechnung bauen.",
  "niels_muss": "",
@@ -325,7 +325,7 @@
    "titel": "Name international (Claude ≥ 8 + Astra ≥ 8, blind bewertet, bis 3 Runden)",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Claude-Vorschläge in Apps/Astrologie/marke/namen-claude.md (Platz 1 Sextant); Astra-Auftrag frage-name-astrologie-1 in der Warteschlange",
+   "ergebnis": "Runde 1: Claude 8 + Astra 9 Namen, blind bewertet → SkyTally und Aspekta vorne (je 24/30), Sextant verworfen („Sex“-Anfang). Runde 2 (Astra blind über alle 16) eingereiht. Apps/Astrologie/marke/abstimmung.md",
    "stunden": 2
   },
   {
