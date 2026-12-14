@@ -55,5 +55,7 @@ Bitte je Video: Menüleiste (deutsche Namen), Startseite, Lesen (Tipps), Vers-Le
 4. YouVersion Bible App Basics – https://www.youtube.com/watch?v=FfXdZlanOAo
 5. The expert guide to how to use the youversion Bible app easily – https://www.youtube.com/watch?v=MItGSvfGAbY
 
+- Nachfolger gestartet 14.12. ~00:55 UTC: „1 App-Programmierung › Bibel & Glaube (Teil 2)“, session_017o49zCqviE2DxRt32i94BC.
+
 ## Offene Fragen
 - keine
