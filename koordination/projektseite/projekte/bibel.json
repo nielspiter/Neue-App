@@ -1,0 +1,550 @@
+{
+ "name": "Bibel & Glaube",
+ "kurz": "Bibel lesen mit Leseplänen, Tagesvers, Markieren, Notizen und Gebeten; gemeinfreie Texte, kein Konto, alles auf dem iPhone.",
+ "leitbild": "YouVersion (Bible App)",
+ "leitbild_info": {
+  "apple_login": "ja (Anmeldung mit Apple, Google, E-Mail)",
+  "icloud": "nein (eigenes YouVersion-Konto gleicht ab)",
+  "web": "ja (bible.com)",
+  "weitere_geraete": "iPhone, iPad, Android, Web",
+  "quellen": [
+   "https://www.youversion.com/the-bible-app",
+   "https://www.bible.com"
+  ],
+  "folge": "2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers (kein Teilen mit anderen; Inhaber 13.12.).",
+  "stand": "2026-12-14"
+ },
+ "zustaendig": "Konto 1 und Konto 2 (gleicher Zweig claude/bibel-leitbild)",
+ "ampel": "gruen",
+ "fortschritt": 48,
+ "stand": "Erste Fassung gebaut; Sprachauswahl mit 8 Sprachen eingebaut, Übersetzungen laufen; als Nächstes erster Prüflauf auf GitHub.",
+ "stand_datum": "2026-12-14",
+ "soll_ist": "Kernfunktionen nach Leitbild gebaut; noch nicht vom Compiler geprüft.",
+ "naechstes": "Prüflauf auf GitHub (Bau und Tests), Fehler beheben, dann Testversion.",
+ "niels_muss": "Nichts. Wenn Sie mögen: Auswahl auf der Entwurfsseite.",
+ "meilensteine": [
+  {
+   "titel": "Leitbild und Soll",
+   "soll": "YouVersion erforscht, Soll fertig",
+   "ist": "fertig",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "soll": "7 Bildschirme × 4 Entwürfe",
+   "ist": "veröffentlicht",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
+  },
+  {
+   "titel": "Erste Fassung gebaut",
+   "soll": "Heute, Lesen, Pläne, Entdecken, Ich",
+   "ist": "gebaut, noch nicht übersetzt (kein Mac)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "8 Sprachen + Sprachauswahl",
+   "soll": "DE, EN, FR, ES, IT, PT, NL, PL",
+   "ist": "Auswahl fertig, Texte in Arbeit",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Prüflauf auf GitHub grün",
+   "soll": "Bau und Tests ohne Fehler",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-15",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "soll": "auf Ihrem iPhone",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-17",
+   "schaetzung": true,
+   "niels": "ausprobieren"
+  },
+  {
+   "titel": "Rückmeldung eingearbeitet",
+   "soll": "",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-23",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Bibeltexte in allen 8 Sprachen",
+   "soll": "gemeinfreie Übersetzungen",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-08",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Store-Texte, Fotos, Datenschutz in 8 Sprachen",
+   "soll": "",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-13",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Freigabe und Einreichen",
+   "soll": "Messlatte + Ihr Ja",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-20",
+   "schaetzung": true,
+   "niels": "Ja zum Einreichen"
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "soll": "Endziel",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-27",
+   "schaetzung": true,
+   "niels": ""
+  }
+ ],
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Branchenführer YouVersion (gratis, über 1 Mrd. Installationen weltweit, Spitzenplatz Kategorie Bücher/Nachschlagewerke).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Store-Seite hier gesperrt; Beschreibung und Funktionen aus Suchauszügen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Hilfe-Seiten (Lesepläne, Markieren, Notizen, Tagesvers) über Suchauszüge ausgewertet.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Gelobt: gratis, viele Übersetzungen, Pläne. Beklagt: Werbung für Spenden, Konto-Zwang für Pläne, zu viel Gemeinschaft.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "5 Video-Links an den Video-Chat.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/auftraege.md",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Video-Auswertungen stehen noch aus (Ablage docs/leitbild/videos/BibelGlaube/).",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste mit Quellen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü Home·Bibel·Pläne·Entdecken·Mehr, Abläufe Schritt für Schritt.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Soll: Bibel (Luther 1912, BSB gemeinfrei), Lesepläne, Tagesvers, Markieren, Notizen, Gebete; kein Konto, alles auf dem iPhone.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/SOLL.md",
+   "stunden": 2,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "Varianten-Zeile beantragt (classic, segments, rows …, serif), Eintrag durch die Steuerung offen.",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Satz A je Bildschirm.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/entwuerfe/README.md",
+   "stunden": 3,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Satz B vom zweiten Modell.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/entwuerfe/README.md",
+   "stunden": 2,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Entwurfsseite veröffentlicht, Platz 1 „Papier & Tinte“.",
+   "link": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ",
+   "stunden": 2,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Bis zu Ihrer Wahl wird mit Platz 1 gebaut.",
+   "link": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ",
+   "stunden": 0.5
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Ordner Apps/BibelGlaube, project.yml, Rezept.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/project.yml",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Eigene Leiste Heute·Bibel·Pläne·Entdecken·Ich, Startseite Heute.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/Sources/Views/TodayView.swift",
+   "stunden": 3,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Lesen mit Vers-Leiste, Stellenwahl, Suche, Pläne mit Aufholen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/Sources/Views/ReaderView.swift",
+   "stunden": 5,
+   "stunden_ist": 4
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Pläne, Tag geschafft, Profil Ich mit Sammlung.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/Sources/Views/ProfileView.swift",
+   "stunden": 4,
+   "stunden_ist": 3
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bezahlseite (24,99 €/Jahr, 3,99 €/Monat, 7 Tage Test), Datenschutz- und Hilfeseite.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/APP.md",
+   "stunden": 2,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Sprachauswahl im Profil fertig (Wie das iPhone + 8 Sprachen, sofort wirksam); Texte FR/ES/IT fertig, PT/NL/PL in Arbeit; Bibeltext in FR–PL vorerst Englisch (BSB).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/Sources/L10n.swift",
+   "stunden": 4
+  },
+  {
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "nr": 21,
+   "stunden": 1.5
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings OK, Kern-Import und Quelltext-Wächter ohne echte Treffer.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/UEBERGABE.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 8
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 30,
+   "phase": "Bau",
+   "titel": "Gemeinfreie Bibeltexte für FR/ES/IT/PT/NL/PL beschaffen und Lizenz belegen (z. B. Louis Segond 1910, Reina-Valera 1909, Diodati, Almeida, Statenvertaling, Biblia Gdańska)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 31,
+   "phase": "Soll",
+   "titel": "2. Schritt: Webversion, Anmeldung mit Apple-ID, Abgleich über die eigene iCloud des Nutzers (YouVersion hat Web und Konto-Abgleich)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Bau",
+   "titel": "2. Schritt umsetzen: iCloud-Abgleich (CloudKit, privat), Webversion",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 16
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild YouVersion",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/LEITBILD.md",
+   "beschreibung": "Menü, Abläufe, Funktionsliste, Lizenzprüfung"
+  },
+  {
+   "titel": "Entwurfsseite",
+   "art": "Entwürfe",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ",
+   "beschreibung": "7 Bildschirme, je Platz 1–4"
+  },
+  {
+   "titel": "Erste Fassung (Quelltext)",
+   "art": "Download",
+   "version": "1.0 (1)",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/bibel-leitbild/Apps/BibelGlaube",
+   "beschreibung": "noch ohne Prüflauf"
+  },
+  {
+   "titel": "Datenschutz- und Hilfeseite",
+   "art": "Webseite",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/docs/bibelglaube/privacy.html",
+   "beschreibung": "Entwurf, Platzhalter für Name/Anschrift"
+  }
+ ],
+ "festlegungen": [
+  {
+   "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
+   "datum": "2026-12-14",
+   "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
+  },
+  {
+   "text": "Inhaber 13.12.: Bibel & Glaube rückt für Getrennte Eltern nach (Rang 12, günstiger Versuch).",
+   "datum": "2026-12-13",
+   "quelle": "docs/LEITBILD_VERFAHREN.md"
+  },
+  {
+   "text": "Nur gemeinfreie Bibeltexte (Luther 1912, Berean Standard Bible).",
+   "datum": "2026-12-14",
+   "quelle": "LIZENZ.md"
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Sprachauswahl (Wie das iPhone + 8 Sprachen) eingebaut; Übersetzungen FR/ES/IT fertig."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Erste Fassung gebaut, Datenschutz- und Hilfeseite."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Leitbild YouVersion, Soll, Entwurfsseite."
+  }
+ ],
+ "links": [
+  {
+   "titel": "Leitbild",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/LEITBILD.md"
+  },
+  {
+   "titel": "Soll",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/SOLL.md"
+  },
+  {
+   "titel": "Übergabe",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/UEBERGABE.md"
+  },
+  {
+   "titel": "Entwurfsseite",
+   "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
+  }
+ ],
+ "aktualisiert": "2026-12-14 14:00",
+ "von": "1 App-Programmierung › Bibel & Glaube (Konto 1)"
+}
