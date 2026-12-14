@@ -278,3 +278,10 @@ trig_01LWFfCjP5R6CT8au1WKnSQ1); die alten an diesen Chat gebundenen sind aus.
 - Rückweg: koordination/meldungen/an-steuerung.md (Neue-App, cznay1) bzw. docs/meldungen/an-steuerung.md (apotheken-gehirn). Die Steuerung liest beides bei jeder Nachricht des Inhabers, die Tagesrunde jeden Morgen.
 - Prüfbarkeit: Projekt-Chats dürfen und sollen bei Geld oder Daueraufgaben die eigenen Worte des Inhabers selbst nachlesen (list_events auf session_01MbRKuBkEy8VzVofEastSnz, kinds user). Bleibt Zweifel: FRAGE-Zeile, die Steuerung fragt ihn.
 - Je Projekt (Inhaber): grafisches Soll-Konzept (worauf festgelegt, Quellen: seine Sprachnachrichten, frühere Chats und Projekte, verwandte Apps; Zeitleiste; „was wird von Ihnen verlangt“) und Fragendurchgang (Auswahlknöpfe, immer eigene Antwort, jede Aufgabe mit Schritt-für-Schritt-Anleitung), nach jeder Änderung aktuell. In der Steuerung als Erstes: Zusammenfassung aller Projekte + ein gemeinsamer Fragendurchgang + Umschalter zwischen Projekten. Umsetzung: Chat „0 Projektsteuerung › Projektseiten“, Anleitung koordination/PROJEKTSEITEN.md.
+
+## Nachtrag 14.12.2026 ca. 01:20 Wien: Nachfolger startet die Steuerung selbst (Inhaber, bindend)
+
+Inhaber: „Ich möchte, dass du dich selbst steuerst und solche administrativen Dinge selbst machst.“ Wird ein Chat voll, startet er
+seinen Nachfolger selbst (create_session, gleiche Umgebung), schreibt vorher eine Übergabe-Datei und überträgt den Inhalt. Der Inhaber
+startet keine Chats von Hand. Nachfolger der Steuerung: „0 Projektsteuerung (Teil 2)“ session_01MbRKuC6Vsrue96xsRrZpYA (gestartet von
+session_01MbRKuBkEy8VzVofEastSnz, Zweig claude/intelligent-hypatia-fza0q9 mit den nötigen Dauerfreigaben in .claude/settings.json).
