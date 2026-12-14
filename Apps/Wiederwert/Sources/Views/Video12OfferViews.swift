@@ -138,7 +138,7 @@ struct OfferListSection: View {
                         }
                     }
                     Button {
-                        publishing = chosen
+                        publishing = Video12Offer.publishOrder(chosen)
                     } label: {
                         Text(T("ww277.offer.publish", chosen.count))
                             .multilineTextAlignment(.center)
@@ -390,11 +390,7 @@ struct OfferPublishSheet: View {
         let route = Video12Offer.route(cell.boerse, ebay: ebay)
         List {
             Section {
-                Text(T("ww277.publish.progress", position + 1, queue.count))
-                    .foregroundStyle(Color.quietText)
-                Text(verbatim: boerse.name + " · " + Selling.safeTitle(of: item))
-                    .fontWeight(.semibold)
-                    .fixedSize(horizontal: false, vertical: true)
+                stageHeader(boerse: boerse)
             }
             Section {
                 ForEach(steps) { step in
@@ -452,6 +448,65 @@ struct OfferPublishSheet: View {
                 .accessibilityIdentifier("publishNext")
             }
         }
+    }
+
+    /// Kopf der geführten Reihe: „Börse 1 von 2“, Streifen je Börse, groß der Name der Börse, darunter ihre Inserate
+    /// mit Häkchen (übergeben), Pfeil (jetzt dran) oder leer (kommt noch). Die Zeilen sind nur Anzeige.
+    @ViewBuilder
+    private func stageHeader(boerse: Boerse) -> some View {
+        let stage = Video12Offer.publishStage(queue, position: position)
+        let style = SurfaceStyle.current
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("ww277.publish.stage", stage.index + 1, stage.boersen.count))
+                .font(.footnote.weight(.semibold)).foregroundStyle(Color.quietText)
+            HStack(spacing: 6) {
+                ForEach(Array(stage.boersen.enumerated()), id: \.offset) { index, _ in
+                    RoundedRectangle(cornerRadius: 2, style: .continuous)
+                        .fill(index <= stage.index ? style.accentText.color : Color.clear)
+                        .overlay(RoundedRectangle(cornerRadius: 2, style: .continuous)
+                            .strokeBorder(style.lineColor.color, lineWidth: max(style.lineWidth, 1)))
+                        .frame(height: 8)
+                }
+            }
+            Text(verbatim: boerse.name)
+                .font(WWFont.head(30, relativeTo: .title))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("ww277.publish.stage.a11y", stage.index + 1, stage.boersen.count, boerse.name))
+        .accessibilityAddTraits(.isHeader)
+        ForEach(stage.cells, id: \.self) { cell in
+            let state = rowState(cell)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Image(systemName: state == .done ? "checkmark.square.fill" : (state == .now ? "arrow.right.square" : "square"))
+                    .foregroundStyle(state == .later ? Color.quietText : style.accentText.color)
+                    .accessibilityHidden(true)
+                Text(verbatim: items.first { $0.id == cell.itemID }.map { Selling.safeTitle(of: $0) } ?? "")
+                    .fontWeight(state == .now ? .semibold : .regular)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(T(state.key))
+        }
+    }
+
+    private enum RowState {
+        case done, now, later
+        var key: String {
+            switch self {
+            case .done: return "ww277.publish.row.done"
+            case .now: return "ww277.publish.row.now"
+            case .later: return "ww277.publish.row.later"
+            }
+        }
+    }
+
+    /// Übergeben oder online = Häkchen; die aktuelle Seite = jetzt dran; sonst kommt noch.
+    private func rowState(_ cell: BoardCell) -> RowState {
+        if queue.indices.contains(position), queue[position] == cell { return .now }
+        let status = items.first { $0.id == cell.itemID }?.listing(on: cell.boerse)?.status
+        return Video12Offer.isOpen(status) ? .later : .done
     }
 
     private func openedText(_ opening: PlatformOpening, boerse: Boerse) -> String {

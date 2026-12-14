@@ -1557,3 +1557,8 @@
 "ww277.offer.check.open" = "Do uzupełnienia (%d)";
 "ww277.offer.check.ready" = "Gotowe (%d)";
 "ww277.offer.check.a11y" = "Ogłoszenia: %1$d, gotowe: %2$d";
+"ww277.publish.stage" = "Platforma %1$d z %2$d";
+"ww277.publish.stage.a11y" = "Platforma %1$d z %2$d: %3$@";
+"ww277.publish.row.done" = "przekazane";
+"ww277.publish.row.now" = "teraz";
+"ww277.publish.row.later" = "później";

@@ -1557,3 +1557,8 @@
 "ww277.offer.check.open" = "Falta completar (%d)";
 "ww277.offer.check.ready" = "Listos (%d)";
 "ww277.offer.check.a11y" = "Anuncios: %1$d, listos: %2$d";
+"ww277.publish.stage" = "Marketplace %1$d de %2$d";
+"ww277.publish.stage.a11y" = "Marketplace %1$d de %2$d: %3$@";
+"ww277.publish.row.done" = "entregado";
+"ww277.publish.row.now" = "ahora";
+"ww277.publish.row.later" = "pendiente";

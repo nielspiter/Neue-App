@@ -1557,3 +1557,8 @@
 "ww277.offer.check.open" = "Nog aanvullen (%d)";
 "ww277.offer.check.ready" = "Klaar (%d)";
 "ww277.offer.check.a11y" = "Advertenties: %1$d, klaar: %2$d";
+"ww277.publish.stage" = "Platform %1$d van %2$d";
+"ww277.publish.stage.a11y" = "Platform %1$d van %2$d: %3$@";
+"ww277.publish.row.done" = "overgedragen";
+"ww277.publish.row.now" = "nu aan de beurt";
+"ww277.publish.row.later" = "komt nog";

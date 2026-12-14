@@ -36,4 +36,26 @@ final class WWOfferChecklistTests: XCTestCase {
             XCTAssertTrue(Video12Offer.keys.contains(key), key)
         }
     }
+
+    func testVeroeffentlichenNachBoerseGruppiert() {
+        let cells = Video12Offer.matrix(items: [a, b], boersen: [.kleinanzeigen, .ebay])
+        let order = Video12Offer.publishOrder(cells)
+        XCTAssertEqual(order.map(\.boerse), [.kleinanzeigen, .kleinanzeigen, .ebay, .ebay])
+        XCTAssertEqual(order.map(\.itemID), [a, b, a, b])
+        XCTAssertEqual(Set(order), Set(cells))
+    }
+
+    func testStufeDerGefuehrtenReihe() {
+        let order = Video12Offer.publishOrder(Video12Offer.matrix(items: [a, b], boersen: [.kleinanzeigen, .ebay]))
+        let first = Video12Offer.publishStage(order, position: 1)
+        XCTAssertEqual(first.boersen, [.kleinanzeigen, .ebay])
+        XCTAssertEqual(first.index, 0)
+        XCTAssertEqual(first.cells.count, 2)
+        let second = Video12Offer.publishStage(order, position: 2)
+        XCTAssertEqual(second.index, 1)
+        XCTAssertTrue(second.cells.allSatisfy { $0.boerse == .ebay })
+        let done = Video12Offer.publishStage(order, position: 4)
+        XCTAssertEqual(done.index, 2)
+        XCTAssertTrue(done.cells.isEmpty)
+    }
 }

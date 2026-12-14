@@ -1557,3 +1557,8 @@
 "ww277.offer.check.open" = "Fehlt noch (%d)";
 "ww277.offer.check.ready" = "Fertig (%d)";
 "ww277.offer.check.a11y" = "Inserate: %1$d, davon fertig: %2$d";
+"ww277.publish.stage" = "Börse %1$d von %2$d";
+"ww277.publish.stage.a11y" = "Börse %1$d von %2$d: %3$@";
+"ww277.publish.row.done" = "übergeben";
+"ww277.publish.row.now" = "jetzt dran";
+"ww277.publish.row.later" = "kommt noch";

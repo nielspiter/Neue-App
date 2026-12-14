@@ -234,6 +234,21 @@ enum Video12Offer {
         (cells.filter(needsWork), cells.filter { !needsWork($0) })
     }
 
+    /// Veröffentlichen als geführte Reihe (Design Platz 1 „Eine Börse nach der anderen“): die Inserate nach Börse
+    /// gruppiert (Reihenfolge wie `Boerse.all`), innerhalb einer Börse in der gegebenen Reihenfolge der Teile.
+    static func publishOrder(_ cells: [BoardCell]) -> [BoardCell] {
+        BoerseSetup.ordered(cells.map(\.boerse)).flatMap { id in cells.filter { $0.boerse == id } }
+    }
+
+    /// Wo steht die Reihe? Börsen der Reihe (in Reihenfolge), Nummer der aktuellen Börse (ab 0) und ihre Inserate.
+    static func publishStage(_ queue: [BoardCell], position: Int) -> (boersen: [Boerse.ID], index: Int, cells: [BoardCell]) {
+        var boersen: [Boerse.ID] = []
+        for cell in queue where !boersen.contains(cell.boerse) { boersen.append(cell.boerse) }
+        guard queue.indices.contains(position) else { return (boersen, boersen.count, []) }
+        let current = queue[position].boerse
+        return (boersen, boersen.firstIndex(of: current) ?? 0, queue.filter { $0.boerse == current })
+    }
+
     /// „2 Teile × 2 Börsen“: verschiedene Teile und verschiedene Börsen der Inserate.
     static func scope(_ cells: [BoardCell]) -> (items: Int, boersen: Int) {
         (Set(cells.map(\.itemID)).count, Set(cells.map(\.boerse)).count)
@@ -298,6 +313,7 @@ enum Video12Offer {
         "ww277.publish.progress", "ww277.publish.handOver", "ww277.publish.handOver.note", "ww277.publish.opened.app",
         "ww277.publish.opened.web", "ww277.publish.opened.failed", "ww277.publish.ebay", "ww277.publish.next",
         "ww277.publish.finish", "ww277.publish.done", "ww277.offer.check.count", "ww277.offer.check.scope",
-        "ww277.offer.check.open", "ww277.offer.check.ready", "ww277.offer.check.a11y",
+        "ww277.offer.check.open", "ww277.offer.check.ready", "ww277.offer.check.a11y", "ww277.publish.stage",
+        "ww277.publish.stage.a11y", "ww277.publish.row.done", "ww277.publish.row.now", "ww277.publish.row.later",
     ]
 }
