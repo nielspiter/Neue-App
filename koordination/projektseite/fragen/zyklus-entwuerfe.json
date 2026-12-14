@@ -559,10 +559,10 @@
   }
  ],
  "optionen": [
-  "Empfehlung übernehmen (Taschenkalender, jeweils Variante 2)",
+  "Abgestimmt: Taschenkalender; Heute 2, Eintragen 2, Kalender 2, Verlauf 4, Ich 3",
   "Anderen Stil/andere Variante (bitte im Kommentar nennen)"
  ],
- "empfehlung": "Empfehlung übernehmen (Taschenkalender, jeweils Variante 2)",
+ "empfehlung": "Abgestimmt: Taschenkalender; Heute 2, Eintragen 2, Kalender 2, Verlauf 4, Ich 3",
  "bewertung": {
   "quelle": "Apps/Zyklus/entwuerfe/bewertung.md",
   "platz1": {
@@ -582,7 +582,7 @@
    "Vorausschau in Worten mit Stempel „Zyklustag 24“"
   ]
  },
- "einigung": "ausstehend (Astra Runde 1)",
+ "einigung": "Einigung Claude + Astra (Runde 2): Heute-2, Eintragen-2, Kalender-2, Verlauf-4, Ich-3, Stil Taschenkalender – vorab freigegeben",
  "prio": "niedrig",
  "status": "erledigt",
  "quelle": "Apps/Zyklus/entwuerfe/v2 (claude/zyklus-leitbild)",

@@ -3,7 +3,7 @@
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
  "fortschritt": 60,
- "naechstes": "Astra-Abstimmung (Design, Name, Symbol) einarbeiten; TestFlight, sobald App-Eintrag da ist.",
+ "naechstes": "Einbau der Astra-Verbesserungen, dann Prüflauf; Name/Symbol mit Astra abstimmen.",
  "niels_muss": "Für die Testversion: in App Store Connect einen App-Eintrag für com.nielspiter.zyklus anlegen und den Workflow „Apple einrichten“ einmal starten (oder freigeben).",
  "leitbild": "Flo",
  "leitbild_info": {
@@ -286,10 +286,11 @@
    "nr": 18,
    "phase": "Entwürfe",
    "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis vorab freigegeben",
-   "status": "laeuft",
+   "status": "erledigt",
    "stunden": 2,
-   "datum": "",
-   "ergebnis": "Runde 1 angemeldet (frage-design-zyklus-1) + Astra entwirft selbst (frage-design-zyklus-entwurf-1)"
+   "datum": "2026-12-14",
+   "ergebnis": "Einigung nach Runde 2: Heute-2, Eintragen-2, Kalender-2, Verlauf-4, Ich-3, Stil Taschenkalender; Graustufen „klar andere App“ (Apps/Zyklus/entwuerfe/abstimmung.md)",
+   "stunden_ist": 0.5
   },
   {
    "nr": 19,
@@ -587,6 +588,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Design mit Astra abgestimmt (Einigung 2–2–2–4–3); Einbau der Verbesserungen läuft."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Prüflauf grün: Bau + 13 Tests (neuer Stil). TestFlight wartet auf App-Eintrag bei Apple."
   },
   {
@@ -622,6 +627,6 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14 17:55 Wien",
+ "aktualisiert": "2026-12-14 22:25 Wien",
  "von": "1 App-Programmierung › Zyklus & Baby (Konto 2)"
 }
