@@ -110,3 +110,4 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | eltern | Nutzen ohne gemeinsame Ansicht beider Eltern (kein Server/iCloud, Inhaber 13.12.) ungeprüft | Markt | Probe mit Testeltern; Export/Datei-Übernahme als Ausgleich | Chat / Inhaber | offen |
 | eltern | Ferien je Bundesland/Kanton: Quelle und jährliche Pflege | Qualität/Lizenz | KMK-Daten (amtlich), Aktualisierung je App-Fassung | Chat | offen |
 | eltern | Apple 4.3: Co-Parenting-Kategorie mit vielen Apps | Apple | eigener Nutzen SOLL.md 3 (nur Gerät, DE-Modelle, Anteil, Foto→Termin), Prüfnotiz | Chat | offen |
+- 2026-12-14 · Wohnidee (Einrichten mit KI) · Name: neuer internationaler Name (Favorit Tracea) nur per Websuche geprüft; vor Veröffentlichung amtlich prüfen (DPMA/EUIPO/USPTO, App Store) · Apps/Wohnidee/marke/namen.md
