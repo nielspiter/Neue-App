@@ -1,7 +1,20 @@
 # Übergabe Hausaufgaben-Hilfe (Rotstift) · Projekt-id „hausaufgaben“
 
-Stand 2026-12-14 (Konto 1, erste Runde). Zweig `claude/hausaufgaben-leitbild` (von hebc7k, settings.json übernommen).
-- Erledigt: Branchenführer bestimmt = **Gauth** (ByteDance, US 4,8 / ca. 1,4 Mio.), Nebenleitbilder Brainly, Answer.AI, Nachbar GradeUp → `LEITBILD.md` (erste Fassung).
-- Video-Auftrag Gauth in `docs/leitbild/videos/auftraege.md` (cznay1).
-- Nächster Schritt: Videos/Hilfe-Seiten einarbeiten, `SOLL.md` mit Leitbild-Abgleich und „Kein KI-Look“, dann Entwürfe (≥ 5 Grundstile + Gauth-Nachzeichnung + Astra).
-- Hürde: Recht (Kinderarbeiten an KI-Dienst, Jugendschutz) → koordination/HUERDEN.md; Bau läuft mit Annahmen weiter.
+Stand 2026-12-14 ca. 18:20 Wien (Konto 2, Runde 1; Konto 1 hatte die erste Runde). Zweig `claude/hausaufgaben-leitbild` (von hebc7k, settings.json übernommen).
+- Erledigt: Branchenführer **Gauth** → `LEITBILD.md`; direkte Nachbarn RedMarker, SnapGrade, Click&Correct ergänzt.
+- Erledigt: `SOLL.md` Abschnitte „Marke und Gestaltung“ und „Kein KI-Look“.
+- Name: „Rotstift“ fällt durch (deutsch). Claude-Vorschläge `marke/namen-claude.md` (Platz 1 Margino), 3 Symbole `marke/symbole/`.
+  Astra-Auftrag `name-hausaufgaben` in docs/qualitaet/gegenlesen/anfrage.txt (cznay1) – Ergebnis abholen: docs/qualitaet/gegenlesen/frage-name-hausaufgaben-1.md.
+- Nächste Schritte: (1) Astra-Namen abholen, blind gemeinsam bewerten, Name festlegen; (2) Recherche-Mindestumfang (≥ 15 Videos, ≥ 40 Bewertungen, Hilfeartikel);
+  (3) Grundstile ≥ 5 aus der Markenidee + Gauth-Nachzeichnung + Varianten je Bildschirm, Astra-Entwurfsauftrag; (4) Platz 1 einbauen, 8 Sprachen prüfen, Testversion.
+- Hürden (koordination/HUERDEN.md): Recht Jugendschutz/Schulrecht/Kinderfotos an KI-Dienst; Marke und Name.
+
+## Meilensteine (Schätzung)
+| Meilenstein | Datum |
+|---|---|
+| Name + Symbol festgelegt (Claude + Astra) | 2026-12-15 |
+| Recherche-Mindestumfang erfüllt | 2026-12-16 |
+| Entwürfe + Abstimmung, Platz 1 gewählt | 2026-12-17 |
+| Platz 1 eingebaut, 8 Sprachen, Testversion (TestFlight) | 2026-12-20 |
+| Hürden geklärt (Recht, Marke) | 2027-01-10 |
+| Veröffentlichung im App Store (nach Ja des Inhabers) | 2027-01-20 |

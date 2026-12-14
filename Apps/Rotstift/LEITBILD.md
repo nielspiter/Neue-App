@@ -20,6 +20,13 @@ für Eltern statt Lösungen für Schüler zu liefern (`docs/branche/funktionen/R
 (Annahme nach Tests, noch mit Video bestätigen). Abgleich zwischen Geräten über das Gauth-Konto, nicht über iCloud.
 → Soll 2. Schritt: Webversion + „Mit Apple anmelden“ + Abgleich über iCloud des Nutzers (nur eigene Daten, keine Kinder-Namen).
 
+### Direkte Nachbarn „prüfen statt lösen“ (neu gefunden 14.12., Konto 2)
+| App | Was | Bedeutung für uns |
+|---|---|---|
+| RedMarker (Gary Smith, id6759429900) | Mathe-Arbeitsblätter 4–10 Jahre abfotografieren: grüner Haken bei richtiger Seite, rote Markierung an Fehlern; Smart Scan für mehrseitige Hefte; Einmalkäufe 5,29/15,99 $ | gleiche Grundidee, aber nur Mathe, nur Englisch, kaum Bewertungen; Name „Red Marker“ ≈ „Rotstift“ → weiterer Grund für neuen Namen |
+| SnapGrade (id6751105395) | Eltern fotografieren Hausaufgabe, App bewertet in Sekunden | Nachbar, prüfen |
+| Click&Correct (FR, id1580912033) | Korrektur durch Menschen (Foto/Video) | zeigt Bedarf in FR |
+
 ## 2. Aufbau des Leitbilds (aus Store-Seite und Tests, Videos folgen)
 
 - **Start = Kamera.** Die App öffnet direkt auf dem Sucher, Aufgabe wird automatisch erkannt und zugeschnitten (Store-Text).
@@ -49,6 +56,7 @@ für Eltern statt Lösungen für Schüler zu liefern (`docs/branche/funktionen/R
 4. Soll (`SOLL.md`) um Leitbild-Abgleich und „Kein KI-Look“ ergänzen, dann Entwürfe (≥ 5 Grundstile, Astra).
 
 ## Quellen (abgerufen 14.12.2026)
+- RedMarker https://apps.apple.com/app/id6759429900 · SnapGrade https://apps.apple.com/ca/app/snapgrade/id6751105395 · Click&Correct https://apps.apple.com/us/app/-/id1580912033
 - App Store US/DE Gauth: https://apps.apple.com/us/app/id1542571008 · https://apps.apple.com/DE/app/id1542571008
 - Tests: https://plisio.net/de/ai/gauth-ai · https://pasqualepillitteri.it/de/news/1284/gauth-ai-test-bytedance-hausaufgaben-app · https://flowith.io/blog/gauth-plus-vs-free-study-sessions
 - Eigener Funktionsvergleich: `docs/branche/funktionen/Rotstift.md` (28.11.2026)

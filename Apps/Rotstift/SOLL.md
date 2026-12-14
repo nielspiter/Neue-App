@@ -179,6 +179,29 @@ Schüler lösen (Brainly), Note trotz unsicherer Handschrift, Konto-Pflicht.
 **Eigenes obendrauf:** Lese-Kontrolle vor der Note, keine Note bei Aufsätzen und geschätzten Punkten, Erklärung „für mich /
 fürs Kind“, Erinnerung zum Wiederholen.
 
+## Marke und Gestaltung (SOLL.md cznay1, Nachträge 19:40/19:50; Stand 2026-12-14 Konto 2)
+
+1. **Internationaler Name:** „Rotstift“ ist deutsch → fällt durch, bleibt nur Arbeitsname (Ordner, Bundle-ID bis zur Umbenennung).
+   Claude-Vorschläge in `marke/namen-claude.md` (Platz 1 **Margino**, 2 Corrigo, 3 Okeo); Astra schlägt unabhängig vor
+   (Auftrag `docs/qualitaet/gegenlesen/eingabe/name-hausaufgaben-auftrag.md` auf cznay1). Danach blinde gemeinsame Bewertung, bis zu 3 Runden, Ergebnis ohne Rückfrage.
+   Annahme bis dahin: Margino. Marken-/Domainprüfung (DPMA, EUIPO, USPTO, .app/.com) = Hürde vor Veröffentlichung.
+2. **Mehrsprachig von Anfang an:** DE, EN, FR, ES, IT, PT, NL, PL; Profil → Sprache (sofort wirksam); App-Store-Texte und Bildschirmfotos je Sprache.
+   Untertitel je Sprache übersetzt, Name gleich.
+3. **Reihenfolge:** Name → Markenidee („die zweite Meinung am Heftrand“) → Symbol (`marke/symbole/`) → Grundstile aus derselben Bildwelt
+   (Heftrand, Korrekturzeichen, Tinte rot/blau, Papierlinien) → Bildschirm-Varianten. Zusatzkriterium jeder Stufe: passt zu Name und Markenidee.
+
+## Kein KI-Look (SOLL.md cznay1, Nachtrag 18:15 B)
+
+- Verboten (höchstens eins, begründet): runde Karten mit weichem Schatten, 2×2-Kacheln mit Zahl + grauem Untertitel, Symbol im farbigen Kreis vor jeder Zeile,
+  „Guten Morgen“-Kopf, Fortschrittsring als Hauptelement, Verläufe/Glas, Emoji, Funkel-/KI-Symbole, nur Systemschrift, überall Titel + grauer Untertitel,
+  gleiche Abstände überall, zentrierte Leer-Zustände mit Symbol + Satz + Knopf, Creme mit Grün/Rost, alle Seiten nach einer Schablone.
+- Pflicht für diese App: Heftseite als Raster (Randlinie links, Aufgaben in Zeilen wie im Heft) mit bewusster Ungleichheit – das Ergebnis der Arbeit
+  (Punkte/Note als Lehrer-Stempel) groß, Nebensachen klein; drei Schriftstufen (Serifen-Überschrift, Lesetext, Randnotiz in Handschrift-Anmutung);
+  eigene Korrekturzeichen statt Standard-Symbolen (Haken, halber Haken, Kreuz, Wellenlinie); Lernstand als „Fehler-Strichliste“ am Rand statt Ring/Balken;
+  echte Beispielaufgaben (Bruchrechnen 5. Klasse, Diktat 3. Klasse); Tonfall eines ruhigen Nachhilfelehrers; Bewegung nur beim Setzen der Korrekturzeichen.
+- Prüfung: Claude-Unter-Agent ohne Vorwissen und Astra blind „KI-Standard oder Agentur?“ und „ähnelt einer anderen App?“ – nur „Agentur“/„nein“ besteht.
+- Abstand zum Marktführer (Gauth, Start = Kamera mit Löser-Ergebnis): Platz 1 je Bildschirm ≥ 4 von 6 sichtbaren und ≥ 3 von 6 Aufbau-Punkten anders.
+
 ## 0. Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
 Alle Punktzahlen unten sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei. Code-Stand dieser Fassung:
