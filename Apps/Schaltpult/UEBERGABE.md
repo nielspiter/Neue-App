@@ -51,6 +51,11 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   – Ergebnis prüfen: `gh api repos/nielspiter/neue-app/actions/runs/49399181602/jobs`. Bei Rot: Log des Jobs „App bauen (Schaltpult)“
   (`gh api repos/nielspiter/neue-app/actions/jobs/<id>/logs | grep -B2 -A6 "error:"`) lesen, beheben, neu pushen (ohne [skip ci]).
 
+## Wecker und Nachfolge
+- Teil 4 = session_017o49zDRMdcDwNPkKmrqjvU, Wecker **trig_01REMVQ4pCTbCCdrZ29L8GC3** („Wecker › TV-Fernbedienung (Teil 4) (stündlich)“, Minute 2).
+  Alter Wecker trig_01TkvrAYEBjBdjKdM4kh8rWT (Teil 3) ist abgeschaltet. Ein Wecker lässt sich nicht auf eine andere Sitzung umbiegen:
+  für Teil 5 neuen Wecker mit persistent_session_id des Nachfolgers anlegen und den eigenen abschalten.
+
 ## Nächste Schritte Teil 4 (bzw. weiter Teil 3)
 1. Prüflauf 49399181602 auswerten (AndroidTV.swift ist neu und ungetestet kompiliert – mögliche Stellen: sec_protocol-Aufrufe, withTimeout-Closures).
 2. Astra-Ergebnisse `frage-logo-schaltpult-1.md` und `frage-design-schaltpult-entwurf-1.md` (danach drei Wechsel aus bewertung.md Abschnitt 3 entscheiden und bauen; Befund „Gelb nur für die Hauptaktion“ umsetzen) (cznay1 docs/qualitaet/gegenlesen/) einarbeiten; Logo Platz 1
