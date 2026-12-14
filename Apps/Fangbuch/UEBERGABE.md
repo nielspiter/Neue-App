@@ -1,6 +1,6 @@
 # Übergabe Fangbuch (Bau-Chat) · Stand 14.12.2026
 
-Zuständig seit 14.12.2026: **Konto 2** (Chat „1 App-Programmierung › Fangbuch (Konto 2)“), übernommen von Konto 1
+Zuständig seit 14.12.2026 ca. 14:00 Wien: **Konto 1** (Startauftrag der Steuerung); davor Konto 2 (Chat „1 App-Programmierung › Fangbuch (Konto 2)“), übernommen von Konto 1
 (Anweisung des Inhabers 14.12. 01:50, `koordination/SOLL.md` auf cznay1). Konto 1 hatte kein „ÜBERGEBEN“ gemeldet.
 
 Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-thread-cznay1`). Arbeitszweig `claude/fangbuch-leitbild`,
@@ -35,8 +35,17 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
 - Projektseite (`koordination/PROJEKTSEITEN.md`): Konto 2 kann die Datenablage von Konto 1 nicht lesen („no such artifact or no
   access“). Antworten des Inhabers zum Fangbuch daher nur über die Meldungsdatei bzw. die Steuerung von Konto 1.
 
+- 14.12. (Konto 1, Chat „1 App-Programmierung › Fangbuch“, Startauftrag koordination/start/fangbuch.md):
+  - Sprachauswahl im Profil („Wie das iPhone“ + DE, EN, FR, ES, IT, PT, NL, PL), sofort wirksam (`Sources/L10n.swift`, Typ
+    `FangLanguage` – der Kern hat selbst ein `AppLanguage`, gleicher Name gibt Kompilierfehler). Texte in allen 8 Sprachen.
+  - `scripts/aktive_apps.txt` auf diesem Zweig um Fangbuch ergänzt, sonst baut die CI die App nicht.
+  - Prüflauf grün (4. Lauf): https://github.com/nielspiter/Neue-App/actions/runs/49302502616 (Fehler davor: Namensgleichheit,
+    ein Test erwartete Zander in Bayern am 1.3. offen – Tabelle sagt 15.2.–30.4. geschont, Test korrigiert).
+  - TestFlight-Upload gestartet: https://github.com/nielspiter/Neue-App/actions/runs/49306274429
+  - Neue Entwurfsseite (Grunddesign wählen + 5 Varianten je Bildschirm, Auftrag 15:00) in Arbeit: `entwuerfe/auswahl.html`.
+
 ## Offen (nächste Schritte, in dieser Reihenfolge)
-1. Wahl des Inhabers je Bildschirm abwarten (Auswahlseite oben); bei anderer Wahl danach richten.
-2. Ein Prüflauf für die Testversion (Ja des Inhabers/der Steuerung nötig, Regel 10.12.), Bildschirmfotos prüfen (Kennungen
-   unverändert: `-startTab today|waters|bite|log|records|profile`), Kompilierfehler beheben, Testversion.
-3. Leitbild-Lücken am echten iPhone schließen (Menünamen, deutsche Preise).
+1. TestFlight-Ergebnis prüfen; neue Entwurfsseite fertig, Empfehlung (Grunddesign = eigenes Theme statt Oliv) bauen, Prüflauf.
+2. Wahl des Inhabers auf der Entwurfsseite einarbeiten, sobald sie kommt (bis dahin Empfehlung).
+3. Store-Texte, Bildschirmfotos, Datenschutz in 8 Sprachen; Leitbild-Lücken am echten iPhone schließen (Menünamen, deutsche Preise).
+4. Freigabe nach Messlatte, Einreichen nur mit Ja des Inhabers.
