@@ -180,3 +180,10 @@
 "ticket.until" = "entro il %@";
 "pickup.full.hint" = "Tocca per mostrare il codice a schermo intero.";
 "action.close" = "Chiudi";
+"returns.sum.toSend" = "ancora da rispedire";
+"returns.sum.refund" = "rimborso in attesa";
+"returns.next.send" = "Rispedire entro il %@";
+"returns.next.sendLate" = "Scadenza superata (%@) – chiedi al negozio";
+"returns.next.refund" = "Controlla il rimborso entro il %@";
+"returns.next.refundLate" = "Rimborso in ritardo – chiedi al negozio";
+"returns.next.setDeadline" = "Aggiungi scadenza del reso";

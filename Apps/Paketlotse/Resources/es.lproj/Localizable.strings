@@ -180,3 +180,10 @@
 "ticket.until" = "hasta el %@";
 "pickup.full.hint" = "Toca para ver el código a pantalla completa.";
 "action.close" = "Cerrar";
+"returns.sum.toSend" = "por devolver";
+"returns.sum.refund" = "reembolso pendiente";
+"returns.next.send" = "Devolver antes del %@";
+"returns.next.sendLate" = "Plazo vencido (%@) – pregunta a la tienda";
+"returns.next.refund" = "Comprobar el reembolso antes del %@";
+"returns.next.refundLate" = "Reembolso atrasado – pregunta a la tienda";
+"returns.next.setDeadline" = "Añadir plazo de devolución";

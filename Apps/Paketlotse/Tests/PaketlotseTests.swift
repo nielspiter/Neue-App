@@ -56,6 +56,18 @@ final class LedgerTests: XCTestCase {
         XCTAssertEqual(c.phase, .done)
     }
 
+    func testTwoSumsAndNextStep() {
+        let a = ReturnCase(title: "Kleid", amount: 49.95, returnBy: Calendar.current.date(byAdding: .day, value: 5, to: .now))
+        let b = ReturnCase(title: "Stiefel", amount: 34.95)
+        b.sentAt = .now
+        b.refundBy = Calendar.current.date(byAdding: .day, value: -1, to: .now)
+        XCTAssertEqual(Ledger.toSendSum([a, b]), 49.95, accuracy: 0.001)
+        XCTAssertEqual(Ledger.refundPendingSum([a, b]), 34.95, accuracy: 0.001)
+        if case .sendBy(_) = Ledger.nextStep(a) {} else { XCTFail("sendBy erwartet") }
+        XCTAssertEqual(Ledger.nextStep(b), .refundLate)
+        XCTAssertEqual(Ledger.nextStep(ReturnCase(title: "x")), .setDeadline)
+    }
+
     func testDefaultRefundIsFourteenDays() {
         let cal = Calendar(identifier: .gregorian)
         let sent = cal.date(from: DateComponents(year: 2026, month: 12, day: 1, hour: 15))!

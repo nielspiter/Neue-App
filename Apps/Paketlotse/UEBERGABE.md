@@ -61,7 +61,7 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
    Nächster Prüflauf genauso: Baum von claude/paket-leitbild per `git commit-tree` auf paket-lauf, dort `scripts/aktive_apps.txt` = nur Paketlotse, ohne [skip ci].
 
 ## Konto 1, 14.12. 20:25 Wien (ein Schritt)
-- Bau-Liste Punkt 4 (Abholen) umgesetzt: `PickupFullscreen` in `Sources/Views/PickupView.swift`, Datum im `PickupTicket` (`Brand.swift`), 3 neue Texte in 8 Sprachen. **Noch nicht gebaut** – beim nächsten Prüflauf mitprüfen. Offene Punkte der Bau-Liste: 1–3, 5–9.
+- Bau-Liste Punkt 4 (Abholen) umgesetzt: `PickupFullscreen` in `Sources/Views/PickupView.swift`, Datum im `PickupTicket` (`Brand.swift`), 3 neue Texte in 8 Sprachen. **Noch nicht gebaut** – beim nächsten Prüflauf mitprüfen. Punkt 5 (Retouren: zwei Summen, nächste Handlung, Lineal raus; `Ledger.nextStep`) 21:25 umgesetzt, offen daraus: „angekommen“, Teilerstattung. Offene Punkte: 1–3, 6–9. Beides noch nicht gebaut.
 
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
 | Meilenstein | Datum |
