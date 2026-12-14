@@ -186,7 +186,7 @@
 "today.inPlan" = "Vandaag in het plan · dag %1$d van %2$d";
 "today.nextInPlan" = "Hierna · dag %1$d van %2$d";
 "reader.chapter" = "Hoofdstuk %d";
-"plans.due" = "Vandaag te lezen";
+"plans.due" = "Vandaag lezen";
 "plans.doneToday" = "Vandaag al gelezen";
 "plans.dayShort" = "Dag %1$d/%2$d";
 "plans.open" = "%1$@ · %2$d dagen open";
@@ -199,6 +199,10 @@
 "plans.len.month" = "1 maand";
 "plans.len.long" = "Langer";
 "done.stamp" = "Gelezen";
+"done.read" = "Dag %1$d van %2$d gelezen";
+"done.keep" = "Iets wat je wilt bewaren? (optioneel)";
+"done.keepHint" = "Een zin voor jezelf – blijft op deze iPhone";
+"done.saveClose" = "Notitie bewaren en sluiten";
 "done.reminderOn" = "Inschakelen";
 "me.searchAll" = "Notities en markeringen doorzoeken";
 "me.byBook" = "Per boek";

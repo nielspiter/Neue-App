@@ -199,6 +199,10 @@
 "plans.len.month" = "1 mese";
 "plans.len.long" = "Più lungo";
 "done.stamp" = "Letto";
+"done.read" = "Giorno %1$d di %2$d letto";
+"done.keep" = "Qualcosa da custodire? (facoltativo)";
+"done.keepHint" = "Una frase per te – resta su questo iPhone";
+"done.saveClose" = "Salva nota e chiudi";
 "done.reminderOn" = "Attiva";
 "me.searchAll" = "Cerca in note ed evidenziazioni";
 "me.byBook" = "Per libro";

@@ -186,7 +186,7 @@
 "today.inPlan" = "Dziś w planie · dzień %1$d z %2$d";
 "today.nextInPlan" = "Następnie · dzień %1$d z %2$d";
 "reader.chapter" = "Rozdział %d";
-"plans.due" = "Na dziś";
+"plans.due" = "Do przeczytania dziś";
 "plans.doneToday" = "Dziś już przeczytane";
 "plans.dayShort" = "Dzień %1$d/%2$d";
 "plans.open" = "%1$@ · zaległe dni: %2$d";
@@ -199,6 +199,10 @@
 "plans.len.month" = "1 miesiąc";
 "plans.len.long" = "Dłuższe";
 "done.stamp" = "Przeczytane";
+"done.read" = "Dzień %1$d z %2$d przeczytany";
+"done.keep" = "Coś, co chcesz zachować? (opcjonalnie)";
+"done.keepHint" = "Jedno zdanie dla siebie – zostaje na tym iPhonie";
+"done.saveClose" = "Zapisz notatkę i zamknij";
 "done.reminderOn" = "Włącz";
 "me.searchAll" = "Szukaj w notatkach i zaznaczeniach";
 "me.byBook" = "Według księgi";

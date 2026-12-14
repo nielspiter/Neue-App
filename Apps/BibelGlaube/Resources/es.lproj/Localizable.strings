@@ -186,7 +186,7 @@
 "today.inPlan" = "Hoy en el plan · día %1$d de %2$d";
 "today.nextInPlan" = "A continuación · día %1$d de %2$d";
 "reader.chapter" = "Capítulo %d";
-"plans.due" = "Para hoy";
+"plans.due" = "Leer hoy";
 "plans.doneToday" = "Ya leído hoy";
 "plans.dayShort" = "Día %1$d/%2$d";
 "plans.open" = "%1$@ · %2$d días pendientes";
@@ -199,6 +199,10 @@
 "plans.len.month" = "1 mes";
 "plans.len.long" = "Más largo";
 "done.stamp" = "Leído";
+"done.read" = "Día %1$d de %2$d leído";
+"done.keep" = "¿Algo que quieras guardar? (opcional)";
+"done.keepHint" = "Una frase para ti – se queda en este iPhone";
+"done.saveClose" = "Guardar nota y cerrar";
 "done.reminderOn" = "Activar";
 "me.searchAll" = "Buscar en notas y resaltados";
 "me.byBook" = "Por libro";

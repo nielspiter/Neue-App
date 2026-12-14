@@ -278,5 +278,9 @@
  "me.settingsDetail": "Testo, lingua, modalità notte",
  "me.aboutShort": "Sui testi",
  "me.publicDomain": "pubblico dominio",
- "me.local": "Salvato solo su questo iPhone · senza account"
+ "me.local": "Salvato solo su questo iPhone · senza account",
+ "done.read": "Giorno %1$d di %2$d letto",
+ "done.keep": "Qualcosa da custodire? (facoltativo)",
+ "done.keepHint": "Una frase per te – resta su questo iPhone",
+ "done.saveClose": "Salva nota e chiudi"
 }

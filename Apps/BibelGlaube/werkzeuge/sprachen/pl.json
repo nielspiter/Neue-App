@@ -255,7 +255,7 @@
  "today.inPlan": "Dziś w planie · dzień %1$d z %2$d",
  "today.nextInPlan": "Następnie · dzień %1$d z %2$d",
  "reader.chapter": "Rozdział %d",
- "plans.due": "Na dziś",
+ "plans.due": "Do przeczytania dziś",
  "plans.doneToday": "Dziś już przeczytane",
  "plans.dayShort": "Dzień %1$d/%2$d",
  "plans.open": "%1$@ · zaległe dni: %2$d",
@@ -278,5 +278,9 @@
  "me.settingsDetail": "Tekst, język, tryb nocny",
  "me.aboutShort": "O tekstach",
  "me.publicDomain": "domena publiczna",
- "me.local": "Zapisane tylko na tym iPhonie · bez konta"
+ "me.local": "Zapisane tylko na tym iPhonie · bez konta",
+ "done.read": "Dzień %1$d z %2$d przeczytany",
+ "done.keep": "Coś, co chcesz zachować? (opcjonalnie)",
+ "done.keepHint": "Jedno zdanie dla siebie – zostaje na tym iPhonie",
+ "done.saveClose": "Zapisz notatkę i zamknij"
 }

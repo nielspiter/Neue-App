@@ -255,7 +255,7 @@
  "today.inPlan": "Vandaag in het plan · dag %1$d van %2$d",
  "today.nextInPlan": "Hierna · dag %1$d van %2$d",
  "reader.chapter": "Hoofdstuk %d",
- "plans.due": "Vandaag te lezen",
+ "plans.due": "Vandaag lezen",
  "plans.doneToday": "Vandaag al gelezen",
  "plans.dayShort": "Dag %1$d/%2$d",
  "plans.open": "%1$@ · %2$d dagen open",
@@ -278,5 +278,9 @@
  "me.settingsDetail": "Tekst, taal, nachtmodus",
  "me.aboutShort": "Over de teksten",
  "me.publicDomain": "publiek domein",
- "me.local": "Alleen op deze iPhone bewaard · zonder account"
+ "me.local": "Alleen op deze iPhone bewaard · zonder account",
+ "done.read": "Dag %1$d van %2$d gelezen",
+ "done.keep": "Iets wat je wilt bewaren? (optioneel)",
+ "done.keepHint": "Een zin voor jezelf – blijft op deze iPhone",
+ "done.saveClose": "Notitie bewaren en sluiten"
 }

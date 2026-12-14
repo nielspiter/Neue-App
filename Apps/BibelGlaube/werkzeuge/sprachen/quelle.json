@@ -941,8 +941,8 @@
  },
  {
   "key": "plans.due",
-  "de": "Heute fällig",
-  "en": "Due today"
+  "de": "Heute lesen",
+  "en": "Read today"
  },
  {
   "key": "plans.doneToday",
@@ -1003,6 +1003,26 @@
   "key": "done.stamp",
   "de": "Gelesen",
   "en": "Read"
+ },
+ {
+  "key": "done.read",
+  "de": "Tag %1$d von %2$d gelesen",
+  "en": "Day %1$d of %2$d read"
+ },
+ {
+  "key": "done.keep",
+  "de": "Was möchtest du festhalten? (freiwillig)",
+  "en": "Anything you want to keep? (optional)"
+ },
+ {
+  "key": "done.keepHint",
+  "de": "Ein Satz für dich – bleibt auf diesem iPhone",
+  "en": "A sentence for yourself – stays on this iPhone"
+ },
+ {
+  "key": "done.saveClose",
+  "de": "Notiz speichern und schließen",
+  "en": "Save note and close"
  },
  {
   "key": "done.reminderOn",

@@ -86,7 +86,7 @@ struct TodayView: View {
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
-                Text("\(ref.label) · \(T("today.verse"))")
+                Text("\(ref.label) · \(translation.title)")
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(Palette.muted)
                 Spacer(minLength: 8)

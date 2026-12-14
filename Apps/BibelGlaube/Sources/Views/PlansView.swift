@@ -274,7 +274,13 @@ struct DayDoneView: View {
     @AppStorage(Prefs.reminderOnKey) private var reminderOn = false
     @AppStorage(Prefs.reminderHourKey) private var reminderHour = 7
     @AppStorage(Prefs.reminderMinuteKey) private var reminderMinute = 0
+    @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
+    @Query private var marks: [VerseMark]
+    @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
+    @State private var thought = ""
 
+    private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
     private var plan: ReadingPlan? { PlanCatalog.plan(planID) }
     /// Der jüngste Durchgang dieses Plans (ein fertiger Plan hat `finishedAt`, zählt hier aber mit).
     private var enrollment: PlanEnrollment? { enrollments.filter { $0.planID == planID }.max { $0.startDate < $1.startDate } }
@@ -290,54 +296,66 @@ struct DayDoneView: View {
         }
     }
 
+    /// Vers zum Mitnehmen: erster Vers des ersten heute gelesenen Kapitels.
+    private var takeaway: VerseRef? {
+        guard let ch = plan?.days[safe: day]?.chapters.first else { return nil }
+        return VerseRef(book: ch.book, chapter: ch.chapter, verse: 1)
+    }
+
+    // Stiller Abschluss (Design-Abstimmung Runde 2, Claude ⇄ Astra einig): ein Vers zum Mitnehmen, ein freiwilliger
+    // Gedanke, die Serie nur klein. „Fertig“ ist der Hauptknopf, solange nichts geschrieben ist.
     var body: some View {
         let progress = enrollment?.progress
         let length = plan?.length ?? 1
-        let done = progress?.doneCount ?? day + 1
-        let completed = Set(enrollment?.completedDays ?? [day])
+        let hasThought = !thought.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    dayCard(finishedPlan: progress?.isFinished == true)
-                        .padding(.top, 16)
-
-                    HStack {
-                        Text(plan?.title ?? "").font(.subheadline.weight(.bold)).foregroundStyle(Palette.ink)
-                        Spacer()
-                        Text("\(done) / \(length)").font(.subheadline).monospacedDigit().foregroundStyle(Palette.muted)
+                    Text((progress?.isFinished == true ? T("done.planTitle") : T("done.read", day + 1, length)).uppercased())
+                        .font(.footnote.weight(.bold))
+                        .tracking(1.4)
+                        .foregroundStyle(Palette.accent)
+                        .padding(.top, 28)
+                        .accessibilityAddTraits(.isHeader)
+                    if let ref = takeaway, let text = Bible.text(translation)?.text(ref) {
+                        Text("„\(text)“")
+                            .font(AppFont.text(24, relativeTo: .title2))
+                            .foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 18)
+                        Text("\(ref.label) · \(translation.title)")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Palette.muted)
+                            .padding(.top, 8)
                     }
-                    .padding(.top, 18)
-                    .padding(.bottom, 6)
-                    .accessibilityElement(children: .combine)
-                    planCells(length: length, completed: completed)
-
-                    StreakBadge(days: ReadingStats.streak(readingDays))
-                        .padding(.top, 20)
-                        .padding(.bottom, 10)
-                    WeekStrip(readDays: ReadingStats.daySet(readingDays))
-
-                    VStack(spacing: 0) {
+                    Text(T("done.keep"))
+                        .font(AppFont.head(20, relativeTo: .title3).weight(.semibold))
+                        .foregroundStyle(Palette.ink)
+                        .padding(.top, 34)
+                    TextField(T("done.keepHint"), text: $thought, axis: .vertical)
+                        .font(AppFont.text(17))
+                        .lineLimit(3...8)
+                        .padding(12)
+                        .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
+                        .padding(.top, 10)
+                    HStack(spacing: 6) {
+                        Text(T("streak.days", ReadingStats.streak(readingDays)))
                         if let next = progress?.currentDay, let p = plan {
-                            Button {
-                                onClose()
-                                if let first = p.days[next].chapters.first {
-                                    nav.open(first, plan: .init(planID: p.id, day: next))
-                                }
-                            } label: {
-                                LineRow(symbol: "book", title: T("done.tomorrow", p.days[next].label))
-                            }
-                            .buttonStyle(.plain)
-                            .hairlineBelow()
+                            Text("·")
+                            Text(T("done.tomorrow", p.days[next].label))
                         }
-                        reminderRow.hairlineBelow()
                     }
-                    .padding(.top, 14)
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.muted)
+                    .padding(.top, 22)
+                    .accessibilityElement(children: .combine)
+                    reminderRow.padding(.top, 6)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
             }
-            Button(action: onClose) {
-                Text(T("common.done")).frame(maxWidth: .infinity, minHeight: 48)
+            Button(action: finish) {
+                Text(hasThought ? T("done.saveClose") : T("common.done")).frame(maxWidth: .infinity, minHeight: 48)
             }
             .buttonStyle(.ink)
             .padding(.horizontal, 20)
@@ -346,68 +364,20 @@ struct DayDoneView: View {
         .paperBackground()
     }
 
-    /// Das Kalenderblatt des Tages mit Stempel.
-    private func dayCard(finishedPlan: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)).uppercased())
-                .font(.caption.weight(.bold))
-                .tracking(1.4)
-                .foregroundStyle(Palette.muted)
-            Text(finishedPlan ? T("done.planTitle") : T("done.title", day + 1))
-                .font(AppFont.head(30, relativeTo: .largeTitle).weight(.bold))
-                .foregroundStyle(Palette.ink)
-                .padding(.top, 4)
-                .padding(.bottom, 10)
-                .accessibilityAddTraits(.isHeader)
-            ForEach(plan?.days[safe: day]?.chapters ?? [], id: \.self) { chapter in
-                HStack(spacing: 12) {
-                    CheckCircle(done: true)
-                    Text(chapter.label)
-                        .font(AppFont.text(17))
-                        .strikethrough()
-                        .foregroundStyle(Palette.muted)
-                    Spacer()
-                }
-                .frame(minHeight: 48)
-                .hairlineBelow()
-                .accessibilityElement(children: .combine)
-                .accessibilityValue(T("week.read"))
-            }
+    /// Speichert den Gedanken als Notiz am Vers zum Mitnehmen (Gratis-Grenze wie im Leser) und schließt.
+    private func finish() {
+        let note = thought.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !note.isEmpty, let ref = takeaway else { onClose(); return }
+        let existing = marks.first { $0.ref == ref }
+        if !core.purchases.hasAccess && existing?.hasNote != true && marks.filter(\.hasNote).count >= FreeLimits.notes {
+            core.isPaywallPresented = true
+            return
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 2, style: .continuous).stroke(Palette.line, lineWidth: 1))
-        .overlay(alignment: .bottomTrailing) {
-            Text(T("done.stamp").uppercased())
-                .font(.subheadline.weight(.heavy))
-                .tracking(1.6)
-                .foregroundStyle(Palette.accent)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .overlay(RoundedRectangle(cornerRadius: 2).stroke(Palette.accent, lineWidth: 3))
-                .rotationEffect(.degrees(-12))
-                .padding(.trailing, 16)
-                .padding(.bottom, 20)
-                .accessibilityHidden(true)
-        }
-    }
-
-    /// Ein Feld je Plan-Tag (bei sehr langen Plänen ein schlanker Balken).
-    @ViewBuilder
-    private func planCells(length: Int, completed: Set<Int>) -> some View {
-        if length <= 60 {
-            HStack(spacing: 2) {
-                ForEach(0..<length, id: \.self) { i in
-                    Rectangle()
-                        .fill(completed.contains(i) ? Palette.accent : Palette.track)
-                        .frame(height: 10)
-                }
-            }
-            .accessibilityHidden(true)
-        } else {
-            ThinProgress(value: Double(completed.count) / Double(max(1, length)))
-        }
+        let m = existing ?? { let n = VerseMark(ref: ref); context.insert(n); return n }()
+        m.note = m.hasNote ? m.note + "\n" + note : note
+        m.updated = .now
+        try? context.save()
+        onClose()
     }
 
     private var reminderRow: some View {

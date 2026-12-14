@@ -255,7 +255,7 @@
  "today.inPlan": "Hoje no plano · dia %1$d de %2$d",
  "today.nextInPlan": "A seguir · dia %1$d de %2$d",
  "reader.chapter": "Capítulo %d",
- "plans.due": "Para hoje",
+ "plans.due": "Ler hoje",
  "plans.doneToday": "Já lido hoje",
  "plans.dayShort": "Dia %1$d/%2$d",
  "plans.open": "%1$@ · %2$d dias em atraso",
@@ -278,5 +278,9 @@
  "me.settingsDetail": "Texto, idioma, modo noturno",
  "me.aboutShort": "Sobre os textos",
  "me.publicDomain": "domínio público",
- "me.local": "Guardado apenas neste iPhone · sem conta"
+ "me.local": "Guardado apenas neste iPhone · sem conta",
+ "done.read": "Dia %1$d de %2$d lido",
+ "done.keep": "Algo que queiras guardar? (opcional)",
+ "done.keepHint": "Uma frase para ti – fica neste iPhone",
+ "done.saveClose": "Guardar nota e fechar"
 }
