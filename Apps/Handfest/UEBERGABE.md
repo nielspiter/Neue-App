@@ -42,7 +42,11 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
     auf cznay1 unter `docs/qualitaet/gegenlesen/eingabe/design-handfest/`, Auftrag `design-handfest-auftrag.md`.
   - Runde 0 (Claude-Unter-Agent blind): Aufbau 5/6, 4/6, 5/6, 4/6, 6/6 anders; **Mehr 2/6 und Gesamtbild 0/6 durchgefallen**;
     KI-Look knapp „Agentur“. Plus-Blatt und Vorschlag-Etikett schon umgebaut (nicht kompiliert).
-  - Runde 1 Astra blind angefragt (anfrage.txt: frage-design-handfest-1a/1b/1c). Ergebnis in `docs/qualitaet/gegenlesen/frage-design-handfest-1*.md`.
+  - Runde 1 Astra fertig: Astra-Wahl übernommen (Start V4, Rechnung V2, Leiste V2 mit 2 Wegen, Angebote V4, Senden V2, Mehr V3,
+    Gesamtbild V2) und im Quellcode umgesetzt (InvoiceListView, NewDocumentSheet, MoreView, SendView, Texte 8 Sprachen, check_strings OK).
+  - Runde 2 angefragt (`design-handfest-2`, Stellungnahme auf cznay1). Wenn Astra zustimmt: Einigung, Ergebnis gilt als freigegeben (SOLL 18:15 A).
+  - Offen aus Runde 1: Rechnung-Formular mit Belegkopf als Datenzeile und „+ Position“ als Hauptaktion; Stilregister-Eintrag
+    (Startaufbau „Gruppen nach Zustand mit Summe“, Diagrammart „keine – Meterstab-Leiste“); auswahl.html/Frage-Datei mit neuer Wahl.
 - Nächste Schritte: Astra-Ergebnis lesen → Stellungnahme/verbesserte Entwürfe (Mehr neu, Gesamtbild als Plakat, V1 neutral nachstellen)
   → Runde 2 (Dateien als Erwiderung: frühere Astra-Datei + stellungnahme-design-handfest-1.md + neue Bilder) → Einigung → in der App umsetzen
   (Mehr mit Briefkopf oben, Start-Summen als Band, Senden „7 von 8“ verdichtet) → Prüflauf → Stilregister (Startaufbau, Diagrammart) eintragen.

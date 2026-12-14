@@ -51,7 +51,7 @@
 "offers.empty.message" = "Crea un preventivo. Quando il cliente lo accetta, basta un tocco per trasformarlo in fattura.";
 "offers.empty.action" = "Crea un preventivo";
 "offers.none" = "Nessun preventivo in questa vista";
-"offers.footer" = "Apri un preventivo per trasformarlo in fattura.";
+"offers.footer" = "Tocchi un preventivo: si apre e si trasforma subito in fattura.";
 "offer.convert" = "Trasforma in fattura";
 "offer.convert.footer" = "La fattura riprende cliente e voci. Il preventivo viene poi considerato accettato.";
 "offer.partial30" = "Acconto del 30 %";
@@ -187,7 +187,7 @@
 "send.fixCompany" = "Completa i dati dell’azienda";
 "send.xrechnung" = "XRechnung (EN 16931)";
 "send.xrechnung.sub" = "Aggiunge la fattura elettronica come file XML per aziende ed enti pubblici";
-"send.xrechnung.incomplete" = "Mancano ancora alcuni dati per la fattura elettronica (vedi lista). Viene creata comunque, ma il destinatario potrebbe rifiutarla.";
+"send.xrechnung.incomplete" = "Mancano ancora dati per la fattura elettronica (vedi elenco). Finché non vengono aggiunti, si condivide solo il PDF.";
 "send.share.both" = "Condividi PDF e XRechnung";
 "send.share.pdf" = "Condividi PDF";
 "send.markSent" = "Segna come inviata";
@@ -215,8 +215,8 @@
 "check.sellerEmail.fix" = "In Altro › Azienda e contatto";
 "check.sellerContact" = "Persona di contatto e telefono (fattura elettronica)";
 "check.sellerContact.fix" = "In Altro › Azienda e contatto";
-"check.buyerReference" = "Riferimento dell’acquirente (fattura elettronica)";
-"check.buyerReference.fix" = "Chiedilo al cliente e inseriscilo nel documento";
+"check.buyerReference" = "Riferimento acquirente (enti pubblici: Leitweg-ID)";
+"check.buyerReference.fix" = "Chiederlo al cliente e inserirlo qui";
 "check.iban" = "IBAN (fattura elettronica)";
 "check.iban.fix" = "In Altro › Dati bancari";
 "check.dueDate" = "Scadenza (fattura elettronica)";
@@ -450,3 +450,14 @@
 "pdf.photos" = "Foto del lavoro";
 "pdf.signature" = "Firma";
 "pdf.signature.caption" = "Firma del committente";
+"send.buyerRef.placeholder" = "Riferimento acquirente, ad es. Leitweg-ID";
+"send.buyerRef.save" = "Aggiungi";
+"invoices.remind" = "Sollecita";
+"more.letterhead" = "Così appare sulle sue fatture";
+"more.letterhead.edit" = "Modifica intestazione";
+"more.letterhead.tax" = "Cod. fiscale %@";
+"more.letterhead.vat" = "P. IVA %@";
+"more.letterhead.terms" = "Pagamento a %d giorni";
+"offers.collapse" = "Chiudi";
+"offers.expand" = "Espandi";
+"offers.open" = "Apri preventivo";

@@ -51,7 +51,7 @@
 "offers.empty.message" = "Utwórz ofertę. Gdy klient ją zaakceptuje, jedno dotknięcie zamieni ją na fakturę.";
 "offers.empty.action" = "Utwórz ofertę";
 "offers.none" = "Brak ofert w tym widoku";
-"offers.footer" = "Otwórz ofertę, aby zamienić ją na fakturę.";
+"offers.footer" = "Dotknij oferty: rozwinie się i od razu zamienisz ją w fakturę.";
 "offer.convert" = "Zamień na fakturę";
 "offer.convert.footer" = "Faktura przejmuje klienta i pozycje. Oferta jest wtedy uznawana za zaakceptowaną.";
 "offer.partial30" = "Zaliczka 30 %";
@@ -187,7 +187,7 @@
 "send.fixCompany" = "Uzupełnij dane firmy";
 "send.xrechnung" = "XRechnung (EN 16931)";
 "send.xrechnung.sub" = "Dołącza e-fakturę jako plik XML dla firm i urzędów";
-"send.xrechnung.incomplete" = "Brakuje jeszcze niektórych danych do e-faktury (zobacz listę kontrolną). Zostanie utworzona, ale odbiorca może ją odrzucić.";
+"send.xrechnung.incomplete" = "Do e-faktury brakuje jeszcze danych (zob. listę). Dopóki ich nie uzupełnisz, udostępniany jest tylko PDF.";
 "send.share.both" = "Udostępnij PDF i XRechnung";
 "send.share.pdf" = "Udostępnij PDF";
 "send.markSent" = "Oznacz jako wysłaną";
@@ -215,8 +215,8 @@
 "check.sellerEmail.fix" = "W Więcej › Firma i kontakt";
 "check.sellerContact" = "Osoba kontaktowa i telefon (e-faktura)";
 "check.sellerContact.fix" = "W Więcej › Firma i kontakt";
-"check.buyerReference" = "Numer referencyjny nabywcy (e-faktura)";
-"check.buyerReference.fix" = "Zapytaj klienta i wpisz go w dokumencie";
+"check.buyerReference" = "Referencja nabywcy (urzędy: Leitweg-ID)";
+"check.buyerReference.fix" = "Zapytaj klienta i wpisz tutaj";
 "check.iban" = "IBAN (e-faktura)";
 "check.iban.fix" = "W Więcej › Dane bankowe";
 "check.dueDate" = "Termin płatności (e-faktura)";
@@ -450,3 +450,14 @@
 "pdf.photos" = "Zdjęcia wykonanej pracy";
 "pdf.signature" = "Podpis";
 "pdf.signature.caption" = "Podpis zleceniodawcy";
+"send.buyerRef.placeholder" = "Referencja nabywcy, np. Leitweg-ID";
+"send.buyerRef.save" = "Wpisz";
+"invoices.remind" = "Przypomnij";
+"more.letterhead" = "Tak wygląda na Twoich fakturach";
+"more.letterhead.edit" = "Edytuj nagłówek";
+"more.letterhead.tax" = "Nr podatkowy %@";
+"more.letterhead.vat" = "NIP UE %@";
+"more.letterhead.terms" = "Termin płatności %d dni";
+"offers.collapse" = "Zwiń";
+"offers.expand" = "Rozwiń";
+"offers.open" = "Otwórz ofertę";

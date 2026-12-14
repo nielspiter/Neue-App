@@ -51,7 +51,7 @@
 "offers.empty.message" = "Schreiben Sie ein Angebot. Nimmt der Kunde an, wird mit einem Tipp die Rechnung daraus.";
 "offers.empty.action" = "Angebot schreiben";
 "offers.none" = "Kein Angebot in dieser Auswahl";
-"offers.footer" = "Angebot öffnen, um es in eine Rechnung umzuwandeln.";
+"offers.footer" = "Tippen Sie auf ein Angebot: Es klappt auf und lässt sich direkt in eine Rechnung umwandeln.";
 "offer.convert" = "In Rechnung umwandeln";
 "offer.convert.footer" = "Die Rechnung übernimmt Kunde und Positionen. Das Angebot gilt dann als angenommen.";
 "offer.partial30" = "Abschlag 30 %";
@@ -187,7 +187,7 @@
 "send.fixCompany" = "Firmendaten ergänzen";
 "send.xrechnung" = "XRechnung (EN 16931)";
 "send.xrechnung.sub" = "Zusätzlich die E-Rechnung als XML-Datei für Firmen und Behörden";
-"send.xrechnung.incomplete" = "Für die E-Rechnung fehlen noch Angaben (siehe Prüfliste). Sie wird trotzdem erzeugt; der Empfänger kann sie ablehnen.";
+"send.xrechnung.incomplete" = "Für die E-Rechnung fehlen noch Angaben (siehe Prüfliste). Bis sie ergänzt sind, wird nur das PDF geteilt.";
 "send.share.both" = "PDF und XRechnung teilen";
 "send.share.pdf" = "PDF teilen";
 "send.markSent" = "Als gesendet markieren";
@@ -215,8 +215,8 @@
 "check.sellerEmail.fix" = "Unter Mehr › Firma und Kontakt";
 "check.sellerContact" = "Ansprechpartner und Telefon (E-Rechnung)";
 "check.sellerContact.fix" = "Unter Mehr › Firma und Kontakt";
-"check.buyerReference" = "Leitweg-ID oder Bestellnummer (E-Rechnung)";
-"check.buyerReference.fix" = "Beim Kunden erfragen und im Dokument eintragen";
+"check.buyerReference" = "Käuferreferenz (bei Behörden: Leitweg-ID)";
+"check.buyerReference.fix" = "Beim Kunden erfragen und hier eintragen";
 "check.iban" = "IBAN (E-Rechnung)";
 "check.iban.fix" = "Unter Mehr › Bankverbindung";
 "check.dueDate" = "Fälligkeitsdatum (E-Rechnung)";
@@ -450,3 +450,14 @@
 "pdf.photos" = "Fotos zur Leistung";
 "pdf.signature" = "Unterschrift";
 "pdf.signature.caption" = "Unterschrift des Auftraggebers";
+"send.buyerRef.placeholder" = "Käuferreferenz, z. B. Leitweg-ID";
+"send.buyerRef.save" = "Eintragen";
+"invoices.remind" = "Erinnern";
+"more.letterhead" = "So steht es auf Ihren Rechnungen";
+"more.letterhead.edit" = "Briefkopf bearbeiten";
+"more.letterhead.tax" = "Steuernr. %@";
+"more.letterhead.vat" = "USt-IdNr. %@";
+"more.letterhead.terms" = "Zahlungsziel %d Tage";
+"offers.collapse" = "Zuklappen";
+"offers.expand" = "Aufklappen";
+"offers.open" = "Angebot öffnen";

@@ -7,6 +7,53 @@ struct MoreView: View {
     @Environment(BillingStore.self) private var store
     @Environment(\.theme) private var theme
 
+    /// Mehr V3 (Astra Runde 1): oben der Briefkopf so, wie er auf jeder Rechnung steht – Logo oder Kürzel, Name,
+    /// Anschrift, Steuer, Bank, Zahlungsziel. Ein Blick zeigt, ob die Rechnung vollständig wird.
+    private var letterhead: some View {
+        let c = store.company
+        let p = c.party
+        let lines = [
+            [p.street, [p.postcode, p.city].filter { !$0.isEmpty }.joined(separator: " ")].filter { !$0.isEmpty }.joined(separator: " · "),
+            [p.taxNumber.isEmpty ? "" : T("more.letterhead.tax", p.taxNumber), p.vatID.isEmpty ? "" : T("more.letterhead.vat", p.vatID)]
+                .filter { !$0.isEmpty }.joined(separator: " · "),
+            c.iban.isEmpty ? "" : "IBAN " + c.iban,
+            T("more.letterhead.terms", c.paymentDays) + (c.isSmallBusiness ? " · § 19 UStG" : "")
+        ].filter { !$0.isEmpty }
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                if let logo = ImageStore.load(c.logoFileName) {
+                    Image(uiImage: logo).resizable().scaledToFit().frame(width: 52, height: 52)
+                } else {
+                    Text(initials(p.name))
+                        .font(.system(size: 20, weight: .heavy).width(.condensed))
+                        .foregroundStyle(theme.onAccent)
+                        .frame(width: 52, height: 52)
+                        .background(theme.accent, in: Rectangle())
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(p.name.isEmpty ? T("more.company.missing") : p.name)
+                        .font(.system(size: 22, weight: .heavy).width(.condensed))
+                        .textCase(.uppercase)
+                        .lineLimit(2)
+                    if !p.contactPerson.isEmpty {
+                        Text(p.contactPerson).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Rectangle().fill(.primary).frame(height: 2)
+            VStack(alignment: .leading, spacing: 3) {
+                ForEach(lines, id: \.self) { Text($0).font(.footnote.monospacedDigit()) }
+            }
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func initials(_ name: String) -> String {
+        let letters = name.split(separator: " ").prefix(2).compactMap(\.first)
+        return letters.isEmpty ? "–" : String(letters).uppercased()
+    }
+
     var body: some View {
         NavigationStack {
             CoreSettingsView(
@@ -15,19 +62,18 @@ struct MoreView: View {
                 onDeleteAllData: { store.deleteAll() }
             ) {
                 Section {
+                    letterhead
                     NavigationLink {
                         CompanyForm()
                     } label: {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(T("more.company"))
-                                Text(store.company.party.name.isEmpty ? T("more.company.missing") : store.company.party.name)
-                                    .font(.footnote).foregroundStyle(.secondary)
-                            }
-                        } icon: {
-                            Image(systemName: "building.2")
-                        }
+                        Text(T("more.letterhead.edit"))
+                            .font(.subheadline.weight(.heavy))
+                            .textCase(.uppercase)
                     }
+                } header: {
+                    Text(T("more.letterhead"))
+                }
+                Section {
                     NavigationLink {
                         TaxForm()
                     } label: {

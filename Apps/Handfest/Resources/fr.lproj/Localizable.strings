@@ -51,7 +51,7 @@
 "offers.empty.message" = "Rédigez un devis. Dès que le client l’accepte, un geste suffit pour le transformer en facture.";
 "offers.empty.action" = "Rédiger un devis";
 "offers.none" = "Aucun devis dans cette vue";
-"offers.footer" = "Ouvrez un devis pour le transformer en facture.";
+"offers.footer" = "Touchez un devis : il se déplie et se transforme directement en facture.";
 "offer.convert" = "Transformer en facture";
 "offer.convert.footer" = "La facture reprend le client et les lignes. Le devis est alors considéré comme accepté.";
 "offer.partial30" = "Acompte de 30 %";
@@ -187,7 +187,7 @@
 "send.fixCompany" = "Compléter les informations de l’entreprise";
 "send.xrechnung" = "XRechnung (EN 16931)";
 "send.xrechnung.sub" = "Ajoute la facture électronique en fichier XML pour les entreprises et les organismes publics";
-"send.xrechnung.incomplete" = "Certaines informations de la facture électronique manquent encore (voir la liste). Elle est tout de même créée, mais le destinataire peut la refuser.";
+"send.xrechnung.incomplete" = "Il manque encore des informations pour la facture électronique (voir la liste). En attendant, seul le PDF est partagé.";
 "send.share.both" = "Partager le PDF et la XRechnung";
 "send.share.pdf" = "Partager le PDF";
 "send.markSent" = "Marquer comme envoyée";
@@ -215,8 +215,8 @@
 "check.sellerEmail.fix" = "Sous Plus › Entreprise et contact";
 "check.sellerContact" = "Personne de contact et téléphone (facture électronique)";
 "check.sellerContact.fix" = "Sous Plus › Entreprise et contact";
-"check.buyerReference" = "Référence acheteur (facture électronique)";
-"check.buyerReference.fix" = "Demandez-la au client et saisissez-la dans le document";
+"check.buyerReference" = "Référence acheteur (administrations : Leitweg-ID)";
+"check.buyerReference.fix" = "La demander au client et la saisir ici";
 "check.iban" = "IBAN (facture électronique)";
 "check.iban.fix" = "Sous Plus › Coordonnées bancaires";
 "check.dueDate" = "Échéance (facture électronique)";
@@ -450,3 +450,14 @@
 "pdf.photos" = "Photos des travaux";
 "pdf.signature" = "Signature";
 "pdf.signature.caption" = "Signature du client";
+"send.buyerRef.placeholder" = "Référence acheteur, ex. Leitweg-ID";
+"send.buyerRef.save" = "Ajouter";
+"invoices.remind" = "Relancer";
+"more.letterhead" = "Ainsi sur vos factures";
+"more.letterhead.edit" = "Modifier l’en-tête";
+"more.letterhead.tax" = "N° fiscal %@";
+"more.letterhead.vat" = "N° TVA %@";
+"more.letterhead.terms" = "Paiement à %d jours";
+"offers.collapse" = "Replier";
+"offers.expand" = "Déplier";
+"offers.open" = "Ouvrir le devis";

@@ -51,7 +51,7 @@
 "offers.empty.message" = "Crea un presupuesto. Cuando el cliente lo acepte, un toque lo convierte en factura.";
 "offers.empty.action" = "Crear un presupuesto";
 "offers.none" = "No hay presupuestos en esta vista";
-"offers.footer" = "Abre un presupuesto para convertirlo en factura.";
+"offers.footer" = "Toque un presupuesto: se despliega y se convierte directamente en factura.";
 "offer.convert" = "Convertir en factura";
 "offer.convert.footer" = "La factura toma el cliente y las partidas. El presupuesto pasa a contar como aceptado.";
 "offer.partial30" = "Anticipo del 30 %";
@@ -187,7 +187,7 @@
 "send.fixCompany" = "Completar datos de la empresa";
 "send.xrechnung" = "XRechnung (EN 16931)";
 "send.xrechnung.sub" = "Añade la factura electrónica como archivo XML para empresas y organismos públicos";
-"send.xrechnung.incomplete" = "Aún faltan algunos datos de la factura electrónica (ver lista). Se crea igualmente, pero el destinatario puede rechazarla.";
+"send.xrechnung.incomplete" = "Aún faltan datos para la factura electrónica (ver la lista). Hasta completarlos, solo se comparte el PDF.";
 "send.share.both" = "Compartir PDF y XRechnung";
 "send.share.pdf" = "Compartir PDF";
 "send.markSent" = "Marcar como enviada";
@@ -215,8 +215,8 @@
 "check.sellerEmail.fix" = "En Más › Empresa y contacto";
 "check.sellerContact" = "Persona de contacto y teléfono (factura electrónica)";
 "check.sellerContact.fix" = "En Más › Empresa y contacto";
-"check.buyerReference" = "Referencia del comprador (factura electrónica)";
-"check.buyerReference.fix" = "Pídesela al cliente e introdúcela en el documento";
+"check.buyerReference" = "Referencia del comprador (administraciones: Leitweg-ID)";
+"check.buyerReference.fix" = "Pedírsela al cliente e introducirla aquí";
 "check.iban" = "IBAN (factura electrónica)";
 "check.iban.fix" = "En Más › Datos bancarios";
 "check.dueDate" = "Fecha de vencimiento (factura electrónica)";
@@ -450,3 +450,14 @@
 "pdf.photos" = "Fotos del trabajo";
 "pdf.signature" = "Firma";
 "pdf.signature.caption" = "Firma del cliente";
+"send.buyerRef.placeholder" = "Referencia del comprador, p. ej. Leitweg-ID";
+"send.buyerRef.save" = "Añadir";
+"invoices.remind" = "Recordar";
+"more.letterhead" = "Así aparece en sus facturas";
+"more.letterhead.edit" = "Editar membrete";
+"more.letterhead.tax" = "N.º fiscal %@";
+"more.letterhead.vat" = "NIF-IVA %@";
+"more.letterhead.terms" = "Plazo de pago %d días";
+"offers.collapse" = "Plegar";
+"offers.expand" = "Desplegar";
+"offers.open" = "Abrir presupuesto";

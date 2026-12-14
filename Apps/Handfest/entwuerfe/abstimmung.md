@@ -32,6 +32,26 @@ Offen bis nach Astra Runde 1: Mehr neu (Briefkopf/Visitenkarte oben, offene List
 statt Kästen, Senden-Prüfliste verdichtet („7 von 8“ groß, nur Fehlendes offen), Angebote „angenommen“ als Band oben.
 Gesamtbild (7) ist kein Bildschirm der App, sondern eine Ablauf-Übersicht; wird als Plakat ohne Lineal neu gezeichnet.
 
-## Runde 1 · Astra blind (angefragt 14.12.2026, Läufe frage-design-handfest-1a/1b/1c)
+## Runde 1 · Astra blind (14.12.2026, `docs/qualitaet/gegenlesen/frage-design-handfest-1a/1b/1c.md` auf cznay1)
 
-(Ergebnis folgt in `docs/qualitaet/gegenlesen/frage-design-handfest-1a.md` usw.)
+| Bildschirm | Claude vorher | Astra Platz 1 | Summe Astra | sichtbar | Aufbau | KI-Look | Einwand „hoch“ |
+|---|---|---|---|---|---|---|---|
+| 1 Start | V2 | **V4** (nach Zustand gruppiert, „Erinnern“) | 4,55 | 4/6 | 3/6 | Agentur | nein |
+| 2 Rechnung | V4 Foto zuerst | **V2** Formular | 3,80 | 3/6 ✗ | 3/6 | Agentur | ja: sichtbarer Abstand, freie Position, Belegkopf |
+| 3 Leiste + Neu | V2 | V2 | 4,25 | 4/6 | 5/6 | eher KI-Standard | ja: Dokumentart und Foto vermischt |
+| 4 Angebote | V2 | **V4** (Aufklappen in der Zeile) | 4,40 | 4/6 | 5/6 | Agentur | nein |
+| 5 Senden | V2 | V2 | 3,80 | 4/6 | 5/6 | Agentur | ja: XRechnung teilbar trotz fehlender Käuferreferenz |
+| 6 Mehr | V2 | **V3** (Briefkopf oben) | 4,20 | 3/6 ✗ | 4/6 | Agentur | ja: sichtbarer Abstand |
+| 7 Gesamtbild | V2 | V2 | 3,95 | 4/6 | 4/6 | Agentur | ja: Versandstatus, Tipp-Zahlen unbelegt |
+
+**Entscheidung Claude:** Astras Wahl übernommen (Begründungen tragen und decken sich mit dem blinden Claude-Prüfer:
+keine Kacheln, Briefkopf statt Liste, Foto ist Eingabeart statt Dokumentart). Damit nennen beide dieselbe Variante je Bildschirm.
+Umgesetzt im Quellcode (14.12., nicht kompiliert): Start V4, Plus-Blatt mit zwei Wegen, Angebote V4 aufklappbar, Mehr V3 Briefkopf,
+Senden teilt XML nur bei vollständiger E-Rechnung + Käuferreferenz direkt eintragbar, Prüftext BT-10 sauber benannt.
+Sichtbarer Abstand 3/6: Ursache war die Nachzeichnung des Marktführers im Zollstock-Stil; neutral nachgezeichnet
+(`neutral-sN-v1.jpg`) und Astra in Runde 2 vorgelegt. Rechnung V2 Belegkopf / „+ Position“ zuerst: Bauauftrag für die nächste Fassung.
+
+## Runde 2 · Erwiderung (angefragt 14.12.2026, Lauf `design-handfest-2`)
+
+Stellungnahme: `docs/qualitaet/gegenlesen/stellungnahme-design-handfest-1.md` (cznay1). Ergebnis: `docs/qualitaet/gegenlesen/design-handfest-2.md`.
+Hinweis: Die Anfrage-Liste hatte viele Einträge anderer Apps (höchstens 8 je Lauf) – Ergebnis kann einige Läufe dauern.

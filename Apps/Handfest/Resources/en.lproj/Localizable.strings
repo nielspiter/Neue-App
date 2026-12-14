@@ -51,7 +51,7 @@
 "offers.empty.message" = "Write a quote. Once the client accepts, one tap turns it into the invoice.";
 "offers.empty.action" = "Write a quote";
 "offers.none" = "No quotes in this view";
-"offers.footer" = "Open a quote to turn it into an invoice.";
+"offers.footer" = "Tap a quote to expand it and turn it straight into an invoice.";
 "offer.convert" = "Turn into invoice";
 "offer.convert.footer" = "The invoice takes over client and line items. The quote then counts as accepted.";
 "offer.partial30" = "30 % deposit";
@@ -187,7 +187,7 @@
 "send.fixCompany" = "Complete company details";
 "send.xrechnung" = "XRechnung (EN 16931)";
 "send.xrechnung.sub" = "Adds the e-invoice as an XML file for businesses and public bodies";
-"send.xrechnung.incomplete" = "Some details for the e-invoice are still missing (see checklist). It is still created, but the recipient may reject it.";
+"send.xrechnung.incomplete" = "Some details for the e-invoice are still missing (see checklist). Until they are added, only the PDF is shared.";
 "send.share.both" = "Share PDF and XRechnung";
 "send.share.pdf" = "Share PDF";
 "send.markSent" = "Mark as sent";
@@ -215,8 +215,8 @@
 "check.sellerEmail.fix" = "Under More › Company and contact";
 "check.sellerContact" = "Contact person and phone (e-invoice)";
 "check.sellerContact.fix" = "Under More › Company and contact";
-"check.buyerReference" = "Buyer reference (e-invoice)";
-"check.buyerReference.fix" = "Ask the client and enter it in the document";
+"check.buyerReference" = "Buyer reference (public authorities: Leitweg-ID)";
+"check.buyerReference.fix" = "Ask your customer and enter it here";
 "check.iban" = "IBAN (e-invoice)";
 "check.iban.fix" = "Under More › Bank details";
 "check.dueDate" = "Due date (e-invoice)";
@@ -450,3 +450,14 @@
 "pdf.photos" = "Photos of the work";
 "pdf.signature" = "Signature";
 "pdf.signature.caption" = "Signature of the client";
+"send.buyerRef.placeholder" = "Buyer reference, e.g. Leitweg-ID";
+"send.buyerRef.save" = "Add";
+"invoices.remind" = "Remind";
+"more.letterhead" = "How it appears on your invoices";
+"more.letterhead.edit" = "Edit letterhead";
+"more.letterhead.tax" = "Tax no. %@";
+"more.letterhead.vat" = "VAT ID %@";
+"more.letterhead.terms" = "Payment terms %d days";
+"offers.collapse" = "Collapse";
+"offers.expand" = "Expand";
+"offers.open" = "Open quote";

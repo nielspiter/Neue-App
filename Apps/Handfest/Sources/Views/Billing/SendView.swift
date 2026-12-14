@@ -11,6 +11,7 @@ struct SendView: View {
     @State private var files: [URL] = []
     @State private var showPreview = false
     @State private var showCompany = false
+    @State private var buyerReference = ""
 
     var body: some View {
         if let doc = store.document(documentID) {
@@ -25,6 +26,10 @@ struct SendView: View {
         let isInvoice = doc.kind.isInvoice
         let checks = Checklist.check(doc, company: company).filter { isInvoice && withXRechnung ? true : !$0.eInvoiceOnly }
         let okCount = checks.filter(\.ok).count
+        // Astra Runde 1 (Senden, Einwand „hoch“): Fehlt eine Pflichtangabe der E-Rechnung, wird nur das PDF geteilt,
+        // bis sie ergänzt ist – nie ein gelber Knopf „PDF und XRechnung“ neben einer Fehlermeldung.
+        let eInvoiceReady = Checklist.readyForEInvoice(doc, company: company)
+        let shareXML = isInvoice && withXRechnung && eInvoiceReady
         return List {
             Section {
                 Button {
@@ -63,7 +68,18 @@ struct SendView: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
-                if checks.contains(where: { !$0.ok }) {
+                if isInvoice && withXRechnung && doc.buyerReference.isEmpty {
+                    HStack {
+                        TextField(T("send.buyerRef.placeholder"), text: $buyerReference)
+                            .textInputAutocapitalization(.characters)
+                            .autocorrectionDisabled()
+                            .submitLabel(.done)
+                            .onSubmit { saveBuyerReference(doc) }
+                        Button(T("send.buyerRef.save")) { saveBuyerReference(doc) }
+                            .disabled(buyerReference.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+                if checks.contains(where: { !$0.ok && $0.key != .buyerReference }) {
                     Button(T("send.fixCompany")) { showCompany = true }
                 }
             } header: {
@@ -82,7 +98,7 @@ struct SendView: View {
                     }
                     .tint(theme.accent)
                 } footer: {
-                    if withXRechnung && !Checklist.readyForEInvoice(doc, company: company) {
+                    if withXRechnung && !eInvoiceReady {
                         Text(T("send.xrechnung.incomplete"))
                     }
                 }
@@ -93,7 +109,7 @@ struct SendView: View {
                     ProgressView().frame(maxWidth: .infinity)
                 } else {
                     ShareLink(items: files) {
-                        Label(isInvoice && withXRechnung ? T("send.share.both") : T("send.share.pdf"), systemImage: "square.and.arrow.up")
+                        Label(shareXML ? T("send.share.both") : T("send.share.pdf"), systemImage: "square.and.arrow.up")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.primary)
@@ -137,8 +153,8 @@ struct SendView: View {
         }
         .navigationTitle(T("send.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: FileKey(doc: doc, company: company, xml: isInvoice && withXRechnung)) {
-            files = SendFiles.write(doc: doc, company: company, includeXML: isInvoice && withXRechnung)
+        .task(id: FileKey(doc: doc, company: company, xml: shareXML)) {
+            files = SendFiles.write(doc: doc, company: company, includeXML: shareXML)
         }
         .sheet(isPresented: $showPreview) {
             PDFPreviewSheet(doc: doc, company: company)
@@ -146,6 +162,15 @@ struct SendView: View {
         .sheet(isPresented: $showCompany) {
             NavigationStack { CompanyForm() }
         }
+    }
+
+    private func saveBuyerReference(_ doc: BillingDocument) {
+        let value = buyerReference.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty else { return }
+        var updated = doc
+        updated.buyerReference = value
+        store.save(updated)
+        buyerReference = ""
     }
 
     /// Freundliche Zahlungserinnerung (Leitbild K4) mit Nummer, Datum, offenem Betrag und Firmenname.

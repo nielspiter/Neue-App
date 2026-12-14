@@ -51,7 +51,7 @@
 "offers.empty.message" = "Maak een offerte. Zodra de klant akkoord is, maak je er met één tik de factuur van.";
 "offers.empty.action" = "Offerte maken";
 "offers.none" = "Geen offertes in deze weergave";
-"offers.footer" = "Open een offerte om er een factuur van te maken.";
+"offers.footer" = "Tik op een offerte: die klapt open en wordt direct een factuur.";
 "offer.convert" = "Omzetten in factuur";
 "offer.convert.footer" = "De factuur neemt klant en regels over. De offerte geldt daarna als geaccepteerd.";
 "offer.partial30" = "Aanbetaling 30 %";
@@ -187,7 +187,7 @@
 "send.fixCompany" = "Bedrijfsgegevens aanvullen";
 "send.xrechnung" = "XRechnung (EN 16931)";
 "send.xrechnung.sub" = "Voegt de e-factuur toe als XML-bestand voor bedrijven en overheden";
-"send.xrechnung.incomplete" = "Er ontbreken nog enkele gegevens voor de e-factuur (zie checklist). Hij wordt toch gemaakt, maar de ontvanger kan hem weigeren.";
+"send.xrechnung.incomplete" = "Voor de e-factuur ontbreken nog gegevens (zie de lijst). Tot ze zijn aangevuld, wordt alleen de pdf gedeeld.";
 "send.share.both" = "PDF en XRechnung delen";
 "send.share.pdf" = "PDF delen";
 "send.markSent" = "Markeren als verstuurd";
@@ -215,8 +215,8 @@
 "check.sellerEmail.fix" = "Onder Meer › Bedrijf en contact";
 "check.sellerContact" = "Contactpersoon en telefoon (e-factuur)";
 "check.sellerContact.fix" = "Onder Meer › Bedrijf en contact";
-"check.buyerReference" = "Referentie van de koper (e-factuur)";
-"check.buyerReference.fix" = "Vraag het de klant en voer het in bij het document";
+"check.buyerReference" = "Kopersreferentie (overheden: Leitweg-ID)";
+"check.buyerReference.fix" = "Bij de klant opvragen en hier invoeren";
 "check.iban" = "IBAN (e-factuur)";
 "check.iban.fix" = "Onder Meer › Bankgegevens";
 "check.dueDate" = "Vervaldatum (e-factuur)";
@@ -450,3 +450,14 @@
 "pdf.photos" = "Foto's van het werk";
 "pdf.signature" = "Handtekening";
 "pdf.signature.caption" = "Handtekening opdrachtgever";
+"send.buyerRef.placeholder" = "Kopersreferentie, bijv. Leitweg-ID";
+"send.buyerRef.save" = "Invoeren";
+"invoices.remind" = "Herinneren";
+"more.letterhead" = "Zo staat het op uw facturen";
+"more.letterhead.edit" = "Briefhoofd bewerken";
+"more.letterhead.tax" = "Belastingnr. %@";
+"more.letterhead.vat" = "Btw-nr. %@";
+"more.letterhead.terms" = "Betaaltermijn %d dagen";
+"offers.collapse" = "Inklappen";
+"offers.expand" = "Uitklappen";
+"offers.open" = "Offerte openen";

@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Startseite „Rechnungen“ (Entwurf Start-A1): Umschalter, Summenkarte, Zeilen mit Zustand.
+/// Startseite „Rechnungen“ (Start V4 nach Astra Runde 1): Gruppen Überfällig / Offen / Bezahlt mit Summe, „Erinnern“ direkt.
 struct InvoiceListView: View {
     enum Filter: String, CaseIterable, Identifiable {
         case all, open, overdue, paid
@@ -22,36 +22,42 @@ struct InvoiceListView: View {
     @Environment(Navigator.self) private var navigator
     @Environment(\.theme) private var theme
     let onNew: () -> Void
-    @State private var filter: Filter = .all
     @State private var search = ""
+    @State private var remindID: UUID?
 
     var body: some View {
         @Bindable var navigator = navigator
         NavigationStack(path: $navigator.invoicePath) {
             List {
-                Section {
-                    Picker(T("filter.title"), selection: $filter) {
-                        ForEach(Filter.allCases) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                }
-                Section {
-                    summaryCard
-                }
                 if visible.isEmpty {
                     Section {
                         emptyState
                     }
                 } else {
                     ForEach(groups) { group in
-                        Section(group.title) {
+                        Section {
                             ForEach(group.docs) { doc in
                                 NavigationLink(value: DocRoute(id: doc.id)) {
                                     DocumentRow(doc: doc)
                                 }
+                                .swipeActions(edge: .trailing) {
+                                    if group.filter == .overdue {
+                                        Button(T("invoices.remind")) { remindID = doc.id }.tint(theme.accent)
+                                    }
+                                }
+                                if group.filter == .overdue {
+                                    Button {
+                                        remindID = doc.id
+                                    } label: {
+                                        Label(T("invoices.remind"), systemImage: "bell")
+                                            .font(.subheadline.weight(.bold))
+                                            .foregroundStyle(.primary)
+                                    }
+                                    .accessibilityHint(doc.customer.name)
+                                }
                             }
+                        } header: {
+                            groupHeader(group)
                         }
                     }
                 }
@@ -62,83 +68,77 @@ struct InvoiceListView: View {
             .navigationDestination(for: DocRoute.self) { route in
                 DocumentEditorView(documentID: route.id)
             }
+            .sheet(item: Binding(get: { remindID.map { RemindTarget(id: $0) } }, set: { remindID = $0?.id })) { target in
+                NavigationStack {
+                    SendView(documentID: target.id)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(T("common.close")) { remindID = nil }
+                            }
+                        }
+                }
+            }
         }
     }
+
+    private struct RemindTarget: Identifiable { let id: UUID }
 
     private var visible: [BillingDocument] {
         store.invoices.filter { doc in
-            filter.matches(DocumentStatus.of(doc)) && (search.isEmpty
+            search.isEmpty
                 || doc.customer.name.localizedCaseInsensitiveContains(search)
-                || doc.number.localizedCaseInsensitiveContains(search))
+                || doc.number.localizedCaseInsensitiveContains(search)
         }
     }
 
-    /// Nach Monat gruppiert („Dezember 2026“).
-    struct MonthGroup: Identifiable {
-        let title: String
+    /// Start V4 (Astra Runde 1): nach Zustand gruppiert – Überfällig zuerst (mit „Erinnern“), dann Offen, dann Bezahlt;
+    /// Anzahl und Summe stehen in der Gruppenüberschrift statt in Kacheln (kein KI-Kachelmuster).
+    struct StatusGroup: Identifiable {
+        let filter: Filter
         var docs: [BillingDocument]
-        var id: String { title }
-    }
-
-    private var groups: [MonthGroup] {
-        var result: [MonthGroup] = []
-        for doc in visible {
-            let title = doc.issueDate.formatted(.dateTime.month(.wide).year().locale(LanguageSettings.shared.locale))
-            if let last = result.indices.last, result[last].title == title {
-                result[last].docs.append(doc)
-            } else {
-                result.append(MonthGroup(title: title, docs: [doc]))
-            }
+        var id: String { filter.rawValue }
+        var sumCents: Int {
+            filter == .paid ? docs.reduce(0) { $0 + $1.totals.grossCents } : docs.reduce(0) { $0 + $1.totals.dueCents }
         }
-        return result
     }
 
-    private var summaryCard: some View {
-        let summary = store.openSummary()
-        return HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("invoices.open").uppercased())
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Text(summary.open.euro)
-                    .font(.title.weight(.bold))
-                    .monospacedDigit()
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-            }
+    private var groups: [StatusGroup] {
+        [Filter.overdue, .open, .paid].compactMap { filter in
+            let docs = visible.filter { filter.matches(DocumentStatus.of($0)) }
+            return docs.isEmpty ? nil : StatusGroup(filter: filter, docs: docs)
+        }
+    }
+
+    private func groupHeader(_ group: StatusGroup) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(group.filter.title.uppercased() + " · \(group.docs.count)")
+                .font(.footnote.weight(.heavy))
+                .foregroundStyle(group.filter == .overdue ? Color.red : group.filter == .paid ? Color.green : Color.primary)
             Spacer()
-            VStack(alignment: .trailing, spacing: 4) {
-                Text(T("invoices.overdue").uppercased())
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(summary.overdue > 0 ? .red : .secondary)
-                Text(summary.overdue.euro)
-                    .font(.title3.weight(.bold))
-                    .monospacedDigit()
-                    .foregroundStyle(summary.overdue > 0 ? .red : .secondary)
-            }
+            Text(group.sumCents.euro)
+                .font(.footnote.weight(.heavy))
+                .monospacedDigit()
+                .foregroundStyle(.primary)
         }
-        .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
     }
 
+    /// Leer-Zustand linksbündig wie ein Notizzettel, ohne Symbol in der Mitte (kein KI-Leerzustand).
     private var emptyState: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "doc.text")
-                .font(.system(size: 36))
-                .foregroundStyle(theme.accent)
+        VStack(alignment: .leading, spacing: 10) {
             Text(store.invoices.isEmpty ? T("invoices.empty.title") : T("invoices.none"))
-                .font(.headline)
+                .font(.title3.weight(.heavy).width(.condensed))
+                .textCase(.uppercase)
             if store.invoices.isEmpty {
                 Text(T("invoices.empty.message"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
                 Button(T("invoices.empty.action"), action: onNew)
                     .buttonStyle(.primary)
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 12)
     }
 }
 
@@ -164,6 +164,7 @@ struct OfferListView: View {
     @Environment(\.theme) private var theme
     let onNewOffer: () -> Void
     @State private var filter: Filter = .all
+    @State private var expanded: UUID?
 
     var body: some View {
         @Bindable var navigator = navigator
@@ -201,9 +202,7 @@ struct OfferListView: View {
                 } else {
                     Section {
                         ForEach(docs) { doc in
-                            NavigationLink(value: DocRoute(id: doc.id)) {
-                                DocumentRow(doc: doc)
-                            }
+                            offerRow(doc)
                         }
                     } footer: {
                         Text(T("offers.footer"))
@@ -215,6 +214,65 @@ struct OfferListView: View {
             .navigationDestination(for: DocRoute.self) { route in
                 DocumentEditorView(documentID: route.id)
             }
+        }
+    }
+
+    /// Angebote V4 (Astra Runde 1): Tippen klappt das Angebot direkt in der Zeile auf – Positionen, großer Knopf
+    /// „In Rechnung umwandeln“, „Abschlag 30 %“ als Textverweis und „Öffnen“ für alle Einzelheiten.
+    @ViewBuilder
+    private func offerRow(_ doc: BillingDocument) -> some View {
+        let isOpen = expanded == doc.id
+        Button {
+            withAnimation(.snappy) { expanded = isOpen ? nil : doc.id }
+        } label: {
+            DocumentRow(doc: doc).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(isOpen ? T("offers.collapse") : T("offers.expand"))
+        if isOpen {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(doc.items.prefix(4)) { item in
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(item.title.isEmpty ? T("item.untitled") : item.title).lineLimit(2)
+                            Spacer(minLength: 8)
+                            Text(item.netCents.euro).monospacedDigit()
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    }
+                    if doc.items.count > 4 {
+                        Text("+ \(doc.items.count - 4)").font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                if DocumentStatus.of(doc) != .declined {
+                    Button {
+                        if let invoice = store.convertToInvoice(doc.id) {
+                            expanded = nil
+                            navigator.open(invoice)
+                        }
+                    } label: {
+                        Text(T("offer.convert")).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.primary)
+                    Button {
+                        if let invoice = store.partialInvoice(from: doc.id, basisPoints: 3000) {
+                            expanded = nil
+                            navigator.open(invoice)
+                        }
+                    } label: {
+                        Text(T("offer.partial30")).underline().font(.subheadline.weight(.semibold))
+                    }
+                    .buttonStyle(.plain)
+                }
+                Button {
+                    navigator.offerPath.append(DocRoute(id: doc.id))
+                } label: {
+                    Text(T("offers.open")).font(.subheadline.weight(.heavy)).textCase(.uppercase)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.vertical, 4)
         }
     }
 }
