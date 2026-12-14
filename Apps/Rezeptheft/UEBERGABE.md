@@ -28,7 +28,7 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
 - Design: `entwuerfe/v2/` (5 Grundstile, 8 Bildschirme × 5 Varianten, nachgebessert nach Zweitprüfer `bewerter2.md`). Grundstil **Bonschiene**
   (Bonrot #D2241A, Edelstahlgrau #E4E7EA, Golos Text + JetBrains Mono, 0 px, Zackenkante), Platz 1 überall Variante 2. Stilregister eingetragen (cznay1).
 - App: Bonschiene eingebaut (Commit cfaad7be: `Sources/Views/Bonschiene.swift` mit `Typo`/`Bon`, `Palette` neu, Schriften in `Resources/Fonts`, `UIAppFonts`,
-  40 neue Textschlüssel in 8 Sprachen). **Noch nie kompiliert.** Prüflauf 49326355473 (workflow_dispatch, Stand cfaad7be) wartet auf Mac-Rechner.
+  40 neue Textschlüssel in 8 Sprachen). Prüflauf 49326355473 (Stand cfaad7be) **grün** (Bau und Tests).
   Offen im Aussehen: Kern-Fragebogen/Bezahlseite nur umgefärbt; einige Auswahl-Listen noch rund; Plus-Blatt zeigt nur „Link gefunden“ (Zwischenablage-Abfrage).
 - Astra (cznay1 `docs/qualitaet/gegenlesen/anfrage.txt`, Ergebnis jeweils `docs/qualitaet/gegenlesen/<name>.md`):
   `frage-design-rezepte-1` (blind, erste Fassung v2; Reihenfolge-Schlüssel `entwuerfe/v2/astra-schluessel.json`), `frage-design-rezepte-entwurf-1`
@@ -43,7 +43,7 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
 1. Jede Runde: Prüflauf prüfen (`gh api "repos/nielspiter/neue-app/actions/runs?branch=claude/rezepte-leitbild&per_page=1"`); bei Fehlern Logs lesen, beheben, EIN neuer Lauf.
 2. Astra-Ergebnisse lesen, sobald da: Design Runde 2 (Erwiderung, mit Astras eigenen Entwürfen, blind gemeinsam) → `entwuerfe/abstimmung.md`; Name: beide Listen
    blind gemeinsam bewerten (Runde 2 an Astra), Ergebnis übernehmen → Markenidee → Symbol (Claude ≥ 3 SVG in `marke/`) → Stil an Marke anpassen.
-3. Entwurfs-Frage `koordination/projektseite/fragen/rezepte-entwuerfe.json` aus `entwuerfe/v2/entwuerfe.json` als „erledigt – vorab freigegeben“ (18:15 A) anlegen.
+3. Entwurfs-Frage `fragen/rezepte-entwuerfe.json` angelegt (erledigt – vorab freigegeben); nach Astra-Ergebnis aktualisieren. Astra-Läufe: wenn offene Zeilen und kein Lauf „Konzept-Gegenlesen“ läuft, per workflow dispatch starten (SOLL.md 20:20).
 4. Lücken aus `recherche/funktionsliste.md` als Aufgaben auf die Projektseite, die wichtigsten in Fassung 1 einplanen.
 5. Danach TestFlight (App-Eintrag bei Apple nötig, Frage `rezepte-appstore-eintrag`).
 
