@@ -202,7 +202,7 @@ enum Rechner {
             summen[name, default: 0] += position.wert
         }
         return summen
-            .map { Anteil(name: $0.key, wert: $0.value, prozent: $0.value / gesamt * 100) }
+            .map { Anteil(name: $0.key, wert: $0.value, prozent: $0.value * 100 / gesamt) }
             .sorted { $0.wert == $1.wert ? $0.name < $1.name : $0.wert > $1.wert }
     }
 
@@ -222,7 +222,7 @@ enum Rechner {
         guard gesamt > 0 else { return [] }
         var ergebnis: [Klumpen] = []
         for position in positionen.sorted(by: { $0.wert > $1.wert }) where position.art == .aktie || position.art == .anleihe {
-            let prozent = position.wert / gesamt * 100
+            let prozent = position.wert * 100 / gesamt
             if prozent > grenzeEinzelwert { ergebnis.append(.einzelwert(name: position.name, prozent: prozent)) }
         }
         for anteil in streuung(positionen, nach: .land) where !anteil.name.isEmpty && anteil.name != LandName.welt {

@@ -13,6 +13,7 @@ struct DepotView: View {
     @AppStorage(Steuerland.key) private var landRaw = Steuerland.de.rawValue
     @AppStorage(DepotEinstellung.gemeinsamKey) private var gemeinsam = false
     @AppStorage(DepotEinstellung.depotgebuehrKey) private var depotgebuehr = 0.0
+    @AppStorage(DepotEinstellung.freistellungKey) private var freistellung = 1000.0
 
     private var daten: [PositionsDaten] { positionen.map(\.daten) }
     private var buchungsDaten: [BuchungsDaten] { buchungen.map(\.daten) }
@@ -29,7 +30,7 @@ struct DepotView: View {
                         kopf
                         if Zugang.plus(core) {
                             FreibetragUhr(freibetrag: Rechner.freibetrag(land: land, gemeinsam: gemeinsam, buchungen: buchungsDaten, jahr: jahr),
-                                          jahr: jahr)
+                                          jahr: jahr, freistellung: freistellung)
                             KostenBeleg(kosten: Rechner.kostenImJahr(positionen: daten, buchungen: buchungsDaten,
                                                                      depotgebuehr: depotgebuehr, stichtag: .now),
                                         depotwert: Rechner.depotwert(daten))
@@ -173,6 +174,8 @@ struct PositionsZeile: View {
 struct FreibetragUhr: View {
     let freibetrag: Rechner.Freibetrag
     let jahr: Int
+    /// Freistellungsauftrag bei der Bank (nur DE, aus dem Profil).
+    var freistellung: Double = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -189,6 +192,11 @@ struct FreibetragUhr: View {
                 Text(T("allowance.left", (freibetrag.rest ?? 0).geld))
                     .font(stil.text)
                     .foregroundStyle(stil.tinte)
+                if freistellung > 0 {
+                    Text(freibetrag.verbraucht > freistellung ? T("allowance.order.over", freistellung.geld) : T("allowance.order", freistellung.geld))
+                        .font(stil.notiz)
+                        .foregroundStyle(stil.gedaempft)
+                }
             case .at:
                 HStack(alignment: .lastTextBaseline, spacing: 10) {
                     Zaehlwerk(wert: Int((freibetrag.kest ?? 0).rounded()), stellen: 4)
