@@ -297,3 +297,5 @@ frage-name-verabredet-2: docs/qualitaet/gegenlesen/eingabe/name-verabredet-2-auf
 # Lauf: Satzbuch (Trainings-Tagebuch) Name Runde 2 blind + neue leichte Grundstile, Konto 2 Teil 5
 frage-name-satzbuch-2: docs/qualitaet/gegenlesen/eingabe/name-satzbuch-2-auftrag.md docs/qualitaet/gegenlesen/eingabe/name-satzbuch-2/symbole-blind.jpg
 frage-design-satzbuch-2: docs/qualitaet/gegenlesen/eingabe/design-satzbuch-2-auftrag.md
+# Lauf: PlanDuo/Verabredet – Grundstile v2 (Auftrag 23:05, leicht & modern), Konto 2
+frage-design-verabredet-stil-2: docs/qualitaet/gegenlesen/eingabe/design-verabredet-stil-2-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-verabredet-soll.md docs/qualitaet/gegenlesen/eingabe/design-verabredet-stil-2/stil-A.png docs/qualitaet/gegenlesen/eingabe/design-verabredet-stil-2/stil-B.png docs/qualitaet/gegenlesen/eingabe/design-verabredet-stil-2/stil-C.png docs/qualitaet/gegenlesen/eingabe/design-verabredet-stil-2/stil-D.png
