@@ -1,789 +1,751 @@
 # Gegenlesen: frage-design-schwangerschaft-entwurf-1
 
-Stand: 2026-12-14 18:09 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft-soll.md docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/m-1.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/m-2.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/m-3.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/m-4.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/m-5.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/m-6.jpg · geschätzte Kosten: 0.87 $
+Stand: 2026-12-14 18:44 UTC · Modell: gpt-6.3-astra (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft-entwurf-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft-soll.md docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/m-1.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/m-2.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/m-3.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/m-4.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/m-5.jpg docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft/m-6.jpg · geschätzte Kosten: 0.93 $
 
 Kritik eines zweiten KI-Modells, noch nicht geprüft. Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.
 
-## 1. Grundstil
+## 1. Eigener Grundstil
 
-**Name: Nachtfalz**
+**Name: Nachtatlas**
 
-**Inspiration:** Ein sorgfältig gesetztes Wochenbuch mit gefalzten Seitenmarken, den präzisen Skalen eines Messinstruments und der zurückhaltenden Beleuchtung eines nächtlichen Lesegeräts.
+**Inspiration:** Ein naturkundlicher Feldführer trifft auf eine Seekarte bei Nacht – mit präzisen Maßstrichen, feinen botanischen Zeichnungen und großzügig gesetzten Kapitelüberschriften.
 
 | Merkmal | Entscheidung |
 |---|---|
-| Schriftpaar | **Figtree** für Bedienung, Zahlen und Fließtext; **Source Serif 4** für redaktionelle Überschriften und ausgewählte große Zahlen. Beide Google Fonts, nach meinem Kenntnisstand. |
-| Farbwelt | Tiefes Tintenblau, kühlweißes Papierlicht, Zitronengelb für aktive Bedienung, Hellblau für Verweise. |
-| Flächen | Durchgehender Hintergrund, einzelne angeschnittene Farbflächen, Trennlinien statt Kartenstapel. |
-| Typografie | 14–16 px Nebeninformationen, 17–19 px Lesetext und Bedienung, 26–38 px Überschriften, 48–88 px Leitwerte. |
-| Markenzeichen 1 | **Wochenfalz:** Sieben Tagesfelder mit einer eingeschnittenen, gelben Papiermarke für den aktuellen Tag. |
-| Markenzeichen 2 | **Naturmaß:** Eigenständig gezeichnete Lebensmittel-Silhouette mit Messstrichen und unmittelbar zugeordneten Größenangaben. |
-| Markenzeichen 3 | **Satzkante:** Kräftige gelbe Linie zur Kennzeichnung des wichtigsten Abschnitts, nicht zur Dekoration jeder Überschrift. |
-| Nachtbetrieb | Dunkel als Ausgangspunkt, keine weißen Großflächen. Warnungen bleiben durch Wortlaut verständlich, auch ohne Farbwahrnehmung. |
+| Schriftpaar | **Newsreader** für Überschriften und redaktionelle Aussagen, **Source Sans 3** für Bedienung, Fließtext und Zahlen; beide meines Wissens bei Google Fonts erhältlich. |
+| Grundfarbe | Tiefes, leicht bläuliches Schieferblau statt Schwarz. Helle Schrift ohne grelles Reinweiß. |
+| Akzent | Warmes Messinggelb für die wichtigste Handlung und die aktuelle Position; Eisblau für Verweise und Orientierung. |
+| Formensprache | Offene Flächen, Buchsatz, Trennlinien, schmale Register, wenige bewusst gesetzte Farbflächen. |
+| Schriftstufen | 64–80 px Leitwert, 30–40 px Kapitel, 20–24 px Zwischenüberschrift, 17–19 px Lesetext, 14–16 px Beschriftung. |
+| Markenzeichen 1 | **Wochenlot:** sieben Tagesmarken mit einer gelben, nach unten spitz zulaufenden Datumsfahne. Kein Fortschrittsbalken für die gesamte Schwangerschaft. |
+| Markenzeichen 2 | **Naturstich:** selbst gezeichnete, zweifarbige Lebensmittel-Illustrationen wie aus einem botanischen Bestimmungsbuch. |
+| Markenzeichen 3 | **Randregister:** kleine, eisblaue Orientierungstexte neben großen, warmweißen Leseflächen. Nicht auf jedem Bildschirm gleich eingesetzt. |
 
 ```css
 :root {
-  --bg: #101A2B;
-  --card: #19283D;
-  --ink: #F1F4FA;
-  --sub: #B1C1D6;
-  --line: #41536B;
-  --hair: 1px solid var(--line);
-  --ac: #E9ED83;
-  --onac: #19212B;
-  --ac2: #91CAFF;
-  --warn: #FFB68F;
-  --ok: #80DDC8;
-  --tint: #233B55;
+  --bg: #101F2B;
+  --card: #192F40;
+  --ink: #F2F5F7;
+  --sub: #B8CBD7;
+  --line: #496578;
+  --hair: 1px;
+  --ac: #FFD174;
+  --onac: #142330;
+  --ac2: #91DBFA;
+  --warn: #FFAE96;
+  --ok: #97E2CF;
+  --tint: #214156;
   --radius: 6px;
-  --rule: 3px solid var(--ac);
-  --font: 'Figtree', Arial, sans-serif;
-  --font-head: 'Source Serif 4', Georgia, serif;
-  --font-num: 'Figtree', Arial, sans-serif;
+  --rule: 2px;
+  --font: "Source Sans 3", sans-serif;
+  --font-head: "Newsreader", serif;
+  --font-num: "Source Sans 3", sans-serif;
 }
 ```
 
-**Einordnung der Sicherheit meiner Aussagen:**
+**Einordnung der Verlässlichkeit:**
 
-- **Sicher:** Die vorgelegten sechs Vergleichsbilder, die Anforderungen des Soll-Konzepts, die rechnerischen Zusammenhänge der Beispieldaten und die im HTML festgelegten Gestaltungsentscheidungen.
-- **Aus dem Gedächtnis:** Verfügbarkeit und Eigenschaften der Schriften sowie die allgemeinen medizinischen Ernährungshinweise. Keine aktuelle externe Quellenprüfung.
-- **Entwurf bzw. Schätzung:** Die erwartete Bedienbarkeit, Markenwirkung und Wirkung der Varianten auf unterschiedliche Nutzerinnen. Keine vorgetäuschten Nutzertests.
+- **Sicher:** Die nachfolgenden Entwürfe basieren auf den sechs vorgelegten Vergleichsbildern und dem Soll. Bei 23+4 sind es rechnerisch 115 Tage bis 40+0. Für die Beispieldaten setze ich den 14. Dezember 2026 und den 8. April 2027 konsistent ein.
+- **Aus dem Gedächtnis:** Verfügbarkeit der Schriften und allgemeine medizinische Orientierungstexte. Lebensmittelquellen sind als redaktionelle Quellenzuordnung skizziert, nicht als nachgeschlagene Einzelbelege.
+- **Entwurfsannahme:** Nachtatlas ist zunächst ein dunkles Erscheinungsbild. Für die veröffentlichte App würde ich zusätzlich eine helle Systemvariante entwickeln. Die HTML-Entwürfe sind nicht gerendert oder mit acht Sprachen und Dynamic Type geprüft.
+- **Widerspruch zum Auftrag:** Die Definitionen der Kriterien A–F fehlen. Ich lege deshalb in Abschnitt 3 eine ausdrücklich vorläufige Bewertungsmatrix mit den verlangten Gewichten offen, statt eine vermeintlich vorgegebene Definition zu erfinden.
 
-**Drei bewusste Korrekturen am Ausgangsmaterial:**
+## 2. Zwölf Bildschirmentwürfe
 
-1. Bei **23+4** befindet man sich in der **24. Schwangerschaftswoche**. Bis 40+0 sind es 115 Tage. Bei Montag, 14. Dezember 2026, ergibt sich der 8. April 2027 als errechneter Termin. Diese Angaben bleiben in meinen Entwürfen konsistent.
-2. Der Wehen-Timer zeigt einen eigenen Beispielzustand bei 39+2. Bei 23+4 wäre eine unkommentierte Darstellung der 5-1-1-Regel medizinisch problematisch.
-3. **m-6 zeigt eine Artikelsammlung, kein Prüfergebnis.** Ich entwerfe das tatsächlich verlangte Prüfergebnis. Eine Artikelsammlung mit geändertem Erscheinungsbild würde die Produktaufgabe verfehlen.
+Die CSS-Variablen aus Abschnitt 1 gelten für alle Blöcke. Die beiden Schriftfamilien müssen im umgebenden Dokument bereitstehen. Die oberen knapp 48 Pixel bleiben für die native Statusleiste frei; sämtliche Illustrationen und Diagramme sind eingebettete, eigenständige SVG-Zeichnungen.
 
-## 2. Bildschirmvarianten
-
-Die Blöcke verwenden ausschließlich die Variablen aus Abschnitt 1. Die beiden Schriftfamilien müssen im umgebenden Dokument verfügbar sein. Die obere Freifläche ist für die iOS-Systemanzeige vorgesehen. Die Darstellungen sind statische Entwürfe, keine implementierten Bedienelemente. Die tatsächliche Darstellung mit geladenen Schriften, größeren Systemschriftgraden und allen acht Übersetzungen ist noch zu prüfen.
-
-### 1-a Heute – Wochenblatt: Eine typografische Wochenanzeige mit gefalzter Tagesleiste, gezeichnetem Naturmaß und unmittelbar anschließendem Terminstreifen ersetzt Baby-Kreis, Kennzahlentrio und Artikelkarten.
+### 1-a Heute – Das Tagesblatt: Anstelle des zentralen Babybilds stehen links der Schwangerschaftsstand, darunter ein Tagesmaß, ein Naturstich und eine unmittelbar bedienbare Tagesliste.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:49px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <b style="font-size:21px">Heute</b>
-      <span style="color:var(--sub);font-size:15px">Montag, 14. Dezember</span>
+  <div style="margin:48px 20px 0;font-size:18px;line-height:24px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between">
+      <b style="font:600 33px var(--font-head)">Heute</b>
+      <span style="font-size:16px;color:var(--sub)">Mo, 14. Dezember</span>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
-      <b style="font:700 76px/1 var(--font-num);letter-spacing:-4px">23+4</b>
-      <div style="text-align:right">
-        <div style="font-size:18px;font-weight:700">24. Woche</div>
-        <div style="font-size:15px;color:var(--sub);margin-top:5px">Noch 115 Tage</div>
-        <div style="font-size:15px;color:var(--sub)">Termin 8. April</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+      <b style="font:700 76px/84px var(--font-num);letter-spacing:-3px">23+4</b>
+      <div style="text-align:right;line-height:23px">
+        <b style="color:var(--ac)">24. Woche</b><br>
+        Noch <b>115 Tage</b><br>
+        <span style="color:var(--sub);font-size:16px">bis 8. April</span>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;border-top:var(--hair);font-size:15px;margin-top:12px;color:var(--sub)">
-      <div style="padding:8px 0">Do<br>10</div>
-      <div style="padding:8px 0">Fr<br>11</div>
-      <div style="padding:8px 0">Sa<br>12</div>
-      <div style="padding:8px 0">So<br>13</div>
-      <b style="padding:8px 0 15px;background:var(--ac);color:var(--onac);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)">Mo<br>14</b>
-      <div style="padding:8px 0">Di<br>15</div>
-      <div style="padding:8px 0">Mi<br>16</div>
-    </div>
-    <div style="display:flex;align-items:center;gap:16px;margin:9px 0 17px">
-      <svg width="153" height="82" viewBox="0 0 153 82" style="flex-shrink:0" aria-label="Gezeichneter Maiskolben mit Maßstrichen">
-        <path fill="var(--ac)" d="M15 33Q31 13 119 17Q146 18 146 30Q146 45 118 48L34 53Q13 50 15 33Z"/>
-        <path fill="var(--onac)" opacity=".37" d="M36 19l3 33h2l-2-33zm15-2 3 35h2l-2-35zm15-1 3 35h2l-2-35zm15 0 3 34h2l-2-34zm15 0 3 33h2l-2-33zm15 0 3 32h2l-2-32zm15 2 3 28h2l-2-28zM18 29l124-4v2L18 31zm0 11 125-5v2L18 42z"/>
-        <path fill="var(--ok)" d="M4 58Q31 37 92 48Q50 63 4 58ZM11 54Q8 23 42 8Q21 32 36 50Z"/>
-        <path fill="var(--sub)" d="M7 71h139v1H7zM7 63h2v9H7zm28 4h1v5h-1zm27 0h1v5h-1zm28 0h1v5h-1zm27 0h1v5h-1zm27-4h2v9h-2z"/>
+    <svg width="350" height="49" viewBox="0 0 350 49" style="display:block;margin:2px 0 9px">
+      <path d="M0 8H350 M25 3V15 M75 3V15 M125 3V15 M175 3V15 M275 3V15 M325 3V15" style="stroke:var(--line);stroke-width:var(--rule);fill:none"/>
+      <path d="M207 0H243V33L225 44L207 33Z" style="fill:var(--ac)"/>
+      <g style="font:600 16px var(--font);fill:var(--sub);text-anchor:middle">
+        <text x="25" y="37">Do</text><text x="75" y="37">Fr</text>
+        <text x="125" y="37">Sa</text><text x="175" y="37">So</text>
+        <text x="225" y="26" style="fill:var(--onac)">Mo</text>
+        <text x="275" y="37">Di</text><text x="325" y="37">Mi</text>
+      </g>
+    </svg>
+    <div style="display:flex;align-items:center;border-top:var(--hair) solid var(--line);border-bottom:var(--hair) solid var(--line);padding:5px 0">
+      <svg width="139" height="102" viewBox="0 0 160 110">
+        <g transform="translate(21 83) rotate(-29)" style="stroke:var(--ac);stroke-width:var(--hair);fill:none">
+          <path d="M7 0Q12 -23 48 -22Q104 -23 126 -9Q141 0 126 9Q99 24 48 22Q12 22 7 0Z" style="stroke-width:var(--rule)"/>
+          <path d="M11 0Q61 -5 133 0M16 -10Q62 -15 127 -7M16 10Q62 15 127 7M29 -19Q22 0 29 19M41 -21Q34 0 41 21M53 -22Q47 0 53 22M65 -22Q59 0 65 22M77 -21Q72 0 77 21M89 -20Q85 0 89 20M101 -17Q98 0 101 17M113 -13Q111 0 113 13M124 -8V8"/>
+          <path d="M0 4Q20 43 83 32Q45 30 13 8M0 4Q9 -37 62 -35Q29 -27 13 -5M4 2L-12 3M7 8L-10 12" style="stroke:var(--ac2);stroke-width:var(--rule);fill:var(--bg)"/>
+          <path d="M7 8Q35 33 67 31M5 -1Q18 -25 48 -31" style="stroke:var(--ac2)"/>
+        </g>
       </svg>
-      <div>
-        <div style="font:600 22px/1.15 var(--font-head)">Ein Maiskolben</div>
-        <div style="font-size:18px;margin-top:6px">ca. 29 cm · 600 g</div>
-        <div style="font-size:14px;color:var(--sub);margin-top:3px">Größenvergleich</div>
+      <div style="padding-left:12px">
+        <span style="color:var(--sub);font-size:15px">Etwa so lang wie ein</span><br>
+        <b style="font:600 27px/32px var(--font-head)">Maiskolben</b><br>
+        <span style="font-size:17px">ca. 29 cm · 600 g</span>
       </div>
     </div>
-    <div style="background:var(--card);border-left:var(--rule);padding:13px 15px">
-      <div style="color:var(--sub);font-size:15px">Nächste Vorsorge</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-        <b style="font-size:21px">Do, 17. Dez. · 10:30</b>
-        <span style="color:var(--ac2);font-size:23px">→</span>
-      </div>
-    </div>
-    <div style="font-size:15px;color:var(--sub);margin-top:21px">Direkt eintragen</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:9px;border-top:var(--hair);border-bottom:var(--hair);font-size:17px;font-weight:600;line-height:1.25;color:var(--ac2)">
-      <div style="padding:12px 0">Tritte<br>zählen</div>
-      <div style="padding:12px;border-left:var(--hair)">Wehen<br>messen</div>
-      <div style="padding:12px;border-left:var(--hair)">Gewicht<br>eintragen</div>
-    </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:21px">
-      <b style="font-size:19px">Heute abhaken</b>
-      <span style="font-size:14px;color:var(--sub)">1 von 2</span>
-    </div>
-    <div style="display:flex;gap:28px;font-size:17px;margin:14px 0 19px">
-      <div style="display:flex;gap:9px;align-items:center"><b style="background:var(--ac);color:var(--onac);width:23px;height:23px;text-align:center;line-height:23px;border-radius:var(--radius)">✓</b>Folsäure</div>
-      <div style="display:flex;gap:9px;align-items:center"><span style="border:var(--hair);width:21px;height:21px;border-radius:var(--radius)"></span>Jod</div>
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:17px"><span>Koffein heute</span><b>85 von 200 mg</b></div>
-    <div style="height:8px;background:var(--tint);margin-top:10px"><div style="height:100%;width:42.5%;background:var(--ac)"></div></div>
-  </div>
-  <nav style="position:absolute;bottom:0;left:0;right:0;height:62px;padding:0 8px 28px;background:var(--card);border-top:var(--hair);display:grid;grid-template-columns:1fr 1fr 1.15fr 1.35fr .65fr;align-items:center;text-align:center;font-size:14px;color:var(--sub)">
-    <b style="color:var(--ac);border-top:var(--rule);padding:17px 0">Heute</b><span>Woche</span><span style="background:var(--tint);color:var(--ink);padding:7px 0;border-radius:var(--radius)">Essen<br>prüfen</span><span>Werkzeuge</span><span>Ich</span>
-  </nav>
-</div>
-```
-
-### 1-b Heute – Tagesagenda: Der nächste reale Termin führt die Seite an, während eine senkrechte Wochenfalz den Entwicklungsstand vom untenliegenden Aktionsverzeichnis trennt.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:49px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <div style="font:600 32px/1 var(--font-head)">Heute</div>
-      <span style="font-size:15px;color:var(--sub)">Mo, 14. Dezember</span>
-    </div>
-    <div style="display:flex;align-items:center;border-top:var(--rule);border-bottom:var(--hair);margin-top:16px;padding:12px 0 14px">
-      <div style="width:87px;color:var(--ac)">
-        <div style="font:600 52px/1 var(--font-head)">17.</div>
-        <div style="font-size:15px">Dezember</div>
-      </div>
-      <div style="padding-left:17px;border-left:var(--hair);flex:1">
-        <div style="font-size:15px;color:var(--sub)">In drei Tagen</div>
-        <b style="display:block;font-size:20px;margin-top:4px">Vorsorgetermin</b>
-        <div style="margin-top:4px;font-size:17px">Donnerstag, 10:30</div>
-      </div>
+    <div style="padding:15px 0;display:flex;align-items:center;justify-content:space-between">
+      <div><span style="font-size:15px;color:var(--ac2)">Nächste Vorsorge</span><br><b>Fr, 18. Dez. · 10:30 Uhr</b></div>
       <span style="font-size:25px;color:var(--ac2)">→</span>
     </div>
-    <div style="display:flex;margin-top:17px;gap:22px">
-      <div style="width:54px;font-size:14px;color:var(--sub);text-align:center;line-height:33px;border-right:var(--hair)">
-        <div>Do 10</div>
-        <div>Fr 11</div>
-        <div>Sa 12</div>
-        <div>So 13</div>
-        <div style="background:var(--ac);color:var(--onac);font-weight:700;width:66px;clip-path:polygon(0 0,100% 0,85% 50%,100% 100%,0 100%);text-align:left;padding-left:5px">Mo 14</div>
-        <div>Di 15</div>
-        <div>Mi 16</div>
-      </div>
-      <div style="flex:1">
-        <div style="display:flex;align-items:baseline;gap:13px">
-          <b style="font:700 52px/1 var(--font-num);letter-spacing:-2px">23+4</b>
-          <span style="font-size:17px">24. Woche</span>
-        </div>
-        <div style="margin-top:8px;font-size:16px;color:var(--sub)">115 Tage bis zum 8. April</div>
-        <svg width="245" height="91" viewBox="0 0 245 91" style="display:block;margin:7px 0" aria-label="Maiskolben als Größenvergleich">
-          <path fill="var(--ac)" d="M24 38Q37 14 189 14Q229 15 229 34Q226 53 191 55L53 61Q25 61 24 38Z"/>
-          <path fill="var(--onac)" opacity=".4" d="M50 23l3 37h2l-3-37zm20-3 3 39h2l-3-39zm20-2 3 40h2l-3-40zm20-2 3 42h2l-3-42zm20-1 3 42h2l-3-42zm20-1 3 42h2l-3-42zm20 0 3 42h2l-3-42zm20 0 3 40h2l-3-40zm19 4 3 32h2l-3-32zM28 34l196-9v2L28 36zm0 14 197-9v2L28 50z"/>
-          <path fill="var(--ok)" d="M5 64Q53 42 144 53Q51 76 5 64ZM16 62Q8 29 71 6Q34 33 57 56Z"/>
-          <path fill="var(--sub)" d="M9 81h219v1H9zM9 74h2v8H9zm43 3h1v5h-1zm44 0h1v5h-1zm44 0h1v5h-1zm44 0h1v5h-1zm42-3h2v8h-2z"/>
-        </svg>
-        <b style="font-size:18px">Etwa ein Maiskolben</b>
-        <div style="font-size:16px;color:var(--sub);margin-top:4px">ca. 29 cm lang · 600 g</div>
-      </div>
+    <div style="margin:0 -20px;background:var(--card);padding:0 20px;font-size:19px;font-weight:600">
+      <div style="padding:12px 0;border-bottom:var(--hair) solid var(--line)"><span style="float:right;color:var(--ac2)">→</span>Tritte zählen</div>
+      <div style="padding:12px 0;border-bottom:var(--hair) solid var(--line)"><span style="float:right;color:var(--ac2)">→</span>Wehen messen</div>
+      <div style="padding:12px 0"><span style="float:right;color:var(--ac2)">＋</span>Gewicht eintragen</div>
     </div>
-    <div style="margin-top:19px;background:var(--card);padding:13px 14px">
-      <div style="display:flex;justify-content:space-between;font-size:17px"><b>Folsäure</b><span style="color:var(--ok)">✓ genommen</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:17px;margin-top:12px"><b>Jod</b><span style="color:var(--ac2)">Abhaken</span></div>
-      <div style="border-top:var(--hair);margin-top:13px;padding-top:12px;display:flex;justify-content:space-between;font-size:16px"><span>Koffein heute</span><b>85 / 200 mg</b></div>
+    <div style="display:flex;gap:36px;padding:19px 0;align-items:center">
+      <span><b style="display:inline-block;width:23px;text-align:center;background:var(--ac);color:var(--onac);border-radius:var(--radius);margin-right:7px">✓</b>Folsäure</span>
+      <span><i style="display:inline-block;width:21px;height:21px;border:var(--rule) solid var(--sub);border-radius:var(--radius);vertical-align:middle;margin-right:7px"></i>Jod</span>
     </div>
-    <div style="margin-top:20px;font-size:18px;font-weight:600">
-      <div style="display:flex;justify-content:space-between;line-height:43px;border-top:var(--hair)"><span>Tritte zählen</span><span style="color:var(--ac2)">→</span></div>
-      <div style="display:flex;justify-content:space-between;line-height:43px;border-top:var(--hair)"><span>Wehen messen</span><span style="color:var(--ac2)">→</span></div>
-      <div style="display:flex;justify-content:space-between;line-height:43px;border-top:var(--hair)"><span>Gewicht eintragen</span><span style="color:var(--ac2)">→</span></div>
+    <div style="border-top:var(--hair) solid var(--line);padding-top:13px">
+      <div style="display:flex;justify-content:space-between"><b>Koffein heute</b><span>80 / 200 mg</span></div>
+      <div style="height:7px;background:var(--line);margin-top:10px"><div style="width:40%;height:100%;background:var(--ac2)"></div></div>
+      <div style="color:var(--ac2);font-size:16px;margin-top:8px">＋ Getränk eintragen</div>
     </div>
   </div>
-  <nav style="position:absolute;bottom:0;left:0;right:0;height:62px;padding:0 8px 28px;background:var(--card);border-top:var(--hair);display:grid;grid-template-columns:1fr 1fr 1.15fr 1.35fr .65fr;align-items:center;text-align:center;font-size:14px;color:var(--sub)">
-    <b style="color:var(--ac);border-top:var(--rule);padding:17px 0">Heute</b><span>Woche</span><span style="background:var(--tint);color:var(--ink);padding:7px 0;border-radius:var(--radius)">Essen<br>prüfen</span><span>Werkzeuge</span><span>Ich</span>
+  <nav style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 6px 23px;display:grid;grid-template-columns:72px 76px 82px 100px 48px;align-items:center;text-align:center;background:var(--card);border-top:var(--hair) solid var(--line);font-size:15px;color:var(--sub)">
+    <b style="color:var(--ac);text-decoration:underline;text-underline-offset:7px">Heute</b><span>Woche</span><b style="background:var(--tint);color:var(--ink);padding:6px 0;border-radius:var(--radius);line-height:17px">Essen<br>prüfen</b><span>Werkzeuge</span><span>Ich</span>
   </nav>
 </div>
 ```
 
-### 2-a Wehen-Timer – Messprotokoll: Ein waagerechtes Dauerdiagramm mit getrennten Startabständen, offenem Sicherheitshinweis und breitem Stoppknopf am unteren Rand ersetzt Kreistaste und einfache Verlaufstabelle.
+### 1-b Heute – Die Tagesagenda: Ein groß gesetzter nächster Termin führt die Seite an, während Schwangerschaftsstand, Naturstich und Tagesaufgaben als unterschiedlich gewichtete Abschnitte folgen.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:48px 20px 0">
-    <div style="display:flex;align-items:center;justify-content:space-between">
-      <span style="color:var(--ac2);font-size:16px">‹ Werkzeuge</span>
-      <span style="font-size:15px;color:var(--sub)">39+2</span>
+  <div style="padding:48px 20px 19px;background:var(--card)">
+    <div style="font-size:16px;color:var(--sub);display:flex;justify-content:space-between">
+      <b style="color:var(--ink)">Heute · Mo, 14. Dez.</b><span>24. Woche</span>
     </div>
-    <div style="font:600 32px/1.15 var(--font-head);margin-top:13px">Wehen messen</div>
-    <div style="margin:15px 0 19px;background:var(--card);padding:13px 14px;font-size:16px;line-height:1.35">
-      <b style="color:var(--warn)">Sofort die Klinik anrufen</b>
-      <div style="margin-top:4px">Bei Blutung, Fruchtwasserabgang oder starken Schmerzen. Bei starker Blutung oder akuter Gefahr: <b>112.</b></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <b style="font-size:20px">Letzte Wehen</b>
-      <span style="font-size:15px;color:var(--ac2)">Verlauf</span>
-    </div>
-    <div style="display:grid;grid-template-columns:74px 1fr 83px;align-items:center;margin-top:12px;color:var(--sub);font-size:14px">
-      <span>Beginn</span><span>Dauer</span><span style="text-align:right">Abstand¹</span>
-    </div>
-    <div style="font-size:17px;font-family:var(--font-num);font-variant-numeric:tabular-nums">
-      <div style="display:grid;grid-template-columns:74px 1fr 83px;align-items:center;height:44px;border-bottom:var(--hair)">
-        <span>09:36</span><div style="display:flex;align-items:center;gap:8px"><div style="height:12px;width:100px;background:var(--ac2)"></div><b>62 s</b></div><span style="text-align:right">6:10</span>
+    <div style="font:600 35px/40px var(--font-head);margin:21px 0 13px">Ihre nächste Vorsorge</div>
+    <div style="display:flex;align-items:center;gap:18px">
+      <b style="font:700 66px/67px var(--font-num);color:var(--ac)">18</b>
+      <div style="border-left:var(--hair) solid var(--line);padding-left:17px;font-size:19px;line-height:26px;flex:1">
+        <b>Freitag, Dezember</b><br>10:30 Uhr
       </div>
-      <div style="display:grid;grid-template-columns:74px 1fr 83px;align-items:center;height:44px;border-bottom:var(--hair)">
-        <span>09:30</span><div style="display:flex;align-items:center;gap:8px"><div style="height:12px;width:94px;background:var(--ac2)"></div><b>58 s</b></div><span style="text-align:right">6:30</span>
-      </div>
-      <div style="display:grid;grid-template-columns:74px 1fr 83px;align-items:center;height:44px;border-bottom:var(--hair)">
-        <span>09:24</span><div style="display:flex;align-items:center;gap:8px"><div style="height:12px;width:82px;background:var(--ac2)"></div><b>51 s</b></div><span style="text-align:right">–</span>
-      </div>
-    </div>
-    <div style="color:var(--sub);font-size:14px;margin-top:8px">¹ Von Beginn zu Beginn, in Minuten:Sekunden.</div>
-    <div style="font-size:16px;line-height:1.35;margin-top:18px">
-      <b>5–1–1 ist eine Orientierung:</b> etwa alle 5 Minuten, je 1 Minute lang, seit 1 Stunde. Bei Unsicherheit früher anrufen.
-    </div>
-    <div style="margin-top:19px;display:flex;justify-content:space-between;align-items:end;border-top:var(--rule);padding-top:10px">
-      <div>
-        <div style="font-size:16px;color:var(--ac)">Aktuelle Wehe</div>
-        <b style="font:700 63px/1.05 var(--font-num);letter-spacing:-2px;font-variant-numeric:tabular-nums">00:42</b>
-      </div>
-      <div style="font-size:15px;color:var(--sub);text-align:right;line-height:1.4;padding-bottom:5px">Start 09:42<br>Abstand 5:40</div>
+      <span style="font-size:27px;color:var(--ac2)">→</span>
     </div>
   </div>
-  <div style="position:absolute;bottom:107px;left:20px;right:20px;background:var(--ac);color:var(--onac);border-radius:var(--radius);height:77px;display:flex;align-items:center;justify-content:center;gap:15px;font-weight:700;font-size:23px">
-    <span style="width:19px;height:19px;background:var(--onac)"></span>Wehe beenden
-  </div>
-  <nav style="position:absolute;bottom:0;left:0;right:0;height:62px;padding:0 8px 28px;background:var(--card);border-top:var(--hair);display:grid;grid-template-columns:1fr 1fr 1.15fr 1.35fr .65fr;align-items:center;text-align:center;font-size:14px;color:var(--sub)">
-    <span>Heute</span><span>Woche</span><span style="background:var(--tint);color:var(--ink);padding:7px 0;border-radius:var(--radius)">Essen<br>prüfen</span><b style="color:var(--ac);border-top:var(--rule);padding:17px 0">Werkzeuge</b><span>Ich</span>
-  </nav>
-</div>
-```
-
-### 2-b Wehen-Timer – Zeitfenster: Eine asymmetrische Live-Anzeige und eine maßstäbliche Zeitachse zeigen das Messgeschehen gemeinsam, darunter liegen Sicherheitstext und ein zweigeteilter Aktionsbalken.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:48px 20px 0">
-    <div style="display:flex;justify-content:space-between;font-size:16px;align-items:center">
-      <span style="color:var(--ac2)">‹ Werkzeuge</span>
-      <span style="color:var(--sub)">39+2</span>
-    </div>
-    <div style="margin-top:22px;border-left:var(--rule);padding-left:15px">
-      <div style="font-size:19px;font-weight:600">Wehe seit 09:42 Uhr</div>
-      <div style="font:700 86px/1.08 var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:-4px">00:42</div>
-      <div style="font-size:17px;color:var(--sub)">5:40 Min. seit dem vorigen Beginn</div>
-    </div>
-    <div style="margin-top:25px;display:flex;justify-content:space-between;align-items:baseline">
-      <b style="font-size:19px">Letzte 20 Minuten</b>
-      <span style="color:var(--ac2);font-size:15px">Alle Einträge</span>
-    </div>
-    <div style="margin-top:16px;font-family:var(--font-num);font-size:14px">
-      <div style="position:relative;height:66px;background:var(--card);border-bottom:var(--hair)">
-        <div style="position:absolute;left:5%;bottom:0;width:4.25%;height:35px;background:var(--ac2)"></div>
-        <div style="position:absolute;left:37.5%;bottom:0;width:4.83%;height:35px;background:var(--ac2)"></div>
-        <div style="position:absolute;left:68.33%;bottom:0;width:5.17%;height:35px;background:var(--ac2)"></div>
-        <div style="position:absolute;right:0;bottom:0;width:3.5%;height:35px;background:var(--ac)"></div>
-        <span style="position:absolute;left:3%;top:7px">51 s</span>
-        <span style="position:absolute;left:35%;top:7px">58 s</span>
-        <span style="position:absolute;left:66%;top:7px">62 s</span>
-        <b style="position:absolute;right:2%;top:7px;color:var(--ac)">42 s</b>
-      </div>
-      <div style="display:flex;justify-content:space-between;margin-top:6px;color:var(--sub)">
-        <span>09:23</span><span>09:33</span><span>09:43</span>
-      </div>
-      <div style="display:flex;gap:20px;margin-top:12px">
-        <span style="color:var(--ac2)">Beendete Wehen</span>
-        <b style="color:var(--ac)">Laufende Wehe</b>
-      </div>
-    </div>
-    <div style="margin-top:21px;border-top:var(--hair);padding-top:13px;font-size:16px;line-height:1.4">
-      <b>Wann die Klinik anrufen?</b>
-      <div style="margin-top:5px">5–1–1 als Faustregel: alle 5 Minuten, etwa 1 Minute lang, seit 1 Stunde. Die Absprache mit Ihrer Klinik geht vor.</div>
-    </div>
-    <div style="margin-top:15px;padding:12px 14px;background:var(--card);font-size:16px;line-height:1.35">
-      <b style="color:var(--warn)">Nicht auf die Faustregel warten.</b>
-      <div style="margin-top:4px">Bei Blutung, Fruchtwasserabgang oder starken Schmerzen sofort die Klinik anrufen. Bei akuter Gefahr: <b>112.</b></div>
-    </div>
-  </div>
-  <div style="position:absolute;left:0;right:0;bottom:106px;background:var(--ac);color:var(--onac);display:flex;align-items:center;height:75px">
-    <div style="padding:0 20px;font:700 26px var(--font-num)">00:42</div>
-    <div style="font-size:23px;font-weight:700;flex:1;text-align:center;padding-right:19px">Wehe beenden</div>
-  </div>
-  <nav style="position:absolute;bottom:0;left:0;right:0;height:62px;padding:0 8px 28px;background:var(--card);border-top:var(--hair);display:grid;grid-template-columns:1fr 1fr 1.15fr 1.35fr .65fr;align-items:center;text-align:center;font-size:14px;color:var(--sub)">
-    <span>Heute</span><span>Woche</span><span style="background:var(--tint);color:var(--ink);padding:7px 0;border-radius:var(--radius)">Essen<br>prüfen</span><b style="color:var(--ac);border-top:var(--rule);padding:17px 0">Werkzeuge</b><span>Ich</span>
-  </nav>
-</div>
-```
-
-### 3-a Woche – Lesebogen: Eine redaktionelle Doppelschlagzeile eröffnet vier unterschiedlich gesetzte Lesebereiche, während die Wochenwahl als blätterbare Fußzeile statt als horizontale Kopfleiste erscheint.
-
-```html
-<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:48px 21px 0">
+  <div style="margin:16px 20px 0;font-size:18px">
     <div style="display:flex;align-items:baseline;justify-content:space-between">
-      <b style="font-size:18px;color:var(--ac)">24. Woche</b>
-      <span style="font-size:15px;color:var(--sub)">23+0 bis 23+6</span>
+      <b style="font:700 46px/52px var(--font-num)">23+4</b>
+      <span>Noch <b style="color:var(--ac)">115 Tage</b> bis 8. April</span>
     </div>
-    <div style="font:600 38px/1.05 var(--font-head);margin:18px 0 12px;letter-spacing:-.7px">Was von außen<br>ankommt</div>
-    <div style="display:flex;align-items:center;gap:13px;font-size:16px;color:var(--sub);border-bottom:var(--hair);padding-bottom:15px">
-      <span>10.–16. Dezember</span><span>·</span><span>2. Trimester</span>
+    <svg width="350" height="46" viewBox="0 0 350 46" style="display:block;margin-top:5px">
+      <path d="M0 8H350M25 3V15M75 3V15M125 3V15M175 3V15M275 3V15M325 3V15" style="stroke:var(--line);stroke-width:var(--rule);fill:none"/>
+      <path d="M207 0H243V32L225 43L207 32Z" style="fill:var(--ac)"/>
+      <g style="font:600 16px var(--font);fill:var(--sub);text-anchor:middle">
+        <text x="25" y="36">Do</text><text x="75" y="36">Fr</text><text x="125" y="36">Sa</text><text x="175" y="36">So</text><text x="225" y="25" style="fill:var(--onac)">Mo</text><text x="275" y="36">Di</text><text x="325" y="36">Mi</text>
+      </g>
+    </svg>
+    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:var(--hair) solid var(--line)">
+      <div>
+        <div style="font:600 25px/31px var(--font-head)">Ein Maiskolben</div>
+        <span style="font-size:16px;color:var(--sub)">Als Größenvergleich</span>
+        <div style="margin-top:4px">ca. 29 cm · 600 g</div>
+      </div>
+      <svg width="135" height="105" viewBox="0 0 160 110">
+        <g transform="translate(21 83) rotate(-29)" style="stroke:var(--ac);stroke-width:var(--hair);fill:none">
+          <path d="M7 0Q12 -23 48 -22Q104 -23 126 -9Q141 0 126 9Q99 24 48 22Q12 22 7 0Z" style="stroke-width:var(--rule)"/>
+          <path d="M11 0Q61 -5 133 0M16 -10Q62 -15 127 -7M16 10Q62 15 127 7M29 -19Q22 0 29 19M41 -21Q34 0 41 21M53 -22Q47 0 53 22M65 -22Q59 0 65 22M77 -21Q72 0 77 21M89 -20Q85 0 89 20M101 -17Q98 0 101 17M113 -13Q111 0 113 13M124 -8V8"/>
+          <path d="M0 4Q20 43 83 32Q45 30 13 8M0 4Q9 -37 62 -35Q29 -27 13 -5M4 2L-12 3M7 8L-10 12" style="stroke:var(--ac2);stroke-width:var(--rule);fill:var(--bg)"/>
+          <path d="M7 8Q35 33 67 31M5 -1Q18 -25 48 -31" style="stroke:var(--ac2)"/>
+        </g>
+      </svg>
     </div>
-    <div style="margin-top:18px">
-      <b style="font-size:19px">Ihr Baby</b>
-      <div style="font-size:17px;line-height:1.38;margin-top:6px">Das Gehör entwickelt sich weiter. Manche Geräusche von außen können Ihr Baby bereits erreichen – gedämpft durch Ihren Körper und das Fruchtwasser.</div>
-      <div style="font-size:15px;color:var(--sub);margin-top:8px">Ungefähr 29 cm und 600 g. Das sind Richtwerte.</div>
+    <div style="font:600 25px var(--font-head);margin:17px 0 10px">Für heute</div>
+    <div style="display:flex;align-items:center;gap:30px;padding-bottom:15px">
+      <span style="color:var(--ok)"><b style="margin-right:7px">✓</b>Folsäure</span>
+      <span><i style="display:inline-block;width:18px;height:18px;vertical-align:middle;border:var(--rule) solid var(--sub);border-radius:var(--radius);margin-right:8px"></i>Jod</span>
     </div>
-    <div style="margin-top:20px;padding:13px 0 13px 15px;border-left:var(--rule)">
-      <div style="font-size:15px;color:var(--ac);font-weight:700">Meilenstein</div>
-      <div style="font:600 23px/1.2 var(--font-head);margin-top:5px">Auch Ihre Stimme ist Teil seiner Klangwelt.</div>
-    </div>
-    <div style="margin-top:18px">
-      <b style="font-size:19px">Ihr Körper</b>
-      <div style="font-size:17px;line-height:1.38;margin-top:6px">Der wachsende Bauch verändert Ihre Haltung. Vielleicht spüren Sie das besonders nach langem Sitzen im Rücken.</div>
-    </div>
-    <div style="margin-top:19px;background:var(--card);padding:14px 15px">
-      <b style="font-size:17px;color:var(--ac2)">Für die nächste Vorsorge</b>
-      <div style="font-size:17px;line-height:1.35;margin-top:5px">Notieren Sie, was Sie beim nächsten Termin fragen möchten.</div>
+    <div style="display:flex;justify-content:space-between"><span>Koffein heute</span><b>80 / 200 mg</b></div>
+    <div style="height:7px;background:var(--line);margin:9px 0 19px"><div style="height:100%;width:40%;background:var(--ac2)"></div></div>
+    <div style="background:var(--ac);color:var(--onac);font-weight:700;font-size:20px;text-align:center;padding:15px;border-radius:var(--radius)">Tritte zählen</div>
+    <div style="display:flex;justify-content:space-between;color:var(--ac2);font-weight:600;padding:17px 0;font-size:17px">
+      <span>Wehen messen →</span><span>Gewicht eintragen →</span>
     </div>
   </div>
-  <div style="position:absolute;bottom:107px;left:20px;right:20px;border-top:var(--hair);height:53px;display:flex;justify-content:space-between;align-items:center;font-size:17px">
-    <b style="color:var(--ac2)">‹ Woche 23</b>
-    <span style="font-size:15px;color:var(--sub)">Alle 4–42</span>
-    <b style="color:var(--ac2)">Woche 25 ›</b>
-  </div>
-  <nav style="position:absolute;bottom:0;left:0;right:0;height:62px;padding:0 8px 28px;background:var(--card);border-top:var(--hair);display:grid;grid-template-columns:1fr 1fr 1.15fr 1.35fr .65fr;align-items:center;text-align:center;font-size:14px;color:var(--sub)">
-    <span>Heute</span><b style="color:var(--ac);border-top:var(--rule);padding:17px 0">Woche</b><span style="background:var(--tint);color:var(--ink);padding:7px 0;border-radius:var(--radius)">Essen<br>prüfen</span><span>Werkzeuge</span><span>Ich</span>
+  <nav style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 6px 23px;display:grid;grid-template-columns:72px 76px 82px 100px 48px;align-items:center;text-align:center;background:var(--card);border-top:var(--hair) solid var(--line);font-size:15px;color:var(--sub)">
+    <b style="color:var(--ac);text-decoration:underline;text-underline-offset:7px">Heute</b><span>Woche</span><b style="background:var(--tint);color:var(--ink);padding:6px 0;border-radius:var(--radius);line-height:17px">Essen<br>prüfen</b><span>Werkzeuge</span><span>Ich</span>
   </nav>
 </div>
 ```
 
-### 3-b Woche – Randregister: Ein senkrechtes Wochenregister am linken Seitenrand begleitet eine nach Meilenstein, Entwicklung, Körper und Tätigkeit gegliederte schmale Lesespalte.
+### 2-a Wehen-Timer – Die Messstation: Statt eines dominierenden runden Stoppknopfs und einer Datentabelle stehen Sicherheitshinweis, linksbündiger Messwert, breiter Stoppknopf und ein Dauerdiagramm im Mittelpunkt.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:48px 20px 0">
+  <div style="margin:48px 20px 0;font-size:18px">
+    <div style="color:var(--ac2);font-size:17px">‹ Werkzeuge</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin:13px 0 16px">
+      <b style="font:600 34px var(--font-head)">Wehen messen</b>
+      <span style="color:var(--sub)">23+4</span>
+    </div>
+    <div style="border-left:var(--rule) solid var(--warn);padding:3px 0 3px 13px;line-height:22px;font-size:17px">
+      <b style="color:var(--warn)">Vor 37+0 nicht abwarten.</b><br>
+      Bei Wehenverdacht, Blutung, Fruchtwasserabgang oder starken Schmerzen sofort die Klinik anrufen.
+      <div style="color:var(--ac2);font-weight:700;margin-top:8px">Klinik anrufen →</div>
+    </div>
+    <div style="margin-top:21px;border-top:var(--hair) solid var(--line);padding-top:13px">
+      <div style="display:flex;justify-content:space-between;color:var(--sub);font-size:16px">
+        <b style="color:var(--ac)">Messung läuft</b><span>Beginn 09:41</span>
+      </div>
+      <div style="font:700 78px/85px var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:-2px">00:42</div>
+      <div style="font-size:17px;color:var(--sub)">Letzter Startabstand: <b style="color:var(--ink)">6 Min.</b></div>
+    </div>
+    <div style="margin:16px 0 23px;padding:21px 15px;background:var(--ac);color:var(--onac);font-size:23px;font-weight:700;border-radius:var(--radius);text-align:center">
+      Wehe beenden
+    </div>
     <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <div style="font:600 31px/1.15 var(--font-head)">Die 24. Woche</div>
-      <span style="color:var(--ac2);font-size:16px">Alle 4–42</span>
+      <b style="font:600 24px var(--font-head)">Letzte Wehen</b>
+      <span style="font-size:15px;color:var(--sub)">Dauer in Sekunden</span>
     </div>
-    <div style="font-size:16px;color:var(--sub);margin-top:8px">23+0 bis 23+6 · heute 23+4</div>
-  </div>
-  <div style="display:flex;margin-top:22px;gap:20px;padding-right:20px">
-    <div style="width:64px;flex-shrink:0;background:var(--card);text-align:center;color:var(--sub);font:500 20px/57px var(--font-num)">
-      <div style="color:var(--ac2);font-size:25px">↑</div>
-      <div>21</div>
-      <div>22</div>
-      <div>23</div>
-      <div style="width:72px;background:var(--ac);color:var(--onac);font-weight:700;clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%)">24</div>
-      <div>25</div>
-      <div>26</div>
-      <div>27</div>
-      <div style="color:var(--ac2);font-size:25px">↓</div>
-    </div>
-    <div style="flex:1">
-      <div style="font-size:15px;color:var(--ac);font-weight:700">MEILENSTEIN</div>
-      <div style="font:600 29px/1.12 var(--font-head);margin-top:7px">Die Welt wird hörbar.</div>
-      <div style="font-size:17px;line-height:1.4;margin-top:10px">Geräusche von außen können Ihr Baby jetzt erreichen.</div>
-      <div style="border-top:var(--hair);margin-top:19px;padding-top:15px">
-        <b style="font-size:19px">Ihr Baby</b>
-        <div style="font-size:17px;line-height:1.4;margin-top:5px">Die Lunge entwickelt sich weiter. Ihr Baby übt unter anderem das Schlucken.</div>
-        <div style="font-size:16px;color:var(--sub);margin-top:8px">ca. 29 cm · 600 g</div>
-      </div>
-      <div style="border-top:var(--hair);margin-top:17px;padding-top:14px">
-        <b style="font-size:19px">Ihr Körper</b>
-        <div style="font-size:17px;line-height:1.4;margin-top:5px">Langes Sitzen kann den Rücken belasten. Wechseln Sie zwischendurch die Haltung.</div>
-      </div>
-      <div style="margin-top:18px;border-left:var(--rule);padding-left:13px">
-        <b style="font-size:17px;color:var(--ac)">Diese Woche</b>
-        <div style="font-size:17px;line-height:1.35;margin-top:5px">Fragen für die Vorsorge am Donnerstag sammeln.</div>
-        <div style="color:var(--ac2);font-size:16px;margin-top:10px">Zum Termin →</div>
-      </div>
+    <svg width="350" height="105" viewBox="0 0 350 105" style="display:block;margin:8px 0">
+      <path d="M65 0V91M175 0V91M285 0V91" style="fill:none;stroke:var(--line);stroke-width:var(--hair)"/>
+      <g style="fill:var(--ac2)">
+        <rect x="65" y="7" width="213" height="12"/>
+        <rect x="65" y="37" width="198" height="12"/>
+        <rect x="65" y="67" width="180" height="12"/>
+      </g>
+      <g style="fill:var(--ink);font:600 16px var(--font-num)">
+        <text x="0" y="19">09:35</text><text x="0" y="49">09:28</text><text x="0" y="79">09:20</text>
+        <text x="302" y="19">58 s</text><text x="302" y="49">54 s</text><text x="302" y="79">49 s</text>
+      </g>
+      <g style="fill:var(--sub);font:14px var(--font)">
+        <text x="62" y="103">0</text><text x="168" y="103">30</text><text x="278" y="103">60</text>
+      </g>
+    </svg>
+    <div style="border-top:var(--hair) solid var(--line);padding-top:12px;font-size:16px;line-height:21px;color:var(--sub)">
+      <b style="color:var(--ink)">5-1-1:</b> Orientierung am Termin – alle 5 Min., je 1 Min., seit 1 Std. Kein Grund, bei Beschwerden zu warten.
     </div>
   </div>
-  <div style="position:absolute;left:84px;right:20px;bottom:113px;border-top:var(--hair);padding-top:12px;font-size:15px;color:var(--sub)">10.–16. Dezember · 2. Trimester</div>
-  <nav style="position:absolute;bottom:0;left:0;right:0;height:62px;padding:0 8px 28px;background:var(--card);border-top:var(--hair);display:grid;grid-template-columns:1fr 1fr 1.15fr 1.35fr .65fr;align-items:center;text-align:center;font-size:14px;color:var(--sub)">
-    <span>Heute</span><b style="color:var(--ac);border-top:var(--rule);padding:17px 0">Woche</b><span style="background:var(--tint);color:var(--ink);padding:7px 0;border-radius:var(--radius)">Essen<br>prüfen</span><span>Werkzeuge</span><span>Ich</span>
+  <nav style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 6px 23px;display:grid;grid-template-columns:72px 76px 82px 100px 48px;align-items:center;text-align:center;background:var(--card);border-top:var(--hair) solid var(--line);font-size:15px;color:var(--sub)">
+    <span>Heute</span><span>Woche</span><b style="background:var(--tint);color:var(--ink);padding:6px 0;border-radius:var(--radius);line-height:17px">Essen<br>prüfen</b><b style="color:var(--ac);text-decoration:underline;text-underline-offset:7px">Werkzeuge</b><span>Ich</span>
   </nav>
 </div>
 ```
 
-### 4-a Werkzeuge – Sachregister: Ein durchgehendes, nach Aufgaben geordnetes Verzeichnis mit funktionalen Zwischenüberschriften ersetzt Kachelraster, Symbolkreise und die künstliche Trennung in kostenlose und kostenpflichtige Werkzeuge.
+### 2-b Wehen-Timer – Das Zeitprotokoll: Eine durchgehende vertikale Folge der Startzeiten ersetzt die Tabelle, während Messwert und Stoppaktion gemeinsam in einer breiten unteren Bedienfläche sitzen.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:48px 20px 0">
-    <div style="font:600 33px/1.1 var(--font-head)">Werkzeuge</div>
-    <div style="margin-top:15px;display:flex;align-items:center;gap:12px">
-      <b style="font-size:15px;color:var(--ac)">Messen und festhalten</b><div style="flex:1;border-top:var(--hair)"></div>
+  <div style="margin:48px 20px 0">
+    <div style="display:flex;justify-content:space-between;font-size:17px;color:var(--ac2)">
+      <span>‹ Werkzeuge</span><span>Verlauf ansehen</span>
     </div>
-    <div style="font-size:18px;line-height:44px">
-      <div style="display:flex;justify-content:space-between"><b>Tritte zählen</b><span style="color:var(--ac2)">Starten</span></div>
-      <div style="display:flex;justify-content:space-between"><b>Wehen messen</b><span style="color:var(--ac2)">Starten</span></div>
-      <div style="display:flex;justify-content:space-between"><span>Gewicht &amp; Blutdruck</span><span style="font-size:15px;color:var(--sub)">Eintragen</span></div>
-      <div>Beschwerden</div>
+    <div style="font:600 36px var(--font-head);margin:16px 0">Wehenprotokoll</div>
+    <div style="margin:0 -20px;padding:15px 20px;background:var(--card);font-size:17px;line-height:22px">
+      <b style="color:var(--warn)">23+4 · Bei Wehenverdacht jetzt anrufen.</b>
+      <div style="margin-top:5px">Auch bei Blutung, Fruchtwasserabgang oder starken Schmerzen sofort die Klinik kontaktieren.</div>
+      <div style="color:var(--ac2);font-weight:700;margin-top:8px">Klinik anrufen →</div>
     </div>
-    <div style="margin-top:12px;display:flex;align-items:center;gap:12px">
-      <b style="font-size:15px;color:var(--ac)">Vorbereiten</b><div style="flex:1;border-top:var(--hair)"></div>
+    <div style="display:flex;justify-content:space-between;color:var(--sub);font-size:15px;margin:17px 0 11px">
+      <span>Beginn</span><span>Startabstand und Dauer</span>
     </div>
-    <div style="font-size:18px;line-height:44px">
-      <div style="display:flex;justify-content:space-between"><span>Termine &amp; Erinnerungen</span><span style="font-size:15px;color:var(--sub)">17. Dez.</span></div>
-      <div>Kliniktasche</div>
-      <div style="display:flex;justify-content:space-between"><span>Geburtsplan</span><b style="color:var(--ac2);font-size:15px">Plus</b></div>
-      <div style="display:flex;justify-content:space-between"><span>Namen</span><b style="color:var(--ac2);font-size:15px">Plus</b></div>
+    <div style="position:relative;font-size:18px;font-variant-numeric:tabular-nums">
+      <div style="position:absolute;left:86px;top:10px;bottom:11px;border-left:var(--rule) solid var(--line)"></div>
+      <div style="display:grid;grid-template-columns:76px 25px auto;align-items:center;position:relative">
+        <b>09:41</b><b style="background:var(--ac);width:12px;height:12px;margin-left:5px;transform:rotate(45deg)"></b><b style="color:var(--ac)">Wehe läuft</b>
+      </div>
+      <div style="margin:6px 0 6px 111px;color:var(--sub);font-size:15px">6 Min. Abstand</div>
+      <div style="display:grid;grid-template-columns:76px 25px auto;align-items:center;position:relative">
+        <b>09:35</b><i style="height:2px;background:var(--ac2)"></i><span>58 Sekunden</span>
+      </div>
+      <div style="margin:6px 0 6px 111px;color:var(--sub);font-size:15px">7 Min. Abstand</div>
+      <div style="display:grid;grid-template-columns:76px 25px auto;align-items:center;position:relative">
+        <b>09:28</b><i style="height:2px;background:var(--ac2)"></i><span>54 Sekunden</span>
+      </div>
+      <div style="margin:6px 0 6px 111px;color:var(--sub);font-size:15px">8 Min. Abstand</div>
+      <div style="display:grid;grid-template-columns:76px 25px auto;align-items:center;position:relative">
+        <b>09:20</b><i style="height:2px;background:var(--ac2)"></i><span>49 Sekunden</span>
+      </div>
     </div>
-    <div style="margin-top:12px;display:flex;align-items:center;gap:12px">
-      <b style="font-size:15px;color:var(--ac)">Essen nachschlagen</b><div style="flex:1;border-top:var(--hair)"></div>
-    </div>
-    <div style="font-size:18px;line-height:44px">
-      <div>Lebensmittel-Liste</div>
-      <div>Geprüftes Essen</div>
-    </div>
-    <div style="margin-top:12px;display:flex;align-items:center;gap:12px">
-      <b style="font-size:15px;color:var(--ac)">Aufbewahren und teilen</b><div style="flex:1;border-top:var(--hair)"></div>
-    </div>
-    <div style="font-size:18px;line-height:44px">
-      <div style="display:flex;justify-content:space-between"><span>Bauchfotos</span><b style="color:var(--ac2);font-size:15px">Plus</b></div>
-      <div style="display:flex;justify-content:space-between"><span>Bericht als PDF</span><b style="color:var(--ac2);font-size:15px">Plus</b></div>
+    <div style="margin-top:21px;padding-top:13px;border-top:var(--hair) solid var(--line);font-size:16px;line-height:21px;color:var(--sub)">
+      <b style="color:var(--ink)">5-1-1 gilt nicht als Wartefrist.</b><br>
+      Orientierung am Termin: alle 5 Min., jeweils 1 Min., seit 1 Std.
     </div>
   </div>
-  <nav style="position:absolute;bottom:0;left:0;right:0;height:62px;padding:0 8px 28px;background:var(--card);border-top:var(--hair);display:grid;grid-template-columns:1fr 1fr 1.15fr 1.35fr .65fr;align-items:center;text-align:center;font-size:14px;color:var(--sub)">
-    <span>Heute</span><span>Woche</span><span style="background:var(--tint);color:var(--ink);padding:7px 0;border-radius:var(--radius)">Essen<br>prüfen</span><b style="color:var(--ac);border-top:var(--rule);padding:17px 0">Werkzeuge</b><span>Ich</span>
+  <div style="position:absolute;bottom:106px;left:16px;right:16px;padding:16px;background:var(--ac);color:var(--onac);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between">
+    <div><div style="font-size:15px;font-weight:600">Aktuelle Wehe</div><b style="font:700 48px/54px var(--font-num);font-variant-numeric:tabular-nums">00:42</b></div>
+    <div style="border-left:var(--rule) solid var(--onac);padding:7px 0 7px 20px;font-size:23px;font-weight:700;line-height:27px">Wehe<br>beenden</div>
+  </div>
+  <nav style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 6px 23px;display:grid;grid-template-columns:72px 76px 82px 100px 48px;align-items:center;text-align:center;background:var(--card);border-top:var(--hair) solid var(--line);font-size:15px;color:var(--sub)">
+    <span>Heute</span><span>Woche</span><b style="background:var(--tint);color:var(--ink);padding:6px 0;border-radius:var(--radius);line-height:17px">Essen<br>prüfen</b><b style="color:var(--ac);text-decoration:underline;text-underline-offset:7px">Werkzeuge</b><span>Ich</span>
   </nav>
 </div>
 ```
 
-### 4-b Werkzeuge – Griffleiste: Ein zweispaltiger Index mit schmalen Sachgebietsmarken und einer dauerhaft erreichbaren Messleiste am unteren Rand ersetzt die gleichgewichteten Funktionskacheln und die Premium-Liste.
+### 3-a Woche – Das Wochenkapitel: An die Stelle von horizontalem Wochenkarussell, Babybild und Artikelkarte tritt eine redaktionelle Doppelseite mit Kapitelnavigation, Leitgeschichte und hervorgehobenem Meilenstein.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:48px 20px 0">
-    <div style="font:600 33px/1.1 var(--font-head)">Werkzeuge</div>
-    <div style="font-size:15px;color:var(--sub);margin-top:7px">Messen, planen und nachschlagen</div>
-    <div style="display:grid;grid-template-columns:89px 1fr;border-top:var(--hair);margin-top:23px;padding:10px 0">
-      <b style="color:var(--ac);font-size:15px;padding-top:12px">Körper</b>
-      <div style="font-size:17px;line-height:45px">
-        <div>Gewicht &amp; Blutdruck</div>
-        <div>Beschwerden</div>
-        <div style="display:flex;justify-content:space-between"><span>Bauchfotos</span><b style="font-size:14px;color:var(--ac2)">Plus</b></div>
+  <div style="margin:48px 20px 0;font-size:18px;line-height:25px">
+    <div style="display:flex;justify-content:space-between;align-items:center;color:var(--ac2);font-size:17px">
+      <span>‹ Woche 23</span><b style="color:var(--ink)">4–42 wählen</b><span>Woche 25 ›</span>
+    </div>
+    <div style="border-top:var(--hair) solid var(--line);margin-top:18px;padding-top:19px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <b style="font:600 39px/45px var(--font-head)">24. Woche</b>
+        <span style="font-size:17px;color:var(--ac)">23+0 bis 23+6</span>
+      </div>
+      <div style="color:var(--sub);font-size:16px;margin-top:3px">Zweites Trimester · Sie sind bei 23+4</div>
+    </div>
+    <div style="margin-top:26px;color:var(--ac2);font-size:15px;letter-spacing:2px;font-weight:700">IHR BABY</div>
+    <div style="font:500 38px/41px var(--font-head);margin:6px 0 12px">Eine Welt<br>voller Geräusche</div>
+    <div>Ihr Baby kann Geräusche von außen wahrnehmen. Auch Ihre Stimme und Ihr Herzschlag gehören zu seiner Klangwelt.</div>
+    <div style="display:flex;align-items:center;gap:17px;margin:18px -20px;background:var(--card);padding:15px 20px">
+      <svg width="90" height="59" viewBox="0 0 90 59" style="flex-shrink:0">
+        <path d="M0 30H8L12 20L17 39L22 9L28 49L34 16L39 39L45 27L50 33L55 4L61 54L66 13L71 42L77 23L82 30H90" style="stroke:var(--ac);stroke-width:var(--rule);fill:none"/>
+      </svg>
+      <div style="font-size:17px;line-height:23px">
+        <b style="color:var(--ac)">Meilenstein</b><br>
+        Das Gehör entwickelt sich weiter.
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:89px 1fr;border-top:var(--hair);padding:10px 0">
-      <b style="color:var(--ac);font-size:15px;padding-top:12px">Planung</b>
-      <div style="font-size:17px;line-height:45px">
-        <div>Termine mit Erinnerung</div>
-        <div>Kliniktasche</div>
-        <div style="display:flex;justify-content:space-between"><span>Geburtsplan</span><b style="font-size:14px;color:var(--ac2)">Plus</b></div>
-        <div style="display:flex;justify-content:space-between"><span>Namen</span><b style="font-size:14px;color:var(--ac2)">Plus</b></div>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:89px 1fr;border-top:var(--hair);padding:10px 0">
-      <b style="color:var(--ac);font-size:15px;padding-top:12px">Essen</b>
-      <div style="font-size:17px;line-height:45px">
-        <div>Lebensmittel-Liste</div>
-        <div>Geprüftes Essen</div>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:89px 1fr;border-top:var(--hair);padding:10px 0">
-      <b style="color:var(--ac);font-size:15px;padding-top:12px">Export</b>
-      <div style="font-size:17px;line-height:45px;display:flex;justify-content:space-between"><span>Bericht als PDF</span><b style="font-size:14px;color:var(--ac2)">Plus</b></div>
+    <div style="font:600 27px var(--font-head);margin:21px 0 9px">Ihr Körper</div>
+    <div>Der wachsende Bauch verändert Ihren Schwerpunkt. Beim längeren Stehen kann sich das im Rücken bemerkbar machen.</div>
+    <div style="border-top:var(--hair) solid var(--line);margin-top:20px;padding-top:14px;display:flex;gap:16px">
+      <b style="color:var(--ac2);font-size:16px;min-width:61px">Zu tun</b>
+      <div>Fragen für die nächste Vorsorge notieren.<div style="font-weight:600;color:var(--ac2);margin-top:7px">Notiz anlegen →</div></div>
     </div>
   </div>
-  <div style="position:absolute;left:0;right:0;bottom:91px;background:var(--card);border-top:var(--rule);padding:13px 20px 16px">
-    <div style="font-size:14px;color:var(--sub);margin-bottom:9px">Direkt starten · kostenlos</div>
-    <div style="display:flex;align-items:center;font-weight:700;font-size:18px">
-      <div style="flex:1;padding:12px 0;color:var(--ac2)">Tritte zählen →</div>
-      <div style="flex:1;padding:12px 0;text-align:center;color:var(--onac);background:var(--ac);border-radius:var(--radius)">Wehen messen</div>
-    </div>
-  </div>
-  <nav style="position:absolute;bottom:0;left:0;right:0;height:62px;padding:0 8px 28px;background:var(--card);border-top:var(--hair);display:grid;grid-template-columns:1fr 1fr 1.15fr 1.35fr .65fr;align-items:center;text-align:center;font-size:14px;color:var(--sub)">
-    <span>Heute</span><span>Woche</span><span style="background:var(--tint);color:var(--ink);padding:7px 0;border-radius:var(--radius)">Essen<br>prüfen</span><b style="color:var(--ac);border-top:var(--rule);padding:17px 0">Werkzeuge</b><span>Ich</span>
+  <nav style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 6px 23px;display:grid;grid-template-columns:72px 76px 82px 100px 48px;align-items:center;text-align:center;background:var(--card);border-top:var(--hair) solid var(--line);font-size:15px;color:var(--sub)">
+    <span>Heute</span><b style="color:var(--ac);text-decoration:underline;text-underline-offset:7px">Woche</b><b style="background:var(--tint);color:var(--ink);padding:6px 0;border-radius:var(--radius);line-height:17px">Essen<br>prüfen</b><span>Werkzeuge</span><span>Ich</span>
   </nav>
 </div>
 ```
 
-### 5-a Ich – Terminbogen: Der errechnete Termin bildet den persönlichen Seitenkopf, darunter folgen unmittelbar bearbeitbare Angaben und erst im unteren Drittel ein sachliches Plus-Angebot ohne Kontodarstellung.
+### 3-b Woche – Das Randregister: Ein vertikales Wochenregister am linken Rand erschließt vier direkt lesbare Themenabschnitte, ohne Bildbühne und ohne horizontale Wochenauswahl.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:48px 20px 0">
+  <div style="padding:49px 19px 18px;display:flex;justify-content:space-between;align-items:baseline">
+    <b style="font:600 33px var(--font-head)">Ihre Wochen</b>
+    <span style="color:var(--ac2);font-size:17px">Woche 4–42 ▾</span>
+  </div>
+  <div style="display:grid;grid-template-columns:73px 1fr;border-top:var(--hair) solid var(--line)">
+    <div style="background:var(--card);padding-top:16px;min-height:640px;text-align:center;font:600 22px var(--font-num);color:var(--sub)">
+      <div style="font-size:14px;margin-bottom:12px">SSW</div>
+      <div style="padding:14px 0;color:var(--ac2)">↑</div>
+      <div style="padding:16px 0">21</div>
+      <div style="padding:16px 0">22</div>
+      <div style="padding:16px 0">23</div>
+      <div style="background:var(--ac);color:var(--onac);font-size:30px;padding:10px 0">24</div>
+      <div style="padding:16px 0">25</div>
+      <div style="padding:16px 0">26</div>
+      <div style="padding:16px 0">27</div>
+      <div style="padding:14px 0;color:var(--ac2)">↓</div>
+      <div style="font-size:15px;line-height:19px;color:var(--ac2);margin-top:22px">Zurück<br>zu heute</div>
+    </div>
+    <div style="padding:23px 18px 0;font-size:18px;line-height:24px">
+      <div style="color:var(--ac);font-size:16px;font-weight:600">23+0 bis 23+6</div>
+      <div style="font:600 34px/39px var(--font-head);margin:5px 0 4px">24. Woche</div>
+      <div style="color:var(--sub);font-size:16px">Heute: 23+4</div>
+      <div style="margin:23px 0 8px;font:600 25px var(--font-head)">Ihr Körper</div>
+      <div>Der Bauch wächst. Eine bequeme Seitenlage kann das Ausruhen erleichtern.</div>
+      <div style="border-top:var(--hair) solid var(--line);margin-top:17px;padding-top:18px">
+        <div style="font:600 25px var(--font-head);margin-bottom:8px">Ihr Baby</div>
+        <div>Ihr Baby bewegt Arme und Beine. Vielleicht erkennen Sie schon bestimmte aktive Zeiten.</div>
+      </div>
+      <div style="margin-top:18px;padding:12px 0 12px 13px;border-left:var(--rule) solid var(--ac)">
+        <b style="color:var(--ac);font-size:16px">Meilenstein</b>
+        <div style="margin-top:3px">Geräusche von außen können Ihr Baby erreichen.</div>
+      </div>
+      <div style="font:600 25px var(--font-head);margin:19px 0 8px">Diese Woche</div>
+      <div>Fragen für die Vorsorge sammeln.</div>
+      <div style="margin-top:10px;color:var(--ac2);font-weight:600">＋ Frage notieren</div>
+    </div>
+  </div>
+  <nav style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 6px 23px;display:grid;grid-template-columns:72px 76px 82px 100px 48px;align-items:center;text-align:center;background:var(--card);border-top:var(--hair) solid var(--line);font-size:15px;color:var(--sub)">
+    <span>Heute</span><b style="color:var(--ac);text-decoration:underline;text-underline-offset:7px">Woche</b><b style="background:var(--tint);color:var(--ink);padding:6px 0;border-radius:var(--radius);line-height:17px">Essen<br>prüfen</b><span>Werkzeuge</span><span>Ich</span>
+  </nav>
+</div>
+```
+
+### 4-a Werkzeuge – Das Sachregister: Statt Kachelgitter und separater Premiumliste gliedern schmale Randüberschriften ein offenes Verzeichnis nach tatsächlichen Aufgaben.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="margin:48px 18px 0">
+    <div style="font:600 35px var(--font-head);margin-bottom:18px">Werkzeuge</div>
+    <div style="display:grid;grid-template-columns:91px 1fr;border-top:var(--rule) solid var(--line);padding:7px 0">
+      <b style="font-size:15px;line-height:20px;color:var(--ac2);padding-top:12px">Messen</b>
+      <div style="font-size:19px;line-height:23px">
+        <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><span style="float:right;color:var(--ac2)">→</span>Tritte zählen</div>
+        <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><span style="float:right;color:var(--ac2)">→</span>Wehen-Timer</div>
+        <div style="padding:11px 0"><span style="float:right;color:var(--ac2)">→</span>Gewicht &amp; Blutdruck</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:91px 1fr;border-top:var(--hair) solid var(--line);padding:7px 0">
+      <b style="font-size:15px;line-height:20px;color:var(--ac2);padding-top:12px">Festhalten</b>
+      <div style="font-size:19px;line-height:23px">
+        <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><span style="float:right;color:var(--ac2)">→</span>Beschwerden</div>
+        <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><b style="float:right;font-size:15px;color:var(--ac)">Plus</b>Bauchfotos</div>
+        <div style="padding:11px 0"><b style="float:right;font-size:15px;color:var(--ac)">Plus</b>Bericht als PDF</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:91px 1fr;border-top:var(--hair) solid var(--line);padding:7px 0">
+      <b style="font-size:15px;line-height:20px;color:var(--ac2);padding-top:12px">Planen</b>
+      <div style="font-size:19px;line-height:23px">
+        <div style="padding:9px 0;border-bottom:var(--hair) solid var(--line)"><span style="float:right;color:var(--ac2)">→</span>Termine<div style="font-size:15px;line-height:18px;color:var(--sub)">Mit Erinnerungen</div></div>
+        <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><span style="float:right;color:var(--ac2)">→</span>Kliniktasche</div>
+        <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><b style="float:right;font-size:15px;color:var(--ac)">Plus</b>Geburtsplan</div>
+        <div style="padding:11px 0"><b style="float:right;font-size:15px;color:var(--ac)">Plus</b>Namen</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:91px 1fr;border-top:var(--hair) solid var(--line);padding:7px 0">
+      <b style="font-size:15px;line-height:20px;color:var(--ac2);padding-top:12px">Essen</b>
+      <div style="font-size:19px;line-height:23px">
+        <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><span style="float:right;color:var(--ac2)">→</span>Lebensmittel-Liste</div>
+        <div style="padding:11px 0"><span style="float:right;color:var(--ac2)">→</span>Geprüftes Essen</div>
+      </div>
+    </div>
+    <div style="padding-top:8px;border-top:var(--hair) solid var(--line);font-size:15px;color:var(--sub)">
+      <b style="color:var(--ac)">Plus</b> kennzeichnet kostenpflichtige Extras.
+    </div>
+  </div>
+  <nav style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 6px 23px;display:grid;grid-template-columns:72px 76px 82px 100px 48px;align-items:center;text-align:center;background:var(--card);border-top:var(--hair) solid var(--line);font-size:15px;color:var(--sub)">
+    <span>Heute</span><span>Woche</span><b style="background:var(--tint);color:var(--ink);padding:6px 0;border-radius:var(--radius);line-height:17px">Essen<br>prüfen</b><b style="color:var(--ac);text-decoration:underline;text-underline-offset:7px">Werkzeuge</b><span>Ich</span>
+  </nav>
+</div>
+```
+
+### 4-b Werkzeuge – Der Schnellzugriff: Zwei frei zugängliche Messwerkzeuge bilden eine asymmetrische Bedienleiste über einem alphabetischen Verzeichnis mit integrierter Plus-Kennzeichnung.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="margin:48px 20px 0">
     <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <b style="font-size:23px">Ich</b>
-      <span style="color:var(--sub);font-size:15px">Ohne Konto</span>
+      <b style="font:600 35px var(--font-head)">Werkzeuge</b>
+      <span style="color:var(--ac2);font-size:16px">Suchen →</span>
     </div>
-    <div style="margin-top:21px;border-left:var(--rule);padding-left:14px">
-      <div style="font-size:15px;color:var(--sub)">Errechneter Termin</div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:5px">
-        <span style="font:600 34px/1.15 var(--font-head)">8. April 2027</span>
-        <span style="color:var(--ac2);font-size:16px">Ändern</span>
+    <div style="margin:18px -20px 19px;background:var(--tint);padding:17px 20px;display:grid;grid-template-columns:1fr 137px;align-items:center;gap:13px">
+      <div>
+        <div style="color:var(--sub);font-size:15px;margin-bottom:4px">Schnell starten</div>
+        <b style="font:600 25px/30px var(--font-head)">Tritte zählen</b>
+        <div style="font-size:16px;color:var(--ac2);margin-top:6px">Öffnen →</div>
       </div>
+      <div style="background:var(--ac);color:var(--onac);border-radius:var(--radius);padding:13px 9px;text-align:center;font-weight:700;font-size:19px;line-height:23px">Wehen-<br>Timer</div>
     </div>
-    <div style="margin-top:22px;font-size:17px">
-      <div style="border-top:var(--hair);display:flex;align-items:center;justify-content:space-between;height:51px">
-        <span>Ernährung</span><span style="color:var(--ac2)">Mischkost ›</span>
+    <div style="color:var(--sub);font-size:15px;letter-spacing:1px;padding-bottom:8px;border-bottom:var(--rule) solid var(--line)">WEITERE WERKZEUGE · A–Z</div>
+    <div style="font-size:18px;line-height:22px">
+      <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><b style="float:right;color:var(--ac);font-size:15px">Plus</b>Bauchfotos</div>
+      <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><b style="float:right;color:var(--ac);font-size:15px">Plus</b>Bericht als PDF</div>
+      <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><span style="float:right;color:var(--ac2)">→</span>Beschwerden</div>
+      <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><b style="float:right;color:var(--ac);font-size:15px">Plus</b>Geburtsplan</div>
+      <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><span style="float:right;color:var(--ac2)">→</span>Geprüftes Essen</div>
+      <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><span style="float:right;color:var(--ac2)">→</span>Gewicht &amp; Blutdruck</div>
+      <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><span style="float:right;color:var(--ac2)">→</span>Kliniktasche</div>
+      <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><span style="float:right;color:var(--ac2)">→</span>Lebensmittel-Liste</div>
+      <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)"><b style="float:right;color:var(--ac);font-size:15px">Plus</b>Namen</div>
+      <div style="padding:11px 0"><span style="float:right;color:var(--ac2)">→</span>Termine mit Erinnerung</div>
+    </div>
+    <div style="color:var(--sub);font-size:15px;margin-top:11px">Tritte, Wehen, Werte und Termine bleiben gratis.</div>
+  </div>
+  <nav style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 6px 23px;display:grid;grid-template-columns:72px 76px 82px 100px 48px;align-items:center;text-align:center;background:var(--card);border-top:var(--hair) solid var(--line);font-size:15px;color:var(--sub)">
+    <span>Heute</span><span>Woche</span><b style="background:var(--tint);color:var(--ink);padding:6px 0;border-radius:var(--radius);line-height:17px">Essen<br>prüfen</b><b style="color:var(--ac);text-decoration:underline;text-underline-offset:7px">Werkzeuge</b><span>Ich</span>
+  </nav>
+</div>
+```
+
+### 5-a Ich – Das persönliche Blatt: Der errechnete Termin ersetzt den Kontokopf, persönliche Angaben erscheinen als offener Satzspiegel und das Abo folgt erst nach den Einstellungen.
+
+```html
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="margin:48px 20px 0;font-size:18px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font:600 35px var(--font-head)">Ich</b>
+      <span style="font-size:15px;color:var(--sub)">Auf diesem iPhone</span>
+    </div>
+    <div style="margin-top:22px">
+      <div style="color:var(--ac2);font-size:16px">Errechneter Termin</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:5px">
+        <b style="font:600 38px/45px var(--font-head)">8. April 2027</b>
+        <span style="font-size:16px;color:var(--ac2)">Ändern</span>
       </div>
-      <div style="border-top:var(--hair);display:flex;align-items:center;justify-content:space-between;height:51px">
+      <div style="font-size:16px;color:var(--sub);margin-top:4px">24. Woche · Noch 115 Tage</div>
+    </div>
+    <div style="border-top:var(--rule) solid var(--line);margin-top:21px">
+      <div style="padding:14px 0;border-bottom:var(--hair) solid var(--line);display:flex;justify-content:space-between">
+        <span>Ernährung</span><span style="color:var(--ac2)">Vegetarisch ›</span>
+      </div>
+      <div style="padding:14px 0;border-bottom:var(--hair) solid var(--line);display:flex;justify-content:space-between">
         <span>Toxoplasmose-Schutz</span><span style="color:var(--ac2)">Unbekannt ›</span>
       </div>
-      <div style="border-top:var(--hair);display:flex;align-items:center;justify-content:space-between;height:51px">
-        <span>Erinnerungen</span><span style="color:var(--ac2)">08:00 Uhr ›</span>
+      <div style="padding:14px 0;border-bottom:var(--hair) solid var(--line);display:flex;justify-content:space-between">
+        <span>Erinnerungen</span><span style="color:var(--ac2)">Aktiv ›</span>
       </div>
-      <div style="border-top:var(--hair);border-bottom:var(--hair);display:flex;align-items:center;justify-content:space-between;height:51px">
+      <div style="padding:14px 0;display:flex;justify-content:space-between">
         <span>Sprache</span><span style="color:var(--ac2)">Deutsch ›</span>
       </div>
     </div>
-    <div style="margin-top:19px;padding:15px;background:var(--card)">
+    <div style="background:var(--card);padding:17px 20px;margin:13px -20px 0">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="font-size:22px">Plus</b>
-        <b style="font-size:16px;color:var(--ac2)">Ansehen →</b>
+        <b style="font:600 27px var(--font-head);color:var(--ac)">Plus</b>
+        <b style="font-size:17px;color:var(--ac2)">Angebot ansehen →</b>
       </div>
-      <div style="font-size:16px;line-height:1.35;margin-top:6px">Geburtsplan, Namen, Bauchfotos und PDF-Berichte.</div>
-      <div style="font-size:17px;font-weight:700;color:var(--ac);margin-top:10px">7 Tage gratis für Berechtigte</div>
-      <div style="font-size:16px;line-height:1.35;margin-top:4px">Danach 29,99 €/Jahr oder 5,99 €/Monat, je nach Auswahl.</div>
-      <div style="font-size:14px;line-height:1.35;color:var(--sub);margin-top:8px">Woche, Tritte, Wehen, Werte und Termine bleiben kostenlos.</div>
+      <div style="font-size:17px;line-height:22px;margin-top:7px">Geburtsplan, Namen, Bauchfotos und PDF-Berichte.</div>
+      <div style="font-size:17px;line-height:23px;font-weight:600;margin-top:10px">29,99 € / Jahr oder 5,99 € / Monat</div>
+      <div style="font-size:15px;color:var(--sub);line-height:20px;margin-top:5px">7 Tage gratis für Berechtigte, danach zum gewählten Preis. Automatische Verlängerung bis zur Kündigung.</div>
     </div>
-    <div style="margin-top:17px;font-size:15px;color:var(--sub)">Ihre Angaben bleiben auf diesem iPhone.</div>
-    <div style="margin-top:15px;border-top:var(--hair);padding-top:15px;font-size:17px;color:var(--warn)">Schwangerschaft in der App beenden …</div>
+    <div style="font-size:16px;line-height:21px;color:var(--sub);padding:15px 0;border-bottom:var(--hair) solid var(--line)">
+      Woche, Tritte, Wehen, Werte und Termine bleiben kostenlos.
+    </div>
+    <div style="padding:15px 0;color:var(--warn);font-size:17px;font-weight:600">Schwangerschaft in der App beenden …</div>
   </div>
-  <nav style="position:absolute;bottom:0;left:0;right:0;height:62px;padding:0 8px 28px;background:var(--card);border-top:var(--hair);display:grid;grid-template-columns:1fr 1fr 1.15fr 1.35fr .65fr;align-items:center;text-align:center;font-size:14px;color:var(--sub)">
-    <span>Heute</span><span>Woche</span><span style="background:var(--tint);color:var(--ink);padding:7px 0;border-radius:var(--radius)">Essen<br>prüfen</span><span>Werkzeuge</span><b style="color:var(--ac);border-top:var(--rule);padding:17px 0">Ich</b>
+  <nav style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 6px 23px;display:grid;grid-template-columns:72px 76px 82px 100px 48px;align-items:center;text-align:center;background:var(--card);border-top:var(--hair) solid var(--line);font-size:15px;color:var(--sub)">
+    <span>Heute</span><span>Woche</span><b style="background:var(--tint);color:var(--ink);padding:6px 0;border-radius:var(--radius);line-height:17px">Essen<br>prüfen</b><span>Werkzeuge</span><b style="color:var(--ac);text-decoration:underline;text-underline-offset:7px">Ich</b>
   </nav>
 </div>
 ```
 
-### 5-b Ich – Persönlicher Satzspiegel: Ein datenschutzorientierter Titel, zweizeilige persönliche Angaben und ein eigener Preisvergleich am Seitenende ersetzen Avatar, Werbebanner und gruppierte Einstellkarten.
+### 5-b Ich – Einstellungen mit Kontext: Eine zweigeteilte Kapitelansicht verbindet Termin und Datenschutz im Kopf mit erklärenden Einstellungen und einem sachlichen Preisvergleich statt eines Premium-Werbebanners.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:48px 20px 0">
-    <div style="font:600 32px/1.1 var(--font-head)">Meine Angaben</div>
-    <div style="color:var(--sub);font-size:16px;line-height:1.35;margin-top:9px">Kein Konto. Ihre Angaben bleiben auf diesem iPhone.</div>
-    <div style="margin-top:21px;display:flex;align-items:center;justify-content:space-between;border-top:var(--hair);padding-top:12px">
-      <div>
-        <div style="font-size:15px;color:var(--sub)">Errechneter Termin</div>
-        <b style="font-size:21px;display:block;margin-top:4px">Donnerstag, 8. April 2027</b>
+  <div style="padding:48px 20px 19px;background:var(--card)">
+    <div style="font:600 33px var(--font-head)">Meine Angaben</div>
+    <div style="display:flex;align-items:center;gap:18px;margin-top:17px">
+      <div style="font:700 56px/58px var(--font-num);color:var(--ac)">23+4</div>
+      <div style="font-size:17px;line-height:23px;border-left:var(--hair) solid var(--line);padding-left:17px">
+        <span style="color:var(--sub)">Errechneter Termin</span><br>
+        <b>8. April 2027</b> <span style="color:var(--ac2)">›</span>
       </div>
-      <span style="font-size:22px;color:var(--ac2)">›</span>
     </div>
-    <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;border-top:var(--hair);padding-top:12px">
-      <div>
-        <div style="font-size:15px;color:var(--sub)">Ernährung</div>
-        <div style="font-size:18px;margin-top:4px">Mischkost</div>
-      </div>
-      <span style="font-size:16px;color:var(--ac2)">Bearbeiten</span>
-    </div>
-    <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;border-top:var(--hair);padding-top:12px">
-      <div>
-        <div style="font-size:15px;color:var(--sub)">Toxoplasmose-Schutz</div>
-        <div style="font-size:18px;margin-top:4px">Status unbekannt</div>
-      </div>
-      <span style="font-size:16px;color:var(--ac2)">Bearbeiten</span>
-    </div>
-    <div style="margin-top:20px;border-top:var(--hair);border-bottom:var(--hair);font-size:17px">
-      <div style="display:flex;justify-content:space-between;align-items:center;height:46px"><span>Erinnerungen</span><span style="color:var(--ac2)">Täglich, 08:00 ›</span></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;height:46px"><span>Sprache</span><span style="color:var(--ac2)">Deutsch ›</span></div>
-    </div>
-    <div style="margin-top:18px;display:flex;align-items:baseline;justify-content:space-between">
-      <b style="font-size:20px">Plus entdecken</b>
-      <b style="font-size:16px;color:var(--ac2)">Details →</b>
-    </div>
-    <div style="font-size:15px;color:var(--sub);margin-top:6px;line-height:1.3">Geburtsplan, Namen, Bauchfotos und PDF.</div>
-    <div style="display:flex;gap:23px;align-items:baseline;margin-top:11px">
-      <div><b style="font-size:23px;color:var(--ac)">29,99 €</b><span style="font-size:15px"> / Jahr</span></div>
-      <div><b style="font-size:20px">5,99 €</b><span style="font-size:15px"> / Monat</span></div>
-    </div>
-    <div style="font-size:15px;line-height:1.35;margin-top:8px">Für Berechtigte 7 Tage gratis, danach der gewählte Preis.</div>
-    <div style="font-size:14px;line-height:1.35;margin-top:7px;color:var(--sub)">Gratis bleiben Woche, Tritte, Wehen, Werte und Termine.</div>
+    <div style="color:var(--sub);font-size:16px;margin-top:13px">Kein Konto. Ihre Angaben bleiben auf dem iPhone.</div>
   </div>
-  <div style="position:absolute;left:20px;right:20px;bottom:108px;border-top:var(--hair);padding-top:15px;font-size:17px;color:var(--warn)">Schwangerschaft in der App beenden …</div>
-  <nav style="position:absolute;bottom:0;left:0;right:0;height:62px;padding:0 8px 28px;background:var(--card);border-top:var(--hair);display:grid;grid-template-columns:1fr 1fr 1.15fr 1.35fr .65fr;align-items:center;text-align:center;font-size:14px;color:var(--sub)">
-    <span>Heute</span><span>Woche</span><span style="background:var(--tint);color:var(--ink);padding:7px 0;border-radius:var(--radius)">Essen<br>prüfen</span><span>Werkzeuge</span><b style="color:var(--ac);border-top:var(--rule);padding:17px 0">Ich</b>
+  <div style="padding:17px 20px 0;font-size:18px;line-height:23px">
+    <div style="display:grid;grid-template-columns:87px 1fr">
+      <b style="font-size:15px;color:var(--ac2);padding-top:9px">Persönlich</b>
+      <div>
+        <div style="padding:8px 0 12px;border-bottom:var(--hair) solid var(--line)">
+          <span style="float:right;color:var(--ac2)">›</span><b>Ernährung</b>
+          <div style="font-size:16px;color:var(--sub)">Vegetarisch</div>
+        </div>
+        <div style="padding:12px 0">
+          <span style="float:right;color:var(--ac2)">›</span><b>Toxoplasmose-Schutz</b>
+          <div style="font-size:16px;color:var(--sub)">Status unbekannt</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:87px 1fr;border-top:var(--hair) solid var(--line);padding-top:6px">
+      <b style="font-size:15px;color:var(--ac2);padding-top:11px">App</b>
+      <div>
+        <div style="padding:11px 0;border-bottom:var(--hair) solid var(--line)">
+          <span style="float:right;color:var(--ac2);font-size:16px">Aktiv ›</span>Erinnerungen
+        </div>
+        <div style="padding:11px 0">
+          <span style="float:right;color:var(--ac2);font-size:16px">Deutsch ›</span>Sprache
+        </div>
+      </div>
+    </div>
+    <div style="border-top:var(--rule) solid var(--line);margin-top:8px;padding-top:15px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <b style="font:600 25px var(--font-head)">Plus entdecken</b><span style="color:var(--ac2);font-weight:600">Details →</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:17px">
+        <span>Jahresabo</span><b>29,99 € / Jahr</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:17px">
+        <span>Monatsabo</span><b>5,99 € / Monat</b>
+      </div>
+      <div style="font-size:15px;line-height:20px;color:var(--sub)">7 Tage gratis für Berechtigte. Danach gewählter Preis bis zur Kündigung. Woche, Tritte, Wehen, Werte und Termine bleiben gratis.</div>
+    </div>
+    <div style="border-top:var(--hair) solid var(--line);margin-top:17px;padding-top:14px;color:var(--warn);font-size:17px;font-weight:600">Schwangerschaft in der App beenden …</div>
+  </div>
+  <nav style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 6px 23px;display:grid;grid-template-columns:72px 76px 82px 100px 48px;align-items:center;text-align:center;background:var(--card);border-top:var(--hair) solid var(--line);font-size:15px;color:var(--sub)">
+    <span>Heute</span><span>Woche</span><b style="background:var(--tint);color:var(--ink);padding:6px 0;border-radius:var(--radius);line-height:17px">Essen<br>prüfen</b><span>Werkzeuge</span><b style="color:var(--ac);text-decoration:underline;text-underline-offset:7px">Ich</b>
   </nav>
 </div>
 ```
 
-### 6-a Essen prüfen – Zutatenprotokoll: Ein priorisiertes Einzelurteil mit Begründungen, getrennten Erkennungssicherheiten und Quellen ersetzt die Suche, den Artikelaufmacher und die Kategorien des Vergleichsbildes.
+### 6-a Essen prüfen – Das Prüfprotokoll: Statt Suchfeld, Filterchips und Artikelübersicht erscheint ein nach möglichem Risiko geordnetes Zutatenprotokoll mit sichtbarer Erkennungsunsicherheit und Quellen.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:48px 20px 0">
-    <div style="display:flex;align-items:center;justify-content:space-between">
-      <span style="font-size:16px;color:var(--ac2)">‹ Neues Foto</span>
-      <span style="font-size:15px;color:var(--sub)">Foto vom Teller</span>
+  <div style="margin:48px 20px 0;font-size:17px;line-height:22px">
+    <div style="display:flex;justify-content:space-between;color:var(--ac2)">
+      <span>‹ Neues Foto</span><span>Zutaten ändern</span>
     </div>
-    <div style="font:600 31px/1.1 var(--font-head);margin-top:16px">Brot mit Lachs und Ei</div>
-    <div style="margin-top:15px;padding:12px 14px;background:var(--card);border-left:var(--rule)">
-      <b style="font-size:19px;color:var(--warn)">Lachs zuerst klären</b>
-      <div style="font-size:16px;line-height:1.35;margin-top:5px">Schätzung aus dem Foto, kann sich irren. Zutaten und Zubereitung bitte prüfen.</div>
-    </div>
-    <div style="margin-top:19px;display:flex;justify-content:space-between;align-items:baseline">
-      <b style="font-size:20px">3 erkannte Zutaten</b>
-      <span style="font-size:15px;color:var(--ac2)">Korrigieren</span>
-    </div>
-    <div style="margin-top:10px;border-top:var(--hair);padding:12px 0">
+    <div style="font:600 34px/39px var(--font-head);margin:17px 0 9px">Drei Zutaten erkannt</div>
+    <div style="color:var(--sub);font-size:16px;line-height:21px">Schätzung aus dem Foto, kann sich irren. Bitte prüfen Sie die Zutaten und Zubereitung.</div>
+    <div style="margin:17px -20px 0;padding:15px 20px;background:var(--card)">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="font-size:19px">Räucherlachs?</b>
-        <b style="font-size:17px;color:var(--warn)">Lieber nicht</b>
+        <b style="font:600 25px var(--font-head)">Lachs</b>
+        <b style="color:var(--warn);font-size:18px">Lieber nicht*</b>
       </div>
-      <div style="font-size:16px;line-height:1.35;margin-top:6px">Kalt geräucherter Fisch kann Listerien enthalten. Nur ausreichend erhitzt essen.</div>
-      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:14px">
-        <span style="color:var(--sub)">Fotoerkennung: unsicher</span><span style="color:var(--ac2)">Quelle 1 ↗</span>
+      <div style="margin-top:7px">* Falls kalt geräuchert: Listerien sind möglich. Die Zubereitung ist auf dem Foto nicht sicher erkennbar.</div>
+      <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:15px">
+        <span style="color:var(--sub)">Erkennung: unsicher</span><span style="color:var(--ac2)">BfR · Listerien ↗</span>
       </div>
+      <div style="font-weight:700;color:var(--ac2);margin-top:11px">Zubereitung angeben →</div>
     </div>
-    <div style="border-top:var(--hair);padding:12px 0">
+    <div style="padding:16px 0;border-bottom:var(--hair) solid var(--line)">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="font-size:19px">Ei</b>
-        <b style="font-size:17px;color:var(--warn)">Mit Vorsicht</b>
+        <b style="font:600 24px var(--font-head)">Blattsalat</b><b style="color:var(--ac)">Mit Vorsicht</b>
       </div>
-      <div style="font-size:16px;line-height:1.35;margin-top:6px">Eiweiß und Eigelb sollten fest sein. Das lässt sich hier nicht sicher erkennen.</div>
-      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:14px">
-        <span style="color:var(--sub)">Fotoerkennung: hoch</span><span style="color:var(--ac2)">Quelle 1 ↗</span>
+      <div style="margin-top:7px">Gründlich waschen. Ob das bereits geschehen ist, zeigt das Foto nicht.</div>
+      <div style="font-size:15px;display:flex;justify-content:space-between;margin-top:9px">
+        <span style="color:var(--sub)">Erkennung: mittel</span><span style="color:var(--ac2)">Gesund ins Leben ↗</span>
       </div>
     </div>
-    <div style="border-top:var(--hair);padding:12px 0">
+    <div style="padding:16px 0">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="font-size:19px">Brot</b>
-        <b style="font-size:17px;color:var(--ok)">Passt</b>
+        <b style="font:600 24px var(--font-head)">Brot</b><b style="color:var(--ok)">Passt</b>
       </div>
-      <div style="font-size:16px;line-height:1.35;margin-top:6px">Durchgebackenes Brot ist grundsätzlich geeignet. Beläge separat prüfen.</div>
-      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:14px">
-        <span style="color:var(--sub)">Fotoerkennung: hoch</span><span style="color:var(--ac2)">Quelle 2 ↗</span>
+      <div style="margin-top:7px">Durchgebackenes Brot ohne weiteren Belag ist grundsätzlich geeignet.</div>
+      <div style="font-size:15px;display:flex;justify-content:space-between;margin-top:9px">
+        <span style="color:var(--sub)">Erkennung: hoch</span><span style="color:var(--ac2)">Gesund ins Leben ↗</span>
       </div>
     </div>
-    <div style="font-size:14px;color:var(--sub);line-height:1.4;border-top:var(--hair);padding-top:9px">1 · BfR: Schutz vor Lebensmittelinfektionen<br>2 · Gesund ins Leben: Ernährung in der Schwangerschaft</div>
+    <div style="margin-top:7px;border:var(--rule) solid var(--ac2);border-radius:var(--radius);padding:13px;text-align:center;color:var(--ac2);font-size:18px;font-weight:700">＋ Zutat ergänzen</div>
+    <div style="color:var(--sub);font-size:15px;line-height:20px;margin-top:12px">Die Erkennungsstufe beschreibt das Foto, nicht die Sicherheit des Essens.</div>
   </div>
-  <div style="position:absolute;left:20px;right:20px;bottom:106px;background:var(--tint);color:var(--ac2);height:51px;line-height:51px;text-align:center;border-radius:var(--radius);font-size:18px;font-weight:700">+ Zutat ergänzen</div>
-  <nav style="position:absolute;bottom:0;left:0;right:0;height:62px;padding:0 8px 28px;background:var(--card);border-top:var(--hair);display:grid;grid-template-columns:1fr 1fr 1.15fr 1.35fr .65fr;align-items:center;text-align:center;font-size:14px;color:var(--sub)">
-    <span>Heute</span><span>Woche</span><b style="background:var(--ac);color:var(--onac);padding:7px 0;border-radius:var(--radius)">Essen<br>prüfen</b><span>Werkzeuge</span><span>Ich</span>
+  <nav style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 6px 23px;display:grid;grid-template-columns:72px 76px 82px 100px 48px;align-items:center;text-align:center;background:var(--card);border-top:var(--hair) solid var(--line);font-size:15px;color:var(--sub)">
+    <span>Heute</span><span>Woche</span><b style="background:var(--ac);color:var(--onac);padding:6px 0;border-radius:var(--radius);line-height:17px">Essen<br>prüfen</b><span>Werkzeuge</span><span>Ich</span>
   </nav>
 </div>
 ```
 
-### 6-b Essen prüfen – Entscheidungsblatt: Eine konkrete Rückfrage zur nicht erkennbaren Zubereitung führt durch das Ergebnis, während die übrigen Zutaten als kompaktes Prüfverzeichnis und nicht als Artikel erscheinen.
+### 6-b Essen prüfen – Die Rückfrage: Eine entscheidungsrelevante Frage zur Zubereitung erhält Vorrang vor dem vorläufigen Zutatenbefund und ersetzt die redaktionelle Entdeckungsseite des Vergleichsbilds.
 
 ```html
 <div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
-  <div style="padding:48px 20px 0">
-    <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <b style="font-size:20px">Essen prüfen</b>
-      <span style="color:var(--ac2);font-size:16px">Neues Foto</span>
+  <div style="margin:48px 20px 0;font-size:17px;line-height:22px">
+    <div style="display:flex;justify-content:space-between;color:var(--ac2)">
+      <span>‹ Foto ändern</span><span>3 Zutaten</span>
     </div>
-    <div style="font-size:15px;color:var(--sub);margin-top:12px;line-height:1.4">Schätzung aus dem Foto, kann sich irren. Drei vermutete Zutaten auf Ihrem Teller.</div>
-    <div style="margin-top:17px;border-top:var(--rule);padding-top:14px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="font-size:17px;color:var(--warn)">Lachs · vorerst lieber nicht</b>
-        <span style="color:var(--sub);font-size:14px">Unsicher</span>
-      </div>
-      <div style="font:600 31px/1.12 var(--font-head);margin-top:9px">Wurde der Lachs durchgegart?</div>
-      <div style="font-size:16px;line-height:1.4;margin-top:10px">Das Foto zeigt die Zubereitung nicht. Roher oder kalt geräucherter Fisch kann Listerien enthalten.</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;font-size:16px;font-weight:600">
-        <div style="padding:14px 5px;text-align:center;background:var(--tint);color:var(--ac2);border-radius:var(--radius)">Ja, durchgegart</div>
-        <div style="padding:14px 5px;text-align:center;background:var(--tint);color:var(--ac2);border-radius:var(--radius)">Nein</div>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;height:44px">
-        <span style="font-size:16px;color:var(--ac2)">Weiß ich nicht</span>
-        <span style="font-size:14px;color:var(--sub)">Quelle: BfR ↗</span>
+    <div style="margin:17px -20px 0;background:var(--card);padding:18px 20px">
+      <div style="font-size:15px;font-weight:700;letter-spacing:1px;color:var(--ac)">EINE ANGABE FEHLT</div>
+      <div style="font:600 33px/37px var(--font-head);margin:9px 0">Wie wurde der Lachs zubereitet?</div>
+      <div style="color:var(--sub);font-size:16px;line-height:21px">Schätzung aus dem Foto, kann sich irren. Die Zubereitung ist nicht erkennbar.</div>
+      <div style="margin-top:14px;color:var(--ac2);font-size:18px;font-weight:600">
+        <div style="padding:10px 0;border-top:var(--hair) solid var(--line)"><span style="float:right">→</span>Ganz durchgegart</div>
+        <div style="padding:10px 0;border-top:var(--hair) solid var(--line)"><span style="float:right">→</span>Roh oder kalt geräuchert</div>
+        <div style="padding:10px 0 4px;border-top:var(--hair) solid var(--line)"><span style="float:right">→</span>Ich weiß es nicht</div>
       </div>
     </div>
-    <div style="margin-top:9px;background:var(--card);padding:13px 15px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="font-size:19px">Ei</b>
-        <b style="font-size:17px;color:var(--warn)">Mit Vorsicht</b>
-      </div>
-      <div style="font-size:16px;line-height:1.35;margin-top:5px">Nur essen, wenn Eiweiß und Eigelb fest sind.</div>
-      <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--sub);margin-top:7px">
-        <span>Erkennung: hoch</span><span style="color:var(--ac2)">BfR ↗</span>
-      </div>
-      <div style="border-top:var(--hair);margin:13px 0"></div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="font-size:19px">Brot</b>
-        <b style="font-size:17px;color:var(--ok)">Passt</b>
-      </div>
-      <div style="font-size:16px;line-height:1.35;margin-top:5px">Durchgebacken grundsätzlich geeignet.</div>
-      <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--sub);margin-top:7px">
-        <span>Erkennung: hoch</span><span style="color:var(--ac2)">Gesund ins Leben ↗</span>
-      </div>
+    <div style="font:600 25px var(--font-head);margin:17px 0 12px">Vorläufige Einschätzung</div>
+    <div style="border-left:var(--rule) solid var(--warn);padding-left:12px">
+      <div style="display:flex;justify-content:space-between"><b>Lachs</b><b style="color:var(--warn)">Lieber nicht</b></div>
+      <div style="font-size:16px;line-height:20px;margin-top:4px">Solange roh oder kalt geräuchert möglich ist: Listerienrisiko.</div>
+      <div style="font-size:15px;color:var(--sub);margin-top:4px">Unsicher erkannt · <span style="color:var(--ac2)">BfR ↗</span></div>
     </div>
-    <div style="font-size:14px;color:var(--sub);margin-top:13px;line-height:1.35">Die Erkennung beschreibt das Foto, nicht die Sicherheit des Essens.</div>
+    <div style="border-left:var(--rule) solid var(--ac);padding-left:12px;margin-top:15px">
+      <div style="display:flex;justify-content:space-between"><b>Blattsalat</b><b style="color:var(--ac)">Mit Vorsicht</b></div>
+      <div style="font-size:16px;line-height:20px;margin-top:4px">Vor dem Essen gründlich waschen.</div>
+      <div style="font-size:15px;color:var(--sub);margin-top:4px">Erkennung: mittel · <span style="color:var(--ac2)">Gesund ins Leben ↗</span></div>
+    </div>
+    <div style="border-left:var(--rule) solid var(--ok);padding-left:12px;margin-top:15px">
+      <div style="display:flex;justify-content:space-between"><b>Brot</b><b style="color:var(--ok)">Passt</b></div>
+      <div style="font-size:16px;line-height:20px;margin-top:4px">Wenn durchgebacken und ohne Belag.</div>
+      <div style="font-size:15px;color:var(--sub);margin-top:4px">Erkennung: hoch · <span style="color:var(--ac2)">Gesund ins Leben ↗</span></div>
+    </div>
+    <div style="margin-top:17px;padding-top:13px;border-top:var(--hair) solid var(--line);display:flex;justify-content:space-between;color:var(--ac2);font-size:17px;font-weight:600">
+      <span>＋ Zutat ergänzen</span><span>Liste ändern</span>
+    </div>
   </div>
-  <div style="position:absolute;bottom:106px;left:20px;right:20px;border-top:var(--hair);height:51px;display:flex;justify-content:space-between;align-items:center;font-size:17px;color:var(--ac2)">
-    <b>+ Zutat ergänzen</b><span>Korrigieren</span>
-  </div>
-  <nav style="position:absolute;bottom:0;left:0;right:0;height:62px;padding:0 8px 28px;background:var(--card);border-top:var(--hair);display:grid;grid-template-columns:1fr 1fr 1.15fr 1.35fr .65fr;align-items:center;text-align:center;font-size:14px;color:var(--sub)">
-    <span>Heute</span><span>Woche</span><b style="background:var(--ac);color:var(--onac);padding:7px 0;border-radius:var(--radius)">Essen<br>prüfen</b><span>Werkzeuge</span><span>Ich</span>
+  <nav style="position:absolute;bottom:0;left:0;right:0;height:60px;padding:0 6px 23px;display:grid;grid-template-columns:72px 76px 82px 100px 48px;align-items:center;text-align:center;background:var(--card);border-top:var(--hair) solid var(--line);font-size:15px;color:var(--sub)">
+    <span>Heute</span><span>Woche</span><b style="background:var(--ac);color:var(--onac);padding:6px 0;border-radius:var(--radius);line-height:17px">Essen<br>prüfen</b><span>Werkzeuge</span><span>Ich</span>
   </nav>
 </div>
 ```
-
-**Wichtige Grenze der beiden Essensentwürfe:** BfR und Gesund ins Leben sind reale fachliche Anlaufstellen. Die angezeigten Quellenbezeichnungen sind redaktionelle Kurzbezeichnungen für den Entwurf, keine von mir verifizierten Einzelnachweise. Auch die Erkennungsstufen sind illustrative Beispielzustände, keine gemessenen Modellleistungen. Für die Veröffentlichung muss jede einzelne Entscheidungsregel mit einem tatsächlich geprüften, datierten Nachweis hinterlegt sein.
 
 ## 3. Empfehlung je Bildschirm
 
-**Im Auftrag fehlen die Definitionen von A–F.** Angegeben sind nur die Gewichte. Ich erfinde deshalb keine angeblich vorgegebene Bewertungsmatrix, sondern verwende folgende ausdrücklich eigene Arbeitsdefinition. Falls andernorts eine verbindliche Definition existiert, muss die Bewertung damit neu vorgenommen werden.
+### Bewertungsgrundlage A–F
 
-| Kriterium | Gewicht | Meine Arbeitsdefinition |
+**Wichtig:** Die Gewichte sind vorgegeben, die Bedeutungen nicht. Folgende Zuordnung ist meine Arbeitsannahme. Sie ist keine nachträglich behauptete Vorgabe aus dem Soll.
+
+| Kriterium | Gewicht | Bewertungsfrage |
 |---|---:|---|
-| A | 25 % | Aufgabenerfüllung und Geschwindigkeit bis zur wichtigsten Handlung |
-| B | 20 % | Lesbarkeit, geringe kognitive Belastung, Nachtbedienung |
-| C | 15 % | Strukturelle Eigenständigkeit gegenüber dem Marktführer |
-| D | 10 % | Wiedererkennbarkeit und gestalterische Qualität |
-| E | 20 % | Vertrauen, inhaltliche Sicherheit, Vollständigkeit und faire Monetarisierung |
-| F | 10 % | Umsetzbarkeit, Übersetzbarkeit und Anpassbarkeit an größere Schrift |
+| A – Eigenständigkeit | 25 % | Unterscheiden sich Aufbau, Schwerpunkt und visuelle Mechanik substanziell vom Vergleich? |
+| B – Gebrauchstauglichkeit | 20 % | Findet und bedient eine müde Nutzerin die wichtigste Funktion schnell? |
+| C – Lesbarkeit | 15 % | Funktionieren Hierarchie, Kontrast, Schrift und Informationsdichte auch nachts? |
+| D – Markenwirkung | 10 % | Ist der Bildschirm wiedererkennbar, hochwertig und frei von austauschbarer Vorlagenästhetik? |
+| E – Produkttreue und Vertrauen | 20 % | Erfüllt der Bildschirm das Soll vollständig, ohne medizinische oder kommerzielle Scheinsicherheit? |
+| F – Umsetzbarkeit | 10 % | Ist das Konzept nativ, barrierearm und in acht Sprachen realistisch umsetzbar? |
 
-### 3.1 Gewichtete Bewertung
+**Bewertung:** 1 = unzureichend, 3 = brauchbar mit relevanten Schwächen, 5 = sehr stark. Alle Einzelnoten sind **meine Schätzung**, keine Nutzertestdaten. Gewichtete Ergebnisse sind aus diesen Schätzungen berechnet.
 
-Bewertungen von 1 bis 10. **Sämtliche Einzelnoten sind meine fachlichen Schätzungen**, keine Messwerte. Die gewichteten Ergebnisse sind daraus berechnet.
+### Bewertung der zwölf Varianten
 
-| Bildschirm | Variante | A | B | C | D | E | F | Gesamt / 10 |
+| Bildschirm | Variante | A | B | C | D | E | F | Gesamt / 100 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Heute | **1-a** | 9 | 9 | 9 | 10 | 9 | 8 | **9,00** |
-| | 1-b | 8 | 8 | 10 | 9 | 9 | 7 | 8,50 |
-| Wehen-Timer | **2-a** | 10 | 9 | 9 | 8 | 9 | 9 | **9,15** |
-| | 2-b | 9 | 8 | 10 | 9 | 8 | 7 | 8,55 |
-| Woche | **3-a** | 9 | 9 | 9 | 9 | 9 | 9 | **9,00** |
-| | 3-b | 8 | 7 | 10 | 9 | 9 | 6 | 8,20 |
-| Werkzeuge | **4-a** | 9 | 9 | 8 | 8 | 10 | 9 | **8,95** |
-| | 4-b | 9 | 8 | 10 | 9 | 9 | 7 | 8,75 |
-| Ich | **5-a** | 9 | 9 | 8 | 9 | 9 | 8 | **8,75** |
-| | 5-b | 8 | 8 | 9 | 8 | 9 | 8 | 8,35 |
-| Essen prüfen | 6-a | 9 | 8 | 10 | 8 | 8 | 9 | 8,65 |
-| | **6-b** | 9 | 9 | 10 | 9 | 10 | 8 | **9,25** |
+| Heute | **1-a Tagesblatt** | 5 | 5 | 4 | 5 | 5 | 4 | **95** |
+| | 1-b Tagesagenda | 5 | 3 | 4 | 5 | 4 | 4 | 83 |
+| Wehen-Timer | 2-a Messstation | 4 | 5 | 5 | 4 | 5 | 4 | 91 |
+| | **2-b Zeitprotokoll** | 5 | 5 | 4 | 5 | 5 | 4 | **95** |
+| Woche | **3-a Wochenkapitel** | 5 | 5 | 5 | 5 | 5 | 4 | **98** |
+| | 3-b Randregister | 5 | 4 | 3 | 5 | 4 | 3 | 82 |
+| Werkzeuge | **4-a Sachregister** | 5 | 4 | 4 | 5 | 5 | 3 | **89** |
+| | 4-b Schnellzugriff | 4 | 4 | 4 | 4 | 4 | 4 | 80 |
+| Ich | **5-a Persönliches Blatt** | 4 | 5 | 5 | 4 | 5 | 5 | **93** |
+| | 5-b Einstellungen | 5 | 4 | 4 | 4 | 4 | 3 | 83 |
+| Essen prüfen | 6-a Prüfprotokoll | 5 | 4 | 5 | 4 | 4 | 4 | 88 |
+| | **6-b Rückfrage** | 5 | 5 | 4 | 5 | 5 | 3 | **93** |
 
-### 3.2 Begründung nach A–F
+### Begründung nach A–F
 
-| Bildschirm | Empfehlung | A – Aufgabe | B – Lesbarkeit | C – Eigenständigkeit | D – Marke | E – Vertrauen | F – Umsetzung |
+| Bildschirm | Wahl | A – Eigenständigkeit | B – Gebrauch | C – Lesbarkeit | D – Marke | E – Vertrauen | F – Umsetzung |
 |---|---|---|---|---|---|---|---|
-| Heute | **1-a** | Schwangerschaftsstand sofort erkennbar; Termin und Schnellwege folgen logisch. | Größter Wert eindeutig, keine seitliche Lesespalte. | Tagesfalz und Naturmaß statt zentraler Baby-Grafik. | Stärkste Kombination der beiden eigenen Markenzeichen. | Richtwerte und Termin klar getrennt. | Besser lokalisierbar als die senkrechte Tagesagenda. |
-| Wehen-Timer | **2-a** | Große Stopptaste in Daumennähe. | Dauer und Abstand ohne Interpretation einer Zeitachse ablesbar. | Messbalken, Warnbereich und untere Aktion. | Sachliche Messinstrument-Ästhetik. | Notfallhinweis steht vor der Faustregel. | Einfacher als eine responsive, maßstäbliche Zeitachse. |
-| Woche | **3-a** | Alle vier verlangten Inhalte direkt lesbar. | Volle Textbreite, weniger Augenbewegungen. | Redaktionelles Wochenblatt statt Baby-Schaukasten. | Serifenschlagzeile und Satzkante tragen die Identität. | Keine scheinbar exakte Entwicklungsmessung. | Besser für lange Wörter und größere Systemschrift. |
-| Werkzeuge | **4-a** | Funktionen dort, wo Nutzerinnen sie inhaltlich erwarten. | Gewohnte vertikale Leserichtung. | Sachregister statt Kacheln und Premium-Block. | Zurückhaltend, nicht spektakulär. | Gratis-Funktionen nicht künstlich entwertet. | Einfach erweiterbar; eine Liste verträgt zusätzliche Zeilen. |
-| Ich | **5-a** | Errechneter Termin und wichtigste Einstellungen zuerst. | Kompakte, unmittelbar vergleichbare Angaben. | Termin statt Profilbild und Konto. | Der persönliche Termin wird zum visuellen Anker. | Plus ist sichtbar, aber nicht aufdringlich. | Weniger vertikaler Platzbedarf als 5-b. |
-| Essen prüfen | **6-b** | Die Nutzerin kann die entscheidende Unsicherheit auflösen. | Eine verständliche Frage statt mehrerer gleich lauter Warnungen. | Dialogisches Prüfblatt statt Sammlung von Artikeln. | Eigenständiger produktprägender Ablauf. | Trennt Erkennung von tatsächlicher Lebensmittelsicherheit. | Mehr Zustände erforderlich, aber fachlich gerechtfertigt. |
+| Heute | **1-a** | Tagesmaß und Naturstich statt Babybühne. | Der tägliche Stand bleibt immer oben. | Klarer Leitwert; unterer Bereich etwas dicht. | Beide Hauptmarkenzeichen wirken zusammen. | Keine künstlich priorisierte Messfunktion. | Tagesmaß und Übersetzungen benötigen flexible Breiten. |
+| Wehen-Timer | **2-b** | Vertikale Chronologie und untere Messfläche statt Rundknopf. | Stoppfläche unten ist einhändig besser erreichbar. | Zeiten und Abstände klar; Hinweise verlangen Platz. | Eigenständige Zeitspur. | Kein falsches Abwarten vor dem Termin. | Fixierte Bedienfläche muss auch bei großer Schrift sichtbar bleiben. |
+| Woche | **3-a** | Redaktionelles Kapitel statt Bilderkarussell. | Inhalt unmittelbar erfassbar; eindeutige Vor-/Zurückwahl. | Volle Textbreite schlägt das Seitenregister. | Stärkster Einsatz der Serifenschrift. | Alle vier Wocheninhalte sichtbar. | Redaktioneller Aufwand, technisch einfach. |
+| Werkzeuge | **4-a** | Sachregister statt Kacheln und Premiumabteilung. | Aufgabenbezogene Suche ist verständlicher als alphabetische Suche. | Gute Scanbarkeit, teilweise knapp. | Randüberschriften ergeben einen eigenen Charakter. | Kostenpflichtige Funktionen korrekt am Einsatzort gekennzeichnet. | Lange Übersetzungen sind eine echte Schwachstelle der Randspalte. |
+| Ich | **5-a** | Termin statt Konto und Werbebanner. | Einstellungen mit aktuellem Wert sofort sichtbar. | Ruhige vertikale Leserichtung. | Konsistent, bewusst zurückhaltend. | Preise, kostenlose Funktionen und sensible Abschlussaktion getrennt. | Einfachstes lokalisiertes Layout der sechs Gewinner. |
+| Essen prüfen | **6-b** | Rückfragebasierte Entscheidungsoberfläche statt Artikelsammlung. | Nutzerin kann die wichtigste Unsicherheit direkt beseitigen. | Etwas dichter als 6-a, aber klare Priorität. | Ein charakteristischer Produktmoment, nicht nur ein schöner Bericht. | Zubereitung wird nicht aus einem Foto erfunden. | Höherer Aufwand für Regeln, Rückfragen und redaktionelle Quellen. |
 
-### 3.3 Kontrolle der strukturellen Mindestabstände
+### Kontrolle der strukturellen Eigenständigkeit
 
-Hier bewerte ich ausschließlich den sichtbaren Aufbau gegenüber den jeweils vorgelegten Bildern. Ein Haken bedeutet eine wesentliche Änderung, nicht bloß andere Farben oder Schriften.
+Bewertung gegenüber dem jeweils zugehörigen vorgelegten Vergleichsbild. Ein Haken bedeutet eine **inhaltlich erkennbare strukturelle Veränderung**; andere Farben oder Schriftarten allein zählen nicht. Nicht vorhandene Diagramme werte ich nicht automatisch als Unterschied.
 
-**H** = Hauptelement, **A** = Anordnung, **D** = Diagrammart, **K** = Lage/Form der Hauptknöpfe, **G** = Gruppierung, **T** = Bildschirm-Aufteilung. Ein Strich wird vorsichtshalber nicht als Unterschied gezählt.
-
-| Variante | H | A | D | K | G | T | Unterschiede |
+| Variante | Hauptelement | Anordnung | Diagrammart | Hauptknöpfe | Gruppierung | Aufteilung | Summe |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|---:|
 | 1-a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6 |
 | 1-b | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6 |
-| 2-a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6 |
-| 2-b | – | ✓ | ✓ | ✓ | ✓ | ✓ | 5 |
-| 3-a | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5 |
-| 3-b | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5 |
-| 4-a | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5 |
-| 4-b | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5 |
-| 5-a | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5 |
-| 5-b | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5 |
-| 6-a | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5 |
-| 6-b | ✓ | ✓ | – | ✓ | ✓ | ✓ | 5 |
+| 2-a | — | ✓ | ✓ | ✓ | ✓ | ✓ | 5 |
+| 2-b | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6 |
+| 3-a | ✓ | ✓ | — | ✓ | ✓ | ✓ | 5 |
+| 3-b | ✓ | ✓ | — | ✓ | ✓ | ✓ | 5 |
+| 4-a | ✓ | ✓ | — | ✓ | ✓ | ✓ | 5 |
+| 4-b | ✓ | ✓ | — | ✓ | ✓ | ✓ | 5 |
+| 5-a | ✓ | ✓ | — | ✓ | ✓ | ✓ | 5 |
+| 5-b | ✓ | ✓ | — | ✓ | ✓ | ✓ | 5 |
+| 6-a | ✓ | ✓ | — | ✓ | ✓ | ✓ | 5 |
+| 6-b | ✓ | ✓ | — | ✓ | ✓ | ✓ | 5 |
 
-Alle zwölf Varianten erfüllen nach meiner gestalterischen Beurteilung die geforderten drei Unterschiede. **Das ist keine rechtliche Unbedenklichkeitsbescheinigung.** Auch eine selbst definierte Mindestzahl von Unterschieden ist kein rechtlicher Schutzmechanismus.
+**Einschränkung:** Das ist eine gestalterische Prüfung anhand der sechs definierten Aufbau-Punkte, keine rechtliche Freigabe. Insbesondere ist das vorgelegte m-6 entgegen seiner Bezeichnung keine erkennbare Ergebnisansicht einer Fotoanalyse, sondern eine Lebensmittel- und Artikelübersicht. Die strukturelle Abgrenzung zu diesem Bild ist deshalb leicht; eine Abgrenzung zu einer unbekannten tatsächlichen Ergebnisansicht kann ich nicht bestätigen.
 
-### 3.4 Was ich vor der Umsetzung zwingend korrigieren würde
+### Was ich vor der Umsetzung verbindlich ändern oder absichern würde
 
-| Priorität | Problem | Entscheidung |
+| Priorität | Bildschirm | Entscheidung |
 |---|---|---|
-| **P0** | Ein Foto kann Pasteurisierung, Kerntemperatur, Kühlkette oder versteckte Zutaten nicht zuverlässig feststellen. | **6-b umsetzen.** Keine uneingeschränkte Freigabe des gesamten Gerichts aufgrund eines Fotos. Unsicherheit aktiv auflösen; unbekannte Zubereitung als solche stehen lassen. |
-| **P0** | Die 5-1-1-Regel ist keine allgemeingültige medizinische Handlungsanweisung. | Vor 37+0 einen eigenen, medizinisch geprüften Hinweiszustand verwenden. Individuelle Klinikempfehlungen und Warnzeichen haben Vorrang. Notrufnummern nach Land berücksichtigen. |
-| **P0** | Der Soll-Text behandelt Folsäure und Jod wie ausnahmslos erforderliche tägliche Aufgaben. | Nur individuell aktivierte Erinnerungen anzeigen. Keine automatische Dosierungs- oder Einnahmeempfehlung, insbesondere bei Jod und Schilddrüsenerkrankungen. |
-| **P0** | „Alles bleibt auf dem iPhone“ ist ein überprüfbares Produktversprechen. | Fotoauswertung, Speicherung, Backups und eingebundene Dienste technisch gegen dieses Versprechen prüfen. Kein stiller serverseitiger Foto-Upload. |
-| **P1** | Acht Sprachen und ein starres 390 × 844-Layout sind kein belastbarer Produktionsentwurf. | In der App scrollbare Inhaltsbereiche, dynamische Zeilenhöhen und Dynamic Type implementieren. Insbesondere 1-a, 2-a und die Fünfernavigation mit langen Übersetzungen testen. |
-| **P1** | Die Plus-Vorschau ist noch keine vollständige Kaufansicht. | Auf der eigentlichen Kaufansicht die jeweiligen Bedingungen, Preise, Laufzeiten, automatische Verlängerung, Kündigung, Wiederherstellung und erforderlichen Verweise transparent darstellen. Testberechtigung und Preise nicht fest einprogrammieren. |
-| **P1** | „Schwangerschaft beenden“ kann Geburt, Verlust oder einen falschen Eintrag bedeuten. | Einen respektvollen Folgeablauf mit neutralen Auswahlmöglichkeiten und getrennter Entscheidung über Aufbewahrung beziehungsweise Löschung anbieten. Kein automatisches Löschen und kein Verkaufsangebot in diesem Ablauf. |
+| **P0** | Wehen-Timer | **5-1-1 nicht pauschal als Handlungsgrenze verwenden.** Bei der dargestellten Schwangerschaftswoche 23+4 wäre das besonders problematisch. Schwangerschaftswoche, Warnzeichen und individuelle ärztliche Empfehlungen müssen Vorrang haben. Die medizinischen Texte einschließlich der Unterscheidung zwischen Klinik- und Notruf müssen fachlich freigegeben werden. |
+| **P0** | Essen prüfen | **Eine Fotoerkennung ist kein Sicherheitsnachweis.** Temperatur, Pasteurisierung, Waschzustand, Kühlkette und versteckte Zutaten sind aus einem Tellerfoto häufig nicht zuverlässig feststellbar. Deshalb 6-b. Bei unbekannten entscheidenden Angaben darf es kein vorbehaltloses positives Gesamturteil geben. |
+| **P0** | Essen prüfen | Die Quellenbeschriftungen im Entwurf sind noch keine ausreichende Belegführung. Jede produktive Regel braucht eine konkrete überprüfte Quelle, Geltungsbereich, redaktionellen Prüfstand und nachvollziehbare Zuordnung zur Zutat. Keine erfundenen Konfidenzwerte. |
+| **P0** | Ich / Plus | **„Alles bleibt auf dem iPhone“ ist ein technisches Versprechen.** Es darf nur stehen bleiben, wenn Fotoanalyse, Speicherung, Diagnostik, Sicherungen und gegebenenfalls Drittanbieter-Dienste dazu passen. Ein serverbasierter Fotoanalysedienst wäre damit ohne Änderung des Versprechens unvereinbar. |
+| **P1** | Heute | Folsäure und Jod nicht als universell richtige tägliche Pflicht darstellen. Abhaken erst nach individueller Einrichtung, ohne unaufgeforderte Dosierungs- oder Einnahmeempfehlung. Kein Schuld erzeugender Serienzähler. |
+| **P1** | Heute | 1-b macht den nächsten Termin zu wichtig. Was passiert nach einem Termin oder ohne eingetragenen Termin? 1-a besitzt den stabileren Aufbau über die gesamte Schwangerschaft. |
+| **P1** | Ich / Plus | Die dargestellte Probephase ist eine Produktannahme. Ob sie für beide Laufzeiten gilt, fehlt im Soll. Im echten Kaufprozess tatsächliche Store-Preise, Berechtigung, anschließende Zahlung und Verlängerung eindeutig ausweisen. |
+| **P1** | Ich | Das Beenden der Schwangerschaft ist kein Abo-Kündigungsprozess. Getrennte, sensible Folgeseite mit Wahlmöglichkeiten für Erinnerungen und gespeicherte Daten; bei laufendem Plus zusätzlich einen sachlichen Hinweis zur Aboverwaltung. |
+| **P1** | Alle | Keine erzwungene Ein-Bildschirm-Darstellung in Produktion. Größere Schrift, Übersetzungen und kleinere Geräte müssen vertikales Scrollen erlauben. Bei 4-a wird das Randregister bei Platzmangel zur Abschnittsüberschrift. Die Mindestgröße von 44 × 44 pt für Bedienziele entspricht meiner Erinnerung an Apples Gestaltungsempfehlungen; die statischen Entwürfe sind kein Nachweis ihrer vollständigen Einhaltung. |
+| **P2** | Heute / Woche | Die Naturstiche sind ein echtes Differenzierungsmerkmal, verursachen aber laufenden Illustrationsaufwand. Lieber wenige sorgfältig entwickelte Größenvergleiche als zahlreiche unkontrolliert erzeugte Motive. |
 
-Die Hinweise zur Abo-Kaufansicht beruhen auf meinem **Gedächtnis** der Apple-Anforderungen, nicht auf einer aktuell geprüften Fassung der App-Store-Regeln.
+**Zum Abo selbst:** 29,99 € jährlich gegenüber 5,99 € monatlich ergibt rechnerisch einen Jahrespreisvorteil von rund 58,3 % gegenüber zwölf Monatszahlungen. Das ist Mathematik, kein Beleg für eine optimale Preisgestaltung. Die Schwangerschaft ist ein zeitlich begrenzter Nutzungsanlass. Gerade deshalb würde ich das Monatsabo nicht verstecken und keine künstliche Jahresbindung durch eine irreführende Monatsäquivalenz bewerben.
 
-**Meine endgültige Auswahl: 1-a · 2-a · 3-a · 4-a · 5-a · 6-b.**
+Aus dem Gedächtnis verlangt Apple bei automatisch verlängernden Abos unter anderem eine verständliche Darstellung der Leistung und der Zahlungsbedingungen sowie einen fortlaufenden Gegenwert. Die aktuelle konkrete Richtlinienfassung habe ich nicht überprüft. Eine separate Kaufansicht muss vor Veröffentlichung einschließlich Wiederherstellung von Käufen, Vertragsinformationen, Datenschutz und tatsächlicher Store-Konfiguration geprüft werden. Die hier entworfene Ich-Seite ist bewusst **keine abschließende Kaufansicht**.
 
-Dass fünfmal Variante a gewinnt, ist kein Grund, künstlich für Abwechslung in der Auswahl zu sorgen. Die Varianten b sind bewusst die stärkeren strukturellen Experimente. Beim Essen ist dieses Experiment allerdings nicht bloß gestalterisch besser: Die Rückfrage verbessert die Qualität der eigentlichen Produktentscheidung.
-
-Der wichtigste strategische Punkt ist deshalb: **Die App sollte nicht dafür bekannt werden, besonders hübsch Schwangerschaftswochen darzustellen. Sie sollte dafür bekannt werden, in einem unsicheren Moment verständlich zu sagen, was sie weiß, was sie nicht weiß und was die Nutzerin als Nächstes tun kann.**
+**Meine Gesamtentscheidung: 1-a · 2-b · 3-a · 4-a · 5-a · 6-b.** Das ergibt eine zusammenhängende Marke, ohne sechs Varianten derselben Kartenoberfläche zu bauen. Der stärkste visuelle Unterschied zum Marktführer ist das Tagesblatt. Der stärkste potenzielle Produktunterschied ist die ehrliche, rückfragebasierte Essensprüfung. Letztere sollte vor einer aufwendigen Illustrationsproduktion technisch und fachlich validiert werden.
