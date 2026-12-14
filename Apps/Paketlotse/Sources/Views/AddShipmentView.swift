@@ -33,7 +33,7 @@ struct AddShipmentView: View {
                     Section {
                         LabelScanner { text in take(text) }
                             .frame(height: 260)
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
                             .listRowInsets(EdgeInsets())
                     } footer: {
                         Text(T("add.scan.footer"))
@@ -43,7 +43,7 @@ struct AddShipmentView: View {
                 Section {
                     HStack {
                         TextField(T("add.number.placeholder"), text: $number)
-                            .font(.body.monospaced())
+                            .font(Typo.value(19, .body))
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
                             .focused($numberFocused)
@@ -91,7 +91,12 @@ struct AddShipmentView: View {
             if let c = chosen {
                 HStack(spacing: 12) {
                     CarrierBadge(carrier: c, size: 34)
-                    Text(carrierID == nil ? T("add.detected", c.displayName) : c.displayName).font(.headline)
+                    Text(carrierID == nil ? T("add.detected", c.displayName) : c.displayName)
+                        .font(Typo.text(14, .heavy, .subheadline))
+                        .foregroundStyle(Palette.good)
+                        .padding(.horizontal, 6).padding(.vertical, 3)
+                        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Palette.good, lineWidth: 2))
+                        .rotationEffect(.degrees(-3))
                     Spacer()
                     Menu(T("action.change")) { carrierMenu }
                 }
