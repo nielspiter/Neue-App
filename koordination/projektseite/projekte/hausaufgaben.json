@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Gauth (ByteDance; US 4,8 bei ca. 1,4 Mio. Bewertungen); Nachbar für Eltern: GradeUp",
  "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 11).",
- "aktualisiert": "2026-12-14 18:25 Wien",
+ "aktualisiert": "2026-12-14 18:30 Wien",
  "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 12,
- "stand": "App-Code Rotstift besteht (Prüfung 81,1). Leitbild Gauth + Nachbarn RedMarker/SnapGrade; Soll um „Marke und Gestaltung“ und „Kein KI-Look“ ergänzt; Name: „Rotstift“ fällt durch (deutsch), Claude-Favorit Margino, Astra-Vorschläge angefragt.",
+ "fortschritt": 16,
+ "stand": "App-Code Rotstift besteht. Leitbild Gauth mit 15 Videos (Bedienwege, Funktionsliste haben/besser/bewusst nicht) und erster Bewertungs-Auswertung; Soll mit Marke und Kein KI-Look; Name: Claude-Favorit Margino, Astra angefragt.",
  "stand_datum": "2026-12-14",
- "naechstes": "Astra-Namen abholen und gemeinsam wählen, dann Recherche-Mindestumfang (Videos, 40 Bewertungen) und Entwürfe aus der Markenidee.",
+ "naechstes": "Astra-Namen abholen und gemeinsam wählen; danach Grundstile und Entwürfe aus der Markenidee, Astra-Entwurfsauftrag.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -28,9 +28,9 @@
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Store-Text, Preise (11,99 $/Monat, 99,99 $/Jahr) erfasst; Bildschirmfotos über Videos.",
+   "ergebnis": "Store-Text, Preise, Bildschirmfotos (über Videos 1, 2, 7, 14).",
    "link": ""
   },
   {
@@ -46,46 +46,46 @@
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Hauptklagen: falsche Antworten, Abo-Abbuchung in Probezeit; ≥ 40 Einzelbewertungen noch offen.",
    "link": ""
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "15 Videos ausgewertet (Gauth, Photomath, Vergleich), im Leitbild Abschnitt 2c.",
+   "link": "Apps/Rotstift/LEITBILD.md"
   },
   {
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "15 Videos ausgewertet (Gauth, Photomath, Vergleich), im Leitbild Abschnitt 2c.",
+   "link": "Apps/Rotstift/LEITBILD.md"
   },
   {
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste Gauth gegen Rotstift und Bedienwege (Leitbild 2c/2d).",
+   "link": "Apps/Rotstift/LEITBILD.md"
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste Gauth gegen Rotstift und Bedienwege (Leitbild 2c/2d).",
+   "link": "Apps/Rotstift/LEITBILD.md"
   },
   {
    "nr": 9,
@@ -301,10 +301,10 @@
    "nr": 32,
    "phase": "Leitbild",
    "titel": "Recherche Videos (mind. 15, Hauptabläufe Bild für Bild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "15 Videos ausgewertet (Gauth, Photomath, Vergleich), im Leitbild Abschnitt 2c.",
+   "link": "Apps/Rotstift/LEITBILD.md",
    "stunden": 3
   },
   {
@@ -387,6 +387,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "15 Video-Auswertungen eingearbeitet: Bedienwege und Funktionsliste Gauth gegen Rotstift."
+  },
   {
    "datum": "2026-12-14",
    "text": "Konto 2 übernimmt: Soll ergänzt (Marke, Kein KI-Look), Namensvorschläge + Symbole, Astra angefragt."
