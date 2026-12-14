@@ -2,6 +2,7 @@
 
 Zweck: Jede App sieht eigen aus und keiner anderen App ähnlich (SOLL.md Nachtrag 14.12.2026 16:30).
 Vor jedem Entwurf lesen; danach die eigenen Grundstile eintragen. Verboten: gleiche Farbfamilie + gleiche Hauptschrift wie eine andere App.
+Seit 14.12. 22:55: jeder Stil muss „leicht und modern“ sein (Vorbild Cal AI, SOLL.md Nachtrag 22:55); Spalte „Status“ mit „leicht geprüft“ ergänzen.
 Der gewählte Stil (nach Antwort des Inhabers) wird mit „GEWÄHLT“ markiert und ist dann für alle anderen Apps gesperrt.
 
 | App | Stilname | Hauptfarbe (Hex) | Hintergrund | Hauptschrift / Titelschrift | Formensprache | Hauptelement Startbildschirm | Diagrammart | Inspiration | Status |

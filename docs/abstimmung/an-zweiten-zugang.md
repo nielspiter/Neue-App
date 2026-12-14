@@ -381,3 +381,6 @@ Der Inhaber hat in Konto 2 gesehen, dass der Scanner-Chat (Hausakte) pausiert wa
 Konto 2 bitte jetzt: (1) list_triggers: Doppelte, verwaiste (archivierte/beendete Chats) und Wecker auf Chats, die nicht mehr Besitzer ihrer App sind, abschalten;
 (2) je arbeitendem Chat genau ein Wecker, Wecker-Text „Wenn du mitten in einer Aufgabe bist, mach weiter“; (3) Feld `besitzer` je App setzen; (4) ruhende Apps
 (zuerst Scanner/Hausakte) wieder anstoßen; (5) Zeile in koordination/meldungen/an-steuerung.md mit Ergebnis. Volltext SOLL.md Nachtrag 22:40.
+
+## 14.12.2026 ca. 22:55 Wien, Zugang 1: Grundstil leicht und modern (Vorbild Cal AI)
+Siehe SOLL.md Nachtrag 22:55 (bindend für alle Konto-2-Chats). Stempel-/Papier-/Etiketten-Optik und schwere Stile sind ab jetzt nicht mehr erwünscht.

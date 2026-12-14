@@ -837,3 +837,21 @@ Regeln ab sofort:
    Ruht der Besitzer länger als 3 Stunden, darf die Steuerung (Konto 1 oder 2) einen Nachfolger starten und wird neuer Besitzer.
 6. Aufräumen jetzt: Jede Steuerung (Konto 1 und Konto 2) geht einmal alle eigenen Wecker durch (list_triggers) und schaltet ab: Doppelte, solche auf archivierte/
    beendete Chats, solche auf Chats, die nicht Besitzer ihrer App sind. Ergebnis als Zeile in koordination/meldungen/an-steuerung.md. Danach prüft das jede Steuerrunde.
+
+## Nachtrag 14.12.2026 ca. 22:55 Wien: Grundstil LEICHT und MODERN – Vorbild Cal AI (Inhaber, bindend, alle Apps und Milchglas, fester Bestandteil jedes Solls)
+Inhaber: „Mir gefällt der grundlegende Stil nicht. Der ist zu schwer und teilweise zu komisch. Er sollte leichter sein … Designvorbild zum Beispiel Cal AI … modernes, leichtes,
+gutes Design. Man kann andere Farben und Kompositionen reinmachen, aber es darf nicht zu altbacken … Nicht zu klobig und zu simpel und wie in einer PowerPoint-Präsentation,
+auf gar keinen Fall, sondern eher leichter. Als fester Bestandteil für die Projekte.“
+1. Stil-Vorbild für ALLE Apps: die Anmutung von Cal AI (bzw. der früheren GainPlate-Fassung nach diesem Vorbild): hell und luftig, viel Weißraum, ruhige helle
+   Hintergründe, klare moderne Grotesk-Schrift mit feinen bis mittleren Strichstärken und großen, leichten Zahlen, dezente Schatten oder feine Linien statt dicker Rahmen,
+   sanft gerundete Flächen, wenige gezielte Farbakzente, klare Hierarchie, flüssige Übergänge. Wirkt hochwertig, ruhig, leicht.
+2. Eigenständigkeit bleibt: Jede App wählt eigene Akzentfarben, eigene Komposition, eigene Diagramme und Markenzeichen (Regeln 16:30–19:50 gelten weiter), aber
+   immer in dieser leichten, modernen Tonlage. Cal AI ist Stil-Vorbild, nicht Kopiervorlage (bei GainPlate, wo Cal AI Marktführer ist, gilt der Mindestabstand).
+3. Verboten (zu schwer, komisch, altbacken, „PowerPoint“): dunkle oder dicke Balken und Bänder, schwere Rahmen und harte Kanten als Grundmotiv, Retro-/Papier-/Stempel-/
+   Etiketten-Optik, gealterte Texturen, verspielte Schmuckschriften und schwere Serifen-Titel, viele kräftige Farben gleichzeitig, vollgepackte Flächen, klobige
+   Knöpfe, Clipart-Symbole, flache „Folien“-Optik mit großen einfarbigen Kästen. (Ersetzt die Beispiele „Stempel, Papier, Etiketten, eckig mit harten Kanten“ aus 16:30
+   und 18:15 B – diese sind ab jetzt NICHT mehr erwünscht.)
+4. Bewertung: Neues Pflichtkriterium „Leicht & modern“ in E (Eigenständigkeit/Marke) mit Sperrwirkung: wirkt ein Entwurf schwer, altbacken oder wie eine Folie, kann er
+   nicht Platz 1 werden. Blindprüfung durch Claude-Unter-Agent und Astra: „Wirkt das leicht und modern wie eine aktuelle Spitzen-App (Bezug Cal AI) – ja/nein?“
+5. Umsetzung jetzt: Jede App prüft ihren gewählten Grundstil und Platz 1 gegen diese Regel (Claude + Astra, Stau-Stufe 2). Fällt er durch, wird ein leichter Grundstil
+   gewählt bzw. entworfen und eingebaut; Abläufe und Funktionen bleiben. Stilregister um Spalte „leicht/modern geprüft“ ergänzen.
