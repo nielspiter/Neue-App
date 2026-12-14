@@ -69,6 +69,8 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   (`entwuerfe/abstimmung.md`): einig bei 4 von 6 Bildschirmen; übernommen: Start Säule, Bericht Spannen-Diagramm, Grundstil
   **Praxisblatt** (+ Azeret-Mono-Ziffern). Fehler behoben, verbesserte Fassung `gen_c2.py` → `c2/`; **Runde 2** an Astra eingereicht.
 
+- 14.12. ~20:20 Wien (Konto 1, ein Schritt): CI-Lauf 49307426179 (c6b35fea: Sprachauswahl, 8 Sprachen, Pflaume & Honig) **grün** – Bau und Tests bestanden. Bereit für TestFlight, sobald der App-Eintrag in App Store Connect existiert.
+
 ## Nächster Schritt
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,
    `koordination/projektseite/projekte/blutdruck.json` (cznay1) nachziehen, pushen. Vorrang laut Startauftrag: SOLL-Nachträge
