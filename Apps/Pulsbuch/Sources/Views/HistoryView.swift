@@ -23,89 +23,106 @@ struct HistoryView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-                    Picker(T("history.period"), selection: $period) {
-                        ForEach(Period.allCases) { Text($0.title).tag($0) }
+                VStack(alignment: .leading, spacing: 14) {
+                    PraxisTitle(text: T("tab.history"))
+                    FlowLayout(spacing: 8) {
+                        ForEach(Period.allCases) { p in
+                            etikett(p.title, on: period == p) { period = p }
+                        }
                     }
-                    .pickerStyle(.segmented)
-
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: PremiumMetrics.tight) {
-                            filterChip(T("history.all"), on: daypart == nil && tag == nil) { daypart = nil; tag = nil }
-                            filterChip(Daypart.morning.title, on: daypart == .morning) { daypart = daypart == .morning ? nil : .morning }
-                            filterChip(Daypart.evening.title, on: daypart == .evening) { daypart = daypart == .evening ? nil : .evening }
+                        HStack(spacing: 8) {
+                            etikett(T("history.all"), on: daypart == nil && tag == nil) { daypart = nil; tag = nil }
+                            etikett(Daypart.morning.title, on: daypart == .morning) { daypart = daypart == .morning ? nil : .morning }
+                            etikett(Daypart.evening.title, on: daypart == .evening) { daypart = daypart == .evening ? nil : .evening }
                             ForEach(ReadingTag.allCases) { t in
-                                filterChip(t.title, on: tag == t) { tag = tag == t ? nil : t }
+                                etikett(t.title, on: tag == t) { tag = tag == t ? nil : t }
                             }
                         }
                     }
 
                     let values = selected.map(\.value)
                     if let avg = Insights.average(values) {
-                        Card {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(T("history.avg", avg.count)).textRole(.note).foregroundStyle(Color.readableSecondary)
+                        // Durchschnitt nur der Auswahl, mit Zahl der Messungen (nachvollziehbar, Astra Runde 1).
+                        PraxisSheet {
+                            ViewThatFits(in: .horizontal) {
                                 HStack(alignment: .firstTextBaseline) {
-                                    Text(avg.text).textRole(.figure)
-                                    Text(T("today.pulse", avg.pulse)).textRole(.body).foregroundStyle(Color.readableSecondary)
+                                    Text(T("history.avg", avg.count)).font(Praxis.text(16, .semibold)).foregroundStyle(Praxis.ink)
+                                    Spacer()
+                                    Text(avg.text).font(Praxis.number(26)).foregroundStyle(Praxis.ink)
+                                }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(T("history.avg", avg.count)).font(Praxis.text(16, .semibold)).foregroundStyle(Praxis.ink)
+                                    Text(avg.text).font(Praxis.number(26)).foregroundStyle(Praxis.ink)
                                 }
                             }
                         }
-                        ForEach(groups, id: \.day) { group in
-                            GroupedSection(group.day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(LanguageChoice.locale))) {
-                                ForEach(group.items) { item in
-                                    row(item)
-                                    if item.id != group.items.last?.id { GroupedDivider() }
-                                }
-                            }
+                        VStack(spacing: 0) {
+                            Rectangle().fill(Praxis.ink).frame(height: Praxis.border)
+                            ForEach(groups, id: \.day) { group in dayBlock(group.day, group.items) }
                         }
                     } else {
-                        EmptyStateView(systemImage: "list.bullet", title: T("history.empty.title"), message: T("history.empty.message"))
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(T("history.empty.title")).font(Praxis.text(22, .bold, relativeTo: .title2)).foregroundStyle(Praxis.ink)
+                            Text(T("history.empty.message")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+                        }
                     }
                 }
-                .padding(PremiumMetrics.outer)
+                .padding(.horizontal, Praxis.gutter)
+                .padding(.vertical, 8)
             }
-            .screenBackground()
-            .navigationTitle(T("tab.history"))
-            .onAppear { target = TargetRange.load() }
-            .sheet(item: $editing) { item in EntryView(existing: item) }
+            Button(action: onAdd) { Text(T("entry.add")) }
+                .buttonStyle(ActionButtonStyle())
+                .padding(.horizontal, Praxis.gutter)
+                .padding(.vertical, 10)
         }
+        .background(Praxis.paper)
+        .onAppear { target = TargetRange.load() }
+        .sheet(item: $editing) { item in EntryView(existing: item) }
     }
 
     private var groups: [(day: Date, items: [Reading])] {
         let grouped = Dictionary(grouping: selected) { Calendar.current.startOfDay(for: $0.date) }
-        return grouped.keys.sorted(by: >).map { ($0, grouped[$0]!.sorted { $0.date > $1.date }) }
+        return grouped.keys.sorted(by: >).map { ($0, grouped[$0]!.sorted { $0.date < $1.date }) }
     }
 
-    private func row(_ item: Reading) -> some View {
-        Button { editing = item } label: {
-            HStack(spacing: PremiumMetrics.row) {
-                Text(item.date.shown(date: .omitted, time: .shortened))
-                    .textRole(.body).foregroundStyle(Color.readableSecondary).frame(minWidth: 52, alignment: .leading)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(item.systolic)/\(item.diastolic) · \(T("today.pulse", item.pulse))").textRole(.bodyStrong)
-                    let detail = ([Daypart(date: item.date).title] + ReadingTag.allCases.filter(item.tags.contains).map(\.title)).joined(separator: " · ")
-                    Text(item.note.isEmpty ? detail : "\(detail) · \(item.note)")
-                        .textRole(.note).foregroundStyle(Color.readableSecondary).lineLimit(2)
+    /// Ein Tag wie auf dem Protokollblatt: Datum, darunter je Messung Tageszeit, Uhrzeit, Wert und Puls.
+    /// Mehrere Messungen derselben Tageszeit stehen alle da (nichts wird überschrieben). Antippen = bearbeiten.
+    private func dayBlock(_ day: Date, _ items: [Reading]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale)))
+                .font(Praxis.text(17, .bold)).foregroundStyle(Praxis.ink)
+                .padding(.top, 10)
+            ForEach(items) { item in
+                Button { editing = item } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text("\(Daypart(date: item.date).title) \(item.date.shown(date: .omitted, time: .shortened))")
+                            .font(Praxis.text(16)).foregroundStyle(Praxis.mute)
+                            .frame(minWidth: 120, alignment: .leading)
+                        Text("\(item.systolic)/\(item.diastolic)").font(Praxis.number(21)).foregroundStyle(Praxis.ink)
+                        Text(T("today.pulse", item.pulse)).font(Praxis.text(16)).foregroundStyle(Praxis.mute)
+                        Spacer(minLength: 0)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
-                Spacer(minLength: 4)
-                if let target, !target.contains(item.value) { TargetPill(inTarget: false) }
+                .buttonStyle(.plain)
             }
-            .padding(.horizontal, PremiumMetrics.outer)
-            .padding(.vertical, PremiumMetrics.row)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .padding(.bottom, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(Praxis.soft).frame(height: 1) }
     }
 
-    private func filterChip(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+    private func etikett(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).textRole(.body)
-                .padding(.horizontal, 12).frame(minHeight: 36)
-                .foregroundStyle(on ? .white : .primary)
-                .background(on ? AppRecipe.theme.accent : Color.cardBackground, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            Text(title).font(Praxis.text(16, .semibold))
+                .padding(.horizontal, 12).frame(minHeight: 44)
+                .foregroundStyle(on ? Color.white : Praxis.ink)
+                .background(on ? Praxis.accent : Praxis.paper, in: RoundedRectangle(cornerRadius: Praxis.radius))
+                .overlay(RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(on ? Praxis.accent : Praxis.line, lineWidth: Praxis.border))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])

@@ -30,11 +30,12 @@ struct EntryView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-                    HStack(spacing: PremiumMetrics.tight) {
-                        numberField(T("entry.sys"), "mmHg", $systolic, .systolic, next: .diastolic)
-                        numberField(T("entry.dia"), "mmHg", $diastolic, .diastolic, next: .pulse)
-                        numberField(T("entry.pulse"), T("unit.perMinute"), $pulse, .pulse, next: nil)
+                VStack(alignment: .leading, spacing: 16) {
+                    PraxisTitle(text: existing == nil ? T("entry.add") : T("entry.title.edit"))
+                    HStack(spacing: 10) {
+                        numberField(T("value.top"), "mmHg", $systolic, .systolic, next: .diastolic)
+                        numberField(T("value.bottom"), "mmHg", $diastolic, .diastolic, next: .pulse)
+                        numberField(T("value.pulse"), T("unit.perMinute"), $pulse, .pulse, next: nil)
                     }
                     if check == .implausible {
                         Label(T("entry.check"), systemImage: "exclamationmark.circle")
@@ -47,18 +48,18 @@ struct EntryView: View {
                         ForEach(ReadingTag.allCases) { tag in
                             let on = tags.contains(tag)
                             Button { tags = ReadingTag.toggle(tag, in: tags) } label: {
-                                Text(tag.title).textRole(.body)
-                                    .padding(.horizontal, 12).frame(minHeight: 40)
-                                    .foregroundStyle(on ? .white : .primary)
-                                    .background(on ? AppRecipe.theme.accent : Color.cardBackground,
-                                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                Text(tag.title).font(Praxis.text(17, .semibold))
+                                    .padding(.horizontal, 12).frame(minHeight: 44)
+                                    .foregroundStyle(on ? Color.white : Praxis.ink)
+                                    .background(on ? Praxis.accent : Praxis.paper, in: RoundedRectangle(cornerRadius: Praxis.radius))
+                                    .overlay(RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(on ? Praxis.accent : Praxis.line, lineWidth: Praxis.border))
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(on ? .isSelected : [])
                         }
                     }
 
-                    Card {
+                    PraxisSheet {
                         VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
                             DatePicker(T("entry.time"), selection: $date, in: ...Date.now.addingTimeInterval(300))
                                 .textRole(.body)
@@ -82,9 +83,9 @@ struct EntryView: View {
                     Button {
                         save()
                     } label: {
-                        Label(T("entry.save"), systemImage: "checkmark")
+                        Text(T("entry.save"))
                     }
-                    .buttonStyle(ApricotButtonStyle())
+                    .buttonStyle(ActionButtonStyle())
                     .disabled(check != .ok)
                     .opacity(check == .ok ? 1 : 0.5)
                     .accessibilityIdentifier("entry.save")
@@ -94,10 +95,10 @@ struct EntryView: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                .padding(PremiumMetrics.outer)
+                .padding(.horizontal, Praxis.gutter)
+                .padding(.vertical, 8)
             }
-            .screenBackground()
-            .navigationTitle(existing == nil ? T("entry.title.new") : T("entry.title.edit"))
+            .background(Praxis.paper)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
@@ -117,11 +118,11 @@ struct EntryView: View {
 
     private func numberField(_ title: String, _ unit: String, _ text: Binding<String>, _ field: Field, next: Field?) -> some View {
         VStack(spacing: 2) {
-            Text(title).textRole(.note).foregroundStyle(Color.readableSecondary)
+            Text(title).font(Praxis.text(16, .bold, relativeTo: .callout)).foregroundStyle(Praxis.ink)
             TextField("–", text: text)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.center)
-                .font(.system(size: 40, weight: .semibold, design: .rounded)).monospacedDigit()
+                .font(Praxis.number(40, relativeTo: .largeTitle)).monospacedDigit()
                 .focused($focus, equals: field)
                 .onChange(of: text.wrappedValue) { _, value in
                     let digits = String(value.filter(\.isNumber).prefix(3))
@@ -134,10 +135,10 @@ struct EntryView: View {
         }
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity)
-        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
         .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(focus == field ? AppRecipe.theme.accent : .clear, lineWidth: 2)
+            RoundedRectangle(cornerRadius: Praxis.radius)
+                .strokeBorder(focus == field ? Praxis.accent : Praxis.line, lineWidth: focus == field ? 3 : Praxis.border)
         }
         .onTapGesture { focus = field }
     }

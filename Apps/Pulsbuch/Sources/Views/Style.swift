@@ -160,3 +160,16 @@ struct MeasureColumn: View {
         .accessibilityHidden(true)
     }
 }
+
+/// Abgesetztes Blatt mit Kontur statt runder Schattenkarte.
+struct PraxisSheet<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        content
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
+            .overlay(RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(Praxis.line, lineWidth: Praxis.border))
+    }
+}

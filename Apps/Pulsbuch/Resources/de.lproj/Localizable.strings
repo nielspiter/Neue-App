@@ -30,7 +30,7 @@
 "entry.title.new" = "Neuer Wert";
 "entry.weight" = "Gewicht";
 "history.all" = "Alle";
-"history.avg" = "Mittel der Auswahl · %d Werte";
+"history.avg" = "Durchschnitt · %d Messungen";
 "history.empty.message" = "Für diese Auswahl gibt es noch keine Messungen.";
 "history.empty.title" = "Noch nichts eingetragen";
 "history.period" = "Zeitraum";
