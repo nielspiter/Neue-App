@@ -662,6 +662,36 @@
    "ergebnis": "",
    "link": "",
    "stunden": 2.0
+  },
+  {
+   "nr": 36,
+   "phase": "Recherche",
+   "titel": "Nachprüfung gegen 15 ausgewertete Videos (SOLL 23:40)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kern bestätigt; 2 neue Funktionen aufgenommen",
+   "link": "Apps/Wohnidee/entwuerfe/abstimmung.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 37,
+   "phase": "Bau",
+   "titel": "Stil aus Inspirationsfoto (zweites Foto als Vorlage)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2.0
+  },
+  {
+   "nr": 38,
+   "phase": "Bau",
+   "titel": "Farbkarte mit Farbcodes teilen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
   }
  ],
  "ergebnisse": [
