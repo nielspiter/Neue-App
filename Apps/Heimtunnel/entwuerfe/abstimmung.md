@@ -28,4 +28,14 @@ Verbesserungen des Zweitprüfers (für Runde 2 / Bau übernehmen):
 - Bezahlen: Zahlungsplan größer/kontrastreicher; ein Satz Auto-Schutz-Nutzen darüber.
 - Allgemein (KI-Spuren): nicht überall derselbe grüne Pillen-Knopf; Strecke nicht auf jedem Bildschirm.
 
+## Runde 2 – Zwischenstand Claude (15.12. ca. 00:40 Wien, Astra noch in der Warteschlange)
+- **Grundstil: Stillgrau** (vorher Klarlicht). Grund: Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12. 23:25) verbietet Grün als Markenfarbe;
+  Klarlicht (#0E9F6E) fällt damit aus, Lagune fiel in Runde 1. Stillgrau = Wahl des Zweitprüfers („am nächsten an Cal AI“), Akzent-Familie Schwarz/Monochrom
+  (Grafit #17181B), Limette nur als kleiner Punkt „geschützt“, Grün/Rot nur als Status-Ampel. Schrift: iOS-Systemschrift SF Pro statt Fustat (Standard Nr. 1).
+- **Tagebuch:** Gleichstand 2 vs 4 aufgelöst als Variante 2 (große Zahl, Ausreißer in Worten, Wochenlinien, Heute/Früher) mit Umschalter „Nach Orten“ aus Variante 4
+  (ohne Datenmenge – wird nicht gemessen; stattdessen geschützte Zeit als feine Linie). Fuß „Nur auf diesem iPhone gespeichert · Teilen · Löschen“ (Zweitprüfer).
+- **Profil:** Variante 2 mit Kopf „Ich“ groß und leicht + Plus-Stand, Untertitel unter den Schaltern (Auto-Schutz/Notbremse), vertraute WLANs als helle Pillen,
+  Datenschutz als schlichter Satz „Bei uns gespeichert: nichts“ (Zweitprüfer aus 4).
+- In SwiftUI eingebaut (Commit ab672c8c, Prüflauf). Astra (frage-design-vpn-v2-1, frage-prio-design-vpn-entwurf-2) kann das noch ändern → Runde 3.
+
 ## Runde 2 – offen (Astra-Bewertung + Astras eigene Stile/Varianten)

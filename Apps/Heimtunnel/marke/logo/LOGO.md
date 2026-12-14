@@ -45,3 +45,8 @@ Kanten-Abstände der drei Leuchten, 48 px). Bildzeichen um 12 % größer als zuv
 (≈ 1,2 px); feiner würde das Dach auf 1x-Bildschirmen zerfallen. Im Dunkelmodus wird die Tinte hell (#E8EDEB) auf #0F1614, das Grün bleibt.
 Hinweis: Ein weißes Symbol hat auf weißem Hintergrund (Einstellungen, App Store hell) keine sichtbare Kante – das gilt für alle weißen App-Symbole
 und ist üblich; wer eine Kante will, nimmt c (kühler Grund) mit der größeren grünen Leuchte aus a. Noch offen: Abstimmung mit Astra und Ja des Inhabers.
+
+## Fassung Stillgrau = App-Symbol (15.12. ca. 00:40 Wien)
+Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12. 23:25): Grün nicht mehr als Markenfarbe. Fassung leicht a übernommen, Farben auf Grundstil
+**Stillgrau**: Weiß #FFFFFF, Dach und Gerät Grafit #17181B (44-px-Kontur), zwei Leuchten als graue Ringe #C9CCD1, eine Leuchte Limette #A6D93A.
+Dateien: `homevia-2-stillgrau[-dunkel].svg`, Bilder `bilder/homevia-2-stillgrau[-dunkel].png`. Eingebaut als `Resources/Assets.xcassets/AppIcon.appiconset/icon.png`.
