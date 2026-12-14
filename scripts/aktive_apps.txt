@@ -1,5 +1,3 @@
-# Pause des Inhabers (30.11.2026, erneuert 4.12.2026): nur diese Apps werden in der CI gebaut, auch bei Kern-Änderungen.
-# Seit 9.12.2026: GainPlate und Wiederwert (Pause Wiederwert beendet). Zutatenklar bleibt pausiert.
-# Datei leeren oder löschen hebt die Pause auf.
-GainPlate
-Wiederwert
+# NUR AUF DEM APP-ZWEIG claude/haushaltsbuch-leitbild, beim Einmischen NICHT übernehmen (Vorbild Fundwert/Schlaf/Wandklar 14.12.2026):
+# damit der Prüflauf Monatsrest wirklich baut. Gültige Liste des Inhabers: Sammelzweig claude/project-thread-hebc7k.
+Monatsrest

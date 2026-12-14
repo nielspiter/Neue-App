@@ -5,6 +5,12 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-haushaltsbuch 
 Stündlicher Wecker „Wecker › Haushaltsbuch (stündlich)“ besteht (von der Steuerung angelegt) – keinen weiteren anlegen.
 
 ## Stand (neueste oben)
+- 14.12.2026 ca. 21:50 Wien: **Erster Stand gebaut** (nicht kompiliert): eigene Menüleiste, Monat (Tagesstreifen), Tippen (3 Tipps + Rückgängig),
+  Bon über Kern-`ScanFlowView` mit `recipeID: "receipt"`, Buchungen, Töpfe (Gläser mit Heute-Strich), Fix (Kalender, als bezahlt buchen), Profil
+  (Satz zum Monat, Stilwahl `MRStil`, Sprache, CSV), 248 Texte × 8 Sprachen (`werkzeuge/texte.py`), 10 Tests, `docs/monatsrest/`.
+  Prüflauf: `scripts/aktive_apps.txt` auf DIESEM Zweig nur `Monatsrest` (nie in den Sammelzweig übernehmen). Astra wartet auf OpenAI-Guthaben.
+  Offen: Bon-Grenze zählt die App selbst; Stilwechsel wirkt auf Kern-Bildschirme erst nach Neustart; andere Stile ohne eingebettete Schriften;
+  Platzhalter Name/Anschrift in docs/monatsrest/*.html (Inhaber).
 - 14.12.2026 ca. 20:45 Wien: **Entwürfe fertig** (`entwuerfe/`: 5 Grundstile, Empfehlung „Überweisungsträger“ #E0521F, Geologica/Reddit Sans/Reddit Mono,
   0-px-Ecken, Ziffern-Kästchen; 7 Bildschirme × 5, Platz 1 überall Variante 2; Bauvorlage `theme-platz1.md`). Stilregister + Entwurfs-Frage
   (`fragen/haushaltsbuch-entwuerfe.json`, erledigt – vorab freigegeben) auf cznay1. Astra Runde 1 blind angefragt: `frage-design-monatsrest-1a/1b/1c`
