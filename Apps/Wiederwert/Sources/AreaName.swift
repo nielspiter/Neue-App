@@ -111,7 +111,8 @@ enum AreaName {
     }
 
     static var language: String {
-        let first = Bundle.main.preferredLocalizations.first ?? "de"
+        // Sprachauswahl in der App: gewählte Sprache vor der des iPhones. Die übrigen Sprachen haben keine Platzhalter.
+        let first = AppLanguage.current()
         return table[first] != nil ? first : "de"
     }
 

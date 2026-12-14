@@ -355,6 +355,8 @@ struct ProfileScreen: View {
     @AppStorage(BoerseSetup.doneKey) private var boersenDone = false
     /// Erinnerung an Ladenhüter: nur auf Wunsch, Standard aus.
     @AppStorage(Selling.staleReminderKey) private var staleReminder = false
+    /// Sprachauswahl in der App (SOLL.md 14.12.2026 04:40); leer = wie das iPhone.
+    @AppStorage(AppLanguage.key) private var languageRaw = ""
 
     /// WW-0245: Vorschau-Schalter wirken sofort.
     private let previewWatch = PreviewWatch()
@@ -378,6 +380,19 @@ struct ProfileScreen: View {
                 if PreviewPage.isAvailable { PreviewPageSection() }
                 // WW-0277 (Video 10.12.): „Archiv“ – was aus der Werks-Ansicht genommen wurde, einzeln zurückholen.
                 if PreviewPage.isAvailable, NewSurface.isOn { ArchivePageSection() }
+                // Sprachauswahl (SOLL.md 14.12.2026 04:40): wirkt sofort, die Wurzel zeichnet sich mit der neuen Sprache neu.
+                Section {
+                    Picker(T("language.title"), selection: $languageRaw) {
+                        Text(T("language.system")).tag("")
+                        ForEach(AppLanguage.codes, id: \.self) { code in
+                            Text(AppLanguage.names[code] ?? code).tag(code)
+                        }
+                    }
+                    .pickerStyle(.navigationLink)
+                    .profileRow()
+                } footer: {
+                    Text(T("language.footer"))
+                }
                 Section {
                     // Der Schalter betrifft nur die grobe Orientierung, nie eigene Preise oder Verkäufe (Astra 4, Nr. 9).
                     Toggle(isOn: $showPrice) {

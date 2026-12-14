@@ -1532,3 +1532,8 @@
 "ww277.publish.finish" = "Done";
 "ww277.publish.done" = "All ticked listings are done.";
 "ww277.market.prefs" = "Details for %@ (postcode, shipping, negotiable)";
+
+/* In-app language choice */
+"language.title" = "Language";
+"language.system" = "Same as iPhone";
+"language.footer" = "Applies right away to the texts of Wiederwert. Some general screens stay in the iPhone language for now.";

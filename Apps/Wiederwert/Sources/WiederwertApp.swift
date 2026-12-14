@@ -6,6 +6,8 @@ import PhotoCore
 struct WiederwertApp: App {
     @State private var core: CoreServices
     @State private var badges: BadgeStore
+    /// Sprachauswahl in der App (SOLL.md 14.12.2026 04:40): Wechsel zeichnet die App sofort neu, ohne Neustart.
+    @AppStorage(AppLanguage.key) private var languageRaw = ""
 
     init() {
         // WW-0175: nur Debug-Bauten (UI-Rundgänge), `-qaReset YES`: Start wie nach einer frischen Installation.
@@ -26,8 +28,9 @@ struct WiederwertApp: App {
                 onAnswers: { answers in if NewSurface.isOn { MonthGoal.apply(answers) } },
                 // Bei diesem Einstieg gibt es keine Plan-Seite: nach der Begrüßung kommt sofort das erste Foto.
                 plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView() }
+                main: { RootView().id(languageRaw) }
             )
+            .environment(\.locale, AppLanguage.locale)
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)

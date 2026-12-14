@@ -1532,3 +1532,8 @@
 "ww277.publish.finish" = "Fertig";
 "ww277.publish.done" = "Alle angehakten Inserate sind durch.";
 "ww277.market.prefs" = "Angaben für %@ (Postleitzahl, Versand, VB)";
+
+/* Sprachauswahl in der App (SOLL.md Nachtrag 14.12.2026 04:40) */
+"language.title" = "Sprache";
+"language.system" = "Wie das iPhone";
+"language.footer" = "Gilt sofort für die Texte von Wiederwert. Einige allgemeine Bildschirme bleiben vorerst in der Sprache des iPhones.";
