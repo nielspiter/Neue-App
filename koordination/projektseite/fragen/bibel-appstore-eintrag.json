@@ -1,0 +1,24 @@
+{
+ "id": "bibel-appstore-eintrag",
+ "projekt": "bibel",
+ "art": "aufgabe",
+ "frage": "Für die erste Testversion von „Bibel & Glaube“ auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
+ "warum": "Nur mit diesem Eintrag kann die Testversion zu TestFlight hochgeladen werden. Anlegen geht nur mit Ihrem Apple-Konto, nicht durch mich. Bis dahin arbeite ich an Prüflauf und Sprachen weiter.",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Auf dem Computer https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
+  "Oben links neben „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
+  "Plattform: Haken bei „iOS“. Name: „Bibel & Glaube: Lesepläne“ (falls vergeben: „Bibel & Glaube – Tagesvers“).",
+  "Primäre Sprache: Deutsch. Bundle-ID: „com.nielspiter.bibelglaube“ aus der Liste wählen (fehlt sie, bitte „Geht nicht“ wählen).",
+  "SKU: bibelglaube. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "docs/EINRICHTUNG.md Abschnitt 1d",
+ "erstellt": "2026-12-14T13:10:00Z"
+}
