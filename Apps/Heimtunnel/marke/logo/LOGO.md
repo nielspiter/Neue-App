@@ -27,3 +27,21 @@ Astra-Rangliste A–L: **1 G „Router unter Dach“ (= homevia-2) 23/25**, 2 J 
 Claude Platz 1: homevia-2 → **Einigung in Runde 1, übernommen.** Verbesserungen von Astra (einbauen): mehr Luft zwischen Dach und Gerät (Gehäuse ca. 3 % tiefer),
 gleiche sichtbare Abstände der drei Leuchten. Achtung SOLL 22:55/23:00 (leicht und modern): Symbol beim Neuentwurf des Grundstils auf Leichtigkeit prüfen (heller Grund, feinere Formen), Idee bleibt.
 Astras SVGs J/K/L stehen in der Gegenlesen-Datei.
+
+## Fassung leicht (14.12., Regel 22:55)
+Neue Regel: leicht und modern (hell, feine bis mittlere Linien, wenige Akzente, kein Beige). homevia-2 war zu schwer (grauer Grund, schwarzes Gehäuse,
+76-px-Dach). Drei leichte Fassungen, Idee „Router unter Dach“ unverändert, Astras Hinweise eingebaut (mehr Luft zwischen Dach und Gerät, gleiche
+Kanten-Abstände der drei Leuchten, 48 px). Bildzeichen um 12 % größer als zuvor, damit es bei kleinen Größen trägt. Grün #0E9F6E ist der einzige Akzent
+(hell und dunkel). Vergleich: `bilder/homevia-2-leicht-vergleich.png` (alt + a/b/c, 180 / 60 / 29 px, auf Weiß und Schwarz; erzeugt mit Playwright).
+
+| Fassung | Aufbau | 29 px | Urteil |
+|---|---|---|---|
+| **a · Linie** (`homevia-2-leicht-a[-dunkel].svg`) | Weiß, Dach und Gehäuse als 44-px-Kontur in Tinte #0E1A17 (runde Enden), zwei Leuchten als feine graue Ringe, die dritte grün gefüllt und größer | Dach, Gerät und grüner Punkt klar; die grauen Ringe verschwinden fast – gewollt, die Botschaft ist „eine Leuchte an“ | **Empfehlung** |
+| b · helle Fläche (`-b`) | Weiß, Dach als 48-px-Linie, Gehäuse als sehr helle kühle Fläche #E9EFEC ohne Rand | Dach und Grün gut, das Gehäuse löst sich auf Weiß fast auf – wirkt wie Dach über einem schwebenden Punkt | gut, aber schwächste Form bei 29 px |
+| c · kühler Grund (`-c`) | kühles Hellgrau #F3F6F8, Schiefer-Linie 52 px, drei gleich große Leuchten | sehr gut lesbar, aber der grüne Punkt ist gleich groß wie die grauen und geht unter; mehr „Bauteil“ als „Zuhause“ | gut |
+
+**Empfehlung: a.** Leichtester Eindruck (reines Weiß, eine Tinte, ein Grün), passt zum Grundstil „Klarlicht“ (Weiß, Tinte #0E1A17, Grün #0E9F6E), und bleibt bei
+29 px eindeutig: Dach + Gerät als Umriss + grüner Punkt. Die Konturstärke (44 px auf 1024) ist die feinste, die bei 29 px noch durchgehend sichtbar bleibt
+(≈ 1,2 px); feiner würde das Dach auf 1x-Bildschirmen zerfallen. Im Dunkelmodus wird die Tinte hell (#E8EDEB) auf #0F1614, das Grün bleibt.
+Hinweis: Ein weißes Symbol hat auf weißem Hintergrund (Einstellungen, App Store hell) keine sichtbare Kante – das gilt für alle weißen App-Symbole
+und ist üblich; wer eine Kante will, nimmt c (kühler Grund) mit der größeren grünen Leuchte aus a. Noch offen: Abstimmung mit Astra und Ja des Inhabers.

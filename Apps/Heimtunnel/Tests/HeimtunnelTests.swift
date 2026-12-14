@@ -231,6 +231,8 @@ final class ModellTests: XCTestCase {
         let home = HomeTunnel(name: "Ferienwohnung", art: .ikev2, serverAdresse: "x.dyndns.org", konto: "a", gruppe: "")
         XCTAssertEqual(KonfigName.id(aus: KonfigName.text(fuer: home)), home.id)
         XCTAssertNil(KonfigName.id(aus: "Anderes VPN"))
+        XCTAssertTrue(KonfigName.text(fuer: home).hasPrefix("Homevia · "))
+        XCTAssertEqual(KonfigName.id(aus: "Heimtunnel · Alt · \(home.id.uuidString)"), home.id)
         XCTAssertNil(KonfigName.id(aus: nil))
     }
 

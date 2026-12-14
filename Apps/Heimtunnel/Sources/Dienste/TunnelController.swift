@@ -263,16 +263,18 @@ final class TunnelController: ObservableObject {
 
 }
 
-/// Name der VPN-Konfiguration in den iOS-Einstellungen: „Heimtunnel · Name · UUID“. Rein, ohne NetworkExtension testbar.
+/// Name der VPN-Konfiguration in den iOS-Einstellungen: „Homevia · Name · UUID“. Rein, ohne NetworkExtension testbar.
+/// Migration: Konfigurationen aus der Zeit vor dem Namen Homevia („Heimtunnel · …“) werden weiter erkannt und beim nächsten Sichern umbenannt.
 enum KonfigName {
-    static let praefix = "Heimtunnel"
+    static let praefix = "Homevia"
+    static let altePraefixe = ["Heimtunnel"]
 
     static func text(fuer home: HomeTunnel) -> String {
         "\(praefix) · \(home.name) · \(home.id.uuidString)"
     }
 
     static func id(aus text: String?) -> UUID? {
-        guard let text, text.hasPrefix(praefix) else { return nil }
+        guard let text, ([praefix] + altePraefixe).contains(where: { text.hasPrefix($0) }) else { return nil }
         guard let letzter = text.components(separatedBy: " · ").last else { return nil }
         return UUID(uuidString: letzter)
     }

@@ -27,9 +27,9 @@ def esc(s):
 for i, lang in enumerate(SPRACHEN):
     ordner = RES / f"{lang}.lproj"
     ordner.mkdir(parents=True, exist_ok=True)
-    zeilen = [f"/* Heimtunnel – {lang}. Erzeugt von texte/gen_strings.py, nicht von Hand ändern. */"]
+    zeilen = [f"/* Homevia (Heimtunnel) – {lang}. Erzeugt von texte/gen_strings.py, nicht von Hand ändern. */"]
     for k in sorted(texte):
         zeilen.append(f'"{k}" = "{esc(texte[k][i])}";')
     (ordner / "Localizable.strings").write_text("\n".join(zeilen) + "\n", encoding="utf-8")
-    (ordner / "InfoPlist.strings").write_text('"CFBundleDisplayName" = "Heimtunnel";\n', encoding="utf-8")
+    (ordner / "InfoPlist.strings").write_text('"CFBundleDisplayName" = "Homevia";\n', encoding="utf-8")
 print(f"{len(texte)} Schlüssel in {len(SPRACHEN)} Sprachen geschrieben")
