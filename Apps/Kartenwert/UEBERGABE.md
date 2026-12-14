@@ -1,4 +1,4 @@
-# Kartenwert – Übergabe (Stand 14.12.2026, Entwurfsseite fertig)
+# Kartenwert – Übergabe (Stand 14.12.2026, Bau nach Platz 1 erledigt, nicht kompiliert)
 
 Zweig: `claude/kartenwert-leitbild` (von `claude/project-thread-hebc7k`). Chat: „1 App-Programmierung › Kartenwert (Konto 2)“.
 Startsatz für einen Nachfolger: „Lies Apps/Kartenwert/UEBERGABE.md auf deinem Zweig claude/kartenwert-leitbild und mach weiter.“
@@ -13,7 +13,7 @@ auf `claude/wandklar-leitbild`, Entwurfsseite https://claude.ai/artifact/8VE8YvK
 | 2 Leitbild | erledigt, aus Suchausschnitten (Store-Seiten aus der Umgebung gesperrt): `LEITBILD.md` Abschnitt 1–2 |
 | 3 Soll | erledigt: `LEITBILD.md` Abschnitt 3 (Menü Start · Sammlung · [Kamera] · Wert · Profil; Karte + Münze) |
 | 4 Entwurfsseite | **erledigt, veröffentlicht (privat):** https://claude.ai/artifact/ATicxdbEdMzGWui9aa7A2c – 42 Entwürfe (Satz A eigenes Modell, Satz B zweites Modell), Auswahl Platz 1–4 je Bildschirm (`entwuerfe/rank.json`) |
-| 5 Bau | **läuft** mit Platz 1 je Bildschirm als vorläufiger Wahl (Auftrag Steuerung 14.12. 00:44 UTC), Nachfolger-Chat „Kartenwert (Teil 2)“ |
+| 5 Bau | **erledigt (offline geprüft, nicht kompiliert, kein Prüflauf)** mit Platz 1 je Bildschirm (Teil 2, siehe „Gebaut“ unten) |
 
 Videos: 6 Links im Block „2026-12-14 | Kartenwert“ in `docs/leitbild/videos/auftraege.md` (auf `cznay1`) für den Video-Chat.
 
@@ -43,7 +43,38 @@ Rezept um Münzen erweitern, eigene Proxy-Rezeptdatei, Datenblatt in `APP.md` na
 Tests anpassen. Offline prüfen (kernimport, Quelltext-Wächter wie bei GainPlate/Fangbuch, `check_strings`), alles [skip ci], **kein CI-/Mac-Lauf
 ohne Ja des Inhabers**. Nach jedem Schritt diese Datei und eine Zeile in der Meldungsdatei nachführen.
 
+**Weiter (Teil 3 oder nach Antwort):** (a) Prüflauf nur mit Ja des Inhabers (Regel 10.12.), dann Kompilierfehler beheben und Bildschirmfotos prüfen (`-startTab start|binder|value|profile`). (b) Antwort auf die FRAGE „Sprache der Karten“ einarbeiten. (c) Wahl des Inhabers einarbeiten (Auswahl auf der Entwurfsseite).
+
 Später: Wahl des Inhabers einarbeiten; Videos (Block in `docs/leitbild/videos/auftraege.md`) in `LEITBILD.md` nachtragen.
+
+## Gebaut (Teil 2, 14.12.2026) – offline geprüft, **nicht kompiliert, kein Prüflauf**
+
+Prüfung: `kernimport.py HEAD Kartenwert` 0 auffällig; `scripts/check_strings.py` „Übersetzungen OK“ (nur Hinweise „unbenutzt“ für
+zusammengesetzte Schlüssel wie `coin.grade.*`); Proxy `npm test` 94/94 grün, `npm run typecheck` sauber. `quellwaechter.py` meldet 2 Treffer
+(vorher 1): er spielt einen Wiederwert-Wächter nach (`testNoOtherSendPathInSources`), den Kartenwert nicht hat – wie bei Fangbuch kein Fehler.
+Werkzeuge: `git show origin/claude/project-thread-cznay1:koordination/zugang1/{kernimport,quellwaechter}.py`.
+
+| Bildschirm | Platz 1 | Umsetzung (Dateien) |
+|---|---|---|
+| Menüleiste | A1 | `Recipe.swift` `shell: .dock` (statt `.floating`; Entwurf verlangt die erhöhte Kamera in der Mitte), `RootView.swift`: Start · Sammlung · [Kamera mit Wort] · Wert · Profil, Wörter unter allen Zeichen. Kennungen: `start`, `binder`, `value`, `profile` (Start ist neu Standard) |
+| Startseite + Gesamtbild | A1 + A2 | neu `Views/StartView.swift`: Petrol-Kopf mit Sammlungswert (Spanne Karten + Münzen), überlappende weiße Karte mit Umschalter Karte · Münze (`KindToggle`, gespeichert), großer Kamera-Kreis, „Bestimmen“ und „Zustand schätzen“, Kurzblick Wert · Stücke · Ordner, Gratis-Zähler |
+| Kernablauf | B3 | `PriceParts.swift` `IdentityConfirmCard`: „Welche Ausgabe ist es?“, Zeilen (Sprache + Variante, Set, Nummer) per `EditionRow`, „Keine passt? Selbst eintragen“; Münze gleich in `CoinResultView` |
+| Ergebnis | A1 | `CardResultView.swift`: Urteil-Band oben (`VerdictBand`, ersetzt `TierCard` unter dem Preis), Zeile „Deutsch · ändern“ (öffnet Korrektur), Seltenheits-Regler (`RarityMeter`, aus gedruckter Seltenheit), „Echte Verkäufe ansehen“ (`SoldItemsButton`, eBay verkaufte Artikel im Browser); Hinweis englische Fassung kam schon über `live.caveat.english` |
+| Sammlung | A1 | `BinderView.swift`: Umschalter Liste/Raster (`kartenwert.binderLayout`), Liste = `FolderGrid` (je Kartenart Ordner mit Anzahl, Wert, Füllstand der letzten Seite; Münz-Ordner → `CoinListView`), Raster = bisherige Ordnerseiten zu neun |
+| Profil | A3 | `ValueView.swift` `ProfileScreen`: `CoreSettingsLayout(order: [.subscription, .app, .privacy, .help, .legal])` → Abo-Karte oben, Datenschutz und „unabhängig“ wie bisher |
+| Münzen | Soll | neu `Coins.swift` (`CoinAnalysis`, `CollectedCoin` in SwiftData, `CoinValuation`), `Views/CoinResultView.swift` (Urteil, Land/Jahr/Prägezeichen, Seltenheit, Wert je Erhaltungsgrad als Spanne, Zustand in Worten „nach Foto geschätzt“, Metall + Gewicht ohne Euro-Schmelzwert, echte Verkäufe, In die Sammlung), `Recipe.coinScanConfig` (Rezept `coins`, Rückseite als erstes Zusatzfoto), Proxy `proxy/src/recipes/coins.ts` + `proxy/test/coins.test.ts`, Datenblatt-Zeile in `APP.md` |
+
+Texte: DE + EN in `Resources/*/Localizable.strings` (Block „Leitbild-Bau 14.12.2026“); „Ordner“ → „Sammlung“, „In meinen Ordner“ → „In die Sammlung“.
+Tests: neu `Tests/LeitbildTests.swift` (Münze lesen, offene Münzen nicht in der Summe nach Messlatte Nr. 37, Seltenheit, Füllstand, Datenblatt Münzen).
+
+**Bewusste Abweichungen von den Entwürfen (bis die Steuerung anders entscheidet):**
+- Ausgabe-Auswahl B3 zeigt **keine Preisspanne je Zeile**, solange die Ausgabe offen ist (Messlatte Nr. 37); der Preis kommt nach dem Antippen.
+- „Heute noch N von 3 gratis“: der Kern zählt Gratis-Auswertungen **insgesamt** (5), nicht je Tag; die Startseite sagt ehrlich „Noch N von 5“. Tägliche Gratis-Zählung bräuchte eine Kern-Änderung.
+- Münze „Rückseite Pflicht“: der Kern kennt keine Pflicht-Zusatzfotos; die Rückseite wird als erstes Zusatzfoto verlangt (Text „Wichtig“), und das Rezept gibt ohne Rückseite nie „sicher“. Echte Pflicht bräuchte eine Kern-Änderung.
+- Profil A3 „Sprache der Karten“, „Währung“, „Erinnerungen“: **nicht gebaut**. Sprache der Karten wäre eine neue Angabe, die das Handy verlässt (braucht Ja des Inhabers, FRAGE in der Meldungsdatei); Währung folgt dem Land des iPhones; Erinnerungen gibt es in der App nicht.
+- „Zustand schätzen“ bietet zuerst die Nahaufnahme der Ecken an, sendet aber keinen Zusatz-Hinweis an die Auswertung (gleiches Datenblatt).
+- Vorführ-Ergebnis (`DemoCard.json`) gibt es nur für Karten; eine Münz-Auswertung im Vorführmodus schlägt fehl. Für Bildschirmfotos später `DemoCoin.json` + Kern-Weg nötig.
+- Gesamtwert-Kasten der Sammlung (`valueHero`) zählt nur Karten; Münzen stehen im Münz-Ordner und im Startkopf.
 
 ## Entwurfsseite ändern
 
@@ -62,3 +93,4 @@ dann mit dem Artifact-Werkzeug an dieselbe `url` veröffentlichen (`root` = `App
 - 2026-12-14 Konto 2: Zweig angelegt, Leitbild und Soll geschrieben, Entwurfs-Auftrag, Video-Links bestellt.
 - 2026-12-14 Konto 2: 42 Entwürfe (A/B), Rangliste, Entwurfsseite veröffentlicht und gemeldet. Wartet auf die Wahl des Inhabers.
 - 2026-12-14 Konto 2: Auftrag „mit Platz 1 bauen“; Bauplan oben; Nachfolger-Chat „1 App-Programmierung › Kartenwert (Teil 2)“ gestartet (Teil 1 voll).
+- 2026-12-14 Konto 2 (Teil 2): Bau nach Platz 1 je Bildschirm erledigt (Menü, Start, Ergebnis, Auswahl, Sammlung, Profil, Münzen), offline geprüft, nicht kompiliert. Meldung + FRAGE „Sprache der Karten“ in der Meldungsdatei.
