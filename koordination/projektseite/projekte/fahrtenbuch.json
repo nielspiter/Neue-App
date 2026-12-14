@@ -303,39 +303,42 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "laeuft",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 6
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "14 Entwürfe von Claude (7 Bildschirme × 2).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/index.html",
+   "stunden": 6,
+   "stunden_ist": 1
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "14 unabhängige Entwürfe eines zweiten Modells.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/index.html",
+   "stunden": 3,
+   "stunden_ist": 0.5
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Rangliste Platz 1–4 je Bildschirm mit Begründung; Seite als Datei, Veröffentlichung durch die Steuerung.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/index.html",
+   "stunden": 3,
+   "stunden_ist": 0.5
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
+   "status": "wartet",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Frage „Entwürfe Wegbuch“; bis dahin Bau mit Platz 1.",
    "link": "",
    "stunden": 0.5
   },
@@ -343,7 +346,7 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "",
    "ergebnis": "",
    "link": "",
@@ -513,17 +516,17 @@
   {
    "titel": "Entwurfsseite Platz 1–4",
    "soll": "je Bildschirm 4 Entwürfe mit Rangliste",
-   "ist": "",
-   "status": "laeuft",
-   "datum": "2026-12-15",
-   "schaetzung": true,
+   "ist": "Entwurfsseite fertig (Datei)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
   },
   {
    "titel": "Bau erster Stand",
    "soll": "Eingang, Fahrten, Bericht, Kette, Frist",
    "ist": "",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "2026-12-21",
    "schaetzung": true,
    "niels": ""
@@ -584,15 +587,15 @@
   }
  ],
  "ampel": "gruen",
- "fortschritt": 12,
+ "fortschritt": 18,
  "leitbild": "Driversnote (Abgleich MileIQ, Vimcar)",
  "zustaendig": "Konto 1",
  "name": "Fahrtenbuch",
  "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
- "stand": "Leitbild Driversnote, Annahmen zum Finanzamt (11, mit Quellen) und Soll fertig; 9 Videos beim Video-Chat; Entwurfsseite in Arbeit.",
+ "stand": "Leitbild, Annahmen, Soll und Entwurfsseite (7 Bildschirme × 4 Entwürfe) fertig; Bau mit Platz 1 beginnt.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
- "naechstes": "Entwurfsseite Platz 1–4, dann Bau mit Platz 1 (8 Sprachen, Sprachauswahl im Profil).",
+ "naechstes": "Bau erster Stand mit Platz 1: App-Ordner, Eingang, Fahrten, Bericht, Kette, Frist.",
  "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
  "festlegungen": [
   {
@@ -614,6 +617,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Entwurfsseite mit Platz 1–4 je Bildschirm fertig."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Leitbild Driversnote, Annahmen, Soll fertig; 9 Videos beauftragt."
   },
   {
@@ -633,6 +640,10 @@
   {
    "titel": "Annahmen Finanzamt",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/ANNAHMEN.md"
+  },
+  {
+   "titel": "Entwürfe (Quelldatei)",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/index.html"
   }
  ],
  "quellen": [
@@ -641,6 +652,6 @@
   "Apps/Wegbuch/ANNAHMEN.md",
   "koordination/entscheidungen/fahrtenbuch.md"
  ],
- "aktualisiert": "2026-12-14T12:50:00Z",
+ "aktualisiert": "2026-12-14T13:00:00Z",
  "von": "1 App-Programmierung › Fahrtenbuch"
 }

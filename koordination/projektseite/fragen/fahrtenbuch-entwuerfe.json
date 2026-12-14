@@ -1,0 +1,21 @@
+{
+ "id": "fahrtenbuch-entwuerfe",
+ "projekt": "fahrtenbuch",
+ "art": "entscheidung",
+ "frage": "Für die Fahrtenbuch-App gibt es je Bildschirm vier Entwürfe mit Platz 1 bis 4. Möchten Sie etwas anders als Platz 1?",
+ "warum": "Gebaut wird mit Platz 1. Eine andere Wahl lässt sich jetzt noch ohne Mehraufwand umsetzen.",
+ "optionen": [
+  "Platz 1 überall ist gut",
+  "Ich wähle einzelne Bildschirme anders (bitte im Feld „Eigene Antwort“, z. B. „Bericht: Platz 2“)",
+  "Ich schaue es mir später an"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Entwurfsseite öffnen (Link im Soll-Konzept unter „Entwürfe“).",
+  "Je Bildschirm die vier Handy-Bilder ansehen; Platz 1 ist gelb markiert."
+ ],
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Wegbuch/entwuerfe/index.html",
+ "erstellt": "2026-12-14T13:00:00Z"
+}
