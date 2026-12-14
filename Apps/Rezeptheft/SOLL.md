@@ -123,6 +123,22 @@ knappste u. a. Grünteller, Rasenrat). Eigene Ansichten: Start, Rezeptseite, Pla
 Fragebogen, Bezahlseite, Profil-Abo, Kamera beim Kochbuch-Foto).
 Farben (Vorschlag): Tomatenrot gedämpft `#C2553A` und Basilikum `#3F6B4A` auf warmem Papierweiß `#FBF7F0` – nicht die Farben des Leitbilds.
 
+## 12. Kein KI-Look (SOLL.md Nachtrag 18:15 B, feste Anforderung)
+- Grundstil „Bonschiene“ (Küchen-Bonschiene, Bondrucker): Bonrot #D2241A, Schwarz #111315, Edelstahlgrau #E4E7EA, weiße Bons mit Zackenkante, 0 px Ecken,
+  eigene Schriften Golos Text + JetBrains Mono (Mengen, Etiketten), mind. 3 Schriftstufen; alle Werte zentral (`Palette`, `Typo`, `Bon`).
+- Verbotene KI-Standardmuster vermieden; höchstens eines geduldet und begründet: grauer Zweittext in Einkauf (Herkunft) und Plan (Mahlzeit), weil er dort Inhalt trägt.
+- Eigene Markenzeichen auf dem Start: Wochenschiene (7 Tages-Bons, heute rot, frei gestrichelt) und Einkaufsbon mit zusammengezählten Mengen.
+- Prüfung: Bewerter 1 + unabhängiger Zweitprüfer (`entwuerfe/v2/bewertung.md`, `bewerter2.md`) und Astra (blind, `frage-design-rezepte-1`); Ergebnis in `entwuerfe/abstimmung.md`.
+
+## 13. Marke und Gestaltung (SOLL.md Nachträge 19:40/19:50, feste Anforderung)
+1. Internationaler Name: ein Name für alle Länder, leicht in DE, EN, FR, ES, IT, PT, NL, PL; keine unpassende Bedeutung; Marke EU/USA und App-Store-Name frei;
+   ≤ 12 Zeichen. Untertitel im App Store je Sprache übersetzt. **Arbeitsname „Rezeptheft“ fällt durch (deutsch)** → neuer Name: Claude (`marke/namen-claude.md`)
+   und Astra (`frage-name-rezepte-1`) unabhängig je ≥ 8, blinde gemeinsame Bewertung, bis 3 Runden, dann ohne Rückfrage übernehmen. Risiko → `koordination/HUERDEN.md`.
+2. Mehrsprachig von Anfang an (8 Sprachen, Profil → Sprache, App-Store-Texte und Bildschirmfotos je Sprache).
+3. Reihenfolge: Name → Markenidee (ein Satz) → Logo/App-Symbol (Claude + Astra je ≥ 3 SVG, 60-px-Probe, Startbildschirm-Probe) → Grundstile aus derselben
+   Markenidee (Bonschiene wird geprüft und bei Bedarf angepasst) → Bildschirm-Varianten. Name, Logo und Design gehören sichtbar zusammen.
+4. Ergebnis und alle verworfenen Vorschläge in `marke/`. Ordner- und Zielname im Code (`Apps/Rezeptheft`) bleiben bis zur Umbenennung vor der Veröffentlichung.
+
 ## 11. Verlauf der Runden
 
 | Runde | Datum | Fassung | Punktzahl | Was besser wurde |
