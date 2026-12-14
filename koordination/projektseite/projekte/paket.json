@@ -3,7 +3,7 @@
  "zustaendig": "Konto 1",
  "leitbild": "pkge (Abgleich Parcel)",
  "kurz": "Alle Pakete in einer Liste: was heute kommt, was abgeholt werden muss, wo noch Geld aus einer Rücksendung aussteht. Sendung in 3 Tipps (scannen oder einfügen).",
- "aktualisiert": "2026-12-14T14:04:00Z",
+ "aktualisiert": "2026-12-14T14:22:00Z",
  "von": "1 App-Programmierung › Paket-Verfolgung",
  "links": [
   {
@@ -395,10 +395,10 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "ergebnis": "DE und EN fertig (Längen nachgezählt), FR–PL in Arbeit; Bildschirmfotos folgen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/STORE.md",
    "stunden": 3
   },
   {
@@ -430,6 +430,47 @@
    "ergebnis": "",
    "link": "",
    "stunden": 0
+  },
+  {
+   "nr": 30,
+   "phase": "Veröffentlichung",
+   "titel": "Datenschutz- und Hilfeseite (docs/paketlotse)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Seiten geschrieben; Ihr Name und Ihre Adresse fehlen noch (Platzhalter)",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/docs/paketlotse/privacy.html",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 31,
+   "phase": "Veröffentlichung",
+   "titel": "Bildschirmfotos je Sprache (Beispieldaten, Startargumente -seedDemo)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 32,
+   "phase": "Bau",
+   "titel": "Automatische Abfrage des Stands (DHL zuerst), abschaltbar, im Datenblatt ausgewiesen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "wartet auf Abfrage-Schlüssel (Frage paket-schluessel)",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 33,
+   "phase": "Test",
+   "titel": "App-Eintrag bei Apple (Ihr Schritt, 3 Minuten)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Frage paket-appstore-eintrag",
+   "link": "",
+   "stunden": 0.1
   }
  ],
  "festlegungen": [
