@@ -1,0 +1,175 @@
+import Foundation
+import Network
+
+/// Eigenes WLAN: Adresse, Nachbarn, private Bereiche. Ohne Multicast-Berechtigung (Hürde H2) suchen wir per Unicast.
+enum LocalNet {
+    /// IPv4-Adresse des iPhones im WLAN (en0), z. B. „192.168.178.23“.
+    static func wifiAddress() -> String? {
+        var ifaddr: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&ifaddr) == 0, let first = ifaddr else { return nil }
+        defer { freeifaddrs(ifaddr) }
+        for p in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            let i = p.pointee
+            guard i.ifa_addr.pointee.sa_family == UInt8(AF_INET), String(cString: i.ifa_name) == "en0" else { continue }
+            var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+            getnameinfo(i.ifa_addr, socklen_t(i.ifa_addr.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST)
+            return String(cString: host)
+        }
+        return nil
+    }
+
+    /// Alle anderen Adressen im /24-Netz (1…254 ohne die eigene).
+    static func neighbours(of address: String) -> [String] {
+        let parts = address.split(separator: ".")
+        guard parts.count == 4, let own = Int(parts[3]) else { return [] }
+        let prefix = parts.prefix(3).joined(separator: ".")
+        return (1...254).filter { $0 != own }.map { "\(prefix).\($0)" }
+    }
+
+    /// 10/8, 172.16/12, 192.168/16 – nur dort akzeptieren wir selbst ausgestellte Zertifikate.
+    static func isPrivate(_ host: String) -> Bool {
+        let p = host.split(separator: ".").compactMap { Int($0) }
+        guard p.count == 4 else { return false }
+        return p[0] == 10 || (p[0] == 172 && (16...31).contains(p[1])) || (p[0] == 192 && p[1] == 168)
+    }
+
+    static func isValidIPv4(_ s: String) -> Bool {
+        let p = s.split(separator: ".", omittingEmptySubsequences: false)
+        return p.count == 4 && p.allSatisfy { Int($0).map { (0...255).contains($0) } ?? false }
+    }
+}
+
+/// Ein gefundener Fernseher (noch nicht gekoppelt).
+struct FoundTV: Identifiable, Hashable {
+    var id: String { host + brand.rawValue }
+    let host: String
+    let brand: TVBrand
+    var name: String
+    var model: String
+}
+
+/// Sucht Fernseher im eigenen WLAN: offene Steuer-Ports abfragen, dann Marke und Namen bestätigen.
+enum TVFinder {
+    /// Reihenfolge der Proben je Adresse.
+    static let probes: [TVBrand] = [.roku, .samsung, .lg, .philips, .sony]
+
+    /// Ist der Port offen? (TCP-Verbindungsaufbau, kurze Wartezeit.)
+    static func isOpen(host: String, port: UInt16, timeout: Double = 0.6) async -> Bool {
+        await withCheckedContinuation { cont in
+            let conn = NWConnection(host: NWEndpoint.Host(host), port: NWEndpoint.Port(rawValue: port)!, using: .tcp)
+            let once = Once()
+            conn.stateUpdateHandler = { state in
+                switch state {
+                case .ready: if once.fire() { conn.cancel(); cont.resume(returning: true) }
+                case .failed, .cancelled: if once.fire() { conn.cancel(); cont.resume(returning: false) }
+                default: break
+                }
+            }
+            conn.start(queue: .global())
+            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
+                if once.fire() { conn.cancel(); cont.resume(returning: false) }
+            }
+        }
+    }
+
+    /// Prüft eine Adresse (auch für „IP von Hand“).
+    static func identify(host: String) async -> FoundTV? {
+        for brand in probes where await isOpen(host: host, port: brand.probePort) {
+            if let tv = await confirm(host: host, brand: brand) { return tv }
+        }
+        return nil
+    }
+
+    /// Ganzes /24-Netz, in Paketen zu 32 Adressen gleichzeitig.
+    static func scan(progress: @escaping @Sendable (Double) -> Void = { _ in }) async -> [FoundTV] {
+        guard let own = LocalNet.wifiAddress() else { return [] }
+        let hosts = LocalNet.neighbours(of: own)
+        var found: [FoundTV] = []
+        for (i, chunk) in stride(from: 0, to: hosts.count, by: 32).map({ Array(hosts[$0..<min($0 + 32, hosts.count)]) }).enumerated() {
+            await withTaskGroup(of: FoundTV?.self) { g in
+                for h in chunk { g.addTask { await identify(host: h) } }
+                for await r in g { if let r { found.append(r) } }
+            }
+            progress(Double(i + 1) * 32 / Double(hosts.count))
+        }
+        return found.sorted { $0.host.compare($1.host, options: .numeric) == .orderedAscending }
+    }
+
+    /// Bestätigt Marke und liest Namen/Modell, wo die Marke das ohne Kopplung verrät.
+    static func confirm(host: String, brand: TVBrand) async -> FoundTV? {
+        switch brand {
+        case .roku:
+            guard let u = URL(string: "http://\(host):8060/query/device-info"),
+                  case let (d, _)? = try? await LocalTrust.session.data(from: u), let s = String(data: d, encoding: .utf8) else { return nil }
+            return FoundTV(host: host, brand: .roku, name: XMLTag.value("user-device-name", in: s) ?? XMLTag.value("friendly-device-name", in: s) ?? "Roku",
+                           model: XMLTag.value("model-name", in: s) ?? "")
+        case .samsung:
+            guard let u = URL(string: "http://\(host):8001/api/v2/"),
+                  case let (d, _)? = try? await LocalTrust.session.data(from: u),
+                  let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+                  let dev = o["device"] as? [String: Any] else { return nil }
+            return FoundTV(host: host, brand: .samsung, name: (dev["name"] as? String) ?? "Samsung", model: (dev["modelName"] as? String) ?? "")
+        case .lg:
+            return FoundTV(host: host, brand: .lg, name: "LG webOS", model: "")
+        case .philips:
+            guard let u = URL(string: "http://\(host):1925/6/system"), case let (d, _)? = try? await LocalTrust.session.data(from: u) else { return nil }
+            let o = (try? JSONSerialization.jsonObject(with: d) as? [String: Any]) ?? [:]
+            return FoundTV(host: host, brand: .philips, name: (o["name"] as? String) ?? "Philips", model: (o["model"] as? String) ?? "")
+        case .sony:
+            guard let u = URL(string: "http://\(host)/sony/system"), case let (_, r)? = try? await LocalTrust.session.data(from: u),
+                  ((r as? HTTPURLResponse)?.statusCode ?? 0) > 0 else { return nil }
+            return FoundTV(host: host, brand: .sony, name: "Sony Bravia", model: "")
+        case .androidTV, .demo:
+            return nil
+        }
+    }
+}
+
+enum XMLTag {
+    static func value(_ tag: String, in s: String) -> String? {
+        guard let a = s.range(of: "<\(tag)>"), let b = s.range(of: "</\(tag)>", range: a.upperBound..<s.endIndex) else { return nil }
+        let v = s[a.upperBound..<b.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+        return v.isEmpty ? nil : v
+    }
+}
+
+/// Einmal-Schalter für Rückrufe aus mehreren Warteschlangen.
+final class Once: @unchecked Sendable {
+    private var done = false
+    private let lock = NSLock()
+    func fire() -> Bool { lock.lock(); defer { lock.unlock() }; if done { return false }; done = true; return true }
+}
+
+/// Verbindungs-Prüfung in 4 Klartext-Zeilen (SOLL V2). Reine Auswertung ist testbar (`evaluate`).
+struct ConnectionCheck: Equatable {
+    enum Status: Equatable { case ok, warn, fail, pending }
+    struct Line: Equatable { let key: String; let status: Status; let detailKey: String; var ms: Int? = nil }
+
+    var lines: [Line]
+
+    /// 1 gleiches WLAN · 2 Fernseher erreichbar · 3 Zugriff erlaubt · 4 Antwortzeit. Der erste Fehler bestimmt den nächsten Schritt.
+    static func evaluate(onWifi: Bool, sameSubnet: Bool, reachable: Bool, allowed: Bool?, ms: Int?) -> ConnectionCheck {
+        var l: [Line] = []
+        l.append(Line(key: "check.wifi", status: onWifi && sameSubnet ? .ok : .fail,
+                      detailKey: !onWifi ? "check.wifi.off" : (sameSubnet ? "check.wifi.ok" : "check.wifi.other")))
+        guard onWifi && sameSubnet else { return ConnectionCheck(lines: l + pending(from: 2)) }
+        l.append(Line(key: "check.reach", status: reachable ? .ok : .fail, detailKey: reachable ? "check.reach.ok" : "check.reach.fail"))
+        guard reachable else { return ConnectionCheck(lines: l + pending(from: 3)) }
+        switch allowed {
+        case .some(true): l.append(Line(key: "check.allow", status: .ok, detailKey: "check.allow.ok"))
+        case .some(false): return ConnectionCheck(lines: l + [Line(key: "check.allow", status: .fail, detailKey: "check.allow.fail")] + pending(from: 4))
+        case .none: l.append(Line(key: "check.allow", status: .warn, detailKey: "check.allow.pending"))
+        }
+        let speed: Status = (ms ?? 9999) < 250 ? .ok : ((ms ?? 9999) < 800 ? .warn : .fail)
+        l.append(Line(key: "check.speed", status: speed, detailKey: speed == .ok ? "check.speed.ok" : "check.speed.slow", ms: ms))
+        return ConnectionCheck(lines: l)
+    }
+
+    private static func pending(from n: Int) -> [Line] {
+        ["check.wifi", "check.reach", "check.allow", "check.speed"].dropFirst(n - 1).map { Line(key: $0, status: .pending, detailKey: "check.skipped") }
+    }
+
+    /// Der nächste Schritt für den Nutzer: Detail-Text der ersten nicht-grünen Zeile.
+    var nextStepKey: String? { lines.first { $0.status == .fail || $0.status == .warn }?.detailKey }
+    var allGood: Bool { lines.allSatisfy { $0.status == .ok } }
+}

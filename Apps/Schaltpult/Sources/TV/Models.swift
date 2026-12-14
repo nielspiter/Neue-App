@@ -1,0 +1,97 @@
+import Foundation
+
+/// Marke bzw. Steuer-Protokoll eines Fernsehers. Herstellernamen nur beschreibend (Hürde H3), keine Logos.
+enum TVBrand: String, Codable, CaseIterable, Identifiable {
+    case samsung, lg, roku, sony, philips, androidTV, demo
+    var id: String { rawValue }
+
+    /// Anzeigename (Firmennamen bleiben in allen Sprachen gleich).
+    var name: String {
+        switch self {
+        case .samsung: "Samsung"
+        case .lg: "LG"
+        case .roku: "Roku"
+        case .sony: "Sony"
+        case .philips: "Philips"
+        case .androidTV: "Google TV / Android TV"
+        case .demo: "Demo"
+        }
+    }
+
+    /// Port, über den die Marke im eigenen WLAN gesteuert wird.
+    var controlPort: UInt16 {
+        switch self {
+        case .samsung: 8002
+        case .lg: 3001
+        case .roku: 8060
+        case .sony: 80
+        case .philips: 1925
+        case .androidTV: 6466
+        case .demo: 0
+        }
+    }
+
+    /// Port, an dem die Suche die Marke erkennt (unverschlüsselte Abfrage).
+    var probePort: UInt16 {
+        switch self {
+        case .samsung: 8001
+        case .lg: 3000
+        default: controlPort
+        }
+    }
+
+    /// Braucht die Kopplung eine Bestätigung am Fernseher („Zulassen“) oder eine PIN?
+    var pairing: Pairing {
+        switch self {
+        case .samsung, .lg: .allowOnTV
+        case .sony, .androidTV: .pin
+        case .roku, .philips, .demo: .none
+        }
+    }
+
+    enum Pairing: String, Codable { case none, allowOnTV, pin }
+
+    /// Im ersten Bau steuerbar (Google/Android TV folgt mit Protokoll v2, siehe UEBERGABE.md).
+    var supported: Bool { self != .androidTV }
+}
+
+/// Taste der Fernbedienung, unabhängig von der Marke.
+enum TVKey: String, Codable, CaseIterable, Identifiable {
+    case power, up, down, left, right, ok, back, home, menu
+    case volumeUp, volumeDown, mute, channelUp, channelDown, source, info
+    case play, pause, rewind, forward
+    case digit0, digit1, digit2, digit3, digit4, digit5, digit6, digit7, digit8, digit9
+    var id: String { rawValue }
+
+    static let digits: [TVKey] = [.digit0, .digit1, .digit2, .digit3, .digit4, .digit5, .digit6, .digit7, .digit8, .digit9]
+    static func digit(_ n: Int) -> TVKey { digits[max(0, min(9, n))] }
+
+    /// Wird die Taste beim Festhalten wiederholt (Lautstärke, Pfeile)?
+    var repeats: Bool { [.volumeUp, .volumeDown, .up, .down, .left, .right, .channelUp, .channelDown].contains(self) }
+}
+
+/// Ein gekoppelter oder gefundener Fernseher. Nur auf dem Gerät gespeichert; der Kopplungs-Schlüssel liegt im Schlüsselbund.
+struct TVDevice: Codable, Identifiable, Hashable {
+    var id: UUID = UUID()
+    var name: String            // vom Nutzer, z. B. „Wohnzimmer“
+    var brand: TVBrand
+    var host: String            // IP im eigenen WLAN
+    var model: String = ""      // z. B. „OLED65C3“
+    var year: Int? = nil
+    var lastSeen: Date? = nil
+
+    var subtitle: String {
+        [brand.name, model, year.map(String.init) ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+}
+
+/// Fehler beim Steuern, immer mit Klartext-Schritt (SOLL V2).
+enum TVError: Error, Equatable {
+    case notReachable          // Fernseher antwortet nicht (aus, Tiefschlaf, anderes WLAN)
+    case denied                // am Fernseher abgelehnt
+    case needsPairing          // noch nicht gekoppelt / Schlüssel abgelaufen
+    case unsupportedKey        // Marke kennt die Taste nicht
+    case unsupportedBrand
+    case timeout
+    case protocolError(String)
+}
