@@ -17,11 +17,11 @@
  "zustaendig": "Konto 2 · 1 App-Programmierung › Wiederwert",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "Konto 2 baut. Design Platz 1 (Grundstil „Preisauszeichner“) auf allen 6 Bildschirmen eingebaut; Prüflauf wartet auf einen Mac-Rechner, danach Testversion. Astra-Abstimmung und eigene Astra-Entwürfe eingereiht.",
+ "stand": "Testversion 157 auf TestFlight: neues Aussehen (Platz 1), Fenster für willhaben und Kleinanzeigen (selbst anmelden, Wiederwert füllt Titel, Beschreibung, Preis, Fotos aus), Reiter „Angebot prüfen“ im Archiv.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll nach „Mein Film 12“ ist in Testversion 140 gebaut; offen sind Rückmeldung, Name/Logo, Freischalten für alle und die Schritte bis zum App Store.",
- "naechstes": "Platz 1 fertig bauen und Testversion mit neuem Aussehen (ca. 15.12.).",
- "niels_muss": "Testversion 147 in TestFlight ansehen (wenn Sie mögen); offene Fragen auf der Seite (Name, Übergabe-Weg, eBay, Preis).",
+ "naechstes": "Rückmeldung zum Fenster einarbeiten: Feldnamen je Börse fest eintragen, Kategorie und Zustand mit ausfüllen.",
+ "niels_muss": "Testversion 157: Fenster bei willhaben und Kleinanzeigen ausprobieren und sagen, was leer bleibt.",
  "meilensteine": [
   {
    "titel": "Testversion 140 nach „Mein Film 12“",
@@ -49,6 +49,15 @@
    "datum": "2026-12-14",
    "schaetzung": false,
    "niels": ""
+  },
+  {
+   "titel": "Testversion 157: Fenster der Börse + neues Aussehen",
+   "soll": "selbst anmelden, Formular wird ausgefüllt",
+   "ist": "auf TestFlight",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": "ausprobieren"
   },
   {
    "titel": "Kategoriepfade und Felder je Börse prüfen",
@@ -356,6 +365,38 @@
    "ergebnis": "Eingetragen in koordination/HUERDEN.md; Bau läuft weiter.",
    "link": "",
    "stunden": 1
+  },
+  {
+   "nr": 20,
+   "phase": "Fertigstellen",
+   "titel": "Reiter „Angebot prüfen“ ins Archiv (Inhaber 14.12.)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Im Archiv, zurückholbar.",
+   "link": "",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 21,
+   "phase": "Fertigstellen",
+   "titel": "Fenster der Börse in der App (willhaben, Kleinanzeigen): anmelden, Formular ausfüllen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "In Testversion 157; Gerätetest durch den Inhaber offen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/Sources/MarketWindow.swift",
+   "stunden": 4,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 22,
+   "phase": "Fertigstellen",
+   "titel": "Feldnamen je Börse fest eintragen, Kategorie und Zustand ausfüllen (nach Rückmeldung)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
   }
  ],
  "ergebnisse": [
@@ -391,6 +432,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49302497365",
    "beschreibung": "In TestFlight: Profil → Sprache (Wie das iPhone, DE, EN, FR, ES, IT, PT, NL, PL)."
+  },
+  {
+   "titel": "Testversion 157 (Fenster der Börse, neues Aussehen)",
+   "art": "Testversion",
+   "version": "157",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49369296632",
+   "beschreibung": "In TestFlight: „Im App-Fenster bei willhaben/Kleinanzeigen einstellen (Test)“ auf „Veröffentlichen“."
   }
  ],
  "festlegungen": [
@@ -423,6 +472,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Testversion 157: Fenster für willhaben/Kleinanzeigen, Archiv „Angebot prüfen“, neues Aussehen."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Konto 2 übernimmt; neue Entwürfe und Bewertung; Bau des Grundstils „Preisauszeichner“ begonnen."
   },
   {
@@ -452,6 +505,6 @@
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/VERLAUF.md"
   }
  ],
- "aktualisiert": "2026-12-14T17:15:00Z",
+ "aktualisiert": "2026-12-14T19:30:00Z",
  "von": "Konto 2"
 }
