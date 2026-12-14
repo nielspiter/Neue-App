@@ -12,7 +12,7 @@ struct ZuhauseAnsicht: View {
     @State private var zuLoeschen: HomeTunnel?
 
     /// Linker Einzug des Netzplans (Leitung bei 10 pt, Abzweige bis 36 pt).
-    private let einzug: CGFloat = 40
+    let einzug: CGFloat = 40
 
     var body: some View {
         NavigationStack {

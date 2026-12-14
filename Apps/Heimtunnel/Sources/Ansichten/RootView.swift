@@ -12,7 +12,7 @@ struct RootView: View {
     @State private var zeigeEinrichten = false
     @State private var zeigeBezahlseite = false
 
-    private let reiter: [MenueEintrag] = [
+    let reiter: [MenueEintrag] = [
         MenueEintrag(id: "start", titelKey: "tab.start", symbol: .weg),
         MenueEintrag(id: "homes", titelKey: "tab.homes", symbol: .haus),
         MenueEintrag(id: "diary", titelKey: "tab.diary", symbol: .heft),
