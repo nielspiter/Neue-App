@@ -367,3 +367,11 @@ Wetter nur lokal, im Datenblatt (APP.md) eingetragen. Die App-ID hat die Fähigk
 | Prüfer 3.2 | 2026-11-30 | 83,8 (Fassung 3.2) | Nr. 37, 38, A17 voll; nachgezogen: Aal „je nach Gewässer“, Begrüßungssatz nach Datenblatt, Listenende frei, Messwert nur nach Bestätigung |
 | Prüfer 3.2 b | 2026-11-30 | 85,7 (Fassung 3.2), Produkt 34 von 34 | Nachgezogen: Aal im Kalender „je nach Gewässer“, Bestätigung vor Messwert mit Test und Bild. Danach Pause bis Guthaben (Freigabe-Lauf) |
 | Kalender-Fix | 2026-11-30 | 85,7 | Kalender prüft laufende Gewässer-Schonzeit unabhängig von „nachmessen“ (Aal ab Herbst „je nach Gewässer“), mit Test und Bild 10-schonzeiten |
+
+## Kein KI-Look (Inhaber 14.12.2026, SOLL.md Nachtrag 18:15 B, feste Anforderung)
+- Höchstens ein KI-Standardmuster (gleich runde Karten mit Schatten, 2×2-Kacheln, Symbol im Farbkreis vor jeder Zeile, Fortschrittsring,
+  Verläufe/Glas, Emoji, Funkel-Symbole, Titel + grauer Untertitel überall, Creme mit Grün/Rost …), begründet.
+- Pflicht: Fangbuch-eigene Formensprache aus der Sache (Messbrett mit Strichen, Etikett/Stempel „maßig“, Gewässer-Linien, Fangbuch-Papier),
+  mind. 3 Schriftstufen, eigene Diagramme (Längenbalken auf Maßband, Beißzeit als Uhrband statt Ring), echte Beispielinhalte, Angler-Ton.
+- Prüfung blind (Claude-Unter-Agent + Astra): „KI-Standard oder Agentur?“ und „ähnelt einer anderen App?“ – nur „Agentur“ und „nein“ bestehen.
+- Nächster Schritt: Design-Abstimmung mit Astra (SOLL.md 17:45), Platz 1 gilt als freigegeben (18:15 A); andere Entwürfe bleiben austauschbar.

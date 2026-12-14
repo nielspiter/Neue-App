@@ -51,8 +51,13 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
   - Frage an den Inhaber: koordination/projektseite/fragen/fangbuch-grunddesign.json (bis dahin Empfehlung).
   - Abweichung der Seite vom Bau: Fangbuch-Liste zeigt „Tage ohne Fang“ – die App speichert keine Angeltage ohne Fang (offen).
 
+- 14.12. ca. 16:15 Wien: Store-Texte 8 Sprachen (`STORE.md`), Datenschutz-/Hilfeseite 8 Sprachen (Wetter/Standort über WeatherKit jetzt
+  ehrlich genannt – vorher fehlte es), Bildschirmfotos je Sprache in `screenshots.txt`, Fotolauf gestartet
+  (https://github.com/nielspiter/Neue-App/actions/runs/49311404075), Testversion 2 lädt noch (…/49309863113).
+  Lastverteilung 18:05: Konto 1 sparsam, ein Schritt je Wecker; Konto 2 darf jederzeit übernehmen (dann hier „ÜBERNOMMEN“ eintragen).
+
 ## Offen (nächste Schritte, in dieser Reihenfolge)
-1. Bildschirmfotos (8 Sprachen) und App-Store-Texte je Sprache; Datenschutzseite in 8 Sprachen.
-2. Wahl des Inhabers auf der Entwurfsseite einarbeiten, sobald sie kommt (bis dahin Empfehlung).
-3. Store-Texte, Bildschirmfotos, Datenschutz in 8 Sprachen; Leitbild-Lücken am echten iPhone schließen (Menünamen, deutsche Preise).
+1. Ergebnis Testversion 2 und Fotolauf prüfen (Fotos in docs/screenshots/, Sprachen sichtbar?).
+2. Design-Abstimmung mit Astra (SOLL.md 17:45) inkl. Blindprüfung „Kein KI-Look“ (18:15 B, Punkt in SOLL.md); Platz 1 sofort bauen.
+3. Offene Punkte aus STORE.md: Bezahlseite verspricht „∞“, der Vermittler hat keine faire Obergrenze – klären; Name/Marke, Preis (Inhaber).
 4. Freigabe nach Messlatte, Einreichen nur mit Ja des Inhabers.
