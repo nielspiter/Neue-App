@@ -1,0 +1,499 @@
+{
+ "name": "Fangbuch",
+ "kurz": "Fang fotografieren: Art und Länge erkennen, Schonzeit und Mindestmaß prüfen, Fangbuch und Statistik nur auf dem iPhone.",
+ "leitbild": "Fishbrain",
+ "leitbild_info": {
+  "apple_login": "ja (Apple, Google, Facebook, E-Mail)",
+  "icloud": "nein (eigenes Fishbrain-Konto gleicht ab)",
+  "web": "ja (fishbrain.com, Karten und Fangbuch)",
+  "weitere_geraete": "iPhone, Android, Web",
+  "quellen": [
+   "https://fishbrain.com"
+  ],
+  "folge": "2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers.",
+  "stand": "2026-12-14"
+ },
+ "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Fangbuch“), Zweig claude/fangbuch-leitbild",
+ "ampel": "gruen",
+ "fortschritt": 50,
+ "stand": "Aussehen nach Platz 1 gebaut, Sprachauswahl mit 8 Sprachen eingebaut; erster Prüflauf auf GitHub läuft.",
+ "stand_datum": "2026-12-14",
+ "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
+ "naechstes": "Prüflauf auswerten, Fehler beheben, dann Testversion auf TestFlight.",
+ "niels_muss": "Nichts. Wenn Sie mögen: Auswahl auf der Entwurfsseite.",
+ "meilensteine": [
+  {
+   "titel": "Leitbild und Soll",
+   "soll": "Fishbrain erforscht, Soll fertig",
+   "ist": "fertig",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "soll": "Bildschirme × 4 Entwürfe",
+   "ist": "veröffentlicht",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
+  },
+  {
+   "titel": "Erste Fassung nach Platz 1",
+   "soll": "Heute, Gewässer, Fang, Beißzeit, Ich",
+   "ist": "gebaut",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "8 Sprachen + Sprachauswahl",
+   "soll": "DE, EN, FR, ES, IT, PT, NL, PL",
+   "ist": "eingebaut",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Prüflauf auf GitHub grün",
+   "soll": "Bau und Tests ohne Fehler",
+   "ist": "läuft",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "soll": "auf Ihrem iPhone",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-16",
+   "schaetzung": true,
+   "niels": "ausprobieren"
+  },
+  {
+   "titel": "Rückmeldung eingearbeitet",
+   "soll": "",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-21",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Store-Texte, Fotos, Datenschutz in 8 Sprachen",
+   "soll": "",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-08",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Freigabe und Einreichen",
+   "soll": "Messlatte + Ihr Ja",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-14",
+   "schaetzung": true,
+   "niels": "Ja zum Einreichen"
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "soll": "Endziel",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-21",
+   "schaetzung": true,
+   "niels": ""
+  }
+ ],
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Fishbrain: weltweit führende Angel-App (Fangbuch, Karten, Beißzeiten).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Store-Seite war in der Sitzung gesperrt; Teile als „vermutet“ markiert.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Hilfe-Seiten gesperrt; über Suchauszüge ausgewertet.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bewertungen über Suchauszüge (Lob: Fangbuch, Karten; Klage: Bezahlschranke, Werbung).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste mit Quelle, Abgleich mit ALLE ANGELN.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü Heute · Gewässer · Fang · Beißzeit · Ich.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Soll: Fang per Foto erkennen + messen, Schonzeiten/Mindestmaße je Land, Fangbuch nur auf dem iPhone.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/SOLL.md",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Eigene Aufbau-Variante (Kern-Leiste mit Mittelknopf).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/APP.md",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Satz A je Bildschirm.",
+   "link": "https://claude.ai/artifact/CoWm8N6rVBrknyTmrjRSYR",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Satz B vom zweiten Modell.",
+   "link": "https://claude.ai/artifact/CoWm8N6rVBrknyTmrjRSYR",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1–4 je Bildschirm, Seite veröffentlicht.",
+   "link": "https://claude.ai/artifact/CoWm8N6rVBrknyTmrjRSYR",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Annahme: Platz 1 überall (Startauftrag 14.12.); Ihre Wahl kann später alles ändern.",
+   "link": "https://claude.ai/artifact/CoWm8N6rVBrknyTmrjRSYR",
+   "stunden": 0,
+   "stunden_ist": 0
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Ordner, Bauplan, Rezept vorhanden.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/project.yml",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü und Startseite nach Platz 1.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/Sources/Views/RootView.swift",
+   "stunden": 2,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Fang: Urteil oben, Art, Länge (Messbrett), Eintrag.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/Sources/Views/CatchResultView.swift",
+   "stunden": 3,
+   "stunden_ist": 3
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Fangbuch-Liste, Statistik, Ich nach Platz 1.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/Sources/Views/ProfileScreen.swift",
+   "stunden": 3,
+   "stunden_ist": 3
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bezahlseite des Kerns mit ehrlichen Angaben (3 Fänge frei, 7 Tage Test, kein Wochenabo).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/Sources/Recipe.swift",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Sprachauswahl im Profil + Texte in 8 Sprachen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/Resources",
+   "stunden": 4,
+   "stunden_ist": 3
+  },
+  {
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "Zweites Modell übersetzt, ich lese stichprobenartig gegen; Fachbegriffe je Land.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/Resources",
+   "nr": 21,
+   "stunden": 2
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kern-Import 0, Texte-Prüfung OK.",
+   "link": "",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "Erster Prüflauf.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49291448209",
+   "stunden": 3
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 8
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild Fishbrain",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/LEITBILD.md",
+   "beschreibung": "Menü, Abläufe, Funktionsliste"
+  },
+  {
+   "titel": "Entwurfsseite",
+   "art": "Entwürfe",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/CoWm8N6rVBrknyTmrjRSYR",
+   "beschreibung": "je Bildschirm Platz 1–4"
+  },
+  {
+   "titel": "Erste Fassung (Quelltext)",
+   "art": "Download",
+   "version": "1.0 (1)",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/fangbuch-leitbild/Apps/Fangbuch",
+   "beschreibung": "8 Sprachen, Prüflauf läuft"
+  },
+  {
+   "titel": "Prüflauf",
+   "art": "Test",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49291448209",
+   "beschreibung": "Bau und Tests auf GitHub"
+  }
+ ],
+ "festlegungen": [
+  {
+   "text": "Annahme (Startauftrag 14.12.): Platz 1 je Bildschirm, bis Sie anders wählen.",
+   "datum": "2026-12-14",
+   "quelle": "koordination/start/fangbuch.md"
+  },
+  {
+   "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
+   "datum": "2026-12-14",
+   "quelle": "koordination/SOLL.md 04:30/04:40"
+  },
+  {
+   "text": "Kein Wochenabo; 3 Fänge gratis, 7 Tage Test.",
+   "datum": "2026-12-13",
+   "quelle": "Apps/Fangbuch/Sources/Recipe.swift"
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Sprachauswahl + 8 Sprachen, erster Prüflauf gestartet."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Aussehen nach Platz 1 gebaut (Konto 2)."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Leitbild Fishbrain, Entwurfsseite, Menü nach Leitbild."
+  }
+ ],
+ "links": {
+  "zweig": "https://github.com/nielspiter/Neue-App/tree/claude/fangbuch-leitbild",
+  "uebergabe": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/UEBERGABE.md",
+  "verlauf": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VERLAUF.md"
+ },
+ "aktualisiert": "2026-12-14",
+ "von": "1 App-Programmierung › Fangbuch (Konto 1)"
+}

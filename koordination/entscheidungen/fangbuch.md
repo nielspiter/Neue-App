@@ -2,3 +2,9 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-14 14:05 Wien · Annahme: Platz 1 je Bildschirm gilt, bis der Inhaber auf der Entwurfsseite anders wählt (Grund: Startauftrag „Wahl je Bildschirm: Annahme Platz 1 überall“) · koordination/start/fangbuch.md
+- 2026-12-14 14:05 Wien · Sprachauswahl im Profil („Wie das iPhone“ + DE, EN, FR, ES, IT, PT, NL, PL), sofort wirksam, lokal gespeichert · SOLL.md 04:30/04:40, umgesetzt claude/fangbuch-leitbild
+- 2026-12-14 14:05 Wien · Annahme: Fangbuch in scripts/aktive_apps.txt nur auf dem eigenen Zweig, damit der Prüflauf die App baut (Sammelzweig unverändert) · Fangbuch-Chat Konto 1
+- 2026-12-14 14:05 Wien · Erster Prüflauf gestartet (durch Inhaber-Auftrag 13.12. und „Alles auf Auto“ gedeckt) · https://github.com/nielspiter/Neue-App/actions/runs/49291448209
+- 2026-12-14 01:10 Wien · Kein Wochenabo; 3 Fänge gratis, 7 Tage Test · Apps/Fangbuch/Sources/Recipe.swift
+- 2026-12-14 00:05 Wien · Leitbild: Fishbrain; Menü Heute · Gewässer · [Fang] · Beißzeit · Ich · Apps/Fangbuch/LEITBILD.md
