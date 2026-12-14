@@ -5,11 +5,11 @@
  "zustaendig": "Konto 2",
  "leitbild": "ChatGPT (OpenAI): ca. 2,8–3,4 Mrd. $ App-Umsatz 2025, 4,8 ★ (ca. 10 Mio. Bewertungen weltweit)",
  "kurz": "KI-Helfer für Menschen ab 60: Frage sprechen oder Foto zeigen, kurze große vorgelesene Antwort, Betrugs-Check für verdächtige Nachrichten. Ohne Konto.",
- "aktualisiert": "2026-12-14 18:15 Wien",
+ "aktualisiert": "2026-12-14 18:40 Wien",
  "von": "1 App-Programmierung › KI-Chat (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 45,
- "stand": "Entwürfe fertig (Rätselheft), App-Gerüst mit 8 Sprachen gebaut, Prüflauf wartet auf GitHub-Mac. Vorläufiger internationaler Name „Klarilo“ + Logo; Astra-Runden (Design, Name) in der Warteschlange.",
+ "fortschritt": 50,
+ "stand": "Erster Prüflauf grün (App baut, Tests laufen). Aussehen „Rätselheft“ wird eingebaut; vorläufiger Name Klarilo; Astra-Runden in der Warteschlange.",
  "stand_datum": "2026-12-14",
  "naechstes": "Prüflauf auswerten, Platz-1-Aussehen einbauen, Astra-Abstimmung, dann TestFlight (ca. 21.12.)",
  "niels_muss": "",
@@ -225,10 +225,10 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Prüflauf auf GitHub angestoßen (Commit 3e1d6466)",
-   "link": ""
+   "ergebnis": "Prüflauf 49335268189 grün (Übersetzungen, Proxy, App bauen + Tests Nachgefragt), erster Versuch",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49335268189"
   },
   {
    "nr": 24,
@@ -380,6 +380,10 @@
   {
    "datum": "2026-12-14",
    "text": "Entwürfe v1 + Platz 1 (V2, Rätselheft) + App-Gerüst; erster Prüflauf."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Erster Prüflauf grün."
   }
  ],
  "ergebnisse": [
