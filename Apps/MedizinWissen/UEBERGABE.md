@@ -41,6 +41,10 @@ Wecker „Wecker › Medizin-Wissen (stündlich)“ = trig_016PagcRJrdLKY1GK48oK
 - Teil 3 (14.12. ~21:55 Wien): Prüflauf 49382158936 erneut ohne Mac abgebrochen → rerun-failed-jobs gestartet. Fachbegriffe (key_terms) werden im Stapel gespeichert
   (Deck.termNames/termShorts) und in der Stapel-Ansicht aufklappbar gezeigt. Entscheidungen in koordination/entscheidungen/medizinwissen.md nachgetragen.
 
+- Teil 3 (14.12. ~23:00 Wien): Astra-Namensergebnis da. Recallo belegt (Recallio). Abstimmung Runde 1: beide Platz 1 TintaTempo + Symbol Astra B → eingebaut
+  (project.yml, Recipe, Texte, AppIcon). marke/ABSTIMMUNG.md, marke/logo/astra/, vergleich-blind*.png. Astra-Entwurfsergebnis (frage-design-medizinwissen-entwurf-1) noch offen.
+  Prüflauf 49382158936 (Rerun) wartet weiter auf Mac.
+
 ## Nächste Schritte (in dieser Reihenfolge)
 A. Prüflauf 49382158936 ansehen (bei „cancelled“ ohne Schritte = kein Mac frei: rerun-failed-jobs) (gh api repos/nielspiter/neue-app/actions/runs?branch=claude/medizinwissen-leitbild); Fehler beheben, bis grün; dann TestFlight (testflight.yml, wie andere Apps).
 
@@ -52,7 +56,7 @@ B. (ERLEDIGT bis auf Prüflauf, siehe oben) BAU fortsetzen (parallel zu Astra): 
    Texte: Resources/<8 Sprachen>.lproj/Localizable.strings + InfoPlist.strings (Kamera/Fotos-Text), alle Schlüssel aus Recipe.swift (paywall.*, scan.*, q.*, refusal.*, tab.*);
    python3 scripts/check_strings.py grün. AppIcon aus dem gewählten Logo (1024 PNG). APP.md Aufbau-Zeile. Dann ein Prüflauf (Push ohne [skip ci]).
 
-0. Astra-Ergebnisse abholen: frage-design-medizinwissen-entwurf-1 und frage-name-medizinwissen-1 (docs/qualitaet/gegenlesen/ auf cznay1). Name abstimmen (bis 3 Runden)
+0. (Name ERLEDIGT: TintaTempo) Astra-Entwurfsergebnis abholen: frage-design-medizinwissen-entwurf-1 (docs/qualitaet/gegenlesen/ auf cznay1). Name abstimmen (bis 3 Runden)
    → marke/ (Name, Markenidee, Logo-SVG Claude ≥ 3 + Astra), Grundstile aus der Markenidee ableiten (Antwortbogen passt zu „Recallo“).
 1. Astra-Ergebnis abholen (docs/qualitaet/gegenlesen/ auf cznay1, frage-design-medizinwissen-entwurf-1*), HTML nach entwuerfe/astra/ rendern (Astra-Variablen --ink/--sub auf --fg/--mute abbilden).
 2. Umsetzpunkte aus bewertung.md (v2: Blister-Stil ersetzen, Lernen-Bildschirm weiter weg vom Marktführer).

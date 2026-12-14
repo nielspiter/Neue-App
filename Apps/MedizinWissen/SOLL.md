@@ -65,3 +65,7 @@ alles aus derselben Markenidee; jede Stufe Claude + Astra, bis 3 Runden, dann ü
   offener Export der eigenen Karten für Anki (Beschwerde „Notizen im System gefangen“).
 - Nicht übernommen (Nische, Recht): Bibliothek, Arzneimittel-Werkzeuge, Rechner, KI-Chat zu Patientenfragen, Klinik-Lizenzprüfung.
 - Später prüfen: Fachbegriffe antippbar (key_terms aus der Auswertung im Stapel speichern), Lernplan mit Lerntagen je Woche.
+
+## Nachtrag 14.12.2026 ~23:00: Name und Symbol entschieden (Abstimmung Claude + Astra, Runde 1)
+Name **TintaTempo** (Recallo fällt aus: „Recallio“ im App Store). Markenidee: eigene Unterlagen → prüfungsnahe Karten und Fallfragen mit Belegstelle, rechtzeitig vor dem Examen.
+App-Symbol Astra B. Grundstil „Antwortbogen“ passt weiter (Kreuz-Blau, Blaupapier). Hürde: Markenprüfung (Nähe „Tempo“). Einzelheiten marke/ABSTIMMUNG.md.
