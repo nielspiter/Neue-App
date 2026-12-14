@@ -45,7 +45,8 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
 - Aufbau-Variante als Vorschlag in Recipe.swift; VARIANTEN-Zeile bei der Steuerung erbeten (Meldung 16:34 UTC).
 
 ## Nächste Schritte Teil 3 (bzw. weiter Teil 2)
-1. Prüflauf auf GitHub ansehen (CI auf `claude/fernbedienung-leitbild`, Job „App bauen“ Schaltpult); Fehler beheben, bis grün.
+1. ✅ Prüflauf 49337330490 (Commit 9caafceb) GRÜN: Übersetzungen, Proxy, „App bauen (Schaltpult)“ inkl. Tests. Weitere Prüfläufe nur mit echtem Code-Commit ohne [skip ci] (baut nur Schaltpult).
+   Astra-Aufträge in der Warteschlange (cznay1 anfrage.txt): frage-design-schaltpult-entwurf-1, frage-name-schaltpult-1 (eigene Liste: Kanalo, Tivola, Dialto, Panelo, Zaply, Telino, Lampio, Tastio, Pultino, Stelio). Ergebnis: docs/qualitaet/gegenlesen/frage-name-schaltpult-1*.md. Danach frage-logo-schaltpult-1.
 2. Nachträge 19:40/19:50 (SOLL.md cznay1): Name international prüfen (≥ 8 Namen Claude + Astra), Markenidee, Logo (≥ 3 Symbole), dann Stil/Bildschirme
    aus derselben Markenidee; Abschnitt „Marke und Gestaltung“ in SOLL.md. Astra über docs/qualitaet/gegenlesen/anfrage.txt.
 3. Blinde Zweitprüfung der Entwürfe (Unter-Agent), RECHERCHE_KONTO1.md ins Leitbild, Recherche-Mindestumfang 19:30 (≥ 15 Videos, ≥ 40 Bewertungen).
