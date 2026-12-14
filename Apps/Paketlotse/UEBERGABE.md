@@ -21,6 +21,13 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
   8 Sprachen (Übersetzung zweites Modell). Prüflauf grün (Lauf 49292561459, Wegwerf-Zweig `claude/paket-lauf`, nie einmischen). App-ID `com.nielspiter.paketlotse` bei Apple angelegt;
   TestFlight wartet auf den App-Eintrag (Frage `paket-appstore-eintrag`), dann `testflight.yml` mit app=Paketlotse auf `claude/paket-lauf`.
 
+## Stand Übergabe an Konto 2 (14.12.2026, 16:25 Wien)
+- Store-Texte in 8 Sprachen (`STORE.md`), Datenschutz- und Hilfeseite `docs/paketlotse/` (Name/Adresse des Inhabers fehlen noch).
+- Bildschirmfotos: Liste `screenshots.txt`; erster Lauf 49308387951 abgebrochen (BlobNotFound beim Hochladen), automatischer zweiter
+  Versuch 49317510848 lief noch – Ergebnis dort prüfen. Läufe nur über den Wegwerf-Zweig `claude/paket-lauf` (vorher `claude/paket-leitbild` einmischen).
+- TestFlight wartet auf den App-Eintrag (Frage `paket-appstore-eintrag`); danach `testflight.yml`, app=Paketlotse, ref `claude/paket-lauf`.
+- Offen: automatische Abfrage (Aufgabe 32, wartet auf Schlüssel), Inhaber-Wahl Entwurf (Frage `paket-entwurf`; laut Steuerung 14:56 „überall Platz 1“ = Empfehlungen).
+
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
 | Meilenstein | Datum |
 | --- | --- |
