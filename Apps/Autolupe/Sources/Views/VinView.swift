@@ -1,0 +1,266 @@
+import SwiftUI
+import PhotoCore
+
+/// Fahrgestellnummer eintippen und auf dem iPhone entschlüsseln (Platz 1 „Entschlüsselt mit Abgleich“, `bilder/fin-2.jpg`).
+/// Kein Netz, keine KI, gratis.
+struct VinView: View {
+    @Environment(GarageStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    /// Aktuelles Auto: Ohne eigene Nummer bekommt es die eingetippte; sonst entsteht ein neues Auto.
+    let car: Car?
+    /// Fertig; mit Auto = Rundgang starten.
+    let onDone: (Car?) -> Void
+
+    @State private var text = ""
+    @State private var showMore = false
+    @State private var isSaving = false
+    @FocusState private var focused: Bool
+
+    private var vin: VIN { VIN(text) }
+    private var year: Int { Calendar(identifier: .gregorian).component(.year, from: Date()) }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    LupeHeader(label: T("vin.label"), title: vin.isWellFormed ? sentence : T("vin.title"))
+                    TextField("WVWZZZAUZGW123456", text: $text)
+                        .font(Lupe.font(.monoBig))
+                        .foregroundStyle(Lupe.fg)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .focused($focused)
+                        .padding(.horizontal, 10)
+                        .frame(minHeight: 52)
+                        .lupeBox()
+                        .onChange(of: text) { _, new in
+                            let cleaned = String(VIN.clean(new).prefix(17))
+                            if cleaned != new { text = cleaned }
+                        }
+                        .accessibilityLabel(T("form.vin"))
+                    FinStrip(vin: vin, large: true)
+                    status
+                    if vin.isWellFormed {
+                        FinLegend(vin: vin)
+                        comparison
+                        hints
+                        actions
+                    } else {
+                        Text(T("vin.where")).lupe(.body).foregroundStyle(Lupe.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(Lupe.margin)
+            }
+            .lupeScreen()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.close")) { dismiss() }
+                }
+            }
+        }
+        .onAppear {
+            if let car, !car.vin.isEmpty { text = car.vin } else { focused = true }
+        }
+    }
+
+    /// Ergebnis als Satz: „Ein Golf VII aus Wolfsburg, Modelljahr 2016.“
+    private var sentence: String {
+        let name = vin.modelName ?? vin.manufacturer?.brand ?? T("vin.unknownMake")
+        let modelYear = vin.modelYear(referenceYear: year)
+        switch (vin.plantName, modelYear) {
+        case (let plant?, let y?): return T("vin.sentence.full", name, plant, String(y))
+        case (nil, let y?): return T("vin.sentence.year", name, String(y))
+        case (let plant?, nil): return T("vin.sentence.plant", name, plant)
+        case (nil, nil): return T("vin.sentence.name", name)
+        }
+    }
+
+    @ViewBuilder
+    private var status: some View {
+        if !vin.invalidPositions.isEmpty {
+            Text(T("vin.invalid", vin.invalidPositions.map { String($0) }.joined(separator: ", ")))
+                .lupe(.bodyStrong).foregroundStyle(Lupe.ac)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if !vin.isComplete {
+            Text(T("vin.count", vin.text.count)).lupe(.body).foregroundStyle(Lupe.mute)
+        } else {
+            switch vin.checkResult {
+            case .valid:
+                label(.check, T("vin.check.valid"), accent: false)
+            case .invalid(let expected):
+                label(.close, T("vin.check.invalid", String(expected)), accent: true)
+            case .notUsed:
+                label(.dash, T("vin.check.notUsed"), accent: false)
+            case .incomplete:
+                EmptyView()
+            }
+        }
+    }
+
+    private func label(_ glyph: GlyphKind, _ text: String, accent: Bool) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Glyph(kind: glyph, size: 18).foregroundStyle(accent ? Lupe.ac : Lupe.fg)
+            Text(text).lupe(.body).foregroundStyle(accent ? Lupe.ac : Lupe.fg)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: Abgleich mit dem Inserat
+
+    private struct Row: Identifiable {
+        let id: String
+        let field: String
+        let decoded: String
+        let listing: String
+        let match: ListingMatch
+    }
+
+    private var rows: [Row] {
+        let listingMake = car?.listingMake ?? ""
+        let listingModel = car?.listingModel ?? ""
+        let regYear = car?.registrationYear
+        let modelYear = vin.modelYear(referenceYear: year)
+        return [
+            Row(id: "make", field: T("vin.row.make"), decoded: vin.manufacturer?.brand ?? "–", listing: listingMake,
+                match: ListingMatch.make(vin.manufacturer?.brand, listing: listingMake)),
+            Row(id: "model", field: T("vin.row.model"), decoded: vin.modelName.map { "\($0) (\(vin.modelCode ?? ""))" } ?? "–",
+                listing: listingModel, match: ListingMatch.model(vin.modelName, listing: listingModel)),
+            Row(id: "year", field: T("vin.row.year"), decoded: modelYear.map { String($0) } ?? "–",
+                listing: car?.firstRegistration ?? "", match: ListingMatch.year(modelYear, registrationYear: regYear)),
+            Row(id: "plant", field: T("vin.row.plant"), decoded: vin.plantName ?? (vin.plantCode.map { String($0) } ?? "–"),
+                listing: "", match: .unknown),
+        ]
+    }
+
+    private var comparison: some View {
+        let all = rows
+        let known = all.filter { $0.match != .unknown }
+        let matching = known.filter { $0.match == .match }
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                FieldLabel(T("vin.compare"))
+                Spacer()
+                if !known.isEmpty {
+                    Text(T("vin.compare.count", matching.count, known.count)).lupe(.noteStrong).foregroundStyle(Lupe.fg)
+                }
+            }
+            .padding(.bottom, 6)
+            ForEach(all) { row in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Group {
+                        switch row.match {
+                        case .match: Glyph(kind: .check, size: 16)
+                        case .mismatch: Glyph(kind: .close, size: 16).foregroundStyle(Lupe.ac)
+                        case .unknown: Glyph(kind: .dash, size: 16).foregroundStyle(Lupe.mute)
+                        }
+                    }
+                    .frame(width: 18)
+                    Text(row.field).lupe(.note).foregroundStyle(Lupe.mute).frame(minWidth: 70, alignment: .leading)
+                    Text(row.decoded).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                    Spacer(minLength: 6)
+                    Text(row.listing.isEmpty ? T("vin.notInListing") : T("vin.listing", row.listing))
+                        .lupe(.note).foregroundStyle(row.match == .mismatch ? Lupe.ac : Lupe.mute)
+                        .multilineTextAlignment(.trailing)
+                }
+                .padding(.vertical, 9)
+                .accessibilityElement(children: .combine)
+                LupeRule()
+            }
+            if car == nil || (car?.listingMake.isEmpty ?? true) {
+                Text(T("vin.compare.hint")).lupe(.note).foregroundStyle(Lupe.mute).padding(.top, 6)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    // MARK: Hinweise und Knöpfe
+
+    private var hints: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                (Text(T("vin.counter.title")).bold() + Text(" ") + Text(T("vin.counter.text")))
+                    .font(Lupe.font(.body)).foregroundStyle(Lupe.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                if showMore {
+                    Text(T("vin.counter.more")).lupe(.note).foregroundStyle(Lupe.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Button(T("common.more")) { showMore = true }
+                        .font(Lupe.font(.noteStrong)).foregroundStyle(Lupe.fg).underline()
+                        .frame(minHeight: 44)
+                }
+            }
+            Button { openURL(RecallLink.url) } label: {
+                HStack(spacing: 8) {
+                    Glyph(kind: .link, size: 18)
+                    Text(T(RecallLink.titleKey)).lupe(.bodyStrong)
+                }
+                .foregroundStyle(Lupe.fg)
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            Text(T("vin.noHistory")).lupe(.note).foregroundStyle(Lupe.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var actions: some View {
+        VStack(spacing: 10) {
+            Button { save(walk: true) } label: {
+                HStack(spacing: 8) {
+                    Glyph(kind: .walk, size: 20)
+                    Text(T("vin.startWalk"))
+                }
+            }
+            .buttonStyle(LupeButtonStyle(kind: .accent))
+            .disabled(isSaving)
+            Button { save(walk: false) } label: { Text(T("vin.saveOnly")) }
+                .buttonStyle(.plain)
+                .font(Lupe.font(.bodyStrong)).foregroundStyle(Lupe.fg)
+                .frame(minHeight: 44)
+                .disabled(isSaving)
+        }
+        .padding(.top, 6)
+    }
+
+    private func save(walk: Bool) {
+        guard !isSaving, vin.isComplete else { return }
+        isSaving = true
+        var target: Car
+        if let car, car.vin.isEmpty || VIN(car.vin) == vin {
+            target = car
+        } else {
+            target = Car()
+        }
+        target.vin = vin.text
+        if target.name.trimmed.isEmpty, let m = vin.manufacturer {
+            target.name = [m.brand, vin.modelName ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+        }
+        let saved = store.save(target)
+        Haptics.success()
+        onDone(walk ? saved : nil)
+    }
+}
+
+/// Amtliche Rückruf-Suche als Link (nichts wird abgefragt): KBA in Deutschland, NHTSA in den USA, sonst EU Safety Gate.
+enum RecallLink {
+    static var region: String { Locale.current.region?.identifier ?? "DE" }
+
+    static var url: URL {
+        switch region {
+        case "DE", "AT", "CH": return URL(string: "https://www.kba-online.de/gpsg/startseite.html")!
+        case "US": return URL(string: "https://www.nhtsa.gov/recalls")!
+        default: return URL(string: "https://ec.europa.eu/safety-gate-alerts/screen/webReport")!
+        }
+    }
+
+    static var titleKey: String {
+        switch region {
+        case "DE", "AT", "CH": return "vin.recall.kba"
+        case "US": return "vin.recall.nhtsa"
+        default: return "vin.recall.eu"
+        }
+    }
+}

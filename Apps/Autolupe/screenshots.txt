@@ -1,0 +1,10 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-fragebogen -shotStage 0
+2-garage -shotStage 2 -seedDemo YES
+3-berichte-vergleich -shotStage 2 -seedDemo YES -startTab reports
+4-checklisten -shotStage 2 -seedDemo YES -startTab lists
+5-profil -shotStage 2 -seedDemo YES -startTab profile
+6-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+8-garage-dunkel -shotStage 2 -seedDemo YES

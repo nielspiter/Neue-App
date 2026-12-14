@@ -1,0 +1,422 @@
+import SwiftUI
+import UIKit
+import PhotoCore
+
+// Zentrale Stil-Werte von Autolupe (Bauvorlage `entwuerfe/theme-platz1.md`, Grundstil „Prüfbericht“, Platz 1).
+// Alle Bildschirme nehmen Farben, Schriften, Radien und Linien NUR von hier. Ein Wechsel auf einen der anderen
+// vier Grundstile (`entwuerfe/entwuerfe.json → stile[].vars`) betrifft nur diese Datei.
+// Gewählt wird der Stil über `LupeStil.current` (Standard: Prüfbericht; zum Ausprobieren Startargument `-al.stil nachtgarage`).
+
+/// Die fünf Grundstile der Entwurfsrunde 14.12.2026. Platz 1 = Prüfbericht.
+enum LupeStil: String, CaseIterable, Sendable {
+    case pruefbericht
+    case nachtgarage
+    case plakette
+    case technikzeichnung
+    case kennzeichen
+
+    static let key = "al.stil"
+
+    static var current: LupeStil {
+        LupeStil(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .pruefbericht
+    }
+}
+
+/// Farb-Paar hell/dunkel als Hex-Werte.
+struct LupeHex: Sendable {
+    let light: UInt32
+    let dark: UInt32
+
+    init(_ light: UInt32, _ dark: UInt32) {
+        self.light = light
+        self.dark = dark
+    }
+
+    init(_ both: UInt32) {
+        self.light = both
+        self.dark = both
+    }
+
+    var color: Color {
+        let light = light
+        let dark = dark
+        return Color(UIColor { traits in
+            let v = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255,
+                           blue: CGFloat(v & 0xFF) / 255, alpha: 1)
+        })
+    }
+}
+
+/// Schrift-Rangordnung (mindestens drei Stufen, Dynamic Type über `relativeTo`).
+enum LupeType: Sendable {
+    /// Auto-Name auf dem Start (Titelschrift 34).
+    case hero
+    /// Seitentitel, Urteil im Bericht (Titelschrift 30).
+    case title
+    /// Befundzahl auf dem Start (Titelschrift 44).
+    case figure
+    /// Spaltenkopf im Vergleich, Stationsname (Titelschrift 20).
+    case head
+    /// Zeilentitel (Grundschrift 17 fett).
+    case rowTitle
+    /// Grundtext (15).
+    case body
+    /// Grundtext betont (15 halbfett).
+    case bodyStrong
+    /// Nebentext (13, nie kleiner).
+    case note
+    /// Nebentext betont (13 halbfett).
+    case noteStrong
+    /// Feldbeschriftung („VERHANDLUNGSSPANNE“; 11 halbfett, Versalien, gesperrt).
+    case label
+    /// Zahlen, FIN, Euro (Festbreite 15).
+    case mono
+    /// Große Zahlen (Festbreite 26).
+    case monoBig
+    /// Kleine Zahlen (Festbreite 13).
+    case monoSmall
+    /// Knopf-Beschriftung (17 fett).
+    case button
+    /// Reiter der Menüleiste (12 halbfett).
+    case tab
+
+    enum Family { case head, body, mono }
+
+    var family: Family {
+        switch self {
+        case .hero, .title, .figure, .head: return .head
+        case .mono, .monoBig, .monoSmall: return .mono
+        default: return .body
+        }
+    }
+
+    var size: CGFloat {
+        switch self {
+        case .hero: return 34
+        case .title: return 30
+        case .figure: return 44
+        case .head: return 20
+        case .rowTitle: return 17
+        case .body, .bodyStrong: return 15
+        case .note, .noteStrong: return 13
+        case .label: return 11
+        case .mono: return 15
+        case .monoBig: return 26
+        case .monoSmall: return 13
+        case .button: return 17
+        case .tab: return 12
+        }
+    }
+
+    var textStyle: Font.TextStyle {
+        switch self {
+        case .hero, .figure: return .largeTitle
+        case .title: return .title
+        case .head, .monoBig: return .title2
+        case .rowTitle, .button: return .headline
+        case .body, .bodyStrong, .mono: return .subheadline
+        case .note, .noteStrong, .monoSmall: return .footnote
+        case .label, .tab: return .caption2
+        }
+    }
+
+    var weight: Font.Weight {
+        switch self {
+        case .hero, .title, .figure, .head, .rowTitle, .button: return .bold
+        case .bodyStrong, .noteStrong, .label, .tab: return .semibold
+        default: return .regular
+        }
+    }
+
+    /// Versalien: Titel und Feldbeschriftungen; Zahlen und Fließtext nie.
+    var isCaps: Bool {
+        switch self {
+        case .hero, .title, .head, .label: return true
+        default: return false
+        }
+    }
+}
+
+/// Alle Werte eines Grundstils.
+struct LupeStyle: Sendable {
+    let stil: LupeStil
+
+    // Farben (CSS-Variablen der Entwürfe)
+    let bgHex: LupeHex      // --bg    Bildschirmgrund
+    let fgHex: LupeHex      // --fg    Text, Linien der Draufsicht, aktive Reiter
+    let muteHex: LupeHex    // --mute  Nebentext (Kontrast ≥ 7:1)
+    let acHex: LupeHex      // --ac    Befund „auffällig“, Spanne, Knopf „Besichtigung starten“
+    let onAcHex: LupeHex    // --onac  Schrift auf dem Akzent
+    let cardHex: LupeHex    // --card  Feldkästen ohne Schatten
+    let lineHex: LupeHex    // --line  Rahmen, Tabellenlinien
+    let softHex: LupeHex    // --soft  Leerfelder, Bänder
+    let camHex: LupeHex     // --cam   Sucherfläche
+    let onCamHex: LupeHex   // --oncam Text auf dem Sucher
+
+    /// PostScript-Vorsilbe der Grundschrift; `nil` = Systemschrift.
+    let bodyFont: String?
+    /// PostScript-Name der Titelschrift; `nil` = Systemschrift, schmal.
+    let headFont: String?
+    /// PostScript-Name der Festbreiten-Schrift; `nil` = Systemschrift mit gleich breiten Ziffern.
+    let monoFont: String?
+    /// Titel in Versalien.
+    let caps: Bool
+    /// Laufweite der Feldbeschriftung in em.
+    let labelTrackingEm: CGFloat
+
+    /// Ecken aller Flächen und Knöpfe (`--radius`).
+    let radius: CGFloat
+    /// Rahmen (`--lw`).
+    let border: CGFloat
+    /// Tabellenlinien.
+    let hairline: CGFloat = 1
+    /// Strichstärke der eigenen Symbole.
+    let glyphStroke: CGFloat = 2
+    /// Seitenrand.
+    let margin: CGFloat = 16
+
+    var bg: Color { bgHex.color }
+    var fg: Color { fgHex.color }
+    var mute: Color { muteHex.color }
+    var ac: Color { acHex.color }
+    var onAc: Color { onAcHex.color }
+    var card: Color { cardHex.color }
+    var line: Color { lineHex.color }
+    var soft: Color { softHex.color }
+    var cam: Color { camHex.color }
+    var onCam: Color { onCamHex.color }
+
+    /// Gewählter Grundstil (einmal beim Start gelesen).
+    static let current = LupeStyle.make(LupeStil.current)
+
+    // MARK: Schrift
+
+    func font(_ type: LupeType) -> Font {
+        switch type.family {
+        case .head:
+            if let headFont { return Font.custom(headFont, size: type.size, relativeTo: type.textStyle) }
+            return Font.system(type.textStyle, design: .default, weight: type.weight).width(.condensed)
+        case .mono:
+            if let monoFont { return Font.custom(monoFont, size: type.size, relativeTo: type.textStyle) }
+            return Font.system(type.textStyle, design: .monospaced, weight: type.weight)
+        case .body:
+            if let bodyFont {
+                return Font.custom("\(bodyFont)-\(Self.weightName(type.weight))", size: type.size, relativeTo: type.textStyle)
+            }
+            return Font.system(type.textStyle, design: .default, weight: type.weight)
+        }
+    }
+
+    func tracking(_ type: LupeType) -> CGFloat { type == .label ? labelTrackingEm * type.size : 0 }
+
+    func uppercased(_ type: LupeType) -> Bool {
+        type == .label || (caps && type.isCaps)
+    }
+
+    /// Schnitte der eingebetteten Grundschrift (Resources/Fonts).
+    private static func weightName(_ weight: Font.Weight) -> String {
+        switch weight {
+        case .bold, .heavy, .black: return "Bold"
+        case .semibold: return "SemiBold"
+        case .medium: return "Medium"
+        default: return "Regular"
+        }
+    }
+
+    // MARK: Die fünf Grundstile
+
+    static func make(_ stil: LupeStil) -> LupeStyle {
+        switch stil {
+        case .pruefbericht:
+            return LupeStyle(
+                stil: stil,
+                bgHex: LupeHex(0xF5F6F7, 0x15181B), fgHex: LupeHex(0x0F1114, 0xEEF0F2), muteHex: LupeHex(0x4C535C, 0xA3AAB3),
+                acHex: LupeHex(0xD9381E, 0xFF5A30), onAcHex: LupeHex(0xFFFFFF, 0x15181B), cardHex: LupeHex(0xFFFFFF, 0x1E2226),
+                lineHex: LupeHex(0x0F1114, 0xEEF0F2), softHex: LupeHex(0xDADDE1, 0x2C3238), camHex: LupeHex(0x131518, 0x000000),
+                onCamHex: LupeHex(0xFFFFFF),
+                bodyFont: "BaiJamjuree", headFont: "Antonio-Bold", monoFont: "FragmentMono-Regular", caps: true,
+                labelTrackingEm: 0.08, radius: 2, border: 1.5
+            )
+        // Die übrigen vier Stile nur zum Ausprobieren, mit Systemschrift (ihre Schriften sind nicht eingebettet).
+        case .nachtgarage:
+            return LupeStyle(
+                stil: stil,
+                bgHex: LupeHex(0x121417), fgHex: LupeHex(0xECEEF0), muteHex: LupeHex(0xA1A9B3), acHex: LupeHex(0xFFC83D),
+                onAcHex: LupeHex(0x121417), cardHex: LupeHex(0x1C1F23), lineHex: LupeHex(0x5A626C), softHex: LupeHex(0x2B3036),
+                camHex: LupeHex(0x000000), onCamHex: LupeHex(0xFFFFFF),
+                bodyFont: nil, headFont: nil, monoFont: nil, caps: true, labelTrackingEm: 0.04, radius: 4, border: 1
+            )
+        case .plakette:
+            return LupeStyle(
+                stil: stil,
+                bgHex: LupeHex(0xFFFFFF, 0x16121A), fgHex: LupeHex(0x16121A, 0xF4EEF6), muteHex: LupeHex(0x5A5160, 0xB3A9B8),
+                acHex: LupeHex(0xE8257A, 0xFF5A9E), onAcHex: LupeHex(0xFFFFFF, 0x16121A), cardHex: LupeHex(0xFFEAF3, 0x241C29),
+                lineHex: LupeHex(0x16121A, 0xF4EEF6), softHex: LupeHex(0xFFD2E5, 0x3A2A40), camHex: LupeHex(0x16121A, 0x000000),
+                onCamHex: LupeHex(0xFFFFFF),
+                bodyFont: nil, headFont: nil, monoFont: nil, caps: false, labelTrackingEm: 0.02, radius: 14, border: 2.5
+            )
+        case .technikzeichnung:
+            return LupeStyle(
+                stil: stil,
+                bgHex: LupeHex(0xFFFFFF, 0x0B1B33), fgHex: LupeHex(0x0B1B33, 0xE6ECF5), muteHex: LupeHex(0x46566C, 0xA7B4C6),
+                acHex: LupeHex(0xD1007A, 0xFF5AB0), onAcHex: LupeHex(0xFFFFFF, 0x0B1B33), cardHex: LupeHex(0xFFFFFF, 0x13264A),
+                lineHex: LupeHex(0x0B1B33, 0xE6ECF5), softHex: LupeHex(0xE1E8F1, 0x24365A), camHex: LupeHex(0x0B1B33, 0x000000),
+                onCamHex: LupeHex(0xFFFFFF),
+                bodyFont: nil, headFont: nil, monoFont: nil, caps: true, labelTrackingEm: 0.07, radius: 0, border: 1
+            )
+        case .kennzeichen:
+            return LupeStyle(
+                stil: stil,
+                bgHex: LupeHex(0xFFFFFF, 0x0A0A0A), fgHex: LupeHex(0x0A0A0A, 0xF2F2F2), muteHex: LupeHex(0x3E4651, 0xAEB5BF),
+                acHex: LupeHex(0x0039A6, 0x6E9BFF), onAcHex: LupeHex(0xFFFFFF, 0x0A0A0A), cardHex: LupeHex(0xFFFFFF, 0x161616),
+                lineHex: LupeHex(0x0A0A0A, 0xF2F2F2), softHex: LupeHex(0xE3E6EA, 0x2A2D31), camHex: LupeHex(0x0A0A0A, 0x000000),
+                onCamHex: LupeHex(0xFFFFFF),
+                bodyFont: nil, headFont: nil, monoFont: nil, caps: true, labelTrackingEm: 0.02, radius: 6, border: 2.5
+            )
+        }
+    }
+}
+
+/// Kurzname für die Bildschirme: `Lupe.ac`, `Lupe.font(.note)` …
+let Lupe = LupeStyle.current
+
+// MARK: - Bausteine aus den Stil-Werten
+
+struct LupeTextModifier: ViewModifier {
+    let type: LupeType
+
+    func body(content: Content) -> some View {
+        content
+            .font(Lupe.font(type))
+            .textCase(Lupe.uppercased(type) ? .uppercase : nil)
+            .tracking(Lupe.tracking(type))
+    }
+}
+
+extension View {
+    /// Schrift-Rangstufe aus dem Stil (Schrift, Versalien, Laufweite).
+    func lupe(_ type: LupeType) -> some View { modifier(LupeTextModifier(type: type)) }
+
+    /// Fläche des Bildschirms (Hintergrund bis unter die Leisten).
+    func lupeScreen() -> some View {
+        background(Lupe.bg.ignoresSafeArea())
+    }
+
+    /// Feldkasten: Fläche mit Rahmen, ohne Schatten.
+    func lupeBox(fill: Color? = nil, stroke: Color? = nil, dashed: Bool = false) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous)
+        return background(fill ?? Lupe.card, in: shape)
+            .overlay {
+                shape.strokeBorder(stroke ?? Lupe.line, style: StrokeStyle(lineWidth: Lupe.border, dash: dashed ? [5, 4] : []))
+            }
+    }
+}
+
+/// Tabellenlinie (1 pt) oder Rahmenlinie (1,5 pt).
+struct LupeRule: View {
+    var thick = false
+    var color: Color?
+
+    var body: some View {
+        Rectangle()
+            .fill(color ?? Lupe.line)
+            .frame(height: thick ? Lupe.border : Lupe.hairline)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Feldbeschriftung über einem Wert.
+struct FieldLabel: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).lupe(.label).foregroundStyle(Lupe.mute)
+    }
+}
+
+/// Knopf-Arten: Akzent (Zinnober), Block (Schwarz), Rahmen.
+enum LupeButtonKind {
+    case accent
+    case block
+    case frame
+}
+
+struct LupeButtonStyle: ButtonStyle {
+    var kind: LupeButtonKind = .block
+    var compact = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous)
+        let fill: Color
+        let text: Color
+        switch kind {
+        case .accent:
+            fill = Lupe.ac
+            text = Lupe.onAc
+        case .block:
+            fill = Lupe.fg
+            text = Lupe.bg
+        case .frame:
+            fill = Lupe.card
+            text = Lupe.fg
+        }
+        return configuration.label
+            .font(Lupe.font(.button))
+            .foregroundStyle(text)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: compact ? 44 : 52)
+            .background(fill, in: shape)
+            .overlay { shape.strokeBorder(kind == .frame ? Lupe.line : fill, lineWidth: Lupe.border) }
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .contentShape(shape)
+    }
+}
+
+/// Kleiner Rahmen-Knopf („FIN prüfen“, „PDF“).
+struct LupeChipStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Lupe.font(.noteStrong))
+            .foregroundStyle(Lupe.fg)
+            .padding(.horizontal, 10)
+            .frame(minHeight: 44)
+            .lupeBox()
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Bildschirm-Kopf: Feldbeschriftung oben, Titel darunter, optional etwas rechts.
+struct LupeHeader<Trailing: View>: View {
+    let label: String
+    let title: String?
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .center, spacing: 12) {
+                FieldLabel(label)
+                Spacer(minLength: 8)
+                trailing
+            }
+            if let title {
+                Text(title).lupe(.title).foregroundStyle(Lupe.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
+        }
+    }
+}
+
+extension LupeHeader where Trailing == EmptyView {
+    init(label: String, title: String?) {
+        self.label = label
+        self.title = title
+        self.trailing = EmptyView()
+    }
+}

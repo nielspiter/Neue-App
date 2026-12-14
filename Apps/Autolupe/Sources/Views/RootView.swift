@@ -1,0 +1,204 @@
+import SwiftUI
+import PhotoCore
+
+/// Was über dem Hauptbereich geöffnet ist.
+enum LupeSheet: Identifiable {
+    /// Neues Auto anlegen (Angaben aus dem Inserat), danach Rundgang.
+    case newInspection
+    /// Fahrgestellnummer eintippen und entschlüsseln.
+    case vin
+    /// Auto bearbeiten.
+    case editCar(Car)
+
+    var id: String {
+        switch self {
+        case .newInspection: return "new"
+        case .vin: return "vin"
+        case .editCar(let car): return "edit-\(car.id)"
+        }
+    }
+}
+
+/// Hauptbereich: Garage · Berichte · [Besichtigung starten] · Checklisten · Profil (klassische Leiste, eigene Zeichnung).
+struct RootView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(GarageStore.self) private var store
+    @State private var tab = "garage"
+    @State private var sheet: LupeSheet?
+    /// Laufender Rundgang (Vollbild).
+    @State private var walk: Inspection.ID?
+    @MainActor private static var didSeed = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TabView(selection: $tab) {
+                GarageView(sheet: $sheet, startWalk: startWalk)
+                    .tag("garage")
+                    .toolbar(.hidden, for: .tabBar)
+                ReportsView(startWalk: startWalk)
+                    .tag("reports")
+                    .toolbar(.hidden, for: .tabBar)
+                ChecklistsView()
+                    .tag("lists")
+                    .toolbar(.hidden, for: .tabBar)
+                ProfileView()
+                    .tag("profile")
+                    .toolbar(.hidden, for: .tabBar)
+            }
+            LupeTabBar(selection: $tab, running: store.runningInspection) {
+                if let running = store.runningInspection {
+                    walk = running.id
+                } else {
+                    sheet = .newInspection
+                }
+            }
+        }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .lupeScreen()
+        .sheet(item: $sheet) { item in
+            switch item {
+            case .newInspection:
+                CarFormView(mode: .new) { car, walkNow in
+                    sheet = nil
+                    if walkNow {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { startWalk(car.id) }
+                    }
+                }
+            case .vin:
+                VinView(car: store.currentCar) { car in
+                    sheet = nil
+                    if let car {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { startWalk(car.id) }
+                    }
+                }
+            case .editCar(let car):
+                CarFormView(mode: .edit(car)) { _, _ in sheet = nil }
+            }
+        }
+        .fullScreenCover(item: Binding(
+            get: { walk.map(WalkID.init) },
+            set: { walk = $0?.id }
+        )) { item in
+            WalkView(inspectionID: item.id) { showReport in
+                walk = nil
+                if showReport { tab = "reports" }
+            }
+        }
+        .reviewPrompt(core: core, isBusy: sheet != nil || walk != nil)
+        .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
+            guard wants else { return }
+            core.wantsImmediateScan = false
+            // Nur für Bildschirmfotos (`-shotScan YES`): Rundgang des Beispiel-Autos mit Ergebnis öffnen.
+            if UserDefaults.standard.bool(forKey: "shotScan") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let car = store.currentCar { startWalk(car.id) }
+                }
+                return
+            }
+            // Einstieg `.straightToScan`: direkt zur ersten Besichtigung (Angaben sind freiwillig).
+            if store.runningInspection == nil, sheet == nil { sheet = .newInspection }
+        }
+        .onAppear(perform: prepare)
+    }
+
+    private func startWalk(_ carID: UUID) {
+        let inspection = store.startInspection(for: carID)
+        walk = inspection.id
+    }
+
+    private func prepare() {
+        let defaults = UserDefaults.standard
+        if let start = defaults.string(forKey: "startTab") { tab = start }
+        guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
+        Self.didSeed = true
+        DemoData.seed(into: store)
+    }
+}
+
+/// Hülle für den Vollbild-Rundgang (`fullScreenCover(item:)` braucht `Identifiable`).
+struct WalkID: Identifiable {
+    let id: UUID
+}
+
+/// Klassische Leiste: vier Reiter, aktiver Reiter mit 3-pt-Strich oben und fettem Wort, darüber mittig der
+/// beschriftete Knopf „Besichtigung starten“ (Zinnober, ragt über die Leiste). Während eines Rundgangs: „Rundgang fortsetzen 3/12“.
+struct LupeTabBar: View {
+    @Binding var selection: String
+    let running: Inspection?
+    let onStart: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            VStack(spacing: 0) {
+                LupeRule(thick: true)
+                HStack(alignment: .top, spacing: 0) {
+                    item("garage", T("tab.garage"), .garage)
+                    item("reports", T("tab.reports"), .reports)
+                    Color.clear.frame(maxWidth: .infinity).frame(height: 1)
+                    item("lists", T("tab.lists"), .checklist)
+                    item("profile", T("tab.profile"), .profile)
+                }
+                .padding(.horizontal, 4)
+            }
+            .background(Lupe.bg.ignoresSafeArea(edges: .bottom))
+            startButton
+                .offset(y: -18)
+        }
+        .padding(.top, 18)
+    }
+
+    private var startTitle: String {
+        if let running { return T("tab.continue", running.doneCount) }
+        return typeSize.isAccessibilitySize ? T("tab.start.short") : T("tab.start")
+    }
+
+    private var startButton: some View {
+        Button {
+            Haptics.tap()
+            onStart()
+        } label: {
+            HStack(spacing: 6) {
+                Glyph(kind: .walk, size: 18)
+                Text(startTitle)
+                    .font(Lupe.font(.bodyStrong))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.leading)
+            }
+            .foregroundStyle(Lupe.onAc)
+            .padding(.horizontal, 10)
+            .frame(width: 116, height: 60)
+            .background(Lupe.ac, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous).strokeBorder(Lupe.fg, lineWidth: Lupe.border))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(running == nil ? T("tab.start") : T("tab.continue", running?.doneCount ?? 0))
+    }
+
+    private func item(_ id: String, _ title: String, _ glyph: GlyphKind) -> some View {
+        let isSelected = selection == id
+        return Button {
+            if selection != id { Haptics.tick() }
+            selection = id
+        } label: {
+            VStack(spacing: 4) {
+                Rectangle().fill(isSelected ? Lupe.ac : Color.clear).frame(height: 3)
+                Glyph(kind: glyph, size: 22)
+                if !typeSize.isAccessibilitySize {
+                    Text(title)
+                        .font(Lupe.font(.tab))
+                        .fontWeight(isSelected ? .bold : .regular)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+            .foregroundStyle(isSelected ? Lupe.fg : Lupe.mute)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}

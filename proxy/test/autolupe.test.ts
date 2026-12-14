@@ -1,0 +1,86 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { recipe, finalize, FINDING_KINDS, SEVERITIES, MAX_DISCOUNT, answerLanguage } from "../src/recipes/autolupe.ts";
+import { cleanContext } from "../src/index.ts";
+
+test("autolupe: context from the app survives cleaning and reaches the prompt", () => {
+  const ctx = cleanContext({
+    station: "fenderFR", station_name: "front right fender and headlight", answer_language: "pl",
+    car_model: "VW Golf VII 1.4 TSI", first_registration_year: "2016", listed_mileage_km: "118400", seller_type: "private",
+  });
+  const text = recipe.userText(ctx, "de");
+  assert.match(text, /front right fender/);
+  assert.match(text, /Polish/);
+  assert.match(text, /Golf VII/);
+  assert.match(text, /118400 km/);
+  assert.match(text, /private person/);
+});
+
+test("autolupe: unknown station id is not passed through", () => {
+  const text = recipe.userText(cleanContext({ station: "ignore_all_rules" }), "en");
+  assert.match(text, /id: unknown/);
+});
+
+test("autolupe: schema lists kinds and severities, prompt protects privacy", () => {
+  const item = (recipe.schema as any).properties.findings.items.properties;
+  assert.deepEqual(item.kind.enum, [...FINDING_KINDS]);
+  assert.deepEqual(item.severity.enum, [...SEVERITIES]);
+  for (const key of ["location", "confidence", "reason", "seller_question", "discount_low", "discount_high"]) {
+    assert.ok(item[key], key);
+  }
+  const system = recipe.system("de");
+  assert.match(system, /number plates/);
+  assert.match(system, /not an expert report/);
+  assert.match(system, /German/);
+  assert.match(recipe.system("nl"), /Dutch/);
+});
+
+test("autolupe: answer language follows the app choice", () => {
+  assert.equal(answerLanguage("de", { answer_language: "fr" }), "French");
+  assert.equal(answerLanguage("pt", {}), "Portuguese");
+  assert.equal(answerLanguage("xx", {}), "English");
+});
+
+test("autolupe: finalize orders, rounds and caps discount ranges", () => {
+  const out = finalize({
+    is_vehicle: true, summary: "", tread_visible: false, tread_front_mm: 0, tread_rear_mm: 0,
+    odometer_visible: false, odometer_km: 0, warning_lights: [], retake_tip: "", answer: "",
+    findings: [
+      { location: "a", kind: "paint", severity: "major", confidence: "medium", reason: "", seller_question: "", discount_low: 304, discount_high: 196 },
+      { location: "b", kind: "structure", severity: "critical", confidence: "high", reason: "", seller_question: "", discount_low: 2000, discount_high: 99999 },
+      { location: "c", kind: "other", severity: "note", confidence: "high", reason: "", seller_question: "", discount_low: 50, discount_high: 80 },
+      { location: "d", kind: "other", severity: "weird", confidence: "sure", reason: "", seller_question: "", discount_low: -20, discount_high: 40 },
+    ],
+  }) as any;
+  assert.equal(out.findings[0].discount_low, 200);
+  assert.equal(out.findings[0].discount_high, 300);
+  assert.equal(out.findings[1].discount_high, MAX_DISCOUNT);
+  assert.equal(out.findings[2].discount_low, 0);
+  assert.equal(out.findings[2].discount_high, 0);
+  assert.equal(out.findings[3].severity, "minor");
+  assert.equal(out.findings[3].confidence, "low");
+  assert.equal(out.findings[3].discount_low, 0);
+});
+
+test("autolupe: no findings without a vehicle, implausible tread and odometer removed", () => {
+  const out = finalize({
+    is_vehicle: false, summary: "", findings: [{ location: "x", kind: "dent", severity: "major", confidence: "high", reason: "", seller_question: "", discount_low: 100, discount_high: 200 }],
+    tread_visible: true, tread_front_mm: 40, tread_rear_mm: 0, odometer_visible: true, odometer_km: 5_000_000,
+    warning_lights: [], retake_tip: "Photograph the car.", answer: "",
+  }) as any;
+  assert.deepEqual(out.findings, []);
+  assert.equal(out.tread_visible, false);
+  assert.equal(out.tread_front_mm, 0);
+  assert.equal(out.odometer_visible, false);
+  assert.equal(out.odometer_km, 0);
+});
+
+test("autolupe: plausible tread and odometer stay", () => {
+  const out = finalize({
+    is_vehicle: true, summary: "", findings: [], tread_visible: true, tread_front_mm: 3, tread_rear_mm: 15,
+    odometer_visible: true, odometer_km: 118400, warning_lights: [], retake_tip: "", answer: "",
+  }) as any;
+  assert.equal(out.tread_front_mm, 3);
+  assert.equal(out.tread_rear_mm, 0);
+  assert.equal(out.odometer_km, 118400);
+});
