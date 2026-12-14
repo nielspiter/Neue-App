@@ -18,7 +18,13 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
 - Name: Fangbuch fällt durch (19:50). Claude: Catchmark / Piscato / Mesura (`marke/NAME.md`), Symbole `marke/logo/` (c1 Empfehlung; c3 Widerhaken falsch herum).
 - NEU (auftraege 19:50 „Vollgas“ + SOLL 23:40): Videos Variante C (45+15+15) in docs/leitbild/videos/Fangbuch/ (cznay1) lesen, Bildschirm-Katalog,
   danach Nachbesserung Funktionen/Bedienwege/Design/Name/Logo mit Astra; Freigabe-Sperre bis Variante C + Katalog + Astra-Abstimmung.
-- Nächste Bau-Aufgabe ohne Astra: Befund 2c beheben (Artnamen über `FishSpecies(rawValue: speciesID)?.title`, Mehrzahl in 8 Sprachen), ein Prüflauf.
+- Teil 3 (14.12. ~21:45 Wien): Befund 2c gebaut (7492cbbe): `Catch.speciesName` (bekannte Art immer über die Kennung in der App-Sprache,
+  sonst gespeicherter Text), Gruppen/Rekorde/Köder/Gewässer/Detail nutzen ihn; Einzahl/Mehrzahl über `Resources/<sprache>.lproj/Localizable.stringsdict`
+  (8 Sprachen, Polnisch mit few/many; Grundtexte bleiben in .strings), Test `testPluralsAndSpeciesLanguage`. Prüflauf 49385033035 (Ergebnis siehe VERLAUF).
+  Offen dazu: KI-Antwort (Merkmale, Messhinweis) kommt in der iPhone-Sprache des Kerns, `DemoCatch.json` nur deutsch – Kern nicht änderbar, bleibt Hinweis.
+- Videos: 21 ausgewertet; Nr. 2/3 (Fishangler/FishVerify) und Aufstockung auf 45 sucht der Video-Chat selbst (docs/leitbild/videos/UEBERGABE.md Z. 33/85).
+  BILDSCHIRME.md für Fangbuch entsteht dort bei 45 Videos; bis dahin keine Nachbesserungsrunde.
+- Astra 14.12. 20:25 UTC: Lauf 49381566512 läuft, 49384061533 wartet → keinen weiteren starten.
 - Zwei Wecker zeigten auf Teil 2 (trig_016HAURp5UuJibz51EWR84VB, trig_01TW9iX6ysQE4ouGd4iQcXJb) – beide abgeschaltet; neuer Wecker „Wecker › Fangbuch (Teil 3)“.
 
 ## Erledigt
