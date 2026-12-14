@@ -20,7 +20,7 @@
  "stand": "Erste Fassung in 8 Sprachen mit Sprachauswahl; Bibeltext in 6 Sprachen; zwei Prüfläufe grün. Testversion wartet nur auf den App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
- "naechstes": "Bibeltext für Niederländisch und Polnisch suchen; App-Store-Texte in 8 Sprachen vorbereiten; Testversion, sobald der App-Eintrag steht.",
+ "naechstes": "Neue Entwurfs-Frage (5 Grundstile, 5 Varianten je Bildschirm) fertigstellen, dann Empfehlung in die App bauen.",
  "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung unter Fragen).",
  "meilensteine": [
   {
@@ -464,6 +464,36 @@
    "ergebnis": "",
    "link": "",
    "stunden": 16
+  },
+  {
+   "nr": 33,
+   "phase": "Entwürfe",
+   "titel": "Entwurfs-Frage neu: 5 eigene Grundstile (Stilregister, Gegenprobe) und je Bildschirm 5 Varianten inkl. „So macht es YouVersion“ (SOLL 14:40–16:30)",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 34,
+   "phase": "Bau",
+   "titel": "Empfohlenen Grundstil als eigenes Theme in die App bauen, Empfehlungs-Varianten umsetzen, Prüflauf",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 35,
+   "phase": "Bau",
+   "titel": "Bibeltext Niederländisch (Leidse Vertaling 1917) und Polnisch (gemeinfrei, mit Beleg)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
   }
  ],
  "ergebnisse": [
@@ -573,6 +603,6 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-14 15:30",
+ "aktualisiert": "2026-12-14 15:50",
  "von": "1 App-Programmierung › Bibel & Glaube (Konto 1)"
 }
