@@ -63,7 +63,7 @@
 "scan.title" = "Captura";
 "scan.button" = "Fotografiar captura";
 "scan.tip.1" = "Pon el pez plano de lado, debe verse entero.";
-"scan.tip.2" = "Para la longitud hace falta una regla o un ictiómetro al lado. Sin referencia, Fangbuch no adivina la longitud.";
+"scan.tip.2" = "Para la longitud hace falta una regla o un ictiómetro al lado. Sin referencia, Finmetra no adivina la longitud.";
 "scan.tip.3" = "Sé rápido: mantén el pez fuera del agua el menor tiempo posible.";
 "scan.tip.privacy" = "Privacidad: la foto se envía con tu región y los peces objetivo para la comprobación, no la guardamos ni se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. El cuaderno y los puntos de pesca se quedan en tu iPhone.";
 "scan.step.1" = "Identificando la especie …";
@@ -157,7 +157,7 @@
 "export.title" = "Lista de capturas %@";
 "export.empty" = "Aún no hay capturas este año.";
 "export.line" = "%@: %d capturados, %d conservados (%@)";
-"export.footer" = "Creado con Fangbuch. Algunas longitudes son estimaciones.";
+"export.footer" = "Creado con Finmetra. Algunas longitudes son estimaciones.";
 "records.empty.title" = "Aún no hay récords";
 "records.empty.body" = "Cada captura construye tu lista de mejores marcas por especie y tus estadísticas de cebos.";
 "records.species" = "Récords personales";
@@ -376,16 +376,16 @@
 "tab.catch" = "Captura";
 "waters.empty.title" = "Aún no hay aguas";
 "waters.empty.body" = "Introduce el nombre del agua al registrar una captura. Aquí verás entonces tus capturas, especies y el mejor cebo de cada agua.";
-"waters.footer" = "Solo los nombres que has introducido. Fangbuch nunca pide tu ubicación.";
+"waters.footer" = "Solo los nombres que has introducido. Finmetra nunca pide tu ubicación.";
 "waters.today" = "hoy";
 "waters.row.detail" = "%lld capturas · %lld especies";
 "waters.row.bait" = "Mejor cebo: %@";
 "bite.empty.title" = "Aún no hay capturas";
-"bite.empty.body" = "Fangbuch calcula las horas de picada solo a partir de tus propias capturas. Tras unas cuantas capturas verás aquí cuándo pican para ti.";
+"bite.empty.body" = "Finmetra calcula las horas de picada solo a partir de tus propias capturas. Tras unas cuantas capturas verás aquí cuándo pican para ti.";
 "me.section.book" = "Tu cuaderno";
 "me.log" = "Cuaderno";
 "me.records" = "Récords y estadísticas";
-"me.book.footer" = "Fangbuch guarda capturas, fotos y récords solo en este iPhone.";
+"me.book.footer" = "Finmetra guarda capturas, fotos y récords solo en este iPhone.";
 
 /* Home "Today" after design Start-A1 */
 "water.at" = "En el agua: %@";

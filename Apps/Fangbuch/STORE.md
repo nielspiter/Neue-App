@@ -1,5 +1,7 @@
 # Fangbuch: Store-Paket (Entwurf, Stand 14.12.2026)
 
+> **Name ab 14.12.2026: Finmetra** (Name Runde 2, blind: Astra Platz 1 mit 27/30, Claude Platz 2 mit 24/30, zusammen vorn; `marke/NAME.md`). „Fangbuch“ bleibt im Deutschen das Wort für das Tagebuch in der App. Markenprüfung offen (koordination/HUERDEN.md).
+
 Inhalt: Regeln, Store-Text in acht Sprachen (Deutsch, English UK, Français, Español, Italiano, Português PT, Nederlands, Polski),
 Abo-Angaben mit Preisvorschlag, Store-Bilder, Hinweise für die Apple-Prüfung, offene Punkte. Nichts hiervon ist eingereicht.
 Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
@@ -38,7 +40,7 @@ Den Store-Namen legt der Inhaber in App Store Connect fest. Zeichenzahlen in Kla
 
 ## Deutsch
 
-**Name, Vorschlag (26):** Fangbuch: Fische bestimmen
+**Name, Vorschlag (26):** Finmetra: Fische bestimmen
 
 **Untertitel (25):** Fangtagebuch mit Schonmaß
 
@@ -46,10 +48,10 @@ Den Store-Namen legt der Inhaber in App Store Connect fest. Zeichenzahlen in Kla
 
 **Beschreibung (3519 Zeichen):**
 
-Fangbuch ist dein privates Fangtagebuch. Du fotografierst deinen Fang, Fangbuch schätzt Art und Länge und zeigt dir auf einem digitalen Messbrett, wie die Länge zum Schonmaß deines Bundeslands steht. Dann trägst du den Fang mit Gewässer und Köder ein.
+Finmetra ist dein privates Fangtagebuch. Du fotografierst deinen Fang, Finmetra schätzt Art und Länge und zeigt dir auf einem digitalen Messbrett, wie die Länge zum Schonmaß deines Bundeslands steht. Dann trägst du den Fang mit Gewässer und Köder ein.
 
 SO GEHT'S
-• Foto machen: Fisch flach und seitlich hinlegen, am besten mit Maßband daneben. Ohne Bezug im Bild schätzt Fangbuch keine Länge.
+• Foto machen: Fisch flach und seitlich hinlegen, am besten mit Maßband daneben. Ohne Bezug im Bild schätzt Finmetra keine Länge.
 • Ergebnis ansehen: Art, Länge und Gewicht sind Schätzungen aus dem Foto. Ähnliche Arten nennt die App mit dem Merkmal, an dem du sie unterscheidest. Stimmt die Art nicht, wählst du die richtige.
 • Nachmessen: Trag die selbst gemessene Länge ein, die Einordnung rechnet sofort neu. Grün gibt es erst mit bestätigter Art und gemessener Länge.
 • Eintragen: Gewässer, Köder, entnommen oder zurückgesetzt.
@@ -85,13 +87,13 @@ PREMIUM
 
 **Stichwörter (99):** angeln,angler,hecht,zander,barsch,karpfen,forelle,schonzeit,köder,messbrett,fangmeldung,aal,schleie
 
-Nicht in den Stichwörtern, weil schon in Name oder Untertitel: Fangbuch, Fische, bestimmen, Fangtagebuch, Schonmaß.
+Nicht in den Stichwörtern, weil schon in Name oder Untertitel: Fische, bestimmen, Fangtagebuch, Schonmaß.
 
 **Neu in dieser Version (181):** Erste Version: Fang fotografieren, Art und Länge als Schätzung, Messbrett mit Schonmaß für fünf geprüfte Bundesländer, privates Fangbuch mit Rekorden, Köder-Statistik und Fangliste.
 
 ## English (UK)
 
-**Name, proposal (29):** Fangbuch: Fish ID & Catch Log
+**Name, proposal (29):** Finmetra: Fish ID & Catch Log
 
 **Subtitle (29):** Species and size from a photo
 
@@ -99,10 +101,10 @@ Nicht in den Stichwörtern, weil schon in Name oder Untertitel: Fangbuch, Fische
 
 **Description (3181):**
 
-Fangbuch is your private fishing diary. Photograph your catch and Fangbuch estimates species and length, shows them on a digital measuring board and saves the catch with water and bait in your own logbook.
+Finmetra is your private fishing diary. Photograph your catch and Finmetra estimates species and length, shows them on a digital measuring board and saves the catch with water and bait in your own logbook.
 
 HOW IT WORKS
-• Take a photo: lay the fish flat and side-on, ideally next to a tape measure. Without a reference in the picture, Fangbuch won't guess a length.
+• Take a photo: lay the fish flat and side-on, ideally next to a tape measure. Without a reference in the picture, Finmetra won't guess a length.
 • Check the result: species, length and weight are estimates from the photo. Look-alike species come with the feature that tells them apart. Wrong species? Pick the right one.
 • Measure it yourself: enter the length you measured and the result updates straight away. Please always measure before you decide.
 • Log it: water, bait, kept or released.
@@ -133,13 +135,13 @@ PREMIUM
 
 **Keywords (97):** fishing,angler,angling,pike,perch,carp,trout,zander,bait,lure,diary,journal,measure,coarse,record
 
-Not in the keywords because already in name or subtitle: Fangbuch, fish, ID, catch, log, species, size, photo.
+Not in the keywords because already in name or subtitle: Finmetra, fish, ID, catch, log, species, size, photo.
 
 **What's new (181):** First release: photograph your catch, get species and length as an estimate, a measuring board, rule checks for five German states and a private logbook with records and bait stats.
 
 ## Français
 
-**Nom, proposition (26):** Fangbuch : carnet de pêche
+**Nom, proposition (26):** Finmetra : carnet de pêche
 
 **Sous-titre (26):** Identifier, mesurer, noter
 
@@ -147,10 +149,10 @@ Not in the keywords because already in name or subtitle: Fangbuch, fish, ID, cat
 
 **Description (3466):**
 
-Fangbuch est ton carnet de pêche privé. Tu photographies ta prise, l'app estime l'espèce et la longueur, les affiche sur une réglette numérique et range la prise dans ton carnet, avec le plan d'eau et l'appât.
+Finmetra est ton carnet de pêche privé. Tu photographies ta prise, l'app estime l'espèce et la longueur, les affiche sur une réglette numérique et range la prise dans ton carnet, avec le plan d'eau et l'appât.
 
 COMMENT ÇA MARCHE
-• Prends une photo : poisson à plat, de profil, idéalement à côté d'un mètre ruban. Sans repère dans l'image, Fangbuch n'estime pas de longueur.
+• Prends une photo : poisson à plat, de profil, idéalement à côté d'un mètre ruban. Sans repère dans l'image, Finmetra n'estime pas de longueur.
 • Regarde le résultat : espèce, longueur et poids sont des estimations. Les espèces qui se ressemblent sont signalées avec le détail qui les distingue. Espèce fausse ? Choisis la bonne.
 • Mesure toi-même : saisis la longueur mesurée, le résultat se met à jour aussitôt. Mesure toujours avant de décider.
 • Note-la : plan d'eau, appât, gardée ou relâchée.
@@ -181,13 +183,13 @@ PREMIUM
 
 **Mots-clés (97):** pêcheur,poisson,brochet,sandre,perche,carpe,truite,leurre,appât,espèce,taille,prise,record,maille
 
-Pas dans les mots-clés car déjà dans le nom ou le sous-titre : Fangbuch, carnet, pêche, identifier, mesurer, noter.
+Pas dans les mots-clés car déjà dans le nom ou le sous-titre : Finmetra, carnet, pêche, identifier, mesurer, noter.
 
 **Nouveautés (175):** Première version : photo de la prise, espèce et longueur estimées, réglette numérique, règles pour cinq Länder allemands et carnet privé avec records et statistiques d'appâts.
 
 ## Español
 
-**Nombre, propuesta (25):** Fangbuch: diario de pesca
+**Nombre, propuesta (25):** Finmetra: diario de pesca
 
 **Subtítulo (30):** Identifica y mide tus capturas
 
@@ -195,10 +197,10 @@ Pas dans les mots-clés car déjà dans le nom ou le sous-titre : Fangbuch, carn
 
 **Descripción (3253):**
 
-Fangbuch es tu diario de pesca privado. Fotografías la captura, la app estima especie y longitud, te las muestra sobre una regla digital y guarda la captura con el lugar de pesca y el cebo.
+Finmetra es tu diario de pesca privado. Fotografías la captura, la app estima especie y longitud, te las muestra sobre una regla digital y guarda la captura con el lugar de pesca y el cebo.
 
 ASÍ FUNCIONA
-• Haz la foto: el pez tumbado y de lado, mejor junto a una cinta métrica. Sin referencia en la imagen, Fangbuch no estima la longitud.
+• Haz la foto: el pez tumbado y de lado, mejor junto a una cinta métrica. Sin referencia en la imagen, Finmetra no estima la longitud.
 • Mira el resultado: especie, longitud y peso son estimaciones a partir de la foto. Las especies parecidas aparecen con el rasgo que las distingue. ¿No es esa especie? Elige la correcta.
 • Mide tú: introduce la longitud medida y el resultado se actualiza al momento. Mide siempre antes de decidir.
 • Anótala: lugar de pesca, cebo, sacrificada o devuelta al agua.
@@ -229,13 +231,13 @@ PREMIUM
 
 **Palabras clave (93):** pescador,pez,peces,lucio,lucioperca,perca,carpa,trucha,cebo,señuelo,especie,talla,récord,veda
 
-No están en las palabras clave porque ya figuran en nombre o subtítulo: Fangbuch, diario, pesca, identifica, mide, capturas.
+No están en las palabras clave porque ya figuran en nombre o subtítulo: Finmetra, diario, pesca, identifica, mide, capturas.
 
 **Novedades (169):** Primera versión: foto de la captura, especie y longitud estimadas, regla digital, normas para cinco estados alemanes y diario privado con récords y estadística de cebos.
 
 ## Italiano
 
-**Nome, proposta (25):** Fangbuch: diario di pesca
+**Nome, proposta (25):** Finmetra: diario di pesca
 
 **Sottotitolo (29):** Riconosci e misura le catture
 
@@ -243,10 +245,10 @@ No están en las palabras clave porque ya figuran en nombre o subtítulo: Fangbu
 
 **Descrizione (3251):**
 
-Fangbuch è il tuo diario di pesca privato. Fotografi la cattura, l'app stima specie e lunghezza, te le mostra su un metro digitale e salva la cattura con spot ed esca.
+Finmetra è il tuo diario di pesca privato. Fotografi la cattura, l'app stima specie e lunghezza, te le mostra su un metro digitale e salva la cattura con spot ed esca.
 
 COME FUNZIONA
-• Scatta la foto: pesce disteso e di lato, meglio accanto a un metro. Senza un riferimento nell'immagine Fangbuch non stima la lunghezza.
+• Scatta la foto: pesce disteso e di lato, meglio accanto a un metro. Senza un riferimento nell'immagine Finmetra non stima la lunghezza.
 • Guarda il risultato: specie, lunghezza e peso sono stime dalla foto. Le specie simili compaiono con il dettaglio che le distingue. Specie sbagliata? Scegli quella giusta.
 • Misura tu: inserisci la lunghezza misurata e il risultato si aggiorna subito. Misura sempre prima di decidere.
 • Registra: spot, esca, trattenuto o rilasciato.
@@ -277,13 +279,13 @@ PREMIUM
 
 **Parole chiave (100):** pescatore,pesce,luccio,lucioperca,persico,carpa,trota,esca,artificiale,specie,taglia,record,spinning
 
-Non nelle parole chiave perché già nel nome o nel sottotitolo: Fangbuch, diario, pesca, riconosci, misura, catture.
+Non nelle parole chiave perché già nel nome o nel sottotitolo: Finmetra, diario, pesca, riconosci, misura, catture.
 
 **Novità (168):** Prima versione: foto della cattura, specie e lunghezza stimate, metro digitale, regole per cinque Länder tedeschi e diario privato con record e statistiche delle esche.
 
 ## Português (Portugal)
 
-**Nome, proposta (25):** Fangbuch: diário de pesca
+**Nome, proposta (25):** Finmetra: diário de pesca
 
 **Subtítulo (29):** Identifica e mede as capturas
 
@@ -291,10 +293,10 @@ Non nelle parole chiave perché già nel nome o nel sottotitolo: Fangbuch, diari
 
 **Descrição (3276):**
 
-O Fangbuch é o teu diário de pesca privado. Fotografas a captura, a app estima a espécie e o comprimento, mostra-os numa régua digital e guarda a captura com o local de pesca e o isco.
+O Finmetra é o teu diário de pesca privado. Fotografas a captura, a app estima a espécie e o comprimento, mostra-os numa régua digital e guarda a captura com o local de pesca e o isco.
 
 COMO FUNCIONA
-• Tira a foto: peixe deitado e de lado, de preferência ao lado de uma fita métrica. Sem referência na imagem, o Fangbuch não estima o comprimento.
+• Tira a foto: peixe deitado e de lado, de preferência ao lado de uma fita métrica. Sem referência na imagem, o Finmetra não estima o comprimento.
 • Vê o resultado: espécie, comprimento e peso são estimativas a partir da foto. As espécies parecidas aparecem com o pormenor que as distingue. Espécie errada? Escolhe a certa.
 • Mede tu: introduz o comprimento medido e o resultado atualiza logo. Mede sempre antes de decidir.
 • Regista: local, isco, levado ou devolvido à água.
@@ -325,13 +327,13 @@ PREMIUM
 
 **Palavras-chave (93):** pescador,peixe,lúcio,lucioperca,perca,carpa,truta,isco,amostra,espécie,tamanho,recorde,defeso
 
-Não estão nas palavras-chave por já constarem do nome ou do subtítulo: Fangbuch, diário, pesca, identifica, mede, capturas.
+Não estão nas palavras-chave por já constarem do nome ou do subtítulo: Finmetra, diário, pesca, identifica, mede, capturas.
 
 **Novidades (169):** Primeira versão: foto da captura, espécie e comprimento estimados, régua digital, regras para cinco estados alemães e diário privado com recordes e estatística de iscos.
 
 ## Nederlands
 
-**Naam, voorstel (20):** Fangbuch: vislogboek
+**Naam, voorstel (20):** Finmetra: vislogboek
 
 **Ondertitel (30):** Vissoort en lengte uit je foto
 
@@ -339,10 +341,10 @@ Não estão nas palavras-chave por já constarem do nome ou do subtítulo: Fangb
 
 **Beschrijving (3193):**
 
-Fangbuch is je privé visdagboek. Je fotografeert je vangst, de app schat soort en lengte, toont ze op een digitale meetlat en zet de vangst met water en aas in je eigen logboek.
+Finmetra is je privé visdagboek. Je fotografeert je vangst, de app schat soort en lengte, toont ze op een digitale meetlat en zet de vangst met water en aas in je eigen logboek.
 
 ZO WERKT HET
-• Maak een foto: vis plat en van opzij, het liefst naast een meetlint. Zonder referentie in beeld schat Fangbuch geen lengte.
+• Maak een foto: vis plat en van opzij, het liefst naast een meetlint. Zonder referentie in beeld schat Finmetra geen lengte.
 • Bekijk het resultaat: soort, lengte en gewicht zijn schattingen op basis van de foto. Soorten die op elkaar lijken krijg je met het kenmerk waaraan je ze herkent. Klopt de soort niet? Kies de juiste.
 • Meet zelf: vul de gemeten lengte in en het resultaat past zich meteen aan. Meet altijd na voordat je beslist.
 • Noteer: water, aas, meegenomen of teruggezet.
@@ -373,13 +375,13 @@ PREMIUM
 
 **Trefwoorden (94):** vissen,hengelen,visser,snoek,snoekbaars,baars,karper,forel,aas,kunstaas,vangst,meetlat,dagboek
 
-Niet in de trefwoorden omdat ze al in naam of ondertitel staan: Fangbuch, vislogboek, vissoort, lengte, foto.
+Niet in de trefwoorden omdat ze al in naam of ondertitel staan: Finmetra, vislogboek, vissoort, lengte, foto.
 
 **Nieuw in deze versie (169):** Eerste versie: foto van je vangst, soort en lengte als schatting, digitale meetlat, regels voor vijf Duitse deelstaten en een privé logboek met records en aasstatistiek.
 
 ## Polski
 
-**Nazwa, propozycja (27):** Fangbuch: dziennik wędkarza
+**Nazwa, propozycja (27):** Finmetra: dziennik wędkarza
 
 **Podtytuł (28):** Gatunek i długość ze zdjęcia
 
@@ -387,10 +389,10 @@ Niet in de trefwoorden omdat ze al in naam of ondertitel staan: Fangbuch, vislog
 
 **Opis (3253):**
 
-Fangbuch to twój prywatny dziennik połowów. Robisz zdjęcie ryby, aplikacja szacuje gatunek i długość, pokazuje je na cyfrowej miarce i zapisuje połów razem z łowiskiem i przynętą.
+Finmetra to twój prywatny dziennik połowów. Robisz zdjęcie ryby, aplikacja szacuje gatunek i długość, pokazuje je na cyfrowej miarce i zapisuje połów razem z łowiskiem i przynętą.
 
 JAK TO DZIAŁA
-• Zrób zdjęcie: ryba płasko, bokiem, najlepiej obok taśmy mierniczej. Bez punktu odniesienia na zdjęciu Fangbuch nie szacuje długości.
+• Zrób zdjęcie: ryba płasko, bokiem, najlepiej obok taśmy mierniczej. Bez punktu odniesienia na zdjęciu Finmetra nie szacuje długości.
 • Sprawdź wynik: gatunek, długość i waga to szacunki ze zdjęcia. Podobne gatunki widzisz z cechą, po której je odróżnisz. Zły gatunek? Wybierz właściwy.
 • Zmierz sam: wpisz zmierzoną długość, a wynik od razu się przeliczy. Zawsze zmierz, zanim zdecydujesz.
 • Zapisz: łowisko, przynęta, zabrana czy wypuszczona.
@@ -421,7 +423,7 @@ PREMIUM
 
 **Słowa kluczowe (92):** wędkarstwo,ryby,szczupak,sandacz,okoń,karp,pstrąg,przynęta,połów,wymiar,rekord,miarka,wobler
 
-Nie ma ich w słowach kluczowych, bo są już w nazwie lub podtytule: Fangbuch, dziennik, wędkarza, gatunek, długość, zdjęcie.
+Nie ma ich w słowach kluczowych, bo są już w nazwie lub podtytule: Finmetra, dziennik, wędkarza, gatunek, długość, zdjęcie.
 
 **Nowości (186):** Pierwsza wersja: zdjęcie połowu, gatunek i długość jako szacunek, cyfrowa miarka, przepisy dla pięciu niemieckich krajów związkowych i prywatny dziennik z rekordami i statystyką przynęt.
 

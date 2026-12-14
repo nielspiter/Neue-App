@@ -63,7 +63,7 @@
 "scan.title" = "Cattura";
 "scan.button" = "Fotografa la cattura";
 "scan.tip.1" = "Appoggia il pesce in piano su un fianco, deve essere visibile per intero.";
-"scan.tip.2" = "Per la lunghezza serve un righello o un ittiometro accanto al pesce. Senza riferimento Fangbuch non tira a indovinare la lunghezza.";
+"scan.tip.2" = "Per la lunghezza serve un righello o un ittiometro accanto al pesce. Senza riferimento Finmetra non tira a indovinare la lunghezza.";
 "scan.tip.3" = "Fai in fretta: tieni il pesce fuori dall'acqua il meno possibile.";
 "scan.tip.privacy" = "Privacy: la foto viene inviata con la tua regione e i pesci target per il controllo, non la conserviamo e non viene usata per l'addestramento; il servizio di IA può conservare brevemente le richieste. Diario e postazioni di pesca restano sul tuo iPhone.";
 "scan.step.1" = "Riconoscimento della specie …";
@@ -157,7 +157,7 @@
 "export.title" = "Elenco catture %@";
 "export.empty" = "Ancora nessuna cattura quest'anno.";
 "export.line" = "%@: %d catturati, %d tenuti (%@)";
-"export.footer" = "Creato con Fangbuch. Alcune lunghezze sono stime.";
+"export.footer" = "Creato con Finmetra. Alcune lunghezze sono stime.";
 "records.empty.title" = "Ancora nessun record";
 "records.empty.body" = "Ogni cattura costruisce la tua classifica per specie e le statistiche delle esche.";
 "records.species" = "Record personali";
@@ -376,16 +376,16 @@
 "tab.catch" = "Cattura";
 "waters.empty.title" = "Ancora nessuna acqua";
 "waters.empty.body" = "Inserisci il nome dell'acqua quando registri una cattura. Qui vedrai poi le tue catture, le specie e l'esca migliore per ogni acqua.";
-"waters.footer" = "Solo i nomi che hai inserito. Fangbuch non chiede mai la tua posizione.";
+"waters.footer" = "Solo i nomi che hai inserito. Finmetra non chiede mai la tua posizione.";
 "waters.today" = "oggi";
 "waters.row.detail" = "%lld catture · %lld specie";
 "waters.row.bait" = "Esca migliore: %@";
 "bite.empty.title" = "Ancora nessuna cattura";
-"bite.empty.body" = "Fangbuch calcola gli orari di abboccata solo dalle tue catture. Dopo qualche cattura vedrai qui quando abboccano per te.";
+"bite.empty.body" = "Finmetra calcola gli orari di abboccata solo dalle tue catture. Dopo qualche cattura vedrai qui quando abboccano per te.";
 "me.section.book" = "Il tuo diario";
 "me.log" = "Diario";
 "me.records" = "Record e statistiche";
-"me.book.footer" = "Fangbuch salva catture, foto e record solo su questo iPhone.";
+"me.book.footer" = "Finmetra salva catture, foto e record solo su questo iPhone.";
 
 /* Home "Today" after design Start-A1 */
 "water.at" = "Sull'acqua: %@";

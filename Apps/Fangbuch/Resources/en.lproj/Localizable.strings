@@ -63,7 +63,7 @@
 "scan.title" = "Catch";
 "scan.button" = "Photograph catch";
 "scan.tip.1" = "Lay the fish flat on its side, the whole fish must be visible.";
-"scan.tip.2" = "A ruler or measuring board next to it is needed for the length. Without a reference Fangbuch does not guess a length.";
+"scan.tip.2" = "A ruler or measuring board next to it is needed for the length. Without a reference Finmetra does not guess a length.";
 "scan.tip.3" = "Be quick: keep the fish out of the water as briefly as possible.";
 "scan.tip.privacy" = "Privacy: the photo is sent with your region and target fish for the check, not stored by us and not used for training; the AI service may keep requests briefly. Logbook and fishing spots stay on your iPhone.";
 "scan.step.1" = "Identifying species …";
@@ -157,7 +157,7 @@
 "export.title" = "Catch list %@";
 "export.empty" = "No catches this year yet.";
 "export.line" = "%@: %d caught, %d kept (%@)";
-"export.footer" = "Created with Fangbuch. Some lengths are estimates.";
+"export.footer" = "Created with Finmetra. Some lengths are estimates.";
 "records.empty.title" = "No records yet";
 "records.empty.body" = "Every catch builds your best list per species and your bait stats.";
 "records.species" = "Personal records";
@@ -376,16 +376,16 @@
 "tab.catch" = "Catch";
 "waters.empty.title" = "No waters yet";
 "waters.empty.body" = "Enter the name of the water when you log a catch. You will then see your catches, species and best bait for each water here.";
-"waters.footer" = "Only the names you entered. Fangbuch never asks for your location.";
+"waters.footer" = "Only the names you entered. Finmetra never asks for your location.";
 "waters.today" = "today";
 "waters.row.detail" = "%lld catches · %lld species";
 "waters.row.bait" = "Best bait: %@";
 "bite.empty.title" = "No catches yet";
-"bite.empty.body" = "Fangbuch works out bite times only from your own catches. After a few catches you will see here when they bite for you.";
+"bite.empty.body" = "Finmetra works out bite times only from your own catches. After a few catches you will see here when they bite for you.";
 "me.section.book" = "Your logbook";
 "me.log" = "Logbook";
 "me.records" = "Records and stats";
-"me.book.footer" = "Fangbuch saves catches, photos and records only on this iPhone.";
+"me.book.footer" = "Finmetra saves catches, photos and records only on this iPhone.";
 
 /* Home "Today" after design Start-A1 */
 "water.at" = "At the water: %@";

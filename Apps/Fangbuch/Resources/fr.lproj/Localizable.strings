@@ -63,7 +63,7 @@
 "scan.title" = "Prise";
 "scan.button" = "Photographier la prise";
 "scan.tip.1" = "Pose le poisson à plat sur le côté, il doit être entièrement visible.";
-"scan.tip.2" = "Une règle ou un ichtyomètre à côté est nécessaire pour la longueur. Sans repère, Fangbuch ne devine pas la longueur.";
+"scan.tip.2" = "Une règle ou un ichtyomètre à côté est nécessaire pour la longueur. Sans repère, Finmetra ne devine pas la longueur.";
 "scan.tip.3" = "Fais vite : garde le poisson hors de l'eau le moins longtemps possible.";
 "scan.tip.privacy" = "Confidentialité : la photo est envoyée avec ta région et tes poissons cibles pour la vérification, nous ne la stockons pas et elle ne sert pas à l'entraînement ; le service d'IA peut conserver brièvement les requêtes. Le carnet et les coins de pêche restent sur ton iPhone.";
 "scan.step.1" = "Identification de l'espèce …";
@@ -157,7 +157,7 @@
 "export.title" = "Liste des prises %@";
 "export.empty" = "Pas encore de prises cette année.";
 "export.line" = "%@ : %d prises, %d gardées (%@)";
-"export.footer" = "Créé avec Fangbuch. Certaines longueurs sont des estimations.";
+"export.footer" = "Créé avec Finmetra. Certaines longueurs sont des estimations.";
 "records.empty.title" = "Pas encore de records";
 "records.empty.body" = "Chaque prise construit ton classement par espèce et tes stats d'appâts.";
 "records.species" = "Records personnels";
@@ -376,16 +376,16 @@
 "tab.catch" = "Prise";
 "waters.empty.title" = "Pas encore de plans d'eau";
 "waters.empty.body" = "Saisis le nom du plan d'eau quand tu notes une prise. Tu verras ici tes prises, tes espèces et le meilleur appât pour chaque plan d'eau.";
-"waters.footer" = "Uniquement les noms que tu as saisis. Fangbuch ne demande jamais ta position.";
+"waters.footer" = "Uniquement les noms que tu as saisis. Finmetra ne demande jamais ta position.";
 "waters.today" = "aujourd'hui";
 "waters.row.detail" = "%lld prises · %lld espèces";
 "waters.row.bait" = "Meilleur appât : %@";
 "bite.empty.title" = "Pas encore de prises";
-"bite.empty.body" = "Fangbuch calcule les heures de touche uniquement à partir de tes propres prises. Après quelques prises, tu verras ici quand ça mord pour toi.";
+"bite.empty.body" = "Finmetra calcule les heures de touche uniquement à partir de tes propres prises. Après quelques prises, tu verras ici quand ça mord pour toi.";
 "me.section.book" = "Ton carnet";
 "me.log" = "Carnet";
 "me.records" = "Records et stats";
-"me.book.footer" = "Fangbuch enregistre les prises, les photos et les records uniquement sur cet iPhone.";
+"me.book.footer" = "Finmetra enregistre les prises, les photos et les records uniquement sur cet iPhone.";
 
 /* Home "Today" after design Start-A1 */
 "water.at" = "Au bord de l'eau : %@";

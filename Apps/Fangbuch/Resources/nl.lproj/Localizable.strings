@@ -63,7 +63,7 @@
 "scan.title" = "Vangst";
 "scan.button" = "Vangst fotograferen";
 "scan.tip.1" = "Leg de vis plat op zijn zij, de hele vis moet zichtbaar zijn.";
-"scan.tip.2" = "Voor de lengte is een liniaal of meetplank ernaast nodig. Zonder referentie raadt Fangbuch geen lengte.";
+"scan.tip.2" = "Voor de lengte is een liniaal of meetplank ernaast nodig. Zonder referentie raadt Finmetra geen lengte.";
 "scan.tip.3" = "Wees snel: houd de vis zo kort mogelijk uit het water.";
 "scan.tip.privacy" = "Privacy: de foto wordt met je regio en doelvis voor de controle verstuurd, niet door ons opgeslagen en niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Logboek en visplekken blijven op je iPhone.";
 "scan.step.1" = "Soort herkennen …";
@@ -157,7 +157,7 @@
 "export.title" = "Vangstlijst %@";
 "export.empty" = "Dit jaar nog geen vangsten.";
 "export.line" = "%@: %d gevangen, %d gehouden (%@)";
-"export.footer" = "Gemaakt met Fangbuch. Sommige lengtes zijn schattingen.";
+"export.footer" = "Gemaakt met Finmetra. Sommige lengtes zijn schattingen.";
 "records.empty.title" = "Nog geen records";
 "records.empty.body" = "Elke vangst bouwt je beste lijst per soort en je aasstatistieken op.";
 "records.species" = "Persoonlijke records";
@@ -376,16 +376,16 @@
 "tab.catch" = "Vangst";
 "waters.empty.title" = "Nog geen wateren";
 "waters.empty.body" = "Vul de naam van het water in als je een vangst noteert. Hier zie je dan per water je vangsten, soorten en beste aas.";
-"waters.footer" = "Alleen de namen die je zelf invulde. Fangbuch vraagt nooit om je locatie.";
+"waters.footer" = "Alleen de namen die je zelf invulde. Finmetra vraagt nooit om je locatie.";
 "waters.today" = "vandaag";
 "waters.row.detail" = "%lld vangsten · %lld soorten";
 "waters.row.bait" = "Beste aas: %@";
 "bite.empty.title" = "Nog geen vangsten";
-"bite.empty.body" = "Fangbuch berekent bijttijden alleen uit je eigen vangsten. Na een paar vangsten zie je hier wanneer ze voor jou bijten.";
+"bite.empty.body" = "Finmetra berekent bijttijden alleen uit je eigen vangsten. Na een paar vangsten zie je hier wanneer ze voor jou bijten.";
 "me.section.book" = "Je logboek";
 "me.log" = "Logboek";
 "me.records" = "Records en statistieken";
-"me.book.footer" = "Fangbuch bewaart vangsten, foto's en records alleen op deze iPhone.";
+"me.book.footer" = "Finmetra bewaart vangsten, foto's en records alleen op deze iPhone.";
 
 /* Home "Today" after design Start-A1 */
 "water.at" = "Aan het water: %@";

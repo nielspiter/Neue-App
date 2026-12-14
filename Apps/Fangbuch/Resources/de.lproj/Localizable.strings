@@ -9,7 +9,7 @@
 "tab.log" = "Fangbuch";
 "tab.records" = "Rekorde";
 "q.welcome.title" = "Dein Fangbuch";
-"q.welcome.sub" = "Fang aufs Foto, Rest erledigt Fangbuch.";
+"q.welcome.sub" = "Fang aufs Foto, Rest erledigt Finmetra.";
 "q.welcome.b3" = "Fangbuch, Rekorde und Fangstellen bleiben auf deinem iPhone. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten.";
 "q.state.title" = "Wo angelst du meistens?";
 "q.state.sub" = "Schonmaß und Schonzeit sind je Bundesland verschieden. Geprüft sind bisher Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen.";
@@ -63,7 +63,7 @@
 "scan.title" = "Fang";
 "scan.button" = "Fang fotografieren";
 "scan.tip.1" = "Lege den Fisch flach und seitlich hin, der ganze Fisch muss zu sehen sein.";
-"scan.tip.2" = "Ein Maßband oder Messbrett daneben ist nötig für die Länge. Ohne Bezug schätzt Fangbuch keine Länge.";
+"scan.tip.2" = "Ein Maßband oder Messbrett daneben ist nötig für die Länge. Ohne Bezug schätzt Finmetra keine Länge.";
 "scan.tip.3" = "Schnell sein: Der Fisch soll so kurz wie möglich an der Luft sein.";
 "scan.tip.privacy" = "Datenschutz: Das Foto wird mit Bundesland und Zielfischen zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Fangbuch und Fangstellen bleiben auf deinem iPhone.";
 "scan.step.1" = "Erkenne die Fischart …";
@@ -157,7 +157,7 @@
 "export.title" = "Fangliste %@";
 "export.empty" = "Noch keine Fänge in diesem Jahr.";
 "export.line" = "%@: %d Stück, davon %d entnommen (%@)";
-"export.footer" = "Erstellt mit Fangbuch. Längen ohne Lineal-Symbol sind geschätzt.";
+"export.footer" = "Erstellt mit Finmetra. Längen ohne Lineal-Symbol sind geschätzt.";
 "records.empty.title" = "Noch keine Rekorde";
 "records.empty.body" = "Mit jedem Fang wächst deine Bestenliste je Art und deine Köder-Statistik.";
 "records.species" = "Persönliche Rekorde";
@@ -376,16 +376,16 @@
 "tab.catch" = "Fang";
 "waters.empty.title" = "Noch keine Gewässer";
 "waters.empty.body" = "Trag beim Fang den Namen des Gewässers ein. Hier siehst du dann je Gewässer deine Fänge, Arten und den besten Köder.";
-"waters.footer" = "Nur die Namen, die du eingetragen hast. Fangbuch fragt nie nach deinem Standort.";
+"waters.footer" = "Nur die Namen, die du eingetragen hast. Finmetra fragt nie nach deinem Standort.";
 "waters.today" = "heute";
 "waters.row.detail" = "%lld Fänge · %lld Arten";
 "waters.row.bait" = "Bester Köder: %@";
 "bite.empty.title" = "Noch keine Fänge";
-"bite.empty.body" = "Die Beißzeiten rechnet Fangbuch nur aus deinen eigenen Fängen. Nach ein paar Fängen siehst du hier, wann es bei dir beißt.";
+"bite.empty.body" = "Die Beißzeiten rechnet Finmetra nur aus deinen eigenen Fängen. Nach ein paar Fängen siehst du hier, wann es bei dir beißt.";
 "me.section.book" = "Dein Fangbuch";
 "me.log" = "Fangbuch";
 "me.records" = "Rekorde und Statistik";
-"me.book.footer" = "Fänge, Fotos und Rekorde speichert Fangbuch nur auf diesem iPhone.";
+"me.book.footer" = "Fänge, Fotos und Rekorde speichert Finmetra nur auf diesem iPhone.";
 
 /* Startseite „Heute“ nach Entwurf Start-A1 */
 "water.at" = "Am Wasser: %@";

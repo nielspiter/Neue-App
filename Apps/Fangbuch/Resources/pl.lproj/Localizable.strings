@@ -63,7 +63,7 @@
 "scan.title" = "Połów";
 "scan.button" = "Zrób zdjęcie połowu";
 "scan.tip.1" = "Połóż rybę płasko na boku, cała ryba musi być widoczna.";
-"scan.tip.2" = "Do pomiaru długości potrzebna jest obok miarka lub deska pomiarowa. Bez punktu odniesienia Fangbuch nie zgaduje długości.";
+"scan.tip.2" = "Do pomiaru długości potrzebna jest obok miarka lub deska pomiarowa. Bez punktu odniesienia Finmetra nie zgaduje długości.";
 "scan.tip.3" = "Działaj szybko: trzymaj rybę poza wodą jak najkrócej.";
 "scan.tip.privacy" = "Prywatność: zdjęcie jest wysyłane razem z Twoim regionem i rybą docelową do sprawdzenia, nie jest przez nas zapisywane ani używane do trenowania; usługa AI może krótko przechowywać zapytania. Dziennik i łowiska zostają na Twoim iPhonie.";
 "scan.step.1" = "Rozpoznawanie gatunku …";
@@ -157,7 +157,7 @@
 "export.title" = "Lista połowów %@";
 "export.empty" = "W tym roku jeszcze brak połowów.";
 "export.line" = "%@: złowiono %d, zatrzymano %d (%@)";
-"export.footer" = "Utworzono w Fangbuch. Niektóre długości to szacunki.";
+"export.footer" = "Utworzono w Finmetra. Niektóre długości to szacunki.";
 "records.empty.title" = "Jeszcze brak rekordów";
 "records.empty.body" = "Każdy połów buduje Twoją listę najlepszych wyników według gatunków i statystyki przynęt.";
 "records.species" = "Rekordy osobiste";
@@ -376,16 +376,16 @@
 "tab.catch" = "Połów";
 "waters.empty.title" = "Jeszcze brak łowisk";
 "waters.empty.body" = "Wpisz nazwę łowiska przy zapisywaniu połowu. Zobaczysz tu wtedy swoje połowy, gatunki i najlepszą przynętę dla każdego łowiska.";
-"waters.footer" = "Tylko nazwy, które wpisałeś. Fangbuch nigdy nie pyta o Twoją lokalizację.";
+"waters.footer" = "Tylko nazwy, które wpisałeś. Finmetra nigdy nie pyta o Twoją lokalizację.";
 "waters.today" = "dziś";
 "waters.row.detail" = "Połowy: %lld · gatunki: %lld";
 "waters.row.bait" = "Najlepsza przynęta: %@";
 "bite.empty.title" = "Jeszcze brak połowów";
-"bite.empty.body" = "Fangbuch wylicza pory brań tylko z Twoich własnych połowów. Po kilku połowach zobaczysz tu, kiedy biorą u Ciebie.";
+"bite.empty.body" = "Finmetra wylicza pory brań tylko z Twoich własnych połowów. Po kilku połowach zobaczysz tu, kiedy biorą u Ciebie.";
 "me.section.book" = "Twój dziennik";
 "me.log" = "Dziennik";
 "me.records" = "Rekordy i statystyki";
-"me.book.footer" = "Fangbuch zapisuje połowy, zdjęcia i rekordy tylko na tym iPhonie.";
+"me.book.footer" = "Finmetra zapisuje połowy, zdjęcia i rekordy tylko na tym iPhonie.";
 
 /* Home "Today" after design Start-A1 */
 "water.at" = "Nad wodą: %@";

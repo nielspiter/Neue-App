@@ -37,3 +37,13 @@ Symbole: logo/a1-pescala-fisch.svg (Empfehlung 19/20: Fischsilhouette, Unterkant
 ## Runde 2 (blind, alle 17 Namen + 7 Symbole)
 Unterlagen `runde2/` (auftrag.md, vorschau.png, S1–S7.svg). Claude-Unter-Agent → `runde2/claude-bewertung.md`; Astra → cznay1 Zeile `frage-name-fangbuch-2`.
 Schlüssel N/S → Namen/Dateien wird nach beiden Bewertungen in `runde2/schluessel.json` abgelegt.
+
+## Ergebnis Runde 2 und Festlegung (14.12.2026 ~23:30 Wien, Konto 2, Teil 4)
+Astra blind (cznay1 docs/qualitaet/gegenlesen/frage-name-fangbuch-2.md, 0,22 $): Finmetra 27, Tallyfin 26, Pescanota 25, Finota 25, Pescala 25.
+Claude blind (`runde2/claude-bewertung.md`): Pescanota 25, Finmetra 24, Pescala 24.
+Summe beider: **Finmetra 51**, Pescanota 50, Pescala 49 → **Name Finmetra** (Fisch + Messen; Astra Platz 1, Claude Platz 2; keine Runde 3 nötig, beide haben Finmetra unter den ersten zwei).
+Symbole: S4 a4-pescala-anschlag Claude 18 + Astra 18 = **36**, S2 a1-pescala-fisch 13 + 19 = 32 → **S4**, umgefärbt auf den Design-Standard:
+`logo/finmetra-symbol.svg` (Petrol-Türkis #0E9AA7, weißer Fisch, weißes Messbrett mit Anschlag); daraus `Resources/Assets.xcassets/AppIcon.appiconset/icon.png` (1024 px, mit Chromium gerendert; auf 60 px klar lesbar).
+Eingebaut: Anzeigename (project.yml, InfoPlist.strings 8 Sprachen, Recipe `displayName`), Markenname in den App-Texten (Deutsch: nur wo die App spricht, „Fangbuch“ bleibt das Wort für das Tagebuch), STORE.md 8 Sprachen.
+Kurze Websuche (14.12.): kein Treffer „Finmetra“ als App/Firma; ähnlich klingen Finanz-Namen (FinaMetrica, FinMentra) → Hinweis „Fin“ = Finanzen im Englischen. Markenprüfung DPMA/EUIPO/USPTO + App-Store-Suche als Hürde (koordination/HUERDEN.md).
+Kauf-Kennungen bleiben `fangbuch.premium.*` (für Kunden unsichtbar).
