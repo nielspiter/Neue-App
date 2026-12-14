@@ -1567,3 +1567,4 @@
 "result.tag.a11y" = "Price %1$@, used usually %2$@ to %3$@, estimate";
 "result.crate.count" = "%1$d / %2$d photos";
 "profile.boerse.stamp" = "connected";
+"stack.receipt.title" = "sold this week";

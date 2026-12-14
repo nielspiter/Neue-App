@@ -1567,3 +1567,4 @@
 "result.tag.a11y" = "Precio %1$@, usado suele costar %2$@ a %3$@, estimación";
 "result.crate.count" = "%1$d / %2$d fotos";
 "profile.boerse.stamp" = "conectado";
+"stack.receipt.title" = "vendido esta semana";

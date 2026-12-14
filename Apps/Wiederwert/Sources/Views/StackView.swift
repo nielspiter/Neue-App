@@ -504,6 +504,36 @@ struct StackView: View {
         count(.online) > 0 ? T("stack.next.sold") : T("stack.next.scan")
     }
 
+    /// Kassenzettel „diese Woche verkauft“ (`SoldReceipt`): gestrichelte Abrisskante, Zeilen in der Zahlenschrift.
+    @ViewBuilder
+    private var soldReceipt: some View {
+        let lines = SoldReceipt.lines(items, now: .now)
+        if !lines.isEmpty {
+            let style = SurfaceStyle.current
+            let currency = items.first(where: { $0.stage.isSold })?.analysis?.price.normalized.currency ?? "EUR"
+            VStack(alignment: .leading, spacing: 6) {
+                Rectangle()
+                    .stroke(style.lineColor.color, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                    .frame(height: 1)
+                    .accessibilityHidden(true)
+                Text(T("stack.receipt.title")).textRole(.note).fontWeight(.bold).foregroundStyle(Color.quietText)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(verbatim: line.place.isEmpty ? line.title : line.title + " · " + line.place)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        if line.price > 0 {
+                            Text(verbatim: Money.format(line.price, currency: currency))
+                        }
+                    }
+                    .font(WWFont.figure(15, relativeTo: .body))
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
     private var hero: some View {
         VStack(alignment: .leading, spacing: 16) {
             // WW-0096 (Soll Fassung 3, „eine große Zahl“): oben, was bereitliegt (nur selbst bestätigte Preise).
@@ -574,6 +604,9 @@ struct StackView: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
+            }
+            if newSurface, SurfaceStyle.current.ownFonts {
+                soldReceipt
             }
             // W-13: eigener Zustand, bleibt offen, bis der Verkäufer „Ist online“ bestätigt (Messlatte Nr. 37).
             // WW-0277 (Video 10.12., B6): Diese Teile stehen jetzt unter „Angebot prüfen und einstellen“ (Zeile im Archiv).
