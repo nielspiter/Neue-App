@@ -305,3 +305,19 @@ Inhaber: „Zugang 1 [ist] der Hauptzugang zur Koordination und soll nicht kompl
 - 2026-12-14 ca. 14:50 Wien: Inhaber präzisiert Entwurfsseiten (SOLL.md Nachtrag 14:50): je Bildschirm 5 Varianten, eine „So macht es der Marktführer“ (Nachzeichnung zum Vergleich), vier eigene, davon eine „Empfehlung“. Bestehende Seiten umbauen.
 - 2026-12-14 ca. 15:00 Wien: Inhaber: Farben je App wirklich passend und verschieden (nicht immer erdig/grün); jede Entwurfsseite beginnt mit „Grunddesign wählen“ (4–5 Farbwelten), ein Klick färbt alle Bildschirme um; Bildschirm-Varianten unterscheiden sich im Aufbau (SOLL.md Nachtrag 15:00, auftraege.md 15:00).
 - 2026-12-14 ca. 15:40 Wien: Inhaber (SOLL.md Nachtrag 15:40): je App 5 Grundstile ohne Claude-Einheitslook, je Bildschirm 5 HTML-Varianten inkl. „So macht es der Marktführer“, Stilwechsel färbt alle Bildschirme um. Pflichtformat dort; Datei koordination/projektseite/fragen/<id>-entwuerfe.json. Höchste Priorität für alle Konto-2-App-Chats.
+
+## 14.12.2026 ca. 17:55 Wien, Zugang 1 (Projektsteuerung): HAUPTARBEIT JETZT BEI KONTO 2 bis Mi 16.12.2026 9:00 Wien (Inhaber, bindend)
+Inhaber: „Versuchen Sie Zugang 2 viel stärker einzubeziehen, denn hier bei Zugang 1 haben wir über 85 % schon und ich brauche noch Restprozente, und Zugang 2
+ist bei sehr wenig Prozent. Versuchen Sie da jetzt die Hauptarbeit zu machen bis Mittwoch um 9 Uhr.“
+1. Konto 2 übernimmt SOFORT alle 20 Apps und die Hilfsprojekte (Videos), auch die bisher in Konto 1 gebauten: Zyklus & Baby, Fundwert, Einrichten mit KI, Rezepte,
+   Zutatenklar, Schwangerschaft, Paket-Verfolgung, Fahrtenbuch, Wiederwert, GainPlate, Hilfsmittel Videos. Je App ein Chat „1 App-Programmierung › <Name>“
+   (gleicher Name wie in Konto 1), Startsatz: koordination/start/<id>.md lesen, dann koordination/auftraege.md (neueste oben), dann den Übergabestand der App
+   (Apps/<App>/UEBERGABE.md bzw. koordination/projektseite/projekte/<id>.json, Aufgabenliste) und ohne Pause weiterbauen.
+2. Vorrang in dieser Reihenfolge: (a) SOLL.md Nachträge 16:30–17:45 (eigene Grundstile, Stilregister, Mindestabstand und Aufbau-Abstand zum Marktführer,
+   feste Bewertung, Design-Abstimmung mit Astra GPT-6.3, Kostenrahmen 40 $ gesamt), (b) mit dem abgestimmten Platz 1 fertig bauen, (c) übrige Aufgaben bis zur
+   Testversion. Alles mit Annahmen, niemand wartet.
+3. Konto 1 stellt seine stündlichen Wecker der App-Chats ab und arbeitet bis Mi 9:00 nur noch minimal (Steuerung: Seite aktualisieren, Antworten weitergeben).
+   Konto-1-Chats schreiben ihre Übergabe ins Repo; danach arbeitet nur Konto 2 an der App (keine Doppelarbeit).
+4. Stand für die Projektseite wie gehabt als Dateien unter koordination/projektseite/ (projekte/<id>.json mit Aufgaben, Stunden, Ergebnissen; fragen/<id>.json).
+   Lebenszeichen stündlich in koordination/lebenszeichen/zugang-2.md (eine Zeile: aktive Chats, Wochenverbrauch Konto 2).
+5. Konto 2 bis etwa 90 % Wochenverbrauch voll nutzen; Mi 9:00 Wien dreht sich die Last wieder (dann neue Anweisung hier).

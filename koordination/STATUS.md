@@ -242,3 +242,6 @@ Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich e
 - Reihenfolge der Koordination: (1) Wochenleiste mit Balken + drei fehlende Profil-Reihenfolgen, (2) Heute Platz 3 und 4, (3) Fortschritt Platz 3 + Kalender Platz 4 + Mahlzeiten Platz 3. Menüleiste und Aussehen Platz 3/4 zurückgestellt.
 - Offen beim Inhaber: Tagesziel +10 % beim Zunehmen, Freischaltung Abnehmen, Wahl je Bildschirm und Gesamtbild, ein einziges „Zunehmen“, Logo und Name.
 - Offen bei der Koordination: Volltexte der Recherche (Faktoren 1,4/1,6/1,8 + 0,3), Wert für „divers“.
+
+## 14.12.2026 17:55 Wien: Lastverteilung bis Mi 16.12. 9:00 Wien
+Konto 1 über 85 % (Inhaber) → Konto 2 trägt die Hauptarbeit an allen Apps; Konto 1 nur Steuerung minimal, App-Wecker in Konto 1 aus. Mi 9:00 neu verteilen.
