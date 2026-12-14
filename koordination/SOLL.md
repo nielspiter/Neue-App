@@ -470,3 +470,21 @@ Belegt am 14.12. durch Bildschirmfotos des Inhabers: `send_message` („Claude e
 requires your approval“) und `ArtifactData` aus Projekt-Chats („… erlauben?“ mit der Seiten-Adresse). Beide sind ab sofort für ALLE Chats verboten.
 Ersatz: Aufträge nur als Datei (koordination/auftraege.md, koordination/start/<id>.md), neue oder angehaltene Chats nur per create_session mit Startauftrag;
 Projektseite nur über koordination/projektseite/ (die Steuerung überträgt). interrupt_session nur, wenn danach ein Nachfolger per create_session übernimmt.
+
+## Nachtrag 14.12.2026 ca. 14:00 Wien: Grundregel „Alles auf Auto“ (Inhaber, bindend, gilt vor allem anderen)
+
+Inhaber: „Ich habe alles auf Auto und ich möchte alles auf Auto machen. Auf keinen Fall soll irgendwas mal angehalten werden. Wenn ich mich zu Sachen
+äußern will, mache ich das. Ansonsten rechne immer mit Annahmen. Baue das alles so fertig, wie du möchtest, mit Annahmen. Wenn ich intervenieren will,
+dann mache ich das, selbst wenn später was geändert werden soll. Es gibt keinen Grund, irgendwas anzuhalten, und es gibt auf jeden Fall für jede Sache,
+die hier notwendig ist, eine Bestätigung. Ich habe genügend Geld aufgeladen, ich habe Zugänge vorhanden … Fortschritte … müssen im Projekt dezentral
+festgeschrieben werden. Die Übergabe von Informationen von der Projektsteuerung auf die anderen Chats … vollautomatisch, genauso die Rückmeldung.“
+Folgen:
+1. Kein Chat hält je an oder wartet. Jede offene Frage wird mit einer begründeten Annahme entschieden (Annahme + Grund in koordination/entscheidungen/<projekt>.md,
+   als „Annahme“ markiert) und sofort umgesetzt; die Frage steht zusätzlich auf der Projektseite, damit der Inhaber später ändern kann.
+2. Die Zustimmung des Inhabers gilt für alles Nötige im Rahmen der vorhandenen Mittel: Werkzeuge, Prüfläufe auf GitHub (Rahmen 50 $/Monat), Gemini-Guthaben,
+   Testversionen auf TestFlight, beide Konten, der Mac. Bleibt aus Sorgfalt eine Frage auf der Seite (Arbeit läuft trotzdem bis unmittelbar davor weiter):
+   das endgültige Einreichen bei Apple zur öffentlichen Veröffentlichung, neue Verträge/Käufe über die aufgeladenen Mittel hinaus, Schlüssel (nie ins Repo).
+3. Fortschritte nur dezentral im Repo: UEBERGABE.md, VERLAUF.md, koordination/entscheidungen/, koordination/projektseite/, Meldungsdatei.
+4. Informationsfluss vollautomatisch: Steuerung → Chats über koordination/auftraege.md und koordination/start/<id>.md (Chats lesen jede Runde,
+   wecken sich stündlich selbst); Chats → Steuerung über Dateien; die Steuerung überträgt stündlich (Wecker an sich selbst) und täglich (Tagesrunde);
+   Konto 2 über docs/abstimmung/an-zweiten-zugang.md. Keine Werkzeuge, die beim Inhaber ein Fenster öffnen (Nachtrag 13:45).
