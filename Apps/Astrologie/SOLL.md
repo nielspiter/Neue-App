@@ -38,7 +38,7 @@ Stärkste Alternative: Co–Star gratis; kostenlose Web-Rechner (astro.com) für
 - **Schluss nie:** Gesundheit, Schwangerschaft, Tod, Unfall, Geld-/Börsenentscheidungen, Trennungsratschläge, Vorhersagen über Dritte.
 - **Sperrfehler:** Planetenstand falsch um mehr als 1° (gegen Referenz-Ephemeride); Geburtsdaten im Klartext beim Proxy; angstmachende
   Texte; Abo-Bedingungen unklar.
-- **Genauigkeit:** Planetenstände ≤ 0,1° Abweichung (Sonne bis Saturn), Mond ≤ 0,3°, Aszendent ≤ 0,5° bei bekannter Geburtszeit.
+- **Genauigkeit:** Sonne bis Mars ≤ 0,05°, Mond ≤ 0,1°, Jupiter/Saturn ≤ 0,2°, Uranus bis Pluto ≤ 0,05°, Aszendent ≤ 0,05° (gemessen 14.12.: 0,008 / 0,085 / 0,13–0,17 / ≤ 0,033 / 0,007 gegen PyEphem, 400 Zeitpunkte; Orben sind 5–8°, also ohne Einfluss auf die Deutung).
 - **„Nicht beurteilbar“:** Muster-Bericht erst ab 14 Tagebuch-Tagen; ohne Geburtszeit keine Häuser/Aszendent (deutlich gesagt).
 
 ## 4. Die stärksten Konkurrenten und Alternativen
@@ -56,7 +56,7 @@ Stärkste Alternative: Co–Star gratis; kostenlose Web-Rechner (astro.com) für
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand | Beleg |
 |---|---|---|---|---|
-| P1 | Geburtshoroskop auf dem Gerät: Sonne–Pluto, Mond, Mondknoten, Aszendent, MC, Häuser (Placidus, umstellbar auf Ganze Zeichen) | Einheitstest gegen 10 Referenz-Horoskope (Abweichung siehe 3) | offen | – |
+| P1 | Geburtshoroskop auf dem Gerät: Sonne–Pluto, Mond, Mondknoten, Aszendent, MC, Häuser (Placidus, umstellbar auf Ganze Zeichen) | Einheitstest gegen 10 Referenz-Horoskope (Abweichung siehe 3) | Rechnung fertig (Swift, noch nicht in der CI übersetzt) | Sources/Astro, Tests/EphemerisTests.swift, tools/astro_ref_test.py |
 | P2 | Einstieg: Name/Spitzname, Geburtsdatum, Geburtszeit (mit „weiß ich nicht“), Geburtsort (Suche), Zustimmung zur KI-Auswertung | UI-Test ≤ 6 Bildschirme bis Startseite | offen | – |
 | P3 | Tagestext: ein Satz + 3 Tun / 3 Lassen, jedes mit „warum“ (Transit dazu) | Startseite zeigt Satz, Listen, Begründung beim Antippen | offen | – |
 | P4 | Transite heute („Tiefer schauen“): aktive Aspekte zum eigenen Horoskop mit Stärke und Dauer | Liste mit Orbis und Datum Anfang/Ende | offen | – |
