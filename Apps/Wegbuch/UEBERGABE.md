@@ -4,6 +4,7 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (Konto 1) · Zweig `claude/fahr
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 14.12.2026: Entwurfsseite fertig: `entwuerfe/index.html` (7 Bildschirme × 4 Entwürfe, Satz A Claude, Satz B zweites Modell, Rangliste mit Begründung). Veröffentlichung durch die Steuerung erbeten (Artifact aus Projekt-Chats löst Fenster aus). Gebaut wird mit Platz 1.
 - 14.12.2026: Leitbild Driversnote (`LEITBILD.md`), Annahmen zum Finanzamt (`ANNAHMEN.md`), Soll (`SOLL.md`), Video-Auftrag
   (9 Links, `docs/leitbild/videos/auftraege.md` auf cznay1). Bau erlaubt mit Annahmen (Inhaber 14.12. 04:00).
 
@@ -16,7 +17,7 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch ·
 | Meilenstein | Datum | Status |
 | --- | --- | --- |
 | Leitbild, Annahmen, Soll | 14.12.2026 | erledigt |
-| Entwurfsseite Platz 1–4 | ca. 15.12.2026 | läuft |
+| Entwurfsseite Platz 1–4 | 14.12.2026 | erledigt (Datei), Veröffentlichung Steuerung |
 | Video-Auswertung eingearbeitet | ca. 17.12.2026 | wartet auf Video-Chat |
 | Bau erster Stand (offline geprüft) | ca. 21.12.2026 | offen |
 | Erste Testversion (TestFlight) | ca. 23.12.2026 | offen |
