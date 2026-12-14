@@ -844,3 +844,10 @@
 "home.trimester.long" = "%d° trimestre di gravidanza";
 "home.percent" = "%d %% fatto";
 "week.section" = "Sezione";
+"home.week.caption" = "Settimana di gravidanza";
+"home.baby.today" = "Il bebè oggi";
+"home.baby.like" = "grande come %@";
+"home.next" = "Prossimo appuntamento";
+"home.next.in" = "tra %d giorni";
+"home.next.today" = "oggi";
+"home.next.none" = "Nessun appuntamento. Aggiungine uno";

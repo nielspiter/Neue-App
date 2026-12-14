@@ -2,13 +2,15 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Heute (wie Leitbild): Fortschrittskarte, Größe der Woche, „Diese Woche“, Schnell-Kacheln, Folsäure/Jod, Koffein, letzte Prüfungen.
+/// Heute im Grundstil „Mutterpass“: Woche riesig, Wochen-Streifen (Gravidogramm), Maßband, nächster Termin als Stempel,
+/// Schnellwege als nummerierte Liste; darunter Folsäure/Jod, Koffein, letzte Prüfungen.
 struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \FoodCheck.date, order: .reverse) private var checks: [FoodCheck]
     @Query(sort: \CaffeineEntry.date, order: .reverse) private var caffeine: [CaffeineEntry]
+    @Query(sort: \Appointment.date) private var appointments: [Appointment]
     @AppStorage(Pregnancy.dueKey) private var dueRaw: Double = 0
     @State private var supplementTick = 0
 
@@ -24,77 +26,147 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    weekHeader
+                VStack(alignment: .leading, spacing: 16) {
                     if let due {
-                        let info = WeekInfo.info(for: Pregnancy.progress(due: due).week)
-                        SizeCard(info: info)
-                        thisWeek(info)
+                        let progress = Pregnancy.progress(due: due)
+                        let info = WeekInfo.info(for: progress.week)
+                        passHeader(due: due, progress: progress)
+                        GravidogramStrip(week: progress.week)
+                        babyField(info)
+                    } else {
+                        noDue
                     }
-                    quickTiles
+                    nextAppointment
+                    quickRows
                     supplementCard
                     caffeineCard
                     if !checks.isEmpty { recentCard }
                     scanCard
                     roadmap
                 }
-                .padding(20)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
             }
             .scrollIndicators(.hidden)
-            .screenBackground()
+            .background(Pass.background.ignoresSafeArea())
             .navigationTitle(T("tab.home"))
             .navigationBarTitleDisplayMode(.inline)
         }
     }
 
-    // MARK: Woche
+    // MARK: Kopf wie im Mutterpass (Platz 1 „Mutterpass“, entwuerfe/platz1-neu.html)
 
-    /// Fortschrittskarte (Entwurf Start-A1): SSW groß, Drittel, „noch x Tage“, Balken mit Woche 4 · % geschafft · Termin.
-    private var weekHeader: some View {
-        Card {
-            if let due {
-                let progress = Pregnancy.progress(due: due)
-                let left = max(Pregnancy.daysUntilDue(due), 0)
-                let fraction = Double(min(progress.week * 7 + progress.day, 280)) / 280
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(Pregnancy.label(week: progress.week, day: progress.day))
-                                .font(.system(size: 32, weight: .heavy, design: theme.fontDesign))
-                                .monospacedDigit()
-                            Text(T("home.trimester.long", Pregnancy.trimester(week: progress.week)))
-                                .font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 8)
-                        Text(T("home.daysleft", left))
-                            .font(theme.font(.footnote, weight: .bold))
-                            .foregroundStyle(theme.accent)
-                            .padding(.horizontal, 10).padding(.vertical, 5)
-                            .background(theme.accent.opacity(0.12), in: Capsule())
-                    }
-                    ProgressView(value: fraction)
-                        .tint(theme.accent)
-                        .accessibilityLabel(T("home.progress.a11y"))
-                    HStack {
-                        Text(T("week.title", 4))
-                        Spacer()
-                        Text(T("home.percent", Int((fraction * 100).rounded())))
-                        Spacer()
-                        Button(T("home.duedate", due.formatted(.dateTime.day().month(.wide))), action: onShowProfile)
-                            .accessibilityHint(T("home.editdue"))
-                    }
-                    .font(theme.font(.caption))
-                    .foregroundStyle(.secondary)
+    /// Datum als Feldname, Termin als Stempel, darunter die Woche riesig („23+4“).
+    private func passHeader(due: Date, progress: (week: Int, day: Int)) -> some View {
+        let left = max(Pregnancy.daysUntilDue(due), 0)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center) {
+                PassCaption(Date.now.formatted(.dateTime.weekday(.abbreviated).day().month(.wide)))
+                Spacer(minLength: 8)
+                Button(action: onShowProfile) {
+                    PassStamp(T("home.duedate", due.formatted(.dateTime.day().month(.wide))))
                 }
-            } else {
-                VStack(spacing: 8) {
-                    Text(T("home.nodue.title")).font(theme.heading(.title2))
-                    Button(T("home.nodue.button"), action: onShowProfile)
-                        .font(theme.font(.subheadline, weight: .semibold))
+                .buttonStyle(.plain)
+                .accessibilityHint(T("home.editdue"))
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .lastTextBaseline, spacing: 10) {
+                    weekNumber(progress)
+                    weekSide(left)
                 }
-                .frame(maxWidth: .infinity)
+                VStack(alignment: .leading, spacing: 4) {
+                    weekNumber(progress)
+                    weekSide(left)
+                }
             }
         }
+    }
+
+    private func weekNumber(_ progress: (week: Int, day: Int)) -> some View {
+        (Text("\(progress.week)").foregroundColor(Pass.ink)
+         + Text("+\(progress.day)").font(Pass.head(58, relativeTo: .largeTitle)).foregroundColor(Pass.stamp))
+            .font(Pass.head(112, relativeTo: .largeTitle))
+            .tracking(-4)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .accessibilityLabel(Pregnancy.label(week: progress.week, day: progress.day))
+    }
+
+    private func weekSide(_ left: Int) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            PassCaption(T("home.week.caption"))
+            Text(T("home.daysleft", left)).font(Pass.body(15, bold: true)).foregroundStyle(Pass.ink)
+        }
+    }
+
+    private var noDue: some View {
+        PassField {
+            Text(T("home.nodue.title")).font(Pass.head(24)).foregroundStyle(Pass.ink)
+            Button(T("home.nodue.button"), action: onShowProfile)
+                .font(Pass.body(16, bold: true))
+                .foregroundStyle(Pass.stamp)
+        }
+    }
+
+    /// Maßband statt Obst-Bild: Länge, Gewicht, Vergleich.
+    private func babyField(_ info: WeekInfo) -> some View {
+        PassField {
+            PassCaption(T("home.baby.today"))
+            if info.lengthCm >= 1 { TapeMeasure(lengthCm: info.lengthCm) }
+            Text(info.measures).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
+            Text(T("home.baby.like", info.size)).font(Pass.body(14)).foregroundStyle(Pass.mute)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Nächster Termin als Stempel
+
+    private var nextAppointment: some View {
+        let start = Calendar.current.startOfDay(for: .now)
+        let next = appointments.first { $0.date >= start }
+        let days = next.map { Calendar.current.dateComponents([.day], from: start, to: Calendar.current.startOfDay(for: $0.date)).day ?? 0 } ?? 0
+        return VStack(alignment: .leading, spacing: 4) {
+            PassRule()
+            HStack {
+                PassCaption(T("home.next"))
+                Spacer()
+                if next != nil {
+                    PassStamp(days == 0 ? T("home.next.today") : T("home.next.in", days), angle: 3)
+                }
+            }
+            .padding(.top, 8)
+            NavigationLink { AppointmentsView() } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    if let next {
+                        Text(T("appt.\(next.kindRaw)") + ", " + next.date.formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).hour().minute()))
+                            .font(Pass.head(21, relativeTo: .title3)).foregroundStyle(Pass.ink)
+                        if !next.note.isEmpty {
+                            Text(next.note).font(Pass.body(14)).foregroundStyle(Pass.mute).lineLimit(2)
+                        }
+                    } else {
+                        Text(T("home.next.none")).font(Pass.body(16, bold: true)).foregroundStyle(Pass.stamp)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    // MARK: Schnellwege als nummerierte Liste (keine Kacheln)
+
+    private var quickRows: some View {
+        VStack(spacing: 0) {
+            PassRule()
+            NavigationLink { KickCounterView() } label: { PassRow(number: "01", title: T("tool.kicks")) }
+            PassRule(strong: false)
+            NavigationLink { ContractionTimerView() } label: { PassRow(number: "02", title: T("tool.contractions")) }
+            PassRule(strong: false)
+            NavigationLink { MeasureView(kind: .weight) } label: { PassRow(number: "03", title: T("tool.measure")) }
+            PassRule(strong: false)
+            NavigationLink { AppointmentsView() } label: { PassRow(number: "04", title: T("tool.appointments")) }
+        }
+        .buttonStyle(.plain)
     }
 
     private func thisWeek(_ info: WeekInfo) -> some View {
@@ -110,35 +182,6 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-    }
-
-    // MARK: Schnell-Kacheln (wie Leitbild: Werkzeuge direkt auf der Startseite)
-
-    private var quickTiles: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-            quick(T("tool.kicks"), "shoeprints.fill") { KickCounterView() }
-            quick(T("tool.contractions"), "stopwatch") { ContractionTimerView() }
-            quick(T("tool.measure"), "scalemass") { MeasureView(kind: .weight) }
-            quick(T("tool.appointments"), "calendar") { AppointmentsView() }
-        }
-    }
-
-    private func quick<Destination: View>(_ title: String, _ symbol: String, @ViewBuilder destination: @escaping () -> Destination) -> some View {
-        NavigationLink(destination: destination) {
-            HStack(spacing: 10) {
-                Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(theme.accent)
-                    .frame(width: 36, height: 36)
-                    .background(theme.accent.opacity(0.12), in: Circle())
-                Text(title).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.primary)
-                    .lineLimit(2).minimumScaleFactor(0.85)
-                Spacer(minLength: 0)
-            }
-            .padding(12)
-            .frame(minHeight: 60)
-            .background(theme.accent.opacity(0.06), in: RoundedRectangle(cornerRadius: theme.cornerRadius * 0.7, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: theme.cornerRadius * 0.7, style: .continuous).stroke(theme.accent.opacity(0.18)))
-        }
-        .buttonStyle(.plain)
     }
 
     // MARK: Prüfen

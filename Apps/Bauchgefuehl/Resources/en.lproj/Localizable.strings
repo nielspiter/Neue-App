@@ -844,3 +844,10 @@
 "home.trimester.long" = "Trimester %d of your pregnancy";
 "home.percent" = "%d %% done";
 "week.section" = "Section";
+"home.week.caption" = "Week of pregnancy";
+"home.baby.today" = "Baby today";
+"home.baby.like" = "about the size of %@";
+"home.next" = "Next appointment";
+"home.next.in" = "in %d days";
+"home.next.today" = "today";
+"home.next.none" = "No appointment yet. Add one now";

@@ -844,3 +844,10 @@
 "home.trimester.long" = "Trimester %d van je zwangerschap";
 "home.percent" = "%d %% gedaan";
 "week.section" = "Onderdeel";
+"home.week.caption" = "Zwangerschapsweek";
+"home.baby.today" = "Baby vandaag";
+"home.baby.like" = "zo groot als %@";
+"home.next" = "Volgende afspraak";
+"home.next.in" = "over %d dagen";
+"home.next.today" = "vandaag";
+"home.next.none" = "Nog geen afspraak. Nu toevoegen";

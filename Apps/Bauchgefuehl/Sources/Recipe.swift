@@ -6,18 +6,20 @@ enum AppRecipe {
     static let appID = "pregnancy"
 
     /// Zeile „Bauchgefühl“ in docs/VARIANTEN.md (Welle 2).
+    /// Grundstil „Mutterpass“ (entwuerfe/stile-neu.json): Tinte-Blau, Stempelrot, fast eckig, keine Verläufe.
+    /// App-eigene Bildschirme nehmen Farben und Schriften aus `Pass` (Style.swift); der Kern nimmt diese Werte.
     static let theme = Theme(
-        accent: Color(hex: 0xC4527A),
-        accentSecondary: Color(hex: 0xF0A27A),
+        accent: Color(hex: 0x17324F),
+        accentSecondary: Color(hex: 0xD9533A),
         onAccent: .white,
-        fontDesign: .rounded,
-        cornerRadius: 26,
-        scanSymbol: "fork.knife.circle.fill",
+        fontDesign: .default,
+        cornerRadius: 4,
+        scanSymbol: "camera.viewfinder",
         surface: .outlined,
-        buttonShape: .rounded,
-        buttonFill: .gradient,
-        backdrop: .tinted,
-        headingWeight: .semibold,
+        buttonShape: .block,
+        buttonFill: .solid,
+        backdrop: .plain,
+        headingWeight: .heavy,
         layout: LayoutVariants(
             shell: .dock,
             onboardingProgress: .bar,

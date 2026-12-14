@@ -35,6 +35,7 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
+        UIAppFonts: [BricolageGrotesque-ExtraBold.ttf, BricolageGrotesque-Bold.ttf, AtkinsonHyperlegible-Regular.ttf, AtkinsonHyperlegible-Bold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Bauchgefühl fotografiert Essen, Getränke und Etiketten, damit du einschätzen kannst, ob sie in der Schwangerschaft passen."
         ITSAppUsesNonExemptEncryption: false

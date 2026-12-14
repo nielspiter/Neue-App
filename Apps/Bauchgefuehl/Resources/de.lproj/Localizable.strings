@@ -844,3 +844,10 @@
 "home.trimester.long" = "%d. Drittel der Schwangerschaft";
 "home.percent" = "%d %% geschafft";
 "week.section" = "Abschnitt";
+"home.week.caption" = "Schwangerschaftswoche";
+"home.baby.today" = "Baby heute";
+"home.baby.like" = "so groß wie %@";
+"home.next" = "Nächster Termin";
+"home.next.in" = "in %d Tagen";
+"home.next.today" = "heute";
+"home.next.none" = "Noch kein Termin eingetragen. Jetzt eintragen";

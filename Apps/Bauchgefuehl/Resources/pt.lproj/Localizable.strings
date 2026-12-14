@@ -844,3 +844,10 @@
 "home.trimester.long" = "%dº trimestre da gravidez";
 "home.percent" = "%d %% concluído";
 "week.section" = "Secção";
+"home.week.caption" = "Semana de gravidez";
+"home.baby.today" = "O bebé hoje";
+"home.baby.like" = "do tamanho de %@";
+"home.next" = "Próxima consulta";
+"home.next.in" = "daqui a %d dias";
+"home.next.today" = "hoje";
+"home.next.none" = "Ainda sem consultas. Adicionar agora";

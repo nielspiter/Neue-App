@@ -844,3 +844,10 @@
 "home.trimester.long" = "Trymestr ciąży: %d";
 "home.percent" = "Ukończono: %d %%";
 "week.section" = "Część";
+"home.week.caption" = "Tydzień ciąży";
+"home.baby.today" = "Dziecko dziś";
+"home.baby.like" = "wielkości: %@";
+"home.next" = "Następna wizyta";
+"home.next.in" = "za %d dni";
+"home.next.today" = "dziś";
+"home.next.none" = "Brak wizyt. Dodaj teraz";
