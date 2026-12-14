@@ -74,5 +74,5 @@ Nächste Schritte:
 - 22:30 Wien: Nachbesserung nach 32 Videos eingebaut (Hausregeln einmalig vor erstem Plan/Bewerbung, „Pausieren“ in Einstellungen + Streifen auf dem
   Wochenblatt; 8 Sprachen; `-seedDemo` setzt Hausregeln als bestätigt, damit Bildschirmfoto 6 das Formular zeigt). Notiz `entwuerfe/abstimmung.md`.
 - Astra-Engpass gemeldet: je Lauf nur 8 Zeilen (qa/gegenlesen.py MAX_AUFTRAEGE), ~80 offen → unsere Zeilen evtl. erst in vielen Stunden.
-- Mac-Warteschlange: ~9 CI-Läufe vor uns (20:52 UTC). Der Lauf 49388539449 prüft noch den Stand VOR der Nachbesserung; nach dem Ergebnis
+- Mac-Warteschlange: Lauf 49388539449 abgebrochen (alter Stand), neuer Prüflauf 49390975432 mit Nachbesserung + Import-Korrektur (Gegenlesen durch Hilfs-Agent: sonst keine Baufehler gefunden). Bei Fehlern
   den Lauf-Zweig neu auf `claude/partnersuche-leitbild` setzen (Befehl oben) und erneut starten.
