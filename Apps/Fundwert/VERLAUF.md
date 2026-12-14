@@ -2,6 +2,7 @@
 
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 
+- 2026-12-14 23:20 Wien · Konto 2 (Teil 4) · „Lies Apps/Fundwert/UEBERGABE.md … und mach weiter“ · Ergebnis: Teil 4 übernimmt; Prüflauf 49406218641 wartet auf Rechner; Entwürfe v3 „Galerie“ (DESIGN_STANDARD §5) begonnen.
 - 2026-12-14 23:50 Wien · Konto 2 (Teil 3) · Wecker „Stündliche Runde“ + Aufträge 23:15/23:25 (Projektstandard Design, Fundwert als Negativbeispiel) · Ergebnis: Name Estimaro (Claude + Astra Platz 1), Symbol messendes E monochrom, Aussehen auf Weiß/SF Pro/Schwarz umgestellt, Prüflauf 49406218641; Übergabe an Teil 4.
 - 2026-12-14 22:20 Wien · Konto 2 (Teil 3) · Wecker „Stündliche Runde“ · Ergebnis: Bau 49382143846 in der Warteschlange abgebrochen (kein Code-Fehler), neu angestoßen; Fragen-Antworten im KI-Rezept in drei Absätze gegliedert (Proxy-Tests grün); Astra-Name steht noch aus.
 - 2026-12-14 21:30 Wien · Konto 2 (Teil 3) · Wecker „Stündliche Runde“ · Ergebnis: Lauf 49345759957 grün (App gebaut + Tests); Namensvorschläge (Valoro, Provena, Antiqo …) und 3 Symbole in `marke/`, Astra-Namensauftrag gestellt; Zusatzfotos als „Foto 2 · freiwillig“; Projektseite und Hürden nachgezogen.
