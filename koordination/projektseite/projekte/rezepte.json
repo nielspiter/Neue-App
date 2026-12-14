@@ -424,7 +424,7 @@
    "titel": "Design-Abstimmung mit Astra (Astra bewertet blind und entwirft selbst, bis 3 Runden)",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "Astra Runde 1: einig bei 6 von 8 Bildschirmen und Grundstil Bonschiene; Kochmodus, Einkauf und Menüleiste werden für Runde 2 überarbeitet",
+   "ergebnis": "Runde 1: einig 6/8 + Grundstil; Runde 2 (Menüleiste neu, Kochmodus, Einkauf) an Astra geschickt",
    "stunden": 1.5
   },
   {
@@ -443,7 +443,7 @@
    "titel": "Recherche Videos (mind. 15, Hauptabläufe Bild für Bild) – SOLL.md 19:30",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "45 Videos ausgewertet, Bildschirm-Katalog liegt vor (Ziel 75); Abgleich der App läuft",
+   "ergebnis": "45 Videos ausgewertet, Katalog-Abgleich fertig (recherche/katalog-abgleich.md); Ziel 75",
    "stunden": 2
   },
   {
@@ -482,6 +482,33 @@
    "datum": "",
    "ergebnis": "",
    "stunden": 2
+  },
+  {
+   "nr": 39,
+   "phase": "Bau",
+   "titel": "Funktionen aus Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, „Trotzdem prüfen“, Timer, Liste teilen, Abhaken, Sortieren",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "",
+   "stunden": 4
+  },
+  {
+   "nr": 40,
+   "phase": "Bau",
+   "titel": "Design Runde 2 in die App (Menüleiste Bon-Reiter, Kochmodus, Einkauf mit „Im Laden“)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "stunden": 3
+  },
+  {
+   "nr": 41,
+   "phase": "Bau",
+   "titel": "Teilen-Erweiterung (Speichern direkt aus Instagram/TikTok) – Fassung 2, braucht App-Gruppe",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "stunden": 4
   }
  ],
  "ergebnisse": [
@@ -567,6 +594,6 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-14T20:35:00Z",
+ "aktualisiert": "2026-12-14T20:45:00Z",
  "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 2)"
 }
