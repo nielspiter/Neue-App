@@ -9,3 +9,8 @@
 - 14.12.2026 Annahme: Fassung 1 mit Beispieldaten (deutlich als „Beispiel“ markiert) und Eingabe per Hand; Flugdaten-Quelle austauschbar. Schnittstelle = Hürde (Geld), Frage `flugtracker-flugdaten`.
 - 14.12.2026 Annahme Preis: gratis 3 kommende Flüge + Rechner + Logbuch; Plus 19,99 €/Jahr oder 2,99 €/Monat, 7 Tage Test (Flighty 59,99 $/Jahr).
 - 14.12.2026 Platz 1 Entwürfe (Claude + blinder Unter-Agent einig): Grundstil „Bordkarte“, Variante A je Bildschirm; vorab freigegeben (Inhaber 18:15). Astra-Runde läuft.
+- 14.12.2026 18:10 Konto 2 (Teil 2), Annahme: Menüleiste Flüge · Suche · Rechte · Logbuch · Ich (wie Entwurf Platz 1; Rechte als eigener Reiter, weil eigener Nutzen).
+- 14.12.2026 18:10 Annahme: Beispielflüge werden beim ersten Start angelegt (Fassung 1 ohne Flugdaten-Quelle), überall „BEISPIEL“; „Ich → Beispielflüge neu laden“.
+- 14.12.2026 18:10 Annahme: Erinnerungen (Check-in 24 h, 3 h vor Abflug) und Logbuch-Export nur mit Plus; Rechte-Prüfer, Logbuch und 3 kommende Flüge gratis.
+- 14.12.2026 18:10 Annahme Rechner: Frist nach deutschem Recht (3 Jahre zum Jahresende) angezeigt, mit Hinweis „andere Länder andere Fristen“; Grund unbekannt → „voraussichtlich, je nach Grund“ und das Schreiben fragt den Grund ab.
+- 14.12.2026 18:10 Annahme: Schriften als feste Schnitte (Hepta Slab ExtraBold, Geist 400/600/800, Geist Mono 700) aus den OFL-Dateien von Google Fonts erzeugt, damit iOS sie sicher findet.
