@@ -52,8 +52,8 @@ L = ["# Bewertung der Entwürfe · Wortfang · 14.12.2026", "",
      "Regeln: koordination/SOLL.md Nachträge 15:40–18:35 (Zweig `claude/project-thread-cznay1`). Punkte 1–5 je Kriterium, Gewichte "
      + " ".join(f"{a}{w}" for a, w in G.items()) + " %, Summe = Σ Punkte × Gewicht / 5 (höchstens 100). Variante 1 je Bildschirm = Nachzeichnung des Marktführers "
      "(Duolingo, nur Aufbau, keine Figur, kein Logo, kein Name) – nie Platz 1, wird nie gebaut.", "",
-     "Grundstil Platz 1: **Karteikasten** (Kastenblech-Grau #D8DCDF, Tinte #16181D, Karteikarten-Gelb #FFE15C, rote Kopflinie #D93A30; Kumbh Sans / Anonymous Pro; "
-     "2-px-Ecken, Linien statt Schatten). Alle Bilder in `bilder/` sind mit diesem Stil gerendert; `bilder/stil-1.jpg` … `stil-5.jpg` zeigen den Startbildschirm in allen 5 Stilen.", "",
+     "Grundstil Platz 1: **Prägeband** (Kühlgrau #EDEEF0, Tinte #141414, Prägeband-Blau #1747A6, Rot #D7261E; Host Grotesk / Bebas Neue; "
+     "3-px-Ecken, 2-px-Linien statt Schatten, Bandstreifen mit schrägem Anschnitt). Alle Bilder in `bilder/` sind mit diesem Stil gerendert; `bilder/stil-1.jpg` … `stil-5.jpg` zeigen den Startbildschirm in allen 5 Stilen.", "",
      "## Übersicht", "",
      "| Bildschirm | V1 Marktführer | V2 | V3 | V4 | V5 | Platz 1 | sichtbar anders | Aufbau anders | KI-Look (selbst) | Gegenprobe |", "|---|---|---|---|---|---|---|---|---|---|---|"]
 for scr, vlist, best, n_auf, gpp in rows:
@@ -82,9 +82,9 @@ for scr, vlist, best, n_auf, gpp in rows:
 L += ["## Kein KI-Look (Selbstprüfung, SOLL.md 18:15 B)", "",
       "- Keine runden Karten mit weichem Schatten, keine 2×2-Kacheln, kein Symbol im Farbkreis, kein „Guten Morgen“, kein Fortschrittsring, keine Verläufe, "
       "keine Emoji, keine Funkel-Symbole (alle diese Muster kommen nur in den Marktführer-Nachzeichnungen vor).",
-      "- Einziger Grenzfall: Kartenkanten im Karteikasten als harte Streifen (CSS `repeating-linear-gradient` ohne Übergang) – Material, kein Farbverlauf.",
-      "- Eigenes Raster mit Ungleichheit (großer Rundenblock, schmale Fächer, ungleich breite Foto-Szenen), 3 Schriftstufen (32 px Kopf, 20 px Zwischentitel, "
-      "11 px Schreibmaschinen-Etiketten), eigene Strich-Symbole, echte Beispielwörter (la tazza, il cucchiaio, Bar Centrale, Bologna 12.04.2027).", "",
+      "- Einziger Grenzfall: Kartenstapel im Wochenzettel (Heute V5) und Schraffur des freien Tags (Ich V5) als harte Streifen (CSS `repeating-linear-gradient` ohne Übergang) – Material, kein Farbverlauf; nicht in Platz 1.",
+      "- Eigenes Raster mit Ungleichheit (großer Rundenblock, ansteigende Treppe, ungleich breite Foto-Szenen), 3 Schriftstufen (32 px Kopf, 20 px Zwischentitel, "
+      "11 px Etiketten), eigene Strich-Symbole, Prägeband-Etiketten an den Dingen im Foto, echte Beispielwörter (la tazza, il cucchiaio, Bar Centrale, Bologna 12.04.2027).", "",
       "## Gegenprobe (zweiter Bewerter ohne Vorwissen)", ""]
 if GP:
     L += [f"Prüfer: {GP['pruefer']}. Gesamturteil: {GP['gesamt']}", ""]

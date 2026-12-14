@@ -22,14 +22,14 @@ AUFBAU = {
  "bezahl":  dict(a="anders", b="anders", c="anders", d="gleich", e="anders", f="gleich"),
 }
 SICHTBAR = {
- "Farbwelt": "anders (Kastenblech-Grau, Tinte, Karteikarten-Gelb statt Weiß mit kräftigem Grün)",
- "Schrift": "anders (Kumbh Sans + Schreibmaschine Anonymous Pro statt runder fetter Grotesk)",
- "Formen": "anders (2-px-Ecken, Tinte-Linien, Karteikarten mit roter Kopflinie statt runder Knöpfe mit Unterkante)",
- "Symbole": "anders (eigene Strich-Symbole: Karteikarte, Rahmen, Kasten, Ausweis; kein Haus/Schild/Truhe)",
- "Startanordnung": "anders (Tagesrunde-Block + Karteikasten + Foto-Szenen + Reise-Streifen statt Lernpfad aus Stationen)",
- "Wortwahl": "anders (Tagesrunde, Fangen, Szenen, Fach, fällig, Voll statt Lektion, XP, Liga, Edelsteine, Energie)",
+ "Farbwelt": "anders (Kühlgrau, Tinte, Prägeband-Blau und -Rot statt Weiß mit kräftigem Grün)",
+ "Schrift": "anders (Bebas Neue als geprägte Schmalschrift + Host Grotesk statt runder fetter Grotesk)",
+ "Formen": "anders (3-px-Ecken, 2-px-Tinte-Linien, Bandstreifen mit schrägem Anschnitt statt runder Knöpfe mit Unterkante)",
+ "Symbole": "anders (eigene Strich-Symbole: Tageskarte, Bildrahmen, Sucher-Ecken, Wortkasten, Ausweis; kein Haus/Schild/Truhe)",
+ "Startanordnung": "anders (Tagesrunde-Block + Merktreppe + Foto-Szenen + Reise-Streifen statt Lernpfad aus Stationen)",
+ "Wortwahl": "anders (Tagesrunde, Fangen, Szenen, Stufe, fällig, Voll statt Lektion, XP, Liga, Edelsteine, Energie)",
 }
 MARKENZEICHEN = [
- "Karteikasten mit fünf Fächern (1–3–7–14–30 Tage) als Fortschrittsbild: farbige Kartenstapel mit Zahl, statt Pfad, Ring oder Balken",
+ "Merktreppe als Fortschrittsbild: fünf nach rechts ansteigende Stufen (1–3–7–14–30 Tage), auf jeder ein Prägeband mit der Wortzahl; oben angekommen sitzt das Wort – statt Pfad, Ring oder Balken",
  "Eigene Foto-Szenen auf dem Start („Meine Küche“, „Bar Centrale“) mit Wort-Etiketten an den Dingen, dazu der Reise-Streifen „Bologna · 12.04.2027 · noch 119 Tage“",
 ]

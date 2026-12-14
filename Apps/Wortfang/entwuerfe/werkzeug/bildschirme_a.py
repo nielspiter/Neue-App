@@ -1,18 +1,18 @@
 from bausteine import *
 
-FACH_CSS = (".@@fa{display:flex;gap:6px;align-items:flex-end}"
-            ".@@fa div{flex:1;border:var(--bw) solid var(--line);border-top:0;background:var(--card);display:flex;flex-direction:column;justify-content:flex-end;padding:0 4px}"
-            ".@@fa s{display:block;border:var(--bw) solid var(--line);border-bottom:0;margin:0 -1px}"
-            ".@@fa u{display:block;text-decoration:none;text-align:center;font:700 12px/1.6 var(--font-mono);border-top:var(--bw) solid var(--line);margin:0 -4px;background:var(--bg)}"
-            ".@@fa em{font:800 22px/1 var(--font-head);font-style:normal;text-align:center;padding:4px 0}")
-def faecher(h, counts=(14, 22, 31, 18, 46), mx=46):
-    lab = ["1 Tag", "3 Tage", "7 Tage", "14 T.", "30 T."]
-    out = '<div class="@@fa">'
+# Merktreppe: eigenes Fortschrittsbild. Fünf Stufen 1–3–7–14–30 Tage steigen nach rechts an (Höhe = Stufe, nicht Menge);
+# auf jeder Stufe liegt ein Band mit der Zahl der Wörter. Oben angekommen = „sitzt“.
+FACH_CSS = (".@@tr{display:flex;align-items:flex-end;border-bottom:var(--bw) solid var(--line)}"
+            ".@@tr div{flex:1;border:var(--bw) solid var(--line);border-bottom:0;margin-left:calc(var(--bw)*-1);background:var(--card);display:flex;flex-direction:column;align-items:center}"
+            ".@@tr b{display:block;align-self:stretch;margin:-1px -1px 0;padding:3px 0;text-align:center;font:400 22px/1 var(--font-head);color:var(--onac);background:var(--ac);clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}"
+            ".@@tr div.t b{background:var(--ac2)}.@@tr small{font:700 11px/1.2 var(--font);color:var(--mute);margin-top:5px;text-align:center}"
+            ".@@trl{display:flex;justify-content:space-between;font:700 11px var(--font);color:var(--mute);margin-top:4px}")
+def faecher(h, counts=(14, 22, 31, 18, 46), mx=None):
+    lab = ["Stufe 1<br>morgen", "Stufe 2<br>3 Tage", "Stufe 3<br>7 Tage", "Stufe 4<br>14 Tage", "Stufe 5<br>30 Tage"]
+    out = '<div class="@@tr">'
     for i, c in enumerate(counts):
-        sh = max(8, int((h - 60) * c / mx))
-        out += (f'<div style="height:{h}px"><em>{c}</em><s style="height:{sh}px;background:repeating-linear-gradient(var(--c{i+1}) 0 5px,var(--line) 5px 6px)"></s>'
-                f'<u>{lab[i]}</u></div>')
-    return out + '</div>'
+        out += f'<div class="{"t" if i == 0 else ""}" style="height:{int(h * (0.46 + 0.135 * i))}px"><b>{c}</b><small>{lab[i]}</small></div>'
+    return out + '</div><div class="@@trl"><span>↑ fällig heute: 14</span><span>oben = sitzt</span></div>'
 
 S = {}
 
@@ -32,23 +32,23 @@ S["heute"] = {"titel": "Heute (Start)", "varianten": [
           + '<span class="@@st" style="left:70px;top:540px;border-radius:14px">▣</span><span class="@@st" style="left:110px;top:636px">★</span>'
           + '<span class="@@st" style="left:200px;top:700px">★</span>' + duotabs("home")},
 
- {"name": "Karteikasten-Kopf", "marke": "empfehlung",
-  "text": "Oben die Tagesrunde in einem Tipp (14 Karten, ca. 4 Min.), darunter der Karteikasten mit den fünf Fächern 1–3–7–14–30 Tage als Fortschrittsbild, dann die eigenen Foto-Szenen mit Wort-Etiketten und der Reise-Streifen bis Bologna. Serie als 7 Striche mit freiem Tag.",
+ {"name": "Runde oben, Merktreppe, Foto-Szenen", "marke": "empfehlung",
+  "text": "Oben die Tagesrunde in einem Tipp (14 Karten, ca. 4 Min.), darunter die Merktreppe: fünf Stufen 1–3–7–14–30 Tage steigen nach rechts an, auf jeder Stufe ein Band mit der Wortzahl – oben angekommen sitzt das Wort, dann die eigenen Foto-Szenen mit Wort-Etiketten und der Reise-Streifen bis Bologna. Serie als 7 Striche mit freiem Tag.",
   "css": BASIS + TABS + FACH_CSS + ".@@w{padding:6px 20px 0}.@@hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}"
          ".@@sr{text-align:right}.@@sr b{font:800 26px/1 var(--font-mono)}.@@ti{display:flex;gap:3px;margin-top:4px}.@@ti i{width:9px;height:16px;border:var(--bw) solid var(--line);background:var(--fg)}.@@ti i.f{background:var(--c2)}.@@ti i.o{background:none}"
          ".@@rd{background:var(--card);border:var(--bw) solid var(--line);border-top:5px solid var(--ac2);padding:12px 14px 14px;margin-bottom:16px}"
          ".@@rd p{font:400 14px var(--font);color:var(--mute);margin:6px 0 12px}"
          ".@@sz{display:flex;gap:8px;margin:8px 0 14px}.@@sz>div{position:relative;border:var(--bw) solid var(--line);overflow:hidden;height:104px}"
-         ".@@tg{position:absolute;white-space:nowrap;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);font:700 12px var(--font-mono);padding:1px 5px}"
+         ".@@tg{position:absolute;white-space:nowrap;background:var(--ac);color:var(--onac);font:400 15px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}"
          ".@@cp{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-top:var(--bw) solid var(--line);font:700 12px var(--font);padding:3px 6px}"
          ".@@ts{display:flex;border:var(--bw) dashed var(--line);font:700 13px var(--font-mono);align-items:center}.@@ts b{background:var(--fg);color:var(--bg);padding:9px 10px}.@@ts span{padding:0 10px}",
   "body": SB + '<div class="@@w"><div class="@@hd"><div><div class="@@lb">Mo 14.12. · Italienisch</div><div class="@@h2" style="margin-top:4px">Wortfang</div></div>'
           '<div class="@@sr"><b>12</b> <span class="@@lb">Tage</span><div class="@@ti"><i></i><i></i><i></i><i></i><i></i><i class="f"></i><i class="o"></i></div></div></div>'
           '<div class="@@rd"><div class="@@lb">Tagesrunde</div><div class="@@h1" style="margin-top:4px">14 Karten fällig</div>'
           '<p>aus „Meine Küche“ und „Bar Centrale“ · ca. 4 Min. · ohne Strafpunkte</p><div class="@@bt">Runde starten</div></div>'
-          '<div class="@@lb" style="margin-bottom:6px">Karteikasten · 131 Wörter</div>' + faecher(128) +
+          '<div class="@@lb" style="margin-bottom:6px">Merktreppe · 131 Wörter</div>' + faecher(140) +
           '<div class="@@lb" style="margin-top:14px">Eigene Szenen</div><div class="@@sz"><div style="flex:1.5">' + kueche(104)
-          + '<span class="@@tg" style="left:30px;top:24px">la tazza</span><span class="@@tg" style="left:110px;top:62px">il cucchiaio</span><span class="@@cp">Meine Küche · 8</span></div>'
+          + '<span class="@@tg" style="left:30px;top:24px">la tazza</span><span class="@@tg" style="left:96px;top:58px">il cucchiaio</span><span class="@@cp">Meine Küche · 8</span></div>'
           '<div style="flex:1">' + bar(104) + '<span class="@@tg" style="left:20px;top:40px">il cornetto</span><span class="@@cp">Bar Centrale · 6</span></div></div>'
           '<div class="@@ts"><b>BOLOGNA</b><span>12.04.2027 · noch 119 Tage</span></div></div>' + tabs("heute")},
 
@@ -63,7 +63,7 @@ S["heute"] = {"titel": "Heute (Start)", "varianten": [
           '<div style="border:var(--bw) solid var(--line)"><div class="@@row on"><b>JETZT</b><span>Tagesrunde<small>14 Karten · 4 Min.</small></span><b>▶</b></div>'
           '<div class="@@row"><b>19:30</b><span>Küche wiederholen<small>Meine Küche · 3 Wörter</small></span><b>›</b></div>'
           '<div class="@@row"><b>BO</b><span>Reise Bologna<small>12.04.2027 · noch 119 Tage</small></span><b>›</b></div>'
-          '<div class="@@row"><b>DI</b><span>Morgen<small>9 Karten aus Fach 3</small></span><b>›</b></div></div>'
+          '<div class="@@row"><b>DI</b><span>Morgen<small>9 Karten aus Stufe 3</small></span><b>›</b></div></div>'
           '<div class="@@lb" style="margin:18px 0 8px">Zuletzt gefangen</div><div style="display:flex;gap:8px">'
           '<div style="flex:1;border:var(--bw) solid var(--line);height:120px;overflow:hidden">' + kueche(120) + '</div><div style="flex:1;border:var(--bw) solid var(--line);height:120px;overflow:hidden">' + bar(120) + '</div></div></div>' + tabs("heute")},
 
@@ -113,11 +113,11 @@ S["runde"] = {"titel": "Tagesrunde (eine Aufgabe)", "varianten": [
           '<div class="@@d3" style="position:absolute;left:20px;right:20px;bottom:40px;background:var(--rule);color:var(--mute);box-shadow:none">Überprüfen</div>'},
 
  {"name": "Karte aus der eigenen Küche", "marke": "empfehlung",
-  "text": "Eine Karteikarte mit dem Ausschnitt aus dem eigenen Foto und einer Markierung am Gegenstand; drei Antwort-Streifen mit Artikel in eigener Spalte; Anhören-Knopf; Zähler „Karte 5 von 14“ und Kartenkanten als Rest-Stapel. Fehler verschieben die Karte nur auf morgen.",
+  "text": "Der Ausschnitt aus dem eigenen Foto und einer Markierung am Gegenstand; drei Antwort-Streifen mit Artikel in eigener Spalte; Anhören-Knopf; Zähler „5/14“ und eine Bandleiste mit 14 Feldern. Fehler verschieben die Karte nur auf morgen.",
   "css": BASIS + ".@@w{padding:0 20px}.@@cn{font:700 16px var(--font-mono)}.@@stk{display:flex;gap:2px;flex:1}.@@stk i{flex:1;height:10px;border:var(--bw) solid var(--line);background:var(--c1)}.@@stk i.d{background:var(--fg)}"
          ".@@kc{background:var(--card);border:var(--bw) solid var(--line);border-top:5px solid var(--ac2);margin-top:6px}"
          ".@@im{position:relative;height:190px;border-bottom:var(--bw) solid var(--line);overflow:hidden}.@@pin{position:absolute;left:70px;top:70px;width:66px;height:66px;border:3px solid var(--ac2)}"
-         ".@@kq{padding:12px 14px 14px;background:repeating-linear-gradient(var(--card) 0 27px,var(--rule) 27px 28px)}"
+         ".@@kq{padding:12px 14px 14px}"
          ".@@an{display:grid;grid-template-columns:56px 1fr 40px;align-items:center;border:var(--bw) solid var(--line);background:var(--card);margin-top:8px;height:56px}"
          ".@@an i{font:700 15px var(--font-mono);font-style:normal;text-align:center;border-right:var(--bw) solid var(--line);height:100%;display:flex;align-items:center;justify-content:center}"
          ".@@an b{font:800 21px var(--font-mono);padding-left:12px}.@@an.on{background:var(--ac);box-shadow:inset 0 0 0 2px var(--line)}"
@@ -147,7 +147,7 @@ S["runde"] = {"titel": "Tagesrunde (eine Aufgabe)", "varianten": [
          ".@@fr{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:var(--bw) dashed var(--line)}"
          ".@@wd{font:800 46px var(--font-mono)}.@@bk{flex:1;padding:18px}.@@two{position:absolute;left:20px;right:20px;bottom:40px;display:flex;gap:10px}"
          ".@@two div{flex:1;border:var(--bw) solid var(--line);border-radius:var(--radius);padding:10px;text-align:center;font:800 17px var(--font-head)}.@@two small{display:block;font:400 13px var(--font)}",
-  "body": SB + TOPX.replace("{mid}", '<span class="@@lb" style="flex:1">Karte 5 von 14 · Fach 3</span>')
+  "body": SB + TOPX.replace("{mid}", '<span class="@@lb" style="flex:1">Karte 5 von 14 · Stufe 3</span>')
           + '<div class="@@w"><div class="@@cd"><div class="@@fr"><span class="@@lb">Italienisch</span><span class="@@wd">la tazza</span>' + svg("laut") + '</div>'
           '<div class="@@bk"><div class="@@lb">Deutsch</div><div class="@@h2">die Tasse · Mz. le tazze</div><p style="font:italic 400 17px var(--font);margin-top:12px">„Bevo il caffè nella tazza blu.“</p>'
           '<p style="font:400 14px var(--font);color:var(--mute);margin-top:4px">Ich trinke den Kaffee aus der blauen Tasse.</p></div></div></div>'

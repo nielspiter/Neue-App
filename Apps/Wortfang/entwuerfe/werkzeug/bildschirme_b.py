@@ -16,8 +16,8 @@ S["fangen"] = {"titel": "Fangen (Ergebnis nach dem Foto)", "varianten": [
                     [("la tazza", "die Tasse"), ("il cucchiaio", "der Löffel"), ("il piattino", "die Untertasse"), ("il barattolo", "das Glas, die Dose"), ("la finestra", "das Fenster")])
           + '<div class="@@d3" style="position:absolute;left:20px;right:20px;bottom:40px">Weiter</div>'},
 
- {"name": "Nummern am Foto + Karteiliste", "marke": "empfehlung",
-  "text": "Oben das eigene Foto mit nummerierten Markierungen an den Dingen; darunter je Wort eine Zeile wie auf einer Karteikarte: Artikel und Wort groß, Übersetzung, Beispielsatz, Sicherheit als Wort; unsichere Wörter mit Stempel „bitte prüfen“ und Stift. Unten Szenen-Name und breiter Knopf „Als Szene sichern“ – Foto bis Szene in 3 Tipps.",
+ {"name": "Nummern am Foto + Wortliste", "marke": "empfehlung",
+  "text": "Oben das eigene Foto mit nummerierten Markierungen an den Dingen; darunter je Wort eine Zeile: Artikel und Wort groß, Übersetzung, Beispielsatz, Sicherheit als Wort; unsichere Wörter mit Stempel „bitte prüfen“ und Stift. Unten Szenen-Name und breiter Knopf „Als Szene sichern“ – Foto bis Szene in 3 Tipps.",
   "css": BASIS + PRF + ".@@im{position:relative;height:214px;border-bottom:var(--bw) solid var(--line);overflow:hidden}"
          ".@@n{position:absolute;width:26px;height:26px;background:var(--ac);color:var(--onac);border:var(--bw) solid var(--line);font:700 14px/23px var(--font-mono);text-align:center}"
          ".@@hd{display:flex;justify-content:space-between;align-items:baseline;padding:10px 16px 4px}"
@@ -88,7 +88,7 @@ S["szenen"] = {"titel": "Szenen (eigene + Startpaket)", "varianten": [
           + duotabs("ueben")},
 
  {"name": "Registerkarten + Szenen-Liste", "marke": "empfehlung",
-  "text": "Reiter wie im Karteikasten: „Meine 6“, „Startpaket 12“, „Reise Bologna“. Jede Szene als Zeile mit Foto-Ausschnitt, Name, Wortzahl, fällig heute und Datum; rechts ein Mini-Stapel. Das Startpaket als schlichte zweispaltige Textliste.",
+  "text": "Reiter oben: „Meine 6“, „Startpaket 12“, „Reise Bologna“. Jede Szene als Zeile mit Foto-Ausschnitt, Name, Wortzahl, fällig heute und Datum; rechts ein Mini-Stapel. Das Startpaket als schlichte zweispaltige Textliste.",
   "css": BASIS + TABS + ".@@w{padding:6px 16px}.@@rg{display:flex;gap:4px;margin:12px 0 0}.@@rg span{border:var(--bw) solid var(--line);border-bottom:0;padding:7px 10px;font:700 13px var(--font-mono);background:var(--card);color:var(--mute)}"
          ".@@rg span.on{background:var(--ac);color:var(--onac);padding-top:10px;margin-top:-3px}"
          ".@@bx{border:var(--bw) solid var(--line);background:var(--card)}.@@ro{display:grid;grid-template-columns:74px 1fr 30px;gap:10px;align-items:center;padding:8px;border-bottom:1px solid var(--rule)}"
@@ -150,19 +150,19 @@ S["woerter"] = {"titel": "Wörter (Sammlung + Wiederholungsplan)", "varianten": 
           + "".join(f'<div class="@@r2"><i>{svg("laut")}</i><div><b>{a}</b>{b}</div></div>' for a, b in [("la tazza", "die Tasse"), ("il cucchiaio", "der Löffel"), ("il cornetto", "das Hörnchen"), ("la finestra", "das Fenster")])
           + duotabs("ueben")},
 
- {"name": "Karteikasten-Fächer + Plan", "marke": "empfehlung",
-  "text": "Das Fortschrittsbild: fünf Fächer 1–3–7–14–30 Tage, jedes mit seinem Kartenstapel in eigener Farbe und Zahl. Darunter eine Zeile „heute 14 · morgen 9 · diese Woche 41“, dann die Wortliste mit Fach und nächstem Termin; unsichere Wörter gestempelt.",
+ {"name": "Merktreppe + Plan", "marke": "empfehlung",
+  "text": "Das Fortschrittsbild groß: die Merktreppe mit fünf Stufen 1–3–7–14–30 Tage, auf jeder Stufe ein Band mit der Wortzahl. Darunter eine Zeile „heute 14 · morgen 9 · diese Woche 41“, dann die Wortliste mit Fach und nächstem Termin; unsichere Wörter gestempelt.",
   "css": BASIS + TABS + FACH_CSS + PRF + ".@@w{padding:6px 16px}.@@pl{display:flex;border:var(--bw) solid var(--line);margin:12px 0 10px;background:var(--card)}"
          ".@@pl div{flex:1;padding:6px 8px;border-right:var(--bw) solid var(--line)}.@@pl div:last-child{border:0}.@@pl b{font:800 22px var(--font-head);display:block}"
          ".@@ro{display:grid;grid-template-columns:1fr auto;padding:7px 0;border-bottom:1px solid var(--line)}.@@ro b{font:800 16px var(--font-mono)}.@@ro span{font:400 13px var(--font);color:var(--mute)}"
          ".@@ro em{font:700 12px var(--font-mono);font-style:normal;text-align:right}",
-  "body": SB + '<div class="@@w"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="@@h1">Wörter</span><span class="@@lb">131 im Kasten</span></div>'
+  "body": SB + '<div class="@@w"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="@@h1">Wörter</span><span class="@@lb">131 gesammelt</span></div>'
           '<div style="margin-top:10px">' + faecher(190) + '</div>'
           '<div class="@@pl"><div><span class="@@lb">heute</span><b>14</b></div><div><span class="@@lb">morgen</span><b>9</b></div><div><span class="@@lb">diese Woche</span><b>41</b></div></div>'
           + "".join(f'<div class="@@ro"><div><b>{a}</b> <span>{b}</span></div><em>{c}</em></div>' for a, b, c in [
-              ("la tazza", "die Tasse", "Fach 3 · 21.12."), ("il cornetto", "das Hörnchen", "Fach 1 · heute"), ("il cucchiaio", "der Löffel", "Fach 2 · 17.12."),
-              ("il binario", "das Gleis", "Fach 5 · 13.01.")])
-          + '<div class="@@ro"><div><b>il barattolo</b> <span class="@@pf">bitte prüfen</span></div><em>Fach 1 · heute</em></div></div>' + tabs("woerter")},
+              ("la tazza", "die Tasse", "Stufe 3 · 21.12."), ("il cornetto", "das Hörnchen", "Stufe 1 · heute"), ("il cucchiaio", "der Löffel", "Stufe 2 · 17.12."),
+              ("il binario", "das Gleis", "Stufe 5 · 13.01.")])
+          + '<div class="@@ro"><div><b>il barattolo</b> <span class="@@pf">bitte prüfen</span></div><em>Stufe 1 · heute</em></div></div>' + tabs("woerter")},
 
  {"name": "Fälligkeits-Streifen 30 Tage", "marke": "",
   "text": "Ein waagerechter Streifen über die nächsten 30 Tage: je Tag ein senkrechter Strich, so hoch wie die Zahl fälliger Wörter; heute markiert. Darunter die Wörter nach Termin gruppiert.",
@@ -176,17 +176,17 @@ S["woerter"] = {"titel": "Wörter (Sammlung + Wiederholungsplan)", "varianten": 
           '<div class="@@gh">Morgen · 9</div><div class="@@ro"><span>il cucchiaio</span><span>der Löffel</span></div><div class="@@ro"><span>la finestra</span><span>das Fenster</span></div></div>' + tabs("woerter")},
 
  {"name": "Wörterbuch A–Z mit Daumenregister", "marke": "",
-  "text": "Alle Wörter alphabetisch in zwei Spalten wie ein Wörterbuch, am rechten Rand ein Daumenregister A–Z. Hinter jedem Wort ein kleiner Punkt-Code für das Fach (1–5).",
+  "text": "Alle Wörter alphabetisch in zwei Spalten wie ein Wörterbuch, am rechten Rand ein Daumenregister A–Z. Hinter jedem Wort ein kleiner Punkt-Code für die Stufe (1–5).",
   "css": BASIS + TABS + ".@@w{padding:6px 44px 0 16px}.@@cl{columns:2;column-gap:14px;column-rule:1px solid var(--line);margin-top:10px}"
          ".@@e{break-inside:avoid;padding:4px 0;font:400 13px var(--font)}.@@e b{font:800 15px var(--font-mono);display:block}.@@lt{font:800 26px var(--font-head);color:var(--ac2);border-bottom:var(--bw) solid var(--line);margin:4px 0}"
          ".@@dr{position:absolute;right:0;top:110px;width:30px;display:flex;flex-direction:column}.@@dr b{height:26px;background:var(--fg);color:var(--bg);font:700 12px/26px var(--font-mono);text-align:center;border-bottom:1px solid var(--bg)}.@@dr b.on{background:var(--ac);color:var(--onac)}",
-  "body": SB + '<div class="@@w"><div class="@@h1">Wörter</div><div class="@@lb">131 · Fach ●○○○○</div><div class="@@cl"><div class="@@lt">B</div>'
+  "body": SB + '<div class="@@w"><div class="@@h1">Wörter</div><div class="@@lb">131 · Stufe ●○○○○</div><div class="@@cl"><div class="@@lt">B</div>'
           + "".join(f'<div class="@@e"><b>{a}</b>{b}</div>' for a, b in [("il barattolo", "Glas, Dose ●○○○○"), ("il bicchiere", "Glas ●●●○○"), ("il binario", "Gleis ●●●●●"), ("la brioche", "Hörnchen ●●○○○")])
           + '<div class="@@lt">C</div>' + "".join(f'<div class="@@e"><b>{a}</b>{b}</div>' for a, b in [("il caffè", "Kaffee ●●●●○"), ("il cassetto", "Schublade ●●○○○"), ("il conto", "Rechnung ●●●○○"), ("il cornetto", "Hörnchen ●○○○○"), ("il cucchiaio", "Löffel ●●○○○"), ("la ciotola", "Schüssel ●○○○○"), ("il coperto", "Gedeck ●○○○○")])
           + '</div></div><div class="@@dr">' + "".join(f'<b class="{"on" if c == "C" else ""}">{c}</b>' for c in "ABCDFGLMPST") + '</div>' + tabs("woerter")},
 
  {"name": "Etiketten-Wand", "marke": "",
-  "text": "Wörter als Prägeband-Etiketten in fließender Anordnung; die Bandfarbe zeigt das Fach (1 bis 5), die Länge ergibt sich aus dem Wort. Oben ein Filter nach Szene, unten die Zahl fälliger Wörter mit Knopf.",
+  "text": "Wörter als Prägeband-Etiketten in fließender Anordnung; die Bandfarbe zeigt die Stufe (1 bis 5), die Länge ergibt sich aus dem Wort. Oben ein Filter nach Szene, unten die Zahl fälliger Wörter mit Knopf.",
   "css": BASIS + TABS + ".@@w{padding:6px 16px}.@@f{display:flex;gap:6px;margin:10px 0}.@@f span{border:var(--bw) solid var(--line);padding:4px 9px;font:700 13px var(--font)}.@@f span.on{background:var(--fg);color:var(--bg)}"
          ".@@wl{display:flex;flex-wrap:wrap;gap:8px}.@@tp{color:var(--onac);font:700 17px var(--font-mono);letter-spacing:.05em;padding:6px 12px;text-transform:uppercase;border:var(--bw) solid var(--line);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}"
          ".@@lg{display:flex;gap:10px;margin-top:16px;font:700 12px var(--font-mono)}.@@lg i{display:inline-block;width:14px;height:10px;margin-right:3px;border:1px solid var(--line)}",
@@ -213,7 +213,7 @@ S["ich"] = {"titel": "Ich (Profil, Sprache, Serie)", "varianten": [
           '<div class="@@h2" style="margin-top:16px">Erfolge</div><div style="margin-top:8px;font:700 15px var(--font)">Feuerfest · Stufe 2</div><div class="@@pb"><i></i></div></div>' + duotabs("profil")},
 
  {"name": "Lernausweis", "marke": "empfehlung",
-  "text": "Oben ein Lernausweis wie eine Karteikarte: Lernsprache, Niveau, Anlass mit Reisedatum, Minuten je Tag. Darunter die Serie als 7 Kästchen der Woche mit dem freien Tag (1 je Woche, ohne Bezahlen). Dann die App-Sprache direkt sichtbar: „Wie das iPhone“ + 8 Sprachen in zwei Spalten. Zuletzt Datenschutz-Zeile.",
+  "text": "Oben ein Lernausweis: Lernsprache, Niveau, Anlass mit Reisedatum, Minuten je Tag. Darunter die Serie als 7 Kästchen der Woche mit dem freien Tag (1 je Woche, ohne Bezahlen). Dann die App-Sprache direkt sichtbar: „Wie das iPhone“ + 8 Sprachen in zwei Spalten. Zuletzt Datenschutz-Zeile.",
   "css": BASIS + TABS + ".@@w{padding:4px 16px}.@@id{background:var(--card);border:var(--bw) solid var(--line);border-top:5px solid var(--ac2);display:grid;grid-template-columns:1fr 1fr}"
          ".@@id div{padding:7px 10px;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule)}.@@id b{display:block;font:800 16px var(--font-mono)}"
          ".@@wk{display:flex;gap:4px;margin-top:6px}.@@wk span{flex:1;height:46px;border:var(--bw) solid var(--line);font:700 11px var(--font-mono);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card)}"
