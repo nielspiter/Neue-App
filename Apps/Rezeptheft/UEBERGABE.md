@@ -23,20 +23,29 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
 - Annahmen (Alles auf Auto): Bau mit Platz 1; keine KI für Video-Links; Teilen-Erweiterung erst Fassung 2.
 - Aufgabe beim Inhaber: App-Eintrag bei Apple (`koordination/projektseite/fragen/rezepte-appstore-eintrag.json`), sonst kein TestFlight.
 
-## Stand Konto 2 (14.12.2026, ab 16:15 Wien)
-- Übernahme gemeldet (VERLAUF.md, `koordination/meldungen/an-steuerung.md`). Startauftrag `koordination/start-konto2/rezepte.md` (cznay1). Wecker „Wecker › Rezepte & Wochenplan (stündlich)“ (Minute 17).
-- Erster Prüflauf (Run 49300067646) war ohne Rechner abgebrochen → neu angestoßen, wartet in der Warteschlange (Mac-Rechner knapp).
-- Design-Neuentwurf nach SOLL.md 15:40–18:35 in `entwuerfe/v2/` (5 Grundstile, 8 Bildschirme × 5 Varianten, Bilder, `bewertung.md`, Zweitprüfer `bewerter2.md`).
-  Empfehlung: Grundstil **Bonschiene** (Bonrot #D2241A auf Edelstahlgrau, JetBrains Mono + Atkinson Hyperlegible, 0 px Ecken, Zackenkante), Platz 1 überall Variante 2.
-  Zweitprüfer: Speichern und Einkauf wirkten in Graustufen wie Kopie → werden im Aufbau umgebaut; Stile 4/5 ersetzt (Register-Konflikt).
-- Astra: `frage-design-rezepte-1` (blind, 11 Bildtafeln; Schlüssel der gemischten Reihenfolge in `entwuerfe/v2/astra-schluessel.json`) und
-  `frage-design-rezepte-entwurf-1` (Astra entwirft selbst, SOLL.md 18:35) in `docs/qualitaet/gegenlesen/anfrage.txt` (cznay1) eingereiht.
-- Einbau Bonschiene in Swift läuft (zentrale Stil-Werte `Palette`/`Typo`, Schriften als TTF in `Resources/Fonts`, `UIAppFonts`).
+## Stand Konto 2 (14.12.2026, zuletzt ca. 18:00 Wien)
+- Übernahme gemeldet. Startauftrag `koordination/start-konto2/rezepte.md` (cznay1). Wecker „Wecker › Rezepte & Wochenplan (stündlich)“ (Minute 17) weckt diesen Chat.
+- Design: `entwuerfe/v2/` (5 Grundstile, 8 Bildschirme × 5 Varianten, nachgebessert nach Zweitprüfer `bewerter2.md`). Grundstil **Bonschiene**
+  (Bonrot #D2241A, Edelstahlgrau #E4E7EA, Golos Text + JetBrains Mono, 0 px, Zackenkante), Platz 1 überall Variante 2. Stilregister eingetragen (cznay1).
+- App: Bonschiene eingebaut (Commit cfaad7be: `Sources/Views/Bonschiene.swift` mit `Typo`/`Bon`, `Palette` neu, Schriften in `Resources/Fonts`, `UIAppFonts`,
+  40 neue Textschlüssel in 8 Sprachen). **Noch nie kompiliert.** Prüflauf 49326355473 (workflow_dispatch, Stand cfaad7be) wartet auf Mac-Rechner.
+  Offen im Aussehen: Kern-Fragebogen/Bezahlseite nur umgefärbt; einige Auswahl-Listen noch rund; Plus-Blatt zeigt nur „Link gefunden“ (Zwischenablage-Abfrage).
+- Astra (cznay1 `docs/qualitaet/gegenlesen/anfrage.txt`, Ergebnis jeweils `docs/qualitaet/gegenlesen/<name>.md`):
+  `frage-design-rezepte-1` (blind, erste Fassung v2; Reihenfolge-Schlüssel `entwuerfe/v2/astra-schluessel.json`), `frage-design-rezepte-entwurf-1`
+  (Astra entwirft selbst; HTML rendern nach `entwuerfe/astra/`), `frage-name-rezepte-1` (Namen + 3 SVG-Symbole). Alle warten (Läufe stauen sich).
+- Marke (SOLL.md 19:40/19:50, Abschnitt 13 im Soll): „Rezeptheft“ fällt durch. Claude-Namen `marke/namen-claude.md`: 1 Cookrail, 2 Cookpass, 3 Dishrail
+  (App-Store/Domains ungeprüft: itunes.apple.com und rdap.org hier gesperrt; Marke nur Websuche → nach Entscheidung Eintrag in `koordination/HUERDEN.md`).
+- Recherche (SOLL.md 19:30): `recherche/` – 27 Videos (20 neu, an `docs/leitbild/videos/auftraege.md` angehängt), ca. 80 Quellen, 64 Stimmen, Funktionsliste 64
+  (16 fehlen noch; wichtigste Lücken: Teilen-Erweiterung, Einkaufsliste teilen/exportieren, Sicherung/Import aus Paprika, Tags/Filter/Favoriten, „gekocht“-Anzeige
+  und Plan verschieben). Achtung: ReciMe fasst Zutaten evtl. inzwischen zusammen (WhistleOut) → Vorsprung V1 prüfen (Video Nr. 14).
 
 ## Nächster Schritt (Konto 2)
-1. Astra-Ergebnisse lesen (`docs/qualitaet/gegenlesen/frage-design-rezepte-1.md`, `…-entwurf-1.md`), Astra-HTML rendern nach `entwuerfe/astra/`, Runde 2 (Erwiderung) bis Einigung, `entwuerfe/abstimmung.md`.
-2. Ergebnis in die App, Entwurfs-Frage `koordination/projektseite/fragen/rezepte-entwuerfe.json` als „erledigt – vorab freigegeben“, Stilregister-Zeilen eintragen.
-3. Prüflauf abwarten, Fehler beheben, dann TestFlight (App-Eintrag bei Apple nötig: Frage `rezepte-appstore-eintrag`).
+1. Jede Runde: Prüflauf prüfen (`gh api "repos/nielspiter/neue-app/actions/runs?branch=claude/rezepte-leitbild&per_page=1"`); bei Fehlern Logs lesen, beheben, EIN neuer Lauf.
+2. Astra-Ergebnisse lesen, sobald da: Design Runde 2 (Erwiderung, mit Astras eigenen Entwürfen, blind gemeinsam) → `entwuerfe/abstimmung.md`; Name: beide Listen
+   blind gemeinsam bewerten (Runde 2 an Astra), Ergebnis übernehmen → Markenidee → Symbol (Claude ≥ 3 SVG in `marke/`) → Stil an Marke anpassen.
+3. Entwurfs-Frage `koordination/projektseite/fragen/rezepte-entwuerfe.json` aus `entwuerfe/v2/entwuerfe.json` als „erledigt – vorab freigegeben“ (18:15 A) anlegen.
+4. Lücken aus `recherche/funktionsliste.md` als Aufgaben auf die Projektseite, die wichtigsten in Fassung 1 einplanen.
+5. Danach TestFlight (App-Eintrag bei Apple nötig, Frage `rezepte-appstore-eintrag`).
 
 ## Nächster Schritt laut Konto 1 (älter, 15:35 UTC)
 1. Prüflauf 49300067646 (Commit 672a5a0b8): Bau-Job nie gestartet, nach 45 Min Mac-Wartezeit abgebrochen (kein Code-Fehler).
