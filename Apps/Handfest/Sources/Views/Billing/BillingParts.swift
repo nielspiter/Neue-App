@@ -29,7 +29,7 @@ final class Navigator {
 
 extension Int {
     /// Betrag in Cent als Euro-Text der Gerätesprache, z. B. „1.234,50 €“.
-    var euro: String { (Decimal(self) / 100).formatted(.currency(code: "EUR")) }
+    var euro: String { (Decimal(self) / 100).formatted(.currency(code: "EUR").locale(LanguageSettings.shared.locale)) }
 }
 
 extension DocumentStatus {
@@ -108,7 +108,7 @@ struct DocumentRow: View {
         case .draft: return number + " · " + T("row.draft")
         case .paid:
             if let last = doc.payments.map(\.date).max() {
-                return number + " · " + T("row.paidOn", last.formatted(.dateTime.day().month()))
+                return number + " · " + T("row.paidOn", last.formatted(.dateTime.day().month().locale(LanguageSettings.shared.locale)))
             }
             return number
         case .overdue:
@@ -123,9 +123,9 @@ struct DocumentRow: View {
             return number
         case .sent:
             if doc.kind == .offer, let due = doc.dueDate {
-                return number + " · " + T("row.validUntil", due.formatted(.dateTime.day().month()))
+                return number + " · " + T("row.validUntil", due.formatted(.dateTime.day().month().locale(LanguageSettings.shared.locale)))
             }
-            if let due = doc.dueDate { return number + " · " + T("row.dueOn", due.formatted(.dateTime.day().month())) }
+            if let due = doc.dueDate { return number + " · " + T("row.dueOn", due.formatted(.dateTime.day().month().locale(LanguageSettings.shared.locale))) }
             return number
         }
     }

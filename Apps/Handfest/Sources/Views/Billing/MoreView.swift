@@ -73,6 +73,17 @@ struct MoreView: View {
                 } footer: {
                     Text(T("more.local"))
                 }
+                Section {
+                    NavigationLink {
+                        LanguageView()
+                    } label: {
+                        LabeledContent {
+                            Text(LanguageSettings.shared.choice.nativeName)
+                        } label: {
+                            Label(T("language.title"), systemImage: "globe")
+                        }
+                    }
+                }
             }
             .navigationTitle(T("tab.more"))
         }
@@ -239,5 +250,35 @@ struct OverviewView: View {
             }
         }
         .navigationTitle(T("overview.title"))
+    }
+}
+
+/// Sprachauswahl (Inhaber 14.12.2026): „Wie das iPhone“ und 8 Sprachen, wirkt sofort.
+struct LanguageView: View {
+    @Environment(\.theme) private var theme
+    private var settings: LanguageSettings { LanguageSettings.shared }
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(AppLanguageChoice.allCases) { choice in
+                    Button {
+                        settings.select(choice)
+                    } label: {
+                        HStack {
+                            Text(choice.nativeName).foregroundStyle(.primary)
+                            Spacer()
+                            if settings.choice == choice {
+                                Image(systemName: "checkmark").foregroundStyle(theme.accent)
+                            }
+                        }
+                    }
+                    .accessibilityAddTraits(settings.choice == choice ? .isSelected : [])
+                }
+            } footer: {
+                Text(T("language.footer"))
+            }
+        }
+        .navigationTitle(T("language.title"))
     }
 }

@@ -420,3 +420,6 @@
 "quote.ask.intro" = "vielen Dank für Ihr Angebot. Bevor ich zusage, habe ich noch ein paar Fragen:";
 "quote.ask.closing" = "Vielen Dank und freundliche Grüße";
 "quote.lines.summary" = "%d Zeilen erklärt, %d zum Nachfragen";
+"language.title" = "Sprache";
+"language.system" = "Wie das iPhone";
+"language.footer" = "Gilt sofort für alle Texte dieser App. Allgemeine Bildschirme wie Abo und Datenschutz wechseln beim nächsten Start der App.";

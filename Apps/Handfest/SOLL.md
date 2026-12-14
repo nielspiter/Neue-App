@@ -38,6 +38,15 @@ im Abo ohne Obergrenze. Deutsche Store-Preise des Leitbilds noch nicht gesehen (
 welche Zusagen sind erlaubt? Empfehlung: nur „erstellt E-Rechnungen im Format XRechnung (EN 16931)“, keine Zusage „rechtssicher“
 oder „GoBD“, Hinweis „steuerliche Fragen klärt Ihr Steuerberater“.
 
+**Sprachen (Inhaber 14.12.2026, SOLL.md 04:30/04:40):** erste Fassung in DE, EN, FR, ES, IT, PT, NL, PL; im Bereich „Mehr“ → „Sprache“
+mit „Wie das iPhone“ und den 8 Sprachen, wirkt sofort für alle App-Texte, Beträge und Datum. Kern-Bildschirme (Abo, Datenschutz) und die
+Sprache der KI-Vorschläge folgen ab dem nächsten Start (die App setzt die bevorzugte Sprache, ohne den Kern zu ändern).
+
+**2. Schritt nach der ersten Testversion (Auftrag 04:15, Leitbild hat Webversion + Konto-Abgleich):** Invoice Simple bietet Zugang
+von Handy, Tablet und Computer und Abgleich über das Konto („access your Invoice Simple account from any device“, „built-in cloud sync“,
+invoicesimple.com/features/access-securely-device-anywhere, gelesen 14.12.2026). Bei uns: Webversion + Anmeldung mit Apple-ID +
+Abgleich über die iCloud des Nutzers (keine eigenen Server, Daten bleiben beim Nutzer).
+
 **Bildschirme für die Entwurfsseite:** Start (Rechnungsliste) · Rechnung schreiben (Kernablauf) · Menüleiste · Angebote (Liste,
 Umwandeln) · Senden/E-Rechnung (Ergebnis) · Mehr/Firma (Profil) · Gesamtbild.
 

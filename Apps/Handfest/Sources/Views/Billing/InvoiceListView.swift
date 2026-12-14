@@ -83,7 +83,7 @@ struct InvoiceListView: View {
     private var groups: [MonthGroup] {
         var result: [MonthGroup] = []
         for doc in visible {
-            let title = doc.issueDate.formatted(.dateTime.month(.wide).year())
+            let title = doc.issueDate.formatted(.dateTime.month(.wide).year().locale(LanguageSettings.shared.locale))
             if let last = result.indices.last, result[last].title == title {
                 result[last].docs.append(doc)
             } else {

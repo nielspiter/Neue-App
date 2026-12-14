@@ -26,6 +26,7 @@ struct HandfestApp: App {
             .environment(core)
             .environment(store)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.locale, LanguageSettings.shared.locale)
         }
     }
 }

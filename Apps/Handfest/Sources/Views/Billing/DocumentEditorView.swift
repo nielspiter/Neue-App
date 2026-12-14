@@ -353,7 +353,7 @@ struct DocumentEditorView: View {
         Section {
             ForEach(doc.payments) { payment in
                 HStack {
-                    Text(payment.date.formatted(date: .abbreviated, time: .omitted))
+                    Text(payment.date.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale)))
                     if !payment.note.isEmpty { Text(payment.note).foregroundStyle(.secondary) }
                     Spacer()
                     Text(payment.amountCents.euro).monospacedDigit()

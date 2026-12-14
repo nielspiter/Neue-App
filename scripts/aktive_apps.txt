@@ -3,3 +3,5 @@
 # Datei leeren oder löschen hebt die Pause auf.
 GainPlate
 Wiederwert
+# 14.12.2026: Handfest auf diesem App-Zweig für den einen Prüflauf der ersten Testversion (LEITBILD_VERFAHREN Schritt 6).
+Handfest

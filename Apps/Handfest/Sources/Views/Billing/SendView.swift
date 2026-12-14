@@ -101,7 +101,7 @@ struct SendView: View {
                     .listRowBackground(Color.clear)
                 }
                 if let sent = doc.sentAt {
-                    Label(T("send.sentOn", sent.formatted(date: .abbreviated, time: .omitted)), systemImage: "checkmark.seal.fill")
+                    Label(T("send.sentOn", sent.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale))), systemImage: "checkmark.seal.fill")
                         .foregroundStyle(.green)
                 } else {
                     Button {

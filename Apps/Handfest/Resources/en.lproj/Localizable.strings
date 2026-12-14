@@ -420,3 +420,6 @@
 "quote.ask.intro" = "thank you for your quote. Before I accept, I have a few questions:";
 "quote.ask.closing" = "Thank you and kind regards";
 "quote.lines.summary" = "%d lines explained, %d to ask about";
+"language.title" = "Language";
+"language.system" = "Same as iPhone";
+"language.footer" = "Applies right away to all text in this app. General screens such as subscription and privacy switch the next time you open the app.";
