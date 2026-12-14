@@ -52,7 +52,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - 14.12. ~16:15 Wien (Konto 2, Wecker): **Konto 2 übernimmt Jagd-Karte bis Mi 16.12. 9:00 Wien** (Startauftrag
   `koordination/start-konto2/jagdkarte.md` auf cznay1). Meldung ÜBERNOMMEN gepusht; Projektdatei `koordination/projektseite/projekte/jagdkarte.json`:
   Aufgabe 32 erledigt, neue Aufgaben 37–40 (Design-Vorgaben 16:30–18:15). Vorgänger-Chat (session_017o49zAaicZh8vWFHXsVNs2) war über 150.000
-  Tokens → Nachfolger „1 App-Programmierung › Jagd-Karte (Teil 2)“ gestartet, Wecker auf ihn umgezogen.
+  Tokens → Nachfolger „1 App-Programmierung › Jagd-Karte (Teil 2)“ session_017o49zBNvUh2GMPoUM8JjRV gestartet; neuer Wecker
+  trig_01VDeWK6xs7bdxAj1nFctsAy weckt ihn stündlich. Der alte Wecker trig_01AYhwPVcZ7AZwfJxFg1VD7g (an den Vorgänger gebunden) ließ sich
+  nicht löschen (Erlaubnis verweigert) – **Steuerung bitte löschen**; der Vorgänger endet bei jedem Wecken still, Teil 2 arbeitet.
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 1. **Aufgabe 37 – Bewertung und Abstand** (SOLL.md 17:00/17:15/17:30 auf cznay1): je Bildschirm der v3-Entwürfe (`entwuerfe/v3/`) Punkte A–F
