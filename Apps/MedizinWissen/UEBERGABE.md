@@ -38,6 +38,9 @@ Wecker „Wecker › Medizin-Wissen (stündlich)“ = trig_016PagcRJrdLKY1GK48oK
   gelesen; übernommen: Fallfrage zweistufig (falsch → rot + Begründung, Lösung verdeckt, zweiter Versuch; Wertung sicher/unsicher/nochmal), Antworten durchstreichen,
   Export „Für Anki“ (Tab-Textdatei, AnkiExport in DecksView.swift). Neuer Prüflauf 49382158936 (Commit 3cfe3fe2). Astra: Lauf 49381566512 läuft, unsere Zeilen noch offen.
 
+- Teil 3 (14.12. ~21:55 Wien): Prüflauf 49382158936 erneut ohne Mac abgebrochen → rerun-failed-jobs gestartet. Fachbegriffe (key_terms) werden im Stapel gespeichert
+  (Deck.termNames/termShorts) und in der Stapel-Ansicht aufklappbar gezeigt. Entscheidungen in koordination/entscheidungen/medizinwissen.md nachgetragen.
+
 ## Nächste Schritte (in dieser Reihenfolge)
 A. Prüflauf 49382158936 ansehen (bei „cancelled“ ohne Schritte = kein Mac frei: rerun-failed-jobs) (gh api repos/nielspiter/neue-app/actions/runs?branch=claude/medizinwissen-leitbild); Fehler beheben, bis grün; dann TestFlight (testflight.yml, wie andere Apps).
 
