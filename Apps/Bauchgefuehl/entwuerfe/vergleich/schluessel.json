@@ -1,0 +1,32 @@
+{
+ "1": {
+  "K1": "Claude Mutterpass",
+  "K2": "Astra 1-a",
+  "K3": "Astra 1-b"
+ },
+ "2": {
+  "K1": "Astra 2-a",
+  "K2": "Claude Mutterpass",
+  "K3": "Astra 2-b"
+ },
+ "3": {
+  "K1": "Astra 3-b",
+  "K2": "Astra 3-a",
+  "K3": "Claude Mutterpass"
+ },
+ "4": {
+  "K1": "Claude Mutterpass",
+  "K2": "Astra 4-b",
+  "K3": "Astra 4-a"
+ },
+ "5": {
+  "K1": "Astra 5-a",
+  "K2": "Astra 5-b",
+  "K3": "Claude Mutterpass"
+ },
+ "6": {
+  "K1": "Astra 6-b",
+  "K2": "Claude Mutterpass",
+  "K3": "Astra 6-a"
+ }
+}

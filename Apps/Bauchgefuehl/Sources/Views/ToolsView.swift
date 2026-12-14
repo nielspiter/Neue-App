@@ -53,6 +53,20 @@ struct ToolsView: View {
                         .font(Pass.body(14))
                         .foregroundStyle(Pass.mute)
                         .padding(.bottom, 8)
+                    // Aus Astras Entwurf 4-a übernommen: der eiligste Weg als großer Knopf ganz oben.
+                    NavigationLink { ContractionTimerView() } label: {
+                        HStack {
+                            Text(T("tool.contractions")).font(Pass.head(20, relativeTo: .title3))
+                            Spacer()
+                            Image(systemName: "arrow.right").font(.system(size: 18, weight: .bold))
+                        }
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 16)
+                        .frame(maxWidth: .infinity, minHeight: 58)
+                        .background(Pass.ink, in: RoundedRectangle(cornerRadius: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.vertical, 6)
                     ForEach(Self.groups) { group in
                         Text(T(group.key).uppercased())
                             .font(Pass.caption).tracking(0.9)
@@ -82,14 +96,16 @@ struct ToolsView: View {
 
     private func row(_ tool: Tool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Rectangle().fill(Pass.stamp).frame(width: 12, height: 2).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 5 }
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("tool.\(tool.rawValue)")).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
                 Text(T("tool.\(tool.rawValue).sub")).font(Pass.body(13, relativeTo: .footnote)).foregroundStyle(Pass.mute)
             }
             Spacer(minLength: 8)
             if tool.isPlus && !core.purchases.isPremium {
-                Text(T("tools.plus")).font(Pass.head(13, relativeTo: .footnote)).foregroundStyle(Pass.stamp)
+                // Plus nicht in Rot (wirkt sonst wie eine Warnung, Prüfer-Runde 2).
+                Text(T("tools.plus")).font(Pass.head(12, relativeTo: .footnote)).foregroundStyle(Pass.ink)
+                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .overlay(RoundedRectangle(cornerRadius: 2).stroke(Pass.ink, lineWidth: 1))
             }
         }
         .padding(.vertical, 11)

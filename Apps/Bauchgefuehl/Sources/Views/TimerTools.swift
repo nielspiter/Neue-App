@@ -169,6 +169,8 @@ struct ContractionTimerView: View {
         }
         .background(Pass.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { clockAndButton }
+        // Astra Runde 1 (hoch): kein roter Prüfknopf direkt unter dem Stopp-Knopf.
+        .hidesShellScanButton()
         .navigationTitle(T("tool.contractions"))
         .toolbar {
             if !all.isEmpty {

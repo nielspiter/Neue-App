@@ -1,0 +1,19 @@
+:root {
+  --bg: #101D2C;
+  --card: #192C40;
+  --ink: #F2F6FA;
+  --sub: #B6C7D8;
+  --line: #526C84;
+  --hair: #31485F;
+  --ac: #FFDA77;
+  --onac: #142234;
+  --ac2: #91D5FF;
+  --warn: #FFAD96;
+  --ok: #87DFC9;
+  --tint: #223E57;
+  --radius: 8px;
+  --rule: 1px;
+  --font: "DM Sans", system-ui, sans-serif;
+  --font-head: "Source Serif 4", Georgia, serif;
+  --font-num: "DM Sans", system-ui, sans-serif;
+}

@@ -15,3 +15,19 @@ Zuordnung in den Astra-Bildern (nur hier, Astra kennt sie nicht): Bildschirm 1, 
 ## Astra entwirft selbst (SOLL.md Nachtrag 18:35)
 Auftrag `docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft-entwurf-auftrag.md` (cznay1), Lauf `frage-design-schwangerschaft-entwurf-1`: 12 Varianten + 1 Grundstil,
 ohne Kenntnis unserer Entwürfe. Danach: Astras HTML nach `entwuerfe/astra/` rendern, dann gemeinsame blinde Wahl über alle Entwürfe (bis 3 Runden).
+
+## Runde 1 · Astra blind (Ergebnis 14.12. 19:23 UTC, 0,28 $) → EINIGUNG
+Astra wählt auf allen 6 Bildschirmen unseren Entwurf Y (Mutterpass): Heute 4,05 · Wehen 4,20 · Woche 4,30 · Werkzeuge 4,20 · Ich 3,70 · Ergebnis 3,55.
+Blindurteil „Agentur“, Sperrregeln 1–4 bestanden, Grundstil Platz 1 Mutterpass (Drehscheibe am generischsten, Fotoalbum passt am wenigsten).
+Übernommene Einwände (hoch): Prüfknopf im Wehen-Timer ausgeblendet; Unsicherheit direkt beim Urteil; Tageszahl aus einer Rechnung (die App rechnet bereits so,
+nur das Entwurfsbild hatte 109 statt 115); Stempel sparsam; keine Behauptung „Der Rest passt“. Volltext: `docs/qualitaet/gegenlesen/frage-design-schwangerschaft-1.md` (cznay1).
+
+## Astra-Entwürfe (Lauf frage-design-schwangerschaft-entwurf-1)
+Grundstil „Nachtmaß“ (dunkles Marineblau, Signalgelb, DM Sans / Source Serif 4) und 12 Varianten: `astra/` (HTML, Bilder, `astra-alle.jpg`).
+
+## Runde 2 · gemeinsame Wahl über alle Entwürfe (Vergleichsbilder `vergleich/`, Schlüssel `vergleich/schluessel.json`)
+- Claude-Unter-Agent blind: höchste Punkte für Astras dunkle Familie (25,05 gegen 22,95), aber Blindurteil „eher nah am KI-Standard (60:40)“; helle Familie
+  „eher Agentur“. Nach 18:15 B (Kriterium E, KI-Look → nicht Platz 1) bleibt Mutterpass Platz 1.
+- Übernommen aus Astras Entwürfen: „Wehen messen“ als Hauptknopf auf Werkzeuge, Plus-Marke nicht rot, Rückfrage statt Behauptung bei der Essens-Prüfung (Baustein
+  vorhanden), Nachtfassung über die dunklen Pass-Farben.
+- Astra Runde 2 eingereicht (`frage-design-schwangerschaft-2`); Ergebnis ausstehend.

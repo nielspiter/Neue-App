@@ -265,6 +265,14 @@ struct CheckDetailContent: View {
             Text(verdict.title)
                 .font(Pass.head(28, relativeTo: .largeTitle))
                 .foregroundStyle(Pass.ink)
+            // Astra Runde 1 (hoch): Unsicherheit direkt beim Urteil zeigen.
+            Text(T("result.estimate.note"))
+                .font(Pass.body(13, relativeTo: .footnote))
+                .foregroundStyle(Pass.ink)
+                .padding(.horizontal, 10).padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Pass.paper)
+                .overlay(alignment: .leading) { Rectangle().fill(Pass.blue).frame(width: 4) }
             Text(verdict == .ok && answers.isEmpty ? T("result.ok.sub") : analysis.verdictReason)
                 .font(Pass.body(16))
                 .foregroundStyle(Pass.ink)
@@ -274,13 +282,6 @@ struct CheckDetailContent: View {
                     InfoPill(T("result.alcohol"), systemImage: "wineglass", tint: Verdict.avoid.color)
                 }
             }
-            Text(T("result.estimate.note"))
-                .font(Pass.body(13, relativeTo: .footnote))
-                .foregroundStyle(Pass.ink)
-                .padding(.horizontal, 10).padding(.vertical, 8)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Pass.paper)
-                .overlay(alignment: .leading) { Rectangle().fill(Pass.blue).frame(width: 4) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

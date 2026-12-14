@@ -1,0 +1,50 @@
+[
+ {
+  "id": "1-a",
+  "titel": "Heute – Tagesmaß: Statt Babybild im Mittelpunkt und drei gleichgewichteten Kennzahlen führt eine große Wochenzahl über ein gezeichnetes Längenmaß zum nächsten konkreten Termin."
+ },
+ {
+  "id": "1-b",
+  "titel": "Heute – Tageszettel: Statt einer zentralen Schwangerschaftsdarstellung ordnet eine seitliche Tagesmarkierung die Woche ein, während Termine und tägliche Handlungen den größten Raum erhalten."
+ },
+ {
+  "id": "2-a",
+  "titel": "Wehen-Timer – Intervallmesser: Statt eines riesigen mittigen Stoppkreises und einer Zahlentabelle stehen linksbündige Echtzeitmessung, vergleichbare Intervallbalken und eine unten befestigte Stoppfläche im Vordergrund."
+ },
+ {
+  "id": "2-b",
+  "titel": "Wehen-Timer – Zeitstreifen: Statt des zentralen Timers zeigt eine maßstäbliche horizontale Ereignisspur die letzten Wehen, während die laufende Messung zusammen mit dem Stoppknopf im unteren Bedienbereich sitzt."
+ },
+ {
+  "id": "3-a",
+  "titel": "Woche – Wochenblatt: Statt einer horizontalen Wochenreihe mit dominanter Babyillustration entsteht eine lesbare redaktionelle Seite mit einzeln anwählbaren Nachbarwochen und klar getrennten Wissensabschnitten."
+ },
+ {
+  "id": "3-b",
+  "titel": "Woche – Randregister: Statt eines horizontalen Kalenders und einer mittigen Illustration führt ein vertikales Wochenregister durch einen schmaleren, typografisch gegliederten Lesebereich."
+ },
+ {
+  "id": "4-a",
+  "titel": "Werkzeuge – Handgriffe: Statt einer Kachelmatrix mit anschließendem Premium-Verzeichnis führt ein breiter direkter Wehen-Zugang in ein nach Tätigkeiten sortiertes Werkzeugverzeichnis."
+ },
+ {
+  "id": "4-b",
+  "titel": "Werkzeuge – Register: Statt gleichartiger Schaltflächen und einer Bezahlschranken-Gruppe teilt ein zweispaltiger Sachindex die Werkzeuge in konkrete Aufgabenbereiche mit gemeinsamem Messzugang."
+ },
+ {
+  "id": "5-a",
+  "titel": "Ich – Mein Termin: Statt Profilkarte, Konto und prominentem Premium-Banner bildet der persönliche errechnete Termin den Einstieg in eine sachliche Einstellungsseite mit nachgeordnetem Abo-Angebot."
+ },
+ {
+  "id": "5-b",
+  "titel": "Ich – Meine Angaben: Statt eines kontozentrierten Einstellungsmenüs gliedert eine persönliche Datenseite Schwangerschaft, Geräteeinstellungen und Kaufstatus in drei unterschiedlich gesetzte Abschnitte."
+ },
+ {
+  "id": "6-a",
+  "titel": "Essen prüfen – Zutatenbefund: Statt Suchfeld, Kategorien und Artikelkarten beantwortet die Seite unmittelbar die entscheidende Sicherheitsfrage und begründet anschließend jede erkannte Zutat einzeln."
+ },
+ {
+  "id": "6-b",
+  "titel": "Essen prüfen – Rückfrage: Statt einer Wissenssammlung stellt der Bildschirm die nicht aus dem Bild beantwortbare Frage an erste Stelle und verbindet die Antwortmöglichkeiten unmittelbar mit dem Zutatenprotokoll."
+ }
+]
