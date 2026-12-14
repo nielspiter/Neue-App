@@ -22,3 +22,13 @@ Grundlage: Entwurfssatz C (`entwuerfe/c/`, Erzeuger `gen_c.py`, Bewertung `bewer
 - Verbesserte Platz-1-Fassung: `gen_c2.py` → `c2/entwuerfe.json`, Bilder `c2/praxis` (Empfehlung), `c2/saeule`, Astra-Blätter
   `c2/astra`. Stellungnahme im Auftrag `docs/qualitaet/gegenlesen/eingabe/design-pulsbuch-auftrag-2.md` (cznay1), Zeile
   `frage-design-pulsbuch-2`. Ergebnis: `docs/qualitaet/gegenlesen/frage-design-pulsbuch-2.md`.
+- **Astra Runde 2** (21:38 UTC, `frage-design-pulsbuch-2.md`): einig bei Heute (Messsäule), Eintragen, Verlauf, Bericht
+  (Spannen + PDF-Vorschau), Ich, Grundstil **Praxisblatt** (endgültig, Astra zieht „Quecksilbersäule farblich SmartBP“ zurück).
+  Graustufen: 5 × „klar andere App“. Einziger Streitpunkt: Menüleiste mit 4 Wortreitern verfehlt die Aufbau-Sperrregel (2/6) →
+  Astras Lösung übernommen: unten **Heute · Verlauf · Bericht**, „Einstellungen“ oben rechts (4/6).
+- Die 6 Schlussänderungen Astras sind umgesetzt (14.12. ~23:55 Wien, CI 49411139945): (1) mmHg bei Oben/Unten, Puls „/min“;
+  (2) Menüleiste wie oben; (3) Verlauf: jede Einzelmessung antippbar (›), Stichworte/Notiz sichtbar, Mehrfachmessungen alle
+  gelistet; (4) Bericht: zwei getrennt beschriftete Ziellinien („Ihr Ziel oberer/unterer Wert“), Legende Morgens/Abends;
+  (5) Durchschnitt je Tageszeit mit Anzahl; 30/90 Tage gleiche Spannen-Darstellung mit schmaleren Balken; (6) Ich: „Von Ihnen
+  selbst eingetragen.“ Astra: „Nach den sechs genannten Änderungen würde ich die Design-Abstimmung abschließen.“
+  → **Abstimmung abgeschlossen, Platz 1 gilt als vorab freigegeben (SOLL 18:15 A).** Keine Runde 3 (Kosten gespart).

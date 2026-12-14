@@ -80,6 +80,13 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Senf-Knopf) und Verlauf (Tage mit allen Messungen untereinander, „Durchschnitt · N Messungen“, keine Warn-Markierung, Knopf
   „Wert eintragen“) umgebaut; CI 49399496634 gestartet. Offen im Umbau: Bericht (Spannen-Diagramm mit zwei Ziellinien), Ich
   („Ihre Messvorgaben“), Fragebogen/Bezahlseite-Farben. Besitzer laut Wecker-Ordnung 22:40: dieser Chat (in blutdruck.json).
+- 14.12. ~23:55 Wien (Teil 2): CI 49399496634 grün (Eintragen + Verlauf). **Astra Runde 2 ausgewertet: Design-Abstimmung
+  abgeschlossen** (`entwuerfe/abstimmung.md`); Astras 6 Schlussänderungen umgesetzt (3 Reiter + „Einstellungen“ oben rechts →
+  `MeView` als Blatt, Einheiten, Verlauf-Details, Bericht neu mit Spannen-Balken, 2 Ziellinien, Anzahl, PDF-Vorschau über PDFKit,
+  „Von Ihnen selbst eingetragen“), 9 neue Texte × 8 Sprachen. CI 49411139945 gestartet.
+  Offen: Entwurfs-Frage `fragen/blutdruck-entwuerfe.json` („erledigt – vorab freigegeben“, mit Bildern) schreiben; Fragebogen,
+  Bezahlseite und `MeView`-Form noch im Kern-Theme (Pflaume) → `AppRecipe.theme` auf Praxis-Farben umstellen; Symbol/Icon an
+  Praxisblatt anpassen; danach Name + Logo mit Astra (SOLL 19:40/19:50), Recherche-Mindestumfang (19:30/23:40), TestFlight.
 
 ## Nächster Schritt
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,

@@ -15,3 +15,4 @@ Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. Die jüngste An
 - 14.12. ~17:55 Wien · Teil 2 · Wecker · Astra Runde 1 ausgewertet (einig 4/6, Start Säule + Bericht Spannen + Stil Praxisblatt übernommen, Fehler behoben), Runde 2 eingereicht.
 - 14.12. ~21:45 Wien · Teil 2 · Wecker · Umbau begonnen: Stil Praxisblatt, Menüleiste 4 Wortreiter, Startseite mit Messsäule; CI 49387738971 gestartet; Astra Runde 2 wartet (Guthaben).
 - 14.12. ~22:45 Wien · Teil 2 · Wecker · CI grün; Eintragen + Verlauf umgebaut, neuer CI-Lauf; als Besitzer eingetragen.
+- 14.12. ~23:55 Wien · Teil 2 · Wecker · Astra Runde 2: Abstimmung abgeschlossen (Praxisblatt, 3 Reiter + Einstellungen); 6 Schlussänderungen umgesetzt, Bericht neu; CI 49411139945.
