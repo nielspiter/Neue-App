@@ -67,8 +67,17 @@ Konto 1 hört nach Regel 18:05 hier auf; folgendes ist fertig oder läuft:
   Punkt 7 des Auftrags) steht in anfrage.txt auf cznay1 und wartet auf den Lauf „Konzept-Gegenlesen“; Ergebnis kommt als
   docs/qualitaet/gegenlesen/frage-design-nachtbuch-1.md. Bildschirmfotos 49315387289 und TestFlight 49317541093 warten auf einen Mac-Rechner.
 
+- 14.12. 18:25 Wien (Konto 2, Teil 2): TestFlight 49317541093 und Bildschirmfotos 49329900421 wurden OHNE Rechner abgebrochen
+  (Mac-Warteschlange von GitHub überlastet, ~23 Läufe). Neuer Prüflauf (CI, workflow_dispatch) mit den Änderungen von heute eingereiht;
+  danach TestFlight + Bildschirmfotos erneut. Design: Runde 2 mit Astra angefragt (`frage-design-nachtbuch-2` auf cznay1, Auftrag
+  `docs/qualitaet/gegenlesen/eingabe/design-nachtbuch-2-auftrag.md`): Astra bewertet alle Nachtdruck-Entwürfe inkl. eigener, dazu
+  Claude-6-1 „Ich“ und Claude-7-1 Nachtbildschirm (`entwuerfe/claude-x/`, HTML + Bild). Zwischenstand Claude: Stil 6 „Nachtdruck“,
+  Start Astra-1-1, Morgen Astra-2-2, Tagebuch Astra-4-1, Verlauf Astra-5-1, Menü 4 Text-Reiter + „Gute Nacht“.
+
 ## Nächster Schritt
-1. Astra-Ergebnis frage-design-nachtbuch-1.md (cznay1) lesen, Astra-HTML zu Bildern (entwuerfe/astra/), alle Entwürfe bewerten
+1. Ergebnis docs/qualitaet/gegenlesen/frage-design-nachtbuch-2.md (cznay1) lesen; bei Einigung Platz 1 (voraussichtlich Stil 6
+   „Nachtdruck“) sofort in Palette.swift + Views einbauen, abstimmung.md schreiben; sonst Runde 3. Prüflauf/TestFlight im Blick behalten.
+   (Alt:) Astra-Ergebnis frage-design-nachtbuch-1.md (cznay1) lesen, Astra-HTML zu Bildern (entwuerfe/astra/), alle Entwürfe bewerten
    (Claude + Unter-Agent blind), Runde 2 falls keine Einigung, Ergebnis in entwuerfe/abstimmung.md, Platz 1 sofort einbauen.
    (Erledigt 17:30: Kopf des Morgen-Eintrags „Guten Morgen!“ → „Vergangene Nacht“, 8 Sprachen, KI-Muster vermieden.)
 2. Bildschirmfotos prüfen (Nacht, Morgen-Eintrag, Tagebuch, Verlauf, Ich, Nachtbildschirm), gegen Platz 1 vergleichen.
