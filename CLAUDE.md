@@ -44,3 +44,12 @@ Zweiter Zugang (zweites Abo, eigenes Projekt am selben Repo): zuerst `docs/ERSTE
 
 ## Gedächtnis des Inhabers (zuerst lesen)
 Alle festen Wünsche des Inhabers in Kurzform: `koordination/WUENSCHE_INHABER.md` auf `claude/project-thread-cznay1` (`git fetch origin claude/project-thread-cznay1 && git show FETCH_HEAD:koordination/WUENSCHE_INHABER.md`). Neue Wünsche dort sofort ergänzen, damit der Inhaber nichts zweimal sagen muss.
+
+## Werkzeuge für alle Chats (Inhaber 14.12.2026, Einzelheiten `koordination/WERKZEUGE.md` auf cznay1)
+Liegen als feste, geprüfte Kopien unter `.claude/skills/` (keine Hooks, kein Nachladen, keine Erlauben-Fenster):
+- **design-taste-frontend** (Taste-Skill) für jedes Design (Apps, Webseiten, Entwurfsseiten). Zuerst `.claude/skills/design-taste-frontend/ZUSATZ_PROJEKT.md` – unsere Stilregeln (leicht/modern, Cal AI, kein Beige, nichts Dunkles/Schweres) haben Vorrang.
+- **Superpowers** (brainstorming, writing-plans, executing-plans, systematic-debugging, test-driven-development, verification-before-completion u. a.) nach Bedarf nutzen.
+  Vorrang dieser Datei: nie den Inhaber fragen, nie auf Freigabe warten – Brainstorming, Pläne und Optionen selbst entscheiden, Annahme notieren, weiterarbeiten.
+- **caveman-intern**: Kurzsprache nur für Unter-Agenten-Aufträge und interne Zwischenstände. Nie im Chat an den Inhaber, nie in Dateien, die er liest, nie in Commits.
+- **Freie KI-Modelle**: `qa/frei_llm.py` (auf cznay1) nur für interne Hilfsarbeit, nie Nutzer-/Patientendaten.
+- Gedächtnis über Chats hinweg: `koordination/WUENSCHE_INHABER.md` (statt claude-mem). Ruflo ist nicht eingerichtet (Gründe in WERKZEUGE.md).
