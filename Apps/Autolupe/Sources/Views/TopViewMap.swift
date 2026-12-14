@@ -96,8 +96,8 @@ struct TopViewDamageMap: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            CarWheels().fill(Lupe.fg)
-            CarOutline().stroke(Lupe.fg, lineWidth: max(1, width / 90))
+            CarWheels().fill(Lupe.draw)
+            CarOutline().stroke(Lupe.draw, lineWidth: max(1, width / 90))
             ForEach(StationID.allCases) { station in
                 let state = inspection?.state(station) ?? .open
                 if !onlyFindings || state == .flag || state == .check {

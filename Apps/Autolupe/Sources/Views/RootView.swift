@@ -170,7 +170,7 @@ struct LupeTabBar: View {
             .padding(.horizontal, 10)
             .frame(width: 116, height: 60)
             .background(Lupe.ac, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous).strokeBorder(Lupe.fg, lineWidth: Lupe.border))
+            .overlay(RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous).strokeBorder(Lupe.light ? Lupe.ac : Lupe.fg, lineWidth: Lupe.border))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(running == nil ? T("tab.start") : T("tab.continue", running?.doneCount ?? 0))
