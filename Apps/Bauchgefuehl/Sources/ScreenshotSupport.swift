@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab lexicon`).
+/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab tools`).
 /// Im normalen Betrieb ohne Wirkung.
 enum ScreenshotSupport {
     static var isActive: Bool {

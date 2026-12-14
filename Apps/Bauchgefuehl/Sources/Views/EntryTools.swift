@@ -50,7 +50,7 @@ struct MeasureView: View {
                     }
                 }
                 .onDelete { offsets in
-                    offsets.map { shown[$0] }.forEach(context.delete)
+                    offsets.map { shown[$0] }.forEach { context.delete($0) }
                     try? context.save()
                 }
             } footer: {
@@ -62,7 +62,8 @@ struct MeasureView: View {
         .sheet(isPresented: $showAdd) { AddMeasureSheet(kind: kind, last: shown.first) }
     }
 
-    static func text(_ v: HealthValue) -> String {
+    /// `nonisolated`: wird auch vom Bericht (`ReportBuilder`, außerhalb der Hauptwarteschlange) aufgerufen.
+    nonisolated static func text(_ v: HealthValue) -> String {
         switch v.kind {
         case .weight: return T("measure.kg", v.value.oneDecimal)
         case .bloodPressure: return "\(Int(v.value))/\(Int(v.value2))"
@@ -162,7 +163,7 @@ struct SymptomsView: View {
                     }
                 }
                 .onDelete { offsets in
-                    offsets.map { logs[$0] }.forEach(context.delete)
+                    offsets.map { logs[$0] }.forEach { context.delete($0) }
                     try? context.save()
                 }
             }
@@ -334,7 +335,7 @@ struct ChecklistView: View {
                     .accessibilityAddTraits(item.done ? .isSelected : [])
                 }
                 .onDelete { offsets in
-                    offsets.map { items[$0] }.forEach(context.delete)
+                    offsets.map { items[$0] }.forEach { context.delete($0) }
                     try? context.save()
                 }
                 HStack {

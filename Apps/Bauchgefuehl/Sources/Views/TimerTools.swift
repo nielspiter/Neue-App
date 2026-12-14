@@ -64,7 +64,7 @@ struct KickCounterView: View {
                 }
                 .onDelete { offsets in
                     let done = sessions.filter { $0.end != nil }
-                    offsets.map { done[$0] }.forEach(context.delete)
+                    offsets.map { done[$0] }.forEach { context.delete($0) }
                     try? context.save()
                 }
             }
@@ -204,7 +204,7 @@ struct ContractionTimerView: View {
         }
         .confirmationDialog(T("ctr.clear.q"), isPresented: $confirmClear, titleVisibility: .visible) {
             Button(T("ctr.clear"), role: .destructive) {
-                all.forEach(context.delete)
+                all.forEach { context.delete($0) }
                 try? context.save()
             }
         }
