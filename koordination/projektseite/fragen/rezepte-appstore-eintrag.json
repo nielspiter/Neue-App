@@ -1,0 +1,25 @@
+{
+ "id": "rezepte-appstore-eintrag",
+ "projekt": "rezepte",
+ "art": "aufgabe",
+ "frage": "Für die erste Testversion von „Rezeptheft“ auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 5 Minuten)?",
+ "warum": "Nur mit diesem Eintrag kann die Testversion zu TestFlight hochgeladen werden. Anlegen geht nur mit Ihrem Apple-Konto, nicht durch mich. Bis dahin baue ich die App fertig (Bildschirme, 8 Sprachen, Prüflauf).",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Auf dem Computer https://developer.apple.com/account/resources/identifiers/list öffnen und mit Ihrer Apple-ID anmelden.",
+  "Neben „Identifiers“ auf das blaue „+“ klicken, „App IDs“ wählen, „Continue“, dann „App“ und „Continue“.",
+  "Description: „Rezeptheft“. Bundle ID: „Explicit“ und „com.nielspiter.rezeptheft“ eintragen. Unten rechts „Continue“, dann „Register“. (Steht dort, dass sie schon existiert: einfach weiter mit dem nächsten Schritt.)",
+  "Dann https://appstoreconnect.apple.com/apps öffnen. Oben links neben „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
+  "Plattform: Haken bei „iOS“. Name: „Rezeptheft: Rezepte & Wochenplan“ (falls vergeben: „Rezeptheft – Wochenplan“). Primäre Sprache: Deutsch.",
+  "Bundle-ID: „com.nielspiter.rezeptheft“ aus der Liste wählen. SKU: rezeptheft. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "docs/EINRICHTUNG.md Abschnitt 1d",
+ "erstellt": "2026-12-14T13:50:00Z"
+}
