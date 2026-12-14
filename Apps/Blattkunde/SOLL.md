@@ -83,3 +83,10 @@ Videos erst 6 von 15 beauftragt; App-Store-Bildschirmfotos und 40 Bewertungen fe
 - Gift-Zeile und Grundpflege immer gratis (gegen die Klage „Grundinfos hinter Bezahlschranke“). Preise Annahme: 3,99 €/Monat, 24,99 €/Jahr, 3 Bestimmungen je Tag gratis, kein Wochenabo.
 - Menüleiste nach Entwurf Platz 1: Start · Doktor · [Bestimmen, eckiger Knopf] · Garten · Profil (P1 bleibt im Sinn erfüllt: 5 Reiter, Bestimmen mittig).
 - Grundstil Platz 1: Herbarbeleg (#E9ECEA Bogengrau, #5B37C8 Etikettenviolett, Ocker-Klebestreifen; Petrona / Geologica / Sometype Mono). Pilze werden nie bestimmt.
+
+## Marke und Gestaltung (SOLL.md Nachträge 19:40/19:50)
+1. Internationaler Name (ein Name für alle Länder, ≤ 12 Zeichen, in DE/EN/FR/ES/IT/PT/NL/PL gut sprechbar, nichts Peinliches, Marke EU/USA frei, App-Store-Name frei).
+   „Blattkunde“ ist Arbeitsname und fällt durch (deutsch). Kandidaten Claude: Specimo, Folivo, Herbaro (marke/namen-claude.md); Astra-Vorschläge folgen.
+2. 8 Sprachen und Sprachumschalter (Profil → Sprache, sofort wirksam) von Anfang an; App-Store-Untertitel je Sprache, Name gleich.
+3. Reihenfolge: Name → Markenidee → Symbol → Grundstile → Bildschirm-Varianten, alles aus derselben Markenidee (Herbarbeleg-Welt passt zu Specimo/Herbaro).
+4. Jede Stufe Claude + Astra unabhängig, blind gemeinsam bewertet, bis 3 Runden, dann ohne Rückfrage übernehmen; alles in marke/.

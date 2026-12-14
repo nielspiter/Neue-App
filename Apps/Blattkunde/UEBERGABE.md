@@ -15,5 +15,5 @@ Nächste Schritte (Reihenfolge):
 
 ## Stand Konto 2 (14.12.2026 ~21:20 Wien)
 - Astra-Entwurfslauf `frage-design-pflanzen-entwurf-1` gestartet (Workflow „Konzept-Gegenlesen“ per workflow_dispatch, da [skip ci] den Push-Auslöser unterdrückt). Ergebnis auf cznay1 unter docs/qualitaet/gegenlesen/ (Datei mit „pflanzen-entwurf-1“ im Namen).
-- Nächste Runde: Astra-HTML in entwuerfe/astra/ rendern (Stile-Variablen wie v1), alle Entwürfe blind bewerten (Claude + Astra-Abstimmungslauf), Runde 2 mit den 3 Verbesserungen aus bewertung.md, abstimmung.md schreiben, dann Bau (Apps/Blattkunde XcodeGen, proxy/src/recipes/pflanzen.ts, Theme zentral).
+- Nächste Runde: Astra-Ergebnisse abholen (frage-design-pflanzen-entwurf-1, frage-name-pflanzen-1; Warteschlange lang), Astra-HTML rendern, gemeinsame Bewertung Name/Symbol/Design (bis 3 Runden), abstimmung.md; dann Bau mit Platz 1 (entwuerfe/v2, Stil Herbarbeleg) und Gewinner-Name.
 - Entwürfe neu erzeugen: `python3 entwuerfe/v1/gen.py && python3 entwuerfe/v1/render.py` (Playwright vorhanden).
