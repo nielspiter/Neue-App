@@ -32,6 +32,25 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   Guide (Typenschild-Ergebnis → geht/geht nicht, Schritt-Schlüssel guide.<marke>.<n>), Store (Geräte, Taste mit Tippgefühl, Kopplung, Prüfung);
   `Tests/SchaltpultTests.swift`; Proxy-Rezept `proxy/src/recipes/schaltpult.ts` + Test (lokal 94/94 grün). Swift noch nie kompiliert.
 
+## Stand Teil 3 (22:45 Wien)
+- Name vorläufig (Claude): **Lampio** vor Zaply und Panelo; Kanalo (= bestehende IPTV-App), Tivola, Telino, Dialto fallen durch (`marke/NAME.md`).
+  App heißt im Code weiter „Schaltpult“, bis Astra (`frage-name-schaltpult-1`) geantwortet hat.
+- Logo: 6 Entwürfe A–F (`marke/logo/`, SVG hell/dunkel + Startbildschirm-Bilder); Astra-Auftrag `frage-logo-schaltpult-1` eingereiht (cznay1).
+  Vorläufige Empfehlung A (Lampe über eckigem Steuerkreuz).
+- Google TV / Android TV gebaut: `Sources/TV/AndroidTV.swift` (Protokoll v2: eigenes Gerätezertifikat im Schlüsselbund, Kopplung Port 6467 mit
+  6-stelligem Hex-Code und Prüfbyte, Steuerung Port 6466 mit Ping-Antworten, Android-Tastencodes), Suche erkennt Port 6466, Kopplungs-Ablauf in
+  Store/DevicesView (erst verbinden, dann Code abfragen), Texte 8 Sprachen. Texteingabe bei Google TV noch nicht (wirft „Taste nicht unterstützt“).
+  Nur am echten Gerät prüfbar (Hürde: Inhaber-Test).
+- Typenschild-Ergebnis „Gerät suchen“ setzt `nav.expectedBrand`: Suche startet sofort, prüft die Marke zuerst, sortiert sie nach oben.
+- Prüfläufe: ef3826d9 (Google TV) und 1c0b8a1d (Typenschild-Suche) – Ergebnis siehe unten bzw. VERLAUF.md.
+
+## Nächste Schritte Teil 4 (bzw. weiter Teil 3)
+1. Astra-Ergebnisse `frage-name-schaltpult-1*.md`, `frage-logo-schaltpult-1*.md`, `frage-design-schaltpult-entwurf-1*.md` in cznay1 docs/qualitaet/gegenlesen/
+   abholen; Name + Symbol übernehmen (CFBundleDisplayName, AppIcon, Texte „Schaltpult“ in 8 Sprachen), Abstimmung bis 3 Runden.
+2. Google TV: Texteingabe (RemoteImeBatchEdit), App-Start per Link (RemoteAppLinkLaunchRequest) für den App-Starter.
+3. Recherche-Mindestumfang (≥ 15 Videos, ≥ 40 Bewertungen), blinde Zweitprüfung der Entwürfe.
+4. TestFlight (testflight.yml), Produkte in App Store Connect (asc-abos.yml).
+
 ## Stand Teil 2 (17:45 Wien)
 - `claude/fernbedienung-bau` eingemischt (Technik-Schicht `Sources/TV/`, Tests, Proxy-Rezept).
 - App-Gerüst fertig: `project.yml` (Kamera, Lokales Netz, Bonjour, ATS lokal, Dunkel fest, 4 Schriften), `Config/Base.xcconfig`,

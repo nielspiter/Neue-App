@@ -95,10 +95,13 @@ H4 Bildschirm spiegeln (Kür) braucht Broadcast-Erweiterung und Streaming-Empfä
 
 ## Marke und Gestaltung (Nachträge 19:40 und 19:50, Stand Teil 2)
 - Reihenfolge: Name → Markenidee → Logo → Grundstile → Bildschirm-Varianten, alles aus derselben Markenidee; jede Stufe Claude + Astra, bis 3 Runden.
+- Name (Teil 3, vorläufig Claude): **Lampio** (Meldelampe; frei nach Websuche), dann Zaply, Panelo; Kanalo/Tivola/Telino/Dialto mit Konflikten
+  (`marke/NAME.md`). Astra-Antwort offen; Marken- und Domain-Prüfung von Hand = Hürde.
 - Name: „Schaltpult“ ist Arbeitsname (Annahme A1). Für weltweit nötig: ≥ 8 Namen von Claude und Astra, Prüfung Marken (EUIPO/USPTO),
   App Store, Domains, Aussprache in 8 Sprachen; offen (nächster Schritt Teil 3). Risiko: „Schaltpult“ ist für EN/FR/ES schwer auszusprechen.
 - Markenidee (vorläufig, aus dem Stil „Stellwerk“): Das Wohnzimmer-Pult – eine Fernbedienung, die wie ein ruhiges Stellpult arbeitet:
   eine gelbe Meldelampe zeigt, wo der Daumen hin soll; Gleislinien verbinden Geräte und Prüfschritte; Klartext statt Symbolrätsel.
-- Logo: vorläufiges Symbol (eckiges Steuerkreuz mit gelbem OK + Lautstärke-Säule) in `Resources/Assets.xcassets`; Astra-Runde offen.
+- Logo: vorläufiges Symbol (eckiges Steuerkreuz mit gelbem OK + Lautstärke-Säule) in `Resources/Assets.xcassets`; 6 neue Entwürfe A–F in
+  `marke/logo/` (vorläufig A: Lampe über eckigem Steuerkreuz), Astra-Auftrag `frage-logo-schaltpult-1` eingereiht.
 - Gebaut ist der bisherige Platz 1 (vorab freigegeben, SOLL.md 18:15); Werte zentral in `Recipe.swift` (Palette, StyleFont), damit ein
   späterer Wechsel nach der Marken-Runde ohne Umbau der Bildschirme geht.
