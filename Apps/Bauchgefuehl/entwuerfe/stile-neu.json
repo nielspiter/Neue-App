@@ -1,8 +1,8 @@
 [
  {"name":"Mutterpass","marke":"empfehlung","inspiration":"Der deutsche Mutterpass / das Vorsorgeheft: Formularfelder, Gravidogramm-Tabelle, Praxisstempel, hellblauer Umschlag",
   "text":"Übernommen: Formular-Linien, Feld-Beschriftungen in kleinen Großbuchstaben, Stempel für Termin und Urteil, Wochen als Tabellenspalten. Eigen: Tinte-Blau mit Stempelrot statt Rosa/Lila wie die Konkurrenz, große Wochenzahl statt Babybild, Maßband statt Obst-Bild. Ernst genug für Werte und Warnungen, warm durch das Rot.",
-  "fonts":"Bricolage Grotesque / Atkinson Hyperlegible","form":"fast eckig (2–3 px), Haarlinien und 1,5-px-Tintenlinien, Stempel-Rahmen, Feldkante links in Pass-Blau, keine Schatten",
-  "vars":{"--bg":"#F1F4F6","--paper":"#FBFCFD","--ink":"#17324F","--mute":"#5B6F83","--rule":"#C5D2DC","--blue":"#8FB3CF","--stamp":"#D9533A","--fh":"'Bricolage Grotesque',sans-serif","--fb":"'Atkinson Hyperlegible',sans-serif"}},
+  "fonts":"Epilogue / Atkinson Hyperlegible","form":"fast eckig (2–3 px), Haarlinien und 1,5-px-Tintenlinien, Stempel-Rahmen, Feldkante links in Pass-Blau, keine Schatten",
+  "vars":{"--bg":"#F1F4F6","--paper":"#FBFCFD","--ink":"#17324F","--mute":"#5B6F83","--rule":"#C5D2DC","--blue":"#8FB3CF","--stamp":"#D9533A","--fh":"'Epilogue',sans-serif","--fb":"'Atkinson Hyperlegible',sans-serif"}},
  {"name":"Ultraschallbild","marke":"","inspiration":"Ausdruck vom Ultraschall: schwarzer Grund, körniges Grau, Messwerte in Türkis-Weiß am Rand",
   "text":"Für Abend und Nacht (Tritte, Wehen). Übernommen: Messlinien und Werte-Ecke wie auf dem Ausdruck. Eigen: Schmalschrift-Zahlen, kein Kitsch.",
   "fonts":"Space Grotesk / IBM Plex Mono","form":"0 px Ecken, Messkreuze als Markierung, Monospace-Werte",

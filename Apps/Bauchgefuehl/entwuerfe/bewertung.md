@@ -21,7 +21,7 @@ Kachelraster, Fortschrittsring, Verlauf) → Kriterium E 2 Punkte, nach Nachtrag
 
 ## Abstand zum Marktführer
 
-Sichtbar (17:15): Farbwelt anders (Tinte-Blau/Stempelrot statt Rosa/Lila), Schrift anders (Bricolage Grotesque/Atkinson Hyperlegible statt Systemschrift),
+Sichtbar (17:15): Farbwelt anders (Tinte-Blau/Stempelrot statt Rosa/Lila), Schrift anders (Epilogue/Atkinson Hyperlegible statt Systemschrift),
 Formen anders (eckig, Linien, Stempel statt Kreise/Karten), Symbole anders (eigene Strichsymbole), Startanordnung anders (große Wochenzahl statt Baby-Bild im Kreis),
 Wortwahl anders („Stammblatt“, „Termin 2. April“, „Mit Vorsicht“). 6 von 6 → bestanden.
 
@@ -51,3 +51,6 @@ Prüfer-Urteil: „wirkt wie von einer Agentur gestaltet“. Astra-Urteil: siehe
 Kleinschrift größer und dunkler; „ET“ ausgeschrieben; Werkzeuge ohne Seitenreiter und Buchstaben; Mittelknopf als Symbol mit kurzer Beschriftung;
 Ergebnis mit Warnsatz, Stufe „in Maßen“ und zweitem Knopf „Zutat ergänzen“; Woche mit Haken statt Durchstreichen.
 Offen für den Bau: Notruf-Band ruft die gespeicherte Kliniknummer; Startzustand des Wehen-Timers; Stärke per Antippen; Mittelknopf im Wehen-Timer ausblenden.
+
+## Nachtrag 20:45 · Titelschrift gewechselt
+Bricolage Grotesque ist im Stilregister mit Blau + Rot schon bei Paketlotse („Luftpost“) belegt → Titelschrift jetzt **Epilogue** (im Register frei). Bilder neu erzeugt.

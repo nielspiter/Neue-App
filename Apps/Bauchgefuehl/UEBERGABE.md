@@ -1,7 +1,7 @@
 # Übergabe Schwangerschaft (Bauchgefühl) · Stand 14.12.2026 ca. 20:30 Wien (Konto 2)
 
 ## NEU 14.12. abends · Konto 2 hat übernommen (Startauftrag koordination/start-konto2/schwangerschaft.md)
-- Design nach SOLL.md (cznay1) 16:30–18:15: neuer Platz 1 **„Mutterpass“** (Tinte-Blau #17324F, Stempelrot #D9533A, Bricolage Grotesque / Atkinson Hyperlegible,
+- Design nach SOLL.md (cznay1) 16:30–18:15: neuer Platz 1 **„Mutterpass“** (Tinte-Blau #17324F, Stempelrot #D9533A, Epilogue / Atkinson Hyperlegible,
   Formularlinien, Stempel, Gravidogramm-Streifen, Maßband). Entwürfe `entwuerfe/platz1-neu.html`, 5 Grundstile `entwuerfe/stile-neu.json`, Bilder `entwuerfe/bilder-neu/`,
   Bewertung `entwuerfe/bewertung.md`, Abstimmung `entwuerfe/abstimmung.md`. Blinde Gegenprobe (Claude-Unter-Agent): „Agentur“, klar andere App; alter Rosé-Platz-1 = „KI-Standard“.
 - Astra Runde 1: Auftrag `docs/qualitaet/gegenlesen/eingabe/design-schwangerschaft-auftrag.md` + Bilder auf cznay1 vorbereitet; Zeile in anfrage.txt erst nach Ende

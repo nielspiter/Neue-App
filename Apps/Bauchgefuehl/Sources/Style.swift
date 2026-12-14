@@ -15,9 +15,9 @@ enum Pass {
     static let background = Color.dynamic(light: 0xF1F4F6, dark: 0x0E161E)
     static let tape = Color.dynamic(light: 0xF5E6B8, dark: 0x5A5236)
 
-    // MARK: Schriften (Bricolage Grotesque für Titel und Zahlen, Atkinson Hyperlegible für Text), wachsen mit der Systemschrift
+    // MARK: Schriften (Epilogue für Titel und Zahlen, Atkinson Hyperlegible für Text), wachsen mit der Systemschrift
     static func head(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        .custom("BricolageGrotesque-ExtraBold", size: size, relativeTo: style)
+        .custom("Epilogue-ExtraBold", size: size, relativeTo: style)
     }
     static func body(_ size: CGFloat = 16, bold: Bool = false, relativeTo style: Font.TextStyle = .body) -> Font {
         .custom(bold ? "AtkinsonHyperlegible-Bold" : "AtkinsonHyperlegible-Regular", size: size, relativeTo: style)
