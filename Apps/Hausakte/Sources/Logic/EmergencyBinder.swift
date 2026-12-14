@@ -130,8 +130,11 @@ enum EmergencyBinder {
 
     // MARK: Zeichnen
 
+    /// Projektstandard Design: Systemschrift. Die alten Schriftnamen bestimmen nur noch Größe und Stärke.
     private static func font(_ name: String, _ size: CGFloat, fallback: UIFont.Weight = .regular) -> UIFont {
-        UIFont(name: name, size: size) ?? .systemFont(ofSize: size, weight: fallback)
+        if name.hasPrefix("BigShoulders") { return .systemFont(ofSize: (size * 0.74).rounded(), weight: .semibold) }
+        if name.hasPrefix("JetBrainsMono") { return .monospacedDigitSystemFont(ofSize: size, weight: .medium) }
+        return .systemFont(ofSize: size, weight: fallback == .bold ? .semibold : fallback)
     }
 
     private static func renderTOC(title: String, date: Date, plan: Plan) -> Data {
@@ -150,7 +153,7 @@ enum EmergencyBinder {
                     mark.setFill()
                     UIRectFill(CGRect(x: margin, y: y, width: 40, height: 6))
                     y += 18
-                    let head = NSAttributedString(string: title.uppercased(), attributes: [
+                    let head = NSAttributedString(string: title, attributes: [
                         .font: font("BigShouldersDisplay-ExtraBold", 34, fallback: .heavy), .foregroundColor: ink])
                     head.draw(in: CGRect(x: margin, y: y, width: a4.width - 2 * margin, height: 90))
                     y += head.boundingRect(with: CGSize(width: a4.width - 2 * margin, height: 200),
@@ -159,7 +162,7 @@ enum EmergencyBinder {
                         .font: font("JetBrainsMono-Medium", 11), .foregroundColor: sub])
                     asOf.draw(at: CGPoint(x: margin, y: y))
                     y += 30
-                    let tocHead = NSAttributedString(string: T("emergency.pdf.toc").uppercased(), attributes: [
+                    let tocHead = NSAttributedString(string: T("emergency.pdf.toc"), attributes: [
                         .font: font("HankenGrotesk-Bold", 12, fallback: .bold), .foregroundColor: ink, .kern: 1.2])
                     tocHead.draw(at: CGPoint(x: margin, y: y))
                     y += 18
@@ -194,7 +197,7 @@ enum EmergencyBinder {
         return UIGraphicsPDFRenderer(bounds: a4).pdfData { ctx in
             ctx.beginPage()
             var y = margin
-            let head = NSAttributedString(string: T("emergency.pdf.contacts").uppercased(), attributes: [
+            let head = NSAttributedString(string: T("emergency.pdf.contacts"), attributes: [
                 .font: font("BigShouldersDisplay-ExtraBold", 28, fallback: .heavy), .foregroundColor: ink])
             head.draw(at: CGPoint(x: margin, y: y))
             y += 48
