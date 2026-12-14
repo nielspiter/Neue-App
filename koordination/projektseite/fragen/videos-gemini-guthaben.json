@@ -1,0 +1,24 @@
+{
+ "id": "videos-gemini-guthaben",
+ "projekt": "videos",
+ "art": "hinweis",
+ "frage": "Google meldet das Gemini-Guthaben noch als leer, obwohl Sie 120 € aufgeladen haben. Ist das Geld beim richtigen Projekt angekommen?",
+ "warum": "Die Video-Auswertung (Variante C) steht still, bis Google das Guthaben freigibt. Entweder dauert die Buchung noch, oder die 120 € liegen bei einem anderen Projekt als dem, zu dem der verwendete API-Schlüssel gehört.",
+ "optionen": [
+  "Geprüft – liegt beim richtigen Projekt",
+  "Lag beim falschen Projekt – jetzt richtig aufgeladen",
+  "Ich brauche Hilfe"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Am Mac in Chrome einen neuen Tab öffnen (Cmd + T), oben aistudio.google.com/apikey eintippen, Enter.",
+  "In der Liste der API-Schlüssel steht in der Spalte „Projekt“ (Project) der Name des Projekts. Diesen Namen merken (es ist der Schlüssel, der bei den Proxy-Einstellungen von Claude hinterlegt ist; gibt es mehrere, alle Namen notieren).",
+  "Neuen Tab öffnen (Cmd + T), aistudio.google.com/projects eintippen, Enter.",
+  "In der Zeile genau dieses Projekts auf die Abrechnung („Billing“) klicken und prüfen, ob dort die 120 € als Guthaben stehen.",
+  "Stehen sie bei einem anderen Projekt: beim richtigen Projekt „Guthaben hinzufügen“ („Add credits“) wählen. Fehlt etwas: Bildschirmfoto mit Cmd + Shift + 4 machen und „Ich brauche Hilfe“ wählen."
+ ],
+ "prio": 1,
+ "status": "offen",
+ "quelle": "Videos-Chat, Prüfung 14.12. nach Aufladung (HTTP 402 „prepayment credits are depleted“)",
+ "erstellt": "2026-12-14T17:09:53Z"
+}

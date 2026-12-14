@@ -84,6 +84,32 @@ def kosten_usd():
     except Exception:
         return 0.0
 
+
+def hinweis_guthaben(grund):
+    """Schreibt (einmal) einen Hinweis an den Inhaber auf die Projektseite (Steuerung überträgt ihn)."""
+    pfad = os.path.join(ROOT, "koordination/projektseite/fragen/videos-gemini-guthaben.json")
+    try:
+        if os.path.exists(pfad) and json.load(open(pfad)).get("status") == "offen":
+            return
+        os.makedirs(os.path.dirname(pfad), exist_ok=True)
+        json.dump({
+            "id": "videos-gemini-guthaben", "projekt": "videos", "art": "hinweis",
+            "frage": "Das Gemini-Guthaben für die Video-Auswertung ist aufgebraucht" + (" (Kostenbremse: 10 € Reserve erreicht)" if grund == "bremse" else "") + ". Möchten Sie nachladen?",
+            "warum": "Ohne Guthaben stehen die Video-Auswertungen aller Apps still (Variante C: 45 Marktführer + 15 Nr. 2 + 15 Nr. 3). Stand und Kosten: docs/leitbild/videos/UEBERGABE.md und kosten.csv.",
+            "optionen": ["Nachgeladen", "Nicht nachladen – mit dem Vorhandenen fertig machen", "Ich brauche Hilfe"],
+            "empfehlung": 0,
+            "anleitung": [
+                "Am Mac in Chrome einen neuen Tab öffnen (Cmd + T), oben aistudio.google.com/projects eintippen, Enter.",
+                "Mit dem Google-Konto anmelden, mit dem Sie bisher bezahlt haben.",
+                "In der Zeile des Projekts, zu dem der API-Schlüssel gehört (Seite aistudio.google.com/apikey zeigt Schlüssel und Projektnamen), auf die Abrechnung („Billing“) klicken.",
+                "Guthaben hinzufügen („Add credits“), Betrag eingeben, bestätigen. Kontrolle: das neue Guthaben steht auf derselben Seite.",
+                "Hier „Nachgeladen“ wählen; der Videos-Chat macht beim nächsten Wecken automatisch weiter."
+            ],
+            "prio": 1, "status": "offen", "quelle": "docs/leitbild/videos/werkzeug/lauf.py (automatischer Hinweis)",
+            "erstellt": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}, open(pfad, "w"), ensure_ascii=False, indent=1)
+    except Exception:
+        pass
+
 CAP = float(os.environ.get("CAP_USD", "0") or 0)  # Kostenbremse (Schätzung nach kosten.csv); 0 = aus
 ZIEL = int(os.environ.get("ZIEL", "0") or 0)       # höchstens so viele ausgewertete Videos je Ordner; 0 = alle
 
@@ -92,6 +118,7 @@ def call(job):
     if os.path.exists(out):
         return job, "schon da", 0, 0
     if CAP and kosten_usd() >= CAP:
+        hinweis_guthaben("bremse")
         return job, "Kostenbremse", 0, 0
     if ZIEL and len([f for f in os.listdir(os.path.join(BASE, job["ordner"])) if f.startswith("video-")] if os.path.isdir(os.path.join(BASE, job["ordner"])) else []) >= ZIEL:
         return job, "Ziel erreicht", 0, 0
@@ -121,6 +148,9 @@ def call(job):
             return job, "ok", pin, pout
         except urllib.error.HTTPError as e:
             last = f"HTTP {e.code}: {e.read().decode()[:300]}"
+            if e.code == 402:
+                hinweis_guthaben("leer")
+                break
             if e.code in (429, 500, 502, 503, 504):
                 time.sleep(30 * (versuch + 1)); continue
             break
