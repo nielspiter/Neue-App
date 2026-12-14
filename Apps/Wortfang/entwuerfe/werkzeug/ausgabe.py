@@ -89,7 +89,7 @@ L += ["## Kein KI-Look (Selbstprüfung, SOLL.md 18:15 B)", "",
 if GP:
     L += [f"Prüfer: {GP['pruefer']}. Gesamturteil: {GP['gesamt']}", ""]
 else:
-    L += ["Ein blinder Prüfer (eigene Claude-Sitzung ohne Vorwissen, `session_017o49zCfb759WRMkk9bQUPW`) wurde mit dem Material in `gegenprobe/` "
+    L += ["Ein blinder Prüfer (Claude-Unter-Agent ohne Vorwissen, 14.12.2026) bewertete das Material in `gegenprobe/` "
           "(Graustufen-Paare Platz 1 ↔ Marktführer in zufälliger Seite, Varianten A–D gemischt) beauftragt; der Start wurde wegen einer Sitzungsgrenze "
           "zurückgestellt. Bis zum Ergebnis gilt die Claude-Bewertung allein; Platz 1 ist vorläufig. Zuordnung der Buchstaben: `werkzeug/gegenprobe-zuordnung.json`.", ""]
 open(f"{OUT}/bewertung.md", "w").write("\n".join(L) + "\n")

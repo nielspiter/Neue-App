@@ -8,13 +8,13 @@ Grundstil Platz 1: **Prägeband** (Kühlgrau #EDEEF0, Tinte #141414, Prägeband-
 
 | Bildschirm | V1 Marktführer | V2 | V3 | V4 | V5 | Platz 1 | sichtbar anders | Aufbau anders | KI-Look (selbst) | Gegenprobe |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Heute (Start) | 64 | 92 | 83 | 76 | 78 | V2 Runde oben, Merktreppe, Foto-Szenen | 6/6 | 6/6 | Agentur | ausstehend |
-| Tagesrunde (eine Aufgabe) | 64 | 92 | 78 | 89 | 80 | V2 Karte aus der eigenen Küche | 6/6 | 3/6 | Agentur | ausstehend |
-| Fangen (Ergebnis nach dem Foto) | 59 | 92 | 81 | 81 | 81 | V2 Nummern am Foto + Wortliste | 6/6 | 5/6 | Agentur | ausstehend |
-| Szenen (eigene + Startpaket) | 62 | 89 | 76 | 82 | 78 | V2 Registerkarten + Szenen-Liste | 6/6 | 6/6 | Agentur | ausstehend |
-| Wörter (Sammlung + Wiederholungsplan) | 67 | 92 | 78 | 67 | 73 | V2 Merktreppe + Plan | 6/6 | 5/6 | Agentur | ausstehend |
-| Ich (Profil, Sprache, Serie) | 62 | 92 | 80 | 76 | 80 | V2 Lernausweis | 6/6 | 5/6 | Agentur | ausstehend |
-| Bezahlseite | 64 | 92 | 79 | 87 | 78 | V2 Beleg mit Abbuchungstag | 6/6 | 4/6 | Agentur | ausstehend |
+| Heute (Start) | 64 | 87 (92/82) | 85 (83/87) | 78 (76/80) | 75.5 (78/73) | V2 Runde oben, Merktreppe, Foto-Szenen | 6/6 | 6/6 | Agentur | klar andere App, Agentur |
+| Tagesrunde (eine Aufgabe) | 64 | 92 (92/92) | 75.5 (78/73) | 88 (89/87) | 76.5 (80/73) | V2 Karte aus der eigenen Küche | 6/6 | 3/6 | Agentur | klar andere App, Agentur |
+| Fangen (Ergebnis nach dem Foto) | 59 | 91 (92/90) | 77.5 (81/74) | 78 (81/75) | 81 (81/81) | V2 Nummern am Foto + Wortliste | 6/6 | 5/6 | Agentur | klar andere App, Agentur |
+| Szenen (eigene + Startpaket) | 62 | 83.5 (89/78) | 75.5 (76/75) | 82 (82/82) | 77 (78/76) | V2 Registerkarten + Szenen-Liste | 6/6 | 6/6 | Agentur | klar andere App, Agentur |
+| Wörter (Sammlung + Wiederholungsplan) | 67 | 91 (92/90) | 77 (78/76) | 67 (67/67) | 67.5 (73/62) | V2 Merktreppe + Plan | 6/6 | 5/6 | Agentur | klar andere App, Agentur |
+| Ich (Profil, Sprache, Serie) | 62 | 85.5 (92/79) | 85.5 (80/91) | 71.5 (76/67) | 80 (80/80) | V2 Lernausweis | 6/6 | 5/6 | Agentur | klar andere App, Agentur |
+| Bezahlseite | 64 | 90 (92/88) | 84.5 (79/90) | 85.5 (87/84) | 79 (78/80) | V2 Beleg mit Abbuchungstag | 6/6 | 4/6 | Agentur | klar andere App, Agentur |
 
 Werte: Mittel beider Bewerter (Claude/Prüfer). Solange der Prüfer aussteht, steht nur die Claude-Summe da.
 
@@ -41,84 +41,98 @@ Ergebnis: 6/6 anders (Regel: mindestens 4/6). Gleich bleiben dürfen und bleiben
 | Variante | Marke | A | B | C | D | E | F | Claude | Prüfer | Mittel |
 |---|---|---|---|---|---|---|---|---|---|---|
 | V1 So macht es der Marktführer (Duolingo): Lernpfad | marktfuehrer | 4 | 4 | 2 | 5 | 1 | 4 | 64 | ausstehend | 64 |
-| V2 Runde oben, Merktreppe, Foto-Szenen | empfehlung | 5 | 4 | 5 | 4 | 5 | 4 | 92 | ausstehend | 92 |
-| V3 Abfahrtstafel | – | 5 | 4 | 4 | 3 | 4 | 4 | 83 | ausstehend | 83 |
-| V4 Foto zuerst | – | 4 | 4 | 4 | 3 | 4 | 3 | 76 | ausstehend | 76 |
-| V5 Wochenzettel | – | 4 | 4 | 4 | 3 | 4 | 4 | 78 | ausstehend | 78 |
+| V2 Runde oben, Merktreppe, Foto-Szenen | empfehlung | 5 | 4 | 5 | 4 | 5 | 4 | 92 | 82 (5,3,5,4,4,3) | 87 |
+| V3 Abfahrtstafel | – | 5 | 4 | 4 | 3 | 4 | 4 | 83 | 87 (5,4,4,4,5,3) | 85 |
+| V4 Foto zuerst | – | 4 | 4 | 4 | 3 | 4 | 3 | 76 | 80 (4,4,4,3,5,3) | 78 |
+| V5 Wochenzettel | – | 4 | 4 | 4 | 3 | 4 | 4 | 78 | 73 (3,4,4,3,4,4) | 75.5 |
 
 Platz 1: **V2 Runde oben, Merktreppe, Foto-Szenen** · Aufbau-Abstand 6/6 (Regel ≥ 3): a anders, b anders, c anders, d anders, e anders, f anders.
+
+Gegenprobe (blind, Graustufen): bekannte App erkannt: ja (Marktführer-Seite richtig); Urteil: **klar andere App**; Look: **Agentur**; Prüfer-Aufbau: anders. Tagesübersicht mit fälligen Karten, Merktreppe und eigenen Szenen statt Lernpfad
 
 ### Tagesrunde (eine Aufgabe)
 
 | Variante | Marke | A | B | C | D | E | F | Claude | Prüfer | Mittel |
 |---|---|---|---|---|---|---|---|---|---|---|
 | V1 So macht es der Marktführer (Duolingo): Satz übersetzen | marktfuehrer | 4 | 4 | 2 | 5 | 1 | 4 | 64 | ausstehend | 64 |
-| V2 Karte aus der eigenen Küche | empfehlung | 5 | 4 | 5 | 4 | 5 | 4 | 92 | ausstehend | 92 |
-| V3 Satz aus Prägeband legen | – | 4 | 4 | 4 | 5 | 3 | 4 | 78 | ausstehend | 78 |
-| V4 Karte umdrehen | – | 5 | 5 | 4 | 3 | 4 | 5 | 89 | ausstehend | 89 |
-| V5 Hören und Lücke | – | 4 | 4 | 4 | 4 | 4 | 4 | 80 | ausstehend | 80 |
+| V2 Karte aus der eigenen Küche | empfehlung | 5 | 4 | 5 | 4 | 5 | 4 | 92 | 92 (5,4,5,4,5,4) | 92 |
+| V3 Satz aus Prägeband legen | – | 4 | 4 | 4 | 5 | 3 | 4 | 78 | 73 (4,4,3,4,4,2) | 75.5 |
+| V4 Karte umdrehen | – | 5 | 5 | 4 | 3 | 4 | 5 | 89 | 87 (5,5,4,5,3,4) | 88 |
+| V5 Hören und Lücke | – | 4 | 4 | 4 | 4 | 4 | 4 | 80 | 73 (4,4,3,4,3,4) | 76.5 |
 
 Platz 1: **V2 Karte aus der eigenen Küche** · Aufbau-Abstand 3/6 (Regel ≥ 3): a anders, b gleich, c anders, d gleich, e anders, f gleich.
+
+Gegenprobe (blind, Graustufen): bekannte App erkannt: ja (Marktführer-Seite richtig); Urteil: **klar andere App**; Look: **Agentur**; Prüfer-Aufbau: anders. Bildfrage zum eigenen Foto mit Artikel-Spalte und „kein Abzug“
 
 ### Fangen (Ergebnis nach dem Foto)
 
 | Variante | Marke | A | B | C | D | E | F | Claude | Prüfer | Mittel |
 |---|---|---|---|---|---|---|---|---|---|---|
 | V1 So macht es der Marktführer (Duolingo): Neue-Wörter-Liste | marktfuehrer | 3 | 4 | 2 | 5 | 1 | 4 | 59 | ausstehend | 59 |
-| V2 Nummern am Foto + Wortliste | empfehlung | 5 | 4 | 5 | 4 | 5 | 4 | 92 | ausstehend | 92 |
-| V3 Etiketten am Bild | – | 5 | 3 | 4 | 3 | 5 | 3 | 81 | ausstehend | 81 |
-| V4 Text-Foto: Speisekarte Zeile für Zeile | – | 4 | 4 | 5 | 3 | 4 | 4 | 81 | ausstehend | 81 |
-| V5 Wörterbuch-Einträge | – | 4 | 4 | 5 | 3 | 4 | 4 | 81 | ausstehend | 81 |
+| V2 Nummern am Foto + Wortliste | empfehlung | 5 | 4 | 5 | 4 | 5 | 4 | 92 | 90 (5,4,5,4,5,3) | 91 |
+| V3 Etiketten am Bild | – | 5 | 3 | 4 | 3 | 5 | 3 | 81 | 74 (4,3,4,3,5,2) | 77.5 |
+| V4 Text-Foto: Speisekarte Zeile für Zeile | – | 4 | 4 | 5 | 3 | 4 | 4 | 81 | 75 (4,4,3,3,4,4) | 78 |
+| V5 Wörterbuch-Einträge | – | 4 | 4 | 5 | 3 | 4 | 4 | 81 | 81 (4,4,5,4,4,3) | 81 |
 
 Platz 1: **V2 Nummern am Foto + Wortliste** · Aufbau-Abstand 5/6 (Regel ≥ 3): a anders, b anders, c anders, d gleich, e anders, f anders.
+
+Gegenprobe (blind, Graustufen): bekannte App erkannt: ja (Marktführer-Seite richtig); Urteil: **klar andere App**; Look: **Agentur**; Prüfer-Aufbau: anders. eigenes Foto mit Nummern und Sicherheitsstufen statt einfacher Wortliste
 
 ### Szenen (eigene + Startpaket)
 
 | Variante | Marke | A | B | C | D | E | F | Claude | Prüfer | Mittel |
 |---|---|---|---|---|---|---|---|---|---|---|
 | V1 So macht es der Marktführer (Duolingo): Abschnitte-Übersicht | marktfuehrer | 3 | 4 | 3 | 5 | 1 | 4 | 62 | ausstehend | 62 |
-| V2 Registerkarten + Szenen-Liste | empfehlung | 5 | 4 | 4 | 4 | 5 | 4 | 89 | ausstehend | 89 |
-| V3 Kontaktbogen | – | 4 | 4 | 4 | 3 | 4 | 3 | 76 | ausstehend | 76 |
-| V4 Nach Orten gruppiert | – | 4 | 5 | 4 | 4 | 3 | 5 | 82 | ausstehend | 82 |
-| V5 Szenen als Abfahrten | – | 4 | 4 | 4 | 3 | 4 | 4 | 78 | ausstehend | 78 |
+| V2 Registerkarten + Szenen-Liste | empfehlung | 5 | 4 | 4 | 4 | 5 | 4 | 89 | 78 (4,4,4,4,4,3) | 83.5 |
+| V3 Kontaktbogen | – | 4 | 4 | 4 | 3 | 4 | 3 | 76 | 75 (4,3,3,4,5,3) | 75.5 |
+| V4 Nach Orten gruppiert | – | 4 | 5 | 4 | 4 | 3 | 5 | 82 | 82 (4,5,4,4,3,5) | 82 |
+| V5 Szenen als Abfahrten | – | 4 | 4 | 4 | 3 | 4 | 4 | 78 | 76 (4,4,4,3,4,3) | 77 |
 
 Platz 1: **V2 Registerkarten + Szenen-Liste** · Aufbau-Abstand 6/6 (Regel ≥ 3): a anders, b anders, c anders, d anders, e anders, f anders.
+
+Gegenprobe (blind, Graustufen): bekannte App erkannt: ja (Marktführer-Seite richtig); Urteil: **klar andere App**; Look: **Agentur**; Prüfer-Aufbau: anders. Reiter und Liste eigener Orte statt gesperrter Abschnitte
 
 ### Wörter (Sammlung + Wiederholungsplan)
 
 | Variante | Marke | A | B | C | D | E | F | Claude | Prüfer | Mittel |
 |---|---|---|---|---|---|---|---|---|---|---|
 | V1 So macht es der Marktführer (Duolingo): Üben-Reiter mit Wortliste | marktfuehrer | 4 | 4 | 3 | 5 | 1 | 4 | 67 | ausstehend | 67 |
-| V2 Merktreppe + Plan | empfehlung | 5 | 4 | 5 | 4 | 5 | 4 | 92 | ausstehend | 92 |
-| V3 Fälligkeits-Streifen 30 Tage | – | 4 | 4 | 4 | 3 | 4 | 4 | 78 | ausstehend | 78 |
-| V4 Wörterbuch A–Z mit Daumenregister | – | 3 | 3 | 4 | 3 | 4 | 3 | 67 | ausstehend | 67 |
-| V5 Etiketten-Wand | – | 4 | 4 | 3 | 3 | 4 | 3 | 73 | ausstehend | 73 |
+| V2 Merktreppe + Plan | empfehlung | 5 | 4 | 5 | 4 | 5 | 4 | 92 | 90 (5,4,5,4,5,3) | 91 |
+| V3 Fälligkeits-Streifen 30 Tage | – | 4 | 4 | 4 | 3 | 4 | 4 | 78 | 76 (4,4,4,4,3,4) | 77 |
+| V4 Wörterbuch A–Z mit Daumenregister | – | 3 | 3 | 4 | 3 | 4 | 3 | 67 | 67 (3,3,4,5,3,3) | 67 |
+| V5 Etiketten-Wand | – | 4 | 4 | 3 | 3 | 4 | 3 | 73 | 62 (3,3,3,3,4,2) | 67.5 |
 
 Platz 1: **V2 Merktreppe + Plan** · Aufbau-Abstand 5/6 (Regel ≥ 3): a anders, b anders, c anders, d anders, e anders, f gleich.
+
+Gegenprobe (blind, Graustufen): bekannte App erkannt: ja (Marktführer-Seite richtig); Urteil: **klar andere App**; Look: **Agentur**; Prüfer-Aufbau: anders. Merktreppe mit Stufen und Datum je Wort
 
 ### Ich (Profil, Sprache, Serie)
 
 | Variante | Marke | A | B | C | D | E | F | Claude | Prüfer | Mittel |
 |---|---|---|---|---|---|---|---|---|---|---|
 | V1 So macht es der Marktführer (Duolingo): Profil mit Statistik-Kacheln | marktfuehrer | 3 | 4 | 3 | 5 | 1 | 4 | 62 | ausstehend | 62 |
-| V2 Lernausweis | empfehlung | 5 | 4 | 5 | 4 | 5 | 4 | 92 | ausstehend | 92 |
-| V3 Einstellungs-Liste mit Kopfzahl | – | 4 | 5 | 4 | 5 | 2 | 5 | 80 | ausstehend | 80 |
-| V4 Sprachen-Tafel | – | 4 | 4 | 4 | 3 | 4 | 3 | 76 | ausstehend | 76 |
-| V5 Jahres-Kalenderblatt | – | 4 | 4 | 4 | 4 | 4 | 4 | 80 | ausstehend | 80 |
+| V2 Lernausweis | empfehlung | 5 | 4 | 5 | 4 | 5 | 4 | 92 | 79 (4,4,5,3,4,3) | 85.5 |
+| V3 Einstellungs-Liste mit Kopfzahl | – | 4 | 5 | 4 | 5 | 2 | 5 | 80 | 91 (4,5,5,5,4,5) | 85.5 |
+| V4 Sprachen-Tafel | – | 4 | 4 | 4 | 3 | 4 | 3 | 76 | 67 (3,4,4,3,3,3) | 71.5 |
+| V5 Jahres-Kalenderblatt | – | 4 | 4 | 4 | 4 | 4 | 4 | 80 | 80 (4,4,4,4,4,4) | 80 |
 
 Platz 1: **V2 Lernausweis** · Aufbau-Abstand 5/6 (Regel ≥ 3): a anders, b anders, c anders, d gleich, e anders, f anders.
+
+Gegenprobe (blind, Graustufen): bekannte App erkannt: ja (Marktführer-Seite richtig); Urteil: **klar andere App**; Look: **Agentur**; Prüfer-Aufbau: anders. sachliches Lernprofil mit freiem Tag statt Liga/Follower
 
 ### Bezahlseite
 
 | Variante | Marke | A | B | C | D | E | F | Claude | Prüfer | Mittel |
 |---|---|---|---|---|---|---|---|---|---|---|
 | V1 So macht es der Marktführer (Duolingo): Super-Angebot mit Vergleichstabelle | marktfuehrer | 4 | 4 | 2 | 5 | 1 | 4 | 64 | ausstehend | 64 |
-| V2 Beleg mit Abbuchungstag | empfehlung | 5 | 4 | 5 | 4 | 5 | 4 | 92 | ausstehend | 92 |
-| V3 Zwei Spalten gratis/voll | – | 4 | 4 | 5 | 4 | 3 | 4 | 79 | ausstehend | 79 |
-| V4 Zeitleiste zuerst | – | 4 | 5 | 5 | 3 | 4 | 5 | 87 | ausstehend | 87 |
-| V5 Preisschild-Etiketten | – | 4 | 4 | 4 | 3 | 4 | 4 | 78 | ausstehend | 78 |
+| V2 Beleg mit Abbuchungstag | empfehlung | 5 | 4 | 5 | 4 | 5 | 4 | 92 | 88 (5,4,5,5,4,3) | 90 |
+| V3 Zwei Spalten gratis/voll | – | 4 | 4 | 5 | 4 | 3 | 4 | 79 | 90 (5,4,5,5,4,4) | 84.5 |
+| V4 Zeitleiste zuerst | – | 4 | 5 | 5 | 3 | 4 | 5 | 87 | 84 (4,4,4,4,5,4) | 85.5 |
+| V5 Preisschild-Etiketten | – | 4 | 4 | 4 | 3 | 4 | 4 | 78 | 80 (4,4,4,4,4,4) | 79 |
 
 Platz 1: **V2 Beleg mit Abbuchungstag** · Aufbau-Abstand 4/6 (Regel ≥ 3): a anders, b anders, c anders, d gleich, e anders, f gleich.
+
+Gegenprobe (blind, Graustufen): bekannte App erkannt: ja (Marktführer-Seite richtig); Urteil: **klar andere App**; Look: **Agentur**; Prüfer-Aufbau: anders. Gratis neben Voll, beide Preise, Abbuchungsdatum
 
 ## Kein KI-Look (Selbstprüfung, SOLL.md 18:15 B)
 
@@ -128,5 +142,5 @@ Platz 1: **V2 Beleg mit Abbuchungstag** · Aufbau-Abstand 4/6 (Regel ≥ 3): a a
 
 ## Gegenprobe (zweiter Bewerter ohne Vorwissen)
 
-Ein blinder Prüfer (eigene Claude-Sitzung ohne Vorwissen, `session_017o49zCfb759WRMkk9bQUPW`) wurde mit dem Material in `gegenprobe/` (Graustufen-Paare Platz 1 ↔ Marktführer in zufälliger Seite, Varianten A–D gemischt) beauftragt; der Start wurde wegen einer Sitzungsgrenze zurückgestellt. Bis zum Ergebnis gilt die Claude-Bewertung allein; Platz 1 ist vorläufig. Zuordnung der Buchstaben: `werkzeug/gegenprobe-zuordnung.json`.
+Prüfer: Claude-Unter-Agent ohne Vorwissen (blind), 14.12.2026. Gesamturteil: alle 7 Paare „klar andere App“; Marktführer-Seite jedes Mal richtig erkannt
 
