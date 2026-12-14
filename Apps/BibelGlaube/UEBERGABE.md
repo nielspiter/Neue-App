@@ -69,7 +69,20 @@ Offen: erster CI-Lauf (Kompilierung); ob `.weight(...)` bei den variablen Schrif
 Kern-Bildschirme (Fragebogen, Bezahlseite, Profil-Blöcke) nutzen Systemschrift und `backdrop: .plain` (Weiß statt #F2F5FA);
 „ca. N Min.“ und Plan-Bilder aus den Entwürfen bewusst weggelassen (keine belastbaren Zahlen).
 
-## Nächste Schritte (in dieser Reihenfolge)
+## Stand 14.12.2026 ~16:30 Wien · Konto 2 übernimmt (Startauftrag koordination/start-konto2/bibel.md, bis Mi 16.12. 9:00 Wien)
+- Übernahme gemeldet (VERLAUF.md, koordination/meldungen/an-steuerung.md). Wecker „Wecker › Bibel & Glaube (stündlich)“ weckt diesen Chat.
+  Verboten: send_message, send_later, ArtifactData, Workflow → Rückmeldungen nur als Dateien. Push nach cznay1 klappt jetzt.
+- Design-Abstimmung Runde 1 (SOLL.md 17:00–18:15): Vergleichsbilder `entwuerfe/abstimmung/bibel-1..7.jpg` (M + A–D blind gemischt,
+  Schlüssel `schluessel.json`), `bibel-grau-1/2.jpg` (Graustufen-Gegenprobe), Auftrag `design-bibel-auftrag.md`, Erzeuger
+  `werkzeuge/gen_abstimmung_bilder.py`. Astra: Zeile `frage-design-bibel-1` in docs/qualitaet/gegenlesen/anfrage.txt (cznay1),
+  Ergebnis kommt als docs/qualitaet/gegenlesen/frage-design-bibel-1.md; danach die Zeile mit „# erledigt:“ auskommentieren.
+  Zweiter Bewerter Claude-Unter-Agent ohne Vorwissen → `entwuerfe/abstimmung.md`.
+- Stilregister (cznay1) um Startaufbau und Diagrammart ergänzt; SOLL.md Punkt 9 „Kein KI-Look“.
+- CI-Lauf 49318433968 (Laudes-Fassung, Zweig claude/bibel-lauf, von Konto 1 gestartet) wartet in der Schlange.
+Nächste Schritte: Urteile beider Prüfer → abstimmung.md + `bewertung`/`abstand`/`einigung` in frage-entwuerfe.json; bei Abweichung
+Runde 2 (Stellungnahme + Astra-Erwiderung, höchstens 3); Ergebnis bauen; CI-Ergebnis prüfen; NL/PL-Bibeltext (Aufgabe 30).
+
+## Nächste Schritte (ältere Liste)
 1. Wahl des Inhabers zur Entwurfsseite abwarten und einarbeiten (bis dahin gilt Platz 1).
 2. Ersten Bau nur mit Ja der Steuerung: die App steht nicht in `scripts/aktive_apps.txt` (darf von hier nicht geändert
    werden) → Steuerung muss entscheiden, wie gebaut wird. Bekannte Bau-Risiken zum Prüfen: Tupel in `BibleText`,
