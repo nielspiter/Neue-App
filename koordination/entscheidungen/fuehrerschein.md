@@ -10,3 +10,4 @@
 - 14.12.2026 ~19:40 Chat (Annahme): Prüfungsregeln Klasse B: 30 Fragen (20 Grundstoff/10 Zusatzstoff), ≤ 10 Fehlerpunkte, nicht bestanden bei zwei falschen 5-Punkte-Fragen (FeV Anlage 7, vor Bau gegenprüfen).
 - 14.12.2026 ~21:30 Chat (Annahme): Fragen in Fassung 1 auf Deutsch und Englisch; andere App-Sprachen zeigen die deutschen Fragen (Prüfungssprache), Übersetzung der Fragen im 2. Schritt.
 - 14.12.2026 ~21:30 Chat: Frage-Bildschirm Platz 1 = V3 (V2 fiel bei der blinden Kopie-Gegenprobe durch, SOLL.md 17:15 Nr. 2).
+- 14.12.2026 ~23:15 Chat (Annahme): Name „Etavo“ + Symbol „Etappen-E“ – Astra Runde 1 und Claude-Blindbewertung nennen unabhängig dasselbe Paar (17/20); Astra Runde 2 bestätigt nur noch. Store-Titel „Etavo: Führerschein Theorie“. Hürde: Markenrecherche Kl. 9/41.

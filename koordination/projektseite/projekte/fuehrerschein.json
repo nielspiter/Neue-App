@@ -9,7 +9,7 @@
   "von": "1 App-Programmierung › Führerschein-Theorie (Teil 2, Konto 2)",
   "ampel": "gruen",
   "fortschritt": 60,
-  "stand": "Prüflauf grün, Testversion wird zu TestFlight hochgeladen; 18 Videos ausgewertet und abgeglichen (neue Filter gebaut, zweiter Prüflauf läuft); 120 Übungsfragen; Name + Logo: Claude-Seite fertig (Favorit „Zebro“), Astra steht aus.",
+  "stand": "Name gewählt: „Etavo“ mit Symbol „Etappen-E“ (Claude und Astra unabhängig einig), Einbau folgt; Testversion und zweiter Prüflauf warten auf Mac-Rechner; 120 Übungsfragen.",
   "stand_datum": "2026-12-14",
   "naechstes": "Prüflauf auswerten → TestFlight; Name + Logo (Claude + Astra); Astra-Design-Runden.",
   "niels_muss": "",
@@ -387,7 +387,7 @@
       "titel": "Name (international) und App-Symbol im Team Claude + Astra, Markenidee",
       "status": "in Arbeit",
       "datum": "2026-12-14",
-      "ergebnis": "Claude-Seite: Zebro (16/20), Semaro, Kurso; 3 Symbole (Empfehlung „Etappe“) in Apps/Vorfahrt/marke/. Astra folgt, dann blinde Abstimmung.",
+      "ergebnis": "Etavo + Etappen-E (Claude-Blind 17/20, Astra Platz 1); Einbau läuft",
       "link": "Apps/Vorfahrt/marke/",
       "stunden": 4
     },
