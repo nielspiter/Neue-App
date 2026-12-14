@@ -44,7 +44,7 @@ struct TodayView: View {
     private func lastCard(_ last: ReadingValue) -> some View {
         Card {
             VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
-                Text(T("today.last", last.date.formatted(date: .abbreviated, time: .shortened)))
+                Text(T("today.last", last.date.shown(date: .abbreviated, time: .shortened)))
                     .textRole(.note).foregroundStyle(Color.readableSecondary)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text("\(last.systolic)/\(last.diastolic)")
@@ -90,7 +90,7 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("today.reminder")).textRole(.bodyStrong)
                     if let next = plan.next() {
-                        Text("\(next.date.formatted(date: .omitted, time: .shortened)) · \(next.daypart.title)")
+                        Text("\(next.date.shown(date: .omitted, time: .shortened)) · \(next.daypart.title)")
                             .textRole(.note).foregroundStyle(Color.readableSecondary)
                     } else {
                         Text(T("today.reminder.off")).textRole(.note).foregroundStyle(Color.readableSecondary)

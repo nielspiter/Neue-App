@@ -33,6 +33,9 @@ struct MeView: View {
                         }
                     }
                 }
+                Section(T("me.language.section")) {
+                    LanguagePicker()
+                }
                 Section(T("me.data")) {
                     ShareLink(item: DoctorReport.file(Data(Insights.csv(readings.map(\.value)).utf8), name: T("report.file.csv"))) {
                         Label(T("me.export"), systemImage: "square.and.arrow.up")

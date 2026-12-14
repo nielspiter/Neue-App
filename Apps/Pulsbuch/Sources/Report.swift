@@ -6,7 +6,7 @@ enum DoctorReport {
     static func pdf(readings: [ReadingValue], period: Period, target: TargetRange?, name: String, now: Date = .now) -> Data {
         let selected = Insights.within(readings, days: period.days, now: now).sorted { $0.date < $1.date }
         let first = selected.first?.date ?? now
-        let range = "\(first.formatted(date: .numeric, time: .omitted)) – \(now.formatted(date: .numeric, time: .omitted))"
+        let range = "\(first.shown(date: .numeric, time: .omitted)) – \(now.shown(date: .numeric, time: .omitted))"
         var blocks: [ReportBlock] = []
         var head: [(String, String)] = []
         if !name.isEmpty { head.append((T("report.name"), name)) }
@@ -27,7 +27,7 @@ enum DoctorReport {
         blocks.append(.keyValues(summary))
         blocks.append(.heading(T("report.list")))
         let rows = selected.reversed().map { r -> [String] in
-            [r.date.formatted(date: .numeric, time: .omitted), r.date.formatted(date: .omitted, time: .shortened),
+            [r.date.shown(date: .numeric, time: .omitted), r.date.shown(date: .omitted, time: .shortened),
              "\(r.systolic)/\(r.diastolic)", "\(r.pulse)",
              ReadingTag.allCases.filter(r.tags.contains).map(\.title).joined(separator: ", ") + (r.note.isEmpty ? "" : " · \(r.note)")]
         }

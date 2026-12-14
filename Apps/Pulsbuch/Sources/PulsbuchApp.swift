@@ -6,6 +6,7 @@ import PhotoCore
 struct PulsbuchApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @AppStorage(LanguageChoice.storageKey) private var language = ""
 
     init() {
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
@@ -23,6 +24,8 @@ struct PulsbuchApp: App {
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.locale, LanguageChoice.locale)
+            .id(language)
         }
         .modelContainer(for: Reading.self)
     }

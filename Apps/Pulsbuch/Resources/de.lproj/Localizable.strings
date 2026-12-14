@@ -169,3 +169,6 @@
 "unit.pulse.short" = "Puls";
 "veryhigh.text" = "Sehr hoher Wert. Bei Beschwerden 112 anrufen, sonst mit Ihrem Arzt besprechen.";
 "csv.header" = "Datum;Uhrzeit;Oben (mmHg);Unten (mmHg);Puls (/min);Gewicht (kg);Stichworte;Notiz";
+"me.language" = "Sprache";
+"me.language.system" = "Wie das iPhone";
+"me.language.section" = "Sprache";

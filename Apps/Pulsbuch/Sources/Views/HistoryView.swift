@@ -52,7 +52,7 @@ struct HistoryView: View {
                             }
                         }
                         ForEach(groups, id: \.day) { group in
-                            GroupedSection(group.day.formatted(.dateTime.weekday(.wide).day().month(.wide))) {
+                            GroupedSection(group.day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(LanguageChoice.locale))) {
                                 ForEach(group.items) { item in
                                     row(item)
                                     if item.id != group.items.last?.id { GroupedDivider() }
@@ -80,7 +80,7 @@ struct HistoryView: View {
     private func row(_ item: Reading) -> some View {
         Button { editing = item } label: {
             HStack(spacing: PremiumMetrics.row) {
-                Text(item.date.formatted(date: .omitted, time: .shortened))
+                Text(item.date.shown(date: .omitted, time: .shortened))
                     .textRole(.body).foregroundStyle(Color.readableSecondary).frame(minWidth: 52, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(item.systolic)/\(item.diastolic) · \(T("today.pulse", item.pulse))").textRole(.bodyStrong)
