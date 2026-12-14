@@ -7,6 +7,10 @@ struct TagebuchEintrag: Codable, Identifiable, Equatable {
     var wlanName: String?
     var dauer: TimeInterval
     var geschuetzt: Bool
+    /// Name des Zuhauses, zu dem der Tunnel ging (ältere Einträge: nil).
+    var zuhauseName: String? = nil
+    /// true = vom Auto-Schutz gestartet, false = von Hand, nil = unbekannt (ältere Einträge, Start aus den iOS-Einstellungen).
+    var automatisch: Bool? = nil
 }
 
 /// Tagebuch mit fester Obergrenze; neueste Einträge zuerst.
@@ -161,5 +165,57 @@ extension Tagebuch {
             return "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\""
         }
         return s
+    }
+}
+
+/// Einträge eines Kalendertags (Tagebuch nach Astra 5-a), neueste zuerst.
+struct TagesGruppe: Equatable, Identifiable {
+    let tag: Date
+    let eintraege: [TagebuchEintrag]
+    var id: Date { tag }
+
+    /// Summe der aufgezeichneten Tunnel-Zeit an diesem Tag (keine Datenmengen: iOS liefert sie nicht).
+    var geschuetzteDauer: TimeInterval {
+        eintraege.filter(\.geschuetzt).reduce(0) { $0 + $1.dauer }
+    }
+
+    /// Verschiedene Zuhause der geschützten Einträge, in der Reihenfolge des ersten Auftretens.
+    var zuhauseNamen: [String] {
+        var out: [String] = []
+        for e in eintraege where e.geschuetzt {
+            if let n = e.zuhauseName, !out.contains(n) { out.append(n) }
+        }
+        return out
+    }
+}
+
+extension Tagebuch {
+    /// Einträge nach Kalendertagen gruppiert, neuester Tag zuerst (die Einträge sind schon neueste zuerst sortiert).
+    func nachTagen(kalender: Calendar = .current) -> [TagesGruppe] {
+        var gruppen: [TagesGruppe] = []
+        var aktuellerTag: Date?
+        var sammlung: [TagebuchEintrag] = []
+        for e in eintraege {
+            let tag = kalender.startOfDay(for: e.beginn)
+            if tag != aktuellerTag {
+                if let t = aktuellerTag, !sammlung.isEmpty {
+                    gruppen.append(TagesGruppe(tag: t, eintraege: sammlung))
+                }
+                aktuellerTag = tag
+                sammlung = []
+            }
+            sammlung.append(e)
+        }
+        if let t = aktuellerTag, !sammlung.isEmpty {
+            gruppen.append(TagesGruppe(tag: t, eintraege: sammlung))
+        }
+        return gruppen
+    }
+
+    /// Wie eine Verbindung gestartet wurde: von Hand in der App → false; sonst mit eingeschaltetem Auto-Schutz → true;
+    /// sonst unbekannt (nil, z. B. Start aus den iOS-Einstellungen).
+    static func automatisch(vonHand: Bool, autoSchutzAn: Bool) -> Bool? {
+        if vonHand { return false }
+        return autoSchutzAn ? true : nil
     }
 }

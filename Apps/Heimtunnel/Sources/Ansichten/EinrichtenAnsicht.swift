@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// Assistent: Zuhause einrichten, Entwurf „Alle Schritte auf einer feinen Linie“ (Fassung 2): Titel groß und leicht,
-/// alle Schritte an einer senkrechten Haarlinie (erledigt grün, aktueller aufgeklappt, offene leise), der letzte Halt zeigt die
-/// iOS-Abfrage „VPN-Konfiguration hinzufügen“ vorab, gekennzeichnet als „So sieht es gleich aus“.
-/// FRITZ!Box-IPSec mit Menüweg, IKEv2 für eigene Server. WireGuard (QR-Code) ist ehrlich als „kommt bald“ gekennzeichnet.
+/// Assistent „Zuhause einrichten“ nach Abstimmung Runde 2: Astra 4-a mit dem Menüfinder aus 4-b.
+/// Seite 1: Titel groß und leicht, drei ruhige nummerierte Schritte (1 fritz.box öffnen, 2 Menüfinder als Baum im Feld,
+/// 3 Zugangsdaten notieren), Hinweis auf die iOS-Abfrage, Hauptknopf „Daten eintragen“, darunter der Wechsel zu IKEv2.
+/// Danach die Eingaben (Adresse, Zugang, Name) an der feinen Schritt-Linie; der letzte Halt zeigt die iOS-Abfrage vorab.
+/// FRITZ!Box per IPSec, eigener Server per IKEv2. WireGuard erscheint nur, wenn `WireGuardFreigabe.sichtbar` an ist.
 struct EinrichtenAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
@@ -11,11 +12,10 @@ struct EinrichtenAnsicht: View {
     @Environment(\.dismiss) private var schliessen
 
     private enum Schritt: Int, CaseIterable {
-        case art, anleitung, adresse, zugang, name
+        case anleitung, adresse, zugang, name
 
         var lampenKey: String {
             switch self {
-            case .art: return "setup.lamp.kind"
             case .anleitung: return "setup.lamp.guide"
             case .adresse: return "setup.lamp.address"
             case .zugang: return "setup.lamp.access"
@@ -24,20 +24,31 @@ struct EinrichtenAnsicht: View {
         }
     }
 
-    @State private var schritt: Schritt = .art
+    /// Die Eingabe-Schritte nach der Anleitung (an der feinen Linie, nummeriert 1–3).
+    private let datenSchritte: [Schritt] = [.adresse, .zugang, .name]
+
+    @State private var schritt: Schritt = .anleitung
     @State private var eingabe = EinrichtungsEingabe()
     @State private var fehlerAnzeigen = false
     @State private var speichert = false
     @State private var speicherFehler: String?
+    @State private var zeigeWireGuard = false
+
+    private var istFritz: Bool { eingabe.art == .fritzIPSec }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    kopf
-                        .padding(.top, HTStyle.Mass.eng)
-                    schritte
-                        .padding(.top, 26)
+                    if schritt == .anleitung {
+                        anleitungSeite
+                            .padding(.top, HTStyle.Mass.eng)
+                    } else {
+                        datenKopf
+                            .padding(.top, HTStyle.Mass.eng)
+                        datenLinie
+                            .padding(.top, 26)
+                    }
                     if let speicherFehler {
                         Text(speicherFehler)
                             .font(HTStyle.Schrift.klein)
@@ -70,31 +81,120 @@ struct EinrichtenAnsicht: View {
                         .foregroundStyle(HTStyle.Farbe.leise)
                 }
             }
+            .sheet(isPresented: $zeigeWireGuard) {
+                WireGuardImportAnsicht(fertig: { _ in zeigeWireGuard = false })
+            }
         }
     }
 
-    // MARK: Kopf
+    // MARK: Seite 1: drei ruhige Schritte (Astra 4-a) mit Menüfinder (4-b)
 
-    private var kopf: some View {
+    private var anleitungSeite: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T(istFritz ? "setup.title.fritz" : "setup.title.ikev2"))
+                .font(HTStyle.Schrift.ortGross)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(T(istFritz ? "setup.lead.fritz" : "setup.lead.ikev2"))
+                .font(HTStyle.Schrift.zeile)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, HTStyle.Mass.eng)
+            Haarlinie()
+                .padding(.top, 22)
+            if istFritz {
+                NummerSchritt(nummer: 1, titel: T("setup.s1.title"), text: T("setup.s1.text")) { EmptyView() }
+                Haarlinie()
+                NummerSchritt(nummer: 2, titel: T("setup.s2.title"), text: T("setup.s2.text")) {
+                    menueFinder
+                        .padding(.top, 6)
+                }
+                Haarlinie()
+                NummerSchritt(nummer: 3, titel: T("setup.s3.title"), text: T("setup.s3.text")) { EmptyView() }
+            } else {
+                NummerSchritt(nummer: 1, titel: T("setup.ikev2.s1"), text: T("setup.guide.ikev2.1")) { EmptyView() }
+                Haarlinie()
+                NummerSchritt(nummer: 2, titel: T("setup.ikev2.s2"), text: T("setup.guide.ikev2.2")) { EmptyView() }
+                Haarlinie()
+                NummerSchritt(nummer: 3, titel: T("setup.ikev2.s3"), text: T("setup.guide.ikev2.3")) { EmptyView() }
+            }
+            Haarlinie()
+            Text(T("setup.guide.note"))
+                .font(HTStyle.Schrift.klein)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+            if WireGuardFreigabe.sichtbar {
+                Button(T("wg.import.scan")) { zeigeWireGuard = true }
+                    .buttonStyle(HTNebenKnopf())
+                    .padding(.top, HTStyle.Mass.abstand)
+            }
+        }
+    }
+
+    /// Menü der FRITZ!Box als kleiner Baum im hellen Feld (Astra 4-b): System › FRITZ!Box-Benutzer › VPN.
+    private var menueFinder: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("setup.finder.caption"))
+                .font(HTStyle.Schrift.klein)
+                .foregroundStyle(HTStyle.Farbe.leise)
+            ebene(0, T("setup.path.1"), stark: false)
+            ebene(1, T("setup.path.2"), stark: false)
+            ebene(2, T("setup.path.3"), stark: true)
+            Haarlinie()
+                .padding(.top, 2)
+            Text(T("setup.finder.last"))
+                .font(HTStyle.Schrift.zeile)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(HTStyle.Farbe.flaeche)
+        .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Eine Menü-Ebene, eingerückt mit feinen senkrechten Linien.
+    private func ebene(_ tiefe: Int, _ text: String, stark: Bool) -> some View {
+        HStack(spacing: 0) {
+            ForEach(0..<tiefe, id: \.self) { _ in
+                Rectangle()
+                    .fill(HTStyle.Farbe.linie)
+                    .frame(width: HTStyle.Mass.linie)
+                    .padding(.leading, 4)
+                    .padding(.trailing, 13)
+            }
+            Text(text)
+                .font(stark ? HTStyle.Schrift.zeileStark : (tiefe == 0 ? HTStyle.Schrift.zeilenTitel : HTStyle.Schrift.zeile))
+                .foregroundStyle(HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Eingaben an der feinen Linie
+
+    private var datenKopf: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(T("setup.title"))
                 .font(HTStyle.Schrift.ortGross)
                 .foregroundStyle(HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(T("setup.lead"))
+            Text(T(istFritz ? "kind.fritz" : "kind.ikev2"))
                 .font(HTStyle.Schrift.klein)
                 .foregroundStyle(HTStyle.Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    // MARK: Schritte auf der feinen Linie
-
-    private var schritte: some View {
+    private var datenLinie: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Schritt.allCases, id: \.rawValue) { s in
-                SchrittHalt(stand: stand(s), letzter: s == .name) {
+            ForEach(Array(datenSchritte.enumerated()), id: \.offset) { nr, s in
+                SchrittHalt(stand: stand(s), nummer: nr + 1, letzter: s == .name) {
                     haltInhalt(s)
                 }
             }
@@ -127,97 +227,14 @@ struct EinrichtenAnsicht: View {
     @ViewBuilder
     private var inhalt: some View {
         switch schritt {
-        case .art: artWahl
-        case .anleitung: anleitung
+        case .anleitung: EmptyView()
         case .adresse: adresse
         case .zugang: zugang
         case .name: nameSchritt
         }
     }
 
-    // MARK: Schritt 1: Art
-
-    private var artWahl: some View {
-        VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            Text(T("setup.kind.title")).font(HTStyle.Schrift.frage).fixedSize(horizontal: false, vertical: true)
-            artZeile(.fritzIPSec, titel: T("kind.fritz"), text: T("setup.kind.fritz"))
-            artZeile(.ikev2, titel: T("kind.ikev2"), text: T("setup.kind.ikev2"))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("kind.wireguard")).font(HTStyle.Schrift.zeileStark).foregroundStyle(HTStyle.Farbe.leise)
-                Text(T("setup.kind.wireguard")).font(HTStyle.Schrift.klein).foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.vertical, HTStyle.Mass.eng)
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    private func artZeile(_ art: TunnelArt, titel: String, text: String) -> some View {
-        let gewaehlt = eingabe.art == art
-        return Button {
-            eingabe.art = art
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng + 2) {
-                Leuchte(farbe: gewaehlt ? .gruen : .aus)
-                    .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(titel).font(HTStyle.Schrift.zeileStark).foregroundStyle(HTStyle.Farbe.text)
-                    Text(text).font(HTStyle.Schrift.klein).foregroundStyle(HTStyle.Farbe.leise)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .multilineTextAlignment(.leading)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(12)
-            .frame(minHeight: HTStyle.Mass.minZiel)
-            .fixedSize(horizontal: false, vertical: true)
-            .background(gewaehlt ? HTStyle.Farbe.flaeche : Color.clear)
-            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste, style: .continuous)
-                .stroke(gewaehlt ? Color.clear : HTStyle.Farbe.haar, lineWidth: HTStyle.Mass.linie))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(gewaehlt ? .isSelected : [])
-    }
-
-    // MARK: Schritt 2: Anleitung
-
-    private var anleitung: some View {
-        VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            Text(T(eingabe.art == .fritzIPSec ? "setup.guide.fritz.title" : "setup.guide.ikev2.title"))
-                .font(HTStyle.Schrift.frage).fixedSize(horizontal: false, vertical: true)
-            let schritte = eingabe.art == .fritzIPSec
-                ? ["setup.guide.fritz.1", "setup.guide.fritz.2", "setup.guide.fritz.3", "setup.guide.fritz.4", "setup.guide.fritz.5"]
-                : ["setup.guide.ikev2.1", "setup.guide.ikev2.2", "setup.guide.ikev2.3"]
-            if eingabe.art == .fritzIPSec {
-                Text(fett(T("setup.path.intro")))
-                    .font(HTStyle.Schrift.zeile)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                menueweg(["setup.path.1", "setup.path.2", "setup.path.3"])
-                    .padding(.bottom, HTStyle.Mass.eng)
-            }
-            ForEach(Array(schritte.enumerated()), id: \.offset) { nr, key in
-                HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
-                    Text(verbatim: "\(nr + 1)")
-                        .font(HTStyle.Schrift.uhrzeit)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .frame(minWidth: 22, alignment: .leading)
-                    Text(T(key))
-                        .font(HTStyle.Schrift.zeile)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.vertical, 4)
-            }
-            Text(T("setup.guide.note"))
-                .font(HTStyle.Schrift.klein)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    // MARK: Schritt 3: Adresse
+    // MARK: Daten 1: Adresse
 
     private var adresse: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
@@ -232,7 +249,7 @@ struct EinrichtenAnsicht: View {
         }
     }
 
-    // MARK: Schritt 4: Zugang
+    // MARK: Daten 2: Zugang
 
     private var zugang: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
@@ -258,7 +275,7 @@ struct EinrichtenAnsicht: View {
         }
     }
 
-    // MARK: Schritt 5: Name
+    // MARK: Daten 3: Name
 
     private var nameSchritt: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
@@ -319,30 +336,6 @@ struct EinrichtenAnsicht: View {
 
     // MARK: Bausteine
 
-    /// Text mit **fett** markierten Stellen (Markdown); bei Fehlern unformatiert.
-    private func fett(_ s: String) -> AttributedString {
-        (try? AttributedString(markdown: s)) ?? AttributedString(s)
-    }
-
-    /// Menüweg als Akzent-Wörter mit „›“ dazwischen, bricht bei Platzmangel um.
-    private func menueweg(_ keys: [String]) -> some View {
-        UmbruchLayout(abstand: 6) {
-            ForEach(Array(keys.enumerated()), id: \.offset) { nr, key in
-                HStack(spacing: 6) {
-                    if nr > 0 {
-                        Text(verbatim: "›")
-                            .font(HTStyle.Schrift.zeile)
-                            .foregroundStyle(HTStyle.Farbe.leise)
-                    }
-                    Text(T(key))
-                        .font(HTStyle.Schrift.zeileMittel)
-                        .foregroundStyle(HTStyle.Farbe.akzent)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
     private func feld(_ titel: String, text: Binding<String>, beispiel: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(titel).font(HTStyle.Schrift.kleinStark).foregroundStyle(HTStyle.Farbe.text)
@@ -382,23 +375,51 @@ struct EinrichtenAnsicht: View {
         }
     }
 
+    @ViewBuilder
+    private func fehlerText(fuer arten: [EingabeFehler]) -> some View {
+        if fehlerAnzeigen, let f = eingabe.fehler().first(where: { arten.contains($0) }) {
+            Text(T(f.rawValue))
+                .font(HTStyle.Schrift.klein)
+                .foregroundStyle(HTStyle.Farbe.schlecht)
+        }
+    }
+
     /// Fehler, die den aktuellen Schritt betreffen.
     private var fehlerImSchritt: [EingabeFehler] {
         let alle = eingabe.fehler()
         switch schritt {
-        case .art, .anleitung: return []
+        case .anleitung: return []
         case .adresse: return alle.filter { $0 == .adresseFehlt || $0 == .adresseUngueltig }
         case .zugang: return alle.filter { $0 == .kontoFehlt || $0 == .kennwortFehlt || $0 == .geheimnisFehlt }
         case .name: return alle
         }
     }
 
+    @ViewBuilder
     private var knoepfe: some View {
-        VStack(spacing: 2) {
-            Button(schritt == .name ? T("setup.finish") : T("common.next")) { weiter() }
-                .buttonStyle(HTHauptKnopf(aktiv: !speichert))
-                .disabled(speichert)
-            if schritt != .art {
+        if schritt == .anleitung {
+            VStack(spacing: 4) {
+                Text(T("setup.ios.after"))
+                    .font(HTStyle.Schrift.klein)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, HTStyle.Mass.rand - HTStyle.Mass.randFeld)
+                    .padding(.bottom, 6)
+                Button(T("setup.enter")) { weiter() }
+                    .buttonStyle(HTHauptKnopf())
+                Button(T(istFritz ? "setup.switch.ikev2" : "setup.switch.fritz")) {
+                    eingabe.art = istFritz ? .ikev2 : .fritzIPSec
+                }
+                .font(HTStyle.Schrift.zeileMittel)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .frame(minHeight: HTStyle.Mass.minZiel)
+            }
+        } else {
+            VStack(spacing: 2) {
+                Button(schritt == .name ? T("setup.finish") : T("common.next")) { weiter() }
+                    .buttonStyle(HTHauptKnopf(aktiv: !speichert))
+                    .disabled(speichert)
                 Button(T("common.back")) {
                     fehlerAnzeigen = false
                     if let s = Schritt(rawValue: schritt.rawValue - 1) { schritt = s }
@@ -436,5 +457,37 @@ struct EinrichtenAnsicht: View {
         } catch {
             speicherFehler = T("setup.error.keychain")
         }
+    }
+}
+
+/// Ein ruhiger nummerierter Schritt (Astra 4-a): große leichte Ziffer links, Titel und Satz rechts, optional ein Zusatz darunter.
+private struct NummerSchritt<Zusatz: View>: View {
+    let nummer: Int
+    let titel: String
+    let text: String
+    @ViewBuilder var zusatz: Zusatz
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Text(verbatim: "\(nummer)")
+                .font(HTStyle.Schrift.schrittNummer)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .frame(minWidth: 22, alignment: .leading)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(titel)
+                    .font(HTStyle.Schrift.zeilenTitel)
+                    .foregroundStyle(HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(text)
+                    .font(HTStyle.Schrift.zeile)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                zusatz
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 14)
     }
 }

@@ -28,12 +28,15 @@ struct RootView: View {
                 case "diary":
                     TagebuchAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true })
                 case "profile":
-                    ProfilAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true })
+                    ProfilAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true },
+                                  zeigeZuhause: { tab = "homes" },
+                                 zeigeEinstellungen: { tab = "profile" })
                 default:
                     StartAnsicht(zeigePruefung: $zeigePruefung,
                                  zeigeEinrichten: einrichten,
                                  zeigeBezahlseite: { zeigeBezahlseite = true },
-                                 zeigeZuhause: { tab = "homes" })
+                                 zeigeZuhause: { tab = "homes" },
+                                 zeigeEinstellungen: { tab = "profile" })
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -47,8 +50,13 @@ struct RootView: View {
             let d = daten
             let p = plus
             tunnel.beiVerbindungsende = { [weak d, weak p] beginn, dauer in
+                // Von Hand oder automatisch (Auto-Schutz) gestartet? Unklar bleibt unklar (nil).
+                let vonHand = TunnelBedienung.vonHandGestartet
+                TunnelBedienung.vonHandGestartet = false
                 guard let d, let p, p.freischaltung.erlaubt(.tagebuch) else { return }
-                d.eintragen(TagebuchEintrag(beginn: beginn, wlanName: d.letzterBefund?.name, dauer: dauer, geschuetzt: true))
+                let art: Bool? = Tagebuch.automatisch(vonHand: vonHand, autoSchutzAn: d.autoSchutz.aktiv)
+                d.eintragen(TagebuchEintrag(beginn: beginn, wlanName: d.letzterBefund?.name, dauer: dauer, geschuetzt: true,
+                                            zuhauseName: d.aktivesZuhause?.name, automatisch: art))
             }
             await tunnel.laden()
             await plus.laden()

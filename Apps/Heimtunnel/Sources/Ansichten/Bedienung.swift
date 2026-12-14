@@ -3,12 +3,20 @@ import SwiftUI
 /// Gemeinsame Handgriffe mehrerer Bildschirme (Verbinden, WLAN prüfen). Die Logik selbst liegt in Dienste/Modell.
 @MainActor
 enum TunnelBedienung {
+    /// Die laufende Verbindung wurde in der App von Hand gestartet (für „Von Hand“ / „Automatisch“ im Tagebuch).
+    static var vonHandGestartet = false
+
     static func verbinden(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
+        vonHandGestartet = true
         let auto = plus.hatPlus ? daten.autoSchutz : nil
         if tunnel.eingerichteteID != home.id {
-            guard await tunnel.uebernehmen(home, autoSchutz: auto) else { return }
+            guard await tunnel.uebernehmen(home, autoSchutz: auto) else {
+                vonHandGestartet = false
+                return
+            }
         }
         await tunnel.verbinden(autoSchutz: auto)
+        if tunnel.fehlerKey != nil { vonHandGestartet = false }
     }
 
     static func pruefen(daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {

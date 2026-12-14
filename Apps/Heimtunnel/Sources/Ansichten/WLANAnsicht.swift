@@ -65,7 +65,7 @@ struct WLANAnsicht: View {
         }
         .background(HTStyle.Farbe.grund)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            TunnelWippe(zeigeEinrichten: zeigeEinrichten)
+            unten
                 .padding(.horizontal, HTStyle.Mass.randFeld)
                 .padding(.top, 6)
                 .padding(.bottom, 12)
@@ -74,6 +74,46 @@ struct WLANAnsicht: View {
         .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(HTStyle.Farbe.grund, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    // MARK: Unten: Hauptknopf oder „Zuerst anmelden“ (Astra 2-a)
+
+    /// Anmeldeseite erkannt und kein Tunnel: erst anmelden, dann „Erneut prüfen“ als Hauptknopf.
+    private var zuerstAnmelden: Bool {
+        guard let b = daten.letzterBefund, !daten.pruefungLaeuft else { return false }
+        return b.anmeldeseite == .vermutet && tunnel.zustand != .verbunden && tunnel.zustand != .verbindet
+    }
+
+    @ViewBuilder
+    private var unten: some View {
+        if zuerstAnmelden {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("check.portal.first"))
+                    .font(HTStyle.Schrift.zeilenTitel)
+                    .foregroundStyle(HTStyle.Farbe.text)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("check.portal.first.text"))
+                    .font(HTStyle.Schrift.klein)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 6)
+                Button(T("check.again")) {
+                    Task { await TunnelBedienung.pruefen(daten: daten, tunnel: tunnel, plus: plus) }
+                }
+                .buttonStyle(HTHauptKnopf())
+                if let home = daten.aktivesZuhause {
+                    Button(T("check.portal.anyway")) {
+                        Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
+                    }
+                    .font(HTStyle.Schrift.zeileMittel)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .frame(maxWidth: .infinity, minHeight: HTStyle.Mass.minZiel)
+                }
+            }
+            .padding(.horizontal, HTStyle.Mass.rand - HTStyle.Mass.randFeld)
+        } else {
+            TunnelWippe(zeigeEinrichten: zeigeEinrichten)
+        }
     }
 
     // MARK: Kopf

@@ -1,10 +1,10 @@
 import SwiftUI
 import StoreKit
 
-/// Ehrliche Bezahlseite, Entwurf „Zahlungsplan: heute Preis, danach nichts“ (Fassung 2): Kopf mit einem Satz zum Auto-Schutz,
-/// Preis aus StoreKit groß und leicht, Zahlungsplan als feine Zeitleiste (heute · in einem Jahr · später: nichts mehr),
-/// Wortspalten „Bleibt gratis“ | „Plus gibt dazu“, Zeilen Server-Abo 0 € / Konto / Wer sieht den Verkehr.
-/// Knöpfe: Kaufen (volle Breite), darunter „Gratis weiter“ und „Kauf wiederherstellen“ gleich gut erreichbar.
+/// Ehrliche Bezahlseite nach Abstimmung Runde 2: Astra 7-b. Kopf „Im nächsten Café geht es von selbst.“ mit einem Satz zum
+/// Auto-Schutz, eine kleine Strecke als gekennzeichnetes Beispiel, „Außerdem in Plus“, dazu die kompakte Gegenüberstellung
+/// „Bleibt gratis | Plus gibt dazu“ aus 7-a. Preis aus StoreKit groß und leicht, „Einmalkauf · kein Abo“, Kaufen-Knopf,
+/// „Gratis bleiben“ und „Kauf wiederherstellen“. „Familienfreigabe“ steht nur da, wenn das Produkt sie wirklich hat.
 struct BezahlAnsicht: View {
     @EnvironmentObject private var plus: PlusStore
     @Environment(\.dismiss) private var schliessen
@@ -15,35 +15,43 @@ struct BezahlAnsicht: View {
                 kopf
                     .padding(.horizontal, HTStyle.Mass.rand)
                     .padding(.top, HTStyle.Mass.abstand + 8)
-                preisZeile
+                beispielStrecke
                     .padding(.horizontal, HTStyle.Mass.rand)
                     .padding(.top, 22)
-                zahlungsplan
+                ausserdem
                     .padding(.horizontal, HTStyle.Mass.rand)
-                    .padding(.top, 22)
+                    .padding(.top, 24)
                 HStack(alignment: .top, spacing: 18) {
                     spalte(T("pay.col.free"), ["pay.list.free.1", "pay.list.free.2", "pay.list.free.3"], plus: false)
                     spalte(T("pay.col.plus"), ["pay.list.plus.1", "pay.list.plus.2", "pay.list.plus.3"], plus: true)
                 }
                 .padding(.horizontal, HTStyle.Mass.rand)
-                .padding(.top, 28)
-                fakten
+                .padding(.top, 24)
+                preisZeile
                     .padding(.horizontal, HTStyle.Mass.rand)
-                    .padding(.top, 22)
+                    .padding(.top, 28)
                 if let key = plus.hinweisKey {
                     Text(T(key))
                         .font(HTStyle.Schrift.klein)
                         .foregroundStyle(HTStyle.Farbe.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, HTStyle.Mass.rand)
-                        .padding(.top, HTStyle.Mass.abstand)
+                        .padding(.top, HTStyle.Mass.eng)
+                }
+                if familienfreigabe {
+                    Text(T("pay.apple.family"))
+                        .font(HTStyle.Schrift.mini)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, HTStyle.Mass.rand)
+                        .padding(.top, HTStyle.Mass.eng)
                 }
                 Text(T("pay.once"))
                     .font(HTStyle.Schrift.mini)
                     .foregroundStyle(HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, HTStyle.Mass.rand)
-                    .padding(.top, HTStyle.Mass.abstand)
+                    .padding(.top, 4)
             }
             .padding(.bottom, HTStyle.Mass.abstand)
         }
@@ -61,12 +69,12 @@ struct BezahlAnsicht: View {
     // MARK: Kopf
 
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(T("profile.plus"))
                 .font(HTStyle.Schrift.abschnitt)
                 .foregroundStyle(HTStyle.Farbe.leise)
-            Text(T("pay.title"))
-                .font(HTStyle.Schrift.titel)
+            Text(T("pay.cafe.title"))
+                .font(HTStyle.Schrift.ortGross)
                 .foregroundStyle(HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -74,108 +82,75 @@ struct BezahlAnsicht: View {
                 .font(HTStyle.Schrift.zeile)
                 .foregroundStyle(HTStyle.Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
         }
     }
 
-    // MARK: Preis und Zahlungsplan
+    // MARK: Beispiel-Strecke
 
-    private var preisText: String {
-        plus.produkt?.displayPrice ?? "–"
-    }
-
-    /// „0 €“ in der Währung des App Stores (aus StoreKit), solange der Preis fehlt „–“.
-    private var nullText: String {
-        guard let p = plus.produkt else { return "–" }
-        return Decimal(0).formatted(p.priceFormatStyle)
-    }
-
-    /// Monat und Jahr in einem Jahr („Dez. 2027“) in der gewählten Sprache.
-    private var inEinemJahr: String {
-        let datum = Calendar.current.date(byAdding: .year, value: 1, to: Date()) ?? Date()
-        return datum.formatted(.dateTime.month(.abbreviated).year().locale(AppLanguageChoice.locale))
-    }
-
-    private var preisZeile: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(preisText)
-                .font(HTStyle.Schrift.preis)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .layoutPriority(1)
-                .accessibilityLabel(Text(plus.produkt == nil ? T("pay.loading") : preisText))
-            Text(T("pay.once.short"))
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// Feine Zeitleiste: ein voller Punkt „heute“, danach gestrichelt und leer – keine weitere Abbuchung.
-    private var zahlungsplan: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 0) {
-                Text(T("pay.plan.norenewal"))
-                    .frame(maxWidth: .infinity)
-                Text(T("pay.plan.notrial"))
-                    .frame(maxWidth: .infinity)
+    /// Kleine Strecke fremdes WLAN → Zuhause, deutlich als Beispiel gekennzeichnet.
+    private var beispielStrecke: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Haarlinie()
+                .padding(.bottom, 10)
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("pay.example.from"))
+                Spacer(minLength: HTStyle.Mass.eng)
+                Text(T("route.home"))
             }
-            .font(HTStyle.Schrift.klein)
-            .foregroundStyle(HTStyle.Farbe.leise)
-            .multilineTextAlignment(.center)
+            .font(HTStyle.Schrift.zeile)
+            .foregroundStyle(HTStyle.Farbe.text)
             HStack(spacing: 0) {
+                beispielHalt
+                GestrichelteLinie()
+                    .stroke(HTStyle.Farbe.akzent, style: StrokeStyle(lineWidth: HTStyle.Mass.linie, lineCap: .round))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 10)
+                beispielHalt
+                GestrichelteLinie()
+                    .stroke(HTStyle.Farbe.akzent, style: StrokeStyle(lineWidth: HTStyle.Mass.linie, lineCap: .round))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 10)
                 Circle()
                     .fill(HTStyle.Farbe.akzent)
-                    .frame(width: 14, height: 14)
-                planStrich
-                planHalt
-                planStrich
-                planHalt
+                    .frame(width: 10, height: 10)
             }
-            .frame(height: 14)
-            HStack(alignment: .top, spacing: 4) {
-                planText(T("pay.plan.today"), preisText, ausrichtung: .leading)
-                planText(inEinemJahr, nullText, ausrichtung: .center)
-                planText(T("pay.plan.later"), nullText, ausrichtung: .trailing)
-            }
-            .padding(.top, 2)
+            .frame(height: 10)
+            .accessibilityHidden(true)
+            Text(T("pay.example.caption"))
+                .font(HTStyle.Schrift.klein)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }
 
-    private var planStrich: some View {
-        GestrichelteLinie()
-            .stroke(HTStyle.Farbe.leise, style: StrokeStyle(lineWidth: HTStyle.Mass.linie, lineCap: .round, dash: [2, 5]))
-            .frame(maxWidth: .infinity)
-            .frame(height: 14)
-    }
-
-    private var planHalt: some View {
+    private var beispielHalt: some View {
         Circle()
             .fill(HTStyle.Farbe.grund)
-            .overlay(Circle().stroke(HTStyle.Farbe.leise, lineWidth: HTStyle.Mass.linie))
+            .overlay(Circle().stroke(HTStyle.Farbe.akzent, lineWidth: HTStyle.Mass.linie))
             .frame(width: 8, height: 8)
     }
 
-    private func planText(_ wann: String, _ betrag: String, ausrichtung: TextAlignment) -> some View {
-        let rahmen: Alignment = ausrichtung == .leading ? .leading : (ausrichtung == .trailing ? .trailing : .center)
-        let spalte: HorizontalAlignment = ausrichtung == .leading ? .leading : (ausrichtung == .trailing ? .trailing : .center)
-        return VStack(alignment: spalte, spacing: 2) {
-            Text(wann)
-                .font(HTStyle.Schrift.zeileMittel)
+    // MARK: Außerdem in Plus
+
+    private var ausserdem: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Haarlinie()
+                .padding(.bottom, 4)
+            Text(T("pay.also.title"))
+                .font(HTStyle.Schrift.zeilenTitel)
                 .foregroundStyle(HTStyle.Farbe.text)
-            Text(betrag)
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.leise)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(["pay.also.1", "pay.also.2", "pay.also.3"], id: \.self) { key in
+                Text(T(key))
+                    .font(HTStyle.Schrift.zeile)
+                    .foregroundStyle(HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .multilineTextAlignment(ausrichtung)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .frame(maxWidth: .infinity, alignment: rahmen)
     }
 
-    // MARK: Wortspalten
+    // MARK: Gegenüberstellung (aus 7-a)
 
     private func spalte(_ titel: String, _ keys: [String], plus istPlus: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -194,34 +169,33 @@ struct BezahlAnsicht: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: Fakten
+    // MARK: Preis
 
-    private var fakten: some View {
-        VStack(spacing: 0) {
-            fakt(T("pay.fact.server"), T("pay.fact.server.value"))
-            fakt(T("pay.fact.account"), T("pay.fact.account.value"))
-            fakt(T("pay.fact.who"), T("pay.fact.who.value"))
-        }
+    private var preisText: String {
+        plus.produkt?.displayPrice ?? "–"
     }
 
-    private func fakt(_ titel: String, _ wert: String) -> some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
-                Text(titel)
-                    .font(HTStyle.Schrift.zeile)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: HTStyle.Mass.eng)
-                Text(wert)
-                    .font(HTStyle.Schrift.zeile)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .multilineTextAlignment(.trailing)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.vertical, 8)
-            Haarlinie()
+    /// „Zahlung über Apple · Familienfreigabe“ nur, wenn das Produkt in App Store Connect dafür freigegeben ist (StoreKit).
+    private var familienfreigabe: Bool {
+        plus.produkt?.isFamilyShareable ?? false
+    }
+
+    private var preisZeile: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(preisText)
+                .font(HTStyle.Schrift.preis)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .layoutPriority(1)
+                .accessibilityLabel(Text(plus.produkt == nil ? T("pay.loading") : preisText))
+            Spacer(minLength: HTStyle.Mass.eng)
+            Text(T("pay.once.kind"))
+                .font(HTStyle.Schrift.zeile)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Knöpfe
@@ -247,7 +221,7 @@ struct BezahlAnsicht: View {
                     if plus.kaufLaeuft {
                         ProgressView().tint(HTStyle.Farbe.aufAkzent)
                     } else if let p = plus.produkt {
-                        Text(T("pay.buy.price", p.displayPrice))
+                        Text(T("pay.buy.plus", p.displayPrice))
                     } else {
                         Text(T("pay.loading"))
                     }
@@ -255,7 +229,7 @@ struct BezahlAnsicht: View {
                 .buttonStyle(HTHauptKnopf(aktiv: plus.produkt != nil))
                 .disabled(plus.produkt == nil || plus.kaufLaeuft)
                 HStack(spacing: HTStyle.Mass.eng) {
-                    Button(T("pay.free.continue")) { schliessen() }
+                    Button(T("pay.free.stay")) { schliessen() }
                         .font(HTStyle.Schrift.zeileMittel)
                         .foregroundStyle(HTStyle.Farbe.text)
                         .frame(minHeight: HTStyle.Mass.minZiel)

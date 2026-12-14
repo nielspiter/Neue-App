@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Unterwegs (Start), Entwurf „Ort, Strecke und Zeugnis in Sätzen“ (Fassung 2): Statuspunkt mit Wort, Ort groß und leicht,
-/// ein Satz, feine Strecke iPhone · WLAN · Zuhause, drei Prüf-Zeilen mit Herkunft, Ziel-Zeile und breiter Knopf „Nach Hause tunneln“.
-/// Zustände desselben Bildschirms (Zweitprüfer): geschützt = „Geschützt seit“ als große leichte Uhrzeit,
-/// Pause mit Zeitwahl = verbleibende Zeit als große leichte Zahl. Die ausführliche WLAN-Prüfung öffnet sich von hier.
+/// Unterwegs (Start) nach Abstimmung Runde 2: Astra 1-a. Oben „Homevia“ und der Auto-Schutz-Stand als Link, Titel groß und leicht
+/// „Nicht verbunden“ / „Verbunden“ mit einem Satz, die feine Strecke iPhone · WLAN · Zuhause, die Zeile „Dein Ziel … Ändern ›“,
+/// darunter der WLAN-Name mit drei Prüfaussagen samt Herkunft (gemessen / vermutet, aus Start-2) und unten der Hauptknopf mit Zielnamen.
+/// Pause mit Zeitwahl, Notbremse-Hinweis und Fehlertext bleiben. Die ausführliche WLAN-Prüfung öffnet sich von hier.
 struct StartAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
@@ -12,23 +12,29 @@ struct StartAnsicht: View {
     let zeigeEinrichten: () -> Void
     let zeigeBezahlseite: () -> Void
     let zeigeZuhause: () -> Void
+    let zeigeEinstellungen: () -> Void
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    kopf
+                    kopfLeiste
                         .padding(.horizontal, HTStyle.Mass.rand)
-                        .padding(.top, HTStyle.Mass.abstand)
+                        .padding(.top, HTStyle.Mass.eng)
+                    titelBlock
+                        .padding(.horizontal, HTStyle.Mass.rand)
+                        .padding(.top, 22)
                     StreckeAnsicht(zustand: tunnel.zustand,
                                    befund: daten.letzterBefund,
                                    zuhauseName: daten.aktivesZuhause?.name,
                                    autoText: autoKurz)
-                        .padding(.top, 28)
+                        .padding(.top, 26)
                         .padding(.horizontal, HTStyle.Mass.rand)
-                    pruefLeuchten
+                    zielZeile
                         .padding(.horizontal, HTStyle.Mass.rand)
-                        .padding(.top, 24)
+                        .padding(.top, 22)
+                    wlanBlock
+                        .padding(.horizontal, HTStyle.Mass.rand)
                     if let key = tunnel.fehlerKey {
                         Text(T(key))
                             .font(HTStyle.Schrift.klein)
@@ -58,178 +64,240 @@ struct StartAnsicht: View {
         .tint(HTStyle.Farbe.text)
     }
 
-    // MARK: Kopf (drei Zustände)
+    // MARK: Kopfleiste
+
+    /// „Homevia“ links, rechts der Auto-Schutz-Stand als Link (Plus: zu den Einstellungen, Gratis: zur Bezahlseite).
+    private var kopfLeiste: some View {
+        HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+            Text(verbatim: "Homevia")
+                .font(HTStyle.Schrift.zielName)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: HTStyle.Mass.eng)
+            Button {
+                if plus.hatPlus {
+                    zeigeEinstellungen()
+                } else {
+                    zeigeBezahlseite()
+                }
+            } label: {
+                Text(verbatim: kopfAuto + " ›")
+                    .font(HTStyle.Schrift.klein)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(minHeight: HTStyle.Mass.minZiel)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var kopfAuto: String {
+        plus.hatPlus ? autoKurz : T("route.phone.autooff")
+    }
+
+    // MARK: Titel und Satz
 
     /// Auto-Schutz ist pausiert und hat ein Ende (Pause mit Zeitwahl).
     private var pausiertMitZeit: Bool {
         plus.hatPlus && daten.autoSchutz.aktiv && tunnel.autoPausiert && tunnel.pauseBis != nil
     }
 
-    @ViewBuilder
-    private var kopf: some View {
-        if tunnel.zustand == .verbunden, let seit = tunnel.verbundenSeit {
-            geschuetztKopf(seit)
-        } else if pausiertMitZeit, let bis = tunnel.pauseBis {
-            pauseKopf(bis)
-        } else {
-            ortKopf
+    private var zielName: String {
+        daten.aktivesZuhause?.name ?? T("route.home")
+    }
+
+    private var titelText: String {
+        switch tunnel.zustand {
+        case .verbunden: return T("start.title.on")
+        case .verbindet: return T("start.state.connecting")
+        case .trennt: return T("start.state.disconnecting")
+        case .aus, .nichtEingerichtet: return T("start.title.off")
         }
     }
 
-    /// Feiner Statuspunkt immer mit Wort, dahinter die Uhrzeit.
-    private func statusZeile(_ farbe: LeuchtenFarbe, _ wort: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 7) {
-            Leuchte(farbe: farbe)
-                .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
-            Text(verbatim: wort + " ·")
-                .font(HTStyle.Schrift.abschnitt)
-                .foregroundStyle(HTStyle.Farbe.leise)
-            Text(Date(), style: .time)
-                .font(HTStyle.Schrift.abschnitt)
-                .foregroundStyle(HTStyle.Farbe.leise)
-            Spacer(minLength: 0)
+    private var titelSatz: String {
+        guard daten.aktivesZuhause != nil else { return T("start.title.sub.nohome") }
+        switch tunnel.zustand {
+        case .verbunden: return T("start.sentence.on", zielName)
+        case .verbindet: return T("start.title.sub.connecting", zielName)
+        case .trennt, .aus, .nichtEingerichtet: return T("start.title.sub.off", zielName)
         }
-        .accessibilityElement(children: .combine)
     }
+
+    private var titelBlock: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                if tunnel.zustand == .verbunden {
+                    Leuchte(farbe: .gruen)
+                        .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 4 }
+                }
+                Text(titelText)
+                    .font(HTStyle.Schrift.ortGross)
+                    .foregroundStyle(HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            Text(titelSatz)
+                .font(HTStyle.Schrift.satz)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+            if tunnel.zustand == .verbunden, let seit = tunnel.verbundenSeit {
+                seitZeile(seit)
+            } else if pausiertMitZeit, let bis = tunnel.pauseBis {
+                pauseZeile(bis)
+            }
+        }
+    }
+
+    /// Verbunden: „Seit 12:06 · 42 Min.“ (läuft jede Minute weiter).
+    private func seitZeile(_ seit: Date) -> some View {
+        TimelineView(.everyMinute) { kontext in
+            Text(T("start.since.line",
+                   seit.formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale)),
+                   kontext.date.timeIntervalSince(seit).dauerText))
+                .font(HTStyle.Schrift.zeile)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Pause mit Zeitwahl: verbleibende Zeit und bis wann.
+    private func pauseZeile(_ bis: Date) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            TimelineView(.everyMinute) { kontext in
+                Text(T("start.pause.left", bis.timeIntervalSince(kontext.date).dauerText))
+                    .font(HTStyle.Schrift.zeileMittel)
+                    .foregroundStyle(HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(T("pause.until", bis.tagUndZeit))
+                .font(HTStyle.Schrift.klein)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: Dein Ziel
+
+    @ViewBuilder
+    private var zielZeile: some View {
+        if let home = daten.aktivesZuhause {
+            VStack(alignment: .leading, spacing: 0) {
+                Haarlinie()
+                HStack(alignment: .center, spacing: HTStyle.Mass.eng) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("start.target.yours"))
+                            .font(HTStyle.Schrift.klein)
+                            .foregroundStyle(HTStyle.Farbe.leise)
+                        Text(home.name)
+                            .font(HTStyle.Schrift.zeilenTitel)
+                            .foregroundStyle(HTStyle.Farbe.text)
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: HTStyle.Mass.eng)
+                    Button(action: zeigeZuhause) {
+                        Text(verbatim: T("start.target.change.cap") + " ›")
+                            .font(HTStyle.Schrift.zeileMittel)
+                            .foregroundStyle(HTStyle.Farbe.text)
+                            .frame(minHeight: HTStyle.Mass.minZiel)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.vertical, 10)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    // MARK: WLAN mit drei Prüfaussagen
 
     private var ortName: String {
         daten.letzterBefund?.name ?? T(daten.letzterBefund?.sicherheit == .keinWLAN ? "start.place.cellular" : "start.place.unknown")
     }
 
-    private var statusWort: String {
-        if tunnel.zustand == .verbindet { return T("start.state.connecting") }
-        return satzInhalt.0 == .rot ? T("route.unprotected") : T("tab.start")
-    }
-
-    /// Ungeschützt / vertraut / nicht geprüft: Ort groß und leicht, darunter ein Satz.
-    private var ortKopf: some View {
-        let inhalt = satzInhalt
-        return VStack(alignment: .leading, spacing: 10) {
-            statusZeile(inhalt.0, statusWort)
-            Text(ortName)
-                .font(HTStyle.Schrift.ortGross)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text(inhalt.1)
-                .font(HTStyle.Schrift.satz)
-                .foregroundStyle(inhalt.0 == .rot ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// Geschützt: „Geschützt seit“ und die Uhrzeit als große leichte Zahl, daneben die Dauer.
-    private func geschuetztKopf(_ seit: Date) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            statusZeile(.gruen, T("route.tunnel.on"))
-            Text(T("start.protected.since"))
-                .font(HTStyle.Schrift.satz)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .padding(.top, 12)
-                .accessibilityAddTraits(.isHeader)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(verbatim: seit.formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale)))
-                    .font(HTStyle.Schrift.zaehlwerk)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                TimelineView(.everyMinute) { kontext in
-                    Text(verbatim: kontext.date.timeIntervalSince(seit).dauerText)
-                        .font(HTStyle.Schrift.zeile)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                }
-            }
-            Text(satzInhalt.1)
-                .font(HTStyle.Schrift.satz)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
-        }
-    }
-
-    /// Pause mit Zeitwahl: verbleibende Zeit als große leichte Zahl, darunter bis wann.
-    private func pauseKopf(_ bis: Date) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            statusZeile(.bernstein, T("route.phone.autopaused"))
-            TimelineView(.everyMinute) { kontext in
-                Text(verbatim: bis.timeIntervalSince(kontext.date).dauerText)
-                    .font(HTStyle.Schrift.zaehlwerk)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-            }
-            .padding(.top, 12)
-            Text(T("pause.until", bis.tagUndZeit))
-                .font(HTStyle.Schrift.satz)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
-        }
-    }
-
-    // MARK: Satz
-
-    private var satzInhalt: (LeuchtenFarbe, String) {
-        switch tunnel.zustand {
-        case .verbunden:
-            return (.gruen, T("start.sentence.on", daten.aktivesZuhause?.name ?? T("route.home")))
-        case .verbindet:
-            return (.bernstein, T("start.state.connecting"))
-        default:
-            break
-        }
-        guard let b = daten.letzterBefund else { return (.aus, T("start.sentence.unchecked")) }
-        switch b.sicherheit {
-        case .offen, .wep: return (.rot, T("start.sentence.open"))
-        case .wpaPersonal, .wpaEnterprise:
-            return b.vertraut ? (.gruen, T("start.sentence.trusted")) : (.bernstein, T("start.sentence.encrypted"))
-        case .unbekannt, .keinWLAN: return (.bernstein, T("start.sentence.direct"))
-        }
-    }
-
-    // MARK: Prüf-Leuchten
-
-    @ViewBuilder
-    private var pruefLeuchten: some View {
+    private var wlanBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if daten.pruefungLaeuft {
-                Haarlinie()
-                HStack(spacing: HTStyle.Mass.eng) {
-                    ProgressView()
-                    Text(T("check.running")).font(HTStyle.Schrift.zeile).foregroundStyle(HTStyle.Farbe.leise)
-                }
-                .frame(minHeight: HTStyle.Mass.minZiel)
-            } else if let befund = daten.letzterBefund {
-                let z = WLANBewertung.zeugnis(befund)
-                ForEach(Array(z.zeilen.enumerated()), id: \.offset) { _, zeile in
-                    Haarlinie()
-                    Button {
-                        zeigePruefung = true
-                    } label: {
-                        PruefLeuchtenZeile(leuchte: LeuchtenFarbe(zeile.ampel),
-                                           text: T(WLANBewertung.kurzKey(zeile)),
-                                           herkunft: T(WLANBewertung.herkunft(zeile, befund: befund).textKey))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(Text(T("start.check.details")))
-                }
-                Haarlinie()
-                HStack {
-                    Button(T("check.again")) { Task { await pruefen() } }
-                        .font(HTStyle.Schrift.kleinStark)
+            Haarlinie()
+            HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+                Text(ortName)
+                    .font(HTStyle.Schrift.regelStark)
+                    .foregroundStyle(HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: HTStyle.Mass.eng)
+                Button {
+                    zeigePruefung = true
+                } label: {
+                    Text(verbatim: T("start.check.open") + " ›")
+                        .font(HTStyle.Schrift.zeileMittel)
                         .foregroundStyle(HTStyle.Farbe.text)
                         .frame(minHeight: HTStyle.Mass.minZiel)
-                    Spacer()
-                    Button(T("start.check.details")) { zeigePruefung = true }
-                        .font(HTStyle.Schrift.klein)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .frame(minHeight: HTStyle.Mass.minZiel)
+                        .contentShape(Rectangle())
                 }
-            } else {
-                Button(T("check.start")) { Task { await pruefen() } }
-                    .buttonStyle(HTNebenKnopf())
+                .buttonStyle(.plain)
+                .accessibilityHint(Text(T("start.check.details")))
             }
+            .padding(.top, 6)
+            pruefAussagen
         }
+    }
+
+    @ViewBuilder
+    private var pruefAussagen: some View {
+        if daten.pruefungLaeuft {
+            HStack(spacing: HTStyle.Mass.eng) {
+                ProgressView()
+                Text(T("check.running")).font(HTStyle.Schrift.zeile).foregroundStyle(HTStyle.Farbe.leise)
+            }
+            .frame(minHeight: HTStyle.Mass.minZiel)
+        } else if let befund = daten.letzterBefund {
+            let z = WLANBewertung.zeugnis(befund)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(z.zeilen.enumerated()), id: \.offset) { _, zeile in
+                    pruefZeile(zeile, befund: befund)
+                }
+                Button(T("check.again")) { Task { await pruefen() } }
+                    .font(HTStyle.Schrift.kleinStark)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .frame(minHeight: HTStyle.Mass.minZiel)
+            }
+        } else {
+            Button(T("check.start")) { Task { await pruefen() } }
+                .buttonStyle(HTNebenKnopf())
+                .padding(.top, HTStyle.Mass.eng)
+        }
+    }
+
+    /// Eine Prüfaussage: Statuspunkt, kurzer Satz (rot, wenn schlecht), rechts die Herkunft als Wort.
+    private func pruefZeile(_ zeile: ZeugnisZeile, befund: WLANBefund) -> some View {
+        let istRot: Bool = zeile.ampel == .rot
+        let herkunft: Herkunft = WLANBewertung.herkunft(zeile, befund: befund)
+        return Button {
+            zeigePruefung = true
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Leuchte(farbe: LeuchtenFarbe(zeile.ampel), groesse: 7)
+                    .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
+                Text(T(WLANBewertung.kurzKey(zeile)))
+                    .font(HTStyle.Schrift.zeile)
+                    .foregroundStyle(istRot ? HTStyle.Farbe.schlecht : HTStyle.Farbe.text)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: HTStyle.Mass.eng)
+                Text(T(herkunft.textKey))
+                    .font(HTStyle.Schrift.herkunft)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .lineLimit(1)
+            }
+            .padding(.vertical, 5)
+            .frame(minHeight: HTStyle.Mass.minZiel)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(Text(T("start.check.details")))
     }
 
     // MARK: Auto-Schutz
@@ -253,9 +321,17 @@ struct StartAnsicht: View {
                 .font(HTStyle.Schrift.klein)
                 .foregroundStyle(HTStyle.Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
-            // Mit gewähltem Ende steht die Pause groß im Kopf; hier nur die Zeitwahl.
+            if daten.autoSchutz.notbremse {
+                Text(T("start.killswitch.note"))
+                    .font(HTStyle.Schrift.klein)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+            }
+            // Mit gewähltem Ende steht die Pause oben unter dem Titel; hier nur die Zeitwahl.
             if daten.autoSchutz.aktiv && tunnel.autoPausiert && tunnel.pauseBis == nil {
                 pauseWahl
+                    .padding(.top, HTStyle.Mass.eng)
             }
         } else {
             Button(T("start.auto.plus"), action: zeigeBezahlseite)
@@ -266,7 +342,7 @@ struct StartAnsicht: View {
         }
     }
 
-    /// Pause mit Zeitwahl (Katalog B10): „Wieder einschalten in 15 Min. · 1 Std. · 24 Std.“ (das Ende zeigt der Kopf).
+    /// Pause mit Zeitwahl (Katalog B10): „Wieder einschalten in 15 Min. · 1 Std. · 24 Std.“ (das Ende zeigt der Titelblock).
     private var pauseWahl: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(T("pause.choose"))
@@ -282,33 +358,14 @@ struct StartAnsicht: View {
         }
     }
 
-    // MARK: Ziel + Wippschalter
+    // MARK: Hauptknopf (mit Zielnamen; ohne Zuhause „Zuhause einrichten“)
 
     private var unten: some View {
-        VStack(spacing: 10) {
-            if let home = daten.aktivesZuhause {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(T("start.target.label"))
-                        .font(HTStyle.Schrift.zeile)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                    Text(home.name)
-                        .font(HTStyle.Schrift.zeileMittel)
-                        .foregroundStyle(HTStyle.Farbe.text)
-                        .lineLimit(1)
-                    Spacer(minLength: HTStyle.Mass.eng)
-                    Button(T("start.target.change"), action: zeigeZuhause)
-                        .font(HTStyle.Schrift.zeileMittel)
-                        .foregroundStyle(HTStyle.Farbe.akzent)
-                        .frame(minHeight: HTStyle.Mass.minZiel)
-                }
-                .padding(.horizontal, HTStyle.Mass.rand - HTStyle.Mass.randFeld)
-            }
-            TunnelWippe(zeigeEinrichten: zeigeEinrichten)
-        }
-        .padding(.horizontal, HTStyle.Mass.randFeld)
-        .padding(.top, 6)
-        .padding(.bottom, 12)
-        .background(HTStyle.Farbe.grund)
+        TunnelWippe(zeigeEinrichten: zeigeEinrichten)
+            .padding(.horizontal, HTStyle.Mass.randFeld)
+            .padding(.top, 6)
+            .padding(.bottom, 12)
+            .background(HTStyle.Farbe.grund)
     }
 
     private func pruefen() async {

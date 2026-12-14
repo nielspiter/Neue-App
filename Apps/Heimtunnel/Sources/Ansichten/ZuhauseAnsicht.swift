@@ -41,6 +41,13 @@ struct ZuhauseAnsicht: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, HTStyle.Mass.rand)
                         .padding(.top, 28)
+                    // Astra 3-b: ehrlicher Satz zum Speicherort (Abstimmung Runde 2).
+                    Text(T("homes.local.note"))
+                        .font(HTStyle.Schrift.mini)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, HTStyle.Mass.rand)
+                        .padding(.top, HTStyle.Mass.eng)
                 }
                 .padding(.bottom, HTStyle.Mass.abstand * 2)
             }
