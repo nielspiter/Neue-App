@@ -15,11 +15,11 @@
  },
  "zustaendig": "Konto 1 (Konto 2 gleichnamig)",
  "ampel": "gruen",
- "fortschritt": 55,
- "stand": "Gebaut nach Platz 1 (Annahme): Start mit zwei großen Knöpfen, Verlauf mit Stufen, Vergleich und PDF, Befund in vier aufklappbaren Blöcken; Sprachauswahl im Profil mit 8 Sprachen. Prüflauf läuft.",
+ "fortschritt": 65,
+ "stand": "Testversion 1 ist auf TestFlight (Platz 1 gebaut, Sprachauswahl mit 8 Sprachen). Prüflauf grün.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf grün, dann Testversion auf TestFlight (ca. 16.12.).",
- "niels_muss": "Nichts. Wenn Sie wollen: Entwürfe auf der Entwurfsseite ansehen und anders wählen.",
+ "naechstes": "Ihre Rückmeldung zur Testversion; derweil App-Store-Texte in 8 Sprachen und Videos zum Branchenführer.",
+ "niels_muss": "Wenn Sie mögen: Wandklar in der TestFlight-App auf dem iPhone öffnen und ausprobieren.",
  "meilensteine": [
   {
    "titel": "Leitbild, Soll, 42 Entwürfe, Entwurfsseite",
@@ -42,26 +42,26 @@
   {
    "titel": "Prüflauf grün",
    "soll": "ein Lauf",
-   "ist": "läuft",
-   "status": "laeuft",
-   "datum": "2026-12-15",
-   "schaetzung": true,
+   "ist": "erledigt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": ""
   },
   {
    "titel": "Testversion auf TestFlight",
    "soll": "für Ihr iPhone",
-   "ist": "offen",
-   "status": "offen",
-   "datum": "2026-12-16",
-   "schaetzung": true,
+   "ist": "erledigt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": ""
   },
   {
    "titel": "Ihre Rückmeldung eingearbeitet",
    "soll": "nächste Runde",
    "ist": "offen",
-   "status": "offen",
+   "status": "wartet",
    "datum": "2026-12-23",
    "schaetzung": true,
    "niels": "Testversion ansehen"
@@ -337,21 +337,23 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Prüflauf gestartet (Commit 00739c72)",
+   "ergebnis": "CI grün (Lauf 49291503649)",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "hochgeladen (Lauf 49295514019)",
    "link": "",
-   "stunden": 0.5
+   "stunden": 0.5,
+   "stunden_ist": 0.5
   },
   {
    "nr": 25,
@@ -422,6 +424,12 @@
    "link": "https://github.com/nielspiter/Neue-App/tree/claude/wandklar-leitbild/Apps/Wandklar",
    "fassung": "1",
    "datum": "2026-12-14"
+  },
+  {
+   "titel": "Testversion 1 auf TestFlight",
+   "link": "https://testflight.apple.com",
+   "fassung": "1.0.0",
+   "datum": "2026-12-14"
   }
  ],
  "festlegungen": [
@@ -432,6 +440,10 @@
   "Ehrliche Bezahlseite: kein Wochenabo, 3 Einschätzungen frei"
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Prüflauf grün, Testversion 1 auf TestFlight"
+  },
   {
    "datum": "2026-12-14",
    "text": "Bau nach Platz 1, Sprachauswahl, 8 Sprachen, Prüflauf gestartet"
