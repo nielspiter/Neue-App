@@ -15,6 +15,11 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
 - Offen: Astra-Entwürfe (anfrage.txt Zeile frage-design-fuehrerschein-entwurf-1) → Runde 2–3; Fragen auf ≥ 120 (tools/fragen.py);
   TestFlight nach grünem Lauf (testflight.yml); helle Fassung für Sonnenlicht prüfen; App-Store-Texte; Videos (Gemini-Auftrag gestellt).
 
+## Stand Teil 2 (14.12. ~22:30 Wien)
+- Erledigt: marke/ Claude-Seite (namen-claude.md: Platz 1 Zebro 16, Semaro 16, Kurso 15; 3 Symbole, Empfehlung Symbol 2 „Etappe“; render.js).
+  Fragen 71 → 99 (tools/fragen.py; Einheit darf (de,en)-Paar sein). Astra-Ergebnisse (Name, Design) noch nicht da.
+- Prüflauf 49336526094: Bau-Job wartet weiter auf einen freien Mac (queued).
+
 ## Für den Nachfolger „… (Teil 2)“ (Stand 14.12. ~22:00 Wien)
 1. Prüflauf: Lauf 49336526094 (Zweig claude/fuehrerschein-leitbild-lauf) auswerten. Grün → TestFlight anstoßen (.github/workflows/testflight.yml,
    Eingabe App „Vorfahrt“; ein Lauf je Testversion ist freigegeben). Rot → Fehler im Log (gh api …/jobs/<id>/logs) auf claude/fuehrerschein-leitbild beheben,

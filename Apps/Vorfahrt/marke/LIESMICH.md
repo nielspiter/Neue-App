@@ -1,0 +1,21 @@
+# marke/ – Name und Logo (Claude-Seite)
+
+Stand 14.12.2026 · Auftrag nach koordination/SOLL.md (cznay1), Nachträge 18:15 B, 19:40, 19:50. Unabhängiger Claude-Vorschlag;
+Astra schlägt getrennt vor (anfrage.txt: frage-name-fuehrerschein-1), danach blinde gemeinsame Bewertung (bis 3 Runden).
+
+| Datei | Inhalt |
+|---|---|
+| `namen-claude.md` | 18 geprüfte Namen + verworfene, Prüfwege und -grenzen, Punkte A–D, Top 3 mit Markenidee |
+| `logo-claude-1(-hell).svg` | Symbol 1 „Lernkasten-Raute“: Raute aus vier Spuren (neu → sicher), oberste gelb |
+| `logo-claude-2(-hell).svg` | Symbol 2 „Etappe“: Fahrbahn mit kürzer werdender Leitlinie, gelber Zielpunkt (**Empfehlung**) |
+| `logo-claude-3(-hell).svg` | Symbol 3 „Dreieck aus Leitlinien“ mit Haken |
+| `render.js` | `node Apps/Vorfahrt/marke/render.js <Name>` erzeugt bilder/ (1024 px, 60 px, Vergleich, Startbildschirm-Probe) |
+
+## Ergebnis Claude-Seite
+- Name Platz 1 **Zebro** (16/20), Platz 2 Semaro (16), Platz 3 Kurso (15). Risiko Zebro: Z-Anlaut wie Zutobi → Fahrschüler-Probe.
+- Symbol-Empfehlung **2 „Etappe“**: auf 60 und 29 px am klarsten, trägt die Tagesetappe. Selbstkritik: Straßen-Motiv ist verbreitet.
+  Symbol 1 ist am eigenständigsten, aber auf 29 px matschig; Symbol 3 erinnert an Warndreieck/Aufgaben-App.
+- Flach, nur Farben des Grundstils Leitlinie (#1E2023, #FFD23F, #F2F2EC, Grautöne).
+
+## Nicht prüfbar (Hürde vor Veröffentlichung)
+App-Store-Suche, Domains, DPMA/EUIPO/USPTO (in der Umgebung gesperrt; nur Websuche), Muttersprachler-Gegenlesen.

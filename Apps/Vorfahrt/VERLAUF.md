@@ -4,3 +4,4 @@
 |---|---|---|---|
 | 14.12.2026 ~19:30 | 2 | „übernimm alle Apps und starte die 23 neuen Apps, jeden Chat mit stündlichem Wecker.“ (Startauftrag koordination/start/fuehrerschein.md) | Zweig angelegt, Leitbild v1 (theorie24/Zutobi), Soll v1, Hürden |
 | 14.12.2026 ~21:30 | 2 | (Startauftrag, Fortsetzung) | Entwürfe v1, blinde Zweitbewertung, Fassung 1 gebaut (8 Sprachen), Proxy-Rezept, Prüflauf gestartet |
+| 14.12.2026 ~22:30 | 2 | „alle Apps übernehmen und die 23 neuen Apps abarbeiten wie alle anderen“ (Teil 2 übernimmt) | Claude-Seite Name + Logo (marke/: Zebro/Semaro/Kurso, 3 Symbole, Proben), Fragen 71 → 99; Prüflauf wartet auf Mac |

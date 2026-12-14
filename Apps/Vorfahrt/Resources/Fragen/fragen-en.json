@@ -1409,5 +1409,533 @@
    }
   ],
   "explanation": "Rolling resistance and extra consumers cost fuel; steady driving in a high gear saves."
+ },
+ {
+  "id": "v19",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Rule of thumb: how long is the reaction distance at 100 km/h (in metres)?",
+  "answers": [],
+  "explanation": "(speed ÷ 10) × 3 = 10 × 3 = 30 m.",
+  "number": 30,
+  "unit": "m"
+ },
+ {
+  "id": "v20",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Rule of thumb: how long is the stopping distance at 50 km/h (in metres)?",
+  "answers": [],
+  "explanation": "Reaction distance 15 m + braking distance 25 m = 40 m.",
+  "number": 40,
+  "unit": "m"
+ },
+ {
+  "id": "v21",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Rule of thumb: braking distance in an emergency stop from 50 km/h (in metres)?",
+  "answers": [],
+  "explanation": "Emergency stop = half the normal braking distance: 25 m ÷ 2 = 12.5 m.",
+  "number": 12.5,
+  "unit": "m"
+ },
+ {
+  "id": "v22",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Up to how many metres before and after a bus stop sign is parking forbidden?",
+  "answers": [],
+  "explanation": "Up to 15 m before and after bus stop signs (StVO § 12).",
+  "number": 15,
+  "unit": "m"
+ },
+ {
+  "id": "v23",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "What is the right way to drive in a roundabout?",
+  "answers": [
+   {
+    "text": "Signal when leaving",
+    "correct": true
+   },
+   {
+    "text": "Signal left when entering",
+    "correct": false
+   },
+   {
+    "text": "Do not stop on the carriageway inside the roundabout",
+    "correct": true
+   }
+  ],
+  "explanation": "Signal when leaving, do not signal when entering, do not stop inside (StVO § 9a)."
+ },
+ {
+  "id": "v24",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "You join the motorway. What is right?",
+  "answers": [
+   {
+    "text": "Use the acceleration lane to get up to speed",
+    "correct": true
+   },
+   {
+    "text": "Traffic on the motorway has priority",
+    "correct": true
+   },
+   {
+    "text": "Traffic on the motorway must make room for me",
+    "correct": false
+   }
+  ],
+  "explanation": "Whoever joins must give way and merge without hindering others (StVO § 18)."
+ },
+ {
+  "id": "v25",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 5,
+  "text": "What is forbidden on the motorway?",
+  "answers": [
+   {
+    "text": "Turning around",
+    "correct": true
+   },
+   {
+    "text": "Reversing",
+    "correct": true
+   },
+   {
+    "text": "Stopping on the hard shoulder when the car breaks down",
+    "correct": false
+   }
+  ],
+  "explanation": "Turning around and reversing are forbidden on motorways; stopping only in an emergency on the hard shoulder (StVO § 18)."
+ },
+ {
+  "id": "v26",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "How may you overtake a tram?",
+  "answers": [
+   {
+    "text": "Normally on the right",
+    "correct": true
+   },
+   {
+    "text": "In one-way streets also on the left",
+    "correct": true
+   },
+   {
+    "text": "Always on the left, like other vehicles",
+    "correct": false
+   }
+  ],
+  "explanation": "Rail vehicles are overtaken on the right; on the left only if there is no room on the right or in one-way streets (StVO § 5)."
+ },
+ {
+  "id": "v27",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "You enter a traffic-calmed area (blue sign with playing child and house). What applies?",
+  "answers": [
+   {
+    "text": "Walking pace",
+    "correct": true
+   },
+   {
+    "text": "Pedestrians may use the whole street",
+    "correct": true
+   },
+   {
+    "text": "Parking anywhere at the edge",
+    "correct": false
+   }
+  ],
+  "explanation": "Walking pace, pedestrians and children may walk and play everywhere, parking only in marked spaces (StVO Annex 3)."
+ },
+ {
+  "id": "v28",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "On the motorway there is a queue on the left, the right lane is free. What applies?",
+  "answers": [
+   {
+    "text": "I may pass on the right only slightly faster",
+    "correct": true
+   },
+   {
+    "text": "Extreme caution is required",
+    "correct": true
+   },
+   {
+    "text": "On the right I may drive as fast as the limit allows",
+    "correct": false
+   }
+  ],
+  "explanation": "Pass a stopped or slow queue on the right only slightly faster and with extreme caution (StVO § 7)."
+ },
+ {
+  "id": "g11",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "How fast may you drive in principle?",
+  "answers": [
+   {
+    "text": "Only so fast that I can stop within the distance I can see",
+    "correct": true
+   },
+   {
+    "text": "Always as fast as the sign allows",
+    "correct": false
+   },
+   {
+    "text": "Adapted to visibility, weather and traffic",
+    "correct": true
+   }
+  ],
+  "explanation": "Speed depends on visibility, road, weather and traffic, not just the sign (StVO § 3)."
+ },
+ {
+  "id": "g12",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "A tram stops at a stop without a traffic island. What do you do?",
+  "answers": [
+   {
+    "text": "Pass on the right only at walking pace",
+    "correct": true
+   },
+   {
+    "text": "Wait if passengers are getting on or off",
+    "correct": true
+   },
+   {
+    "text": "Pass quickly before anyone gets out",
+    "correct": false
+   }
+  ],
+  "explanation": "Passengers must not be endangered; wait if necessary (StVO § 20)."
+ },
+ {
+  "id": "g13",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "Two cyclists ride side by side in front of you. What applies?",
+  "answers": [
+   {
+    "text": "That is allowed if traffic is not obstructed",
+    "correct": true
+   },
+   {
+    "text": "I may honk to make them ride in single file",
+    "correct": false
+   },
+   {
+    "text": "When overtaking, the minimum distance applies",
+    "correct": true
+   }
+  ],
+  "explanation": "Cyclists may ride side by side if they obstruct no one (StVO § 2); overtake with 1.5 m in town, 2 m outside."
+ },
+ {
+  "id": "g14",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "An elderly person with a walker wants to cross the road ahead of you. What do you do?",
+  "answers": [
+   {
+    "text": "Slow down and be ready to brake",
+    "correct": true
+   },
+   {
+    "text": "Stop if necessary",
+    "correct": true
+   },
+   {
+    "text": "Honk so they stay where they are",
+    "correct": false
+   }
+  ],
+  "explanation": "Children, people in need of help and elderly people must not be endangered (StVO § 3 (2a))."
+ },
+ {
+  "id": "g15",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "You drive through a forest at dusk. What do you expect?",
+  "answers": [
+   {
+    "text": "Wild animals crossing",
+    "correct": true
+   },
+   {
+    "text": "Animals coming in groups",
+    "correct": true
+   },
+   {
+    "text": "Animals only cross at night after 10 pm",
+    "correct": false
+   }
+  ],
+  "explanation": "Deer and wild boar are especially active at dusk; when one comes, others often follow."
+ },
+ {
+  "id": "p14",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "You turn left, a pedestrian is crossing the street you are turning into. What applies?",
+  "answers": [
+   {
+    "text": "I must let the pedestrian cross",
+    "correct": true
+   },
+   {
+    "text": "I have priority because I am driving",
+    "correct": false
+   },
+   {
+    "text": "I wait if necessary",
+    "correct": true
+   }
+  ],
+  "explanation": "When turning, take special care of pedestrians; wait if necessary (StVO § 9)."
+ },
+ {
+  "id": "p15",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "The traffic light is red, there is no green arrow beside it. What applies?",
+  "answers": [
+   {
+    "text": "I stop before the stop line",
+    "correct": true
+   },
+   {
+    "text": "Turning right is allowed if clear",
+    "correct": false
+   },
+   {
+    "text": "I wait until it turns green",
+    "correct": true
+   }
+  ],
+  "explanation": "Red means stop before the junction; without a green arrow, no turning right either (StVO § 37)."
+ },
+ {
+  "id": "b08",
+  "topic": "operation",
+  "basis": "G",
+  "points": 4,
+  "text": "Your car breaks down on the motorway. What do you do first?",
+  "answers": [
+   {
+    "text": "Switch on the hazard lights",
+    "correct": true
+   },
+   {
+    "text": "Put on the high-visibility vest and go behind the crash barrier",
+    "correct": true
+   },
+   {
+    "text": "Stay in the car until help arrives",
+    "correct": false
+   }
+  ],
+  "explanation": "Secure first: hazard lights, vest, get out on the side away from traffic, behind the barrier, then warning triangle and emergency call."
+ },
+ {
+  "id": "b09",
+  "topic": "operation",
+  "basis": "G",
+  "points": 4,
+  "text": "You come across an accident with injured people. What is right?",
+  "answers": [
+   {
+    "text": "Secure the scene",
+    "correct": true
+   },
+   {
+    "text": "Call the emergency number 112",
+    "correct": true
+   },
+   {
+    "text": "Drive on if others are already there and help is not needed",
+    "correct": false
+   }
+  ],
+  "explanation": "Anyone who can must help: secure, call, give first aid. Driving on is only fine if there really are enough helpers (StGB § 323c)."
+ },
+ {
+  "id": "b10",
+  "topic": "operation",
+  "basis": "B",
+  "points": 4,
+  "text": "From how many metres of rear overhang must you mark your load?",
+  "answers": [],
+  "explanation": "If a load projects more than 1 m to the rear, its end must be clearly marked (StVO § 22).",
+  "number": 1,
+  "unit": "m"
+ },
+ {
+  "id": "b11",
+  "topic": "operation",
+  "basis": "G",
+  "points": 3,
+  "text": "How long is the probation period after your first licence (years)?",
+  "answers": [],
+  "explanation": "The probation period lasts 2 years (StVG § 2a).",
+  "number": 2,
+  "unit": "years"
+ },
+ {
+  "id": "b12",
+  "topic": "operation",
+  "basis": "G",
+  "points": 4,
+  "text": "You commit a serious offence during probation. What follows?",
+  "answers": [
+   {
+    "text": "A remedial course",
+    "correct": true
+   },
+   {
+    "text": "Probation is extended to 4 years",
+    "correct": true
+   },
+   {
+    "text": "Nothing, as long as nobody was hurt",
+    "correct": false
+   }
+  ],
+  "explanation": "After a serious offence the authority orders a remedial course; probation is extended by 2 to 4 years (StVG § 2a)."
+ },
+ {
+  "id": "t09",
+  "topic": "technique",
+  "basis": "B",
+  "points": 4,
+  "text": "When do you need winter tyres?",
+  "answers": [
+   {
+    "text": "In black ice or packed snow",
+    "correct": true
+   },
+   {
+    "text": "In slush or frost",
+    "correct": true
+   },
+   {
+    "text": "Only from 1 November to 31 March, whatever the weather",
+    "correct": false
+   }
+  ],
+  "explanation": "There is no fixed date but a weather-based duty (StVO § 2 (3a))."
+ },
+ {
+  "id": "t10",
+  "topic": "technique",
+  "basis": "B",
+  "points": 4,
+  "text": "With snow chains: what is your maximum speed (km/h)?",
+  "answers": [],
+  "explanation": "With snow chains no more than 50 km/h (StVO § 3).",
+  "number": 50,
+  "unit": "km/h"
+ },
+ {
+  "id": "t11",
+  "topic": "technique",
+  "basis": "G",
+  "points": 4,
+  "text": "Emergency stop with ABS. What do you do?",
+  "answers": [
+   {
+    "text": "Press the brake fully and keep it pressed",
+    "correct": true
+   },
+   {
+    "text": "Press the clutch",
+    "correct": true
+   },
+   {
+    "text": "Pump the brake",
+    "correct": false
+   }
+  ],
+  "explanation": "ABS prevents locking by itself, the car stays steerable. Pumping the brake lengthens the stopping distance."
+ },
+ {
+  "id": "t12",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "You enter a tunnel. What is right?",
+  "answers": [
+   {
+    "text": "Switch on dipped headlights",
+    "correct": true
+   },
+   {
+    "text": "Take off sunglasses",
+    "correct": true
+   },
+   {
+    "text": "Turn around in the tunnel if I am going the wrong way",
+    "correct": false
+   }
+  ],
+  "explanation": "In tunnels dipped headlights (sign 327); turning around there is forbidden."
+ },
+ {
+  "id": "e06",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "About how much alcohol does the body break down per hour (per mille)?",
+  "answers": [],
+  "explanation": "About 0.1 per mille per hour; coffee, sleep or a shower do not speed this up. Residual alcohol can still be in your blood the next morning.",
+  "number": 0.1,
+  "unit": "‰"
+ },
+ {
+  "id": "u04",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "You roll towards a red light in gear. What is true?",
+  "answers": [
+   {
+    "text": "A modern engine uses almost no fuel while doing this",
+    "correct": true
+   },
+   {
+    "text": "Declutching saves more",
+    "correct": false
+   },
+   {
+    "text": "Lifting off early also spares the brakes",
+    "correct": true
+   }
+  ],
+  "explanation": "Fuel cut-off: in gear without throttle, injection stops. With the clutch pressed, the engine idles and uses fuel."
  }
 ]

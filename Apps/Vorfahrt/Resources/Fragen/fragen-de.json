@@ -1409,5 +1409,533 @@
    }
   ],
   "explanation": "Rollwiderstand und Nebenverbraucher kosten Sprit; gleichmäßig im hohen Gang spart."
+ },
+ {
+  "id": "v19",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Faustregel: Wie lang ist der Reaktionsweg bei 100 km/h (in Metern)?",
+  "answers": [],
+  "explanation": "(Geschwindigkeit ÷ 10) × 3 = 10 × 3 = 30 m.",
+  "number": 30,
+  "unit": "m"
+ },
+ {
+  "id": "v20",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Faustregel: Wie lang ist der Anhalteweg bei 50 km/h (in Metern)?",
+  "answers": [],
+  "explanation": "Reaktionsweg 15 m + Bremsweg 25 m = 40 m.",
+  "number": 40,
+  "unit": "m"
+ },
+ {
+  "id": "v21",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Faustregel: Bremsweg bei einer Gefahrbremsung aus 50 km/h (in Metern)?",
+  "answers": [],
+  "explanation": "Gefahrbremsung = halber normaler Bremsweg: 25 m ÷ 2 = 12,5 m.",
+  "number": 12.5,
+  "unit": "m"
+ },
+ {
+  "id": "v22",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Bis zu wie vielen Metern vor und hinter einem Haltestellenschild ist Parken verboten?",
+  "answers": [],
+  "explanation": "Vor und hinter Haltestellenschildern bis zu je 15 m (StVO § 12).",
+  "number": 15,
+  "unit": "m"
+ },
+ {
+  "id": "v23",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Wie verhalten Sie sich im Kreisverkehr richtig?",
+  "answers": [
+   {
+    "text": "Beim Ausfahren blinken",
+    "correct": true
+   },
+   {
+    "text": "Beim Einfahren links blinken",
+    "correct": false
+   },
+   {
+    "text": "Im Kreis nicht auf der Fahrbahn halten",
+    "correct": true
+   }
+  ],
+  "explanation": "Ausfahren ankündigen, beim Einfahren nicht blinken, im Kreis nicht halten (StVO § 9a)."
+ },
+ {
+  "id": "v24",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie fahren auf die Autobahn auf. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Den Beschleunigungsstreifen nutzen und auf Tempo kommen",
+    "correct": true
+   },
+   {
+    "text": "Der Verkehr auf der Autobahn hat Vorrang",
+    "correct": true
+   },
+   {
+    "text": "Der Verkehr auf der Autobahn muss mir Platz machen",
+    "correct": false
+   }
+  ],
+  "explanation": "Wer einfährt, hat zu warten bzw. sich einzufädeln, ohne andere zu behindern (StVO § 18)."
+ },
+ {
+  "id": "v25",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 5,
+  "text": "Was ist auf der Autobahn verboten?",
+  "answers": [
+   {
+    "text": "Wenden",
+    "correct": true
+   },
+   {
+    "text": "Rückwärtsfahren",
+    "correct": true
+   },
+   {
+    "text": "Auf dem Seitenstreifen halten, wenn das Auto liegen bleibt",
+    "correct": false
+   }
+  ],
+  "explanation": "Wenden und Rückwärtsfahren sind auf Autobahnen verboten; Halten nur im Notfall auf dem Seitenstreifen (StVO § 18)."
+ },
+ {
+  "id": "v26",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Wie dürfen Sie eine Straßenbahn überholen?",
+  "answers": [
+   {
+    "text": "In der Regel rechts",
+    "correct": true
+   },
+   {
+    "text": "In Einbahnstraßen auch links",
+    "correct": true
+   },
+   {
+    "text": "Immer links, wie andere Fahrzeuge",
+    "correct": false
+   }
+  ],
+  "explanation": "Schienenfahrzeuge werden rechts überholt; links nur, wenn rechts kein Platz ist oder in Einbahnstraßen (StVO § 5)."
+ },
+ {
+  "id": "v27",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie fahren in einen verkehrsberuhigten Bereich (blaues Schild mit spielendem Kind und Haus). Was gilt?",
+  "answers": [
+   {
+    "text": "Schrittgeschwindigkeit",
+    "correct": true
+   },
+   {
+    "text": "Fußgänger dürfen die ganze Straße benutzen",
+    "correct": true
+   },
+   {
+    "text": "Parken überall am Rand",
+    "correct": false
+   }
+  ],
+  "explanation": "Schrittgeschwindigkeit, Fußgänger und Kinder dürfen überall gehen und spielen, Parken nur auf markierten Flächen (StVO Anlage 3)."
+ },
+ {
+  "id": "v28",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Auf der Autobahn steht links eine Schlange, rechts ist frei. Was gilt?",
+  "answers": [
+   {
+    "text": "Rechts darf ich nur mit geringfügig höherer Geschwindigkeit vorbeifahren",
+    "correct": true
+   },
+   {
+    "text": "Dabei ist äußerste Vorsicht nötig",
+    "correct": true
+   },
+   {
+    "text": "Rechts darf ich so schnell fahren, wie erlaubt ist",
+    "correct": false
+   }
+  ],
+  "explanation": "Rechts an einer stehenden oder langsamen Schlange nur geringfügig schneller und mit äußerster Vorsicht (StVO § 7)."
+ },
+ {
+  "id": "g11",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Wie schnell dürfen Sie grundsätzlich fahren?",
+  "answers": [
+   {
+    "text": "Nur so schnell, dass ich innerhalb der überschaubaren Strecke halten kann",
+    "correct": true
+   },
+   {
+    "text": "Immer so schnell, wie das Schild erlaubt",
+    "correct": false
+   },
+   {
+    "text": "Bei Sicht, Wetter und Verkehr angepasst",
+    "correct": true
+   }
+  ],
+  "explanation": "Sichtfahrgebot: Die Geschwindigkeit richtet sich nach Sicht, Straße, Wetter und Verkehr, nicht nur nach dem Schild (StVO § 3)."
+ },
+ {
+  "id": "g12",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Eine Straßenbahn hält an einer Haltestelle ohne Insel. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Rechts nur mit Schrittgeschwindigkeit vorbeifahren",
+    "correct": true
+   },
+   {
+    "text": "Wenn Fahrgäste ein- oder aussteigen, warten",
+    "correct": true
+   },
+   {
+    "text": "Zügig vorbeifahren, bevor jemand aussteigt",
+    "correct": false
+   }
+  ],
+  "explanation": "Fahrgäste dürfen nicht gefährdet werden; notfalls warten (StVO § 20)."
+ },
+ {
+  "id": "g13",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "Zwei Radfahrer fahren vor Ihnen nebeneinander. Was gilt?",
+  "answers": [
+   {
+    "text": "Das ist erlaubt, wenn der Verkehr nicht behindert wird",
+    "correct": true
+   },
+   {
+    "text": "Ich darf sie durch Hupen zum Hintereinanderfahren bringen",
+    "correct": false
+   },
+   {
+    "text": "Beim Überholen gilt der Mindestabstand",
+    "correct": true
+   }
+  ],
+  "explanation": "Radfahrer dürfen nebeneinander fahren, wenn sie niemanden behindern (StVO § 2); beim Überholen 1,5 m innerorts, 2 m außerorts."
+ },
+ {
+  "id": "g14",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein älterer Mensch mit Rollator will vor Ihnen die Straße überqueren. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Langsamer fahren und bremsbereit sein",
+    "correct": true
+   },
+   {
+    "text": "Wenn nötig anhalten",
+    "correct": true
+   },
+   {
+    "text": "Hupen, damit er stehen bleibt",
+    "correct": false
+   }
+  ],
+  "explanation": "Kinder, Hilfsbedürftige und ältere Menschen dürfen nicht gefährdet werden (StVO § 3 Abs. 2a)."
+ },
+ {
+  "id": "g15",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie fahren in der Dämmerung durch den Wald. Womit rechnen Sie?",
+  "answers": [
+   {
+    "text": "Mit Wildwechsel",
+    "correct": true
+   },
+   {
+    "text": "Mit Tieren, die in Gruppen kommen",
+    "correct": true
+   },
+   {
+    "text": "Wild wechselt nur nachts nach 22 Uhr",
+    "correct": false
+   }
+  ],
+  "explanation": "Rehe und Wildschweine sind besonders in der Dämmerung unterwegs; kommt eines, folgen oft weitere."
+ },
+ {
+  "id": "p14",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie biegen links ab, ein Fußgänger geht über die Straße, in die Sie einbiegen. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich muss den Fußgänger durchlassen",
+    "correct": true
+   },
+   {
+    "text": "Ich habe Vorrang, weil ich fahre",
+    "correct": false
+   },
+   {
+    "text": "Notfalls warte ich",
+    "correct": true
+   }
+  ],
+  "explanation": "Beim Abbiegen auf Fußgänger besondere Rücksicht; wenn nötig warten (StVO § 9)."
+ },
+ {
+  "id": "p15",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Die Ampel zeigt Rot, daneben gibt es keinen grünen Pfeil. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich halte vor der Haltlinie",
+    "correct": true
+   },
+   {
+    "text": "Nach rechts abbiegen ist erlaubt, wenn frei ist",
+    "correct": false
+   },
+   {
+    "text": "Ich warte, bis Grün kommt",
+    "correct": true
+   }
+  ],
+  "explanation": "Rot heißt halt vor der Kreuzung; ohne grünen Pfeil auch kein Rechtsabbiegen (StVO § 37)."
+ },
+ {
+  "id": "b08",
+  "topic": "operation",
+  "basis": "G",
+  "points": 4,
+  "text": "Ihr Auto bleibt auf der Autobahn liegen. Was tun Sie zuerst?",
+  "answers": [
+   {
+    "text": "Warnblinklicht einschalten",
+    "correct": true
+   },
+   {
+    "text": "Warnweste anziehen und hinter die Schutzplanke gehen",
+    "correct": true
+   },
+   {
+    "text": "Im Auto sitzen bleiben, bis Hilfe kommt",
+    "correct": false
+   }
+  ],
+  "explanation": "Erst sichern: Warnblinker, Weste, raus auf der vom Verkehr abgewandten Seite, hinter die Schutzplanke, dann Warndreieck und Notruf."
+ },
+ {
+  "id": "b09",
+  "topic": "operation",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie kommen an einen Unfall mit Verletzten. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Unfallstelle sichern",
+    "correct": true
+   },
+   {
+    "text": "Notruf 112 wählen",
+    "correct": true
+   },
+   {
+    "text": "Weiterfahren, wenn schon andere da sind und es nicht nötig ist",
+    "correct": false
+   }
+  ],
+  "explanation": "Wer kann, muss helfen: sichern, Notruf, Erste Hilfe. Weiterfahren ist nur erlaubt, wenn wirklich genug Helfer da sind (StGB § 323c)."
+ },
+ {
+  "id": "b10",
+  "topic": "operation",
+  "basis": "B",
+  "points": 4,
+  "text": "Ab wie viel Metern Überstand nach hinten müssen Sie Ladung kenntlich machen?",
+  "answers": [],
+  "explanation": "Ragt Ladung mehr als 1 m nach hinten hinaus, muss das Ende gut sichtbar gekennzeichnet werden (StVO § 22).",
+  "number": 1,
+  "unit": "m"
+ },
+ {
+  "id": "b11",
+  "topic": "operation",
+  "basis": "G",
+  "points": 3,
+  "text": "Wie lange dauert die Probezeit nach dem ersten Führerschein (Jahre)?",
+  "answers": [],
+  "explanation": "Die Probezeit dauert 2 Jahre (StVG § 2a).",
+  "number": 2,
+  "unit": "Jahre"
+ },
+ {
+  "id": "b12",
+  "topic": "operation",
+  "basis": "G",
+  "points": 4,
+  "text": "In der Probezeit begehen Sie einen schweren Verstoß. Was folgt?",
+  "answers": [
+   {
+    "text": "Ein Aufbauseminar",
+    "correct": true
+   },
+   {
+    "text": "Die Probezeit verlängert sich auf 4 Jahre",
+    "correct": true
+   },
+   {
+    "text": "Nichts, solange niemand verletzt wurde",
+    "correct": false
+   }
+  ],
+  "explanation": "Bei einem schweren Verstoß (A-Verstoß) ordnet die Behörde ein Aufbauseminar an; die Probezeit verlängert sich um 2 auf 4 Jahre (StVG § 2a)."
+ },
+ {
+  "id": "t09",
+  "topic": "technique",
+  "basis": "B",
+  "points": 4,
+  "text": "Wann brauchen Sie Winterreifen?",
+  "answers": [
+   {
+    "text": "Bei Glatteis oder Schneeglätte",
+    "correct": true
+   },
+   {
+    "text": "Bei Schneematsch oder Reifglätte",
+    "correct": true
+   },
+   {
+    "text": "Nur vom 1. November bis 31. März, egal bei welchem Wetter",
+    "correct": false
+   }
+  ],
+  "explanation": "Es gibt keine feste Frist, sondern eine Pflicht je nach Wetter (StVO § 2 Abs. 3a)."
+ },
+ {
+  "id": "t10",
+  "topic": "technique",
+  "basis": "B",
+  "points": 4,
+  "text": "Mit Schneeketten: Wie schnell dürfen Sie höchstens fahren (km/h)?",
+  "answers": [],
+  "explanation": "Mit Schneeketten höchstens 50 km/h (StVO § 3).",
+  "number": 50,
+  "unit": "km/h"
+ },
+ {
+  "id": "t11",
+  "topic": "technique",
+  "basis": "G",
+  "points": 4,
+  "text": "Gefahrbremsung mit ABS. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Voll auf die Bremse treten und draufbleiben",
+    "correct": true
+   },
+   {
+    "text": "Kupplung treten",
+    "correct": true
+   },
+   {
+    "text": "Die Bremse stotternd treten",
+    "correct": false
+   }
+  ],
+  "explanation": "ABS verhindert das Blockieren selbst, das Auto bleibt lenkbar. Stotterbremsen verlängert den Bremsweg."
+ },
+ {
+  "id": "t12",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie fahren in einen Tunnel. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Abblendlicht einschalten",
+    "correct": true
+   },
+   {
+    "text": "Sonnenbrille abnehmen",
+    "correct": true
+   },
+   {
+    "text": "Im Tunnel wenden, wenn ich falsch bin",
+    "correct": false
+   }
+  ],
+  "explanation": "Im Tunnel Abblendlicht (Zeichen 327); Wenden ist dort verboten."
+ },
+ {
+  "id": "e06",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "Wie viel Alkohol baut der Körper etwa pro Stunde ab (Promille)?",
+  "answers": [],
+  "explanation": "Etwa 0,1 Promille pro Stunde; Kaffee, Schlaf oder Duschen beschleunigen das nicht. Morgens kann noch Restalkohol im Blut sein.",
+  "number": 0.1,
+  "unit": "‰"
+ },
+ {
+  "id": "u04",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie rollen mit eingelegtem Gang auf eine rote Ampel zu. Was stimmt?",
+  "answers": [
+   {
+    "text": "Ein moderner Motor verbraucht dabei fast keinen Kraftstoff",
+    "correct": true
+   },
+   {
+    "text": "Auskuppeln spart mehr",
+    "correct": false
+   },
+   {
+    "text": "Früh vom Gas gehen schont auch die Bremsen",
+    "correct": true
+   }
+  ],
+  "explanation": "Schubabschaltung: Im Gang ohne Gas stellt die Einspritzung ab. Ausgekuppelt läuft der Motor im Leerlauf und verbraucht."
  }
 ]
