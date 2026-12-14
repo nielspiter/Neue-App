@@ -39,3 +39,27 @@ Verbesserungen des Zweitprüfers (für Runde 2 / Bau übernehmen):
 - In SwiftUI eingebaut (Commit ab672c8c, Prüflauf). Astra (frage-design-vpn-v2-1, frage-prio-design-vpn-entwurf-2) kann das noch ändern → Runde 3.
 
 ## Runde 2 – offen (Astra-Bewertung + Astras eigene Stile/Varianten)
+
+## Runde 2 – Ergebnis (15.12.2026 ca. 02:00 Wien): Claude-Platz-1 gegen Astras 14 Entwürfe (frage-prio-design-vpn-entwurf-2)
+Astras HTML: `astra/html/` (Luftlinie = Astras Stil, Stillgrau = unser Stil), Bilder `astra/bilder/` (tafel-*.jpg, r2-<n>.jpg = Blindtafeln X/Y/Z,
+Schlüssel `astra/vergleich_schluessel.json`). Werkzeuge `astra/rendern.py`, `astra/render_astra.js`, `astra/vergleich.js`.
+
+**Grundstil bleibt Stillgrau.** Astras drei Stile sind im Stilregister schon vergeben: Luftlinie Petrol (Finmetra, Belego), Höhenluft Azur/Kobalt (Kilovia,
+Flug-Tracker), Freiraum Himbeere (Pakuno, Monatsrest). Astras Favorit Luftlinie wurde deshalb nur mit unseren Farben verglichen (alle Tafeln Stillgrau).
+
+Stimmen: Claude = bisheriger Platz 1 · Astra = eigene Matrix (A–F, nur eigene Entwürfe; Blindbewertung frage-design-vpn-v2-1 steht noch aus) ·
+blinder Claude-Zweitprüfer (r2-Tafeln, gewichtete Mittel):
+| Bildschirm | Claude | Astra | Zweitprüfer (Claude / Astra a / Astra b) | **Platz 1 Runde 2** |
+|---|---|---|---|---|
+| Start | Start-2 | 1-a (96) | 4,15 / **4,55** / 3,65 | **Astra 1-a** (2 von 3) + „gemessen/vermutet“ aus Start-2, Ziel im Knopf |
+| WLAN | WLAN-2 | 2-a (96) | 4,30 / 3,90 / **4,35** | **Claude WLAN-2 bleibt** (kein Mehrheitssieger, Abstand 0,05) + Zustand „Zuerst anmelden / Erneut prüfen“ aus 2-a |
+| Zuhause | Zuhause-2 | 3-b (94) | **4,40** / 3,80 / 3,75 | **Claude Zuhause-2 bleibt** (2 von 3) + Satz „Zugangsdaten bleiben auf diesem iPhone, kein Konto“ (3-b) |
+| Einrichten | Einrichten-3 | 4-b (96) | 2,85 (Überlappung, nicht baubar) / **4,20** / 4,00 | **Astra 4-a** mit Menüfinder aus 4-b als Schritt 2 |
+| Tagebuch | Tagebuch-2 | 5-a (96) | 3,50 (durchgefallen: „11 von 12 geschützt“ verspricht zu viel, Widerspruch Railjet) / **4,20** / 4,15 | **Astra 5-a** + Tageswechsler/Zeitleiste und Satz „zeigt nicht deine gesamte Internetnutzung“ aus 5-b |
+| Profil | Profil-2 | 6-a (96) | 3,60 (KI-Look-Verdacht bei 6-b, nicht bei uns) / **4,65** / 3,55 | **Astra 6-a** + Notbremse-Zeile, Satz wann Auto-Schutz nicht greift |
+| Bezahlen | Bezahlen-2 | 7-a (96) | 3,55 (durchgefallen: „nur Ihr eigener Router sieht den Verkehr“ ist falsch) / 4,15 / **4,65** | **Astra 7-b** (Mittel Zweit+Astra 4,60 vs 4,48) + „Bleibt gratis / Plus gibt dazu“ aus 7-a, „Zahlung über Apple · Familienfreigabe“ |
+
+Querschnitt: Menüleiste mit vier Symbolen bleibt (robuster bei großer Schrift / 8 Sprachen als Astras drei Wörter). Anrede einheitlich „du“.
+Blindfrage gesamt: „eher Design-Studio“ (viel Weißraum, dünne große Titel, ehrliche Herkunfts-Hinweise). Ehrlichkeit vor Glanz: Datenmengen (MB) aus Astras
+Tagebuch entfallen (iOS liefert sie für das eingebaute VPN nicht) – stattdessen Dauer.
+Runde 3 nur, falls Astras Blindbewertung (frage-design-vpn-v2-1) ein anderes Bild ergibt. Platz 1 wird ohne Rückfrage eingebaut (Vorab-Zusage 18:15).

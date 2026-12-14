@@ -1,0 +1,37 @@
+{
+ "Start": {
+  "X": "Claude Start-2",
+  "Y": "Astra 1-a",
+  "Z": "Astra 1-b"
+ },
+ "WLAN": {
+  "X": "Astra 2-a",
+  "Y": "Claude WLAN-2",
+  "Z": "Astra 2-b"
+ },
+ "Zuhause": {
+  "X": "Astra 3-b",
+  "Y": "Astra 3-a",
+  "Z": "Claude Zuhause-2"
+ },
+ "Einrichten": {
+  "X": "Claude Einrichten-3",
+  "Y": "Astra 4-b",
+  "Z": "Astra 4-a"
+ },
+ "Tagebuch": {
+  "X": "Astra 5-a",
+  "Y": "Astra 5-b",
+  "Z": "Claude Tagebuch-2"
+ },
+ "Profil": {
+  "X": "Astra 6-b",
+  "Y": "Claude Profil-2",
+  "Z": "Astra 6-a"
+ },
+ "Bezahlen": {
+  "X": "Astra 7-a",
+  "Y": "Claude Bezahlen-2",
+  "Z": "Astra 7-b"
+ }
+}
