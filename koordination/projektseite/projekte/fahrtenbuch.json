@@ -379,8 +379,10 @@
    "nr": "13.5",
    "phase": "Bau",
    "titel": "Gebaute App auf Platz 1 und Empfehlungs-Stil umbauen (zentrale Stil-Werte)",
-   "status": "offen",
-   "stunden": 6
+   "status": "erledigt",
+   "stunden": 6,
+   "datum": "2026-12-14",
+   "ergebnis": "Views und zentrale Stil-Werte umgebaut (WegStyle.swift), Schrift Sofia Sans eingebunden, check_strings OK; nicht kompiliert"
   },
   {
    "nr": 14,
@@ -649,10 +651,10 @@
  "zustaendig": "Konto 2",
  "name": "Fahrtenbuch",
  "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
- "stand": "Neue Entwürfe fertig (Stil „Wegweiser“, Platz 1 je Bildschirm, Prüfer-Gegenprobe bestanden). Astra-Abstimmung und Astra-Entwürfe laufen; danach Umbau der App.",
+ "stand": "App auf Platz 1 umgebaut (Stil Wegweiser zentral, eigene Symbole und Menüleiste, neues Einordnen-Blatt, 8 Sprachen), noch nicht kompiliert. Astra-Entwürfe und Abstimmung stehen in der Warteschlange (Plätze 9 und 21).",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
- "naechstes": "Neue Entwürfe fertig bewerten, Abstimmung mit Astra, App auf Platz 1 umbauen; Prüflauf sobald die App in der Bau-Liste steht.",
+ "naechstes": "Astra-Ergebnisse einarbeiten; Prüflauf auf GitHub, sobald Wegbuch in der Bau-Liste steht.",
  "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
  "festlegungen": [
   {
@@ -717,7 +719,7 @@
   "Apps/Wegbuch/ANNAHMEN.md",
   "koordination/entscheidungen/fahrtenbuch.md"
  ],
- "aktualisiert": "2026-12-14T15:40:52Z",
+ "aktualisiert": "2026-12-14T15:59:10Z",
  "von": "1 App-Programmierung › Fahrtenbuch (Konto 2)",
  "ergebnisse": [
   {
