@@ -41,7 +41,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Wegbuch",
+        displayName: "Kilovia",
         theme: theme,
         freeScans: 0,
         subscriptions: SubscriptionConfig(

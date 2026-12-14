@@ -1,4 +1,4 @@
-"CFBundleDisplayName" = "Wegbuch";
-"NSLocationWhenInUseUsageDescription" = "Wegbuch rileva i tuoi viaggi e aggiunge partenza, arrivo, orario e chilometri come viaggio da ordinare. I punti di posizione vengono cancellati dopo il viaggio.";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "Con «Sempre», Wegbuch rileva i viaggi anche ad app chiusa. Su questo iPhone si salvano solo partenza, arrivo, orario e chilometri; i punti di posizione vengono cancellati dopo il viaggio. Disattivabile in Altro.";
-"NSMotionUsageDescription" = "Wegbuch usa il sensore di movimento per capire se sei in auto, così camminate e giri in bici non contano come viaggi.";
+"CFBundleDisplayName" = "Kilovia";
+"NSLocationWhenInUseUsageDescription" = "Kilovia rileva i tuoi viaggi e aggiunge partenza, arrivo, orario e chilometri come viaggio da ordinare. I punti di posizione vengono cancellati dopo il viaggio.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Con «Sempre», Kilovia rileva i viaggi anche ad app chiusa. Su questo iPhone si salvano solo partenza, arrivo, orario e chilometri; i punti di posizione vengono cancellati dopo il viaggio. Disattivabile in Altro.";
+"NSMotionUsageDescription" = "Kilovia usa il sensore di movimento per capire se sei in auto, così camminate e giri in bici non contano come viaggi.";

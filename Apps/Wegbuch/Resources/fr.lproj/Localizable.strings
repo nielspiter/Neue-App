@@ -1,4 +1,4 @@
-/* Wegbuch – erzeugt von werkzeuge/texte.py (fr) */
+/* Kilovia – erzeugt von werkzeuge/texte.py (fr) */
 "tab.inbox" = "À trier";
 "tab.inbox.count" = "À trier %ld";
 "tab.trips" = "Trajets";
@@ -80,10 +80,10 @@
 "record.hint" = "Sans localisation : à la fin, le trajet arrive dans « À trier ». Détection automatique à venir.";
 "report.openWarning" = "%ld trajets ne sont pas classés et manquent dans les totaux.";
 "report.pdf.detail" = "%@ · tous les trajets avec compteur, écarts, historique et somme de contrôle";
-"report.disclaimer" = "Wegbuch vous aide à tenir un carnet de bord. L'administration fiscale décide s'il répond à ses exigences ; en cas de doute, demandez à votre conseiller fiscal.";
+"report.disclaimer" = "Kilovia vous aide à tenir un carnet de bord. L'administration fiscale décide s'il répond à ses exigences ; en cas de doute, demandez à votre conseiller fiscal.";
 "report.title" = "Carnet de bord %@";
-"report.subtitle" = "Créé avec Wegbuch sur cet iPhone";
-"report.footer" = "Wegbuch %@ · somme %@";
+"report.subtitle" = "Créé avec Kilovia sur cet iPhone";
+"report.footer" = "Kilovia %@ · somme %@";
 "report.vehicle" = "Véhicule";
 "report.period" = "Période";
 "report.total" = "Total";
@@ -117,7 +117,7 @@
 "places.address" = "Adresse";
 "places.purpose" = "Motif proposé";
 "places.purpose.none" = "aucun";
-"places.hint" = "Pour un trajet vers ce lieu, Wegbuch propose ce motif. Vous confirmez toujours.";
+"places.hint" = "Pour un trajet vers ce lieu, Kilovia propose ce motif. Vous confirmez toujours.";
 "hours.enabled" = "Utiliser les horaires";
 "hours.from" = "À partir de %ld h";
 "hours.to" = "Jusqu'à %ld h";
@@ -133,7 +133,7 @@
 "common.save" = "Enregistrer";
 "common.close" = "Fermer";
 "common.remove" = "Retirer";
-"paywall.headline" = "Wegbuch sans limite";
+"paywall.headline" = "Kilovia sans limite";
 "paywall.sub" = "Tous les trajets et véhicules. Tout reste sur votre iPhone.";
 "paywall.b.trips" = "Nouveaux trajets par mois";
 "paywall.b.inbox" = "À trier avec délai et glisser";
@@ -204,7 +204,7 @@
 "inbox.sign.many" = "%ld trajets à trier · %@ km";
 "inbox.deadline.short" = "Délai 7 jours";
 "inbox.deadline.title" = "Le délai de 7 jours";
-"inbox.deadline.explain" = "Un carnet de bord doit être tenu sans tarder. Wegbuch vous laisse 7 jours après chaque trajet et vous le rappelle avant. Un trajet classé plus tard reste visible dans le carnet et le PDF comme « classé après le délai ».";
+"inbox.deadline.explain" = "Un carnet de bord doit être tenu sans tarder. Kilovia vous laisse 7 jours après chaque trajet et vous le rappelle avant. Un trajet classé plus tard reste visible dans le carnet et le PDF comme « classé après le délai ».";
 "inbox.month" = "%@ · %ld trajets";
 "inbox.month.km" = "%@ km";
 "inbox.month.none" = "Aucun trajet ce mois-ci.";
@@ -245,7 +245,7 @@
 "report.preparing" = "Préparation du PDF …";
 "report.share.pdf.tax" = "Partager le PDF pour le fisc";
 "report.share.csv.tax" = "Tableau (CSV) pour le comptable";
-"more.rules" = "Comment Wegbuch pré-classe";
+"more.rules" = "Comment Kilovia pré-classe";
 "more.rule.hours" = "Pro : trajets les jours ouvrés entre %@";
 "more.rule.hours.link" = "%ld h et %ld h";
 "more.rule.places" = "Trajets vers %@";
@@ -260,28 +260,28 @@
 "more.vehicles.count" = "Véhicules : %ld";
 "more.rule.auto" = "Détecter les trajets %@";
 "more.rule.auto.part" = "automatiquement";
-"auto.status.on" = "Activé : Wegbuch détecte les trajets en arrière-plan et les place à trier.";
+"auto.status.on" = "Activé : Kilovia détecte les trajets en arrière-plan et les place à trier.";
 "auto.status.driving" = "Un trajet est en cours de détection.";
-"auto.status.whenInUse" = "Position autorisée seulement « pendant l'utilisation » : trajets détectés uniquement quand Wegbuch est ouvert.";
+"auto.status.whenInUse" = "Position autorisée seulement « pendant l'utilisation » : trajets détectés uniquement quand Kilovia est ouvert.";
 "auto.status.denied" = "La position n'est pas autorisée pour Wegbuch. Ajoutez les trajets à la main.";
 "auto.status.off" = "Désactivé. Ajoutez les trajets à la main ou avec « Démarrer un trajet ».";
 "auto.status.premium" = "Inclus dans l'abonnement. Sans abonnement, ajoutez les trajets à la main.";
 "auto.status.last" = "Dernier détecté : %@";
 "auto.settings" = "Modifier dans Réglages";
 "auto.explain.title" = "Détecter les trajets";
-"auto.explain.lead" = "Wegbuch remarque quand vous conduisez et place chaque trajet à trier. Vous le classez comme d'habitude.";
+"auto.explain.lead" = "Kilovia remarque quand vous conduisez et place chaque trajet à trier. Vous le classez comme d'habitude.";
 "auto.explain.how.title" = "Comment ça marche";
 "auto.explain.how" = "Le capteur de mouvement et la position détectent le départ en voiture dès 15 km/h environ. Après trois minutes d'arrêt, le trajet se termine. La position précise ne sert que pendant le trajet, sinon seulement lors de grands déplacements.";
 "auto.explain.saved.title" = "Ce qui est enregistré";
 "auto.explain.saved" = "Adresses de départ et d'arrivée, heures et kilomètres, uniquement sur cet iPhone. Les points de position sont effacés après le trajet. Pas de compte, pas de cloud.";
 "auto.explain.apple.title" = "Ce qui quitte l'iPhone";
-"auto.explain.apple" = "Pour trouver l'adresse, l'iPhone interroge le service de cartes d'Apple sur le point de départ et d'arrivée. Wegbuch n'envoie lui-même aucune position.";
+"auto.explain.apple" = "Pour trouver l'adresse, l'iPhone interroge le service de cartes d'Apple sur le point de départ et d'arrivée. Kilovia n'envoie lui-même aucune position.";
 "auto.explain.off.title" = "Désactivable";
 "auto.explain.off" = "À tout moment dans Plus avec l'interrupteur « Détecter les trajets automatiquement ». La détection en arrière-plan consomme un peu de batterie.";
-"auto.explain.ask" = "Ensuite, iOS demande la position : choisissez « Autoriser lorsque l'app est active ». Plus tard, iOS demande si Wegbuch peut l'utiliser « toujours » ; alors seulement les trajets sont détectés app fermée.";
+"auto.explain.ask" = "Ensuite, iOS demande la position : choisissez « Autoriser lorsque l'app est active ». Plus tard, iOS demande si Kilovia peut l'utiliser « toujours » ; alors seulement les trajets sont détectés app fermée.";
 "auto.explain.go" = "Continuer vers la demande";
 "auto.explain.later" = "Pas maintenant";
-"auto.explain.denied" = "La position est désactivée pour Wegbuch. Vous pouvez l'autoriser dans Réglages ; sans elle, Wegbuch fonctionne à la main comme avant.";
+"auto.explain.denied" = "La position est désactivée pour Wegbuch. Vous pouvez l'autoriser dans Réglages ; sans elle, Kilovia fonctionne à la main comme avant.";
 "trip.origin.auto" = "détecté automatiquement";
 "field.origin" = "Origine";
 "field.km.gps" = "Kilomètres (position)";

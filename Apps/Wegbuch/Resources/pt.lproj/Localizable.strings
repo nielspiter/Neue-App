@@ -1,4 +1,4 @@
-/* Wegbuch – erzeugt von werkzeuge/texte.py (pt) */
+/* Kilovia – erzeugt von werkzeuge/texte.py (pt) */
 "tab.inbox" = "Entrada";
 "tab.inbox.count" = "Entrada %ld";
 "tab.trips" = "Viagens";
@@ -80,10 +80,10 @@
 "record.hint" = "Sem localização: ao terminar, a viagem fica pendente na entrada. A deteção automática virá depois.";
 "report.openWarning" = "%ld viagens por classificar faltam nos totais.";
 "report.pdf.detail" = "%@ · todas as viagens com km, lacunas, alterações e soma de controlo";
-"report.disclaimer" = "O Wegbuch ajuda a manter um livro de viagens. Se cumpre os requisitos, decide a Autoridade Tributária; em caso de dúvida, consulte o seu contabilista.";
+"report.disclaimer" = "O Kilovia ajuda a manter um livro de viagens. Se cumpre os requisitos, decide a Autoridade Tributária; em caso de dúvida, consulte o seu contabilista.";
 "report.title" = "Livro de viagens %@";
-"report.subtitle" = "Criado com Wegbuch neste iPhone";
-"report.footer" = "Wegbuch %@ · soma %@";
+"report.subtitle" = "Criado com Kilovia neste iPhone";
+"report.footer" = "Kilovia %@ · soma %@";
 "report.vehicle" = "Veículo";
 "report.period" = "Período";
 "report.total" = "Total";
@@ -117,7 +117,7 @@
 "places.address" = "Morada";
 "places.purpose" = "Finalidade sugerida";
 "places.purpose.none" = "nenhuma";
-"places.hint" = "Quando uma viagem tem este destino, o Wegbuch sugere esta finalidade. Confirme sempre.";
+"places.hint" = "Quando uma viagem tem este destino, o Kilovia sugere esta finalidade. Confirme sempre.";
 "hours.enabled" = "Usar horário";
 "hours.from" = "A partir das %ld h";
 "hours.to" = "Até às %ld h";
@@ -133,7 +133,7 @@
 "common.save" = "Guardar";
 "common.close" = "Fechar";
 "common.remove" = "Remover";
-"paywall.headline" = "Wegbuch sem limite";
+"paywall.headline" = "Kilovia sem limite";
 "paywall.sub" = "Todas as viagens e veículos. Tudo fica no seu iPhone.";
 "paywall.b.trips" = "Novas viagens por mês";
 "paywall.b.inbox" = "Entrada com prazo e deslizar";
@@ -204,7 +204,7 @@
 "inbox.sign.many" = "%ld viagens pendentes · %@ km";
 "inbox.deadline.short" = "Prazo 7 dias";
 "inbox.deadline.title" = "O prazo de 7 dias";
-"inbox.deadline.explain" = "O livro de viagens deve ser mantido em dia. O Wegbuch dá-lhe 7 dias após cada viagem e avisa antes. Se classificar mais tarde, fica visível no livro e no PDF como «classificado após o prazo».";
+"inbox.deadline.explain" = "O livro de viagens deve ser mantido em dia. O Kilovia dá-lhe 7 dias após cada viagem e avisa antes. Se classificar mais tarde, fica visível no livro e no PDF como «classificado após o prazo».";
 "inbox.month" = "%@ · %ld viagens";
 "inbox.month.km" = "%@ km";
 "inbox.month.none" = "Ainda sem viagens este mês.";
@@ -245,7 +245,7 @@
 "report.preparing" = "A preparar PDF …";
 "report.share.pdf.tax" = "Partilhar PDF para as Finanças";
 "report.share.csv.tax" = "Tabela (CSV) para o contabilista";
-"more.rules" = "Como o Wegbuch pré-classifica";
+"more.rules" = "Como o Kilovia pré-classifica";
 "more.rule.hours" = "Profissional: viagens em dias úteis entre %@";
 "more.rule.hours.link" = "as %ld e as %ld h";
 "more.rule.places" = "Viagens para %@";
@@ -260,28 +260,28 @@
 "more.vehicles.count" = "Veículos: %ld";
 "more.rule.auto" = "Detetar viagens %@";
 "more.rule.auto.part" = "automaticamente";
-"auto.status.on" = "Ativo: o Wegbuch deteta viagens em segundo plano e coloca-as na entrada por classificar.";
+"auto.status.on" = "Ativo: o Kilovia deteta viagens em segundo plano e coloca-as na entrada por classificar.";
 "auto.status.driving" = "Está a ser detetada uma viagem.";
-"auto.status.whenInUse" = "Localização permitida só «durante a utilização»: as viagens só são detetadas com o Wegbuch aberto.";
+"auto.status.whenInUse" = "Localização permitida só «durante a utilização»: as viagens só são detetadas com o Kilovia aberto.";
 "auto.status.denied" = "A localização não está permitida para o Wegbuch. Continue a adicionar viagens à mão.";
 "auto.status.off" = "Desativado. Adicione viagens à mão ou com «Iniciar viagem».";
 "auto.status.premium" = "Incluído na subscrição. Sem ela, adicione viagens à mão.";
 "auto.status.last" = "Última detetada: %@";
 "auto.settings" = "Alterar nas Definições";
 "auto.explain.title" = "Detetar viagens";
-"auto.explain.lead" = "O Wegbuch percebe quando conduz e coloca cada viagem na entrada. Classifica-a como sempre.";
+"auto.explain.lead" = "O Kilovia percebe quando conduz e coloca cada viagem na entrada. Classifica-a como sempre.";
 "auto.explain.how.title" = "Como funciona";
 "auto.explain.how" = "O sensor de movimento e a localização detetam o início no carro a partir de cerca de 15 km/h. Após três minutos parado, a viagem termina. A localização precisa só é usada durante a viagem; fora disso, só em mudanças maiores de local.";
 "auto.explain.saved.title" = "O que é guardado";
 "auto.explain.saved" = "Morada de início e de destino, horas e quilómetros, só neste iPhone. Os pontos de localização são apagados após a viagem. Sem conta, sem nuvem.";
 "auto.explain.apple.title" = "O que sai do iPhone";
-"auto.explain.apple" = "Para a morada, o iPhone consulta o serviço de mapas da Apple sobre o ponto de início e de destino. O Wegbuch não envia nenhuma localização.";
+"auto.explain.apple" = "Para a morada, o iPhone consulta o serviço de mapas da Apple sobre o ponto de início e de destino. O Kilovia não envia nenhuma localização.";
 "auto.explain.off.title" = "Pode desativar";
 "auto.explain.off" = "A qualquer momento em Mais com o interruptor «Detetar viagens automaticamente». A deteção em segundo plano gasta alguma bateria.";
-"auto.explain.ask" = "A seguir, o iOS pede a localização: escolha «Permitir durante a utilização da app». Mais tarde o iOS pergunta se o Wegbuch a pode usar «sempre»; só então as viagens são detetadas com a app fechada.";
+"auto.explain.ask" = "A seguir, o iOS pede a localização: escolha «Permitir durante a utilização da app». Mais tarde o iOS pergunta se o Kilovia a pode usar «sempre»; só então as viagens são detetadas com a app fechada.";
 "auto.explain.go" = "Continuar para o pedido";
 "auto.explain.later" = "Agora não";
-"auto.explain.denied" = "A localização está desativada para o Wegbuch. Pode permiti-la nas Definições; sem ela, o Wegbuch funciona à mão como antes.";
+"auto.explain.denied" = "A localização está desativada para o Wegbuch. Pode permiti-la nas Definições; sem ela, o Kilovia funciona à mão como antes.";
 "trip.origin.auto" = "detetada automaticamente";
 "field.origin" = "Origem";
 "field.km.gps" = "Quilómetros (localização)";

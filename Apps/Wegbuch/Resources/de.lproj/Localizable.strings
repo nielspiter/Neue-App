@@ -1,4 +1,4 @@
-/* Wegbuch – erzeugt von werkzeuge/texte.py (de) */
+/* Kilovia – erzeugt von werkzeuge/texte.py (de) */
 "tab.inbox" = "Eingang";
 "tab.inbox.count" = "Eingang %ld";
 "tab.trips" = "Fahrten";
@@ -80,10 +80,10 @@
 "record.hint" = "Ohne Standort: Die Fahrt landet beim Beenden offen im Eingang. Automatische Erkennung folgt.";
 "report.openWarning" = "%ld Fahrten sind noch nicht eingeordnet und fehlen in den Summen.";
 "report.pdf.detail" = "%@ · alle Fahrten mit Tachoständen, Lücken, Änderungsprotokoll und Prüfsumme";
-"report.disclaimer" = "Wegbuch hilft, ein Fahrtenbuch zu führen. Ob es den Anforderungen Ihres Finanzamts genügt, entscheidet das Finanzamt; im Zweifel fragen Sie Ihre Steuerberatung.";
+"report.disclaimer" = "Kilovia hilft, ein Fahrtenbuch zu führen. Ob es den Anforderungen Ihres Finanzamts genügt, entscheidet das Finanzamt; im Zweifel fragen Sie Ihre Steuerberatung.";
 "report.title" = "Fahrtenbuch %@";
-"report.subtitle" = "Erstellt mit Wegbuch auf diesem iPhone";
-"report.footer" = "Wegbuch %@ · Prüfsumme %@";
+"report.subtitle" = "Erstellt mit Kilovia auf diesem iPhone";
+"report.footer" = "Kilovia %@ · Prüfsumme %@";
 "report.vehicle" = "Fahrzeug";
 "report.period" = "Zeitraum";
 "report.total" = "Gesamt";
@@ -117,7 +117,7 @@
 "places.address" = "Adresse";
 "places.purpose" = "Zweck vorschlagen";
 "places.purpose.none" = "keiner";
-"places.hint" = "Fährt eine Fahrt hierhin, schlägt Wegbuch diesen Zweck vor. Sie bestätigen immer selbst.";
+"places.hint" = "Fährt eine Fahrt hierhin, schlägt Kilovia diesen Zweck vor. Sie bestätigen immer selbst.";
 "hours.enabled" = "Arbeitszeiten nutzen";
 "hours.from" = "Ab %ld Uhr";
 "hours.to" = "Bis %ld Uhr";
@@ -133,7 +133,7 @@
 "common.save" = "Sichern";
 "common.close" = "Schließen";
 "common.remove" = "Entfernen";
-"paywall.headline" = "Wegbuch ohne Grenze";
+"paywall.headline" = "Kilovia ohne Grenze";
 "paywall.sub" = "Alle Fahrten und Fahrzeuge, gespeichert nur auf Ihrem iPhone.";
 "paywall.b.trips" = "Neue Fahrten im Monat";
 "paywall.b.inbox" = "Eingang mit Frist und Wischen";
@@ -204,7 +204,7 @@
 "inbox.sign.many" = "%ld Fahrten offen · %@ km";
 "inbox.deadline.short" = "7-Tage-Frist";
 "inbox.deadline.title" = "Die 7-Tage-Frist";
-"inbox.deadline.explain" = "Ein Fahrtenbuch muss zeitnah geführt werden. Wegbuch gibt Ihnen dafür 7 Tage nach jeder Fahrt und erinnert vorher. Ordnen Sie später ein, bleibt das im Buch und im PDF als „nach Frist eingeordnet“ sichtbar.";
+"inbox.deadline.explain" = "Ein Fahrtenbuch muss zeitnah geführt werden. Kilovia gibt Ihnen dafür 7 Tage nach jeder Fahrt und erinnert vorher. Ordnen Sie später ein, bleibt das im Buch und im PDF als „nach Frist eingeordnet“ sichtbar.";
 "inbox.month" = "%@ · %ld Fahrten";
 "inbox.month.km" = "%@ km";
 "inbox.month.none" = "Diesen Monat noch keine Fahrt.";
@@ -245,7 +245,7 @@
 "report.preparing" = "PDF wird vorbereitet …";
 "report.share.pdf.tax" = "PDF fürs Finanzamt teilen";
 "report.share.csv.tax" = "Tabelle (CSV) für die Steuerberatung";
-"more.rules" = "So ordnet Wegbuch vor";
+"more.rules" = "So ordnet Kilovia vor";
 "more.rule.hours" = "Geschäftlich: Fahrten an Arbeitstagen zwischen %@";
 "more.rule.hours.link" = "%ld und %ld Uhr";
 "more.rule.places" = "Fahrten zu %@";
@@ -260,28 +260,28 @@
 "more.vehicles.count" = "Fahrzeuge: %ld";
 "more.rule.auto" = "Fahrten %@";
 "more.rule.auto.part" = "automatisch erkennen";
-"auto.status.on" = "An: Wegbuch erkennt Fahrten im Hintergrund und legt sie offen in den Eingang.";
+"auto.status.on" = "An: Kilovia erkennt Fahrten im Hintergrund und legt sie offen in den Eingang.";
 "auto.status.driving" = "Gerade wird eine Fahrt erkannt.";
-"auto.status.whenInUse" = "Standort nur „beim Verwenden“ erlaubt: Fahrten werden nur erkannt, solange Wegbuch geöffnet ist.";
-"auto.status.denied" = "Standort ist für Wegbuch nicht erlaubt. Fahrten tragen Sie weiter von Hand ein.";
+"auto.status.whenInUse" = "Standort nur „beim Verwenden“ erlaubt: Fahrten werden nur erkannt, solange Kilovia geöffnet ist.";
+"auto.status.denied" = "Standort ist für Kilovia nicht erlaubt. Fahrten tragen Sie weiter von Hand ein.";
 "auto.status.off" = "Aus. Fahrten tragen Sie von Hand oder mit „Fahrt starten“ ein.";
 "auto.status.premium" = "Im Abo enthalten. Ohne Abo tragen Sie Fahrten von Hand ein.";
 "auto.status.last" = "Zuletzt erkannt: %@";
 "auto.settings" = "In den Einstellungen ändern";
 "auto.explain.title" = "Fahrten erkennen";
-"auto.explain.lead" = "Wegbuch merkt, wenn Sie Auto fahren, und legt jede Fahrt offen in den Eingang. Einordnen tun Sie wie gewohnt.";
+"auto.explain.lead" = "Kilovia merkt, wenn Sie Auto fahren, und legt jede Fahrt offen in den Eingang. Einordnen tun Sie wie gewohnt.";
 "auto.explain.how.title" = "So funktioniert es";
 "auto.explain.how" = "Bewegungssensor und Standort erkennen den Start im Auto ab etwa 15 km/h. Nach drei Minuten Stillstand ist die Fahrt zu Ende. Genau gemessen wird nur während der Fahrt, sonst nur bei größeren Ortswechseln.";
 "auto.explain.saved.title" = "Was gespeichert wird";
 "auto.explain.saved" = "Start- und Zieladresse, Uhrzeiten und Kilometer, nur auf diesem iPhone. Die einzelnen Standortpunkte werden nach der Fahrt gelöscht. Kein Konto, keine Cloud.";
 "auto.explain.apple.title" = "Was das iPhone verlässt";
-"auto.explain.apple" = "Für die Adresse fragt das iPhone Apples Kartendienst nach Start- und Zielpunkt der Fahrt. Wegbuch selbst sendet keinen Standort.";
+"auto.explain.apple" = "Für die Adresse fragt das iPhone Apples Kartendienst nach Start- und Zielpunkt der Fahrt. Kilovia selbst sendet keinen Standort.";
 "auto.explain.off.title" = "Abschaltbar";
 "auto.explain.off" = "Jederzeit unter Mehr mit dem Schalter „Fahrten automatisch erkennen“. Die Erkennung im Hintergrund braucht etwas Akku.";
-"auto.explain.ask" = "Im nächsten Schritt fragt iOS nach dem Standort: bitte „Beim Verwenden der App erlauben“. Später fragt iOS, ob Wegbuch ihn „immer“ nutzen darf; erst dann erkennt Wegbuch Fahrten auch bei geschlossener App.";
+"auto.explain.ask" = "Im nächsten Schritt fragt iOS nach dem Standort: bitte „Beim Verwenden der App erlauben“. Später fragt iOS, ob Kilovia ihn „immer“ nutzen darf; erst dann erkennt Kilovia Fahrten auch bei geschlossener App.";
 "auto.explain.go" = "Weiter zur Abfrage";
 "auto.explain.later" = "Nicht jetzt";
-"auto.explain.denied" = "Der Standort ist für Wegbuch abgeschaltet. Sie können ihn in den Einstellungen erlauben; ohne ihn funktioniert Wegbuch wie bisher von Hand.";
+"auto.explain.denied" = "Der Standort ist für Kilovia abgeschaltet. Sie können ihn in den Einstellungen erlauben; ohne ihn funktioniert Kilovia wie bisher von Hand.";
 "trip.origin.auto" = "automatisch erkannt";
 "field.origin" = "Herkunft";
 "field.km.gps" = "Kilometer (Standort)";

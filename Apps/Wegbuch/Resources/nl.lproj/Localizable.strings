@@ -1,4 +1,4 @@
-/* Wegbuch – erzeugt von werkzeuge/texte.py (nl) */
+/* Kilovia – erzeugt von werkzeuge/texte.py (nl) */
 "tab.inbox" = "Inbox";
 "tab.inbox.count" = "Inbox %ld";
 "tab.trips" = "Ritten";
@@ -80,10 +80,10 @@
 "record.hint" = "Zonder locatie: bij het beëindigen komt de rit open in de inbox. Automatische herkenning volgt.";
 "report.openWarning" = "%ld ritten zijn nog niet ingedeeld en ontbreken in de totalen.";
 "report.pdf.detail" = "%@ · alle ritten met kilometerstanden, gaten, wijzigingen en controlesom";
-"report.disclaimer" = "Wegbuch helpt je een rittenregistratie bij te houden. Of die aan de eisen van de Belastingdienst voldoet, bepaalt de Belastingdienst; vraag bij twijfel je adviseur.";
+"report.disclaimer" = "Kilovia helpt je een rittenregistratie bij te houden. Of die aan de eisen van de Belastingdienst voldoet, bepaalt de Belastingdienst; vraag bij twijfel je adviseur.";
 "report.title" = "Rittenregistratie %@";
-"report.subtitle" = "Gemaakt met Wegbuch op deze iPhone";
-"report.footer" = "Wegbuch %@ · controlesom %@";
+"report.subtitle" = "Gemaakt met Kilovia op deze iPhone";
+"report.footer" = "Kilovia %@ · controlesom %@";
 "report.vehicle" = "Voertuig";
 "report.period" = "Periode";
 "report.total" = "Totaal";
@@ -117,7 +117,7 @@
 "places.address" = "Adres";
 "places.purpose" = "Voorgesteld doel";
 "places.purpose.none" = "geen";
-"places.hint" = "Gaat een rit hierheen, dan stelt Wegbuch dit doel voor. Je bevestigt altijd zelf.";
+"places.hint" = "Gaat een rit hierheen, dan stelt Kilovia dit doel voor. Je bevestigt altijd zelf.";
 "hours.enabled" = "Werktijden gebruiken";
 "hours.from" = "Vanaf %ld uur";
 "hours.to" = "Tot %ld uur";
@@ -133,7 +133,7 @@
 "common.save" = "Bewaren";
 "common.close" = "Sluiten";
 "common.remove" = "Verwijderen";
-"paywall.headline" = "Wegbuch zonder limiet";
+"paywall.headline" = "Kilovia zonder limiet";
 "paywall.sub" = "Alle ritten en voertuigen. Alles blijft op je iPhone.";
 "paywall.b.trips" = "Nieuwe ritten per maand";
 "paywall.b.inbox" = "Inbox met termijn en vegen";
@@ -204,7 +204,7 @@
 "inbox.sign.many" = "%ld ritten open · %@ km";
 "inbox.deadline.short" = "7-dagentermijn";
 "inbox.deadline.title" = "De termijn van 7 dagen";
-"inbox.deadline.explain" = "Een rittenregistratie moet tijdig worden bijgehouden. Wegbuch geeft je 7 dagen na elke rit en herinnert je vooraf. Deel je later in, dan blijft dat zichtbaar in het logboek en de pdf als ‘na termijn ingedeeld’.";
+"inbox.deadline.explain" = "Een rittenregistratie moet tijdig worden bijgehouden. Kilovia geeft je 7 dagen na elke rit en herinnert je vooraf. Deel je later in, dan blijft dat zichtbaar in het logboek en de pdf als ‘na termijn ingedeeld’.";
 "inbox.month" = "%@ · %ld ritten";
 "inbox.month.km" = "%@ km";
 "inbox.month.none" = "Deze maand nog geen ritten.";
@@ -245,7 +245,7 @@
 "report.preparing" = "Pdf wordt voorbereid …";
 "report.share.pdf.tax" = "Pdf delen voor de fiscus";
 "report.share.csv.tax" = "Tabel (CSV) voor de belastingadviseur";
-"more.rules" = "Zo deelt Wegbuch vooraf in";
+"more.rules" = "Zo deelt Kilovia vooraf in";
 "more.rule.hours" = "Zakelijk: ritten op werkdagen tussen %@";
 "more.rule.hours.link" = "%ld en %ld uur";
 "more.rule.places" = "Ritten naar %@";
@@ -260,28 +260,28 @@
 "more.vehicles.count" = "Voertuigen: %ld";
 "more.rule.auto" = "Ritten %@";
 "more.rule.auto.part" = "automatisch herkennen";
-"auto.status.on" = "Aan: Wegbuch herkent ritten op de achtergrond en zet ze open in de inbox.";
+"auto.status.on" = "Aan: Kilovia herkent ritten op de achtergrond en zet ze open in de inbox.";
 "auto.status.driving" = "Er wordt nu een rit herkend.";
-"auto.status.whenInUse" = "Locatie alleen „bij gebruik” toegestaan: ritten worden alleen herkend als Wegbuch open is.";
+"auto.status.whenInUse" = "Locatie alleen „bij gebruik” toegestaan: ritten worden alleen herkend als Kilovia open is.";
 "auto.status.denied" = "Locatie is niet toegestaan voor Wegbuch. Voeg ritten verder handmatig toe.";
 "auto.status.off" = "Uit. Voeg ritten handmatig toe of met „Rit starten”.";
 "auto.status.premium" = "Inbegrepen in het abonnement. Zonder voeg je ritten handmatig toe.";
 "auto.status.last" = "Laatst herkend: %@";
 "auto.settings" = "Wijzigen in Instellingen";
 "auto.explain.title" = "Ritten herkennen";
-"auto.explain.lead" = "Wegbuch merkt wanneer je rijdt en zet elke rit open in de inbox. Indelen doe je zoals altijd.";
+"auto.explain.lead" = "Kilovia merkt wanneer je rijdt en zet elke rit open in de inbox. Indelen doe je zoals altijd.";
 "auto.explain.how.title" = "Zo werkt het";
 "auto.explain.how" = "Bewegingssensor en locatie herkennen het begin in de auto vanaf ongeveer 15 km/u. Na drie minuten stilstand is de rit voorbij. Precies gemeten wordt alleen tijdens de rit, verder alleen bij grotere verplaatsingen.";
 "auto.explain.saved.title" = "Wat wordt bewaard";
 "auto.explain.saved" = "Begin- en eindadres, tijden en kilometers, alleen op deze iPhone. De losse locatiepunten worden na de rit gewist. Geen account, geen cloud.";
 "auto.explain.apple.title" = "Wat de iPhone verlaat";
-"auto.explain.apple" = "Voor het adres vraagt de iPhone de kaartdienst van Apple naar begin- en eindpunt van de rit. Wegbuch zelf stuurt geen locatie.";
+"auto.explain.apple" = "Voor het adres vraagt de iPhone de kaartdienst van Apple naar begin- en eindpunt van de rit. Kilovia zelf stuurt geen locatie.";
 "auto.explain.off.title" = "Uit te zetten";
 "auto.explain.off" = "Altijd via Meer met de schakelaar „Ritten automatisch herkennen”. Herkennen op de achtergrond kost wat batterij.";
-"auto.explain.ask" = "Daarna vraagt iOS om je locatie: kies „Sta toe bij gebruik van app”. Later vraagt iOS of Wegbuch hem „altijd” mag gebruiken; pas dan worden ritten ook met gesloten app herkend.";
+"auto.explain.ask" = "Daarna vraagt iOS om je locatie: kies „Sta toe bij gebruik van app”. Later vraagt iOS of Kilovia hem „altijd” mag gebruiken; pas dan worden ritten ook met gesloten app herkend.";
 "auto.explain.go" = "Verder naar de vraag";
 "auto.explain.later" = "Niet nu";
-"auto.explain.denied" = "Locatie staat uit voor Wegbuch. Je kunt hem toestaan in Instellingen; zonder werkt Wegbuch handmatig zoals voorheen.";
+"auto.explain.denied" = "Locatie staat uit voor Wegbuch. Je kunt hem toestaan in Instellingen; zonder werkt Kilovia handmatig zoals voorheen.";
 "trip.origin.auto" = "automatisch herkend";
 "field.origin" = "Herkomst";
 "field.km.gps" = "Kilometers (locatie)";

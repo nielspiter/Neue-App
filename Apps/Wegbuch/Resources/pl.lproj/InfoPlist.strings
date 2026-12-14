@@ -1,4 +1,4 @@
-"CFBundleDisplayName" = "Wegbuch";
-"NSLocationWhenInUseUsageDescription" = "Wegbuch wykrywa przejazdy i dodaje start, cel, godzinę i kilometry jako przejazd do sprawdzenia. Punkty lokalizacji są usuwane po przejeździe.";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "Z opcją „Zawsze” Wegbuch wykrywa przejazdy także przy zamkniętej aplikacji. Na tym iPhonie zapisywane są tylko start, cel, godzina i kilometry; punkty lokalizacji są usuwane po przejeździe. Wyłączysz to w Więcej.";
-"NSMotionUsageDescription" = "Wegbuch używa czujnika ruchu, by rozpoznać jazdę autem, więc spacery i rower nie liczą się jako przejazdy.";
+"CFBundleDisplayName" = "Kilovia";
+"NSLocationWhenInUseUsageDescription" = "Kilovia wykrywa przejazdy i dodaje start, cel, godzinę i kilometry jako przejazd do sprawdzenia. Punkty lokalizacji są usuwane po przejeździe.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Z opcją „Zawsze” Kilovia wykrywa przejazdy także przy zamkniętej aplikacji. Na tym iPhonie zapisywane są tylko start, cel, godzina i kilometry; punkty lokalizacji są usuwane po przejeździe. Wyłączysz to w Więcej.";
+"NSMotionUsageDescription" = "Kilovia używa czujnika ruchu, by rozpoznać jazdę autem, więc spacery i rower nie liczą się jako przejazdy.";

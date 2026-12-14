@@ -1,4 +1,4 @@
-/* Wegbuch – erzeugt von werkzeuge/texte.py (pl) */
+/* Kilovia – erzeugt von werkzeuge/texte.py (pl) */
 "tab.inbox" = "Do sprawdzenia";
 "tab.inbox.count" = "Do sprawdzenia %ld";
 "tab.trips" = "Przejazdy";
@@ -80,10 +80,10 @@
 "record.hint" = "Bez lokalizacji: po zakończeniu przejazd trafi do sprawdzenia. Automatyczne wykrywanie wkrótce.";
 "report.openWarning" = "Nieprzypisane przejazdy (%ld) nie są uwzględnione w sumach.";
 "report.pdf.detail" = "%@ · wszystkie przejazdy z licznikiem, lukami, zmianami i sumą kontrolną";
-"report.disclaimer" = "Wegbuch pomaga prowadzić ewidencję przebiegu. Czy spełnia wymogi urzędu, decyduje urząd skarbowy; w razie wątpliwości zapytaj doradcę podatkowego.";
+"report.disclaimer" = "Kilovia pomaga prowadzić ewidencję przebiegu. Czy spełnia wymogi urzędu, decyduje urząd skarbowy; w razie wątpliwości zapytaj doradcę podatkowego.";
 "report.title" = "Ewidencja przebiegu %@";
-"report.subtitle" = "Utworzono w Wegbuch na tym iPhonie";
-"report.footer" = "Wegbuch %@ · suma %@";
+"report.subtitle" = "Utworzono w Kilovia na tym iPhonie";
+"report.footer" = "Kilovia %@ · suma %@";
 "report.vehicle" = "Pojazd";
 "report.period" = "Okres";
 "report.total" = "Razem";
@@ -117,7 +117,7 @@
 "places.address" = "Adres";
 "places.purpose" = "Proponowany cel";
 "places.purpose.none" = "brak";
-"places.hint" = "Gdy przejazd prowadzi tutaj, Wegbuch proponuje ten cel. Zawsze potwierdzasz to samodzielnie.";
+"places.hint" = "Gdy przejazd prowadzi tutaj, Kilovia proponuje ten cel. Zawsze potwierdzasz to samodzielnie.";
 "hours.enabled" = "Użyj godzin pracy";
 "hours.from" = "Od godz. %ld";
 "hours.to" = "Do godz. %ld";
@@ -133,7 +133,7 @@
 "common.save" = "Zapisz";
 "common.close" = "Zamknij";
 "common.remove" = "Usuń";
-"paywall.headline" = "Wegbuch bez limitu";
+"paywall.headline" = "Kilovia bez limitu";
 "paywall.sub" = "Wszystkie przejazdy i pojazdy. Wszystko zostaje na iPhonie.";
 "paywall.b.trips" = "Nowe przejazdy miesięcznie";
 "paywall.b.inbox" = "Lista z terminem i przesuwaniem";
@@ -204,7 +204,7 @@
 "inbox.sign.many" = "Otwarte przejazdy: %ld · %@ km";
 "inbox.deadline.short" = "Termin 7 dni";
 "inbox.deadline.title" = "Termin 7 dni";
-"inbox.deadline.explain" = "Ewidencję trzeba prowadzić na bieżąco. Wegbuch daje 7 dni po każdym przejeździe i przypomina wcześniej. Późniejsze przypisanie pozostaje widoczne w ewidencji i w PDF jako „przypisany po terminie”.";
+"inbox.deadline.explain" = "Ewidencję trzeba prowadzić na bieżąco. Kilovia daje 7 dni po każdym przejeździe i przypomina wcześniej. Późniejsze przypisanie pozostaje widoczne w ewidencji i w PDF jako „przypisany po terminie”.";
 "inbox.month" = "%@ · przejazdy: %ld";
 "inbox.month.km" = "%@ km";
 "inbox.month.none" = "W tym miesiącu brak przejazdów.";
@@ -245,7 +245,7 @@
 "report.preparing" = "Przygotowanie PDF …";
 "report.share.pdf.tax" = "Udostępnij PDF dla urzędu";
 "report.share.csv.tax" = "Tabela (CSV) dla doradcy podatkowego";
-"more.rules" = "Jak Wegbuch przypisuje wstępnie";
+"more.rules" = "Jak Kilovia przypisuje wstępnie";
 "more.rule.hours" = "Służbowe: przejazdy w dni robocze między %@";
 "more.rule.hours.link" = "%ld a %ld";
 "more.rule.places" = "Przejazdy do %@";
@@ -260,28 +260,28 @@
 "more.vehicles.count" = "Pojazdy: %ld";
 "more.rule.auto" = "Wykrywaj przejazdy %@";
 "more.rule.auto.part" = "automatycznie";
-"auto.status.on" = "Wł.: Wegbuch wykrywa przejazdy w tle i dodaje je do sprawdzenia.";
+"auto.status.on" = "Wł.: Kilovia wykrywa przejazdy w tle i dodaje je do sprawdzenia.";
 "auto.status.driving" = "Trwa wykrywanie przejazdu.";
 "auto.status.whenInUse" = "Lokalizacja tylko „podczas używania”: przejazdy są wykrywane tylko przy otwartym Wegbuch.";
-"auto.status.denied" = "Lokalizacja dla Wegbuch jest wyłączona. Dodawaj przejazdy ręcznie.";
+"auto.status.denied" = "Lokalizacja dla Kilovia jest wyłączona. Dodawaj przejazdy ręcznie.";
 "auto.status.off" = "Wył. Dodawaj przejazdy ręcznie lub przez „Rozpocznij przejazd”.";
 "auto.status.premium" = "W ramach subskrypcji. Bez niej dodawaj przejazdy ręcznie.";
 "auto.status.last" = "Ostatnio wykryto: %@";
 "auto.settings" = "Zmień w Ustawieniach";
 "auto.explain.title" = "Wykrywanie przejazdów";
-"auto.explain.lead" = "Wegbuch zauważa, gdy jedziesz autem, i dodaje każdy przejazd do sprawdzenia. Przypisujesz go jak zwykle.";
+"auto.explain.lead" = "Kilovia zauważa, gdy jedziesz autem, i dodaje każdy przejazd do sprawdzenia. Przypisujesz go jak zwykle.";
 "auto.explain.how.title" = "Jak to działa";
 "auto.explain.how" = "Czujnik ruchu i lokalizacja wykrywają start w aucie od ok. 15 km/h. Po trzech minutach postoju przejazd się kończy. Dokładna lokalizacja działa tylko podczas jazdy, poza tym tylko przy większych zmianach miejsca.";
 "auto.explain.saved.title" = "Co jest zapisywane";
 "auto.explain.saved" = "Adres startu i celu, godziny i kilometry, tylko na tym iPhonie. Pojedyncze punkty lokalizacji są usuwane po przejeździe. Bez konta, bez chmury.";
 "auto.explain.apple.title" = "Co opuszcza iPhone'a";
-"auto.explain.apple" = "Aby ustalić adres, iPhone pyta usługę map Apple o punkt startu i celu. Sam Wegbuch nie wysyła lokalizacji.";
+"auto.explain.apple" = "Aby ustalić adres, iPhone pyta usługę map Apple o punkt startu i celu. Sam Kilovia nie wysyła lokalizacji.";
 "auto.explain.off.title" = "Można wyłączyć";
 "auto.explain.off" = "W każdej chwili w Więcej przełącznikiem „Wykrywaj przejazdy automatycznie”. Wykrywanie w tle zużywa trochę baterii.";
-"auto.explain.ask" = "Następnie iOS zapyta o lokalizację: wybierz „Pozwalaj podczas używania aplikacji”. Później iOS zapyta, czy Wegbuch może jej używać „zawsze”; dopiero wtedy przejazdy będą wykrywane przy zamkniętej aplikacji.";
+"auto.explain.ask" = "Następnie iOS zapyta o lokalizację: wybierz „Pozwalaj podczas używania aplikacji”. Później iOS zapyta, czy Kilovia może jej używać „zawsze”; dopiero wtedy przejazdy będą wykrywane przy zamkniętej aplikacji.";
 "auto.explain.go" = "Przejdź do pytania";
 "auto.explain.later" = "Nie teraz";
-"auto.explain.denied" = "Lokalizacja dla Wegbuch jest wyłączona. Możesz ją włączyć w Ustawieniach; bez niej Wegbuch działa ręcznie jak dotąd.";
+"auto.explain.denied" = "Lokalizacja dla Kilovia jest wyłączona. Możesz ją włączyć w Ustawieniach; bez niej Kilovia działa ręcznie jak dotąd.";
 "trip.origin.auto" = "wykryty automatycznie";
 "field.origin" = "Źródło";
 "field.km.gps" = "Kilometry (lokalizacja)";

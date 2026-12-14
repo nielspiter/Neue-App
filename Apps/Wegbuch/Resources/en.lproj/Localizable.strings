@@ -1,4 +1,4 @@
-/* Wegbuch – erzeugt von werkzeuge/texte.py (en) */
+/* Kilovia – erzeugt von werkzeuge/texte.py (en) */
 "tab.inbox" = "Inbox";
 "tab.inbox.count" = "Inbox %ld";
 "tab.trips" = "Trips";
@@ -80,10 +80,10 @@
 "record.hint" = "Without location: when you end it, the trip lands open in the inbox. Automatic detection will follow.";
 "report.openWarning" = "%ld trips are not sorted yet and are missing from the totals.";
 "report.pdf.detail" = "%@ · all trips with odometer, gaps, change log and checksum";
-"report.disclaimer" = "Wegbuch helps you keep a logbook. Whether it meets your tax office's requirements is up to the tax office; if in doubt, ask your tax adviser.";
+"report.disclaimer" = "Kilovia helps you keep a logbook. Whether it meets your tax office's requirements is up to the tax office; if in doubt, ask your tax adviser.";
 "report.title" = "Logbook %@";
-"report.subtitle" = "Created with Wegbuch on this iPhone";
-"report.footer" = "Wegbuch %@ · checksum %@";
+"report.subtitle" = "Created with Kilovia on this iPhone";
+"report.footer" = "Kilovia %@ · checksum %@";
 "report.vehicle" = "Vehicle";
 "report.period" = "Period";
 "report.total" = "Total";
@@ -117,7 +117,7 @@
 "places.address" = "Address";
 "places.purpose" = "Suggest purpose";
 "places.purpose.none" = "none";
-"places.hint" = "When a trip goes here, Wegbuch suggests this purpose. You always confirm it yourself.";
+"places.hint" = "When a trip goes here, Kilovia suggests this purpose. You always confirm it yourself.";
 "hours.enabled" = "Use working hours";
 "hours.from" = "From %ld:00";
 "hours.to" = "Until %ld:00";
@@ -133,7 +133,7 @@
 "common.save" = "Save";
 "common.close" = "Close";
 "common.remove" = "Remove";
-"paywall.headline" = "Wegbuch without limits";
+"paywall.headline" = "Kilovia without limits";
 "paywall.sub" = "All trips and vehicles, stored only on your iPhone.";
 "paywall.b.trips" = "New trips per month";
 "paywall.b.inbox" = "Inbox with deadline and swipe";
@@ -204,7 +204,7 @@
 "inbox.sign.many" = "%ld trips open · %@ km";
 "inbox.deadline.short" = "7-day deadline";
 "inbox.deadline.title" = "The 7-day deadline";
-"inbox.deadline.explain" = "A logbook has to be kept promptly. Wegbuch gives you 7 days after each trip and reminds you before. If you sort a trip later, it stays visible in the logbook and the PDF as “sorted after deadline”.";
+"inbox.deadline.explain" = "A logbook has to be kept promptly. Kilovia gives you 7 days after each trip and reminds you before. If you sort a trip later, it stays visible in the logbook and the PDF as “sorted after deadline”.";
 "inbox.month" = "%@ · %ld trips";
 "inbox.month.km" = "%@ km";
 "inbox.month.none" = "No trips this month yet.";
@@ -245,7 +245,7 @@
 "report.preparing" = "Preparing PDF …";
 "report.share.pdf.tax" = "Share PDF for the tax office";
 "report.share.csv.tax" = "Table (CSV) for your tax adviser";
-"more.rules" = "How Wegbuch pre-sorts";
+"more.rules" = "How Kilovia pre-sorts";
 "more.rule.hours" = "Business: trips on workdays between %@";
 "more.rule.hours.link" = "%ld:00 and %ld:00";
 "more.rule.places" = "Trips to %@";
@@ -260,28 +260,28 @@
 "more.vehicles.count" = "Vehicles: %ld";
 "more.rule.auto" = "Detect trips %@";
 "more.rule.auto.part" = "automatically";
-"auto.status.on" = "On: Wegbuch detects trips in the background and puts them open in your inbox.";
+"auto.status.on" = "On: Kilovia detects trips in the background and puts them open in your inbox.";
 "auto.status.driving" = "A trip is being detected right now.";
-"auto.status.whenInUse" = "Location allowed only “while using”: trips are detected only while Wegbuch is open.";
+"auto.status.whenInUse" = "Location allowed only “while using”: trips are detected only while Kilovia is open.";
 "auto.status.denied" = "Location is not allowed for Wegbuch. You can keep adding trips by hand.";
 "auto.status.off" = "Off. Add trips by hand or with “Start trip”.";
 "auto.status.premium" = "Included in the subscription. Without it, add trips by hand.";
 "auto.status.last" = "Last detected: %@";
 "auto.settings" = "Change in Settings";
 "auto.explain.title" = "Detect trips";
-"auto.explain.lead" = "Wegbuch notices when you drive and puts each trip open in your inbox. You sort it as usual.";
+"auto.explain.lead" = "Kilovia notices when you drive and puts each trip open in your inbox. You sort it as usual.";
 "auto.explain.how.title" = "How it works";
 "auto.explain.how" = "Motion sensor and location detect the start in a car from about 15 km/h. After three minutes standing still the trip ends. Precise location is used only while driving, otherwise only on larger moves.";
 "auto.explain.saved.title" = "What is saved";
 "auto.explain.saved" = "Start and destination address, times and kilometres, only on this iPhone. The individual location points are deleted after the trip. No account, no cloud.";
 "auto.explain.apple.title" = "What leaves the iPhone";
-"auto.explain.apple" = "To find the address, the iPhone asks Apple's map service about the trip's start and end point. Wegbuch itself sends no location.";
+"auto.explain.apple" = "To find the address, the iPhone asks Apple's map service about the trip's start and end point. Kilovia itself sends no location.";
 "auto.explain.off.title" = "You can switch it off";
 "auto.explain.off" = "Any time in More with the switch “Detect trips automatically”. Background detection uses some battery.";
-"auto.explain.ask" = "Next, iOS asks for your location: please choose “Allow While Using App”. Later iOS asks whether Wegbuch may use it “always”; only then are trips detected with the app closed.";
+"auto.explain.ask" = "Next, iOS asks for your location: please choose “Allow While Using App”. Later iOS asks whether Kilovia may use it “always”; only then are trips detected with the app closed.";
 "auto.explain.go" = "Continue to the request";
 "auto.explain.later" = "Not now";
-"auto.explain.denied" = "Location is turned off for Wegbuch. You can allow it in Settings; without it Wegbuch works by hand as before.";
+"auto.explain.denied" = "Location is turned off for Wegbuch. You can allow it in Settings; without it Kilovia works by hand as before.";
 "trip.origin.auto" = "detected automatically";
 "field.origin" = "Source";
 "field.km.gps" = "Distance (location)";
