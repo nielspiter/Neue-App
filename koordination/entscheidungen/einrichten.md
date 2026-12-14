@@ -10,3 +10,4 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 (Inhaber) · „dass an allen 20 Apps begonnen wird und dass dort die Aufgaben auch parallel abgearbeitet werden, ohne Unterbrechung“ · koordination/SOLL.md Nachtrag 03:50
 - 2026-12-14 17:30 Wien · Entwurfsseite: Platz 1 je Bildschirm überwiegend Satz B (zweites Modell); Bau mit Platz 1 bis zur Wahl des Inhabers (Frage einrichten-entwurf) · https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa
 - 2026-12-14 17:30 Wien · Kernablauf: Stil und Budget werden vor der Kamera gewählt (Foto → Vorschlag ohne weiteren Tipp), Ziel 4 Tipps · Apps/Wohnidee/Sources/Views/StylePickerView.swift
+- 2026-12-14 18:30 Wien · Auftrag 14:40 umgesetzt: Entwurfsseite mit „Wie beim Marktführer (Home AI)“ und „Empfehlung“; Bau mit der Empfehlung (Start-B2, Kernablauf-B1, Ergebnis-A2, Leiste-B1, Räume-B1, Fahrplan-B1, Profil-B2 soweit der Kern erlaubt, Gesamtbild-A1) · Apps/Wohnidee/entwuerfe/README.md

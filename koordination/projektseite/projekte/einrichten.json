@@ -2,7 +2,7 @@
  "name": "Einrichten mit KI",
  "zustaendig": "Konto 1",
  "ampel": "gruen",
- "fortschritt": 35,
+ "fortschritt": 38,
  "leitbild": "Home AI (HUBX); Abgleich AI Decor – KI Hausdesigner, DecAI",
  "leitbild_info": {
   "apple_login": "unklar",
@@ -18,10 +18,10 @@
  },
  "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
  "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
- "stand": "Leitbild, Soll, Entwurfsseite (Platz 1–4) fertig; erster Bau mit 8 Sprachen geschrieben, offline geprüft. Prüflauf wartet auf Aufnahme in die CI-Liste.",
+ "stand": "Entwurfsseite mit Marktführer-Marke und Empfehlung (Fassung 2); erster Bau mit den Empfehlungen, 8 Sprachen gegengelesen. Prüflauf wartet auf Aufnahme in die CI-Liste.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
- "naechstes": "Gegenlesen der Übersetzungen, Prüflauf auf GitHub, dann Testversion.",
+ "naechstes": "Prüflauf auf GitHub (sobald freigeschaltet), dann Testversion; Video-Auswertungen einarbeiten.",
  "niels_muss": "Bei Gelegenheit: Ja oder Nein zu laufenden Kosten für Umgestaltungs-Bilder (Frage auf dieser Seite).",
  "meilensteine": [
   {
@@ -329,12 +329,23 @@
    "stunden_ist": 0.5
   },
   {
+   "nr": 13.1,
+   "phase": "Entwürfe",
+   "titel": "Entwurfsseite: Marke „Wie beim Marktführer (Home AI)“ und „Empfehlung“ je Bildschirm (Auftrag 14:40), Bau auf Empfehlung umstellen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Seite Fassung 2; Start-B2 und Ergebnis-A2 im Bau umgesetzt.",
+   "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "stunden": 1,
+   "stunden_ist": 0.7
+  },
+  {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
    "status": "laeuft",
    "datum": "2026-12-16",
-   "ergebnis": "Frage einrichten-entwurf auf der Projektseite; gebaut wird mit Platz 1.",
+   "ergebnis": "Frage einrichten-entwurf offen; gebaut wird mit der Empfehlung je Bildschirm.",
    "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
    "stunden": 2.5
   },
@@ -407,12 +418,13 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "2026-12-19",
-   "ergebnis": "Gegenlesen der 7 Fremdsprachen durch ein zweites Modell steht aus.",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Zweites Modell hat FR, ES, IT, PT, NL, PL gegengelesen: 71 Verbesserungen, Prüfung der Texte OK.",
    "link": "",
    "nr": 21,
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 0.5
   },
   {
    "nr": 22,
@@ -529,7 +541,9 @@
    "version": "1",
    "datum": "2026-12-14",
    "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
-   "beschreibung": "8 Bildschirme, je 4 Entwürfe aus zwei Sätzen, Rangliste mit Begründung"
+   "beschreibung": "8 Bildschirme, je 4 Entwürfe aus zwei Sätzen, Rangliste mit Begründung",
+   "repo_pfad": "Apps/Wohnidee/entwuerfe/auswahl.html",
+   "zweig": "claude/einrichten-leitbild"
   },
   {
    "titel": "Erster Bau (Quelltext)",
@@ -538,6 +552,16 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/",
    "beschreibung": "App-Ordner mit Kernablauf, Räumen, Fahrplan, Profil, 8 Sprachen; noch nicht kompiliert"
+  },
+  {
+   "titel": "Entwurfsseite mit Marktführer-Marke und Empfehlung",
+   "art": "Entwürfe",
+   "version": "2",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "repo_pfad": "Apps/Wohnidee/entwuerfe/auswahl.html",
+   "zweig": "claude/einrichten-leitbild",
+   "beschreibung": "Je Bildschirm „Wie beim Marktführer (Home AI)“ und „Empfehlung“; gebaut wird mit der Empfehlung"
   }
  ],
  "festlegungen": [
@@ -553,6 +577,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Entwurfsseite um Marktführer-Marke und Empfehlung ergänzt; Bau umgestellt; Übersetzungen gegengelesen."
+  },
   {
    "datum": "2026-12-14",
    "text": "Entwurfsseite veröffentlicht, erster Bau mit Platz 1 und 8 Sprachen geschrieben."
@@ -590,6 +618,6 @@
   "Apps/Wohnidee/APP.md",
   "koordination/entscheidungen/einrichten.md"
  ],
- "aktualisiert": "2026-12-14T16:30:00Z",
+ "aktualisiert": "2026-12-14T17:30:00Z",
  "von": "1 App-Programmierung › Einrichten mit KI"
 }

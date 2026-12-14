@@ -2,11 +2,12 @@
  "id": "einrichten-entwurf",
  "projekt": "einrichten",
  "art": "entscheidung",
- "frage": "Für Wohnidee gibt es je Bildschirm vier Entwürfe mit Rangliste (Link unten). Gebaut wird mit Platz 1. Möchten Sie etwas anders?",
+ "frage": "Für Wohnidee gibt es je Bildschirm vier Entwürfe (Link unten). Markiert sind „Wie beim Marktführer (Home AI)“ und meine „Empfehlung“. Gebaut wird mit der Empfehlung. Möchten Sie etwas anders?",
  "warum": "Sie entscheiden das Aussehen; bis dahin läuft der Bau mit Platz 1 weiter.",
  "optionen": [
-  "Platz 1 überall passt",
-  "Ich möchte bei einzelnen Bildschirmen tauschen (bitte in „Eigene Antwort“ nennen, z. B. Ergebnis-B2)",
+  "Empfehlung überall passt",
+  "Wie beim Marktführer überall",
+  "Einzelne Bildschirme tauschen (bitte in „Eigene Antwort“ nennen, z. B. Ergebnis-B2)",
   "Später ansehen"
  ],
  "empfehlung": 0,
