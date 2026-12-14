@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drei eigene App-Symbole (Claude) für die Namensrunde, SVG 1024. Render: node ../entwuerfe/v1/render.js"""
+"""Drei eigene App-Symbole (Claude) für die Namensrunde, SVG 1024. Render: node ../entwuerfe/alt/v1/render.js"""
 import json, os
 H = os.path.dirname(os.path.abspath(__file__))
 S = {
@@ -26,4 +26,4 @@ for k, v in S.items():
             f'<div style="width:60px;height:60px;border-radius:13px;overflow:hidden">{svg}</div></body></html>')
     f = f"{H}/_tmp/{k}.html"; open(f, "w").write(html); jobs.append([f, f"{H}/symbol-claude-{k}.png"])
 json.dump(jobs, open(f"{H}/_tmp/jobs.json", "w"))
-os.system(f"node {H}/../entwuerfe/v1/render.js {H}/_tmp/jobs.json")
+os.system(f"node {H}/../entwuerfe/alt/v1/render.js {H}/_tmp/jobs.json")
