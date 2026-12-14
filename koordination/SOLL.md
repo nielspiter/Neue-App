@@ -820,3 +820,20 @@ Astra entwirft weiterhin IMMER selbst mit (Designvorlagen, Bildschirme, Name, Lo
 Entwürfe beider werden gegenseitig bewertet, verbessert und in bis zu 3 Runden abgestimmt; es gewinnt, was am Ende für beide das beste Ergebnis ist.
 Jede neue Runde ist ein neuer Auftrag (…-2, …-3) und wird selbstverständlich geschickt. „Stau zuerst“ ändert nur die Reihenfolge: Um einen Stau zu lösen,
 darf zwischen Projekten gesprungen werden; danach geht es in der normalen Reihenfolge weiter. Inhalt und Umfang der Abstimmung bleiben gleich.
+
+## Nachtrag 14.12.2026 ca. 22:40 Wien: Wecker-Ordnung – keine Wecker, die Arbeit blockieren (Inhaber, bindend, beide Konten, alle Projekte)
+Inhaber: „Chats bleiben liegen … Scan-Projekt war pausiert, und der Grund war, dass irgendwelche Wecker aktiv sind, hin und her springen … Thematik lösen … Projekt insgesamt überarbeiten.“
+Befund Konto 1 (14.12. 22:35): 20 stündliche Wecker weckten noch alte Konto-1-App-Chats, obwohl Konto 2 die Apps übernommen hatte; diese schrieben Übergaben ins Repo und
+konnten laufende Prüfläufe von Konto 2 abbrechen („bitte keinen Push auf den Zweig, bricht den Lauf ab“). Alle 20 sind abgeschaltet, dazu 2 scheiternde Steuerungs-Wecker.
+Regeln ab sofort:
+1. Genau EIN Besitzer je App: Der arbeitende Chat trägt sich in koordination/projektseite/projekte/<id>.json unter `besitzer` ein (Konto, Chat-Titel, Sitzungs-ID, Zeit) und
+   erneuert das bei jedem Wecker. Nur der Besitzer pusht auf den App-Zweig. Alle anderen Chats lassen den App-Zweig in Ruhe (Hinweise nur über cznay1-Dateien).
+2. Genau EIN Wecker je arbeitendem Chat, und nur auf den Besitzer. Wer einen Nachfolger startet, schaltet den alten Wecker ab (update_trigger enabled=false) und legt
+   den neuen auf den Nachfolger. Wecker auf archivierte, beendete oder fremde Chats werden abgeschaltet.
+3. Ein Wecker unterbricht nie laufende Arbeit: Wecker-Text immer „Wenn du gerade mitten in einer Aufgabe bist, mach einfach weiter; ein Wecker ist kein Anlass zu
+   pausieren oder neu zu beginnen.“ Wecker-Abstand mindestens 60 Minuten, Minute je App verschieden.
+4. Nie auf einen Zweig pushen, auf dem gerade ein Prüflauf läuft, wenn man nicht der Besitzer ist; der Besitzer bündelt Pushes (ein Lauf zur Zeit je App).
+5. Keine Doppelarbeit über Konten: Hat eine App einen Besitzer, der in den letzten 2 Stunden gearbeitet hat, startet niemand einen zweiten Chat dafür.
+   Ruht der Besitzer länger als 3 Stunden, darf die Steuerung (Konto 1 oder 2) einen Nachfolger starten und wird neuer Besitzer.
+6. Aufräumen jetzt: Jede Steuerung (Konto 1 und Konto 2) geht einmal alle eigenen Wecker durch (list_triggers) und schaltet ab: Doppelte, solche auf archivierte/
+   beendete Chats, solche auf Chats, die nicht Besitzer ihrer App sind. Ergebnis als Zeile in koordination/meldungen/an-steuerung.md. Danach prüft das jede Steuerrunde.
