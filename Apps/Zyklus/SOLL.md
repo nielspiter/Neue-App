@@ -1,0 +1,82 @@
+# Soll-Konzept: Zyklusbuch (Zyklus & Kinderwunsch, Projekt „zyklus“)
+
+Stand 14.12.2026 · Grundlage `LEITBILD.md` (Leitbild Flo, DE-Abgleich Clue) · Verfahren `docs/LEITBILD_VERFAHREN.md` Schritt 3
+(Funktionen und Menüführung wie Leitbild, eigenes Aussehen). Anzeigename vorläufig **Zyklusbuch** (tauschbar).
+
+## 1. Anspruch
+Periode, Symptome und Stimmung in wenigen Tipps eintragen, sehen, wann die nächste Periode und die fruchtbaren Tage
+ungefähr kommen, und der Frauenärztin einen sauberen Bericht mitgeben – **ohne Konto, ohne Cloud, ohne Gemeinschaft:
+alles bleibt auf dem iPhone.** Kein Medizinprodukt: keine Diagnose, **nicht zur Verhütung**.
+
+## 2. Bedarfsblatt: Wer zahlt wofür
+- Frauen und Mädchen ab 16 (Altersgrenze im Fragebogen), die ihre Periode verfolgen. Schmerz bei Flo und Co.: Datenschutz-
+  Vergangenheit (2019 Daten an Facebook), Konto-Pflicht, Kaufaufforderungen, Abo-Ärger.
+- Paare mit Kinderwunsch: fruchtbare Tage, LH-Tests, Basaltemperatur, Sex eintragen.
+- Zahlt für: Auswertungen über Monate (Muster „Symptome je Phase“, Längen über 12 Zyklen), Kinderwunsch-Kurve (Temperatur,
+  LH), Bericht-PDF über beliebige Zeiträume, eigene Erinnerungen über die Grund-Erinnerung hinaus.
+  **Nicht** hinter dem Abo: eintragen, Kalender, Vorausschau, Grund-Erinnerung, Bericht der letzten 3 Zyklen.
+
+## 3. Abgrenzung zur Geschwister-App „Schwangerschaft“ (Apple 4.3)
+- Zyklusbuch: Zeit **vor** einer Schwangerschaft (Zyklus, Kinderwunsch). Endet mit „positiver Test“: Die App beglückwünscht,
+  pausiert die Vorausschau und nennt die Geschwister-App als Möglichkeit (kein Schwangerschafts-Modus hier).
+- Schwangerschaft (anderer Chat): Wochen, Termine, Baby-Entwicklung, Mutterpass. Keine Zyklus-Vorausschau dort.
+- Verschiedene Leitbilder (Flo / Nara), verschiedene Aufbau-Varianten, verschiedene Farbwelten. Abgestimmt über
+  `koordination/entscheidungen/zyklus.md` und `…/schwangerschaft.md`.
+
+## 4. Freigabetest
+Eine Person ohne Erklärung trägt in höchstens 2 Tipps den Periodenbeginn ein, trägt 3 Symptome in höchstens 5 Tipps ein,
+findet die Vorausschau der nächsten Periode und erstellt den Bericht – in unter 2 Minuten. Kein Satz der App behauptet eine
+Krankheit oder sichere Verhütung.
+
+## 5. Stärkste Konkurrenten
+Flo (Leitbild), Clue (Berlin, Datenschutz, 9 €/Jahr), Natural Cycles (Medizinprodukt Verhütung, nur Abgrenzung),
+Apple Health „Zyklusprotokoll“ (gratis, auf dem Gerät, aber kein Bericht, wenig Auswertung, keine Kinderwunsch-Hilfe).
+
+## 6. Pflicht (Funktionen wie Leitbild, eigene Namen)
+- **Menü (wie Leitbild: Startseite mit Kreis, Kalender, Inhalte, Profil):** Heute · Kalender · [+ Eintragen] · Verlauf · Ich.
+  Leiste `.floating` (schwebende Pille, Eintragen rechts). Gemeinschaft und Partner entfallen (Daten bleiben auf dem Handy).
+- **Heute:** Wochenleiste oben; großer Zyklus-Ring mit Hauptsatz („Periode Tag 2“ / „Periode in ca. 5 Tagen“ / „Fruchtbare Tage,
+  geschätzt“); Knopf „Periode beginnt heute“ bzw. „Periode endet“; Kacheln: Symptome eintragen, Phase heute (eigener kurzer
+  Text je Phase), Kinderwunsch-Kachel (nur im Ziel Kinderwunsch), nächste Erinnerung.
+- **Eintragen (Blatt):** Tag wählbar (heute vorbelegt); Gruppen als Chips: Blutung (leicht/mittel/stark/Schmierblutung),
+  Stimmung, Körper/Schmerzen, Ausfluss, Schlaf & Energie, Verdauung, Sex & Lust, Kinderwunsch (LH-Test, Schwangerschaftstest,
+  Basaltemperatur), Pille genommen, Notiz. Ein Tipp je Chip, „Speichern“; Entwurf bleibt beim Wegwischen erhalten; Doppeltipp
+  speichert nicht doppelt (Handbuch Schritt 4).
+- **Kalender:** Monatsansicht mit eigener Legende (Periode, Vorausschau, fruchtbar geschätzt, Eisprung geschätzt, Einträge);
+  „Periodentage bearbeiten“: Tage antippen, Speichern; vergangene Perioden nachtragen.
+- **Verlauf:** Liste der Zyklen mit Länge, Periodenlänge, häufigste Symptome; Mittelwerte und Schwankung; Bericht teilen (PDF/CSV).
+- **Ich:** Ziel (Zyklus / Kinderwunsch), übliche Längen, Erinnerungen (Periode in 2 Tagen, fruchtbare Tage, Pille täglich),
+  Apple Health (später), Daten exportieren/löschen, Hinweise, Abo verwalten.
+- **Vorausschau:** Mittel der letzten bis zu 6 Zyklen (ohne Ausreißer < 15 oder > 60 Tage), Eisprung ca. 14 Tage vor der nächsten
+  Periode, fruchtbar 5 Tage davor bis 1 Tag danach. Schwanken die Zyklen um mehr als 7 Tage, zeigt die App eine Spanne statt
+  eines Tages. Überall „geschätzt“; Satz „nicht zur Verhütung geeignet“ im Fragebogen, im Kalender und im Bericht.
+
+## 7. Vorsprung
+1. Nichts verlässt das iPhone, kein Konto, keine Gemeinschaft (Hauptkritik am Leitbild).
+2. Bericht für die Frauenärztin (PDF/CSV), Grundform gratis.
+3. Periode in 1 Tipp, Symptome in 1 + n + 1 Tipps (wie Leitbild) – ohne Kaufaufforderung vor dem ersten Eintrag.
+4. Ehrliche Bezahlseite `.calm` mit Abbuchungstag und „was gratis bleibt“.
+
+## 8. Vermeiden
+Verhütungs- oder Diagnose-Aussagen („sicher“, „unfruchtbar“, „PCOS“); Abo-Druck; Inhalte Dritter; Farben und Kreis des
+Leitbilds; Daten an Dritte; sexualisierte Bilder (Altersfreigabe).
+
+## 9. Datenblatt
+Perioden, Symptome, Notizen, Temperaturen nur auf dem iPhone (SwiftData). Kein Server, keine KI, kein Proxy-Rezept, kein Konto.
+Bericht verlässt das Gerät nur, wenn die Nutzerin ihn selbst teilt. Apple Health später nur nach Zustimmung (auf dem Gerät).
+
+## 10. Preis (Preis-Regel, Handbuch Teil E) – vorläufig
+Marktführer Flo: DE-Preis offen (Store gesperrt); Richtwerte 39,99 $/Jahr (Preisportal 2026), 40–50 $/Jahr (Mozilla),
+Trustpilot DE nennt Abbuchungen über 39,99 €. Umfeld Clue Plus 9 €/Jahr. Gewählt: **Jahr 35,99 €** (10 % unter 39,99 €),
+**Monat 6,99 €**, 7 Tage Test, kein Wochenabo. Nachprüfen, sobald die Video-Auswertung die Bezahlseite zeigt.
+
+## 11. Aufbau-Variante (Abstand ≥ 7 von 15 zu jeder vergebenen Zeile in `docs/VARIANTEN.md` cznay1 und Pulsbuch)
+floating · counter · tiles · mittig · planThenMain · calm · calm · none · cards · outlined · capsule, solid · tinted · default, semibold.
+Knappste: Stilfaden (7). Geprüft mit Skript (Abstand je Zeile), Meldung zum Eintragen an die Steuerung.
+
+## 12. Heikle Punkte (Frage an den Inhaber auf der Projektseite; bis zur Antwort gilt die Empfehlung)
+- Fruchtbare Tage anzeigen: Empfehlung **ja**, immer „geschätzt“ und „nicht zur Verhütung“ (wie Flo und Clue). Hinter einem
+  Schalter `FertileWindow.enabled`; vor der Veröffentlichung nur mit seinem Ja.
+
+## 13. Verlauf der Runden
+- 14.12.2026: Leitbild und Soll angelegt (Konto 1).
