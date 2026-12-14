@@ -429,7 +429,7 @@
 "diary.reached" = "Objectif atteint";
 "diary.reachedLikely" = "Objectif probablement atteint (estimations incluses)";
 "diary.missing" = "%1$@ kcal sous l’objectif (%2$d %% atteint)";
-"detail.origin" = "Source";
+"detail.origin" = "Origine";
 "detail.span" = "Estimation";
 "detail.origin.estimate" = "Ton journal retient l’estimation. Si tu saisis ton propre nombre de calories ci-dessous, il est considéré comme confirmé par toi et s’affiche partout sans « env. ».";
 "detail.origin.fixed" = "Valeur non estimée : elle vient de l’étiquette, de la liste prédéfinie de Kalorama ou de ta saisie.";
@@ -438,7 +438,7 @@
 "scan.short" = "Photo";
 "export.col.low" = "Minimum (kcal)";
 "export.col.high" = "Maximum (kcal)";
-"export.col.origin" = "Source";
+"export.col.origin" = "Origine";
 "q.welcome.l2" = "Ajouter au journal comme estimation";
 "q.welcome.l2.d" = "Ton journal retient l’estimation, par exemple env. 750 kcal. La mention « env. » reste affichée tant que tu n’as pas confirmé la valeur.";
 "q.welcome.l3" = "Un produit emballé ? Scanne le code-barres";
@@ -845,7 +845,7 @@
 "sources.goal.title" = "Objectif quotidien (kcal)";
 "sources.goal.body" = "Le métabolisme de base est calculé avec la formule de Mifflin-St Jeor (poids, taille, âge, sexe), puis multiplié par un facteur d’activité de 1,35 à 1,85 (majoré de 0,05 à partir de 4 jours d’entraînement par semaine). Kalorama ajoute ensuite un surplus selon ton objectif : 300 kcal (prise de muscle), 375 kcal (les deux) ou 450 kcal (prise de poids). La prise de poids prévue est de 0,25 à 0,4 kg par semaine. Ton poids cible ne peut pas dépasser l’équivalent d’un IMC de 27.";
 "sources.protein.title" = "Protéines, lipides, glucides";
-"sources.protein.body" = "Protein per kg of starting weight depends on your answer about training experience: 1.6 g without strength training, 1.8 g with up to 2 years of training or without an answer, 2.0 g with more than 2 years. When losing weight, weight counts only up to BMI 25. If you choose “Rather more” or “Rather less” for protein, the value changes by 0.2 g per kg. Fat: 28% of calories (25% for mainly endurance training). Carbs: the rest of the daily goal. The sources are in the sections below.";
+"sources.protein.body" = "La quantité de protéines par kg de poids de départ dépend de ton expérience en musculation : 1,6 g si tu n’en fais pas, 1,8 g si tu en fais depuis 2 ans ou moins ou si tu n’as pas répondu, et 2,0 g au-delà de 2 ans. En cas de perte de poids, le poids pris en compte est plafonné à celui qui correspond à un IMC de 25. Si tu choisis « Plutôt plus » ou « Plutôt moins » pour les protéines, la quantité augmente ou diminue de 0,2 g par kg. Lipides : 28 % des calories (25 % si tu t’entraînes surtout en endurance). Glucides : le reste de ton objectif du jour. Tu trouveras les sources dans les sections ci-dessous.";
 "sources.protein.recomp" = "Recomposition corporelle avec plus de 2 ans de musculation : 2,0 g de protéines par kg. C’est la limite haute de la fourchette de 1,4 à 2,0 g par kg et par jour de l’International Society of Sports Nutrition (Jäger et al., 2017). Cette valeur se situe aussi dans la fourchette de 1,03 à 2,20 g par kg (point de rupture à 1,62) issue d’une analyse de plusieurs études (Morton et al., 2018). Pour la recomposition corporelle, ce repère ne s’applique que si aucune mesure de protection ne s’applique, si aucune situation mentionnée dans la question sur la grossesse et les problèmes de santé ne te concerne et si ton IMC est inférieur à 30. À partir de 30, l’OMS parle d’obésité et les études ne prévoient pas d’ajustement pour un poids élevé.";
 "sources.weekly.title" = "Bilan hebdomadaire";
 "sources.weekly.body" = "Kalorama calcule une tendance lissée à partir de tes pesées des 4 dernières semaines (au moins 2 pesées, avec 10 jours d’écart). Si elle s’écarte de ton programme de 0,1 kg par semaine ou plus, l’app te propose un nouvel objectif en prenant pour repère 1 kg ≈ 7 700 kcal : au maximum 250 kcal de plus ou 200 kcal de moins par jour, sans jamais descendre sous 1,2 fois ton métabolisme de base. Il faut pour cela que tu aies noté des repas au moins un jour sur deux. À toi de décider si tu veux suivre la proposition.";
@@ -859,7 +859,7 @@
 "ns.help3.science.energy" = "Kalorama calcule ton métabolisme de base avec la formule de Mifflin-St Jeor, à partir de ton poids, de ta taille, de ton âge et de ton sexe. Il le multiplie ensuite par un facteur d’activité issu du questionnaire pour estimer les calories nécessaires au maintien de ton poids. Selon ton objectif, Kalorama ajoute ou retire des calories.";
 "ns.help3.science.energy.protected" = "Kalorama calcule ton métabolisme de base avec la formule de Mifflin-St Jeor, à partir de ton poids, de ta taille, de ton âge et de ton sexe, puis le multiplie par un facteur d’activité issu du questionnaire.";
 "z2.science.macros.title" = "Protéines, lipides, glucides";
-"ns.help3.science.macros" = "Kalorama calculates protein per kilogram of body weight, 1.6 to 2.0 g depending on your workout experience; with “Rather more” or “Rather less” for protein, 0.2 g more or less. Fat is a fixed share of calories: 28 %, or 25 % for mostly endurance. Carbs fill the rest.";
+"ns.help3.science.macros" = "Kalorama prévoit entre 1,6 et 2,0 g de protéines par kg de poids corporel, selon ton expérience en musculation. Si tu choisis « Plutôt plus » ou « Plutôt moins » pour les protéines, le calcul est ajusté de 0,2 g par kg dans le sens choisi. Les lipides représentent une part fixe des calories : 28 %, ou 25 % si tu t’entraînes surtout en endurance. Les glucides complètent le reste.";
 "ns.help3.science.macros.protected" = "La quantité de protéines dépend de ton poids. Les lipides représentent une part fixe des calories, et les glucides couvrent le reste.";
 "z2.science.micros.title" = "Fibres, sucres, sodium";
 "ns.help3.science.micros" = "Kalorama affiche des repères quotidiens basés sur les valeurs de référence de la DGE : 30 g de fibres et 2 400 mg de sodium, soit 6 g de sel. L’app ne donne pas de repère pour les sucres. Si une valeur manque dans les données d’un aliment, un tiret s’affiche à la place d’un zéro.";
@@ -877,9 +877,9 @@
 "sources.n38.protein.title" = "Protéines par kg";
 "sources.n38.protein.body" = "La valeur de 1,8 g par kg se situe vers le milieu de la fourchette de 1,4 à 2,0 g par kg et par jour pour les personnes qui s’entraînent (International Society of Sports Nutrition, Jäger et al., 2017, doi:10.1186/s12970-017-0177-8). Elle est légèrement supérieure au point de rupture de 1,62 g par kg relevé dans une analyse de nombreuses études sur la musculation (Morton et al., 2018, doi:10.1136/bjsports-2017-097608). Sans musculation, Kalorama retient par prudence 1,6 g par kg, dans le bas de la fourchette : sans le stimulus de la musculation, les valeurs plus élevées ne s’appliquent pas. Au-delà de 2 ans de pratique, Kalorama retient 2,0 g par kg, la limite haute de la fourchette.";
 "sources.n38.training.title" = "Surplus et rythme selon ton expérience";
-"sources.n38.training.body" = "Only when muscle is part of the goal: new to strength training 50 kcal more surplus and 0.05 kg more per week, more than 2 years of training 75 kcal less and 0.05 kg less per week. The direction follows a review: experienced lifters should be more conservative with surplus and pace; it gives about 10 to 20% above maintenance for novice and intermediate lifters, 5 to 10% for advanced ones (Iraki and others 2019, doi:10.3390/sports7070154). The exact steps of 50 kcal, 75 kcal and 0.05 kg are our own choice within the direction from Iraki and others 2019 (smaller surplus for advanced lifters): kept small on purpose so the plan shifts only slightly. Together they are 125 kcal apart, at 2,500 kcal maintenance as much as the smallest difference in the review.";
+"sources.n38.training.body" = "Seulement si prendre du muscle fait partie de ton objectif : si tu débutes en musculation, le surplus augmente de 50 kcal et l’objectif de prise de poids de 0,05 kg par semaine. Si tu fais de la musculation depuis plus de 2 ans, le surplus baisse de 75 kcal et l’objectif de prise de poids de 0,05 kg par semaine. Ces ajustements suivent les conclusions d’une revue de la littérature : plus tu as d’expérience, plus le surplus et le rythme de prise de poids doivent rester modérés. La revue indique un surplus d’environ 10 à 20 % par rapport aux besoins de maintien pour les niveaux débutant et intermédiaire, et de 5 à 10 % pour le niveau avancé (Iraki et al., 2019, doi:10.3390/sports7070154). On a choisi les ajustements de 50 kcal, de 75 kcal et de 0,05 kg en suivant le principe de la revue : un surplus plus faible pour les plus expérimentés. Ils sont volontairement modestes pour ne modifier ton plan que légèrement. Au total, l’écart entre les deux ajustements caloriques est de 125 kcal. Pour des besoins de maintien de 2 500 kcal, c’est le plus petit écart entre les deux fourchettes de la revue.";
 "sources.n38.fat.title" = "Part des lipides";
-"sources.n38.fat.body" = "28% of calories as fat lies within the range of 20 to 35% from the European Food Safety Authority (EFSA 2010, doi:10.2903/j.efsa.2010.1461) and just below the German Nutrition Society (DGE) guide value of 30% (35% for physically active people; DGE position on guide values for energy from carbohydrates and fat, 2011). For mainly endurance training Kalorama plans 25%, also within the EFSA range. 28% and 25% are our own choice within 20–35% (EFSA 2010), just below the DGE guide value of 30%: a little below 30% so more calories are left for carbs around training.";
+"sources.n38.fat.body" = "Consacrer 28 % des calories aux lipides reste dans la fourchette de 20 à 35 % fixée par l’Autorité européenne de sécurité des aliments (EFSA, 2010, doi:10.2903/j.efsa.2010.1461) et juste en dessous du repère de 30 % de la Société allemande de nutrition (DGE), qui passe à 35 % pour les personnes physiquement actives (avis de la DGE sur les apports énergétiques de référence en glucides et en lipides, 2011). Si tu t’entraînes surtout en endurance, Kalorama prévoit 25 %, ce qui reste dans la fourchette de l’EFSA. On a choisi 28 % et 25 % dans cette fourchette de 20–35 % (EFSA, 2010). Ces valeurs restent sous le repère de 30 % de la DGE pour laisser un peu plus de place aux glucides autour de l’entraînement.";
 "sources.n38.bmi.title" = "Protection en cas de poids faible";
 "sources.n38.bmi.body" = "Kalorama ne fixe jamais de poids cible en dessous d’un IMC de 18,5 : sous ce seuil, l’OMS parle d’insuffisance pondérale (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women). Sous un IMC de 17,5, une protection supplémentaire s’applique : Kalorama ne te propose plus de nouvel objectif et t’invite à parler de tout changement avec ton médecin. Le seuil de 17,5 figure parmi les critères diagnostiques de l’anorexie mentale dans la CIM-10 de l’OMS (F50.0, 1993 ; cité par Uher et Rutter, 2012, doi:10.1016/j.wpsyc.2012.05.005). La CIM-11 retient un IMC inférieur à 18,5 pour ce critère (Claudino et al., 2019, doi:10.1186/s12916-019-1327-4), et l’OMS parle d’insuffisance pondérale sous ce même seuil. Kalorama fixe le seuil de protection à 17,5 pour que les personnes dont l’IMC est compris entre 17,5 et 18,5 et qui souhaitent prendre du poids sainement puissent conserver leurs repères. Le seuil de 18,5 limite déjà le poids cible et les déficits. Kalorama ne pose aucun diagnostic : ce seuil indique seulement à partir de quand l’app applique des règles plus prudentes.";
 "sources.n38.bmi.protected" = "Les règles de protection en cas de poids faible s’appuient sur la classification de l’OMS (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women) et ses recommandations diagnostiques (doi:10.1186/s12916-019-1327-4). Kalorama ne pose aucun diagnostic. Si tu as des questions sur ton objectif, le mieux est d’en parler à ton médecin.";
@@ -2447,7 +2447,7 @@
 "plan3.page.todayLayout.d" = "Choisis les sections à afficher dans « Aujourd’hui » et leur ordre.";
 "plan3.page.units" = "Unités";
 "plan3.page.units.d" = "kg ou lb, cm ou in, kcal ou kJ.";
-"plan3.page.export" = "Export";
+"plan3.page.export" = "Exportation";
 "plan3.page.export.d" = "Ton journal et tes relevés de poids dans un tableau.";
 "plan3.page.backup" = "Sauvegarde";
 "plan3.page.backup.d" = "Crée ou restaure une sauvegarde chiffrée pour un nouvel iPhone.";
@@ -3677,7 +3677,7 @@
 "all1.goal.capped" = "Ton poids cible a été ajusté pour ne pas descendre sous un IMC de 18,5 et préserver ta santé.";
 
 /* Alle drei Ziele (3.12.2026) */
-"all1.weekly.fastLoss" = "You're currently losing faster than 1% of your weight per week. That's why Kalorama raises your daily target. Please talk to your doctor if this continues.";
+"all1.weekly.fastLoss" = "En ce moment, tu perds plus de 1 % de ton poids par semaine. Kalorama augmente donc ton objectif quotidien. Si ça continue, parles-en à ton médecin.";
 "all1.q.health.title" = "Est-ce que l’une de ces situations te concerne ?";
 "all1.q.health.sub" = "Grossesse ou allaitement, diabète sous traitement médicamenteux, maladie cardiaque ou rénale, opération au cours des dernières semaines.";
 "all1.q.health.none" = "Rien de tout ça";
@@ -3780,7 +3780,7 @@
 "light.eggs" = "Œufs durs (120 g)";
 "light.tuna" = "Thon et concombre";
 "light.chicken" = "Blanc de poulet en tranches et concombre";
-"light.edamame" = "Edamame (150 g)";
+"light.edamame" = "Edamames (150 g)";
 "light.soyyoghurt" = "Yaourt au soja et aux fruits rouges";
 
 /* Paket P1 Anfang (neue Texte nur zwischen diesen Zeilen) */
@@ -4267,7 +4267,7 @@
 "p8.help.protein.body" = "Les protéines servent à construire tes muscles. Si tu fais de la musculation pour développer ou préserver ta masse musculaire, tu en as besoin de plus que la moyenne. Une vaste synthèse d’études indique qu’environ 1,6 g par kg de poids corporel par jour est un apport utile, et que certaines personnes peuvent bénéficier d’un apport allant jusqu’à environ 2,2 g (Morton et coll., British Journal of Sports Medicine, 2018). Pour les adultes en général, la Société allemande de nutrition indique 0,8 g par kg. Selon ton expérience en musculation et ta réponse au questionnaire, l’app prévoit environ 1,4 à 2,2 g par kg. Dans Programme, tu peux choisir entre 1,2 et 2,5 g. Manger plus de protéines ne remplace ni l’entraînement ni un apport énergétique suffisant.";
 "p8.help.protein.where" = "Plan › Mon objectif › Objectifs quotidiens et Programme";
 "p8.help.macros.title" = "Glucides, lipides et préréglages";
-"p8.help.macros.body" = "After protein, the remaining calories are split between carbs and fat. For your weight, the total of calories matters most; how you split them is largely a matter of taste (review: Hall and Guo, Gastroenterology 2017). By default the app plans 28 % of calories as fat and the rest as carbs. In Program (Cooperative or Manual) you move the ratio yourself or pick a preset: Balanced, Lower carb, Lower fat or Very low carb (keto). The presets are only starting values for the split, not a diet recommendation and not a health promise. Fat always stays at least 0.6 g per kg of body weight. If you have a medical condition, discuss any way of eating with your doctor.";
+"p8.help.macros.body" = "Une fois les protéines comptées, les calories restantes se répartissent entre les glucides et les lipides. Pour ton poids, c’est surtout le total des calories qui compte. La répartition dépend surtout de tes préférences (synthèse : Hall et Guo, Gastroenterology, 2017). Par défaut, l’app consacre 28 % des calories aux lipides et le reste aux glucides. Dans le programme (mode Coopératif ou Manuel), tu peux ajuster la répartition toi-même ou choisir un préréglage : Équilibré, Moins de glucides, Moins de lipides ou Très peu de glucides (céto). Ces préréglages sont de simples points de départ : ils ne constituent ni des recommandations alimentaires ni des promesses de bienfaits pour la santé. L’apport en lipides reste d’au moins 0,6 g par kg de poids corporel. Si tu as un problème de santé, parle de tes choix alimentaires avec ton médecin.";
 "p8.help.macros.where" = "Plan › Mon objectif › Programme : Collaboratif ou Manuel";
 "p8.help.weightTrend.title" = "Pourquoi ton poids varie d’un jour à l’autre";
 "p8.help.weightTrend.body" = "La balance ne reflète pas seulement tes muscles et ta masse grasse. L’eau, le sel, les réserves de glucides, le contenu de l’intestin et, chez beaucoup de femmes, le cycle menstruel font varier le poids d’un jour à l’autre, parfois nettement. Une seule pesée ne dit donc pas grand-chose. L’app lisse les variations de plusieurs pesées pour dégager une tendance. Seule cette tendance compte dans le bilan hebdomadaire. Si ton poids monte ou descend un jour, pas besoin de changer quoi que ce soit.";
@@ -4291,7 +4291,7 @@
 "p8.help.appetite.body" = "Manger plus n’est pas toujours facile. Ce qui aide souvent : des repas plus petits et plus fréquents, des boissons qui apportent de l’énergie comme le lait ou les smoothies, des ingrédients riches en énergie comme les noix, l’huile ou le fromage, et des horaires réguliers. Si tu as indiqué dans le questionnaire que tu n’as vite plus faim, le menu de la semaine te propose des plats plus faciles à manger. Ne te force pas : une journée en dessous de l’objectif, ce n’est pas grave. Si le manque d’appétit persiste, parles-en à ton médecin.";
 "p8.help.appetite.where" = "Plan › Mon alimentation › Menu de la semaine";
 "p8.help.training.title" = "Jours d’entraînement et calories en plus";
-"p8.help.training.body" = "You can mark weekdays as training days and set an extra amount of kcal for them. The extra goes on top of the daily target and, in the guided program, into carbs. On rest days the normal target applies. If you say in the questionnaire that you mainly do endurance training, the app plans a little more carbs and a little less fat (25 instead of 28 % of calories as fat); the calories stay the same.";
+"p8.help.training.body" = "Tu peux choisir tes jours d’entraînement et leur attribuer un supplément en kcal. Ce supplément s’ajoute à ton objectif du jour. Dans le programme guidé, il est entièrement consacré aux glucides. Les jours de repos, ton objectif habituel s’applique. Si tu indiques dans le questionnaire que tu t’entraînes surtout en endurance, l’app prévoit un peu plus de glucides et un peu moins de lipides (25 % des calories au lieu de 28 %), sans changer le total des calories.";
 "p8.help.training.where" = "Plan › Mon objectif › Jours d’entraînement";
 "p8.help.programStyles.title" = "Guidé, Collaboratif ou Manuel";
 "p8.help.programStyles.body" = "Dans Programme, tu choisis qui fixe les objectifs. Guidé : l’app fixe les calories et les macronutriments, et le bilan hebdomadaire peut te proposer un nouvel objectif. Collaboratif : tu fixes l’apport en protéines et la répartition entre glucides et lipides, et l’app fixe les calories. Manuel : tu règles tout toi-même, avec des objectifs différents selon le jour de la semaine si tu veux. Le bilan hebdomadaire te montre seulement l’évolution de ton poids. Tu peux changer de mode à tout moment : les objectifs des jours passés restent inchangés.";
@@ -4397,7 +4397,7 @@
 "p8.q.protein.less.sub" = "Si tu as du mal à manger beaucoup de protéines";
 /* Paket P8 Ende */
 /* Paket P9 Anfang (neue Texte nur zwischen diesen Zeilen) */
-"p9.weekly.falling" = "For at least two weeks your weight has been going down faster than 0.5% of your weight per week, although losing weight is not your goal. That's why Kalorama raises your daily target. If you can't explain this, please talk to your doctor.";
+"p9.weekly.falling" = "Depuis au moins deux semaines, tu perds plus de 0,5 % de ton poids par semaine alors que tu ne cherches pas à maigrir. Kalorama augmente donc ton objectif quotidien. Si tu ne sais pas pourquoi tu perds du poids, parles-en à ton médecin.";
 "p9.weekly.raised.change" = "Cette règle de sécurité s’applique à tous les objectifs, même si ton objectif est verrouillé ou si la vérification est en pause. Tu peux consulter et modifier ton objectif quotidien à tout moment dans Plan.";
 "p9.weekly.protectedFalling" = "Ton poids baisse nettement en ce moment. Parles-en rapidement à ton médecin ou à ton équipe soignante.";
 "p9.notice.title" = "Règle de sécurité appliquée";
@@ -4419,9 +4419,9 @@
 "p9.notice.handHealth" = "L’objectif quotidien que tu as fixé était inférieur de plus de 10 % à ta dépense énergétique estimée. Cela correspond à un objectif de perte de poids. Or, tu n’as pas répondu à la courte question de santé, ou ta réponse ou ton âge ne permettent pas de choisir cet objectif. Ton objectif quotidien a donc été ramené à cette limite.";
 "p9.notice.handLeeway" = "L’objectif quotidien que tu as fixé était inférieur de plus de 10 % à ta dépense énergétique estimée. Cela correspond à un objectif de perte de poids, que Kalorama ne propose pas encore. Kalorama l’a donc relevé une fois à cette limite.";
 "p9.notice.defineOff" = "La phase de sèche est désactivée pour le moment. Ton plan repasse en phase de prise de muscle, avec ton objectif quotidien précédent.";
-"p9.program.leeway" = "Your daily target can be up to 10 percent below your estimated expenditure. Further below would be losing weight, which Kalorama does not offer yet.";
+"p9.program.leeway" = "Ton objectif quotidien peut être jusqu’à 10 % inférieur à ta dépense énergétique estimée. En dessous de cette limite, ce serait un objectif de perte de poids, que Kalorama ne propose pas encore.";
 "p9.program.protected" = "D’après les informations que tu as données au départ, ton objectif quotidien reste au moins égal à ta dépense énergétique estimée.";
-"p9.program.healthIntro" = "Your daily target can be up to 10 percent below your estimated expenditure. Further below would be losing weight, so first one short question.";
+"p9.program.healthIntro" = "Ton objectif quotidien peut être jusqu’à 10 % inférieur à ta dépense énergétique estimée. En dessous de cette limite, ce serait un objectif de perte de poids. Dans ce cas, on a d’abord une petite question à te poser.";
 "p9.program.released" = "Si ton objectif quotidien est inférieur de plus de 10 % à ta dépense énergétique estimée, les mêmes limites que pour la perte de poids s’appliquent.";
 /* Paket P9 Ende */
 /* Paket USDA Anfang (neue Texte nur zwischen diesen Zeilen) */
@@ -4433,7 +4433,7 @@
 "recomp.line" = "Recomposition corporelle : garde un poids stable en misant sur le renforcement musculaire et les protéines";
 "recomp.fact" = "Le but est de garder un poids stable. Pour voir comment ton corps évolue, fie-toi à tes mensurations et à tes photos plutôt qu’à la balance.";
 "recomp.phase" = "Recomposition · semaine %d";
-"recomp.status" = "Recomposition";
+"recomp.status" = "Recomposition corporelle";
 "recomp.status.locked" = "Recomposition · verrouillée";
 "recomp.badge" = "Recomposition : cap sur un poids stable";
 "recomp.now" = "En ce moment : recomposition corporelle. Ton objectif calorique correspond à ta dépense énergétique estimée, sans surplus, comme pour le maintien du poids.";
@@ -4826,9 +4826,9 @@
 "ns.day.score.how" = "Comment le score est calculé";
 "ns.day.score.ex.title" = "Le score du jour";
 "ns.day.score.ex.what" = "Un score de 1 à 10 qui t’indique à quel point tu te rapproches de tes objectifs du jour.";
-"ns.day.score.ex.parts" = "Counted: calories (40 %), protein (30 %), carbs and fat (15 % each).";
-"ns.day.score.ex.gain" = "When gaining, a value counts fully up to 115 % of its goal. A plus is part of the plan.";
-"ns.day.score.ex.budget" = "When maintaining, recomping, cutting or losing, a value counts fully up to 105 %.";
+"ns.day.score.ex.parts" = "Pris en compte : calories (40 %), protéines (30 %), glucides et lipides (15 % chacun).";
+"ns.day.score.ex.gain" = "En prise de poids, chaque valeur compte intégralement jusqu’à 115 % de son objectif. Un surplus fait partie du plan.";
+"ns.day.score.ex.budget" = "En maintien, en recomposition corporelle, en sèche ou en perte de poids, chaque valeur compte intégralement jusqu’à 105 % de son objectif.";
 "ns.day.score.ex.over" = "Au-delà, les points pour cet indicateur baissent progressivement, sans jamais passer sous la moitié.";
 "ns.day.score.ex.missing" = "Si un objectif manque, seuls les autres indicateurs comptent. Sans entrée, pas de score.";
 "ns.day.score.ex.morning" = "Le score monte au fil de la journée. C’est normal qu’il soit bas le matin.";
@@ -5512,7 +5512,7 @@
 "gp304.title" = "Ton programme";
 /* GP-0305: lower note, reminder, profile order */
 "gp305.lowNote" = "Cet apport est inférieur à ce que recommandent les sociétés savantes en l’absence de suivi médical.";
-"gp305.reminder" = "Your weight has changed by more than 3% since the last calculation. Recalculate your goal so that your daily need and target range fit.";
+"gp305.reminder" = "Ton poids a changé de plus de 3 % depuis le dernier calcul. Recalcule ton objectif pour ajuster tes besoins quotidiens et ta plage cible.";
 /* GP-0309: target range intro, day sheet */
 "gp309.intro.title" = "Nouveau : ta plage cible";
 "gp309.intro.text" = "Kalorama affiche désormais une plage cible autour de ton besoin quotidien plutôt qu’un seul chiffre. Ton objectif quotidien se situe dans cette plage, et tout apport qui y entre correspond à ton objectif. La journée en cours n’est prise en compte qu’une fois terminée. Tu peux consulter et ajuster ta plage cible dans ton profil, sous « Objectif et plage cible ».";
