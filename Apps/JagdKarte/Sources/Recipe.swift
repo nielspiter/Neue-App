@@ -6,23 +6,24 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "jagdkarte"
 
-    /// Rotwild-Rost als Akzent, Dämmerblau als zweite Farbe (Sichtungen, Wetter). Eigene Farbwelt, nicht die des Leitbilds.
-    static let rust = Color(uiColor: UIColor { traits in
+    /// Grundstil „Drückjagd-Signal“ (Empfehlung der Entwürfe v3, 14.12.2026, bis zur Wahl des Inhabers): Signalorange als Fläche,
+    /// Tintenblau als zweite Farbe, harte Kanten. Hell: Orange abgedunkelt, damit es auch als Schrift auf Grau lesbar bleibt.
+    static let signal = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0xE0 / 255, green: 0x7A / 255, blue: 0x55 / 255, alpha: 1)
-            : UIColor(red: 0x9A / 255, green: 0x3B / 255, blue: 0x1E / 255, alpha: 1)
+            ? UIColor(red: 0xFF / 255, green: 0x7A / 255, blue: 0x26 / 255, alpha: 1)
+            : UIColor(red: 0xC8 / 255, green: 0x4A / 255, blue: 0x00 / 255, alpha: 1)
     })
-    static let dusk = Color(uiColor: UIColor { traits in
+    static let ink = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0x7F / 255, green: 0xA7 / 255, blue: 0xC9 / 255, alpha: 1)
-            : UIColor(red: 0x3D / 255, green: 0x5A / 255, blue: 0x80 / 255, alpha: 1)
+            ? UIColor(red: 0x9D / 255, green: 0xAE / 255, blue: 0xF0 / 255, alpha: 1)
+            : UIColor(red: 0x1A / 255, green: 0x25 / 255, blue: 0x50 / 255, alpha: 1)
     })
     static let good = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0.44, green: 0.81, blue: 0.56, alpha: 1) : UIColor(red: 0.18, green: 0.49, blue: 0.29, alpha: 1) })
+        ? UIColor(red: 0.44, green: 0.85, blue: 0.62, alpha: 1) : UIColor(red: 0x00 / 255, green: 0x47 / 255, blue: 0x2E / 255, alpha: 1) })
     static let borderline = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0.94, green: 0.76, blue: 0.35, alpha: 1) : UIColor(red: 0.54, green: 0.35, blue: 0.0, alpha: 1) })
+        ? UIColor(red: 0.98, green: 0.78, blue: 0.33, alpha: 1) : UIColor(red: 0xA2 / 255, green: 0x68 / 255, blue: 0x00 / 255, alpha: 1) })
     static let bad = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0.94, green: 0.54, blue: 0.49, alpha: 1) : UIColor(red: 0.64, green: 0.15, blue: 0.11, alpha: 1) })
+        ? UIColor(red: 1.0, green: 0.45, blue: 0.47, alpha: 1) : UIColor(red: 0xAD / 255, green: 0x0A / 255, blue: 0x22 / 255, alpha: 1) })
 
     static func color(_ fit: WindFit) -> Color {
         switch fit {
@@ -38,11 +39,11 @@ enum AppRecipe {
     /// Strenge Gestaltung (`system = .premium`) wie alle neuen Apps (Handbuch Schritt 6).
     static let theme: Theme = {
         var theme = Theme(
-            accent: AppRecipe.rust,
-            accentSecondary: AppRecipe.dusk,
+            accent: AppRecipe.signal,
+            accentSecondary: AppRecipe.ink,
             onAccent: .white,
             fontDesign: .default,
-            cornerRadius: 12,
+            cornerRadius: 4,
             scanSymbol: "plus",
             surface: .outlined,
             buttonShape: .block,

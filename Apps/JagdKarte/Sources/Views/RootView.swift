@@ -117,7 +117,7 @@ struct EntryMenu: View {
                         HStack(spacing: PremiumMetrics.row) {
                             Image(systemName: kind.symbol)
                                 .font(.title3)
-                                .foregroundStyle(AppRecipe.rust)
+                                .foregroundStyle(AppRecipe.signal)
                                 .frame(width: 32)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(kind.title).textRole(.bodyStrong).foregroundStyle(.primary)

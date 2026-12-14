@@ -126,7 +126,7 @@ struct FacilityPin: View {
 
     var body: some View {
         let fit = facility.kind.isSeat ? facility.fit(wind) : .unknown
-        let color = facility.kind.isSeat ? AppRecipe.color(fit) : AppRecipe.dusk
+        let color = facility.kind.isSeat ? AppRecipe.color(fit) : AppRecipe.ink
         VStack(spacing: 2) {
             ZStack {
                 if facility.kind.isSeat, let wind {

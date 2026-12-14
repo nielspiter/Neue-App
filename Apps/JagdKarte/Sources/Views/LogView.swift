@@ -88,7 +88,7 @@ struct LogView: View {
                         HStack(spacing: 8) {
                             Text(item.species.title).textRole(.note).frame(width: 96, alignment: .leading).lineLimit(1)
                             GeometryReader { g in
-                                Capsule().fill(AppRecipe.rust).frame(width: max(8, g.size.width * CGFloat(item.count) / CGFloat(maxCount)))
+                                Capsule().fill(AppRecipe.signal).frame(width: max(8, g.size.width * CGFloat(item.count) / CGFloat(maxCount)))
                             }
                             .frame(height: 6)
                             Text("\(item.count)").textRole(.note).monospacedDigit()

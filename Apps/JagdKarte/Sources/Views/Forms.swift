@@ -350,7 +350,7 @@ struct SpeciesPicker: View {
                     HStack {
                         Text(s.title).foregroundStyle(.primary)
                         Spacer()
-                        if s == selection { Image(systemName: "checkmark").foregroundStyle(AppRecipe.rust) }
+                        if s == selection { Image(systemName: "checkmark").foregroundStyle(AppRecipe.signal) }
                     }
                 }
             }

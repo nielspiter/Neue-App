@@ -15,7 +15,7 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
 | Gratis | 1 Revier, 8 Einrichtungen, Strecke und Sichtungen unbegrenzt, „Welcher Sitz passt heute?“, Streckenliste als Text |
 | Premium | unbegrenzt Reviere und Einrichtungen, Strecke je Sitz, Streckenliste als Tabelle (CSV); später Wind-Vorhersage |
 | Aufbau (Vorschlag für `docs/VARIANTEN.md`) | dock · segments · tiles · mittig · planThenMain · timeline · calm · none · cards · outlined · block, gradient · grouped · default, bold (Abstand 8 von 15); strenge Gestaltung `system = .premium` |
-| Farben | Rotwild-Rost `#9A3B1E` (dunkel `#E07A55`), Dämmerblau `#3D5A80` (dunkel `#7FA7C9`) |
+| Farben | Grundstil „Drückjagd-Signal“ (Empfehlung Entwürfe v3, bis zur Wahl): Signalorange `#C84A00` (dunkel `#FF7A26`), Tintenblau `#1A2550` (dunkel `#9DAEF0`); Ampel `#00472E` · `#A26800` · `#AD0A22` |
 | Leitbild | Jagdgefährte (DACH), Abgleich onX Hunt, Gegner Waidly (`LEITBILD.md`); Entwürfe `entwuerfe/`, Seite https://claude.ai/artifact/EC5T4SgGJZWNZYGr4n7igT |
 
 ## Eigener Nutzen (Apple 4.3)

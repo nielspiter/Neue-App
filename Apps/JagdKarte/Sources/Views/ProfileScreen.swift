@@ -132,7 +132,7 @@ struct ProfileScreen: View {
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(.title2.weight(.bold)).foregroundStyle(AppRecipe.rust).monospacedDigit()
+            Text(value).font(.title2.weight(.bold)).foregroundStyle(AppRecipe.signal).monospacedDigit()
             Text(label).textRole(.note).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)

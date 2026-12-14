@@ -89,7 +89,7 @@ struct SitView: View {
                     Text("N").font(.caption2.weight(.bold)).offset(y: -20)
                     if let w = wind.direction {
                         Image(systemName: "location.north.fill")
-                            .foregroundStyle(AppRecipe.dusk)
+                            .foregroundStyle(AppRecipe.ink)
                             .rotationEffect(.degrees(w.scentDegrees))
                     }
                 }
@@ -111,7 +111,7 @@ struct SitView: View {
         HStack(spacing: PremiumMetrics.row) {
             Image(systemName: moon.waxing ? "moon.circle" : "moon.circle.fill")
                 .font(.system(size: 34))
-                .foregroundStyle(AppRecipe.dusk)
+                .foregroundStyle(AppRecipe.ink)
             VStack(alignment: .leading, spacing: 2) {
                 Text(T(moon.phaseKey)).textRole(.bodyStrong)
                 Text(T("sit.moonLit", Int((moon.illumination * 100).rounded()))).textRole(.note).foregroundStyle(.secondary)
@@ -179,7 +179,7 @@ struct SitView: View {
                     HStack(spacing: 8) {
                         Text(row.seat.name).textRole(.note).frame(width: 120, alignment: .leading).lineLimit(1)
                         GeometryReader { g in
-                            Capsule().fill(AppRecipe.rust).frame(width: max(8, g.size.width * CGFloat(row.count) / CGFloat(maxCount)))
+                            Capsule().fill(AppRecipe.signal).frame(width: max(8, g.size.width * CGFloat(row.count) / CGFloat(maxCount)))
                         }
                         .frame(height: 8)
                         Text("\(row.count)").textRole(.note).monospacedDigit()
@@ -217,7 +217,7 @@ struct SunArc: View {
             ctx.stroke(arc, with: .color(AppRecipe.borderline), lineWidth: 3)
             var twilight = Path()
             twilight.addRoundedRect(in: CGRect(x: 0, y: base - 3, width: size.width, height: 6), cornerSize: CGSize(width: 3, height: 3))
-            ctx.fill(twilight, with: .color(AppRecipe.dusk.opacity(0.35)))
+            ctx.fill(twilight, with: .color(AppRecipe.ink.opacity(0.35)))
             let t = min(max(now.timeIntervalSince1970, start), end)
             let tx = CGFloat((t - start) / (end - start)) * size.width
             let p = (tx - x0) / max(x1 - x0, 1)

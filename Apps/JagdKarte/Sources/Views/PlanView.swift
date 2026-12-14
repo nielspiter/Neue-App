@@ -24,7 +24,7 @@ struct PlanView: View {
                             .font(.headline)
                             .foregroundStyle(.white)
                             .frame(width: 32, height: 32)
-                            .background(AppRecipe.rust, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .background(AppRecipe.signal, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
                             Label(T(item.element.1), systemImage: item.element.0).textRole(.bodyStrong)
                             Text(T(item.element.2)).textRole(.note).foregroundStyle(.secondary)

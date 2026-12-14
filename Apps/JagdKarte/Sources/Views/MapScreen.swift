@@ -62,18 +62,18 @@ struct MapScreen: View {
                     ForEach(reviere) { r in
                         if r.boundary.count >= 3 {
                             MapPolygon(coordinates: r.boundary.map(\.clCoordinate))
-                                .foregroundStyle(AppRecipe.rust.opacity(0.08))
-                                .stroke(AppRecipe.rust, style: StrokeStyle(lineWidth: 3, dash: [9, 6]))
+                                .foregroundStyle(AppRecipe.signal.opacity(0.08))
+                                .stroke(AppRecipe.signal, style: StrokeStyle(lineWidth: 3, dash: [9, 6]))
                         }
                     }
                     if drawing, draft.count >= 2 {
                         MapPolyline(coordinates: (draft + [draft[0]]).map(\.clCoordinate))
-                            .stroke(AppRecipe.dusk, lineWidth: 3)
+                            .stroke(AppRecipe.ink, lineWidth: 3)
                     }
                     if drawing {
                         ForEach(Array(draft.enumerated()), id: \.offset) { item in
                             Annotation("", coordinate: item.element.clCoordinate) {
-                                Circle().fill(AppRecipe.dusk).frame(width: 14, height: 14)
+                                Circle().fill(AppRecipe.ink).frame(width: 14, height: 14)
                                     .overlay(Circle().stroke(.white, lineWidth: 2))
                             }
                         }
@@ -88,7 +88,7 @@ struct MapScreen: View {
                     if showHarvests {
                         ForEach(harvests) { h in
                             Annotation(h.displayName, coordinate: h.coord.clCoordinate) {
-                                EntryDot(color: AppRecipe.rust, symbol: "xmark")
+                                EntryDot(color: AppRecipe.signal, symbol: "xmark")
                             }
                             .annotationTitles(.hidden)
                         }
@@ -96,7 +96,7 @@ struct MapScreen: View {
                     if showSightings {
                         ForEach(sightings) { s in
                             Annotation(s.species.title, coordinate: s.coord.clCoordinate) {
-                                EntryDot(color: AppRecipe.dusk, symbol: "eye")
+                                EntryDot(color: AppRecipe.ink, symbol: "eye")
                             }
                             .annotationTitles(.hidden)
                         }
@@ -240,7 +240,7 @@ struct MapScreen: View {
         let lastSighting = sightings.first { $0.facilityID == f.id }
         return VStack(alignment: .leading, spacing: PremiumMetrics.row) {
             HStack(alignment: .top) {
-                Image(systemName: f.kind.symbol).font(.title2).foregroundStyle(AppRecipe.rust).frame(width: 36)
+                Image(systemName: f.kind.symbol).font(.title2).foregroundStyle(AppRecipe.signal).frame(width: 36)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(f.name).textRole(.bodyStrong)
                     Text(f.kind.title + (f.lastCheck.map { " · " + T("seat.checked", $0.shortDay) } ?? ""))
