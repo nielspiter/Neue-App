@@ -72,6 +72,11 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   49326955105 wurde vorher abgebrochen). Gemeldet in `koordination/meldungen/an-steuerung.md`. Aufträge bleiben offen in anfrage.txt (Entwurf + neu
   `frage-design-jagdkarte-name-1`, Commit mit [skip ci], läuft beim nächsten Lauf mit). Auftrag 19:50 (internationaler Name): SOLL 6b, `marke/NAME.md`
   („Jagd-Karte“ fällt durch; Claude-Empfehlung **Revira**, 2. Ventora; 8 Vorschläge mit App-Store-Suche). Projektdatei: Aufgaben 41 (Name), 42 (Markenidee/Symbol).
+- 14.12. ~18:00 Wien (Konto 2, Teil 2): Astra wieder da (Auftrag 20:20); Lauf 49337277988 läuft, unsere offenen Zeilen (Entwurf, Name) laufen mit – Ergebnisse
+  `docs/qualitaet/gegenlesen/frage-design-jagdkarte-entwurf-1.md` und `…-name-1.md` (cznay1) beim nächsten Wecken abholen. **Aufgabe 36 gebaut (nicht kompiliert):**
+  `Resources/Fonts/` (Anton-Regular, Public Sans 400/600/800 als feste Schnitte aus der variablen Schrift, OFL-Texte, `LIZENZEN.md`), `UIAppFonts` in project.yml,
+  `Sources/Fonts.swift` (`JKFont`, `.jkRole(...)` ersetzt in der App alle `.textRole(...)`; Kern-Bildschirme bleiben Systemschrift), Grundschrift `.font(JKFont.body)` an der Wurzel.
+  Letzter grüner CI-Lauf: 49290279717 (12:50 UTC); 49315861589 wurde abgebrochen (kein Fehler). Nächster Prüflauf mit Aufgabe 40 gebündelt.
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –

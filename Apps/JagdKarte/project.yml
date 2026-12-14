@@ -35,6 +35,7 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
+        UIAppFonts: [Anton-Regular.ttf, PublicSans-Regular.ttf, PublicSans-SemiBold.ttf, PublicSans-ExtraBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocationWhenInUseUsageDescription: "Jagd-Karte zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert."
         NSPhotoLibraryUsageDescription: "Für Fotos zu einem Abschuss (nur auf deinem iPhone)."

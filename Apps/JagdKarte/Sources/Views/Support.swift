@@ -91,7 +91,7 @@ struct SelectChip: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .textRole(.bodyStrong)
+                .jkRole(.bodyStrong)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 44)
                 .foregroundStyle(selected ? theme.onAccent : Color.primary)
@@ -109,7 +109,7 @@ struct FitPill: View {
 
     var body: some View {
         Text(fit.title)
-            .textRole(.note)
+            .jkRole(.note)
             .fontWeight(.semibold)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)

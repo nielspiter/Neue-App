@@ -187,7 +187,7 @@ struct MapScreen: View {
                 } label: {
                     HStack {
                         Image(systemName: "mappin.and.ellipse")
-                        Text(currentRevier?.name ?? T("map.noRevier")).textRole(.bodyStrong).lineLimit(1)
+                        Text(currentRevier?.name ?? T("map.noRevier")).jkRole(.bodyStrong).lineLimit(1)
                         Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
                     }
                     .foregroundStyle(.primary)
@@ -198,7 +198,7 @@ struct MapScreen: View {
                 Spacer()
                 Button { showWind = true } label: {
                     Label(wind.direction.map { "\($0.title) \(wind.strength)" } ?? T("wind.choose"), systemImage: "wind")
-                        .textRole(.note).fontWeight(.semibold)
+                        .jkRole(.note).fontWeight(.semibold)
                         .foregroundStyle(.primary)
                         .padding(.horizontal, 12)
                         .frame(minHeight: 44)
@@ -227,7 +227,7 @@ struct MapScreen: View {
                 .buttonStyle(.primary)
             } else if wind.direction != nil, facilities.contains(where: { $0.kind.isSeat && !$0.goodWinds.isEmpty }) {
                 Text(T("map.seatsGood", seatsGood))
-                    .textRole(.note).fontWeight(.semibold)
+                    .jkRole(.note).fontWeight(.semibold)
                     .foregroundStyle(AppRecipe.good)
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(.regularMaterial, in: Capsule())
@@ -246,9 +246,9 @@ struct MapScreen: View {
             HStack(alignment: .top) {
                 Image(systemName: f.kind.symbol).font(.title2).foregroundStyle(AppRecipe.signal).frame(width: 36)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(f.name).textRole(.bodyStrong)
+                    Text(f.name).jkRole(.bodyStrong)
                     Text(f.kind.title + (f.lastCheck.map { " · " + T("seat.checked", $0.shortDay) } ?? ""))
-                        .textRole(.note).foregroundStyle(.secondary)
+                        .jkRole(.note).foregroundStyle(.secondary)
                 }
                 Spacer()
                 if f.kind.isSeat { FitPill(fit: fit) }
@@ -257,11 +257,11 @@ struct MapScreen: View {
                     .accessibilityLabel(T("common.close"))
             }
             if f.kind.isSeat {
-                Text(seatWindText(f)).textRole(.note)
+                Text(seatWindText(f)).jkRole(.note)
             }
             HStack(spacing: PremiumMetrics.tight) {
                 if f.kind.isSeat {
-                    Toggle(isOn: $showRings) { Text(T("seat.rings")).textRole(.note) }
+                    Toggle(isOn: $showRings) { Text(T("seat.rings")).jkRole(.note) }
                         .toggleStyle(.button)
                 }
                 Spacer()
@@ -275,7 +275,7 @@ struct MapScreen: View {
                     .accessibilityLabel(T("facility.edit"))
             }
             if lastHarvest != nil || lastSighting != nil {
-                Text(lastText(lastHarvest, lastSighting)).textRole(.note).foregroundStyle(.secondary)
+                Text(lastText(lastHarvest, lastSighting)).jkRole(.note).foregroundStyle(.secondary)
             }
         }
         .padding(PremiumMetrics.outer)
@@ -302,8 +302,8 @@ struct MapScreen: View {
 
     private var drawBar: some View {
         VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
-            Text(T("draw.title")).textRole(.bodyStrong)
-            Text(T("draw.hint", draft.count)).textRole(.note).foregroundStyle(.secondary)
+            Text(T("draw.title")).jkRole(.bodyStrong)
+            Text(T("draw.hint", draft.count)).jkRole(.note).foregroundStyle(.secondary)
             HStack {
                 Button(T("common.cancel")) { drawing = false; draft = [] }
                     .buttonStyle(.bordered)
@@ -323,8 +323,8 @@ struct MapScreen: View {
 
     private func moveBar(_ f: Facility) -> some View {
         VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
-            Text(T("move.title")).textRole(.bodyStrong)
-            Text(T("move.hint", f.name)).textRole(.note).foregroundStyle(.secondary)
+            Text(T("move.title")).jkRole(.bodyStrong)
+            Text(T("move.hint", f.name)).jkRole(.note).foregroundStyle(.secondary)
             Button(T("common.cancel")) { moving = nil; selectedID = f.id }
                 .buttonStyle(.bordered)
         }

@@ -120,8 +120,8 @@ struct EntryMenu: View {
                                 .foregroundStyle(AppRecipe.signal)
                                 .frame(width: 32)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(kind.title).textRole(.bodyStrong).foregroundStyle(.primary)
-                                Text(kind.detail).textRole(.note).foregroundStyle(.secondary)
+                                Text(kind.title).jkRole(.bodyStrong).foregroundStyle(.primary)
+                                Text(kind.detail).jkRole(.note).foregroundStyle(.secondary)
                             }
                         }
                         .frame(minHeight: 52)

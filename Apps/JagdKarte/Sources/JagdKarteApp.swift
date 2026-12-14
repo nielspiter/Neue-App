@@ -22,6 +22,7 @@ struct JagdKarteApp: App {
             .environment(wind)
             .environment(location)
             .environment(\.theme, AppRecipe.theme)
+            .font(JKFont.body)
             .environment(\.locale, LanguageChoice.locale)
             .id(language)
         }

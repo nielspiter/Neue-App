@@ -14,9 +14,9 @@ struct PlanView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-            Text(T("plan.title")).textRole(.title)
+            Text(T("plan.title")).jkRole(.title)
                 .padding(.top, PremiumMetrics.section)
-            Text(T("plan.sub")).textRole(.body).foregroundStyle(.secondary)
+            Text(T("plan.sub")).jkRole(.body).foregroundStyle(.secondary)
             VStack(spacing: PremiumMetrics.row) {
                 ForEach(Array(steps.enumerated()), id: \.offset) { item in
                     HStack(alignment: .top, spacing: PremiumMetrics.row) {
@@ -26,8 +26,8 @@ struct PlanView: View {
                             .frame(width: 32, height: 32)
                             .background(AppRecipe.signal, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
-                            Label(T(item.element.1), systemImage: item.element.0).textRole(.bodyStrong)
-                            Text(T(item.element.2)).textRole(.note).foregroundStyle(.secondary)
+                            Label(T(item.element.1), systemImage: item.element.0).jkRole(.bodyStrong)
+                            Text(T(item.element.2)).jkRole(.note).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 0)
                     }
@@ -36,7 +36,7 @@ struct PlanView: View {
                 }
             }
             Spacer()
-            Text(T("plan.privacy")).textRole(.note).foregroundStyle(.secondary)
+            Text(T("plan.privacy")).jkRole(.note).foregroundStyle(.secondary)
             Button(action: onContinue) { Text(T("plan.go")).frame(maxWidth: .infinity) }
                 .buttonStyle(.primary)
         }

@@ -32,7 +32,7 @@ struct SitView: View {
                     }
                     seatSection
                     perSeatSection
-                    Text(T("sit.footer")).textRole(.note).foregroundStyle(.secondary)
+                    Text(T("sit.footer")).jkRole(.note).foregroundStyle(.secondary)
                 }
                 .padding(PremiumMetrics.outer)
             }
@@ -51,11 +51,11 @@ struct SitView: View {
 
     private var lightCard: some View {
         VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-            Text(T("sit.light")).textRole(.note).foregroundStyle(.secondary)
+            Text(T("sit.light")).jkRole(.note).foregroundStyle(.secondary)
             if let dawn = day.civilDawn, let dusk = day.civilDusk {
-                Text("\(dawn.clock) – \(dusk.clock)").textRole(.figure)
+                Text("\(dawn.clock) – \(dusk.clock)").jkRole(.figure)
             } else {
-                Text(T("sit.noLight")).textRole(.bodyStrong)
+                Text(T("sit.noLight")).jkRole(.bodyStrong)
             }
             SunArc(day: day, now: date)
                 .frame(height: 84)
@@ -74,8 +74,8 @@ struct SitView: View {
 
     private func labelled(_ title: String, _ value: String?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value ?? "–").textRole(.bodyStrong).monospacedDigit()
-            Text(title).textRole(.note).foregroundStyle(.secondary)
+            Text(value ?? "–").jkRole(.bodyStrong).monospacedDigit()
+            Text(title).jkRole(.note).foregroundStyle(.secondary)
         }
     }
 
@@ -95,8 +95,8 @@ struct SitView: View {
                 }
                 .frame(width: 52, height: 52)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(wind.direction.map { T("sit.wind", $0.title) } ?? T("wind.choose")).textRole(.bodyStrong)
-                    Text(wind.direction == nil ? T("sit.wind.manual") : T("wind.bft", wind.strength)).textRole(.note).foregroundStyle(.secondary)
+                    Text(wind.direction.map { T("sit.wind", $0.title) } ?? T("wind.choose")).jkRole(.bodyStrong)
+                    Text(wind.direction == nil ? T("sit.wind.manual") : T("wind.bft", wind.strength)).jkRole(.note).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
             }
@@ -113,8 +113,8 @@ struct SitView: View {
                 .font(.system(size: 34))
                 .foregroundStyle(AppRecipe.ink)
             VStack(alignment: .leading, spacing: 2) {
-                Text(T(moon.phaseKey)).textRole(.bodyStrong)
-                Text(T("sit.moonLit", Int((moon.illumination * 100).rounded()))).textRole(.note).foregroundStyle(.secondary)
+                Text(T(moon.phaseKey)).jkRole(.bodyStrong)
+                Text(T("sit.moonLit", Int((moon.illumination * 100).rounded()))).jkRole(.note).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
         }
@@ -127,7 +127,7 @@ struct SitView: View {
 
     private var seatSection: some View {
         VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
-            Text(T("sit.which")).font(.title3.weight(.bold))
+            Text(T("sit.which")).font(JKFont.heading(22))
             if seats.isEmpty {
                 StateNotice(.empty, title: T("sit.noSeats.title"), message: T("sit.noSeats.message"), symbol: "chair.lounge")
             } else {
@@ -137,8 +137,8 @@ struct SitView: View {
                         HStack(spacing: PremiumMetrics.row) {
                             Circle().fill(AppRecipe.color(f.fit(wind.direction))).frame(width: 12, height: 12)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(f.name).textRole(.bodyStrong)
-                                Text(reason(f)).textRole(.note).foregroundStyle(.secondary)
+                                Text(f.name).jkRole(.bodyStrong)
+                                Text(reason(f)).jkRole(.note).foregroundStyle(.secondary)
                             }
                             Spacer()
                             FitPill(fit: f.fit(wind.direction))
@@ -170,19 +170,19 @@ struct SitView: View {
         let rows = seats.map { SeatCount(seat: $0, count: counts[$0.id] ?? 0) }.filter { $0.count > 0 }.sorted { $0.count > $1.count }
         let maxCount = rows.first?.count ?? 1
         return VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
-            Text(T("sit.perSeat")).font(.title3.weight(.bold))
+            Text(T("sit.perSeat")).font(JKFont.heading(22))
             if core.purchases.hasAccess {
                 if rows.isEmpty {
-                    Text(T("sit.perSeat.empty")).textRole(.note).foregroundStyle(.secondary)
+                    Text(T("sit.perSeat.empty")).jkRole(.note).foregroundStyle(.secondary)
                 }
                 ForEach(rows) { row in
                     HStack(spacing: 8) {
-                        Text(row.seat.name).textRole(.note).frame(width: 120, alignment: .leading).lineLimit(1)
+                        Text(row.seat.name).jkRole(.note).frame(width: 120, alignment: .leading).lineLimit(1)
                         GeometryReader { g in
                             Capsule().fill(AppRecipe.signal).frame(width: max(8, g.size.width * CGFloat(row.count) / CGFloat(maxCount)))
                         }
                         .frame(height: 8)
-                        Text("\(row.count)").textRole(.note).monospacedDigit()
+                        Text("\(row.count)").jkRole(.note).monospacedDigit()
                     }
                 }
             } else {

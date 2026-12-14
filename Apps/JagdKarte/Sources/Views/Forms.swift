@@ -58,7 +58,7 @@ struct HarvestForm: View {
                         ForEach(AgeClass.allCases) { Text($0.title(for: species)).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    Text(GameName.name(species, sex, age)).textRole(.bodyStrong)
+                    Text(GameName.name(species, sex, age)).jkRole(.bodyStrong)
                 }
                 Section {
                     Stepper(value: $weight, in: 0...250, step: 0.5) {

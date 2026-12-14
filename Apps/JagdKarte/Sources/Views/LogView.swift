@@ -81,17 +81,17 @@ struct LogView: View {
             HStack(alignment: .center, spacing: PremiumMetrics.section) {
                 VStack(alignment: .leading) {
                     FigureText("\(yearHarvests.count)")
-                    Text(T("log.pieces")).textRole(.note).foregroundStyle(.secondary)
+                    Text(T("log.pieces")).jkRole(.note).foregroundStyle(.secondary)
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(Array(perSpecies.prefix(4))) { item in
                         HStack(spacing: 8) {
-                            Text(item.species.title).textRole(.note).frame(width: 96, alignment: .leading).lineLimit(1)
+                            Text(item.species.title).jkRole(.note).frame(width: 96, alignment: .leading).lineLimit(1)
                             GeometryReader { g in
                                 Capsule().fill(AppRecipe.signal).frame(width: max(8, g.size.width * CGFloat(item.count) / CGFloat(maxCount)))
                             }
                             .frame(height: 6)
-                            Text("\(item.count)").textRole(.note).monospacedDigit()
+                            Text("\(item.count)").jkRole(.note).monospacedDigit()
                         }
                     }
                 }
@@ -145,17 +145,17 @@ struct LogView: View {
     private func row(date: Date, title: String, detail: String, tag: String?) -> some View {
         HStack(spacing: PremiumMetrics.row) {
             VStack(spacing: 0) {
-                Text(date.formatted(.dateTime.day(.twoDigits).locale(LanguageChoice.locale))).font(.title3.weight(.bold)).monospacedDigit()
-                Text(date.formatted(.dateTime.month(.abbreviated).locale(LanguageChoice.locale))).textRole(.note).foregroundStyle(.secondary)
+                Text(date.formatted(.dateTime.day(.twoDigits).locale(LanguageChoice.locale))).font(JKFont.heading(22)).monospacedDigit()
+                Text(date.formatted(.dateTime.month(.abbreviated).locale(LanguageChoice.locale))).jkRole(.note).foregroundStyle(.secondary)
             }
             .frame(width: 44)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).textRole(.bodyStrong)
-                if !detail.isEmpty { Text(detail).textRole(.note).foregroundStyle(.secondary) }
+                Text(title).jkRole(.bodyStrong)
+                if !detail.isEmpty { Text(detail).jkRole(.note).foregroundStyle(.secondary) }
             }
             Spacer()
             if let tag {
-                Text(tag).textRole(.note).foregroundStyle(.secondary)
+                Text(tag).jkRole(.note).foregroundStyle(.secondary)
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
             }
