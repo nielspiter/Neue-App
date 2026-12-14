@@ -18,10 +18,10 @@
  },
  "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
  "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
- "stand": "Konto 2: App im Stil „Grundriss“ umgebaut; Astra bestätigt den Stil und 5 von 7 Bildschirmen, Runde 2 läuft; neuer internationaler Name in Abstimmung (Favorit Tracea).",
+ "stand": "Konto 2: Design mit Astra einig (Grundriss); Start und Fahrplan werden eingebaut; neuer Name voraussichtlich „Etapio“.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht, noch nichts gebaut.",
- "naechstes": "Astra-Antworten (Design, Entwürfe, Name) einarbeiten; dann Logo.",
+ "naechstes": "Astra-Bestätigung Name, dann Logo; Prüflauf sobald in der CI-Liste.",
  "niels_muss": "Bei Gelegenheit: Ja oder Nein zu laufenden Kosten für Umgestaltungs-Bilder (Frage auf dieser Seite).",
  "meilensteine": [
   {
@@ -616,9 +616,9 @@
    "nr": 32,
    "phase": "Entwürfe",
    "titel": "Design-Abstimmung mit Astra (bis zu 3 Runden)",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Runde 1: Astra wählt ebenfalls Grundriss, einig auf 5 von 7 Bildschirmen; Runde 2 mit Zusammenführungen (Start, Fahrplan) eingereicht",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "2 Runden: einig; Platz 1 = Grundriss, Start und Fahrplan zusammengeführt",
    "link": "docs/qualitaet/gegenlesen/eingabe/design-wohnidee-auftrag.md",
    "stunden": 1.0
   },
@@ -649,7 +649,7 @@
    "titel": "Internationaler Name mit Astra (19:40/19:50)",
    "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "8 Claude-Namen geprüft, Favorit Tracea; Astra eingereiht",
+   "ergebnis": "Annahme „Etapio“ (Astra Platz 2, keine Markentreffer); Astra-Bestätigung läuft",
    "link": "Apps/Wohnidee/marke/namen.md",
    "stunden": 1.5
   },
