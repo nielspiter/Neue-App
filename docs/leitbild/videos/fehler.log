@@ -6606,3 +6606,35 @@
   }
 }
 
+2026-12-14T18:38:09Z Lichtung 18 https://www.youtube.com/watch?v=5TjCx0dgpaQ HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:38:09Z Astrologie 18 https://www.youtube.com/watch?v=JC3Wo_oe1CM HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:38:23Z Verabredet 18 https://www.youtube.com/watch?v=SHUyjFDMjeo HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:38:23Z Baukasten 18 https://www.youtube.com/watch?v=cJk_xE3oCeo HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
