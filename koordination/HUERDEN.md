@@ -30,3 +30,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | partnersuche | Server, Moderation, laufende Kosten | Geld/Vertrag | Anbieter wählen, Kosten freigeben | Inhaber | offen |
 | partnersuche | Jugendschutz/Altersprüfung, DSA-Meldewege, Impressum, AGB | Recht | prüfen lassen | Inhaber | offen |
 | partnersuche | Fotos an KI-Anbieter (Echtheits-Prüfung) | Daten verlassen das Handy | Datenblatt, Zustimmung in der App (Kern) | Chat | offen |
+| instrument | Urheberrecht Notenblätter: Foto wird zur Auswertung übertragen (nicht gespeichert, nicht geteilt) | Recht | Hinweis in App/Datenblatt; Prüfung, dass nur Merkmale (Tonart, Takt, Tempo) zurückkommen, keine Notenwiedergabe | Inhaber | offen |
+| instrument | Mikrofon (Stimmgerät, Aufnahme) und Kamera: Zweckangaben, Daten auf dem Gerät | Apple/Daten | Zweck-Texte in 8 Sprachen, Datenblatt | Chat | offen |
+| instrument | Preis und Abo-Stufen (Annahme 4,99 €/Monat, 29,99 €/Jahr) | Geld | Preis bestätigen | Inhaber | offen |
+| instrument | Apple 4.3: Kategorie Musik-Lernen voll | Apple | Nische „eigene Noten üben, jedes Instrument“ im Prüfhinweis begründen | Chat | offen |

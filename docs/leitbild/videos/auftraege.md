@@ -312,3 +312,16 @@ Chat „1 App-Programmierung › Partnersuche“ (Konto 2, Zweig `claude/partner
 suchen (Tinder 2025/2026, dazu 1 Hinge-Rundgang). Je Video beschreiben: Menüleiste (Reiter, Reihenfolge), Startseite (Kartenstapel, Knöpfe),
 Profil anlegen Schritt für Schritt mit Zahl der Tipps, Match-Moment, Chat, Foto-Verifizierung, Sicherheits-Werkzeuge (Melden, Treffen teilen),
 Bezahlseite (wann, Stufen, Preise), Anmeldung (Apple-ID?). Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Verabredet/`.
+## 2026-12-14 | Instrument lernen (Ordner Notenpult) | Leitbild Simply Piano (Simply Ltd.)
+
+Chat „1 App-Programmierung › Instrument lernen“ (Konto 2, Zweig `claude/instrument-leitbild`). Links aus echter Websuche (14.12.2026, youtube.com).
+Bitte je Video beschreiben: Menüleiste (Zahl, Namen, Reihenfolge), Startseite (was steht oben, Kurs-Karten/Lernpfad), Fragebogen beim Einstieg
+(Fragen, Zahl der Schritte), Bezahlseite (Preise, Probezeit, Knöpfe), Ablauf „Lektion starten → spielen → Sterne/Ergebnis“ mit Zahl der Tipps,
+Lieder-Bibliothek (Filter, Schwierigkeit), Notenblatt-Ansicht, tägliches Training/Serien, Profil/Einstellungen, Familienkonten.
+
+| Nr | Titel | Link | Schwerpunkt |
+|---|---|---|---|
+| 1 | Simply Piano Review (2025) | https://www.youtube.com/watch?v=txCZW96fF7o | Gesamtüberblick, Lektionen, Lieder |
+| 2 | WALKTHROUGH/TEST: SIMPLY PIANO App | https://www.youtube.com/watch?v=rerfu_6HiZQ | Einrichtung, Familienkonten, Menü |
+| 3 | Simply Piano HONEST Review: A Piano Teacher's Opinion | https://www.youtube.com/watch?v=f6yHKLVLjx0 | Lernpfad, Grenzen, Rückmeldung |
+| 4 | Is Simply Piano the Best Piano App for Beginners? | https://www.youtube.com/watch?v=hkDKKza0Jug | Einstieg, Bezahlseite |
