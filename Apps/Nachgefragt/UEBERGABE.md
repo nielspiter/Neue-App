@@ -1,26 +1,36 @@
-# Übergabe KI-Chat / Nachgefragt (Konto 2)
+# Übergabe KI-Chat / Nachgefragt (vorläufig „Klarilo“) – Konto 2
 
-Zweig: `claude/kichat-leitbild` (von hebc7k). Regeln: koordination/start/kichat.md, auftraege.md, SOLL.md Nachträge 14.12.
+Zweig: `claude/kichat-leitbild` (von hebc7k). Regeln: koordination/start/kichat.md, koordination/auftraege.md (jede Runde), koordination/SOLL.md (alle Nachträge 14.12., zuletzt 19:40, 19:50, 20:20, 23:40).
+Projektseite: koordination/projektseite/projekte/kichat.json · Entscheidungen: koordination/entscheidungen/kichat.md · Hürden: koordination/HUERDEN.md (Zeilen kichat).
+Wecker „Wecker › KI-Chat (stündlich)“: trig_01JWT7gEjyxLCBGfCQ9FD3Bv (zeigt nach der Übergabe auf „KI-Chat (Teil 2)“).
 
-## Stand 14.12.2026 ~21:30 Wien
-Erledigt: Leitbild, Soll, Proxy-Rezept askhelper (+5 Tests), Entwürfe v1 (5 Stile, je Bildschirm 5 Varianten, Platz 1 überall V2 „Rätselheft“,
-zwei Bewerter einig, Gegenproben bestanden: entwuerfe/v1/bewertung.md), App-Gerüst (Sources, 8 Sprachen, 19 Tests, check_strings grün), erster Prüflauf angestoßen.
-Offen: (1) CI-Ergebnis prüfen und Fehler beheben; (2) Astra-Runde (anfrage.txt Zeile frage-design-nachgefragt-entwurf-1) + Abstimmung bis 3 Runden;
-(3) Platz-1-Aussehen (Rätselheft: Inclusive Sans/Arvo, #1F44D6/#FFD23F, 0 px Ecken, 3-px-Linien) in Sources/Style.swift und Views übertragen;
-(4) Kern-Wünsche in APP.md (Tages-Gratiszähler, öffentliche Zustimmungs-Seite, Menü mit Wörtern bei großer Schrift); (5) TestFlight.
-Hinweis: scripts/aktive_apps.txt enthält Nachgefragt (angehängt, andere Einträge bleiben, damit beim Einmischen nichts abgeschaltet wird).
+## Stand 14.12.2026 ~22:00 Wien (Teil 1 endet)
+Erledigt:
+- LEITBILD.md (ChatGPT, Zahlen + Quellen), SOLL.md (Nische Ältere 60+, Betrugs-Check, Zettel-Antworten, ohne Konto; Abschnitt 14 „Marke und Gestaltung“).
+- Proxy-Rezept proxy/src/recipes/askhelper.ts + proxy/test/askhelper.test.ts (5 Tests grün).
+- Entwürfe v1 (entwuerfe/v1/: stile.json, bildschirme.json, bauen.py, render.py, auswahl.html, bewertung.md, bilder/): Platz 1 überall V2, Grundstil „Rätselheft“
+  (Inclusive Sans/Arvo, #1F44D6/#FFD23F, 0-px-Ecken, 3-px-Linien); Claude + blinder Zweitprüfer einig, Graustufen- und KI-Look-Gegenprobe bestanden. Stilregister eingetragen.
+- Marke (marke/): 13 Namen per Websuche geprüft (App Store/Markenämter von hier gesperrt), vorläufig „Klarilo“, Markenidee, Symbol D „Stempel“. Code/Bundle heißen noch Nachgefragt.
+- App: Sources (Style.swift zentral, Parts.swift, Asker, Speech on-device, Storage, L10n mit Sprachwahl), 8 Sprachen (texte/texte.py → 182 Schlüssel), Schriften in Resources/Fonts (OFL), 19+ Tests.
+  Prüflauf 49335268189 (Gerüst) GRÜN. Prüflauf 49345791463 (mit Rätselheft, Commit bb0d8c9f) „App bauen“ nach 80 min ohne Schritt abgebrochen (vermutlich kein Mac-Runner frei) → um ~21:57 Wien „rerun-failed-jobs“ angestoßen: Ergebnis prüfen.
+- Astra-Zeilen in docs/qualitaet/gegenlesen/anfrage.txt (cznay1): frage-design-nachgefragt-entwurf-1, frage-marke-nachgefragt-1 – Ergebnisse unter docs/qualitaet/gegenlesen/<name>.md abholen, Runde 2/3 (blinde gemeinsame Bewertung) anstoßen.
 
-## Nachtrag 14.12.2026 ~19:00 Wien
-Prüflauf 49335268189 grün (Gerüst). Rätselheft-Aussehen eingebaut (44a38ce6: Style.swift, Parts.swift, eigene Schriften Inclusive Sans + Arvo, Polnisch-Titel in Systemschrift,
-Menü „Fragen · Prüfen · Meine Zettel“). Zweiter Prüflauf mit diesem Commit. Vorläufiger Name „Klarilo“ (marke/), Umbenennung erst nach Astra.
-Astra-Zeilen in anfrage.txt: frage-design-nachgefragt-entwurf-1, frage-marke-nachgefragt-1 (warten in der Schlange).
+Nächste Schritte (Reihenfolge):
+1. Prüflauf-Ergebnis (Rerun 49345791463) prüfen; bei Kompilierfehlern beheben (Risiken: @Observable @MainActor-Klassen, Group bei >10 Views, Schrift-Test, dynamicTypeSize im Menü).
+2. auftraege.md ab 19:50/23:40 umsetzen: Videos (docs/leitbild/videos/Nachgefragt/, Auftrag in docs/leitbild/videos/auftraege.md, Ziel 45+15+15), Bildschirm-Katalog lesen, Nachbesserung Entwürfe/Name/Logo mit Astra bis 3 Runden.
+3. Astra-Ergebnisse (Design, Name/Logo) einarbeiten → endgültiger Name → App umbenennen (Anzeigename, Bundle-ID, Texte), Logo als App-Symbol.
+4. Kern-Bausteine Profil unten (Abo/Datenschutz) passen optisch nicht zum Rätselheft; Kern-Texte nur DE/EN, Du-Form (Wunsch an den Kern in APP.md).
+5. TestFlight (testflight.yml) nach grünem Lauf; Bildschirmfotos (screenshots.txt), App-Store-Texte 8 Sprachen.
+6. Datenschutz-/Hilfe-Seite docs/nachgefragt/: Verantwortlicher (Name/E-Mail des Inhabers) offen → Hürde.
+Hinweis: scripts/aktive_apps.txt enthält Nachgefragt (angehängt, andere Einträge bleiben).
 
 ## Meilensteine (Schätzung)
 | Meilenstein | Datum |
 |---|---|
 | Leitbild + Soll | 14.12.2026 (erledigt) |
-| Entwürfe + Abstimmung Claude/Astra | 16.12.2026 |
+| Entwürfe Platz 1 (Claude-intern) | 14.12.2026 (erledigt) |
+| Astra-Abstimmung Design + Name/Logo | 16.12.2026 |
 | Erste Testversion (TestFlight) | 21.12.2026 |
-| 8 Sprachen + Store-Texte | 23.12.2026 |
+| 8 Sprachen + Store-Texte + Bildschirmfotos | 23.12.2026 |
 | Hürden erledigt, Einreichen (nach Ja des Inhabers) | 10.01.2027 |
 | Veröffentlichung im App Store (Endziel) | 20.01.2027 |
