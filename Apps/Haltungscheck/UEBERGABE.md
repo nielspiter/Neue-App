@@ -1,5 +1,13 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 14.12.2026 ca. 16:20 Wien (Konto 2 übernimmt, Startauftrag koordination/start-konto2/training.md)
+- Konto 2 übernimmt das Trainings-Tagebuch bis Mi 16.12. 9:00 Wien (Konto-1-Chat darf still enden). Stündlicher Wecker „Wecker › Trainings-Tagebuch (stündlich)“.
+- Teil 2 (session_017o49zBpwuTe2Ru4Rvs7JdW) hat nur übernommen und übergibt wegen Verlaufslänge an Teil 3.
+- Nächste Arbeit (Vorrang laut Startauftrag Nr. 3 und auftraege.md 16:30–18:25): Nachträge SOLL.md 16:30–18:15 umsetzen
+  (eigene Grundstile/Stilregister, Mindestabstand ≥4/6 und Aufbau-Abstand ≥3/6 zu Hevy, feste Bewertung A–F in `entwuerfe/bewertung.md`,
+  Astra-Abstimmung in `entwuerfe/abstimmung.md`, KEIN KI-Look als Punkt in SOLL.md), Platz 1 fertig bauen, dann „Nächste Schritte“ unten.
+  Prüfläufe/TestFlight ohne Rückfrage erlaubt (Alles auf Auto); Mac nie voraussetzen.
+
 ## Stand 14.12.2026 ca. 14:45 Wien (Konto 1, Projekt-Chat „1 App-Programmierung › Trainings-Tagebuch“, Nachfolger)
 - Grundregel „Alles auf Auto“: Name **Satzbuch** und Preis **2,99 €/Monat, 21,99 €/Jahr** als Annahme (koordination/entscheidungen/training.md, Fragen training-name/-preis).
   Geändert: `Recipe.swift` displayName, `project.yml` (Anzeigename, Kamera-/Mikrofon-Texte, 8 Sprachen), alle Texte „Haltungscheck“ → „Satzbuch“; Bundle-ID und Ordner bleiben.
