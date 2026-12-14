@@ -32,6 +32,7 @@ struct ProfileView: View {
                     row { trustedRow }
                     row { noAccountNote }
                     row { notesControl }
+                    row { subscriptionNote }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -219,6 +220,21 @@ struct ProfileView: View {
                 .foregroundStyle(Look.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Video-Abgleich, Empfehlung 9: Viele glauben, Löschen der App beende das Abo.
+    private var subscriptionNote: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("profile.sub.title"))
+                .font(Look.bodyStrong)
+                .foregroundStyle(Look.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("profile.sub.text"))
+                .font(Look.body)
+                .foregroundStyle(Look.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var notesControl: some View {

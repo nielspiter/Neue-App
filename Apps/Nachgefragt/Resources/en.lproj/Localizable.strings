@@ -55,6 +55,14 @@
 "lang.system" = "Same as iPhone";
 "limit.free" = "Today’s %d free questions are used up. There will be new ones tomorrow, or you can choose Premium.";
 "limit.premium" = "Today’s limit of %d questions has been reached. You can continue tomorrow.";
+"mic.intro.continue" = "Continue";
+"mic.intro.later" = "I’d rather type";
+"mic.intro.next.hint" = "Your iPhone will now ask twice for permission. Tap “Allow” or “OK” both times.";
+"mic.intro.stays.text" = "Your iPhone writes down your words itself. The recording is not sent and not stored. Only the text of your question is passed on to be answered.";
+"mic.intro.stays.title" = "What happens to your voice?";
+"mic.intro.title" = "May Nachgefragt listen?";
+"mic.intro.why.text" = "So you can speak your question instead of typing. The microphone is only on while you have tapped “Speak”.";
+"mic.intro.why.title" = "What for?";
 "note.gone" = "This note was deleted.";
 "note.longer" = "In more detail";
 "note.mayErr" = "May be wrong. For health, money or legal matters, please ask your doctor, bank or an advice service.";
@@ -121,6 +129,8 @@
 "profile.size" = "Text size";
 "profile.slower" = "Slower";
 "profile.smaller" = "Smaller";
+"profile.sub.text" = "Deleting the app does not end a subscription. You can cancel at any time in the iPhone Settings: your name at the top → Subscriptions.";
+"profile.sub.title" = "Good to know about the subscription";
 "profile.title" = "Profile";
 "profile.trusted" = "Trusted person";
 "profile.trusted.change" = "Change trusted person";

@@ -55,6 +55,14 @@
 "lang.system" = "Comme l’iPhone";
 "limit.free" = "Les %d questions gratuites du jour sont utilisées. Il y en aura de nouvelles demain, ou vous pouvez choisir Premium.";
 "limit.premium" = "La limite de %d questions pour aujourd’hui est atteinte. Vous pourrez continuer demain.";
+"mic.intro.continue" = "Continuer";
+"mic.intro.later" = "Je préfère écrire";
+"mic.intro.next.hint" = "Votre iPhone va demander deux fois l’autorisation. Touchez « Autoriser » ou « OK » les deux fois.";
+"mic.intro.stays.text" = "Votre iPhone écrit lui-même vos mots. L’enregistrement n’est ni envoyé ni conservé. Seul le texte de votre question est transmis pour la réponse.";
+"mic.intro.stays.title" = "Que devient votre voix ?";
+"mic.intro.title" = "Nachgefragt peut-il vous écouter ?";
+"mic.intro.why.text" = "Pour que vous puissiez dire votre question au lieu de la taper. Le micro n’est actif que lorsque vous avez touché « Parler ».";
+"mic.intro.why.title" = "Pourquoi ?";
 "note.gone" = "Cette fiche a été supprimée.";
 "note.longer" = "Plus en détail";
 "note.mayErr" = "Peut se tromper. Pour la santé, l’argent ou le droit, demandez à votre médecin, votre banque ou un service de conseil.";
@@ -121,6 +129,8 @@
 "profile.size" = "Taille du texte";
 "profile.slower" = "Plus lent";
 "profile.smaller" = "Plus petit";
+"profile.sub.text" = "Supprimer l’app ne met pas fin à un abonnement. Vous pouvez résilier à tout moment dans les Réglages de l’iPhone : votre nom en haut → Abonnements.";
+"profile.sub.title" = "Bon à savoir sur l’abonnement";
 "profile.title" = "Profil";
 "profile.trusted" = "Personne de confiance";
 "profile.trusted.change" = "Modifier la personne de confiance";

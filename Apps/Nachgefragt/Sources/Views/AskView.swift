@@ -12,6 +12,8 @@ struct AskView: View {
     @State private var speech = SpeechInput()
     @State private var images: [UIImage] = []
     @State private var panel: Panel? = nil
+    @State private var showsMicIntro = false
+    @State private var startAfterIntro = false
     @FocusState private var typing: Bool
 
     /// Welcher Bereich unter den zwei Knöpfen offen ist.
@@ -60,6 +62,17 @@ struct AskView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .onDisappear { speech.cancel() }
+        .sheet(isPresented: $showsMicIntro, onDismiss: {
+            if startAfterIntro {
+                startAfterIntro = false
+                startListening()
+            }
+        }) {
+            MicIntroSheet(
+                onContinue: { startAfterIntro = true; showsMicIntro = false },
+                onCancel: { showsMicIntro = false }
+            )
+        }
     }
 
     private var showsWrite: Bool { panel == .write || !draft.isEmpty }
@@ -71,13 +84,11 @@ struct AskView: View {
         Button {
             if speech.isListening {
                 speech.stop()
-            } else {
+            } else if SpeechBridge.needsAsking {
                 typing = false
-                speech.start(languageCode: AppLanguageChoice.resolvedCode) { text in
-                    guard !text.isEmpty else { return }
-                    draft = text
-                    send()
-                }
+                showsMicIntro = true
+            } else {
+                startListening()
             }
         } label: {
             HStack(spacing: 16) {
@@ -109,6 +120,15 @@ struct AskView: View {
         .disabled(asker.isWorking)
         .accessibilityLabel(speech.isListening ? T("ask.speak.stop") : T("ask.speak"))
         .accessibilityHint(speech.isListening ? T("ask.speak.stop.sub") : T("ask.speak.sub"))
+    }
+
+    private func startListening() {
+        typing = false
+        speech.start(languageCode: AppLanguageChoice.resolvedCode) { text in
+            guard !text.isEmpty else { return }
+            draft = text
+            send()
+        }
     }
 
     @ViewBuilder

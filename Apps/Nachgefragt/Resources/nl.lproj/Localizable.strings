@@ -55,6 +55,14 @@
 "lang.system" = "Zoals de iPhone";
 "limit.free" = "De %d gratis vragen van vandaag zijn op. Morgen zijn er nieuwe, of u kiest Premium.";
 "limit.premium" = "De grens van %d vragen voor vandaag is bereikt. Morgen gaat het verder.";
+"mic.intro.continue" = "Verder";
+"mic.intro.later" = "Liever typen";
+"mic.intro.next.hint" = "Uw iPhone vraagt zo twee keer om toestemming. Tik beide keren op ‘Sta toe’ of ‘OK’.";
+"mic.intro.stays.text" = "Uw iPhone schrijft uw woorden zelf op. De opname wordt niet verstuurd en niet bewaard. Alleen de tekst van uw vraag gaat door om te beantwoorden.";
+"mic.intro.stays.title" = "Wat gebeurt er met uw stem?";
+"mic.intro.title" = "Mag Nachgefragt luisteren?";
+"mic.intro.why.text" = "Zodat u uw vraag kunt uitspreken in plaats van te typen. De microfoon staat alleen aan nadat u op ‘Spreken’ hebt getikt.";
+"mic.intro.why.title" = "Waarvoor?";
 "note.gone" = "Dit briefje is verwijderd.";
 "note.longer" = "Uitgebreider";
 "note.mayErr" = "Kan fout zijn. Vraag bij gezondheid, geld of recht uw arts, bank of een adviesdienst.";
@@ -121,6 +129,8 @@
 "profile.size" = "Tekstgrootte";
 "profile.slower" = "Langzamer";
 "profile.smaller" = "Kleiner";
+"profile.sub.text" = "Als u de app verwijdert, stopt een abonnement niet. Opzeggen kan altijd in Instellingen op de iPhone: bovenaan uw naam → Abonnementen.";
+"profile.sub.title" = "Goed om te weten over het abonnement";
 "profile.title" = "Profiel";
 "profile.trusted" = "Vertrouwenspersoon";
 "profile.trusted.change" = "Vertrouwenspersoon wijzigen";

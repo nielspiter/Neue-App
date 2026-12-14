@@ -55,6 +55,14 @@
 "lang.system" = "Come l’iPhone";
 "limit.free" = "Le %d domande gratuite di oggi sono finite. Domani ce ne saranno di nuove, oppure può scegliere Premium.";
 "limit.premium" = "Per oggi è stato raggiunto il limite di %d domande. Domani si continua.";
+"mic.intro.continue" = "Continua";
+"mic.intro.later" = "Preferisco scrivere";
+"mic.intro.next.hint" = "Il suo iPhone chiederà due volte il permesso. Tocchi «Consenti» o «OK» entrambe le volte.";
+"mic.intro.stays.text" = "Il suo iPhone scrive da solo le sue parole. La registrazione non viene inviata né salvata. Solo il testo della domanda viene inoltrato per la risposta.";
+"mic.intro.stays.title" = "Cosa succede alla sua voce?";
+"mic.intro.title" = "Nachgefragt può ascoltare?";
+"mic.intro.why.text" = "Così può dire la sua domanda invece di scriverla. Il microfono è acceso solo dopo che ha toccato «Parla».";
+"mic.intro.why.title" = "A cosa serve?";
 "note.gone" = "Questo foglietto è stato eliminato.";
 "note.longer" = "Più in dettaglio";
 "note.mayErr" = "Può sbagliare. Per salute, soldi o questioni legali chieda al suo medico, alla banca o a un servizio di consulenza.";
@@ -121,6 +129,8 @@
 "profile.size" = "Dimensione del testo";
 "profile.slower" = "Più lento";
 "profile.smaller" = "Più piccolo";
+"profile.sub.text" = "Eliminare l’app non termina un abbonamento. Può disdirlo quando vuole nelle Impostazioni dell’iPhone: il suo nome in alto → Abbonamenti.";
+"profile.sub.title" = "Utile sapere sull’abbonamento";
 "profile.title" = "Profilo";
 "profile.trusted" = "Persona di fiducia";
 "profile.trusted.change" = "Cambia persona di fiducia";

@@ -55,6 +55,14 @@
 "lang.system" = "Como el iPhone";
 "limit.free" = "Las %d preguntas gratis de hoy se han agotado. Mañana habrá nuevas, o puede elegir Premium.";
 "limit.premium" = "Se ha alcanzado el límite de %d preguntas de hoy. Mañana puede continuar.";
+"mic.intro.continue" = "Continuar";
+"mic.intro.later" = "Prefiero escribir";
+"mic.intro.next.hint" = "Su iPhone pedirá permiso dos veces. Toque «Permitir» u «OK» las dos veces.";
+"mic.intro.stays.text" = "Su iPhone escribe sus palabras por sí mismo. La grabación no se envía ni se guarda. Solo el texto de su pregunta se envía para responderla.";
+"mic.intro.stays.title" = "¿Qué pasa con su voz?";
+"mic.intro.title" = "¿Puede Nachgefragt escuchar?";
+"mic.intro.why.text" = "Para que pueda decir su pregunta en lugar de escribirla. El micrófono solo está activo mientras haya tocado «Hablar».";
+"mic.intro.why.title" = "¿Para qué?";
 "note.gone" = "Esta nota se ha borrado.";
 "note.longer" = "Con más detalle";
 "note.mayErr" = "Puede equivocarse. En salud, dinero o asuntos legales, pregunte a su médico, su banco o un servicio de asesoría.";
@@ -121,6 +129,8 @@
 "profile.size" = "Tamaño del texto";
 "profile.slower" = "Más lento";
 "profile.smaller" = "Más pequeña";
+"profile.sub.text" = "Borrar la app no termina una suscripción. Puede cancelarla cuando quiera en Ajustes del iPhone: su nombre arriba → Suscripciones.";
+"profile.sub.title" = "Bueno saber sobre la suscripción";
 "profile.title" = "Perfil";
 "profile.trusted" = "Persona de confianza";
 "profile.trusted.change" = "Cambiar persona de confianza";

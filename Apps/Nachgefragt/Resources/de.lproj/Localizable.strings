@@ -55,6 +55,14 @@
 "lang.system" = "Wie das iPhone";
 "limit.free" = "Die %d Gratis-Fragen für heute sind aufgebraucht. Morgen gibt es neue, oder Sie wählen Premium.";
 "limit.premium" = "Für heute ist die Grenze von %d Fragen erreicht. Morgen geht es weiter.";
+"mic.intro.continue" = "Weiter";
+"mic.intro.later" = "Lieber schreiben";
+"mic.intro.next.hint" = "Gleich fragt Ihr iPhone zweimal nach Erlaubnis. Tippen Sie beide Male auf „Erlauben“ bzw. „OK“.";
+"mic.intro.stays.text" = "Ihr iPhone schreibt Ihre Worte selbst auf. Die Aufnahme wird nicht verschickt und nicht gespeichert. Nur der Text Ihrer Frage geht zur Beantwortung weiter.";
+"mic.intro.stays.title" = "Was passiert mit Ihrer Stimme?";
+"mic.intro.title" = "Darf Nachgefragt zuhören?";
+"mic.intro.why.text" = "Damit Sie Ihre Frage sprechen können, statt zu tippen. Das Mikrofon ist nur an, solange Sie auf „Sprechen“ getippt haben.";
+"mic.intro.why.title" = "Wozu?";
 "note.gone" = "Dieser Zettel wurde gelöscht.";
 "note.longer" = "Ausführlicher";
 "note.mayErr" = "Kann sich irren. Bei Gesundheit, Geld oder Recht fragen Sie bitte Ihre Ärztin, Bank oder Beratung.";
@@ -121,6 +129,8 @@
 "profile.size" = "Schriftgröße";
 "profile.slower" = "Langsamer";
 "profile.smaller" = "Kleiner";
+"profile.sub.text" = "Wenn Sie die App löschen, endet ein Abo nicht. Kündigen können Sie jederzeit in den iPhone-Einstellungen: oben Ihr Name → Abonnements.";
+"profile.sub.title" = "Gut zu wissen zum Abo";
 "profile.title" = "Profil";
 "profile.trusted" = "Vertrauensperson";
 "profile.trusted.change" = "Vertrauensperson ändern";

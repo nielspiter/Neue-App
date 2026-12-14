@@ -4,6 +4,10 @@ Zweig: `claude/kichat-leitbild` (von hebc7k). Regeln: koordination/start/kichat.
 Projektseite: koordination/projektseite/projekte/kichat.json · Entscheidungen: koordination/entscheidungen/kichat.md · Hürden: koordination/HUERDEN.md (Zeilen kichat).
 Wecker „Wecker › KI-Chat (stündlich)“: trig_01JWT7gEjyxLCBGfCQ9FD3Bv (zeigt nach der Übergabe auf „KI-Chat (Teil 2)“).
 
+## Teil 2 (ab 14.12.2026 ~22:00 Wien)
+- 22:15: 45 Video-Auswertungen gegen das Soll geprüft (SOLL.md Abschnitt 15). Neu: MicIntroSheet.swift (Erklärseite vor Apples Mikrofon-Abfrage,
+  SpeechBridge.needsAsking), Abo-Hinweis im Profil (profile.sub.*). Texte 192 Schlüssel. Noch nicht kompiliert (Prüflauf 49345791463 hängt in der Warteschlange).
+
 ## Stand 14.12.2026 ~22:00 Wien (Teil 1 endet)
 Erledigt:
 - LEITBILD.md (ChatGPT, Zahlen + Quellen), SOLL.md (Nische Ältere 60+, Betrugs-Check, Zettel-Antworten, ohne Konto; Abschnitt 14 „Marke und Gestaltung“).

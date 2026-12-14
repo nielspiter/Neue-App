@@ -77,3 +77,13 @@ Wird nach der ersten Testversion nach MESSLATTE.md vergeben.
 4. Abstimmung je Stufe: Claude und Astra schlagen unabhängig vor, blinde gemeinsame Bewertung, bis 3 Runden, dann Übernahme ohne Rückfrage;
    Zusatzkriterium „passt zu Name und Markenidee“ (in E Eigenständigkeit/Marke).
 5. Name, Bundle-ID und Texte im Code werden erst nach der Einigung umgestellt (Funktionen und Abläufe bleiben). Markenrisiken: koordination/HUERDEN.md (kichat).
+
+## 15. Abgleich mit 45 Video-Auswertungen (docs/leitbild/videos/Nachgefragt/, 14.12.2026 22:10)
+Bestätigt (schon im Soll/Bau): beschriftete Knöpfe statt Symbole, Vorlesen an jeder Antwort, Sprachwahl und Vorlesetempo in der App,
+Status in Worten („Sprechen Sie jetzt …“ statt pulsierender Kugel), ohne Konto nutzbar, keine Funktion hinter überraschender Anmeldung.
+Neu eingebaut: (a) eigene Erklärseite vor Apples Mikrofon-/Spracherkennungs-Abfrage (Empfehlung 8), (b) Profil-Hinweis
+„App löschen beendet das Abo nicht“ mit Kündigungsweg (Empfehlung 9).
+Bewusst nicht übernommen: Gedächtnis-/„Was weiß ich über Sie“-Liste (wir speichern nichts beim Anbieter, es gibt kein Gedächtnis),
+Echtzeit-Kamera/Live-Sprachmodus (zu teuer und für Ältere verwirrend; Foto + Frage reicht), Modellauswahl, Seitenleiste.
+Bildschirm-Katalog (BILDSCHIRME.md) gegen unsere 5 Bildschirme: ChatGPT hat keine Menüleiste unten; wir haben 3 beschriftete Punkte
+– bleibt als bewusster Unterschied (Aufbau-Punkt „Anordnung“). Nächste Prüfung bei 60 und 75 Videos.

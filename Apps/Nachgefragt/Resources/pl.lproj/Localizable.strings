@@ -55,6 +55,14 @@
 "lang.system" = "Jak w iPhonie";
 "limit.free" = "Dzisiejsze bezpłatne pytania (%d) zostały wykorzystane. Jutro będą nowe albo można wybrać Premium.";
 "limit.premium" = "Osiągnięto dzisiejszy limit %d pytań. Jutro można kontynuować.";
+"mic.intro.continue" = "Dalej";
+"mic.intro.later" = "Wolę pisać";
+"mic.intro.next.hint" = "iPhone zapyta teraz dwa razy o zgodę. Proszę za każdym razem dotknąć „Zezwól” lub „OK”.";
+"mic.intro.stays.text" = "iPhone sam zapisuje słowa. Nagranie nie jest wysyłane ani zapisywane. Dalej trafia tylko tekst pytania, aby na nie odpowiedzieć.";
+"mic.intro.stays.title" = "Co dzieje się z głosem?";
+"mic.intro.title" = "Czy Nachgefragt może słuchać?";
+"mic.intro.why.text" = "Aby mógł Pan/mogła Pani powiedzieć pytanie zamiast je pisać. Mikrofon działa tylko po dotknięciu „Mów”.";
+"mic.intro.why.title" = "Po co?";
 "note.gone" = "Ta karteczka została usunięta.";
 "note.longer" = "Dokładniej";
 "note.mayErr" = "Może się mylić. W sprawach zdrowia, pieniędzy lub prawa proszę zapytać lekarza, bank lub poradnię.";
@@ -121,6 +129,8 @@
 "profile.size" = "Rozmiar tekstu";
 "profile.slower" = "Wolniej";
 "profile.smaller" = "Mniejszy";
+"profile.sub.text" = "Usunięcie aplikacji nie kończy subskrypcji. Można ją anulować w każdej chwili w Ustawieniach iPhone’a: na górze swoje imię → Subskrypcje.";
+"profile.sub.title" = "Warto wiedzieć o subskrypcji";
 "profile.title" = "Profil";
 "profile.trusted" = "Osoba zaufana";
 "profile.trusted.change" = "Zmień osobę zaufaną";

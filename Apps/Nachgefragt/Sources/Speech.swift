@@ -110,6 +110,12 @@ final class SpeechInput {
 /// Aufrufe an Apple-Schnittstellen, deren Rückrufe nicht auf dem Haupt-Thread kommen.
 /// Bewusst außerhalb von `@MainActor`, damit die Rückrufe keine Haupt-Thread-Prüfung auslösen.
 enum SpeechBridge {
+    /// Wurde nach Spracherkennung oder Mikrofon noch nie gefragt? Dann zeigt die App zuerst ihre eigene Erklärseite.
+    static var needsAsking: Bool {
+        SFSpeechRecognizer.authorizationStatus() == .notDetermined
+            || AVAudioApplication.shared.recordPermission == .undetermined
+    }
+
     /// Erst Spracherkennung, dann Mikrofon erfragen.
     static func requestPermissions() async -> Bool {
         let speech = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
