@@ -111,6 +111,24 @@ struct Company: Codable, Hashable, Sendable {
     /// Kleinunternehmer nach § 19 UStG: keine Umsatzsteuer auf der Rechnung.
     var isSmallBusiness = false
     var paymentDays = 14
+    /// Firmenlogo für das PDF (Datei in `ImageStore`), leer = kein Logo.
+    var logoFileName = ""
+}
+
+extension Company {
+    private enum CodingKeys: String, CodingKey { case party, iban, bic, bankName, isSmallBusiness, paymentDays, logoFileName }
+
+    /// Fehlende Felder (ältere gespeicherte Daten) bekommen ihren Standardwert.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        party = try c.decodeIfPresent(Party.self, forKey: .party) ?? Party()
+        iban = try c.decodeIfPresent(String.self, forKey: .iban) ?? ""
+        bic = try c.decodeIfPresent(String.self, forKey: .bic) ?? ""
+        bankName = try c.decodeIfPresent(String.self, forKey: .bankName) ?? ""
+        isSmallBusiness = try c.decodeIfPresent(Bool.self, forKey: .isSmallBusiness) ?? false
+        paymentDays = try c.decodeIfPresent(Int.self, forKey: .paymentDays) ?? 14
+        logoFileName = try c.decodeIfPresent(String.self, forKey: .logoFileName) ?? ""
+    }
 }
 
 enum DocumentKind: String, Codable, Sendable {
@@ -249,6 +267,8 @@ enum Conversion {
         invoice.payments = []
         invoice.convertedFrom = offer.id
         invoice.decision = nil
+        // Die Unterschrift gehört zum Angebot (Datei je Dokument); Fotos werden mitgenommen.
+        invoice.hasSignature = false
         return invoice
     }
 }

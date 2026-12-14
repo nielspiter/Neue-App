@@ -80,7 +80,81 @@ enum DocumentPDF {
     }
 
     static func data(for doc: BillingDocument, company: Company) -> Data {
-        report(for: doc, company: company).data()
+        let base = report(for: doc, company: company).data()
+        let logo = ImageStore.load(company.logoFileName)
+        let photos = doc.photoFileNames.compactMap(ImageStore.load)
+        let signature = doc.hasSignature ? ImageStore.load(ImageStore.signatureName(for: doc.id)) : nil
+        guard logo != nil || !photos.isEmpty || signature != nil else { return base }
+        return decorate(base, logo: logo, photos: photos, signature: signature, doc: doc)
+    }
+
+    /// Legt das Logo oben rechts auf die erste Seite und hängt Fotos und Unterschrift als eigene Seiten an
+    /// (der Bericht-Baustein des Kerns kennt keine Bilder; der Kern bleibt unverändert).
+    static func decorate(_ base: Data, logo: UIImage?, photos: [UIImage], signature: UIImage?, doc: BillingDocument) -> Data {
+        guard let provider = CGDataProvider(data: base as CFData), let pdf = CGPDFDocument(provider) else { return base }
+        let size = ReportPDF.pageSize
+        let margin: CGFloat = 40
+        let format = UIGraphicsPDFRendererFormat()
+        format.documentInfo = [kCGPDFContextTitle as String: title(doc)]
+        let renderer = UIGraphicsPDFRenderer(bounds: CGRect(origin: .zero, size: size), format: format)
+        let headingStyle: [NSAttributedString.Key: Any] = [.font: UIFont.boldSystemFont(ofSize: 15), .foregroundColor: UIColor.black]
+        let smallStyle: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 10), .foregroundColor: UIColor.darkGray]
+        return renderer.pdfData { ctx in
+            for index in 0..<pdf.numberOfPages {
+                guard let page = pdf.page(at: index + 1) else { continue }
+                ctx.beginPage()
+                let cg = ctx.cgContext
+                cg.saveGState()
+                cg.translateBy(x: 0, y: size.height)
+                cg.scaleBy(x: 1, y: -1)
+                cg.drawPDFPage(page)
+                cg.restoreGState()
+                if index == 0, let logo {
+                    let box = CGRect(x: size.width - margin - 150, y: 12, width: 150, height: 46)
+                    logo.draw(in: fit(logo.size, in: box, alignRight: true))
+                }
+            }
+            guard !photos.isEmpty || signature != nil else { return }
+            // Anhang: Fotos zur Leistung (zwei je Seite) und Unterschrift.
+            var y = CGFloat.infinity
+            func newPage(_ heading: String) {
+                ctx.beginPage()
+                NSAttributedString(string: heading, attributes: headingStyle)
+                    .draw(at: CGPoint(x: margin, y: margin))
+                NSAttributedString(string: title(doc) + " " + doc.number, attributes: smallStyle)
+                    .draw(at: CGPoint(x: margin, y: margin + 20))
+                y = margin + 44
+            }
+            let width = size.width - 2 * margin
+            let photoHeight = (size.height - 2 * margin - 44 - 16) / 2
+            for photo in photos {
+                if y + photoHeight > size.height - margin { newPage(T("pdf.photos")) }
+                photo.draw(in: fit(photo.size, in: CGRect(x: margin, y: y, width: width, height: photoHeight - 8), alignRight: false))
+                y += photoHeight + 8
+            }
+            if let signature {
+                let height: CGFloat = 120
+                if y + height + 30 > size.height - margin { newPage(T("pdf.signature")) } else {
+                    NSAttributedString(string: T("pdf.signature"), attributes: headingStyle).draw(at: CGPoint(x: margin, y: y))
+                    y += 24
+                }
+                let box = CGRect(x: margin, y: y, width: min(width, 320), height: height)
+                signature.draw(in: fit(signature.size, in: box, alignRight: false))
+                UIColor.gray.setFill()
+                UIRectFill(CGRect(x: margin, y: box.maxY + 4, width: box.width, height: 0.5))
+                NSAttributedString(string: T("pdf.signature.caption"), attributes: smallStyle)
+                    .draw(at: CGPoint(x: margin, y: box.maxY + 8))
+            }
+        }
+    }
+
+    /// Bildgröße passend in einen Rahmen (Seitenverhältnis bleibt).
+    static func fit(_ image: CGSize, in box: CGRect, alignRight: Bool) -> CGRect {
+        guard image.width > 0, image.height > 0 else { return box }
+        let factor = min(box.width / image.width, box.height / image.height)
+        let w = image.width * factor, h = image.height * factor
+        let x = alignRight ? box.maxX - w : box.minX
+        return CGRect(x: x, y: box.minY + (box.height - h) / 2, width: w, height: h)
     }
 
     static func title(_ doc: BillingDocument) -> String {

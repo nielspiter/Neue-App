@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 import PhotoCore
 
 /// Bereich „Mehr“ (Entwurf Mehr-A1): Betrieb, Arbeiten, Konto (Abo, Hilfe, Datenschutz aus dem Kern).
@@ -112,6 +113,7 @@ struct CompanyForm: View {
             Section(T("more.bank")) {
                 BankFields(company: $company)
             }
+            LogoSection(company: $company)
         }
         .navigationTitle(T("more.company"))
         .navigationBarTitleDisplayMode(.inline)
@@ -280,5 +282,48 @@ struct LanguageView: View {
             }
         }
         .navigationTitle(T("language.title"))
+    }
+}
+
+/// Firmenlogo für das PDF (oben rechts auf der ersten Seite).
+struct LogoSection: View {
+    @Binding var company: Company
+    @State private var picked: PhotosPickerItem?
+
+    var body: some View {
+        Section {
+            if let logo = ImageStore.load(company.logoFileName) {
+                HStack {
+                    Image(uiImage: logo).resizable().scaledToFit().frame(height: 48)
+                        .accessibilityLabel(T("logo.current"))
+                    Spacer()
+                    Button(T("logo.remove"), role: .destructive) {
+                        ImageStore.delete(company.logoFileName)
+                        company.logoFileName = ""
+                    }
+                    .buttonStyle(.borderless)
+                }
+            }
+            PhotosPicker(selection: $picked, matching: .images) {
+                Label(company.logoFileName.isEmpty ? T("logo.add") : T("logo.change"), systemImage: "photo.badge.plus")
+            }
+        } header: {
+            Text(T("logo.title"))
+        } footer: {
+            Text(T("logo.footer"))
+        }
+        .onChange(of: picked) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data),
+                   let name = ImageStore.save(image, prefix: "logo", maxSide: 600, png: true) {
+                    await MainActor.run {
+                        ImageStore.delete(company.logoFileName)
+                        company.logoFileName = name
+                        picked = nil
+                    }
+                }
+            }
+        }
     }
 }

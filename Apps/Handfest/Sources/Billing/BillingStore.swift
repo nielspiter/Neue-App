@@ -129,8 +129,14 @@ final class BillingStore {
     }
 
     func delete(_ id: UUID) {
+        let removed = document(id)
         data.documents.removeAll { $0.id == id }
         persist()
+        // Bilder nur löschen, wenn kein anderes Dokument sie noch nutzt (Angebot → Rechnung teilt die Fotos).
+        guard fileURL != nil, let removed else { return }
+        let stillUsed = Set(data.documents.flatMap(\.photoFileNames))
+        for name in removed.photoFileNames where !stillUsed.contains(name) { ImageStore.delete(name) }
+        if removed.hasSignature { ImageStore.delete(ImageStore.signatureName(for: removed.id)) }
     }
 
     /// Ein Tipp: aus dem Angebot wird eine Rechnung (das Angebot gilt danach als angenommen).
@@ -252,6 +258,7 @@ final class BillingStore {
     func deleteAll() {
         data = BillingData()
         persist()
+        if fileURL != nil { ImageStore.deleteAll() }
     }
 
     /// Ersetzt alles durch Beispieldaten (nur für Bildschirmfotos).

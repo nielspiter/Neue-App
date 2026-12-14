@@ -63,6 +63,7 @@ struct DocumentEditorView: View {
                 TextField(T("editor.note.placeholder"), text: doc.note, axis: .vertical)
                     .lineLimit(2...6)
             }
+            AttachmentsSection(doc: doc)
             if value.kind.isInvoice { paymentsSection(value) }
             Section {
                 Button {

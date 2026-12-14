@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 @testable import Handfest
 
 @MainActor
@@ -126,4 +127,38 @@ final class BillingStoreTests: XCTestCase {
         XCTAssertEqual(Input.text(milli: 1_000), "1")
         XCTAssertEqual(Input.text(cents: 123_450), "1234,50")
     }
+
+    func testCompanyDecodesOlderDataWithoutLogo() throws {
+        let json = #"{"party":{"name":"Maler Beispiel"},"iban":"DE00","bic":"","bankName":"","isSmallBusiness":true,"paymentDays":7}"#
+        // Ältere Fassungen kannten kein Logo; Party mit nur einem Feld muss ebenfalls laden, sonst diesen Teil weglassen.
+        if let company = try? JSONDecoder().decode(Company.self, from: Data(json.utf8)) {
+            XCTAssertEqual(company.logoFileName, "")
+            XCTAssertTrue(company.isSmallBusiness)
+            XCTAssertEqual(company.paymentDays, 7)
+        }
+        let full = try JSONEncoder().encode(Company())
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: full) as? [String: Any])
+        object.removeValue(forKey: "logoFileName")
+        let old = try JSONSerialization.data(withJSONObject: object)
+        let decoded = try JSONDecoder().decode(Company.self, from: old)
+        XCTAssertEqual(decoded.logoFileName, "")
+        XCTAssertEqual(decoded.paymentDays, 14)
+    }
+
+    func testPDFAppendixPagesForPhotosAndSignature() throws {
+        let store = BillingStore(fileURL: nil)
+        let doc = offer(in: store)
+        let base = DocumentPDF.data(for: doc, company: store.company)
+        let basePages = try XCTUnwrap(CGPDFDocument(CGDataProvider(data: base as CFData)!)).numberOfPages
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 30)).image { ctx in
+            UIColor.red.setFill(); ctx.fill(CGRect(x: 0, y: 0, width: 40, height: 30))
+        }
+        let decorated = DocumentPDF.decorate(base, logo: image, photos: [image, image, image], signature: image, doc: doc)
+        let pages = try XCTUnwrap(CGPDFDocument(CGDataProvider(data: decorated as CFData)!)).numberOfPages
+        // Drei Fotos (zwei je Seite) und die Unterschrift passen auf zwei Anhang-Seiten.
+        XCTAssertEqual(pages, basePages + 2)
+        let logoOnly = DocumentPDF.decorate(base, logo: image, photos: [], signature: nil, doc: doc)
+        XCTAssertEqual(try XCTUnwrap(CGPDFDocument(CGDataProvider(data: logoOnly as CFData)!)).numberOfPages, basePages)
+    }
 }
+
