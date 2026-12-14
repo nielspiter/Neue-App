@@ -18,7 +18,8 @@ Stand 14.12.2026 · Chat „1 App-Programmierung › Einrichten mit KI“ (Konto
 | 11–13 | Entwurfsseite Platz 1–4 | erledigt 14.12., https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa (Quelle `entwuerfe/`) |
 | 14 | Wahl des Inhabers | Frage `einrichten-entwurf`; Bau mit Platz 1 |
 | 15–20, 22 | Bau Fassung 1: Ordner, Leiste, Start, Kernablauf (Stil+Budget → Kamera → Vorschlag), Räume, Fahrplan, Profil mit Sprachauswahl, 8 Sprachen; Proxy-Rezept `interior` + Tests | erledigt 14.12. (noch nicht kompiliert) |
-| 21 | Gegenlesen der Übersetzungen (zweites Modell) | läuft |
+| 21 | Gegenlesen der Übersetzungen (zweites Modell) | erledigt 14.12. (71 Korrekturen) |
+| 13.1 | Marktführer-Marke + Empfehlung (Auftrag 14:40) | erledigt 14.12.; Bau mit Empfehlung |
 | 23 | Prüflauf | wartet: CI baut nur Apps aus `scripts/aktive_apps.txt` (Steuerung gefragt) |
 
 ## Meilensteine (Schätzung)
