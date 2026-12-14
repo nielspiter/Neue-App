@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
  "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
- "aktualisiert": "2026-12-14 18:20 Wien",
+ "aktualisiert": "2026-12-14 22:20 Wien",
  "von": "1 App-Programmierung › Sammelklagen (Konto 2)",
  "ampel": "gelb",
  "fortschritt": 22,
- "stand": "Eigene Entwürfe fertig: 5 Grundstile (Empfehlung „Eingangsstempel“), 7 Bildschirme × 5 Varianten inkl. Marktführer-Nachzeichnung; Recherche 73 Bewertungen/61 Quellen. Astra-Entwürfe und Namenswahl in der Warteschlange.",
+ "stand": "19 Videos ausgewertet und ins Leitbild/Soll übernommen (P11–P15: Prüfen ohne Foto, Beleg-Kennzeichen, ehrliche Dauer, Vertrauensanker, Einstieg ohne Konto). Entwürfe Runde 2 in Arbeit; Astra-Antworten (Name, Entwürfe) stehen noch aus.",
  "stand_datum": "2026-12-14",
- "naechstes": "Zweiter blinder Prüfer (KI-Look-Prüfung), Astra-Entwürfe einarbeiten, Abstimmung bis 3 Runden; Name → Logo; dann Platz 1 bauen.",
+ "naechstes": "Entwürfe Runde 2 fertig; Astra-Name/Logo und -Entwürfe abholen, Abstimmung; Videos bis 45/75.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -58,19 +58,19 @@
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "keine echten YouTube-Links gefunden; Video-Chat soll selbst suchen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Video-Chat hat selbst gesucht: 19 Videos",
    "link": ""
   },
   {
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü, Einstieg (17 Tipps), Anspruch stellen (12 Tipps), Status-Zeitstrahl, Bezahlseite; ins LEITBILD §7 und SOLL §16",
+   "link": "Apps/Sammelklagen/LEITBILD.md"
   },
   {
    "nr": 7,
@@ -288,10 +288,10 @@
    "nr": 30,
    "phase": "Leitbild",
    "titel": "Recherche Videos (mind. 15, Hauptabläufe Bild für Bild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "0 Videos – Websuche findet keine Links; Video-Chat sucht selbst",
-   "link": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "19 Videos ausgewertet (Mindestziel 15 erreicht); nächste Stufen 45/75 laut 19:50/23:40",
+   "link": "docs/leitbild/videos/Mitklage/ZUSAMMENFASSUNG.md",
    "stunden": 3
   },
   {
