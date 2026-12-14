@@ -248,7 +248,17 @@ struct DocumentEditorView: View {
 
     private func detailsSection(_ doc: Binding<BillingDocument>) -> some View {
         let isInvoice = doc.wrappedValue.kind.isInvoice
+        let d = doc.wrappedValue
+        let fmt = Date.FormatStyle.dateTime.day().month(.twoDigits).year().locale(LanguageSettings.shared.locale)
+        let head = [d.number, d.issueDate.formatted(fmt),
+                    d.dueDate.map { (isInvoice ? T("editor.due") : T("editor.validUntil")) + " " + $0.formatted(fmt) }]
+            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         return Section {
+            // Belegkopf als eine offene Datenzeile (Astra Runde 1): Nummer, Datum, Ziel auf einen Blick.
+            Text(head)
+                .font(.footnote.weight(.semibold).monospacedDigit())
+                .lineLimit(2)
+                .accessibilityLabel(head)
             HStack {
                 Text(T("editor.number"))
                 Spacer()
@@ -293,30 +303,26 @@ struct DocumentEditorView: View {
                 }
                 .font(.subheadline.weight(.semibold))
             }
-            HStack(spacing: 10) {
-                Button {
-                    editingItem = LineItem(title: "", unitPriceCents: 0,
-                                           tax: store.company.isSmallBusiness ? .smallBusiness : .full)
-                } label: {
-                    Label(T("item.add"), systemImage: "plus").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                Button {
-                    showArticles = true
-                } label: {
-                    Label(T("item.fromArticles"), systemImage: "tray.full").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                Button {
-                    showScan = true
-                } label: {
-                    Label(T("item.fromPhoto"), systemImage: "camera.viewfinder").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
+            // Astra Runde 1 (Rechnung V2): „+ Position“ ist die Hauptaktion; Artikel und Foto sind zweite Wege.
+            Button {
+                editingItem = LineItem(title: "", unitPriceCents: 0,
+                                       tax: store.company.isSmallBusiness ? .smallBusiness : .full)
+            } label: {
+                Label(T("item.add"), systemImage: "plus").frame(maxWidth: .infinity)
             }
-            .labelStyle(.titleAndIcon)
-            .font(.footnote.weight(.semibold))
-            .tint(theme.accent)
+            .buttonStyle(.primary)
+            .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 2, trailing: 0))
+            .listRowBackground(Color.clear)
+            HStack(spacing: 18) {
+                Button(T("item.fromArticles")) { showArticles = true }
+                Button(T("item.fromPhoto")) { showScan = true }
+                Spacer(minLength: 0)
+            }
+            .buttonStyle(.borderless)
+            .font(.subheadline.weight(.semibold))
+            .underline()
+            .foregroundStyle(.primary)
+            .listRowBackground(Color.clear)
         } header: {
             Text(T("editor.items"))
         } footer: {
