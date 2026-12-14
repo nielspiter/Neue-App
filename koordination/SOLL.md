@@ -750,3 +750,9 @@ In jedes Apps/<App>/SOLL.md als eigener Abschnitt „Marke und Gestaltung“ auf
    in jeder Stufe: „passt zu Name und Markenidee“ (in E Eigenständigkeit/Marke eingerechnet).
 5. Ist ein App-Name schon gesetzt, wird er nach Punkt 1 geprüft; fällt er durch, neuer Name nach 19:40, danach Logo und Design auf den neuen Namen abstimmen
    (Funktionen und Abläufe bleiben). Ergebnis in Apps/<App>/marke/ (Name, Markenidee, Logo-Dateien, abgeleitete Grundstile, alle verworfenen Vorschläge).
+
+## Nachtrag 14.12.2026 ca. 20:00 Wien: Arbeit läuft weiter, wenn der Computer zugeklappt ist (Inhaber, ausdrücklich, beide Konten, ALLE Projekte und Aufgaben)
+Inhaber: „… wenn der Computer zugeklappt wird, dass die Arbeit dann weitergeht … gilt für alle Projekte und alle Aufgaben … Zugang 1 und Zugang 2 sollten das beide beherzigen.“
+Bekräftigt Nachtrag 18:25 für ALLE Projekte (Apps, Apotheken-Gehirn, KI-Baukasten, Milchglas, Hilfsprojekte): nur Cloud-Chats und GitHub Actions; jeder arbeitende
+Chat sorgt dafür, dass er wieder geweckt wird (Konto 2: eigener stündlicher Wecker; Konto 1: Wecker der Steuerung bzw. Tagesrunde); Ergebnisse nach jedem Schritt
+ins Repo, damit ein Nachfolger jederzeit weitermachen kann. Nichts, was nur am Mac läuft, darf andere Arbeit aufhalten.

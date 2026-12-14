@@ -357,3 +357,6 @@ Siehe SOLL.md Nachtrag 19:40 (bindend für alle Konto-2-Chats).
 
 ## 14.12.2026 ca. 19:50 Wien, Zugang 1: Internationaler Name, Name → Logo → Design
 Siehe SOLL.md Nachtrag 19:50 (bindend, Anforderung aller Apps).
+
+## 14.12.2026 ca. 20:00 Wien, Zugang 1: Arbeit läuft bei zugeklapptem Computer weiter (Inhaber, ausdrücklich)
+Siehe SOLL.md Nachtrag 20:00 – gilt für alle Projekte und Aufgaben in Konto 2.
