@@ -167,7 +167,7 @@ struct PlansView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.goldTint, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 2, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 
