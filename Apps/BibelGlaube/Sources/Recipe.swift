@@ -58,7 +58,7 @@ enum AppRecipe {
         )
     )
 
-    static let paywall = PaywallContent(
+    static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
@@ -70,7 +70,7 @@ enum AppRecipe {
         ],
         symbol: "book.closed",
         freeNote: T("paywall.free")
-    )
+    ) }
 
     static var questions: [OnboardingQuestion] {
         [

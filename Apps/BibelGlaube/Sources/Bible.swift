@@ -9,8 +9,14 @@ struct BookInfo: Identifiable, Hashable, Sendable {
     var id: String { code }
     var isNewTestament: Bool { (Bible.order[code] ?? 0) >= 39 }
 
-    /// Name in der Sprache des iPhones (Deutsch, sonst Englisch).
-    var name: String { Bible.prefersGerman ? german : english }
+    /// Name in der gewählten Sprache (Deutsch/Englisch hier, übrige Sprachen aus Localizable.strings „book.<Kürzel>“).
+    var name: String {
+        switch AppLanguage.current {
+        case "de": return german
+        case "en": return english
+        default: return T("book.\(code)")
+        }
+    }
 }
 
 /// Eine Stelle: Buch, Kapitel, Vers.
@@ -25,7 +31,7 @@ struct VerseRef: Hashable, Codable, Sendable, Comparable {
     /// z. B. „Johannes 3,16“ bzw. „John 3:16“.
     var label: String {
         let name = bookInfo?.name ?? book
-        return Bible.prefersGerman ? "\(name) \(chapter),\(verse)" : "\(name) \(chapter):\(verse)"
+        return Bible.commaSeparator ? "\(name) \(chapter),\(verse)" : "\(name) \(chapter):\(verse)"
     }
 
     static func < (a: VerseRef, b: VerseRef) -> Bool {
@@ -121,9 +127,11 @@ final class BibleText: @unchecked Sendable {
 
 /// Zugriff auf Bücher und geladene Texte.
 enum Bible {
-    static var prefersGerman: Bool {
-        (Locale.preferredLanguages.first ?? "de").hasPrefix("de")
-    }
+    /// Deutsch gewählt (oder iPhone auf Deutsch): Voreinstellung Luther 1912.
+    static var prefersGerman: Bool { AppLanguage.current == "de" }
+
+    /// Stellenangabe mit Komma (Johannes 3,16) statt Doppelpunkt (John 3:16).
+    static var commaSeparator: Bool { ["de", "it", "pl"].contains(AppLanguage.current) }
 
     /// Lädt eine Übersetzung einmal und hält sie im Speicher.
     static func text(_ translation: Translation) -> BibleText? {

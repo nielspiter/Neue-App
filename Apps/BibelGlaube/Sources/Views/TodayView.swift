@@ -42,7 +42,7 @@ struct TodayView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased())
+            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale)).uppercased())
                 .font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(Palette.gold)
             Text(T("tab.today")).textRole(.title).foregroundStyle(Palette.ink)
         }

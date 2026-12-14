@@ -1,0 +1,6 @@
+# Gesprächsbuch Bibel & Glaube
+
+Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber) · Ergebnis. Neueste unten. Vor jedem Push fetch + rebase.
+
+- 2026-12-13/14 · Konto 2 · Leitbild-Verfahren (docs/LEITBILD_VERFAHREN.md, Rang 12, Inhaber 13.12.) · LEITBILD.md (YouVersion), LIZENZ.md, SOLL.md, APP.md, Entwurfsseite https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ, erste Fassung nach Platz 1 (ungeprüft durch Compiler), Datenschutz-/Hilfeseite.
+- 2026-12-14 13:45 · Konto 1 · Startauftrag der Steuerung koordination/start/bibel.md („Leitbild-Verfahren bis zur ersten Testversion und weiter bis zur Veröffentlichung; mehrsprachig mit Sprachauswahl in der App“) · Runde begonnen: Sprachauswahl in L10n.swift (Profil → Sprache: Wie das iPhone + 8 Sprachen, sofort wirksam), Buchnamen und Datumsangaben folgen der Wahl, Übersetzungen FR/ES/IT/PT/NL/PL in Arbeit, danach erster Prüflauf.

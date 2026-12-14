@@ -122,6 +122,7 @@ X = [
  ("q.time.sub", "Wir erinnern dich einmal am Tag. Das lässt sich jederzeit ändern.", "We'll remind you once a day. You can change this any time."),
  ("q.time.morning", "Morgens", "Morning"), ("q.time.noon", "Mittags", "Midday"), ("q.time.evening", "Abends", "Evening"),
  ("q.time.none", "Ohne Erinnerung", "No reminder"),
+ ("settings.language", "Sprache", "Language"), ("settings.language.system", "Wie das iPhone", "Same as iPhone"),
  ("q.finish", "Meinen Plan zeigen", "Show my plan"),
  ("first.label", "Dein erster Plan", "Your first plan"),
  ("first.privacy", "Kein Konto, keine Anmeldung. Dein Fortschritt bleibt auf diesem iPhone.", "No account, no sign-up. Your progress is kept on this iPhone."),
@@ -138,10 +139,32 @@ X = [
  ("demo.prayer", "Für Mama: Genesung", "For Mum: recovery"),
 ]
 
+# Buchnamen (Deutsch/Englisch aus Sources/Bible.swift), Schlüssel book.<Kürzel>
+import re, json
+_src = (R.parent / "Sources/Bible.swift").read_text(encoding="utf-8")
+for code, de, en in re.findall(r'BookInfo\(code: "(\w+)", german: "([^"]+)", english: "([^"]+)"', _src):
+    X.append((f"book.{code}", de, en))
+
+NAMEN = {"de": "Bibel & Glaube", "en": "Bible & Faith", "fr": "Bible & Foi", "es": "Biblia y Fe", "it": "Bibbia e Fede",
+         "pt": "Bíblia e Fé", "nl": "Bijbel & Geloof", "pl": "Biblia i Wiara"}
+
 def esc(s): return s.replace("\\", "\\\\").replace('"', '\\"')
 keys = [k for k, _, _ in X]
 assert len(keys) == len(set(keys)), "doppelter Schlüssel"
-for lang, i in (("de", 1), ("en", 2)):
+S = pathlib.Path(__file__).resolve().parent / "sprachen"
+S.mkdir(exist_ok=True)
+# Quelle für Übersetzer: Schlüssel, Deutsch, Englisch
+(S / "quelle.json").write_text(json.dumps([{"key": k, "de": d, "en": e} for k, d, e in X], ensure_ascii=False, indent=1), encoding="utf-8")
+texte = {"de": {k: d for k, d, _ in X}, "en": {k: e for k, _, e in X}}
+for lang in ("fr", "es", "it", "pt", "nl", "pl"):
+    f = S / f"{lang}.json"
+    if f.exists():
+        t = json.loads(f.read_text(encoding="utf-8"))
+        fehlt = [k for k in keys if k not in t]
+        assert not fehlt, f"{lang}: fehlende Schlüssel {fehlt[:5]}"
+        texte[lang] = t
+for lang, t in texte.items():
     (R / f"{lang}.lproj").mkdir(parents=True, exist_ok=True)
-    (R / f"{lang}.lproj/Localizable.strings").write_text("\n".join(f'"{x[0]}" = "{esc(x[i])}";' for x in X) + "\n", encoding="utf-8")
-print(len(X), "Texte")
+    (R / f"{lang}.lproj/Localizable.strings").write_text("\n".join(f'"{k}" = "{esc(t[k])}";' for k in keys) + "\n", encoding="utf-8")
+    (R / f"{lang}.lproj/InfoPlist.strings").write_text(f'"CFBundleDisplayName" = "{NAMEN[lang]}";\n', encoding="utf-8")
+print(len(X), "Texte,", len(texte), "Sprachen")

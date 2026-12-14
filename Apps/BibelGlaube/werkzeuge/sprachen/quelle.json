@@ -1,0 +1,1267 @@
+[
+ {
+  "key": "tab.today",
+  "de": "Heute",
+  "en": "Today"
+ },
+ {
+  "key": "tab.bible",
+  "de": "Bibel",
+  "en": "Bible"
+ },
+ {
+  "key": "tab.plans",
+  "de": "Pläne",
+  "en": "Plans"
+ },
+ {
+  "key": "tab.discover",
+  "de": "Entdecken",
+  "en": "Discover"
+ },
+ {
+  "key": "tab.me",
+  "de": "Ich",
+  "en": "Me"
+ },
+ {
+  "key": "common.cancel",
+  "de": "Abbrechen",
+  "en": "Cancel"
+ },
+ {
+  "key": "common.close",
+  "de": "Schließen",
+  "en": "Close"
+ },
+ {
+  "key": "common.done",
+  "de": "Fertig",
+  "en": "Done"
+ },
+ {
+  "key": "common.save",
+  "de": "Sichern",
+  "en": "Save"
+ },
+ {
+  "key": "action.read",
+  "de": "Lesen",
+  "en": "Read"
+ },
+ {
+  "key": "action.share",
+  "de": "Teilen",
+  "en": "Share"
+ },
+ {
+  "key": "action.note",
+  "de": "Notiz",
+  "en": "Note"
+ },
+ {
+  "key": "action.bookmark",
+  "de": "Lesezeichen",
+  "en": "Bookmark"
+ },
+ {
+  "key": "action.copy",
+  "de": "Kopieren",
+  "en": "Copy"
+ },
+ {
+  "key": "color.yellow",
+  "de": "Gelb",
+  "en": "Yellow"
+ },
+ {
+  "key": "color.green",
+  "de": "Grün",
+  "en": "Green"
+ },
+ {
+  "key": "color.blue",
+  "de": "Blau",
+  "en": "Blue"
+ },
+ {
+  "key": "color.pink",
+  "de": "Rosa",
+  "en": "Pink"
+ },
+ {
+  "key": "color.violet",
+  "de": "Violett",
+  "en": "Violet"
+ },
+ {
+  "key": "color.none",
+  "de": "Markierung entfernen",
+  "en": "Remove highlight"
+ },
+ {
+  "key": "streak.days",
+  "de": "%d Tage in Folge",
+  "en": "%d days in a row"
+ },
+ {
+  "key": "week.read",
+  "de": "gelesen",
+  "en": "read"
+ },
+ {
+  "key": "today.verse",
+  "de": "Tagesvers",
+  "en": "Verse of the day"
+ },
+ {
+  "key": "today.plan",
+  "de": "Heutiger Plan",
+  "en": "Today's plan"
+ },
+ {
+  "key": "today.continue",
+  "de": "Weiterlesen",
+  "en": "Continue reading"
+ },
+ {
+  "key": "today.streak.detail",
+  "de": "Serie",
+  "en": "Streak"
+ },
+ {
+  "key": "today.prayer.label",
+  "de": "Gebetsanliegen",
+  "en": "Prayer request"
+ },
+ {
+  "key": "today.prayer.empty",
+  "de": "Ein Anliegen notieren",
+  "en": "Write down a request"
+ },
+ {
+  "key": "today.noPlan",
+  "de": "Wähle einen Leseplan. Jeden Tag ein kleines Stück, in deinem Tempo.",
+  "en": "Choose a reading plan. A small part each day, at your own pace."
+ },
+ {
+  "key": "today.choosePlan",
+  "de": "Plan wählen",
+  "en": "Choose a plan"
+ },
+ {
+  "key": "reader.choose",
+  "de": "Stelle wählen, jetzt %@",
+  "en": "Choose passage, now %@"
+ },
+ {
+  "key": "reader.font.bigger",
+  "de": "Schrift größer",
+  "en": "Larger text"
+ },
+ {
+  "key": "reader.font.smaller",
+  "de": "Schrift kleiner",
+  "en": "Smaller text"
+ },
+ {
+  "key": "reader.planStep",
+  "de": "Tag %1$d · Kapitel %2$d von %3$d",
+  "en": "Day %1$d · chapter %2$d of %3$d"
+ },
+ {
+  "key": "reader.done",
+  "de": "Gelesen",
+  "en": "Done reading"
+ },
+ {
+  "key": "reader.next",
+  "de": "Weiter: %@",
+  "en": "Next: %@"
+ },
+ {
+  "key": "reader.verse",
+  "de": "Vers %d",
+  "en": "Verse %d"
+ },
+ {
+  "key": "reader.verses",
+  "de": "%d Verse",
+  "en": "%d verses"
+ },
+ {
+  "key": "reader.verse.hint",
+  "de": "Antippen, um den Vers zu markieren, eine Notiz zu schreiben oder ihn zu teilen.",
+  "en": "Tap to highlight, add a note or share this verse."
+ },
+ {
+  "key": "note.field",
+  "de": "Deine Notiz",
+  "en": "Your note"
+ },
+ {
+  "key": "note.private",
+  "de": "Notizen sind privat und bleiben auf diesem iPhone.",
+  "en": "Notes are private and are kept on this iPhone."
+ },
+ {
+  "key": "picker.title",
+  "de": "Stelle wählen",
+  "en": "Choose passage"
+ },
+ {
+  "key": "picker.ot",
+  "de": "Altes Testament",
+  "en": "Old Testament"
+ },
+ {
+  "key": "picker.nt",
+  "de": "Neues Testament",
+  "en": "New Testament"
+ },
+ {
+  "key": "picker.recent",
+  "de": "Zuletzt gelesen",
+  "en": "Recently read"
+ },
+ {
+  "key": "picker.chapters",
+  "de": "%d Kapitel",
+  "en": "%d chapters"
+ },
+ {
+  "key": "search.title",
+  "de": "Suche",
+  "en": "Search"
+ },
+ {
+  "key": "search.placeholder",
+  "de": "Wort oder Satz suchen",
+  "en": "Search a word or phrase"
+ },
+ {
+  "key": "search.none",
+  "de": "Nichts gefunden",
+  "en": "Nothing found"
+ },
+ {
+  "key": "search.count",
+  "de": "%d Treffer",
+  "en": "%d results"
+ },
+ {
+  "key": "plans.mine",
+  "de": "Meine Pläne",
+  "en": "My plans"
+ },
+ {
+  "key": "plans.discover",
+  "de": "Entdecken nach Themen",
+  "en": "Discover by topic"
+ },
+ {
+  "key": "plans.finished",
+  "de": "Abgeschlossen",
+  "en": "Finished"
+ },
+ {
+  "key": "plans.none",
+  "de": "Noch kein Plan. Wähle unten einen aus.",
+  "en": "No plan yet. Pick one below."
+ },
+ {
+  "key": "plans.days",
+  "de": "%d Tage",
+  "en": "%d days"
+ },
+ {
+  "key": "plan.ofDays",
+  "de": "%1$d von %2$d",
+  "en": "%1$d of %2$d"
+ },
+ {
+  "key": "plan.dayOf",
+  "de": "Tag %1$d von %2$d",
+  "en": "Day %1$d of %2$d"
+ },
+ {
+  "key": "plan.behind",
+  "de": "%d Tage im Rückstand",
+  "en": "%d days behind"
+ },
+ {
+  "key": "plan.catchUp",
+  "de": "Aufholen",
+  "en": "Catch up"
+ },
+ {
+  "key": "plan.start",
+  "de": "Plan beginnen",
+  "en": "Start plan"
+ },
+ {
+  "key": "plan.readDay",
+  "de": "Tag %d lesen",
+  "en": "Read day %d"
+ },
+ {
+  "key": "plan.day",
+  "de": "Tag %d",
+  "en": "Day %d"
+ },
+ {
+  "key": "plan.days",
+  "de": "Alle Tage",
+  "en": "All days"
+ },
+ {
+  "key": "plan.private",
+  "de": "Dein Fortschritt bleibt auf diesem iPhone. Kein Konto nötig.",
+  "en": "Your progress is kept on this iPhone. No account needed."
+ },
+ {
+  "key": "plan.stop",
+  "de": "Plan beenden",
+  "en": "Stop plan"
+ },
+ {
+  "key": "plan.stop.confirm",
+  "de": "Plan beenden? Der Fortschritt wird gelöscht.",
+  "en": "Stop this plan? Your progress will be deleted."
+ },
+ {
+  "key": "topic.start",
+  "de": "Anfangen",
+  "en": "Getting started"
+ },
+ {
+  "key": "topic.comfort",
+  "de": "Trost",
+  "en": "Comfort"
+ },
+ {
+  "key": "topic.hope",
+  "de": "Hoffnung",
+  "en": "Hope"
+ },
+ {
+  "key": "topic.prayer",
+  "de": "Gebet",
+  "en": "Prayer"
+ },
+ {
+  "key": "topic.book",
+  "de": "Ein Buch lesen",
+  "en": "Read a book"
+ },
+ {
+  "key": "topic.year",
+  "de": "Große Pläne",
+  "en": "Big plans"
+ },
+ {
+  "key": "plan.anfang5",
+  "de": "Erste Schritte",
+  "en": "First steps"
+ },
+ {
+  "key": "plan.anfang5.d",
+  "de": "Fünf bekannte Kapitel für den Anfang: wer Jesus ist, was Gnade heißt und wie Gott sorgt.",
+  "en": "Five well-known chapters to begin with: who Jesus is, what grace means and how God cares."
+ },
+ {
+  "key": "plan.trost7",
+  "de": "Trost in 7 Tagen",
+  "en": "Comfort in 7 days"
+ },
+ {
+  "key": "plan.trost7.d",
+  "de": "Ein Kapitel am Tag für schwere Zeiten, aus Psalmen, Propheten und Briefen.",
+  "en": "One chapter a day for hard times, from Psalms, prophets and letters."
+ },
+ {
+  "key": "plan.hoffnung10",
+  "de": "Hoffnung in 10 Tagen",
+  "en": "Hope in 10 days"
+ },
+ {
+  "key": "plan.hoffnung10.d",
+  "de": "Zehn Kapitel über Hoffnung, vom Psalm bis zur Offenbarung.",
+  "en": "Ten chapters about hope, from the Psalms to Revelation."
+ },
+ {
+  "key": "plan.gebet14",
+  "de": "Beten lernen in 14 Tagen",
+  "en": "Learning to pray in 14 days"
+ },
+ {
+  "key": "plan.gebet14.d",
+  "de": "Gebete der Bibel lesen: Psalmen, das Vaterunser und Gebete der ersten Christen.",
+  "en": "Read the prayers of the Bible: Psalms, the Lord's Prayer and prayers of the first Christians."
+ },
+ {
+  "key": "plan.psalmen30",
+  "de": "Psalmen in 30 Tagen",
+  "en": "Psalms in 30 days"
+ },
+ {
+  "key": "plan.psalmen30.d",
+  "de": "Alle 150 Psalmen, etwa fünf am Tag.",
+  "en": "All 150 Psalms, about five a day."
+ },
+ {
+  "key": "plan.sprueche31",
+  "de": "Sprüche in 31 Tagen",
+  "en": "Proverbs in 31 days"
+ },
+ {
+  "key": "plan.sprueche31.d",
+  "de": "Ein Kapitel Sprüche für jeden Tag des Monats.",
+  "en": "One chapter of Proverbs for each day of the month."
+ },
+ {
+  "key": "plan.markus16",
+  "de": "Markus in 16 Tagen",
+  "en": "Mark in 16 days"
+ },
+ {
+  "key": "plan.markus16.d",
+  "de": "Das kürzeste Evangelium, ein Kapitel am Tag.",
+  "en": "The shortest Gospel, one chapter a day."
+ },
+ {
+  "key": "plan.johannes21",
+  "de": "Johannes in 21 Tagen",
+  "en": "John in 21 days"
+ },
+ {
+  "key": "plan.johannes21.d",
+  "de": "Das Johannes-Evangelium, ein Kapitel am Tag.",
+  "en": "The Gospel of John, one chapter a day."
+ },
+ {
+  "key": "plan.evangelien40",
+  "de": "Die Evangelien in 40 Tagen",
+  "en": "The Gospels in 40 days"
+ },
+ {
+  "key": "plan.evangelien40.d",
+  "de": "Matthäus, Markus, Lukas und Johannes, gut zwei Kapitel am Tag.",
+  "en": "Matthew, Mark, Luke and John, a little over two chapters a day."
+ },
+ {
+  "key": "plan.nt90",
+  "de": "Das Neue Testament in 90 Tagen",
+  "en": "The New Testament in 90 days"
+ },
+ {
+  "key": "plan.nt90.d",
+  "de": "Alle 27 Bücher des Neuen Testaments, etwa drei Kapitel am Tag.",
+  "en": "All 27 books of the New Testament, about three chapters a day."
+ },
+ {
+  "key": "plan.bibel365",
+  "de": "Die Bibel in einem Jahr",
+  "en": "The Bible in one year"
+ },
+ {
+  "key": "plan.bibel365.d",
+  "de": "Von 1. Mose bis zur Offenbarung, drei bis vier Kapitel am Tag.",
+  "en": "From Genesis to Revelation, three to four chapters a day."
+ },
+ {
+  "key": "done.title",
+  "de": "Tag %d geschafft",
+  "en": "Day %d done"
+ },
+ {
+  "key": "done.planTitle",
+  "de": "Plan geschafft",
+  "en": "Plan finished"
+ },
+ {
+  "key": "done.sub",
+  "de": "%@ gelesen. Schön, dass du dabei bist.",
+  "en": "You read %@. Good to have you here."
+ },
+ {
+  "key": "done.week",
+  "de": "Diese Woche",
+  "en": "This week"
+ },
+ {
+  "key": "done.tomorrow",
+  "de": "Morgen: %@",
+  "en": "Tomorrow: %@"
+ },
+ {
+  "key": "done.reminder",
+  "de": "Erinnerung täglich um %@",
+  "en": "Daily reminder at %@"
+ },
+ {
+  "key": "done.noReminder",
+  "de": "Keine Erinnerung eingestellt",
+  "en": "No reminder set"
+ },
+ {
+  "key": "discover.topics",
+  "de": "Themen",
+  "en": "Topics"
+ },
+ {
+  "key": "discover.search",
+  "de": "Suche",
+  "en": "Search"
+ },
+ {
+  "key": "discover.prayers",
+  "de": "Gebete",
+  "en": "Prayers"
+ },
+ {
+  "key": "topic.verses",
+  "de": "%d Verse",
+  "en": "%d verses"
+ },
+ {
+  "key": "vtopic.comfort",
+  "de": "Trost",
+  "en": "Comfort"
+ },
+ {
+  "key": "vtopic.fear",
+  "de": "Gegen die Angst",
+  "en": "When afraid"
+ },
+ {
+  "key": "vtopic.hope",
+  "de": "Hoffnung",
+  "en": "Hope"
+ },
+ {
+  "key": "vtopic.peace",
+  "de": "Frieden",
+  "en": "Peace"
+ },
+ {
+  "key": "vtopic.thanks",
+  "de": "Dank",
+  "en": "Thanks"
+ },
+ {
+  "key": "vtopic.love",
+  "de": "Liebe",
+  "en": "Love"
+ },
+ {
+  "key": "prayer.placeholder",
+  "de": "Wofür möchtest du beten?",
+  "en": "What would you like to pray for?"
+ },
+ {
+  "key": "prayer.add",
+  "de": "Hinzufügen",
+  "en": "Add"
+ },
+ {
+  "key": "prayer.private",
+  "de": "Gebete sind privat und bleiben auf diesem iPhone. Antippen, wenn ein Gebet erhört ist.",
+  "en": "Prayers are private and are kept on this iPhone. Tap when a prayer has been answered."
+ },
+ {
+  "key": "prayer.open",
+  "de": "Offen",
+  "en": "Open"
+ },
+ {
+  "key": "prayer.answered",
+  "de": "Erhört",
+  "en": "Answered"
+ },
+ {
+  "key": "prayer.answeredOn",
+  "de": "erhört am %@",
+  "en": "answered on %@"
+ },
+ {
+  "key": "prayer.since",
+  "de": "seit %@",
+  "en": "since %@"
+ },
+ {
+  "key": "prayer.hint",
+  "de": "Antippen, um als erhört zu markieren",
+  "en": "Tap to mark as answered"
+ },
+ {
+  "key": "me.collection",
+  "de": "Meine Sammlung",
+  "en": "My collection"
+ },
+ {
+  "key": "me.highlights",
+  "de": "Markierungen",
+  "en": "Highlights"
+ },
+ {
+  "key": "me.notes",
+  "de": "Notizen",
+  "en": "Notes"
+ },
+ {
+  "key": "me.bookmarks",
+  "de": "Lesezeichen",
+  "en": "Bookmarks"
+ },
+ {
+  "key": "me.badges",
+  "de": "Abzeichen",
+  "en": "Badges"
+ },
+ {
+  "key": "me.settings",
+  "de": "Einstellungen",
+  "en": "Settings"
+ },
+ {
+  "key": "me.about",
+  "de": "Über die Texte (gemeinfrei)",
+  "en": "About the texts (public domain)"
+ },
+ {
+  "key": "me.export",
+  "de": "Notizen als Text teilen",
+  "en": "Share notes as text"
+ },
+ {
+  "key": "me.private",
+  "de": "Ohne Konto. Notizen, Markierungen und Pläne bleiben auf diesem iPhone.",
+  "en": "No account. Notes, highlights and plans are kept on this iPhone."
+ },
+ {
+  "key": "me.empty",
+  "de": "Noch nichts hier. Tippe beim Lesen auf einen Vers.",
+  "en": "Nothing here yet. Tap a verse while reading."
+ },
+ {
+  "key": "me.search",
+  "de": "In Versen und Notizen suchen",
+  "en": "Search verses and notes"
+ },
+ {
+  "key": "settings.translation",
+  "de": "Übersetzung",
+  "en": "Translation"
+ },
+ {
+  "key": "settings.font",
+  "de": "Schrift",
+  "en": "Text size"
+ },
+ {
+  "key": "settings.fontSize",
+  "de": "Schriftgröße %d",
+  "en": "Text size %d"
+ },
+ {
+  "key": "settings.reminder",
+  "de": "Tägliche Erinnerung",
+  "en": "Daily reminder"
+ },
+ {
+  "key": "settings.reminderTime",
+  "de": "Uhrzeit",
+  "en": "Time"
+ },
+ {
+  "key": "settings.appearance",
+  "de": "Aussehen",
+  "en": "Appearance"
+ },
+ {
+  "key": "settings.appearance.system",
+  "de": "Wie das iPhone",
+  "en": "Like the iPhone"
+ },
+ {
+  "key": "settings.appearance.light",
+  "de": "Hell",
+  "en": "Light"
+ },
+ {
+  "key": "settings.appearance.dark",
+  "de": "Dunkel (Nachtmodus)",
+  "en": "Dark (night mode)"
+ },
+ {
+  "key": "about.footer",
+  "de": "Beide Übersetzungen sind gemeinfrei. Der Wortlaut ist unverändert übernommen; Fehler der Vorlage bleiben möglich.",
+  "en": "Both translations are in the public domain. The wording is unchanged; errors in the source remain possible."
+ },
+ {
+  "key": "about.plans",
+  "de": "Lesepläne, Themen und der Tagesvers sind eigene Zusammenstellungen von Bibelstellen ohne Auslegung.",
+  "en": "Reading plans, topics and the verse of the day are our own selections of passages, without commentary."
+ },
+ {
+  "key": "paywall.headline",
+  "de": "Bibel & Glaube Plus",
+  "en": "Bible & Faith Plus"
+ },
+ {
+  "key": "paywall.sub",
+  "de": "Die ganze Bibel bleibt immer gratis. Plus schenkt dir mehr Raum für Pläne, Notizen und Gebete.",
+  "en": "The whole Bible is always free. Plus gives you more room for plans, notes and prayers."
+ },
+ {
+  "key": "paywall.b.read",
+  "de": "Ganze Bibel, Suche, Tagesvers",
+  "en": "Whole Bible, search, verse of the day"
+ },
+ {
+  "key": "paywall.b.plans",
+  "de": "Lesepläne gleichzeitig",
+  "en": "Reading plans at the same time"
+ },
+ {
+  "key": "paywall.b.notes",
+  "de": "Notizen zu Versen",
+  "en": "Notes on verses"
+ },
+ {
+  "key": "paywall.b.prayers",
+  "de": "Gebetsliste mit „erhört“",
+  "en": "Prayer list with “answered”"
+ },
+ {
+  "key": "paywall.b.export",
+  "de": "Notizen als Text teilen",
+  "en": "Share notes as text"
+ },
+ {
+  "key": "paywall.free",
+  "de": "Gratis bleiben: Bibel lesen, Suche, Tagesvers, Markieren, Lesezeichen, ein Plan und fünf Notizen.",
+  "en": "Always free: reading, search, verse of the day, highlights, bookmarks, one plan and five notes."
+ },
+ {
+  "key": "q.welcome.title",
+  "de": "Jeden Tag ein Stück Bibel",
+  "en": "A little Bible every day"
+ },
+ {
+  "key": "q.welcome.sub",
+  "de": "Lesen, markieren, notieren. Still und privat.",
+  "en": "Read, highlight, take notes. Quiet and private."
+ },
+ {
+  "key": "q.welcome.b1",
+  "de": "Die ganze Bibel, auch ohne Internet",
+  "en": "The whole Bible, even offline"
+ },
+ {
+  "key": "q.welcome.b2",
+  "de": "Lesepläne mit Erinnerung und Aufholen",
+  "en": "Reading plans with reminders and catch-up"
+ },
+ {
+  "key": "q.welcome.b3",
+  "de": "Kein Konto: Notizen und Pläne bleiben auf diesem iPhone",
+  "en": "No account: notes and plans are kept on this iPhone"
+ },
+ {
+  "key": "q.experience.title",
+  "de": "Wie gut kennst du die Bibel?",
+  "en": "How well do you know the Bible?"
+ },
+ {
+  "key": "q.experience.new",
+  "de": "Ich fange gerade an",
+  "en": "I'm just starting"
+ },
+ {
+  "key": "q.experience.sometimes",
+  "de": "Ich lese ab und zu",
+  "en": "I read now and then"
+ },
+ {
+  "key": "q.experience.daily",
+  "de": "Ich lese regelmäßig",
+  "en": "I read regularly"
+ },
+ {
+  "key": "q.minutes.title",
+  "de": "Wie viel Zeit hast du am Tag?",
+  "en": "How much time do you have each day?"
+ },
+ {
+  "key": "q.minutes.5",
+  "de": "Etwa 5 Minuten",
+  "en": "About 5 minutes"
+ },
+ {
+  "key": "q.minutes.10",
+  "de": "Etwa 10 Minuten",
+  "en": "About 10 minutes"
+ },
+ {
+  "key": "q.minutes.20",
+  "de": "20 Minuten oder mehr",
+  "en": "20 minutes or more"
+ },
+ {
+  "key": "q.time.title",
+  "de": "Wann möchtest du lesen?",
+  "en": "When would you like to read?"
+ },
+ {
+  "key": "q.time.sub",
+  "de": "Wir erinnern dich einmal am Tag. Das lässt sich jederzeit ändern.",
+  "en": "We'll remind you once a day. You can change this any time."
+ },
+ {
+  "key": "q.time.morning",
+  "de": "Morgens",
+  "en": "Morning"
+ },
+ {
+  "key": "q.time.noon",
+  "de": "Mittags",
+  "en": "Midday"
+ },
+ {
+  "key": "q.time.evening",
+  "de": "Abends",
+  "en": "Evening"
+ },
+ {
+  "key": "q.time.none",
+  "de": "Ohne Erinnerung",
+  "en": "No reminder"
+ },
+ {
+  "key": "settings.language",
+  "de": "Sprache",
+  "en": "Language"
+ },
+ {
+  "key": "settings.language.system",
+  "de": "Wie das iPhone",
+  "en": "Same as iPhone"
+ },
+ {
+  "key": "q.finish",
+  "de": "Meinen Plan zeigen",
+  "en": "Show my plan"
+ },
+ {
+  "key": "first.label",
+  "de": "Dein erster Plan",
+  "en": "Your first plan"
+ },
+ {
+  "key": "first.privacy",
+  "de": "Kein Konto, keine Anmeldung. Dein Fortschritt bleibt auf diesem iPhone.",
+  "en": "No account, no sign-up. Your progress is kept on this iPhone."
+ },
+ {
+  "key": "first.start",
+  "de": "Mit diesem Plan beginnen",
+  "en": "Start with this plan"
+ },
+ {
+  "key": "first.skip",
+  "de": "Erst einmal umsehen",
+  "en": "Just look around first"
+ },
+ {
+  "key": "reminder.title",
+  "de": "Zeit für deine Bibel",
+  "en": "Time for your Bible"
+ },
+ {
+  "key": "reminder.body",
+  "de": "Dein heutiger Abschnitt wartet auf dich.",
+  "en": "Today's reading is waiting for you."
+ },
+ {
+  "key": "badge.first_day",
+  "de": "Erster Lesetag",
+  "en": "First reading day"
+ },
+ {
+  "key": "badge.first_day.d",
+  "de": "Du hast zum ersten Mal gelesen.",
+  "en": "You read for the first time."
+ },
+ {
+  "key": "badge.streak_7",
+  "de": "Eine Woche",
+  "en": "One week"
+ },
+ {
+  "key": "badge.streak_7.d",
+  "de": "Sieben Tage in Folge gelesen.",
+  "en": "Read seven days in a row."
+ },
+ {
+  "key": "badge.first_plan",
+  "de": "Plan geschafft",
+  "en": "Plan finished"
+ },
+ {
+  "key": "badge.first_plan.d",
+  "de": "Deinen ersten Leseplan beendet.",
+  "en": "Finished your first reading plan."
+ },
+ {
+  "key": "badge.notes_10",
+  "de": "Gedanken gesammelt",
+  "en": "Thoughts collected"
+ },
+ {
+  "key": "badge.notes_10.d",
+  "de": "Zehn Notizen geschrieben.",
+  "en": "Wrote ten notes."
+ },
+ {
+  "key": "demo.note",
+  "de": "Gott schickt nicht, um zu richten. Das will ich mir merken.",
+  "en": "God did not send to condemn. I want to remember that."
+ },
+ {
+  "key": "demo.prayer",
+  "de": "Für Mama: Genesung",
+  "en": "For Mum: recovery"
+ },
+ {
+  "key": "book.GEN",
+  "de": "1. Mose",
+  "en": "Genesis"
+ },
+ {
+  "key": "book.EXO",
+  "de": "2. Mose",
+  "en": "Exodus"
+ },
+ {
+  "key": "book.LEV",
+  "de": "3. Mose",
+  "en": "Leviticus"
+ },
+ {
+  "key": "book.NUM",
+  "de": "4. Mose",
+  "en": "Numbers"
+ },
+ {
+  "key": "book.DEU",
+  "de": "5. Mose",
+  "en": "Deuteronomy"
+ },
+ {
+  "key": "book.JOS",
+  "de": "Josua",
+  "en": "Joshua"
+ },
+ {
+  "key": "book.JDG",
+  "de": "Richter",
+  "en": "Judges"
+ },
+ {
+  "key": "book.RUT",
+  "de": "Rut",
+  "en": "Ruth"
+ },
+ {
+  "key": "book.1SA",
+  "de": "1. Samuel",
+  "en": "1 Samuel"
+ },
+ {
+  "key": "book.2SA",
+  "de": "2. Samuel",
+  "en": "2 Samuel"
+ },
+ {
+  "key": "book.1KI",
+  "de": "1. Könige",
+  "en": "1 Kings"
+ },
+ {
+  "key": "book.2KI",
+  "de": "2. Könige",
+  "en": "2 Kings"
+ },
+ {
+  "key": "book.1CH",
+  "de": "1. Chronik",
+  "en": "1 Chronicles"
+ },
+ {
+  "key": "book.2CH",
+  "de": "2. Chronik",
+  "en": "2 Chronicles"
+ },
+ {
+  "key": "book.EZR",
+  "de": "Esra",
+  "en": "Ezra"
+ },
+ {
+  "key": "book.NEH",
+  "de": "Nehemia",
+  "en": "Nehemiah"
+ },
+ {
+  "key": "book.EST",
+  "de": "Ester",
+  "en": "Esther"
+ },
+ {
+  "key": "book.JOB",
+  "de": "Hiob",
+  "en": "Job"
+ },
+ {
+  "key": "book.PSA",
+  "de": "Psalmen",
+  "en": "Psalms"
+ },
+ {
+  "key": "book.PRO",
+  "de": "Sprüche",
+  "en": "Proverbs"
+ },
+ {
+  "key": "book.ECC",
+  "de": "Prediger",
+  "en": "Ecclesiastes"
+ },
+ {
+  "key": "book.SNG",
+  "de": "Hoheslied",
+  "en": "Song of Songs"
+ },
+ {
+  "key": "book.ISA",
+  "de": "Jesaja",
+  "en": "Isaiah"
+ },
+ {
+  "key": "book.JER",
+  "de": "Jeremia",
+  "en": "Jeremiah"
+ },
+ {
+  "key": "book.LAM",
+  "de": "Klagelieder",
+  "en": "Lamentations"
+ },
+ {
+  "key": "book.EZK",
+  "de": "Hesekiel",
+  "en": "Ezekiel"
+ },
+ {
+  "key": "book.DAN",
+  "de": "Daniel",
+  "en": "Daniel"
+ },
+ {
+  "key": "book.HOS",
+  "de": "Hosea",
+  "en": "Hosea"
+ },
+ {
+  "key": "book.JOL",
+  "de": "Joel",
+  "en": "Joel"
+ },
+ {
+  "key": "book.AMO",
+  "de": "Amos",
+  "en": "Amos"
+ },
+ {
+  "key": "book.OBA",
+  "de": "Obadja",
+  "en": "Obadiah"
+ },
+ {
+  "key": "book.JON",
+  "de": "Jona",
+  "en": "Jonah"
+ },
+ {
+  "key": "book.MIC",
+  "de": "Micha",
+  "en": "Micah"
+ },
+ {
+  "key": "book.NAM",
+  "de": "Nahum",
+  "en": "Nahum"
+ },
+ {
+  "key": "book.HAB",
+  "de": "Habakuk",
+  "en": "Habakkuk"
+ },
+ {
+  "key": "book.ZEP",
+  "de": "Zefanja",
+  "en": "Zephaniah"
+ },
+ {
+  "key": "book.HAG",
+  "de": "Haggai",
+  "en": "Haggai"
+ },
+ {
+  "key": "book.ZEC",
+  "de": "Sacharja",
+  "en": "Zechariah"
+ },
+ {
+  "key": "book.MAL",
+  "de": "Maleachi",
+  "en": "Malachi"
+ },
+ {
+  "key": "book.MAT",
+  "de": "Matthäus",
+  "en": "Matthew"
+ },
+ {
+  "key": "book.MRK",
+  "de": "Markus",
+  "en": "Mark"
+ },
+ {
+  "key": "book.LUK",
+  "de": "Lukas",
+  "en": "Luke"
+ },
+ {
+  "key": "book.JHN",
+  "de": "Johannes",
+  "en": "John"
+ },
+ {
+  "key": "book.ACT",
+  "de": "Apostelgeschichte",
+  "en": "Acts"
+ },
+ {
+  "key": "book.ROM",
+  "de": "Römer",
+  "en": "Romans"
+ },
+ {
+  "key": "book.1CO",
+  "de": "1. Korinther",
+  "en": "1 Corinthians"
+ },
+ {
+  "key": "book.2CO",
+  "de": "2. Korinther",
+  "en": "2 Corinthians"
+ },
+ {
+  "key": "book.GAL",
+  "de": "Galater",
+  "en": "Galatians"
+ },
+ {
+  "key": "book.EPH",
+  "de": "Epheser",
+  "en": "Ephesians"
+ },
+ {
+  "key": "book.PHP",
+  "de": "Philipper",
+  "en": "Philippians"
+ },
+ {
+  "key": "book.COL",
+  "de": "Kolosser",
+  "en": "Colossians"
+ },
+ {
+  "key": "book.1TH",
+  "de": "1. Thessalonicher",
+  "en": "1 Thessalonians"
+ },
+ {
+  "key": "book.2TH",
+  "de": "2. Thessalonicher",
+  "en": "2 Thessalonians"
+ },
+ {
+  "key": "book.1TI",
+  "de": "1. Timotheus",
+  "en": "1 Timothy"
+ },
+ {
+  "key": "book.2TI",
+  "de": "2. Timotheus",
+  "en": "2 Timothy"
+ },
+ {
+  "key": "book.TIT",
+  "de": "Titus",
+  "en": "Titus"
+ },
+ {
+  "key": "book.PHM",
+  "de": "Philemon",
+  "en": "Philemon"
+ },
+ {
+  "key": "book.HEB",
+  "de": "Hebräer",
+  "en": "Hebrews"
+ },
+ {
+  "key": "book.JAS",
+  "de": "Jakobus",
+  "en": "James"
+ },
+ {
+  "key": "book.1PE",
+  "de": "1. Petrus",
+  "en": "1 Peter"
+ },
+ {
+  "key": "book.2PE",
+  "de": "2. Petrus",
+  "en": "2 Peter"
+ },
+ {
+  "key": "book.1JN",
+  "de": "1. Johannes",
+  "en": "1 John"
+ },
+ {
+  "key": "book.2JN",
+  "de": "2. Johannes",
+  "en": "2 John"
+ },
+ {
+  "key": "book.3JN",
+  "de": "3. Johannes",
+  "en": "3 John"
+ },
+ {
+  "key": "book.JUD",
+  "de": "Judas",
+  "en": "Jude"
+ },
+ {
+  "key": "book.REV",
+  "de": "Offenbarung",
+  "en": "Revelation"
+ }
+]
