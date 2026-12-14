@@ -3,60 +3,60 @@
  "name": "Fahrzeug-Check (Autolupe)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "carVertical (wird mit Zahlen bestätigt)",
+ "leitbild": "carVertical (DE: App Store 4,7★, ca. 2.000–2.850 Bewertungen; Firma 75,8 Mio € Umsatz 2025) · US: CARFAX (4,9★, ca. 368.000)",
  "kurz": "Gebrauchtwagen-Besichtigung mit Fotos und KI: Prüfbericht, Verhandlungsliste, Fahrgestellnummer offline – ohne Datenkauf, ohne Konto.",
- "aktualisiert": "2026-12-14 17:04 Wien",
+ "aktualisiert": "2026-12-14 17:08 Wien",
  "von": "1 App-Programmierung › Fahrzeug-Check (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 0,
- "stand": "Gestartet: Zweig claude/fahrzeugcheck-leitbild, Steckbrief, Annahmen (Name Autolupe, Nische Foto-Besichtigung), Hürden eingetragen; Leitbild-Recherche läuft.",
+ "fortschritt": 26,
+ "stand": "Leitbild und Soll fertig (LEITBILD.md, SOLL.md auf claude/fahrzeugcheck-leitbild); Entwürfe laufen.",
  "stand_datum": "2026-12-14",
- "naechstes": "LEITBILD.md fertig, dann SOLL.md und Entwürfe (5 Grundstile, je Bildschirm 5 Varianten, Astra entwirft mit).",
+ "naechstes": "5 Grundstile + 7 Bildschirme × 5 Varianten, Astra-Entwurfsauftrag.",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "carVertical DE 4,7★ (2.000–2.850), US CARFAX 4,9★ (368.000); LEITBILD.md §1",
    "link": ""
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Preise 24,99 € (App)/38,99 € (Web); Bildschirmfotos nicht abrufbar (Netz gesperrt) – Nachtrag über Videos",
    "link": ""
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Ablauf VIN → Bericht holen → Paket → Zahlung → Bericht/PDF",
    "link": ""
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Lob: schnell, Verhandeln, Tacho-Betrug; Klage: teuer, leere Berichte, Erstattung",
    "link": ""
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "6 Videos an den Video-Chat (docs/leitbild/videos/auftraege.md)",
    "link": ""
   },
   {
@@ -72,44 +72,44 @@
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "LEITBILD.md §7",
    "link": ""
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md §8 (Tabs aus Hilfe abgeleitet)",
    "link": ""
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md: Foto-Rundgang + VIN offline, ohne Datenkauf",
    "link": ""
   },
   {
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "classic|segments|tiles|mittig|straightToScan|calm|checklist|none|timeline|filled|rounded,solid|grouped|default,heavy (Abstand ≥ 8)",
    "link": ""
   },
   {
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
    "link": ""
   },
@@ -383,8 +383,32 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Leitbild (carVertical/CARFAX), Soll, Aufbau-Variante, Video-Auftrag."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Start durch Konto 2: Zweig, Steckbrief, Annahmen, Hürden, Leitbild-Recherche."
   }
  ],
- "ergebnisse": []
+ "ergebnisse": [
+  {
+   "titel": "Leitbild carVertical",
+   "repo_pfad": "Apps/Autolupe/LEITBILD.md",
+   "zweig": "claude/fahrzeugcheck-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Soll-Konzept",
+   "repo_pfad": "Apps/Autolupe/SOLL.md",
+   "zweig": "claude/fahrzeugcheck-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  }
+ ],
+ "leitbild_info": {
+  "apple_id": "ja (auch Google)",
+  "icloud_abgleich": "Konto mit „Meine Berichte“ und Guthaben (eigene Cloud, nicht iCloud)",
+  "webversion": "ja, Hauptweg"
+ }
 }

@@ -415,3 +415,18 @@ Bitte 2–3 aktuelle Rundgänge zu theorie24 „Führerschein 2026“ (App, nich
 Je Video: Menüleiste, Start (Prüfungsampel: wie berechnet, wo), Lernen nach Themen/Fragebögen mit Zahl der Tipps, Frage-Bildschirm (Bild/Video, Ankreuzen,
 Zahleneingabe, Abgeben, Erklärung), Prüfungssimulation (Zeit, Übersicht, Ergebnis), Statistik, Bezahlseite (wann, Preise). Keine Bilder übernehmen.
 Ablage: `docs/leitbild/videos/Vorfahrt/`.
+## 2026-12-14 | Fahrzeug-Check (Ordner Autolupe) | Leitbild carVertical, Abgleich CARFAX
+
+Chat „1 App-Programmierung › Fahrzeug-Check“ (Konto 2, Zweig `claude/fahrzeugcheck-leitbild`). Links aus der echten Websuche (14.12.2026).
+Je Video beschreiben: Menüleiste (Zahl, Namen, Reihenfolge der Reiter), Startseite (Feld Fahrgestellnummer, Kamera-Scan ja/nein), Ablauf „Bericht holen“
+Schritt für Schritt mit Zahl der Tipps (Vorschau, Paketwahl, Bezahlen), Aufbau des Berichts (Abschnitte, Reihenfolge, Diagramme Kilometerstand, Schadenbilder,
+Bewertungszahl), Meine Berichte, Konto/Anmeldung, Bezahlseite (Stufen, Preise). Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Autolupe/`.
+
+| Nr. | Titel | Kanal | Link | Wozu |
+|---|---|---|---|---|
+| 1 | carVertical (Rundgang) | ? | https://www.youtube.com/watch?v=Urv3BpYzclE | Menü, Ablauf |
+| 2 | carVertical Bericht | ? | https://www.youtube.com/watch?v=5xIshpgtzMA | Aufbau Bericht |
+| 3 | carVertical | ? | https://www.youtube.com/watch?v=77MkecUckJ0 | Ablauf |
+| 4 | carVertical | ? | https://www.youtube.com/watch?v=ONwED8uyEW8 | Ablauf |
+| 5 | carVertical (deutsch, kritisch) | ? | https://www.youtube.com/watch?v=gkwdAG7wUBM | deutsche Oberfläche |
+| 6 | carVertical | ? | https://www.youtube.com/watch?v=27VEg5XOOKI | Bericht |
