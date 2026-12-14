@@ -81,7 +81,7 @@
   "videos": 15,
   "ziel": 75,
   "ordner": "Wohnidee",
-  "astra": 1
+  "astra": 2
  },
  "zutatenklar": {
   "videos": 33,
@@ -93,7 +93,7 @@
   "videos": 48,
   "ziel": 75,
   "ordner": "Zyklus",
-  "astra": 0
+  "astra": 1
  },
  "fangbuch": {
   "videos": 21,
@@ -254,6 +254,6 @@
  "wiederwert": {
   "videos": 0,
   "ziel": 75,
-  "astra": 1
+  "astra": 2
  }
 }
