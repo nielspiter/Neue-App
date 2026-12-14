@@ -34,10 +34,6 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | instrument | Mikrofon (Stimmgerät, Aufnahme) und Kamera: Zweckangaben, Daten auf dem Gerät | Apple/Daten | Zweck-Texte in 8 Sprachen, Datenblatt | Chat | offen |
 | instrument | Preis und Abo-Stufen (Annahme 4,99 €/Monat, 29,99 €/Jahr) | Geld | Preis bestätigen | Inhaber | offen |
 | instrument | Apple 4.3: Kategorie Musik-Lernen voll | Apple | Nische „eigene Noten üben, jedes Instrument“ im Prüfhinweis begründen | Chat | offen |
-| sprachen | Markenname „Wortfang“ | Recht | DPMA/EUIPO/App Store prüfen | Chat, dann Inhaber | offen |
-| sprachen | Fotos an KI-Anbieter | Daten verlassen das Handy | Datenblatt + Zustimmung vor erstem Foto (Kernfunktion, erlaubt 19:00) | Chat | offen |
-| sprachen | Qualität KI-Wörter/Artikel | Qualität/Apple | Prüfliste 200 Wörter je Lernsprache | Chat | offen |
-| fahrzeugcheck | Historien-Daten (Unfälle, Kilometer, Diebstahl) kosten Geld | Geld/Vertrag | ohne Datenkauf bauen; Partner (z. B. Vermittlungsprovision) später als Frage | Inhaber | offen (Annahme: ohne) |
-| fahrzeugcheck | KI-Prüfbericht ist kein Gutachten (Haftung, Werbung) | Recht | Hinweis im Bericht und in den App-Store-Texten; Formulierung prüfen lassen | Inhaber | offen |
-| fahrzeugcheck | Fotos zur Auswertung an die KI | Daten verlassen das Handy | Kernfunktion, im Datenblatt ausweisen (Kennzeichen im Foto: Hinweis) | Chat | offen |
-| fahrzeugcheck | Name „Autolupe“ | Marke | Markenprüfung DE/EU vor Einreichung | Inhaber | offen |
+| kichat | KI-Antworten zu Gesundheit, Geld, Recht (Haftung, Hinweise) | Recht | Hinweistexte und Abgrenzung prüfen lassen | Inhaber | offen (vor Veröffentlichung) |
+| kichat | Fragen und Fotos gehen an den KI-Anbieter | Daten verlassen das Handy | erlaubt als Kernfunktion (Inhaber 14.12. 19:00); Datenblatt, Auftragsverarbeitung mit Anbieter | Inhaber | offen (vor Veröffentlichung) |
+| kichat | Apple 4.3 (volle Kategorie KI-Chat) | Apple | eigene Nische Ältere + Betrugs-Check im Prüfhinweis belegen | Chat | offen (vor Veröffentlichung) |

@@ -325,9 +325,15 @@ Lieder-Bibliothek (Filter, Schwierigkeit), Notenblatt-Ansicht, tägliches Traini
 | 2 | WALKTHROUGH/TEST: SIMPLY PIANO App | https://www.youtube.com/watch?v=rerfu_6HiZQ | Einrichtung, Familienkonten, Menü |
 | 3 | Simply Piano HONEST Review: A Piano Teacher's Opinion | https://www.youtube.com/watch?v=f6yHKLVLjx0 | Lernpfad, Grenzen, Rückmeldung |
 | 4 | Is Simply Piano the Best Piano App for Beginners? | https://www.youtube.com/watch?v=hkDKKza0Jug | Einstieg, Bezahlseite |
-## 2026-12-14 | Sprachen lernen (Ordner Wortfang) | Leitbild Duolingo, Abgleich Babbel
+## KI-Chat → Nachgefragt (Konto 2, 14.12.2026)
 
-Chat „1 App-Programmierung › Sprachen lernen“ (Konto 2, Zweig `claude/sprachen-leitbild`). Die Websuche hier fand am 14.12. keine YouTube-Links; bitte
-2–4 aktuelle Rundgänge (2026, nach dem Reiter-Umbau, möglichst deutsche Oberfläche) selbst suchen. Je Video beschreiben: Menüleiste (Zahl, Namen, Reihenfolge),
-Startseite (Pfad, Kopfzeile Serie/Edelsteine/Energie), Ablauf einer Lektion mit Zahl der Tipps und Aufgabenarten, Üben-Reiter, Ligen/Aufgaben, Einstieg/Fragebogen,
-Bezahlseite (wann, Stufen, Preise in €, Testzeit), Energie leer. Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Wortfang/`.
+Chat „1 App-Programmierung › KI-Chat“ (Konto 2, Zweig `claude/kichat-leitbild`). Leitbild ChatGPT (OpenAI). Links aus echter Websuche (14.12.2026, youtube.com).
+Bitte je Video beschreiben: Startbildschirm, Seitenleiste (Einträge, Reihenfolge), Eingabezeile (Knöpfe), Ablauf „Frage tippen/sprechen → Antwort“ und
+„Foto → Frage → Antwort“ mit Zahl der Tipps, Sprachmodus (Bildschirm, Unterbrechen), Antwort-Aktionen (Vorlesen, Kopieren …), Anmeldung (Apple-ID?),
+Bezahlseite (wann, Stufen, Preise). Wo haben Ältere Mühe (Schrift, Symbole, Fachwörter)? Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Nachgefragt/`.
+
+| Nr. | Titel | Link | Wozu |
+|---|---|---|---|
+| 1 | How to Use ChatGPT on iPhone: Beginner’s Guide for Seniors | https://www.youtube.com/watch?v=zOetZN8TMNs | Zielgruppe Ältere: Hürden, Ablauf |
+| 2 | How to Use ChatGPT on iPhone (Complete Beginner Guide 2026) | https://www.youtube.com/watch?v=O8r9jcHj9vc | Rundgang 2026, Menü, Sprachmodus, Bezahlseite |
+| 3 | ChatGPT For Beginners (iPhone Tutorial) | https://www.youtube.com/watch?v=Yh8599fkHi8 | Kernabläufe mit Tipps |

@@ -1,108 +1,117 @@
 {
  "id": "kichat",
- "name": "KI-Chat",
+ "name": "KI-Chat (Nachgefragt)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
- "kurz": "Neue App aus dem Branchenreport (aussortiert (Konzern-Markt)).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
+ "leitbild": "ChatGPT (OpenAI): ca. 2,8–3,4 Mrd. $ App-Umsatz 2025, 4,8 ★ (ca. 10 Mio. Bewertungen weltweit)",
+ "kurz": "KI-Helfer für Menschen ab 60: Frage sprechen oder Foto zeigen, kurze große vorgelesene Antwort, Betrugs-Check für verdächtige Nachrichten. Ohne Konto.",
+ "aktualisiert": "2026-12-14 20:20 Wien",
+ "von": "1 App-Programmierung › KI-Chat (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "fortschritt": 12,
+ "stand": "Leitbild (ChatGPT) und Soll fertig: eigene Nische Ältere + Betrugs-Check (gegen Apple 4.3). Video-Auftrag gestellt. Als Nächstes Entwürfe mit Astra.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Entwürfe: 5 Grundstile + 5 Varianten je Bildschirm, Astra entwirft mit (bis 16.12.)",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ChatGPT: 2,8 Mrd. $ (Appfigures) / 3,4 Mrd. $ (Sensor Tower) 2025, 4,8 ★",
+   "link": "Apps/Nachgefragt/LEITBILD.md (claude/kichat-leitbild)",
+   "stunden_ist": 0.3
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Aufbau ohne Menü unten, Seitenleiste, Eingabezeile mit +, Mikro, Sprachknopf",
+   "link": "Apps/Nachgefragt/LEITBILD.md (claude/kichat-leitbild)",
+   "stunden_ist": 0.3
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "help.openai.com: Gedächtnis, Projekte, Sprachmodus, temporärer Chat",
+   "link": "Apps/Nachgefragt/LEITBILD.md (claude/kichat-leitbild)",
+   "stunden_ist": 0.3
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Lob: Sprachmodus, Foto-Fragen; Klage: erfindet, Grenzen, Datenschutz, für Ältere zu klein/Fachwörter",
+   "link": "Apps/Nachgefragt/LEITBILD.md (claude/kichat-leitbild)",
+   "stunden_ist": 0.3
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "3 Videos in docs/leitbild/videos/auftraege.md",
+   "link": "Apps/Nachgefragt/LEITBILD.md (claude/kichat-leitbild)",
+   "stunden_ist": 0.3
   },
   {
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "wartet auf Video-Chat; bis dahin Annahmen aus Store-Seite/Hilfe",
    "link": ""
   },
   {
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste in LEITBILD.md Abschnitt 2",
+   "link": "Apps/Nachgefragt/LEITBILD.md (claude/kichat-leitbild)",
+   "stunden_ist": 0.3
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md",
+   "link": "Apps/Nachgefragt/LEITBILD.md (claude/kichat-leitbild)",
+   "stunden_ist": 0.3
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md: Nische Ältere, Betrugs-Check, Zettel-Antworten, ohne Konto",
+   "link": "Apps/Nachgefragt/SOLL.md (claude/kichat-leitbild)",
+   "stunden_ist": 0.3
   },
   {
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Vorschlag: 3 Menüpunkte Fragen · Betrugs-Check · Meine Zettel",
+   "link": "Apps/Nachgefragt/SOLL.md (claude/kichat-leitbild)",
+   "stunden_ist": 0.3
   },
   {
    "nr": 11,
@@ -274,15 +283,102 @@
    "datum": "",
    "ergebnis": "",
    "link": ""
+  },
+  {
+   "nr": 30,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: KI-Antworten zu Gesundheit/Geld/Recht – Haftung und Hinweise prüfen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md"
+  },
+  {
+   "nr": 31,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Fragen und Fotos gehen an den KI-Anbieter (Datenblatt, Auftragsverarbeitung, Alter 13+)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md"
+  },
+  {
+   "nr": 32,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Apple 4.3 – eigene Nische (Ältere, Betrugs-Check) bei der Prüfung belegen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md"
   }
  ],
- "meilensteine": [],
+ "meilensteine": [
+  {
+   "titel": "Leitbild + Soll",
+   "datum": "2026-12-14",
+   "status": "erledigt"
+  },
+  {
+   "titel": "Entwürfe + Abstimmung Claude/Astra",
+   "datum": "2026-12-16",
+   "schaetzung": true
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "datum": "2026-12-21",
+   "schaetzung": true
+  },
+  {
+   "titel": "8 Sprachen + Store-Texte",
+   "datum": "2026-12-23",
+   "schaetzung": true
+  },
+  {
+   "titel": "Einreichen bei Apple (nach Ihrem Ja)",
+   "datum": "2027-01-10",
+   "schaetzung": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "datum": "2027-01-20",
+   "schaetzung": true
+  }
+ ],
  "festlegungen": [
   {
    "datum": "2026-12-14",
    "text": "Eingaben gehen an den KI-Anbieter (Kernfunktion, über den Proxy, im Datenblatt). Nische suchen, sonst 4.3-Gefahr."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Annahme: Nische „Nachgefragt“ – KI-Helfer für Menschen ab 60 mit Betrugs-Check, ohne Konto, Verlauf nur auf dem Gerät."
   }
  ],
- "verlauf": [],
- "ergebnisse": []
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Leitbild ChatGPT und Soll-Konzept fertig (Konto 2)."
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild ChatGPT",
+   "repo_pfad": "Apps/Nachgefragt/LEITBILD.md",
+   "zweig": "claude/kichat-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Soll-Konzept",
+   "repo_pfad": "Apps/Nachgefragt/SOLL.md",
+   "zweig": "claude/kichat-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  }
+ ],
+ "leitbild_info": {
+  "apple_anmeldung": "ja",
+  "icloud_abgleich": "nein (eigenes OpenAI-Konto)",
+  "webversion": "ja (chatgpt.com)"
+ }
 }
