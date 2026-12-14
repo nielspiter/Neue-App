@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "OurFamilyWizard (Co-Parenting-Führer US); Abgleich TalkingParents, 2houses, Elterntakt (DE)",
  "kurz": "„Pendelplan“ (Arbeitsname): Umgangsplan, Übergaben, Ausgaben mit Saldo, Kinder-Infos nur auf dem iPhone; Foto von Elternbrief/Beleg wird Termin/Ausgabe.",
- "aktualisiert": "2026-12-14 21:45 Wien",
+ "aktualisiert": "2026-12-14 22:00 Wien",
  "von": "1 App-Programmierung › Getrennte Eltern (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 25,
- "stand": "Konto 2 übernimmt: Recherche nachgeholt (76 Bewertungen, Funktionsliste 45), 5 Grundstile + 8 Bildschirme × 5 Entwürfe, Proxy-Rezept fertig, Name vorläufig „Tando“; Astra-Aufträge (Name, Entwürfe) gestellt.",
+ "fortschritt": 35,
+ "stand": "Erste App-Fassung baut, 25 Tests grün (CI). 40 Entwürfe + Zweitprüfer-Platz 1; Astra (Name, Entwürfe) in der Warteschlange.",
  "stand_datum": "2026-12-14",
- "naechstes": "Zweitprüfer-Bewertung, Astra-Ergebnisse abholen, Abstimmung, Platz 1 einbauen, App-Gerüst fertig, erster Prüflauf.",
+ "naechstes": "Astra-Ergebnisse abholen, Abstimmung, Platz-1-Bildschirme 1:1 einbauen, Schulferien-Daten, TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -144,9 +144,9 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "",
-   "ergebnis": "Proxy-Rezept pendelplan.ts + Test fertig (94/94 grün); App-Gerüst in Arbeit",
+   "ergebnis": "App-Ordner, Bauplan, Rezept, Modell/Rechner/Export, 8 Sprachen",
    "link": "claude/eltern-leitbild:proxy/src/recipes/pendelplan.ts"
   },
   {
@@ -207,19 +207,19 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün, Proxy-Tests grün",
    "link": ""
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "CI 49386925946 grün: Bau + 25 Tests bestanden",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49386925946"
   },
   {
    "nr": 24,
