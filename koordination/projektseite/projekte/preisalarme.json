@@ -9,9 +9,9 @@
   "von": "Preisalarme (Teil 3)",
   "ampel": "gelb",
   "fortschritt": 50,
-  "stand": "Name Lowtag geprüft und eingesetzt, Logo „Kerbe“ als App-Symbol. Prüflauf 49332429589 wartet weiter auf einen Mac.",
+  "stand": "Name Lowtag + Logo „Kerbe“ eingesetzt, Markenzeichen im Start-Kopf. Astra-Aufträge (Entwürfe, Name/Logo) in der Warteschlange. Prüflauf 49332429589 wartet auf Mac.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf auswerten, Fehler beheben, Platz-1-Fassung prüfen; Grundstil aus Markenidee ableiten (SOLL „Marke und Gestaltung“); Astra-Runde sobald Guthaben.",
+  "naechstes": "Astra-Ergebnisse abholen und Abstimmung (bis 3 Runden); Prüflauf auswerten und Fehler beheben; dann neuer Prüflauf mit Lowtag-Fassung.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -145,7 +145,7 @@
       "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
       "status": "in Arbeit",
       "datum": "",
-      "ergebnis": "Platz 1 (Claude + blinder Zweitbewerter) eingebaut 14.12. (Commit d0a6355f): Wache „Nächster Treffer“, Gekauft „Summe zuerst“ mit Knopf „Zurückholen“, Ich „Datenblatt zuerst“, Link-erkannt-Kasten, eigene Leisten-Symbole. Astra-Runde wartet auf OpenAI-Guthaben.",
+      "ergebnis": "Platz 1 (Claude + blinder Zweitbewerter) eingebaut 14.12. (Commit d0a6355f): Wache „Nächster Treffer“, Gekauft „Summe zuerst“ mit Knopf „Zurückholen“, Ich „Datenblatt zuerst“, Link-erkannt-Kasten, eigene Leisten-Symbole. Astra-Runde wartet auf OpenAI-Guthaben. Astra wieder verfügbar, Auftrag in der Warteschlange.",
       "link": ""
     },
     {
@@ -334,9 +334,9 @@
       "nr": 34,
       "phase": "Hürden",
       "titel": "Hürde: Astra-Läufe scheitern (OpenAI-Guthaben aufgebraucht) – betrifft Abstimmung, Gegenlesen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "In koordination/HUERDEN.md (alle Apps); bis dahin Claude + blinder Zweitbewerter",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "OpenAI aufgeladen (Nachtrag 20:20); Astra-Aufträge entwurf-1 und name-1 in der Warteschlange.",
       "link": "",
       "stunden": 0
     }
