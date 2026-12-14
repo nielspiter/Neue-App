@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "TradingView (Branchenführer Umsatz/Bewertungen); Kernablauf-Leitbild getquin (Depot-Tracker DACH)",
  "kurz": "Depotlupe: eigenes Depot verstehen – Abrechnung fotografieren, Kosten, Freibetrag, Ausschüttungen klar erklärt. Keine Anlageberatung.",
- "aktualisiert": "2026-12-14 23:20 Wien",
+ "aktualisiert": "2026-12-14 23:30 Wien",
  "von": "1 App-Programmierung › Börse (Teil 2, Konto 2)",
  "ampel": "gruen",
- "fortschritt": 38,
- "stand": "Grundgerüst steht (5 Reiter, Dokument-Erfassung auf dem iPhone, Kosten, Steuer je Land, 8 Sprachen). Namenssuche: eigene 8 Vorschläge geprüft (engere Wahl Folivo, Belego, Kapira), Astra-Vorschläge folgen. Datenschutz- und Hilfeseite angelegt. Erster Prüflauf wartet auf einen Mac-Rechner.",
+ "fortschritt": 45,
+ "stand": "Video-Auswertung (45 Videos) eingearbeitet: Freibetrag zählt jetzt auch Verkaufsgewinne, App-Sperre mit Face ID, Beträge ausblenden, Ausschüttungen mit „wer hat gezahlt“, Erwartung wie im Vorjahr und Kennzahlen. „Kosten-Röntgen“ heißt jetzt „Kosten-Beleg“ (Abstand zu Parqet). Prüflauf wartet auf einen Mac-Rechner; Astra-Namen und -Entwürfe stehen aus.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten und Fehler beheben; Astra-Namen und -Entwürfe einordnen, gemeinsam wählen; Platz 1 einbauen.",
+ "naechstes": "Prüflauf auswerten; mehrere Dokumente auf einmal, Kapitalmaßnahmen, einfachere Handeingabe; Name und Entwürfe mit Astra.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -480,6 +480,13 @@
    "zweig": "claude/boerse-leitbild",
    "datum": "2026-12-14",
    "fassung": "1"
+  },
+  {
+   "titel": "Soll §11 Nachbesserung nach 45 Videos",
+   "repo_pfad": "Apps/Boerse/SOLL.md",
+   "zweig": "claude/boerse-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1.1"
   }
  ],
  "leitbild_info": {
