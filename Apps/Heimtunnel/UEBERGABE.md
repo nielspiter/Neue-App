@@ -1,4 +1,4 @@
-# Übergabe Heimtunnel / vorläufig „Homevia“ (Projekt vpn) – Stand 14.12.2026 ca. 22:55 Wien (Übergabe von Teil 2 an „1 App-Programmierung › VPN (Teil 3)“)
+# Übergabe Heimtunnel / vorläufig „Homevia“ (Projekt vpn) – Stand 14.12.2026 ca. 22:55 Wien (Teil 3 läuft, Stand 23:55)
 
 Chat: „1 App-Programmierung › VPN (Teil 3)“ session_017o49zAdvr1tLyhSRizxfLW (Konto 2). Zweig: claude/vpn-leitbild (von hebc7k). Wecker „Wecker › VPN (stündlich)“ = trig_01CDWpmipA7Kaiq3KcdVxozL (weckt Teil 3) – keinen neuen anlegen. Alte Wecker trig_01RSjxZtpZnDfdurFJDeoZgt (Teil 1) und trig_01866guz9NthajWw4hSee66L (Teil 2) sind pausiert (Löschen vom Auto-Modus blockiert).
 Koordination (cznay1): koordination/entscheidungen/vpn.md, HUERDEN.md (5 vpn-Zeilen), projektseite/projekte/vpn.json, fragen/vpn-entwuerfe.json, STILREGISTER (5 Heimtunnel-Zeilen).
@@ -40,16 +40,20 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
 - Name: Einigung **Homevia** (marke/name.md, Abschnitt Ergebnis). Logo: Einigung **homevia-2 = G „Router unter Dach“** (marke/logo/LOGO.md; Astra-Verbesserungen: Abstand Dach/Gerät, Leuchten-Abstände).
 - Design (frage-design-vpn-entwurf-1, frage-design-vpn-1), Store (frage-store-vpn-1), Übersetzung (frage-uebersetzung-vpn-1): noch in der Warteschlange.
 
-## Läuft / Nächste Schritte (Teil 3)
-0. **HÖCHSTE PRIORITÄT – auftraege.md 23:05 + SOLL.md 22:55/23:00:** Grundstil „Statuslampen“ (Gehäusegrau, schwarze Flächen, 2-pt-Rahmen, harte Kanten, Wippschalter)
-   ist nach der neuen Regel **zu schwer** → ALLE Grundstile und ALLE Bildschirm-Varianten neu: leicht und modern (Vorbild Cal AI: weiß/kühles Hellgrau, viel Weißraum, moderne
-   Grotesk, große leichte Zahlen, feine Linien, dezente Schatten, sanft gerundet, wenige Akzente), kein Beige/Papyrus/Serifen. Claude ≥ 3 Grundstile + Astra ≥ 3
-   (neue Zeile in anfrage.txt), dann je Bildschirm Varianten, Abstimmung bis 3 Runden, Platz 1 in HTStyle.swift einbauen (alles zentral dort – Abläufe/Funktionen bleiben).
-   Alte Entwürfe nach entwuerfe/alt/ verschieben. Neue Frage koordination/projektseite/fragen/vpn-entwuerfe-v2.json mit Bildern. Markenzeichen (Strecke Handy·WLAN·Zuhause,
-   WLAN-Zeugnis) leicht neu fassen; Leuchte bleibt als feiner Punkt, immer mit Text. Logo homevia-2 auf hellen Grund/feinere Formen prüfen. SOLL.md: Punkt „Grundstil leicht und modern“.
-   Stilregister-Zeilen Heimtunnel (cznay1) mit Hex-Hintergrund und „leicht/modern geprüft“.
-1. CI 49390973259 (Commit 41e09263, Bau + 45 Tests) prüfen; bei Fehlern Log (`gh api repos/nielspiter/Neue-App/actions/jobs/<id>/logs | grep "error:"`), beheben, ein Lauf.
-2. Nach Namens-Einigung (erfolgt): CFBundleDisplayName „Homevia“ (project.yml + texte/gen_strings.py InfoPlist), App-Name in Texten (Heimtunnel Plus → Homevia Plus, KonfigName-Präfix
+## Teil 3 (ab 14.12. ca. 23:00 Wien) – erledigt
+- Auftrag 23:05 (Stufe Claude): 3 leichte Grundstile **Klarlicht** (#FFFFFF, #0E9F6E, SUSE), **Lagune**, **Stillgrau**; 7 Bildschirme × 4 neue Varianten
+  (entwuerfe/quellen/s_*.py, Werkzeuge basis.py/bauen.py/render.js/vorschau.js); alte Entwürfe in entwuerfe/alt/. Frage fragen/vpn-entwuerfe-v2.json (cznay1).
+- Klarlicht vorläufig in HTStyle eingebaut (aktiv = .klarlicht; leichte Haupt-/Schiebe-/Wippschalter; alte Stile bleiben umschaltbar), Schriften SUSE + Azeret Mono,
+  Test GrundstilTests. Prüflauf CI 49402690215 (Commit e686035b) – Ergebnis prüfen.
+- Name **Homevia** in der App (CFBundleDisplayName, Texte 8 Sprachen, KonfigName „Homevia · …“ erkennt alte „Heimtunnel · …“). Logo leicht: marke/logo/homevia-2-leicht-a/b/c (Empfehlung a).
+- Astra eingereiht (cznay1 anfrage.txt): frage-prio-design-vpn-entwurf-2 (Astra entwirft 3 leichte Stile + 14 Varianten), frage-design-vpn-v2-1 (blinde Bewertung,
+  Tafeln eingabe/design-vpn/vpn2-*.jpg). Blinder Claude-Zweitprüfer gestartet → Ergebnis in entwuerfe/abstimmung.md eintragen.
+
+## Läuft / Nächste Schritte (Teil 4)
+0. Abstimmung Fassung 2: Zweitprüfer + Astra (frage-design-vpn-v2-1, frage-prio-design-vpn-entwurf-2 → Astra-HTML nach entwuerfe/astra/ rendern) → bis 3 Runden →
+   Platz 1 je Bildschirm in die Ansichten (StartAnsicht, WLAN, Zuhause, Einrichten, Tagebuch, Profil, Bezahlen) einbauen; Grundstil in HTStyle.aktiv. Logo leicht a als App-Symbol.
+1. CI 49402690215 prüfen (alter Lauf 49390973259 abgebrochen); bei Fehlern Log, beheben, ein Lauf.
+2. (erledigt bis auf App-Symbol) CFBundleDisplayName „Homevia“ (project.yml + texte/gen_strings.py InfoPlist), App-Name in Texten (Heimtunnel Plus → Homevia Plus, KonfigName-Präfix
    nur mit Migration!), App-Symbol aus marke/logo homevia-2 (nach Leichtigkeits-Prüfung). Ordner/Bundle bleiben Heimtunnel.
 3. Weitere Astra-Ergebnisse abholen (Design, Store, Übersetzung) → einarbeiten. Nie parallel Läufe starten.
 4. WireGuard Schritt 2 (TECHNIK.md „WireGuard (Phase 2, Plan)“). Danach WireGuard in STORE.md.
