@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Simply Piano (Simply Ltd.)",
  "kurz": "Notenpult: Übe-Begleiter für die eigenen Noten – Notenblatt fotografieren, Übeplan, Metronom mit Tempo-Leiter, Stimmgerät, Tagebuch.",
- "aktualisiert": "2026-12-14 Teil 2",
+ "aktualisiert": "2026-12-14T22:10:00Z",
  "von": "1 App-Programmierung › Instrument lernen (Teil 2, Konto 2)",
  "ampel": "gelb",
  "fortschritt": 70,
- "stand": "Name NotaVolta festgelegt (Claude + Astra einig) und eingebaut, App-Symbol vorläufig; Prüflauf läuft. TestFlight wartet auf den App-Eintrag bei Apple.",
+ "stand": "Großauftrag 23:05: alle Grundstile und Bildschirm-Varianten werden neu entworfen (leicht und modern, Vorbild Cal AI, kein Beige). Claude: 3 neue Grundstile (Volta, Kammerton, Pianissimo) und je Bildschirm 3 Varianten in Arbeit; Astra-Auftrag Fassung 2 gestellt. Leichter Stil Volta wird schon eingebaut (austauschbar).",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf, Astra Logo-Runde 2 und Entwurfs-Abstimmung, App-Store-Texte 8 Sprachen; TestFlight sobald App-Eintrag angelegt.",
+ "naechstes": "Abstimmung Claude + Astra (bis 3 Runden), Platz 1 einbauen, Entwurfs-Frage v2 mit Bildern; danach TestFlight (wartet auf App-Eintrag).",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -409,6 +409,66 @@
    "ergebnis": "",
    "link": "koordination/HUERDEN.md",
    "stunden": 0.3
+  },
+  {
+   "nr": 42,
+   "phase": "Design",
+   "titel": "Grundstile v2 leicht und modern: Claude 3 (Volta, Kammerton, Pianissimo), alte Entwürfe nach entwuerfe/alt/",
+   "status": "in Arbeit",
+   "datum": "",
+   "ergebnis": "",
+   "link": "Apps/Notenpult/entwuerfe/v2/",
+   "stunden": 2
+  },
+  {
+   "nr": 43,
+   "phase": "Design",
+   "titel": "Bildschirm-Varianten v2: je Bildschirm 3 Claude + 2 Astra + Marktführer-Nachzeichnung",
+   "status": "in Arbeit",
+   "datum": "",
+   "ergebnis": "",
+   "link": "Apps/Notenpult/entwuerfe/v2/",
+   "stunden": 4
+  },
+  {
+   "nr": 44,
+   "phase": "Design",
+   "titel": "Astra Fassung 2: 3 Grundstile + 14 Varianten (frage-prio-design-instrument-entwurf-2)",
+   "status": "in Arbeit",
+   "datum": "",
+   "ergebnis": "",
+   "link": "Apps/Notenpult/entwuerfe/v2/",
+   "stunden": 0.5
+  },
+  {
+   "nr": 45,
+   "phase": "Design",
+   "titel": "Abstimmung v2 Claude + Astra blind (bis 3 Runden), Platz 1 einbauen (NotenpultStyle.current)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "Apps/Notenpult/entwuerfe/v2/",
+   "stunden": 3
+  },
+  {
+   "nr": 46,
+   "phase": "Design",
+   "titel": "Entwurfs-Frage instrument-entwuerfe-v2.json mit Bildern",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "Apps/Notenpult/entwuerfe/v2/",
+   "stunden": 1
+  },
+  {
+   "nr": 47,
+   "phase": "Marke",
+   "titel": "Logo mit neuem leichtem Grundstil abgleichen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "Apps/Notenpult/entwuerfe/v2/",
+   "stunden": 1
   }
  ],
  "meilensteine": [
@@ -494,5 +554,6 @@
   "apple_id_anmeldung": "ja (Simply-Konto, ungeprüft)",
   "icloud_abgleich": "nein, eigenes Konto",
   "webversion": "nein"
- }
+ },
+ "besitzer": "Konto 2 · 1 App-Programmierung › Instrument lernen (Teil 3)"
 }
