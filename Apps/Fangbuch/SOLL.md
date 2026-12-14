@@ -375,3 +375,11 @@ Wetter nur lokal, im Datenblatt (APP.md) eingetragen. Die App-ID hat die Fähigk
   mind. 3 Schriftstufen, eigene Diagramme (Längenbalken auf Maßband, Beißzeit als Uhrband statt Ring), echte Beispielinhalte, Angler-Ton.
 - Prüfung blind (Claude-Unter-Agent + Astra): „KI-Standard oder Agentur?“ und „ähnelt einer anderen App?“ – nur „Agentur“ und „nein“ bestehen.
 - Nächster Schritt: Design-Abstimmung mit Astra (SOLL.md 17:45), Platz 1 gilt als freigegeben (18:15 A); andere Entwürfe bleiben austauschbar.
+
+## Marke und Gestaltung (SOLL.md Nachträge 19:40 / 19:50, bindend)
+1. Internationaler Name: ein Name für alle Länder (nicht deutsch), leicht in DE, EN, FR, ES, IT, PT, NL, PL, nichts Peinliches, Marke EU/USA und App-Store-Name frei,
+   ≤ 12 Zeichen. Arbeitsname „Fangbuch“ fällt durch; Vorschläge und Prüfung in `marke/NAME.md` (Claude: Catchmark, Piscato, Mesura), Astra unabhängig, bis 3 Runden.
+2. Mehrsprachig von Anfang an: 8 Sprachen, Sprachumschalter im Profil (gebaut), Store-Texte und Bildschirmfotos je Sprache.
+3. Reihenfolge: Name → Markenidee (1 Satz) → Logo/App-Symbol → Grundstile → Bildschirm-Varianten; alles aus derselben Markenidee, sichtbar zusammengehörig.
+4. Jede Stufe: Claude und Astra unabhängig, blind gemeinsam bewertet, bis 3 Runden, dann ohne Rückfrage übernommen; Kriterium „passt zu Name und Markenidee“ in E.
+5. Ergebnis und alle verworfenen Vorschläge in `Apps/Fangbuch/marke/`.
