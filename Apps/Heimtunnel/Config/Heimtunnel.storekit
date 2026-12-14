@@ -1,0 +1,39 @@
+{
+  "identifier" : "7C1D2E3F-0000-4000-8000-0000000000A1",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : false,
+      "internalID" : "6700000001",
+      "localizations" : [
+        {
+          "description" : "Auto-Schutz, mehrere Zuhause, Tagebuch – einmal zahlen, kein Abo.",
+          "displayName" : "Heimtunnel Plus",
+          "locale" : "de"
+        },
+        {
+          "description" : "Auto-protect, several homes, diary – pay once, no subscription.",
+          "displayName" : "Heimtunnel Plus",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.nielspiter.heimtunnel.plus",
+      "referenceName" : "Heimtunnel Plus",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6700000000",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "de_DE",
+    "_storefront" : "DEU",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

@@ -1,0 +1,11 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# -seedDemo YES: Beispiel-Zuhause und Tagebuch (ohne Schlüsselbund, verbindet nicht); -plus YES: Plus ohne Kauf.
+1-start -seedDemo YES -plus YES
+2-wlan-pruefung -seedDemo YES -plus YES -startTab check
+3-zuhause -seedDemo YES -plus YES -startTab homes
+4-einrichten -seedDemo YES -showSetup YES
+5-tagebuch -seedDemo YES -plus YES -startTab diary
+6-profil -seedDemo YES -plus YES -startTab profile
+7-bezahlseite -seedDemo YES -showPaywall YES
+dark
+8-start-dunkel -seedDemo YES -plus YES

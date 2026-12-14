@@ -1,0 +1,134 @@
+import Foundation
+
+/// Alles, was die App lokal speichert: Zuhause, gewähltes Zuhause, Auto-Schutz, Tagebuch, letzte WLAN-Prüfung.
+@MainActor
+final class AppDaten: ObservableObject {
+    @Published private(set) var zuhause: [HomeTunnel] = []
+    @Published var aktiveID: UUID? { didSet { if aktiveID != oldValue { sichern() } } }
+    @Published var autoSchutz = AutoSchutzEinstellungen() { didSet { if autoSchutz != oldValue { sichern() } } }
+    @Published private(set) var tagebuch = Tagebuch()
+    /// Letzte WLAN-Prüfung (nur im Speicher, wird bei jedem Start neu gemessen).
+    @Published var letzterBefund: WLANBefund?
+    @Published private(set) var pruefungLaeuft = false
+
+    private let ablage: Ablage
+    private let keychain = KeychainStore()
+
+    private struct Gespeichert: Codable {
+        var zuhause: [HomeTunnel]
+        var aktiveID: UUID?
+        var autoSchutz: AutoSchutzEinstellungen
+    }
+
+    init(ablage: Ablage = .standard()) {
+        self.ablage = ablage
+        if let g = ablage.laden("daten", als: Gespeichert.self) {
+            zuhause = g.zuhause
+            aktiveID = g.aktiveID
+            autoSchutz = g.autoSchutz
+        }
+        tagebuch = ablage.laden("tagebuch", als: Tagebuch.self) ?? Tagebuch()
+        if UserDefaults.standard.bool(forKey: "seedDemo") { beispielDaten() }
+    }
+
+    /// Das Zuhause, zu dem „Nach Hause tunneln“ verbindet.
+    var aktivesZuhause: HomeTunnel? {
+        zuhause.first { $0.id == aktiveID } ?? zuhause.first
+    }
+
+    // MARK: Zuhause
+
+    /// Legt ein Zuhause an: Geheimnisse in den Schlüsselbund, der Rest in die JSON-Datei.
+    func anlegen(_ e: EinrichtungsEingabe) throws -> HomeTunnel {
+        var home = HomeTunnel(name: e.name.trimmingCharacters(in: .whitespacesAndNewlines),
+                              art: e.art,
+                              serverAdresse: HomeTunnel.bereinigteAdresse(e.serverAdresse),
+                              konto: e.konto.trimmingCharacters(in: .whitespacesAndNewlines),
+                              gruppe: e.wirksameGruppe)
+        home.passwortRef = try keychain.speichern(e.kennwort, konto: home.passwortKonto)
+        if e.art == .fritzIPSec {
+            home.geheimnisRef = try keychain.speichern(e.geheimnis, konto: home.geheimnisKonto)
+        }
+        zuhause.append(home)
+        aktiveID = home.id
+        sichern()
+        return home
+    }
+
+    func entfernen(_ home: HomeTunnel) {
+        keychain.loeschen(home.passwortRef)
+        keychain.loeschen(home.geheimnisRef)
+        zuhause.removeAll { $0.id == home.id }
+        if aktiveID == home.id { aktiveID = zuhause.first?.id }
+        sichern()
+    }
+
+    // MARK: Auto-Schutz
+
+    func vertrautHinzufuegen(_ name: String) {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !n.isEmpty, !autoSchutz.bereinigteWLANs.contains(n) else { return }
+        autoSchutz.vertrauteWLANs.append(n)
+    }
+
+    func vertrautEntfernen(_ name: String) {
+        autoSchutz.vertrauteWLANs.removeAll { $0.trimmingCharacters(in: .whitespacesAndNewlines) == name }
+    }
+
+    // MARK: WLAN-Prüfung
+
+    /// Misst das aktuelle WLAN. Mit Tagebuch (Plus) wird ein fremdes WLAN ohne Tunnel als „ungeschützt“ vermerkt.
+    func wlanPruefen(tunnelAn: Bool, tagebuchAn: Bool) async {
+        guard !pruefungLaeuft else { return }
+        pruefungLaeuft = true
+        let befund = await WLANPruefung.pruefen(zuhauseAdresse: aktivesZuhause?.serverAdresse, einstellungen: autoSchutz)
+        letzterBefund = befund
+        pruefungLaeuft = false
+        if tagebuchAn, !tunnelAn, let name = befund.name, !befund.vertraut,
+           Tagebuch.sollUngeschuetztVermerken(name: name, letzter: tagebuch.eintraege.first, jetzt: Date()) {
+            eintragen(TagebuchEintrag(beginn: Date(), wlanName: name, dauer: 0, geschuetzt: false))
+        }
+    }
+
+    // MARK: Tagebuch
+
+    func eintragen(_ e: TagebuchEintrag) {
+        tagebuch.hinzufuegen(e)
+        ablage.speichern(tagebuch, als: "tagebuch")
+    }
+
+    func tagebuchLeeren() {
+        tagebuch.leeren()
+        ablage.speichern(tagebuch, als: "tagebuch")
+    }
+
+    // MARK: Speichern
+
+    private func sichern() {
+        ablage.speichern(Gespeichert(zuhause: zuhause, aktiveID: aktiveID, autoSchutz: autoSchutz), als: "daten")
+    }
+
+    /// Beispieldaten für Bildschirmfotos (`-seedDemo YES`). Ohne Schlüsselbund-Einträge, verbindet also nicht.
+    private func beispielDaten() {
+        guard zuhause.isEmpty else { return }
+        let wien = HomeTunnel(name: T("demo.home1"), art: .fritzIPSec, serverAdresse: "k7m2x9q4w1.myfritz.net",
+                              konto: "anna", gruppe: "anna", angelegt: Date(timeIntervalSinceNow: -86_400 * 40))
+        let ferien = HomeTunnel(name: T("demo.home2"), art: .ikev2, serverAdresse: "ferien-attersee.dyndns.org",
+                                konto: "anna", gruppe: "", angelegt: Date(timeIntervalSinceNow: -86_400 * 10))
+        zuhause = [wien, ferien]
+        aktiveID = wien.id
+        autoSchutz = AutoSchutzEinstellungen(aktiv: true, vertrauteWLANs: ["FRITZ!Box 7590 AN"], mobilfunkSchuetzen: false)
+        let jetzt = Date()
+        let beispiele: [(Double, String?, Double, Bool)] = [
+            (-3_600 * 2, "Café Hawelka", 5_400, true),
+            (-86_400, "ÖBB Railjet", 9_000, true),
+            (-86_400 * 2, "Hotel Sacher Gast", 600, false),
+            (-86_400 * 3, nil, 1_800, true)
+        ]
+        tagebuch = Tagebuch(eintraege: beispiele.map {
+            TagebuchEintrag(beginn: jetzt.addingTimeInterval($0.0), wlanName: $0.1, dauer: $0.2, geschuetzt: $0.3)
+        })
+        letzterBefund = WLANBefund(name: "Café Hawelka", sicherheit: .offen, anmeldeseite: .keine,
+                                   zuhause: .adresseGefunden, vertraut: false)
+    }
+}

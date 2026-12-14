@@ -22,6 +22,10 @@
     ],
     "com.nielspiter.haarbild.widget": [
       "APP_GROUPS"
+    ],
+    "com.nielspiter.heimtunnel": [
+      "PERSONAL_VPN",
+      "ACCESS_WIFI_INFORMATION"
     ]
   }
 }

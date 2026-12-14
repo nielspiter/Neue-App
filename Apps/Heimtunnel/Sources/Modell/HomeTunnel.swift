@@ -1,0 +1,114 @@
+import Foundation
+
+/// Art des Tunnels. Phase 1 nur iOS-eigene Verfahren (SOLL „Technik“); WireGuard folgt als eigener Schritt.
+enum TunnelArt: String, Codable, CaseIterable, Identifiable {
+    /// FRITZ!Box-VPN mit IPSec (IKEv1, Gruppenname + gemeinsamer Schlüssel + Benutzer/Kennwort „XAuth“).
+    case fritzIPSec
+    /// Eigener Server oder Router mit IKEv2 (Benutzer/Kennwort).
+    case ikev2
+
+    var id: String { rawValue }
+}
+
+/// Verweis auf einen Eintrag im Schlüsselbund des Geräts. Das Geheimnis selbst steht nie in der JSON-Datei.
+struct KeychainRef: Codable, Equatable, Hashable {
+    let account: String
+}
+
+/// Ein „Zuhause“: der Router (oder Server), zu dem der Tunnel führt.
+struct HomeTunnel: Codable, Identifiable, Equatable, Hashable {
+    var id: UUID
+    var name: String
+    var art: TunnelArt
+    /// MyFRITZ!-Adresse oder DynDNS-Name, z. B. "abc123.myfritz.net".
+    var serverAdresse: String
+    /// Benutzername (FRITZ!Box-Benutzer bzw. IKEv2-Konto).
+    var konto: String
+    /// FRITZ!Box: Gruppenname (meist gleich dem Benutzernamen). IKEv2: Kennung des Servers (Remote-ID).
+    var gruppe: String
+    /// Kennwort des Kontos – nur als Schlüsselbund-Verweis.
+    var passwortRef: KeychainRef?
+    /// Gemeinsamer Schlüssel (Shared Secret, nur IPSec) – nur als Schlüsselbund-Verweis.
+    var geheimnisRef: KeychainRef?
+    var angelegt: Date
+
+    init(id: UUID = UUID(), name: String, art: TunnelArt, serverAdresse: String, konto: String, gruppe: String,
+         passwortRef: KeychainRef? = nil, geheimnisRef: KeychainRef? = nil, angelegt: Date = Date()) {
+        self.id = id
+        self.name = name
+        self.art = art
+        self.serverAdresse = serverAdresse
+        self.konto = konto
+        self.gruppe = gruppe
+        self.passwortRef = passwortRef
+        self.geheimnisRef = geheimnisRef
+        self.angelegt = angelegt
+    }
+
+    /// Schlüsselbund-Namen für die Geheimnisse dieses Zuhauses.
+    var passwortKonto: String { "\(id.uuidString).passwort" }
+    var geheimnisKonto: String { "\(id.uuidString).geheimnis" }
+
+    /// Server-Adresse ohne Leerzeichen, ohne "https://" und ohne Pfad.
+    static func bereinigteAdresse(_ eingabe: String) -> String {
+        var s = eingabe.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        for prefix in ["https://", "http://"] where s.hasPrefix(prefix) {
+            s = String(s.dropFirst(prefix.count))
+        }
+        if let slash = s.firstIndex(of: "/") { s = String(s[..<slash]) }
+        return s
+    }
+
+    /// Plausibel ist ein Name mit Punkt aus Buchstaben, Ziffern, Bindestrich und Punkt (oder eine IPv4-Adresse).
+    static func adresseIstPlausibel(_ adresse: String) -> Bool {
+        let s = bereinigteAdresse(adresse)
+        guard s.count >= 4, s.count <= 253, s.contains("."), !s.hasPrefix("."), !s.hasSuffix("."), !s.contains("..") else {
+            return false
+        }
+        let erlaubt = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789-.")
+        return s.unicodeScalars.allSatisfy { erlaubt.contains($0) }
+    }
+}
+
+/// Was beim Einrichten noch fehlt (Schlüssel der Texte, damit Tests ohne Übersetzung laufen).
+enum EingabeFehler: String, Equatable, CaseIterable {
+    case nameFehlt = "setup.error.name"
+    case adresseFehlt = "setup.error.address"
+    case adresseUngueltig = "setup.error.addressInvalid"
+    case kontoFehlt = "setup.error.account"
+    case kennwortFehlt = "setup.error.password"
+    case geheimnisFehlt = "setup.error.secret"
+}
+
+/// Eingaben im Assistenten, bevor sie zu einem `HomeTunnel` + Schlüsselbund-Einträgen werden.
+struct EinrichtungsEingabe: Equatable {
+    var name = ""
+    var art: TunnelArt = .fritzIPSec
+    var serverAdresse = ""
+    var konto = ""
+    var kennwort = ""
+    var gruppe = ""
+    var geheimnis = ""
+
+    func fehler() -> [EingabeFehler] {
+        var out: [EingabeFehler] = []
+        let leer: (String) -> Bool = { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        if leer(name) { out.append(.nameFehlt) }
+        if leer(serverAdresse) {
+            out.append(.adresseFehlt)
+        } else if !HomeTunnel.adresseIstPlausibel(serverAdresse) {
+            out.append(.adresseUngueltig)
+        }
+        if leer(konto) { out.append(.kontoFehlt) }
+        if kennwort.isEmpty { out.append(.kennwortFehlt) }
+        if art == .fritzIPSec && geheimnis.isEmpty { out.append(.geheimnisFehlt) }
+        return out
+    }
+
+    /// Gruppenname: bei der FRITZ!Box ohne eigene Angabe gleich dem Benutzernamen (so legt die FRITZ!Box ihn an).
+    var wirksameGruppe: String {
+        let g = gruppe.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !g.isEmpty { return g }
+        return art == .fritzIPSec ? konto.trimmingCharacters(in: .whitespacesAndNewlines) : ""
+    }
+}

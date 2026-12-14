@@ -1,0 +1,225 @@
+import Foundation
+import NetworkExtension
+
+/// Zustand des Tunnels in einfacher Form für die Oberfläche.
+enum TunnelZustand: Equatable {
+    case nichtEingerichtet, aus, verbindet, verbunden, trennt
+
+    init(_ status: NEVPNStatus) {
+        switch status {
+        case .invalid: self = .nichtEingerichtet
+        case .disconnected: self = .aus
+        case .connecting, .reasserting: self = .verbindet
+        case .connected: self = .verbunden
+        case .disconnecting: self = .trennt
+        @unknown default: self = .aus
+        }
+    }
+}
+
+/// Steuert das iOS-eigene VPN (NEVPNManager): Einstellungen schreiben, verbinden, trennen, Zustand beobachten.
+/// Kein eigener Server, keine Erweiterung: iOS baut den Tunnel direkt zum Router des Nutzers.
+@MainActor
+final class TunnelController: ObservableObject {
+    @Published private(set) var zustand: TunnelZustand = .nichtEingerichtet
+    @Published private(set) var verbundenSeit: Date?
+    /// Letzter Fehler als Text-Schlüssel (siehe `Fehlertexte`).
+    @Published var fehlerKey: String?
+    /// Name der Konfiguration in den iOS-Einstellungen; enthält die ID des eingerichteten Zuhauses.
+    @Published private(set) var eingerichteteID: UUID?
+    /// Auto-Schutz nach Trennen von Hand pausiert (bis zum nächsten „Nach Hause tunneln“).
+    @Published private(set) var autoPausiert = false
+
+    /// Wird beim Ende einer Verbindung aufgerufen (Beginn, Dauer) – für das Tagebuch.
+    var beiVerbindungsende: ((Date, TimeInterval) -> Void)?
+
+    private let manager = NEVPNManager.shared()
+    private let keychain = KeychainStore()
+    private var beobachter: NSObjectProtocol?
+    private var geladen = false
+
+    init() {
+        beobachter = NotificationCenter.default.addObserver(forName: .NEVPNStatusDidChange, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.statusUebernehmen() }
+        }
+    }
+
+    // MARK: Laden und Speichern (Rückruf-Fassungen, in async verpackt)
+
+    private func ladenRoh() async throws {
+        try await withCheckedThrowingContinuation { (fortsetzung: CheckedContinuation<Void, Error>) in
+            manager.loadFromPreferences { error in
+                if let error { fortsetzung.resume(throwing: error) } else { fortsetzung.resume() }
+            }
+        }
+    }
+
+    private func speichernRoh() async throws {
+        try await withCheckedThrowingContinuation { (fortsetzung: CheckedContinuation<Void, Error>) in
+            manager.saveToPreferences { error in
+                if let error { fortsetzung.resume(throwing: error) } else { fortsetzung.resume() }
+            }
+        }
+    }
+
+    /// Liest die gespeicherte Konfiguration (beim Start und nach Rückkehr in die App).
+    func laden() async {
+        do {
+            try await ladenRoh()
+            geladen = true
+            eingerichteteID = KonfigName.id(aus: manager.localizedDescription)
+            statusUebernehmen()
+        } catch {
+            fehlerKey = Fehlertexte.schluessel(fuer: error)
+        }
+    }
+
+    // MARK: Einrichten
+
+    /// Schreibt das Zuhause als iOS-VPN. Beim ersten Mal fragt iOS „VPN-Konfiguration hinzufügen?“ (Code/Face ID).
+    @discardableResult
+    func uebernehmen(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?) async -> Bool {
+        fehlerKey = nil
+        do {
+            try await ladenRoh()
+            manager.protocolConfiguration = protokoll(fuer: home)
+            manager.localizedDescription = KonfigName.text(fuer: home)
+            manager.isEnabled = true
+            let regeln = autoSchutz.map(AutoSchutzRegeln.regeln) ?? []
+            manager.onDemandRules = regeln
+            manager.isOnDemandEnabled = !regeln.isEmpty
+            try await speichernRoh()
+            // Apple empfiehlt, nach dem Speichern neu zu laden, bevor verbunden wird.
+            try await ladenRoh()
+            geladen = true
+            eingerichteteID = home.id
+            autoPausiert = false
+            statusUebernehmen()
+            return true
+        } catch {
+            fehlerKey = Fehlertexte.schluessel(fuer: error)
+            return false
+        }
+    }
+
+    private func protokoll(fuer home: HomeTunnel) -> NEVPNProtocol {
+        switch home.art {
+        case .fritzIPSec:
+            // FRITZ!Box: IPSec (IKEv1) mit Gruppenname, gemeinsamem Schlüssel und Benutzer/Kennwort (XAuth).
+            let p = NEVPNProtocolIPSec()
+            p.serverAddress = home.serverAdresse
+            p.username = home.konto
+            p.passwordReference = keychain.persistentRef(home.passwortRef)
+            p.authenticationMethod = .sharedSecret
+            p.sharedSecretReference = keychain.persistentRef(home.geheimnisRef)
+            p.useExtendedAuthentication = true
+            p.localIdentifier = home.gruppe
+            p.disconnectOnSleep = false
+            return p
+        case .ikev2:
+            let p = NEVPNProtocolIKEv2()
+            p.serverAddress = home.serverAdresse
+            p.remoteIdentifier = home.gruppe.isEmpty ? home.serverAdresse : home.gruppe
+            p.localIdentifier = home.konto
+            p.username = home.konto
+            p.passwordReference = keychain.persistentRef(home.passwortRef)
+            p.authenticationMethod = .none
+            p.useExtendedAuthentication = true
+            p.disconnectOnSleep = false
+            return p
+        }
+    }
+
+    /// Entfernt die Konfiguration aus den iOS-Einstellungen (z. B. wenn das eingerichtete Zuhause gelöscht wird).
+    func entfernen() async {
+        do {
+            try await ladenRoh()
+            try await withCheckedThrowingContinuation { (fortsetzung: CheckedContinuation<Void, Error>) in
+                manager.removeFromPreferences { error in
+                    if let error { fortsetzung.resume(throwing: error) } else { fortsetzung.resume() }
+                }
+            }
+            eingerichteteID = nil
+            statusUebernehmen()
+        } catch {
+            fehlerKey = Fehlertexte.schluessel(fuer: error)
+        }
+    }
+
+    // MARK: Verbinden und Trennen
+
+    func verbinden(autoSchutz: AutoSchutzEinstellungen?) async {
+        fehlerKey = nil
+        do {
+            if !geladen { try await ladenRoh(); geladen = true }
+            // Auto-Schutz nach einer Pause von Hand wieder einschalten.
+            let sollAuto = autoSchutz.map { !AutoSchutzRegeln.beschreibung($0).isEmpty } ?? false
+            if manager.isOnDemandEnabled != sollAuto {
+                manager.onDemandRules = autoSchutz.map(AutoSchutzRegeln.regeln) ?? []
+                manager.isOnDemandEnabled = sollAuto
+                try await speichernRoh()
+                try await ladenRoh()
+            }
+            autoPausiert = false
+            try manager.connection.startVPNTunnel()
+        } catch {
+            fehlerKey = Fehlertexte.schluessel(fuer: error)
+        }
+    }
+
+    /// Trennen von Hand. Ein eingeschalteter Auto-Schutz würde sofort neu verbinden – deshalb pausiert er bis zum
+    /// nächsten „Nach Hause tunneln“.
+    func trennen() async {
+        fehlerKey = nil
+        if manager.isOnDemandEnabled {
+            autoPausiert = true
+            manager.isOnDemandEnabled = false
+            do { try await speichernRoh() } catch { fehlerKey = Fehlertexte.schluessel(fuer: error) }
+        }
+        manager.connection.stopVPNTunnel()
+    }
+
+    // MARK: Zustand
+
+    private func statusUebernehmen() {
+        let vorher = zustand
+        let neu = TunnelZustand(manager.connection.status)
+        zustand = neu
+        if neu == .verbunden {
+            verbundenSeit = manager.connection.connectedDate ?? verbundenSeit ?? Date()
+        } else if neu == .aus || neu == .nichtEingerichtet {
+            if let seit = verbundenSeit, vorher == .verbunden || vorher == .trennt {
+                beiVerbindungsende?(seit, Date().timeIntervalSince(seit))
+            }
+            verbundenSeit = nil
+            if vorher == .verbindet || vorher == .verbunden {
+                letztenFehlerHolen()
+            }
+        }
+    }
+
+    /// Warum die Verbindung zuletzt endete (iOS 16+), als einfacher Satz.
+    private func letztenFehlerHolen() {
+        manager.connection.fetchLastDisconnectError { [weak self] error in
+            guard let error else { return }
+            let key = Fehlertexte.schluessel(fuer: error)
+            Task { @MainActor in self?.fehlerKey = key }
+        }
+    }
+
+}
+
+/// Name der VPN-Konfiguration in den iOS-Einstellungen: „Heimtunnel · Name · UUID“. Rein, ohne NetworkExtension testbar.
+enum KonfigName {
+    static let praefix = "Heimtunnel"
+
+    static func text(fuer home: HomeTunnel) -> String {
+        "\(praefix) · \(home.name) · \(home.id.uuidString)"
+    }
+
+    static func id(aus text: String?) -> UUID? {
+        guard let text, text.hasPrefix(praefix) else { return nil }
+        guard let letzter = text.components(separatedBy: " · ").last else { return nil }
+        return UUID(uuidString: letzter)
+    }
+}

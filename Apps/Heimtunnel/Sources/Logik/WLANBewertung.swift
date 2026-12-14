@@ -1,0 +1,118 @@
+import Foundation
+
+/// Ampel in drei Stufen. Reihenfolge: grün < gelb < rot (das Schlechteste zählt).
+enum Ampel: Int, Comparable, Equatable {
+    case gruen = 0, gelb = 1, rot = 2
+
+    static func < (a: Ampel, b: Ampel) -> Bool { a.rawValue < b.rawValue }
+
+    var textKey: String {
+        switch self {
+        case .gruen: return "check.light.green"
+        case .gelb: return "check.light.yellow"
+        case .rot: return "check.light.red"
+        }
+    }
+}
+
+/// Verschlüsselung des WLANs, wie iOS sie meldet.
+enum WLANSicherheit: Equatable {
+    case keinWLAN, offen, wep, wpaPersonal, wpaEnterprise, unbekannt
+}
+
+/// Ergebnis der Prüfung „Anmeldeseite?“ (Hotel-/Café-Portal).
+enum AnmeldeseitenBefund: Equatable {
+    case keine, vermutet, keinInternet
+}
+
+/// Ergebnis der Prüfung „Zuhause erreichbar?“.
+enum ZuhauseBefund: Equatable {
+    /// Noch kein Zuhause eingerichtet.
+    case nichtGeprueft
+    /// Name wird gefunden und der Router antwortet (TCP 443).
+    case erreichbar
+    /// Name wird gefunden; ob der Tunnel-Zugang (UDP 500/4500) offen ist, lässt sich vorab nicht prüfen.
+    case adresseGefunden
+    /// Name wird nicht gefunden (MyFRITZ!/DynDNS falsch oder Router aus).
+    case nichtGefunden
+}
+
+/// Alles, was die WLAN-Prüfung gemessen hat – Eingabe der reinen Bewertung.
+struct WLANBefund: Equatable {
+    var name: String?
+    var sicherheit: WLANSicherheit
+    var anmeldeseite: AnmeldeseitenBefund
+    var zuhause: ZuhauseBefund
+    var vertraut: Bool = false
+}
+
+enum ZeugnisThema: Equatable { case verschluesselung, anmeldeseite, zuhause }
+
+/// Eine Zeile des WLAN-Zeugnisses: Thema, Ampel, Satz (als Text-Schlüssel).
+struct ZeugnisZeile: Equatable {
+    let thema: ZeugnisThema
+    let ampel: Ampel
+    let textKey: String
+}
+
+/// Ergebnis: drei Zeilen, Gesamt-Ampel und eine Empfehlung in einem Satz.
+struct WLANZeugnis: Equatable {
+    let zeilen: [ZeugnisZeile]
+    let ampel: Ampel
+    let empfehlungKey: String
+}
+
+/// Reine Bewertung (SOLL „WLAN-Prüfung“): Eingaben → Ampel + Sätze. Keine Netz-Zugriffe, voll testbar.
+enum WLANBewertung {
+    static func zeugnis(_ b: WLANBefund) -> WLANZeugnis {
+        let zeilen = [verschluesselung(b), anmeldeseite(b.anmeldeseite), zuhause(b.zuhause)]
+        let ampel = zeilen.map(\.ampel).max() ?? .gelb
+        return WLANZeugnis(zeilen: zeilen, ampel: ampel, empfehlungKey: empfehlung(b))
+    }
+
+    static func verschluesselung(_ b: WLANBefund) -> ZeugnisZeile {
+        switch b.sicherheit {
+        case .keinWLAN: return ZeugnisZeile(thema: .verschluesselung, ampel: .gelb, textKey: "check.enc.none")
+        case .offen: return ZeugnisZeile(thema: .verschluesselung, ampel: .rot, textKey: "check.enc.open")
+        case .wep: return ZeugnisZeile(thema: .verschluesselung, ampel: .rot, textKey: "check.enc.weak")
+        case .wpaPersonal, .wpaEnterprise:
+            return ZeugnisZeile(thema: .verschluesselung, ampel: .gruen, textKey: "check.enc.ok")
+        case .unbekannt: return ZeugnisZeile(thema: .verschluesselung, ampel: .gelb, textKey: "check.enc.unknown")
+        }
+    }
+
+    static func anmeldeseite(_ a: AnmeldeseitenBefund) -> ZeugnisZeile {
+        switch a {
+        case .keine: return ZeugnisZeile(thema: .anmeldeseite, ampel: .gruen, textKey: "check.portal.none")
+        case .vermutet: return ZeugnisZeile(thema: .anmeldeseite, ampel: .gelb, textKey: "check.portal.yes")
+        case .keinInternet: return ZeugnisZeile(thema: .anmeldeseite, ampel: .rot, textKey: "check.portal.offline")
+        }
+    }
+
+    static func zuhause(_ z: ZuhauseBefund) -> ZeugnisZeile {
+        switch z {
+        case .nichtGeprueft: return ZeugnisZeile(thema: .zuhause, ampel: .gelb, textKey: "check.home.none")
+        case .erreichbar: return ZeugnisZeile(thema: .zuhause, ampel: .gruen, textKey: "check.home.ok")
+        case .adresseGefunden: return ZeugnisZeile(thema: .zuhause, ampel: .gruen, textKey: "check.home.found")
+        case .nichtGefunden: return ZeugnisZeile(thema: .zuhause, ampel: .rot, textKey: "check.home.notfound")
+        }
+    }
+
+    /// Der eine nächste Schritt. Was zuerst gelöst werden muss, kommt zuerst.
+    static func empfehlung(_ b: WLANBefund) -> String {
+        if b.anmeldeseite == .keinInternet { return "check.advice.offline" }
+        if b.anmeldeseite == .vermutet { return "check.advice.portal" }
+        if b.zuhause == .nichtGefunden { return "check.advice.home" }
+        if b.zuhause == .nichtGeprueft { return "check.advice.setup" }
+        if b.vertraut && (b.sicherheit == .wpaPersonal || b.sicherheit == .wpaEnterprise) { return "check.advice.trusted" }
+        if b.sicherheit == .offen || b.sicherheit == .wep { return "check.advice.tunnelNow" }
+        return "check.advice.tunnel"
+    }
+
+    /// Deutung der Apple-Prüfseite: Antwort mit „Success“ = freies Internet; andere Antwort = Anmeldeseite; keine = kein Internet.
+    static func deuteAnmeldeseite(status: Int?, inhalt: String?) -> AnmeldeseitenBefund {
+        guard let status else { return .keinInternet }
+        if status == 200, let inhalt, inhalt.contains("Success") { return .keine }
+        return .vermutet
+    }
+}
