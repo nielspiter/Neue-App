@@ -14,7 +14,7 @@
   "stand": "2026-12-14"
  },
  "kurz": "Sammelkarte oder Münze fotografieren: was ist es, welcher Zustand, was ist es wert – immer als Spanne mit Quelle. Sammlung mit Ordnern und Gesamtwert. 8 Sprachen.",
- "aktualisiert": "2026-12-14T13:05:00Z",
+ "aktualisiert": "2026-12-14T14:35:00Z",
  "von": "1 App-Programmierung › Kartenwert (Konto 1)",
  "links": [
   {
@@ -426,10 +426,10 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "2026-12-18",
-   "ergebnis": "",
-   "link": "",
+   "ergebnis": "Texte fertig (STORE.md); Bildschirmfotos je Sprache folgen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/kartenwert-leitbild/Apps/Kartenwert/STORE.md",
    "stunden": 4
   },
   {
@@ -466,11 +466,23 @@
    "nr": 30,
    "phase": "Bau",
    "titel": "Vorführ-Ergebnis für Münzen (Bildschirmfotos ohne Auswertung)",
-   "status": "offen",
-   "datum": "2026-12-16",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "DemoCoin.json + Bildschirmfotos Start und Münz-Ergebnis.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/kartenwert-leitbild/Apps/Kartenwert/screenshots.txt",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 32,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte in 8 Sprachen (Name, Untertitel, Werbetext, Beschreibung, Stichwörter)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "STORE.md, alle Längen nachgezählt.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/kartenwert-leitbild/Apps/Kartenwert/STORE.md",
+   "stunden": 3,
+   "stunden_ist": 1
   },
   {
    "nr": 31,
