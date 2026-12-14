@@ -5382,3 +5382,27 @@
   }
 }
 
+2026-12-14T18:33:44Z Zeilenweise 16 https://www.youtube.com/watch?v=hjvR60Y4phQ HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:34:30Z Rezeptheft 16 https://www.youtube.com/watch?v=rqliii-0wik HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+2026-12-14T18:34:31Z Baukasten 17 https://www.youtube.com/watch?v=uz2_RWJh6ys HTTP 403: {
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
