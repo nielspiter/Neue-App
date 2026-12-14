@@ -1,0 +1,94 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-14T00:43:36Z"
+ },
+ "title": "Kartenwert – Entwürfe je Bildschirm",
+ "launch": {
+  "view": "focused",
+  "file": "Auswahl.dc.html"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1520,
+   "h": 640,
+   "title": "Übersicht",
+   "is_interactive": true
+  },
+  "Start.dc.html": {
+   "x": 0,
+   "y": 760,
+   "w": 992,
+   "h": 1510,
+   "title": "1 · Startseite"
+  },
+  "Ablauf.dc.html": {
+   "x": 1072,
+   "y": 760,
+   "w": 992,
+   "h": 1510,
+   "title": "2 · Kernablauf"
+  },
+  "Leiste.dc.html": {
+   "x": 0,
+   "y": 2390,
+   "w": 992,
+   "h": 1510,
+   "title": "3 · Menüleiste"
+  },
+  "Sammlung.dc.html": {
+   "x": 1072,
+   "y": 2390,
+   "w": 992,
+   "h": 1510,
+   "title": "4 · Sammlung"
+  },
+  "Ergebnis.dc.html": {
+   "x": 0,
+   "y": 4020,
+   "w": 992,
+   "h": 1510,
+   "title": "5 · Ergebnis und Wert"
+  },
+  "Profil.dc.html": {
+   "x": 1072,
+   "y": 4020,
+   "w": 992,
+   "h": 1510,
+   "title": "6 · Profil"
+  },
+  "Gesamt.dc.html": {
+   "x": 0,
+   "y": 5650,
+   "w": 992,
+   "h": 1510,
+   "title": "7 · Gesamtbild"
+  },
+  "Auswahl.dc.html": {
+   "x": 2184,
+   "y": 0,
+   "w": 1280,
+   "h": 7120,
+   "title": "Auswahl: Platz 1 bis 4",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Start.dc.html",
+  "Ablauf.dc.html",
+  "Leiste.dc.html",
+  "Sammlung.dc.html",
+  "Ergebnis.dc.html",
+  "Profil.dc.html",
+  "Gesamt.dc.html",
+  "Auswahl.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

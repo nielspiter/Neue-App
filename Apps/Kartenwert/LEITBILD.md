@@ -85,4 +85,6 @@ Metallwert braucht einen freien Edelmetall-Kurs; bis eine erlaubte Quelle geprü
 
 Design-Artifact „Kartenwert – Entwürfe je Bildschirm“: je Bildschirm (Startseite, Kernablauf, Menüleiste, Sammlung, Ergebnis und Wert,
 Profil, Gesamtbild) Satz A (eigene Entwürfe) und Satz B (unabhängig von einem zweiten Modell), je drei Entwürfe; Auswahlseite mit
-Platz 1–4 und je einem Satz Begründung. Gebaut wird erst nach der Wahl des Inhabers. Stand: siehe `Apps/Kartenwert/UEBERGABE.md`.
+Platz 1–4 und je einem Satz Begründung. Gebaut wird erst nach der Wahl des Inhabers.
+
+**Stand 14.12.2026:** Veröffentlicht (privat): https://claude.ai/artifact/ATicxdbEdMzGWui9aa7A2c (Dateien in `entwuerfe/project/`). Weiter: `Apps/Kartenwert/UEBERGABE.md`.
