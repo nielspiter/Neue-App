@@ -28,6 +28,7 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 
 ## Design, Name, Logo
 - Grundstil LEICHT und MODERN, Vorbild Cal AI: hell, luftig, viel Weißraum, moderne Grotesk, leichte große Zahlen, feine Linien, wenige Akzente.
+- Negativbeispiel (Inhaber 14.12.): alter Fundwert-Entwurf mit Beige-Grund, Weinrot/Ocker, Serifen-Titeln, dickem Rahmen – so nie.
 - Verboten: schwer, klobig, altbacken, PowerPoint-Optik, dunkle Bänder, Stempel/Papier/Etiketten/Retro, Beige/Creme/Papyrus/Erdtöne, Buch-Serifen, KI-/Claude-Look.
 - Eigenständig gegenüber Marktführer (≥ 4 von 6 sichtbaren, ≥ 3 von 6 Aufbau-Punkten je Bildschirm, 2 Markenzeichen), keine Ähnlichkeit zu anderen eigenen Apps (Stilregister).
 - Claude UND Astra (gpt-6.3-astra) entwerfen beide (≥ 3 + ≥ 3 Grundstile, Bildschirme, Namen, Logos), bewerten blind, bis 3 Runden, beste Lösung für beide gewinnt.
