@@ -16,6 +16,8 @@ struct WiederwertApp: App {
         _badges = State(initialValue: BadgeStore(badges: AppRecipe.badges))
         // Nur für die Bildfolgen echter Aufgaben (`-seedDemo YES -taskShot …`); sonst ohne Wirkung.
         TaskShots.prepareStart()
+        // Grundstil „Preisauszeichner“ (14.12.2026): Titel der Navigationsleiste in der eigenen Titelschrift, nur neue Oberfläche.
+        if NewSurface.isOn { WWFont.applyNavigationTitles() }
         let demo = Bundle.main.url(forResource: "DemoItem", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
@@ -33,7 +35,7 @@ struct WiederwertApp: App {
             .environment(\.locale, AppLanguage.locale)
             .environment(core)
             .environment(badges)
-            .environment(\.theme, AppRecipe.theme)
+            .environment(\.theme, AppRecipe.activeTheme)
         }
         .modelContainer(for: ClosetItem.self)
     }

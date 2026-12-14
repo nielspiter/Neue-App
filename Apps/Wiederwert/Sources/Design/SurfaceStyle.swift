@@ -112,6 +112,16 @@ struct SurfaceStyle: Equatable {
     // Abstände
     var spacing: SurfaceSpacing
 
+    /// Entwurf „Preisauszeichner“ (14.12.2026): Farbe und Stärke der Ränder von Karten, Etiketten und Laufband.
+    /// `nil` = wie bisher `cardBorder` mit 1 pt (Stufe 1 bleibt unverändert).
+    var line: SurfaceColor? = nil
+    var lineWidth: CGFloat = 1
+    /// Schriftwelt des Stils (`WWFont`): `true` = Titel in Bricolage Grotesque, Zahlen und Preise in DM Mono.
+    var ownFonts: Bool = false
+
+    /// Rand von Karten, Etiketten und Laufband.
+    var lineColor: SurfaceColor { line ?? cardBorder }
+
     // MARK: Fassungen
 
     /// Stufe 1, nahe Fassung: helle, leicht violett getönte Fläche, weiße Karten, violetter Hauptknopf.
@@ -145,8 +155,39 @@ struct SurfaceStyle: Equatable {
     /// Stufe 2: vorerst gleich Stufe 1; wird erst nach Niels' Ja umgestellt (eigene Gestaltung).
     static let stage2 = stage1
 
-    /// Aktive Fassung. Vorerst immer Stufe 1.
-    static var current: SurfaceStyle { stage1 }
+    /// Grundstil „Preisauszeichner“ (Design-Abstimmung 14.12.2026, Platz 1 beider Claude-Bewerter, vorab freigegeben nach
+    /// SOLL.md Nachtrag 18:15 A; Entwürfe und die vier anderen Grundstile in `Apps/Wiederwert/entwuerfe/`).
+    /// Schwarz auf Weiß, ein Etiketten-Pink für Preise und Handlungen, harte 3-pt-Ecken, 1,5-pt-Linien statt Schatten.
+    /// Kontraste (WCAG AA) im Test `SurfaceContrastTests`; Hauptknopf etwas dunkler als das Entwurfs-Pink (#E8175D hätte 4,46:1).
+    static let priceTag = SurfaceStyle(
+        background: SurfaceColor(light: 0xFFFFFF, dark: 0x0E0E0E),
+        card: SurfaceColor(light: 0xFFFFFF, dark: 0x1A1A1A),
+        cardBorder: SurfaceColor(light: 0xF0F0F0, dark: 0x2C2C2C),
+        accentTint: SurfaceColor(light: 0xFDE7EF, dark: 0x3A1222),
+        accent: SurfaceColor(light: 0xD0104F, dark: 0xFF5C93),
+        accentText: SurfaceColor(light: 0xC70F4E, dark: 0xFF7AA8),
+        accentTextOnTint: SurfaceColor(light: 0xA80C41, dark: 0xFFA3C4),
+        primaryButtonFill: SurfaceColor(light: 0xD0104F, dark: 0xFF5C93),
+        primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x140A0E),
+        secondaryButtonFill: SurfaceColor(light: 0xFFFFFF, dark: 0x1A1A1A),
+        secondaryButtonText: SurfaceColor(light: 0x141414, dark: 0xEDEDED),
+        primaryText: SurfaceColor(light: 0x141414, dark: 0xF5F5F5),
+        secondaryText: SurfaceColor(light: 0x5A5A5A, dark: 0xA8A8A8, lightHigh: 0x3F3F3F, darkHigh: 0xD1D1D6),
+        secondaryTextOnTint: SurfaceColor(light: 0x4F4F4F, dark: 0xB8B8B8, lightHigh: 0x3A3A3A, darkHigh: 0xD1D1D6),
+        cardRadius: 3,
+        buttonRadius: 3,
+        buttonShape: .rounded,
+        cardStyle: SurfaceCardStyle(shadow: false, border: true),
+        buttonHeight: 54,
+        thumbnailRadius: 3,
+        spacing: SurfaceSpacing(xs: 4, s: 8, m: 16, l: 24, xl: 32),
+        line: SurfaceColor(light: 0x141414, dark: 0xEDEDED),
+        lineWidth: 1.5,
+        ownFonts: true
+    )
+
+    /// Aktive Fassung: der vom Inhaber vorab freigegebene Platz 1 („Preisauszeichner“). Zurück auf Violett: `stage1`.
+    static var current: SurfaceStyle { priceTag }
 
     /// Alle Paare (Schrift, Fläche), die mindestens 4,5:1 erreichen müssen (Test `SurfaceContrastTests`).
     var textPairs: [(name: String, text: SurfaceColor, on: SurfaceColor)] {
@@ -195,7 +236,7 @@ private struct SurfaceCardModifier: ViewModifier {
             .padding(style.spacing.m)
             .background(style.card.color, in: shape)
             .overlay(
-                shape.strokeBorder(style.cardBorder.color, lineWidth: style.cardStyle.border ? 1 : 0)
+                shape.strokeBorder(style.lineColor.color, lineWidth: style.cardStyle.border ? style.lineWidth : 0)
             )
             .shadow(color: Color.black.opacity(style.cardStyle.shadow ? 0.06 : 0), radius: 8, x: 0, y: 2)
     }
@@ -246,7 +287,7 @@ struct SurfaceSecondaryButtonStyle: ButtonStyle {
             .foregroundColor(style.secondaryButtonText.color)
             .frame(maxWidth: .infinity, minHeight: style.effectiveButtonHeight)
             .background(style.secondaryButtonFill.color, in: style.buttonClipShape)
-            .overlay(style.buttonClipShape.stroke(style.cardBorder.color, lineWidth: 1))
+            .overlay(style.buttonClipShape.stroke(style.lineColor.color, lineWidth: style.lineWidth))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

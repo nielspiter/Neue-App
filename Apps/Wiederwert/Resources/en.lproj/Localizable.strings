@@ -361,6 +361,7 @@
 "stack.filter.hint" = "Shows only the items in this stage.";
 "stack.filter.hint.again" = "Shows all items again.";
 "stack.filter.title" = "Filter by stage";
+"stack.flow.caption" = "→ How every item moves: from photo to sold.";
 "stack.filter.empty" = "No items in this stage right now. Tap “All” to see everything again.";
 "stack.filter.empty.again" = "There is no item in this stage right now. Tap the number again to see everything.";
 "stack.scan.first" = "Photograph first item";

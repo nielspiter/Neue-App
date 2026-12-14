@@ -361,6 +361,7 @@
 "stack.filter.hint" = "Affiche uniquement les objets de cette étape.";
 "stack.filter.hint.again" = "Affiche à nouveau tous les objets.";
 "stack.filter.title" = "Filtrer par étape";
+"stack.flow.caption" = "→ Le parcours de chaque objet : de la photo à la vente.";
 "stack.filter.empty" = "Aucun objet à cette étape pour l'instant. Touche « Tout » pour tout revoir.";
 "stack.filter.empty.again" = "Il n'y a aucun objet à cette étape pour l'instant. Touche à nouveau le nombre pour tout revoir.";
 "stack.scan.first" = "Photographier le premier objet";

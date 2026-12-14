@@ -35,6 +35,8 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
+        # Grundstil „Preisauszeichner“ (14.12.2026): eigene Schriften, SIL Open Font License (Resources/Fonts).
+        UIAppFonts: [BricolageGrotesque-ExtraBold.ttf, DMMono-Medium.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Wiederwert fotografiert dein Teil, um Art, Marke und Zustand zu erkennen und ein Inserat vorzubereiten."
         NSPhotoLibraryAddUsageDescription: "Wiederwert sichert deine Inserat-Fotos auf Wunsch in deiner Mediathek, beim Einstellen als neueste Bilder, damit du sie in der Börse gleich oben findest. Es werden nur Fotos hinzugefügt, nie welche gelesen."

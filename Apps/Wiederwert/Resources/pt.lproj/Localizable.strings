@@ -361,6 +361,7 @@
 "stack.filter.hint" = "Mostra só os artigos desta fase.";
 "stack.filter.hint.again" = "Mostra todos os artigos outra vez.";
 "stack.filter.title" = "Filtrar por fase";
+"stack.flow.caption" = "→ Assim avança cada artigo: da foto à venda.";
 "stack.filter.empty" = "Neste momento não há artigos nesta fase. Toca em «Todos» para voltares a ver tudo.";
 "stack.filter.empty.again" = "Neste momento não há nenhum artigo nesta fase. Toca outra vez no número para ver tudo.";
 "stack.scan.first" = "Fotografar o primeiro artigo";

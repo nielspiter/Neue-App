@@ -361,6 +361,7 @@
 "stack.filter.hint" = "Zeigt nur die Teile in diesem Stand.";
 "stack.filter.hint.again" = "Zeigt wieder alle Teile.";
 "stack.filter.title" = "Nach Stand filtern";
+"stack.flow.caption" = "→ So wandert jedes Teil: vom Foto bis verkauft.";
 "stack.filter.empty" = "In diesem Stand ist gerade kein Teil. Tippe auf „Alle“, um wieder alles zu sehen.";
 "stack.filter.empty.again" = "In diesem Stand ist gerade kein Teil. Tippe noch einmal auf die Zahl, um wieder alles zu sehen.";
 "stack.scan.first" = "Erstes Teil fotografieren";

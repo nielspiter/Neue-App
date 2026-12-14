@@ -15,6 +15,16 @@ enum AppRecipe {
         return theme
     }()
 
+    /// Grundstil „Preisauszeichner“ (Design-Abstimmung 14.12.2026): in der neuen Oberfläche (TestFlight) Etiketten-Pink statt
+    /// Violett, damit Kern-Bausteine (Bezahlseite, Fragebogen, Kamera) zur Oberfläche passen. App Store ab Werk unverändert.
+    static var activeTheme: Theme {
+        guard NewSurface.isOn else { return theme }
+        var themed = theme
+        themed.accent = SurfaceStyle.priceTag.accent.color
+        themed.accentSecondary = SurfaceStyle.priceTag.accentText.color
+        return themed
+    }
+
     private static let baseTheme = Theme(
         accent: Color(hex: 0x5B3DF5),
         accentSecondary: Color(hex: 0x7B63F7),
@@ -43,7 +53,7 @@ enum AppRecipe {
     static let config = AppConfig(
         id: appID,
         displayName: "Wiederwert",
-        theme: theme,
+        theme: activeTheme,
         freeScans: 3,
         subscriptions: SubscriptionConfig(
             yearlyID: "wiederwert.premium.yearly",

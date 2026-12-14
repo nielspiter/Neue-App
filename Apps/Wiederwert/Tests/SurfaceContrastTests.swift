@@ -28,7 +28,7 @@ final class SurfaceContrastTests: XCTestCase {
     }
 
     func testAllTextColorsReachAA() {
-        for style in [SurfaceStyle.stage1, SurfaceStyle.stage2] {
+        for style in [SurfaceStyle.stage1, SurfaceStyle.stage2, SurfaceStyle.priceTag] {
             XCTAssertGreaterThanOrEqual(style.textPairs.count, 13)
             for pair in style.textPairs {
                 XCTAssertGreaterThanOrEqual(ratio(pair.text.light, pair.on.light), minimum, "\(pair.name) hell")
@@ -37,9 +37,10 @@ final class SurfaceContrastTests: XCTestCase {
         }
     }
 
-    /// Violett als Akzent (Farbe des App-Symbols), kein Grün oder Türkis der Plattformen.
+    /// Stufe 1: Violett als Akzent (Farbe des App-Symbols), kein Grün oder Türkis der Plattformen.
+    /// Seit 14.12.2026 ist „Preisauszeichner“ aktiv (`testPriceTagIsCurrent`); Stufe 1 bleibt als austauschbarer Entwurf.
     func testAccentIsWiederwertViolet() {
-        let style = SurfaceStyle.current
+        let style = SurfaceStyle.stage1
         XCTAssertEqual(style.accent.light, 0x5B3DF5)
         XCTAssertEqual(style.primaryButtonFill, style.accent)
         for hex in [style.accent.light, style.accent.dark] {
@@ -49,8 +50,26 @@ final class SurfaceContrastTests: XCTestCase {
         }
     }
 
-    func testShapesAndSpacing() {
+    /// Grundstil „Preisauszeichner“ (Design-Abstimmung 14.12.2026): aktiv, Etiketten-Pink (Rot über Blau über Grün,
+    /// also weder Kleinanzeigen-Grün noch Vinted-Türkis), harte Ecken, kräftige Linien, eigene Schriften.
+    func testPriceTagIsCurrent() {
         let style = SurfaceStyle.current
+        XCTAssertEqual(style, SurfaceStyle.priceTag)
+        XCTAssertEqual(style.primaryButtonFill, style.accent)
+        for hex in [style.accent.light, style.accent.dark] {
+            let red = (hex >> 16) & 0xFF, green = (hex >> 8) & 0xFF, blue = hex & 0xFF
+            XCTAssertGreaterThan(red, blue)
+            XCTAssertGreaterThan(blue, green)
+        }
+        XCTAssertEqual(style.cardRadius, 3)
+        XCTAssertEqual(style.lineWidth, 1.5)
+        XCTAssertNotNil(style.line)
+        XCTAssertTrue(style.ownFonts)
+        XCTAssertFalse(style.cardStyle.shadow)
+    }
+
+    func testShapesAndSpacing() {
+        let style = SurfaceStyle.stage1
         XCTAssertEqual(style.cardRadius, 16)
         XCTAssertEqual(style.buttonShape, .rounded)
         XCTAssertGreaterThanOrEqual(style.buttonHeight, 44)

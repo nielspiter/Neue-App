@@ -361,6 +361,7 @@
 "stack.filter.hint" = "Mostra solo gli articoli in questa fase.";
 "stack.filter.hint.again" = "Mostra di nuovo tutti gli articoli.";
 "stack.filter.title" = "Filtra per fase";
+"stack.flow.caption" = "→ Il percorso di ogni oggetto: dalla foto alla vendita.";
 "stack.filter.empty" = "Al momento nessun articolo in questa fase. Tocca «Tutti» per vedere di nuovo tutto.";
 "stack.filter.empty.again" = "Al momento non c'è nessun articolo in questa fase. Tocca di nuovo il numero per vedere tutto.";
 "stack.scan.first" = "Fotografa il primo articolo";

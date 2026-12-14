@@ -9,13 +9,21 @@ final class WW0026LeitfadenTests: XCTestCase {
 
     /// Die neue Oberfläche nutzt dieselben drei Radien wie der Kern (Karte 16, Taste 12, kleines Bild 8).
     func testAtMostThreeRadiiSharedWithCore() {
-        for style in [SurfaceStyle.stage1, SurfaceStyle.stage2, SurfaceStyle.current] {
+        // Seit 14.12.2026 gilt für den aktiven Grundstil „Preisauszeichner“ eine eigene Formensprache (ein Radius, 3 pt,
+        // `testPriceTagSingleRadius`); die Kern-Radien gelten weiter für Stufe 1.
+        for style in [SurfaceStyle.stage1, SurfaceStyle.stage2] {
             let surface: Set<CGFloat> = [style.cardRadius, style.buttonRadius, style.thumbnailRadius]
             let core: Set<CGFloat> = [PremiumMetrics.cardRadius, PremiumMetrics.buttonRadius, PremiumMetrics.tagRadius]
             XCTAssertTrue(surface.isSubset(of: core), "Radien \(surface) nicht aus \(core)")
             XCTAssertLessThanOrEqual(surface.union(core).count, 3)
             XCTAssertGreaterThanOrEqual(style.cardRadius, style.thumbnailRadius)
         }
+    }
+
+    /// „Preisauszeichner“: eine einzige Ecke für Karte, Taste und Bild (Etikett), höchstens drei Radien bleibt erfüllt.
+    func testPriceTagSingleRadius() {
+        let style = SurfaceStyle.priceTag
+        XCTAssertEqual(Set([style.cardRadius, style.buttonRadius, style.thumbnailRadius]).count, 1)
     }
 
     /// Karten (auch die Stapel-Zeilen, eine Liste) tragen keinen Schatten, sondern einen feinen Rand.

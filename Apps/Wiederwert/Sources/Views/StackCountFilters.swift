@@ -16,11 +16,26 @@ struct StackCountFilters: View {
 
     var body: some View {
         let large = typeSize.isAccessibilitySize
-        let rows = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 4))
-        rows {
-            ForEach(StackFilter.heroFilters) { filter in
-                cell(filter, count: counts[filter] ?? 0, large: large)
+        let style = SurfaceStyle.current
+        let rows = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        // Grundstil „Preisauszeichner“ (14.12.2026, Platz 1 „Laufband und Etiketten“): die vier Stationen als ein
+        // zusammenhängendes Band mit Trennlinien statt einzelner Kacheln; die gewählte Station ist farbig gefüllt.
+        VStack(alignment: .leading, spacing: 4) {
+            rows {
+                ForEach(Array(StackFilter.heroFilters.enumerated()), id: \.element) { index, filter in
+                    if index > 0 {
+                        Rectangle().fill(style.lineColor.color)
+                            .frame(width: large ? nil : style.lineWidth, height: large ? style.lineWidth : nil)
+                    }
+                    cell(filter, count: counts[filter] ?? 0, large: large)
+                }
             }
+            .fixedSize(horizontal: false, vertical: true)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(style.lineColor.color, lineWidth: style.lineWidth))
+            Text(T("stack.flow.caption")).textRole(.note).foregroundStyle(Color.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(T("stack.filter.title"))
@@ -41,20 +56,22 @@ struct StackCountFilters: View {
                              : AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
             cell {
                 Text("\(count)")
-                    .textRole(.figure)
-                    .foregroundStyle(filter == .toCheck && count > 0 ? Color.openText : Color.primary)
+                    .font(WWFont.figure(26, relativeTo: .title2))
+                    .foregroundStyle(selected ? Color.onAccentText
+                                     : (filter == .toCheck && count > 0 ? Color.openText : Color.primary))
                 Text(filter.tileLabel(merged: merged))
                     .textRole(.note)
-                    .foregroundStyle(ToneContrast.labelOnFilter(selected: selected))
+                    .fontWeight(.semibold)
+                    .foregroundStyle(selected ? Color.onAccentText : ToneContrast.labelOnFilter(selected: false))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget, alignment: .leading)
-            // WW-0105: gewählte Fläche deckend getönt (Zusatztext sonst nur knapp 4:1).
-            .background(shape.fill(selected ? ToneContrast.selectedFill(accent: theme.accent) : AnyShapeStyle(Color.clear)))
-            .overlay(shape.stroke(selected ? theme.accent : Color.clear, lineWidth: 1))
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(minHeight: PremiumMetrics.tapTarget)
+            // Gewählte Station deckend in der Hauptfarbe, Schrift darauf mindestens 4,5:1 (wie der Hauptknopf).
+            .background(selected ? theme.accent : Color.clear)
             .contentShape(shape)
         }
         .buttonStyle(.plain)

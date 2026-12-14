@@ -361,6 +361,7 @@
 "stack.filter.hint" = "Pokazuje tylko przedmioty na tym etapie.";
 "stack.filter.hint.again" = "Znowu pokazuje wszystkie przedmioty.";
 "stack.filter.title" = "Filtruj według etapu";
+"stack.flow.caption" = "→ Tak przechodzi każda rzecz: od zdjęcia do sprzedaży.";
 "stack.filter.empty" = "Na tym etapie nie ma teraz żadnych przedmiotów. Dotknij „Wszystkie”, aby znowu zobaczyć wszystko.";
 "stack.filter.empty.again" = "Na tym etapie nie ma teraz żadnego przedmiotu. Dotknij liczby jeszcze raz, aby zobaczyć wszystko.";
 "stack.scan.first" = "Sfotografuj pierwszy przedmiot";

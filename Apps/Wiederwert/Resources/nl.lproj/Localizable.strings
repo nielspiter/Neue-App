@@ -361,6 +361,7 @@
 "stack.filter.hint" = "Toont alleen de items in deze fase.";
 "stack.filter.hint.again" = "Toont weer alle items.";
 "stack.filter.title" = "Filteren op fase";
+"stack.flow.caption" = "→ Zo gaat elk item: van foto tot verkocht.";
 "stack.filter.empty" = "Op dit moment geen items in deze fase. Tik op “Alles” om weer alles te zien.";
 "stack.filter.empty.again" = "Op dit moment is er geen item in deze fase. Tik nogmaals op het getal om weer alles te zien.";
 "stack.scan.first" = "Fotografeer eerste item";
