@@ -30,15 +30,23 @@ Daten bleiben auf dem Gerät. Zweig `claude/schlaf-leitbild` (vom Sammelzweig `c
   - Gratis: Wecker, Tagebuch, 7 Tage Verlauf. Plus: 30 Tage, Notizen-Vergleich, PDF.
   - Offline geprüft: `scripts/check_strings.py` OK (193 Schlüssel DE/EN). Swift nur gelesen (kein Mac), Gegenlesen durch Helfer.
 
+- 14.12. 13:55 Wien (Konto 1, Startauftrag koordination/start/schlaf.md): Sprachauswahl in `Sources/L10n.swift` (`AppSprache`,
+  Name bewusst nicht `AppLanguage`, das gibt es im Kern), Profil „Ich“ → Sprache (Wie das iPhone + DE, EN, FR, ES, IT, PT, NL, PL),
+  Wurzel mit `.id(sprache)` + `.environment(\.locale)`; Datum/Zahlen über `Date.local(...)`, `Double.oneDecimal`.
+  Übersetzungen FR/ES/IT/PT/NL/PL (196 Schlüssel), vom zweiten Modell gegengelesen. `SchlafTagebuch` steht auf diesem Zweig in
+  `scripts/aktive_apps.txt` (nur hier; beim Einmischen in den Sammelzweig NICHT übernehmen). Erster Prüflauf: Run 49290833236.
+- Projektseite: `koordination/projektseite/projekte/schlaf.json`, Fragen `schlaf-entwuerfe`, `schlaf-mikrofon`, `schlaf-appstore-eintrag`
+  (auf cznay1); Entscheidungen in `koordination/entscheidungen/schlaf.md`; Gesprächsbuch `VERLAUF.md`.
+
 ## Nächster Schritt
-1. Ein CI-Lauf (Bau + Tests + Bildschirmfotos) erst mit Ja der Steuerung/des Inhabers (Regel 10.12.); Fehler beheben.
-   Beim Lauf: `scripts/aktive_apps.txt` nicht ändern; Push ohne [skip ci] löst den Bau dieser App aus.
+1. Prüflauf (Run 49290833236) auswerten, Fehler beheben, erneut laufen lassen („Alles auf Auto“: Prüfläufe ohne Rückfrage).
 2. Bildschirmfotos prüfen (Nacht, Morgen-Eintrag, Tagebuch, Verlauf, Ich, Nachtbildschirm), gegen Platz 1 vergleichen.
 3. Wahl des Inhabers auf der Entwurfsseite abholen und einarbeiten.
 4. Danach: Bewertungshinweis für Apple (Hintergrund-Audio nur in der Nacht), App Store Connect (Inhaber), Testversion.
 
 ## Offene Fragen / Gedanken
-- Projektseite (Artefakt PY2xeB2Wor974HWYvf41ii) ist aus Konto 2 nicht erreichbar: die Steuerung muss die Zeile `schlaf` dort nachziehen.
-- Mikrofon-Messung (FRAGE 14.12., Empfehlung nein).
+- Projektseite: über Dateien in koordination/projektseite/ (Steuerung überträgt).
+- Mikrofon-Messung (Frage schlaf-mikrofon, Annahme nein).
+- Videos zu Sleep Cycle (Aufgaben 5/6) noch nicht ausgewertet.
 - Menünamen und deutsche Preise von Sleep Cycle am echten iPhone prüfen.
 - Sicherungs-Wecker: AlarmKit (iOS 26) wäre zuverlässiger als eine Mitteilung; API-Stand in der CI-Xcode-Fassung erst prüfen.
