@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Finanzguru (DE: 4,7 bei ca. 115–127 Tsd. Bewertungen, ca. 3/4 der Kategorie; Umsatz 2025 ca. 40 Mio €); Hand-Eingabe: Money Manager (Realbyte)",
  "kurz": "Monatsrest: Haushaltsbuch ohne Bankzugang – Kassenbon fotografieren, KI ordnet ein, Daten bleiben auf dem iPhone.",
- "aktualisiert": "2026-12-14 21:30 Wien",
+ "aktualisiert": "2026-12-14 21:55 Wien",
  "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 25,
- "stand": "Entwürfe + blinde Zweitbewertung fertig (Platz 1 überall V2, Stil Überweisungsträger, abstimmung.md). Astra wartet auf OpenAI-Guthaben. Bau mit Platz 1 läuft.",
+ "fortschritt": 40,
+ "stand": "Erster Stand gebaut mit Platz 1 (Stil Überweisungsträger): Monat, Tippen, Bon-KI, Buchungen, Töpfe, Fix, Profil, 8 Sprachen, 10 Tests. Prüflauf in der Cloud läuft.",
  "stand_datum": "2026-12-14",
- "naechstes": "Bau erster Stand fertig, Prüflauf.",
+ "naechstes": "Prüflauf grün machen, dann Testversion (TestFlight).",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -148,65 +148,72 @@
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Platz 1 je Bildschirm bauen (vorab freigegeben, SOLL.md 18:15/18:35)",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1 überall V2 eingebaut, andere Stile umschaltbar",
    "link": "",
-   "stunden": 3
+   "stunden": 3,
+   "stunden_ist": 3
   },
   {
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "in Arbeit",
-   "datum": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
    "ergebnis": "Rezept receipt.ts, Budget.swift, BudgetStore.swift, 8 Tests",
-   "link": ""
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "in Arbeit",
-   "datum": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Tippen + Bon (ScanFlow, Rezept receipt)",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kern-Bezahlseite, 10 Bons/Monat gratis, KI-Zustimmung über Kern",
+   "link": "",
+   "stunden_ist": 0.5
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "248 Schlüssel × 8 Sprachen, Sprachwahl im Profil",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "phase": "Bau",
@@ -221,18 +228,19 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün, Proxy-Tests grün",
+   "link": "",
+   "stunden_ist": 0.3
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Prüflauf auf claude/haushaltsbuch-leitbild gestartet",
    "link": ""
   },
   {
