@@ -49,13 +49,26 @@ Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlege
 - Astra frage-design-boerse-entwurf-2 in der Warteschlange (3 Grundstile, leicht/modern).
 - Claude-Entwürfe neu: entwuerfe/stile.json, html/, bilder/, varianten.json, auswahl.html, stile-pruefung.md (vom Unter-Agenten, in Teil 3 committet – falls fehlen, neu erzeugen nach SOLL §12).
 
-## Offen (Reihenfolge, Teil 4)
-1. Prüflauf 49391452105 (Stand 9999956) auswerten: Job „App bauen (Boerse)“; bei Fehlern beheben und neuen Lauf (Commit OHNE [skip ci] auf claude/boerse-leitbild).
-   Seither ungeprüft: Kapitalmaßnahme-Anzeige PositionView, Umbenennung (nur Texte), keine weiteren Swift-Änderungen.
-2. Abstimmung Entwürfe: alle Claude-Entwürfe + Astra-Entwurf-2 blind bewerten (Claude-Unter-Agent + Astra-Runde frage-design-boerse-abstimmung-1, Gewichte A25 B20 C15 D10 E20 F10,
-   Sperre „leicht & modern“, „kein KI-/Claude-Look“, Abstand getquin), bis 3 Runden → entwuerfe/abstimmung.md, bewertung.md.
-3. Platz 1 einbauen: Stil.swift (Farben/Schriften/Radien; papierGrund → heller kühler Grund), Views nach Platz-1-Aufbau; App-Symbol neu (icon_motif.py) passend zu Belego.
-   Frage koordination/projektseite/fragen/boerse-entwuerfe-v2.json mit Bildern (vorab freigegeben, status erledigt). Stilregister-Eintrag (leicht/modern geprüft, Hintergrund-Hex).
-4. Übersetzungs-Ergebnis einarbeiten; App-Store-Texte 8 Sprachen; TestFlight.
+## Teil 4 (14.12. ca. 22:00–22:20 UTC)
+- Alter Prüflauf 49391452105 abgebrochen (veralteter Stand); neuer Lauf **49405366769** (Stand a8b3dcf, Grundstil Lagune) – Ergebnis prüfen.
+- Blinde Claude-Bewertung aller neuen Entwürfe: entwuerfe/bewertung-claude-blind-v2.md → Grundstil **Lagune**; Platz 1 je Bildschirm
+  s1 v5, s2 v3, s3 v4, s4 v3, s5 v3, s6 v2, s7 v4. Stand in entwuerfe/abstimmung.md (Runde 1).
+- Eingebaut: Stil.swift Lagune (Weiß, Karte #F1F7F8, Petrol #005C6F, Magenta #9C2C63 nur „bitte prüfen“, Sora + Figtree als Dateien in
+  Resources/Fonts, Anmeldung per CTFontManager, OFL-Lizenzen), papierGrund → grundFlaeche, messing → akzent, Marke ohne Versalien,
+  Karten ohne Rahmen + schwebeKarte. Start: Kopf als Satz („Ihr Depot ist … wert. Bezahlt haben Sie … Steuerfrei sind … noch …“),
+  Freibetrag+Kosten in einer Karte, Zählwerk ohne Fenster, Positionen mit Summenzeile, „Auswertung ›“ im Abschnittskopf.
+  Prüfmaske: Haken bzw. „bitte prüfen“ je Feld, Rechenprobe Stück × Kurs. 10 neue Texte × 8 Sprachen.
+- App-Symbol neu (weißes „b“, Bauch = Beleg mit 2 Zeilen, Petrol): marke/icon_belego.py, icon_motif.py; AccentColor Petrol.
+- STORE.md: App-Store-Texte 8 Sprachen (Längen geprüft).
+- cznay1: Stilregister (Lagune GEWÄHLT vorläufig, Sparbuch-Zeilen abgelöst), fragen/boerse-entwuerfe-v2.json (Bilder, Lagune empfohlen, erledigt),
+  projekte/boerse.json, Meldung. Astra **frage-prio-abstimmung-boerse-1** (Übersichtsbilder eingabe/design-boerse-abstimmung/) in anfrage.txt.
+
+## Offen (Reihenfolge, Teil 5)
+1. Prüflauf 49405366769 auswerten („App bauen (Boerse)“); bei Fehlern beheben, neuer Lauf (Commit ohne [skip ci]).
+2. Astra abholen (docs/qualitaet/gegenlesen/ auf cznay1): frage-design-boerse-entwurf-2 (HTML nach entwuerfe/astra/, rendern),
+   frage-prio-abstimmung-boerse-1 → abstimmung.md Runde 2; bei Abweichung Runde 3 (Erwiderung). Danach Platz 1 für s2/s4/s5/s7 einbauen
+   (s2 v3 Markierungen auf dem Foto, s4 v3 Zeitleiste, s5 v3 Kosten im Mittelpunkt, s7 v4 „Was die App von Ihnen weiß“), falls bestätigt.
+3. Astra frage-uebersetzung-boerse-1 einarbeiten (8× Localizable/InfoPlist), check_strings; STORE.md mitprüfen lassen.
+4. TestFlight (testflight.yml, App Boerse) sobald Prüflauf grün.
 ## Meilensteine (Schätzung)
 Leitbild+Soll 15.12. · Abstimmung/Platz 1 16.12. · Testversion 20.12. · 8 Sprachen + Store-Texte 23.12. · Hürden 10.1.2027 · App Store 20.1.2027.
