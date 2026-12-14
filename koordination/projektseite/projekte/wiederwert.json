@@ -15,13 +15,13 @@
   "stand": "2026-12-14"
  },
  "zustaendig": "Konto 1",
- "ampel": "gelb",
- "fortschritt": 70,
- "stand": "Sprachauswahl in der App (Profil → Sprache, 8 Sprachen) eingebaut, alle Texte in FR, ES, IT, PT, NL, PL übersetzt; Prüflauf für Testversion 141 folgt. Rückmeldung zu Testversion 140 steht aus.",
+ "ampel": "gruen",
+ "fortschritt": 72,
+ "stand": "Testversion 147 mit Sprachauswahl (Profil → Sprache, 8 Sprachen) auf TestFlight; Prüflauf grün. Rückmeldung zu 140/147 steht aus.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll nach „Mein Film 12“ ist in Testversion 140 gebaut; offen sind Rückmeldung, Name/Logo, Freischalten für alle und die Schritte bis zum App Store.",
- "naechstes": "Prüflauf und Testversion 141 mit Sprachauswahl (ca. 15.12.).",
- "niels_muss": "Testversion 140/141 ansehen; offene Fragen auf der Seite (Name, Übergabe-Weg, eBay, Preis).",
+ "naechstes": "Kategoriepfade und Felder je Börse aus öffentlichen Seiten prüfen (ca. 18.12.).",
+ "niels_muss": "Testversion 147 in TestFlight ansehen (wenn Sie mögen); offene Fragen auf der Seite (Name, Übergabe-Weg, eBay, Preis).",
  "meilensteine": [
   {
    "titel": "Testversion 140 nach „Mein Film 12“",
@@ -35,19 +35,19 @@
   {
    "titel": "Sprachauswahl + 8 Sprachen",
    "soll": "Profil → Sprache, DE EN FR ES IT PT NL PL",
-   "ist": "gebaut, Prüflauf offen",
-   "status": "laeuft",
-   "datum": "2026-12-15",
-   "schaetzung": true,
+   "ist": "gebaut, Prüflauf grün",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": ""
   },
   {
-   "titel": "Testversion 141 (Sprachauswahl)",
+   "titel": "Testversion 147 (Sprachauswahl)",
    "soll": "ein Prüflauf, TestFlight",
-   "ist": "offen",
-   "status": "offen",
-   "datum": "2026-12-16",
-   "schaetzung": true,
+   "ist": "auf TestFlight",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": ""
   },
   {
@@ -60,7 +60,7 @@
    "niels": ""
   },
   {
-   "titel": "Rückmeldung zu Testversion 140/141",
+   "titel": "Rückmeldung zu Testversion 140/147",
    "soll": "Inhaber sieht sie an",
    "ist": "wartet",
    "status": "wartet",
@@ -208,21 +208,23 @@
    "nr": 5,
    "phase": "Sprachen",
    "titel": "Gegenlesen der Übersetzungen durch ein zweites Modell",
-   "status": "laeuft",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "6 Sprachen von einem zweiten Modell gegengelesen, 32 Korrekturen (u. a. Du-Form, Komma statt Punkt).",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 6,
    "phase": "Sprachen",
-   "titel": "Prüflauf (Bau + Tests) und Testversion 141",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
+   "titel": "Prüflauf (Bau + Tests) und Testversion 147",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "CI-Lauf 49293331823 grün; TestFlight-Lauf 49302497365, Build 147.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49302497365",
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "nr": 7,
@@ -301,6 +303,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/Sources/L10n.swift",
    "beschreibung": "Profil → Sprache; Texte in DE, EN, FR, ES, IT, PT, NL, PL."
+  },
+  {
+   "titel": "Testversion 147 (Sprachauswahl, 8 Sprachen)",
+   "art": "Testversion",
+   "version": "147",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49302497365",
+   "beschreibung": "In TestFlight: Profil → Sprache (Wie das iPhone, DE, EN, FR, ES, IT, PT, NL, PL)."
   }
  ],
  "festlegungen": [
@@ -333,6 +343,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Testversion 147 mit Sprachauswahl auf TestFlight (Prüflauf grün)."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Sprachauswahl eingebaut, Texte in 6 weitere Sprachen übersetzt (FR, ES, IT, PT, NL, PL)."
   },
   {
@@ -354,6 +368,6 @@
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/VERLAUF.md"
   }
  ],
- "aktualisiert": "2026-12-14T15:00:00Z",
+ "aktualisiert": "2026-12-14T14:20:00Z",
  "von": "1 App-Programmierung › Wiederwert (Konto 1)"
 }
