@@ -14,13 +14,13 @@
     "folge": "2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers.",
     "stand": "2026-12-14"
   },
-  "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 4), Zweig claude/training-leitbild",
+  "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
   "ampel": "gruen",
   "fortschritt": 70,
-  "stand": "Design-Abstimmung mit Astra nach Runde 1 einig (gleicher Stil „Wettkampfscheibe“ und gleiche Bildschirme wie Claude); eingebaut, dazu „Ich“ als klare Zahlenliste. Prüflauf läuft.",
+  "stand": "Neues Aussehen „Wettkampfscheibe“ eingebaut, Prüflauf läuft (der vorige wurde von außen abgebrochen). Internationaler Name: 8 Vorschläge und 3 Symbole von Claude fertig, Astra-Vorschläge stehen in der Warteschlange.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
-  "naechstes": "Prüflauf auswerten; internationaler Name mit Astra (läuft), dann Symbol; Testversion 3.",
+  "naechstes": "Prüflauf auswerten, dann Testversion 3 und neue Store-Fotos; Namens-Abstimmung mit Astra.",
   "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
   "meilensteine": [
     {
@@ -530,7 +530,7 @@
       "status": "laeuft",
       "datum": "2026-12-14",
       "ergebnis": "Gebaut (Schriften, Farben, Hantel-Wochenziel, Zahlenregister Ich); Prüflauf läuft.",
-      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49336222737",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49386343522",
       "stunden": 5
     },
     {
@@ -547,10 +547,10 @@
       "nr": 41,
       "phase": "Marke",
       "titel": "Markenidee + App-Symbol mit Astra (je ≥ 3 SVG, Probebild Startbildschirm)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Claude: 3 Symbole (Platelog, Pondo, Barlo) als SVG mit 60-px-Probe; Astra folgt.",
+      "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/marke/symbole-claude",
       "stunden": 3
     },
     {
@@ -728,6 +728,6 @@
       "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
     }
   ],
-  "aktualisiert": "2026-12-14T16:55:00Z",
+  "aktualisiert": "2026-12-14T20:45:00Z",
   "von": "Konto 2 · Trainings-Tagebuch (Teil 4)"
 }
