@@ -62,8 +62,9 @@ enum RouteMath {
         for i in 1..<pts.count {
             let a = pts[i - 1], b = pts[i]
             let seg = a.distance(to: b)
-            while seg > 0 && dist + seg >= mark {
-                let f = (mark - dist) / seg
+            // 0,5 m Toleranz gegen Rundungsfehler (sonst fehlt der letzte volle Abschnitt).
+            while seg > 0 && dist + seg >= mark - 0.5 {
+                let f = min(1, (mark - dist) / seg)
                 let t = a.time + (b.time - a.time) * f
                 result.append(t - lastTime)
                 lastTime = t

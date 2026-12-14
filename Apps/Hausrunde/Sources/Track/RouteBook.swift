@@ -66,14 +66,14 @@ enum RouteBook {
         var cum = [0.0]
         cum.reserveCapacity(pts.count)
         for i in 1..<pts.count { cum.append(cum[i - 1] + pts[i - 1].distance(to: pts[i])) }
-        guard let total = cum.last, total >= meters else { return nil }
+        guard let total = cum.last, total >= meters - 0.5 else { return nil }
         var best: TimeInterval?
         var i = 0
-        for j in 1..<pts.count where cum[j] >= meters {
+        for j in 1..<pts.count where cum[j] >= meters - 0.5 {
             // Anfangspunkt so weit vorschieben, wie die Strecke noch reicht.
             while i + 1 < j && cum[j] - cum[i + 1] >= meters { i += 1 }
             // Zeit am genauen Anfang (zwischen i und i+1) einschätzen.
-            let startDist = cum[j] - meters
+            let startDist = max(0, cum[j] - meters)
             let seg = cum[i + 1] - cum[i]
             let f = seg > 0 ? min(max((startDist - cum[i]) / seg, 0), 1) : 0
             let tStart = pts[i].time + (pts[i + 1].time - pts[i].time) * f
