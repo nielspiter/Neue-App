@@ -16,7 +16,7 @@
  "zustaendig": "Konto 2 (1 App-Programmierung › Wandklar) bis Mi 16.12. 9:00",
  "ampel": "gelb",
  "fortschritt": 72,
- "stand": "Vorläufiger Platz 1 wird jetzt in die App gebaut (Grundstil Kreidekreis, Runde-2-Bildschirme). Name: Claude-Vorschlag Muralis, Symbol: Kreidekreis (vorläufig); Astra-Aufträge für Name/Symbol und eigene Entwürfe in der Warteschlange (Name wird bevorzugt geschickt).",
+ "stand": "Name abgestimmt: Murento (Claude + Astra). Symbol: Kreidekreis. Neuer Projektstandard Design (weiß, leicht, eine Akzentfarbe Himmelblau) wird jetzt umgesetzt; der gerade gebaute Kreidekreis-Stil ist zentral und wird umgestellt.",
  "stand_datum": "2026-12-14",
  "naechstes": "Astra-Entwürfe und Namensvorschläge abholen, gemeinsame blinde Bewertung (Runde 2), dann Name/Logo festlegen und App umbauen, Testversion 3.",
  "niels_muss": "Nichts. Wenn Sie wollen: Grunddesign und Varianten auf der Entwurfsseite ansehen und anders wählen.",
@@ -531,11 +531,12 @@
    "nr": 41,
    "phase": "Marke",
    "titel": "Name international (Claude + Astra, bis 3 Runden)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Claude: Muralis, Spotwise, Wallnote (Apps/Wandklar/marke/namen-claude.md); Astra eingereiht",
+   "ergebnis": "Murento (Claude + Astra einig)",
    "link": "",
-   "stunden": 1.5
+   "stunden": 1.5,
+   "stunden_ist": 1
   },
   {
    "nr": 42,
@@ -566,6 +567,16 @@
    "ergebnis": "",
    "link": "",
    "stunden": 0.5
+  },
+  {
+   "nr": 45,
+   "phase": "Entwürfe",
+   "titel": "Design nach Projektstandard 23:25 (weiß, leicht, Himmelblau) neu: Claude + Astra, bis 3 Runden, fragen/wandklar-entwuerfe-v2.json",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
   }
  ],
  "ergebnisse": [
