@@ -3,6 +3,27 @@
 Je Chat ein Block: Links nur aus echten Suchergebnissen. Der Chat „2 Apps · Videos · Gemini“ wertet aus;
 Ergebnisse landen in `docs/leitbild/videos/<App>/`.
 
+## 2026-12-14 | Fahrtenbuch (Ordner Wegbuch) | Leitbild Driversnote, Abgleich MileIQ und Vimcar
+
+Chat „1 App-Programmierung › Fahrtenbuch“ (Konto 1, Zweig `claude/fahrtenbuch-leitbild`). Links aus der echten Websuche
+(14.12.2026, Domäne youtube.com). Hilfe-Seiten und App Store sind in der Arbeitsumgebung gesperrt, darum sind die Videos die
+einzige Quelle für Bildschirme. Bitte je Video beschreiben: Menüleiste (Zahl, Namen und Reihenfolge der Reiter), Startseite/Posteingang
+(Aufbau einer Fahrt-Karte, Schalter Auto-Erfassung, „Alle prüfen“), Ablauf „Fahrt erkannt → Mitteilung → Posteingang → Zweck wählen →
+Bestätigen“ mit Zahl der Tipps, Wisch-Einordnung (MileIQ), Fahrt von Hand, Kilometerstand eintragen, Bericht erstellen (Filter, Vorschau,
+PDF/Excel, Aussehen des PDF, Änderungsprotokoll), Fahrzeuge/Orte/Arbeitszeiten, Einstieg (Land, Fahrzeug, Berechtigungen, Konto) und
+Bezahlseite (wann, Stufen, Preise, Gratisgrenze). Ablage: `docs/leitbild/videos/Wegbuch/`.
+
+| Nr. | Titel | Kanal | Link | Wozu |
+|---|---|---|---|---|
+| 1 | Auto Tracking: Track trips from your pocket | Driversnote | https://www.youtube.com/watch?v=h1c1_mSK_LU | Auto-Erfassung, Posteingang |
+| 2 | Classify trips: Keep your logbook on track | Driversnote | https://www.youtube.com/watch?v=Xdb-QABnoMg | Kernablauf Einordnen (Tipps zählen) |
+| 3 | Automatic trip tracking: Let your phone do your mileage logbook for you | Driversnote | https://www.youtube.com/watch?v=4598oengG3g | Rundgang, Menüleiste |
+| 4 | Report your trips: Share your mileage logs | Driversnote | https://www.youtube.com/watch?v=qU46lpuZDd4 | Bericht, PDF |
+| 5 | How to Download & Set Up Free Version Of Driversnote | ? | https://www.youtube.com/shorts/3MY84RmbwoY | Einstieg, Gratisstufe, Bezahlseite |
+| 6 | MileIQ Tutorial: How to Classify Drives | MileIQ | https://www.youtube.com/watch?v=BEfFkiNDuV0 | Abgleich Wisch-Einordnung |
+| 7 | MileIQ Tutorial - How to get started | MileIQ | https://www.youtube.com/watch?v=mCnQGj6a924 | Abgleich Einstieg, Berechtigungen |
+| 8 | Vimcar Review 2025 | ? | https://www.youtube.com/watch?v=YK5lJ8KXeEs | Abgleich deutsche Fristen-Logik (7 Tage) |
+| 9 | Steuerberatung testet Fahrtenbuch-Apps | ? | https://www.youtube.com/watch?v=x-soh-fdtMw | Finanzamt-Erwartungen, Vergleich |
 ## 2026-12-14 | Rezepte & Wochenplan (Ordner Rezeptheft) | Leitbild ReciMe
 
 Chat „1 App-Programmierung › Rezepte & Wochenplan“ (Konto 1, Zweig `claude/rezepte-leitbild`). Links aus echter Websuche

@@ -2,4 +2,13 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-14 ~05:00 Wien · Leitbild ist Driversnote (meistbewertete reine Handy-Fahrtenbuch-App im deutschen Store); Abgleich MileIQ (Wisch-Einordnung) und Vimcar (7-Tage-Sperre). Übernommen wird der Ablauf Posteingang → einordnen → bestätigen → Bericht; nicht übernommen: Konto, Cloud, Teams, Bluetooth-Plakette · Chat „1 App-Programmierung › Fahrtenbuch“, Apps/Wegbuch/LEITBILD.md
+- 2026-12-14 ~05:00 Wien · App-Ordner `Apps/Wegbuch` (Arbeitsname aus der Entscheidung vom 4.12.); Annahmen zum Finanzamt in `Apps/Wegbuch/ANNAHMEN.md` · Chat „1 App-Programmierung › Fahrtenbuch“
 - 2026-12-14 04:00 Wien · Inhaber: „Kannst du nicht bei Fahrtenbuch auch mit Annahmen arbeiten?“ → Ja: Bau läuft sofort mit dokumentierten Annahmen zu den Anforderungen des Finanzamts (öffentliche Quellen, z. B. Vorgaben für ein ordnungsgemäßes Fahrtenbuch: zeitnah, vollständig, nachträglich nicht unbemerkt änderbar). Annahmen in Apps/<Name>/ANNAHMEN.md mit Quelle. Die Steuerberater-Prüfung kommt vor der Veröffentlichung, nicht vor dem Bau. · 0 Projektsteuerung
+- 2026-12-14 03:35 Wien · Inhaber: App-Programmierung auf die 20 erfolgversprechendsten Apps ausdehnen; Fahrtenbuch Rang 22 (die dort genannte Regel „vor dem Bau Steuerberater“ ist durch 04:00 ersetzt) · koordination/SOLL.md
+- 2026-12-04 · Name **Wegbuch** (Untertitel mit „Fahrtenbuch“), Ersatz Kilometerklar; vor den Store-Fotos auf Verwechslung prüfen (Claude, umkehrbar) · koordination/projektordner/fahrtenbuch/SOLL.md
+- 2026-12-04 · Preis-Vorschlag Jahr 44,99 €, Monat 5,99 €, 7 Tage gratis, kein Wochenabo (Claude, umkehrbar; Geld entscheidet der Inhaber) · ebd.
+- 2026-12-04 · Gratis: Buch von Hand bis 15 Fahrten im Monat, ohne Tacho-Foto und Auto-Erkennung (Claude, umkehrbar) · ebd.
+- 2026-12-04 · Tacho-Foto: 1 je Tag im Test, 2 im Abo (Claude, umkehrbar) · ebd.
+- 2026-12-04 · Nie „vom Finanzamt anerkannt“, „GoBD-konform“ oder „zertifiziert“ versprechen (Sperrpunkt X1) · ebd.
+- 2026-12-04 · Daten bleiben auf dem iPhone; nur das freiwillige Tacho-Foto geht zur Auswertung, Adresssuche über Apple · ebd.
