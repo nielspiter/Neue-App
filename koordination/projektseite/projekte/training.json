@@ -1,687 +1,691 @@
 {
- "name": "Trainings-Tagebuch (Satzbuch)",
- "kurz": "Krafttraining ohne Trainer eintragen: Sätze, kg, Wiederholungen, Pausen-Uhr, Vorwert; Fortschritt sehen; Technik per Foto/Video prüfen. Kein Konto.",
- "leitbild": "Hevy",
- "leitbild_info": {
-  "apple_login": "ja (Anmeldung mit Apple, Google, E-Mail; Konto Pflicht)",
-  "icloud": "nein (eigenes Hevy-Konto gleicht ab)",
-  "web": "ja (Web-App für Routinen und Verlauf)",
-  "weitere_geraete": "iPhone, Android, Apple Watch, Web",
-  "quellen": [
-   "https://www.hevyapp.com",
-   "https://help.hevyapp.com"
+  "name": "Trainings-Tagebuch (Satzbuch)",
+  "kurz": "Krafttraining ohne Trainer eintragen: Sätze, kg, Wiederholungen, Pausen-Uhr, Vorwert; Fortschritt sehen; Technik per Foto/Video prüfen. Kein Konto.",
+  "leitbild": "Hevy",
+  "leitbild_info": {
+    "apple_login": "ja (Anmeldung mit Apple, Google, E-Mail; Konto Pflicht)",
+    "icloud": "nein (eigenes Hevy-Konto gleicht ab)",
+    "web": "ja (Web-App für Routinen und Verlauf)",
+    "weitere_geraete": "iPhone, Android, Apple Watch, Web",
+    "quellen": [
+      "https://www.hevyapp.com",
+      "https://help.hevyapp.com"
+    ],
+    "folge": "2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers.",
+    "stand": "2026-12-14"
+  },
+  "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 4), Zweig claude/training-leitbild",
+  "ampel": "gruen",
+  "fortschritt": 70,
+  "stand": "Platz 1 „Wettkampfscheibe“ in die App eingebaut: Gelb/Rot auf Graphit, eigene Schriften (Teko für Zahlen, Archivo für Text), Wochenziel als Hantel mit Scheiben statt Ring. Prüflauf folgt, sobald der wartende Lauf fertig ist.",
+  "stand_datum": "2026-12-14",
+  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
+  "naechstes": "Prüflauf für das neue Aussehen, dann Astra-Runde 2 und Testversion 3.",
+  "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
+  "meilensteine": [
+    {
+      "titel": "Leitbild und Soll",
+      "soll": "Hevy erforscht, Soll fertig",
+      "ist": "fertig",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": ""
+    },
+    {
+      "titel": "Entwurfsseite Platz 1–4",
+      "soll": "7 Bildschirme × 4 Entwürfe",
+      "ist": "veröffentlicht",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
+    },
+    {
+      "titel": "Erste Fassung gebaut",
+      "soll": "Verlauf, Training, Ich, Technik",
+      "ist": "gebaut",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": ""
+    },
+    {
+      "titel": "8 Sprachen + Sprachauswahl",
+      "soll": "DE, EN, FR, ES, IT, PT, NL, PL",
+      "ist": "eingebaut",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": ""
+    },
+    {
+      "titel": "Prüflauf auf GitHub grün",
+      "soll": "Bau und Tests ohne Fehler",
+      "ist": "grün, 49 Tests",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": ""
+    },
+    {
+      "titel": "Erste Testversion (TestFlight)",
+      "soll": "auf Ihrem iPhone",
+      "ist": "1.0 (145) hochgeladen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": "ansehen"
+    },
+    {
+      "titel": "Testversion 2 im neuen Aussehen",
+      "soll": "Grunddesign + empfohlene Bildschirme",
+      "ist": "Prüflauf grün, Hochladen läuft",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": "ansehen"
+    },
+    {
+      "titel": "Rückmeldung eingearbeitet",
+      "soll": "Ihre Punkte umgesetzt",
+      "ist": "",
+      "status": "offen",
+      "datum": "2026-12-20",
+      "schaetzung": true,
+      "niels": "Rückmeldung"
+    },
+    {
+      "titel": "App-Store-Texte und Fotos in 8 Sprachen",
+      "soll": "fertig",
+      "ist": "Texte fertig, Fotos offen",
+      "status": "laeuft",
+      "datum": "2026-12-22",
+      "schaetzung": true,
+      "niels": ""
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "soll": "Einreichen nur mit Ihrem Ja",
+      "ist": "",
+      "status": "offen",
+      "datum": "2027-01-08",
+      "schaetzung": true,
+      "niels": "Ja zum Einreichen"
+    }
   ],
-  "folge": "2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers.",
-  "stand": "2026-12-14"
- },
- "zustaendig": "Konto 1 (Projekt-Chat Trainings-Tagebuch), Zweig claude/training-leitbild",
- "ampel": "gruen",
- "fortschritt": 70,
- "stand": "Grundstile nach den neuen Regeln überarbeitet (Platz 1 „Wettkampfscheibe“), Kein-KI-Look ins Soll, Astra-Abstimmung Runde 1 läuft; TestFlight und Store-Fotos warten auf einen Mac-Rechner bei GitHub.",
- "stand_datum": "2026-12-14",
- "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
- "naechstes": "Bewertung A–F und Astra-Ergebnis einarbeiten, dann Platz 1 in die App bauen und prüfen.",
- "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
- "meilensteine": [
-  {
-   "titel": "Leitbild und Soll",
-   "soll": "Hevy erforscht, Soll fertig",
-   "ist": "fertig",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
-  },
-  {
-   "titel": "Entwurfsseite Platz 1–4",
-   "soll": "7 Bildschirme × 4 Entwürfe",
-   "ist": "veröffentlicht",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
-  },
-  {
-   "titel": "Erste Fassung gebaut",
-   "soll": "Verlauf, Training, Ich, Technik",
-   "ist": "gebaut",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
-  },
-  {
-   "titel": "8 Sprachen + Sprachauswahl",
-   "soll": "DE, EN, FR, ES, IT, PT, NL, PL",
-   "ist": "eingebaut",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
-  },
-  {
-   "titel": "Prüflauf auf GitHub grün",
-   "soll": "Bau und Tests ohne Fehler",
-   "ist": "grün, 49 Tests",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
-  },
-  {
-   "titel": "Erste Testversion (TestFlight)",
-   "soll": "auf Ihrem iPhone",
-   "ist": "1.0 (145) hochgeladen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": "ansehen"
-  },
-  {
-   "titel": "Testversion 2 im neuen Aussehen",
-   "soll": "Grunddesign + empfohlene Bildschirme",
-   "ist": "Prüflauf grün, Hochladen läuft",
-   "status": "laeuft",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": "ansehen"
-  },
-  {
-   "titel": "Rückmeldung eingearbeitet",
-   "soll": "Ihre Punkte umgesetzt",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-20",
-   "schaetzung": true,
-   "niels": "Rückmeldung"
-  },
-  {
-   "titel": "App-Store-Texte und Fotos in 8 Sprachen",
-   "soll": "fertig",
-   "ist": "Texte fertig, Fotos offen",
-   "status": "laeuft",
-   "datum": "2026-12-22",
-   "schaetzung": true,
-   "niels": ""
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "soll": "Einreichen nur mit Ihrem Ja",
-   "ist": "",
-   "status": "offen",
-   "datum": "2027-01-08",
-   "schaetzung": true,
-   "niels": "Ja zum Einreichen"
-  }
- ],
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Branchenführer Hevy (4,9 Sterne, über 18 Mio. Nutzer), Abgleich Strong.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "App-Store-Seite hier gesperrt; Funktionen aus Auszügen, Testberichten, Preis-Seiten.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/leitbild-recherche.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Hilfe-Texte von Hevy in Auszügen gelesen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/leitbild-recherche.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Lob: schnelles Eintragen, Vorwert; Klage: Pflicht-Konto, Bezahlschranke beim Verlauf.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "48 Treffer, Auftrag mit 6 Links an den Video-Chat.",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "Noch keine Video-Auswertung geliefert; gebaut wurde nach schriftlichen Quellen.",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Funktionsliste mit Quellen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/LEITBILD.md",
-   "stunden": 2,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menü Verlauf · Training · Ich, Kernablauf Training starten → Satz → Pause → Beenden.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/LEITBILD.md",
-   "stunden": 2,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Tagebuch zuerst, Technik-Prüfung als Baustein; kein Konto, Verlauf immer gratis.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/SOLL.md",
-   "stunden": 2,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Aufbau-Zeile Haltungscheck aus docs/VARIANTEN.md.",
-   "link": "",
-   "stunden": 0.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Satz A je Bildschirm.",
-   "link": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea",
-   "stunden": 3,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Satz B (zweites Modell).",
-   "link": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea",
-   "stunden": 3,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Platz 1–4 je Bildschirm veröffentlicht.",
-   "link": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "Ihre Wahl steht aus; gebaut mit Platz 1.",
-   "link": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea",
-   "stunden": 0
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Ordner Apps/Haltungscheck, Name Satzbuch (Annahme).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/APP.md",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Verlauf, Training, Ich.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/Sources/Log/Views",
-   "stunden": 3,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Laufendes Training mit Vorwert, Pausen-Uhr, Steigern-Hinweis, 61 Übungen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/Sources/Log",
-   "stunden": 6,
-   "stunden_ist": 6
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Statistik, Kalender, Körpergewicht, Übungs-Seite mit Technik.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/Sources/Log/Views",
-   "stunden": 4,
-   "stunden_ist": 4
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Bezahlseite erst nach dem ersten Training; Alter, Schmerz-Hinweis.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/SOLL.md",
-   "stunden": 2,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "8 Sprachen + Sprachauswahl im Reiter Ich.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/Resources",
-   "stunden": 4,
-   "stunden_ist": 3
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Zweites Modell hat gegengelesen: 4 Korrekturen (ES, IT, PT, PL).",
-   "link": "",
-   "nr": 21,
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Texte geprüft (check_strings OK).",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Grün: Bau und 49 Tests ohne Fehler.",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49292082874",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Testversion 1.0 (145) zu TestFlight hochgeladen; erscheint nach Apples Bearbeitung in der TestFlight-App.",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49296969458",
-   "stunden": 2,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 6
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "laeuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Texte in 8 Sprachen und Datenschutz-/Hilfeseite fertig; Bildschirmfotos offen.",
-   "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/store",
-   "stunden": 6
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 30,
-   "phase": "Entwürfe",
-   "titel": "Entwurfsseite neu: Grunddesign wählen (4–5 Farbwelten) + je Bildschirm 5 Varianten mit „So macht es der Marktführer“ und „Empfehlung“",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Grunddesigns (Empfehlung „Nachtstudio“: Signalgelb auf Graphit), 7 Bildschirme × 5 Varianten mit Marktführer-Vergleich und Empfehlung.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/entwuerfe/auswahl.html",
-   "stunden": 4,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 31,
-   "phase": "Bau",
-   "titel": "Empfohlenes Grunddesign als Theme und empfohlene Bildschirm-Varianten einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Nachtstudio als Theme, neues App-Symbol, 6 Bildschirme nach Empfehlung; Prüflauf grün (49 Tests).",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49313224731",
-   "stunden": 6,
-   "stunden_ist": 4
-  },
-  {
-   "nr": 32,
-   "phase": "Test",
-   "titel": "Zweiter Prüflauf + Testversion 2 mit neuem Aussehen",
-   "status": "laeuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Prüflauf grün; Testversion 2 wird hochgeladen.",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49316308757",
-   "stunden": 2
-  },
-  {
-   "nr": 33,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Bildschirmfotos in 8 Sprachen (Simulator)",
-   "status": "laeuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Fotos im neuen Aussehen laufen.",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49316313873",
-   "stunden": 2
-  },
-  {
-   "nr": 34,
-   "phase": "Veröffentlichung",
-   "titel": "Datenblatt/Datenschutzangaben in App Store Connect, Webseiten mit Name und Anschrift",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 35,
-   "phase": "Entwürfe",
-   "titel": "Grundstile neu nach SOLL.md 16:30 (Herkunft aus der Studio-Welt, eigene Schriftpaare, Stilregister)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 neue Grundstile: Wettkampfscheibe (Empfehlung, Teko/Archivo, Gelb/Rot auf Graphit), Trainingskarte, Kreidetafel, Gummiboden, Vereinsheft; im Stilregister eingetragen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/entwuerfe/auswahl.html",
-   "stunden": 2,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 36,
-   "phase": "Entwürfe",
-   "titel": "Kein KI-Look: Punkt in SOLL.md, Ring und Kachelraster ersetzt (eigenes Hantel-Wochenziel)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "SOLL.md Abschnitt 7b (K1–K7); Verlauf, Training-Reiter und Ich ohne Ring/Symbol-Quadrate, Hantelstange mit Scheiben je Training.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/SOLL.md",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 37,
-   "phase": "Entwürfe",
-   "titel": "Feste Bewertung A–F, Abstand zum Marktführer, blinder Zweitbewerter (entwuerfe/bewertung.md)",
-   "status": "laeuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Blinde Zweitbewertung durch Unter-Agent läuft.",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 38,
-   "phase": "Entwürfe",
-   "titel": "Design-Abstimmung mit Astra (bis 3 Runden, entwuerfe/abstimmung.md)",
-   "status": "laeuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Runde 1 angefragt (frage-design-satzbuch-1, 14 Bilder).",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 39,
-   "phase": "Bau",
-   "titel": "Platz 1 nach Abstimmung in die App: Grundstil Wettkampfscheibe, Schriften Teko/Archivo einbetten, Hantel-Wochenziel, Prüflauf",
-   "status": "offen",
-   "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 5
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild Hevy",
-   "art": "Analyse",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/LEITBILD.md",
-   "beschreibung": "Menü, Abläufe, Bezahlseite, Quellen"
-  },
-  {
-   "titel": "Soll-Konzept",
-   "art": "Analyse",
-   "version": "2",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/SOLL.md",
-   "beschreibung": "Tagebuch zuerst, Technik als Baustein"
-  },
-  {
-   "titel": "Entwurfsseite",
-   "art": "Entwürfe",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea",
-   "beschreibung": "7 Bildschirme, je Platz 1–4"
-  },
-  {
-   "titel": "Erste Fassung (Quelltext)",
-   "art": "Download",
-   "version": "1.0",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck",
-   "beschreibung": "8 Sprachen, Sprachauswahl"
-  },
-  {
-   "titel": "Prüflauf",
-   "art": "Test",
-   "version": "1.0",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49292082874",
-   "beschreibung": "grün: Bau und 49 Tests"
-  },
-  {
-   "titel": "Testversion",
-   "art": "Testversion",
-   "version": "1.0 (145)",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49296969458",
-   "beschreibung": "in der TestFlight-App auf Ihrem iPhone"
-  },
-  {
-   "titel": "App-Store-Texte (8 Sprachen)",
-   "art": "Entwürfe",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/store",
-   "beschreibung": "Name, Untertitel, Beschreibung, Schlüsselwörter"
-  },
-  {
-   "titel": "Datenschutz- und Hilfeseite",
-   "art": "Webseite",
-   "version": "2",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/docs/haltungscheck/privacy.html",
-   "beschreibung": "Satzbuch, mit Tagebuch; Platzhalter für Name/Anschrift"
-  },
-  {
-   "titel": "Entwurfsseite neu (Grunddesign + 5 Varianten)",
-   "art": "Entwürfe",
-   "version": "2",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/entwuerfe/auswahl.html",
-   "beschreibung": "Bitte von der Steuerung als Seite bereitstellen"
-  }
- ],
- "festlegungen": [
-  {
-   "text": "Annahme 14.12.: Grunddesign „Nachtstudio“ und je Bildschirm die Empfehlung, bis Sie wählen.",
-   "datum": "2026-12-14",
-   "quelle": "Apps/Haltungscheck/entwuerfe/empfehlung.json"
-  },
-  {
-   "text": "Annahme 14.12.: Name „Satzbuch“ (änderbar).",
-   "datum": "2026-12-14",
-   "quelle": "koordination/entscheidungen/training.md"
-  },
-  {
-   "text": "Annahme 14.12.: Preis 2,99 €/Monat, 21,99 €/Jahr, 7 Tage gratis (Ihre Regel: etwa 10 % unter der Konkurrenz, jetzt Hevy).",
-   "datum": "2026-12-14",
-   "quelle": "koordination/entscheidungen/training.md"
-  },
-  {
-   "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
-   "datum": "2026-12-14",
-   "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
-  },
-  {
-   "text": "Kein Konto, Verlauf immer gratis, Bezahlseite erst nach dem ersten Training.",
-   "datum": "2026-12-14",
-   "quelle": "Apps/Haltungscheck/SOLL.md"
-  },
-  {
-   "text": "Inhaber 28.11.: 7 Tage gratis, dann Abo; kein Wochenabo, kein Einmalkauf.",
-   "datum": "2026-11-28",
-   "quelle": "Apps/Haltungscheck/APP.md"
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-14",
-   "text": "Entwurfsseite neu (Grunddesign + 5 Varianten); Nachtstudio und empfohlene Bildschirme gebaut, Prüflauf grün."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Testversion 1.0 (145) auf TestFlight; App-Store-Texte in 8 Sprachen, Datenschutz- und Hilfeseite."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Prüflauf grün (49 Tests), Übersetzungen gegengelesen; TestFlight gestartet."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Sprachauswahl (Wie das iPhone + 8 Sprachen) eingebaut, Texte in 6 weitere Sprachen übersetzt; Name Satzbuch und Preis als Annahme; Prüflauf gestartet."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Erste Fassung gebaut: Verlauf, Training, Ich, 61 Übungen, Technik-Baustein."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Leitbild Hevy, Soll, Entwurfsseite."
-  }
- ],
- "links": [
-  {
-   "titel": "Leitbild",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/LEITBILD.md"
-  },
-  {
-   "titel": "Soll",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/SOLL.md"
-  },
-  {
-   "titel": "Übergabe",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/UEBERGABE.md"
-  },
-  {
-   "titel": "Entwurfsseite",
-   "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
-  }
- ],
- "aktualisiert": "2026-12-14T17:20:00Z",
- "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)"
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Branchenführer Hevy (4,9 Sterne, über 18 Mio. Nutzer), Abgleich Strong.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "App-Store-Seite hier gesperrt; Funktionen aus Auszügen, Testberichten, Preis-Seiten.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/leitbild-recherche.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Hilfe-Texte von Hevy in Auszügen gelesen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/leitbild-recherche.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Lob: schnelles Eintragen, Vorwert; Klage: Pflicht-Konto, Bezahlschranke beim Verlauf.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "48 Treffer, Auftrag mit 6 Links an den Video-Chat.",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "Noch keine Video-Auswertung geliefert; gebaut wurde nach schriftlichen Quellen.",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Funktionsliste mit Quellen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/LEITBILD.md",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menü Verlauf · Training · Ich, Kernablauf Training starten → Satz → Pause → Beenden.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/LEITBILD.md",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Tagebuch zuerst, Technik-Prüfung als Baustein; kein Konto, Verlauf immer gratis.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/SOLL.md",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Aufbau-Zeile Haltungscheck aus docs/VARIANTEN.md.",
+      "link": "",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Satz A je Bildschirm.",
+      "link": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea",
+      "stunden": 3,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Satz B (zweites Modell).",
+      "link": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea",
+      "stunden": 3,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Platz 1–4 je Bildschirm veröffentlicht.",
+      "link": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "Ihre Wahl steht aus; gebaut mit Platz 1.",
+      "link": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea",
+      "stunden": 0
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Ordner Apps/Haltungscheck, Name Satzbuch (Annahme).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/APP.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Verlauf, Training, Ich.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/Sources/Log/Views",
+      "stunden": 3,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Laufendes Training mit Vorwert, Pausen-Uhr, Steigern-Hinweis, 61 Übungen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/Sources/Log",
+      "stunden": 6,
+      "stunden_ist": 6
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Statistik, Kalender, Körpergewicht, Übungs-Seite mit Technik.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/Sources/Log/Views",
+      "stunden": 4,
+      "stunden_ist": 4
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Bezahlseite erst nach dem ersten Training; Alter, Schmerz-Hinweis.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/SOLL.md",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "8 Sprachen + Sprachauswahl im Reiter Ich.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/Resources",
+      "stunden": 4,
+      "stunden_ist": 3
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Zweites Modell hat gegengelesen: 4 Korrekturen (ES, IT, PT, PL).",
+      "link": "",
+      "nr": 21,
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Texte geprüft (check_strings OK).",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Grün: Bau und 49 Tests ohne Fehler.",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49292082874",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Testversion 1.0 (145) zu TestFlight hochgeladen; erscheint nach Apples Bearbeitung in der TestFlight-App.",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49296969458",
+      "stunden": 2,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 6
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Texte in 8 Sprachen und Datenschutz-/Hilfeseite fertig; Bildschirmfotos offen.",
+      "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/store",
+      "stunden": 6
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 30,
+      "phase": "Entwürfe",
+      "titel": "Entwurfsseite neu: Grunddesign wählen (4–5 Farbwelten) + je Bildschirm 5 Varianten mit „So macht es der Marktführer“ und „Empfehlung“",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Grunddesigns (Empfehlung „Nachtstudio“: Signalgelb auf Graphit), 7 Bildschirme × 5 Varianten mit Marktführer-Vergleich und Empfehlung.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/entwuerfe/auswahl.html",
+      "stunden": 4,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 31,
+      "phase": "Bau",
+      "titel": "Empfohlenes Grunddesign als Theme und empfohlene Bildschirm-Varianten einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Nachtstudio als Theme, neues App-Symbol, 6 Bildschirme nach Empfehlung; Prüflauf grün (49 Tests).",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49313224731",
+      "stunden": 6,
+      "stunden_ist": 4
+    },
+    {
+      "nr": 32,
+      "phase": "Test",
+      "titel": "Zweiter Prüflauf + Testversion 2 mit neuem Aussehen",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Prüflauf grün; Testversion 2 wird hochgeladen.",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49316308757",
+      "stunden": 2
+    },
+    {
+      "nr": 33,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Bildschirmfotos in 8 Sprachen (Simulator)",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Fotos im neuen Aussehen laufen.",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49316313873",
+      "stunden": 2
+    },
+    {
+      "nr": 34,
+      "phase": "Veröffentlichung",
+      "titel": "Datenblatt/Datenschutzangaben in App Store Connect, Webseiten mit Name und Anschrift",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 35,
+      "phase": "Entwürfe",
+      "titel": "Grundstile neu nach SOLL.md 16:30 (Herkunft aus der Studio-Welt, eigene Schriftpaare, Stilregister)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 neue Grundstile: Wettkampfscheibe (Empfehlung, Teko/Archivo, Gelb/Rot auf Graphit), Trainingskarte, Kreidetafel, Gummiboden, Vereinsheft; im Stilregister eingetragen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/entwuerfe/auswahl.html",
+      "stunden": 2,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 36,
+      "phase": "Entwürfe",
+      "titel": "Kein KI-Look: Punkt in SOLL.md, Ring und Kachelraster ersetzt (eigenes Hantel-Wochenziel)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "SOLL.md Abschnitt 7b (K1–K7); Verlauf, Training-Reiter und Ich ohne Ring/Symbol-Quadrate, Hantelstange mit Scheiben je Training.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/SOLL.md",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 37,
+      "phase": "Entwürfe",
+      "titel": "Feste Bewertung A–F, Abstand zum Marktführer, blinder Zweitbewerter (entwuerfe/bewertung.md)",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Blinde Zweitbewertung durch Unter-Agent läuft.",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 38,
+      "phase": "Entwürfe",
+      "titel": "Design-Abstimmung mit Astra (bis 3 Runden, entwuerfe/abstimmung.md)",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Runde 1 angefragt (frage-design-satzbuch-1, 14 Bilder).",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 39,
+      "phase": "Bau",
+      "titel": "Platz 1 nach Abstimmung in die App: Grundstil Wettkampfscheibe, Schriften Teko/Archivo einbetten, Hantel-Wochenziel, Prüflauf",
+      "status": "laeuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Gebaut (Brand.swift, Schriften eingebettet, Hantel-Wochenziel in Ich und Verlauf); Prüflauf steht aus.",
+      "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/Sources/Log/Brand.swift",
+      "stunden": 5
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild Hevy",
+      "art": "Analyse",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/LEITBILD.md",
+      "beschreibung": "Menü, Abläufe, Bezahlseite, Quellen"
+    },
+    {
+      "titel": "Soll-Konzept",
+      "art": "Analyse",
+      "version": "2",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/SOLL.md",
+      "beschreibung": "Tagebuch zuerst, Technik als Baustein"
+    },
+    {
+      "titel": "Entwurfsseite",
+      "art": "Entwürfe",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea",
+      "beschreibung": "7 Bildschirme, je Platz 1–4"
+    },
+    {
+      "titel": "Erste Fassung (Quelltext)",
+      "art": "Download",
+      "version": "1.0",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck",
+      "beschreibung": "8 Sprachen, Sprachauswahl"
+    },
+    {
+      "titel": "Prüflauf",
+      "art": "Test",
+      "version": "1.0",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49292082874",
+      "beschreibung": "grün: Bau und 49 Tests"
+    },
+    {
+      "titel": "Testversion",
+      "art": "Testversion",
+      "version": "1.0 (145)",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49296969458",
+      "beschreibung": "in der TestFlight-App auf Ihrem iPhone"
+    },
+    {
+      "titel": "App-Store-Texte (8 Sprachen)",
+      "art": "Entwürfe",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/store",
+      "beschreibung": "Name, Untertitel, Beschreibung, Schlüsselwörter"
+    },
+    {
+      "titel": "Datenschutz- und Hilfeseite",
+      "art": "Webseite",
+      "version": "2",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/docs/haltungscheck/privacy.html",
+      "beschreibung": "Satzbuch, mit Tagebuch; Platzhalter für Name/Anschrift"
+    },
+    {
+      "titel": "Entwurfsseite neu (Grunddesign + 5 Varianten)",
+      "art": "Entwürfe",
+      "version": "2",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/entwuerfe/auswahl.html",
+      "beschreibung": "Bitte von der Steuerung als Seite bereitstellen"
+    }
+  ],
+  "festlegungen": [
+    {
+      "text": "Annahme 14.12.: Grunddesign „Nachtstudio“ und je Bildschirm die Empfehlung, bis Sie wählen.",
+      "datum": "2026-12-14",
+      "quelle": "Apps/Haltungscheck/entwuerfe/empfehlung.json"
+    },
+    {
+      "text": "Annahme 14.12.: Name „Satzbuch“ (änderbar).",
+      "datum": "2026-12-14",
+      "quelle": "koordination/entscheidungen/training.md"
+    },
+    {
+      "text": "Annahme 14.12.: Preis 2,99 €/Monat, 21,99 €/Jahr, 7 Tage gratis (Ihre Regel: etwa 10 % unter der Konkurrenz, jetzt Hevy).",
+      "datum": "2026-12-14",
+      "quelle": "koordination/entscheidungen/training.md"
+    },
+    {
+      "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
+      "datum": "2026-12-14",
+      "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
+    },
+    {
+      "text": "Kein Konto, Verlauf immer gratis, Bezahlseite erst nach dem ersten Training.",
+      "datum": "2026-12-14",
+      "quelle": "Apps/Haltungscheck/SOLL.md"
+    },
+    {
+      "text": "Inhaber 28.11.: 7 Tage gratis, dann Abo; kein Wochenabo, kein Einmalkauf.",
+      "datum": "2026-11-28",
+      "quelle": "Apps/Haltungscheck/APP.md"
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-14",
+      "text": "Grundstil Wettkampfscheibe in die App eingebaut (Schriften, Farben, Hantel-Wochenziel)."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Entwurfsseite neu (Grunddesign + 5 Varianten); Nachtstudio und empfohlene Bildschirme gebaut, Prüflauf grün."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Testversion 1.0 (145) auf TestFlight; App-Store-Texte in 8 Sprachen, Datenschutz- und Hilfeseite."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Prüflauf grün (49 Tests), Übersetzungen gegengelesen; TestFlight gestartet."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Sprachauswahl (Wie das iPhone + 8 Sprachen) eingebaut, Texte in 6 weitere Sprachen übersetzt; Name Satzbuch und Preis als Annahme; Prüflauf gestartet."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Erste Fassung gebaut: Verlauf, Training, Ich, 61 Übungen, Technik-Baustein."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Leitbild Hevy, Soll, Entwurfsseite."
+    }
+  ],
+  "links": [
+    {
+      "titel": "Leitbild",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/LEITBILD.md"
+    },
+    {
+      "titel": "Soll",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/SOLL.md"
+    },
+    {
+      "titel": "Übergabe",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/UEBERGABE.md"
+    },
+    {
+      "titel": "Entwurfsseite",
+      "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
+    }
+  ],
+  "aktualisiert": "2026-12-14T15:40:00Z",
+  "von": "Konto 2 · Trainings-Tagebuch (Teil 4)"
 }
