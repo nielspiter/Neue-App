@@ -1,4 +1,0 @@
-"CFBundleDisplayName" = "Wortfang";
-"NSCameraUsageDescription" = "Wortfang fotografeert dingen en borden om je heen en maakt er woorden van om te leren.";
-"NSMicrophoneUsageDescription" = "Wortfang luistert als je een woord nazegt, zodat je je uitspraak kunt oefenen.";
-"NSSpeechRecognitionUsageDescription" = "Wortfang herkent op je iPhone welk woord je hebt gezegd bij het nazeggen.";

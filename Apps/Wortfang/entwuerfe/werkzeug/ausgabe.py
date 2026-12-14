@@ -52,7 +52,7 @@ L = ["# Bewertung der Entwürfe · Wortfang · 14.12.2026", "",
      "Regeln: koordination/SOLL.md Nachträge 15:40–18:35 (Zweig `claude/project-thread-cznay1`). Punkte 1–5 je Kriterium, Gewichte "
      + " ".join(f"{a}{w}" for a, w in G.items()) + " %, Summe = Σ Punkte × Gewicht / 5 (höchstens 100). Variante 1 je Bildschirm = Nachzeichnung des Marktführers "
      "(Duolingo, nur Aufbau, keine Figur, kein Logo, kein Name) – nie Platz 1, wird nie gebaut.", "",
-     "Grundstil Platz 1: **Prägeband** (Kühlgrau #EDEEF0, Tinte #141414, Prägeband-Blau #1747A6, Rot #D7261E; Heebo / Staatliches; "
+     "Grundstil Platz 1: **Prägeband** (Kühlgrau #EDEEF0, Tinte #141414, Prägeband-Blau #1747A6, Rot #D7261E; Assistant / Staatliches; "
      "3-px-Ecken, 2-px-Linien statt Schatten, Bandstreifen mit schrägem Anschnitt). Alle Bilder in `bilder/` sind mit diesem Stil gerendert; `bilder/stil-1.jpg` … `stil-5.jpg` zeigen den Startbildschirm in allen 5 Stilen.", "",
      "## Übersicht", "",
      "| Bildschirm | V1 Marktführer | V2 | V3 | V4 | V5 | Platz 1 | sichtbar anders | Aufbau anders | KI-Look (selbst) | Gegenprobe |", "|---|---|---|---|---|---|---|---|---|---|---|"]
