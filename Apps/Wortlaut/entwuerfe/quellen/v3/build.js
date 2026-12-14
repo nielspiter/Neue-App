@@ -268,6 +268,52 @@ const PHONE_CSS = `
 .dl{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:12px;font-size:14.5px}
 .dl.on{background:var(--card2);font-weight:700}
 .dl .ic{width:19px;height:19px;color:var(--mute)}
+/* ======== Sprecherspur (v5): Hinweise der Blindprüfung vom 14.12. ======== */
+.s-spur .scr{font-size:17px;line-height:1.42}
+.s-spur .bd:not(.ot) .sm{font-size:15px}.s-spur .bd:not(.ot) .xs{font-size:13.5px}
+.s-spur .bd:not(.ot) .q,.s-spur .bd:not(.ot) .mg .q{font-size:16px;line-height:1.38;color:var(--mute)}
+.s-spur .bd:not(.ot) .proto p{font-size:17px}
+.s-spur .bd:not(.ot) .lab,.s-spur .bd:not(.ot) .recl,.s-spur .bd:not(.ot) .cmp th,.s-spur .bd:not(.ot) .kc .kt{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600}
+.s-spur .bd:not(.ot) .stamp{border:0;transform:none;text-transform:none;letter-spacing:0;font-family:var(--font);font-size:13px!important;font-weight:600;background:var(--card2);color:var(--fg);border-radius:var(--radius-s);padding:5px 8px}
+.s-spur .bd:not(.ot) .stamp br{display:none}.s-spur .bd:not(.ot) .stamp.corner{display:none}
+.s-spur .bd:not(.ot) :is(.cont,.box,.sheet,.grp,.sfield,.sq,.plan,.ptag,.qbtn,.tape,.tbtn,.keys3 span,.vkeys span,.etk,.chk i){border:0!important;background:var(--card)}
+.s-spur .bd:not(.ot) .plan.on,.s-spur .bd:not(.ot) .ptag.on{background:var(--fg);color:var(--bg)}
+.s-spur .bd:not(.ot) .plan.on .rd{border-color:var(--bg);background:var(--rec);box-shadow:none}
+.s-spur .bd:not(.ot) .btn.o{background:var(--card2);border:0}
+.s-spur .bd:not(.ot) .mg>.c{border-left-color:var(--c,var(--sp1));padding-left:14px}
+.s-spur .bd:not(.ot) .mg>.l{font-size:13px}.s-spur .bd:not(.ot) .mg>.l b{font-size:15px}
+.s-spur .bd:not(.ot) .spk{height:10px;gap:3px}.s-spur .bd:not(.ot) .spk i{border-radius:3px}
+.s-spur .bd:not(.ot) .who{font-size:12.5px;border-left-width:4px}
+.s-spur .tb a{font-size:11.5px}
+.s-spur .bd:not(.ot) .proto{border-left:4px solid var(--sp1);padding-left:12px}
+.s-spur .bd:not(.ot) .h1,.s-spur .bd:not(.ot) .h2{text-wrap:balance}
+.s-spur .bd:not(.ot) .mg .q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* ======== Plenarprotokoll v4: die 5 Verbesserungen aus bewertung-zweit.md (nur Eigenentwürfe, nicht die Otter-Nachzeichnung) ======== */
+/* (1) Schrift: Fließtext 16 px, kursive Zitate 15.5 px, kleinste Schrift 12.5 px */
+.s-plenar .scr{font-size:16px;line-height:1.45}
+.s-plenar .bd:not(.ot) .sm{font-size:14.5px}.s-plenar .bd:not(.ot) .xs{font-size:13px}
+.s-plenar .bd:not(.ot) .q,.s-plenar .bd:not(.ot) .mg .q{font-size:15.5px;line-height:1.4}
+.s-plenar .bd:not(.ot) .proto p{font-size:16px;line-height:1.5}.s-plenar .bd:not(.ot) .proto .pz{font-size:15px}
+.s-plenar .bd:not(.ot) .mg>.l{font-size:13px}.s-plenar .bd:not(.ot) .mg>.l b{font-size:14px}
+/* (3) weniger Großbuchstaben-Überzeilen: Etiketten als Kapitälchen in normaler Schreibung */
+.s-plenar .bd:not(.ot) .lab,.s-plenar .bd:not(.ot) .recl,.s-plenar .bd:not(.ot) .cmp th,.s-plenar .bd:not(.ot) .kc .kt{text-transform:none;font-variant:small-caps;letter-spacing:.03em;font-size:13.5px;font-weight:700}
+/* (2) Vertrauen belegen statt stempeln: kein Rahmen, keine Drehung – eine Belegzeile mit Häkchen */
+.s-plenar .bd:not(.ot) .stamp{border:0;padding:0;transform:none;text-transform:none;letter-spacing:0;font-family:var(--font);font-style:italic;font-weight:400;font-size:13px!important;color:var(--fg)}
+.s-plenar .bd:not(.ot) .stamp::before{content:"✓ ";font-style:normal;color:var(--ac)}
+.s-plenar .bd:not(.ot) .stamp br{display:none}
+.s-plenar .bd:not(.ot) .stamp.corner{display:none}
+/* (3) weniger Haarlinien: Trennlinien hellgrau, nur Kopf- und Fußlinie schwarz */
+.s-plenar{--line:#E2E1DC}
+.s-plenar .bd:not(.ot) .cmp td{border-bottom-color:#EDECE8}
+/* (4) EIN Markenzeichen: die Zeitspalte mit durchgezogener Korrektur-Orange-Linie, überall gleich (Liste, Abschrift, Suche, Ich) */
+.s-plenar{--rule:#D2481A;--rw:2px}
+.s-plenar .bd:not(.ot) .mg{grid-template-columns:60px 1fr}
+.s-plenar .bd:not(.ot) .mg>.c{padding-left:14px}
+.s-plenar .bd:not(.ot) .proto{border-left:2px solid var(--rule);padding-left:12px}
+/* (5) feste Regeln für Umbruch und Kürzung: Titel ausgeglichen umbrechen, Silbentrennung im Fließtext, Zitate höchstens 2 Zeilen */
+.s-plenar .bd:not(.ot) .h1,.s-plenar .bd:not(.ot) .h2{text-wrap:balance}
+.s-plenar .bd:not(.ot) p,.s-plenar .bd:not(.ot) .q{hyphens:auto;-webkit-hyphens:auto}
+.s-plenar .bd:not(.ot) .mg .q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 `;
 
 const PAGE_CSS = `

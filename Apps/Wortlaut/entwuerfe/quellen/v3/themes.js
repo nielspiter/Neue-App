@@ -1,7 +1,27 @@
 // Fünf Grundstile für Wortlaut (v3). Alle Handy-Bildschirme lesen nur diese Variablen.
 module.exports = [
   {
-    id: "steno", name: "Stenoblock", marke: "empfehlung",
+    id: "spur", name: "Sprecherspur", marke: "empfehlung",
+    inspiration: "Mehrspur-Schnittplatz beim Radio: jede Stimme hat ihre eigene farbige Spur; dazu Abhör-Kopfhörer und Schnittmarken",
+    text: "Wortlaut trennt Stimmen – also ist die Sprecherfarbe das Markenzeichen: Ein farbiges Band (Rot, Grün, Gelb je Sprecher) läuft durch Start, Aufnahme, Abschrift und Suche. Eine einzige kräftige Grotesk mit eigenem Charakter (Familjen Grotesk), Zahlen in der Systemschrift. Gefüllte Flächen statt Rahmenkästen, keine Großbuchstaben-Überzeilen, keine Stempel, Grundschrift 17 pt. Kein Blau, keine runden Karten, kein schwebender Knopf – klar anders als Otter; keine Zeitungs-Serif, kein Creme – kein KI-Standard.",
+    hauptfarbe_hex: "#E5432D", hintergrund_hex: "#F3F3EF", schriften: "Familjen Grotesk (+ Systemschrift für Zahlen)",
+    formensprache: "gefüllte Flächen mit 10-px-Ecken, keine Rahmen, Sprecherband (4 px) links an jedem Absatz, Schnittmarken auf der Zeitleiste",
+    hauptelement_start: "Gesprächsliste: jedes Gespräch als Spurstreifen mit Sprecheranteilen",
+    diagrammart: "Sprecherspuren (Mehrspur-Balken)",
+    fonts: "Familjen+Grotesk:wght@400;500;600;700",
+    vars: {
+      "--bg": "#F3F3EF", "--fg": "#121212", "--mute": "#55554F", "--ac": "#121212", "--ac-ink": "#FFFFFF", "--ac2": "#E5432D",
+      "--card": "#FFFFFF", "--card2": "#E6E6E0", "--line": "#E0E0DA", "--rule": "#E5432D", "--rw": "4px",
+      "--rec": "#E5432D", "--rec-ink": "#FFFFFF", "--hl": "#FFE07A", "--sp1": "#E5432D", "--sp2": "#1F7A5C", "--sp3": "#E0A800",
+      "--radius": "10px", "--radius-s": "6px", "--btn-r": "10px", "--rec-r": "10px", "--dot-r": "3px", "--bw": "0px",
+      "--font": "\"Familjen Grotesk\",sans-serif", "--font-head": "\"Familjen Grotesk\",sans-serif", "--font-lab": "\"Familjen Grotesk\",sans-serif", "--font-mono": "system-ui,-apple-system,sans-serif",
+      "--hw": "700", "--hs": "100%", "--hls": "-.02em", "--lw": "600", "--lls": "0", "--q": "normal",
+      "--sw": "2", "--cap": "round", "--join": "round", "--shadow": "none", "--tab-bg": "#121212", "--tab-fg": "#9A9A92", "--tab-on": "#FFFFFF", "--rot": "0deg",
+      "--ruled": "none", "--sb": "#121212"
+    }
+  },
+  {
+    id: "steno", name: "Stenoblock", marke: "",
     inspiration: "Stenoblock der Gerichts- und Parlamentsstenografen: grünliches Augenschonpapier, blaue Linien, rote Randlinie, Zeitmarken am Rand",
     text: "Wortlaut tut, was früher Stenografen taten: mitschreiben, Wort für Wort. Übernommen vom Stenoblock: das grünstichige, blendarme Papier, die feinen blauen Zeilen und die rote Randlinie, links davon stehen Uhrzeit und Sprecher wie die Randnotizen der Stenografin. Eigen: kräftige Grotesk-Titel statt Schreibschrift, eckige Formen (2 px), ein eckiger roter Aufnahme-Knopf und ein Stempel „Nur auf diesem iPhone“. Kein Weiß, kein Blau als Knopffarbe, keine runden Karten – klar anders als Otter. Gut lesbar im Hörsaal, im Sprechzimmer und am Schreibtisch.",
     hauptfarbe_hex: "#C8322B", hintergrund_hex: "#EAF0E8", schriften: "Commissioner / Gantari",
@@ -63,9 +83,9 @@ module.exports = [
   {
     id: "plenar", name: "Plenarprotokoll", marke: "",
     inspiration: "Gedrucktes Plenarprotokoll und Zeitungssatz: schwarze Haarlinien, Spaltensatz, Sprechername vor dem Absatz, Zwischenrufe kursiv in Klammern, Korrekturzeichen am Rand",
-    text: "Wortlaut liefert ein Wortprotokoll – also sieht es aus wie eins. Übernommen: reines Weiß, Schwarz, Haarlinien, Antiqua-Schrift, „Name: Text“ und (Pause) kursiv. Eigen: Korrektur-Orange des Setzers nur für Aufnahme und Markierung, große Display-Titel, null Rundungen. Kein Creme, kein Grün/Rost; Otters runde blaue Welt ist weit weg.",
+    text: "Wortlaut liefert ein Wortprotokoll – also sieht es aus wie eins. Übernommen: reines Weiß, Schwarz, Haarlinien, Antiqua-Schrift, „Name: Text“ und (Pause) kursiv. Eigen: Korrektur-Orange des Setzers nur für Aufnahme und Markierung, große Display-Titel, null Rundungen. Kein Creme, kein Grün/Rost; Otters runde blaue Welt ist weit weg. Fassung v4 (Annahme Platz 1, 14.12.): Fließtext 16 pt, Etiketten als Kapitälchen statt Großbuchstaben, Belegzeilen statt Stempel, helle Trennlinien, EIN Markenzeichen: die Zeitspalte mit orangefarbener Randlinie, feste Umbruch- und Kürzungsregeln.",
     hauptfarbe_hex: "#D2481A", hintergrund_hex: "#FFFFFF", schriften: "Libre Caslon Display / Libre Caslon Text",
-    formensprache: "0 px Ecken, schwarze Haarlinien, Spaltensatz, Kapitälchen-Etiketten, Korrekturzeichen am Rand",
+    formensprache: "0 px Ecken, Zeitspalte mit orangefarbener Randlinie als einziges Markenzeichen, helle Trennlinien, Kapitälchen-Etiketten, Belegzeilen statt Stempel",
     hauptelement_start: "Inhaltsverzeichnis der Gespräche wie eine Protokoll-Titelseite",
     diagrammart: "Sprechanteil als Zeilenlänge (Satzspiegel)",
     fonts: "Libre+Caslon+Display|Libre+Caslon+Text:ital,wght@0,400;0,700;1,400",

@@ -1,6 +1,6 @@
 const { chromium } = require("playwright");
 const fs = require("fs");
-const OUT = "/home/user/Neue-App/Apps/Wortlaut/entwuerfe/bilder-v3";
+const OUT = process.env.OUT || "/home/user/Neue-App/Apps/Wortlaut/entwuerfe/bilder-v3";
 const S = require("./screens.js");
 const T = require("./themes.js");
 const only = process.argv[2];
@@ -11,7 +11,7 @@ const only = process.argv[2];
   await p.goto("file:///home/user/Neue-App/Apps/Wortlaut/entwuerfe/auswahl.html", { waitUntil: "networkidle" });
   await p.evaluate(() => document.documentElement.classList.add("render"));
   await p.evaluate(() => document.fonts.ready);
-  console.log("fonts:", await p.evaluate(() => ["Commissioner", "Gantari", "Michroma", "Anybody", "Libre Caslon Display", "Permanent Marker", "Work Sans", "Red Hat Mono"].map(f => f + "=" + document.fonts.check(`16px "${f}"`)).join(" ")));
+  console.log("fonts:", await p.evaluate(() => ["Commissioner", "Gantari", "Michroma", "Anybody", "Libre Caslon Display", "Permanent Marker", "Work Sans", "Red Hat Mono", "Familjen Grotesk"].map(f => f + "=" + document.fonts.check(`16px "${f}"`)).join(" ")));
   const shot = async (sel, file, gray) => {
     const el = await p.$(sel);
     await el.scrollIntoViewIfNeeded();

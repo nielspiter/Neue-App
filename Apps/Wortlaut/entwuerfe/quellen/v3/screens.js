@@ -50,7 +50,7 @@ S.push({
     { name: "Stenoblock-Rand", marke: "empfehlung",
       text: "Statt Karten eine Liste wie ein Stenoblock: Uhrzeit und Dauer stehen in der Randspalte vor der roten Linie, Sprecher-Streifen zeigen, wer wie viel gesagt hat; Aufnehmen ist die eckige Taste in der Leiste, „Weiter mitschreiben“ steht ganz oben.",
       html: scr(`<div class="bd">
-<div class="row" style="align-items:flex-end"><div class="sp"><div class="lab">Montag, 14. Dezember</div><h1 class="h1">Mitschriften</h1></div><span class="stamp">Nur auf<br>diesem iPhone</span></div>
+<div class="row" style="align-items:flex-end"><div class="sp"><div class="lab">Montag, 14. Dezember</div><h1 class="h1">Mitschriften</h1></div><span class="stamp">Nur auf <br>diesem iPhone</span></div>
 <div class="cont row"><div class="sp"><div class="lab">Weiter mitschreiben</div><div class="h3">Elterngespräch Klasse 3b</div><div class="xs mu">angehalten bei <span class="num">24:05</span></div></div><span class="mini">${I("play", "f")}Fortsetzen</span></div>
 <div class="mgl">
 <div class="mg day"><div class="l"></div><div class="c"><span class="lab">Heute</span><span class="xs mu">2 Gespräche · 31 Min.</span></div></div>

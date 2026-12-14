@@ -1,4 +1,17 @@
-# Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~15:30 Wien
+# Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~18:05 Wien
+
+---
+## Teil 3 (session_017o49zAKyqsurxhzGjjjWyj) – Stand 14.12. ~18:05 Wien, zuerst lesen
+- Runde 1 erledigt: Plenarprotokoll mit den 5 Verbesserungen (`bilder-v4/`) und neuer Grundstil „Sprecherspur“ (`bilder-v5/`, in themes.js/build.js
+  als `spur`, ★) blind geprüft → beide noch „KI-Standard“ (Sprecherspur nur knapp). Alles in `entwuerfe/bewertung-runde2.md`.
+- **Annahme:** vorläufiger Platz 1 = Sprecherspur mit Varianten Start v3 · Aufnahme v4 · Abschrift v2 · Ordner v3 · Suche v2 · Bezahl v4 · Ich v2.
+  Endgültiger Stil erst aus der Markenidee (SOLL 19:50).
+- **Nächster Schritt:** Name → Markenidee → Logo (Claude allein, Astra gesperrt; später nachholen). ≥ 8 internationale Namen, Prüfung App Store
+  (iTunes-Suche), Domains, 8 Sprachen; Ergebnis in `Apps/Wortlaut/marke/` + Abschnitt „Marke und Gestaltung“ in SOLL.md; Hürde Name/Marke in HUERDEN.md.
+  Danach Grundstil aus der Markenidee (Hinweise 1–3 in bewertung-runde2.md), erneute Blindprüfung, dann Bau in Recipe.swift.
+- Inhaltsfehler aus der Prüfung (Zahlen, doppelte Ordnerfarben, „Unbegrenzte“) beim Bau beheben – Liste in bewertung-runde2.md.
+- Erzeuger: `render.js` schreibt nach `$OUT` (Standard bilder-v3).
+
 
 ---
 ## Für den Nachfolger (Teil 3) – Stand 14.12. ~17:40 Wien, zuerst lesen
