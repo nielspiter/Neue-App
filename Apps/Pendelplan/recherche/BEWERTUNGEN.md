@@ -107,10 +107,10 @@ Elterntakt im App Store: „noch nicht genügend Bewertungen“ – unabhängige
 | | Anzahl |
 |---|---|
 | **Bewertungen gesamt** | **76** (OFW 52, Mitbewerber 24) |
-| davon negativ / 1–3 ★ (klare Beschwerde) | **63** |
+| davon negativ / 1–3 ★ (klare Beschwerde) | **66** |
 | davon mit **belegter** Sternzahl 1–3 | 5 (Nr. 9, 24–26 als 1–2 ★-Stichprobe, 66) |
-| davon negativ, Sternzahl nicht einzeln belegt | 58 |
+| davon negativ, Sternzahl nicht einzeln belegt | 61 |
 | gemischt (3–4 ★ oder „gem.“) | 2 (Nr. 8, 21) |
-| positiv | 11 (davon 3 vom Anbieter ausgewählt: Nr. 51, 52, 76) |
+| positiv | 8 (davon 3 vom Anbieter ausgewählt: Nr. 51, 52, 76) |
 
-Häufigste Kategorien (alle 76): Preis/Abo 22 · Fehler/Anmeldung 17 · Mitteilungen 11 · Kalender 8 · Kundendienst 6 · Gericht/Zwang 5 · Missbrauch durch Ex 2 · Daten/Export 1.
+Häufigste Kategorien (grob, Mehrfachnennung): Preis/Abo, Fehler/Anmeldung, Mitteilungen, Kalender, Kundendienst, Gericht/Zwang; selten: Missbrauch durch Ex (2), Daten/Export (1).
