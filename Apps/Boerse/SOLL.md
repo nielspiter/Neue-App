@@ -69,3 +69,22 @@ sie hat (siehe leitbild_info). Messlatte und Freigaberegel gelten; Einreichen er
 - Reihenfolge: Name → Markenidee (Entwurf: „Ihr Depot, so klar wie ein Kontoauszug“) → App-Symbol → Grundstile aus derselben Idee → Bildschirm-Varianten.
   Der Stil „Sparbuch“ wird nach der Namenswahl gegen die Markenidee geprüft; Funktionen bleiben.
 - 8 Sprachen und Sprachumschalter von Anfang an (im Grundgerüst vorhanden); App-Store-Untertitel je Sprache, Name überall gleich.
+
+## 11 Nachbesserung nach 45 Videos (Bildschirm-Katalog docs/leitbild/videos/Depotlupe/, 14.12.2026, SOLL.md 23:40)
+Quelle: ZUSAMMENFASSUNG.md + BILDSCHIRME.md auf cznay1 (TradingView, getquin, Parqet, Finanzfluss Copilot; V-Nummern = Videodateien).
+Fassung 1 (aufgenommen):
+1. Freibetrag-Uhr zählt auch realisierte Gewinne aus Verkaufsabrechnungen (und Verluste), nicht nur Ausschüttungen; Liste „Verkaufte Positionen“ (V11, V31, V33, V48).
+2. Mehrere Fotos/PDFs auf einmal erfassen, Bank wird nicht vorher gewählt (V11, V14, V48).
+3. Ausschüttungs-Monat antippen → wer hat gezahlt (V41, V43, V48).
+4. „Erwartet (wie im Vorjahr)“ getrennt von „erhalten“, klar als Annahme beschriftet; keine Marktdaten (V14, V41, V48).
+5. Auge „Beträge ausblenden“ für alle Euro-Werte (V26, V38).
+6. App-Sperre mit Face ID/Code im Bereich „Ich“ (V12, V15, V33, V48).
+7. Ausschüttungs-Kennzahlen in Worten: letzte 12 Monate, im Schnitt pro Monat, Ertrag auf Ihren Einstand (V10, V43, V48).
+8. Buchungsart „Kapitalmaßnahme“ (Split/Zusammenlegung/Einbuchung/Ausbuchung) in der Prüfmaske (V41, V43, B4).
+9. Handeingabe: Gebühren/Steuern/Uhrzeit eingeklappt, „Speichern und nächste“ (V31, V42).
+Später: CSV-Import aus Portfolio Performance/getquin (V34, Fassung 1.1); ETF-Durchschau (Lizenzdaten nötig); Teilen-Bild nur in Prozent, lokal.
+Bewusst nicht: Index-Vergleich, Beobachtungsliste, Kursalarm, Gemeinschafts-Feed, Aktien-Auswahl (Beratung/Kursdaten).
+Werbeaussagen gegen Ärgernisse der Leitbilder: „Kein Abgleich, der abbricht – Ihr Beleg ist die Quelle“, keine Werbung/kein Premium-Schild an jeder Kachel,
+kein Konto, jede Zeile korrigierbar mit Quelle und Stand-Datum; Copilot mobil ohne PDF-Import (V12) = unsere Stärke.
+Abstand (Kopier-Risiko): „Kosten-Röntgen“ zu nah an Parqet „X-Ray/Röntgen“ → umbenannt in **„Kosten-Beleg“**. Start ohne Kurve/Torte, „Seit Kauf“ nicht in
+Grün/Rot, Stand-Datum vorne. Ausschüttungen als waagrechte Kontoauszug-Zeilen, nie 12 senkrechte Balken oder 12er-Kacheln. Auswertung als Waagen-Balken, keine Torte.

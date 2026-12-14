@@ -21,7 +21,7 @@ Nutzer ohnehin bekommt. Kosten-Beleg, Freibetrag-Zählwerk, 12 Monatsstreifen, K
 | Mindestalter | keines in der App; App-Store-Altersfreigabe 17+ prüfen (Finanzthema) |
 
 **Gratis:** Handeingabe, Wörterbuch, bis 10 Positionen, 3 gelesene Dokumente.
-**Plus:** Dokumente unbegrenzt, Kosten-Röntgen und Auswertung, Freibetrag-Zählwerk, Ausschüttungs-Kalender, Export (CSV).
+**Plus:** Dokumente unbegrenzt, Kosten-Beleg und Auswertung, Freibetrag-Zählwerk, Ausschüttungs-Kalender, Export (CSV).
 
 **Aufbau-Variante (Vorschlag, noch nicht in `docs/VARIANTEN.md` eingetragen):**
 dock · segments · rows · links · planThenMain · calm · beam · portrait · stepper · filled · capsule/solid · grouped · rounded/semibold.

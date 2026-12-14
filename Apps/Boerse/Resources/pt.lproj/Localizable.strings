@@ -48,7 +48,7 @@
 "depot.locked.title" = "Isenção e custos com Plus";
 "depot.locked.text" = "O Plus mostra quanta isenção foi usada e quanto custa a carteira por ano.";
 "plus.show" = "Ver Plus";
-"analysis.open" = "Diversificação e radiografia dos custos";
+"analysis.open" = "Diversificação e discriminação dos custos";
 "allowance.title" = "Isenção %@";
 "allowance.of" = "euros usados de %@";
 "allowance.left" = "Ainda livre: %@";
@@ -74,13 +74,13 @@
 "analysis.by.country" = "País";
 "analysis.by.sector" = "Setor";
 "analysis.by.provider" = "Emitente";
-"analysis.xray" = "Radiografia dos custos";
+"analysis.xray" = "Discriminação dos custos";
 "analysis.xray.funds" = "Os custos dos fundos de %@ por ano são pagos discretamente pelo património do fundo e não aparecem em nenhum extrato.";
 "analysis.clusters" = "Peso na carteira";
 "analysis.clusters.none" = "Nenhum título acima de 20 % e nenhum país acima de 60 %.";
 "analysis.clusters.note" = "Uma constatação a partir dos seus números, não uma recomendação.";
 "analysis.locked.title" = "Análise com Plus";
-"analysis.locked.text" = "O Plus mostra a diversificação por país, setor e emitente, a radiografia dos custos e as concentrações.";
+"analysis.locked.text" = "O Plus mostra a diversificação por país, setor e emitente, a discriminação dos custos e as concentrações.";
 "cluster.single" = "%@ representa %@ da sua carteira (mais de 20 %%).";
 "cluster.country" = "%@ pesa %@ da carteira (mais de 60 %%).";
 "country.world" = "Mundial";
@@ -192,7 +192,7 @@
 "paywall.b.glossary" = "Glossário";
 "paywall.b.positions" = "Posições";
 "paywall.b.documents" = "Leitura de documentos";
-"paywall.b.costs" = "Radiografia dos custos";
+"paywall.b.costs" = "Discriminação dos custos";
 "paywall.b.allowance" = "Contador da isenção";
 "paywall.b.calendar" = "Calendário de distribuições";
 "paywall.b.export" = "Exportar em CSV";

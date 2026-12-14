@@ -48,7 +48,7 @@
 "depot.locked.title" = "Allowance and costs with Plus";
 "depot.locked.text" = "Plus shows how much allowance is used and what your portfolio costs per year.";
 "plus.show" = "See Plus";
-"analysis.open" = "Spread and cost X-ray";
+"analysis.open" = "Spread and cost statement";
 "allowance.title" = "Allowance %@";
 "allowance.of" = "euros used of %@";
 "allowance.left" = "Still free: %@";
@@ -74,13 +74,13 @@
 "analysis.by.country" = "Country";
 "analysis.by.sector" = "Sector";
 "analysis.by.provider" = "Provider";
-"analysis.xray" = "Cost X-ray";
+"analysis.xray" = "Cost statement";
 "analysis.xray.funds" = "Fund costs of %@ a year are paid quietly from fund assets and appear on no statement.";
 "analysis.clusters" = "Weight in portfolio";
 "analysis.clusters.none" = "No single security above 20 % and no country above 60 %.";
 "analysis.clusters.note" = "A statement from your figures, not a recommendation.";
 "analysis.locked.title" = "Analysis with Plus";
-"analysis.locked.text" = "Plus shows spread by country, sector and provider, the cost X-ray and concentrations.";
+"analysis.locked.text" = "Plus shows spread by country, sector and provider, the cost statement and concentrations.";
 "cluster.single" = "%@ makes up %@ of your portfolio (more than 20 %%).";
 "cluster.country" = "%@ accounts for %@ of the portfolio (more than 60 %%).";
 "country.world" = "Worldwide";
@@ -192,7 +192,7 @@
 "paywall.b.glossary" = "Glossary";
 "paywall.b.positions" = "Holdings";
 "paywall.b.documents" = "Read documents";
-"paywall.b.costs" = "Cost X-ray";
+"paywall.b.costs" = "Cost statement";
 "paywall.b.allowance" = "Allowance counter";
 "paywall.b.calendar" = "Payout calendar";
 "paywall.b.export" = "Export as CSV";

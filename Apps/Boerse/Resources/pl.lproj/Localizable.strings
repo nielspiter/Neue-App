@@ -48,7 +48,7 @@
 "depot.locked.title" = "Ulga i koszty w Plus";
 "depot.locked.text" = "Plus pokazuje, ile ulgi wykorzystano i ile portfel kosztuje rocznie.";
 "plus.show" = "Zobacz Plus";
-"analysis.open" = "Rozproszenie i prześwietlenie kosztów";
+"analysis.open" = "Rozproszenie i zestawienie kosztów";
 "allowance.title" = "Ulga %@";
 "allowance.of" = "euro wykorzystano z %@";
 "allowance.left" = "Pozostało: %@";
@@ -74,13 +74,13 @@
 "analysis.by.country" = "Kraj";
 "analysis.by.sector" = "Branża";
 "analysis.by.provider" = "Emitent";
-"analysis.xray" = "Prześwietlenie kosztów";
+"analysis.xray" = "Zestawienie kosztów";
 "analysis.xray.funds" = "Koszty funduszy %@ rocznie są pobierane po cichu z aktywów funduszu i nie widnieją na żadnym rozliczeniu.";
 "analysis.clusters" = "Waga w portfelu";
 "analysis.clusters.none" = "Żaden pojedynczy walor nie przekracza 20 %, żaden kraj 60 %.";
 "analysis.clusters.note" = "Stwierdzenie na podstawie Twoich liczb, nie rekomendacja.";
 "analysis.locked.title" = "Analiza w Plus";
-"analysis.locked.text" = "Plus pokazuje rozproszenie według kraju, branży i emitenta, prześwietlenie kosztów i koncentracje.";
+"analysis.locked.text" = "Plus pokazuje rozproszenie według kraju, branży i emitenta, zestawienie kosztów i koncentracje.";
 "cluster.single" = "%@ stanowi %@ Twojego portfela (ponad 20 %%).";
 "cluster.country" = "%@ ma %@ udziału w portfelu (ponad 60 %%).";
 "country.world" = "Cały świat";
@@ -192,7 +192,7 @@
 "paywall.b.glossary" = "Słowniczek";
 "paywall.b.positions" = "Pozycje";
 "paywall.b.documents" = "Odczyt dokumentów";
-"paywall.b.costs" = "Prześwietlenie kosztów";
+"paywall.b.costs" = "Zestawienie kosztów";
 "paywall.b.allowance" = "Licznik ulgi";
 "paywall.b.calendar" = "Kalendarz wypłat";
 "paywall.b.export" = "Eksport do CSV";

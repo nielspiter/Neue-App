@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Auswertung (zweite Ebene im Depot): Streuung als gestapelter Waagen-Balken, Kosten-Röntgen, Klumpen als Feststellung.
+/// Auswertung (zweite Ebene im Depot): Streuung als gestapelter Waagen-Balken, Kosten-Beleg, Klumpen als Feststellung.
 struct AuswertungView: View {
     @Environment(CoreServices.self) private var core
     @Query(sort: \Position.name) private var positionen: [Position]
@@ -81,7 +81,7 @@ struct AuswertungView: View {
         stil.streuung[index % stil.streuung.count]
     }
 
-    // MARK: Kosten-Röntgen
+    // MARK: Kosten-Beleg
 
     private var roentgen: some View {
         let kosten = Rechner.kostenImJahr(positionen: daten, buchungen: buchungen.map(\.daten), depotgebuehr: depotgebuehr, stichtag: .now)
@@ -168,7 +168,7 @@ struct StreuungsBalken: View {
     }
 }
 
-/// Ein Teil des Kosten-Röntgens.
+/// Ein Teil des Kosten-Belegs.
 struct KostenTeil: Identifiable {
     let titel: String
     let wert: Double

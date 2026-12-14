@@ -48,7 +48,7 @@
 "depot.locked.title" = "Freibetrag und Kosten mit Plus";
 "depot.locked.text" = "Plus zeigt, wie viel Freibetrag verbraucht ist und was Ihr Depot im Jahr kostet.";
 "plus.show" = "Plus ansehen";
-"analysis.open" = "Streuung und Kosten-Röntgen";
+"analysis.open" = "Streuung und Kosten-Beleg";
 "allowance.title" = "Freibetrag %@";
 "allowance.of" = "Euro verbraucht von %@";
 "allowance.left" = "Noch frei: %@";
@@ -74,13 +74,13 @@
 "analysis.by.country" = "Land";
 "analysis.by.sector" = "Branche";
 "analysis.by.provider" = "Anbieter";
-"analysis.xray" = "Kosten-Röntgen";
+"analysis.xray" = "Kosten-Beleg";
 "analysis.xray.funds" = "Fondskosten von %@ im Jahr werden still aus dem Fondsvermögen bezahlt und stehen auf keiner Abrechnung.";
 "analysis.clusters" = "Gewicht im Depot";
 "analysis.clusters.none" = "Kein Einzelwert über 20 % und kein Land über 60 %.";
 "analysis.clusters.note" = "Eine Feststellung aus Ihren Zahlen, keine Empfehlung.";
 "analysis.locked.title" = "Auswertung mit Plus";
-"analysis.locked.text" = "Plus zeigt Streuung nach Land, Branche und Anbieter, das Kosten-Röntgen und Klumpen.";
+"analysis.locked.text" = "Plus zeigt Streuung nach Land, Branche und Anbieter, den Kosten-Beleg und Klumpen.";
 "cluster.single" = "%@ macht %@ Ihres Depots aus (mehr als 20 %%).";
 "cluster.country" = "%@ hat %@ Anteil am Depot (mehr als 60 %%).";
 "country.world" = "Weltweit";
@@ -192,7 +192,7 @@
 "paywall.b.glossary" = "Wörterbuch";
 "paywall.b.positions" = "Positionen";
 "paywall.b.documents" = "Dokumente lesen";
-"paywall.b.costs" = "Kosten-Röntgen";
+"paywall.b.costs" = "Kosten-Beleg";
 "paywall.b.allowance" = "Freibetrag-Zählwerk";
 "paywall.b.calendar" = "Ausschüttungs-Kalender";
 "paywall.b.export" = "Export als CSV";

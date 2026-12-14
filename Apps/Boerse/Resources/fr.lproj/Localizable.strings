@@ -48,7 +48,7 @@
 "depot.locked.title" = "Abattement et frais avec Plus";
 "depot.locked.text" = "Plus montre l’abattement utilisé et ce que coûte votre portefeuille par an.";
 "plus.show" = "Voir Plus";
-"analysis.open" = "Répartition et radiographie des frais";
+"analysis.open" = "Répartition et relevé des frais";
 "allowance.title" = "Abattement %@";
 "allowance.of" = "euros utilisés sur %@";
 "allowance.left" = "Encore disponible : %@";
@@ -74,13 +74,13 @@
 "analysis.by.country" = "Pays";
 "analysis.by.sector" = "Secteur";
 "analysis.by.provider" = "Émetteur";
-"analysis.xray" = "Radiographie des frais";
+"analysis.xray" = "Relevé des frais";
 "analysis.xray.funds" = "Des frais de fonds de %@ par an sont prélevés discrètement sur l’actif du fonds et n’apparaissent sur aucun relevé.";
 "analysis.clusters" = "Poids dans le portefeuille";
 "analysis.clusters.none" = "Aucun titre au-dessus de 20 % et aucun pays au-dessus de 60 %.";
 "analysis.clusters.note" = "Un constat tiré de vos chiffres, pas une recommandation.";
 "analysis.locked.title" = "Analyse avec Plus";
-"analysis.locked.text" = "Plus montre la répartition par pays, secteur et émetteur, la radiographie des frais et les concentrations.";
+"analysis.locked.text" = "Plus montre la répartition par pays, secteur et émetteur, la relevé des frais et les concentrations.";
 "cluster.single" = "%@ représente %@ de votre portefeuille (plus de 20 %%).";
 "cluster.country" = "%@ pèse %@ du portefeuille (plus de 60 %%).";
 "country.world" = "Monde";
@@ -192,7 +192,7 @@
 "paywall.b.glossary" = "Lexique";
 "paywall.b.positions" = "Positions";
 "paywall.b.documents" = "Lecture de documents";
-"paywall.b.costs" = "Radiographie des frais";
+"paywall.b.costs" = "Relevé des frais";
 "paywall.b.allowance" = "Compteur d’abattement";
 "paywall.b.calendar" = "Calendrier des distributions";
 "paywall.b.export" = "Export CSV";

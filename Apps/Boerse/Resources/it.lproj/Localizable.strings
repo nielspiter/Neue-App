@@ -48,7 +48,7 @@
 "depot.locked.title" = "Franchigia e costi con Plus";
 "depot.locked.text" = "Plus mostra quanta franchigia è usata e quanto costa il portafoglio all’anno.";
 "plus.show" = "Scopri Plus";
-"analysis.open" = "Diversificazione e radiografia dei costi";
+"analysis.open" = "Diversificazione e prospetto dei costi";
 "allowance.title" = "Franchigia %@";
 "allowance.of" = "euro usati su %@";
 "allowance.left" = "Ancora libera: %@";
@@ -74,13 +74,13 @@
 "analysis.by.country" = "Paese";
 "analysis.by.sector" = "Settore";
 "analysis.by.provider" = "Emittente";
-"analysis.xray" = "Radiografia dei costi";
+"analysis.xray" = "Prospetto dei costi";
 "analysis.xray.funds" = "I costi dei fondi di %@ l’anno sono pagati in silenzio dal patrimonio del fondo e non compaiono in alcun estratto.";
 "analysis.clusters" = "Peso nel portafoglio";
 "analysis.clusters.none" = "Nessun titolo oltre il 20 % e nessun paese oltre il 60 %.";
 "analysis.clusters.note" = "Una constatazione dai tuoi numeri, non una raccomandazione.";
 "analysis.locked.title" = "Analisi con Plus";
-"analysis.locked.text" = "Plus mostra la diversificazione per paese, settore ed emittente, la radiografia dei costi e le concentrazioni.";
+"analysis.locked.text" = "Plus mostra la diversificazione per paese, settore ed emittente, la prospetto dei costi e le concentrazioni.";
 "cluster.single" = "%@ rappresenta il %@ del tuo portafoglio (oltre il 20 %%).";
 "cluster.country" = "%@ pesa il %@ del portafoglio (oltre il 60 %%).";
 "country.world" = "Mondo";
@@ -192,7 +192,7 @@
 "paywall.b.glossary" = "Glossario";
 "paywall.b.positions" = "Posizioni";
 "paywall.b.documents" = "Lettura documenti";
-"paywall.b.costs" = "Radiografia dei costi";
+"paywall.b.costs" = "Prospetto dei costi";
 "paywall.b.allowance" = "Contatore franchigia";
 "paywall.b.calendar" = "Calendario distribuzioni";
 "paywall.b.export" = "Esporta in CSV";
