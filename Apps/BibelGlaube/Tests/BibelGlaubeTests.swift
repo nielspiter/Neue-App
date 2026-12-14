@@ -138,3 +138,19 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertTrue(AppLang.codes.contains(AppLang.current))
     }
 }
+
+final class RefParserTests: XCTestCase {
+    func testTypedReferences() {
+        XCTAssertEqual(RefParser.parse("Joh 3,16")?.chapter, ChapterRef(book: "JHN", chapter: 3))
+        XCTAssertEqual(RefParser.parse("Joh 3,16")?.verse, 16)
+        XCTAssertEqual(RefParser.parse("John 3:16")?.chapter, ChapterRef(book: "JHN", chapter: 3))
+        XCTAssertEqual(RefParser.parse("1. Mose 1")?.chapter, ChapterRef(book: "GEN", chapter: 1))
+        XCTAssertEqual(RefParser.parse("1 Kor 13")?.chapter, ChapterRef(book: "1CO", chapter: 13))
+        XCTAssertEqual(RefParser.parse("Röm 8")?.chapter, ChapterRef(book: "ROM", chapter: 8))
+        XCTAssertEqual(RefParser.parse("Mt 5")?.chapter, ChapterRef(book: "MAT", chapter: 5))
+        XCTAssertEqual(RefParser.parse("psalm 23")?.chapter, ChapterRef(book: "PSA", chapter: 23))
+        XCTAssertEqual(RefParser.parse("1 Joh 4")?.chapter, ChapterRef(book: "1JN", chapter: 4))
+        XCTAssertNil(RefParser.parse("Joh 22"))
+        XCTAssertNil(RefParser.parse("xyz 1"))
+    }
+}

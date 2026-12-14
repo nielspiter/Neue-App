@@ -32,10 +32,10 @@ Claude-Prüfer übernimmt Astras Wahl auf allen 7 Bildschirmen (bei 2, 3, 4 mit 
 |---|---|---|---|
 | 1 Heute | Kalenderblatt | nächste Zeile „Psalm 24 lesen →“, Vers mit Ausgabe, Gebete nur als „Gebetsliste · n Anliegen“ | Ausgabe am Vers ✓; Rest offen |
 | 2 Lesen | Leiste im Text | Aktionen beschriftet, bei großer Schrift senkrechte Liste (aus „Vers-Karte“), Leseposition stabil | offen |
-| 3 Stelle wählen | Zwei Spalten | + Eingabefeld „Joh 3,16“ (aus „Stelle eintippen“), eine Spalte bei großer Schrift | offen |
+| 3 Stelle wählen | Zwei Spalten | + Eingabefeld „Joh 3,16“ (aus „Stelle eintippen“), eine Spalte bei großer Schrift | Eingabefeld + „Zuletzt gelesen“ ✓ (`RefParser`, Test); eine Spalte offen |
 | 4 Menüleiste | Lesebändchen (5 Plätze) | Claude-Prüfer hätte 4 Plätze bevorzugt („Entdecken“ in Pläne), akzeptiert 5 mit Vermerk „Abstand im Aufbau knapp“; SOLL Pflicht 1 nennt 5 → bleibt 5 | gebaut |
 | 5 Pläne | Heute fällig → „Heute lesen“ | Rückstand-Karte ruhig statt Gold, Längenfilter widerspruchsfrei | Umbenennung ✓; Rest offen |
 | 6 Tag geschafft | **Stiller Abschluss** (neu) | „Fertig“ als Hauptknopf, Notiz freiwillig, Vers in Literata, Serie klein, kein Stempel | ✓ gebaut (`DayDoneView`) |
-| 7 Ich | Suchen und nach Buch | Lesezeichen/Gebete als feste Zugänge, Farbpunkte weglassen, Datenschutzsatz „Ohne Konto. Deine Einträge werden lokal gespeichert.“ | offen |
+| 7 Ich | Suchen und nach Buch | Lesezeichen/Gebete als feste Zugänge, Farbpunkte weglassen, Datenschutzsatz „Ohne Konto. Deine Einträge werden lokal gespeichert.“ | Datenschutzsatz ✓; Rest offen |
 Grundstil: Laudes – Morgenlicht. Alle anderen Entwürfe bleiben in `frage-entwuerfe.json` erhalten.
 Nach SOLL.md 18:35 liefert Astra zusätzlich eigene Entwürfe (Auftrag `frage-design-bibel-entwurf-1`); sobald sie da sind, Runde 3 über ALLE Entwürfe.

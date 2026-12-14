@@ -126,7 +126,7 @@
  "me.settings": "Réglages",
  "me.about": "À propos des textes (domaine public)",
  "me.export": "Partager les notes en texte",
- "me.private": "Sans compte. Les notes, surlignages et plans restent sur cet iPhone.",
+ "me.private": "Sans compte. Tes entrées sont enregistrées uniquement sur cet appareil, pas chez nous.",
  "me.empty": "Rien ici pour l’instant. Touche un verset pendant ta lecture.",
  "me.search": "Chercher dans les versets et les notes",
  "settings.translation": "Traduction",
@@ -282,5 +282,7 @@
  "done.read": "Jour %1$d sur %2$d lu",
  "done.keep": "Quelque chose à retenir ? (facultatif)",
  "done.keepHint": "Une phrase pour toi – reste sur cet iPhone",
- "done.saveClose": "Enregistrer la note et fermer"
+ "done.saveClose": "Enregistrer la note et fermer",
+ "picker.goto": "Saisir un passage, p. ex. Jean 3:16",
+ "picker.notFound": "Passage introuvable. Exemple : Psaumes 23 ou Romains 8:28"
 }

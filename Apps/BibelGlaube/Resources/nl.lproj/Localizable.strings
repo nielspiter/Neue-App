@@ -125,7 +125,7 @@
 "me.settings" = "Instellingen";
 "me.about" = "Over de teksten (publiek domein)";
 "me.export" = "Notities als tekst delen";
-"me.private" = "Geen account. Notities, markeringen en plannen blijven op deze iPhone.";
+"me.private" = "Geen account. Je notities worden alleen op dit apparaat bewaard, niet bij ons.";
 "me.empty" = "Hier staat nog niets. Tik tijdens het lezen op een vers.";
 "me.search" = "Zoeken in verzen en notities";
 "settings.translation" = "Vertaling";
@@ -199,6 +199,8 @@
 "plans.len.month" = "1 maand";
 "plans.len.long" = "Langer";
 "done.stamp" = "Gelezen";
+"picker.goto" = "Typ een tekst, bijv. Johannes 3:16";
+"picker.notFound" = "Tekst niet gevonden. Voorbeeld: Psalmen 23 of Romeinen 8:28";
 "done.read" = "Dag %1$d van %2$d gelezen";
 "done.keep" = "Iets wat je wilt bewaren? (optioneel)";
 "done.keepHint" = "Een zin voor jezelf – blijft op deze iPhone";

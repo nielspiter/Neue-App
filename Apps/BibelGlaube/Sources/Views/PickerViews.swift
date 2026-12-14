@@ -9,6 +9,8 @@ struct BookPickerView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var newTestament: Bool
     @State private var book: String
+    @State private var typed = ""
+    @State private var typedFailed = false
 
     init(current: ChapterRef, onPick: @escaping (ChapterRef) -> Void) {
         self.current = current
@@ -37,8 +39,32 @@ struct BookPickerView: View {
             .padding(.horizontal, 18)
             .padding(.top, 12)
 
+            // Stelle eintippen (aus dem Entwurf „Stelle eintippen“, Bedingung der Design-Abstimmung).
+            HStack(spacing: 8) {
+                Image(systemName: "text.cursor").foregroundStyle(Palette.muted).accessibilityHidden(true)
+                TextField(T("picker.goto"), text: $typed)
+                    .font(AppFont.text(17))
+                    .textInputAutocapitalization(.words)
+                    .autocorrectionDisabled()
+                    .submitLabel(.go)
+                    .onSubmit(goToTyped)
+                    .onChange(of: typed) { _, _ in typedFailed = false }
+            }
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .overlay(Rectangle().stroke(typedFailed ? Palette.gold : Palette.line, lineWidth: 1))
+            .padding(.horizontal, 18)
+            .padding(.top, 8)
+            if typedFailed {
+                Text(T("picker.notFound")).font(.footnote).foregroundStyle(Palette.muted)
+                    .padding(.horizontal, 18).padding(.top, 4)
+            }
+
             let recent = RecentChapters.load()
             if !recent.isEmpty {
+                Text(T("picker.recent").uppercased())
+                    .font(.caption.weight(.bold)).tracking(1.2).foregroundStyle(Palette.muted)
+                    .padding(.horizontal, 18).padding(.top, 12)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(recent, id: \.self) { r in
@@ -163,6 +189,10 @@ struct BookPickerView: View {
         if !list.contains(where: { $0.code == book }) {
             book = list.contains(where: { $0.code == current.book }) ? current.book : (list.first?.code ?? book)
         }
+    }
+
+    private func goToTyped() {
+        if let hit = RefParser.parse(typed) { pick(hit.chapter) } else { typedFailed = true }
     }
 
     private func pick(_ ref: ChapterRef) {

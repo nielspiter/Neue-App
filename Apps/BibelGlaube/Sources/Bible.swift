@@ -278,3 +278,50 @@ final class BibleCache: @unchecked Sendable {
         return t
     }
 }
+
+/// Liest eine getippte Stelle wie „Joh 3,16“, „Johannes 3“, „John 3:16“, „1. Mose 1“ oder „1 Kor 13“ (Stellenwahl,
+/// Bedingung aus der Design-Abstimmung). Buchnamen: Anfang des deutschen, englischen oder gewählten Namens oder Kürzel.
+enum RefParser {
+    static func normalize(_ s: String) -> String {
+        s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .replacingOccurrences(of: ".", with: "")
+            .replacingOccurrences(of: " ", with: "")
+    }
+
+    /// Kapitel (und Vers, falls angegeben); `nil`, wenn kein Buch passt oder das Kapitel nicht existiert.
+    static func parse(_ input: String) -> (chapter: ChapterRef, verse: Int?)? {
+        let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        // Zahlen am Ende abtrennen: „<Buch> <Kapitel>[,:.]<Vers>“; eine führende Ziffer gehört zum Buch („1 Kor“).
+        let pattern = #"^(.*?[^\d\s.][^\d]*?)\s*(\d+)(?:\s*[,:.]\s*(\d+))?\s*$"#
+        guard let re = try? NSRegularExpression(pattern: pattern),
+              let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+              let bookRange = Range(m.range(at: 1), in: text),
+              let chRange = Range(m.range(at: 2), in: text),
+              let chapter = Int(text[chRange]) else {
+            // Nur ein Buchname: Kapitel 1.
+            return book(for: text).map { (ChapterRef(book: $0.code, chapter: 1), nil) }
+        }
+        guard let info = book(for: String(text[bookRange])), chapter >= 1, chapter <= info.chapters else { return nil }
+        var verse: Int?
+        if let vRange = Range(m.range(at: 3), in: text) { verse = Int(text[vRange]) }
+        return (ChapterRef(book: info.code, chapter: chapter), verse)
+    }
+
+    /// Übliche Abkürzungen, die kein Namensanfang sind (Loccumer Richtlinien / englische Gewohnheit).
+    static let abbreviations: [String: String] = [
+        "mt": "MAT", "mk": "MRK", "lk": "LUK", "apg": "ACT", "offb": "REV", "1mo": "GEN", "2mo": "EXO", "3mo": "LEV",
+        "4mo": "NUM", "5mo": "DEU", "koh": "ECC", "pred": "ECC", "hld": "SNG", "kla": "LAM", "jn": "JHN", "mt.": "MAT",
+        "mrk": "MRK", "lam": "LAM", "rev": "REV", "1kor": "1CO", "2kor": "2CO", "1joh": "1JN", "2joh": "2JN", "3joh": "3JN",
+    ]
+
+    static func book(for name: String) -> BookInfo? {
+        let key = normalize(name)
+        guard !key.isEmpty else { return nil }
+        // Genauer Treffer zuerst, dann Anfang des Namens (in Bibel-Reihenfolge).
+        let candidates: (BookInfo) -> [String] = { b in [b.german, b.english, b.name, b.code].map(normalize) }
+        if let exact = Bible.books.first(where: { candidates($0).contains(key) }) { return exact }
+        if let code = abbreviations[key] { return Bible.book(code) }
+        return Bible.books.first { b in candidates(b).contains { $0.hasPrefix(key) } }
+    }
+}

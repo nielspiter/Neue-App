@@ -125,7 +125,7 @@
 "me.settings" = "Settings";
 "me.about" = "About the texts (public domain)";
 "me.export" = "Share notes as text";
-"me.private" = "No account. Notes, highlights and plans are kept on this iPhone.";
+"me.private" = "No account. Your entries are stored only on this device, not with us.";
 "me.empty" = "Nothing here yet. Tap a verse while reading.";
 "me.search" = "Search verses and notes";
 "settings.translation" = "Translation";
@@ -199,6 +199,8 @@
 "plans.len.month" = "1 month";
 "plans.len.long" = "Longer";
 "done.stamp" = "Read";
+"picker.goto" = "Type a passage, e.g. John 3:16";
+"picker.notFound" = "Passage not found. Example: Psalm 23 or Rom 8:28";
 "done.read" = "Day %1$d of %2$d read";
 "done.keep" = "Anything you want to keep? (optional)";
 "done.keepHint" = "A sentence for yourself – stays on this iPhone";

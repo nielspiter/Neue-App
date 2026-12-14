@@ -126,7 +126,7 @@
  "me.settings": "Ustawienia",
  "me.about": "O tekstach (domena publiczna)",
  "me.export": "Udostępnij notatki jako tekst",
- "me.private": "Bez konta. Notatki, zaznaczenia i plany zostają na tym iPhonie.",
+ "me.private": "Bez konta. Twoje wpisy są zapisywane tylko na tym urządzeniu, nie u nas.",
  "me.empty": "Nic tu jeszcze nie ma. Podczas czytania dotknij wersetu.",
  "me.search": "Szukaj w wersetach i notatkach",
  "settings.translation": "Przekład",
@@ -282,5 +282,7 @@
  "done.read": "Dzień %1$d z %2$d przeczytany",
  "done.keep": "Coś, co chcesz zachować? (opcjonalnie)",
  "done.keepHint": "Jedno zdanie dla siebie – zostaje na tym iPhonie",
- "done.saveClose": "Zapisz notatkę i zamknij"
+ "done.saveClose": "Zapisz notatkę i zamknij",
+ "picker.goto": "Wpisz fragment, np. Jana 3,16",
+ "picker.notFound": "Nie znaleziono fragmentu. Przykład: Psalm 23 lub Rzymian 8,28"
 }

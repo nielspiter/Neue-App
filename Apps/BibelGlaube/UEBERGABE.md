@@ -102,7 +102,14 @@ Runde 2 (Stellungnahme + Astra-Erwiderung, höchstens 3); Ergebnis bauen; CI-Erg
   Markenidee mit Astra (≥8 Namen, ≥3 Symbole, internationaler Name, Abschnitt „Marke und Gestaltung“ in SOLL.md, Ablage Apps/BibelGlaube/marke/), Astra-Rahmen 80 $.
 - Wecker: „Wecker › Bibel & Glaube (stündlich)“ trig_01F3sG9uUiLXkb4ez3TL6KBQ weckt weiter Teil 2. Nachfolger Teil 3 (session_017o49zBkevqAAKyPokwWPyR) wurde wegen einer Sitzungsgrenze nicht gestartet und archiviert; Teil 2 arbeitet weiter (Verlauf wird automatisch zusammengefasst).
 
-## Nächste Schritte (ältere Liste)
+## Stand 14.12.2026 ~21:55 UTC
+- CI-Lauf 49340321451: Bau-Schritt nach 90 Min ohne Mac-Runner abgebrochen (zweimal so) → Mac-Warteschlange voll, kein Codefehler. Später neu
+  dispatchen (Zweig claude/bibel-lauf aus aktuellem Stand neu aufsetzen, nur aktive_apps.txt = BibelGlaube).
+- Neu gebaut: Stellenwahl mit Eingabefeld (`RefParser` in Bible.swift, Abkürzungen Mt/Mk/Lk/Apg/Offb/1Mo…, Test `RefParserTests`), „Zuletzt
+  gelesen“ als sichtbare Überschrift; Profil-Satz „Ohne Konto. Deine Einträge werden nur auf diesem Gerät gespeichert, nicht bei uns.“
+- Astra-Zeile `frage-design-bibel-entwurf-1` steht noch offen (91 offene Zeilen in anfrage.txt, Läufe nacheinander).
+- Neue Aufträge 19:50/23:40 (Videos bis 75, Bildschirm-Katalog, Name/Logo mit Astra) noch nicht begonnen.
+
 1. Wahl des Inhabers zur Entwurfsseite abwarten und einarbeiten (bis dahin gilt Platz 1).
 2. Ersten Bau nur mit Ja der Steuerung: die App steht nicht in `scripts/aktive_apps.txt` (darf von hier nicht geändert
    werden) → Steuerung muss entscheiden, wie gebaut wird. Bekannte Bau-Risiken zum Prüfen: Tupel in `BibleText`,

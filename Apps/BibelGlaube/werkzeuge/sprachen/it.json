@@ -126,7 +126,7 @@
  "me.settings": "Impostazioni",
  "me.about": "Informazioni sui testi (pubblico dominio)",
  "me.export": "Condividi le note come testo",
- "me.private": "Senza account. Note, evidenziazioni e piani restano su questo iPhone.",
+ "me.private": "Senza account. Le tue voci sono salvate solo su questo dispositivo, non da noi.",
  "me.empty": "Ancora niente qui. Tocca un versetto mentre leggi.",
  "me.search": "Cerca nei versetti e nelle note",
  "settings.translation": "Traduzione",
@@ -282,5 +282,7 @@
  "done.read": "Giorno %1$d di %2$d letto",
  "done.keep": "Qualcosa da custodire? (facoltativo)",
  "done.keepHint": "Una frase per te – resta su questo iPhone",
- "done.saveClose": "Salva nota e chiudi"
+ "done.saveClose": "Salva nota e chiudi",
+ "picker.goto": "Scrivi un passo, es. Giovanni 3,16",
+ "picker.notFound": "Passo non trovato. Esempio: Salmi 23 o Romani 8,28"
 }

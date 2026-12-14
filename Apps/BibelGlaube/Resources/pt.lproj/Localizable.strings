@@ -125,7 +125,7 @@
 "me.settings" = "Definições";
 "me.about" = "Sobre os textos (domínio público)";
 "me.export" = "Partilhar notas como texto";
-"me.private" = "Sem conta. Notas, destaques e planos ficam neste iPhone.";
+"me.private" = "Sem conta. As tuas entradas ficam guardadas só neste dispositivo, não connosco.";
 "me.empty" = "Ainda não há nada aqui. Toca num versículo enquanto lês.";
 "me.search" = "Pesquisar em versículos e notas";
 "settings.translation" = "Tradução";
@@ -199,6 +199,8 @@
 "plans.len.month" = "1 mês";
 "plans.len.long" = "Mais longo";
 "done.stamp" = "Lido";
+"picker.goto" = "Escreve uma passagem, p. ex. João 3:16";
+"picker.notFound" = "Passagem não encontrada. Exemplo: Salmos 23 ou Romanos 8:28";
 "done.read" = "Dia %1$d de %2$d lido";
 "done.keep" = "Algo que queiras guardar? (opcional)";
 "done.keepHint" = "Uma frase para ti – fica neste iPhone";

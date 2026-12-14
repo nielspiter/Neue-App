@@ -636,8 +636,8 @@
  },
  {
   "key": "me.private",
-  "de": "Ohne Konto. Notizen, Markierungen und Pläne bleiben auf diesem iPhone.",
-  "en": "No account. Notes, highlights and plans are kept on this iPhone."
+  "de": "Ohne Konto. Deine Einträge werden nur auf diesem Gerät gespeichert, nicht bei uns.",
+  "en": "No account. Your entries are stored only on this device, not with us."
  },
  {
   "key": "me.empty",
@@ -1003,6 +1003,16 @@
   "key": "done.stamp",
   "de": "Gelesen",
   "en": "Read"
+ },
+ {
+  "key": "picker.goto",
+  "de": "Stelle eingeben, z. B. Joh 3,16",
+  "en": "Type a passage, e.g. John 3:16"
+ },
+ {
+  "key": "picker.notFound",
+  "de": "Diese Stelle gibt es nicht. Beispiel: Psalm 23 oder Röm 8,28",
+  "en": "Passage not found. Example: Psalm 23 or Rom 8:28"
  },
  {
   "key": "done.read",
