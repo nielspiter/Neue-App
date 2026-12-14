@@ -33,3 +33,7 @@ Wenn beide denselben Platz 1 nennen → übernehmen (project.yml-Name, InfoPlist
 **Etavo** + **Etappen-E** (Claude-Blind 17/20, Astra Runde 1 Platz 1). Feinschliff: `logo-platz1-etappen-e(-dunkel|-getoent).svg`
 (2 längere/breitere Lücken, Senkrechte 240 statt 200). App-Icon: `node marke/render_appicon.js` (danach RGB ohne Alpha). Probe 29/60/120 px:
 `bilder/probe-29-60-120.png` – auf 29 px klar lesbar. Astra Runde 2 nur noch Bestätigung.
+
+## Websuche Marke „Etavo“ (15.12.2026, nur Websuche – Register gesperrt)
+Kein Treffer für „Etavo“ selbst. Ähnlich: „Letavo“ (UK-Anmeldung Kl. 9, Trade Mark Journal 24.04.2026, ipo.gov.uk), „Elavo“ (US 99684809, Kl. 44,
+Medizin – anderer Bereich), „ETVOS“ (Kosmetik). Risiko „Letavo“ Kl. 9 vor Veröffentlichung von Fachleuten prüfen lassen (Hürde Name).
