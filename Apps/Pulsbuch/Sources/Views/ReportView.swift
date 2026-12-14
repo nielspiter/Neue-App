@@ -77,7 +77,7 @@ struct ReportView: View {
                         if let target, let first = values.first?.date, let last = values.last?.date {
                             RectangleMark(xStart: .value("von", first), xEnd: .value("bis", last),
                                           yStart: .value("min", 50), yEnd: .value("max", target.systolicBelow))
-                                .foregroundStyle(Color(hex: 0xDDEFE9).opacity(0.6))
+                                .foregroundStyle(Color(hex: 0xF1E8F4).opacity(0.6))
                         }
                         ForEach(Array(values.enumerated()), id: \.offset) { _, r in
                             LineMark(x: .value(T("report.col.date"), r.date), y: .value("mmHg", r.systolic), series: .value("s", "sys"))
@@ -96,7 +96,7 @@ struct ReportView: View {
                     HStack(spacing: PremiumMetrics.row) {
                         Label(T("entry.sys"), systemImage: "circle.fill").foregroundStyle(AppRecipe.theme.accent)
                         Label(T("entry.dia"), systemImage: "circle.fill").foregroundStyle(AppRecipe.apricot)
-                        if target != nil { Label(T("report.legend.target"), systemImage: "square.fill").foregroundStyle(Color(hex: 0x9FCDBF)) }
+                        if target != nil { Label(T("report.legend.target"), systemImage: "square.fill").foregroundStyle(Color(hex: 0xD9C2E3)) }
                     }
                     .textRole(.note)
                 }

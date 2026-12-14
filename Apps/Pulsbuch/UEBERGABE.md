@@ -40,6 +40,12 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   gespeichert unter `pb.language`), Wurzel mit `.id(language)` und `.environment(\.locale)`, Zeile „Sprache“ in `MeView`,
   Datum/Uhrzeit über `Date.shown(date:time:)` in der gewählten Sprache. **Texte in 8 Sprachen**, von einem zweiten Modell
   gegengelesen (5 Korrekturen: es 1, pt 1, nl 2, pl 1). check_strings: OK. Annahmen in `koordination/entscheidungen/blutdruck.md`.
+- 14.12. ~15:30 Wien (Konto 1): Prüflauf 49290794979 **grün** (Stand vor der Sprachauswahl). Zweiter Lauf 49306666074 (von Hand
+  gestartet, Stand 0cdbd1aa mit Sprachauswahl und 8 Sprachen) wartet auf einen Mac. **Neue Entwurfsseite** nach SOLL-Nachträgen
+  14:50/15:00: `entwuerfe/auswahl.html`, veröffentlicht https://claude.ai/artifact/RbjmzETh5vV4jhbRGyWHDr (5 Grunddesigns zum
+  Umfärben, je Bildschirm 5 Varianten inkl. „Wie beim Marktführer (SmartBP)“ und „Empfehlung“). Empfehlungen umgesetzt:
+  Grunddesign **Pflaume & Honig** (Akzent #5B2A6E / dunkel #C9A3D9, Honig #F2A93B, Knopftext dunkel), Symbol neu
+  (`icon_motif.py`, Verlauf #6E3585→#3E1A4D). Bildschirm-Varianten: Empfehlung = bisherige A1 je Bildschirm (kein Umbau nötig).
 
 ## Nächster Schritt
 1. Prüflauf 49290794979 auswerten (baut noch den Stand vor der Sprachauswahl), Fehler beheben, dann ein Lauf mit Sprachauswahl

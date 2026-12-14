@@ -6,7 +6,7 @@ struct ApricotButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .textRole(.bodyStrong)
-            .foregroundStyle(.white)
+            .foregroundStyle(Color(hex: 0x2A1A00))
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(
                 LinearGradient(colors: [AppRecipe.apricot, AppRecipe.apricotDeep], startPoint: .top, endPoint: .bottom),
@@ -28,8 +28,8 @@ struct TargetPill: View {
             .fontWeight(.semibold)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .foregroundStyle(inTarget ? Color(hex: 0x1F5C50) : Color(hex: 0x7A5200))
-            .background(inTarget ? Color(hex: 0xDDEFE9) : Color(hex: 0xFFF1D6),
+            .foregroundStyle(inTarget ? Color(hex: 0x4A2259) : Color(hex: 0x7A5200))
+            .background(inTarget ? Color(hex: 0xF1E8F4) : Color(hex: 0xFFF1D6),
                         in: RoundedRectangle(cornerRadius: PremiumMetrics.tagRadius, style: .continuous))
             .accessibilityLabel(inTarget ? T("target.in") : T("target.above"))
     }

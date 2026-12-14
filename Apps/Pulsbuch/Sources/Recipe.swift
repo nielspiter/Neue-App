@@ -6,17 +6,17 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "pulsbuch"
 
-    /// Petrol-Grün und Aprikose (Entwurfsseite, Platz 1 „Gesamtbild-A1“), bewusst weit weg vom Blau/Rot des Leitbilds.
+    /// Grunddesign „Pflaume & Honig“ (Empfehlung der Entwurfsseite 14.12.), bewusst weit weg vom Blau/Rot des Leitbilds.
     /// Aufbau-Variante (SOLL.md Nr. 10): dock · segments · rows · links · planThenMain · calm · calm · rounded · stepper ·
     /// filled · block, gradient · grouped · rounded, semibold.
     static let theme: Theme = {
         var theme = Theme(
             accent: Color(uiColor: UIColor { traits in
                 traits.userInterfaceStyle == .dark
-                    ? UIColor(red: 0x6F / 255, green: 0xB8 / 255, blue: 0xAE / 255, alpha: 1)
-                    : UIColor(red: 0x2F / 255, green: 0x6F / 255, blue: 0x68 / 255, alpha: 1)
+                    ? UIColor(red: 0xC9 / 255, green: 0xA3 / 255, blue: 0xD9 / 255, alpha: 1)
+                    : UIColor(red: 0x5B / 255, green: 0x2A / 255, blue: 0x6E / 255, alpha: 1)
             }),
-            accentSecondary: Color(hex: 0x245852),
+            accentSecondary: Color(hex: 0x47205A),
             onAccent: .white,
             fontDesign: .rounded,
             cornerRadius: 14,
@@ -43,8 +43,8 @@ enum AppRecipe {
     }()
 
     /// Aprikose für den Haupt-Knopf „Wert eintragen“ (Entwurf Start-A1, Eintragen-A1).
-    static let apricot = Color(hex: 0xE58B4E)
-    static let apricotDeep = Color(hex: 0xD97A3A)
+    static let apricot = Color(hex: 0xF2A93B)  // Honig (Grunddesign „Pflaume & Honig“, Empfehlung 14.12.)
+    static let apricotDeep = Color(hex: 0xE0942A)
 
     static let config = AppConfig(
         id: appID,
