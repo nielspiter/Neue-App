@@ -49,6 +49,10 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Frage `koordination/projektseite/fragen/jagdkarte-entwuerfe.json`, Stilregister eingetragen. **Empfehlung „Drückjagd-Signal“** in der App
   (Farben `signal`/`ink`, Ecken 4, Symbol orange). Abschuss bearbeiten, Sicherung einlesen (Test), Datum in gewählter Sprache.
 
+- 14.12. ~16:45 Wien (Konto 1, letzte Runde vor Übergabe): Einrichtung auf der Karte verschieben (Sitz-Karte → Pfeil-Knopf → Tipp
+  auf neue Stelle), Store-Texte `STORE.md` in 8 Sprachen (gegengelesen). **Prüflauf 49315861589 läuft** (Stand ccbc9b29: Sprachauswahl,
+  Abschuss bearbeiten, Sicherung einlesen + Test, Verschieben, Farbwelt Drückjagd-Signal) – Ergebnis bitte prüfen:
+  https://github.com/nielspiter/Neue-App/actions/runs/49315861589 . Konto 1 endet bis Mi 16.12. 9:00 still (Lastverteilung 18:05).
 - 14.12. ~16:15 Wien (Konto 2, Wecker): **Konto 2 übernimmt Jagd-Karte bis Mi 16.12. 9:00 Wien** (Startauftrag
   `koordination/start-konto2/jagdkarte.md` auf cznay1). Meldung ÜBERNOMMEN gepusht; Projektdatei `koordination/projektseite/projekte/jagdkarte.json`:
   Aufgabe 32 erledigt, neue Aufgaben 37–40 (Design-Vorgaben 16:30–18:15). Vorgänger-Chat (session_017o49zAaicZh8vWFHXsVNs2) war über 150.000
