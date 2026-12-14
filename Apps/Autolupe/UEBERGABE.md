@@ -16,15 +16,15 @@ Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, L
   3 Tests), Beispiel-Bestand 8 Sprachen (`demo.N.t/r/q`), `ZAHLEN.md` (feste Zahlen mit Quelle/Stand). Noch NICHT im Lauf-Zweig (Lauf 2 läuft auf älterem Stand).
 
 ## Sofort als Nächstes
-1. Prüflauf 49390760386 auswerten (stand 22:05 noch in der Warteschlange – Mac-Rechner belegt) (`gh api repos/nielspiter/Neue-App/actions/runs/<id>/jobs`, Log des Jobs „App bauen (Autolupe)“, `grep error:`), Fehler beheben.
-   Danach leitbild in lauf mergen und Lauf 3 dispatchen (enthält Kamera-Scan; VisionKit-Code ungeprüft kompiliert → auf `error:` achten).
+1. Prüflauf 3 = 49392083950 (Lauf-Zweig 5cdc8ecb, enthält Kamera-Scan; Lauf 2 wurde dadurch abgelöst) auswerten (`gh api repos/nielspiter/Neue-App/actions/runs/<id>/jobs`, Log des Jobs „App bauen (Autolupe)“, `grep error:`), Fehler beheben.
+   VisionKit-Code (VinScannerView) ist ohne Mac geschrieben → zuerst auf `error:` darin achten. Heute 3. Lauf – weitere erst morgen.
    Grün → TestFlight-Workflow (`testflight.yml`, Ordner Autolupe; vorher Handbuch-Schritt TestFlight lesen; App-Store-Connect-Eintrag fehlt evtl. → Hürde „alle Apps“).
 2. Astra (Guthaben wieder da, SOLL 20:20): Zeilen `frage-design-autolupe-entwurf-1` und `frage-name-autolupe-1` stehen in docs/qualitaet/gegenlesen/anfrage.txt (cznay1).
    Ergebnisse `docs/qualitaet/gegenlesen/frage-*-autolupe-*.md` abholen; Astra-HTML nach `entwuerfe/astra/` rendern (Muster `entwuerfe/render.js`), alle Entwürfe blind
    gemeinsam bewerten (bis 3 Runden), Platz 1 bauen. Name: Claude-Vorschläge `marke/namen-claude.md` (Platz 1 Revisio) gegen Astras; Einigung → Name, Markenidee, Logo
    (`marke/`), dann Ordner/Anzeigename umstellen (Name steht fest im Code; Werkzeug zum Tauschen fehlt). Lauf nur dispatchen, wenn kein Konzept-Gegenlesen-Lauf läuft.
-3. Videos (SOLL 23:40, Variante C 45+15+15): Video-Chat wertet aus (`docs/leitbild/videos/Autolupe/`, 31 Stück, ZUSAMMENFASSUNG.md). Im Video-Auftrag Nr. 2/3 nennen
-   (Vorschlag Nr. 2 CARFAX, Nr. 3 autoDNA). Bei 45/75 Videos + BILDSCHIRME.md: Funktionsliste, Bedienwege, Stile, Platz 1, Name, Logo nachprüfen (Notiz entwuerfe/abstimmung.md).
+3. Videos (SOLL 23:40, Variante C 45+15+15): 44 da; Auftrag 22:15 in docs/leitbild/videos/auftraege.md (Nr. 2 CARFAX, Nr. 3 „Gebrauchtwagen selbst besichtigen“).
+   Neue video-47… abholen und in SOLL/Rundgang-Stationen einarbeiten. Bei 45/75 Videos + BILDSCHIRME.md: Funktionsliste, Bedienwege, Stile, Platz 1, Name, Logo nachprüfen (Notiz entwuerfe/abstimmung.md).
    Aus Videos schon sichtbar: Barcode-Scan der Fahrgestellnummer (bei uns fehlt Kamera-Scan → einbauen), Ampel-Statuskarten, Bericht-Reiterleiste.
 4. Offen im Code: Kamera-Scan auch im Auto-Formular (CarFormView) anbieten; ZAHLEN.md „zu prüfen“-Zeilen mit Quelle belegen; Ampel-Statuskarten/Bericht-Reiter
    aus den Videos prüfen; Datenschutzseite: Verantwortlicher/Kontakt fehlen (Hürde Inhaber). VARIANTEN.md-Zeile ist bei der Steuerung gemeldet.
