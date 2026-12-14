@@ -42,6 +42,9 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
   neue Texte in 8 Sprachen. Prüflauf: Wegwerf-Zweig `claude/paket-lauf` (Commit 9c1a3594, `scripts/aktive_apps.txt` dort nur Paketlotse).
 - Sendung (Detail) umgebaut (Etikett-Kasten, `RouteStations`, Fahrplan-Zeilen), Commit nach dem Prüflauf 9c1a3594 – noch nicht gebaut:
   beim nächsten Prüflauf mit prüfen (Baum von claude/paket-leitbild auf claude/paket-lauf legen, dort `scripts/aktive_apps.txt` = Paketlotse lassen).
+- Astra-Entwürfe (SOLL.md 18:35): Zeile `frage-design-paket-entwurf-1` (cznay1) gestellt; Bericht `docs/qualitaet/gegenlesen/frage-design-paket-entwurf-1.md`
+  → HTML-Blöcke nach `entwuerfe/astra/` legen, mit Stil-Variablen rendern, dann alle Entwürfe gleichberechtigt bewerten (Claude + Unter-Agent + Astra, bis 3 Runden).
+  Schlange staut (14 Zeilen, je Lauf 8) – an Steuerung gemeldet.
 - Offen danach: Hinzufügen (Stempel „Erkannt“), Ich-Bildschirm, Einstieg; Bildschirmfotos neu.
 
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
