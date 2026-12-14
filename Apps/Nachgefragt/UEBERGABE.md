@@ -2,11 +2,13 @@
 
 Zweig: `claude/kichat-leitbild` (von hebc7k). Regeln: koordination/start/kichat.md, auftraege.md, SOLL.md Nachträge 14.12.
 
-## Stand 14.12.2026 ~20:15 Wien
-Erledigt: Leitbild (ChatGPT, Zahlen/Quellen), SOLL.md (Nische Ältere + Betrugs-Check + Zettel-Antworten), APP.md.
-Nächste Schritte: (1) Entwürfe v1: 5 Grundstile + je Bildschirm 5 Varianten (Fragen/Start, Antwort-Zettel, Betrugs-Check, Meine Zettel, Profil) als HTML
-in entwuerfe/, Bilder rendern, Stilregister eintragen; (2) Astra-Entwurfsauftrag + Abstimmung (anfrage.txt); (3) Proxy-Rezept askhelper.ts;
-(4) App-Gerüst (XcodeGen, Recipe, L10n 8 Sprachen); (5) Prüflauf + TestFlight.
+## Stand 14.12.2026 ~21:30 Wien
+Erledigt: Leitbild, Soll, Proxy-Rezept askhelper (+5 Tests), Entwürfe v1 (5 Stile, je Bildschirm 5 Varianten, Platz 1 überall V2 „Rätselheft“,
+zwei Bewerter einig, Gegenproben bestanden: entwuerfe/v1/bewertung.md), App-Gerüst (Sources, 8 Sprachen, 19 Tests, check_strings grün), erster Prüflauf angestoßen.
+Offen: (1) CI-Ergebnis prüfen und Fehler beheben; (2) Astra-Runde (anfrage.txt Zeile frage-design-nachgefragt-entwurf-1) + Abstimmung bis 3 Runden;
+(3) Platz-1-Aussehen (Rätselheft: Inclusive Sans/Arvo, #1F44D6/#FFD23F, 0 px Ecken, 3-px-Linien) in Sources/Style.swift und Views übertragen;
+(4) Kern-Wünsche in APP.md (Tages-Gratiszähler, öffentliche Zustimmungs-Seite, Menü mit Wörtern bei großer Schrift); (5) TestFlight.
+Hinweis: scripts/aktive_apps.txt enthält Nachgefragt (angehängt, andere Einträge bleiben, damit beim Einmischen nichts abgeschaltet wird).
 
 ## Meilensteine (Schätzung)
 | Meilenstein | Datum |
