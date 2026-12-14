@@ -24,7 +24,7 @@ Variante C noch nicht voll (Ziel 75: +27 NordVPN, +15 Proton VPN, +15 WireGuard/
 | Vertraute WLANs (B7 SSID-Regeln, B11) | vorhanden (Auto-Schutz + Liste) | bestätigt mit 53 Videos; unser Plus: aktuelles WLAN mit 1 Tipp übernehmen (wie NordVPN „+“) |
 | Erklärseite vor der iOS-Abfrage (Weg 3 Schritt 5) | Einrichten-Schritt 5 erklärt die Abfrage | bestätigt |
 | „Nicht zulassen“ im iOS-Dialog (Katalog-Lücke 4) | Fehlertext `error.config.denied` + erneute Abfrage beim nächsten Verbinden | bestätigt (wir zeigen den Fall, die Marktführer nicht) |
-| Pause mit Zeitwahl 5 min–24 h (B10) | Trennen von Hand pausiert den Auto-Schutz bis „Nach Hause tunneln“ | **vorgemerkt**: Zeitwahl braucht eine Mitteilung „Pause vorbei“ (iOS weckt die App nicht von selbst) → mit Phase 2 |
+| Pause mit Zeitwahl 5 min–24 h (B10) | Trennen von Hand pausiert den Auto-Schutz bis „Nach Hause tunneln“ | **eingebaut**: nach „Trennen“ Wahl 15 Min. · 1 Std. · 24 Std.; Mitteilung „Pause vorbei“, beim Öffnen schaltet die App den Auto-Schutz wieder ein (iOS weckt Apps nicht von selbst – ehrlich im Text); Pause übersteht Neustart; 3 Tests |
 | Startseite: Zustand oben farbig + großer Knopf (B9, B13, B17) | Strecke + Wippschalter (eigener Aufbau, 17:30) | bestätigt; Aufbau bleibt bewusst anders (Mindestabstand) |
 | Menüleiste 4 Reiter (Widerspruch 1/2: neuere Fassungen mit Reitern) | 4 Reiter (Unterwegs, Zuhause, Tagebuch, Ich) | bestätigt |
 | Länderkarte, Server, Split-Tunneling je App, Werbeblocker | – | nicht übernommen: keine Server (eigene Nische); Split-Tunneling je App kann iOS-eigenes VPN nicht; Werbe-Sperre über die FRITZ!Box/Pi-hole bleibt Phase 2 |

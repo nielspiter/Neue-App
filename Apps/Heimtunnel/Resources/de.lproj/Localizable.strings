@@ -143,6 +143,10 @@
 "origin.ios" = "von iOS";
 "origin.measured" = "gemessen";
 "origin.uncheckable" = "nicht prüfbar";
+"pause.choose" = "Auto-Schutz wieder einschalten in:";
+"pause.notif.body" = "Tippe hier, damit der Auto-Schutz in fremden WLANs wieder greift.";
+"pause.notif.title" = "Pause vorbei";
+"pause.until" = "Pausiert bis %@. Danach schaltet die App den Auto-Schutz wieder ein, sobald du sie öffnest oder die Mitteilung antippst.";
 "pay.buy.price" = "Für %@ kaufen";
 "pay.col.free" = "Bleibt gratis";
 "pay.col.plus" = "Plus gibt dazu";

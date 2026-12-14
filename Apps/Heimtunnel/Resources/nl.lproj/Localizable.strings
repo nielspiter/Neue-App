@@ -143,6 +143,10 @@
 "origin.ios" = "van iOS";
 "origin.measured" = "gemeten";
 "origin.uncheckable" = "niet te controleren";
+"pause.choose" = "Auto-beveiliging weer aanzetten over:";
+"pause.notif.body" = "Tik hier zodat auto-beveiliging weer werkt op onbekende wifi.";
+"pause.notif.title" = "Pauze voorbij";
+"pause.until" = "Gepauzeerd tot %@. Daarna zet de app auto-beveiliging weer aan zodra je haar opent of op de melding tikt.";
 "pay.buy.price" = "Kopen voor %@";
 "pay.col.free" = "Blijft gratis";
 "pay.col.plus" = "Plus voegt toe";

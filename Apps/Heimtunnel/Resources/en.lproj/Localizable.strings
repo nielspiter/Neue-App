@@ -143,6 +143,10 @@
 "origin.ios" = "from iOS";
 "origin.measured" = "measured";
 "origin.uncheckable" = "can’t check";
+"pause.choose" = "Turn auto-protect back on in:";
+"pause.notif.body" = "Tap here so auto-protect works again on unfamiliar Wi-Fi.";
+"pause.notif.title" = "Pause is over";
+"pause.until" = "Paused until %@. Then the app turns auto-protect back on as soon as you open it or tap the notification.";
 "pay.buy.price" = "Buy for %@";
 "pay.col.free" = "Stays free";
 "pay.col.plus" = "Plus adds";

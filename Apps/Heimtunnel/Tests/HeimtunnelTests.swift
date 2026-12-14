@@ -446,3 +446,26 @@ final class WireGuardKonfigTests: XCTestCase {
         XCTAssertFalse(WireGuardKonfig.istCIDR("1:2:3:4:5:6:7:8:9/64"))
     }
 }
+
+/// Pause mit Zeitwahl (Katalog B10).
+final class AutoPauseTests: XCTestCase {
+    func testWahlUndEnde() {
+        XCTAssertEqual(AutoPause.wahl, [900, 3_600, 86_400])
+        let jetzt = Date(timeIntervalSince1970: 1_000)
+        XCTAssertEqual(AutoPause.ende(ab: jetzt, dauer: 900), Date(timeIntervalSince1970: 1_900))
+        XCTAssertEqual(AutoPause.ende(ab: jetzt, dauer: 5), Date(timeIntervalSince1970: 1_060))
+    }
+
+    func testVorbei() {
+        let bis = Date(timeIntervalSince1970: 2_000)
+        XCTAssertFalse(AutoPause.istVorbei(bis: nil, jetzt: .distantFuture))
+        XCTAssertFalse(AutoPause.istVorbei(bis: bis, jetzt: Date(timeIntervalSince1970: 1_999)))
+        XCTAssertTrue(AutoPause.istVorbei(bis: bis, jetzt: bis))
+    }
+
+    func testPausiertNachNeustart() {
+        XCTAssertTrue(AutoPause.istPausiert(regelnVorhanden: true, eingeschaltet: false))
+        XCTAssertFalse(AutoPause.istPausiert(regelnVorhanden: true, eingeschaltet: true))
+        XCTAssertFalse(AutoPause.istPausiert(regelnVorhanden: false, eingeschaltet: false))
+    }
+}

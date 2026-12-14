@@ -9,3 +9,4 @@
 | 14.12.2026 ~22:45 | Konto 2 | Wecker-Runden | CI grün (49339433403); TestFlight scheitert: kein App-Eintrag in App Store Connect (Hürde Inhaber); Übergabe an Teil 2 |
 | 14.12.2026 ~22:00 | Konto 2 (VPN Teil 2) | Übergabe Teil 1 abarbeiten | Video-Auftrag Variante C (+27 NordVPN, +15 Proton, +15 WireGuard/Router); Nachbesserung gegen Katalog (53 Videos): Notbremse eingebaut, WireGuard-Datei lesen (Phase 2 Schritt 1), 8 neue Tests; Prüflauf |
 | 14.12.2026 ~22:20 | Konto 2 (VPN Teil 2) | Store-Texte 8 Sprachen | STORE.md (Name, Untertitel, Werbetext, Stichwörter, Beschreibung je Sprache, Längen nachgezählt, Quelle texte/store_texte.py); Astra-Gegenlesen Store + App-Texte angemeldet |
+| 14.12.2026 ~22:20 Wien | Konto 2 (VPN Teil 2) | Nachbesserung B10 | Pause mit Zeitwahl (15 Min./1 Std./24 Std.) + Mitteilung, Pause übersteht Neustart; 3 Tests; Prüflauf |

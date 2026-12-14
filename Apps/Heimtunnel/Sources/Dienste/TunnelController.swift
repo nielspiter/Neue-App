@@ -1,5 +1,6 @@
 import Foundation
 import NetworkExtension
+import UserNotifications
 
 /// Zustand des Tunnels in einfacher Form für die Oberfläche.
 enum TunnelZustand: Equatable {
@@ -29,6 +30,8 @@ final class TunnelController: ObservableObject {
     @Published private(set) var eingerichteteID: UUID?
     /// Auto-Schutz nach Trennen von Hand pausiert (bis zum nächsten „Nach Hause tunneln“).
     @Published private(set) var autoPausiert = false
+    /// Ende einer Pause mit Zeitwahl (nil = bis zum nächsten „Nach Hause tunneln“).
+    @Published private(set) var pauseBis: Date? = UserDefaults.standard.object(forKey: AutoPause.speicherSchluessel) as? Date
 
     /// Wird beim Ende einer Verbindung aufgerufen (Beginn, Dauer) – für das Tagebuch.
     var beiVerbindungsende: ((Date, TimeInterval) -> Void)?
@@ -68,6 +71,10 @@ final class TunnelController: ObservableObject {
             try await ladenRoh()
             geladen = true
             eingerichteteID = KonfigName.id(aus: manager.localizedDescription)
+            // Nach einem Neustart der App: Regeln da, aber aus → der Auto-Schutz ist pausiert.
+            autoPausiert = AutoPause.istPausiert(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty,
+                                                 eingeschaltet: manager.isOnDemandEnabled)
+            if !autoPausiert { pauseSetzen(nil) }
             statusUebernehmen()
         } catch {
             fehlerKey = Fehlertexte.schluessel(fuer: error)
@@ -163,6 +170,7 @@ final class TunnelController: ObservableObject {
                 try await ladenRoh()
             }
             autoPausiert = false
+            pauseSetzen(nil)
             try manager.connection.startVPNTunnel()
         } catch {
             fehlerKey = Fehlertexte.schluessel(fuer: error)
@@ -179,6 +187,50 @@ final class TunnelController: ObservableObject {
             do { try await speichernRoh() } catch { fehlerKey = Fehlertexte.schluessel(fuer: error) }
         }
         manager.connection.stopVPNTunnel()
+    }
+
+    // MARK: Pause mit Zeitwahl
+
+    /// Nach „Trennen“: Auto-Schutz nach `dauer` wieder einschalten. Fragt beim ersten Mal nach Mitteilungen.
+    func pauseMitZeit(_ dauer: TimeInterval) async {
+        guard autoPausiert else { return }
+        let ende = AutoPause.ende(ab: Date(), dauer: dauer)
+        pauseSetzen(ende)
+        let zentrale = UNUserNotificationCenter.current()
+        let erlaubt = (try? await zentrale.requestAuthorization(options: [.alert, .sound])) ?? false
+        guard erlaubt else { return }
+        let inhalt = UNMutableNotificationContent()
+        inhalt.title = T("pause.notif.title")
+        inhalt.body = T("pause.notif.body")
+        let ausloeser = UNTimeIntervalNotificationTrigger(timeInterval: max(60, ende.timeIntervalSinceNow), repeats: false)
+        try? await zentrale.add(UNNotificationRequest(identifier: AutoPause.mitteilungsID, content: inhalt, trigger: ausloeser))
+    }
+
+    /// Beim Öffnen der App: Ist die Pause vorbei, Auto-Schutz wieder einschalten (ohne zu verbinden – das macht iOS).
+    func pauseBeendenWennVorbei(autoSchutz: AutoSchutzEinstellungen?) async {
+        guard autoPausiert, AutoPause.istVorbei(bis: pauseBis, jetzt: Date()),
+              let e = autoSchutz, !AutoSchutzRegeln.beschreibung(e).isEmpty else { return }
+        do {
+            if !geladen { try await ladenRoh(); geladen = true }
+            manager.onDemandRules = AutoSchutzRegeln.regeln(e)
+            manager.isOnDemandEnabled = true
+            try await speichernRoh()
+            try await ladenRoh()
+            autoPausiert = false
+            pauseSetzen(nil)
+        } catch {
+            fehlerKey = Fehlertexte.schluessel(fuer: error)
+        }
+    }
+
+    private func pauseSetzen(_ ende: Date?) {
+        pauseBis = ende
+        if let ende {
+            UserDefaults.standard.set(ende, forKey: AutoPause.speicherSchluessel)
+        } else {
+            UserDefaults.standard.removeObject(forKey: AutoPause.speicherSchluessel)
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [AutoPause.mitteilungsID])
+        }
     }
 
     // MARK: Zustand

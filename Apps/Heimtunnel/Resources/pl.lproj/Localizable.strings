@@ -143,6 +143,10 @@
 "origin.ios" = "z iOS";
 "origin.measured" = "zmierzone";
 "origin.uncheckable" = "nie do sprawdzenia";
+"pause.choose" = "Włącz ponownie autoochronę za:";
+"pause.notif.body" = "Dotknij tutaj, aby autoochrona znów działała w obcych Wi-Fi.";
+"pause.notif.title" = "Koniec przerwy";
+"pause.until" = "Wstrzymano do %@. Potem aplikacja włączy autoochronę, gdy ją otworzysz lub dotkniesz powiadomienia.";
 "pay.buy.price" = "Kup za %@";
 "pay.col.free" = "Zostaje za darmo";
 "pay.col.plus" = "Plus dodaje";

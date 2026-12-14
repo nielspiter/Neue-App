@@ -175,12 +175,39 @@ struct StartAnsicht: View {
                 .font(HTStyle.Schrift.klein)
                 .foregroundStyle(HTStyle.Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
+            if daten.autoSchutz.aktiv && tunnel.autoPausiert {
+                pauseWahl
+            }
         } else {
             Button(T("start.auto.plus"), action: zeigeBezahlseite)
                 .font(HTStyle.Schrift.klein)
                 .foregroundStyle(HTStyle.Farbe.text)
                 .multilineTextAlignment(.leading)
                 .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
+        }
+    }
+
+    /// Pause mit Zeitwahl (Katalog B10): „Wieder einschalten in 15 Min. · 1 Std. · 24 Std.“ bzw. „pausiert bis …“.
+    @ViewBuilder
+    private var pauseWahl: some View {
+        if let bis = tunnel.pauseBis {
+            Text(T("pause.until", bis.tagUndZeit))
+                .font(HTStyle.Schrift.klein)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("pause.choose"))
+                    .font(HTStyle.Schrift.klein)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                HStack(spacing: HTStyle.Mass.eng) {
+                    ForEach(AutoPause.wahl, id: \.self) { dauer in
+                        Button(dauer.dauerText) { Task { await tunnel.pauseMitZeit(dauer) } }
+                            .buttonStyle(HTZeilenKnopf())
+                            .accessibilityLabel(T("pause.choose") + " " + dauer.dauerText)
+                    }
+                }
+            }
         }
     }
 

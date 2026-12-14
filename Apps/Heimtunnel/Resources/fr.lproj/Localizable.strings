@@ -143,6 +143,10 @@
 "origin.ios" = "par iOS";
 "origin.measured" = "mesuré";
 "origin.uncheckable" = "invérifiable";
+"pause.choose" = "Réactiver la protection auto dans :";
+"pause.notif.body" = "Touche ici pour que la protection auto fonctionne à nouveau sur les Wi-Fi inconnus.";
+"pause.notif.title" = "Pause terminée";
+"pause.until" = "En pause jusqu’à %@. Ensuite, l’app réactive la protection auto dès que tu l’ouvres ou touches la notification.";
 "pay.buy.price" = "Acheter pour %@";
 "pay.col.free" = "Reste gratuit";
 "pay.col.plus" = "Plus ajoute";

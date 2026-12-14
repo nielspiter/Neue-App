@@ -143,6 +143,10 @@
 "origin.ios" = "de iOS";
 "origin.measured" = "medido";
 "origin.uncheckable" = "no comprobable";
+"pause.choose" = "Reactivar la protección automática en:";
+"pause.notif.body" = "Toca aquí para que la protección automática vuelva a actuar en wifis desconocidos.";
+"pause.notif.title" = "Pausa terminada";
+"pause.until" = "En pausa hasta %@. Después, la app reactiva la protección automática en cuanto la abras o toques el aviso.";
 "pay.buy.price" = "Comprar por %@";
 "pay.col.free" = "Sigue gratis";
 "pay.col.plus" = "Plus añade";

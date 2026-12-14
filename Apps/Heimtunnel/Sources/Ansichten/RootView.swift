@@ -69,7 +69,12 @@ struct RootView: View {
             if d.bool(forKey: "showSetup") { zeigeEinrichten = true }
         }
         .onChange(of: phase) { _, neu in
-            if neu == .active { Task { await tunnel.laden() } }
+            if neu == .active {
+                Task {
+                    await tunnel.laden()
+                    await tunnel.pauseBeendenWennVorbei(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
+                }
+            }
         }
         .onChange(of: daten.autoSchutz) { _, neu in
             Task { await autoSchutzUebernehmen(neu) }
