@@ -7,6 +7,8 @@ Wecker „Wecker › KI-Chat (stündlich)“: trig_01JWT7gEjyxLCBGfCQ9FD3Bv (zei
 ## Teil 2 (ab 14.12.2026 ~22:00 Wien)
 - 22:15: 45 Video-Auswertungen gegen das Soll geprüft (SOLL.md Abschnitt 15). Neu: MicIntroSheet.swift (Erklärseite vor Apples Mikrofon-Abfrage,
   SpeechBridge.needsAsking), Abo-Hinweis im Profil (profile.sub.*). Texte 192 Schlüssel. Noch nicht kompiliert (Prüflauf 49345791463 hängt in der Warteschlange).
+- 22:35: STORE.md (8 Sprachen, Längen geprüft) + Astra-Zeile frage-store-nachgefragt-1 (cznay1). docs/nachgefragt/privacy.html + support.html (Sie-Form;
+  Verantwortlicher/E-Mail als Platzhalter → Hürde). Videos 46–75 nachbestellt (docs/leitbild/videos/auftraege.md, Nachtrag 22:20).
 
 ## Stand 14.12.2026 ~22:00 Wien (Teil 1 endet)
 Erledigt:
