@@ -425,3 +425,7 @@
 "result.summary.excluded" = "Aufgabe %@ ist nicht gewertet, weil sie nicht lesbar war.";
 "scale.source.default" = "üblicher Schlüssel, Stand 11/2026";
 "scale.source.custom" = "Schlüssel deiner Schule";
+
+"profile.language" = "Sprache";
+"profile.language.system" = "Wie das iPhone";
+"profile.language.footer" = "Gilt sofort für alle Texte der App.";

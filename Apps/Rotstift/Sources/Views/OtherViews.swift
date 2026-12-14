@@ -382,6 +382,7 @@ struct ProfileScreen: View {
     @AppStorage(GradingScale.storageKey) private var scaleRaw = ""
     @AppStorage(GradingScale.passMarkKey) private var passMark = 0.0
     @AppStorage(Learner.countKey) private var learnerCount = 1
+    @AppStorage(AppSprache.key) private var language = ""
 
     private var scale: Binding<GradingScale> {
         Binding(get: { GradingScale(rawValue: scaleRaw) ?? GradingScale.current }, set: { scaleRaw = $0.rawValue })
@@ -427,6 +428,16 @@ struct ProfileScreen: View {
                     Text(T("profile.learners.header"))
                 } footer: {
                     Text(T("profile.learners.footer"))
+                }
+                Section {
+                    Picker(T("profile.language"), selection: $language) {
+                        Text(T("profile.language.system")).tag("")
+                        ForEach(AppSprache.supported, id: \.self) { code in
+                            Text(AppSprache.nativeName(code)).tag(code)
+                        }
+                    }
+                } footer: {
+                    Text(T("profile.language.footer"))
                 }
             }
             .navigationTitle(T("tab.profile"))

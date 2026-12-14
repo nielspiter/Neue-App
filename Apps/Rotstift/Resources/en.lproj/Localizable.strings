@@ -425,3 +425,7 @@
 "result.summary.excluded" = "Task %@ is not graded because it could not be read.";
 "scale.source.default" = "usual key, as of 11/2026";
 "scale.source.custom" = "your school's key";
+
+"profile.language" = "Language";
+"profile.language.system" = "Same as iPhone";
+"profile.language.footer" = "Applies to all text in the app right away.";

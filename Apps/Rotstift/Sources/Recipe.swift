@@ -5,18 +5,20 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "correction"
 
+    /// Grundstil „Heftrand“ (Platz 1 Entwürfe Runde 1, entwuerfe/bewertung.md): Korrekturrot, Tintenblau, gerade Kanten wie eine Heftseite.
+    /// Zentrale Stil-Werte – andere Grundstile (Füller-Königsblau, Karopapier, Nachttinte, Textmarker) siehe entwuerfe/auswahl.html.
     static let theme = Theme(
-        accent: Color(hex: 0xC62F3A),
-        accentSecondary: Color(hex: 0x2D4E9E),
+        accent: Color(hex: 0xD2232A),
+        accentSecondary: Color(hex: 0x1F3A8A),
         onAccent: .white,
         fontDesign: .serif,
-        cornerRadius: 12,
-        scanSymbol: "checkmark.circle.fill",
+        cornerRadius: 0,
+        scanSymbol: "checkmark",
         surface: .outlined,
-        buttonShape: .rounded,
+        buttonShape: .block,
         buttonFill: .solid,
-        backdrop: .grouped,
-        headingWeight: .semibold,
+        backdrop: .plain,
+        headingWeight: .bold,
         layout: LayoutVariants(
             shell: .classic,
             onboardingProgress: .segments,

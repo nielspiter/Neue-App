@@ -6,6 +6,8 @@ import PhotoCore
 struct RotstiftApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    /// Gewählte Sprache (Profil → Sprache); ein Wechsel zeichnet alles neu.
+    @AppStorage(AppSprache.key) private var language = ""
 
     init() {
         let demo = ScreenshotSupport.decided(Bundle.main.url(forResource: ScreenshotSupport.demoName, withExtension: "json")
@@ -31,6 +33,8 @@ struct RotstiftApp: App {
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.locale, AppSprache.locale)
+            .id(language)
         }
         .modelContainer(for: Correction.self)
     }
