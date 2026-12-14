@@ -103,7 +103,7 @@ BASE = ("&{width:390px;height:844px;position:relative;overflow:hidden;background
         "& .st{display:inline-block;border:4px solid var(--warn);outline:2px solid var(--warn);outline-offset:3px;color:var(--warn);padding:2px 12px;"
         "font:700 30px/1.1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;transform:rotate(-8deg);background:var(--bg)}")
 MENU_CSS = ("& .mn{position:absolute;left:0;right:0;bottom:0;height:90px;display:flex;border-top:3px solid var(--line);background:var(--bg);padding:0 6px 24px}"
-            "& .mn b{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;line-height:1.1;font-weight:700;color:var(--mute)}"
+            "& .mn b{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;line-height:1.1;font-weight:700;color:var(--mute);white-space:nowrap}"
             "& .mn .on{color:var(--fg);box-shadow:inset 0 7px 0 var(--ac)}")
 # Marktführer-Nachzeichnung: dünne Linien, kleine Schrift, Symbole ohne Wort
 CG_CSS = ("&{font-size:16px}"
@@ -134,7 +134,7 @@ ICROW = ('<div class=ic><svg width="150" height="20" viewBox="0 0 150 20" fill="
 
 
 def menu(on):
-    return "<nav class=mn>" + "".join("<b%s>%s</b>" % (" class=on" if n == on else "", n) for n in ["Fragen", "Betrugs-Check", "Meine Zettel"]) + "</nav>"
+    return "<nav class=mn>" + "".join("<b%s>%s</b>" % (" class=on" if n == on else "", n) for n in ["Fragen", "Prüfen", "Meine Zettel"]) + "</nav>"
 
 
 def page(cls, css, body, mn=None, cg=False):
@@ -177,7 +177,7 @@ F.append(V("F1", "So macht es der Marktführer (ChatGPT): leerer Chat mit Eingab
             + CGIN, cg=True)))
 
 F.append(V("F2", "Sprechfeld, Betrugs-Check-Leiste und letzter Zettel",
-           "Statt leerem Chat ein riesiges Sprechfeld mit Wort, darunter „Foto zeigen“ und „Schreiben“, die Betrugs-Check-Leiste mit Stempel und der letzte Zettel; Menü unten mit drei Wörtern.",
+           "Statt leerem Chat ein riesiges Sprechfeld mit Wort, darunter „Foto zeigen“ und „Schreiben“, die gelbe Betrugs-Check-Leiste mit „Prüfen ›“ und der letzte Zettel mit Lochrand; Menü unten mit drei Wörtern.",
            "empfehlung", "aaaaaa", page("F2",
             "& h1{font:700 33px/1.12 var(--font-head);padding:6px 20px 14px}"
             "& .sp{margin:0 20px;height:156px;background:var(--ac);color:var(--on-ac);display:flex;align-items:center;gap:18px;padding:0 20px;border-radius:var(--radius)}"
@@ -185,7 +185,7 @@ F.append(V("F2", "Sprechfeld, Betrugs-Check-Leiste und letzter Zettel",
             "& .sp b{display:block;font:700 40px/1 var(--font-head)}& .sp span{display:block;font-size:18px;margin-top:8px}"
             "& .row{display:flex;gap:12px;margin:12px 20px 0}& .row .btn{flex:1;white-space:nowrap;font-size:19px}& .row svg{width:24px}"
             "& .bc{margin:14px 20px 0;border:3px solid var(--line);background:var(--ac2);color:var(--on-ac2);display:flex;align-items:center;padding:10px 14px;gap:8px;border-radius:var(--radius)}"
-            "& .bc b{font:700 23px var(--font-head);display:block}& .bc span{font-size:17px;line-height:1.25;display:block}& .bc .st{font-size:20px;flex:none}"
+            "& .bc b{font:700 23px var(--font-head);display:block}& .bc span{font-size:17px;line-height:1.25;display:block}& .bc em{flex:none;background:var(--fg);color:var(--bg);font-weight:700;font-size:19px;padding:12px 14px;border-radius:var(--radius)}"
             "& .zt{margin:16px 20px 0;border:3px solid var(--line);border-top:9px dotted var(--line);padding:9px 14px 11px;border-radius:var(--radius);background:var(--card)}"
             "& .zt small{font-size:16px;color:var(--mute);display:block}& .zt b{font:700 24px var(--font-head);display:block;margin:2px 0}& .zt span{font-size:17px}"
             "& .fr{margin:10px 20px 0;font-size:16px;color:var(--mute)}",
@@ -193,7 +193,7 @@ F.append(V("F2", "Sprechfeld, Betrugs-Check-Leiste und letzter Zettel",
             "<h1>Was möchten Sie wissen?</h1>"
             "<div class=sp><em>" + MIC % (44, 58) + "</em><div><b>Sprechen</b><span>Einmal tippen und Ihre Frage einfach sagen</span></div></div>"
             "<div class=row><span class=btn>" + CAM + "Foto zeigen</span><span class=btn>Schreiben</span></div>"
-            "<div class=bc><div><b>Betrugs-Check</b><span>Komische SMS oder Mail? Zeigen Sie mir ein Bildschirmfoto.</span></div><em class=st>Prüfen</em></div>"
+            "<div class=bc><div><b>Betrugs-Check</b><span>Komische SMS oder Mail? Zeigen Sie mir ein Bildschirmfoto.</span></div><em>Prüfen ›</em></div>"
             "<div class=zt><small>Ihr letzter Zettel · heute 10:12</small><b>Handy lauter stellen</b><span>3 Schritte · obere Taste drücken</span></div>"
             "<p class=fr>Heute noch 2 von 3 Gratis-Fragen</p>", mn="Fragen")))
 
@@ -208,38 +208,38 @@ F.append(V("F3", "Zettel oben, Sprechleiste unten am Daumen",
             "& .bd b{font:700 24px var(--font-head)}& .bd span{display:block;font-size:17px}"
             "& .bt{position:absolute;left:20px;right:20px;bottom:106px;display:flex;gap:12px}"
             "& .bt .pri{flex:2.2;min-height:112px;font:700 30px var(--font-head)}& .bt .btn:last-child{flex:1;flex-direction:column;gap:4px;font-size:18px}"
-            "& .tx{position:absolute;left:20px;bottom:232px;font-size:18px;color:var(--mute)}",
+            "& .tx{position:absolute;left:20px;right:20px;bottom:232px}",
             "<div class=hd><b class=h>Nachgefragt</b><span>Profil</span></div>"
             "<div class=nb><div class=k><span>Letzter Zettel</span><span class=m>heute 10:12</span></div>"
             "<h2>Handy lauter stellen</h2><p>1 · Drücken Sie an der linken Seite die obere Taste.</p><p class=m>2 · Mehrmals drücken, bis …</p>"
             "<div class=a><b>Vorlesen</b><b>Ganz zeigen</b></div></div>"
             "<div class=bd><b>Betrugs-Check:</b> <span>SMS oder Mail komisch? Bildschirmfoto zeigen und ich prüfe es.</span></div>"
-            "<p class=tx>Oder tippen Sie auf <b>Schreiben</b></p>"
+            "<span class='btn tx'>Frage schreiben</span>"
             "<div class=bt><span class='btn pri'>" + MIC % (30, 40) + "Sprechen</span><span class=btn>" + CAM + "Foto</span></div>", mn="Fragen")))
 
 F.append(V("F4", "Zwei Türen: Fragen oder Prüfen",
-           "Der Bildschirm ist in zwei große Hälften geteilt – oben eine Frage stellen, unten eine Nachricht prüfen; die Zettel stehen als eine Zeile ganz oben, kein Menü.",
+           "Der Bildschirm ist in zwei große Hälften geteilt – oben eine Frage stellen, unten eine Nachricht prüfen; die Zettel stehen als eine Zeile ganz oben, Menü unten mit drei Wörtern.",
            "", "aaaaaa", page("F4",
             "& .zl{margin:4px 20px 0;border-bottom:3px solid var(--line);padding:10px 0;font-size:19px;display:flex;justify-content:space-between}"
-            "& .t1{padding:22px 20px 0;height:330px}& .t1 h2,& .t2 h2{font:700 34px/1.1 var(--font-head)}"
+            "& .t1{padding:14px 20px 0}& .t1 h2,& .t2 h2{font:700 34px/1.1 var(--font-head)}"
             "& .t1 .pri{min-height:104px;margin-top:16px;font:700 30px var(--font-head);justify-content:flex-start;padding-left:22px;gap:16px}"
             "& .t1 .r{display:flex;gap:12px;margin-top:12px}& .t1 .r .btn{flex:1}"
-            "& .t2{position:absolute;left:0;right:0;bottom:0;top:470px;background:var(--fg);color:var(--bg);padding:24px 20px}"
+            "& .t2{position:absolute;left:0;right:0;bottom:90px;top:446px;background:var(--fg);color:var(--bg);padding:20px}"
             "& .t2 p{font-size:19px;margin:8px 0 18px}& .t2 .btn{background:var(--ac2);color:var(--on-ac2);border-color:var(--ac2)}"
-            "& .t2 .st{position:absolute;right:20px;top:-22px;font-size:20px}",
+            "& .t2 small{display:block;font-size:16px;margin-top:12px}",
             "<div class=hd><b class=h>Nachgefragt</b><span>Profil</span></div>"
             "<div class=zl><b>Meine Zettel (14)</b><span class=m>zuletzt: Handy lauter ›</span></div>"
             "<div class=t1><h2>Eine Frage stellen</h2><span class='btn pri'>" + MIC % (34, 44) + "Sprechen</span>"
             "<div class=r><span class=btn>Foto zeigen</span><span class=btn>Schreiben</span></div></div>"
-            "<div class=t2><em class=st>Vorsicht?</em><h2>Ist das echt?</h2><p>SMS, Mail oder Anruf komisch vorgekommen? Ich prüfe es mit Ihnen.</p>"
-            "<span class=btn>Bildschirmfoto zeigen</span><p style=margin-top:14px;font-size:17px>Heute noch 2 von 3 Gratis-Fragen</p></div>")))
+            "<div class=t2><h2>Ist das echt?</h2><p>SMS, Mail oder Anruf komisch vorgekommen? Ich prüfe es mit Ihnen.</p>"
+            "<span class=btn>Bildschirmfoto zeigen</span><small>Heute noch 2 von 3 Gratis-Fragen</small></div>", mn="Fragen")))
 
 F.append(V("F5", "Nummernliste wie eine Telefonansage",
-           "Alles als nummerierte, große Zeilen untereinander („1 Frage sprechen … 5 Meine Zettel“), der letzte Zettel als Streifen oben; kein Menü, keine Symbole.",
+           "Alles als nummerierte, große Zeilen untereinander („1 Frage sprechen … 5 Meine Zettel“), der letzte Zettel als Streifen oben; keine Symbole, Menü unten.",
            "", "aaaaaa", page("F5",
             "& h1{font:700 30px/1.15 var(--font-head);padding:8px 20px 12px}"
             "& .zs{margin:0 20px 12px;background:var(--ac2);color:var(--on-ac2);border:3px solid var(--line);padding:10px 14px;font-size:18px;border-radius:var(--radius)}"
-            "& .li div{display:flex;align-items:center;gap:16px;border-top:3px solid var(--line);padding:0 20px;height:96px}"
+            "& .li div{display:flex;align-items:center;gap:16px;border-top:3px solid var(--line);padding:0 20px;height:84px}"
             "& .li div:last-child{border-bottom:3px solid var(--line)}"
             "& .li i{font:700 48px/1 var(--font-head);width:40px;color:var(--ac)}& .li b{font-size:23px;flex:1;line-height:1.15}"
             "& .li small{display:block;font-size:16px;font-weight:400;color:var(--mute)}& .li .x{background:var(--ac);color:var(--on-ac)}& .li .x i{color:var(--on-ac)}& .li .x small{color:var(--on-ac)}"
@@ -252,7 +252,7 @@ F.append(V("F5", "Nummernliste wie eine Telefonansage",
             "<div><i>3</i><b>Frage schreiben</b></div>"
             "<div><i>4</i><b>Nachricht prüfen<small>Betrugs-Check für SMS und Mail</small></b></div>"
             "<div><i>5</i><b>Meine Zettel<small>14 Antworten auf diesem iPhone</small></b></div></div>"
-            "<p class=fr>Heute noch 2 von 3 Gratis-Fragen</p>")))
+            "<p class=fr>Heute noch 2 von 3 Gratis-Fragen</p>", mn="Fragen")))
 screens.append({"titel": "Fragen", "varianten": F})
 
 # ================================================================== ANTWORT-ZETTEL
@@ -285,7 +285,7 @@ A.append(V("A2", "Zettel mit Vorlese-Leiste und Wort-Knöpfen",
             "<div class=hd><b>‹ Fragen</b><span>Profil</span></div>"
             "<p class=sf>Sie fragten heute um 10:12:<br><b style=color:var(--fg)>„" + Q + "“</b></p>"
             "<div class=zt><div class=vl><b>Pause</b>Vorlesen läuft<s></s>normal</div><h2>Handy lauter stellen</h2>" + OL +
-            "<small>Diese Antwort kann sich irren. Im Zweifel fragen Sie jemanden, dem Sie vertrauen.</small></div>"
+            "<small>Kann sich irren. Bei Gesundheit, Geld oder Recht fragen Sie bitte Ihre Ärztin, Bank oder Beratung.</small></div>"
             "<div class=ac><span class=btn>Nochmal einfacher</span><span class=btn>Ausführlicher</span></div>"
             "<span class='btn pri sh'>An Anna schicken</span>", mn="Fragen")))
 
@@ -357,9 +357,9 @@ B.append(V("B1", "So macht es der Marktführer (ChatGPT): Bildschirmfoto im Chat
             "<p><b>Was Sie tun sollten:</b></p><ul><li>Klicken Sie nicht auf den Link.</li><li>Löschen Sie die Nachricht.</li></ul>" + ICROW + "</div>" + CGIN, cg=True)))
 
 B.append(V("B2", "Stempel auf der Nachricht, drei Gründe, was tun",
-           "Statt Fließtext ein Urteil auf einen Blick: die Nachricht mit schrägem Stempel „Vorsicht“, darunter die dreiteilige Stempelleiste, 3 nummerierte Gründe und ein Kasten „Was Sie jetzt tun“.",
+           "Statt Fließtext ein Urteil auf einen Blick: die Nachricht mit schrägem Stempel „Vorsicht“, darunter die dreiteilige Stempelleiste, 3 nummerierte Gründe und ein Kasten „Was Sie jetzt tun“. Davor steht als Einstieg die Seite aus B5 (Bildschirmfoto zeigen, mit Kamera abfotografieren, Anruf erzählen, Anleitung).",
            "empfehlung", "aaaaaa", page("B2", SH_CSS +
-            "& .sh{margin:0 20px;position:relative;padding-bottom:58px}& .sh .st{position:absolute;right:14px;bottom:8px;font-size:26px}"
+            "& .sh{margin:0 20px;position:relative;padding-bottom:70px}& .sh .st{position:absolute;right:14px;bottom:10px;font-size:26px}"
             "& .sk{display:flex;margin:12px 20px 0}& .sk b{flex:1;border:3px solid var(--line);margin-right:-3px;padding:5px 2px;text-align:center;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}"
             "& .sk .w{background:var(--warn);border-color:var(--warn);color:var(--on-ac)}"
             "& h2{font:700 24px var(--font-head);margin:14px 20px 6px}"
@@ -373,7 +373,7 @@ B.append(V("B2", "Stempel auf der Nachricht, drei Gründe, was tun",
             "<div class=sk><b class=w>Vorsicht</b><b>Unklar</b><b>Wohl harmlos</b></div>"
             "<h2>Darum: 3 Gründe</h2><ol>" + "".join("<li><i>%d</i>%s</li>" % (i + 1, s) for i, s in enumerate(WHY)) + "</ol>"
             "<div class=td><b>Was Sie jetzt tun</b>Nicht auf den Link tippen. Nachricht löschen. Unsicher? Rufen Sie den Paketdienst selbst an.</div>"
-            "<div class=rw><span class=btn>Anna fragen</span><span class=btn>Neue prüfen</span></div>", mn="Betrugs-Check")))
+            "<div class=rw><span class=btn>Anna fragen</span><span class=btn>Neue Nachricht</span></div>", mn="Prüfen")))
 
 B.append(V("B3", "Ampel-Säule links, Urteil in einem Satz",
            "Links eine senkrechte Säule mit den drei Stufen, die zutreffende gefüllt; rechts das Urteil als ganzer Satz und die Gründe; die Nachricht klein oben.",
@@ -387,7 +387,7 @@ B.append(V("B3", "Ampel-Säule links, Urteil in einem Satz",
             "<div class=hd><b class=h>Betrugs-Check</b><span>Profil</span></div>" + SHOT +
             "<div class=wr><div class=sa><b class=w>Vorsicht</b><b>Unklar</b><b>Wohl harmlos</b></div>"
             "<div class=ur><h2>Das ist sehr wahrscheinlich Betrug.</h2><ol>" + "".join("<li>%s</li>" % s for s in WHY) + "</ol></div></div>"
-            "<p class=td><b>Tun Sie jetzt:</b> nicht tippen, löschen, bei Zweifel Anna fragen.</p>", mn="Betrugs-Check")))
+            "<p class=td><b>Tun Sie jetzt:</b> nicht tippen, löschen, bei Zweifel Anna fragen.</p>", mn="Prüfen")))
 
 B.append(V("B4", "Prüfliste mit Ja/Nein und Strichzählung",
            "Fünf typische Warnzeichen als Liste mit Ja/Nein, die Treffer als Striche gezählt; das Ergebnis als breiter Balken unten statt Fließtext.",
@@ -402,10 +402,10 @@ B.append(V("B4", "Prüfliste mit Ja/Nein und Strichzählung",
             "<div class=pl><div><span>Fremde oder unbekannte Nummer</span><b class=j>Ja</b></div><div><span>Link zu einer fremden Seite</span><b class=j>Ja</b></div>"
             "<div><span>Zeitdruck („sofort“, „heute“)</span><b class=j>Ja</b></div><div><span>Fragt nach Daten oder Geld</span><b class=j>Ja</b></div>"
             "<div><span>Viele Schreibfehler</span><b>Nein</b></div></div>"
-            "<div class=er><b>Vorsicht <span class=ti>||||</span></b><span>4 von 5 Warnzeichen. Nicht tippen, Nachricht löschen.</span></div>", mn="Betrugs-Check")))
+            "<div class=er><b>Vorsicht <span class=ti>||||</span></b><span>4 von 5 Warnzeichen. Nicht tippen, Nachricht löschen.</span></div>", mn="Prüfen")))
 
 B.append(V("B5", "Erst zeigen, dann prüfen (Auswahl-Seite)",
-           "Eigene Startseite des Betrugs-Checks: drei große Wege (Bildschirmfoto, Foto vom Bildschirm, Anruf erzählen), eine kurze Anleitung fürs Bildschirmfoto und die letzten Prüfungen mit Mini-Stempel.",
+           "Eigene Startseite des Betrugs-Checks: drei große Wege (Bildschirmfoto, mit Kamera abfotografieren, Anruf erzählen), eine kurze Anleitung fürs Bildschirmfoto und die letzten Prüfungen mit Mini-Stempel.",
            "", "aaaaaa", page("B5",
             "& h1{font:700 31px/1.12 var(--font-head);padding:6px 20px 14px}"
             "& .w{margin:0 20px 10px}& .w.pri{min-height:84px;font-size:23px}"
@@ -416,10 +416,10 @@ B.append(V("B5", "Erst zeigen, dann prüfen (Auswahl-Seite)",
             "& .zl em{font-size:14px;font-weight:700;text-transform:uppercase;border:3px solid currentColor;padding:1px 6px;transform:rotate(-4deg)}",
             "<div class=hd><b class=h>Betrugs-Check</b><span>Profil</span></div>"
             "<h1>Kommt Ihnen eine Nachricht komisch vor?</h1>"
-            "<span class='btn pri w'>Bildschirmfoto zeigen</span><span class='btn w'>" + CAM + "Foto vom Bildschirm</span><span class='btn w'>" + MIC % (18, 24) + "Anruf erzählen</span>"
+            "<span class='btn pri w'>Bildschirmfoto zeigen</span><span class='btn w'>" + CAM + "Mit Kamera abfotografieren</span><span class='btn w'>" + MIC % (18, 24) + "Anruf erzählen</span>"
             "<div class=an><b>So machen Sie ein Bildschirmfoto:</b>Seitentaste rechts und „Lauter“ links gleichzeitig kurz drücken.</div>"
             "<h2>Zuletzt geprüft</h2><div class=zl><div><span>SMS „Paket wartet“</span><em style=color:var(--warn)>Vorsicht</em></div>"
-            "<div><span>Mail der Krankenkasse</span><em style=color:var(--ok)>Wohl harmlos</em></div></div>", mn="Betrugs-Check")))
+            "<div><span>Mail der Krankenkasse</span><em style=color:var(--ok)>Wohl harmlos</em></div></div>", mn="Prüfen")))
 screens.append({"titel": "Betrugs-Check", "varianten": B})
 
 # ================================================================== MEINE ZETTEL (Verlauf)
@@ -463,10 +463,10 @@ M.append(V("M2", "Zettelkasten nach Tagen mit Mini-Stempeln",
             "& .lo{position:absolute;left:20px;right:20px;bottom:100px;font-size:16px;color:var(--mute)}",
             "<div class=hd><b class=h>Meine Zettel</b><span>Profil</span></div>"
             "<div class=se><span>Suchen …</span><b>Sprechen</b></div>"
-            "<div class=fi><b class=o>Alle 14</b><b>Fragen 10</b><b>Prüfungen 4</b></div>"
+            "<div class=fi><b class=o>Alle (14)</b><b>Nur Prüfungen (4)</b></div>"
             "<p class=dy>Heute, 14. Dezember</p>" + row("Handy lauter stellen", "Frage · 10:12") + row("Was heißt „Update verfügbar“?", "Frage · 9:30") +
             "<p class=dy>Gestern</p>" + row("SMS „Paket wartet“", "Betrugs-Check · 18:04", "Vorsicht") + row("Bus 23: Fahrplan lesen", "Foto-Frage · 11:40") +
-            "<p class=dy>Montag</p>" + row("Tablette teilen?", "Frage · Apotheke fragen") +
+            "<p class=dy>Dienstag, 8. Dezember</p>" + row("Tablette teilen?", "Frage · Apotheke fragen") +
             "", mn="Meine Zettel")))
 
 M.append(V("M3", "Zettelstapel",
@@ -475,7 +475,7 @@ M.append(V("M3", "Zettelstapel",
             "& .z{margin:14px 20px 0;border:3px solid var(--line);border-top:9px dotted var(--line);background:var(--card);padding:10px 14px;border-radius:var(--radius);position:relative}"
             "& .z:nth-child(odd){transform:rotate(-1.4deg)}& .z:nth-child(even){transform:rotate(1deg);margin-left:28px}"
             "& .z small{font-size:15px;color:var(--mute)}& .z b{display:block;font:700 25px/1.15 var(--font-head);margin:2px 0 4px}& .z p{font-size:18px}"
-            "& .z .st{position:absolute;right:14px;top:16px;font-size:18px}"
+            "& .z .st{font-size:17px;margin:8px 0 2px}"
             "& .al{margin:22px 20px 0;border:3px solid var(--line);padding:14px;font-size:20px;font-weight:700;display:flex;justify-content:space-between;border-radius:var(--radius)}",
             "<div class=hd><b class=h>Meine Zettel</b><span>Profil</span></div><div>"
             "<div class=z><small>heute 10:12 · Frage</small><b>Handy lauter stellen</b><p>1 · Obere Taste links drücken …</p></div>"
@@ -494,8 +494,8 @@ M.append(V("M4", "Tagebuch mit Datumsspalte",
             "<div class=hd><b class=h>Meine Zettel</b><span>Suchen</span></div>"
             "<div class=tg><b>14<small>Mo · heute</small></b><div><p>Handy lauter stellen<span>10:12 · Frage</span></p><p>Was heißt „Update verfügbar“?<span>9:30 · Frage</span></p></div></div>"
             "<div class=tg><b>13<small>So</small></b><div><p>SMS „Paket wartet“<span><em>Vorsicht</em> · 18:04</span></p><p>Bus 23: Fahrplan lesen<span>11:40 · Foto</span></p></div></div>"
-            "<div class=tg><b>8<small>Mo</small></b><div><p>Tablette teilen?<span>Apotheke fragen</span></p><p>Anruf „Enkel in Not“<span><em>Vorsicht</em> · 16:20</span></p></div></div>"
-            "<div class=tg style='border-bottom:3px solid var(--line)'><b>5<small>Fr</small></b><div><p>WLAN-Kennwort finden<span>Foto · 9:05</span></p></div></div>", mn="Meine Zettel")))
+            "<div class=tg><b>8<small>Di</small></b><div><p>Tablette teilen?<span>Apotheke fragen</span></p><p>Anruf „Enkel in Not“<span><em>Vorsicht</em> · 16:20</span></p></div></div>"
+            "<div class=tg style='border-bottom:3px solid var(--line)'><b>5<small>Sa</small></b><div><p>WLAN-Kennwort finden<span>Foto · 9:05</span></p></div></div>", mn="Meine Zettel")))
 
 M.append(V("M5", "Zwei Fächer mit Reitern",
            "Oben zwei Karteireiter „Fragen“ und „Betrugs-Checks“ wie in einem Ordner; die Liste darunter nummeriert, mit Datum rechts.",
@@ -508,7 +508,7 @@ M.append(V("M5", "Zwei Fächer mit Reitern",
             "<div class=rt><b class=o>Fragen (10)</b><b>Betrugs-Checks (4)</b></div><div class=bx>"
             + "".join("<div class=r><i>%d</i><div><b>%s</b><span>%s</span></div></div>" % (i + 1, t, s) for i, (t, s) in enumerate([
                 ("Handy lauter stellen", "heute 10:12"), ("Was heißt „Update verfügbar“?", "heute 9:30"), ("Bus 23: Fahrplan lesen", "gestern 11:40"),
-                ("Tablette teilen?", "Mo 8.12."), ("WLAN-Kennwort finden", "Fr 5.12."), ("Fotos an Enkel schicken", "Do 4.12.")])) +
+                ("Tablette teilen?", "Di 8.12."), ("WLAN-Kennwort finden", "Sa 5.12."), ("Fotos an Enkel schicken", "Fr 4.12.")])) +
             "</div>", mn="Meine Zettel")))
 screens.append({"titel": "Meine Zettel", "varianten": M})
 
@@ -531,21 +531,23 @@ P.append(V("P1", "So macht es der Marktführer (ChatGPT): Einstellungsliste mit 
 
 SEG = ("& .sg{display:flex;margin:6px 20px 0}& .sg b{flex:1;text-align:center;border:3px solid var(--line);margin-right:-3px;padding:10px 2px;font-size:18px}"
        "& .sg .o{background:var(--ac);color:var(--on-ac);border-color:var(--ac);position:relative;z-index:1}"
-       "& .lb{margin:18px 20px 0;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}")
+       "& .lb{margin:14px 20px 0;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}")
 P.append(V("P2", "Große Wort-Schalter statt Liste, Löschen deutlich unten",
-           "Statt Konto-Liste mit Symbolen: jede Einstellung als große Wort-Schalter (Schriftgröße mit Vorschau, Vorlese-Tempo, Vorlesen an/aus), Sprache und Vertrauensperson als Zeilen mit „Ändern“, kein Konto, „Alles löschen“ als roter Rahmen-Knopf.",
+           "Statt Konto-Liste mit Symbolen: oben eine Live-Vorschau der Antwort, darunter je Einstellung zwei große Wort-Knöpfe (Kleiner/Größer, Langsamer/Schneller, An/Aus) mit dem aktuellen Wert in der Überschrift, Sprache und Vertrauensperson als Zeilen mit „Ändern“, kein Konto, „Alles löschen“ als roter Rahmen-Knopf.",
            "empfehlung", "aaaaaa", page("P2", SEG +
             "& h1{font:700 34px var(--font-head);padding:2px 20px 0}"
-            "& .fs b:nth-child(1){font-size:17px}& .fs b:nth-child(2){font-size:22px}& .fs b:nth-child(3){font-size:27px}"
+            "& .pv{margin:8px 20px 0;border:3px solid var(--line);border-top:9px dotted var(--line);background:var(--card);padding:6px 12px 8px}"
+            "& .pv small{font-size:15px;color:var(--mute)}& .pv p{font-size:24px;line-height:1.2}& .lb b{color:var(--fg)}& .sg{margin-top:4px}"
             "& .zr{display:flex;align-items:center;margin:0 20px;border-bottom:3px solid var(--line);padding:12px 0;gap:10px}& .zr:first-of-type{border-top:3px solid var(--line)}"
             "& .zr div{flex:1;font-size:16px;color:var(--mute)}& .zr div b{display:block;font-size:21px;color:var(--fg)}& .zr>b{font-size:18px;border:3px solid var(--line);padding:6px 12px;border-radius:var(--radius)}"
             "& .nt{margin:14px 20px 0;background:var(--card);padding:10px 12px;font-size:17px;border-left:8px solid var(--ac2)}"
             "& .del{margin:14px 20px 0;color:var(--warn);border-color:var(--warn)}",
-            "<div class=hd><b>‹ Zurück</b></div><h1>Profil</h1>"
-            "<p class=lb>Schriftgröße</p><div class='sg fs'><b>Groß</b><b class=o>Sehr groß</b><b>Riesig</b></div>"
-            "<p class=lb>Vorlese-Tempo</p><div class=sg><b class=o>Langsam</b><b>Normal</b><b>Schnell</b></div>"
-            "<p class=lb>Antworten von selbst vorlesen</p><div class=sg><b class=o>An</b><b>Aus</b></div>"
-            "<div style=height:16px></div>"
+            "<div class=hd><b>‹ Zurück</b><b class=h>Profil</b></div>"
+            "<div class=pv><small>So sehen Ihre Antworten aus</small><p>Drücken Sie die obere Taste links.</p></div>"
+            "<p class=lb>Schrift: <b>sehr groß</b></p><div class=sg><b>Kleiner</b><b class=o>Größer</b></div>"
+            "<p class=lb>Vorlesen: <b>langsam</b></p><div class=sg><b>Langsamer</b><b>Schneller</b></div>"
+            "<p class=lb>Von selbst vorlesen</p><div class=sg><b class=o>An</b><b>Aus</b></div>"
+            "<div style=height:12px></div>"
             "<div class=zr><div><b>Sprache: Deutsch</b>auch Antworten auf Deutsch</div><b>Ändern</b></div>"
             "<div class=zr><div><b>Vertrauensperson</b>Anna Berger (Tochter)</div><b>Ändern</b></div>"
             "<p class=nt>Kein Konto nötig. Ihre Zettel bleiben nur auf diesem iPhone.</p>"
