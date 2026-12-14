@@ -9,9 +9,9 @@
   "von": "Preisalarme (Teil 3)",
   "ampel": "gelb",
   "fortschritt": 50,
-  "stand": "Name Lowtag + Logo „Kerbe“ eingesetzt, Markenzeichen im Start-Kopf. Astra-Aufträge (Entwürfe, Name/Logo) in der Warteschlange. Prüflauf 49332429589 wartet auf Mac.",
+  "stand": "Erste Fassung baut fehlerfrei (Prüflauf grün). Platz-1-Fassung mit Name Lowtag und Logo im neuen Prüflauf. Astra-Aufträge in der Warteschlange, Video-Abgleich läuft.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Astra-Ergebnisse abholen und Abstimmung (bis 3 Runden); Prüflauf auswerten und Fehler beheben; dann neuer Prüflauf mit Lowtag-Fassung.",
+  "naechstes": "Neuen Prüflauf auswerten; Lücken aus den Videos einbauen; Astra-Ergebnisse abstimmen; dann TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -233,7 +233,7 @@
       "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
       "status": "in Arbeit",
       "datum": "2026-12-14",
-      "ergebnis": "Lauf 49332429589 (Zweig claude/preisalarme-leitbild-lauf)",
+      "ergebnis": "Erste Fassung grün (Lauf 49332429589). Platz-1-Fassung mit Lowtag im Lauf 49390307278.",
       "link": ""
     },
     {
