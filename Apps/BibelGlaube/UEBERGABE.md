@@ -42,9 +42,11 @@ Keine Foto-KI nötig (Rangliste: `foto_ki: false`).
 2. Ersten Bau nur mit Ja der Steuerung: die App steht nicht in `scripts/aktive_apps.txt` (darf von hier nicht geändert
    werden) → Steuerung muss entscheiden, wie gebaut wird. Bekannte Bau-Risiken zum Prüfen: Tupel in `BibleText`,
    `ForEach` über Indizes, `CoreSettingsView` mit eigener Liste, `.tsv` → `.txt` als Ressource.
-3. Datenschutz-/Hilfeseiten `docs/bibelglaube/privacy.html` und `support.html` fehlen noch (Vorlage aus einer anderen App,
-   Datenflüsse: keine Übertragung).
-4. `docs/VARIANTEN.md`-Zeile beim Kern-Strang anfragen (eigene 5er-Leiste ohne Kamera, planThenMain, calm).
+3. Erledigt 14.12.: `docs/bibelglaube/privacy.html` und `support.html` (Vorlage Fangbuch; keine Übertragung, keine KI,
+   Erinnerungen lokal, Teilen nur durch Nutzer). Offen nur die gelben Platzhalter (Name/Anschrift/E-Mail) wie bei allen Apps.
+4. Angefragt 14.12. (per Nachricht an die Steuerung, Weitergabe an den Kern-Strang): VARIANTEN-Zeile
+   `| Bibel & Glaube (Bibel, Lesepläne; keine Kamera, eigene 5er-Leiste) | classic | segments | rows | links | planThenMain | calm | calm | none | timeline | outlined | rounded, solid | plain | serif, semibold |`
+   – Kombination mit keiner anderen Zeile gleich (geprüft gegen cznay1). Wartet auf Eintrag.
 5. Leitbild am echten iPhone abgleichen (Video-Auftrag unten).
 
 ## Video-Auftrag (für docs/leitbild/videos/auftraege.md auf cznay1, Ablage docs/leitbild/videos/BibelGlaube/)
