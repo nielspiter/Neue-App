@@ -254,11 +254,12 @@
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Leiste mit rundem Kamera-Knopf (Start · Fragen · Kamera · Sammlung · Profil), Werkzeugkasten auf Start, Reiter Fragen gebaut.",
+   "ergebnis": "Leiste mit rundem Kamera-Knopf, Werkzeugkasten auf Start, Flohmarkt als Werkzeug.",
    "link": "",
-   "stunden": 3
+   "stunden": 3,
+   "stunden_ist": 1
   },
   {
    "nr": 17,
@@ -275,11 +276,12 @@
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Neuer Reiter Fragen; Sammlung und Profil (mit Sprache) nach Platz 1.",
    "link": "",
-   "stunden": 4
+   "stunden": 3,
+   "stunden_ist": 1
   },
   {
    "nr": 19,
@@ -296,40 +298,43 @@
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Sprachauswahl im Profil gebaut; Übersetzung FR, ES, IT, PT, NL, PL läuft.",
-   "link": "",
-   "stunden": 4
+   "ergebnis": "8 Sprachen mit je 922 Texten, Sprachauswahl im Profil.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/Resources",
+   "stunden": 4,
+   "stunden_ist": 1
   },
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Zweites Modell las gegen: 171 Korrekturen (u. a. ES „tasación“ → „valoración“, PL neutrale Anrede).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/UEBERSETZUNG_GEGENLESEN.md",
    "nr": 21,
-   "stunden": 4
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings OK, Kern-Import 0 auffällig, Quelltext-Wächter wie Basis.",
    "link": "",
-   "stunden": 4
+   "stunden": 0.5,
+   "stunden_ist": 0.2
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Prüflauf gestartet.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49293166802",
    "stunden": 2
   },
   {
@@ -393,7 +398,7 @@
    "stunden": 1.5
   }
  ],
- "aktualisiert": "2026-12-14T12:55:00Z",
+ "aktualisiert": "2026-12-14T13:07:00Z",
  "von": "1 App-Programmierung › Fundwert (Antiquitäten)",
  "links": [
   {
@@ -416,11 +421,11 @@
   "koordination/entscheidungen/fundwert.md"
  ],
  "ampel": "gruen",
- "fortschritt": 40,
- "stand": "Leitbild AntiqSnap, Soll und Entwurfsseite (28 Entwürfe, Platz 1–4) fertig; Umbau auf Leitbild-Menü und Sprachauswahl läuft, Übersetzung in 6 weitere Sprachen läuft.",
+ "fortschritt": 55,
+ "stand": "Leitbild AntiqSnap, Soll, Entwurfsseite fertig; Umbau mit Platz 1 und 8 Sprachen (gegengelesen) gebaut; Prüflauf läuft.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
- "naechstes": "Übersetzungen fertig und gegenlesen, Ergebnis-Reihenfolge nach Platz 1, dann ein Prüflauf und erste Testversion (ca. 17.12.).",
+ "naechstes": "Prüflauf auswerten, Fehler beheben, erste Testversion (ca. 17.12.).",
  "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja, Name „Fundwert“ prüfen, Abos in App Store Connect.",
  "meilensteine": [
   {
@@ -444,7 +449,7 @@
   {
    "titel": "Bau mit Platz 1, offline geprüft",
    "soll": "Leitbild-Menü, Sprachauswahl",
-   "ist": "",
+   "ist": "gebaut, Prüflauf läuft",
    "status": "laeuft",
    "datum": "2026-12-17",
    "schaetzung": true,
@@ -453,10 +458,10 @@
   {
    "titel": "Texte in 8 Sprachen, gegengelesen",
    "soll": "DE EN FR ES IT PT NL PL",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-18",
-   "schaetzung": true,
+   "ist": "fertig",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
    "niels": ""
   },
   {
@@ -528,6 +533,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "8 Sprachen fertig und gegengelesen; Prüflauf gestartet."
+  },
   {
    "datum": "2026-12-14",
    "text": "Entwurfsseite veröffentlicht; Bau mit Platz 1 begonnen (Menü, Fragen-Reiter, Sprachauswahl)."
