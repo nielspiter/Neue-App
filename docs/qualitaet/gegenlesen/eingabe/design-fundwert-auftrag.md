@@ -35,4 +35,10 @@ Haarlinien, Linienfelder wie ein Formular.
 5. Grundstile 1–5: welcher passt am besten (Lesbarkeit, Vertrauen, Eigenständigkeit), welcher wirkt generisch?
 6. Gesamturteil: „Wirkt die App wie mit KI-Standard gebaut (vibe-coded) oder wie von einer Design-Agentur gestaltet?“ mit Begründung,
    und die 2 stärksten eigenen Markenzeichen auf der Startseite (oder: fehlen).
-Antwort als Markdown mit einer Tabelle je Bildschirm (Variante, A–F, Summe, Abstand sichtbar x/6, Aufbau x/6, KI-Muster, besteht ja/nein).
+7. EIGENE ENTWÜRFE (unabhängig, Inhaber 14.12. 18:35): Entwirf selbst 1 eigenen Grundstil (Name, Farben als Hex, Schrift aus Google Fonts,
+   Ecken, Symbolstil, 1 Satz warum) und für die Bildschirme Start, Ergebnis nach dem Foto und Sammlung je 2 eigene Varianten als
+   statisches HTML (Handy 390×844, alles in einer Datei je Variante, Farben/Schriften nur über CSS-Variablen --grund --karte --text
+   --gedaempft --akzent --akzent2, echte deutsche Beispielinhalte zu Antiquitäten und Flohmarkt-Funden, Werte immer als Spanne in Euro,
+   keine Bilder von außen, kein KI-Look, eigenes Raster mit bewusster Ungleichheit). Menü unten: Start · Fragen · [Kamera] · Sammlung · Profil.
+   Jede Variante in einem eigenen ```html-Block mit Überschrift „Astra-<Bildschirm>-<1|2>“.
+Antwort als Markdown mit einer Tabelle je Bildschirm (Variante, A–F, Summe, Abstand sichtbar x/6, Aufbau x/6, KI-Muster, besteht ja/nein), danach Teil 7.
