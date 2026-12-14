@@ -860,3 +860,7 @@
 "tools.group.food" = "Comida e informes";
 "result.estimate" = "Estimación a partir de la foto";
 "result.estimate.note" = "Estimación a partir de la foto, puede equivocarse. Si tienes dudas, pregunta a tu matrona o a tu médico.";
+"tool.care" = "Plan de controles";
+"tool.care.sub" = "Controles habituales por semana";
+"care.footer" = "Controles habituales en Alemania. Tu consulta o tu país pueden usar otras fechas: sigue lo que diga tu médico o matrona.";
+"care.done" = "hecho";

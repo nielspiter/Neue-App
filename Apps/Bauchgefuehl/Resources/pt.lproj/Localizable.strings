@@ -860,3 +860,7 @@
 "tools.group.food" = "Comida e relatórios";
 "result.estimate" = "Estimativa a partir da foto";
 "result.estimate.note" = "Estimativa a partir da foto, pode estar errada. Em caso de dúvida, pergunte à parteira ou ao médico.";
+"tool.care" = "Plano de consultas";
+"tool.care.sub" = "Exames habituais por semana";
+"care.footer" = "Acompanhamento habitual na Alemanha. O seu consultório ou país pode ter outras datas – siga o que o médico ou a parteira disser.";
+"care.done" = "feito";

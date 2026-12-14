@@ -860,3 +860,7 @@
 "tools.group.food" = "Jedzenie i raporty";
 "result.estimate" = "Szacunek na podstawie zdjęcia";
 "result.estimate.note" = "Szacunek na podstawie zdjęcia, może być błędny. W razie wątpliwości zapytaj położną lub lekarza.";
+"tool.care" = "Plan badań";
+"tool.care.sub" = "Typowe badania według tygodnia";
+"care.footer" = "Typowa opieka w Niemczech. Twoja przychodnia lub kraj mogą mieć inne terminy – kieruj się zaleceniami lekarza lub położnej.";
+"care.done" = "zrobione";

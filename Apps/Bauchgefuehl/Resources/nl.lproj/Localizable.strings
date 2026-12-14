@@ -860,3 +860,7 @@
 "tools.group.food" = "Eten & verslagen";
 "result.estimate" = "Schatting op basis van de foto";
 "result.estimate.note" = "Schatting op basis van de foto, kan fout zijn. Twijfel je, vraag het je verloskundige of arts.";
+"tool.care" = "Controleplan";
+"tool.care.sub" = "Gebruikelijke controles per week";
+"care.footer" = "Gebruikelijke zwangerschapscontroles in Duitsland. Je praktijk of land kan andere momenten hanteren – volg wat je arts of verloskundige zegt.";
+"care.done" = "gedaan";

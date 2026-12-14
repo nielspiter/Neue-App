@@ -860,3 +860,7 @@
 "tools.group.food" = "Repas & rapports";
 "result.estimate" = "Estimation d’après la photo";
 "result.estimate.note" = "Estimation d’après la photo, elle peut se tromper. En cas de doute, demandez à votre sage-femme ou à votre médecin.";
+"tool.care" = "Calendrier de suivi";
+"tool.care.sub" = "Examens habituels par semaine";
+"care.footer" = "Suivi habituel en Allemagne. Votre cabinet ou votre pays peut prévoir d’autres dates – suivez l’avis de votre médecin ou sage-femme.";
+"care.done" = "fait";

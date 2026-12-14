@@ -860,3 +860,7 @@
 "tools.group.food" = "Food & reports";
 "result.estimate" = "Estimate from the photo";
 "result.estimate.note" = "Estimate from the photo, it can be wrong. If in doubt, ask your midwife or doctor.";
+"tool.care" = "Check-up plan";
+"tool.care.sub" = "Usual check-ups by week";
+"care.footer" = "Typical prenatal care in Germany. Your practice or country may use different timing – follow what your doctor or midwife says.";
+"care.done" = "done";

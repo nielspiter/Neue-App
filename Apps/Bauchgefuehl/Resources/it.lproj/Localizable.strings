@@ -860,3 +860,7 @@
 "tools.group.food" = "Cibo e resoconti";
 "result.estimate" = "Stima dalla foto";
 "result.estimate.note" = "Stima dalla foto, può sbagliare. Nel dubbio chiedi all’ostetrica o al medico.";
+"tool.care" = "Piano dei controlli";
+"tool.care.sub" = "Controlli abituali per settimana";
+"care.footer" = "Controlli abituali in Germania. Il tuo studio o il tuo Paese possono avere tempi diversi: segui ciò che dice il medico o l’ostetrica.";
+"care.done" = "fatto";

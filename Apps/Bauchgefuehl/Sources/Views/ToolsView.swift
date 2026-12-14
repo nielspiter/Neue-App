@@ -10,7 +10,7 @@ struct ToolsView: View {
     let onOpenCheck: (FoodCheck) -> Void
 
     enum Tool: String, CaseIterable, Identifiable {
-        case kicks, contractions, measure, symptoms, appointments, bag, plan, names, bump, lexicon, checks, report
+        case kicks, contractions, measure, symptoms, appointments, care, bag, plan, names, bump, lexicon, checks, report
         var id: String { rawValue }
         var symbol: String {
             switch self {
@@ -19,6 +19,7 @@ struct ToolsView: View {
             case .measure: return "scalemass"
             case .symptoms: return "face.smiling"
             case .appointments: return "calendar"
+            case .care: return "list.bullet.rectangle"
             case .bag: return "bag"
             case .plan: return "list.clipboard"
             case .names: return "textformat"
@@ -41,7 +42,7 @@ struct ToolsView: View {
 
     private static let groups: [ToolGroup] = [
         ToolGroup(key: "tools.group.count", tools: [.kicks, .contractions, .measure, .symptoms]),
-        ToolGroup(key: "tools.group.plan", tools: [.appointments, .bag, .plan, .names, .bump]),
+        ToolGroup(key: "tools.group.plan", tools: [.appointments, .care, .bag, .plan, .names, .bump]),
         ToolGroup(key: "tools.group.food", tools: [.lexicon, .checks, .report])
     ]
 
@@ -121,6 +122,7 @@ struct ToolsView: View {
         case .measure: MeasureView(kind: .weight)
         case .symptoms: SymptomsView()
         case .appointments: AppointmentsView()
+        case .care: CarePlanView()
         case .bag: ChecklistView(list: "bag")
         case .plan: ChecklistView(list: "plan")
         case .names: ChecklistView(list: "names")

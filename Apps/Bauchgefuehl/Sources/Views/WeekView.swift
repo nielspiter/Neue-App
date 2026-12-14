@@ -108,11 +108,19 @@ struct WeekPage: View {
                 PassRule(strong: false)
             }
             if let milestone = WeekInfo.milestone(for: info.week) {
-                HStack(alignment: .top, spacing: 10) {
-                    Rectangle().fill(Pass.stamp).frame(width: 4)
-                    Text(milestone).font(Pass.body(15, bold: true)).foregroundStyle(Pass.ink)
+                NavigationLink { CarePlanView() } label: {
+                    HStack(alignment: .top, spacing: 10) {
+                        Rectangle().fill(Pass.stamp).frame(width: 4)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(milestone).font(Pass.body(15, bold: true)).foregroundStyle(Pass.ink)
+                            Text(T("tool.care")).font(Pass.body(13, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Pass.rule)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
-                .fixedSize(horizontal: false, vertical: true)
+                .buttonStyle(.plain)
             }
             Text(T("week.source")).font(Pass.body(12, relativeTo: .caption)).foregroundStyle(Pass.mute)
         }
