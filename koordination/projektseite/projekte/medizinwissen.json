@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
  "kurz": "Lernvisite (Arbeitsname): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
- "aktualisiert": "2026-12-14 19:50 Wien",
+ "aktualisiert": "2026-12-14 20:30 Wien",
  "von": "1 App-Programmierung › Medizin-Wissen (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 12,
- "stand": "Leitbild AMBOSS erforscht, Soll Fassung 1 fertig (Nische: aus dem eigenen Skript werden Prüfungsfragen). Nächstes: Grundstile und Entwürfe mit Astra.",
+ "fortschritt": 25,
+ "stand": "Entwürfe v1 fertig (5 Grundstile, 35 Varianten), zwei Bewerter: Empfehlung Grundstil „Antwortbogen“, Start „Stapel-Kante“. Astra-Entwürfe angefragt. KI-Rezept mit Tests fertig.",
  "stand_datum": "2026-12-14",
- "naechstes": "Entwürfe (≥ 5 Grundstile, 7 Bildschirme × 5 Varianten) und Astra-Auftrag – bis 16.12.2026",
+ "naechstes": "Astra-Entwürfe einarbeiten, Abstimmung, dann Bau (bis 16.12.)",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -126,39 +126,42 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "35 Varianten + 5 Grundstile (entwuerfe/v1.json, Bilder)",
+   "link": "Apps/MedizinWissen/entwuerfe/bewertung.md",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Zweiter Bewerter (Unter-Agent ohne Vorwissen); Astra-Entwürfe angefragt",
+   "link": "Apps/MedizinWissen/entwuerfe/bewertung.md",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "bewertung.md: Platz 1 je Bildschirm, Gegenprobe",
+   "link": "Apps/MedizinWissen/entwuerfe/bewertung.md",
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Vorab freigegeben (Nachtrag 18:15 A); Frage medizinwissen-entwuerfe nur zum Ansehen",
    "link": "",
    "stunden": 4
   },
@@ -376,11 +379,12 @@
    "nr": 36,
    "phase": "Bau",
    "titel": "Proxy-Rezept medizinwissen.ts (Karten + Fragen mit Quelle, Ablehnung von Patientenfragen)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "proxy/src/recipes/medizinwissen.ts + 5 Tests grün (Ablehnung Patientendaten, Quellenpflicht)",
    "link": "",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 0.5
   }
  ],
  "meilensteine": [
@@ -447,6 +451,10 @@
   {
    "datum": "2026-12-14",
    "text": "Start Konto 2: Leitbild AMBOSS, Soll Fassung 1."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwürfe v1, Bewertung, Proxy-Rezept, Astra-Auftrag."
   }
  ],
  "ergebnisse": [
@@ -462,6 +470,13 @@
    "repo_pfad": "Apps/MedizinWissen/SOLL.md",
    "zweig": "claude/medizinwissen-leitbild",
    "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe v1 (Bilder, HTML, Bewertung)",
+   "repo_pfad": "Apps/MedizinWissen/entwuerfe/",
+   "zweig": "claude/medizinwissen-leitbild",
+   "fassung": "v1",
    "datum": "2026-12-14"
   }
  ],
