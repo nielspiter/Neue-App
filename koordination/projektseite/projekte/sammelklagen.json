@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2 (Chat Teil 3)",
  "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
  "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
- "aktualisiert": "2026-12-15 00:50 Wien",
+ "aktualisiert": "2026-12-15",
  "von": "1 App-Programmierung › Sammelklagen (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 38,
- "stand": "Design bestanden: unabhängiger Blindtest in zwei Runden. Neuer Grundstil „Tinte“ (Weiß mit Tintenblau), Start beginnt mit einem Satz („Lufthansa hat noch 4 Tage, um Ihnen 400 € zu zahlen.“). Rechenregeln Flug/Bahn/Fernbus nach EU-Recht mit 37 Prüffällen geschrieben; Astra bewertet noch.",
- "stand_datum": "2026-12-14",
- "naechstes": "App Restitu fertig bauen (Bildschirme, 8 Sprachen), Prüflauf, TestFlight.",
+ "fortschritt": 55,
+ "stand": "App Restitu gebaut: 5 Bildschirme nach dem gewählten Design, Bordkarte wird auf dem iPhone gelesen, eigenes Anschreiben ohne Provision, Fristen mit Erinnerung, 8 Sprachen. Erster Prüflauf läuft; Astra bewertet die Entwürfe.",
+ "stand_datum": "2026-12-15",
+ "naechstes": "Prüflauf grün machen, dann Testversion (TestFlight).",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -127,80 +127,80 @@
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
    "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Astra-Auftrag frage-design-sammelklagen-entwurf-1 in der Warteschlange",
+   "datum": "2026-12-15",
+   "ergebnis": "Astra-Lauf 15.12. 23:40 Wien neu gestartet (blind-1 + entwurf-1)",
    "link": ""
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Claude + blinder Zweitprüfer einig: Platz 1 = Variante 2 auf allen 7 Bildschirmen, Grundstil „Eingangsstempel“; Hängeregister fällt (KI-Look). Astra-Runde ausstehend.",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Platz 1 nach Blindtest 2: Tinte; Fristen V5, Prüfen V4, Verfahren V2, Fall V2, Akten V3, Bezahlseite V2, Ich V2",
    "link": "Apps/Sammelklagen/entwuerfe/bewertung-blind.md"
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Entwurfs-Frage sammelklagen-entwuerfe-v2 mit allen Varianten (vorab freigegeben, Platz 1 wird gebaut)",
    "link": ""
   },
   {
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Apps/Restitu: project.yml, Rezept, Farben „Tinte“, App-Symbol",
    "link": ""
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Eigene Leiste mit 5 Reitern; Start „Ein Satz“ mit Fristfaden",
    "link": ""
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Prüfen: Bordkarte per Kamera auf dem iPhone lesen oder eintippen, Rechnung nach EU-Recht, eigenes Anschreiben, Fristen, Schlichtung",
    "link": ""
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Akten mit Treppe übers Jahr, Verfahren-Liste, Ich mit Sprache, Erinnerungen, Datenblatt",
    "link": ""
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Bezahlseite: Prüfen + 1 Akte gratis, Plus 19,99 €/Jahr oder 2,99 €/Monat, 7 Tage gratis",
    "link": ""
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Alle Texte in 8 Sprachen (Textprüfung grün)",
    "link": ""
   },
   {
@@ -225,9 +225,9 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-15",
+   "ergebnis": "Prüflauf läuft (CI 49411874100)",
    "link": ""
   },
   {
@@ -461,6 +461,20 @@
    "zweig": "claude/sammelklagen-leitbild",
    "fassung": "v2",
    "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwurfs-Frage v2 mit allen Varianten (Tinte)",
+   "repo_pfad": "koordination/projektseite/fragen/sammelklagen-entwuerfe-v2.json",
+   "zweig": "claude/project-thread-cznay1",
+   "fassung": "v2.2",
+   "datum": "2026-12-15"
+  },
+  {
+   "titel": "App Restitu (Quelltext, erste Fassung)",
+   "repo_pfad": "Apps/Restitu/APP.md",
+   "zweig": "claude/sammelklagen-leitbild",
+   "fassung": "0.1",
+   "datum": "2026-12-15"
   }
  ],
  "leitbild_info": {
