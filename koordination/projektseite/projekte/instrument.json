@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Simply Piano (Simply Ltd.)",
  "kurz": "Notenpult: Übe-Begleiter für die eigenen Noten – Notenblatt fotografieren, Übeplan, Metronom mit Tempo-Leiter, Stimmgerät, Tagebuch.",
- "aktualisiert": "2026-12-14 22:00 Wien",
+ "aktualisiert": "2026-12-14 Teil 2",
  "von": "1 App-Programmierung › Instrument lernen (Teil 2, Konto 2)",
  "ampel": "gelb",
- "fortschritt": 55,
- "stand": "App Notenpult geschrieben (8 Sprachen, 44 Tests), Grundstil Stichplatte eingebaut, Prüflauf läuft. Astra wartet auf OpenAI-Guthaben.",
+ "fortschritt": 62,
+ "stand": "Platz 1 eingebaut (Abschnitte auf dem Notenfoto, Üben mit Foto-Ausschnitt), Countdown, Zustände mit Zeichen. Prüflauf 49341410118 wartet auf macOS. Name: Ripeto/Takto, Astra-Lauf läuft.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten, Astra-Entwürfe und Name/Symbol abstimmen, internationalen Namen festlegen (Vorschlag Claude: Ripeto), TestFlight ca. 18.12.",
+ "naechstes": "Prüflauf auswerten, Astra-Ergebnis Name/Logo/Entwürfe abstimmen, Namen übernehmen, TestFlight ca. 18.12.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -235,7 +235,7 @@
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Prüflauf gestartet (Commit 9cb2d7ec)",
+   "ergebnis": "Lauf 49341410118 (Commit 76a77a52, mit Platz-1-Bildschirmen) wartet auf macOS",
    "link": "Zweig claude/instrument-leitbild, Apps/Notenpult"
   },
   {
@@ -331,11 +331,53 @@
   {
    "nr": 34,
    "phase": "Entwürfe",
-   "titel": "Astra-Entwürfe + Astra-Bewertung nachholen (sobald Guthaben da)",
-   "status": "offen",
+   "titel": "Astra-Entwürfe + Astra-Bewertung, Name und Symbol (Astra-Lauf läuft)",
+   "status": "in Arbeit",
    "datum": "",
    "ergebnis": "",
    "link": "koordination/HUERDEN.md"
+  },
+  {
+   "nr": 35,
+   "phase": "Bau",
+   "titel": "Platz 1 einbauen: Abschnitte auf dem Notenfoto (Auswertung V4), Foto-Ausschnitt + Protokoll + große Knöpfe (Üben V5)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "eingebaut, Fotos nur auf dem iPhone, 4 neue Tests",
+   "link": "Apps/Notenpult/Sources/Views/SheetMarks.swift",
+   "stunden": 3,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 36,
+   "phase": "Bau",
+   "titel": "Verbesserungen Zweitprüfer: Zustände mit Zeichen, Countdown bis Vorspiel",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "eingebaut (Rückfrage bei unsicheren Werten: über Angaben korrigieren vorhanden)",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 0.3
+  },
+  {
+   "nr": 37,
+   "phase": "Marke",
+   "titel": "Internationaler Name + Logo (Claude 10 Namen, 3 Logos; Prüfung; Astra blind)",
+   "status": "in Arbeit",
+   "datum": "",
+   "ergebnis": "Claude: Ripeto/Takto gleichauf (Repeto-Ähnlichkeit), Logo-Empfehlung Wiederholung+Tempo-Treppe",
+   "link": "Apps/Notenpult/marke/namen-claude.md",
+   "stunden": 3
+  },
+  {
+   "nr": 38,
+   "phase": "Bau",
+   "titel": "Proxy-Rezept sheetmusic mit Lage der Abschnitte veröffentlichen (proxy.yml)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Rezept erweitert (page, y_top, y_bottom), Tests grün; ohne Veröffentlichung fällt die App auf die Notenlinien-Leiste zurück",
+   "link": "proxy/src/recipes/sheetmusic.ts",
+   "stunden": 0.5
   }
  ],
  "meilensteine": [
@@ -380,6 +422,10 @@
   {
    "datum": "2026-12-14",
    "text": "Entwürfe + Bewertung, App geschrieben (8 Sprachen), Stil Stichplatte eingebaut, Prüflauf gestartet; Übergabe an Teil 2."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Teil 2: Platz 1 der Bildschirme eingebaut, Countdown und Zustands-Zeichen, Namensprüfung und 3 Logo-Entwürfe; Prüflauf gestartet."
   }
  ],
  "ergebnisse": [
