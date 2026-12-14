@@ -24,3 +24,13 @@ Abgeleitet: Tinte-Blau und Stempelrot, Stempel und Formularlinien, Wochen-Streif
 - 3 Maßband-Bogen (`logo-3-massband.svg`): wirkt wie ein Tachometer.
 Probebild: `logos-probe.png`. Offen: Astra-Vorschläge und blinde Bewertung (bis 3 Runden), sobald Astra wieder läuft. Das „M“ im eingebauten Symbol nutzt noch
 eine Ersatzschrift statt Epilogue; das wird beim nächsten Symbol-Lauf korrigiert.
+
+## Runde 1 mit Astra (14.12. 21:38 UTC, 0,33 $) und zweite Claude-Bewertung
+- Astra: eigene 8 Namen (Trinota, Nidario, Foluna, Arcuna, Timbra, Linumi, Papira, Mesilo); Platz 1 **Trinota** 27, 2 Nidario 26, 3 Mamora 25.
+  Einwand: Mamora verkauft „Mama“, die App aber Übersicht und persönliches Heft. Logo: M-Stempel bester bestehender Entwurf; Astra-Favorit „Trimesterheft“
+  (Heft mit drei Registerlaschen + T). Volltext `astra-runde-1.md`.
+- Claude-Unter-Agent blind über 10 Namen: Nidario 27, Trinota 24, … Mamora 15 (geht im Feld der Mama-Apps unter; ES/PT Slang-Anklang „mamar“).
+- Durchschnitt: Nidario 26,5 · Trinota 25,5 · Mamora 20. Gegen Nidario: Nähe zu Nestlé „Nido“ (Kindermilch, gleiche Kategorie).
+  Websuche: keine Marke/App „Trinota“ oder „Nidario“ gefunden.
+- Claude zieht Mamora zurück und schlägt **Trinota** vor; Astra Runde 2 (`frage-name-schwangerschaft-2`) eingereicht. Bis zur Einigung bleibt „Mamora“ in der App
+  (kein doppelter Umbau); danach Name, Symbol und Texte in einem Schritt.

@@ -19,3 +19,4 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 - 2026-12-14 22:01 Wien · Konto 2 · Auftrag 19:50/23:40 (Bildschirm-Katalog) · Katalog aus 23 Videos erstellt (cznay1), Folgen ins SOLL; Prüflauf grün nach Neustart; TestFlight-Upload Mamora gestartet.
 - 2026-12-14 22:23 Wien · Konto 2 · Wecker-Runde, Regel 22:10 „Stau zuerst“ · Astra-Auftrag Name und Logo Runde 1 eingereicht; Vorsorge-Fahrplan gebaut; TestFlight und Prüflauf warten auf Mac-Rechner; Astra Design Runde 2 ausstehend.
 - 2026-12-14 22:57 Wien · Konto 2 · (Vorrang c, Testversion) · Testversion Mamora auf TestFlight hochgeladen (Lauf 49390601843, grün).
+- 2026-12-14 23:23 Wien · Konto 2 · Wecker-Runde (Stau zuerst: Name/Logo) · Astra Name Runde 1 ausgewertet (Trinota vorn), zweite Claude-Bewertung (Nidario/Trinota vorn, Mamora zurückgezogen); Astra Runde 2 eingereicht; Prüflauf Fahrplan wartet.
