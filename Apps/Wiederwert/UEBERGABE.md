@@ -1,6 +1,6 @@
 # Wiederwert: Übergabe (für jeden Chat beider Konten)
 
-Stand: 14.12.2026 15:30 Wien · Chat „1 App-Programmierung › Wiederwert“ (Konto 1, session_01MbRKuDXfV4g4rgN44wMM37; Vorgänger session_01MbRKuEao39bWmQAHL4197r)
+Stand: 14.12.2026 ca. 16:50 Wien · Chat „1 App-Programmierung › Wiederwert“ (Konto 2, session_017o49zEeGnLs3xLxMSi3ucV; übernommen von Konto 1 session_01MbRKuDXfV4g4rgN44wMM37). Wecker „Wecker › Wiederwert (stündlich)“ bis Mi 16.12. 9:00 Wien.
 Startsatz für einen Nachfolger oder den gleichnamigen Chat in Konto 2: „Lies Apps/Wiederwert/UEBERGABE.md auf deinem Zweig und mach weiter.“
 
 Vor jeder Arbeit lesen (alle auf `claude/project-thread-cznay1`, mit `git fetch origin claude/project-thread-cznay1; git show FETCH_HEAD:<pfad>`):
@@ -30,6 +30,19 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
   Feldnamen je Börse fest eintragen, Kategorie und Zustand mit ausfüllen.
 - Reiter „Angebot prüfen“: Archiv-Eintrag `bargainTab` (Video12Archive), ab Werk weg, im Archiv zurückholbar.
 
+## Design neu (Konto 2, 14.12.2026, SOLL.md Nachträge 15:40–18:15) – Vorrang
+- Entwürfe: `entwuerfe/gen_entwuerfe.py` erzeugt `entwuerfe.json` (Format der Entwurfs-Frage) und `auswahl.html`; Bilder mit Playwright (`bilder/`, Skript im Verlauf:
+  je Variante mit Empfehlungs-Stil, Graustufen für M/E, Start in allen 5 Stilen). Frage `koordination/projektseite/fragen/wiederwert-entwuerfe.json` (Status erledigt, vorab freigegeben).
+- Bewertung zweier Claude-Bewerter: `entwuerfe/bewertung.md` (+ `bewertung-*.json`). Platz 1: Start E, Fotos E, Inserate = Prüfliste, Inserat E, Veröffentlichen = geführte Reihe, Profil E; Stil „Preisauszeichner“.
+- Astra Runde 1 (blind, 35 Bilder, Dateinamen zufällig, Zuordnung `entwuerfe/astra-zuordnung.json`): Zeile `frage-design-wiederwert-1` in `docs/qualitaet/gegenlesen/anfrage.txt` (cznay1);
+  Ergebnis kommt als `docs/qualitaet/gegenlesen/frage-design-wiederwert-1.md`. Achtung: jeder Push auf anfrage.txt bricht den wartenden Lauf ab, Zeilen erst nach Ergebnis auskommentieren.
+  Danach Runde 2 (Erwiderung, Name `frage-design-wiederwert-2`, Auftrag mit Stellungnahme) bis Einigung, Ergebnis in `entwuerfe/abstimmung.md`.
+- Gebaut (7a5c80be): `SurfaceStyle.priceTag` (aktiv, `current`), Linien `line/lineWidth`, `ownFonts`; `Design/WWFont.swift` (Bricolage Grotesque ExtraBold, DM Mono Medium,
+  `Resources/Fonts`, `UIAppFonts`); `AppRecipe.activeTheme` (Pink nur mit `NewSurface.isOn`); Laufband in `StackCountFilters` + Zeile `stack.flow.caption` (8 Sprachen).
+  Tests angepasst (`SurfaceContrastTests`, `WW0026LeitfadenTests`), neu `WWFontTests`. Zurück auf Violett: `SurfaceStyle.current = stage1`.
+- Als Nächstes: Etiketten-Zeilen im Stapel (`SurfaceStackRow`), Summe groß in DM Mono, Inserate-Prüfliste, geführtes Veröffentlichen je Börse, Profil „Börsen zuerst“,
+  dann Prüflauf (Wegwerf-Zweig `claude/wiederwert-lauf`, nur `scripts/aktive_apps.txt` = Wiederwert) und TestFlight. Vor dem Lauf prüfen, dass kein anderer Lauf für Wiederwert läuft.
+
 ## Sprachauswahl (14.12.2026, SOLL.md 04:30/04:40)
 - `Sources/L10n.swift`: `AppLanguage` (Schlüssel `appLanguage`, leer = wie das iPhone), `T()` liest das gewählte `<sprache>.lproj`;
   `WiederwertApp` zeichnet `RootView` bei Wechsel neu (`.id`) und setzt `\.locale`. Profilzeile „Sprache“ in `Views/OtherViews.swift`.
@@ -41,7 +54,7 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
 - Prüflauf: Wegwerf-Zweig `claude/wiederwert-lauf` (nur `scripts/aktive_apps.txt` = Wiederwert), Lauf 49293331823. Lauf grün (Neustart nach fehlendem Mac-Rechner); TestFlight-Lauf 49302497365 hat Build **147** hochgeladen (14.12.2026 14:10 UTC).
 
 ## Wer baut
-Konto 1 baut wieder (Nachtrag 03:50 „alle 20 Apps gleichzeitig“ geht der 60-%-Grenze vor), bis ca. 85 % Wochenverbrauch; dann Übergabe an Konto 2.
+Konto 2 seit 14.12.2026 (Inhaber: Hauptarbeit bei Konto 2 bis Mi 16.12. 9:00 Wien). Konto 1 endet still.
 
 ## Meilensteine bis zum App Store (Schätzungen „ca.“; Projektseite ist führend)
 | Meilenstein | Datum | Status | Inhaber nötig |

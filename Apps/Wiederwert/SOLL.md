@@ -593,3 +593,12 @@ Niels-Bezug, alle in Paketen.
 **Offen, braucht Niels, den Mac oder Schlüssel:** Kleinanzeigen-Fenster mit Foto-Weg auf dem echten iPhone (WW-0083), Inserat ändern
 und löschen an der Börse (WW-0086), eBay-Schlüssel und Sandbox-Prüfung, Vinted-Anbindung, Länderschalter (Entscheidung „eine App mit
 Ländereinstellung“), Rechtstexte-Abo, Preis-Entscheidung, Versand der Mail an Flinkanzeigen, Ja zum Einreichen.
+
+## 18. Kein KI-Look und eigenes Aussehen (Inhaber 14.12.2026, SOLL.md Nachträge 16:30–18:15, feste Anforderung)
+- Grundstil „Preisauszeichner“ (Platz 1 der Design-Abstimmung, vorab freigegeben): Schwarz auf Weiß, ein Etiketten-Pink für Preise und Handlungen,
+  Titel in Bricolage Grotesque, Zahlen und Preise in DM Mono, harte 3-pt-Ecken, 1,5-pt-Linien statt Schatten, Hängeetiketten mit Lochung, Perforation.
+- Markenzeichen auf dem Start: Laufband „so wandert jedes Teil“ (vier Stationen in einer Reihe) statt Kacheln; Teile als Hängeetiketten; Kassenzettel „diese Woche verkauft“.
+- Verbotene KI-Standardmuster meiden (Schattenkarten, 2×2-Kacheln, Symbol im farbigen Quadrat, Begrüßung, Ring, Verläufe/Glas, Emoji, Funkeln, nur Systemschrift,
+  überall Titel + grauer Untertitel, gleiche Abstände, zentrierte Leer-Zustände, Creme + Grün/Rost, jede Seite dieselbe Schablone).
+- Prüfung: Claude-Unter-Agent blind + Astra: „Agentur“ statt „KI-Standard“, „klar andere App“ in Graustufen. Ergebnis: `entwuerfe/bewertung.md`, `entwuerfe/abstimmung.md`.
+- Alle anderen Entwürfe und Grundstile bleiben in `entwuerfe/` und sind über `SurfaceStyle` (zentral) austauschbar.
