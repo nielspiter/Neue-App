@@ -1,28 +1,28 @@
 {
  "grunddesign": {
-  "id": "nacht",
-  "name": "Wettkampfscheibe",
+  "id": "limette",
+  "name": "Limette",
   "farben": {
-   "akzent": "#F5C400",
-   "akzent2": "#E0262B",
-   "hintergrund": "#111214",
-   "flaeche": "#1B1C20",
-   "text": "#F2F2EF"
+   "akzent": "#B9E82F",
+   "akzent2": "#F1FAD6",
+   "hintergrund": "#FFFFFF",
+   "flaeche": "#FFFFFF",
+   "text": "#111315"
   },
-  "schrift": "Teko 600 für Titel (Großbuchstaben) und alle Zahlen, Archivo 400/600/700 für Text; beide Schriften (SIL OFL) werden in die App eingebettet, bis dahin SF Pro .condensed als Ersatz",
-  "ecken": "3 pt Karten, Bänder, Knöpfe und Felder; 2 pt Chips; Satz-Punkte rund wie Scheiben; Karten mit 1 pt Rand #34363D statt Schatten",
-  "begruendung": "Übernommen vom Wettkampf: Farbe hat Bedeutung (Gelb = jetzt dran, Rot = Rekord) und Zahlen stehen groß wie auf der Anzeigetafel. Eigen: Graphit statt Bühnenschwarz, Satz-Punkte als kleine Scheiben, schmale Tafel-Ziffern; aus Armlänge und unter Studiolicht am besten lesbar. Beste Lesbarkeit beim schnellen Blick zwischen zwei Sätzen, Farbe mit Bedeutung statt Schmuck, und kein Mitbewerber nutzt Gelb/Rot auf Graphit (der Marktführer setzt auf Blau auf Weiß). Gegenprobe siehe bewertung.md.",
+  "schrift": "Outfit (Titel 600, Zahlen 300) + Figtree (Text) (SIL OFL, in die App eingebettet)",
+  "ecken": "weich (24 px Karten, Kapsel-Knöpfe); feine Linien 1 pt, weiche Schatten statt Rahmen",
+  "begruendung": "Übernommen: Schwarz-Weiß-Klarheit moderner Spitzen-Apps. Eigen: Limette als Fortschrittsfarbe (erledigte Sätze, Wochenziel), Outfit-Zahlen dünn und rund, kein Blau. Blinder Zweitbewerter: Platz 1 mit 83,5 von 100 (vor Eisluft 78, Magnesia 76, alte Wettkampfscheibe 67): am nächsten an der Leichtigkeit von Cal AI, eine frische Akzentfarbe, die weder nach KI-Standard noch nach dem Blau des Marktführers aussieht, 5 von 6 Punkten anders als der Marktführer; dunkle Schrift auf Limette ist gut lesbar (Koralle mit weißer Schrift nur ca. 3:1).",
   "weitere_farben": {
-   "flaeche2": "#26282E",
-   "text_gedaempft": "#A3A3A0",
-   "linie": "#34363D",
-   "auf_akzent": "#0B0B0B",
-   "akzent_hell": "#3A3110",
-   "akzent_hell_text": "#FFD84D",
-   "satz_erledigt": "#2A2610",
-   "leiste": "#141518"
+   "flaeche2": "#F3F4F2",
+   "text_gedaempft": "#6B6F73",
+   "linie": "#E9EBE7",
+   "auf_akzent": "#111315",
+   "akzent_hell": "#F1FAD6",
+   "akzent_hell_text": "#456B00",
+   "satz_erledigt": "#F6FCE4",
+   "leiste": "#FFFFFFEE"
   },
-  "symbole": "SF Symbols in Strichstärke .bold/.heavy, eckige Enden; aktiver Reiter in Akzentfarbe mit Strich darüber (keine Kapsel)"
+  "symbole": "SF Symbols in Strichstärke .regular/.light, runde Enden; aktiver Reiter in Akzentfarbe"
  },
  "bildschirme": [
   {

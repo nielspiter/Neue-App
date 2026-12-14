@@ -1,3 +1,11 @@
+# Design-Abstimmung Claude + Astra
+
+## Runde v2 (14.12. ab 23:40 Wien): leichte Grundstile
+- Claude: 3 Grundstile (Magnesia, Eisluft, Limette), Platz 1 **Limette** (siehe bewertung.md, blinder Zweitbewerter 83,5).
+- Astra: Auftrag ≥ 3 eigene leichte Grundstile eingereiht (Teil 5, 21:55 UTC) → Ergebnis `frage-design-satzbuch-2.md` offen. Danach blinde Gegenbewertung, bis 3 Runden.
+- Bis dahin wird Limette eingebaut (Vorab-Zusage 18:15).
+
+---
 # Satzbuch: Design-Abstimmung Claude ⇄ Astra (SOLL.md Nachtrag 17:45)
 
 | Runde | Stand | Datei |

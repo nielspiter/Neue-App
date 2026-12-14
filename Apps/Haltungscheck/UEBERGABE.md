@@ -1,5 +1,18 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 14.12.2026 ca. 23:45 Wien (Teil 6, session_017o49zDQSKVeDHEy2oZg4pb)
+- Wecker trig_012vq2WTTXtNUuahd7q1o3yw (xx:46) zeigt auf Teil 6. Besitzer in training.json = Teil 6.
+- **To-do 1+2 erledigt:** Alte Entwürfe in `entwuerfe/alt/` (git mv). Neu `entwuerfe/bauen3.py` (aus bauen2.py; Grundstile ersetzt, leichte Hantel, CSS-Zusatz „leicht“),
+  `auswahl.html`, `README.md`, `empfehlung.json`, Bilder `bilder/` (Hauptstil Limette, 35 Varianten) + `bilder/stil-<id>-<Bildschirm>-3.png` + `grundstil-<id>.png`.
+  Bilder per Playwright: Skript-Muster = `.vc .shot` je Artikel abfotografieren, deviceScaleFactor 2.
+- 3 leichte Grundstile: **Limette** (Platz 1: #FFFFFF, Text #111315, Akzent #B9E82F mit dunkler Schrift, Text-Grün #456B00, Outfit 600/300 + Figtree, 24-px-Karten, Kapsel-Knöpfe),
+  Eisluft (Violett #6B4EFF auf #F3F5F9, Sora + DM Sans), Magnesia (Koralle #FF5B3A, Manrope + Inter). Beige-Prüfung ok. Blinder Zweitbewerter: Limette 83,5 · Eisluft 78 · Magnesia 76 · alt 67 (`bewertung.md`).
+- **To-do 5+6 erledigt:** Frage `koordination/projektseite/fragen/training-entwuerfe-v2.json` (cznay1, 38 Bilder, Generator `entwuerfe/frage_v2.py`), Stilregister-Zeilen (alte Wettkampfscheibe als „alt“).
+- **Offen:** (3) Astra-Ergebnis `frage-design-satzbuch-2.md` + `frage-name-satzbuch-2.md` noch nicht da (Gegenlesen-Lauf 49401427247 stand an). (4) Limette einbauen:
+  `Sources/Log/Brand.swift` (Farben oben, Teko/Archivo → Outfit/Figtree, Zahlen Gewicht .light), `Recipe.swift`-Theme, Schriften `Resources/Fonts/` (Outfit + Figtree statisch aus Google-Fonts-Quellen, OFL; Teko/Archivo raus; `project.yml` UIAppFonts),
+  `BarbellGoal`/`PlateBarView` dünn (Muster `barbell()` in bauen3.py). Verbesserungen des Zweitbewerters: „Beenden“ schwarz statt Limette, Pausenleiste als dünner Ring, eigene Menüsymbole.
+- Prüflauf 49387052151 stand 22:40 UTC noch in der Warteschlange → nur [skip ci] pushen; danach Fehler beheben und ein Lauf für Stand inkl. Limette.
+
 ## Stand 14.12.2026 ca. 23:00 Wien (Teil 5 → Teil 6)
 **Wichtigster neuer Auftrag (auftraege.md 23:05, SOLL.md 22:55 + 23:00, Stau-Stufe 2):** Das Aussehen „Wettkampfscheibe“ (Graphit, Gelb/Rot, Teko, 3-px-Ecken)
 fällt durch: zu schwer. Neu für ALLE Varianten: leicht und modern, Anmutung Cal AI (hell, Weißraum, kühle/neutrale helle Flächen, moderne Grotesk,

@@ -1,3 +1,28 @@
+# Bewertung der Entwürfe (Satzbuch)
+
+## Runde v2 · 14.12.2026 ca. 23:40 Wien (Teil 6) · Grundstil „leicht und modern“ (SOLL.md 22:55, 23:00)
+Alte Wettkampfscheibe fällt durch (zu schwer, dunkel); alte Entwürfe in `alt/`. Drei neue leichte Claude-Grundstile in `bauen3.py`, alle sieben Bildschirme
+in jedem Stil umfärbbar (`auswahl.html`), Bilder `bilder/` (Hauptstil) und `bilder/stil-<id>-*.png`.
+
+**Beige-Prüfung (Hex, automatisch):** alle Hintergründe bestanden: Magnesia #FFFFFF/#F2F4F7, Eisluft #F3F5F9/#EDF0F5, Limette #FFFFFF/#F3F4F2 (kühl oder neutral, keine warme Tönung).
+
+**Blinder Zweitbewerter (Claude-Unter-Agent, ohne Namen, Bilder Start + Training, Marktführer als Vergleich):**
+
+| Stil | leicht & modern | KI-/Claude-Standard | schwer/Folie | Abstand Hevy (von 6) | A25 | B20 | C15 | D10 | E20 | F10 | Summe |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Limette** | ja | nein | nein | 5 | 9 | 8 | 8 | 8 | 8 | 9 | **83,5** |
+| Eisluft | ja | teilweise („KI-Startup-Lila“) | nein | 5 | 9 | 8 | 7 | 8 | 6 | 9 | 78 |
+| Magnesia | ja | nein (aber austauschbar) | nein | 4 | 9 | 8 | 7 | 6 | 6 | 9 | 76 |
+| Wettkampfscheibe (alt) | **nein** | nein | **ja** | 5 | 8 | 7 | 6 | 8 | 4 | 8 | 67 |
+
+Claude stimmt zu (Koralle mit weißer Schrift nur 3,08:1 Kontrast; Limette mit dunkler Schrift 12,99:1, Limetten-Text #456B00 auf #F1FAD6 5,78:1).
+**Platz 1 Claude: Limette.** Offene Verbesserungen des Zweitbewerters: (1) Limette sparsamer (Beenden schwarz/umrandet), (2) Kontrast der grünen Texte ≥ 4,5:1 – erfüllt,
+(3) Pausenleiste eigenständiger (dünner Ring statt „−15/+15/Weiter“-Leiste wie Hevy), (4) eigene Menüsymbole statt Hantel/Person, (5) Startkarte weiß mit Haarlinie – umgesetzt.
+Astra-Runde: `docs/qualitaet/gegenlesen/frage-design-satzbuch-2.md` (cznay1) steht noch aus.
+
+---
+(Frühere Runden, Fassung `alt/bewertung-runde1.md`:)
+
 # Satzbuch: feste Bewertung Platz 1 (SOLL.md Nachträge 17:00, 17:15, 17:30, 18:15)
 
 Stand 14.12.2026 ca. 16:30 Wien · Konto 2, Teil 3. Gewichte: A 25 · B 20 · C 15 · D 10 · E 20 · F 10 (Summe bis 5).
