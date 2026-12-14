@@ -339,7 +339,7 @@ struct CheckResultContent: View {
             let marked = item.worst != .fits
             if marked {
                 let marker: Color = ZKStyle.marker
-                word.backgroundColor = marker
+                word[AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute.self] = marker
             }
             out = out + (marked ? Text(word).fontWeight(.semibold) : Text(word))
             if let n = numbers[item.index] {
@@ -354,7 +354,7 @@ struct CheckResultContent: View {
         VStack(alignment: .leading, spacing: 8) {
             ZKRule(weight: ZKStyle.ruleMedium)
             ZKLabel(T("result.read.marked"))
-            Text(Self.markedText(results, flagged: flagged))
+            Self.markedText(results, flagged: flagged)
                 .font(ZKStyle.text(16))
                 .lineSpacing(6)
                 .foregroundStyle(ZKStyle.ink)
