@@ -1,7 +1,12 @@
 {
   "permissions": {
     "allow": [
-      "mcp__claude-code-remote__create_session"
+      "Bash", "Read", "Edit", "Write", "Glob", "Grep", "NotebookEdit",
+      "WebFetch", "WebSearch", "Agent", "Skill", "Monitor",
+      "TaskCreate", "TaskUpdate", "TaskList", "TaskGet", "TaskStop",
+      "SendMessage", "ListAgents", "ReadNotifications",
+      "Artifact", "ArtifactData", "ArtifactComments",
+      "mcp__claude-code-remote", "mcp__claude-artifacts"
     ]
   }
 }
