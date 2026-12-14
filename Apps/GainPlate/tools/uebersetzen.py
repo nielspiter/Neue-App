@@ -18,7 +18,7 @@ PAKET = 120
 NAMEN = {"fr": "French (France)", "es": "Spanish (Spain)", "it": "Italian (Italy)", "pt": "European Portuguese (Portugal)",
          "nl": "Dutch (Netherlands)", "pl": "Polish (Poland)", "de": "German", "en": "British English"}
 EINTRAG = re.compile(r'"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
-PLATZ = re.compile(r"%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:ll|l|h)?[@dDuUxXoOfeEgGcCsSaAi%]")
+PLATZ = re.compile(r"%(?:\d+\$)?[-+#0]*\d*(?:\.\d+)?(?:ll|l|h)?[@dDuUxXoOfeEgGcCsSaAi%]")
 
 
 def entschluesseln(s):

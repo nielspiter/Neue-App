@@ -1,3 +1,4 @@
 # GP-0357: Sprachen für .github/workflows/gp-uebersetzen.yml (eine Zeile ändern startet den Lauf)
 fr es it pt nl pl
 # gestartet 2026-12-14T12:56:03Z
+# Nachlauf Reste 2026-12-14T13:03:05Z
