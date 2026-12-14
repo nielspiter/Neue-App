@@ -27,6 +27,7 @@ Entwurfsseite 15.12. · Bau erster Stand 19.12. · Prüflauf + Testversion 22.12
 
 ## Offen / für den Nachfolger
 - Vor dem Prüflauf: Wohnidee in `scripts/aktive_apps.txt` (nur Steuerung), App-Eintrag in App Store Connect, Proxy mit Rezept `interior` veröffentlichen.
+- Niederländisch: Store-Texte duzen („je“), App-Texte siezen („u“) – vor der Einreichung angleichen.
 - Texte: `qa/strings_gen.py` ist die Quelle aller 8 Sprachen (danach `python3 qa/strings_gen.py`).
 - Quelltext-Wächter meldet 2 Treffer, die nur Wandklar-Tests (DataSheetTests) betreffen; Wohnidee hat diese Tests nicht.
 - Bild der Umgestaltung (Fassung 2) braucht Bild-Ausgang im Proxy (zentrale Aufgabe) + Ja des Inhabers zu laufenden Kosten (Frage `einrichten-bildki`).

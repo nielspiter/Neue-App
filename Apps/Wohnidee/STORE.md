@@ -63,23 +63,23 @@ Prices are rough guides. In 8 languages, selectable in your profile.
 
 - Name (25): Wohnidee : déco avec l’IA
 - Untertitel (30): Photographiez, obtenez un plan
-- Werbetext (154): Photographiez une pièce, choisissez style et budget : couleurs, meubles et lumière pour votre espace, avec prix indicatifs et plan jusqu’à la photo après.
-- Stichwörter (92): décoration,intérieur,salon,peinture,meubles,style,rénovation,idées,aménagement,budget,maison
+- Werbetext (158): Photographiez une pièce, choisissez style et budget : couleurs, meubles et lumière pour votre espace, avec prix indicatifs et plan jusqu’à la photo « après ».
+- Stichwörter (97): décoration,intérieur,salon,peinture murale,meubles,relooking,rénovation,idées,aménagement,chambre
 
 Beschreibung:
 
 Wohnidee transforme la photo de votre pièce en un plan réalisable.
 
 Comment ça marche :
-• Choisissez un style et un budget (16 styles, de 100 € à libre)
+• Choisissez un style et un budget (16 styles, budget de 100 € à illimité)
 • Photographiez votre pièce
 • Recevez une proposition : style, couleurs nommées et liste d’étapes avec prix indicatifs
 
-Votre pièce reste la vôtre : fenêtres, portes et radiateurs restent en place et sont cités dans la proposition.
+Votre pièce reste la vôtre : fenêtres, portes et radiateurs restent en place et sont indiqués dans la proposition.
 
-Le plan vous guide étape par étape jusqu’à la photo après. Cochez ce qui est fait et comparez avant et après.
+Le plan vous guide étape par étape jusqu’à la photo « après ». Cochez ce qui est fait et comparez avant et après.
 
-Autres outils : façade, jardin & balcon, couleur & sol, changer un élément.
+Autres outils : façade de maison, jardin & balcon, couleur & sol, modifier un seul élément.
 
 En toute transparence : les trois premières propositions sont gratuites. Ensuite abonnement annuel ou mensuel, sans formule hebdomadaire, résiliable à tout moment. Pièces, plans et photos sont enregistrés uniquement sur votre iPhone ; pour l’analyse, la photo est brièvement envoyée à un service d’IA et n’y est pas conservée.
 
@@ -90,76 +90,76 @@ Prix indicatifs. En 8 langues, au choix dans le profil.
 - Name (23): Wohnidee: decora con IA
 - Untertitel (29): Haz una foto y recibe un plan
 - Werbetext (150): Fotografía una habitación, elige estilo y presupuesto: colores, muebles y luz para tu espacio, con precios orientativos y un plan hasta la foto final.
-- Stichwörter (89): decoración,interiores,salón,pintura,muebles,estilo,reforma,ideas,hogar,presupuesto,diseño
+- Stichwörter (96): decoración,interiorismo,salón,pintura paredes,muebles,reforma,ideas,hogar,presupuesto,dormitorio
 
 Beschreibung:
 
 Wohnidee convierte la foto de tu habitación en un plan que de verdad puedes llevar a cabo.
 
 Así funciona:
-• Elige estilo y presupuesto (16 estilos, de 100 € a libre)
+• Elige estilo y presupuesto (16 estilos, presupuesto de 100 € a sin límite)
 • Fotografía tu habitación
 • Recibe una propuesta: estilo, colores con nombre y una lista de pasos con precios orientativos
 
-Tu espacio sigue siendo tuyo: ventanas, puertas y radiadores se quedan donde están y aparecen en la propuesta.
+Tu espacio sigue siendo tuyo: ventanas, puertas y radiadores se quedan donde están y se mencionan en la propuesta.
 
-El plan te guía paso a paso hasta la foto del después. Marca lo hecho y compara antes y después.
+El plan te guía paso a paso hasta la foto del «después». Marca lo que ya está hecho y compara antes y después.
 
-Más herramientas: fachada, jardín y balcón, color y suelo, cambiar una pieza.
+Más herramientas: fachada, jardín y balcón, color y suelo, cambiar un solo elemento.
 
-Con transparencia: las tres primeras propuestas son gratis. Después, suscripción anual o mensual, sin plan semanal, cancelable cuando quieras. Espacios, planes y fotos se guardan solo en tu iPhone; para el análisis la foto se envía brevemente a un servicio de IA y no se guarda allí.
+Con total transparencia: las tres primeras propuestas son gratis. Después, suscripción anual o mensual, sin plan semanal, cancelable cuando quieras. Habitaciones, planes y fotos se guardan solo en tu iPhone; para el análisis la foto se envía brevemente a un servicio de IA y no se guarda allí.
 
-Precios orientativos. En 8 idiomas, a elegir en el perfil.
+Precios orientativos. En 8 idiomas, a tu elección en el perfil.
 
 ## IT
 
 - Name (27): Wohnidee: arredare con l’IA
-- Untertitel (27): Fotografa e ricevi un piano
-- Werbetext (139): Fotografa una stanza, scegli stile e budget: colori, mobili e luci per il tuo spazio, con prezzi indicativi e un piano fino alla foto dopo.
-- Stichwörter (88): arredamento,interni,soggiorno,pittura,mobili,stile,ristrutturare,idee,casa,budget,design
+- Untertitel (30): Fotografa e ricevi un progetto
+- Werbetext (152): Fotografa una stanza, scegli stile e budget: colori, mobili e illuminazione per il tuo spazio, con prezzi indicativi e un piano fino alla foto del dopo.
+- Stichwörter (93): arredamento,interior design,soggiorno,pittura pareti,mobili,ristrutturazione,idee,casa,camera
 
 Beschreibung:
 
 Wohnidee trasforma la foto della tua stanza in un piano davvero realizzabile.
 
 Come funziona:
-• Scegli stile e budget (16 stili, da 100 € a libero)
+• Scegli stile e budget (16 stili, budget da 100 € a illimitato)
 • Fotografa la stanza
-• Ricevi una proposta: stile, colori con nome e un elenco di passi con prezzi indicativi
+• Ricevi una proposta: stile, colori con nome e un elenco di passaggi con prezzi indicativi
 
-La tua stanza resta la tua: finestre, porte e termosifoni restano dove sono e sono indicati nella proposta.
+La tua stanza resta la tua: finestre, porte e termosifoni restano dove sono e vengono indicati nella proposta.
 
-Il piano ti guida passo dopo passo fino alla foto dopo. Spunta ciò che è fatto e confronta prima e dopo.
+Il piano ti guida passo dopo passo fino alla foto del dopo. Spunta ciò che è fatto e confronta prima e dopo.
 
-Altri strumenti: esterno di casa, giardino e balcone, colore e pavimento, cambia un pezzo.
+Altri strumenti: facciata, giardino e balcone, colore e pavimento, cambia un singolo elemento.
 
-In trasparenza: le prime tre proposte sono gratis. Poi abbonamento annuale o mensile, nessun piano settimanale, disdicibile in qualsiasi momento. Stanze, piani e foto sono salvati solo sul tuo iPhone; per l’analisi la foto viene inviata brevemente a un servizio di IA e non vi viene conservata.
+In tutta trasparenza: le prime tre proposte sono gratis. Poi abbonamento annuale o mensile, nessun piano settimanale, annullabile in qualsiasi momento. Stanze, piani e foto sono salvati solo sul tuo iPhone; per l’analisi la foto viene inviata brevemente a un servizio di IA e non viene conservata lì.
 
-Prezzi indicativi. In 8 lingue, a scelta nel profilo.
+Prezzi indicativi. In 8 lingue, da scegliere nel profilo.
 
 ## PT
 
 - Name (24): Wohnidee: decorar com IA
 - Untertitel (27): Fotografe e receba um plano
 - Werbetext (141): Fotografe uma divisão, escolha estilo e orçamento: cores, móveis e luz para o seu espaço, com preços indicativos e um plano até à foto final.
-- Stichwörter (88): decoração,interiores,sala,pintura,móveis,estilo,remodelação,ideias,casa,orçamento,design
+- Stichwörter (97): decoração,interiores,sala de estar,pintar paredes,móveis,remodelação,ideias,casa,quarto,orçamento
 
 Beschreibung:
 
 A Wohnidee transforma a foto da sua divisão num plano que pode mesmo pôr em prática.
 
 Como funciona:
-• Escolha estilo e orçamento (16 estilos, de 100 € a livre)
+• Escolha estilo e orçamento (16 estilos, orçamento de 100 € a sem limite)
 • Fotografe a divisão
 • Receba uma proposta: estilo, cores com nome e uma lista de passos com preços indicativos
 
-O seu espaço continua a ser seu: janelas, portas e radiadores ficam onde estão e são indicados na proposta.
+O seu espaço continua a ser seu: janelas, portas e radiadores ficam onde estão e são referidos na proposta.
 
-O plano guia-o passo a passo até à foto depois. Assinale o que está feito e compare antes e depois.
+O plano guia-o passo a passo até à foto do depois. Assinale o que está feito e compare antes e depois.
 
-Mais ferramentas: fachada, jardim e varanda, cor e pavimento, mudar uma peça.
+Mais ferramentas: fachada, jardim e varanda, cor e pavimento, alterar um só elemento.
 
-Com transparência: as três primeiras propostas são grátis. Depois, assinatura anual ou mensal, sem plano semanal, cancelável a qualquer momento. Espaços, planos e fotos ficam guardados só no seu iPhone; para a análise, a foto é enviada brevemente a um serviço de IA e não é guardada lá.
+Com toda a transparência: as três primeiras propostas são grátis. Depois, subscrição anual ou mensal, sem plano semanal, cancelável a qualquer momento. Divisões, planos e fotos ficam guardados só no seu iPhone; para a análise, a foto é enviada brevemente a um serviço de IA e não é guardada lá.
 
 Preços indicativos. Em 8 idiomas, à escolha no perfil.
 
@@ -167,47 +167,47 @@ Preços indicativos. Em 8 idiomas, à escolha no perfil.
 
 - Name (26): Wohnidee: inrichten met AI
 - Untertitel (24): Foto maken, plan krijgen
-- Werbetext (139): Fotografeer een kamer, kies stijl en budget: kleuren, meubels en licht voor precies uw ruimte, met grove prijzen en een plan tot de nafoto.
-- Stichwörter (89): interieur,inrichten,woonkamer,muurverf,meubels,stijl,verbouwen,ideeën,wonen,budget,design
+- Werbetext (149): Fotografeer een kamer, kies stijl en budget: kleuren, meubels en licht voor precies jouw ruimte, met prijsindicaties en een plan tot aan de eindfoto.
+- Stichwörter (96): interieur,woninginrichting,woonkamer,muurverf,meubels,verbouwen,ideeën,slaapkamer,styling,budget
 
 Beschreibung:
 
-Wohnidee maakt van een foto van uw kamer een plan dat u echt kunt uitvoeren.
+Wohnidee maakt van een foto van je kamer een plan dat je echt kunt uitvoeren.
 
 Zo werkt het:
-• Kies stijl en budget (16 stijlen, van 100 € tot vrij)
-• Fotografeer uw kamer
-• Ontvang een voorstel: stijl, kleuren met naam en een lijst stappen met grove prijzen
+• Kies stijl en budget (16 stijlen, budget van 100 € tot onbeperkt)
+• Fotografeer je kamer
+• Ontvang een voorstel: stijl, kleuren met naam en een lijst met stappen en prijsindicaties
 
-Uw ruimte blijft uw ruimte: ramen, deuren en radiatoren blijven waar ze zijn en staan in het voorstel.
+Jouw ruimte blijft jouw ruimte: ramen, deuren en radiatoren blijven waar ze zijn en worden in het voorstel genoemd.
 
-Het stappenplan leidt u stap voor stap naar de nafoto. Vink af wat klaar is en zie voor en na naast elkaar.
+Het stappenplan begeleidt je stap voor stap naar de eindfoto. Vink af wat klaar is en zie voor en na naast elkaar.
 
-Meer hulpmiddelen: buitenkant, tuin & balkon, kleur & vloer, één stuk veranderen.
+Meer functies: gevel, tuin & balkon, kleur & vloer, één onderdeel aanpassen.
 
-Eerlijk: de eerste drie voorstellen zijn gratis. Daarna een jaar- of maandabonnement, geen weekabonnement, altijd opzegbaar. Ruimtes, plannen en foto's worden alleen op uw iPhone bewaard; voor de analyse gaat de foto kort naar een AI-dienst en wordt daar niet bewaard.
+Eerlijk: de eerste drie voorstellen zijn gratis. Daarna een jaar- of maandabonnement, geen weekabonnement, op elk moment opzegbaar. Kamers, plannen en foto's worden alleen op je iPhone bewaard; voor de analyse gaat de foto kort naar een AI-dienst en wordt daar niet bewaard.
 
-Prijzen zijn grove richtwaarden. In 8 talen, te kiezen in het profiel.
+Prijzen zijn globale richtprijzen. In 8 talen, te kiezen in het profiel.
 
 ## PL
 
 - Name (22): Wohnidee: wnętrza z AI
-- Untertitel (25): Zrób zdjęcie, dostań plan
-- Werbetext (137): Sfotografuj pokój, wybierz styl i budżet: kolory, meble i światło dla Twojego wnętrza, z orientacyjnymi cenami i planem aż do zdjęcia po.
-- Stichwörter (76): wnętrza,aranżacja,salon,farba,meble,styl,remont,pomysły,dom,budżet,dekoracje
+- Untertitel (27): Zrób zdjęcie, otrzymaj plan
+- Werbetext (139): Sfotografuj pokój, wybierz styl i budżet: kolory, meble i światło dla Twojego wnętrza, z orientacyjnymi cenami i planem aż do zdjęcia „po”.
+- Stichwörter (86): aranżacja,urządzanie,salon,farba do ścian,meble,remont,pomysły,dom,sypialnia,dekoracje
 
 Beschreibung:
 
 Wohnidee zamienia zdjęcie Twojego pokoju w plan, który naprawdę zrealizujesz.
 
 Jak to działa:
-• Wybierz styl i budżet (16 stylów, od 100 € do dowolnego)
+• Wybierz styl i budżet (16 stylów, budżet od 100 € bez limitu)
 • Sfotografuj pokój
 • Otrzymaj propozycję: styl, kolory z nazwami i listę kroków z orientacyjnymi cenami
 
-Twoje wnętrze pozostaje Twoje: okna, drzwi i grzejniki zostają na miejscu i są wymienione w propozycji.
+Twoje wnętrze pozostaje Twoje: okna, drzwi i grzejniki zostają na miejscu i są wskazane w propozycji.
 
-Plan prowadzi krok po kroku aż do zdjęcia po. Odhaczaj zrobione i porównuj przed i po.
+Plan prowadzi krok po kroku aż do zdjęcia „po”. Odhaczaj wykonane kroki i porównuj „przed” i „po”.
 
 Więcej narzędzi: elewacja, ogród i balkon, kolor i podłoga, zmiana jednego elementu.
 
