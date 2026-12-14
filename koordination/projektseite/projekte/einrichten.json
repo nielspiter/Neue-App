@@ -2,7 +2,7 @@
  "name": "Einrichten mit KI",
  "zustaendig": "Konto 1",
  "ampel": "gruen",
- "fortschritt": 44,
+ "fortschritt": 46,
  "leitbild": "Home AI (HUBX); Abgleich AI Decor – KI Hausdesigner, DecAI",
  "leitbild_info": {
   "apple_login": "unklar",
@@ -524,11 +524,12 @@
    "nr": 26.1,
    "phase": "Veröffentlichung",
    "titel": "Store-Texte gegenlesen lassen (zweites Modell, 7 Fremdsprachen)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "56 Korrekturen (u. a. landesübliche Stichwörter, PT-Portugal-Abo-Wort, NL Anrede); Längen geprüft.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/STORE.md",
+   "stunden": 0.5,
+   "stunden_ist": 0.3
   },
   {
    "nr": 26.2,
@@ -710,6 +711,6 @@
   "Apps/Wohnidee/APP.md",
   "koordination/entscheidungen/einrichten.md"
  ],
- "aktualisiert": "2026-12-14T15:50:00Z",
+ "aktualisiert": "2026-12-14T16:05:00Z",
  "von": "1 App-Programmierung › Einrichten mit KI"
 }
