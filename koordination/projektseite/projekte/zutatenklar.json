@@ -1,554 +1,594 @@
 {
- "id": "zutatenklar",
- "leitbild": "Yuka",
- "stand": "Konto 2 baut. Design-Abstimmung fertig: Claude und Astra haben unabhängig dieselben Entwürfe gewählt. Diese sind mit Astras Verbesserungen in allen vier Hauptbildschirmen eingebaut, in 8 Sprachen. Nächstes: Prüflauf am 15.12., dann Testversion.",
- "stand_datum": "2026-12-14",
- "ampel": "gruen",
- "fortschritt": 64,
- "naechstes": "Prüflauf (Bau + Tests) am 15.12., Fehler beheben, dann Testversion auf TestFlight",
- "niels_muss": "Nichts nötig. Platz 1 nach der Astra-Abstimmung gilt als vorab freigegeben; andere Entwürfe bleiben wählbar.",
- "leitbild_info": {
-  "apple_login": "unklar (Konto ist Pflicht laut Verbraucherzentrale; Anmeldearten nicht belegt)",
-  "icloud": "nein; Abgleich über das Yuka-Konto",
-  "web": "nein (nur Hilfe- und Infoseiten)",
-  "weitere_geraete": "vermutlich über das Konto (nicht belegt)",
-  "quellen": [
-   "https://help.yuka.io/l/en",
-   "https://www.verbraucherzentrale.de/wissen/digitale-welt/apps-und-software/apptest-yuka-der-produktscanner-fuer-drogerie-und-supermarkt-96003"
+  "id": "zutatenklar",
+  "leitbild": "Yuka",
+  "stand": "Platz 1 „Zutatenverzeichnis“ gebaut (noch nicht kompiliert, Prüflauf 15.12.); Name/Logo mit Astra begonnen (Arbeitsname fällt als deutsch durch).",
+  "stand_datum": "2026-12-14",
+  "ampel": "gruen",
+  "fortschritt": 64,
+  "naechstes": "Prüflauf am 15.12. (ab 1:00 Wien), Fehler beheben; Astra-Antworten zu Entwürfen und Name abholen und gemeinsam bewerten; dann TestFlight",
+  "niels_muss": "Nichts nötig. Platz 1 nach der Astra-Abstimmung gilt als vorab freigegeben; andere Entwürfe bleiben wählbar.",
+  "leitbild_info": {
+    "apple_login": "unklar (Konto ist Pflicht laut Verbraucherzentrale; Anmeldearten nicht belegt)",
+    "icloud": "nein; Abgleich über das Yuka-Konto",
+    "web": "nein (nur Hilfe- und Infoseiten)",
+    "weitere_geraete": "vermutlich über das Konto (nicht belegt)",
+    "quellen": [
+      "https://help.yuka.io/l/en",
+      "https://www.verbraucherzentrale.de/wissen/digitale-welt/apps-und-software/apptest-yuka-der-produktscanner-fuer-drogerie-und-supermarkt-96003"
+    ],
+    "folge": "Keine Webversion nötig. Abgleich über das Konto bei Yuka: bei uns im 2. Schritt optional über die eigene iCloud des Nutzers (Verlauf), kein Konto bei uns.",
+    "stand": "2026-12-14"
+  },
+  "meilensteine": [
+    {
+      "titel": "Leitbild mit Funktionsliste",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Soll-Nachtrag + Entwurfsseite Platz 1–4",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Video-Auswertung (Video-Chat)",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Bau Platz 1 (Stil Zutatenverzeichnis) mit 8 Sprachen bis erste Testversion (TestFlight)",
+      "datum": "2026-12-17",
+      "status": "läuft",
+      "schaetzung": true
+    },
+    {
+      "titel": "Rückmeldung Inhaber am iPhone, zweite Runde",
+      "datum": "2026-12-23",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Fachkundiges Gegenlesen Lexikon halal/koscher (braucht Ihr Ja)",
+      "datum": "2027-01-08",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Einreichung bei Apple (nur mit Ihrem Ja)",
+      "datum": "2027-01-15",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "datum": "2027-01-22",
+      "status": "offen",
+      "schaetzung": true
+    }
   ],
-  "folge": "Keine Webversion nötig. Abgleich über das Konto bei Yuka: bei uns im 2. Schritt optional über die eigene iCloud des Nutzers (Verlauf), kein Konto bei uns.",
-  "stand": "2026-12-14"
- },
- "meilensteine": [
-  {
-   "titel": "Leitbild mit Funktionsliste",
-   "datum": "2026-12-14",
-   "status": "erledigt"
-  },
-  {
-   "titel": "Soll-Nachtrag + Entwurfsseite Platz 1–4",
-   "datum": "2026-12-14",
-   "status": "erledigt"
-  },
-  {
-   "titel": "Video-Auswertung (Video-Chat)",
-   "datum": "2026-12-14",
-   "status": "erledigt"
-  },
-  {
-   "titel": "Bau Platz 1 (Stil Zutatenverzeichnis) mit 8 Sprachen bis erste Testversion (TestFlight)",
-   "datum": "2026-12-17",
-   "status": "läuft",
-   "schaetzung": true
-  },
-  {
-   "titel": "Rückmeldung Inhaber am iPhone, zweite Runde",
-   "datum": "2026-12-23",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Fachkundiges Gegenlesen Lexikon halal/koscher (braucht Ihr Ja)",
-   "datum": "2027-01-08",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Einreichung bei Apple (nur mit Ihrem Ja)",
-   "datum": "2027-01-15",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "datum": "2027-01-22",
-   "status": "offen",
-   "schaetzung": true
-  }
- ],
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Yuka bestätigt (US 4,8 bei ca. 89.000; Android 4,7 bei 178.000; ca. 90 Mio. Nutzer); TagHalal nur fachlich für Halal.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Kern: Scan → Urteil mit Farbe und Wort → Begründung; Start = Kamera; Premium Jahresabo 10/15/20 €.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Hilfe-Seiten Premium, Scan, Konto ausgewertet.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
-   "stunden": 1.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gelobt: einfach, werbefrei, Alternativen. Beklagt: fehlende Produkte (Importware) – genau das löst unser Foto statt Barcode.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "4 Video-Links an den Video-Chat.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 5.1,
-   "phase": "Leitbild",
-   "titel": "Video How To Use The Yuka App (2026)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "ausgewertet (Video-Chat)",
-   "link": "https://www.youtube.com/watch?v=zmAdUV_lB3c",
-   "stunden": 0.3
-  },
-  {
-   "nr": 5.2,
-   "phase": "Leitbild",
-   "titel": "Video Yuka App Tutorial",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "ausgewertet (Video-Chat)",
-   "link": "https://www.youtube.com/watch?v=F_ZPJGx1nnc",
-   "stunden": 0.3
-  },
-  {
-   "nr": 5.3,
-   "phase": "Leitbild",
-   "titel": "Video Yuka-App kurz erklärt (deutsch)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "ausgewertet (Video-Chat)",
-   "link": "https://www.youtube.com/watch?v=tZuhsBt4EFM",
-   "stunden": 0.3
-  },
-  {
-   "nr": 5.4,
-   "phase": "Leitbild",
-   "titel": "Video Download & Install Yuka (2026)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "ausgewertet (Video-Chat)",
-   "link": "https://www.youtube.com/watch?v=oV-cSyxQ8zI",
-   "stunden": 0.3
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "33 Videos ausgewertet: Yuka-Leiste History·Recs·Scan·Top·Search, Erkennung ohne Tipp mit Ergebnis-Blatt, Anmelde-Pflicht, Bezahlen nach Wahl. In LEITBILD.md 4a.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Funktionsliste F1–F15 mit Entscheidung je Funktion.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
-   "stunden": 1.5,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "LEITBILD.md: Menüleiste Prüfen · Verlauf · Lexikon · Profil, Start = Kamera, Ergebnis mit einem großen Urteil.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
-   "stunden": 1.5,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "SOLL.md Abschnitt 15: übernommen Start mit Kamera, großes Urteil, zwei Gruppen, Verlauf; weggelassen Barcode, Punktzahl, Konto.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/SOLL.md",
-   "stunden": 1.5,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Bestehende Aufbau-Variante bleibt (Serifen, Tintenblau/Bernstein); Menüleiste jetzt mit Kamera-Knopf in der Mitte.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/SOLL.md",
-   "stunden": 0.5,
-   "stunden_ist": 0.2
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Satz A: 12 Entwürfe (6 Bildschirme × 2).",
-   "link": "https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Satz B: 12 Entwürfe von einem zweiten Modell.",
-   "link": "https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5",
-   "stunden": 2,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Neu nach 15:40: Stil-Auswahl + 4 Bildschirme × 5 Varianten (Apps/Zutatenklar/entwuerfe/gen_frage.py).",
-   "link": "https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5",
-   "stunden": 2,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Entschieden durch Inhaber-Vorgabe (SOLL 17:00/18:15 A) und Einigung Claude + Astra.",
-   "link": "",
-   "stunden": 0.2
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "App-Ordner, Bauplan und Rezept bestehen schon (Vorarbeit).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/",
-   "stunden": 3,
-   "stunden_ist": 0
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Start mit großer Kamera-Fläche; Leiste Prüfen · Verlauf · Kamera · Lexikon · Profil ab Werk.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Sources/Views/HomeView.swift",
-   "stunden": 3,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Ergebnis: großes Urteil oben, „Darauf achten“ und „Nichts Fragliches für dein Profil“.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Sources/Views/ResultViews.swift",
-   "stunden": 3,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Verlauf als zweiter Reiter, Profil mit Sprache.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/",
-   "stunden": 3,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Bezahlseite und Schutz bestehen (Vorarbeit, ehrlich, 10 Prüfungen gratis).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/",
-   "stunden": 3,
-   "stunden_ist": 0
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Alle Texte in 8 Sprachen, Prüfung der Texte grün.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Resources",
-   "stunden": 3,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 20.5,
-   "phase": "Bau",
-   "titel": "Sprachauswahl in der App: Profil → Sprache (Wie das iPhone + 8 Sprachen), sofort wirksam",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Profil → Sprache: Wie das iPhone + 8 Sprachen, sofort wirksam; Test LanguageChoiceTests.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Sources/L10n.swift",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Zweites Modell hat alle 6 Sprachen gegengelesen (34 Feinkorrekturen); Zutaten-Tabelle in 6 Sprachen.",
-   "link": "",
-   "nr": 21,
-   "stunden": 3,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Texte-Prüfung grün; Swift wird nur in der CI übersetzt.",
-   "link": "",
-   "stunden": 3,
-   "stunden_ist": 0.2
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Prüflauf grün: App baut, alle Tests (175) bestanden (Lauf 49297224991).",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49297224991",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 23.5,
-   "phase": "Test",
-   "titel": "Empfohlenen Grundstil „Klar und kühl“ als Theme der App umsetzen (Kobaltblau, Gelb, serifenlose Schrift)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Kobaltblau/Gelb, serifenlos, AccentColor; Prüflauf am 15.12. (Tagesgrenze 3 Läufe erreicht). Ersetzt durch Stil „Zutatenverzeichnis“ (Fassung 2).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Sources/Recipe.swift",
-   "stunden": 2,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 23.6,
-   "phase": "Entwurf",
-   "titel": "Konto 2 übernimmt Zutatenklar (Anweisung Inhaber 14.12. 17:55)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Übernahme-Commit gepusht, Meldung an die Steuerung.",
-   "link": "",
-   "stunden": 0.2,
-   "stunden_ist": 0.2
-  },
-  {
-   "nr": 23.7,
-   "phase": "Entwurf",
-   "titel": "5 eigene Grundstile nach SOLL 16:30 (Inspiration, eigenes Schriftpaar, Formensprache) + Stilregister",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Zutatenverzeichnis (Empfehlung), Kassenbon, Kreidetafel, Prüfstempel, Gewürzregal; im Stilregister eingetragen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/gen_frage2.py",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 23.8,
-   "phase": "Entwurf",
-   "titel": "Bildschirme neu ohne KI-Look, Abstand zu Yuka (sichtbar ≥ 4/6, Aufbau ≥ 3/6), Markenzeichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "4 Bildschirme × 5 Varianten; Platz 1 sichtbar 6/6, Aufbau 4–6/6 anders; Markenzeichen Etikett-Rahmen und Prüfstreifen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/bewertung.md",
-   "stunden": 3,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 23.9,
-   "phase": "Entwurf",
-   "titel": "Feste Bewertung A–F mit zweitem Bewerter (blind) und Gegenproben Graustufen + KI-Look",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Zweitprüfer: „Agentur“, „klar andere App“; Verlauf-Platz 1 gewechselt auf „Antworten zuerst mit Zählleiste“.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/bewertung.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 23.95,
-   "phase": "Entwurf",
-   "titel": "Design-Abstimmung mit Astra (bis 3 Runden)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Einigung in Runde 1 auf allen vier Bildschirmen (Astra 4,10 / 4,05 / 3,70 / 4,10 von 5); Verbesserungen eingebaut.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/abstimmung.md",
-   "stunden": 2
-  },
-  {
-   "nr": 23.97,
-   "phase": "Bau",
-   "titel": "Stil „Zutatenverzeichnis“ und Platz 1 aller Bildschirme in der App (eigene Schriften, Linien statt Karten)",
-   "status": "läuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Stil und vier Hauptbildschirme umgebaut (Commit 866a8064, Zweig claude/zutatenklar-leitbild); Prüflauf am 15.12.",
-   "link": "",
-   "stunden": 5
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild Zutatenklar (Yuka)",
-   "art": "Analyse",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
-   "beschreibung": "Branchenführer, Bewertungen, Funktionsliste F1–F15",
-   "repo_pfad": "Apps/Zutatenklar/LEITBILD.md",
-   "zweig": "claude/zutatenklar-leitbild"
-  },
-  {
-   "titel": "Entwurfsseite Zutatenklar (Platz 1–4 je Bildschirm)",
-   "art": "Entwürfe",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5",
-   "beschreibung": "6 Bildschirme × 4 Entwürfe (Claude und zweites Modell), Platz 1 wird gebaut",
-   "repo_pfad": "Apps/Zutatenklar/entwuerfe/index.html",
-   "zweig": "claude/zutatenklar-leitbild"
-  },
-  {
-   "titel": "Entwurfs-Auswahl Zutatenklar (5 Stile, 4 Bildschirme × 5 Varianten)",
-   "art": "Entwürfe",
-   "version": "2",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/auswahl.html",
-   "repo_pfad": "Apps/Zutatenklar/entwuerfe/auswahl.html",
-   "zweig": "claude/zutatenklar-leitbild",
-   "beschreibung": "Stil umschaltbar, je Bildschirm Marktführer Yuka zum Vergleich und Empfehlung"
-  },
-  {
-   "titel": "Entwürfe Fassung 2 (5 Stile, 4 Bildschirme × 5 Varianten)",
-   "repo_pfad": "Apps/Zutatenklar/entwuerfe/auswahl2.html",
-   "zweig": "claude/zutatenklar-leitbild",
-   "fassung": "2",
-   "datum": "2026-12-14"
-  }
- ],
- "festlegungen": [
-  "Leitbild Yuka für Aufbau und Bedienung, TagHalal nur fachlich (Empfehlung bis zur Antwort)",
-  "8 Sprachen und Sprachauswahl in der App (Inhaber 14.12.)",
-  "Kein Barcode, keine Punktzahl, Profil verlässt nie das Gerät",
-  "Gebaut wird mit Platz 1 der Entwurfsseite, bis der Inhaber anders wählt"
- ]
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Yuka bestätigt (US 4,8 bei ca. 89.000; Android 4,7 bei 178.000; ca. 90 Mio. Nutzer); TagHalal nur fachlich für Halal.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Kern: Scan → Urteil mit Farbe und Wort → Begründung; Start = Kamera; Premium Jahresabo 10/15/20 €.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Hilfe-Seiten Premium, Scan, Konto ausgewertet.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
+      "stunden": 1.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gelobt: einfach, werbefrei, Alternativen. Beklagt: fehlende Produkte (Importware) – genau das löst unser Foto statt Barcode.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "4 Video-Links an den Video-Chat.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 5.1,
+      "phase": "Leitbild",
+      "titel": "Video How To Use The Yuka App (2026)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "ausgewertet (Video-Chat)",
+      "link": "https://www.youtube.com/watch?v=zmAdUV_lB3c",
+      "stunden": 0.3
+    },
+    {
+      "nr": 5.2,
+      "phase": "Leitbild",
+      "titel": "Video Yuka App Tutorial",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "ausgewertet (Video-Chat)",
+      "link": "https://www.youtube.com/watch?v=F_ZPJGx1nnc",
+      "stunden": 0.3
+    },
+    {
+      "nr": 5.3,
+      "phase": "Leitbild",
+      "titel": "Video Yuka-App kurz erklärt (deutsch)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "ausgewertet (Video-Chat)",
+      "link": "https://www.youtube.com/watch?v=tZuhsBt4EFM",
+      "stunden": 0.3
+    },
+    {
+      "nr": 5.4,
+      "phase": "Leitbild",
+      "titel": "Video Download & Install Yuka (2026)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "ausgewertet (Video-Chat)",
+      "link": "https://www.youtube.com/watch?v=oV-cSyxQ8zI",
+      "stunden": 0.3
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "33 Videos ausgewertet: Yuka-Leiste History·Recs·Scan·Top·Search, Erkennung ohne Tipp mit Ergebnis-Blatt, Anmelde-Pflicht, Bezahlen nach Wahl. In LEITBILD.md 4a.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Funktionsliste F1–F15 mit Entscheidung je Funktion.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
+      "stunden": 1.5,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "LEITBILD.md: Menüleiste Prüfen · Verlauf · Lexikon · Profil, Start = Kamera, Ergebnis mit einem großen Urteil.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
+      "stunden": 1.5,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "SOLL.md Abschnitt 15: übernommen Start mit Kamera, großes Urteil, zwei Gruppen, Verlauf; weggelassen Barcode, Punktzahl, Konto.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/SOLL.md",
+      "stunden": 1.5,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Bestehende Aufbau-Variante bleibt (Serifen, Tintenblau/Bernstein); Menüleiste jetzt mit Kamera-Knopf in der Mitte.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/SOLL.md",
+      "stunden": 0.5,
+      "stunden_ist": 0.2
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Satz A: 12 Entwürfe (6 Bildschirme × 2).",
+      "link": "https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Satz B: 12 Entwürfe von einem zweiten Modell.",
+      "link": "https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5",
+      "stunden": 2,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Neu nach 15:40: Stil-Auswahl + 4 Bildschirme × 5 Varianten (Apps/Zutatenklar/entwuerfe/gen_frage.py).",
+      "link": "https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5",
+      "stunden": 2,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Entschieden durch Inhaber-Vorgabe (SOLL 17:00/18:15 A) und Einigung Claude + Astra.",
+      "link": "",
+      "stunden": 0.2
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "App-Ordner, Bauplan und Rezept bestehen schon (Vorarbeit).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/",
+      "stunden": 3,
+      "stunden_ist": 0
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Start mit großer Kamera-Fläche; Leiste Prüfen · Verlauf · Kamera · Lexikon · Profil ab Werk.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Sources/Views/HomeView.swift",
+      "stunden": 3,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Ergebnis: großes Urteil oben, „Darauf achten“ und „Nichts Fragliches für dein Profil“.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Sources/Views/ResultViews.swift",
+      "stunden": 3,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Verlauf als zweiter Reiter, Profil mit Sprache.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/",
+      "stunden": 3,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Bezahlseite und Schutz bestehen (Vorarbeit, ehrlich, 10 Prüfungen gratis).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/",
+      "stunden": 3,
+      "stunden_ist": 0
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Alle Texte in 8 Sprachen, Prüfung der Texte grün.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Resources",
+      "stunden": 3,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 20.5,
+      "phase": "Bau",
+      "titel": "Sprachauswahl in der App: Profil → Sprache (Wie das iPhone + 8 Sprachen), sofort wirksam",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Profil → Sprache: Wie das iPhone + 8 Sprachen, sofort wirksam; Test LanguageChoiceTests.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Sources/L10n.swift",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Zweites Modell hat alle 6 Sprachen gegengelesen (34 Feinkorrekturen); Zutaten-Tabelle in 6 Sprachen.",
+      "link": "",
+      "nr": 21,
+      "stunden": 3,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Texte-Prüfung grün; Swift wird nur in der CI übersetzt.",
+      "link": "",
+      "stunden": 3,
+      "stunden_ist": 0.2
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Prüflauf grün: App baut, alle Tests (175) bestanden (Lauf 49297224991).",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49297224991",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 23.5,
+      "phase": "Test",
+      "titel": "Empfohlenen Grundstil „Klar und kühl“ als Theme der App umsetzen (Kobaltblau, Gelb, serifenlose Schrift)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Kobaltblau/Gelb, serifenlos, AccentColor; Prüflauf am 15.12. (Tagesgrenze 3 Läufe erreicht). Ersetzt durch Stil „Zutatenverzeichnis“ (Fassung 2).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Sources/Recipe.swift",
+      "stunden": 2,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 23.6,
+      "phase": "Entwurf",
+      "titel": "Konto 2 übernimmt Zutatenklar (Anweisung Inhaber 14.12. 17:55)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Übernahme-Commit gepusht, Meldung an die Steuerung.",
+      "link": "",
+      "stunden": 0.2,
+      "stunden_ist": 0.2
+    },
+    {
+      "nr": 23.7,
+      "phase": "Entwurf",
+      "titel": "5 eigene Grundstile nach SOLL 16:30 (Inspiration, eigenes Schriftpaar, Formensprache) + Stilregister",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Zutatenverzeichnis (Empfehlung), Kassenbon, Kreidetafel, Prüfstempel, Gewürzregal; im Stilregister eingetragen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/gen_frage2.py",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 23.8,
+      "phase": "Entwurf",
+      "titel": "Bildschirme neu ohne KI-Look, Abstand zu Yuka (sichtbar ≥ 4/6, Aufbau ≥ 3/6), Markenzeichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "4 Bildschirme × 5 Varianten; Platz 1 sichtbar 6/6, Aufbau 4–6/6 anders; Markenzeichen Etikett-Rahmen und Prüfstreifen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/bewertung.md",
+      "stunden": 3,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 23.9,
+      "phase": "Entwurf",
+      "titel": "Feste Bewertung A–F mit zweitem Bewerter (blind) und Gegenproben Graustufen + KI-Look",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Zweitprüfer: „Agentur“, „klar andere App“; Verlauf-Platz 1 gewechselt auf „Antworten zuerst mit Zählleiste“.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/bewertung.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 23.95,
+      "phase": "Entwurf",
+      "titel": "Design-Abstimmung mit Astra (bis 3 Runden)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Einigung in Runde 1 auf allen vier Bildschirmen (Astra 4,10 / 4,05 / 3,70 / 4,10 von 5); Verbesserungen eingebaut.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/abstimmung.md",
+      "stunden": 2
+    },
+    {
+      "nr": 23.97,
+      "phase": "Bau",
+      "titel": "Stil „Zutatenverzeichnis“ und Platz 1 aller Bildschirme in der App (eigene Schriften, Linien statt Karten)",
+      "status": "läuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Stil und vier Hauptbildschirme umgebaut (Commit 866a8064, Zweig claude/zutatenklar-leitbild); Prüflauf am 15.12.",
+      "link": "",
+      "stunden": 5
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 30,
+      "phase": "Planung",
+      "titel": "Recherche Videos (Variante C: 45 Yuka + 15 CodeCheck + 15 Open Food Facts)",
+      "status": "läuft",
+      "datum": "2026-12-14",
+      "ergebnis": "34 von 75 Videos ausgewertet (Video-Chat), Bildschirm-Katalog fehlt noch",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 31,
+      "phase": "Planung",
+      "titel": "Name international (Claude + Astra, bis 3 Runden)",
+      "status": "läuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Claude: 10 Namen geprüft, Platz 1 Komposa (Apps/Zutatenklar/marke/namen-claude.md); Astra-Auftrag frage-name-zutatenklar-1 eingereicht",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 32,
+      "phase": "Planung",
+      "titel": "Logo / App-Symbol (Claude + Astra)",
+      "status": "läuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Claude: 3 Entwürfe (marke/logo-claude-A/B/C.svg), Empfehlung C „Fußnote“; Astra im selben Auftrag",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 33,
+      "phase": "Planung",
+      "titel": "Designvorlagen nach Dauerregel (≥ 3 Claude + ≥ 3 Astra) aus der Markenidee",
+      "status": "läuft",
+      "datum": "2026-12-14",
+      "ergebnis": "Claude: 5 Stile (Fassung 2); Astra-Entwürfe frage-design-zutatenklar-entwurf-1 ausstehend",
+      "link": "",
+      "stunden": 3
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild Zutatenklar (Yuka)",
+      "art": "Analyse",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/LEITBILD.md",
+      "beschreibung": "Branchenführer, Bewertungen, Funktionsliste F1–F15",
+      "repo_pfad": "Apps/Zutatenklar/LEITBILD.md",
+      "zweig": "claude/zutatenklar-leitbild"
+    },
+    {
+      "titel": "Entwurfsseite Zutatenklar (Platz 1–4 je Bildschirm)",
+      "art": "Entwürfe",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5",
+      "beschreibung": "6 Bildschirme × 4 Entwürfe (Claude und zweites Modell), Platz 1 wird gebaut",
+      "repo_pfad": "Apps/Zutatenklar/entwuerfe/index.html",
+      "zweig": "claude/zutatenklar-leitbild"
+    },
+    {
+      "titel": "Entwurfs-Auswahl Zutatenklar (5 Stile, 4 Bildschirme × 5 Varianten)",
+      "art": "Entwürfe",
+      "version": "2",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/entwuerfe/auswahl.html",
+      "repo_pfad": "Apps/Zutatenklar/entwuerfe/auswahl.html",
+      "zweig": "claude/zutatenklar-leitbild",
+      "beschreibung": "Stil umschaltbar, je Bildschirm Marktführer Yuka zum Vergleich und Empfehlung"
+    },
+    {
+      "titel": "Entwürfe Fassung 2 (5 Stile, 4 Bildschirme × 5 Varianten)",
+      "repo_pfad": "Apps/Zutatenklar/entwuerfe/auswahl2.html",
+      "zweig": "claude/zutatenklar-leitbild",
+      "fassung": "2",
+      "datum": "2026-12-14"
+    }
+  ],
+  "festlegungen": [
+    "Leitbild Yuka für Aufbau und Bedienung, TagHalal nur fachlich (Empfehlung bis zur Antwort)",
+    "8 Sprachen und Sprachauswahl in der App (Inhaber 14.12.)",
+    "Kein Barcode, keine Punktzahl, Profil verlässt nie das Gerät",
+    "Gebaut wird mit Platz 1 der Entwurfsseite, bis der Inhaber anders wählt"
+  ]
 }
