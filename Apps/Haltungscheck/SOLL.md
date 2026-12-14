@@ -1,4 +1,107 @@
-# Soll-Konzept: Haltungscheck
+# Soll-Konzept: Trainings-Tagebuch (App-Ordner Haltungscheck, Arbeitsname „Satzbuch“)
+
+Stand: 14.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: Bau mit Platz 1 läuft (Zweig `claude/training-leitbild`) · Punktzahl: nicht neu bewertet ·
+Vermerk: Vorsprung ungeprüft. Neuer Zuschnitt nach `LEITBILD.md` Abschnitt 3 (Leitbild Hevy, Abgleich Strong): **Tagebuch zuerst,
+Technik-Prüfung als Baustein.** Entwürfe und Rangliste: `entwuerfe/README.md`, Seite https://claude.ai/artifact/CbAohDaUwkWM67G826LVea.
+
+Quellen: `LEITBILD.md`, `leitbild-recherche.md`, Rangliste ohne Kapital (Eintrag `kraft`, cznay1), altes Soll im Anhang unten.
+
+## 1. Anspruch
+
+Für Menschen ab 16, die ohne Trainer Krafttraining machen: Training in wenigen Tipps eintragen (Satz, kg, Wiederholungen,
+Pausen-Uhr, Vorwert vom letzten Mal), den eigenen Fortschritt sehen und bei Bedarf die Technik per Foto oder Video prüfen.
+Besser als das Leitbild, wenn: kein Konto nötig, ganzer Verlauf immer gratis, Bezahlseite erst nach dem ersten Training,
+klare Begründung „Jetzt steigern?“, und Technik-Prüfung auf der Übungs-Seite (hat das Leitbild nicht).
+Stärkste Alternative: Hevy gratis (4,9 Sterne, über 18 Mio. Nutzer), Strong; ohne App: Notizbuch oder Notizen-App.
+
+## 2. Bedarfsblatt
+
+| Frage | Antwort |
+| --- | --- |
+| Wer zahlt | Fortgeschrittene, die mehr als 3 Routinen, eigene Übungen, alle Diagramme oder KI-Technik-Checks wollen |
+| Moment | nach 2 bis 4 Wochen Tagebuch, wenn Routinen und Diagramme wichtig werden; vor einem neuen schweren Block (Technik) |
+| Wie oft | Tagebuch 2–5× pro Woche, Technik-Check etwa monatlich |
+| Heutige Alternative | Hevy Pro 23,99 $/Jahr, Strong 29,99 $/Jahr, Fitbod 95,99 $/Jahr; Trainer-Stunde 50–80 € |
+| Modell | Abo (Jahr mit 7 Tagen gratis, Monat); kein Wochen-Abo. Preis: FRAGE an den Inhaber (Empfehlung 24,99 €/Jahr, 3,99 €/Monat), bis dahin `APP.md` |
+| Belegstärke | mittel (Nutzerzahlen und Preise des Leitbilds belegt, eigene Zahlungsbereitschaft nicht gemessen) |
+| Zurückstellen, wenn | Technik-Baustein im Freigabetest durchfällt und das Tagebuch allein keinen eigenen Nutzen gegenüber Hevy zeigt (Apple 4.3) |
+
+## 3. Freigabetest
+
+Tagebuch: rechnet nur, was eingetragen ist (Volumen = Summe kg × Wdh. der erledigten Sätze; Rekord = höchstes Gewicht,
+höchstes geschätztes 1-Wdh.-Maximum nach Epley, meiste Wiederholungen). Keine Schätzung über den Körper.
+Technik: unverändert aus dem Anhang (Sperrfehler: Entwarnung bei rundem Rücken unter Last; „nicht beurteilbar“ statt Raten).
+
+## 4. Konkurrenten (Einzelheiten `LEITBILD.md` Abschnitt 1)
+
+| App | Größte Stärke | Größte Schwäche | Beleg |
+| --- | --- | --- | --- |
+| Hevy | schnellstes Eintragen, Vorwert, Pausen-Uhr, groß und gratis | Konto Pflicht, Verlauf nach 3 Monaten bezahlt, sozialer Strom | `leitbild-recherche.md` |
+| Strong | ruhig, ausgereift | gratis nur 3 Routinen, teurer | dito |
+| Fitbod | stellt Trainings selbst zusammen | teuer, wenig Kontrolle | dito |
+
+## 5. Pflicht
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P1 | Menü **Verlauf · Training · Ich** (klassisch mit Wörtern) | drei Reiter, Start auf „Training“ beim ersten Öffnen | im Bau |
+| P2 | Leeres Training starten (1 Tipp), Routine starten (2 Tipps) | Tipps zählen | im Bau |
+| P3 | Übungs-Bibliothek ca. 60 Grundübungen, Suche, Filter Muskel; eigene Übungen (gratis 7) | Liste, Suche, Anlegen | im Bau |
+| P4 | Satz-Zeilen: Nr. · Vorwert · kg · Wdh. · Haken; Satz-Art (Aufwärmen, normal, Drop, bis Versagen) | Tipp auf Vorwert übernimmt Werte | im Bau |
+| P5 | Pausen-Uhr startet nach dem Haken, ±15 s, überspringen, Standard in den Einstellungen | Uhr läuft, Ton/Vibration am Ende | im Bau |
+| P6 | Beenden → Speichern (Titel, Notiz, Gefühl 1–5) → Zusammenfassung (n-tes Training, Wochen-Serie, Rekorde) | Datensatz und Seite | im Bau |
+| P7 | Routinen in Ordnern; 6 Einsteiger-Pläne mit eigenen Texten; gratis 3 eigene Routinen | Anlegen, Starten | im Bau |
+| P8 | Übungs-Seite mit Reitern Übersicht · Verlauf · Technik · Rekorde | Reiter vorhanden | im Bau |
+| P9 | Verlauf: Wochen-Serie, Trainings als Karten (Dauer, Volumen, Übungen, Rekorde) | Karten nach Datum | im Bau |
+| P10 | Ich: Kopf (Zahl Trainings, 12-Wochen-Diagramm), Statistik, Übungen, Kalender, Technik-Korrekturen, Einstellungen | Einträge vorhanden | im Bau |
+| P11 | Statistik: Volumen je Woche, Muskel-Verteilung, Rekorde mit Datum — ganzer Zeitraum gratis | Diagramme | im Bau |
+| P12 | Laufendes Training übersteht Schließen der App (wird gespeichert und fortgesetzt) | App beenden, neu öffnen | im Bau |
+| P13 | Texte DE + EN, Daten nur auf dem iPhone, Export als CSV | `check_strings.py`, Export-Datei | im Bau |
+
+## 6. Vorsprung
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| V1 | **Technik-Reiter** auf der Übungs-Seite: Foto- oder Video-Prüfung mit Gelenkwinkeln (Video bleibt auf dem iPhone, gratis) | Reiter öffnet den bisherigen Ablauf mit der passenden Übung | im Bau |
+| V2 | **„Steigern?“-Hinweis mit Begründung**: alle Arbeitssätze mit Ziel-Wdh. erreicht → Vorschlag +2,5 kg (Beine +5 kg), sonst „Gewicht halten“ | Hinweis unter der Übung, Text nennt den Grund | im Bau |
+| V3 | **Kein Konto, ganzer Verlauf und alle eigenen Trainings immer gratis** | keine Anmeldung, keine Sperre im Verlauf | im Bau |
+| V4 | Bezahlseite erst nach dem ersten gespeicherten Training (Messlatte A1) | erscheint genau einmal nach Training 1 | im Bau |
+
+## 7. Vermeiden
+
+| Nr. | Fehler | Woran ein Test ihn erkennt |
+| --- | --- | --- |
+| X1 | Sozialer Strom, Pflicht-Konto | kein Netzzugriff außer KI-Technik-Check |
+| X2 | Bezahlschranke vor dem Eintragen oder vor dem eigenen Verlauf | Verlauf ohne Abo vollständig |
+| X3 | Pausen-Uhr verliert Zeit im Hintergrund | Uhr rechnet mit Endzeit statt Zählern |
+| X4 | Versprechen von Muskelzuwachs oder Kraft „in X Wochen“ | keine solchen Texte |
+| X5 | Leistungsdruck für Einsteiger (Rangliste, Vergleich mit anderen) | nur Vergleich mit sich selbst |
+
+## 8. Datenblatt
+
+Das Tagebuch selbst verlässt das iPhone nie (Trainings, Routinen, Maße, eigene Übungen). Übertragen wird nur beim KI-Technik-Check,
+genau wie im Datenblatt von `APP.md` (Anhang unten, Abschnitt „Datenblatt“). Zahlen aus dem Tagebuch (kg, Wdh.) gehen nicht mit.
+
+## 9. Punktzahl
+
+Nicht neu bewertet. Bewertung erst nach dem ersten Prüflauf (braucht das Ja des Inhabers, Regel 10.12.).
+
+## 10. Tipps je Kernaufgabe (Soll)
+
+Training mit einem Satz 6 (Leeres Training, + Übung, Übung wählen, Vorwert, Haken, Beenden+Speichern) · weiterer Satz 2 ·
+Routine starten 2 · Verlauf einer Übung 2 · Statistik 2 · Technik prüfen 3.
+
+## 11. Gratis und Abo (Vorschlag, Preise FRAGE)
+
+Gratis: unbegrenzt Trainings und Verlauf, 3 eigene Routinen, 7 eigene Übungen, alle Einsteiger-Pläne, 3 KI-Technik-Checks,
+Video-Prüfung auf dem iPhone. Abo: unbegrenzt Routinen und eigene Übungen, KI-Technik-Checks, Rückfragen zur Technik.
+Diagramme: ganzer Zeitraum gratis (bewusst großzügiger als das Leitbild, das nach 3 Monaten sperrt).
+
+---
+
+## Anhang: Soll des Bausteins „Technik“ (bisheriger Haltungscheck, Stand bis 30.11.2026)
+
+Gilt weiter für den Reiter „Technik“ der Übungs-Seite (Freigabetest, Sperrfehler, Datenblatt, Vermeiden). Abschnittsnummern unten beziehen sich auf diesen Anhang.
 
 Stand: 2026-11-28 · Punktzahl: **nicht nach Fassung 3.0 bewertet.** Selbstnote nach Fassung 1.2: 80 (Code-Stand 6065a8b);
 Gegenprüfung nach Fassung 2.0: 52,5 (vorläufig). Mac-Bau, Bildschirmfotos und Testfotos stehen aus.

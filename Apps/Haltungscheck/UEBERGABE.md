@@ -11,9 +11,10 @@
 - Video-Ergebnisse unter `docs/leitbild/videos/Haltungscheck/` (cznay1): noch keine (nur suche.md).
 
 - 14.12. 01:04 UTC: Bau geht weiter in „Teil 2“ (session_017o49zBpwuTe2Ru4Rvs7JdW); Teil 1 ruht.
+- 14.12. 01:20 UTC (Teil 2): Meldung „Teil 2 übernimmt“ gesendet. Schritt 1 erledigt: `SOLL.md` neu (Tagebuch zuerst, alter Inhalt als Anhang „Baustein Technik“). Antworten zu Name/Preis/Plätzen: noch keine (geprüft in an-zweiten-zugang.md).
 
 ## Nächste Schritte (Bau mit Platz 1, offline, ohne CI-Lauf)
-1. `SOLL.md` nach LEITBILD Abschnitt 3 nachziehen (neuer Zuschnitt: Tagebuch zuerst, Technik als Baustein).
+1. ~~`SOLL.md` nachziehen~~ erledigt 14.12.
 2. Datenmodell: Training, Übung (Bibliothek ca. 60 Grundübungen, eigene Übungen), Satz (kg, Wdh., Art, erledigt), Routine, Ordner; SwiftData, nur lokal.
 3. Reiter: Verlauf (Start-A1), Training (Leiste-A1 + laufendes Training Training-B1 mit Pausen-Uhr, Vorwert, Steigern-Hinweis), Ich (Ich-B1, Statistik-B1).
 4. Übungs-Seite mit Reitern Übersicht · Verlauf · Technik · Rekorde; Technik = bisheriger Haltungscheck-Ablauf (Uebung-B1).

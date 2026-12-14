@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis. Die jüngste Anweisung zum Projekt gilt.
 
+- 14.12. 02:20 · Konto 2 · Steuerung Konto 2: „Lies Apps/Haltungscheck/UEBERGABE.md … SOLL.md nachziehen und mit Platz 1 je Bildschirm vorläufig bauen“ · Ergebnis: Teil 2 übernommen (Meldung an Steuerung); `SOLL.md` neu: Tagebuch zuerst (Pflicht P1–P13, Vorsprung V1–V4, Vermeiden X1–X5), altes Haltungscheck-Soll als Anhang „Baustein Technik“; Name/Preis weiter offen (Arbeitsname „Satzbuch“)
 - 14.12. 02:50 · Konto 2 · (Schritt) · Ergebnis: Entwurfsseite Platz 1–4 je Bildschirm veröffentlicht https://claude.ai/artifact/CbAohDaUwkWM67G826LVea; Fragen Name/Preis an die Steuerung; weiter mit Bau nach Platz 1
 - 14.12. 02:20 · Konto 2 · Steuerung Konto 2: „Lies Apps/Haltungscheck/UEBERGABE.md … und mach weiter“ · ÜBERNOMMEN gemeldet; Recherche `leitbild-recherche.md` und `LEITBILD.md` (Leitbild Hevy, Abgleich Strong, Soll mit Menü Verlauf · Training · Ich, Technik-Prüfung als Reiter der Übungs-Seite) fertig; als Nächstes Entwurfsseite Platz 1–4
 - 14.12. 01:55 · Konto 1 · Steuerung: Gesprächsbuch führen (SOLL.md Nachtrag 02:20) · diese Datei angelegt
