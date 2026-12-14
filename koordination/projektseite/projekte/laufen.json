@@ -3,61 +3,70 @@
  "name": "Laufen & Rad",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
- "kurz": "Neue App aus dem Branchenreport (aussortiert (überversorgt)).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
- "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "leitbild": "Strava (Lauf & Rad; 415–490 Mio. $ Umsatz 2025, US-Führer, DE Top-3)",
+ "kurz": "Hausrunde: privates Lauf- und Rad-Tagebuch ohne Konto; erkennt Ihre wiederholten Runden und vergleicht nur mit Ihnen selbst.",
+ "aktualisiert": "2026-12-14 20:15 Wien",
+ "von": "1 App-Programmierung › Laufen & Rad (Konto 2)",
+ "ampel": "gruen",
+ "fortschritt": 12,
+ "stand": "Leitbild Strava und Soll fertig; Entwürfe (5 Grundstile, 6 Bildschirme × 5 Varianten) in Arbeit; Hürden eingetragen.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Entwürfe fertig, Astra entwirft mit, gemeinsame Wahl, dann Bau mit Platz 1.",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Strava = Branchenführer (415–490 Mio. $ 2025, US-Führer, DE Top-3)",
+   "link": "Apps/Hausrunde/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 2
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menüleiste, Aufzeichnen in 5 Tipps, Bezahlseite beschrieben",
+   "link": "Apps/Hausrunde/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Hilfe/Presse zu Record-Umbau und Menüleiste gelesen",
+   "link": "Apps/Hausrunde/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Lob GPS/Motivation; Klage Bezahlschranke, Preis, Kündigung, Datenschutz",
+   "link": "Apps/Hausrunde/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Auftrag in docs/leitbild/videos/auftraege.md gestellt",
+   "link": "",
+   "stunden": 0.5
   },
   {
    "nr": 6,
@@ -66,79 +75,92 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste mit Quellen in LEITBILD.md",
+   "link": "Apps/Hausrunde/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md fertig",
+   "link": "Apps/Hausrunde/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md: Hausrunden + Wochenband + privat ohne Konto; Kein KI-Look",
+   "link": "Apps/Hausrunde/SOLL.md",
+   "stunden": 1.5,
+   "stunden_ist": 1.5
   },
   {
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Vorschlag dock/counter/rows/… in APP.md",
+   "link": "Apps/Hausrunde/SOLL.md",
+   "stunden": 0.3,
+   "stunden_ist": 0.3
   },
   {
    "nr": 11,
    "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
+   "titel": "Entwürfe: 5 eigene Grundstile + je Bildschirm (6) Marktführer-Nachzeichnung + 4 eigene Varianten",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "titel": "Astra entwirft mit: ≥ 1 Grundstil + 2 Varianten je Bildschirm (unabhängig)",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "titel": "Gemeinsame Bewertung Claude + Astra (A–F, Abstand, KI-Look), bis 3 Runden, Platz 1",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1.5
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "titel": "Platz 1 gilt als freigegeben (Vorab-Zusage 18:15) – sofort bauen",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 0.2
   },
   {
    "nr": 15,
@@ -147,7 +169,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 2
   },
   {
    "nr": 16,
@@ -156,7 +179,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "nr": 17,
@@ -165,7 +189,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 8
   },
   {
    "nr": 18,
@@ -174,7 +199,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 6
   },
   {
    "nr": 19,
@@ -183,7 +209,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 3
   },
   {
    "nr": 20,
@@ -192,7 +219,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 4
   },
   {
    "phase": "Bau",
@@ -201,7 +229,8 @@
    "datum": "",
    "ergebnis": "",
    "link": "",
-   "nr": 21
+   "nr": 21,
+   "stunden": 1
   },
   {
    "nr": 22,
@@ -210,7 +239,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 23,
@@ -219,7 +249,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 24,
@@ -228,7 +259,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 1
   },
   {
    "nr": 25,
@@ -237,7 +269,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 3
   },
   {
    "nr": 26,
@@ -246,7 +279,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 3
   },
   {
    "nr": 27,
@@ -255,7 +289,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 0.5
   },
   {
    "nr": 28,
@@ -264,7 +299,8 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 0.5
   },
   {
    "nr": 29,
@@ -273,11 +309,153 @@
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": ""
+   "link": "",
+   "stunden": 0.2
+  },
+  {
+   "nr": 30,
+   "phase": "Bau",
+   "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen), sofort wirksam",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 31,
+   "phase": "Bau",
+   "titel": "GPS-Aufzeichnung mit Auto-Pause, Live-Werte, Sperrbildschirm-Anzeige",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 8
+  },
+  {
+   "nr": 32,
+   "phase": "Bau",
+   "titel": "Hausrunden-Erkennung auf dem Gerät + Live-Abstand zur Bestzeit",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 8
+  },
+  {
+   "nr": 33,
+   "phase": "Bau",
+   "titel": "Import/Export Apple Health, GPX-Export, Teilen als Bild mit Wohnungs-Schutzzone",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 4
+  },
+  {
+   "nr": 34,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Apple 4.3 volle Kategorie – eigener Nutzen im Store-Text und Prüfnotiz",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 35,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Standort im Hintergrund + Apple Health – Zweck-Texte und Datenschutz-Angaben",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 36,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Name „Hausrunde“ – Marken- und App-Store-Suche",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 37,
+   "phase": "Zweiter Schritt",
+   "titel": "Webansicht + Anmeldung mit Apple-ID + Abgleich über iCloud des Nutzers",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 12
   }
  ],
- "meilensteine": [],
- "festlegungen": [],
- "verlauf": [],
- "ergebnisse": []
+ "meilensteine": [
+  {
+   "titel": "Leitbild und Soll",
+   "datum": "2026-12-14",
+   "status": "erledigt"
+  },
+  {
+   "titel": "Entwürfe + Astra-Abstimmung, Platz 1 fest",
+   "datum": "2026-12-16",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Erste Testversion auf TestFlight",
+   "datum": "2026-12-22",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Rückmeldung eingearbeitet, 8 Sprachen geprüft",
+   "datum": "2027-01-08",
+   "status": "offen",
+   "schaetzung": true
+  },
+  {
+   "titel": "Veröffentlichung im App Store (nach Ihrem Ja)",
+   "datum": "2027-01-25",
+   "status": "offen",
+   "schaetzung": true
+  }
+ ],
+ "festlegungen": [
+  "Leitbild Strava (Annahme 14.12.)",
+  "Arbeitsname Hausrunde (Annahme)",
+  "Nichts verlässt das Handy",
+  "Kern gratis, Plus 3,99 €/24,99 € (Annahme)"
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Start: Leitbild Strava, Soll Hausrunde, Hürden, Video-Auftrag; Entwürfe begonnen."
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild Strava",
+   "repo_pfad": "Apps/Hausrunde/LEITBILD.md",
+   "zweig": "claude/laufen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  },
+  {
+   "titel": "Soll-Konzept",
+   "repo_pfad": "Apps/Hausrunde/SOLL.md",
+   "zweig": "claude/laufen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-14"
+  }
+ ],
+ "leitbild_info": {
+  "apple_id_anmeldung": "ja",
+  "icloud_abgleich": "nein (eigenes Strava-Konto/Server)",
+  "webversion": "ja (strava.com)",
+  "zweiter_schritt": "Webansicht + Apple-ID + iCloud-Abgleich"
+ }
 }

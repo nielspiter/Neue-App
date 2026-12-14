@@ -393,3 +393,8 @@ Chat „1 App-Programmierung › Übersetzer“ (Konto 2, Zweig `claude/ueberset
 Bitte 2–3 aktuelle Rundgänge zu iTranslate (2025/2026) und 1–2 Vorführungen „Kurrent/Sütterlin mit Transkribus oder KI lesen“ suchen.
 Je Video: Menüleiste (Reiter, Reihenfolge), Start, Kamera-Übersetzung Schritt für Schritt mit Zahl der Tipps, Ergebnis-Darstellung
 (über dem Bild oder als Liste), Umgang mit unsicheren Wörtern, Bezahlseite (wann, Preise). Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Zeilenweise/`.
+## 2026-12-14 20:10 Wien · Hausrunde (Laufen & Rad, Leitbild Strava)
+Chat „1 App-Programmierung › Laufen & Rad“ (Konto 2, Zweig `claude/laufen-leitbild`). Bitte 3 aktuelle Videos selbst suchen: (1) Strava-iPhone-Rundgang 2025/2026
+(Menüleiste Home/Maps/Record/Groups/You, Aufzeichnen bis Speichern), (2) „Strava subscription worth it 2026“ (Bezahlseite, was hinter dem Abo liegt),
+(3) Strava Segmente/Bestzeiten erklärt. Je Video: Menüleiste, Startseite, Zahl der Tipps je Kernaufgabe, Stolpersteine. Keine Bilder übernehmen.
+Ablage: `docs/leitbild/videos/Hausrunde/`.

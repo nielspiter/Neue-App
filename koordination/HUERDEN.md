@@ -73,3 +73,6 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | uebersetzer | Fotos privater Briefe/Urkunden gehen an KI-Anbieter | Daten verlassen das Handy | Kernfunktion, Datenblatt, Zustimmung (Kern) | Chat | offen |
 | uebersetzer | Erkennungsgüte Kurrent/Latein unbelegt | Qualität | Probe mit gemeinfreien Beispielseiten vor TestFlight | Chat | offen |
 | uebersetzer | Kosten je Seite (Bildgröße, Modell) gegen Abopreis | Geld | Probe messen, Preis ggf. anpassen | Chat / Inhaber | offen |
+| laufen | Volle Kategorie (Strava, komoot, Nike Run Club): eigener Nutzen muss klar sein | Apple-Regel 4.3 | Hausrunden + privat ohne Konto im App-Store-Text und Prüfnotiz begründen | Chat Laufen & Rad | offen (vor Veröffentlichung) |
+| laufen | Standort im Hintergrund + Apple Health | Apple-Regeln 2.5.4/5.1.3, Daten | Zweck-Texte, Datenschutz-Angaben, Health-Daten nie für Werbung | Chat Laufen & Rad | offen (vor Veröffentlichung) |
+| laufen | Name „Hausrunde“ frei? | Recht (Marke) | Markensuche DPMA/EUIPO + App-Store-Suche | Inhaber | offen (vor Veröffentlichung) |
