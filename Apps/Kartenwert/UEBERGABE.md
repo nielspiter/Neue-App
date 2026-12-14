@@ -8,7 +8,8 @@
 - `scripts/aktive_apps.txt` **nur auf diesem Zweig** = Kartenwert (sonst baut die CI Kartenwert nicht). Nie in den Sammelzweig übernehmen.
 - Annahmen (Grundregel „Alles auf Auto“): Entwürfe Platz 1; keine Einstellung „Sprache der Karten“ (Frage `kartenwert-kartensprache`). Siehe `koordination/entscheidungen/kartenwert.md`.
 - Gesprächsbuch: `VERLAUF.md`. Projektseite: `koordination/projektseite/projekte/kartenwert.json` (cznay1).
-- Nächste Schritte: Prüflauf grün machen → TestFlight (`testflight.yml`, app=Kartenwert) → Vorführ-Ergebnis Münzen → Store-Texte + Bildschirmfotos in 8 Sprachen → Frage „Einreichen“ als Datei.
+- **Prüflauf grün** (14.12., Lauf 49307337960, Bau + Tests). Store-Texte 8 Sprachen: `STORE.md`. Vorführ-Münze: `Resources/DemoCoin.json`.
+- Nächste Schritte: TestFlight (Lauf 49312954999 gestartet) (`testflight.yml`, app=Kartenwert) → Vorführ-Ergebnis Münzen → Store-Texte + Bildschirmfotos in 8 Sprachen → Frage „Einreichen“ als Datei.
 
 (Ab hier Stand Konto 2:)
 
