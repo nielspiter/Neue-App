@@ -245,7 +245,7 @@
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
    "status": "offen",
    "datum": "",
-   "ergebnis": "bis dahin Platz 1 gebaut",
+   "ergebnis": "neue Auswahl-Frage jagdkarte-entwuerfe (Stil + Varianten); bis dahin Empfehlung",
    "link": "",
    "stunden": 0.5
   },
@@ -447,6 +447,27 @@
    "ergebnis": "",
    "link": "",
    "stunden": 40
+  },
+  {
+   "nr": 34,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe neu: 5 eigene Grundstile, 6 Bildschirme × 5 Varianten mit Marktführer-Vergleich, Gegenprobe, Stilregister",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Empfehlung Drückjagd-Signal; Frage jagdkarte-entwuerfe",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/jagdkarte-leitbild/Apps/JagdKarte/entwuerfe/v3",
+   "stunden": 4,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 35,
+   "phase": "Bau",
+   "titel": "Empfohlenen Grundstil (Drückjagd-Signal) und Empfehlungs-Varianten in die App übernehmen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 6
   }
  ],
  "ergebnisse": [
@@ -489,6 +510,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49290279717",
    "beschreibung": "Bau und 7 Tests grün"
+  },
+  {
+   "titel": "Entwürfe v3 (5 Stile, 6 Bildschirme × 5)",
+   "art": "Entwürfe",
+   "version": "3",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/jagdkarte-leitbild/Apps/JagdKarte/entwuerfe/v3/bilder",
+   "beschreibung": "Vorschau je Stil; Auswahl in der Frage auf der Projektseite"
   }
  ],
  "festlegungen": [
@@ -515,6 +544,10 @@
   {
    "datum": "2026-12-14",
    "text": "Erster Bau grün (7 Tests); App-ID angelegt; App-Eintrag beim Inhaber angefragt."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
   }
  ],
  "aktualisiert": "2026-12-14",
