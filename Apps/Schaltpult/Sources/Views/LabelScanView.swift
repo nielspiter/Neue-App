@@ -30,7 +30,7 @@ struct LabelResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 PageTitle(text: T("label.result.title"))
-                if isDemo { Text(T("label.demo")).font(StyleFont.text(13)).foregroundStyle(Palette.accent) }
+                if isDemo { Text(T("label.demo")).font(StyleFont.text(15)).foregroundStyle(Palette.accent) }
                 if let image {
                     Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 200)
                         .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
@@ -46,7 +46,7 @@ struct LabelResultView: View {
                 if !result.reasons.isEmpty {
                     Panel {
                         FieldTitle(text: T("label.why"))
-                        ForEach(result.reasons, id: \.self) { Text("· " + $0).font(StyleFont.text(14)).foregroundStyle(Palette.sub) }
+                        ForEach(result.reasons, id: \.self) { Text("· " + $0).font(StyleFont.text(15)).foregroundStyle(Palette.sub) }
                     }
                 }
                 if let b = result.tvBrand, b.supported, result.verdict != .no {

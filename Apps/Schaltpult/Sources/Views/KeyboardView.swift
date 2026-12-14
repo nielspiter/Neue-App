@@ -24,8 +24,8 @@ struct KeyboardView: View {
                         .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
                     PultKey(T("kb.send"), lit: !text.isEmpty) { send() }.frame(width: 96)
                 }
-                if sent { Text(T("kb.sent")).font(StyleFont.text(13)).foregroundStyle(Palette.ok).frame(maxWidth: .infinity, alignment: .leading) }
-                if let e = store.lastError { Text(T(e.messageKey)).font(StyleFont.text(13)).foregroundStyle(Palette.warn) }
+                if sent { Text(T("kb.sent")).font(StyleFont.text(15)).foregroundStyle(Palette.ok).frame(maxWidth: .infinity, alignment: .leading) }
+                if let e = store.lastError { Text(T(e.messageKey)).font(StyleFont.text(15)).foregroundStyle(Palette.warn) }
                 FieldTitle(text: T("kb.pad"))
                 HStack(spacing: 12) {
                     pad

@@ -74,12 +74,25 @@ Markenzeichen auf dem Start (17:30 Nr. 2): Lautstärke-Rad am rechten Rand für 
 
 KI-Look-Liste (18:15 B): keine gleich runden Schatten-Karten, kein 2×2-Raster, keine Symbole im Farbkreis, kein Begrüßungskopf, kein Fortschrittsring, keine zentrierten Leer-Zustände, keine Verläufe/Glas/Emoji. Bewusste Ungleichheit: Steuerkreuz groß, Ziffern und Nebentasten klein; drei Schriftstufen (Schmalschrift-Titel, Grundschrift, Festbreiten-Ziffern); eigene Strich-Symbole.
 
-## 3. Zweite, unabhängige Prüfung
+## 3. Zweite, unabhängige Prüfung (blind, Claude-Unter-Agent, 14.12.2026 23:40 Wien)
 
-Nicht durchgeführt: In diesem Lauf stand kein Werkzeug für einen Unter-Agenten ohne Vorwissen zur Verfügung. Bereit liegen dafür die Graustufen-Vergleiche
-`bilder/grau-<bildschirm>.jpg` (links Empfehlung, rechts Marktführer, ohne Namen) und alle Varianten im Empfehlungs-Stil `bilder/<bildschirm>-<n>.jpg`.
-Die Blindfragen („KI-Standard oder Agentur?“, „dieselbe App / Kopie / klar andere App?“, eigene A–F-Punkte) gehen in die Astra-Abstimmung (Nachtrag 17:45/18:35);
-bis dahin gilt die Summe von Bewerter 1 als vorläufiger Mittelwert. Eine Empfehlung ist bisher nicht durchgefallen, daher kein Wechsel.
+Bilder zufällig umbenannt (V–Z je Bildschirm), keine Namen, keine Repo-Einsicht. Der Prüfer hat die Marktführer-Nachzeichnung auf allen 7 Bildschirmen erkannt
+(E = 1, „KI-Standard/Vorlage“). Graustufen-Gegenprobe: alle 7 „klar andere App“.
+
+| Bildschirm | Var. 2 (Empf.) B1/B2/Mittel | beste andere Variante (Mittel) | Platz 1 nach Mittel |
+|---|---|---|---|
+| 1 Pult | 92 / 88 / **90,0** | Daumenzone 81,5 | bleibt Stelltisch |
+| 2 Tafel | 96 / 94 / **95,0** | Drei Riesentasten 86,5 | bleibt Schildertafel |
+| 3 Geräte | 92 / 81 / **86,5** | Haus-Tabelle 78,0 | bleibt Gleisplan |
+| 4 Typenschild | 92 / 79 / 85,5 | **Urteil zuerst 89 / 91 / 90,0** | **Wechsel → Urteil zuerst** (vorläufig, bis Astra) |
+| 5 Prüfung | 92 / 77 / 84,5 | **Signalreihe 85 / 89 / 87,0** | **Wechsel → Signalreihe** (vorläufig, bis Astra) |
+| 6 Tastatur | 89 / 72 / 80,5 | Schreiben mit Verlauf 80,5 (Gleichstand) | bleibt (Gleichstand, A höher) |
+| 7 Bezahlseite | 92 / 77 / 84,5 | **Ein Satz 84 / 89 / 86,5** | **Wechsel → Ein Satz** (vorläufig, bis Astra) |
+
+Übernommene Befunde für den Bau (alle Bildschirme): (1) Inhalt nie über den Rand – 16-pt-Rand, keine festen Breiten; (2) Hinweistexte mindestens 15 pt,
+Kontrast ≥ 4,5 : 1, Dynamic Type; Ausstieg aus der Haltesperre als eigene Zeile; (3) volles Gelb nur für die eine Hauptaktion je Bildschirm,
+Zustände nur mit gelbem Rahmen oder Weiß. Die drei Wechsel werden nach der Astra-Runde `frage-design-schaltpult-entwurf-1` endgültig entschieden
+(drei Bewerter); bis dahin bleibt der gebaute Stand, die Befunde (1)–(3) werden sofort umgesetzt.
 
 ## 4. Selbstkritik (offen für die Gegenprobe)
 

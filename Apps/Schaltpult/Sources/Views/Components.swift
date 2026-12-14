@@ -162,7 +162,7 @@ struct ErrorBar: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Lamp(state: .fail).padding(.top, 4)
-            Text(T(error.messageKey)).font(StyleFont.text(14)).foregroundStyle(Palette.ink)
+            Text(T(error.messageKey)).font(StyleFont.text(15)).foregroundStyle(Palette.ink)
             Spacer(minLength: 4)
             Button(T("check.open"), action: onCheck).font(StyleFont.label(13)).foregroundStyle(Palette.accent)
         }

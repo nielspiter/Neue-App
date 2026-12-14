@@ -27,7 +27,7 @@ struct AppsView: View {
                             PultKey(app.name, height: 64) { launchAndroid(app.link) }
                         }
                     }
-                    Text(T("apps.android.note")).font(StyleFont.text(13)).foregroundStyle(Palette.sub)
+                    Text(T("apps.android.note")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                 } else {
                     Panel {
                         Text(T("apps.notYet.title")).font(StyleFont.label(18)).foregroundStyle(Palette.ink)

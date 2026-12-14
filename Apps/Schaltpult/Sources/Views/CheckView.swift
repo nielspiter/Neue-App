@@ -24,7 +24,7 @@ struct CheckView: View {
                                 .font(StyleFont.text(17, bold: true)).foregroundStyle(Palette.ink)
                             if let d = store.current, !result.allGood {
                                 ForEach(Guide.steps(for: d.brand), id: \.self) { key in
-                                    Text("· " + T(key)).font(StyleFont.text(14)).foregroundStyle(Palette.sub)
+                                    Text("· " + T(key)).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                                 }
                             }
                         }
@@ -53,7 +53,7 @@ struct CheckView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text("\(n) · " + T(line.key)).font(StyleFont.label(16)).textCase(.uppercase).foregroundStyle(Palette.ink)
                 Text(line.ms.map { T(line.detailKey) + " · \($0) ms" } ?? T(line.detailKey))
-                    .font(StyleFont.text(14)).foregroundStyle(Palette.sub)
+                    .font(StyleFont.text(15)).foregroundStyle(Palette.sub)
             }
             .padding(.bottom, 18)
             Spacer()

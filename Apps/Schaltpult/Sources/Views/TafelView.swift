@@ -41,7 +41,7 @@ struct TafelView: View {
                     sign(T("tafel.next"), symbol: "chevron.up", repeats: true) { store.press(.channelUp) }
                 }
                 Text(unlocked ? T("tafel.editHint") : T("tafel.hint"))
-                    .font(StyleFont.text(14)).foregroundStyle(Palette.sub)
+                    .font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(16)

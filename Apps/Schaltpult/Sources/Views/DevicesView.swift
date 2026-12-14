@@ -25,7 +25,7 @@ struct DevicesView: View {
                 PageTitle(text: T("tab.devices"))
                 if !store.devices.isEmpty { track }
                 SignalButton(title: T("devices.label"), symbol: "camera.viewfinder") { nav.showLabelScan = true }
-                Text(T("devices.label.sub")).font(StyleFont.text(13)).foregroundStyle(Palette.sub)
+                Text(T("devices.label.sub")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                 search
                 manual
                 if let pairError { ErrorBar(error: pairError) { nav.showCheck = true } }
@@ -67,7 +67,7 @@ struct DevicesView: View {
                     .frame(width: 18)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(d.name).font(StyleFont.label(20)).textCase(.uppercase).foregroundStyle(Palette.ink)
-                        Text(d.subtitle).font(StyleFont.text(14)).foregroundStyle(Palette.sub)
+                        Text(d.subtitle).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                         Text(d.host).font(StyleFont.number(12)).foregroundStyle(Palette.sub)
                         HStack(spacing: 14) {
                             Button(on ? T("devices.active") : T("devices.use")) { store.select(d.id); nav.tab = .pult }
@@ -92,9 +92,9 @@ struct DevicesView: View {
             FieldTitle(text: T("devices.search"))
             if scanning {
                 ProgressView(value: progress).tint(Palette.accent)
-                Text(T("devices.searching")).font(StyleFont.text(14)).foregroundStyle(Palette.sub)
+                Text(T("devices.searching")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                 if let b = nav.expectedBrand {
-                    Text(T("devices.search.for", b.name)).font(StyleFont.text(14, bold: true)).foregroundStyle(Palette.accent)
+                    Text(T("devices.search.for", b.name)).font(StyleFont.text(15, bold: true)).foregroundStyle(Palette.accent)
                 }
             } else {
                 SignalButton(title: T("devices.search.start"), symbol: "wifi", filled: false) { Task { await scan() } }
@@ -104,7 +104,7 @@ struct DevicesView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(tv.name.isEmpty ? tv.brand.name : tv.name).font(StyleFont.text(16, bold: true)).foregroundStyle(Palette.ink)
                         Text([tv.brand.name, tv.model, tv.host].filter { !$0.isEmpty }.joined(separator: " · "))
-                            .font(StyleFont.text(13)).foregroundStyle(Palette.sub)
+                            .font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                     }
                     Spacer()
                     Button(T("devices.connect")) { add(tv) }.font(StyleFont.label(14)).foregroundStyle(Palette.accent)
@@ -112,7 +112,7 @@ struct DevicesView: View {
                 .padding(.vertical, 4)
             }
             if searched && found.isEmpty && !scanning {
-                Text(T("devices.none")).font(StyleFont.text(14)).foregroundStyle(Palette.sub)
+                Text(T("devices.none")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
             }
         }
     }
@@ -131,8 +131,8 @@ struct DevicesView: View {
                     .font(StyleFont.label(14)).foregroundStyle(Palette.accent)
                     .disabled(!LocalNet.isValidIPv4(manualIP))
             }
-            if manualFailed { Text(T("devices.manual.fail")).font(StyleFont.text(13)).foregroundStyle(Palette.warn) }
-            Text(T("devices.manual.where")).font(StyleFont.text(13)).foregroundStyle(Palette.sub)
+            if manualFailed { Text(T("devices.manual.fail")).font(StyleFont.text(15)).foregroundStyle(Palette.warn) }
+            Text(T("devices.manual.where")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
         }
     }
 
