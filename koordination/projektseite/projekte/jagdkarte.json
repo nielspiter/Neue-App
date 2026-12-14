@@ -20,7 +20,7 @@
  "stand": "Erste Fassung in 8 Sprachen, Farbwelt „Drückjagd-Signal“ (Empfehlung), Abschuss bearbeiten, Sicherung einlesen. Neue Entwurfs-Frage (5 Stile) liegt bei Ihnen. Dritter Bau läuft; für TestFlight fehlt der App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Wind-Vorhersage und geprüfte Jagdzeiten fehlen noch.",
- "naechstes": "Design-Vorgaben 16:30–18:15 umsetzen: Bewertung und Abstand, Abstimmung mit Astra, kein KI-Look; dann abgestimmten Platz 1 bauen. TestFlight sobald der App-Eintrag bei Apple da ist.",
+ "naechstes": "Aufgabe 39: Kein KI-Look (Plus-Menü, Strecke, Ich nachschärfen), danach Astra-Abstimmung (38) und Bau (40).",
  "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung in der Frage).",
  "meilensteine": [
   {
@@ -485,11 +485,12 @@
    "nr": 37,
    "phase": "Design",
    "titel": "Bewertung A–F und Abstand zum Marktführer (Sichtbar 4/6, Aufbau 3/6, 2 Markenzeichen) je Bildschirm, zweiter Bewerter; entwuerfe/bewertung.md",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Zwei Bewerter einig: Platz 1 bleibt auf allen 6 Bildschirmen (Mittel 78–91 von 100). Sichtbar 6/6 anders, Aufbau 3–5/6 anders, Graustufen-Gegenprobe „klar andere App“, Eindruck „Agentur“.",
+   "link": "Apps/JagdKarte/entwuerfe/bewertung.md",
+   "stunden": 3,
+   "stunden_ist": 1
   },
   {
    "nr": 38,
@@ -595,6 +596,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Bewertung A–F und Abstand: Platz 1 von zwei Bewertern bestätigt, Gegenprobe „klar andere App“."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Konto 2 übernimmt Jagd-Karte bis Mi 9:00 Wien; Design-Aufgaben 37–40 angelegt."
   },
   {
@@ -614,6 +619,6 @@
    "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
   }
  ],
- "aktualisiert": "2026-12-14T15:30:00Z",
+ "aktualisiert": "2026-12-14T15:50:00Z",
  "von": "1 App-Programmierung › Jagd-Karte (Konto 2)"
 }

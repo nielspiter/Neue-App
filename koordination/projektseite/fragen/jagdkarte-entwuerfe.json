@@ -380,5 +380,314 @@
   "Apps/JagdKarte/entwuerfe/v3/bilder/stil5.jpg"
  ],
  "zweig": "claude/jagdkarte-leitbild",
- "erstellt": "2026-12-14T15:00:00Z"
+ "erstellt": "2026-12-14T15:00:00Z",
+ "bewertung": [
+  {
+   "bildschirm": "Startseite Karte",
+   "platz1": "Daumen-Karte",
+   "varianten": [
+    {
+     "name": "Karte wie Marktführer",
+     "claude": 61,
+     "pruefer": 58,
+     "mittel": 59.5
+    },
+    {
+     "name": "Karte mit Sitz-Ampel-Blatt",
+     "claude": 80,
+     "pruefer": 76,
+     "mittel": 78.0
+    },
+    {
+     "name": "Daumen-Karte",
+     "claude": 93,
+     "pruefer": 80,
+     "mittel": 86.5
+    },
+    {
+     "name": "Karte mit Revier-Seitenleiste",
+     "claude": 70,
+     "pruefer": 56,
+     "mittel": 63.0
+    },
+    {
+     "name": "Karte mit Sitz-Karussell",
+     "claude": 72,
+     "pruefer": 63,
+     "mittel": 67.5
+    }
+   ]
+  },
+  {
+   "bildschirm": "Abschuss eintragen",
+   "platz1": "Abschuss auf einer Daumen-Seite",
+   "varianten": [
+    {
+     "name": "Formular wie Marktführer",
+     "claude": 63,
+     "pruefer": 53,
+     "mittel": 58.0
+    },
+    {
+     "name": "Abschuss in vier Schritten",
+     "claude": 77,
+     "pruefer": 73,
+     "mittel": 75.0
+    },
+    {
+     "name": "Abschuss auf einer Daumen-Seite",
+     "claude": 89,
+     "pruefer": 87,
+     "mittel": 88.0
+    },
+    {
+     "name": "Abschuss als Satz",
+     "claude": 72,
+     "pruefer": 62,
+     "mittel": 67.0
+    },
+    {
+     "name": "Abschuss mit Anschuss-Karte",
+     "claude": 78,
+     "pruefer": 68,
+     "mittel": 73.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "Menüleiste und Plus-Menü",
+   "platz1": "Plus als Daumen-Raster",
+   "varianten": [
+    {
+     "name": "Leiste wie Marktführer",
+     "claude": 63,
+     "pruefer": 65,
+     "mittel": 64.0
+    },
+    {
+     "name": "Plus als Bogen-Fächer",
+     "claude": 72,
+     "pruefer": 60,
+     "mittel": 66.0
+    },
+    {
+     "name": "Plus als Daumen-Raster",
+     "claude": 89,
+     "pruefer": 83,
+     "mittel": 86.0
+    },
+    {
+     "name": "Menü als Seitenleiste",
+     "claude": 73,
+     "pruefer": 58,
+     "mittel": 65.5
+    },
+    {
+     "name": "Schwebende Leiste, Plus rechts",
+     "claude": 70,
+     "pruefer": 69,
+     "mittel": 69.5
+    }
+   ]
+  },
+  {
+   "bildschirm": "Strecke",
+   "platz1": "Strecke · Große Zahlen",
+   "varianten": [
+    {
+     "name": "Strecke · Tagebuch-Liste (Marktführer)",
+     "claude": 66,
+     "pruefer": 63,
+     "mittel": 64.5
+    },
+    {
+     "name": "Strecke · Große Zahlen",
+     "claude": 84,
+     "pruefer": 89,
+     "mittel": 86.5
+    },
+    {
+     "name": "Strecke · Streckenbuch-Tabelle",
+     "claude": 75,
+     "pruefer": 73,
+     "mittel": 74.0
+    },
+    {
+     "name": "Strecke · Ringdiagramm",
+     "claude": 65,
+     "pruefer": 56,
+     "mittel": 60.5
+    },
+    {
+     "name": "Strecke · Zeitleiste Jagdjahr",
+     "claude": 82,
+     "pruefer": 64,
+     "mittel": 73.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "Ansitz heute",
+   "platz1": "Ansitz · Ampel groß",
+   "varianten": [
+    {
+     "name": "Ansitz · Wetter-Seite (Marktführer)",
+     "claude": 61,
+     "pruefer": 57,
+     "mittel": 59.0
+    },
+    {
+     "name": "Ansitz · Ampel groß",
+     "claude": 92,
+     "pruefer": 90,
+     "mittel": 91.0
+    },
+    {
+     "name": "Ansitz · Kompassrose",
+     "claude": 80,
+     "pruefer": 72,
+     "mittel": 76.0
+    },
+    {
+     "name": "Ansitz · Tagesband",
+     "claude": 77,
+     "pruefer": 63,
+     "mittel": 70.0
+    },
+    {
+     "name": "Ansitz · Wind-Tabelle",
+     "claude": 72,
+     "pruefer": 68,
+     "mittel": 70.0
+    }
+   ]
+  },
+  {
+   "bildschirm": "Profil Ich",
+   "platz1": "Ich · Große Felder",
+   "varianten": [
+    {
+     "name": "Ich · Profil-Liste (Marktführer)",
+     "claude": 69,
+     "pruefer": 68,
+     "mittel": 68.5
+    },
+    {
+     "name": "Ich · Große Felder",
+     "claude": 80,
+     "pruefer": 76,
+     "mittel": 78.0
+    },
+    {
+     "name": "Ich · Kennzahlen-Kopf",
+     "claude": 72,
+     "pruefer": 60,
+     "mittel": 66.0
+    },
+    {
+     "name": "Ich · Revier-Kacheln mit Karte",
+     "claude": 78,
+     "pruefer": 74,
+     "mittel": 76.0
+    },
+    {
+     "name": "Ich · Revierakte",
+     "claude": 79,
+     "pruefer": 66,
+     "mittel": 72.5
+    }
+   ]
+  }
+ ],
+ "abstand": {
+  "sichtbar": {
+   "farbwelt": "anders",
+   "schrift": "anders",
+   "formen": "anders",
+   "symbole": "anders",
+   "startanordnung": "anders",
+   "wortwahl": "anders"
+  },
+  "bildschirme": [
+   {
+    "bildschirm": "Startseite Karte",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "gegenprobe": "klar andere App"
+   },
+   {
+    "bildschirm": "Abschuss eintragen",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "gleich",
+     "d": "anders",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "gegenprobe": "klar andere App"
+   },
+   {
+    "bildschirm": "Menüleiste und Plus-Menü",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "gleich",
+     "d": "anders",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "gegenprobe": "klar andere App"
+   },
+   {
+    "bildschirm": "Strecke",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "gegenprobe": "klar andere App"
+   },
+   {
+    "bildschirm": "Ansitz heute",
+    "aufbau": {
+     "a": "anders",
+     "b": "anders",
+     "c": "anders",
+     "d": "anders",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "gegenprobe": "klar andere App"
+   },
+   {
+    "bildschirm": "Profil Ich",
+    "aufbau": {
+     "a": "anders",
+     "b": "gleich",
+     "c": "gleich",
+     "d": "anders",
+     "e": "anders",
+     "f": "gleich"
+    },
+    "gegenprobe": "eher klar andere App (ähnlichster Bildschirm)"
+   }
+  ],
+  "markenzeichen": [
+   "Kopfkasten „SW 2 · 1 Sitz passt“ mit herunterzählendem Büchsenlicht",
+   "Windkegel an den Sitzen auf der Karte mit Sitz-Reihe passt/knapp/heute nicht"
+  ],
+  "gegenprobe_gesamt": "eine klar andere App",
+  "ki_look": "Agentur"
+ },
+ "bewertung_datei": "Apps/JagdKarte/entwuerfe/bewertung.md (Zweig claude/jagdkarte-leitbild)"
 }
