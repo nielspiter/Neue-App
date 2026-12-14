@@ -1,0 +1,64 @@
+<style>:root {
+  --bg: #F2F3FA;
+  --card: #FFFFFF;
+  --ink: #19182F;
+  --sub: #4D5068;
+  --line: #73758D;
+  --hair: #CED1E3;
+  --ac: #3526B8;
+  --onac: #FFFFFF;
+  --ac2: #E1FA66;
+  --warn: #962448;
+  --ok: #185A42;
+  --tint: #E3E3FF;
+  --radius: 4px;
+  --rule: 2px;
+  --font: "Noto Sans", Arial, sans-serif;
+  --font-head: "Bitter", Georgia, serif;
+  --font-num: "Noto Sans", Arial, sans-serif;
+}
+</style><div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <header style="background:var(--ink);color:var(--onac);padding:37px 22px 22px">
+    <div style="font-size:14px;color:var(--ac2);font-weight:700;letter-spacing:1px">KARTENWERT · ABLAUF</div>
+    <h1 style="font:700 32px/1.15 var(--font-head);margin:13px 0 0">Erst die Ausgabe.<br>Dann der Wert.</h1>
+  </header>
+  <main style="padding:18px 22px">
+    <div style="display:flex;align-items:baseline;gap:13px">
+      <b style="font:800 27px var(--font-num);color:var(--ac)">1</b>
+      <strong style="font:700 23px var(--font-head)">Objekt aufnehmen</strong>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin:9px 0 0;padding:12px 0;border-top:var(--rule) solid var(--ink);border-bottom:var(--rule) solid var(--ink)">
+      <div style="font-size:16px;line-height:1.5"><b>Karte</b><br>Vorderseite</div>
+      <span style="font-size:15px;color:var(--sub)">oder</span>
+      <div style="font-size:16px;line-height:1.5;text-align:right"><b>Münze</b><br>Beide Seiten</div>
+    </div>
+    <svg width="100%" height="37" viewBox="0 0 346 37" style="display:block">
+      <path d="M58 0V12H288V0M173 12V34M166 27L173 34L180 27" fill="none" stroke="var(--ac)" stroke-width="var(--rule)"/>
+    </svg>
+    <div style="background:var(--tint);padding:15px">
+      <div style="display:flex;align-items:baseline;gap:13px"><b style="font:800 27px var(--font-num);color:var(--ac)">2</b><strong style="font:700 22px var(--font-head)">Ausgabe eindeutig?</strong></div>
+      <div style="font-size:16px;line-height:1.4;margin-top:7px">Sprache, Set und Nummer prüfen. Bei Münzen auch Jahr und Prägestätte.</div>
+    </div>
+    <svg width="100%" height="35" viewBox="0 0 346 35" style="display:block">
+      <path d="M173 0V12H75V33M173 12H274V33" fill="none" stroke="var(--ink)" stroke-width="var(--rule)"/>
+    </svg>
+    <div style="display:flex;gap:15px;align-items:stretch">
+      <div style="flex:1;border-top:calc(2 * var(--rule)) solid var(--warn);padding-top:9px">
+        <b style="color:var(--warn);font-size:18px">Noch offen</b>
+        <div style="font-size:16px;line-height:1.45;margin-top:5px">Detailfoto oder Rückfrage.</div>
+        <div style="font-size:16px;font-weight:700;margin-top:8px">Kein Preis.</div>
+      </div>
+      <div style="flex:1;border-top:calc(2 * var(--rule)) solid var(--ok);padding-top:9px">
+        <b style="color:var(--ok);font-size:18px">Bestätigt</b>
+        <div style="font-size:16px;line-height:1.45;margin-top:5px">Passende Daten suchen.</div>
+        <div style="font-size:16px;font-weight:700;margin-top:8px">Weiter zu 3 ↓</div>
+      </div>
+    </div>
+    <section style="margin-top:20px;background:var(--ac);color:var(--onac);padding:16px">
+      <div style="font:700 23px var(--font-head)">3　Einschätzung</div>
+      <p style="font-size:16px;line-height:1.45;margin:9px 0">Wertvoll · Ein paar Euro · Kleinkram</p>
+      <div style="font-size:15px;line-height:1.5;border-top:var(--rule) solid var(--onac);padding-top:9px">Wertspanne mit Quelle und Abrufzeit.<br>KI-Schätzung, kein Händlerpreis.</div>
+    </section>
+    <div style="font-size:15px;color:var(--sub);margin-top:13px">Fehlt eine belastbare Quelle, bleibt der Wert offen.</div>
+  </main>
+</div>

@@ -1,0 +1,59 @@
+<style>:root {
+  --bg: #F2F3FA;
+  --card: #FFFFFF;
+  --ink: #19182F;
+  --sub: #4D5068;
+  --line: #73758D;
+  --hair: #CED1E3;
+  --ac: #3526B8;
+  --onac: #FFFFFF;
+  --ac2: #E1FA66;
+  --warn: #962448;
+  --ok: #185A42;
+  --tint: #E3E3FF;
+  --radius: 4px;
+  --rule: 2px;
+  --font: "Noto Sans", Arial, sans-serif;
+  --font-head: "Bitter", Georgia, serif;
+  --font-num: "Noto Sans", Arial, sans-serif;
+}
+</style><div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <header style="padding:36px 22px 18px;display:flex;align-items:center;justify-content:space-between">
+    <strong style="font:800 28px var(--font-head)">Kartenwert</strong>
+    <span style="background:var(--ac2);padding:8px 19px 8px 10px;clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%);font-weight:700;font-size:14px">3 von 5 gratis</span>
+  </header>
+  <main style="padding:0 22px">
+    <h1 style="font:700 34px/1.15 var(--font-head);margin:10px 0 18px">Was möchtest du bestimmen?</h1>
+    <div style="display:flex;border-bottom:var(--rule) solid var(--line);font-size:19px;text-align:center">
+      <span role="button" style="flex:1;line-height:54px;color:var(--sub)">Karte</span>
+      <strong role="button" style="flex:1;background:var(--ac);color:var(--onac);line-height:54px">Münze</strong>
+    </div>
+    <div style="background:var(--tint);padding:12px 8px 16px">
+      <svg viewBox="0 0 330 154" width="100%" height="154">
+        <path d="M8 43V10H41M289 143H322V110" fill="none" stroke="var(--ac)" stroke-width="calc(2 * var(--rule))"/>
+        <circle cx="86" cy="78" r="57" fill="var(--card)" stroke="var(--ink)" stroke-width="var(--rule)"/>
+        <circle cx="86" cy="78" r="46" fill="var(--ac2)" stroke="var(--ink)" stroke-width="var(--rule)"/>
+        <text x="86" y="90" text-anchor="middle" style="font:800 48px var(--font-head);fill:var(--ink)">5</text>
+        <text x="86" y="108" text-anchor="middle" fill="var(--ink)" font-size="12">MARK</text>
+        <path d="M149 76H179M169 66L179 76L169 86" fill="none" stroke="var(--ac)" stroke-width="var(--rule)"/>
+        <circle cx="244" cy="78" r="57" fill="var(--card)" stroke="var(--ink)" stroke-width="var(--rule)"/>
+        <circle cx="244" cy="78" r="46" fill="var(--tint)" stroke="var(--ink)" stroke-width="var(--rule)"/>
+        <path d="M244 45V91M224 53L244 67L264 53M220 69L244 82L268 69" fill="none" stroke="var(--ac)" stroke-width="calc(2 * var(--rule))"/>
+        <text x="244" y="111" text-anchor="middle" fill="var(--ink)" font-size="14">1951 J</text>
+      </svg>
+      <div style="display:flex;justify-content:space-around;font-size:16px;font-weight:600"><span>1. Vorderseite</span><span>2. Rückseite</span></div>
+    </div>
+    <p style="font-size:17px;line-height:1.45;margin:16px 0">Lege die Münze flach hin. Fotografiere beide Seiten bei gleichmäßigem Licht.</p>
+    <div role="button" style="background:var(--ac);color:var(--onac);padding:17px 16px;display:flex;justify-content:space-between;font-size:18px;font-weight:700;border-radius:var(--radius)">Vorderseite fotografieren <span>→</span></div>
+    <div style="margin-top:24px;border-top:var(--rule) solid var(--ink);padding-top:12px">
+      <div style="font:700 21px var(--font-head)">Zuletzt abgelegt</div>
+      <div role="button" style="display:flex;align-items:center;justify-content:space-between;min-height:54px"><span>2 Euro 2002 F</span><b style="color:var(--ac)">Münz-Ordner →</b></div>
+    </div>
+  </main>
+  <nav style="position:absolute;bottom:0;left:0;right:0;background:var(--ink);color:var(--onac);display:grid;grid-template-columns:55px 85px 110px 53px 63px;padding:0 12px 20px;height:76px;align-items:center;text-align:center;font-size:14px;font-weight:600">
+    <b style="color:var(--ac2);line-height:52px;border-top:var(--rule) solid var(--ac2)">Start</b><span style="line-height:52px">Sammlung</span>
+    <b style="background:var(--ac2);color:var(--ink);padding:8px 0;border-radius:var(--radius)">
+      <svg width="25" height="21" viewBox="0 0 26 22" style="display:block;margin:0 auto 3px" fill="none" stroke="var(--ink)" stroke-width="var(--rule)"><path d="M2 6H7L10 2H16L19 6H24V20H2Z"/><circle cx="13" cy="13" r="5"/></svg>Bestimmen</b>
+    <span style="line-height:52px">Wert</span><span style="line-height:52px">Profil</span>
+  </nav>
+</div>

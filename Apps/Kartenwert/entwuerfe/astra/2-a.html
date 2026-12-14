@@ -1,0 +1,51 @@
+<style>:root {
+  --bg: #F2F3FA;
+  --card: #FFFFFF;
+  --ink: #19182F;
+  --sub: #4D5068;
+  --line: #73758D;
+  --hair: #CED1E3;
+  --ac: #3526B8;
+  --onac: #FFFFFF;
+  --ac2: #E1FA66;
+  --warn: #962448;
+  --ok: #185A42;
+  --tint: #E3E3FF;
+  --radius: 4px;
+  --rule: 2px;
+  --font: "Noto Sans", Arial, sans-serif;
+  --font-head: "Bitter", Georgia, serif;
+  --font-num: "Noto Sans", Arial, sans-serif;
+}
+</style><div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <header style="padding:32px 22px 8px;display:flex;align-items:center;justify-content:space-between">
+    <span role="button" style="line-height:48px;font-size:17px;color:var(--ac);font-weight:600">← Zurück</span>
+    <span style="font-size:15px;color:var(--sub)">Ausgabe offen</span>
+  </header>
+  <main style="padding:0 22px">
+    <h1 style="font:700 33px/1.15 var(--font-head);margin:8px 0 14px">Welche Ausgabe<br>ist es?</h1>
+    <div style="display:flex;justify-content:space-between;align-items:center;border-top:var(--rule) solid var(--ink);padding:13px 0">
+      <div><strong style="font-size:20px">Glurak</strong><br><span style="font-size:16px;color:var(--sub)">Deutsch · Basis-Set · 4/102</span></div>
+      <b role="button" style="font-size:16px;line-height:48px;color:var(--ac)">Ändern</b>
+    </div>
+    <div style="background:var(--ink);padding:12px 14px 8px">
+      <div style="color:var(--onac);font-size:14px">Dein Foto · Ausschnitt links unten</div>
+      <svg width="100%" height="151" viewBox="0 0 318 151" style="display:block">
+        <path d="M22 13H305V139H22Z" fill="var(--card)"/>
+        <path d="M33 13H293V69H33Z" fill="var(--tint)"/>
+        <path d="M33 65L75 25L115 54L148 36L198 69H33Z" fill="var(--ac)"/>
+        <path d="M100 89H268M100 101H245M100 113H280" stroke="var(--line)" stroke-width="var(--rule)"/>
+        <rect x="34" y="80" width="47" height="44" fill="var(--tint)"/>
+        <text x="57" y="112" text-anchor="middle" style="font:800 31px var(--font-head);fill:var(--sub)">?</text>
+        <path d="M27 91V74H46M69 130H88V111" fill="none" stroke="var(--ac)" stroke-width="calc(2 * var(--rule))"/>
+        <path d="M9 58H21M15 52V64" stroke="var(--ac2)" stroke-width="var(--rule)"/>
+      </svg>
+    </div>
+    <h2 style="font:700 23px/1.23 var(--font-head);margin:19px 0 8px">Siehst du einen Stempel mit einer „1“?</h2>
+    <p style="font-size:16px;line-height:1.4;color:var(--sub);margin:0 0 15px">Schau links unter das Kartenbild. Der markierte Bereich ist entscheidend.</p>
+    <div role="button" style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:var(--rule) solid var(--ac);padding:0 15px;min-height:58px;font-weight:700;color:var(--ac);font-size:17px">Ja, 1. Auflage <span>→</span></div>
+    <div role="button" style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:var(--rule) solid var(--ac);padding:0 15px;min-height:58px;font-weight:700;color:var(--ac);font-size:17px;margin-top:9px">Nein, kein Stempel <span>→</span></div>
+    <div role="button" style="min-height:52px;display:flex;align-items:center;font-size:17px;font-weight:600;text-decoration:underline">Unsicher? Neues Detailfoto machen</div>
+    <div style="border-left:calc(2 * var(--rule)) solid var(--line);padding-left:12px;font-size:15px;color:var(--sub)">Solange die Ausgabe offen ist, zeigen wir keinen Wert.</div>
+  </main>
+</div>

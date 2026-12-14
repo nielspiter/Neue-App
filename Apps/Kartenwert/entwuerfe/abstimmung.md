@@ -31,11 +31,28 @@ Summen Platz 1: 86 · 81 · 76 · 81 · 86 · 86 · 79 (Schnitt 82; Marktführer
 5. Sammlung: Füllstand mit Legende („letzte Seite 7 von 9“); eigenes Münz-Symbol statt Kreis mit Strich.
 6. Ergebnis: Quelle und Abrufzeit antippbar; Urteil-Band etwas kleiner.
 
-## Bewerter 3: Astra (gpt-6.3-astra), Runde 1 blind
+## Bewerter 3: Astra (gpt-6.3-astra), Runde 1 blind – Ergebnis 14.12.2026 ca. 21:00 UTC
 
-Beantragt 14.12.2026 als `frage-design-kartenwert-1a/1b/1c` in `docs/qualitaet/gegenlesen/anfrage.txt` (cznay1), Auftrag
-`docs/qualitaet/gegenlesen/eingabe/design-kartenwert-auftrag.md`, 35 Bilder (eigene Varianten A–D alphabetisch, ohne Hinweis auf unsere Wahl;
-Marktführer als M). Ergebnis: `docs/qualitaet/gegenlesen/frage-design-kartenwert-1a.md` usw. – **ausstehend**. Geschätzte Kosten 0,5–1 $.
-Bei Abweichung: Runde 2 mit Stellungnahme (höchstens 3 Runden), danach gilt die höhere Durchschnitts-Summe (Vorab-Zusage 18:15).
+Berichte (cznay1): `docs/qualitaet/gegenlesen/frage-design-kartenwert-1a.md` (Bildschirme 1–3), `-1b.md` (4–6), `-1c.md` (7, Grundstile),
+`-entwurf-1.md` (Astra entwirft selbst: Grundstil „Fundstück“, 14 HTML-Entwürfe → `entwuerfe/astra/*.html|png`, Übersicht `astra/uebersicht.png`).
 
-Bis dahin wird mit Platz 1 (oben) gebaut.
+| Bildschirm | Claude Platz 1 | Astra Platz 1 | Mittelwert | Ergebnis |
+|---|---|---|---|---|
+| 1 Start | Wert-Etikett + Sucher | D = dasselbe | – | **Einigung** |
+| 2 Ausgabe | Etiketten-Liste (96; Astra 77 → 86,5) | C „Frage für Frage“ (Claude 87 → neu 89; Astra 85 → 87,0) | – | **Einigung nach Stellungnahme: Frage für Frage**, Ja/Nein gleich gewichtet, Ausweg „alle Ausgaben zeigen“ = Etiketten-Liste ohne Vorauswahl |
+| 3 Menü | Flache Leiste (93; Astra 66 → 79,5) | A „Breiter Knopf über vier Reitern“ (87 / 90 → 88,5) | – | **Einigung: Breiter Knopf** (Mittelwert höher) |
+| 4 Sammlung | Fächer-Streifen | A = dasselbe | – | Einigung |
+| 5 Ergebnis | Stempel/Etikett/Wertband | C = dasselbe | – | Einigung |
+| 6 Profil | Abo als Beleg | A = dasselbe | – | Einigung |
+| 7 Gesamtbild | Etikett → Ausgabe → Stempel | B = dasselbe | – | Einigung |
+| Grundstil | Grading-Etikett | Grading-Etikett, „entschärft“ | – | Einigung; offen: Vergleich mit Astras eigenem Stil „Fundstück“ (Runde 2) |
+
+Einbauen (beide einig, ohne Rückfrage): Menü „Breiter Knopf über vier Reitern“; Ausgabe „Frage für Frage“; Etikett ohne Zertifizierungs-Anspruch
+(„KI-Schätzung, kein Händlerpreis“), Strichcode sparsam (nur Start-Etikett), „Kleinkram“ → „Geringer Marktwert“, Wertband nur als Spanne ohne
+willkürlichen Höchstwert, Profil „Abo im App Store verwalten“ statt „Kündigen in einem Tipper“, keine absolute Foto-Zusage, Set/Nummer/Auflage/Variante
+korrigierbar, leerer Start „Erstes Stück bestimmen“, je Ansicht eine rote Hauptaktion, Erkennungs-Hinweis größer, Serienmodus „Nächstes Stück bestimmen“.
+
+**Runde 2** (eingereiht 14.12. `frage-design-kartenwert-2`, cznay1): Stellungnahme oben + blind Grundstil X (Astra „Fundstück“: Ultramarin #3526B8,
+Zitronengelb #E1FA66, Bitter/Noto Sans, Fundfahne, Passzeichen) gegen Y (Claude „Grading-Etikett“) an 7 Bildschirmen. Claude-Bewertung Grundstil:
+Grading-Etikett entschärft 91 (A5 B4 C4 D4 E5 F5), Fundstück 92 (A5 B5 C5 D4 E4 F4: lesbarer und ehrlicher, Farbpaar Ultramarin/Limette aber modisch
+und weniger eigen). Nach Runde 2 gilt die höhere Durchschnitts-Summe; wechselt Platz 1 auf Fundstück, wird `Style.swift` getauscht (Abläufe bleiben).

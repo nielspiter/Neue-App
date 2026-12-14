@@ -3,6 +3,27 @@
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
+**Teil 5 – START HIER (Übergabe von Teil 4, 14.12.2026 ca. 21:15 UTC):**
+1. **Astra Runde 1 ist da und ausgewertet** → `entwuerfe/abstimmung.md` Abschnitt „Bewerter 3“. Einig bei 5 von 7 Bildschirmen; nach Stellungnahme
+   auch bei 2 (Ausgabe „Frage für Frage“) und 3 (Menü „Breiter Knopf über vier Reitern“). Astras eigene Entwürfe (Stil „Fundstück“) gerendert:
+   `entwuerfe/astra/1-a..7-b.png`, `uebersicht.png`.
+2. **JETZT BAUEN (ohne Rückfrage, vorab freigegeben)** – Liste „Einbauen“ in abstimmung.md: (a) Menü: breiter roter Knopf „Karte oder Münze
+   bestimmen“ über vier Reitern Start · Sammlung · Wert · Profil (RootView.swift; Kern-`TabShell` nicht ändern – falls nötig eigene Leiste in der App,
+   Vorlage Bild `entwuerfe/` Variante „Breiter Knopf“); (b) Ausgabe „Frage für Frage“ (PriceParts.swift `IdentityConfirmCard`: eine Frage zum
+   Erkennungsmerkmal mit Ja/Nein gleich gewichtet, „Ich weiß nicht – alle Ausgaben zeigen“ = bisherige `EditionRow`-Liste ohne Vorauswahl);
+   (c) Entschärfen in Style.swift/Views: Strichcode nur Start-Etikett, „Kleinkram“ → „Geringer Marktwert“ (8 Sprachen), Satz „KI-Schätzung, kein
+   Händlerpreis“ am Wert, Wertband ohne festen Höchstwert, Profil „Abo im App Store verwalten“, leerer Start „Erstes Stück bestimmen“, eine rote
+   Hauptaktion je Ansicht. Danach Prüflauf (ci.yml dispatch auf diesen Zweig, erst wenn kein Kartenwert-Lauf wartet) und TestFlight (`testflight.yml`, app=Kartenwert).
+3. **Astra Runde 2** eingereiht (`frage-design-kartenwert-2`, cznay1, Zeile ~274): Stellungnahme + Grundstil X „Fundstück“ (Astra) gegen Y
+   „Grading-Etikett“ (Claude) blind. Bericht `docs/qualitaet/gegenlesen/frage-design-kartenwert-2.md` abholen; höhere Durchschnitts-Summe gewinnt
+   (Claude: Fundstück 92, Grading-Etikett 91). Gewinnt Fundstück: `Sources/Style.swift` auf Fundstück umstellen (Farben/Schrift Bitter + Noto Sans, OFL,
+   in Resources/Fonts), Abläufe bleiben. Dauerregel verlangt ≥ 3 Grundstile je Seite – Astra hat erst 1; bei Runde 3 um 2 weitere bitten.
+4. **Name + Logo:** Astra `frage-name-kartenwert-1` (Zeile ~182) noch offen. Dann blind gemeinsam bewerten (Claude: `marke/claude-vorschlaege.md`,
+   Platz 1 Rarivo), übernehmen: App-Anzeigename (project.yml `CFBundleDisplayName`, Store-Texte STORE.md 8 Sprachen), App-Symbol.
+5. Videos 39 (Bildschirm-Katalog ab 45 vom Video-Chat) → dann Nachbesserung nach SOLL 23:40.
+Gegenlesen-Läufe nie parallel starten (nur dispatch, wenn kein „Konzept-Gegenlesen“ läuft/wartet). Wecker: trig_016id9Au1kGwkNFPT3X6JLLD wurde auf
+Teil 5 umgehängt (neu angelegt); trig_01UqAQjupdtxXxAni5UeZoNe (zweiter Wecker) weckt ggf. noch Teil 4.
+
 **Teil 4 (Konto 2, ab 14.12. ca. 17:00 UTC), Stand jetzt:**
 - Prüflauf CI 49327906086 **grün**, TestFlight 49369943594 **grün** (Konto 1 hat das abgeholt). Neues Aussehen ist als Testversion oben.
 - 20:40 UTC: Astra hat wieder Guthaben (SOLL 20:20); unsere Zeilen stehen jetzt an Platz 3–6 der Schlange, Lauf 49381566512 läuft. Danach: Berichte

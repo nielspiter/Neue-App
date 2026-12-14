@@ -1,0 +1,64 @@
+<style>:root {
+  --bg: #F2F3FA;
+  --card: #FFFFFF;
+  --ink: #19182F;
+  --sub: #4D5068;
+  --line: #73758D;
+  --hair: #CED1E3;
+  --ac: #3526B8;
+  --onac: #FFFFFF;
+  --ac2: #E1FA66;
+  --warn: #962448;
+  --ok: #185A42;
+  --tint: #E3E3FF;
+  --radius: 4px;
+  --rule: 2px;
+  --font: "Noto Sans", Arial, sans-serif;
+  --font-head: "Bitter", Georgia, serif;
+  --font-num: "Noto Sans", Arial, sans-serif;
+}
+</style><div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <header style="padding:42px 22px 24px">
+    <h1 style="font:700 36px var(--font-head);margin:0">Sammlung</h1>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <span style="font-size:17px;color:var(--sub)">3 Ordner · 72 Stück</span>
+      <b role="button" style="color:var(--ac);line-height:46px">+ Ordner</b>
+    </div>
+  </header>
+  <main style="padding:0 22px">
+    <div style="border-left:12px solid var(--ac);background:var(--card);padding:16px 17px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><strong style="font:700 25px var(--font-head)">Basis-Set</strong><span style="color:var(--sub)">01</span></div>
+      <div style="font-size:16px;margin:5px 0 14px">36 Karten · 4 Seiten</div>
+      <div style="display:flex;gap:5px;height:46px">
+        <span style="flex:1;background:var(--tint);border-top:var(--rule) solid var(--ac)"></span>
+        <span style="flex:1;background:var(--ac)"></span>
+        <span style="flex:1;background:var(--tint);border-top:var(--rule) solid var(--ac)"></span>
+        <span style="flex:1;background:var(--tint);border-top:var(--rule) solid var(--ac)"></span>
+      </div>
+    </div>
+    <div style="margin:15px 0 0 17px;border-left:12px solid var(--ink);background:var(--tint);padding:18px">
+      <div style="font:700 24px var(--font-head)">Magic</div>
+      <div style="font-size:16px;margin-top:5px">18 Karten · 2 Seiten</div>
+      <div role="button" style="line-height:48px;color:var(--ac);font-weight:700">Ordner aufschlagen →</div>
+    </div>
+    <div style="margin-top:15px;background:var(--ink);color:var(--onac);padding:18px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div><strong style="font:700 24px var(--font-head)">Münzen</strong><br><span style="font-size:16px">18 Stück</span></div>
+        <svg width="106" height="75" viewBox="0 0 106 75">
+          <circle cx="37" cy="37" r="32" fill="var(--tint)" stroke="var(--ink)" stroke-width="var(--rule)"/>
+          <text x="34" y="48" text-anchor="middle" style="font:700 34px var(--font-head);fill:var(--ink)">5</text>
+          <circle cx="72" cy="40" r="31" fill="var(--ac2)" stroke="var(--ink)" stroke-width="var(--rule)"/>
+          <text x="72" y="51" text-anchor="middle" style="font:700 34px var(--font-head);fill:var(--ink)">2</text>
+        </svg>
+      </div>
+    </div>
+    <div role="button" style="margin-top:18px;padding:15px 0;border-top:var(--rule) solid var(--line);font-weight:600;color:var(--ac)">Alle Stücke durchsuchen →</div>
+  </main>
+  <nav style="position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:56px 85px 108px 55px 62px;background:var(--card);border-top:var(--rule) solid var(--ink);padding:0 12px 22px;height:86px;text-align:center;align-items:center;font-size:14px;font-weight:600">
+    <span style="padding:9px 0"><svg viewBox="0 0 26 26" width="26" height="26" style="display:block;margin:0 auto 6px" fill="none" stroke="var(--ink)" stroke-width="var(--rule)"><path d="M3 12L13 3L23 12V23H3ZM10 23V15H16V23"/></svg>Start</span>
+    <b style="color:var(--ac);padding:9px 0"><svg viewBox="0 0 26 26" width="26" height="26" style="display:block;margin:0 auto 6px" fill="none" stroke="var(--ac)" stroke-width="var(--rule)"><path d="M4 3H22V23H4ZM9 3V23M13 8H19M13 13H19"/></svg>Sammlung</b>
+    <b style="background:var(--ac);color:var(--onac);height:96px;margin-top:-20px;clip-path:polygon(0 0,100% 0,100% 100%,50% 89%,0 100%)"><svg viewBox="0 0 26 22" width="31" height="27" style="display:block;margin:16px auto 6px" fill="none" stroke="var(--onac)" stroke-width="var(--rule)"><path d="M2 6H7L10 2H16L19 6H24V20H2Z"/><circle cx="13" cy="13" r="5"/></svg>Bestimmen</b>
+    <span style="padding:9px 0"><svg viewBox="0 0 26 26" width="26" height="26" style="display:block;margin:0 auto 6px" fill="none" stroke="var(--ink)" stroke-width="var(--rule)"><path d="M4 6V20M22 6V20M4 13H22M13 9V17"/></svg>Wert</span>
+    <span style="padding:9px 0"><svg viewBox="0 0 26 26" width="26" height="26" style="display:block;margin:0 auto 6px" fill="none" stroke="var(--ink)" stroke-width="var(--rule)"><path d="M4 3H22V23H4ZM8 9H18M8 14H18M8 19H14"/></svg>Profil</span>
+  </nav>
+</div>

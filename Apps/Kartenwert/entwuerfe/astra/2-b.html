@@ -1,0 +1,59 @@
+<style>:root {
+  --bg: #F2F3FA;
+  --card: #FFFFFF;
+  --ink: #19182F;
+  --sub: #4D5068;
+  --line: #73758D;
+  --hair: #CED1E3;
+  --ac: #3526B8;
+  --onac: #FFFFFF;
+  --ac2: #E1FA66;
+  --warn: #962448;
+  --ok: #185A42;
+  --tint: #E3E3FF;
+  --radius: 4px;
+  --rule: 2px;
+  --font: "Noto Sans", Arial, sans-serif;
+  --font-head: "Bitter", Georgia, serif;
+  --font-num: "Noto Sans", Arial, sans-serif;
+}
+</style><div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <header style="background:var(--ac);color:var(--onac);padding:31px 22px 22px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span role="button" style="line-height:48px;font-size:17px">← Zurück</span>
+      <span style="font-size:14px;background:var(--ac2);color:var(--ink);padding:6px 10px;font-weight:700">2 MÖGLICHKEITEN</span>
+    </div>
+    <h1 style="font:700 31px/1.15 var(--font-head);margin:8px 0 11px">Welche Ausgabe ist es?</h1>
+    <div style="font-size:21px;font-weight:700">Glurak</div>
+  </header>
+  <main style="padding:15px 22px">
+    <div role="button" style="display:flex;align-items:center;justify-content:space-between;border-bottom:var(--rule) solid var(--hair);min-height:53px"><span style="color:var(--sub)">Sprache</span><b>Deutsch　›</b></div>
+    <div role="button" style="display:flex;align-items:center;justify-content:space-between;border-bottom:var(--rule) solid var(--hair);min-height:53px"><span style="color:var(--sub)">Set</span><b>Basis-Set　›</b></div>
+    <div role="button" style="display:flex;align-items:center;justify-content:space-between;border-bottom:var(--rule) solid var(--hair);min-height:53px"><span style="color:var(--sub)">Kartennummer</span><b>4/102　›</b></div>
+    <h2 style="font:700 22px var(--font-head);margin:20px 0 6px">Vergleiche die linke Ecke</h2>
+    <div style="font-size:16px;color:var(--sub);line-height:1.4;margin-bottom:13px">Direkt unter dem Bild. Welche Ansicht passt zu deiner Karte?</div>
+    <div style="display:flex;gap:12px">
+      <div role="button" style="flex:1;background:var(--card);border:var(--rule) solid var(--ac)">
+        <svg viewBox="0 0 158 116" width="100%" height="116" style="display:block">
+          <path d="M9 0H158V55H9Z" fill="var(--tint)"/>
+          <path d="M9 48L44 15L77 55H9Z" fill="var(--ac)"/>
+          <path d="M18 68H60V107H18Z" fill="var(--ac2)"/>
+          <text x="39" y="99" text-anchor="middle" style="font:800 33px var(--font-head);fill:var(--ink)">1</text>
+          <path d="M72 77H146M72 89H135M72 101H145" stroke="var(--line)" stroke-width="var(--rule)"/>
+        </svg>
+        <div style="background:var(--ac);color:var(--onac);padding:14px 9px;font-weight:700;font-size:17px;text-align:center">Mit Stempel</div>
+      </div>
+      <div role="button" style="flex:1;background:var(--card);border:var(--rule) solid var(--ac)">
+        <svg viewBox="0 0 158 116" width="100%" height="116" style="display:block">
+          <path d="M9 0H158V55H9Z" fill="var(--tint)"/>
+          <path d="M9 48L44 15L77 55H9Z" fill="var(--ac)"/>
+          <path d="M18 68H60V107H18Z" fill="none" stroke="var(--ac)" stroke-width="var(--rule)" stroke-dasharray="5 4"/>
+          <path d="M72 77H146M72 89H135M72 101H145" stroke="var(--line)" stroke-width="var(--rule)"/>
+        </svg>
+        <div style="background:var(--ac);color:var(--onac);padding:14px 5px;font-weight:700;font-size:17px;text-align:center">Ohne Stempel</div>
+      </div>
+    </div>
+    <div role="button" style="color:var(--ac);font-size:17px;font-weight:700;line-height:56px">Ich kann es nicht erkennen →</div>
+    <div style="padding-top:12px;border-top:var(--rule) solid var(--ink);font-size:15px;line-height:1.4;color:var(--sub)">Keine passende Ansicht? Prüfe Set und Nummer. Erst danach ist eine Wertschätzung möglich.</div>
+  </main>
+</div>

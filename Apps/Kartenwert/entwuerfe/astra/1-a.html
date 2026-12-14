@@ -1,0 +1,71 @@
+<style>:root {
+  --bg: #F2F3FA;
+  --card: #FFFFFF;
+  --ink: #19182F;
+  --sub: #4D5068;
+  --line: #73758D;
+  --hair: #CED1E3;
+  --ac: #3526B8;
+  --onac: #FFFFFF;
+  --ac2: #E1FA66;
+  --warn: #962448;
+  --ok: #185A42;
+  --tint: #E3E3FF;
+  --radius: 4px;
+  --rule: 2px;
+  --font: "Noto Sans", Arial, sans-serif;
+  --font-head: "Bitter", Georgia, serif;
+  --font-num: "Noto Sans", Arial, sans-serif;
+}
+</style><div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <header style="padding:38px 22px 20px;display:flex;align-items:center;justify-content:space-between">
+    <strong style="font:800 30px var(--font-head)">Kartenwert</strong>
+    <span style="font-size:15px;color:var(--sub)">3 von 5 frei</span>
+  </header>
+  <section style="margin:0 14px;background:var(--ac);color:var(--onac);padding:20px 20px 12px">
+    <div style="display:inline-block;padding:7px 23px 7px 12px;background:var(--ac2);color:var(--ink);font-size:14px;font-weight:700;clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%)">KARTEN &amp; MÜNZEN</div>
+    <h1 style="font:700 35px/1.13 var(--font-head);margin:16px 0 0">Was hast du<br>gefunden?</h1>
+    <svg viewBox="0 0 320 166" width="100%" height="166" style="display:block">
+      <path d="M18 50V14H54M266 148H302V112" fill="none" stroke="var(--ac2)" stroke-width="calc(2 * var(--rule))"/>
+      <g transform="rotate(-12 143 84)">
+        <rect x="87" y="12" width="111" height="144" rx="var(--radius)" fill="var(--card)"/>
+        <path d="M97 35H188V108H97Z" fill="var(--tint)"/>
+        <circle cx="162" cy="53" r="11" fill="var(--ac2)"/>
+        <path d="M97 93L123 62L143 83L157 70L188 103V108H97Z" fill="var(--ac)"/>
+        <path d="M97 24H154M97 122H177M97 133H149" stroke="var(--ink)" stroke-width="var(--rule)"/>
+        <text x="162" y="145" fill="var(--ink)" font-size="10">4/102</text>
+      </g>
+      <circle cx="222" cy="101" r="52" fill="var(--ac2)" stroke="var(--ink)" stroke-width="var(--rule)"/>
+      <circle cx="222" cy="101" r="43" fill="none" stroke="var(--ink)" stroke-width="var(--rule)"/>
+      <text x="222" y="116" text-anchor="middle" style="font:800 49px var(--font-head);fill:var(--ink)">2</text>
+      <text x="222" y="132" text-anchor="middle" fill="var(--ink)" font-size="11">2002 F</text>
+    </svg>
+    <div role="button" style="background:var(--card);color:var(--ac);border-radius:var(--radius);height:58px;display:flex;justify-content:center;align-items:center;gap:14px;font-size:19px;font-weight:700">
+      <svg width="28" height="24" viewBox="0 0 28 24" fill="none" stroke="var(--ac)" stroke-width="var(--rule)"><path d="M2 6H8L11 2H17L20 6H26V22H2Z"/><circle cx="14" cy="14" r="5"/></svg>
+      Foto aufnehmen
+    </div>
+    <div role="button" style="text-align:center;line-height:48px;font-size:16px;text-decoration:underline">Foto aus der Galerie wählen</div>
+  </section>
+  <section style="padding:24px 22px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <strong style="font:700 23px var(--font-head)">Noch offen</strong>
+      <span style="color:var(--sub);font-size:14px">Heute, 14:32</span>
+    </div>
+    <div style="border-top:var(--rule) solid var(--ink);margin-top:10px;padding-top:13px;display:flex;gap:15px">
+      <div style="width:55px;height:73px;background:var(--tint);border:var(--rule) solid var(--ac);display:grid;place-items:center;color:var(--ac);font-weight:700">4/102</div>
+      <div style="flex:1">
+        <strong style="font-size:19px">Glurak</strong>
+        <div style="color:var(--sub);font-size:15px;margin-top:3px">Basis-Set · Deutsch</div>
+        <div role="button" style="color:var(--ac);font-weight:700;line-height:44px">Ausgabe klären →</div>
+      </div>
+    </div>
+    <div style="font-size:15px;color:var(--sub)">Ein Preis erscheint erst nach der Bestimmung.</div>
+  </section>
+  <nav style="position:absolute;bottom:0;left:0;right:0;background:var(--ink);color:var(--onac);display:grid;grid-template-columns:55px 85px 110px 53px 63px;padding:0 12px 20px;height:76px;align-items:center;text-align:center;font-size:14px;font-weight:600">
+    <b style="color:var(--ac2);line-height:52px;border-top:var(--rule) solid var(--ac2)">Start</b>
+    <span style="line-height:52px">Sammlung</span>
+    <b style="background:var(--ac2);color:var(--ink);padding:8px 0;border-radius:var(--radius)">
+      <svg width="25" height="21" viewBox="0 0 26 22" style="display:block;margin:0 auto 3px" fill="none" stroke="var(--ink)" stroke-width="var(--rule)"><path d="M2 6H7L10 2H16L19 6H24V20H2Z"/><circle cx="13" cy="13" r="5"/></svg>Bestimmen</b>
+    <span style="line-height:52px">Wert</span><span style="line-height:52px">Profil</span>
+  </nav>
+</div>
