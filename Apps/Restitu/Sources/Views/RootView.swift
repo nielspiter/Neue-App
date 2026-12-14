@@ -1,0 +1,127 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Hauptbereich: eigene flache Leiste Fristen · Prüfen · Verfahren · Akten · Ich (Entwurf v2, Platz 1).
+/// Eigene Leiste, weil `TabShell` des Kerns einen Kamera-Knopf mit Foto-Auswertung startet.
+struct RootView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(\.modelContext) private var context
+    @Query private var cases: [CaseFile]
+    @State private var nav = AppNav()
+    @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @MainActor private static var didSeed = false
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Group {
+                switch nav.tab {
+                case .deadlines: DeadlinesView()
+                case .check: CheckView()
+                case .proceedings: ProceedingsView()
+                case .files: FilesView()
+                case .me: ProfileView()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 62) }
+
+            bar
+        }
+        .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
+        .sheet(item: $nav.openCase) { c in
+            NavigationStack { CaseDetailView(file: c) }
+        }
+        .environment(nav)
+        .reviewPrompt(core: core, isBusy: nav.openCase != nil)
+        .onAppear(perform: start)
+        .onChange(of: core.wantsImmediateScan) { _, want in
+            if want { core.wantsImmediateScan = false; nav.tab = .check }
+        }
+        .onChange(of: cases.map { "\($0.stageRaw)\($0.sentAt?.description ?? "")\($0.remindedAt?.description ?? "")" }) { _, _ in replan() }
+    }
+
+    private var bar: some View {
+        HStack(spacing: 0) {
+            tabButton(.deadlines, "tab.deadlines", "clock")
+            tabButton(.check, "tab.check", "viewfinder")
+            tabButton(.proceedings, "tab.proceedings", "list.bullet")
+            tabButton(.files, "tab.files", "folder")
+            tabButton(.me, "tab.me", "person")
+        }
+        .padding(.horizontal, 6)
+        .padding(.top, 6)
+        .frame(maxWidth: .infinity)
+        .background(Palette.paper.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+
+    private func tabButton(_ tab: AppNav.Tab, _ key: String, _ symbol: String) -> some View {
+        let on = nav.tab == tab
+        return Button {
+            if !on { Haptics.tick() }
+            nav.tab = tab
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: symbol).font(.system(size: 19, weight: on ? .semibold : .regular)).frame(height: 24)
+                Text(T(key)).font(Typo.text(12, on ? .semibold : .regular, .caption2)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(on ? Palette.accent : Palette.muted)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T(key))
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityIdentifier("tab.\(tab.rawValue)")
+    }
+
+    private func start() {
+        let defaults = UserDefaults.standard
+        if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
+        if defaults.bool(forKey: "seedDemo"), !Self.didSeed {
+            Self.didSeed = true
+            DemoData.seed(into: context)
+        }
+        replan()
+    }
+
+    private func replan() {
+        let list = cases
+        Task { await ReminderPlanner.refresh(cases: list) }
+    }
+}
+
+/// Beispieldaten für Bildschirmfotos in der CI (`-seedDemo YES`), wie im Entwurf.
+enum DemoData {
+    @MainActor
+    static func seed(into context: ModelContext) {
+        let existing = (try? context.fetch(FetchDescriptor<CaseFile>())) ?? []
+        guard existing.isEmpty else { return }
+        let cal = Calendar.current
+        let now = Date()
+        func day(_ n: Int) -> Date { cal.date(byAdding: .day, value: n, to: now) ?? now }
+
+        let lh = CaseFile(kind: .flight, counterparty: "Lufthansa", reference: "LH 1172", createdAt: day(-27))
+        lh.origin = "FRA"; lh.destination = "LIS"; lh.travelDate = day(-40)
+        lh.amountLow = 400; lh.amountHigh = 400; lh.sourceKey = "src.eu261.art7"
+        lh.reasonKeys = ["why.flight.scope", "why.flight.band400", "why.flight.over3h", "why.cause.unknown"]
+        lh.passengerName = "Erika Mustermann"; lh.bookingCode = "X7KQ2P"
+        lh.markSent(day(-26))
+
+        let db = CaseFile(kind: .rail, counterparty: "Deutsche Bahn", reference: "ICE 597", createdAt: day(-60))
+        db.travelDate = day(-62); db.amountLow = 22.48; db.amountHigh = 22.48; db.sourceKey = "src.rail2021"
+        db.markSent(day(-58)); db.markPaid(amount: 22.48, day(-30))
+
+        let fr = CaseFile(kind: .flight, counterparty: "Ryanair", reference: "FR 1234", createdAt: day(-200))
+        fr.origin = "BER"; fr.destination = "BCN"; fr.travelDate = day(-210)
+        fr.amountLow = 400; fr.amountHigh = 400; fr.sourceKey = "src.eu261.art7"
+        fr.markSent(day(-199)); fr.markPaid(amount: 400, day(-150))
+
+        let fw = CaseFile(kind: .proceeding, counterparty: "HanseWerk Natur", reference: T("demo.heating"), createdAt: day(-3))
+        fw.proceedingID = "vzbv-hansewerk-fernwaerme"
+
+        [lh, db, fr, fw].forEach { context.insert($0) }
+        try? context.save()
+    }
+}

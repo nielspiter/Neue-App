@@ -1,0 +1,57 @@
+import SwiftUI
+import PhotoCore
+
+/// Schriften nach DESIGN_STANDARD.md: iOS-Systemschrift (SF Pro), Zahlen in SF Pro Rounded; Titel semibold, große Zahlen leicht.
+/// Die Grundgröße wächst mit der Textgröße des iPhones mit (UIFontMetrics der passenden Textrolle).
+enum Typo {
+    static func head(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
+        make(size, .semibold, style, rounded: false)
+    }
+
+    static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
+        make(size, weight, style, rounded: false)
+    }
+
+    /// Wertziffern (Codes, Beträge, Tage): SF Pro Rounded, gleich breite Ziffern; große Zahlen leicht.
+    static func value(_ size: CGFloat, _ style: Font.TextStyle = .title) -> Font {
+        make(size, size >= 40 ? .regular : .semibold, style, rounded: true).monospacedDigit()
+    }
+
+    static let label = text(13, .medium, .footnote)
+
+    private static func make(_ size: CGFloat, _ weight: Font.Weight, _ style: Font.TextStyle, rounded: Bool) -> Font {
+        var font = UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
+        if rounded, let d = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: d, size: size) }
+        return Font(UIFontMetrics(forTextStyle: uiStyle(style)).scaledFont(for: font))
+    }
+
+    private static func uiWeight(_ w: Font.Weight) -> UIFont.Weight {
+        switch w {
+        case .ultraLight: return .ultraLight
+        case .thin: return .thin
+        case .light: return .light
+        case .medium: return .medium
+        case .semibold: return .semibold
+        case .bold: return .bold
+        case .heavy: return .heavy
+        case .black: return .black
+        default: return .regular
+        }
+    }
+
+    private static func uiStyle(_ s: Font.TextStyle) -> UIFont.TextStyle {
+        switch s {
+        case .largeTitle: return .largeTitle
+        case .title: return .title1
+        case .title2: return .title2
+        case .title3: return .title3
+        case .headline: return .headline
+        case .subheadline: return .subheadline
+        case .callout: return .callout
+        case .footnote: return .footnote
+        case .caption: return .caption1
+        case .caption2: return .caption2
+        default: return .body
+        }
+    }
+}

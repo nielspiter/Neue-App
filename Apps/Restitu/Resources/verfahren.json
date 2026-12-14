@@ -1,0 +1,26 @@
+[
+ {
+  "id": "vzbv-hansewerk-fernwaerme",
+  "kind": "energy",
+  "title": "Fernwärme-Preise",
+  "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
+  "defendant": "HanseWerk Natur GmbH",
+  "affected": "Fernwärme-Kundinnen und -Kunden von HanseWerk Natur mit Preiserhöhungen ab 2022.",
+  "court": "Hanseatisches Oberlandesgericht Hamburg",
+  "source": "https://www.vzbv.de/sammelklagen",
+  "verified": false,
+  "remedy": true
+ },
+ {
+  "id": "vzbv-meta-datenleck-2021",
+  "kind": "data",
+  "title": "Datenleck 2021 (Facebook)",
+  "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
+  "defendant": "Meta Platforms Ireland Ltd.",
+  "affected": "Facebook-Nutzerinnen und -Nutzer, deren Telefonnummer 2021 im veröffentlichten Datensatz stand.",
+  "court": null,
+  "source": "https://www.vzbv.de/sammelklagen",
+  "verified": false,
+  "remedy": false
+ }
+]

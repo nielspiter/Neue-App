@@ -1,0 +1,163 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Start „Fristen“ (Platz 1 = V5 „Ein Satz“ + Auflagen Blindtest 2): ein großer Satz direkt auf der Fläche,
+/// ein breiter Hauptknopf + Textlink „Geld ist da“, „Danach“-Liste mit Linien, unten ruhig „zurückgeholt … ohne Provision“.
+struct DeadlinesView: View {
+    @Environment(AppNav.self) private var nav
+    @Query(sort: \CaseFile.createdAt, order: .reverse) private var cases: [CaseFile]
+    @State private var paying: CaseFile?
+    @State private var letterFor: CaseFile?
+
+    private var timed: [CaseFile] { Ledger.byDeadline(cases) }
+    private var lead: CaseFile? { timed.first }
+    private var rest: [CaseFile] { cases.filter { $0.isOpen && $0 !== lead } }
+    private var year: Int { Calendar.current.component(.year, from: .now) }
+    private var recovered: Double { Ledger.recovered(cases, year: year) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                ScreenHeader(title: T("tab.deadlines"))
+                if let c = lead { leadBlock(c) } else { emptyBlock }
+                if !rest.isEmpty { later }
+                Spacer(minLength: 12)
+                footer
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .background(Palette.paper)
+        .sheet(item: $paying) { c in PaidSheet(file: c) }
+        .sheet(item: $letterFor) { c in NavigationStack { LetterView(file: c, reminder: true) } }
+    }
+
+    private func leadBlock(_ c: CaseFile) -> some View {
+        let left = max(Deadlines.daysLeft(until: c.activeDeadline ?? .now), 0)
+        let overdue = Deadlines.daysLeft(until: c.activeDeadline ?? .now) < 0
+        return VStack(alignment: .leading, spacing: 16) {
+            sentence(party: c.counterparty, days: left, amount: c.claimAmount, overdue: overdue)
+                .accessibilityIdentifier("leadSentence")
+            Text(explain(c)).font(Typo.text(16, .regular, .callout)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 4) {
+                MainButton(title: T(overdue ? "deadlines.remind" : "deadlines.open")) {
+                    if overdue { letterFor = c } else { nav.openCase = c }
+                }
+                TextLink(title: T("deadlines.paid")) { paying = c }
+            }
+        }
+    }
+
+    /// „Lufthansa hat noch 4 Tage, um Ihnen 400 € zu zahlen.“ – Tage in Akzentfarbe, Betrag fett.
+    private func sentence(party: String, days: Int, amount: Double, overdue: Bool) -> Text {
+        if overdue {
+            return (Text(T("deadlines.sentence.overdue.a", party)) + Text(amount.money()).bold() + Text(T("deadlines.sentence.overdue.b")))
+                .font(Typo.text(30, .regular, .title))
+                .foregroundColor(Palette.ink)
+        }
+        let dayText = days == 1 ? T("deadlines.day1") : T("deadlines.days", days)
+        return (Text(T("deadlines.sentence.a", party)) + Text(dayText).foregroundColor(Palette.accent)
+                + Text(T("deadlines.sentence.b")) + Text(amount.money()).bold() + Text(T("deadlines.sentence.c")))
+            .font(Typo.text(30, .regular, .title))
+            .foregroundColor(Palette.ink)
+    }
+
+    private func explain(_ c: CaseFile) -> String {
+        let route = c.origin.isEmpty ? "" : " \(c.origin) → \(c.destination)"
+        let end = c.activeDeadline.map { $0.shortDay } ?? ""
+        let sent = (c.stage == .waitingSecond ? c.remindedAt : c.sentAt).map { $0.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)) } ?? ""
+        return T("deadlines.explain", c.reference + route, sent, end)
+    }
+
+    private var emptyBlock: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(T("deadlines.empty")).font(Typo.text(30, .regular, .title)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("deadlines.empty.sub")).font(Typo.text(16, .regular, .callout)).foregroundStyle(Palette.muted)
+            MainButton(title: T("deadlines.check")) { nav.tab = .check }
+        }
+    }
+
+    private var later: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("deadlines.later")).font(Typo.text(14, .medium, .footnote)).foregroundStyle(Palette.muted)
+                .padding(.bottom, 4)
+            Rectangle().fill(Palette.line).frame(height: 1)
+            ForEach(rest) { c in
+                Button { nav.openCase = c } label: {
+                    LineRow(title: c.title, subtitle: status(c)) {
+                        Text(c.activeDeadline?.formatted(.dateTime.day().month(.twoDigits).locale(AppLang.locale)) ?? T("deadlines.open.short"))
+                            .font(Typo.value(16, .body)).foregroundStyle(Palette.ink)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func status(_ c: CaseFile) -> String {
+        switch c.stage {
+        case .draft: return T(c.kind == .proceeding ? "stage.draft.proceeding" : "stage.draft")
+        case .waitingFirst: return T("stage.waitingFirst")
+        case .waitingSecond: return T("stage.waitingSecond")
+        case .conciliation: return T("stage.conciliation")
+        case .paid: return T("stage.paid")
+        case .rejected: return T("stage.rejected")
+        }
+    }
+
+    /// Ruhiges Markenzeichen unten (Auflage 1): größere Zahl, feine Linie, kleiner Fristfaden der nächsten Frist.
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Rectangle().fill(Palette.line).frame(height: 1)
+            Text(T("deadlines.recovered", String(year))).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(recovered.money()).font(Typo.value(40, .largeTitle)).foregroundStyle(Palette.ink)
+                Text(T("deadlines.nocommission")).font(Typo.text(14, .medium, .footnote)).foregroundStyle(Palette.muted)
+            }
+            if recovered > 0 {
+                Text(T("deadlines.saved", Commission.saved(on: recovered).money()))
+                    .font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
+            }
+            if let c = lead { DeadlineThread(file: c, compact: true).padding(.top, 6) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// „Geld ist da“: Betrag bestätigen (vorausgefüllt), Akte schließen.
+struct PaidSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let file: CaseFile
+    @State private var amount: Double = 0
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(T("paid.amount")) {
+                    TextField(T("paid.amount"), value: $amount, format: .number.precision(.fractionLength(2)))
+                        .keyboardType(.decimalPad)
+                        .font(Typo.value(28))
+                }
+                Section { Text(T("paid.note")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted) }
+            }
+            .navigationTitle(file.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.save")) {
+                        file.markPaid(amount: amount)
+                        Haptics.success()
+                        dismiss()
+                    }
+                    .disabled(amount <= 0)
+                }
+            }
+            .onAppear { amount = file.claimAmount }
+        }
+        .presentationDetents([.medium])
+    }
+}

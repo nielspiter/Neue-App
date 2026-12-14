@@ -1,0 +1,326 @@
+import SwiftUI
+import SwiftData
+import VisionKit
+import PhotoCore
+
+/// „Prüfen“ (Platz 1 = V4 „Gelesen und was daraus folgt“ + Auflagen): oben, was gelesen wurde (jede Zeile antippbar, sichtbarer
+/// „Bearbeiten“-Knopf, Vorschau der Bordkarte), darunter, was daraus folgt – mit Rechenweg und Quelle, Betrag auf Weiß.
+struct CheckView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(AppNav.self) private var nav
+    @Environment(\.modelContext) private var context
+    @Query private var cases: [CaseFile]
+    @State private var input = CheckInput()
+    @State private var editing = false
+    @State private var scanning = false
+    @State private var scannedPass: BoardingPass?
+    @State private var hasInput = false
+
+    private var result: Assessment? { hasInput ? input.assess() : nil }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                ScreenHeader(title: T("tab.check"))
+                if hasInput { readBlock } else { startBlock }
+                if let r = result { followBlock(r) } else if hasInput { missingBlock }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .background(Palette.paper)
+        .sheet(isPresented: $editing) { CheckEditor(input: $input, hasInput: $hasInput) }
+        .fullScreenCover(isPresented: $scanning) {
+            PassScanner { raw in
+                scanning = false
+                if let pass = BoardingPassParser.parse(raw) {
+                    scannedPass = pass
+                    input.apply(pass)
+                    hasInput = true
+                    Haptics.success()
+                } else {
+                    Haptics.warning()
+                    editing = true
+                }
+            } onCancel: { scanning = false }
+            .ignoresSafeArea()
+        }
+    }
+
+    // MARK: Start: zwei Wege
+
+    private var startBlock: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(T("check.intro")).font(Typo.text(26, .regular, .title2)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("check.intro.sub")).font(Typo.text(15, .regular, .callout)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            if PassScanner.isAvailable {
+                MainButton(title: T("check.scan"), symbol: "barcode.viewfinder") { scanning = true }
+                    .accessibilityIdentifier("scanButton")
+                TextLink(title: T("check.manual")) { editing = true }
+            } else {
+                MainButton(title: T("check.manual")) { editing = true }
+            }
+            Text(T("check.private")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+        }
+    }
+
+    // MARK: Gelesen
+
+    private var readBlock: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(T("check.read")).font(Typo.text(14, .medium, .footnote)).foregroundStyle(Palette.muted)
+                Spacer()
+                Button(T("check.edit")) { editing = true }
+                    .font(Typo.text(15, .semibold, .callout)).foregroundStyle(Palette.accent)
+                    .accessibilityIdentifier("editButton")
+            }
+            .padding(.bottom, 6)
+            if let pass = scannedPass { passPreview(pass).padding(.bottom, 10) }
+            Rectangle().fill(Palette.line).frame(height: 1)
+            ForEach(readRows, id: \.0) { row in
+                Button { editing = true } label: {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(row.0).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                        Spacer()
+                        Text(row.1).font(Typo.text(16, .medium, .body)).foregroundStyle(Palette.ink).multilineTextAlignment(.trailing)
+                    }
+                    .padding(.vertical, 11)
+                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    /// Vorschau der gelesenen Bordkarte (nachgezeichnet, kein gespeichertes Foto).
+    private func passPreview(_ p: BoardingPass) -> some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(p.from).font(Typo.value(24)).foregroundStyle(Palette.ink)
+                Text(Airports.find(p.from)?.city ?? "").font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
+            }
+            Image(systemName: "airplane").foregroundStyle(Palette.muted)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(p.to).font(Typo.value(24)).foregroundStyle(Palette.ink)
+                Text(Airports.find(p.to)?.city ?? "").font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(p.flight).font(Typo.text(15, .semibold, .callout)).foregroundStyle(Palette.ink)
+                Text(p.passengerName).font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted).lineLimit(1)
+            }
+        }
+        .padding(14)
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var readRows: [(String, String)] {
+        var rows: [(String, String)] = []
+        switch input.mode {
+        case .flight:
+            rows.append((T("check.f.flight"), "\(Carriers.name(input.carrier)) \(input.carrier) \(input.flightNumber)"))
+            rows.append((T("check.f.route"), "\(input.from.uppercased()) → \(input.to.uppercased())"))
+        case .rail, .bus:
+            rows.append((T("check.f.company"), input.carrier.isEmpty ? "–" : input.carrier))
+            rows.append((T("check.f.price"), input.ticketPrice.money()))
+        }
+        rows.append((T("check.f.date"), input.date.formatted(.dateTime.day().month(.abbreviated).year().locale(AppLang.locale))))
+        rows.append((T("check.f.what"), T("disruption.\(input.disruption.rawValue)")))
+        if input.disruption != .deniedBoarding {
+            rows.append((T(input.mode == .bus ? "check.f.departureDelay" : "check.f.delay"), hm(input.delayMinutes)))
+        }
+        rows.append((T("check.f.cause"), T("cause.\(input.cause.rawValue)")))
+        return rows
+    }
+
+    private func hm(_ m: Int) -> String { T("common.hm", m / 60, m % 60) }
+
+    // MARK: Folgt daraus
+
+    private func followBlock(_ r: Assessment) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(T("check.follows")).font(Typo.text(14, .medium, .footnote)).foregroundStyle(Palette.muted)
+            Text(T("verdict.\(r.verdict.rawValue)")).font(Typo.text(22, .semibold, .title3)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if r.high > 0 {
+                Text(r.isFixed ? r.low.money() : "\(r.low.money()) – \(r.high.money())")
+                    .font(Typo.value(48, .largeTitle)).foregroundStyle(Palette.ink)
+                    .accessibilityIdentifier("resultAmount")
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(r.reasonKeys, id: \.self) { key in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("–").foregroundStyle(Palette.muted)
+                        Text(T(key)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            Text(T("check.source", T(r.sourceKey), T("certainty.\(r.certainty.rawValue)")))
+                .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+            if r.high > 0 {
+                MainButton(title: T("check.create")) { create(r) }.accessibilityIdentifier("createCase")
+                Text(T("check.create.note", Commission.saved(on: r.high).money()))
+                    .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+            }
+            TextLink(title: T("check.again")) { input = CheckInput(); scannedPass = nil; hasInput = false }
+        }
+        .padding(.top, 4)
+    }
+
+    private var missingBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("check.missing")).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
+            MainButton(title: T("check.edit")) { editing = true }
+        }
+    }
+
+    private func create(_ r: Assessment) {
+        guard Ledger.canAdd(openCount: cases.filter(\.isOpen).count, hasAccess: core.purchases.hasAccess) else {
+            core.isPaywallPresented = true
+            return
+        }
+        let c = input.makeCase(r)
+        context.insert(c)
+        try? context.save()
+        Haptics.success()
+        input = CheckInput()
+        scannedPass = nil
+        hasInput = false
+        nav.tab = .files
+        nav.openCase = c
+    }
+}
+
+/// Eingabe Feld für Feld (auch zum Ändern des Gelesenen).
+struct CheckEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @Binding var input: CheckInput
+    @Binding var hasInput: Bool
+    @State private var draft = CheckInput()
+    @State private var hours = 0
+    @State private var minutes = 0
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker(T("check.f.mode"), selection: $draft.mode) {
+                        Text(T("mode.flight")).tag(TransportMode.flight)
+                        Text(T("mode.rail")).tag(TransportMode.rail)
+                        Text(T("mode.bus")).tag(TransportMode.bus)
+                    }
+                    .pickerStyle(.segmented)
+                }
+                Section {
+                    if draft.mode == .flight {
+                        TextField(T("check.f.carrier"), text: $draft.carrier).textInputAutocapitalization(.characters)
+                        TextField(T("check.f.number"), text: $draft.flightNumber).keyboardType(.numbersAndPunctuation)
+                        TextField(T("check.f.from"), text: $draft.from).textInputAutocapitalization(.characters)
+                        TextField(T("check.f.to"), text: $draft.to).textInputAutocapitalization(.characters)
+                        if Airports.find(draft.from) == nil || Airports.find(draft.to) == nil {
+                            TextField(T("check.f.distance"), value: $draft.distanceKm, format: .number).keyboardType(.numberPad)
+                            Toggle(T("check.f.departsEU"), isOn: $draft.departsEU)
+                            Toggle(T("check.f.arrivesEU"), isOn: $draft.arrivesEU)
+                        }
+                    } else {
+                        TextField(T("check.f.company"), text: $draft.carrier)
+                        TextField(T("check.f.train"), text: $draft.flightNumber)
+                        TextField(T("check.f.price"), value: $draft.ticketPrice, format: .number.precision(.fractionLength(2))).keyboardType(.decimalPad)
+                        if draft.mode == .bus {
+                            TextField(T("check.f.distance"), value: $draft.distanceKm, format: .number).keyboardType(.numberPad)
+                        }
+                    }
+                    DatePicker(T("check.f.date"), selection: $draft.date, in: ...Date.now, displayedComponents: .date)
+                }
+                Section {
+                    Picker(T("check.f.what"), selection: $draft.disruption) {
+                        ForEach(Disruption.allCases, id: \.self) { Text(T("disruption.\($0.rawValue)")).tag($0) }
+                    }
+                    if draft.disruption != .deniedBoarding {
+                        Stepper(T("check.f.hours", hours), value: $hours, in: 0...48)
+                        Stepper(T("check.f.minutes", minutes), value: $minutes, in: 0...55, step: 5)
+                    }
+                    if draft.disruption == .cancellation, draft.mode == .flight {
+                        TextField(T("check.f.notice"), value: Binding(get: { draft.noticeDays ?? 0 }, set: { draft.noticeDays = $0 }), format: .number)
+                            .keyboardType(.numberPad)
+                    }
+                    if draft.mode == .bus {
+                        Toggle(T("check.f.choice"), isOn: $draft.choiceOffered)
+                    }
+                    Picker(T("check.f.cause"), selection: $draft.cause) {
+                        ForEach(Cause.allCases, id: \.self) { Text(T("cause.\($0.rawValue)")).tag($0) }
+                    }
+                }
+            }
+            .navigationTitle(T("check.edit"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.done")) {
+                        draft.delayMinutes = hours * 60 + minutes
+                        input = draft
+                        hasInput = true
+                        dismiss()
+                    }
+                    .accessibilityIdentifier("editorDone")
+                }
+            }
+            .onAppear {
+                draft = input
+                hours = input.delayMinutes / 60
+                minutes = input.delayMinutes % 60
+            }
+        }
+    }
+}
+
+/// Liest den Strichcode der Bordkarte mit der Kamera (VisionKit, auf dem iPhone).
+struct PassScanner: UIViewControllerRepresentable {
+    let onFound: (String) -> Void
+    let onCancel: () -> Void
+
+    @MainActor static var isAvailable: Bool {
+        DataScannerViewController.isSupported && DataScannerViewController.isAvailable
+    }
+
+    func makeUIViewController(context: Context) -> UINavigationController {
+        let scanner = DataScannerViewController(
+            recognizedDataTypes: [.barcode(symbologies: [.pdf417, .aztec, .qr, .dataMatrix])],
+            qualityLevel: .accurate, recognizesMultipleItems: false, isHighlightingEnabled: true)
+        scanner.delegate = context.coordinator
+        scanner.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .cancel, primaryAction: UIAction { _ in onCancel() })
+        scanner.navigationItem.title = T("check.scan.title")
+        try? scanner.startScanning()
+        return UINavigationController(rootViewController: scanner)
+    }
+
+    func updateUIViewController(_ controller: UINavigationController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(onFound: onFound) }
+
+    @MainActor
+    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        let onFound: (String) -> Void
+        private var done = false
+        init(onFound: @escaping (String) -> Void) { self.onFound = onFound }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            guard !done else { return }
+            for item in addedItems {
+                if case .barcode(let code) = item, let value = code.payloadStringValue {
+                    done = true
+                    dataScanner.stopScanning()
+                    onFound(value)
+                    return
+                }
+            }
+        }
+    }
+}
