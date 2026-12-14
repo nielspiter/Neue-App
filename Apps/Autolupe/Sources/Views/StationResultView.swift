@@ -138,7 +138,7 @@ struct StationResultView: View {
         if !output.warningLights.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 FieldLabel(T("result.warnings"))
-                Text(output.warningLights.joined(separator: " · ")).lupe(.bodyStrong).foregroundStyle(Lupe.ac)
+                Text(output.warningLights.joined(separator: " · ")).lupe(.bodyStrong).foregroundStyle(Lupe.warn)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -19,92 +19,117 @@ def fonts(q):
 
 # ============================================================== Grundstile
 STILE = [
-    {
-        "name": "Prüfbericht",
-        "inspiration": "Prüfbericht der Hauptuntersuchung und Werkstatt-Auftragszettel: nummerierte Feldkästen, Mängelspalten, Prüfstempel",
-        "text": "Übernommen vom Prüfbericht: nummerierte Felder mit kleiner Versal-Beschriftung, Tabellenlinien statt Karten, ein einziger "
-                "Stempelton (Zinnober) nur für Befunde, Zahlen in Festbreite wie gedruckt. Bewusst eigen: keine Prüforganisations-Farben "
-                "oder -Zeichen, schmale Antonio-Titel und die technische Bai Jamjuree statt Behördenschrift, fast weißes Formular statt Papier-Creme "
-                "und ohne Stahlgrau (Abstand zur Leitplanke von Wegbuch). "
-                "Warum passend: Wer ein gebrauchtes Auto prüft, will ein Protokoll, dem man glaubt – sachlich, dicht, mit klarer Markierung, "
-                "was auffällt. Hoher Kontrast (Schwarz auf Hellgrau) hält auf dem Hof bei Sonne.",
-        "vars": {"--bg": "#F5F6F7", "--fg": "#0F1114", "--mute": "#4C535C", "--ac": "#D9381E", "--ac2": "#0F1114",
-                 "--card": "#FFFFFF", "--line": "#0F1114", "--radius": "2px",
-                 "--font": "'Bai Jamjuree', 'Arial Narrow', sans-serif", "--font-head": "'Antonio', 'Arial Narrow', sans-serif",
-                 "--onac": "#FFFFFF", "--lw": "1.5px", "--mono": "'Fragment Mono', ui-monospace, monospace",
-                 "--hw": "700", "--tt": "uppercase", "--ls": ".01em", "--fst": "normal", "--cam": "#131518",
-                 "--soft": "#DADDE1", "--onac2": "#FFFFFF", "--oncam": "#FFFFFF", "--tex": "none"},
-        "fonts": fonts("family=Bai+Jamjuree:wght@400;500;600;700&family=Antonio:wght@600;700&family=Fragment+Mono"),
-        "marke": "empfehlung",
-    },
-    {
-        "name": "Nachtgarage",
-        "inspiration": "Werkstattgrube bei Nacht: Handlampe, schablonierte Wandbeschriftung (Stellplatz-Nummern), Display eines Lackschichtdicken-Messgeräts",
-        "text": "Übernommen aus der Werkstatt: Schablonenschrift (Allerta Stencil) wie gesprühte Stellplatz-Nummern, ein warmes Handlampen-Gelb "
-                "als einziges Licht, dünne Linien wie Gerätekanten. Bewusst eigen: kein Leuchten, keine Verläufe, Grundschrift Titillium Web "
-                "(technisch, gut lesbar), dunkles Graphit statt Schwarz. Warum passend: Viele Besichtigungen finden abends in Tiefgaragen und "
-                "Hinterhöfen statt; dunkle Flächen blenden nicht, das Gelb zeigt nur, was zählt.",
-        "vars": {"--bg": "#121417", "--fg": "#ECEEF0", "--mute": "#A1A9B3", "--ac": "#FFC83D", "--ac2": "#ECEEF0",
-                 "--card": "#1C1F23", "--line": "#5A626C", "--radius": "4px",
-                 "--font": "'Titillium Web', sans-serif", "--font-head": "'Allerta Stencil', sans-serif",
-                 "--onac": "#121417", "--lw": "1px", "--mono": "'Titillium Web', sans-serif",
-                 "--hw": "400", "--tt": "uppercase", "--ls": ".04em", "--fst": "normal", "--cam": "#000000",
-                 "--soft": "#2B3036", "--onac2": "#121417", "--oncam": "#FFFFFF", "--tex": "none"},
-        "fonts": fonts("family=Titillium+Web:wght@400;600;700;900&family=Allerta+Stencil"),
-        "marke": "",
-    },
-    {
-        "name": "Plakette",
-        "inspiration": "Runde Prüfplakette am Kennzeichen: Jahresfarbe, Monatsziffern im Kreis, kräftiger Druck",
-        "text": "Übernommen von der Plakette: eine kräftige Jahresfarbe (Rosa) als große Fläche, runde Formen und Ziffern im Kreis – die zwölf "
-                "Monatsfelder werden zu den zwölf Foto-Stationen. Bewusst eigen: keine amtlichen Zeichen, Grundschrift Kanit mit schräg "
-                "gestellten, fetten Titeln, schwarze 2,5-px-Konturen statt Schatten. Warum passend: Plakette heißt für jeden Autofahrer "
-                "„geprüft“; die kräftige Fläche macht die App unverwechselbar und auf dem Hof sofort auffindbar.",
-        "vars": {"--bg": "#FFFFFF", "--fg": "#16121A", "--mute": "#5A5160", "--ac": "#E8257A", "--ac2": "#16121A",
-                 "--card": "#FFEAF3", "--line": "#16121A", "--radius": "14px",
-                 "--font": "'Kanit', sans-serif", "--font-head": "'Kanit', sans-serif",
-                 "--onac": "#FFFFFF", "--lw": "2.5px", "--mono": "'Kanit', sans-serif",
-                 "--hw": "800", "--tt": "none", "--ls": "-.01em", "--fst": "italic", "--cam": "#16121A",
-                 "--soft": "#FFD2E5", "--onac2": "#FFFFFF", "--oncam": "#FFFFFF", "--tex": "none"},
-        "fonts": fonts("family=Kanit:ital,wght@0,400;0,500;0,600;1,800"),
-        "marke": "",
-    },
-    {
-        "name": "Technikzeichnung",
-        "inspiration": "Werkstatthandbuch mit Explosionszeichnung: Haarlinien, Positionsnummern mit Bezugslinien, Korrekturstift",
-        "text": "Übernommen aus der technischen Zeichnung: 1-px-Haarlinien auf 12-px-Raster wie Zeichenkarton, Positionsnummern mit Bezugslinien "
-                "an der Auto-Draufsicht, gesperrte, leichte Versal-Titel (Jost 500) wie die Normschrift im Schriftfeld, Tusche-Dunkelblau. "
-                "(Ersetzt die breite Syncopate, die in der Gegenprobe als „beliebiges Startup-Theme“ galt.) Bewusst eigen: Magenta als Korrekturstift nur für Befunde "
-                "(nicht Pausblau wie eine Lichtpause), Grundschrift Jost, keine Flächen – alles Linie. Warum passend: Für technisch "
-                "Interessierte wirkt der Bericht wie aus dem Werkstatthandbuch: präzise, ruhig, nachprüfbar.",
-        "vars": {"--bg": "#FFFFFF", "--fg": "#0B1B33", "--mute": "#46566C", "--ac": "#D1007A", "--ac2": "#0B1B33",
-                 "--card": "#FFFFFF", "--line": "#0B1B33", "--radius": "0px",
-                 "--font": "'Jost', sans-serif", "--font-head": "'Jost', sans-serif",
-                 "--onac": "#FFFFFF", "--lw": "1px", "--mono": "'Jost', sans-serif",
-                 "--hw": "500", "--tt": "uppercase", "--ls": ".07em", "--fst": "normal", "--cam": "#0B1B33",
-                 "--soft": "#E1E8F1", "--onac2": "#FFFFFF", "--oncam": "#FFFFFF",
-                 "--tex": "repeating-linear-gradient(0deg,#E9EEF5 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,#E9EEF5 0 1px,transparent 1px 12px)"},
-        "fonts": fonts("family=Jost:wght@300;400;500;600;700"),
-        "marke": "",
-    },
-    {
-        "name": "Kennzeichen",
-        "inspiration": "Weißes Kfz-Kennzeichen: schwarzer Prägerand, schmaler blauer Länderstreifen links, breite eckige Prägeziffern",
-        "text": "Übernommen vom Nummernschild: weiße Schilder mit schwarzem 2,5-px-Prägerand und 6-px-Ecken, breite, eckige Titel (Tektur) "
-                "wie gepresste Ziffern, Blau nur für Markierungen und den Startknopf. Bewusst eigen: keine Sterne, kein "
-                "Länderkürzel, weißer statt grauer Grund, keine großen Schilderflächen in Blau (Abstand zum Wegweiser-Stil von Wegbuch, den die Gegenprobe als zu nah sah), "
-                "Grundschrift Pathway Extreme. Warum passend: Das Kennzeichen ist das erste, was man am fremden Auto liest – vertraut, "
-                "eindeutig, für jede Altersgruppe sofort lesbar.",
-        "vars": {"--bg": "#FFFFFF", "--fg": "#0A0A0A", "--mute": "#3E4651", "--ac": "#0039A6", "--ac2": "#0A0A0A",
-                 "--card": "#FFFFFF", "--line": "#0A0A0A", "--radius": "6px",
-                 "--font": "'Pathway Extreme', sans-serif", "--font-head": "'Tektur', sans-serif",
-                 "--onac": "#FFFFFF", "--lw": "2.5px", "--mono": "'Tektur', sans-serif",
-                 "--hw": "700", "--tt": "uppercase", "--ls": ".02em", "--fst": "normal", "--cam": "#0A0A0A",
-                 "--soft": "#E3E6EA", "--onac2": "#FFFFFF", "--oncam": "#FFFFFF", "--tex": "none"},
-        "fonts": fonts("family=Pathway+Extreme:wght@400;500;600;700&family=Tektur:wght@500;700"),
-        "marke": "",
-    },
+ {
+  "name": "Signal",
+  "inspiration": "Moderne Fahrzeug-Displays und Rückfahrkamera-Linien: weiße Flächen, feine Hilfslinien, ein klares Warnrot nur dort, wo etwas auffällt",
+  "text": "Hell und luftig (reines Weiß auf sehr hellem Kühlgrau), große leichte Zahlen in Inter, feine 1-px-Linien in Hellgrau statt schwarzer Rahmen, weich gerundete Karten (18 px). Ein einziges Signalrot (#F0442C) nur für Befunde, Spanne und den Hauptknopf. Warum passend: beim Autokauf zählt, was auffällt – das Rot springt sofort ins Auge, alles andere bleibt ruhig. Abstand zum Marktführer: carVertical arbeitet mit Gelb auf Dunkel, CARFAX mit Blau.",
+  "vars": {
+   "--bg": "#F6F7F9",
+   "--fg": "#0D1320",
+   "--mute": "#5E6675",
+   "--ac": "#F0442C",
+   "--ac2": "#0D1320",
+   "--card": "#FFFFFF",
+   "--line": "#E3E6EB",
+   "--radius": "18px",
+   "--font": "'Inter', -apple-system, system-ui, sans-serif",
+   "--font-head": "'Inter', -apple-system, system-ui, sans-serif",
+   "--onac": "#FFFFFF",
+   "--lw": "1px",
+   "--mono": "'Inter', -apple-system, system-ui, sans-serif",
+   "--hw": "500",
+   "--tt": "none",
+   "--ls": "-.02em",
+   "--fst": "normal",
+   "--cam": "#0E1116",
+   "--soft": "#EEF0F3",
+   "--onac2": "#FFFFFF",
+   "--oncam": "#FFFFFF",
+   "--tex": "none",
+   "--ink": "#FFEDEA",
+   "--onink": "#B4260F",
+   "--lt": "none",
+   "--draw": "#A7AFBD",
+   "--warn": "#C8321E",
+   "--warnsoft": "#FFE7E3"
+  },
+  "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap\" rel=\"stylesheet\">",
+ },
+ {
+  "name": "Glasklar",
+  "inspiration": "Windschutzscheibe im Morgenlicht: kühles Blauweiß, Spiegelungen als zarte Flächen, ein violetter Akzent wie die Tönung am Scheibenrand",
+  "text": "Kühles Blauweiß (#F3F5FB), Karten mit ganz weichem Schatten statt Rahmen, Plus Jakarta Sans mit leichten großen Titeln, Akzent Violett (#5B47F5). Warum passend: wirkt wie ein ruhiger, moderner Assistent; Violett ist im Feld der Auto-Apps unbesetzt (Gelb, Blau, Grün sind vergeben).",
+  "vars": {
+   "--bg": "#F3F5FB",
+   "--fg": "#11142A",
+   "--mute": "#5D6380",
+   "--ac": "#5B47F5",
+   "--ac2": "#11142A",
+   "--card": "#FFFFFF",
+   "--line": "#E2E5F1",
+   "--radius": "20px",
+   "--font": "'Plus Jakarta Sans', -apple-system, sans-serif",
+   "--font-head": "'Plus Jakarta Sans', -apple-system, sans-serif",
+   "--onac": "#FFFFFF",
+   "--lw": "1px",
+   "--mono": "'Plus Jakarta Sans', -apple-system, sans-serif",
+   "--hw": "500",
+   "--tt": "none",
+   "--ls": "-.02em",
+   "--fst": "normal",
+   "--cam": "#0E1116",
+   "--soft": "#ECEFF8",
+   "--onac2": "#FFFFFF",
+   "--oncam": "#FFFFFF",
+   "--tex": "none",
+   "--ink": "#EEEBFF",
+   "--onink": "#3A28C9",
+   "--lt": "none",
+   "--draw": "#A5AACB",
+   "--warn": "#D33A2F",
+   "--warnsoft": "#FFE9E7"
+  },
+  "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap\" rel=\"stylesheet\">"
+ },
+ {
+  "name": "Frischluft",
+  "inspiration": "Prüfhalle mit Tageslicht: weiße Wände, mintgrüne Freigabe-Leuchte, klare Bodenmarkierungen",
+  "text": "Reines Weiß, sehr helles Mintgrau für Flächen, Manrope mit feinen Strichen, Akzent Petrol-Mint (#00A88E) für „ohne Befund“ und Knöpfe, Befunde in Korall (#FF5A4E). Runde 16-px-Ecken, Linien in #E4E9E8. Warum passend: macht Mut („die meisten Stellen sind in Ordnung“), ohne verspielt zu wirken.",
+  "vars": {
+   "--bg": "#FFFFFF",
+   "--fg": "#0F1A1A",
+   "--mute": "#5A6666",
+   "--ac": "#00A88E",
+   "--ac2": "#0F1A1A",
+   "--card": "#F6F9F9",
+   "--line": "#E4E9E8",
+   "--radius": "16px",
+   "--font": "'Manrope', -apple-system, sans-serif",
+   "--font-head": "'Manrope', -apple-system, sans-serif",
+   "--onac": "#FFFFFF",
+   "--lw": "1px",
+   "--mono": "'Manrope', -apple-system, sans-serif",
+   "--hw": "500",
+   "--tt": "none",
+   "--ls": "-.02em",
+   "--fst": "normal",
+   "--cam": "#0E1116",
+   "--soft": "#EEF3F3",
+   "--onac2": "#FFFFFF",
+   "--oncam": "#FFFFFF",
+   "--tex": "none",
+   "--ink": "#E3F6F2",
+   "--onink": "#006B5A",
+   "--lt": "none",
+   "--draw": "#9DB3AF",
+   "--warn": "#D9392D",
+   "--warnsoft": "#FFE9E7"
+  },
+  "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap\" rel=\"stylesheet\">"
+  ,"marke": "empfehlung"
+ }
 ]
+
 
 # ============================================================== Bausteine
 P = {
@@ -158,10 +183,10 @@ STATE_RUN = {1: "p", 2: "c", 3: "x", 4: "x", 5: "x", 6: "x", 7: "x", 8: "o", 9: 
 def car(w, state=STATE_DONE, nums=True, lines=False, r=7.5):
     h = int(w * 232 / 112)
     body = ('<path d="M30 8Q50 2 70 8Q80 12 80 30V176Q80 194 70 196Q50 200 30 196Q20 194 20 176V30Q20 12 30 8Z" '
-            'style="fill:var(--card);stroke:var(--fg);stroke-width:1.6"/>'
+            'style="fill:var(--card);stroke:var(--draw);stroke-width:1.2"/>'
             '<path d="M27 62Q50 55 73 62L68 82Q50 78 32 82ZM31 150Q50 154 69 150L73 166Q50 172 27 166ZM28 24Q50 19 72 24'
-            'M20 116H28M72 116H80M20 70 13 66V75L20 77M80 70 87 66V75L80 77" style="fill:none;stroke:var(--fg);stroke-width:1.2"/>'
-            '<path d="M15 34h5v24h-5zM80 34h5v24h-5zM15 146h5v24h-5zM80 146h5v24h-5z" style="fill:var(--fg)"/>')
+            'M20 116H28M72 116H80M20 70 13 66V75L20 77M80 70 87 66V75L80 77" style="fill:none;stroke:var(--draw);stroke-width:1"/>'
+            '<path d="M15 34h5v24h-5zM80 34h5v24h-5zM15 146h5v24h-5zM80 146h5v24h-5z" style="fill:var(--draw)"/>')
     m = ""
     for n, (x, y, _) in ST.items():
         s = state.get(n, "o")
@@ -171,9 +196,9 @@ def car(w, state=STATE_DONE, nums=True, lines=False, r=7.5):
             tx = 80 if x > 50 else 20
             m += f'<path d="M{x} {y}H{tx}" style="stroke:var(--mute)" stroke-width=".8"/>'
         fill, stroke, tcol, dash, sw = {
-            "a": ("var(--ac)", "var(--ac)", "var(--onac)", "", 1.5),
-            "p": ("var(--card)", "var(--ac)", "var(--fg)", ' stroke-dasharray="3 2"', 2.2),
-            "o": ("var(--card)", "var(--fg)", "var(--fg)", "", 1),
+            "a": ("var(--warn)", "var(--warn)", "#fff", "", 1.5),
+            "p": ("var(--card)", "var(--warn)", "var(--fg)", ' stroke-dasharray="3 2"', 1.6),
+            "o": ("var(--card)", "var(--draw)", "var(--fg)", "", 1),
             "x": ("var(--soft)", "var(--soft)", "var(--mute)", "", 1),
             "c": ("var(--ac)", "var(--fg)", "var(--onac)", "", 3),
         }[s]
@@ -186,7 +211,7 @@ def car(w, state=STATE_DONE, nums=True, lines=False, r=7.5):
 
 def legend(size=12):
     def dot(st, t):
-        css = {"a": "background:var(--ac)", "p": "border:2px dashed var(--ac)", "o": "border:1px solid var(--fg)", "x": "background:var(--soft)"}[st]
+        css = {"a": "background:var(--warn)", "p": "border:1.5px dashed var(--warn)", "o": "border:1px solid var(--draw)", "x": "background:var(--soft)"}[st]
         return (f'<span style="{FLEX};gap:4px"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;box-sizing:border-box;{css}"></i>{t}</span>')
     return (f'<div style="{FLEX};gap:10px;flex-wrap:wrap;font-size:{size}px;color:var(--mute)">{dot("a", "auffällig")}{dot("p", "nachsehen")}'
             f'{dot("o", "ohne Befund")}</div>')
@@ -202,19 +227,21 @@ def fin_strip(cw=18, fs=15, labels=True, lab_fs=12):
     for i, (chars, lab_) in enumerate(FIN_PARTS):
         hl = i in (2, 4, 5)
         cells = "".join(f'<span>{c}</span>' for c in chars)
-        out += (f'<div style="display:grid;grid-auto-flow:column;grid-auto-columns:{cw}px;justify-items:center;margin-right:2px;border:var(--lw) solid var(--line);'
-                f'{"background:var(--ac);color:var(--onac)" if hl else "background:var(--card)"};font:600 {fs}px/{int(fs * 1.75)}px var(--mono)">{cells}</div>')
+        # v2.2 (bewertung-v2.md Nr. 2): kein Kastengitter; Hervorhebung nur über Schriftfarbe und feine Unterstreichung.
+        out += (f'<div style="display:grid;grid-auto-flow:column;grid-auto-columns:{cw - 2}px;justify-items:center;margin-right:7px;padding-bottom:3px;'
+                f'border-bottom:2px solid {"var(--ac)" if hl else "transparent"};'
+                f'{"color:var(--onink);font-weight:600" if hl else "color:var(--fg);font-weight:400"};font-size:{fs}px;line-height:{int(fs * 1.5)}px;font-family:var(--mono)">{cells}</div>')
     leg = ""
     if labels:
         leg = ('<div style="display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:5px;font-size:' + str(lab_fs) + 'px;line-height:1.25">' +
-               "".join(f'<span><b style="{MONO};{"color:var(--ac)" if i in (2, 4, 5) else ""}">{c}</b> {t}</span>'
+               "".join(f'<span><b style="{MONO};{"color:var(--onink)" if i in (2, 4, 5) else ""}">{c}</b> {t}</span>'
                        for i, (c, t) in enumerate(FIN_PARTS) if i not in (1, 6)) + '</div>')
     return f'<div style="display:flex">{out}</div>{leg}'
 
 
 def frame(inner, bg="var(--bg)"):
     return (f'<div style="width:390px;height:844px;position:relative;overflow:hidden;background:{bg};background-image:var(--tex);color:var(--fg);'
-            f'font:15px/1.35 var(--font);box-sizing:border-box">{inner}</div>')
+            f'font:15px/1.35 var(--font);font-variant-numeric:tabular-nums;box-sizing:border-box">{inner}</div>')
 
 
 def sb(col="var(--fg)"):
@@ -228,7 +255,7 @@ def title(t, size=30, extra=""):
 
 def lab(t, extra=""):
     """kleine Feldbeschriftung wie im Prüfbericht"""
-    return f'<div style="font:600 11px/1.2 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);{extra}">{t}</div>'
+    return f'<div style="font:600 11px/1.2 var(--font);letter-spacing:.01em;text-transform:var(--lt);color:var(--mute);{extra}">{t}</div>'
 
 
 def tab_mf(act):
@@ -242,22 +269,20 @@ def tab_mf(act):
 
 
 def tab_p1(act, run=False):
-    """Platz-1-Leiste: Garage · Berichte · [Besichtigung starten] · Checklisten · Profil, Knopf beschriftet und über der Leiste."""
-    items = [("garage", "Garage"), ("docs", "Berichte"), None, ("clip", "Checklisten"), ("user", "Profil")]
+    """Platz-1-Leiste v2.2 (bewertung-v2.md Nr. 5): flach, vier Reiter, kein schwebender Knopf, kein Farbstrich.
+    Ein laufender Rundgang erscheint als schmale Zeile über der Leiste; „Besichtigung starten“ ist die Hauptaktion der Garage."""
+    items = [("garage", "Garage"), ("docs", "Berichte"), ("clip", "Checklisten"), ("user", "Profil")]
     out = ""
-    for it in items:
-        if it is None:
-            t = "Rundgang<br>fortsetzen 3/12" if run else "Besichtigung<br>starten"
-            out += (f'<div style="flex:1.5;margin:-18px 4px 0;height:58px;background:var(--ac);color:var(--onac);{BOX};'
-                    f'display:flex;align-items:center;justify-content:center;gap:6px;font:700 13px/1.1 var(--font);text-align:left">'
-                    f'{ic("walk", 22, 2.2)}<span>{t}</span></div>')
-            continue
-        k, t = it
+    for k, t in items:
         on = k == act
-        out += (f'<div style="flex:1;text-align:center;padding-top:7px;border-top:3px solid {"var(--ac)" if on else "transparent"};'
-                f'color:{"var(--fg)" if on else "var(--mute)"};font:{"700" if on else "500"} 11px var(--font)">{ic(k, 23, 1.8)}<br>{t}</div>')
-    return ('<div style="position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);'
-            f'border-top:var(--lw) solid var(--line);display:flex;padding:0 4px">{out}</div>')
+        out += (f'<div style="flex:1;text-align:center;padding-top:9px;'
+                f'color:{"var(--onink)" if on else "var(--mute)"};font:{"600" if on else "500"} 11px var(--font)">{ic(k, 22, 1.6)}<br>{t}</div>')
+    pill = ""
+    if run:
+        pill = (f'<div style="position:absolute;left:16px;right:16px;bottom:94px;height:44px;border-radius:var(--radius);background:var(--ink);color:var(--onink);'
+                f'{FLEX};gap:8px;padding:0 14px;font:600 14px var(--font)">{ic("walk", 18, 1.8)}<span style="flex:1">Rundgang fortsetzen · 3/12</span>{ic("chev", 14, 1.8)}</div>')
+    return (pill + '<div style="position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bg);'
+            f'border-top:1px solid var(--line);display:flex;padding:0 4px">{out}</div>')
 
 
 def btn(t, icon=None, solid=True, extra=""):
@@ -267,15 +292,17 @@ def btn(t, icon=None, solid=True, extra=""):
 
 
 def segs(n_done, cur=None, n=12, h=8, gap=3, labels=False):
+    """v2.2 (bewertung-v2.md Nr. 1): feine 3-px-Linien mit runden Enden statt Blöcke."""
+    h, gap = min(h, 3), max(gap, 4)
     out = ""
     for i in range(1, n + 1):
         if i == cur:
             c = "var(--ac)"
         elif (i in n_done) if isinstance(n_done, (set, frozenset)) else i <= n_done:
-            c = "var(--fg)"
+            c = "var(--draw)"
         else:
-            c = "var(--soft)"
-        out += f'<div style="flex:1;height:{h}px;background:{c}"></div>'
+            c = "var(--line)"
+        out += f'<div style="flex:1;height:{h}px;border-radius:2px;background:{c}"></div>'
     return f'<div style="display:flex;gap:{gap}px">{out}</div>'
 
 
@@ -283,15 +310,14 @@ def tread_scale(width=330, val=3.0, rear=5.5):
     """Reifenprofil-Skala 0–8 mm: gesetzliche Grenze 1,6 mm, Rat der Fachleute 3/4 mm."""
     px = lambda mm: round(mm / 8 * width, 1)
     ticks = (f'<div style="position:absolute;left:0;top:0;width:{width + 1}px;height:8px;'
-             f'background:repeating-linear-gradient(90deg,var(--fg) 0 1px,transparent 1px {px(1)}px)"></div>' +
+             f'background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px {px(1)}px)"></div>' +
              "".join(f'<div style="position:absolute;left:{px(i) - 3}px;top:9px;font:11px var(--mono);color:var(--mute)">{i}</div>' for i in (0, 2, 4, 6, 8)))
     return (f'<div style="position:relative;width:{width}px;height:50px">'
-            f'<div style="position:absolute;left:0;top:24px;width:{px(1.6)}px;height:14px;background:var(--ac)"></div>'
-            f'<div style="position:absolute;left:{px(1.6)}px;top:24px;width:{px(1.4)}px;height:14px;'
-            f'background:repeating-linear-gradient(135deg,var(--ac) 0 2px,transparent 2px 6px)"></div>'
-            f'<div style="position:absolute;left:{px(3)}px;top:24px;right:0;height:14px;background:var(--soft)"></div>'
-            f'{ticks}<div style="position:absolute;left:{px(val) - 1}px;top:20px;width:3px;height:30px;background:var(--fg)"></div>'
-            f'<div style="position:absolute;left:{px(rear) - 1}px;top:20px;width:3px;height:30px;background:var(--mute)"></div>'
+            f'<div style="position:absolute;left:0;top:29px;width:{px(1.6)}px;height:4px;border-radius:2px;background:var(--warn)"></div>'
+            f'<div style="position:absolute;left:{px(1.6)}px;top:29px;width:{px(1.4)}px;height:4px;background:var(--warnsoft)"></div>'
+            f'<div style="position:absolute;left:{px(3)}px;top:29px;right:0;height:4px;border-radius:2px;background:var(--line)"></div>'
+            f'{ticks}<div style="position:absolute;left:{px(val) - 1}px;top:22px;width:2px;height:18px;border-radius:1px;background:var(--fg)"></div>'
+            f'<div style="position:absolute;left:{px(rear) - 1}px;top:22px;width:2px;height:18px;border-radius:1px;background:var(--draw)"></div>'
             f'</div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute);width:{width}px">'
             f'<span>unter 1,6 mm verboten</span><span><b style="color:var(--fg)">vorn 3,0</b> · hinten 5,5 mm</span></div>')
 
@@ -300,17 +326,17 @@ def km_strip(width=330):
     """Kilometer-Plausibilitätsstreifen: üblicher Bereich für 9¾ Jahre (10–15 Tsd./Jahr), Stand 118.400."""
     px = lambda k: round(k / 200 * width, 1)
     return (f'<div style="position:relative;width:{width}px;height:36px;border-bottom:var(--lw) solid var(--line)">'
-            f'<div style="position:absolute;left:{px(97)}px;width:{px(146) - px(97)}px;top:8px;height:20px;background:var(--soft)"></div>'
-            f'<div style="position:absolute;left:{px(118.4) - 1}px;top:2px;width:3px;height:34px;background:var(--fg)"></div>'
-            f'<div style="position:absolute;left:{px(118.4) + 6}px;top:10px;font:700 13px var(--mono)">118.400</div></div>'
+            f'<div style="position:absolute;left:{px(97)}px;width:{px(146) - px(97)}px;top:13px;height:10px;border-radius:5px;background:var(--ink)"></div>'
+            f'<div style="position:absolute;left:{px(118.4) - 1}px;top:6px;width:2px;height:24px;border-radius:1px;background:var(--fg)"></div>'
+            f'<div style="position:absolute;left:{px(118.4) + 6}px;top:10px;font:500 13px var(--mono)">118.400</div></div>'
             f'<div style="display:flex;justify-content:space-between;width:{width}px;font:11px var(--mono);color:var(--mute);padding-top:3px">'
             f'<span>0</span><span>üblich 97–146 Tsd. km</span><span>200 Tsd.</span></div>')
 
 
 def spanne(width=330, lo=400, hi=700, mx=1000):
     px = lambda e: round(e / mx * width, 1)
-    return (f'<div style="position:relative;width:{width}px;height:18px;background:var(--soft)">'
-            f'<div style="position:absolute;left:{px(lo)}px;width:{px(hi) - px(lo)}px;top:0;bottom:0;background:var(--ac)"></div></div>'
+    return (f'<div style="position:relative;width:{width}px;height:4px;border-radius:2px;background:var(--line)">'
+            f'<div style="position:absolute;left:{px(lo)}px;width:{px(hi) - px(lo)}px;top:0;bottom:0;border-radius:2px;background:var(--ac)"></div></div>'
             f'<div style="display:flex;justify-content:space-between;width:{width}px;font:11px var(--mono);color:var(--mute);padding-top:2px">'
             f'<span>0 €</span><span>{lo}–{hi} €</span><span>{mx} €</span></div>')
 
@@ -366,32 +392,26 @@ def garage_mf():
 
 
 def garage_p1():
-    befunde = [("2", "Lack Kotflügel vorn rechts weicht ab", "mittel sicher", True),
-               ("11", "Reifen vorn nur 3 mm", "sicher", True),
-               ("1", "Spalt Haube rechts breiter", "unsicher", False)]
-    bl = "".join(f'<div style="display:flex;gap:7px;padding:6px 0;border-bottom:1px solid var(--line)">'
-                 f'<b style="{MONO};font-size:12px;min-width:16px;color:{"var(--ac)" if a else "var(--mute)"}">{n}</b>'
-                 f'<div style="font-size:14px;line-height:1.2">{t}<div style="font-size:12px;color:var(--mute)">{s}</div></div></div>'
-                 for n, t, s, a in befunde)
-    steps = [("FIN", True), ("Rundgang", True), ("Probefahrt", False), ("Papiere", False), ("Verhandeln", False)]
-    tl = "".join(f'<div style="flex:1"><div style="height:6px;background:{"var(--fg)" if d else "var(--soft)"}"></div>'
-                 f'<div style="font-size:11px;padding-top:3px;color:{"var(--fg)" if d else "var(--mute)"}">{t}</div></div>' for t, d in steps)
+    """v2.2 (bewertung-v2.md Nr. 6): Auto + eine große Zahl + eine Hauptaktion; FIN, Draufsicht, Zeitleiste klappen auf."""
     merk = [("Opel Astra K 1.4 Turbo", "2017 · 96.000 km", "11.800 €"), ("Škoda Octavia III 1.4 TSI", "2016 · 134.000 km", "11.400 €")]
-    ml = "".join(f'<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px">'
-                 f'<span>{a} · {b}</span><b style="{MONO}">{c}</b></div>' for a, b, c in merk)
-    body = (sb() + '<div style="padding:2px 16px 0">'
+    ml = "".join(f'<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px">'
+                 f'<span>{a}<span style="color:var(--mute)"> · {b}</span></span><span style="{MONO}">{c}</span></div>' for a, b, c in merk)
+    chip = f'{FLEX};gap:5px;font:500 13px var(--font);border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--bg)'
+    body = (sb() + '<div style="padding:6px 20px 0">'
             f'<div style="{FLEX};justify-content:space-between">{lab("Garage · 1 von 3")}'
-            f'<span style="{FLEX};gap:5px;font:600 13px var(--font);{BOX};padding:5px 8px;background:var(--card)">{ic("scan", 16)}FIN prüfen</span></div>'
-            f'{title(CAR["name"], 34, "margin-top:6px")}'
-            f'<div style="font:500 14px var(--font);color:var(--mute);margin:3px 0 10px">{CAR["ez"]} · {CAR["km"]} · {CAR["preis"]} · Leipzig</div>'
-            f'{fin_strip(18, 15)}'
-            f'<div style="display:flex;gap:12px;margin-top:12px"><div style="flex:none">{car(132)}</div>'
-            f'<div style="flex:1"><div style="{HEAD};font-size:44px;line-height:.9;color:var(--ac)">3</div>'
-            f'<div style="font:600 14px var(--font);margin-bottom:2px">Stellen auffällig, 9 ohne Befund</div>{bl}'
-            f'<div style="margin-top:8px;font-size:12px;color:var(--mute)">Nachverhandeln, geschätzt</div>'
-            f'<div style="font:700 22px var(--mono)">400–700 €</div></div></div>'
-            f'<div style="display:flex;gap:3px;margin-top:10px">{tl}</div>'
-            f'<div style="margin-top:8px">{lab("Gemerkt")}{ml}</div></div>' + tab_p1("garage"))
+            f'<div style="{FLEX};gap:6px"><span style="{chip}">{ic("scan", 15, 1.6)}FIN prüfen</span><span style="{chip}">+ Neues Auto</span></div></div>'
+            f'{title(CAR["name"], 30, "margin-top:18px")}'
+            f'<div style="font:400 14px var(--font);color:var(--mute);margin:6px 0 0">{CAR["ez"]} · {CAR["km"]} · {CAR["preis"]}</div>'
+            f'<div style="display:flex;gap:18px;align-items:center;margin-top:26px"><div style="flex:1">'
+            f'{lab("Nachverhandeln, geschätzt")}'
+            f'<div style="font:300 52px/1.05 var(--font);letter-spacing:-.03em;margin-top:4px">400–700 €</div>'
+            f'<div style="{FLEX};gap:7px;margin-top:10px;font-size:14px"><i style="width:8px;height:8px;border-radius:50%;background:var(--warn)"></i>'
+            f'3 Stellen auffällig · 9 ohne Befund</div></div>'
+            f'<div style="flex:none;opacity:.95">{car(70, nums=False, r=5)}</div></div>'
+            f'<div style="margin-top:24px">{btn("Rundgang fortsetzen · 10/12", "walk")}</div>'
+            f'<div style="{FLEX};justify-content:space-between;padding:16px 0;margin-top:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:500 15px var(--font)">'
+            f'<span>Einzelheiten</span><span style="color:var(--mute);font-size:13px">FIN · Draufsicht · Zeitleiste {ic("chev", 13, 1.6)}</span></div>'
+            f'<div style="margin-top:20px">{lab("Gemerkt")}{ml}</div></div>' + tab_p1("garage"))
     return frame(body)
 
 
@@ -399,7 +419,7 @@ def garage_auftrag():
     rows_ = [("Marke · Modell", "Volkswagen Golf VII"), ("Motor", "1.4 TSI, 92 kW"), ("Erstzulassung", "03/2016"),
              ("Kilometer (Tacho)", "118.400"), ("Inserat", "12.900 €"), ("Ort", "privat, Leipzig")]
     tb = "".join(f'<div style="display:flex;border-bottom:1px solid var(--line)"><div style="width:42%;padding:7px 8px;font-size:12px;color:var(--mute);border-right:1px solid var(--line)">{a}</div>'
-                 f'<div style="padding:7px 8px;font:600 15px var(--mono)">{b}</div></div>' for a, b in rows_)
+                 f'<div style="padding:7px 8px;font:500 15px var(--mono)">{b}</div></div>' for a, b in rows_)
     body = (sb() + '<div style="padding:4px 16px">'
             f'{title("Prüfauftrag Nr. 1", 26)}<div style="font-size:13px;color:var(--mute);margin-bottom:10px">angelegt heute 14:02 · Rundgang 12 von 12</div>'
             f'<div style="{BOX};background:var(--card);padding:10px">{lab("Fahrgestellnummer · offline entschlüsselt")}'
@@ -407,7 +427,7 @@ def garage_auftrag():
             f'<div style="{BOX};background:var(--card);margin-top:10px">{tb}</div>'
             f'<div style="display:flex;gap:10px;margin-top:12px;align-items:flex-start">{car(96)}'
             f'<div style="flex:1;font-size:14px"><b>Befund:</b> 2 Stellen auffällig (2, 11), 2 nachsehen (1, 6).'
-            f'<div style="margin-top:8px;font:700 20px var(--mono);color:var(--ac)">−400 bis −700 €</div>'
+            f'<div style="margin-top:8px;font:500 20px var(--mono);color:var(--ac)">−400 bis −700 €</div>'
             f'<div style="font-size:12px;color:var(--mute)">Verhandlungsspielraum</div></div></div>'
             f'<div style="margin-top:12px">{btn("Prüfbericht öffnen", "doc")}</div></div>' + tab_p1("garage"))
     return frame(body)
@@ -438,20 +458,20 @@ def garage_zeitleiste():
 
 def garage_karte():
     body = (sb() + '<div style="padding:2px 16px">'
-            f'<div style="{FLEX};justify-content:space-between">{title("Golf VII 1.4 TSI", 26)}<span style="font:700 16px var(--mono)">12.900 €</span></div>'
+            f'<div style="{FLEX};justify-content:space-between">{title("Golf VII 1.4 TSI", 26)}<span style="font:500 16px var(--mono)">12.900 €</span></div>'
             f'<div style="display:flex;justify-content:center;margin-top:4px">{car(206, lines=True, r=8)}</div>'
             f'<div style="display:flex;justify-content:space-between;margin-top:2px">{legend(12)}</div>'
             f'<div style="margin-top:10px">{fin_strip(18, 15, True, 12)}</div>'
-            f'<div style="display:flex;gap:8px;margin-top:10px"><div style="flex:1;{BOX};padding:8px;background:var(--card)">{lab("Reifen vorn")}<b style="font:700 20px var(--mono)">3,0 mm</b></div>'
-            f'<div style="flex:1.4;{BOX};padding:8px;background:var(--card)">{lab("Nachverhandeln")}<b style="font:700 20px var(--mono);color:var(--ac)">400–700 €</b></div></div>'
+            f'<div style="display:flex;gap:8px;margin-top:10px"><div style="flex:1;{BOX};padding:8px;background:var(--card)">{lab("Reifen vorn")}<b style="font:500 20px var(--mono)">3,0 mm</b></div>'
+            f'<div style="flex:1.4;{BOX};padding:8px;background:var(--card)">{lab("Nachverhandeln")}<b style="font:500 20px var(--mono);color:var(--ac)">400–700 €</b></div></div>'
             '<div style="font-size:12px;color:var(--mute);margin-top:8px">Gemerkt: Opel Astra K · Škoda Octavia III</div></div>' + tab_p1("garage"))
     return frame(body)
 
 
 # ============================================================== 2 RUNDGANG (Foto-Station)
-def guide_svg(w=300):
+def guide_svg(w=300, col="var(--oncam)"):
     """Schablone vordere rechte Ecke: Radlauf, Scheinwerfer, Haubenkante, Spalt."""
-    return (f'<svg width="{w}" height="{int(w * .62)}" viewBox="0 0 300 186" style="stroke:var(--oncam)" stroke-width="2" stroke-dasharray="8 6">'
+    return (f'<svg width="{w}" height="{int(w * .62)}" viewBox="0 0 300 186" style="stroke:{col}" stroke-width="2" stroke-dasharray="8 6">'
             '<path d="M12 176V70Q120 48 214 54L292 82V150H170M12 176H52M150 176a50 50 0 0 0-100 0"/>'
             '<path d="M214 54 206 104H292M218 64 288 86 286 100 214 96Z" stroke-dasharray="3 5"/>'
             '<path d="M100 176a34 34 0 1 1 0.1 0" stroke-dasharray="2 6"/></svg>')
@@ -474,27 +494,22 @@ def rund_mf():
 
 
 def rund_p1():
-    tips = [("Lack im Gegenlicht", "schräg ansehen: Wellen, anderer Farbton als die Tür?"),
-            ("Spalt Haube – Kotflügel", "überall gleich breit wie links (Station 8)?"),
-            ("Radlauf innen", "Rostblasen, frischer Unterbodenschutz?")]
-    tl = "".join(f'<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><b style="{MONO};color:var(--ac);font-size:13px">{i}</b>'
-                 f'<div style="font-size:16px;line-height:1.25"><b>{a}</b> – {b}</div></div>' for i, (a, b) in enumerate(tips, 1))
-    cam = (f'<div style="position:relative;height:392px;background:var(--cam);color:var(--bg)">{sb("var(--oncam)")}'
-           f'<div style="position:absolute;left:12px;top:44px;background:var(--bg);color:var(--fg);{BOX};padding:6px 9px">'
-           f'<div style="font:700 12px var(--mono);color:var(--ac)">STATION 02 / 12</div>{title("Kotflügel vorn rechts", 22)}</div>'
-           f'<div style="position:absolute;right:10px;top:42px;background:var(--bg);{BOX};padding:2px 4px">{car(52, STATE_RUN, nums=False, r=11)}</div>'
-           f'<div style="position:absolute;left:44px;top:170px">{guide_svg(300)}</div>'
-           '<div style="position:absolute;left:12px;bottom:10px;font:600 13px var(--font);color:var(--oncam)">Rahmen an Rad und Scheinwerfer ausrichten · ca. 1 m</div></div>')
-    body = (cam + '<div style="padding:10px 16px 0">' + segs(set([1, 8, 9, 10]), cur=2) +
-            '<div style="display:flex;justify-content:space-between;font:11px var(--mono);color:var(--mute);margin-top:3px"><span>4 fertig</span><span>noch ca. 9 Min.</span></div>'
-            f'<div style="margin-top:6px">{lab("Worauf achten")}{tl}</div>'
-            f'<div style="margin-top:8px;font-size:13px;display:flex;gap:6px"><b style="{MONO};color:var(--mute)">01</b>'
-            '<span>Zuletzt ausgewertet: Spalt Haube rechts breiter – <b>unsicher</b>, bitte bei Station 8 vergleichen.</span></div></div>'
-            '<div style="position:absolute;left:16px;right:16px;bottom:22px;display:flex;align-items:center;justify-content:space-between">'
-            f'<span style="{FLEX};gap:6px;font:600 15px var(--font);color:var(--mute)">{ic("skip", 18)}Überspringen</span>'
-            f'<span style="width:74px;height:74px;border-radius:50%;border:4px solid var(--fg);display:flex;align-items:center;justify-content:center">'
+    """v2.2 (bewertung-v2.md Nr. 6): heller Sucher mit grauer Schablone, ein kurzer Hinweis statt drei."""
+    cam = (sb() + f'<div style="position:relative;margin:4px 16px 0;height:372px;border-radius:var(--radius);background:var(--soft);overflow:hidden">'
+           f'<div style="position:absolute;left:12px;top:12px;background:var(--bg);border-radius:12px;padding:7px 11px">'
+           f'<div style="font:500 12px var(--font);color:var(--onink)">Station 2 von 12</div>{title("Kotflügel vorn rechts", 20)}</div>'
+           f'<div style="position:absolute;right:12px;top:12px;background:var(--bg);border-radius:12px;padding:3px 5px">{car(44, STATE_RUN, nums=False, r=11)}</div>'
+           f'<div style="position:absolute;left:34px;top:150px">{guide_svg(290, "var(--mute)")}</div>'
+           '<div style="position:absolute;left:14px;bottom:12px;font:500 13px var(--font);color:var(--mute)">Rad und Scheinwerfer in den Rahmen · ca. 1 m</div></div>')
+    body = (cam + '<div style="padding:16px 20px 0">' + segs(set([1, 8, 9, 10]), cur=2) +
+            '<div style="display:flex;justify-content:space-between;font:12px var(--font);color:var(--mute);margin-top:6px"><span>4 fertig</span><span>noch ca. 9 Min.</span></div>'
+            f'<div style="margin-top:18px;font-size:16px;line-height:1.35"><span style="color:var(--mute)">Worauf achten:</span> Lack schräg im Gegenlicht ansehen – Wellen oder anderer Farbton als die Tür?</div>'
+            '<div style="margin-top:8px;font-size:14px;color:var(--onink)">Noch 2 Hinweise ›</div></div>'
+            '<div style="position:absolute;left:20px;right:20px;bottom:26px;display:flex;align-items:center;justify-content:space-between">'
+            f'<span style="{FLEX};gap:6px;font:500 15px var(--font);color:var(--mute)">{ic("skip", 18, 1.6)}Überspringen</span>'
+            f'<span style="width:72px;height:72px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center">'
             '<span style="width:58px;height:58px;border-radius:50%;background:var(--ac)"></span></span>'
-            f'<span style="font:600 15px var(--font);text-align:right">1 von 4<br><span style="color:var(--mute);font-size:12px">Fotos</span></span></div>')
+            f'<span style="font:500 15px var(--font);text-align:right">1 von 4<br><span style="color:var(--mute);font-size:12px">Fotos</span></span></div>')
     return frame(body)
 
 
@@ -536,7 +551,7 @@ def rund_voll():
             '<div style="position:absolute;left:12px;right:12px;top:44px;display:flex;gap:3px">' +
             "".join(f'<div style="flex:1;height:5px;background:{"var(--ac)" if i == 2 else ("var(--oncam)" if i in (1, 8, 9, 10) else "var(--mute)")}"></div>' for i in range(1, 13)) +
             '</div><div style="position:absolute;left:14px;top:60px;color:var(--oncam)">'
-            f'<div style="font:700 13px var(--mono);color:var(--ac)">02</div>{title("Kotflügel vorn rechts", 30)}</div>'
+            f'<div style="font:500 13px var(--mono);color:var(--ac)">02</div>{title("Kotflügel vorn rechts", 30)}</div>'
             f'<div style="position:absolute;left:30px;top:250px">{guide_svg(330)}</div>'
             '<div style="position:absolute;left:14px;right:14px;top:500px;color:var(--oncam);font:500 16px/1.35 var(--font)">'
             'Schräg gegen das Licht: Hat der Kotflügel denselben Farbton wie die Tür? Ist der Spalt zur Haube so breit wie links?</div>'
@@ -575,20 +590,20 @@ BEFUNDE = [
 def bericht_p1():
     bl = ""
     for n, t, s, g, e, k in BEFUNDE:
-        bl += (f'<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">'
-               f'<div style="width:5px;background:{"var(--ac)" if k == "a" else "var(--soft)"}"></div>'
+        bl += (f'<div style="display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)">'
+               f'<div style="width:8px;height:8px;margin-top:6px;border-radius:50%;flex:none;background:{"var(--warn)" if k == "a" else "var(--line)"}"></div>'
                f'<div style="flex:1"><div style="{FLEX};justify-content:space-between;gap:6px"><b style="font-size:15px;line-height:1.2">{t}</b>'
-               f'<span style="font:700 13px var(--mono);white-space:nowrap">{e}</span></div>'
+               f'<span style="font:500 13px var(--mono);white-space:nowrap">{e}</span></div>'
                f'<div style="font-size:12px;color:var(--mute);margin-top:2px"><b style="color:var(--fg)">{s}</b> · Station {n} · {g}</div></div></div>')
     body = (sb() + '<div style="padding:2px 16px">'
             f'<div style="{FLEX};justify-content:space-between">{lab("Prüfbericht · Golf VII · heute 14:21")}<span style="{FLEX};gap:4px;font:600 13px var(--font)">{ic("share", 16)}PDF</span></div>'
-            f'{title("Kaufbar – aber nur mit Abschlag.", 32, "margin:6px 0 4px")}'
+            f'{title("Kaufbar – aber nur mit Abschlag.", 28, "margin:10px 0 6px;font-weight:500")}'
             '<div style="font-size:14px;color:var(--mute)">3 Befunde, 9 Stationen ohne Befund. Kein Gutachten – eine Einschätzung aus 21 Fotos.</div>'
-            f'<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">{lab("Spanne, geschätzt")}<b style="font:700 26px var(--mono);color:var(--ac)">400–700 €</b></div>'
+            f'<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">{lab("Spanne, geschätzt")}<b style="font:300 30px var(--mono);letter-spacing:-.02em">400–700 €</b></div>'
             f'{spanne(358)}{bl}'
-            f'<div style="margin-top:10px">{lab("Reifenprofil", "margin-bottom:4px")}{tread_scale(358)}</div>'
-            f'<div style="margin-top:8px">{lab("Kilometer passend zum Alter?", "margin-bottom:2px")}{km_strip(358)}</div>'
-            '<div style="font-size:12px;color:var(--mute);margin-top:4px">Lenkrad, Pedale, Fahrersitz: Abnutzung passt zu 118.400 km.</div></div>'
+            # v2.3 (Prüfer Nr. 2): Reifen und Kilometer aufklappbar statt zwei Messbalken.
+            f'<div style="{FLEX};justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line);font:500 15px var(--font)">'
+            f'<span>Reifen und Kilometer</span><span style="color:var(--mute);font-size:13px">vorn 3,0 mm · 118.400 km passt {ic("chev", 13, 1.6)}</span></div></div>'
             + tab_p1("docs"))
     return frame(body)
 
@@ -656,13 +671,13 @@ def checkliste(n=7, size=16):
     for t, d in CHECK[:n]:
         out += (f'<div style="{FLEX};gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">'
                 f'<span style="width:24px;height:24px;{BOX};display:flex;align-items:center;justify-content:center;'
-                f'{"background:var(--fg);color:var(--bg)" if d else "background:var(--card)"}">{ic("check", 16, 3) if d else ""}</span>'
-                f'<span style="font-size:{size}px;{"color:var(--mute);text-decoration:line-through" if d else ""}">{t}</span></div>')
+                f'{"background:var(--ink);color:var(--onink)" if d else "background:var(--card)"}">{ic("check", 16, 3) if d else ""}</span>'
+                f'<span style="font-size:{size}px;{"color:var(--mute)" if d else ""}">{t}</span></div>')
     return out
 
 
 def check_kopf(sz=32):
-    chips = "".join(f'<span style="padding:6px 9px;{BOX};font:600 13px var(--font);white-space:nowrap;{"background:var(--fg);color:var(--bg)" if i == 0 else "background:var(--card)"}">{t}</span>'
+    chips = "".join(f'<span style="padding:6px 9px;{BOX};font:600 13px var(--font);white-space:nowrap;{"background:var(--ink);color:var(--onink)" if i == 0 else "background:var(--card)"}">{t}</span>'
                     for i, t in enumerate(["Probefahrt 3/11", "Papiere 2/7", "Kaufvertrag", "Fragen 5"]))
     return (title("Checklisten", sz) + f'<div style="display:flex;gap:6px;margin:8px 0 4px;overflow:hidden">{chips}</div>'
             '<div style="font-size:13px;color:var(--mute)">VW Golf VII · gehört zum Bericht von heute</div>')
@@ -721,7 +736,7 @@ def tab_num(act):
     out = ""
     for it in items:
         if it is None:
-            out += (f'<div style="width:84px;height:84px;margin-top:-26px;background:var(--fg);color:var(--bg);{BOX};display:flex;flex-direction:column;'
+            out += (f'<div style="width:84px;height:84px;margin-top:-26px;background:var(--ink);color:var(--onink);{BOX};display:flex;flex-direction:column;'
                     f'align-items:center;justify-content:center"><b style="{HEAD};font-size:30px;line-height:1;color:var(--ac)">12</b>'
                     '<span style="font:600 11px/1.1 var(--font);text-align:center">Stationen<br>starten</span></div>')
             continue
@@ -764,18 +779,20 @@ def berichte_p1():
         return (f'<div style="flex:1;min-width:0;padding:0 4px;{"background:var(--card);" if best else ""}">'
                 f'<div style="{HEAD};font-size:18px;text-align:center;padding-top:4px">{name}</div>'
                 f'<div style="display:flex;justify-content:center">{car(78, s, nums=False, r=10)}</div></div>')
-    rows_ = [("Preis", 1, "€"), ("Kilometer", 2, ""), ("Befunde", 4, ""), ("Spielraum", 5, "€"), ("Reifen vorn", 6, "mm"), ("realistisch, geschätzt", 7, "€")]
+    # v2.3 (Prüfer Nr. 1/3): drei Kennzahlen, Beschriftung 13 pt, schlechte Werte in Warnfarbe, realistischer Preis leicht und groß.
+    rows_ = [("Preis", 1, "€"), ("Befunde", 4, ""), ("realistisch, geschätzt", 7, "€")]
     tb = ""
     for lbl, idx, u in rows_:
-        cells = "".join(f'<div style="flex:1;text-align:center;font:{"700" if idx in (4, 7) else "500"} {"13" if idx == 7 else "15"}px var(--mono);'
-                        f'{"color:var(--ac);" if (idx == 4 and c[4] == "5") or (idx == 6 and c[6] == "2,1") else ""}">{c[idx]}</div>' for c in CARS3)
-        tb += (f'<div style="border-bottom:1px solid var(--line);padding:5px 0">{lab(f"{lbl} {u}".strip(), "padding:0 2px")}'
+        cells = "".join(f'<div style="flex:1;text-align:center;font:{"300 17px/1.2" if idx == 7 else "400 17px"} var(--mono);'
+                        f'{"color:var(--warn);" if (idx == 4 and c[4] == "5") else ""}">{c[idx]}</div>' for c in CARS3)
+        tb += (f'<div style="border-bottom:1px solid var(--line);padding:10px 0">'
+               f'<div style="font:500 13px var(--font);color:var(--mute);padding:0 2px 4px">{f"{lbl} {u}".strip()}</div>'
                f'<div style="display:flex">{cells}</div></div>')
     others = row('Golf VI 1.6 TDI <span style="font-size:12px;color:var(--mute)">03.12.</span>', '<span style="font-size:13px">verworfen</span>', size=14) + \
         row('BMW 118i F20 <span style="font-size:12px;color:var(--mute)">28.11.</span>', '<span style="font-size:13px">5 Befunde</span>', size=14)
     body = (sb() + '<div style="padding:2px 12px">'
             f'<div style="{FLEX};justify-content:space-between">{title("Berichte", 30)}<span style="{FLEX};gap:4px;font:600 13px var(--font)">{ic("share", 16)}PDF</span></div>'
-            f'<div style="display:flex;{BOX};margin:6px 0 6px;font:600 14px var(--font)"><span style="flex:1;text-align:center;padding:6px;background:var(--fg);color:var(--bg)">Vergleich (3)</span>'
+            f'<div style="display:flex;{BOX};margin:6px 0 6px;font:600 14px var(--font)"><span style="flex:1;text-align:center;padding:6px;background:var(--ink);color:var(--onink)">Vergleich (3)</span>'
             '<span style="flex:1;text-align:center;padding:6px">Alle (5)</span></div>'
             f'<div style="display:flex">{"".join(col(c, i == 1) for i, c in enumerate(CARS3))}</div>{tb}'
             '<div style="font-size:12px;color:var(--mute);padding:4px 2px">Unterlegt: wenigste Befunde je Euro. Reifen und Lack schon abgezogen.</div>'
@@ -866,7 +883,7 @@ def fin_tabelle():
     tb = "".join(f'<div style="display:flex;border-bottom:1px solid var(--line);font-size:14px"><span style="width:50px;padding:8px 4px;{MONO};color:var(--mute);font-size:12px">{a}</span>'
                  f'<b style="width:76px;padding:8px 4px;{MONO}">{b}</b><span style="width:98px;padding:8px 4px;color:var(--mute);font-size:13px">{c}</span><b style="flex:1;padding:8px 4px">{d}</b></div>' for a, b, c, d in rows_)
     body = (sb() + '<div style="padding:4px 16px">' + title("FIN entschlüsselt", 30) +
-            f'<div style="font:600 19px var(--mono);letter-spacing:.06em;margin:8px 0;{BOX};background:var(--card);padding:10px;text-align:center">WVWZZZAUZGW123456</div>'
+            f'<div style="font:500 19px var(--mono);letter-spacing:.06em;margin:8px 0;{BOX};background:var(--card);padding:10px;text-align:center">WVWZZZAUZGW123456</div>'
             f'<div style="{BOX};background:var(--card)">{tb}</div>'
             '<div style="margin-top:12px;font-size:14px"><b>Passt zum Inserat:</b> Marke, Modell und Jahr stimmen überein.</div>'
             f'<div style="margin-top:14px">{btn("Auto anlegen und Rundgang starten", "walk")}</div></div>' + tab_p1("garage"))
@@ -878,7 +895,7 @@ def fin_schild():
             f'<div style="margin-top:8px;{BOX};background:var(--card);padding:14px;position:relative">'
             '<div style="position:absolute;left:6px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--mute)"></div>'
             '<div style="position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--mute)"></div>'
-            f'{title("Volkswagen AG", 20, "text-align:center")}<div style="text-align:center;font:600 20px var(--mono);letter-spacing:.08em;margin:8px 0">WVWZZZAUZGW123456</div>'
+            f'{title("Volkswagen AG", 20, "text-align:center")}<div style="text-align:center;font:500 20px var(--mono);letter-spacing:.08em;margin:8px 0">WVWZZZAUZGW123456</div>'
             '<div style="display:flex;justify-content:space-around;font-size:13px;color:var(--mute)"><span>Typ AU</span><span>MJ 2016</span><span>Werk W</span></div></div>'
             f'<div style="margin-top:14px">{row("Modell", "<b>Golf VII</b>")}{row("Modelljahr", "<b>2016</b> – Inserat EZ 03/2016 ✓")}{row("Werk", "<b>Wolfsburg</b>")}{row("Prüfzeichen", "Z (in Europa üblich)")}</div>'
             '<div style="margin-top:12px;font-size:14px;line-height:1.4">Vergleiche diese Nummer mit dem Schild an der B-Säule rechts und mit Feld E im Fahrzeugschein.</div>'
@@ -891,7 +908,7 @@ def fin_satz():
             f'{title("Das ist ein Volkswagen Golf VII, gebaut für 2016 in Wolfsburg.", 34, "margin:10px 0 16px")}'
             '<div style="font-size:16px;line-height:1.45">Marke, Modell und Jahr passen zum Inserat. Eine Unfall- oder Kilometer-Historie '
             'kauft Autolupe nicht ein – der Rundgang prüft stattdessen das Auto vor dir.</div>'
-            f'<div style="margin-top:18px;font:600 17px var(--mono);letter-spacing:.05em">WVW ZZZ AU Z G W 123456</div>'
+            f'<div style="margin-top:18px;font:500 17px var(--mono);letter-spacing:.05em">WVW ZZZ AU Z G W 123456</div>'
             f'<div style="margin-top:20px">{btn("Rundgang starten", "walk")}</div>'
             f'<div style="margin-top:10px">{btn("Nur merken", None, False)}</div></div>' + tab_p1("garage"))
     return frame(body)
@@ -914,7 +931,7 @@ def profil_mf():
 
 def seg(opts, on):
     return (f'<span style="display:inline-flex;{BOX};overflow:hidden">' +
-            "".join(f'<span style="padding:5px 10px;font:600 13px var(--font);{"background:var(--fg);color:var(--bg)" if o == on else ""}">{o}</span>' for o in opts) + '</span>')
+            "".join(f'<span style="padding:5px 10px;font:600 13px var(--font);{"background:var(--ink);color:var(--onink)" if o == on else ""}">{o}</span>' for o in opts) + '</span>')
 
 
 def profil_p1():
@@ -924,14 +941,14 @@ def profil_p1():
             f'<div style="margin-top:12px;{BOX};background:var(--card);padding:10px 12px">'
             f'<div style="{FLEX};justify-content:space-between"><b style="font-size:16px">Gratis-Stand</b><span style="font:600 12px var(--font);background:var(--ac);color:var(--onac);padding:3px 6px;border-radius:var(--radius)">1 Besichtigung frei</span></div>'
             '<div style="font-size:13px;margin-top:4px">Immer gratis: FIN, Checklisten, gespeicherte Berichte.</div>'
-            f'<div style="display:flex;gap:8px;margin-top:8px;font:600 14px var(--mono)"><span style="flex:1;{BOX};padding:8px;text-align:center">Monat 6,99 €</span>'
+            f'<div style="display:flex;gap:8px;margin-top:8px;font:500 14px var(--mono)"><span style="flex:1;{BOX};padding:8px;text-align:center">Monat 6,99 €</span>'
             f'<span style="flex:1;{BOX};padding:8px;text-align:center;border-color:var(--ac)">Jahr 24,99 €</span></div>'
             '<div style="font-size:12px;color:var(--mute);margin-top:4px">Jahr: 3 Tage gratis, danach 24,99 € pro Jahr. Kündbar in den Apple-Einstellungen.</div></div>'
             f'<div style="margin-top:10px">{row("Entfernung", seg(["km", "Meilen"], "km"))}{row("Land", "Deutschland ›")}{row("Sprache", "Deutsch ›")}'
             f'{row("Währung", "Euro (€) ›")}</div>'
             f'<div style="margin-top:12px">{lab("Deine Daten · 5 Berichte, 84 Fotos")}{row("Alle Berichte als PDF sichern", ic("share", 18))}</div>'
             f'<div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;font-size:14px">'
-            f'<span style="color:var(--ac);font-weight:700;{BOX};border-color:var(--ac);padding:8px 10px">Alles löschen …</span>'
+            f'<span style="color:var(--warn);font-weight:500;padding:8px 0">Alles löschen …</span>'
             '<span style="font-size:12px;color:var(--mute);text-align:right">mit Rückfrage,<br>nicht rückgängig</span></div></div>' + tab_p1("user"))
     return frame(body)
 
@@ -950,7 +967,7 @@ def profil_gruppen():
 
 def profil_ausweis():
     body = (sb() + '<div style="padding:4px 16px">' + lab("Profil") +
-            f'<div style="margin-top:8px;{BOX};background:var(--fg);color:var(--bg);padding:14px">'
+            f'<div style="margin-top:8px;{BOX};background:var(--ink);color:var(--onink);padding:14px">'
             f'<div style="font:600 12px var(--font);letter-spacing:.08em;opacity:.8">PRÜFHEFT · AUF DIESEM IPHONE</div>'
             f'<div style="display:flex;justify-content:space-between;margin-top:10px"><div><div style="{HEAD};font-size:40px;line-height:1">5</div><div style="font-size:12px">Berichte</div></div>'
             f'<div><div style="{HEAD};font-size:40px;line-height:1">84</div><div style="font-size:12px">Fotos</div></div><div><div style="{HEAD};font-size:40px;line-height:1;color:var(--ac)">0</div><div style="font-size:12px">auf Servern</div></div></div></div>'
@@ -1090,7 +1107,7 @@ def build():
 
 
 def main():
-    data = {"app": "Autolupe", "stand": "14.12.2026",
+    data = {"app": "Autolupe", "stand": "14.12.2026 v2 (leicht und modern, SOLL 22:55/23:00)",
             "regel": "SOLL.md §8/§9; Nachträge 15:40–18:35; Gewichte A25 B20 C15 D10 E20 F10; Summe 100 = alles 5",
             "stile": STILE, "bildschirme": build()}
     for b in data["bildschirme"]:

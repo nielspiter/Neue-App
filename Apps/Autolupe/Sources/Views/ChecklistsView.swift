@@ -47,13 +47,13 @@ struct ChecklistsView: View {
                 } label: {
                     HStack(alignment: .top, spacing: 10) {
                         ZStack {
-                            Rectangle().fill(on ? Lupe.fg : Lupe.card)
-                            Rectangle().strokeBorder(Lupe.line, lineWidth: Lupe.border)
-                            if on { Glyph(kind: .check, size: 16).foregroundStyle(Lupe.bg) }
+                            RoundedRectangle(cornerRadius: Lupe.light ? 7 : 0, style: .continuous).fill(on ? (Lupe.light ? Lupe.ink : Lupe.fg) : Lupe.card)
+                            RoundedRectangle(cornerRadius: Lupe.light ? 7 : 0, style: .continuous).strokeBorder(Lupe.line, lineWidth: Lupe.border)
+                            if on { Glyph(kind: .check, size: 16).foregroundStyle(Lupe.light ? Lupe.onInk : Lupe.bg) }
                         }
                         .frame(width: 24, height: 24)
                         Text(T(key)).lupe(.body).foregroundStyle(on ? Lupe.mute : Lupe.fg)
-                            .strikethrough(on, color: Lupe.mute)
+                            .strikethrough(on && !Lupe.light, color: Lupe.mute) // v2.3: im leichten Stil nur grau
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)

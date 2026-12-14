@@ -129,6 +129,49 @@ struct LupeTabBar: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        if Lupe.light { flatBar } else { classicBar }
+    }
+
+    /// v2.2 (bewertung-v2.md Nr. 5): flache Leiste ohne schwebenden Knopf und ohne Farbstrich. Der Start liegt als
+    /// Hauptaktion in der Garage; ein laufender Rundgang erscheint als schmale Zeile über der Leiste.
+    private var flatBar: some View {
+        VStack(spacing: 0) {
+            if running != nil {
+                Button {
+                    Haptics.tap()
+                    onStart()
+                } label: {
+                    HStack(spacing: 8) {
+                        Glyph(kind: .walk, size: 16)
+                        Text(startTitle).font(Lupe.font(.noteStrong)).lineLimit(1).minimumScaleFactor(0.8)
+                        Spacer(minLength: 4)
+                        Glyph(kind: .chevron, size: 12)
+                    }
+                    .foregroundStyle(Lupe.onInk)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .background(Lupe.ink, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, Lupe.margin)
+                .padding(.bottom, 8)
+                .accessibilityLabel(startTitle)
+            }
+            LupeRule()
+            HStack(alignment: .top, spacing: 0) {
+                item("garage", T("tab.garage"), .garage)
+                item("reports", T("tab.reports"), .reports)
+                item("lists", T("tab.lists"), .checklist)
+                item("profile", T("tab.profile"), .profile)
+            }
+            .padding(.horizontal, 4)
+            .padding(.top, 6)
+        }
+        .background(Lupe.bg.ignoresSafeArea(edges: .bottom))
+    }
+
+    private var classicBar: some View {
         ZStack(alignment: .top) {
             VStack(spacing: 0) {
                 LupeRule(thick: true)
@@ -170,7 +213,7 @@ struct LupeTabBar: View {
             .padding(.horizontal, 10)
             .frame(width: 116, height: 60)
             .background(Lupe.ac, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous).strokeBorder(Lupe.fg, lineWidth: Lupe.border))
+            .overlay(RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous).strokeBorder(Lupe.light ? Lupe.ac : Lupe.fg, lineWidth: Lupe.border))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(running == nil ? T("tab.start") : T("tab.continue", running?.doneCount ?? 0))
@@ -183,17 +226,19 @@ struct LupeTabBar: View {
             selection = id
         } label: {
             VStack(spacing: 4) {
-                Rectangle().fill(isSelected ? Lupe.ac : Color.clear).frame(height: 3)
+                if !Lupe.light {
+                    Rectangle().fill(isSelected ? Lupe.ac : Color.clear).frame(height: 3)
+                }
                 Glyph(kind: glyph, size: 22)
                 if !typeSize.isAccessibilitySize {
                     Text(title)
                         .font(Lupe.font(.tab))
-                        .fontWeight(isSelected ? .bold : .regular)
+                        .fontWeight(isSelected ? (Lupe.light ? .semibold : .bold) : .regular)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
             }
-            .foregroundStyle(isSelected ? Lupe.fg : Lupe.mute)
+            .foregroundStyle(isSelected ? (Lupe.light ? Lupe.onInk : Lupe.fg) : Lupe.mute) // onInk = dunkler Akzent, Kontrast ≥ 4,5:1
             .frame(maxWidth: .infinity, minHeight: 50)
             .contentShape(Rectangle())
         }

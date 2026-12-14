@@ -8,6 +8,8 @@ struct GarageView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var sheet: LupeSheet?
     let startWalk: (UUID) -> Void
+    /// v2.2: Einzelheiten (FIN, Draufsicht, Zeitleiste) im leichten Stil eingeklappt.
+    @State private var showsDetails = false
 
     var body: some View {
         NavigationStack {
@@ -15,7 +17,7 @@ struct GarageView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     header
                     if let car = store.currentCar {
-                        carFile(car)
+                        if Lupe.light { lightCarFile(car) } else { carFile(car) }
                     } else {
                         emptyGarage
                     }
@@ -34,14 +36,89 @@ struct GarageView: View {
         let index = store.currentCar.flatMap { car in cars.firstIndex { $0.id == car.id } }
         let label = index.map { T("garage.label.count", $0 + 1, cars.count) } ?? T("garage.label")
         return LupeHeader(label: label, title: nil) {
-            Button { sheet = .vin } label: {
-                HStack(spacing: 6) {
-                    Glyph(kind: .camera, size: 16)
-                    Text(T("garage.vin"))
+            HStack(spacing: 8) {
+                Button { sheet = .vin } label: {
+                    HStack(spacing: 6) {
+                        Glyph(kind: .camera, size: 16)
+                        Text(T("garage.vin"))
+                    }
+                }
+                .buttonStyle(LupeChipStyle())
+                // Im leichten Stil gibt es keinen Startknopf in der Leiste: neues Auto hier.
+                if Lupe.light, store.currentCar != nil {
+                    Button { sheet = .newInspection } label: { Text(T("garage.newCar")) }
+                        .buttonStyle(LupeChipStyle())
                 }
             }
-            .buttonStyle(LupeChipStyle())
         }
+    }
+
+    // MARK: Aktuelles Auto, leicht (v2.2)
+
+    /// bewertung-v2.md Nr. 6: Auto + eine große Zahl + eine Hauptaktion; der Rest klappt auf.
+    @ViewBuilder
+    private func lightCarFile(_ car: Car) -> some View {
+        let inspection = store.latestInspection(for: car.id)
+        VStack(alignment: .leading, spacing: 4) {
+            Button { sheet = .editCar(car) } label: {
+                Text(car.displayName).lupe(.hero).foregroundStyle(Lupe.fg)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("garage.edit"))
+            if !subline(car).isEmpty {
+                Text(subline(car)).lupe(.body).foregroundStyle(Lupe.mute)
+            }
+        }
+        VStack(alignment: .leading, spacing: 6) {
+            if let inspection, inspection.doneCount > 0 {
+                let counted = inspection.counted
+                let range = Rules.negotiation(inspection.findings, askingPrice: car.askingPrice)
+                if range.high > 0 {
+                    FieldLabel(T("garage.negotiate"))
+                    Text(Fmt.euroRange(range.low, range.high)).lupe(.figure).foregroundStyle(Lupe.fg)
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                } else {
+                    Text("\(counted.count)").lupe(.figure).foregroundStyle(Lupe.fg)
+                        .accessibilityHidden(true)
+                }
+                HStack(spacing: 8) {
+                    Circle().fill(inspection.flagCount > 0 ? Lupe.warn : Lupe.ac).frame(width: 8, height: 8)
+                    Text(T("garage.findings", counted.count, inspection.clearCount)).lupe(.body).foregroundStyle(Lupe.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Text(T("garage.noWalk.title")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                Text(T("garage.noWalk.text")).lupe(.body).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.top, 8)
+        if inspection.map({ $0.doneCount < StationID.allCases.count }) ?? true {
+            Button { startWalk(car.id) } label: {
+                Text(inspection.map { $0.doneCount > 0 ? T("garage.continue", $0.doneCount) : T("garage.startWalk") } ?? T("garage.startWalk"))
+            }
+            .buttonStyle(LupeButtonStyle(kind: .accent))
+            .padding(.top, 4)
+        }
+        DisclosureGroup(isExpanded: $showsDetails) {
+            VStack(alignment: .leading, spacing: 14) {
+                if !car.vin.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        FinStrip(vin: VIN(car.vin))
+                        FinLegend(vin: VIN(car.vin))
+                    }
+                }
+                mapBlock(car, inspection)
+                InspectionTimeline(car: car)
+            }
+            .padding(.top, 10)
+        } label: {
+            Text(T("garage.details")).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
+        }
+        .tint(Lupe.mute)
+        .padding(.top, 6)
     }
 
     // MARK: Aktuelles Auto
@@ -104,7 +181,7 @@ struct GarageView: View {
         VStack(alignment: .leading, spacing: 8) {
             if let inspection, inspection.doneCount > 0 {
                 let counted = inspection.counted
-                Text("\(counted.count)").lupe(.figure).foregroundStyle(counted.isEmpty ? Lupe.fg : Lupe.ac)
+                Text("\(counted.count)").lupe(.figure).foregroundStyle(counted.isEmpty ? Lupe.fg : Lupe.warn)
                     .accessibilityHidden(true)
                 Text(T("garage.findings", counted.count, inspection.clearCount)).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
                     .fixedSize(horizontal: false, vertical: true)
@@ -112,7 +189,7 @@ struct GarageView: View {
                     VStack(spacing: 6) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text("\(finding.station.number)").lupe(.noteStrong)
-                                .foregroundStyle(finding.isFlag ? Lupe.ac : Lupe.fg)
+                                .foregroundStyle(finding.isFlag ? Lupe.warn : Lupe.fg)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(finding.title).lupe(.body).foregroundStyle(Lupe.fg)
                                     .fixedSize(horizontal: false, vertical: true)

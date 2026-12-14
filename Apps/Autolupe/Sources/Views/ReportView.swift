@@ -193,7 +193,7 @@ struct ReportView: View {
             }
             .tint(Lupe.ac)
             Button(role: .destructive) { confirmDelete = true } label: {
-                Text(T("report.delete")).lupe(.noteStrong).foregroundStyle(Lupe.ac)
+                Text(T("report.delete")).lupe(.noteStrong).foregroundStyle(Lupe.warn)
                     .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
@@ -243,7 +243,7 @@ enum ReportExport {
         let pdf = ReportPDF(title: T("report.pdf.title", car.displayName), subtitle: Fmt.date(inspection.started),
                             blocks: blocks, footerNote: T("report.pdf.footer"))
         let safeName = car.displayName.filter { $0.isLetter || $0.isNumber }.prefix(40)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Autolupe-\(safeName).pdf")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Rondaro-\(safeName).pdf")
         do {
             try pdf.data().write(to: url, options: .atomic)
             return url

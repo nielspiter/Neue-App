@@ -97,7 +97,7 @@ struct VinView: View {
     private var status: some View {
         if !vin.invalidPositions.isEmpty {
             Text(T("vin.invalid", vin.invalidPositions.map { String($0) }.joined(separator: ", ")))
-                .lupe(.bodyStrong).foregroundStyle(Lupe.ac)
+                .lupe(.bodyStrong).foregroundStyle(Lupe.warn)
                 .fixedSize(horizontal: false, vertical: true)
         } else if !vin.isComplete {
             Text(T("vin.count", vin.text.count)).lupe(.body).foregroundStyle(Lupe.mute)
@@ -117,8 +117,8 @@ struct VinView: View {
 
     private func label(_ glyph: GlyphKind, _ text: String, accent: Bool) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            Glyph(kind: glyph, size: 18).foregroundStyle(accent ? Lupe.ac : Lupe.fg)
-            Text(text).lupe(.body).foregroundStyle(accent ? Lupe.ac : Lupe.fg)
+            Glyph(kind: glyph, size: 18).foregroundStyle(accent ? Lupe.warn : Lupe.fg)
+            Text(text).lupe(.body).foregroundStyle(accent ? Lupe.warn : Lupe.fg)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -168,7 +168,7 @@ struct VinView: View {
                     Group {
                         switch row.match {
                         case .match: Glyph(kind: .check, size: 16)
-                        case .mismatch: Glyph(kind: .close, size: 16).foregroundStyle(Lupe.ac)
+                        case .mismatch: Glyph(kind: .close, size: 16).foregroundStyle(Lupe.warn)
                         case .unknown: Glyph(kind: .dash, size: 16).foregroundStyle(Lupe.mute)
                         }
                     }
@@ -177,7 +177,7 @@ struct VinView: View {
                     Text(row.decoded).lupe(.rowTitle).foregroundStyle(Lupe.fg)
                     Spacer(minLength: 6)
                     Text(row.listing.isEmpty ? T("vin.notInListing") : T("vin.listing", row.listing))
-                        .lupe(.note).foregroundStyle(row.match == .mismatch ? Lupe.ac : Lupe.mute)
+                        .lupe(.note).foregroundStyle(row.match == .mismatch ? Lupe.warn : Lupe.mute)
                         .multilineTextAlignment(.trailing)
                 }
                 .padding(.vertical, 9)

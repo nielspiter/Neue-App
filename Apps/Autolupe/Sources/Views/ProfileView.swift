@@ -120,7 +120,7 @@ struct ProfileView: View {
             Text(T("profile.data.text")).lupe(.note).foregroundStyle(Lupe.mute)
                 .fixedSize(horizontal: false, vertical: true)
             if let error = store.lastError {
-                Text(T("profile.data.error", error)).lupe(.note).foregroundStyle(Lupe.ac)
+                Text(T("profile.data.error", error)).lupe(.note).foregroundStyle(Lupe.warn)
             }
         }
     }

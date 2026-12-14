@@ -1,4 +1,4 @@
-/* Autolupe – erzeugt von werkzeuge/texte.py (en) */
+/* Rondaro – erzeugt von werkzeuge/texte.py (en) */
 "tab.garage" = "Garage";
 "tab.reports" = "Reports";
 "tab.lists" = "Checklists";
@@ -46,6 +46,8 @@
 "garage.empty.title" = "No car in the garage yet";
 "garage.empty.text" = "Stand in front of the car and start the inspection. Details from the ad are optional.";
 "garage.saved" = "Saved";
+"garage.newCar" = "New car";
+"garage.details" = "Details";
 "ms.vin" = "VIN";
 "ms.walk" = "Walk-round";
 "ms.drive" = "Test drive";
@@ -171,7 +173,7 @@
 "report.missing" = "This report no longer exists.";
 "report.pdf" = "PDF";
 "report.pdf.title" = "Inspection report %@";
-"report.pdf.footer" = "Autolupe · Assessment from photos, not an expert report";
+"report.pdf.footer" = "Rondaro · Assessment from photos, not an expert report";
 "report.findings" = "Findings";
 "report.col.station" = "Station";
 "report.col.finding" = "Finding";
@@ -235,7 +237,7 @@
 "vin.sentence.name" = "%@.";
 "vin.compare" = "Compared with the ad";
 "vin.compare.count" = "%ld of %ld match";
-"vin.compare.hint" = "Enter make, model and first registration for the car and Autolupe compares them with the number.";
+"vin.compare.hint" = "Enter make, model and first registration for the car and Rondaro compares them with the number.";
 "vin.row.make" = "Maker";
 "vin.row.model" = "Model";
 "vin.row.year" = "Model year";
@@ -248,7 +250,7 @@
 "vin.recall.kba" = "Search recalls at the German KBA";
 "vin.recall.nhtsa" = "Search recalls at NHTSA";
 "vin.recall.eu" = "Search recalls in the EU Safety Gate";
-"vin.noHistory" = "Autolupe does not buy accident or mileage history – the walk-round checks the car itself.";
+"vin.noHistory" = "Rondaro does not buy accident or mileage history – the walk-round checks the car itself.";
 "vin.startWalk" = "Start walk-round · 12 stations";
 "vin.saveOnly" = "Just add to the garage";
 "lists.label" = "Checklists · %@";

@@ -29,14 +29,14 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Autolupe
+        CFBundleDisplayName: Rondaro
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Autolupe fotografiert beim Rundgang die Stellen am Auto, die du prüfen willst, und liest die Fahrgestellnummer mit der Kamera."
+        NSCameraUsageDescription: "Rondaro fotografiert beim Rundgang die Stellen am Auto, die du prüfen willst, und liest die Fahrgestellnummer mit der Kamera."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

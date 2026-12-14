@@ -7,8 +7,12 @@ import PhotoCore
 // vier Grundstile (`entwuerfe/entwuerfe.json → stile[].vars`) betrifft nur diese Datei.
 // Gewählt wird der Stil über `LupeStil.current` (Standard: Prüfbericht; zum Ausprobieren Startargument `-al.stil nachtgarage`).
 
-/// Die fünf Grundstile der Entwurfsrunde 14.12.2026. Platz 1 = Prüfbericht.
+/// Grundstile. Seit 14.12.2026 23:05 (SOLL 22:55 „leicht und modern“, 23:00 „kein Beige“) gilt Runde v2:
+/// Frischluft (Platz 1 nach blinder Prüfung 14.12. ~23:40, `entwuerfe/bewertung-v2.md`), Signal, Glasklar. Die fünf alten Stile (`entwuerfe/alt/`) bleiben zum Vergleich.
 enum LupeStil: String, CaseIterable, Sendable {
+    case signal
+    case glasklar
+    case frischluft
     case pruefbericht
     case nachtgarage
     case plakette
@@ -18,7 +22,7 @@ enum LupeStil: String, CaseIterable, Sendable {
     static let key = "al.stil"
 
     static var current: LupeStil {
-        LupeStil(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .pruefbericht
+        LupeStil(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .frischluft
     }
 }
 
@@ -169,6 +173,17 @@ struct LupeStyle: Sendable {
     let radius: CGFloat
     /// Rahmen (`--lw`).
     let border: CGFloat
+    /// Leichter, moderner Stil (v2): Systemschrift ohne Schmalschnitt, leichtere Titel, Feldbeschriftung ohne Versalien.
+    var light = false
+    /// Strichfarbe der Zeichnungen (Draufsicht, Räder); `nil` = Textfarbe.
+    var drawHex: LupeHex?
+    /// Gefüllte Hervorhebung (statt dunkler Bänder); `nil` = Textfarbe auf Grund.
+    var inkHex: LupeHex?
+    var onInkHex: LupeHex?
+    /// Warnfarbe für echte Mängel (v2.2: getrennt vom Marken-Akzent); `nil` = Akzent.
+    var warnHex: LupeHex?
+    /// Zarte Fläche zur Warnfarbe (Spannen, Zonen); `nil` = `soft`.
+    var warnSoftHex: LupeHex?
     /// Tabellenlinien.
     let hairline: CGFloat = 1
     /// Strichstärke der eigenen Symbole.
@@ -186,6 +201,11 @@ struct LupeStyle: Sendable {
     var soft: Color { softHex.color }
     var cam: Color { camHex.color }
     var onCam: Color { onCamHex.color }
+    var draw: Color { (drawHex ?? fgHex).color }
+    var ink: Color { (inkHex ?? fgHex).color }
+    var onInk: Color { (onInkHex ?? bgHex).color }
+    var warn: Color { (warnHex ?? acHex).color }
+    var warnSoft: Color { (warnSoftHex ?? softHex).color }
 
     /// Gewählter Grundstil (einmal beim Start gelesen).
     static let current = LupeStyle.make(LupeStil.current)
@@ -196,22 +216,36 @@ struct LupeStyle: Sendable {
         switch type.family {
         case .head:
             if let headFont { return Font.custom(headFont, size: type.size, relativeTo: type.textStyle) }
+            if light { return Font.system(type.textStyle, design: .default, weight: lightWeight(type)) }
             return Font.system(type.textStyle, design: .default, weight: type.weight).width(.condensed)
         case .mono:
             if let monoFont { return Font.custom(monoFont, size: type.size, relativeTo: type.textStyle) }
+            if light { return Font.system(type.textStyle, design: .default, weight: type == .monoBig ? .light : .regular).monospacedDigit() }
             return Font.system(type.textStyle, design: .monospaced, weight: type.weight)
         case .body:
+            // v2.3 (Prüfer Nr. 3): Feldbeschriftungen im leichten Stil 13 pt statt 11 pt.
+            if light, type == .label { return Font.system(.footnote, design: .default, weight: .medium) }
             if let bodyFont {
                 return Font.custom("\(bodyFont)-\(Self.weightName(type.weight))", size: type.size, relativeTo: type.textStyle)
             }
-            return Font.system(type.textStyle, design: .default, weight: type.weight)
+            return Font.system(type.textStyle, design: .default, weight: light ? lightWeight(type) : type.weight)
+        }
+    }
+
+    /// Leichte Rangordnung: große Zahlen leicht, Titel halbfett, Knöpfe halbfett.
+    private func lightWeight(_ type: LupeType) -> Font.Weight {
+        switch type {
+        case .figure: return .light
+        case .hero, .title, .head, .rowTitle, .button, .bodyStrong, .noteStrong: return .semibold
+        case .label, .tab: return .medium
+        default: return .regular
         }
     }
 
     func tracking(_ type: LupeType) -> CGFloat { type == .label ? labelTrackingEm * type.size : 0 }
 
     func uppercased(_ type: LupeType) -> Bool {
-        type == .label || (caps && type.isCaps)
+        (type == .label && !light) || (caps && type.isCaps)
     }
 
     /// Schnitte der eingebetteten Grundschrift (Resources/Fonts).
@@ -224,10 +258,45 @@ struct LupeStyle: Sendable {
         }
     }
 
-    // MARK: Die fünf Grundstile
+    // MARK: Die Grundstile
 
     static func make(_ stil: LupeStil) -> LupeStyle {
         switch stil {
+        // v2 „leicht und modern“: Systemschrift (SF Pro), feine helle Linien, weiche Ecken, ein Akzent.
+        case .signal:
+            return LupeStyle(
+                stil: stil,
+                bgHex: LupeHex(0xF6F7F9, 0x0E1117), fgHex: LupeHex(0x0D1320, 0xF1F3F6), muteHex: LupeHex(0x5E6675, 0xA4ACBA),
+                acHex: LupeHex(0xF0442C, 0xFF6A52), onAcHex: LupeHex(0xFFFFFF), cardHex: LupeHex(0xFFFFFF, 0x171B23),
+                lineHex: LupeHex(0xE3E6EB, 0x2A303B), softHex: LupeHex(0xEEF0F3, 0x222833), camHex: LupeHex(0x0E1116, 0x000000),
+                onCamHex: LupeHex(0xFFFFFF),
+                bodyFont: nil, headFont: nil, monoFont: nil, caps: false, labelTrackingEm: 0.01, radius: 18, border: 1,
+                light: true, drawHex: LupeHex(0xA7AFBD, 0x5C6575), inkHex: LupeHex(0xFFEDEA, 0x3A1A14), onInkHex: LupeHex(0xB4260F, 0xFFB4A6),
+                warnHex: LupeHex(0xC8321E, 0xFF7A66), warnSoftHex: LupeHex(0xFFE7E3, 0x3A1A14)
+            )
+        case .glasklar:
+            return LupeStyle(
+                stil: stil,
+                bgHex: LupeHex(0xF3F5FB, 0x0F1020), fgHex: LupeHex(0x11142A, 0xF0F1FA), muteHex: LupeHex(0x5D6380, 0xA6ABC6),
+                acHex: LupeHex(0x5B47F5, 0x8A7BFF), onAcHex: LupeHex(0xFFFFFF), cardHex: LupeHex(0xFFFFFF, 0x181A2E),
+                lineHex: LupeHex(0xE2E5F1, 0x2B2E48), softHex: LupeHex(0xECEFF8, 0x23263D), camHex: LupeHex(0x0E1116, 0x000000),
+                onCamHex: LupeHex(0xFFFFFF),
+                bodyFont: nil, headFont: nil, monoFont: nil, caps: false, labelTrackingEm: 0.01, radius: 20, border: 1,
+                light: true, drawHex: LupeHex(0xA5AACB, 0x5A5F80), inkHex: LupeHex(0xEEEBFF, 0x26215A), onInkHex: LupeHex(0x3A28C9, 0xC9C1FF),
+                warnHex: LupeHex(0xD33A2F, 0xFF6F63), warnSoftHex: LupeHex(0xFFE9E7, 0x3A1C1A)
+            )
+        case .frischluft:
+            return LupeStyle(
+                stil: stil,
+                bgHex: LupeHex(0xFFFFFF, 0x0C1414), fgHex: LupeHex(0x0F1A1A, 0xEEF4F3), muteHex: LupeHex(0x5A6666, 0xA3B1AF),
+                acHex: LupeHex(0x00A88E, 0x2FD1B5), onAcHex: LupeHex(0xFFFFFF, 0x0C1414), cardHex: LupeHex(0xF6F9F9, 0x152020),
+                lineHex: LupeHex(0xE4E9E8, 0x283535), softHex: LupeHex(0xEEF3F3, 0x1F2B2B), camHex: LupeHex(0x0E1116, 0x000000),
+                onCamHex: LupeHex(0xFFFFFF),
+                bodyFont: nil, headFont: nil, monoFont: nil, caps: false, labelTrackingEm: 0.01, radius: 16, border: 1,
+                light: true, drawHex: LupeHex(0x9DB3AF, 0x55706B), inkHex: LupeHex(0xE3F6F2, 0x123A33), onInkHex: LupeHex(0x006B5A, 0x9FE8DA),
+                // Korall #FF5A4E (bewertung-v2.md Nr. 4), für Text auf Weiß auf ≥ 4,5:1 abgedunkelt.
+                warnHex: LupeHex(0xD9392D, 0xFF6F63), warnSoftHex: LupeHex(0xFFE9E7, 0x3A1C1A)
+            )
         case .pruefbericht:
             return LupeStyle(
                 stil: stil,
@@ -357,8 +426,8 @@ struct LupeButtonStyle: ButtonStyle {
             fill = Lupe.ac
             text = Lupe.onAc
         case .block:
-            fill = Lupe.fg
-            text = Lupe.bg
+            fill = Lupe.ink
+            text = Lupe.onInk
         case .frame:
             fill = Lupe.card
             text = Lupe.fg

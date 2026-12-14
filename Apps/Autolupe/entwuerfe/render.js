@@ -1,5 +1,5 @@
 // Rendert alle Varianten aus entwuerfe.json im Empfehlungs-Stil nach bilder/<bildschirm>-<n>.jpg,
-// dazu bilder/stile.jpg (Start-Platz-1 in allen 5 Grundstilen) und je Bildschirm
+// dazu bilder/stile.jpg (Start-Platz-1 in allen Grundstilen) und je Bildschirm
 // bilder/<bildschirm>-grau-platz1-vs-marktfuehrer.jpg (Graustufen, A = Platz 1, B = Marktführer, ohne Namen).
 // Aufruf: node render.js [stilIndex]
 const { chromium } = require('playwright');
@@ -42,7 +42,7 @@ async function load(p, html) {
   const start = d.bildschirme[0].varianten.find(v => v.marke === 'empfehlung');
   const fontsAll = d.stile.map(s => s.fonts).join('');
   const cols = d.stile.map((s, i) => `<div style="position:relative;${vars(s)}">${lab((i + 1) + ' ' + s.name + (s.marke ? ' ★' : ''))}${start.html}</div>`).join('');
-  await p.setViewportSize({ width: 5 * 390 + 4 * 20, height: 844 });
+  await p.setViewportSize({ width: d.stile.length * 390 + (d.stile.length - 1) * 20, height: 844 });
   await load(p, `<!doctype html><html><head><meta charset="utf-8">${fontsAll}<style>body{margin:0;background:#7d7d7d;display:flex;gap:20px}</style></head><body>${cols}</body></html>`);
   await p.screenshot({ path: path.join(out, 'stile.jpg'), type: 'jpeg', quality: 70 });
   await b.close();

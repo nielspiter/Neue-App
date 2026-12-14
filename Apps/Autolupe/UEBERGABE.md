@@ -1,6 +1,6 @@
-# Übergabe Autolupe (Projekt fahrzeugcheck) – Konto 2 → „1 App-Programmierung › Fahrzeug-Check (Teil 2)“
+# Übergabe Rondaro (Ordner Autolupe, Projekt fahrzeugcheck) – Konto 2, „1 App-Programmierung › Fahrzeug-Check (Teil 3)“
 
-Stand 14.12.2026 ~22:05 Wien (Teil 2). Zweig `claude/fahrzeugcheck-leitbild` (von `hebc7k`), Lauf-Zweig `claude/fahrzeugcheck-lauf` (Wegwerf: `scripts/aktive_apps.txt` = nur
+Stand 15.12.2026 ~00:45 Wien (Teil 3 läuft). Zuerst koordination/WUENSCHE_INHABER.md (cznay1) lesen. Zweig `claude/fahrzeugcheck-leitbild` (von `hebc7k`), Lauf-Zweig `claude/fahrzeugcheck-lauf` (Wegwerf: `scripts/aktive_apps.txt` = nur
 Autolupe; nach jedem Fix `git checkout claude/fahrzeugcheck-lauf && git merge --no-edit claude/fahrzeugcheck-leitbild && git push`, dann
 `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/fahrzeugcheck-lauf`; höchstens 3 echte Bau-Läufe am Tag).
 Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, Listen vollständig überschreiben). Entscheidungen/Annahmen: `koordination/entscheidungen/fahrzeugcheck.md`.
@@ -15,22 +15,27 @@ Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, L
 - Teil 2: Kamera-Scan der FIN (`Sources/Model/VinScan.swift` reine Logik + `Sources/Views/VinScannerView.swift` VisionKit DataScanner, Knopf in VinView,
   3 Tests), Beispiel-Bestand 8 Sprachen (`demo.N.t/r/q`), `ZAHLEN.md` (feste Zahlen mit Quelle/Stand). Noch NICHT im Lauf-Zweig (Lauf 2 läuft auf älterem Stand).
 
+## Teil 3 erledigt (15.12. ~00:45)
+- Stil v2.2 + v2.3 in App UND Entwürfen: `Lupe.warn/warnSoft` (Korall nur für Mängel), FIN ohne Kästen, feine Linien, flache Leiste ohne
+  schwebenden Knopf (Start = Hauptaktion Garage, laufender Rundgang als schmale Zeile), Garage leicht (Auto + große Zahl + Knopf, Rest „Einzelheiten“),
+  heller Sucher, Vergleich 3 Kennzahlen, Label 13 pt, Checkliste grau statt durchgestrichen. Neue Texte `garage.newCar`, `garage.details` (8 Sprachen).
+  Blinde Prüfung v2.2: 7/10 → Hinweise in v2.3 umgesetzt (bewertung-v2.md). **Ungeprüft kompiliert.**
+- Name **Rondaro** (marke/einigung-name.md): Anzeigename, Kamera-Text, alle Texte, PDF-Name. Ordner/Target/Bundle bleiben „Autolupe“.
+- cznay1: Frage fragen/fahrzeugcheck-entwuerfe-v2.json neu (v2.3-Bilder), Astra frage-symbol-rondaro-1 eingereiht, entwurf-1 überholt,
+  projekte/fahrzeugcheck.json, entscheidungen, WUENSCHE, an-steuerung.
+
 ## Sofort als Nächstes
-1. Prüflauf 49390760386 auswerten (stand 22:05 noch in der Warteschlange – Mac-Rechner belegt) (`gh api repos/nielspiter/Neue-App/actions/runs/<id>/jobs`, Log des Jobs „App bauen (Autolupe)“, `grep error:`), Fehler beheben.
-   Danach leitbild in lauf mergen und Lauf 3 dispatchen (enthält Kamera-Scan; VisionKit-Code ungeprüft kompiliert → auf `error:` achten).
-   Grün → TestFlight-Workflow (`testflight.yml`, Ordner Autolupe; vorher Handbuch-Schritt TestFlight lesen; App-Store-Connect-Eintrag fehlt evtl. → Hürde „alle Apps“).
-2. Astra (Guthaben wieder da, SOLL 20:20): Zeilen `frage-design-autolupe-entwurf-1` und `frage-name-autolupe-1` stehen in docs/qualitaet/gegenlesen/anfrage.txt (cznay1).
-   Ergebnisse `docs/qualitaet/gegenlesen/frage-*-autolupe-*.md` abholen; Astra-HTML nach `entwuerfe/astra/` rendern (Muster `entwuerfe/render.js`), alle Entwürfe blind
-   gemeinsam bewerten (bis 3 Runden), Platz 1 bauen. Name: Claude-Vorschläge `marke/namen-claude.md` (Platz 1 Revisio) gegen Astras; Einigung → Name, Markenidee, Logo
-   (`marke/`), dann Ordner/Anzeigename umstellen (Name steht fest im Code; Werkzeug zum Tauschen fehlt). Lauf nur dispatchen, wenn kein Konzept-Gegenlesen-Lauf läuft.
-3. Videos (SOLL 23:40, Variante C 45+15+15): Video-Chat wertet aus (`docs/leitbild/videos/Autolupe/`, 31 Stück, ZUSAMMENFASSUNG.md). Im Video-Auftrag Nr. 2/3 nennen
-   (Vorschlag Nr. 2 CARFAX, Nr. 3 autoDNA). Bei 45/75 Videos + BILDSCHIRME.md: Funktionsliste, Bedienwege, Stile, Platz 1, Name, Logo nachprüfen (Notiz entwuerfe/abstimmung.md).
-   Aus Videos schon sichtbar: Barcode-Scan der Fahrgestellnummer (bei uns fehlt Kamera-Scan → einbauen), Ampel-Statuskarten, Bericht-Reiterleiste.
-4. Offen im Code: Kamera-Scan auch im Auto-Formular (CarFormView) anbieten; ZAHLEN.md „zu prüfen“-Zeilen mit Quelle belegen; Ampel-Statuskarten/Bericht-Reiter
-   aus den Videos prüfen; Datenschutzseite: Verantwortlicher/Kontakt fehlen (Hürde Inhaber). VARIANTEN.md-Zeile ist bei der Steuerung gemeldet.
+1. Prüflauf 3 = 49392083950 (stand „queued“) auswerten: `gh api repos/nielspiter/Neue-App/actions/runs/49392083950/jobs`, Log „App bauen (Autolupe)“,
+   `grep error:`. Ab 15.12. (neuer Tag, 3 Läufe): Lauf-Zweig mergen (`git checkout claude/fahrzeugcheck-lauf && git merge --no-edit claude/fahrzeugcheck-leitbild && git push`)
+   und dispatchen – enthält dann Stil v2.3 + Name. Grün → testflight.yml (Ordner Autolupe; App-Store-Connect-Eintrag „Rondaro“ fehlt evtl. → Hürde).
+2. Astra-Ergebnisse abholen: `frage-design-autolupe-v2-1` (3 Astra-Grundstile → gemeinsame Abstimmung ≤ 3 Runden, ggf. Platz 1 tauschen) und
+   `frage-symbol-rondaro-1` (Logo: Claude-Idee Draufsicht-Kontur + 12-Punkte-Kreis; Einigung → Assets.xcassets AppIcon, icon_motif.py).
+3. Videos: 44 da; neue video-47… einarbeiten (Bildschirm-Katalog), Ampel-Statuskarten/Bericht-Reiter prüfen.
+4. Offen im Code: ZAHLEN.md (WMI-Liste, VW-Werke, USA-Laufleistung; Feld Kraftstoff fehlt → Spanne je Kraftstoff); Datenschutz: Verantwortlicher fehlt (Hürde).
+5. Freie Modelle (qa/frei_llm.py) für Übersetzungs-Gegenlesen (Aufgabe 21).
 
 ## Meilensteine (Schätzung)
-Testversion 1 TestFlight 17.12. · Name+Logo mit Astra, Testversion 2 21.12. · Store-Texte 30.12. · Einreichen (nach Ja, Hürden erledigt) 8.1.2027 · Veröffentlichung 15.1.2027
+Testversion 1 TestFlight 18.12. (Stil v2.2) · Name+Logo mit Astra, Testversion 2 21.12. · Store-Texte 30.12. · Einreichen (nach Ja, Hürden erledigt) 8.1.2027 · Veröffentlichung 15.1.2027
 
 ## Werkzeuge (Scratchpad geht verloren – neu anlegen)
 cznay1 als Worktree: `git worktree add <pfad> origin/claude/project-thread-cznay1`, dort Commits mit [skip ci], vor Push `git fetch` + `git rebase`; Konflikte in

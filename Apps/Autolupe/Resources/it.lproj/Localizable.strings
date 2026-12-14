@@ -1,4 +1,4 @@
-/* Autolupe – erzeugt von werkzeuge/texte.py (it) */
+/* Rondaro – erzeugt von werkzeuge/texte.py (it) */
 "tab.garage" = "Garage";
 "tab.reports" = "Rapporti";
 "tab.lists" = "Checklist";
@@ -46,6 +46,8 @@
 "garage.empty.title" = "Nessuna auto in garage";
 "garage.empty.text" = "Mettiti davanti all'auto e avvia l'ispezione. I dati dell'annuncio sono facoltativi.";
 "garage.saved" = "Salvate";
+"garage.newCar" = "Nuova auto";
+"garage.details" = "Dettagli";
 "ms.vin" = "Telaio";
 "ms.walk" = "Giro";
 "ms.drive" = "Prova su strada";
@@ -171,7 +173,7 @@
 "report.missing" = "Questo rapporto non esiste più.";
 "report.pdf" = "PDF";
 "report.pdf.title" = "Rapporto di ispezione %@";
-"report.pdf.footer" = "Autolupe · Valutazione da foto, non è una perizia";
+"report.pdf.footer" = "Rondaro · Valutazione da foto, non è una perizia";
 "report.findings" = "Rilievi";
 "report.col.station" = "Punto";
 "report.col.finding" = "Rilievo";
@@ -235,7 +237,7 @@
 "vin.sentence.name" = "%@.";
 "vin.compare" = "Confronto con l'annuncio";
 "vin.compare.count" = "%ld di %ld corrispondono";
-"vin.compare.hint" = "Inserisci marca, modello e immatricolazione e Autolupe li confronta con il numero.";
+"vin.compare.hint" = "Inserisci marca, modello e immatricolazione e Rondaro li confronta con il numero.";
 "vin.row.make" = "Costruttore";
 "vin.row.model" = "Modello";
 "vin.row.year" = "Anno modello";
@@ -248,7 +250,7 @@
 "vin.recall.kba" = "Cerca richiami presso il KBA";
 "vin.recall.nhtsa" = "Cerca richiami presso la NHTSA";
 "vin.recall.eu" = "Cerca richiami in Safety Gate (UE)";
-"vin.noHistory" = "Autolupe non acquista storici di incidenti o chilometri – il giro controlla l'auto stessa.";
+"vin.noHistory" = "Rondaro non acquista storici di incidenti o chilometri – il giro controlla l'auto stessa.";
 "vin.startWalk" = "Avvia il giro · 12 punti";
 "vin.saveOnly" = "Metti solo in garage";
 "lists.label" = "Checklist · %@";

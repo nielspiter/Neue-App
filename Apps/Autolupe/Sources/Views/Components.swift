@@ -3,7 +3,8 @@ import PhotoCore
 
 // MARK: - Fahrgestellnummer-Streifen
 
-/// 17 Kästen in Gruppen 3/3/2/1/1/1/6; entschlüsselte Felder (Modell, Modelljahr, Werk) in Zinnober.
+/// 17 Stellen in Gruppen 3/3/2/1/1/1/6; entschlüsselte Felder (Modell, Modelljahr, Werk) im Akzent.
+/// Leichter Stil (v2.2): kein Kastengitter, Hervorhebung nur über Schriftfarbe und feine Unterstreichung.
 struct FinStrip: View {
     let vin: VIN
     var large = false
@@ -22,6 +23,39 @@ struct FinStrip: View {
     }
 
     var body: some View {
+        Group {
+            if Lupe.light { lightStrip } else { boxStrip }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("a11y.vin", vin.text.map { String($0) }.joined(separator: " ")))
+    }
+
+    private var lightStrip: some View {
+        HStack(spacing: 0) {
+            ForEach(1...17, id: \.self) { position in
+                let ch = position <= chars.count ? String(chars[position - 1]) : "·"
+                let highlight = isHighlighted(position)
+                let invalid = vin.invalidPositions.contains(position)
+                VStack(spacing: 3) {
+                    Text(ch)
+                        .font(Lupe.font(large ? .mono : .monoSmall))
+                        .fontWeight(highlight ? .semibold : .regular)
+                        .foregroundStyle(invalid ? Lupe.warn : (highlight ? Lupe.ac : (position <= chars.count ? Lupe.fg : Lupe.mute)))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    Capsule()
+                        .fill(invalid ? Lupe.warn : (highlight ? Lupe.ac : Color.clear))
+                        .frame(height: 2)
+                }
+                .frame(maxWidth: .infinity, minHeight: large ? 30 : 22)
+                if [3, 6, 8, 9, 10, 11].contains(position) {
+                    Spacer().frame(width: large ? 6 : 4)
+                }
+            }
+        }
+    }
+
+    private var boxStrip: some View {
         HStack(spacing: 0) {
             ForEach(1...17, id: \.self) { position in
                 let ch = position <= chars.count ? String(chars[position - 1]) : ""
@@ -29,19 +63,17 @@ struct FinStrip: View {
                 let invalid = vin.invalidPositions.contains(position)
                 Text(ch)
                     .font(Lupe.font(large ? .mono : .monoSmall))
-                    .foregroundStyle(highlight ? Lupe.onAc : (invalid ? Lupe.ac : Lupe.fg))
+                    .foregroundStyle(highlight ? Lupe.onAc : (invalid ? Lupe.warn : Lupe.fg))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .frame(maxWidth: .infinity, minHeight: large ? 34 : 26)
                     .background(highlight ? Lupe.ac : Lupe.card)
-                    .overlay(Rectangle().strokeBorder(invalid ? Lupe.ac : Lupe.line, lineWidth: 1))
+                    .overlay(Rectangle().strokeBorder(invalid ? Lupe.warn : Lupe.line, lineWidth: 1))
                 if [3, 6, 8, 9, 10, 11].contains(position) {
                     Spacer().frame(width: large ? 5 : 3)
                 }
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("a11y.vin", vin.text.map { String($0) }.joined(separator: " ")))
     }
 }
 
@@ -92,13 +124,20 @@ struct StationStrip: View {
     let current: StationID?
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: Lupe.light ? 4 : 3) {
             ForEach(StationID.allCases) { station in
                 let record = inspection.record(station)
-                Rectangle()
-                    .fill(station == current ? Lupe.ac : (record.done ? Lupe.fg : Lupe.soft))
-                    .overlay(Rectangle().strokeBorder(record.skipped && !record.done ? Lupe.fg : Color.clear, lineWidth: 1))
-                    .frame(height: 8)
+                if Lupe.light {
+                    // v2.2: feine 3-pt-Linien statt Blöcke.
+                    Capsule()
+                        .fill(station == current ? Lupe.ac : (record.done ? Lupe.fg.opacity(0.55) : Lupe.line))
+                        .frame(height: 3)
+                } else {
+                    Rectangle()
+                        .fill(station == current ? Lupe.ac : (record.done ? Lupe.fg : Lupe.soft))
+                        .overlay(Rectangle().strokeBorder(record.skipped && !record.done ? Lupe.fg : Color.clear, lineWidth: 1))
+                        .frame(height: 8)
+                }
             }
         }
         .accessibilityElement(children: .ignore)
@@ -117,7 +156,7 @@ struct InspectionTimeline: View {
             ForEach(Milestone.allCases, id: \.self) { milestone in
                 let done = store.isDone(milestone, car: car)
                 VStack(alignment: .leading, spacing: 4) {
-                    Rectangle().fill(done ? Lupe.fg : Lupe.soft).frame(height: 6)
+                    Capsule().fill(done ? (Lupe.light ? Lupe.ac : Lupe.fg) : (Lupe.light ? Lupe.line : Lupe.soft)).frame(height: Lupe.light ? 2 : 6)
                     Text(T(milestone.titleKey))
                         .lupe(.note)
                         .foregroundStyle(done ? Lupe.fg : Lupe.mute)
@@ -146,13 +185,13 @@ struct RangeBar: View {
                 let w = proxy.size.width
                 let m = max(maximum, high, 1)
                 ZStack(alignment: .leading) {
-                    Rectangle().fill(Lupe.soft)
-                    Rectangle().fill(Lupe.ac)
+                    Capsule().fill(Lupe.light ? Lupe.line : Lupe.soft)
+                    Capsule().fill(Lupe.ac)
                         .frame(width: max(4, w * CGFloat((high - low) / m)))
                         .offset(x: w * CGFloat(low / m))
                 }
             }
-            .frame(height: 18)
+            .frame(height: Lupe.light ? 4 : 18)
             HStack {
                 Text(Fmt.euro(0)).lupe(.monoSmall)
                 Spacer()
@@ -175,12 +214,21 @@ struct TreadScale: View {
                 let w = proxy.size.width
                 let unit = w / 8
                 ZStack(alignment: .leading) {
-                    Rectangle().fill(Lupe.soft)
-                    Rectangle().fill(Lupe.ac).frame(width: unit * Rules.legalTreadMm)
-                    HatchShape().stroke(Lupe.ac, lineWidth: 2)
-                        .frame(width: unit * (Rules.recommendedTreadMm - Rules.legalTreadMm))
-                        .clipped()
-                        .offset(x: unit * Rules.legalTreadMm)
+                    if Lupe.light {
+                        // v2.2: feine Skala, verbotene Zone zart in Warnfarbe, keine Schraffur.
+                        Capsule().fill(Lupe.line).frame(height: 4)
+                        Capsule().fill(Lupe.warn).frame(width: unit * Rules.legalTreadMm, height: 4)
+                        Rectangle().fill(Lupe.warnSoft)
+                            .frame(width: unit * (Rules.recommendedTreadMm - Rules.legalTreadMm), height: 4)
+                            .offset(x: unit * Rules.legalTreadMm)
+                    } else {
+                        Rectangle().fill(Lupe.soft)
+                        Rectangle().fill(Lupe.ac).frame(width: unit * Rules.legalTreadMm)
+                        HatchShape().stroke(Lupe.ac, lineWidth: 2)
+                            .frame(width: unit * (Rules.recommendedTreadMm - Rules.legalTreadMm))
+                            .clipped()
+                            .offset(x: unit * Rules.legalTreadMm)
+                    }
                     if let front {
                         Rectangle().fill(Lupe.fg).frame(width: 3, height: 26).offset(x: unit * min(front, 8) - 1.5)
                     }
@@ -239,11 +287,19 @@ struct MileageStrip: View {
             GeometryReader { proxy in
                 let w = proxy.size.width
                 ZStack(alignment: .leading) {
-                    Rectangle().fill(Lupe.card).overlay(Rectangle().strokeBorder(Lupe.line, lineWidth: 1))
-                    Rectangle().fill(Lupe.soft)
-                        .frame(width: w * CGFloat((usual.upperBound - usual.lowerBound) / maximum))
-                        .offset(x: w * CGFloat(usual.lowerBound / maximum))
-                    Rectangle().fill(Lupe.fg).frame(width: 3, height: 30).offset(x: w * CGFloat(km / maximum) - 1.5)
+                    if Lupe.light {
+                        Capsule().fill(Lupe.line).frame(height: 4)
+                        Capsule().fill(Lupe.ink)
+                            .frame(width: w * CGFloat((usual.upperBound - usual.lowerBound) / maximum), height: 8)
+                            .offset(x: w * CGFloat(usual.lowerBound / maximum))
+                        Capsule().fill(Lupe.fg).frame(width: 2, height: 22).offset(x: w * CGFloat(km / maximum) - 1)
+                    } else {
+                        Rectangle().fill(Lupe.card).overlay(Rectangle().strokeBorder(Lupe.line, lineWidth: 1))
+                        Rectangle().fill(Lupe.soft)
+                            .frame(width: w * CGFloat((usual.upperBound - usual.lowerBound) / maximum))
+                            .offset(x: w * CGFloat(usual.lowerBound / maximum))
+                        Rectangle().fill(Lupe.fg).frame(width: 3, height: 30).offset(x: w * CGFloat(km / maximum) - 1.5)
+                    }
                 }
             }
             .frame(height: 26)
@@ -260,7 +316,12 @@ struct FindingRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Rectangle().fill(finding.isFlag ? Lupe.ac : Lupe.soft).frame(width: 5)
+            if Lupe.light {
+                // v2.2: kleiner Punkt statt dickem Streifen; Warnfarbe nur bei echten Mängeln.
+                Circle().fill(finding.isFlag ? Lupe.warn : Lupe.line).frame(width: 8, height: 8).padding(.top, 7)
+            } else {
+                Rectangle().fill(finding.isFlag ? Lupe.ac : Lupe.soft).frame(width: 5)
+            }
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(finding.title).lupe(.rowTitle).foregroundStyle(Lupe.fg)

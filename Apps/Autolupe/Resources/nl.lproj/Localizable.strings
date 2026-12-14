@@ -1,4 +1,4 @@
-/* Autolupe – erzeugt von werkzeuge/texte.py (nl) */
+/* Rondaro – erzeugt von werkzeuge/texte.py (nl) */
 "tab.garage" = "Garage";
 "tab.reports" = "Rapporten";
 "tab.lists" = "Checklists";
@@ -46,6 +46,8 @@
 "garage.empty.title" = "Nog geen auto in de garage";
 "garage.empty.text" = "Ga voor de auto staan en start de keuring. Gegevens uit de advertentie zijn optioneel.";
 "garage.saved" = "Bewaard";
+"garage.newCar" = "Nieuwe auto";
+"garage.details" = "Details";
 "ms.vin" = "VIN";
 "ms.walk" = "Rondgang";
 "ms.drive" = "Proefrit";
@@ -171,7 +173,7 @@
 "report.missing" = "Dit rapport bestaat niet meer.";
 "report.pdf" = "Pdf";
 "report.pdf.title" = "Keuringsrapport %@";
-"report.pdf.footer" = "Autolupe · Inschatting uit foto's, geen expertise";
+"report.pdf.footer" = "Rondaro · Inschatting uit foto's, geen expertise";
 "report.findings" = "Bevindingen";
 "report.col.station" = "Punt";
 "report.col.finding" = "Bevinding";
@@ -235,7 +237,7 @@
 "vin.sentence.name" = "%@.";
 "vin.compare" = "Vergelijking met de advertentie";
 "vin.compare.count" = "%ld van %ld kloppen";
-"vin.compare.hint" = "Vul merk, model en eerste toelating in, dan vergelijkt Autolupe ze met het nummer.";
+"vin.compare.hint" = "Vul merk, model en eerste toelating in, dan vergelijkt Rondaro ze met het nummer.";
 "vin.row.make" = "Merk";
 "vin.row.model" = "Model";
 "vin.row.year" = "Modeljaar";
@@ -248,7 +250,7 @@
 "vin.recall.kba" = "Terugroepacties zoeken bij het KBA";
 "vin.recall.nhtsa" = "Terugroepacties zoeken bij de NHTSA";
 "vin.recall.eu" = "Terugroepacties zoeken in Safety Gate (EU)";
-"vin.noHistory" = "Autolupe koopt geen ongeval- of kilometerhistorie in – de rondgang controleert de auto zelf.";
+"vin.noHistory" = "Rondaro koopt geen ongeval- of kilometerhistorie in – de rondgang controleert de auto zelf.";
 "vin.startWalk" = "Rondgang starten · 12 punten";
 "vin.saveOnly" = "Alleen in de garage zetten";
 "lists.label" = "Checklists · %@";

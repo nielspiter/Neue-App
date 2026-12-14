@@ -6,8 +6,8 @@ Jede Zahl, die die App ohne KI benutzt. Vor jeder neuen Fassung prüfen; Änderu
 | Zahl | Wert | Code-Stelle | Quelle | Stand | Status |
 |---|---|---|---|---|---|
 | Mindestprofil gesetzlich (DE) | 1,6 mm | `Rules.legalTreadMm` (Sources/Model/Inspection.swift) | StVZO § 36 Abs. 2 | 14.12.2026 | belegt (Gesetzestext) |
-| Empfohlenes Profil Sommerreifen | 3,0 mm | `Rules.recommendedTreadMm` | ADAC-Reifentests/Ratgeber „Profiltiefe“ | 14.12.2026 | zu prüfen (Link mit Datum nachtragen) |
-| Übliche Laufleistung je Jahr | 9.000–13.500 km | `Rules.kmPerYear` | KBA „Verkehr in Kilometern“ (Mittel Pkw etwa 12.000 km/Jahr), Spanne als Faustregel ±25 % | 14.12.2026 | zu prüfen (aktuelle KBA-Zahl eintragen; USA: FHWA etwa 13.500 mi) |
+| Empfohlenes Profil Sommerreifen | 3,0 mm | `Rules.recommendedTreadMm` | ADAC „Profiltiefe: Test zeigt, wie gefährlich abgefahrene Reifen sind“ (adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/reifen/sicherheit/abgefahrene-reifen/): Sommerreifen ab 3 mm tauschen, Winterreifen unter 4 mm | 14.12.2026 | belegt |
+| Übliche Laufleistung je Jahr | 9.000–13.500 km | `Rules.kmPerYear` | KBA „Verkehr in Kilometern“ 2024: Pkw im Mittel 12.309 km (Benziner ≈ 9.555, Diesel ≈ 16.984; berichtet von zdfheute/vision-mobility) | 14.12.2026 | belegt für Benziner/Mittel; **Lücke:** Diesel liegen darüber → Verbesserung: Spanne je Kraftstoff (Aufgabe), USA (FHWA) noch offen |
 | Höchster Verhandlungsspielraum | 35 % des Angebotspreises | `Rules.maxDiscountShare` | eigene Festlegung: darüber ist es kein Rabatt mehr, sondern ein Fall für die Werkstatt | 14.12.2026 | Annahme (koordination/entscheidungen/fahrzeugcheck.md) |
 | Gratis-Auswertungen je Station | 2 | `Rules.freeAnalysesPerStation` | eigene Festlegung (eine vollständige Besichtigung gratis) | 14.12.2026 | Annahme, Preisfrage beim Inhaber |
 | Faire Grenze im Abo | 60 Auswertungen/Tag | `Rules.dailyAnalysisCap` | eigene Festlegung (4 volle Rundgänge à 12 Stationen + Wiederholungen) | 14.12.2026 | Annahme |

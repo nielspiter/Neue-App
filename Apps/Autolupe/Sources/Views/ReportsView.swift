@@ -120,13 +120,18 @@ struct ReportsView: View {
                     }
                 }
                 row(T("reports.row.price"), cols, best) { $0.car.askingPrice.map { Fmt.int($0) } ?? "–" }
-                row(Units.current == .miles ? T("reports.row.miles") : T("reports.row.km"), cols, best) { col in
-                    (col.inspection.odometer ?? col.car.mileageKm).map { Units.current == .miles ? Fmt.int($0 / Units.kmPerMile) : Fmt.int($0) } ?? "–"
+                // v2.2 (bewertung-v2.md Nr. 6): im leichten Stil nur drei Kennzahlen – Preis, Befunde, realistischer Preis.
+                if !Lupe.light {
+                    row(Units.current == .miles ? T("reports.row.miles") : T("reports.row.km"), cols, best) { col in
+                        (col.inspection.odometer ?? col.car.mileageKm).map { Units.current == .miles ? Fmt.int($0 / Units.kmPerMile) : Fmt.int($0) } ?? "–"
+                    }
                 }
                 row(T("reports.row.findings"), cols, best, accent: { $0.inspection.flagCount > 0 }) { "\($0.inspection.counted.count)" }
-                row(T("reports.row.range"), cols, best) { $0.range.high > 0 ? rangeDigits($0.range.low, $0.range.high) : "0" }
-                row(T("reports.row.tread"), cols, best, accent: { ($0.inspection.treadFront ?? 9) < Rules.recommendedTreadMm }) { col in
-                    col.inspection.treadFront.map { $0.formatted(.number.precision(.fractionLength(1)).locale(LupeLanguage.locale)) } ?? "–"
+                if !Lupe.light {
+                    row(T("reports.row.range"), cols, best) { $0.range.high > 0 ? rangeDigits($0.range.low, $0.range.high) : "0" }
+                    row(T("reports.row.tread"), cols, best, accent: { ($0.inspection.treadFront ?? 9) < Rules.recommendedTreadMm }) { col in
+                        col.inspection.treadFront.map { $0.formatted(.number.precision(.fractionLength(1)).locale(LupeLanguage.locale)) } ?? "–"
+                    }
                 }
                 row(T("reports.row.realistic"), cols, best, strong: true) { col in
                     col.realistic.map { rangeDigits($0.low, $0.high) } ?? "–"
@@ -158,8 +163,8 @@ struct ReportsView: View {
                 ForEach(cols) { col in
                     Text(value(col))
                         .font(Lupe.font(.mono))
-                        .fontWeight(strong ? .bold : .regular)
-                        .foregroundStyle(accent(col) ? Lupe.ac : Lupe.fg)
+                        .fontWeight(strong ? (Lupe.light ? .light : .bold) : .regular)
+                        .foregroundStyle(accent(col) ? Lupe.warn : Lupe.fg)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)
