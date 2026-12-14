@@ -5,7 +5,7 @@ import json, os, pathlib
 HERE = pathlib.Path(__file__).parent
 
 STILE = [
- dict(name="Karteikasten", marke="empfehlung",
+ dict(name="Karteikasten", marke="",
   inspiration="Leitner-Lernkartei mit Reitern und Textmarker im Uni-Skript",
   text="Lernen heißt hier Karten ziehen: Linierte Karteikarten mit roter Randlinie, farbige Reiter je Fach und Textmarker-Gelb für das Wichtige. Übernommen ist nur die Idee der Kartei; eigen sind Violett als Kopierstift-Farbe, die Grotesk-Schrift und harte 2-px-Ecken. Kein Klinik-Look, weil es um Prüfungen geht, nicht um Patienten.",
   vars={"--bg":"#FFFFFF","--fg":"#16131F","--mute":"#6A6577","--ac":"#6C2BD9","--ac2":"#FFD400","--card":"#FFFFFF","--line":"#D9D4E6","--rule":"#E8434B","--radius":"2px","--font":"'Bricolage Grotesque',sans-serif","--font-head":"'Bricolage Grotesque',sans-serif","--font-num":"'IBM Plex Mono',monospace"},
@@ -20,7 +20,7 @@ STILE = [
   text="Rot und Blau wie Arterie und Vene, feine Beschriftungslinien mit Nummern statt Kästen. Weißes Papier (nicht Creme), Serifen-Titel nur als Tafelüberschrift. Eigen: Nummern-Legenden statt Symbole.",
   vars={"--bg":"#FFFFFF","--fg":"#1A1A1A","--mute":"#6E6E6E","--ac":"#D7263D","--ac2":"#2546C7","--card":"#FFFFFF","--line":"#CFCFCF","--rule":"#2546C7","--radius":"0px","--font":"'Instrument Sans',sans-serif","--font-head":"'Instrument Serif',serif","--font-num":"'Instrument Sans',sans-serif"},
   fonts="<link href='https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Instrument+Serif&display=swap' rel='stylesheet'>"),
- dict(name="Antwortbogen", marke="",
+ dict(name="Antwortbogen", marke="empfehlung",
   inspiration="Maschinenlesbarer Prüfungs-Antwortbogen (Kästchen zum Ankreuzen)",
   text="Wie der Bogen im Staatsexamen: Kästchen, Kreuze, Korrekturrot. Wer übt, gewöhnt sich an das Prüfungsgefühl. Eigen: Kästchen als einzige Form, Mono-Zahlen, kühles Blaupapier.",
   vars={"--bg":"#F3F7FF","--fg":"#0D1A3A","--mute":"#5A6890","--ac":"#1238A8","--ac2":"#F05A28","--card":"#FFFFFF","--line":"#B9C8EA","--rule":"#F05A28","--radius":"0px","--font":"'Overpass',sans-serif","--font-head":"'Overpass',sans-serif","--font-num":"'Overpass Mono',monospace"},
@@ -119,15 +119,15 @@ S["Lernen"] = [
   "".join(f"<div style='display:flex;gap:10px;padding:10px 0' class=ln><span style='width:18px;height:18px;border:2px solid var(--ac)'></span>{t}</div>" for t in ["Hydrochlorothiazid","Furosemid","Spironolacton","Amilorid","Acetazolamid"]) +
   "<div style='display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:20px'>" + "".join(f"<div class=n style='font-size:10px;text-align:center;border:1px solid var(--line);padding:4px 0;{'background:var(--ac);color:var(--bg)' if i<6 else ''}'>{i+1}</div>" for i in range(20)) + "</div></div>" + tabs(T_OWN,1))),
  ("Lückentext im Skript", "", "Der Originalsatz aus dem Foto mit Lücke; antworten durch Tippen auf eins von drei Wörtern.",
-  page("<div class=p><div class=m style='margin:16px 0 8px;font-size:12px'>AUS IHREM SKRIPT, S. 13</div><div style='font-size:21px;line-height:1.5'>Beim akuten Nierenversagen ist die <span style='border-bottom:3px solid var(--ac);padding:0 40px'></span> die gefährlichste frühe Elektrolytstörung.</div>"
+  page("<div class=p><div class=m style='margin:16px 0 8px;font-size:12px'>AUS IHREM SKRIPT, S. 13</div><div style='font-size:21px;line-height:1.5'>Beim akuten Nierenversagen ist <span style='border-bottom:3px solid var(--ac);padding:0 40px'></span> die gefährlichste frühe Elektrolytstörung.</div>"
   "<div style='display:flex;gap:8px;margin-top:30px'>" + "".join(f"<div style='flex:1;padding:14px 4px;border:1px solid var(--fg);text-align:center;font-size:13px'>{t}</div>" for t in ["Hyponatriämie","Hyperkaliämie","Hypokalzämie"]) + "</div></div>" + tabs(T_OWN,1))),
 ]
 
 S["Menue"] = [
  ("So macht es der Marktführer (AMBOSS)", "marktfuehrer", "Fünf Reiter: Suche, Bibliothek, Qbank, Notizen, Konto.", page("<div class=p style='padding-top:300px' class=m>Menüleiste</div>" + tabs(T_LF,0))),
- ("Heute · Stapel · Foto · Analyse · Profil (Empfehlung)", "empfehlung", "Lernen zuerst; Foto in der Mitte als Karteikarten-Schlitz statt rundem Plus.",
+ ("Heute · Stapel · Foto · Analyse · Profil", "", "Lernen zuerst; Foto in der Mitte als Karteikarten-Schlitz statt rundem Plus.",
   page("<div class=p style='padding-top:300px'></div><div class=tab><div class=on><b></b>Heute</div><div class=m><b></b>Stapel</div><div><span style='display:block;width:58px;height:34px;background:var(--ac);margin:-4px auto 4px;border-radius:var(--radius)'></span>Skript</div><div class=m><b></b>Analyse</div><div class=m><b></b>Profil</div></div>")),
- ("Drei Reiter", "", "Nur Lernen, Skripte, Ich; Foto als Knopf im Lernen-Bildschirm.", page("<div style='padding-top:300px'></div>" + tabs(["Lernen","Skripte","Ich"],0))),
+ ("Drei Reiter (Empfehlung)", "empfehlung", "Nur Lernen, Skripte, Ich; Foto als Knopf im Lernen-Bildschirm.", page("<div style='padding-top:300px'></div>" + tabs(["Lernen","Skripte","Ich"],0))),
  ("Seitenreiter wie Karteikasten", "", "Fächer als Reiter am rechten Rand statt unten.",
   page("<div style='position:absolute;right:0;top:120px'>" + "".join(f"<div style='writing-mode:vertical-rl;padding:14px 6px;margin-bottom:4px;border:1px solid var(--line);{'background:var(--ac);color:var(--bg)' if i==0 else ''}'>{t}</div>" for i,t in enumerate(["Kardio","Nephro","Pharma","Neuro"])) + "</div>")),
  ("Vier Reiter mit Textmarke", "", "Heute, Stapel, Analyse, Profil; aktiver Reiter mit Textmarker unterlegt, Foto oben rechts.",
