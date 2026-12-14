@@ -6,3 +6,4 @@
 | 14.12.2026 20:45 | 2 | (Startauftrag, Nachträge 15:40–18:35) | Entwürfe 5 Stile × 7×5 Bildschirme, Astra Runde 1 + Astra-Entwürfe angefragt, Bau Platz 1 begonnen |
 | 14.12.2026 22:00 | 2 | (Startauftrag: ab ca. 150.000 Tokens Nachfolger) | Erster Stand gebaut, Prüflauf 49339122146 gestartet, Übergabe an Teil 2, Wecker umgestellt |
 | 14.12.2026 22:55 | 2 | (Teil 2; auftraege.md 22:55/23:00/23:05 „Hierzu die Varianten überarbeiten“) | Prüflauf grün, TestFlight gestartet, Entwürfe v2 leicht/modern begonnen, Astra-Entwurf v2 angefragt |
+| 14.12.2026 23:30 | 2 | (Stündliche Runde) | Entwürfe v2 fertig + Astra angefragt; TestFlight scheitert am fehlenden App-Eintrag → Frage an Inhaber |

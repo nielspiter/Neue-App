@@ -6,6 +6,12 @@ Nachfolger ab 14.12.2026 ca. 22:00 Wien: „1 App-Programmierung › Haushaltsbu
 Offen jetzt: Prüflauf CI 49339122146 (claude/haushaltsbuch-leitbild) auswerten und grün machen.
 
 ## Stand (neueste oben)
+- 14.12.2026 ca. 23:30 Wien (Teil 2): **TestFlight-Lauf 49389842436**: Archiv gebaut, Hochladen scheitert mit „Error Downloading App Information“ = App-Eintrag
+  in App Store Connect fehlt → Frage `fragen/haushaltsbuch-appstore-eintrag.json` (Inhaber, Bundle-ID com.nielspiter.monatsrest, SKU monatsrest). Nach „Erledigt“:
+  testflight.yml mit app=Monatsrest auf diesem Zweig erneut starten. **Entwürfe v2 fertig** (entwuerfe/: 4 Grundstile Frühlicht/Glashaus/Himbeerluft/
+  Kobaltluft, 7×5 Varianten, Platz 1 Frühlicht #FF5A3C + Weiß, Onest/Figtree, Bauwerte theme-platz1-v2.md, alte Runde in entwuerfe/alt/). cznay1: Frage
+  `haushaltsbuch-entwuerfe-v2.json`, Stilregister-Zeilen v2, Astra `frage-prio-design-monatsrest-v2-1` (blind, Schlüssel entwuerfe/astra-schluessel-v2.md) und
+  `frage-prio-design-monatsrest-entwurf-2` (Astra-eigene Stile). Einbau Frühlicht in Swift läuft (Unter-Agent, noch nicht committet).
 - 14.12.2026 ca. 22:55 Wien (Teil 2): **Prüflauf 49339122146 grün** beim ersten Versuch (Bau + Tests). **TestFlight-Lauf 49389842436** gestartet
   (wartet auf Mac-Rechner). Neue Inhaber-Regeln 22:55/23:00/23:05 (leicht und modern, Cal AI-Vorbild, kein Beige, alle Varianten neu): alter Stil
   „Überweisungsträger“ (0-px-Ecken, Ziffern-Kästchen) fällt durch → Entwürfe v2 laufen (Unter-Agent: ≥ 3 leichte Grundstile, 7 × 5 Varianten, alt → entwuerfe/alt/,
