@@ -6,3 +6,4 @@
 | 14.12.2026 ca. 20:40 Wien | 2 | Startauftrag weiter (Aufbau, Entwürfe, Astra) | Aufbau-Variante; Entwürfe v1 (5 Stile, 35 Varianten); Astra-Entwurf eingereiht |
 | 14.12.2026 ca. 18:00 UTC | 2 | Stündlicher Wecker | Übergabe an „… (Teil 2)“ wegen Gesprächslänge; neue Aufträge 19:40/19:50/20:20 (Name, Marke) in UEBERGABE.md |
 | 14.12.2026 ca. 17:20 UTC | 2 | Übernahme Teil 2: „Name + Marke mit Astra (19:40/19:50), Astra-Entwürfe abholen …, dann Platz 1 bauen bis zur Testversion, 8 Sprachen“ | Astra-Namensauftrag eingereiht; 10 Claude-Namen (Platz 1 Clasio) + 3 Symbole in marke/; SOLL.md Abschnitt 14 „Marke und Gestaltung“; Befund ähnliche Ablage-Apps |
+| 14.12.2026 ca. 17:50 UTC | 2 | (Startauftrag: gemeinsame Wahl) | Zweitbewerter blind + Graustufen: alle bestanden; Zwischenstand Platz 1 geändert bei Akte (Aktenplan), Notfallmappe (Für wen?), Ich (Datenschutz zuerst); Bau läuft (Helfer) |

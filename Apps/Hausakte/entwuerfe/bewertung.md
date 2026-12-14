@@ -117,3 +117,18 @@ a Personen des Haushalts statt Konto-Banner · b Personen, Einstellungen, Datens
 
 - Zweiter Bewerter ohne Vorwissen (Mittelwert) und Graustufen-Gegenprobe „dieselbe App / Kopie / klar andere App“.
 - Gegenprobe der 5 Grundstile auf „generisch / KI-typisch“ und Ähnlichkeit zum Stilregister.
+
+## Zweiter Bewerter ohne Vorwissen + Graustufen-Gegenprobe (14.12.2026 ca. 17:45 UTC)
+Unter-Agent, blind (Kürzel statt Namen, Schlüssel `blind/schluessel.json`), Bilder farbig und grau, Marktführer nur zum Vergleich. Volle Tabelle `blind/bewertung-zweit.md`.
+Graustufen „klar andere App“: alle 28 ja · „sieht aus wie Kopie“: alle 28 nein.
+
+| Bildschirm | Claude Platz 1 (Pkt.) | Zweitbewerter Platz 1 (Pkt.) | Durchschnitt beider | Zwischenstand Platz 1 |
+|---|---|---|---|---|
+| Akte | Regal mit Fristenleiste 92 (Zweit 77) | Aktenplan 92 (Claude 78) | Regal 84,5 · Aktenplan 85 | **Aktenplan** (mit Fristenleiste oben) |
+| Scannen | Kamera mit Seitenstreifen 89 | gleich 86 | 87,5 | **Kamera mit Seitenstreifen** (einig) |
+| Ablegen | Laufzettel 94 | gleich 88 | 91 | **Laufzettel** (einig) |
+| Dokument | Deckblatt 90 (Zweit 85) | Text zuerst 89 (Claude 77) | 87,5 · 83 | **Deckblatt** (+ Umschalter Original/Text) |
+| Fristen | Senkrechter Zeitstrahl 90 | gleich 92 | 91 | **Senkrechter Zeitstrahl** (einig) |
+| Notfallmappe | Ankreuzen mit Inhaltsverzeichnis 88 (Zweit 87) | Für wen? 95 (Claude 83) | 87,5 · 89 | **Für wen?** (Ankreuzen als zweiter Weg) |
+| Ich | Haushaltsblatt 87 (Zweit 81) | Datenschutz zuerst 93 (Claude 83) | 84 · 88 | **Datenschutz zuerst** |
+Endgültig erst mit Astras Stimme (frage-design-hausakte-entwurf-1, bis 3 Runden); Bau läuft mit diesem Zwischenstand.
