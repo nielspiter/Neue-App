@@ -23,5 +23,16 @@ Commits `[skip ci]`. Entscheidungen: `koordination/entscheidungen/fundwert.md` (
 | Einreichen (nur mit Ja) | ca. 15.01.2027 |
 | Veröffentlichung im App Store | ca. 22.01.2027 |
 
+## Entwurfsseite und Bau (14.12.2026)
+- Entwurfsseite (privat): https://claude.ai/artifact/3Kbfb3F3aGzpVo7PtvzBw9 · Quelle `entwuerfe/` (`gen_a.py` → `setA.html`, `setB.html` vom zweiten Modell,
+  `rank.json`, `build.py` → `seite.html`). Ändern: `rank.json` anpassen, `python3 build.py`, gleiche Datei mit dem Artifact-Werkzeug veröffentlichen.
+- Gebaut mit Platz 1: `Recipe.swift` shell `.dock`; `RootView.swift` Reiter `discover` (Start) · `questions` · [Kamera] · `collection` · `profile`,
+  Flohmarkt als Blatt (`showFlea`, `-startTab flea` öffnet es); `QuestionsView.swift` neu; `DiscoverView.swift` Werkzeugkasten (4 Kacheln, „Zustand prüfen“
+  öffnet die Checkliste des nächsten Stücks); `FindResultView.swift` „Original oder Nachbau?“ direkt unter der Spanne.
+- Sprachen: `L10n.swift` `FundLanguage` (Wahl in UserDefaults `fundwert.language`, setzt zusätzlich `AppleLanguages` → Kern-Seiten und KI-Sprache
+  spätestens nach Neustart), `LanguagePicker` im Profil, Wurzel `.id(language)`. Texte in 8 Sprachen (922 Schlüssel), übersetzt von einem Modell,
+  gegengelesen von einem zweiten (`UEBERSETZUNG_GEGENLESEN.md`). Offen (gemeldet): Proxy kennt nl/pl nicht → KI antwortet dort englisch.
+- Tests: `Tests/LeitbildTests.swift`. Offline geprüft: check_strings OK, kernimport 0 auffällig, Quelltext-Wächter wie Basis.
+
 ## Nächster Schritt
-Entwurfsseite (Satz A eigener, Satz B zweites Modell, Platz 1–4), dann Bau mit Platz 1.
+Ein Prüflauf (Push ohne [skip ci]) → Fehler beheben → Testversion (TestFlight). Danach Wahl des Inhabers je Bildschirm einarbeiten.
