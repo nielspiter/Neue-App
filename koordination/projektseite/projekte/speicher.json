@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Cleanup: Speicher-Reiniger (Codeway)",
  "kurz": "Lichtung (Arbeitsname): ehrlicher Foto-Aufräumer auf dem iPhone – abgelaufene Screenshots, bestes Bild je Serie mit Begründung, echte Megabyte, kein Wochenabo.",
- "aktualisiert": "2026-12-14 17:25 Wien",
+ "aktualisiert": "2026-12-14 17:47 Wien",
  "von": "1 App-Programmierung › Handy-Speicher aufräumen (Konto 2)",
- "ampel": "gruen",
- "fortschritt": 24,
- "stand": "Entwürfe zweifach bewertet (Claude + blinder Prüfer, Urteil „Agentur“, Gegenprobe überall „klar andere App“); Platz 1 Kontaktbogen, Start/Ich Variante 5. Bau der Testversion läuft.",
+ "ampel": "gelb",
+ "fortschritt": 66,
+ "stand": "Erste Fassung der App gebaut (alle 7 Bildschirme, Ablauf-Erkennung, Serien, Duplikate, Videos, Durchgang, 8 Sprachen). Noch nicht übersetzt: wartet auf Eintrag in der Bau-Liste durch die Steuerung.",
  "stand_datum": "2026-12-14",
- "naechstes": "Astra-Abstimmung, dann App-Ordner bauen (16.12.)",
+ "naechstes": "Prüflauf, sobald Lichtung in der Bau-Liste steht; Astra-Abstimmung",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -158,71 +158,78 @@
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Platz 1 vorab freigegeben (18:15 A): sofort einbauen, übrige Entwürfe bleiben austauschbar",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1 eingebaut (Kontaktbogen, Start/Ich V5, Rest V2)",
    "link": "",
-   "stunden": 0.5
+   "stunden": 0.5,
+   "stunden_ist": 0.5
   },
   {
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "läuft",
-   "datum": "",
-   "ergebnis": "Bau läuft (Unter-Agent)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Ordner, project.yml, Rezept",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Start + Menü",
    "link": "",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 3
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Abgelaufen, Serien, Durchgang, Löschen",
    "link": "",
-   "stunden": 6
+   "stunden": 6,
+   "stunden_ist": 6
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bilanz, Videos, Ich",
    "link": "",
-   "stunden": 5
+   "stunden": 5,
+   "stunden_ist": 4
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bezahlseite Jahr/Monat, kein Wochenabo, Gratis-Zähler",
    "link": "",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 1.5
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "244 Schlüssel × 8 Sprachen, check_strings grün",
    "link": "",
-   "stunden": 3
+   "stunden": 3,
+   "stunden_ist": 3
   },
   {
    "phase": "Bau",
@@ -238,19 +245,20 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün; Swift erst in der CI",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
+   "status": "läuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "wartet: Lichtung in scripts/aktive_apps.txt (Steuerung)",
    "link": "",
    "stunden": 1
   },
