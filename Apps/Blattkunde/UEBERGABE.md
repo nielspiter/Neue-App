@@ -12,3 +12,8 @@ Nächste Schritte (Reihenfolge):
 3. Entwürfe: v1 erledigt (entwuerfe/v1, bewertung.md). Astra-Entwürfe + Abstimmung beauftragt (docs/qualitaet/gegenlesen/anfrage.txt, frage-design-pflanzen-entwurf-1). Danach Runde 2 mit den 3 Verbesserungen, dann Bau.
 4. Name + Logo mit Astra (Nachtrag 19:40), danach Ordner ggf. umbenennen.
 5. Bau: Apps/<Name> (XcodeGen), proxy/src/recipes/pflanzen.ts, 8 Sprachen.
+
+## Stand Konto 2 (14.12.2026 ~21:20 Wien)
+- Astra-Entwurfslauf `frage-design-pflanzen-entwurf-1` gestartet (Workflow „Konzept-Gegenlesen“ per workflow_dispatch, da [skip ci] den Push-Auslöser unterdrückt). Ergebnis auf cznay1 unter docs/qualitaet/gegenlesen/ (Datei mit „pflanzen-entwurf-1“ im Namen).
+- Nächste Runde: Astra-HTML in entwuerfe/astra/ rendern (Stile-Variablen wie v1), alle Entwürfe blind bewerten (Claude + Astra-Abstimmungslauf), Runde 2 mit den 3 Verbesserungen aus bewertung.md, abstimmung.md schreiben, dann Bau (Apps/Blattkunde XcodeGen, proxy/src/recipes/pflanzen.ts, Theme zentral).
+- Entwürfe neu erzeugen: `python3 entwuerfe/v1/gen.py && python3 entwuerfe/v1/render.py` (Playwright vorhanden).
