@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Schaltpult";
+"NSCameraUsageDescription" = "Als u dat wilt, fotografeert Schaltpult het typeplaatje van uw tv om merk en model te herkennen. De foto wordt alleen hiervoor verstuurd en niet bewaard.";
+"NSLocalNetworkUsageDescription" = "Schaltpult zoekt uw tv op uw eigen wifi en stuurt hem de toetsaanslagen. Niets hiervan verlaat uw huis.";
