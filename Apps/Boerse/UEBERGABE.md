@@ -33,6 +33,16 @@ Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlege
 - Namensprüfung Runde 2 (marke/name-claude.md): vorläufig Belego > Folivo > Kapira. Astra frage-name-boerse-1 und frage-design-boerse-entwurf-1
   liegen in anfrage.txt, Gegenlesen-Läufe arbeiten die Warteschlange ab (nicht selbst dispatchen, solange einer läuft).
 
+## Teil 3, Runde 2 (21:50 UTC)
+- Auftrag 23:05 Wien: ALLE Grundstile/Varianten neu, leicht+modern (Cal AI), kein Beige → alte Entwürfe in entwuerfe/alt/, SOLL §12.
+  Claude-Entwürfe neu (Unter-Agent: 4 Grundstile, 7×5 Varianten, bilder/, auswahl.html) – Ergebnis prüfen, committen.
+  Astra: frage-design-boerse-entwurf-1 aus anfrage.txt ersetzt durch frage-design-boerse-entwurf-2 (3 Grundstile, leicht/modern).
+  Danach blinde Abstimmung (Claude-Unter-Agent + Astra, Sperrkriterien leicht/modern + kein Claude-Look), Platz 1 in Stil.swift (Papier-Grund raus!),
+  Frage koordination/projektseite/fragen/boerse-entwuerfe-v2.json mit Bildern (vorab freigegeben).
+- Name: Astra frage-name-boerse-1 gelesen (Favorit Foluma). Blinde Runde 2: Claude-Unter-Agent Belego 3,90 > Kapira 3,70 > Notavo 3,65
+  (marke/runde2-claude-blind.md); Astra frage-name-boerse-2 angefragt. Danach übernehmen: CFBundleDisplayName, Kamera/FaceID-Texte (project.yml),
+  Recipe displayName + Links, 8× Localizable/InfoPlist, docs/depotlupe → docs/<name>; interne Kennungen (Bundle-ID, Produkt-IDs, Swift-Typen) bleiben.
+
 ## Offen (Reihenfolge)
 0. Name/Marke (SOLL §10): Astra-Lauf frage-name-boerse-1 abholen, eigene 8 Namen (marke/name-claude.md) prüfen (Websuche App Store/Marken/Domains), blind gemeinsam bewerten, übernehmen; danach Symbol und Stil abstimmen; Anzeigename in project.yml/Recipe/Texten ersetzen.
 1. CI-Lauf 49335283530 (erster Prüflauf) auswerten, Kompilierfehler beheben (unsicher: @Model get/set, Vision-Ergebnis-Typ, VNDocumentCamera-Delegate, @Bindable, Paywall aus fullScreenCover).
