@@ -9,3 +9,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 04:30 Wien · Inhaber: „sehe bei allen Apps eine mehrsprachige Version … vor“ → erste Fassung in DE, EN, FR, ES, IT, PT, NL, PL. · koordination/SOLL.md Nachtrag 04:30
 - 2026-12-14 03:50 Wien · Inhaber: „dass an allen 20 Apps begonnen wird und dass dort die Aufgaben auch parallel abgearbeitet werden, ohne Unterbrechung.“ → Chat Schwangerschaft gestartet (Konto 1). · koordination/start/schwangerschaft.md
 - 2026-12-14 03:35 Wien · Inhaber: Ausdehnung auf 20 Apps; Schwangerschaft/Bauchgefühl Rang 20, vorläufiges Leitbild Nara (Geschwister von Zyklus & Baby, deutlich anders). · koordination/SOLL.md Nachtrag 03:35
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

@@ -12,3 +12,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-04 · Inhaber: zwei Abos (Jahr, Monat), kein Wochenabo (Messlatte Nr. 23); Preise laut APP.md Jahr 19,99 € mit 7 Tagen gratis, Monat 2,99 € (Vorschlag, Preis-Regel Handbuch Teil E). · Apps/Zutatenklar/APP.md
 - 2026-12-04 · Prioritäts-Apps bis 31.12.: GainPlate, Wiederwert, Zutatenklar. · docs/ERSTER_TAG.md Begriffe
 - 2026-11 · Daten: Profil (Ernährungsweise) verlässt nie das Gerät; nur Foto, Sprache, Region, zufällige Geräte-Kennung gehen an den Vermittler. · Apps/Zutatenklar/APP.md Datenblatt
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

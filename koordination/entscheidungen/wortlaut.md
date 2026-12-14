@@ -9,3 +9,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 15:30 Wien · Annahme: Aufnahmen werden nicht von der iCloud-Sicherung des iPhones ausgenommen (Sicherung gehört dem Nutzer, Wortlaut selbst überträgt nichts). Frage dazu auf der Projektseite. · dito
 - 2026-12-14 15:30 Wien · Annahme: Gratis 3 Gespräche je Woche, beliebig lang; Wortlaut Plus (Abo) für unbegrenzt, mehr als 2 Ordner, PDF/SRT, Zusammenfassung. Preise nach Handbuch Teil E, endgültig vor dem Einreichen. · dito
 - 2026-12-14 15:45 Wien · Annahme (ersetzt Platz 1 „Tinte & Papier“, SOLL.md Nachträge 14:40–15:00): Grunddesign „Graphit“ (#F2F3F5/#FFFFFF, Graphit #14161B, Koralle #EE4B3B nur zum Aufnehmen, Markierung #FFE38A, Systemschrift ohne Serifen) und je Bildschirm die markierte Empfehlung der neuen Entwurfsseite Apps/Wortlaut/entwuerfe/auswahl.html. · Chat Mitschrift (Wortlaut) Konto 1
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

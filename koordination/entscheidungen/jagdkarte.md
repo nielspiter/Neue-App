@@ -8,3 +8,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 2026-12-14 Wien · Ein Prüflauf für die erste Testversion gestartet (Auftrag 13.12. gilt als Ja, LEITBILD_VERFAHREN Schritt 6) · Konto 1
 2026-12-14 Wien · Store-Name vorgeschlagen „Jagd-Karte: Revier & Wind“ (Ausweich „Jagd-Karte – Ansitz & Strecke“), Annahme bis Antwort; App-ID com.nielspiter.jagdkarte angelegt · Konto 1, Frage jagdkarte-appstore-eintrag
 2026-12-14 Wien · Annahme bis zur Wahl: Grundstil „Drückjagd-Signal“ und je Bildschirm die Empfehlungs-Variante (Gegenprobe zweites Modell); Gelb-auf-Schwarz-Stil als zu gewöhnlich ersetzt · Konto 1, Frage jagdkarte-entwuerfe
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

@@ -7,3 +7,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 14:40 Wien · Annahme: Sprachauswahl im Reiter „Ich“ → „Sprache“; Übungsnamen in FR/ES/IT/PT/NL/PL über Exercises.strings; Kern-Bildschirme folgen bis zur Kern-Aufgabe der iPhone-Sprache. · Projekt-Chat Konto 1
 - 2026-12-14 14:40 Wien · Annahme: Prüflauf ohne Rückfrage (Grundregel 14:00); Haltungscheck in scripts/aktive_apps.txt nur auf dem App-Zweig ergänzt (wie Fangbuch/Schlaf). · Projekt-Chat Konto 1
 
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

@@ -15,3 +15,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 · Bis zur Antwort des Inhabers gilt zur E-Rechnung-Werbung Variante (a): nur „erstellt E-Rechnungen im Format XRechnung (EN 16931)“, keine Zusage „rechtssicher“/„GoBD“, Hinweis auf Steuerberater · Bau-Chat Konto 2, Apps/Handfest/SOLL.md Abschnitt 0
 - 2026-12-14 · Preis-Vorschlag 12,99 €/Monat, 134,99 €/Jahr, 7 Tage Test, gratis 3 Dokumente (Inhaber kann widersprechen) · Apps/Handfest/SOLL.md Abschnitt 0
 - 2026-12-14 · Branchenführer Invoice Simple, Abgleich sevdesk und Invoice2go; Umbau von Handfest (Mieter-Schäden) zu „Angebote & E-Rechnung“ · docs/LEITBILD_VERFAHREN.md Tabelle Nr. 9
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

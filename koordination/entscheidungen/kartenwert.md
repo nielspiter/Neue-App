@@ -8,3 +8,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 14:00 Wien · Prüflauf auf GitHub ohne Rückfrage (nur Kartenwert, `scripts/aktive_apps.txt` auf dem App-Zweig), TestFlight danach ohne Rückfrage. Nur das Einreichen bei Apple bleibt eine Frage. · SOLL.md Nachtrag 14:00
 - 2026-12-14 02:55 Wien (übertragen) · Münzen in derselben App (Umschalter Karte · Münze), Leitbild CoinSnap, Abgleich Collectr. · Konto 2, UEBERGABE.md
 - 2026-12-14 02:55 Wien (übertragen) · Schmelzwert in Euro erst mit geprüfter freier Edelmetall-Quelle; bis dahin nur Metall und Gewicht. Ausgabe-Auswahl ohne Preis je Zeile (Messlatte Nr. 37). · Konto 2, UEBERGABE.md
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

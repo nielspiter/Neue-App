@@ -16,3 +16,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-06 · Inhaber: neue Fassung gleich in TestFlight ansehen (`NewSurface`: TestFlight an, App Store aus, `released = false`); eigene Gestaltung (Stufe 2) erst nach seinem Ja · Apps/Wiederwert/SOLL.md
 - 2026-12-06 · Inhaber: willhaben ergänzen; reine US-Börsen raus · koordination/STATUS.md
 - 2026-12-04 · Regel: Nutzerdaten bleiben auf dem Handy · CLAUDE.md
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

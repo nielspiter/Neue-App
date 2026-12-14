@@ -10,3 +10,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 03:15 Wien · Sollbereich: Annahme „ab Werk an“ (Empfehlung), solange der Inhaber nichts anderes sagt. · koordination/start/gainplate.md
 - 2026-12-14 00:50 Wien · Auswahl des Inhabers 13.12. gebaut: Name Kalorama, Kalender Woche→Monat→Jahr, Fortschritt Platz 1 oben + fünf Streifen + Alle Zahlen, Profil Häufiges zuerst, Aussehen „Kreide und Kobalt“ ab Werk (Stufe 2). · docs/auftraege/gainplate-auswahl-2026-12-13.md
 - 2026-12-06 16:45 UTC · Inhaber: Zwischenziel „Cal AI zu 100 %“ – alle Funktionen außer zentraler Speicherung, Aussehen nah an Cal AI mit leichten Änderungen. · koordination/STATUS.md
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

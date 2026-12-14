@@ -10,3 +10,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 Wien · Keine KI, kein Server, kein Konto, keine Gemeinschaft, kein Partner-Teilen über das Netz: alle Gesundheitsdaten nur auf dem iPhone. · Startauftrag (Inhaber über Steuerung) · koordination/start/zyklus.md
 - 2026-12-14 Wien · Abgrenzung zur Geschwister-App Schwangerschaft (Apple 4.3): Zyklusbuch = Zeit vor der Schwangerschaft (Zyklus + Kinderwunsch); bei positivem Test pausiert die Vorausschau, kein Schwangerschafts-Modus hier. „Baby“ im Projektnamen = Kinderwunsch. Anzeigename vorläufig „Zyklusbuch“. · Projekt (umkehrbar), zur Abstimmung mit Chat Schwangerschaft · Apps/Zyklus/SOLL.md Nr. 3
 - 2026-12-14 Wien · Branchenführer bestätigt: Flo (DE 4,7 bei ca. 198.000 Bewertungen, Umsatz 2023 112 Mio. $); Abgleich Deutschland: Clue. · Projekt · Apps/Zyklus/LEITBILD.md
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

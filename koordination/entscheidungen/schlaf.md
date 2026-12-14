@@ -9,3 +9,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 Wien · Annahme (aus Konto 2 übertragen): gebaut wird mit Platz 1 der Entwurfsseite (https://claude.ai/artifact/LzdMXvfUohh24rmtZTf4QZ), bis der Inhaber anders wählt. · Apps/SchlafTagebuch/UEBERGABE.md
 - 2026-12-14 Wien · Annahme (aus Konto 2 übertragen): Preis 35,99 €/Jahr, 8,99 €/Monat, 7 Tage Test; gratis bleiben Wecker, Tagebuch, 7 Tage Verlauf. · Apps/SchlafTagebuch/SOLL.md Abschnitt 9
 - 2026-12-14 03:35 Wien · „Es soll das Schlaftagebuch weitergebaut werden.“ (Inhaber) · koordination/SOLL.md Nachtrag 03:35
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

@@ -8,3 +8,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-13 ~21:35 Wien · Inhaber: Bibel & Glaube rückt nach (Rang 12, „günstiger Versuch, YouVersion ist gratis“), Getrennte Eltern und Familie orten nicht · docs/LEITBILD_VERFAHREN.md
 - 2026-12-14 · Nur gemeinfreie Bibeltexte (Luther 1912, Berean Standard Bible); Schlachter 1951 und KJV ausgeschlossen · Apps/BibelGlaube/LIZENZ.md (Konto 2)
 - 2026-12-14 · Preise Plus 24,99 €/Jahr, 3,99 €/Monat, 7 Tage Test; gratis: Bibel, Suche, Tagesvers, Markieren, Lesezeichen, 1 Plan, 5 Notizen, 1 Gebet · Apps/BibelGlaube/APP.md (Konto 2)
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

@@ -14,3 +14,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-04 · Tacho-Foto: 1 je Tag im Test, 2 im Abo (Claude, umkehrbar) · ebd.
 - 2026-12-04 · Nie „vom Finanzamt anerkannt“, „GoBD-konform“ oder „zertifiziert“ versprechen (Sperrpunkt X1) · ebd.
 - 2026-12-04 · Daten bleiben auf dem iPhone; nur das freiwillige Tacho-Foto geht zur Auswertung, Adresssuche über Apple · ebd.
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

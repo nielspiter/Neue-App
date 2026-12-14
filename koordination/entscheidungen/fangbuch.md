@@ -9,3 +9,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 14:05 Wien · Erster Prüflauf gestartet (durch Inhaber-Auftrag 13.12. und „Alles auf Auto“ gedeckt) · https://github.com/nielspiter/Neue-App/actions/runs/49291448209
 - 2026-12-14 01:10 Wien · Kein Wochenabo; 3 Fänge gratis, 7 Tage Test · Apps/Fangbuch/Sources/Recipe.swift
 - 2026-12-14 00:05 Wien · Leitbild: Fishbrain; Menü Heute · Gewässer · [Fang] · Beißzeit · Ich · Apps/Fangbuch/LEITBILD.md
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).

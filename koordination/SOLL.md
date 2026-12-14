@@ -569,3 +569,19 @@ Ergänzt Nachtrag 15:40. Für jeden der mindestens 5 Grundstile (`stile`) gilt:
 5. Gegenprobe: ein zweites Modell oder ein Unter-Agent ohne Vorwissen bekommt die Bildschirme aller Stile und soll sagen, ob ein Stil „generisch / KI-typisch“ wirkt
    oder einer anderen App im Register ähnelt. Wenn ja: Stil ersetzen. Ergebnis in `text` vermerken („Gegenprobe bestanden“).
 Bestehende Entwurfs-Fragen werden nach diesen Regeln überarbeitet; bis dahin bauen die Chats mit der bisherigen Empfehlung weiter (niemand wartet).
+
+## Nachtrag 14.12.2026 ca. 17:00 Wien: Erst überall Platz 1 bauen, später ändern; feste Bewertung für Platz 1 (Inhaber, bindend, alle Apps)
+Inhaber: „… ich nehme für alle Bildschirme Platz 1 und du machst das fertig und wir ändern das hinterher noch mal.“
+1. Alle Apps bauen jetzt mit Platz 1 (= „Empfehlung“) für jeden Bildschirm und mit dem empfohlenen Grundstil fertig. Das gilt als Antwort des Inhabers auf alle
+   offenen Entwurfs-Fragen. Änderungswünsche kommen später; deshalb Farben, Schriften und Formen nur über zentrale Stil-Werte (Theme) bauen, damit ein Wechsel
+   des Grundstils oder einer Bildschirm-Variante ohne Umbau des Ablaufs geht.
+2. Platz 1 wird ab jetzt nach fester Bewertung vergeben (je Kriterium 1–5 Punkte, mal Gewicht, Summe; bei Gleichstand entscheidet Kriterium A):
+   A Hauptaufgabe schnell erledigt (wenige Tipps, das Wichtigste oben)          30 %
+   B Gut lesbar im echten Einsatz (Licht, Schriftgröße, Kontrast, Alter)       20 %
+   C Ehrlich und vertrauenswürdig (Schätzung als Schätzung, Preis und Grenzen klar) 15 %
+   D Bewährter Aufbau wie beim Marktführer (Nutzer finden sich sofort zurecht) 15 %
+   E Eigenständig (keiner Konkurrenz, keiner anderen App, keinem KI-Standard ähnlich) 10 %
+   F Gut baubar und robust (alle 8 Sprachen, große Schrift, kleine iPhones)     10 %
+   Die Marktführer-Nachzeichnung selbst kann nicht Platz 1 werden (sie wird nie gebaut).
+   Zwei Bewerter unabhängig: der App-Chat und ein zweites Modell/Unter-Agent ohne Vorwissen; Mittelwert zählt. Punkte je Variante in die Entwurfs-Frage
+   (Feld `bewertung`: {A..F, summe}) und in Apps/<App>/entwuerfe/bewertung.md schreiben.

@@ -9,3 +9,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 17:30 Wien · Annahme (ersetzt „Platz 1“ nach Aufträgen 14:40/14:50/15:00): gebaut wird mit den Empfehlungen der neuen Entwurfsseite Apps/Wandklar/entwuerfe/auswahl.html – Grunddesign „Klarblau“ (Blau #1F5FAE, Hellblau #0B7FA0, serifenlose kräftige Schrift; Grund: frische Luft/trockene Wand, Orange bleibt für „Bald handeln“ frei, klar anders als erdig/grün) und je Bildschirm die markierte Empfehlung (Start 2, Ablauf 2, Leiste 2, Verlauf 2, Befund 3 „Stufe und Schritte zuerst“, Profil 2, Lüften 2). Der Inhaber kann auf der Seite anders wählen (Frage wandklar-entwuerfe) · Chat „1 App-Programmierung › Wandklar“ (Konto 1)
 - 2026-12-14 17:30 Wien · Keine eigenen Wecker (send_later verboten, Auftrag 15:10); die Steuerung weckt stündlich · gleicher Chat
 
+
+- 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).
