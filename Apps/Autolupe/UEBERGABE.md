@@ -25,9 +25,11 @@ Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, L
   projekte/fahrzeugcheck.json, entscheidungen, WUENSCHE, an-steuerung.
 
 ## Sofort als Nächstes
-1. Prüflauf 3 = 49392083950 (stand „queued“) auswerten: `gh api repos/nielspiter/Neue-App/actions/runs/49392083950/jobs`, Log „App bauen (Autolupe)“,
-   `grep error:`. Ab 15.12. (neuer Tag, 3 Läufe): Lauf-Zweig mergen (`git checkout claude/fahrzeugcheck-lauf && git merge --no-edit claude/fahrzeugcheck-leitbild && git push`)
-   und dispatchen – enthält dann Stil v2.3 + Name. Grün → testflight.yml (Ordner Autolupe; App-Store-Connect-Eintrag „Rondaro“ fehlt evtl. → Hürde).
+1. Prüflauf 4 = **49406153092** (Lauf-Zweig 3ecb49cb = Stil v2.3 + Name Rondaro; Lauf 3 abgebrochen, war veraltet) auswerten:
+   `gh api repos/nielspiter/Neue-App/actions/runs/49406153092/jobs`, Log „App bauen (Autolupe)“, `grep error:`. Am 15.12. damit 1 von 3 Läufen verbraucht.
+   ACHTUNG: Merge auf den Lauf-Zweig löst per Push selbst einen Lauf aus, und die CI bricht ältere Läufe desselben Zweigs ab → nach dem Merge
+   NICHT zusätzlich dispatchen (oder Merge-Nachricht mit [skip ci] und dann genau einmal dispatchen).
+   Grün → testflight.yml (Ordner Autolupe; App-Store-Connect-Eintrag „Rondaro“ fehlt evtl. → Hürde).
 2. Astra-Ergebnisse abholen: `frage-design-autolupe-v2-1` (3 Astra-Grundstile → gemeinsame Abstimmung ≤ 3 Runden, ggf. Platz 1 tauschen) und
    `frage-symbol-rondaro-1` (Logo: Claude-Idee Draufsicht-Kontur + 12-Punkte-Kreis; Einigung → Assets.xcassets AppIcon, icon_motif.py).
 3. Videos: 44 da; neue video-47… einarbeiten (Bildschirm-Katalog), Ampel-Statuskarten/Bericht-Reiter prüfen.
