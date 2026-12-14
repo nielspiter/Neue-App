@@ -31,6 +31,7 @@ Blinde Runde 2 eingereiht: `frage-name-satzbuch-2` (Auftrag `docs/qualitaet/gege
 A=Repalto-Astra, B=Pondo, C=Setfolio-Astra, D=Barlo, E=Setivo-Astra, F=Platelog). Danach Name in Recipe/project.yml/Texten/Store (Bundle-ID bleibt) und Symbol hell neu.
 **Prüfläufe:** 49386343522 wurde abgebrochen (ersetzt); 49387052151 (d91d8b05) wartet auf Mac-Rechner. Neuester Code bb14490e ist darin NICHT ganz enthalten →
 wenn 49387052151 fertig: Fehler beheben, dann Prüflauf per dispatch für den aktuellen Stand. Vor dem Platz-1-Einbau lohnt evtl. ein Bündel (Stau-Regel: ein Lauf je App).
+**Wecker:** trig_012vq2WTTXtNUuahd7q1o3yw (xx:46) weckt Teil 6 (session_017o49zDQSKVeDHEy2oZg4pb); Teil-5-Wecker trig_01T2miRCQef8mAs7fyh1Jfi3 abgeschaltet.
 **Besitzer:** in training.json `besitzer` eintragen/erneuern (SOLL.md 22:40). Wecker-Text soll enthalten: „Wenn du gerade mitten in einer Aufgabe bist, mach einfach weiter.“
 
 ## Stand 14.12.2026 ca. 21:50 Wien (Teil 5, session_017o49zAoGRYgkUspNRApSJx)
