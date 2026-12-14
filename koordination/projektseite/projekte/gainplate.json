@@ -8,7 +8,7 @@
  "ziel": "Veröffentlichung im App Store (DE zuerst, 8 Sprachen).",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "Testversion 143 auf TestFlight (Auswahl 13.12., 8 Sprachen mit Sprachauswahl, Sollbereich ab Werk an); Tests laufen noch.",
+ "stand": "Testversion 143 auf TestFlight, alle 2.742 Tests grün (Auswahl 13.12., 8 Sprachen mit Sprachauswahl, Sollbereich ab Werk an). Entwurfsseite neu im Repo.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Funktionen nah an Cal AI mit eigenem Aussehen (Kreide und Kobalt); fehlt: 8 Sprachen fertig, Store-Texte je Sprache, Abnahme der Testversion.",
  "naechstes": "Testversion 143 auf dem iPhone ansehen (TestFlight); Ihre Rückmeldung per Video oder Auswahl.",
@@ -143,11 +143,11 @@
    "nr": 7,
    "phase": "Prüfung",
    "titel": "Kompilier- und Testlauf mit Sprachauswahl und Übersetzungen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "2.742 Tests, 0 Fehler (CI 49293086989)",
    "stunden": 1,
-   "stunden_ist": 0
+   "stunden_ist": 0.5
   },
   {
    "nr": 8,
@@ -194,11 +194,11 @@
    "nr": 12,
    "phase": "Prüfung",
    "titel": "Tests zu Testversion 143 (Rechner-Warteschlange, neu gestartet)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "2.742 Tests, 0 Fehler (CI 49293086989)",
    "stunden": 1,
-   "stunden_ist": 0.2
+   "stunden_ist": 0.5
   },
   {
    "nr": 13,
@@ -290,6 +290,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Tests zu Testversion 143: 2.742 grün."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Entwurfsseite nach den neuen Regeln (Grunddesign + 5 Varianten) im Repo."
   },
   {
@@ -320,6 +324,6 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-14T14:35:00Z",
+ "aktualisiert": "2026-12-14T15:00:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)"
 }
