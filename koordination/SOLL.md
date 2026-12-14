@@ -814,3 +814,9 @@ wenn die Staus beseitigt sind, kann man wieder der Reihenfolge nacharbeiten. Das
 4. Umsetzung: qa/gegenlesen.py sortiert die Astra-Warteschlange nach Stau-Stufe (Funktion stau); der Video-Chat wertet zuerst die Apps mit den wenigsten
    Videos aus; Bauläufe bündeln (höchstens 5 Macs gleichzeitig), Läufe, die eine Testversion freigeben, zuerst; die Steuerrunde (alle 3 Std.) misst die
    Staus (Warteschlangen, Wartezeiten, blockierte Apps) und verteilt Konto 1/2 und Chats dorthin, wo am meisten wartet.
+
+## Klarstellung 14.12.2026 ca. 22:20 Wien (Inhaber): „Nichts doppelt“ heißt nur: derselbe, schon beantwortete Auftrag wird nicht noch einmal geschickt
+Astra entwirft weiterhin IMMER selbst mit (Designvorlagen, Bildschirme, Name, Logo) – kein Schritt fällt weg. Astra überstimmt Claude nicht und Claude nicht Astra:
+Entwürfe beider werden gegenseitig bewertet, verbessert und in bis zu 3 Runden abgestimmt; es gewinnt, was am Ende für beide das beste Ergebnis ist.
+Jede neue Runde ist ein neuer Auftrag (…-2, …-3) und wird selbstverständlich geschickt. „Stau zuerst“ ändert nur die Reihenfolge: Um einen Stau zu lösen,
+darf zwischen Projekten gesprungen werden; danach geht es in der normalen Reihenfolge weiter. Inhalt und Umfang der Abstimmung bleiben gleich.
