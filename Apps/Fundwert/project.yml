@@ -35,8 +35,6 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
-        # Grundstil Inventarkarte: Schriften unter SIL Open Font License (Resources/Fonts).
-        UIAppFonts: [Archivo-Variable.ttf, IBMPlexMono-Regular.ttf, IBMPlexMono-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Estimaro fotografiert dein Fundstück, um Epoche, Merkmale und einen groben Wert zu schätzen."
         ITSAppUsesNonExemptEncryption: false

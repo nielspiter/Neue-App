@@ -123,7 +123,7 @@ Der Wecker von Teil 3 (trig_01FuxN6Ln8bcNAbzMeThnXe2) weckt noch Teil 3; Lösche
    Start mit großem letzten Fund + Werkzeuge als Textzeilen, Ergebnis mit Klartext-Urteil zum Standpreis und Zeile „Schätzung aus 1 Foto, kein Gutachten“,
    Sicherheit als 3-Stufen-Balken, Profil Satz + Balken statt Ring (Kern-Profil nur über Rezept), Kamera-Reiter (Kern `TabShell .dock`, nur über Rezept).
 3. ERLEDIGT 15.12.: App-Symbol `marke/logo/e2-estimaro-auktionslicht.svg` (weißes E auf #E5470F) als `AppIcon.appiconset/icon.png`, AccentColor Orange. Astra kann es noch mitbewerten.
-4. Schriftdateien Archivo/Plex entfernen (UIAppFonts + `InventarTests` anpassen).
+4. ERLEDIGT 15.12.: Schriften Archivo/Plex entfernt (UIAppFonts, Resources/Fonts, Test).
 5. Recherche-Mindestumfang (SOLL 19:30) nachholen, Stau-Regel beachten.
 6. Danach TestFlight (`testflight.yml`), Projektseite nach jeder Aufgabe.
 Regeln: kein Push ohne [skip ci] während „App bauen“ läuft; `scripts/aktive_apps.txt` dieses Zweigs nicht in den Sammelzweig übernehmen; Astra-Läufe nie parallel starten
