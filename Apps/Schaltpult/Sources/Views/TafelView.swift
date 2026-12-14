@@ -62,9 +62,9 @@ struct TafelView: View {
             Spacer()
         }
         .padding(12)
-        .foregroundStyle(unlocked ? Palette.onAccent : Palette.ink)
-        .background(unlocked ? Palette.accent : Palette.tint)
-        .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
+        .foregroundStyle(Palette.ink)
+        .background(unlocked ? Palette.card : Palette.tint)
+        .overlay(Rectangle().stroke(unlocked ? Palette.accent : Palette.hair, lineWidth: unlocked ? 2 : 1))
         .onLongPressGesture(minimumDuration: 2, pressing: { holding = $0 }) {
             unlocked = true
             UINotificationFeedbackGenerator().notificationOccurred(.success)

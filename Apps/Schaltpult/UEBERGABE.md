@@ -39,6 +39,10 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   `testImeTextAndCounters`, Hinweis `kb.atvHint` (8 Sprachen): erst Suchfeld am Fernseher öffnen.
 - App-Symbol vorläufig = Logo G (Z aus Gleislinien, gelber Schaltpunkt), 1024er PNG ohne Transparenz aus SVG gerendert. Nach Astra
   `frage-logo-schaltpult-1` ggf. tauschen (Skript: Playwright, svg → png, dann RGB).
+- Befund (3) „volles Gelb nur für die Hauptaktion“ umgesetzt (Commit [skip ci], noch nicht kompiliert – im nächsten Code-Prüflauf mit drin):
+  PultKey hat `selected` (gelber Rahmen 2 pt); Zahlenblock-Taste, Geräte-Wahl im Pult, Sperrband der Tafel nur noch Rahmen. Volles Gelb: OK, Senden.
+- ≥ 40 Bewertungen: Apple-Bewertungs-Feed (itunes.apple.com) ist in dieser Umgebung gesperrt (Netz-Regel). Offen; Weg: Steuerung/Video-Chat
+  bitten oder einen Actions-Lauf nutzen (nicht selbst Workflows anlegen).
 - Astra-Lauf „Konzept-Gegenlesen“ 49396861694 lief um 22:40; Ergebnisse logo/design danach in docs/qualitaet/gegenlesen/ auf cznay1.
 
 ## Stand Teil 3 (23:50 Wien)

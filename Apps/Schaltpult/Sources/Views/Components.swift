@@ -3,6 +3,8 @@ import SwiftUI
 /// Pult-Taste im Stil „Stellwerk“: eckig, Haarlinie, Beschriftung in Schmalschrift. Festhalten wiederholt (Lautstärke, Pfeile).
 struct PultKey<Label: View>: View {
     var lit = false
+    /// Zustand „an“ (z. B. Zahlenblock offen): nur gelber Rahmen. Volles Gelb bleibt der einen Hauptaktion vorbehalten.
+    var selected = false
     var danger = false
     var height: CGFloat = 52
     let action: () -> Void
@@ -46,8 +48,10 @@ struct PultKey<Label: View>: View {
             .foregroundStyle(lit ? Palette.onAccent : Palette.ink)
             .frame(maxWidth: .infinity, minHeight: height)
             .background(lit ? Palette.accent : (down ? Palette.tint : Palette.card))
-            .overlay(Rectangle().stroke(danger ? Palette.warn : Palette.hair, lineWidth: danger ? 2 : 1))
+            .overlay(Rectangle().stroke(danger ? Palette.warn : (selected ? Palette.accent : Palette.hair),
+                                        lineWidth: danger || selected ? 2 : 1))
             .contentShape(Rectangle())
+            .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -59,9 +63,9 @@ struct PressDim: ButtonStyle {
 }
 
 extension PultKey where Label == AnyView {
-    init(_ title: String, symbol: String? = nil, lit: Bool = false, danger: Bool = false, height: CGFloat = 52,
+    init(_ title: String, symbol: String? = nil, lit: Bool = false, selected: Bool = false, danger: Bool = false, height: CGFloat = 52,
          repeats: Bool = false, action: @escaping () -> Void) {
-        self.lit = lit; self.danger = danger; self.height = height; self.repeats = repeats; self.action = action
+        self.lit = lit; self.selected = selected; self.danger = danger; self.height = height; self.repeats = repeats; self.action = action
         self.label = {
             AnyView(HStack(spacing: 6) {
                 if let symbol { Image(systemName: symbol).font(.system(size: 15, weight: .semibold)) }

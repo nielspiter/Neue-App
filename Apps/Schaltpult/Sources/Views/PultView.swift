@@ -21,7 +21,7 @@ struct PultView: View {
                             PultKey(T("key.power"), symbol: "power", danger: true) { store.press(.power) }
                                 .layoutPriority(1)
                             PultKey(T("key.source")) { store.press(.source) }
-                            PultKey("123", lit: showDigits) { showDigits.toggle() }
+                            PultKey("123", selected: showDigits) { showDigits.toggle() }
                         }
                         if showDigits { digits } else { dpad }
                         HStack(spacing: 8) {
@@ -66,8 +66,9 @@ struct PultView: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                                 .frame(maxWidth: .infinity, minHeight: 46)
-                                .foregroundStyle(on ? Palette.onAccent : Palette.ink)
-                                .background(on ? Palette.accent : Palette.card)
+                                .foregroundStyle(Palette.ink)
+                                .background(Palette.card)
+                                .overlay(Rectangle().stroke(on ? Palette.accent : Palette.hair, lineWidth: on ? 2 : 1))
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
