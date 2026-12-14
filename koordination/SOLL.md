@@ -354,3 +354,19 @@ und Zugang 2 in der Lage sein, dass ich alles reinschreibe … in die gleichen C
   pausiert er (damit nie zwei gleichzeitig auf demselben Zweig schreiben) und meldet „PAUSIERT“. Wer zuletzt vom Inhaber angesprochen wurde, hat Vorrang.
 - Beide Konten führen für jedes Projekt einen Chat mit genau demselben Titel (Liste im Nachtrag 01:40). Technisch bleiben es zwei Chats
   (Chats gehören immer zu einem Konto); der gemeinsame Inhalt liegt im Repo (UEBERGABE.md) und auf der Projektseite.
+
+## Nachtrag 14.12.2026 ca. 02:20 Wien: Was ein Chat tut, steht auch im gleichnamigen Chat des anderen Kontos (Inhaber, bindend)
+
+Inhaber: „Wenn der fertig ist mit irgendwas, dass dann die Informationen übertragen werden oder eben auch sichtbar sind über Zugang 2 …
+die neuere Ansage in einem Chat ist immer die gültigere … ich möchte, dass die Information in den gleichen Chats angezeigt werden, egal ob man
+sich im Zugang 1 oder Zugang 2 befindet.“
+Technischer Stand (geprüft 14.12. von der Steuerung Konto 1): Chats aus Konto 2 (Kennungen session_017o49z…) sind aus Konto 1 „nicht gefunden“;
+ein Chat gehört immer zu einem Konto. Deshalb so umgesetzt:
+- Jedes Projekt hat ein gemeinsames Gesprächsbuch `Apps/<Name>/VERLAUF.md` (andere Projekte: Verlaufsdatei neben ihrer Übergabe-Datei) auf
+  dem Projektzweig. Nach JEDER Anweisung des Inhabers und nach jedem fertigen Schritt schreibt der arbeitende Chat oben eine Zeile:
+  `JJJJ-MM-TT HH:MM Wien · Konto 1|2 · Inhaber: „<Anweisung wörtlich>“ · Ergebnis: <ein bis zwei Sätze, Links>` und pusht sofort.
+- Jeder Chat liest bei JEDER neuen Nachricht des Inhabers und bei jedem Wecken zuerst VERLAUF.md und zeigt dem Inhaber, was seit seiner
+  letzten Antwort im anderen Konto passiert ist („Inzwischen im anderen Konto: …“), dann arbeitet er.
+- Gültig ist immer die jüngste Anweisung des Inhabers zu diesem Projekt, egal in welchem Chat, welchem Konto oder in der Projektsteuerung.
+  Die Steuerung schreibt ihre Aufträge an ein Projekt ebenfalls in dessen VERLAUF.md.
+- Pausieren und Übernehmen wie im Nachtrag 02:10; der pausierte Chat zeigt beim nächsten Öffnen den Stand des anderen.
