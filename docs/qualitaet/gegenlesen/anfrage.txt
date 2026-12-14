@@ -198,3 +198,5 @@ sprachen-lichtung-1: docs/qualitaet/gegenlesen/eingabe/sprachen-lichtung-auftrag
 # Lauf: Name und Symbol VPN/Heimtunnel (SOLL.md 19:40/19:50, Rahmen 80 $), Astra unabhängig, dann blind
 frage-name-vpn-1: docs/qualitaet/gegenlesen/eingabe/name-vpn-auftrag.md
 frage-logo-vpn-1: docs/qualitaet/gegenlesen/eingabe/logo-vpn-auftrag.md docs/qualitaet/gegenlesen/eingabe/logo-vpn/logo-vpn-entwuerfe.png docs/qualitaet/gegenlesen/eingabe/logo-vpn/logo-vpn-start-A.png docs/qualitaet/gegenlesen/eingabe/logo-vpn/logo-vpn-start-B.png docs/qualitaet/gegenlesen/eingabe/logo-vpn/logo-vpn-start-C.png docs/qualitaet/gegenlesen/eingabe/logo-vpn/logo-vpn-start-D.png docs/qualitaet/gegenlesen/eingabe/logo-vpn/logo-vpn-start-E.png docs/qualitaet/gegenlesen/eingabe/logo-vpn/logo-vpn-start-F.png docs/qualitaet/gegenlesen/eingabe/logo-vpn/logo-vpn-start-G.png docs/qualitaet/gegenlesen/eingabe/logo-vpn/logo-vpn-start-H.png docs/qualitaet/gegenlesen/eingabe/logo-vpn/logo-vpn-start-I.png
+# Lauf: Wortfang (Sprachen lernen) – Name Runde 1 (SOLL.md 19:40/19:50), Konto 2
+frage-name-wortfang-1: docs/qualitaet/gegenlesen/eingabe/name-wortfang-auftrag.md
