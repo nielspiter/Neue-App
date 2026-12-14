@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ordner nach Ordner-B1: „Neuer Ordner“ als breiter Knopf oben, Ordner als Karten mit Farbstreifen und Zahl.
+/// Ordner nach Ordner-Empfehlung (Variante 2): große Überschrift, breiter Knopf „Neuer Ordner“, Ordner als
+/// gruppierte Liste mit farbigem Symbol, Anzahl und Gesamtdauer; darunter „Ohne Ordner: n“.
 struct FoldersView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -12,47 +13,62 @@ struct FoldersView: View {
     @State private var newName = ""
 
     private typealias P = AppRecipe.Palette
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(T("folders.title")).paperTitle().padding(.top, 8)
+            List {
+                Section {
+                    Text(T("folders.title")).paperTitle()
+                        .padding(.top, 8)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
                     Button {
                         guard core.purchases.hasAccess || folders.count < 2 else { core.isPaywallPresented = true; return }
                         newName = ""
                         naming = true
                     } label: {
                         Label(T("folders.new"), systemImage: "plus")
-                            .font(.system(.title3, weight: .semibold))
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .foregroundStyle(.white)
-                            .background(P.brick, in: Capsule())
+                            .font(.system(.headline, weight: .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .foregroundStyle(P.onFir)
+                            .background(P.fir, in: RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    LazyVGrid(columns: columns, spacing: 12) {
+                    .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+                }
+                .listRowSeparator(.hidden)
+                .listRowBackground(P.paper)
+
+                if !folders.isEmpty {
+                    Section {
                         ForEach(folders) { folder in
-                            NavigationLink(value: folder) { FolderCard(folder: folder) }
-                                .buttonStyle(.plain)
+                            NavigationLink(value: folder) { FolderRow(folder: folder) }
+                                .listRowBackground(P.card)
                                 .contextMenu {
                                     Button(T("folders.delete"), systemImage: "trash", role: .destructive) {
-                                        context.delete(folder)
-                                        try? context.save()
+                                        delete(folder)
                                     }
                                 }
                         }
+                        .onDelete { offsets in
+                            for folder in offsets.map({ folders[$0] }) { delete(folder) }
+                        }
                     }
-                    let loose = conversations.filter { $0.folder == nil }.count
-                    if loose > 0 {
+                }
+
+                let loose = conversations.filter { $0.folder == nil }.count
+                if loose > 0 {
+                    Section {
                         NavigationLink(value: FolderFilter.none) {
                             Text(T("folders.loose", loose)).font(.subheadline).foregroundStyle(P.muted)
                                 .frame(maxWidth: .infinity)
                         }
+                        .listRowBackground(P.paper)
+                        .listRowSeparator(.hidden)
                     }
                 }
-                .padding(.horizontal, 20)
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
             .background(P.paper)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Folder.self) { folder in
@@ -74,31 +90,48 @@ struct FoldersView: View {
             }
         }
     }
+
+    private func delete(_ folder: Folder) {
+        context.delete(folder)
+        try? context.save()
+    }
 }
 
 enum FolderFilter: Hashable { case none }
 
-struct FolderCard: View {
+/// Zeile eines Ordners: farbiges Symbol, Name, „n Gespräche · x Std.“.
+struct FolderRow: View {
     let folder: Folder
 
     var body: some View {
-        let color = Color(hex: FolderPalette.hex[folder.colorIndex % FolderPalette.hex.count])
-        HStack(spacing: 0) {
-            Rectangle().fill(color).frame(width: 5)
-            VStack(alignment: .leading, spacing: 6) {
-                Image(systemName: "folder").foregroundStyle(color)
-                Text(folder.name).font(.headline).foregroundStyle(AppRecipe.Palette.ink).lineLimit(2)
-                Text(folder.conversations.count == 1 ? T("folders.count.one") : T("folders.count", folder.conversations.count))
-                    .font(.footnote).foregroundStyle(AppRecipe.Palette.muted)
+        let color = FolderPalette.color(folder)
+        HStack(spacing: 12) {
+            Image(systemName: "folder")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(color)
+                .frame(width: 34, height: 34)
+                .background(color.opacity(0.16), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(folder.name).font(.headline).foregroundStyle(AppRecipe.Palette.ink).lineLimit(1)
+                Text(meta).font(.caption).monospacedDigit().foregroundStyle(AppRecipe.Palette.muted)
             }
-            .padding(12)
-            Spacer(minLength: 0)
         }
-        .frame(minHeight: 100)
-        .background(AppRecipe.Palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(AppRecipe.Palette.line))
+        .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
+    }
+
+    private var meta: String {
+        let count = folder.conversations.count
+        let countText = count == 1 ? T("folders.count.one") : T("folders.count", count)
+        return countText + " · " + FolderRow.durationText(folder.totalDuration)
+    }
+
+    /// Gesamtdauer: unter einer Stunde in Minuten, sonst in ganzen Stunden.
+    static func durationText(_ seconds: Double) -> String {
+        if seconds < 3600 {
+            return T("folders.minutes", Int((seconds / 60).rounded()))
+        }
+        return T("folders.hours", Int((seconds / 3600).rounded()))
     }
 }
 
@@ -110,9 +143,9 @@ struct ConversationList: View {
     var body: some View {
         List(items) { conversation in
             NavigationLink(value: conversation) { ConversationRow(conversation: conversation) }
-                .listRowBackground(AppRecipe.Palette.paper)
+                .listRowBackground(AppRecipe.Palette.card)
         }
-        .listStyle(.plain)
+        .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(AppRecipe.Palette.paper)
         .overlay {

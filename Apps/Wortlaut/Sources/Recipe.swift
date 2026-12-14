@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
-/// Aussehen nach Platz 1 der Entwurfsseite („Tinte & Papier“, Gesamt-B1), vorläufig bis zur Wahl des Inhabers.
+/// Aussehen nach der Empfehlung der Entwurfsseite (`entwuerfe/auswahl.html`): Grunddesign „Graphit“.
 enum AppRecipe {
     /// Kein Proxy-Rezept: Wortlaut schickt nichts an einen KI-Dienst.
     static let appID = "wortlaut"
@@ -15,27 +15,40 @@ enum AppRecipe {
         })
     }
 
-    /// Farben der Welt „Tinte & Papier“ (im Dunkeln: Nacht mit warmem Papierweiß).
+    /// Farben der Welt „Graphit“: kühles Hellgrau, fast schwarze Schrift, Korallenrot nur für Aufnehmen,
+    /// Marker-Gelb für das gespielte Wort. Im Dunkeln: fast schwarzer Grund mit warmem Weiß.
+    /// (Namen der Farben aus der ersten Fassung beibehalten, damit sich wenig ändert.)
     enum Palette {
-        static let paper = AppRecipe.dynamic(0xF6F0E4, 0x15171C)
-        static let card = AppRecipe.dynamic(0xFFFBF2, 0x1F2229)
-        static let ink = AppRecipe.dynamic(0x1F2A26, 0xF2EEE6)
-        static let muted = AppRecipe.dynamic(0x5C625C, 0xB9B4AA)
-        static let line = AppRecipe.dynamic(0xE4DACA, 0x2E3138)
-        /// Ziegelrot: nur für Aufnehmen und Wichtiges.
-        static let brick = AppRecipe.dynamic(0xB8452A, 0xE0714F)
-        /// Tanne: „bleibt auf dem Gerät“, Sprecher „Ich“.
-        static let fir = AppRecipe.dynamic(0x2F5D50, 0x6CC3B2)
-        static let marker = AppRecipe.dynamic(0xF3D9CF, 0x4A2A22)
+        /// Hintergrund der Seiten.
+        static let paper = AppRecipe.dynamic(0xF2F3F5, 0x0E0F13)
+        /// Karten und Listenzeilen.
+        static let card = AppRecipe.dynamic(0xFFFFFF, 0x1A1C22)
+        /// Schrift.
+        static let ink = AppRecipe.dynamic(0x14161B, 0xF3F1EB)
+        /// Nebensächliche Schrift.
+        static let muted = AppRecipe.dynamic(0x5B606B, 0xA3A6AE)
+        /// Feine Linien und Ränder.
+        static let line = AppRecipe.dynamic(0xE3E5EA, 0x2A2D35)
+        /// Koralle: nur für Aufnehmen und Wichtiges (Markierungen).
+        static let brick = AppRecipe.dynamic(0xEE4B3B, 0xFF5A4C)
+        /// Graphit: Fläche für Hauptknöpfe und die Vertrauens-Karte, immer mit heller Schrift (`onFir`).
+        static let fir = AppRecipe.dynamic(0x14161B, 0x2A2D35)
+        /// Schrift auf Graphit.
+        static let onFir = AppRecipe.dynamic(0xFFFFFF, 0xF3F1EB)
+        /// Marker-Gelb: gespieltes Wort, Fundstelle.
+        static let marker = AppRecipe.dynamic(0xFFE38A, 0x5A4A12)
     }
+
+    /// Ecken aller Karten und Knöpfe.
+    static let radius: CGFloat = 14
 
     static let theme: Theme = {
         var theme = Theme(
             accent: Palette.brick,
             accentSecondary: Palette.fir,
             onAccent: .white,
-            fontDesign: .serif,
-            cornerRadius: 16,
+            fontDesign: .default,
+            cornerRadius: 14,
             scanSymbol: "mic.fill",
             surface: .outlined,
             buttonShape: .capsule,
@@ -47,7 +60,8 @@ enum AppRecipe {
                 onboardingProgress: .counter,
                 onboardingOptions: .tiles,
                 entry: .straightToScan,
-                paywall: .calm,
+                // Bezahl-Empfehlung (Variante 3): Gratis und Plus Zeile für Zeile nebeneinander.
+                paywall: .comparison,
                 discovery: .calm,
                 captureFrame: .none,
                 roadmap: .stepper,
@@ -88,19 +102,21 @@ enum AppRecipe {
         ]
     )
 
-    /// Bezahlseite nach Bezahl-B1: was gratis bleibt, steht zuerst.
+    /// Bezahlseite nach Bezahl-Empfehlung (Variante 3): Gratis und Plus Zeile für Zeile nebeneinander.
+    /// Die Gratis-Spalte muss stimmen: 3 Gespräche je Woche (`Allowance`), 2 eigene Ordner (`FoldersView`),
+    /// PDF, Untertitel und Zusammenfassung nur mit Plus (`TranscriptView`).
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
-            PaywallBenefit(systemImage: "mic.fill", text: T("paywall.b.unlimited"), freeValue: T("paywall.free.week"), premiumValue: "∞"),
-            PaywallBenefit(systemImage: "text.alignleft", text: T("paywall.b.length"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "mic", text: T("paywall.b.unlimited"), freeValue: T("paywall.free.week"), premiumValue: T("paywall.all")),
+            PaywallBenefit(systemImage: "clock", text: T("paywall.b.length"), freeValue: T("paywall.any"), premiumValue: T("paywall.any")),
             PaywallBenefit(systemImage: "magnifyingglass", text: T("paywall.b.search"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "folder.fill", text: T("paywall.b.folders")),
-            PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export")),
+            PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.export")),
+            PaywallBenefit(systemImage: "folder", text: T("paywall.b.folders"), freeValue: "2", premiumValue: T("paywall.all")),
             PaywallBenefit(systemImage: "sparkles", text: T("paywall.b.summary"))
         ],
-        symbol: "text.bubble.fill",
+        symbol: "text.bubble",
         freeNote: T("paywall.freeNote")
     )
 
@@ -138,20 +154,22 @@ enum AppRecipe {
     }
 }
 
-/// Serifen-Überschrift der Welt „Tinte & Papier“.
+/// Bausteine der Welt „Graphit“ (Namen aus der ersten Fassung beibehalten): Systemschrift ohne Serifen,
+/// Überschriften halbfett, Karten weiß mit feinem Rand und Ecken 14.
 extension View {
+    /// Große Seitenüberschrift.
     func paperTitle() -> some View {
-        font(.system(.largeTitle, design: .serif, weight: .semibold)).foregroundStyle(AppRecipe.Palette.ink)
+        font(.system(.largeTitle, design: .default, weight: .semibold)).foregroundStyle(AppRecipe.Palette.ink)
     }
 
     func paperHeading() -> some View {
-        font(.system(.title3, design: .serif, weight: .semibold)).foregroundStyle(AppRecipe.Palette.ink)
+        font(.system(.title3, design: .default, weight: .semibold)).foregroundStyle(AppRecipe.Palette.ink)
     }
 
-    /// Karte auf Papier: helle Fläche, feiner Rand.
+    /// Karte: helle Fläche, feiner Rand.
     func paperCard(padding: CGFloat = 14) -> some View {
         self.padding(padding)
-            .background(AppRecipe.Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AppRecipe.Palette.line, lineWidth: 1))
+            .background(AppRecipe.Palette.card, in: RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous).stroke(AppRecipe.Palette.line, lineWidth: 1))
     }
 }

@@ -4,7 +4,8 @@ import Speech
 import StoreKit
 import PhotoCore
 
-/// Ich nach Ich-B1: grüne Karte „Es wird nichts übertragen“, dann Speicher, Sprache, Export, Einwilligungs-Hinweis und Abo.
+/// Ich nach Ich-Empfehlung (Variante 4): große Überschrift, Datenblatt wie ein Beleg („Übertragen: nichts“, Ort,
+/// Speicher, Konto), darunter eine gruppierte Liste mit Sprache, Erkennung, Teilen, Einwilligungs-Hinweis, Abo und Rechtlichem.
 /// Eigene Seite statt `CoreSettingsView`, weil deren Datenschutz-Block von Fotos und einem KI-Dienst spricht
 /// (Wunsch an den Kern in APP.md).
 struct ProfileView: View {
@@ -22,6 +23,7 @@ struct ProfileView: View {
     @State private var confirmDelete = false
     @State private var restoreMessage: String?
     @State private var bytes: Int64 = 0
+    @State private var showDataSheet = false
 
     private typealias P = AppRecipe.Palette
 
@@ -29,66 +31,85 @@ struct ProfileView: View {
         NavigationStack {
             List {
                 Section {
-                    Text(T("me.title")).paperTitle().padding(.top, 8)
-                    trustCard
+                    Text(T("me.title")).paperTitle()
+                        .padding(.top, 8)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+                    Button { showDataSheet = true } label: { dataSheetCard }
+                        .buttonStyle(.plain)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
                 }
                 .listRowSeparator(.hidden)
                 .listRowBackground(P.paper)
 
                 Section {
-                    LabeledContent(T("me.storage"), value: T("me.storage.value", conversations.count,
-                                                              ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)))
-                    Picker(T("me.appLanguage"), selection: $appLanguage) {
+                    Picker(selection: $appLanguage) {
                         Text(T("me.appLanguage.system")).tag("")
                         ForEach(AppLanguageChoice.codes, id: \.self) { code in
                             Text(AppLanguageChoice.ownName(code)).tag(code)
                         }
+                    } label: {
+                        Label(T("me.appLanguage"), systemImage: "globe")
                     }
-                    Picker(T("me.language"), selection: languageBinding) {
+                    Picker(selection: languageBinding) {
                         ForEach(Self.languages, id: \.self) { code in
                             Text(Self.languageName(code)).tag(code)
                         }
+                    } label: {
+                        Label(T("me.language"), systemImage: "mic")
                     }
                     if !Self.isOnDevice(languageBinding.wrappedValue) {
                         Text(T("me.language.notOnDevice")).font(.footnote).foregroundStyle(P.brick)
                     }
-                }
-                .listRowBackground(P.card)
-
-                Section(T("me.export")) {
-                    Toggle(T("me.export.speakers"), isOn: $options.speakers)
-                    Toggle(T("me.export.timestamps"), isOn: $options.timestamps)
+                    NavigationLink {
+                        ExportSettingsView(options: $options)
+                    } label: {
+                        LabeledContent {
+                            Text(options.speakers ? T("me.export.speakersOn") : T("me.export.speakersOff"))
+                        } label: {
+                            Label(T("me.export"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                    Toggle(isOn: $consentEachTime) {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T("me.consent"))
+                                Text(T("me.consent.sub")).font(.footnote).foregroundStyle(P.muted)
+                            }
+                        } icon: {
+                            Image(systemName: "hand.raised")
+                        }
+                    }
+                    .tint(P.brick)
+                } footer: {
+                    Text(T("me.consent.footer"))
                 }
                 .listRowBackground(P.card)
                 .onChange(of: options) { _, value in value.save() }
 
                 Section {
-                    Toggle(isOn: $consentEachTime) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("me.consent"))
-                            Text(T("me.consent.sub")).font(.footnote).foregroundStyle(P.muted)
-                        }
-                    }
-                } footer: {
-                    Text(T("me.consent.footer"))
-                }
-                .listRowBackground(P.card)
-
-                Section(T("me.subscription")) {
                     if core.purchases.hasAccess {
-                        LabeledContent(T("me.plus"), value: T("me.plus.active"))
+                        LabeledContent {
+                            Text(T("me.plus.active"))
+                        } label: {
+                            Label(T("me.plus"), systemImage: "sparkles")
+                        }
                         Button(T("me.manage")) { showManage = true }
                     } else {
                         Button { core.isPaywallPresented = true } label: {
                             HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(T("me.free")).foregroundStyle(P.ink)
-                                    Text(T("me.free.sub", Allowance.freePerWeek)).font(.footnote).foregroundStyle(P.muted)
+                                Label {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(T("me.plus")).foregroundStyle(P.ink)
+                                        Text(T("me.free.sub", Allowance.freePerWeek)).font(.footnote).foregroundStyle(P.muted)
+                                    }
+                                } icon: {
+                                    Image(systemName: "sparkles").foregroundStyle(P.ink)
                                 }
                                 Spacer()
-                                Text(T("me.try")).font(.footnote.weight(.semibold)).foregroundStyle(.white)
-                                    .padding(.horizontal, 10).padding(.vertical, 5)
-                                    .background(P.brick, in: Capsule())
+                                Text(T("me.free") + " · " + T("me.try"))
+                                    .font(.subheadline)
+                                    .underline()
+                                    .foregroundStyle(P.ink)
                             }
                         }
                     }
@@ -102,7 +123,6 @@ struct ProfileView: View {
                 .listRowBackground(P.card)
 
                 Section {
-                    NavigationLink(T("me.datasheet")) { DataSheetView() }
                     Button(T("me.privacy")) { openURL(core.config.legal.privacy) }
                     Button(T("me.terms")) { openURL(core.config.legal.terms) }
                     if let support = core.config.legal.support { Button(T("me.support")) { openURL(support) } }
@@ -112,9 +132,12 @@ struct ProfileView: View {
                 }
                 .listRowBackground(P.card)
             }
+            .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(P.paper)
+            .tint(P.ink)
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $showDataSheet) { DataSheetView() }
             .manageSubscriptionsSheet(isPresented: $showManage)
             .onAppear { bytes = Storage.usedBytes() }
             .confirmationDialog(T("me.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -128,18 +151,60 @@ struct ProfileView: View {
         }
     }
 
-    private var trustCard: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "checkmark.shield").font(.title2).foregroundStyle(.white)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("me.trust.title")).font(.system(.headline, design: .serif)).foregroundStyle(.white)
-                Text(T("me.trust.body")).font(.subheadline).foregroundStyle(.white.opacity(0.9))
+    /// Datenblatt wie ein Beleg: dunkle Linie oben, vier Zeilen, gestrichelte Linie, „Es wird nichts übertragen.“
+    private var dataSheetCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.shield").foregroundStyle(P.ink)
+                Text(T("me.datasheet")).font(.headline).foregroundStyle(P.ink)
+                Spacer(minLength: 8)
+                Text(T("me.sheet.asOf")).font(.caption).foregroundStyle(P.muted)
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(P.muted)
             }
+            VStack(alignment: .leading, spacing: 6) {
+                sheetRow(T("data.sent"), T("me.sheet.sent.value"), bold: true)
+                sheetRow(T("me.sheet.stored"), T("me.sheet.stored.value"))
+                sheetRow(T("me.sheet.place"), placeText)
+                sheetRow(T("me.sheet.account"), T("me.sheet.account.value"))
+            }
+            .font(.subheadline)
+            Rectangle()
+                .fill(Color.clear)
+                .frame(height: 1)
+                .overlay(DashLine().stroke(P.line, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
+            Label(T("me.trust.title"), systemImage: "lock")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(P.ink)
         }
-        .padding(16)
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(P.fir, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(P.card)
+        .overlay(alignment: .top) { Rectangle().fill(P.ink).frame(height: 3) }
+        .clipShape(RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous).stroke(P.line, lineWidth: 1))
         .accessibilityElement(children: .combine)
+    }
+
+    private func sheetRow(_ label: String, _ value: String, bold: Bool = false) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(label)
+                .foregroundStyle(P.muted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(width: 100, alignment: .leading)
+            Text(value)
+                .fontWeight(bold ? .semibold : .regular)
+                .foregroundStyle(P.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// „nur dieses iPhone · 4 Gespräche · 12 MB“.
+    private var placeText: String {
+        let count = conversations.count
+        let countText = count == 1 ? T("folders.count.one") : T("folders.count", count)
+        return T("me.sheet.place.value", countText, ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))
     }
 
     private var languageBinding: Binding<String> {
@@ -195,5 +260,35 @@ struct DataSheetView: View {
             }
         }
         .navigationTitle(T("me.datasheet"))
+    }
+}
+
+/// Teilen-Einstellungen: Sprecher und Zeitmarken in Text, PDF und Untertiteln.
+struct ExportSettingsView: View {
+    @Binding var options: ExportOptions
+
+    var body: some View {
+        List {
+            Section {
+                Toggle(T("me.export.speakers"), isOn: $options.speakers)
+                Toggle(T("me.export.timestamps"), isOn: $options.timestamps)
+            }
+            .listRowBackground(AppRecipe.Palette.card)
+            .tint(AppRecipe.Palette.brick)
+        }
+        .scrollContentBackground(.hidden)
+        .background(AppRecipe.Palette.paper)
+        .navigationTitle(T("me.export"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Waagerechte Linie (für die gestrichelte Trennlinie im Datenblatt).
+struct DashLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
     }
 }

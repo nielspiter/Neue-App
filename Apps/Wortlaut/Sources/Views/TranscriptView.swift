@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Abschrift nach Abschrift-B1: Reiter Abschrift · Zusammenfassung · Markiert, Sprecher als farbige Marke direkt am Absatz,
-/// Abspielleiste mit Markierungen. Tipp auf die Zeit springt an die Stelle.
+/// Abschrift nach Abschrift-Empfehlung (Variante 2): Umschalter Abschrift · Zusammenfassung · Markiert, Sprecher als
+/// farbige Marke direkt am Absatz („Sprecher wählen ›“ ohne Namen), markierte Absätze mit Korallen-Rand und Lesezeichen,
+/// schwebende Abspielkarte mit Markierungs-Strichen. Tipp auf die Zeit springt an die Stelle.
 struct TranscriptView: View {
     @Bindable var conversation: Conversation
     var startAt: Double?
@@ -45,6 +46,9 @@ struct TranscriptView: View {
                     .padding(.horizontal, 20)
                     .padding(.bottom, 24)
                 }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    PlayerBar(player: player, marks: conversation.segments.filter(\.marked).map(\.start))
+                }
                 .onAppear {
                     player.load(conversation.audioURL, fallbackDuration: conversation.duration)
                     if let startAt, let index = conversation.segments.lastIndex(where: { $0.start <= startAt + 0.01 }) {
@@ -53,7 +57,6 @@ struct TranscriptView: View {
                     }
                 }
             }
-            PlayerBar(player: player, marks: conversation.segments.filter(\.marked).map(\.start))
         }
         .background(P.paper.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
@@ -86,7 +89,7 @@ struct TranscriptView: View {
 
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(conversation.title).font(.system(.title, design: .serif, weight: .semibold)).foregroundStyle(P.ink)
+            Text(conversation.title).font(.system(.title2, design: .default, weight: .semibold)).foregroundStyle(P.ink)
                 .onTapGesture { newTitle = conversation.title; renaming = true }
             HStack(spacing: 6) {
                 Text(conversation.createdAt.formatted(date: .abbreviated, time: .shortened))
@@ -94,7 +97,7 @@ struct TranscriptView: View {
                 Text(TimeText.clock(conversation.duration)).monospacedDigit()
                 if let folder = conversation.folder {
                     Text("·")
-                    Circle().fill(Color(hex: FolderPalette.hex[folder.colorIndex % FolderPalette.hex.count])).frame(width: 7, height: 7)
+                    Circle().fill(FolderPalette.color(folder)).frame(width: 7, height: 7)
                     Text(folder.name)
                 }
             }
@@ -125,22 +128,28 @@ struct TranscriptView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("transcript.playFrom", TimeText.clock(segment.start)))
+                    Spacer(minLength: 0)
                     if segment.marked {
-                        Image(systemName: "flag.fill").font(.caption).foregroundStyle(P.brick)
+                        Image(systemName: "bookmark.fill").font(.footnote).foregroundStyle(P.brick)
                             .accessibilityLabel(T("transcript.marked"))
                     }
                 }
                 Text(segment.text)
                     .textRole(.body)
                     .foregroundStyle(P.ink)
-                    .padding(.horizontal, isCurrent || segment.marked ? 4 : 0)
-                    .background(isCurrent ? P.marker : (segment.marked ? P.marker.opacity(0.45) : .clear),
-                                in: RoundedRectangle(cornerRadius: 6))
+                    .padding(.horizontal, isCurrent ? 4 : 0)
+                    .background(isCurrent ? P.marker : Color.clear, in: RoundedRectangle(cornerRadius: 6))
                     .textSelection(.enabled)
+            }
+            .padding(.leading, segment.marked ? 10 : 0)
+            .overlay(alignment: .leading) {
+                if segment.marked {
+                    RoundedRectangle(cornerRadius: 1.5).fill(P.brick).frame(width: 3)
+                }
             }
             .id(segment.id)
             .contextMenu {
-                Button(segment.marked ? T("transcript.unmark") : T("transcript.mark"), systemImage: "flag") {
+                Button(segment.marked ? T("transcript.unmark") : T("transcript.mark"), systemImage: "bookmark") {
                     update(segment) { $0.marked.toggle() }
                 }
                 Button(T("transcript.speaker"), systemImage: "person.crop.circle") { speakerFor = segment }
@@ -163,7 +172,7 @@ struct TranscriptView: View {
     private var summaryBlock: some View {
         if let summary = conversation.summary, !summary.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Label(T("summary.onDevice"), systemImage: "lock.fill").font(.footnote.weight(.semibold)).foregroundStyle(P.fir)
+                Label(T("summary.onDevice"), systemImage: "lock").font(.footnote.weight(.semibold)).foregroundStyle(P.muted)
                 Text(summary).textRole(.body).foregroundStyle(P.ink).textSelection(.enabled)
             }
             .paperCard()
@@ -320,7 +329,10 @@ struct SpeakerChip: View {
     let colorIndex: Int
     let action: () -> Void
 
-    private static let colors: [Color] = [AppRecipe.Palette.fir, AppRecipe.Palette.brick, Color(hex: 0x6B5B95), Color(hex: 0xB07D2B), Color(hex: 0x2F6FB0)]
+    /// Sprecher-Farben der Welt „Graphit“: Schiefer („Ich“), Rot, Ocker, dann zwei ruhige Zusatzfarben.
+    /// Alle dunkel genug für weiße Schrift, hell und dunkel.
+    private static let colors: [Color] = [Color(hex: 0x3A4252), Color(hex: 0xE0402F), Color(hex: 0x9A6A00),
+                                          Color(hex: 0x2F6FB0), Color(hex: 0x6B5B95)]
 
     var body: some View {
         Button(action: action) {
@@ -331,7 +343,7 @@ struct SpeakerChip: View {
                     .padding(.horizontal, 10).padding(.vertical, 4)
                     .background(Self.colors[max(0, colorIndex) % Self.colors.count], in: Capsule())
             } else {
-                Text(T("speaker.choose"))
+                Text(T("speaker.choose") + " ›")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(AppRecipe.Palette.muted)
                     .padding(.horizontal, 10).padding(.vertical, 4)
@@ -416,27 +428,32 @@ struct EditSegmentView: View {
     }
 }
 
-/// Abspielleiste nach Abschrift-B1: Fortschritt mit Markierungen, 15 s zurück/vor, Tempo.
+/// Schwebende Abspielkarte nach Abschrift-Empfehlung: Spur mit Korallen-Strichen an markierten Stellen,
+/// Zeit „04:12 / 18:42“, 15 s zurück · Abspielen · 15 s vor, Tempo als kleines Schild.
 struct PlayerBar: View {
     let player: Player
     let marks: [Double]
+
+    private typealias P = AppRecipe.Palette
 
     var body: some View {
         VStack(spacing: 8) {
             GeometryReader { geo in
                 let total = max(player.duration, 1)
+                let width = geo.size.width
                 ZStack(alignment: .leading) {
-                    Capsule().fill(AppRecipe.Palette.line).frame(height: 4)
-                    Capsule().fill(AppRecipe.Palette.brick).frame(width: geo.size.width * CGFloat(player.currentTime / total), height: 4)
+                    Capsule().fill(P.line).frame(height: 4)
+                    Capsule().fill(P.ink).frame(width: max(0, min(width, width * CGFloat(player.currentTime / total))), height: 4)
                     ForEach(marks, id: \.self) { mark in
-                        Rectangle().fill(AppRecipe.Palette.fir).frame(width: 2, height: 10)
-                            .offset(x: geo.size.width * CGFloat(mark / total) - 1)
+                        RoundedRectangle(cornerRadius: 1).fill(P.brick).frame(width: 3, height: 12)
+                            .offset(x: max(0, min(width - 3, width * CGFloat(mark / total) - 1.5)))
                     }
                 }
                 .frame(maxHeight: .infinity)
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0).onEnded { value in
-                    player.seek(to: Double(max(0, min(value.location.x / geo.size.width, 1))) * total)
+                    guard width > 0 else { return }
+                    player.seek(to: Double(max(0, min(value.location.x / width, 1))) * total)
                 })
             }
             .frame(height: 16)
@@ -446,38 +463,54 @@ struct PlayerBar: View {
             .accessibilityAdjustableAction { direction in
                 player.skip(direction == .increment ? 15 : -15)
             }
-            HStack {
-                Text(TimeText.clock(player.currentTime)).monospacedDigit()
-                Spacer()
-                Button { player.skip(-15) } label: { Image(systemName: "gobackward.15") }
-                    .accessibilityLabel(T("player.back"))
+            HStack(spacing: 14) {
+                Text(TimeText.clock(player.currentTime) + " / " + TimeText.clock(player.duration))
+                    .font(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(P.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button { player.skip(-15) } label: {
+                    Image(systemName: "gobackward.15").font(.title3).frame(width: 36, height: 44)
+                }
+                .accessibilityLabel(T("player.back"))
                 Button { player.toggle() } label: {
-                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title2)
+                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(P.onFir)
                         .frame(width: 44, height: 44)
+                        .background(P.fir, in: Circle())
                 }
                 .accessibilityLabel(player.isPlaying ? T("player.pause") : T("player.play"))
-                Button { player.skip(15) } label: { Image(systemName: "goforward.15") }
-                    .accessibilityLabel(T("player.forward"))
-                Spacer()
+                Button { player.skip(15) } label: {
+                    Image(systemName: "goforward.15").font(.title3).frame(width: 36, height: 44)
+                }
+                .accessibilityLabel(T("player.forward"))
                 Button { player.cycleRate() } label: {
                     Text("\(player.rate.formatted())×")
                         .font(.footnote.weight(.semibold)).monospacedDigit()
-                        .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(AppRecipe.Palette.marker, in: Capsule())
+                        .foregroundStyle(P.ink)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(P.paper, in: Capsule())
+                        .overlay(Capsule().stroke(P.line))
                 }
                 .accessibilityLabel(T("player.rate"))
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .font(.footnote)
-            .foregroundStyle(AppRecipe.Palette.ink)
+            .buttonStyle(.plain)
+            .foregroundStyle(P.ink)
             .disabled(!player.hasAudio)
             if !player.hasAudio {
-                Text(T("player.noAudio")).font(.caption).foregroundStyle(AppRecipe.Palette.muted)
+                Text(T("player.noAudio")).font(.caption).foregroundStyle(P.muted)
             }
         }
-        .padding(14)
-        .background(AppRecipe.Palette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppRecipe.Palette.line))
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(P.card, in: RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous).stroke(P.line))
+        .shadow(color: Color.black.opacity(0.14), radius: 12, x: 0, y: 6)
+        .padding(.horizontal, 12)
         .padding(.bottom, 8)
     }
 }

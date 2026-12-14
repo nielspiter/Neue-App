@@ -70,6 +70,20 @@ final class WortlautTests: XCTestCase {
         XCTAssertTrue(srt.contains("00:00:02,000 --> 00:00:02,500"))
     }
 
+    func testRecentSearchesKeepsFiveNewestWithoutDuplicates() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "wortlaut.tests.recent"))
+        defaults.removePersistentDomain(forName: "wortlaut.tests.recent")
+        var list: [String] = []
+        for term in ["eins", "zwei", "drei", "vier", "fünf", "sechs"] {
+            list = RecentSearches.add(term, to: list, defaults: defaults)
+        }
+        XCTAssertEqual(list, ["sechs", "fünf", "vier", "drei", "zwei"])
+        list = RecentSearches.add("  DREI ", to: list, defaults: defaults)
+        XCTAssertEqual(list, ["DREI", "sechs", "fünf", "vier", "zwei"])
+        XCTAssertEqual(RecentSearches.add("x", to: list, defaults: defaults), list)
+        XCTAssertEqual(RecentSearches.load(defaults: defaults), list)
+    }
+
     func testFileName() {
         XCTAssertEqual(Exporter.fileName("Arzt/Termin: Knie"), "Arzt-Termin- Knie")
         XCTAssertEqual(Exporter.fileName("///"), "---")

@@ -9,29 +9,25 @@ struct RecordingResult {
     var languageCode: String
 }
 
-/// Aufnahme nach Aufnahme-B1: große Zeit, Pegel, Live-Abschrift in einer Karte, Markieren · Pause · Stopp,
-/// feste Zeile „Nur auf diesem iPhone · Alle Beteiligten einverstanden?“.
+/// Aufnahme nach Aufnahme-Empfehlung (Variante 4): Kopf mit Einklappen, „Neues Gespräch“ und Verwerfen,
+/// großer Ring mit Zeit und Pegel, feste Zeile „Nur auf diesem iPhone · Alle einverstanden?“, Live-Abschrift
+/// in einer Karte, unten wie bei der Kamera: Pause links, großer Stopp in der Mitte, Markieren rechts.
 struct RecordView: View {
     let onFinish: (RecordingResult?) -> Void
     @State private var recorder = UserDefaults.standard.bool(forKey: "shotRecord") ? Recorder.demo() : Recorder()
     @State private var confirmDiscard = false
+    @State private var startedAt = Date()
     @Environment(\.scenePhase) private var scenePhase
 
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 14) {
             header
-            Text(TimeText.clock(recorder.elapsed))
-                .font(.system(size: 64, weight: .bold, design: .serif))
-                .monospacedDigit()
-                .foregroundStyle(P.ink)
-                .accessibilityLabel(T("rec.elapsed.a11y", TimeText.clock(recorder.elapsed)))
-            LevelBars(levels: recorder.levels, active: recorder.phase == .recording)
-                .frame(height: 44)
+            ring
+            consentLine
             liveCard
             controls
-            consentLine
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
@@ -49,26 +45,93 @@ struct RecordView: View {
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
+    /// Einklappen (beendet und sichert), Titel mit Startzeit, Verwerfen.
     private var header: some View {
-        HStack {
-            Button(T("rec.discard")) { confirmDiscard = true }
-                .foregroundStyle(P.muted)
-            Spacer()
-            HStack(spacing: 6) {
-                Circle().fill(P.brick).frame(width: 8, height: 8)
-                    .opacity(recorder.phase == .recording ? 1 : 0.35)
-                Text(statusText).font(.footnote.weight(.bold)).tracking(0.6)
+        HStack(alignment: .center, spacing: 8) {
+            Button {
+                Haptics.tap()
+                finish()
+            } label: {
+                Image(systemName: "chevron.down")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(P.ink)
+                    .frame(width: 44, height: 44, alignment: .leading)
+                    .contentShape(Rectangle())
             }
-            .foregroundStyle(P.brick)
-            Spacer()
-            // Platzhalter, damit der Status mittig steht.
-            Text(T("rec.discard")).hidden()
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("rec.close"))
+            .frame(width: sideWidth, alignment: .leading)
+            Spacer(minLength: 0)
+            VStack(spacing: 1) {
+                Text(T("rec.title")).font(.headline).foregroundStyle(P.ink)
+                Text(startedAt.formatted(date: .omitted, time: .shortened))
+                    .font(.caption).monospacedDigit().foregroundStyle(P.muted)
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+            Button { confirmDiscard = true } label: {
+                Text(T("rec.discard"))
+                    .font(.subheadline)
+                    .foregroundStyle(P.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .frame(width: sideWidth, alignment: .trailing)
         }
     }
 
-    private var statusText: String {
+    /// Gleich breite Seiten im Kopf, damit der Titel genau in der Mitte steht.
+    private var sideWidth: CGFloat { 96 }
+
+    /// Großer Ring: Status, Zeit und ein kleiner Pegel.
+    private var ring: some View {
+        let running = recorder.phase == .recording
+        return ZStack {
+            Circle()
+                .stroke(P.brick.opacity(0.16), lineWidth: 6)
+            Circle()
+                .trim(from: 0, to: ringProgress)
+                .stroke(P.brick, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            VStack(spacing: 4) {
+                HStack(spacing: 5) {
+                    Circle().fill(P.brick).frame(width: 7, height: 7)
+                        .opacity(running ? 1 : 0.35)
+                    Text(ringStatus)
+                        .font(.caption2.weight(.bold))
+                        .tracking(0.8)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+                .foregroundStyle(P.brick)
+                Text(TimeText.clock(recorder.elapsed))
+                    .font(.system(size: 36, weight: .semibold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(P.ink)
+                    .accessibilityLabel(T("rec.elapsed.a11y", TimeText.clock(recorder.elapsed)))
+                LevelBars(levels: Array(recorder.levels.suffix(14)), active: running)
+                    .frame(width: 76, height: 16)
+            }
+            .padding(.horizontal, 18)
+        }
+        .frame(width: 156, height: 156)
+        .frame(maxWidth: .infinity)
+    }
+
+    /// Ring füllt sich je Minute einmal (wie ein Sekundenzeiger, nur ruhiger).
+    private var ringProgress: CGFloat {
+        let seconds = recorder.elapsed.truncatingRemainder(dividingBy: 60)
+        return CGFloat(max(0.02, seconds / 60))
+    }
+
+    private var ringStatus: String {
         switch recorder.phase {
-        case .recording: return T("rec.status.running")
+        case .recording: return T("rec.ring.running")
         case .paused: return T("rec.status.paused")
         case .preparing, .idle: return T("rec.status.preparing")
         case .finished: return T("rec.status.done")
@@ -76,10 +139,20 @@ struct RecordView: View {
         }
     }
 
+    private var consentLine: some View {
+        Label(T("rec.consentLine"), systemImage: "lock")
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(P.muted)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
+    }
+
     private var liveCard: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("rec.live")).font(.caption).foregroundStyle(P.muted)
                     if case .failed(let message) = recorder.phase {
                         Text(message).foregroundStyle(P.brick)
                     } else if !recorder.transcribes {
@@ -92,7 +165,10 @@ struct RecordView: View {
                         Text(segment.text).foregroundStyle(P.muted)
                     }
                     if !recorder.liveText.isEmpty {
-                        Text(recorder.liveText).fontWeight(.semibold).foregroundStyle(P.ink)
+                        Text(recorder.liveText)
+                            .foregroundStyle(P.ink)
+                            .padding(.horizontal, 4)
+                            .background(P.marker, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                     }
                     Color.clear.frame(height: 1).id("end")
                 }
@@ -108,33 +184,23 @@ struct RecordView: View {
     }
 
     private var controls: some View {
-        HStack(alignment: .top) {
-            RoundControl(title: T("rec.mark"), symbol: "flag.fill", fill: P.marker, ink: P.brick, size: 60) {
+        HStack(alignment: .bottom) {
+            RoundControl(title: recorder.phase == .paused ? T("rec.resume") : T("rec.pause"),
+                         symbol: recorder.phase == .paused ? "mic.fill" : "pause.fill",
+                         fill: P.card, ink: P.ink, size: 48, outlined: true) {
+                if recorder.phase == .paused { recorder.resume() } else { recorder.pause() }
+            }
+            .disabled(!recorder.isActive)
+            .frame(maxWidth: .infinity)
+            StopControl(title: T("rec.stop")) { finish() }
+                .frame(maxWidth: .infinity)
+            RoundControl(title: T("rec.mark"), symbol: "bookmark.fill", fill: P.card, ink: P.brick, size: 48, outlined: true) {
                 recorder.mark()
             }
             .disabled(!recorder.isActive)
-            Spacer()
-            RoundControl(title: recorder.phase == .paused ? T("rec.resume") : T("rec.pause"),
-                         symbol: recorder.phase == .paused ? "mic.fill" : "pause.fill",
-                         fill: P.brick, ink: .white, size: 76) {
-                recorder.phase == .paused ? recorder.resume() : recorder.pause()
-            }
-            .disabled(!recorder.isActive)
-            Spacer()
-            RoundControl(title: T("rec.stop"), symbol: "stop.fill", fill: P.ink, ink: P.paper, size: 60) {
-                finish()
-            }
+            .frame(maxWidth: .infinity)
         }
-        .padding(.horizontal, 8)
-    }
-
-    private var consentLine: some View {
-        Label(T("rec.consentLine"), systemImage: "lock.fill")
-            .font(.footnote.weight(.medium))
-            .foregroundStyle(P.ink)
-            .padding(.horizontal, 12).padding(.vertical, 8)
-            .background(P.marker.opacity(0.6), in: Capsule())
-            .accessibilityElement(children: .combine)
+        .padding(.bottom, 4)
     }
 
     private func finish() {
@@ -149,6 +215,32 @@ struct RecordView: View {
     }
 }
 
+/// Großer Stopp-Knopf: Koralle mit Ring drumherum.
+struct StopControl: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
+            VStack(spacing: 6) {
+                Image(systemName: "stop.fill")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 68, height: 68)
+                    .background(AppRecipe.Palette.brick, in: Circle())
+                    .padding(4)
+                    .overlay(Circle().stroke(AppRecipe.Palette.brick, lineWidth: 2))
+                Text(title).font(.footnote.weight(.semibold)).foregroundStyle(AppRecipe.Palette.ink)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+    }
+}
+
 /// Runder Knopf mit Beschriftung darunter.
 struct RoundControl: View {
     let title: String
@@ -156,6 +248,7 @@ struct RoundControl: View {
     let fill: Color
     let ink: Color
     let size: CGFloat
+    var outlined = false
     let action: () -> Void
 
     var body: some View {
@@ -165,10 +258,11 @@ struct RoundControl: View {
         } label: {
             VStack(spacing: 6) {
                 Image(systemName: symbol)
-                    .font(.system(size: size * 0.32, weight: .bold))
+                    .font(.system(size: size * 0.36, weight: .semibold))
                     .foregroundStyle(ink)
                     .frame(width: size, height: size)
                     .background(fill, in: Circle())
+                    .overlay(Circle().stroke(outlined ? AppRecipe.Palette.line : Color.clear, lineWidth: 1))
                 Text(title).font(.footnote.weight(.semibold)).foregroundStyle(AppRecipe.Palette.ink)
             }
         }
