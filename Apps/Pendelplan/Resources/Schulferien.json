@@ -1,0 +1,7 @@
+{
+  "source": "Kultusministerkonferenz (KMK), Ferienregelung der Länder: https://www.kmk.org/service/ferien.html",
+  "as_of": "2026-12-14",
+  "note": "Noch leer: Die KMK-Seite war am 14.12.2026 aus der Arbeitsumgebung nicht abrufbar (Netz gesperrt). Es werden nur Länder eingetragen, deren Termine direkt aus der KMK-Liste übernommen und geprüft sind. Format je Land: [{\"kind\": \"winter|easter|whitsun|summer|autumn|christmas|other\", \"from\": \"YYYY-MM-DD\", \"to\": \"YYYY-MM-DD\"}]. Bis dahin zeigt die App für Ferien nur Hinweis und eigene Eingabe.",
+  "year": 2027,
+  "states": {}
+}
