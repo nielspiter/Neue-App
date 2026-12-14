@@ -35,6 +35,7 @@ neue Kategorie mit nächster freier Nummer anlegen und in `koordination/meldunge
 | Feld | Inhalt |
 |---|---|
 | `bereich_id`, `reihenfolge` | Kategorie (siehe oben) und Platz darin (Apps: Rangfolge aus `docs/LEITBILD_VERFAHREN.md`) |
+| `zustaendig` | „Konto 1“ oder „Konto 2“ (wird als Kennzeichen angezeigt) |
 | `name` | Kurzname (Inhaber: kurz, z. B. „Fangbuch“, die Kategorie steht davor) |
 | `ampel` | `gruen` läuft nach Plan · `gelb` wartet/verzögert · `rot` blockiert · `grau` ruht/nicht begonnen |
 | `fortschritt` | 0–100, grobe Schätzung bis zum `ziel` |
@@ -75,6 +76,17 @@ prio: 1|2|3, status: "offen"|"erledigt", quelle, erstellt}`
    Projekt (`festlegungen`, `meilensteine`, `verlauf`, `niels_muss`) nachziehen – alles in einem `batch`.
 4. „Geht nicht – ich brauche Hilfe“ oder unklare eigene Antwort: Frage mit besserer Anleitung neu stellen (neue id oder `status` offen
    lassen und `anleitung` ergänzen) und eine Zeile FRAGE in `koordination/meldungen/an-steuerung.md`.
+
+## Projekt „steuerung“
+`projekte/steuerung` (bereich_id `steuerung`, erscheint nicht im Baum) ist der Plan der Projektsteuerung selbst: „Was wird von Ihnen
+verlangt“ und Zeitleiste stehen oben auf der Startseite. Fragen der Steuerung: `fragen/steuerung-<kurzname>`, `projekt: "steuerung"`.
+Pflegt die Steuerung.
+
+## Konto 2 (kann die Datenablage nicht lesen)
+Konto-2-Chats schreiben Stand und FRAGE-Zeilen (mit Antwortvorschlägen und Empfehlung) in `koordination/meldungen/an-steuerung.md`
+und halten `Apps/<Name>/UEBERGABE.md` aktuell. Der Chat „0 Projektsteuerung › Projektseiten“ (Konto 1) überträgt sie auf die Seite
+(`zustaendig: "Konto 2"`) und schreibt Antworten des Inhabers wörtlich nach `docs/abstimmung/an-zweiten-zugang.md` zurück.
+Die Steuerung stößt ihn dafür bei jeder Runde mit einer Nachricht an („Meldungen übertragen“).
 
 ## Wer pflegt was
 | Projekt (id) | Chat |
