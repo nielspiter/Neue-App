@@ -1,0 +1,671 @@
+{
+ "bildschirme": [
+  {
+   "nr": 1,
+   "titel": "Pult (Startseite)",
+   "varianten": [
+    {
+     "v": 1,
+     "name": "So macht es der Marktführer (Simply Piano): Kurs-Karte mit Lernpfad",
+     "text": "Oben Profil-Kreis, Umschalter „Kurse | Lieder“ und Serien-Flamme, darunter eine große bunte runde Kurs-Karte mit Fortschrittsbalken, ein Lernpfad aus runden Knoten mit Sternen und unten ein Pillen-Knopf „Weiter“; kein Metronom, kein Stimmgerät, keine eigenen Noten.",
+     "marke": "marktfuehrer",
+     "abstand": {
+      "sichtbar_anders": [],
+      "aufbau_anders": []
+     }
+    },
+    {
+     "v": 2,
+     "name": "Pult-Kante mit Takt-Streifen und Tempo-Leiter",
+     "text": "Das Stück auf dem Pult steht wie ein gestochener Notentitel oben, darunter der Takt-Streifen (sauber/wackelig/offen auf fünf Notenlinien), der Satz „Takte 9–16 noch wackelig – heute bei 76“, die Tempo-Leiter 60→120 und Metronom/Stimmgerät mit einem Tipp; statt Kurs-Karte und Sterne arbeitet die Seite mit dem eigenen Notenblatt.",
+     "marke": "empfehlung",
+     "abstand": {
+      "sichtbar_anders": [
+       "Farbwelt",
+       "Schrift",
+       "Formen",
+       "Symbole",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "c Diagrammart",
+       "d Lage/Form Hauptknöpfe",
+       "e Gruppierung/Menge",
+       "f Bildschirm-Aufteilung"
+      ]
+     }
+    },
+    {
+     "v": 3,
+     "name": "Werkzeug-Schiene und Tagesplan",
+     "text": "Links eine feste Schiene mit Metronom, Stimmgerät und Aufnahme, rechts das Datum groß und die drei Stücke des Tages als Notensysteme mit eigenem Takt-Streifen; der Tag statt eines Kurses ist die Ordnung.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Formen",
+       "Symbole",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "c Diagrammart",
+       "f Bildschirm-Aufteilung"
+      ]
+     }
+    },
+    {
+     "v": 4,
+     "name": "Tempo-Leiter als Bühne",
+     "text": "Die heutige Zahl 76 riesig, darunter die hohe Tempo-Leiter als Hauptelement und der Takt-Streifen klein; drei Knöpfe Takt/Stimmen/Los in einer Reihe, schwebende Menüleiste.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Formen",
+       "Symbole",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "c Diagrammart",
+       "d Lage/Form Hauptknöpfe"
+      ]
+     }
+    },
+    {
+     "v": 5,
+     "name": "Probenzettel mit Countdown",
+     "text": "Countdown bis zum Vorspiel mit Fermate als Kopf, danach eine Tabelle aller Stücke mit Takt-Streifen und Tempo „76/120“; Werkzeuge als zwei Knöpfe oben rechts.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Symbole",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "e Gruppierung/Menge"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "nr": 2,
+   "titel": "Notenblatt-Auswertung",
+   "varianten": [
+    {
+     "v": 1,
+     "name": "So macht es der Marktführer (Simply Piano): Lied-Seite mit Cover und Lektionen",
+     "text": "Große runde Cover-Kachel, Titel und Komponist, Schwierigkeits-Etiketten, darunter vier fest vorgegebene Lektionen (rechte Hand, linke Hand …) mit leeren Sternen und ein Pillen-Knopf „Start“; Inhalte kommen aus der Bibliothek, nicht vom eigenen Blatt.",
+     "marke": "marktfuehrer",
+     "abstand": {
+      "sichtbar_anders": [],
+      "aufbau_anders": []
+     }
+    },
+    {
+     "v": 2,
+     "name": "Gestochener Titelkopf mit Sicherheits-Hinweisen",
+     "text": "Die erkannten Angaben stehen wie auf dem Notenblatt (Tempo links, Komponist rechts, Titel mittig), darunter Tonart/Takt/Takte mit „prüfen“, die schweren Stellen mit Taktnummern und der Vorschlag als Takt-Streifen; Knöpfe „Ändern“ und „Übeplan übernehmen“ nebeneinander.",
+     "marke": "empfehlung",
+     "abstand": {
+      "sichtbar_anders": [
+       "Farbwelt",
+       "Schrift",
+       "Formen",
+       "Symbole",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "c Diagrammart",
+       "d Lage/Form Hauptknöpfe",
+       "e Gruppierung/Menge"
+      ]
+     }
+    },
+    {
+     "v": 3,
+     "name": "Datentabelle mit Sicherheits-Balken",
+     "text": "Jede erkannte Angabe als Tabellenzeile mit Balken, wie sicher sie ist (Takte unsicher, andere Farbe), danach die fünf Abschnitte mit der schweren Stelle je Abschnitt.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Formen",
+       "Symbole",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "c Diagrammart",
+       "e Gruppierung/Menge"
+      ]
+     }
+    },
+    {
+     "v": 4,
+     "name": "Notenblatt-Abbild mit Klammern",
+     "text": "Oben das fotografierte Blatt mit eingezeichneten Abschnitt-Klammern (gestrichelt = schwere Stelle), unten ein Blatt mit Titel, Angaben als Kästchen und Knopf.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Formen",
+       "Symbole",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "c Diagrammart",
+       "f Bildschirm-Aufteilung"
+      ]
+     }
+    },
+    {
+     "v": 5,
+     "name": "Frage für Frage bestätigen",
+     "text": "Nur die unsichere Angabe wird groß gefragt („Wie viele Takte hat der Satz?“) mit Antwortvorschlägen, bereits sichere Angaben stehen abgehakt darunter.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Formen",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "e Gruppierung/Menge"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "nr": 3,
+   "titel": "Üben",
+   "varianten": [
+    {
+     "v": 1,
+     "name": "So macht es der Marktführer (Simply Piano): Laufende Noten über der Klaviatur",
+     "text": "Oben Schließen, Fortschrittsbalken und Stern, in der Mitte laufende Noten mit Spiel-Linie und „Spiele E“, unten eine Klaviatur mit markierter Taste; die App hört zu, ein Metronom oder Tempo-Leiter gibt es nicht.",
+     "marke": "marktfuehrer",
+     "abstand": {
+      "sichtbar_anders": [],
+      "aufbau_anders": []
+     }
+    },
+    {
+     "v": 2,
+     "name": "Pendel, große Zahl und Daumen-Knöpfe",
+     "text": "Ein gezeichnetes Pendel-Metronom neben der Zahl 76, vier Schlag-Kästchen, Durchgangs-Zähler, Tempo-Leiter mit Regel „sauber → 80“, Takt-Streifen „wo du bist“ und unten zwei große Knöpfe „nochmal“ und „sauber“ im Daumenbereich.",
+     "marke": "empfehlung",
+     "abstand": {
+      "sichtbar_anders": [
+       "Farbwelt",
+       "Schrift",
+       "Formen",
+       "Symbole",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "c Diagrammart",
+       "d Lage/Form Hauptknöpfe",
+       "e Gruppierung/Menge",
+       "f Bildschirm-Aufteilung"
+      ]
+     }
+    },
+    {
+     "v": 3,
+     "name": "Schlag-Raster mit senkrechter Leiter",
+     "text": "Vier große Schlag-Felder als Hauptelement, rechts die Tempo-Leiter senkrecht von 60 nach 120, Feinknöpfe −4/+4 und zwei breite Knöpfe übereinander.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Formen",
+       "Symbole",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "c Diagrammart",
+       "d Lage/Form Hauptknöpfe"
+      ]
+     }
+    },
+    {
+     "v": 4,
+     "name": "Zwei Tippflächen",
+     "text": "Der ganze Bildschirm ist Knopf: oben „nochmal“, unten groß „sauber“, dazwischen ein Band mit Tempo und −/+; blind bedienbar, während die Hände am Instrument sind.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Farbwelt",
+       "Formen",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "d Lage/Form Hauptknöpfe",
+       "f Bildschirm-Aufteilung"
+      ]
+     }
+    },
+    {
+     "v": 5,
+     "name": "Notenausschnitt und Tempo-Lineal",
+     "text": "Ein Ausschnitt aus dem eigenen Foto mit Abspiel-Marke, das Tempo als Lineal mit Zeiger, Werkzeugreihe und eine Liste der heutigen Durchgänge.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Symbole",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "c Diagrammart",
+       "e Gruppierung/Menge",
+       "d Lage/Form Hauptknöpfe"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "nr": 4,
+   "titel": "Menüleiste (Seite „Stücke“)",
+   "varianten": [
+    {
+     "v": 1,
+     "name": "So macht es der Marktführer (Simply Piano): Lieder-Tab mit bunten Kacheln",
+     "text": "Oben der Umschalter „Kurse | Lieder“, Suchfeld und Kategorien (Klassik, Pop …), darunter ein Zweier-Raster bunter runder Kacheln mit Stufen-Punkten; kein Foto-Knopf, Profil und Menü oben in den Ecken.",
+     "marke": "marktfuehrer",
+     "abstand": {
+      "sichtbar_anders": [],
+      "aufbau_anders": []
+     }
+    },
+    {
+     "v": 2,
+     "name": "Liste mit Takt-Streifen, Foto als Block",
+     "text": "Jedes Stück als Zeile mit eigenem Takt-Streifen und Tempo „76/120“, Filter nach Instrument; die Leiste unten mit fünf Punkten, Foto in der Mitte als erhöhter Akzent-Block, aktiver Punkt mit Strich oben.",
+     "marke": "empfehlung",
+     "abstand": {
+      "sichtbar_anders": [
+       "Farbwelt",
+       "Schrift",
+       "Formen",
+       "Symbole",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "c Diagrammart",
+       "d Lage/Form Hauptknöpfe",
+       "e Gruppierung/Menge",
+       "f Bildschirm-Aufteilung"
+      ]
+     }
+    },
+    {
+     "v": 3,
+     "name": "Nach Ensemble gruppierte Tabelle",
+     "text": "Stücke nach Klavier, Chor, Blockflöte, Blaskapelle gruppiert mit Spalten „sauber“ und „Tempo“; Leiste nur mit Wörtern, Foto als breiter Knopf.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Formen",
+       "Symbole",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "b Anordnung",
+       "e Gruppierung/Menge",
+       "d Lage/Form Hauptknöpfe"
+      ]
+     }
+    },
+    {
+     "v": 4,
+     "name": "Notenmappe mit Registern",
+     "text": "Stücke als gestapelte Register einer Notenmappe, das oberste aufgeklappt mit Takt-Streifen und „Weiter üben“; schwebende dunkle Leiste.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Formen",
+       "Symbole",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "d Lage/Form Hauptknöpfe"
+      ]
+     }
+    },
+    {
+     "v": 5,
+     "name": "Regal mit Buchrücken",
+     "text": "Stücke als Buchrücken im Regal, Höhe nach Länge, das ausgewählte unten im Detail; Foto als umrandeter Knopf in der Leiste.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Formen",
+       "Symbole",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "f Bildschirm-Aufteilung"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "nr": 5,
+   "titel": "Tagebuch",
+   "varianten": [
+    {
+     "v": 1,
+     "name": "So macht es der Marktführer (Simply Piano): Fortschritt mit Serie und Sternen",
+     "text": "Simply Piano hat kein Tagebuch: gezeigt wird die Fortschritts-Seite mit Wochenreihe runder Häkchen, zwei Zahlen-Kacheln (Minuten, Sterne) und zuletzt gespielten Lektionen mit Sternen; keine Tempi, keine Lehrer-Notiz.",
+     "marke": "marktfuehrer",
+     "abstand": {
+      "sichtbar_anders": [],
+      "aufbau_anders": []
+     }
+    },
+    {
+     "v": 2,
+     "name": "Kladde mit Datums-Spalte und Lehrer-Notiz",
+     "text": "Jede Übe-Einheit mit großem Datum links, Minuten und Tempo-Sprung „72 → 76“, Aufnahme zum Anhören und Lehrer-Notiz als Randbemerkung; Knopf „Eintragen“ rechts unten.",
+     "marke": "empfehlung",
+     "abstand": {
+      "sichtbar_anders": [
+       "Farbwelt",
+       "Schrift",
+       "Formen",
+       "Symbole",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "c Diagrammart",
+       "d Lage/Form Hauptknöpfe",
+       "e Gruppierung/Menge"
+      ]
+     }
+    },
+    {
+     "v": 3,
+     "name": "Wochen-Säulen auf Notenlinien",
+     "text": "Minuten je Tag als Säulen auf fünf Linien mit Ziel-Linie, darunter eine kompakte Liste mit Tempo in einer Spalte.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Formen",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "c Diagrammart",
+       "e Gruppierung/Menge"
+      ]
+     }
+    },
+    {
+     "v": 4,
+     "name": "Tempo-Kurve eines Abschnitts",
+     "text": "Wie Takte 9–16 von 60 auf 76 gestiegen sind, als Kurve mit Ziel-Linie, darunter die Einheiten und die Notiz aus der Stunde.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Symbole",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "c Diagrammart",
+       "f Bildschirm-Aufteilung"
+      ]
+     }
+    },
+    {
+     "v": 5,
+     "name": "Unterricht als Kapitel",
+     "text": "Die Unterrichtsstunden gliedern das Tagebuch: Hausaufgaben mit Häkchen im dunklen Block, Übe-Einheiten dazwischen an einer Linie, nächste Stunde oben.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Formen",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "e Gruppierung/Menge"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "nr": 6,
+   "titel": "Fortschritt bis zum Auftritt",
+   "varianten": [
+    {
+     "v": 1,
+     "name": "So macht es der Marktführer (Simply Piano): Stufen-Fortschritt mit Abzeichen",
+     "text": "Bunte Stufen-Karte „35 % geschafft“ mit Balken, Kurs-Karten mit Prozentbalken und runde Abzeichen; Ziel ist die nächste Stufe, nicht ein Auftritt.",
+     "marke": "marktfuehrer",
+     "abstand": {
+      "sichtbar_anders": [],
+      "aufbau_anders": []
+     }
+    },
+    {
+     "v": 2,
+     "name": "Fahrplan bis zum Vorspiel",
+     "text": "„Noch 5 Tage bis zum Vorspiel“, Stand als Takt-Streifen, dann jeder Tag als Zeile mit Abschnitt und Ziel-Tempo, am Ende der Auftritt mit Fermate und Doppelstrich.",
+     "marke": "empfehlung",
+     "abstand": {
+      "sichtbar_anders": [
+       "Farbwelt",
+       "Schrift",
+       "Formen",
+       "Symbole",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "c Diagrammart",
+       "e Gruppierung/Menge",
+       "f Bildschirm-Aufteilung"
+      ]
+     }
+    },
+    {
+     "v": 3,
+     "name": "Wochen-Matrix Abschnitte × Tage",
+     "text": "Ein Raster: Zeilen sind Abschnitte, Spalten die Tage, voll = sauber, schraffiert = geübt; drei Kennzahlen darunter.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Formen",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "c Diagrammart",
+       "e Gruppierung/Menge"
+      ]
+     }
+    },
+    {
+     "v": 4,
+     "name": "Eine Tempo-Leiter je Abschnitt",
+     "text": "Fünf gestapelte Mini-Leitern zeigen, wo jeder Abschnitt steht, darunter eine ehrliche Einschätzung bis zum Termin.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Symbole",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "c Diagrammart",
+       "b Anordnung"
+      ]
+     }
+    },
+    {
+     "v": 5,
+     "name": "Countdown und Checkliste",
+     "text": "Riesige 5 für die verbleibenden Tage, darunter eine Vorspiel-Checkliste (auch Notenkopie, Wendestelle) und der Takt-Streifen.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Formen",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "e Gruppierung/Menge",
+       "f Bildschirm-Aufteilung"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "nr": 7,
+   "titel": "Profil",
+   "varianten": [
+    {
+     "v": 1,
+     "name": "So macht es der Marktführer (Simply Piano): Avatar und Menü-Liste",
+     "text": "Runder Avatar mit Namen, Premium-Zeile als bunte Pille und eine Liste mit Pfeilen (Konto, Einstellungen, Familien-Abo, Abmelden); Konto-Pflicht, Instrument nicht sichtbar.",
+     "marke": "marktfuehrer",
+     "abstand": {
+      "sichtbar_anders": [],
+      "aufbau_anders": []
+     }
+    },
+    {
+     "v": 2,
+     "name": "Große Werte und ehrliche Plus-Box",
+     "text": "Instrument, Stimmton, Erinnerung und Sprache als große Werte mit „ändern“, eine umrandete Plus-Box mit Preis, Probezeit und was frei bleibt, darunter der Datenschutz-Satz in Klartext; kein Konto.",
+     "marke": "empfehlung",
+     "abstand": {
+      "sichtbar_anders": [
+       "Farbwelt",
+       "Schrift",
+       "Formen",
+       "Symbole",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "d Lage/Form Hauptknöpfe",
+       "e Gruppierung/Menge"
+      ]
+     }
+    },
+    {
+     "v": 3,
+     "name": "Einstellungs-Tabelle",
+     "text": "Drei Rubriken (Üben, Erinnerung, App) als Tabellen mit Werten in Mono-Schrift, inklusive Tempo-Schritt und Starttempo.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Formen",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "e Gruppierung/Menge",
+       "b Anordnung",
+       "a Hauptelement"
+      ]
+     }
+    },
+    {
+     "v": 4,
+     "name": "Instrument zuerst",
+     "text": "„Was spielst du?“ als große Auswahl mit Stimmung (in B, in C, Bassschlüssel), der Rest als vier kleine Felder und Preis-Zeile.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Startanordnung",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "a Hauptelement",
+       "b Anordnung",
+       "e Gruppierung/Menge"
+      ]
+     }
+    },
+    {
+     "v": 5,
+     "name": "Zwei Spalten mit Rubrik-Strichen",
+     "text": "Beschriftung links, Wert groß rechts, Rubriken durch Doppelstriche getrennt, Probezeit-Knopf direkt beim Preis.",
+     "marke": "",
+     "abstand": {
+      "sichtbar_anders": [
+       "Schrift",
+       "Formen",
+       "Wortwahl"
+      ],
+      "aufbau_anders": [
+       "b Anordnung",
+       "f Bildschirm-Aufteilung",
+       "d Lage/Form Hauptknöpfe"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

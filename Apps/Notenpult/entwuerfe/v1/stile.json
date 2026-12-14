@@ -1,0 +1,112 @@
+[
+  {
+    "name": "Stichplatte",
+    "inspiration": "Gestochene Notenausgaben (Henle, Bärenreiter): reines Papierweiß, Notenlinien, Taktstriche, Titel in klassischer Didone",
+    "text": "Passt, weil die App mit dem Notenblatt arbeitet, das auf dem Pult liegt: Linien, Taktstriche und Schlussstrich werden selbst zum Raster der Oberfläche. Vom Notenstich übernommen sind Bodoni-Titel und strenge Schwarz-Weiß-Ordnung; eigen sind der kräftige Zinnober-Akzent für ‚heute dran‘ und die eckigen, flachen Flächen ohne Schatten.",
+    "form": "Eckig (Radius 0), Linien statt Kästen, dicke Pult-Kante unter dem Kopf, Schlussstrich als Abschluss, Schraffur für ‚wackelig‘",
+    "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..900&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap\" rel=\"stylesheet\">",
+    "vars": {
+      "--bg": "#FFFFFF",
+      "--fg": "#141414",
+      "--mute": "#595959",
+      "--ac": "#D9381E",
+      "--ac2": "#1F3D8C",
+      "--card": "#F3F3F1",
+      "--line": "#BDBDBD",
+      "--radius": "0px",
+      "--font": "'Hanken Grotesk', sans-serif",
+      "--font-head": "'Bodoni Moda', serif",
+      "--onac": "#FFFFFF",
+      "--lw": "1.5px"
+    },
+    "marke": "empfehlung"
+  },
+  {
+    "name": "Messingpendel",
+    "inspiration": "Mechanisches Metronom aus Nussbaum mit Messingpendel, Werkstatt-Gravur",
+    "text": "Das Metronom ist das Werkzeug, das jeder Übende kennt: dunkles Holz und Messing machen das Üben am Abend augenschonend und wertig. Übernommen sind die Gravur-Anmutung und die hohen, schmalen Ziffern der Tempo-Skala; eigen ist die strenge Treppen-Ordnung der Tempo-Leiter in Messing.",
+    "form": "Fast eckig (Radius 4 px), schmale hohe Ziffern, feine Gravurlinien, Skalen und Teilstriche statt Flächen",
+    "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Karla:wght@400;500;600;700;800&display=swap\" rel=\"stylesheet\">",
+    "vars": {
+      "--bg": "#17120E",
+      "--fg": "#F2E8D8",
+      "--mute": "#B3A48E",
+      "--ac": "#D2A84E",
+      "--ac2": "#8A6A34",
+      "--card": "#231C16",
+      "--line": "#4D4135",
+      "--radius": "4px",
+      "--font": "'Karla', sans-serif",
+      "--font-head": "'Big Shoulders Display', sans-serif",
+      "--onac": "#17120E",
+      "--lw": "1px"
+    },
+    "marke": ""
+  },
+  {
+    "name": "Probenplan",
+    "inspiration": "Aushang im Probenraum der Blaskapelle: Plakatschrift, Tabellen, Stundenplan mit Kobalt-Stempel",
+    "text": "Für Chor, Blaskapelle und Musikschule ist der Probenplan vertraut: klare Tabellen, Termine, wer wann was übt. Übernommen sind Tabellen-Raster und Mono-Ziffern für Takte und Tempi; eigen ist das kühle Grau mit einem einzigen Kobalt-Akzent und gelber Markierung für ‚Auftritt‘.",
+    "form": "Nahezu eckig (Radius 2 px), Tabellenzeilen, Spaltenköpfe in Versalien, Stempel-Kästen",
+    "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700;800&display=swap\" rel=\"stylesheet\">",
+    "vars": {
+      "--bg": "#E7EAEE",
+      "--fg": "#10161F",
+      "--mute": "#46505E",
+      "--ac": "#1D4ED8",
+      "--ac2": "#F2C230",
+      "--card": "#F7F8FA",
+      "--line": "#A3ABB6",
+      "--radius": "2px",
+      "--font": "'Familjen Grotesk', sans-serif",
+      "--font-head": "'JetBrains Mono', monospace",
+      "--onac": "#FFFFFF",
+      "--lw": "1.5px"
+    },
+    "marke": ""
+  },
+  {
+    "name": "Konzertsaal",
+    "inspiration": "Samtvorhang, Goldrahmen und Programmheft eines Konzertsaals am Abend des Vorspiels",
+    "text": "Das Ziel jedes Übens ist der Auftritt; diese Welt macht das Vorspiel spürbar und motiviert Wiedereinsteiger und Chorsänger. Übernommen sind Programmheft-Typografie (Cormorant) und Goldlinien; eigen sind die runden Bühnen-Kanten und die nüchterne Jost für alle Zahlen.",
+    "form": "Weich gerundet (Radius 14 px), Goldlinien als Rahmen, große kursive Titel, Bühnenbogen-Formen",
+    "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600;700&display=swap\" rel=\"stylesheet\">",
+    "vars": {
+      "--bg": "#3A0E17",
+      "--fg": "#F7ECDD",
+      "--mute": "#D2BCAA",
+      "--ac": "#D9B35E",
+      "--ac2": "#9A3040",
+      "--card": "#4A1520",
+      "--line": "#73404B",
+      "--radius": "14px",
+      "--font": "'Jost', sans-serif",
+      "--font-head": "'Cormorant Garamond', serif",
+      "--onac": "#2A0A10",
+      "--lw": "1px"
+    },
+    "marke": ""
+  },
+  {
+    "name": "Stimmgabel",
+    "inspiration": "Messgeräte und Stimmgeräte: Skalen, Hertz-Angaben, flache Signalfarbe",
+    "text": "Hell und technisch wie ein gutes Stimmgerät: präzise, sachlich, für Jugendliche und Technik-Fans. Übernommen sind Skalen, Messwerte in Mono und ein flaches Violett als Signal; eigen ist der orange Zweitakzent für ‚jetzt‘ und die leicht gerundeten Messfelder.",
+    "form": "Leicht gerundet (Radius 8 px), Skalen mit Teilstrichen, Messwert-Felder, dünne Linien",
+    "fonts": "<link href=\"https://fonts.googleapis.com/css2?family=Chivo:wght@400;500;700;800;900&family=Chivo+Mono:wght@400;500;700&display=swap\" rel=\"stylesheet\">",
+    "vars": {
+      "--bg": "#F3F4F7",
+      "--fg": "#16161D",
+      "--mute": "#565868",
+      "--ac": "#5B3FD9",
+      "--ac2": "#F26B2E",
+      "--card": "#FFFFFF",
+      "--line": "#C6C8D1",
+      "--radius": "8px",
+      "--font": "'Chivo', sans-serif",
+      "--font-head": "'Chivo Mono', monospace",
+      "--onac": "#FFFFFF",
+      "--lw": "1px"
+    },
+    "marke": ""
+  }
+]
