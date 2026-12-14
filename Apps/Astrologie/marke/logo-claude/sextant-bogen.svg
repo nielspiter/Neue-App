@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><!-- Sextant: Gradbogen (60°-Sektor) mit Teilstrichen, Visierlinie zu einem Planetenpunkt -->
+<rect width="1024" height="1024" fill="#101622"/>
+<path d="M512 250 L250 704 A524 524 0 0 0 774 704 Z" fill="none" stroke="#C9A24A" stroke-width="34" stroke-linejoin="round"/>
+<g stroke="#C9A24A" stroke-width="16" stroke-linecap="round">
+<line x1="318" y1="742" x2="306" y2="782"/><line x1="392" y1="766" x2="386" y2="806"/><line x1="470" y1="778" x2="468" y2="818"/>
+<line x1="554" y1="778" x2="556" y2="818"/><line x1="632" y1="766" x2="638" y2="806"/><line x1="706" y1="742" x2="718" y2="782"/></g>
+<line x1="512" y1="250" x2="600" y2="760" stroke="#EDE6D6" stroke-width="22" stroke-linecap="round"/>
+<circle cx="512" cy="250" r="40" fill="#EDE6D6"/><circle cx="770" cy="210" r="58" fill="#E4572E"/>
+</svg>
