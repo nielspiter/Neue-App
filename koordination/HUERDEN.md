@@ -60,4 +60,3 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | speicher | Irreführende Aussagen verboten (Apple 2.3.1: kein „Virus“, „Beschleunigen“, falsche „Speicher voll“-Warnungen) | Apple | Texte und Bezahlseite gegen 2.3.1 prüfen | Chat | offen |
 | speicher | Name „Lichtung“ (Markenrecht DE/EU/US) | Recht | Markenregister prüfen lassen | Inhaber | offen |
 | flugtracker | Flugdaten-Schnittstelle | Geld/Vertrag | Anbieter auswählen | Inhaber | offen |
-| flugtracker | Flugdaten-Anbieter (Lizenz, laufende Kosten, AGB zur Anzeige) | Geld/Vertrag | Anbieter wählen (z. B. AeroDataBox, FlightAware AeroAPI), bis dahin Beispieldaten | Inhaber | offen |
