@@ -53,3 +53,9 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | kichat | Apple 4.3 (volle Kategorie KI-Chat) | Apple | eigene Nische Ältere + Betrugs-Check im Prüfhinweis belegen | Chat | offen (vor Veröffentlichung) |
 | preisalarme | AGB der Shops zum automatischen Preisabruf (z. B. Amazon) | Recht | AGB prüfen, ggf. Shops ausnehmen oder nur Abruf beim Öffnen | Inhaber/Chat | offen (vor Veröffentlichung) |
 | preisalarme | Preisangaben ohne Gewähr, Shop-Namen nur als Text, keine Logos | Recht/Marken | Hinweis in App und Store-Text | Chat | offen (vor Veröffentlichung) |
+| sprachen | Markenname „Wortfang“ | Recht | DPMA/EUIPO/App Store prüfen | Chat, dann Inhaber | offen |
+| sprachen | Fotos an KI-Anbieter | Daten verlassen das Handy | Datenblatt + Zustimmung vor erstem Foto (Kernfunktion, erlaubt 19:00) | Chat | offen |
+| sprachen | Qualität KI-Wörter/Artikel | Qualität/Apple | Prüfliste 200 Wörter je Lernsprache | Chat | offen |
+| speicher | Apple 4.3 „Kategorie voll“ (Speicher-Reiniger) | Apple | eigene Nische (abgelaufene Screenshots, Begründung je Vorschlag, ehrliche MB) im Soll belegen, Prüfnotiz für Apple | Chat | offen |
+| speicher | Irreführende Aussagen verboten (Apple 2.3.1: kein „Virus“, „Beschleunigen“, falsche „Speicher voll“-Warnungen) | Apple | Texte und Bezahlseite gegen 2.3.1 prüfen | Chat | offen |
+| speicher | Name „Lichtung“ (Markenrecht DE/EU/US) | Recht | Markenregister prüfen lassen | Inhaber | offen |
