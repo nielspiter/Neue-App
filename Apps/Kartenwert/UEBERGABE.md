@@ -6,6 +6,7 @@ eigener Grundstil (eigenes Schriftpaar, Formensprache, kein KI-Look), Mindestabs
 in `SOLL.md`/`entwuerfe/abstimmung.md` prüfen und belegen, Design-Abstimmung mit Astra (Ergebnis Platz 1 gilt als freigegeben, Vorab-Zusage
 18:15), Kostenrahmen 40 $ gesamt; Stil-Werte zentral in `Recipe.swift` (`theme`). (b) Mit dem abgestimmten Platz 1 fertig bauen. (c) Übrige
 Aufgaben bis zur Testversion (TestFlight-Lauf 49312954999 prüfen). Bau/Test über GitHub Actions erlaubt (Nachtrag 18:25), nie vom Mac abhängig.
+Chat: **„1 App-Programmierung › Kartenwert (Teil 3)“** (session_017o49zACc5dG9ggESQmvfRD), Wecker `trig_011TmxVkQPgfie8rA9p8YTSR` (stündlich :35). Der alte Wecker `trig_01BJPrBzrz2C5kcgP9B5rSoS` auf Teil 2 ließ sich nicht löschen (Freigabe nötig); weckt er Teil 2, macht Teil 2 nichts.
 Jede Runde: `koordination/auftraege.md`, dann UEBERGABE.md, VERLAUF.md, `koordination/projektseite/projekte/kartenwert.json` (cznay1) nachziehen.
 
 
