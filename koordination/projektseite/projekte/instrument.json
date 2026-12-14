@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Simply Piano (Simply Ltd.)",
  "kurz": "Notenpult: Übe-Begleiter für die eigenen Noten – Notenblatt fotografieren, Übeplan, Metronom mit Tempo-Leiter, Stimmgerät, Tagebuch.",
- "aktualisiert": "2026-12-14 20:00 Wien",
+ "aktualisiert": "2026-12-14 20:45 Wien",
  "von": "1 App-Programmierung › Instrument lernen (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 18,
- "stand": "Leitbild + Soll fertig; KI-Rezept für Notenblatt-Fotos fertig; Entwürfe und App-Gerüst in Arbeit.",
+ "fortschritt": 30,
+ "stand": "Entwürfe fertig, Platz 1 (Claude-Seite) gewählt: Stil Stichplatte; Astra entwirft mit; App-Gerüst im Bau.",
  "stand_datum": "2026-12-14",
- "naechstes": "Entwürfe: 5 Grundstile, je Bildschirm 5 Varianten, Astra entwirft mit (bis 16.12.).",
+ "naechstes": "Astra-Entwürfe einarbeiten, gemeinsame Wahl, Platz 1 in die App bauen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -117,36 +117,37 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": ""
+   "ergebnis": "5 Grundstile, 7 Bildschirme × 5 Varianten (V1 = Simply Piano zum Vergleich)",
+   "link": "Apps/Notenpult/entwuerfe/v1",
+   "stunden_ist": 1.5
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Blinder Zweitprüfer fertig; Astra entwirft (angefragt)",
    "link": ""
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1 Claude-Seite: Stichplatte; 1 V2, 2 V4, 3 V5, 4–7 V2; KI-Look-Prüfung: Agentur; Gegenprobe: klar andere App",
+   "link": "Apps/Notenpult/entwuerfe/bewertung.md"
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Vorab freigegeben (SOLL 18:15 A); Astra-Abstimmung läuft",
    "link": ""
   },
   {
@@ -366,6 +367,13 @@
    "fassung": "1",
    "datum": "2026-12-14",
    "repo_pfad": "Apps/Notenpult/SOLL.md",
+   "zweig": "claude/instrument-leitbild"
+  },
+  {
+   "titel": "Entwürfe v1 (Bilder, HTML, Bewertung)",
+   "fassung": "1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Notenpult/entwuerfe/v1/bilder",
    "zweig": "claude/instrument-leitbild"
   }
  ],
