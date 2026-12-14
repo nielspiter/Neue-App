@@ -3,6 +3,7 @@
 ## Stand 14.12.2026 ca. 16:20 Wien (Konto 2 übernimmt, Startauftrag koordination/start-konto2/training.md)
 - Konto 2 übernimmt das Trainings-Tagebuch bis Mi 16.12. 9:00 Wien (Konto-1-Chat darf still enden). Stündlicher Wecker „Wecker › Trainings-Tagebuch (stündlich)“.
 - Teil 2 (session_017o49zBpwuTe2Ru4Rvs7JdW) hat nur übernommen und übergibt wegen Verlaufslänge an Teil 3.
+- Teil 3: session_017o49zAPVS2R1mBgfQNNWv4. Neuer Wecker trig_01Uh5tTcQAnbCeLaJgtk7QCf (:46, weckt Teil 3). Der alte Wecker trig_01J8UwJofN81A77nhbrNbeNH (weckt Teil 2) konnte nicht gelöscht werden (Sicherheitsprüfung abgelehnt) – bitte von der Steuerung löschen; Teil 2 tut bei Weckrufen nichts mehr.
 - Nächste Arbeit (Vorrang laut Startauftrag Nr. 3 und auftraege.md 16:30–18:25): Nachträge SOLL.md 16:30–18:15 umsetzen
   (eigene Grundstile/Stilregister, Mindestabstand ≥4/6 und Aufbau-Abstand ≥3/6 zu Hevy, feste Bewertung A–F in `entwuerfe/bewertung.md`,
   Astra-Abstimmung in `entwuerfe/abstimmung.md`, KEIN KI-Look als Punkt in SOLL.md), Platz 1 fertig bauen, dann „Nächste Schritte“ unten.
