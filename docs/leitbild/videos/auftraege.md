@@ -3,6 +3,24 @@
 Je Chat ein Block: Links nur aus echten Suchergebnissen. Der Chat „2 Apps · Videos · Gemini“ wertet aus;
 Ergebnisse landen in `docs/leitbild/videos/<App>/`.
 
+## 2026-12-14 | Paket-Verfolgung (Ordner Paketlotse) | Leitbild pkge, Abgleich Parcel
+
+Chat „1 App-Programmierung › Paket-Verfolgung“ (Konto 1, Zweig `claude/paket-leitbild`). Links aus der echten Websuche
+(14.12.2026 ~01:30 UTC, Domäne youtube.com). Bitte je Video beschreiben: Menüleiste (Zahl, Namen und Reihenfolge der Reiter),
+Startseite/Sendungsliste (was je Zeile steht, Sortierung, Filter, Werbung), Ablauf „Plus → Nummer eingeben/einfügen/scannen →
+Paketdienst erkannt/auswählen → Name → Speichern“ mit Zahl der Tipps, Sendungs-Detail (Zeitleiste, Karte, Teilen, Löschen,
+Archivieren), Mitteilungen (wann, gratis oder Premium), Archiv, Einstellungen/Profil/Konto, Bezahlseite (wann sie erscheint,
+Stufen, Preise, Obergrenzen, Testzeit), Einstieg/Fragebogen. Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Paketlotse/`.
+
+| Nr. | Titel | Link | Wozu |
+|---|---|---|---|
+| 1 | ✅ Package Tracker - pkge mobile app (Full Guide) | https://www.youtube.com/watch?v=c-4KorPLmGg | Rundgang, Kernablauf mit Tipps |
+| 2 | Package Tracker - pkge Mobile App: MY FULL & HONEST REVIEW (Breakdown, Pros & Cons) | https://www.youtube.com/watch?v=3-X5SSR0O50 | Stärken/Schwächen, Bezahlseite |
+| 3 | Package Tracker - pkge Mobile App: MY FULL & HONEST REVIEW (zweite Fassung) | https://www.youtube.com/watch?v=k0vnZwTXv80 | Abgleich |
+| 4 | Pkge.net - tracking parcels and postal items | https://www.youtube.com/watch?v=9zGXNbEkT9U | Darstellung des Anbieters, Web + App |
+| 5 | Parcel for iOS, Know Where Your Deliveries Are and When They Will Arrive | https://www.youtube.com/watch?v=bPQtJnv3GJ8 | Abgleich iPhone-App Parcel |
+| 6 | Sendungsverfolgung auf dem iPhone und Mac mit der Parcel App | https://www.youtube.com/watch?v=wYPf2u97tdQ | Abgleich deutsch, Menüs |
+
 ## 2026-12-14 | Fahrtenbuch (Ordner Wegbuch) | Leitbild Driversnote, Abgleich MileIQ und Vimcar
 
 Chat „1 App-Programmierung › Fahrtenbuch“ (Konto 1, Zweig `claude/fahrtenbuch-leitbild`). Links aus der echten Websuche
