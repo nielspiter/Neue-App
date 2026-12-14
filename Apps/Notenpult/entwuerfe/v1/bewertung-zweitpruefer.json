@@ -1,0 +1,122 @@
+{
+  "pruefer": "Zweitprüfer, blind, ohne Vorwissen (14.12.2026)",
+  "gewichte": {"A": 0.25, "B": 0.20, "C": 0.15, "D": 0.10, "E": 0.20, "F": 0.10},
+  "bildschirme": [
+    {
+      "nr": 1,
+      "punkte": {
+        "2": {"A": 5, "B": 4, "C": 5, "D": 4, "E": 4, "F": 4, "summe": 4.40},
+        "3": {"A": 4, "B": 3, "C": 4, "D": 3, "E": 4, "F": 2, "summe": 3.50},
+        "4": {"A": 4, "B": 5, "C": 4, "D": 3, "E": 4, "F": 4, "summe": 4.10},
+        "5": {"A": 3, "B": 4, "C": 5, "D": 4, "E": 4, "F": 4, "summe": 3.90}
+      },
+      "platz1": "2",
+      "abstand": {
+        "sichtbar_anders": ["Schrift", "Formen", "Symbole", "Startanordnung", "Wortwahl"],
+        "aufbau_anders": ["Hauptelement", "Diagrammart", "Lage/Form Hauptknöpfe", "Gruppierung/Menge", "Bildschirm-Aufteilung"]
+      },
+      "grund": "Takt-Streifen plus Tempo-Leiter und ein klarer Knopf „Takte 9–16 üben“ beantworten sofort, was heute dran ist; V3 ist mit Seitenleiste auf kleinen iPhones zu eng, V5 hat keinen Hauptknopf."
+    },
+    {
+      "nr": 2,
+      "punkte": {
+        "2": {"A": 5, "B": 4, "C": 4, "D": 4, "E": 4, "F": 4, "summe": 4.25},
+        "3": {"A": 4, "B": 4, "C": 5, "D": 4, "E": 3, "F": 4, "summe": 3.95},
+        "4": {"A": 5, "B": 4, "C": 5, "D": 4, "E": 5, "F": 3, "summe": 4.50},
+        "5": {"A": 4, "B": 5, "C": 5, "D": 4, "E": 4, "F": 4, "summe": 4.35}
+      },
+      "platz1": "4",
+      "abstand": {
+        "sichtbar_anders": ["Schrift", "Formen", "Symbole", "Startanordnung", "Wortwahl"],
+        "aufbau_anders": ["Hauptelement", "Anordnung", "Lage/Form Hauptknöpfe", "Gruppierung/Menge", "Bildschirm-Aufteilung"]
+      },
+      "grund": "Die Abschnitte direkt auf dem eigenen Notenfoto zu zeigen ist der ehrlichste und eigenständigste Beweis der Auswertung; Abzug bei F, weil die Lage der Systeme im Foto erkannt werden muss."
+    },
+    {
+      "nr": 3,
+      "punkte": {
+        "2": {"A": 5, "B": 4, "C": 4, "D": 4, "E": 4, "F": 4, "summe": 4.25},
+        "3": {"A": 3, "B": 4, "C": 4, "D": 3, "E": 2, "F": 4, "summe": 3.25},
+        "4": {"A": 5, "B": 5, "C": 3, "D": 3, "E": 4, "F": 5, "summe": 4.30},
+        "5": {"A": 5, "B": 4, "C": 5, "D": 4, "E": 4, "F": 4, "summe": 4.40}
+      },
+      "platz1": "5",
+      "abstand": {
+        "sichtbar_anders": ["Schrift", "Formen", "Symbole", "Startanordnung", "Wortwahl"],
+        "aufbau_anders": ["Hauptelement", "Anordnung", "Diagrammart", "Lage/Form Hauptknöpfe", "Gruppierung/Menge", "Bildschirm-Aufteilung"]
+      },
+      "grund": "Ausschnitt aus dem eigenen Foto, Tempo-Skala, Werkzeuge und Durchgangs-Protokoll mit nochmal/sauber unten – knapp vor V4, dessen Riesenflächen am Pult toll sind, aber den Zusammenhang verlieren; V3 nutzt verbotene 2×2-Kacheln."
+    },
+    {
+      "nr": 4,
+      "punkte": {
+        "2": {"A": 5, "B": 4, "C": 4, "D": 5, "E": 4, "F": 4, "summe": 4.35},
+        "3": {"A": 4, "B": 4, "C": 4, "D": 4, "E": 3, "F": 5, "summe": 3.90},
+        "4": {"A": 4, "B": 4, "C": 4, "D": 3, "E": 4, "F": 3, "summe": 3.80},
+        "5": {"A": 3, "B": 3, "C": 4, "D": 2, "E": 5, "F": 2, "summe": 3.35}
+      },
+      "platz1": "2",
+      "abstand": {
+        "sichtbar_anders": ["Schrift", "Formen", "Symbole", "Startanordnung", "Wortwahl"],
+        "aufbau_anders": ["Hauptelement", "Anordnung", "Diagrammart", "Gruppierung/Menge", "Bildschirm-Aufteilung"]
+      },
+      "grund": "Liste mit Takt-Streifen und Tempo je Stück zeigt Stand aller Stücke auf einen Blick und bleibt bei langen Titeln und 8 Sprachen robust; das Regal (V5) ist originell, aber senkrechte Titel sind schlecht lesbar und schwer übersetzbar."
+    },
+    {
+      "nr": 5,
+      "punkte": {
+        "2": {"A": 5, "B": 4, "C": 5, "D": 5, "E": 4, "F": 4, "summe": 4.50},
+        "3": {"A": 4, "B": 4, "C": 4, "D": 4, "E": 3, "F": 4, "summe": 3.80},
+        "4": {"A": 3, "B": 4, "C": 4, "D": 4, "E": 3, "F": 4, "summe": 3.55},
+        "5": {"A": 4, "B": 4, "C": 4, "D": 3, "E": 5, "F": 4, "summe": 4.10}
+      },
+      "platz1": "2",
+      "abstand": {
+        "sichtbar_anders": ["Schrift", "Formen", "Symbole", "Startanordnung", "Wortwahl"],
+        "aufbau_anders": ["Hauptelement", "Anordnung", "Diagrammart", "Lage/Form Hauptknöpfe", "Gruppierung/Menge", "Bildschirm-Aufteilung"]
+      },
+      "grund": "Echtes Tagebuch mit Datum, Tempo vorher→nachher, Aufnahme und Lehrer-Zitat plus „Eintragen“-Knopf – vertraut wie ein Heft und ohne Serien-Kreise."
+    },
+    {
+      "nr": 6,
+      "punkte": {
+        "2": {"A": 5, "B": 4, "C": 5, "D": 4, "E": 4, "F": 4, "summe": 4.40},
+        "3": {"A": 4, "B": 3, "C": 4, "D": 3, "E": 5, "F": 3, "summe": 3.80},
+        "4": {"A": 4, "B": 4, "C": 5, "D": 3, "E": 4, "F": 4, "summe": 4.05},
+        "5": {"A": 4, "B": 5, "C": 4, "D": 4, "E": 4, "F": 4, "summe": 4.20}
+      },
+      "platz1": "2",
+      "abstand": {
+        "sichtbar_anders": ["Schrift", "Formen", "Symbole", "Startanordnung", "Wortwahl"],
+        "aufbau_anders": ["Hauptelement", "Anordnung", "Diagrammart", "Gruppierung/Menge", "Bildschirm-Aufteilung"]
+      },
+      "grund": "Tag-für-Tag-Fahrplan bis zum Vorspiel mit Zieltempo und dem ehrlichen Satz „nicht ganz 120 ist in Ordnung“ erfüllt das Versprechen „wie viel pro Tag“ am direktesten."
+    },
+    {
+      "nr": 7,
+      "punkte": {
+        "2": {"A": 5, "B": 4, "C": 5, "D": 4, "E": 4, "F": 4, "summe": 4.40},
+        "3": {"A": 4, "B": 4, "C": 4, "D": 5, "E": 3, "F": 5, "summe": 4.00},
+        "4": {"A": 3, "B": 4, "C": 4, "D": 3, "E": 3, "F": 4, "summe": 3.45},
+        "5": {"A": 4, "B": 4, "C": 5, "D": 4, "E": 5, "F": 4, "summe": 4.35}
+      },
+      "platz1": "2",
+      "abstand": {
+        "sichtbar_anders": ["Schrift", "Formen", "Symbole", "Startanordnung", "Wortwahl"],
+        "aufbau_anders": ["Hauptelement", "Anordnung", "Lage/Form Hauptknöpfe", "Gruppierung/Menge", "Bildschirm-Aufteilung"]
+      },
+      "grund": "Instrument, Stimmton, Erinnerung und Sprache direkt änderbar, dazu ein ehrlicher Plus-Kasten (frei vs. Plus, 7 Tage gratis) und klarer Datenhinweis; V5 knapp dahinter, V4 nutzt verbotene 2×2-Kacheln."
+    }
+  ],
+  "ki_look": "Agentur",
+  "ki_look_grund": "Didone-Überschriften mit großen Zahlen, harte Rechtecke, doppelte Linien wie Taktstriche, Schraffur als Zustand und eigene Diagramme (Takt-Streifen, Tempo-Leiter, Fahrplan-Tabelle) wirken wie ein redaktionelles Konzept aus dem Notendruck; keine runden Schattenkarten, keine Symbole in Kreisen, keine Verläufe. Einziger Standard-Rest: das kräftige Signalrot als einziger Akzent.",
+  "kopie": "klar andere App",
+  "kopie_grund": "In Graustufen bleibt nichts von V1 übrig: statt Kurskarte mit Schlüssel-Symbol, Sterne-Liste und Pillen-Knopf sieht man eine gedruckte Notenseite mit Serifen-Titel, Takt-Streifen, Treppen-Diagramm und eckigen Knöpfen; Inhalt (eigene Noten, Vorspiel, Lehrer-Notiz) ist ebenfalls ein anderer. Farblich ist das Rot aber identisch mit V1 – in Farbe der einzige gemeinsame Nenner.",
+  "verbesserungen": [
+    "Eigene Farbwelt statt des identischen Signalrots von V1: z. B. Tinten-Schwarz auf warmem Notenpapier mit einem gedeckten Akzent (Bordeaux oder Notendruck-Blau); dann sind 6 von 6 sichtbaren Punkten anders.",
+    "Pult-Tauglichkeit prüfen: Haarstriche der Didone-Schrift und die Schraffur „wackelig“ vs. gestrichelt „offen“ verschwimmen auf 1 m Abstand und auf dem iPhone SE – Zustände zusätzlich mit Zeichen (✓, ~, leer) und Taktnummern im Streifen kennzeichnen, Serifenschrift nur für Titel und große Zahlen.",
+    "Üben (Platz 1 V5) mit den großen Tippflächen aus V4 verbinden: „nochmal“/„sauber“ mindestens 1/4 der Bildschirmhöhe, damit man sie mit Instrument in der Hand trifft.",
+    "Notenblatt-Auswertung (V4) um die Rückfrage aus V5 ergänzen: unsichere Werte (z. B. Taktzahl) direkt markieren und mit Schnellauswahl korrigieren lassen; Rückfall-Ansicht ohne Kästen auf dem Foto vorsehen, falls die Lage der Systeme nicht erkannt wird.",
+    "Auf dem Pult (V2) den Countdown bis zum Vorspiel aus V5 als schmale Zeile aufnehmen und lange Übersetzungen (z. B. „Takte 9–16 üben“, Fahrplan-Überschrift) auf zwei Zeilen und Dynamic Type testen."
+  ]
+}
