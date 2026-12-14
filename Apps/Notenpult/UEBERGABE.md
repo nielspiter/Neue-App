@@ -12,6 +12,22 @@ Zweig: claude/instrument-leitbild (von claude/project-thread-hebc7k). Chat: „1
 - App geschrieben (Sources, 8 Sprachen, 44 Tests), Grundstil Stichplatte in NotenpultStyle.swift (Schriften in Resources/Fonts, OFL).
 - Prüflauf CI gestartet mit Commit 9cb2d7ec.
 
+## Übergabe an Teil 3 (14.12.2026 ~23:00 Wien)
+- **Name NotaVolta** entschieden (Claude + Astra einig, entwuerfe/abstimmung.md) und eingebaut: CFBundleDisplayName, InfoPlist/Localizable 8 Sprachen,
+  Recipe displayName, App-Symbol = marke/logo-gemeinsam-1 (Wiederholungszeichen + Tempo-Treppe, vorläufig). Ordner, Bundle-ID (com.nielspiter.notenpult),
+  Swift-Modul und Datenordner heißen weiter Notenpult (absichtlich).
+- Prüflauf für Commit f15eafd8 (Umbenennung) gestartet – Ergebnis prüfen: gh api "repos/nielspiter/Neue-App/actions/runs?branch=claude/instrument-leitbild&per_page=1".
+- Astra: Name-Antwort erledigt (marke/astra-name-1.md). Offen in anfrage.txt (cznay1): frage-design-instrument-entwurf-1 (Zeile 146) und
+  frage-logo-instrument-2 (Logo Runde 2, Bilder in docs/qualitaet/gegenlesen/eingabe/logo-instrument/). Läufe nie selbst parallel starten.
+- **NEUER GROSSAUFTRAG 23:05 (auftraege.md):** ALLE Grundstile + ALLE Bildschirm-Varianten neu nach SOLL.md 22:55 (leicht, modern, Vorbild Cal AI) und
+  23:00 (kein Beige/Papyrus/Claude-Look). Unser Stil „Stichplatte“ hat Papier #F4F1EA → muss weg. Ablauf: alte Entwürfe nach entwuerfe/alt/,
+  Claude ≥ 3 + Astra ≥ 3 Grundstile (Astra per anfrage.txt-Zeile), dann Bildschirme, Abstimmung ≤ 3 Runden, Platz 1 in NotenpultStyle.swift
+  (`NotenpultStyle.current`, alles zentral) einbauen, Frage koordination/projektseite/fragen/instrument-entwuerfe-v2.json mit Bildern.
+  Werkzeug: entwuerfe/baue_frage.py (Teil 1), Bilder per Playwright. Logo danach mit neuem Stil abgleichen.
+- TestFlight blockiert: App-Eintrag in App Store Connect durch Inhaber (HUERDEN.md). Markenprüfung NotaVolta = Hürde.
+- Videos: 35 ausgewertet, 40 weitere beim Video-Chat bestellt (docs/leitbild/videos/auftraege.md).
+- Proxy-Rezept sheetmusic (page/y_top/y_bottom) wartet auf Veröffentlichung durch die Steuerung (an-steuerung.md).
+
 ## Stand Teil 2, Runde 2 (14.12.2026 ~21:50 Wien)
 - CI 49341410118 GRÜN (Bau + Tests, Commit 76a77a52).
 - Astra: Läufe 49385352801 (läuft) und 49389332431 (wartet) arbeiten anfrage.txt ab; unsere Zeilen 146 (Entwürfe) und 193 (Name/Logo) noch offen. Nicht selbst starten.
