@@ -1,441 +1,445 @@
 {
- "id": "pflanzen",
- "name": "Pflanzen bestimmen",
- "bereich_id": "apps",
- "zustaendig": "Konto 2",
- "leitbild": "PictureThis (Glority)",
- "kurz": "Neue App aus dem Branchenreport (aussortiert (voll, Foto-KI)).",
- "aktualisiert": "2026-12-14 23:55 Wien",
- "von": "1 App-Programmierung › Pflanzen bestimmen (Teil 2, Konto 2)",
- "ampel": "gelb",
- "fortschritt": 45,
- "stand": "Testversion gebaut und auf den neuen Projektstandard Design umgestellt (weiß, SF Pro, feine Karten, Akzent Petrol-Türkis); 8 Sprachen fertig; Prüflauf 49405366420 läuft. Astra-Namensvorschlag da (Botanomi, Folivena, Sepalio), gemeinsame Bewertung folgt; vorläufig Specimo.",
- "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten und Fehler beheben; Namen gemeinsam bewerten (Specimo vs. Botanomi/Folivena/Sepalio); Astra-Entwurf nach Design-Standard + Blindtest; Entwurfs-Frage fragen/pflanzen-entwuerfe-v2.json.",
- "niels_muss": "",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "PictureThis bestätigt (DE+US-Führer, ~1,1–2 Mio Bewertungen 4,7–4,8★, Schätzung 1–9 Mio $/Monat)",
-   "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Nur über Websuche (App Store gesperrt): Preise 7 Tage gratis, 39,99 $/Jahr, DE 24,99–34,99 €",
-   "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Teilweise über Websuche (FAQ, Anleitungen): Reiter, Kamera, Diagnose 3 Fotos, Lichtmesser",
-   "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Lob/Klage ausgewertet: Abo-Abbuchung häufigste Klage, falsche Bestimmung zweite",
-   "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
-   "stunden_ist": 0.2
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Videos beim Video-Chat beauftragt (docs/leitbild/videos/auftraege.md)",
-   "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
-   "stunden_ist": 0.1
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Funktionsliste 12 Punkte mit Quelle (LEITBILD.md Ergänzung + Abschnitt 4)",
-   "link": "",
-   "stunden_ist": 1
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menüleiste, Start, Abläufe, Bezahlseite in LEITBILD.md",
-   "link": "",
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "SOLL.md Fassung 1: 11 Pflicht, 4 Vorsprung (ehrliche Unsicherheit, Gift-Ampel Kind/Hund/Katze), Kein KI-Look",
-   "link": "claude/pflanzen-leitbild: Apps/Blattkunde/SOLL.md",
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Eigene Aufbau-Variante: Start · Doktor · [Bestimmen] · Garten · Profil, Start = Herbarbogen + Gießstreifen + Gift-Zeile",
-   "link": "",
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Grundstile × 6 Bildschirme × 5 Varianten (je 1 Marktführer-Nachzeichnung), Apps/Blattkunde/entwuerfe/v1",
-   "link": "",
-   "stunden_ist": 2
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "in_arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Astra entwirft selbst: Lauf frage-design-pflanzen-entwurf-1 eingetragen",
-   "link": ""
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Bewertung A–F, 2 Bewerter (Chat + Unter-Agent blind), Platz 1 je Bildschirm = Empfehlung; Graustufen-Gegenprobe und KI-Look-Prüfung bestanden (bewertung.md)",
-   "link": "",
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Vorab freigegeben (SOLL.md 18:15 A / 18:35): Platz 1 wird ohne Rückfrage gebaut",
-   "link": ""
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
-   "link": "",
-   "stunden_ist": 1
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
-   "link": "",
-   "stunden_ist": 1
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
-   "link": "",
-   "stunden_ist": 1
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
-   "link": "",
-   "stunden_ist": 1
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
-   "link": "",
-   "stunden_ist": 1
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "8 Sprachen, check_strings grün",
-   "link": ""
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "nr": 21
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "in_arbeit",
-   "datum": "",
-   "ergebnis": "CI-Lauf 49405366420",
-   "link": ""
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 30,
-   "phase": "Entwürfe",
-   "titel": "Astra-Abstimmung bis 3 Runden, Runde 2 mit Verbesserungen (Lesbarkeit, Foto-Einstieg, Giftband, Nutzerfoto mit Merkmalen)",
-   "status": "in_arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Runde 2 der eigenen Entwürfe fertig (entwuerfe/v2: Lesbarkeit, Foto-Knopf, Giftband, Nutzerfoto); Astra-Entwürfe in der Warteschlange",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 31,
-   "phase": "Entwürfe",
-   "titel": "Name und Symbol (Claude + Astra, international, SOLL.md 19:40/19:50)",
-   "status": "in_arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Claude: 12 Namen geprüft (Platz 1–3 Specimo, Folivo, Herbaro), 3 Symbole; Astra-Auftrag frage-name-pflanzen-1",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 32,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Name als Marke (EUIPO/USPTO/DPMA) und Domains prüfen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
+  "id": "pflanzen",
+  "name": "Pflanzen bestimmen (Sepalio)",
+  "bereich_id": "apps",
+  "zustaendig": "Konto 2",
+  "leitbild": "PictureThis (Glority)",
+  "kurz": "Neue App aus dem Branchenreport (aussortiert (voll, Foto-KI)).",
+  "aktualisiert": "2026-12-14T23:35",
+  "von": "1 App-Programmierung › Pflanzen bestimmen (Teil 2, Konto 2)",
+  "ampel": "gelb",
+  "fortschritt": 45,
+  "stand": "Testversion gebaut, Prüflauf läuft; Name Sepalio gewählt (blind Claude + Astra); Design Projektstandard, Akzent Veilchen-Violett; Astra-Entwürfe v2 angefragt.",
+  "stand_datum": "2026-12-14",
+  "naechstes": "Prüflauf auswerten und Fehler beheben, Astra-Entwürfe v2 abstimmen, dann Lichtmesser und iCloud.",
+  "niels_muss": "",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "PictureThis bestätigt (DE+US-Führer, ~1,1–2 Mio Bewertungen 4,7–4,8★, Schätzung 1–9 Mio $/Monat)",
+      "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Nur über Websuche (App Store gesperrt): Preise 7 Tage gratis, 39,99 $/Jahr, DE 24,99–34,99 €",
+      "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Teilweise über Websuche (FAQ, Anleitungen): Reiter, Kamera, Diagnose 3 Fotos, Lichtmesser",
+      "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Lob/Klage ausgewertet: Abo-Abbuchung häufigste Klage, falsche Bestimmung zweite",
+      "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
+      "stunden_ist": 0.2
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Videos beim Video-Chat beauftragt (docs/leitbild/videos/auftraege.md)",
+      "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/LEITBILD.md",
+      "stunden_ist": 0.1
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Funktionsliste 12 Punkte mit Quelle (LEITBILD.md Ergänzung + Abschnitt 4)",
+      "link": "",
+      "stunden_ist": 1
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menüleiste, Start, Abläufe, Bezahlseite in LEITBILD.md",
+      "link": "",
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "SOLL.md Fassung 1: 11 Pflicht, 4 Vorsprung (ehrliche Unsicherheit, Gift-Ampel Kind/Hund/Katze), Kein KI-Look",
+      "link": "claude/pflanzen-leitbild: Apps/Blattkunde/SOLL.md",
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Eigene Aufbau-Variante: Start · Doktor · [Bestimmen] · Garten · Profil, Start = Herbarbogen + Gießstreifen + Gift-Zeile",
+      "link": "",
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Grundstile × 6 Bildschirme × 5 Varianten (je 1 Marktführer-Nachzeichnung), Apps/Blattkunde/entwuerfe/v1",
+      "link": "",
+      "stunden_ist": 2
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "in_arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Astra entwirft selbst: Lauf frage-design-pflanzen-entwurf-1 eingetragen",
+      "link": ""
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Bewertung A–F, 2 Bewerter (Chat + Unter-Agent blind), Platz 1 je Bildschirm = Empfehlung; Graustufen-Gegenprobe und KI-Look-Prüfung bestanden (bewertung.md)",
+      "link": "",
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Vorab freigegeben (SOLL.md 18:15 A / 18:35): Platz 1 wird ohne Rückfrage gebaut",
+      "link": ""
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
+      "link": "",
+      "stunden_ist": 1
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
+      "link": "",
+      "stunden_ist": 1
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
+      "link": "",
+      "stunden_ist": 1
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
+      "link": "",
+      "stunden_ist": 1
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
+      "link": "",
+      "stunden_ist": 1
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "8 Sprachen, check_strings grün",
+      "link": ""
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "nr": 21
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "in_arbeit",
+      "datum": "",
+      "ergebnis": "CI-Lauf 49405366420",
+      "link": ""
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 30,
+      "phase": "Entwürfe",
+      "titel": "Astra-Abstimmung bis 3 Runden, Runde 2 mit Verbesserungen (Lesbarkeit, Foto-Einstieg, Giftband, Nutzerfoto mit Merkmalen)",
+      "status": "in_arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Runde 2 der eigenen Entwürfe fertig (entwuerfe/v2: Lesbarkeit, Foto-Knopf, Giftband, Nutzerfoto); Astra-Entwürfe in der Warteschlange",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 31,
+      "phase": "Entwürfe",
+      "titel": "Name und Symbol (Claude + Astra, international, SOLL.md 19:40/19:50)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Sepalio (blind Claude + Astra), Ersatz Botanomi/Folivo; Markenprüfung als Hürde",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 32,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Name als Marke (EUIPO/USPTO/DPMA) und Domains prüfen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    }
+  ],
+  "meilensteine": [
+    {
+      "titel": "Leitbild und Soll fertig",
+      "datum": "2026-12-17",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "Entwürfe + Astra-Wahl, Platz 1",
+      "datum": "2026-12-20",
+      "schaetzung": true,
+      "status": "in_arbeit"
+    },
+    {
+      "titel": "Erste Testversion (TestFlight), 8 Sprachen",
+      "datum": "2027-01-05",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "Rückmeldung Inhaber eingearbeitet",
+      "datum": "2027-01-15",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "datum": "2027-01-31",
+      "schaetzung": true,
+      "status": "offen"
+    }
+  ],
+  "festlegungen": [
+    {
+      "datum": "2026-12-14",
+      "text": "Foto geht zur Auswertung an die KI (wie bei den anderen Foto-Apps, Datenblatt)."
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-14",
+      "text": "Name Sepalio gewählt (blinde gemeinsame Bewertung); Akzent Veilchen-Violett; Astra-Entwürfe v2 angefragt."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Teil 2: Testversion gebaut (Specimo, Herbarbeleg), Proxy-Rezepte pflanzen + pflanzen-doktor, 95 Proxy-Tests grün."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Konto 2 übernimmt; Entwürfe v1 und Bewertung fertig, Astra-Lauf beauftragt."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Übergabe an „Pflanzen bestimmen (Teil 2)“; Wecker umgestellt."
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Testversion Quelltext (Specimo, vorläufig)",
+      "fassung": "0.1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Blattkunde",
+      "zweig": "claude/pflanzen-leitbild"
+    },
+    {
+      "titel": "Leitbild PictureThis",
+      "repo_pfad": "Apps/Blattkunde/LEITBILD.md",
+      "zweig": "claude/pflanzen-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Soll-Konzept 1",
+      "repo_pfad": "Apps/Blattkunde/SOLL.md",
+      "zweig": "claude/pflanzen-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Entwürfe v1: alle Bildschirme Platz 1 (Herbarbeleg)",
+      "fassung": "v1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Blattkunde/entwuerfe/v1/tafeln/empfehlung-herbar.png",
+      "zweig": "claude/pflanzen-leitbild"
+    },
+    {
+      "titel": "Entwürfe v1: Marktführer-Nachzeichnung (PictureThis)",
+      "fassung": "v1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Blattkunde/entwuerfe/v1/tafeln/marktfuehrer.png",
+      "zweig": "claude/pflanzen-leitbild"
+    },
+    {
+      "titel": "Entwürfe v1: 5 Grundstile (Startbildschirm)",
+      "fassung": "v1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Blattkunde/entwuerfe/v1/tafeln/stile-start.png",
+      "zweig": "claude/pflanzen-leitbild"
+    },
+    {
+      "titel": "Entwürfe v2: Platz 1 je Bildschirm (verbessert)",
+      "fassung": "v2",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Blattkunde/entwuerfe/v2/tafeln/empfehlung-herbar.png",
+      "zweig": "claude/pflanzen-leitbild"
+    },
+    {
+      "titel": "Namensvorschläge Claude mit Prüfung",
+      "fassung": "1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Blattkunde/marke/namen-claude.md",
+      "zweig": "claude/pflanzen-leitbild"
+    }
+  ],
+  "leitbild_info": {
+    "apple_id_anmeldung": "wahrscheinlich (nicht belegt)",
+    "icloud_abgleich": "Konto-Sicherung beim Anbieter (Fotos in „Me“)",
+    "webversion": "nur Enzyklopädie im Netz",
+    "soll_schritt_2": "Abgleich über iCloud des Nutzers"
   }
- ],
- "meilensteine": [
-  {
-   "titel": "Leitbild und Soll fertig",
-   "datum": "2026-12-17",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "Entwürfe + Astra-Wahl, Platz 1",
-   "datum": "2026-12-20",
-   "schaetzung": true,
-   "status": "in_arbeit"
-  },
-  {
-   "titel": "Erste Testversion (TestFlight), 8 Sprachen",
-   "datum": "2027-01-05",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "Rückmeldung Inhaber eingearbeitet",
-   "datum": "2027-01-15",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "datum": "2027-01-31",
-   "schaetzung": true,
-   "status": "offen"
-  }
- ],
- "festlegungen": [
-  {
-   "datum": "2026-12-14",
-   "text": "Foto geht zur Auswertung an die KI (wie bei den anderen Foto-Apps, Datenblatt)."
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-14",
-   "text": "Teil 2: Testversion gebaut (Specimo, Herbarbeleg), Proxy-Rezepte pflanzen + pflanzen-doktor, 95 Proxy-Tests grün."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Konto 2 übernimmt; Entwürfe v1 und Bewertung fertig, Astra-Lauf beauftragt."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Übergabe an „Pflanzen bestimmen (Teil 2)“; Wecker umgestellt."
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Testversion Quelltext (Specimo, vorläufig)",
-   "fassung": "0.1",
-   "datum": "2026-12-14",
-   "repo_pfad": "Apps/Blattkunde",
-   "zweig": "claude/pflanzen-leitbild"
-  },
-  {
-   "titel": "Leitbild PictureThis",
-   "repo_pfad": "Apps/Blattkunde/LEITBILD.md",
-   "zweig": "claude/pflanzen-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Soll-Konzept 1",
-   "repo_pfad": "Apps/Blattkunde/SOLL.md",
-   "zweig": "claude/pflanzen-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Entwürfe v1: alle Bildschirme Platz 1 (Herbarbeleg)",
-   "fassung": "v1",
-   "datum": "2026-12-14",
-   "repo_pfad": "Apps/Blattkunde/entwuerfe/v1/tafeln/empfehlung-herbar.png",
-   "zweig": "claude/pflanzen-leitbild"
-  },
-  {
-   "titel": "Entwürfe v1: Marktführer-Nachzeichnung (PictureThis)",
-   "fassung": "v1",
-   "datum": "2026-12-14",
-   "repo_pfad": "Apps/Blattkunde/entwuerfe/v1/tafeln/marktfuehrer.png",
-   "zweig": "claude/pflanzen-leitbild"
-  },
-  {
-   "titel": "Entwürfe v1: 5 Grundstile (Startbildschirm)",
-   "fassung": "v1",
-   "datum": "2026-12-14",
-   "repo_pfad": "Apps/Blattkunde/entwuerfe/v1/tafeln/stile-start.png",
-   "zweig": "claude/pflanzen-leitbild"
-  },
-  {
-   "titel": "Entwürfe v2: Platz 1 je Bildschirm (verbessert)",
-   "fassung": "v2",
-   "datum": "2026-12-14",
-   "repo_pfad": "Apps/Blattkunde/entwuerfe/v2/tafeln/empfehlung-herbar.png",
-   "zweig": "claude/pflanzen-leitbild"
-  },
-  {
-   "titel": "Namensvorschläge Claude mit Prüfung",
-   "fassung": "1",
-   "datum": "2026-12-14",
-   "repo_pfad": "Apps/Blattkunde/marke/namen-claude.md",
-   "zweig": "claude/pflanzen-leitbild"
-  }
- ],
- "leitbild_info": {
-  "apple_id_anmeldung": "wahrscheinlich (nicht belegt)",
-  "icloud_abgleich": "Konto-Sicherung beim Anbieter (Fotos in „Me“)",
-  "webversion": "nur Enzyklopädie im Netz",
-  "soll_schritt_2": "Abgleich über iCloud des Nutzers"
- }
 }

@@ -16,3 +16,5 @@
 - Annahme: App-Texte in Sie-Form (wie Entwurf Platz 1 „Ihr Foto“).
 - Annahme: zwei KI-Rezepte `pflanzen` (Bestimmen) und `pflanzen-doktor`; ein gemeinsames Demo-Ergebnis für beide (Kern-Wunsch in APP.md).
 - Annahme: Haushalt (Kinder/Hund/Katze) wird nie übertragen; die KI liefert immer alle drei Gift-Einstufungen, die App hebt hervor.
+- 2026-12-14 23:30 Wien · Teil 3 · Name **Sepalio** (blinde gemeinsame Bewertung Claude + Astra: Sepalio 4,15 / Folivo 4,10 / Botanomi 4,05; Astra-Rang Botanomi 1, Sepalio 2–3), ohne Rückfrage übernommen (SOLL 19:40). Ersatz Botanomi, Folivo. Apps/Blattkunde/marke/abstimmung-name.md.
+- 2026-12-14 23:30 Wien · Teil 3 · Akzent **Veilchen-Violett #6A4BE0** (Tönung #F0ECFD) statt Petrol-Türkis: Fangbuch hatte Petrol 22 s früher reserviert (Doppelung verboten). Symbol umgefärbt.
