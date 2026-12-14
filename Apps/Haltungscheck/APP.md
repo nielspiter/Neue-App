@@ -1,6 +1,12 @@
-# Haltungscheck (Arbeitsname)
+# Satzbuch (Name: Annahme 14.12.2026; Ordner und Bundle bleiben „Haltungscheck“)
 
-**Zweck:** Zwei Wege: Foto der Übungsposition von der Seite (Gelenkwinkel vom iPhone plus KI-Fehlerliste) oder
+**Zweck (ab 14.12.2026, Soll `SOLL.md`):** Trainings-Tagebuch ohne Trainer und ohne Konto: Sätze, kg, Wiederholungen schnell eintragen,
+Vorwert vom letzten Mal, Pausen-Uhr, Routinen in Ordnern, 6 Einsteiger-Pläne, 61 Übungen + eigene, Statistik, Kalender, Körpergewicht,
+Rekorde, Hinweis „Jetzt steigern?“, CSV-Export; Tagebuch liegt nur auf dem iPhone (SwiftData) und wird nie übertragen. 8 Sprachen mit
+Sprachauswahl (Ich → Sprache). Gratis-Grenzen: 3 Routinen, 7 eigene Übungen, 3 KI-Foto-Checks; Verlauf und Diagramme immer gratis.
+Bezahlseite einmal nach dem ersten gespeicherten Training.
+
+**Baustein Technik (bisheriger Haltungscheck, Reiter „Technik“ der Übungs-Seite):** Zwei Wege: Foto der Übungsposition von der Seite (Gelenkwinkel vom iPhone plus KI-Fehlerliste) oder
 „Aus Video“ (alles auf dem iPhone geschätzt). Höchstens drei benannte Fehlerbilder mit Merksatz und Korrektur-Übung,
 Fortschritt je Übung. Keine Note für die Person.
 
