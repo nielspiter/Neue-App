@@ -16,9 +16,9 @@
  "zustaendig": "Konto 2 (1 App-Programmierung › Wandklar) bis Mi 16.12. 9:00",
  "ampel": "gelb",
  "fortschritt": 72,
- "stand": "Testversion 1 auf TestFlight. Testversion 2 (Klarblau, Befund „Stufe zuerst“) ist gebaut; ihr Prüflauf wartet auf einen freien Mac-Rechner bei GitHub (zweimal abgebrochen, kein Fehler im Code). App-Store-Texte in 8 Sprachen fertig. Astra Runde 1: einig bei Befund und Lüften, sonst Stellungnahme (Ehrlichkeit: keine cm ohne Maßstab, kein Schau-Protokoll; Profil zwei Reiter; Farbe Violett statt Blau).",
+ "stand": "Entwürfe Runde 2 fertig (nach Astra Runde 1 zusammengeführt: ehrlicher Start, freiwillige Frage beim Warten, großer Früher-heute-Vergleich, Befund mit Hauptsatz, Profil zwei Reiter, Farbe Kreide-Violett). Astra entwirft jetzt selbst mit und prüft den Namen (Wandklar ist deutsch, Vorschlag Claude: Muralis); Aufträge in der Warteschlange.",
  "stand_datum": "2026-12-14",
- "naechstes": "Astra-Abstimmung abschließen (bis 3 Runden), dann App auf Grundstil Kreidekreis und Platz-1-Bildschirme umbauen, Prüflauf, Testversion 3.",
+ "naechstes": "Astra-Entwürfe und Namensvorschläge abholen, gemeinsame blinde Bewertung (Runde 2), dann Name/Logo festlegen und App umbauen, Testversion 3.",
  "niels_muss": "Nichts. Wenn Sie wollen: Grunddesign und Varianten auf der Entwurfsseite ansehen und anders wählen.",
  "meilensteine": [
   {
@@ -521,6 +521,46 @@
    "nr": 40,
    "phase": "Veröffentlichung",
    "titel": "Hürde: OFL-Lizenztexte der Schriften",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 41,
+   "phase": "Marke",
+   "titel": "Name international (Claude + Astra, bis 3 Runden)",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Claude: Muralis, Spotwise, Wallnote (Apps/Wandklar/marke/namen-claude.md); Astra eingereiht",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 42,
+   "phase": "Marke",
+   "titel": "Markenidee + App-Symbol (Claude + Astra)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 43,
+   "phase": "Entwürfe",
+   "titel": "Astra-eigene Entwürfe (14 Varianten + 1 Grundstil) rendern und mitbewerten",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "eingereiht: frage-design-wandklar-entwurf-1",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 44,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Name als Marke (DPMA/EUIPO/USPTO) und App-Store-Name prüfen",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
