@@ -3,6 +3,12 @@
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
+**Teil 5 – Stand 14.12. ca. 22:50 Wien:** **Name + Symbol entschieden: „Valtago“** (Astra 19, Claude 19 → Einigung Runde 1; `marke/ergebnis.md`),
+App-Symbol = Astra-Symbol A (`marke/astra/logo-a-valtago.svg`, Bild in `Resources/Assets.xcassets/AppIcon.appiconset/icon.png`). Geändert: Anzeigename
+(project.yml, Recipe `displayName`), „Kartenwert“ in allen 8 Sprachen. Bundle-/Abo-Kennungen und Ordnername bleiben. STORE.md: DE/EN-Name neu, FR–PL noch
+nachziehen. Serienmodus („Nächste Karte/Münze“) war schon da. **Prüflauf CI 49398886035** (Commit 45d24a43) läuft → bei Grün TestFlight; bei Rot beheben.
+Danach: Astra Runde 2 (Grundstil, Zeile 274) abholen; Hürde Markenprüfung Valtago in `koordination/HUERDEN.md`.
+
 **Teil 5 – Stand 14.12. ca. 22:35 Wien:** Runde-1-Ergebnis **eingebaut** (Commit a04c7242, nicht lokal kompiliert): `KWShell` in RootView.swift
 (eigene Leiste: breiter roter Knopf `shell.identify` + 4 Reiter; Kern-`TabShell` unverändert), `EditionPicker` (LeitbildParts.swift) „Frage für Frage“,
 Texte `choose.ask*`, `choose.yes/no/showAll`, `value.aiNote` (`AINote` in Style.swift), `start.empty.title`, `stamp.bulk`/`tier.bulk*`/`receipt.cancel`
