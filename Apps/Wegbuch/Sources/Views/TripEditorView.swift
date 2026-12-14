@@ -1,0 +1,273 @@
+import SwiftUI
+import PhotoCore
+
+/// Fahrt von Hand, Einordnen einer offenen Fahrt oder Ändern (Entwurf Einordnen A2: genau die Pflichtangaben,
+/// Fehlendes gelb). Ändern einer gespeicherten Fahrt verlangt einen Grund und wird eine sichtbare Korrekturzeile (A4).
+struct TripEditorView: View {
+    enum Mode {
+        case new
+        case classify(Trip)
+        case edit(Trip)
+    }
+
+    @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let mode: Mode
+
+    @State private var trip: Trip
+    @State private var changeReason = ""
+    @State private var start: Date
+    @State private var end: Date
+    @State private var confirmDelete = false
+    @State private var showMissing = false
+
+    init(mode: Mode) {
+        self.mode = mode
+        let initial: Trip
+        switch mode {
+        case .new:
+            let now = Date()
+            initial = Trip(vehicleID: "", startTime: now.addingTimeInterval(-1800).timeIntervalSince1970, endTime: now.timeIntervalSince1970)
+        case .classify(let t), .edit(let t):
+            initial = t
+        }
+        _trip = State(initialValue: initial)
+        _start = State(initialValue: initial.start)
+        _end = State(initialValue: initial.end)
+    }
+
+    private var isNew: Bool { if case .new = mode { return true } else { return false } }
+    private var isEdit: Bool { if case .edit = mode { return true } else { return false } }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if isNew && store.vehicles.count > 1 {
+                    Picker(T("trips.vehicle"), selection: $trip.vehicleID) {
+                        ForEach(store.vehicles) { Text($0.name).tag($0.id) }
+                    }
+                }
+                Section(T("editor.purpose")) {
+                    Picker(T("field.purpose"), selection: $trip.purpose) {
+                        ForEach(Purpose.allCases) { Text(T($0.titleKey)).tag(Purpose?.some($0)) }
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(highlight(.purpose))
+                }
+                Section(T("editor.when")) {
+                    DatePicker(T("field.start"), selection: $start, in: ...Date())
+                    DatePicker(T("field.end"), selection: $end, in: start...max(start, Date()))
+                }
+                Section(T("editor.route")) {
+                    TextField(T("field.from"), text: $trip.from).listRowBackground(highlight(.from))
+                    TextField(T("field.to"), text: $trip.to).listRowBackground(highlight(.to))
+                    if !store.places.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack {
+                                ForEach(store.places) { place in
+                                    Button(place.name) { pick(place) }
+                                        .buttonStyle(.bordered)
+                                        .font(.caption)
+                                }
+                            }
+                        }
+                    }
+                }
+                Section(T("editor.odometer")) {
+                    OdometerField(title: T("field.odoStart"), value: $trip.odoStart).listRowBackground(highlight(.odoStart))
+                    OdometerField(title: T("field.odoEnd"), value: $trip.odoEnd).listRowBackground(highlight(.odoEnd))
+                    if Rules.odometerProblem(trip) {
+                        Label(T("editor.odoProblem"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.signalText)
+                    } else if trip.distance > 0 {
+                        KeyValueRow(T("field.km"), value: trip.distance.km)
+                    }
+                }
+                if trip.purpose == .business {
+                    Section(T("editor.business")) {
+                        TextField(T("field.reason"), text: $trip.reason).listRowBackground(highlight(.reason))
+                        TextField(T("field.partner"), text: $trip.partner).listRowBackground(highlight(.partner))
+                        TextField(T("field.detour"), text: $trip.detour)
+                    }
+                }
+                Section(T("field.note")) {
+                    TextField(T("field.note"), text: $trip.note, axis: .vertical)
+                }
+                if isEdit {
+                    Section {
+                        TextField(T("editor.changeReason"), text: $changeReason)
+                    } header: {
+                        Text(T("editor.changeReason.header"))
+                    } footer: {
+                        Text(T("editor.changeReason.footer"))
+                    }
+                    Section {
+                        Button(T("editor.delete"), role: .destructive) { confirmDelete = true }
+                    }
+                }
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.save"), action: save).disabled(isEdit && changeReason.trimmed.isEmpty)
+                }
+            }
+            .alert(T("editor.delete.confirm"), isPresented: $confirmDelete) {
+                Button(T("editor.delete"), role: .destructive) {
+                    store.delete(trip, reason: changeReason.trimmed.isEmpty ? T("reason.deleted") : changeReason)
+                    dismiss()
+                }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("editor.delete.message"))
+            }
+            .onAppear(perform: prefill)
+        }
+    }
+
+    private var title: String {
+        switch mode {
+        case .new: return T("editor.title.new")
+        case .classify: return T("editor.title.classify")
+        case .edit: return T("editor.title.edit")
+        }
+    }
+
+    private func highlight(_ field: MissingField) -> Color? {
+        showMissing && Rules.missing(trip).contains(field) ? Palette.signalSoft : nil
+    }
+
+    private func prefill() {
+        if trip.vehicleID.isEmpty { trip.vehicleID = store.activeVehicleID }
+        if isNew, trip.odoStart == nil { trip.odoStart = store.suggestedOdoStart(vehicleID: trip.vehicleID) }
+        if case .classify = mode, trip.purpose == nil {
+            let suggestion = store.suggestion(for: trip)
+            trip.purpose = suggestion.purpose
+            if trip.reason.isEmpty { trip.reason = suggestion.reason }
+            if trip.partner.isEmpty { trip.partner = suggestion.partner }
+        }
+    }
+
+    private func pick(_ place: Place) {
+        if trip.from.trimmed.isEmpty { trip.from = place.name } else { trip.to = place.name }
+        if trip.to == place.name, let purpose = place.purpose {
+            trip.purpose = purpose
+            if trip.partner.isEmpty { trip.partner = place.partner }
+        }
+    }
+
+    private func save() {
+        trip.startTime = start.timeIntervalSince1970
+        trip.endTime = max(end, start).timeIntervalSince1970
+        // Unvollständig darf gespeichert werden, bleibt aber sichtbar „unvollständig“ (lieber gelb als verloren).
+        showMissing = true
+        let ok: Bool
+        switch mode {
+        case .new: ok = store.add(trip)
+        case .classify: ok = store.update(trip, reason: T("reason.classified"))
+        case .edit: ok = store.update(trip, reason: changeReason.trimmed)
+        }
+        if ok {
+            Haptics.success()
+            dismiss()
+        }
+    }
+}
+
+/// Kilometerstand eintragen (wie beim Leitbild; kleiner als bekannt → gelber Hinweis).
+struct OdometerSheet: View {
+    @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var value: Double?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    OdometerField(title: T("odo.value"), value: $value)
+                } footer: {
+                    if let known = store.suggestedOdoStart(vehicleID: store.activeVehicleID) {
+                        Text(T("odo.known", known.odo))
+                    }
+                }
+                if let value, Rules.readingInconsistent(value, trips: store.trips, readings: store.readings, vehicleID: store.activeVehicleID) {
+                    Label(T("odo.inconsistent"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.signalText)
+                }
+                Section {
+                    Text(T("odo.photoLater")).font(.footnote).foregroundStyle(Palette.muted)
+                }
+            }
+            .navigationTitle(T("plus.odometer"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.save")) {
+                        guard let value else { return }
+                        store.addReading(OdometerReading(vehicleID: store.activeVehicleID, time: Date().timeIntervalSince1970, value: value))
+                        dismiss()
+                    }
+                    .disabled(value == nil)
+                }
+            }
+        }
+    }
+}
+
+/// Fahrt starten und beenden (ohne Standort; die Fahrt landet offen im Eingang).
+struct RecordSheet: View {
+    @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var odo: Double?
+    @State private var destination = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let running = store.running {
+                    Section {
+                        KeyValueRow(T("record.since"), value: "\(running.start.dayShort) · \(running.start.timeShort)")
+                        if let a = running.odoStart { KeyValueRow(T("field.odoStart"), value: a.odo) }
+                    }
+                    Section {
+                        OdometerField(title: T("field.odoEnd"), value: $odo)
+                        TextField(T("field.to"), text: $destination)
+                    }
+                    Section {
+                        BlockButton(title: T("record.stop"), systemImage: "stop.fill") {
+                            store.stopRecording(odoEnd: odo, to: destination)
+                            Haptics.success()
+                            dismiss()
+                        }
+                        Button(T("record.cancel"), role: .destructive) {
+                            store.cancelRecording()
+                            dismiss()
+                        }
+                    }
+                } else {
+                    Section {
+                        OdometerField(title: T("field.odoStart"), value: $odo)
+                    } footer: {
+                        Text(T("record.hint"))
+                    }
+                    Section {
+                        BlockButton(title: T("record.start"), systemImage: "play.fill") {
+                            store.startRecording(odoStart: odo)
+                            Haptics.success()
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .navigationTitle(store.running == nil ? T("plus.record") : T("plus.record.stop"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+            }
+            .onAppear {
+                if store.running == nil { odo = store.suggestedOdoStart(vehicleID: store.activeVehicleID) }
+            }
+        }
+    }
+}

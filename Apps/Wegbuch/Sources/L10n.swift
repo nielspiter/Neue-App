@@ -1,0 +1,51 @@
+import Foundation
+
+/// Sprachen der ersten Fassung (Inhaber 14.12.2026: DE, EN, FR, ES, IT, PT, NL, PL).
+enum AppLanguage {
+    static let key = "wb.language"
+    /// Leer = wie das iPhone.
+    static let codes = ["", "de", "en", "fr", "es", "it", "pt", "nl", "pl"]
+
+    static var current: String { UserDefaults.standard.string(forKey: key) ?? "" }
+
+    /// Anzeigename einer Sprache in ihrer eigenen Schrift („Deutsch“, „Français“ …).
+    static func name(_ code: String) -> String {
+        guard !code.isEmpty else { return T("lang.system") }
+        let locale = Locale(identifier: code)
+        return (locale.localizedString(forLanguageCode: code) ?? code).capitalized(with: locale)
+    }
+
+    /// Bundle der gewählten Sprache (sofort wirksam, ohne Neustart).
+    static var bundle: Bundle {
+        let code = current
+        guard !code.isEmpty, let path = Bundle.main.path(forResource: code, ofType: "lproj"),
+              let bundle = Bundle(path: path) else { return .main }
+        return bundle
+    }
+
+    static var locale: Locale {
+        current.isEmpty ? .current : Locale(identifier: current)
+    }
+}
+
+/// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings).
+func T(_ key: String) -> String {
+    AppLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)
+}
+
+func T(_ key: String, _ args: CVarArg...) -> String {
+    String(format: T(key), locale: AppLanguage.locale, arguments: args)
+}
+
+extension Double {
+    /// Kilometer mit einer Nachkommastelle, z. B. "23,4".
+    var km: String { formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.locale)) }
+    /// Ganzer Tachostand mit Tausenderpunkt, z. B. "84.512".
+    var odo: String { formatted(.number.precision(.fractionLength(0)).locale(AppLanguage.locale)) }
+}
+
+extension Date {
+    var dayShort: String { formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).locale(AppLanguage.locale)) }
+    var timeShort: String { formatted(.dateTime.hour().minute().locale(AppLanguage.locale)) }
+    var monthYear: String { formatted(.dateTime.month(.wide).year().locale(AppLanguage.locale)) }
+}

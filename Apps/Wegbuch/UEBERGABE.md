@@ -4,14 +4,20 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (Konto 1) · Zweig `claude/fahr
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 14.12.2026: **Bau erster Stand mit Platz 1** (nicht kompiliert, kein Prüflauf): Eingang mit Frist und Wischen, „Alle bestätigen“,
+  Fahrten nach Monat mit Lücken und Änderungsverlauf, ＋ (Fahrt von Hand, Kilometerstand, Fahrt starten/beenden), Bericht PDF + CSV
+  mit Änderungsprotokoll und Prüfsumme (Kern `ReportPDF`, `SealedBook`), Mehr (Fahrzeuge, Orte, Arbeitszeiten, Erinnerung, Sprache,
+  Buch prüfen, Kern-Profil), Ersteinrichtung Fahrzeug, Bezahlseite (15 Fahrten/Monat gratis), 8 Sprachen (179 Schlüssel, check_strings OK),
+  13 Tests der Regeln, Datenschutz-/Hilfeseite `docs/wegbuch/`. Für den Prüflauf fehlt `Wegbuch` in `scripts/aktive_apps.txt` (Steuerung).
 - 14.12.2026: Entwurfsseite fertig: `entwuerfe/index.html` (7 Bildschirme × 4 Entwürfe, Satz A Claude, Satz B zweites Modell, Rangliste mit Begründung). Veröffentlichung durch die Steuerung erbeten (Artifact aus Projekt-Chats löst Fenster aus). Gebaut wird mit Platz 1.
 - 14.12.2026: Leitbild Driversnote (`LEITBILD.md`), Annahmen zum Finanzamt (`ANNAHMEN.md`), Soll (`SOLL.md`), Video-Auftrag
   (9 Links, `docs/leitbild/videos/auftraege.md` auf cznay1). Bau erlaubt mit Annahmen (Inhaber 14.12. 04:00).
 
 ## Nächste Schritte
-1. Entwurfsseite Platz 1–4 je Bildschirm (Eingang, Einordnen, Menü, Fahrten, Bericht, Mehr, Gesamtbild).
-2. Bau mit Platz 1: App-Ordner nach `docs/NEUE_APP_HINZUFUEGEN.md`, Recipe, Datenmodell auf Kern `SealedChain`/`SealedBook`, `ReportPDF`, `DueReminders`.
-3. Offline-Prüfungen, ein Prüflauf, Testversion.
+1. Steuerung: `Wegbuch` in `scripts/aktive_apps.txt`, Zeile in `docs/VARIANTEN.md`, Entwurfsseite veröffentlichen.
+2. Ein Prüflauf (CI) → Fehler beheben → Testversion (TestFlight-Workflow mit Ordner `Wegbuch`).
+3. Zweiter Schritt: automatische Fahrterkennung (CoreLocation + CoreMotion, Erklärschritt vor „Standort: immer“), dann Tacho-Foto.
+4. Video-Auswertung einarbeiten, sobald `docs/leitbild/videos/Wegbuch/` gefüllt ist.
 
 ## Meilensteine bis zum App Store (Schätzungen)
 | Meilenstein | Datum | Status |
@@ -19,7 +25,7 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch ·
 | Leitbild, Annahmen, Soll | 14.12.2026 | erledigt |
 | Entwurfsseite Platz 1–4 | 14.12.2026 | erledigt (Datei), Veröffentlichung Steuerung |
 | Video-Auswertung eingearbeitet | ca. 17.12.2026 | wartet auf Video-Chat |
-| Bau erster Stand (offline geprüft) | ca. 21.12.2026 | offen |
+| Bau erster Stand (offline geprüft) | 14.12.2026 | Code fertig, Prüflauf offen |
 | Erste Testversion (TestFlight) | ca. 23.12.2026 | offen |
 | Rückmeldung Inhaber eingearbeitet | ca. 8.1.2027 | offen |
 | Steuerberater-Prüfung der Annahmen | ca. 15.1.2027 | offen (Inhaber) |

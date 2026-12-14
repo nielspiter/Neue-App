@@ -1,0 +1,11 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-fragebogen -shotStage 0
+1-fragebogen-auswahl -shotStage 0 -shotQuestion 1
+2-erster-plan -shotStage 1
+3-eingang -shotStage 2 -seedDemo YES
+4-fahrten -shotStage 2 -seedDemo YES -startTab trips
+5-bericht -shotStage 2 -seedDemo YES -startTab report
+6-mehr -shotStage 2 -seedDemo YES -startTab more
+7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+8-eingang-dunkel -shotStage 2 -seedDemo YES

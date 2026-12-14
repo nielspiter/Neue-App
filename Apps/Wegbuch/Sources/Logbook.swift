@@ -1,0 +1,270 @@
+import Foundation
+
+// Datenmodell und Regeln des Fahrtenbuchs. Alles bleibt auf dem iPhone.
+// Zeiten werden als Sekunden seit 1970 (Double) gespeichert, damit sie im unveränderlichen Buch
+// (Kern `SealedBook`) unabhängig von der Datums-Kodierung gleich bleiben.
+// Annahmen zu den Anforderungen des Finanzamts: Apps/Wegbuch/ANNAHMEN.md (A1–A11).
+
+/// Zweck einer Fahrt (A1, A2).
+enum Purpose: String, Codable, CaseIterable, Identifiable, Sendable {
+    case business
+    case commute
+    case privat
+
+    var id: String { rawValue }
+    var titleKey: String { "purpose.\(rawValue)" }
+    var symbol: String {
+        switch self {
+        case .business: return "briefcase"
+        case .commute: return "building.2"
+        case .privat: return "house"
+        }
+    }
+}
+
+/// Woher eine Fahrt stammt.
+enum TripOrigin: String, Codable, Sendable {
+    /// Von Hand eingetragen (auch nachträglich).
+    case manual
+    /// Mit „Fahrt starten / beenden“ aufgezeichnet.
+    case recorded
+}
+
+/// Eine Fahrt. Wird nie überschrieben: jede Änderung ist eine neue Zeile im Buch.
+struct Trip: Codable, Equatable, Identifiable, Sendable {
+    var id: UUID = UUID()
+    var vehicleID: String
+    var startTime: Double
+    var endTime: Double
+    var from: String = ""
+    var to: String = ""
+    var odoStart: Double?
+    var odoEnd: Double?
+    var purpose: Purpose?
+    /// Reisezweck (Pflicht bei geschäftlich, A1).
+    var reason: String = ""
+    /// Aufgesuchter Geschäftspartner (Pflicht bei geschäftlich, A1).
+    var partner: String = ""
+    /// Umweg mit Route und Grund (nur wenn es einen gab).
+    var detour: String = ""
+    var note: String = ""
+    var origin: TripOrigin = .manual
+    /// Zeitpunkt der Einordnung (für „nach Frist eingeordnet“, A3).
+    var classifiedTime: Double?
+    /// Gelöschte Fahrten bleiben im Buch und im Protokoll sichtbar.
+    var deleted: Bool = false
+
+    var start: Date { Date(timeIntervalSince1970: startTime) }
+    var end: Date { Date(timeIntervalSince1970: endTime) }
+
+    /// Gefahrene Kilometer aus den Tachoständen.
+    var distance: Double {
+        guard let a = odoStart, let b = odoEnd, b >= a else { return 0 }
+        return b - a
+    }
+
+    var isOpen: Bool { purpose == nil && !deleted }
+}
+
+/// Kilometerstand vom Tacho (von Hand oder später per Foto, immer vom Nutzer bestätigt).
+struct OdometerReading: Codable, Equatable, Sendable {
+    var vehicleID: String
+    var time: Double
+    var value: Double
+}
+
+/// Eine Zeile im Buch.
+enum BookItem: Codable, Equatable, Sendable {
+    case trip(Trip)
+    case odometer(OdometerReading)
+
+    var trip: Trip? {
+        if case .trip(let value) = self { return value }
+        return nil
+    }
+
+    var reading: OdometerReading? {
+        if case .odometer(let value) = self { return value }
+        return nil
+    }
+}
+
+/// Fahrzeug (A7). Einstellungen, keine Buch-Einträge.
+struct Vehicle: Codable, Equatable, Identifiable, Sendable {
+    var id: String = UUID().uuidString
+    var name: String
+    var plate: String
+    /// Stand zum 1.1. des laufenden Jahres (optional).
+    var odoYearStart: Double?
+}
+
+/// Gespeicherter Ort mit vorgeschlagenem Zweck (wie beim Leitbild: Orte ordnen Fahrten ein).
+struct Place: Codable, Equatable, Identifiable, Sendable {
+    var id: String = UUID().uuidString
+    var name: String
+    var address: String
+    var purpose: Purpose?
+    var partner: String = ""
+}
+
+/// Arbeitszeiten: Fahrten darin werden als geschäftlich vorgeschlagen.
+struct WorkHours: Codable, Equatable, Sendable {
+    var weekdays: Set<Int> = [2, 3, 4, 5, 6]   // Calendar: 1 = Sonntag
+    var startHour: Int = 8
+    var endHour: Int = 17
+    var enabled: Bool = true
+
+    func contains(_ date: Date, calendar: Calendar = .current) -> Bool {
+        guard enabled else { return false }
+        let weekday = calendar.component(.weekday, from: date)
+        let hour = calendar.component(.hour, from: date)
+        return weekdays.contains(weekday) && hour >= startHour && hour < endHour
+    }
+}
+
+/// Fehlende Pflichtangabe einer Fahrt.
+enum MissingField: String, CaseIterable, Sendable {
+    case from, to, odoStart, odoEnd, reason, partner, purpose
+    var titleKey: String { "field.\(rawValue)" }
+}
+
+/// Lücke in der Kilometerfolge eines Fahrzeugs (A6): wird gezeigt, nie geglättet.
+struct OdometerGap: Equatable, Sendable {
+    let afterTripID: UUID
+    let fromKm: Double
+    let toKm: Double
+    var km: Double { toKm - fromKm }
+}
+
+/// Reine Regeln, ohne Speicher; in den Tests geprüft.
+enum Rules {
+    /// Frist für die Einordnung in Tagen (A3).
+    static let deadlineDays = 7
+    /// Erinnerung so viele Tage vor Fristende.
+    static let reminderLeadDays = 2
+    /// Gratis: so viele neue Fahrten im Monat (Entscheidung 4.12.2026, umkehrbar).
+    static let freeTripsPerMonth = 15
+    /// Lücken unter dieser Größe (Rundung des Tachos) werden nicht gemeldet.
+    static let gapTolerance = 1.0
+
+    /// Fristende einer Fahrt: Ende der Fahrt plus 7 Tage.
+    static func deadline(of trip: Trip, calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .day, value: deadlineDays, to: trip.end) ?? trip.end
+    }
+
+    /// Ganze Tage bis Fristende (0 = läuft heute ab, negativ = abgelaufen).
+    static func daysLeft(_ trip: Trip, now: Date, calendar: Calendar = .current) -> Int {
+        let a = calendar.startOfDay(for: now)
+        let b = calendar.startOfDay(for: deadline(of: trip, calendar: calendar))
+        return calendar.dateComponents([.day], from: a, to: b).day ?? 0
+    }
+
+    /// Wurde die Fahrt erst nach Ablauf der Frist eingeordnet?
+    static func classifiedLate(_ trip: Trip, calendar: Calendar = .current) -> Bool {
+        guard let time = trip.classifiedTime else { return false }
+        return Date(timeIntervalSince1970: time) > deadline(of: trip, calendar: calendar)
+    }
+
+    /// Offene Fahrten, älteste Frist zuerst.
+    static func inbox(_ trips: [Trip]) -> [Trip] {
+        trips.filter(\.isOpen).sorted { $0.endTime < $1.endTime }
+    }
+
+    /// Fehlende Pflichtangaben je Zweck (A1, A2).
+    static func missing(_ trip: Trip) -> [MissingField] {
+        var result: [MissingField] = []
+        guard let purpose = trip.purpose else { return [.purpose] }
+        if trip.odoStart == nil { result.append(.odoStart) }
+        if trip.odoEnd == nil { result.append(.odoEnd) }
+        if purpose == .business {
+            if trip.from.trimmed.isEmpty { result.append(.from) }
+            if trip.to.trimmed.isEmpty { result.append(.to) }
+            if trip.reason.trimmed.isEmpty { result.append(.reason) }
+            if trip.partner.trimmed.isEmpty { result.append(.partner) }
+        }
+        return result
+    }
+
+    /// Plausibilität der Tachostände einer Fahrt.
+    static func odometerProblem(_ trip: Trip) -> Bool {
+        guard let a = trip.odoStart, let b = trip.odoEnd else { return false }
+        return b < a || b - a > 2_000
+    }
+
+    /// Lücken zwischen aufeinanderfolgenden Fahrten eines Fahrzeugs (A6).
+    static func gaps(_ trips: [Trip], vehicleID: String) -> [OdometerGap] {
+        let sorted = trips
+            .filter { !$0.deleted && $0.vehicleID == vehicleID && $0.odoStart != nil && $0.odoEnd != nil }
+            .sorted { ($0.odoStart ?? 0, $0.startTime) < ($1.odoStart ?? 0, $1.startTime) }
+        var result: [OdometerGap] = []
+        for (previous, next) in zip(sorted, sorted.dropFirst()) {
+            guard let end = previous.odoEnd, let start = next.odoStart else { continue }
+            if start - end > gapTolerance {
+                result.append(OdometerGap(afterTripID: previous.id, fromKm: end, toKm: start))
+            }
+        }
+        return result
+    }
+
+    /// Vorschlag für den Tachostand zu Beginn: Ende der letzten Fahrt oder letzter abgelesener Stand.
+    static func suggestedOdoStart(trips: [Trip], readings: [OdometerReading], vehicleID: String) -> Double? {
+        let lastTrip = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.compactMap(\.odoEnd).max()
+        let lastReading = readings.filter { $0.vehicleID == vehicleID }.map(\.value).max()
+        switch (lastTrip, lastReading) {
+        case let (a?, b?): return max(a, b)
+        case let (a?, nil): return a
+        case let (nil, b?): return b
+        default: return nil
+        }
+    }
+
+    /// Ist ein neuer Tachostand kleiner als schon erfasste Stände? (wie beim Leitbild gelb markiert)
+    static func readingInconsistent(_ value: Double, trips: [Trip], readings: [OdometerReading], vehicleID: String) -> Bool {
+        guard let known = suggestedOdoStart(trips: trips, readings: readings, vehicleID: vehicleID) else { return false }
+        return value + gapTolerance < known
+    }
+
+    /// Zweck-Vorschlag: gespeicherter Ort → letzte Fahrt zum selben Ziel → Arbeitszeit → privat.
+    static func suggestion(for trip: Trip, history: [Trip], places: [Place], workHours: WorkHours,
+                           calendar: Calendar = .current) -> (purpose: Purpose, reason: String, partner: String) {
+        let target = trip.to.trimmed.lowercased()
+        if !target.isEmpty, let place = places.first(where: {
+            $0.name.trimmed.lowercased() == target || $0.address.trimmed.lowercased() == target
+        }), let purpose = place.purpose {
+            return (purpose, "", place.partner)
+        }
+        if !target.isEmpty, let last = history
+            .filter({ !$0.deleted && $0.purpose != nil && $0.to.trimmed.lowercased() == target && $0.id != trip.id })
+            .max(by: { $0.endTime < $1.endTime }), let purpose = last.purpose {
+            return (purpose, last.reason, last.partner)
+        }
+        if workHours.contains(trip.start, calendar: calendar) { return (.business, "", "") }
+        return (.privat, "", "")
+    }
+
+    /// Kilometer je Zweck im Zeitraum (gelöschte und offene Fahrten zählen nicht).
+    static func totals(_ trips: [Trip], in interval: DateInterval) -> [Purpose: Double] {
+        var result: [Purpose: Double] = [:]
+        for trip in trips where !trip.deleted && interval.contains(trip.start) {
+            guard let purpose = trip.purpose else { continue }
+            result[purpose, default: 0] += trip.distance
+        }
+        return result
+    }
+
+    /// Neue Fahrten in einem Monat (für die Gratis-Grenze).
+    static func tripsAdded(_ trips: [Trip], inMonthOf date: Date, calendar: Calendar = .current) -> Int {
+        trips.filter { !$0.deleted && calendar.isDate($0.start, equalTo: date, toGranularity: .month) }.count
+    }
+
+    /// Verzug einer Änderung in Tagen nach Ende der Fahrt (wie „+3 Tage“ im Protokoll).
+    static func delayDays(changedAt: Date, trip: Trip, calendar: Calendar = .current) -> Int {
+        let a = calendar.startOfDay(for: trip.end)
+        let b = calendar.startOfDay(for: changedAt)
+        return max(0, calendar.dateComponents([.day], from: a, to: b).day ?? 0)
+    }
+}
+
+extension String {
+    var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+}
