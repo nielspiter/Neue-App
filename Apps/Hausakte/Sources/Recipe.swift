@@ -2,10 +2,10 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Sichtbarer Name der App. Vorläufig „Clasio“ (Abstimmung mit dem zweiten Modell läuft).
+/// Sichtbarer Name der App. „Folenda“ (blinde Einigung Claude + Astra, 14.12.2026).
 /// Gegenstück: `APP_DISPLAY_NAME` in Config/Base.xcconfig (Name auf dem Home-Bildschirm). Sonst steht der Name nirgends.
 enum AppBrand {
-    static let displayName = "Clasio"
+    static let displayName = "Folenda"
 }
 
 /// Rezept der App: Aussehen, Abo, Bezahlseite, Fragebogen.

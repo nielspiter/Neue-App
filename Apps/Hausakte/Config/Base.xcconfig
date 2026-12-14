@@ -5,8 +5,8 @@ PROXY_BASE_URL =
 APP_SHARED_SECRET =
 APPLE_TEAM_ID =
 
-// Name der App auf dem Home-Bildschirm. Vorläufig „Clasio“ (Abstimmung mit dem zweiten Modell läuft).
+// Name der App auf dem Home-Bildschirm. „Folenda“ (blinde Einigung Claude + Astra, 14.12.2026).
 // Bei einem Wechsel nur hier und in `AppBrand.displayName` (Sources/Recipe.swift) ändern, sonst nirgends.
-APP_DISPLAY_NAME = Clasio
+APP_DISPLAY_NAME = Folenda
 
 #include? "Secrets.xcconfig"

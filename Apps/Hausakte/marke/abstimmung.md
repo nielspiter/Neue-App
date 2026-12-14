@@ -13,3 +13,15 @@ und Astra (frage-name-hausakte-2). Kriterien A–F je 1–5 (/30). Danach Logo-R
 Summen /30: N5 Folenda 25 · N3 Clasio 23 · N4 Dossio 23 · N1 Ordino 22 · N2 Tabento 21 · N6 Papelo 21 · N10 Docordo 21 · N7 Akto 20 · N8 Ordilo 20 · N9 Memparo 18.
 Platz 1 Folenda, 2 Clasio, 3 Dossio (Tabelle namen-bewertung-claude-blind.md). Claude (App-Chat) schließt sich an: Folenda trägt Ablage UND Fristen im Namen.
 Astra-Seite (frage-name-hausakte-2) steht aus. Nennt Astra ebenfalls Folenda → Einigung, Name wird übernommen.
+
+### Runde 2 – Astra-Seite (frage-name-hausakte-2, 22:10 UTC, 0,16 $) · Ergebnis
+Astra blind: N5 Folenda 26 · N2 Tabento 25 · N6 Papelo 24 · N1 Ordino 23 · N10 Docordo 23 · N4/N7/N8 22 · N9 Memparo 19 · N3 Clasio 18 (Nähe zu CASIO).
+Astra-Zusatzvorschläge: Tabenda, FolioDate (ungeprüft, nicht besser als Folenda).
+**Einigung: Platz 1 Folenda bei beiden → Name übernommen (14.12.2026 22:45 UTC).** Eingebaut: Config/Base.xcconfig APP_DISPLAY_NAME, Recipe.swift AppBrand.displayName,
+docs/hausakte/privacy.html + support.html. Untertitel muss die Art der App klar sagen (Astra: sonst Kalender-Verdacht), z. B. „Papiere & Fristen“ / „Documents & deadlines“.
+Hürde bleibt: Marken-/App-Store-/Domain-Prüfung von hier gesperrt (nur Websuche ohne Treffer).
+Markenidee (beide): Folenda ist die persönliche Ablage, in der jedes wichtige Papier seinen Platz und jede Frist ihren Termin hat.
+
+## Logo-Runde (Folenda) · neu nach Projektstandard Design 23:25
+Die Symbole L1–L7 (logos-blind.png) sind im alten Stil (Graphit/Zinnober, Creme, schwer) und fallen durch den Projektstandard (koordination/DESIGN_STANDARD.md).
+Neue Runde mit hellen Symbolen in der neuen Akzentfarbe: Claude-Satz marke/logo-v2/, Astra-Auftrag frage-logo-folenda-1.
