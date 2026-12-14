@@ -3,6 +3,7 @@
 Stand 14.12.2026 (Konto 2). Quellen: Websuche-Auszüge vom 14.12.2026 (App-Store-Seite id1358823008, flighty.com/pricing,
 flighty.com/help/*, MacStories, TapSmart, going.com, thriftytraveler.com, australianfrequentflyer.com.au, Trustpilot,
 complaintsboard.com). App Store und flighty.com sind aus der Arbeitsumgebung nur als Suchauszug lesbar; Unbelegtes heißt „vermutet“.
+Erster Entwurf aus Konto 1 (Wissensstand) liegt als `LEITBILD_entwurf_konto1.md` daneben und ist hier eingearbeitet.
 Eigene Worte, nichts übernommen (keine Bilder, Logos, Texte, Namen).
 
 ## 1. Warum Flighty
