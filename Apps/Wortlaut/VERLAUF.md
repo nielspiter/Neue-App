@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 
+- 14.12. 16:20 · Konto 2 · Stündlicher Wecker: „Falls du den Konto-2-Startauftrag noch nicht befolgt hast: lies koordination/start-konto2/mitschrift.md …“ · Konto 2 übernimmt Mitschrift (Wortlaut): Stand von Konto 1 (bis 6963a068, Graphit-Design, 8 Sprachen, Prüflauf 1) eingemischt.
 - 14.12. 15:30 · Konto 1 · Startauftrag Steuerung: „lesen und befolgen, ohne Rückfragen“ (koordination/start/mitschrift.md) · Sprachauswahl + 8 Sprachen, Annahmen und Projektseite als Dateien auf cznay1, erster Prüflauf gestartet (nur Wortlaut).
 
 - 14.12. 02:15 · Konto 1 · Auftrag Steuerung: „Du darfst parallel zu Konto 2 an Wortlaut arbeiten“ · Projektseite (Soll-Konzept #p-mitschrift) auf den Stand von Konto 2 nachgezogen (Fortschritt 45 %, Bau erledigt, Prüflauf wartet); keine offenen Antworten des Inhabers; Frage „je Bildschirm wählen“ bleibt offen.
