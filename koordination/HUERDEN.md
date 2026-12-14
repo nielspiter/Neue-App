@@ -80,3 +80,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | fernbedienung | Multicast-Berechtigung für die TV-Suche (H2) | Apple | Antrag bei Apple (kostenlos); bis dahin Suche ohne SSDP | Inhaber (Apple-Konto) | offen |
 | fernbedienung | Herstellernamen/TV-Schnittstellen (H3) | Recht/Lizenz | nur beschreibend, keine Logos; Bedingungen der Schnittstellen prüfen | Inhaber | offen |
 | fernbedienung | Typenschild-Foto an KI-Anbieter (H5) | Daten verlassen das Handy | Datenblatt + Zustimmung (Kern) | Chat | offen |
+| wandklar | Gesundheitsaussagen zu Schimmel (keine Diagnose, keine Schimmelart, kein Gutachten) | Recht (Medizin/Haftung) | Texte und Hinweis prüfen lassen | Inhaber | offen |
+| wandklar | „PDF für Vermieter“ / Mängelanzeige: keine Rechtsberatung | Recht (Mietrecht) | Formulierung der Vorlage prüfen | Inhaber | offen |
+| wandklar | Fotos gehen zur KI-Auswertung (Proxy, nicht gespeichert) | Daten verlassen das Handy | im Datenblatt und in der Zustimmung ausweisen | Chat | offen |
+| wandklar | Schriften Bricolage Grotesque, Atkinson Hyperlegible, IBM Plex Mono in der App | Lizenz | OFL-Lizenztexte beilegen | Chat | offen |

@@ -16,7 +16,7 @@
  "zustaendig": "Konto 2 (1 App-Programmierung › Wandklar) bis Mi 16.12. 9:00",
  "ampel": "gelb",
  "fortschritt": 72,
- "stand": "Testversion 1 auf TestFlight. Testversion 2 (Klarblau, Befund „Stufe zuerst“) ist gebaut; ihr Prüflauf wartet auf einen freien Mac-Rechner bei GitHub (zweimal abgebrochen, kein Fehler im Code). App-Store-Texte in 8 Sprachen fertig.",
+ "stand": "Testversion 1 auf TestFlight. Testversion 2 (Klarblau, Befund „Stufe zuerst“) ist gebaut; ihr Prüflauf wartet auf einen freien Mac-Rechner bei GitHub (zweimal abgebrochen, kein Fehler im Code). App-Store-Texte in 8 Sprachen fertig. Astra Runde 1: einig bei Befund und Lüften, sonst Stellungnahme (Ehrlichkeit: keine cm ohne Maßstab, kein Schau-Protokoll; Profil zwei Reiter; Farbe Violett statt Blau).",
  "stand_datum": "2026-12-14",
  "naechstes": "Astra-Abstimmung abschließen (bis 3 Runden), dann App auf Grundstil Kreidekreis und Platz-1-Bildschirme umbauen, Prüflauf, Testversion 3.",
  "niels_muss": "Nichts. Wenn Sie wollen: Grunddesign und Varianten auf der Entwurfsseite ansehen und anders wählen.",
@@ -463,7 +463,7 @@
    "titel": "Design-Abstimmung mit Astra (bis 3 Runden)",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Runde 1 gestartet (anfrage.txt Lauf 39)",
+   "ergebnis": "Runde 1: einig bei Befund und Lüften; Stellungnahme geschrieben (abstimmung.md), Runde 2 folgt",
    "link": "",
    "stunden": 1
   },
@@ -486,6 +486,46 @@
    "ergebnis": "",
    "link": "",
    "stunden": 1
+  },
+  {
+   "nr": 37,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Gesundheitsaussagen prüfen lassen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 38,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Vermieter-PDF ohne Rechtsberatung prüfen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 39,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Datenblatt Fotos an KI",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 40,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: OFL-Lizenztexte der Schriften",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
   }
  ],
  "ergebnisse": [
