@@ -19,3 +19,10 @@ Bitte:
 2. Marktführer-Nachzeichnung je Tafel benennen. Dein Platz 1 je Bildschirm und 2–3 konkrete Verbesserungen.
 3. Stile 1–3: je ja/nein „wirkt leicht und modern wie eine aktuelle Spitzen-App?“, „wirkt wie KI-/Claude-Standard?“; Rangfolge und Dein Platz-1-Stil.
 4. Einwände mit Gewicht hoch/mittel/niedrig. Antworte auf Deutsch, knapp, mit Tabellen.
+
+NACHTRAG 15.12.2026 (Projektstandard Design des Inhabers, koordination/DESIGN_STANDARD.md, Vorrang): Grün, Braun, Rot, Ocker, Oliv, Terrakotta sind als Markenfarbe
+verboten (nur als Status-Ampel erlaubt). Vorbild Cal AI: Weiß/kühles Hellgrau, feine Karten (Radius 16–24, Schatten sehr leicht), SF Pro oder moderne Grotesk,
+große leichte Zahlen, ein Pillen-Hauptknopf. Homevia hat inzwischen vorläufig „Stillgrau“ eingebaut (Weiß, Grafit #17181B als Markenfarbe, Limette nur als kleiner
+Punkt „geschützt“, SF Pro). Bitte prüfe blind: (a) leicht, modern, hochwertig wie eine aktuelle Spitzen-App? (b) menschliches Design-Studio oder KI-Standard?
+(c) Ähnlich einer anderen App? Eigene Vorschläge nur mit freier Akzent-Familie (Schwarz/Monochrom, Kobalt, Himmelblau, Violett, Lila-Pink, Koralle, Orange,
+Petrol-Türkis, Limette, Gelb) – kein Grün als Markenfarbe.
