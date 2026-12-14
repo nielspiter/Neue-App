@@ -163,7 +163,8 @@ struct CorrectionResultView: View {
                 if audience == .adult {
                     Text(T("result.tasks.edit")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
                 }
-                ForEach(analysis.tasks.indices, id: \.self) { index in
+                // Fehler nach oben (Entwürfe v2, Zweitprüfer): falsch und halb richtig zuerst, sonst Reihenfolge des Blatts.
+                ForEach(mistakesFirst(analysis.tasks), id: \.self) { index in
                     TaskCard(task: $analysis.tasks[index], audience: audience, maxEditable: !analysis.pointsPrinted) {
                         syncSaved()
                     }
@@ -433,5 +434,21 @@ struct CorrectionResultView: View {
         guard let saved else { return }
         saved.update(analysis)
         try? context.save()
+    }
+}
+
+/// Indizes der Aufgaben: zuerst falsch, dann halb richtig, dann ohne Antwort, zuletzt richtig; innerhalb gleich wie auf dem Blatt.
+func mistakesFirst(_ tasks: [TaskResult]) -> [Int] {
+    func rank(_ verdict: Verdict) -> Int {
+        switch verdict {
+        case .wrong: return 0
+        case .partly: return 1
+        case .unanswered: return 2
+        case .correct: return 3
+        }
+    }
+    return tasks.indices.sorted { lhs, rhs in
+        let (l, r) = (rank(tasks[lhs].verdict), rank(tasks[rhs].verdict))
+        return l == r ? lhs < rhs : l < r
     }
 }

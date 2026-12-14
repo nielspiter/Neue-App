@@ -18,7 +18,7 @@ enum AppRecipe {
 
     static let theme = Theme(
         accent: graphite,
-        accentSecondary: Color(hex: 0xFFE45C),
+        accentSecondary: Color(hex: 0x6B7280),
         onAccent: onGraphite,
         fontDesign: .default,
         cornerRadius: 16,
