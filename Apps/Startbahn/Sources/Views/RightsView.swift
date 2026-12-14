@@ -4,7 +4,7 @@ import SwiftData
 import PhotoCore
 
 /// Fluggastrechte (SOLL.md V1, eigener Nutzen gegen Apple 4.3). Oben die offenen Ansprüche, darunter je Flug
-/// Betrag + Stempel + „Warum“ (Entwurf A). Der Prüfer bleibt immer gratis.
+/// Betrag + Kennzeichen + „Warum“ (Entwurf A, Runde 2). Der Prüfer bleibt immer gratis.
 struct RightsView: View {
     @Environment(AppNav.self) private var nav
     @Query(sort: \Flight.scheduledDeparture, order: .reverse) private var flights: [Flight]
@@ -23,7 +23,7 @@ struct RightsView: View {
                     PageTitle(text: T("rights.title"))
                     let total = open.reduce(0) { $0 + $1.rights.amount }
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(Double(total).money()).font(Typo.head(44)).foregroundStyle(total > 0 ? Palette.signal : Palette.ink)
+                        Text(Double(total).money()).font(Typo.light(48)).foregroundStyle(total > 0 ? Palette.signal : Palette.ink)
                             .minimumScaleFactor(0.6).lineLimit(1)
                         Text(T("rights.fromFlights", open.count)).font(Typo.text(14)).foregroundStyle(Palette.muted)
                     }
@@ -106,7 +106,7 @@ struct RightsDetailView: View {
                 .padding(.top, 4)
                 PageTitle(text: T(headlineKey(r.verdict)), size: 28)
                 HStack(alignment: .bottom, spacing: 12) {
-                    Text(Double(r.amount).money()).font(Typo.head(56)).foregroundStyle(r.amount > 0 ? Palette.signal : Palette.ink)
+                    Text(Double(r.amount).money()).font(Typo.light(64)).foregroundStyle(r.amount > 0 ? Palette.signal : Palette.ink)
                         .lineLimit(1).minimumScaleFactor(0.5)
                     Stamp(text: "EU 261").padding(.bottom, 10)
                 }

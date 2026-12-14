@@ -35,7 +35,7 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
-        UIAppFonts: [HeptaSlab-ExtraBold.ttf, Geist-Regular.ttf, Geist-SemiBold.ttf, Geist-ExtraBold.ttf, GeistMono-Bold.ttf]
+        UIAppFonts: [Geist-Light.ttf, Geist-Regular.ttf, Geist-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Startbahn liest mit der Kamera den Strichcode Ihrer Bordkarte. Das Bild wird nicht gespeichert und nicht übertragen."
         ITSAppUsesNonExemptEncryption: false

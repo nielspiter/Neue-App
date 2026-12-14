@@ -1,8 +1,8 @@
-# Erzeugt das App-Symbol (Resources/Assets.xcassets/AppIcon.appiconset/icon.png): Bordkarten-Abriss mit Klappziffer.
+# Erzeugt das App-Symbol (Resources/Assets.xcassets/AppIcon.appiconset/icon.png): helle Bordkarte mit Abriss auf Kobaltblau.
 # Aufruf: python3 icon_motif.py
 from PIL import Image, ImageDraw
 S = 1024
-NAVY, PAPER, RED = (15, 35, 71), (246, 243, 236), (215, 38, 30)
+NAVY, PAPER, RED = (36, 89, 255), (255, 255, 255), (240, 72, 62)  # Grundstil „Höhenluft“
 img = Image.new("RGB", (S, S), NAVY)
 d = ImageDraw.Draw(img)
 # Bordkarte (Papier) mit Abriss rechts

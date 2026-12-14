@@ -32,8 +32,13 @@ Wecker „Wecker › Flug-Tracker (stündlich)“ legt die Steuerung an – kein
 - Astra-Design-Ergebnis noch nicht da (Läufe 49385352801 läuft, 49389332431 wartet). Nicht parallel starten.
 - Marke begonnen: `marke/namen.md` (8 Namen, vorläufig Platz 1 Paxly, 2 Boarda, 3 Volaro, ungeprüft). Astra-Auftrag `frage-name-flugtracker-1` in anfrage.txt (cznay1).
 
+## Stand 14.12.2026 23:25 Wien
+- Aufträge 22:55/23:00/23:05 umgesetzt: Grundstil „Bordkarte“ fiel durch (Creme, Serife, Stempel) → Runde 2 mit 3 hellen Stilen (`entwuerfe/gen2.py`, Bilder in `entwuerfe/bilder/`),
+  Platz 1 **Höhenluft** in der App eingebaut (Palette, Brand-Bausteine, Schriften nur noch Geist Light/Regular/SemiBold, App-Symbol blau/weiß). Runde 1 in `entwuerfe/alt/`.
+- Astra: Auftrag `frage-design-flugtracker-2` (≥ 3 eigene Stile + Blindurteil) in anfrage.txt; Entwurfs-Frage `fragen/flugtracker-entwuerfe-v2.json` (cznay1).
+
 ## Nächste Schritte (in dieser Reihenfolge)
-1. Astra-Ergebnis lesen (`docs/qualitaet/gegenlesen/frage-design-flugtracker-1.md`), Runde 2 falls nötig, `abstimmung.md`; Änderungen in `Palette`/Bildschirme übernehmen.
+1. Astra-Ergebnisse `frage-design-flugtracker-2.md` (gilt vor -1) und `frage-name-flugtracker-1.md` lesen; blind gemeinsam bewerten, bis 3 Runden, `entwuerfe/abstimmung.md`; Sieger in `Palette`/Brand übernehmen.
 2. Marke (SOLL.md Nachtrag 19:40/19:50 auf cznay1): Name „Startbahn“ international prüfen (8 Sprachen, Marken, App Store), ≥ 8 Namen + ≥ 3 Symbole mit Astra, Abschnitt „Marke und Gestaltung“ in SOLL.md.
 3. STORE.md (8 Sprachen), Hilfe-/Datenschutzseite `docs/startbahn/` (Pfad wie andere Apps prüfen), screenshots.txt.
 4. Bordkarte scannen (Strichcode BCBP lesen, auf dem Gerät) als nächste Funktion; Live-Aktivität später.

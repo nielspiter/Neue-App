@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start (Entwurf A „Nächster Abflug als Klappziffer + Bordkarte“): Abflugzeit groß in Klappziffern, darunter die Bordkarte
+/// Start (Entwurf A Runde 2 „Nächster Abflug als große Zeit + Bordkarte“): Abflugzeit groß und leicht, darunter die Bordkarte
 /// und der Umsteige-Zeitstreifen, danach die Abflugtafel der kommenden und die vergangenen Flüge. Keine Karte.
 struct FlightsView: View {
     @Environment(AppNav.self) private var nav
@@ -57,7 +57,7 @@ struct FlightsView: View {
         }
         HStack(alignment: .bottom, spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
-                FlapText(text: f.departure.clock(in: tz), size: 26, warn: f.departureDelayMinutes >= 15)
+                FlapText(text: f.departure.clock(in: tz), size: 30, warn: f.departureDelayMinutes >= 15)
                 FieldLabel(text: dayWord(f.departure) + " · " + (f.originAirport?.city ?? f.origin))
             }
             Spacer()

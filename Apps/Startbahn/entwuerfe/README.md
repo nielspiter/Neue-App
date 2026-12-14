@@ -1,9 +1,11 @@
-# Entwürfe Startbahn (Flug-Tracker) · Runde 1 (14.12.2026, Konto 2)
+# Entwürfe Startbahn (Flug-Tracker) · Runde 2 (14.12.2026 23:20 Wien, Konto 2)
 
-- `gen.py` → `auswahl.html` (Grundstil-Knöpfe färben alle eigenen Entwürfe um), `render.js` → `bilder/`, `grau/`.
-- 5 eigene Grundstile (Stilregister cznay1): **Bordkarte** (Empfehlung; Hepta Slab / Geist, Geist Mono; #0F2347 auf #F6F3EC, Signalrot #D7261E),
-  Klappanzeige (Antonio / Geologica; #FFB000 auf #15161B), Flugschreiber (Tektur / Inclusive Sans; #FF6A13 auf #EFEFEC),
-  Höhenkarte (Reddit Sans / Reddit Mono; Magenta #B0127A auf #F3F6F1), Nachtflug (Funnel Display / Funnel Sans, Kode Mono; #6BE3C1 auf #0A1020).
-- Bildschirme: Start, Flug hinzufügen, Flug-Detail, Fluggastrechte, Logbuch, Bezahlseite; je 1× „So macht es der Marktführer (Flighty)“ + 3 eigene (A = Empfehlung).
-- Markenzeichen: **Klappziffern** (Abflugtafel) und **Bordkarten-Abriss** (Perforation); dazu Umsteige-Zeitstreifen und EU-261-Stempel.
-- Bewertung: `bewertung.md`; Abstimmung mit Astra: `abstimmung.md`.
+Anlass: SOLL.md Nachträge 22:55 („leicht und modern, Vorbild Cal AI“) und 23:00 („kein Claude-Look, kein Beige“), Auftrag 23:05.
+Runde 1 (Grundstil „Bordkarte“: Creme-Papier, Hepta-Slab-Serife, dunkle Klappziffer-Kästen, Stempel) fällt durch und liegt in `alt/`.
+
+- `gen2.py` → `auswahl.html` (lädt die Bildschirm-Aufbauten aus `alt/gen.py`, neue Optik; prüft automatisch, dass kein Hintergrund im Beige-Bereich liegt),
+  `render2.js` → `bilder/` (Start in allen 3 Stilen, alle Varianten im empfohlenen Stil), `grau/` (Graustufen-Gegenprobe Platz 1).
+- 3 neue Claude-Grundstile: **Höhenluft** (Empfehlung; Geist Light/Regular/SemiBold; Kobalt #2459FF auf #FFFFFF, Flächen #F3F5F9, Koralle #F0483E nur für Verspätung/Geld),
+  **Lagune** (Manrope; Petrol #008C95 auf #F7FAFB), **Startlicht** (Inter Tight; Signal-Orange #FF6A13 auf #FFFFFF).
+- Markenzeichen neu: große, leichte Zeit mit feiner Ziffernfuge (statt dunkler Klappziffer-Kästen) und helle Bordkarte mit feiner Perforation, Schatten statt Rahmen.
+- Astra entwirft ≥ 3 eigene Grundstile (Auftrag `frage-design-flugtracker-2`), danach gemeinsame Blindbewertung bis 3 Runden (`abstimmung.md`).

@@ -20,7 +20,7 @@ struct ProfileView: View {
                     LabeledContent(T("me.flights"), value: "\(flights.count)")
                     LabeledContent(T("me.upcoming"), value: "\(flights.filter { $0.isUpcoming() }.count)")
                 } header: {
-                    Text(T("tab.me")).font(Typo.head(32)).foregroundStyle(Palette.ink).textCase(nil)
+                    Text(T("tab.me")).font(Typo.head(30)).foregroundStyle(Palette.ink).textCase(nil)
                 }
 
                 Section(T("me.settings")) {

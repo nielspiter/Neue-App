@@ -1,38 +1,41 @@
 import SwiftUI
 import PhotoCore
 
-/// Schriften des Grundstils „Bordkarte“: Hepta Slab für Überschriften und Flughafen-Kürzel, Geist für Text,
-/// Geist Mono für Zeiten, Nummern und Bezeichnungen (alle SIL Open Font License, `Resources/Fonts`).
-/// Alle Größen wachsen mit der Textgröße des iPhones mit.
+/// Schriften des Grundstils „Höhenluft“: nur Geist (SIL Open Font License, `Resources/Fonts`) in Light, Regular und SemiBold –
+/// moderne Grotesk, große Zahlen leicht. Alle Größen wachsen mit der Textgröße des iPhones mit.
 enum Typo {
     static func head(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
-        .custom("HeptaSlab-ExtraBold", size: size, relativeTo: style)
+        .custom("Geist-SemiBold", size: size, relativeTo: style)
     }
 
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        let name: String
         switch weight {
-        case .bold, .heavy, .black: name = "Geist-ExtraBold"
-        case .semibold, .medium: name = "Geist-SemiBold"
-        default: name = "Geist-Regular"
+        case .bold, .heavy, .black, .semibold, .medium: return .custom("Geist-SemiBold", size: size, relativeTo: style)
+        case .light, .thin, .ultraLight: return .custom("Geist-Light", size: size, relativeTo: style)
+        default: return .custom("Geist-Regular", size: size, relativeTo: style)
         }
-        return .custom(name, size: size, relativeTo: style)
     }
 
+    /// Zeiten, Nummern, Kürzel: gleich breite Ziffern.
     static func mono(_ size: CGFloat, _ style: Font.TextStyle = .body) -> Font {
-        .custom("GeistMono-Bold", size: size, relativeTo: style)
+        .custom("Geist-SemiBold", size: size, relativeTo: style).monospacedDigit()
     }
 
-    /// Kleine Bezeichnung in Großbuchstaben (wie auf einer Bordkarte).
-    static let label = mono(10.5, .caption2)
+    /// Große, leichte Zahlen (Zeiten, Beträge, Zähler).
+    static func light(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
+        .custom("Geist-Light", size: size, relativeTo: style).monospacedDigit()
+    }
+
+    /// Kleine Bezeichnung über einem Wert.
+    static let label = text(12, .regular, .caption)
 }
 
 /// Bezeichnung über einem Wert: „GATE“, „SITZ“.
 struct FieldLabel: View {
     let text: String
     var body: some View {
-        Text(text.uppercased(with: AppLang.locale))
-            .font(Typo.label).tracking(0.8)
+        Text(text)
+            .font(Typo.label)
             .foregroundStyle(Palette.muted)
             .lineLimit(1).minimumScaleFactor(0.7)
     }
@@ -55,23 +58,34 @@ struct SectionRow: View {
     }
 }
 
-/// Markenzeichen 1: Klappziffern wie auf der Abflugtafel. Jedes Zeichen in eigenem Feld mit Mittelfuge.
+/// Markenzeichen 1 (Runde 2): große, leichte Zeit wie eine Anzeigetafel ohne Kästen – feine Fuge unter jeder Ziffer.
+/// Klein (unter 20 pt) als ruhige Marke mit getönter Fläche, z. B. „OK“ in der Abflugliste.
 struct FlapText: View {
     let text: String
     var size: CGFloat = 22
     var warn = false
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 2) {
-            ForEach(Array(text.enumerated()), id: \.offset) { _, ch in
-                Text(String(ch))
-                    .font(Typo.mono(size, .title2))
-                    .foregroundStyle(warn ? Color.white : Palette.paper)
-                    .frame(minWidth: size * 0.86)
-                    .padding(.vertical, size * 0.22).padding(.horizontal, 1)
-                    .background(warn ? Palette.signal : Palette.ink, in: RoundedRectangle(cornerRadius: 2))
-                    .overlay { Rectangle().fill(Palette.paper.opacity(0.45)).frame(height: 1) }
+        Group {
+            if size < 20 {
+                Text(text)
+                    .font(Typo.text(12, .semibold, .caption))
+                    .foregroundStyle(warn ? Palette.signal : Palette.accent)
+                    .padding(.horizontal, 9).padding(.vertical, 5)
+                    .background(warn ? Palette.signalTint : Palette.tint, in: Capsule())
+            } else {
+                HStack(spacing: 1) {
+                    ForEach(Array(text.enumerated()), id: \.offset) { _, ch in
+                        Text(String(ch))
+                            .font(Typo.light(size * 1.6))
+                            .foregroundStyle(warn ? Palette.signal : Palette.ink)
+                            .overlay(alignment: .bottom) {
+                                if ch.isNumber {
+                                    Rectangle().fill(warn ? Palette.signal : Palette.hair).frame(height: 1.5)
+                                }
+                            }
+                    }
+                }
             }
         }
         .fixedSize()
@@ -80,7 +94,7 @@ struct FlapText: View {
     }
 }
 
-/// Markenzeichen 2: Bordkarte mit Perforation und Abriss rechts. Links der Inhalt, rechts der Abschnitt.
+/// Markenzeichen 2: helle Bordkarte mit feiner Perforation und Abriss rechts, Schatten statt Rahmen. Links der Inhalt, rechts der Abschnitt.
 struct BoardingPass<Main: View, Stub: View>: View {
     var stubWidth: CGFloat = 96
     var emphasized = false
@@ -92,19 +106,21 @@ struct BoardingPass<Main: View, Stub: View>: View {
             main.padding(.horizontal, 14).padding(.vertical, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Rectangle().fill(Color.clear).frame(width: 2)
-                .overlay(Rectangle().stroke(Palette.ink, style: StrokeStyle(lineWidth: 2, dash: [5, 4])))
+                .overlay(Rectangle().stroke(Palette.hair, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
             stub.padding(.vertical, 12).padding(.horizontal, 6)
                 .frame(width: stubWidth)
         }
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius).stroke(Palette.ink, lineWidth: emphasized ? 2.5 : Palette.rule))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
+            .stroke(emphasized ? Palette.accent : Palette.hair, lineWidth: emphasized ? 2 : Palette.rule))
+        .shadow(color: Palette.shadow, radius: 10, y: 4)
         .overlay(alignment: .topTrailing) { notch.offset(x: -(stubWidth - 7), y: -9) }
         .overlay(alignment: .bottomTrailing) { notch.offset(x: -(stubWidth - 7), y: 9) }
     }
 
     private var notch: some View {
-        Circle().fill(Palette.paper).frame(width: 16, height: 16)
-            .overlay(Circle().stroke(Palette.ink, lineWidth: Palette.rule))
+        Circle().fill(Palette.paper).frame(width: 14, height: 14)
+            .overlay(Circle().stroke(Palette.hair, lineWidth: Palette.rule))
             .accessibilityHidden(true)
     }
 }
@@ -124,19 +140,19 @@ struct FlightPass: View {
         BoardingPass {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(from).font(Typo.head(34, .largeTitle))
+                    Text(from).font(Typo.light(36))
                     Spacer(minLength: 4)
                     Text(aircraft.isEmpty ? FlightNumber.display(number) : FlightNumber.display(number) + " · " + aircraft)
                         .font(Typo.label).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.6)
                     Spacer(minLength: 4)
-                    Text(to).font(Typo.head(34, .largeTitle))
+                    Text(to).font(Typo.light(36))
                 }
                 HStack {
-                    Text(dep.clock(in: Airports.find(from)?.timeZone)).font(Typo.mono(15))
+                    Text(dep.clock(in: Airports.find(from)?.timeZone)).font(Typo.text(15).monospacedDigit())
                     Spacer()
                     Text(Int(arr.timeIntervalSince(dep) / 60).hoursMinutes).font(Typo.text(12)).foregroundStyle(Palette.muted)
                     Spacer()
-                    Text(arr.clock(in: Airports.find(to)?.timeZone)).font(Typo.mono(15))
+                    Text(arr.clock(in: Airports.find(to)?.timeZone)).font(Typo.text(15).monospacedDigit())
                 }
             }
             .foregroundStyle(Palette.ink)
@@ -172,12 +188,12 @@ struct ConnectionStrip: View {
                     Text(T("conn.spare", spare.hoursMinutes)).frame(maxWidth: .infinity).background(tone)
                 }
             }
-            .font(Typo.mono(11, .caption)).foregroundStyle(Color.white)
+            .font(Typo.text(11, .semibold, .caption)).foregroundStyle(Color.white)
             .lineLimit(1).minimumScaleFactor(0.6)
         }
-        .frame(height: 30)
-        .clipShape(RoundedRectangle(cornerRadius: Palette.radius))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius).stroke(Palette.ink, lineWidth: Palette.rule))
+        .frame(height: 26)
+        .background(Palette.surface)
+        .clipShape(Capsule())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T(bufferKey) + ", " + T("conn.spare", max(spare, 0).hoursMinutes))
     }
@@ -195,10 +211,10 @@ struct ConnectionStrip: View {
 struct SampleTag: View {
     var body: some View {
         Text(T("sample.tag"))
-            .font(Typo.mono(9, .caption2)).tracking(1)
+            .font(Typo.text(9.5, .semibold, .caption2))
             .foregroundStyle(Palette.muted)
-            .padding(.horizontal, 4).padding(.vertical, 2)
-            .overlay(RoundedRectangle(cornerRadius: 2).stroke(Palette.muted, lineWidth: 1))
+            .padding(.horizontal, 7).padding(.vertical, 3)
+            .background(Palette.surface, in: Capsule())
             .accessibilityLabel(T("sample.a11y"))
     }
 }
@@ -208,25 +224,24 @@ struct OutlineTag: View {
     let text: String
     var color: Color = Palette.ink
     var body: some View {
-        Text(text.uppercased(with: AppLang.locale))
-            .font(Typo.mono(10, .caption2)).tracking(0.6)
+        Text(text)
+            .font(Typo.text(11, .semibold, .caption2))
             .foregroundStyle(color)
-            .padding(.horizontal, 6).padding(.vertical, 3)
-            .overlay(RoundedRectangle(cornerRadius: Palette.radius).stroke(color, lineWidth: 1.5))
+            .padding(.horizontal, 9).padding(.vertical, 4)
+            .background(color.opacity(0.1), in: Capsule())
             .lineLimit(1)
     }
 }
 
-/// Stempel „EU 261“ beim Betrag (Rechte-Bildschirm).
+/// Kennzeichen „EU 261“ beim Betrag (Runde 2: ruhige getönte Marke statt Stempel).
 struct Stamp: View {
     let text: String
     var body: some View {
-        Text(text.uppercased(with: AppLang.locale))
-            .font(Typo.head(13, .footnote))
-            .foregroundStyle(Palette.signal)
-            .padding(.horizontal, 8).padding(.vertical, 5)
-            .overlay(RoundedRectangle(cornerRadius: Palette.radius).stroke(Palette.signal, lineWidth: 2.5))
-            .rotationEffect(.degrees(-5))
+        Text(text)
+            .font(Typo.text(12, .semibold, .caption))
+            .foregroundStyle(Palette.accent)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(Palette.tint, in: Capsule())
     }
 }
 
@@ -239,7 +254,7 @@ struct TableRow<Content: View>: View {
             .padding(.vertical, 11)
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .top) {
-                Rectangle().fill(strong ? Palette.ink : Palette.hair).frame(height: strong ? Palette.rule : 1)
+                Rectangle().fill(Palette.hair).frame(height: 1)
             }
     }
 }
@@ -249,7 +264,7 @@ struct PageTitle: View {
     let text: String
     var size: CGFloat = 32
     var body: some View {
-        Text(text).font(Typo.head(size)).foregroundStyle(Palette.ink)
+        Text(text).font(Typo.head(size * 0.94)).tracking(-0.4).foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 6).padding(.bottom, 10)
@@ -262,11 +277,11 @@ struct BlockButtonStyle: ButtonStyle {
     var outlined = false
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Typo.head(15, .headline))
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .font(Typo.text(16, .semibold, .headline))
+            .frame(maxWidth: .infinity, minHeight: 54)
             .foregroundStyle(outlined ? Palette.ink : Palette.onAccent)
-            .background(outlined ? Color.clear : Palette.accent, in: RoundedRectangle(cornerRadius: Palette.radius))
-            .overlay(RoundedRectangle(cornerRadius: Palette.radius).stroke(Palette.ink, lineWidth: outlined ? Palette.rule : 0))
+            .background(outlined ? Palette.card : Palette.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.hair, lineWidth: outlined ? 1 : 0))
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }

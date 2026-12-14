@@ -72,13 +72,11 @@ struct LogbookView: View {
             FieldLabel(text: T("log.earth")).padding(.top, 14)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Rectangle().fill(Palette.ink)
-                    Rectangle().fill(Palette.paper.opacity(0.6)).frame(height: 2).padding(.horizontal, 6)
-                    Rectangle().fill(Palette.signal).frame(width: geo.size.width * share)
+                    Capsule().fill(Palette.surface)
+                    Capsule().fill(Palette.accent).frame(width: max(8, geo.size.width * share))
                 }
             }
-            .frame(height: 22)
-            .clipShape(RoundedRectangle(cornerRadius: Palette.radius))
+            .frame(height: 10)
             HStack {
                 FieldLabel(text: "0 km")
                 Spacer()
@@ -88,9 +86,10 @@ struct LogbookView: View {
             }
             .padding(.top, 4)
         }
-        .padding(12)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius).stroke(Palette.ink, lineWidth: Palette.rule))
+        .padding(16)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: Palette.rule))
+        .shadow(color: Palette.shadow, radius: 10, y: 4)
         .accessibilityElement(children: .combine)
     }
 
@@ -106,7 +105,7 @@ struct LogbookView: View {
     private func counter(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             FieldLabel(text: label)
-            FlapText(text: value, size: 18)
+            Text(value).font(Typo.light(34)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
         }
     }
 

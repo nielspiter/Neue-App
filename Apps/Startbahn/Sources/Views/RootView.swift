@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Hauptbereich (Entwurf: flache Leiste mit Linie oben, Beschriftung immer sichtbar):
+/// Hauptbereich (Entwurf Runde 2: helle Leiste mit feiner Linie oben, Beschriftung immer sichtbar, Auswahl in Akzentfarbe):
 /// Flüge · Suche · Rechte · Logbuch · Ich. Eigene Leiste, weil `TabShell` des Kerns einen Kamera-Knopf mit Foto-Auswertung startet.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
@@ -48,7 +48,7 @@ struct RootView: View {
         .padding(.top, 6)
         .frame(maxWidth: .infinity)
         .background(Palette.paper.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: Palette.rule) }
+        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: Palette.rule) }
     }
 
     private func tabButton(_ tab: AppNav.Tab, _ key: String, _ symbol: String) -> some View {
@@ -58,11 +58,10 @@ struct RootView: View {
             nav.tab = tab
         } label: {
             VStack(spacing: 4) {
-                Rectangle().fill(on ? Palette.accent : Color.clear).frame(width: 24, height: 3)
-                Image(systemName: symbol).font(.system(size: 19, weight: on ? .bold : .regular)).frame(height: 24)
+                Image(systemName: symbol).font(.system(size: 19, weight: on ? .semibold : .regular)).frame(height: 24)
                 Text(T(key)).font(Typo.text(10.5, .semibold, .caption2)).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .foregroundStyle(on ? Palette.ink : Palette.muted)
+            .foregroundStyle(on ? Palette.accent : Palette.muted)
             .frame(maxWidth: .infinity, minHeight: 50)
             .contentShape(Rectangle())
         }

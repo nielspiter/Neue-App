@@ -61,5 +61,12 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
 ## Kein KI-Look (Inhaber 14.12.2026, SOLL.md Nachtrag 18:15 B, feste Anforderung)
 - Keine weichen Schattenkarten, keine 2×2-Zahlenkacheln, kein Symbol im farbigen Kreis, keine Begrüßung, kein Fortschrittsring,
   keine Verläufe/Glas, keine Emoji, keine zentrierten Leer-Zustände.
-- Eigene Markenzeichen: **Abflugtafel-Zeile** (Klappziffern-Raster als Zeitanzeige) und **Bordkarten-Abriss** (Detail als Bordkarte mit
-  Perforation); eigenes Schriftpaar, Grundstil aus 5 eigenen Stilwelten, Prüfung blind durch Unter-Agent und Astra.
+- Eigene Markenzeichen (Runde 2): **große, leichte Abflugzeit** mit feiner Ziffernfuge und **helle Bordkarte** mit feiner Perforation
+  (Schatten statt Rahmen); eigenes Schriftbild (Geist Light/Regular/SemiBold), Grundstil „Höhenluft“ aus 3 Claude- und ≥ 3 Astra-Stilen,
+  Prüfung blind durch Unter-Agent und Astra.
+
+## Grundstil leicht und modern (Inhaber 14.12.2026, SOLL.md Nachträge 22:55 und 23:00, Sperrkriterium)
+- Hell und luftig wie eine aktuelle Spitzen-App (Bezug Cal AI): reines Weiß #FFFFFF, kühles Hellgrau #F3F5F9 für Flächen, ein Akzent Kobalt #2459FF,
+  Koralle #F0483E nur für Verspätung und Geld; große leichte Zahlen, feine Linien, dezente Schatten, sanft gerundet (18 pt).
+- Verboten: Beige/Creme/Papier, Serifen-Titel, Stempel, dunkle Bänder und Kästen, dicke Rahmen, Retro/Etiketten. Runde 1 „Bordkarte“ ist deshalb ersetzt (`entwuerfe/alt/`).
+- Prüfung: `entwuerfe/gen2.py` prüft den Hintergrund automatisch gegen den Beige-Bereich; Blindfrage „leicht und modern? KI-/Claude-Look?“ an Unter-Agent und Astra.

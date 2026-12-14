@@ -85,22 +85,27 @@ enum AppRecipe {
     }
 }
 
-/// Grundstil „Bordkarte“ (Platz 1, `entwuerfe/bewertung.md`): altweißes Papier, Marineblau, Signalrot nur für Verspätung
-/// und Geld. Alle Farben nur hier (gleiche Rollen wie `entwuerfe/gen.py`), damit ein Stilwechsel ohne Umbau geht.
+/// Grundstil „Höhenluft“ (Entwürfe Runde 2, SOLL.md 22:55 „leicht und modern“ und 23:00 „kein Beige“): reines Weiß, kühles Hellgrau
+/// für Flächen, Kobaltblau als einziger Akzent, Korallrot nur für Verspätung und Geld. Alle Farben nur hier (gleiche Rollen wie
+/// `entwuerfe/gen2.py`), damit ein Stilwechsel ohne Umbau geht. Runde 1 („Bordkarte“) liegt in `entwuerfe/alt/`.
 enum Palette {
-    static let accent = dynamic(0x0F2347, 0xEDE8DC)
-    static let onAccent = dynamic(0xF6F3EC, 0x0E1626)
-    static let ink = dynamic(0x0F2347, 0xEDE8DC)
-    static let signal = dynamic(0xD7261E, 0xFF6B5E)
-    static let good = dynamic(0x1D7A4A, 0x5CCB8E)
-    static let muted = dynamic(0x5B6478, 0xA3AABB)
-    static let hair = dynamic(0xDCD6C8, 0x2A3550)
-    static let tint = dynamic(0xECE6D8, 0x1D2944)
-    static let paper = dynamic(0xF6F3EC, 0x0E1626)
-    static let card = dynamic(0xFFFDF8, 0x16203A)
+    static let accent = dynamic(0x2459FF, 0x6E8FFF)
+    static let onAccent = dynamic(0xFFFFFF, 0xFFFFFF)
+    static let ink = dynamic(0x0B1220, 0xEEF1F6)
+    static let signal = dynamic(0xF0483E, 0xFF6B62)
+    static let good = dynamic(0x12A06B, 0x3BC98F)
+    static let muted = dynamic(0x6B7385, 0x9AA3B5)
+    static let hair = dynamic(0xE4E8EF, 0x262C38)
+    static let tint = dynamic(0xEDF2FF, 0x1C2640)
+    static let signalTint = dynamic(0xFFECEB, 0x3A1C1C)
+    static let surface = dynamic(0xF3F5F9, 0x161A22)
+    static let paper = dynamic(0xFFFFFF, 0x0C0F14)
+    static let card = dynamic(0xFFFFFF, 0x12161D)
     /// Ecken und Linien des Stils.
-    static let radius: CGFloat = 3
-    static let rule: CGFloat = 1.5
+    static let radius: CGFloat = 18
+    static let rule: CGFloat = 1
+    /// Dezenter Schatten statt dicker Rahmen.
+    static let shadow = Color.black.opacity(0.06)
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in

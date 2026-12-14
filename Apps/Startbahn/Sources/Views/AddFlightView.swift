@@ -33,15 +33,14 @@ struct AddFlightView: View {
                     PageTitle(text: T("add.title"))
                     FieldLabel(text: T("add.number"))
                     TextField(T("add.number.hint"), text: $number)
-                        .font(Typo.mono(22, .title2))
+                        .font(Typo.light(26, .title2))
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .focused($focused)
                         .submitLabel(.search)
                         .onSubmit(search)
                         .padding(12)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius))
-                        .overlay(RoundedRectangle(cornerRadius: Palette.radius).stroke(Palette.ink, lineWidth: Palette.rule))
+                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .padding(.top, 6)
                         .accessibilityIdentifier("flightNumber")
 
@@ -89,12 +88,12 @@ struct AddFlightView: View {
 
     private func chip(_ text: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(text.uppercased(with: AppLang.locale))
-                .font(Typo.mono(11, .caption))
-                .padding(.horizontal, 9).padding(.vertical, 7)
-                .foregroundStyle(on ? Palette.paper : Palette.ink)
-                .background(on ? Palette.ink : Color.clear, in: RoundedRectangle(cornerRadius: Palette.radius))
-                .overlay(RoundedRectangle(cornerRadius: Palette.radius).stroke(Palette.ink, lineWidth: Palette.rule))
+            Text(text)
+                .font(Typo.text(13, .semibold, .footnote))
+                .padding(.horizontal, 13).padding(.vertical, 8)
+                .foregroundStyle(on ? Palette.onAccent : Palette.ink)
+                .background(on ? Palette.accent : Palette.card, in: Capsule())
+                .overlay(Capsule().stroke(on ? Palette.accent : Palette.hair, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])

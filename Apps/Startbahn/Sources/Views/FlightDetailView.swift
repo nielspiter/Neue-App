@@ -30,15 +30,15 @@ struct FlightDetailView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         FieldLabel(text: T("detail.dep.planned"))
                         HStack(spacing: 8) {
-                            FlapText(text: flight.scheduledDeparture.clock(in: depTZ), size: 18)
+                            FlapText(text: flight.scheduledDeparture.clock(in: depTZ), size: 20)
                             Text("→").foregroundStyle(Palette.muted)
-                            FlapText(text: flight.departure.clock(in: depTZ), size: 18, warn: flight.departureDelayMinutes >= 15)
+                            FlapText(text: flight.departure.clock(in: depTZ), size: 20, warn: flight.departureDelayMinutes >= 15)
                         }
                         FieldLabel(text: T("detail.arr.planned")).padding(.top, 8)
                         HStack(spacing: 8) {
-                            FlapText(text: flight.scheduledArrival.clock(in: arrTZ), size: 18)
+                            FlapText(text: flight.scheduledArrival.clock(in: arrTZ), size: 20)
                             Text("→").foregroundStyle(Palette.muted)
-                            FlapText(text: flight.arrival.clock(in: arrTZ), size: 18, warn: flight.arrivalDelayMinutes >= 15)
+                            FlapText(text: flight.arrival.clock(in: arrTZ), size: 20, warn: flight.arrivalDelayMinutes >= 15)
                         }
                         if flight.status == .cancelled {
                             Text(T("status.cancelled")).font(Typo.mono(12, .caption)).foregroundStyle(Palette.signal)
