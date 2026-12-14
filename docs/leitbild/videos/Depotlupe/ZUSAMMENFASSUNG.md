@@ -1,223 +1,308 @@
 # Leitbild aus Videos: Depotlupe
 
-Grundlage: 33 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 19:14 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
+Grundlage: 45 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 19:31 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
 
-Here is the factual synthesis based on the provided video evaluations.
+# Leitbild-Beschreibung: Portfolio- und Depot-Tracker
 
-## Kurzurteil (3 Sätze)
-Die analysierten Plattformen zeigen, dass ein moderner Portfolio-Tracker eine feingliedrige Balance zwischen hochpräziser Datenanalyse, automatisiertem Multi-Broker-Import und intuitiver Benutzeroberfläche bieten muss. Während getquin und der Finanzfluss Copilot mit komfortabler offener Bankanbindung und umfassender Vermögenskonsolidierung überzeugen, setzen Parqet Maßstäbe beim lokalen PDF-Massenimport und TradingView in der professionellen, interaktiven Chartanalyse. Für die eigene App „Depotlupe“ gilt es, diese Stärken zu vereinen, indem ein hürdenloses Onboarding mit tiefgehenden Risikoanalysen, flexiblen Dividenden-Tracking-Optionen und einer transparenten, nicht blockierenden Premium-Struktur kombiniert wird.
+## Kurzurteil
+Die analysierten Videoauswertungen bieten eine detaillierte technische und konzeptionelle Grundlage für die Entwicklung eines modernen Multi-Asset-Portfolio-Trackers. Während spezialisierte Analyseplattformen wie TradingView durch eine hohe Interaktivität und Echtzeit-Charts überzeugen, fokussieren sich getquin, Parqet und der Finanzfluss Copilot auf das nutzerfreundliche Konsolidieren unterschiedlicher Depot- und Anlageklassen. Das reibungslose Zusammenspiel zwischen automatisierten Banken-Schnittstellen, robusten PDF-Uploads und tiefgehenden Analyse-Dashboards definiert hierbei den Branchenstandard für den langfristigen Vermögensaufbau.
+
+---
 
 ## Menüleiste
 
-Die folgende Tabelle fasst die in den Videos gezeigten Navigationsstrukturen zusammen. 
+Die Navigationsstrukturen unterscheiden sich stark zwischen den jeweiligen Plattformen sowie zwischen den Versionen (Mobile App vs. Desktop-Webanwendung). Die folgende Tabelle fasst die in den Videos gezeigten Menüleisten zusammen:
 
-*Hinweis zu Widersprüchen:* Bei **TradingView Mobile** weichen ältere Videos oder Store-Screenshots (V5 bei 01:12, V21 bei 00:00, V22 bei 00:11) ab und zeigen Reiter wie „News“ oder „Notifications“. Die neueren Versionen von 2025/2026 (V1 bei 00:00, V4 bei 00:49, V6 bei 00:43, V17 bei 00:29, V18 bei 01:03, V19 bei 06:30) haben sich auf die unten aufgeführte, standardisierte 5-Reiter-Struktur geeinigt, welche somit als aktuell gilt. Bei **getquin Web** wurde das ältere horizontale Menü (V8 bei 04:10) in der neueren 2026-Fassung (V31 bei 00:00) durch eine optimierte Kopfzeilen-Navigation mit Dropdowns ersetzt.
+| App / System | Position | Name original | Deutsch | Inhalt | Quelle (Video-Nr. & Zeitmarke) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TradingView (Mobile Standard 2026)** | Unten | `Watchlist` | Beobachtungsliste | Eigene Listen und Standard-Indizes | V1 (00:00), V4 (00:49), V6 (00:43), V17 (00:29), V18 (01:03), V19 (06:30), V23 (00:00) |
+| | Unten | `Chart` | Diagramm / Kursverlauf | Interaktive Zeichenfläche & Indikatoren | V1 (00:34), V4 (00:49), V6 (00:44), V17 (03:47), V18 (01:41), V19 (06:30), V23 (00:45) |
+| | Unten | `Explore` | Entdecken | Markttrends, Brokerverzeichnis, News | V1 (01:20), V4 (00:49), V6 (00:45), V17 (08:51), V18 (07:51), V19 (06:30), V23 (01:11) |
+| | Unten | `Community` | Gemeinschaft | Ideen-Feed, Diskussionsrunden | V1 (02:01), V4 (00:49), V6 (00:47), V17 (09:32), V18 (05:41), V19 (06:30), V23 (01:11) |
+| | Unten | `Menu` | Menü | Profileinstellungen, Abos, Support | V1 (03:07), V4 (00:49), V6 (00:48), V17 (09:58), V18 (01:03), V19 (06:30), V23 (01:11) |
+| **getquin (Mobile)** | Unten | `HOME` / `Dashboard` | Startseite / Feed | Live-Nettovermögen, Community-Beiträge | V2 (04:40), V8 (00:56), V9 (17:26), V33 (01:33), V37 (00:19) |
+| | Unten | `WATCHLIST` / `Feed` | Beobachtungsliste / Feed | Kursüberwachung & Social Interaktionen | V2 (04:40), V8 (00:56), V9 (19:07), V33 (01:33), V37 (00:19) |
+| | Unten | `PORTFOLIO` / `Search` | Portfolio / Suche | Aggregierte Depots, Asset-Suche | V2 (04:40), V8 (00:56), V9 (19:04), V33 (01:33), V37 (00:19) |
+| | Unten | `SUCHE` / `Watchlist` | Suche / Watchlist | Globales Suchfeld, eigene Kurslisten | V2 (04:40), V8 (00:56), V9 (19:10), V33 (01:33), V37 (00:19) |
+| | Unten | `LEARN` / `Profile` | Lernen / Profil | Experten-Depots, Profil & Einstellungen | V2 (04:40), V8 (00:56), V9 (19:12), V37 (00:19) |
+| **getquin (Web - Sidebar-Layout)** | Links | `Overview` | Übersicht | Gesamtnettovermögen, verbundene Depots | V26 (01:29), V28 (00:00), V29 (00:00), V38 (00:00) |
+| | Links | `Investments` | Investitionen | Vermögenswerte, Performance, Diagramm | V26 (01:29), V28 (00:00), V29 (00:00), V38 (00:00) |
+| | Links | `Cash balance` / `Cashflow` | Bargeldbestand / Geldfluss | Girokonten, Einnahmen- & Ausgabendetails | V26 (01:29), V28 (00:00), V38 (00:00) |
+| | Links | `Liabilities` | Verbindlichkeiten | Schulden- und Kreditübersicht | V26 (01:29), V28 (00:00), V29 (00:00) |
+| **getquin (Web - Topbar-Layout)** | Oben | `Net worth` | Nettovermögen | Dropdown für Depots, Cashflow, Kredite | V27 (00:00), V31 (00:00), V33 (02:18) |
+| | Oben | `Wealth` | Vermögen | Finanzplanung, Sparziele | V27 (00:00), V31 (03:30), V33 (05:41) |
+| | Oben | `Feed` | Community-Feed | Social Media und Nutzertrends | V27 (00:00), V31 (04:02), V33 (05:41) |
+| | Oben | `Watchlist` | Beobachtungsliste | Eigene Beobachtungslisten | V27 (00:00), V31 (04:20), V33 (05:41) |
+| **Parqet (Web - Standard)** | Links | `Dashboard` | Dashboard | Gesamtguthaben, Kennzahlen, Assetverteilung | V3 (04:11), V11 (11:13), V13 (06:25), V15 (01:42), V45 (01:10), V48 (04:02) |
+| | Links | `Analyse` | Analyse | Aufteilungen, Steuern, X-Ray-Fondsanalysen | V3 (04:11), V11 (15:02), V13 (06:25), V15 (05:04), V45 (01:10), V48 (04:05) |
+| | Links | `Aktivitäten` | Aktivitäten | Transaktionshistorie (Käufe, Verkäufe, Splits) | V3 (09:41), V11 (11:16), V13 (06:25), V15 (05:22), V45 (01:10), V48 (04:05) |
+| | Links | `Dividenden` | Dividenden | Erhaltene und prognostizierte Dividenden | V3 (10:21), V11 (18:43), V13 (06:25), V15 (06:10), V45 (01:10), V48 (04:05) |
+| | Links | `Dividendenkalender` | Dividendenkalender | Jahrestermine geordnet nach Monaten | V11 (19:49), V15 (09:00), V45 (01:10), V48 (14:53) |
+| **Parqet Terminal (Web)** | Unten (Dock) | `Research` | Forschung / Startseite | Kacheln zuletzt angesehener Werte, News | V46 (00:23), V47 (00:56) |
+| | Unten (Dock) | `Screener` | Filter / Screener | KI-gestütztes Aktienscreening | V46 (02:19) |
+| **Finanzfluss Copilot (Mobile v1.0)** | Unten | `Dashboard` | Dashboard | Gesamtvermögensübersicht | V12 (04:47) |
+| | Unten | `Investments` | Investments | Reine Wertpapierdepots & Performance-Chart | V12 (04:47) |
+| | Unten | `Budget` | Budget | Haushaltsbuch (In v1.0: "Coming soon") | V12 (04:47) |
+| | Unten | `Account` | Konto | Einstellungen, Sicherheit & Profil | V12 (04:47) |
+| **Finanzfluss Copilot (Web)** | Links | `Dashboard` | Dashboard | Gesamtvermögen, Donut, Liniendiagramm | V14 (02:42) |
+| | Links | `Investments` | Investments | Wertpapier-Depotwerte & Performance | V14 (05:34) |
+| | Links | `Analyse` | Analyse | Portfolioaufteilung (Branchen, Sektoren) | V14 (05:34) |
+| | Links | `Dividenden` | Dividenden | Dividendenhistorie & Terminkalender | V14 (05:34) |
+| | Links | `Budget` | Budget | Haushaltsbuch & Geldfluss (Sankey-Charts) | V14 (05:34) |
 
-| Position | Name original | Deutsch | Inhalt | Quelle Video-Nr. |
-| :--- | :--- | :--- | :--- | :--- |
-| **TradingView (Mobile)** | | | | |
-| Reiter 1 | `Watchlist` | Beobachtungsliste | Sektionsweise sortierte Kursbeobachtung | V1, V4, V6, V17, V18, V19 |
-| Reiter 2 | `Chart` | Chart / Kursverlauf | Interaktive Diagramm- und Analysewerkzeuge | V1, V4, V6, V17, V18, V19 |
-| Reiter 3 | `Explore` | Entdecken | Marktdaten-Scanner und Broker-Verzeichnis | V1, V4, V6, V17, V18, V19 |
-| Reiter 4 | `Community` / `Ideas` | Gemeinschaft / Ideen | Soziales Netzwerk und Trading-Ideen | V1, V4, V6 (Community) / V7, V20 (Ideas) |
-| Reiter 5 | `Menu` | Menü / Profil | Benutzereinstellungen, Abonnements, Profilmetriken | V1, V4, V6, V7, V17, V18, V19 |
-| **getquin (Mobile)** | | | | |
-| Reiter 1 | `Home` / `Dashboard` | Startseite / Dashboard | Social-Media-Feed oder Vermögensübersicht | V2, V8 (Home) / V9 (Dashboard) |
-| Reiter 2 | `Watchlist` / `Feed` | Beobachtungsliste / Feed | Marktbeobachtung oder Aktivitäten-Feed | V2, V8 (Watchlist) / V9 (Feed/Activities) |
-| Reiter 3 | `Portfolio` / `Search` | Portfolio / Suche | Depotwertentwicklung oder globale Suche | V2, V8 (Portfolio) / V9 (Search) |
-| Reiter 4 | `Suche` / `Watchlist` | Suche / Beobachtungsliste | Globale Asset-Suche oder Watchlist | V2, V8 (Suche) / V9 (Watchlist) |
-| Reiter 5 | `Learn` / `Profile` | Lernen / Profil | Bildungsbereich oder Profileinstellungen | V2, V8 (Learn) / V9 (Profile) |
-| **getquin (Web - Aktuell)** | | | | |
-| Kopfzeile 1 | `Net worth` | Nettovermögen | Dropdown: Übersicht, Investments, Cashflow, Kredite | V31, V33 |
-| Kopfzeile 2 | `Wealth` | Vermögen | Sparziele und Finanzplanung | V31, V33 |
-| Kopfzeile 3 | `Feed` | Community-Feed | Sozialer Austausch mit Anlegern | V31, V33 |
-| Kopfzeile 4 | `Watchlist` | Beobachtungsliste | Eigene Kurslisten | V31, V33 |
-| **Parqet (Web - Aktuell)** | | | | |
-| Sidebar links (1–4) | `Dashboard`, `Analyse`, `Aktivitäten`, `Dividenden` | Dashboard, Analyse, Aktivitäten, Dividenden | Kernfunktionen: Übersicht, G/V-Analyse, Historie | V11, V15 |
-| Sidebar links (5–8) | `Portfolios`, `Watchlists`, `News Feed`, `Märkte` | Portfolios, Watchlists, News-Feed, Märkte | Listen- und Marktdatenverwaltung | V15 |
-| Sidebar links (9–12) | `Dividendenkalender`, `Integrationen`, `Community`, `Finanzrechner` | Dividendenkalender, Integrationen, Community, Rechner | Zusatzwerkzeuge und Forum-Link | V15 |
-| **Finanzfluss Copilot (Mobile)** | | | | |
-| Reiter 1 | `Dashboard` | Instrumententafel | Gesamtvermögensübersicht inklusive Cash | V12 |
-| Reiter 2 | `Investments` | Kapitalanlagen | Reine Wertpapier-Depots und Analysen | V12 |
-| Reiter 3 | `Budget` | Haushaltsbuch | Haushaltsplanung und Geldflüsse (Sankey) | V12 |
-| Reiter 4 | `Account` | Benutzereinstellungen | Persönliche Daten, Schnittstellen, Sicherheit | V12 |
+### Systematische Widersprüche & Abweichungen zwischen den Videos
+
+1. **TradingView Navigationsreiter**: 
+   * *Widerspruch:* In älteren/spezifischen iOS-Fassungen wie Video 21 (10:11) und Video 22 (00:11) lautet die Navigationsleiste `Watchlist`, `Chart`, `Ideas`, `News`, `Menu`. In Video 5 (01:12) wird verbal `Watchlist`, `Chart`, `News`, `Ideas`, `Notifications` benannt. Die neueren 2026-Fassungen (Videos 1, 4, 6, 17, 23) standardisieren die 5 Reiter jedoch einheitlich auf: `Watchlist`, `Chart`, `Explore`, `Community`, `Menu`. *Abwägung:* Das neuere Layout (2026) gilt.
+2. **getquin Web-Navigation (Sidebar vs. Topbar)**:
+   * *Widerspruch:* getquin nutzt in den Videos zwei grundlegend verschiedene Navigationskonzepte im Web. Einige Videos (V26, V28, V29, V38 – Datenstand 2024–2026) zeigen eine feste linke vertikale Seitenleiste mit `Overview`, `Investments`, `Cashflow` etc. Andere Videos des gleichen Zeitraums (V27, V31, V33 – Datenstand 2024–2026) zeigen eine horizontale Kopfzeilen-Navigation mit den Menüpunkten `Net worth` (Dropdown), `Wealth`, `Feed` und `Watchlist`. *Abwägung:* Da beide Konzepte parallel in aktuellen Tutorials vorkommen, handelt es sich um unterschiedliche Oberflächen-Modi oder Responsive-Layouts (z. B. Desktop-Breite vs. Tablet-Breite). Beide sind als Referenz zulässig.
+3. **Parqet Web-App vs. Parqet Terminal**:
+   * *Abweichung:* Parqet verfügt neben der klassischen Web-App mit 12-teiliger linker Seitenleiste (V11, V15, V45, V48) über eine spezialisierte Zweitplattform namens **Parqet Terminal** (V46, V47). Diese bricht mit der Sidebar-Navigation und führt eine schwebende Menüleiste am unteren Bildschirmrand (Floating Bottom Dock) mit 5 Icons (`Research`, `Screener`, `Suche`, `Lesezeichen`, `Feedback`) und eine ausziehbare rechte Seitenleiste für Watchlists/Depots ein.
+
+---
 
 ## Startseite (von oben nach unten)
 
-### 1. getquin Web-Dashboard (Eingeloggter Zustand)
-*   **Globale Kopfzeile:** getquin-Logo, Suchleiste („Suche nach Aktien, ETFs, Indizes, User oder Profilen...“), Buttons „+ Konto hinzufügen“ und „Upgrade“ (V9 bei 02:43, V33 bei 01:43).
-*   **Linke Hauptspalte:**
-    *   *Kachel „Gesamtvermögen“:* Absoluter Wert mit täglicher Performance und Linienchart (Zeitraum-Filter: 1D, 1W, 1M, YTD, 1Y, Max) (V9, V33).
-    *   *Sektion „Investitionen“:* Auflistung verknüpfter Broker (z. B. Scalable Capital, Degiro) mit Werten und prozentualem G/V (V33 bei 00:50).
-    *   *Tabelle „Positionen“:* Liste der Assets mit Kaufkurs, aktuellem Wert und G/V (V9, V33).
-    *   *Sektion „Dividenden“ (Premium):* Balkendiagramm der erhaltenen/prognostizierten monatlichen Ausschüttungen (V33 bei 03:01).
-    *   *Transaktionen / Sold:* Chronologische Liste der Käufe/Verkäufe sowie geschlossener Positionen (V9, V33).
-*   **Rechte Spalte (Seitenleiste):**
-    *   *Kachel „Allocation“ (Premium):* Donut-Diagramm zur Verteilung nach Typ, Position, Sektor, Region, Währung (V9, V31, V33).
-    *   *Kachel „getquin AI“ (Premium):* KI-Portfolioanalyse per Klick (V31, V33).
-    *   *Kachel „Performance“ (Premium):* Jahresbalken-Diagramm und detaillierter Performance-Breakdown (Kursgewinn, Dividenden, Kosten, Steuern, TTWROR) (V9, V31, V33).
-    *   *Kachel „Ziele“ & „Finanzplan“:* Sparziele (Retirement, Legacy) mit Fortschrittsbalken sowie simulierter Vermögensverlauf (V27, V28, V33).
+### 1. TradingView (Standard-Watchlist-Startseite)
+* **Kopfzeile:** System-Statusleiste (Uhrzeit, WLAN, Akku). Darunter links das Listen-Symbol zum Wechseln der Beobachtungslisten, mittig der Name der aktiven Watchlist, rechts daneben Umschalter/Plus-Button (`+`) für neue Instrumente oder Steuerungs-Icons (`...`).
+* **Banner-Bereich:** Gelegentliche Bewertungsaufforderungen oder Werbebanner.
+* **Markt-Liste (Inhaltsbereich):** Vertikal scrollbare, kategorisierte Markt-Sektionen (z. B. `Indices`, `Stocks`, `Futures`, `Forex`, `Crypto`). Jede Zeile zeigt das Asset-Logo, das Tickersymbol, den vollen Unternehmensnamen, den aktuellen Kurs in einer Box (farbcodiert: grün für steigend, rot für fallend) sowie darunter die prozentuale/absolute Tagesveränderung.
+* **Fußbereich:** Am Ende der Liste ein zentrierter Button `+ Add symbol`, gefolgt von der 5-teiligen Bottom-Navigationsleiste.
 
-### 2. Parqet Web-Dashboard
-*   **Kopfzeile:** Suchleiste („Name, WKN, ISIN...“), Portfolio-Dropdown, Währungsanzeige (V15 bei 01:42).
-*   **Oberer Bereich:** Donut-Diagramm zur Asset-Verteilung (links); Gesamtwert des Portfolios in großer Schrift, Anzahl der Assets, Holdings, investierter Betrag und Zeitraumschalter (Max, YTD, etc.) (Mitte/rechts); Kennzahlen-Blöcke (Kursgewinn, IZF, Dividenden, Realisiert) (rechts) (V15).
-*   **Mittlerer Bereich:** Zwei große Verlaufsgraphen: „Wertentwicklung“ (investiertes Kapital vs. tatsächlicher Wert) und „Performance“ (Benchmark-Vergleich gegen MSCI-Indizes mit TTWROR) (V15).
-*   **Unterer Bereich (Drei-Spalten-Layout):**
-    *   *Spalte 1:* Tabelle „Rendite“ (Zahlenaufstellung aller Kosten, Dividenden, Netto-Summen) (V11 bei 13:56, V15).
-    *   *Spalte 2:* „Letzte Aktivitäten“ (chronologische Buchungsliste) (V11, V15).
-    *   *Spalte 3:* „Top Mover“ (Tagesgewinner und -verlierer) (V11, V15).
-*   **Ganz unten:** Detaillierte Tabellen für „Wertpapiere“ (mit Einzelgewichtung), „Cash“ (Tagesgeld/Verrechnungskonten) und „Verkaufte Wertpapiere“ (V15).
+### 2. getquin (Web-Dashboard „Overview“)
+* **Kopfzeile:** getquin-Logo (links), Suchleiste („Suche nach Aktien, ETFs...“), Aktionsbuttons `+ Update` / `+ Import` (oder `+ Konto hinzufügen`), rechts oben das Profilbild-Icon.
+* **Hauptbereich (Zweispaltiges Layout):**
+  * **Linke Spalte:**
+    * Titel `Overview` und Gesamtsaldo des Nettovermögens (`Net worth`) in Euro mit Ausblend-Auge (`Hide`) und absoluter/prozentualer Tages- und Gesamtperformance.
+    * Sektion `Investments` mit den eingebundenen Einzel-Depots (z. B. Degiro, OKX) samt Wert und Tagesrendite.
+    * Sektion `Bankguthaben` (Girokonto, Tagesgeld).
+    * Haupt-Linienchart zur historischen Wertentwicklung (Zeiträume: 1D, 1W, 1M, YTD, 1Y, Max) – Linie färbt sich grün (Gewinn) oder rot (Verlust).
+    * Positionsliste (`Positions`) mit Spalten für Title, Buy in/Current, Position, P/L, Allokation.
+    * `Dividends PREMIUM` und Transaktionsliste (`Transactions`) am Fußende.
+  * **Rechte Spalte (Widgets):**
+    * Gamification-Aktivitäts-Widget („Sei an 5 Tagen aktiv für ein Geschenk“).
+    * Premium-Teaser-Box mit Button zum Freischalten der Testphase.
+    * `Allocation PREMIUM`: Donut-Diagramm zur Portfolioaufteilung mit dem Gesamtguthaben in der Mitte.
+    * KI-Widget `getquin AI PREMIUM` („Start analysis“).
+    * `Goals`: Fortschrittsringe für Rente, Erbe oder Notgroschen.
+    * `Financial plan`: Chart-Vorschau zur langfristigen Vermögensentwicklung.
 
-### 3. Finanzfluss Copilot (Mobile Startseite „Dashboard“)
-*   **Gesamtvermögens-Kopfbereich:** Schriftzug „Dein Vermögen“ mit Euro-Betrag und einem Performance-Badge oben rechts (prozentuale/absolute historische Veränderung) (V12 bei 05:36).
-*   **Performance-Chart:** Interaktiver Linienchart zum Vermögensverlauf mit darunterliegenden Zeitbereichs-Schaltflächen (1W, 1M, YTD, 1Y, Max) (V12).
-*   **Kategorien-Liste (ausklappbar):** Zeilen für „Depots“ (mit Unterpunkten der Broker, z. B. Trade Republic, Scalable Capital), „Konten“ (Bankguthaben) und „Kreditkarte“ (mit Negativsaldo) (V12).
-*   **Aktions-Schaltflächen:** Blauer Button „Vermögen hinzufügen“ und dunkler Button „Dashboard anpassen“ zur Neuanordnung der Sektionen (V12).
+### 3. Parqet (Web-Dashboard)
+* **Kopfzeile:** Suchleiste („Name, WKN, ISIN...“), Portfolio-Auswahldropdown, Währungsauswahl (EUR), rechts oben der Name des Investors mit Profilbild.
+* **Haupt-Asset-Allokation (Oberer Bereich):**
+  * Links: Großer Donut-Chart der Vermögensverteilung. Bei Mouseover wird der Name und Wert des Assets im Zentrum des Kreises eingeblendet.
+  * Mitte/Rechts: Portfolioname, Anzahl der Holdings, Sichtbarkeitsstatus (Öffentlich/Privat) und der Gesamtguthabenwert.
+  * Rechts: Kennzahlen-Blöcke für Kursgewinn, IZF (Interner Zinsfuß), Dividenden und Realisiert.
+* **Mittlerer Bereich (Verlaufsgraphen):**
+  * Linke Karte: Umschaltbare Tabs für Wertentwicklung (Kapitallinie vs. Portfoliowert), Drawdown (maximaler Verlust, Bezahlschranke) und Dividenden (monatliche Balken).
+  * Rechte Karte: Performance-Linienchart mit zeitgewichteter Rendite (TTWROR) im direkten Benchmarkvergleich (DAX, S&P 500, MSCI World).
+* **Unterer Bereich (Dreispaltig):**
+  * Links: Detaillierte Rendite-Tabelle (Käufe, Steuern, Gebühren, Netto-Summe).
+  * Mitte: Letzte Aktivitäten (chronologischer Verlauf jüngster Transaktionen).
+  * Rechts: Top Mover (Tagesgewinner und -verlierer per Umschalter).
+* **Fußbereich:** Umfassende Liste der gehaltenen „Wertpapiere“ (Holdings-Tabelle), „Cash“ (Tagesgeld, Verrechnungskonto) und „Verkaufte Wertpapiere“.
 
-### 4. TradingView Mobile Startseite („Watchlist“)
-*   **Kopfzeile:** Menü-Button links, aktueller Watchlist-Name mittig mit Dropdown-Pfeil zum Listenwechsel, Lupe und Plus-Symbol rechts (V18 bei 01:03, V19 bei 02:42).
-*   **Tableiste:** Horizontal scrollbare Reiter der verschiedenen Benutzerlisten (z. B. CRYPTO, FX, STOCK) sowie der Button „+ Add list“ (V17 bei 00:49, V19).
-*   **Wertpapier-Liste (nach Sektionen gegliedert):** Vertikale, nach Anlageklassen gruppierte Liste (z. B. Indices, Stocks, Futures, Forex, Crypto). Jede Zeile zeigt das Firmenlogo, Ticker-Symbol, vollen Namen, Live-Kurs sowie die absolute/prozentuale Tagesänderung (farbcodiert in rot/grün) (V18, V19).
-*   **Listen-Fußzeile:** Zentrierter blauer Button „+ Add symbol“ (V17 bei 01:21, V21 bei 01:49).
+### 4. Finanzfluss Copilot (Web-Dashboard)
+* **Kopfzeile:** Logo, PLUS-Badge/Upgrade-Button, Buttons „Teilen“ und „+ Portfolio hinzufügen“ oben rechts.
+* **Hauptbereich (Zweispaltig):**
+  * Links: Großes Donut-Chart zur Allokation mit Gesamtwert im Zentrum sowie einer Übersicht über Bargeld, Dividenden und Gewinne.
+  * Rechts: Liniendiagramm zur historischen Wertentwicklung (1M, 1J, MAX) mit Toggles für investiertes Kapital und Benchmarks (MSCI World).
+* **Unterer Bereich:** Listen-Sektionen für „Depots“ (z. B. Scalable Capital Depot, Trade Republic Depot), „Konten“ (Bankkonten, Girokonten), „Kreditkarte“ (Negativ-Salden) und Tabellen für Holdings sowie Cash.
+
+---
 
 ## Kernabläufe
 
-### 1. Depot/Konto automatisiert anlegen (Open Banking / API)
-*Gezeigt am Beispiel Finanzfluss Copilot (V12 bei 02:47, V14 bei 05:34) und getquin (V8 bei 01:08, V9 bei 04:15, V33 bei 01:07).*
-1. Auf der Hauptübersicht auf den Button „Konto hinzufügen“ / „Vermögen hinzufügen“ tippen. *(1 Tipp)*
-2. Die Kategorie „Depots“ / „Investments“ auswählen. *(1 Tipp)*
-3. Auf „Automatisierter Import“ bzw. „Automatic Connection“ tippen. *(1 Tipp)*
-4. Den gewünschten Broker/Anbieter aus der Kachelliste auswählen (z. B. Scalable Capital, Trade Republic) oder im Suchfeld eingeben. *(1 Tipp)*
-5. Die Online-Banking-Zugangsdaten (E-Mail/Zugangsnummer, Passwort/PIN) in die Maske eingeben. *(Tastatureingabe)*
-6. Ggf. Kontrollkästchen „Zugangsdaten speichern“ aktivieren und auf „Weiter“ tippen. *(1 Tipp)*
-7. Bei 2FA-Abfrage die TAN eingeben oder auf die System-Push-Benachrichtigung der nativen Broker-App tippen. *(1 Tipp)*
-8. In der Broker-App die Schnittstellen-Freigabe erteilen (z. B. per FaceID / Button „Freigeben“). *(1 Tipp)*
-9. Auf die automatische Synchronisierung warten, bis die Bestätigung („erfolgreich verknüpft“) erscheint. *(Wartezeit)*
-*   **Zahl der Tipps:** Ca. 5–6 Tipps (getquin V8/V33), ca. 9–10 Tipps (Finanzfluss V12/V14).
+### 1. Depot / Portfolio anlegen
+* **getquin (Automatische API-Schnittstelle, z. B. Scalable Capital / comdirect):**
+  1. Klick auf den lila Button `+ Import` oder `+ Konto hinzufügen` oben rechts im Dashboard *(1 Klick)*. [V26 (03:15), V33 (01:07)]
+  2. Klick auf die Kategorie `Investments` *(1 Klick)*. [V26 (03:17)]
+  3. Den gewünschten Broker aus der Liste beliebter Anbieter auswählen (z. B. Scalable Capital, comdirect) *(1 Klick)*. [V26 (03:37), V33 (01:08)]
+  4. Unter „Import Options“ auf „Automatic Connection“ klicken *(1 Klick)*. [V9 (04:36)]
+  5. Im Login-Formular E-Mail-Adresse und Passwort eingeben und auf „Weiter“ klicken *(1 Klick + Texteingabe)*. [V33 (01:09)]
+  6. Freigabe der Anmeldung per Zwei-Faktor-Authentifizierung (2FA/FaceID) in der separaten Broker-App auf dem Smartphone bestätigen *(1 Klick)*. [V33 (01:12)]
+  * **Zahl der Tipps:** ca. 6 Tipps. (Quellen: V9, V26, V33)
+* **Parqet (Auto-Sync über Mobile App):**
+  1. Klick auf den Reiter „Portfolios“ in der Menüleiste *(1 Klick)*. [V48 (07:33)]
+  2. Auf den Button „Neues Portfolio anlegen“ oben rechts klicken *(1 Klick)*. [V48 (07:33)]
+  3. Broker aus der Liste wählen und die Importmethode „AutoSync über Smartphone App“ anklicken *(1 Klick)*. [V15 (01:21)]
+  4. Die Broker-Zugangsdaten (E-Mail und Passwort) eingeben und auf „Weiter“ klicken *(1 Klick + Texteingabe)*. [V15 (01:30)]
+  5. Auf den Button „Öffne Scalable Capital App“ tippen, in der Broker-App per Face ID autorisieren und auf „Freigeben“ tippen *(2 Klicks)*. [V15 (01:30)]
+  * **Zahl der Tipps:** ca. 6 Tipps. (Quellen: V15, V48)
+* **Finanzfluss Copilot (Automatisierter API-Import im Web):**
+  1. Auf dem Dashboard auf den Button `+ Portfolio hinzufügen` bzw. `Vermögen hinzufügen` klicken *(1 Klick)*. [V14 (05:35)]
+  2. Option „Automatisierter Import“ auswählen *(1 Klick)*. [V14 (05:35)]
+  3. Den gewünschten Anbieter (z. B. Trade Republic) aus der Bankenliste wählen *(1 Klick)*. [V14 (05:44)]
+  4. Telefonnummer, PIN/Passwort im Banking-Login eingeben und auf „Weiter“ klicken *(1 Klick + Texteingabe)*. [V14 (05:48)]
+  5. Den per SMS oder Broker-App generierten 2FA-TAN-Code eingeben und mit „Weiter“ bestätigen *(1 Klick)*. [V14 (06:10)]
+  * **Zahl der Tipps:** ca. 5 Klicks. (Quelle: V14)
 
 ### 2. Buchung manuell erfassen
-*Gezeigt am Beispiel getquin (V8 bei 03:57, V10 bei 03:31, V26 bei 03:14, V28 bei 00:18, V29 bei 00:13) und Parqet (V3 bei 04:54, V11 bei 11:16).*
-1. Auf dem Dashboard in der Positionsliste oder in den Aktivitäten auf „+ Transaktion hinzufügen“ / „Neue Aktivität“ tippen. *(1 Tipp)*
-2. Die Anlageklasse über obere Reiter auswählen (z. B. „Security / Wertpapier“, „Crypto“, „Real Estate“). *(1 Tipp)*
-3. In das Suchfeld „Holding“ tippen, Namen, ISIN oder Ticker eingeben und das gefundene Asset in der Ergebnisliste auswählen. *(1 Tipp + Tastatureingabe)*
-4. Die Transaktionsart bestimmen („Kauf“, „Verkauf“ oder „Dividende“). *(1 Tipp)*
-5. Das Kalenderfeld „Transaktionsdatum“ anklicken und den Tag der Buchung auswählen. *(ca. 2 Tipps)*
-6. Die Stückzahl („Units“ / „Anzahl“) eingeben. *(1 Tipp + Tastatureingabe)*
-7. Ggf. den Preis pro Stück eintragen (wird bei historischem Datum oft automatisch im Hintergrund geladen). *(1 Tipp)*
-8. Ggf. „Erweiterte Transaktionseingabe“ ausklappen, um Gebühren, Steuern oder Notizen einzupflegen. *(1 Tipp)*
-9. Auf „Transaktion hinzufügen“ / „Speichern“ tippen. *(1 Tipp)*
-*   **Zahl der Tipps:** Ca. 6 Tipps (getquin V8/V10/V29/V31), ca. 7–8 Tipps (Parqet V3/V11), ca. 8–10 Tipps bei Datumswechsel und Zusatzkosten (getquin V26/V28).
+* **getquin (ETF / Aktie manuell hinzufügen):**
+  1. Klick auf den lila Button `+ Import` oben rechts im Dashboard *(1 Klick)*. [V28 (00:18)]
+  2. Im Pop-up-Menü „Add account“ auf `Investments` klicken *(1 Klick)*. [V28 (00:19)]
+  3. Broker-Auswahl (z. B. DEGIRO) anklicken *(1 Klick)*. [V28 (00:27)]
+  4. Bei den Import-Optionen auf „Manual Import“ klicken *(1 Klick)*. [V28 (00:29)]
+  5. Auf die Kategorie „Securities“ klicken und Name/ISIN/Ticker des Wertpapiers in der Suchmaske eingeben und auswählen *(2 Klicks + Eingabe)*. [V26 (04:12), V28 (00:31)]
+  6. Gewünschte Stückzahl im Feld „Units“ eingeben; der historische Wechselkurs des Tages wird im Feld „Price per unit“ automatisch vorausgefüllt *(1 Klick + Eingabe)*. [V26 (04:35), V28 (00:38)]
+  7. Klick auf das Kalenderfeld „Transaction date“, um das Kaufdatum im Kalender-Overlay auszuwählen *(2 Klicks)*. [V26 (04:27), V28 (00:41)]
+  8. Auf den schwarzen Button „Add transaction“ ganz unten klicken *(1 Klick)*. [V26 (04:45), V28 (00:51)]
+  * **Zahl der Tipps:** ca. 10 Tipps. (Quellen: V26, V28)
+* **Parqet (Manuelle Buchung):**
+  1. Klick auf den allgegenwärtigen grünen Button „Aktivität hinzufügen“ unten rechts *(1 Klick)*. [V45 (10:02), V48 (08:15)]
+  2. Im Pop-up-Menü auf „Manuell“ klicken *(1 Klick)*. [V48 (08:15)]
+  3. Im Suchfeld „Holding“ nach dem Wertpapier suchen und das Suchergebnis anklicken *(2 Klicks + Eingabe)*. [V48 (08:21)]
+  4. Transaktionstyp (z. B. Kauf) wählen und Datum im Kalender anklicken *(2 Klicks)*. [V48 (08:28)]
+  5. Preis pro Stück und Stückzahl eintragen *(1 Klick + Eingabe)*. [V48 (08:34)]
+  6. Klick auf den grünen Button „Speichern“ *(1 Klick)*. [V48 (08:18)]
+  * **Zahl der Tipps:** ca. 8 Tipps. (Quellen: V45, V48)
+* **Finanzfluss Copilot (Manuelle Buchung Web):**
+  1. Klick auf „+ Neue Transaktion“ oder „Investment hinzufügen“ *(1 Klick)*. [V14 (10:08)]
+  2. Asset-Kategorie wählen (z. B. Aktie oder Krypto) *(1 Klick)*. [V14 (10:10)]
+  3. Wertpapier suchen und in der Ergebnisliste anklicken *(1 Klick + Eingabe)*. [V14 (10:13)]
+  4. Transaktionsart bestimmen (Klick auf „Kauf“) *(1 Klick)*. [V14 (10:24)]
+  5. Ziel-Depot auswählen und auf „Weiter“ klicken *(2 Klicks)*. [V14 (10:26)]
+  6. Orderdaten (Datum, Stückzahl, Gebühren) eintragen und auf „Weiter“ klicken *(1 Klick + Eingabe)*. [V14 (10:35)]
+  7. Zusammenfassung kontrollieren und auf „Speichern“ klicken *(1 Klick)*. [V14 (10:56)]
+  * **Zahl der Tipps:** ca. 8 Klicks. (Quelle: V14)
 
-### 3. PDF-Import durchführen (Drag & Drop)
-*Gezeigt am Beispiel Parqet (V11 bei 11:43, V15 bei 17:15), getquin (V8 bei 02:24, V34 bei 01:54, V35 bei 03:39) und Finanzfluss Copilot Web (V14 bei 08:30).*
-1. Im Erfassungs-Dialog die Import-Methode „PDF/CSV-Import“ oder „Datei-Import“ auswählen. *(1 Tipp)*
-2. Ein oder mehrere Abrechnungs-PDFs (bis zu 10 Dateien beim Copilot, bis zu 25 Dateien bei getquin, 66 Dateien bei Parqet) gleichzeitig markieren. *(Betriebssystem-Interaktion)*
-3. Die Dateien per Drag & Drop mit gedrückter Maustaste in das gestrichelte Feld („Drop it like its hot“ / „Dateien hierhin ziehen“) ziehen und loslassen. *(1 Halte- & Zieh-Geste)*
-4. Das System liest die Daten lokal aus und listet die erkannten Buchungen grün abgehakt auf. *(Automatische Verarbeitung)*
-5. Auf den Button „Positionen importieren“ / „Importieren“ tippen. *(1 Tipp)*
-*   **Zahl der Tipps:** 1 Drag-and-Drop-Aktion bei Parqet (V11), ca. 2–3 Tipps bei manueller Dateiauswahl (V15), ca. 4 Klicks im Web (V14), ca. 7 Tipps bei mobilem getquin-Import (V8).
+### 3. PDF-Import durchführen
+* **getquin (PDF-Import):**
+  1. Klick auf den Button `+ Import` oder `PORTFOLIO VERBINDEN / ERSTELLEN` *(1 Klick)*. [V35 (03:39), V37 (01:34)]
+  2. Abfrage im Pop-up mit „Ja“ (Ich habe bereits ein Portfolio) beantworten *(1 Klick)*. [V37 (01:34)]
+  3. Broker-Logo (z. B. Trade Republic) auswählen und auf „Weiter“ klicken *(2 Klicks)*. [V37 (01:47)]
+  4. Im Infobildschirm auf den orangefarbenen Button „Jetzt importieren“ klicken *(1 Klick)*. [V37 (01:57)]
+  5. Drag-and-Drop der PDF-Bankbelege aus dem System-Ordner in die gestrichelte Upload-Fläche ziehen *(1 Drag-Aktion)*. [V35 (03:45)]
+  6. Klick auf den orangefarbenen Button „Importieren“ zum Starten des Ladeprozesses *(1 Klick)*. [V37 (02:27)]
+  * **Zahl der Tipps:** ca. 6 Tipps/Aktionen. (Quellen: V35, V37)
+* **Parqet (PDF Drag-and-Drop „Null-Klick-Import“):**
+  1. Klick auf den grünen Button „Aktivität hinzufügen“ unten rechts *(1 Klick)*. [V45 (10:02), V48 (08:50)]
+  2. Option „Datei-Import (PDF, CSV)“ auswählen *(1 Klick)*. [V48 (08:52)]
+  3. Die PDF-Abrechnungsdatei der Bank per Drag-and-Drop direkt vom Desktop in das markierte App-Fenster ziehen und loslassen *(1 Drag-Aktion)*. Die App liest das Dokument lokal im Browser aus und importiert die Transaktion automatisch. [V11 (11:56), V48 (08:56)]
+  * **Zahl der Tipps:** ca. 3 Tipps/Aktionen. (Quellen: V11, V45, V48)
+* **Finanzfluss Copilot (PDF-Batch-Import Web):**
+  1. Im angelegten manuellen Depot oben rechts auf die Schaltfläche „PDF hochladen“ klicken *(1 Klick)*. [V14 (08:34)]
+  2. Bis zu 10 PDFs gleichzeitig per Drag-and-Drop in das markierte Feld ziehen oder per Dateidialog auswählen *(1 Drag-Aktion)*. [V14 (08:38)]
+  3. Erkannte Transaktionen prüfen und auf den blauen Knopf „Positionen importieren“ klicken *(1 Klick)*. [V14 (08:59)]
+  4. Bestätigungsseite über „Zurück zum Depot“ schließen *(1 Klick)*. [V14 (09:03)]
+  * **Zahl der Tipps:** ca. 4 Klicks/Aktionen. (Quelle: V14)
+
+---
 
 ## Weitere Bildschirme
 
-### 1. Depot anlegen
-Der Bildschirm zur Depot-Einrichtung (V2, V8, V12, V14, V26, V28, V31) dient als erste Weiche für den Datenimport. Er ist übersichtlich mit großflächigen Broker-Kacheln (Trade Republic, Scalable Capital, comdirect, Consorsbank, ING, Interactive Brokers, Coinbase etc.) gestaltet. 
-*   **Mischverbot-Warnung:** Um Synchronisationskonflikte zu vermeiden, wird bei getquin (V29 bei 00:20) explizit davor gewarnt, automatische Imports in ein manuell geführtes Portfolio einzuspielen („Import of an automatic connection into a manual account is not supported“).
-*   **KI-Schnittstelle:** getquin bietet neben der Direktanbindung und dem Standard-Import einen „AI Import“ an (V31 bei 01:14), über welchen unstrukturierte CSV- oder Textdateien via KI-Schnittstelle eingelesen werden können.
+### 1. Dividenden-Ansicht (Spezifischer Fokus)
+* **getquin (Premium/Free):**
+  * *Balkendiagramm:* Monatsbalken visualisieren historische (erhaltene) und prognostizierte Ausschüttungen. Durch Bewegen der Maus über einen Monatsbalken (Hover) öffnet sich ein Pop-up-Fenster mit der genauen Liste aller ausschüttenden Unternehmen dieses Monats mit Logo und dem Einzelbetrag (V39, V43, V41). Die Balken sind farblich gestapelt (Stacked-Bar Chart), wobei jedes Kreissegment bzw. jede Farbe innerhalb eines Balkens für ein anderes Unternehmen steht (V41). Zukünftige Dividenden werden schraffiert bzw. halbtransparent dargestellt (V41, V43).
+  * *Tabelle:* Listet Unternehmen mit Spalten für Name/Logo, Status (farblich codiert: „Paid“ in grün, „Forecasted“ in blau, „Announced“ in lila), Payments (Anzahl der Ausschüttungen p.a.), Payout (Gesamtbetrag), Yield und YoY growth (Dividendenwachstum im Jahresvergleich) (V10, V39, V43).
+  * *Wertpapier-Detailseite:* Bietet ein Akkordeon-Menü „Frequently asked questions“ mit ausklappbaren Fragen wie „How often does Nvidia pay dividends?“ sowie Kennzahlen wie Dividendenrendite, Auszahlungsintervall und 5-Jahres-Wachstumsrate (V16, V26).
+  * *Einschränkung:* getquin verfügt über keine echte Kalenderblatt-Rasterdarstellung, die anzeigt, an welchen konkreten Tagen im Monat die Dividenden fließen (V33).
+* **Parqet (Standard):**
+  * *Kennzahlen:* Zeigt im Header Portfolio-Wert, Erhaltene Dividenden, Pers. Div.-Rendite, Jahresinkommen (letzte 12 Monate) und das durchschnittliche mtl. Einkommen (V48).
+  * *Umschalt-Diagramme:* „Monatlich (fortl.)“, „Monatlich (pro Jahr)“, „Akkumuliert“, „Akkumuliert (pro Jahr)“ und ein gestapelter „Breakdown“ mit Filteroptionen für Einzelaktien (V45, V48).
+  * *Zukünftige Prognose:* Schalter für „Prognostizierte Dividenden inkludieren“ schätzt anstehende Cashflows (V48).
+  * *Dividendenkalender:* Eine Jahresübersicht (Jan-Dez) in Kachelform, die für jeden Monat die ausschüttenden Unternehmen mit Logo und dem jeweiligen Einzelbetrag anzeigt. Umschaltbar zwischen „Zahltag“ und „Ex-Tag“ sowie Kachel-Kalender, klassischer Kalenderblatt-Ansicht oder Listen-Tabelle (V48).
+* **Finanzfluss Copilot (Web):**
+  * *Balkendiagramm:* 12 Monatsbalken zur Unterscheidung von erhaltenen (dunkelblau) und noch erwarteten Dividenden (hellblau) (V14).
+  * *Kennzahlen-Karten:* Div. Rendite (netto), Dividenden laufendes Jahr, Div. Rendite Folgejahr und CAGR (V14).
+  * *Unter-Reiter:* Übersicht und ein detaillierter „Dividendenkalender“ (Liste nach Monaten mit Unternehmen, Ex-Datum, Zahltag, Dividende pro Aktie, Positionsgröße und erwartetem Gesamtbetrag) (V14).
 
-### 2. Buchung erfassen
-Dieser Bildschirm (V10, V26, V28, V31) trennt Anlageklassen in einer horizontalen Reiterleiste (z. B. Aktien, Krypto, Anleihen, Cash, Immobilien, P2P). 
-*   **Usability-Erleichterung:** Optionale oder komplexe Felder (wie Steuern, Gebühren, Uhrzeit, persönliche Notizen) sind standardmäßig unter einer einklappbaren Sektion („Advanced transaction input“ / Erweiterte Transaktionseingabe) verborgen (V28 bei 00:40, V29 bei 00:45), um Einsteiger nicht zu überfordern.
-*   **Historischer Kursabruf:** Sobald der Nutzer das Wertpapier und ein historisches Kaufdatum im Kalender auswählt, ruft das System im Hintergrund automatisch den exakten historischen Schlusskurs dieses Tages ab und befüllt das Preisfeld (V26 bei 04:36, V28 bei 00:45).
+### 2. Allokations- und Analyse-Ansichten
+* **Parqet („Analyse“ & „X-Ray“):**
+  * Dashboard bietet ein Donut-Diagramm zur Allokation. Sektoren-, Branchen- und Regionenanalysen sind weitgehend dem Plus-Tarif vorbehalten (V45).
+  * „Parqet X-Ray“: Zerlegt ETFs vollautomatisch in ihre realen Einzelaktien-Bestandteile, um Klumpenrisiken präzise anzuzeigen (V45, V48).
+* **Finanzfluss Copilot („Analyse“):**
+  * Visualisiert die Vermögensaufteilung über ein Donut-Diagramm. Folgende Reiter stehen zur Auswertung bereit: Assetklassen, Regionen, Branchen, Volatilität (Risikoklassen) und Währungen (V12).
+* **getquin („Breakdown“):**
+  * Aufgeteilt in die Reiter REGIONS (Kreisdiagramm), ASSETS (Anlagewerte-Klassen), POSITIONS (Gewichtung aller Einzelpositionen als buntes Kreisdiagramm) und SECTORS (Balken-Auflistung der Branchen) (V39).
 
-### 3. PDF-Import
-Dieser Bildschirm (V3, V11, V14, V15, V34, V35) legt den Fokus auf Datenschutz und Schnelligkeit.
-*   **Client-Side Parsing:** Parqet betont auf der Sicherheitsunterseite, dass der PDF-Import „Client-Side only“ arbeitet (V3 bei 02:37, V15 bei 17:15). Die Dokumente werden direkt lokal im Browser ausgelesen; es werden keine persönlichen Daten, Depotnummern oder Namen auf Servern gespeichert.
-*   **Massen-Upload (Batch-Import):** Das Interface ist für den gleichzeitigen Upload ganzer Dokumentenpakete ausgelegt. Es verarbeitet Massenimporte fehlerfrei (Parqet importiert im Video 66 Belege parallel in Sekunden [V3 bei 06:30], getquin 25 Belege [V35 bei 03:45]). Eine vorherige manuelle Zuweisung, von welcher Bank das PDF stammt, ist nicht erforderlich (V11 bei 11:43).
+### 3. Recherche-Bereich / Screener / Detailseiten
+* **Parqet Terminal („Screener“ & „Company-DNA“):**
+  * Der Screener bietet ein Suchfeld „Mit KI suchen...“, in das Anleger natürliche Sprachkriterien eintragen können (z. B. „Dividendenaktien mit mehr als 3 Prozent Rendite...“). Die KI übersetzt dies in strukturierte Filter-Tags, die manuell angepasst werden können (V46).
+  * Die Detailseite einer Aktie zeigt neben einem interaktiven Chart ein Sankey-Diagramm zur Visualisierung der Gewinn- und Verlustrechnung (Breakdown des Umsatzes in Brutto- und Nettogewinn) (V47).
 
-### 4. Dividenden-Ansicht
-Die Dividenden-Darstellung ist ein zentrales Werkzeug für Einkommens-Investoren.
-*   **getquin (Web-Premium):** Bietet eine portfolioübergreifende Kachel „Dividends“ mit Kennzahlen wie „Total received“ (Gesamterhalt), Dividendenrendite (TTM), Yield on Cost (YoC) und der jährlichen Wachstumsrate (CAGR) (V9 bei 11:48, V10 bei 02:57). Die Visualisierung erfolgt über ein monatliches Balkendiagramm, das farblich nach Status unterscheidet: „Paid“ (Grün/Dunkelblau), „Announced“ (Lila) und „Forecasted“ (Hellblau/Blau/schraffiert) (V9, V10, V27, V31, V34, V35). Darunter listet eine Tabelle oder ein Kalender die Aktien mit Ex-Datum, Zahltag, Ausschüttung pro Aktie, Gesamtsumme und YoY-Wachstum auf.
-*   **Parqet (Web):** Zeigt im „Dividenden Dashboard“ (V11 bei 18:43, V15 bei 06:11) ebenfalls monatliche, nach Unternehmen farblich codierte Balkencharts, eine Liste „Angekündigte Dividenden“ für die kommenden Monate sowie eine historische Jahres-Heatmap-Matrix. Die Daten werden nahtlos über eine integrierte Schnittstelle zu *DivvyDiary* bezogen (V13 bei 02:21).
-*   **Finanzfluss Copilot:** Unterscheidet im monatlichen Balkendiagramm farblich zwischen bereits erhaltenen (dunkelblau) und noch erwarteten Dividenden (hellblau) (V14 bei 17:55). Ein detaillierter Dividendenkalender listet die exakten zukünftigen monatlichen Termine auf.
-*   **TradingView (Mobile):** Zeigt Dividenden nicht primär als Liste, sondern bettet sie als kleine Kreis-Icons mit dem Buchstaben `D` direkt auf der horizontalen Zeitachse des interaktiven Charts ein (V4 bei 15:18, V19). Beim Tippen auf das Icon öffnet sich ein Overlay mit Ex-Datum, Betrag und Zahltag.
+---
 
 ## Einstieg und Bezahlseite
 
-### Onboarding & Registrierung
-Die Registrierung erfolgt bei allen Plattformen wahlweise per E-Mail und Passwort oder hürdenlos über Social-Login-Schnittstellen (Google, Apple, Facebook, X, Yahoo, LinkedIn) (V2, V6, V12, V14, V19, V25).
-*   **Parqet:** Nutzt ein hürdenloses Onboarding direkt auf dem Dashboard („Lass uns loslegen“), das in vier kurzen Schritten (Profilname, Portfolio-Name, Portfolio-Währung, Importmethode) zum ersten Ergebnis führt (V3, V11).
-*   **getquin:** Führt im Onboarding (V10 bei 01:28) eine kurze Personalisierung durch: Name -> Ziele (Aggregation, Analyse, Dividenden-Cashflow) -> Interessen (Tags wie Krypto, Value-Investing) -> Paywall-Präsentation -> Kontenverknüpfung. Bei der Einrichtung des Sparplans (V27 bei 01:21) wird zudem das Geburtsdatum abgefragt, um die Rente-Altersvorsorge präzise zu kalkulieren.
-*   **Finanzfluss Copilot:** Fragt im Onboarding Name, E-Mail und Passwort ab, versendet eine Bestätigungs-E-Mail und lässt den Nutzer direkt seinen bevorzugten Design-Modus (System, Light, Dark) wählen (V12 bei 02:02).
+### 1. TradingView
+* **Wann angezeigt:** Ein „Upgrade“-Button ist permanent in der Watchlist-Kopfzeile und im Profilbereich sichtbar (V1, V6, V7). Beim Hinzufügen von Pro-Funktionen oder Indikator-Limits blockieren Popups den Chart-Screen (V6).
+* **Stufen & Preise (jährliche Abrechnung):**
+  * *Essential:* ca. 12,95 USD / Monat (V25) (bzw. 35.500,00 ₦ / Jahr in Nigeria, V7).
+  * *Plus:* ca. 24,95 USD / Monat (V25) (bzw. 71.500,00 ₦ / Jahr in Nigeria, V7).
+  * *Premium:* ca. 49,95 USD / Monat (V25).
+* **Testzeit:** 30 Tage kostenloser Testzeitraum („30-day free trial“) (V6, V7, V19).
+* **Gratis-Grenze:** Der kostenlose Plan zeigt Werbung im Feed und beim Chart-Wechsel (V6, V25). Er limitiert den Funktionsumfang auf: Maximal 1 Chart pro Tab, maximal 2 bzw. 3 Indikatoren gleichzeitig auf einem Chart, maximal 2 Beobachtungslisten und maximal 5 Preisalarme. Bar-Replay ist nur für Tages-Kerzen (1D) freigeschaltet (V19, V25).
 
-### Tarifstufen und Preis-Modelle
-*Hinweis zu Widersprüchen:* getquin wurde in älteren Analysen (V8 [2021], V13 [2021]) als vollständig kostenlos dargestellt (VC-finanziert). In neueren Auswertungen (V10 [2025], V16 [2024], V33 [2024]) wurde ein Premium-Modell eingeführt. Es gilt die neuere Fassung (V33 [00:20] für den deutschen Markt). Parqet hat ebenfalls eine Preisentwicklung vollzogen (Plus-Tarif stieg von 7,99 € [V3] über 9,99 € [V11] auf aktuell 11,99 € [V15]).
+### 2. getquin
+* **Wann angezeigt:** Integrierte Widgets und Analyse-Kacheln auf dem Dashboard sind direkt mit „PREMIUM“ gekennzeichnet (V10, V26, V31, V38). Bestimmte Klicks (z. B. Allokations-Tiefenanalyse) rufen eine Onboarding-Paywall auf (V10).
+* **Stufen & Preise (Vergleich V16, V33):**
+  * *Kostenlos / Basic:* 0 € (V13, V33).
+  * *Premium:* 89,99 € / Jahr (entspricht 7,50 € / Monat) (V10, V33, V38).
+  * *Wealth:* 149,99 € / Jahr (entspricht 12,50 € / Monat) (V33).
+  * *(Widerspruch zu Video 16):* In Video 16 (Datenstand Juni 2024) wird der Preis für Premium mit 5,83 €/Monat (69,90 €/Jahr) angegeben. *Abwägung:* Da die Videos 10 und 33 aktueller sind (2025/2026), gilt die neuere Preisstufe von 89,99 € / Jahr für Premium und die Einführung des „Wealth“-Abos für 149,99 € / Jahr.
+* **Testzeit:** 7 Tage kostenlose Testphase („7 days free trial“) (V10, V26, V38).
+* **Gratis-Grenze:** Unbegrenzt viele Portfolios, Bankverknüpfungen und Echtzeit-Finanzdaten sind kostenlos (V16, V33, V38). Erweiterte Analyse-Metriken (IRR, TTWROR), der detaillierte Dividendenkalender, KI-Analysen sowie Index-Vergleiche (Benchmarking) sind erst in den Bezahl-Abonnements nutzbar (V10, V16, V33).
 
-#### 1. getquin (V10, V16, V26, V27, V31, V33)
-*   **Basis:** 0 € / Monat. Unbegrenzte Portfolio-Aggregation und automatische Synchronisation (V16). Keine erweiterten KPIs (IRR, TTWROR), einfache Allokation, Werbung im Feed, nur 1 Watchlist.
-*   **Premium:** 89,99 € / Jahr (entspricht ca. 7,50 € / Monat; V10, V33) bzw. bei reiner jährlicher Zahlung teils vergünstigt auf 69,90 € / Jahr (ca. 5,83 € / Monat; V16). Schaltet alle Dividenden-KPIs, Dividendenprognose/-kalender, AI-Analysen und unbegrenzte Watchlists frei.
-*   **Wealth:** 149,99 € / Jahr (ca. 12,50 € / Monat; V33). Schaltet den vollumfänglichen Finanzplanungs- und Altersvorsorge-Simulator frei.
-*   **Testzeitraum:** 7 Tage kostenlos testen (V10, V16, V26, V28).
+### 3. Parqet
+* **Wann angezeigt:** Über den Website-Reiter „Preise“ oder bei Klick auf gesperrte Funktionen (z. B. drawdowns, Analyse-Reiter) (V15, V45).
+* **Stufen & Preise (Vergleich V3, V11, V15, V48):**
+  * *Basis:* 0 € / Monat (dauerhaft kostenlos) (V11, V15, V45, V48).
+  * *Plus:* 9,99 € / Monat bei jährlicher Abrechnung (99,99 € / Jahr) (V45, V48) bzw. 11,99 € / Monat bei monatlicher Abrechnung (V15, V48).
+  * *Investor:* 29,99 € / Monat bei monatlicher Abrechnung (V15) bzw. 329,99 € / Jahr bei jährlicher Abrechnung (V48).
+  * *(Widerspruch zu Video 3 und 11):* In älteren Aufnahmen aus 2022/2023 wird das Plus-Abo noch mit 7,99 €/Monat (87,99 €/Jahr) angegeben. *Abwägung:* Da die Videos 15, 45 und 48 neuer sind (2024–2026), gilt die angepasste Preisstufe von 9,99 € (jährlich) bzw. 11,99 € (monatlich).
+* **Testzeit:** 14 Tage kostenlos testen („14 Tage kostenlos testen“) für alle kostenpflichtigen Abo-Stufen (V11, V15, V45, V48).
+* **Gratis-Grenze:** Der Basis-Tarif erlaubt maximal 1 Portfolio, 1 Watchlist, unbegrenzte Wertpapier-Holdings und bis zu 5 zusätzliche Assets (z. B. Cash, Krypto). Erweiterte Analysen, X-Ray, das Steuer-Dashboard und der Dividendenkalender erfordern das Plus-Abo (V11, V15, V45, V48).
 
-#### 2. Parqet (V11, V15)
-*   **Basis:** 0 € / Monat. 1 Portfolio, 1 Watchlist, 5 zusätzliche Assets (Krypto, Cash), Basis-Analyse, unbegrenzte Wertpapier-Holdings, PDF-Massenimport.
-*   **Plus:** 11,99 € / Monat (bzw. bei jährlicher Abrechnung rabattiert, entspricht 3 Gratismonaten, ca. 9,99 € / Monat). 5 Portfolios, 5 Watchlists, 5 Integrationen, Dividenden-Prognose, Performance-Vergleich gegen Indizes, Steuer-Dashboard, CSV-Export.
-*   **Investor:** 29,99 € / Monat (bzw. bei jährlicher Abrechnung entsprechend günstiger). 15 Portfolios, 15 Watchlists, 20 Integrationen, Priority Support.
-*   **Testzeitraum:** 14 Tage kostenlos testen (V3, V11, V15).
+### 4. Finanzfluss Copilot
+* **Wann angezeigt:** Unter „Account“ -> „Abo verwalten“ (V12).
+* **Stufen & Preise (Web):**
+  * *Free:* 0 € / Monat (Dauerhaft kostenlos) (V14).
+  * *PLUS:* 8,99 € / Monat bei monatlicher Abrechnung oder 69,99 € / Jahr bei jährlicher Abrechnung (entspricht ca. 5,83 € / Monat) (V14).
+* **Gratis-Grenze:** Keine Beschränkung bei der Anzahl verknüpfbarer Konten/Depots im Free-Tarif. Haushaltsbuch, Budget-Tools, grundlegende Analysen und der Dividendenkalender sind kostenlos. Gesperrt im Free-Tarif sind Index-Benchmarking, erweiterte Dividenden-Kennzahlen (CAGR) und unbegrenzte Watchlists (Limitiert auf 1 Watchlist) (V14).
 
-#### 3. Finanzfluss Copilot (V14)
-*   **Free:** 0 € / Monat. Unbegrenzte Anzahl an Portfolios und Konten, über 350 Auto-Imports, Haushaltsbuch (Budget), Dividendenkalender, Investment-Analyse. Begrenzung auf nur 1 Watchlist.
-*   **PLUS:** 8,99 € / Monat bei monatlicher Zahlung bzw. 69,99 € / Jahr bei jährlicher Zahlung (ca. 5,83 € / Monat). Unbegrenzte Watchlists, Index-Benchmarking (z. B. vs. MSCI World), erweiterte CAGR- & Dividendenmetriken, CSV-Export.
-
-#### 4. TradingView (V25)
-*   **Basic:** 0 € / Monat. 1 Chart pro Tab, max. 3 Indikatoren, max. 5 Preisalarme, Werbung, kein Intraday-Bar-Replay.
-*   **Essential:** $12.95 / Monat (jährliche Zahlung, ca. $155/Jahr). 2 Charts pro Tab, 5 Indikatoren, 20 Preisalarme, werbefrei.
-*   **Plus:** $24.95 / Monat. 4 Charts pro Tab, 10 Indikatoren, 100 Alarme.
-*   **Premium:** $49.95 / Monat. 8 Charts pro Tab, 25 Indikatoren, 400 Alarme, unbegrenzte Intervalle.
-*   **Testzeitraum:** 30 Tage kostenlos testen (V6, V7, V19).
-
-#### 5. extraETF (V13)
-*   **Basis:** 0 € / Monat. 1 Portfolio, 1 Watchlist, 1 Kursalarm, max. 6 Jahre historische Daten.
-*   **Standard:** 5,90 € / Monat (jährlich) bzw. 9,90 € / Monat (monatlich).
-*   **Premium:** 8,90 € / Monat (jährlich) bzw. 14,90 € / Monat (monatlich).
+---
 
 ## Stärken und Beschwerden laut Videos
 
-### Stärken (Vorteile)
-*   **Robuster PDF-Massenimport:** Die fehlerfreie, extrem schnelle Verarbeitung großer PDF-Pakete per Drag & Drop spart enorm viel Zeit (V35 lobt den Consorsbank-Upload von 25 Belegen explizit).
-*   **Client-side Parsing:** Datenschutzfreundliches, lokales Auslesen von Belegen im Browser schützt sensible Anlegerdaten vor unbefugter Speicherung (V3, V15).
-*   **Automatisierte Vertragserkennung:** getquin kann Versicherungsverträge (z. B. Barmenia) selbstständig anhand der Kontobewegungen auf verknüpften Girokonten identifizieren (V33 bei 05:27).
-*   **Anonymisierter Teilen-Modus (Sharing):** getquin und Parqet bieten einen Vorschau-Modus für geteilte Portfolios an. Absolute Beträge werden verschwommen („geblurrt“) oder komplett in Prozentwerte umgerechnet, was die Privatsphäre der Nutzer in Communities schützt (V3, V15, V33, V34).
-*   **Interaktive Kursalarme im Chart:** TradingView erlaubt das sekundenschnelle Setzen von Preisalarmen durch einfaches Verschieben einer horizontalen Preislinie direkt im Chart (V18, V19, V21).
-*   **Echtzeit-Synchronisation:** Nahtlose, verzögerungsfreie Übertragung von Zeichnungen, Watchlists und Preisalarmen zwischen der Desktop-/Web-Version und der Smartphone-App (V18, V25).
-*   **KI-Portfoliodialoge:** getquin AI ermöglicht das direkte Stellen von Fragen zum eigenen Depot an einen integrierten Chatbot (z. B. „Bin ich gut diversifiziert?“; V33).
+### 1. TradingView
+* **Stärken:** Enorme Vielfalt an Chart-Zeichenwerkzeugen und Indikatoren direkt auf Mobilgeräten (V6, V19). Zuverlässige und sekundenschnelle Push-Preisalarme auf das Smartphone (V25). Nahtlose Echtzeit-Synchronisation zwischen Web und Mobile (V18, V25). Integrierte Demokonto-Funktion (Paper Trading) (V1, V17). Gestensteuerung (Swipe nach links in der Watchlist zum Löschen/Chart-Wechsel) (V6).
+* **Beschwerden:** Manuelles Zeichnen mit dem Finger auf kleinen Bildschirmen ist oft ungenau und fummelig (V4, V17). Multichart-Layouts (mehrere Charts gleichzeitig auf dem Smartphone) sind extrem unübersichtlich (V17). Die dauerhaften Premium-Popups beim Öffnen von Charts unterbrechen den Arbeitsfluss (V6).
 
-### Beschwerden & Schwächen (Kritikpunkte)
-*   **Schnittstellen-Ausfälle:** Bei automatischen API-Broker-Verbindungen kommt es regelmäßig zu Synchronisationsfehlern („broker sync glitches“), wodurch Bestände fehlen oder Abbrüche auftreten (V26 bei 04:05 zeigt Verbindungsfehler bei DEGIRO, V30).
-*   **Unvollständige Diagramme:** getquin wird scharf für Charts kritisiert, denen jegliche X- und Y-Achsenbeschriftung (Zeiträume und Kurswerte) fehlt (V33 bei 09:02).
-*   **Versteckte Hauptnavigation:** getquin versteckt wesentliche Finanzbereiche (Investitionen, Cashflow, Kredite) hinter einem winzigen, unauffälligen Dropdown-Pfeil im Dashboard, was die Navigation umständlich macht (V33 bei 08:35).
-*   **Fehlende Zwei-Faktor-Authentifizierung (2FA):** getquin bietet in der Web-Version trotz hochsensibler Vermögensdaten keine 2FA-Option in den Sicherheitseinstellungen an (V15 bei 15:55, V33 bei 12:41).
-*   **Fehlender PDF-Import auf Mobilgeräten:** Der Finanzfluss Copilot erlaubt PDF-Uploads nur in der Web-Version; mobile Nutzer müssen zwingend auf den Desktop ausweichen (V12 bei 05:25).
-*   **Fehlerhafter Watchlist-Vergleich:** Parqet vergleicht mehrere Werte in einem Chart, lässt die Graphen jedoch bei unterschiedlichen Prozentwerten starten, statt sie für eine korrekte Performance-Gegenüberstellung bei 0 % zu normieren (V15 bei 13:27).
-*   **Überfrachtung auf Mobilgeräten:** Komplexe Werkzeuge (wie geteilte Multi-Chart-Layouts oder Code-Editoren für Indikatoren) sind auf Smartphone-Bildschirmen extrem fummelig und unbenutzbar (TradingView V17, V19).
-*   **Aggressive Werbe-Blockaden:** Bei TradingView stören penetrante, den gesamten Bildschirm blockierende Premium-Test-Popups beim Wechsel in die Chartansicht den Arbeitsfluss (V6 bei 03:24 / 03:48).
+### 2. getquin
+* **Stärken:** Bündelung unbegrenzt vieler Broker und Kryptobestände an einem Ort in der Gratis-Version (V16, V33, V38). Automatischer Abruf des historischen Preises passend zum Kauftag (V28, V29). Automatisches Erkennen von Versicherungsverträgen anhand von Kontobewegungen (V33, V35). Teilen-Funktion mit Prozent-Anonymisierung zum Schutz der absoluten Euro-Werte (V34, V37).
+* **Beschwerden:** Häufige Synchronisationsprobleme bei der automatischen Broker-Schnittstelle („broker sync glitches“) (V26, V30, V33). Keine Zwei-Faktor-Authentifizierung (2FA) in der Web-Version (V33). Die Hauptnavigation ist hinter einem unauffälligen Dropdown-Pfeil versteckt (V33). Ungenügende Banking-Details (keine Farbcodierung der Einnahmen/Ausgaben; Transaktionen mehrerer Konten werden ungefiltert in einer Liste zusammengefasst) (V33). Fehlerhafte Branchenzuordnungen (V37).
 
-## Empfehlungen für unsere App (5–10 Punkte, eigene Gestaltung, nichts kopieren)
+### 3. Parqet / Parqet Terminal
+* **Stärken:** Äußerst intuitiver „Null-Klick-Import“ von PDF-Bankbelegen via Drag-and-Drop im Browser (V11, V15, V48). „Parqet X-Ray“ schlüsselt ETFs in reale Einzelaktien auf, um Klumpenrisiken anzuzeigen (V45, V48). Smarte Erfassung physischer Edelmetalle nach Gewicht inklusive Live-Kurs-Bewertung (V45). KI-Screener im Terminal ermöglicht natürliche Spracheingabe zur Suche (V46). Ästhetische Sankey-Diagramme zur G&V-Analyse (V47).
+* **Beschwerden:** Keine integrierte Girokonto-/Ausgaben-Tracker-Funktion vorhanden (V15, V45). Fehlerhafter Watchlist-Vergleich (Vergleichs-Assets im Chart starten bei unterschiedlichen Prozentwerten statt bei 0 %) (V15). Fehlende Multi-Faktor-Authentifizierung (2FA) nach der Registrierung (V15).
 
-1.  **Dauerhaft sichtbare, flache Navigation:** Wir verzichten konsequent auf versteckte Dropdown-Pfeile zur Bereichsauswahl. Auf Mobilgeräten wird eine feste 5-Reiter-Bottom-Nav verwendet; im Webbereich eine statische linke Sidebar. Das garantiert schnellen Zugriff auf Dashboard, Investments, Cashflow, Kredite und Profil.
-2.  **Zwei-Faktor-Authentifizierung (2FA) im Onboarding erzwingen:** Zum Schutz sensibler Finanzdaten wird 2FA (z. B. über Authenticator-Apps oder Passkeys) direkt im Onboarding-Prozess prominent vorgeschlagen und eingerichtet, anstatt diese Option in Untermenüs zu verstecken.
-3.  **Fehlertolerante und intuitive Universalsuche:** Unsere Suche verarbeitet Tickersymbole, ISINs, WKNs sowie Klarnamen parallel. Zudem können gefundene Werte direkt über ein kleines Stern-Symbol in den Suchergebnissen der Watchlist hinzugefügt werden, ohne die Suche verlassen zu müssen.
-4.  **Zero-Click PDF-Massenimport nativ für Mobile:** Um ein echtes Alleinstellungsmerkmal gegenüber dem Finanzfluss Copilot zu schaffen, wird der PDF-Import vollständig in die Mobile-App integriert (z. B. durch Auswählen lokaler PDF-Dateien auf dem Smartphone oder Drag & Drop auf dem Tablet).
-5.  **Automatisch normierter Performance-Vergleich:** Beim Vergleich mehrerer Wertpapiere in einer Watchlist oder im Portfolio werden alle Verlaufskurven im Chart zwingend am Startdatum bei exakt 0 % normiert, um Verzerrungen zu vermeiden.
-6.  **Smarter „Cash-Bereinigungs-Schalter“ für Benchmarks:** Da hohe Tagesgeld- oder Girokontenbestände die prozentuale Gesamtrendite des Depots verwässern, bieten wir in der Index-Vergleichsgrafik (z. B. Depot vs. MSCI World) einen Schalter an, der Barreserven aus der Performance-Berechnung exkludiert.
-7.  **In-App-Finanzrechner mit Live-Portfolio-Kopplung:** Anstatt Rechner auf externe Webseiten auszulagern, betten wir interaktive Sparplan- und Entnahmerechner (z. B. „Ziel Finanzielle Freiheit“) direkt als Dashboard-Widgets ein. Der aktuelle Depotwert wird dabei als Startwert live synchronisiert.
-8.  **Dezente Premium-Trigger (Keine Pop-up-Blockaden):** Wir verzichten auf störende Vollbild-Pop-ups. Premium-Funktionen (wie KI-Analysen oder erweiterte Dividendenmetriken) werden direkt im Dashboard angezeigt, sind jedoch dezent mit einem Schloss-Symbol versehen. Erst beim Antippen öffnet sich eine transparente Vergleichstabelle („Basic vs. Premium“).
-9.  **Farbcodierte Transaktionsliste mit Kontofiltern:** In den Aktivitäten werden alle Geldbewegungen farblich codiert (Ausgaben/Verluste in rot, Einnahmen/Dividenden in grün). Zudem lässt sich die Transaktionsliste sauber nach einzelnen verbundenen Bankkonten filtern, statt alle Buchungen in einer Liste zusammenzuwerfen.
+### 4. Finanzfluss Copilot
+* **Stärken:** Unbegrenztes Nettovermögens-Tracking und Banken-Schnittstellen (BaFin-regulierte Wealth API) sind im Free-Tarif kostenlos (V14). Sinnvolle Kombination aus Depot-Tracker und Haushaltsbuch (Sankey-Geldflussdiagramme im Budget-Bereich) (V14).
+* **Beschwerden:** Zum Launch stand keine native Smartphone-App zur Verfügung (V14) (die Mobile App v1.0 hatte stark reduzierte Funktionen, z. B. nur "Coming soon" bei Dividenden) (V12). Krypto-Erfassung ist unübersichtlich gelöst (V14). PDF-Import auf Mobilgeräten nicht verfügbar (V12).
+
+---
+
+## Empfehlungen für unsere App
+
+1. **Historische Kursermittlung bei manueller Erfassung:** Implementierung eines automatischen Datenabrufs, der beim manuellen Eintragen einer Transaktion anhand des ausgewählten Kaufdatums sofort den historischen Schlusskurs einträgt. Der Nutzer muss nur noch die Stückzahl eingeben, was die manuelle Buchung massiv vereinfacht.
+2. **Batch-PDF-Import ohne Broker-Vorwahl:** Unser PDF-Import sollte dem Vorbild von Parqet folgen und mehrere Dokumente gleichzeitig per Drag-and-Drop verarbeiten. Dabei sollte das System die PDFs im Hintergrund analysieren und der richtigen Bank bzw. dem richtigen Broker selbstständig zuordnen, ohne dass der Nutzer den Broker vorher manuell auswählen muss.
+3. **Zweistufiger „Privacy-Sharing-Modus“:** Beim Teilen des eigenen Portfolios per Link sollte der Nutzer über einen Toggle-Schalter entscheiden können, ob absolute Euro-Beträge vollständig verschleiert und nur prozentuale Verteilungen dargestellt werden. Das senkt die Hürde zum Teilen in Foren oder Chats erheblich.
+4. **ETFs in Einzelwerte zerlegen (X-Ray):** Einbindung einer Analysefunktion, die ETF-Bestände in ihre realen Bestandteile aufdröselt. Hält ein Nutzer beispielsweise Microsoft als Einzelaktie und gleichzeitig im MSCI World, muss die App die tatsächliche Gesamtallokation über das gesamte Portfolio hinweg präzise addieren.
+5. **Erweiterte Parameter standardmäßig einklappen:** Um Einsteiger nicht mit komplexen Eingabemasken zu überfordern, sollten Felder wie Steuern, Transaktionsuhrzeit, Wechselkurse oder persönliche Notizen standardmäßig in einer ausklappbaren Sektion („Erweiterte Eingaben“) versteckt sein.
+6. **Zwei-Faktor-Authentifizierung (2FA) von Beginn an integrieren:** Da getquin für das Fehlen von 2FA kritisiert wird, sollte unsere App zur Sicherung der hochsensiblen Finanzdaten der Nutzer einen PIN-Schutz, biometrische Logins (Face ID) und 2FA standardmäßig anbieten und bei der Registrierung aktiv vorschlagen.
+7. **Kombination aus Depot-Tracker und Haushaltsbuch:** Die Struktur des Finanzfluss Copilots zeigt, dass die Verknüpfung von langfristigen Investments und dem täglichen Geldfluss (Budgetierung mit Sankey-Diagrammen) ein gefragter All-in-One-Ansatz ist, um das gesamte Nettovermögen zu verwalten.
+8. **Feste Navigation statt Dropdown-Sackgassen:** Die Hauptnavigation der App sollte durchgehend flach und direkt erreichbar sein. Verschachtelte Dropdown-Menüs zur Navigation in Kernbereiche (wie bei getquin kritisiert) sind zu vermeiden.
+
+---
 
 ## Lücken (was kein Video zeigt)
 
-Die Videoauswertungen lassen folgende funktionelle und technische Aspekte vollkommen unbeantwortet:
-*   **Detaillierter Steuer-Export für das Finanzamt:** Kein Video demonstriert, wie die steuerlichen Daten für die deutsche Einkommensteuererklärung (z. B. Anlage KAP) aufbereitet oder exportiert werden können.
-*   **Handhabung komplexer Corporate Actions:** Es wird nicht gezeigt, wie das System Aktiensplits, Ausspinungen (Spin-offs), Fusionen oder Namensänderungen von Aktiengesellschaften im automatischen Sync oder beim PDF-Import verarbeitet.
-*   **Sicherheits-Backup lokaler PDF-Analysen:** Es wird kein Mechanismus vorgeführt, wie ein Nutzer seine lokal im Browser analysierten Daten (Client-side Parsing) verschlüsselt sichern, exportieren oder auf ein neues Gerät übertragen kann.
-*   **Offline-Modus der mobilen Apps:** Keines der Videos zeigt, ob und in welchem Umfang die Portfolio-Daten, historischen Charts oder Dividendenkalender im Offline-Zustand (z. B. im Flugmodus) auf dem Smartphone abrufbar sind.
-*   **Direkte Orderausführung bei europäischen Neo-Brokern:** Obwohl eine „Broker-Kopplung“ erwähnt wird, zeigt kein Video die direkte Platzierung und Ausführung einer echten Order bei einem deutschen Neo-Broker (wie Trade Republic oder Scalable Capital) über eine offene In-App-Schnittstelle.
+Obwohl die vorliegenden Analysen sehr detailliert sind, weisen sie funktionale und technische Lücken auf, die in keinem der Videos demonstriert oder erläutert wurden:
+
+* **Onboarding-Registrierung im Detail:** Für TradingView, getquin (V10, V26, V31, V37, V38) und Parqet (V11, V15, V48) wird die tatsächliche, schrittweise Erstregistrierung (z. B. Verifizierungsprozesse per E-Mail oder Sicherheitsabfragen) in den Videos nicht live durchgeklickt. Die Vorführenden sind meist bereits angemeldet.
+* **Manuelle Transaktions-Eingabemaske von Parqet:** Während der PDF-Import bei Parqet ausführlich demonstriert wird, zeigt kein Video den vollständigen, schrittweisen Ausfüllprozess der manuellen Transaktionsmaske (V11, V15, V45).
+* **Bank-Ident-Verfahren:** Es wird in keinem Video gezeigt, ob für die API-Bankverknüpfungen (Open Banking) regulatorische Verifizierungen wie VideoIdent oder PostIdent notwendig sind (es wird lediglich die reguläre 2FA-Freigabe der Bank-Apps gezeigt).
+* **Echte Zwei-Faktor-Authentifizierung (2FA) Einrichtung:** Keines der getquin- oder Parqet-Videos zeigt den detaillierten Einrichtungspfad für 2FA oder Passkeys in den Kontoeinstellungen, obwohl Parqet diese Option anbietet.
+* **Krypto-Schnittstellen-Details:** Die genaue API-Anbindung von Krypto-Börsen (z. B. Coinbase oder OKX) oder Krypto-Wallets (z. B. MetaMask) wird zwar in Onboarding-Screenshots angerissen (V10), der tatsächliche Datenfluss oder Verbindungsprozess wird jedoch in keinem Video live vorgeführt.
+* **Mobile PDF-Import-Lösung:** Für den Finanzfluss Copilot wird der PDF-Import in der mobilen App komplett vermisst und für die Desktop-Version nur kurz beschrieben, ohne den mobilen Importpfad visuell darzustellen.

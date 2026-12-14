@@ -1,199 +1,183 @@
 # Leitbild aus Videos: Nachgefragt
 
-Grundlage: 37 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 19:17 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
+Grundlage: 45 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 19:34 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
 
-Dieses Dokument fasst die Befunde aus den vorliegenden Video-Auswertungen zu einer einheitlichen, sachlichen Leitbild-Beschreibung für das App-Projekt zusammen. Widersprüche zwischen den Versionen werden unter Angabe der Video-Nummer und der Zeitmarke ausgewiesen; bei Abweichungen gilt die neuere Fassung (2026).
+Dieses Dokument fasst die maschinellen Auswertungen der YouTube-Videos zur Leitbild-App für das App-Projekt im Verzeichnis `docs/leitbild/videos/Nachgefragt/` zusammen. 
 
-**Ablage-Kontext:** `docs/leitbild/videos/Nachgefragt/`
+Ältere App-Fassungen wurden gegen neuere abgewogen, wobei neuere Versionen (Stand 2026) als maßgeblich gelten. Widersprüche zwischen den Videos sind unter Angabe der Video-Nummer und der Zeitmarke ausgewiesen.
 
 ---
 
 ## Kurzurteil
-Die analysierten Videos zeigen, dass moderne KI-Anwendungen über hochentwickelte Sprach- und Bilderkennungsfunktionen verfügen, die älteren Menschen theoretisch einen barrierefreien Zugang bieten können. In der Praxis scheitert die Nutzung für Senioren jedoch häufig an unbeschrifteten Symbolen, englischen Fachbegriffen und tief verschachtelten Einstellungsmenüs sowie an verwirrenden Medienbrüchen, wenn die App in die Systemeinstellungen des Smartphones umleitet. Ein erfolgreiches Leitbild für unsere App erfordert daher zwingend flache Hierarchien, durchgehend deutsch beschriftete Schaltflächen mit hohem Kontrast sowie eine vollständig in der App verbleibende Bedienung.
+Die analysierten Video-Anleitungen zeigen mobile KI-Oberflächen, die sich von reinen Text-Chats zu hochgradig interaktiven, sprach- und kamerabasierten Echtzeit-Assistenten entwickelt haben. Während Funktionen wie direkte Sprachsteuerung, automatisches Vorlesen und die selektive Verwaltung des KI-Gedächtnisses die Barrierefreiheit erheblich steigern, scheitern ältere Nutzer in der Praxis oft an unbeschrifteten, winzigen Symbolen sowie komplexen, englischsprachigen Systemeinstellungen. Ein hürdenfreier Einstieg über temporäre Gast-Chats ohne sofortigen Registrierungszwang senkt die Hemmschwelle für Senioren nachweislich, wird jedoch bei fortgeschrittenen Funktionen durch plötzliche Paywalls oder Registrierungsbarrieren wieder eingeschränkt.
 
 ---
 
 ## Menüleiste
+Die folgende Tabelle zeigt die in den Videos gezeigten Navigations- und Menüleisten der verschiedenen Apps (Google-App mit Gemini, native Gemini-App, ChatGPT und Bing):
 
-Innerhalb der offiziellen ChatGPT-App existiert auf dem Hauptbildschirm **keine klassische Menüleiste (Tab-Bar) am unteren Rand** (bestätigt durch Videos 4, 6, 11, 12, 13, 14, 20, 22, 27, 28, 31, 33, 39). Es gibt jedoch Ausnahmen bei anderen gezeigten Systemen und Mitbewerbern:
-
-| Position | Name original | Name deutsch | Inhalt | Quelle Video-Nr. |
+| Position | Name original | Name deutsch (Bedeutung) | Inhalt | Quelle Video-Nr. |
 | :--- | :--- | :--- | :--- | :--- |
-| **Bing-App (unten)** | Hamburger, Alerts, Copilot-Logo, Search, Apps | Menü/Startseite, Benachrichtigungen, Copilot-Knopf, Suche, Apps | 5 Symbole für die Hauptnavigation der Bing-Such-App | Video 7 (00:09) |
-| **Bing-Suche (oben)** | SEARCH, CHAT, IMAGES, VIDEOS, NEWS | SUCHEN, CHAT, BILDER, VIDEOS, NEUIGKEITEN | 5 Reiter zur Filterung der Suchergebnisse | Video 7 (00:20) |
-| **Google-App (unten)** | Home, Search, Tabs, Notifications | Startseite, Suchen, Tabs, Mitteilungen | 4 Navigationsreiter der Google-Such-App | Video 17 (00:32), Video 40 (00:32) |
-| **Google Lens (oben)** | Google Photos | Google Fotos | Zurück-Pfeil, Suchzeile („Über dieses Bild fragen“), Optionen | Video 18 (01:39) |
-| **Google Lens (unten)** | All Mode, Exact matches, Visual matches | Alles-Modus, Genaue Treffer, Visuelle Treffer | Filter-Schaltflächen für die Bildsuche | Video 18 (01:40) |
-| **ChatGPT-Web (oben)** | Chat, Work | Chat, Arbeit | Zwei Reiter zur Auswahl des Arbeitsbereichs | Video 16 (01:07) |
-| **ChatGPT-App (unten in Seitenleiste)** | Chat | Chat | Grüner Button zum Zurückkehren zum Chatfenster | Video 31 (00:16), Video 35 (00:22) |
+| **Oben (Umschalter, Google-App)** | `Google` / `Gemini` | Google-Suche / Gemini-KI | Horizontaler Pille-Umschalter zwischen der klassischen Suchmaschine und dem KI-Chat. | Video 17 (01:14), 40 (00:41), 43 (00:13, 00:27), 45 (01:59) |
+| **Unten (Reiter, Google-App)** | `Home` / `Search` / `Tabs` / `Notifications` | Startseite / Suchen / Tabs / Benachrichtigungen | Klassische Navigationsleiste der Google-Such-App (Gemini selbst hat hier keine untere Leiste). | Video 40 (00:32) |
+| **Oben (Modellauswahl ChatGPT)** | `ChatGPT 3.5` / `ChatGPT 4` / `ChatGPT 4o` / `ChatGPT 5 >` / `ChatGPT o1` | ChatGPT-Modellauswahl | Dropdown-Auswahlfeld zur Steuerung des im Hintergrund aktiven Sprachmodells. | Video 1 (02:07), 12 (00:00), 13 (00:09), 14 (00:26), 21 (00:37), 24 (00:00), 39 (00:00) |
+| **Oben (Modellauswahl Gemini App)** | `Gemini 2.5 Flash` / `1.5 Pro` | Gemini-Modellauswahl | Dropdown-Menü zur Wahl der KI-Modellstufe in der eigenständigen Gemini-App. | Video 42 (00:42), 44 (00:37), 46 (01:11) |
+| **Unten (Reiter, Bing-App)** | Bottom Navigation (5 Symbole) | Untere Navigationsleiste | Symbole für Start, Benachrichtigungen, zentrale blaue Copilot-Schaltfläche, Menü/Apps. | Video 7 (00:09) |
+| **Oben (Reiter, Bing-Suche)** | `SUCHEN` / `CHAT` / `BILDER` / `VIDEOS` / `NEUIGKEITEN` | Suchen / Chat / Bilder / Videos / Neuigkeiten | Horizontale Reiter unter dem Suchfeld zum Wechsel in den KI-Chat. | Video 7 (00:20) |
+
+*Hinweis zur nativer ChatGPT- und Gemini-App:* Beide eigenständigen Apps besitzen im Haupt-Chat-Bildschirm **keine** klassische, permanente Menüleiste (Tab-Bar) am unteren Bildschirmrand (bestätigt in Video 2, 4, 6, 11, 12, 13, 14, 20, 27, 28, 31, 32, 33, 39, 41, 42, 44, 46, 47).
 
 ---
 
 ## Startseite (von oben nach unten)
 
-Die Startseite der App gliedert sich in drei Hauptbereiche:
+### 1. ChatGPT (Neueste native App-Fassung, Stand 2025/2026)
+*   **Kopfzeile:** Oben links befindet sich das Menü-Symbol (zwei dünne, horizontale Linien in der neuesten Fassung; *Widerspruch:* ältere Versionen zeigen drei Linien bzw. ein Hamburger-Menü). Daneben die Modellauswahl (z. B. `"ChatGPT 4o"`) als Dropdown. Oben rechts befindet sich die Schaltfläche `"+ Upgrade"` bzw. `"Upgrade"` (Video 28, 36) oder das Symbol für einen neuen Chat (Quadrat mit Stift) (Video 39).
+*   **Hauptbereich (Mitte):** Eine leere, weiße Chatfläche mit einer zentrierten Begrüßung wie `"What can I help with?"` (Video 12, 36) oder `"What's on your mind today?"` (Video 34). Direkt darunter befinden sich horizontal oder vertikal angeordnete, abgerundete Kacheln mit Prompt-Vorschlägen (z. B. `"Create an image"`, `"Learn"`, `"Write"`). Im nicht-angemeldeten Zustand wird hier eine auffällige Grafik-Karte zum Start des interaktiven Bild-/Kameramodus platziert (Video 28).
+*   **Eingabebereich (unten):** Eine schwebende, abgerundete Eingabezeile mit dem grauen Platzhaltertext `"Ask ChatGPT"` (Video 3, 28, 31, 37) oder `"Message"` (Video 21, 24, 39).
+*   **Knöpfe an/in der Eingabezeile:** Links ein graues Plus-Symbol `+` für Zusatzmenüs (Bilder, Dateien). Innerhalb der Zeile rechts befinden sich ein Mikrofon-Symbol (für Diktate) und ein kreisrundes Wellenform-Symbol (für den interaktiven Sprachmodus). Sobald Text eingegeben wird, verschwinden Mikrofon und Welle und werden durch den Senden-Knopf (schwarzer Kreis mit weißem, nach oben zeigendem Pfeil `↑`) ersetzt.
 
-### 1. Kopfzeile (Top-Bar)
-*   **Links:** Symbol zum Öffnen der Seitenleiste. 
-    *   *Widerspruch/Entwicklung:* In älteren Versionen und Web-Ansichten wird hier das dreizeilige Hamburger-Menü (`≡`) verwendet (Video 5 bei 03:40, Video 10 bei 04:41, Video 20 bei 00:56, Video 22 bei 00:23, Video 32 bei 01:01). In den neueren iOS-App-Fassungen (2026) besteht das Icon aus **zwei horizontalen Linien** (Video 1 bei 02:07, Video 3 bei 04:24, Video 14 bei 00:26, Video 24 bei 00:00, Video 28 bei 01:44, Video 31 bei 00:13, Video 36 bei 00:12, Video 39 bei 00:10).
-*   **Mitte:** Dropdown-Menü zur Modellauswahl. Je nach Version steht dort `"ChatGPT 3.5"` (Video 14), `"ChatGPT 4 >"` (Video 21), `"ChatGPT 4o >"` (Video 13, 24, 39), `"ChatGPT 5 >"` (Video 1 - unsicher) oder `"ChatGPT o1"` (Video 12). Wenn kein Konto angemeldet ist, steht dort mittig nur `"ChatGPT"` (Video 4, 20, 22). In Web-Ansichten steht dort `"New chat"` (Video 5).
-*   **Rechts:** Symbol für einen neuen Chat (Stift auf Papier / Quadrat mit Stift; Video 2, 3, 12, 13, 14, 24, 31, 39). Ist der Nutzer nicht angemeldet, befindet sich hier ein ovaler Knopf `"Sign up"` bzw. `"Registrieren"` (Video 4, 20, 22, 23).
-*   *Optionale Elemente:* Einige Versionen zeigen oben rechts oder mittig zusätzlich `"+ Upgrade"` (Video 3, 28, 31, 37) bzw. einen lila-blauen Button `"Upgrade"` (Video 2). Bei aktiviertem zeitlich begrenztem Chat erscheint das Label `"Temporary Chat"` (Video 10, 23, 36) oder die Statusmeldung `"Memory off"` (Video 31, 37).
-
-### 2. Hauptbereich (Mitte)
-*   **Hintergrund:** Standardmäßig weiß (Video 1, 3, 6, 10, 14, 20, 24, 31, 36, 37, 39), im Dunkelmodus schwarz/dunkelgrau (Video 2, 12, 30, 34). In der Mitte ist oft das hellgraue App-Logo platziert (Video 20, 24).
-*   **Begrüßungstext:** Zentrale Überschrift wie `"What can I help with?"` (Video 10, 12, 36), `"Where should we begin?"` (Video 9), `"What are you working on?"` (Video 30), `"What's on your mind today?"` (Video 34) oder `"Hello. What do you need help with?"` (Video 27).
-*   **Vorschlagskarten (Prompt-Kacheln):** Zwei bis vier horizontal angeordnete, abgerundete Karten mit Beispielfragen für den Schnelleinstieg (z. B. „Erstelle eine Illustration für eine Bäckerei“ oder „Gib mir Tipps gegen Aufschieberitis“; Video 1, 2, 4, 12, 13, 14, 20, 22, 23, 24, 31, 33, 34, 35, 36, 37, 39).
-
-### 3. Fußbereich (Eingabezeile & Disclaimer)
-*   **Eingabezeile:** Abgerundetes Textfeld mit Platzhaltern wie `"Ask anything"` (Video 1, 2, 9, 20, 22, 27, 34), `"Ask ChatGPT"` (Video 3, 4, 26, 28, 31, 36, 37), `"Message ChatGPT"` (Video 13, 33) oder `"Message"` (Video 6, 12, 21, 24, 39). Knöpfe sind direkt integriert (Details siehe unten unter *Eingabezeile*).
-*   **Disclaimer (ganz unten):** Ein kleingedruckter Hinweistext: `"ChatGPT can make mistakes. Check important info."` (Video 10, 27, 32).
+### 2. Google Gemini (Neueste native App-Fassung, Stand 2026)
+*   **Kopfzeile:** Oben links das Menü-Symbol (Drei-Strich-Hamburger-Menü) (Video 42) oder ein quadratisches Chat-Übersicht-Symbol (Video 46). Oben mittig die Modellauswahl (Dropdown, z. B. `"Gemini 2.5 Flash"`). Oben rechts das runde Profilbild des angemeldeten Google-Kontos (Video 42, 44).
+*   **Hauptbereich (Mitte):** Großer Freiraum mit einer persönlichen Begrüßung (z. B. `"Hello, Fahim Bin"` / `"Good afternoon"`) (Video 40, 42). Darunter horizontal scrollbare Kacheln mit Aktionsvorschlägen (z. B. `"Tell me what you can do"`, `"Research a topic"`).
+*   **Eingabebereich (unten):** Eine feste, weiße Eingabezeile mit dem Platzhalter `"Ask Gemini"` (Video 41, 42, 44).
+*   **Knöpfe an/in der Eingabezeile:** Links ein Plus-Symbol `+` für Medien-Anhänge. Direkt darüber oder daneben können pillenförmige Modus-Tasten liegen (z. B. `"+ Research"`, `"+ Canvas"`, Video 44, 46). Rechts in der Zeile ein Mikrofon-Symbol (für Diktate) und das Live-Wellen-Symbol (vierzackiger Stern mit Wellenlinien für den Echtzeit-Sprachmodus „Gemini Live“).
 
 ---
 
 ## Kernabläufe
 
 ### 1. Ablauf „Frage tippen → Antwort“
-*   **Schritt 1:** Nutzer tippt in das Eingabefeld (z. B. `"Ask anything"`) -> Die Bildschirmtastatur klappt nach oben. *(1 Tipp)* (Video 1, 2, 3, 20, 22, 40).
-*   **Schritt 2:** Nutzer gibt die Frage über die Tastatur ein (z. B. `"Give me five easy lunch ideas"`). *(Tastaturanschläge)*
-*   **Schritt 3:** Nutzer tippt auf den Sende-Knopf (schwarzer oder blauer Kreis mit weißem Pfeil nach oben/rechts). *(1 Tipp)* (Video 1, 2, 3, 20, 22, 40).
-*   **Ergebnis:** Die Antwort wird live Wort für Wort (Streaming) im Chatfenster aufgebaut.
-*   **Zahl der Tipps:** **2 Tipps** (zzgl. Tastatureingabe).
+1.  Tipp auf das Eingabefeld am unteren Bildschirmrand -> die virtuelle Systemtastatur fährt hoch *(1 Tipp)* (Video 1, 2, 3, 10, 20, 22, 40, 44).
+2.  Eingabe des Suchbegriffs oder der Frage über die Tastatur (z. B. *"Give me five easy lunch ideas"*) *(Tastaturanschläge)*.
+3.  Tipp auf den Senden-Button (schwarzer Pfeil-Kreis bei ChatGPT, bunter Stern oder Sende-Pfeil bei Gemini/Bing) *(1 Tipp)* (Video 1, 2, 3, 10, 20, 22, 40, 44).
+4.  Die Antwort wird in Echtzeit (Wort für Wort streamend) im Chatfenster aufgebaut.
+*   **Zahl der Tipps:** 2 Tipps (zzgl. Tastaturanschläge) (Video 1, 2, 3, 10, 20, 22, 40, 44).
 
-### 2. Ablauf „Frage sprechen → Antwort“
-Es existieren zwei unterschiedliche sprachliche Workflows in den Modellen:
+### 2. Ablauf „Frage sprechen → Antwort“ (Speech-to-Text / Diktat)
+1.  Tipp auf das Mikrofon-Symbol in der Eingabezeile *(1 Tipp)* (Video 1, 6, 10, 11, 14, 40, 41, 42, 44, 47).
+2.  *Nur bei Erstnutzung:* Bestätigung der iOS/Android-Systemabfrage für den Mikrofonzugriff (Tipp auf „Zulassen“ / „OK“) *(1 Tipp)* (Video 2, 6, 17, 41, 42).
+3.  Die Frage laut in das Gerät einsprechen. Bei ChatGPT erscheint ein blauer Aufnahme-Bildschirm (Video 6) oder eine Wellenlinie mit `"Transcribing..."` (Video 14). Bei Gemini pulsiert am unteren Bildschirmrand eine blaue Wellenlinie (Video 42, 44).
+4.  Tipp auf den roten Stopp-Knopf (ChatGPT, Video 6) oder Beenden der Spracheingabe per Tipp auf „Done“ (Video 11). Bei neueren Versionen transkribiert und sendet die App nach einer Gesprächspause vollautomatisch *(0 bis 1 Tipp)* (Video 42).
+5.  Falls nicht automatisiert: Tipp auf den Senden-Pfeil *(1 Tipp)* (Video 6, 14, 40, 41).
+*   **Zahl der Tipps:** 2 bis 4 Tipps (je nach Automatisierungsgrad und Berechtigungsstatus) (Video 6, 10, 11, 14, 40, 41, 42).
 
-#### A. Diktierfunktion (Speech-to-Text)
-*   **Schritt 1:** Nutzer tippt auf das Mikrofon-Symbol in oder neben der Eingabezeile. *(1 Tipp)* (Video 1, 6, 11, 14, 40).
-*   **Schritt 2:** Nutzer spricht die Frage laut ein (die App zeigt ein wellenförmiges Aufnahmefeld oder den Status `"Transcribing..."` an). *(0 Tipps)*
-*   **Schritt 3:** Das System wandelt das Gesprochene in Text im Eingabefeld um. Bei manchen Versionen muss zum Beenden der Aufnahme auf `"done"` (Video 11) oder ein Stopp-Symbol (Video 6) getippt werden. *(0 bis 1 Tipp)*
-*   **Schritt 4:** Nutzer tippt auf den Sende-Pfeil. *(1 Tipp)*
-*   **Zahl der Tipps:** **2 bis 3 Tipps**.
+### 3. Ablauf „Foto → Frage → Antwort“ (Kamera- & Galerie-Upload)
+1.  Tipp auf das Plus-Symbol `+` links in der Eingabezeile *(1 Tipp)* (Video 2, 3, 10, 21, 22, 24, 28, 41, 44).
+2.  Im aufklappenden Menü auf `"Photos"` / `"Attach Photos"` / `"Gallery"` (für die Galerie) oder `"Camera"` / `"Take Photo"` (für ein neues Foto) tippen *(1 Tipp)* (Video 2, 3, 10, 21, 22, 24, 26, 28, 41, 44).
+3.  *Bei Auswahl Galerie:* Gewünschtes Bild in der Mediathek antippen und oben rechts auf `"Add"` / `"Done"` / `"Häkchen"` tippen *(2 Tipps)* (Video 3, 21, 24, 28, 41, 44).
+4.  *Bei Auswahl Kamera:* Das Objekt fokussieren, den weißen Auslöser tippen und die Aufnahme mit `"Next"` / `"Done"` bestätigen *(2 Tipps)* (Video 21).
+5.  Das Bild wird als kleine Miniaturkachel über dem Eingabefeld angeheftet. Tipp in das Textfeld und Formulierung der Frage (z. B. *"What do you see in this image?"*) *(1 Tipp + Tastatur)* (Video 3, 10, 21, 24, 28, 41, 44).
+6.  Tipp auf den Senden-Button *(1 Tipp)* (Video 3, 10, 21, 24, 28, 41, 44).
+*   **Zahl der Tipps:** ca. 5 bis 7 Tipps (Video 3, 21, 24, 28, 41, 44).
 
-#### B. Interaktiver Sprachmodus (Advanced Voice Mode / Live-Gespräch)
-*   **Schritt 1:** Nutzer tippt auf das Wellen- oder Kopfhörer-Symbol rechts neben der Eingabezeile. *(1 Tipp)* (Video 2, 11, 12, 13, 14, 33).
-*   **Schritt 2:** Der Vollbild-Sprachmodus startet. Der Nutzer spricht seine Frage direkt ein (z. B. `"Tell me a joke"`). Die KI hört zu, verarbeitet die Sprache und antwortet direkt akustisch (kein Sende-Knopf erforderlich). *(0 Tipps)*
-*   **Schritt 3:** Zum Beenden des Gesprächs tippt der Nutzer auf das `"X"`-Symbol unten rechts. *(1 Tipp)* (Video 11, 12, 13, 14, 33).
-*   **Zahl der Tipps:** **2 Tipps** (1 Tipp zum Starten, 1 Tipp zum Beenden).
-
-### 3. Ablauf „Foto → Frage → Antwort“
-Auch hier gibt es zwei technologische Umsetzungen:
-
-#### A. Statischer Foto-Upload (Galerie / Kamera-Aufnahme)
-*   **Schritt 1:** Tipp auf das Plus-Symbol `"+"` links in der Eingabezeile. *(1 Tipp)* (Video 3, 21, 24, 28).
-*   **Schritt 2:** Im Popup-Menü Tippen auf `"Photos"` / `"Attach Photos"` (Fotogalerie) oder `"Camera"` (Kamera). *(1 Tipp)* (Video 21, 24, 28).
-*   **Schritt 3:** Bild in der Galerie auswählen oder ein Foto schießen. *(1 Tipp)* (Video 24, 28).
-*   **Schritt 4:** Tipp auf `"Done"` / `"Next"` oder das Bestätigungshäkchen, um das Foto als Miniaturansicht in das Textfeld einzufügen. *(1 Tipp)* (Video 21, 24, 28).
-*   **Schritt 5:** Frage über die Tastatur eintippen (z. B. `"What do you see in this image?"`). *(Tastaturanschläge)*
-*   **Schritt 6:** Tipp auf den Sende-Knopf. *(1 Tipp)* (Video 24, 28).
-*   **Ergebnis:** Das Foto wird hochgeladen, erscheint rechtsbündig im Chatverlauf, und die KI generiert darunter eine textliche Analyse.
-*   **Zahl der Tipps:** Ca. **5 bis 7 Tipps** (zzgl. Tastatureingabe).
-
-#### B. Echtzeit-Kamera-Chat (Live-Video-Erkennung via Vision)
-*   **Schritt 1:** Sprachmodus über das Wellen- bzw. Kopfhörer-Symbol starten. *(1 Tipp)* (Video 12, 13).
-*   **Schritt 2:** Im aktiven Sprachmodus auf das Kamera-Symbol unten links tippen. *(1 Tipp)* (Video 12, 13). (Ein Live-Videofenster öffnet sich).
-*   **Schritt 3:** Die Kamera auf das Objekt richten (z. B. eine handschriftliche Matheaufgabe) und die Frage einfach verbal stellen (z. B. `"Hilf mir, das zu lösen"`). Es muss kein Foto ausgelöst werden. *(0 Tipps)*
-*   **Ergebnis:** Die KI analysiert den Videostream in Echtzeit und antwortet direkt per Sprache.
-*   **Schritt 4:** Tipp auf das `"X"`-Symbol, um den Chat zu beenden. *(1 Tipp)* (Video 12, 13).
-*   **Zahl der Tipps:** **3 Tipps**.
+### 4. Ablauf „Echtzeit-Kamera & Sprache → Antwort“ (Echtzeit-Vision)
+1.  Tipp auf das Wellenform-Symbol (Sprachmodus) unten rechts in der Eingabezeile *(1 Tipp)* (Video 12, 13, 46).
+2.  Im geöffneten Sprachmodus unten links auf das Kamera-Symbol tippen *(1 Tipp)* (Video 12, 13, 46).
+3.  *Nur bei Erstnutzung:* Bestätigung der System-Berechtigung zur Videoaufnahme *(1 Tipp)* (Video 12).
+4.  Das Live-Kamerabild öffnet sich in einem Fenster auf dem Bildschirm. Der Nutzer richtet die Kamera auf ein Objekt, ein Buch oder eine handschriftliche Notiz (z. B. eine Matheaufgabe) *(0 Tipps)* (Video 12, 13, 46).
+5.  Der Nutzer stellt rein verbal (ohne Tastatur) seine Frage (z. B. *"Hilf mir, diese Aufgabe zu lösen"* oder *"Welchen Gegenstand halte ich?"*) *(0 Tipps)* (Video 12, 13, 46).
+6.  Die KI analysiert den Live-Videostrom in Echtzeit und antwortet direkt mündlich per Sprachausgabe *(0 Tipps)* (Video 12, 13, 46).
+7.  Tipp auf das Schließen-Kreuz `X` unten links, um den Video-Sprach-Chat zu beenden *(1 Tipp)* (Video 12, 13, 46).
+*   **Zahl der Tipps:** ca. 3 Tipps (Video 12, 13, 46).
 
 ---
 
 ## Weitere Bildschirme
 
-### 1. Seitenleiste (Einträge und Reihenfolge)
-Die Seitenleiste wird über das Menü-Symbol (2 oder 3 Linien) oben links geöffnet (Video 1, 2, 3, 21, 30, 31, 39). Die Einträge lauten von oben nach unten:
-1.  **Suchfeld:** `"Search"` / `"Chats suchen"` mit Lupe (Video 1, 2, 10, 16, 21, 30, 31, 39).
-2.  **Schnellzugriffe / Modelle:** `"ChatGPT"` (Neuer Chat; Video 1, 10, 39), `"Images"` (Video 2, 10, 31, 36, 39), `"Library"` (Video 1, 16, 35), `"Projects"` (Video 2, 3, 11, 16, 30, 31, 35) sowie `"Explore GPTs"` (Video 10, 21, 30, 39).
-3.  **Kürzliche Verläufe (Recent):** Chronologische Liste vergangener Chats, sortiert nach Abschnitten wie `"Today"` (Heute) und `"Yesterday"` (Gestern) (Video 9, 21, 39).
-4.  **Profilbereich (ganz unten):** Profilbild, Name des Nutzers (z. B. `"Robert"`, `"Sandip Banerjee"`) und drei Punkte `...` oder ein Zahnrad für den Zugriff auf die Einstellungen (Video 1, 10, 21, 35, 39).
-*   *Widerspruch Web-Version vs. App:* In Webbrowser-Schnittstellen befinden sich Optionen wie `"Clear conversations"` (Gespräche löschen), `"Dark mode"` und `"Log out"` direkt in der Seitenleiste (Video 5, 32). In nativen Apps sind diese tief im Einstellungsmenü des Profils abgelegt (Video 21, 31, 39).
+### Seitenleiste (Einträge & Reihenfolge)
+*   **ChatGPT (2025/2026, Video 2, 23, 39):**
+    1.  **Suchzeile:** `"Search"` / `"Search chats"` mit Lupen-Symbol (Video 39).
+    2.  **Modell-Auswahl / Custom GPTs:** Liste der genutzten GPTs (z. B. `"ChatGPT"`, `"Data Analyst"`, `"Explore GPTs"` mit Kompass-Symbol) (Video 21, 39).
+    3.  **Projekt-Kategorie:** `"Projects"` (oder `"New project"` mit Plus-Symbol) (Video 2, 23).
+    4.  **Verlaufsliste (Chronologisch nach Zeiträumen sortiert):** `"Today"` (Heute), `"Yesterday"` (Gestern), `"Previous 7 Days"` etc. mit den Titeln der jeweiligen Chats (z. B. `"Chicken recipe creation"`, `"Website Technologies"`).
+    5.  **Profilbereich (unten fixiert):** Profilbild, Name (z. B. `"Ellen Sweeney"` / `"Niyas C"`), daneben drei Punkte `...` für den Zugriff auf die Einstellungen (Video 1, 21, 39).
+*   **Google Gemini (2026, Video 42, 44):**
+    1.  **Suchzeile:** `"Search for chats"` mit Lupen-Symbol.
+    2.  **Neuer Chat:** `"New chat"` mit Stift-und-Papier-Symbol.
+    3.  **Kategorie „Gems“:** `"Storybook"` und `"Explore Gems"` mit Kompass-Symbol.
+    4.  **Kategorie „Recent“ (Zuletzt verwendet):** Chronologische Liste älterer Chats (z. B. `"Largest Countries By Area"`, `"Describing a Cluttered Room"`).
+    5.  **Profil-Schaltfläche (oben rechts auf der Startseite):** Enthält Verknüpfungen zu `"Gemini Apps Activity"`, `"Saved info"`, `"Extensions"` (Erweiterungen wie Gmail, Google Maps via Toggle-Schalter) (Video 17, 41, 42).
 
-### 2. Eingabezeile (Knöpfe)
-*   **Plus-Knopf `+` (links):** Öffnet ein Popup-Menü mit Optionen wie `"Camera"`, `"Photos"` (oder `"Attach Photos"`), `"Files"`, `"Create Image"`, `"Search the Web"`, `"Deep research"` und `"Thinking"` (Video 2, 3, 22, 26, 27).
-*   **Mikrofon-Symbol (rechts im Textfeld):** Startet das Diktat (Sprache-zu-Text) (Video 1, 2, 20, 22, 28, 33, 35, 36, 39).
-*   **Wellensymbol / Kopfhörer (rechts außen):** Startet den interaktiven Live-Sprachmodus (Video 1, 2, 11, 12, 13, 14, 20, 22, 28, 33, 35, 39).
-*   **Senden-Pfeil `↑`:** Ersetzt die Symbole für Diktat/Sprachmodus auf der rechten Seite, sobald Text eingegeben wird (Video 1, 2, 3, 11, 20, 22, 24, 28).
-*   **Stopp-Quadrat:** Ersetzt den Sende-Pfeil, während die KI eine Antwort generiert, um den Prozess sofort abzubrechen (Video 5, 10, 40).
+### Sprachmodus (Zwei-Wege-Echtzeit-Sprachmodus)
+*   **ChatGPT (Advanced Voice Mode, Video 2, 12, 14, 33, 35):**
+    *   **Bildschirm:** Vollflächiger weißer oder dunkler Bildschirm mit einer großen, blau-weiß pulsierenden, animierten Kugel („Orb“) in der Mitte. Sie verformt sich dynamisch beim Sprechen und Zuhören.
+    *   **Steuerung:** Unten befinden sich vier Symbole: Kamera-Symbol (ausgegraut/aktivierbar), Mikrofon-Stummschaltung, Drei-Punkte-Icon für Einstellungen (Stimmenauswahl) und ein Schließen-Kreuz `X` zum Beenden (Video 12, 14, 35).
+*   **Google Gemini (Gemini Live, Video 41, 44, 46):**
+    *   **Bildschirm:** Komplett schwarzer Bildschirm mit einer blau-violett leuchtenden, beweglichen Wellen-Animation im unteren Drittel (Video 41, 44, 46). Oben links die rote Statusanzeige `"Live"`.
+    *   **Steuerung:** Untere Leiste mit vier Tasten: Kamera aktivieren, Bildschirmfreigabe (Screen Sharing), Pause-Symbol (`II`) und ein weißes `X` im roten Kreis (Video 46).
+*   **Unterbrechen (Barge-In):** Beide Systeme unterstützen natürliche Gespräche. Spricht der Nutzer der KI einfach ins Wort, stoppt diese augenblicklich ihre Sprachausgabe, wechselt in den Zuhörmodus und reagiert direkt auf den Einwurf (Video 2, 12, 13, 44, 46, 48).
 
-### 3. Sprachmodus (Bildschirm, Unterbrechen, Stimme wechseln)
-*   **Bildschirm:** Vollbildanzeige mit weißem (Video 3, 13, 33) oder schwarzem (Video 12) Hintergrund. In der Mitte befindet sich eine große, animierte, blau-weiße oder blau-violett leuchtende, pulsierende Kugel („Orb“ / „Wölkchen“), die auf Sprache reagiert (Video 2, 3, 10, 12, 13, 14, 33, 35).
-*   **Steuerungselemente (unten):** Kamera-Icon (Live-Kamera aktivieren), Mikrofon-Stummschaltung, Drei-Punkte-Menü `...` für Optionen, rotes/weißes Kreuz `X` zum Auflegen/Beenden (Video 12, 13, 14, 33).
-*   **Unterbrechen (Barge-in):** Unterstützt natürliches Dazwischensprechen. Sobald der Nutzer spricht, während die KI antwortet, stoppt das System sofort die Audioausgabe und hört zu (Video 2, 11, 12, 13).
-*   **Stimmenauswahl („Choose a voice“):** Horizontal scrollbares Menü mit farbigen Kreis-Covern. Verfügbare Stimmen sind u. a. `"Santa"` (Weihnachtsedition), `"Monday"`, `"Breeze"`, `"Vale"`, `"Maple"`, `"Cove"`, `"Ember"`, `"Spruce"`, `"Juniper"` (Video 12, 33, 35).
-
-### 4. Sprach-Einstellungen
-Erreichbar unter `Settings > Speech` / `Voice` (Video 6, 21, 35):
-*   `Voice`: Auswahl der Standard-Stimme.
-*   `Main Language`: Einstellung der Hauptsprache (standardmäßig auf `"Auto-Detect"` / Automatische Erkennung).
-*   Schalter für `"Background conversations"` (Gespräche im Hintergrund fortführen).
-
-### 5. Anmeldung und Registrierung
-*   **Startseite (unangemeldet):** Bietet die Schaltflächen `"Continue with Apple"` (Apple-ID), `"Continue with Google"`, `"Sign up with email"` und `"Log in"` (Video 2, 6, 10, 22, 23, 26).
-*   **Sicherheits-Verifizierung:** Bei manueller Registrierung wird ein 6-stelliger Einmalcode per E-Mail versendet, der manuell eingetippt werden muss (Video 9, 10, 17).
-*   **Anmeldefreie Nutzung:** Ein unregistrierter Einstieg ist über den Button `"Try it first"` (Video 26) oder direkt durch Tippen auf `"Continue"` auf der Willkommensseite möglich (Video 4, 20, 22, 23). Allerdings blockiert die App Komfortfunktionen wie den Sprachmodus oder Bild-Uploads, solange kein Login erfolgt (Sperr-Popups; Video 22 @ 00:40, Video 26 @ 00:35).
-
-### 6. Daten- und Gedächtnis-Einstellungen (Memory / Verlauf)
-Das System erlaubt die detaillierte Steuerung der gelernten Fakten:
-*   **Gedächtnis-Aktivierung:** Unter `Settings > Personalization > Memory` steuert der Schalter `"Reference saved memories"` (Auf gespeicherte Erinnerungen beziehen) die Nutzung des Gedächtnisses (Video 10, 34, 35, 36, 37, 39).
-*   **Gedächtnis verwalten:** Der Punkt `"Saved memories"` / `"Manage Memory"` listet alle von der KI gelernten Fakten über den Nutzer auf (z. B. „Niyas hat einen Hund“). Einträge können einzeln über ein Mülleimer-Symbol gelöscht oder über `"Clear ChatGPT's memory"` komplett zurückgesetzt werden (Video 10, 35, 38, 39).
-*   **Verlauf & Training deaktivieren:** Unter `Settings > Data controls` deaktiviert der Schalter `"Improve model for everyone"` bzw. `"Chat History & Training"` das Speichern zukünftiger Verläufe und deren Nutzung für das KI-Training (Video 10, 21, 37, 38).
-*   **Temporärer Chat:** Durch Aktivierung von `"Temporary Chat"` im Startbildschirm-Dropdown wird ein Chat gestartet, der weder im Verlauf gespeichert noch für das Training genutzt wird (Video 10, 23, 36).
+### Einstellungsfenster (Privacy, Toggles & Gedächtnis)
+Das Einstellungsmenü wird über das Benutzerprofil aufgerufen (Zahnrad oder drei Punkte `...`). Es gliedert sich in die Kernbereiche:
+*   **Gedächtnis deaktivieren („Memory“):** In den Einstellungen unter `"Personalization"` (Personalisierung) -> `"Memory"` kann der Schalter `"Reference saved memories"` (Auf gespeicherte Erinnerungen verweisen) per Toggle-Schalter deaktiviert werden (wird grau). Die KI verwendet dann keine gelernten persönlichen Fakten mehr in neuen Chats (Video 10, 34, 36, 37, 39).
+*   **Einzelne Erinnerungen löschen:** Unter `"Saved memories"` / `"Manage Memory"` wird eine Liste aller Fakten angezeigt, die die KI über den Nutzer gespeichert hat (z. B. *"Loves gardening"*). Jeder Fakt kann einzeln über ein Mülleimer-Symbol gelöscht oder das gesamte Gedächtnis über `"Clear ChatGPT's memory"` vollständig zurückgesetzt werden (Video 10, 35, 38, 39).
+*   **Modelltraining untersagen (Datenkontrolle):** Unter `"Data controls"` muss der Toggle-Schalter `"Improve the model for everyone"` / `"Chat History & Training"` deaktiviert werden, damit geführte Unterhaltungen nicht zum Training zukünftiger KI-Modelle verwendet werden (Video 10, 21, 37, 38).
+*   **Temporärer Chat (Verlauf ausschalten):** Wird im Chatverlauf `"Temporary Chat"` aktiviert (Video 10, 23, 36, 41), speichert die App keine Chats im Verlauf ab und nutzt sie nicht für das Gedächtnis. Aus Sicherheitsgründen verbleiben Kopien jedoch bis zu 30 Tage intern beim Anbieter (Video 10, 23).
 
 ---
 
 ## Einstieg und Bezahlseite
 
-*   **Wann erscheint die Bezahlseite:** Der Aufruf erfolgt über den Button `"+ Upgrade"` / `"Upgrade"` auf dem Startbildschirm oder in den Einstellungen unter `Account > Subscription > Upgrade to ChatGPT Plus` (Video 1, 2, 3, 10, 16, 21).
-*   **Stufen und Preise** (Preise gem. Stand November 2026; Video 10 @ 03:24, Video 16 @ 00:29):
-    *   **Free:** **$0 / Monat**. Umfasst einfachen Text-Chat und begrenzten Zugriff auf erweiterte Funktionen (Sprachmodus, Bilderstellung, Dateianalysen).
-    *   **Go:** **$8 / Monat**. Erweitertes Kontingent für Bilderstellung und Sprach-Chats, längeres Gedächtnis (Video 3, 10, 16).
-    *   **Plus:** **$20 / Monat** (bzw. **£19.99 / Monat** im UK-Store; Video 6 @ 03:50). Unbegrenzter Text-Chat, Zugriff auf fortschrittliche Modelle (GPT-4), Mail-/Kalender-Anbindung, 20 GB Dateispeicher.
-    *   **Pro:** **Ab $100 / Monat** (aufgeteilt in die Stufen `"Pro 100"`, `"Pro 200"`, `"Pro 500"` für jeweils $100, $200 und $500 monatlich) für intensive berufliche Nutzung (Video 16 @ 01:11).
-*   **Testzeit:** Eine kostenlose Testphase wird in den Tarifen nicht angeboten (Video 16).
-*   **Gratis-Grenze:** Bei Erreichen des täglichen Limits im Free-Tarif blockiert das System weitere Eingaben mit Meldungen wie `"You've reached your limit for today"` (Video 10 @ 03:48, 12:12).
-*   **Kündigungsweg:** Die Kündigung muss zwingend auf der Plattform erfolgen, auf der bezahlt wurde. Bei Web-Kauf unter `Settings > Billing > Cancel plan` (Video 16 @ 01:25), bei In-App-Kauf auf dem iPhone im App Store unter *Abonnements* (Video 16 @ 01:48) bzw. auf Android im Google Play Store unter *Zahlungen & Abonnements* (Video 16 @ 02:03).
-    *   *Wichtiger Warnhinweis:* Das Löschen der App oder des Kontos kündigt das Abonnement **nicht** (Video 16 @ 02:53).
+### Einstieg & Onboarding
+*   **ChatGPT (Video 4, 6, 20, 22, 23, 26):** Nach dem Erststart erscheint die Willkommensseite `"Welcome to ChatGPT"`. Sie enthält den Hinweis, dass ChatGPT ein kostenloser Assistent ist, Antworten ungenau sein können (`"Responses can be inaccurate"`) und keine sensiblen Daten geteilt werden dürfen (`"Don't share sensitive info"`). Ein Tipp auf den großen Button `"Continue"` (Weiter) führt direkt zum leeren Chat-Bildschirm. Ein Text-Chat ist **sofort ohne Registrierung** nutzbar (Video 4, 20, 22, 23, 26). Erst bei Nutzung von Komfortfunktionen (Sprachmodus, Bildanalyse) erscheint die Anmeldesperre (Paywall, Video 22, 26).
+*   **Google Gemini (Video 17, 40, 43, 47):** Setzt zwingend eine Anmeldung mit einem bestehenden Google-Konto voraus (kein anonymer Gastmodus, Video 37, 41, 42). Nach Auswahl des Kontos muss die Datenschutzerklärung `"Welcome to Gemini"` mit `"I agree"` bestätigt werden. Vor der ersten Nutzung von Gemini Live wird ein schwarzer Onboarding-Bildschirm zur Stimmenauswahl (`"Choose a voice for Gemini"`) vorgeschaltet (Video 43).
+
+### Abo-Stufen, Preise und Kündigungswege (ChatGPT-Standard, Stand Nov 2026)
+*   **Wann:** Aufruf über `"+ Upgrade"` im Hauptbildschirm oder in den Einstellungen über `Subscription > Upgrade to ChatGPT Plus` (Video 3, 10, 16, 28, 31, 37).
+*   **Tarifstufen und Preise (Video 3, 10, 16):**
+    *   `Free` (Gratis): **$0 / Monat**. Täglicher einfacher Text-Chat; fortgeschrittene Funktionen (Bildgenerierung, lange Sprachdialoge, Dateianalysen) sind stark limitiert. Bei Erreichen der Grenzen erscheint die Systemmeldung: `"You've reached your limit for today"` (Video 10, 12:12).
+    *   `Go` (Einstieg): **$8 / Monat**. Erlaubt mehr Bildgenerierungen, längere Sprach-Chats und mehr Dateispeicher (Video 3, 10, 16).
+    *   `Plus` (Premium): **$20 / Monat** (bzw. auf iOS-Schnittstellen exakt **£19.99 / Monat** ausgewiesen; *Widerspruch:* Sprecher nennt mündlich $20, auf dem Bildschirm steht £19.99, Video 6, 03:50). Beinhaltet unbegrenzten Text-Chat, Zugriff auf fortschrittliche Modelle, 20 GB Dateispeicher und Codex-Agenten.
+    *   `Pro` (Professionell): **Ab $100 / Monat** (aufgeteilt in die Stufen `"Pro 100"`, `"Pro 200"`, `"Pro 500"` für schwere Arbeitslasten, Video 10, 16).
+*   **Testzeitraum:** Eine kostenlose Testphase wird in den Videos für die kostenpflichtigen Tarife nicht ausgewiesen (nicht im Video, Video 16).
+*   **Zahlung & Abrechnung:** Monatliche automatische Verlängerung über den App Store („Upgrade with Apple“ In-App-Kauf, Video 3, 16) oder per Kreditkarte im Web. Keine jährliche Zahlungsoption für Plus-Kunden (Video 16).
+*   **Kündigung und Downgrade:**
+    *   Muss zwingend dort durchgeführt werden, wo das Abo abgeschlossen wurde (auf dem iPhone in den iOS-Systemeinstellungen unter *Profil -> Abonnements*, auf Android im Google Play Store unter *Zahlungen & Abonnements*, im Web über *Settings > Billing > Cancel plan*) (Video 10, 16).
+    *   *Achtung:* Das bloße Deinstallieren der App oder Löschen des Kontos kündigt ein über Apple oder Google abgeschlossenes Abo **nicht** (Video 16).
+    *   Premium-Funktionen bleiben nach einer Kündigung fair bis zum Ende des bereits bezahlten Abrechnungszeitraums aktiv (Video 16). Ein Downgrade auf einen günstigeren Tarif kann in den Einstellungen geplant werden, ohne das bestehende Abo vorher kündigen zu müssen (Video 16).
 
 ---
 
-## Stärken und Beschwerden laut Videos
+## Stärken und Beschwerden
 
-### Stärken
-*   **Hürdenloser Test-Einstieg:** Möglichkeit, die App direkt nach der Installation ohne Zwangsregistrierung im Textmodus auszuprobieren (Video 4, 20, 22, 23, 26).
-*   **Hervorragende Audio-Erfahrung:** Flüssiger Echtzeit-Sprachmodus mit lebendigen, natürlich modulierten Stimmen und reibungsloser Unterbrechungs-Erkennung (Barge-In) (Video 11, 12, 13, 33).
-*   **Leistungsstarke Vision-Erkennung:** Extrem präzise Echtzeit-Identifikation von Objekten, Dokumenten und mathematischen Formeln per Live-Kamera ohne manuelles Auslösen (Video 12, 13, 21).
-*   **Automatisierte Dokumentation:** Automatische Abspeicherung eines Text-Transkripts inklusive genutzter Websuch-Quellen nach Beenden eines Sprach-Chats im regulären Verlauf (Video 13).
-*   **Transparente Gedächtniskontrolle:** Detaillierte, editierbare Textauflistung aller Fakten, die sich die App über den Nutzer gemerkt hat (Video 10, 39).
-*   **Nachträgliche Antwort-Modifikation:** Bequeme Vereinfachung oder Verkürzung generierter Antworten über ein einfaches Klickmenü (z. B. Option `"Simpler"`; Video 40).
+### Stärken (laut Videos)
+*   **Direkte Nutzung ohne Barrieren:** Schneller, anonymer Text-Einstieg ohne Registrierung („Try it first“ / „Temporary Chat“) vermindert Berührungsängste bei Anfängern (Video 4, 20, 22, 23, 26).
+*   **Präzise Multimodalität:** Nahtlose Objekterkennung über Live-Videostreams (z. B. Identifikation von Weinflaschen oder handschriftlichen Matheaufgaben) ohne manuelles Auslösen (Video 12, 13, 46).
+*   **Natürlicher Gesprächsfluss:** Unterbrechbarkeit der KI-Stimme im Live-Sprachmodus durch einfaches Dazwischensprechen (Barge-In) (Video 12, 13, 46).
+*   **Barrierefreies Vorlesen:** Integrierte Sprachausgabe mit einem pausierbaren Audioplayer direkt an der Antwort-Chatblase ist ideal bei Sehschwäche (Video 10, 42).
+*   **Automatisches Transkript:** Nach dem Beenden eines Sprach- oder Kamerachats wird ein vollständiges, schriftliches Textprotokoll inklusive genutzter Websuche-Links im Verlauf gesichert (Video 13, 46, 48).
+*   **Hohe Transparenz beim Datenschutz:** Die detaillierte, in einfachen Sätzen formulierte Auflistung aller gelernten Fakten im Gedächtnis („Saved memories“) inklusive selektiver Löschfunktion schafft Vertrauen (Video 10, 35, 38, 39).
+*   **Widget-Integration:** Schneller Direktaufruf der App über anpassbare Steuerelemente direkt im iOS-Kontrollzentrum oder Android-Homescreen (Video 7, 42).
 
-### Beschwerden & Schwachstellen
-*   **Registrierungs-Hürden:** Der reguläre Onboarding-Prozess mit E-Mail-Bestätigung, reCAPTCHA-Bilderrätseln und SMS-Verifizierungscodes ist für ältere Menschen extrem kompliziert (Video 5).
-*   **Versteckte Abonnements:** Die Gefahr, im App Store gefälschte Klon-Apps („lookalikes“) herunterzuladen, die für eigentlich kostenfreie Funktionen teure Abos verlangen (Video 10, 23).
-*   **Intransparente Kündigungen:** Frustration bei Nutzern, die fälschlicherweise glauben, mit der Deinstallation der App auch ihr kostenpflichtiges Abonnement zu beenden (Video 16).
-*   **Unangekündigte Funktionssperren:** Komfort-Features wie der Sprachmodus oder Bild-Uploads werden im Testmodus frei auf dem Bildschirm angezeigt, blockieren dann aber unvermittelt bei Benutzung und fordern eine Registrierung (Video 22, 26).
-*   **Werbung im Chat:** Einblendung von Werbeanzeigen (`Sponsored`) unter den Antworten in der Gratis-Version und in günstigen Tarifen (Video 10 @ 12:34).
+### Beschwerden und Schwachstellen
+*   **Sperrung von Komfortfunktionen:** Kernfunktionen wie Bildanalyse oder der Sprachmodus erfordern im Verlauf zwingend eine Registrierung (Video 22, 26).
+*   **Abstrakte Symbole:** Winzige, unbeschriftete Icons in der Eingabezeile (z. B. Wellenform, Glitzer-Sterne) sind für ältere Menschen schwer verständlich und führen zu Fehleingaben (Video 2, 10, 21, 22, 41, 42).
+*   **Irreführende App-Stores:** Werbeanzeigen für teure Klon-Apps blockieren die Suche nach der echten, kostenfreien KI-App (Video 10, 23).
+*   **Fehleranfälligkeit bei Sprache und Vision:** Stotternde Sprachschleifen („Loops“) bei der Linkgenerierung oder Fehlversuche bei der Live-Objekterkennung trüben den Nutzen (Video 46).
+*   **Datenschutz-Sorgen:** Bei der Bildschirmfreigabe (Screen Sharing) wird der gesamte Inhalt übertragen, was ein hohes Risiko für die unabsichtliche Freigabe sensibler Daten (z. B. Banking, Nachrichten) birgt (Video 48).
+*   **Komplizierte Deaktivierungs-Pfade:** Wichtige Privatsphäre-Einstellungen sind tief in Menüs versteckt oder irreführend benannt (z. B. Deaktivierung des Chatverlaufs hinter `"Improve model for everyone"`, Video 37).
 
 ---
 
 ## Empfehlungen für unsere App
 
-1.  **Seniorengerechte Eingabezeile mit Textbeschriftungen:** Anstatt unbeschrifteter, filigraner Icons für Kamera, Galerie und Sprachmodus (wie bei ChatGPT ab Video 21 @ 00:37) müssen alle Funktionsknöpfe in unserer App vergrößert, kontrastreich und mit klaren deutschen Begriffen wie „Sprechen“ oder „Foto aufnehmen“ versehen sein.
-2.  **Einfache In-App-Auswahl statt System-Medienbrüchen:** Wir vermeiden Weiterleitungen in die Systemeinstellungen des Smartphones. Einstellungen wie der Wechsel der App-Sprache (Gegenbeispiel ChatGPT Video 31 @ 00:28) oder die Vergabe von Mikrofon- und Kamerarechten werden direkt in unserer App gelöst und verständlich auf Deutsch erklärt.
-3.  **Flache Menü-Hierarchien für Privatsphäre und Gedächtnis:** Optionen zum Ein- und Ausschalten des Verlaufs oder zum Einsehen der gespeicherten persönlichen Details werden nicht in tief verschachtelten Untermenüs vergraben (wie bei ChatGPT unter *Settings > Personalization > Memory*). Wir platzieren einen direkten Menüpunkt „Datenschutz & mein Profil“ in der Haupt-Seitenleiste.
-4.  **Ein-Klick-Registrierung und offener Testmodus:** Wir übernehmen den barrierefreien Testmodus („Zuerst ausprobieren“) für Textfragen. Eine optionale Registrierung für erweiterte Funktionen lösen wir komfortabel über einen Ein-Klick-Anmeldebutton (z. B. via Apple-ID) und verzichten vollständig auf komplizierteSMS-Codes oder Bilderrätsel.
-5.  **Dauerhaft sichtbarer, unmissverständlicher Sende-Knopf:** Der Sende-Button darf nicht erst dynamisch erscheinen, sobald Text getippt wird. Er muss als dauerhafte, große Schaltfläche mit der Aufschrift „Frage senden“ neben dem Textfeld platziert sein.
-6.  **Integrierter Schieberegler für die Schriftgröße:** Um Senioren den umständlichen Weg über das iOS-Kontrollzentrum zu ersparen (Video 1 @ 07:51), integrieren wir direkt in unseren App-Einstellungen eine stufenlose Anpassung der Textgröße für alle Bildschirme.
-7.  **Unmissverständliche Kündigungs- und Limit-Aufklärung:** Wir beugen Missverständnissen vor, indem wir in den Kontoeinstellungen explizit darauf hinweisen, dass das Löschen der App ein Abonnement nicht automatisch kündigt, und bieten eine leicht verständliche Anleitung für den Kündigungsweg im App Store an.
+*   **1. Durchgängig beschriftete Schaltflächen:** Jedes Symbol auf der Startseite, in der Eingabezeile (Kamera, Diktieren, Sprechen) und in den Einstellungen muss zwingend mit einem großen, kontrastreichen deutschen Textlabel versehen sein. Reine Symbol-Knöpfe werden vermieden.
+*   **2. In-App-Sprach- und Stimmensteuerung:** Die App-Sprache sowie die Auswahl der KI-Stimme müssen direkt innerhalb unserer eigenen App-Einstellungen über große Schaltflächen konfigurierbar sein. Ein Verlassen der App in die verschachtelten iOS-Systemeinstellungen wird ausgeschlossen.
+*   **3. Barrierefreier Audio-Player an jeder Antwort:** Unter jeder generierten Textantwort wird ein auffälliger, kontrastreicher Audioplayer mit den klar beschrifteten Knöpfen „Vorlesen“ und „Pause“ platziert, um Senioren das Mitlesen zu erleichtern oder ganz zu ersparen.
+*   **4. Eindeutiger Status-Indikator:** Statt abstrakter, pulsierender Animationen zeigt unsere App den Zustand des Sprachmodus in einfacher deutscher Sprache an (z. B. leuchtende Textfelder mit: „Ich höre zu...“, „Ich überlege...“, „Ich spreche...“).
+*   **5. Transparente Vorab-Deklaration gesperrter Funktionen:** Sollten bestimmte Komfortfunktionen (wie die Kamera) erst nach einer Anmeldung nutzbar sein, werden diese Symbole auf dem Startbildschirm direkt mit einem kleinen Schloss-Symbol gekennzeichnet. Das verhindert Frustration durch unerwartete paywall-ähnliche Blockaden nach dem Antippen.
+*   **6. Flache Datenkontrolle („Was weiß ich über Sie?“):** Ein direkt erreichbarer Hauptmenüpunkt listet alle von der KI gelernten Fakten in einfachen deutschen Sätzen auf. Ein großes, rotes Lösch-Kreuz direkt neben jedem Fakt erlaubt das sofortige Vergessen einzelner Details.
+*   **7. Automatische Protokoll-Sicherung:** Nach jedem Telefonat oder Kamerachat sichert die App automatisch eine ordentlich gegliederte, schriftliche Zusammenfassung im Chatverlauf, damit Rezepte, Adressen oder Anleitungen in Ruhe nachgelesen werden können.
+*   **8. Verständliches Onboarding zu Berechtigungen:** Vor dem Aufrufen der kryptischen Systemabfragen von Apple für Mikrofon- oder Kamerazugriff schaltet unsere App einen eigenen Erklärbildschirm vor, der in einfacher deutscher Sprache den Nutzen beschreibt und die Angst vor Datenmissbrauch nimmt.
+*   **9. Abo-Aufklärung im Kontobereich:** Im Profilbereich wird in deutlicher Schrift darauf hingewiesen, dass das Löschen der App laufende In-App-Abonnements nicht beendet. Ein direkter, bebildeter Kündigungspfad für iOS und Android wird dort verlinkt.
 
 ---
 
-## Lücken (was kein Video zeigt)
-
-Die folgenden Aspekte des App-Betriebs und der Benutzeroberfläche werden in keinem der ausgewerteten Videos gezeigt oder thematisiert:
-
-*   **Der vollständige, fehlerfreie Workflow einer statischen Foto-Aufnahme direkt aus dem In-App-Kameramodus heraus bis zur Antwort:** Entweder wird der Upload aus der Galerie gezeigt (Video 24, 28), der Kamera-Zugriff wird mangels Rechten abgebrochen (Video 28 @ 00:46), oder es wird ausschließlich Live-Video-Streaming (Vision) demonstriert (Video 12, 13).
-*   **Die visuelle Darstellung des eigentlichen In-App-Bezahlvorgangs auf dem Smartphone:** Kein Video zeigt das Aufpoppen der offiziellen Apple App Store oder Google Play Store Zahlungsmasken (Face ID Bestätigung, Kreditkartenauswahl auf dem Mobiltelefon). Es wird lediglich die Weboberfläche bei der Kreditkarteneingabe gezeigt (Video 16 @ 00:46).
-*   **Ein vollständiges Sprach-zu-Sprach-Gespräch in deutscher Sprache:** Alle gezeigten Dialoge im Advanced Voice Mode finden ausnahmslos auf Englisch statt.
-*   **Der direkte Übergang von einer Kontingentsperre („Sie haben Ihr Limit erreicht“) in den Upgrade-Bezahlprozess:** Es wird nicht gezeigt, ob und wie der Nutzer direkt aus einer Sperrmeldung heraus barrierefrei ein Abonnement abschließen kann.
-*   **Die Kündigung eines Abonnements über alternative Drittanbieter-Zahlungswege:** Es werden ausschließlich die Kündigungspfade über Apple-Abonnements, Google-Abonnements oder direkt über Kreditkarte im Web-Interface (Stripe) gezeigt. Gängige Mobil-Zahlungswege wie PayPal oder Klarna werden nicht behandelt.
+## Lücken
+Folgende Aspekte werden in keinem der ausgewerteten Videos gezeigt oder thematisiert, obwohl sie für die Leitbild-Beschreibung relevant sind:
+*   **Anmeldung mit Google auf iOS von Grund auf:** Es wird stets ein bereits auf dem iPhone existierendes oder vorausgewähltes Google-Konto verwendet (Video 17, 41, 42, 43); die Neuanlage eines Google-Kontos direkt über die iOS-Schnittstelle wird nicht demonstriert.
+*   **Abonnement-Zahlungsprozess für Google AI Pro auf iOS:** Während der In-App-Kauf für ChatGPT Plus via Apple-ID gezeigt wird (Video 3, 16), fehlt die visuelle Darstellung des Zahlungsweges und der Preise für Googles Pro-Tarif auf dem iPhone vollständig.
+*   **Verhalten des Sprachmodus bei Störgeräuschen:** Keines der Videos demonstriert, wie die Sprachaktivierung (Barge-In) oder die Diktierfunktion reagiert, wenn laute Hintergrundgeräusche (z. B. Fernseher, Straßenlärm) vorliegen oder wenn der Nutzer mit starkem Dialekt oder zittriger Stimme spricht.
+*   **Rückerstattungsprozess bei Fehlkäufen über Apple:** Es wird zwar erwähnt, dass Rückerstattungen über das Help-Center beantragt werden müssen (Video 16), der tatsächliche Ablauf einer Stornierung oder Erstattung innerhalb des Apple App Stores wird jedoch nicht visuell durchlaufen.
+*   **Erstellung von benutzerdefinierten GPTs/Gems auf dem Smartphone:** Die Videos zeigen zwar die Nutzung existierender Custom GPTs in der Seitenleiste (Video 21, 42), der aktive Erstellungs- und Konfigurationsprozess eines solchen Assistenten über die mobile Benutzeroberfläche wird jedoch in keinem Video demonstriert.

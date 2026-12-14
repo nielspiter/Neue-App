@@ -1,240 +1,275 @@
 # Leitbild aus Videos: Haltungscheck
 
-Grundlage: 31 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 19:14 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
+Grundlage: 46 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 19:31 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
 
-Hier ist die konsolidierte und sachliche Leitbild-Beschreibung auf Basis der vorliegenden Video-Auswertungen für das Verzeichnis `docs/leitbild/videos/Haltungscheck/`.
-
----
-
-## ## Kurzurteil (3 Sätze)
-Die analysierten App-Konzepte von Hevy und Strong zeichnen sich durch ein hürdenfreies und ablenkungsfreies Loggen von Trainingseinheiten in Kombination mit automatisierten Pausen-Timern aus. Während Hevy einen starken Fokus auf soziale Feed-Interaktionen sowie eine plattformübergreifende Web-Synchronisation legt, konzentriert sich Strong auf ein minimalistisches digitales Notizbuch-Design. Die harten Einschränkungen der Gratis-Versionen bezüglich der Verlaufsdaten und Routinen-Anzahl dienen bei beiden Anbietern als primärer Hebel für die Pro-Monetarisierung.
+Hier ist die sachliche, strukturierte Zusammenfassung der vorliegenden Video-Auswertungen zu einer umfassenden Leitbild-Beschreibung für das App-Projekt „Haltungscheck“.
 
 ---
 
-## ## Menüleiste (Bottom Navigation)
+## Kurzurteil (3 Sätze)
 
-Die Menüleiste variiert stark zwischen den Apps, Betriebssystemen und Versionen (Details siehe Widersprüche). Die folgende Tabelle stellt die am häufigsten gezeigte Standard-Struktur dar.
+Die Analyse etablierter Fitness-Tracking-Anwendungen wie Hevy und Strong zeigt, dass der Schlüssel zur Nutzerzufriedenheit in einem ablenkungsfreien, hürdenarmen Logging-Interface mit automatischer Werte-Vorbefüllung („Previous“-Daten) und nahtlos integrierten Pausen-Timern liegt. Während die Möglichkeit zur Trainingsplanung am PC (Web-App) einen massiven Produktivitätsgewinn darstellt, führen künstliche Funktionseinschränkungen der Gratis-Versionen (wie stark begrenzte Verlaufshistorien oder starre Trainings-Splits) zu erheblichem Nutzerwiderstand. Für unser Haltungscheck-Projekt empfiehlt sich ein werbefreies Freemium-Modell mit dauerhaft unbegrenztem Verlauf, das durch intuitive, interaktive Muskel-Heatmaps und modular anpassbare Profil-Widgets eine hohe Motivation zur Haltungsverbesserung erzeugt.
 
-| Position (v. l. n. r.) | Name original | Deutsch | Inhalt | Quelle Video-Nr. |
+---
+
+## Menüleiste
+
+Die führenden Apps nutzen am Smartphone primär eine feste untere Menüleiste (Tab-Bar) mit 3 bis 5 Reitern, während Desktop-Web-Apps auf eine linke Seitenleiste oder eine obere Kopfzeile setzen.
+
+| Position | Name original | Deutscher Name (Bedeutung) | Inhalt | Quelle Video-Nr. |
 | :--- | :--- | :--- | :--- | :--- |
-| **Reiter 1** | `Home` / `Feed` / `Profile` (Strong) | Startseite / Feed / Profil | Hevy: Sozialer Feed, Beiträge anderer Athleten, Suche.<br>Strong: Profilbild, Workouts-Anzahl, Dashboard mit Makro- & Kalorien-Widgets. | Video 1, 3, 22, 26 (Hevy)<br>Video 6, 34, 36 (Strong) |
-| **Reiter 2** | `Explore` / `History` (Strong) / `Workout` (Hevy) | Entdecken / Verlauf / Training | Hevy: Vorgefertigte Programme, Pläne nach Einsatzzweck filtern.<br>Strong: Chronologische Liste absolvierter Trainings mit Kalender-Button. | Video 8, 22, 26 (Hevy)<br>Video 14, 15, 34, 36 (Strong) |
-| **Reiter 3** | `Workout` / `Start Workout` (Strong) / `+ Workout` | Training / Trainingsstart | Hevy: Schnellstart ("Start Empty Workout"), Routinen-Verwaltung, Ordner.<br>Strong: Schnellstart-Button, Vorlagen-Verzeichnis ("Templates"). | Video 1, 3, 30 (Hevy)<br>Video 6, 14, 15, 34 (Strong) |
-| **Reiter 4** | `Social` / `Athletes` / `Exercises` (Strong) / `Stats` | Social / Athleten / Übungen | Hevy: Community-Bereich, Ranglisten, gefolgte Profile.<br>Strong: Alphabetische Übungsdatenbank mit Filtern. | Video 8, 26 (Hevy)<br>Video 6, 14, 15, 34, 36 (Strong) |
-| **Reiter 5** | `Profile` / `You` / `Measure` (Strong) / `Settings` | Profil / Du / Messen | Hevy: Eigene Statistiken, Kalender, Körpermaße, Profil-Fortschritt.<br>Strong: Körpermaße-Einträge (Gewicht, Umfänge) oder Shop/Upgrade-Seite. | Video 8, 22, 26 (Hevy)<br>Video 6, 15, 34, 36 (Strong) |
+| **Reiter 1 (Links)** | `Home` / `Feed` / `Profile` | Startseite / Feed / Profil | Sozialer Aktivitäten-Feed (Hevy), Suchzeile, Benachrichtigungen, Interaktionen (Likes, Kommentare), Profilübersicht (Strong). | Hevy (V1, V2, V3, V4, V7, V8, V9, V14, V15, V24, V25, V30), Strong (V6, V15, V34, V35, V36, V37, V38, V42, V44, V45, V47, V48) |
+| **Reiter 2** | `Explore` / `History` / `Train` | Entdecken / Verlauf / Trainieren | Such- und Filterfunktionen für vorgefertigte Pläne/Programme, Übungsdatenbank, chronologischer Verlauf vergangener Einheiten, Muskelregeneration (Fitbod). | Hevy (V4, V5, V8, V24, V26, V31), Strong (V14, V15, V34, V36, V37, V38, V42, V44, V45, V47, V48), Boostcamp (V15), Fitbod (V49) |
+| **Reiter 3 (Mitte)** | `Workout` / `Start Workout` / `+` | Training / Training starten | Zentraler Startpunkt: Button „Leeres Training starten“, Auflistung eigener und beispielhafter Routinen/Vorlagen, Erstellung neuer Schablonen. | Hevy (V1, V2, V3, V4, V5, V7, V8, V9, V14, V15, V18, V19, V24, V25, V30, V31), Strong (V6, V14, V15, V34, V35, V36, V37, V38, V39, V42, V44, V47, V48) |
+| **Reiter 4** | `Statistics` / `Analytics` / `Measure` | Statistiken / Analysen / Messen | Detaillierte Trainingsstatistiken (Volumen, Dauer, Reps), Spinnendiagramme (Muscle Split), Heatmaps, Körpermessungen (Gewicht, KFA), Erholungsstatus. | Strong (V6, V15, V34, V36, V37, V38, V42, V44, V45, V47, V48), Hevy (V4, V5, V9, V31), Boostcamp (V15), Fitbod (V49) |
+| **Reiter 5 (Rechts)** | `Profile` / `Settings` / `Store` | Profil / Einstellungen / Shop | Benutzerkennzahlen (Workouts, Follower), Dashboard mit anpassbaren Widgets (Makros, Gewicht), App-Einstellungen (Designs, Einheiten), Pro-Upgrades. | Hevy (V1, V2, V3, V4, V5, V7, V8, V9, V10, V14, V15, V18, V19, V24, V25, V26, V30, V31), Strong (V6, V14, V15, V34, V35, V36, V37, V38, V39, V42, V44, V45, V46, V47, V48) |
 
-### Widersprüche in der Menüleiste (Hevy-App):
-*   **3 Reiter:** Video 1 (01:57), Video 3 (00:30), Video 15 (04:47), Video 19 (00:10), Video 25 (00:20) und Video 30 (00:20) zeigen eine reduzierte **3-Reiter-Navigation** (`Home`, `Workout`, `Profile`).
-*   **4 Reiter:** Video 7 (00:34) und Video 24 (04:38) zeigen eine **4-Reiter-Navigation** (`Home`, `Workout`, `Exercises` bzw. `Social`, `Profile`).
-*   **5 Reiter:** Video 4 (00:55), Video 5 (00:45), Video 8 (03:37), Video 10 (104:51), Video 22 (01:12), Video 26 (03:29) und Video 31 (00:05) zeigen eine **5-Reiter-Navigation** (`Feed`, `Explore`, `+ Workout`, `Social/Athletes`, `Profile`).
-*   *Abwägung (neuere Fassung gilt):* Auch im Jahr 2026 existieren die 3-Reiter-Fassung (Video 3, Juli 2026; Video 30, März 2026), die 4-Reiter-Fassung (Video 24, Januar 2026) und die 5-Reiter-Fassung (Video 10, 2026; Video 22, April 2026) parallel. Dies deutet auf länderspezifische Layouts, Betriebssystem-Unterschiede (Android vs. iOS) oder andauernde A/B-Tests hin.
-
----
-
-## ## Startseite (von oben nach unten)
-
-### 1. Hevy – „Home“-Reiter (Social Feed)
-*   **Kopfzeile:** Titel "Home" mit Dropdown-Pfeil zur Feed-Umschaltung, Lupe-Symbol für die Suche, Glocken-Icon für Benachrichtigungen und optional ein Briefumschlag-Icon für Direktnachrichten (Video 1, 22, 30).
-*   **Begrüßung & Begrüßungskarte:** "Hey [Username]!" mit einer Begrüßungskarte des App-Gründers ("Guillem Ros") inklusive Nachricht und blauem "Follow"-Button (Video 1, 14, 30).
-*   **Bereich „Suggested Athletes“:** Horizontales Karussell mit Profilkarten vorgeschlagener Sportler (inklusive blauem "Follow"-Knopf) sowie einer "+ Invite a friend"-Schaltfläche (Video 1, 14, 30).
-*   **Aktivitäten-Feed:** Chronologische Liste von Trainingsbeiträgen gefolgter Nutzer. Ein Eintrag zeigt: Name, Profilbild, Routinen-Name, Dauer, Gesamtvolumen, Rekorde, Herzfrequenz, absolvierte Übungen (Sätze, Gewichte, Reps), optional angehängte Fotos/Videos sowie Interaktions-Buttons (Gefällt mir, Kommentar, Teilen) (Video 2, 3, 4, 22, 30).
-*   **Nutzer-Entdeckung:** Buttons wie "Discover Athletes" und "Connect Contacts" (Video 1, 30).
-*   **Unterer Abschluss:** System-Meldung "No more content 🥳" (Video 7).
-
-### 2. Hevy – „Workout“-Reiter (Trainings-Zentrale)
-*   **Kopfzeile:** Überschrift "Workout", oben rechts ein gelbes "PRO"-Badge sowie ein Zahnrad-Symbol für die App-Einstellungen (Video 5, 7, 18).
-*   **Haupt-Aktionsknopf:** Prominenter, breiter Button "+ Start Empty Workout" zum Starten eines freien Trainings (Video 1, 5, 7, 18).
-*   **Bereich „Routines“:** Überschrift mit den zwei Kacheln "New Routine" (Dokumenten-Symbol) und "Explore Routines" (Lupe/Kompass-Symbol) (Video 1, 7, 18).
-*   **Ordner & Routinen-Liste:** Einklappbare Ordner (z. B. "2026 Winter Cut") mit darunter gelisteten Routinen-Karten, welche den Namen, die enthaltenen Übungen als Text und einen blauen "Start Routine"-Button anzeigen (Video 24, 28).
-*   **Infobanner:** Dunkelblaues Banner "How to get started" am unteren Rand (Video 7, 18).
-
-### 3. Strong – „Start Workout“-Reiter
-*   **Kopfzeile:** Große Überschrift "Start Workout", optional ein blaues Infobanner "New in 6.0" oder "Workout on Apple Watch" (Video 14, 15).
-*   **Bereich „Quick Start“:** Große, blaue Schaltfläche "Start an Empty Workout" (Video 14, 15, 34).
-*   **Bereich „Templates“:** Header-Zeile mit dem Button "+ Template" und einem Drei-Punkte-Menü (Video 14, 34).
-*   **Unterbereich „My Templates“:** Karten selbst angelegter Routinen mit Name, Übungen und dem Ausführungsdatum (Video 15, 34, 35).
-*   **Unterbereich „Example Templates“:** 5 vordefinierte Standard-Routinen in Listenform (z. B. "Legs", "Chest and Triceps") (Video 14, 15, 34, 35).
+### Widersprüche & Versionen-Abwägung zur Menüleiste
+*   **Widerspruch Hevy-Reiteranzahl:** Es gibt eine deutliche Diskrepanz bezüglich der Reiteranzahl bei Hevy. Ältere Videos (z. B. V4 aus 2022, V8, V26 aus 2025, V31) zeigen eine **5-Reiter-Navigation** (Home, Explore, Workout, Social/Athletes, Profile) [V8 bei 03:37; V26 bei 00:48]. Videos wie V7 (Dez 2025), V14 und V24 (Jan 2026) zeigen ein **4-Reiter-Design** (Home, Workout, Exercises, Profile) [V7 bei 00:34; V24 bei 04:38]. Die neueren Videos aus dem Jahr 2026 (V2, V3, V15, V30) zeigen jedoch durchgehend eine reduzierte **3-Reiter-Navigation** (Home, Workout, Profile) [V2 bei 01:48; V30 bei 00:20].
+    *   *Abwägung:* Da die neueren 2026er-Fassungen (V2, V3, V15, V30) einheitlich das fokussierte 3-Reiter-Konzept abbilden, gilt dieses als aktuellste, gültige Version.
+*   **Widerspruch Strong-Tab-Belegung:** Der fünfte Reiter bei Strong wechselt in den Videos zwischen „Store/Upgrade“ (V6, V14, V36, V44) und „Measure/Measurements“ (V15, V34, V37, V38, V42, V44, V45, V47, V48).
+    *   *Abwägung:* Aus V36 [02:18] und V44 [00:27] geht hervor, dass sich der fünfte Reiter nach der Aktivierung der Pro-Version (oder im eingeloggten Pro-Zustand) automatisch von „Upgrade“ zu „Measurements“ umstellt.
 
 ---
 
-## ## Kernabläufe
+## Startseite (von oben nach unten)
 
-### Ablauf „Training starten → Übung hinzufügen → Satz eintragen → Pause → Beenden → Zusammenfassung“
+Die Startseite unterscheidet sich grundlegend nach dem gewählten Hauptreiter:
 
-1.  **Training starten:**
-    *   *Hevy (Video 1, 30):* Im "Workout"-Reiter auf "+ Start Empty Workout" oder bei einer Routine auf "Start Routine" tippen. Falls eine Sitzung im Hintergrund läuft, erscheint das Popup "You have a workout in progress" mit den Optionen "Resume" (fortsetzen) oder "Start new" (Video 1, 30).
-    *   *Strong (Video 34):* Klick auf "Start an Empty Workout" startet das Training sofort. Ein Timer läuft unter dem Standardnamen (z. B. "Afternoon Workout"), der durch Antippen manuell umbenannt werden kann (Video 34).
-2.  **Übung hinzufügen:**
-    *   Tippen auf die blaue Schaltfläche "+ Add Exercise" (Video 1, 34, 35).
-    *   Es öffnet sich die Übungssuche. Übungen können über die Suchzeile gesucht oder über Dropdowns nach Muskelgruppe ("All Muscles") und Gerät ("All Equipment") gefiltert werden (Video 1, 4, 34, 35).
-    *   Gewünschte Übungen anhaken und über den Button "Add X exercises" in das aktive Trainings-Log übernehmen (Video 1, 6, 34, 35).
-3.  **Satz eintragen:**
-    *   Unter der Übung befindet sich eine Tabelle mit den Spalten "SET", "PREVIOUS", "KG" (oder "LBS") und "REPS" (Video 1, 34, 35).
-    *   Gewicht und Wiederholungszahl eintragen. Klick auf die grauen Werte der Spalte "Previous" kopiert die Vorwochenwerte direkt in die aktiven Felder (Autofill) (Video 19, 24, 34, 35). Beim Hinzufügen eines neuen Satzes über "+ Add Set" kopiert die App automatisch die Werte des vorherigen Satzes (Video 35, 36).
-    *   Durch Antippen des grauen Häkchens am rechten Rand wird der Satz als erledigt markiert und hebt sich grün hervor (Video 1, 19, 34, 35).
-4.  **Pause (Timer):**
-    *   Sobald ein Satz abgehakt wird, startet am unteren Bildschirmrand automatisch der Pausen-Timer als schmale Leiste oder Vollbild-Countdown (Strong) (Video 1, 6, 34, 35).
-    *   Die Timer-Leiste bietet Schnellwahltasten zur Zeitanpassung (Hevy: "+15s", "-15s"; Strong: "+10s", "-10s" bzw. "+30s", "-30s") sowie den Button "Skip" zum Überspringen (Video 1, 6, 34, 35). Nach Ablauf ertönt ein akustisches Signal (Video 4, 36).
-5.  **Beenden:**
-    *   Oben rechts auf den blauen (Hevy) bzw. grünen (Strong) Button "Finish" tippen (Video 1, 24, 34, 35).
-    *   *Sicherheitsprüfungen:* Ist die Dauer ungewöhnlich kurz, warnt Hevy ("Unusual Workout Duration") (Video 1, 9). Sind Sätze unausgefüllt, fragt Hevy nach ("Invalid Sets") (Video 25). Strong verlangt eine Bestätigung über ein Popup und bietet an, das freie Training direkt als Vorlage zu speichern ("Save as Routine?") (Video 6, 34, 35).
-6.  **Zusammenfassung:**
-    *   Es erscheint die Erfolgsmeldung "Nice work!" bzw. "Well Done!" mit Konfetti-Animation (Strong) (Video 1, 34, 35).
-    *   Die Zusammenfassung zeigt: Kalenderübersicht, Gesamtdauer, Gesamtvolumen, Sätze, PRs sowie eine Muskelgruppen-Heatmap (Video 1, 9, 24, 35).
-    *   *Gamification (Hevy):* Spielerische Vergleiche des Gesamtvolumens werden eingeblendet (z. B. "Du hast 600 kg gehoben. Das ist wie ein Motorrad/Hubschrauber/T-Rex!") (Video 18, 24, 26).
+### 1. Trainings-Startseite (Reiter „Workout“ / „Start Workout“)
+*   **Kopfzeile:** Ganz oben links steht der Titel (z. B. „Workout“ oder „Start Workout“). Oben rechts befindet sich oft ein gelbes „PRO“-Badge (Hevy/Strong), ein Einstellungen-Zahnrad (Strong) oder ein blaues Symbol des Vitruvianischen Menschen für Körperdaten-Messungen (Hevy V19 [00:12]).
+*   **Schnellstart-Bereich („Quick Start“):** Ein prominenter, breiter Button zum sofortigen Einstieg: „+ Start Empty Workout“ (Hevy: V1, V7, V15, V18, V19, V24, V25, V30) oder „Start an Empty Workout“ (Strong: V14, V15, V34, V35, V36, V42, V44, V47, V48).
+*   **Vorlagen-Bereich („Routines“ / „Templates“):** Darunter befinden sich Buttons wie „+ New Routine“ / „+ Template“ und „Explore Routines“ (Routinen erkunden) zur Erstellung und Suche von Plänen.
+*   **Ordner-Strukturen:** Einklappbare Ordner-Kategorien (z. B. „2026 Winter Cut“ (Hevy V24 [10:10]) oder „Deload“ (Strong V46 [04:47])), in denen Workouts gruppiert sind.
+*   **Routinen-Liste:** Karten der erstellten Pläne mit Namen (z. B. „Heavy Push“), einer Vorschau-Zeile der enthaltenen Übungen, der geschätzten Dauer, einer Muskel-Heatmap (Hevy V22 [05:36]) sowie dem blauen Button „Start Routine“.
+*   **Minimiertes Live-Workout:** Ein schmales, farbig markiertes (z. B. grünes oder blaues) schwebendes Banner direkt über der Menüleiste, das eine im Hintergrund laufende Trainingseinheit mit Live-Timer anzeigt (Hevy V24 [04:38], V30 [01:01]).
 
-*Zahl der im Ablauf gezeigten/erklärten Tipps:*
-*   **Hevy:** Ca. 6 Tipps in Video 1 (02:27), ca. 4 Tipps in Video 5 (01:35), ca. 8 Tipps in Video 24 (12:16).
-*   **Strong:** Ca. 4 Tipps in Video 6 (00:14), ca. 10 Tipps in Video 34 (02:43), ca. 14 Tipps in Video 36 (07:45).
+### 2. Soziale Startseite (Reiter „Home“ / „Feed“ bei Hevy)
+*   **Kopfzeile:** Dropdown-Pfeil neben „Home“, Lupe (Suche), Benachrichtigungsglocke, Briefumschlag-Symbol für Nachrichten (V22 [01:12]).
+*   **Begrüßung:** Personalisierte Begrüßungskarte des Gründers Guillem Ros mit der Schaltfläche „Follow“ (V1 [01:58], V22 [01:12], V30 [00:26]).
+*   **Vorgeschlagene Athleten („Suggested Athletes“):** Horizontales, scrollbares Karussell mit Nutzerkarten (Profilbild, Name, „Follow“-Button) und der Schaltfläche „+ Invite a friend“ (V1, V7, V22, V30).
+*   **Aktivitäten-Feed:** Chronologisch sortierte Workout-Beiträge gefolgter Athleten. Jeder Post enthält Name, Datum, Workout-Dauer, bewegtes Gesamtvolumen, Sätze, Rekorde, eine Liste absolvierter Übungen, optional angehängte Fotos/Videos sowie Interaktions-Buttons (Likes, Kommentare, Teilen) (V1, V2, V3, V22, V25, V26, V33).
 
 ---
 
-## ## Weitere Bildschirme
+## Kernabläufe
+
+### Kernablauf 1: Standard-Trainings-Logging (Hevy / Strong)
+*(Gezeigte/erklärte Tipps im Ablauf: ca. 6 (Hevy V1) bis ca. 14 (Strong V36))*
+
+1.  **Sitzung starten:** Den Reiter „Workout“ wählen. Auf „+ Start Empty Workout“ (leeres Training) oder unter einer Vorlage auf „Start Routine“ tippen. Falls bereits ein Training im Hintergrund läuft, warnt die App („You have a workout in progress“) und bietet an, dieses fortzusetzen („Resume“) oder ein neues zu starten (V1 [04:41], V30 [02:14]).
+2.  **Übungen hinzufügen:** Auf den blauen Button „+ Add Exercise“ tippen. Es öffnet sich die Übungssuche mit Suchzeile und Filter-Dropdowns für „All Equipment“ (Ausrüstung) und „All Muscles“ (Muskeln) (V1 [02:44], V34 [00:30]). Die gewünschten Übungen anhaken (Miniatur-Animationen laufen daneben) und über „Add [X] exercises“ in den Log übernehmen (V1 [03:12], V24 [14:02]).
+3.  **Sätze protokollieren:** Unter der Übung befindet sich eine Tabelle mit den Spalten „SET“ (Satznummer/Typ), „PREVIOUS“ (Leistung der letzten Session), „KG“/„LBS“ und „REPS“ (Wiederholungen). Der Nutzer trägt das aktuelle Gewicht und die Wiederholungszahl ein (V1 [03:57], V18 [01:16], V34 [02:43]).
+    *   *Tipp (Autofill):* Ein Klick auf die grauen Werte der „Previous“-Spalte kopiert diese direkt als aktuellen Satz (V19 [01:04], V34 [03:04], V35 [01:42]).
+    *   *Satz-Typ deklarieren:* Ein Tippen auf die Satznummer öffnet das Menü „Select Set Type“. Sätze können als „W“ (Warm Up / Aufwärmen), „1“ (Normal), „F“ (Failure / Muskelversagen) oder „D“ (Drop Set / Reduktionssatz) deklariert werden (V1 [03:48], V19 [01:31], V34 [01:21], V44 [02:16]).
+4.  **Satz bestätigen:** Durch Tippen auf das graue Häkchen-Symbol ganz rechts wird der Satz als erledigt markiert; die Zeile färbt sich grün (V1 [05:04], V19 [00:33], V34 [02:47]).
+5.  **Pause (Rest Timer):** Sobald der Satz abgehakt ist, startet automatisch der Pausen-Timer. Dieser läuft entweder als schmale schwarze Leiste am unteren Rand (Hevy V1 [05:04], V19 [00:40], V33 [00:07]) oder als Vollbild-Kreis-Overlay (Strong V6 [01:08], V34 [02:48], V35 [01:04]). Der Timer bietet Anpassungsknöpfe („+10s / +15s“, „-10s / -15s“) sowie einen „Skip“-Button (Überspringen) (V1 [05:24], V34 [02:53]). Nach Ablauf ertönt ein Signal.
+6.  **Sitzung beenden:** Oben rechts auf „Finish“ (Beenden) tippen (V1 [05:50], V18 [01:25], V34 [03:29]). 
+    *   *Plausibilitätsprüfung:* Bei ungewöhnlich kurzer Dauer fragt Hevy nach („Unusual Workout Duration“) (V1 [05:51], V9 [27:14]). 
+    *   *Offene Sätze:* Strong fragt nach, ob unvollständige Sätze als erledigt markiert oder verworfen werden sollen (V42 [08:32], V44 [03:30]).
+    *   *Abbrechen:* Ein Abbruch via „Discard/Cancel Workout“ verlangt eine Sicherheitsbestätigung im Dialogfeld (V2 [12:33], V4 [04:11], V36 [12:26], V46 [08:31]).
+7.  **Zusammenfassung / Speichern:** Auf der „Save Workout“-Seite können Fotos/Videos angehängt, eine Beschreibung eingetippt, das genutzte Fitnessstudio verortet („Gym Tagging“, V5 [03:22]) und die Sichtbarkeit (Everyone/Friends/Private) eingestellt werden (V1 [06:09], V24 [09:42], V25 [03:07]).
+8.  **Erfolgsbildschirm (Gamification):** Es erscheint eine Bestätigung („Nice work!“ / „Well Done!“) mit Konfetti-Animation, Kalender-Monatsübersicht (Tage mit absolvierten Trainings sind farblich markiert) und spielerischen Meilenstein-Vergleichen (z.B. „Du hast 600 kg gehoben. Das ist, als würde man ein Motorrad/einen Hubschrauber anheben!“ oder „T-Rex-Gewichtsvergleich“) (V1 [06:12], V18 [01:32], V24 [10:16], V26 [03:22], V34 [03:34], V35 [01:20]).
+
+### Kernablauf 2: KI-gestütztes und regenerationsbasiertes Training (Fitbod)
+*(Gezeigte/erklärte Tipps im Ablauf: ca. 4 (V49))*
+
+1.  **Sitzungs-Generierung:** Die App generiert vollautomatisch ein fertiges Tages-Workout basierend auf dem hinterlegten Ausrüstungs-Profil („Gym Profile“), dem Fitnessziel und der prozentualen Muskelregeneration (V49 [01:14], V50 [01:24]).
+2.  **Sitzung starten:** Tippen auf den schwebenden roten Button „Start Workout“ (V49 [02:54]).
+3.  **Satz eintragen & bewerten:** Nach Ausführung eines Satzes auf „LOG SET“ tippen (Häkchen wird grün) (V49 [03:14]). Unmittelbar danach fragt die App die Anstrengung ab („Rate Your Last Set“ auf einer Skala von „Too Easy“ bis „Max Effort“) (V50 [01:07]).
+4.  **Pause:** Der Pausen-Timer („Rest“) läuft unten ab; die Zeit kann sekundenweise über Plus/Minus-Tasten angepasst werden (V49 [03:15]).
+5.  **Anstrengungsbewertung & Beenden:** Nach allen Übungen wird eine Gesamtanstrengungsskala („Exertion Rating“, z. B. „Hard“) ausgefüllt (V49 [03:27]). Tippen auf „Finish Workout“ (V49 [03:45]) und Bestätigung via „Log Workout“ (V49 [03:47]).
+6.  **Zusammenfassung:** Die „Workout Summary“ zeigt Gesamtdauer, Übungsanzahl, Volumen, verbrannte Kalorien und feiert Rekorde (PRs) mit Konfetti (V49 [03:54]).
+
+---
+
+## Weitere Bildschirme
 
 ### 1. Routinen / Vorlagen
-*   **Limitierung (Gratis-Version):** Maximal 4 Routinen bei Hevy Free (Video 3, 8, 9, 10, 23); maximal 3 Routinen bei Strong Free (Video 36). Boostcamp Free bietet unbegrenzte eigene Programme (Video 15).
-*   **Erstellung:** Name eingeben, Übungen aus Datenbank hinzufügen (Video 1, 2, 34). Gewichte, Wiederholungen und Pausenzeiten können vordefiniert werden.
-*   **Satz-Typen-Klassifizierung:** Jedem Satz kann ein Typ zugewiesen werden: "W" (Warm-up / Aufwärmsatz), "Normal" (Arbeitssatz), "F" (Failure / Muskelversagen - rot markiert) oder "D" (Drop Set / Reduktionssatz) (Video 1, 6, 19, 34).
-*   **Strukturierung & Bearbeitung:** 
-    *   Routinen lassen sich in Ordnern organisieren und per Drag & Drop sortieren (Video 9, 10, 11).
-    *   Über das Drei-Punkte-Menü einer Übung stehen Optionen bereit: "Reorder Exercises" (Umordnen), "Replace Exercise" (Ersetzen) und "Add to Superset" (Video 1, 11, 19).
-    *   *Supersätze:* Werden visuell durch eine lila Klammer und das Label "Superset" zusammengefasst (Video 11, 19).
+*   **Erstellung & Bearbeitung:** Ermöglicht das Vordefinieren von Übungsabfolgen, Ziel-Sätzen, Gewichten und Pausenzeiten. Übungen können neu angeordnet, ausgetauscht („Replace Exercise“) oder per Drag-and-Drop verschoben werden (V1 [03:31], V10 [57:07], V34 [02:24]).
+*   **Supersätze:** Mehrere Übungen lassen sich direkt zu Supersätzen koppeln (lila markiert in Hevy; rot/grün/blau markiert in Strong, um verschachtelte Supersätze visuell abzugrenzen) (V9 [08:23], V11 [11:07], V34 [00:46], V41 [00:36]).
+*   **Routinen-Ordner:** Organisation von Vorlagen in einklappbaren Ordnern (per Drag-and-Drop sortierbar), um visuelle Überladung zu vermeiden (Hevy: V9 [36:13], V24 [10:10], V31 [00:17]; Strong Pro: V36 [04:21], V42 [03:58]).
+*   **Ergänzende Funktionen:**
+    *   *Speichern nach freiem Training:* Am Ende eines freien, ungeplanten Trainings fragt Strong automatisch: „Save as Template?“ (V35 [01:21], V36 [12:27], V47 [08:48]).
+    *   *AI-Trainer / Plugins:* Hevy Pro enthält den regelbasierten „Hevy Trainer“ für automatische Gewichtsprogression (V32 [00:21]). Zudem können Trainingspläne extern über ChatGPT generiert und per Knopfdruck („Save Program to Hevy“) in die App importiert werden (V5 [04:21]).
+    *   *Widerspruch Übungstausch Web vs. Mobile:* In Hevy Web-App fehlt im Vergleich zur Mobile-App die Schaltfläche „Replace Exercise“ beim Bearbeiten von Routinen (V10 [101:25]).
 
-### 2. Übungs-Seite
-*   **Übersicht & Suche:** Suchzeile oben, gefolgt von Filter-Dropdowns für Ausrüstung ("All Equipment") und Muskelgruppe ("All Muscles") (Video 1, 4, 34).
-*   **Detailseite (Hevy):** Aufgeteilt in vier Reiter (Video 2, 3, 24, 26):
-    1.  `Summary`: Zeigt eine anatomische 3D-Muskel-Heatmap (primäre Muskeln rot, sekundäre gelb/blau), eine interaktive Gewichtskurve über die Zeit, persönliche Rekorde (Heaviest Weight, Best 1RM, Best Set Volume, Best Session Volume) sowie das "Strength Level" (prozentualer Vergleich der eigenen Leistung mit anderen Hebern gleichen Alters/Gewichts) (Video 2, 3, 21, 22, 26).
-    2.  `History`: Chronologische Liste aller bisher absolvierten Sätze dieser spezifischen Übung (Video 2, 3, 24).
-    3.  `How to`: Bebilderte/animierte Loop-Grafik (GIF) der Ausführung und eine nummerierte Schritt-für-Schritt-Textanleitung (Video 2, 3, 22).
-    4.  `Leaderboard`: Globale Rangliste unter Nutzern (Video 3, 26).
-*   **Benutzerdefinierte Übungen („Custom“):** Nutzer können eigene Übungen mit Name, Typ (Weight Reps, Reps Only, Duration etc.), Ausrüstung und Muskelgruppe erstellen. Diese werden in der Liste mit einem grauen "Custom"-Tag markiert; im Web-Interface und der iOS-App können eigene Bilder/Videos hochgeladen werden (Video 3, 11, 31).
+### 2. Übungs-Seite (Katalog & Detailansicht)
+*   **Such- und Filterfunktion:** Katalog gegliedert nach Muskelgruppen und Ausrüstung (V1 [02:46], V49 [02:09], V51 [00:50]). Suchzeile reagiert in Echtzeit und zeigt bereits während der Eingabe kleine animierte Bewegungs-Icons (V33 [01:11]).
+*   **Detail-Reiter der Übungsseite:**
+    1.  `About` / `Summary` (Info):
+        *   Animierte Loop-Grafik (GIF/Video-Dauerschleife) der Bewegungsausführung (V3 [01:04], V36 [03:43], V44 [01:21]). Bei Fitbod lässt sich der Kamerawinkel wechseln und die Geschwindigkeit anpassen (z.B. 0.5x, V49 [04:54]).
+        *   Anatomische Muskelkarte (3D/2D-Modell): Primär beanspruchte Muskeln leuchten rot, sekundäre Muskeln gelb oder blau (V2 [03:57], V21 [00:05], V22 [06:51], V24 [06:18], V26 [00:31]).
+        *   Textliche, durchnummerierte Schritt-für-Schritt-Anleitung (V2 [03:57], V3 [02:49], V22 [07:07], V44 [01:21]).
+        *   Persönliche Rekorde (PRs) in Boxen: „Heaviest Weight“ (Schwerstes Gewicht), „Best 1RM“ (Einer-Wiederholungs-Maximum), „Best Set Volume“, „Best Session Volume“ (V3 [01:04], V4 [06:43], V19 [03:04], V36 [04:25]).
+        *   „Strength Level“: Prozentualer Kraftniveau-Vergleich mit anderen Hebern gleichen Alters und Gewichts (Klassen: Beginner, Intermediate, Advanced, Elite) (V3 [01:04], V10 [105:38], V26 [02:21]).
+    2.  `History` (Verlauf): Chronologische Liste aller jemals absolvierten Sätze, Gewichte und berechneten 1RM-Werte für diese spezifische Übung (V3 [01:04], V6 [02:12], V24 [06:30], V37 [02:35]).
+    3.  `Charts` (Diagramme): Interaktive Liniendiagramme für die Gewichtsentwicklung über Zeit (Filter z.B. „Last 3 months“ oder „Year“). Bietet Optionen für „Heaviest Weight“, „One Rep Max“ und „Best Set Volume“ (V3 [01:04], V4 [06:43], V6 [02:21], V19 [03:03], V37 [00:20]).
+    4.  `Records` (Rekorde): Allzeit-Bestleistungen und eine tabellarische Auflistung der besten Leistungen sortiert nach Wiederholungszahl (1-12 Reps) samt theoretisch berechnetem Maximalgewicht (V37 [01:52], V42 [07:08], V47 [04:19]).
+    5.  `Leaderboard` (Bestenliste): Rangliste unter App-Nutzern (V3, V10, V26).
+*   **Eigene Übungen erstellen („Custom Exercises“):** Über „+ Custom/Create Exercise“. Eingabe von Name, Übungstyp (Weight Reps, Reps Only, Duration, etc.), Ausrüstung und Primär- sowie Sekundärmuskeln. Möglichkeit, eigene Bilder oder Ausführungsvideos hochzuladen (V3 [10:04], V5 [01:10], V11 [01:32], V31 [01:10]).
+    *   *Widerspruch Bearbeitung Web vs. Mobile:* In der Hevy Web-App können eigene Übungen zwar erstellt, aber im Gegensatz zur mobilen App nicht editiert oder gelöscht werden (V28 [04:10]).
 
 ### 3. Verlauf / Statistik
-*   **Kalender:** Monatsansicht, bei der erfolgreich absolvierte Trainingstage mit blauen Punkten markiert sind. Ein Klick auf den Tag öffnet die Trainingsdetails (Video 4, 24, 25).
-*   **Statistik-Kacheln:** Direkte Links zu "Statistics", "Exercises", "Measures" und "Calendar" (Video 1, 4, 22).
-*   **Auswertungen (Hevy Pro / Strong Pro):**
-    *   Wochenbalkendiagramm umschaltbar nach "Duration" (Dauer), "Volume" (Volumen) und "Reps" (Wiederholungen) (Video 1, 4, 22, 24).
-    *   "Muscle Split": Spinnendiagramm (Netzdiagramm) zur Muskelgruppen-Belastung über 30 Tage, 3 Monate, 1 Jahr oder All Time (Video 2, 4, 24, 31).
-    *   Anatomische Muskel-Heatmap des Körpers (letzte 7 Tage / All Time) (Video 2, 24, 26).
-    *   "Main Exercises": Rangliste der am häufigsten ausgeführten Übungen (Video 4, 24, 31).
-*   **Messungen (Measures):** Liniendiagramme für Körpergewicht und Körperfett inklusive historischer Verlaufsliste (Video 1, 2, 4).
+*   **Dashboard-Schnellzugriff:** Im Profil-Reiter führen vier quadratische Kacheln direkt zu den Unterseiten: „Statistics“ (Statistiken), „Exercises“ (Übungen), „Measures“ (Körpermaße) und „Calendar“ (Kalender) (V1 [02:13], V2 [07:32], V3 [00:45], V24 [05:34], V34 [00:10]).
+*   **Kalender:** Monatskalender-Raster, bei dem Tage mit absolvierten Workouts durch farbige Punkte (blau bei Hevy, grün/orange bei Strong) markiert sind. Tippen auf einen Tag öffnet die detaillierten Sätze der Session (V4 [01:49], V8 [04:00], V24 [14:05], V25 [01:53], V37 [01:23]).
+*   **Fortschritts-Diagramme:**
+    *   Balkendiagramm der wöchentlichen/monatlichen Trainingszeit (Metriken umschaltbar zwischen „Duration“, „Volume“ und „Reps“) (V1 [02:13], V2 [07:32], V22 [07:51]).
+    *   *Muscle Split / Heatmap:* Radar-/Spinnendiagramm zur Muskelgruppenverteilung der letzten 30 Tage (V2 [07:51], V4 [04:27], V24 [14:56]). Graphische, farbig markierte Anatomie-Anzeige des Körpers (Vorder- und Rückseite) zur Visualisierung beanspruchter Muskeln (V15 [04:04], V24 [15:23], V26 [00:12]).
+    *   *Körpermessungen („Measures“):* Gewicht, Körperfettanteil und Körperteil-Umfänge (Brust, Taille, Arme) als Liniendiagramme mit historischer Verlaufsliste (V2 [08:28], V4 [01:37], V37 [01:18], V44 [01:28]).
+    *   *Athleten-Vergleich:* Direktvergleich zweier Nutzer bezüglich Volumen, Trainingszeit und 1RM bei identischen Übungen über farbige Balkendiagramme (V4 [05:58], V33 [00:47]).
+    *   *Fitbod Recovery:* Visuelle 3D-Körper-Heatmap der Regeneration in Prozent (V49 [04:11]).
+*   **Widerspruch Verlaufs-Einschränkung:**
+    *   *Hevy Free:* Schränkt den einsehbaren Statistik-Verlauf hart auf die letzten 3 Monate ein (V3 [00:45], V23 [01:37]).
+    *   *Strong Free & Boostcamp Free:* Bieten unbegrenzten Zugriff auf den gesamten Trainingsverlauf in der Gratis-Version (V15 [05:06], V47 [11:41]).
 
 ### 4. Profil
-*   **Kopfbereich:** Profilbild, Name, Benutzername, Statusbezeichnung (z. B. "Lifter"), Followers- und Following-Anzahl sowie Buttons für "Edit Profile" und das Einstellungen-Zahnrad (Video 1, 2, 24).
-*   **Social-Sichtbarkeit:** Einstellbares "Private Profile", Standard-Sichtbarkeit für Workouts ("Default Workout Visibility") und Option zum Ausblenden vorgeschlagener Athleten (Video 3).
-*   **Profil-Vollständigkeit:** Ein Statusbalken zeigt "Your profile is 80% finished" an (Video 1, 8, 22, 30).
-*   **Trainings-Chronik:** Liste aller in der Vergangenheit absolvierten eigenen Workouts (Video 2, 4, 22).
+*   **Profilbereich:** Zeigt Avatar-Bild, Name/Username, Biografie, Web-Link, Statusbezeichnung (z. B. „Lifter“) und Zähler für Workouts, Followers und Following. Hevy integriert einen Statusbalken zur Erhöhung der Profilvollständigkeit („Your profile is 80% finished“) (V1 [02:13], V8 [04:00], V22 [07:50], V30 [02:24]).
+*   **Dashboard-Widgets (Strong):** Das Profil-Dashboard lässt sich flexibel mit Kacheln/Widgets bestücken, z. B. „Daily Macros“ (Nährstoff-Kreisdiagramm für Kalorien, Protein, Fett, Kohlenhydrate), „Calories This Week“ (Balkendiagramm) oder spezifische Übungsdiagramme (V6 [02:46], V34 [00:10], V37 [01:11], V44 [00:30], V48 [00:45]).
+*   **Chronik:** Scrollbare, chronologisch sortierte Liste der in der Vergangenheit absolvierten Trainingseinheiten.
 
 ---
 
-## ## Einstieg und Bezahlseite
+## Einstieg und Bezahlseite
 
-### 1. Onboarding & Registrierung (Schritt für Schritt)
-1.  **Registrierung:** Anmeldung via Google OAuth, Apple-ID, Facebook oder E-Mail/Passwort (Video 1, 7, 8, 9, 36). Die App prüft Benutzernamen in Echtzeit auf Verfügbarkeit und zeigt bei Doppelungen eine rote Fehlermeldung (Video 7, 8).
-2.  **Einheitenauswahl („Select Units“):** Festlegung von Gewicht (kg / lbs), Distanz (kilometers / miles) und Körpermaßen (cm / in) (Video 7, 8, 9, 18).
-3.  **Berechtigungen:** System-Popups für Mitteilungen sowie die Verknüpfung mit Apple Health oder Android Health Connect (Active Energy, Körperfett, Gewicht, Workouts, Herzfrequenz) (Video 8, 9, 18).
-4.  **E-Mail-Einwilligung:** Abfrage "Can we send you emails?" für Newsletter und Tipps (Video 7, 8, 9).
-5.  **Marketing-Umfrage:** Frage "How did you hear about Hevy?" mit vordefinierten Auswahloptionen (TikTok, Strava, Google Search, Friends, ChatGPT/AI etc.) (Video 7, 8, 9).
-6.  **Onboarding-Karussell:** 4 Informationskarten ("Welcome to Hevy!", "Measure progress", "Join the community", "You're ready!") (Video 9, 18).
+### Onboarding-Einstiegs-Ablauf (Seite für Seite)
+1.  **Anmelde-Schnittstelle:** Registrierung über E-Mail/Passwort oder Social Logins („Sign up with Google“, „Sign up with Apple“, „Continue with Facebook“) (V1 [00:27], V9 [04:41], V36 [01:39], V40 [00:38]).
+2.  **Benutzername erstellen:** Eingabefeld für den Wunschnamen. Echtzeit-Validierung verhindert die Registrierung bei bereits vergebenem Namen durch eine rote Fehlermeldung: „Username already exists“ (Hevy V7 [00:20], V8 [01:12]).
+3.  **Einheiten-Auswahl („Select Units“):** Direktes Festlegen der Einheiten für Gewicht (kg / lbs), Distanz (kilometers / miles) und Körpermaße (cm / in) zur Vermeidung späterer Konfigurationsfehler (V7 [00:21], V8 [01:23], V9 [06:03], V18 [00:18]).
+4.  **Health-Einbindung:** Berechtigungsabfragen für Apple Health (iOS) oder Android Health Connect zur Synchronisation von Fitness- und Körperdaten (V8 [01:43], V9 [06:36], V18 [01:37], V44 [03:41]).
+5.  **Paywall / Bezahlseite:** Wird in fast allen Onboarding-Prozessen direkt nach der Ersteinrichtung vorgeschaltet (überspringbar via „Skip“ / „Not now“) (V7 [00:29], V8 [02:00], V9 [08:17], V18 [00:57], V36 [02:05]).
+6.  **E-Mail-Einwilligung:** Bildschirm „Can we send you emails?“ mit Häkchen-Optionen für Tipps, neue Funktionen und Angebote (V7 [00:32], V8 [02:59], V9 [08:23], V18 [00:58]).
+7.  **Marketing-Befragung:** Frage „How did you hear about Hevy/Fitbod?“ mit einer Auswahlliste (TikTok, App Store, Google Search, Friends or Family, ChatGPT, etc.) (V7 [00:33], V8 [03:23], V9 [08:36], V50 [03:34]).
+8.  **Demokarte / Onboarding-Karussell:** Kurze interaktive Informationskarten zur Veranschaulichung der Logging-Funktionen (V8 [03:18], V9 [08:27], V18 [01:01]).
+9.  *Abweichung Fitbod-Fragebogen (V50 [00:35]):* Fitbod schaltet vor die Körperdaten eine gezielte Befragung zu Fitness-Zielen (Muscle building, weight loss), Trainings-Gewohnheiten, Trainings-Erfahrung (Beginner, Intermediate, Advanced) und dem Trainingsort zwecks KI-Plangenerierung.
 
-### 2. Fragebogen (Hevy Trainer – optionales Pro-Onboarding)
-*   **Abgefragte Parameter (Video 22, 32):**
-    *   Wann ist dein Geburtstag? (Vorausgefüllt aus Apple Health)
-    *   Wie viel wiegst du? / Wie groß bist du?
-    *   Was ist dein Hauptziel? (`Build Muscle`, `Gain Strength`, `Fat Loss/Lose Weight`)
-    *   Wie viel Trainingserfahrung hast du? (`Beginner`, `Intermediate`, `Advanced`)
-    *   Möchtest du eigene Workouts erstellen oder angeleitet werden?
-    *   Welches Equipment hast du zur Verfügung? (`Full Gym`, `Barbell`, `Dumbbell`, `Machine` etc.)
-    *   Wie lange sollen deine Workouts sein? (`40min`, `1h 0min`, `1h 20min`)
-    *   Auf welche Muskelgruppe möchtest du dich fokussieren? (`Balanced Program`, `Core`, `Chest`, `Arms`, `Legs`)
-    *   Akzeptieren der Gesundheitsbedingungen ("Medical Disclaimer").
-*   **Ergebnis-Bildschirm:** Zusammenfassung des empfohlenen Programms (Kacheln für Goal, Equipment, Level, Workouts/week), theoretischer Fortschritts-Verlauf ("With Hevy Trainer" vs. "Without") und Button "Save Program" (Video 32).
+### Bezahlseiten-Konditionen (Preise und Währungen)
 
-### 3. Bezahlseiten-Details & Preise
+Die Tarife weisen je nach Währung, Plattform (iOS App Store vs. Web-App) und Auswertungsjahr erhebliche Unterschiede auf.
 
-#### Widersprüche bei den Preisen & Währungen (Hevy Pro):
-*   **Video 1 (USD, Nov 2023):** Monthly `$4.99`, Yearly `$38.99`, Lifetime `$119.99` (Android).
-*   **Video 3 (JPY, Jul 2026):** Monthly `¥300`, Yearly `¥1.300` im 1. Jahr (danach `¥2.600`), Lifetime `¥11.800`.
-*   **Video 7 (INR, Dec 2025):** Monthly `Rs 820`, Yearly `Rs 6,700`, Lifetime `Rs 11,900`.
-*   **Video 8 (NGN, 2026):** Monthly `₦2,480`, Yearly `₦6,700` (inkl. 7 Tage Testphase), Lifetime `₦26,000`.
-*   **Video 9 (USD, 2024):** Mobile Monthly `$3.99`, Yearly `$31.99`, Lifetime `$104.99` / Web-App: Monthly `$2.99`, Yearly `$23.99`, Lifetime `$74.99`.
-*   **Video 12 (USD, 2025):** Monthly `$2.99`, Yearly `$23.99`, Lifetime `$79.99`.
-*   **Video 22 (USD, Apr 2026):** Monthly `$4.00`, Yearly `$31.99` (Sprecher nennt mündlich `$42/Jahr`), Lifetime `$104.99`.
-*   **Video 23 (USD, Nov 2026) & Video 24 (USD, Jan 2026):** Monthly `$2.99` (Sprecher in Video 24), Yearly `$23.99`, Lifetime `$74.99`.
-*   **Video 26 (USD, Mar 2025):** Lifetime `$74.99`.
-*   *Abwägung (neuere Fassung gilt):* Gemäß der neuesten Fassung aus Ende 2026 (Video 23, November 2026) gelten für Hevy Pro auf iOS standardmäßig folgende US-Preise: **PRO MONTHLY: $2.99**, **PRO YEARLY: $23.99**, **PRO LIFETIME: $74.99**. Abweichende Preise resultieren aus Plattformunterschieden (Web-Zahlung ist oft günstiger, Video 9), regionalen Währungskursen oder älteren App-Versionen.
+#### Hevy Pro Tarife
 
-#### Bezahlseite (Strong PRO - Video 36):
-*   **Preise:** Monthly `$4.99` / Yearly `$29.99` (nach Testphase).
-*   **Testzeitraum:** 60 Tage kostenlos ("Unlock 60-Days Free") direkt nach der Registrierung.
+*   **US-Dollar ($) – App Store (V9 [08:17], V22 [02:43]):**
+    *   *Monthly:* **$3.99** / Monat (in V22 als $4/Monat mündlich erwähnt).
+    *   *Yearly:* **$31.99** / Jahr (kennzeichnet 33 % Ersparnis).
+    *   *Lifetime:* **$104.99** Einmalzahlung.
+*   **US-Dollar ($) – Web-Version (V9 [03:14], V12 [00:51], V24 [18:42], V28 [01:40]):**
+    *   *Monthly:* **$2.99** / Monat (auch in V24 als aktive Option für $2.99 gelistet).
+    *   *Yearly:* **$23.99** / Jahr (in V23 als $23.99/Jahr gelistet).
+    *   *Lifetime:* **$74.99** Einmalzahlung.
+*   **Indian Rupees (Rs / ₹) (V7 [00:29]):**
+    *   *Monthly:* **Rs 820** / Monat.
+    *   *Yearly:* **Rs 6,700** / Jahr.
+    *   *Lifetime:* **Rs 11,900** einmalig.
+*   **Nigerian Naira (₦) (V8 [02:09]):**
+    *   *Monthly:* **₦2,480.00** / Monat.
+    *   *Yearly:* **₦6,700.00** / Jahr (beinhaltet 7 Tage kostenlose Testphase).
+    *   *Lifetime:* **₦26,000.00** einmalig.
+*   **Japanese Yen (¥) (V3 [10:48]):**
+    *   *Monthly:* **¥300** / Monat.
+    *   *Yearly:* **¥1.300** im 1. Jahr (Folgejahre ¥2.600 / Jahr).
+    *   *Lifetime:* **¥11.800** einmalig.
 
-#### Gratis-Grenzen im Vergleich:
-*   **Hevy Free:** Max. 4 Routinen, max. 7 eigene Übungen, Verlauf & Statistiken auf 3 Monate begrenzt. Werbefrei (Video 3, 8, 23).
-*   **Strong Free:** Maximal 3 eigene Routinen. Plate-Calculator, Warmup-Calculator, erweiterte Charts und Körpermaße sind gesperrt (Video 15, 34, 36).
-*   **Boostcamp Free:** Unbegrenzter Trainingsverlauf, unbegrenzte eigene Programme, Plate-Calculator, RPE-Eingabe und 11.000+ Pläne komplett kostenlos (Video 15).
+#### Strong Pro Tarife (USD, V36 [02:05], V42 [01:44], V44 [05:09], V46 [09:55], V47 [11:18])
+*   *Monthly:* **$4.99** / Monat (beinhaltet 1 Monat kostenlose Testphase, V42 [02:01]).
+*   *Yearly:* **$29.99** / Jahr (in V46 als CAD $40 / USD $30 gelistet; V36 zeigt 60 Tage kostenlose Testphase bei Registrierung [02:05]).
+*   *Lifetime:* **$99.99** einmalig (in V46 als CAD $130 / USD $99 gelistet).
 
----
+#### Fitbod Elite Tarife (USD, V49 [07:04], V50 [03:44])
+*   *Monthly:* **$12.99** / Monat.
+*   *Yearly:* **$79.99** / Jahr (ältere Fassung V49); neuere 2026er-Fassung (V50) zeigt eine Erhöhung auf **$119.99 bis $149.99** / Jahr.
 
-## ## Stärken und Beschwerden laut Videos
+#### Sonstige Tarife
+*   *Hevy Coach (V27 [02:26]):* **$25 / Monat** für 1 bis 10 Klienten (beinhaltet 30 Tage kostenlose Testphase ohne Kreditkarte).
+*   *Handler (V23 [04:08]):* **$79.99 / Jahr** (beinhaltet 7 Tage Testphase).
 
-### Sichtbare & genannte Stärken:
-*   **Werbefreie Basisversion:** Trotz kostenloser Nutzung schaltet Hevy keine störende Werbung im Trainingsfluss (Video 21, 23).
-*   **Barrierefreier Schnellstart:** Sofortiger Trainingsbeginn über "Start Empty Workout" ohne Zwang, vorher eine Routine konfigurieren zu müssen (Video 7, 34).
-*   **Zwei-Wege-Minimierung:** Ein laufendes Training lässt sich in eine schmale Leiste am unteren Rand minimieren. Der Nutzer kann uneingeschränkt im Übungsverzeichnis recherchieren oder alte Verläufe ansehen, während das Training aktiv bleibt (Video 24, 30).
-*   **"Previous"-Spalte & Autofill:** Die Einblendung der exakten Gewichte/Wiederholungen der letzten Woche direkt neben den Eingabefeldern spart mühsames Suchen; automatische Werte-Kopien bei Folgesätzen reduzieren Tipparbeit (Video 19, 24, 35, 36).
-*   **In-Workout-Zahnradrechner (Plate Calculator):** Visuelle Darstellung der exakt aufzusteckenden Hantelscheiben je Seite direkt aus dem Log-Screen heraus aufrufbar (Video 4, 6, 33, 34).
-*   **Hervorragendes Wearable-Tracking:** Autarke Smartwatch-Unterstützung (Apple Watch & Wear OS), die Pulstracking live erlaubt und das Eintragen/Beenden ohne Smartphone-Interaktion ermöglicht (Video 2, 21, 23, 26).
-*   **Plattformübergreifende Produktivität:** Das Erstellen und Sortieren komplexer Trainingspläne (Ordner, Drag & Drop, eigene Übungs-Bilder) fällt am Desktop-PC (Web-App) wesentlich leichter und synchronisiert in Echtzeit (Video 9, 10, 28).
-*   **Ästhetischer "True Black"-Modus:** Echtes, tiefes Schwarz schont den Akku und verbessert die Lesbarkeit in dunklen Studios (Video 33).
+#### Gratis-Grenzen (Freemium-Einschränkungen)
+*   **Hevy Free:** Komplett werbefrei. Limitiert auf maximal 4 Routinen, maximal 7 eigene Übungen und maximal 3 Monate Verlaufsgrafiken (ältere Trainingsdaten bleiben auf den Servern gespeichert, sind aber erst nach Pro-Upgrade wieder sichtbar) (V1, V3, V8, V9, V23, V24).
+*   **Strong Free:** Komplett werbefrei (V42, V44). Limitiert auf maximal 3 eigene Routinen/Templates (V36, V42, V46, V47). Der Scheibenrechner (Plate Calculator), der Aufwärm-Rechner, detaillierte Körpermaße-Einträge und alle Fortschritts-Diagramme sind gesperrt (V36, V44, V47).
+*   **Boostcamp Free:** Werbefrei. Unbegrenzter Verlauf, unbegrenzte eigene Programme, Plate Calculator, PR-Tracking und RPE-Eingabe sind komplett gratis. Pro-Features umfassen die automatische Progression und Muskel-Heatmaps (V15 [05:28]).
+*   **Fitbod Free:** Kein Freemium-Modell. Nur die ersten **3 Workouts** dürfen kostenlos protokolliert werden, danach sperrt die Paywall die gesamte Anwendung (V49, V50, V51).
 
-### Geäußerte Beschwerden & Funktionseinschränkungen:
-*   **Versteckte Features (RPE-Tracking):** Die wichtige Skala zur gefühlten Belastung (Rate of Perceived Exertion) ist tief in den Untereinstellungen vergraben und muss erst manuell aktiviert werden (Video 3, 22).
-*   **Unlogische Begriffshierarchie:** Hevy bezeichnet ein Tagestraining als "Routine", was Nutzer verwirrt, da eine Routine im Sprachgebrauch meist einen ganzen Wochenplan darstellt (Video 24).
-*   **Kein Session-Wiederaufbau:** Ist ein Training einmal versehentlich beendet und abgespeichert, lässt es sich nicht wieder öffnen, um vergessene Sätze nachzutragen (Video 22).
-*   **Starre Trainer-Splits:** Der "Hevy Trainer" teilt Workouts je nach Wochentag-Anzahl starr in feste Splits ein (z. B. 4 Tage = zwingend Upper/Lower) und lässt dem Nutzer keine freie Wahl (Video 22).
-*   **Kurzhantel-Volumenfehler:** Hevy verlangt bei Kurzhantel-Übungen die Summe beider Hanteln (z. B. 50 lbs statt 25 lbs pro Hand). Trägt der Nutzer nur das Einzelgewicht ein, wird die Volumen-Statistik verfälscht (Video 4).
-*   **Verschwendeter Platz (Social-Tab):** Für Solo-Nutzer, die keine Kontakte in der App haben, ist der "Home"-Feed (Reiter 1) unbrauchbar und blockiert den prominentesten Platz in der App (Video 24).
-*   **Web-Inkonsistenzen:** Eigene Übungen können im Web erstellt, aber nicht gelöscht oder bearbeitet werden (Video 28). Die wichtige Funktion "Replace Exercise" fehlt im Web komplett (Video 10).
-*   **Sperrende Roadblocks:** Starke Einschränkungen bei Strong Free (Sperre grundlegender Rechner im Log-Screen) erzeugen Frust beim Nutzer (Video 36).
+### Widersprüche & Versionen-Abwägung bei Preisen
+*   **Widerspruch Hevy-Preise:** In den Videos werden stark schwankende US-Dollar-Preise genannt. Video 1 (Nov 2023) nennt **$38.99/Jahr** und **$119.99/Lifetime** [01:10]. Die neueren Videos aus dem Jahr 2026 (V23, V24) dokumentieren deutlich niedrigere Preise von **$2.99/Monat, $23.99/Jahr** und **$74.99/Lifetime** [V23 bei 02:48; V24 bei 18:42].
+    *   *Abwägung:* Da die 2026er-Daten jünger sind, gelten die gesenkten Tarife ($2.99 / $23.99 / $74.99) als die aktuell gültige Preisstruktur für Hevy Pro im US-App-Store.
+*   **Widerspruch Fitbod-Jahrespreis:** Video 49 (2020) zeigt **$79.99/Jahr** [06:59], während das neuere Video 50 (2026) einen Preis von **$119.99 bis $149.99/Jahr** angibt [03:44].
+    *   *Abwägung:* Es gilt der neuere, deutlich gestiegene Preis aus 2026 ($119.99 bis $149.99).
 
 ---
 
-## ## Empfehlungen für unsere App (eigene Gestaltung für ein Haltungs-Leitbild)
+## Stärken und Beschwerden laut Videos
 
-1.  **Haltungs-Spezifische „Satz-Typen“ definieren:**
-    Statt klassischer Kraftsport-Sätze (Warm-up, Failure, Drop Set) führen wir für den Haltungscheck spezifische Satz-Typen ein:
-    *   **M** = Mobilisation (dynamische Bewegung zur Gelenklockerung)
-    *   **D** = Dehnung (statisches Halten einer Position zur Muskelverlängerung)
-    *   **K** = Kräftigung (gezielte Muskelaktivierung zur Stabilisierung)
-    Dies strukturiert das Haltungstraining übersichtlich und logisch.
+### Hevy Workout Tracker
+*   **Stärken:**
+    *   Vollkommen werbefreie Basisversion (V12, V23).
+    *   Sehr modernes, sauberes, leicht zu navigierendes UI (V12, V14, V22, V24, V26, V27).
+    *   Hervorragende, komplett autark auf der Apple Watch / WearOS nutzbare Smartwatch-App (Sätze loggen und beenden ohne Handy-Interaktion, V2, V23, V24, V26).
+    *   Offline-Nutzung möglich; Daten werden bei Netzempfang im Hintergrund synchronisiert (V23).
+    *   Sehr komfortable Planung und Erstellung von Routinen am Desktop-PC (Web-App) mit automatischer Synchronisation zum Smartphone (V9, V11, V28).
+    *   Zellgenaue Satz-Klassifizierung (W, F, D) und intuitive RPE-Anstrengungsskala (V3, V12, V25, V26).
+    *   Sehr nützliches „Autofill“-Feature: Ein Klick auf den grauen Text der vorherigen Einheit („PREVIOUS“) trägt das Gewicht und die Wiederholungen sofort ein (V19 [01:04]).
+    *   Workout-Minimierung: Ein laufendes Training lässt sich in eine schmale, grüne Fußzeile minimieren, um währenddessen ungehindert im Übungsverzeichnis oder dem Verlauf nachzuschlagen (V24 [05:13], V30 [02:21]).
+    *   Präzises, dreistufiges Notizsystem (Übungsnotiz, Routinennotiz, Trainingsnotiz, V5).
+*   **Beschwerden / Schwächen:**
+    *   Künstliche 3-Monate-Verlaufssperre in der Gratisversion enttäuscht Langzeitnutzer (V3, V23).
+    *   Das wichtige RPE-Tracking ist standardmäßig deaktiviert und tief in den Einstellungen versteckt (V3, V22).
+    *   Kein Fortsetzen eines versehentlich abgespeicherten Trainings möglich (V22).
+    *   Die Bezeichnung „Routine“ für ein einzelnes Tagestraining ist unlogisch und zwingt Nutzer zu Ordner-Workarounds für echte Wochenpläne (V24 [10:13]).
+    *   Der Social-Media-Feed auf dem ersten Hauptreiter ist für isoliert trainierende Solo-Nutzer unbrauchbar und verschwendet Platz (V24 [05:55]).
+    *   Medien-Bugs: Bild-Uploads schlagen in der Web-Applikation gelegentlich fehl (V11 [05:10]). Eigene Übungen können im Web zwar erstellt, aber nur mobil editiert oder gelöscht werden (V28 [04:10]).
+    *   Der Trainingsplaner sperrt alternative Trainingsfrequenzen und zwingt den Nutzer in starre vordefinierte Splits (z. B. 4 Tage = zwingend Upper/Lower Split) (V22 [13:12]).
 
-2.  **Interaktiver Winkel- und Zeiteingabe-Regler:**
-    Da Haltungschecks oft die Messung von Gelenkwinkeln (z. B. Kopfneigung in Grad) oder Haltezeiten (Sekunden) erfordern, ersetzen wir die klassische Zifferntastatur durch ein intuitives, optisches Wählrädchen (Visual Dial) für Sekunden und einen schnellen Schieberegler für Schmerz- und Anstrengungsskalen (RPE/RIR) von 1–10.
+### Strong Workout App
+*   **Stärken:**
+    *   Ästhetisches, minimalistisches Design ohne störende Werbebanner im Stil eines digitalen Notizbuchs (V14, V15, V42, V43, V45).
+    *   Schnelles Vorbefüllen des nächsten Satzes spart Tipparbeit (V36 [11:34]).
+    *   „Replace Exercise“-Funktion erlaubt das flexible Tauschen von Übungen mitten im aktiven Training bei belegten Geräten (V34 [01:04], V36 [09:44], V42).
+    *   Anpinnbare Dashboard-Widgets im Profil erlauben ein hochgradig personalisiertes Tracking (V6, V37, V38, V42, V44, V45).
+    *   Hervorragender Daten-Export für Tabellenkalkulationen (CSV) (V14 [03:24]).
+    *   Nahtloser Deep-Link-Import: Workout-Links aus Drittanbieter-Plattformen öffnen direkt die App (oder den App Store) und laden das geteilte Training sofort fehlerfrei (V40).
+*   **Beschwerden / Schwächen:**
+    *   Eklatanter Entwicklungsstillstand; seit Jahren werden (außer Bugfixes) keine neuen Funktionen integriert (V42, V44).
+    *   Sehr restriktives Gratis-Limit von nur 3 Vorlagen zwingt schnell zum teuren Kauf (V36, V42, V45, V46).
+    *   Die 5 mitgelieferten Standard-Beispielroutinen lassen sich weder bearbeiten noch löschen und verstopfen das UI (V42 [01:31]).
+    *   **Kritisches Defizit:** Keine Pausenfunktion im aktiven Training. Ein laufendes Workout kann nur weiterlaufen oder komplett abgebrochen werden, wobei alle aktuellen Daten unwiderruflich verloren gehen (V46 [08:11]).
+    *   Die automatische 1RM-Berechnung liefert teilweise physikalisch unrealistische Fantasiewerte (V42 [07:32]).
+    *   Kritik an der Integration von unerwünschten KI-Features in neueren Versionen („AI slop“, V45 [00:45]).
+    *   Fehlerhafte Volumenberechnung bei Kurzhantelübungen (verdoppelt das Gewicht standardmäßig automatisch, führt bei einarmigen Übungen zu falschen Daten) (V47 [10:49]).
+    *   Gelegentliche Datumsfehler bei Synchronisationen (V46 [05:00]).
 
-3.  **Haltungs-Heatmap statt Muskelkarte:**
-    Wir nutzen das Heatmap-Konzept (Video 2, 24, 26) für ein anatomisches Haltungsbild. Schwachstellen (wie Rundrücken, Beckenschiefstand, Hohlkreuz) werden auf einer Körpersilhouette farblich (Rot/Gelb) hervorgehoben. Mit jeder absolvierten Korrektureinheit verfärbt sich der betroffene Bereich sukzessive grün.
-
-4.  **Pausenlose Übergänge für Haltungs-Kombis (Kopplungs-Klammer):**
-    Physiotherapeutische Übungen bestehen oft aus direkt gekoppelten Bewegungen (z. B. erst den Brustmuskel dehnen, dann sofort die mittleren Trapezmuskeln aktivieren). Wir adaptieren das Supersatz-Muster (Video 11, 19): Gekoppelte Übungen werden optisch umklammert. Der Pausen-Timer startet vollautomatisch erst, wenn beide Partnerübungen der Haltungs-Kombi absolviert wurden.
-
-5.  **Optionale und datenschutzfreundliche Community:**
-    Da ein aufgezwungener Social Feed Solo-Nutzer stört (Video 24), platzieren wir Community-Funktionen dezent im Profil-Reiter. Die Startseite bleibt fokussiert auf dem aktuellen Haltungs-Status und den heutigen Aufgaben. Das Teilen von Fortschritten ist standardmäßig deaktiviert und lässt sich ohne Kamera-/Mikrofon-Berechtigung über einfache Bild-Exporte oder Text-Links lösen.
-
-6.  **„Unterbrechen & Fortsetzen“-Sicherung:**
-    Um Frustration bei Unterbrechungen im Alltag vorzubeugen (Video 22), bauen wir eine temporäre Zwischenspeicherung ein. Wird die App während eines Haltungschecks geschlossen, bleibt die Sitzung für 12 Stunden im Hintergrund pausiert. Nach 2 Stunden Inaktivität erinnert eine sanfte Push-Nachricht an das unvollständige Protokoll, um Daten-Ausreißer in der Historie zu vermeiden.
-
-7.  **Gamification für aufrechten Fortschritt:**
-    Wir übersetzen den spielerischen Gewichtsvergleich am Trainingsende (Video 18, 24, 26) in Haltungs-Metriken. Die App gratuliert dem Nutzer am Ende einer erfolgreichen Woche: *"Du hast deine Wirbelsäule diese Woche insgesamt 45 Minuten perfekt aufrecht gehalten – das ist so stabil, wie der schiefe Turm von Pisa gerne stehen würde!"*
-
-8.  **Hürdenfreie "Vorschau-Miniaturen" vor dem Übungsstart:**
-    Bevor der Nutzer eine Haltungs-Routine startet, öffnet sich von unten ein kompaktes Info-Sheet (Video 35). Dieses zeigt in einer 3-Sekunden-Videoschleife die korrekte Ausgangsposition und blendet eine "Sicherheits-Notiz" ein (z. B. *"Nur bis zu einem leichten Ziehen dehnen, niemals in den Schmerz hineinarbeiten!"*), um Ausführungsfehler im Home-Gym zu minimieren.
+### Fitbod AI
+*   **Stärken:**
+    *   Sehr geringe Einstiegshürde durch vollautomatische Generierung von Tages-Workouts (V50 [02:04]).
+    *   Hervorragende Übungs-Demovideos mit anpassbaren Kamerawinkeln und regelbarer Abspielgeschwindigkeit (V49 [04:54]).
+    *   Sehr übersichtliche, detaillierte 3D-Heatmap der Muskel-Ermüdung und Regeneration (V49 [04:11]).
+*   **Beschwerden / Schwächen:**
+    *   Absolut keine Möglichkeit, eigene, benutzerdefinierte Übungen zu erstellen (V49 [05:21]).
+    *   Keine Ordnerstruktur für gespeicherte Pläne (V49 [05:28]).
+    *   Hartes Paywall-Limit nach nur 3 Workouts; kein echtes Freemium-Modell (V49, V51).
+    *   **Hauptbeschwerde:** Die Übungs-Demovideos enthalten keinerlei Ton, Sprachhinweise oder Coaching-Erklärungen. Es wirkt wie eine reine, stumme Videobibliothek (V50 [04:12]).
+    *   Der KI-Algorithmus wird für Fortgeschrittene schnell monoton und repetitiv; zudem reagiert er nicht auf die tagesaktuelle körperliche Verfassung des Nutzers (V50 [02:53], V51 [00:59]).
 
 ---
 
-## ## Lücken (was kein Video zeigt)
+## Empfehlungen für unsere App
 
-*   **Offline-Konfliktlösung im Detail:** Obwohl erwähnt wird, dass die App offline funktioniert und später synchronisiert (Video 23), zeigt kein Video, wie das System reagiert, wenn zeitgleich auf der Apple Watch und dem Smartphone unterschiedliche Sätze geloggt wurden (Sync-Konflikt-Bildschirm).
-*   **Registrierungs-Prozess im Web:** Die Videos zeigen zwar die Web-Landingpage (Video 27, 28) und den Login-Dialog für bestehende Konten (Video 28, 33), jedoch wird der genaue Ablauf einer *Erstregistrierung* über den Webbrowser am Desktop nicht demonstriert.
-*   **KI-Anpassung bestehender Pläne:** Es wird gezeigt, wie man über ChatGPT-Prompts neue Pläne generiert (Video 5, 32). Kein Video zeigt jedoch, wie die KI reagiert, wenn ein *bereits bestehender* Plan modifiziert werden soll (z. B. "Ersetze in meiner Routine 'Push' alle Kurzhantel-Übungen durch Kabelzug").
-*   **Genaue Struktur der Export-Dateien:** Strong bietet einen Daten-Export an, der als "Gold wert" bezeichnet wird (Video 14). Keines der Videos zeigt jedoch das tatsächliche Layout oder die Struktur der exportierten CSV- oder Spreadsheet-Tabelle.
-*   **Fehleingaben-Validierung im Onboarding:** Kein Video zeigt, wie das System reagiert, wenn bei der Ersteinrichtung (Onboarding) absurde Maße eingegeben werden (z. B. ein Körpergewicht von 999 kg oder ein Geburtsjahr in der Zukunft) – sprich, ob eine serverseitige oder clientseitige Plausibilitätsprüfung integriert ist.
+1.  **Hürdenfreier und schneller Einstieg (Low Friction):** Unser Haltungscheck muss sofort nach Abschluss des Onboardings eine erste, maßgeschneiderte Analyse oder ein vorgefertigtes Haltungsprogramm bereitstellen, anstatt den Nutzer mit einer leeren Bibliothek allein zu lassen.
+2.  **Multitasking & Fortsetzungs-Garantie im Check:** Eine aktive Haltungs-Session muss jederzeit pausiert, in eine schmale Statusleiste am unteren Bildschirmrand minimiert (wie das Hevy-Workout-Collapse) und später am Tag fortgesetzt werden können. Ein versehentliches Beenden oder eine App-Unterbrechung (z. B. durch ein Telefonat) darf niemals zu Datenverlust führen.
+3.  ** previous-Wert-Vorschau & Ein-Klick-Autofill:** Beim Erfassen von Haltungsparametern (z. B. Dehnungszeit in Sekunden oder Schmerzniveaus) müssen die Werte der letzten Session direkt hellgrau im Eingabefeld eingeblendet werden. Ein einfacher Klick auf diese Werte übernimmt sie sofort per Autofill.
+4.  **Anatomische Haltungs-Heatmaps zur Fehlstellungsvisualisierung:** Wir sollten das regenerative Muskel-Heatmap-Prinzip adaptieren: Eine interaktive 3D/2D-Körpergrafik (Vorder-, Seiten- und Rückansicht) hebt verkürzte oder überdehnte Muskelpartien farbig hervor (z. B. rot für akute Nackenverspannung, gelb für leichte LWS-Fehlhaltung), um dem Nutzer sofort visuelles Feedback zu seinem Haltungsstatus zu liefern.
+5.  **Anheftbare Dashboard-Widgets für Haltungsfortschritte:** Das Dashboard auf der Profil-Startseite muss frei konfigurierbare Widgets erlauben. Nutzer können so für sie wichtige Graphen (z.B. den Verlauf des Nacken-Kopfwinkels, schmerzfreie Tage oder wöchentliche Haltungs-Übungsminuten) direkt anpinnen.
+6.  **Audiovisuelles Coaching für Haltungs- und Dehnübungen:** Da stumme Demovideos (wie bei Fitbod kritisiert) kein echtes Training ersetzen, müssen unsere Übungsanleitungen zwingend mit präzisen, abschaltbaren Audio-Coaching-Hinweisen versehen werden (z. B. akustisches Signal bei Erreichen der Dehnungsdauer, Live-Sprachkorrekturen wie „Schultern aktiv nach hinten-unten ziehen“).
+7.  **Farbliche Kopplung von Haltungs-Kombinationen:** Wenn Übungen zwingend nacheinander ausgeführt werden müssen (z. B. erst Brustmuskel dehnen, dann oberen Rücken kräftigen), sollten diese im Log über das Supersatz-Muster mit klaren, farbigen vertikalen Verbindungslinien optisch als zusammenhängende Blöcke geklammert werden.
+8.  **Detaillierte Haltungs- und Belastungsklassifizierung:** Integrieren einer schnellen Einstufung der Übungsausführung direkt am Zeilenrand (analog zur Satz-Klassifizierung): Der Nutzer markiert die Dehnung/Übung als „Schmerzfrei“, „Leichtes Ziehen“ oder „Fehlhaltung/Abbruch“, um die spätere Analyse der Haltungsqualität zu schärfen.
+9.  **Vollwertiger Web-Editor zur Plan-Konfiguration:** Da komplexe Planungen und das Anlegen eigener Übungen mit Texteingaben und Bild-Uploads am Desktop-PC nachweislich als wesentlich komfortabler empfunden werden, sollte eine Web-Oberfläche zur reinen Trainingsplanung mit fehlerfreier Echtzeit-Synchronisation zur mobilen App bereitgestellt werden. Administrative Daten-Aktionen (Erstellen, Bearbeiten, Löschen) müssen dabei auf allen Plattformen gleichwertig ausführbar sein.
+10. **Faires, transparentes Freemium-Modell mit Lifetime-Option:** Wir sollten auf nervige Werbebanner und künstliche Daten-Sperren (wie das Sperren des Verlaufs nach 3 Monaten) verzichten, um maximales Nutzervertrauen aufzubauen. Die Monetarisierung erfolgt stattdessen über Komfortfunktionen (z. B. unbegrenzte Pläne, tiefe statistische Analysen, Therapeuten-Export). Neben den Abo-Modellen ist zwingend eine einmalige Lifetime-Kaufoption anzubieten.
+
+---
+
+## Lücken (was kein Video zeigt)
+
+*   **Der eigentliche visuelle Haltungscheck:** Keines der 31 ausgewerteten Videos zeigt die tatsächliche technische Umsetzung oder den Interface-Ablauf einer sensorgestützten oder videobasierten Symmetrie- und Haltungsanalyse (z. B. über die Smartphone-Kamera), obwohl dies die namensgebende Kernfunktion einer „Haltungscheck-App“ ist.
+*   **Reaktion auf akute körperliche Beschwerden:** Kein Video demonstriert ein Interface-Muster, wie die App reagiert, wenn der Nutzer vor oder während einer Einheit akute Schmerzen angibt (z. B. ein Sofort-Abbruch-Sicherheitsventil mit direktem Vorschlag für regenerative Entlastungsübungen, die den regulären Plan dynamisch überschreiben).
+*   **Offline-Verhalten auf der Bezahlseite:** Es wird an keiner Stelle gezeigt oder erklärt, wie sich die Paywall oder der Kaufprozess verhält, wenn sich der Nutzer im Offline-Modus (z. B. in einem Empfangsloch im Keller-Fitnessstudio) befindet.
+*   **Zusammenführung hybrider Datenquellen:** Kein Video zeigt die detaillierte Benutzeroberfläche zur simultanen Zusammenführung und Bereinigung von Konflikten, wenn Daten sowohl aus Apple Health (iOS) als auch Android Health Connect (Android) parallel in dasselbe Benutzerkonto einfließen (z. B. bei der Nutzung von Geräten beider Ökosysteme).
+*   **Web-Interface zur Übungs-Bearbeitung:** Obwohl Video 28 [04:10] explizit erwähnt, dass das Löschen und Editieren eigener Übungen in der Web-App gesperrt ist und nur mobil funktioniert, zeigt kein Video die tatsächliche administrative Fehlermeldung oder den genauen UI-Zustand dieser Web-Einschränkung.

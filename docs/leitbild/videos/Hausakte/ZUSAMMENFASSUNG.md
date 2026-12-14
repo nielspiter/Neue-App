@@ -1,194 +1,185 @@
 # Leitbild aus Videos: Hausakte
 
-Grundlage: 33 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 19:15 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
+Grundlage: 47 Video-Auswertungen in diesem Ordner (video-NN-*.md). Zusammengefasst 2026-12-14 19:30 UTC mit gemini-3.5-flash. Maschinell; vor Übernahme ins Soll gegen die Einzel-Auswertungen prüfen.
 
-# Leitbild-Beschreibung: Scanner & PDF
+# Leitbild-Beschreibung: Scanner & PDF-App
 
-**Ablagepfad:** `docs/leitbild/videos/Hausakte/`  
-**Analysierte Quellmedien:** Videos 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 37.
+**Ablage-Pfad:** `docs/leitbild/videos/Hausakte/`
 
 ---
 
 ## Kurzurteil
-Die detaillierten Video-Analysen von CamScanner und vergleichbaren Scan-Anwendungen zeigen technisch ausgereifte Lösungen für mobiles Scannen, die vor allem durch automatisierte Kantenerkennung, Kontrastoptimierung und vielseitige Exportoptionen überzeugen. Gleichzeitig verdeutlichen die Berichte erhebliche Defizite bei der Benutzerführung, wie etwa aggressive Paywalls direkt nach dem App-Start, restriktive Einschränkungen im Funktionsumfang und drohende Datenverluste bei instabilen Internetverbindungen. Für die Entwicklung unserer eigenen Anwendung liefert dieses konsolidierte Leitbild wesentliche Erkenntnisse, um einen schnellen, offline-sicheren und nutzerfreundlichen Workflow ohne Registrierungszwang zu gestalten.
+
+Die Auswertung der Videos zeigt, dass eine moderne Scan- und PDF-App durch eine hürdenfreie Erfassung mittels Auto-Capture, eine präzise Kantenjustierung mit Lupenunterstützung und eine effektive Schwarz-Weiß-Filterung ("Magic Color") definiert wird. Etablierte Marktführer neigen jedoch dazu, Anwender durch aggressive Paywalls direkt nach dem ersten Start zu blockieren, versteckte wöchentliche Kosten im Kleingedruckten zu platzieren und kostenlose PDF-Exporte durch entwertende Wasserzeichen einzuschränken. Für das eigene Projekt bietet sich hier die Chance, eine lokal fokussierte, asynchron arbeitende und datenschutzkonforme Scan-Anwendung ohne künstliche Funktionsblockaden zu etablieren.
 
 ---
 
 ## Menüleiste
 
-Die Menüführung der App wurde über die Jahre hinweg stark verändert. Für unser Leitbild gilt die modernere Fassung (ab 2024/2025) als Referenz.
+Die Navigationskonzepte unterscheiden sich stark nach Betriebssystem, Geräteklasse und dem Alter der App-Version. Neuere App-Fassungen haben sich von unübersichtlichen Seitenmenüs hin zu standardisierten, daumenfreundlichen unteren Tab-Bars entwickelt.
 
-### Widersprüche und Evolution der Menüleiste
-*   **Seitenmenü vs. Tab-Bar:** In älteren Android-Versionen (z. B. Video 9 [00:33], Video 18 [00:24] aus dem Jahr 2020) gibt es keine untere Menüleiste. Die Steuerung erfolgt dort ausschließlich über ein seitliches Hamburger-Ausklappmenü (9 bis 10 Punkte). Neuere Versionen (ab 2024, z. B. Videos 1, 8, 10, 17, 19, 27, 36) nutzen standardmäßig eine feste untere Menüleiste mit 4 bis 5 Elementen und einem zentralen, schwebenden Auslöser-Button. Die neuere Fassung gilt.
-*   **Reiter-Anzahl:** Video 8 (2024), Video 10 (2025), Video 17 (2025) und Video 36 (2022) zeigen eine Struktur mit 4 Reitern und einem zentralen, schwebenden Kamera-Button. Video 1 (2025) weist dem zentralen Kamera-Button eine feste Position als dritter von 5 Reitern zu. Da in der Praxis die visuelle Trennung des Auslösers dominiert, wird dieser folgend separat aufgeführt.
-*   **Abweichende Tablet-Schnittstelle:** Auf Tablets im Querformat (Video 12 [00:05], Video 30 [00:56]) weicht das Design zu einer vertikalen, dunkelblauen Menüleiste am linken Bildschirmrand mit 8 Icons ab.
-
-| Position (Modernes Layout) | Name original | Name deutsch (Funktion) | Inhalt / Beschreibung | Quelle |
+| Position / Typ | Name original | Name deutsch (sinngemäß) | Inhalt / Funktion | Quelle (Video-Nr. & Zeitmarke) |
 | :--- | :--- | :--- | :--- | :--- |
-| Reiter 1 (ganz links) | `Home` | Startseite | Standard-Einstiegspunkt; enthält Dokumenten-Verlauf, Suche und Schnellzugriff-Werkzeuge. | Videos 1, 8, 10, 17, 19, 27, 36 |
-| Reiter 2 (links-mittig) | `Files` / `Docs` | Dateien / Dokumente | Übersicht der lokal und in der Cloud gespeicherten Verzeichnisse und Dateien. | Videos 1, 8, 10, 17, 19, 27, 36 |
-| Center-Button (schwebend) | Kamera-Symbol | Scan-Auslöser | Auffälliger, meist grüner runder Button (Floating Action Button) zum direkten Starten des Kamerasuchers. | Videos 1, 8, 10, 17, 19, 27, 36 |
-| Reiter 3 (rechts-mittig) | `Tools` | Werkzeuge | Zugriff auf alle Zusatzfunktionen (Konverter, PDF-Werkzeuge, OCR-Optionen). | Videos 1, 8, 10, 17, 19, 27, 36 |
-| Reiter 4 (ganz rechts) | `Me` | Ich / Profil | Benutzerprofil, Synchronisationseinstellungen, Kundenservice und Kontoverwaltung. | Videos 1, 8, 10, 17, 19, 27, 36 |
+| **Untere Menüleiste**<br>(Standard neu, 2024–2026) | 1. „Home“<br>2. „Files“ (oder „Docs“)<br>3. [Kamera-FAB]<br>4. „Tools“<br>5. „Me“ | 1. Startseite<br>2. Dateien / Dokumente<br>3. Schnellstart Kamera<br>4. Werkzeuge<br>5. Ich / Profil | **Hauptnavigation von CamScanner:**<br>- „Home“ führt zur Übersicht und Schnellzugriffen.<br>- „Files“ öffnet die lokale Dateiverwaltung.<br>- Der grüne, schwebende Kamera-Button in der Mitte startet sofort den Scan-Workflow.<br>- „Tools“ bietet Spezialwerkzeuge (OCR, Konverter).<br>- „Me“ verwaltet das Konto. | Video 1 (00:17)<br>Video 8 (00:11)<br>Video 10 (00:42)<br>Video 17 (00:17)<br>Video 27 (00:00) |
+| **Hamburger-Menü**<br>(Seitenleiste alt / Desktop) | 1. „All docs“<br>2. „Cloud Files“<br>3. „Tags“<br>4. „Premium Free Trial“<br>5. „Refer to Earn“<br>6. „Notifications“<br>7. „Business version“<br>8. „Settings“<br>9. „Help“ | 1. Alle Dokumente<br>2. Cloud-Dateien<br>3. Schlagwörter<br>4. Premium Testversion<br>5. Empfehlen & Verdienen<br>6. Benachrichtigungen<br>7. Business-Version<br>8. Einstellungen<br>9. Hilfe | **Seiten-Drawer bei CamScanner (Android 2020):**<br>Navigation wird komplett aus dem Hauptbildschirm verbannt und in ein ausklappbares Menü links oben verlagert. Die Startseite bleibt dadurch eine flache Dokumentenliste ohne untere Reiter. | Video 9 (00:33)<br>Video 18 (00:24) |
+| **Obere Menüleiste**<br>(Adobe Scan Standard) | 1. Hamburger-Symbol<br>2. „Adobe Scan“<br>3. Lupe-Symbol<br>4. Drei-Punkte-Menü | 1. Seitenmenü<br>2. App-Name<br>3. Suche<br>4. Optionen / Profil | **Standard-Header von Adobe Scan:**<br>Adobe Scan verzichtet auf der Startseite vollständig auf eine untere Tab-Bar. Die Verwaltung erfolgt über zwei obere Reiter („RECENT“ / „FILE LIST“) und die Kopfzeile. | Video 39 (00:55)<br>Video 43 (00:30)<br>Video 46 (00:45) |
+| **Vertikale Seitenleiste**<br>(Tablet-Optimierung) | 8 Symbole (u. a. Profil, Ordner, Krone, Briefumschlag, Cloud, Zahnrad, Sync, Info) | Profil, Meine Dateien, VIP/Premium, Feedback, Cloud, Einstellungen, Sync, Hilfe | **Tablet-Ansicht (iPad iOS 2026):**<br>Nutzt den breiten Bildschirm im Querformat für ein schmales, dunkelblaues Seitenmenü am linken Rand. Die Startseite bleibt dadurch frei für die Dokumentenliste. | Video 12 (00:05) |
+| **Untere Menüleiste**<br>(Nachmacher-App) | 1. „Docs“<br>2. [Kamera-Symbol]<br>3. „Tools“ | 1. Dokumente<br>2. Scan-Auslöser<br>3. Werkzeuge | **Abweichendes Menü-Layout:**<br>Nur 3 zentrale Steuerungselemente am unteren Rand. Keine Profil- oder separaten Einstellungsreiter. | Video 2 (00:41) |
+
+### Versions-Abwägung & Widersprüche zur Menüleiste:
+*   **Widerspruch CamScanner (Neu vs. Alt):** In älteren Versionen (2019/2020) nutzte CamScanner ausschließlich ein Hamburger-Seitenmenü (Video 9 @ 00:33, Video 18 @ 00:24) oder kam komplett ohne untere Reiter aus (Video 21 @ 00:00). In den neueren Fassungen (2024–2026, Video 8, 10, 17, 19, 27) gilt die standardisierte untere Leiste mit 4 bis 5 Elementen und dem zentralen Kamera-FAB als gesetzt.
+*   **Widerspruch Nachmacher-App (Video 2):** Die App „Cam Scan“ von Liger Infotech (Video 2 @ 00:41) weicht mit nur 3 Elementen („Docs“, Kamera, „Tools“) vollständig von der originalen CamScanner-Struktur (INTSIG) ab. Da es sich um ein Plagiat handelt, gilt das originale Layout der 2025/2026-Fassungen.
 
 ---
 
-## Startseite
+## Startseite (von oben nach unten)
 
-Die Startseite (Reiter `Home`) modernerer Produktversionen ist vertikal wie folgt strukturiert:
+Die Startseiten-Layouts der führenden Apps folgen einer klaren hierarchischen Strukturierung:
 
-1.  **Kopfzeile:**
-    *   **Links:** Profil-/Synchronisations-Symbol (oder Hamburger-Menü-Icon bei älteren Versionen).
-    *   **Mitte:** Breite Suchleiste mit Lupe und Platzhaltertext `Search` (Videos 1, 8, 10, 17, 19, 27, 33, 36).
-    *   **Rechts:** Goldenes Kronen-Symbol (Premium-Bereich), Cloud-Upload-Symbol (Synchronisationsstatus) und ein Drei-Punkte-Menü für erweiterte Startseiten-Aktionen.
-2.  **Werkzeug-Grid / Schnellzugriff-Icons:**
-    *   Direkt unter der Suche befindet sich ein zweizeiliges Raster mit meist 8 quadratischen Schnellzugriff-Schaltflächen (Videos 1, 8, 10, 17, 19, 27, 33, 36).
-    *   *Obere Reihe:* `Smart Scan` (Intelligenter Scan), `PDF Tools` (PDF-Werkzeuge), `Import Images` / `Gallery Import` (Bilder importieren), `Import Files` (Dateien importieren).
-    *   *Untere Reihe:* `ID Cards` (Ausweise), `Extract Text` / `Excel (OCR)` (Text extrahieren), `Solver AI` / `Solver` (KI-Löser für Rechenaufgaben), `All` / `See All` (Alle Werkzeuge).
-3.  **Inhaltsbereich / Dokumentenliste (Verlauf):**
-    *   Überschrieben mit `Recents` oder `Recent Docs` (Zuletzt verwendet) inklusive einer Schaltfläche `View All >` auf der rechten Seite (Videos 1, 8, 10, 17, 19, 23, 27, 33, 36).
-    *   *Empty State (Leere Liste):* Ist noch kein Dokument vorhanden, zeigt die App ein graues Hintergrundbild mit fliegenden Dokumenten-Symbolen und der Handlungsaufforderung „Tippen Sie auf [Kamera-Button], um das Scannen zu starten“ (Videos 12, 14, 22, 28, 32, 35).
-    *   *Gefüllter Zustand:* Eine chronologische, vertikal scrollbare Liste der gescannten Dokumente. Jeder Eintrag enthält ein quadratisches Thumbnail (Vorschaubild), den Dateinamen (z. B. automatisch generiert als `CamScanner_06-28-2025 10:10`), das Erstellungsdatum, die Uhrzeit, die Dateigröße, die Seitenanzahl und Schnellzugriff-Knöpfe (`Share`, `To Word`, `View`/`More`).
-    *   *Banner-Einblendungen:* Temporäre Banner wie „Import documents from other apps“ mit Dropbox-Logo (Video 1, 27) oder Werbebanner in Gratis-Versionen (Video 21, 29).
-4.  **Fußbereich:**
-    *   Ein schmaler Sicherheitshinweis: „CamScanner keeps your files secured“ mit grünem Vorhängeschloss-Symbol (Video 27).
-    *   Die oben beschriebene Menüleiste mit dem zentral platzierten, schwebenden Kamera-Auslöser-Button.
+### 1. CamScanner (Modernes Layout, 2024–2026)
+*   **Kopfzeile (Top):** Profil-/Sync-Symbol links, zentrale, breite Suchleiste („Search“ / „Suchen“) mit Lupensymbol, rechts daneben das Cloud-Status-Symbol sowie das goldene Kronen-Symbol (Premium-Bereich).
+*   **Werkzeugreihe (Grid-Layout, zweizeilig):** Direkt unter der Suche liegt eine Kachelreihe für Schnellzugriffe mit meist 8 Funktionen: *„Smart Scan“* (Intelligenter Scan), *„PDF Tools“* (PDF-Werkzeuge), *„Import Images“* (Galerie-Import), *„Import Files“* (Dateien importieren), *„ID Cards“* (Ausweise), *„Extract Text“* (OCR), *„Solver AI“* (KI-Löser) und *„See All“* / *„All“*.
+*   **Verlauf / Hauptbereich („Recents“):** Eine chronologische Liste der zuletzt bearbeiteten Dokumente. Auf der rechten Seite befindet sich der Link *„View All >“*. Jedes Dokumentenelement zeigt links ein quadratisches Vorschautheater (Thumbnail), daneben den Dateinamen, das Erstellungsdatum, die Dateigröße, die Seitenanzahl und Schnellzugriff-Schaltflächen (*„Share“*, *„To Word“*, *„View“*).
+*   **Unterer Bereich:** Ein großer, grüner, schwebender Kamera-Knopf (Floating Action Button), der leicht über die untere Menüleiste hinausragt.
+
+### 2. Adobe Scan (Standard-Layout, 2020–2025)
+*   **Kopfzeile:** Profil-Konto-Symbol oben links, App-Name „Adobe Scan“ mittig, Such-Lupe und Drei-Punkte-Optionen-Menü oben rechts.
+*   **Werbe-/Info-Banner:** Ein lila/violettes Banner mit Hinweisen auf Premium-Features (z. B. *„Unlock premium features“* oder *„Export to Word, combine files...“*) inklusive eines Schließen-Kreuzes.
+*   **Dokumentenliste:** Vertikal scrollbare Liste der Scans mit Miniaturansicht, Dateiname, Erstellungsdatum („Today“ / Datum) und Dateigröße. Direkt unter der Dateikarte liegen Schnellzugriffe: *„Share“* (Teilen), *„Edit text“* (Text bearbeiten), *„Fill & Sign“* (Ausfüllen und unterschreiben) und *„More“* (Drei Punkte).
+*   **Unten rechts:** Zwei runde, schwebende blaue Knöpfe: Ein kleineres Galerie-Icon oben (Bilder importieren) und ein größeres Kamera-Icon unten (Scan starten).
 
 ---
 
 ## Kernabläufe
 
-### 1. Standard-Scan & PDF-Erstellung (Einzel-Scan)
-Dieser Ablauf beschreibt den direkten Weg von der Startseite bis zur geteilten PDF-Datei in einer modernen Android-Umgebung.
-*   **Schritt 1 (Tipp 1):** Tippen auf das grüne Kamera-Icon auf der Startseite (Kamerasucher öffnet sich; Modus `Scan`/`Single` ist standardmäßig aktiv). *Quellen: Video 10 [00:42], Video 17 [00:20], Video 19 [00:19].*
-*   **Schritt 2 (Tipp 2):** Dokument im Sucher ausrichten und den runden Auslöser-Knopf (`Snap`) antippen. *Quellen: Video 17 [00:29], Video 19 [00:28].*
-*   **Schritt 3 (Tipp 3):** Automatisch erzeugten Kantenrahmen prüfen (die App legt ein blau-grünes Rahmengitter mit 8 runden Greifpunkten an) und zur Bestätigung auf den grünen Pfeil-Button `Next` (Weiter) unten rechts tippen. *Quellen: Video 10 [01:12], Video 19 [00:30], Video 22 [02:17].*
-*   **Schritt 4 (Tipp 4):** Filter aus der unteren Leiste auswählen ( standardmäßig wird der optimierende Filter `Magic Color` angewendet) und auf das grüne Häkchen-Symbol (Speichern) unten rechts tippen. *Quellen: Video 17 [00:39 / 00:54], Video 19 [00:38 / 00:54].*
-*   **Schritt 5 (Tipp 5):** In der Dokumentansicht oben auf den automatisch generierten Namen tippen, im Pop-up-Dialog `Title` einen Wunschnamen eingeben und mit `OK` bestätigen. *Quellen: Video 17 [00:42], Video 19 [00:42].*
-*   **Schritt 6 (Tipp 6):** In der Dokumentenansicht unten auf `Share` (Teilen) tippen. *Quellen: Video 10 [01:37], Video 17 [01:05].*
-*   **Schritt 7 (Tipp 7):** Im Freigabemenü die Option `Share as PDF` wählen. *Quellen: Video 10 [01:38], Video 32 [05:43].*
-*   **Schritt 8 (Tipp 8):** In der PDF-Vorschau oben rechts auf den grünen Button `Share` klicken und die Ziel-App des Betriebssystems (z. B. WhatsApp oder Gmail) wählen. *Quellen: Video 5 [04:01], Video 10 [01:42], Video 27 [08:04].*
-*   **Gesamtzahl der Tipps:** ca. 8 Tipps (ohne Tastatureingabe).
+### Ablauf 1: Standard-Einzelscan bis zum PDF-Export (CamScanner-Standard)
+*Dieser Ablauf benötigt ca. 4–5 Tipps von der Startseite bis zum fertigen Speichern.*
+1.  **Scanner starten:** Auf das grüne Kamera-Symbol (FAB) oder die Kachel „Smart Scan“ auf der Startseite tippen. *(Tipp 1 – Video 8 @ 00:13, Video 17 @ 00:20)*
+2.  **Foto aufnehmen:** Das Dokument im Kamerasucher ausrichten und den runden Auslöser-Knopf („Capture/Snap button“, weißer/grüner Kreis) drücken. *(Tipp 2 – Video 8 @ 00:27, Video 17 @ 00:29)*
+3.  **Kanten zuschneiden:** Die App erkennt Dokumentengrenzen automatisch und legt ein Raster mit 8 Eckpunkten an. Nach manueller Justierung unten rechts auf den grünen Pfeil-Button „Next“ (Weiter) tippen. *(Tipp 3 – Video 8 @ 00:35, Video 17 @ 00:39)*
+4.  **Filter anwenden:** Den gewünschten Bildoptimierungsfilter (Standard: „Magic Color“ / Zauberfarbe) in der unteren Leiste auswählen und mit dem grünen Häkchen-Symbol „Save“ (Speichern) unten rechts bestätigen. *(Tipp 4 – Video 8 @ 00:48, Video 17 @ 00:54)*
+5.  **Teilen/Exportieren:** In der geöffneten Dokumentenansicht unten auf das „Share“-Symbol tippen, das Format „Share PDF“ wählen und die Datei an das System-Share-Sheet übergeben. *(Tipp 5 – Video 8 @ 02:30, Video 17 @ 01:05)*
 
-### 2. Mehrseiten-Scan (Stapel-Scan / Batch-Scan)
-Dieser Ablauf beschreibt das systematische Erfassen eines mehrseitigen Dokuments.
-*   **Schritt 1 (Tipp 1):** Tippen auf den schwebenden grünen Kamera-Knopf auf der Startseite. *Quelle: Video 27 [05:18].*
-*   **Schritt 2 (Tipp 2):** In der Leiste über dem Auslöser vom Modus `Single` auf den Modus `Batch` wechseln. *Quelle: Video 27 [05:21].*
-*   **Schritt 3 (Tipp 3 bis 12):** Jede einzelne Seite nacheinander ausrichten und den Auslöser betätigen (die Vorschau-Zahl unten rechts erhöht sich kontinuierlich, z. B. bis „10“). *Quelle: Video 27 [05:24–07:16].*
-*   **Schritt 4 (Tipp 13):** Auf das Vorschaubild/Zähler-Symbol unten rechts (`Complete`/Fertigstellen) tippen, um den Batch-Erfassungsprozess zu beenden. *Quelle: Video 27 [07:21].*
-*   **Schritt 5 (Tipp 14):** In der Grid-Vorschau aller erfassten Seiten oben auf den automatisch generierten Titel tippen, neuen Namen eingeben und mit `OK` bestätigen (Tipp 15). *Quelle: Video 27 [07:41–07:48].*
-*   **Schritt 6 (Tipp 16):** In der Fußzeile auf `Share` tippen, im Pop-up `Share as PDF` wählen (Tipp 17) und in der PDF-Vorschau mit `Share` (Tipp 18) an das System übergeben. *Quelle: Video 27 [07:54–08:04].*
-*   **Gesamtzahl der Tipps:** ca. 18 Tipps bei einem 10-seitigen Dokument.
+### Ablauf 2: Mehrseiten-Stapelscan mit Auto-Capture (Adobe Scan / Genius Scan)
+*Durch das berührungslose Auto-Capture sinkt die Tipp-Anzahl bei mehrseitigen Dokumenten drastisch auf ca. 4–5 Tipps für das Gesamtdokument.*
+1.  **Scanner öffnen:** Auf das blaue Kamera-Symbol unten rechts tippen. Die Kamera startet direkt im Dokumentenmodus. *(Tipp 1 – Video 40 @ 00:38, Video 49 @ 02:58)*
+2.  **Seite 1 erfassen (automatisch):** Kamera ruhig über das erste Blatt halten. Die App erfasst die Ränder selbstständig und löst automatisch aus („Capturing... hold steady“). *(0 Tipps – Video 40 @ 00:47, Video 49 @ 04:02)*
+3.  **Zuschneiden bestätigen:** Den automatisch generierten Kantenrahmen prüfen und unten links/rechts auf „Keep scanning“ (Weiter scannen) oder „Continue“ tippen. *(Tipp 2 – Video 40 @ 00:58, Video 49 @ 04:28)*
+4.  **Seite 2 erfassen (automatisch):** Das nächste Blatt unterlegen. Die App erfasst und löst wieder automatisch aus. *(0 Tipps – Video 40 @ 01:09, Video 49 @ 05:18)*
+5.  **Vorschau & Finalisierung:** Auf das Dokumenten-Vorschau-Symbol (zeigt die Seitenanzahl „2“ an) unten rechts tippen, um den Erfassungsprozess zu beenden. *(Tipp 3 – Video 40 @ 01:17, Video 49 @ 11:39)*
+6.  **PDF speichern:** Im Editor den Dateinamen anpassen und oben rechts auf den blauen Button „Save PDF“ tippen. *(Tipp 4 – Video 40 @ 02:08, Video 49 @ 12:39)*
 
-### 3. Alternative Abläufe (Genius Scan & Apple Notes)
-*   **Genius Scan (Video 14):** Extrem schlanker Prozess mit **nur 2 manuellen Tipps** bis zur fertigen PDF-Ansicht. 1. Tipp auf den orangefarbenen Plus-Button auf der Startseite [00:10]. Die Kanten werden vollautomatisch erkannt, und die App löst selbsttätig aus [00:29]. 2. Tipp auf den Haken-Button `Done` unten rechts [00:54].
-*   **Apple Notizen (Video 32):** Systemintegrierter Ablauf mit **4 Tipps**. 1. Langen Druck auf das Notizen-Icon ausführen [05:46]. 2. Im Kontextmenü `Dokument scannen` wählen [05:49]. Die Kamera löst bei korrekter Ausrichtung automatisch aus. 3. Unten rechts auf `Speichern` tippen [06:04].
+### Ablauf 3: Galerie-Bildimport und Texterkennung (OCR)
+*Dieser Ablauf benötigt ca. 9 Tipps vom Startbildschirm bis zum Speichern des Texts.*
+1.  **OCR-Werkzeug starten:** Auf der Startseite auf das Icon „Extract Text“ (oder „Image to Text“) tippen. *(Tipp 1 – Video 33 @ 00:21, Video 36 @ 00:18)*
+2.  **Galerie öffnen:** In der Kamera-Schnittstelle unten rechts auf „Import Images“ (oder „Album“) tippen. *(Tipp 2 – Video 33 @ 00:45, Video 36 @ 00:32)*
+3.  **Bild auswählen:** Das gewünschte Bild in der Rasteransicht der Galerie antippen. *(Tipp 3 – Video 33 @ 00:54, Video 36 @ 00:43)*
+4.  **Import bestätigen:** Oben rechts auf die Schaltfläche „Start (1/30)“ tippen. *(Tipp 4 – Video 33 @ 00:56, Video 36 @ 00:49)*
+5.  **Bereich zuschneiden:** Den Schnittrahmen über das 8-Punkt-Gitter anpassen und unten rechts auf „Next“ (Weiter) tippen. *(Tipp 5 – Video 33 @ 01:00, Video 36 @ 01:14)*
+6.  **Sprachauswahl (optional):** Oben auf „Languages“ tippen, Erkennungssprache (z. B. Deutsch/Englisch) wählen und bestätigen. *(Tipp 6 & 7 – Video 36 @ 00:53)*
+7.  **Text kopieren:** Im Ergebnis-Editor auf die untere Option „Copy“ tippen, um den extrahierten Text direkt in die Zwischenablage zu kopieren. *(Tipp 8 – Video 33 @ 01:40)*
+8.  **Vorgang abschließen:** Auf das grüne Haken-Symbol unten rechts tippen, um das OCR-Dokument abzuspeichern. *(Tipp 9 – Video 33 @ 02:04)*
 
 ---
 
 ## Weitere Bildschirme
 
-### Ausweis-Scan (ID Cards)
-Der Modus ist speziell auf die Erfassung von Personalausweisen, Führerscheinen und Reisepässen ausgelegt (Videos 1, 9, 21, 22, 27).
-*   **Benutzerführung:** Nach Auswahl von `ID Cards` öffnet sich ein Kamera-Layout mit einer schematischen Hilfslinie (`A4 paper example`) und einem Beispielbild eines Ausweises (Video 27 [03:04]).
-*   **Funktion:** Die Vorder- und Rückseite des Ausweises werden nacheinander abfotografiert. Die App fügt beide Aufnahmen automatisch auf einer einzigen DIN-A4-Seite im Maßstab 1:1 druckfertig zusammen (Video 9 [01:14], Video 27 [03:10]).
-*   **Spezial-Modi:** `ID Photo Maker` zum Erstellen standardisierter Passfotos (z. B. U.S. Passport) (Video 9 [01:00]).
+### Kamera-Schnittstelle & Scan-Modi
+*   **Modus-Karussell:** Direkt über dem Auslöser befindet sich ein horizontal scrollbares Menü. Wichtigste Modi: *„Document/Docs“* (Standard), *„ID Card“* (Ausweisscan), *„Book“* (Buchseiten-Entzerrung), *„Form“* (Formulare), *„Whiteboard“* (Tafeln), *„Extract Text/OCR“* (direkte Texterkennung) und *„CS Sign/Sign“* (direktes Unterschreiben).
+*   **Kamerasystem-Leiste (Kopfzeile):** Bietet Direktzugriffe für Blitzsteuerung (Auto, On, Off, Taschenlampe), HD-Auflösungsauswahl, automatische Auslösung (Auto-Capture vs. Manuell), Gitterlinien („Grid“), Ton („Sound“) und eine digitale Wasserwaage („Spirit Level“).
+*   **Kanten- und Randerkennung:** Die App legt unmittelbar nach dem Auslösen ein farbiges (blau-grünes oder orangefarbenes) Rahmengitter über das Dokument. Dieses verfügt über **8 kreisförmige Ankerpunkte** (4 Ecken, 4 Seitenmitten). Beim Verschieben eines Eckpunktes mit dem Finger blendet das System am oberen Bildschirmrand eine **Lupen-Vergrößerung** („Magnified View“) ein, damit der eigene Finger das Ziel nicht verdeckt.
+*   **Bildfilter-Leiste:** Liegt am unteren Rand des Zuschnitt-Bildschirms. Verfügbare Presets: *„Magic Color“* (optimiert Kontraste, entfernt Schatten, färbt Hintergrund reinweiß), *„B&W“* (harter Schwarz-Weiß-Filter), *„Original“* (unbearbeitet), *„Lighten“* (aufhellen) und *„Grayscale“* (Graustufen). Zwei Schieberegler erlauben zudem die manuelle Justierung von Helligkeit und Kontrast.
 
-### Dokument-Ansicht & Bearbeitungs-Editor
-*   **Layout:** Das geöffnete Dokument wird als Seite oder in einer Kachelübersicht dargestellt. Am oberen Rand lässt sich komfortabel per Reiter zwischen der Bildansicht (`Image`) und der erkannten Textansicht (`Word`/`Text`) umschalten (Videos 8 [01:30], 9 [02:47], 32 [04:19]).
-*   **Untere Werkzeugleiste:** Enthält Aktionen wie `Add` (Seite hinzufügen), `Edit`/`Re-crop` (Zuschneiden), `Share` (Teilen), `To Word` (In Word umwandeln), `Sign` (Unterschreiben) und `More` (Videos 8, 10, 17, 32).
-*   **OCR-Texterkennung & Editor:** 
-    *   *Ablauf:* Nach Klick auf `Extract Text`/`Text Recognition` läuft der Erkennungsprozess. Das Ergebnis wird in einer editierbaren Texteditor-Ansicht präsentiert (Video 33 [01:09]).
-    *   *Korrekturhilfen:* Ungewöhnliche oder falsch geschriebene Wörter werden im Editor rot unterstrichen (Video 33 [01:20]). Im zweigeteilten Korrektur-Bildschirm (`Proofread`) ist oben das Originaldokument mit der markierten Zeile sichtbar, während unten im Textfeld direkt editiert werden kann (Video 15 [02:24]).
-    *   *Export:* Gefundener Text kann kopiert, übersetzt oder direkt als `.txt` oder `.docx` exportiert werden (Video 12 [03:08], Video 33 [01:40], Video 35 [03:33]).
-*   **Unterschrift (Signature):** 
-    *   Über die Funktion `CS Sign` -> `Add Signature` lässt sich eine Unterschrift per Kamera einscannen oder aus dem Fotoalbum importieren (Video 8 [01:21], Video 32 [03:56]).
-*   **Zusätzliche Bearbeitungswerkzeuge:**
-    *   *Anonymisierung (`Smudge`):* Ermöglicht das gezielte Schwärzen oder Verwischen sensibler Textbereiche mit einstellbarer Pinselgröße vor dem Export (Video 32 [03:46]).
-    *   *Radierer (`Cleanup` bei Adobe Scan):* Ermöglicht das Wegradieren von Schmutzflecken oder Knicken. Der gelöschte Bereich wird automatisch mit der Umgebungsfarbe aufgefüllt (Video 37 [00:51]).
-    *   *KI-Assistent (`Ask AI`):* Ermöglicht das Stellen freier Fragen zum Dokumenteninhalt sowie die automatische Generierung von Zusammenfassungen (Video 8 [03:35], Video 16 [01:08], Video 17 [00:58], Video 19 [00:55]).
+### Dokument-Ansicht (Editor & Steuerung)
+*   **Raster- / Kachel-Layout:** Zeigt alle gescannten Seiten als nummerierte Kacheln („01“, „02“). Direkt daneben befindet sich eine leere Kachel mit der Aufschrift *„Tap + to add new pages“* (Tippen, um neue Seiten hinzuzufügen), um mehrseitige Dokumente im gleichen Ordner zu erweitern.
+*   **Zwei-Reiter-Umschaltung:** Im geöffneten Dokument lässt sich oben direkt zwischen *„Image“* (optimiertes Bild) und *„Text“ / „Word“* (extrahierter OCR-Klartext) hin- und herwechseln.
+*   **Untere Werkzeugleiste:** Beinhaltet Aktionen wie *„Re-crop“* (erneut zuschneiden), *„Rotate“* (drehen), *„Cleanup“* (Säubern/Retuschieren), *„Markup“* (Markieren/Zeichnen), *„Signature“* (Unterschrift hinzufügen) und *„Note“* (Notizen anfügen).
+*   **Kontextmenü „Markup“:** Bietet Spezialwerkzeuge wie *„Anti-counterfeit“* (Kopierschutz-Wasserzeichen), *„Smudge“* (Verwischen/Schwärzen sensibler Daten), *„Add Annotation“* und *„Add Text“*.
+*   **Notiz-Funktion („Note“):** Öffnet ein Textfeld-Overlay, um dem Dokument strukturierte, durchsuchbare Notizen hinzuzufügen.
 
-### Ordner & Sortierung
-*   **Verzeichnisse:** Im Reiter `Files` werden alle Dokumente und Ordner verwaltet (Video 8 [02:50], Video 28 [04:21]). Über den Button `New Folder` lassen sich neue Ordner anlegen.
-*   **Seitensortierung:** Innerhalb eines geöffneten Dokuments lässt sich die Seitenreihenfolge in einer Listenansicht flexibel per Drag-and-Drop verändern, indem man ein Symbol mit drei horizontalen Linien greift und verschiebt (Video 30 [01:41]).
-*   **Stapelverarbeitung (Massen-Modus):** Auf der Startseite können über ein Stift-Symbol mehrere Dokumente markiert werden. Die untere Menüleiste wechselt dann zu Aktionen wie Löschen, Dokumente zusammenführen (`Merge`), E-Mail, Upload und Tag-Zuweisung (Video 26 [05:13–05:15]).
+### Ordner / Sortierung
+*   **Ordnerverwaltung:** Im Reiter „Files“ (Dateien) können über die Schaltfläche *„New Folder“* (Neuer Ordner) Ordnerstrukturen angelegt werden. Die Sortierung erfolgt über ein Dropdown-Menü, standardmäßig nach dem Bearbeitungsdatum (*„Sort by Date Edited“*).
+*   **Seiten-Sortierung („Reorder“):** Im Bearbeitungsmodus öffnet das Werkzeug „Reorder“ eine Kachelübersicht aller Seiten. Die Reihenfolge lässt sich intuitiv per Drag-and-Drop (Gedrückthalten und Verschieben) verändern. In älteren Listen-Versionen wird dies über einen vertikalen Schiebe-Griff gelöst.
+*   **Mehrfachauswahl (Stapelverarbeitung):** Durch langes Drücken eines Dokuments auf der Startseite wird der Auswahlmodus aktiviert. Unten erscheint eine Aktionsleiste mit Optionen zum Verschieben (*„Move“*), Löschen (*„Delete“*), E-Mail-Versand, Zuweisen von Tags oder dem Zusammenführen mehrerer Dokumente (*„Merge“*).
+
+### Ausweis-Scan (ID Card)
+*   **Vorder- und Rückseiten-Assistent:** Der Modus „ID Card“ blendet eine schematische Hilfslinie (z. B. „A4 paper example“) ein. Er führt den Anwender schrittweise durch das Abfotografieren der Vorderseite und anschließend der Rückseite.
+*   **Automatische Zusammenführung:** Die App fügt beide Aufnahmen vollautomatisch im Originalmaßstab (1:1-Verhältnis) untereinander auf einer einzigen DIN-A4-Seite zusammen, sodass das Dokument sofort druckfertig vorliegt.
+*   **Spezialmodi:** Es gibt vordefinierte Reiter für *„Driver License“* (Führerschein), *„Passport“* (Reisepass) und *„ID Card“* (Personalausweis).
+
+### Unterschrift (CS Sign / Fill & Sign)
+*   **Unterschriften-Erfassung:** Das Werkzeug bietet zwei Erfassungspfade: *„Scan your signature“* (eine handschriftliche Unterschrift auf weißem Papier abfotografieren und freistellen) oder *„Import from Album“* (eine vorhandene Bilddatei importieren).
+*   **Platzierung:** Die freigestellte Unterschrift kann als skalierbares Element frei auf dem Dokument verschoben, in der Größe angepasst und dauerhaft in den PDF-Layer eingebrannt werden.
 
 ---
 
 ## Einstieg und Bezahlseite
 
-### Onboarding-Einstieg
-Beim ersten Start der Anwendung werden 4 Informationsseiten durchlaufen, die Kernfunktionen wie bequemes Scannen, PDF-Tools, Ausweisscans und Bildqualität anpreisen (Videos 2 [00:28], 5 [00:44], 9 [00:02], 22 [00:44], 32 [02:49]).
-*   **Überspringen-Option:** Die Registrierungs- und Loginaufforderung kann über einen unscheinbaren Textlink `Use Now` (Jetzt nutzen) komplett übersprungen werden, um direkt auf die werbefinanzierte Startseite zu gelangen (Videos 5 [01:17], 9 [00:22], 22 [01:07], 32 [02:56]).
+Die Integration von Bezahlschranken und Registrierungen ist bei den analysierten Apps stark auf eine frühe Monetarisierung ausgerichtet.
 
-### Zeitpunkt der Paywall-Einblendung
-Die Bezahlseite wird extrem früh und wiederholt eingeblendet:
-1.  Direkt im Onboarding nach der vierten Informationsseite (Videos 2 [00:38], 5 [00:50], 9 [00:18], 22 [00:51]).
-2.  Als Pop-up auf der Startseite unmittelbar nach dem Erteilen der Systemberechtigungen (Video 22 [01:14]).
-3.  Kontextsensitiv beim Aufruf geschützter Premium-Funktionen wie OCR-Export, PDF-Signatur, unbegrenzter Ordnererstellung oder beim Versuch, das Wasserzeichen beim Exportieren zu entfernen (Videos 8 [01:09], 18 [03:10], 22 [03:25], 27 [03:42 / 07:55]).
+### 1. Wann erscheint die Bezahlseite?
+*   **Direkt beim Erststart (Onboarding):** Nach dem Durchblättern der ersten Tutorial-Folgen wird der Nutzer unvermittelt mit einer ganzseitigen Paywall blockiert, noch bevor die Startseite geladen oder ein Dokument gescannt wurde (Video 5 @ 00:50, Video 8 @ 00:00, Video 18 @ 00:16, Video 22 @ 00:51).
+*   **Beim Nutzen von Kernfunktionen:** Sobald Premium-Features wie die Volltext-Texterkennung (OCR), der Excel-Export oder das Speichern von Ausweis-Scans ausgewählt werden (Video 9 @ 03:36, Video 27 @ 03:42).
+*   **Beim Export-Versuch:** Beim Teilen eines PDFs erscheint ein prominenter Hinweis-Banner mit der Aufforderung, das Wasserzeichen kostenpflichtig zu entfernen (Video 9 @ 02:45, Video 27 @ 07:55, Video 28 @ 03:50).
 
-### Stufen, Preise und Währungen
-Die Preisgestaltung variiert je nach Video und Plattform stark:
-*   **Indien (Video 2, Nachahmer-App „Cam Scan“, 2025):** ₹ 99.00 pro Woche.
-*   **Australien (Video 5):** A$ 97.99 pro Jahr.
-*   **Großbritannien (Video 22, 2020):** £ 45.00 pro Jahr (nach 3 Tagen Testzeit) oder monatlich £ 4.49 (wöchentliche Abrechnung nach der Testphase beträgt £ 3.99 pro Woche im Kleingedruckten).
-*   **USA/Standard (Videos 6, 8, 9, 15, 18):**
-    *   3 Tage kostenlose Probezeit, danach $ 49.99 bis $ 56.00 pro Jahr.
-    *   Monats-Abo: $ 4.99 bis $ 5.99 pro Monat.
-    *   *Abo-Falle:* Kleingedruckter Text in Video 18 [00:16] und Video 22 [01:14] zeigt, dass nach der Testphase eine wöchentliche Abrechnung von $ 3.99 / £ 3.99 erfolgt, wenn nicht rechtzeitig gekündigt wird.
-*   **Adobe Scan Premium (Video 15):** $ 9.99 pro Monat oder $ 69.99 pro Jahr.
+### 2. Preisstufen & Testzeiten
+*   **Original CamScanner (INTSIG):**
+    *   *Jahres-Abonnement:* Variiert je nach Region und Plattform-Saison zwischen **$49.99** (Video 8 @ 00:00), **$56.00** (Video 9 @ 00:18) und **£ 45.00** (Video 22 @ 00:51).
+    *   *Monats-Abonnement:* Liegt stabil bei **$4.99 bis $5.99** pro Monat (Video 9 @ 00:27, Video 15 @ 02:29).
+    *   *Testzeitraum:* Standardmäßig werden **3 Tage kostenlose Testzeit** angeboten („Free for 3 days“), danach erfolgt die automatische Umwandlung in das Jahresabo.
+    *   *Kündigung & wöchentliche Kosten:* Abonnements werden bei iOS zentral über die Apple-ID verwaltet (Video 11 @ 01:03). **Achtung, Intransparenz:** Mehrere Videos zeigen im Kleingedruckten der Paywall, dass nach dem Testzeitraum eine wöchentliche Abrechnung von **$3.99 / £ 3.99 pro Woche** erfolgt, wenn nicht rechtzeitig gekündigt wird (Video 18 @ 00:16, Video 22 @ 01:14).
+*   **Adobe Scan:**
+    *   *Premium-Abonnement:* Kostet im App Store **$9.99 pro Monat** oder **$69.99 pro Jahr** (Video 15 @ 01:05).
+    *   *Testzeitraum:* Bietet einen längeren Testzeitraum von **7 Tagen** („Try for 7 days“, Video 45 @ 01:24).
+*   **Nachmacher-App (Video 2):**
+    *   Bietet alle Funktionen für einen wöchentlichen Preis von **₹ 99.00** (Indische Rupien) ohne ausgewiesene Testzeit an (Video 2 @ 00:38).
 
-### Gratis-Grenzen
-*   **Speicherplatz:** 200 MB kostenloser Cloud-Speicher (Video 8 [03:31]) bzw. 1 GB in der Basisversion im Vergleich zu 10 GB bei Premium (Video 6 [03:19]).
-*   **Ordneranzahl:** Maximal 9 Ordner in der Gratis-Version (Video 6 [03:19]). Older-Light-Versionen begrenzen das Archiv auf maximal 50 Dokumente mit je höchstens 10 Seiten (Video 26 [00:30]).
-*   **Papierkorb:** Gelöschte Dokumente verbleiben gratis nur 7 Tage (Premium: 30 Tage) im Papierkorb (Video 6 [03:19]).
-*   **OCR-Limit:** Nur 4 bis 5 Gratis-Credits für Texterkennungen (Video 6 [03:19], Video 22 [00:51]).
-
-### Wasserzeichen
-*   In der kostenlosen Version wird beim Export von PDF-Dateien oder langen Bildern automatisch ein nicht entfernbares Wasserzeichen (`Scanned with CamScanner` / `created with CamScanner` / `Mit CamScanner gescannt`) am unteren Rand jeder Seite eingefügt (Videos 2, 5, 6, 8, 18, 21, 22, 27, 28).
-*   **Widerspruch JPEG-Export:** Video 8 [02:38] besagt explizit, dass der Export im JPEG-Format (`Share JPG`) im Gegensatz zum PDF-Format *kein* Wasserzeichen enthält. Dem widerspricht der Hinweistext im älteren Video 21 [01:17], welcher warnt, dass „alle Ausgabeversionen“ (also auch JPG) das Wasserzeichen enthalten. Da Video 8 (2024) neuer ist als Video 21 (2020), gilt die wasserzeichenfreie JPG-Export-Regelung als neuere App-Fassung.
+### 3. Gratis-Grenzen & Einschränkungen
+*   **CamScanner Wasserzeichen-Zwang:** In der kostenlosen Version wird auf jedem exportierten PDF-Dokument unten rechts das sichtbare Wasserzeichen *„Scanned with CamScanner“* (oder *„Created with CamScanner“*) eingefügt. Nur JPEG-Exporte sind teilweise wasserzeichenfrei (Video 8 @ 02:38).
+*   **Funktionseinschränkungen:** Text-Extraktion (OCR) ist in der Gratis-Version streng limitiert (z. B. auf 2 bis 5 Gratis-Credits oder 5 Nutzungen, danach blockiert; Video 6 @ 03:19, Video 21 @ 01:17). Zusatzfunktionen wie Passwortschutz, PDF-Komprimierung und Stapelverarbeitung („Merge“) sind komplett gesperrt.
+*   **Cloud-Speicher-Limit:** Gratis-Nutzer erhalten bei CamScanner nur 200 MB (Video 8 @ 03:31) bis 1 GB (Video 6 @ 03:19) Cloud-Speicher (Premium: 10 GB). Adobe Scan bietet standardmäßig großzügigere **5,0 GB kostenlosen Cloud-Speicher** nach der Registrierung (Video 45 @ 01:20).
+*   **Ordnerbegrenzung:** Der Gratis-Account von CamScanner limitiert das Erstellen von Verzeichnissen auf maximal 9 Ordner (Video 6 @ 03:19). Ältere Gratis-Versionen beschnitten das Archiv auf maximal 50 Dokumente mit je höchstens 10 Seiten (Video 26 @ 00:30).
 
 ---
 
 ## Stärken und Beschwerden laut Videos
 
-### Stärken
-*   **Hervorragende Bildoptimierung:** Der Kontrastfilter (insb. `Magic Color` / `Aufbereiten`) liefert extrem scharfe, flachgerechnete und kontrastreiche Textdokumente, selbst bei schlechten Lichtverhältnissen, Falten oder unruhigem Untergrund (Videos 5, 18, 19, 27).
-*   **Präzise Kantenjustierung mit Lupe:** Beim manuellen Verschieben der 8 Eck- und Kantenpunkte wird eine Lupen-Vorschau (`Magnified View`) über dem Finger eingeblendet. Dadurch wird das Ziel nicht durch die eigene Kuppe verdeckt (Videos 5, 9, 12, 22, 26, 30).
-*   **Anmeldungsfreie Nutzung:** Die App lässt sich über den `Use Now`-Button ohne Registrierungszwang direkt nach der Installation lokal nutzen (Videos 5, 9, 22, 32).
-*   **Schnelle Spezial-Scans:** Vorlagen für zweiseitige Ausweis-Kopien auf einer DIN-A4-Seite (Video 27 [03:04]) sowie automatische Finger- und Buchseitenkrümmungs-Korrekturen (Video 16 [01:23]).
-*   **OCR-Korrekturmodus:** Split-Screen-Ansichten (`Proofread`) erleichtern den Abgleich zwischen erkanntem Text und Originalbild (Video 15 [02:24]).
+### Etablierte Stärken
+*   **Präzise Kantenautomatik & Perspektivenkorrektur:** Die Algorithmen erkennen Dokumentenecken selbst auf unruhigen Holzoberflächen zuverlässig und rechnen schräg aufgenommene Fotos flach und winkeltreu gerade (Video 25, 46).
+*   **Hochwertige Textkontrastierung:** Filter wie „Magic Color“ eliminieren Schattenwürfe und Falten vollständig, färben den Papierhintergrund reinweiß und stellen gedruckte oder geschriebene Tinte tiefschwarz und scharf dar (Video 18, 27).
+*   **Intelligentes Auto-Capturing:** Das berührungslose Auslösen (Auto-Snap), sobald das Dokument ruhig im Sucher liegt, beschleunigt das Erfassen mehrseitiger Dokumente massiv und verhindert Verwacklungen (Video 14, 40, 49).
+*   **Erweiterte Retusche-Tools (Cleanup):** Das physische Wegradieren von Störfaktoren (wie den eigenen Fingerspitzen am Dokumentenrand) mit automatischer Farbanpassung an den Papierhintergrund funktioniert tadellos (Video 37, 49, 50).
+*   **Präzise manuelle Nachjustierung:** Die Lupenfunktion an den Ankerpunkten ermöglicht ein pixelgenaues Zuschneiden, ohne dass der ziehende Finger den entscheidenden Eckbereich verdeckt (Video 22, 26, 30).
+*   **Hürdenfreies Überspringen der Anmeldung:** Die Option „Use Now“ (Jetzt nutzen) erlaubt den direkten Start der App ohne Angabe von E-Mail-Adressen oder Passwörtern (Video 5 @ 01:17, Video 9 @ 00:22).
 
-### Beschwerden & Schwächen
-*   **Aggressives Paywall-Spamming:** Vollflächige, störende Werbung und extrem aufdringliche Upgrade-Aufforderungen direkt beim App-Start behindern den Workflow (Videos 9, 18, 22, 27).
-*   **Intransparente Abo-Konditionen:** Versteckte, teure wöchentliche Abrechnungen ($ 3.99/Woche) nach Ablauf der 3-tägigen Testphase (Videos 18, 22).
-*   **Schwerwiegender Datenverlust bei Verbindungsabbruch:** Da die App mehrseitige Dokumente im Batch-Modus standardmäßig nicht im Hintergrund lokal sichert, berichtete eine Testerin in Video 25 [01:24] vom vollständigen Verlust eines 45-seitigen Scans aufgrund einer instabilen Internetverbindung.
-*   **Verlust von Formatierungen bei OCR:** Die standardmäßige Texterkennung verwirft Tabellenstrukturen, Fettungen und Zentrierungen und gibt nur unformatierten, linksbündigen Fließtext aus (Video 35 [02:40]).
-*   **Offline-Schwäche:** Die OCR-Schrifterkennung benötigt zwingend eine aktive Internetverbindung und bricht offline mit einer Fehlermeldung ab (Video 32 [04:23]).
-*   **Wackelempfindlichkeit:** Bei minimaler Bewegung des Smartphones während des Auslösens wird das Bild sofort unscharf, was ein mühsames Verwerfen und Wiederholen erfordert (Video 18 [02:20]).
+### Wiederkehrende Beschwerden & Risiken
+*   **Aggressive Paywalls und „Abo-Fallen“:** Die extrem aufdringliche Platzierung zweier Paywalls hintereinander direkt beim ersten App-Start erzeugt starke Frustration (Video 18, 22). Die Angabe günstiger Monatspreise auf dem Hauptbutton bei gleichzeitiger wöchentlicher Premium-Abrechnung ($3.99/Woche) im Kleingedruckten wird als unseriös empfunden.
+*   **Datenverlust bei Verbindungsabbrüchen:** Anwender berichten von vollständigen Datenverlusten bei mehrseitigen Scans (z. B. 45 Seiten), wenn während des Scanvorgangs die Internetverbindung abbricht, da die App Dokumente nicht standardmäßig lokal auf dem Gerät zwischenspeichert (Video 25 @ 01:24).
+*   **Formatierungsverlust bei OCR:** Die Texterkennung liefert zwar schnellen Text, vernichtet jedoch sämtliche Layoutstrukturen des Originals (Fettungen, Zentrierungen, Tabellenzuordnungen). Das Ergebnis ist ein linksbündiger, unformatierter Fließtext (Video 35 @ 02:40).
+*   **Blockierter Workflow durch Hintergrundprozesse:** Adobe Scan sperrt die Teilen- und Exportfunktion eines frisch gescannten Dokuments so lange, wie die automatische Texterkennung (OCR) im Hintergrund läuft. Dies lässt sich nur über das umständliche Deaktivieren der OCR-Funktion tief in den Einstellungen umgehen (Video 39 @ 02:53).
+*   **Offline-Mängel:** Ohne aktive Internetverbindung verweigern wichtige Funktionen wie die Texterkennung (OCR) komplett den Dienst und brechen mit Fehlermeldungen ab (Video 32 @ 04:23).
+*   **Entwertende Wasserzeichen:** PDFs in der Gratis-Version sind durch dauerhafte Wasserzeichen für den offiziellen Gebrauch (Behörden, Versicherungen) unbrauchbar.
 
 ---
 
 ## Empfehlungen für unsere App
 
-1.  **Garantierte Offline-Datensicherheit (Auto-Save):** Jede fotografierte Seite muss sofort lokal auf dem Gerät (im Cache oder einer lokalen Datenbank) zwischengespeichert werden. Ein Datenverlust durch abgebrochene Internetverbindungen (wie in Video 25 beschrieben) muss technisch ausgeschlossen sein.
-2.  **Lupen-Projektion bei manueller Kantenkorrektur:** Zur Kantenanpassung ist ein 8-Punkt-Vektorgitter (4 Ecken, 4 Kantenmitten) zu implementieren. Beim Verschieben eines Punktes muss sich eine kreisrunde Lupe leicht versetzt über dem Finger öffnen, um die exakte Platzierung zu ermöglichen.
-3.  **Hürdenfreier Gast-Modus:** Die lokale Kernfunktion des Scannens und Speicherns muss ohne vorherige Registrierung, Anmeldung oder Cloud-Zwang sofort nach dem App-Download zur Verfügung stehen.
-4.  **Ehrliche Preisstruktur ohne Abo-Fallen:** Keine irreführenden wöchentlichen Abrechnungen oder versteckten Kosten nach kurzen Testzeiträumen. Es empfiehlt sich ein transparentes Modell (z. B. Einmalkauf oder klar deklariertes Jahres-Abonnement).
-5.  **Wasserzeichenfreie PDF-Exporte im Standard:** Für eine hohe Akzeptanz im geschäftlichen und behördlichen Umfeld (z. B. Einreichen von Rechnungen bei Versicherungen) müssen alle PDF-Exporte auch in der Gratis-Stufe frei von Eigenwerbung sein.
-6.  **Schwärzungs-Werkzeug (Anonymisierung):** Integration eines nativen Pinsels (`Smudge`/Schwärzen), mit dem sensible, private Daten (z. B. Steuernummern oder Gehaltsdaten auf Dokumenten der Hausakte) vor dem Teilen unkenntlich gemacht werden können.
-7.  **Zweispaltige OCR-Korrektur (Split-Screen):** Bei der Texterkennung sollte eine zweigeteilte Ansicht realisiert werden (oben das Originalbild mit Zeilenfokus, unten das editierbare Textfeld inklusive eingeblendeter Tastatur), um Tippfehler fehlerfrei korrigieren zu können.
-8.  **Automatisches Auslösen bei Dokumentenruhe:** Analog zu SwiftScan (Video 16) sollte die Kamera automatisch auslösen, sobald das Dokument vollständig im Fokus liegt und das Gyroskop des Smartphones absolute Ruhe signalisiert, um Verwacklungen zu reduzieren.
-9.  **Integration von Cloud-Schnittstellen im Share-Sheet:** Direkte Übergabe der PDF-Dateien an das systemeigene Teilen-Menü (z. B. „In Dateien sichern“ auf iOS), um dem Nutzer die freie Speicherwahl (lokal oder eigene iCloud/Google Drive) zu überlassen.
+*   **Offline-First & Auto-Save-Datenrettung:** Jede gescannte Seite muss unverzüglich und vollautomatisch in einer lokalen Geratedatenbank (Cache) zwischengespeichert werden. Ein Datenverlust durch abgebrochene Mobilfunkverbindungen oder App-Abstürze bei mehrseitigen Dokumenten muss technologisch ausgeschlossen sein.
+*   **Asynchrone Hintergrundprozesse ohne Sperre:** Die Generierung von PDFs, Cloud-Synchronisationen oder OCR-Analysen müssen asynchron im Hintergrund laufen. Der Nutzer darf in seinen Kernaktionen (wie dem sofortigen Teilen oder Exportieren eines Dokuments) niemals durch einen laufenden OCR-Prozess blockiert werden.
+*   **Wasserzeichenfreier Export für offizielle Dokumente:** Um sich positiv vom Wettbewerb abzuheben, sollte der Standard-PDF- und JPEG-Export in der Gratis-Variante absolut frei von störender Eigenwerbung bleiben, damit die Dokumente voll behördlich akzeptiert werden.
+*   **Echtes PDF-Teilen statt Anmelde-Zwang:** Beim Auslösen der Teilen-Aktion muss immer direkt die physische PDF-Datei an das Betriebssystem-Share-Sheet übergeben werden. Umwege über Cloud-Links, die den Empfänger zum Erstellen eines Kontos zwingen, sind zu vermeiden.
+*   **Anonymisierungs-Pinsel integrieren:** Da es sich bei einer „Hausakte“ um hochsensible, private Baudokumente, Verträge und Rechnungen handelt, sollte direkt im Editor ein Schwärzungs-Werkzeug („Smudge“ / Zensieren) verbaut werden, um vertrauliche Passagen vor dem Export unleserlich zu machen.
+*   **Kontextsensitive Quick-Tipps statt Onboarding-Spam:** Auf einen langen, blockierenden Fragebogen beim Erststart verzichten. Kurze, animierte Hilfetexte (z. B. zur Benutzung des Radiergummis oder Ausweis-Scanners) sollten stattdessen dezent eingeblendet werden, wenn der Nutzer das jeweilige Feature zum ersten Mal aktiv öffnet.
+*   **Smarte, regelbasierte Dateibenennung:** Die App sollte durch ein schnelles, lokales OCR die Eckdaten des Scans erfassen (z. B. erkanntes Datum und Firmennamen einer Rechnung) und dem Nutzer diese erkannten Daten direkt als Klick-Bausteine für einen strukturierten Dateinamen vorschlagen.
 
 ---
 
 ## Lücken
 
-Die analysierten Videos weisen folgende Informationslücken auf, da die entsprechenden Funktionen in keinem der Rundgänge aktiv vorgeführt oder im Detail erklärt werden:
+Die Auswertung der vorliegenden Videos offenbart funktionale Aspekte, die in keiner der gezeigten Demonstrationen behandelt wurden:
 
-*   **Lokale Texterkennung (Offline-OCR):** Obwohl in Video 35 eine Auswahlmöglichkeit für „Local fast recognition“ (Lokale schnelle Erkennung) im Menü sichtbar ist, wird dieser Ablauf in keinem Video demonstriert. Es bleibt unklar, wie hoch die Erkennungsrate im Vergleich zur internetabhängigen Cloud-OCR ausfällt und ob diese vollständig offline arbeitet.
-*   **Cloud-Synchronisation im Live-Betrieb:** Es wird zwar oft die Registrierung und der Status des Cloud-Speichers erwähnt, jedoch zeigt kein Video den tatsächlichen, automatischen Synchronisationsprozess einer geänderten Datei zwischen zwei Geräten (z. B. Smartphone und Web-Dashboard) in Echtzeit.
-*   **Komplexe Ordnerhierarchien:** Die Erstellung eines Ordners wird kurz gezeigt, jedoch fehlt jegliche Demonstration von verschachtelten Unterordnern, dem Verschieben ganzer Ordnerstrukturen oder komplexen Filter- und Suchabfragen innerhalb großer Verzeichnisbäume.
-*   **Dokumentensignatur in Aktion:** Die Menüpunkte `Sign` / `CS Sign` / `PDF Signature` sind auf zahlreichen Bildschirmen präsent. Kein Video führt jedoch den vollständigen, praktischen Vorgang des Platzierens, Skalierens und Abspeicherns einer eingelesenen Unterschrift auf einem Dokument live vor.
-*   **Batch-Zuschnitt im Editor:** Es wird zwar das Scannen mehrerer Seiten hintereinander (Stapelverarbeitung) gezeigt, aber kein Video demonstriert, wie der manuelle Kanten-Zuschnitt für alle 10 Seiten im Editor nacheinander in einem flüssigen Arbeitsgang durchgeführt wird.
+*   **Verschachtelte Ordnerstrukturen für Immobilien-Portfolios:** Kein Video zeigt, wie eine tiefe, hierarchische Verzeichnisstruktur (z. B. Gebäude -> Etage -> Wohnung -> Raum -> Dokumentenklasse) aufgebaut und komfortabel verwaltet wird. Es werden lediglich flache Listen („Recents“) oder einfache Einzelordner demonstriert.
+*   **Lokale Offline-Texterkennung (On-Device OCR):** Es wird an keiner Stelle ein erfolgreicher OCR-Vorgang im Offline-Modus gezeigt. Entweder bricht die Erkennung ohne Internetverbindung ab (Video 32) oder es wird explizit auf eine „Cloud OCR“ verwiesen (Video 35, 36).
+*   **Automatisierte, inhaltsbasierte Dokumentensortierung:** Die Videos zeigen keine KI-gestützte Kategorisierung, die ein Dokument scannt und es anhand des Inhalts (z. B. das Wort „Stromrechnung“) automatisch im passenden Archivordner ablegt.
+*   **Schnittstellen zu Hausverwaltungs-Software:** Es fehlt jeglicher Nachweis über die Integration oder den Datenabgleich der Scanner-App mit externen Immobilien- oder Smart-Home-Schnittstellen (APIs).
+*   **DSGVO-konforme Datenverschlüsselung:** Abgesehen von einem simplen Passwortschutz für PDFs oder dem Kontolöschungs-Button in Video 45 zeigen die Videos nicht, wie die auf Cloud-Servern abgelegten Hausakten-Dokumente kryptografisch gegen Fremdzugriffe abgesichert sind.

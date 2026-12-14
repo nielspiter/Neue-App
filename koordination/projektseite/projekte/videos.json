@@ -3,13 +3,13 @@
  "kurz": "Liest YouTube-Videos der Branchenführer mit Google Gemini und beschreibt Menüs, Abläufe und Bezahlseiten für die App-Chats.",
  "leitbild": "–",
  "zustaendig": "Konto 1, Chat „1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen“",
- "ampel": "gruen",
+ "ampel": "gelb",
  "fortschritt": 90,
- "stand": "Läuft über Google Cloud (Cloud-Guthaben). 1391 Videos ausgewertet, alle 44 Zusammenfassungen erneuert, 737 neue Links (Nr. 2/3, Apotheke, Friseur, Kern). Bildschirm-Katalog-Werkzeug fertig (läuft je App bei 45 und 75 Videos).",
+ "stand": "Kostenbremse erreicht (Schätzung 253 $, echt ≈ Hälfte). 1.551 Videos ausgewertet. Video-Auswertung pausiert bis zur Entscheidung; Linksuche und Kataloge laufen weiter.",
  "stand_datum": "2026-12-14",
  "soll_ist": "107 Videos gelesen; 9 von Google gesperrt. Die pkge-App selbst zeigt weiterhin kein lesbares Video.",
  "naechstes": "Lauf bis 45 je App fertig; restliche Links Nr. 2/3 suchen (Suchgrenze je Runde erreicht); dann Lauf mit Ziel 75, BILDSCHIRME.md und Zusammenfassungen.",
- "niels_muss": "Nichts.",
+ "niels_muss": "Frage „videos-kostenbremse“ beantworten (Vorschlag: bis 450 $ Schätzung ≈ 200–230 € echt).",
  "meilensteine": [
   {
    "titel": "Probelauf und Kosten",
@@ -445,6 +445,6 @@
    "text": "Selbstlauf 19:11: 252 weitere Links, 44 Zusammenfassungen neu, Werkzeug Bildschirm-Katalog (Test Wandklar: 23 Bildschirme)."
   }
  ],
- "aktualisiert": "2026-12-14T19:30:00Z",
+ "aktualisiert": "2026-12-14T19:50:00Z",
  "von": "Konto 1 · Videos (Teil 3)"
 }
