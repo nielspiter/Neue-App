@@ -34,7 +34,8 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
-            // Auf "Prüfen" steht schon die große Karte "Zutaten prüfen": kein doppelter Knopf.
+            // Auf "Prüfen" steht schon die große Karte "Zutaten prüfen": kein doppelter Knopf (nur bei der alten
+            // schwebenden Leiste; die Leiste mit Mittelknopf `.dock` führt den Knopf immer mit, ZK-0005).
             hidesScanButtonOn: ["check", "shelf"],
             onScan: { showScan = true }
         )

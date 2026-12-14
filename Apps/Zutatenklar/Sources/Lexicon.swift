@@ -123,7 +123,9 @@ final class Lexicon {
     static func fold(_ text: String) -> String {
         let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de"))
         let cleaned = folded.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) || $0 == "-" || $0 == "'" ? Character($0) : " " }
-        return String(cleaned).split(separator: " ").joined(separator: " ")
+        let joined = String(cleaned).split(separator: " ").joined(separator: " ")
+        // "Mono - und Diglyceride" (Leerzeichen vor dem Bindestrich) wie "Mono- und Diglyceride" behandeln.
+        return joined.replacingOccurrences(of: #" -(?= |$)"#, with: "-", options: .regularExpression)
     }
 
     /// "e 471", "E-471", "e471 " → "E471"; alles andere → "".
@@ -139,7 +141,9 @@ final class Lexicon {
         if let exact = byENumber[key] { return exact }
         // "E472f" ist nicht einzeln geführt, aber wie die Familie E472 zu behandeln.
         let family = String(key.prefix { $0.isNumber || $0 == "E" })
-        return byENumber.first { $0.key.hasPrefix(family) && family.count >= 4 }?.value
+        guard family.count >= 4 else { return nil }
+        // Fester Treffer statt zufälliger Reihenfolge des Wörterbuchs: das kleinste Familienmitglied (E472a vor E472b).
+        return byENumber.filter { $0.key.hasPrefix(family) }.min { $0.key < $1.key }?.value
     }
 
     /// Eintrag für eine Zutat: zuerst die E-Nummer, dann das längste passende Wort im gedruckten Text, dann im Namen.
@@ -151,8 +155,17 @@ final class Lexicon {
         return nil
     }
 
+    /// Wörter, die ein Suchwort nur zufällig enthalten ("Tomatenfruchtfleisch" enthält "fleisch", ist aber Tomate).
+    /// Sie werden vor der Suche überdeckt. Echte Komposita (Schweinefleisch, Schweinegelatine) bleiben davon unberührt.
+    /// Neue Fehltreffer hier ergänzen, in Kleinschreibung ohne Umlaute (so wie `fold` sie liefert).
+    static let neutralCompounds = ["fruchtfleisch", "kokosfleisch", "fleischtomate"]
+
     func entry(forText text: String) -> LexiconEntry? {
-        let folded = " " + Self.fold(text) + " "
+        var folded = " " + Self.fold(text) + " "
+        // "#" statt Leerzeichen: Es darf kein neues "ganzes Wort" entstehen ("Eifruchtfleisch" → "ei#" ist kein "ei").
+        for word in Self.neutralCompounds {
+            folded = folded.replacingOccurrences(of: word, with: "#")
+        }
         // Eine E-Nummer im Text ("Emulgator E471")?
         if let range = text.range(of: #"[Ee]\s?-?\d{3,4}[a-jA-J]?"#, options: .regularExpression),
            let entry = entry(forENumber: String(text[range])) {

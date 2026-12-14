@@ -71,6 +71,54 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertNil(lexicon.entry(forText: "Weinbergpfirsich"), "Kurze Wörter wie Wein nur als ganzes Wort")
     }
 
+    /// ZK-0001: Teilwort-Treffer in Wortzusammensetzungen, die das Suchwort nur zufällig enthalten.
+    func testCompoundsThatOnlyContainASearchWordDoNotMatch() {
+        let lexicon = Lexicon.shared
+        // Barilla Napoletana (EAN 8076809513692): Tomate, kein Fleisch.
+        XCTAssertNil(lexicon.entry(forText: "Tomatenfruchtfleisch 66%"))
+        XCTAssertNil(lexicon.entry(forText: "Fruchtfleisch"))
+        XCTAssertNil(lexicon.entry(forText: "Fleischtomaten"))
+        // Heinz Ketchup (EAN 87157277): Essig, kein Alkohol als Zutat.
+        XCTAssertEqual(lexicon.entry(forText: "Österreich Weingeistessig")?.id, "winevinegar")
+        XCTAssertEqual(lexicon.entry(forText: "Branntweinessig")?.id, "winevinegar")
+        // Gewollte Treffer bleiben.
+        XCTAssertEqual(lexicon.entry(forText: "Schweinefleisch")?.id, "pork")
+        XCTAssertEqual(lexicon.entry(forText: "Rindfleisch mit Fruchtfleisch")?.id, "beef")
+        XCTAssertEqual(lexicon.entry(forText: "Fleisch")?.id, "meat")
+        XCTAssertEqual(lexicon.entry(forText: "Weingeist")?.id, "e1510")
+    }
+
+    /// DA-Z2-0001: Leerzeichen vor dem Bindestrich ("Mono - und Diglyceride") darf den Treffer nicht verhindern.
+    func testHyphenWithSpaceBeforeStillMatches() {
+        let lexicon = Lexicon.shared
+        XCTAssertEqual(lexicon.entry(forText: "Mono- und Diglyceride von Speisefettsäuren")?.id, "e471")
+        XCTAssertEqual(lexicon.entry(forText: "Mono - und Diglyceride von Speisefettsäuren")?.id, "e471")
+        XCTAssertEqual(Lexicon.fold("Mono - und Diglyceride"), "mono- und diglyceride")
+        // Ester von Mono- und Diglyceriden bleiben E472a–c, auch mit Leerzeichen am Bindestrich.
+        XCTAssertEqual(lexicon.entry(forText: "Essigsäureester von Mono- und Diglyceriden")?.id, "e472a")
+        XCTAssertEqual(lexicon.entry(forText: "Milchsäureester von Mono - und Diglyceriden")?.id, "e472b")
+        XCTAssertEqual(lexicon.entry(forText: "Citronensäureester von Mono - und Diglyceriden von Speisefettsäuren")?.id, "e472c")
+    }
+
+    func testENumberFamilyIsDeterministic() {
+        // E472f ist nicht einzeln geführt: immer derselbe Familien-Eintrag, nicht zufällig.
+        let lexicon = Lexicon.shared
+        let first = lexicon.entry(forENumber: "E472f")?.id
+        XCTAssertEqual(first, "e472a")
+        for _ in 0..<5 { XCTAssertEqual(lexicon.entry(forENumber: "E 472 f")?.id, first) }
+    }
+
+    func testE492IsInTheTable() {
+        let lexicon = Lexicon.shared
+        XCTAssertEqual(lexicon.entry(forENumber: "E492")?.id, "e492")
+        XCTAssertEqual(lexicon.entry(forENumber: "e 492")?.id, "e492")
+        XCTAssertEqual(lexicon.entry(forText: "Emulgator (Sorbitantristearat)")?.id, "e492")
+        XCTAssertEqual(lexicon.entry(forENumber: "E491")?.id, "e491")
+        // Gleiche Einstufung wie die übrigen Emulgatoren mit offener Herkunft (Pflanzenfett oder tierisches Fett).
+        XCTAssertEqual(lexicon.entry(forENumber: "E492")?.origins, lexicon.entry(forENumber: "E491")?.origins)
+        XCTAssertEqual(lexicon.entry(forENumber: "E492")?.halal, .unclear)
+    }
+
     // MARK: Abgleich
 
     func testDemoHalalNormalIsUnclearAndStrictConflicts() throws {
@@ -287,6 +335,25 @@ final class ZutatenklarTests: XCTestCase {
             let text = table.values.joined(separator: "\n").lowercased()
             for word in ["ist halal", "ist koscher", "is halal", "is kosher", "haram", "verboten", "forbidden"] {
                 XCTAssertFalse(text.contains(word), "\(lang): \(word)")
+            }
+        }
+    }
+
+    /// ZK-0008: Kein Text der App verwendet Stufenwörter des Leitbilds (Halal/Haram/Mushbooh) oder urteilt über
+    /// Gesundheit, Giftigkeit oder Nährwert. Geprüft werden DE und EN aus Localizable.strings, nur ganze Wörter
+    /// (Wortgrenzen, ohne Groß- und Kleinschreibung).
+    /// Liste: mushbooh; toxisch, toxic; giftig, poisonous; gesund, healthy; ungesund, unhealthy; nährwert, nutri-score.
+    /// Wortgrenzen heißen: „gesund“ trifft nicht „Gesundheit“ oder „ungesund“, und kein Zutatenname wird getroffen.
+    func testNoVerdictOrHealthWordInTexts() throws {
+        let words = ["mushbooh", "toxisch", "toxic", "giftig", "poisonous", "gesund", "healthy", "ungesund", "unhealthy", "nährwert", "nutri-score"]
+        let pattern = try NSRegularExpression(pattern: #"(?<!\p{L})(\#(words.joined(separator: "|")))(?!\p{L})"#, options: [.caseInsensitive])
+        for lang in ["de", "en"] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang))
+            let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+            let table = try XCTUnwrap(plist as? [String: String])
+            for (key, value) in table {
+                let range = NSRange(value.startIndex..., in: value)
+                XCTAssertNil(pattern.firstMatch(in: value, range: range), "\(lang) \(key): \(value)")
             }
         }
     }
