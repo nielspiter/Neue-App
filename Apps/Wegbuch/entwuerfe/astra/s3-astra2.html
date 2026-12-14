@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>Astra 3-b Fahrtenschalter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F3F2F6;
+  --card: #FFFFFF;
+  --ink: #211D2B;
+  --sub: #595365;
+  --line: #B9B4C3;
+  --hair: 1px solid var(--line);
+  --ac: #FFDA32;
+  --onac: #211B13;
+  --ac2: #562E91;
+  --warn: #A32236;
+  --ok: #176047;
+  --tint: #E7DFF6;
+  --radius: 4px;
+  --rule: 3px solid var(--ink);
+  --font: "IBM Plex Sans", sans-serif;
+  --font-head: "IBM Plex Sans", sans-serif;
+  --font-num: "IBM Plex Mono", monospace;
+}
+
+html,body{margin:0;padding:0;background:var(--bg)}
+*{box-sizing:border-box}
+</style></head><body>
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:53px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font-size:31px">Neue Eingabe</b><span style="font-size:16px;color:var(--ac2);font-weight:600">Fertig</span>
+    </div>
+    <div style="font-size:16px;color:var(--sub);margin-top:6px">Golf · BN WK 42</div>
+    <div style="margin-top:25px;padding:17px 15px;background:var(--ac);color:var(--onac)">
+      <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:600">
+        <span>Fahrt läuft</span><span>seit 13:10 Uhr</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:var(--rule);padding:13px 0 12px">
+        <b style="font:700 40px var(--font-num)">8,4 km</b>
+        <span style="font:600 20px var(--font-num)">00:17</span>
+      </div>
+      <div style="font-size:16px;margin-top:12px">Start: Kölnstraße 8, Brühl</div>
+      <div style="background:var(--ink);color:var(--card);border-radius:var(--radius);margin-top:18px;text-align:center;font-size:19px;font-weight:700;line-height:56px">Fahrt beenden</div>
+      <div style="font-size:15px;margin-top:10px">Danach im Eingang einordnen.</div>
+    </div>
+    <div style="margin-top:28px;border-top:var(--rule);padding-top:14px">
+      <b style="font-size:24px">Kilometerstand</b>
+      <div style="font-size:16px;margin-top:5px;color:var(--sub)">Letzter Stand: 42.386 km</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px;font-size:17px;font-weight:600;text-align:center">
+        <div style="background:var(--card);border:var(--hair);line-height:54px;border-radius:var(--radius)">Zahl eingeben</div>
+        <div style="background:var(--tint);color:var(--ac2);line-height:56px;border-radius:var(--radius)">Tacho-Foto</div>
+      </div>
+    </div>
+    <div style="margin-top:25px;border-top:var(--hair);padding:18px 0">
+      <span style="float:right;font-size:25px">→</span>
+      <b style="font-size:22px">Fahrt von Hand</b>
+      <div style="font-size:16px;margin-top:5px;color:var(--sub)">Eine frühere Fahrt nachtragen</div>
+    </div>
+    <div style="margin-top:14px;border-left:var(--rule);padding:3px 12px;font-size:15px;line-height:21px;color:var(--sub)">Eingaben bitte nur bei stehendem Fahrzeug vornehmen.</div>
+  </div>
+  <div style="position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:1.35fr 1fr 52px 1fr .85fr;align-items:center;text-align:center;height:64px;padding-bottom:24px;background:var(--card);border-top:var(--rule);font-size:15px">
+    <span>Eingang 3</span><span>Fahrten</span><b style="background:var(--ink);color:var(--card);font-size:30px;line-height:48px;border-radius:var(--radius)">×</b><span>Bericht</span><span>Mehr</span>
+  </div>
+</div>
+
+</body></html>

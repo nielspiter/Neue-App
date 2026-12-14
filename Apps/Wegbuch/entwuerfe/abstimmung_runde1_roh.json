@@ -1,0 +1,1217 @@
+{
+ "hinweis": "Runde 1 Abstimmung Claude/Astra, 14.12.2026. pruefer = unabhängiger claude -p-Lauf je Bildschirm (Bilder anonymisiert, Statusleisten entfernt, Reihenfolge gemischt, Seed 20261214). zuordnung: V-Nummer -> C1..C5 (Claude, C1 = Marktführer) bzw. Aa/Ab (Astra a/b). claude = Punkte des App-Chats [A,B,C,D,E,F,M], vor Kenntnis der Prüferwerte vergeben.",
+ "bildschirme": {
+  "eingang": {
+   "zuordnung": {
+    "MF": "C1",
+    "V1": "C3",
+    "V2": "C5",
+    "V3": "Ab",
+    "V4": "Aa",
+    "V5": "C4",
+    "V6": "C2"
+   },
+   "pruefer": {
+    "V1": {
+     "A": 3,
+     "B": 4,
+     "C": 2,
+     "D": 4,
+     "E": 4,
+     "F": 4,
+     "M": 4,
+     "sichtbar_anders": 4,
+     "aufbau_anders": 5,
+     "ki_look": "keine Treffer; Wochenstreifen mit gelbem Tag ist eigenständig",
+     "fehler": "Nur 2 Fahrten sichtbar, aber Zähler und Knopf nennen 4 (Woche bestätigen (4)): Man bestätigt Fahrten, die man nicht sieht. Zu den Fahrten fehlen Kategorie, Zweck und Geschäftspartner. Die untere Bildschirmhälfte bleibt leer. Die 7-Tage-Frist steht nur klein im grauen Untertitel.",
+     "staerke": "Ruhiger Wochenkalender mit gelber Markierung für das, was fällig wird (passt zur gelben Kappe). Klare Fristen-Überschrift »läuft morgen ab«."
+    },
+    "V2": {
+     "A": 3,
+     "B": 3,
+     "C": 4,
+     "D": 3,
+     "E": 5,
+     "F": 4,
+     "M": 4,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 6,
+     "ki_look": "keine Treffer; tabellarisch wie ein Papierbuch",
+     "fehler": "Grauer Untertitel und Spaltenköpfe sind sehr klein und kontrastarm. Kein Wischen, nur Häkchen und dann ein zweiter Knopf. Die Kategorie lässt sich in der Zeile nicht ändern. Zweck und Geschäftspartner fehlen. Viel leerer Raum.",
+     "staerke": "Am eigenständigsten: Frist-Spalte ganz links, bewusstes Abhaken statt blindem Bestätigen, wirkt amtlich wie ein Fahrtenbuch aus Papier."
+    },
+    "V3": {
+     "A": 3,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 4,
+     "F": 2,
+     "M": 4,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 5,
+     "ki_look": "Violett/Lila bei Privat-Knopf, Ändern und Menü-Hervorhebung",
+     "fehler": "Der Knopf »Alle bestätigen · 3« überlappt die Zeile »Bonn → Brühl / Aufmaß · fällig am 19.12.«. Arbeitsweg fehlt als Wahl. Die Ortsnamen sind sehr groß, mit langen Namen bricht das um. Der Privat-Knopf ist lila und schwach im Kontrast.",
+     "staerke": "Beste Frist-Anzeige: 7-Tage-Leiste mit »Tag 7 / Heute fällig«. Pflichtangaben (Zweck, Geschäftspartner, Kennzeichen) sichtbar. Vorschlag klar als Vorschlag gekennzeichnet und änderbar."
+    },
+    "V4": {
+     "A": 4,
+     "B": 4,
+     "C": 3,
+     "D": 4,
+     "E": 4,
+     "F": 3,
+     "M": 4,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 5,
+     "ki_look": "Violett/Lila bei Fristen und Kalendertagen",
+     "fehler": "Nur bei der Privat-Fahrt steht »Vorschlag«, die Geschäftsfahrten wirken schon fest eingeordnet. Arbeitsweg fehlt. Die Wisch-Hinweiszeile klebt an der Trennlinie und ist abgeschnitten. Die km-Felder in Gelb ziehen mehr Blick als die Frist.",
+     "staerke": "Fristenkalender mit Zahl pro Tag plus Liste nach Dringlichkeit, Zweck je Fahrt, starker Knopf »Alle bestätigen«. Schnell zu erfassen."
+    },
+    "V5": {
+     "A": 3,
+     "B": 5,
+     "C": 5,
+     "D": 4,
+     "E": 4,
+     "F": 5,
+     "M": 3,
+     "sichtbar_anders": 4,
+     "aufbau_anders": 6,
+     "ki_look": "Karte mit Rahmen, sonst keine Treffer",
+     "fehler": "Fahrten nur einzeln, kein »Alle bestätigen«, darum viele Tipps. Keine Übersicht, was danach noch offen ist. Zweck fehlt. Viel leerer Raum unten.",
+     "staerke": "Alle drei Kategorien als große, gut treffbare Knöpfe. Vorschlag mit Grund (»gespeicherter Kunde«). Sehr gut lesbar, robust für lange Wörter."
+    },
+    "V6": {
+     "A": 5,
+     "B": 3,
+     "C": 5,
+     "D": 4,
+     "E": 4,
+     "F": 3,
+     "M": 5,
+     "sichtbar_anders": 3,
+     "aufbau_anders": 5,
+     "ki_look": "leicht gerundeter Kopfkasten in Blau, sonst keine Treffer",
+     "fehler": "Monatsdiagramm und Legende sind winzig und lenken von der Aufgabe ab. Wisch-Hinweise sehr klein. Der lange Text in Großbuchstaben (»ALLE 4 WIE VORGESCHLAGEN BESTÄTIGEN«) bricht in anderen Sprachen um. Blau ähnelt der Farbwelt des Marktführers.",
+     "staerke": "Am vollständigsten: gelbe Frist-Zelle links (»Bis morgen«, Kilometerstein-Kappe), alle drei Kategorien inklusive Arbeitsweg, Grund des Vorschlags je Fahrt, ehrliche Sammelbestätigung »wie vorgeschlagen«, Wisch-Erklärung."
+    },
+    "beste": "V6",
+    "begruendung": "V6 zeigt alle offenen Fahrten mit Frist, Kategorie und dem Grund für den Vorschlag auf einen Blick. Mit einem Knopf bestätigt man ehrlich »wie vorgeschlagen«. Die gelbe Frist-Spalte setzt die Markenidee der gelben Kappe am klarsten um.",
+    "uebernehmen": "Das Monatsdiagramm streichen oder in »Bericht« verschieben und dafür die 7-Tage-Fristleiste aus V3 (»Tag 7 / Heute fällig«) in den Kopf setzen. Zweck und Geschäftspartner je Zeile wie in V3/V4. Große Kategorie-Knöpfe aus V5 beim Antippen einer Zeile. Wisch-Hinweis größer, Knopftext kürzer in normaler Schreibweise (»Alle 4 bestätigen«, Unterzeile »wie vorgeschlagen«). Kalender mit Zahl je Fristtag aus V4 als Alternative zum Diagramm. Frist-Spalte und Häkchen-Logik aus V2 für die bewusste Einzelauswahl."
+   }
+  },
+  "einordnen": {
+   "zuordnung": {
+    "MF": "C1",
+    "V1": "C4",
+    "V2": "C5",
+    "V3": "Aa",
+    "V4": "C2",
+    "V5": "Ab",
+    "V6": "C3"
+   },
+   "pruefer": {
+    "V1": {
+     "A": 2,
+     "B": 2,
+     "C": 3,
+     "D": 4,
+     "E": 4,
+     "F": 3,
+     "M": 3,
+     "sichtbar_anders": 4,
+     "aufbau_anders": 4,
+     "ki_look": "keine Treffer; Belegrahmen mit Linien statt Karten",
+     "fehler": "Keine Option Arbeitsweg, keine Frist und kein Hinweis, warum ‚dienstlich‘ vorgeschlagen wird; Feldbeschriftungen in winziger Großschrift (ca. 7 pt) schwer lesbar; ‚privat‘ als Nebenknopf zu klein gewichtet; ‚Umweg —‘ unklar; untere Hälfte leer; keine Menüleiste",
+     "staerke": "Wirkt wie ein amtlicher Fahrtbeleg mit Nummer, Tachoständen und allen Pflichtangaben auf einen Blick"
+    },
+    "V2": {
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 4,
+     "F": 4,
+     "M": 4,
+     "sichtbar_anders": 3,
+     "aufbau_anders": 5,
+     "ki_look": "leichter Treffer: abgerundete Karte, aber ohne Schatten; sonst keine",
+     "fehler": "Keine Tachostände sichtbar; großer leerer Bereich zwischen Karte und Knöpfen; ‚4 von 4 ·‘ mit überzähligem Punkt; ‚Stimmt so‘ kann zum blinden Bestätigen verleiten; keine Menüleiste",
+     "staerke": "Vorschlag mit Begründung (‚weil: Termin im Kalender‘), gelbe Fristmarke, drei Fahrtarten und Wisch-Hinweis – schnell und nachvollziehbar"
+    },
+    "V3": {
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 5,
+     "E": 4,
+     "F": 4,
+     "M": 3,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 3,
+     "ki_look": "Violett bei ‚Eingang‘ und im Menü (typische KI-Farbe); sonst keine Karten oder Verläufe",
+     "fehler": "Tachostände fehlen; graue Hinweiszeile klebt am Bestätigen-Knopf; Violett passt nicht zur Marke; ‚Heute fällig‘ in Rot nimmt der gelben Kappe die Fristrolle",
+     "staerke": "Klare Abfolge (Fahrtart → Pflichtangaben ‚3 von 3 ausgefüllt‘ → ein großer gelber Knopf), Herkunft der Daten wird genannt, Menüleiste vorhanden, Zeiten in Festbreitenschrift"
+    },
+    "V4": {
+     "A": 5,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 4,
+     "F": 3,
+     "M": 5,
+     "sichtbar_anders": 3,
+     "aufbau_anders": 5,
+     "ki_look": "leichter Treffer: abgerundete Karte ohne Schatten; schraffierter Arbeitsweg-Knopf ist eigenständig",
+     "fehler": "Viel Inhalt in kleiner Schrift (Hinweise, Begründung) – bei großer Schrift und in 8 Sprachen eng; ‚2 von 4 ·‘ mit überzähligem Punkt; leerer Bereich in der Mitte; keine Menüleiste",
+     "staerke": "Große Kilometerzahl mit Tachoständen, Vorschlag mit Grund, gelbe Frist, alle Pflichtangaben abgehakt und bearbeitbar, Hinweis ‚jede Änderung wird mit Datum und Grund gezeigt‘, Wisch-Knöpfe links/rechts plus Arbeitsweg"
+    },
+    "V5": {
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 2,
+     "M": 3,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 5,
+     "ki_look": "Violett für Links und Menü (KI-Farbe); dunkle Vorschaukarte ohne Schatten",
+     "fehler": "Darstellungsfehler: Link ‚Reiseziel oder Zweck ändern →‘ wird vom gelben Knopf überdeckt; Tachostände fehlen; Reiter für die Fahrtart wirken wie Navigation; violett-gelb-schwarz passt wenig zum blauen Symbol",
+     "staerke": "Zeigt die Fahrt so, wie sie im Buch steht, markiert die fehlende Pflichtangabe gelb und schlägt den Partner vom letzten Besuch vor, ohne ihn blind zu übernehmen"
+    },
+    "V6": {
+     "A": 3,
+     "B": 5,
+     "C": 2,
+     "D": 4,
+     "E": 4,
+     "F": 4,
+     "M": 2,
+     "sichtbar_anders": 3,
+     "aufbau_anders": 5,
+     "ki_look": "große Auswahlkarten mit Pfeil wirken etwas generisch; sonst keine",
+     "fehler": "Ein Tipp ordnet ohne Prüfung der Pflichtangaben ein (blinde Bestätigung); keine Frist, kein Vorschlag, keine Tachostände; ‚81 km‘ bricht allein in die zweite Zeile um; zwei Drittel des Bildschirms leer; keine Menüleiste",
+     "staerke": "Sehr klare, große Frage mit drei gleich großen Antworten – auch für ältere Nutzer und bei Sonnenlicht sofort verständlich"
+    },
+    "beste": "V4",
+    "begruendung": "V4 deckt alles Wichtige auf einem Bildschirm ab: Kilometer und Tachostände, Frist, Vorschlag mit Grund, alle Pflichtangaben und drei Fahrtarten. Die Korrekturen werden offen angekündigt, das schafft Vertrauen. Die gelbe Fristmarke und der amtliche, kantige Stil passen am besten zum Kilometerstein.",
+    "uebernehmen": "Aus V3 die Menüleiste (Eingang 3 · Fahrten · ＋ · Bericht · Mehr) und den Zähler ‚3 von 3 ausgefüllt‘; aus V5 die gelbe Markierung einer fehlenden Pflichtangabe samt Vorschlag ‚Zuletzt an diesem Ort: …‘ und die Sperre des Bestätigens, solange etwas fehlt; aus V1 die Belegnummer (‚Fahrtbeleg Nr. 214‘) für den amtlichen Charakter; aus V6 die große, gut lesbare Schrift der Fahrtart-Knöpfe. Außerdem den leeren Mittelbereich verkleinern, die Hinweistexte auf mindestens 13 pt bringen und den überzähligen Punkt in ‚2 von 4 ·‘ entfernen."
+   }
+  },
+  "plus": {
+   "zuordnung": {
+    "MF": "C1",
+    "V1": "C3",
+    "V2": "C4",
+    "V3": "C5",
+    "V4": "C2",
+    "V5": "Aa",
+    "V6": "Ab"
+   },
+   "pruefer": {
+    "V1": {
+     "A": 3,
+     "B": 2,
+     "C": 3,
+     "D": 4,
+     "E": 3,
+     "F": 3,
+     "M": 2,
+     "sichtbar_anders": 3,
+     "aufbau_anders": 2,
+     "ki_look": "Symbole in runden Kreisen (weiße Kreisknöpfe); sonst wenig KI-Look",
+     "fehler": "Sehr kleine weiße Großbuchstaben-Beschriftungen („VON HAND“, „TACHO“) auf grauem Abdunklungsgrund, wenig Kontrast; die Menüleiste ist ausgeblendet; kein Tachostand und kein Fahrzeug zu sehen; ein Fächermenü wie bei Android ist auf dem iPhone ungewohnt; lange Wörter passen nicht unter die kleinen Kreise",
+     "staerke": "Sehr schnell: ein Tipp führt zu den drei Aktionen, das Fenster ist reduziert und leicht"
+    },
+    "V2": {
+     "A": 3,
+     "B": 4,
+     "C": 3,
+     "D": 4,
+     "E": 3,
+     "F": 4,
+     "M": 2,
+     "sichtbar_anders": 4,
+     "aufbau_anders": 4,
+     "ki_look": "Großer Kreis als Heldenknopf, 2er-Kacheln mit Symbol über Text, wirkt etwas schablonenhaft; kein Violett",
+     "fehler": "Sehr viel leere Fläche; „Tacho 48.215“ ist klein und kaum lesbar auf Blau; kein Fahrzeug angegeben; nichts zum Zweck oder zur Frist; „Fahrt starten“ wirkt endgültig, ohne Hinweis, wie die Aufzeichnung abläuft",
+     "staerke": "Hauptaktion unübersehbar und gut mit dem Daumen erreichbar, klare Bildsprache, gut baubar"
+    },
+    "V3": {
+     "A": 4,
+     "B": 4,
+     "C": 3,
+     "D": 3,
+     "E": 4,
+     "F": 4,
+     "M": 2,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 5,
+     "ki_look": "Kaum Treffer: Listen statt Karten, keine Schatten, kein Violett",
+     "fehler": "„Ein Tipp legt die Fahrt an“ ist riskant: Mit einem Tipp entsteht eine Fahrt ohne Prüfung von Zweck und Datum, also blind bestätigt; die km-Angaben sind nicht als Schätzung gekennzeichnet; Tachostand und Fahrt starten stehen nachrangig unten; die Untertitelzeile ist sehr klein",
+     "staerke": "Fragt zuerst nach dem Ziel (Pflichtangabe); häufige Ziele mit Geschäftspartner machen das Nachtragen sehr schnell"
+    },
+    "V4": {
+     "A": 5,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 3,
+     "M": 5,
+     "sichtbar_anders": 6,
+     "aufbau_anders": 6,
+     "ki_look": "Leichte Kartenstapel mit Pfeilen, aber eckig, ohne Schatten und ohne Violett; kein typischer KI-Look",
+     "fehler": "Viel Kleintext (Chips „Zuletzt:“, Fußzeilen) für ältere Nutzer zu klein; die Chips „Brandl“ und „Messe Augsburg“ brechen in langen Sprachen um; die Rollenzähler-Anzeige ist breit und könnte auf kleinen iPhones eng werden; Menüleiste und Schließen-× sind doppelt",
+     "staerke": "Tachostand im Kilometerstein-Zählwerk mit gelber letzter Stelle, Fahrzeug sichtbar, Hinweis „Startstand wird übernommen“ und Frist „nächstes Mal bis 31.12.“: ehrlich, amtlich und mit dem Markenbild verbunden"
+    },
+    "V5": {
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 4,
+     "F": 4,
+     "M": 4,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 5,
+     "ki_look": "Violett beim Wort „Schließen“ (typische KI-Farbe); sonst flach, Linien statt Karten",
+     "fehler": "Die Hauptaktion „Fahrt starten“ steht ganz unten, das Nachtragen oben; die dunkle Kopfzeile nimmt fast 40 % ein; in der Menüleiste fehlen Symbole, „Eingang 3“ ist als Zähler unklar; das Gelb im Text „Fahrzeug ändern“ auf Dunkel ist klein",
+     "staerke": "Großer, gut lesbarer Tachostand mit Skala wie ein Kilometerweg, Fahrzeug und Datum/Ort sichtbar, ehrlicher Satz „Die Aufzeichnung endet, wenn du sie stoppst“"
+    },
+    "V6": {
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 3,
+     "E": 4,
+     "F": 3,
+     "M": 3,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 5,
+     "ki_look": "Violette „Fertig“- und Tacho-Foto-Fläche (Lila-Treffer); sonst flach",
+     "fehler": "Zeigt eine laufende Fahrt im Plus-Fenster, das vermischt Zustand und Neuanlage; der Hinweis unten wird von der Menüleiste fast abgeschnitten; Knopfbreiten für lange Wörter (z. B. „Tacho-Foto“) sind knapp; der Sicherheitshinweis ist klein",
+     "staerke": "Laufende Fahrt mit Strecke, Zeit und Start ist sofort sichtbar, mit klarem Beenden und „Danach im Eingang einordnen“; Sicherheitshinweis beim Fahren; Tacho-Foto als Option"
+    },
+    "beste": "V4",
+    "begruendung": "V4 zeigt, mit welchem Auto und welchem Tachostand man startet, und erklärt, was passiert. Die Zahlenrolle mit gelber letzter Stelle passt genau zum Kilometerstein mit gelber Kappe. Sie sieht keiner anderen App ähnlich und deckt alle drei Wege mit Frist-Hinweis ab.",
+    "uebernehmen": "Aus V6 die Anzeige einer laufenden Fahrt (km, Zeit, „Fahrt beenden“, „Danach im Eingang einordnen“) und den Hinweis „nur bei stehendem Fahrzeug“; aus V5 den Satz „Die Aufzeichnung endet, wenn du sie stoppst“ und die größere Tachozahl; aus V3 die Liste häufiger Ziele für „Fahrt von Hand“, aber erst mit Prüfung von Zweck/Datum statt Anlegen mit einem Tipp; aus V6 die Option Tacho-Foto. Kleintext in V4 mindestens auf 15 pt anheben, die Chips umbrechbar machen und das doppelte Schließen-× entfernen."
+   }
+  },
+  "fahrten": {
+   "zuordnung": {
+    "MF": "C1",
+    "V1": "C5",
+    "V2": "C3",
+    "V3": "C4",
+    "V4": "C2",
+    "V5": "Ab",
+    "V6": "Aa"
+   },
+   "pruefer": {
+    "V1": {
+     "A": 2,
+     "B": 2,
+     "C": 2,
+     "D": 3,
+     "E": 4,
+     "F": 3,
+     "M": 2,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 4,
+     "ki_look": "keine Treffer; nüchterne Tabelle ohne Karten, Kreise oder Verläufe",
+     "fehler": "Sehr kleine Schrift (Kopfzeilen ca. 9 px, Zeilen ca. 11 px). Die Kürzel D/P/A werden nirgends erklärt. Der Tachosprung von 48.012 auf 48.144 wird nicht als Lücke markiert. Geschäftspartner und Korrekturen fehlen. In schmalen Spalten werden lange Ziele in anderen Sprachen abgeschnitten.",
+     "staerke": "Wirkt wie ein echtes Fahrtenbuch: Datum, Tachostand, Ziel und Art stehen dicht in einer Zeile, ruhig und amtlich."
+    },
+    "V2": {
+     "A": 2,
+     "B": 3,
+     "C": 2,
+     "D": 4,
+     "E": 2,
+     "F": 4,
+     "M": 2,
+     "sichtbar_anders": 3,
+     "aufbau_anders": 2,
+     "ki_look": "Zeitstrahl mit blauen Punkten, eher generisch; sonst keine Treffer",
+     "fehler": "Kein Tachostand, keine Lückenprüfung, kein Zweck und kein Geschäftspartner, keine Korrekturen. Die untere Hälfte des Bildschirms bleibt leer. Der Aufbau ist inhaltlich fast derselbe wie beim Marktführer, nur als Zeitstrahl gezeichnet.",
+     "staerke": "Einfach und sofort verständlich, mit Uhrzeit und Art in Klartext (dienstlich, privat, Arbeitsweg)."
+    },
+    "V3": {
+     "A": 2,
+     "B": 3,
+     "C": 2,
+     "D": 2,
+     "E": 4,
+     "F": 3,
+     "M": 2,
+     "sichtbar_anders": 4,
+     "aufbau_anders": 5,
+     "ki_look": "keine Treffer; harte Rasterlinien statt Karten",
+     "fehler": "Der Kalender zeigt nur Kilometer je Tag; Ziel, Zweck und Art sieht man erst nach einem Tipp. Der Hinweis „Lücke am 6.–7.12.“ ist missverständlich, weil ein fahrfreies Wochenende keine Tacholücke ist. Die kleinen Zellen reichen nicht für große Schrift oder vierstellige Kilometer.",
+     "staerke": "Ungewöhnliche Monatsübersicht: Tage ohne Fahrt fallen sofort auf."
+    },
+    "V4": {
+     "A": 4,
+     "B": 3,
+     "C": 5,
+     "D": 3,
+     "E": 5,
+     "F": 3,
+     "M": 5,
+     "sichtbar_anders": 6,
+     "aufbau_anders": 6,
+     "ki_look": "keine Treffer; eckige Zeilen, gelb-schwarzes Zählwerk, keine Schatten",
+     "fehler": "Die Fußnote und die Zählwerk-Ziffern sind sehr klein. Was die Farbstreifen bedeuten (blau, grau, schraffiert), wird nicht erklärt. Die Spalte „Ziel“ ist schmal, lange Ortsnamen müssen umbrechen. Sehr dicht, für ältere Nutzer anstrengend.",
+     "staerke": "Tachostand je Fahrt, eine gelbe Lückenzeile mit Handlungsanweisung, sichtbare Änderungen („geändert +3 Tage · Zweck ergänzt“), „Kette geprüft“ und das Zählwerk von Monatsanfang bis heute mit gelber letzter Ziffer. Setzt die gelbe Kappe am besten um."
+    },
+    "V5": {
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 3,
+     "F": 3,
+     "M": 4,
+     "sichtbar_anders": 4,
+     "aufbau_anders": 5,
+     "ki_look": "Violett/Lila als Akzentfarbe (Fahrzeugwahl, Filter, Links); dunkle Kopfkarte mit Fortschrittsbalken im Dashboard-Stil",
+     "fehler": "Das Lila passt nicht zur blau-gelb-weißen Marke. In der Menüleiste stehen nur Wörter ohne Symbole, „Eingang 3“ wird bei langen Sprachen eng. Die Lücke wird doppelt gemeldet (Kopfkarte und gelber Balken). Die Fahrtenliste rutscht nach unten.",
+     "staerke": "Tachoabgleich mit „58 km eingetragen / 4 km offen“, genauem Fehlbereich und ein ehrliches Änderungsjournal mit Vorher und Nachher. Große, gut lesbare Schrift."
+    },
+    "V6": {
+     "A": 5,
+     "B": 5,
+     "C": 5,
+     "D": 4,
+     "E": 4,
+     "F": 3,
+     "M": 4,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 5,
+     "ki_look": "Korrektur in einem hellvioletten Kasten und lila Links (typische KI-Farbe); sonst keine Treffer",
+     "fehler": "Der Link „Gesamtes Änderungsprotokoll“ wird von der Menüleiste angeschnitten. Lila Akzente statt Markenblau. In der Menüleiste nur Wörter ohne Symbole. Die Tachospalte mit Festbreitenschrift braucht Platz, und auf kleinen iPhones bei großer Schrift wird es eng.",
+     "staerke": "Die Tachostände laufen als Kette links mit, die Lücke steht als gelbe Zeile genau an ihrer Stelle in der Kette, die Korrektur direkt an der Fahrt. Zweck in Klartext, sehr große, kontrastreiche Schrift, Fahrzeug und Monat oben schnell wechselbar."
+    },
+    "beste": "V6",
+    "begruendung": "V6 zeigt die Tachokette ohne Lücken, die fehlenden Kilometer und die Korrekturen genau an der Stelle, an der sie passiert sind, und ist dabei groß und klar lesbar. Man sieht sofort, was vor der Frist noch offen ist. V4 ist ähnlich stark und passt besser zur Marke, ist aber zu klein und zu dicht.",
+    "uebernehmen": "Aus V4: das Zählwerk mit gelber letzter Ziffer für Tacho 1.12. und heute im Kopf, der Hinweis „Kette geprüft“ mit Schloss, die Monatsreiter SEP/OKT/NOV/DEZ, eine eigene Kennzeichnung für Arbeitswege (mit Erklärung), die Zeile „Antippen zeigt den ganzen Verlauf“ und die Menüleiste mit Symbolen und gelbem Zähler am Eingang. Aus V5: der Satz „58 km eingetragen · 4 km offen“ als kurze Summe oben. Dazu: alle lila Akzente auf das Markenblau umstellen und den Korrekturkasten blau oder grau mit Stiftsymbol statt violett gestalten. Den angeschnittenen Protokoll-Link über die Menüleiste hinaus scrollbar machen und den Geschäftspartner bei geschäftlichen Fahrten in der Zeile ergänzen."
+   }
+  },
+  "bericht": {
+   "zuordnung": {
+    "MF": "C1",
+    "V1": "C5",
+    "V2": "C4",
+    "V3": "Aa",
+    "V4": "Ab",
+    "V5": "C2",
+    "V6": "C3"
+   },
+   "pruefer": {
+    "V1": {
+     "A": 3,
+     "B": 4,
+     "C": 5,
+     "D": 3,
+     "E": 4,
+     "F": 4,
+     "M": 3,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 5,
+     "ki_look": "kaum Treffer; keine Schattenkarten, keine Verläufe, kein Violett",
+     "fehler": "Es gibt keinen CSV-Export und keine Wahl von Zeitraum oder Fahrzeug. Bei den offenen Punkten steht nicht, wie man sie erledigt, und sie lassen sich nicht antippen. Unter der Liste bleibt sehr viel leerer Platz. Gelb taucht nur im Abzeichen auf, nicht bei den offenen Punkten.",
+     "staerke": "Die Prüfliste vor der Abgabe ist ehrlich: Man sieht sofort, was vor der Frist noch fehlt. Mit „Trotzdem PDF erstellen“ wird nichts blind bestätigt."
+    },
+    "V2": {
+     "A": 2,
+     "B": 3,
+     "C": 3,
+     "D": 3,
+     "E": 4,
+     "F": 3,
+     "M": 2,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 5,
+     "ki_look": "Zahl in großer Schrift mit grauem Untertitel in einer Karte, sonst kaum Treffer",
+     "fehler": "Das Balkendiagramm hat keine Legende, man weiß also nicht, wofür Blau und Grau stehen. Es gibt keinen Monatsbericht, keinen CSV-Export und keine Fahrzeugwahl. „2.140 € WENIGER“ ist sehr laut, obwohl es nur eine Schätzung ist. Den Arbeitsweg sieht man nicht. Die Monatsbuchstaben sind sehr klein.",
+     "staerke": "Der Jahresüberblick ist auf einen Blick klar, und der 1-%-Vergleich ist als Schätzung samt Listenpreis gekennzeichnet."
+    },
+    "V3": {
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 3,
+     "F": 3,
+     "M": 3,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 4,
+     "ki_look": "Violett als Linkfarbe und bei der aktiven Menüleiste (typische KI-Farbe)",
+     "fehler": "Der Arbeitsweg fehlt, es gibt nur geschäftlich und privat. In der Menüleiste steht die Zahl offener Fahrten als Text („Eingang 3“) statt als Abzeichen und hat keine Symbole. Die Mini-Vorschau ist eine Zusammenfassung, nicht das echte Dokument. Bei langen Sprachen werden die zwei Knöpfe nebeneinander eng.",
+     "staerke": "Alles Wichtige steht oben: Monat und Fahrzeug wählen, Vorschau, PDF und CSV teilen. Gelber Hauptknopf passt zur Kappe; Hinweis auf Änderungsprotokoll."
+    },
+    "V4": {
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 2,
+     "F": 3,
+     "M": 2,
+     "sichtbar_anders": 4,
+     "aufbau_anders": 4,
+     "ki_look": "viel Violett und Lavendel (CSV-Knopf, Balken, Links): starker KI-Farbtreffer",
+     "fehler": "Der Arbeitsweg fehlt. Der lavendelfarbene CSV-Knopf hat wenig Kontrast. Der Bildschirm ist sehr dicht und auf kleinen iPhones lang. Den Fahrtenbuchwert des 1-%-Vergleichs ohne Erklärung als Hauptzahl zu zeigen, kann verwirren.",
+     "staerke": "Der 1-%-Vergleich ist vorbildlich ehrlich: Alle Annahmen sind offen genannt, man kann sie bearbeiten, und es heißt ausdrücklich „Keine Steuerersparnis ausgewiesen“."
+    },
+    "V5": {
+     "A": 5,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 3,
+     "M": 5,
+     "sichtbar_anders": 6,
+     "aufbau_anders": 6,
+     "ki_look": "keine Treffer; harte Rahmen, gestrichelter Siegelkasten, Schraffur und eckige Formen statt Schattenkarten",
+     "fehler": "Wofür der schraffierte Teil des Balkens steht, wird nicht erklärt. Der Hinweis zur Schätzung über den Knöpfen ist sehr klein. Zwischen der Liste und den Knöpfen klafft eine große Lücke. Die fünfteilige Monatsleiste und „PDF FÜRS FINANZAMT TEILEN“ in Großbuchstaben werden in langen Sprachen eng.",
+     "staerke": "Am vollständigsten: Zeitraum mit einem Tipp, Arbeitsweg getrennt ausgewiesen, Prüfsumme und „1 Änderung mit Grund“. Das offene Gelb-Kästchen „4 Fahrten noch offen, fehlen in den Summen“ setzt die Markenidee wörtlich um. Ein großer PDF-Knopf fürs Finanzamt und CSV für die Steuerberatung."
+    },
+    "V6": {
+     "A": 3,
+     "B": 2,
+     "C": 4,
+     "D": 3,
+     "E": 4,
+     "F": 2,
+     "M": 2,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 5,
+     "ki_look": "keine Treffer",
+     "fehler": "Die Vorschau ist winzig und auf dem iPhone kaum lesbar. Dieselben Zeilen stehen dreimal da, die Platzhalterdaten wirken fehlerhaft. Man kann Zeitraum und Fahrzeug nicht wählen, und es gibt weder Summen noch einen Hinweis auf offene Fahrten.",
+     "staerke": "Man sieht das echte Dokument vor dem Teilen, mit Prüfsumme und Änderungsprotokoll (wirkt amtlich)."
+    },
+    "beste": "V5",
+    "begruendung": "V5 deckt die ganze Abgabe auf einem Bildschirm ab: Zeitraum, Aufteilung samt Arbeitsweg, Prüfsumme, offene Fahrten in Gelb und zwei klar benannte Exportknöpfe. Die Ersparnis steht ehrlich als Schätzung da, und offene Fahrten werden nicht still mitgezählt. Die Variante sieht am wenigsten nach Marktführer oder KI-Standard aus und trifft die Kilometerstein-Idee am besten.",
+    "uebernehmen": "Aus V4: Die Annahmen zum 1-%-Vergleich offen auflisten, einen Link „Annahmen bearbeiten“ anbieten und den Satz „Keine Steuerersparnis ausgewiesen“ übernehmen. Aus V1: Die offenen Punkte als antippbare Prüfliste mit „x von y erledigt“ zeigen, die direkt zum Eingang führt. Aus V6 bzw. V3: Eine echte PDF-Vorschau einbauen, die man mit „Vergrößern“ öffnet. Außerdem fehlt eine Legende für den schraffierten Balkenteil. Die große Lücke sollte mit der Vorschau gefüllt werden. Der Hinweis zur Schätzung braucht mindestens 13 pt."
+   }
+  },
+  "mehr": {
+   "zuordnung": {
+    "MF": "C1",
+    "V1": "C3",
+    "V2": "C4",
+    "V3": "C5",
+    "V4": "Ab",
+    "V5": "Aa",
+    "V6": "C2"
+   },
+   "pruefer": {
+    "V1": {
+     "A": 2,
+     "B": 4,
+     "C": 2,
+     "D": 3,
+     "E": 3,
+     "F": 3,
+     "M": 2,
+     "sichtbar_anders": 4,
+     "aufbau_anders": 3,
+     "ki_look": "kaum: keine Schattenkarten, keine Verläufe; reine Schalterliste ohne Gruppen wirkt wie generische Einstellungsliste",
+     "fehler": "Fahrzeuge, Orte, Sprache und Abo werden auf einen Bereich „Verwalten“ verwiesen, der nicht zu sehen ist – Sackgasse. Die Überschrift „SCHALTER“ passt nicht zum Reiter „Mehr“. Die Schalter haben eckige, eigenwillige Knöpfe, deren Zustand (an/aus) nicht sofort klar ist. Unten bleibt viel ungenutzte Fläche.",
+     "staerke": "Die wichtigsten Automatik-Schalter (Erfassung, Arbeitszeit, Orte, Frist-Erinnerung) sind mit einem Tipp erreichbar, große Zeilen."
+    },
+    "V2": {
+     "A": 2,
+     "B": 3,
+     "C": 2,
+     "D": 2,
+     "E": 2,
+     "F": 2,
+     "M": 2,
+     "sichtbar_anders": 4,
+     "aufbau_anders": 4,
+     "ki_look": "Treffer: 2×3-Kacheln mit kleinem grauem Untertitel und großem Wert – typisches KI-Kachelmuster",
+     "fehler": "„Sicherung 12.12.“ und „Arbeitszeit 7–18“ ohne Zusammenhang – man weiß nicht, ob die Sicherung gut ist oder fehlt. Es gibt keine Hinweise, dass die Kacheln antippbar sind (kein Pfeil). Datenschutz, Erinnerungen und Auto-Erfassung fehlen. Halbbreite Kacheln brechen bei langen Wörtern (z. B. „Arbeitszeitmodell“, „Datensicherung“ auf Finnisch/Ungarisch) schnell um. Großbuchstaben-Werte sind bei langen Fahrzeugnamen heikel.",
+     "staerke": "Sehr kompakt, alle Kernwerte auf einen Blick, kräftige Schrift."
+    },
+    "V3": {
+     "A": 3,
+     "B": 4,
+     "C": 3,
+     "D": 5,
+     "E": 2,
+     "F": 4,
+     "M": 2,
+     "sichtbar_anders": 3,
+     "aufbau_anders": 2,
+     "ki_look": "generische Einstellungsliste mit Suchfeld (iOS-Standard), sonst keine KI-Muster",
+     "fehler": "Sehr nah am gewohnten iOS-/Marktführer-Aufbau. Abo, Erinnerungen und Auto-Erfassung fehlen. Die Untertitel sind klein und grau (schwach bei Sonnenlicht). Die Zeile „Orte“ wird mit „…“ abgeschnitten.",
+     "staerke": "Ehrliche, nützliche Untertitel (Kennzeichen, „zuletzt 12.12.2026“, „alles auf diesem iPhone“), Suchfeld, robust für lange Texte und große Schrift."
+    },
+    "V4": {
+     "A": 4,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 4,
+     "F": 3,
+     "M": 3,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 4,
+     "ki_look": "Treffer: violette Akzentfarbe (Links, aktiver Reiter); dunkle Hervorhebungskarte, aber ohne Schatten/Verlauf",
+     "fehler": "Violett passt nicht zur blau-gelben Marke. „Gratis verwalten“ ist missverständlich formuliert. Die Menüleiste hat keine Symbole und „Eingang 3“ ist kein echtes Abzeichen. Die sieben Wochentagsknöpfe werden in anderen Sprachen und bei großer Schrift eng. Weiß/Gelb auf Schwarz ist kräftig, aber der Block ist sehr dominant.",
+     "staerke": "Der Sicherungshinweis („Noch keine Sicherung … Fahrten fehlen sonst“) ist ehrlich und deutlich, mit klarer Handlung. Auto-Erfassung und Arbeitszeiten stehen sichtbar oben, die Arbeitstage lassen sich direkt umschalten, und „Nur auf diesem iPhone“ steht im Kopf."
+    },
+    "V5": {
+     "A": 4,
+     "B": 5,
+     "C": 5,
+     "D": 5,
+     "E": 4,
+     "F": 4,
+     "M": 4,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 3,
+     "ki_look": "Treffer: violette Gruppenüberschriften und Links; sonst keine Karten, Schatten oder Kacheln – saubere Liste",
+     "fehler": "Violett statt Markenblau. Der Sicherungsstatus („Exportieren“) zeigt nicht, wann zuletzt gesichert wurde. Die Menüleiste hat keine Symbole. Das gelbe Kennzeichen wirkt eher britisch als deutsch (kein EU-Feld).",
+     "staerke": "Am klarsten gegliedert („Fahrten erfassen“ / „Auf diesem iPhone“). Die Grenzen werden ehrlich genannt („Ohne Konto“, „Berichte für bis zu 15 Fahrten pro Monat“), der Tachostand steht dabei („42.386 km zuletzt eingetragen“). Fette Beschriftungen bei hohem Kontrast, alle Werte mit Pfeil."
+    },
+    "V6": {
+     "A": 5,
+     "B": 4,
+     "C": 5,
+     "D": 4,
+     "E": 5,
+     "F": 2,
+     "M": 5,
+     "sichtbar_anders": 6,
+     "aufbau_anders": 5,
+     "ki_look": "kaum: keine Schatten, keine Verläufe, kein Violett; die Chip-Knöpfe (Sprache/Sicherung/Abo/Hilfe) wirken leicht generisch",
+     "fehler": "Falscher Markenname „SO ORDNET WEGBUCH VOR“ statt Kilovia. Der Seitenrand ist sehr knapp (ca. 12 px), die Schalter kleben am rechten Rand. Ganze Sätze mit unterstrichenen Werten brechen in langen Sprachen (DE/FI/HU) und bei großer Schrift stark um. Die Chips umbrechen ungleichmäßig, „Hilfe“ steht allein. Die Schalter haben dieselbe unklare eckige Form wie V1.",
+     "staerke": "Am eigenständigsten und am stärksten zur Marke passend: Kennzeichen mit EU-Feld, Tachostand als Zählwerk mit gelber letzter Ziffer (die „gelbe Kappe“), Regeln als lesbare Sätze („Erinnern, wenn eine Fahrt 5 Tage offen ist“) mit direkt antippbaren Werten. Ehrlicher Hinweis: „Bleibt auf diesem iPhone. Kein Konto, keine Cloud. Sicherung nur, wenn Sie sie selbst exportieren.“ Der Preis ist offen genannt."
+    },
+    "beste": "V6",
+    "begruendung": "V6 zeigt am klarsten, was die App automatisch tut, und man kann die Regeln direkt in einem Satz ändern. Sie wirkt mit Kennzeichen und Zählwerk eigenständig und passt am besten zum Kilometerstein mit gelber Kappe. Sie ist ehrlich zu Datenspeicherung und Preis. Schwächen sind der falsche Name „Wegbuch“, zu enge Ränder und Satzzeilen, die in anderen Sprachen leicht umbrechen.",
+    "uebernehmen": "Aus V4: den deutlichen Warnblock „Noch keine Sicherung – bei Verlust fehlen Fahrten“ samt direkter Export-Aktion, in Markenblau statt Rot/Violett. Aus V5: die Gruppenüberschriften („Fahrten erfassen“ / „Auf diesem iPhone“), die klare Abo-Grenze („bis zu 15 Fahrten pro Monat“) und den Tachostand-Text „zuletzt eingetragen“. Aus V3: unter Sicherung „zuletzt 12.12.2026“ anzeigen und die Untertitel-Logik für Orte und Fahrzeuge übernehmen. Dazu umsetzen: „Wegbuch“ durch „Kilovia“ ersetzen, den Seitenrand auf 16–20 px vergrößern, die Schalter als iOS-übliche runde Schalter mit klarer An/Aus-Farbe gestalten und die Satzzeilen so anlegen, dass sie zweizeilig umbrechen dürfen, mit dem Schalter oben bündig."
+   }
+  },
+  "ersteinrichtung": {
+   "zuordnung": {
+    "V1": "Ab",
+    "V2": "Aa"
+   },
+   "pruefer": {
+    "V1": {
+     "A": 4,
+     "B": 4,
+     "C": 3,
+     "D": 3,
+     "E": 4,
+     "F": 3,
+     "M": 2,
+     "sichtbar_anders": null,
+     "aufbau_anders": 5,
+     "ki_look": "Kaum Treffer: keine Schattenkarten, keine Verläufe, keine Kreis-Symbole. Ein Treffer: Datum in Violett (01.01.2026), das passt nicht zur Farbwelt aus Blau und Gelb.",
+     "fehler": "Oben steht „Wegbuch“ statt „Kilovia“. Die sechs festen Ziffernkästen reichen nicht für Tachostände mit 7 Stellen, und mit großer Schrift oder auf kleinen iPhones wird es eng. „Zahl ändern“ deutet an, dass man die Ziffern nicht direkt antippen und ändern kann (unklar, das kostet einen Tipp). Die Grenzen werden nur knapp erklärt: Es fehlt ein Hinweis zu Standort und Bewegung. Hellgraue Hilfstexte auf hellem Grund haben schwachen Kontrast. Die dunkle obere Hälfte und das helle Formular darunter wirken wie zwei getrennte Bildschirme.",
+     "staerke": "Der Tachostand ist das Hauptelement und sieht aus wie ein Zählwerk; die letzte Stelle ist gelb, das erinnert an die gelbe Kappe. Der Knopf wiederholt den Wert („Mit 35.186 km beginnen“), so sieht man vor dem Bestätigen, was übernommen wird. Ohne Anmeldung, in einem Schritt fertig, das Wichtigste steht oben."
+    },
+    "V2": {
+     "A": 4,
+     "B": 4,
+     "C": 5,
+     "D": 5,
+     "E": 3,
+     "F": 2,
+     "M": 1,
+     "sichtbar_anders": null,
+     "aufbau_anders": 4,
+     "ki_look": "Leichte Treffer: Violett für Datum, Link „Fahrzeugname ergänzen“ und Sprachwahl, also eine typische KI-Farbe als Akzent. Das Formular mit Unterstrich-Feldern wirkt standardmäßig, ohne eigenes Merkmal. Keine Schattenkarten, keine Kacheln, keine Verläufe.",
+     "fehler": "Darstellungsfehler: Der Hinweiskasten („Kein Konto nötig. Standortzugriff erst, wenn du … die automatische Erfassung einschaltest“) wird vom Knopf „Fahrtenbuch anlegen“ überdeckt, der Text ist abgeschnitten. Mit längeren Sprachen oder großer Schrift wird das schlimmer. Oben steht „Wegbuch“ statt „Kilovia“. Weder Kilometerstein noch gelbe Kappe kommen in der Gestaltung vor, nur der gelbe Knopf.",
+     "staerke": "Ein klares, vertrautes Formular: Kennzeichen, Tachostand in einem einzigen Feld mit der Einheit km (verträgt beliebig viele Stellen), Ablesedatum. Sehr ehrlich, denn es sagt, dass kein Konto nötig ist, wann der Standort abgefragt wird und dass alles lokal bleibt. Große, kontrastreiche Eingaben."
+    },
+    "beste": "V1",
+    "begruendung": "V1 stellt den Tachostand als Zählwerk in den Mittelpunkt, sieht damit eigenständig aus und zeigt vor dem Bestätigen den genauen Startwert im Knopf. V2 ist ehrlicher und vertrauter, hat aber einen sichtbaren Überlappungsfehler und wirkt wie ein Standardformular. Beide tragen fälschlich den Namen „Wegbuch“ statt „Kilovia“.",
+    "uebernehmen": "Aus V2: den Hinweis „Kein Konto nötig. Standortzugriff erst, wenn du die automatische Erfassung einschaltest. Einträge werden lokal gespeichert.“ übernehmen, aber vollständig sichtbar über dem Knopf und nicht von ihm verdeckt. Ebenfalls aus V2: die Einheit „km“ direkt am Wert und den Hilfstext „Ganze Kilometer vom Tacho übernehmen“. Bei V1 die Ziffernkästen direkt antippbar machen (oder eine Eingabe in einem Feld zulassen) und bis 7 Stellen erweitern, mit Umbruch bei großer Schrift. Den Namen „Wegbuch“ durch „Kilovia“ mit dem Kilometerstein-Symbol ersetzen. Violett durch das Blau aus dem Logo ersetzen und das Gelb gezielt als „Kappe“ einsetzen (z. B. auf der letzten Ziffer, wie in V1)."
+   }
+  },
+  "stil": {
+   "zuordnung": {
+    "S1": "A-Kilometersatz",
+    "S2": "C-Strassenatlas",
+    "S3": "C-Wegweiser",
+    "S4": "C-Kassenbuch",
+    "S5": "C-Leitplanke",
+    "S6": "C-Fahrzeugschein"
+   },
+   "pruefer": {
+    "S1": {
+     "A": 4,
+     "B": 3,
+     "C": 4,
+     "D": 4,
+     "E": 3,
+     "F": 3,
+     "M": 3,
+     "generisch": false,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 5,
+     "ki_look": "Violett/Lavendel für Fristen und markierte Tage (typische KI-Farbe); sonst keine Schattenkarten, keine Verläufe, keine Symbolkreise",
+     "fehler": "Die Wisch-Hinweise (← Privat / Wischen / Geschäftlich →) kleben direkt an der Trennlinie unter der letzten Fahrt und wirken überlappend. Oben steht „03 offen“ mit führender Null in Schreibmaschinenschrift, unten „3“: das passt nicht zusammen. Lila Text auf hellgrauem Grund hat im Sonnenlicht zu wenig Kontrast. Viel kleiner grauer Text.",
+     "staerke": "Kalenderleiste zeigt die Frist sehr greifbar (heute / in 2 / in 5 Tagen). „Vorschlag“ wird ehrlich als Vorschlag benannt. Gelbe km-Schilder erinnern an Kilometertafeln."
+    },
+    "S2": {
+     "A": 5,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 5,
+     "F": 3,
+     "M": 5,
+     "generisch": false,
+     "sichtbar_anders": 6,
+     "aufbau_anders": 4,
+     "ki_look": "keine Treffer: eckige Flächen, keine Schatten, keine Verläufe, kein Violett",
+     "fehler": "Alles in schmalen Großbuchstaben: Das wird bei langen Wörtern (8 Sprachen) und großer Schrift eng, der Hauptknopf bricht schon jetzt auf zwei Zeilen um. Gelb steht gleichzeitig für die Frist (Kopf) und für „dienstlich“ (Balken, Kästchen); die Bedeutung von Gelb ist also nicht eindeutig. Die Legende und die Wisch-Hinweise sind sehr klein.",
+     "staerke": "Wirkt am stärksten wie ein Straßenschild oder Kilometerstein: gelbe Kappe oben mit 7-Tage-Frist, kräftige Schrift, amtlich und ruhig. Die rote Fläche „BIS MORGEN“ springt sofort ins Auge. Hebt sich klar vom blau-türkisen Marktführer ab."
+    },
+    "S3": {
+     "A": 5,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 3,
+     "F": 4,
+     "M": 5,
+     "generisch": false,
+     "sichtbar_anders": 4,
+     "aufbau_anders": 4,
+     "ki_look": "keine Treffer, aber das Blau liegt nah an der Farbwelt des Marktführers",
+     "fehler": "Das kräftige Blau rückt die App farblich in die Nähe des Marktführers (Blau-Weiß). Schmale Großbuchstaben wie bei S2, die Wörter laufen aber nicht über. Die Legende ist sehr klein.",
+     "staerke": "Nutzt genau die Farben des Logos, und Gelb bedeutet hier eindeutig „offen / bald fällig“: Das ist die gelbe Kappe aus der Markenidee. Der Hauptknopf bleibt einzeilig."
+    },
+    "S4": {
+     "A": 5,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 5,
+     "F": 3,
+     "M": 3,
+     "generisch": false,
+     "sichtbar_anders": 6,
+     "aufbau_anders": 4,
+     "ki_look": "keine Treffer",
+     "fehler": "„Ingolstadt, Brandl Metall…“ wird abgeschnitten. Rot als Hauptfarbe wirkt eher alarmierend oder behördlich und passt nicht zur gelben Kappe. Die Serifenschrift läuft bei langen Wörtern breit.",
+     "staerke": "Die Serifenschrift in normaler Groß-/Kleinschreibung ist gut lesbar und wirkt amtlich verlässlich. Sehr eigenständig, deutlich anders als der Marktführer."
+    },
+    "S5": {
+     "A": 5,
+     "B": 3,
+     "C": 4,
+     "D": 4,
+     "E": 4,
+     "F": 3,
+     "M": 3,
+     "generisch": false,
+     "sichtbar_anders": 6,
+     "aufbau_anders": 4,
+     "ki_look": "keine Treffer",
+     "fehler": "Die sehr schmale Großbuchstabenschrift ist bei kleiner Größe (NOCH 3 TAGE, KM, Menü) schwer lesbar. „Brandl Metallb…“ wird abgeschnitten. Orange statt Gelb weicht vom Logo ab und erinnert an Baustelle oder Sport-Apps.",
+     "staerke": "Wirkt kräftig und auffällig, die Frist im Kopf ist klar."
+    },
+    "S6": {
+     "A": 5,
+     "B": 4,
+     "C": 4,
+     "D": 4,
+     "E": 3,
+     "F": 3,
+     "M": 2,
+     "generisch": true,
+     "sichtbar_anders": 5,
+     "aufbau_anders": 4,
+     "ki_look": "blasser Mintgrau-Hintergrund, neutrale Groteskschrift, gedeckte Rot-Schwarz-Palette: eine typische Vorlage ohne eigene Note",
+     "fehler": "„Brandl Metall…“ wird abgeschnitten. Kein Gelb und kein Blau, also kein Bezug zum Logo. Der schwarze Kopf wirkt schwer.",
+     "staerke": "Ruhig und sachlich, gute Lesbarkeit durch normale Groß-/Kleinschreibung und klare Schrift."
+    },
+    "beste": "S2",
+    "begruendung": "S2 wirkt am meisten wie Kilovia: ein gelbes Schild oben, das die offene Frist zeigt, dazu kräftige Straßenschild-Schrift. S2 ist gut zu bedienen und klar anders als der Marktführer. S4 liegt bei der Summe gleichauf, passt aber weniger zur Marke.",
+    "uebernehmen": "Aus S3: Gelb nur für „offen / Frist“ verwenden und „dienstlich“ in Blau oder Dunkel einfärben, damit die gelbe Kappe eine eindeutige Bedeutung hat; dazu das Logo-Blau sparsam als Zweitfarbe. Aus S4/S6: Fahrtnamen, Fristen und den Hauptknopf in normaler Groß-/Kleinschreibung statt nur in Großbuchstaben setzen, das hilft bei langen Wörtern, 8 Sprachen und großer Schrift; Großbuchstaben nur für kurze Etiketten. Aus S1: das Wort „Vorschlag“ bei vorgeschlagenen Einordnungen und eventuell die Kalenderleiste mit den Fristtagen. Außerdem die Legende und die Wisch-Hinweise größer machen (mindestens 13 pt) und lange Ziele umbrechen statt abschneiden."
+   }
+  }
+ },
+ "claude": {
+  "eingang": {
+   "C1": [
+    3,
+    4,
+    3,
+    5,
+    1,
+    4,
+    1
+   ],
+   "C2": [
+    5,
+    4,
+    3,
+    4,
+    5,
+    3,
+    4
+   ],
+   "C3": [
+    3,
+    4,
+    4,
+    4,
+    4,
+    3,
+    3
+   ],
+   "C4": [
+    3,
+    5,
+    4,
+    4,
+    4,
+    4,
+    3
+   ],
+   "C5": [
+    3,
+    3,
+    4,
+    3,
+    4,
+    4,
+    2
+   ],
+   "Aa": [
+    5,
+    5,
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "Ab": [
+    4,
+    5,
+    4,
+    4,
+    5,
+    2,
+    4
+   ]
+  },
+  "einordnen": {
+   "C1": [
+    3,
+    4,
+    3,
+    5,
+    1,
+    4,
+    1
+   ],
+   "C2": [
+    5,
+    4,
+    5,
+    4,
+    5,
+    4,
+    3
+   ],
+   "C3": [
+    4,
+    5,
+    3,
+    4,
+    4,
+    5,
+    3
+   ],
+   "C4": [
+    2,
+    4,
+    4,
+    3,
+    4,
+    3,
+    2
+   ],
+   "C5": [
+    5,
+    4,
+    5,
+    4,
+    5,
+    4,
+    4
+   ],
+   "Aa": [
+    4,
+    5,
+    4,
+    5,
+    3,
+    4,
+    3
+   ],
+   "Ab": [
+    4,
+    4,
+    5,
+    4,
+    5,
+    2,
+    3
+   ]
+  },
+  "plus": {
+   "C1": [
+    4,
+    4,
+    3,
+    5,
+    1,
+    5,
+    1
+   ],
+   "C2": [
+    5,
+    4,
+    4,
+    4,
+    5,
+    3,
+    5
+   ],
+   "C3": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2,
+    2
+   ],
+   "C4": [
+    4,
+    5,
+    3,
+    4,
+    3,
+    4,
+    2
+   ],
+   "C5": [
+    4,
+    4,
+    3,
+    4,
+    4,
+    4,
+    2
+   ],
+   "Aa": [
+    4,
+    5,
+    4,
+    4,
+    4,
+    5,
+    4
+   ],
+   "Ab": [
+    4,
+    5,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "fahrten": {
+   "C1": [
+    3,
+    4,
+    2,
+    5,
+    1,
+    4,
+    1
+   ],
+   "C2": [
+    5,
+    3,
+    5,
+    4,
+    5,
+    3,
+    4
+   ],
+   "C3": [
+    3,
+    4,
+    3,
+    4,
+    3,
+    4,
+    2
+   ],
+   "C4": [
+    2,
+    3,
+    3,
+    3,
+    4,
+    2,
+    2
+   ],
+   "C5": [
+    4,
+    3,
+    4,
+    3,
+    4,
+    3,
+    2
+   ],
+   "Aa": [
+    5,
+    5,
+    5,
+    4,
+    5,
+    4,
+    5
+   ],
+   "Ab": [
+    4,
+    4,
+    5,
+    4,
+    4,
+    4,
+    3
+   ]
+  },
+  "bericht": {
+   "C1": [
+    3,
+    4,
+    3,
+    5,
+    1,
+    4,
+    1
+   ],
+   "C2": [
+    5,
+    4,
+    5,
+    4,
+    5,
+    4,
+    5
+   ],
+   "C3": [
+    4,
+    2,
+    4,
+    4,
+    4,
+    4,
+    3
+   ],
+   "C4": [
+    2,
+    4,
+    2,
+    3,
+    4,
+    3,
+    2
+   ],
+   "C5": [
+    3,
+    4,
+    5,
+    3,
+    4,
+    4,
+    2
+   ],
+   "Aa": [
+    5,
+    5,
+    3,
+    4,
+    4,
+    5,
+    3
+   ],
+   "Ab": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    3
+   ]
+  },
+  "mehr": {
+   "C1": [
+    4,
+    4,
+    3,
+    5,
+    1,
+    4,
+    1
+   ],
+   "C2": [
+    4,
+    3,
+    5,
+    3,
+    5,
+    3,
+    4
+   ],
+   "C3": [
+    3,
+    4,
+    3,
+    4,
+    3,
+    4,
+    2
+   ],
+   "C4": [
+    4,
+    3,
+    3,
+    3,
+    2,
+    3,
+    2
+   ],
+   "C5": [
+    4,
+    4,
+    4,
+    4,
+    2,
+    5,
+    2
+   ],
+   "Aa": [
+    4,
+    5,
+    4,
+    5,
+    2,
+    5,
+    3
+   ],
+   "Ab": [
+    5,
+    5,
+    5,
+    4,
+    3,
+    4,
+    3
+   ]
+  },
+  "ersteinrichtung": {
+   "Aa": [
+    5,
+    5,
+    5,
+    5,
+    3,
+    3,
+    3
+   ],
+   "Ab": [
+    4,
+    4,
+    5,
+    4,
+    5,
+    3,
+    5
+   ]
+  },
+  "stil": {
+   "C-Wegweiser": [
+    4,
+    4,
+    4,
+    4,
+    3,
+    4,
+    5
+   ],
+   "A-Kilometersatz": [
+    4,
+    5,
+    4,
+    4,
+    3,
+    5,
+    3
+   ],
+   "C-Kassenbuch": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    3,
+    2
+   ],
+   "C-Fahrzeugschein": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    3,
+    2
+   ],
+   "C-Leitplanke": [
+    4,
+    3,
+    4,
+    4,
+    4,
+    3,
+    2
+   ],
+   "C-Strassenatlas": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    3,
+    4
+   ]
+  }
+ }
+}

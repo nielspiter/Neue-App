@@ -4,6 +4,13 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 14.12.2026 ~21:30 Wien (Konto 2, Teil 2): **Astra-Entwürfe Runde 1 ausgewertet** (`entwuerfe/abstimmung.md`, Astra-HTML + Bilder in `entwuerfe/astra/`):
+  Platz 1 Claude bei Eingang, Einordnen (neu C2 statt C5), Plus, Bericht, Mehr; **Astra** bei Fahrten („Tachokette“) und Ersteinrichtung;
+  Grundstil neu Claude „Straßenatlas“ (vor Wegweiser und Astras „Kilometersatz“). Runde 2 an Astra gestellt (`frage-design-wegbuch-2`, cznay1).
+  Stilwechsel erst nach Astras Antwort; vorher bauen (stil-unabhängig): „N vollständige bestätigen“, Datensicherung in Mehr, Fahrten als Tachokette.
+  **Video-Auswertung** fertig (`VIDEO_AUSWERTUNG.md`, 28 Videos): nächste Bauaufgaben 1) Mitteilung nach erkannter Fahrt mit Geschäftlich/Privat,
+  2) Rückgängig 5 s nach Wisch/Alle bestätigen, 3) Anlass zum Antippen + Partner-Vorschläge, 4) Fahrt von Hand mit Adress-/Routen-km, 5) Fahrten zusammenführen.
+  Offen: App-Symbol an neuen Stil anpassen (`marke/`). Fahrzeug nachträglich wechseln hat ein anderer Chat gebaut (Commit 90d507b2).
 - 14.12.2026 ~21:00 Wien (Konto 1, ein Schritt nach Regel 18:05, Konto 2 seit 3 h ohne Commit): **Fahrzeug wechseln** – Fahrzeugwahl im Fahrt-Blatt jetzt auch beim Ändern/Einordnen (vorher nur bei neuer Fahrt); Änderung wird wie jede andere mit Grund protokolliert. Offen aus RECHERCHE.md: Berichts-Erinnerung, Kurzbefehle.
 - 14.12.2026 (Konto 2, Teil 2): **Rückfahrt und Fahrt aufteilen gebaut** (nicht kompiliert): Regeln `Rules.returnTrip` / `Rules.split` (Logbook.swift),
   `LogbookStore.split` (erster Teil Korrekturzeile „Aufgeteilt“, zweiter Teil offen im Eingang), Knöpfe im Fahrt-Blatt (Ändern + Einordnen),
