@@ -59,6 +59,18 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
 ## Offen (nächste Schritte, in dieser Reihenfolge)
 1. Testversion 2 ist auf TestFlight (Lauf 49309863113 erfolgreich, 15:12 UTC). Fotolauf 49311404075 wartet seit 14:52 UTC in der
    Warteschlange (vermutlich kein freier Mac-Läufer/Budget) – Ergebnis prüfen, wenn er läuft (Fotos in docs/screenshots/, Sprachen sichtbar?).
-2. Design-Abstimmung mit Astra (SOLL.md 17:45) inkl. Blindprüfung „Kein KI-Look“ (18:15 B, Punkt in SOLL.md); Platz 1 sofort bauen.
+2. Design-Abstimmung mit Astra (SOLL.md 17:45) inkl. „Kein KI-Look“ (18:15 B, Punkt steht in SOLL.md); Platz 1 danach sofort bauen
+   (Vorab-Zusage des Inhabers 18:15 A, keine Frage mehr). Vorbereitet (Konto 2, 14.12. ~16:40 Wien):
+   - Bilder der aktuellen Entwurfsseite gerendert: `entwuerfe/bilder/v2/<bildschirm>-<1..5>.jpg` (heute, fang, leiste, liste,
+     statistik, beiss, ich; Variante 1 = Nachzeichnung Fishbrain, wird nie gebaut) und `grunddesign.jpg`.
+     Neu rendern: `node Apps/Fangbuch/entwuerfe/shot.js <abs. Pfad auswahl.html> <abs. Ausgabeordner>` (Skript: Playwright, `.dev`-Elemente je `#s-<id>`).
+   - Vor Astra laut 17:45 Schritt 1 erst selbst nachprüfen: Mindestabstand ≥ 4/6 (17:15), Aufbau ≥ 3/6 (17:30), Verbotsliste KI-Look
+     (18:15 B: z. B. Symbol im farbigen Kreis vor jeder Zeile, 2×2-Kacheln, gleich runde Karten mit Schatten, zentrierte Leer-Zustände),
+     Stilregister `koordination/STILREGISTER.md` (cznay1) um „Hauptelement Startbildschirm“ und „Diagrammart“ für Fangbuch ergänzen.
+     Durchfallende Varianten in `auswahl.html` neu entwerfen, Bewertung A–F in `entwuerfe/bewertung.md`.
+   - Astra-Lauf: Auftrag `docs/qualitaet/gegenlesen/eingabe/design-fangbuch-auftrag.md` + Bilder (≤ 16 je Lauf, also in Teilen) auf
+     cznay1 ablegen und eine Zeile `design-fangbuch-1: <Auftrag> <Bilder…>` in `docs/qualitaet/gegenlesen/anfrage.txt` (cznay1, fetch+rebase)
+     – der Push startet „Konzept-Gegenlesen“ (.github/workflows/gegenlesen.yml). Kosten je Zeile in docs/qualitaet/kosten.md, Rahmen 40 $
+     für alle Apps. Bis zu 3 Runden, Ergebnis in `entwuerfe/abstimmung.md`.
 3. Offene Punkte aus STORE.md: Bezahlseite verspricht „∞“, der Vermittler hat keine faire Obergrenze – klären; Name/Marke, Preis (Inhaber).
 4. Freigabe nach Messlatte, Einreichen nur mit Ja des Inhabers.
