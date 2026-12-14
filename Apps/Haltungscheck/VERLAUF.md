@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis. Die jüngste Anweisung zum Projekt gilt.
 
+- 14.12. 02:20 · Konto 2 · Steuerung Konto 2: „Lies Apps/Haltungscheck/UEBERGABE.md … und mach weiter“ · ÜBERNOMMEN gemeldet; Recherche `leitbild-recherche.md` und `LEITBILD.md` (Leitbild Hevy, Abgleich Strong, Soll mit Menü Verlauf · Training · Ich, Technik-Prüfung als Reiter der Übungs-Seite) fertig; als Nächstes Entwurfsseite Platz 1–4
 - 14.12. 01:55 · Konto 1 · Steuerung: Gesprächsbuch führen (SOLL.md Nachtrag 02:20) · diese Datei angelegt
 - 14.12. 01:50 · Konto 1 · Steuerung: „Konto 2 übernimmt das Trainings-Tagebuch … UEBERGABE.md fertig schreiben, ÜBERGEBEN an Konto 2“ · Zweig gepusht, `UEBERGABE.md` geschrieben, Meldung „ÜBERGEBEN an Konto 2“; Konto 1 wartet auf Ansprache
 - 14.12. 01:10 · Konto 1 · Steuerung: Rückmeldungen nur noch in `koordination/meldungen/an-steuerung.md` · Stand-Zeile eingetragen
