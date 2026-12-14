@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "TradingView (Branchenführer Umsatz/Bewertungen); Kernablauf-Leitbild getquin (Depot-Tracker DACH)",
  "kurz": "Depotlupe: eigenes Depot verstehen – Abrechnung fotografieren, Kosten, Freibetrag, Ausschüttungen klar erklärt. Keine Anlageberatung.",
- "aktualisiert": "2026-12-14 22:00 Wien",
+ "aktualisiert": "2026-12-14 23:00 Wien",
  "von": "1 App-Programmierung › Börse (Konto 2)",
  "ampel": "gruen",
  "fortschritt": 35,
  "stand": "Grundgerüst der App steht (5 Reiter, Dokument-Erfassung, Kosten, Steuer je Land, 8 Sprachen). Erster Prüflauf läuft; Astra-Entwürfe und gemeinsame Wahl folgen, dann Platz 1 einbauen.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf auswerten, Astra-Entwürfe einordnen, Platz 1 je Bildschirm einbauen (Stil „Sparbuch“ vorläufig).",
+ "naechstes": "Teil 2: internationaler Name mit Astra, Prüflauf auswerten, Platz 1 einbauen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -380,6 +380,16 @@
    "ergebnis": "",
    "link": "",
    "stunden": 4
+  },
+  {
+   "nr": 37,
+   "phase": "Soll",
+   "titel": "Internationaler Name, Markenidee, App-Symbol (Claude + Astra, SOLL.md 19:40/19:50)",
+   "status": "in_arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Claude-Vorschläge in Apps/Boerse/marke/name-claude.md; Astra-Lauf frage-name-boerse-1 eingereicht",
+   "link": "",
+   "stunden": 3
   }
  ],
  "meilensteine": [
