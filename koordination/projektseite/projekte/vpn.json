@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "NordVPN",
  "kurz": "VPN zur eigenen FRITZ!Box: 1 Tipp nach Hause, Auto-Schutz in fremden WLANs, WLAN-Prüfung. Kein Server-Abo.",
- "aktualisiert": "2026-12-14 20:00 Wien",
+ "aktualisiert": "2026-12-14 22:00 Wien",
  "von": "1 App-Programmierung › VPN (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 12,
- "stand": "Leitbild (NordVPN) und Soll fertig; eigene Nische: Tunnel zum eigenen Router statt Server-Abo. Entwürfe und App-Gerüst laufen.",
+ "fortschritt": 30,
+ "stand": "Entwürfe Fassung 2 fertig (Grundstil „Statuslampen“, Platz 1 je Bildschirm Variante 2, zwei Bewerter). Liniennetz fiel bei der KI-Look-Prüfung durch. App-Gerüst Phase 1 gebaut, erster Prüflauf läuft; Platz 1 wird eingebaut. Astra blockiert (OpenAI-Guthaben leer).",
  "stand_datum": "2026-12-14",
- "naechstes": "Entwürfe mit 5 Grundstilen + Astra-Abstimmung, Bau Phase 1 (IPSec/IKEv2).",
+ "naechstes": "Prüflauf auswerten, Platz 1 einbauen, TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -108,71 +108,71 @@
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "5 Grundstile, 7 Bildschirme × 5 Varianten",
    "link": ""
   },
   {
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Zweitbewerter blind (Unter-Agent); Astra blockiert: Guthaben",
    "link": ""
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Platz 1 je Bildschirm = Variante 2, Mittel 4,15–4,47",
    "link": ""
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vorab freigegeben (18:15 A)",
    "link": ""
   },
   {
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Apps/Heimtunnel, project.yml",
    "link": ""
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Platz 1 wird eingebaut",
    "link": ""
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "IPSec/IKEv2, Auto-Schutz, WLAN-Prüfung",
    "link": ""
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
    "link": ""
   },
@@ -180,18 +180,18 @@
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "Einmalkauf 9,99 €",
    "link": ""
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "190 Schlüssel × 8 Sprachen",
    "link": ""
   },
   {
@@ -207,18 +207,18 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "check_strings grün",
    "link": ""
   },
   {
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
+   "ergebnis": "CI-Lauf 49333915889",
    "link": ""
   },
   {
@@ -372,6 +372,10 @@
   {
    "datum": "2026-12-14",
    "text": "Start durch Konto 2: Leitbild NordVPN, Soll Heimtunnel, Hürden eingetragen."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwürfe F2 + Zweitbewertung; App-Gerüst; Prüflauf gestartet."
   }
  ],
  "ergebnisse": [
@@ -381,6 +385,13 @@
    "zweig": "claude/vpn-leitbild",
    "datum": "2026-12-14",
    "fassung": "1"
+  },
+  {
+   "titel": "Entwürfe Fassung 2 (auswahl.html, Bilder, Bewertung)",
+   "repo_pfad": "Apps/Heimtunnel/entwuerfe/",
+   "zweig": "claude/vpn-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "2"
   }
  ],
  "leitbild_info": {
