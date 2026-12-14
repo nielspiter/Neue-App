@@ -1,0 +1,9 @@
+Du bist ein strenger, erfahrener App-Designer (iOS). Sieh dir die 7 Bildschirm-Entwürfe einer iPhone-App an: bild-1.png bis bild-7.png in diesem Ordner (lies alle 7 mit dem Read-Werkzeug). Du weißt nichts über Herkunft oder Absicht der Entwürfe.
+
+Beantworte ehrlich und streng, auf Deutsch, knapp:
+(a) Wirkt das leicht, modern und hochwertig wie eine aktuelle Spitzen-App, etwa Cal AI? Antwort ja/nein + 2–3 Sätze Begründung.
+(b) Sieht das aus wie von einem menschlichen Design-Studio gemacht – oder wie typischer KI-/Claude-/ChatGPT-Standard? Antwort menschlich/KI + Begründung (was genau verrät es?).
+(c) Erinnert es an Driversnote (blau-weiße Fahrtenbuch-App, Marktführer) oder an eine andere bekannte App? ja/nein + Begründung.
+(d) Note 1–10 für das Gesamtaussehen.
+(e) Die 5 wichtigsten konkreten Verbesserungen, damit es eindeutig „menschlich, leicht, hochwertig, eigenständig“ wirkt (je Punkt: Bildschirm-Nummer + was genau ändern).
+Antworte am Ende zusätzlich mit einer Zeile im Format: ERGEBNIS a=<ja|nein> b=<menschlich|KI> c=<ja|nein> note=<n>

@@ -1,0 +1,89 @@
+=============== Durchgang 1 (blind1/antwort1.txt) ===============
+## Urteil zu den 7 Entwürfen
+
+**(a) Wirkt es leicht, modern und hochwertig wie Cal AI? Nein.**
+Das Design ist sauber und stimmig, aber nicht hochwertig. Fast jeder Bildschirm ist voller Text: pro Zeile zwei bis drei Infozeilen, getrennt mit „·“, dazu Hinweistexte und Fußnoten. Cal AI wirkt durch Weißraum, Schwarz/Weiß, wenige große Zahlen und eine klare Hauptaktion pro Bildschirm. Hier konkurrieren pro Bildschirm mehrere Ebenen, Farben (Blau, Gelb, Hellblau) und Hinweise. Das wirkt eher wie ein gutes Verwaltungs-Werkzeug als wie eine Spitzen-App.
+
+**(b) Menschliches Studio oder KI-Standard? KI.**
+Die Inhalte sind fachlich klug (Tachodifferenz, Änderungsprotokoll, „Geschäftspartner fehlt“). Die Optik ist aber klassischer KI-Standard. Das verrät es:
+- Schrift im Stil von Inter bzw. SF mit sehr dünnen, riesigen Zahlen („morgen“, „703“, „48.215“).
+- Überall weiße Karten mit gleichem Radius auf hellgrauem Grund.
+- Ein kräftiges Standard-Blau für breite Pillen-Buttons.
+- Gelbe Hinweis-Pillen mit Punkt davor.
+- Der „·“-Trenner in fast jeder Zeile.
+- Ein Zitatblock mit blauem Strich links (Bild 2).
+- Ein runder „+“-Knopf mitten in der Tab-Leiste.
+- Erklärende Mikrotexte unter jedem Button.
+
+Nichts davon ist falsch, aber es gibt keine eigene Handschrift: keine eigene Schrift, keine Illustration, kein Bewegungs- oder Formkonzept.
+
+**(c) Erinnert es an Driversnote oder eine andere App? Ja.**
+Blau-Weiß, Standard-Blau als Hauptfarbe, Fahrtenliste mit km rechtsbündig und Labels für dienstlich/privat: Das liegt sehr nah an Driversnote. Der „+“-Knopf in der Tab-Leiste und die Toggle-Liste in „Mehr“ erinnern zusätzlich an generische Banking- und Fitness-Apps. Als eigene Marke erkennt man die App nicht.
+
+**(d) Note: 6/10.**
+Handwerklich ordentlich und konsistent, aber austauschbar und zu dicht.
+
+**(e) Die 5 wichtigsten Verbesserungen**
+1. **Bild 1:** Eine einzige Hauptaktion. Entweder der blaue Button „4 Fahrten prüfen“ oder der blaue „+“-Knopf, nicht beides direkt übereinander. Den Satz „Wischen: rechts dienstlich · links privat“ streichen und stattdessen per Animation beim ersten Mal zeigen. Pro Fahrt nur Ziel + km, Datum und Zuordnung auf eine Zeile kürzen. Die Wochen-Punkte-Leiste raus, sie sagt nichts.
+2. **Alle Bildschirme:** Eine eigene visuelle Identität. Eigene Hauptfarbe statt Standard-Blau, z. B. ein dunkles Tinten- oder Petrolgrün mit Schwarz als Hauptfarbe. Eine Schrift mit Charakter für Zahlen, z. B. eine Grotesk mit eigenen Ziffern in Medium/Semibold statt Light. Gelb nur für echte Fehler einsetzen.
+3. **Bild 2:** Den Blaustrich-Zitatblock entfernen und die Begründung als eine kurze Zeile mit Kalender-Icon zeigen. Nur zwei Button-Ebenen: groß „Dienstlich“, darunter schlicht als Text „Privat · Arbeitsweg“. Die Karte „Angaben fürs Finanzamt“ zuklappbar machen.
+4. **Bild 3 und Bild 7:** Den riesigen blauen Block „Fahrt starten“ mit Play-Symbol durch etwas Eigenes ersetzen, z. B. einen echten Tacho- oder Kilometerzähler als Hauptelement, der sich beim Starten bewegt. Die leere Fläche in Bild 7 mit einer kleinen Illustration oder Animation zum Thema Auto/Tacho füllen. Das Logo neu gestalten, es wirkt wie ein Platzhalter.
+5. **Bild 4 und Bild 5:** Die Zeitleiste in Bild 4 ist die stärkste Idee, sie sollte die Kernansicht werden und ruhiger aussehen. Weniger Pillen (die Pillen „Tachodifferenz“ und „Protokoll“ oben weg und in die Zeitleiste integrieren), Kilometerstände in Grau und kleiner. In Bild 5 „Jahr“ aus der Monatsleiste nehmen (gehört nicht zur Monatsreihe), den gestreiften Balken durch eine klare Aufteilung in drei Teile ersetzen und die Leere unten nutzen oder den Button höher setzen.
+
+ERGEBNIS a=nein b=KI c=ja note=6
+
+=============== Durchgang 2 (blind2/antwort2.txt) ===============
+**(a) Leicht, modern, hochwertig wie Cal AI? Nein.**
+Leicht und modern wirkt es: viel Weißraum, große Zahlen, wenig Farbe. Hochwertig wirkt es nicht. Es fehlen Tiefe, Materialien, eigene Bildsprache und Momente, die Freude machen. Cal AI arbeitet mit Ringen, Fotos und weichen Schatten. Hier sieht man dagegen einen sauberen Hi-Fi-Prototyp, kein ausgearbeitetes Produkt. Bild 7 mit der Strich-Illustration einer Straße wirkt eindeutig wie ein Platzhalter.
+
+**(b) Menschlich oder KI? KI.**
+Das Muster ist typisch für generierte Entwürfe:
+- Schwarzer Pill-Button, darunter ein blauer Textlink als Zweitaktion (Bild 2, 5)
+- Gelbe Status-Punkte als einziges System für Warnungen, auf jedem Bildschirm gleich
+- Hellgraue, abgerundete Karten in der Art von Tailwind `gray-100`
+- Riesige Zahl mit kleinem grauem „km“, durchgehend gleich
+- Blau hervorgehobene Wörter im Fließtext (Bild 6)
+- Gleichmäßige Abstände von 24 px, nirgends ein bewusster Bruch
+
+Alles ist „richtig“, aber nichts ist eigen. Dazu kommen die schwache Illustration in Bild 7, das kaum lesbare „Fahrten“-Icon und die schwebende Tab-Leiste mit einem separaten blauen Plus-Button. Das ist das Layout von iOS 26, aber flach und ohne Glas-Material umgesetzt. Menschlich wirkt nur die Textebene: Die Texte sind fachlich sehr gut („Fürs Finanzamt“, „Protokoll unverändert“, die lückenlose Tachostand-Kette in Bild 4).
+
+**(c) Erinnert es an Driversnote? Nein.**
+Gemeinsam sind nur Weiß mit Königsblau als Akzent und die Einordnung in dienstlich/privat, und die gehört zur Gattung. Driversnote arbeitet mit Karten, blauen Flächen und Fahrt-Kacheln. Hier gibt es weder Karten noch Flächen in Markenfarbe. Insgesamt erinnert es eher an den generischen Stil von Fintech-Apps (Revolut, Copilot) als an eine bestimmte App.
+
+**(d) Note: 6/10**
+
+**(e) Die 5 wichtigsten Verbesserungen**
+1. **Bild 7:** Die Straßen-Illustration ersetzen, durch echtes Marken-Artwork oder ein ausgearbeitetes Kennzeichen beziehungsweise einen Tacho als Hauptbild. Der Tachostand sollte wie ein mechanisches Zählwerk mit Rollenoptik aussehen, nicht wie fünf graue Kästchen. Dasselbe gilt für Bild 3.
+2. **Bild 1, 4, 5, 6:** Tab-Leiste und Plus-Button echtes Material geben (Blur bzw. Liquid Glass, feiner Schatten). Die Icons als eigenes, einheitliches Set neu zeichnen; das „Fahrten“-Icon ist unleserlich. Oder das Plus in die Leiste integrieren statt daneben schweben lassen.
+3. **Bild 1:** „bis morgen“ als Hauptaussage braucht ein Bildelement, etwa einen Fristring oder Countdown. Die Zeilen brauchen etwas zur Orientierung vorne (Kategorie-Chip, Mini-Route). „dienstlich?“ sollte ein antippbarer Vorschlag-Chip sein statt grauer Text. Außerdem gibt es einen Datenfehler: „Zuhause Gauting, Mo 8.12., 14 km“ fehlt in der Zeitleiste von Bild 4.
+4. **Bild 2:** Der Titel „Gauting → / Messe Augsburg“ bricht hässlich um. Besser ein Routen-Baustein mit Start- und Zielpunkt untereinander. „Privat“ und „Arbeitsweg“ als Segment-Steuerung statt als nackter Text. Das gelbe Hinweisband wirkt wie ein Web-Alert und sollte in die Vorschlag-Karte integriert werden.
+5. **Global (alle Bildschirme):** Eine eigene Markenidentität schaffen: eine Signaturfarbe statt Standard-Blau plus Bernstein und eine charaktervolle Schrift für die Zahlen (tabellarische Ziffern, eventuell eine Display-Schrift). Dazu gezielte Akzente wie Kartenausschnitte in Bild 4 oder eine kräftigere Grafik statt des dünnen Balkens in Bild 5.
+
+ERGEBNIS a=nein b=KI c=nein note=6
+
+=============== Durchgang 3 (blind3/antwort3.txt) ===============
+**(a) Nein, aber knapp.** Die Entwürfe wirken leicht, aufgeräumt und modern, und die Daten sind durchgehend stimmig (Bild 1 nennt 166 km offen, Bild 4 hat 869 km im Dezember, Bild 5 hat 703 km eingeordnet). Zur Spitzen-App fehlt aber die Hochwertigkeit im Detail: keine eigene Schrift, keine Tiefe, keine Haptik, keine einzige gestaltete Signatur-Stelle. Bild 2, 3, 6 und 7 haben unten große tote Flächen, und das wirkt eher unfertig als großzügig.
+
+**(b) KI.** Mehrere Dinge verraten es:
+- Die Schrift sieht nach Standard-Inter bzw. SF aus, die Icons nach einem fertigen Set (Lucide-Stil, dünn und generisch).
+- Wirklich jedes Element ist eine Pille: CTA, Segment-Control, Tab-Bar, Sekundär-Buttons.
+- Es gibt zwei konkurrierende Primärfarben: schwarze Pill-CTAs neben einem blauen FAB und einem blauen Start-Button.
+- Gelbe Status-Punkte stehen inflationär überall (Bild 1, 2, 4, 5, 6) und verlieren dadurch ihre Bedeutung.
+- Ring-Diagramm und großer runder Start-Button mit Halo sind typische Standard-Lösungen.
+- Es fehlen Illustration, Markenfarbe mit Charakter, Mikro-Typografie und sichtbare Absicht.
+
+Einzelne Details wirken dagegen menschlich-durchdacht: das Kennzeichen mit Plaketten, die Kilometer-Zeitleiste mit Lücke und der Satz „Protokoll unverändert“.
+
+**(c) Eher nein.** Die Überschneidung mit Driversnote ist nur das Blau-Weiß und der blaue Akzent bzw. FAB. Bildsprache und Aufbau gehen eher in Richtung Apple-Stil oder Cal AI: schwarze Pill-CTAs, große fette Titel, schwebende Tab-Bar. Der blaue Start-Button in Bild 3 kommt Driversnote am nächsten.
+
+**(d) Note: 6/10**
+
+**(e) Die 5 wichtigsten Verbesserungen**
+1. **Bild 1, 3, 4, 5, 6: eine einzige Primärfarbe festlegen.** Entweder Schwarz oder Blau. FAB, Start-Button und CTAs müssen dieselbe Sprache sprechen. Blau sollte zudem ein eigenständiger Ton werden statt Standard-iOS- bzw. Driversnote-Blau, zum Beispiel ein tiefes Petrol oder ein warmes Tinten-Blau.
+2. **Bild 3: den runden Start-Button mit Halo ersetzen.** Stattdessen ein markantes, eigenes Element, etwa ein breiter Slide-to-start-Balken oder einen Tacho-Bogen, der mit dem Kilometer-Zähler verschmilzt. Den Zähler selbst sauberer bauen: Die abgeschnittenen Rollen-Ziffern sehen nach Fehler aus. Das gilt auch für Bild 7.
+3. **Bild 1, 4, 5: eine eigene Schrift für die Zahlen** (z. B. eine Grotesk mit Charakter oder eine Tabular-Mono für km-Werte und Tachostand). Dazu eigene, etwas kräftigere Icons statt des Standard-Sets in Liste und Tab-Bar.
+4. **Bild 1, 2, 4, 5, 6: das System der gelben Punkte ausdünnen.** Gelb nur für echte Fristen und Lücken verwenden. Den braungelben Text („noch 5 Tage“, „Partner fehlt“) kontraststärker setzen. Die Lücken-Karte in Bild 4 darf dann als einziger Farbakzent stark wirken.
+5. **Bild 2, 6, 7: die toten Flächen unten füllen oder den Inhalt vertikal ausbalancieren.** In Bild 2 zum Beispiel eine Mini-Karte der Strecke oder der Fahrtverlauf, in Bild 7 eine kleine Vorschau „So sieht dein Fahrtenbuch aus“. In Bild 5 den Standard-Ring durch eine eigene Darstellung ersetzen, etwa einen gestapelten Balken über die Monate.
+
+ERGEBNIS a=nein b=KI c=nein note=6
+
