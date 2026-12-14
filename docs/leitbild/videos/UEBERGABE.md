@@ -1,5 +1,12 @@
 # Übergabe: Hilfsmittel „Videos der Marktführer lesen“ (Projekt-id videos)
 
+## STAND 14.12.2026 ~19:05 UTC (Teil 3)
+
+- Zugang weiter blockiert. Test: Vertex v1/v1beta1 (3.5-flash, 2.5-flash, auch ?key=, Bearer, Projektpfad) → 401 „API keys are not supported“;
+  generativelanguage → 401 API_KEY_SERVICE_BLOCKED. Frage an Niels: koordination/projektseite/fragen/videos-google-zugang.json (Weg A/B).
+  Sobald „erledigt“: obigen curl testen, bei Erfolg lauf.py starten (BACKEND passend setzen: Weg A = AI-Studio-Endpunkt, Weg B = vertex).
+- Inzwischen: Linksuche Nr. 2/3 je App + Apotheke-Software, Friseur-Software, Baukasten-Kern (siehe nachsuche.md).
+
 ## STAND 14.12.2026 ~18:45 UTC – ZUERST LESEN (Nachfolger)
 
 **Auftrag (Inhaber, Dauerregel docs/LEITBILD_VERFAHREN.md „Dauerregel: Recherche, Bildschirm-Katalog, Designvorlagen, Name und Logo“):**

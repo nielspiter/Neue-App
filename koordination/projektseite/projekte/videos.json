@@ -3,13 +3,13 @@
  "kurz": "Liest YouTube-Videos der Branchenführer mit Google Gemini und beschreibt Menüs, Abläufe und Bezahlseiten für die App-Chats.",
  "leitbild": "–",
  "zustaendig": "Konto 1, Chat „1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen“",
- "ampel": "gruen",
+ "ampel": "rot",
  "fortschritt": 90,
- "stand": "Alle 16 Video-Aufträge ausgewertet (neu: Schlaf-Tagebuch/Sleep Cycle): 107 Videos, je App eine Zusammenfassung. Kosten bisher ca. 8,63 $.",
+ "stand": "Video-Lesen steht: Google lehnt den neuen Schlüssel ab (alle 4 Wege geprüft). Linksuche für Nummer 2 und 3 läuft weiter.",
  "stand_datum": "2026-12-14",
  "soll_ist": "107 Videos gelesen; 9 von Google gesperrt. Die pkge-App selbst zeigt weiterhin kein lesbares Video.",
- "naechstes": "Neue Aufträge sofort auswerten; weitere Videos mit der echten iPhone-App bei pkge, Invoice Simple, Yuka suchen.",
- "niels_muss": "Nichts.",
+ "naechstes": "Nach Freigabe sofort alle offenen Links auswerten (Ziel 45 je App); bis dahin Links für Nummer 2/3 suchen.",
+ "niels_muss": "Google-Zugang freischalten: Frage „videos-google-zugang“ (Weg A oder B, ca. 5–10 Minuten).",
  "meilensteine": [
   {
    "titel": "Probelauf und Kosten",
@@ -423,8 +423,12 @@
   {
    "datum": "2026-12-14",
    "text": "Neuer Auftrag Schlaf-Tagebuch (Sleep Cycle) ausgewertet: 6 Videos."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Zugang geprüft: alle 4 Google-Wege abgelehnt; Frage an Niels gestellt."
   }
  ],
- "aktualisiert": "2026-12-14T14:35:00Z",
- "von": "Konto 1 · Videos"
+ "aktualisiert": "2026-12-14T19:05:00Z",
+ "von": "Konto 1 · Videos (Teil 3)"
 }
