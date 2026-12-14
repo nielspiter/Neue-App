@@ -85,3 +85,26 @@ Nächste Schritte:
   (Claude ≥ 3, Astra ≥ 3), alte Varianten nach `entwuerfe/alt/`, neue Frage `koordination/projektseite/fragen/partnersuche-entwuerfe-v2.json`. Astra-Auftrag
   `frage-design-verabredet-entwurf-1` zurückgezogen (in anfrage.txt auskommentiert). NÄCHSTER SCHRITT: Claude-Grundstile v2 + Astra-Auftrag `frage-design-verabredet-stil-2`.
 - Prüflauf 49390975432 (Stand vor Namenswechsel) wartet auf Mac.
+
+## Übergabe an „1 App-Programmierung › Partnersuche (Teil 3)“ – 14.12.2026 ca. 23:30 Wien (Teil 2 = session_017o49zCy4LbVu49vGPLdcUj)
+Stand:
+- **Name PlanDuo** (gemeinsamer Platz 1 Runde 1, `marke/namen-abstimmung.md`) eingebaut: `app.name`, `CFBundleDisplayName` (8 Sprachen), project.yml (auch Kamera-/Foto-Texte).
+  Bundle-ID `com.nielspiter.verabredet` und Ordner `Apps/Verabredet` bleiben bis der Name endgültig ist. Astra Runde 2: `frage-name-verabredet-2` (offen).
+- **Symbol:** `marke/logo/p1…p5` (leicht/modern), Claude-Platz 1 P-Monogramm = jetzt App-Symbol (`Resources/Assets.xcassets/AppIcon.appiconset/icon.png`).
+  Astra: `frage-logo-verabredet-2` (offen; Blindblatt A–E = p1–p5). Alte Symbole `marke/logo/alt/`.
+- **Grundstil v2:** `entwuerfe/v2/` (A Minze, B Himbeere, C Kobalt, D Lagune; Erzeuger-Skript war im Scratchpad, Werte in `stile.json`). Claude-Platz 1 **Minze**
+  vorläufig eingebaut: Palette (`Recipe.swift`), Theme (rounded, elevated, .default), `Brand.swift` (Manrope variabel, weiche Ecken, DuoDots, feine Linien),
+  Views: Karten/Flächen mit `RoundedRectangle(cornerRadius: Palette.radius)`, schwarze Linien → `Palette.hair`. Schriften: nur `Resources/Fonts/Manrope-Variable.ttf` (+ OFL).
+  Astra: `frage-design-verabredet-stil-2` (≥ 3 eigene Stile + Blindbewertung A–D; offen). Alte Entwürfe: `entwuerfe/alt/` (Auftrag 23:05).
+- Projektseite: Frage `koordination/projektseite/fragen/partnersuche-entwuerfe-v2.json` (Name, Stile, Symbole, zum Ansehen), Stilregister v2-Zeilen, Besitzer-Feld gesetzt.
+- **Prüflauf 49390975432** (Zweig `claude/partnersuche-lauf`, Stand 23582e1d = VOR Name/Minze) wartet auf Mac (Platz ~10 um 21:20 UTC). Nicht abbrechen.
+  Danach: Fehler beheben, Lauf-Zweig auf aktuellen Stand setzen (Befehl oben) und erneut starten – prüft dann Minze-Umbau (größtes Risiko: `.custom("Manrope")`
+  mit `.weight`, `.monospacedDigit()` an Font, `.background(_:in:)` mit Ternär-Farben).
+Nächste Schritte (Reihenfolge nach „Stau zuerst“):
+1. Astra-Ergebnisse abholen (`docs/qualitaet/gegenlesen/frage-name-verabredet-2.md`, `frage-logo-verabredet-2.md`, `frage-design-verabredet-stil-2.md` auf cznay1);
+   Astras SVG/HTML nach `marke/logo/astra/` bzw. `entwuerfe/v2/astra/` rendern; gemeinsame Bewertung (Claude-Unter-Agent blind + Astra), bis 3 Runden
+   (neue Aufträge …-3), Platz 1 einbauen (Name: Anzeigename; Symbol: icon.png; Stil: Palette/Typo/Font-Datei/project.yml UIAppFonts).
+2. Danach Bildschirm-Varianten v2 (7 Bildschirme: Wochenblatt, Plan+Bewerben, Vorschlagen, Treffen/Gespräch, Echtheit, Ich, Bezahlseite; je Marktführer-
+   Nachzeichnung + 4 eigene im gewählten Stil; Astra ≥ 2 je Bildschirm), Abstimmung, Platz 1 einbauen; Frage v2 um `bildschirme` ergänzen.
+3. Prüflauf grün → TestFlight (`gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/partnersuche-leitbild -f inputs[app]=Verabredet`).
+4. Nachbesserung bei 45/75 Videos (`docs/leitbild/videos/Verabredet/`, jetzt 32) – `entwuerfe/abstimmung.md`.
