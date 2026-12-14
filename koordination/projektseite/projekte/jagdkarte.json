@@ -16,8 +16,8 @@
   "stand": "2026-12-14"
  },
  "ampel": "gelb",
- "fortschritt": 40,
- "stand": "Erste Fassung in 8 Sprachen mit Sprachauswahl; erster Bau auf GitHub grün (7 Tests). Für TestFlight fehlt nur der App-Eintrag bei Apple.",
+ "fortschritt": 74,
+ "stand": "Erste Fassung in 8 Sprachen, Farbwelt „Drückjagd-Signal“ (Empfehlung), Abschuss bearbeiten, Sicherung einlesen. Neue Entwurfs-Frage (5 Stile) liegt bei Ihnen. Dritter Bau läuft; für TestFlight fehlt der App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Wind-Vorhersage und geprüfte Jagdzeiten fehlen noch.",
  "naechstes": "Nach Ihrem App-Eintrag: Testversion zu TestFlight. Inzwischen: Einrichtung verschieben, Abschuss bearbeiten, Sicherung einlesen.",
@@ -442,11 +442,12 @@
    "nr": 33,
    "phase": "Zweiter Schritt",
    "titel": "Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Abschuss bearbeiten und Sicherung einlesen (mit Test); Verschieben offen",
    "link": "",
-   "stunden": 40
+   "stunden": 40,
+   "stunden_ist": 2
   },
   {
    "nr": 34,
@@ -463,11 +464,22 @@
    "nr": 35,
    "phase": "Bau",
    "titel": "Empfohlenen Grundstil (Drückjagd-Signal) und Empfehlungs-Varianten in die App übernehmen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Farben, Ecken und Symbol im Stil Drückjagd-Signal; eigene Schriften folgen",
+   "link": "",
+   "stunden": 6,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 36,
+   "phase": "Bau",
+   "titel": "Eigene Schriften des Grundstils (Anton / Public Sans) in die App bündeln",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
    "link": "",
-   "stunden": 6
+   "stunden": 3
   }
  ],
  "ergebnisse": [
