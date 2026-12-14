@@ -720,3 +720,16 @@ Mindestumfang je App ab jetzt (fehlende Teile nachholen, ohne den Bau anzuhalten
 3. Ergebnis: Funktionsliste des Marktführers vollständig (jede Funktion: haben wir / besser / bewusst nicht), Bedienwege-Karte, Design-Merkmale, Schwächen = unsere
    Chancen. Astra liest die Funktionsliste gegen (fehlt etwas?).
 4. Projektseite: Aufgaben „Recherche Videos (Anzahl)“ und „Recherche Internet (Quellen)“ mit Zahlen im Ergebnis.
+
+## Nachtrag 14.12.2026 ca. 19:40 Wien: Name und Logo ebenfalls im Team Claude + Astra (Inhaber, bindend, ALLE Apps)
+Inhaber: „Beratschlage genauso wie du beim Design vorgehst, über das Logo und über den Namen mit Astra, auch mehrere Durchläufe, und beide sollen Vorschläge generieren
+und dann miteinander interagieren und abstimmen. Und dann nach den mehrfachen Abstimmungsrunden wird dann etwas genommen.“
+1. Name: Claude und Astra schlagen unabhängig je mind. 8 Namen vor (kurz, gut sprechbar in DE/EN/FR/ES/IT/PT/NL/PL, keine Bedeutung, die in einer dieser Sprachen
+   peinlich ist, App-Store-Name frei, keine bekannte Marke; Prüfung: App-Store-Suche, DPMA/EUIPO-Markensuche, Domain .app/.de/.com frei – Ergebnis je Name notieren).
+   Kriterien: merkbar, sagt den Nutzen, unterscheidbar vom Marktführer und von unseren anderen Apps, gut als App-Symbol-Beschriftung (≤ 12 Zeichen).
+2. Logo/App-Symbol: Claude und Astra entwerfen unabhängig je mind. 3 Symbole (SVG, passend zum gewählten Grundstil, kein KI-Look, kein Verlauf/Glanz-Standard,
+   auf 60×60 Pixel noch klar erkennbar, hell und dunkel), dazu Probebild „Startbildschirm des iPhones“ zwischen anderen Apps.
+3. Gemeinsame Bewertung aller Vorschläge (blind, wer was gemacht hat), bis zu 3 Abstimmungsrunden mit Verbesserungen, dann Einigung oder höchste Durchschnitts-Summe.
+4. Ergebnis wird ohne Rückfrage übernommen (wie Design, Nachtrag 18:15 A); alle anderen Vorschläge bleiben in Apps/<App>/marke/ erhalten. Marken- oder
+   Namensrisiko → Eintrag in koordination/HUERDEN.md (vor Veröffentlichung prüfen), Arbeit läuft weiter.
+5. Kosten laufen im gleichen Astra-Rahmen (jetzt höchstens 80 $ gesamt für Design, Name und Logo aller Apps).
