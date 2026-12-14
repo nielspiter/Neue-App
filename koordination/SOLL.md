@@ -343,3 +343,14 @@ erwarten ist … den ich immer mit den Ergebnissen erneuere … angeheftet, dass
 - Konto 2 kann die Datenablage der Seite nicht erreichen: Konto-2-Chats schreiben FRAGE-Zeilen (mit Antwortvorschlägen und Empfehlung) und
   Stand in koordination/meldungen/an-steuerung.md; die Steuerung in Konto 1 überträgt sie auf die Seite und schreibt Antworten zurück
   nach docs/abstimmung/an-zweiten-zugang.md.
+
+## Nachtrag 14.12.2026 ca. 02:10 Wien: Jeder gleichnamige Chat in beiden Konten arbeitet, wenn der Inhaber hineinschreibt (Inhaber, bindend)
+
+Inhaber: „Ich möchte, dass die gleichen Chats auftauchen bei Zugang 1 und Zugang 2 identisch. Und ich möchte zu jeder Zeit bei Zugang 1
+und Zugang 2 in der Lage sein, dass ich alles reinschreibe … in die gleichen Chats.“ Er ärgert sich über Antworten wie „Nein, das baut Zugang 2“.
+- Kein Chat lehnt mehr ab mit „das macht das andere Konto“. Schreibt der Inhaber in einen Projekt-Chat (egal welches Konto), übernimmt dieser
+  Chat sofort: Zweig holen, Apps/<Name>/UEBERGABE.md lesen, Zeile „ÜBERNOMMEN von Konto X“ in koordination/meldungen/an-steuerung.md, arbeiten.
+- Der Chat im anderen Konto liest vor jedem Arbeitsschritt die Meldungsdatei; steht dort eine jüngere ÜBERNOMMEN-Zeile für sein Projekt,
+  pausiert er (damit nie zwei gleichzeitig auf demselben Zweig schreiben) und meldet „PAUSIERT“. Wer zuletzt vom Inhaber angesprochen wurde, hat Vorrang.
+- Beide Konten führen für jedes Projekt einen Chat mit genau demselben Titel (Liste im Nachtrag 01:40). Technisch bleiben es zwei Chats
+  (Chats gehören immer zu einem Konto); der gemeinsame Inhalt liegt im Repo (UEBERGABE.md) und auf der Projektseite.
