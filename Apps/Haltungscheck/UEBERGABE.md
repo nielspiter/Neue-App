@@ -1,5 +1,14 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 14.12.2026 ca. 17:55 Wien (Teil 4)
+- **Name (SOLL.md 19:40/19:50):** „Satzbuch“ ist deutsch → neuer internationaler Name. Claude-Vorschläge `marke/namen-claude.md` (Platz 1 Platelog, 2 Pondo, 3 Barlo).
+  Astra-Auftrag `docs/qualitaet/gegenlesen/eingabe/name-satzbuch-auftrag.md`, Zeile `frage-name-satzbuch-1` in anfrage.txt (cznay1). NICHT selbst gestartet
+  (Konzept-Gegenlesen lief gerade; Regel 20:20: nie parallel). Ergebnis: `docs/qualitaet/gegenlesen/frage-name-satzbuch-1.md`.
+- Danach: blinde gemeinsame Bewertung (Runde 2: beide Listen ohne Herkunft an Astra), Markenidee, Symbole (Claude-SVGs in `marke/symbole-claude/`), dann Name in
+  Recipe/project.yml/Texten/Store ersetzen (Bundle-ID bleibt).
+- SOLL.md: Abschnitt „Marke und Gestaltung“ ergänzt. Hürden (Name prüfen, Schriften-Lizenz) in koordination/HUERDEN.md + training.json.
+- Prüflauf 49336222737 wartet noch auf einen Mac-Rechner (Push hier mit [skip ci], damit er nicht abgebrochen wird).
+
 ## Stand 14.12.2026 ca. 17:35 Wien (Teil 4)
 - **Astra Runde 1 da und EINIG mit Claude** (3-3-3-2-2-3-3, Wettkampfscheibe): `entwuerfe/abstimmung.md` (übernommen/offen).
 - Ich: Kacheln → **Zahlenregister** (`RegisterRow` in MeScreen.swift), „offen“ → „Hinweise“ (8 Sprachen). Push ohne [skip ci] → neuer Prüflauf ersetzt den wartenden 49326095936.
