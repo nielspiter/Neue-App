@@ -41,7 +41,7 @@
  ],
  "ampel": "gruen",
  "fortschritt": 70,
- "stand": "Testversion auf TestFlight. Neuer eigener Stil „Grading-Etikett“ mit 7×5 Entwürfen, blind geprüft (klar andere App als der Marktführer, kein KI-Look); Abstimmung mit Astra läuft, danach Umbau der App.",
+ "stand": "Testversion auf TestFlight. App auf den eigenen Stil „Grading-Etikett“ umgebaut (blind geprüft: klar andere App als der Marktführer, kein KI-Look); Prüflauf läuft, Astra-Abstimmung in der Warteschlange.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
  "naechstes": "Astra-Ergebnis einarbeiten, App auf Platz 1 umbauen, Prüflauf, neue Testversion.",
@@ -546,9 +546,10 @@
   {
    "nr": 36,
    "titel": "App auf den abgestimmten Platz 1 umbauen (Stil Grading-Etikett, eigene Schrift, Bausteine), Prüflauf, TestFlight",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "2026-12-15",
-   "stunden": 4
+   "stunden": 4,
+   "ergebnis": "Umbau auf Grading-Etikett eingebaut (Commit ce92b49c), Prüflauf 49327906086 läuft"
   }
  ]
 }
