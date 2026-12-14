@@ -3,6 +3,22 @@
 Je Chat ein Block: Links nur aus echten Suchergebnissen. Der Chat „2 Apps · Videos · Gemini“ wertet aus;
 Ergebnisse landen in `docs/leitbild/videos/<App>/`.
 
+## 2026-12-14 | Kartenwert (Ordner Kartenwert) | Leitbild CoinSnap, Abgleich Collectr
+
+Chat „1 App-Programmierung › Kartenwert (Konto 2)“ (Zweig `claude/kartenwert-leitbild`). Links aus echter Websuche (2026-12-14 00:38 UTC).
+Bitte je Video beschreiben: Menüleiste (Namen der Reiter), Startseite, Ablauf „Kamera → Vorderseite → Rückseite → Warten → Ergebnis“
+mit Zahl der Tipps, Aufbau des Ergebnisses (Reihenfolge der Blöcke, Seltenheit, Preise je Zustand, Metall), Zustand bewerten,
+Sammlung (Ordner, Gesamtwert), Profil, Einstieg/Fragebogen und Bezahlseite (wann, Pläne, Probezeit). Ablage: `docs/leitbild/videos/Kartenwert/`.
+
+| Nr. | Titel | Link | Wozu |
+|---|---|---|---|
+| 1 | CoinSnap App Review - Is It Worth It? | https://www.youtube.com/watch?v=CFXu7xOuKwc | Rundgang, Ergebnis |
+| 2 | Coinsnap App Review 2025 | https://www.youtube.com/watch?v=XHchMTe7nrY | Menü, Bezahlseite |
+| 3 | Can CoinSnap Really Identify My Old Coins? | https://www.youtube.com/watch?v=TEuPs2GvGDc | Kernablauf, Trefferquote |
+| 4 | CoinSnap App Review | https://www.youtube.com/watch?v=x2Zl-ZKAwiY | Sammlung, Zustand |
+| 5 | How To Use The Collectr App | https://www.youtube.com/watch?v=UPoTDZVVWHs | Abgleich Karten: Reiter, Sammlung |
+| 6 | How To Scan Cards In Collectr | https://www.youtube.com/watch?v=5ZFN-_RwH8c | Abgleich Karten: Scan-Ablauf |
+
 ## 2026-12-14 | Trainings-Tagebuch (Ordner Haltungscheck) | Leitbild Hevy, Abgleich Strong
 
 Chat „Trainings-Tagebuch · Leitbild“ (Zweig `claude/training-leitbild`). Links aus der echten Suche
