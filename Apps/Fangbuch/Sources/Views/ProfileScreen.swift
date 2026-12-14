@@ -23,23 +23,39 @@ struct ProfileScreen: View {
         FishSpecies.targets.compactMap { species in ClubRules.rule(for: species).map { (species, $0) } }
     }
 
-    /// Kopf „Dein Fangbuch“: Fänge · Arten · seit (erster Fang).
+    /// Kopf nach Entwurf v3 Ich (Platz 1): „Dein Fangbuch · nur auf diesem iPhone“, groß „41 Fänge“,
+    /// darunter „9 Arten · seit Mai 2026“ und die Messbrett-Leiste. Ohne Fänge ein Satz zum Anfangen.
     private var summaryHeader: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "fish.fill")
-                .font(.title2)
-                .foregroundStyle(.white)
-                .frame(width: 52, height: 52)
-                .background(theme.accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(T("me.section.book")).font(.headline)
-                Text(Self.summary(catches))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("me.head.kicker"))
+                .font(FangStyle.label(12))
+                .tracking(1.2)
+                .textCase(.uppercase)
+            if let head = Self.headline(catches) {
+                Text(head.count)
+                    .font(FangStyle.display(56, relativeTo: .largeTitle))
+                    .textCase(.uppercase)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text(head.detail)
+                    .font(FangStyle.display(24, relativeTo: .title2, bold: true))
+            } else {
+                Text(T("me.summary.empty"))
+                    .font(FangStyle.text(.body))
+                    .padding(.vertical, 6)
             }
+            FangRuler().padding(.top, 6)
         }
-        .padding(.vertical, 4)
+        .foregroundStyle(FangStyle.ink)
+        .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Zahl und Zeile für den Kopf: („41 Fänge“, „9 Arten · seit Mai 2026“), ohne Fänge `nil`.
+    static func headline(_ catches: [Catch]) -> (count: String, detail: String)? {
+        guard let first = catches.map(\.date).min() else { return nil }
+        let since = first.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale))
+        return (T("me.head.count", catches.count), T("me.head.detail", CatchInsights.records(catches).count, since))
     }
 
     /// „41 Fänge · 9 Arten · seit Mai 2026“; ohne Fänge ein Satz zum Anfangen.
@@ -55,6 +71,8 @@ struct ProfileScreen: View {
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 Section {
                     summaryHeader
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
                 }
                 Section {
                     Picker(selection: $language) {
@@ -134,7 +152,10 @@ struct ProfileScreen: View {
                     Text(T("profile.baits.footer"))
                 }
             }
+            .scrollContentBackground(.hidden)
+            .fangBackground()
             .navigationTitle(T("tab.me"))
+            .toolbar(.hidden, for: .navigationBar)
             .onAppear {
                 if let link = ScreenshotSupport.startLink, path.isEmpty { path = [link] }
             }

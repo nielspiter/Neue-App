@@ -5,16 +5,17 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "fishing"
 
-    /// Seeblau und Signalorange (Grunddesign-Empfehlung der Entwurfsseite 14.12.): stärkster Kontrast in der Sonne
-    /// und in der Dämmerung, beißt sich nicht mit den Urteilsfarben Grün/Gelb/Rot, klar anders als Fishbrain (Dunkelblau/Türkis).
+    /// Grundstil „Chartreuse und Tusche“ (Entwürfe v3, Platz 1). Werte stehen zentral in `FangStyle`.
+    /// Im Kern ist die Akzentfarbe die Tusche: die Menüleiste zeigt den aktiven Reiter und den Mittelknopf in Tusche, Knöpfe
+    /// des Kerns (Bezahlseite, Fragebogen) ebenso. Chartreuse liegt als Fläche nur auf den App-Knöpfen (Fang eintragen,
+    /// Ins Fangbuch), weil der Kern die Akzentfarbe auch für Schrift nutzt und Chartreuse als Schrift auf hellem Grund unlesbar wäre.
     static let theme = Theme(
-        accent: dynamic(light: 0x1C4FD6, dark: 0x4F7DFF),
-        // Orange nur für den Fang-Knopf und Hervorhebungen.
-        accentSecondary: dynamic(light: 0xD9480F, dark: 0xF26B2A),
-        onAccent: .white,
+        accent: FangStyle.ink,
+        accentSecondary: FangStyle.ink,
+        onAccent: FangStyle.paper,
         fontDesign: .default,
-        cornerRadius: 12,
-        scanSymbol: "fish.fill",
+        cornerRadius: FangStyle.corner,
+        scanSymbol: "camera",
         surface: .outlined,
         buttonShape: .block,
         buttonFill: .solid,
@@ -35,10 +36,7 @@ enum AppRecipe {
 
     /// Farbe mit eigenem Wert im dunklen Modus.
     static func dynamic(light: UInt32, dark: UInt32) -> Color {
-        func ui(_ v: UInt32) -> UIColor {
-            UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: 1)
-        }
-        return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
+        FangStyle.dynamic(light: light, dark: dark)
     }
 
     static let config = AppConfig(

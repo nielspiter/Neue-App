@@ -32,6 +32,19 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
     Kalender, Erinnerung, Vereinsregeln), Fangbuch (Fangbuch, Statistik, Fangliste teilen, Abzeichen x von y), dann Zielfische,
     Köder und der Konto-Block des Kerns (`appSectionFirst: true`).
   - Leiste-A1 nicht umgesetzt: die Leiste kommt aus dem Kern (`.dock`); Goldrand am Plus hieße Kern ändern (für App-Zweige verboten).
+- 14.12. Aussehen „Platz 1 v3“ (Grundstil „Chartreuse und Tusche“, `entwuerfe/auswahl-v3.html`, Bilder `bilder/v3/*-2.jpg`):
+  - Stil-Werte zentral in `Sources/Style/FangStyle.swift` (Farben hell/dunkel, Ampel, Schriften, Linien, Ecken 2–4 pt);
+    Bausteine in `Sources/Style/FangComponents.swift`: Messbrett-Leiste `FangRuler`, `FangTitle`, `FangLabel`, Chartreuse-Knopf
+    `FangPrimaryButtonStyle`, `VerdictStamp` (Stempel-Urteil), `SeasonBand` + `SeasonBandMath` (Schonzeit-Band, getestet),
+    `TallyMarks` (Strichliste, getestet), Fangliste `CatchTableHeader`/`CatchTableRow` (getestet: `CatchTable`).
+  - Schriften in `Resources/Fonts` (SIL OFL, Lizenztexte daneben): Sofia Sans Condensed 700/800 (feste Schnitte, mit fontTools
+    aus der variablen Datei von google/fonts erzeugt, PostScript `SofiaSansCondensed-Bold`/`-ExtraBold`) und Atkinson Hyperlegible
+    Regular/Bold; `UIAppFonts` in `project.yml`. Fehlt eine Schrift, nimmt `FangStyle` die Systemschrift. Der Kern-`Theme` kennt nur
+    `Font.Design`, deshalb eigene Schriften nur in den App-Ansichten; Kern-Akzent = Tusche (Chartreuse als Schrift wäre unlesbar).
+  - Heute (Datum groß, Gewässer/Köder, Schonzeit-Band, heutige Fangliste als Tabelle, Chartreuse-Knopf unten), Fang (Foto mit
+    Stempel, Art groß, Spanne + Messbrett 30–70, Nachmessen/Art ändern), Gewässer, Fangbuch (Tabelle nach Monat/Tag, Wischen löscht),
+    Statistik (Satz mit großen Zahlen, Balken, Strichliste, 24-h-Bild), Beißzeit (24-h-Bild, beste Fenster `bestWindows`,
+    Schonzeit-Tabelle), Ich (Kopf „41 Fänge“). Neue Texte in allen 8 Sprachen.
 - Projektseite (`koordination/PROJEKTSEITEN.md`): Konto 2 kann die Datenablage von Konto 1 nicht lesen („no such artifact or no
   access“). Antworten des Inhabers zum Fangbuch daher nur über die Meldungsdatei bzw. die Steuerung von Konto 1.
 

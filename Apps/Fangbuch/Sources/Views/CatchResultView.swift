@@ -68,7 +68,7 @@ struct CatchResultView: View {
                                    actionTitle: T("result.none.retake"), action: onRetake)
                 }
             }
-            .screenBackground()
+            .fangBackground()
             .navigationTitle(T("result.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -88,176 +88,200 @@ struct CatchResultView: View {
 
     private var content: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                // Entwurf Fang-B2 (Platz 1): das Urteil ganz oben, dann nummeriert Art, Länge, Eintrag auf einer Seite.
-                VerdictBanner(verdict: verdict, areaNote: outcome.areaNote, lookalike: outcome.lookalike)
-                    .animation(.easeInOut, value: verdict)
+            // Entwurf v3 Fang (Platz 1): Foto oben, darauf das Stempel-Urteil; Art groß mit Sicherheit, Merkmale als Satz,
+            // die Spanne groß und das Messbrett mit Schonmaß-Linie; dann Nachmessen / Art ändern, Regel mit Quelle, Eintrag.
+            VStack(alignment: .leading, spacing: 0) {
                 header
-                SectionHeader(T("result.step.species"))
-                speciesCard
-                SectionHeader(T("result.step.length"))
-                boardCard
-                measureCard
-                SectionHeader(T("result.step.log"))
-                logCard
-                rulesCard
-                extras
-                if isDemo { DemoPill() }
+                    .zIndex(1)
+                VStack(alignment: .leading, spacing: 16) {
+                    titleBlock
+                    lengthBlock
+                    VerdictBanner(verdict: verdict, areaNote: outcome.areaNote, lookalike: outcome.lookalike)
+                        .animation(.easeInOut, value: verdict)
+                    actionRow
+                    if measuredOn { measureBlock }
+                    speciesBlock
+                    rulesBlock
+                    logBlock
+                    extras
+                    if isDemo { DemoPill() }
+                }
+                .padding(.horizontal, FangStyle.gutter)
+                .padding(.top, 30)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .bottom) { bottomBar }
+        .fangBackground()
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
     }
 
-    // MARK: Kopf
+    // MARK: Kopf: Foto mit Stempel
 
     private var header: some View {
-        ZStack(alignment: .bottomLeading) {
-            Image(uiImage: image)
-                .resizable().scaledToFill()
-                .frame(height: 150)
-                .frame(maxWidth: .infinity)
-                .clipped()
-                .accessibilityHidden(true)
-            LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom)
-            VStack(alignment: .leading, spacing: 4) {
+        Image(uiImage: image)
+            .resizable().scaledToFill()
+            .frame(height: 210)
+            .frame(maxWidth: .infinity)
+            .background(FangStyle.photoBackdrop)
+            .clipped()
+            .accessibilityHidden(true)
+            .overlay(alignment: .bottomTrailing) {
+                VerdictStamp(verdict: verdict)
+                    .padding(.trailing, FangStyle.gutter)
+                    .offset(y: 24)
+                    .animation(.easeInOut, value: verdict)
+            }
+    }
+
+    // MARK: Art, Sicherheit, Merkmale
+
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 10) {
+                Text(speciesName)
+                    .font(FangStyle.display(54, relativeTo: .largeTitle))
+                    .textCase(.uppercase)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                    .accessibilityAddTraits(.isHeader)
                 Text(chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed"))
-                    .font(theme.font(.caption, weight: .semibold))
-                    .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(.ultraThinMaterial, in: Capsule())
-                Text(speciesName).font(theme.heading(.largeTitle))
-                if chosenSpecies == nil, !analysis.species.latinName.isEmpty {
-                    Text(analysis.species.latinName).font(theme.font(.subheadline)).italic().opacity(0.85)
-                }
+                    .font(FangStyle.label(11))
+                    .tracking(0.8)
+                    .textCase(.uppercase)
+                    .lineLimit(2)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous)
+                            .strokeBorder(FangStyle.ink, lineWidth: 1.5)
+                    )
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(.white)
-            .padding(16)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Art
-
-    private var speciesCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("result.features")).font(theme.heading(.headline))
-                if !analysis.features.isEmpty {
-                    FlowLayout(spacing: 6) { ForEach(analysis.features, id: \.self) { Chip($0, systemImage: "eye") } }
-                }
-                if !analysis.alternatives.isEmpty {
-                    Text(T("result.alternatives.title")).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(.secondary)
-                    ForEach(analysis.alternatives, id: \.self) { alternative in
-                        let alt = FishSpecies(rawValue: alternative.speciesID) ?? .other
-                        Button { setSpecies(alt) } label: {
-                            HStack(alignment: .top, spacing: 10) {
-                                Image(systemName: chosenSpecies == alt ? "checkmark.circle.fill" : "arrow.triangle.swap")
-                                    .foregroundStyle(theme.accent)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(alternative.name).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.primary)
-                                    if !alternative.difference.isEmpty {
-                                        Text(alternative.difference).font(theme.font(.caption)).foregroundStyle(.secondary)
-                                    }
-                                }
-                                Spacer(minLength: 0)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(saved || alt == .other)
-                    }
-                }
-                HStack(spacing: 10) {
-                    Button { setSpecies(analysis.fishSpecies) } label: {
-                        Label(T("result.species.confirm"), systemImage: chosenSpecies == analysis.fishSpecies ? "checkmark.circle.fill" : "checkmark.circle")
-                    }
-                    .buttonStyle(.bordered)
-                    .disabled(saved || analysis.fishSpecies == .other)
-                    Button { pickingSpecies = true } label: { Label(T("result.species.edit"), systemImage: "pencil") }
-                        .buttonStyle(.bordered)
-                        .disabled(saved)
-                }
-                .font(theme.font(.footnote, weight: .semibold))
+            if chosenSpecies == nil, !analysis.species.latinName.isEmpty {
+                Text(analysis.species.latinName).font(FangStyle.text(.subheadline)).italic().foregroundStyle(FangStyle.sub)
+            }
+            if !analysis.features.isEmpty {
+                Text(analysis.features.joined(separator: ", "))
+                    .font(FangStyle.text(.body))
             }
         }
+        .foregroundStyle(FangStyle.ink)
     }
 
-    // MARK: Messbrett
+    // MARK: Länge und Messbrett
 
-    private var boardCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(measuredOn ? T("result.length.measured") : T("result.length.estimated"))
-                            .font(theme.font(.caption, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                        Text(lengthHeadline)
-                            .font(.system(size: 32, weight: .bold, design: theme.fontDesign))
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .contentTransition(.numericText())
-                    }
-                    Spacer()
-                    // Schonmaß gut sichtbar neben der Länge, nicht nur am Rand des Maßbands.
-                    if let min = outcome.rule?.minSizeCm {
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(T("result.rules.min")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                            Text(outcome.rule?.maxSizeCm.map { T("rules.window", min.whole, CatchInsights.cm($0)) } ?? CatchInsights.cm(min))
-                                .font(theme.font(.title3, weight: .semibold))
-                                .foregroundStyle(.red)
-                                .multilineTextAlignment(.trailing)
-                        }
-                    }
-                }
-                if let best = lengthInfo.best {
-                    MeasureBoard(length: best, range: boardRange, minSize: outcome.rule?.minSizeCm ?? 0)
-                } else {
-                    Label(T("result.length.noReference"), systemImage: "ruler")
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(.orange)
-                }
-                if !measuredOn, !analysis.sizeBasis.isEmpty {
-                    Text(analysis.sizeBasis).font(theme.font(.footnote)).foregroundStyle(.secondary)
+    private var lengthBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(lengthNumbers)
+                    .font(FangStyle.display(54, relativeTo: .largeTitle))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .contentTransition(.numericText())
+                if lengthInfo.best != nil {
+                    Text(measuredOn ? T("result.unit.measured") : T("result.unit.estimated"))
+                        .font(FangStyle.text(.subheadline, bold: true))
                 }
             }
-            // Platz unter dem Maßband, damit die Schonmaß-Marke nie am Kartenrand klebt.
-            .padding(.bottom, 8)
-        }
-    }
-
-    /// Direkt unter der Ampel: die gemessene Länge eintragen (der eine Schritt zu Grün).
-    private var measureCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Toggle(isOn: $measuredOn.animation()) {
-                    Label(T("result.measure.toggle"), systemImage: "ruler.fill")
-                        .font(theme.font(.subheadline, weight: .semibold))
-                }
-                .tint(theme.accent)
-                .disabled(saved)
-                if measuredOn {
-                    Stepper(value: $measuredLength, in: 1...250, step: 0.5) {
-                        Text(T("result.measure.value", CatchInsights.cm(measuredLength)))
-                            .font(theme.font(.title3, weight: .bold))
-                            .monospacedDigit()
-                    }
-                    .disabled(saved)
-                    Text(T("result.measure.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                }
+            .foregroundStyle(FangStyle.ink)
+            .accessibilityElement(children: .combine)
+            if let best = lengthInfo.best {
+                MeasureBoard(length: best, range: boardRange, minSize: outcome.rule?.minSizeCm ?? 0)
+            } else {
+                Text(T("result.length.noReference"))
+                    .font(FangStyle.text(.subheadline, bold: true))
+                    .foregroundStyle(FangStyle.warn)
+            }
+            if let max = outcome.rule?.maxSizeCm, let min = outcome.rule?.minSizeCm {
+                Text(T("result.rules.min") + ": " + T("rules.window", min.whole, CatchInsights.cm(max)))
+                    .font(FangStyle.text(.footnote, bold: true))
+                    .foregroundStyle(FangStyle.bad)
+            }
+            if !measuredOn, !analysis.sizeBasis.isEmpty {
+                Text(analysis.sizeBasis).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
             }
         }
     }
 
-    private var lengthHeadline: String {
+    /// Zahl ohne Einheit: „47–53“ (geschätzt) oder „52“ (gemessen).
+    private var lengthNumbers: String {
+        func number(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(0...1)).locale(FangLanguage.locale)) }
         switch lengthInfo {
-        case .measured(let value): return CatchInsights.cm(value)
+        case .measured(let value): return number(value)
         case .estimated(let low, _, let high):
-            return low == high ? CatchInsights.cm(low)
-                : T("result.range.short", low.formatted(.number.precision(.fractionLength(0...1))), CatchInsights.cm(high))
+            return low == high ? number(low) : T("result.range.short", number(low), number(high))
         case .unknown: return "–"
+        }
+    }
+
+    // MARK: Nachmessen / Art ändern
+
+    private var actionRow: some View {
+        HStack(spacing: 12) {
+            Button {
+                withAnimation { measuredOn.toggle() }
+            } label: {
+                Label(measuredOn ? T("result.measure.off") : T("result.measure.action"), systemImage: "ruler")
+            }
+            .buttonStyle(FangOutlineButtonStyle())
+            .accessibilityAddTraits(measuredOn ? .isSelected : [])
+            Button { pickingSpecies = true } label: { Label(T("result.species.change"), systemImage: "fish") }
+                .buttonStyle(FangOutlineButtonStyle())
+        }
+        .disabled(saved)
+    }
+
+    /// Eigene Messung eintragen (der eine Schritt zu Grün).
+    private var measureBlock: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            FangLabel(T("result.measure.toggle"), ruled: true)
+            Stepper(value: $measuredLength, in: 1...250, step: 0.5) {
+                Text(T("result.measure.value", CatchInsights.cm(measuredLength)))
+                    .font(FangStyle.display(26, relativeTo: .title2))
+                    .monospacedDigit()
+            }
+            .disabled(saved)
+            Text(T("result.measure.hint")).font(FangStyle.text(.caption)).foregroundStyle(FangStyle.sub)
+        }
+        .foregroundStyle(FangStyle.ink)
+    }
+
+    // MARK: Art bestätigen, Verwechslungsarten
+
+    private var speciesBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            FangLabel(T("result.step.species"), ruled: true)
+            if !analysis.alternatives.isEmpty {
+                Text(T("result.alternatives.title")).font(FangStyle.text(.footnote, bold: true)).foregroundStyle(FangStyle.sub)
+                ForEach(analysis.alternatives, id: \.self) { alternative in
+                    let alt = FishSpecies(rawValue: alternative.speciesID) ?? .other
+                    Button { setSpecies(alt) } label: {
+                        HStack(alignment: .top, spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(alternative.name).font(FangStyle.text(.subheadline, bold: true))
+                                if !alternative.difference.isEmpty {
+                                    Text(alternative.difference).font(FangStyle.text(.caption)).foregroundStyle(FangStyle.sub)
+                                }
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: chosenSpecies == alt ? "checkmark" : "arrow.left.arrow.right")
+                                .font(.footnote.weight(.semibold))
+                        }
+                        .foregroundStyle(FangStyle.ink)
+                        .padding(.vertical, 8)
+                        .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(saved || alt == .other)
+                }
+            }
+            Button { setSpecies(analysis.fishSpecies) } label: {
+                Label(T("result.species.confirm"), systemImage: chosenSpecies == analysis.fishSpecies ? "checkmark.square" : "square")
+            }
+            .buttonStyle(FangOutlineButtonStyle())
+            .disabled(saved || analysis.fishSpecies == .other)
         }
     }
 
@@ -268,61 +292,61 @@ struct CatchResultView: View {
 
     // MARK: Regeln aus der Tabelle
 
-    private var rulesCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text(T("result.rules")).font(theme.heading(.headline))
-                    Spacer()
-                    Menu {
-                        Picker(T("profile.region"), selection: $region) {
-                            ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
-                        }
-                    } label: {
-                        Label(region.title, systemImage: "mappin").font(theme.font(.caption, weight: .semibold))
+    private var rulesBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                FangLabel(T("result.rules"))
+                Menu {
+                    Picker(T("profile.region"), selection: $region) {
+                        ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
                     }
-                    .disabled(saved)
+                } label: {
+                    Text(region.title).underline()
+                        .font(FangStyle.text(.footnote, bold: true))
+                        .foregroundStyle(FangStyle.ink)
                 }
-                RulesSummary(species: species, region: region)
-                Label(T("rules.stricter"), systemImage: "exclamationmark.triangle.fill")
-                    .font(theme.font(.footnote, weight: .semibold))
-                    .foregroundStyle(.orange)
+                .disabled(saved)
             }
+            Rectangle().fill(FangStyle.ink).frame(height: FangStyle.rule)
+            RulesSummary(species: species, region: region)
+            Text(T("rules.stricter"))
+                .font(FangStyle.text(.footnote, bold: true))
+                .foregroundStyle(FangStyle.warn)
         }
     }
 
     // MARK: Eintrag ins Fangbuch
 
-    private var logCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(T("result.log")).font(theme.heading(.headline))
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(T("result.log.water")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                    TextField(T("result.log.water.placeholder"), text: $water)
-                        .textInputAutocapitalization(.words)
-                        .padding(10)
-                        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                        .disabled(saved)
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(T("result.log.bait")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                    BaitPicker(selection: $bait, baits: AnglerProfile(answers: OnboardingStore.load()).orderedBaits)
-                        .disabled(saved)
-                }
-                Picker(T("result.log.fate"), selection: Binding(get: { released }, set: { released = $0; releaseTouched = true })) {
-                    Text(T("result.log.released")).tag(true)
-                    Text(T("result.log.kept")).tag(false)
-                }
-                .pickerStyle(.segmented)
-                .disabled(saved)
-                if !released && !verdict.isGreen {
-                    Label(T("result.log.keepWarning"), systemImage: "exclamationmark.octagon.fill")
-                        .font(theme.font(.footnote, weight: .semibold))
-                        .foregroundStyle(.red)
-                }
+    private var logBlock: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            FangLabel(T("result.step.log"), ruled: true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("result.log.water")).font(FangStyle.text(.caption, bold: true)).foregroundStyle(FangStyle.sub)
+                TextField(T("result.log.water.placeholder"), text: $water)
+                    .font(FangStyle.text(.body))
+                    .textInputAutocapitalization(.words)
+                    .padding(.vertical, 8)
+                    .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.ink).frame(height: FangStyle.hair) }
+                    .disabled(saved)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("result.log.bait")).font(FangStyle.text(.caption, bold: true)).foregroundStyle(FangStyle.sub)
+                BaitPicker(selection: $bait, baits: AnglerProfile(answers: OnboardingStore.load()).orderedBaits)
+                    .disabled(saved)
+            }
+            Picker(T("result.log.fate"), selection: Binding(get: { released }, set: { released = $0; releaseTouched = true })) {
+                Text(T("result.log.released")).tag(true)
+                Text(T("result.log.kept")).tag(false)
+            }
+            .pickerStyle(.segmented)
+            .disabled(saved)
+            if !released && !verdict.isGreen {
+                Text(T("result.log.keepWarning"))
+                    .font(FangStyle.text(.footnote, bold: true))
+                    .foregroundStyle(FangStyle.bad)
             }
         }
+        .foregroundStyle(FangStyle.ink)
         .onChange(of: verdict) { _, new in
             if !releaseTouched { released = !new.isGreen }
         }
@@ -331,49 +355,62 @@ struct CatchResultView: View {
     private var extras: some View {
         VStack(alignment: .leading, spacing: 8) {
             if !analysis.handling.isEmpty {
-                Label(analysis.handling, systemImage: "hand.raised.fill").font(theme.font(.footnote))
+                Text(analysis.handling).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.ink)
             }
             if !analysis.funFact.isEmpty {
-                Label(analysis.funFact, systemImage: "sparkles").font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(analysis.funFact).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
             }
             if !analysis.tip.isEmpty {
-                Label(analysis.tip, systemImage: "lightbulb.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(analysis.tip).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
             }
             MedicalDisclaimer(text: T("result.estimate"))
         }
     }
 
     private var bottomBar: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             if saved {
-                Label(newRecord ? T("result.saved.record") : T("result.saved"), systemImage: newRecord ? "trophy.fill" : "checkmark.circle.fill")
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(theme.accent)
-                Button(action: onRetake) { Label(T("result.next"), systemImage: "camera.fill") }
-                    .buttonStyle(.primary)
+                Text(newRecord ? T("result.saved.record") : T("result.saved"))
+                    .font(FangStyle.text(.subheadline, bold: true))
+                    .foregroundStyle(FangStyle.ink)
+                Button(action: onRetake) { Label(T("result.next"), systemImage: "camera") }
+                    .buttonStyle(FangPrimaryButtonStyle())
                 HStack(spacing: 10) {
                     if let card = shareCard {
                         ShareLink(item: card, preview: SharePreview(speciesName, image: card)) {
                             Label(T("result.shareCard"), systemImage: "square.and.arrow.up")
                         }
-                        .buttonStyle(.secondary)
+                        .buttonStyle(FangOutlineButtonStyle())
                     }
                     Button(T("result.done")) { onDone(true) }
-                        .buttonStyle(.secondary)
+                        .buttonStyle(FangOutlineButtonStyle())
                 }
             } else {
-                Button(action: save) { Label(T("result.save"), systemImage: "book.closed.fill") }
-                    .buttonStyle(.primary)
+                Button(action: save) { Label(T("result.save.short"), systemImage: "list.bullet.rectangle") }
+                    .buttonStyle(FangPrimaryButtonStyle())
+                Text(logLine)
+                    .font(FangStyle.text(.footnote, bold: true))
+                    .foregroundStyle(FangStyle.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
         }
-        .padding(.horizontal, 18)
+        .padding(.horizontal, FangStyle.gutter)
         .padding(.vertical, 10)
         // Deckend, damit keine Zeile halb hinter dem Knopf verschwindet.
         .background {
-            Color(uiColor: .systemGroupedBackground)
-                .overlay(alignment: .top) { Divider() }
+            FangStyle.paper
+                .overlay(alignment: .top) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
                 .ignoresSafeArea(edges: .bottom)
         }
+    }
+
+    /// „Ammersee · Wobbler“ unter dem Knopf: wohin der Fang eingetragen wird.
+    private var logLine: String {
+        let place = water.trimmingCharacters(in: .whitespaces)
+        return [place.isEmpty ? T("water.unknown") : place, bait == .other ? "" : bait.title]
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
     }
 
     // MARK: Fangkarte zum Teilen (Bild mit Foto, Art, Länge und Ampel, ohne Ort)
@@ -438,7 +475,6 @@ struct CatchResultView: View {
 
 /// Regel einer Art in einer Region: Schonmaß, Schonzeit, Quelle und Stand, oder ehrlich "nicht geprüft".
 struct RulesSummary: View {
-    @Environment(\.theme) private var theme
     let species: FishSpecies
     let region: FishingRegion
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
@@ -455,7 +491,7 @@ struct RulesSummary: View {
                 }
                 Button { editingClub = true } label: {
                     Label(club == nil ? T("club.add") : T("club.edit"), systemImage: "square.and.pencil")
-                        .font(theme.font(.caption, weight: .semibold))
+                        .font(FangStyle.text(.caption, bold: true))
                 }
                 .sheet(isPresented: $editingClub) { ClubRuleEditor(species: species) }
             }
@@ -469,18 +505,18 @@ struct RulesSummary: View {
                     KeyValueRow(T("result.rules.min"), value: minText(rule), systemImage: "ruler")
                     KeyValueRow(T("result.rules.season"), value: seasonText(rule), systemImage: "calendar")
                     ForEach(notes(rule), id: \.self) { key in
-                        Text(T(key)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        Text(T(key)).font(FangStyle.text(.caption)).foregroundStyle(FangStyle.sub)
                     }
                 } else {
-                    Text(T("rules.speciesNotListed")).font(theme.font(.subheadline))
+                    Text(T("rules.speciesNotListed")).font(FangStyle.text(.subheadline))
                 }
                 Link(destination: table.sourceURL) {
                     Label(T("rules.source", table.source, table.version, table.checked, table.reviewBy), systemImage: "doc.text")
-                        .font(theme.font(.caption))
+                        .font(FangStyle.text(.caption))
                 }
             } else {
                 Label(T("rules.notVerified", region.phrase), systemImage: "doc.text.magnifyingglass")
-                    .font(theme.font(.subheadline))
+                    .font(FangStyle.text(.subheadline))
             }
         }
     }
@@ -615,9 +651,8 @@ struct SpeciesPicker: View {
     }
 }
 
-/// Köder-Auswahl als waagerechte Reihe von Kacheln.
+/// Köder-Auswahl als waagerechte Reihe von Feldern: gewählt Chartreuse mit Tusche-Schrift und -Rahmen.
 struct BaitPicker: View {
-    @Environment(\.theme) private var theme
     @Binding var selection: Bait
     let baits: [Bait]
 
@@ -630,21 +665,25 @@ struct BaitPicker: View {
                         Haptics.tick()
                         selection = bait
                     } label: {
-                        VStack(spacing: 5) {
-                            Image(systemName: bait.symbol).font(.body)
-                            Text(bait.title).font(theme.font(.caption2, weight: .semibold)).lineLimit(1)
-                        }
-                        .frame(width: 74, height: 56)
-                        .foregroundStyle(selected ? theme.onAccent : .primary)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(selected ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.08)))
-                        )
+                        Text(bait.title)
+                            .font(FangStyle.text(.subheadline, bold: selected))
+                            .lineLimit(1)
+                            .foregroundStyle(selected ? FangStyle.onChartreuse : FangStyle.ink)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(selected ? FangStyle.chartreuse : FangStyle.paper)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous)
+                                    .strokeBorder(selected ? FangStyle.onChartreuse : FangStyle.hairline,
+                                                  lineWidth: selected ? FangStyle.rule : FangStyle.hair)
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
+            .padding(.vertical, 2)
         }
     }
 }
@@ -665,9 +704,9 @@ struct ShareCardView: View {
                 .frame(width: 360, height: 270)
                 .clipped()
             VStack(alignment: .leading, spacing: 6) {
-                Text(species).font(.system(size: 26, weight: .bold, design: theme.fontDesign))
+                Text(species).font(FangStyle.display(30)).textCase(.uppercase)
                 HStack {
-                    Text(length).font(.system(size: 20, weight: .semibold, design: theme.fontDesign)).monospacedDigit()
+                    Text(length).font(FangStyle.display(24)).monospacedDigit()
                     Spacer()
                     Label(verdict.decision, systemImage: verdict.symbol)
                         .font(.system(size: 15, weight: .semibold))

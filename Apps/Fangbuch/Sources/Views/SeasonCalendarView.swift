@@ -78,6 +78,7 @@ struct SeasonCalendarView: View {
             }
         }
         .navigationTitle(T("calendar.title"))
+        .toolbar(.visible, for: .navigationBar)
     }
 
     private func seasonText(_ rule: FishRule) -> String {

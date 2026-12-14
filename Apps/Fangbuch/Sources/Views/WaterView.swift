@@ -2,152 +2,202 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Heute“ nach Entwurf Start-A1 (entwuerfe/README.md, Platz 1): Knopf „Fang eintragen“ ganz oben wie beim Leitbild,
-/// darunter die Am-Wasser-Zeile (Gewässer und Köder für heute), der Schonzeit-Hinweis und die letzten Fänge.
-/// Heutige Bilanz, Saisonziele und Tipp folgen darunter.
+/// Start „Heute“ nach Entwurf v3 Heute, Platz 1 (Grundstil „Chartreuse und Tusche“): Wochentag und großes Datum, darunter
+/// Gewässer und Köder für heute, die Messbrett-Leiste, das Schonzeit-Band der eigenen Zielfische und die heutige Seite des
+/// Fangbuchs als linierte Tabelle (Zeit · Art · cm · Köder · ✓/↩). Unten breit der Chartreuse-Knopf „Fang eintragen“,
+/// „ohne Foto eintragen“ als Textlink. Saisonziele und Tipp folgen unter der Tabelle.
 struct WaterView: View {
     static let waterKey = "fangbuch.water"
 
-    @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     @AppStorage(WaterView.waterKey) private var water = ""
     @AppStorage(Bait.storageKey) private var baitRaw = Bait.other.rawValue
     @State private var showManual = false
     @State private var editingSession = false
+    @State private var opened: Catch?
     let onScan: () -> Void
     let onShowLog: () -> Void
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
     private var today: [Catch] { CatchInsights.today(catches) }
     private var bait: Bait { Bait(rawValue: baitRaw) ?? .other }
+    private var baitText: String { T("today.bait", bait == .other ? T("water.at.bait.none") : bait.title) }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                        .font(theme.font(.subheadline))
-                        .foregroundStyle(.secondary)
-                        .padding(.top, -8)
-                    catchButtons
+                VStack(alignment: .leading, spacing: 16) {
+                    header
                     sessionRow
+                    FangRuler()
                     seasonToday
-                    if !catches.isEmpty { recent }
-                    if !today.isEmpty { todayCard }
+                    todayTable
+                    if !catches.isEmpty {
+                        FangLink(title: T("water.recent.all"), action: onShowLog)
+                    }
                     goals
                     tip
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, FangStyle.gutter)
+                .padding(.top, 8)
                 .padding(.bottom, 24)
             }
-            .screenBackground()
+            .fangBackground()
+            .safeAreaInset(edge: .bottom, spacing: 0) { catchButtons }
             .navigationTitle(T("tab.today"))
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
             .sheet(isPresented: $showManual) { ManualEntryView() }
         }
     }
 
-    // MARK: Fang eintragen (ganz oben wie beim Leitbild)
+    // MARK: Kopf: Wochentag und Datum
 
-    private var catchButtons: some View {
-        VStack(spacing: 10) {
-            Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.fill") }
-                .buttonStyle(.primary)
-            HStack {
-                Button { showManual = true } label: { Label(T("manual.button"), systemImage: "square.and.pencil") }
-                    .font(theme.font(.subheadline, weight: .semibold))
-                Spacer()
-                if !core.purchases.hasAccess {
-                    InfoPill(T("water.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
-                }
-            }
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(Date.now.formatted(.dateTime.weekday(.wide).locale(FangLanguage.locale)))
+                .font(FangStyle.label(13))
+                .tracking(1.2)
+                .textCase(.uppercase)
+            Text(Date.now.formatted(.dateTime.day().month(.wide).locale(FangLanguage.locale)))
+                .font(FangStyle.display(60, relativeTo: .largeTitle))
+                .textCase(.uppercase)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .accessibilityAddTraits(.isHeader)
         }
+        .foregroundStyle(FangStyle.ink)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Am Wasser: Gewässer und Köder für heute
 
     private var sessionRow: some View {
-        Card(padding: 14) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "mappin.and.ellipse").font(.title3).foregroundStyle(theme.accent)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(water.isEmpty ? T("water.at.none") : T("water.at", water))
-                            .font(theme.font(.body, weight: .semibold))
-                        Text(T("water.at.bait", bait == .other ? T("water.at.bait.none") : bait.title))
-                            .font(theme.font(.caption))
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Button(editingSession ? T("water.at.done") : T("water.at.change")) {
-                        withAnimation(.easeInOut(duration: 0.2)) { editingSession.toggle() }
-                    }
-                    .font(theme.font(.subheadline, weight: .semibold))
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                (Text(water.isEmpty ? T("water.at.none") : water).font(FangStyle.text(.body, bold: true)) + Text(" · " + baitText).font(FangStyle.text(.body)))
+                .foregroundStyle(FangStyle.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                FangLink(title: editingSession ? T("water.at.done") : T("water.at.change")) {
+                    withAnimation(.easeInOut(duration: 0.2)) { editingSession.toggle() }
                 }
-                if editingSession || water.isEmpty {
-                    TextField(T("result.log.water.placeholder"), text: $water)
-                        .textInputAutocapitalization(.words)
-                        .submitLabel(.done)
-                        .padding(10)
-                        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                }
-                if editingSession {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(T("water.session.bait")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                        BaitPicker(
-                            selection: Binding(get: { bait }, set: { baitRaw = $0.rawValue }),
-                            baits: profile.orderedBaits
-                        )
-                    }
+            }
+            if editingSession || water.isEmpty {
+                TextField(T("result.log.water.placeholder"), text: $water)
+                    .font(FangStyle.text(.body))
+                    .textInputAutocapitalization(.words)
+                    .submitLabel(.done)
+                    .padding(.vertical, 10)
+                    .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.ink).frame(height: FangStyle.rule) }
+            }
+            if editingSession {
+                VStack(alignment: .leading, spacing: 6) {
+                    FangLabel(T("water.session.bait"))
+                    BaitPicker(
+                        selection: Binding(get: { bait }, set: { baitRaw = $0.rawValue }),
+                        baits: profile.orderedBaits
+                    )
                 }
             }
         }
     }
 
-    // MARK: Schonzeit heute (führt zum Kalender)
+    // MARK: Schonzeit heute als Band (führt zum Kalender)
 
     private var seasonToday: some View {
         let region = profile.region
         let table = RulesTables.table(for: region)
+        let closed = SeasonToday.closed(targets: profile.targets, region: region)
+        let shown = closed.isEmpty ? profile.targets : closed
+        let segments = SeasonToday.segments(for: shown, region: region)
         return NavigationLink {
             SeasonCalendarView(region: region)
         } label: {
-            Card(padding: 14) {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "calendar.badge.exclamationmark").font(.title3)
-                        .foregroundStyle(table == nil ? Color.secondary : Color.red)
-                    VStack(alignment: .leading, spacing: 3) {
-                        if let table {
-                            Text(T("season.today.title", region.title))
-                                .font(theme.font(.body, weight: .semibold)).foregroundStyle(.primary)
-                            Text(SeasonToday.sentence(SeasonToday.closed(targets: profile.targets, region: region)))
-                                .font(theme.font(.subheadline)).foregroundStyle(.primary)
-                            Text(T("season.today.source", table.checked))
-                                .font(theme.font(.caption)).foregroundStyle(.secondary)
-                        } else {
-                            Text(T("calendar.title")).font(theme.font(.body, weight: .semibold)).foregroundStyle(.primary)
-                            Text(T("rules.notVerified", region.phrase)).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        }
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    if table != nil, !closed.isEmpty {
+                        HatchBox()
+                            .frame(width: 22, height: 14)
                     }
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                    Text(table == nil ? T("calendar.title") : SeasonToday.sentence(closed))
+                        .font(FangStyle.text(.body, bold: true))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                }
+                if let table {
+                    MonthInitialsRow()
+                    SeasonBand(segments: segments, today: SeasonBandMath.middle(MonthDay(date: .now)), height: 22)
+                        .accessibilityHidden(true)
+                    Text(T("season.today.source", table.checked))
+                        .font(FangStyle.text(.caption))
+                        .foregroundStyle(FangStyle.sub)
+                } else {
+                    Text(T("rules.notVerified", region.phrase))
+                        .font(FangStyle.text(.caption))
+                        .foregroundStyle(FangStyle.sub)
                 }
             }
+            .foregroundStyle(FangStyle.ink)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
-    // MARK: Heute
+    // MARK: Heutige Seite des Fangbuchs
 
-    private var todayCard: some View {
-        let longest = today.max { $0.lengthCm < $1.lengthCm }
-        return VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("water.today"))
-            HStack(spacing: 10) {
-                StatTile(value: "\(today.count)", label: T("water.today.count"), systemImage: "fish.fill")
-                StatTile(value: longest.map { CatchInsights.cm($0.lengthCm) } ?? "–", label: T("water.today.longest"), systemImage: "ruler.fill")
-                StatTile(value: "\(today.filter(\.released).count)", label: T("water.today.released"), systemImage: "arrow.uturn.backward")
+    private var todayTable: some View {
+        let rows = today.sorted { $0.date < $1.date }
+        let empty = max(TodayPage.minimumRows - rows.count, 0)
+        return VStack(alignment: .leading, spacing: 0) {
+            FangLabel(T("today.page"), trailing: T("today.sheet", TodayPage.sheetNumber(catches)))
+                .padding(.bottom, 6)
+            CatchTableHeader()
+            ForEach(rows) { item in
+                Button { opened = item } label: { CatchTableRow(item: item) }
+                    .buttonStyle(.plain)
             }
+            ForEach(0..<empty, id: \.self) { index in
+                CatchTableRow(item: nil, placeholder: rows.isEmpty && index == 0 ? T("today.empty") : nil)
+                    .accessibilityHidden(!(rows.isEmpty && index == 0))
+            }
+            if !rows.isEmpty {
+                Text(TodayPage.summary(rows))
+                    .font(FangStyle.text(.subheadline))
+                    .foregroundStyle(FangStyle.ink)
+                    .padding(.top, 10)
+            }
+        }
+    }
+
+    // MARK: Fang eintragen (unten, breit)
+
+    private var catchButtons: some View {
+        VStack(spacing: 2) {
+            Button(action: onScan) {
+                Label(T("today.catch"), systemImage: "camera")
+            }
+            .buttonStyle(FangPrimaryButtonStyle())
+            .accessibilityHint(T("scan.button"))
+            HStack(spacing: 12) {
+                FangLink(title: T("manual.button"), systemImage: "pencil") { showManual = true }
+                if !core.purchases.hasAccess {
+                    Spacer(minLength: 0)
+                    Text(T("water.free", core.gate.freeScansLeft))
+                        .font(FangStyle.text(.caption))
+                        .foregroundStyle(FangStyle.sub)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.trailing)
+                }
+            }
+        }
+        .padding(.horizontal, FangStyle.gutter)
+        .padding(.top, 10)
+        .background {
+            FangStyle.paper
+                .overlay(alignment: .top) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
         }
     }
 
@@ -155,33 +205,40 @@ struct WaterView: View {
 
     private var goals: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("water.goals"))
-            Card {
-                RoadmapView(steps: SeasonGoals.steps(catches: catches, onScan: onScan))
-            }
+            FangLabel(T("water.goals"), ruled: true)
+            RoadmapView(steps: SeasonGoals.steps(catches: catches, onScan: onScan))
         }
-    }
-
-    // MARK: Zuletzt
-
-    private var recent: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("water.recent"))
-            ForEach(catches.prefix(3)) { item in
-                NavigationLink { CatchDetailView(item: item) } label: { CatchRow(item: item, showsDecision: true) }
-                    .buttonStyle(.plain)
-            }
-            Button(T("water.recent.all"), action: onShowLog)
-                .font(theme.font(.subheadline, weight: .semibold))
-        }
+        .padding(.top, 8)
     }
 
     private var tip: some View {
         let day = Calendar.current.ordinality(of: .day, in: .year, for: .now) ?? 1
-        return Label(T("tip.\(day % 7)"), systemImage: "lightbulb.fill")
-            .font(theme.font(.footnote))
-            .foregroundStyle(.secondary)
+        return Text(T("tip.\(day % 7)"))
+            .font(FangStyle.text(.footnote))
+            .foregroundStyle(FangStyle.sub)
             .padding(.top, 4)
+    }
+}
+
+/// Heutige Seite der Fangliste (reine Logik, getestet).
+enum TodayPage {
+    /// So viele linierte Zeilen hat die Seite mindestens (leere Zeilen wie im Papier-Fangbuch).
+    static let minimumRows = 4
+
+    /// „Blatt“ der heutigen Seite: Zahl der Angeltage, heute mitgezählt.
+    static func sheetNumber(_ catches: [Catch], now: Date = .now, calendar: Calendar = .current) -> Int {
+        let days = CatchInsights.fishingDays(catches, calendar: calendar)
+        return CatchInsights.today(catches, now: now, calendar: calendar).isEmpty ? days + 1 : days
+    }
+
+    /// „3 Fänge · 1 entnommen · 2 zurück · längster: Hecht 64 cm“.
+    static func summary(_ today: [Catch]) -> String {
+        let kept = today.filter { !$0.released }.count
+        var text = T("today.sum", today.count, kept, today.count - kept)
+        if let longest = today.filter({ $0.lengthCm > 0 }).max(by: { $0.lengthCm < $1.lengthCm }) {
+            text += " · " + T("today.sum.longest", longest.displaySpecies, longest.displayLength)
+        }
+        return text
     }
 }
 
@@ -205,6 +262,15 @@ enum SeasonToday {
         case 1: return T("season.today.one", species[0].title)
         default: return T("season.today.many", ListFormatter.localizedString(byJoining: species.map(\.title)))
         }
+    }
+
+    /// Gemeinsame Schonzeit der Arten auf dem Jahresband (ohne ganzjährig geschützte Arten und ohne Gewässer-Sonderregeln).
+    static func segments(for species: [FishSpecies], region: FishingRegion, now: Date = .now) -> [ClosedRange<Double>] {
+        guard let table = RulesTables.table(for: region, now: now) else { return [] }
+        let parts = species.compactMap { table.rule(for: $0) }
+            .filter { !$0.isProtected }
+            .flatMap { SeasonBandMath.segments($0.seasons) }
+        return SeasonBandMath.merged(parts)
     }
 }
 
@@ -242,62 +308,5 @@ enum SeasonGoals {
                 action: state == .current ? onScan : nil
             )
         }
-    }
-}
-
-/// Zeile für einen Fang.
-struct CatchRow: View {
-    @Environment(\.theme) private var theme
-    let item: Catch
-    /// Ampel-Wort („Darf mit“, „Zurücksetzen“, „Noch offen“) statt des Behalten-Symbols, wie im Entwurf Start-A1.
-    var showsDecision = false
-
-    var body: some View {
-        Card(padding: 12) {
-            HStack(spacing: 14) {
-                Group {
-                    if let data = item.photo, let image = UIImage(data: data) {
-                        Image(uiImage: image).resizable().scaledToFill()
-                    } else {
-                        ZStack { theme.accent.opacity(0.12); Image(systemName: "fish").foregroundStyle(theme.accent) }
-                    }
-                }
-                .frame(width: 54, height: 54)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(item.species).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
-                    HStack(spacing: 6) {
-                        Image(systemName: item.bait.symbol)
-                        Text(item.bait.title)
-                        Text("·")
-                        Text(item.displayWater).lineLimit(1)
-                    }
-                    .font(theme.font(.caption))
-                    .foregroundStyle(.secondary)
-                    Text(item.date.formatted(date: .abbreviated, time: .shortened)).font(.caption2).foregroundStyle(.tertiary)
-                }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 4) {
-                    HStack(spacing: 3) {
-                        if item.measured { Image(systemName: "ruler").font(.caption2) }
-                        Text(CatchInsights.cm(item.lengthCm)).font(theme.font(.headline, weight: .bold)).monospacedDigit()
-                    }
-                    .foregroundStyle(theme.accent)
-                    if showsDecision {
-                        Text(item.verdict.decision)
-                            .font(theme.font(.caption2, weight: .semibold))
-                            .padding(.horizontal, 7).padding(.vertical, 3)
-                            .foregroundStyle(VerdictBanner.tint(item.verdict, theme: theme))
-                            .background(VerdictBanner.tint(item.verdict, theme: theme).opacity(0.12), in: Capsule())
-                    } else {
-                        Image(systemName: item.released ? "arrow.uturn.backward.circle" : "bag")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .accessibilityLabel(item.released ? T("result.log.released") : T("result.log.kept"))
-                    }
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 }

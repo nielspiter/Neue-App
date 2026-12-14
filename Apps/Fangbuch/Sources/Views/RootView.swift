@@ -16,7 +16,7 @@ struct RootView: View {
         // Menü wie im Leitbild (LEITBILD.md): Heute · Gewässer · [Fang] · Beißzeit · Ich, Mittelknopf aus der Kern-Leiste.
         TabShell(
             tabs: [
-                ShellTab(id: "today", title: T("tab.today"), systemImage: "house") {
+                ShellTab(id: "today", title: T("tab.today"), systemImage: "sunrise") {
                     WaterView(onScan: { showScan = true }, onShowLog: { tab = "me" })
                 },
                 ShellTab(id: "waters", title: T("tab.waters"), systemImage: "water.waves") {
@@ -25,7 +25,7 @@ struct RootView: View {
                 ShellTab(id: "bite", title: T("tab.bite"), systemImage: "clock") {
                     BiteView(onScan: { showScan = true })
                 },
-                ShellTab(id: "me", title: T("tab.me"), systemImage: "person.crop.circle") {
+                ShellTab(id: "me", title: T("tab.me"), systemImage: "doc.text") {
                     ProfileScreen(onScan: { showScan = true })
                 }
             ],

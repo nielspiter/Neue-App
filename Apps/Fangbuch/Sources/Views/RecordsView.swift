@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Rekorde und Köder: persönliche Bestmarken je Art, welcher Köder wirklich fängt, Abzeichen.
+/// Statistik (Entwurf v3 Statistik, Platz 1): ein Satz mit großen Zahlen, Rekorde je Art als Tusche-Balken (geschätzte Längen
+/// schraffiert, sie zählen nicht als Rekord), Köder als Strichliste, Beißzeit als 24-Stunden-Bild, darunter die Abzeichen.
 struct RecordsView: View {
-    @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     let onScan: () -> Void
@@ -23,167 +23,176 @@ struct RecordsView: View {
     }
 
     private var content: some View {
-            ScrollViewReader { proxy in
+        ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 22) {
+                    FangTitle(text: T("stats.title"))
                     if catches.isEmpty {
                         EmptyStateView(systemImage: "trophy", title: T("records.empty.title"), message: T("records.empty.body"),
                                        actionTitle: T("scan.button"), action: onScan)
-                            .padding(.top, 40)
                     } else {
-                        // Entwurf Statistik-B1 (Platz 1): oben drei Zahlen, dann Rekorde je Art als Balken, Köder, Beißzeit, Monate.
-                        HStack(spacing: 10) {
-                            StatTile(value: "\(catches.count)", label: T("water.today.count"), systemImage: "fish.fill")
-                            StatTile(value: "\(records.count)", label: T("stats.species"), systemImage: "square.grid.3x3.fill")
-                            StatTile(value: "\(catches.filter(\.released).count)", label: T("water.today.released"),
-                                     systemImage: "arrow.uturn.backward")
-                        }
+                        summary
                         recordSection
                         baitSection
                         BiteSection(catches: catches).id("bite")
                     }
                     VStack(alignment: .leading, spacing: 10) {
-                        SectionHeader(T("records.badges"))
+                        FangLabel(T("records.badges"), ruled: true)
                         BadgeGrid(store: badges)
                     }
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, FangStyle.gutter)
                 .padding(.bottom, 24)
             }
             .onAppear {
                 if ScreenshotSupport.shotFocus == "bite" { proxy.scrollTo("bite", anchor: .top) }
             }
-            }
-            .screenBackground()
-            .navigationTitle(T("stats.title"))
+        }
+        .fangBackground()
+        .navigationTitle(T("stats.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "") } }
+    }
+
+    // MARK: Satz mit großen Zahlen
+
+    private var summary: some View {
+        let days = CatchInsights.fishingDays(catches)
+        let share = Int((CatchInsights.releaseShare(catches) * 100).rounded())
+        let big = FangStyle.display(46, relativeTo: .largeTitle)
+        let small = FangStyle.text(.title3)
+        let catchesText: String = " " + T("stats.sum.catches", days) + " "
+        let speciesText: String = " " + T("stats.sum.species") + " "
+        let releasedText: String = " " + T("stats.sum.released")
+        let first: Text = Text(verbatim: String(catches.count)).font(big) + Text(verbatim: catchesText).font(small)
+        let second: Text = Text(verbatim: String(records.count)).font(big) + Text(verbatim: speciesText).font(small)
+        let third: Text = Text(verbatim: T("stats.percent", share)).font(big) + Text(verbatim: releasedText).font(small)
+        return (first + second + third)
+            .foregroundStyle(FangStyle.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Rekorde
 
+    /// Maßstab der Balken: längster Wert (gemessen oder geschätzt), auf volle 10 cm.
+    private var scale: Double {
+        let longest = records.map { max($0.longestCm, $0.estimatedCm) }.max() ?? 0
+        return max((longest / 10).rounded(.up) * 10, 10)
+    }
+
     private var recordSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("records.species"), trailing: T("records.species.count", records.count))
-            if let top = records.filter({ $0.longestMeasured }).max(by: { $0.longestCm < $1.longestCm }) {
-                Card(padding: 18) {
-                    HStack(spacing: 14) {
-                        Group {
-                            if let data = top.photo, let image = UIImage(data: data) {
-                                Image(uiImage: image).resizable().scaledToFill()
-                            } else {
-                                Image(systemName: "trophy.fill").font(.title).foregroundStyle(theme.onAccent)
-                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                    .background(theme.gradient)
-                            }
-                        }
-                        .frame(width: 72, height: 72)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("records.biggest")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                            Text(top.name).font(theme.heading(.title3))
-                            Text(top.longestDate.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
-                        }
+            FangLabel(T("stats.records.label"))
+            HStack(spacing: 8) {
+                Color.clear.frame(width: RecordBar.nameWidth, height: 1)
+                VStack(spacing: 2) {
+                    FangRuler(spacing: 6, height: 8)
+                    HStack {
+                        Text(verbatim: "0")
                         Spacer()
-                        Text(CatchInsights.cm(top.longestCm))
-                            .font(.system(size: 30, weight: .bold, design: theme.fontDesign))
-                            .monospacedDigit()
-                            .foregroundStyle(theme.accent)
+                        Text((scale / 2).whole)
+                        Spacer()
+                        Text(scale.whole)
                     }
-                    .accessibilityElement(children: .combine)
+                    .font(FangStyle.label(10))
+                    .foregroundStyle(FangStyle.ink)
                 }
+                Color.clear.frame(width: RecordBar.valueWidth, height: 1)
             }
-            Card(padding: 4) {
-                VStack(spacing: 0) {
-                    ForEach(Array(records.enumerated()), id: \.element.id) { index, record in
-                        if index > 0 { Divider().padding(.leading, 14) }
-                        recordRow(record)
-                    }
-                }
+            .accessibilityHidden(true)
+            ForEach(records) { record in
+                RecordBar(record: record, scale: scale)
             }
         }
     }
 
-    /// Längster Rekord aller Arten: Maßstab für die Balken.
-    private var longestOverall: Double { records.map { max($0.longestCm, $0.estimatedCm) }.max() ?? 0 }
-
-    private func recordRow(_ record: SpeciesRecord) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(record.name).font(theme.font(.body, weight: .semibold))
-                Text(record.averageCm > 0 ? T("records.row.detail", record.count, CatchInsights.cm(record.averageCm))
-                                          : T("records.row.count", record.count))
-                    .font(theme.font(.caption))
-                    .foregroundStyle(.secondary)
-                let value = record.longestMeasured ? record.longestCm : record.estimatedCm
-                if value > 0, longestOverall > 0 {
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Color.secondary.opacity(0.12))
-                            // Geschätzte Längen nur blass: sie zählen nicht als Rekord.
-                            Capsule().fill(record.longestMeasured ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.35)))
-                                .frame(width: max(geo.size.width * CGFloat(value / longestOverall), 6))
-                        }
-                    }
-                    .frame(height: 6)
-                    .accessibilityHidden(true)
-                }
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 1) {
-                if record.longestMeasured {
-                    Text(CatchInsights.cm(record.longestCm)).font(theme.font(.body, weight: .bold)).monospacedDigit()
-                    Label(T("records.measured"), systemImage: "ruler").font(theme.font(.caption2)).foregroundStyle(.secondary)
-                } else if record.estimatedCm > 0 {
-                    Text(T("length.approx", CatchInsights.cm(record.estimatedCm))).font(theme.font(.body)).monospacedDigit()
-                        .foregroundStyle(.secondary)
-                    Text(T("records.estimated")).font(theme.font(.caption2)).foregroundStyle(.secondary)
-                } else {
-                    Text(T("length.unknown")).font(theme.font(.body, weight: .bold))
-                }
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Köder
+    // MARK: Köder als Strichliste
 
     private var baitSection: some View {
-        let maxCount = baits.map(\.count).max() ?? 1
-        return VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("records.baits"))
-            Card {
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(baits) { stat in
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Label(stat.bait.title, systemImage: stat.bait.symbol).font(theme.font(.subheadline, weight: .semibold))
-                                Spacer()
-                                Text(T("records.bait.count", stat.count)).font(theme.font(.subheadline)).monospacedDigit()
-                            }
-                            GeometryReader { geo in
-                                ZStack(alignment: .leading) {
-                                    Capsule().fill(Color.secondary.opacity(0.12))
-                                    Capsule().fill(theme.gradient)
-                                        .frame(width: max(geo.size.width * CGFloat(stat.count) / CGFloat(maxCount), 8))
-                                }
-                            }
-                            .frame(height: 8)
-                            if let species = stat.topSpecies {
-                                Text(T("records.bait.top", species, CatchInsights.cm(stat.averageCm)))
-                                    .font(theme.font(.caption))
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
+        VStack(alignment: .leading, spacing: 8) {
+            FangLabel(T("stats.baits.label"))
+            ForEach(baits) { stat in
+                HStack(spacing: 10) {
+                    Text(stat.bait.title)
+                        .font(FangStyle.text(.subheadline))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(width: RecordBar.nameWidth, alignment: .leading)
+                    TallyMarks(count: stat.count)
+                    Spacer(minLength: 4)
+                    Text(verbatim: String(stat.count))
+                        .font(FangStyle.display(20, relativeTo: .title3))
+                        .monospacedDigit()
+                }
+                .foregroundStyle(FangStyle.ink)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(stat.bait.title + ", " + T("records.bait.count", stat.count))
+            }
+            if let best = baits.first, baits.count > 1 {
+                Text(T("records.bait.insight", best.bait.title))
+                    .font(FangStyle.text(.footnote, bold: true))
+                    .foregroundStyle(FangStyle.ink)
+            }
+        }
+    }
+}
+
+/// Rekord einer Art als Balken: gemessen in Tusche, nur geschätzt schraffiert (zählt nicht als Rekord), rechts die Zahl.
+struct RecordBar: View {
+    let record: SpeciesRecord
+    let scale: Double
+
+    static let nameWidth: CGFloat = 92
+    static let valueWidth: CGFloat = 64
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(record.name)
+                .font(FangStyle.text(.subheadline, bold: true))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: Self.nameWidth, alignment: .leading)
+            GeometryReader { geo in
+                let width = geo.size.width
+                let measured = record.longestMeasured ? record.longestCm : 0
+                let estimate = record.estimatedCm > measured ? record.estimatedCm : 0
+                ZStack(alignment: .leading) {
+                    if estimate > 0 {
+                        HatchBox(color: FangStyle.ink)
+                            .frame(width: max(width * CGFloat(estimate / scale), 4))
                     }
-                    if let best = baits.first, baits.count > 1 {
-                        Label(T("records.bait.insight", best.bait.title), systemImage: "lightbulb.fill")
-                            .font(theme.font(.footnote))
-                            .foregroundStyle(theme.accent)
+                    if measured > 0 {
+                        Rectangle()
+                            .fill(FangStyle.ink)
+                            .frame(width: max(width * CGFloat(measured / scale), 4))
                     }
                 }
             }
+            .frame(height: 18)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(record.longestMeasured ? record.longestCm.whole : "–")
+                    .font(FangStyle.display(22, relativeTo: .title3))
+                    .monospacedDigit()
+                if record.estimatedCm > (record.longestMeasured ? record.longestCm : 0) {
+                    Text(T("length.approx", record.estimatedCm.whole))
+                        .font(FangStyle.text(.caption2, bold: true))
+                        .lineLimit(1)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(width: Self.valueWidth, alignment: .leading)
         }
+        .foregroundStyle(FangStyle.ink)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    private var accessibilityText: String {
+        var parts = [record.name, T("records.bait.count", record.count)]
+        if record.longestMeasured { parts.append(CatchInsights.cm(record.longestCm) + ", " + T("records.measured")) }
+        if record.estimatedCm > 0 { parts.append(T("length.approx", CatchInsights.cm(record.estimatedCm)) + ", " + T("records.estimated")) }
+        return parts.joined(separator: ", ")
     }
 }

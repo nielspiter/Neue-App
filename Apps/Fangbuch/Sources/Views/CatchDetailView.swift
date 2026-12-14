@@ -98,8 +98,9 @@ struct CatchDetailView: View {
             .padding(.horizontal, 18)
             .padding(.bottom, 24)
         }
-        .screenBackground()
+        .fangBackground()
         .navigationTitle(item.displaySpecies)
+        .toolbar(.visible, for: .navigationBar)
         .onChange(of: clubRaw) { _, _ in item.refreshVerdict() }
         .onAppear {
             // Bildschirmfoto der Bestätigung (`-shotOpen confirm`).

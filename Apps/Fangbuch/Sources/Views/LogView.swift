@@ -2,14 +2,15 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Das Fangbuch: alle Fänge nach Angeltagen, filterbar nach Art, mit Fangliste zum Teilen.
+/// Das Fangbuch (Entwurf v3 Fangbuch, Platz 1): großer Titel mit Messbrett-Leiste, Suche als Zeile, Arten als Textreiter
+/// („Alle 41 · Barsch 14 …“), darunter die Fänge als linierte Tabelle nach Monat und Angeltag. Wischen löscht wie bisher.
 struct LogView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     @State private var speciesFilter: String?
     @State private var search = ""
     @State private var showManual = false
+    @State private var opened: Catch?
     let onScan: () -> Void
     /// `true`: im Bereich „Ich“ geöffnet (dort gibt es schon einen Navigationsstapel).
     var embedded = false
@@ -20,15 +21,7 @@ struct LogView: View {
         return CatchInsights.search(bySpecies, for: search)
     }
 
-    private struct Day: Identifiable {
-        let id: Date
-        let items: [Catch]
-    }
-
-    private var days: [Day] {
-        let groups = Dictionary(grouping: filtered) { Calendar.current.startOfDay(for: $0.date) }
-        return groups.keys.sorted(by: >).map { Day(id: $0, items: groups[$0] ?? []) }
-    }
+    private var days: [LogPage.Day] { LogPage.days(filtered) }
 
     private var year: Int { Calendar.current.component(.year, from: .now) }
 
@@ -41,105 +34,159 @@ struct LogView: View {
     }
 
     private var content: some View {
-            Group {
-                if catches.isEmpty {
+        Group {
+            if catches.isEmpty {
+                VStack(alignment: .leading, spacing: 16) {
+                    FangTitle(text: T("tab.log"))
                     EmptyStateView(systemImage: "book.closed", title: T("log.empty.title"), message: T("log.empty.body"),
                                    actionTitle: T("scan.button"), action: onScan)
-                } else {
-                    list
+                    Spacer(minLength: 0)
                 }
+                .padding(.horizontal, FangStyle.gutter)
+            } else {
+                list
             }
-            .screenBackground()
-            .navigationTitle(T("tab.log"))
-            .sheet(isPresented: $showManual) { ManualEntryView() }
-            .toolbar {
+        }
+        .fangBackground()
+        .navigationTitle(T("tab.log"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
+        .sheet(isPresented: $showManual) { ManualEntryView() }
+        .toolbar {
+            ToolbarItem(placement: .principal) { Text(verbatim: "") }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showManual = true } label: { Label(T("manual.title"), systemImage: "plus") }
+            }
+            if !catches.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showManual = true } label: { Label(T("manual.title"), systemImage: "plus") }
-                }
-                if !catches.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        ShareLink(item: CatchInsights.seasonList(catches, year: year)) {
-                            Label(T("log.export"), systemImage: "square.and.arrow.up")
-                        }
+                    ShareLink(item: CatchInsights.seasonList(catches, year: year)) {
+                        Label(T("log.export"), systemImage: "square.and.arrow.up")
                     }
                 }
             }
+        }
     }
 
     private var list: some View {
         ScrollViewReader { proxy in
-        List {
-            Section {
-                HStack(spacing: 10) {
-                    StatTile(value: "\(CatchInsights.thisYear(catches).count)", label: T("log.stat.year"), systemImage: "fish.fill")
-                    StatTile(value: "\(CatchInsights.fishingDays(CatchInsights.thisYear(catches)))", label: T("log.stat.days"), systemImage: "calendar")
-                    StatTile(value: "\(Int((CatchInsights.releaseShare(catches) * 100).rounded())) %", label: T("log.stat.released"), systemImage: "arrow.uturn.backward")
+            List {
+                Group {
+                    FangTitle(text: T("tab.log"))
+                    searchField
+                    filterTabs
+                    CatchTableHeader()
                 }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-                filterChips
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-            }
-            ForEach(days) { group in
-                let items = group.items
-                Section {
-                    ForEach(items) { item in
-                        NavigationLink { CatchDetailView(item: item) } label: { LogRow(item: item) }
+                .fangRow()
+                ForEach(days) { day in
+                    if day.startsMonth {
+                        monthHeader(day.id).fangRow()
                     }
-                    .onDelete { offsets in delete(offsets.map { items[$0] }) }
-                } header: {
-                    // Entwurf Fangbuch-A1: „Sonntag, 13. Dezember · Ammersee“.
-                    Text([group.id.formatted(.dateTime.weekday(.wide).day().month(.wide)), waters(items)]
-                        .filter { !$0.isEmpty }.joined(separator: " · "))
-                        .lineLimit(1)
+                    dayHeader(day).fangRow()
+                    ForEach(day.items) { item in
+                        Button { opened = item } label: { CatchTableRow(item: item) }
+                            .buttonStyle(.plain)
+                            .fangRow()
+                    }
+                    .onDelete { offsets in delete(offsets.map { day.items[$0] }) }
                 }
-            }
-            Section {
-                Text(T("log.export.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    .listRowBackground(Color.clear)
+                if days.isEmpty {
+                    Text(T("log.none"))
+                        .font(FangStyle.text(.subheadline))
+                        .foregroundStyle(FangStyle.sub)
+                        .padding(.vertical, 16)
+                        .fangRow()
+                }
+                Text(T("log.export.hint"))
+                    .font(FangStyle.text(.footnote))
+                    .foregroundStyle(FangStyle.sub)
+                    .padding(.top, 16)
                     .id("logEnd")
+                    .fangRow()
+                // Platz unter der letzten Zeile, damit sie sich immer über die Menüleiste schieben lässt.
+                Color.clear.frame(height: 72).fangRow()
             }
-            // Platz für den schwebenden Foto-Knopf: die letzte Zeile lässt sich immer darüber schieben.
-            Color.clear.frame(height: 72).listRowBackground(Color.clear)
-        }
-        .scrollContentBackground(.hidden)
-        .searchable(text: $search, prompt: T("log.search"))
-        .onAppear {
-            if ScreenshotSupport.shotFocus == "logEnd" { proxy.scrollTo("logEnd", anchor: .bottom) }
-        }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .environment(\.defaultMinListRowHeight, 1)
+            .onAppear {
+                if ScreenshotSupport.shotFocus == "logEnd" { proxy.scrollTo("logEnd", anchor: .bottom) }
+            }
         }
     }
 
-    /// Entwurf Fangbuch-A1: Filter als Reihe „Alle 41 · Hecht 9 · Barsch 14 …“ statt eines Menüs.
-    private var filterChips: some View {
+    private var searchField: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass").foregroundStyle(FangStyle.sub)
+            TextField(T("log.search"), text: $search)
+                .font(FangStyle.text(.body))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+            if !search.isEmpty {
+                Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(FangStyle.sub) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("common.cancel"))
+            }
+        }
+        .foregroundStyle(FangStyle.ink)
+        .padding(.vertical, 12)
+        .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.ink).frame(height: FangStyle.rule) }
+    }
+
+    /// Arten als Textreiter: „Alle 41 · Barsch 14 …“, die gewählte unterstrichen.
+    private var filterTabs: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                chip(T("log.chip.all") + " \(catches.count)", selected: speciesFilter == nil) { speciesFilter = nil }
+            HStack(spacing: 20) {
+                tab(T("log.chip.all") + " \(catches.count)", selected: speciesFilter == nil) { speciesFilter = nil }
                 ForEach(CatchInsights.records(catches)) { record in
-                    chip("\(record.name) \(record.count)", selected: speciesFilter == record.key) {
+                    tab("\(record.name) \(record.count)", selected: speciesFilter == record.key) {
                         speciesFilter = speciesFilter == record.key ? nil : record.key
                     }
                 }
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, 6)
         }
     }
 
-    private func chip(_ text: String, selected: Bool, action: @escaping () -> Void) -> some View {
+    private func tab(_ text: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(text)
-                .font(theme.font(.subheadline, weight: .semibold))
-                .padding(.horizontal, 12).padding(.vertical, 7)
-                .foregroundStyle(selected ? theme.onAccent : Color.primary)
-                .background(selected ? theme.accent : Color.secondary.opacity(0.12), in: Capsule())
+                .font(FangStyle.text(.subheadline, bold: true))
+                .foregroundStyle(selected ? FangStyle.ink : FangStyle.sub)
+                .padding(.vertical, 8)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(selected ? FangStyle.ink : Color.clear).frame(height: 3)
+                }
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private func waters(_ items: [Catch]) -> String {
-        CatchInsights.waters(items).joined(separator: ", ")
+    private func monthHeader(_ date: Date) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(date.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale)))
+                .font(FangStyle.display(28, relativeTo: .title))
+                .textCase(.uppercase)
+                .foregroundStyle(FangStyle.ink)
+                .accessibilityAddTraits(.isHeader)
+            Rectangle().fill(FangStyle.ink).frame(height: FangStyle.rule)
+        }
+        .padding(.top, 18)
+    }
+
+    private func dayHeader(_ day: LogPage.Day) -> some View {
+        let waters = CatchInsights.waters(day.items).joined(separator: ", ")
+        let date = day.id.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(FangLanguage.locale))
+        let place = waters.isEmpty ? "" : " · " + waters
+        return (Text(date).font(FangStyle.text(.subheadline, bold: true)) + Text(place).font(FangStyle.text(.subheadline)))
+            .foregroundStyle(FangStyle.ink)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 10)
+            .padding(.bottom, 6)
+            .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.ink).frame(height: FangStyle.hair) }
     }
 
     private func delete(_ items: [Catch]) {
@@ -148,59 +195,34 @@ struct LogView: View {
     }
 }
 
-/// Kompakte Zeile in der Liste.
-struct LogRow: View {
-    @Environment(\.theme) private var theme
-    let item: Catch
+/// Seiten des Fangbuchs: Angeltage, neueste zuerst, mit Monatswechsel (reine Logik, getestet).
+enum LogPage {
+    struct Day: Identifiable {
+        /// Beginn des Angeltags.
+        let id: Date
+        /// Fänge des Tages, neueste zuerst.
+        let items: [Catch]
+        /// Erster Tag eines neuen Monats in der Liste (darüber steht der Monat groß).
+        let startsMonth: Bool
+    }
 
-    var body: some View {
-        HStack(spacing: 12) {
-            CatchThumbnail(item: item, size: 48)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.displaySpecies).font(theme.font(.body, weight: .semibold))
-                Text("\(item.verdict.decision) · \(item.bait.title) · \(item.date.formatted(date: .omitted, time: .shortened))")
-                    .font(theme.font(.caption))
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(item.displayLength).font(theme.font(.body, weight: .bold)).monospacedDigit()
-                Text(item.released ? T("result.log.released") : T("result.log.kept"))
-                    .font(theme.font(.caption2))
-                    .foregroundStyle(.secondary)
-            }
+    static func days(_ catches: [Catch], calendar: Calendar = .current) -> [Day] {
+        let groups = Dictionary(grouping: catches) { calendar.startOfDay(for: $0.date) }
+        var previous: DateComponents?
+        return groups.keys.sorted(by: >).map { start -> Day in
+            let month = calendar.dateComponents([.year, .month], from: start)
+            defer { previous = month }
+            let items = (groups[start] ?? []).sorted { $0.date > $1.date }
+            return Day(id: start, items: items, startsMonth: month != previous)
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
-/// Vorschaubild eines Fangs (Foto oder Fisch-Zeichen) mit kleiner Ampel-Marke unten rechts.
-struct CatchThumbnail: View {
-    @Environment(\.theme) private var theme
-    let item: Catch
-    var size: CGFloat = 48
-
-    var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Group {
-                if let data = item.photo, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else {
-                    ZStack {
-                        theme.accent.opacity(0.12)
-                        Image(systemName: "fish.fill").foregroundStyle(theme.accent)
-                    }
-                }
-            }
-            .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            Image(systemName: item.verdict.symbol)
-                .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(.white)
-                .padding(3)
-                .background(VerdictBanner.tint(item.verdict, theme: theme), in: Circle())
-                .offset(x: 4, y: 4)
-        }
-        .accessibilityLabel(item.verdict.decision)
+private extension View {
+    /// Zeile der Fangbuch-Liste ohne Systemrand, Trennlinie und Hintergrund: Linien zeichnet die Tabelle selbst.
+    func fangRow() -> some View {
+        listRowInsets(EdgeInsets(top: 0, leading: FangStyle.gutter, bottom: 0, trailing: FangStyle.gutter))
+            .listRowSeparator(.hidden)
+            .listRowBackground(FangStyle.paper)
     }
 }

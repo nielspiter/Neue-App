@@ -2,10 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Reiter „Gewässer“ (Platz des Karten-Reiters im Leitbild): die eigenen Gewässer als Liste, ohne Standort.
-/// Je Gewässer Fänge, Arten, bester Köder und der letzte Angeltag; antippen zeigt die Fänge dort.
+/// Reiter „Gewässer“ (Entwurf v3 Leiste, Platz 1): die eigenen Gewässer als Liste ohne Standort, je Zeile der Name groß,
+/// Arten und meist benutzter Köder, rechts die Zahl der Fänge. Antippen zeigt die Fänge dort als Fangliste.
 struct WatersView: View {
-    @Environment(\.theme) private var theme
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     @AppStorage(WaterView.waterKey) private var currentWater = ""
     let onScan: () -> Void
@@ -14,66 +13,90 @@ struct WatersView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if stats.isEmpty {
-                    EmptyStateView(systemImage: "water.waves", title: T("waters.empty.title"), message: T("waters.empty.body"),
-                                   actionTitle: T("scan.button"), action: onScan)
-                } else {
-                    List {
-                        Section {
-                            ForEach(stats) { stat in
-                                NavigationLink {
-                                    WaterCatchesView(stat: stat)
-                                } label: {
-                                    row(stat)
-                                }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    FangTitle(text: T("tab.waters"))
+                        .padding(.bottom, 8)
+                    if stats.isEmpty {
+                        EmptyStateView(systemImage: "water.waves", title: T("waters.empty.title"), message: T("waters.empty.body"),
+                                       actionTitle: T("scan.button"), action: onScan)
+                            .padding(.top, 16)
+                    } else {
+                        ForEach(Array(stats.enumerated()), id: \.element.id) { index, stat in
+                            NavigationLink {
+                                WaterCatchesView(stat: stat)
+                            } label: {
+                                row(stat)
+                                    .overlay(alignment: .bottom) {
+                                        Rectangle()
+                                            .fill(index == 0 ? FangStyle.ink : FangStyle.hairline)
+                                            .frame(height: index == 0 ? FangStyle.rule : FangStyle.hair)
+                                    }
                             }
-                        } footer: {
-                            Text(T("waters.footer"))
+                            .buttonStyle(.plain)
                         }
+                        Text(T("waters.footer"))
+                            .font(FangStyle.text(.footnote))
+                            .foregroundStyle(FangStyle.sub)
+                            .padding(.top, 16)
                     }
-                    .scrollContentBackground(.hidden)
                 }
+                .padding(.horizontal, FangStyle.gutter)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
-            .screenBackground()
+            .fangBackground()
             .navigationTitle(T("tab.waters"))
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 
     private func row(_ stat: WaterStat) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "water.waves")
-                .font(.title3)
-                .foregroundStyle(theme.accent)
-                .frame(width: 32)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(stat.name).font(theme.font(.body, weight: .semibold)).lineLimit(1)
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .center, spacing: 8) {
+                    Text(stat.name)
+                        .font(FangStyle.display(28, relativeTo: .title2))
+                        .textCase(.uppercase)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
                     if CatchInsights.speciesKey(stat.name) == CatchInsights.speciesKey(currentWater) {
-                        Text(T("waters.today")).font(theme.font(.caption2, weight: .semibold))
-                            .padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(theme.accent.opacity(0.15), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                        Text(T("waters.today"))
+                            .font(FangStyle.label(11))
+                            .tracking(1)
+                            .textCase(.uppercase)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous)
+                                    .strokeBorder(FangStyle.ink, lineWidth: 1.5)
+                            )
                     }
                 }
-                Text(T("waters.row.detail", stat.count, stat.speciesCount))
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
-                if let bait = stat.bestBait {
-                    Label(T("waters.row.bait", bait.title), systemImage: bait.symbol)
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
-                }
+                Text(WaterStat.detail(stat))
+                    .font(FangStyle.text(.subheadline))
+                    .foregroundStyle(FangStyle.sub)
             }
-            Spacer()
-            Text(stat.lastDate.formatted(date: .abbreviated, time: .omitted))
-                .font(theme.font(.caption2)).foregroundStyle(.secondary)
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(verbatim: String(stat.count))
+                    .font(FangStyle.display(40, relativeTo: .largeTitle))
+                    .monospacedDigit()
+                Text(T("water.today.count"))
+                    .font(FangStyle.text(.caption))
+            }
         }
-        .padding(.vertical, 4)
+        .foregroundStyle(FangStyle.ink)
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Fänge an einem Gewässer, neueste zuerst.
+/// Fänge an einem Gewässer als Fangliste, neueste zuerst.
 struct WaterCatchesView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
+    @State private var opened: Catch?
     let stat: WaterStat
 
     private var items: [Catch] {
@@ -81,14 +104,34 @@ struct WaterCatchesView: View {
     }
 
     var body: some View {
-        List {
-            ForEach(items) { item in
-                NavigationLink { CatchDetailView(item: item) } label: { LogRow(item: item) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                FangTitle(text: stat.name, subtitle: WaterStat.detail(stat))
+                    .padding(.bottom, 12)
+                CatchTableHeader()
+                ForEach(items) { item in
+                    Button { opened = item } label: {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(item.date.formatted(.dateTime.day().month(.abbreviated).year().locale(FangLanguage.locale)))
+                                .font(FangStyle.label(11))
+                                .tracking(0.6)
+                                .textCase(.uppercase)
+                                .foregroundStyle(FangStyle.sub)
+                                .padding(.top, 6)
+                            CatchTableRow(item: item)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
             }
+            .padding(.horizontal, FangStyle.gutter)
+            .padding(.bottom, 24)
         }
-        .scrollContentBackground(.hidden)
-        .screenBackground()
+        .fangBackground()
         .navigationTitle(stat.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
     }
 }
 
@@ -101,6 +144,12 @@ struct WaterStat: Identifiable, Equatable {
     let speciesCount: Int
     let bestBait: Bait?
     let lastDate: Date
+
+    /// „5 Arten · meist Gummifisch“ (ohne besten Köder nur die Arten).
+    static func detail(_ stat: WaterStat) -> String {
+        guard let bait = stat.bestBait else { return T("waters.row.species", stat.speciesCount) }
+        return T("waters.row.sub", stat.speciesCount, bait.title)
+    }
 }
 
 extension CatchInsights {
