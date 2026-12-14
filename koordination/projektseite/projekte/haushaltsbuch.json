@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Finanzguru (DE: 4,7 bei ca. 115–127 Tsd. Bewertungen, ca. 3/4 der Kategorie; Umsatz 2025 ca. 40 Mio €); Hand-Eingabe: Money Manager (Realbyte)",
  "kurz": "Monatsrest: Haushaltsbuch ohne Bankzugang – Kassenbon fotografieren, KI ordnet ein, Daten bleiben auf dem iPhone.",
- "aktualisiert": "2026-12-14 20:40 Wien",
+ "aktualisiert": "2026-12-14 21:30 Wien",
  "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 20,
- "stand": "Entwürfe fertig: 5 Grundstile (Empfehlung „Überweisungsträger“: Rotorange #E0521F, Geologica/Reddit Sans, 0-px-Ecken, Ziffern-Kästchen), 7 Bildschirme × 5. Astra Runde 1 und Astra-Entwürfe angefragt; Bau mit Platz 1 beginnt.",
+ "fortschritt": 25,
+ "stand": "Entwürfe + blinde Zweitbewertung fertig (Platz 1 überall V2, Stil Überweisungsträger, abstimmung.md). Astra wartet auf OpenAI-Guthaben. Bau mit Platz 1 läuft.",
  "stand_datum": "2026-12-14",
- "naechstes": "Zweitbewertung blind, Astra-Abstimmung, Platz 1 bauen.",
+ "naechstes": "Bau erster Stand fertig, Prüflauf.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -128,9 +128,9 @@
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Astra entwirft mit (≥ 2 Varianten je Bildschirm + 1 Grundstil), Bilder nach entwuerfe/astra/",
-   "status": "in Arbeit",
+   "status": "offen",
    "datum": "",
-   "ergebnis": "Auftrag frage-design-monatsrest-entwurf-1 an Astra gestellt",
+   "ergebnis": "Astra-Lauf scheiterte am OpenAI-Guthaben; wird nachgeholt",
    "link": "",
    "stunden": 2
   },
@@ -138,9 +138,9 @@
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Gemeinsame Bewertung A–F, Abstand, KI-Look-Prüfung, bis zu 3 Runden mit Astra (abstimmung.md)",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Runde 1 mit zwei Claude-Bewertern erledigt (abstimmung.md); Astra fehlt (Guthaben)",
    "link": "",
    "stunden": 2
   },
@@ -148,7 +148,7 @@
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Platz 1 je Bildschirm bauen (vorab freigegeben, SOLL.md 18:15/18:35)",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
    "ergebnis": "",
    "link": "",
@@ -167,7 +167,7 @@
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
    "ergebnis": "",
    "link": ""
@@ -308,6 +308,16 @@
    "link": "",
    "stunden": 0.5,
    "nr": 31
+  },
+  {
+   "phase": "Entwürfe",
+   "titel": "Hürde: OpenAI-Guthaben für Astra (Abstimmung nachholen)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5,
+   "nr": 32
   }
  ],
  "meilensteine": [
