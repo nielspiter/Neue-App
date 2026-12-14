@@ -64,3 +64,12 @@ gespeicherter Fahrten immer.
   (Driversnote); Platz 1 nur mit ≥ 4/6 sichtbaren und ≥ 3/6 Aufbau-Unterschieden, 2 Markenzeichen auf dem Start, Bewertung A25 B20 C15 D10 E20 F10.
 - **Abstimmung mit Astra** (17:45/18:15 A): bis zu 3 Runden; Ergebnis gilt als freigegeben. Alle anderen Entwürfe bleiben in `entwuerfe/`
   und sind über zentrale Stil-Werte austauschbar. Ablauf: `entwuerfe/bewertung.md`, `entwuerfe/abstimmung.md`.
+
+## 10. Marke und Gestaltung (SOLL.md Nachträge 19:40/19:50, Anforderung)
+1. **Internationaler Name:** ein Name für alle Länder, nicht deutsch, kein Wortspiel nur einer Sprache, leicht zu sprechen/schreiben in DE EN FR ES IT PT NL PL,
+   nichts Unpassendes in diesen Sprachen, Marke EU/USA nicht belegt, App-Store-Name frei, ≤ 12 Zeichen. „Wegbuch“ fällt durch (deutsch) → neuer Name
+   (Claude ≥ 8 + Astra ≥ 8, Prüfung, blinde Abstimmung bis 3 Runden, dann übernehmen). Untertitel je Sprache übersetzt, Name bleibt gleich.
+2. **Mehrsprachig von Anfang an:** 8 Sprachen + Sprachumschalter (Mehr → Sprache), Store-Texte und Bildschirmfotos je Sprache.
+3. **Reihenfolge:** Name → Markenidee (1 Satz) → App-Symbol → Grundstile aus derselben Markenidee → Bildschirm-Varianten. Name, Symbol und Design gehören sichtbar zusammen.
+4. **Abstimmung:** jede Stufe Claude + Astra unabhängig, blind gemeinsam bewertet, bis 3 Runden, Zusatzkriterium „passt zu Name und Markenidee“, dann ohne Rückfrage übernehmen.
+5. Ergebnisse und alle verworfenen Vorschläge in `Apps/Wegbuch/marke/`; Marken-/Namensrisiko in `koordination/HUERDEN.md`.
