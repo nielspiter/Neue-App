@@ -21,6 +21,8 @@ struct QuizView: View {
     @State private var examAnswers: [String: Bool] = [:]
     @State private var start = Date()
     @State private var confirmQuit = false
+    @State private var confirmSubmit = false
+    @State private var showFull = false
 
     private var q: Question? { questions.indices.contains(index) ? questions[index] : nil }
     private var isExam: Bool { mode == .exam }
@@ -54,6 +56,13 @@ struct QuizView: View {
         .confirmationDialog(T("quiz.quit.title"), isPresented: $confirmQuit, titleVisibility: .visible) {
             Button(T("quiz.quit.yes"), role: .destructive) { dismiss() }
             Button(T("common.cancel"), role: .cancel) {}
+        }
+        // Abgabe-Sperre (SOLL 9c): Abgeben erst nach der letzten Frage und nur mit Bestätigung, wie in der echten Prüfung.
+        .confirmationDialog(T("quiz.submit.title"), isPresented: $confirmSubmit, titleVisibility: .visible) {
+            Button(T("quiz.submitExam")) { if let q { submitExam(q) } }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("quiz.submit.msg", questions.count))
         }
     }
 
@@ -158,7 +167,20 @@ struct QuizView: View {
                 Text(T("quiz.correctNumber", n.formatted(.number.locale(AppLang.locale)), q.unit ?? ""))
                     .font(AppFont.bodyBold).foregroundStyle(Palette.ink)
             }
-            Text(q.explanation).font(AppFont.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+            // Kurz-Tipp vor der ausführlichen Erklärung (SOLL 9c): erster Satz, Rest auf Wunsch.
+            let parts = Self.split(q.explanation)
+            Text(T("quiz.tip")).font(AppFont.smallBold).foregroundStyle(Palette.muted)
+            Text(parts.tip).font(AppFont.bodyBold).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+            if !parts.rest.isEmpty {
+                if showFull {
+                    Text(parts.rest).font(AppFont.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Button(T("quiz.more")) { showFull = true }
+                        .font(AppFont.smallBold).foregroundStyle(Palette.ink).underline()
+                        .frame(minHeight: 44)
+                        .buttonStyle(.plain)
+                }
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -205,8 +227,36 @@ struct QuizView: View {
         q.isNumber ? q.isCorrect(number: parsedNumber()) : q.isCorrect(selected: selected)
     }
 
+    /// Teilt eine Erklärung in den ersten Satz (Kurz-Tipp) und den Rest.
+    static func split(_ text: String) -> (tip: String, rest: String) {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var i = t.startIndex
+        while i < t.endIndex {
+            let c = t[i]
+            let n = t.index(after: i)
+            if ".!?".contains(c), n < t.endIndex, t[n] == " " {
+                // Abkürzungen wie „z. B.“, „Abs.“, „Nr.“ und Zahlen wie „3.“ sind kein Satzende.
+                let word = (t[t.startIndex..<i].split(separator: " ").last.map(String.init) ?? "")
+                    .trimmingCharacters(in: .punctuationCharacters)
+                let abbreviations: Set<String> = ["Abs", "Nr", "bzw", "ggf", "inkl", "ca", "usw", "Kl", "vgl", "etc", "Art", "Anl"]
+                if word.count >= 2, !abbreviations.contains(word), !word.allSatisfy(\.isNumber) {
+                    return (String(t[...i]), String(t[n...]).trimmingCharacters(in: .whitespaces))
+                }
+            }
+            i = n
+        }
+        return (t, "")
+    }
+
+    private func submitExam(_ q: Question) {
+        examAnswers[q.id] = isRight(q)
+        if !isRight(q) { wrong.append(q) }
+        next()
+    }
+
     private func advance(_ q: Question) {
         if isExam {
+            if index + 1 == questions.count { confirmSubmit = true; return }
             examAnswers[q.id] = isRight(q)
             if !isRight(q) { wrong.append(q) }
             next()
@@ -225,7 +275,7 @@ struct QuizView: View {
 
     private func next() {
         if index + 1 < questions.count {
-            index += 1; selected = []; numberText = ""; checked = false
+            index += 1; selected = []; numberText = ""; checked = false; showFull = false
         } else {
             onFinish(wrong)
         }

@@ -76,13 +76,17 @@
 "quiz.finish" = "Finish";
 "quiz.flag" = "Save question";
 "quiz.minutesLeft" = "%ld min left";
+"quiz.more" = "Full explanation";
 "quiz.next" = "Next";
 "quiz.points" = "points";
 "quiz.quit.title" = "End this round?";
 "quiz.quit.yes" = "End";
 "quiz.right" = "Correct.";
+"quiz.submit.msg" = "All %ld questions are answered. You can’t change anything afterwards.";
+"quiz.submit.title" = "Submit the exam?";
 "quiz.submitExam" = "Submit";
 "quiz.tapAll" = "Tap all correct answers.";
+"quiz.tip" = "In short";
 "quiz.wrong" = "Not quite.";
 "result.back" = "The %ld questions are now “shaky” and return in the next stage.";
 "result.cost" = "What cost points";
@@ -170,6 +174,9 @@
 "topics.hint" = "Shakiest first. Tap = drive only this topic.";
 "topics.numbers" = "%ld number questions";
 "topics.practiceShaky" = "Practise %ld shaky";
+"topics.search" = "Search questions";
+"topics.searchHits" = "%ld matches – practise";
+"topics.searchNone" = "No question found.";
 "topics.shaky" = "%ld shaky";
 "topics.solid" = "%ld/%ld solid";
 "topics.sub" = "%ld areas · %ld questions";

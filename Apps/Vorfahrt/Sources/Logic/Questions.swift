@@ -79,3 +79,20 @@ enum QuestionBank {
         return out
     }
 }
+
+/// Freitextsuche über alle Fragen (SOLL 9c): Frage, Antworten und Erklärung; ohne Groß-/Kleinschreibung und Akzente,
+/// alle Suchwörter müssen vorkommen.
+enum QuestionSearch {
+    static func find(_ query: String, in bank: [Question]) -> [Question] {
+        let words = fold(query).split(separator: " ").map(String.init).filter { !$0.isEmpty }
+        guard !words.isEmpty else { return [] }
+        return bank.filter { q in
+            let hay = fold(([q.text, q.explanation] + q.answers.map(\.text)).joined(separator: " "))
+            return words.allSatisfy { hay.contains($0) }
+        }
+    }
+
+    static func fold(_ s: String) -> String {
+        s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de"))
+    }
+}

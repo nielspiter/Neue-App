@@ -76,13 +76,17 @@
 "quiz.finish" = "Abschließen";
 "quiz.flag" = "Frage merken";
 "quiz.minutesLeft" = "noch %ld Min.";
+"quiz.more" = "Ganze Erklärung";
 "quiz.next" = "Weiter";
 "quiz.points" = "Punkte";
 "quiz.quit.title" = "Runde beenden?";
 "quiz.quit.yes" = "Beenden";
 "quiz.right" = "Richtig.";
+"quiz.submit.msg" = "Alle %ld Fragen sind beantwortet. Danach kannst du nichts mehr ändern.";
+"quiz.submit.title" = "Prüfung abgeben?";
 "quiz.submitExam" = "Abgeben";
 "quiz.tapAll" = "Tippe alle richtigen an.";
+"quiz.tip" = "Kurz gesagt";
 "quiz.wrong" = "Nicht ganz.";
 "result.back" = "Die %ld Fragen liegen jetzt auf „unsicher“ und kommen in der nächsten Etappe wieder.";
 "result.cost" = "Was Punkte gekostet hat";
@@ -170,6 +174,9 @@
 "topics.hint" = "Unsicherste zuerst. Antippen = nur dieses Thema fahren.";
 "topics.numbers" = "%ld Zahlenfragen";
 "topics.practiceShaky" = "%ld unsichere üben";
+"topics.search" = "Fragen durchsuchen";
+"topics.searchHits" = "%ld Treffer – üben";
+"topics.searchNone" = "Keine Frage gefunden.";
 "topics.shaky" = "%ld unsicher";
 "topics.solid" = "%ld/%ld sicher";
 "topics.sub" = "%ld Bereiche · %ld Fragen";

@@ -5,6 +5,7 @@ import SwiftUI
 struct TopicsView: View {
     @Environment(LearningStore.self) private var store
     @Environment(AppNav.self) private var nav
+    @State private var query = ""
 
     private var ordered: [Topic] {
         Topic.allCases.sorted { a, b in
@@ -23,7 +24,11 @@ struct TopicsView: View {
                         Spacer()
                         Text(T("topics.sub", Topic.allCases.count, store.bank.count)).font(AppFont.small).foregroundStyle(Palette.muted)
                     }
-                    legend.padding(.top, 10)
+                    searchField.padding(.top, 12)
+                    if !query.trimmingCharacters(in: .whitespaces).isEmpty {
+                        searchResults.padding(.top, 10)
+                    }
+                    legend.padding(.top, 14)
                     Text(T("topics.hint")).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 6)
                     ForEach(Array(ordered.enumerated()), id: \.element) { i, t in row(t, first: i == 0).padding(.top, 18) }
                     LaneDivider().padding(.vertical, 22)
@@ -55,6 +60,43 @@ struct TopicsView: View {
                     nav.session = Session(kind: .retry, questions: shaky.shuffled())
                 }
                 .padding(.horizontal, 20).padding(.vertical, 10)
+            }
+        }
+    }
+
+    /// Freitextsuche (SOLL 9c, Video-Abgleich): Treffer als Liste, „üben“ startet eine Runde nur mit den Treffern.
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted).accessibilityHidden(true)
+            TextField(T("topics.search"), text: $query)
+                .font(AppFont.body).foregroundStyle(Palette.ink)
+                .textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.search)
+            if !query.isEmpty {
+                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.muted) }
+                    .buttonStyle(.plain).frame(minWidth: 44, minHeight: 44).accessibilityLabel(T("common.cancel"))
+            }
+        }
+        .padding(.horizontal, 12).frame(minHeight: 44)
+        .overlay(RoundedRectangle(cornerRadius: 2).stroke(Palette.line, lineWidth: 1))
+    }
+
+    private var searchResults: some View {
+        let hits = QuestionSearch.find(query, in: store.bank)
+        return VStack(alignment: .leading, spacing: 8) {
+            if hits.isEmpty {
+                Text(T("topics.searchNone")).font(AppFont.small).foregroundStyle(Palette.muted)
+            } else {
+                LaneButton(title: T("topics.searchHits", hits.count), systemImage: "play", filled: false) {
+                    nav.session = Session(kind: .retry, questions: hits)
+                }
+                ForEach(hits.prefix(8)) { q in
+                    Button { nav.session = Session(kind: .retry, questions: [q]) } label: {
+                        Text(q.text).font(AppFont.body).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
+                    LaneDivider()
+                }
             }
         }
     }

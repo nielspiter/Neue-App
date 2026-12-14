@@ -92,4 +92,20 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(DailyPlan.today(newLeft: 5, due: 0, daysLeft: nil).fresh, 5)
         XCTAssertEqual(DailyPlan.today(newLeft: 0, due: 0, daysLeft: 10).total, 0)
     }
+
+    func testTipSplit() {
+        let a = QuizView.split("Wo ein Ball rollt, ist ein Kind oft nicht weit. Bremsbereit sein und langsamer fahren.")
+        XCTAssertEqual(a.tip, "Wo ein Ball rollt, ist ein Kind oft nicht weit.")
+        XCTAssertEqual(a.rest, "Bremsbereit sein und langsamer fahren.")
+        let b = QuizView.split("Höchstens 50 km/h, z. B. bei Nebel (StVO § 3 Abs. 1).")
+        XCTAssertEqual(b.rest, "")
+    }
+
+    func testSearch() {
+        let bank = bank("de")
+        XCTAssertFalse(QuestionSearch.find("NEBEL", in: bank).isEmpty)
+        XCTAssertFalse(QuestionSearch.find("Sichtweite nebel", in: bank).isEmpty)
+        XCTAssertTrue(QuestionSearch.find("   ", in: bank).isEmpty)
+        XCTAssertTrue(QuestionSearch.find("xyzqwv", in: bank).isEmpty)
+    }
 }

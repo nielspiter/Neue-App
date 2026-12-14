@@ -88,8 +88,8 @@ Fragen: **Fassung 1 mit selbst geschriebenen Übungsfragen** nach StVO/FeV (kein
 ## 9c. Abgleich mit 18 Video-Auswertungen (14.12.2026, docs/leitbild/videos/Vorfahrt/ZUSAMMENFASSUNG.md auf cznay1)
 Übernommen: Filter „Zahlenfragen“ und „noch nie gesehen“ in Themen (gebaut), gemerkte/unsichere Fragen (vorhanden), Lernkasten sichtbar (vorhanden,
 4 Abschnitte statt 5 – bewusst einfacher), offline (vorhanden), Ankreuzen wie in der Prüfung + Zahlenfeld (vorhanden).
-Nächste Runde: Freitextsuche über alle Fragen; Prüfungsbogen erst abgeben, wenn jede Frage einmal geöffnet war; kurzer „Tipp“ vor der
-ausführlichen Erklärung; Themen-Stärken als Netzdiagramm prüfen (gegen Stil „Leitlinie“, keine Standard-Diagramme). Bewusst nicht:
+Gebaut 14.12. (Teil 3): Freitextsuche über alle Fragen (Themen, Treffer üben); Abgabe-Sperre (Fragen laufen der Reihe nach, also ist jede
+geöffnet; Abgeben nur nach der letzten Frage mit Bestätigung); „Kurz gesagt“-Tipp (erster Satz) vor der ganzen Erklärung. Offen: Themen-Stärken als Netzdiagramm prüfen (gegen Stil „Leitlinie“, keine Standard-Diagramme). Bewusst nicht:
 Memes bei Durchfallen, Abo, Fahrschul-Verwaltung, Online-Zwang. Videofragen (amtlich) erst mit Lizenz.
 
 ## 10. Zweiter Schritt (nach Fassung 1)

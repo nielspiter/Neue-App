@@ -76,13 +76,17 @@
 "quiz.finish" = "Terminer";
 "quiz.flag" = "Marquer la question";
 "quiz.minutesLeft" = "encore %ld min";
+"quiz.more" = "Explication complète";
 "quiz.next" = "Suivant";
 "quiz.points" = "points";
 "quiz.quit.title" = "Arrêter la série ?";
 "quiz.quit.yes" = "Arrêter";
 "quiz.right" = "Juste.";
+"quiz.submit.msg" = "Les %ld questions sont répondues. Tu ne pourras plus rien modifier.";
+"quiz.submit.title" = "Rendre l’examen ?";
 "quiz.submitExam" = "Rendre";
 "quiz.tapAll" = "Touche toutes les bonnes réponses.";
+"quiz.tip" = "En bref";
 "quiz.wrong" = "Pas tout à fait.";
 "result.back" = "Les %ld questions sont maintenant « incertaines » et reviennent à la prochaine étape.";
 "result.cost" = "Ce qui a coûté des points";
@@ -170,6 +174,9 @@
 "topics.hint" = "Le plus fragile d’abord. Touche = ce thème seulement.";
 "topics.numbers" = "%ld questions à chiffres";
 "topics.practiceShaky" = "Revoir %ld incertaines";
+"topics.search" = "Chercher des questions";
+"topics.searchHits" = "%ld résultats – s’entraîner";
+"topics.searchNone" = "Aucune question trouvée.";
 "topics.shaky" = "%ld incertaines";
 "topics.solid" = "%ld/%ld acquises";
 "topics.sub" = "%ld domaines · %ld questions";

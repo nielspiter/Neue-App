@@ -76,13 +76,17 @@
 "quiz.finish" = "Terminar";
 "quiz.flag" = "Guardar pergunta";
 "quiz.minutesLeft" = "faltam %ld min";
+"quiz.more" = "Explicação completa";
 "quiz.next" = "Seguinte";
 "quiz.points" = "pontos";
 "quiz.quit.title" = "Terminar a ronda?";
 "quiz.quit.yes" = "Terminar";
 "quiz.right" = "Certo.";
+"quiz.submit.msg" = "As %ld perguntas estão respondidas. Depois já não podes alterar nada.";
+"quiz.submit.title" = "Entregar o exame?";
 "quiz.submitExam" = "Entregar";
 "quiz.tapAll" = "Toca em todas as corretas.";
+"quiz.tip" = "Em resumo";
 "quiz.wrong" = "Não exatamente.";
 "result.back" = "As %ld perguntas estão agora em «inseguras» e voltam na próxima etapa.";
 "result.cost" = "O que custou pontos";
@@ -170,6 +174,9 @@
 "topics.hint" = "Primeiro o mais frágil. Toca = só este tema.";
 "topics.numbers" = "%ld perguntas numéricas";
 "topics.practiceShaky" = "Treinar %ld inseguras";
+"topics.search" = "Pesquisar perguntas";
+"topics.searchHits" = "%ld resultados – praticar";
+"topics.searchNone" = "Nenhuma pergunta encontrada.";
 "topics.shaky" = "%ld inseguras";
 "topics.solid" = "%ld/%ld seguras";
 "topics.sub" = "%ld áreas · %ld perguntas";

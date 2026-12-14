@@ -76,13 +76,17 @@
 "quiz.finish" = "Afronden";
 "quiz.flag" = "Vraag bewaren";
 "quiz.minutesLeft" = "nog %ld min";
+"quiz.more" = "Volledige uitleg";
 "quiz.next" = "Verder";
 "quiz.points" = "punten";
 "quiz.quit.title" = "Ronde stoppen?";
 "quiz.quit.yes" = "Stoppen";
 "quiz.right" = "Goed.";
+"quiz.submit.msg" = "Alle %ld vragen zijn beantwoord. Daarna kun je niets meer wijzigen.";
+"quiz.submit.title" = "Examen inleveren?";
 "quiz.submitExam" = "Inleveren";
 "quiz.tapAll" = "Tik alle juiste antwoorden aan.";
+"quiz.tip" = "Kort gezegd";
 "quiz.wrong" = "Niet helemaal.";
 "result.back" = "De %ld vragen staan nu op ‘onzeker’ en komen terug in de volgende etappe.";
 "result.cost" = "Wat punten kostte";
@@ -170,6 +174,9 @@
 "topics.hint" = "Wankelste eerst. Tik = alleen dit onderwerp.";
 "topics.numbers" = "%ld getalvragen";
 "topics.practiceShaky" = "%ld onzekere oefenen";
+"topics.search" = "Vragen zoeken";
+"topics.searchHits" = "%ld treffers – oefenen";
+"topics.searchNone" = "Geen vraag gevonden.";
 "topics.shaky" = "%ld onzeker";
 "topics.solid" = "%ld/%ld zeker";
 "topics.sub" = "%ld gebieden · %ld vragen";
