@@ -22,10 +22,30 @@ Keine Foto-KI nötig (Rangliste: `foto_ki: false`).
   Platz 1 je Bildschirm: Start-B1, Lesen-B1, Leiste-B1, Plaene-B1, Geschafft-A1, Profil-B1, Gesamtbild-B1 („Papier & Tinte“:
   Cremepapier, Tannengrün, Gold für Serie/Rückstand, Serifenschrift zum Lesen).
 
+- **Erste Fassung gebaut (14.12., ungeprüft durch Compiler, kein Mac/CI-Lauf ohne Ja):**
+  `project.yml` (Bundle `com.nielspiter.bibelglaube`, keine Kamera), `Sources/` (Bible, Plans, DailyVerse, Models, Recipe,
+  BibelGlaubeApp, Views: Root mit eigener Leiste, Today, Reader, PickerViews, Plans, Discover, Profile, Components),
+  `Resources/Bibel/luther1912.txt|bsb.txt`, Texte DE/EN (`werkzeuge/texte.py` erzeugt beide Dateien – dort ändern, nicht
+  in den .strings), App-Symbol (`icon_motif.py`), `Tests/BibelGlaubeTests.swift` (Verszahlen, Pläne, Aufholen, Suche,
+  Tagesvers), `screenshots.txt`. Offline geprüft: `scripts/check_strings.py` OK ohne Warnung; kernimport (cznay1
+  `koordination/zugang1/kernimport.py`) 1 Meldung „State“ = SwiftUI, Fehlalarm; quellwaechter 2 Treffer wie bei allen Apps.
+- Platz 1 umgesetzt: Heute = Start-B1, Lesen = Lesen-B1 (Vers-Leiste unten), Stellenwahl = Leiste-B1, Pläne = Plaene-B1,
+  Tag geschafft = Geschafft-A1, Ich = Profil-B1 (über `CoreSettingsView` mit eigenem Abschnitt), Farben „Papier & Tinte“
+  (`Palette` in `Recipe.swift`, hell + dunkel).
+- Gratis/Plus: Bibel, Suche, Tagesvers, Markieren, Lesezeichen, 1 Plan, 5 Notizen, 1 Gebet gratis; Plus = mehr Pläne,
+  Notizen, Gebete, Notizen teilen. Abos `bibelglaube.premium.yearly|monthly` (24,99 € / 3,99 €, 7 Tage Test).
+- Projektseite (ArtifactData PY2xeB2Wor974HWYvf41ii) ist von Konto 2 aus nicht erreichbar („no such artifact“) → Stand per
+  Nachricht an die Steuerung.
+
 ## Nächste Schritte (in dieser Reihenfolge)
-1. Bauen mit Platz 1 (eigene Menüleiste mit 5 Reitern, weil `TabShell` immer einen Kamera-Knopf hat; Kern nicht ändern).
-2. Projektseite (ArtifactData `projekte/bibel`) nachziehen.
-3. Kein Prüflauf ohne Ja (Regel 10.12.); die App steht nicht in `scripts/aktive_apps.txt` (darf nicht geändert werden).
+1. Wahl des Inhabers zur Entwurfsseite abwarten und einarbeiten (bis dahin gilt Platz 1).
+2. Ersten Bau nur mit Ja der Steuerung: die App steht nicht in `scripts/aktive_apps.txt` (darf von hier nicht geändert
+   werden) → Steuerung muss entscheiden, wie gebaut wird. Bekannte Bau-Risiken zum Prüfen: Tupel in `BibleText`,
+   `ForEach` über Indizes, `CoreSettingsView` mit eigener Liste, `.tsv` → `.txt` als Ressource.
+3. Datenschutz-/Hilfeseiten `docs/bibelglaube/privacy.html` und `support.html` fehlen noch (Vorlage aus einer anderen App,
+   Datenflüsse: keine Übertragung).
+4. `docs/VARIANTEN.md`-Zeile beim Kern-Strang anfragen (eigene 5er-Leiste ohne Kamera, planThenMain, calm).
+5. Leitbild am echten iPhone abgleichen (Video-Auftrag unten).
 
 ## Video-Auftrag (für docs/leitbild/videos/auftraege.md auf cznay1, Ablage docs/leitbild/videos/BibelGlaube/)
 Bitte je Video: Menüleiste (deutsche Namen), Startseite, Lesen (Tipps), Vers-Leiste, Leseplan starten/abhaken/aufholen, Suche, Profil.
