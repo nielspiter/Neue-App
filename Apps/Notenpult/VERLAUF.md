@@ -5,3 +5,4 @@
 | 14.12.2026 ~19:30 Wien | 2 | Startauftrag koordination/start/instrument.md | Branchenführer Simply Piano, LEITBILD.md, SOLL.md Fassung 1 |
 | 14.12.2026 ~21:30 Wien | 2 | (Fortsetzung Startauftrag) | Entwürfe v1 + Bewertung, App geschrieben, Stichplatte eingebaut, Prüflauf gestartet; Astra wegen Guthaben gestoppt |
 | 14.12.2026 Teil 2 | 2 | Fortsetzung (Übergabe Teil 1): CI auswerten, Astra, Platz 1, Name/Logo, bis TestFlight | Platz 1 eingebaut, Countdown, Zeichen, Namensprüfung, 3 Logos; Prüflauf 49341410118 |
+| 14.12.2026 ~21:50 Wien | 2 | Wecker (stündliche Runde) | CI grün; 35 Videos gelesen, 40 bestellt; TestFlight-Hürde (App-Store-Connect-Eintrag) eingetragen; Astra läuft |

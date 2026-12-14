@@ -12,6 +12,14 @@ Zweig: claude/instrument-leitbild (von claude/project-thread-hebc7k). Chat: „1
 - App geschrieben (Sources, 8 Sprachen, 44 Tests), Grundstil Stichplatte in NotenpultStyle.swift (Schriften in Resources/Fonts, OFL).
 - Prüflauf CI gestartet mit Commit 9cb2d7ec.
 
+## Stand Teil 2, Runde 2 (14.12.2026 ~21:50 Wien)
+- CI 49341410118 GRÜN (Bau + Tests, Commit 76a77a52).
+- Astra: Läufe 49385352801 (läuft) und 49389332431 (wartet) arbeiten anfrage.txt ab; unsere Zeilen 146 (Entwürfe) und 193 (Name/Logo) noch offen. Nicht selbst starten.
+- Videos: 35 ausgewertet (docs/leitbild/videos/Notenpult/ZUSAMMENFASSUNG.md auf cznay1); 40 weitere für Variante C beim Video-Chat bestellt.
+  Befund: Simply Piano „Teach Me“ teilt Stücke ebenfalls in Abschnitte (Phrase/Chorus, Hände getrennt) und bietet Tempo 0.6x–1.2x – unser Unterschied:
+  eigene Noten per Foto, Tempo-Treppe mit „sauber“-Regel, jedes Instrument.
+- TestFlight: blockiert, bis der Inhaber den App-Eintrag in App Store Connect anlegt (HUERDEN.md, Name zuerst festlegen).
+
 ## Stand Teil 2 (14.12.2026, später Abend)
 - Platz 1 eingebaut (Commit 76a77a52): Auswertung = Abschnitte als Rahmen auf dem eigenen Notenfoto (`Views/SheetMarks.swift`, gestrichelt = schwer),
   Kästchen Tonart/Takt/Tempo/Takte, Satz „Wir schlagen N Abschnitte vor“; Üben = Foto-Ausschnitt des Abschnitts, große Tempo-Ziffer, Protokoll der
