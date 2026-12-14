@@ -1,427 +1,480 @@
 {
- "id": "vpn",
- "name": "VPN (Homevia, vorläufig)",
- "bereich_id": "apps",
- "zustaendig": "Konto 2",
- "leitbild": "NordVPN",
- "kurz": "VPN zur eigenen FRITZ!Box: 1 Tipp nach Hause, Auto-Schutz in fremden WLANs, WLAN-Prüfung. Kein Server-Abo.",
- "aktualisiert": "2026-12-14 23:50 Wien",
- "von": "1 App-Programmierung › VPN (Konto 2)",
- "ampel": "gelb",
- "fortschritt": 50,
- "stand": "Prüflauf grün (Bau + 34 Tests). TestFlight wartet nur auf den App-Eintrag in App Store Connect (Ihre Aufgabe). Astra-Abstimmung Design/Name/Logo in der Warteschlange.",
- "stand_datum": "2026-12-14",
- "naechstes": "Astra-Ergebnisse einbauen, Videos Variante C, TestFlight nach App-Eintrag.",
- "niels_muss": "App in App Store Connect anlegen: Bundle-ID com.nielspiter.heimtunnel, Name vorläufig Homevia.",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "NordVPN Umsatz-Spitze, Top-3 DE; LEITBILD.md",
-   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Store-Text, Aufbau Start/Länderblatt/Menü",
-   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "support.nordvpn.com, fritz.com",
-   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Lob Tempo/1 Tipp; Klage Abbrüche, Preise, Kontopflicht",
-   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "in LEITBILD.md §2",
-   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "in LEITBILD.md §2",
-   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "SOLL.md: Heimtunnel zum eigenen Router",
-   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "eigene Variante: Strecke + WLAN-Zeugnis",
-   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Grundstile, 7 Bildschirme × 5 Varianten",
-   "link": ""
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Zweitbewerter blind (Unter-Agent); Astra blockiert: Guthaben",
-   "link": ""
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Platz 1 je Bildschirm = Variante 2, Mittel 4,15–4,47",
-   "link": ""
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "vorab freigegeben (18:15 A)",
-   "link": ""
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Heimtunnel, project.yml",
-   "link": ""
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Platz 1 eingebaut (Commit ae80205f)",
-   "link": ""
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Platz 1 eingebaut (Commit ae80205f)",
-   "link": ""
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Platz 1 eingebaut (Commit ae80205f)",
-   "link": ""
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Platz 1 eingebaut (Commit ae80205f)",
-   "link": ""
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "190 Schlüssel × 8 Sprachen",
-   "link": ""
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "nr": 21
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "check_strings grün",
-   "link": ""
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "CI 49339433403 grün",
-   "link": ""
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "blockiert",
-   "datum": "2026-12-14",
-   "ergebnis": "App-Eintrag in App Store Connect fehlt (Inhaber)",
-   "link": ""
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 30,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Apple 5.4 – VPN-Apps nur von Organisationen (Inhaber Einzelperson)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "koordination/HUERDEN.md"
-  },
-  {
-   "nr": 31,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Berechtigung Personal VPN / WLAN-Info im Entwicklerkonto",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "koordination/HUERDEN.md"
-  },
-  {
-   "nr": 32,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Werbeaussagen Streaming/FRITZ!Box prüfen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "koordination/HUERDEN.md"
-  },
-  {
-   "nr": 33,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Anbieter-Server nur als spätere Option (Geld/Vertrag)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "koordination/HUERDEN.md"
-  },
-  {
-   "nr": 34,
-   "phase": "Entwürfe",
-   "titel": "Internationaler Name + Logo mit Astra (19:40/19:50)",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "vorläufig Homevia, 9 Logos",
-   "link": "Apps/Heimtunnel/marke/"
-  },
-  {
-   "nr": 35,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Markenprüfung Name Homevia",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "koordination/HUERDEN.md"
+  "id": "vpn",
+  "name": "VPN (Homevia, vorläufig)",
+  "bereich_id": "apps",
+  "zustaendig": "Konto 2",
+  "leitbild": "NordVPN",
+  "kurz": "VPN zur eigenen FRITZ!Box: 1 Tipp nach Hause, Auto-Schutz in fremden WLANs, WLAN-Prüfung. Kein Server-Abo.",
+  "aktualisiert": "2026-12-14 21:55 Wien",
+  "von": "1 App-Programmierung › VPN (Teil 2, Konto 2)",
+  "ampel": "gelb",
+  "fortschritt": 55,
+  "stand": "Nachbesserung mit 53 Videos: Notbremse eingebaut, WireGuard-Datei wird gelesen (8 neue Tests, Prüflauf läuft). Store-Texte in 8 Sprachen entworfen. TestFlight wartet auf den App-Eintrag in App Store Connect (Ihre Aufgabe). Astra-Abstimmung Design/Name/Logo in der Warteschlange.",
+  "stand_datum": "2026-12-14",
+  "naechstes": "Astra-Ergebnisse einbauen (Design, Name, Logo, Store, Übersetzungen), WireGuard-Erweiterung, Videos bis 75, TestFlight nach App-Eintrag.",
+  "niels_muss": "App in App Store Connect anlegen: Bundle-ID com.nielspiter.heimtunnel, Name vorläufig Homevia.",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "NordVPN Umsatz-Spitze, Top-3 DE; LEITBILD.md",
+      "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Store-Text, Aufbau Start/Länderblatt/Menü",
+      "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "support.nordvpn.com, fritz.com",
+      "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Lob Tempo/1 Tipp; Klage Abbrüche, Preise, Kontopflicht",
+      "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "53 von 75 ausgewertet (Variante C); +27 NordVPN, +15 Proton VPN, +15 WireGuard/Router nachbestellt",
+      "link": "docs/leitbild/videos/Heimtunnel/"
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Katalog B1–B19 gegen die App geprüft: Notbremse eingebaut, Rest bestätigt (Apps/Heimtunnel/entwuerfe/abstimmung.md)",
+      "link": "Apps/Heimtunnel/entwuerfe/abstimmung.md"
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "in LEITBILD.md §2",
+      "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "in LEITBILD.md §2",
+      "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "SOLL.md: Heimtunnel zum eigenen Router",
+      "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "eigene Variante: Strecke + WLAN-Zeugnis",
+      "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Grundstile, 7 Bildschirme × 5 Varianten",
+      "link": ""
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Zweitbewerter blind (Unter-Agent); Astra blockiert: Guthaben",
+      "link": ""
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Platz 1 je Bildschirm = Variante 2, Mittel 4,15–4,47",
+      "link": ""
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "vorab freigegeben (18:15 A)",
+      "link": ""
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Heimtunnel, project.yml",
+      "link": ""
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Platz 1 eingebaut (Commit ae80205f)",
+      "link": ""
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Platz 1 eingebaut (Commit ae80205f)",
+      "link": ""
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Platz 1 eingebaut (Commit ae80205f)",
+      "link": ""
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Platz 1 eingebaut (Commit ae80205f)",
+      "link": ""
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "190 Schlüssel × 8 Sprachen",
+      "link": ""
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "Astra-Auftrag frage-uebersetzung-vpn-1 angemeldet",
+      "link": "",
+      "nr": 21
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "check_strings grün",
+      "link": ""
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "CI 49339433403 grün",
+      "link": ""
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "blockiert",
+      "datum": "2026-12-14",
+      "ergebnis": "App-Eintrag in App Store Connect fehlt (Inhaber)",
+      "link": ""
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "Store-Texte 8 Sprachen entworfen (Apps/Heimtunnel/STORE.md), Astra liest gegen (frage-store-vpn-1); Bildschirmfotos folgen",
+      "link": "Apps/Heimtunnel/STORE.md"
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 30,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Apple 5.4 – VPN-Apps nur von Organisationen (Inhaber Einzelperson)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "koordination/HUERDEN.md"
+    },
+    {
+      "nr": 31,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Berechtigung Personal VPN / WLAN-Info im Entwicklerkonto",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "koordination/HUERDEN.md"
+    },
+    {
+      "nr": 32,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Werbeaussagen Streaming/FRITZ!Box prüfen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "koordination/HUERDEN.md"
+    },
+    {
+      "nr": 33,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Anbieter-Server nur als spätere Option (Geld/Vertrag)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "koordination/HUERDEN.md"
+    },
+    {
+      "nr": 34,
+      "phase": "Entwürfe",
+      "titel": "Internationaler Name + Logo mit Astra (19:40/19:50)",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "vorläufig Homevia, 9 Logos",
+      "link": "Apps/Heimtunnel/marke/"
+    },
+    {
+      "nr": 35,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Markenprüfung Name Homevia",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "koordination/HUERDEN.md"
+    },
+    {
+      "nr": 36,
+      "phase": "Bau",
+      "titel": "Notbremse (Kill Switch) aus den Video-Auswertungen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Plus-Schalter im Profil, 3 Tests",
+      "link": "",
+      "stunden": 1.5,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 37,
+      "phase": "Bau",
+      "titel": "WireGuard Schritt 1: FRITZ!Box-Datei/QR lesen und prüfen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "WireGuardKonfig + 5 Tests",
+      "link": "",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 38,
+      "phase": "Bau",
+      "titel": "WireGuard Schritt 2: Tunnel-Erweiterung, QR-Sucher, Schlüssel im Schlüsselbund",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 10
+    },
+    {
+      "nr": 39,
+      "phase": "Bau",
+      "titel": "Pause mit Zeitwahl (5 min – 24 h) mit Mitteilung",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 3
+    }
+  ],
+  "meilensteine": [
+    {
+      "titel": "Leitbild + Soll",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "status": "erledigt"
+    },
+    {
+      "titel": "Entwürfe + Astra-Abstimmung",
+      "datum": "2026-12-16",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "Bau Phase 1 (IPSec/IKEv2)",
+      "datum": "2026-12-19",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "Testversion 1 (TestFlight)",
+      "datum": "2026-12-21",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "WireGuard per QR",
+      "datum": "2026-12-28",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "8 Sprachen fertig geprüft",
+      "datum": "2026-12-30",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "Freigabe-Prüfung Messlatte",
+      "datum": "2027-01-08",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "Veröffentlichung im App Store (nach Ihrem Ja und Klärung 5.4)",
+      "datum": "2027-01-15",
+      "schaetzung": true,
+      "status": "offen"
+    }
+  ],
+  "festlegungen": [
+    {
+      "datum": "2026-12-14",
+      "text": "Braucht Server-Verträge und Geld: App und Vergleich fertig bauen, Anbieter/Server als Frage."
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-14",
+      "text": "Start durch Konto 2: Leitbild NordVPN, Soll Heimtunnel, Hürden eingetragen."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Entwürfe F2 + Zweitbewertung; App-Gerüst; Prüflauf gestartet."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Teil 2: Video-Nachbestellung Variante C, Nachbesserung (Notbremse, WireGuard-Datei), Store-Texte 8 Sprachen, Astra-Aufträge Store/Übersetzung."
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild und Soll",
+      "repo_pfad": "Apps/Heimtunnel/LEITBILD.md, Apps/Heimtunnel/SOLL.md",
+      "zweig": "claude/vpn-leitbild",
+      "datum": "2026-12-14",
+      "fassung": "1"
+    },
+    {
+      "titel": "Entwürfe Fassung 2 (auswahl.html, Bilder, Bewertung)",
+      "repo_pfad": "Apps/Heimtunnel/entwuerfe/",
+      "zweig": "claude/vpn-leitbild",
+      "datum": "2026-12-14",
+      "fassung": "2"
+    },
+    {
+      "titel": "Marke: Namen + Logo-Entwürfe",
+      "repo_pfad": "Apps/Heimtunnel/marke/",
+      "zweig": "claude/vpn-leitbild",
+      "datum": "2026-12-14",
+      "fassung": "1"
+    },
+    {
+      "titel": "Store-Texte 8 Sprachen (Entwurf)",
+      "repo_pfad": "Apps/Heimtunnel/STORE.md",
+      "zweig": "claude/vpn-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    }
+  ],
+  "leitbild_info": {
+    "apple_id": "nein",
+    "icloud": "nein",
+    "web": "nein (nur Konto-Seite)"
   }
- ],
- "meilensteine": [
-  {
-   "titel": "Leitbild + Soll",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "status": "erledigt"
-  },
-  {
-   "titel": "Entwürfe + Astra-Abstimmung",
-   "datum": "2026-12-16",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "Bau Phase 1 (IPSec/IKEv2)",
-   "datum": "2026-12-19",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "Testversion 1 (TestFlight)",
-   "datum": "2026-12-21",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "WireGuard per QR",
-   "datum": "2026-12-28",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "8 Sprachen fertig geprüft",
-   "datum": "2026-12-30",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "Freigabe-Prüfung Messlatte",
-   "datum": "2027-01-08",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "Veröffentlichung im App Store (nach Ihrem Ja und Klärung 5.4)",
-   "datum": "2027-01-15",
-   "schaetzung": true,
-   "status": "offen"
-  }
- ],
- "festlegungen": [
-  {
-   "datum": "2026-12-14",
-   "text": "Braucht Server-Verträge und Geld: App und Vergleich fertig bauen, Anbieter/Server als Frage."
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-14",
-   "text": "Start durch Konto 2: Leitbild NordVPN, Soll Heimtunnel, Hürden eingetragen."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Entwürfe F2 + Zweitbewertung; App-Gerüst; Prüflauf gestartet."
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild und Soll",
-   "repo_pfad": "Apps/Heimtunnel/LEITBILD.md, Apps/Heimtunnel/SOLL.md",
-   "zweig": "claude/vpn-leitbild",
-   "datum": "2026-12-14",
-   "fassung": "1"
-  },
-  {
-   "titel": "Entwürfe Fassung 2 (auswahl.html, Bilder, Bewertung)",
-   "repo_pfad": "Apps/Heimtunnel/entwuerfe/",
-   "zweig": "claude/vpn-leitbild",
-   "datum": "2026-12-14",
-   "fassung": "2"
-  },
-  {
-   "titel": "Marke: Namen + Logo-Entwürfe",
-   "repo_pfad": "Apps/Heimtunnel/marke/",
-   "zweig": "claude/vpn-leitbild",
-   "datum": "2026-12-14",
-   "fassung": "1"
-  }
- ],
- "leitbild_info": {
-  "apple_id": "nein",
-  "icloud": "nein",
-  "web": "nein (nur Konto-Seite)"
- }
 }
