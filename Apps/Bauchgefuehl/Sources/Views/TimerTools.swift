@@ -19,25 +19,27 @@ struct KickCounterView: View {
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
                         VStack(spacing: 4) {
                             Text("\(running?.count ?? 0)")
-                                .font(.system(size: 64, weight: .bold, design: theme.fontDesign))
-                                .foregroundStyle(theme.accent)
+                                .font(Pass.head(96, relativeTo: .largeTitle))
+                                .foregroundStyle(Pass.ink)
                                 .contentTransition(.numericText())
                             Text(running.map { T("kick.running", DurationText.clock($0.duration)) } ?? T("kick.idle"))
-                                .font(theme.font(.subheadline))
-                                .foregroundStyle(.secondary)
+                                .font(Pass.body(15))
+                                .foregroundStyle(Pass.mute)
                         }
                     }
                     Button(action: kick) {
-                        Label(T("kick.button"), systemImage: "shoeprints.fill")
-                            .font(theme.font(.title3, weight: .bold))
-                            .frame(maxWidth: .infinity, minHeight: 64)
+                        Text(T("kick.button"))
+                            .font(Pass.head(20, relativeTo: .title3))
+                            .foregroundStyle(Color.white)
+                            .frame(maxWidth: .infinity, minHeight: 66)
+                            .background(Pass.stamp, in: RoundedRectangle(cornerRadius: 2))
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(theme.accent)
+                    .buttonStyle(.plain)
                     .accessibilityHint(T("kick.button.hint"))
                     if running != nil {
                         Button(T("kick.finish"), action: finish)
-                            .font(theme.font(.headline))
+                            .font(Pass.body(16, bold: true))
+                            .foregroundStyle(Pass.ink)
                             .frame(minHeight: 44)
                     }
                 }
@@ -69,6 +71,8 @@ struct KickCounterView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Pass.background.ignoresSafeArea())
         .navigationTitle(T("tool.kicks"))
         .toolbar {
             Button { showManual = true } label: { Label(T("kick.manual"), systemImage: "plus") }
