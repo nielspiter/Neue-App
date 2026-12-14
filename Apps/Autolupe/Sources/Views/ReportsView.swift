@@ -163,7 +163,7 @@ struct ReportsView: View {
                 ForEach(cols) { col in
                     Text(value(col))
                         .font(Lupe.font(.mono))
-                        .fontWeight(strong ? .bold : .regular)
+                        .fontWeight(strong ? (Lupe.light ? .light : .bold) : .regular)
                         .foregroundStyle(accent(col) ? Lupe.warn : Lupe.fg)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)

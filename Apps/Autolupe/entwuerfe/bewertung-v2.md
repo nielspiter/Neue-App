@@ -21,3 +21,13 @@ Beste Nr.: **3 Frischluft** → vorläufiger Platz 1 (in der App eingestellt). B
 6. Weniger Inhalt je Bildschirm: Garage = Auto + eine große Zahl + eine Hauptaktion; Rest ausklappbar; Berichte-Vergleich auf 3 Kennzahlen; Rundgang hell mit kurzem Hinweis.
 
 Danach: Astra ≥ 3 eigene Grundstile (Auftrag frage-design-autolupe-v2-1), gemeinsame Abstimmung bis 3 Runden, Frage `koordination/projektseite/fragen/fahrzeugcheck-entwuerfe-v2.json`.
+
+## Runde v2.2 / v2.3 (15.12.2026 ~00:30)
+Alle 6 Pflicht-Verbesserungen umgesetzt (Entwürfe gen.py + App): feine 3-px-Linien, FIN ohne Kästen, Ziffern in Grotesk mit gleich breiten Ziffern,
+eigene Warnfarbe Korall (`--warn`, App `Lupe.warn`), flache Leiste ohne schwebenden Knopf, Garage = Auto + große Zahl + eine Aktion (Rest unter „Einzelheiten“),
+Rundgang hell, Vergleich mit 3 Kennzahlen.
+Blinde Prüfung v2.2 (neuer Unter-Agent): 6 von 7 Bildschirmen „leicht & modern: ja“ (Bericht „eher nein“, Berichte „nein“), keiner KI-Standard, Gesamtnote **7/10**.
+Pflicht-Punkte daraus (v2.3, umgesetzt): Markenfarbe nie für schlechte Werte/Löschen; Bericht entzerrt (Reifen/Kilometer aufklappbar); Vergleich luftiger,
+Beschriftung 13 pt, realistischer Preis leicht und groß; erledigte Checklisten-Punkte grau statt durchgestrichen; Schablone im Rundgang kräftiger; Warnpunkte
+in der Garage kleiner. Offen: „Alles löschen“ liegt im gemeinsamen Kern (CoreSettingsView) – nicht änderbar für neue Apps, als Hinweis an die Steuerung.
+Nächster Schritt: Astra-Grundstile (Auftrag frage-design-autolupe-v2-1) und gemeinsame Abstimmung.

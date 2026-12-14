@@ -82,7 +82,7 @@ struct WalkView: View {
             ZStack(alignment: .topLeading) {
                 Lupe.light ? Lupe.soft : Lupe.cam
                 StationTemplate(station: current)
-                    .stroke(Lupe.light ? Lupe.draw : Lupe.onCam, style: StrokeStyle(lineWidth: 2, dash: [7, 5]))
+                    .stroke(Lupe.light ? Lupe.mute : Lupe.onCam, style: StrokeStyle(lineWidth: 2, dash: [7, 5]))
                     .padding(.horizontal, 48)
                     .padding(.top, 70)
                     .padding(.bottom, 44)

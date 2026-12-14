@@ -407,7 +407,7 @@ def garage_p1():
             f'<div style="font:300 52px/1.05 var(--font);letter-spacing:-.03em;margin-top:4px">400–700 €</div>'
             f'<div style="{FLEX};gap:7px;margin-top:10px;font-size:14px"><i style="width:8px;height:8px;border-radius:50%;background:var(--warn)"></i>'
             f'3 Stellen auffällig · 9 ohne Befund</div></div>'
-            f'<div style="flex:none;opacity:.95">{car(78, nums=False)}</div></div>'
+            f'<div style="flex:none;opacity:.95">{car(70, nums=False, r=5)}</div></div>'
             f'<div style="margin-top:24px">{btn("Rundgang fortsetzen · 10/12", "walk")}</div>'
             f'<div style="{FLEX};justify-content:space-between;padding:16px 0;margin-top:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:500 15px var(--font)">'
             f'<span>Einzelheiten</span><span style="color:var(--mute);font-size:13px">FIN · Draufsicht · Zeitleiste {ic("chev", 13, 1.6)}</span></div>'
@@ -499,7 +499,7 @@ def rund_p1():
            f'<div style="position:absolute;left:12px;top:12px;background:var(--bg);border-radius:12px;padding:7px 11px">'
            f'<div style="font:500 12px var(--font);color:var(--onink)">Station 2 von 12</div>{title("Kotflügel vorn rechts", 20)}</div>'
            f'<div style="position:absolute;right:12px;top:12px;background:var(--bg);border-radius:12px;padding:3px 5px">{car(44, STATE_RUN, nums=False, r=11)}</div>'
-           f'<div style="position:absolute;left:34px;top:150px">{guide_svg(290, "var(--draw)")}</div>'
+           f'<div style="position:absolute;left:34px;top:150px">{guide_svg(290, "var(--mute)")}</div>'
            '<div style="position:absolute;left:14px;bottom:12px;font:500 13px var(--font);color:var(--mute)">Rad und Scheinwerfer in den Rahmen · ca. 1 m</div></div>')
     body = (cam + '<div style="padding:16px 20px 0">' + segs(set([1, 8, 9, 10]), cur=2) +
             '<div style="display:flex;justify-content:space-between;font:12px var(--font);color:var(--mute);margin-top:6px"><span>4 fertig</span><span>noch ca. 9 Min.</span></div>'
@@ -590,7 +590,7 @@ BEFUNDE = [
 def bericht_p1():
     bl = ""
     for n, t, s, g, e, k in BEFUNDE:
-        bl += (f'<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">'
+        bl += (f'<div style="display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)">'
                f'<div style="width:8px;height:8px;margin-top:6px;border-radius:50%;flex:none;background:{"var(--warn)" if k == "a" else "var(--line)"}"></div>'
                f'<div style="flex:1"><div style="{FLEX};justify-content:space-between;gap:6px"><b style="font-size:15px;line-height:1.2">{t}</b>'
                f'<span style="font:500 13px var(--mono);white-space:nowrap">{e}</span></div>'
@@ -601,9 +601,9 @@ def bericht_p1():
             '<div style="font-size:14px;color:var(--mute)">3 Befunde, 9 Stationen ohne Befund. Kein Gutachten – eine Einschätzung aus 21 Fotos.</div>'
             f'<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">{lab("Spanne, geschätzt")}<b style="font:300 30px var(--mono);letter-spacing:-.02em">400–700 €</b></div>'
             f'{spanne(358)}{bl}'
-            f'<div style="margin-top:10px">{lab("Reifenprofil", "margin-bottom:4px")}{tread_scale(358)}</div>'
-            f'<div style="margin-top:8px">{lab("Kilometer passend zum Alter?", "margin-bottom:2px")}{km_strip(358)}</div>'
-            '<div style="font-size:12px;color:var(--mute);margin-top:4px">Lenkrad, Pedale, Fahrersitz: Abnutzung passt zu 118.400 km.</div></div>'
+            # v2.3 (Prüfer Nr. 2): Reifen und Kilometer aufklappbar statt zwei Messbalken.
+            f'<div style="{FLEX};justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line);font:500 15px var(--font)">'
+            f'<span>Reifen und Kilometer</span><span style="color:var(--mute);font-size:13px">vorn 3,0 mm · 118.400 km passt {ic("chev", 13, 1.6)}</span></div></div>'
             + tab_p1("docs"))
     return frame(body)
 
@@ -672,7 +672,7 @@ def checkliste(n=7, size=16):
         out += (f'<div style="{FLEX};gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">'
                 f'<span style="width:24px;height:24px;{BOX};display:flex;align-items:center;justify-content:center;'
                 f'{"background:var(--ink);color:var(--onink)" if d else "background:var(--card)"}">{ic("check", 16, 3) if d else ""}</span>'
-                f'<span style="font-size:{size}px;{"color:var(--mute);text-decoration:line-through" if d else ""}">{t}</span></div>')
+                f'<span style="font-size:{size}px;{"color:var(--mute)" if d else ""}">{t}</span></div>')
     return out
 
 
@@ -779,12 +779,14 @@ def berichte_p1():
         return (f'<div style="flex:1;min-width:0;padding:0 4px;{"background:var(--card);" if best else ""}">'
                 f'<div style="{HEAD};font-size:18px;text-align:center;padding-top:4px">{name}</div>'
                 f'<div style="display:flex;justify-content:center">{car(78, s, nums=False, r=10)}</div></div>')
-    rows_ = [("Preis", 1, "€"), ("Kilometer", 2, ""), ("Befunde", 4, ""), ("Spielraum", 5, "€"), ("Reifen vorn", 6, "mm"), ("realistisch, geschätzt", 7, "€")]
+    # v2.3 (Prüfer Nr. 1/3): drei Kennzahlen, Beschriftung 13 pt, schlechte Werte in Warnfarbe, realistischer Preis leicht und groß.
+    rows_ = [("Preis", 1, "€"), ("Befunde", 4, ""), ("realistisch, geschätzt", 7, "€")]
     tb = ""
     for lbl, idx, u in rows_:
-        cells = "".join(f'<div style="flex:1;text-align:center;font:{"700" if idx in (4, 7) else "500"} {"13" if idx == 7 else "15"}px var(--mono);'
-                        f'{"color:var(--ac);" if (idx == 4 and c[4] == "5") or (idx == 6 and c[6] == "2,1") else ""}">{c[idx]}</div>' for c in CARS3)
-        tb += (f'<div style="border-bottom:1px solid var(--line);padding:5px 0">{lab(f"{lbl} {u}".strip(), "padding:0 2px")}'
+        cells = "".join(f'<div style="flex:1;text-align:center;font:{"300 17px/1.2" if idx == 7 else "400 17px"} var(--mono);'
+                        f'{"color:var(--warn);" if (idx == 4 and c[4] == "5") else ""}">{c[idx]}</div>' for c in CARS3)
+        tb += (f'<div style="border-bottom:1px solid var(--line);padding:10px 0">'
+               f'<div style="font:500 13px var(--font);color:var(--mute);padding:0 2px 4px">{f"{lbl} {u}".strip()}</div>'
                f'<div style="display:flex">{cells}</div></div>')
     others = row('Golf VI 1.6 TDI <span style="font-size:12px;color:var(--mute)">03.12.</span>', '<span style="font-size:13px">verworfen</span>', size=14) + \
         row('BMW 118i F20 <span style="font-size:12px;color:var(--mute)">28.11.</span>', '<span style="font-size:13px">5 Befunde</span>', size=14)
@@ -946,7 +948,7 @@ def profil_p1():
             f'{row("Währung", "Euro (€) ›")}</div>'
             f'<div style="margin-top:12px">{lab("Deine Daten · 5 Berichte, 84 Fotos")}{row("Alle Berichte als PDF sichern", ic("share", 18))}</div>'
             f'<div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;font-size:14px">'
-            f'<span style="color:var(--ac);font-weight:700;{BOX};border-color:var(--ac);padding:8px 10px">Alles löschen …</span>'
+            f'<span style="color:var(--warn);font-weight:500;padding:8px 0">Alles löschen …</span>'
             '<span style="font-size:12px;color:var(--mute);text-align:right">mit Rückfrage,<br>nicht rückgängig</span></div></div>' + tab_p1("user"))
     return frame(body)
 

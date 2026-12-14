@@ -1,4 +1,4 @@
-/* Autolupe – erzeugt von werkzeuge/texte.py (es) */
+/* Rondaro – erzeugt von werkzeuge/texte.py (es) */
 "tab.garage" = "Garaje";
 "tab.reports" = "Informes";
 "tab.lists" = "Listas";
@@ -173,7 +173,7 @@
 "report.missing" = "Este informe ya no existe.";
 "report.pdf" = "PDF";
 "report.pdf.title" = "Informe de inspección %@";
-"report.pdf.footer" = "Autolupe · Valoración a partir de fotos, no es un peritaje";
+"report.pdf.footer" = "Rondaro · Valoración a partir de fotos, no es un peritaje";
 "report.findings" = "Hallazgos";
 "report.col.station" = "Punto";
 "report.col.finding" = "Hallazgo";
@@ -237,7 +237,7 @@
 "vin.sentence.name" = "%@.";
 "vin.compare" = "Comparación con el anuncio";
 "vin.compare.count" = "%ld de %ld coinciden";
-"vin.compare.hint" = "Introduce marca, modelo y matriculación y Autolupe los compara con el número.";
+"vin.compare.hint" = "Introduce marca, modelo y matriculación y Rondaro los compara con el número.";
 "vin.row.make" = "Fabricante";
 "vin.row.model" = "Modelo";
 "vin.row.year" = "Año modelo";
@@ -250,7 +250,7 @@
 "vin.recall.kba" = "Buscar llamadas a revisión en el KBA";
 "vin.recall.nhtsa" = "Buscar llamadas a revisión en la NHTSA";
 "vin.recall.eu" = "Buscar llamadas a revisión en Safety Gate (UE)";
-"vin.noHistory" = "Autolupe no compra historiales de accidentes ni de kilometraje: la vuelta revisa el coche en sí.";
+"vin.noHistory" = "Rondaro no compra historiales de accidentes ni de kilometraje: la vuelta revisa el coche en sí.";
 "vin.startWalk" = "Iniciar la vuelta · 12 puntos";
 "vin.saveOnly" = "Solo guardar en el garaje";
 "lists.label" = "Listas · %@";

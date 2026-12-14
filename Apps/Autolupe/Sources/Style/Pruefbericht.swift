@@ -223,6 +223,8 @@ struct LupeStyle: Sendable {
             if light { return Font.system(type.textStyle, design: .default, weight: type == .monoBig ? .light : .regular).monospacedDigit() }
             return Font.system(type.textStyle, design: .monospaced, weight: type.weight)
         case .body:
+            // v2.3 (Prüfer Nr. 3): Feldbeschriftungen im leichten Stil 13 pt statt 11 pt.
+            if light, type == .label { return Font.system(.footnote, design: .default, weight: .medium) }
             if let bodyFont {
                 return Font.custom("\(bodyFont)-\(Self.weightName(type.weight))", size: type.size, relativeTo: type.textStyle)
             }
