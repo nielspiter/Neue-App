@@ -7,6 +7,15 @@
 - TestFlight 49301220227 gescheitert: „exportArchive Error Downloading App Information“ = App-Eintrag bei Apple fehlt. Frage an den Inhaber steht schon (koordination/projektseite/fragen/mitschrift-appstore-eintrag.json). Erst danach TestFlight erneut.
 - Nächste Schritte (koordination/auftraege.md neueste oben, SOLL.md Nachträge 16:30–18:25 Wien): (1) Grundstile/Stilregister, Mindestabstand ≥4/6 sichtbar und ≥3/6 im Aufbau zu Otter, feste Bewertung A–F mit zweitem Bewerter → entwuerfe/bewertung.md; kein KI-Look (Blindprüfung) → Punkt in SOLL.md. (2) Design-Abstimmung mit Astra (Rahmen 40 $ gesamt) → entwuerfe/abstimmung.md; Platz 1 gilt als freigegeben → bauen. (3) Mit Platz 1 fertig bauen (Stil-Werte zentral in Recipe.swift), ein Prüflauf, TestFlight sobald App-Eintrag da. (4) Nach jedem Schritt UEBERGABE.md, VERLAUF.md, koordination/projektseite/projekte/mitschrift.json (cznay1) nachziehen.
 - Verboten: send_message, send_later, ArtifactData, Workflow. Rückmeldungen nur als Dateien.
+- **Nachtrag ~17:10 Wien:** Prüflauf 49320196847 (Graphit-Stand) **grün** (Bau + Tests). Neue Entwürfe: `entwuerfe/auswahl.html` (5 Grundstile
+  Stenoblock★/Tonband/Untertitel/Plenarprotokoll/Kassette, 7×5 Varianten), `stile.json`, `varianten.json`, Bilder `bilder-v3/`; alte Seite
+  `auswahl-v2.html`. Bewertung `bewertung.md` (+ `bewertung-claude.md`, `bewertung-zweit.md`): Zweitbewerter hält Stenoblock für KI-Standard →
+  Empfehlung wechselt nach Astra wohl zu Plenarprotokoll oder Tonband. Stilregister (cznay1) eingetragen (Stenoblock mit Commissioner/Gantari,
+  weil Rot+Schibsted schon Zyklusbuch). Astra Runde 1 blind: `frage-design-wortlaut-1` in docs/qualitaet/gegenlesen/anfrage.txt (cznay1), Bilder
+  gemischt – Zuordnung Bildnummer→Variante: `entwuerfe/astra-zuordnung.json`. Warteschlange ~28 Aufträge; Ergebnis kommt als
+  docs/qualitaet/gegenlesen/frage-design-wortlaut-1.md. Danach: abstimmung.md, Runde 2, Platz 1 bauen (eigene Schriften als TTF in
+  Resources/Fonts + UIAppFonts in project.yml, Werte zentral in Recipe.swift).
+- Lehre: Bei `git merge` immer `-m "… [skip ci]"` angeben, sonst löst der Zusammenführungs-Commit einen Prüflauf aus.
 - Ergänzung Konto 1: Entwurfsseite `entwuerfe/auswahl.html` erfüllt 14:50/15:00, noch nicht 15:40–18:15 („Graphit“ = Systemschrift + weiße runde Karten → nach 16:30/18:15 B wohl ersetzen). Bezahlseite jetzt Kern-Aufbau `.comparison`; dabei fehlt die Zeile „erste Abbuchung am …“ – für ehrliche Bezahlseite prüfen. App-Symbol in Graphit neu (icon_motif.py).
 ---
 
