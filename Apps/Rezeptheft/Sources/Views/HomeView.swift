@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
 /// Start (Bonschiene, Platz 1): Kopf „Diese Woche“, Wochenschiene mit sieben Tageszetteln, Heute-Bon,
@@ -12,7 +13,13 @@ struct HomeView: View {
     @Query private var staples: [PantryStaple]
     @Query private var checks: [ShoppingCheck]
     @Query private var extras: [ShoppingExtra]
+    @Query private var listedRecipes: [ShoppingRecipe]
     @State private var cooking: CookTarget?
+    @Environment(\.scenePhase) private var scenePhase
+    /// Link in der Zwischenablage (nur nachgesehen, nicht gelesen: keine Einfüge-Abfrage von iOS).
+    @State private var clipboardHasLink = false
+    /// Stand der Zwischenablage, dessen Link schon angeboten und genutzt oder weggeklickt wurde.
+    @AppStorage("home.clipboard.handled") private var handledClipboard = -1
 
     struct CookTarget: Identifiable {
         let id = UUID()
@@ -43,7 +50,8 @@ struct HomeView: View {
 
     /// Offene, zusammengezählte Zeilen der Einkaufsliste dieser Woche.
     private var openLines: [ShoppingLine] {
-        let lines = ShoppingBuilder.lines(entries: weekEntries, recipes: recipes, staples: Set(staples.map(\.key)))
+        let lines = ShoppingBuilder.lines(entries: weekEntries, recipes: recipes, staples: Set(staples.map(\.key)),
+                                          extras: ShoppingBuilder.extras(listedRecipes, weekStart: weekStart))
         let checked = Set(checks.filter { calendar.isDate($0.weekStart, inSameDayAs: weekStart) }.map(\.key))
         return lines.filter { !checked.contains($0.id) }
     }
@@ -64,6 +72,7 @@ struct HomeView: View {
                     header
                     weekRail
                         .padding(.bottom, 4)
+                    if clipboardHasLink { clipboardBon }
                     if recipes.isEmpty {
                         emptyBon
                     } else {
@@ -81,7 +90,62 @@ struct HomeView: View {
             .fullScreenCover(item: $cooking) { target in
                 CookModeView(recipe: target.recipe, servings: target.servings)
             }
+            .onAppear(perform: checkClipboard)
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { checkClipboard() }
+            }
+            .onChange(of: nav.showAdd) { _, open in
+                if !open { checkClipboard() }
+            }
         }
+    }
+
+    // MARK: Link in der Zwischenablage
+
+    private func checkClipboard() {
+        let board = UIPasteboard.general
+        clipboardHasLink = board.hasURLs && board.changeCount != handledClipboard
+    }
+
+    /// „Link gefunden – Rezept einlesen“: ein Tipp öffnet das Plus-Blatt, das den Link liest und das Rezept holt.
+    private var clipboardBon: some View {
+        HStack(alignment: .center, spacing: 10) {
+            Button {
+                Haptics.tap()
+                handledClipboard = UIPasteboard.general.changeCount
+                clipboardHasLink = false
+                nav.pasteLinkOnOpen = true
+                nav.showAdd = true
+            } label: {
+                HStack(alignment: .center, spacing: 12) {
+                    SquareIcon(symbol: "link", size: 44)
+                    VStack(alignment: .leading, spacing: 5) {
+                        Stamp(T("add.link.found"))
+                        Text(T("home.clip.title"))
+                            .font(Typo.rowTitle(18))
+                            .foregroundStyle(Palette.ink)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(Palette.ink)
+                }
+                .frame(minHeight: 52)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("add.link.found") + ", " + T("home.clip.title"))
+            .accessibilityAddTraits(.isButton)
+            SquareIconButton(symbol: "xmark", label: T("home.clip.hide"), size: 44) {
+                Haptics.tick()
+                handledClipboard = UIPasteboard.general.changeCount
+                clipboardHasLink = false
+            }
+        }
+        .bon(padding: 14, torn: true)
     }
 
     // MARK: Kopf

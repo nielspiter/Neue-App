@@ -10,6 +10,7 @@ struct RecipeDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Query private var entries: [PlanEntry]
+    @Query private var listed: [ShoppingRecipe]
 
     @State private var servings: Int
     @State private var units: UnitSystem = Prefs.units
@@ -21,6 +22,9 @@ struct RecipeDetailView: View {
     @State private var pickBooks = false
     @State private var confirmDelete = false
     @State private var deleted = false
+    @State private var showToList = false
+    /// Abgehakte Zutaten (nur solange die Seite offen ist, nicht gespeichert).
+    @State private var ticked: Set<Int> = []
 
     init(recipe: SavedRecipe) {
         _recipe = Bindable(wrappedValue: recipe)
@@ -30,6 +34,11 @@ struct RecipeDetailView: View {
     private var factor: Double { Double(servings) / Double(max(1, recipe.servings)) }
     private var lines: [IngredientLine] {
         recipe.parsedIngredients.map { IngredientFormat.display($0, factor: factor, units: units) }
+    }
+
+    /// Steht das Rezept (ohne Plan) auf der Einkaufsliste dieser Woche?
+    private var onList: Bool {
+        ShoppingBuilder.extras(listed, weekStart: Week.start(of: .now)).contains { $0.recipeID == recipe.id }
     }
 
     private var bookSelection: Binding<Set<UUID>> {
@@ -62,6 +71,10 @@ struct RecipeDetailView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { actionBar }
+        .sheet(isPresented: $showToList) {
+            AddToShoppingSheet(recipe: recipe, servings: servings, preSkipped: ticked)
+                .presentationDetents([.large])
+        }
         .sheet(isPresented: $showPlan) {
             PlanRecipeSheet(recipe: recipe)
                 .presentationDetents([.medium, .large])
@@ -109,6 +122,7 @@ struct RecipeDetailView: View {
             }
             controls
             ingredients
+            toListButton
         }
         .bon(padding: 16, torn: true)
     }
@@ -184,23 +198,62 @@ struct RecipeDetailView: View {
                     .foregroundStyle(Palette.mute)
                     .padding(.vertical, 10)
             }
-            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+            ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 DashedRule()
-                HStack(alignment: .firstTextBaseline, spacing: 14) {
-                    Text(IngredientFormat.amount(line))
-                        .font(Typo.amount(17))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(width: 80, alignment: .trailing)
-                    Text(IngredientFormat.name(line))
-                        .font(Typo.body())
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(Palette.ink)
-                .padding(.vertical, 10)
-                .accessibilityElement(children: .combine)
+                ingredientRow(index, line: line)
             }
+        }
+    }
+
+    /// Zutat antippen = abhaken (durchgestrichen); nur für diesen Besuch der Seite.
+    private func ingredientRow(_ index: Int, line: IngredientLine) -> some View {
+        let done = ticked.contains(index)
+        return Button {
+            Haptics.tick()
+            if done { ticked.remove(index) } else { ticked.insert(index) }
+        } label: {
+            HStack(alignment: .top, spacing: 12) {
+                BonCheckBox(checked: done, size: 24)
+                Text(IngredientFormat.amount(line))
+                    .font(Typo.amount(17))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(width: 72, alignment: .trailing)
+                    .padding(.top, 1)
+                Text(IngredientFormat.name(line))
+                    .font(Typo.body())
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 1)
+            }
+            .foregroundStyle(Palette.ink)
+            .strikethrough(done, color: Palette.ink)
+            .opacity(done ? 0.5 : 1)
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(done ? .isSelected : [])
+        .accessibilityHint(T("detail.tick.hint"))
+    }
+
+    /// „Zur Einkaufsliste“ (ohne Plan): öffnet die Auswahl mit Portionen und Zutaten.
+    @ViewBuilder
+    private var toListButton: some View {
+        if !recipe.ingredients.isEmpty {
+            Button {
+                Haptics.tap()
+                showToList = true
+            } label: {
+                Label(onList ? T("detail.toList.done") : T("detail.toList"),
+                      systemImage: onList ? "checkmark" : "basket")
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(OutlineButtonStyle(height: 52))
         }
     }
 
@@ -310,12 +363,14 @@ struct RecipeDetailView: View {
         let id = recipe.id
         let target = recipe
         let planned = entries.filter { $0.recipeID == id }
+        let onLists = listed.filter { $0.recipeID == id }
         let context = context
         // Erst zurück zur Liste, dann löschen: die Seite greift so nie auf ein gelöschtes Rezept zu.
         dismiss()
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 450_000_000)
             for entry in planned { context.delete(entry) }
+            for entry in onLists { context.delete(entry) }
             context.delete(target)
             try? context.save()
         }

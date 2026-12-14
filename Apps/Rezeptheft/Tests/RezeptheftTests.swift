@@ -260,3 +260,55 @@ final class AllowanceTests: XCTestCase {
         XCTAssertEqual(ImportAllowance.remaining(now: nextWeek, calendar: cal, defaults: defaults), 5)
     }
 }
+
+final class StepTimesTests: XCTestCase {
+    func testGermanMinutes() {
+        let t = StepTimes.find(in: "Im Ofen 18 Minuten backen, bis die Kruste braun ist.")
+        XCTAssertEqual(t, [StepTime(seconds: 1080, text: "18 Minuten")])
+    }
+
+    func testHourAbbreviation() {
+        let t = StepTimes.find(in: "Den Teig 1 Std. ruhen lassen.")
+        XCTAssertEqual(t.first?.seconds, 3600)
+        XCTAssertEqual(t.first?.text, "1 Std.")
+    }
+
+    func testRangeTakesLowerValue() {
+        let t = StepTimes.find(in: "Nudeln 10–12 Min garen.")
+        XCTAssertEqual(t, [StepTime(seconds: 600, text: "10–12 Min")])
+        XCTAssertEqual(StepTimes.find(in: "Hornear de 10 a 12 minutos.").first?.seconds, 600)
+    }
+
+    func testEightLanguages() {
+        XCTAssertEqual(StepTimes.find(in: "Bake for 25 minutes.").first?.seconds, 1500)
+        XCTAssertEqual(StepTimes.find(in: "Cuire 20 minutes à 180 °C.").first?.seconds, 1200)
+        XCTAssertEqual(StepTimes.find(in: "Cocinar 15 minutos.").first?.seconds, 900)
+        XCTAssertEqual(StepTimes.find(in: "Cuocere per 45 minuti.").first?.seconds, 2700)
+        XCTAssertEqual(StepTimes.find(in: "Cozinhe por 1 hora.").first?.seconds, 3600)
+        XCTAssertEqual(StepTimes.find(in: "Laat 1 uur rusten.").first?.seconds, 3600)
+        XCTAssertEqual(StepTimes.find(in: "Piec 30 minut.").first?.seconds, 1800)
+    }
+
+    func testHoursAndMinutesAreCombined() {
+        XCTAssertEqual(StepTimes.find(in: "Bake for 1 hour 30 minutes.").map(\.seconds), [5400])
+        XCTAssertEqual(StepTimes.find(in: "1 Std. und 30 Min. schmoren.").map(\.seconds), [5400])
+    }
+
+    func testFractionsAndDecimals() {
+        XCTAssertEqual(StepTimes.find(in: "1½ Stunden köcheln").first?.seconds, 5400)
+        XCTAssertEqual(StepTimes.find(in: "1,5 Stunden köcheln").first?.seconds, 5400)
+        XCTAssertEqual(StepTimes.find(in: "30 Sekunden rühren").first?.seconds, 30)
+    }
+
+    func testNoFalseHits() {
+        XCTAssertTrue(StepTimes.find(in: "Bei 200 Grad backen.").isEmpty)
+        XCTAssertTrue(StepTimes.find(in: "2 Eier und 3 hands of flour").isEmpty)
+        XCTAssertTrue(StepTimes.find(in: "Alles gut verrühren.").isEmpty)
+    }
+
+    func testClock() {
+        XCTAssertEqual(StepTimes.clock(65), "1:05")
+        XCTAssertEqual(StepTimes.clock(3725), "1:02:05")
+        XCTAssertEqual(StepTimes.clock(-3), "0:00")
+    }
+}

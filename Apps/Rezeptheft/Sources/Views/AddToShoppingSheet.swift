@@ -1,0 +1,259 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Kästchen zum Abhaken im Grundstil (Rahmen 2 pt, abgehakt in Tinte gefüllt).
+struct BonCheckBox: View {
+    let checked: Bool
+    var size: CGFloat = 28
+
+    var body: some View {
+        ZStack {
+            Rectangle()
+                .fill(checked ? Palette.ink : Color.clear)
+            Rectangle()
+                .strokeBorder(Palette.ink, lineWidth: Bon.border)
+            if checked {
+                Image(systemName: "checkmark")
+                    .font(.system(size: size * 0.5, weight: .bold))
+                    .foregroundStyle(Palette.card)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// „Zur Einkaufsliste“ von der Rezeptseite (ohne Plan): Portionen wählen, einzelne Zutaten abwählen,
+/// dann steht das Rezept auf der Liste dieser Woche. Steht es schon dort, wird der Eintrag geändert (nicht verdoppelt).
+struct AddToShoppingSheet: View {
+    let recipe: SavedRecipe
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Query private var staples: [PantryStaple]
+    @Query private var listed: [ShoppingRecipe]
+    @State private var servings: Int
+    /// Abgewählte Zeilen (Index in `recipe.ingredients`).
+    @State private var off: Set<Int>
+    @State private var prepared = false
+    @State private var saved = false
+
+    /// `preSkipped`: Zeilen, die auf der Rezeptseite schon abgehakt wurden („habe ich schon“).
+    init(recipe: SavedRecipe, servings: Int, preSkipped: Set<Int>) {
+        self.recipe = recipe
+        _servings = State(initialValue: max(1, servings))
+        _off = State(initialValue: preSkipped)
+    }
+
+    private var weekStart: Date { Week.start(of: .now) }
+
+    private var existing: ShoppingRecipe? {
+        ShoppingBuilder.extras(listed, weekStart: weekStart).first { $0.recipeID == recipe.id }
+    }
+
+    private var stapleKeys: Set<String> { Set(staples.map(\.key)) }
+
+    private var factor: Double { Double(servings) / Double(max(1, recipe.servings)) }
+
+    /// Eine Zeile: Index in `recipe.ingredients`, Anzeige (umgerechnet) und ob sie zum Vorrat („Habe ich immer“) gehört.
+    private struct Row: Identifiable {
+        let id: Int
+        let line: IngredientLine
+        let staple: Bool
+    }
+
+    private var rows: [Row] {
+        let keys = stapleKeys
+        let f = factor
+        var out: [Row] = []
+        for (index, text) in recipe.ingredients.enumerated() {
+            let line = IngredientParser.parse(text)
+            out.append(Row(id: index, line: line.scaled(by: f), staple: keys.contains(line.key)))
+        }
+        return out
+    }
+
+    private var chosenCount: Int {
+        rows.filter { !$0.staple && !off.contains($0.id) }.count
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(recipe.title)
+                            .font(Typo.section(22))
+                            .foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(T("tolist.week", WeekLabel.range(weekStart)))
+                            .font(Typo.note())
+                            .foregroundStyle(Palette.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    servingsRow
+                    ingredientBon
+                    if existing != nil {
+                        Button(role: .destructive) {
+                            remove()
+                        } label: {
+                            Text(T("tolist.remove"))
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(OutlineButtonStyle(tint: Palette.accent))
+                        .disabled(saved)
+                    }
+                }
+                .padding(16)
+            }
+            .steelBackground()
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    save()
+                } label: {
+                    Text(chosenCount == 0 ? T("tolist.none") : T("tolist.add", chosenCount))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                }
+                .buttonStyle(FilledButtonStyle())
+                .disabled(saved || chosenCount == 0)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Palette.bg)
+            }
+            .navigationTitle(T("tolist.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) { dismiss() }
+                }
+            }
+            .onAppear(perform: prepare)
+        }
+        .tint(Palette.accent)
+    }
+
+    /// Portionen: Quadrate − / + und Zahl in Monospace.
+    private var servingsRow: some View {
+        HStack(spacing: 10) {
+            SquareIconButton(symbol: "minus", label: T("detail.servings.less"), size: 52) {
+                if servings > 1 { servings -= 1; Haptics.tick() }
+            }
+            VStack(spacing: 0) {
+                Text("\(servings)")
+                    .font(Typo.number(28))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+                Text(T("detail.servings.label"))
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.mute)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(minWidth: 60)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("common.servings", servings))
+            SquareIconButton(symbol: "plus", label: T("detail.servings.more"), size: 52) {
+                if servings < 50 { servings += 1; Haptics.tick() }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var ingredientBon: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Kicker(T("tolist.choose"))
+                .padding(.bottom, 6)
+            if recipe.ingredients.isEmpty {
+                DashedRule()
+                Text(T("detail.ingredients.none"))
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.mute)
+                    .padding(.vertical, 10)
+            }
+            ForEach(rows) { row in
+                DashedRule()
+                ingredientRow(row.id, line: row.line, staple: row.staple)
+            }
+        }
+        .bon(padding: 14, torn: true)
+    }
+
+    private func ingredientRow(_ index: Int, line: IngredientLine, staple: Bool) -> some View {
+        let on = !staple && !off.contains(index)
+        return Button {
+            guard !staple else { return }
+            Haptics.tick()
+            if off.contains(index) { off.remove(index) } else { off.insert(index) }
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                BonCheckBox(checked: on)
+                Text(IngredientFormat.amount(line))
+                    .font(Typo.amount(16))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(width: 66, alignment: .trailing)
+                    .padding(.top, 3)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(IngredientFormat.name(line))
+                        .font(Typo.body())
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if staple {
+                        Text(T("shop.staples.title"))
+                            .font(Typo.note())
+                            .foregroundStyle(Palette.mute)
+                    }
+                }
+                .padding(.top, 3)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(Palette.ink)
+            .opacity(on ? 1 : 0.5)
+            .padding(.vertical, 8)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(staple)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    // MARK: Aktionen
+
+    /// Steht das Rezept schon auf der Liste, dessen Portionen und Abwahl übernehmen (einmal beim Öffnen).
+    private func prepare() {
+        guard !prepared else { return }
+        prepared = true
+        guard let entry = existing else { return }
+        servings = max(1, entry.servings)
+        let skipped = Set(entry.skipped)
+        off = Set(recipe.ingredients.indices.filter { skipped.contains(recipe.ingredients[$0]) })
+    }
+
+    private func save() {
+        guard !saved else { return }
+        saved = true
+        let skipped = recipe.ingredients.indices.filter { off.contains($0) }.map { recipe.ingredients[$0] }
+        if let entry = existing {
+            entry.servings = max(1, servings)
+            entry.skipped = skipped
+        } else {
+            context.insert(ShoppingRecipe(recipeID: recipe.id, weekStart: weekStart, servings: servings, skipped: skipped))
+        }
+        try? context.save()
+        Haptics.success()
+        dismiss()
+    }
+
+    private func remove() {
+        guard !saved, let entry = existing else { return }
+        saved = true
+        context.delete(entry)
+        try? context.save()
+        Haptics.tick()
+        dismiss()
+    }
+}

@@ -12,6 +12,7 @@ struct ShoppingView: View {
     @Query(sort: \PantryStaple.name) private var staples: [PantryStaple]
     @Query private var checks: [ShoppingCheck]
     @Query(sort: \ShoppingExtra.createdAt) private var extras: [ShoppingExtra]
+    @Query(sort: \ShoppingRecipe.createdAt) private var listedRecipes: [ShoppingRecipe]
     @AppStorage("shop.grouping") private var grouping = Grouping.aisle.rawValue
     @State private var showAdd = false
     @State private var showStaples = false
@@ -43,12 +44,19 @@ struct ShoppingView: View {
         return entries.filter { set.contains(calendar.startOfDay(for: $0.day)) }
     }
 
+    /// Rezepte ohne Plan auf der Liste dieser Woche (nur solche, die es noch gibt).
+    private var weekListed: [ShoppingRecipe] {
+        let ids = Set(recipes.map(\.id))
+        return ShoppingBuilder.extras(listedRecipes, weekStart: weekStart).filter { ids.contains($0.recipeID) }
+    }
+
     private var checkedKeys: Set<String> {
         Set(checks.filter { calendar.isDate($0.weekStart, inSameDayAs: weekStart) }.map(\.key))
     }
 
     private var items: [Item] {
-        let lines = ShoppingBuilder.lines(entries: weekEntries, recipes: recipes, staples: Set(staples.map(\.key)))
+        let lines = ShoppingBuilder.lines(entries: weekEntries, recipes: recipes, staples: Set(staples.map(\.key)),
+                                          extras: weekListed)
         let done = checkedKeys
         var result: [Item] = lines.map { line in
             Item(id: "line:" + line.id, source: .line(line),
@@ -74,16 +82,18 @@ struct ShoppingView: View {
         let all = items
         let open = all.filter { !$0.checked }
         let done = all.filter(\.checked)
+        let shareBody = Self.shareText(open: open, week: WeekLabel.range(weekStart))
         return NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    header(open: open.count, done: done.count)
+                    header(open: open.count, done: done.count, share: shareBody)
                     weekRow
                     if all.isEmpty {
                         emptyState
                     } else {
                         receipt(open: open, done: done)
                     }
+                    if !weekListed.isEmpty { listedSection }
                     staplesLine
                 }
                 .padding(.horizontal, 16)
@@ -99,7 +109,7 @@ struct ShoppingView: View {
         }
     }
 
-    private func header(open: Int, done: Int) -> some View {
+    private func header(open: Int, done: Int, share: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("tab.shopping"))
@@ -109,6 +119,13 @@ struct ShoppingView: View {
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 6)
+            if open > 0 {
+                ShareLink(item: share) {
+                    SquareIcon(symbol: "square.and.arrow.up")
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("shop.share"))
+            }
             Button {
                 showAdd = true
             } label: {
@@ -158,7 +175,7 @@ struct ShoppingView: View {
     /// Ein Einkaufsbon über die ganze Liste: dunkler Kopf mit Summenzeile, Gang-Abschnitte, Mengen rechtsbündig, Erledigtes am Ende.
     private func receipt(open: [Item], done: [Item]) -> some View {
         let byRecipe = grouping == Grouping.recipe.rawValue
-        let recipeCount = Set(weekEntries.compactMap(\.recipeID)).count
+        let recipeCount = Set(weekEntries.compactMap(\.recipeID) + weekListed.map(\.recipeID)).count
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -363,6 +380,57 @@ struct ShoppingView: View {
                 row(item)
             }
         }
+    }
+
+    /// Rezepte, die ohne Plan auf der Liste stehen („Zur Einkaufsliste“ auf der Rezeptseite), mit Entfernen.
+    private var listedSection: some View {
+        let byID = Dictionary(recipes.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return VStack(alignment: .leading, spacing: 0) {
+            Kicker(T("shop.listed"))
+                .padding(.bottom, 6)
+            ForEach(weekListed) { entry in
+                DashedRule()
+                HStack(alignment: .center, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(byID[entry.recipeID]?.title ?? "")
+                            .font(Typo.rowTitle(17))
+                            .foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(entry.skipped.isEmpty
+                             ? T("common.servings", entry.servings)
+                             : T("common.servings", entry.servings) + " · " + T("shop.listed.skipped", entry.skipped.count))
+                            .font(Typo.note())
+                            .foregroundStyle(Palette.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 6)
+                    SquareIconButton(symbol: "xmark", label: T("shop.listed.remove"), size: 44) {
+                        Haptics.tick()
+                        context.delete(entry)
+                        try? context.save()
+                    }
+                }
+                .padding(.vertical, 8)
+            }
+        }
+        .bon(padding: 14, torn: true)
+    }
+
+    /// Offene Posten als Text zum Teilen: nach Gang, Menge vor der Zutat.
+    static func shareText(open: [Item], week: String) -> String {
+        var out: [String] = [T("shop.share.title", week)]
+        for aisle in Aisle.ordered {
+            let list = open.filter { $0.aisle == aisle }
+            guard !list.isEmpty else { continue }
+            out.append("")
+            out.append(aisle.title.uppercased(with: AppLanguage.locale))
+            for item in list {
+                out.append("☐ " + (item.amount.isEmpty ? item.name : item.amount + " " + item.name))
+            }
+        }
+        out.append("")
+        out.append(T("share.footer"))
+        return out.joined(separator: "\n")
     }
 
     /// „Habe ich immer (ausgeblendet): Salz · Pfeffer“ – antippen öffnet die Liste.

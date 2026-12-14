@@ -5,8 +5,9 @@ import VisionKit
 import UIKit
 import PhotoCore
 
-/// Plus-Blatt „Neues Rezept holen“ (Bonschiene): erkannter Link groß oben, zwei Felder (Foto, Text), von Hand schreiben,
-/// Lochstreifen mit den freien Importen; danach Prüfen und Speichern.
+/// Plus-Blatt „Neues Rezept holen“ (Bonschiene): erkannter Link groß oben (Einfügen und Lesen in einem Tipp),
+/// drei Felder (Kochbuch-Seite, Bildschirmfoto, Text), von Hand schreiben, Lochstreifen mit den freien Importen;
+/// danach Prüfen und Speichern. Scheitert ein Import, führt „Trotzdem prüfen“ mit dem Gelesenen weiter.
 /// Gratis: 5 gelungene Importe pro Woche, von Hand schreiben immer. Foto und Bildschirmfoto nur mit Plus.
 struct AddRecipeSheet: View {
     @Environment(CoreServices.self) private var core
@@ -18,7 +19,6 @@ struct AddRecipeSheet: View {
     @State private var showPicker = false
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var clipboardHasLink = false
-    @State private var showPhotoChoice = false
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
@@ -58,6 +58,11 @@ struct AddRecipeSheet: View {
         .onAppear {
             // Nur nachsehen, ob ein Link bereitliegt (ohne ihn zu lesen: keine Einfügen-Abfrage von iOS).
             clipboardHasLink = UIPasteboard.general.hasURLs
+            // Vom Link-Bon der Startseite: jetzt (nach dem Tipp) die Zwischenablage lesen und gleich holen.
+            if nav.pasteLinkOnOpen {
+                nav.pasteLinkOnOpen = false
+                if flow.screen != .review && !flow.busy { readClipboardAndImport() }
+            }
         }
     }
 
@@ -78,24 +83,26 @@ struct AddRecipeSheet: View {
                 .padding(.top, 20)
                 .padding(.bottom, 4)
 
-                if let error = flow.error { errorBanner(error) }
+                if let error = flow.error { errorBlock(error) }
 
                 linkBlock
 
+                // Foto ohne Rückfrage: zwei getrennte Felder, Texterkennung danach gleich.
                 HStack(alignment: .top, spacing: 10) {
                     wayField(symbol: "camera", stamp: core.purchases.hasAccess ? nil : T("common.plus"),
-                             title: T("add.way.photo")) {
-                        if core.purchases.hasAccess {
-                            showPhotoChoice = true
-                        } else {
-                            nav.presentPaywall(core)
-                        }
+                             title: T("add.photo")) {
+                        startPhoto()
                     }
-                    wayField(symbol: "text.alignleft", stamp: T("add.way.import"), title: T("add.way.text")) {
-                        startImport(.text)
+                    wayField(symbol: "photo.on.rectangle", stamp: core.purchases.hasAccess ? nil : T("common.plus"),
+                             title: T("add.screenshot")) {
+                        startScreenshot()
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
+
+                wayField(symbol: "text.alignleft", stamp: T("add.way.import"), title: T("add.way.text"), minHeight: 96) {
+                    startImport(.text)
+                }
 
                 Button {
                     guard !flow.busy else { return }
@@ -119,16 +126,6 @@ struct AddRecipeSheet: View {
             .padding(.bottom, 24)
         }
         .toolbar(.hidden, for: .navigationBar)
-        .confirmationDialog(T("add.way.photo"), isPresented: $showPhotoChoice, titleVisibility: .visible) {
-            // Kurz warten, bis die Auswahl geschlossen ist, sonst öffnet iOS das nächste Fenster nicht.
-            Button(T("add.photo")) {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startPhoto() }
-            }
-            Button(T("add.screenshot")) {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startScreenshot() }
-            }
-            Button(T("common.cancel"), role: .cancel) {}
-        }
     }
 
     /// Erkannter Link groß oben (ohne ihn vorab zu lesen); ohne Link „Link einfügen“ an derselben Stelle.
@@ -155,18 +152,37 @@ struct AddRecipeSheet: View {
                     .foregroundStyle(Palette.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button {
-                guard !flow.busy else { return }
-                Haptics.tap()
-                startImport(.link)
-            } label: {
-                HStack(spacing: 8) {
-                    Text(clipboardHasLink ? T("add.link.fetch") : T("add.link"))
-                    Image(systemName: "chevron.right").font(.system(size: 16, weight: .bold))
+            if clipboardHasLink {
+                // Einfügen und Lesen in einem Tipp. Der Einfügen-Knopf von iOS braucht keine Erlaubnis-Abfrage.
+                pasteAndReadButton
+                Button {
+                    guard !flow.busy else { return }
+                    Haptics.tap()
+                    startImport(.link)
+                } label: {
+                    Text(T("add.link.other"))
+                        .font(Typo.button(16))
+                        .underline()
+                        .foregroundStyle(Palette.ink)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .disabled(flow.busy)
+            } else {
+                Button {
+                    guard !flow.busy else { return }
+                    Haptics.tap()
+                    startImport(.link)
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(T("add.link"))
+                        Image(systemName: "chevron.right").font(.system(size: 16, weight: .bold))
+                    }
+                }
+                .buttonStyle(FilledButtonStyle(height: 62))
+                .disabled(flow.busy)
             }
-            .buttonStyle(FilledButtonStyle(height: 62))
-            .disabled(flow.busy)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -174,8 +190,25 @@ struct AddRecipeSheet: View {
         .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.border))
     }
 
+    /// Einfügen-Knopf von iOS: fügt den kopierten Link ein und holt das Rezept sofort.
+    private var pasteAndReadButton: some View {
+        PasteButton(payloadType: String.self) { strings in
+            let text = strings.first ?? ""
+            Task { @MainActor in
+                pasteAndImport(text)
+            }
+        }
+        .buttonBorderShape(.roundedRectangle(radius: 0))
+        .labelStyle(.titleAndIcon)
+        .controlSize(.large)
+        .tint(Palette.accent)
+        .disabled(flow.busy)
+        .accessibilityHint(T("add.link.paste.hint"))
+    }
+
     /// Breites Feld mit Symbol oben links, Etikett oben rechts und Text unten.
-    private func wayField(symbol: String, stamp: String?, title: String, action: @escaping () -> Void) -> some View {
+    private func wayField(symbol: String, stamp: String?, title: String, minHeight: CGFloat = 150,
+                          action: @escaping () -> Void) -> some View {
         Button {
             guard !flow.busy else { return }
             Haptics.tap()
@@ -197,7 +230,7 @@ struct AddRecipeSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 150, maxHeight: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: minHeight, maxHeight: .infinity, alignment: .topLeading)
             .background(Palette.card)
             .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.border))
             .contentShape(Rectangle())
@@ -251,6 +284,31 @@ struct AddRecipeSheet: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Fehlermeldung; wurde dabei etwas gelesen (Titel, Text), führt „Trotzdem prüfen“ damit in die Prüfansicht.
+    @ViewBuilder
+    private func errorBlock(_ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            errorBanner(text)
+            if flow.partial != nil {
+                Text(T("add.partial.text"))
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    reviewPartial()
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(T("add.partial.review"))
+                        Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold))
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(OutlineButtonStyle())
+                .disabled(flow.busy)
+            }
+        }
+    }
+
     private var busyOverlay: some View {
         ZStack {
             Palette.bg.opacity(0.9).ignoresSafeArea()
@@ -273,14 +331,7 @@ struct AddRecipeSheet: View {
                     .font(Typo.note())
                     .foregroundStyle(Palette.mute)
                     .fixedSize(horizontal: false, vertical: true)
-                PasteButton(payloadType: String.self) { strings in
-                    let text = strings.first ?? ""
-                    Task { @MainActor in
-                        flow.linkText = Importer.firstURL(in: text)?.absoluteString ?? text
-                    }
-                }
-                .buttonBorderShape(.roundedRectangle(radius: 0))
-                .tint(Palette.accent)
+                pasteAndReadButton
                 TextField(T("add.link.placeholder"), text: $flow.linkText, axis: .vertical)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
@@ -289,7 +340,7 @@ struct AddRecipeSheet: View {
                     .lineLimit(1...4)
                     .font(Typo.body())
                     .bonField(padding: 14)
-                if let error = flow.error { errorBanner(error) }
+                if let error = flow.error { errorBlock(error) }
                 Button {
                     Task { await importLink() }
                 } label: {
@@ -318,7 +369,7 @@ struct AddRecipeSheet: View {
                 .scrollContentBackground(.hidden)
                 .font(Typo.body())
                 .bonField(padding: 8)
-            if let error = flow.error { errorBanner(error) }
+            if let error = flow.error { errorBlock(error) }
             Button {
                 importText()
             } label: {
@@ -338,6 +389,7 @@ struct AddRecipeSheet: View {
         ToolbarItem(placement: .cancellationAction) {
             Button {
                 flow.error = nil
+                flow.partial = nil
                 flow.screen = .choose
             } label: {
                 Label(T("common.back"), systemImage: "chevron.left")
@@ -360,22 +412,60 @@ struct AddRecipeSheet: View {
     private func startImport(_ way: Way) {
         guard allowImport() else { return }
         flow.error = nil
+        flow.partial = nil
         flow.screen = way == .link ? .link : .text
+    }
+
+    /// Erst jetzt (nach dem Tipp auf den Link-Bon) wird die Zwischenablage gelesen.
+    private func readClipboardAndImport() {
+        let board = UIPasteboard.general
+        let text = board.url?.absoluteString ?? board.string ?? ""
+        pasteAndImport(text)
+    }
+
+    /// Link übernehmen, Link-Bildschirm zeigen und sofort lesen.
+    private func pasteAndImport(_ text: String) {
+        guard !flow.busy, allowImport() else { return }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        flow.linkText = Importer.firstURL(in: trimmed)?.absoluteString ?? trimmed
+        flow.error = nil
+        flow.partial = nil
+        flow.screen = .link
+        guard !flow.linkText.isEmpty else {
+            flow.error = T("import.error.link")
+            return
+        }
+        Task { await importLink() }
+    }
+
+    /// Das Gelesene eines gescheiterten Imports in die Prüfansicht übernehmen.
+    private func reviewPartial() {
+        guard var draft = flow.partial, !flow.busy else { return }
+        if draft.title.trimmingCharacters(in: .whitespaces).isEmpty { draft.title = T("draft.untitled") }
+        flow.draft = draft
+        flow.books = []
+        flow.partial = nil
+        flow.error = nil
+        flow.screen = .review
+        Haptics.tap()
     }
 
     private func startPhoto() {
         guard core.purchases.hasAccess else { nav.presentPaywall(core); return }
         guard VNDocumentCameraViewController.isSupported else {
             flow.error = T("add.photo.unsupported")
+            flow.partial = nil
             return
         }
         flow.error = nil
+        flow.partial = nil
         showScanner = true
     }
 
     private func startScreenshot() {
         guard core.purchases.hasAccess else { nav.presentPaywall(core); return }
         flow.error = nil
+        flow.partial = nil
         showPicker = true
     }
 
@@ -394,9 +484,10 @@ struct AddRecipeSheet: View {
         fieldFocused = false
         flow.busy = true
         flow.error = nil
-        let result = await Importer.fromLink(flow.linkText)
+        flow.partial = nil
+        let outcome = await Importer.readLink(flow.linkText)
         flow.busy = false
-        handle(result)
+        handle(outcome.result, partial: outcome.partial)
     }
 
     private func importText() {
@@ -405,6 +496,7 @@ struct AddRecipeSheet: View {
         let draft = RecipeReader.parseText(flow.pasteText)
         if draft.ingredients.isEmpty && draft.steps.isEmpty {
             flow.error = T("add.text.empty")
+            flow.partial = nil
             return
         }
         handle(.success(draft))
@@ -414,9 +506,10 @@ struct AddRecipeSheet: View {
         guard !flow.busy, !images.isEmpty else { return }
         flow.busy = true
         flow.error = nil
-        let result = await Importer.fromImages(images, origin: origin)
+        flow.partial = nil
+        let outcome = await Importer.readImages(images, origin: origin)
         flow.busy = false
-        handle(result)
+        handle(outcome.result, partial: outcome.partial)
     }
 
     private func importScreenshots(_ items: [PhotosPickerItem]) async {
@@ -432,22 +525,25 @@ struct AddRecipeSheet: View {
         flow.busy = false
         guard !images.isEmpty else {
             flow.error = T("import.error.notext")
+            flow.partial = nil
             return
         }
         await importImages(images, origin: "screenshot")
     }
 
-    private func handle(_ result: Result<RecipeDraft, Importer.Failure>) {
+    private func handle(_ result: Result<RecipeDraft, Importer.Failure>, partial: RecipeDraft? = nil) {
         switch result {
         case .success(var draft):
             if draft.title.trimmingCharacters(in: .whitespaces).isEmpty { draft.title = T("draft.untitled") }
             flow.draft = draft
             flow.books = []
             flow.error = nil
+            flow.partial = nil
             flow.screen = .review
             Haptics.success()
         case .failure(let failure):
             flow.error = Importer.message(failure)
+            flow.partial = partial
             Haptics.warning()
         }
     }

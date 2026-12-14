@@ -29,6 +29,6 @@ struct RezeptheftApp: App {
                 core.paywall = AppRecipe.paywall
             }
         }
-        .modelContainer(for: [SavedRecipe.self, Cookbook.self, PlanEntry.self, ShoppingExtra.self, ShoppingCheck.self, PantryStaple.self])
+        .modelContainer(for: [SavedRecipe.self, Cookbook.self, PlanEntry.self, ShoppingExtra.self, ShoppingCheck.self, PantryStaple.self, ShoppingRecipe.self])
     }
 }

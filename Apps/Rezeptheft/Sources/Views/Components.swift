@@ -15,6 +15,8 @@ final class AppNav {
     var showAdd = false
     /// Woche, die Plan und Einkauf zeigen (Wochenbeginn).
     var weekStart: Date = Week.start(of: .now)
+    /// Tipp auf den Link-Bon der Startseite: Das Plus-Blatt liest beim Öffnen die Zwischenablage und holt das Rezept.
+    var pasteLinkOnOpen = false
 
     /// Bezahlseite öffnen. Ein offenes Blatt wird vorher geschlossen (zwei Fenster gleichzeitig zeigt iOS nicht).
     @MainActor
@@ -44,6 +46,8 @@ final class AddFlow {
     /// Läuft gerade ein Import oder das Speichern? Sperrt doppelte Tipps.
     var busy = false
     var error: String?
+    /// Was beim gescheiterten Import gelesen wurde (Titel, Text). Damit geht „Trotzdem prüfen“.
+    var partial: RecipeDraft?
 
     func reset() {
         screen = .choose
@@ -53,6 +57,7 @@ final class AddFlow {
         books = []
         busy = false
         error = nil
+        partial = nil
     }
 }
 
@@ -115,6 +120,80 @@ enum RecipeSearch {
         guard !q.isEmpty else { return true }
         if recipe.title.localizedCaseInsensitiveContains(q) { return true }
         return recipe.ingredients.contains { $0.localizedCaseInsensitiveContains(q) }
+    }
+}
+
+/// Ordnung der Rezeptlisten: Neueste, A–Z, Zuletzt gekocht (nur, wenn schon etwas gekocht wurde).
+enum RecipeSort: String, CaseIterable, Identifiable {
+    case newest, title, cooked
+
+    static let storageKey = "recipes.sort"
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .newest: return T("sort.newest")
+        case .title: return T("sort.title")
+        case .cooked: return T("sort.cooked")
+        }
+    }
+
+    /// Wählbare Ordnungen: „Zuletzt gekocht“ nur, wenn mindestens ein Rezept schon gekocht wurde.
+    static func available(_ recipes: [SavedRecipe]) -> [RecipeSort] {
+        recipes.contains { $0.lastCookedAt != nil } ? allCases : [.newest, .title]
+    }
+
+    /// Gespeicherte Wahl, die es für diese Liste auch gibt (sonst Neueste).
+    static func resolve(_ raw: String, for recipes: [SavedRecipe]) -> RecipeSort {
+        let sort = RecipeSort(rawValue: raw) ?? .newest
+        return available(recipes).contains(sort) ? sort : .newest
+    }
+
+    func apply(_ recipes: [SavedRecipe]) -> [SavedRecipe] {
+        switch self {
+        case .newest:
+            return recipes.sorted { $0.createdAt > $1.createdAt }
+        case .title:
+            return recipes.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        case .cooked:
+            // Gekochte zuerst (zuletzt gekocht oben), danach die übrigen nach Neueste.
+            return recipes.sorted { a, b in
+                switch (a.lastCookedAt, b.lastCookedAt) {
+                case let (x?, y?): return x > y
+                case (.some, .none): return true
+                case (.none, .some): return false
+                case (.none, .none): return a.createdAt > b.createdAt
+                }
+            }
+        }
+    }
+}
+
+/// Knopf „Ordnen“ in der Navigationsleiste (Rahmen wie „Neues Kochbuch“): zeigt die aktuelle Ordnung, Menü zur Wahl.
+struct RecipeSortMenu: View {
+    @Binding var raw: String
+    let recipes: [SavedRecipe]
+
+    var body: some View {
+        let current = RecipeSort.resolve(raw, for: recipes)
+        Menu {
+            Picker(T("sort.menu"), selection: $raw) {
+                ForEach(RecipeSort.available(recipes)) { sort in
+                    Text(sort.title).tag(sort.rawValue)
+                }
+            }
+        } label: {
+            Label(current.title, systemImage: "arrow.up.arrow.down")
+                .labelStyle(.titleAndIcon)
+                .font(Typo.button(16))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .padding(.horizontal, 10)
+                .frame(minHeight: 44)
+                .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.border))
+        }
+        .accessibilityLabel(T("sort.a11y", current.title))
     }
 }
 

@@ -247,6 +247,7 @@ struct ProfileView: View {
         try? context.delete(model: PlanEntry.self)
         try? context.delete(model: ShoppingCheck.self)
         try? context.delete(model: ShoppingExtra.self)
+        try? context.delete(model: ShoppingRecipe.self)
         try? context.delete(model: PantryStaple.self)
         try? context.delete(model: SavedRecipe.self)
         try? context.delete(model: Cookbook.self)

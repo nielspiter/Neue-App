@@ -16,23 +16,41 @@ enum Importer {
             .first { $0.scheme == "https" || $0.scheme == "http" }
     }
 
+    /// Ergebnis eines Imports. Bei `noRecipe` steht in `partial`, was trotzdem gelesen wurde (Titel, Text),
+    /// damit „Trotzdem prüfen“ damit in die Prüfansicht führen kann.
+    struct Outcome {
+        var result: Result<RecipeDraft, Failure>
+        var partial: RecipeDraft?
+    }
+
     /// Lädt die Seite (wie ein Browser) und liest das Rezept. Das Bild wird mitgeladen, wenn vorhanden.
     static func fromLink(_ raw: String) async -> Result<RecipeDraft, Failure> {
+        await readLink(raw).result
+    }
+
+    /// Wie `fromLink`, liefert bei einer Seite ohne vollständiges Rezept zusätzlich das Gelesene.
+    static func readLink(_ raw: String) async -> Outcome {
         guard let url = firstURL(in: raw) ?? URL(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
-              url.scheme?.hasPrefix("http") == true else { return .failure(.invalidLink) }
+              url.scheme?.hasPrefix("http") == true else { return Outcome(result: .failure(.invalidLink)) }
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
                          forHTTPHeaderField: "User-Agent")
         request.setValue("text/html,application/xhtml+xml", forHTTPHeaderField: "Accept")
-        guard let loaded = try? await URLSession.shared.data(for: request) else { return .failure(.network) }
+        guard let loaded = try? await URLSession.shared.data(for: request) else { return Outcome(result: .failure(.network)) }
         let data = loaded.0
         let finalURL = loaded.1.url ?? url
         let html = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) ?? ""
-        guard var draft = RecipeReader.parseHTML(html, url: finalURL) else { return .failure(.noRecipe) }
+        guard var draft = RecipeReader.parseHTML(html, url: finalURL) else {
+            var partial = RecipeReader.partialHTML(html, url: finalURL)
+            if let imageURL = partial.imageURL.flatMap({ URL(string: $0, relativeTo: finalURL) }) {
+                partial.imageData = await loadImage(imageURL)
+            }
+            return Outcome(result: .failure(.noRecipe), partial: partial)
+        }
         if let imageURL = draft.imageURL.flatMap({ URL(string: $0, relativeTo: finalURL) }) {
             draft.imageData = await loadImage(imageURL)
         }
-        return .success(draft)
+        return Outcome(result: .success(draft))
     }
 
     /// Bild laden und verkleinern (spart Platz auf dem iPhone).
@@ -54,16 +72,26 @@ enum Importer {
 
     /// Texterkennung von Apple auf dem Gerät (mehrere Seiten möglich), dann als Text lesen.
     static func fromImages(_ images: [UIImage], origin: String) async -> Result<RecipeDraft, Failure> {
+        await readImages(images, origin: origin).result
+    }
+
+    /// Wie `fromImages`; ist der erkannte Text kein vollständiges Rezept, steht er in `partial` (als Schritte).
+    static func readImages(_ images: [UIImage], origin: String) async -> Outcome {
         var text = ""
         for image in images {
             let page = await recognize(image)
             if !page.isEmpty { text += page + "\n" }
         }
-        guard text.trimmingCharacters(in: .whitespacesAndNewlines).count > 10 else { return .failure(.noText) }
+        guard text.trimmingCharacters(in: .whitespacesAndNewlines).count > 10 else { return Outcome(result: .failure(.noText)) }
         var draft = RecipeReader.parseText(text)
         draft.origin = origin
         if origin == "photo", let first = images.first { draft.imageData = shrink(first) }
-        return draft.isUsable ? .success(draft) : .failure(.noRecipe)
+        if draft.isUsable { return Outcome(result: .success(draft)) }
+        var partial = draft
+        if partial.ingredients.isEmpty && partial.steps.isEmpty {
+            partial.steps = RecipeReader.textLines(text)
+        }
+        return Outcome(result: .failure(.noRecipe), partial: partial)
     }
 
     static func recognize(_ image: UIImage) async -> String {

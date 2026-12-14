@@ -55,6 +55,35 @@ enum RecipeReader {
         return nil
     }
 
+    /// Was eine Seite ohne vollständiges Rezept trotzdem hergibt: Titel, Bild und Beschreibung bzw. Bildunterschrift
+    /// (als Zutaten/Schritte gelesen; sonst jede Zeile als Schritt). Für „Trotzdem prüfen“.
+    static func partialHTML(_ html: String, url: URL?) -> RecipeDraft {
+        let host = url?.host?.replacingOccurrences(of: "www.", with: "")
+        let title = metaContent(html, property: "og:title") ?? tagContent(html, tag: "title")
+        let description = metaContent(html, property: "og:description") ?? metaContent(html, name: "description")
+        var draft = RecipeDraft()
+        if let text = description, !text.isEmpty {
+            draft = parseText((title.map { $0 + "\n" } ?? "") + text)
+            if draft.ingredients.isEmpty && draft.steps.isEmpty {
+                draft.steps = textLines(text)
+            }
+        }
+        draft.title = title.map { cleanTitle($0) } ?? ""
+        draft.sourceURL = url?.absoluteString
+        draft.sourceName = host
+        draft.imageURL = metaContent(html, property: "og:image")
+        draft.origin = isSocial(host) ? "social" : "web"
+        return draft
+    }
+
+    /// Nicht leere Zeilen eines Textes (höchstens 40), z. B. als Schritte zum Nachbearbeiten.
+    static func textLines(_ text: String) -> [String] {
+        let lines = text.replacingOccurrences(of: "\r", with: "\n").components(separatedBy: "\n")
+            .map { IngredientParser.cleanLine($0) }
+            .filter { !$0.isEmpty }
+        return Array(lines.prefix(40))
+    }
+
     static let socialHosts = ["instagram.com", "tiktok.com", "youtube.com", "youtu.be", "pinterest.", "facebook.com", "fb.watch", "threads.net"]
 
     static func isSocial(_ host: String?) -> Bool {

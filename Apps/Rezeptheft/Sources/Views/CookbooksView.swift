@@ -13,8 +13,12 @@ struct CookbooksView: View {
     @State private var nameText = ""
     @State private var renaming: Cookbook?
     @State private var deleting: Cookbook?
+    @AppStorage(RecipeSort.storageKey) private var sortRaw = RecipeSort.newest.rawValue
 
-    private var results: [SavedRecipe] { recipes.filter { RecipeSearch.matches($0, query) } }
+    private var results: [SavedRecipe] {
+        let found = recipes.filter { RecipeSearch.matches($0, query) }
+        return RecipeSort.resolve(sortRaw, for: recipes).apply(found)
+    }
 
     var body: some View {
         NavigationStack {
@@ -240,11 +244,16 @@ struct RecipeListView: View {
     @Environment(AppNav.self) private var nav
     @Query(sort: \SavedRecipe.createdAt, order: .reverse) private var recipes: [SavedRecipe]
     @State private var query = ""
+    @AppStorage(RecipeSort.storageKey) private var sortRaw = RecipeSort.newest.rawValue
+
+    /// Rezepte dieser Liste (ohne Suche), Grundlage für die wählbaren Ordnungen.
+    private var scope: [SavedRecipe] {
+        recipes.filter { r in bookID.map { r.cookbookIDs.contains($0) } ?? true }
+    }
 
     private var items: [SavedRecipe] {
-        recipes.filter { r in
-            (bookID.map { r.cookbookIDs.contains($0) } ?? true) && RecipeSearch.matches(r, query)
-        }
+        let list = scope
+        return RecipeSort.resolve(sortRaw, for: list).apply(list.filter { RecipeSearch.matches($0, query) })
     }
 
     var body: some View {
@@ -288,6 +297,13 @@ struct RecipeListView: View {
         .steelBackground()
         .navigationTitle(title)
         .searchable(text: $query, prompt: T("books.search"))
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if scope.count > 1 {
+                    RecipeSortMenu(raw: $sortRaw, recipes: scope)
+                }
+            }
+        }
     }
 }
 

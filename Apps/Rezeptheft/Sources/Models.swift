@@ -132,6 +132,27 @@ final class ShoppingExtra {
     }
 }
 
+/// Rezept, das ohne Plan für eine Woche auf die Einkaufsliste gelegt wurde („Zur Einkaufsliste“ auf der Rezeptseite).
+/// Neues Modell mit Standardwerten: bestehende Speicher bekommen nur eine leere neue Tabelle.
+@Model
+final class ShoppingRecipe {
+    var id: UUID = UUID()
+    /// Wochenbeginn der Liste, auf der das Rezept steht.
+    var weekStart: Date = Date()
+    var recipeID: UUID = UUID()
+    var servings: Int = 2
+    /// Zutatenzeilen des Rezepts (unverändert), die abgewählt wurden („habe ich schon“).
+    var skipped: [String] = []
+    var createdAt: Date = Date()
+
+    init(recipeID: UUID, weekStart: Date, servings: Int, skipped: [String]) {
+        self.recipeID = recipeID
+        self.weekStart = weekStart
+        self.servings = max(1, servings)
+        self.skipped = skipped
+    }
+}
+
 /// Abgehakte Zeile der berechneten Liste (Schlüssel aus `ShoppingLine.id` und Wochenbeginn).
 @Model
 final class ShoppingCheck {
@@ -159,7 +180,7 @@ final class PantryStaple {
 
 /// Alle Modelle für den Speicher.
 enum Store {
-    static let models: [any PersistentModel.Type] = [SavedRecipe.self, Cookbook.self, PlanEntry.self, ShoppingExtra.self, ShoppingCheck.self, PantryStaple.self]
+    static let models: [any PersistentModel.Type] = [SavedRecipe.self, Cookbook.self, PlanEntry.self, ShoppingExtra.self, ShoppingCheck.self, PantryStaple.self, ShoppingRecipe.self]
 }
 
 /// Gratis-Grenze: 5 gelungene Importe je Kalenderwoche (wie das Leitbild). Von Hand schreiben zählt nicht.
@@ -200,7 +221,9 @@ enum Week {
 
 /// Einkaufsliste aus dem Plan einer Woche: Mengen nach Portionen umgerechnet, zusammengezählt, ohne „Habe ich immer“.
 enum ShoppingBuilder {
-    static func lines(entries: [PlanEntry], recipes: [SavedRecipe], staples: Set<String>) -> [ShoppingLine] {
+    /// `extras`: Rezepte, die ohne Plan auf die Liste gelegt wurden (je mit eigener Portionenzahl und abgewählten Zeilen).
+    static func lines(entries: [PlanEntry], recipes: [SavedRecipe], staples: Set<String>,
+                      extras: [ShoppingRecipe] = []) -> [ShoppingLine] {
         let byID = Dictionary(recipes.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var items: [ShoppingMerger.Item] = []
         for entry in entries.sorted(by: { ($0.day, $0.meal) < ($1.day, $1.meal) }) {
@@ -210,6 +233,21 @@ enum ShoppingBuilder {
                 items.append(.init(line: line.scaled(by: factor), recipe: recipe.title))
             }
         }
+        for extra in extras.sorted(by: { $0.createdAt < $1.createdAt }) {
+            guard let recipe = byID[extra.recipeID] else { continue }
+            let factor = Double(extra.servings) / Double(max(1, recipe.servings))
+            let skipped = Set(extra.skipped)
+            for text in recipe.ingredients where !skipped.contains(text) {
+                let line = IngredientParser.parse(text)
+                guard !staples.contains(line.key) else { continue }
+                items.append(.init(line: line.scaled(by: factor), recipe: recipe.title))
+            }
+        }
         return ShoppingMerger.merge(items)
+    }
+
+    /// Rezepte ohne Plan, die in der Woche ab `weekStart` auf der Liste stehen.
+    static func extras(_ all: [ShoppingRecipe], weekStart: Date, calendar: Calendar = .current) -> [ShoppingRecipe] {
+        all.filter { calendar.isDate($0.weekStart, inSameDayAs: weekStart) }
     }
 }

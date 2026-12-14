@@ -1,15 +1,36 @@
 import SwiftUI
 import UIKit
+import Combine
 import PhotoCore
 
 /// Kochmodus (Bonschiene: ein Bon pro Schritt): Nummernfelder zum Springen, großer Schritt-Bon mit den Zutaten
 /// dieses Schritts, darunter „Danach“; Zutaten einblendbar, Bildschirm bleibt an.
+/// Zeitangaben im Schritt („18 Minuten“) sind Knöpfe für einen einfachen Timer oben im Bildschirm.
 struct CookModeView: View {
     let recipe: SavedRecipe
     let servings: Int
     @Environment(\.dismiss) private var dismiss
     @State private var step = 0
     @State private var showIngredients = false
+    @State private var timer: CookTimer?
+    @State private var now = Date()
+    private let ticker = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
+
+    /// Ein laufender oder angehaltener Countdown.
+    struct CookTimer: Equatable {
+        var label: String
+        /// Läuft: Endzeit. Angehalten: nil.
+        var end: Date?
+        /// Angehalten: Restsekunden.
+        var paused: Int
+        /// Schon gemeldet, dass die Zeit um ist.
+        var alerted = false
+
+        func remaining(at now: Date) -> Int {
+            guard let end = end else { return paused }
+            return max(0, Int(end.timeIntervalSince(now).rounded(.up)))
+        }
+    }
 
     private var steps: [String] {
         let list = recipe.steps.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -36,6 +57,7 @@ struct CookModeView: View {
     var body: some View {
         VStack(spacing: 0) {
             topBar
+            if let timer { timerBar(timer) }
             if showIngredients { ingredientPanel }
             numberFields
                 .padding(.horizontal, 16)
@@ -71,6 +93,106 @@ struct CookModeView: View {
         .steelBackground()
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onReceive(ticker) { date in
+            guard timer != nil else { return }
+            now = date
+            if let t = timer, t.end != nil, !t.alerted, t.remaining(at: date) == 0 {
+                timer?.alerted = true
+                Haptics.warning()
+            }
+        }
+    }
+
+    // MARK: Timer
+
+    private func startTimer(_ time: StepTime) {
+        Haptics.tap()
+        let start = Date()
+        now = start
+        withAnimation(.easeInOut(duration: 0.2)) {
+            timer = CookTimer(label: time.text, end: start.addingTimeInterval(TimeInterval(time.seconds)), paused: time.seconds)
+        }
+    }
+
+    /// Timer-Bon unter der Kopfzeile: Restzeit groß, Anhalten/Weiter, +1 Min, Beenden. Läuft die Zeit ab, wird er bonrot.
+    private func timerBar(_ t: CookTimer) -> some View {
+        let left = t.remaining(at: now)
+        let finished = t.end != nil && left == 0
+        let fg = finished ? Palette.onAccent : Palette.onDark
+        return HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(finished ? T("cook.timer.done") : t.label)
+                    .font(Typo.bodyBold(15))
+                    .foregroundStyle(fg)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(StepTimes.clock(left))
+                    .font(Typo.number(30))
+                    .foregroundStyle(fg)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(finished ? T("cook.timer.done") : T("cook.timer.left", t.label, StepTimes.clock(left)))
+            Spacer(minLength: 6)
+            if !finished {
+                timerButton(symbol: t.end == nil ? "play.fill" : "pause.fill",
+                            label: t.end == nil ? T("cook.timer.resume") : T("cook.timer.pause"), color: fg) {
+                    togglePause()
+                }
+                timerButton(symbol: "goforward.60", label: T("cook.timer.plus"), color: fg) {
+                    addMinute()
+                }
+            }
+            timerButton(symbol: finished ? "checkmark" : "xmark", label: T("cook.timer.stop"), color: fg) {
+                Haptics.tick()
+                withAnimation(.easeInOut(duration: 0.2)) { timer = nil }
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(finished ? Palette.accent : Palette.dark)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 12)
+        .transition(.move(edge: .top).combined(with: .opacity))
+    }
+
+    private func timerButton(symbol: String, label: String, color: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(color)
+                .frame(width: 48, height: 48)
+                .overlay(Rectangle().strokeBorder(color, lineWidth: Bon.border))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
+    private func togglePause() {
+        guard var t = timer else { return }
+        Haptics.tick()
+        let current = Date()
+        if t.end != nil {
+            t.paused = t.remaining(at: current)
+            t.end = nil
+        } else {
+            t.end = current.addingTimeInterval(TimeInterval(t.paused))
+        }
+        now = current
+        timer = t
+    }
+
+    private func addMinute() {
+        guard var t = timer else { return }
+        Haptics.tick()
+        if let end = t.end {
+            t.end = end.addingTimeInterval(60)
+        } else {
+            t.paused += 60
+        }
+        timer = t
     }
 
     private func stepBon(_ index: Int) -> some View {
@@ -81,6 +203,21 @@ struct CookModeView: View {
                 .foregroundStyle(Palette.ink)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
+            let times = StepTimes.find(in: steps[index])
+            if !times.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(Array(times.enumerated()), id: \.offset) { _, time in
+                        Button {
+                            startTimer(time)
+                        } label: {
+                            Label(T("cook.timer.start", time.text), systemImage: "timer")
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.8)
+                        }
+                        .buttonStyle(OutlineButtonStyle(tint: Palette.accent, height: 52, fontSize: 18))
+                    }
+                }
+            }
             if index == step && !stepIngredients.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
                     Kicker(T("cook.inStep"), color: Palette.mute)
