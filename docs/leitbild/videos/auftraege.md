@@ -118,3 +118,18 @@ Profil. Ablage: `docs/leitbild/videos/BibelGlaube/`.
 | 3 | Start a Bible Reading Plan in the YouVersion Bible App | https://www.youtube.com/watch?v=z-z2YWYYLS4 |
 | 4 | YouVersion Bible App Basics | https://www.youtube.com/watch?v=FfXdZlanOAo |
 | 5 | The expert guide to how to use the youversion Bible app easily | https://www.youtube.com/watch?v=MItGSvfGAbY |
+
+## 2026-12-14 | Zutatenklar (Ordner Zutatenklar) | Leitbild Yuka
+
+Chat „1 App-Programmierung › Zutatenklar“ (Konto 1, Zweig `claude/zutatenklar-leitbild`). Links aus der echten Websuche (14.12.2026).
+Bitte je Video beschreiben: Menüleiste (Namen und Reihenfolge der Reiter), Startseite (öffnet die Kamera?), Ablauf „Scan → Ergebnis“
+mit Zahl der Tipps, Aufbau der Ergebnisseite (Reihenfolge der Blöcke, Note, Farbstufen und Wörter, Nachteile/Vorteile, Zusatzstoff-Detail),
+Alternativen, Verlauf (Liste, Filter), Suche, Profil/Vorlieben und Warnungen, Erststart/Konto, Bezahlseite (wann, Stufen, Preise, Probezeit).
+Ablage: `docs/leitbild/videos/Zutatenklar/`.
+
+| Nr. | Titel | Link | Wozu |
+|---|---|---|---|
+| 1 | How To Use The Yuka App (2026) | https://www.youtube.com/watch?v=zmAdUV_lB3c | Rundgang, Ergebnis, Alternativen |
+| 2 | Yuka App Tutorial | https://www.youtube.com/watch?v=F_ZPJGx1nnc | Reiter, Scan-Ablauf |
+| 3 | Yuka-App „kurz“ erklärt (soloony, deutsch) | https://www.youtube.com/watch?v=tZuhsBt4EFM | deutsche Oberfläche, Wörter |
+| 4 | How to Download & Install Yuka (2026) | https://www.youtube.com/watch?v=oV-cSyxQ8zI | Erststart, Konto, Bezahlseite |
