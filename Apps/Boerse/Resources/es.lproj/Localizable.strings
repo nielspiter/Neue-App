@@ -60,7 +60,8 @@
 "allowance.ch.title" = "Impuesto anticipado %@";
 "allowance.ch.vst" = "Impuesto anticipado (35 %) retenido – en parte recuperable";
 "allowance.ch.text" = "Rendimientos este año: %@. Parte del impuesto anticipado se recupera con la declaración.";
-"allowance.note" = "Se cuentan los repartos registrados. Solo resumen, no es asesoramiento fiscal.";
+"allowance.note" = "Se cuentan los repartos y las ganancias por ventas registrados (menos pérdidas). Solo resumen, no es asesoramiento fiscal.";
+"allowance.split" = "Repartos %@ · Ganancias por ventas %@";
 "costs.title" = "Me cuesta al año";
 "costs.custody" = "Comisión de custodia";
 "costs.funds" = "Gastos corrientes de fondos (TER)";

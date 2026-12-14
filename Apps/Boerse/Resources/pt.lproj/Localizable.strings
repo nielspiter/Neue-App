@@ -60,7 +60,8 @@
 "allowance.ch.title" = "Imposto antecipado %@";
 "allowance.ch.vst" = "Imposto antecipado (35 %) retido – em parte recuperável";
 "allowance.ch.text" = "Rendimentos este ano: %@. Parte do imposto antecipado recupera-se com a declaração de impostos.";
-"allowance.note" = "Contam as distribuições registadas. Apenas resumo, não é aconselhamento fiscal.";
+"allowance.note" = "Contam as distribuições e os ganhos de vendas registados (menos perdas). Apenas resumo, não é aconselhamento fiscal.";
+"allowance.split" = "Distribuições %@ · Ganhos de vendas %@";
 "costs.title" = "Custa-me por ano";
 "costs.custody" = "Comissão de custódia";
 "costs.funds" = "Custos correntes dos fundos (TER)";

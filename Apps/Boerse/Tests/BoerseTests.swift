@@ -168,6 +168,32 @@ final class BoerseTests: XCTestCase {
         XCTAssertEqual(voll.anteil, 1)
     }
 
+    func testAllowanceCountsRealisedGains() {
+        let buchungen = [
+            BuchungsDaten(datum: date(2025, 2, 1), art: .kauf, isin: "DE0007164600", stueck: 10, kurs: 100, betrag: 1000, gebuehren: 10),
+            BuchungsDaten(datum: date(2025, 8, 1), art: .kauf, isin: "DE0007164600", stueck: 10, kurs: 120, betrag: 1200, gebuehren: 10),
+            // Durchschnitt 111 € je Stück; 5 Stück für 150 € = 750 € minus 5 € Gebühr = 745 €, Einstand 555 € → +190 €.
+            BuchungsDaten(datum: date(2026, 4, 2), art: .verkauf, isin: "de0007164600", stueck: 5, kurs: 150, betrag: 750, gebuehren: 5),
+            // Verlust bei einem anderen Papier: Einstand 500 €, Erlös 440 € → -60 €.
+            BuchungsDaten(datum: date(2026, 1, 10), art: .kauf, isin: "X1", stueck: 5, kurs: 100, betrag: 500),
+            BuchungsDaten(datum: date(2026, 6, 10), art: .verkauf, isin: "X1", stueck: 5, kurs: 88, betrag: 440),
+            // Verkauf ohne erfassten Kauf: zählt nicht.
+            BuchungsDaten(datum: date(2026, 6, 11), art: .verkauf, isin: "UNBEKANNT", stueck: 1, kurs: 50, betrag: 50),
+            BuchungsDaten(datum: date(2026, 5, 11), art: .ausschuettung, isin: "DE0007164600", betrag: 100)
+        ]
+        let verkaeufe = Rechner.verkaeufe(buchungen)
+        XCTAssertEqual(verkaeufe.count, 2)
+        XCTAssertEqual(verkaeufe.first?.ergebnis ?? 0, 190, accuracy: 0.001)
+        XCTAssertEqual(Rechner.realisierteGewinne(buchungen, jahr: 2026, calendar: calendar), 130, accuracy: 0.001)
+        let de = Rechner.freibetrag(land: .de, gemeinsam: false, buchungen: buchungen, jahr: 2026, calendar: calendar)
+        XCTAssertEqual(de.verbraucht, 230, accuracy: 0.001)
+        XCTAssertEqual(de.ausVerkaeufen, 130, accuracy: 0.001)
+        XCTAssertEqual(de.ausAusschuettungen, 100, accuracy: 0.001)
+        // Nur Verluste: der Zähler sinkt nicht unter die Ausschüttungen.
+        let nurVerlust = Rechner.freibetrag(land: .de, gemeinsam: false, buchungen: Array(buchungen[3...4]), jahr: 2026, calendar: calendar)
+        XCTAssertEqual(nurVerlust.verbraucht, 0, accuracy: 0.001)
+    }
+
     func testSpreadByCountry() {
         let depot = [
             position("A", art: .etf, wert: 6000, land: LandName.welt, anbieter: "Vanguard"),

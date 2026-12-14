@@ -147,6 +147,9 @@ enum Rechner {
         var verbraucht: Double
         /// Dieses Jahr einbehaltene Steuern auf Ausschüttungen (AT: KESt, CH: Verrechnungssteuer, DE: KapESt/Soli/KiSt).
         var einbehalten: Double
+        /// Davon: Ausschüttungen und realisierte Gewinne (nach Verrechnung mit Verlusten, nicht unter 0).
+        var ausAusschuettungen: Double = 0
+        var ausVerkaeufen: Double = 0
 
         var rest: Double? { grenze.map { max(0, $0 - verbraucht) } }
 
@@ -160,20 +163,65 @@ enum Rechner {
         var zaehlerWert: Double { land == .de ? verbraucht : einbehalten }
     }
 
-    /// Steuerpflichtige Erträge eines Kalenderjahrs: Bruttobeträge der Ausschüttungen.
-    /// (Verkaufsgewinne und Vorabpauschale folgen in einem späteren Schritt.)
+    /// Ausschüttungen eines Kalenderjahrs (Bruttobeträge). Für den Freibetrag kommen realisierte Gewinne dazu (`freibetrag`).
+    /// Die Vorabpauschale folgt in einem späteren Schritt.
     static func steuerpflichtigeErtraege(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> Double {
         buchungen
             .filter { $0.art == .ausschuettung && calendar.component(.year, from: $0.datum) == jahr }
             .reduce(0.0) { $0 + max(0, $1.betrag) }
     }
 
+    /// Ein Verkauf mit Ergebnis (Erlös abzüglich Gebühren und anteiligem Einstand nach Durchschnittskosten).
+    struct Verkauf: Equatable {
+        var datum: Date
+        var isin: String
+        var erloes: Double
+        var ergebnis: Double
+    }
+
+    /// Spielt alle Käufe und Verkäufe je Wertpapier in zeitlicher Reihenfolge nach und liefert die Verkäufe mit Ergebnis.
+    /// Verkäufe ohne erfassten Kauf haben unbekannten Einstand und werden ausgelassen (die App sagt das dazu).
+    static func verkaeufe(_ buchungen: [BuchungsDaten]) -> [Verkauf] {
+        var bestand: [String: (stueck: Double, einstand: Double)] = [:]
+        var ergebnis: [Verkauf] = []
+        let sortiert = buchungen.enumerated().sorted { ($0.element.datum, $0.offset) < ($1.element.datum, $1.offset) }.map { $0.element }
+        for buchung in sortiert {
+            let isin = buchung.isin.uppercased()
+            switch buchung.art {
+            case .kauf:
+                var b = bestand[isin] ?? (0, 0)
+                b.stueck += buchung.stueck
+                b.einstand += buchung.betrag + buchung.gebuehren
+                bestand[isin] = b
+            case .verkauf:
+                guard var b = bestand[isin], b.stueck > 0 else { continue }
+                let anteil = min(1, buchung.stueck / b.stueck)
+                let einstand = b.einstand * anteil
+                let erloes = buchung.betrag - buchung.gebuehren
+                ergebnis.append(Verkauf(datum: buchung.datum, isin: isin, erloes: runde(erloes), ergebnis: runde(erloes - einstand)))
+                b.einstand -= einstand
+                b.stueck = max(0, b.stueck - buchung.stueck)
+                bestand[isin] = b.stueck > 0.000_001 ? b : nil
+            case .ausschuettung, .gebuehr, .steuer:
+                continue
+            }
+        }
+        return ergebnis
+    }
+
+    /// Realisierte Gewinne minus Verluste eines Kalenderjahrs (kann negativ sein).
+    static func realisierteGewinne(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> Double {
+        runde(verkaeufe(buchungen).filter { calendar.component(.year, from: $0.datum) == jahr }.reduce(0.0) { $0 + $1.ergebnis })
+    }
+
     static func freibetrag(land: Steuerland, gemeinsam: Bool, buchungen: [BuchungsDaten], jahr: Int,
                            calendar: Calendar = .current) -> Freibetrag {
-        let ertraege = steuerpflichtigeErtraege(buchungen, jahr: jahr, calendar: calendar)
+        let ausschuettungen = steuerpflichtigeErtraege(buchungen, jahr: jahr, calendar: calendar)
+        let gewinne = max(0, realisierteGewinne(buchungen, jahr: jahr, calendar: calendar))
         let einbehalten = Rechner.runde(steuernAufAusschuettungen(buchungen, jahr: jahr, calendar: calendar))
         let grenze: Double? = land == .de ? (gemeinsam ? pauschbetragDEGemeinsam : pauschbetragDE) : nil
-        return Freibetrag(land: land, grenze: grenze, verbraucht: ertraege, einbehalten: einbehalten)
+        return Freibetrag(land: land, grenze: grenze, verbraucht: runde(ausschuettungen + gewinne), einbehalten: einbehalten,
+                          ausAusschuettungen: ausschuettungen, ausVerkaeufen: gewinne)
     }
 
     // MARK: Streuung und Klumpen

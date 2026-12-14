@@ -60,7 +60,8 @@
 "allowance.ch.title" = "Impôt anticipé %@";
 "allowance.ch.vst" = "Impôt anticipé (35 %) retenu – en partie récupérable";
 "allowance.ch.text" = "Revenus cette année : %@. Une partie de l’impôt anticipé se récupère avec la déclaration d’impôt.";
-"allowance.note" = "Seules les distributions saisies sont comptées. Simple aperçu, aucun conseil fiscal.";
+"allowance.note" = "Sont comptés les distributions et les gains de vente saisis (moins les pertes). Simple aperçu, aucun conseil fiscal.";
+"allowance.split" = "Distributions %@ · Gains de vente %@";
 "costs.title" = "Me coûte par an";
 "costs.custody" = "Droits de garde";
 "costs.funds" = "Frais courants des fonds (TER)";

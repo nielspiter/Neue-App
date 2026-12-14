@@ -60,7 +60,8 @@
 "allowance.ch.title" = "Withholding tax %@";
 "allowance.ch.vst" = "Withholding tax (35 %) withheld – partly reclaimable";
 "allowance.ch.text" = "Income this year: %@. Part of the withholding tax can be reclaimed with your tax return.";
-"allowance.note" = "Counts the payouts you added. Overview only, no tax advice.";
+"allowance.note" = "Counts the payouts and sale gains you added (minus losses). Overview only, no tax advice.";
+"allowance.split" = "Payouts %@ · Sale gains %@";
 "costs.title" = "Costs me per year";
 "costs.custody" = "Custody fee";
 "costs.funds" = "Ongoing fund costs (TER)";

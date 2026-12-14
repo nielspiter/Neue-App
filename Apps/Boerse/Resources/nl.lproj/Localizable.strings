@@ -60,7 +60,8 @@
 "allowance.ch.title" = "Bronbelasting %@";
 "allowance.ch.vst" = "Bronbelasting (35 %) ingehouden – deels terug te vragen";
 "allowance.ch.text" = "Opbrengst dit jaar: %@. Een deel van de bronbelasting vraagt u terug via de belastingaangifte.";
-"allowance.note" = "Alleen ingevoerde uitkeringen tellen mee. Alleen overzicht, geen belastingadvies.";
+"allowance.note" = "Ingevoerde uitkeringen en verkoopwinsten tellen mee (min verliezen). Alleen overzicht, geen belastingadvies.";
+"allowance.split" = "Uitkeringen %@ · Verkoopwinst %@";
 "costs.title" = "Kost mij per jaar";
 "costs.custody" = "Bewaarloon";
 "costs.funds" = "Lopende fondskosten (TER)";

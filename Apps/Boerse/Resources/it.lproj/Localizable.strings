@@ -60,7 +60,8 @@
 "allowance.ch.title" = "Imposta preventiva %@";
 "allowance.ch.vst" = "Imposta preventiva (35 %) trattenuta – in parte recuperabile";
 "allowance.ch.text" = "Redditi quest’anno: %@. Parte dell’imposta preventiva si recupera con la dichiarazione dei redditi.";
-"allowance.note" = "Si contano le distribuzioni inserite. Solo riepilogo, nessuna consulenza fiscale.";
+"allowance.note" = "Si contano le distribuzioni e le plusvalenze da vendite inserite (meno le perdite). Solo riepilogo, nessuna consulenza fiscale.";
+"allowance.split" = "Distribuzioni %@ · Plusvalenze %@";
 "costs.title" = "Mi costa all’anno";
 "costs.custody" = "Canone di custodia";
 "costs.funds" = "Costi correnti dei fondi (TER)";

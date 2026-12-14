@@ -60,7 +60,8 @@
 "allowance.ch.title" = "Podatek u źródła %@";
 "allowance.ch.vst" = "Podatek u źródła (35 %) pobrany – częściowo do odzyskania";
 "allowance.ch.text" = "Dochody w tym roku: %@. Część podatku u źródła można odzyskać w zeznaniu podatkowym.";
-"allowance.note" = "Liczone są dodane wypłaty. Tylko przegląd, nie doradztwo podatkowe.";
+"allowance.note" = "Liczone są dodane wypłaty i zyski ze sprzedaży (minus straty). Tylko przegląd, nie doradztwo podatkowe.";
+"allowance.split" = "Wypłaty %@ · Zyski ze sprzedaży %@";
 "costs.title" = "Kosztuje mnie rocznie";
 "costs.custody" = "Opłata za prowadzenie";
 "costs.funds" = "Bieżące koszty funduszy (TER)";

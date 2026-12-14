@@ -60,7 +60,8 @@
 "allowance.ch.title" = "Verrechnungssteuer %@";
 "allowance.ch.vst" = "Verrechnungssteuer (35 %) einbehalten – teils rückforderbar";
 "allowance.ch.text" = "Erträge dieses Jahr: %@. Die Verrechnungssteuer lässt sich mit der Steuererklärung teils zurückfordern.";
-"allowance.note" = "Gezählt werden die erfassten Ausschüttungen. Nur Übersicht, keine Steuerberatung.";
+"allowance.note" = "Gezählt werden erfasste Ausschüttungen und Gewinne aus Verkäufen (abzüglich Verluste). Nur Übersicht, keine Steuerberatung.";
+"allowance.split" = "Ausschüttungen %@ · Verkaufsgewinne %@";
 "costs.title" = "Kostet mich im Jahr";
 "costs.custody" = "Depotgebühr";
 "costs.funds" = "Laufende Fondskosten (TER)";

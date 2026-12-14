@@ -212,6 +212,11 @@ struct FreibetragUhr: View {
                 Text(T("allowance.left", (freibetrag.rest ?? 0).geld))
                     .font(stil.text)
                     .foregroundStyle(stil.tinte)
+                if freibetrag.ausVerkaeufen > 0 {
+                    Text(T("allowance.split", freibetrag.ausAusschuettungen.geld, freibetrag.ausVerkaeufen.geld))
+                        .font(stil.notiz)
+                        .foregroundStyle(stil.gedaempft)
+                }
                 if freistellung > 0 {
                     Text(freibetrag.verbraucht > freistellung ? T("allowance.order.over", freistellung.geld) : T("allowance.order", freistellung.geld))
                         .font(stil.notiz)
