@@ -245,7 +245,7 @@
 "scan.extra.3" = "Seite 3";
 "scan.extra.4" = "Seite 4";
 "scan.extra.hint" = "Optional: nächste Seite desselben Stücks";
-"scan.privacy" = "Nur die Fotos der Noten gehen zur Auswertung an den KI-Dienst und werden nicht gespeichert. Tagebuch und Aufnahmen bleiben auf deinem iPhone.";
+"scan.privacy" = "Nur die Fotos der Noten gehen zur Auswertung an den KI-Dienst, der sie nicht speichert. Tagebuch, Aufnahmen und eine Kopie der Notenfotos für den Übe-Ausschnitt speichert Notenpult nur auf deinem iPhone.";
 "scan.short" = "Noten";
 "scan.step.1" = "Lese Titel und Vorzeichen";
 "scan.step.2" = "Zähle die Takte";
@@ -286,3 +286,15 @@
 "tuner.low" = "%d Cent zu tief";
 "tuner.private" = "Das Stimmgerät hört nur auf dem iPhone zu. Es wird nichts aufgenommen oder gesendet.";
 "tuner.unavailable" = "Kein Mikrofon verfügbar.";
+"marks.hard" = "schwere Stelle";
+"result.chip.bars" = "%d Takte";
+"result.proposal.lead" = "Wir schlagen ";
+"result.proposal.count" = "%d Abschnitte";
+"result.proposal.tail" = " vor.";
+"result.proposal.hard" = "Gestrichelt: schwere Stelle, dort startest du langsamer, bei %d.";
+"result.proposal.hard.list" = "Schwere Stellen startest du langsamer, ab %d.";
+"practice.crop" = "Ausschnitt aus deinem Foto · %@";
+"practice.perMinute" = "pro Minute · heute %d× sauber";
+"practice.log" = "Durchgänge";
+"practice.log.clean" = "sauber · %d";
+"practice.log.again" = "nochmal · %d";

@@ -245,7 +245,7 @@
 "scan.extra.3" = "Page 3";
 "scan.extra.4" = "Page 4";
 "scan.extra.hint" = "Facultatif : page suivante du même morceau";
-"scan.privacy" = "Seules les photos de la partition sont envoyées au service d’IA pour l’analyse et ne sont pas conservées. Journal et enregistrements restent sur votre iPhone.";
+"scan.privacy" = "Seules les photos de la partition sont envoyées au service d’IA pour l’analyse, qui ne les conserve pas. Notenpult enregistre le journal, les enregistrements et une copie des photos pour l’écran d’exercice uniquement sur votre iPhone.";
 "scan.short" = "Partition";
 "scan.step.1" = "Lecture du titre et de l’armure";
 "scan.step.2" = "Comptage des mesures";
@@ -286,3 +286,15 @@
 "tuner.low" = "%d cents trop bas";
 "tuner.private" = "L’accordeur écoute uniquement sur cet iPhone. Rien n’est enregistré ni envoyé.";
 "tuner.unavailable" = "Aucun micro disponible.";
+"marks.hard" = "passage difficile";
+"result.chip.bars" = "%d mesures";
+"result.proposal.lead" = "Nous proposons ";
+"result.proposal.count" = "%d sections";
+"result.proposal.tail" = ".";
+"result.proposal.hard" = "En pointillés : passage difficile, tu y commences plus lentement, à %d.";
+"result.proposal.hard.list" = "Tu commences les passages difficiles plus lentement, à partir de %d.";
+"practice.crop" = "Extrait de ta photo · %@";
+"practice.perMinute" = "par minute · %d× propre aujourd’hui";
+"practice.log" = "Passages";
+"practice.log.clean" = "propre · %d";
+"practice.log.again" = "encore · %d";

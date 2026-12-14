@@ -245,7 +245,7 @@
 "scan.extra.3" = "Página 3";
 "scan.extra.4" = "Página 4";
 "scan.extra.hint" = "Opcional: página seguinte da mesma peça";
-"scan.privacy" = "Só as fotos da partitura vão para o serviço de IA para análise e não são guardadas. O diário e as gravações ficam no seu iPhone.";
+"scan.privacy" = "Só as fotos da partitura vão para o serviço de IA para análise, que não as guarda. O Notenpult guarda o diário, as gravações e uma cópia das fotos para o ecrã de estudo só no seu iPhone.";
 "scan.short" = "Partitura";
 "scan.step.1" = "A ler título e armação";
 "scan.step.2" = "A contar os compassos";
@@ -286,3 +286,15 @@
 "tuner.low" = "%d cents abaixo";
 "tuner.private" = "O afinador ouve apenas neste iPhone. Nada é gravado nem enviado.";
 "tuner.unavailable" = "Nenhum microfone disponível.";
+"marks.hard" = "passagem difícil";
+"result.chip.bars" = "%d compassos";
+"result.proposal.lead" = "Sugerimos ";
+"result.proposal.count" = "%d secções";
+"result.proposal.tail" = ".";
+"result.proposal.hard" = "Tracejado: passagem difícil, aí começas mais devagar, a %d.";
+"result.proposal.hard.list" = "As passagens difíceis começas mais devagar, a partir de %d.";
+"practice.crop" = "Recorte da tua foto · %@";
+"practice.perMinute" = "por minuto · %d× limpo hoje";
+"practice.log" = "Passagens";
+"practice.log.clean" = "limpo · %d";
+"practice.log.again" = "outra vez · %d";

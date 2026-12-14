@@ -245,7 +245,7 @@
 "scan.extra.3" = "Strona 3";
 "scan.extra.4" = "Strona 4";
 "scan.extra.hint" = "Opcjonalnie: następna strona tego utworu";
-"scan.privacy" = "Tylko zdjęcia nut trafiają do usługi AI do analizy i nie są przechowywane. Dziennik i nagrania zostają na Twoim iPhonie.";
+"scan.privacy" = "Tylko zdjęcia nut trafiają do usługi AI do analizy, która ich nie przechowuje. Notenpult zapisuje dziennik, nagrania i kopię zdjęć nut do widoku ćwiczenia tylko na Twoim iPhonie.";
 "scan.short" = "Nuty";
 "scan.step.1" = "Czytam tytuł i znaki przykluczowe";
 "scan.step.2" = "Liczę takty";
@@ -286,3 +286,15 @@
 "tuner.low" = "%d centów za nisko";
 "tuner.private" = "Stroik słucha tylko na tym iPhonie. Nic nie jest nagrywane ani wysyłane.";
 "tuner.unavailable" = "Brak dostępnego mikrofonu.";
+"marks.hard" = "trudny fragment";
+"result.chip.bars" = "%d taktów";
+"result.proposal.lead" = "Proponujemy ";
+"result.proposal.count" = "%d fragmenty";
+"result.proposal.tail" = ".";
+"result.proposal.hard" = "Przerywana linia: trudny fragment, tam zaczynasz wolniej, od %d.";
+"result.proposal.hard.list" = "Trudne fragmenty zaczynasz wolniej, od %d.";
+"practice.crop" = "Fragment twojego zdjęcia · %@";
+"practice.perMinute" = "na minutę · dziś %d× czysto";
+"practice.log" = "Przebiegi";
+"practice.log.clean" = "czysto · %d";
+"practice.log.again" = "jeszcze raz · %d";

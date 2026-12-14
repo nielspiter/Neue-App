@@ -12,18 +12,27 @@ struct SheetMusicAnalysis: Codable, Equatable {
         var difficulty: Int
         var startBpm: Int
         var tip: String
+        /// Lage auf den Fotos: Foto-Nummer (ab 1) und obere/untere Kante in Prozent der Fotohöhe; 0 = unbekannt.
+        var page: Int = 0
+        var yTop: Int = 0
+        var yBottom: Int = 0
 
         enum CodingKeys: String, CodingKey {
             case fromBar = "from_bar", toBar = "to_bar", label, difficulty, startBpm = "start_bpm", tip
+            case page, yTop = "y_top", yBottom = "y_bottom"
         }
 
-        init(fromBar: Int, toBar: Int, label: String, difficulty: Int, startBpm: Int, tip: String) {
+        init(fromBar: Int, toBar: Int, label: String, difficulty: Int, startBpm: Int, tip: String,
+             page: Int = 0, yTop: Int = 0, yBottom: Int = 0) {
             self.fromBar = fromBar
             self.toBar = toBar
             self.label = label
             self.difficulty = difficulty
             self.startBpm = startBpm
             self.tip = tip
+            self.page = page
+            self.yTop = yTop
+            self.yBottom = yBottom
         }
 
         init(from decoder: Decoder) throws {
@@ -34,7 +43,13 @@ struct SheetMusicAnalysis: Codable, Equatable {
             difficulty = try c.decodeIfPresent(Int.self, forKey: .difficulty) ?? 3
             startBpm = try c.decodeIfPresent(Int.self, forKey: .startBpm) ?? 0
             tip = try c.decodeIfPresent(String.self, forKey: .tip) ?? ""
+            page = try c.decodeIfPresent(Int.self, forKey: .page) ?? 0
+            yTop = try c.decodeIfPresent(Int.self, forKey: .yTop) ?? 0
+            yBottom = try c.decodeIfPresent(Int.self, forKey: .yBottom) ?? 0
         }
+
+        /// Lage auf dem Foto, falls die Auswertung sie geliefert hat und sie stimmig ist.
+        var area: PhotoArea? { PhotoArea(page: page, top: yTop, bottom: yBottom) }
     }
 
     struct Spot: Codable, Equatable {
@@ -144,6 +159,8 @@ struct PieceSection: Codable, Identifiable, Equatable {
     var startBpm: Int
     var tip: String
     var state: SectionState
+    /// Wo der Abschnitt auf dem eigenen Notenfoto steht (nil = unbekannt, dann nur Notenlinien-Leiste).
+    var area: PhotoArea? = nil
 
     var bars: Int { max(1, toBar - fromBar + 1) }
 
@@ -157,6 +174,25 @@ struct PieceSection: Codable, Identifiable, Equatable {
     }
 
     func contains(bar: Int) -> Bool { bar >= fromBar && bar <= toBar }
+}
+
+/// Lage eines Abschnitts auf einem Notenfoto: Foto-Index (ab 0) und senkrechter Bereich (0 bis 1).
+struct PhotoArea: Codable, Equatable {
+    var pageIndex: Int
+    var top: Double
+    var bottom: Double
+
+    init(pageIndex: Int, top: Double, bottom: Double) {
+        self.pageIndex = pageIndex
+        self.top = top
+        self.bottom = bottom
+    }
+
+    /// Aus den Angaben der Auswertung (Seite ab 1, Prozent); nil, wenn unbekannt oder unstimmig.
+    init?(page: Int, top: Int, bottom: Int) {
+        guard page >= 1, top >= 0, bottom <= 100, bottom - top >= 3 else { return nil }
+        self.init(pageIndex: page - 1, top: Double(top) / 100, bottom: Double(bottom) / 100)
+    }
 }
 
 struct HardSpot: Codable, Identifiable, Equatable {
@@ -190,6 +226,8 @@ struct Piece: Codable, Identifiable, Equatable {
     var createdAt: Date
     /// Beispielstück (Clementi), zählt nicht zum Gratis-Stück.
     var isExample: Bool = false
+    /// Dateinamen der Notenfotos im Ordner „Pages“ (nur auf diesem iPhone), in Reihenfolge der Seiten.
+    var photoFiles: [String]? = nil
 
     var beatsPerBar: Int { Meter.beats(timeSignature) }
 
@@ -241,7 +279,7 @@ struct Piece: Codable, Identifiable, Equatable {
             return PieceSection(
                 fromBar: suggestion.fromBar, toBar: suggestion.toBar, label: suggestion.label,
                 difficulty: min(max(suggestion.difficulty, 1), 5), startBpm: start, tip: suggestion.tip,
-                state: SectionState(currentBpm: start)
+                state: SectionState(currentBpm: start), area: suggestion.area
             )
         }
         let bars = max(analysis.totalBars, sections.map(\.toBar).max() ?? 0)

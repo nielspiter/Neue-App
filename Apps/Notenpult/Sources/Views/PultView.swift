@@ -172,9 +172,19 @@ struct PultView: View {
                 let pending = PracticePlan.pendingSections(piece).count
                 let practiceDays = max(days - (days >= 2 ? 1 : 0), 0)
                 let perDay = PracticePlan.sectionsPerDay(pending: pending, practiceDays: practiceDays)
-                Text(days == 0 ? T("pult.performance.today") : T("pult.performance.days", days, date.local(.dateTime.day().month(.wide))))
-                    .font(Stil.text(.body))
-                    .foregroundStyle(Stil.ink)
+                // Countdown groß auf dem Pult (Verbesserung Zweitprüfer): die Zahl der Tage als Ziffer in der Titelschrift.
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    if days > 0 {
+                        Text("\(days)")
+                            .font(Stil.figure(.largeTitle))
+                            .foregroundStyle(Stil.accent)
+                            .accessibilityHidden(true)
+                    }
+                    Text(days == 0 ? T("pult.performance.today") : T("pult.performance.days", days, date.local(.dateTime.day().month(.wide))))
+                        .font(Stil.text(.body))
+                        .foregroundStyle(Stil.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if pending > 0 && days > 0 {
                     Text(T("pult.performance.perDay", perDay))
                         .font(Stil.text(.subheadline))

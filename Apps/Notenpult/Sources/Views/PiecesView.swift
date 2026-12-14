@@ -207,7 +207,8 @@ struct PieceDetailView: View {
                     .font(Stil.text(.body, weight: .semibold))
                     .foregroundStyle(Stil.ink)
                 Spacer()
-                Text(StaffStrip.statusText(section.state.status))
+                // Zustand mit Zeichen und Wort, nicht nur mit Farbe (Verbesserung Zweitprüfer).
+                Label(StaffStrip.statusText(section.state.status), systemImage: StaffStrip.statusSymbol(section.state.status))
                     .font(Stil.label)
                     .foregroundStyle(section.state.status == .clean ? Stil.ink : (section.state.status == .shaky ? Stil.accent : Stil.muted))
             }

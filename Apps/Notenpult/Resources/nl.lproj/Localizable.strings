@@ -245,7 +245,7 @@
 "scan.extra.3" = "Pagina 3";
 "scan.extra.4" = "Pagina 4";
 "scan.extra.hint" = "Optioneel: volgende pagina van hetzelfde stuk";
-"scan.privacy" = "Alleen de foto’s van de bladmuziek gaan naar de AI-dienst voor de analyse en worden niet bewaard. Dagboek en opnames blijven op je iPhone.";
+"scan.privacy" = "Alleen de foto’s van de bladmuziek gaan naar de AI-dienst voor de analyse, die ze niet bewaart. Notenpult bewaart dagboek, opnames en een kopie van de foto’s voor het oefenscherm alleen op je iPhone.";
 "scan.short" = "Noten";
 "scan.step.1" = "Titel en voortekens lezen";
 "scan.step.2" = "Maten tellen";
@@ -286,3 +286,15 @@
 "tuner.low" = "%d cent te laag";
 "tuner.private" = "Het stemapparaat luistert alleen op deze iPhone. Er wordt niets opgenomen of verstuurd.";
 "tuner.unavailable" = "Geen microfoon beschikbaar.";
+"marks.hard" = "lastige passage";
+"result.chip.bars" = "%d maten";
+"result.proposal.lead" = "We stellen ";
+"result.proposal.count" = "%d delen";
+"result.proposal.tail" = " voor.";
+"result.proposal.hard" = "Gestippeld: lastige passage, daar begin je langzamer, op %d.";
+"result.proposal.hard.list" = "Lastige passages begin je langzamer, vanaf %d.";
+"practice.crop" = "Uitsnede uit je foto · %@";
+"practice.perMinute" = "per minuut · vandaag %d× zuiver";
+"practice.log" = "Doorspeelbeurten";
+"practice.log.clean" = "zuiver · %d";
+"practice.log.again" = "nog eens · %d";

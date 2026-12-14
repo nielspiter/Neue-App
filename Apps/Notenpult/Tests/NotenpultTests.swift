@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 import PhotoCore
 @testable import Notenpult
 
@@ -382,6 +383,52 @@ final class TunerTests: XCTestCase {
     }
 }
 
+final class PhotoAreaTests: XCTestCase {
+    func testSectionPositionIsTakenFromAnalysis() throws {
+        let piece = Piece.from(try SheetMusicFixture.analysis())
+        let area = try XCTUnwrap(piece.sections[0].area)
+        XCTAssertEqual(area.pageIndex, 0)
+        XCTAssertEqual(area.top, 0.12, accuracy: 0.0001)
+        XCTAssertEqual(area.bottom, 0.30, accuracy: 0.0001)
+    }
+
+    func testTooSmallOrMissingPositionIsIgnored() throws {
+        let piece = Piece.from(try SheetMusicFixture.analysis())
+        XCTAssertNil(piece.sections[1].area, "nur 1 % hoch: unstimmig")
+        XCTAssertNil(piece.sections[2].area, "keine Angabe")
+        XCTAssertNil(PhotoArea(page: 0, top: 10, bottom: 40))
+        XCTAssertNil(PhotoArea(page: 1, top: 50, bottom: 120))
+        XCTAssertTrue(SheetMarks.canMark(piece.sections))
+    }
+
+    func testTagShowsBarsAndName() throws {
+        let piece = Piece.from(try SheetMusicFixture.analysis())
+        XCTAssertEqual(SheetMarks.tag(piece.sections[0]), "1–8 · Thema")
+        XCTAssertEqual(SheetMarks.tag(piece.sections[1]), "9–15")
+    }
+
+    @MainActor
+    func testPhotosAreStoredLocallyAndRemovedWithPiece() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = PieceStore(folder: folder)
+        var piece = Piece.from(try SheetMusicFixture.analysis())
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 400)).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 300, height: 400))
+        }
+        store.attachPhotos([image], to: &piece)
+        store.add(piece)
+        XCTAssertEqual(piece.photoFiles?.count, 1)
+        let loaded = try XCTUnwrap(store.photo(of: piece, page: 0))
+        let area = try XCTUnwrap(piece.sections[0].area)
+        let crop = try XCTUnwrap(SectionCrop.crop(loaded, area))
+        XCTAssertLessThan(crop.size.height, loaded.size.height / 2)
+        store.delete(piece.id)
+        XCTAssertNil(store.photo(of: piece, page: 0))
+        try? FileManager.default.removeItem(at: folder)
+    }
+}
+
 /// Beispiel-Antworten im Format des Rezepts `sheetmusic`.
 enum SheetMusicFixture {
     static func demo() throws -> SheetMusicAnalysis {
@@ -396,8 +443,8 @@ enum SheetMusicFixture {
           "key": "C-Dur", "time_signature": "4/4", "tempo_marking": "Allegro", "tempo_bpm": 120, "total_bars": 38,
           "pages_seen": 1, "level": "elementary",
           "sections": [
-            {"from_bar": 1, "to_bar": 8, "label": "Thema", "difficulty": 2, "start_bpm": 72, "tip": "Rechte Hand allein."},
-            {"from_bar": 9, "to_bar": 15, "label": "", "difficulty": 4, "start_bpm": 64, "tip": ""},
+            {"from_bar": 1, "to_bar": 8, "label": "Thema", "difficulty": 2, "start_bpm": 72, "tip": "Rechte Hand allein.", "page": 1, "y_top": 12, "y_bottom": 30},
+            {"from_bar": 9, "to_bar": 15, "label": "", "difficulty": 4, "start_bpm": 64, "tip": "", "page": 1, "y_top": 30, "y_bottom": 31},
             {"from_bar": 16, "to_bar": 23, "label": "Mittelteil", "difficulty": 3, "start_bpm": 68, "tip": ""},
             {"from_bar": 24, "to_bar": 31, "label": "Reprise", "difficulty": 2, "start_bpm": 72, "tip": ""},
             {"from_bar": 32, "to_bar": 38, "label": "Schluss", "difficulty": 3, "start_bpm": 68, "tip": ""}

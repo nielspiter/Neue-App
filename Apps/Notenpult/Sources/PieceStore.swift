@@ -85,6 +85,7 @@ final class PieceStore {
     /// Ersetzt ein Stück (z. B. das Gratis-Stück durch ein neues) und behält Tagebuch-Einträge als Text.
     func replace(_ oldID: UUID, with piece: Piece) {
         removeTakes { $0.pieceID == oldID }
+        if let old = self.piece(oldID) { removePhotos(of: old) }
         pieces.removeAll { $0.id == oldID }
         add(piece)
     }
@@ -97,6 +98,7 @@ final class PieceStore {
 
     func delete(_ id: UUID) {
         removeTakes { $0.pieceID == id }
+        if let old = piece(id) { removePhotos(of: old) }
         pieces.removeAll { $0.id == id }
         if selectedPieceID == id { selectedPieceID = nil }
         save()

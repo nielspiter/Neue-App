@@ -32,6 +32,9 @@ export const recipe: AnalysisRecipe = {
       difficulty: int,
       start_bpm: int,
       tip: str,
+      page: int,
+      y_top: int,
+      y_bottom: int,
     })),
     hard_spots: arr(obj({
       bar: int,
@@ -59,6 +62,7 @@ What to return:
 - total_bars: number of bars across all pages if bar numbers or systems allow counting; estimate if needed and say so in note.
 - level: rough difficulty for an amateur.
 - sections: 3 to 10 practice sections of usually 4 to 16 bars, following musical phrases and repeats, in order. label: short ("Thema", "Takte 9–16", "Mittelteil", "Coda"). difficulty 1 to 5. start_bpm: a slow, safe starting tempo for this section (typically 55 to 70 % of tempo_bpm, lower for hard sections). tip: one concrete sentence how to practise this section.
+  page, y_top, y_bottom: where the section is on the photos, so the app can mark it on the user's own photo. page = number of the photo (1 = first photo) where the section starts; y_top and y_bottom = top and bottom edge of the staff systems of this section on that photo, in percent of the photo height (0 = top edge, 100 = bottom edge). If the section continues on the next photo, give y_bottom = 100. Use 0, 0, 0 if you cannot locate it.
 - hard_spots: up to 6 specific bars that are hardest, with kind, what (one plain sentence what makes it hard) and how_to_practice (one concrete technique, e.g. "Rhythmisch variieren: punktiert, dann umgekehrt punktiert", "Hände getrennt, dann zusammen", "Lagenwechsel einzeln 5x langsam").
 - first_step: one encouraging, concrete sentence what to practise first today.
 - confidence: "high" only if the score is sharp, complete and clearly readable.

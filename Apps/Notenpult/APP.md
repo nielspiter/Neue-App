@@ -34,7 +34,8 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 - Zur Auswertung (nach Zustimmung, an den KI-Dienst über den Proxy, nichts gespeichert): **nur die Fotos der Noten**,
   dazu Instrument und Niveau aus dem Fragebogen/Profil und der freiwillige Satz an der Kamera.
 - Nur auf dem iPhone: Stücke, Übe-Stand, Tagebuch, Lehrer-Notizen (JSON in „Application Support/Notenpult“),
-  Aufnahmen (Dateien in „Application Support/Notenpult/Takes“), Einstellungen. Stimmgerät und Metronom rechnen nur auf
+  Aufnahmen (Dateien in „Application Support/Notenpult/Takes“), Notenfotos des Stücks (verkleinerte JPEG in
+  „Application Support/Notenpult/Pages“, für die Rahmen auf dem Foto und den Ausschnitt beim Üben; werden mit dem Stück gelöscht), Einstellungen. Stimmgerät und Metronom rechnen nur auf
   dem Gerät. Kein Konto, kein Server-Speicher.
 - `PrivacyInfo.xcprivacy`: Fotos (App-Funktion, nicht verknüpft), UserDefaults CA92.1. Zwecktexte Kamera und Mikrofon in 8 Sprachen.
 - Datenschutz- und Hilfeseite: `docs/notenpult/privacy.html`, `support.html` (Name, Anschrift, E-Mail noch eintragen).

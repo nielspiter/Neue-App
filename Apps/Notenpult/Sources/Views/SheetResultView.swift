@@ -22,7 +22,7 @@ struct SheetResultView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    photos
+                    sheet(piece)
                     HStack(alignment: .firstTextBaseline) {
                         PultLabel(T("result.label"))
                         if scan.isDemo { DemoPill() }
@@ -35,10 +35,12 @@ struct SheetResultView: View {
                             .font(Stil.text(.body))
                             .foregroundStyle(Stil.muted)
                     }
-                    DeskEdge().padding(.top, 12)
 
-                    facts
-                        .padding(.top, 8)
+                    FactChips(values: chipValues)
+                        .padding(.top, 12)
+
+                    proposal(piece)
+                        .padding(.top, 12)
 
                     VStack(alignment: .leading, spacing: 6) {
                         ConfidenceBadge(Confidence(analysis.confidence), reason: analysis.note.isEmpty ? nil : analysis.note, style: .dots)
@@ -58,6 +60,11 @@ struct SheetResultView: View {
                             .padding(.top, 14)
                     }
 
+                    actions(piece)
+                        .padding(.top, Stil.gap)
+
+                    DeskEdge().padding(.top, Stil.gap)
+
                     VStack(alignment: .leading, spacing: 10) {
                         PultLabel(T("result.sections"))
                         StaffStrip(sections: piece.sections, height: 40)
@@ -65,7 +72,7 @@ struct SheetResultView: View {
                             sectionRow(section, ladder: piece.ladder(for: section))
                         }
                     }
-                    .padding(.top, Stil.gap)
+                    .padding(.top, 16)
 
                     if !piece.hardSpots.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
@@ -86,8 +93,10 @@ struct SheetResultView: View {
                         .padding(.top, Stil.gap)
                     }
 
-                    actions(piece)
+                    facts
                         .padding(.top, Stil.gap)
+                    links
+                        .padding(.top, 16)
                 }
                 .pultMargins()
                 .padding(.vertical, 16)
@@ -117,8 +126,10 @@ struct SheetResultView: View {
         .confirmationDialog(T("result.replace.title"), isPresented: $confirmReplace, titleVisibility: .visible) {
             Button(T("result.replace.confirm"), role: .destructive) {
                 if let old = store.ownPieces.first {
-                    store.replace(old.id, with: piece)
-                    onAdopted(piece)
+                    var adopted = piece
+                    store.attachPhotos(scan.images, to: &adopted)
+                    store.replace(old.id, with: adopted)
+                    onAdopted(adopted)
                 }
             }
         } message: {
@@ -126,7 +137,29 @@ struct SheetResultView: View {
         }
     }
 
-    private var photos: some View {
+    /// Oben das eigene Notenfoto mit den Abschnitten als Rahmen (Platz 1); ohne Lage nur die kleinen Fotos.
+    @ViewBuilder
+    private func sheet(_ piece: Piece) -> some View {
+        if SheetMarks.canMark(piece.sections), !scan.images.isEmpty {
+            if scan.images.count == 1 {
+                SheetMarks(image: scan.images[0], pageIndex: 0, sections: piece.sections)
+            } else {
+                TabView {
+                    ForEach(Array(scan.images.enumerated()), id: \.offset) { index, image in
+                        SheetMarks(image: image, pageIndex: index, sections: piece.sections)
+                            .padding(.bottom, 28)
+                    }
+                }
+                .tabViewStyle(.page(indexDisplayMode: .always))
+                .indexViewStyle(.page(backgroundDisplayMode: .always))
+                .frame(height: 460)
+            }
+        } else {
+            photoStrip
+        }
+    }
+
+    private var photoStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(Array(scan.images.enumerated()), id: \.offset) { _, image in
@@ -140,6 +173,30 @@ struct SheetResultView: View {
                 }
             }
         }
+    }
+
+    /// Kästchen unter dem Titel: Tonart, Takt, Tempo, Taktzahl.
+    private var chipValues: [String] {
+        var values: [String] = []
+        if !analysis.key.isEmpty { values.append(analysis.key) }
+        if !analysis.timeSignature.isEmpty { values.append(analysis.timeSignature) }
+        if analysis.tempoBpm > 0 || !analysis.tempoMarking.isEmpty { values.append(tempoText) }
+        if analysis.totalBars > 0 { values.append(T("result.chip.bars", analysis.totalBars)) }
+        return values
+    }
+
+    /// „Wir schlagen 5 Abschnitte vor. Gestrichelt: schwere Stelle, dort startest du langsamer, bei 56.“
+    private func proposal(_ piece: Piece) -> some View {
+        let hard = piece.sections.filter { $0.difficulty >= SheetMarks.hardLevel }
+        var text = Text(T("result.proposal.lead")) + Text(T("result.proposal.count", piece.sections.count)).foregroundColor(Stil.accent)
+            + Text(T("result.proposal.tail"))
+        if let slowest = hard.map(\.startBpm).min() {
+            text = text + Text(" ") + Text(SheetMarks.canMark(piece.sections) ? T("result.proposal.hard", slowest) : T("result.proposal.hard.list", slowest))
+        }
+        return text
+            .font(Stil.text(.body))
+            .foregroundStyle(Stil.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var facts: some View {
@@ -197,20 +254,28 @@ struct SheetResultView: View {
                 Button(T("result.replace")) { confirmReplace = true }
                     .buttonStyle(.pultSecondary)
             } else {
-                Button(T("result.adopt")) {
-                    store.add(piece)
-                    onAdopted(piece)
+                Button {
+                    var adopted = piece
+                    store.attachPhotos(scan.images, to: &adopted)
+                    store.add(adopted)
+                    onAdopted(adopted)
+                } label: {
+                    Label(T("result.adopt"), systemImage: "arrow.right")
+                        .labelStyle(TrailingIconLabel())
                 }
                 .buttonStyle(.pult)
             }
-            HStack(spacing: 16) {
-                if scan.canReanalyze {
-                    Button(T("result.correct")) { showCorrection = true }
-                        .buttonStyle(.pultLink)
-                }
-                Button(T("result.retake")) { scan.retake() }
+        }
+    }
+
+    private var links: some View {
+        HStack(spacing: 16) {
+            if scan.canReanalyze {
+                Button(T("result.correct")) { showCorrection = true }
                     .buttonStyle(.pultLink)
             }
+            Button(T("result.retake")) { scan.retake() }
+                .buttonStyle(.pultLink)
         }
     }
 }
@@ -224,6 +289,64 @@ enum Level {
         case "intermediate": return T("q.level.intermediate")
         case "advanced": return T("q.level.advanced")
         default: return T("level.unknown")
+        }
+    }
+}
+
+/// Text vor dem Symbol (Pfeil am Ende des Knopfs).
+struct TrailingIconLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 8) {
+            configuration.title
+            configuration.icon
+        }
+    }
+}
+
+/// Eckige Kästchen mit Haarlinie, umbrechend (Tonart, Takt, Tempo, Takte).
+struct FactChips: View {
+    let values: [String]
+
+    var body: some View {
+        ChipFlow(spacing: 8) {
+            ForEach(values, id: \.self) { value in
+                Text(value)
+                    .font(Stil.text(.subheadline, weight: .medium))
+                    .foregroundStyle(Stil.ink)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .overlay(Rectangle().stroke(Stil.ink, lineWidth: Stil.staffLineWidth))
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Einfache umbrechende Zeile.
+struct ChipFlow: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0, widest: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if x > 0 && x + size.width > width { y += row + spacing; x = 0; row = 0 }
+            x += size.width + spacing
+            row = max(row, size.height)
+            widest = max(widest, x - spacing)
+        }
+        return CGSize(width: min(widest, width), height: y + row)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, row: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + size.width > bounds.maxX { y += row + spacing; x = bounds.minX; row = 0 }
+            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            row = max(row, size.height)
         }
     }
 }

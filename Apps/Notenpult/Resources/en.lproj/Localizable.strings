@@ -245,7 +245,7 @@
 "scan.extra.3" = "Page 3";
 "scan.extra.4" = "Page 4";
 "scan.extra.hint" = "Optional: next page of the same piece";
-"scan.privacy" = "Only the photos of your sheet music go to the AI service for analysis and are not stored. Your diary and recordings remain on your iPhone.";
+"scan.privacy" = "Only the photos of your sheet music go to the AI service for analysis, which does not store them. Notenpult saves your diary, recordings and a copy of the sheet photos for the practice view only on your iPhone.";
 "scan.short" = "Music";
 "scan.step.1" = "Reading title and key signature";
 "scan.step.2" = "Counting the bars";
@@ -286,3 +286,15 @@
 "tuner.low" = "%d cents flat";
 "tuner.private" = "The tuner listens on this iPhone only. Nothing is recorded or sent.";
 "tuner.unavailable" = "No microphone available.";
+"marks.hard" = "tricky passage";
+"result.chip.bars" = "%d bars";
+"result.proposal.lead" = "We suggest ";
+"result.proposal.count" = "%d sections";
+"result.proposal.tail" = ".";
+"result.proposal.hard" = "Dashed: tricky passage, you start slower there, at %d.";
+"result.proposal.hard.list" = "You start tricky passages slower, from %d.";
+"practice.crop" = "From your photo · %@";
+"practice.perMinute" = "per minute · %d× clean today";
+"practice.log" = "Run-throughs";
+"practice.log.clean" = "clean · %d";
+"practice.log.again" = "again · %d";

@@ -64,6 +64,15 @@ struct StaffStrip: View {
         "\(section.title), \(statusText(section.state.status))"
     }
 
+    /// Zeichen zum Zustand: Haken = sauber, Welle = wackelig, leerer Kreis = offen.
+    static func statusSymbol(_ status: SectionStatus) -> String {
+        switch status {
+        case .open: return "circle"
+        case .shaky: return "water.waves"
+        case .clean: return "checkmark"
+        }
+    }
+
     static func statusText(_ status: SectionStatus) -> String {
         switch status {
         case .open: return T("status.open")

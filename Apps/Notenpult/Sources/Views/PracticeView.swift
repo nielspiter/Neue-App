@@ -19,6 +19,17 @@ struct PracticeView: View {
     @State private var feedback: String?
     @State private var note = ""
     @State private var showTuner = false
+    /// Durchgänge dieser Einheit (neueste unten), für das Protokoll.
+    @State private var log: [Pass] = []
+    /// Ausschnitt des eigenen Notenfotos für den aktuellen Abschnitt.
+    @State private var crop: UIImage?
+
+    struct Pass: Identifiable {
+        let id = UUID()
+        let clean: Bool
+        let bpm: Int
+        let sectionID: UUID
+    }
 
     private var piece: Piece? { store.piece(target.pieceID) }
     private var section: PieceSection? {
@@ -52,13 +63,21 @@ struct PracticeView: View {
                 }
             }
             .sheet(isPresented: $showTuner) { ToolSheet(tool: .tuner) }
+            .safeAreaInset(edge: .bottom) {
+                if piece != nil, section != nil { bigButtons }
+            }
         }
         .onAppear {
             sectionID = target.sectionID ?? piece?.nextSection?.id
             startedAt = Date()
             syncMetronome()
+            loadCrop()
         }
-        .onChange(of: sectionID) { _, _ in syncMetronome() }
+        .onChange(of: sectionID) { _, _ in
+            syncMetronome()
+            loadCrop()
+            feedback = nil
+        }
         .onDisappear {
             metronome.stop()
             recorder.stopAll()
@@ -69,9 +88,14 @@ struct PracticeView: View {
     private func content(_ piece: Piece, _ section: PieceSection) -> some View {
         let ladder = piece.ladder(for: section)
         VStack(alignment: .leading, spacing: 0) {
-            PultLabel(piece.displayTitle)
-            PultTitle(section.title, style: .title2)
-                .padding(.top, 4)
+            HStack(alignment: .firstTextBaseline) {
+                PultTitle(section.title, style: .title2)
+                Spacer(minLength: 8)
+                Text(piece.displayTitle)
+                    .font(Stil.text(.footnote))
+                    .foregroundStyle(Stil.muted)
+                    .lineLimit(1)
+            }
             TimelineView(.periodic(from: startedAt, by: 30)) { context in
                 Text(T("practice.elapsed", Self.minutes(from: startedAt, to: context.date)))
                     .font(Stil.text(.footnote))
@@ -79,16 +103,32 @@ struct PracticeView: View {
                     .foregroundStyle(Stil.muted)
             }
             .padding(.top, 2)
-            DeskEdge().padding(.top, 12)
 
-            StaffStrip(sections: piece.sections, selected: section.id, height: 44) { sectionID = $0.id }
-                .padding(.top, 16)
+            // Platz 1 (Entwurf 3-5): oben der Ausschnitt aus dem eigenen Foto, sonst die Notenlinien-Leiste.
+            if let crop {
+                SectionCrop(image: crop, caption: T("practice.crop", section.barsText))
+                    .padding(.top, 12)
+            }
+            StaffStrip(sections: piece.sections, selected: section.id, height: crop == nil ? 44 : 28) { sectionID = $0.id }
+                .padding(.top, 12)
 
-            MetronomePanel(compact: true)
-                .padding(.top, 20)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text("\(section.state.currentBpm)")
+                    .font(Self.bigFigure)
+                    .monospacedDigit()
+                    .foregroundStyle(Stil.ink)
+                Text(T("practice.perMinute", cleanToday(section)))
+                    .font(Stil.text(.subheadline))
+                    .foregroundStyle(Stil.muted)
+            }
+            .padding(.top, 12)
+            .accessibilityElement(children: .combine)
 
             LadderView(ladder: ladder, state: section.state, height: 72)
-                .padding(.top, 20)
+                .padding(.top, 12)
+
+            MetronomePanel(compact: true)
+                .padding(.top, 16)
 
             if let feedback {
                 Text(feedback)
@@ -99,17 +139,13 @@ struct PracticeView: View {
                     .accessibilityAddTraits(.updatesFrequently)
             }
 
-            HStack(spacing: 10) {
-                Button { mark(clean: false) } label: { Text(T("practice.again")) }
-                    .buttonStyle(.pultSecondary)
-                Button { mark(clean: true) } label: { Text(T("practice.clean")) }
-                    .buttonStyle(.pult)
-            }
-            .padding(.top, 16)
+            protocolList(section)
+                .padding(.top, 16)
+
             Text(T("practice.rule"))
                 .font(Stil.text(.footnote))
                 .foregroundStyle(Stil.muted)
-                .padding(.top, 6)
+                .padding(.top, 8)
 
             if !section.tip.isEmpty || !piece.spots(in: section).isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
@@ -153,6 +189,75 @@ struct PracticeView: View {
         .padding(.bottom, 32)
     }
 
+    /// Große Knöpfe unten, mit dem Daumen erreichbar, auch mit Instrument in der Hand.
+    private var bigButtons: some View {
+        HStack(spacing: 10) {
+            Button { mark(clean: false) } label: {
+                Label(T("practice.again"), systemImage: "arrow.counterclockwise")
+                    .frame(maxWidth: .infinity, minHeight: 40)
+            }
+            .buttonStyle(.pultSecondary)
+            Button { mark(clean: true) } label: {
+                Label(T("practice.clean"), systemImage: "checkmark")
+                    .frame(maxWidth: .infinity, minHeight: 40)
+            }
+            .buttonStyle(.pult)
+        }
+        .pultMargins()
+        .padding(.vertical, 10)
+        .background(Stil.paper.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Hairline() }
+    }
+
+    /// Protokoll dieser Einheit: „1 nochmal · 76“, „2 sauber · 76“.
+    @ViewBuilder
+    private func protocolList(_ section: PieceSection) -> some View {
+        let passes = log.filter { $0.sectionID == section.id }
+        if !passes.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                PultLabel(T("practice.log"))
+                    .padding(.bottom, 6)
+                ForEach(Array(passes.enumerated()), id: \.element.id) { index, pass in
+                    HStack(spacing: 14) {
+                        Text("\(index + 1)")
+                            .font(Stil.figure(.body, weight: .semibold))
+                            .frame(width: 22, alignment: .leading)
+                        Image(systemName: pass.clean ? "checkmark" : "arrow.counterclockwise")
+                            .foregroundStyle(pass.clean ? Stil.ink : Stil.accent)
+                            .frame(width: 18)
+                        Text(pass.clean ? T("practice.log.clean", pass.bpm) : T("practice.log.again", pass.bpm))
+                            .font(Stil.text(.body))
+                            .monospacedDigit()
+                            .foregroundStyle(Stil.ink)
+                        Spacer()
+                    }
+                    .padding(.vertical, 8)
+                    .accessibilityElement(children: .combine)
+                    Hairline()
+                }
+            }
+        }
+    }
+
+    /// Saubere Durchgänge dieses Abschnitts in dieser Einheit.
+    private func cleanToday(_ section: PieceSection) -> Int {
+        log.filter { $0.sectionID == section.id && $0.clean }.count
+    }
+
+    /// Große Tempo-Ziffer in der Titelschrift (wächst mit der eingestellten Schriftgröße).
+    static var bigFigure: Font {
+        if let family = Stil.titleFamily { return Font.custom(family, size: 76, relativeTo: .largeTitle) }
+        return .system(size: 76, design: Stil.figureDesign)
+    }
+
+    private func loadCrop() {
+        guard let piece, let section, let area = section.area, let image = store.photo(of: piece, page: area.pageIndex) else {
+            crop = nil
+            return
+        }
+        crop = SectionCrop.crop(image, area)
+    }
+
     private func syncMetronome() {
         guard let piece, let section else { return }
         metronome.setBeats(piece.beatsPerBar)
@@ -164,6 +269,7 @@ struct PracticeView: View {
         let before = section.state
         guard let after = store.record(clean: clean, pieceID: piece.id, sectionID: section.id) else { return }
         passes += 1
+        log.append(Pass(clean: clean, bpm: before.currentBpm, sectionID: section.id))
         metronome.setBpm(after.currentBpm)
         if clean {
             if after.status == .clean {
