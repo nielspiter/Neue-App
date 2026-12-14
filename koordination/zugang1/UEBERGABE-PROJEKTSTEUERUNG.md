@@ -17,3 +17,13 @@ per list_events auf dem zentralen Chat. Andere Chats können der Steuerung keine
 
 Offen für Niels (Stand jetzt): Fangbuch-Auswahl (Artefakt „Fangbuch Auswahl“ https://claude.ai/artifact/CoWm8N6rVBrknyTmrjRSYR),
 GainPlate Sollbereich ab Werk A/B/C, Admin-Passwort am Mac, GitHub-Actions-Budget auf 30 $, Konto-2-Chat starten, TestFlight-Kontakt „fertig“.
+
+## Nachtrag 14.12.2026 ca. 03:55 Wien (Steuerung session_01MbRKuC6Vsrue96xsRrZpYA)
+Grundregeln: SOLL.md Nachträge 14.12. 01:40–03:50 (keine Bestätigungen, niemand wartet, volle Autonomie, Kommunikation nur über koordination/auftraege.md,
+Entscheidungen in koordination/entscheidungen/<projekt>.md, Fragen nur auf der Projektseite, 20 Apps gleichzeitig, feine Aufgabenlisten).
+Projektseite (angeheftet, Tabellen, Branchenführer, Aufgaben): https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii, Quelldatei beim Neu-Veröffentlichen immer zuerst lesen.
+Neue Chats Konto 1: Wiederwert session_01MbRKuEao39bWmQAHL4197r · Zyklus & Baby session_01MbRKuBTGWVXpBqHVLPkf3E · Fundwert session_01MbRKuFNiHanrnhhAe4HSzU ·
+Einrichten mit KI session_01MbRKuBnZdfeGVsVi72Yjt9 · Rezepte session_01MbRKuC16SgFNHFjZEyucES · Zutatenklar session_01MbRKuEpKsfEbCxxV8AQKDY ·
+Schwangerschaft session_01MbRKuCtFhhmaxazV5Lzfnn · Paket-Verfolgung session_01MbRKuE4PwQrRqN21haujyZ · Fahrtenbuch session_01MbRKuEPJjMahCdPhwYtBP4.
+GainPlate heißt „1 App-Programmierung › GainPlate (Kalorama)“. Apotheken-Chat session_01MbRKuDcB76VhDrj5xKAzwG war 03:00 inaktiv (Tagesrunde prüft).
+Einzelnachrichten an Chats lösen beim Inhaber Bestätigungsfenster aus → nicht verwenden. Offen: Mac-„nie fragen“-Frage auf der Seite.
