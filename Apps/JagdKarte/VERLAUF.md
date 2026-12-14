@@ -16,3 +16,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 14.12.2026 16:30 · Konto 2 · (Startauftrag Konto 2) · Projektdatei nachgezogen (Aufgaben 37–40), Übergabe mit Reihenfolge der Design-Vorgaben; Nachfolger „Teil 2“ wegen Verlaufslänge.
 - 14.12.2026 16:45 · Konto 2 · Wecker „Lies UEBERGABE.md … mach weiter“ · Aufgabe 37: `entwuerfe/bewertung.md`; zwei Bewerter einig auf allen 6 Bildschirmen (= bisherige Empfehlung), Graustufen-Gegenprobe „klar andere App“, Eindruck „Agentur“; Platz 1 unverändert.
 - 14.12.2026 17:00 · Konto 2 · Wecker (stündlich) + Auftrag 18:35 „Astra entwirft immer mit“ · Astra-Entwurfsauftrag gestartet (Lauf 49326955105); SOLL 6a „Kein KI-Look“; Stilregister ergänzt.
+- 14.12.2026 17:45 · Konto 2 · Wecker + Aufträge 19:40/19:50 (Name international, Name → Logo → Design) · Astra-Hürde (Guthaben leer) gemeldet; SOLL 6b; `marke/NAME.md` mit 8 Vorschlägen, Empfehlung Revira; Astra-Namensauftrag eingereiht.

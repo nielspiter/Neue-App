@@ -73,6 +73,14 @@ nur „Agentur“ und „nein“ bestehen (sonst nicht Platz 1).
   „Ich“ nahe an gruppierter Liste → Revierfelder mit kleiner Revierkarte (aus Entwurf „Revier-Kacheln mit Karte“). Umsetzung in Aufgabe 40.
 - Entwürfe-Prüfung 14.12.: Graustufen-Gegenprobe „klar andere App“, Urteil „Agentur“ (`entwuerfe/bewertung.md`).
 
+## 6b. Marke und Gestaltung (Inhaber 14.12.2026, SOLL-Nachträge 19:40/19:50, bindend)
+1. Internationaler Name: ein Name für alle Länder, sprechbar in DE, EN, FR, ES, IT, PT, NL, PL, keine unpassende Bedeutung, Marke EU/USA und App-Store-Name frei;
+   Untertitel je Sprache übersetzt. „Jagd-Karte“ ist nur Arbeitsname (fällt durch: deutsch). Vorschläge und Prüfung: `marke/NAME.md` (Claude-Empfehlung Revira).
+2. Mehrsprachig von Anfang an: 8 Sprachen und Sprachumschalter im Profil (gebaut), Store-Texte und Bildschirmfotos je Sprache.
+3. Reihenfolge: Name → Markenidee (ein Satz) → Logo/App-Symbol → Grundstile → Bildschirm-Varianten, alles aus derselben Markenidee.
+4. Jede Stufe: Claude und Astra schlagen unabhängig vor, bewerten blind gemeinsam, bis 3 Runden, dann Übernahme ohne Rückfrage; Zusatzkriterium „passt zu Name und Markenidee“.
+5. Ergebnisse in `marke/` (Name, Markenidee, Logo-Dateien, abgeleitete Grundstile, verworfene Vorschläge).
+
 ## 7. Vermeiden
 - Keine Flurstücke, keine Eigentümer, keine Behördenmeldung („Vorlage, bitte selbst melden“).
 - Jagdzeiten nur mit Quelle und Prüfdatum, „ohne Gewähr, Landesrecht geht vor“; ungeprüfte Länder zeigen „nicht geprüft“.

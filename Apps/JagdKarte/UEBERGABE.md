@@ -68,8 +68,14 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   (`docs/qualitaet/gegenlesen/eingabe/design-jagdkarte-entwurf-auftrag.md` + `design-jagdkarte-entwurf/m-1..6.jpg`, Zeile `frage-design-jagdkarte-entwurf-1` in anfrage.txt,
   Lauf https://github.com/nielspiter/Neue-App/actions/runs/49326955105). Ergebnis kommt als `docs/qualitaet/gegenlesen/frage-design-jagdkarte-entwurf-1.md` (cznay1).
   SOLL.md Punkt 6a „Kein KI-Look“ mit Befund; Stilregister Jagd-Karte um Startaufbau/Diagrammart ergänzt.
+- 14.12. ~17:45 Wien (Konto 2, Teil 2): **Astra blockiert** – OpenAI-Guthaben leer (`credit_balance_exhausted`, Läufe seit ~17:27 Wien gescheitert; unser Lauf
+  49326955105 wurde vorher abgebrochen). Gemeldet in `koordination/meldungen/an-steuerung.md`. Aufträge bleiben offen in anfrage.txt (Entwurf + neu
+  `frage-design-jagdkarte-name-1`, Commit mit [skip ci], läuft beim nächsten Lauf mit). Auftrag 19:50 (internationaler Name): SOLL 6b, `marke/NAME.md`
+  („Jagd-Karte“ fällt durch; Claude-Empfehlung **Revira**, 2. Ventora; 8 Vorschläge mit App-Store-Suche). Projektdatei: Aufgaben 41 (Name), 42 (Markenidee/Symbol).
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
+0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
+   der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
 1. **Astra-Entwürfe abholen** (Aufgabe 38, SOLL 18:35): Lauf prüfen; `frage-design-jagdkarte-entwurf-1.md` lesen, HTML-Blöcke + Astra-Grundstil nach
    `entwuerfe/astra/` (Variablen wie `v3/VERTRAG.md`), mit `v3/render.js`-Art zu Bildern rendern (Marke „Entwurf Astra“). Kosten-Zeile prüfen (`docs/qualitaet/kosten.md`).
 2. **Gemeinsame blinde Wahl** über alle Entwürfe (unsere 4 je Bildschirm + 2 Astra, ohne Marktführer): Claude + Unter-Agent ohne Vorwissen + Astra
