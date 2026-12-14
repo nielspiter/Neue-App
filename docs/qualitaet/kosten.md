@@ -102,3 +102,4 @@
 | 2026-12-14 20:41 UTC | Konzept-Gegenlesen | 8 | 4.71 $ |
 | 2026-12-14 21:05 UTC | Konzept-Gegenlesen | 24 | 11.03 $ |
 | 2026-12-14 | sprachen (Pictolex) | frage-name-wortfang-1 | gpt-6.3-astra | 0,43 $ |
+| 2026-12-14 21:38 UTC | Konzept-Gegenlesen | 24 | 10.68 $ |
