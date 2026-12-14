@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "PictureThis (Glority)",
  "kurz": "Neue App aus dem Branchenreport (aussortiert (voll, Foto-KI)).",
- "aktualisiert": "2026-12-14 22:10 Wien",
- "von": "1 App-Programmierung › Pflanzen bestimmen (Konto 2)",
+ "aktualisiert": "2026-12-14 23:15 Wien",
+ "von": "1 App-Programmierung › Pflanzen bestimmen (Teil 2, Konto 2)",
  "ampel": "gelb",
- "fortschritt": 22,
- "stand": "Entwürfe v2 fertig (Platz 1 je Bildschirm verbessert), Namen + Symbole von Claude fertig; Astra-Entwürfe und Astra-Namen in der Warteschlange.",
+ "fortschritt": 45,
+ "stand": "Testversion gebaut (vorläufiger Name Specimo, Stil Herbarbeleg): Bestimmen mit Giftband und Sicherheitsstufe, Doktor mit Fallblatt und Nachkontrolle, Garten mit Gießstreifen und Erinnerungen, Herbar, Profil mit Sprachwahl; KI-Anleitungen im Proxy (Tests grün). Übersetzungen in 6 weitere Sprachen laufen, danach Prüflauf. Astra-Ergebnisse (Design, Name) stehen noch aus.",
  "stand_datum": "2026-12-14",
- "naechstes": "Teil 2 baut die Testversion mit Platz 1 (vorläufiger Name Specimo); Astra-Ergebnisse werden eingearbeitet, sobald da.",
+ "naechstes": "Prüflauf auf GitHub (Bau + Tests), Fehler beheben; Astra-Ergebnisse abholen und Platz 1 prüfen; Video-Recherche auf 15+.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -155,54 +155,59 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 16,
    "phase": "Bau",
    "titel": "Menü und Startseite bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 17,
    "phase": "Bau",
    "titel": "Kernablauf bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 18,
    "phase": "Bau",
    "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 19,
    "phase": "Bau",
    "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Blattkunde (Zweig claude/pflanzen-leitbild)",
+   "link": "",
+   "stunden_ist": 1
   },
   {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "offen",
+   "status": "in_arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "DE + EN fertig, FR/ES/IT/PT/NL/PL in Arbeit; Datenschutz docs/pflanzen/privacy.html",
    "link": ""
   },
   {
@@ -328,7 +333,7 @@
    "titel": "Entwürfe + Astra-Wahl, Platz 1",
    "datum": "2026-12-20",
    "schaetzung": true,
-   "status": "offen"
+   "status": "in_arbeit"
   },
   {
    "titel": "Erste Testversion (TestFlight), 8 Sprachen",
@@ -358,6 +363,10 @@
  "verlauf": [
   {
    "datum": "2026-12-14",
+   "text": "Teil 2: Testversion gebaut (Specimo, Herbarbeleg), Proxy-Rezepte pflanzen + pflanzen-doktor, 95 Proxy-Tests grün."
+  },
+  {
+   "datum": "2026-12-14",
    "text": "Konto 2 übernimmt; Entwürfe v1 und Bewertung fertig, Astra-Lauf beauftragt."
   },
   {
@@ -366,6 +375,13 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Testversion Quelltext (Specimo, vorläufig)",
+   "fassung": "0.1",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Blattkunde",
+   "zweig": "claude/pflanzen-leitbild"
+  },
   {
    "titel": "Leitbild PictureThis",
    "repo_pfad": "Apps/Blattkunde/LEITBILD.md",
