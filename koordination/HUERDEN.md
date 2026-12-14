@@ -12,7 +12,10 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | wiederwert | Verantwortlicher in der Datenschutzerklärung; eBay-Entwicklerkonto | Recht/Konto | Angaben des Inhabers | Inhaber | offen |
 | kartenwert | Kartensprache an die KI | Daten verlassen das Handy | Frage auf der Projektseite | Inhaber | offen |
 | alle Apps | App-Store-Einträge (App Store Connect) | Apple | je App anlegen | Inhaber | offen |
-| vpn | Server-Verträge | Geld/Vertrag | Anbieter auswählen | Inhaber | offen |
+| vpn | Anbieter-Server (nur Option; Heimtunnel nutzt den eigenen Router des Nutzers) | Geld/Vertrag | nur falls später gewünscht Anbieter wählen | Inhaber | offen (nicht nötig für Fassung 1) |
+| vpn | Apple-Richtlinie 5.4: VPN-Apps nur von als Organisation angemeldeten Entwicklern; Inhaber ist Einzelperson | Apple/Konto | Klären, ob reiner Client zum eigenen Router betroffen ist (App Review fragen) oder Umstellung auf Organisation (D-U-N-S) | Inhaber | offen, vor Veröffentlichung |
+| vpn | Berechtigung „Personal VPN“ und WLAN-Info im Apple-Entwicklerkonto für com.nielspiter.heimtunnel | Apple | beim Anlegen der App-ID ankreuzen | Inhaber/Chat | offen |
+| vpn | Werbeaussagen „Streaming im Ausland“ und Markenname FRITZ!Box nur beschreibend | Recht | Store-Texte vorsichtig, prüfen lassen | Inhaber | offen, vor Veröffentlichung |
 | flugtracker | Flugdaten-Schnittstelle | Geld/Vertrag | Anbieter auswählen | Inhaber | offen |
 | fuehrerschein | Amtlicher Fragenkatalog | Lizenz | Lizenz klären | Inhaber | offen |
 | boerse | Kursdaten-Lizenz (Fassung 1 ohne laufende Kurse); keine Anlageberatung (WpHG/KWG); Steuer-Übersicht keine Steuerberatung; Bank-Dokumente an KI nur geschwärzt mit Zustimmung | Lizenz/Recht/Daten | Rechtsprüfung der Texte vor Veröffentlichung; Kursquelle wählen, wenn laufende Kurse kommen | Inhaber | offen (Bau läuft) |

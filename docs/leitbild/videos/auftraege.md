@@ -358,3 +358,10 @@ Lernplan, Anki-Zusatz, Bezahlseite (wann, Stufen, Preise, Testzeit), Konto/Anmel
 | 3 | AMBOSS: The ideal point-of-care resource for Residents | AMBOSS | https://www.youtube.com/watch?v=O4fj2DzPrps | Nachschlagen, Start |
 | 4 | Turbocharge your Anki decks with the AMBOSS add-on | AnKing | https://www.youtube.com/watch?v=iKuNg7go68M | Karteikarten-Anbindung |
 | 5 | AMBOSS REVIEW // SCHOLARSHIP | ? | https://www.youtube.com/watch?v=9HjV263t5Ks | Alltag eines Nutzers |
+
+## 2026-12-14 | VPN (Ordner Heimtunnel, App „Heimtunnel“) | Leitbild NordVPN
+
+Chat „1 App-Programmierung › VPN“ (Konto 2, Zweig `claude/vpn-leitbild`). Bitte 3–4 aktuelle Videos selbst suchen: (1) NordVPN iPhone-Rundgang 2025/2026
+(Startseite, Schnell verbinden, Länderblatt, Auto-Verbinden/vertraute WLANs, Bezahlseite, Anmeldung), (2) „FRITZ!Box WireGuard iPhone einrichten“ (deutsch),
+(3) „FRITZ!Box VPN IPSec iPhone“ (deutsch). Je Video: Menüleiste, Startseite, Zahl der Tipps je Kernaufgabe, Einrichtungsschritte, Stolpersteine.
+Keine Bilder übernehmen. Ablage: `docs/leitbild/videos/Heimtunnel/`.

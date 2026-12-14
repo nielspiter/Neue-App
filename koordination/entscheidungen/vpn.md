@@ -2,3 +2,8 @@
 
 - 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
 - 14.12.2026 19:00 Steuerung: Braucht Server-Verträge und Geld: App und Vergleich fertig bauen, Anbieter/Server als Frage.
+- 14.12.2026 20:00 Annahme (Chat 1 App-Programmierung › VPN, Konto 2): Branchenführer NordVPN (Umsatz DE/US, Top-3 Bewertungen DE). Quellen in Apps/Heimtunnel/LEITBILD.md.
+- 14.12.2026 20:00 Annahme: Eigene Nische gegen Apple 4.3 und ohne Server-Kosten: „Heimtunnel“ – VPN zur eigenen FRITZ!Box/zum eigenen Router (IPSec/IKEv2 zuerst, WireGuard per QR danach), Auto-Schutz in fremden WLANs, WLAN-Prüfung, Tagebuch auf dem Gerät. Arbeitsname Heimtunnel, Ordner Apps/Heimtunnel.
+- 14.12.2026 20:00 Annahme: Keine eigenen Server, kein Konto, Datenblatt „keine Daten erhoben“ (Verkehr nur zwischen Handy und eigenem Router). Anbieter-Server bleiben eine spätere Option = Frage/Hürde (Geld, Vertrag).
+- 14.12.2026 20:00 Annahme: Bezahlung Einmalkauf „Heimtunnel Plus“ 9,99 € (Auto-Schutz, mehrere Zuhause, Tagebuch); gratis: 1 Zuhause, Verbinden von Hand, WLAN-Prüfung. Kein Abo.
+- 14.12.2026 20:00 Annahme: Phase 1 baut nur Apple-eigene VPN-Arten (NEVPNManager, keine Erweiterung, keine Fremdbibliothek), damit der CI-Bau ohne Go klappt; WireGuard (WireGuardKit, MIT) als Phase 2.

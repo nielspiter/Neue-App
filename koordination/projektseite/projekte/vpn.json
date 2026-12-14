@@ -1,61 +1,61 @@
 {
  "id": "vpn",
- "name": "VPN",
+ "name": "VPN (Heimtunnel)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
- "leitbild": "wird bestimmt",
- "kurz": "Neue App aus dem Branchenreport (Reserve).",
- "aktualisiert": "2026-12-14 19:00 Wien",
- "von": "0 Projektsteuerung",
+ "leitbild": "NordVPN",
+ "kurz": "VPN zur eigenen FRITZ!Box: 1 Tipp nach Hause, Auto-Schutz in fremden WLANs, WLAN-Prüfung. Kein Server-Abo.",
+ "aktualisiert": "2026-12-14 20:00 Wien",
+ "von": "1 App-Programmierung › VPN (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 0,
- "stand": "Start beauftragt (Konto 2).",
+ "fortschritt": 12,
+ "stand": "Leitbild (NordVPN) und Soll fertig; eigene Nische: Tunnel zum eigenen Router statt Server-Abo. Entwürfe und App-Gerüst laufen.",
  "stand_datum": "2026-12-14",
- "naechstes": "Leitbild: Branchenführer bestimmen.",
+ "naechstes": "Entwürfe mit 5 Grundstilen + Astra-Abstimmung, Bau Phase 1 (IPSec/IKEv2).",
  "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
    "phase": "Leitbild",
    "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "NordVPN Umsatz-Spitze, Top-3 DE; LEITBILD.md",
+   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
   },
   {
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Store-Text, Aufbau Start/Länderblatt/Menü",
+   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
   },
   {
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "support.nordvpn.com, fritz.com",
+   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Lob Tempo/1 Tipp; Klage Abbrüche, Preise, Kontopflicht",
+   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
   },
   {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "offen",
-   "datum": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
    "link": ""
   },
@@ -72,44 +72,44 @@
    "nr": 7,
    "phase": "Leitbild",
    "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "in LEITBILD.md §2",
+   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
   },
   {
    "nr": 8,
    "phase": "Leitbild",
    "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "in LEITBILD.md §2",
+   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
   },
   {
    "nr": 9,
    "phase": "Soll",
    "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "SOLL.md: Heimtunnel zum eigenen Router",
+   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
   },
   {
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "eigene Variante: Strecke + WLAN-Zeugnis",
+   "link": "Apps/Heimtunnel (claude/vpn-leitbild)"
   },
   {
    "nr": 11,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "offen",
-   "datum": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
    "link": ""
   },
@@ -117,8 +117,8 @@
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "offen",
-   "datum": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
    "link": ""
   },
@@ -126,8 +126,8 @@
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "offen",
-   "datum": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
    "link": ""
   },
@@ -144,8 +144,8 @@
    "nr": 15,
    "phase": "Bau",
    "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "offen",
-   "datum": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-14",
    "ergebnis": "",
    "link": ""
   },
@@ -274,15 +274,118 @@
    "datum": "",
    "ergebnis": "",
    "link": ""
+  },
+  {
+   "nr": 30,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Apple 5.4 – VPN-Apps nur von Organisationen (Inhaber Einzelperson)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md"
+  },
+  {
+   "nr": 31,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Berechtigung Personal VPN / WLAN-Info im Entwicklerkonto",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md"
+  },
+  {
+   "nr": 32,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Werbeaussagen Streaming/FRITZ!Box prüfen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md"
+  },
+  {
+   "nr": 33,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Anbieter-Server nur als spätere Option (Geld/Vertrag)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "koordination/HUERDEN.md"
   }
  ],
- "meilensteine": [],
+ "meilensteine": [
+  {
+   "titel": "Leitbild + Soll",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "status": "erledigt"
+  },
+  {
+   "titel": "Entwürfe + Astra-Abstimmung",
+   "datum": "2026-12-16",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "Bau Phase 1 (IPSec/IKEv2)",
+   "datum": "2026-12-19",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "Testversion 1 (TestFlight)",
+   "datum": "2026-12-21",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "WireGuard per QR",
+   "datum": "2026-12-28",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "8 Sprachen fertig geprüft",
+   "datum": "2026-12-30",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "Freigabe-Prüfung Messlatte",
+   "datum": "2027-01-08",
+   "schaetzung": true,
+   "status": "offen"
+  },
+  {
+   "titel": "Veröffentlichung im App Store (nach Ihrem Ja und Klärung 5.4)",
+   "datum": "2027-01-15",
+   "schaetzung": true,
+   "status": "offen"
+  }
+ ],
  "festlegungen": [
   {
    "datum": "2026-12-14",
    "text": "Braucht Server-Verträge und Geld: App und Vergleich fertig bauen, Anbieter/Server als Frage."
   }
  ],
- "verlauf": [],
- "ergebnisse": []
+ "verlauf": [
+  {
+   "datum": "2026-12-14",
+   "text": "Start durch Konto 2: Leitbild NordVPN, Soll Heimtunnel, Hürden eingetragen."
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild und Soll",
+   "repo_pfad": "Apps/Heimtunnel/LEITBILD.md, Apps/Heimtunnel/SOLL.md",
+   "zweig": "claude/vpn-leitbild",
+   "datum": "2026-12-14",
+   "fassung": "1"
+  }
+ ],
+ "leitbild_info": {
+  "apple_id": "nein",
+  "icloud": "nein",
+  "web": "nein (nur Konto-Seite)"
+ }
 }
