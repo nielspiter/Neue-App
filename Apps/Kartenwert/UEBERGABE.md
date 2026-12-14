@@ -6,6 +6,7 @@ eigener Grundstil (eigenes Schriftpaar, Formensprache, kein KI-Look), Mindestabs
 in `SOLL.md`/`entwuerfe/abstimmung.md` prüfen und belegen, Design-Abstimmung mit Astra (Ergebnis Platz 1 gilt als freigegeben, Vorab-Zusage
 18:15), Kostenrahmen 40 $ gesamt; Stil-Werte zentral in `Recipe.swift` (`theme`). (b) Mit dem abgestimmten Platz 1 fertig bauen. (c) Übrige
 Aufgaben bis zur Testversion (TestFlight-Lauf 49312954999 prüfen). Bau/Test über GitHub Actions erlaubt (Nachtrag 18:25), nie vom Mac abhängig.
+Chat: **„1 App-Programmierung › Kartenwert (Teil 3)“** (session_017o49zACc5dG9ggESQmvfRD), Wecker `trig_011TmxVkQPgfie8rA9p8YTSR` (stündlich :35). Der alte Wecker `trig_01BJPrBzrz2C5kcgP9B5rSoS` auf Teil 2 ließ sich nicht löschen (Freigabe nötig); weckt er Teil 2, macht Teil 2 nichts.
 Jede Runde: `koordination/auftraege.md`, dann UEBERGABE.md, VERLAUF.md, `koordination/projektseite/projekte/kartenwert.json` (cznay1) nachziehen.
 
 
@@ -22,7 +23,7 @@ Jede Runde: `koordination/auftraege.md`, dann UEBERGABE.md, VERLAUF.md, `koordin
 
 **Offen aus koordination/auftraege.md (14.12. 17:15–18:25, noch nicht begonnen; Konto 1 > 85 %, sparsam):** Mindestabstand zum
 Marktführer prüfen (≥ 4 von 6 sichtbaren Punkten, ≥ 3 von 6 Aufbau-Punkten), Design-Abstimmung mit Astra (`entwuerfe/abstimmung.md`),
-„kein KI-Look“ als Punkt in `SOLL.md`. Bis dahin gilt der gebaute Stand (Platz 1). TestFlight-Lauf 49312954999 steht in der Warteschlange.
+„kein KI-Look“ als Punkt in `SOLL.md`. Bis dahin gilt der gebaute Stand (Platz 1). TestFlight: hochgeladen (Lauf 49312954999, 14.12.).
 
 (Ab hier Stand Konto 2:)
 
