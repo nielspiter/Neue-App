@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "CapCut: Video- und Fotoeditor (ByteDance)",
  "kurz": "Gradino: Foto/Video rein – Befund (schief, zu dunkel, Farbstich) und Reparatur mit einem Tipp, Probestreifen statt Regler, alles auf dem Gerät.",
- "aktualisiert": "2026-12-15 03:05 Wien",
- "von": "1 App-Programmierung › Foto-/Video-Bearbeitung (Teil 2) (Konto 2)",
+ "aktualisiert": "2026-12-15 03:25 Wien",
+ "von": "1 App-Programmierung › Foto-/Video-Bearbeitung (Teil 3) (Konto 2)",
  "ampel": "gruen",
- "fortschritt": 55,
- "stand": "App „Gradino“ gebaut, Prüflauf grün (13 Tests), Name und Symbol mit Astra abgestimmt. TestFlight wartet auf den App-Eintrag bei Apple (Ihr Handgriff, 3 Minuten).",
- "stand_datum": "2026-12-14",
- "naechstes": "TestFlight-Ergebnis, eigene Bezahlseite „Preiszettel“, Astra-Entwürfe abstimmen, Recherche nachholen.",
+ "fortschritt": 58,
+ "stand": "App „Gradino“ gebaut (Prüflauf grün). Neues helles Design nach Ihrem Standard (weiß, schwarzer Knopf, Cyan-Markierungen) entworfen, blind geprüft und eingebaut; Astra bewertet mit. TestFlight wartet auf den App-Eintrag bei Apple.",
+ "stand_datum": "2026-12-15",
+ "naechstes": "Astra-Urteil zum Design einarbeiten, eigene Bezahlseite „Preiszettel“, TestFlight sobald App-Eintrag da.",
  "niels_muss": "App-Eintrag „Gradino“ in App Store Connect anlegen (ca. 3 Min., Anleitung in der Frage).",
  "aufgaben": [
   {
@@ -405,6 +405,16 @@
    "ergebnis": "",
    "link": "",
    "stunden": 1
+  },
+  {
+   "nr": 39,
+   "phase": "Design",
+   "titel": "Design v2 nach Projektstandard (leicht, Cal AI): Claude 3 Grundstile + 20 Bildschirme, Blindprüfung, Astra 3 Grundstile, bis 3 Runden, Platz 1 einbauen",
+   "status": "in Arbeit",
+   "datum": "2026-12-15",
+   "ergebnis": "Runde 1: Stufenlicht v2 eingebaut (Zweitprüfer 3,90–3,95), Astra offen",
+   "link": "",
+   "stunden": 4
   }
  ],
  "meilensteine": [
@@ -450,15 +460,19 @@
   }
  ],
  "festlegungen": [
-  "Name Lichtprobe (Annahme)",
+  "Name Gradino (Claude + Astra einig)",
   "Alles auf dem Gerät, kein KI-Server in Version 1",
-  "Grundstil Farbmischkopf, Platz 1 je Bildschirm (vorab freigegeben)",
+  "Grundstil „Stufenlicht“ v2 nach Projektstandard (vorläufig, Astra bewertet)",
   "Preise 3,99 €/Monat, 24,99 €/Jahr, 49,99 € einmal (Annahme)"
  ],
  "verlauf": [
   {
    "datum": "2026-12-14 17:20",
    "text": "Konto 2 übernimmt (Konto 1 hatte als „Feinschnitt“ begonnen). Leitbild, Soll, Entwürfe Runde 1 fertig."
+  },
+  {
+   "datum": "2026-12-15 03:25",
+   "text": "Design v2 nach Projektstandard: 3 helle Grundstile, 20 Bildschirm-Entwürfe, blinde Zweitprüfung, Stil „Stufenlicht“ eingebaut; Astra-Auftrag gestellt."
   }
  ],
  "ergebnisse": [
@@ -489,6 +503,20 @@
    "zweig": "claude/fotobearbeitung-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
+  },
+  {
+   "titel": "Entwürfe v2 (leicht, Projektstandard)",
+   "repo_pfad": "Apps/Lichtprobe/entwuerfe/auswahl.html",
+   "zweig": "claude/fotobearbeitung-leitbild",
+   "fassung": "2",
+   "datum": "2026-12-15"
+  },
+  {
+   "titel": "Bewertung v2",
+   "repo_pfad": "Apps/Lichtprobe/entwuerfe/bewertung.md",
+   "zweig": "claude/fotobearbeitung-leitbild",
+   "fassung": "2",
+   "datum": "2026-12-15"
   }
  ],
  "leitbild_info": {

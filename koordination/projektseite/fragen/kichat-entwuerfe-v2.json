@@ -1,0 +1,150 @@
+{
+ "id": "kichat-entwuerfe-v2",
+ "projekt": "kichat",
+ "titel": "Nachgefragt: neues leichtes Design (Runde v2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht wie Cal AI, kein Papier, keine Stempel, keine Serifen“ ist der alte Stil „Rätselheft“ ersetzt. Drei helle Grundstile (Orchidee, Smaragd, Pflaume), je vier Bildschirme. Ein unabhängiger Prüfer, der nur die Bilder sah, fand „Smaragd“ am besten (leicht, menschlich, keiner anderen App ähnlich). Die App ist darauf umgestellt: weißer Grund, runder Sprech-Knopf als Erkennungszeichen, Betrugs-Check als feine Ampel-Leiste mit Wort. Grün ist nur Akzent, nie Hintergrund. Astra bewertet gerade dieselben Bilder und entwirft eigene; weicht sie ab, gibt es bis zu zwei weitere Runden. Vorab freigegeben, Sie können jederzeit anders wählen.",
+ "stile": [
+  {
+   "name": "Orchidee",
+   "marke": "",
+   "inspiration": "Cal AI (leicht, Weißraum, eine Akzentfarbe)",
+   "text": "Kühles Hellgrau, weiße Karten mit Hauch-Schatten, Akzent Orchidee. Prüfer: zu nah an einer anderen eigenen App (Tinten-Lila) und an Warn-Rot.",
+   "vars": {
+    "--ac": "#A4268F"
+   }
+  },
+  {
+   "name": "Smaragd",
+   "marke": "empfehlung",
+   "inspiration": "Cal AI (leicht, Weißraum, eine Akzentfarbe)",
+   "text": "Reines Weiß, feine Linien statt Karten, Akzent Smaragd nur für Knöpfe und Auswahl. Prüfer: am leichtesten und ruhigsten, keiner anderen eigenen App ähnlich. Empfohlen und eingebaut.",
+   "vars": {
+    "--ac": "#0E7C53"
+   }
+  },
+  {
+   "name": "Pflaume",
+   "marke": "",
+   "inspiration": "Cal AI (leicht, Weißraum, eine Akzentfarbe)",
+   "text": "Fast Weiß, getönte Flächen, schwarzer Hauptknopf. Prüfer: wirkt trüb und nach typischem KI-Lila.",
+   "vars": {
+    "--ac": "#6E2A8C"
+   }
+  }
+ ],
+ "zweig": "claude/kichat-leitbild",
+ "bildschirme": [
+  {
+   "titel": "1 Fragen (Start)",
+   "varianten": [
+    {
+     "name": "Stil Orchidee",
+     "text": "Kühles Hellgrau, weiße Karten mit Hauch-Schatten, Akzent Orchidee. Prüfer: zu nah an einer anderen eigenen App (Tinten-Lila) und an Warn-Rot.",
+     "bild_repo": "Apps/Nachgefragt/entwuerfe/v2/bilder/A-Fragen.jpg",
+     "zweig": "claude/kichat-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Stil Smaragd",
+     "text": "Reines Weiß, feine Linien statt Karten, Akzent Smaragd nur für Knöpfe und Auswahl. Prüfer: am leichtesten und ruhigsten, keiner anderen eigenen App ähnlich. Empfohlen und eingebaut.",
+     "bild_repo": "Apps/Nachgefragt/entwuerfe/v2/bilder/B-Fragen.jpg",
+     "zweig": "claude/kichat-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Stil Pflaume",
+     "text": "Fast Weiß, getönte Flächen, schwarzer Hauptknopf. Prüfer: wirkt trüb und nach typischem KI-Lila.",
+     "bild_repo": "Apps/Nachgefragt/entwuerfe/v2/bilder/C-Fragen.jpg",
+     "zweig": "claude/kichat-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "2 Antwort",
+   "varianten": [
+    {
+     "name": "Stil Orchidee",
+     "text": "Kühles Hellgrau, weiße Karten mit Hauch-Schatten, Akzent Orchidee. Prüfer: zu nah an einer anderen eigenen App (Tinten-Lila) und an Warn-Rot.",
+     "bild_repo": "Apps/Nachgefragt/entwuerfe/v2/bilder/A-Antwort.jpg",
+     "zweig": "claude/kichat-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Stil Smaragd",
+     "text": "Reines Weiß, feine Linien statt Karten, Akzent Smaragd nur für Knöpfe und Auswahl. Prüfer: am leichtesten und ruhigsten, keiner anderen eigenen App ähnlich. Empfohlen und eingebaut.",
+     "bild_repo": "Apps/Nachgefragt/entwuerfe/v2/bilder/B-Antwort.jpg",
+     "zweig": "claude/kichat-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Stil Pflaume",
+     "text": "Fast Weiß, getönte Flächen, schwarzer Hauptknopf. Prüfer: wirkt trüb und nach typischem KI-Lila.",
+     "bild_repo": "Apps/Nachgefragt/entwuerfe/v2/bilder/C-Antwort.jpg",
+     "zweig": "claude/kichat-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "3 Betrugs-Check",
+   "varianten": [
+    {
+     "name": "Stil Orchidee",
+     "text": "Kühles Hellgrau, weiße Karten mit Hauch-Schatten, Akzent Orchidee. Prüfer: zu nah an einer anderen eigenen App (Tinten-Lila) und an Warn-Rot.",
+     "bild_repo": "Apps/Nachgefragt/entwuerfe/v2/bilder/A-Betrugs-Check.jpg",
+     "zweig": "claude/kichat-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Stil Smaragd",
+     "text": "Reines Weiß, feine Linien statt Karten, Akzent Smaragd nur für Knöpfe und Auswahl. Prüfer: am leichtesten und ruhigsten, keiner anderen eigenen App ähnlich. Empfohlen und eingebaut.",
+     "bild_repo": "Apps/Nachgefragt/entwuerfe/v2/bilder/B-Betrugs-Check.jpg",
+     "zweig": "claude/kichat-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Stil Pflaume",
+     "text": "Fast Weiß, getönte Flächen, schwarzer Hauptknopf. Prüfer: wirkt trüb und nach typischem KI-Lila.",
+     "bild_repo": "Apps/Nachgefragt/entwuerfe/v2/bilder/C-Betrugs-Check.jpg",
+     "zweig": "claude/kichat-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "4 Meine Zettel",
+   "varianten": [
+    {
+     "name": "Stil Orchidee",
+     "text": "Kühles Hellgrau, weiße Karten mit Hauch-Schatten, Akzent Orchidee. Prüfer: zu nah an einer anderen eigenen App (Tinten-Lila) und an Warn-Rot.",
+     "bild_repo": "Apps/Nachgefragt/entwuerfe/v2/bilder/A-Meine-Zettel.jpg",
+     "zweig": "claude/kichat-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Stil Smaragd",
+     "text": "Reines Weiß, feine Linien statt Karten, Akzent Smaragd nur für Knöpfe und Auswahl. Prüfer: am leichtesten und ruhigsten, keiner anderen eigenen App ähnlich. Empfohlen und eingebaut.",
+     "bild_repo": "Apps/Nachgefragt/entwuerfe/v2/bilder/B-Meine-Zettel.jpg",
+     "zweig": "claude/kichat-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Stil Pflaume",
+     "text": "Fast Weiß, getönte Flächen, schwarzer Hauptknopf. Prüfer: wirkt trüb und nach typischem KI-Lila.",
+     "bild_repo": "Apps/Nachgefragt/entwuerfe/v2/bilder/C-Meine-Zettel.jpg",
+     "zweig": "claude/kichat-leitbild",
+     "marke": ""
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Empfehlung bauen (vorausgewählt)",
+  "Orchidee",
+  "Pflaume"
+ ],
+ "empfehlung": "Empfehlung bauen (vorausgewählt)",
+ "status": "erledigt",
+ "datum": "2026-12-15"
+}
