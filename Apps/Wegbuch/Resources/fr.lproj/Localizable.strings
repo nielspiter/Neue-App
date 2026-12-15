@@ -324,6 +324,7 @@
 "more.rule.odo.when" = "en fin de mois";
 "reminder.odo.title" = "Relevez le compteur";
 "reminder.odo.text" = "Fin du mois : saisissez le relevé du compteur pour garder la chaîne complète.";
+"editor.rememberPlace" = "Enregistrer la destination comme lieu";
 "merge.title" = "Fusionner les trajets ?";
 "merge.message" = "Le trajet suivant (%@–%@) sera ajouté. Les deux modifications restent visibles dans le journal.";
 "merge.confirm" = "Fusionner";

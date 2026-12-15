@@ -738,4 +738,18 @@ final class WegbuchTests: XCTestCase {
         let dates = Rules.odoReminderDates(now: date(2026, 12, 15), readings: [read], count: 2, calendar: cal)
         XCTAssertEqual(dates.map { cal.component(.month, from: $0) }, [1, 2])
     }
+
+    // MARK: Ziel als Ort merken
+
+    func testPlaceDraftOnlyForUnknownDestination() {
+        var t = trip(date(2026, 12, 7), purpose: .business, to: "Ringstr. 5, Linz")
+        t.partner = "Huber KG"
+        let draft = Rules.placeDraft(from: t, places: [])
+        XCTAssertEqual(draft?.name, "Huber KG")
+        XCTAssertEqual(draft?.address, "Ringstr. 5, Linz")
+        XCTAssertEqual(draft?.purpose, .business)
+        let saved = Place(name: "Huber", address: "ringstr. 5, linz", purpose: .business)
+        XCTAssertNil(Rules.placeDraft(from: t, places: [saved]))
+        XCTAssertNil(Rules.placeDraft(from: trip(date(2026, 12, 7)), places: []))
+    }
 }

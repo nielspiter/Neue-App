@@ -688,3 +688,16 @@ extension Rules {
         return result
     }
 }
+
+// MARK: Ziel als Ort merken (VIDEO_AUSWERTUNG Prio 3)
+
+extension Rules {
+    /// Vorlage für „Ziel als Ort merken“: nur wenn das Ziel noch zu keinem gespeicherten Ort passt.
+    /// Name = Geschäftspartner (falls vorhanden), Zweck und Partner aus der Fahrt.
+    static func placeDraft(from trip: Trip, places: [Place]) -> Place? {
+        let target = trip.to.trimmed
+        guard !target.isEmpty, !places.contains(where: { matches(target, $0) }) else { return nil }
+        let partner = trip.purpose == .business ? trip.partner.trimmed : ""
+        return Place(name: partner, address: target, purpose: trip.purpose, partner: partner)
+    }
+}

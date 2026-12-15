@@ -324,6 +324,7 @@
 "more.rule.odo.when" = "am Monatsende";
 "reminder.odo.title" = "Tachostand ablesen";
 "reminder.odo.text" = "Monatsende: Tragen Sie den Stand vom Tacho ein, dann bleibt die Kette lückenlos.";
+"editor.rememberPlace" = "Ziel als Ort merken";
 "merge.title" = "Fahrten zusammenführen?";
 "merge.message" = "Die nächste Fahrt (%@–%@) wird angehängt. Beide Änderungen bleiben im Protokoll sichtbar.";
 "merge.confirm" = "Zusammenführen";

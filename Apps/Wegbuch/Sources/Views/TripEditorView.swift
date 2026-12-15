@@ -24,6 +24,7 @@ struct TripEditorView: View {
     @State private var returnDraft: Trip?
     @State private var splitting = false
     @State private var mergeTarget: Trip?
+    @State private var newPlace: Place?
     @State private var routeOptions: [Double] = []
     @State private var routeState: RouteState = .idle
 
@@ -92,6 +93,11 @@ struct TripEditorView: View {
                                 }
                             }
                         }
+                    }
+                }
+                if let draft = Rules.placeDraft(from: trip, places: store.places) {
+                    Section {
+                        Button(T("editor.rememberPlace")) { newPlace = draft }
                     }
                 }
                 if !trip.from.trimmed.isEmpty && !trip.to.trimmed.isEmpty {
@@ -171,6 +177,9 @@ struct TripEditorView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save"), action: save).disabled(isEdit && changeReason.trimmed.isEmpty)
                 }
+            }
+            .sheet(item: $newPlace) { draft in
+                PlaceForm(place: draft)
             }
             .sheet(item: $returnDraft) { draft in
                 TripEditorView(mode: .new, presetTrip: draft)

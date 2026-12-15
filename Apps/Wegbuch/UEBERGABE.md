@@ -4,6 +4,9 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~03:15 Wien (Konto 2, Teil 5): **„Ziel als Ort merken“** im Fahrt-Blatt (Prio 3, nicht kompiliert): Knopf erscheint, wenn das Ziel zu
+  keinem gespeicherten Ort passt (`Rules.placeDraft`: Name = Geschäftspartner, Zweck/Partner aus der Fahrt), öffnet `PlaceForm` vorbefüllt.
+  1 Text × 8 Sprachen, 1 Test. Store-Beschreibung FR/ES/IT/PT/NL/PL läuft bei einem Hilfs-Agenten (STORE.md).
 - 15.12.2026 ~03:05 Wien (Konto 2, Teil 5): **Prio 2 aus VIDEO_AUSWERTUNG fertig** (nicht kompiliert): (a) **Zuhause/Büro im Einstieg**
   (`FirstSetupView.placesBlock`, freiwillig; `Place.role` neu (`PlaceRole` home/work, optional → alte Daten lesbar), `Rules.setupPlaces`,
   `Rules.isHomeWork` → Vorschlag **Arbeitsweg** mit Begründung `SuggestionBasis.homeWork` „die Fahrt verbindet Zuhause und Büro“);

@@ -324,6 +324,7 @@
 "more.rule.odo.when" = "at the end of each month";
 "reminder.odo.title" = "Read your odometer";
 "reminder.odo.text" = "End of the month: enter your odometer reading to keep the chain complete.";
+"editor.rememberPlace" = "Save destination as place";
 "merge.title" = "Merge trips?";
 "merge.message" = "The next trip (%@–%@) will be attached. Both changes stay visible in the log.";
 "merge.confirm" = "Merge";

@@ -324,6 +324,7 @@
 "more.rule.odo.when" = "a final de mes";
 "reminder.odo.title" = "Anota el cuentakilómetros";
 "reminder.odo.text" = "Fin de mes: anota la lectura para que la cadena siga completa.";
+"editor.rememberPlace" = "Guardar destino como lugar";
 "merge.title" = "¿Unir viajes?";
 "merge.message" = "Se añadirá el siguiente viaje (%@–%@). Ambos cambios quedan visibles en el registro.";
 "merge.confirm" = "Unir";

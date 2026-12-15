@@ -324,6 +324,7 @@
 "more.rule.odo.when" = "na koniec miesiąca";
 "reminder.odo.title" = "Odczytaj licznik";
 "reminder.odo.text" = "Koniec miesiąca: wpisz stan licznika, aby ciąg był kompletny.";
+"editor.rememberPlace" = "Zapisz cel jako miejsce";
 "merge.title" = "Połączyć przejazdy?";
 "merge.message" = "Następny przejazd (%@–%@) zostanie dołączony. Obie zmiany pozostaną widoczne w dzienniku.";
 "merge.confirm" = "Połącz";
