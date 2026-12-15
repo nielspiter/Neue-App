@@ -8,7 +8,7 @@ Daten bleiben auf dem Gerät. Zweig `claude/schlaf-leitbild` (vom Sammelzweig `c
 Dieser Chat hat auf Anweisung des Inhabers (an-zweiten-zugang.md 17:55/18:25) 10 neue App-Chats angelegt und allen 21 Konto-2-Chats
 (20 Apps + Videos) je einen stündlichen Wecker gegeben; die Wecker schaltet eine einmalige Runde Mi 16.12. 9:00 Wien ab
 (trig_015u4GiZSb4dS7XEFEA2juuL). Liste: koordination/konto2-chats.md, Startaufträge: koordination/start-konto2/ (cznay1).
-Eigener Wecker: „Wecker › Schlaf-Tagebuch (stündlich)“ trig_01HmzwBgiRyrpH6b7fd7f3o3 (Teil 2; alter Wecker trig_01UeFxyf9ZyB5jGqjuo5Huu1 gehörte Teil 1). Startauftrag: koordination/start-konto2/schlaf.md.
+Eigener Wecker: „Wecker › Schlaf-Tagebuch (stündlich)“ trig_01TcUjzdmS4ePJtwkvJozYyH (Teil 3, session_017o49zEm2LaZqobS6UDsEWN). Startauftrag: koordination/start-konto2/schlaf.md.
 
 ## Übergabe von Konto 1 an Konto 2 (14.12.2026 ca. 17:25 Wien)
 Konto 1 hört nach Regel 18:05 hier auf; folgendes ist fertig oder läuft:
