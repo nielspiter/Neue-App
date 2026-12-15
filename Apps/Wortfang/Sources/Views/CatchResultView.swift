@@ -2,8 +2,8 @@ import SwiftUI
 import PhotoCore
 
 /// Ergebnis nach dem Foto (Entwurf Fangen V2, Platz 1): oben das eigene Foto mit nummerierten Marken an den Dingen,
-/// darunter je Wort eine Zeile mit Artikel, Wort, Übersetzung, Beispielsatz und Sicherheit als Wort
-/// („sicher“ / „ziemlich“ / Stempel „bitte prüfen“). Unten Szenen-Name und „Als Szene sichern“ – Foto bis Szene in 3 Tipps.
+/// darunter je Wort eine Zeile mit Artikel, Wort, Übersetzung, Beispielsatz und Prüfstand als Wort
+/// („Vorschlag“ / Stempel „bitte prüfen“ / „geprüft“, Astra P0 Nr. 1: nie „sicher“, solange niemand geprüft hat). Unten Szenen-Name und „Als Szene sichern“ – Foto bis Szene in 3 Tipps.
 struct CatchResultView: View {
     @Environment(WortSpeicher.self) private var store
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
@@ -100,6 +100,10 @@ struct CatchResultView: View {
                 Spacer(minLength: 8)
                 Etikett(Lernsprache.name(target))
             }
+            Text(T("catch.suggestions.note"))
+                .schrift(.notiz)
+                .foregroundStyle(Stil.leise)
+                .fixedSize(horizontal: false, vertical: true)
             if isDemo { DemoPill() }
         }
     }
@@ -191,7 +195,7 @@ struct CaughtRow: View {
                             Text(word.example).schrift(.notiz).italic().foregroundStyle(Stil.tinte)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        if word.trust != .high {
+                        if word.brauchtPruefung {
                             Text(word.note.isEmpty ? T("catch.tapToFix") : word.note)
                                 .schrift(.notiz)
                                 .foregroundStyle(Stil.leise)
@@ -221,15 +225,15 @@ struct CaughtRow: View {
         .padding(.vertical, 10)
     }
 
+    /// Prüfstand: „geprüft“ erst nach dem Nutzer, sonst „Vorschlag“; unsichere Vorschläge mit Stempel „bitte prüfen“.
     @ViewBuilder
     private var sicherheit: some View {
-        switch word.trust {
-        case .high:
-            Etikett(T("catch.trust.high"), farbe: Stil.tinte)
-        case .medium:
-            Etikett(T("catch.trust.medium"), farbe: Stil.tinte)
-        case .low:
+        if word.geprueft {
+            Etikett(T("word.status.checked"), farbe: Stil.akzentText)
+        } else if word.brauchtPruefung {
             PruefStempel()
+        } else {
+            Etikett(T("word.status.suggestion"), farbe: Stil.tinte)
         }
     }
 }
@@ -277,8 +281,8 @@ struct CaughtEditSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         var word = draft
-                        // Vom Nutzer geprüft: gilt als sicher.
-                        word.confidence = "high"
+                        // Vom Nutzer geprüft: gilt als geprüft und darf in die Wiederholung.
+                        word.geprueft = true
                         word.note = ""
                         onSave(word)
                         dismiss()

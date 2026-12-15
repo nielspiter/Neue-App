@@ -67,16 +67,18 @@ enum AppRecipe {
         showsMedicalDisclaimer: false
     )
 
-    /// Bezahlseite „Beleg mit Abbuchungstag“ (Entwurf Bezahlseite V2, Platz 1) mit dem ruhigen Aufbau des Kerns (`calm`):
-    /// zuerst, was gratis bleibt; dann, was „Voll“ dazu bringt; beide Preise (Jahr vorausgewählt); Tag der Abbuchung,
-    /// Erinnerung und Kündigen-Hinweis setzt der Kern aus den Angaben bei Apple. Nichts wird versprochen, was es nicht gibt.
+    /// Bezahlseite nach Astra 7-a „Der klare Vertrag“ (Runde 2, Platz 1) im ruhigen Aufbau des Kerns (`calm`):
+    /// zuerst der konkrete Nutzen (Kopf und Unterzeile), dann beide Tarife mit ehrlichem Preis (Jahr vorausgewählt),
+    /// Tag der ersten Abbuchung, Erinnerung und Kündigen setzt der Kern aus den Angaben bei Apple; was gratis bleibt, steht dabei.
+    /// Was der Kern nicht zeigen kann (Nutzen mit fetten Stichworten, „Heute: 0 €“, „Gratis weitermachen“), zeigt die
+    /// eigene Seite `VertragView` davor (Ich → Abo und Käufe).
     static var paywall: PaywallContent {
         PaywallContent(
             headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
             benefits: [
-                PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.photos"), freeValue: "3", premiumValue: "∞"),
                 PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.text")),
+                PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.photos"), freeValue: "3", premiumValue: "∞"),
                 PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("paywall.b.round"), freeValue: "✓", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "books.vertical", text: T("paywall.b.starter"), freeValue: "✓", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "nosign", text: T("paywall.b.noads"), freeValue: "✓", premiumValue: "✓")
@@ -139,17 +141,19 @@ enum AppRecipe {
     }
 
     /// Kamera und Auswertung. Übertragen werden nur das Foto (verkleinert, vom Kern) und die Angaben in `context`
-    /// (Lernsprache, Sprache der App, Niveau), siehe Datenblatt.
+    /// (Lernsprache, Erklärsprache, Niveau), siehe Datenblatt.
     static func scanConfig() -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("fang.title"),
             tips: [T("fang.tip1"), T("fang.tip2"), T("fang.tip3")],
             analyzingSteps: [T("fang.step1"), T("fang.step2"), T("fang.step3")],
+            // Astra P0 Nr. 4: vor dem ersten Hochladen in der Zustimmung des Kerns sagen, was genau übertragen wird.
+            consentNote: T("consent.note"),
             autoAnalyzeAfterFirstShot: true,
             context: {
                 [
                     "target_language": Lernsprache.code,
-                    "native_language": AppSprache.code,
+                    "native_language": Erklaersprache.code,
                     "level": UserDefaults.standard.string(forKey: levelKey) ?? "beginner"
                 ]
             }

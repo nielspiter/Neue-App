@@ -33,6 +33,14 @@ struct WordCard: Codable, Identifiable, Hashable {
     /// Lage des Dings im eigenen Foto (Mitte, Anteil 0…1 von links und von oben), wenn die KI sie geliefert hat.
     var px: Double?
     var py: Double?
+    /// Vom Nutzer bestätigt oder geändert (Astra P0: „geprüft“ nur dann). Fehlt in älteren Daten.
+    var confirmed: Bool?
+
+    /// Geprüft: vom Nutzer bestätigt oder aus dem mitgelieferten Startpaket. Alles andere ist ein Vorschlag der KI.
+    var istGeprueft: Bool { confirmed == true || starterID != nil }
+
+    /// Darf in die Wiederholung: unsichere Vorschläge („bitte prüfen“) erst nach dem OK des Nutzers.
+    var wiederholbar: Bool { !needsReview }
 
     /// Lage im Foto, falls bekannt.
     var lage: CGPoint? {
@@ -72,8 +80,10 @@ struct SceneEntry: Codable, Identifiable, Hashable {
     var starterID: String?
     var symbol: String
     var words: [WordCard]
-    /// Gehört zur Reise (Reiter „Reise“ in Szenen); fehlt in älteren Daten.
+    /// Gehört zur Reise (Schalter „Für die Reise“); fehlt in älteren Daten.
     var trip: Bool?
+    /// Anlass (Gliederung in „Szenen“, z. B. "essen"), vom Nutzer gewählt; sonst ermittelt (`Anlass.fuer`).
+    var anlass: String?
 
     var isStarter: Bool { starterID != nil }
 
@@ -83,7 +93,8 @@ struct SceneEntry: Codable, Identifiable, Hashable {
         return title.isEmpty ? T("scene.untitled") : title
     }
 
-    func dueCount(now: Date) -> Int { words.filter { $0.due <= now }.count }
+    /// Fällige Wörter der Szene (nur solche, die in die Wiederholung dürfen).
+    func dueCount(now: Date) -> Int { words.filter { $0.wiederholbar && $0.due <= now }.count }
 }
 
 /// Antwort des Proxy-Rezepts `wortfang` (proxy/src/recipes/wortfang.ts). Großzügig gelesen: Fehlt ein Feld, gilt ein leerer Wert.
@@ -138,6 +149,8 @@ struct CaughtWord: Codable, Identifiable, Hashable {
     /// Mitte des Dings im Foto (0…1 von links / von oben); fehlt bei älteren Antworten.
     var x: Double?
     var y: Double?
+    /// Vom Nutzer im Ergebnis geprüft (geändert oder bestätigt); wird nicht übertragen.
+    var geprueft = false
 
     enum CodingKeys: String, CodingKey {
         case lemma, article, plural, example, exampleTranslation = "example_translation", translation, confidence, note, x, y
@@ -183,11 +196,15 @@ struct CaughtWord: Codable, Identifiable, Hashable {
     var display: String { WordCard.join(article, lemma) }
     var trust: Confidence { Confidence(confidence) }
 
+    /// Unsicher erkannt und noch nicht geprüft: kommt erst nach dem OK des Nutzers in die Wiederholung.
+    var brauchtPruefung: Bool { !geprueft && trust != .high }
+
     /// Als Lernwort speichern: unsichere Wörter bleiben „bitte prüfen“, bis der Nutzer sie bestätigt oder ändert.
     func card(language: String, now: Date) -> WordCard {
         WordCard(language: language, lemma: lemma, article: article, plural: plural, example: example,
                  exampleTranslation: exampleTranslation, translation: translation, confidence: confidence,
-                 needsReview: trust != .high, due: now, px: lage.map { Double($0.x) }, py: lage.map { Double($0.y) })
+                 needsReview: brauchtPruefung, due: now, px: lage.map { Double($0.x) }, py: lage.map { Double($0.y) },
+                 confirmed: geprueft ? true : nil)
     }
 }
 

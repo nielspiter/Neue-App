@@ -1,32 +1,57 @@
 import SwiftUI
 import PhotoCore
 
-/// „Szenen“ (Entwurf Szenen V2, Platz 1): Reiter „Meine“, „Startpaket“, „Reise“; jede Szene als Zeile mit Foto-Ausschnitt,
-/// Name, Wortzahl, fällig und Datum, rechts ein Mini-Stapel. Das Startpaket zusätzlich als schlichte zweispaltige Liste.
+/// „Szenen“ (Astra 4-b „Anlassindex“, im Prägeband-Stil gebaut): Suche oben, Filter „Alle · Eigene Fotos · Startpaket“,
+/// darunter die Szenen nach Anlass gegliedert mit großen Nummern (01 Essen & Trinken, 02 Unterwegs, 03 Zu Hause …).
+/// Eigene Fotos und Startpaket stehen gemischt; je Szene Vorschaubild, Herkunft und fällige Wörter.
 struct ScenesView: View {
     @Environment(WortSpeicher.self) private var store
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
-    @State private var reiter = "mine"
+    @State private var filter = "all"
+    @State private var suche = ""
     let onCatch: () -> Void
 
     private var all: [SceneEntry] { store.sceneList(language: target) }
-    private var mine: [SceneEntry] { all.filter { !$0.isStarter } }
     private var starter: [SceneEntry] { all.filter(\.isStarter) }
-    private var trip: [SceneEntry] { all.filter { $0.trip == true } }
+
+    /// Szenen nach Filter und Suche (Titel, Wort oder Übersetzung).
+    private var gefiltert: [SceneEntry] {
+        let nachArt: [SceneEntry]
+        switch filter {
+        case "own": nachArt = all.filter { !$0.isStarter }
+        case "starter": nachArt = starter
+        default: nachArt = all
+        }
+        let frage = Eingabe.normal(suche)
+        guard !frage.isEmpty else { return nachArt }
+        return nachArt.filter { scene in
+            if Eingabe.normal(scene.displayTitle).contains(frage) { return true }
+            return scene.words.contains {
+                Eingabe.normal($0.display).contains(frage) || Eingabe.normal($0.translation).contains(frage)
+            }
+        }
+    }
 
     var body: some View {
-        NavigationStack {
+        let gruppen = Anlass.gruppen(gefiltert, startszenen: starter)
+        return NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    SeitenKopf(titel: T("scenes.title"))
-                    VStack(alignment: .leading, spacing: 0) {
-                        reiterLeiste
-                        inhalt
-                            .background(Stil.karte)
-                            .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
+                    SeitenKopf(titel: T("scenes.title"), zusatz: T("scenes.count", all.count))
+                    suchfeld
+                    filterLeiste
+                    Rectangle().fill(Stil.linie).frame(height: Stil.strich)
+                    if gruppen.isEmpty {
+                        leer
+                    } else {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(gruppen) { gruppe in
+                                gruppenBlock(gruppe, letzte: gruppe.id == gruppen.last?.id)
+                            }
+                        }
                     }
-                    if reiter == "mine" && !starter.isEmpty {
-                        startpaketTabelle
+                    if filter != "starter" && all.allSatisfy(\.isStarter) {
+                        Button(T("scenes.mine.catch"), action: onCatch).buttonStyle(WortRandTaste())
                     }
                 }
                 .padding(.horizontal, Stil.rand)
@@ -40,27 +65,45 @@ struct ScenesView: View {
         }
     }
 
-    private var reiterLeiste: some View {
-        HStack(spacing: 6) {
-            reiterKnopf("mine", T("scenes.tab.mine") + " · \(mine.count)")
-            reiterKnopf("starter", T("scenes.tab.starter") + " · \(starter.count)")
-            reiterKnopf("trip", T("scenes.tab.trip"))
-            Spacer(minLength: 0)
+    private var suchfeld: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(Stil.leise).accessibilityHidden(true)
+            TextField(T("scenes.search"), text: $suche)
+                .schrift(.text)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled(true)
+        }
+        .padding(.horizontal, 10)
+        .frame(minHeight: 44)
+        .wortFlaeche()
+    }
+
+    private var filterLeiste: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) { filterKnoepfe }
+            VStack(alignment: .leading, spacing: 6) { filterKnoepfe }
         }
     }
 
-    private func reiterKnopf(_ id: String, _ titel: String) -> some View {
-        let aktiv = reiter == id
+    @ViewBuilder
+    private var filterKnoepfe: some View {
+        filterKnopf("all", T("scenes.filter.all"))
+        filterKnopf("own", T("scenes.filter.own"))
+        filterKnopf("starter", T("scenes.filter.starter"))
+    }
+
+    private func filterKnopf(_ id: String, _ titel: String) -> some View {
+        let aktiv = filter == id
         return Button {
             if !aktiv { Haptics.tick() }
-            reiter = id
+            filter = id
         } label: {
             Text(titel)
                 .schrift(.notizStark)
                 .foregroundStyle(aktiv ? Stil.aufAkzent : Stil.tinte)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 10)
+                .padding(.vertical, 6)
                 .frame(minHeight: 36)
                 .background(aktiv ? Stil.akzent : Stil.karte)
                 .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
@@ -69,73 +112,52 @@ struct ScenesView: View {
         .accessibilityAddTraits(aktiv ? .isSelected : [])
     }
 
-    @ViewBuilder
-    private var inhalt: some View {
-        switch reiter {
-        case "starter":
-            if starter.isEmpty {
-                leer(T("scenes.starter.missing", Lernsprache.name(target)), knopf: nil)
-            } else {
-                zeilen(starter)
-            }
-        case "trip":
-            if trip.isEmpty {
-                leer(T("scenes.trip.empty"), knopf: nil)
-            } else {
-                zeilen(trip)
-            }
-        default:
-            if mine.isEmpty {
-                leer(T("scenes.mine.empty"), knopf: T("scenes.mine.catch"))
-            } else {
-                zeilen(mine)
-            }
-        }
-    }
-
-    private func zeilen(_ liste: [SceneEntry]) -> some View {
-        VStack(spacing: 0) {
-            ForEach(Array(liste.enumerated()), id: \.element.id) { index, scene in
-                NavigationLink(value: scene.id) { SceneRow(scene: scene, now: CoreClock.now) }
-                    .buttonStyle(.plain)
-                if index < liste.count - 1 {
-                    Rectangle().fill(Stil.regel).frame(height: Stil.haar)
+    /// Ein Anlass: große Nummer links (Staatliches, Prägeband-Blau), Name und die Szenen rechts.
+    private func gruppenBlock(_ gruppe: AnlassGruppe, letzte: Bool) -> some View {
+        HStack(alignment: .top, spacing: Stil.abstand) {
+            Text(String(format: "%02d", gruppe.nummer))
+                .schrift(.kopf)
+                .foregroundStyle(Stil.akzentText)
+                .frame(minWidth: 44, alignment: .leading)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(Anlass.name(gruppe.code))
+                    .schrift(.titel)
+                    .foregroundStyle(Stil.tinte)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+                    .padding(.bottom, 2)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(gruppe.szenen) { scene in
+                    NavigationLink(value: scene.id) { SceneRow(scene: scene, now: CoreClock.now) }
+                        .buttonStyle(.plain)
                 }
             }
         }
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) {
+            if !letzte { Rectangle().fill(Stil.regel).frame(height: Stil.haar) }
+        }
     }
 
-    private func leer(_ text: String, knopf: String?) -> some View {
+    private var leer: some View {
         VStack(alignment: .leading, spacing: Stil.abstand) {
-            Text(text).schrift(.text).foregroundStyle(Stil.leise)
+            Text(leerText).schrift(.text).foregroundStyle(Stil.leise)
                 .fixedSize(horizontal: false, vertical: true)
-            if let knopf {
-                Button(knopf, action: onCatch).buttonStyle(WortRandTaste())
+            if filter == "own" && suche.isEmpty {
+                Button(T("scenes.mine.catch"), action: onCatch).buttonStyle(WortRandTaste())
             }
         }
-        .padding(Stil.abstand)
+        .padding(.vertical, Stil.abstand)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Startpaket als zweispaltige Textliste: Name und Wortzahl.
-    private var startpaketTabelle: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Etikett(T("scenes.starter.label", Lernsprache.name(target)))
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)], spacing: 0) {
-                ForEach(starter) { scene in
-                    NavigationLink(value: scene.id) {
-                        HStack {
-                            Text(scene.displayTitle).schrift(.text).foregroundStyle(Stil.tinte).lineLimit(1)
-                            Spacer(minLength: 4)
-                            Text("\(scene.words.count)").schrift(.textStark).foregroundStyle(Stil.tinte)
-                        }
-                        .padding(.vertical, 8)
-                        .overlay(alignment: .bottom) { Rectangle().fill(Stil.linie).frame(height: Stil.haar) }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
+    private var leerText: String {
+        if !suche.trimmingCharacters(in: .whitespaces).isEmpty { return T("scenes.search.none") }
+        switch filter {
+        case "own": return T("scenes.mine.empty")
+        case "starter": return T("scenes.starter.missing", Lernsprache.name(target))
+        default: return T("scenes.mine.empty")
         }
     }
 }
@@ -196,6 +218,17 @@ struct SceneDetailView: View {
                     .listRowInsets(EdgeInsets())
             }
             Section {
+                Picker(selection: Binding(
+                    get: { Anlass.fuer(scene, startszenen: store.sceneList(language: scene.language).filter(\.isStarter)) },
+                    set: { store.setAnlass(scene.id, $0) }
+                )) {
+                    ForEach(Anlass.reihenfolge, id: \.self) { code in
+                        Text(Anlass.name(code)).tag(code)
+                    }
+                } label: {
+                    Text(T("scene.occasion")).schrift(.text)
+                }
+                .disabled(scene.isStarter)
                 Toggle(isOn: Binding(get: { scene.trip == true }, set: { store.setTrip(scene.id, $0) })) {
                     Text(T("scene.trip")).schrift(.text)
                 }

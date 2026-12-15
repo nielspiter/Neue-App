@@ -1,29 +1,13 @@
 import SwiftUI
+import StoreKit
 import PhotoCore
 
-/// „Ich“ (Entwurf Ich V2, Platz 1): oben der Lernausweis (Lernsprache, Niveau, Anlass, Abreise, Minuten je Tag,
-/// Erinnerung), darunter die Serie als 7 Kästchen der Woche mit dem freien Tag, dann die Sprache der App direkt sichtbar
-/// („Wie das iPhone“ + 8 Sprachen in zwei Spalten), das Datenblatt, Abo und die Einstellungen des Kerns.
-struct ProfileView: View {
-    @Environment(CoreServices.self) private var core
-    @Environment(WortSpeicher.self) private var store
-    @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
-    @AppStorage(AppSprache.key) private var language = ""
-    @AppStorage(AppRecipe.minutesKey) private var minutes = 10
-    @AppStorage(AppRecipe.levelKey) private var level = "beginner"
-    @AppStorage(AppRecipe.reasonKey) private var reason = ""
-    @AppStorage(Erinnerung.enabledKey) private var reminder = false
-    @AppStorage(Erinnerung.hourKey) private var reminderHour = 19
-    @AppStorage(Erinnerung.minuteKey) private var reminderMinute = 0
-    @AppStorage(Reise.ortKey) private var reiseOrt = ""
-    @AppStorage(Reise.datumKey) private var reiseDatum: Double = 0
-    @State private var zeigeReise = false
-    @State private var zeigeErinnerung = false
+/// Namen für Niveau und Anlass (Fragebogen-Antworten), gemeinsam für „Ich“ und „Plan ändern“.
+enum LernZiel {
+    static let niveaus = ["beginner", "basics", "good"]
+    static let anlaesse = ["travel", "move", "partner", "job", "fun"]
 
-    private static let niveaus = ["beginner", "basics", "good"]
-    private static let anlaesse = ["travel", "move", "partner", "job", "fun"]
-
-    private static func niveauName(_ code: String) -> String {
+    static func niveauName(_ code: String) -> String {
         switch code {
         case "basics": return T("q.level.basics")
         case "good": return T("q.level.good")
@@ -31,7 +15,7 @@ struct ProfileView: View {
         }
     }
 
-    private static func anlassName(_ code: String) -> String {
+    static func anlassName(_ code: String) -> String {
         switch code {
         case "travel": return T("q.reason.travel")
         case "move": return T("q.reason.move")
@@ -40,161 +24,321 @@ struct ProfileView: View {
         default: return T("q.reason.fun")
         }
     }
+}
+
+/// „Ich“ (Astra 6-a „Persönlicher Reiseplan“, im Prägeband-Stil gebaut): oben groß das Lernziel („Ich lerne Italienisch für
+/// Bologna“ mit Datums-Band und „Plan ändern“), darunter die Serie als Wochenstreifen mit dem Satz zum freien Tag,
+/// dann die Einstellungen als Liste. Sprachen je auf eigener Unterseite; App-Sprache und Erklärsprache getrennt (Astra P0 Nr. 3).
+struct ProfileView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(WortSpeicher.self) private var store
+    @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
+    @AppStorage(AppSprache.key) private var language = ""
+    @AppStorage(Erklaersprache.key) private var native = ""
+    @AppStorage(AppRecipe.minutesKey) private var minutes = 10
+    @AppStorage(AppRecipe.levelKey) private var level = "beginner"
+    @AppStorage(AppRecipe.reasonKey) private var reason = ""
+    @AppStorage(Erinnerung.enabledKey) private var reminder = false
+    @AppStorage(Erinnerung.hourKey) private var reminderHour = 19
+    @AppStorage(Erinnerung.minuteKey) private var reminderMinute = 0
+    @AppStorage(Reise.ortKey) private var reiseOrt = ""
+    @AppStorage(Reise.datumKey) private var reiseDatum: Double = 0
+    @State private var zeigePlan = false
+    @State private var zeigeErinnerung = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    SeitenKopf(titel: T("tab.me"))
-                    ausweis
+                    kopf
+                    ziel
+                    Rectangle().fill(Stil.linie).frame(height: Stil.strich)
                     serie
-                    appSprache
-                    datenblatt
-                    abo
+                    Rectangle().fill(Stil.linie).frame(height: Stil.strich)
+                    einstellungen
                 }
                 .padding(.horizontal, Stil.rand)
                 .padding(.vertical, 12)
             }
             .wortGrund()
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $zeigeReise) { ReiseSheet() }
+            .sheet(isPresented: $zeigePlan) { PlanAendernSheet() }
             .sheet(isPresented: $zeigeErinnerung) { ErinnerungSheet() }
         }
     }
 
-    // MARK: Lernausweis
+    // MARK: Lernziel
 
-    private var ausweis: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                Menu {
-                    Picker(T("profile.target"), selection: $target) {
-                        ForEach(AppSprache.supported, id: \.self) { code in
-                            Text(Lernsprache.name(code)).tag(code)
-                        }
-                    }
-                } label: { feld(T("card.learn"), Lernsprache.name(target)) }
-                trenner
-                Menu {
-                    Picker(T("card.level"), selection: $level) {
-                        ForEach(Self.niveaus, id: \.self) { code in
-                            Text(Self.niveauName(code)).tag(code)
-                        }
-                    }
-                } label: { feld(T("card.level"), Self.niveauName(level)) }
-            }
-            querStrich
-            HStack(spacing: 0) {
-                Menu {
-                    Picker(T("card.reason"), selection: $reason) {
-                        ForEach(Self.anlaesse, id: \.self) { code in
-                            Text(Self.anlassName(code)).tag(code)
-                        }
-                    }
-                } label: { feld(T("card.reason"), Self.anlaesse.contains(reason) ? Self.anlassName(reason) : "–") }
-                trenner
-                Button { zeigeReise = true } label: {
-                    feld(T("card.trip"), reiseDatum > 0
-                         ? Date(timeIntervalSince1970: reiseDatum).local(date: .numeric, time: .omitted)
-                         : T("card.trip.none"))
-                }
-                .buttonStyle(.plain)
-            }
-            querStrich
-            HStack(spacing: 0) {
-                Menu {
-                    Picker(T("profile.minutes"), selection: $minutes) {
-                        ForEach([5, 10, 15, 20], id: \.self) { value in
-                            Text(T("q.minutes.value", value)).tag(value)
-                        }
-                    }
-                } label: { feld(T("card.minutes"), T("q.minutes.value", minutes)) }
-                trenner
-                Button { zeigeErinnerung = true } label: {
-                    feld(T("card.reminder"), reminder ? String(format: "%02d:%02d", reminderHour, reminderMinute) : T("card.reminder.off"))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(.top, 5)
-        .wortBlock()
-    }
-
-    private func feld(_ titel: String, _ wert: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Etikett(titel)
-            Text(wert)
-                .schrift(.textStark)
+    private var kopf: some View {
+        HStack(alignment: .lastTextBaseline) {
+            Text(T("tab.me"))
+                .schrift(.kopf)
                 .foregroundStyle(Stil.tinte)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            Button(T("me.plan.change")) { zeigePlan = true }
+                .buttonStyle(WortLinkTaste())
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
     }
 
-    private var trenner: some View {
-        Rectangle().fill(Stil.regel).frame(width: Stil.haar)
+    private var ort: String { reiseOrt.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var ziel: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Etikett(ort.isEmpty ? T("me.goal.learn") : T("me.goal.for", Lernsprache.name(target)))
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: 10) {
+                    zielName
+                    Spacer(minLength: 4)
+                    datumsBand
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    zielName
+                    datumsBand
+                }
+            }
+            Text(zielZeile)
+                .schrift(.text)
+                .foregroundStyle(Stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+            if reiseDatum > 0 {
+                Text(T("trip.left", Reise.tageBis(Date(timeIntervalSince1970: reiseDatum), now: CoreClock.now)))
+                    .schrift(.notiz)
+                    .foregroundStyle(Stil.leise)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
-    private var querStrich: some View {
-        Rectangle().fill(Stil.regel).frame(height: Stil.haar)
+    private var zielName: some View {
+        Text(ort.isEmpty ? Lernsprache.name(target) : ort)
+            .schrift(.kopf)
+            .foregroundStyle(Stil.tinte)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private var datumsBand: some View {
+        if reiseDatum > 0 {
+            PraegeBand(text: Date(timeIntervalSince1970: reiseDatum).local(date: .numeric, time: .omitted), farbe: Stil.rot)
+                .fixedSize()
+        }
+    }
+
+    /// „Reise · Grundlagen · 4 Minuten täglich“
+    private var zielZeile: String {
+        var teile: [String] = []
+        if LernZiel.anlaesse.contains(reason) { teile.append(LernZiel.anlassName(reason)) }
+        teile.append(LernZiel.niveauName(level))
+        teile.append(T("me.minutes.daily", minutes))
+        return teile.joined(separator: " · ")
     }
 
     // MARK: Serie
 
     private var serie: some View {
-        let zahl = store.streak(now: CoreClock.now)
+        let jetzt = CoreClock.now
+        let zahl = store.streak(now: jetzt)
+        let freiGenutzt = Serie.freierTagGenutzt(runden: store.rounds, heute: jetzt)
         return VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Etikett(T("card.streak", zahl))
+            HStack(alignment: .lastTextBaseline) {
+                Text(zahl == 1 ? T("me.streak.one") : T("me.streak.title", zahl))
+                    .schrift(.titel)
+                    .foregroundStyle(Stil.tinte)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                Etikett(T("card.freeDay"))
+                Etikett(T("me.week"))
             }
-            WochenKaestchen(woche: Serie.woche(runden: store.rounds, heute: CoreClock.now))
-            Text(T("profile.learn.footer", zahl))
+            WochenKaestchen(woche: Serie.woche(runden: store.rounds, heute: jetzt))
+            Text(freiGenutzt ? T("me.free.used") : T("me.free.open"))
+                .schrift(.textStark)
+                .foregroundStyle(freiGenutzt ? Stil.tinte : Stil.akzentText)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("me.free.explain"))
                 .schrift(.notiz)
                 .foregroundStyle(Stil.leise)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    // MARK: Sprache der App
+    // MARK: Einstellungen
 
-    private var appSprache: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Etikett(T("profile.section.language"))
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)], spacing: 0) {
-                sprachKnopf("", T("language.system"))
-                ForEach(AppSprache.supported, id: \.self) { code in
-                    sprachKnopf(code, AppSprache.nativeName(code))
+    private var einstellungen: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Etikett(T("me.settings"))
+            VStack(spacing: 0) {
+                NavigationLink { SprachWahlView(art: .app) } label: {
+                    EinstellZeile(titel: T("me.row.appLanguage"), wert: language.isEmpty ? T("language.system") : AppSprache.nativeName(language))
+                }
+                .buttonStyle(.plain)
+                NavigationLink { SprachWahlView(art: .erklaer) } label: {
+                    EinstellZeile(titel: T("me.row.nativeLanguage"), wert: native.isEmpty ? T("language.system") : AppSprache.nativeName(native))
+                }
+                .buttonStyle(.plain)
+                NavigationLink { SprachWahlView(art: .lern) } label: {
+                    EinstellZeile(titel: T("profile.target"), wert: Lernsprache.name(target))
+                }
+                .buttonStyle(.plain)
+                Button { zeigeErinnerung = true } label: {
+                    EinstellZeile(titel: T("card.reminder"),
+                                  wert: reminder ? String(format: "%02d:%02d", reminderHour, reminderMinute) : T("card.reminder.off"))
+                }
+                .buttonStyle(.plain)
+                NavigationLink { DatenblattView() } label: {
+                    EinstellZeile(titel: T("me.row.data"), wert: nil)
+                }
+                .buttonStyle(.plain)
+                NavigationLink { VertragView() } label: {
+                    EinstellZeile(titel: T("me.row.sub"),
+                                  wert: core.purchases.hasAccess ? T("me.sub.active") : T("me.sub.free", core.gate.freeScansLeft))
+                }
+                .buttonStyle(.plain)
+                NavigationLink {
+                    CoreSettingsView(onDeleteAllData: { store.deleteAll() }) { EmptyView() }
+                        .navigationTitle(T("profile.settings"))
+                } label: {
+                    EinstellZeile(titel: T("profile.settings"), wert: nil)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+/// Zeile der Einstellungs-Liste: Name links, Wert rechts in Blau, Pfeil. Lange Texte brechen um.
+struct EinstellZeile: View {
+    let titel: String
+    let wert: String?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(titel)
+                .schrift(.text)
+                .foregroundStyle(Stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            if let wert {
+                Text(wert)
+                    .schrift(.text)
+                    .foregroundStyle(Stil.akzentText)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Stil.leise)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, 13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(Stil.regel).frame(height: Stil.haar) }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Welche Sprache eine Unterseite wählt.
+enum SprachArt {
+    /// Sprache der Bedienung.
+    case app
+    /// Erklärsprache (Muttersprache): Übersetzungen und Erklärungen.
+    case erklaer
+    /// Lernsprache.
+    case lern
+}
+
+/// Sprachwahl als eigene Unterseite (aus Astra 6-b): eine Wahl, „Wie das iPhone“ + 8 Sprachen (Lernsprache: 8).
+struct SprachWahlView: View {
+    @Environment(WortSpeicher.self) private var store
+    @AppStorage(AppSprache.key) private var appSprache = ""
+    @AppStorage(Erklaersprache.key) private var erklaer = ""
+    @AppStorage(Lernsprache.key) private var lern = Lernsprache.standard
+    let art: SprachArt
+
+    private var optionen: [String] {
+        art == .lern ? AppSprache.supported : [""] + AppSprache.supported
+    }
+
+    private var gewaehlt: String {
+        switch art {
+        case .app: return appSprache
+        case .erklaer: return erklaer
+        case .lern: return lern
+        }
+    }
+
+    private var titel: String {
+        switch art {
+        case .app: return T("me.row.appLanguage")
+        case .erklaer: return T("me.row.nativeLanguage")
+        case .lern: return T("profile.target")
+        }
+    }
+
+    private var erklaerung: String {
+        switch art {
+        case .app: return T("language.app.footer")
+        case .erklaer: return T("language.native.footer")
+        case .lern: return T("language.learn.footer")
+        }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(erklaerung)
+                    .schrift(.notiz)
+                    .foregroundStyle(Stil.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 0) {
+                    ForEach(optionen, id: \.self) { code in
+                        knopf(code)
+                    }
                 }
             }
-            Text(T("profile.language.footer"))
-                .schrift(.notiz)
-                .foregroundStyle(Stil.leise)
-                .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Stil.rand)
+            .padding(.vertical, 12)
         }
+        .wortGrund()
+        .navigationTitle(titel)
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func sprachKnopf(_ code: String, _ name: String) -> some View {
-        let aktiv = language == code
+    private func name(_ code: String) -> String {
+        if code.isEmpty { return T("language.system") }
+        return art == .lern ? Lernsprache.name(code) : AppSprache.nativeName(code)
+    }
+
+    private func zusatz(_ code: String) -> String {
+        if code.isEmpty {
+            let jetzt = Erklaersprache.aufloesen(gewaehlt: "", bevorzugt: Locale.preferredLanguages)
+            return AppSprache.nativeName(jetzt)
+        }
+        return art == .lern ? AppSprache.nativeName(code) : Lernsprache.name(code)
+    }
+
+    private func knopf(_ code: String) -> some View {
+        let aktiv = gewaehlt == code
         return Button {
             Haptics.tick()
-            language = code
+            waehle(code)
         } label: {
-            HStack(spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
                 Rectangle()
                     .fill(Stil.karte)
                     .frame(width: 18, height: 18)
                     .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
                     .overlay { if aktiv { Rectangle().fill(Stil.tinte).frame(width: 8, height: 8) } }
-                Text(name).schrift(.text).foregroundStyle(Stil.tinte).lineLimit(1)
+                    .padding(.top, 2)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(name(code)).schrift(aktiv ? .textStark : .text).foregroundStyle(Stil.tinte)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(zusatz(code)).schrift(.notiz).foregroundStyle(Stil.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Spacer(minLength: 0)
             }
-            .padding(.vertical, 9)
+            .padding(.vertical, 10)
             .overlay(alignment: .bottom) { Rectangle().fill(Stil.regel).frame(height: Stil.haar) }
             .contentShape(Rectangle())
         }
@@ -202,56 +346,114 @@ struct ProfileView: View {
         .accessibilityAddTraits(aktiv ? .isSelected : [])
     }
 
-    // MARK: Datenblatt und Abo
+    private func waehle(_ code: String) {
+        switch art {
+        case .app:
+            appSprache = code
+        case .erklaer:
+            erklaer = code
+            store.uebersetzeStartpaket(native: Erklaersprache.aufloesen(gewaehlt: code, bevorzugt: Locale.preferredLanguages))
+        case .lern:
+            lern = code
+        }
+    }
+}
 
-    private var datenblatt: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Etikett(T("profile.section.data"))
-            Text(T("datasheet.short")).schrift(.notiz).foregroundStyle(Stil.leise)
+/// „Fotos und Datenschutz“: was übertragen wird, was hier bleibt, Aussprache (Datenblatt der App).
+struct DatenblattView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("datasheet.short")).schrift(.notiz).foregroundStyle(Stil.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(T("datasheet.leaves")).schrift(.textStark).foregroundStyle(Stil.tinte)
+                    Text(T("datasheet.leaves.body")).schrift(.notiz).foregroundStyle(Stil.leise)
+                    Text(T("datasheet.stays")).schrift(.textStark).foregroundStyle(Stil.tinte).padding(.top, 4)
+                    Text(T("datasheet.stays.body")).schrift(.notiz).foregroundStyle(Stil.leise)
+                    Text(T("datasheet.device")).schrift(.textStark).foregroundStyle(Stil.tinte).padding(.top, 4)
+                    Text(T("datasheet.device.body")).schrift(.notiz).foregroundStyle(Stil.leise)
+                }
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(T("datasheet.leaves")).schrift(.textStark).foregroundStyle(Stil.tinte)
-                Text(T("datasheet.leaves.body")).schrift(.notiz).foregroundStyle(Stil.leise)
-                Text(T("datasheet.stays")).schrift(.textStark).foregroundStyle(Stil.tinte).padding(.top, 4)
-                Text(T("datasheet.stays.body")).schrift(.notiz).foregroundStyle(Stil.leise)
-                Text(T("datasheet.device")).schrift(.textStark).foregroundStyle(Stil.tinte).padding(.top, 4)
-                Text(T("datasheet.device.body")).schrift(.notiz).foregroundStyle(Stil.leise)
+                .padding(Stil.abstand)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .wortFlaeche()
+                Text(T("datasheet.withdraw")).schrift(.notiz).foregroundStyle(Stil.leise)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(Stil.abstand)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .wortFlaeche()
+            .padding(.horizontal, Stil.rand)
+            .padding(.vertical, 12)
+        }
+        .wortGrund()
+        .navigationTitle(T("me.row.data"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Lernziel ändern: Anlass, Niveau, Minuten je Tag und Reise (nur auf dem iPhone).
+struct PlanAendernSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(AppRecipe.minutesKey) private var minutes = 10
+    @AppStorage(AppRecipe.levelKey) private var level = "beginner"
+    @AppStorage(AppRecipe.reasonKey) private var reason = ""
+    @AppStorage(Reise.ortKey) private var reiseOrt = ""
+    @AppStorage(Reise.datumKey) private var reiseDatum: Double = 0
+    @State private var zeigeReise = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker(T("card.reason"), selection: $reason) {
+                        ForEach(LernZiel.anlaesse, id: \.self) { code in
+                            Text(LernZiel.anlassName(code)).tag(code)
+                        }
+                    }
+                    Picker(T("card.level"), selection: $level) {
+                        ForEach(LernZiel.niveaus, id: \.self) { code in
+                            Text(LernZiel.niveauName(code)).tag(code)
+                        }
+                    }
+                    Picker(T("profile.minutes"), selection: $minutes) {
+                        ForEach([5, 10, 15, 20], id: \.self) { value in
+                            Text(T("q.minutes.value", value)).tag(value)
+                        }
+                    }
+                } header: {
+                    Text(T("me.plan.goal"))
+                }
+                Section {
+                    Button {
+                        zeigeReise = true
+                    } label: {
+                        HStack {
+                            Text(T("card.trip")).foregroundStyle(Stil.tinte)
+                            Spacer()
+                            Text(reiseText).foregroundStyle(Stil.akzentText).multilineTextAlignment(.trailing)
+                        }
+                    }
+                } footer: {
+                    Text(T("trip.footer"))
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .wortGrund()
+            .navigationTitle(T("me.plan.change"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("round.done.close")) { dismiss() }
+                }
+            }
+            .sheet(isPresented: $zeigeReise) { ReiseSheet() }
         }
     }
 
-    private var abo: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Etikett(T("profile.section.sub"))
-            if core.purchases.hasAccess {
-                Text(T("profile.sub.active")).schrift(.textStark).foregroundStyle(Stil.akzentText)
-            } else {
-                Button(T("profile.sub.get")) { core.isPaywallPresented = true }
-                    .buttonStyle(WortRandTaste())
-                Text(T("profile.sub.free", core.gate.freeScansLeft))
-                    .schrift(.notiz)
-                    .foregroundStyle(Stil.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            NavigationLink {
-                CoreSettingsView(onDeleteAllData: { store.deleteAll() }) { EmptyView() }
-                    .navigationTitle(T("profile.settings"))
-            } label: {
-                HStack {
-                    Text(T("profile.settings")).schrift(.textStark).foregroundStyle(Stil.tinte)
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(Stil.leise).accessibilityHidden(true)
-                }
-                .padding(.horizontal, 12)
-                .frame(minHeight: 48)
-                .wortFlaeche()
-            }
-            .buttonStyle(.plain)
-        }
+    private var reiseText: String {
+        guard reiseDatum > 0 else { return T("card.trip.none") }
+        let datum = Date(timeIntervalSince1970: reiseDatum).local(date: .numeric, time: .omitted)
+        let ort = reiseOrt.trimmingCharacters(in: .whitespacesAndNewlines)
+        return ort.isEmpty ? datum : ort + " · " + datum
     }
 }
 

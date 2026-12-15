@@ -297,6 +297,140 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual(WordCard.join("", "dritto"), "dritto")
         XCTAssertEqual(WordCard.join("der", "Zug"), "der Zug")
     }
+
+    // MARK: Bau Runde 2 – Astra P0 und neue Bildschirme
+
+    private func pruefWort(_ lemma: String, due: Date) -> WordCard {
+        WordCard(language: "it", lemma: lemma, article: "il", plural: "", example: "", exampleTranslation: "",
+                 translation: "de-\(lemma)", confidence: "medium", needsReview: true, due: due)
+    }
+
+    func testRoundSizeAndDueWordsAreCountedSeparately() {
+        let now = date(10)
+        let due = (0..<30).map { card("d\($0)", due: date(9)) }
+        let umfang = RundenPlan.umfang(due, now: now)
+        // 12 Wörter + 3 Paar-Aufgaben = 15 Aufgaben; 30 fällig, 18 bleiben danach fällig.
+        XCTAssertEqual(umfang.aufgaben, 15)
+        XCTAssertEqual(umfang.faellig, 30)
+        XCTAssertEqual(umfang.faelligDanach, 18)
+        XCTAssertEqual(umfang.wartenAufPruefung, 0)
+        let wenig = RundenPlan.umfang((0..<5).map { card("w\($0)", due: date(9)) }, now: now)
+        XCTAssertEqual(wenig.faellig, 5)
+        XCTAssertEqual(wenig.faelligDanach, 0, "Alle fälligen Wörter passen in die Runde")
+    }
+
+    func testUnsureSuggestionsWaitForConfirmation() throws {
+        let now = date(10)
+        let words = [card("a", due: date(9)), pruefWort("b", due: date(9))]
+        XCTAssertEqual(RundenPlan.faelligeZahl(words, now: now), 1)
+        XCTAssertFalse(RundenPlan.auswahl(words, now: now).contains { $0.lemma == "b" }, "Ungeprüft nicht in die Runde")
+        XCTAssertEqual(RundenPlan.umfang(words, now: now).wartenAufPruefung, 1)
+        // Gefangen mit mittlerer Sicherheit: bitte prüfen; nach dem Prüfen im Ergebnis: geprüft.
+        let json = #"{"is_usable": true, "items": [{"lemma": "tazza", "article": "la", "confidence": "medium"}]}"#
+        var caught = try XCTUnwrap(try JSONDecoder().decode(CaptureResult.self, from: Data(json.utf8)).items.first)
+        XCTAssertTrue(caught.card(language: "it", now: now).needsReview)
+        XCTAssertFalse(caught.card(language: "it", now: now).istGeprueft, "Ein Vorschlag ist nicht geprüft")
+        caught.geprueft = true
+        let saved = caught.card(language: "it", now: now)
+        XCTAssertFalse(saved.needsReview)
+        XCTAssertTrue(saved.istGeprueft)
+        // Startpaket gilt als geprüft, ein sicherer KI-Vorschlag nicht.
+        var starter = card("s")
+        starter.starterID = "cafe.kaffee"
+        XCTAssertTrue(starter.istGeprueft)
+        XCTAssertFalse(card("k").istGeprueft)
+    }
+
+    func testMistakesGoToAnOptionalExtraBlock() {
+        let a = card("a")
+        let b = card("b")
+        var fehler: [WordCard] = []
+        fehler = RundenPlan.merkeFehler(fehler, a, art: .tippen)
+        fehler = RundenPlan.merkeFehler(fehler, a, art: .bedeutung)
+        fehler = RundenPlan.merkeFehler(fehler, b, art: .paare)
+        XCTAssertEqual(fehler.map(\.lemma), ["a"], "Jedes Wort einmal, Paare nie")
+        fehler = RundenPlan.merkeFehler(fehler, b, art: .hoeren)
+        var rng = FesterZufall(seed: 5)
+        let vorrat = ["a", "b", "c", "d", "e"].map { card($0) }
+        let block = RundenPlan.extraBlock(fehler: fehler, vorrat: vorrat, rng: &rng)
+        XCTAssertEqual(block.count, 2)
+        XCTAssertTrue(block.allSatisfy { $0.istWiederholung && $0.art == .bedeutung })
+        let einzel = RundenPlan.einzel(card("treno"), vorrat: vorrat, rng: &rng)
+        XCTAssertEqual(einzel.map(\.art), [.bedeutung, .hoeren, .tippen, .satz])
+    }
+
+    func testExplanationLanguageIsSeparateFromAppLanguage() throws {
+        XCTAssertNotEqual(Erklaersprache.key, AppSprache.key)
+        XCTAssertEqual(Erklaersprache.aufloesen(gewaehlt: "", bevorzugt: ["fr-FR"]), "fr", "Standard: Sprache des iPhones")
+        XCTAssertEqual(Erklaersprache.aufloesen(gewaehlt: "pl", bevorzugt: ["fr-FR"]), "pl")
+        XCTAssertEqual(Erklaersprache.aufloesen(gewaehlt: "xx", bevorzugt: ["de-AT"]), "de")
+        let defaults = UserDefaults.standard
+        let altApp = defaults.string(forKey: AppSprache.key)
+        let altNative = defaults.string(forKey: Erklaersprache.key)
+        defer {
+            defaults.set(altApp, forKey: AppSprache.key)
+            defaults.set(altNative, forKey: Erklaersprache.key)
+        }
+        defaults.set("en", forKey: AppSprache.key)
+        defaults.set("pl", forKey: Erklaersprache.key)
+        XCTAssertEqual(AppSprache.code, "en")
+        XCTAssertEqual(Erklaersprache.code, "pl")
+        XCTAssertEqual(AppRecipe.scanConfig().context()["native_language"], "pl", "Die KI erklärt in der Erklärsprache")
+        defaults.set("", forKey: Erklaersprache.key)
+        XCTAssertEqual(Erklaersprache.code, Erklaersprache.aufloesen(gewaehlt: "", bevorzugt: Locale.preferredLanguages),
+                       "Ohne Wahl folgt die Erklärsprache dem iPhone, nicht der App-Sprache")
+    }
+
+    func testOccasionIndexGroupsStarterAndOwnScenes() throws {
+        let pack = try XCTUnwrap(Startpaket.laden())
+        let starter = pack.szenen(lernsprache: "it", muttersprache: "de", now: date(1))
+        let cafe = try XCTUnwrap(starter.first { $0.starterID == "cafe" })
+        XCTAssertEqual(Anlass.fuer(cafe, startszenen: starter), "essen")
+        let kaffee = try XCTUnwrap(cafe.words.first).lemma
+        var bar = SceneEntry(title: "Bar Centrale", language: "it", date: date(2), symbol: "photo", words: [card(kaffee)])
+        XCTAssertEqual(Anlass.fuer(bar, startszenen: starter), "essen", "Eigenes Foto nach gleichen Wörtern im Startpaket")
+        let fremd = SceneEntry(title: "Garten", language: "it", date: date(2), symbol: "photo", words: [card("rastrello")])
+        XCTAssertEqual(Anlass.fuer(fremd, startszenen: starter), "andere")
+        bar.anlass = "zuhause"
+        XCTAssertEqual(Anlass.fuer(bar, startszenen: starter), "zuhause", "Eigene Wahl gilt")
+        let gruppen = Anlass.gruppen(starter + [bar, fremd], startszenen: starter)
+        XCTAssertEqual(gruppen.map(\.code), Anlass.reihenfolge)
+        XCTAssertEqual(gruppen.map(\.nummer), Array(1...gruppen.count))
+        XCTAssertEqual(gruppen.reduce(0) { $0 + $1.szenen.count }, 14)
+        XCTAssertEqual(Anlass.gruppen([fremd], startszenen: starter).first?.nummer, 1, "Leere Anlässe fallen weg")
+    }
+
+    func testRegisterGroupsAlphabeticallyIgnoringAccents() {
+        let words = ["finestra", "cucchiaio", "bicchiere", "écharpe", "cornetto"].map { card($0) }
+        let gruppen = Register.gruppen(words)
+        XCTAssertEqual(gruppen.map(\.id), ["B", "C", "E", "F"])
+        XCTAssertEqual(gruppen[1].woerter.map(\.lemma), ["cornetto", "cucchiaio"])
+        XCTAssertEqual(Register.buchstabe("Ühr"), "U")
+        XCTAssertEqual(Register.buchstabe("3 euro"), "E")
+    }
+
+    func testStoreConfirmsOccasionAndRetranslatesStarterPack() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = WortSpeicher(folder: folder)
+        store.ensureStarterPack(language: "it", native: "de", now: date(1))
+        let scene = store.addScene(title: "Küche", language: "it", words: [pruefWort("bollitore", due: date(1))], image: nil, now: date(2))
+        let word = try XCTUnwrap(scene.words.first)
+        store.bestaetige(word.id)
+        store.setAnlass(scene.id, "zuhause")
+        let kaffee = try XCTUnwrap(store.sceneList(language: "it").first { $0.starterID == "cafe" }?.words.first)
+        store.answer(kaffee.id, correct: true, now: date(2))
+        store.uebersetzeStartpaket(native: "en")
+
+        let reloaded = WortSpeicher(folder: folder)
+        let geprueft = try XCTUnwrap(reloaded.scene(containing: word.id)?.words.first)
+        XCTAssertFalse(geprueft.needsReview)
+        XCTAssertEqual(geprueft.confirmed, true)
+        XCTAssertEqual(reloaded.scene(id: scene.id)?.anlass, "zuhause")
+        let neu = try XCTUnwrap(reloaded.scene(containing: kaffee.id)?.words.first { $0.id == kaffee.id })
+        XCTAssertEqual(neu.translation, "the coffee", "Neue Erklärsprache")
+        XCTAssertEqual(neu.box, 1, "Lernstand bleibt")
+    }
 }
 
 /// Fester Zufall für wiederholbare Tests (SplitMix64).

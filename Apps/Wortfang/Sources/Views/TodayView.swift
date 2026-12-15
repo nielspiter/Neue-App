@@ -42,7 +42,7 @@ struct TodayView: View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 4) {
                 Etikett(now.local(.dateTime.weekday(.abbreviated).day().month(.twoDigits)) + " · " + Lernsprache.name(target))
-                Text(verbatim: "Wortfang")
+                Text(verbatim: AppRecipe.config.displayName)
                     .schrift(.titel)
                     .foregroundStyle(Stil.tinte)
                     .accessibilityAddTraits(.isHeader)
@@ -66,19 +66,37 @@ struct TodayView: View {
     // MARK: Tagesrunde
 
     /// Die Runde: groß, mit einem Tipp startbar (SOLL P2: höchstens 2 Tipps ab Start).
+    /// Runde und fällige Wörter ehrlich getrennt (Astra P0 Nr. 2): „Runde: 14 Aufgaben“ und „danach noch 17 fällig, ohne Strafe“.
     private var runde: some View {
-        let anzahl = RundenPlan.auswahl(words, now: now).count
+        let umfang = RundenPlan.umfang(words, now: now)
         return VStack(alignment: .leading, spacing: 6) {
             Etikett(T("today.round.label"))
-            Text(doneToday ? T("today.round.done") : (due > 0 ? T("today.round.due", due) : T("today.round.new", anzahl)))
+            Text(doneToday ? T("today.round.done") : T("today.round.size", umfang.aufgaben))
                 .schrift(.kopf)
                 .foregroundStyle(Stil.tinte)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(doneToday ? T("today.round.doneSub") : rundenText(anzahl: anzahl))
+            if !doneToday {
+                Text(umfang.faelligDanach > 0 ? T("today.round.after", umfang.faelligDanach) : T("today.round.afterNone"))
+                    .schrift(.textStark)
+                    .foregroundStyle(Stil.tinte)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if umfang.faellig > 0 {
+                Text(T("today.round.stillDue", umfang.faellig))
+                    .schrift(.textStark)
+                    .foregroundStyle(Stil.tinte)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(doneToday ? T("today.round.doneSub") : rundenText(anzahl: umfang.aufgaben))
                 .schrift(.notiz)
                 .foregroundStyle(Stil.leise)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 6)
+            if umfang.wartenAufPruefung > 0 {
+                Text(T("today.round.review", umfang.wartenAufPruefung))
+                    .schrift(.notiz)
+                    .foregroundStyle(Stil.signal)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Color.clear.frame(height: 6)
             Button(action: onRound) {
                 Text(doneToday ? T("today.round.again") : T("today.round.start"))
             }
@@ -105,7 +123,7 @@ struct TodayView: View {
         } else if let eine = quellen.first {
             teile.append(T("today.round.from1", eine))
         }
-        teile.append(T("today.round.minutes", RundenPlan.minuten(aufgaben: anzahl + anzahl / 4)))
+        teile.append(T("today.round.minutes", RundenPlan.minuten(aufgaben: anzahl)))
         teile.append(T("today.round.nopenalty"))
         return teile.joined(separator: " · ")
     }
@@ -154,7 +172,7 @@ struct TodayView: View {
             Text(scene.displayTitle + " · \(scene.words.count)")
                 .schrift(.notizStark)
                 .foregroundStyle(Stil.tinte)
-                .lineLimit(1)
+                .lineLimit(2)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 4)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -197,7 +215,8 @@ struct TodayView: View {
     }
 }
 
-/// Zeile einer Szene (Foto-Ausschnitt, Name, Wortzahl, fällig, Datum, Mini-Stapel) – Szenen-Liste (Entwurf Szenen V2).
+/// Zeile einer Szene im Anlassindex (Astra 4-b im Prägeband-Stil): Vorschaubild, Name fett, darunter Herkunft
+/// („Eigenes Foto · 7 Wörter“ oder „Startpaket · il menù, il conto …“), rechts die fälligen Wörter und ein Pfeil.
 struct SceneRow: View {
     @Environment(WortSpeicher.self) private var store
     let scene: SceneEntry
@@ -212,12 +231,12 @@ struct SceneRow: View {
                 } else {
                     Stil.fotoGrund.overlay {
                         Image(systemName: scene.symbol)
-                            .font(.title3)
+                            .font(.body)
                             .foregroundStyle(Stil.tinte)
                     }
                 }
             }
-            .frame(width: 72, height: 52)
+            .frame(width: 56, height: 44)
             .clipped()
             .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
             .accessibilityHidden(true)
@@ -225,25 +244,41 @@ struct SceneRow: View {
                 Text(scene.displayTitle)
                     .schrift(.textStark)
                     .foregroundStyle(Stil.tinte)
-                    .lineLimit(2)
-                Text(unterzeile(faellig: faellig))
-                    .schrift(.notizStark)
-                    .foregroundStyle(faellig > 0 ? Stil.tinte : Stil.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(unterzeile)
+                    .schrift(.notiz)
+                    .foregroundStyle(Stil.leise)
                     .lineLimit(2)
             }
-            Spacer(minLength: 0)
-            MiniStapel(zahl: faellig)
+            Spacer(minLength: 4)
+            if faellig > 0 {
+                Text(T("scene.dueShort", faellig))
+                    .schrift(.notizStark)
+                    .foregroundStyle(Stil.akzentText)
+                    .multilineTextAlignment(.trailing)
+            }
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Stil.leise)
+                .accessibilityHidden(true)
         }
-        .padding(.horizontal, 8)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
-    private func unterzeile(faellig: Int) -> String {
-        var teile = [T("scene.words", scene.words.count), T("scene.dueShort", faellig)]
+    private var unterzeile: String {
+        var teile: [String] = []
+        if scene.isStarter {
+            teile.append(T("scenes.kind.starter"))
+            let beispiele = scene.words.prefix(2).map(\.display).joined(separator: ", ")
+            teile.append(scene.words.count > 2 ? beispiele + " …" : beispiele)
+        } else {
+            teile.append(T("scenes.kind.own"))
+            teile.append(T("scene.words", scene.words.count))
+        }
         if scene.trip == true { teile.append(T("scenes.tab.trip")) }
-        if !scene.isStarter { teile.append(scene.date.local(.dateTime.day().month(.twoDigits))) }
         return teile.joined(separator: " · ")
     }
 }

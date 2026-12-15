@@ -85,11 +85,53 @@ final class WortSpeicher {
         save()
     }
 
-    /// Szene für die Reise vormerken (Reiter „Reise“ in Szenen).
+    /// Szene für die Reise vormerken (Schalter „Für die Reise“).
     func setTrip(_ id: UUID, _ trip: Bool) {
         guard let index = scenes.firstIndex(where: { $0.id == id }) else { return }
         scenes[index].trip = trip ? true : nil
         save()
+    }
+
+    /// Anlass einer Szene festlegen (Gliederung in „Szenen“); `nil` = wieder automatisch ermitteln.
+    func setAnlass(_ id: UUID, _ anlass: String?) {
+        guard let index = scenes.firstIndex(where: { $0.id == id }) else { return }
+        scenes[index].anlass = anlass
+        save()
+    }
+
+    /// Vorschlag bestätigen („Stimmt so“): gilt als geprüft und darf ab jetzt in die Wiederholung.
+    func bestaetige(_ wordID: UUID) {
+        for s in scenes.indices {
+            if let w = scenes[s].words.firstIndex(where: { $0.id == wordID }) {
+                scenes[s].words[w].needsReview = false
+                scenes[s].words[w].confirmed = true
+                save()
+                return
+            }
+        }
+    }
+
+    /// Erklärsprache gewechselt: Übersetzungen des Startpakets neu setzen, Lernstand bleibt.
+    func uebersetzeStartpaket(native: String) {
+        guard let pack = Startpaket.laden() else { return }
+        var geaendert = false
+        for sprache in Set(scenes.filter(\.isStarter).map(\.language)) {
+            var neu: [String: WordCard] = [:]
+            for scene in pack.szenen(lernsprache: sprache, muttersprache: native, now: CoreClock.now) {
+                for word in scene.words {
+                    if let id = word.starterID { neu[id] = word }
+                }
+            }
+            for s in scenes.indices where scenes[s].language == sprache && scenes[s].isStarter {
+                for w in scenes[s].words.indices {
+                    guard let id = scenes[s].words[w].starterID, let frisch = neu[id] else { continue }
+                    scenes[s].words[w].translation = frisch.translation
+                    scenes[s].words[w].exampleTranslation = frisch.exampleTranslation
+                    geaendert = true
+                }
+            }
+        }
+        if geaendert { save() }
     }
 
     func deleteScene(_ id: UUID) {

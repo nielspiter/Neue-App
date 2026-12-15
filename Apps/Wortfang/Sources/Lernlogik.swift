@@ -271,7 +271,9 @@ enum RundenPlan {
     static let minAufgaben = 10
 
     /// Wörter für die Runde: fällige (älteste zuerst), aufgefüllt mit neuen Wörtern, dann mit bald fälligen.
-    static func auswahl(_ words: [WordCard], now: Date, limit: Int = maxWoerter) -> [WordCard] {
+    /// Unsichere Vorschläge („bitte prüfen“) kommen erst nach dem OK des Nutzers in die Runde (Astra P0 Nr. 1).
+    static func auswahl(_ alleWoerter: [WordCard], now: Date, limit: Int = maxWoerter) -> [WordCard] {
+        let words = alleWoerter.filter(\.wiederholbar)
         let faellig = words.filter { $0.due <= now }.sorted { ($0.due, $0.lemma) < ($1.due, $1.lemma) }
         var gewaehlt = Array(faellig.prefix(limit))
         if gewaehlt.count < minAufgaben - 2 {
@@ -288,7 +290,54 @@ enum RundenPlan {
 
     /// Wie viele Wörter heute fällig sind.
     static func faelligeZahl(_ words: [WordCard], now: Date) -> Int {
-        words.filter { $0.due <= now }.count
+        words.filter { $0.wiederholbar && $0.due <= now }.count
+    }
+
+    /// Umfang der heutigen Runde, ehrlich getrennt von den fälligen Wörtern (Astra P0 Nr. 2):
+    /// „Runde: 14 Aufgaben · danach noch 17 fällig, ohne Strafe“.
+    static func umfang(_ words: [WordCard], now: Date, sprechen: Bool = true) -> RundenUmfang {
+        var rng = SystemRandomNumberGenerator()
+        let runde = baue(words: words, alle: words, now: now, sprechen: sprechen, rng: &rng)
+        var geuebt = Set<UUID>()
+        for aufgabe in runde {
+            if aufgabe.art == .paare {
+                for option in aufgabe.optionen { geuebt.insert(option.id) }
+            } else {
+                geuebt.insert(aufgabe.ziel.id)
+            }
+        }
+        let faellige = words.filter { $0.wiederholbar && $0.due <= now }
+        let danach = faellige.filter { !geuebt.contains($0.id) }.count
+        let pruefen = words.filter { $0.needsReview }.count
+        return RundenUmfang(aufgaben: runde.count, faellig: faellige.count, faelligDanach: danach, wartenAufPruefung: pruefen)
+    }
+
+    /// Fehler merken: jedes Wort höchstens einmal, Paar-Aufgaben nie (dort ist kein einzelnes Wort falsch).
+    static func merkeFehler(_ liste: [WordCard], _ word: WordCard, art: UebungsArt) -> [WordCard] {
+        guard art != .paare, !liste.contains(where: { $0.id == word.id }) else { return liste }
+        return liste + [word]
+    }
+
+    /// Freiwilliger Extra-Block nach der Runde: je Fehler eine Wahl-Aufgabe (zählt nicht noch einmal für den Plan).
+    static func extraBlock<G: RandomNumberGenerator>(fehler: [WordCard], vorrat: [WordCard], rng: inout G) -> [Uebung] {
+        var aufgaben: [Uebung] = []
+        for word in fehler {
+            aufgaben.append(aufgabe(.bedeutung, word, vorrat: vorrat, wiederholung: true, rng: &rng))
+        }
+        return aufgaben
+    }
+
+    /// Ein einzelnes Wort üben („Jetzt üben“ im Lexikon): Bedeutung, Hören, Tippen und, wenn möglich, Satz.
+    static func einzel<G: RandomNumberGenerator>(_ word: WordCard, vorrat: [WordCard], rng: inout G) -> [Uebung] {
+        var aufgaben: [Uebung] = [
+            aufgabe(.bedeutung, word, vorrat: vorrat, rng: &rng),
+            aufgabe(.hoeren, word, vorrat: vorrat, rng: &rng),
+            aufgabe(.tippen, word, vorrat: vorrat, rng: &rng)
+        ]
+        if Satzkacheln.passt(word.example) {
+            aufgaben.append(aufgabe(.satz, word, vorrat: vorrat, rng: &rng))
+        }
+        return aufgaben
     }
 
     static func baue(words: [WordCard], alle: [WordCard], now: Date, sprechen: Bool = true) -> [Uebung] {
@@ -363,6 +412,123 @@ enum RundenPlan {
         }
         return ([word] + andere).shuffled(using: &rng)
     }
+}
+
+/// Umfang der Tagesrunde (für „Heute“): Aufgaben der Runde, alle fälligen Wörter, was danach noch fällig bleibt,
+/// und wie viele Vorschläge noch auf das OK des Nutzers warten.
+struct RundenUmfang: Equatable {
+    let aufgaben: Int
+    let faellig: Int
+    let faelligDanach: Int
+    let wartenAufPruefung: Int
+}
+
+/// Anlass einer Szene (Gliederung „Szenen“ nach Astra 4-b „Anlassindex“): 01 Essen & Trinken, 02 Unterwegs, 03 Zu Hause …
+enum Anlass {
+    static let reihenfolge = ["essen", "unterwegs", "zuhause", "gesundheit", "gespraech", "andere"]
+
+    /// Anlass einer Szene aus dem Startpaket.
+    static func vonStartszene(_ id: String) -> String {
+        switch id {
+        case "cafe", "restaurant", "supermarkt": return "essen"
+        case "bahnhof", "strasse", "hotel": return "unterwegs"
+        case "kueche", "kleidung": return "zuhause"
+        case "arzt", "apotheke": return "gesundheit"
+        case "zeit", "begruessung": return "gespraech"
+        default: return "andere"
+        }
+    }
+
+    /// Name in der Sprache der App (`occasion.essen` …).
+    static func name(_ code: String) -> String {
+        switch code {
+        case "essen": return T("occasion.essen")
+        case "unterwegs": return T("occasion.unterwegs")
+        case "zuhause": return T("occasion.zuhause")
+        case "gesundheit": return T("occasion.gesundheit")
+        case "gespraech": return T("occasion.gespraech")
+        default: return T("occasion.andere")
+        }
+    }
+
+    /// Anlass einer Szene: eigene Wahl; Startpaket fest; eigene Fotos nach gleichen Wörtern im Startpaket, sonst „Weitere“.
+    static func fuer(_ scene: SceneEntry, startszenen: [SceneEntry]) -> String {
+        if let eigen = scene.anlass, reihenfolge.contains(eigen) { return eigen }
+        if let id = scene.starterID { return vonStartszene(id) }
+        let eigeneWoerter = Set(scene.words.map { Eingabe.normal($0.lemma) })
+        var stimmen: [String: Int] = [:]
+        for start in startszenen where start.language == scene.language {
+            guard let id = start.starterID else { continue }
+            let treffer = start.words.filter { eigeneWoerter.contains(Eingabe.normal($0.lemma)) }.count
+            if treffer > 0 { stimmen[vonStartszene(id), default: 0] += treffer }
+        }
+        var bester = "andere"
+        var besteZahl = 0
+        for code in reihenfolge {
+            let zahl = stimmen[code] ?? 0
+            if zahl > besteZahl {
+                bester = code
+                besteZahl = zahl
+            }
+        }
+        return bester
+    }
+
+    /// Szenen nach Anlass gegliedert (leere Anlässe fallen weg), Reihenfolge wie `reihenfolge`.
+    static func gruppen(_ scenes: [SceneEntry], startszenen: [SceneEntry]) -> [AnlassGruppe] {
+        var nachAnlass: [String: [SceneEntry]] = [:]
+        for scene in scenes {
+            nachAnlass[fuer(scene, startszenen: startszenen), default: []].append(scene)
+        }
+        var gruppen: [AnlassGruppe] = []
+        for code in reihenfolge {
+            if let liste = nachAnlass[code], !liste.isEmpty {
+                gruppen.append(AnlassGruppe(code: code, nummer: gruppen.count + 1, szenen: liste))
+            }
+        }
+        return gruppen
+    }
+}
+
+/// Eine Gruppe im Anlassindex: Nummer (01, 02 …), Anlass und ihre Szenen.
+struct AnlassGruppe: Identifiable {
+    let code: String
+    let nummer: Int
+    let szenen: [SceneEntry]
+    var id: String { code }
+}
+
+/// Persönliches Lexikon (Astra 5-b): Wörter alphabetisch nach dem ersten Buchstaben der Grundform (ohne Akzente).
+enum Register {
+    static func buchstabe(_ lemma: String) -> String {
+        let gefaltet = lemma.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        guard let erstes = gefaltet.first(where: { $0.isLetter }) else { return "#" }
+        return String(erstes).uppercased()
+    }
+
+    /// Gruppen A, B, C … in alphabetischer Reihenfolge; jeder Buchstabe genau einmal.
+    static func gruppen(_ words: [WordCard]) -> [RegisterGruppe] {
+        let sortiert = words.sorted {
+            let a = $0.lemma.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            let b = $1.lemma.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            return a == b ? $0.display < $1.display : a < b
+        }
+        var reihenfolge: [String] = []
+        var nachBuchstabe: [String: [WordCard]] = [:]
+        for word in sortiert {
+            let b = buchstabe(word.lemma)
+            if nachBuchstabe[b] == nil { reihenfolge.append(b) }
+            nachBuchstabe[b, default: []].append(word)
+        }
+        return reihenfolge.map { RegisterGruppe(id: $0, titel: $0, woerter: nachBuchstabe[$0] ?? []) }
+    }
+}
+
+/// Eine Gruppe im Lexikon: Buchstabe (oder Szene) und ihre Wörter.
+struct RegisterGruppe: Identifiable {
+    let id: String
+    let titel: String
+    var woerter: [WordCard]
 }
 
 /// Beispielsatz in Kacheln zerlegen und mischen.

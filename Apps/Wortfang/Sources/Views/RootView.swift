@@ -75,7 +75,7 @@ struct RootView: View {
         }
         .onAppear(perform: prepare)
         .onChange(of: target) { _, code in
-            store.ensureStarterPack(language: code, native: AppSprache.code)
+            store.ensureStarterPack(language: code, native: Erklaersprache.code)
         }
     }
 
@@ -96,10 +96,11 @@ struct RootView: View {
                             Text(T(platz.titleKey))
                                 .schrift(.etikett)
                                 .foregroundStyle(Stil.tinte)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.center)
+                                .minimumScaleFactor(0.8)
                         }
-                        .frame(width: 80)
+                        .frame(minWidth: 72, maxWidth: .infinity)
                         .padding(.top, -2)
                         .contentShape(Rectangle())
                     }
@@ -117,8 +118,9 @@ struct RootView: View {
                                 .frame(height: 26)
                             Text(T(platz.titleKey))
                                 .schrift(.etikett)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.center)
+                                .minimumScaleFactor(0.8)
                         }
                         .foregroundStyle(aktiv ? Stil.tinte : Stil.leise)
                         .frame(maxWidth: .infinity, minHeight: 56)
@@ -138,7 +140,7 @@ struct RootView: View {
 
     /// Startpaket anlegen; für Bildschirmfotos (`-seedDemo YES`, `-startTab words`, `-shotOpen round|scene`) Beispieldaten.
     private func prepare() {
-        store.ensureStarterPack(language: Lernsprache.code, native: AppSprache.code)
+        store.ensureStarterPack(language: Lernsprache.code, native: Erklaersprache.code)
         guard !Self.didPrepare else { return }
         Self.didPrepare = true
         let defaults = UserDefaults.standard

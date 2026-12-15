@@ -4,20 +4,27 @@ import PhotoCore
 /// Tagesrunde (Entwurf Tagesrunde V2, Platz 1: „Karte aus der eigenen Küche“): Zähler „5/14“ mit Bandleiste,
 /// das eigene Foto mit Markierung am Ding, Antwort-Streifen mit Artikel in eigener Spalte, „Prüfen“.
 /// Aufgaben im Wechsel: Bild/Bedeutung, Hören, Satz legen, Tippen, Sprechen, dazu Paare.
-/// Fehler: kein Abzug – das Wort kommt am Ende der Runde noch einmal und morgen wieder. Schließen geht jederzeit.
+/// Fehler: kein Abzug, der Zähler läuft nie rückwärts. Falsche Wörter kommen morgen wieder und können nach der Runde
+/// freiwillig in einem Extra-Block geübt werden (Astra P0 Nr. 2). Schließen geht jederzeit.
+/// Mit `einzelWort`: nur dieses Wort üben („Jetzt üben“ im Lexikon), ohne Einfluss auf Plan und Serie.
 struct RoundView: View {
     @Environment(WortSpeicher.self) private var store
     @Environment(CoreServices.self) private var core
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
+    var einzelWort: WordCard? = nil
     let onClose: () -> Void
 
     @State private var aufgaben: [Uebung] = []
     @State private var index = 0
     @State private var richtig = 0
     @State private var bewertet: Set<UUID> = []
-    @State private var wiederholt: Set<UUID> = []
+    /// Falsch beantwortete Wörter der Runde (je Wort einmal) für den freiwilligen Extra-Block.
+    @State private var fehler: [WordCard] = []
+    @State private var extraModus = false
+    @State private var extraGemacht = false
     @State private var fertig = false
     @State private var serie = 0
+    @State private var danachFaellig = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -65,7 +72,8 @@ struct RoundView: View {
             }
             .accessibilityLabel(T("common.close"))
             if !fertig && !aufgaben.isEmpty {
-                Text(T("round.counter", min(index + 1, aufgaben.count), aufgaben.count))
+                Text(extraModus ? T("round.extra.counter", min(index + 1, aufgaben.count), aufgaben.count)
+                     : T("round.counter", min(index + 1, aufgaben.count), aufgaben.count))
                     .schrift(.textStark)
                     .foregroundStyle(Stil.tinte)
                     .monospacedDigit()
@@ -86,25 +94,55 @@ struct RoundView: View {
         .padding(.bottom, 6)
     }
 
+    /// Abschluss: Ergebnis, was danach noch fällig ist, und der freiwillige Extra-Block für die Fehler.
     private var abschluss: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Spacer()
-            Etikett(T("round.done.label"))
-            Text(T("round.done.title")).schrift(.kopf).foregroundStyle(Stil.tinte)
-            Text(T("round.done.score", richtig, bewertet.count)).schrift(.text).foregroundStyle(Stil.tinte)
-            if !wiederholt.isEmpty {
-                Text(T("round.done.repeated", wiederholt.count)).schrift(.text).foregroundStyle(Stil.tinte)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Etikett(einzelWort == nil ? T("round.done.label") : T("round.single.label"))
+                Text(einzelWort == nil ? T("round.done.title") : T("round.single.title"))
+                    .schrift(.kopf)
+                    .foregroundStyle(Stil.tinte)
+                    .fixedSize(horizontal: false, vertical: true)
+                if einzelWort == nil {
+                    Text(T("round.done.score", richtig, bewertet.count)).schrift(.text).foregroundStyle(Stil.tinte)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(danachFaellig > 0 ? T("round.done.left", danachFaellig) : T("round.done.allDone"))
+                        .schrift(.text)
+                        .foregroundStyle(Stil.tinte)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 8) {
+                        PraegeBand(text: serie == 1 ? T("today.streak.one") : T("today.streak", serie), farbe: Stil.rot)
+                        Spacer(minLength: 0)
+                    }
+                    Text(T("round.done.plan")).schrift(.notiz).foregroundStyle(Stil.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(T("round.single.note")).schrift(.notiz).foregroundStyle(Stil.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !fehler.isEmpty && !extraGemacht && einzelWort == nil {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Etikett(T("round.extra.label"))
+                        Text(T("round.extra.offer", fehler.count)).schrift(.textStark).foregroundStyle(Stil.tinte)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(fehler.map(\.display).joined(separator: " · "))
+                            .schrift(.notiz)
+                            .foregroundStyle(Stil.leise)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(T("round.extra.start"), action: extraStarten).buttonStyle(WortRandTaste())
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .wortFlaeche()
+                } else if extraGemacht {
+                    Text(T("round.extra.done")).schrift(.notiz).foregroundStyle(Stil.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button(T("round.done.close"), action: onClose).buttonStyle(WortTaste())
+                    .padding(.top, 6)
             }
-            HStack(spacing: 8) {
-                PraegeBand(text: serie == 1 ? T("today.streak.one") : T("today.streak", serie), farbe: Stil.rot)
-                Spacer(minLength: 0)
-            }
-            Text(T("round.done.plan")).schrift(.notiz).foregroundStyle(Stil.leise)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer()
-            Button(T("round.done.close"), action: onClose).buttonStyle(WortTaste())
+            .padding(Stil.rand)
         }
-        .padding(Stil.rand)
     }
 
     /// Foto und Name der Szene, aus der das Wort stammt.
@@ -115,9 +153,26 @@ struct RoundView: View {
 
     private func starten() {
         guard aufgaben.isEmpty else { return }
-        let words = store.words(language: target)
+        let words = store.words(language: target).filter(\.wiederholbar)
+        if let einzelWort {
+            var rng = SystemRandomNumberGenerator()
+            aufgaben = RundenPlan.einzel(einzelWort, vorrat: words, rng: &rng)
+            return
+        }
         aufgaben = RundenPlan.baue(words: words, alle: words, now: CoreClock.now,
                                    sprechen: Zuhoerer.moeglich(sprache: target))
+    }
+
+    /// Freiwilliger Extra-Block: die Fehler der Runde noch einmal, mit eigenem Zähler „Extra 1/3“.
+    private func extraStarten() {
+        var rng = SystemRandomNumberGenerator()
+        let words = store.words(language: target).filter(\.wiederholbar)
+        let block = RundenPlan.extraBlock(fehler: fehler, vorrat: words, rng: &rng)
+        guard !block.isEmpty else { return }
+        aufgaben = block
+        index = 0
+        extraModus = true
+        withAnimation(.easeInOut(duration: Motion.select)) { fertig = false }
     }
 
     /// Antwort übernehmen und zur nächsten Aufgabe. Nur die erste Antwort je Wort zählt für den Plan.
@@ -125,17 +180,17 @@ struct RoundView: View {
         guard index < aufgaben.count else { return }
         let aufgabe = aufgaben[index]
         let geuebt = aufgabe.art == .paare ? aufgabe.optionen : [aufgabe.ziel]
-        for word in geuebt where !bewertet.contains(word.id) {
-            bewertet.insert(word.id)
-            if korrekt { richtig += 1 }
-            store.answer(word.id, correct: korrekt)
-        }
-        // Fehler: das Wort kommt am Ende der Runde noch einmal (einmal je Wort), als Wahl-Aufgabe mit Bild oder Bedeutung.
-        if !korrekt && aufgabe.art != .paare && !wiederholt.contains(aufgabe.ziel.id) {
-            wiederholt.insert(aufgabe.ziel.id)
-            var rng = SystemRandomNumberGenerator()
-            let words = store.words(language: target)
-            aufgaben.append(RundenPlan.aufgabe(.bedeutung, aufgabe.ziel, vorrat: words, wiederholung: true, rng: &rng))
+        // Einzel-Übung und Extra-Block zählen nicht für den Plan.
+        if einzelWort == nil && !extraModus {
+            for word in geuebt where !bewertet.contains(word.id) {
+                bewertet.insert(word.id)
+                if korrekt { richtig += 1 }
+                store.answer(word.id, correct: korrekt)
+            }
+            // Fehler merken; die Runde wird dadurch nicht länger (Zähler läuft nie rückwärts).
+            if !korrekt {
+                fehler = RundenPlan.merkeFehler(fehler, aufgabe.ziel, art: aufgabe.art)
+            }
         }
         naechste()
     }
@@ -156,9 +211,15 @@ struct RoundView: View {
         if index + 1 < aufgaben.count {
             withAnimation(.easeInOut(duration: Motion.select)) { index += 1 }
         } else {
-            store.finishRound()
-            serie = store.streak()
-            core.notePositiveMoment()
+            if extraModus {
+                extraModus = false
+                extraGemacht = true
+            } else if einzelWort == nil {
+                store.finishRound()
+                serie = store.streak()
+                danachFaellig = RundenPlan.faelligeZahl(store.words(language: target), now: CoreClock.now)
+                core.notePositiveMoment()
+            }
             Haptics.success()
             withAnimation(.easeInOut(duration: Motion.select)) { fertig = true }
         }
@@ -245,7 +306,8 @@ struct AntwortStreifen: View {
                     Text(word.article.isEmpty ? "–" : word.article)
                         .schrift(.textStark)
                         .foregroundStyle(textFarbe)
-                        .frame(width: 56)
+                        .padding(.horizontal, 6)
+                        .frame(minWidth: 56)
                         .frame(maxHeight: .infinity)
                         .overlay(alignment: .trailing) {
                             Rectangle().fill(Stil.linie).frame(width: Stil.strich)
@@ -253,7 +315,9 @@ struct AntwortStreifen: View {
                     Text(word.lemma)
                         .schrift(.wort)
                         .foregroundStyle(textFarbe)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 14)
+                        .padding(.vertical, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .contentShape(Rectangle())

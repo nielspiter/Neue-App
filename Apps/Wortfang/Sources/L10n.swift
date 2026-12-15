@@ -54,6 +54,28 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: AppSprache.bundle.localizedString(forKey: key, value: nil, table: nil), locale: AppSprache.locale, arguments: args)
 }
 
+/// Erklärsprache (Muttersprache): in ihr kommen Übersetzungen, Beispielsätze und Erklärungen der KI und des Startpakets.
+/// Getrennt von der Sprache der Bedienung (Astra P0 Nr. 3); Standard für beide: die Sprache des iPhones.
+enum Erklaersprache {
+    /// Schlüssel in UserDefaults; leer = Sprache des iPhones.
+    static let key = "native.language"
+
+    /// Gewählte Sprache oder leer.
+    static var chosen: String {
+        let value = UserDefaults.standard.string(forKey: key) ?? ""
+        return AppSprache.supported.contains(value) ? value : ""
+    }
+
+    /// Tatsächlich benutzte Erklärsprache.
+    static var code: String { aufloesen(gewaehlt: chosen, bevorzugt: Locale.preferredLanguages) }
+
+    /// Gewählte Sprache, sonst die erste passende Sprache des iPhones, sonst Englisch. Hängt nicht von der App-Sprache ab.
+    static func aufloesen(gewaehlt: String, bevorzugt: [String]) -> String {
+        if AppSprache.supported.contains(gewaehlt) { return gewaehlt }
+        return Bundle.preferredLocalizations(from: AppSprache.supported, forPreferences: bevorzugt).first ?? "en"
+    }
+}
+
 /// Lernsprache (Zielsprache): eine der 8 Sprachen, lokal gespeichert. Standard Italienisch (erstes vollständiges Startpaket).
 enum Lernsprache {
     static let key = "learn.language"
