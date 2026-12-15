@@ -19,3 +19,4 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 15.12.2026 ~00:35 Wien · Annahme (Konto 2 Teil 4): Design-Platz 1 = **Hellzeile v10**, Akzent „Kopiertinte“ #8C1C9A statt Orange (Orange zuerst von Estimaro belegt,
   Stilregister), Schrift Gantari, Bildschirme Start v3 · Aufnahme v4 · Abschrift v2 · Ordner v4 · Suche v5 · Bezahl v5 · Ich v2. Nach 3 Claude-Blindtest-Runden;
   Astra R3 offen, kann Farbe/Varianten noch ändern (Werte zentral). Begründung: Apps/Wortlaut/entwuerfe/abstimmung.md.
+- 2026-12-15 02:45 Wien · Einigung Claude + Astra (R3 + Logo R1): Bildschirme Start v3 · Aufnahme v4 · Abschrift v2 · Ordner v4 · Suche v2 (geändert von v5) · Bezahl v5 · Ich v2; Logo C „Tintentropfen“ (mit Verbesserungen). Farbe bleibt Kopiertinte #8C1C9A (Orange im Stilregister vergeben). Beleg: Apps/Wortlaut/entwuerfe/abstimmung.md. · Chat Mitschrift (Wortlaut) Konto 2 Teil 3
