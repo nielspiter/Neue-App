@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024"
+     viewBox="0 0 1024 1024">
+
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+
+  <!-- Fahrzeugkontur und Rundgang in einer Linie -->
+  <path
+    d="M 384 886
+       C 306 880 266 834 266 752
+       L 266 390
+       C 266 294 277 220 326 174
+       C 370 133 429 122 512 122
+       C 595 122 654 133 698 174
+       C 747 220 758 294 758 390
+       L 758 752
+       C 758 834 718 880 640 886"
+    fill="none"
+    stroke="#00A88E"
+    stroke-width="60"
+    stroke-linecap="round"
+    stroke-linejoin="round"/>
+
+  <!-- Außenspiegel -->
+  <path
+    d="M 266 374 L 186 410
+       M 758 374 L 838 410"
+    fill="none"
+    stroke="#00A88E"
+    stroke-width="58"
+    stroke-linecap="round"/>
+
+  <!-- Frontscheibe -->
+  <path
+    d="M 355 344
+       Q 512 276 669 344
+       Q 687 352 681 375
+       L 654 458
+       Q 648 478 627 473
+       Q 512 447 397 473
+       Q 376 478 370 458
+       L 343 375
+       Q 337 352 355 344 Z"
+    fill="#00A88E"/>
+
+  <!-- Heckscheibe -->
+  <path
+    d="M 389 651
+       Q 512 671 635 651
+       Q 655 648 661 668
+       L 676 724
+       Q 681 744 661 752
+       Q 512 798 363 752
+       Q 343 744 348 724
+       L 363 668
+       Q 369 648 389 651 Z"
+    fill="#00A88E"/>
+
+  <!-- Start- und Endstation -->
+  <circle cx="512" cy="888" r="46" fill="#00A88E"/>
+
+</svg>
