@@ -709,11 +709,12 @@
       "nr": "V2",
       "phase": "Bau",
       "titel": "Aus Video-Auswertung Prio 2: Statuszeile Automatik, Tacho-Abgleich aus GPS, Zuhause/Büro im Einstieg, Tacho-Erinnerung Monatsende",
-      "status": "laeuft",
+      "status": "erledigt",
       "stunden": 3,
       "datum": "2026-12-15",
-      "ergebnis": "Statuszeile Automatik im Eingang und Tacho-Vorschlag aus GPS beim Einordnen gebaut (nicht kompiliert, 3 Tests). Offen: Zuhause/Büro im Einstieg, Tacho-Erinnerung.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch"
+      "ergebnis": "Gebaut (15.12., nicht kompiliert, 7 Tests): Statuszeile Automatik im Eingang, Tacho-Vorschlag aus GPS beim Einordnen, Zuhause/Büro im Einstieg (Fahrten dazwischen → Arbeitsweg), Tacho-Erinnerung am Monatsende.",
+      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+      "stunden_ist": 0.8
     }
   ],
   "meilensteine": [
@@ -808,7 +809,7 @@
   "stand": "Gebaut (nicht kompiliert): alle Hauptfunktionen inkl. Fahrterkennung mit Mitteilung und Statuszeile, Rückgängig, Einordnen mit Pflichtangaben und Tacho-Vorschlag aus GPS, Anlass und Partner zum Antippen, Fahrten zusammenführen, Kilometer aus Route; helles Design (Kobalt); Symbol Straßenbuch; Name Kilovia. Astra prüft Design v2.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "Astra-Ergebnis Design v2 einarbeiten; Zuhause/Büro im Einstieg und Tacho-Erinnerung; Store-Texte in 6 weiteren Sprachen; Prüflauf, sobald Wegbuch in der Bau-Liste steht.",
+  "naechstes": "Astra-Ergebnis Design v2 einarbeiten; Store-Texte in 6 weiteren Sprachen; freier Berichtszeitraum mit Vorjahr; Prüflauf, sobald Wegbuch in der Bau-Liste steht.",
   "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
   "festlegungen": [
     {
@@ -828,6 +829,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "Ersteinrichtung fragt jetzt auch Zuhause und Büro ab (Fahrten dazwischen werden als Arbeitsweg vorgeschlagen); Erinnerung an den Tachostand am Monatsende."
+    },
     {
       "datum": "2026-12-15",
       "text": "Eingang zeigt jetzt, ob die automatische Erkennung läuft; beim Einordnen schlägt die App den Tachostand am Ende aus den gemessenen Kilometern vor."
@@ -897,7 +902,7 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-15T01:50:00Z",
+  "aktualisiert": "2026-12-15T02:05:00Z",
   "von": "1 App-Programmierung › Fahrtenbuch (Teil 5, Konto 2)",
   "ergebnisse": [
     {
