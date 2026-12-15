@@ -108,7 +108,7 @@
 "search.hint" = "Recherche dans toutes les transcriptions de cet iPhone.";
 "search.at" = "à %@";
 "me.title" = "Moi";
-"me.trust.title" = "Rien n’est transmis.";
+"me.trust.title" = "Le son et la transcription restent sur cet iPhone.";
 "me.appLanguage" = "Langue de l’app";
 "me.appLanguage.system" = "Comme l’iPhone";
 "me.language" = "Langue de reconnaissance";

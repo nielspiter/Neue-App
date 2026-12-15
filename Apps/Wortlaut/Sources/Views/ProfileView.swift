@@ -126,9 +126,16 @@ struct ProfileView: View {
                     Button(T("me.privacy")) { openURL(core.config.legal.privacy) }
                     Button(T("me.terms")) { openURL(core.config.legal.terms) }
                     if let support = core.config.legal.support { Button(T("me.support")) { openURL(support) } }
-                    Button(T("me.delete"), role: .destructive) { confirmDelete = true }
                 } footer: {
                     Text(T("me.footer", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
+                }
+                .listRowBackground(P.card)
+
+                // Gefährliche Aktion räumlich abgesetzt (Astra R3), mit Rückfrage.
+                Section {
+                    Button(role: .destructive) { confirmDelete = true } label: {
+                        Label(T("me.delete"), systemImage: "trash").foregroundStyle(P.danger)
+                    }
                 }
                 .listRowBackground(P.card)
             }

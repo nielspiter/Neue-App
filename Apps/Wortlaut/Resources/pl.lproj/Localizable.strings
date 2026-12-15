@@ -108,7 +108,7 @@
 "search.hint" = "Przeszukuje wszystkie transkrypcje na tym iPhonie.";
 "search.at" = "w %@";
 "me.title" = "Ja";
-"me.trust.title" = "Nic nie jest przesyłane.";
+"me.trust.title" = "Dźwięk i zapis zostają na tym iPhonie.";
 "me.appLanguage" = "Język aplikacji";
 "me.appLanguage.system" = "Jak w iPhonie";
 "me.language" = "Język rozpoznawania";

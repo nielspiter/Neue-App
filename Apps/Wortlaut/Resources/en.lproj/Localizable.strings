@@ -108,7 +108,7 @@
 "search.hint" = "Searches every transcript on this iPhone.";
 "search.at" = "at %@";
 "me.title" = "Me";
-"me.trust.title" = "Nothing is uploaded.";
+"me.trust.title" = "Audio and transcript stay on this iPhone.";
 "me.appLanguage" = "App language";
 "me.appLanguage.system" = "Same as iPhone";
 "me.language" = "Recognition language";

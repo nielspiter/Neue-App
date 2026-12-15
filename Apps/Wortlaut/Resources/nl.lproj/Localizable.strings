@@ -108,7 +108,7 @@
 "search.hint" = "Doorzoekt alle transcripten op deze iPhone.";
 "search.at" = "bij %@";
 "me.title" = "Ik";
-"me.trust.title" = "Er wordt niets verstuurd.";
+"me.trust.title" = "Geluid en transcriptie blijven op deze iPhone.";
 "me.appLanguage" = "Taal van de app";
 "me.appLanguage.system" = "Zoals de iPhone";
 "me.language" = "Herkenningstaal";

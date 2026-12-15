@@ -108,7 +108,7 @@
 "search.hint" = "Busca en todas las transcripciones de este iPhone.";
 "search.at" = "en %@";
 "me.title" = "Yo";
-"me.trust.title" = "No se envía nada.";
+"me.trust.title" = "El audio y la transcripción se quedan en este iPhone.";
 "me.appLanguage" = "Idioma de la app";
 "me.appLanguage.system" = "Como el iPhone";
 "me.language" = "Idioma de reconocimiento";

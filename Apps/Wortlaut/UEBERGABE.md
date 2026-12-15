@@ -5,6 +5,7 @@
 - Astra R3 + Logo R1 ausgewertet (`entwuerfe/abstimmung.md` unten): **Einigung für alle 7 Bildschirme**, **Suche jetzt v2** (statt v5); **Logo C „Tintentropfen“** gemeinsam.
 - **Erledigt 15.12. ~03:45:** Suche in der App auf v2 umgebaut (SearchView: Feld oben, „N Stellen in M Gesprächen“, Gruppen je Gespräch, Zeitspalte + Sprecher, ganze Zeile tippbar, Text 17 pt; neuer Schlüssel search.places in 8 Sprachen), Prüflauf gestartet.
 - **Erledigt 15.12. ~04:45:** Prüflauf 49447905478 grün (Suche v2). Logo C2 (ein Wellenzug → Schriftzeile, Dunkelfassung heller #B54BC4) als App-Symbol: `marke/logo/fonotinta-C2-*.svg`, `node marke/logo/icon.js` schreibt Resources/…/icon.png.
+- **Erledigt 15.12. ~07:40:** Ich-Bildschirm: Vertrauenssatz „Ton und Abschrift bleiben auf diesem iPhone.“ (8 Sprachen), „Alle Gespräche löschen“ in eigenem Abschnitt in Rot (mit Rückfrage). Astra R4 `frage-design-wortlaut-4` (v10, Kopiertinte, Blindtest Standard) eingereiht.
 - Nächster Schritt (Teil 4 oder wer den Wecker hat): Astra-Verbesserungen (Aufnahme/Suche/Ich/Ordner) einbauen, Logo C überarbeiten
   (ein Wellenzug → Schriftzeile; Dunkelfassung hell) und als App-Symbol übernehmen, Astra nach „Kopiertinte“ fragen (R3 sah noch Orange). Prüflauf.
 

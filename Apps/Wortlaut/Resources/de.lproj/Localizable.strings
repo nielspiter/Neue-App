@@ -108,7 +108,7 @@
 "search.hint" = "Durchsucht alle Abschriften auf diesem iPhone.";
 "search.at" = "bei %@";
 "me.title" = "Ich";
-"me.trust.title" = "Es wird nichts übertragen.";
+"me.trust.title" = "Ton und Abschrift bleiben auf diesem iPhone.";
 "me.appLanguage" = "Sprache der App";
 "me.appLanguage.system" = "Wie das iPhone";
 "me.language" = "Sprache der Erkennung";
