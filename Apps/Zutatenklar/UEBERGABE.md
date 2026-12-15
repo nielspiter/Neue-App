@@ -92,7 +92,7 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 - Name: Einigung Claude + Astra auf **Listinta** (Astra Runde 2 blind 26/30, Claude blind 25/30). Sichtbarer Name überall umgestellt (Texte 8 Sprachen,
   CFBundleDisplayName, Kamera-Hinweis, Erinnerung, Test). Interne Namen/Bundle-ID bleiben `Zutatenklar`/`com.nielspiter.zutatenklar`.
 - Prüflauf 49437434698 GRÜN: gebaut, 177 Tests bestanden (Grundstil „Leicht“ + Listinta). Heute 1 von 3 Prüfläufen verbraucht.
-- TestFlight gestartet (Lauf 49438537401, testflight.yml app=Zutatenklar). Viele andere Apps scheiterten dort zuletzt – bei Fehler Ursache in den Logs lesen.
+- TestFlight ERFOLGREICH hochgeladen (Lauf 49438537401, 15.12. 2:39 Wien, „Upload succeeded“). Hinweis Apple: ab April 2027 iOS-27-SDK nötig (Hürde, später).
 - Symbol: 6 anonyme Entwürfe S1–S6; Claude blind Platz 1 S1 = Astra „L mit Fußnoten-Stern“ (`marke/logo-astra-r2-5.svg`); Astra-Bewertung `frage-logo-zutatenklar-1`
   läuft. Danach AppIcon (Assets.xcassets/AppIcon.appiconset, 1024 px PNG aus SVG) ersetzen.
 - Danach: Entwurfs-Frage v2 mit Bildschirmfotos (DESIGN_STANDARD Nr. 5), Blindtest „leicht/menschlich/ähnlich?“ (Nr. 4), Strenge „Bei unbekannter Herkunft“.
@@ -117,7 +117,7 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 | Video-Auswertung (Video-Chat) | ca. 16.12.2026 | wartet auf Video-Chat |
 | Soll-Nachtrag + Entwurfsseite Platz 1–4 | 14.12.2026 | erledigt |
 | Entwürfe Fassung 2 + Abstimmung mit Astra | 14.–15.12.2026 | läuft (Runde 1 eingereicht) |
-| Bau Platz 1 (Stil Zutatenverzeichnis) mit 8 Sprachen bis erste Testversion (TestFlight) | ca. 17.12.2026 | läuft (Theme + 4 Hauptbildschirme umgebaut, Prüflauf 15.12.) |
+| Erste Testversion auf TestFlight (Listinta, Stil „Leicht“, 8 Sprachen) | 15.12.2026 | erledigt (hochgeladen 2:39 Wien) |
 | Rückmeldung Inhaber am iPhone, zweite Runde | ca. 23.12.2026 | offen |
 | Fachkundiges Gegenlesen Lexikon halal/koscher | ca. 08.01.2027 | offen (braucht Ja des Inhabers, ggf. Kosten) |
 | Einreichung bei Apple (nur mit Ja des Inhabers) | ca. 15.01.2027 | offen |
