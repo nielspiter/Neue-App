@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Duolingo (Abgleich Babbel)",
  "kurz": "Pictolex: Sprachen lernen aus dem eigenen Alltag – Foto rein, Wörter mit Satz und Aussprache raus, tägliche Runde ohne Energie-Sperre.",
- "aktualisiert": "2026-12-15 03:10 Wien",
+ "aktualisiert": "2026-12-15 04:15 Wien",
  "von": "1 App-Programmierung › Sprachen lernen (Konto 2)",
  "ampel": "grün",
- "fortschritt": 62,
- "stand": "Pictolex baut grün mit Prägeband-Design und allen Übungen. Astra-Entwürfe und Logo da, gemeinsame Abstimmung Runde 2 läuft. Für TestFlight fehlt nur der App-Eintrag bei Apple.",
+ "fortschritt": 66,
+ "stand": "Design-Abstimmung Runde 2 mit Astra ausgewertet: 4 Bildschirme wechseln zu Astras Entwürfen (Einbau läuft), 2 bleiben; Startseite und Logo in letzter Runde 3. Für TestFlight fehlt nur der App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
- "naechstes": "Abstimmung Design/Logo abschließen und Platz 1 einbauen; nach Ihrem App-Eintrag TestFlight.",
+ "naechstes": "Einbau Runde-2-Sieger + Ehrlichkeits-Verbesserungen, Prüflauf; Runde 3 auswerten.",
  "niels_muss": "App-Eintrag bei Apple anlegen (3 Minuten, Anleitung in der Frage) – dann kommt die Testversion aufs iPhone.",
  "aufgaben": [
   {
@@ -390,7 +390,7 @@
    "titel": "Logo/App-Symbol „PICTOLEX“ als Prägeband mit Astra (≥ 3 + 3 Entwürfe)",
    "status": "läuft",
    "datum": "2026-12-15",
-   "ergebnis": "Astra Runde 1: ihr Symbol „beschriftete Tasse“ 23/25, unser Sucher-Symbol 21; blinde Abstimmung Runde 2 läuft",
+   "ergebnis": "Gleichstand 19/19/19 (Tasse, Sucher, Foto-P) → Runde 3 mit verbesserten Fassungen",
    "link": "",
    "stunden": 2
   },
@@ -400,7 +400,7 @@
    "titel": "Astra-Entwürfe (14 Bildschirme) blind mit unseren abstimmen, Runde 2–3",
    "status": "läuft",
    "datum": "2026-12-15",
-   "ergebnis": "Astra Runde 1 da (eigener Stil Literata/Source Sans 3)",
+   "ergebnis": "Runde 2 beidseitig blind: Tagesrunde/Fangen bleiben unsere V2; Szenen, Wörter, Ich, Bezahlseite → Astras Entwürfe (Einbau läuft); Heute + Logo in Runde 3",
    "link": "",
    "stunden": 2
   }
@@ -464,6 +464,10 @@
   {
    "datum": "2026-12-14",
    "text": "Erster Prüflauf grün; Name international: Vorschlag Etiqo; Design-Einbau gestartet."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Abstimmung Runde 2 (beide blind) ausgewertet; Runde 3 für Startseite und Logo angefragt."
   }
  ],
  "ergebnisse": [
