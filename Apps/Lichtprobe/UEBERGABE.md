@@ -36,7 +36,7 @@ Stand 15.12.2026 ca. 03:35 Wien · Konto 2 · Chat „1 App-Programmierung › F
    dann Name zentral tauschen (AppRecipe.displayName, project.yml CFBundleDisplayName, InfoPlist.strings, Texte mit „Lichtprobe“), Symbol (icon_motif.py) neu.
    Bis dahin ersatzweise Blindbewertung durch einen Claude-Unter-Agenten möglich (als Annahme in entscheidungen/fotobearbeitung.md).
 4. Astra-Entwürfe (frage-design-lichtprobe-entwurf-1) sobald Guthaben da; Abstimmung bis 3 Runden; Platz 1 ist vorab freigegeben.
-5. Recherche nachholen (SOLL.md 19:30): ≥ 15 Videos, App Store DE/US, Hilfe, ≥ 40 Bewertungen, Foren; Funktionsliste vollständig.
+5. Recherche: RECHERCHE.md (15.12.: 54 Bewertungen aus Suchauszügen, App Store DE/US, Hilfe, 8 Tests, Funktionsliste, 12 Lehren). Offen: Videos (Video-Chat), wörtliche Prüfung sobald apps.apple.com erreichbar. Lehren einarbeiten (Gratis-Grenze vorher zeigen, Streifen startet Mitte, Horizont erst nach Tipp).
 6. Video bis 60 s (Version 1.1), Übersetzungen gegenlesen lassen, App-Store-Texte je Sprache, Bildschirmfotos (-seedDemo YES).
 
 ## Meilensteine (Schätzungen)
