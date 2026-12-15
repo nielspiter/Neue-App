@@ -1,0 +1,12 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Detail und Datumswahl brauchen noch eigene Startargumente.
+1-fragebogen -shotStage 0
+2-fluege -shotStage 2 -seedDemo YES -startTab flights
+3-suche -shotStage 2 -seedDemo YES -startTab add
+4-rechte -shotStage 2 -seedDemo YES -startTab rights
+5-logbuch -shotStage 2 -seedDemo YES -startTab logbook
+6-ich -shotStage 2 -seedDemo YES -startTab me
+7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+8-fluege-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-rechte-groesste-schrift -shotStage 2 -seedDemo YES -startTab rights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+10-fluege-dunkel -shotStage 2 -seedDemo YES -startTab flights
