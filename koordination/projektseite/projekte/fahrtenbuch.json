@@ -652,8 +652,8 @@
       "titel": "Lücken: Fahrzeug wechseln, Berichts-Erinnerung, Kurzbefehle",
       "status": "erledigt",
       "stunden": 3,
-      "datum": "2026-12-14",
-      "ergebnis": "Fahrzeugwahl auch beim Ändern/Einordnen, mit Grund protokolliert. Kurzbefehle für Siri (Fahrt starten/beenden, offene Fahrten) am 15.12. gebaut.",
+      "datum": "2026-12-15",
+      "ergebnis": "Fahrzeugwahl auch beim Ändern/Einordnen, mit Grund protokolliert. Kurzbefehle für Siri (Fahrt starten/beenden, offene Fahrten) am 15.12. gebaut. Berichts-Erinnerung am ersten Werktag jedes Monats um 9 Uhr (nur auf dem iPhone, abschaltbar unter Mehr, 8 Sprachen, 1 Test) am 15.12. gebaut.",
       "stunden_ist": 0.2
     },
     {
@@ -841,6 +841,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "Erinnerung an den Monatsbericht: am ersten Werktag jedes Monats um 9 Uhr, abschaltbar."
+    },
     {
       "datum": "2026-12-15",
       "text": "Siri-Kurzbefehle: „Fahrt starten“, „Fahrt beenden“ und „Offene Fahrten zeigen“."
