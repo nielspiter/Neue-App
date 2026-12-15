@@ -3,7 +3,7 @@
 "access.b1" = "Rozpoznawanie tekstu znajduje datę i rodzaj na zrzutach.";
 "access.b2" = "Ostrość i twarze wybierają najlepsze zdjęcie serii.";
 "access.b3" = "Nic nie zostanie usunięte bez twojego i iOS potwierdzenia.";
-"access.body" = "Rozpoznawanie działa dzięki analizie obrazu Apple bezpośrednio na iPhonie, bez internetu i konta.";
+"access.body" = "Rozpoznawanie działa dzięki technologii Apple bezpośrednio na iPhonie. FotoSaldo nigdzie nie wysyła twoich zdjęć i nie wymaga konta.";
 "access.continue" = "Dalej";
 "access.denied" = "Dostęp jest wyłączony. Bez zdjęć FotoSaldo nic nie zaproponuje.";
 "access.kicker" = "Dostęp do zdjęć";
@@ -80,7 +80,7 @@
 "kern.noFree" = "Usuwanie: 150 zdjęć miesięcznie za darmo";
 "kern.paywall.free" = "Bez subskrypcji: przegląd zawsze za darmo, do 150 usuniętych zdjęć miesięcznie.";
 "kern.privacy.body" = "Bez konta, bez chmury, bez naszego serwera. Tekst, ostrość, twarze i podobieństwo liczy analiza obrazu %@ na tym iPhonie. Bilans i ustawienia są zapisywane tylko tutaj.";
-"kern.privacy.title" = "Rozpoznawanie na iPhonie, bez internetu";
+"kern.privacy.title" = "Rozpoznawanie na iPhonie, bez wysyłania";
 "kind.boardingPass" = "Karta pokładowa";
 "kind.oneTimeCode" = "Kod jednorazowy";
 "kind.other" = "Z datą ważności";
@@ -168,7 +168,7 @@
 "reminder.body" = "Ostatni miesiąc w pięć minut: najpierw wygasłe, potem serie.";
 "reminder.title" = "Przegląd miesiąca";
 "scan.running" = "FotoSaldo przegląda twoją bibliotekę …";
-"scan.running.detail" = "Na iPhonie, bez internetu. Przy wielu zdjęciach trwa to kilka minut.";
+"scan.running.detail" = "Na iPhonie, bez wysyłania. Przy wielu zdjęciach potrwa to kilka minut.";
 "series.back" = "← Serie";
 "series.bar" = "%1$d do usunięcia · %2$@";
 "series.bar.hint" = "zachować inne zdjęcie: dotknij";

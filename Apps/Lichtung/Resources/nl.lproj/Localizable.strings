@@ -3,7 +3,7 @@
 "access.b1" = "Tekstherkenning vindt datum en soort in screenshots.";
 "access.b2" = "Scherpte en gezichten bepalen de beste foto van een serie.";
 "access.b3" = "Er wordt pas verwijderd na jouw en iOS’ bevestiging.";
-"access.body" = "Herkenning gebeurt met Apples beeldanalyse op de iPhone zelf, zonder internet en zonder account.";
+"access.body" = "Herkenning gebeurt met de beeldherkenning van Apple, direct op de iPhone. FotoSaldo uploadt je foto's nergens heen en heeft geen account nodig.";
 "access.continue" = "Verder";
 "access.denied" = "Toegang staat uit. Zonder foto’s kan FotoSaldo niets voorstellen.";
 "access.kicker" = "Toegang tot foto’s";
@@ -80,7 +80,7 @@
 "kern.noFree" = "Verwijderen: 150 foto’s per maand gratis";
 "kern.paywall.free" = "Zonder abonnement: bekijken altijd gratis, tot 150 foto’s per maand verwijderen.";
 "kern.privacy.body" = "Geen account, geen cloud, geen server van ons. Tekst, scherpte, gezichten en gelijkenis berekent de beeldanalyse van %@ op deze iPhone. Balans en instellingen worden alleen hier bewaard.";
-"kern.privacy.title" = "Herkenning op de iPhone, zonder internet";
+"kern.privacy.title" = "Herkenning op de iPhone, geen uploads";
 "kind.boardingPass" = "Instapkaart";
 "kind.oneTimeCode" = "Eenmalige code";
 "kind.other" = "Met vervaldatum";
@@ -168,7 +168,7 @@
 "reminder.body" = "Vorige maand in vijf minuten: eerst verlopen, dan series.";
 "reminder.title" = "Maandronde";
 "scan.running" = "FotoSaldo bekijkt je bibliotheek …";
-"scan.running.detail" = "Op de iPhone, zonder internet. Met veel foto’s duurt dit een paar minuten.";
+"scan.running.detail" = "Op de iPhone, zonder uploaden. Bij veel foto's duurt dit een paar minuten.";
 "series.back" = "← Series";
 "series.bar" = "%1$d weg · %2$@";
 "series.bar.hint" = "andere foto houden: tik erop";

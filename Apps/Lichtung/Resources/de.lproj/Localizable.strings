@@ -3,7 +3,7 @@
 "access.b1" = "Texterkennung findet Datum und Art in Screenshots.";
 "access.b2" = "Schärfe und Gesichter entscheiden das beste Bild einer Serie.";
 "access.b3" = "Gelöscht wird erst nach deiner und der iOS-Bestätigung.";
-"access.body" = "Erkannt wird mit Apples Bilderkennung direkt auf dem iPhone, ohne Internet und ohne Konto.";
+"access.body" = "Erkannt wird mit Apples Bilderkennung direkt auf dem iPhone. FotoSaldo lädt deine Fotos nirgendwo hoch und braucht kein Konto.";
 "access.continue" = "Weiter";
 "access.denied" = "Der Zugriff ist ausgeschaltet. Ohne Fotos kann FotoSaldo nichts vorschlagen.";
 "access.kicker" = "Fotozugriff";
@@ -80,7 +80,7 @@
 "kern.noFree" = "Löschen: 150 Bilder im Monat gratis";
 "kern.paywall.free" = "Ohne Abo: Durchsicht immer gratis, Löschen bis 150 Bilder im Monat.";
 "kern.privacy.body" = "Kein Konto, keine Cloud, kein Server von uns. Texterkennung, Schärfe, Gesichter und Ähnlichkeit berechnet die Bilderkennung von %@ direkt auf diesem iPhone. Bilanz und Einstellungen werden nur hier gespeichert.";
-"kern.privacy.title" = "Erkennung auf dem iPhone, ohne Internet";
+"kern.privacy.title" = "Erkennung auf dem iPhone, kein Hochladen";
 "kind.boardingPass" = "Bordkarte";
 "kind.oneTimeCode" = "Einmal-Code";
 "kind.other" = "Mit Ablaufdatum";
@@ -168,7 +168,7 @@
 "reminder.body" = "Der letzte Monat in fünf Minuten: zuerst Abgelaufenes, dann Serien.";
 "reminder.title" = "Monatssaldo";
 "scan.running" = "FotoSaldo sieht deine Mediathek durch …";
-"scan.running.detail" = "Auf dem iPhone, ohne Internet. Bei vielen Bildern dauert das ein paar Minuten.";
+"scan.running.detail" = "Auf dem iPhone, ohne Hochladen. Bei vielen Bildern dauert das ein paar Minuten.";
 "series.back" = "← Serien";
 "series.bar" = "%1$d weg · %2$@";
 "series.bar.hint" = "anderes Bild behalten: antippen";

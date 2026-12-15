@@ -3,7 +3,7 @@
 "access.b1" = "La reconnaissance de texte trouve date et type dans les captures.";
 "access.b2" = "Netteté et visages désignent la meilleure photo d’une série.";
 "access.b3" = "Rien n’est supprimé avant ta confirmation et celle d’iOS.";
-"access.body" = "La reconnaissance utilise l’analyse d’images d’Apple directement sur l’iPhone, sans internet ni compte.";
+"access.body" = "La détection se fait avec la reconnaissance d’images d’Apple, directement sur l’iPhone. FotoSaldo n’envoie tes photos nulle part et ne demande aucun compte.";
 "access.continue" = "Continuer";
 "access.denied" = "L’accès est désactivé. Sans photos, FotoSaldo ne peut rien proposer.";
 "access.kicker" = "Accès aux photos";
@@ -80,7 +80,7 @@
 "kern.noFree" = "Suppression : 150 photos par mois gratuites";
 "kern.paywall.free" = "Sans abonnement : aperçu toujours gratuit, jusqu’à 150 suppressions par mois.";
 "kern.privacy.body" = "Pas de compte, pas de cloud, pas de serveur à nous. Texte, netteté, visages et ressemblance sont calculés par l’analyse d’images de %@ sur cet iPhone. Bilan et réglages sont enregistrés seulement ici.";
-"kern.privacy.title" = "Reconnaissance sur l’iPhone, sans internet";
+"kern.privacy.title" = "Détection sur l’iPhone, aucun envoi";
 "kind.boardingPass" = "Carte d’embarquement";
 "kind.oneTimeCode" = "Code à usage unique";
 "kind.other" = "Avec date d’expiration";
@@ -168,7 +168,7 @@
 "reminder.body" = "Le mois dernier en cinq minutes : d’abord les expirés, puis les séries.";
 "reminder.title" = "Passage du mois";
 "scan.running" = "FotoSaldo parcourt ta photothèque …";
-"scan.running.detail" = "Sur l’iPhone, sans internet. Avec beaucoup de photos, cela prend quelques minutes.";
+"scan.running.detail" = "Sur l’iPhone, sans aucun envoi. Avec beaucoup de photos, cela prend quelques minutes.";
 "series.back" = "← Séries";
 "series.bar" = "%1$d partent · %2$@";
 "series.bar.hint" = "garder une autre photo : touche-la";

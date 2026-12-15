@@ -3,7 +3,7 @@
 "access.b1" = "O reconhecimento de texto encontra data e tipo nas capturas.";
 "access.b2" = "Nitidez e rostos decidem a melhor foto de uma série.";
 "access.b3" = "Nada é apagado sem a tua confirmação e a do iOS.";
-"access.body" = "O reconhecimento usa a análise de imagens da Apple no próprio iPhone, sem internet nem conta.";
+"access.body" = "O reconhecimento é feito com a tecnologia da Apple diretamente no iPhone. O FotoSaldo não envia as tuas fotografias para lado nenhum e não precisa de conta.";
 "access.continue" = "Continuar";
 "access.denied" = "O acesso está desligado. Sem fotos, o FotoSaldo não pode sugerir nada.";
 "access.kicker" = "Acesso às fotos";
@@ -80,7 +80,7 @@
 "kern.noFree" = "Apagar: 150 fotos por mês grátis";
 "kern.paywall.free" = "Sem assinatura: ver sempre grátis, até 150 fotos apagadas por mês.";
 "kern.privacy.body" = "Sem conta, sem nuvem, sem servidor nosso. Texto, nitidez, rostos e semelhança são calculados pela análise de imagens da %@ neste iPhone. Balanço e definições são guardados só aqui.";
-"kern.privacy.title" = "Reconhecimento no iPhone, sem internet";
+"kern.privacy.title" = "Reconhecimento no iPhone, sem envios";
 "kind.boardingPass" = "Cartão de embarque";
 "kind.oneTimeCode" = "Código de uso único";
 "kind.other" = "Com data de validade";
@@ -168,7 +168,7 @@
 "reminder.body" = "O mês passado em cinco minutos: primeiro o expirado, depois as séries.";
 "reminder.title" = "Ronda do mês";
 "scan.running" = "O FotoSaldo está a ver a tua fototeca …";
-"scan.running.detail" = "No iPhone, sem internet. Com muitas fotos demora alguns minutos.";
+"scan.running.detail" = "No iPhone, sem enviar nada. Com muitas fotografias demora alguns minutos.";
 "series.back" = "← Séries";
 "series.bar" = "%1$d saem · %2$@";
 "series.bar.hint" = "manter outra foto: toca nela";

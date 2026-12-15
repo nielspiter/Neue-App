@@ -3,7 +3,7 @@
 "access.b1" = "Text recognition finds date and type in screenshots.";
 "access.b2" = "Sharpness and faces decide the best shot of a series.";
 "access.b3" = "Nothing is deleted before you and iOS confirm.";
-"access.body" = "Recognition runs with Apple’s image analysis right on the iPhone, without internet or account.";
+"access.body" = "Detection runs with Apple’s image recognition right on the iPhone. FotoSaldo never uploads your photos and needs no account.";
 "access.continue" = "Continue";
 "access.denied" = "Access is turned off. Without photos FotoSaldo can’t suggest anything.";
 "access.kicker" = "Photo access";
@@ -80,7 +80,7 @@
 "kern.noFree" = "Deleting: 150 photos a month free";
 "kern.paywall.free" = "Without a plan: browsing always free, deleting up to 150 photos a month.";
 "kern.privacy.body" = "No account, no cloud, no server of ours. Text, sharpness, faces and similarity are computed by %@’s image analysis right on this iPhone. Balance and settings are stored only here.";
-"kern.privacy.title" = "Recognition on the iPhone, without internet";
+"kern.privacy.title" = "Detection on the iPhone, no uploads";
 "kind.boardingPass" = "Boarding pass";
 "kind.oneTimeCode" = "One-time code";
 "kind.other" = "With expiry date";
@@ -168,7 +168,7 @@
 "reminder.body" = "Last month in five minutes: expired first, then series.";
 "reminder.title" = "Monthly review";
 "scan.running" = "FotoSaldo is looking through your library …";
-"scan.running.detail" = "On the iPhone, without internet. With many photos this takes a few minutes.";
+"scan.running.detail" = "On the iPhone, nothing uploaded. With many photos this takes a few minutes.";
 "series.back" = "← Series";
 "series.bar" = "%1$d go · %2$@";
 "series.bar.hint" = "keep another photo: tap it";
