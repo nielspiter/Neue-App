@@ -293,3 +293,12 @@
 "pause.banner" = "En pausa: ahora nadie te ve.";
 "pause.resume" = "Reanudar";
 "week.left.caption" = "solicitudes libres esta semana";
+"meeting.companion" = "Acompañante de la cita";
+"meeting.checkin.title" = "Recordatorio para avisar";
+"chat.you" = "Tú";
+"chat.note" = "Solo para organizar la cita. La conversación se cierra %@, 48 horas después del inicio de la cita, salvo que ambos la alarguéis.";
+"safety.block" = "Bloquear";
+"me.sentences.edit" = "Editar frases";
+"me.intent.edit" = "Cambiar intención";
+"me.photos" = "Mis fotos";
+"me.photos.count" = "%1$d de %2$d";

@@ -56,6 +56,22 @@ struct DuoDots: View {
     }
 }
 
+/// Markenzeile oben auf einem Bildschirm: zwei Punkte und App-Name, rechts eine optionale Aktion (wie im Wochenblatt).
+struct BrandBar<Trailing: View>: View {
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 6) {
+            DuoDots(size: 8)
+            Text(T("app.name")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            trailing
+        }
+        .padding(.top, 8)
+    }
+}
+
 /// Haarlinie zwischen Zeilen.
 struct Hair: View {
     var color: Color = Palette.hair

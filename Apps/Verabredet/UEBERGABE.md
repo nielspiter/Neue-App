@@ -121,3 +121,8 @@ Nächste Schritte (Reihenfolge nach „Stau zuerst“):
   + großer eigener Wochenzähler (neuer Text `week.left.caption`, 8 Sprachen), Tagesname mit Haarlinie, Pläne nach Uhrzeit sortiert, Uhrzeit 34 leicht in 104-pt-Spalte.
   Offen: übrige Bildschirme (Plan+Bewerben, Vorschlagen, Meine, Treffen, Echtheit, Ich, Bezahlseite) im Stil E + Astra-Varianten ≥ 2 je Bildschirm; Prüflauf 49440910331.
 - Astra-Auftrag `frage-design-verabredet-screens-2` (6 Bildschirme × ≥ 2 Varianten im Stil E) eingereiht. Danach: Claude-Varianten je Bildschirm + Blindprüfung, Platz 1 einbauen.
+- 03:30 Wien: Prüflauf **49440910331 grün** (Stand Minze: Bau + Tests ok). Neuer Lauf 49449329886 (Stil E + Wochenblatt) wartet auf Mac.
+  Bildschirme: `entwuerfe/v2/abstimmung-bildschirme.md` – einig 4A/5B/6A: MeetingsView + ProfileView umgebaut (neuer Baustein `BrandBar` in Brand.swift,
+  9 neue Textschlüssel in 8 Sprachen), Bezahlseite nur Text. Uneinig 1/2/3 → Astra `frage-design-verabredet-screens-3` (Runde 2).
+  **TestFlight:** Start per `gh api … testflight.yml/dispatches` wurde in dieser Sitzung vom Sicherheitsfilter blockiert → Freigabe beim Inhaber angefragt; sonst
+  nachholen, sobald erlaubt (Prüflauf mit neuestem Stand vorher grün).

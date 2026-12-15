@@ -293,3 +293,12 @@
 "pause.banner" = "Em pausa – os outros não te veem agora.";
 "pause.resume" = "Retomar";
 "week.left.caption" = "candidaturas livres esta semana";
+"meeting.companion" = "Acompanhante do encontro";
+"meeting.checkin.title" = "Lembrete para dar notícias";
+"chat.you" = "Tu";
+"chat.note" = "Só para combinar o encontro. A conversa fecha %@ – 48 horas depois do início do encontro, a não ser que ambos a prolonguem.";
+"safety.block" = "Bloquear";
+"me.sentences.edit" = "Editar frases";
+"me.intent.edit" = "Mudar intenção";
+"me.photos" = "As minhas fotos";
+"me.photos.count" = "%1$d de %2$d";

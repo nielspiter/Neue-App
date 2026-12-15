@@ -293,3 +293,12 @@
 "pause.banner" = "Gepauzeerd – anderen zien je nu niet.";
 "pause.resume" = "Hervatten";
 "week.left.caption" = "aanmeldingen over deze week";
+"meeting.companion" = "Afspraakbegeleider";
+"meeting.checkin.title" = "Herinnering om je te melden";
+"chat.you" = "Jij";
+"chat.note" = "Alleen om af te spreken. Het gesprek sluit %@ – 48 uur na het begin van de afspraak, tenzij jullie het allebei verlengen.";
+"safety.block" = "Blokkeren";
+"me.sentences.edit" = "Zinnen bewerken";
+"me.intent.edit" = "Bedoeling wijzigen";
+"me.photos" = "Mijn foto’s";
+"me.photos.count" = "%1$d van %2$d";

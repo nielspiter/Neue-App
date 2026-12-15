@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Treffen (Platz 1 „Nächstes Treffen groß, Gespräch darunter“): Zeit groß, Knopfleiste Vertrauensperson · Absagen · Melden,
-/// Rückmelde-Erinnerung, darunter das Gespräch zu genau diesem Treffen. Es öffnet sich nur mit Zusage und schließt 48 Std.
+/// Treffen (Platz 1 „Nächstes Treffen groß, Gespräch darunter“, Entwurf astra-4A): Zeit groß und leicht, Treffen-Begleiter
+/// (Vertrauensperson, Rückmelde-Erinnerung) als zarte Fläche, darunter die Absprache zu genau diesem Treffen. Es öffnet sich nur mit Zusage und schließt 48 Std.
 /// nach dem Termin (SOLL.md P4, V3).
 struct MeetingsView: View {
     @Environment(ActiveDatingService.self) private var dating
@@ -18,6 +18,7 @@ struct MeetingsView: View {
                     MeetingDetail(meeting: current)
                         .id(current.id)
                 } else {
+                    BrandBar { EmptyView() }
                     VStack(alignment: .leading, spacing: 12) {
                         Text(T("meetings.title")).font(Typo.head(40, .largeTitle)).foregroundStyle(Palette.ink)
                             .accessibilityAddTraits(.isHeader)
@@ -26,11 +27,11 @@ struct MeetingsView: View {
                         Text(T("meetings.empty.body")).font(Typo.body).foregroundStyle(Palette.sub)
                         Button(T("meetings.empty.action")) { nav.tab = .plans }.buttonStyle(.block)
                     }
-                    .padding(.top, 12)
+                    .padding(.top, 22)
                 }
                 let others = meetings.filter { $0.id != current?.id }
                 if !others.isEmpty || !dating.myPendingApplications.isEmpty {
-                    Hair(color: Palette.ink).padding(.top, 18)
+                    Hair().padding(.top, 24)
                     Kicker(text: T("meetings.more")).padding(.top, 10)
                     ForEach(others) { m in
                         Button { selected = m.id } label: { meetingRow(m) }.buttonStyle(.plain)
@@ -82,7 +83,8 @@ struct MeetingsView: View {
     }
 }
 
-/// Ein Treffen mit Begleiter und Gespräch.
+/// Ein Treffen mit Begleiter und Absprache (Grundstil „Doppelpunkt“, Entwurf astra-4A): keine Kästen, offene Linien,
+/// nur der Treffen-Begleiter liegt auf einer zarten Fläche. Melden und Blockieren stehen gut lesbar unten.
 struct MeetingDetail: View {
     @Environment(ActiveDatingService.self) private var dating
     let meeting: Meeting
@@ -91,44 +93,56 @@ struct MeetingDetail: View {
     @State private var showSafety = false
     @State private var checkIn = false
 
+    private var canSend: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
     var body: some View {
         let plan = dating.plan(meeting.planID)
         let partner = dating.person(meeting.partnerID)
         let open = ChatRule.isOpen(meeting, now: .now)
         return VStack(alignment: .leading, spacing: 0) {
-            Kicker(text: meeting.status == .cancelled ? T("meeting.kicker.cancelled") : T("meeting.kicker"))
-                .padding(.top, 12)
-            HStack(alignment: .center, spacing: 12) {
-                Text(meeting.start.timeText).font(Typo.mono(56, .largeTitle)).foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(meeting.start.weekdayLong).font(Typo.head(24))
-                    Text(meeting.start.dayMonth).font(Typo.head(24))
+            BrandBar {
+                if meeting.status == .agreed {
+                    Button(T("meeting.cancel.confirm")) { confirmCancel = true }
+                        .buttonStyle(.plain)
+                        .font(Typo.text(15, .medium, .subheadline))
+                        .foregroundStyle(Palette.warn)
                 }
-                .foregroundStyle(Palette.ink)
             }
-            .accessibilityElement(children: .combine)
+            if meeting.status == .cancelled {
+                Kicker(text: T("meeting.kicker.cancelled"))
+                    .padding(.top, 20)
+            }
+            timeBlock
+                .padding(.top, meeting.status == .cancelled ? 4 : 22)
             Text(plan?.what ?? "").font(Typo.head(26, .title2)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            if let partner {
-                HStack(spacing: 8) {
-                    Silhouette(size: 22)
-                    Text(T("meeting.with", partner.firstName, partner.age)).font(Typo.text(14, .regular, .subheadline))
-                    if partner.verifiedAt != nil { VerifiedMark() }
-                    Text("· \(plan?.district ?? "")").font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                }
-                .foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
                 .padding(.top, 6)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    placeLine(plan)
+                    Spacer(minLength: 8)
+                    personLine(partner)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    placeLine(plan)
+                    personLine(partner)
+                }
             }
+            .padding(.top, 8)
 
             if meeting.status == .agreed {
-                actions(plan: plan, partner: partner)
-                    .padding(.top, 12)
-                checkInRow(partner: partner)
+                companion(plan: plan, partner: partner)
+                    .padding(.top, 22)
             }
 
             chat(partner: partner, open: open)
-                .padding(.top, 14)
+                .padding(.top, 26)
+
+            if partner != nil {
+                safetyRow
+                    .padding(.top, 18)
+            }
         }
         .confirmationDialog(T("meeting.cancel.title"), isPresented: $confirmCancel, titleVisibility: .visible) {
             Button(T("meeting.cancel.confirm"), role: .destructive) {
@@ -144,116 +158,177 @@ struct MeetingDetail: View {
         .onAppear { checkIn = Companion.isOn(meeting) }
     }
 
-    /// Knopfleiste; bei großer Schrift oder langen Sprachen untereinander (Prüfer-Vorschlag).
-    private func actions(plan: DatePlan?, partner: Person?) -> some View {
-        let share = ShareLink(item: Companion.shareText(meeting: meeting, plan: plan, partner: partner)) {
-            Label(T("meeting.share"), systemImage: "square.and.arrow.up")
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(Palette.onAccent)
-                .background(Palette.accent, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+    /// Uhrzeit groß und leicht links, Wochentag und Datum rechtsbündig.
+    private var timeBlock: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text(meeting.start.timeText).font(Typo.mono(56, .largeTitle)).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(meeting.start.weekdayLong)
+                Text(meeting.start.dayMonth)
+            }
+            .font(Typo.text(17, .regular, .body))
+            .foregroundStyle(Palette.sub)
+            .multilineTextAlignment(.trailing)
         }
-        let cancel = Button { confirmCancel = true } label: {
-            Label(T("meeting.cancel"), systemImage: "xmark").frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(Palette.ink)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
-        }
-        let report = Button { showSafety = true } label: {
-            Label(T("safety.report"), systemImage: "flag").frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(Palette.ink)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
-        }
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) { share; cancel; report }
-                .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 6) { share; HStack(spacing: 6) { cancel; report } }
-            VStack(spacing: 6) { share; cancel; report }
-        }
-        .font(Typo.text(14, .bold, .subheadline))
-        .labelStyle(.titleAndIcon)
-        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
-    private func checkInRow(partner: Person?) -> some View {
-        Toggle(isOn: $checkIn) {
-            Label(T("meeting.checkin", CheckIn.date(for: meeting).timeText), systemImage: "bell")
-                .font(Typo.text(13, .regular, .footnote))
+    @ViewBuilder
+    private func placeLine(_ plan: DatePlan?) -> some View {
+        if let plan {
+            Label("\(plan.district) · \(Durations.text(plan.durationMinutes))", systemImage: "mappin.and.ellipse")
+                .font(Typo.text(15, .regular, .subheadline))
                 .foregroundStyle(Palette.sub)
-        }
-        .tint(Palette.accent)
-        .padding(.top, 8)
-        .onChange(of: checkIn) { _, on in
-            guard on != Companion.isOn(meeting) else { return }
-            Task { await Companion.set(on, for: meeting, partnerName: partner?.firstName ?? "") }
+                .lineLimit(1)
         }
     }
 
+    @ViewBuilder
+    private func personLine(_ partner: Person?) -> some View {
+        if let partner {
+            HStack(spacing: 6) {
+                Text("\(partner.firstName), \(partner.age)")
+                    .font(Typo.text(15, .medium, .subheadline))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+                if partner.verifiedAt != nil { VerifiedMark() }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Treffen-Begleiter: Vertrauensperson (Teilen-Menü) und Rückmelde-Erinnerung, in einfachen Worten erklärt.
+    private func companion(plan: DatePlan?, partner: Person?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T("meeting.companion")).font(Typo.head(17, .headline)).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                ShareLink(item: Companion.shareText(meeting: meeting, plan: plan, partner: partner)) {
+                    Label(T("meeting.share"), systemImage: "square.and.arrow.up")
+                        .font(Typo.text(15, .semibold, .subheadline))
+                        .foregroundStyle(Palette.accent)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .buttonStyle(.plain)
+            }
+            Toggle(isOn: $checkIn) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(T("meeting.checkin.title")).font(Typo.text(16, .regular, .body)).foregroundStyle(Palette.ink)
+                    Text(T("meeting.checkin", CheckIn.date(for: meeting).timeText))
+                        .font(Typo.text(13, .regular, .footnote))
+                        .foregroundStyle(Palette.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(Palette.accent)
+            .padding(.top, 14)
+            .onChange(of: checkIn) { _, on in
+                guard on != Companion.isOn(meeting) else { return }
+                Task { await Companion.set(on, for: meeting, partnerName: partner?.firstName ?? "") }
+            }
+        }
+        .padding(16)
+        .background(Palette.tint, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+    }
+
+    /// Absprache: Überschrift auf einer feinen Linie, Nachrichten ohne Blasen (eigene in Jade, eingerückt), Eingabe, Hinweis.
     private func chat(partner: Person?, open: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Label(T("chat.title"), systemImage: "bubble.left").font(Typo.text(14, .bold, .subheadline))
-                Spacer()
-                Text(open ? T("chat.closes", ChatRule.closesAt(meeting).shortDayTime) : T("chat.closed"))
-                    .font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.sub)
+            HStack(spacing: 10) {
+                Text(T("chat.title")).font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.sub)
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                Hair()
             }
-            .foregroundStyle(Palette.ink)
-            .padding(12)
-            Hair()
-            VStack(alignment: .leading, spacing: 8) {
-                if meeting.messages.isEmpty {
-                    Text(T("chat.empty")).font(Typo.small).foregroundStyle(Palette.sub)
-                }
-                ForEach(meeting.messages) { message in
-                    HStack {
-                        if message.fromMe { Spacer(minLength: 40) }
-                        Text(message.text)
-                            .font(Typo.text(15, .regular, .body))
-                            .foregroundStyle(Palette.ink)
-                            .padding(10)
-                            .background(message.fromMe ? Palette.tint : Palette.paper, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                            .accessibilityLabel(message.fromMe ? T("chat.me", message.text) : T("chat.them", partner?.firstName ?? "", message.text))
-                        if !message.fromMe { Spacer(minLength: 40) }
-                    }
-                }
+            if meeting.messages.isEmpty {
+                Text(T("chat.empty")).font(Typo.small).foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 14)
             }
-            .padding(12)
-            Hair()
+            ForEach(meeting.messages) { message in
+                messageView(message, partner: partner)
+            }
             if open {
-                HStack(spacing: 8) {
+                HStack(alignment: .center, spacing: 12) {
                     TextField(T("chat.placeholder", partner?.firstName ?? ""), text: $draft, axis: .vertical)
                         .lineLimit(1...4)
-                        .font(Typo.text(15, .regular, .body))
+                        .font(Typo.text(16, .regular, .body))
+                        .foregroundStyle(Palette.ink)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 12)
+                        .background(Palette.tint, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
                         .onChange(of: draft) { _, new in if new.count > 1_000 { draft = String(new.prefix(1_000)) } }
-                    Button {
+                    Button(T("chat.send")) {
                         try? dating.send(draft, in: meeting.id, now: .now)
                         draft = ""
-                    } label: {
-                        Image(systemName: "arrow.up").font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(Palette.onAccent)
-                            .frame(width: 40, height: 40)
-                            .background(Palette.accent, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .font(Typo.text(16, .semibold, .body))
+                    .foregroundStyle(canSend ? Palette.accent : Palette.sub)
+                    .disabled(!canSend)
                     .accessibilityLabel(T("chat.send"))
                 }
-                .padding(12)
+                .padding(.top, 20)
                 if ChatRule.canExtend(meeting, now: .now) && meeting.start < .now {
                     Button(T("chat.extend")) {
                         try? dating.requestExtension(meetingID: meeting.id, now: .now)
                     }
-                    .font(Typo.text(13, .medium, .footnote))
+                    .buttonStyle(.plain)
+                    .font(Typo.text(14, .medium, .footnote))
                     .foregroundStyle(Palette.accent)
-                    .padding([.horizontal, .bottom], 12)
+                    .padding(.top, 12)
                 }
+                Text(T("chat.note", ChatRule.closesAt(meeting).shortDayTime))
+                    .font(Typo.small).foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 10)
             } else {
                 Text(meeting.status == .cancelled ? T("chat.closed.cancelled") : T("chat.closed.body"))
                     .font(Typo.small).foregroundStyle(Palette.sub)
-                    .padding(12)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 14)
             }
         }
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
+    }
+
+    private func messageView(_ message: ChatMessage, partner: Person?) -> some View {
+        let who = message.fromMe ? T("chat.you") : (partner?.firstName ?? "")
+        let meta = who + " · " + message.sentAt.timeText
+        return VStack(alignment: .leading, spacing: 3) {
+            Text(meta).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
+            Text(message.text).font(Typo.text(17, .regular, .body))
+                .foregroundStyle(message.fromMe ? Palette.accent : Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, message.fromMe ? 36 : 0)
+        .padding(.top, 16)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(message.fromMe ? T("chat.me", message.text) : T("chat.them", partner?.firstName ?? "", message.text))
+    }
+
+    /// Melden und Blockieren: gut lesbar (Tinte, mit Zeichen), beide öffnen dieselbe Auswahl in höchstens zwei Tipps.
+    private var safetyRow: some View {
+        VStack(spacing: 0) {
+            Hair()
+            HStack {
+                Button { showSafety = true } label: {
+                    Label(T("safety.report"), systemImage: "flag")
+                }
+                Spacer(minLength: 12)
+                Button { showSafety = true } label: {
+                    Label(T("safety.block"), systemImage: "hand.raised")
+                }
+            }
+            .buttonStyle(.plain)
+            .font(Typo.text(15, .medium, .subheadline))
+            .foregroundStyle(Palette.ink)
+            .frame(minHeight: 44)
+            .padding(.top, 6)
+        }
     }
 }

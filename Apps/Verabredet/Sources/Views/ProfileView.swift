@@ -2,8 +2,9 @@ import SwiftUI
 import PhotosUI
 import PhotoCore
 
-/// Ich / Steckbrief (Platz 1 „Steckbrief mit Foto-Rat“, SOLL.md P5, P6, V4, P10): 2–6 Fotos, Vorname, Alter, Stadt,
-/// drei Sätze, Absicht, Echtheit, Foto-Rat, Sprache. Darunter Einstellungen, Abo und Rechtliches aus dem Kern.
+/// Ich / Steckbrief (Platz 1 „Steckbrief mit Foto-Rat“, SOLL.md P5, P6, V4, P10; Entwurf astra-5B): oben „So sehen dich
+/// andere“ mit Name, Alter, Stadt, Absicht und den drei Sätzen groß wie in der Vorschau; darunter Fotos (2–6), Echtheit,
+/// Foto-Rat, Einstellungen, Sprache, Plus und Pausieren als offene Zeilen.
 struct ProfileView: View {
     @Environment(CoreServices.self) private var core
     @Environment(ActiveDatingService.self) private var dating
@@ -19,6 +20,9 @@ struct ProfileView: View {
     @State private var showPreview = false
     @State private var showEdit = false
     @State private var message: String?
+    @State private var editingSentences = false
+    @State private var editingIntent = false
+    @AppStorage(Prefs.pausedKey) private var paused = false
 
     private var plus: Bool { core.purchases.hasAccess }
 
@@ -26,31 +30,46 @@ struct ProfileView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(T("tab.me")).font(Typo.head(40, .largeTitle)).foregroundStyle(Palette.ink)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                        Button(T("me.preview")) { showPreview = true }
-                            .font(Typo.text(14, .medium, .subheadline)).foregroundStyle(Palette.sub)
+                    BrandBar {
+                        Button(T("me.edit")) { showEdit = true }
+                            .buttonStyle(.plain)
+                            .font(Typo.text(15, .semibold, .subheadline))
+                            .foregroundStyle(Palette.accent)
                     }
-                    .padding(.top, 12)
-                    photoGrid.padding(.top, 8)
-                    nameLine.padding(.top, 12)
+                    previewHeading.padding(.top, 22)
+                    nameLine.padding(.top, 6)
+                    Text(infoLine).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 4)
                     missingHints
-                    sentences.padding(.top, 14)
-                    intentPicker.padding(.top, 14)
-                    adviceBox.padding(.top, 14)
-                    verifyBox.padding(.top, 14)
-                    languageRow.padding(.top, 10)
+                    sentences.padding(.top, 16)
+                    editLinks.padding(.top, 14)
+                    if editingIntent {
+                        intentPicker.padding(.top, 12)
+                    }
+                    Hair().padding(.top, 14)
+                    photosSection.padding(.top, 16)
+                    if let message {
+                        Text(message).font(Typo.small).foregroundStyle(Palette.warn)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 8)
+                    }
+                    verifyRow.padding(.top, 10)
+                    adviceRow
                     NavigationLink {
                         SettingsView()
                     } label: {
-                        row(T("me.settings"), symbol: "gearshape")
+                        row(T("me.settings"))
                     }
                     .buttonStyle(.plain)
-                    if let message {
-                        Text(message).font(Typo.small).foregroundStyle(Palette.warn).padding(.top, 8)
+                    languageRow
+                    if !plus {
+                        Button { showPaywall = true } label: {
+                            row(T("paywall.headline", T("app.name")), accent: true)
+                        }
+                        .buttonStyle(.plain)
                     }
+                    pauseRow
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
@@ -114,11 +133,11 @@ struct ProfileView: View {
 
     private var photoGrid: some View {
         let flagged = Set(draft.advice.filter { $0.kind != "ok" }.map(\.photoFile))
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
             ForEach(Array(draft.photoFiles.enumerated()), id: \.element) { index, file in
                 let hasAdvice = flagged.contains(file)
                 Color.clear
-                    .aspectRatio(1, contentMode: .fit)
+                    .aspectRatio(0.8, contentMode: .fit)
                     .overlay {
                         if let image = PhotoStore.load(file) {
                             Image(uiImage: image).resizable().scaledToFill()
@@ -126,7 +145,7 @@ struct ProfileView: View {
                             Silhouette(size: 100)
                         }
                     }
-                    .clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
                     .overlay(alignment: .topLeading) {
                         HStack(spacing: 2) {
                             Text("\(index + 1)").font(Typo.mono(12, .caption))
@@ -135,6 +154,7 @@ struct ProfileView: View {
                         .foregroundStyle(Palette.onMarker)
                         .padding(.horizontal, 4).padding(.vertical, 1)
                         .background(Palette.marker, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .padding(6)
                     }
                     .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(hasAdvice ? Palette.marker : Color.clear, lineWidth: 2))
                     .contextMenu {
@@ -149,14 +169,15 @@ struct ProfileView: View {
             }
             if draft.photoFiles.count < MyProfile.maxPhotos {
                 PhotosPicker(selection: $pickerItems, maxSelectionCount: MyProfile.maxPhotos - draft.photoFiles.count, matching: .images) {
-                    VStack(spacing: 4) {
-                        Image(systemName: "plus").font(.system(size: 22, weight: .regular))
-                        Text(T("me.photo.add")).font(Typo.text(11, .medium, .caption2))
+                    VStack(spacing: 6) {
+                        Image(systemName: "plus").font(.system(size: 24, weight: .light))
+                        Text(T("me.photo.add")).font(Typo.text(13, .medium, .footnote))
                     }
-                    .foregroundStyle(Palette.ink)
+                    .foregroundStyle(Palette.accent)
                     .frame(minWidth: 0, maxWidth: .infinity, minHeight: 90)
-                    .aspectRatio(1, contentMode: .fit)
-                    .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.ink, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                    .aspectRatio(0.8, contentMode: .fit)
+                    .background(Palette.tint, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.sub.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
                     .contentShape(Rectangle())
                 }
                 .accessibilityLabel(T("me.photo.add"))
@@ -164,15 +185,44 @@ struct ProfileView: View {
         }
     }
 
-    private var nameLine: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(draft.firstName.isEmpty ? T("me.noName") : draft.firstName + (draft.age().map { ", \($0)" } ?? ""))
-                .font(Typo.text(20, .bold, .title3)).foregroundStyle(Palette.ink)
-            Text("· \(Cities.city(draft.cityID).name)").font(Typo.text(15, .regular, .body)).foregroundStyle(Palette.sub)
-            Spacer(minLength: 4)
-            Button(T("me.edit")) { showEdit = true }
-                .font(Typo.text(14, .medium, .subheadline)).foregroundStyle(Palette.accent)
+    /// Kleine Überschrift über Name und Sätzen; ein Tipp öffnet die ehrliche Vorschau.
+    private var previewHeading: some View {
+        Button { showPreview = true } label: {
+            HStack(spacing: 4) {
+                Text(T("me.preview").uppercased())
+                    .font(Typo.kicker)
+                    .tracking(0.6)
+                    .foregroundStyle(Palette.sub)
+                Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Palette.sub)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("me.preview"))
+    }
+
+    private var nameLine: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(draft.firstName.isEmpty ? T("me.noName") : draft.firstName + (draft.age().map { ", \($0)" } ?? ""))
+                .font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
+                .lineLimit(2).minimumScaleFactor(0.7)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            if let v = draft.verification, v.isValid(at: .now) {
+                VerifiedMark(demo: v.isDemo)
+            }
+        }
+    }
+
+    /// „Wien · Beruf · ernst gemeint“
+    private var infoLine: String {
+        var parts = [Cities.city(draft.cityID).name]
+        let job = draft.job.trimmingCharacters(in: .whitespaces)
+        if !job.isEmpty { parts.append(job) }
+        parts.append(T(draft.intent.titleKey))
+        return parts.joined(separator: " · ")
     }
 
     @ViewBuilder
@@ -188,7 +238,36 @@ struct ProfileView: View {
         }
     }
 
+    /// Die drei Sätze groß wie in der Vorschau; „Sätze bearbeiten“ zeigt die Eingabefelder.
+    @ViewBuilder
     private var sentences: some View {
+        if editingSentences {
+            sentenceFields
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(draft.sentences.enumerated()), id: \.offset) { _, sentence in
+                    if !sentence.trimmingCharacters(in: .whitespaces).isEmpty {
+                        Text(sentence).font(Typo.text(19, .regular, .title3)).foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+    }
+
+    /// „Sätze bearbeiten“ und „Absicht ändern“ als leise Verweise (keine zweite „Bearbeiten“-Aktion).
+    private var editLinks: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Button(editingSentences ? T("common.done") : T("me.sentences.edit")) { editingSentences.toggle() }
+            Spacer(minLength: 12)
+            Button(editingIntent ? T("common.done") : T("me.intent.edit")) { editingIntent.toggle() }
+        }
+        .buttonStyle(.plain)
+        .font(Typo.text(15, .semibold, .subheadline))
+        .foregroundStyle(Palette.accent)
+    }
+
+    private var sentenceFields: some View {
         VStack(alignment: .leading, spacing: 0) {
             Kicker(text: T("me.sentences"))
             Rectangle().fill(Palette.hair).frame(height: Palette.hairline).padding(.top, 4)
@@ -234,46 +313,108 @@ struct ProfileView: View {
 
     // MARK: Foto-Rat und Echtheit
 
-    private var adviceBox: some View {
-        let left = Quota.adviceLeft(used: dating.adviceUses, now: .now, plus: plus)
-        let first = draft.advice.first { $0.kind != "ok" }
-        return HStack(alignment: .top, spacing: 10) {
-            Rectangle().fill(Palette.marker).frame(width: 4)
-            VStack(alignment: .leading, spacing: 6) {
-                if let first, let index = draft.photoFiles.firstIndex(of: first.photoFile) {
-                    (Text(T("advice.box.title", index + 1)).bold() + Text(" " + first.advice + " " + first.because))
-                        .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text(T("advice.box.intro")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Button(left.map { T("advice.box.action.left", $0) } ?? T("advice.box.action")) { startAdvice(left: left) }
-                    .font(Typo.text(14, .bold, .subheadline)).foregroundStyle(Palette.accent)
+    private var photosSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("me.photos")).font(Typo.head(17, .headline)).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                Text(T("me.photos.count", draft.photoFiles.count, MyProfile.maxPhotos))
+                    .font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub)
             }
+            photoGrid
         }
-        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var verifyBox: some View {
+    /// Selfie-Prüfung (Echtheit) als Zeile: Stand links, Zeichen „echt“ oder Aufforderung rechts; Tipp startet die Prüfung.
+    private var verifyRow: some View {
         let v = draft.verification
-        return HStack(alignment: .center, spacing: 10) {
-            if let v, v.isValid(at: .now) {
-                VerifiedMark(date: v.checkedAt, demo: v.isDemo)
-                Text(T("me.verified.until", v.validUntil.numericDay)).font(Typo.small).foregroundStyle(Palette.sub)
-                Spacer()
-                Button(T("me.verify.again")) { startVerify() }
-                    .font(Typo.text(14, .medium, .subheadline)).foregroundStyle(Palette.sub)
-            } else {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(v?.confirmed == false ? T("me.verify.not") : T("me.verify.intro"))
-                        .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.ink)
+        let valid = v?.isValid(at: .now) ?? false
+        let detail: String
+        if let v, valid {
+            detail = T("verified.short.date", v.checkedAt.dayMonth) + " · " + T("me.verified.until", v.validUntil.numericDay)
+        } else if v?.confirmed == false {
+            detail = T("me.verify.not")
+        } else {
+            detail = T("me.verify.intro")
+        }
+        return Button { startVerify() } label: {
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(T("verify.title")).font(Typo.text(16, .semibold, .body)).foregroundStyle(Palette.ink)
+                    Text(detail).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
+                        .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button(T("me.verify.action")) { startVerify() }.buttonStyle(.blockOutline)
+                }
+                Spacer(minLength: 8)
+                if let v, valid {
+                    VerifiedMark(demo: v.isDemo)
+                } else {
+                    Text(T("me.verify.action")).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
+                }
+                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.sub)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(valid ? T("me.verify.again") : T("me.verify.action"))
+    }
+
+    /// Foto-Rat als Zeile: erster Rat (oder kurze Erklärung) und die Aktion mit dem freien Kontingent.
+    private var adviceRow: some View {
+        let left = Quota.adviceLeft(used: dating.adviceUses, now: .now, plus: plus)
+        let first = draft.advice.first { $0.kind != "ok" }
+        return VStack(spacing: 0) {
+            Hair()
+            Button { startAdvice(left: left) } label: {
+                HStack(alignment: .center, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("advice.title")).font(Typo.text(16, .regular, .body)).foregroundStyle(Palette.ink)
+                        Group {
+                            if let first, let index = draft.photoFiles.firstIndex(of: first.photoFile) {
+                                Text(T("advice.box.title", index + 1)).bold() + Text(" " + first.advice + " " + first.because)
+                            } else {
+                                Text(T("advice.box.intro"))
+                            }
+                        }
+                        .font(Typo.text(13, .regular, .footnote))
+                        .foregroundStyle(Palette.sub)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        Text(left.map { T("advice.box.action.left", $0) } ?? T("advice.box.action"))
+                            .font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.accent)
+                            .multilineTextAlignment(.leading)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.sub)
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// Pausieren als eigene Zeile (nicht mit Plus zusammen): blendet Steckbrief und Pläne aus, die Daten bleiben.
+    private var pauseRow: some View {
+        VStack(spacing: 0) {
+            Hair()
+            Toggle(isOn: $paused) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(T("pause.toggle")).font(Typo.text(16, .regular, .body)).foregroundStyle(Palette.ink)
+                    if paused {
+                        Text(T("pause.banner")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
+            .tint(Palette.accent)
+            .padding(.vertical, 10)
+            Hair()
         }
-        .padding(.vertical, 6)
     }
 
     private var languageRow: some View {
@@ -285,19 +426,21 @@ struct ProfileView: View {
                 Text(T("settings.language"))
             }
         } label: {
-            row(T("settings.language"), symbol: "character.bubble",
+            row(T("settings.language"),
                 value: language.isEmpty ? T("settings.language.system") : AppLang.nativeName(language))
         }
         .buttonStyle(.plain)
     }
 
-    private func row(_ title: String, symbol: String, value: String? = nil) -> some View {
+    /// Offene Zeile: Titel links, Wert grau rechts, Pfeil; Haarlinie darüber.
+    private func row(_ title: String, value: String? = nil, accent: Bool = false) -> some View {
         VStack(spacing: 0) {
             Hair()
             HStack(spacing: 10) {
-                Image(systemName: symbol).font(.system(size: 15)).frame(width: 22).accessibilityHidden(true)
-                Text(title).font(Typo.text(16, .regular, .body))
-                Spacer()
+                Text(title).font(Typo.text(16, accent ? .semibold : .regular, .body))
+                    .foregroundStyle(accent ? Palette.accent : Palette.ink)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
                 if let value { Text(value).font(Typo.text(15, .regular, .body)).foregroundStyle(Palette.sub) }
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.sub)
                     .accessibilityHidden(true)
@@ -314,6 +457,8 @@ struct ProfileView: View {
         if !loaded {
             loaded = true
             draft = dating.me
+            // Noch keine Sätze: gleich die Eingabefelder zeigen.
+            editingSentences = draft.sentences.allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty }
         }
         // Bildschirmfotos (`-shotScan YES`): Beispiel-Protokoll der Echtheits-Prüfung.
         if core.wantsImmediateScan {
