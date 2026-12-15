@@ -704,6 +704,16 @@
       "stunden": 6,
       "ergebnis": "App auf hellen Kobalt-Stil umgebaut (nicht kompiliert); 3 Stile × 7 Bildschirme in entwuerfe/v2; Blindtest (a)/(b) noch nicht bestanden; Astra-Auftrag frage-design-wegbuch-v2 gestellt.",
       "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/v2"
+    },
+    {
+      "nr": "V2",
+      "phase": "Bau",
+      "titel": "Aus Video-Auswertung Prio 2: Statuszeile Automatik, Tacho-Abgleich aus GPS, Zuhause/Büro im Einstieg, Tacho-Erinnerung Monatsende",
+      "status": "laeuft",
+      "stunden": 3,
+      "datum": "2026-12-15",
+      "ergebnis": "Statuszeile Automatik im Eingang und Tacho-Vorschlag aus GPS beim Einordnen gebaut (nicht kompiliert, 3 Tests). Offen: Zuhause/Büro im Einstieg, Tacho-Erinnerung.",
+      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch"
     }
   ],
   "meilensteine": [
@@ -795,10 +805,10 @@
   "zustaendig": "Konto 2",
   "name": "Fahrtenbuch",
   "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
-  "stand": "Gebaut (nicht kompiliert): alle Hauptfunktionen inkl. Fahrterkennung mit Mitteilung, Rückgängig, Einordnen mit Pflichtangaben, Anlass und Partner zum Antippen, Fahrten zusammenführen, Kilometer aus Route; neues helles Design (Kobalt) nach Projektstandard; Symbol Straßenbuch; Name Kilovia bestätigt. Astra prüft Design v2.",
+  "stand": "Gebaut (nicht kompiliert): alle Hauptfunktionen inkl. Fahrterkennung mit Mitteilung und Statuszeile, Rückgängig, Einordnen mit Pflichtangaben und Tacho-Vorschlag aus GPS, Anlass und Partner zum Antippen, Fahrten zusammenführen, Kilometer aus Route; helles Design (Kobalt); Symbol Straßenbuch; Name Kilovia. Astra prüft Design v2.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "Astra-Ergebnis Design v2 einarbeiten (bis 3 Runden); Video-Lücken 3–5; Prüflauf sobald Wegbuch in der Bau-Liste steht.",
+  "naechstes": "Astra-Ergebnis Design v2 einarbeiten; Zuhause/Büro im Einstieg und Tacho-Erinnerung; Store-Texte in 6 weiteren Sprachen; Prüflauf, sobald Wegbuch in der Bau-Liste steht.",
   "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
   "festlegungen": [
     {
@@ -818,6 +828,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "Eingang zeigt jetzt, ob die automatische Erkennung läuft; beim Einordnen schlägt die App den Tachostand am Ende aus den gemessenen Kilometern vor."
+    },
     {
       "datum": "2026-12-15",
       "text": "App auf das neue helle Design umgestellt (Weiß, Kobaltblau, Systemschrift); Name Kilovia mit Astra endgültig bestätigt."
@@ -883,8 +897,8 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-15T02:30:00Z",
-  "von": "1 App-Programmierung › Fahrtenbuch (Teil 3, Konto 2)",
+  "aktualisiert": "2026-12-15T01:50:00Z",
+  "von": "1 App-Programmierung › Fahrtenbuch (Teil 5, Konto 2)",
   "ergebnisse": [
     {
       "titel": "Entwürfe v2 nach Design-Standard (3 Stile, 7 Bildschirme)",
