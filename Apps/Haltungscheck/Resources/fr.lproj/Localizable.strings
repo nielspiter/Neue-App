@@ -735,6 +735,9 @@
 "workout.replace" = "Remplacer l’exercice";
 "plates.title" = "Calculateur de disques";
 "warmup.add" = "Ajouter des séries d'échauffement";
+"superset.link" = "Superset avec l’exercice suivant";
+"superset.unlink" = "Retirer le superset";
+"superset.chip" = "Superset";
 "plates.target" = "Poids visé";
 "plates.bar" = "Barre";
 "plates.bar.kg" = "Barre %@ kg";

@@ -105,6 +105,13 @@ final class WorkoutSession {
         guard let e = index(of: id), let old = current?.entries[e], old.liftID != liftID else { return }
         let sets = old.sets.map { LoggedSet(kind: $0.kind) }
         current?.entries[e] = LoggedExercise(liftID: liftID, sets: sets.isEmpty ? [LoggedSet()] : sets, targetReps: old.targetReps)
+        current?.entries[e].linkedNext = old.linkedNext
+    }
+
+    /// Supersatz mit der nächsten Übung verbinden oder lösen.
+    func toggleSuperset(entry id: UUID) {
+        guard let e = index(of: id), let count = current?.entries.count, e < count - 1 else { return }
+        current?.entries[e].linkedNext = current?.entries[e].linkedNext == true ? nil : true
     }
 
     /// Aufwärmsätze vor die Arbeitssätze setzen (nur, wenn die Übung noch keine hat).
@@ -159,11 +166,11 @@ final class WorkoutSession {
     }
 
     /// Haken setzen oder entfernen. Ein gesetzter Haken startet die Pausen-Uhr.
-    func toggleDone(_ set: LoggedSet, in entry: UUID) {
+    func toggleDone(_ set: LoggedSet, in entry: UUID, rest: Bool = true) {
         var changed = set
         changed.done.toggle()
         update(changed, in: entry)
-        if changed.done, restDefault > 0 { startRest(seconds: restDefault) }
+        if changed.done, rest, restDefault > 0 { startRest(seconds: restDefault) }
     }
 
     private func index(of entry: UUID) -> Int? {

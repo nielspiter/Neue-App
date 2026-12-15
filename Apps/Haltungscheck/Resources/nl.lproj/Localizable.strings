@@ -735,6 +735,9 @@
 "workout.replace" = "Oefening vervangen";
 "plates.title" = "Schijvencalculator";
 "warmup.add" = "Opwarmsets toevoegen";
+"superset.link" = "Superset met volgende oefening";
+"superset.unlink" = "Superset opheffen";
+"superset.chip" = "Superset";
 "plates.target" = "Doelgewicht";
 "plates.bar" = "Stang";
 "plates.bar.kg" = "Stang %@ kg";

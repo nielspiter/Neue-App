@@ -9,7 +9,10 @@
   (dispatch: `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/training-leitbild`). Mögliche Baufehler: Canvas-Typen, `compactMap(\.reps)`.
 - **Aufwärm-Rechner** (NICHT kompiliert): Menü der Fokus-Karte „Aufwärmsätze einfügen“ (Langhantel/SZ): Stange × 10, 40 % × 5, 60 % × 3, 80 % × 2 vor die Arbeitssätze
   (`LogMath.warmupSets`, `WorkoutSession.addWarmups`, Text `warmup.add` 8 Sprachen, Test `testWarmupSets`).
-- Danach (Katalog-Lücken): Supersätze, Warnung bei sehr kurzer Dauer, Einheit lbs; „Beenden“ schwarz, Pausenleiste als dünner Ring.
+- **Supersätze** (NICHT kompiliert): `LoggedExercise.linkedNext: Bool?` (optional, damit alte Daten lesbar bleiben), Menü „Supersatz mit nächster Übung“/„lösen“,
+  Chip „Supersatz“ in der Fokus-Karte; nach einem Satz springt der Fokus zur Partner-Übung, Pause erst nach der Runde (`LogMath.supersetGroup`/`nextInSuperset`,
+  `toggleDone(rest:)`), Test `testSupersetRotation`. „Beenden“ und „Satz fertig“ jetzt in Tinte statt Orange.
+- Danach (Katalog-Lücken): Warnung bei sehr kurzer Dauer, Einheit lbs; „Beenden“ schwarz, Pausenleiste als dünner Ring.
 ## Übergabe Teil 6 → Teil 7 (15.12.2026 ca. 03:50 Wien)
 - **Teil 7 = session_017o49zDVMyeg5B9PWq6YEjr.** Neuer Wecker trig_01FVHY4mosdLnMPvS8aJMrho (xx:46) weckt Teil 7.
 - Alter Wecker trig_012vq2WTTXtNUuahd7q1o3yw (weckt Teil 6) konnte NICHT gelöscht werden (Sicherheitsprüfung abgelehnt) → bitte Steuerung löschen; Teil 6 tut bei Weckrufen nichts mehr.

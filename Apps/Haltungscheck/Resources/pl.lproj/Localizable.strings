@@ -735,6 +735,9 @@
 "workout.replace" = "Zamień ćwiczenie";
 "plates.title" = "Kalkulator talerzy";
 "warmup.add" = "Dodaj serie rozgrzewkowe";
+"superset.link" = "Superseria z następnym ćwiczeniem";
+"superset.unlink" = "Usuń superserię";
+"superset.chip" = "Superseria";
 "plates.target" = "Docelowy ciężar";
 "plates.bar" = "Gryf";
 "plates.bar.kg" = "Gryf %@ kg";

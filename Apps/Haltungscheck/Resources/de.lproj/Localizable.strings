@@ -735,6 +735,9 @@
 "workout.replace" = "Übung tauschen";
 "plates.title" = "Scheibenrechner";
 "warmup.add" = "Aufwärmsätze einfügen";
+"superset.link" = "Supersatz mit nächster Übung";
+"superset.unlink" = "Supersatz lösen";
+"superset.chip" = "Supersatz";
 "plates.target" = "Zielgewicht";
 "plates.bar" = "Stange";
 "plates.bar.kg" = "Stange %@ kg";

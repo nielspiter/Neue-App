@@ -735,6 +735,9 @@
 "workout.replace" = "Trocar exercício";
 "plates.title" = "Calculadora de anilhas";
 "warmup.add" = "Adicionar séries de aquecimento";
+"superset.link" = "Supersérie com o próximo exercício";
+"superset.unlink" = "Remover supersérie";
+"superset.chip" = "Supersérie";
 "plates.target" = "Peso-alvo";
 "plates.bar" = "Barra";
 "plates.bar.kg" = "Barra %@ kg";

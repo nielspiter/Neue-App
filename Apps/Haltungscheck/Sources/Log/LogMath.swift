@@ -236,6 +236,31 @@ enum LogMath {
         return (result, max(0, (left * 100).rounded() / 100))
     }
 
+    // MARK: Supersätze
+
+    /// Stellen aller Übungen, die mit `index` einen Supersatz bilden (verbundene Nachbarn), in Reihenfolge.
+    static func supersetGroup(_ entries: [LoggedExercise], at index: Int) -> [Int] {
+        guard entries.indices.contains(index) else { return [] }
+        var first = index
+        while first > 0, entries[first - 1].linkedNext == true { first -= 1 }
+        var last = index
+        while last < entries.count - 1, entries[last].linkedNext == true { last += 1 }
+        return Array(first...last)
+    }
+
+    /// Nächste Übung im Supersatz mit offenem Satz nach `index` (reihum). `wraps` = die Runde ist zu Ende (zurück zur ersten).
+    static func nextInSuperset(_ entries: [LoggedExercise], after index: Int) -> (index: Int, wraps: Bool)? {
+        let group = supersetGroup(entries, at: index)
+        guard group.count > 1, let position = group.firstIndex(of: index) else { return nil }
+        for step in 1..<group.count {
+            let candidate = group[(position + step) % group.count]
+            if entries[candidate].sets.contains(where: { !$0.done }) {
+                return (candidate, position + step >= group.count)
+            }
+        }
+        return nil
+    }
+
     // MARK: Aufwärmsätze
 
     /// Aufwärmsätze vor einem Arbeitsgewicht (wie Strongs Aufwärm-Rechner): leere Stange × 10, dann 40 % × 5, 60 % × 3, 80 % × 2,

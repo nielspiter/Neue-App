@@ -263,6 +263,9 @@ struct ActiveWorkoutView: View {
                 SmallChip(text: chipText(entry, currentIndex: currentIndex))
                 SetDots(sets: entry.sets, current: currentIndex)
                 Spacer(minLength: 0)
+                if isInSuperset(entry) {
+                    SmallChip(text: T("superset.chip"), systemImage: "link")
+                }
             }
             if !entry.note.isEmpty {
                 Text(entry.note).font(Brand.font(.footnote)).foregroundStyle(.secondary)
@@ -342,6 +345,11 @@ struct ActiveWorkoutView: View {
                         } label: { Label(T("warmup.add"), systemImage: "flame") }
                     }
                 }
+                if let entries = session.current?.entries, let index = entries.firstIndex(where: { $0.id == entry.id }), index < entries.count - 1 {
+                    Button { session.toggleSuperset(entry: entry.id) } label: {
+                        Label(entry.linkedNext == true ? T("superset.unlink") : T("superset.link"), systemImage: "link")
+                    }
+                }
                 Button { session.move(entry: entry.id, by: -1) } label: { Label(T("workout.up"), systemImage: "arrow.up") }
                 Button { session.move(entry: entry.id, by: 1) } label: { Label(T("workout.down"), systemImage: "arrow.down") }
                 Button(role: .destructive) { session.remove(entry: entry.id) } label: { Label(T("workout.remove"), systemImage: "trash") }
@@ -419,11 +427,27 @@ struct ActiveWorkoutView: View {
     private func complete(_ set: LoggedSet, in entry: UUID) {
         focused = false
         Haptics.tick()
-        session.toggleDone(set, in: entry)
+        // Supersatz: ohne Pause zur Partner-Übung; die Pause läuft erst nach der Runde.
+        var partner: (index: Int, wraps: Bool)?
+        if let entries = session.current?.entries, let index = entries.firstIndex(where: { $0.id == entry }) {
+            var after = entries
+            if let s = after[index].sets.firstIndex(where: { $0.id == set.id }) { after[index].sets[s].done = true }
+            partner = LogMath.nextInSuperset(after, after: index)
+        }
+        session.toggleDone(set, in: entry, rest: partner.map { $0.wraps } ?? true)
+        if let partner, let id = session.current?.entries[partner.index].id {
+            withAnimation(.easeInOut(duration: 0.2)) { focusID = id }
+            return
+        }
         let open = session.current?.entries.first(where: { $0.id == entry })?.sets.contains { !$0.done } ?? false
         if !open {
             withAnimation(.easeInOut(duration: 0.2)) { focusID = nil }
         }
+    }
+
+    private func isInSuperset(_ entry: LoggedExercise) -> Bool {
+        guard let entries = session.current?.entries, let index = entries.firstIndex(where: { $0.id == entry.id }) else { return false }
+        return LogMath.supersetGroup(entries, at: index).count > 1
     }
 
     /// Nummer eines normalen Satzes (Aufwärmsätze zählen nicht mit).

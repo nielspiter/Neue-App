@@ -735,6 +735,9 @@
 "workout.replace" = "Sostituisci esercizio";
 "plates.title" = "Calcolatore dischi";
 "warmup.add" = "Aggiungi serie di riscaldamento";
+"superset.link" = "Superserie con l’esercizio successivo";
+"superset.unlink" = "Rimuovi superserie";
+"superset.chip" = "Superserie";
 "plates.target" = "Peso obiettivo";
 "plates.bar" = "Bilanciere";
 "plates.bar.kg" = "Bilanciere %@ kg";

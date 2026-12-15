@@ -137,6 +137,25 @@ final class TrainingLogTests: XCTestCase {
         XCTAssertEqual(LogMath.platesPerSide(target: 21, bar: 20).rest, 0.5)
     }
 
+    func testSupersetRotation() {
+        var a = LoggedExercise(liftID: "bench", sets: [LoggedSet(), LoggedSet()])
+        a.linkedNext = true
+        let b = LoggedExercise(liftID: "row", sets: [LoggedSet(), LoggedSet()])
+        let c = LoggedExercise(liftID: "squat", sets: [LoggedSet()])
+        var entries = [a, b, c]
+        XCTAssertEqual(LogMath.supersetGroup(entries, at: 1), [0, 1])
+        XCTAssertEqual(LogMath.supersetGroup(entries, at: 2), [2])
+        entries[0].sets[0].done = true
+        let next = LogMath.nextInSuperset(entries, after: 0)
+        XCTAssertEqual(next?.index, 1)
+        XCTAssertEqual(next?.wraps, false)
+        entries[1].sets[0].done = true
+        let back = LogMath.nextInSuperset(entries, after: 1)
+        XCTAssertEqual(back?.index, 0)
+        XCTAssertEqual(back?.wraps, true)
+        XCTAssertNil(LogMath.nextInSuperset(entries, after: 2))
+    }
+
     func testWarmupSets() {
         let sets = LogMath.warmupSets(workKg: 100, bar: 20, step: 2.5)
         XCTAssertEqual(sets.map(\.kg), [20, 40, 60, 80])

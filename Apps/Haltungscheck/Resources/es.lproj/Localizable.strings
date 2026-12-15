@@ -735,6 +735,9 @@
 "workout.replace" = "Cambiar ejercicio";
 "plates.title" = "Calculadora de discos";
 "warmup.add" = "Añadir series de calentamiento";
+"superset.link" = "Superserie con el siguiente ejercicio";
+"superset.unlink" = "Quitar superserie";
+"superset.chip" = "Superserie";
 "plates.target" = "Peso objetivo";
 "plates.bar" = "Barra";
 "plates.bar.kg" = "Barra %@ kg";

@@ -38,6 +38,8 @@ struct LoggedExercise: Codable, Equatable, Identifiable {
     var note: String = ""
     /// Ziel-Wiederholungen aus der Routine (für den Steigern-Hinweis), sonst `nil`.
     var targetReps: Int?
+    /// Supersatz: mit der nächsten Übung verbunden (`nil` bei älteren Daten = nicht verbunden).
+    var linkedNext: Bool?
 
     var doneSets: [LoggedSet] { sets.filter(\.done) }
     var volume: Double { sets.reduce(0) { $0 + $1.volume } }
