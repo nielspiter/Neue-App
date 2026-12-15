@@ -6,6 +6,21 @@ Zuständig seit 14.12.2026 ca. 16:20 Wien: **Konto 2** (ab ~16:20 Chat „Fangbu
 Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-thread-cznay1`). Arbeitszweig `claude/fangbuch-leitbild`,
 abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[skip ci]`; ein Prüflauf erst für die fertige Testversion.
 
+## STAND FÜR TEIL 5 (15.12. ~03:40 Wien, von Teil 4) – hier anfangen
+- Name **Finmetra** + Symbol (Fisch im Messbrett, Petrol) eingebaut (marke/NAME.md). Hürde Markenprüfung in koordination/HUERDEN.md.
+- Design-Standard 23:25 ERLEDIGT: Platz 1 „Messbrett mit Tusche-Ruhe“ (entwuerfe/v4/abstimmung.md: blind Claude + Astra, Tusche 80, Messbrett 79, Peilmaß 69, Seenebel 66).
+  Eingebaut in `Sources/Style/FangStyle.swift` + `FangComponents.swift` (Namen paper/ink/chartreuse bleiben als Aliase), Prüflauf **49438114857 grün** (75411756; auch Befund 2c erledigt).
+  Entwurfs-Frage cznay1 `koordination/projektseite/fragen/fangbuch-entwuerfe-v2.json` (status offen, vorab freigegeben).
+- NÄCHSTER SCHRITT Feinschliff (beide Prüfer):
+  1. Fangliste (LogView/CatchTableRow) ohne Karten, nur Haarlinien; Artfilter als unterstrichene Wörter statt Pillen; Längenbalken je Zeile mit Mindestmaß-Strich.
+  2. Heute (WaterView): große Rekord-/Längste-Fang-Karte weg, kompakte Tageslinie (Fangzeitpunkte + Beißfenster als Petrol-Strich, 24 h).
+  3. Kleine Nebentexte kräftiger (mind. footnote, `sub` #6B7280 hat 4,8:1 – Größe prüfen).
+  4. Fang-Ergebnis: bei „measure/borderline“ Hauptknopf „Messwert eintragen“ (prüfen, ob schon so), Messintervall mit beschrifteter Mindestmaß-Linie (MeasureBoard).
+  5. „Zurückgesetzt / Entnommen“ vor dem Speichern sichtbar (prüfen).
+  Danach Prüflauf ohne [skip ci], dann Testversion (testflight.yml, Lauf ist durch Startauftrag gedeckt) und neue Fotos.
+- Einwand Astra „Fangbuch in die Menüleiste“: Menü kommt aus Leitbild (Heute · Gewässer · Fang · Beißzeit · Ich); als Frage/Annahme notieren, nicht ohne Abwägung ändern.
+- Videos: Bremse 250 $; BILDSCHIRME.md aus vorhandenen 21 Videos + Internet selbst schreiben (noch offen).
+
 ## STAND TEIL 4 (14.12. ~23:45 Wien, Teil 4 läuft) – hier anfangen
 - Name FERTIG: **Finmetra** (marke/NAME.md „Ergebnis Runde 2“), Symbol S4 umgefärbt `marke/logo/finmetra-symbol.svg` → `AppIcon/icon.png`.
   Eingebaut: project.yml, InfoPlist.strings 8 Sprachen, Recipe `displayName`, App-Texte (DE: nur wo die App spricht), STORE.md. Kauf-Kennungen bleiben.
