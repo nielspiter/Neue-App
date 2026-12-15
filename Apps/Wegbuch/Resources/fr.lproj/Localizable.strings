@@ -313,6 +313,17 @@
 "inbox.auto.none" = "Détection auto activée · aucun trajet pour l'instant";
 "classify.gps.line" = "Selon la position %@ km · compteur fin env. %@";
 "classify.gps.take" = "Utiliser";
+"setup.places.title" = "Domicile et travail (facultatif)";
+"setup.places.hint" = "Les trajets entre les deux sont proposés comme domicile-travail. Modifiable plus tard dans Plus › Lieux.";
+"setup.home" = "Domicile";
+"setup.work" = "Travail";
+"setup.address.prompt" = "Rue, ville";
+"basis.homeWork" = "le trajet relie domicile et travail";
+"basis.homeWork.short" = "domicile ↔ travail";
+"more.rule.odo" = "Me rappeler de relever le compteur %@";
+"more.rule.odo.when" = "en fin de mois";
+"reminder.odo.title" = "Relevez le compteur";
+"reminder.odo.text" = "Fin du mois : saisissez le relevé du compteur pour garder la chaîne complète.";
 "merge.title" = "Fusionner les trajets ?";
 "merge.message" = "Le trajet suivant (%@–%@) sera ajouté. Les deux modifications restent visibles dans le journal.";
 "merge.confirm" = "Fusionner";

@@ -313,6 +313,17 @@
 "inbox.auto.none" = "Automatisch herkennen aan · nog geen rit herkend";
 "classify.gps.line" = "Volgens locatie %@ km · eindstand ca. %@";
 "classify.gps.take" = "Overnemen";
+"setup.places.title" = "Thuis en werk (optioneel)";
+"setup.places.hint" = "Ritten tussen beide worden voorgesteld als woon-werk. Later te wijzigen onder Meer › Plaatsen.";
+"setup.home" = "Thuis";
+"setup.work" = "Werk";
+"setup.address.prompt" = "Straat, plaats";
+"basis.homeWork" = "de rit verbindt thuis en werk";
+"basis.homeWork.short" = "thuis ↔ werk";
+"more.rule.odo" = "Herinner me aan de kilometerstand %@";
+"more.rule.odo.when" = "aan het eind van de maand";
+"reminder.odo.title" = "Kilometerstand noteren";
+"reminder.odo.text" = "Einde van de maand: voer de kilometerstand in, dan blijft de reeks compleet.";
 "merge.title" = "Ritten samenvoegen?";
 "merge.message" = "De volgende rit (%@–%@) wordt toegevoegd. Beide wijzigingen blijven zichtbaar in het logboek.";
 "merge.confirm" = "Samenvoegen";

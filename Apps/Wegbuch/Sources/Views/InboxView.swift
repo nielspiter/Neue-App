@@ -364,6 +364,7 @@ enum BasisText {
     static func short(_ basis: SuggestionBasis) -> String {
         switch basis {
         case .place: return T("basis.place.short")
+        case .homeWork: return T("basis.homeWork.short")
         case .earlierTrip: return T("basis.earlier.short")
         case .inWorkHours: return T("basis.inHours.short")
         case .outsideWorkHours: return T("basis.outHours.short")
@@ -375,6 +376,7 @@ enum BasisText {
     static func long(_ basis: SuggestionBasis) -> String {
         switch basis {
         case .place(let name): return T("basis.place", name)
+        case .homeWork: return T("basis.homeWork")
         case .earlierTrip(let to): return T("basis.earlier", to)
         case .inWorkHours(let a, let b): return T("basis.inHours", a, b)
         case .outsideWorkHours(let a, let b): return T("basis.outHours", a, b)

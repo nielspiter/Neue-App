@@ -111,6 +111,12 @@ struct Place: Codable, Equatable, Identifiable, Sendable {
     var address: String
     var purpose: Purpose?
     var partner: String = ""
+    /// Zuhause oder Büro (aus der Ersteinrichtung): Fahrten zwischen beiden werden als Arbeitsweg vorgeschlagen.
+    var role: PlaceRole?
+}
+
+enum PlaceRole: String, Codable, Sendable {
+    case home, work
 }
 
 /// Arbeitszeiten: Fahrten darin werden als geschäftlich vorgeschlagen.
@@ -145,6 +151,8 @@ struct OdometerGap: Equatable, Sendable {
 /// Grund eines Zweck-Vorschlags.
 enum SuggestionBasis: Equatable, Sendable {
     case place(String)
+    /// Fahrt zwischen Zuhause und Büro (Orte aus der Ersteinrichtung).
+    case homeWork
     case earlierTrip(String)
     case inWorkHours(Int, Int)
     case outsideWorkHours(Int, Int)
@@ -250,6 +258,7 @@ enum Rules {
     /// Zweck-Vorschlag: gespeicherter Ort → letzte Fahrt zum selben Ziel → Arbeitszeit → privat.
     static func suggestion(for trip: Trip, history: [Trip], places: [Place], workHours: WorkHours,
                            calendar: Calendar = .current) -> (purpose: Purpose, reason: String, partner: String) {
+        if isHomeWork(trip, places: places) { return (.commute, "", "") }
         let target = trip.to.trimmed.lowercased()
         if !target.isEmpty, let place = places.first(where: {
             $0.name.trimmed.lowercased() == target || $0.address.trimmed.lowercased() == target
@@ -292,6 +301,7 @@ enum Rules {
     /// Woher der Zweck-Vorschlag kommt (für die Begründung „weil: …“ beim Einordnen). Gleiche Reihenfolge wie `suggestion`.
     static func suggestionBasis(for trip: Trip, history: [Trip], places: [Place], workHours: WorkHours,
                                 calendar: Calendar = .current) -> SuggestionBasis {
+        if isHomeWork(trip, places: places) { return .homeWork }
         let target = trip.to.trimmed.lowercased()
         if !target.isEmpty, let place = places.first(where: {
             $0.name.trimmed.lowercased() == target || $0.address.trimmed.lowercased() == target
@@ -611,5 +621,70 @@ extension Rules {
     static func autoLine(enabled: Bool, isOn: Bool, driving: Bool, trips: [Trip]) -> AutoLine {
         if isOn { return driving ? .driving : .on(last: lastAutomatic(trips)) }
         return enabled ? .blocked : .off
+    }
+}
+
+// MARK: Zuhause und Büro (Ersteinrichtung, VIDEO_AUSWERTUNG Prio 2)
+
+extension Rules {
+    /// Passt ein Ortstext (Name oder Adresse) zu einem gespeicherten Ort?
+    static func matches(_ text: String, _ place: Place) -> Bool {
+        let value = text.trimmed.lowercased()
+        guard !value.isEmpty else { return false }
+        return value == place.name.trimmed.lowercased() || value == place.address.trimmed.lowercased()
+    }
+
+    /// Fahrt von Zuhause zum Büro oder zurück (beide Orte mit Rolle gespeichert).
+    static func isHomeWork(_ trip: Trip, places: [Place]) -> Bool {
+        let homes = places.filter { $0.role == .home }
+        let works = places.filter { $0.role == .work }
+        guard !homes.isEmpty, !works.isEmpty else { return false }
+        let fromHome = homes.contains { matches(trip.from, $0) }
+        let toHome = homes.contains { matches(trip.to, $0) }
+        let fromWork = works.contains { matches(trip.from, $0) }
+        let toWork = works.contains { matches(trip.to, $0) }
+        return (fromHome && toWork) || (fromWork && toHome)
+    }
+
+    /// Orte aus der Ersteinrichtung: legt Zuhause/Büro an oder ergänzt die Adresse eines vorhandenen Orts mit derselben Rolle.
+    /// Leere Adressen werden übergangen.
+    static func setupPlaces(home: String, work: String, homeName: String, workName: String, existing: [Place]) -> [Place] {
+        var result: [Place] = []
+        for (address, name, role) in [(home, homeName, PlaceRole.home), (work, workName, PlaceRole.work)] {
+            let text = address.trimmed
+            guard !text.isEmpty else { continue }
+            var place = existing.first { $0.role == role } ?? Place(name: name, address: "", purpose: nil, role: role)
+            place.address = text
+            result.append(place)
+        }
+        return result
+    }
+}
+
+// MARK: Tacho-Erinnerung am Monatsende (VIDEO_AUSWERTUNG Prio 2)
+
+extension Rules {
+    /// Tage vor Monatsende, in denen ein abgelesener Stand die Erinnerung dieses Monats überflüssig macht.
+    static let odoReminderWindowDays = 3
+
+    /// Letzte Tage der nächsten `count` Monate (23:00 Uhr) nach `now`; ein Monat fällt weg, wenn in seinen letzten
+    /// Tagen schon ein Tachostand abgelesen wurde.
+    static func odoReminderDates(now: Date, readings: [OdometerReading], count: Int = 3,
+                                 calendar: Calendar = .current) -> [Date] {
+        var result: [Date] = []
+        var month = calendar.dateInterval(of: .month, for: now)
+        var guardCount = 0
+        while result.count < count, let interval = month, guardCount < count + 2 {
+            guardCount += 1
+            if let lastDay = calendar.date(byAdding: .day, value: -1, to: interval.end),
+               let due = calendar.date(bySettingHour: 23, minute: 0, second: 0, of: lastDay),
+               let windowStart = calendar.date(byAdding: .day, value: -odoReminderWindowDays, to: calendar.startOfDay(for: lastDay)),
+               due > now {
+                let done = readings.contains { $0.time >= windowStart.timeIntervalSince1970 && $0.time <= due.timeIntervalSince1970 }
+                if !done { result.append(due) }
+            }
+            month = calendar.dateInterval(of: .month, for: interval.end)
+        }
+        return result
     }
 }

@@ -697,4 +697,45 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(Rules.autoLine(enabled: true, isOn: true, driving: false, trips: [a, manual]), .on(last: a.endTime))
         XCTAssertEqual(Rules.autoLine(enabled: true, isOn: true, driving: false, trips: [manual]), .on(last: nil))
     }
+
+    // MARK: Zuhause und Büro
+
+    func testHomeWorkTripIsSuggestedAsCommute() {
+        let places = Rules.setupPlaces(home: " Lindenweg 4, Graz ", work: "Hauptplatz 1, Graz", homeName: "Zuhause", workName: "Büro", existing: [])
+        XCTAssertEqual(places.map(\.role), [.home, .work])
+        XCTAssertEqual(places.first?.address, "Lindenweg 4, Graz")
+        var t = trip(date(2026, 12, 7, 8), to: "Büro")
+        t.from = "Zuhause"
+        let hours = WorkHours()
+        XCTAssertEqual(Rules.suggestion(for: t, history: [], places: places, workHours: hours).purpose, .commute)
+        XCTAssertEqual(Rules.suggestionBasis(for: t, history: [], places: places, workHours: hours), .homeWork)
+        t.from = "Hauptplatz 1, Graz"; t.to = "lindenweg 4, graz"
+        XCTAssertTrue(Rules.isHomeWork(t, places: places))
+        t.to = "Kunde"
+        XCTAssertFalse(Rules.isHomeWork(t, places: places))
+    }
+
+    func testSetupPlacesSkipsEmptyAndUpdatesExisting() {
+        let old = Place(name: "Daheim", address: "Alt 1", purpose: nil, role: .home)
+        let result = Rules.setupPlaces(home: "Neu 2", work: "  ", homeName: "Zuhause", workName: "Büro", existing: [old])
+        XCTAssertEqual(result.count, 1)
+        XCTAssertEqual(result.first?.id, old.id)
+        XCTAssertEqual(result.first?.name, "Daheim")
+        XCTAssertEqual(result.first?.address, "Neu 2")
+    }
+
+    // MARK: Tacho-Erinnerung Monatsende
+
+    func testOdoReminderOnLastDayOfEachMonth() {
+        let dates = Rules.odoReminderDates(now: date(2026, 12, 15), readings: [], count: 3, calendar: cal)
+        XCTAssertEqual(dates.map { cal.component(.day, from: $0) }, [31, 31, 28])
+        XCTAssertEqual(dates.map { cal.component(.month, from: $0) }, [12, 1, 2])
+        XCTAssertEqual(cal.component(.hour, from: dates[0]), 23)
+    }
+
+    func testOdoReminderSkipsMonthWithRecentReading() {
+        let read = OdometerReading(vehicleID: "v1", time: date(2026, 12, 29, 10).timeIntervalSince1970, value: 1000)
+        let dates = Rules.odoReminderDates(now: date(2026, 12, 15), readings: [read], count: 2, calendar: cal)
+        XCTAssertEqual(dates.map { cal.component(.month, from: $0) }, [1, 2])
+    }
 }

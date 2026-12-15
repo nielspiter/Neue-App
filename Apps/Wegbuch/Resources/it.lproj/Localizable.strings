@@ -313,6 +313,17 @@
 "inbox.auto.none" = "Rilevamento automatico attivo · ancora nessun viaggio";
 "classify.gps.line" = "Secondo la posizione %@ km · km finali circa %@";
 "classify.gps.take" = "Usa";
+"setup.places.title" = "Casa e lavoro (facoltativo)";
+"setup.places.hint" = "I viaggi tra i due vengono proposti come casa-lavoro. Modificabile in seguito in Altro › Luoghi.";
+"setup.home" = "Casa";
+"setup.work" = "Lavoro";
+"setup.address.prompt" = "Via, città";
+"basis.homeWork" = "il viaggio collega casa e lavoro";
+"basis.homeWork.short" = "casa ↔ lavoro";
+"more.rule.odo" = "Ricordami di leggere il contachilometri %@";
+"more.rule.odo.when" = "a fine mese";
+"reminder.odo.title" = "Leggi il contachilometri";
+"reminder.odo.text" = "Fine mese: inserisci la lettura per mantenere la catena completa.";
 "merge.title" = "Unire i viaggi?";
 "merge.message" = "Il viaggio successivo (%@–%@) verrà aggiunto. Entrambe le modifiche restano visibili nel registro.";
 "merge.confirm" = "Unisci";

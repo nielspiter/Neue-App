@@ -313,6 +313,17 @@
 "inbox.auto.none" = "Automatik an · noch keine Fahrt erkannt";
 "classify.gps.line" = "Laut Standort %@ km · Tacho Ende etwa %@";
 "classify.gps.take" = "Übernehmen";
+"setup.places.title" = "Zuhause und Büro (optional)";
+"setup.places.hint" = "Fahrten zwischen beiden schlägt Kilovia als Arbeitsweg vor. Später unter Mehr › Orte änderbar.";
+"setup.home" = "Zuhause";
+"setup.work" = "Büro";
+"setup.address.prompt" = "Straße, Ort";
+"basis.homeWork" = "die Fahrt verbindet Zuhause und Büro";
+"basis.homeWork.short" = "Zuhause ↔ Büro";
+"more.rule.odo" = "An den Tachostand erinnern %@";
+"more.rule.odo.when" = "am Monatsende";
+"reminder.odo.title" = "Tachostand ablesen";
+"reminder.odo.text" = "Monatsende: Tragen Sie den Stand vom Tacho ein, dann bleibt die Kette lückenlos.";
 "merge.title" = "Fahrten zusammenführen?";
 "merge.message" = "Die nächste Fahrt (%@–%@) wird angehängt. Beide Änderungen bleiben im Protokoll sichtbar.";
 "merge.confirm" = "Zusammenführen";

@@ -313,6 +313,17 @@
 "inbox.auto.none" = "Auto-detect on · no trip detected yet";
 "classify.gps.line" = "Location says %@ km · odometer end about %@";
 "classify.gps.take" = "Use";
+"setup.places.title" = "Home and work (optional)";
+"setup.places.hint" = "Trips between the two are suggested as commute. You can change this later under More › Places.";
+"setup.home" = "Home";
+"setup.work" = "Work";
+"setup.address.prompt" = "Street, city";
+"basis.homeWork" = "the trip connects home and work";
+"basis.homeWork.short" = "home ↔ work";
+"more.rule.odo" = "Remind me to read the odometer %@";
+"more.rule.odo.when" = "at the end of each month";
+"reminder.odo.title" = "Read your odometer";
+"reminder.odo.text" = "End of the month: enter your odometer reading to keep the chain complete.";
 "merge.title" = "Merge trips?";
 "merge.message" = "The next trip (%@–%@) will be attached. Both changes stay visible in the log.";
 "merge.confirm" = "Merge";

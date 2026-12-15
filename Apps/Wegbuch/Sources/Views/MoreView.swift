@@ -14,6 +14,7 @@ struct MoreView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
     @AppStorage("wb.remindersOn") private var remindersOn = true
+    @AppStorage(OdoReminders.key) private var odoReminderOn = true
     @AppStorage(TripNotice.settingKey) private var notifyTrips = true
     @State private var notifyDenied = false
     @AppStorage(WegLanguage.key) private var language = ""
@@ -244,6 +245,19 @@ struct MoreView: View {
             .tint(W.ac)
             .onChange(of: remindersOn) { _, _ in
                 Task { await DeadlineReminders.refresh(open: store.openTrips) }
+            }
+            .padding(.vertical, 10)
+            WegRule()
+            Toggle(isOn: $odoReminderOn) {
+                sentence(T("more.rule.odo"), T("more.rule.odo.when"))
+            }
+            .toggleStyle(.switch)
+            .tint(W.ac)
+            .onChange(of: odoReminderOn) { _, on in
+                Task {
+                    if on { _ = await Reminders.requestPermission() }
+                    await OdoReminders.refresh(readings: store.readings)
+                }
             }
             .padding(.vertical, 10)
             WegRule()
@@ -625,9 +639,11 @@ struct FirstSetupView: View {
     @State private var odo: Double?
     @State private var readAt = Date()
     @State private var showsName = false
+    @State private var home = ""
+    @State private var work = ""
     @FocusState private var focus: Field?
 
-    private enum Field: Hashable { case plate, odo, name }
+    private enum Field: Hashable { case plate, odo, name, home, work }
 
     var body: some View {
         ScrollView {
@@ -708,6 +724,8 @@ struct FirstSetupView: View {
                     .padding(.top, 8)
                 }
 
+                placesBlock
+
                 HStack(alignment: .top, spacing: 8) {
                     WegIcon(kind: .lock, size: 14).foregroundStyle(W.mute)
                     Text(T("setup.noAccount")).weg(.note).foregroundStyle(W.mute)
@@ -745,11 +763,45 @@ struct FirstSetupView: View {
                 }
             }
             if odo == nil { odo = store.suggestedOdoStart(vehicleID: store.activeVehicleID) }
+            if home.isEmpty { home = store.places.first { $0.role == .home }?.address ?? "" }
+            if work.isEmpty { work = store.places.first { $0.role == .work }?.address ?? "" }
         }
     }
 
     private func fieldTitle(_ text: String) -> some View {
         Text(text).weg(.bodyStrong).foregroundStyle(W.fg).padding(.bottom, 6)
+    }
+
+    /// „Zuhause“ und „Büro“ gleich im Einstieg (Driversnote-Ablauf, VIDEO_AUSWERTUNG Prio 2), beides freiwillig.
+    private var placesBlock: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            fieldTitle(T("setup.places.title")).padding(.top, 22)
+            Text(T("setup.places.hint")).weg(.note).foregroundStyle(W.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 8)
+            VStack(spacing: 0) {
+                placeField(T("setup.home"), text: $home, field: .home, next: .work)
+                WegRule()
+                placeField(T("setup.work"), text: $work, field: .work, next: nil)
+            }
+            .padding(.horizontal, 16)
+            .wegFrame()
+        }
+    }
+
+    private func placeField(_ title: String, text: Binding<String>, field: Field, next: Field?) -> some View {
+        HStack(spacing: 12) {
+            Text(title).weg(.bodyStrong).foregroundStyle(W.fg)
+                .frame(minWidth: 72, alignment: .leading)
+            TextField("", text: text, prompt: Text(T("setup.address.prompt")))
+                .font(W.font(.body))
+                .foregroundStyle(W.fg)
+                .textContentType(.fullStreetAddress)
+                .focused($focus, equals: field)
+                .submitLabel(next == nil ? .done : .next)
+                .onSubmit { focus = next }
+        }
+        .frame(minHeight: 48)
     }
 
     private func finish() {
@@ -762,6 +814,10 @@ struct FirstSetupView: View {
             // Heute abgelesen: jetzige Uhrzeit; sonst der gewählte Tag.
             let time = Calendar.current.isDateInToday(readAt) ? Date() : readAt
             store.addReading(OdometerReading(vehicleID: vehicle.id, time: time.timeIntervalSince1970, value: odo))
+        }
+        for place in Rules.setupPlaces(home: home, work: work, homeName: T("setup.home"), workName: T("setup.work"),
+                                       existing: store.places) {
+            store.savePlace(place)
         }
         onContinue()
     }

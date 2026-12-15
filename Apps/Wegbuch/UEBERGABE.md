@@ -4,6 +4,14 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~03:05 Wien (Konto 2, Teil 5): **Prio 2 aus VIDEO_AUSWERTUNG fertig** (nicht kompiliert): (a) **Zuhause/Büro im Einstieg**
+  (`FirstSetupView.placesBlock`, freiwillig; `Place.role` neu (`PlaceRole` home/work, optional → alte Daten lesbar), `Rules.setupPlaces`,
+  `Rules.isHomeWork` → Vorschlag **Arbeitsweg** mit Begründung `SuggestionBasis.homeWork` „die Fahrt verbindet Zuhause und Büro“);
+  (b) **Tacho-Erinnerung am Monatsende** 18 Uhr (`OdoReminders` in LogbookStore.swift, Gruppe `wegbuch.odo`, nach jedem Schreiben neu geplant,
+  entfällt, wenn in den letzten 3 Tagen des Monats schon abgelesen; Regel `Rules.odoReminderDates`; Schalter in Mehr › Erinnerungen `wb.odoReminderOn`).
+  11 Texte × 8 Sprachen, 4 Tests. Risiken: `.textContentType(.fullStreetAddress)`, Tupel-Schleife in `setupPlaces`.
+  **Nächste Schritte:** 1) Astra v2 abholen/einbauen; 2) STORE.md Beschreibung FR/ES/IT/PT/NL/PL + Gegenlesen (`qa/frei_llm.py`);
+  3) Prio 3: freier Berichtszeitraum mit Vorjahr, „Ziel als Ort merken“ aus einer Fahrt; 4) Prüflauf, sobald `Wegbuch` in `scripts/aktive_apps.txt`.
 - 15.12.2026 ~02:45 Wien (Konto 2, Teil 5): **Prio 2 aus VIDEO_AUSWERTUNG teilweise gebaut** (nicht kompiliert): Statuszeile „Automatik an · zuletzt 08:41“
   / „aus · einschalten“ / „Standort fehlt · prüfen“ oben im Eingang (`InboxView.autoStatus`, Tippen → Reiter Mehr; `InboxView(openMore:)` in RootView),
   Tacho-Abgleich aus GPS im Einordnen („Laut Standort 12,4 km · Tacho Ende etwa 84.542“ + „Übernehmen“, `ClassifyView.gpsRow`).

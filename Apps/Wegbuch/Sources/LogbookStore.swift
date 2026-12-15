@@ -335,7 +335,10 @@ final class LogbookStore {
         running = nil
         selectVehicle(vehicles[0].id)
         reload()
-        Task { await DueReminders.cancelAll(group: DeadlineReminders.group) }
+        Task {
+            await DueReminders.cancelAll(group: DeadlineReminders.group)
+            await DueReminders.cancelAll(group: OdoReminders.group)
+        }
     }
 
     // MARK: intern
@@ -345,7 +348,12 @@ final class LogbookStore {
             _ = try action()
             lastError = nil
             reload()
-            Task { await DeadlineReminders.refresh(open: openTrips) }
+            let open = openTrips
+            let known = readings
+            Task {
+                await DeadlineReminders.refresh(open: open)
+                await OdoReminders.refresh(readings: known)
+            }
             return true
         } catch {
             lastError = T("error.chain")
@@ -382,5 +390,23 @@ enum DeadlineReminders {
         await DueReminders.cancelAll(group: group)
         guard !items.isEmpty else { return }
         _ = await DueReminders.schedule(items, group: group, title: T("reminder.title"), leadDays: Rules.reminderLeadDays, hour: 9)
+    }
+}
+
+/// Erinnerung „Tachostand ablesen“ am letzten Tag jedes Monats um 18 Uhr (abschaltbar unter Mehr).
+enum OdoReminders {
+    static let group = "wegbuch.odo"
+    static let key = "wb.odoReminderOn"
+
+    @MainActor
+    static func refresh(readings: [OdometerReading]) async {
+        guard UserDefaults.standard.object(forKey: key) as? Bool ?? true else {
+            await DueReminders.cancelAll(group: group)
+            return
+        }
+        let items = Rules.odoReminderDates(now: .now, readings: readings).map { date in
+            DueItem(id: "odo-\(Int(date.timeIntervalSince1970))", date: date, text: T("reminder.odo.text"))
+        }
+        await DueReminders.schedule(items, group: group, title: T("reminder.odo.title"), leadDays: 0, hour: 18)
     }
 }

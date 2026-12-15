@@ -313,6 +313,17 @@
 "inbox.auto.none" = "Automatyka włączona · brak przejazdów";
 "classify.gps.line" = "Wg lokalizacji %@ km · licznik koniec ok. %@";
 "classify.gps.take" = "Użyj";
+"setup.places.title" = "Dom i praca (opcjonalnie)";
+"setup.places.hint" = "Przejazdy między nimi będą proponowane jako dojazd do pracy. Zmienisz to później w Więcej › Miejsca.";
+"setup.home" = "Dom";
+"setup.work" = "Praca";
+"setup.address.prompt" = "Ulica, miasto";
+"basis.homeWork" = "przejazd łączy dom i pracę";
+"basis.homeWork.short" = "dom ↔ praca";
+"more.rule.odo" = "Przypominaj o stanie licznika %@";
+"more.rule.odo.when" = "na koniec miesiąca";
+"reminder.odo.title" = "Odczytaj licznik";
+"reminder.odo.text" = "Koniec miesiąca: wpisz stan licznika, aby ciąg był kompletny.";
 "merge.title" = "Połączyć przejazdy?";
 "merge.message" = "Następny przejazd (%@–%@) zostanie dołączony. Obie zmiany pozostaną widoczne w dzienniku.";
 "merge.confirm" = "Połącz";
