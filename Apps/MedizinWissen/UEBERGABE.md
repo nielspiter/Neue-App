@@ -1,8 +1,20 @@
-# Übergabe Medizin-Wissen (für Nachfolger-Chat oder Konto 1)
+# Übergabe Medizin-Wissen / „TintaTempo“ (für Nachfolger-Chat oder Konto 1)
 
-Stand 14.12.2026 ~18:20 Wien (Teil 2 → Übergabe an „1 App-Programmierung › Medizin-Wissen (Teil 3)“, Wecker auf Teil 3 umgestellt). Hinweis: frühere Zeitangaben „~21:05“ waren zu spät angesetzt, Konto 2, Chat „1 App-Programmierung › Medizin-Wissen“.
-Zweig: claude/medizinwissen-leitbild (von claude/project-thread-hebc7k). Ordner Apps/MedizinWissen. Projektseite: koordination/projektseite/projekte/medizinwissen.json (cznay1).
-Wecker „Wecker › Medizin-Wissen (stündlich)“ = trig_016PagcRJrdLKY1GK48oKped (auf Teil 3, session_017o49zCCJ32is6oSsSr3c45; alter trig_011gJ6… gelöscht) – keinen weiteren anlegen.
+Stand 15.12.2026 ~03:05 Wien: Teil 3 → Übergabe an „1 App-Programmierung › Medizin-Wissen (Teil 4)“, Wecker trig_016PagcRJrdLKY1GK48oKped auf Teil 4 umgestellt.
+Konto 2. Zweig: claude/medizinwissen-leitbild. Ordner Apps/MedizinWissen. Projektseite: koordination/projektseite/projekte/medizinwissen.json (cznay1).
+Keinen weiteren Wecker anlegen. Verboten: send_message, send_later, ArtifactData, Workflow. Commits mit [skip ci] + Mitautor-Zeile; Code-Prüflauf = Push ohne [skip ci].
+
+## Kurzstand (wichtigste Fakten)
+- Name **TintaTempo** (Claude + Astra Runde 1; Recallo belegt durch „Recallio“). App-Symbol Astra B, jetzt Himmelblau auf Weiß (marke/logo/tintatempo-himmelblau.svg).
+- App vollständig gebaut: Lernen·Skripte·Ich + Foto, Ergebnis, Lernen (Fallfrage mit zweiter Chance, Durchstreichen), Skripte-Regal + Stapel (Fachbegriffe, Anki-Export),
+  Ich (Prüfung, Tagesziel, Sprache), PlanView, 153 Texte × 8 Sprachen aus texte_gen.py (Texte NUR dort ändern, dann `python3 texte_gen.py Resources`), Tests (8).
+- Prüflauf GRÜN: CI 49382158936 (Commit 3cfe3fe2). DANACH geändert (noch ungeprüft): Fachbegriffe, Name, Design „leicht“ → Prüflauf läuft/neu nötig (letzter Code-Push 15.12. ~02:50 ohne [skip ci]).
+- Mac-Rechner sind knapp: Läufe brechen „cancelled“ ohne Schritte ab → `gh api -X POST repos/nielspiter/neue-app/actions/runs/<id>/rerun-failed-jobs`.
+- TestFlight 49403485895 ohne Mac abgebrochen. Braucht App-Eintrag bei Apple: Frage fragen/medizinwissen-appstore-eintrag.json (Antwort in koordination/projektseite/antworten/).
+  Start: `gh api -X POST repos/nielspiter/neue-app/actions/workflows/testflight.yml/dispatches -f ref=claude/medizinwissen-leitbild -f inputs[app]=MedizinWissen`.
+- Proxy-Rezept medizinwissen.ts wird erst nach Einmischen in hebc7k veröffentlicht (Meldung an Steuerung gemacht); bis dahin Demo-Ergebnis.
+- Design: DESIGN_STANDARD.md (cznay1, Vorrang!) umgesetzt als „Leicht · Himmelblau“ (Palette.swift, Recipe theme). Stilregister eingetragen. Astra-Auftrag
+  frage-design-medizinwissen-leicht-1 (anfrage.txt) gestellt; Ergebnis → docs/qualitaet/gegenlesen/frage-design-medizinwissen-leicht-1.md.
 
 ## Erledigt
 - Leitbild AMBOSS bestimmt (LEITBILD.md, Quellen mit Datum), Funktionsliste F1–F10.
@@ -49,7 +61,15 @@ Wecker „Wecker › Medizin-Wissen (stündlich)“ = trig_016PagcRJrdLKY1GK48oK
   -f ref=claude/medizinwissen-leitbild -f inputs[app]=MedizinWissen). Braucht App-Eintrag bei Apple → Frage fragen/medizinwissen-appstore-eintrag.json, Hürde eingetragen.
   Proxy wird nur von hebc7k veröffentlicht → Rezept erst nach Einmischen live (Meldung an Steuerung); bis dahin Demo-Ergebnis.
 
-## Nächste Schritte (in dieser Reihenfolge)
+## Nächste Schritte (in dieser Reihenfolge) – Teil 4
+1. Prüflauf für den letzten Code-Stand prüfen (gh api …/actions/runs?branch=claude/medizinwissen-leitbild), bei „cancelled ohne Schritte“ rerun, bei Fehlern beheben.
+2. Blindtest Design (DESIGN_STANDARD §4): HTML-Nachbau Start + Lernen + Ergebnis im Stil „Leicht · Himmelblau“ rendern (Playwright), Unter-Agent ohne Vorwissen fragt
+   (a) leicht/modern? (b) menschlich oder KI-Standard? (c) ähnelt anderer App? → entwuerfe/v2/, Entwurfs-Frage fragen/medizinwissen-entwuerfe-v2.json (vorab freigegeben).
+3. Astra-Ergebnis frage-design-medizinwissen-leicht-1 abholen, gemeinsam bewerten (bis 3 Runden), Platz 1 einbauen (Palette.swift/Views).
+4. Antwort zur Frage App-Eintrag prüfen → TestFlight neu starten.
+5. Später: App-Store-Texte (Untertitel „Medizin lernen mit Lernkarten“), Datenblatt, Datenschutz-/Support-Seiten, Markenprüfung TintaTempo (Hürde), Abo-Produkte.
+
+## Ältere Schritte (Teil 1–3, größtenteils erledigt)
 A. (ERLEDIGT, grün) Prüflauf 49382158936 ansehen. A2. TestFlight 49403485895 prüfen; scheitert es am fehlenden App-Eintrag, Antwort in koordination/projektseite/antworten/ abwarten und neu starten. Nach Namenswechsel (TintaTempo) beim nächsten Code-Push einen Prüflauf ohne [skip ci]. (bei „cancelled“ ohne Schritte = kein Mac frei: rerun-failed-jobs) (gh api repos/nielspiter/neue-app/actions/runs?branch=claude/medizinwissen-leitbild); Fehler beheben, bis grün; dann TestFlight (testflight.yml, wie andere Apps).
 
 B. (ERLEDIGT bis auf Prüflauf, siehe oben) BAU fortsetzen (parallel zu Astra): MedizinWissenApp.swift (Vorlage Briefklar/BriefklarApp.swift + Schlaf NachtbuchApp: CoreRoot, demoResult aus DemoStudy.json,
