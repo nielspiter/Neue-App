@@ -91,7 +91,7 @@
 "room.after.label" = "Dopo";
 "plan.step" = "Passo %d di %d";
 "plan.progress" = "%d di %d fatti";
-"plan.done" = "Fatto";
+"plan.done" = "Segna come fatto";
 "plan.undo" = "Riapri";
 "plan.after.next" = "Manca solo la foto dopo";
 "plan.finished" = "Finito, è venuto benissimo!";
@@ -164,6 +164,12 @@
 "result.sum" = "Totale (stima)";
 "result.approx" = "circa %@";
 "result.ranges" = "Tutti i prezzi sono fasce stimate, non preventivi.";
+"rooms.add" = "Aggiungi una stanza";
+"rooms.budget" = "Budget %@";
+"rooms.of" = "%d di %d";
+"result.budget.fits" = "Il tuo budget %@ · ci sta";
+"result.budget.over" = "Il tuo budget %@ · fino a %@ in più";
+"result.budget.above" = "Il tuo budget %@ · almeno %@ in più";
 "rooms.book" = "Registro delle stanze";
 "plan.next.title" = "Prossimamente";
 "plan.rest" = "Dopo";

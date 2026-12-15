@@ -91,7 +91,7 @@
 "room.after.label" = "Na";
 "plan.step" = "Stap %d van %d";
 "plan.progress" = "%d van %d klaar";
-"plan.done" = "Klaar";
+"plan.done" = "Afvinken als klaar";
 "plan.undo" = "Weer open";
 "plan.after.next" = "Alleen de nafoto ontbreekt nog";
 "plan.finished" = "Klaar – mooi geworden!";
@@ -164,6 +164,12 @@
 "result.sum" = "Totaal (schatting)";
 "result.approx" = "ca. %@";
 "result.ranges" = "Alle prijzen zijn geschatte bandbreedtes, geen offertes.";
+"rooms.add" = "Nieuwe ruimte toevoegen";
+"rooms.budget" = "Budget %@";
+"rooms.of" = "%d van %d";
+"result.budget.fits" = "Uw budget %@ · past";
+"result.budget.over" = "Uw budget %@ · tot %@ erboven";
+"result.budget.above" = "Uw budget %@ · minstens %@ erboven";
 "rooms.book" = "Ruimteboek";
 "plan.next.title" = "Hierna";
 "plan.rest" = "Daarna";

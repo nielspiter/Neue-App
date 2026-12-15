@@ -91,7 +91,7 @@
 "room.after.label" = "Depois";
 "plan.step" = "Passo %d de %d";
 "plan.progress" = "%d de %d feitos";
-"plan.done" = "Feito";
+"plan.done" = "Marcar como feito";
 "plan.undo" = "Reabrir";
 "plan.after.next" = "Só falta a foto depois";
 "plan.finished" = "Concluído – ficou ótimo!";
@@ -164,6 +164,12 @@
 "result.sum" = "Total (estimativa)";
 "result.approx" = "cerca de %@";
 "result.ranges" = "Todos os preços são intervalos estimados, não orçamentos.";
+"rooms.add" = "Adicionar um espaço";
+"rooms.budget" = "Orçamento %@";
+"rooms.of" = "%d de %d";
+"result.budget.fits" = "O seu orçamento %@ · cabe";
+"result.budget.over" = "O seu orçamento %@ · até %@ acima";
+"result.budget.above" = "O seu orçamento %@ · pelo menos %@ acima";
 "rooms.book" = "Livro dos espaços";
 "plan.next.title" = "A seguir";
 "plan.rest" = "Depois";

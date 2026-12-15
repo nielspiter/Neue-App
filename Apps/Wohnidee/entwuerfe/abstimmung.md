@@ -41,3 +41,12 @@ Menüleiste, Start und Fahrplan: Ergebnis der gemeinsamen Astra-Wahl abwarten (f
 ## Runde 2 Astra (frage-design-wohnidee-2, 14.12.)
 EINIG: Startseite (M, 4,35 > beide Ausgangsentwürfe), Fahrplan (M, 4,45), Menüleiste, Meine Räume. Bei Stil und Budget, Ergebnis und Profil hat Astra nicht wegen der Variante „nein“ gesagt, sondern wegen offener Einzelheiten. Diese sind jetzt umgesetzt: Nummer 5 und 3 im Bild sichtbar, „über 2.000 €“, Start-Überschrift „Weiterarbeiten“, „Als Nächstes“, Fahrplan „geschätzt für Erledigtes“ statt „ausgegeben“, Erststart mit Beispielplan (Bau).
 Ergebnis nach höchstens 3 Runden (SOLL.md 18:35 Nr. 3): Platz 1 = P1 (Stil und Budget, Ergebnis, Menüleiste, Meine Räume, Profil) und M (Startseite, Fahrplan), Grundstil Grundriss; vorab freigegeben, wird gebaut. Offener Hinweis für den Bau: Ergebnis zeigt 5, Fahrplan 7 Schritte – im Bau zeigt beides dieselbe Liste.
+
+## Gemeinsame Wahl aller Entwürfe – Astra (frage-design-wohnidee-alle-2/-3) + Claude blind, Mittelwert (15.12.2026, Konto 2 Teil 2)
+| Bildschirm | Claude blind | Astra | Mittelwert Platz 1 | gebaut |
+|---|---|---|---|---|
+| Ergebnis | F (Astra A1) 4,25 / D (P1) 4,20 | D (P1) 4,60 / F 4,55 | Gleichstand 4,40 | **P1 bleibt**; Astra-Verbesserung eingebaut: Budget-Vergleich unter der Summe („Ihr Budget 500 € · bis zu 80 € darüber“) |
+| Menüleiste | E (P1) 4,15 | E (P1) 4,30 | P1 einig | P1 bleibt (Vorschlag „Start + Räume zusammenlegen“ nicht übernommen: Startseite M ist eigene Abstimmung) |
+| Meine Räume | F (P1) 3,95 / E (Astra A1) 3,85 | E (Astra A1) 4,35 / F 3,75 | **E 4,10** > P1 3,85 | **umgebaut auf E**, ohne dunkle Hauptkarte (Astra-Verbesserung + DESIGN_STANDARD hell): helle Hauptkarte mit Foto, Etappen-Segmente, „x von y“, Budget, geschätzte Spanne, „+ Neuen Raum aufnehmen“ |
+| Fahrplan | E (Astra A2) 4,50 | F (Astra A1) 4,80 | – | **M bleibt** (Runde 2 hat M über beide gestellt, 4,45, EINIG); Astra-Verbesserung übernommen: Knopf „Als erledigt abhaken“ |
+frage-design-wohnidee-alle-1 (Start, Stil und Budget) und -4 (Profil) liegen noch nicht vor.

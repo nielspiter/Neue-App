@@ -17,7 +17,7 @@ struct ProposalView: View {
         if proposal.isUsable {
             NavigationStack {
                 ScrollView {
-                    ProposalContent(photo: photo, proposal: proposal, isDemo: isDemo, done: [])
+                    ProposalContent(photo: photo, proposal: proposal, isDemo: isDemo, budget: request.budget.rawValue, done: [])
                         .padding(.vertical, PremiumMetrics.tight)
                         .padding(.bottom, PremiumMetrics.section)
                 }
@@ -74,6 +74,8 @@ struct ProposalContent: View {
     let photo: UIImage?
     let proposal: InteriorProposal
     var isDemo = false
+    /// Gewähltes Budget in Euro (0 = frei); zeigt unter der Summe den Vergleich (Astra-Verbesserung, frage-design-wohnidee-alle-2).
+    var budget: Int = 0
     var done: Set<Int>
     var onToggle: ((Int) -> Void)?
 
@@ -177,12 +179,27 @@ struct ProposalContent: View {
             }
             .padding(.top, 10)
             .accessibilityElement(children: .combine)
+            if let budgetLine {
+                Text(budgetLine)
+                    .font(Grundriss.rowTitle)
+                    .foregroundStyle(proposal.totalMin > budget ? Grundriss.accent : Grundriss.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+            }
             Text(T("result.ranges"))
                 .font(Grundriss.note)
                 .foregroundStyle(Grundriss.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
         }
+    }
+
+    /// „Ihr Budget 500 € · passt“ bzw. „· bis zu 80 € darüber“ bzw. „· mindestens 120 € darüber“.
+    private var budgetLine: String? {
+        guard budget > 0, proposal.totalMax > 0 else { return nil }
+        if proposal.totalMax <= budget { return T("result.budget.fits", budget.euro) }
+        if proposal.totalMin <= budget { return T("result.budget.over", budget.euro, (proposal.totalMax - budget).euro) }
+        return T("result.budget.above", budget.euro, (proposal.totalMin - budget).euro)
     }
 
     private var notes: some View {

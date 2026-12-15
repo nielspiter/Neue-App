@@ -166,8 +166,8 @@ struct PlanTab: View {
             VStack(alignment: .leading, spacing: 0) {
                 SectionLabel(T("plan.finished.list")).padding(.bottom, 4)
                 Hairline()
-                ForEach(Array(finished.enumerated()), id: \.offset) { index, room in
-                    Button { onOpen(room) } label: { RoomRow(number: index + 1, room: room) }
+                ForEach(finished, id: \.id) { room in
+                    Button { onOpen(room) } label: { RoomRow(room: room) }
                         .buttonStyle(.plain)
                 }
             }

@@ -3,7 +3,8 @@ import SwiftData
 import PhotosUI
 import PhotoCore
 
-/// „Meine Räume“ als Raumbuch (Grundriss, Meine Räume P1): je Raum eine Zeile mit Nummer, Name, Budget, Stil und Maßkette.
+/// „Meine Räume“ (Grundriss, gemeinsame Wahl Claude + Astra, Meine Räume E, frage-design-wohnidee-alle-3): oben der zuletzt bearbeitete Raum
+/// groß als helle Hauptkarte mit Foto, darunter die übrigen Räume; jeder Raum zeigt Etappen-Segmente, „x von y“, Budget und geschätzte Kostenspanne.
 struct RoomsView: View {
     let rooms: [SavedRoom]
     @Binding var openRoom: SavedRoom?
@@ -13,7 +14,20 @@ struct RoomsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-                    GrundrissTitle(title: T("rooms.book"), label: T("tab.rooms"))
+                    HStack(alignment: .top) {
+                        GrundrissTitle(title: T("tab.rooms"), label: T("rooms.book"))
+                        Spacer(minLength: 8)
+                        if !rooms.isEmpty {
+                            Button(action: onNew) {
+                                Image(systemName: "plus")
+                                    .font(.system(.title3, weight: .bold))
+                                    .foregroundStyle(Grundriss.onAccent)
+                                    .frame(width: 44, height: 44)
+                                    .background(Grundriss.accentFill)
+                            }
+                            .accessibilityLabel(T("rooms.add"))
+                        }
+                    }
                     if rooms.isEmpty {
                         Text(T("rooms.empty")).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
                         Text(T("rooms.empty.d")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
@@ -22,12 +36,23 @@ struct RoomsView: View {
                             .buttonStyle(.grundriss)
                             .padding(.top, PremiumMetrics.tight)
                     } else {
+                        let ordered = rooms.sorted { $0.lastWorkedAt > $1.lastWorkedAt }
+                        if let first = ordered.first {
+                            Button { openRoom = first } label: { FeaturedRoomCard(room: first) }
+                                .buttonStyle(.plain)
+                        }
                         LazyVStack(spacing: 0) {
-                            ForEach(Array(rooms.enumerated()), id: \.offset) { index, room in
-                                Button { openRoom = room } label: { RoomRow(number: index + 1, room: room) }
+                            ForEach(ordered.dropFirst(), id: \.id) { room in
+                                Button { openRoom = room } label: { RoomRow(room: room) }
                                     .buttonStyle(.plain)
                             }
                         }
+                        Button(action: onNew) {
+                            Label(T("rooms.add"), systemImage: "plus")
+                                .font(Grundriss.rowTitle)
+                                .foregroundStyle(Grundriss.accent)
+                        }
+                        .padding(.top, PremiumMetrics.tight)
                     }
                 }
                 .padding(.horizontal, Grundriss.gutter)
@@ -42,41 +67,115 @@ struct RoomsView: View {
     }
 }
 
-/// Zeile im Raumbuch: Nummer, Name, Budget rechts, darunter Stil und Datum, dann der Fortschritt als Maßkette.
-struct RoomRow: View {
-    let number: Int
+/// Etappen als Segmente: je Schritt ein Balken, erledigte in Akzentfarbe (Markenzeichen „Etappen“).
+struct EtappenSegmente: View {
+    let done: Int
+    let total: Int
+
+    var body: some View {
+        let count = max(1, min(total, 10))
+        let filled = total <= 10 ? done : Int((Double(done) / Double(max(total, 1)) * 10).rounded())
+        HStack(spacing: 3) {
+            ForEach(0..<count, id: \.self) { index in
+                Rectangle()
+                    .fill(index < filled ? Grundriss.accent : Grundriss.ink.opacity(0.75))
+                    .frame(width: 14, height: 6)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Kurztexte eines Raums für Hauptkarte und Zeile.
+private extension SavedRoom {
+    var budgetText: String { T("rooms.budget", budget > 0 ? budget.euro : T("budget.open")) }
+    var estimateText: String? {
+        guard let p = proposal, p.totalMax > 0 else { return nil }
+        return T("plan.estimate", p.totalText)
+    }
+    var subtitle: String {
+        [style?.title ?? proposal?.styleTitle].compactMap { $0 }.filter { !$0.isEmpty }.joined()
+    }
+}
+
+/// Hauptkarte: zuletzt bearbeiteter Raum, hell mit Akzentrahmen, Foto rechts.
+struct FeaturedRoomCard: View {
     let room: SavedRoom
 
     var body: some View {
-        let proposal = room.proposal
-        let percent = Int((room.progress * 100).rounded())
-        VStack(spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(Grundriss.number(number))
-                    .font(Grundriss.figure)
-                    .foregroundStyle(Grundriss.accent)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(room.name).font(Grundriss.heading).foregroundStyle(Grundriss.ink)
-                        Spacer(minLength: 8)
-                        Text(room.budget > 0 ? room.budget.euro : T("budget.open"))
-                            .font(Grundriss.label)
-                            .foregroundStyle(Grundriss.mute)
+                    Text(room.name).font(Grundriss.title2).foregroundStyle(Grundriss.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !room.subtitle.isEmpty {
+                        Text(room.subtitle).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                     }
-                    Text([room.style?.title ?? proposal?.styleTitle,
-                          room.createdAt.formatted(.dateTime.day().month().locale(AppLanguage.locale))]
-                            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(Grundriss.note)
-                        .foregroundStyle(Grundriss.mute)
-                    Masskette(progress: room.progress, trailing: room.isFinished ? "✓" : "\(percent) %")
-                        .padding(.top, 2)
+                }
+                Spacer(minLength: 8)
+                if let data = room.photo, let image = UIImage(data: data) {
+                    Color.clear
+                        .frame(width: 88, height: 88)
+                        .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                        .clipped()
+                        .accessibilityHidden(true)
                 }
             }
-            .padding(.vertical, 12)
+            HStack(alignment: .firstTextBaseline) {
+                Text(room.isFinished ? "✓ " + T("plan.finished") : T("plan.progress", room.doneCount, room.stepCount))
+                    .font(Grundriss.rowTitle).foregroundStyle(Grundriss.ink)
+                Spacer(minLength: 8)
+                Text(room.budgetText).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+            }
+            EtappenSegmente(done: room.doneCount, total: room.stepCount)
+            if let estimate = room.estimateText {
+                Text(estimate).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .grundrissBox(accented: true)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Zeile für die übrigen Räume: Name und Budget, darunter Segmente, „x von y“ und geschätzte Spanne.
+struct RoomRow: View {
+    let room: SavedRoom
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(room.name).font(Grundriss.heading).foregroundStyle(Grundriss.ink)
+                    Spacer(minLength: 8)
+                    Text(room.budgetText).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) { progressLine; Spacer(minLength: 8); estimate }
+                    VStack(alignment: .leading, spacing: 4) { progressLine; estimate }
+                }
+            }
+            .padding(.vertical, 14)
             Hairline()
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var progressLine: some View {
+        HStack(spacing: 10) {
+            EtappenSegmente(done: room.doneCount, total: room.stepCount)
+            Text(room.isFinished ? "✓" : T("rooms.of", room.doneCount, room.stepCount))
+                .font(Grundriss.figure).foregroundStyle(Grundriss.ink)
+        }
+    }
+
+    @ViewBuilder private var estimate: some View {
+        if let text = room.estimateText {
+            Text(text).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+        }
     }
 }
 
@@ -94,7 +193,7 @@ struct RoomDetailView: View {
                 VStack(alignment: .leading, spacing: PremiumMetrics.section) {
                     PlanHeader(room: room, proposal: proposal, onDone: toggle)
                         .padding(.horizontal, Grundriss.gutter)
-                    ProposalContent(photo: room.photo.flatMap(UIImage.init(data:)), proposal: proposal, done: room.done, onToggle: toggle)
+                    ProposalContent(photo: room.photo.flatMap(UIImage.init(data:)), proposal: proposal, budget: room.budget, done: room.done, onToggle: toggle)
                     afterSection
                         .padding(.horizontal, Grundriss.gutter)
                 }
