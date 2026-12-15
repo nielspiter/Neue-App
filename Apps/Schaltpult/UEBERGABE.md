@@ -32,6 +32,24 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   Guide (Typenschild-Ergebnis → geht/geht nicht, Schritt-Schlüssel guide.<marke>.<n>), Store (Geräte, Taste mit Tippgefühl, Kopplung, Prüfung);
   `Tests/SchaltpultTests.swift`; Proxy-Rezept `proxy/src/recipes/schaltpult.ts` + Test (lokal 94/94 grün). Swift noch nie kompiliert.
 
+## Nächste Schritte Teil 5 (Stand 15.12. 03:45 Wien, Teil 4 endet wegen Speichergrenze)
+0. Wecker dieses Projekts: trig_01REMVQ4pCTbCCdrZ29L8GC3 (ist auf Teil 5 umgestellt). Keinen weiteren anlegen.
+1. Prüflauf 49444046155 (Commit a912d7e8 = Design v2 + alle ungeprüften Teil-4-Änderungen: Google-TV-Texteingabe, Gelb-Befund, runde OK-Taste,
+   neue Palette/Schriften) auswerten. Lauf 49399685502 war nur ein Warteschlangen-Abbruch (Job ohne Schritte), kein Code-Fehler.
+   Mögliche Stolperstellen: `Color(uiColor: UIColor { … })` in Recipe.swift (Palette.dyn), `.background(x, in: Shape)` mit Ternär, StyleFont/UIFontMetrics.
+2. DESIGN v2 „Bereitschaftslicht“ ist eingebaut (koordination/DESIGN_STANDARD.md): Weiß/#F6F7F9, SF Pro, Akzent Signalgrün #087F55 (dunkel #34D399),
+   schwarzer Pillenknopf (`Palette.primary`), hell+dunkel (UIUserInterfaceStyle-Sperre und eigene Schriften entfernt). Vorschau
+   `entwuerfe/v2-leicht.html` + `entwuerfe/bilder/v2-leicht.png`; App-Symbol `marke/logo/logo-K-bereitschaft-*.svg` (Form = Meldelicht, entschieden).
+3. Blindtest Claude-Prüfer (erledigt): hell 7, dunkel 6, Geräte 7, Ergebnis 6, Symbol 7; „eher menschlich“, keine Ähnlichkeit zum Marktführer.
+   UMSETZEN: (a) Steuerkreuz als EIN runder Körper (~220 pt, OK-Kern ~88 pt, Pfeile ≥ 20 pt) wie im Symbol; (b) Tastatur/Touchpad als kleine
+   Symbole in die Kopfzeile, mehr Luft ums Steuerkreuz (≥ 24 pt); (c) dunkel: Tasten heller (#1C1C1E auf #0B0B0F, Rand #2C2C2E), OK-Schrift dunkel (ist so);
+   (d) Menüleiste mit SF-Symbolen + aktiver Reiter in Akzent/fett, linker Rand; (e) Nebentexte ≥ 13 pt, Grau #6B6B70; Rad-Skalenstriche kräftiger;
+   (f) Ergebnis-Bildschirm: Typenschild-Vorschau + Haken oben; (g) Geräte-Aktionen als „…“-Menü statt drei farbiger Textlinks; Stumm-Symbol größer.
+4. Astra `frage-prio-design-zapuno-v2-1` (cznay1 docs/qualitaet/gegenlesen/) einarbeiten, bis 3 Runden; Ergebnis in entscheidungen + Frage
+   koordination/projektseite/fragen/fernbedienung-entwuerfe-v2.json nachziehen (Bild neu rendern: Playwright-Skript wie in Teil 4).
+5. Danach TestFlight (testflight.yml), Produkte in App Store Connect (asc-abos.yml).
+6. ≥ 40 Bewertungen: itunes.apple.com hier gesperrt → bei der Steuerung erbeten (Meldung 14.12. 23:05).
+
 ## Stand Teil 4 (laufend, 14.12. ab 22:40 Wien)
 - Prüflauf alt 49393687261 abgebrochen (überholt). Neuer Code-Commit 07b19640 (enthält alles aus Teil 3 + Google-TV-Texteingabe) → Prüflauf prüfen:
   `gh api "repos/nielspiter/neue-app/actions/runs?branch=claude/fernbedienung-leitbild&per_page=3"`. Mac-Warteschlange lang (~30 Läufe).
