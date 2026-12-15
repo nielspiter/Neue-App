@@ -3,8 +3,8 @@
   "projekt": "partnersuche",
   "art": "entscheidung",
   "titel": "PlanDuo: Name, Symbol und Grundstile v2 (leicht & modern)",
-  "text": "Neuer Name nach Abstimmung Claude + Astra: PlanDuo („Erst der Plan. Dann die Person.“), Runde 2 läuft. Nach Ihren Vorgaben vom 14.12. (22:55 leicht und modern wie Cal AI, 23:00 kein Beige/Papier) sind alle Grundstile neu: 4 von Claude, Astra entwirft mindestens 3 eigene und bewertet blind mit. Bis zur gemeinsamen Wahl ist Claudes Platz 1 „Minze“ eingebaut, App-Symbol P-Monogramm. Die Bildschirm-Varianten folgen nach der Grundstil-Wahl. Alte Entwürfe liegen in Apps/Verabredet/entwuerfe/alt/.",
-  "frage": "Zum Ansehen (vorab freigegeben): Passt die Richtung – Name PlanDuo, Stil „Minze“, Symbol P-Monogramm?",
+  "text": "Neuer Name nach Abstimmung Claude + Astra: PlanDuo („Erst der Plan. Dann die Person.“), Runde 2 läuft. Nach Ihren Vorgaben vom 14.12. (22:55 leicht und modern wie Cal AI, 23:00 kein Beige/Papier) sind alle Grundstile neu: 4 von Claude, Astra entwirft mindestens 3 eigene und bewertet blind mit. Gewählt (Claude blind + Astra): Grundstil E „Doppelpunkt“ von Astra; Claudes vier Stile lagen deutlich dahinter. Die Bildschirm-Varianten folgen nach der Grundstil-Wahl. Alte Entwürfe liegen in Apps/Verabredet/entwuerfe/alt/.",
+  "frage": "Zum Ansehen (vorab freigegeben): Name PlanDuo, Grundstil „Doppelpunkt“ und Symbol „P mit zwei Punkten“ sind mit Astra entschieden und eingebaut. Passt die Richtung?",
   "optionen": [
     "Passt, weiter so (Empfehlung)",
     "Anderen Stil oder anderes Symbol (bitte im Kommentar nennen)"
@@ -24,7 +24,7 @@
           "bild_repo": "Apps/Verabredet/entwuerfe/v2/stil-A.png",
           "zweig": "claude/partnersuche-leitbild",
           "text": "Frisch und ruhig: Minzgrün für Zusagen, ein Hauch Pfirsich für „diese Woche“. Weiße Fläche, Karten mit weichem Schatten, große leichte Uhrzeiten. Schrift Manrope, Akzent #0FB39C, Hintergrund #FFFFFF.",
-          "marke": "empfehlung"
+          "marke": ""
         },
         {
           "name": "Grundstil B „Himbeere“",
@@ -46,6 +46,27 @@
           "zweig": "claude/partnersuche-leitbild",
           "text": "Leicht wie Wasser: Lagunenblau, Abendorange nur für die Uhrzeit des nächsten Treffens. Sehr runde Karten, feine Linien. Schrift Outfit, Akzent #0A9BD6, Hintergrund #FAFCFD.",
           "marke": ""
+        },
+        {
+          "name": "Grundstil E „Doppelpunkt“ (Astra)",
+          "bild_repo": "Apps/Verabredet/entwuerfe/v2/astra/stil-E-doppelpunkt.png",
+          "zweig": "claude/partnersuche-leitbild",
+          "text": "Uhrzeit mit zweifarbigem Doppelpunkt als Markenzeichen, ruhige offene Terminliste, Jade + Minze, Inter. Platz 1 bei Claude (blind) und Astra – eingebaut.",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Grundstil F „Stadtlinie“ (Astra)",
+          "bild_repo": "Apps/Verabredet/entwuerfe/v2/astra/stil-F-stadtlinie.png",
+          "zweig": "claude/partnersuche-leitbild",
+          "text": "Zeitleiste mit großen Tageszahlen, Kobalt. Platz 2.",
+          "marke": ""
+        },
+        {
+          "name": "Grundstil G „Zusammenlauf“ (Astra)",
+          "bild_repo": "Apps/Verabredet/entwuerfe/v2/astra/stil-G-zusammenlauf.png",
+          "zweig": "claude/partnersuche-leitbild",
+          "text": "Zwei Linien laufen zusammen, Weinrot als Akzent. Platz 3.",
+          "marke": ""
         }
       ]
     },
@@ -61,9 +82,9 @@
         },
         {
           "name": "B P-Monogramm",
-          "bild_repo": "Apps/Verabredet/marke/logo/p2-p-monogramm.png",
+          "bild_repo": "Apps/Verabredet/marke/logo/p2-p-monogramm-v3.png",
           "zweig": "claude/partnersuche-leitbild",
-          "text": "„P“ in feiner Linie, im Bauch zwei Punkte (Plan + Duo).",
+          "text": "„P“ mit zwei Punkten (Plan + Duo) – gemeinsamer Platz 1 Claude + Astra, App-Symbol.",
           "marke": "empfehlung"
         },
         {

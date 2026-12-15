@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "Tinder (Abgleich Hinge)",
   "kurz": "„Verabredet“: Partnersuche – erst der Plan, dann die Person. Treffen vorschlagen statt wischen, Chat nur mit Termin, Echtheits-Prüfung per Foto-KI.",
-  "aktualisiert": "2026-12-15T00:00:00+01:00",
+  "aktualisiert": "2026-12-15T03:00:00+01:00",
   "von": "1 App-Programmierung › Partnersuche (Konto 2)",
   "ampel": "gelb",
   "fortschritt": 40,
-  "stand": "Name PlanDuo und Symbol (P mit zwei Punkten) mit Astra entschieden und eingebaut; Grundstil „Minze“ vorläufig, Astra-Grundstile offen; Prüflauf wartet auf Mac.",
+  "stand": "Name PlanDuo, Symbol und Grundstil „Doppelpunkt“ mit Astra entschieden und eingebaut; als Nächstes alle Bildschirme im neuen Stil; Prüflauf 49440910331 läuft.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Grundstile v2 (leicht, modern) mit Astra abstimmen, Bildschirme neu, Platz 1 einbauen; Prüflauf auswerten; TestFlight.",
+  "naechstes": "Bildschirm-Varianten v2 im Stil „Doppelpunkt“ mit Astra, Platz 1 einbauen; Prüflauf auswerten; TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -395,11 +395,12 @@
       "nr": 37,
       "phase": "Entwürfe",
       "titel": "Grundstile an Name und Markenidee abgleichen",
-      "status": "läuft",
-      "datum": "2026-12-14",
-      "ergebnis": "4 Grundstile v2 (Claude-Platz 1 Minze, vorläufig eingebaut), Astra frage-design-verabredet-stil-2",
-      "link": "Apps/Verabredet/entwuerfe/v2/README.md",
-      "stunden": 2
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Grundstil E „Doppelpunkt“ (Astra; Claude blind 23 + Astra 23) eingebaut",
+      "link": "Apps/Verabredet/entwuerfe/v2/abstimmung-stil.md",
+      "stunden": 2,
+      "stunden_ist": 3
     },
     {
       "nr": 38,
@@ -507,6 +508,6 @@
     "konto": 2,
     "chat": "1 App-Programmierung › Partnersuche (Teil 2)",
     "sitzung": "session_017o49zCy4LbVu49vGPLdcUj",
-    "zeit": "2026-12-15T00:00:00+01:00"
+    "zeit": "2026-12-15T03:00:00+01:00"
   }
 }

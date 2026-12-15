@@ -13,3 +13,4 @@
 | 2026-12-14 23:55 | Claude + Astra | Name **PlanDuo** (Runde 1 gemeinsamer Platz 1, Runde 2 von Astra bestätigt; Ersatz Randevo). Vor Veröffentlichung Markenprüfung + Verständnistest (Hürde) | Abstimmung |
 | 2026-12-14 23:55 | Claude + Astra | Symbol **P-Monogramm mit zwei Punkten** (B, 45 Punkte vor Astras „Gegenüber“ 44), mit Astras Verbesserungen | Abstimmung |
 | 2026-12-14 23:10 | Inhaber-Regel 22:55/23:00 | Grundstil „Programmheft“ abgelöst; vorläufig „Minze“ (Claude-Platz 1 v2), Astra-Abstimmung läuft | Annahme |
+| 2026-12-15 02:00 | Claude (blind) + Astra | Grundstil **E „Doppelpunkt“** (Astra-Entwurf; 23 + 23 Punkte), ersetzt „Minze“ | Abstimmung |
