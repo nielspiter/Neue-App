@@ -40,3 +40,21 @@ Pflicht-Änderungen aus Astras Kritik (unabhängig vom Platz):
 Alle Varianten gleichberechtigt und blind: je Bildschirm unsere V2–V5 + Astras eigene a/b (Stil Tagspur), Grundstile: unsere 4 + Astras 3
 (Tagspur, Höhenluft, Freizeile). Paket `astra-eingabe-v3/`, Schlüssel `astra-schluessel-v3.md`. Claude-Blindbewerter → `pruefer_runde2.json`;
 Astra → `docs/qualitaet/gegenlesen/frage-prio-design-monatsrest-v3-1.md`.
+
+### Runde 2 – Claude-Blindbewerter (15.12.2026 ca. 04:15 Wien, `pruefer_runde2.json`/`.md`, aufgelöst über `astra-schluessel-v3.md`)
+
+| Bildschirm | Summen absteigend (V = Claude-Variante, Ziffer-Buchstabe = Astra) |
+|---|---|
+| Monat | V4 85 · Astra 1-a 85 · V2 84 · V5 79 · 1-b 73 · V3 72 |
+| Tippen | V3 88 · V2 88 · 2-b 82 · 2-a 80 · V5 76 · V4 74 |
+| Bon | V5 84 · V2 84 · 3-a 81 · V4 80 · 3-b 79 · V3 77 |
+| Buchungen | V2 88 · 4-a 87 · 4-b 83 · V5 79 · V4 76 · V3 76 |
+| Töpfe | **V3 91** · V4 80 · 5-a 79 · V2 76 · 5-b 66 · V5 58 |
+| Fix | **V2 88** · V5 79 · 6-b 79 · 6-a 78 · V4 75 · V3 74 |
+| Profil | **Astra 7-a 85** · V2 81 · V3 80 · V5 79 · V4 73 · 7-b 71 |
+| Grundstil | **Tagspur (Astra, Violett) Platz 1**, Freizeile 2; Frühlicht: Verstoß „schwarzer Knopf als dunkles Grundmotiv“; Glashaus/Höhenluft: Grün |
+
+Befund: Töpfe V3 und Fix V2 jetzt von allen drei Bewertungen bestätigt. Monat, Tippen, Bon, Buchungen: knappe Abstände (≤ 1–4 Punkte).
+Grundstil kippt in Richtung Astra-Tagspur bzw. „Frühlicht ohne schwarzen Knopf“. Entscheidung nach Astras Runde-2-Antwort
+(`frage-prio-design-monatsrest-v3-1`); bis dahin wird nichts umgebaut außer Töpfe V3 (einstimmig).
+Rechenfehler in Entwürfen (für den Bau beachten): Fix V2 „bezahlt 879,19 €“ ≠ Posten 872,99 € (Haftpflicht fehlt); Buchungen V4 Topf-Summe.

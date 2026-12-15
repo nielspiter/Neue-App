@@ -1,0 +1,496 @@
+{
+ "bilder": {
+  "monat-1": {
+   "A": 5,
+   "B": 5,
+   "C": 4,
+   "D": 4,
+   "E": 3,
+   "F": 4,
+   "summe": 85,
+   "satz": "Monatsrest riesig und leicht, pro Tag klar, Rechnung stimmt (2.340−971,18−531,90=836,92; /18=46,50), aber Einnahmen fehlen in der Herleitung und der schwarze Bon-Knopf samt schwarzem Plus ist ein dunkles Grundmotiv."
+  },
+  "monat-2": {
+   "A": 5,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 4,
+   "F": 4,
+   "summe": 85,
+   "satz": "Leichte Zahl, eine lila Akzentfarbe, pro Tag stimmt (47,05×18=846,90), Fälliges und Zuletzt-Gebuchtes klar; Einnahmen-Herleitung fehlt, Statusleiste fehlt."
+  },
+  "monat-3": {
+   "A": 5,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 3,
+   "F": 4,
+   "summe": 84,
+   "satz": "Vollständige, korrekte Herleitung (rein − fix − ausgegeben) direkt unter dem Rest, aber recht dicht und mit schwarzem Bon-Knopf als dunklem Motiv."
+  },
+  "monat-4": {
+   "A": 4,
+   "B": 3,
+   "C": 5,
+   "D": 4,
+   "E": 3,
+   "F": 3,
+   "summe": 73,
+   "satz": "Rechnung sauber offen (2.600−1.125−628,10=846,90), doch Rest und Tageswert konkurrieren nebeneinander, graue Karte, und unten überlappt Text die Menüleiste."
+  },
+  "monat-5": {
+   "A": 4,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 3,
+   "F": 4,
+   "summe": 79,
+   "satz": "Herleitungstabelle korrekt, aber der Monatsrest steht erst nach drei Zeilen und rechtsbündig, dazu schwarzer Knopf und graue Karte."
+  },
+  "monat-6": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 3,
+   "E": 3,
+   "F": 3,
+   "summe": 72,
+   "satz": "Eigenständige Flaschen-Töpfe, aber ‚pro Tag‘ verdrängt den Monatsrest als Hauptzahl, Beschriftung schon auf Deutsch abgeschnitten (‚Lebensmi.‘) und schwarzer Knopf."
+  },
+  "tippen-1": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 5,
+   "E": 4,
+   "F": 4,
+   "summe": 82,
+   "satz": "Klare Betrag-Ziffernblock-Seite mit Speichern-als-Topf unten, leicht und lila; kein Statusbalken, Speichern nur indirekt über Kategorie."
+  },
+  "tippen-2": {
+   "A": 4,
+   "B": 5,
+   "C": 4,
+   "D": 5,
+   "E": 4,
+   "F": 5,
+   "summe": 88,
+   "satz": "Sehr ruhig und vertraut: Betrag oben, Topf mit Restbetrag antippen; Vorschlag ‚passt zu Café Ufer‘ hilft."
+  },
+  "tippen-3": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 3,
+   "E": 4,
+   "F": 3,
+   "summe": 76,
+   "satz": "Freitext-Eingabe mit erkannten Feldern ist eigenständig, aber ungewohnt und in 8 Sprachen schwer zuverlässig zu bauen."
+  },
+  "tippen-4": {
+   "A": 5,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 4,
+   "F": 4,
+   "summe": 88,
+   "satz": "Ein Tipp auf den Topf speichert, und ‚danach pro Tag 46,14 €‘ zeigt die Folge korrekt ((836,92−6,40)/18)."
+  },
+  "tippen-5": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 4,
+   "F": 4,
+   "summe": 80,
+   "satz": "Ordentliche Formular-Variante mit Datum und Kategorie-Chips, aber mehr Felder als nötig bis zum Speichern."
+  },
+  "tippen-6": {
+   "A": 3,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 3,
+   "F": 4,
+   "summe": 74,
+   "satz": "Mehrere Beträge korrekt addiert (4,60+3,20+2,90=10,70), aber Sonderfall statt Hauptweg und schwarzer Chip plus schwarzer Knopf."
+  },
+  "bon-1": {
+   "A": 4,
+   "B": 5,
+   "C": 4,
+   "D": 5,
+   "E": 3,
+   "F": 5,
+   "summe": 84,
+   "satz": "Sehr klare Ja/Nein-Frage mit großer Summe und Bon-Abbild (Posten ergeben 13,80), aber Topf fehlt in Schritt 1, KI-Hinweis nur indirekt, schwarzer Knopf."
+  },
+  "bon-2": {
+   "A": 5,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 3,
+   "F": 4,
+   "summe": 84,
+   "satz": "Alles Nötige auf einen Blick: Lesbarkeit je Feld, Topf ‚bitte prüfen‘, Aufteilen-Vorschlag (11,85+1,95=13,80), Folge pro Tag 45,73 korrekt und KI-Hinweis; dicht, schwarzer Knopf."
+  },
+  "bon-3": {
+   "A": 4,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 3,
+   "F": 4,
+   "summe": 79,
+   "satz": "Ehrlich (Datum unsicher markiert, Posten 32,40 stimmen, erst Bestätigung bucht), aber graue Karte, weinrot wirkender Warntext als zweite Farbe und kräftiger lila Knopf."
+  },
+  "bon-4": {
+   "A": 4,
+   "B": 5,
+   "C": 4,
+   "D": 4,
+   "E": 3,
+   "F": 4,
+   "summe": 80,
+   "satz": "Nummern verbinden Bon und Felder gut sichtbar, aber Topf-Ändern nicht direkt erkennbar, kein ausdrücklicher KI-Hinweis, schwarzer Knopf."
+  },
+  "bon-5": {
+   "A": 4,
+   "B": 4,
+   "C": 5,
+   "D": 3,
+   "E": 3,
+   "F": 4,
+   "summe": 77,
+   "satz": "Postenweises Aufteilen korrekt (11,85+1,95), aber ‚abgehakt = Lebensmittel‘ ist ungewohnt und die schwarzen Häkchen plus Knopf wirken schwer."
+  },
+  "bon-6": {
+   "A": 4,
+   "B": 4,
+   "C": 5,
+   "D": 5,
+   "E": 3,
+   "F": 4,
+   "summe": 81,
+   "satz": "Vertrautes Prüf-Formular mit Postensumme-Abgleich und ‚noch nicht gebucht‘, aber grüner Haken als zweite Farbe und eher Standard-Formular."
+  },
+  "buchungen-1": {
+   "A": 4,
+   "B": 5,
+   "C": 5,
+   "D": 5,
+   "E": 3,
+   "F": 5,
+   "summe": 87,
+   "satz": "Saubere Tagesliste mit korrekten Tagessummen (37,20; 30,90) und Suche, aber sehr generisch."
+  },
+  "buchungen-2": {
+   "A": 4,
+   "B": 4,
+   "C": 2,
+   "D": 4,
+   "E": 4,
+   "F": 5,
+   "summe": 76,
+   "satz": "Gruppierung nach Topf ist nützlich, doch Lebensmittel 112,50 € passt nicht zu den gezeigten Posten (34,90 €)."
+  },
+  "buchungen-3": {
+   "A": 3,
+   "B": 4,
+   "C": 5,
+   "D": 3,
+   "E": 4,
+   "F": 4,
+   "summe": 76,
+   "satz": "Wochenleiste mit Plan-Vergleich ist eigenständig und rechnet richtig (27,85; 7×44,16=309,12), zeigt aber nur einen Tag auf einmal."
+  },
+  "buchungen-4": {
+   "A": 4,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 4,
+   "F": 4,
+   "summe": 83,
+   "satz": "Große Tageszahlen links und Tagessummen sind gut lesbar und korrekt; Wochenleiste und Liste doppeln sich etwas."
+  },
+  "buchungen-5": {
+   "A": 5,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 4,
+   "F": 4,
+   "summe": 88,
+   "satz": "Filter, Tagessummen, Monatssumme 531,90 und Tagesplan-Strich je Tag stimmen alle (z. B. 89,00+53,45=142,45); etwas dicht."
+  },
+  "buchungen-6": {
+   "A": 4,
+   "B": 4,
+   "C": 3,
+   "D": 4,
+   "E": 4,
+   "F": 5,
+   "summe": 79,
+   "satz": "Leichte Zeitleiste mit Bon/getippt-Punkten, aber ohne Tages- oder Monatssummen."
+  },
+  "toepfe-1": {
+   "A": 5,
+   "B": 5,
+   "C": 4,
+   "D": 4,
+   "E": 4,
+   "F": 5,
+   "summe": 91,
+   "satz": "Rest je Topf mit feinem Balken und Heute-Strich (Anteile stimmen), sehr klar; nur Balken zeigt Verbrauch, Zahl zeigt Rest, und die Rot-Schwelle ist nicht erklärt."
+  },
+  "toepfe-2": {
+   "A": 3,
+   "B": 3,
+   "C": 3,
+   "D": 3,
+   "E": 4,
+   "F": 4,
+   "summe": 66,
+   "satz": "Punkt-Vergleich zum November ist abstrakt, und ‚Ausgaben bis zum 14.: 478,10 €‘ verschweigt die 150 € ohne Topf (eigentlich 628,10)."
+  },
+  "toepfe-3": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 4,
+   "F": 4,
+   "summe": 80,
+   "satz": "Großer Flaschen-Topf mit Tageswert (23,50/18=1,31) ist eigenständig, Liste der übrigen bleibt knapp."
+  },
+  "toepfe-4": {
+   "A": 2,
+   "B": 3,
+   "C": 2,
+   "D": 3,
+   "E": 4,
+   "F": 4,
+   "summe": 58,
+   "satz": "Reiner Balkenvergleich ohne Beträge: weder Rest noch Budget ablesbar."
+  },
+  "toepfe-5": {
+   "A": 4,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 3,
+   "F": 4,
+   "summe": 79,
+   "satz": "Rechnung vollständig korrekt (191,90 frei, 478,10 von 670), aber Glas-Symbol vor jeder Zeile, zweite Warnfarbe und gleichförmige Schablone."
+  },
+  "toepfe-6": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 3,
+   "E": 4,
+   "F": 3,
+   "summe": 76,
+   "satz": "Flaschenreihe plus Tagestabelle rechnen richtig (820; 311,15; 8,42), aber Kleidung fehlt in der Tabelle und fünf Flaschen werden in 8 Sprachen eng."
+  },
+  "fix-1": {
+   "A": 5,
+   "B": 5,
+   "C": 3,
+   "D": 5,
+   "E": 4,
+   "F": 4,
+   "summe": 88,
+   "satz": "Bestes Fix-Konzept (Kommt noch/Bezahlt, Zeitstrahl, Fristen), aber ‚Bezahlt 879,19 €‘ passt nicht zu den drei Posten (872,99 €) – Haftpflicht fehlt."
+  },
+  "fix-2": {
+   "A": 3,
+   "B": 5,
+   "C": 4,
+   "D": 4,
+   "E": 4,
+   "F": 4,
+   "summe": 79,
+   "satz": "Klare, ehrliche Fristenliste (37 Tage stimmt), aber nur Unterseite ohne Fixkosten-Summe."
+  },
+  "fix-3": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 5,
+   "E": 3,
+   "F": 4,
+   "summe": 78,
+   "satz": "Monats- und Jahressumme stimmen (1.125; 13.500), Kalender vertraut, aber eng und ‚bereits abgezogen‘ bei Miete 01.01. missverständlich."
+  },
+  "fix-4": {
+   "A": 4,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 3,
+   "F": 3,
+   "summe": 74,
+   "satz": "Kalender mit Beträgen in den Zellen ist anschaulich und Summe stimmt, aber 34,99 als ‚34 €‘ abgeschnitten, rote Kästen schwer, große Schrift passt nicht in Zellen."
+  },
+  "fix-5": {
+   "A": 4,
+   "B": 4,
+   "C": 5,
+   "D": 4,
+   "E": 3,
+   "F": 4,
+   "summe": 79,
+   "satz": "Summen und Frist-Logik korrekt (175 € noch fällig), aber graue Karte, Standard-Zeitleiste und unten überlappt Text die Menüleiste."
+  },
+  "fix-6": {
+   "A": 3,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 4,
+   "F": 4,
+   "summe": 75,
+   "satz": "Jahressumme korrekt (11.654,16), aber Fälliges fehlt, Balkenlängen teils unstimmig und ‚2027 fest weg‘ ignoriert kündbare Verträge."
+  },
+  "profil-1": {
+   "A": 4,
+   "B": 4,
+   "C": 3,
+   "D": 4,
+   "E": 4,
+   "F": 5,
+   "summe": 79,
+   "satz": "Ruhige aufklappbare Liste mit Datenschutz-Satz, aber Abo nur ‚gratis‘ ohne offene Preise."
+  },
+  "profil-2": {
+   "A": 4,
+   "B": 4,
+   "C": 5,
+   "D": 3,
+   "E": 5,
+   "F": 2,
+   "summe": 81,
+   "satz": "Sehr eigenständiger Satz ‚Er beginnt am 1. … bleiben 1.368,82 €‘ (stimmt) und offene Preise, aber Satzbau in 8 Sprachen und großer Schrift schwer."
+  },
+  "profil-3": {
+   "A": 3,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 3,
+   "F": 4,
+   "summe": 71,
+   "satz": "Preis und Verlängerung offen, aber CSV-Knopf oben und unklarer Zeitraum-Schieber lenken ab."
+  },
+  "profil-4": {
+   "A": 4,
+   "B": 4,
+   "C": 5,
+   "D": 5,
+   "E": 4,
+   "F": 4,
+   "summe": 85,
+   "satz": "Klar gegliedert, erklärt Monatsbeginn, Preis, Verlängerung und Wiederherstellen offen."
+  },
+  "profil-5": {
+   "A": 3,
+   "B": 4,
+   "C": 4,
+   "D": 4,
+   "E": 3,
+   "F": 5,
+   "summe": 73,
+   "satz": "Ehrlicher Preis und ‚oder gratis weiter‘, aber Abo-Werbung mit schwarzem Knopf dominiert das Profil."
+  },
+  "profil-6": {
+   "A": 4,
+   "B": 5,
+   "C": 4,
+   "D": 5,
+   "E": 2,
+   "F": 5,
+   "summe": 80,
+   "satz": "Vertraut und gut lesbar, aber reine iOS-Standard-Gruppenkarten ohne eigenes Gesicht."
+  }
+ },
+ "bildschirme": {
+  "monat": {
+   "platz1": "monat-2.jpg",
+   "platz1_summe": 85,
+   "platz2": "monat-1.jpg",
+   "platz2_summe": 85,
+   "begruendung": "Gleichstand 85; monat-2 gewinnt bei E (keine dunklen Knöpfe, eine Akzentfarbe)."
+  },
+  "tippen": {
+   "platz1": "tippen-4.jpg",
+   "platz1_summe": 88,
+   "platz2": "tippen-2.jpg",
+   "platz2_summe": 88,
+   "begruendung": "Gleichstand 88; tippen-4 speichert mit einem Tipp und zeigt die Folge für den Tageswert."
+  },
+  "bon": {
+   "platz1": "bon-2.jpg",
+   "platz1_summe": 84,
+   "platz2": "bon-1.jpg",
+   "platz2_summe": 84,
+   "begruendung": "Gleichstand 84; bon-2 zeigt Prüfstatus je Feld, KI-Hinweis und Folge, bon-1 ist die klarste Ja/Nein-Frage."
+  },
+  "buchungen": {
+   "platz1": "buchungen-5.jpg",
+   "platz1_summe": 88,
+   "platz2": "buchungen-1.jpg",
+   "platz2_summe": 87,
+   "begruendung": "buchungen-5 verbindet Liste, Filter und Tagesplan, alles rechnerisch stimmig."
+  },
+  "toepfe": {
+   "platz1": "toepfe-1.jpg",
+   "platz1_summe": 91,
+   "platz2": "toepfe-3.jpg",
+   "platz2_summe": 80,
+   "begruendung": "toepfe-1 zeigt alle Reste mit Tempo-Strich sofort; toepfe-3 ist die eigenständigste Detailansicht."
+  },
+  "fix": {
+   "platz1": "fix-1.jpg",
+   "platz1_summe": 88,
+   "platz2": "fix-5.jpg",
+   "platz2_summe": 79,
+   "begruendung": "fix-1 hat den besten Aufbau, aber einen Rechenfehler bei ‚Bezahlt‘ (vor Übernahme beheben); fix-5 rechnet sauber."
+  },
+  "profil": {
+   "platz1": "profil-4.jpg",
+   "platz1_summe": 85,
+   "platz2": "profil-2.jpg",
+   "platz2_summe": 81,
+   "begruendung": "profil-4 ist vollständig und ehrlich; profil-2 am eigenständigsten, aber schwer übersetzbar."
+  }
+ },
+ "stil_platz1": "stil-C.jpg",
+ "stil_platz2": "stil-A.jpg",
+ "stile": {
+  "stil-A": "Erfüllt weitgehend: Weiß, leichte Grotesk, eine Himbeer-Akzentfarbe sparsam; Ton liegt nahe an Weinrot, daher knapp.",
+  "stil-B": "Teilweise: kühles Grau und frisches Blau, aber zweite Farbe (rote Balken) und großer gefüllter Knopf wirken schwer.",
+  "stil-C": "Erfüllt: Weiß, feine leichte Zahlen, eine lila Akzentfarbe sparsam, keine schweren Knöpfe, klar anders als Petrol.",
+  "stil-D": "Verstoß: schwarzer Pill-Knopf und schwarzes Plus als dunkles Grundmotiv, dazu orangerot.",
+  "stil-E": "Größtenteils: eine Pink-Akzentfarbe durchgängig, aber großer gefüllter Pink-Knopf ist kräftig.",
+  "stil-F": "Verstoß: Grün als Grundton/Akzent.",
+  "stil-G": "Verstoß: grüner Knopf (Grün) plus rote Balken als zweite Farbe."
+ },
+ "verstoesse": [
+  "monat-1, monat-3, monat-5, monat-6, tippen-6, bon-1, bon-2, bon-4, bon-5, profil-5, stil-D: dunkle/schwarze Knöpfe als Grundmotiv",
+  "stil-F, stil-G, bon-6 (grüner Haken): Grün",
+  "stil-B, stil-G, bon-3, toepfe-5: mehr als eine Akzentfarbe",
+  "toepfe-5, toepfe-6, toepfe-3 (Liste): Symbol vor jeder Zeile",
+  "profil-6, monat-4, monat-5, bon-3, bon-4, fix-5: graue runde Karten (KI-Look-Tendenz)",
+  "monat-4, fix-5: Text überlappt die Menüleiste",
+  "monat-6, toepfe-6: Beschriftung schon auf Deutsch abgeschnitten (8 Sprachen)",
+  "Rechenfehler: fix-1 (Bezahlt 879,19 statt 872,99), buchungen-2 (Lebensmittel 112,50 vs. 34,90), toepfe-2 (478,10 als ‚Ausgaben‘ ohne 150 € ohne Topf)"
+ ]
+}
