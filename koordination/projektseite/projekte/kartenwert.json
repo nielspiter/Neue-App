@@ -41,7 +41,7 @@
   ],
   "ampel": "gruen",
   "fortschritt": 70,
-  "stand": "Leichtes Design nach Blindtest eingebaut, Prüflauf grün, neue Testversion wird hochgeladen (15.12.).",
+  "stand": "Testversion mit leichtem Design (nach Blindtest) bei TestFlight, 15.12.; Astra-Urteil steht aus.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
   "naechstes": "Blindtest leichtes Design (Claude + Astra) auswerten, Platz 1 einbauen, Prüflauf + TestFlight.",
@@ -592,7 +592,7 @@
       "status": "laeuft",
       "datum": "2026-12-15",
       "stunden": 4,
-      "ergebnis": "Claude-Blindtest Runde 1: 76/100 → 8 Verbesserungen eingebaut (28d4dbeb), Prüflauf CI 49444705375 grün, TestFlight 49448072696 gestartet; Astra-Bericht frage-design-kartenwert-3 steht aus."
+      "ergebnis": "Claude-Blindtest Runde 1: 76/100 → 8 Verbesserungen eingebaut, Prüflauf CI 49444705375 grün, TestFlight 49448072696 grün (15.12.); Astra-Bericht frage-design-kartenwert-3 steht aus (Lauf angestoßen)."
     },
     {
       "nr": 41,
