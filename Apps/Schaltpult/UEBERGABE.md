@@ -33,7 +33,7 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   `Tests/SchaltpultTests.swift`; Proxy-Rezept `proxy/src/recipes/schaltpult.ts` + Test (lokal 94/94 grün). Swift noch nie kompiliert.
 
 ## Nächste Schritte Teil 5 (Stand 15.12. 03:45 Wien, Teil 4 endet wegen Speichergrenze)
-0. Wecker dieses Projekts: trig_01REMVQ4pCTbCCdrZ29L8GC3 (ist auf Teil 5 umgestellt). Keinen weiteren anlegen.
+0. Wecker dieses Projekts: trig_01G3QxB27AaEXi5r8Lz6gaJr (weckt Teil 5, session_017o49zD7qgEjYg9qGKFFNZR); Teil-4-Wecker trig_01REMVQ4… ist aus. Keinen weiteren anlegen.
 1. Prüflauf 49444046155 (Commit a912d7e8 = Design v2 + alle ungeprüften Teil-4-Änderungen: Google-TV-Texteingabe, Gelb-Befund, runde OK-Taste,
    neue Palette/Schriften) auswerten. Lauf 49399685502 war nur ein Warteschlangen-Abbruch (Job ohne Schritte), kein Code-Fehler.
    Mögliche Stolperstellen: `Color(uiColor: UIColor { … })` in Recipe.swift (Palette.dyn), `.background(x, in: Shape)` mit Ternär, StyleFont/UIFontMetrics.
