@@ -22,6 +22,7 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Milchglas wie die Apps. Apotheken-Gehirn und KI-Baukasten: Design bleibt, nur Funktionslogik recherchieren/nachbauen; Baukasten nur Apotheke + Friseur (Elektro pausiert).
 - Jede App: internationaler Name, 8 Sprachen (DE EN FR ES IT PT NL PL) mit Sprachumschalter, eigener Nutzen (Apple 4.3).
 - 15.12.2026 ~21:15 Wien · Zwei Pharmazie-App-Ideen aufnehmen (Essen-und-Medikamente-Abgleich; KI-Beratungshilfe für die Apotheke), Ziel Gründerförderung (EXIST/Uni Bonn) · koordination/projektordner/nachschub/NACHSCHUB.md, Abschnitt „Vom Inhaber gesetzt“
+- 15.12.2026 ~21:16 Wien · Standardabfrage für JEDE App: koordination/INNOVATIONS_CHECKLISTE.md vor dem Bau beantworten (Problem, Betroffene, Fehler, Lösung, Nutzen, Aufwand, Kosten, Dauer + Innovations-Ergänzungen)
 
 ## Recherche
 - Videos: Bremse 250 $ bleibt (14.12. 23:10) – alle bisher ausgewerteten Videos (meist 30–53 je App) reichen; Lücken kostenlos per Internet-Recherche. (Früher: 75 je App), Bildschirm-Katalog, Internet (App Store DE/US, Hilfeseiten, ≥ 40 Bewertungen, Tests, Foren).
