@@ -659,4 +659,42 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(without.routeKm, 17.5)
         XCTAssertEqual(without.distance, 17.5)
     }
+
+    // MARK: Tacho-Abgleich aus GPS, Statuszeile Automatik
+
+    func testOdoProposalFromPreviousTripAndGps() {
+        let before = trip(date(2026, 12, 7, 8), odo: (84_500, 84_530), purpose: .business)
+        var auto = trip(date(2026, 12, 7, 10))
+        auto.origin = .automatic
+        auto.gpsKm = 12.4
+        let p = Rules.odoProposal(for: auto, trips: [before, auto], readings: [])
+        XCTAssertEqual(p, OdoProposal(start: 84_530, end: 84_542, km: 12.4))
+        auto.odoStart = 84_531
+        XCTAssertEqual(Rules.odoProposal(for: auto, trips: [before, auto], readings: [])?.end, 84_543)
+        auto.odoEnd = 84_544
+        XCTAssertNil(Rules.odoProposal(for: auto, trips: [before, auto], readings: []))
+    }
+
+    func testOdoProposalNeedsKnownStartAndKm() {
+        var t = trip(date(2026, 12, 7, 10))
+        t.gpsKm = 5
+        XCTAssertNil(Rules.odoProposal(for: t, trips: [t], readings: []))
+        let later = OdometerReading(vehicleID: "v1", time: date(2026, 12, 8).timeIntervalSince1970, value: 90_000)
+        XCTAssertNil(Rules.odoProposal(for: t, trips: [t], readings: [later]))
+        let earlier = OdometerReading(vehicleID: "v1", time: date(2026, 12, 6).timeIntervalSince1970, value: 80_000)
+        XCTAssertEqual(Rules.odoProposal(for: t, trips: [t], readings: [earlier, later])?.end, 80_005)
+        t.gpsKm = nil
+        XCTAssertNil(Rules.odoProposal(for: t, trips: [t], readings: [earlier]))
+    }
+
+    func testAutoLineStates() {
+        var a = trip(date(2026, 12, 7, 8))
+        a.origin = .automatic
+        let manual = trip(date(2026, 12, 8, 8))
+        XCTAssertEqual(Rules.autoLine(enabled: false, isOn: false, driving: false, trips: [a]), .off)
+        XCTAssertEqual(Rules.autoLine(enabled: true, isOn: false, driving: false, trips: [a]), .blocked)
+        XCTAssertEqual(Rules.autoLine(enabled: true, isOn: true, driving: true, trips: [a]), .driving)
+        XCTAssertEqual(Rules.autoLine(enabled: true, isOn: true, driving: false, trips: [a, manual]), .on(last: a.endTime))
+        XCTAssertEqual(Rules.autoLine(enabled: true, isOn: true, driving: false, trips: [manual]), .on(last: nil))
+    }
 }

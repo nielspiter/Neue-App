@@ -306,6 +306,13 @@
 "paywall.b.auto" = "Rilevamento automatico dei viaggi";
 "editor.returnTrip" = "Aggiungi ritorno";
 "editor.merge" = "Unisci al viaggio successivo (fino a %@)";
+"inbox.auto.off" = "Rilevamento automatico spento · attiva";
+"inbox.auto.blocked" = "Rilevamento automatico: posizione mancante · controlla";
+"inbox.auto.driving" = "Rilevamento automatico attivo · viaggio in corso";
+"inbox.auto.last" = "Rilevamento automatico attivo · ultimo viaggio %@";
+"inbox.auto.none" = "Rilevamento automatico attivo · ancora nessun viaggio";
+"classify.gps.line" = "Secondo la posizione %@ km · km finali circa %@";
+"classify.gps.take" = "Usa";
 "merge.title" = "Unire i viaggi?";
 "merge.message" = "Il viaggio successivo (%@–%@) verrà aggiunto. Entrambe le modifiche restano visibili nel registro.";
 "merge.confirm" = "Unisci";

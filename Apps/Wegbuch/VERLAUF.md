@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-15 ~02:45 Wien · Konto 2 (Teil 5) · Wecker/Startsatz „Lies Apps/Wegbuch/UEBERGABE.md … mach weiter“ · Astra v2 noch offen (Lauf läuft, nicht neu gestartet); gebaut: Statuszeile Automatik im Eingang und Tacho-Vorschlag aus GPS im Einordnen (3 Tests, 7 Texte × 8 Sprachen; nicht kompiliert).
 - 2026-12-15 ~02:35 Wien · Konto 2 (Teil 4 endet) · Startauftrag Punkt 6 · Nachfolger Teil 5 = session_017o49zATbVHTyg7KUfR1EzF; neuer Wecker trig_017ETKz5avnLudBX5E6hmdF5 (stündlich :27) weckt Teil 5. Löschen der alten Wecker trig_01SUmgMhYxdPpWnQBa2sUBvT (Teil 4) und trig_01Gzs9qrN9VRrcXwLPAjQvd7 (Teil 3) wurde von der Freigabe-Prüfung blockiert – Teil 3 und 4 arbeiten nicht mehr; bitte bei Gelegenheit löschen.
 - 2026-12-15 ~03:30 Wien · Konto 2 (Teil 4) · gleiche Runde, nächster Schritt (UEBERGABE: „Store-Markenzeile“) · STORE.md: Name, Untertitel (Markenzeile), Werbetext in 8 Sprachen, Stichwörter und Beschreibung DE/EN.
 - 2026-12-15 ~03:15 Wien · Konto 2 (Teil 4) · gleiche Runde, nächster Schritt · Video-Lücke 4: Kilometer aus Route bei Fahrt von Hand (Apple-Karten auf Knopfdruck, bis 3 Routen, 5 Texte × 8 Sprachen, 2 Tests, Datenschutzseite; nicht kompiliert). Alle 5 Video-Lücken gebaut.

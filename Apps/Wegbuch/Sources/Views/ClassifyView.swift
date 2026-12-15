@@ -119,6 +119,7 @@ struct ClassifyView: View {
                 field(.to, T("classify.field.to"), text: $draft.to, state: toState)
                 WegRule()
                 staticRow(odoState, title: T("classify.field.odo"), value: odoValue, action: { showEditor = true })
+                if let gps = odoProposal { gpsRow(gps) }
                 if business {
                     WegRule()
                     field(.reason, T("classify.field.reason"), text: $draft.reason, state: reasonState)
@@ -134,6 +135,35 @@ struct ClassifyView: View {
         }
         .padding(16)
         .wegFrame()
+    }
+
+    /// Tacho-Abgleich aus GPS: „Laut Standort 12,4 km · Tacho Ende etwa 84.542“ mit „Übernehmen“ (nur Vorschlag).
+    private var odoProposal: OdoProposal? {
+        Rules.odoProposal(for: draft, trips: store.trips, readings: store.readings)
+    }
+
+    private func gpsRow(_ gps: OdoProposal) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            Text(T("classify.gps.line", gps.km.kmShort, gps.end.odo))
+                .weg(.note).monospacedDigit().foregroundStyle(W.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                if draft.odoStart == nil { draft.odoStart = gps.start }
+                draft.odoEnd = gps.end
+                Haptics.tick()
+            } label: {
+                Text(T("classify.gps.take")).weg(.noteStrong).foregroundStyle(W.ac)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .overlay(Capsule(style: .continuous).strokeBorder(W.ac, lineWidth: W.hairline))
+            }
+            .buttonStyle(.plain)
+            .frame(minHeight: 44)
+        }
+        .padding(.leading, 36)
+        .padding(.trailing, 6)
+        .padding(.bottom, 4)
     }
 
     /// Anlässe zum Antippen (zuletzt benutzte + feste Liste).

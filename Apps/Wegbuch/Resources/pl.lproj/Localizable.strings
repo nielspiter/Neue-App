@@ -306,6 +306,13 @@
 "paywall.b.auto" = "Automatyczne wykrywanie przejazdów";
 "editor.returnTrip" = "Dodaj powrót";
 "editor.merge" = "Połącz z następnym przejazdem (do %@)";
+"inbox.auto.off" = "Automatyka wyłączona · włącz";
+"inbox.auto.blocked" = "Automatyka: brak lokalizacji · sprawdź";
+"inbox.auto.driving" = "Automatyka włączona · trwa przejazd";
+"inbox.auto.last" = "Automatyka włączona · ostatnio %@";
+"inbox.auto.none" = "Automatyka włączona · brak przejazdów";
+"classify.gps.line" = "Wg lokalizacji %@ km · licznik koniec ok. %@";
+"classify.gps.take" = "Użyj";
 "merge.title" = "Połączyć przejazdy?";
 "merge.message" = "Następny przejazd (%@–%@) zostanie dołączony. Obie zmiany pozostaną widoczne w dzienniku.";
 "merge.confirm" = "Połącz";

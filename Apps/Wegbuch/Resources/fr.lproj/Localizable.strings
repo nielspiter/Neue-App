@@ -306,6 +306,13 @@
 "paywall.b.auto" = "Détection automatique des trajets";
 "editor.returnTrip" = "Ajouter le retour";
 "editor.merge" = "Fusionner avec le trajet suivant (jusqu'à %@)";
+"inbox.auto.off" = "Détection auto désactivée · activer";
+"inbox.auto.blocked" = "Détection auto : position manquante · vérifier";
+"inbox.auto.driving" = "Détection auto activée · trajet en cours";
+"inbox.auto.last" = "Détection auto activée · dernier trajet %@";
+"inbox.auto.none" = "Détection auto activée · aucun trajet pour l'instant";
+"classify.gps.line" = "Selon la position %@ km · compteur fin env. %@";
+"classify.gps.take" = "Utiliser";
 "merge.title" = "Fusionner les trajets ?";
 "merge.message" = "Le trajet suivant (%@–%@) sera ajouté. Les deux modifications restent visibles dans le journal.";
 "merge.confirm" = "Fusionner";

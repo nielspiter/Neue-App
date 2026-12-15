@@ -7,7 +7,10 @@ import PhotoCore
 /// eine helle schwebende Pille.
 struct InboxView: View {
     @Environment(LogbookStore.self) private var store
+    @Environment(AutoTracker.self) private var tracker
     @Binding var sheet: Sheet?
+    /// Springt zu „Mehr“ (Schalter „Fahrten automatisch erkennen“).
+    var openMore: () -> Void = {}
     @State private var confirmedCount: Int?
     @State private var explainDeadline = false
     @AppStorage("wb.swipeHintSeen") private var swipeHintSeen = false
@@ -136,8 +139,45 @@ struct InboxView: View {
                     .padding(.top, 4)
             }
             Text(line).weg(.body).monospacedDigit().foregroundStyle(W.mute)
+            autoStatus
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Kleine Statuszeile „Automatik an · zuletzt 08:41“ bzw. „aus · einschalten“; Tippen führt zu Mehr.
+    private var autoStatus: some View {
+        let state: AutoLine = Rules.autoLine(enabled: tracker.enabled, isOn: tracker.isOn,
+                                             driving: tracker.isDriving, trips: store.trips)
+        let text: String
+        let dot: Color
+        switch state {
+        case .off:
+            text = T("inbox.auto.off"); dot = W.line
+        case .blocked:
+            text = T("inbox.auto.blocked"); dot = W.ac2
+        case .driving:
+            text = T("inbox.auto.driving"); dot = W.ac
+        case .on(let last):
+            dot = W.ac
+            if let last {
+                let date = Date(timeIntervalSince1970: last)
+                let when: String = Calendar.current.isDateInToday(date) ? date.timeShort : date.dayShort + " · " + date.timeShort
+                text = T("inbox.auto.last", when)
+            } else {
+                text = T("inbox.auto.none")
+            }
+        }
+        return Button { openMore() } label: {
+            HStack(spacing: 6) {
+                Circle().fill(dot).frame(width: 7, height: 7)
+                Text(text).weg(.note).monospacedDigit().foregroundStyle(W.mute)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                WegIcon(kind: .arrowRight, size: 12).foregroundStyle(W.mute)
+            }
+            .frame(minHeight: 32)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// „7-Tage-Frist“ als ruhiger Hinweis; bei knapper Frist mit kleinem gelben Punkt. Öffnet die Erklärung.

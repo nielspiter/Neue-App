@@ -48,7 +48,7 @@ struct RootView: View {
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                InboxView(sheet: $sheet)
+                InboxView(sheet: $sheet, openMore: { tab = "more" })
                     .tag("inbox")
                     .toolbar(.hidden, for: .tabBar)
                 TripsView(sheet: $sheet)

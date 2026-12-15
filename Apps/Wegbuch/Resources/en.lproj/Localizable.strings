@@ -306,6 +306,13 @@
 "paywall.b.auto" = "Detect trips automatically";
 "editor.returnTrip" = "Add return trip";
 "editor.merge" = "Merge with next trip (to %@)";
+"inbox.auto.off" = "Auto-detect off · turn on";
+"inbox.auto.blocked" = "Auto-detect: location missing · check";
+"inbox.auto.driving" = "Auto-detect on · recording a trip";
+"inbox.auto.last" = "Auto-detect on · last trip %@";
+"inbox.auto.none" = "Auto-detect on · no trip detected yet";
+"classify.gps.line" = "Location says %@ km · odometer end about %@";
+"classify.gps.take" = "Use";
 "merge.title" = "Merge trips?";
 "merge.message" = "The next trip (%@–%@) will be attached. Both changes stay visible in the log.";
 "merge.confirm" = "Merge";

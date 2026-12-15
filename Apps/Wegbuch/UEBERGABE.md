@@ -4,6 +4,14 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~02:45 Wien (Konto 2, Teil 5): **Prio 2 aus VIDEO_AUSWERTUNG teilweise gebaut** (nicht kompiliert): Statuszeile „Automatik an · zuletzt 08:41“
+  / „aus · einschalten“ / „Standort fehlt · prüfen“ oben im Eingang (`InboxView.autoStatus`, Tippen → Reiter Mehr; `InboxView(openMore:)` in RootView),
+  Tacho-Abgleich aus GPS im Einordnen („Laut Standort 12,4 km · Tacho Ende etwa 84.542“ + „Übernehmen“, `ClassifyView.gpsRow`).
+  Regeln `Rules.odoBefore/odoProposal/lastAutomatic/autoLine` + Typen `OdoProposal`, `AutoLine` (Ende Logbook.swift), 7 Texte × 8 Sprachen, 3 Tests.
+  Risiken: `@Environment(AutoTracker.self)` in InboxView (wird in RootView schon genutzt), `Color`-Zuweisung aus `W.line/W.ac2` im switch.
+  Astra `frage-design-wegbuch-v2`: weiter ohne Antwort (Lauf „Konzept-Gegenlesen“ läuft, 105 offene Zeilen) → nicht neu gestartet.
+  **Nächste Schritte:** 1) Astra v2 abholen/einbauen (wie unten); 2) Zuhause/Büro im Einstieg (`FirstSetupView`) + Tacho-Erinnerung Monatsende;
+  3) STORE.md Beschreibung FR/ES/IT/PT/NL/PL + Gegenlesen; 4) Prüflauf, sobald `Wegbuch` in `scripts/aktive_apps.txt`.
 - 15.12.2026 ~03:40 Wien (Konto 2, **Teil 4 endet**): gebaut in Teil 4 (alle nicht kompiliert): Video-Lücken 3, 4, 5 (Anlass/Partner zum Antippen,
   Routen-km, Zusammenführen) → alle 5 Video-Lücken fertig; Store-Entwurf `STORE.md`. Astra `frage-design-wegbuch-v2` noch ohne Antwort
   (es lief jeweils ein „Konzept-Gegenlesen“-Lauf). **Nächste Schritte Teil 5:**

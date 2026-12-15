@@ -306,6 +306,13 @@
 "paywall.b.auto" = "Fahrten automatisch erkennen";
 "editor.returnTrip" = "Rückfahrt anlegen";
 "editor.merge" = "Mit nächster Fahrt zusammenführen (bis %@)";
+"inbox.auto.off" = "Automatik aus · einschalten";
+"inbox.auto.blocked" = "Automatik: Standort fehlt · prüfen";
+"inbox.auto.driving" = "Automatik an · Fahrt wird erkannt";
+"inbox.auto.last" = "Automatik an · zuletzt %@";
+"inbox.auto.none" = "Automatik an · noch keine Fahrt erkannt";
+"classify.gps.line" = "Laut Standort %@ km · Tacho Ende etwa %@";
+"classify.gps.take" = "Übernehmen";
 "merge.title" = "Fahrten zusammenführen?";
 "merge.message" = "Die nächste Fahrt (%@–%@) wird angehängt. Beide Änderungen bleiben im Protokoll sichtbar.";
 "merge.confirm" = "Zusammenführen";

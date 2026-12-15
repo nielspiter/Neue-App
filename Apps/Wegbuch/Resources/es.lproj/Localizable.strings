@@ -306,6 +306,13 @@
 "paywall.b.auto" = "Detección automática de viajes";
 "editor.returnTrip" = "Añadir viaje de vuelta";
 "editor.merge" = "Unir con el siguiente viaje (hasta %@)";
+"inbox.auto.off" = "Detección automática apagada · activar";
+"inbox.auto.blocked" = "Detección automática: falta la ubicación · revisar";
+"inbox.auto.driving" = "Detección automática activada · registrando viaje";
+"inbox.auto.last" = "Detección automática activada · último viaje %@";
+"inbox.auto.none" = "Detección automática activada · aún ningún viaje";
+"classify.gps.line" = "Según la ubicación %@ km · km final aprox. %@";
+"classify.gps.take" = "Usar";
 "merge.title" = "¿Unir viajes?";
 "merge.message" = "Se añadirá el siguiente viaje (%@–%@). Ambos cambios quedan visibles en el registro.";
 "merge.confirm" = "Unir";

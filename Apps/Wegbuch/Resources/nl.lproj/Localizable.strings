@@ -306,6 +306,13 @@
 "paywall.b.auto" = "Ritten automatisch herkennen";
 "editor.returnTrip" = "Terugrit toevoegen";
 "editor.merge" = "Samenvoegen met volgende rit (tot %@)";
+"inbox.auto.off" = "Automatisch herkennen uit · inschakelen";
+"inbox.auto.blocked" = "Automatisch herkennen: locatie ontbreekt · controleren";
+"inbox.auto.driving" = "Automatisch herkennen aan · rit wordt vastgelegd";
+"inbox.auto.last" = "Automatisch herkennen aan · laatste rit %@";
+"inbox.auto.none" = "Automatisch herkennen aan · nog geen rit herkend";
+"classify.gps.line" = "Volgens locatie %@ km · eindstand ca. %@";
+"classify.gps.take" = "Overnemen";
 "merge.title" = "Ritten samenvoegen?";
 "merge.message" = "De volgende rit (%@–%@) wordt toegevoegd. Beide wijzigingen blijven zichtbaar in het logboek.";
 "merge.confirm" = "Samenvoegen";

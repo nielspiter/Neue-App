@@ -560,3 +560,56 @@ struct PendingSorts: Equatable, Sendable {
 extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }
+
+// MARK: Tacho-Abgleich aus GPS und Automatik-Statuszeile (VIDEO_AUSWERTUNG Prio 2)
+
+/// Vorschlag für die Tachostände einer Fahrt aus den Kilometern laut Standort (oder Route).
+struct OdoProposal: Equatable, Sendable {
+    var start: Double
+    var end: Double
+    var km: Double
+}
+
+/// Was die kleine Zeile „Automatik“ oben im Eingang zeigt.
+enum AutoLine: Equatable, Sendable {
+    /// Ausgeschaltet (oder ohne Abo).
+    case off
+    /// Eingeschaltet, aber der Standort ist nicht (ganz) erlaubt.
+    case blocked
+    /// Gerade wird eine Fahrt erkannt.
+    case driving
+    /// Läuft; zuletzt erkannte Fahrt endete zu diesem Zeitpunkt (nil = noch keine).
+    case on(last: Double?)
+}
+
+extension Rules {
+    /// Letzter bekannter Tachostand vor Beginn dieser Fahrt (Ende einer früheren Fahrt oder abgelesener Stand).
+    static func odoBefore(_ trip: Trip, trips: [Trip], readings: [OdometerReading]) -> Double? {
+        let ends: [Double] = trips
+            .filter { !$0.deleted && $0.id != trip.id && $0.vehicleID == trip.vehicleID && $0.endTime <= trip.startTime + 60 }
+            .compactMap(\.odoEnd)
+        let read: [Double] = readings
+            .filter { $0.vehicleID == trip.vehicleID && $0.time <= trip.startTime + 60 }
+            .map(\.value)
+        return (ends + read).max()
+    }
+
+    /// „Tachostand Ende vorschlagen = Anfang + GPS-km“: nur wenn das Ende fehlt, km laut Standort/Route da sind
+    /// und ein Anfang bekannt ist (eingetragen oder aus der Fahrt davor). Ende auf ganze km gerundet.
+    static func odoProposal(for trip: Trip, trips: [Trip], readings: [OdometerReading]) -> OdoProposal? {
+        guard trip.odoEnd == nil, let km = trip.gpsKm ?? trip.routeKm, km > 0 else { return nil }
+        guard let start = trip.odoStart ?? odoBefore(trip, trips: trips, readings: readings) else { return nil }
+        return OdoProposal(start: start, end: (start + km).rounded(), km: km)
+    }
+
+    /// Ende der zuletzt automatisch erkannten Fahrt.
+    static func lastAutomatic(_ trips: [Trip]) -> Double? {
+        trips.filter { !$0.deleted && $0.origin == .automatic }.map(\.endTime).max()
+    }
+
+    /// Zustand der Statuszeile im Eingang.
+    static func autoLine(enabled: Bool, isOn: Bool, driving: Bool, trips: [Trip]) -> AutoLine {
+        if isOn { return driving ? .driving : .on(last: lastAutomatic(trips)) }
+        return enabled ? .blocked : .off
+    }
+}
