@@ -25,7 +25,7 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
   Neuer Prüflauf 49390977284 (Lauf-Zweig neu gesetzt) prüft das. Nächste Runde laut SOLL 9c: Freitextsuche, Abgabe-Sperre, Kurz-Tipp.
 - Astra: kein Ergebnis für frage-name-fuehrerschein-1 / frage-design-fuehrerschein-entwurf-1 bisher; nur dispatchen, wenn kein Konzept-Gegenlesen läuft.
 
-## Stand Teil 3 (15.12. ~00:50 Wien)
+## Stand Teil 3 (15.12. ~03:20 Wien)
 - Erledigt: Name **Etavo** + App-Symbol „Etappen-E“ (marke/logo-platz1-etappen-e*.svg, render_appicon.js, AppIcon hell/dunkel/getönt).
   SOLL 9c: Fragensuche, Abgabe-Bestätigung, „Kurz gesagt“-Tipp (+ Tests). 160 Übungsfragen (Sie-Form wie die Prüfung). Store-Texte 8 Sprachen (store/texte.md).
 - Grundstil Fassung 2 (Auftrag 23:05): Entwürfe in entwuerfe/ (quelle/build.py erzeugt alles; alt/ = dunkle Fassung 1). Platz 1 Stil **„Etappe“**
@@ -33,8 +33,13 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
   (Palette/Radius/AppFont), Recipe-Theme (Radius 16, Kapsel-Knöpfe). Frage koordination/projektseite/fragen/fuehrerschein-entwuerfe-v2.json.
 - Astra (anfrage.txt auf cznay1): frage-prio-design-fuehrerschein-entwurf-2 (3 Stile + 12 Bildschirme), frage-store-fuehrerschein-1, frage-name-fuehrerschein-2 (Bestätigung).
   Ergebnisse in docs/qualitaet/gegenlesen/<id>.md abholen; Design: Astra-HTML rendern, blind gegen unsere V2 abstimmen (bis 3 Runden), ggf. Platz 1 tauschen.
-- Läufe: neuer Prüflauf **49405825338** (heller Stil, Lauf-Zweig neu gesetzt). Alte TestFlight 49390486075 / Prüflauf 49390977284 (dunkler Stand) – Abbruch
-  wurde mir verweigert, Steuerung gebeten. Nach Grün: TestFlight neu anstoßen (testflight.yml, App „Vorfahrt“).
+- Läufe: Prüflauf **49405825338 GRÜN** (heller Stil, Etavo, 160 Fragen). TestFlight 49390486075 scheiterte: „Error Downloading App Information“ =
+  App-Eintrag bei Apple fehlt → Aufgabe an Inhaber koordination/projektseite/fragen/fuehrerschein-appstore-eintrag.json (Bundle com.nielspiter.vorfahrt,
+  SKU etavo). Erst nach „Erledigt“ in koordination/projektseite/antworten/ TestFlight neu anstoßen (testflight.yml, App „Vorfahrt“).
+- Name Runde 3: Astra Runde 2 wollte Zebro + S2; Zebro kollidiert mit Lern-App „ZeBro“ → Etavo bleibt; Erwiderung frage-name-fuehrerschein-3 eingereiht.
+  Bei Patt nach Runde 3 gilt Etavo (entscheidungen). Astra-Design v2 ist da (gegenlesen/frage-prio-design-fuehrerschein-entwurf-2.md, Favorit Stil A
+  „Spurversatz“): wird nach entwuerfe/astra/ gerendert, Blindvergleich → entwuerfe/abstimmung-v2.md; danach ggf. Ideen in die App, Astra-Bewertungsrunde
+  (frage-design-fuehrerschein-v2-1 mit den Tafeln entwuerfe/abstimmung-v2/*.jpg) einreihen.
 - Hürde Marke: „Letavo“ UK-Anmeldung Kl. 9 (marke/LIESMICH.md).
 - Nächste Schritte: Prüflauf auswerten/beheben; Astra-Ergebnisse; Bildschirmfotos für den Store (nach grünem Lauf); Themen-Netzdiagramm prüfen (SOLL 9c).
 
