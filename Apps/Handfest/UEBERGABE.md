@@ -57,7 +57,8 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
   - Unter-Agent-Durchsicht auf Kompilierfehler: keine gefunden.
 - Prüflauf 49439928416 (ce751a02, Metriva-Grundstil): **Handfest Bau + Tests grün**.
 - Prüflauf 49441964454 (92eaff42): Handfest rot – nur „Ausdruck zu komplex“ in SendView (MiniSheet), behoben (34e8e2f7).
-- Reparaturlauf 49448421110 (34e8e2f7): **Handfest Bau + 39 Tests grün.** Build-Nummer auf 3, TestFlight-Lauf gestartet (siehe VERLAUF).
+- Reparaturlauf 49448421110 (34e8e2f7): **Handfest Bau + 39 Tests grün.** Build-Nummer auf 3; **Testversion 1.0.0 (3) auf TestFlight hochgeladen** (Lauf 49451017802 grün). Nächste Testversion: Build 4.
+- Nächste Schritte: XRechnung mit KoSIT-Prüfer (Weg über CI nur mit Ja der Steuerung), Bildschirmfotos v2 neu (screenshots.txt), App-Store-Texte 8 Sprachen.
 - Danach: `CURRENT_PROJECT_VERSION` 3 + TestFlight (testflight.yml, App Handfest); Bildschirmfotos neu. XRechnung mit KoSIT-Prüfer weiter offen.
 
 ## Für Teil 6 (Konto 2) – ZUERST LESEN (Stand 15.12.2026 ca. 03:15 Wien)
