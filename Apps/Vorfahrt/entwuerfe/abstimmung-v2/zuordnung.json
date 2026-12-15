@@ -1,0 +1,47 @@
+{
+ "hinweis": "Blindtafeln v2: K-Nummer -> Kandidat. V2/V3/V4 = unsere Entwuerfe (bilder/), Astra-a/-b = astra/<screen>-a/b.jpg. Zufall seed 20261215.",
+ "zuordnung": {
+  "heute": {
+   "K1": "Astra-a",
+   "K2": "Astra-b",
+   "K3": "V3",
+   "K4": "V2",
+   "K5": "V4"
+  },
+  "frage": {
+   "K1": "V3",
+   "K2": "V2",
+   "K3": "Astra-a",
+   "K4": "V4",
+   "K5": "Astra-b"
+  },
+  "ergebnis": {
+   "K1": "Astra-a",
+   "K2": "Astra-b",
+   "K3": "V4",
+   "K4": "V2",
+   "K5": "V3"
+  },
+  "themen": {
+   "K1": "V3",
+   "K2": "Astra-a",
+   "K3": "Astra-b",
+   "K4": "V4",
+   "K5": "V2"
+  },
+  "kamera": {
+   "K1": "Astra-a",
+   "K2": "V3",
+   "K3": "V4",
+   "K4": "V2",
+   "K5": "Astra-b"
+  },
+  "ich": {
+   "K1": "V2",
+   "K2": "V4",
+   "K3": "Astra-b",
+   "K4": "V3",
+   "K5": "Astra-a"
+  }
+ }
+}
