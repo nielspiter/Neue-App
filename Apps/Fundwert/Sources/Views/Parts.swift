@@ -36,12 +36,14 @@ struct ValueRange: View {
     var body: some View {
         let value = estimate.normalized
         VStack(alignment: .leading, spacing: 2) {
-            // Grundstil Inventarkarte: Werte in Mono SemiBold, Stempelrot.
-            Text(Money.range(value))
-                .font(large ? InvFont.mono(34, relativeTo: .largeTitle, bold: true) : InvFont.mono(17, relativeTo: .headline, bold: true))
-                .foregroundStyle(Inv.stamp)
-                .minimumScaleFactor(0.6)
-                .lineLimit(1)
+            // Markenzeichen Wertklammer: geschätzte Spanne in offenen Klammern (Abstimmung Claude + Astra).
+            // Klein (Listen, Karten) ohne Klammer, damit sie nicht wie Code wirkt (Claude-Prüfer Runde 4).
+            if large {
+                WertKlammer(text: Money.range(value), size: 44, style: .largeTitle)
+            } else {
+                Text(Money.range(value)).font(InvFont.wert(19, relativeTo: .headline)).foregroundStyle(Inv.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
             if large {
                 Text(T("value.rangeLabel")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
             }

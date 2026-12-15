@@ -38,3 +38,16 @@ Nahsicht (Gelb) 3,55, Gegenprobe (Lila-Pink) 3,45. Astra-Platz 1: **Wertklammer*
 Wertklammer übernommen (macht „Spanne statt Preis“ zur Marke, stärker als Losnummer). Strittig nur die Akzentfarbe: Claude-Prüfer nannte Kobalt 2× „Banking-Standard“.
 Runde 2: Wertklammer Kobalt #2049CE (Astra) · Wertklammer Orange #CC3F0B (Claude, Weiß darauf 4,9:1) · Galerie als Kontrolle; alle mit Astras 5 Verbesserungen und
 absichtlich unaufgeräumten Handyfotos. Astra-Zeile `frage-prio-design-fundwert-v2-2`, Claude-Blindtest Runde 4 läuft.
+
+## Runde 4 Claude-Prüfer (blind, neue Tafeln `jpg2/`)
+| Stil | (a) | (b) | (c) | A | B | C | D | E | F | Summe |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Wertklammer Orange** | ja | Studio | nein | 4 | 4 | 5 | 5 | 4 | 3 | **4,15** |
+| Wertklammer Kobalt | ja | eher Studio, Blau = KI-Standard | ja (Fintech: N26, Revolut) | 4 | 4 | 5 | 5 | 3 | 3 | 3,95 |
+| Galerie (Kontrolle) | ja | Losnummer menschlich, Schwarz = Cal-AI-Look | ja (Cal AI) | 4 | 4 | 5 | 5 | 2 | 4 | 3,85 |
+Hinweise: Klammern nur an Hauptstellen (Ergebnis, Sammlungs-Summe, Start-Karte), klein ohne Klammer; Zahlen Regular statt Light; Orange-Text ≥ 4,5:1;
+Sicherheit als Bildzeichen; Foto-Reiter/„Fragen“-Doppelbedeutung; Logo „[-]“ wirkt wie Minus → App-Symbol bleibt das messende E.
+
+**Claude-Platz 1: Wertklammer Orange (#CC3F0B)** → eingebaut (15.12. ca. 02:30 Wien): `WertKlammer`/`KlammerPaar` in `Inventar.swift`, Ergebnis/Detail groß,
+Start-Karte und Sammlungs-Summe mit Klammer, Listen ohne; `InvFont.wert` Regular; App-Symbol/AccentColor #CC3F0B. Astra Runde 2 (`frage-prio-design-fundwert-v2-2`)
+entscheidet Kobalt ⇄ Orange mit; bei Astra „Kobalt“ → Runde 3 (letzte), sonst einig.

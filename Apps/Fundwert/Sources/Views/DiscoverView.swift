@@ -137,7 +137,7 @@ struct DiscoverView: View {
                 }
                 Spacer(minLength: 8)
                 if totals.count > 0 {
-                    Text(Money.range(totals.estimate)).font(InvFont.mono(14, bold: true)).foregroundStyle(Inv.stamp)
+                    Text(Money.range(totals.estimate)).font(InvFont.wert(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
                         .lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
@@ -285,10 +285,7 @@ private struct KarteiKarte: View {
             }
             if let analysis = find.analysis, !Valuation.isValueUnclear(analysis) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(Money.range(analysis.value.normalized))
-                        .font(InvFont.mono(24, relativeTo: .title2, bold: true))
-                        .foregroundStyle(Inv.stamp)
-                        .lineLimit(1).minimumScaleFactor(0.6)
+                    WertKlammer(text: Money.range(analysis.value.normalized), size: 26, style: .title2)
                     Stempel(text: T("inv.stamp.estimated"))
                 }
                 WertLineal(estimate: analysis.value, asking: find.askingPrice)
@@ -316,7 +313,7 @@ private struct FundZeile: View {
             }
             Spacer(minLength: 8)
             if let analysis = find.analysis, !Valuation.isValueUnclear(analysis) {
-                Text(Money.range(analysis.value.normalized)).font(InvFont.mono(14, bold: true)).foregroundStyle(Inv.stamp)
+                Text(Money.range(analysis.value.normalized)).font(InvFont.wert(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
         }

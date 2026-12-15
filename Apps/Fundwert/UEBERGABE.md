@@ -117,11 +117,18 @@ Der Wecker von Teil 3 (trig_01FuxN6Ln8bcNAbzMeThnXe2) weckt noch Teil 3; Lösche
   und Fragen; `Recipe.swift` onAccent weiß. Prüflauf: siehe unten/VERLAUF.
 - CI: Mac-Warteschlange stand (≈30 CI-Läufe wartend, keiner lief); alter Lauf 49382143846 abgebrochen.
 
+### Teil 4, Runde 2 (15.12. 02:10–02:40 Wien)
+- Prüflauf 49408791065 **grün** inkl. „App bauen (Fundwert)“ (Auktionslicht, Losmarke, Symbol, Schriften entfernt).
+- Astra Runde 1 (`entwuerfe/v3/astra/antwort-runde1.md`): Platz 1 Astras eigener Stil **Wertklammer** (Spanne in offenen Klammern). Übernommen.
+  Runde 2 (`gen2.py` → `jpg2/`, Handyfotos): Wertklammer Kobalt (Astra) / Orange (Claude) / Galerie-Kontrolle. Claude-Prüfer: **Orange 4,15** Platz 1.
+- Eingebaut: `WertKlammer` (+ `KlammerPaar`, `InvFont.wert`) in Ergebnis/Detail (groß), Start-Karte, Sammlungs-Summe; Akzent #CC3F0B, App-Symbol/AccentColor.
+- Astra Runde 2 angefragt: `frage-prio-design-fundwert-v2-2` (cznay1) → Ergebnis `docs/qualitaet/gegenlesen/frage-prio-design-fundwert-v2-2.md`.
+
 ## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
 1. Neuesten Prüflauf des Zweigs prüfen („App bauen (Fundwert)“ muss laufen; „cancelled“ ohne Rechner = Warteschlange → `rerun-failed-jobs`). Fehler beheben.
-2. Astra-Antwort `frage-prio-design-fundwert-v2-1.md` einarbeiten (Abstimmung bis 3 Runden, `entwuerfe/v3/bewertung.md`); weitere Auktionslicht-Details in Swift:
-   Start mit großem letzten Fund + Werkzeuge als Textzeilen, Ergebnis mit Klartext-Urteil zum Standpreis und Zeile „Schätzung aus 1 Foto, kein Gutachten“,
-   Sicherheit als 3-Stufen-Balken, Profil Satz + Balken statt Ring (Kern-Profil nur über Rezept), Kamera-Reiter (Kern `TabShell .dock`, nur über Rezept).
+2. Astra Runde 2 (`frage-prio-design-fundwert-v2-2.md`) einarbeiten: „einig“ → Stilregister/Frage v2 auf „Wertklammer Orange“; sonst Runde 3 (letzte).
+   Danach Swift nach `jpg2/klammer-orange-*`: Sicherheit als Begründung mit fehlender Information + „Boden fotografieren“, Standpreis-Satz ohne „fairer Kauf“,
+   Original/Nachbau „Offen“, Start „Dein Fundbuch“ mit Werkzeugen als Zeilen, Profil-Text zur Speicherung (Kern-Profil nur über Rezept/Texte).
 3. ERLEDIGT 15.12.: App-Symbol `marke/logo/e2-estimaro-auktionslicht.svg` (weißes E auf #E5470F) als `AppIcon.appiconset/icon.png`, AccentColor Orange. Astra kann es noch mitbewerten.
 4. ERLEDIGT 15.12.: Schriften Archivo/Plex entfernt (UIAppFonts, Resources/Fonts, Test).
 5. Recherche-Mindestumfang (SOLL 19:30) nachholen, Stau-Regel beachten.

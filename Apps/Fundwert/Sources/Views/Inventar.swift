@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Grundstil „Estimaro Auktionslicht“ nach Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026 23:25;
+/// Grundstil „Estimaro Wertklammer“ (Orange; Abstimmung Claude + Astra Runde 2, vorher „Auktionslicht“) nach Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026 23:25;
 /// Entwürfe `entwuerfe/v3`, Platz 1 nach drei Blindtest-Runden): Weiß, feine Karten mit großem Radius, SF Pro,
 /// Orange nur für das Wichtigste (Aufnahme-Knopf, Wert-Band), Schrift und Auswahl in Schwarz.
 /// Alle Stil-Werte stehen hier zentral (Namen aus dem früheren Grundstil „Inventarkarte“ beibehalten, damit ein Wechsel nur diese Datei betrifft).
@@ -20,8 +20,8 @@ enum Inv {
     static let ink = dynamic(0x111114, 0xF4F4F6)
     /// Feine Linien.
     static let line = dynamic(0xECEDF0, 0x2A2B31)
-    /// Akzent (Aufnahme-Knopf, Wert-Band): Auktions-Orange, im dunklen Modus etwas heller.
-    static let stamp = dynamic(0xE5470F, 0xFF6A33)
+    /// Akzent (Aufnahme-Knopf, Wertklammer, Links): Orange #CC3F0B (Weiß darauf 4,9:1, auf Weiß als Text ebenso), dunkel heller.
+    static let stamp = dynamic(0xCC3F0B, 0xFF7A45)
     /// Zweitfarbe: Nebentext und Hinweise (dunkler als früher, besser lesbar).
     static let blue = dynamic(0x4B5058, 0xA1A6AE)
     /// Helle Tönung für Pillen und Skala (neutral, kein Pfirsich-Ton).
@@ -59,6 +59,11 @@ enum InvFont {
 
     static func text(_ size: CGFloat, relativeTo style: Font.TextStyle = .body, weight: Font.Weight = .regular) -> Font {
         .system(size: scaled(size, style), weight: weight)
+    }
+
+    /// Wertzahlen: SF Pro Regular mit gleich breiten Ziffern (kräftiger als Light, für Leser 40–70; Prüfer Runde 4).
+    static func wert(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
+        .system(size: scaled(size, style), weight: .regular).monospacedDigit()
     }
 
     static func mono(_ size: CGFloat, relativeTo style: Font.TextStyle = .footnote, bold: Bool = false) -> Font {
@@ -153,6 +158,43 @@ struct WertLineal: View {
         .accessibilityLabel(asking > 0
             ? T("inv.ruler.a11y.asking", Money.range(value), Money.format(asking, currency: value.currency))
             : T("inv.ruler.a11y", Money.range(value)))
+    }
+}
+
+/// Markenzeichen „Wertklammer“ (Abstimmung mit Astra, Entwürfe v3 Runde 2): zwei offene Klammern umfassen NUR geschätzte Wertspannen.
+/// Bedeutung: möglicher Wertebereich, keine garantierte Zahl. Nie für Kaufpreise, Gratis-Zähler oder andere Zahlen verwenden.
+struct KlammerPaar: Shape {
+    func path(in rect: CGRect) -> Path {
+        let arm = min(rect.height * 0.22, 10)
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + arm, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX + arm, y: rect.maxY))
+        path.move(to: CGPoint(x: rect.maxX - arm, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.maxX - arm, y: rect.maxY))
+        return path
+    }
+}
+
+/// Wertspanne in der Wertklammer: leichte große Zahl, Klammern in der Akzentfarbe, wächst mit der Textgröße.
+struct WertKlammer: View {
+    let text: String
+    var size: CGFloat = 44
+    var style: Font.TextStyle = .largeTitle
+
+    var body: some View {
+        Text(text)
+            .font(InvFont.wert(size, relativeTo: style))
+            .foregroundStyle(Inv.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, max(6, size * 0.28))
+            .padding(.vertical, max(1, size * 0.04))
+            .overlay(KlammerPaar().stroke(Inv.stamp, style: StrokeStyle(lineWidth: max(1.5, size * 0.045), lineCap: .square)))
+            .accessibilityLabel(text)
     }
 }
 
