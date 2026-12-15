@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>Astra 3-a</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..700&family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FFFFFF;
+  --card: #F6F7FB;
+  --ink: #20232E;
+  --sub: #606678;
+  --line: #DCE0E9;
+  --hair: #EDF0F5;
+  --ac: #6542CE;
+  --onac: #FFFFFF;
+  --ac2: #536C99;
+  --warn: #AD3956;
+  --ok: #24734E;
+  --tint: #F2EFFF;
+  --radius: 18px;
+  --rule: 1px;
+  --font: 'DM Sans', sans-serif;
+  --font-head: 'Manrope', sans-serif;
+  --font-num: 'Manrope', sans-serif;
+}
+html,body{margin:0;padding:0;background:#fff}
+</style></head><body>
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)">
+  <div style="padding:49px 24px 0">
+    <div style="display:flex;justify-content:space-between;align-items:center;height:42px">
+      <span style="color:var(--sub);font-size:15px">‹ Neues Foto</span>
+      <span style="display:flex;gap:8px;align-items:center;color:var(--ac);font-size:15px">
+        <svg width="21" height="21" viewBox="0 0 21 21">
+          <path d="M1 7V2H6 M15 2H20V7 M1 14V19H6 M15 19H20V14 M5 8H16 M5 12H13" style="fill:none;stroke:var(--ac);stroke-width:var(--rule)"/>
+        </svg>
+        Bon ansehen
+      </span>
+    </div>
+    <h1 style="font:600 30px/1.2 var(--font-head);margin:25px 0 8px;letter-spacing:-.8px">Bon gelesen</h1>
+    <div style="font-size:15px;color:var(--sub);line-height:1.45">Automatisch erkannt. Bitte prüfe die Angaben vor dem Buchen.</div>
+    <div style="margin-top:24px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:14px;color:var(--sub)">Gesamtsumme</div>
+        <div style="font:300 51px/1.3 var(--font-num);letter-spacing:-2px">32,40 €</div>
+      </div>
+      <span style="font-size:16px;color:var(--ac)">Ändern</span>
+    </div>
+    <div style="display:grid;grid-template-columns:100px 1fr auto;align-items:center;row-gap:21px;margin-top:23px;font-size:16px">
+      <span style="color:var(--sub);font-size:14px">Geschäft</span><span>Markt am Eck</span><span style="color:var(--ac)">›</span>
+      <span style="color:var(--sub);font-size:14px">Datum</span><span>14. Dezember 2026</span><span style="color:var(--ac)">›</span>
+      <span style="color:var(--sub);font-size:14px">Kategorie</span><span>Lebensmittel</span><span style="color:var(--ac)">›</span>
+    </div>
+    <div style="margin-top:28px;padding-top:21px;border-top:var(--rule) solid var(--line)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <span style="font:600 19px var(--font-head)">4 Posten</span>
+        <span style="font-size:14px;color:var(--ac)">Bearbeiten</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto;row-gap:15px;font-size:15px;margin-top:18px">
+        <span>2 × Brot <span style="color:var(--sub)">à 3,20 €</span></span><span style="text-align:right;font-family:var(--font-num)">6,40 €</span>
+        <span>Äpfel</span><span style="text-align:right;font-family:var(--font-num)">4,50 €</span>
+        <span>Käse</span><span style="text-align:right;font-family:var(--font-num)">8,90 €</span>
+        <span>Kaffee</span><span style="text-align:right;font-family:var(--font-num)">12,60 €</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:19px;font-size:14px;color:var(--ok)">
+        <svg width="17" height="15" viewBox="0 0 17 15"><path d="M1 7L6 12L16 2" style="fill:none;stroke:var(--ok);stroke-width:var(--rule)"/></svg>
+        Postensumme stimmt mit 32,40 € überein
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:35px;left:24px;right:24px">
+    <div style="text-align:center;font-size:13px;color:var(--sub);margin-bottom:13px">Noch nicht gebucht</div>
+    <div style="border-radius:var(--radius);background:var(--ac);color:var(--onac);text-align:center;line-height:52px;font-size:17px;font-weight:600">Stimmt · 32,40 € buchen</div>
+  </div>
+</div>
+</body></html>
