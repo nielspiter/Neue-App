@@ -4,6 +4,15 @@ Zweig: `claude/kichat-leitbild` (von hebc7k). Regeln: koordination/start/kichat.
 Projektseite: koordination/projektseite/projekte/kichat.json · Entscheidungen: koordination/entscheidungen/kichat.md · Hürden: koordination/HUERDEN.md (Zeilen kichat).
 Wecker „Wecker › KI-Chat (stündlich)“: trig_01JWT7gEjyxLCBGfCQ9FD3Bv (zeigt nach der Übergabe auf „KI-Chat (Teil 2)“).
 
+## Teil 3 – Stand 15.12.2026 ~04:00 Wien
+- Schritt 1 ERLEDIGT: Design v2 nach DESIGN_STANDARD. 3 Grundstile (entwuerfe/v2/bauen.py, bilder/, bewertung.md), Claude-Blindtest Platz 1
+  „Smaragd leicht“ (#0E7C53 nur Akzent, Weiß, Radius 20, SF Pro) eingebaut: Style.swift (Look), Parts.swift (Stamp = Punkt + Wort,
+  StampScale = feine Ampel-Leiste, PaperNote = Karte, PunchedEdge leer), AskView runder Sprech-Knopf, Menü mit Linien-Symbolen.
+  Arvo/Inclusive Sans entfernt (project.yml, Resources/Fonts), Test testDesignStandardColors. v1 → entwuerfe/alt/v1.
+- Prüflauf 49443619605 (Merge b6c1573d) gestartet – Ergebnis prüfen; Risiken: Font.system(_:design:weight:), cardFrame-Clip.
+- cznay1: Astra frage-prio-design-nachgefragt-2 (Bilder X/Y/Z), Stilregister-Zeile, fragen/kichat-entwuerfe-v2.json, kichat.json, Meldung.
+- Offen: Astra-Ergebnis docs/qualitaet/gegenlesen/frage-prio-design-nachgefragt-2.md einarbeiten; Logo neu (ohne Stempel); Name Runde 2; TestFlight.
+
 ## Teil 3 – zuerst lesen (Stand 15.12.2026 ~03:00 Wien, Teil 2 endet)
 Prüflauf 49345791463 (Commit bb0d8c9f, Rätselheft) GRÜN. Spätere Commits (MicIntroSheet, Abo-Hinweis) sind noch nicht kompiliert.
 NEU und VORRANGIG: koordination/DESIGN_STANDARD.md (14.12. 23:25, Vorrang vor allem) + koordination/WUENSCHE_INHABER.md (jede Runde lesen).
