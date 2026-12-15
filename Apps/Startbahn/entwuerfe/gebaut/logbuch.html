@@ -1,0 +1,35 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Avinota · Logbuch</title>
+<link rel="stylesheet" href="taktlinie.css">
+<style>
+.counters { display: flex; align-items: flex-start; }
+.counter { display: flex; flex-direction: column; gap: 6px; }
+.counter b { font: 300 34px "Outfit"; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar { position: relative; height: 10px; border-radius: 5px; background: var(--surface); }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--accent); }
+.f { display: flex; }
+</style>
+<body data-tab="logbook"><div class="phone">
+<div class="content"><div class="scroll">
+  <div class="row" style="align-items:baseline;gap:8px"><div class="page-title">Logbuch 2026</div><span class="label">Jahr</span></div>
+  <div class="card" style="display:flex;flex-direction:column">
+    <div class="counters">
+      <div class="counter"><span class="label">Flüge</span><b>2</b></div><span class="spacer" style="min-width:8px"></span>
+      <div class="counter"><span class="label">Kilometer</span><b>3763</b></div><span class="spacer" style="min-width:8px"></span>
+      <div class="counter"><span class="label">In der Luft</span><b>6H</b></div>
+    </div>
+    <span class="label" style="padding-top:14px">Einmal um die Erde</span>
+    <div class="bar"><i style="width:9.39%"></i></div>
+    <div class="row" style="padding-top:4px"><span class="label">0 km</span><span class="spacer"></span><span class="label">noch 36.312 km</span></div>
+  </div>
+  <div class="section-row"><span class="label">Orte</span></div>
+  <div class="trow"><span>Flughäfen</span><span class="spacer"></span><span class="mono">3</span></div>
+  <div class="trow"><span>Länder</span><span class="spacer"></span><span class="mono">3</span></div>
+  <div class="trow"><span>Airlines</span><span class="spacer"></span><span class="mono">2</span></div>
+  <div class="section-row"><span class="label">Letzte Flüge</span><span class="label">km</span></div>
+  <div class="trow"><span class="mono" style="font-size:13px;color:var(--muted);width:52px">03.11.</span><span class="mono">PMI–VIE</span>
+    <span style="font-size:12px;color:var(--muted)">EW 9581</span><span class="spacer"></span><span class="mono" style="font-size:14px">1.458</span></div>
+  <div class="trow"><span class="mono" style="font-size:13px;color:var(--muted);width:52px">13.06.</span><span class="mono">VIE–LIS</span>
+    <span style="font-size:12px;color:var(--muted)">TP 1271</span><span class="spacer"></span><span class="mono" style="font-size:14px">2.305</span></div>
+  <div class="btn out" style="margin-top:16px">Als Tabelle teilen (CSV) · Plus</div>
+</div></div>
+</div><script src="common.js"></script></body></html>

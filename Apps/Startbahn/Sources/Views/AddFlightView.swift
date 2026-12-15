@@ -16,6 +16,9 @@ struct AddFlightView: View {
     @State private var results: [FlightInfo] = []
     @State private var searched = ""
     @State private var showManual = false
+    @State private var showScanner = false
+    /// Vorbelegung für „Von Hand“ nach einem Scan ohne passenden Treffer.
+    @State private var scanned: BoardingPass.Leg?
     @FocusState private var focused: Bool
 
     var source: FlightDataSource = SampleFlightSource()
@@ -44,6 +47,14 @@ struct AddFlightView: View {
                         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .padding(.top, 6)
                         .accessibilityIdentifier("flightNumber")
+                    Button { showScanner = true } label: {
+                        Label(T("scan.button"), systemImage: "barcode.viewfinder")
+                            .font(Typo.text(15, .semibold))
+                            .foregroundStyle(Palette.accent)
+                            .padding(.vertical, 10)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("scanPass")
 
                     FieldLabel(text: T("add.day")).padding(.top, 14)
                     ScrollViewReader { proxy in
@@ -87,7 +98,11 @@ struct AddFlightView: View {
             }
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showManual) { ManualFlightView(prefillNumber: number, day: day, onSave: save) }
+            .sheet(isPresented: $showManual, onDismiss: { scanned = nil }) {
+                ManualFlightView(prefillNumber: scanned?.number ?? number, day: day, prefillFrom: scanned?.origin ?? "",
+                                 prefillTo: scanned?.destination ?? "", prefillSeat: scanned?.seat ?? "", onSave: { save($0) })
+            }
+            .fullScreenCover(isPresented: $showScanner) { BoardingPassScanView(onPass: take) }
         }
     }
 
@@ -144,6 +159,32 @@ struct AddFlightView: View {
             .accessibilityIdentifier("addFlight")
     }
 
+    /// Ergebnis eines Bordkarten-Scans: jede Teilstrecke suchen. Treffer nur, wenn Start und Ziel zur Bordkarte passen;
+    /// sonst „Von Hand“ mit Nummer, Strecke, Tag und Sitz vorbelegt (nie eine falsche Strecke übernehmen).
+    private func take(_ pass: BoardingPass) {
+        Task {
+            for leg in pass.legs {
+                let legDay = BoardingPass.date(dayOfYear: leg.dayOfYear) ?? day
+                let found = (try? await source.search(number: leg.number, day: legDay)) ?? []
+                let match = found.first { $0.origin == leg.origin && $0.destination == leg.destination }
+                let ok: Bool = await MainActor.run {
+                    if let match {
+                        let f = Flight(info: match)
+                        f.seat = leg.seat
+                        f.bookingCode = leg.bookingCode
+                        return save(f)
+                    }
+                    number = FlightNumber.display(leg.number)
+                    day = legDay
+                    scanned = leg
+                    showManual = true
+                    return false
+                }
+                if !ok { break }
+            }
+        }
+    }
+
     private func search() {
         let n = FlightNumber.normalize(number)
         guard !n.isEmpty else { searched = number; results = []; return }
@@ -158,17 +199,19 @@ struct AddFlightView: View {
         save(Flight(info: r))
     }
 
-    private func save(_ f: Flight) {
+    @discardableResult
+    private func save(_ f: Flight) -> Bool {
         let upcoming = flights.filter { $0.isUpcoming() }.count
         if f.isUpcoming(), !Plan.canAdd(upcomingCount: upcoming, hasAccess: core.purchases.hasAccess) {
             core.isPaywallPresented = true
-            return
+            return false
         }
         context.insert(f)
         try? context.save()
         Haptics.success()
         number = ""; results = []; searched = ""
         nav.tab = .flights
+        return true
     }
 }
 
@@ -176,6 +219,9 @@ struct AddFlightView: View {
 struct ManualFlightView: View {
     var prefillNumber: String
     var day: Date
+    var prefillFrom = ""
+    var prefillTo = ""
+    var prefillSeat = ""
     var onSave: (Flight) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var number = ""
@@ -222,6 +268,9 @@ struct ManualFlightView: View {
             }
             .onAppear {
                 number = prefillNumber
+                if Airports.find(prefillFrom) != nil { from = prefillFrom }
+                if Airports.find(prefillTo) != nil { to = prefillTo }
+                seat = prefillSeat
                 let cal = Calendar.current
                 departure = cal.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
             }

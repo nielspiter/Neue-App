@@ -9,6 +9,14 @@
 "action.done" = "Done";
 "action.delete" = "Delete";
 "delete.confirm" = "Delete this flight?";
+"scan.button" = "Scan boarding pass";
+"scan.title" = "Boarding pass";
+"scan.hint" = "Hold the barcode of your boarding pass in the frame – on paper or on a screen.";
+"scan.fromPhoto" = "From photo or screenshot";
+"scan.privacy" = "Read only on this iPhone. The image is not saved and your name is not taken over.";
+"scan.notPass" = "That is not a boarding pass code. Please scan the barcode on the boarding pass.";
+"scan.noCode" = "No barcode was found in the image.";
+"scan.noCamera" = "The camera cannot read barcodes here. Choose a photo or screenshot of the boarding pass.";
 "day.yesterday" = "Yesterday";
 "day.today" = "Today";
 "day.tomorrow" = "Tomorrow";

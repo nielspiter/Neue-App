@@ -161,3 +161,54 @@ final class FlightTests: XCTestCase {
         XCTAssertFalse(plans.contains { p in past.contains { p.id.hasSuffix($0) } })
     }
 }
+
+/// Bordkarte scannen (IATA BCBP): Pflichtfelder, mehrere Teilstrecken, Sitz, Datum ohne Jahr, Fehler.
+final class BoardingPassTests: XCTestCase {
+    let one = "M1DESMARAIS/LUC       EABC123 YULFRAAC 0834 326J001A0025 100"
+    let two = "M2DESMARAIS/LUC       EXYZ987 VIEFRAOS 0121 349Y023C0042 105>5180XYZ987 FRAJFKLH 0400 349Y041K0107 100"
+
+    func testSingleLeg() throws {
+        let p = try BoardingPass.parse(one)
+        XCTAssertEqual(p.legs.count, 1)
+        let l = p.legs[0]
+        XCTAssertEqual(l.number, "AC834")
+        XCTAssertEqual(l.origin, "YUL")
+        XCTAssertEqual(l.destination, "FRA")
+        XCTAssertEqual(l.dayOfYear, 326)
+        XCTAssertEqual(l.seat, "1A")
+        XCTAssertEqual(l.bookingCode, "ABC123")
+        XCTAssertEqual(l.cabin, "J")
+    }
+
+    func testTwoLegsWithConditionalPart() throws {
+        let p = try BoardingPass.parse(two)
+        XCTAssertEqual(p.legs.map(\.number), ["OS121", "LH400"])
+        XCTAssertEqual(p.legs.map(\.origin), ["VIE", "FRA"])
+        XCTAssertEqual(p.legs.map(\.destination), ["FRA", "JFK"])
+        XCTAssertEqual(p.legs.map(\.seat), ["23C", "41K"])
+    }
+
+    func testErrors() {
+        XCTAssertThrowsError(try BoardingPass.parse("https://example.com")) { XCTAssertEqual($0 as? BoardingPass.ParseError, .notBCBP) }
+        XCTAssertThrowsError(try BoardingPass.parse("M1DESMARAIS/LUC       EABC123 YUL")) { XCTAssertEqual($0 as? BoardingPass.ParseError, .tooShort) }
+        let badDate = one.replacingOccurrences(of: "326J", with: "999J")
+        XCTAssertThrowsError(try BoardingPass.parse(badDate))
+    }
+
+    func testSeat() {
+        XCTAssertEqual(BoardingPass.seat("012A"), "12A")
+        XCTAssertEqual(BoardingPass.seat("INF "), "")
+        XCTAssertEqual(BoardingPass.seat("    "), "")
+    }
+
+    func testDateNearestToToday() throws {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Europe/Vienna")!
+        let now = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 30)))
+        // Tag 2 → 2. Januar 2027 (3 Tage voraus), nicht 2. Januar 2026.
+        let d = try XCTUnwrap(BoardingPass.date(dayOfYear: 2, near: now, calendar: cal))
+        XCTAssertEqual([cal.component(.year, from: d), cal.component(.month, from: d), cal.component(.day, from: d)], [2027, 1, 2])
+        // Tag 349 → 15. Dezember 2026 (Nachtrag fürs Logbuch).
+        let e = try XCTUnwrap(BoardingPass.date(dayOfYear: 349, near: now, calendar: cal))
+        XCTAssertEqual([cal.component(.year, from: e), cal.component(.month, from: e), cal.component(.day, from: e)], [2026, 12, 15])
+    }
+}

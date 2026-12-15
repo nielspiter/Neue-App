@@ -9,6 +9,14 @@
 "action.done" = "Gotowe";
 "action.delete" = "Usuń";
 "delete.confirm" = "Usunąć ten lot?";
+"scan.button" = "Skanuj kartę pokładową";
+"scan.title" = "Karta pokładowa";
+"scan.hint" = "Umieść kod kreskowy karty w ramce – na papierze lub na ekranie.";
+"scan.fromPhoto" = "Ze zdjęcia lub zrzutu ekranu";
+"scan.privacy" = "Odczyt tylko na tym iPhonie. Obraz nie jest zapisywany, a Twoje nazwisko nie jest przenoszone.";
+"scan.notPass" = "To nie jest kod karty pokładowej. Zeskanuj kod kreskowy z karty.";
+"scan.noCode" = "Na obrazie nie znaleziono kodu kreskowego.";
+"scan.noCamera" = "Aparat nie może tu odczytać kodów. Wybierz zdjęcie lub zrzut ekranu karty.";
 "day.yesterday" = "Wczoraj";
 "day.today" = "Dziś";
 "day.tomorrow" = "Jutro";

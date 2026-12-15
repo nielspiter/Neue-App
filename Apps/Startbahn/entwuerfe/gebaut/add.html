@@ -1,0 +1,55 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Avinota · Flug eintragen</title>
+<link rel="stylesheet" href="taktlinie.css">
+<style>
+.field { margin-top: 6px; padding: 12px; background: var(--surface); border-radius: 14px; font: 300 26px "Outfit"; color: var(--ink); }
+.days { overflow: hidden; margin: 0; }
+.days .track { display: flex; gap: 8px; padding: 6px 0; transform: translateX(-102px); /* scrollTo(heute, anchor: .leading) */ }
+.day { flex: none; min-width: 64px; min-height: 68px; padding: 0 12px; border-radius: 16px; background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--hair); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.day .top { font: 400 12px "Onest"; color: var(--muted); white-space: nowrap; }
+.day .date { font: 600 17px "Onest"; color: var(--ink); white-space: nowrap; }
+.day.on { background: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.day.on .top { color: rgba(255,255,255,.85); } .day.on .date { color: #fff; }
+.day svg { width: 20px; height: 20px; display: block; }
+</style>
+<body data-tab="add"><div class="phone">
+<div class="content"><div class="scroll">
+  <div class="page-title">Flug eintragen</div>
+  <span class="label">Flugnummer</span>
+  <div class="field">LH400</div>
+  <span class="label" style="padding-top:14px">Tag</span>
+  <div class="days"><div class="track">
+    <div class="day"><span class="top">Gestern</span><span class="date">14. Dez.</span></div>
+    <div class="day"><span class="top">Heute</span><span class="date">15. Dez.</span></div>
+    <div class="day on"><span class="top">Morgen</span><span class="date">16. Dez.</span></div>
+    <div class="day"><span class="top">Do.</span><span class="date">17. Dez.</span></div>
+    <div class="day"><span class="top">Fr.</span><span class="date">18. Dez.</span></div>
+    <div class="day"><span class="top">Sa.</span><span class="date">19. Dez.</span></div>
+    <div class="day"><span class="top">So.</span><span class="date">20. Dez.</span></div>
+    <div class="day"><span class="top">Mo.</span><span class="date">21. Dez.</span></div>
+    <div class="day"><span class="top">Anderer Tag</span><svg viewBox="0 0 24 24" fill="none" stroke="#142338" stroke-width="1.5"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><g fill="#142338" stroke="none"><circle cx="8" cy="13" r=".9"/><circle cx="12" cy="13" r=".9"/><circle cx="16" cy="13" r=".9"/><circle cx="8" cy="16.6" r=".9"/><circle cx="12" cy="16.6" r=".9"/></g></svg></div>
+  </div></div>
+
+  <div class="section-row"><span class="label">Gefunden</span><span class="label">1</span></div>
+  <div class="row"><span class="spacer"></span><span class="sample">BEISPIEL</span></div>
+  <div class="pass" style="margin-top:6px">
+    <div class="main">
+      <div class="r1"><span class="iata">FRA</span><span class="sp"></span><span class="label">LH 400 · A350</span><span class="sp"></span><span class="iata">JFK</span></div>
+      <div class="r2"><span>10:05</span><span class="spacer"></span><span style="font-size:12px;color:var(--muted)">8 h 50 min</span><span class="spacer"></span><span>12:55</span></div>
+    </div>
+    <div class="perf"></div>
+    <div class="stub"><span class="label">Mittwoch</span><span class="v">16.12.</span></div>
+    <span class="notch t"></span><span class="notch b"></span>
+  </div>
+  <div class="btn" style="margin-top:14px">Hinzufügen</div>
+
+  <div class="section-row"><span class="label">Oder</span></div>
+  <div class="btn out">Von Hand eintragen</div>
+  <div style="font:400 12px Onest;color:var(--muted);padding-top:8px">Fassung 1 sucht in Beispieldaten, solange keine Flugdaten-Quelle angebunden ist. Treffer sind als BEISPIEL markiert.</div>
+</div></div>
+</div><script src="common.js"></script>
+<script>
+// „Heute“ an den linken Rand rollen (proxy.scrollTo(today, anchor: .leading))
+const t = document.querySelector('.days .track'); const today = t.children[1];
+t.style.transform = `translateX(${-today.offsetLeft}px)`;
+</script></body></html>

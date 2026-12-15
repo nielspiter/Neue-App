@@ -9,6 +9,14 @@
 "action.done" = "Listo";
 "action.delete" = "Eliminar";
 "delete.confirm" = "¿Eliminar este vuelo?";
+"scan.button" = "Escanear tarjeta de embarque";
+"scan.title" = "Tarjeta de embarque";
+"scan.hint" = "Coloque el código de barras de la tarjeta en el marco, en papel o en pantalla.";
+"scan.fromPhoto" = "Desde foto o captura";
+"scan.privacy" = "Se lee solo en este iPhone. La imagen no se guarda y su nombre no se copia.";
+"scan.notPass" = "No es un código de tarjeta de embarque. Escanee el código de barras de la tarjeta.";
+"scan.noCode" = "No se encontró ningún código de barras en la imagen.";
+"scan.noCamera" = "La cámara no puede leer códigos aquí. Elija una foto o captura de la tarjeta.";
 "day.yesterday" = "Ayer";
 "day.today" = "Hoy";
 "day.tomorrow" = "Mañana";

@@ -1,0 +1,92 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=block");
+/* Nachbildung der SwiftUI-Bausteine aus Sources/Views/Brand.swift (Grundstil „Taktlinie“). 1 pt = 1 px, Bild 390 × 844 (iPhone 14/15). */
+@font-face { font-family: "Onest"; font-weight: 400; src: url("../../Resources/Fonts/Onest-Regular.ttf"); }
+@font-face { font-family: "Onest"; font-weight: 600; src: url("../../Resources/Fonts/Onest-SemiBold.ttf"); }
+@font-face { font-family: "Outfit"; font-weight: 300; src: url("../../Resources/Fonts/Outfit-Light.ttf"); }
+@font-face { font-family: "Outfit"; font-weight: 500; src: url("../../Resources/Fonts/Outfit-Medium.ttf"); }
+/* Ersatz für die Systemschrift SF Pro (nur Statusleiste, Navigationsleiste und Profil-Liste): Inter. */
+
+:root {
+  /* Palette (Recipe.swift), helle Ansicht */
+  --accent: #C8175F; --onAccent: #FFFFFF; --ink: #142338; --signal: #C8175F; --good: #087052;
+  --muted: #58687D; --hair: #DCE3EC; --tint: #FCE8F0; --signalTint: #FCE8F0; --surface: #EEF2F7;
+  --paper: #F7F9FC; --card: #FFFFFF; --radius: 18px;
+  --shadow: 0 4px 20px rgba(0,0,0,.06);
+  --sys: "SF Pro Text", -apple-system, "Inter", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 390px; height: 844px; background: var(--paper); }
+body { -webkit-font-smoothing: antialiased; }
+
+.phone { position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--paper); color: var(--ink);
+  font-family: "Onest", sans-serif; font-size: 15px; line-height: normal; font-variant-numeric: tabular-nums; }
+
+/* Statusleiste (zeichnet iOS, nicht der Code) */
+.status { position: absolute; top: 0; left: 0; right: 0; height: 47px; display: flex; align-items: center;
+  justify-content: space-between; padding: 4px 30px 0 44px; font: 600 17px/1 var(--sys); color: #000; z-index: 5; }
+
+/* Inhalt zwischen Statusleiste und Menüleiste */
+.content { position: absolute; top: 47px; left: 0; right: 0; bottom: 90px; overflow: hidden; }
+.scroll { padding: 0 18px 24px; display: flex; flex-direction: column; align-items: stretch; }
+
+/* Menüleiste (RootView.bar): 6 pt oben, Knöpfe min. 50 pt, darunter 34 pt Sicherheitsbereich */
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: var(--paper);
+  border-top: 1px solid var(--hair); padding: 6px 4px 34px; display: flex; }
+.tabbar .tab { flex: 1; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; color: var(--muted); font: 600 10.5px/1.25 "Onest"; }
+.tabbar .tab svg { height: 24px; width: 26px; display: block; }
+.tabbar .tab.on { color: var(--accent); }
+.home { position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: #000; z-index: 6; }
+
+/* Typo */
+.label { font: 400 12px "Onest"; color: var(--muted); white-space: nowrap; }
+.mono { font-weight: 600; font-variant-numeric: tabular-nums; }
+.light { font-family: "Outfit"; font-weight: 300; font-variant-numeric: tabular-nums; }
+
+.row { display: flex; align-items: center; }
+.spacer { flex: 1 1 0; min-width: 0; }
+
+.page-title { font: 500 30.08px "Outfit"; letter-spacing: -0.4px; color: var(--ink); padding: 6px 0 10px; flex: 1; }
+.section-row { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 8px; }
+
+.sample { font: 600 9.5px "Onest"; color: var(--muted); padding: 3px 7px; background: var(--surface); border-radius: 99px; white-space: nowrap; }
+.stamp { font: 600 12px "Onest"; color: var(--accent); padding: 6px 10px; background: var(--tint); border-radius: 99px; white-space: nowrap; }
+.otag { font: 600 11px "Onest"; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+.flap-small { font: 600 12px "Onest"; color: var(--accent); padding: 5px 9px; background: var(--tint); border-radius: 99px; white-space: nowrap; }
+
+.trow { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--hair); }
+.trow .stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.btn { display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 14px;
+  font: 600 16px "Onest"; background: var(--accent); color: var(--onAccent); width: 100%; }
+.btn.out { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair); }
+
+/* FlapText ab 20 pt: einzelne Ziffern Outfit Light (size × 1.6), Fuge darunter, Zweistrich-Doppelpunkt */
+.flap { display: inline-flex; align-items: center; gap: 1px; color: var(--ink); }
+.flap .d { position: relative; font-family: "Outfit"; font-weight: 300; line-height: normal; }
+.flap .d::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--hair); }
+.flap .c { display: flex; flex-direction: column; }
+.flap .c i { display: block; height: 3px; border-radius: 2px; background: var(--accent); }
+.flap.warn { color: var(--signal); }
+.flap.warn .d::after { background: var(--signal); }
+
+/* Karte (Detail, Logbuch) */
+.card { background: var(--card); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--hair), var(--shadow); padding: 16px; }
+
+/* BoardingPass */
+.pass { position: relative; display: flex; align-items: center; background: var(--card); border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--hair), var(--shadow); }
+.pass .main { flex: 1; min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.pass .perf { align-self: stretch; width: 2px; position: relative; }
+.pass .perf::before, .pass .perf::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1.5px;
+  background: repeating-linear-gradient(to bottom, var(--hair) 0 5px, transparent 5px 9px); }
+.pass .perf::before { left: -0.75px; } .pass .perf::after { left: 1.25px; }
+.pass .stub { width: 96px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pass .stub .v { font: 600 17px "Onest"; color: var(--ink); white-space: nowrap; }
+.pass .notch { position: absolute; right: 89px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hair); }
+.pass .notch.t { top: -9px; } .pass .notch.b { bottom: -9px; }
+.pass .iata { font: 300 36px "Outfit"; }
+.pass .r1 { display: flex; align-items: baseline; }
+.pass .r1 .sp { flex: 1 1 0; min-width: 4px; }
+.pass .r2 { display: flex; align-items: center; font-size: 15px; }
