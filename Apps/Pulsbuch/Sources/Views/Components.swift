@@ -1,19 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-/// Großer Aprikosen-Knopf für die Hauptaufgabe „Wert eintragen“ (Entwurf Start-A1).
+/// Früherer Aprikosen-Knopf; zeigt heute den Hauptknopf des Projektstandards (Pille in Himbeere).
 struct ApricotButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .textRole(.bodyStrong)
-            .foregroundStyle(Color(hex: 0x2A1A00))
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(
-                LinearGradient(colors: [AppRecipe.apricot, AppRecipe.apricotDeep], startPoint: .top, endPoint: .bottom),
-                in: RoundedRectangle(cornerRadius: PremiumMetrics.buttonRadius, style: .continuous)
-            )
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .animation(.easeOut(duration: Motion.release), value: configuration.isPressed)
+        ActionButtonStyle().makeBody(configuration: configuration)
     }
 }
 
@@ -28,9 +19,8 @@ struct TargetPill: View {
             .fontWeight(.semibold)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .foregroundStyle(inTarget ? Color(hex: 0x4A2259) : Color(hex: 0x7A5200))
-            .background(inTarget ? Color(hex: 0xF1E8F4) : Color(hex: 0xFFF1D6),
-                        in: RoundedRectangle(cornerRadius: PremiumMetrics.tagRadius, style: .continuous))
+            .foregroundStyle(Praxis.ink)
+            .background(Praxis.soft, in: Capsule())
             .accessibilityLabel(inTarget ? T("target.in") : T("target.above"))
     }
 }
@@ -40,10 +30,11 @@ struct VeryHighNotice: View {
     var body: some View {
         Label(T("veryhigh.text"), systemImage: "exclamationmark.triangle")
             .textRole(.note)
-            .foregroundStyle(Color(hex: 0x7A5200))
-            .padding(12)
+            .foregroundStyle(Praxis.ink)
+            .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(hex: 0xFFF1D6), in: RoundedRectangle(cornerRadius: PremiumMetrics.tagRadius, style: .continuous))
+            .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
+            .overlay(RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(Praxis.line, lineWidth: 1))
     }
 }
 

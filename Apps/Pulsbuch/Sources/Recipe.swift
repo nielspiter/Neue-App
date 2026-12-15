@@ -6,24 +6,25 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "pulsbuch"
 
-    /// Grunddesign „Pflaume & Honig“ (Empfehlung der Entwurfsseite 14.12.), bewusst weit weg vom Blau/Rot des Leitbilds.
+    /// Projektstandard Design 23:25, Akzent „Himbeere“ (Abstimmung mit Astra Runde 3, `entwuerfe/abstimmung.md`): gilt für die
+    /// Kern-Bausteine (Fragebogen, Bezahlseite, Abzeichen). Die eigenen Bildschirme nutzen `Praxis` in `Views/Style.swift`.
     /// Aufbau-Variante (SOLL.md Nr. 10): dock · segments · rows · links · planThenMain · calm · calm · rounded · stepper ·
     /// filled · block, gradient · grouped · rounded, semibold.
     static let theme: Theme = {
         var theme = Theme(
             accent: Color(uiColor: UIColor { traits in
                 traits.userInterfaceStyle == .dark
-                    ? UIColor(red: 0xC9 / 255, green: 0xA3 / 255, blue: 0xD9 / 255, alpha: 1)
-                    : UIColor(red: 0x5B / 255, green: 0x2A / 255, blue: 0x6E / 255, alpha: 1)
+                    ? UIColor(red: 0xFF / 255, green: 0x6B / 255, blue: 0x9B / 255, alpha: 1)
+                    : UIColor(red: 0xC2 / 255, green: 0x25 / 255, blue: 0x5C / 255, alpha: 1)
             }),
-            accentSecondary: Color(hex: 0x47205A),
+            accentSecondary: Color(hex: 0xA11D4C),
             onAccent: .white,
-            fontDesign: .rounded,
-            cornerRadius: 14,
+            fontDesign: .default,
+            cornerRadius: 20,
             scanSymbol: "plus",
-            surface: .filled,
-            buttonShape: .block,
-            buttonFill: .gradient,
+            surface: .outlined,
+            buttonShape: .capsule,
+            buttonFill: .solid,
             backdrop: .grouped,
             headingWeight: .semibold,
             layout: LayoutVariants(
@@ -42,9 +43,9 @@ enum AppRecipe {
         return theme
     }()
 
-    /// Aprikose für den Haupt-Knopf „Wert eintragen“ (Entwurf Start-A1, Eintragen-A1).
-    static let apricot = Color(hex: 0xF2A93B)  // Honig (Grunddesign „Pflaume & Honig“, Empfehlung 14.12.)
-    static let apricotDeep = Color(hex: 0xE0942A)
+    /// Frühere Honig-Farbe; heute = Hauptknopf-Farbe des Projektstandards (Himbeere), damit alte Stellen mitziehen.
+    static var apricot: Color { Praxis.action }
+    static var apricotDeep: Color { Praxis.action }
 
     static let config = AppConfig(
         id: appID,

@@ -39,7 +39,7 @@ struct EntryView: View {
                     }
                     if check == .implausible {
                         Label(T("entry.check"), systemImage: "exclamationmark.circle")
-                            .textRole(.note).foregroundStyle(Color(hex: 0x7A5200))
+                            .textRole(.note).foregroundStyle(Praxis.ink)
                     } else {
                         Text(T("entry.autoadvance")).textRole(.note).foregroundStyle(Color.readableSecondary)
                     }
