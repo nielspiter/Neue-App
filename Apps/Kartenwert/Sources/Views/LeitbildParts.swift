@@ -119,17 +119,15 @@ struct KindToggle: View {
     }
 }
 
-/// Schritt-Anzeige über der Ausgabe-Auswahl: „Schritt 2 von 3“ als graue Zeile und eine Fortschrittslinie 2 pt.
+/// Schritt-Anzeige über der Ausgabe-Auswahl: Fortschrittslinie 2 pt; „Schritt 2 von 3“ nur für VoiceOver.
 struct StepBar: View {
     /// 1…3
     let current: Int
 
     var body: some View {
         let fraction = CGFloat(min(max(current, 1), 3)) / 3
+        // Nur die Linie: „Frage x von y“ steht schon in der Frage-Karte (zwei „… von 3“ untereinander verwirren).
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("steps.a11y", current))
-                .font(KWStyle.body(13, relativeTo: .footnote))
-                .foregroundStyle(KWStyle.mute)
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(KWStyle.line)
