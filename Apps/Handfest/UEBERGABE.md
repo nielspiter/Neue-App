@@ -36,6 +36,8 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
 
 ## Für Teil 6 (Konto 2) – ZUERST LESEN (Stand 15.12.2026 ca. 03:15 Wien)
 - Du bist Besitzer: `koordination/projektseite/projekte/handfest.json` → `besitzer` auf deine Sitzung umschreiben, Wecker übernehmen.
+  Dein Wecker: **trig_01VfgtW8Wd16d9aXB5BpZ7Q3** (stündlich :37, schon auf deine Sitzung session_017o49zATEegrG3oKcr4Barw gestellt). Der alte Wecker von
+  Teil 5 (trig_01F63s8YUkjHnFvKxoXg7HHd) ließ sich nicht löschen (Sicherheitsprüfung) – bitte abschalten, wenn möglich, sonst der Steuerung melden.
 - **Erledigt in Teil 5:** Entwürfe v2 nach Projektstandard (3 Runden Claude-Prüfer + Astra, Protokoll `entwuerfe/abstimmung.md` Abschnitt v2),
   Schlussfassung `entwuerfe/v2/metriva-v2.html` + Bilder `metriva-v2-s1..s7.png`; App-Symbol C2 „Gelenk-M auf Limette“ eingebaut (AppIcon);
   Frage `fragen/handfest-entwuerfe-v2.json` (vorab freigegeben), Stilregister, Meldung Limetten-Doppelung mit Satzbuch (Annahme: Metriva bleibt Limette).
