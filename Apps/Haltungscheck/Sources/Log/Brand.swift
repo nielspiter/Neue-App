@@ -82,12 +82,12 @@ enum Brand {
 
     /// Überschriften (Outfit SemiBold, ruhig und rund).
     static func heading(_ style: Font.TextStyle) -> Font {
-        custom(.outfitSemiBold, style, scale: 1, fallback: .system(style, weight: .semibold, design: .rounded))
+        custom(.outfitSemiBold, style, scale: 1, fallback: .system(style, design: .rounded, weight: .semibold))
     }
 
     /// Alle Zahlen (Gewicht, Wiederholungen, Volumen, Uhr): groß und dünn (Outfit Light, etwas größer als der Textstil).
     static func number(_ style: Font.TextStyle) -> Font {
-        custom(.outfitLight, style, scale: 1.15, fallback: .system(style, weight: .light, design: .rounded))
+        custom(.outfitLight, style, scale: 1.15, fallback: .system(style, design: .rounded, weight: .light))
     }
 
     /// Kleine Etiketten (z. B. „WOCHE“).
