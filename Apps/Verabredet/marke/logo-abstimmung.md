@@ -11,4 +11,4 @@ Runde 1 (14.12.2026): Claude p1–p5 (= A–E), Astra F „Gegenüber“, G „p
 Astra: „B ist die risikoärmere Wahl. Sollte F im Kleinformat zu illustrativ wirken, würde ich ohne weitere Motivsuche B nehmen.“ – Kleinformat-Probe
 (`logo/astra/logo-verabredet-entwuerfe.png`) zeigt genau das → beide: **B = Platz 1**, übernommen.
 Umgesetzt mit Astras Verbesserungen (P-Bauch ~9 % breiter, Punkte größer mit sichtbarem Abstand) in Minze-Farben: `logo/p2-p-monogramm-v2(.svg/-dunkel)`
-= App-Symbol. Farben der Punkte folgen dem gewählten Grundstil (wechselt der Stil nach Astra-Runde, nur Punktfarben anpassen).
+= App-Symbol; seit Stil „Doppelpunkt“ Punkte Jade #007565 + Minze #65DEB2 (`p2-p-monogramm-v3`). Farben der Punkte folgen dem gewählten Grundstil (wechselt der Stil nach Astra-Runde, nur Punktfarben anpassen).

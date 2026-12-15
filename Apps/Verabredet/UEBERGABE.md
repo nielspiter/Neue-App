@@ -113,3 +113,7 @@ Nächste Schritte (Reihenfolge nach „Stau zuerst“):
 - 00:00 Wien (15.12.): **Name PlanDuo entschieden** (Astra Runde 2 bestätigt, Ersatz Randevo; Hürde Markenprüfung in HUERDEN.md). **Symbol entschieden:** B P-Monogramm
   (45 vs. Astras F „Gegenüber“ 44), verbessert = `marke/logo/p2-p-monogramm-v2*`, ist App-Symbol (`marke/logo-abstimmung.md`). Offen bei Astra nur noch
   `frage-design-verabredet-stil-2` (Grundstile). Nächster Schritt danach: Bildschirm-Varianten v2 im gewählten Stil (siehe Liste oben).
+- 02:00 Wien (15.12.): Prüflauf 49390975432 wurde nach 2 Std. ohne Mac abgebrochen (kein Code-Fehler) → neu **49440910331** (Stand Minze; danach erneut mit Stil E).
+  **Grundstil entschieden: Astras E „Doppelpunkt“** (Claude blind 23 + Astra 23; `entwuerfe/v2/abstimmung-stil.md`) – eingebaut: Palette Jade, Inter, Ecken 14,
+  outlined. Logo-Punkte Jade/Minze (`marke/logo/p2-p-monogramm-v3`). NÄCHSTER SCHRITT: Bildschirm-Varianten v2 im Stil E (Vorlage `entwuerfe/v2/astra/stil-E-doppelpunkt.html`),
+  zuerst Wochenblatt nach E umbauen (Uhrzeitspalte, offene Linien, Tagesnamen, großer Zähler ohne Ring), dann übrige Bildschirme, Astra ≥ 2 je Bildschirm.

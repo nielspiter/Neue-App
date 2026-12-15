@@ -1,20 +1,20 @@
 import SwiftUI
 import PhotoCore
 
-/// Schrift des Grundstils „Minze“: Manrope (variabel, SIL Open Font License, `Resources/Fonts`) – Titel halbfett, Text normal,
+/// Schrift des Grundstils „Doppelpunkt“: Inter (variabel, SIL Open Font License, `Resources/Fonts`) – Titel halbfett, Text normal,
 /// Uhrzeiten und Zähler groß und leicht mit gleich breiten Ziffern. Alle Größen wachsen mit der Textgröße des iPhones mit.
 enum Typo {
     static func head(_ size: CGFloat, _ style: Font.TextStyle = .title) -> Font {
-        .custom("Manrope", size: size, relativeTo: style).weight(.semibold)
+        .custom("Inter", size: size, relativeTo: style).weight(.semibold)
     }
 
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        .custom("Manrope", size: size, relativeTo: style).weight(weight)
+        .custom("Inter", size: size, relativeTo: style).weight(weight)
     }
 
     /// Große, leichte Zahlen (Uhrzeiten, Zähler).
     static func mono(_ size: CGFloat, _ style: Font.TextStyle = .title) -> Font {
-        .custom("Manrope", size: size, relativeTo: style).weight(.light).monospacedDigit()
+        .custom("Inter", size: size, relativeTo: style).weight(.light).monospacedDigit()
     }
 
     /// Kleine Zeile über einem Abschnitt („SAMSTAG, 19. DEZEMBER“), in Großbuchstaben, grau.
@@ -36,7 +36,7 @@ struct Kicker: View {
     }
 }
 
-/// Trenner unter einem Titel: eine feine Haarlinie (Stil „Minze“; früher doppelte Kopflinie).
+/// Trenner unter einem Titel: eine feine Haarlinie (Stil „Doppelpunkt“; früher doppelte Kopflinie).
 struct DoubleRule: View {
     var body: some View {
         Rectangle().fill(Palette.hair).frame(height: Palette.hairline)
@@ -44,7 +44,7 @@ struct DoubleRule: View {
     }
 }
 
-/// Markenzeichen: zwei Punkte (Duo) – Minze und Pfirsich.
+/// Markenzeichen: zwei Punkte (Duo) – Jade und Minze.
 struct DuoDots: View {
     var size: CGFloat = 7
     var body: some View {
@@ -119,7 +119,7 @@ struct PersonLine: View {
     }
 }
 
-/// Hervorgehobene Kachel (früher Stempelrahmen): weiche Fläche in Minze, große leichte Zahl.
+/// Hervorgehobene Kachel (früher Stempelrahmen): zarte Fläche, große leichte Zahl.
 struct Stamp: View {
     let top: String
     let big: String
@@ -152,7 +152,7 @@ struct Marked: View {
     }
 }
 
-/// Großer, weich gerundeter Knopf (Minze), optional mit Zusatz rechts („noch 4 diese Woche“).
+/// Großer, weich gerundeter Knopf (Jade), optional mit Zusatz rechts („noch 4 diese Woche“).
 struct BlockButtonStyle: ButtonStyle {
     var filled = true
     func makeBody(configuration: Configuration) -> some View {

@@ -16,9 +16,9 @@ enum AppRecipe {
             accentSecondary: Palette.marker,
             onAccent: Palette.onAccent,
             fontDesign: .default,
-            cornerRadius: 18,
+            cornerRadius: 14,
             scanSymbol: "pencil",
-            surface: .elevated,
+            surface: .outlined,
             buttonShape: .rounded,
             buttonFill: .solid,
             backdrop: .plain,
@@ -123,24 +123,24 @@ enum AppRecipe {
     }
 }
 
-/// Grundstil „Minze“ (v2, Claude-Platz 1 vorläufig bis zur Astra-Abstimmung, `entwuerfe/v2/README.md`; SOLL.md 22:55/23:00):
-/// leicht und modern – Weiß, kühles Hellgrau, Minzgrün für Zusagen, Pfirsich nur für das, was diese Woche zählt, weiche Ecken.
+/// Grundstil „Doppelpunkt“ (v2, gemeinsamer Platz 1 Claude-Blindprüfung + Astra, `entwuerfe/v2/abstimmung-stil.md`; DESIGN_STANDARD):
+/// leicht und modern – Weiß, Jade als einziger Akzent, Minze für den Doppelpunkt, keine Schatten, feine offene Linien.
 /// Alle Farben nur hier. (Namen der Werte bleiben, damit ein Stilwechsel nur diese Stelle betrifft.)
 enum Palette {
-    static let accent = dynamic(0x087F70, 0x3ED6BE)
-    static let onAccent = dynamic(0xFFFFFF, 0x04201B)
-    /// Zweiter Akzent (Pfirsich). Text darauf immer dunkel (`onMarker`), auch im Dunkelmodus.
-    static let marker = dynamic(0xFFC9B9, 0xFFB4A2)
-    static let onMarker = hex(0x13171C)
-    static let ink = dynamic(0x13171C, 0xEEF1F3)
-    static let sub = dynamic(0x6B7380, 0xA3ACB8)
-    static let hair = dynamic(0xE4E8EC, 0x2A3036)
-    static let paper = dynamic(0xF6F8F9, 0x0E1114)
-    static let card = dynamic(0xFFFFFF, 0x181C20)
-    static let tint = dynamic(0xE3F7F3, 0x123029)
+    static let accent = dynamic(0x007565, 0x54DCC0)
+    static let onAccent = dynamic(0xFFFFFF, 0x06201B)
+    /// Zweiter Akzent (Minze, Doppelpunkt/„diese Woche“). Text darauf immer dunkel (`onMarker`).
+    static let marker = dynamic(0x65DEB2, 0x98EBCF)
+    static let onMarker = hex(0x17211F)
+    static let ink = dynamic(0x17211F, 0xF1F7F5)
+    static let sub = dynamic(0x586A65, 0xA8BCB5)
+    static let hair = dynamic(0xE3EBE8, 0x2B3935)
+    static let paper = dynamic(0xFFFFFF, 0x101514)
+    static let card = dynamic(0xFFFFFF, 0x192320)
+    static let tint = dynamic(0xF3F8F6, 0x192320)
     static let warn = dynamic(0xC2362B, 0xFF8A80)
     /// Ecken von Karten und Feldern.
-    static let radius: CGFloat = 18
+    static let radius: CGFloat = 14
     /// Linie (Leiste, Trenner) und Haarlinie.
     static let rule: CGFloat = 1
     static let hairline: CGFloat = 1

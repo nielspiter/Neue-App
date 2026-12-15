@@ -35,7 +35,7 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
-        UIAppFonts: [Manrope-Variable.ttf]
+        UIAppFonts: [Inter-Variable.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "PlanDuo braucht die Kamera für das Selfie der Echtheits-Prüfung. Das Selfie geht nur zur Prüfung an den KI-Dienst und wird nicht gespeichert."
         NSPhotoLibraryUsageDescription: "PlanDuo öffnet deine Fotos, damit du Bilder für deinen Steckbrief auswählst."
