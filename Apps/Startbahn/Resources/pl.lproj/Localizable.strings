@@ -17,6 +17,8 @@
 "scan.notPass" = "To nie jest kod karty pokładowej. Zeskanuj kod kreskowy z karty.";
 "scan.noCode" = "Na obrazie nie znaleziono kodu kreskowego.";
 "scan.noCamera" = "Aparat nie może tu odczytać kodów. Wybierz zdjęcie lub zrzut ekranu karty.";
+"rights.claimNow" = "Złóż wniosek teraz";
+"me.overview" = "Przegląd";
 "day.yesterday" = "Wczoraj";
 "day.today" = "Dziś";
 "day.tomorrow" = "Jutro";

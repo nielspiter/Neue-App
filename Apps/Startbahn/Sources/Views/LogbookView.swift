@@ -25,7 +25,12 @@ struct LogbookView: View {
                         Menu {
                             Button(T("log.all")) { allYears = true }
                             ForEach(years, id: \.self) { y in Button(String(y)) { allYears = false; year = y } }
-                        } label: { FieldLabel(text: T("log.change")) }
+                        } label: {
+                            Label(T("log.change"), systemImage: "chevron.down")
+                                .labelStyle(.titleAndIcon)
+                                .font(Typo.text(14, .semibold))
+                                .foregroundStyle(Palette.accent)
+                        }
                     }
                     counters
                     SectionRow(title: T("log.places"))
@@ -85,10 +90,10 @@ struct LogbookView: View {
             .padding(.top, 22)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Rectangle().fill(Palette.hair).frame(height: 1)
-                    Rectangle().fill(Palette.accent).frame(width: max(2, geo.size.width * share), height: 2)
+                    Capsule().fill(Palette.hair).frame(height: 3)
+                    Capsule().fill(Palette.accent).frame(width: max(4, geo.size.width * share), height: 3)
                     ForEach(Array(flightMarks.enumerated()), id: \.offset) { _, x in
-                        Rectangle().fill(Palette.accent).frame(width: 1, height: 9)
+                        Rectangle().fill(Palette.ink).frame(width: 1.5, height: 11)
                             .offset(x: min(geo.size.width - 1, geo.size.width * x))
                     }
                 }

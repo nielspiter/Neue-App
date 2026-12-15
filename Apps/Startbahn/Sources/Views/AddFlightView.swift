@@ -43,9 +43,9 @@ struct AddFlightView: View {
                         .focused($focused)
                         .submitLabel(.search)
                         .onSubmit(search)
-                        .padding(12)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .padding(.top, 6)
+                        .padding(.vertical, 10)
+                        .overlay(alignment: .bottom) { Rectangle().fill(focused ? Palette.accent : Palette.hair).frame(height: focused ? 1.5 : 1) }
+                        .padding(.top, 2)
                         .accessibilityIdentifier("flightNumber")
                     Button { showScanner = true } label: {
                         Label(T("scan.button"), systemImage: "barcode.viewfinder")
@@ -139,7 +139,7 @@ struct AddFlightView: View {
             .frame(minWidth: 64, minHeight: 68)
             // Leicht: gewählt = getönte Fläche + feine Akzentlinie, sonst nur Haarlinie (Blindprüfung 15.12.).
             .background(on ? Palette.tint : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Palette.accent : Palette.hair, lineWidth: on ? 1.5 : 1))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Palette.accent : Color.clear, lineWidth: 1.5))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

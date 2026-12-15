@@ -28,6 +28,12 @@ struct RightsView: View {
                         Text(T("rights.fromFlights", open.count)).font(Typo.text(14)).foregroundStyle(Palette.muted)
                     }
                     Text(T("rights.intro")).font(Typo.text(14)).foregroundStyle(Palette.ink).padding(.top, 6)
+                    if let first = open.first {
+                        // Handlungsfähig: direkt zum Fall mit Schreiben (Blindprüfung 2, 15.12.).
+                        Button(T("rights.claimNow")) { path = [first.uuid] }
+                            .buttonStyle(BlockButtonStyle()).padding(.top, 14)
+                            .accessibilityIdentifier("claimNow")
+                    }
 
                     SectionRow(title: T("rights.flight"), trailing: T("rights.state"))
                     if candidates.isEmpty {

@@ -95,11 +95,6 @@ struct FlapText: View {
                         Text(String(ch))
                             .font(Typo.light(size * 1.6))
                             .foregroundStyle(warn ? Palette.signal : Palette.ink)
-                            .overlay(alignment: .bottom) {
-                                if ch.isNumber {
-                                    Rectangle().fill(warn ? Palette.signal : Palette.hair).frame(height: 1.5)
-                                }
-                            }
                         }
                     }
                 }
@@ -250,25 +245,22 @@ struct ConnectionStrip: View {
 struct SampleTag: View {
     var body: some View {
         Text(T("sample.tag"))
-            .font(Typo.text(9.5, .semibold, .caption2))
+            .font(Typo.text(11, .regular, .caption2))
             .foregroundStyle(Palette.muted)
-            .padding(.horizontal, 7).padding(.vertical, 3)
-            .background(Palette.surface, in: Capsule())
             .accessibilityLabel(T("sample.a11y"))
     }
 }
 
 /// Kleine umrandete Marke (Stand, „erfragen“).
+/// Stand überall gleich: Punkt + Wort (Blindprüfung 2, 15.12.: keine gemischten Pillen).
 struct OutlineTag: View {
     let text: String
-    var color: Color = Palette.ink
+    var color: Color = Palette.muted
     var body: some View {
-        Text(text)
-            .font(Typo.text(11, .semibold, .caption2))
-            .foregroundStyle(color)
-            .padding(.horizontal, 9).padding(.vertical, 4)
-            .background(color.opacity(0.1), in: Capsule())
-            .lineLimit(1)
+        HStack(spacing: 5) {
+            Circle().fill(color).frame(width: 6, height: 6)
+            Text(text).font(Typo.text(12, .semibold, .caption2)).foregroundStyle(color).lineLimit(1)
+        }
     }
 }
 

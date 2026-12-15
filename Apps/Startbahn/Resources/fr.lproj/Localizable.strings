@@ -17,6 +17,8 @@
 "scan.notPass" = "Ce n'est pas un code de carte d'embarquement. Scannez le code-barres de la carte.";
 "scan.noCode" = "Aucun code-barres trouvé sur l'image.";
 "scan.noCamera" = "L'appareil photo ne peut pas lire de codes-barres ici. Choisissez une photo ou capture de la carte.";
+"rights.claimNow" = "Réclamer maintenant";
+"me.overview" = "Aperçu";
 "day.yesterday" = "Hier";
 "day.today" = "Aujourd'hui";
 "day.tomorrow" = "Demain";

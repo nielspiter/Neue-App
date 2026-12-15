@@ -17,6 +17,8 @@
 "scan.notPass" = "Das ist kein Bordkarten-Code. Bitte den Strichcode der Bordkarte scannen.";
 "scan.noCode" = "Auf dem Bild wurde kein Strichcode gefunden.";
 "scan.noCamera" = "Die Kamera kann hier keine Strichcodes lesen. Wählen Sie ein Foto oder Bildschirmfoto der Bordkarte.";
+"rights.claimNow" = "Jetzt fordern";
+"me.overview" = "Überblick";
 "day.yesterday" = "Gestern";
 "day.today" = "Heute";
 "day.tomorrow" = "Morgen";

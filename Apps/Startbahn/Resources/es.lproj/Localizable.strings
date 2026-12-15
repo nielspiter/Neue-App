@@ -17,6 +17,8 @@
 "scan.notPass" = "No es un código de tarjeta de embarque. Escanee el código de barras de la tarjeta.";
 "scan.noCode" = "No se encontró ningún código de barras en la imagen.";
 "scan.noCamera" = "La cámara no puede leer códigos aquí. Elija una foto o captura de la tarjeta.";
+"rights.claimNow" = "Reclamar ahora";
+"me.overview" = "Resumen";
 "day.yesterday" = "Ayer";
 "day.today" = "Hoy";
 "day.tomorrow" = "Mañana";

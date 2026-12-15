@@ -92,13 +92,14 @@ enum Palette {
     static let accent = dynamic(0x9C1A9A, 0xE58BE2)
     static let onAccent = dynamic(0xFFFFFF, 0xFFFFFF)
     static let ink = dynamic(0x142338, 0xEEF2F8)
-    /// Verspätung und Geld: derselbe Akzent (ein Akzent), Text daneben sagt die Bedeutung.
-    static let signal = dynamic(0x9C1A9A, 0xE58BE2)
+    /// Verspätung und Geld: eigene Warnfarbe Bernstein, immer mit Wort daneben (Blindprüfung 2, 15.12.:
+    /// Orchidee nur für Bedienung – Knöpfe, Auswahl, Reiter, Doppelpunkt).
+    static let signal = dynamic(0xB45309, 0xF5A05A)
     static let good = dynamic(0x087052, 0x3CC79A)
     static let muted = dynamic(0x58687D, 0x9AA8BB)
     static let hair = dynamic(0xDCE3EC, 0x253041)
     static let tint = dynamic(0xF6E9F6, 0x2E1830)
-    static let signalTint = dynamic(0xF6E9F6, 0x2E1830)
+    static let signalTint = dynamic(0xFDF0E4, 0x3A2614)
     static let surface = dynamic(0xEEF2F7, 0x161C26)
     static let paper = dynamic(0xF7F9FC, 0x0B0E14)
     static let card = dynamic(0xFFFFFF, 0x121821)

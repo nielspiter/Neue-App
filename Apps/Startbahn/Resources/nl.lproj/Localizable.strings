@@ -17,6 +17,8 @@
 "scan.notPass" = "Dit is geen instapkaartcode. Scan de streepjescode op de instapkaart.";
 "scan.noCode" = "Geen streepjescode gevonden in de afbeelding.";
 "scan.noCamera" = "De camera kan hier geen streepjescodes lezen. Kies een foto of schermafbeelding van de instapkaart.";
+"rights.claimNow" = "Nu claimen";
+"me.overview" = "Overzicht";
 "day.yesterday" = "Gisteren";
 "day.today" = "Vandaag";
 "day.tomorrow" = "Morgen";

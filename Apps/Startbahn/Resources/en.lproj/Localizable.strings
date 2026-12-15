@@ -17,6 +17,8 @@
 "scan.notPass" = "That is not a boarding pass code. Please scan the barcode on the boarding pass.";
 "scan.noCode" = "No barcode was found in the image.";
 "scan.noCamera" = "The camera cannot read barcodes here. Choose a photo or screenshot of the boarding pass.";
+"rights.claimNow" = "Claim now";
+"me.overview" = "Overview";
 "day.yesterday" = "Yesterday";
 "day.today" = "Today";
 "day.tomorrow" = "Tomorrow";
