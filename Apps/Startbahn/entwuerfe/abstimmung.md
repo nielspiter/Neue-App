@@ -53,3 +53,10 @@ Entscheidung (Annahme): Orchidee bleibt vorläufig nur für Bedienung; endgülti
 Umgesetzt (Commit 6cc572f7): Warnfarbe Bernstein #B45309 für Verspätung/Geld, Ziffern ohne Striche, Stand überall Punkt + Wort, „Jetzt fordern“ auf Rechte,
 Nummernfeld mit feiner Linie, Tageskarten ohne Rahmen, kräftigere Erdlinie, erkennbarer Jahr-Umschalter, Überschrift „Überblick“ im Ich-Reiter.
 Abo-Block im Ich-Reiter (Kern): Funkel-Symbol, „ABO“ in Großbuchstaben, dunkle Vollfläche → an die Steuerung gemeldet.
+
+
+## Blindprüfung 3 (15.12.2026 ~05:20 Wien, neuer Claude-Unter-Agent) – letzte Claude-Runde
+Ergebnis **64/100, nicht bestanden**: (c) Orchidee praktisch gleich ManuLinea #A3229E / Fonotinta #8C1C9A; drei Akzente zu viel; schwere Knöpfe; Bordkarte doppelt.
+Umgesetzt (Commit c3b9fdb9, Annahme ohne Rückfrage): **Rollfeld-Grün #2F7A14** (größte freie Lücke 83–137°, 5,4:1 auf Weiß; Idee: grüne Mittellinien-Befeuerung
+der Rollwege = „freie Fahrt“), nur noch ein Akzent (Verspätung/Geld neutral mit Wort), Kapsel-Hauptknopf 50 pt, Zweitaktionen als Textverweis, Treffer in „Suche“
+als Zeile, „Beispiel“ statt Großbuchstaben, App-Symbol grün. Nach drei Claude-Runden entscheidet Astra (`frage-design-flugtracker-3`) mit; bis dahin gilt dieser Stand.
