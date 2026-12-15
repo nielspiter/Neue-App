@@ -39,7 +39,7 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   (e) Grau #6B6B70, IP-Zeilen 13 pt, Rad-Striche `Palette.tick` 1,5 pt; (f) Ergebnis-Kopf: Typenschild-Vorschau 96 pt + Haken/Zeichen + Urteil;
   (g) Geräte-Aktionen im „…“-Menü (neuer Text `devices.actions`, 8 Sprachen), Stumm-Symbol 22 pt gefüllt.
   „Linker Rand“ aus (d) als Seitenränder 16 pt verstanden (unverändert).
-- Prüflauf 49444630308 (Merge aea49464) wartet auf Mac; alter Lauf 49444046155 abgebrochen (überholt).
+- Prüflauf 49444630308 (Merge aea49464) GRÜN (15.12. 03:43 Wien): Design v2 + a–g + Google-TV-Texteingabe kompilieren, Tests grün. Alter Lauf 49444046155 abgebrochen.
 - Vorschau v2.1: `entwuerfe/v2-1-leicht.html` + `bilder/v2-1-leicht.png` (Frage fernbedienung-entwuerfe-v2.json nennt sie zuerst). Renderskript:
   Playwright `page.screenshot(fullPage)` bei 1720×960.
 - TestFlight vorbereitet: App-ID com.nielspiter.schaltpult angelegt (Apple einrichten, Lauf 49445001971); App-Eintrag in App Store Connect FEHLT →
