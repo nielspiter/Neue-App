@@ -13,6 +13,14 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
   bis 3 Runden, Ergebnis abstimmung.md, Platz 1 ggf. tauschen (Stil zentral in Sources/Style.swift), (3) CI grün machen, TestFlight (1×/Tag),
   (4) Übersetzungen gegenlesen lassen, (5) Lichtung in scripts/aktive_apps.txt + docs/VARIANTEN.md: bei der Steuerung beantragt (Meldung), nicht selbst ändern.
 
+## Stand 15.12.2026 ~04:10 Wien (Teil 4, Wecker 1) – ZUERST LESEN
+- ASTRA-GUTHABEN LEER: alle Konzept-Gegenlesen-Läufe seit 02:27 UTC scheitern mit 429 insufficient_quota → an Steuerung gemeldet
+  (koordination/meldungen/an-steuerung.md). Astra-Aufträge frage-prio-design-lichtung-v2-1 / frage-logo-fotosaldo-1 bleiben in anfrage.txt und
+  werden nachgeholt, sobald es geht (Ergebnisdateien prüfen). Keine Läufe starten, solange das Guthaben leer ist.
+- SYMBOL vorläufig: blinder Claude-Prüfer Platz 1 S2 = C2 Waage (27 Pkt., marke/symbole-fotosaldo/bewertung-runde1-claude.md); verbessert als C2b
+  (weißer Grund, dicker Azur-Balken, großes Foto links unten, 3 Screenshot-Kacheln rechts, schwarzer Drehpunkt) → icon_motif.py neu, AppIcon icon.png
+  erzeugt (scripts/make_icon.py ... "#FFFFFF" "#F6F7F9" icon_motif.py). Runde 2 mit Astra offen.
+
 ## Stand 15.12.2026 ~03:45 Wien (Teil 4) – ZUERST LESEN
 - Umbau nach Platz 1 FERTIG (alles ungebaut): BalanceView = Auszug (Kopf „Gelöscht“, Posten −MB aus DeletionResult.lines, „Kann noch weg“ =
   remaining, Karte „Noch 30 Tage zurückholbar“ + Weg + Fotos öffnen, 6-Monats-Säulen, „tatsächlich frei: nicht gemessen“); ExpiredView = Karten je Art,
