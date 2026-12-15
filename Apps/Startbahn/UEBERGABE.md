@@ -43,6 +43,10 @@ Wecker „Wecker › Flug-Tracker (stündlich)“ legt die Steuerung an – kein
 - Symbol neu (`marke/symbol-avinota.svg`, `node marke/render_symbol.js`). Ordner/Ziel heißen weiter `Startbahn` (nur Arbeitsname, kein Kundentext).
 - Offen aus Astra: größere Datumswahl beim Hinzufügen; Rechte-Hinweis in FR–PL an DE/EN angleichen; Marken-Registerprüfung Avinota.
 
+## Übergabe an Teil 3 (15.12.2026 03:55 Wien)
+- Nachfolger-Chat „1 App-Programmierung › Flug-Tracker (Teil 3)“ (session_017o49zCvcFRRytqmm2YZM9s) gestartet; neuer Wecker trig_01BtfLuxd3ZVdAW8CVAuzFA8 zeigt auf ihn.
+- Alter Wecker trig_017GmHAKupsTgGmH4kWQThaJ (auf Teil 2) ließ sich nicht automatisch löschen → Inhaber/Steuerung bitte löschen; bis dahin weckt er Teil 2, der dann still endet.
+
 ## Nächste Schritte (in dieser Reihenfolge)
 1. Blindprüfung „leicht, menschlich, nicht KI“ des eingebauten Taktlinie-Stands durch Claude-Unter-Agent (DESIGN_STANDARD 4); Datumswahl größer; Texte FR–PL nachziehen.
 2. Marke: Avinota in EUIPO/USPTO/App Store prüfen (Hürde), Abschnitt „Marke und Gestaltung“ in SOLL.md ausbauen.
