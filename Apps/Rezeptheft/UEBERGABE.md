@@ -39,6 +39,15 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
   (16 fehlen noch; wichtigste Lücken: Teilen-Erweiterung, Einkaufsliste teilen/exportieren, Sicherung/Import aus Paprika, Tags/Filter/Favoriten, „gekocht“-Anzeige
   und Plan verschieben). Achtung: ReciMe fasst Zutaten evtl. inzwischen zusammen (WhistleOut) → Vorsprung V1 prüfen (Video Nr. 14).
 
+## Stand 15.12. ca. 04:00 Wien (gilt vor allem Älteren)
+- Projektstandard Design (`koordination/DESIGN_STANDARD.md`, 14.12. 23:25) hat Vorrang: Bonschiene verworfen. Neu: `entwuerfe/v3/` Grundstil **Safranfaden**
+  (#F6F7F9, weiße Karten, Systemschrift, Akzent Safran #F59614, schwarzer Pillenknopf); Platz 1 je Bildschirm aus den Runden 1–3 abgeleitet.
+  Blindtest §4: Claude-Prüfer bestanden (`v3/blindtest-claude.md`), Astra `frage-design-rezepte-4` ausstehend; Astra-Eigenentwurf `frage-design-rezepte-entwurf-2` ausstehend
+  → danach Blindwahl gemeinsam (bis 3 Runden). Akzentfamilie Orange liegt nah an einer anderen App (Register prüfen).
+- App: helles Design eingebaut (4a2ea73e, `Views/Style.swift`, eigene Schriften entfernt). Prüflauf 49441339618.
+- Name Runde 3: Claude-Prüfer CookTab 23 > MenuPin 22 > Dishtab 21 > Cookrail 20 (`marke/namen-r3-claude-blind.md`; CookClip existiert schon).
+  Astra `frage-name-rezepte-3` ausstehend → Ergebnis übernehmen, Symbol (Claude ≥ 3 SVG + Astra), Eintrag HUERDEN.md (amtliche Markenprüfung).
+
 ## Stand 14.12. ca. 22:10 Wien
 - Astra Runde 1 (`docs/qualitaet/gegenlesen/frage-design-rezepte-1.md`): einig 6/8 + Grundstil; Runde 2 als `frage-design-rezepte-2` eingereiht (Tafeln `eingabe/design-rezepte/r2/`).
   Runde 2 bereits in der App (Commit 5419cd05: Bon-Reiter-Menüleiste, Kochmodus mit Stand-Merken, Einkauf „Im Laden“, Kleinpunkte). `entwuerfe/abstimmung.md` führt die Runden.
