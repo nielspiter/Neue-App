@@ -64,7 +64,7 @@
 "me.settings" = "Einstellungen";
 "me.watching" = "Auf Wache";
 "paywall.b.after" = "Nachkauf-Wache: Geld zurück bei Preissenkung";
-"paywall.b.background" = "Prüfung im Hintergrund, etwa stündlich";
+"paywall.b.background" = "Prüfung im Hintergrund (iOS bestimmt den Zeitpunkt)";
 "paywall.b.noads" = "Keine Werbung, keine Deals-Flut";
 "paywall.b.unlimited" = "Wachen gleichzeitig";
 "paywall.free" = "Gratis: %d Wachen, Prüfung beim Öffnen.";

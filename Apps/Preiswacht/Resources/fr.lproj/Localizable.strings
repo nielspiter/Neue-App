@@ -64,7 +64,7 @@
 "me.settings" = "Réglages";
 "me.watching" = "Surveillés";
 "paywall.b.after" = "Surveillance après achat : remboursement si le prix baisse";
-"paywall.b.background" = "Vérification en arrière-plan, environ toutes les heures";
+"paywall.b.background" = "Vérification en arrière-plan (iOS choisit le moment)";
 "paywall.b.noads" = "Sans publicité, sans avalanche de bons plans";
 "paywall.b.unlimited" = "Surveillances en même temps";
 "paywall.free" = "Gratuit : %d surveillances, vérifiées à l'ouverture.";

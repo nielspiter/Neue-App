@@ -64,7 +64,7 @@
 "me.settings" = "Settings";
 "me.watching" = "Watching";
 "paywall.b.after" = "After-purchase watch: money back when prices drop";
-"paywall.b.background" = "Background checks, about hourly";
+"paywall.b.background" = "Background checks (iOS decides when)";
 "paywall.b.noads" = "No ads, no deal flood";
 "paywall.b.unlimited" = "Watches at once";
 "paywall.free" = "Free: %d watches, checked when you open the app.";

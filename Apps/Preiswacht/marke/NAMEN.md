@@ -59,3 +59,16 @@ Claude-Erwiderung: Einwände zu „Low“ und „Tag“ treffen zu; LimitBell sa
 (limite/límite/limiet/limit), 9 Zeichen, kein Billig-Anklang. Websuche 15.12.: keine App/Marke „LimitBell“ (nur Limit-Apps zur Bildschirmzeit, andere Klasse).
 **Ergebnis: LimitBell** (Claude übernimmt Astras Platz 1 → Einigkeit, keine 3. Runde nötig). Amtliche Markenrecherche + Domain = Hürde vor Veröffentlichung.
 Logo: Astra bewertet „Kerbe“ als besten unserer Entwürfe (19/25); bleibt vorerst App-Symbol. Astras Entwurf D („Schwellenklang“, Glocke an Schwelle) als Kandidat für Logo-Runde 3.
+
+## Logo-Runde 3 (15.12.2026, Teil 5) – zum Namen LimitBell
+Kandidaten (blind P–S): F Glockenmarke (Claude, Umriss auf Weiß), A Kerbe (bisher), D Schwellenklang (Astra), E Schwellenklang mit Kerbe (Claude). Übersicht `logo/runde3-uebersicht.png`.
+
+| Logo | blind (Claude-Unter-Agent) /25 | Astra Runde 2 /25 |
+|---|---|---|
+| D Schwellenklang (Astra) | **23** | **22** |
+| E Schwellenklang + Kerbe | 20 | – |
+| A Kerbe | 15 | 19 |
+| F Glockenmarke | 12 (generisch) | – |
+
+Einigung Claude + Astra: **D „Schwellenklang“** (Glocke in Preisschild-Form, gelbe Schwelle, Klöppel darunter). Feinschliff nach Blindhinweisen: 10 % mehr Rand, Fuge zwischen Glocke und Schwelle,
+Schwelle dünner, runder Klöppel, Gelb #F5C400, Loch größer → `logo/g-schwellenklang-final.svg`, jetzt App-Symbol (`Resources/Assets.xcassets/AppIcon.appiconset/icon.png`). Kerbe bleibt als Reserve.

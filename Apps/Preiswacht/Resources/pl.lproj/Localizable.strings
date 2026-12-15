@@ -64,7 +64,7 @@
 "me.settings" = "Ustawienia";
 "me.watching" = "Pilnowane";
 "paywall.b.after" = "Pilnowanie po zakupie: zwrot, gdy cena spadnie";
-"paywall.b.background" = "Sprawdzanie w tle, mniej więcej co godzinę";
+"paywall.b.background" = "Sprawdzanie w tle (iOS decyduje kiedy)";
 "paywall.b.noads" = "Bez reklam, bez zalewu promocji";
 "paywall.b.unlimited" = "Pilnowane ceny naraz";
 "paywall.free" = "Za darmo: %d ceny, sprawdzane przy otwarciu.";

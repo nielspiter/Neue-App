@@ -64,7 +64,7 @@
 "me.settings" = "Ajustes";
 "me.watching" = "Vigilando";
 "paywall.b.after" = "Vigilancia tras la compra: dinero de vuelta si baja el precio";
-"paywall.b.background" = "Comprobación en segundo plano, aprox. cada hora";
+"paywall.b.background" = "Comprobación en segundo plano (iOS decide cuándo)";
 "paywall.b.noads" = "Sin anuncios, sin avalancha de ofertas";
 "paywall.b.unlimited" = "Precios vigilados a la vez";
 "paywall.free" = "Gratis: %d precios, se comprueban al abrir la app.";

@@ -64,7 +64,7 @@
 "me.settings" = "Instellingen";
 "me.watching" = "Bewaakt";
 "paywall.b.after" = "Bewaking na aankoop: geld terug als de prijs daalt";
-"paywall.b.background" = "Controle op de achtergrond, ongeveer elk uur";
+"paywall.b.background" = "Controle op de achtergrond (iOS bepaalt wanneer)";
 "paywall.b.noads" = "Geen reclame, geen stortvloed aan deals";
 "paywall.b.unlimited" = "Bewaakte prijzen tegelijk";
 "paywall.free" = "Gratis: %d prijzen, gecontroleerd bij openen.";

@@ -64,7 +64,7 @@
 "me.settings" = "Impostazioni";
 "me.watching" = "Sorvegliati";
 "paywall.b.after" = "Sorveglianza dopo l'acquisto: rimborso se il prezzo scende";
-"paywall.b.background" = "Controllo in background, circa ogni ora";
+"paywall.b.background" = "Controllo in background (iOS sceglie quando)";
 "paywall.b.noads" = "Niente pubblicità, niente valanga di offerte";
 "paywall.b.unlimited" = "Prezzi sorvegliati insieme";
 "paywall.free" = "Gratis: %d prezzi, controllati all'apertura.";
