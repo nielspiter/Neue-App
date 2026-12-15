@@ -5,14 +5,14 @@
   "zustaendig": "Konto 2",
   "leitbild": "NordVPN",
   "kurz": "VPN zur eigenen FRITZ!Box: 1 Tipp nach Hause, Auto-Schutz in fremden WLANs, WLAN-Prüfung. Kein Server-Abo.",
-  "aktualisiert": "2026-12-15T05:00:00+01:00",
+  "aktualisiert": "2026-12-15T05:20:00+01:00",
   "von": "1 App-Programmierung › VPN (Teil 6, Konto 2)",
   "ampel": "gruen",
   "fortschritt": 72,
-  "stand": "WireGuard fertig und freigeschaltet (Prüflauf grün). Astras Prüfung der App-Store-Texte und Übersetzungen ist eingearbeitet: neue Store-Texte in 8 Sprachen, 178 App-Texte verbessert. Neu: Aufklärungs-Seite „Deine VPN-Verbindung und deine Daten“ vor der ersten Einrichtung (Apple-Regel für VPN-Apps). Prüflauf dazu läuft.",
+  "stand": "WireGuard fertig und freigeschaltet (Prüflauf grün). Astras Prüfung der App-Store-Texte und Übersetzungen ist eingearbeitet: neue Store-Texte in 8 Sprachen, 178 App-Texte verbessert. Neu: Aufklärungs-Seite „Deine VPN-Verbindung und deine Daten“ vor der ersten Einrichtung (Apple-Regel für VPN-Apps). Prüflauf grün (62 Tests). Entwurf der Datenschutz- und Hilfeseite liegt (docs/homevia/).",
   "stand_datum": "2026-12-15",
-  "naechstes": "Prüflauf auswerten; Datenschutzerklärung als Webseite vorbereiten; Test auf echtem iPhone per TestFlight, sobald der App-Eintrag da ist.",
-  "niels_muss": "App in App Store Connect anlegen: Bundle-ID com.nielspiter.heimtunnel, Name vorläufig Homevia. Neu: zusätzlich die Kennung com.nielspiter.heimtunnel.tunnel (für WireGuard) – legt das Einrichtungs-Skript an, wenn es läuft.",
+  "naechstes": "Test auf echtem iPhone per TestFlight, sobald der App-Eintrag da ist; Datenschutzseite: Name/Anschrift eintragen lassen und verlinken.",
+  "niels_muss": "1) App in App Store Connect anlegen: Bundle-ID com.nielspiter.heimtunnel (Name vorläufig Homevia) und zusätzlich com.nielspiter.heimtunnel.tunnel (WireGuard). 2) In docs/homevia/privacy.html und support.html Name, Anschrift und E-Mail eintragen (wie bei den anderen Apps).",
   "aufgaben": [
     {
       "nr": 1,
@@ -447,9 +447,9 @@
       "nr": 47,
       "phase": "Bau",
       "titel": "Aufklärung zu VPN und Daten vor der ersten Einrichtung (Apple 5.4)",
-      "status": "in Arbeit",
+      "status": "erledigt",
       "datum": "2026-12-15",
-      "ergebnis": "gebaut, Prüflauf 49447807887",
+      "ergebnis": "Prüflauf 49447807887 grün",
       "link": "",
       "stunden": 1
     },
@@ -457,9 +457,9 @@
       "nr": 48,
       "phase": "Freigabe",
       "titel": "Hürde: Datenschutzerklärung als Webseite",
-      "status": "offen",
+      "status": "in Arbeit",
       "datum": "",
-      "ergebnis": "",
+      "ergebnis": "Entwurf docs/homevia/privacy.html, wartet auf Name/Anschrift",
       "link": "",
       "stunden": 2
     }
