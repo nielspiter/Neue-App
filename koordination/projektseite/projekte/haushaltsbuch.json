@@ -5,12 +5,12 @@
   "zustaendig": "Konto 2",
   "leitbild": "Finanzguru (DE: 4,7 bei ca. 115–127 Tsd. Bewertungen, ca. 3/4 der Kategorie; Umsatz 2025 ca. 40 Mio €); Hand-Eingabe: Money Manager (Realbyte)",
   "kurz": "Monatsrest: Haushaltsbuch ohne Bankzugang – Kassenbon fotografieren, KI ordnet ein, Daten bleiben auf dem iPhone.",
-  "aktualisiert": "2026-12-15 02:55",
+  "aktualisiert": "2026-12-15",
   "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
   "ampel": "gelb",
   "fortschritt": 40,
-  "stand": "Neuer leichter Stil „Frühlicht“ eingebaut; Prüflauf 49441808819 läuft (ein Klammerfehler behoben). Testversion wartet auf den App-Eintrag bei Apple (Inhaber). Astra bewertet die neuen Entwürfe blind.",
-  "stand_datum": "2026-12-14",
+  "stand": "Neues leichtes Aussehen „Frühlicht“ eingebaut, Prüflauf 49441808819 baut gerade. Astra-Runde 1 ausgewertet: Einigkeit bei 4 von 7 Bildschirmen; Bon und Töpfe werden nach Astras Vorschlag umgebaut, Runde 2 mit Astras eigenen Entwürfen läuft. Testversion wartet auf den App-Eintrag bei Apple.",
+  "stand_datum": "2026-12-15",
   "naechstes": "Neue leichte Grundstile (Claude ≥ 3, Astra ≥ 3) und alle Bildschirm-Varianten, Abstimmung, Platz 1 einbauen; Testversion prüfen.",
   "niels_muss": "App-Eintrag „Monatsrest“ in App Store Connect anlegen (Frage auf der Projektseite, ca. 3 Minuten).",
   "aufgaben": [
@@ -333,7 +333,7 @@
       "titel": "Varianten überarbeiten: Grundstile + alle Bildschirme leicht und modern (Cal AI-Vorbild, kein Beige), Claude ≥ 3 + Astra ≥ 3, Abstimmung, Platz 1 einbauen",
       "status": "in Arbeit",
       "datum": "",
-      "ergebnis": "4 leichte Grundstile + 7×5 Varianten fertig (Platz 1 Frühlicht), Frage haushaltsbuch-entwuerfe-v2; Einbau läuft; Astra blind angefragt",
+      "ergebnis": "Frühlicht eingebaut (Prüflauf 49441808819). Astra Runde 1: Einigkeit Monat/Tippen/Buchungen/Fix; Bon → „Foto mit Nummern“, Töpfe → feine Balken (gemeinsamer Wert höher); Runde 2 mit Astras 14 eigenen Entwürfen läuft (Apps/Monatsrest/entwuerfe/abstimmung.md)",
       "link": "",
       "stunden": 6
     }
@@ -420,6 +420,6 @@
     "konto": 2,
     "chat": "1 App-Programmierung › Haushaltsbuch (Teil 3)",
     "sitzung": "session_017o49zEe4t8tvzosWZ6yW8n",
-    "zeit": "2026-12-15 02:55 Wien"
+    "zeit": "2026-12-15 03:40 Wien"
   }
 }
