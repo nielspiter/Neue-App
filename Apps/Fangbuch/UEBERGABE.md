@@ -10,7 +10,7 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
 - Feinschliff 1–5 GEBAUT (nicht kompiliert bis Prüflauf): `LengthBar` (FangComponents) in jeder Fangzeile; `DayLine` auf Heute (WaterView);
   caption/caption2 → footnote, label(10/11) → 12/13; `CatchResultView.asksForMeasure` (measure/borderline → Hauptknopf „Messwert eintragen“,
   neuer Text `result.measure.primary`), Schicksal (Zurückgesetzt/Entnommen) in der Zeile unter dem Knopf. Rekord-Karte gab es auf Heute schon nicht mehr.
-- Prüflauf ohne [skip ci] mit diesem Push gestartet → grün: Testversion über testflight.yml (app=Fangbuch), dann Fotos.
+- Prüflauf 49446935196 **grün** (d2bef469). Testversion 4 (Finmetra, Messbrett + Feinschliff): TestFlight-Lauf 49451000524. Danach Fotolauf (screenshots.yml, apps=Fangbuch).
 
 ## STAND FÜR TEIL 5 (15.12. ~03:40 Wien, von Teil 4) – hier anfangen
 - Name **Finmetra** + Symbol (Fisch im Messbrett, Petrol) eingebaut (marke/NAME.md). Hürde Markenprüfung in koordination/HUERDEN.md.
