@@ -1,11 +1,11 @@
 {
   "id": "zutatenklar",
   "leitbild": "Yuka",
-  "stand": "Neuer Name Listinta (Einigung mit Astra), leichtes Aussehen eingebaut, Prüflauf grün (177 Tests), Testversion wird zu TestFlight hochgeladen.",
+  "stand": "Erste Testversion „Listinta“ auf TestFlight (leichtes Aussehen, 8 Sprachen, 177 Tests grün).",
   "stand_datum": "2026-12-15",
   "ampel": "gruen",
   "fortschritt": 64,
-  "naechstes": "TestFlight-Upload prüfen; App-Symbol nach Astra-Einigung einbauen; Bildschirmfotos und Blindtest des neuen Aussehens",
+  "naechstes": "App-Symbol nach Astra-Einigung einbauen; Bildschirmfotos + Blindtest des neuen Aussehens; Rückmeldung am iPhone",
   "niels_muss": "Nichts nötig. Platz 1 nach der Astra-Abstimmung gilt als vorab freigegeben; andere Entwürfe bleiben wählbar.",
   "leitbild_info": {
     "apple_login": "unklar (Konto ist Pflicht laut Verbraucherzentrale; Anmeldearten nicht belegt)",
@@ -37,8 +37,8 @@
     },
     {
       "titel": "Bau Platz 1 (Stil Zutatenverzeichnis) mit 8 Sprachen bis erste Testversion (TestFlight)",
-      "datum": "2026-12-17",
-      "status": "läuft",
+      "datum": "2026-12-15",
+      "status": "erledigt",
       "schaetzung": true
     },
     {
@@ -449,9 +449,9 @@
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Listinta hochgeladen (Lauf 49438537401), Prüflauf grün mit 177 Tests",
       "link": "",
       "stunden": 2
     },
