@@ -436,6 +436,34 @@ Zieh-Regel.
 - **Wie Menschen uns finden:** „Zecke erkennen“, „Insekt bestimmen“
 - **Abstand und Gruppe:** Natur; Gesundheitshinweis Arzt
 
+## Vom Inhaber gesetzt (15.12.2026): Pharmazie-Ideen für Gründerförderung
+
+Herkunft: Gespräch mit dem Inhaber am 15.12.2026 über eine mögliche UG und Gründerstipendien (EXIST über die Uni Bonn,
+Gründungsstipendium Mecklenburg-Vorpommern). Fördergeber verlangen eine innovative Idee mit eigenem Fachwissen; ein
+weiterer Kalorienzähler reicht dafür nicht. Der Inhaber ist Pharmaziestudent, das ist der Vorsprung. Beide Ideen hat
+der Inhaber ausdrücklich aufgenommen. Sie stehen außerhalb der Punkte-Rangliste und werden nicht nach der Zieh-Regel,
+sondern nach seiner Entscheidung gezogen. Noch nicht bewertet, nicht gebaut (Pause bis 16.12. 11:00 gilt).
+
+### P1. Essen-und-Medikamente-Abgleich (Arbeitsname)
+
+- Idee: Die App kennt die Medikamente des Nutzers und gleicht Mahlzeiten (Foto oder Eingabe) damit ab. Sie weist auf
+  bekannte Wechselwirkungen hin, zum Beispiel Grapefruit mit bestimmten Blutdrucksenkern oder Milchprodukte mit
+  bestimmten Antibiotika.
+- Mögliche Anbindung: als Bereich in GainPlate oder als eigene App auf demselben Kern.
+- Achtung: Die Ausschluss-Regel oben („Medikamente und Wechselwirkungen“, „Medizinprodukt ungeklärt“) trifft diese
+  Idee. Der Inhaber hat sie trotzdem aufgenommen; vor jedem Bau klären: Ist das ein Medizinprodukt (MDR)? Woher kommen
+  geprüfte Wechselwirkungsdaten (Lizenz)? Siehe koordination/HUERDEN.md (Eintrag vom 15.12.2026).
+- Förderwert: hoch (Fachwissen + Software, passt zu EXIST).
+
+### P2. KI-Beratungshilfe für die Apotheke (Arbeitsname)
+
+- Idee: Eine KI unterstützt Apothekenpersonal bei der Beratung am Tresen (zum Beispiel Rückfragen, Hinweise,
+  Beratungsleitfäden), gedacht für Fachpersonal, nicht für Laien.
+- Mögliche Anbindung: zuerst prüfen, ob das als Bereich ins Apotheken-Gehirn (Repo nielspiter/apotheken-gehirn) passt,
+  statt als eigene App.
+- Achtung: keine Patientendaten an fremde Server; Medizinprodukt-Frage wie bei P1.
+- Förderwert: hoch (B2B, Fachwissen, passt zu EXIST).
+
 ## Vorrat aus den eigenen Apps
 
 Maßgeblicher Vorschlag ist seit dem 28.11. abends `docs/KOMPROMISS.md` (**nicht entschieden**, das tut der Inhaber;
@@ -480,6 +508,8 @@ Führerschein-Theorie (Fragen lizenzpflichtig; zurück auf die Liste nur mit Ja 
 (Runde 2: kaum Zahlgrund, Zielort Pfotencheck zum Archiv vorgeschlagen).
 
 ## Änderungen je Runde
+
+- 15.12.2026: Abschnitt „Vom Inhaber gesetzt“ mit P1 und P2 (Pharmazie-Ideen) ergänzt.
 
 - **Runde 2 (30.11.):** Gewichte an Kaufart und Messlatte 3.2 angepasst (neues Kriterium W, Nr. 23, 33, 34). 16
   Store-Seiten geöffnet, obere 10 auf [B] gebracht. Neu: Fahrtenbuch, Teststreifen-Leser, Zählerstand-Buch,
