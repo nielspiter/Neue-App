@@ -29,6 +29,11 @@ Stand 14.12.2026 22:15 Wien. Zweig claude/laufen-leitbild (von claude/project-th
 ## Stand 15.12. ca. 03:15
 - CI grün (Lauf 49404645521, 412b9b75). „Apple einrichten“ (49443711052): App-ID com.nielspiter.hausrunde angelegt; App-Eintrag in App Store Connect fehlt → Frage laufen-appstore-eintrag.json (cznay1).
 
+## Stand 15.12. (Teil 3)
+- Name: Claude-Vorschläge marke/namen-claude.md (Platz 1 **Lapio**, dann Laprio, Orbilo) + 3 Symbole (SVG). Astra-Auftrag frage-name-laufen-1 auf cznay1 eingereicht
+  (Ergebnis kommt als docs/qualitaet/gegenlesen/frage-name-laufen-1.md). Danach blinde gemeinsame Rangliste → Name übernehmen (texte/strings4.py INFO, Recipe.displayName).
+- Akzent #2F5BFF zu nah an Kilovia-Kobalt #1F4FD8 → Astra schlägt mit dem Namen eine eigene Akzentfarbe vor; danach Style.swift + STILREGISTER.
+
 ## Nächste Schritte (Teil 2/3)
 1. Sobald die Frage „Erledigt“ hat (koordination/projektseite/antworten/) oder „Apple einrichten“ den Eintrag meldet:
 2. TestFlight-Lauf (einmal am Tag): Workflow „TestFlight“ mit Ordner Hausrunde. Abo-IDs/App-ID in App Store Connect = Teil des Inhabers (docs/EINRICHTUNG.md).
