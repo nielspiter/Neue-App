@@ -4,9 +4,16 @@ import PhotoCore
 @main
 struct VorfahrtApp: App {
     @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: AppRecipe.demoResult)
-    @State private var store = LearningStore(bank: QuestionBank.load(language: AppLang.current))
+    @State private var store: LearningStore
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
+
+    init() {
+        let s = LearningStore(bank: QuestionBank.load(language: AppLang.current))
+        // Nur für automatische Bildschirmfotos in der CI.
+        if UserDefaults.standard.bool(forKey: "seedDemo") { s.seedDemo() }
+        _store = State(initialValue: s)
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -23,7 +30,7 @@ struct VorfahrtApp: App {
             .environment(store)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(.light)
             .id(language)
             .onChange(of: language) { _, _ in
                 store.reload(bank: QuestionBank.load(language: AppLang.current))

@@ -121,6 +121,8 @@
 "signs.certainty.high" = "Affidabilità alta";
 "signs.certainty.low" = "Affidabilità bassa: guarda bene";
 "signs.certainty.medium" = "Affidabilità media";
+"signs.demo.meaning" = "Lascia passare prima il traffico dell’altra strada. Aspetta se serve.";
+"signs.demo.todo" = "A differenza dello stop, non devi sempre fermarti.";
 "signs.error" = "Non ha funzionato. Riprova più tardi.";
 "signs.freeLeft" = "Ancora %ld di %ld foto gratis";
 "signs.intro" = "Hai visto un cartello e hai dubbi? Scatta una foto: nome, significato e domande.";

@@ -11,7 +11,8 @@ struct Session: Identifiable {
 
 @MainActor @Observable
 final class AppNav {
-    var tab = "today"
+    /// Startplatz; `-startTab topics|exam|signs|me` nur für automatische Bildschirmfotos.
+    var tab = UserDefaults.standard.string(forKey: "startTab") ?? "today"
     var session: Session?
 }
 
@@ -50,7 +51,7 @@ struct RootView: View {
         }
         .asphalt()
         .environment(nav)
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
         .fullScreenCover(item: $nav.session) { s in
             SessionView(session: s).environment(store).environment(nav).environment(core)
         }

@@ -121,6 +121,8 @@
 "signs.certainty.high" = "Fiabilidad alta";
 "signs.certainty.low" = "Fiabilidad baja: mira bien";
 "signs.certainty.medium" = "Fiabilidad media";
+"signs.demo.meaning" = "Deja pasar primero al tráfico de la otra vía. Espera si hace falta.";
+"signs.demo.todo" = "A diferencia del stop, no siempre tienes que detenerte.";
 "signs.error" = "No ha funcionado. Inténtalo más tarde.";
 "signs.freeLeft" = "Te quedan %ld de %ld fotos gratis";
 "signs.intro" = "¿Viste una señal y dudas? Hazle una foto: nombre, significado y preguntas.";

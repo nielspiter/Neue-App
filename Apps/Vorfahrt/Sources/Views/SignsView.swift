@@ -79,6 +79,7 @@ struct SignsView: View {
             }
             .padding(.bottom, 24)
         }
+        .onAppear { showDemoIfRequested() }
         .sheet(isPresented: $showPicker) {
             ImagePicker { img in showPicker = false; if let img { analyze(img) } }.ignoresSafeArea()
         }
@@ -199,6 +200,25 @@ struct SignsView: View {
     private func level(_ c: String) -> Int { c == "high" ? 3 : c == "medium" ? 2 : 1 }
 
     private func reset() { photo = nil; result = nil; error = nil; wrongSign = false }
+
+    /// Nur für automatische Bildschirmfotos (`-shotSign YES`): Ergebnis „Vorfahrt gewähren“ ohne Kamera und ohne Netz.
+    private func showDemoIfRequested() {
+        guard photo == nil, UserDefaults.standard.bool(forKey: "shotSign") else { return }
+        let scene = ZStack {
+            LinearGradient(colors: [Color(hex: 0x9FB4C7), Color(hex: 0xD8DEE4)], startPoint: .top, endPoint: .bottom)
+            Rectangle().fill(Color(hex: 0x6B6F73)).frame(width: 10, height: 260).offset(y: 120)
+            SignView(number: "205", size: 150).offset(y: -20)
+        }
+        .frame(width: 600, height: 400)
+        let r = ImageRenderer(content: scene)
+        r.scale = 2
+        guard let img = r.uiImage else { return }
+        photo = img
+        result = SignResult(found: "sign", signs: [SignResult.Sign(
+            number: "205", name: T("sign.205"), category: "priority",
+            meaning: T("signs.demo.meaning"), what_to_do: T("signs.demo.todo"), certainty: "high")],
+            country_hint: "DE", confidence: 0.94, note: "")
+    }
 
     private func practice(_ n: String) {
         let qs = store.questions(sign: n)

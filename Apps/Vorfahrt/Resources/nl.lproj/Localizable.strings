@@ -121,6 +121,8 @@
 "signs.certainty.high" = "Zekerheid hoog";
 "signs.certainty.low" = "Zekerheid laag – kijk goed";
 "signs.certainty.medium" = "Zekerheid middel";
+"signs.demo.meaning" = "Laat het verkeer op de andere weg eerst gaan. Wacht als het nodig is.";
+"signs.demo.todo" = "Anders dan bij een stopbord hoef je niet altijd te stoppen.";
 "signs.error" = "Dat lukte niet. Probeer het later opnieuw.";
 "signs.freeLeft" = "Nog %ld van %ld gratis foto’s";
 "signs.intro" = "Bord gezien en twijfel? Maak een foto – je krijgt naam, betekenis en passende vragen.";

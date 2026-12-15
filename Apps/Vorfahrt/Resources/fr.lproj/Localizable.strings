@@ -121,6 +121,8 @@
 "signs.certainty.high" = "Fiabilité élevée";
 "signs.certainty.low" = "Fiabilité faible – regarde bien";
 "signs.certainty.medium" = "Fiabilité moyenne";
+"signs.demo.meaning" = "Laisse passer d’abord la circulation de l’autre route. Attends si nécessaire.";
+"signs.demo.todo" = "Contrairement au stop, tu n’es pas obligé de t’arrêter à chaque fois.";
 "signs.error" = "Ça n’a pas marché. Réessaie plus tard.";
 "signs.freeLeft" = "Encore %ld photos gratuites sur %ld";
 "signs.intro" = "Un panneau t’intrigue ? Prends-le en photo : nom, signification et questions associées.";

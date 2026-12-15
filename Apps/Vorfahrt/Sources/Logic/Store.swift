@@ -151,6 +151,40 @@ final class LearningStore {
         return n
     }
 
+    /// Nur für automatische Bildschirmfotos (`-seedDemo YES`): ein glaubwürdiger Lernstand nach knapp zwei Wochen
+    /// (Etappe 12, drei Übungsprüfungen, Prüfung in 38 Tagen, 7 Fragen der heutigen Etappe beantwortet). Nur bei leerem Lernstand.
+    func seedDemo(now: Date = .now) {
+        guard data.cards.isEmpty, data.exams.isEmpty else { return }
+        let cal = Calendar.current
+        let day = cal.startOfDay(for: now)
+        data.examDate = cal.date(byAdding: .day, value: 38, to: day)
+        for (i, q) in bank.enumerated() {
+            var c = CardState()
+            switch i % 10 {
+            case 0, 1, 2, 3:
+                c.stage = .solid; c.right = 3; c.due = cal.date(byAdding: .day, value: 1 + i % 6, to: day)!
+            case 4, 5:
+                c.stage = .almost; c.right = 1
+                c.due = i % 60 == 4 ? day : cal.date(byAdding: .day, value: 2, to: day)!
+            case 6:
+                c.stage = .shaky; c.right = 1; c.wrong = 1
+                c.due = i % 60 == 6 ? day : cal.date(byAdding: .day, value: 1, to: day)!
+            default:
+                continue
+            }
+            data.cards[q.id] = c
+        }
+        for (n, (points, ok)) in [(14, false), (9, true), (6, true)].enumerated() {
+            let d = cal.date(byAdding: .day, value: -6 + n * 2, to: day)!
+            data.exams.append(ExamRecord(date: d, errorPoints: points, passed: ok, byTopic: ["priority": ok ? 0 : 5]))
+        }
+        data.doneDays = (1...11).compactMap { cal.date(byAdding: .day, value: -$0, to: day) }
+        data.legDay = day
+        data.legTotal = todayPlan.total + 7
+        data.legDone = 7
+        save()
+    }
+
     private func save() {
         guard let url else { return }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

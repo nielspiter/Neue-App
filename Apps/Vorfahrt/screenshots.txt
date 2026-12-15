@@ -1,0 +1,9 @@
+# Name und Startargumente je Bildschirmfoto (Store-Reihenfolge; "dark"/"light" schaltet das Aussehen um).
+1-fragebogen -shotStage 0
+2-plan -shotStage 1 -seedDemo YES
+3-heute -shotStage 2 -seedDemo YES
+4-themen -shotStage 2 -seedDemo YES -startTab topics
+5-schild-erkannt -shotStage 2 -seedDemo YES -startTab signs -shotSign YES
+6-pruefung -shotStage 2 -seedDemo YES -startTab exam
+7-ich -shotStage 2 -seedDemo YES -startTab me
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

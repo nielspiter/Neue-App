@@ -103,7 +103,7 @@ struct ProfileView: View {
         }
         .padding(20)
         .asphalt()
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
     }
 
     private func buy() {

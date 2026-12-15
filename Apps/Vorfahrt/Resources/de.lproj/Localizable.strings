@@ -121,6 +121,8 @@
 "signs.certainty.high" = "Sicherheit hoch";
 "signs.certainty.low" = "Sicherheit gering – bitte genau hinsehen";
 "signs.certainty.medium" = "Sicherheit mittel";
+"signs.demo.meaning" = "Lass den Verkehr auf der anderen Straße zuerst fahren. Warte, wenn es nötig ist.";
+"signs.demo.todo" = "Anders als beim Stoppschild musst du nicht grundsätzlich anhalten.";
 "signs.error" = "Das hat nicht geklappt. Bitte später noch einmal.";
 "signs.freeLeft" = "Noch %ld von %ld Gratis-Fotos";
 "signs.intro" = "Schild gesehen und unsicher? Foto machen – du bekommst Namen, Bedeutung und passende Fragen.";

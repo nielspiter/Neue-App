@@ -121,6 +121,8 @@
 "signs.certainty.high" = "Pewność wysoka";
 "signs.certainty.low" = "Pewność niska – przyjrzyj się";
 "signs.certainty.medium" = "Pewność średnia";
+"signs.demo.meaning" = "Przepuść najpierw ruch z drugiej drogi. Zaczekaj, jeśli trzeba.";
+"signs.demo.todo" = "W przeciwieństwie do znaku stop nie musisz zawsze się zatrzymywać.";
 "signs.error" = "Nie udało się. Spróbuj później.";
 "signs.freeLeft" = "Zostało %ld z %ld darmowych zdjęć";
 "signs.intro" = "Widzisz znak i nie wiesz? Zrób zdjęcie – dostaniesz nazwę, znaczenie i pytania.";

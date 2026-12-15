@@ -121,6 +121,8 @@
 "signs.certainty.high" = "Certainty high";
 "signs.certainty.low" = "Low certainty – please look closely";
 "signs.certainty.medium" = "Certainty medium";
+"signs.demo.meaning" = "Let traffic on the other road go first. Wait if necessary.";
+"signs.demo.todo" = "Unlike at a stop sign, you do not always have to stop.";
 "signs.error" = "That didn’t work. Please try again later.";
 "signs.freeLeft" = "%ld of %ld free photos left";
 "signs.intro" = "Saw a sign and not sure? Take a photo – you get its name, meaning and matching questions.";
