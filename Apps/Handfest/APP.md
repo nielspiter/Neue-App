@@ -1,4 +1,4 @@
-# Handfest – Angebote & E-Rechnung
+# Metriva (intern Handfest) – Angebote & E-Rechnung
 
 **Zweck:** Angebote und Rechnungen für Handwerker und kleine Betriebe direkt auf dem iPhone schreiben: Angebot mit
 einem Tipp in die Rechnung umwandeln (auch Abschlag 30 %), vor dem Senden eine Prüfliste der Pflichtangaben,
@@ -16,20 +16,18 @@ auch Kleinunternehmer nach § 19 UStG. Leitbild: Invoice Simple (`LEITBILD.md`),
 | Abos | `handfest.premium.yearly`, `handfest.premium.monthly`, 7 Tage gratis; Preis-Vorschlag 134,99 €/Jahr, 12,99 €/Monat (`SOLL.md`, Inhaber kann widersprechen) |
 | Gratis | 3 Dokumente (Angebote oder Rechnungen), 3 Auswertungen „Aus Foto“ |
 | Aufbau | Menüleiste mit Plus „Neu“ in der Mitte (`.dock`): Rechnungen · Angebote · [+] · Kunden · Mehr. Fragebogen mit Balken, Zeilen, Fragen → „Ihr Betrieb“ → App, Bezahlseite „Zeitleiste“, Listen hell mit Karten (Entwurf Platz 1 je Bildschirm) |
-| Farben | Signal-Orange `#E2570F`, Bernstein `#F2A516` |
+| Farben | Limette `#A3E635` (Fläche), Schwarz `#0B0B0F`, Grund `#F6F7F9` |
 
-## Bildschirme (Platz 1 der Entwurfsseite)
-- **Rechnungen** (Start-A1): Umschalter Alle/Offen/Überfällig/Bezahlt, Karte „Noch offen / Überfällig“, Zeilen nach Monat mit Zustand.
-- **Plus** (Leiste-B1): Blatt „Was möchten Sie schreiben?“ – Rechnung, Angebot, Aus Foto.
-- **Rechnung/Angebot schreiben** (Rechnung-B1): ein Formular – Kunde, Nummer, Datum, Leistungsdatum, Fälligkeit, Leitweg-ID,
-  Positionen (Menge, Einheit, Preis, MwSt. 19/7/0 %, § 13b, bei § 19 automatisch steuerfrei), Artikel, Aus Foto, Rabatt, Summen,
-  Notiz, Zahlungen; unten „Vorschau“ und „Weiter zum Senden“.
-- **Angebote** (Angebote-A1): Filter Alle/Offen/Angenommen/Abgelehnt; im Angebot „In Rechnung umwandeln“, „Abschlag 30 %“, „Duplizieren“.
-- **Senden** (Senden-B1): PDF mit Betrag, Prüfliste (§ 14 Abs. 4 UStG, Pflichtfelder XRechnung), Schalter „XRechnung (EN 16931)“,
-  Hinweis „Steuerliche Fragen klärt Ihr Steuerberater“, „PDF und XRechnung teilen“, „Als gesendet markieren“.
-- **Kunden:** Verzeichnis (füllt sich beim Schreiben), je Kunde Dokumente, neue Rechnung oder neues Angebot.
-- **Mehr** (Mehr-A1): Betrieb (Firma und Kontakt, Steuernummer/USt-IdNr., Bank, § 19, Zahlungsziel), Arbeiten (Artikel und Preise,
-  Übersicht), Konto (Abo verwalten oder kündigen, Datenschutz, Hilfe aus dem Kern).
+## Bildschirme (Schlussfassung v2, `entwuerfe/v2/metriva-v2.html`, ab Testversion 1.0.0 (3))
+- **Rechnungen (Start):** große leichte Summe „Noch offen“ mit Limetten-Strich, Mengenleiste im Ziel/überfällig, Gruppen Überfällig („Erinnern“), Offen, Zuletzt bezahlt.
+- **Plus „Neu“:** zwei Karten Rechnung/Angebot mit nächster Nummer, „Zuletzt: …“.
+- **Rechnung/Angebot schreiben:** Kundenkarte (Leistung, Zahlbar in), Positionen, „+ Position hinzufügen“ / „oder aus Artikeln“, „Positionen aus Foto vorschlagen“,
+  Summen, „Weiter zum Senden“; Angaben, Notiz, Fotos/Unterschrift, Zahlungen eine Ebene tiefer.
+- **Angebote:** Karte „dran“ mit Umwandeln und „Erst 30 % Abschlag“, Liste aller Angebote mit Zustand als Punkt + Wort.
+- **Senden:** Beleg-Vorschau mit „+ XML“, Prüfkarte Pflichtangaben, Schalter „XRechnung beilegen“, ein Hauptknopf, „Als gesendet markieren“.
+- **Kunden:** Verzeichnis, je Kunde Aufträge (→ „Auftrag im Verlauf“: Angebot → Abschlag → Rechnung → Erinnerung) und Dokumente.
+- **Mehr:** Briefkopf als Blatt mit Raster, Betrieb, Artikel, Übersicht, Sprache, Konto (Kern).
+- Farben (`AppRecipe.Palette`): Grund #F6F7F9, Karten Weiß, Schwarz #0B0B0F, Akzent Limette #A3E635 (nur Fläche), Rot #D93D42. Store-Texte: `STORE.md`.
 
 ## Besonderheiten
 - Keine Zusage „GoBD-konform“ oder „erfüllt die E-Rechnungspflicht“ (Frage an den Inhaber offen). Die App sagt nur, was sie

@@ -20,3 +20,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 - 15.12.2026 ca. 03:45 UTC · Teil 6 (Konto 2) · Wecker · Prüflauf 49441964454 rot (SendView: Ausdruck zu komplex), behoben, Reparaturlauf 49448421110 gestartet.
 - 15.12.2026 ca. 04:00 UTC · Teil 6 (Konto 2) · Reparaturlauf 49448421110 grün (Bau + 39 Tests); Build 3; TestFlight-Lauf 49451017802 gestartet.
 - 15.12.2026 ca. 04:30 UTC · Teil 6 (Konto 2) · TestFlight-Lauf 49451017802 grün: Testversion 1.0.0 (3) mit Schlussfassung v2 hochgeladen.
+- 15.12.2026 ca. 06:45 UTC · Teil 6 (Konto 2) · Wecker · STORE.md (Store-Texte in 8 Sprachen, Zeichen gezählt, keine Steuer-Zusagen) und APP.md auf Metriva v2 nachgezogen.
