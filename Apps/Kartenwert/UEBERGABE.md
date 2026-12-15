@@ -3,6 +3,16 @@
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
+**Teil 7 – 15.12. ca. 07:50 Wien (neueste):** Nachbau `entwuerfe/v2/ist2/` (Stand nach 28d4dbeb). Claude-Blindtest Runde 2
+(`entwuerfe/v2/blindtest-claude-2.md`): Schnitt 76, 0/8 bestanden. Verbesserungen eingebaut (Commit 92ee1eb1: Balken 4 pt hell/Akzent statt dunkel,
+Diagramm Akzent 18 %/aktuell voll mit Achse ab ~90 %, Spanne nicht doppelt, eigene `KWConfidenceDots` neutral, Schriftstufen Titel 34/Kartentitel 22/
+Abschnitt 17/Zahl 44 Light, Scan-Knopf `kwScan` 50 pt mit Verlauf, Ja/Nein `kwSoft`, Filter in Akzent-Tönung, eigenes Suchfeld `binder.search.clear`,
+Profil-Grund über `.scrollContentBackground(.hidden)`). Der vorgeschlagene „40 %-Hauptknopf“ wurde bewusst NICHT übernommen (sähe gesperrt aus, ist aber bedienbar).
+**Akzentfarbe nicht geändert:** Claude R1 #F2463A, R2 Blau #2F5BEA – uneinig, App-Symbol rot → Entscheidung in der Astra-Runde.
+Astra-Bilder in `eingabe/design-kartenwert-3/` (cznay1) sind schon durch ist2 ersetzt (Zeile unverändert); Astra weiter ohne Guthaben.
+**Prüflauf CI 49482885938** läuft → bei Rot Log lesen (unsichere Stellen: `ValueHistoryCard` Charts-Achsen in PriceParts.swift, `KWButtonPair(spacing:)`,
+BinderView-Maske/TextField), bei Grün TestFlight. Danach: Entwurfs-Frage v2 (Bilder ggf. ist3 nach Neu-Nachbau).
+
 **Teil 7 – START HIER (Übergabe von Teil 6, 15.12.2026 ca. 07:40 Wien):**
 Stand: Testversion mit leichtem Design nach Claude-Blindtest bei TestFlight (Prüflauf CI 49444705375 grün, TestFlight 49448072696 grün).
 Danach nur noch [skip ci]: doppelte Zählzeile in der Ausgabe-Frage weg (StepBar nur Linie, LeitbildParts.swift) – beim nächsten Prüflauf mitprüfen.
