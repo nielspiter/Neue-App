@@ -17,10 +17,10 @@
   "zustaendig": "Konto 1 und Konto 2 (gleicher Zweig claude/schlaf-leitbild)",
   "ampel": "gruen",
   "fortschritt": 65,
-  "stand": "Prüflauf grün (Bau + Tests) mit 8 Sprachen und Grunddesign Morgenröte; Bildschirmfotos und TestFlight-Hochladen laufen.",
-  "stand_datum": "2026-12-14",
+  "stand": "Design nach Projektstandard fertig entschieden: hell, Akzent Nachtlicht-Bernstein, Symbol „klingendes Buch“. TestFlight + Bildschirmfotos (Lavendel-Fassung) warten auf Mac-Rechner; Bernstein-Fassung folgt im nächsten Prüflauf.",
+  "stand_datum": "2026-12-15",
   "soll_ist": "Kernfunktionen nach Leitbild (ohne Messung) gebaut; Compiler-Prüfung läuft.",
-  "naechstes": "Bildschirmfotos prüfen, Testversion auf TestFlight.",
+  "naechstes": "Prüflauf mit Bernstein, danach TestFlight + Bildschirmfotos neu; Entwurfs-Frage schlaf-entwuerfe-v2 mit Bildern.",
   "niels_muss": "Nichts. Wenn Sie mögen: Auswahl auf der Entwurfsseite.",
   "meilensteine": [
     {
@@ -450,10 +450,10 @@
     {
       "nr": 32,
       "phase": "Bau",
-      "titel": "App-Symbol im Grunddesign Morgenröte neu",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "titel": "App-Symbol „klingendes Buch“ (Astra A, Bernstein/Grafit)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Resources/Assets.xcassets/AppIcon (entwuerfe/astra-v3/Tintono-symbol.svg)",
       "link": "",
       "stunden": 1
     },
@@ -528,9 +528,10 @@
     },
     {
       "titel": "Design nach Projektstandard (hell, eine Akzentfarbe) – Claude + Astra, Blindtest, Platz 1 einbauen",
-      "status": "laeuft",
+      "status": "erledigt",
       "phase": "Entwürfe",
-      "ergebnis": "Grundlage gebaut (Lavendelblau, Systemschrift); Astra frage-design-tintono-3 angefragt"
+      "ergebnis": "Akzent Nachtlicht-Bernstein #DE9226 (Astra Runde 3 + blinder Claude-Prüfer; Lavendelblau zu nah an Indigo, Grün belegt); Aufbau einig; Apps/SchlafTagebuch/entwuerfe/abstimmung-v3.md",
+      "datum": "2026-12-15"
     }
   ],
   "ergebnisse": [
@@ -625,6 +626,6 @@
       "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild"
     }
   ],
-  "aktualisiert": "2026-12-15T02:25:00Z",
-  "von": "1 App-Programmierung › Schlaf-Tagebuch (Konto 1)"
+  "aktualisiert": "2026-12-15 04:35 Wien",
+  "von": "Konto 2 · Schlaf-Tagebuch (Teil 3)"
 }
