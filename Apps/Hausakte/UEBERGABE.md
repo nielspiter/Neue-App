@@ -19,6 +19,13 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 - 20:20: Astra wieder da. Läufe nie parallel: nur dispatchen (gh api …/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1), wenn kein
   Konzept-Gegenlesen-Lauf läuft und offene Zeilen da sind. Unsere Zeile frage-design-hausakte-entwurf-1 ist noch offen (Lauf 49341054840 war 17:55 Wien pending).
 
+## Stand 03:15 UTC 15.12. (Teil 4) – ZUERST LESEN
+- **Design Runde 2:** Claude-Entwürfe K Klammer / S Stapel / Z Zeitband (entwuerfe/claude-v2/, gen.py + render.js, png/, uebersicht.png). Claude-Unter-Agent blind: **K gewinnt 6/7** (Ablegen: Z-Held-Datum). Astra **frage-design-folenda-3** eingereiht (cznay1, Tafeln eingabe/design-folenda-3/, Schlüssel nur claude-v2/blind/schluessel.json) → Ergebnis abholen, entschlüsseln, in entwuerfe/abstimmung.md eintragen; bei Abweichung Runde 3.
+- **Einbau K läuft** (Unter-Agent im Worktree, Branch design-klammer) → danach cherry-pick auf leitbild, Prüflauf über scanner-lauf (rebase auf leitbild + f9e558e2 oben, force-push).
+- **Übersetzungen** nach Astra eingearbeitet (Commit auf leitbild, marke/uebersetzung-runde1.md): 353 übernommen; offen: 32 Mehrzahl-Zeilen brauchen .stringsdict (eigener Schritt), Kurz-Tab „Notfall“ braucht eigenen Schlüssel.
+- **Notfallmappe ohne Vorauswahl** eingebaut (EmergencyView). Fristarten getrennt: erfüllt.
+- Danach: Bildschirmfotos, TestFlight.
+
 ## Stand 02:25 UTC 15.12. (Teil 3 → Teil 4) – ZUERST LESEN
 - Prüflauf 49411368164 (heller Stil, Folenda) **grün**. Danach auf leitbild nur [skip ci]-Commits: PDF-Systemschrift (3ec0ff5c), Datenschutz-Karte (56d0d399), **App-Symbol** (619409f1) → beim nächsten Prüflauf auf scanner-lauf nachziehen (rebase auf leitbild + Commit f9e558e2 „aktive_apps nur Hausakte“ oben).
 - **Logo fertig:** Astra M1 „Fristmappe“ (volle Amethyst-Mappe + weiße Uhr), Einigung blind Runde 2 (marke/abstimmung.md); final/folenda-icon.svg, eingebaut als AppIcon.
