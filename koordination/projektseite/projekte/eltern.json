@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "OurFamilyWizard (Co-Parenting-Führer US); Abgleich TalkingParents, 2houses, Elterntakt (DE)",
  "kurz": "„Pendelplan“ (Arbeitsname): Umgangsplan, Übergaben, Ausgaben mit Saldo, Kinder-Infos nur auf dem iPhone; Foto von Elternbrief/Beleg wird Termin/Ausgabe.",
- "aktualisiert": "2026-12-15 04:20 Wien",
+ "aktualisiert": "2026-12-15 04:45 Wien",
  "von": "1 App-Programmierung › Getrennte Eltern (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 55,
+ "fortschritt": 60,
  "stand": "Alternio: Abstimmungsergebnis (Name, Stil Zeitkarte, Platz 1 je Bildschirm) eingebaut, CI 49444953314 grün (34 Tests).",
  "stand_datum": "2026-12-14",
- "naechstes": "App-Symbol (Claude + Astra), Schulferien-Daten, TestFlight, App-Store-Texte 8 Sprachen.",
+ "naechstes": "Schulferien-Daten, Datenschutzseite, TestFlight; Astra-Symbol nach Aufladen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -243,10 +243,10 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "in Arbeit",
+   "datum": "2026-12-15",
+   "ergebnis": "Store-Texte 8 Sprachen fertig (STORE.md); offen: Bildschirmfotos, Datenschutzseite, Gegenlesen",
+   "link": "claude/eltern-leitbild:Apps/Pendelplan/STORE.md"
   },
   {
    "nr": 27,

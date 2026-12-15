@@ -131,6 +131,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | eltern | Schulferien 2027 je Bundesland: kmk.org aus der Arbeitsumgebung gesperrt, Schulferien.json noch leer (App bietet eigene Ferien-Eingabe) | Daten/Qualität | KMK-Liste über Video-/Mac-Chat oder Inhaber holen, eintragen, gegen Test prüfen | Chat | offen |
 | eltern | Zur Auswertung geht neben Foto/Sprache/Land auch das heutige Datum (Termine ohne Jahr richtig einordnen) | Daten verlassen das Handy | im Datenblatt ausweisen (Annahme: zulässig, kein Personenbezug) | Chat | offen |
 | eltern | Datensicherung: Schlüssel per HKDF aus Kennwort (kein langsames Verfahren) | Sicherheit | vor Veröffentlichung auf PBKDF2/scrypt umstellen | Chat | offen |
+| eltern | Datenschutz-/Hilfeseite docs/pendelplan/privacy.html fehlt (Store-Text verlinkt sie); Angaben des Anbieters | Recht | Seite anlegen, Inhaber-Angaben eintragen | Chat / Inhaber | offen |
 - 2026-12-14 · Wohnidee (Einrichten mit KI) · Name: neuer internationaler Name (Favorit Tracea) nur per Websuche geprüft; vor Veröffentlichung amtlich prüfen (DPMA/EUIPO/USPTO, App Store) · Apps/Wohnidee/marke/namen.md
 | pflanzen | Preise/Abo (3,99 €/Monat, 24,99 €/Jahr) | Geld | Ja des Inhabers | Inhaber | vor Veröffentlichung |
 | pflanzen | Gift-/Pflegeangaben aus KI: Quelle und Haftung (Hinweis Giftnotruf, keine Essbarkeit, keine Pilze) | Recht | Hinweistexte prüfen lassen | Inhaber | vor Veröffentlichung |
