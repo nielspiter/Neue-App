@@ -81,5 +81,7 @@ geht **einmal** der ungefähre Ort (auf etwa 1 km gerundet, Freigabe „beim Ben
 Zurück kommen Temperatur, Luftdruck, Luftdruck-Verlauf und Himmel. Ort und Wetter werden nur im Fang auf dem iPhone
 gespeichert. Ohne Freigabe oder ohne Netz trägt der Nutzer das Wetter selbst ein; dann verlässt nichts das iPhone.
 
+Route zum Gewässer (Gewässer-Seite, nur auf Tippen): öffnet Apple Karten mit dem gemittelten, gerundeten Ort der eigenen Fänge dort; Finmetra selbst sendet dabei nichts.
+
 Nicht gesendet: Gewässername, Standort an den KI-Dienst, Fangbuch, Länge von Hand, Köder, Regeln. Die Ampel rechnet das iPhone.
 Bundesland und Zielfische färben nur die Wahrscheinlichkeit der Art, nicht das Urteil; die Regel kommt aus der Tabelle.

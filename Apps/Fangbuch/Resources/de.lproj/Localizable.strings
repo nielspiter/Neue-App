@@ -376,7 +376,7 @@
 "tab.catch" = "Fang";
 "waters.empty.title" = "Noch keine Gewässer";
 "waters.empty.body" = "Trag beim Fang den Namen des Gewässers ein. Hier siehst du dann je Gewässer deine Fänge, Arten und den besten Köder.";
-"waters.footer" = "Nur die Namen, die du eingetragen hast. Finmetra fragt nie nach deinem Standort.";
+"waters.footer" = "Die Liste nutzt nur die Gewässernamen, die du eingetragen hast.";
 "waters.today" = "heute";
 "waters.row.detail" = "%lld Fänge · %lld Arten";
 "waters.row.bait" = "Bester Köder: %@";
@@ -480,3 +480,8 @@
 "today.line.best" = "Strich: deine beste Zeit %@–%@ Uhr · Punkte: heutige Fänge";
 "today.line.none" = "Punkte: heutige Fänge · beste Zeit erscheint nach den ersten Fängen";
 "result.measure.primary" = "Messwert eintragen";
+"waters.baits" = "Bester Köder je Art hier";
+"waters.baits.none" = "Ab zwei Fängen einer Art an diesem Gewässer steht hier dein bester Köder.";
+"waters.baits.row" = "%@ · %@ (%d Fänge)";
+"waters.route" = "Route in Karten";
+"waters.route.hint" = "Ungefährer Ort aus deinen Fängen hier (auf etwa 1 km gerundet).";

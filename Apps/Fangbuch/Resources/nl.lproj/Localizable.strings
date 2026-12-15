@@ -376,7 +376,7 @@
 "tab.catch" = "Vangst";
 "waters.empty.title" = "Nog geen wateren";
 "waters.empty.body" = "Vul de naam van het water in als je een vangst noteert. Hier zie je dan per water je vangsten, soorten en beste aas.";
-"waters.footer" = "Alleen de namen die je zelf invulde. Finmetra vraagt nooit om je locatie.";
+"waters.footer" = "De lijst gebruikt alleen de waternamen die je hebt ingevoerd.";
 "waters.today" = "vandaag";
 "waters.row.detail" = "%lld vangsten · %lld soorten";
 "waters.row.bait" = "Beste aas: %@";
@@ -480,3 +480,8 @@
 "today.line.best" = "Balk: je beste tijd %@–%@ uur · stippen: vangsten van vandaag";
 "today.line.none" = "Stippen: vangsten van vandaag · je beste tijd verschijnt na je eerste vangsten";
 "result.measure.primary" = "Meting invoeren";
+"waters.baits" = "Beste aas per soort hier";
+"waters.baits.none" = "Na twee vangsten van een soort hier verschijnt je beste aas.";
+"waters.baits.row" = "%@ · %@ (%d vangsten)";
+"waters.route" = "Route in Kaarten";
+"waters.route.hint" = "Geschatte plek uit je vangsten hier (afgerond op ongeveer 1 km).";

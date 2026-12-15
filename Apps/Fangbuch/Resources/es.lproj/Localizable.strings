@@ -376,7 +376,7 @@
 "tab.catch" = "Captura";
 "waters.empty.title" = "Aún no hay aguas";
 "waters.empty.body" = "Introduce el nombre del agua al registrar una captura. Aquí verás entonces tus capturas, especies y el mejor cebo de cada agua.";
-"waters.footer" = "Solo los nombres que has introducido. Finmetra nunca pide tu ubicación.";
+"waters.footer" = "La lista solo usa los nombres de aguas que has introducido.";
 "waters.today" = "hoy";
 "waters.row.detail" = "%lld capturas · %lld especies";
 "waters.row.bait" = "Mejor cebo: %@";
@@ -480,3 +480,8 @@
 "today.line.best" = "Barra: tu mejor hora %@–%@ h · puntos: capturas de hoy";
 "today.line.none" = "Puntos: capturas de hoy · tu mejor hora aparece tras tus primeras capturas";
 "result.measure.primary" = "Introducir medida";
+"waters.baits" = "Mejor cebo por especie aquí";
+"waters.baits.none" = "Tras dos capturas de una especie aquí, aparece tu mejor cebo.";
+"waters.baits.row" = "%@ · %@ (%d capturas)";
+"waters.route" = "Ruta en Mapas";
+"waters.route.hint" = "Lugar aproximado según tus capturas aquí (redondeado a unos 1 km).";

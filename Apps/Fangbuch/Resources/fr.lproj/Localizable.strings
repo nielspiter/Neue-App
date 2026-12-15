@@ -376,7 +376,7 @@
 "tab.catch" = "Prise";
 "waters.empty.title" = "Pas encore de plans d'eau";
 "waters.empty.body" = "Saisis le nom du plan d'eau quand tu notes une prise. Tu verras ici tes prises, tes espèces et le meilleur appât pour chaque plan d'eau.";
-"waters.footer" = "Uniquement les noms que tu as saisis. Finmetra ne demande jamais ta position.";
+"waters.footer" = "La liste utilise seulement les noms de lieux de pêche que vous avez saisis.";
 "waters.today" = "aujourd'hui";
 "waters.row.detail" = "%lld prises · %lld espèces";
 "waters.row.bait" = "Meilleur appât : %@";
@@ -480,3 +480,8 @@
 "today.line.best" = "Trait : votre meilleur moment %@–%@ h · points : prises du jour";
 "today.line.none" = "Points : prises du jour · le meilleur moment apparaît après vos premières prises";
 "result.measure.primary" = "Saisir la mesure";
+"waters.baits" = "Meilleur leurre par espèce ici";
+"waters.baits.none" = "Après deux prises d'une espèce ici, votre meilleur leurre apparaît.";
+"waters.baits.row" = "%@ · %@ (%d prises)";
+"waters.route" = "Itinéraire dans Plans";
+"waters.route.hint" = "Lieu approximatif d'après vos prises ici (arrondi à environ 1 km).";

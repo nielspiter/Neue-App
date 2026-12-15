@@ -739,4 +739,25 @@ final class FangbuchTests: XCTestCase {
         XCTAssertFalse(CatchResultView.asksForMeasure(.legal))
         XCTAssertFalse(CatchResultView.asksForMeasure(.undersized))
     }
+
+    /// Gewässer-Seite: bester Köder je Art erst ab zwei Fängen, Mittelpunkt nur aus Fängen mit Ort.
+    func testWaterGuide() throws {
+        func make(_ species: FishSpecies, _ bait: Bait, lat: Double? = nil) throws -> Catch {
+            let item = Catch(analysis: try demo().cleaned, species: species, region: .by, lengthCm: 30, measured: true, bait: bait,
+                             water: "See", released: true, photo: nil)
+            item.latitude = lat
+            item.longitude = lat.map { $0 + 1 }
+            return item
+        }
+        let items = [try make(.perch, .spinner, lat: 48), try make(.perch, .spinner, lat: 50), try make(.perch, .worm),
+                     try make(.pike, .softbait)]
+        let baits = WaterGuide.baits(items)
+        XCTAssertEqual(baits.count, 1)
+        XCTAssertEqual(baits.first?.bait, .spinner)
+        XCTAssertEqual(baits.first?.count, 2)
+        let center = try XCTUnwrap(WaterGuide.center(items))
+        XCTAssertEqual(center.latitude, 49, accuracy: 0.0001)
+        XCTAssertEqual(center.longitude, 50, accuracy: 0.0001)
+        XCTAssertNil(WaterGuide.center([try make(.pike, .worm)]))
+    }
 }

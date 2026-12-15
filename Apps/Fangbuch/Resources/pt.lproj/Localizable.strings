@@ -376,7 +376,7 @@
 "tab.catch" = "Captura";
 "waters.empty.title" = "Ainda sem locais";
 "waters.empty.body" = "Introduz o nome do local ao registares uma captura. Aqui vês depois as tuas capturas, espécies e o melhor isco de cada local.";
-"waters.footer" = "Apenas os nomes que introduziste. O Finmetra nunca pede a tua localização.";
+"waters.footer" = "A lista usa apenas os nomes de águas que introduziu.";
 "waters.today" = "hoje";
 "waters.row.detail" = "%lld capturas · %lld espécies";
 "waters.row.bait" = "Melhor isco: %@";
@@ -480,3 +480,8 @@
 "today.line.best" = "Barra: a sua melhor hora %@–%@ h · pontos: capturas de hoje";
 "today.line.none" = "Pontos: capturas de hoje · a melhor hora aparece após as primeiras capturas";
 "result.measure.primary" = "Introduzir medida";
+"waters.baits" = "Melhor isco por espécie aqui";
+"waters.baits.none" = "Após duas capturas de uma espécie aqui, aparece o seu melhor isco.";
+"waters.baits.row" = "%@ · %@ (%d capturas)";
+"waters.route" = "Percurso em Mapas";
+"waters.route.hint" = "Local aproximado das suas capturas aqui (arredondado a cerca de 1 km).";

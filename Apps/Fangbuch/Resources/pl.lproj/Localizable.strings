@@ -376,7 +376,7 @@
 "tab.catch" = "Połów";
 "waters.empty.title" = "Jeszcze brak łowisk";
 "waters.empty.body" = "Wpisz nazwę łowiska przy zapisywaniu połowu. Zobaczysz tu wtedy swoje połowy, gatunki i najlepszą przynętę dla każdego łowiska.";
-"waters.footer" = "Tylko nazwy, które wpisałeś. Finmetra nigdy nie pyta o Twoją lokalizację.";
+"waters.footer" = "Lista korzysta tylko z nazw łowisk, które wpisałeś.";
 "waters.today" = "dziś";
 "waters.row.detail" = "Połowy: %lld · gatunki: %lld";
 "waters.row.bait" = "Najlepsza przynęta: %@";
@@ -480,3 +480,8 @@
 "today.line.best" = "Pasek: twoja najlepsza pora %@–%@ · kropki: dzisiejsze połowy";
 "today.line.none" = "Kropki: dzisiejsze połowy · najlepsza pora pojawi się po pierwszych połowach";
 "result.measure.primary" = "Wpisz pomiar";
+"waters.baits" = "Najlepsza przynęta dla gatunku tutaj";
+"waters.baits.none" = "Po dwóch połowach gatunku na tym łowisku pojawi się tu najlepsza przynęta.";
+"waters.baits.row" = "%@ · %@ (połowy: %d)";
+"waters.route" = "Trasa w Mapach";
+"waters.route.hint" = "Przybliżone miejsce z twoich połowów tutaj (zaokrąglone do ok. 1 km).";

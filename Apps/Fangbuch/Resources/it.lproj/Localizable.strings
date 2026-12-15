@@ -376,7 +376,7 @@
 "tab.catch" = "Cattura";
 "waters.empty.title" = "Ancora nessuna acqua";
 "waters.empty.body" = "Inserisci il nome dell'acqua quando registri una cattura. Qui vedrai poi le tue catture, le specie e l'esca migliore per ogni acqua.";
-"waters.footer" = "Solo i nomi che hai inserito. Finmetra non chiede mai la tua posizione.";
+"waters.footer" = "L'elenco usa solo i nomi delle acque che hai inserito.";
 "waters.today" = "oggi";
 "waters.row.detail" = "%lld catture · %lld specie";
 "waters.row.bait" = "Esca migliore: %@";
@@ -480,3 +480,8 @@
 "today.line.best" = "Barra: il tuo orario migliore %@–%@ · punti: catture di oggi";
 "today.line.none" = "Punti: catture di oggi · l'orario migliore appare dopo le prime catture";
 "result.measure.primary" = "Inserisci misura";
+"waters.baits" = "Esca migliore per specie qui";
+"waters.baits.none" = "Dopo due catture di una specie qui, compare la tua esca migliore.";
+"waters.baits.row" = "%@ · %@ (%d catture)";
+"waters.route" = "Percorso in Mappe";
+"waters.route.hint" = "Luogo approssimativo dalle tue catture qui (arrotondato a circa 1 km).";

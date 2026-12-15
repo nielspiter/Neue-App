@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import MapKit
 import PhotoCore
 
 /// Reiter „Gewässer“ (Entwurf v3 Leiste, Platz 1): die eigenen Gewässer als Liste ohne Standort, je Zeile der Name groß,
@@ -105,6 +106,7 @@ struct WaterCatchesView: View {
             VStack(alignment: .leading, spacing: 0) {
                 FangTitle(text: stat.name, subtitle: WaterStat.detail(stat))
                     .padding(.bottom, 12)
+                guide
                 CatchTableHeader()
                 ForEach(items) { item in
                     Button { opened = item } label: {
@@ -127,6 +129,81 @@ struct WaterCatchesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
+    }
+}
+
+extension WaterCatchesView {
+    /// Köder je Art an diesem Gewässer (wie „BiteGuide“ beim Marktführer, aber aus den eigenen Fängen) und Route in Karten.
+    @ViewBuilder
+    var guide: some View {
+        let baits = WaterGuide.baits(items)
+        VStack(alignment: .leading, spacing: 8) {
+            FangLabel(T("waters.baits"), ruled: true)
+            if baits.isEmpty {
+                Text(T("waters.baits.none"))
+                    .font(FangStyle.text(.footnote))
+                    .foregroundStyle(FangStyle.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                ForEach(baits, id: \.species) { entry in
+                    Text(T("waters.baits.row", entry.species, entry.bait.title, entry.count))
+                        .font(FangStyle.text(.subheadline))
+                        .foregroundStyle(FangStyle.ink)
+                }
+            }
+            if let center = WaterGuide.center(items) {
+                Button {
+                    let item = MKMapItem(placemark: MKPlacemark(coordinate: center))
+                    item.name = stat.name
+                    item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDefault])
+                } label: {
+                    Label(T("waters.route"), systemImage: "arrow.triangle.turn.up.right.diamond")
+                }
+                .buttonStyle(FangOutlineButtonStyle())
+                .padding(.top, 4)
+                Text(T("waters.route.hint"))
+                    .font(FangStyle.text(.footnote))
+                    .foregroundStyle(FangStyle.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.bottom, 20)
+    }
+}
+
+/// Köder je Art und ungefährer Ort eines Gewässers aus den eigenen Fängen (reine Logik, getestet).
+enum WaterGuide {
+    struct Entry: Equatable {
+        let species: String
+        let bait: Bait
+        let count: Int
+    }
+
+    /// Je bestätigter Art mit mindestens zwei Fängen der meist benutzte Köder (nie „Sonstiges“), häufigste Art zuerst.
+    static func baits(_ catches: [Catch]) -> [Entry] {
+        let groups = Dictionary(grouping: catches.filter { $0.speciesConfirmed && $0.bait != .other }) {
+            CatchInsights.speciesKey($0.speciesName)
+        }
+        return groups.compactMap { _, group -> (Entry, Int)? in
+            guard group.count >= 2, let name = group.first?.speciesName else { return nil }
+            let counts = Dictionary(group.map { ($0.bait, 1) }, uniquingKeysWith: +)
+            guard let best = counts.max(by: { $0.value == $1.value ? $0.key.rawValue > $1.key.rawValue : $0.value < $1.value })
+            else { return nil }
+            return (Entry(species: name, bait: best.key, count: best.value), group.count)
+        }
+        .sorted { $0.1 == $1.1 ? $0.0.species < $1.0.species : $0.1 > $1.1 }
+        .map(\.0)
+    }
+
+    /// Mittelpunkt der gespeicherten (gerundeten) Fangorte, `nil` ohne Ort.
+    static func center(_ catches: [Catch]) -> CLLocationCoordinate2D? {
+        let points = catches.compactMap { item -> (Double, Double)? in
+            guard let lat = item.latitude, let lon = item.longitude else { return nil }
+            return (lat, lon)
+        }
+        guard !points.isEmpty else { return nil }
+        let n = Double(points.count)
+        return CLLocationCoordinate2D(latitude: points.map(\.0).reduce(0, +) / n, longitude: points.map(\.1).reduce(0, +) / n)
     }
 }
 
