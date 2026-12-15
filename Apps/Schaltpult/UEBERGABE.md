@@ -44,6 +44,9 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   Playwright `page.screenshot(fullPage)` bei 1720×960.
 - TestFlight vorbereitet: App-ID com.nielspiter.schaltpult angelegt (Apple einrichten, Lauf 49445001971); App-Eintrag in App Store Connect FEHLT →
   Hürde in HUERDEN.md + Frage fernbedienung-appstore-eintrag (Inhaber). Erst danach testflight.yml (app=Schaltpult) und asc-abos.yml.
+- 15.12. 04:10 Wien (Wecker-Runde): App-Store-Beschreibungen EN/FR/ES/IT/PT/NL/PL vollständig in STORE.md; Astra-Auftrag
+  frage-store-zapuno-1 (Gegenlesen + fehlende Untertitel/Werbetexte/Stichwörter) in der Warteschlange. Freie Modelle (qa/frei_llm.py) sind hier gesperrt.
+  Offen danach: Astra frage-prio-design-zapuno-v2-1 und frage-store-zapuno-1 einarbeiten (docs/qualitaet/gegenlesen/ auf cznay1).
 
 ## Nächste Schritte Teil 5 (Stand 15.12. 03:45 Wien, Teil 4 endet wegen Speichergrenze)
 0. Wecker dieses Projekts: trig_01G3QxB27AaEXi5r8Lz6gaJr (weckt Teil 5, session_017o49zD7qgEjYg9qGKFFNZR); Teil-4-Wecker trig_01REMVQ4… ist aus. Keinen weiteren anlegen.
