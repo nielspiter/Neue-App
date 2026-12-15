@@ -580,7 +580,7 @@
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
       "status": "laeuft",
       "datum": "2026-12-15",
-      "ergebnis": "Entwurf Apps/Wegbuch/STORE.md: Name, Untertitel „Jede Fahrt. Ein Fahrtenbuch.“, Werbetext in 8 Sprachen, Beschreibung DE/EN. Offen: 6 Sprachen Beschreibung, Bilder, Gegenlesen.",
+      "ergebnis": "Entwurf Apps/Wegbuch/STORE.md: Name, Untertitel „Jede Fahrt. Ein Fahrtenbuch.“, Werbetext und Beschreibung in allen 8 Sprachen. Offen: Gegenlesen (Astra/Muttersprachler), Bildschirmfotos nach dem ersten Prüflauf.",
       "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/STORE.md",
       "stunden": 8
     },
@@ -715,6 +715,16 @@
       "ergebnis": "Gebaut (15.12., nicht kompiliert, 7 Tests): Statuszeile Automatik im Eingang, Tacho-Vorschlag aus GPS beim Einordnen, Zuhause/Büro im Einstieg (Fahrten dazwischen → Arbeitsweg), Tacho-Erinnerung am Monatsende.",
       "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
       "stunden_ist": 0.8
+    },
+    {
+      "nr": "V3",
+      "phase": "Bau",
+      "titel": "Aus Video-Auswertung Prio 3: Ziel als Ort merken, freier Berichtszeitraum, Tacho-Foto",
+      "status": "laeuft",
+      "stunden": 5,
+      "datum": "2026-12-15",
+      "ergebnis": "Ziel als Ort merken und freier Berichtszeitraum (Vorjahr, von–bis) gebaut (nicht kompiliert, 2 Tests). Offen: Tacho-Foto.",
+      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch"
     }
   ],
   "meilensteine": [
@@ -809,7 +819,7 @@
   "stand": "Gebaut (nicht kompiliert): alle Hauptfunktionen inkl. Fahrterkennung mit Mitteilung und Statuszeile, Rückgängig, Einordnen mit Pflichtangaben und Tacho-Vorschlag aus GPS, Anlass und Partner zum Antippen, Fahrten zusammenführen, Kilometer aus Route; helles Design (Kobalt); Symbol Straßenbuch; Name Kilovia. Astra prüft Design v2.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "Astra-Ergebnis Design v2 einarbeiten; Store-Texte in 6 weiteren Sprachen; freier Berichtszeitraum mit Vorjahr; Prüflauf, sobald Wegbuch in der Bau-Liste steht.",
+  "naechstes": "Astra-Ergebnis Design v2 einarbeiten; erster Prüflauf, sobald Wegbuch in der Bau-Liste steht (erneut erbeten); Tacho-Foto; Store-Texte gegenlesen.",
   "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
   "festlegungen": [
     {
@@ -829,6 +839,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "Bericht für beliebigen Zeitraum (z. B. ganzes Vorjahr); Ziel einer Fahrt als Ort merken; App-Store-Beschreibung jetzt in allen 8 Sprachen."
+    },
     {
       "datum": "2026-12-15",
       "text": "Ersteinrichtung fragt jetzt auch Zuhause und Büro ab (Fahrten dazwischen werden als Arbeitsweg vorgeschlagen); Erinnerung an den Tachostand am Monatsende."
@@ -902,7 +916,7 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-15T02:05:00Z",
+  "aktualisiert": "2026-12-15T02:45:00Z",
   "von": "1 App-Programmierung › Fahrtenbuch (Teil 5, Konto 2)",
   "ergebnisse": [
     {
