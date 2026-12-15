@@ -117,8 +117,6 @@
 "pots.add" = "Add pot";
 "pots.edit" = "Edit pot";
 "pots.freeLimit" = "Free: %ld pots. As many as you like with Premium.";
-"pots.col.pot" = "Pot";
-"pots.col.perDay" = "left per day";
 "pots.of" = "of %@";
 "pots.a11y" = "Pot %@: %@ left of %@";
 "pots.limit" = "Amount per month";

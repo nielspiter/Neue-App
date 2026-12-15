@@ -98,6 +98,88 @@ final class MonatsrestTests: XCTestCase {
         XCTAssertEqual(draft.items.filter { $0.category == .household }.count, 1)
     }
 
+    // MARK: Prüffälle (Astra, Freigabe Tagspur, Abschnitt 3.5)
+
+    func testParseThousandsSeparators() {
+        XCTAssertEqual(Decimal.parse("2.400"), 2400)
+        XCTAssertEqual(Decimal.parse("12.846,90"), Decimal(string: "12846.9"))
+        XCTAssertEqual(Decimal.parse("12846,90"), Decimal(string: "12846.9"))
+        XCTAssertEqual(Decimal.parse("1.234.567"), 1234567)
+        XCTAssertEqual(Decimal.parse("3.99"), Decimal(string: "3.99"))
+        XCTAssertEqual(Decimal.parse("0,500"), Decimal(string: "0.5"))
+    }
+
+    func testRestExactlyZero() {
+        let m = BudgetMonth(containing: d(2026, 12, 14), startDay: 1, calendar: cal)
+        let salary = FixedCost(name: "Gehalt", amount: 1000, category: .income, firstDue: d(2026, 1, 1), isIncome: true)
+        let rent = FixedCost(name: "Miete", amount: 900, category: .housing, firstDue: d(2026, 1, 3))
+        let s = MonthSummary.make(month: m, entries: [Entry(amount: 100, category: .groceries, date: d(2026, 12, 4))],
+                                  fixed: [salary, rent], now: d(2026, 12, 14), calendar: cal)
+        XCTAssertEqual(s.rest, 0)
+        XCTAssertEqual(s.perDay, 0)
+    }
+
+    func testLargeAmounts() {
+        let m = BudgetMonth(containing: d(2026, 12, 1), startDay: 1, calendar: cal)
+        let salary = FixedCost(name: "Gehalt", amount: Decimal(string: "12846.90")!, category: .income, firstDue: d(2026, 1, 1), isIncome: true)
+        let s = MonthSummary.make(month: m, entries: [], fixed: [salary], now: d(2026, 12, 1), calendar: cal)
+        XCTAssertEqual(s.rest, Decimal(string: "12846.9"))
+        XCTAssertEqual(s.daysLeft, 31)
+        XCTAssertEqual(s.perDay.cents, Decimal(string: "414.42"))
+    }
+
+    func testPaydayMonthOverYearEndAndLastDay() {
+        let m = BudgetMonth(containing: d(2026, 12, 25), startDay: 25, calendar: cal)
+        XCTAssertEqual(cal.component(.day, from: m.start), 25)
+        XCTAssertEqual(cal.component(.year, from: m.end), 2027)
+        XCTAssertEqual(cal.component(.month, from: m.end), 1)
+        XCTAssertEqual(m.days(calendar: cal).count, 31)
+        XCTAssertEqual(m.daysLeft(from: d(2027, 1, 24), calendar: cal), 1)
+        XCTAssertTrue(m.contains(d(2027, 1, 24)))
+        XCTAssertFalse(m.contains(d(2027, 1, 25)))
+        let cal31 = BudgetMonth(containing: d(2026, 12, 31), startDay: 1, calendar: cal)
+        XCTAssertEqual(cal31.daysLeft(from: d(2026, 12, 31), calendar: cal), 1)
+        // Starttag über 28 wird auf 28 begrenzt (kein Monat ohne Anfang im Februar).
+        let feb = BudgetMonth(containing: d(2027, 2, 28), startDay: 31, calendar: cal)
+        XCTAssertEqual(cal.component(.day, from: feb.start), 28)
+    }
+
+    func testMonthlyDueOnThirtyFirst() {
+        let c = FixedCost(name: "Kredit", amount: 100, category: .other, firstDue: d(2026, 1, 31))
+        let feb = c.dues(from: d(2026, 2, 1), to: d(2026, 3, 1), calendar: cal)
+        XCTAssertEqual(feb.count, 1)
+        XCTAssertEqual(cal.component(.day, from: feb[0]), 28)
+        let mar = c.dues(from: d(2026, 3, 1), to: d(2026, 4, 1), calendar: cal)
+        XCTAssertEqual(cal.component(.day, from: mar[0]), 31)
+    }
+
+    func testFortyFixedCostsAndEighteenPots() {
+        let m = BudgetMonth(containing: d(2026, 12, 14), startDay: 1, calendar: cal)
+        let fixed = (0..<40).map { i in
+            FixedCost(name: "Vertrag \(i)", amount: Decimal(string: "10.25")!, category: Category.fixed[i % Category.fixed.count],
+                      firstDue: d(2026, 1, 1 + i % 28))
+        }
+        let s = MonthSummary.make(month: m, entries: [], fixed: fixed, now: d(2026, 12, 14), calendar: cal)
+        XCTAssertEqual(s.fixed, 410)
+        let cats = Array(Category.spending.prefix(18))
+        XCTAssertEqual(cats.count, 18)
+        let entries = cats.enumerated().map { i, c in Entry(amount: Decimal(i + 1), category: c, date: d(2026, 12, 2)) }
+        let byCat = MonthSummary.spendingByCategory(month: m, entries: entries)
+        XCTAssertEqual(byCat.count, 18)
+        XCTAssertEqual(byCat.values.reduce(0, +), 171)
+    }
+
+    func testThirtyFiveReceiptItems() throws {
+        let items = (1...35).map { #"{"text":"Posten \#($0)","amount":0.1,"category":"groceries"}"# }.joined(separator: ",")
+        let json = #"{"is_receipt":true,"merchant":"Markt","date":"2026-12-12","total":3.5,"currency":"EUR","payment":"card","category":"groceries","items":["# + items + #"],"unreadable":[],"confidence":"high","note":""}"#
+        let reading = try JSONDecoder().decode(ReceiptReading.self, from: Data(json.utf8))
+        XCTAssertFalse(reading.needsCheck)
+        let draft = reading.draft(now: d(2026, 12, 20))
+        XCTAssertEqual(draft.items.count, 35)
+        XCTAssertEqual(draft.items.reduce(Decimal(0)) { $0 + $1.amount }, Decimal(string: "3.5"))
+        XCTAssertEqual(draft.amount, Decimal(string: "3.5"))
+    }
+
     @MainActor
     func testIncomeFixedDuesAndBooking() {
         let store = BudgetStore(fileName: "test-\(UUID().uuidString).json")

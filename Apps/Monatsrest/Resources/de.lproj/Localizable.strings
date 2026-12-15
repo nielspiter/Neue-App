@@ -117,8 +117,6 @@
 "pots.add" = "Topf anlegen";
 "pots.edit" = "Topf ändern";
 "pots.freeLimit" = "Gratis: %ld Töpfe. Mit Premium beliebig viele.";
-"pots.col.pot" = "Topf";
-"pots.col.perDay" = "noch je Tag";
 "pots.of" = "von %@";
 "pots.a11y" = "Topf %@: noch %@ von %@";
 "pots.limit" = "Betrag im Monat";

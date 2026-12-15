@@ -117,8 +117,6 @@
 "pots.add" = "Potje aanmaken";
 "pots.edit" = "Potje wijzigen";
 "pots.freeLimit" = "Gratis: %ld potjes. Met Premium zoveel je wilt.";
-"pots.col.pot" = "Potje";
-"pots.col.perDay" = "nog per dag";
 "pots.of" = "van %@";
 "pots.a11y" = "Potje %@: nog %@ van %@";
 "pots.limit" = "Bedrag per maand";

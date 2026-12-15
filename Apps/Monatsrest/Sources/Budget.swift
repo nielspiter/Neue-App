@@ -238,8 +238,16 @@ extension Decimal {
             } else {
                 t = t.replacingOccurrences(of: ",", with: "")
             }
-        } else if hasComma {
-            t = t.replacingOccurrences(of: ",", with: ".")
+        } else if hasComma || hasDot {
+            // Nur eine Art Trennzeichen: mehrfach („1.234.567“) oder genau drei Ziffern dahinter („2.400“, „12,846“)
+            // ist ein Tausenderpunkt, sonst das Dezimalzeichen („12,5“, „3.99“).
+            let sep: Character = hasComma ? "," : "."
+            let parts = t.split(separator: sep, omittingEmptySubsequences: false)
+            if parts.count > 2 || (parts.count == 2 && parts[1].count == 3 && !parts[0].isEmpty && parts[0] != "0") {
+                t = t.replacingOccurrences(of: String(sep), with: "")
+            } else {
+                t = t.replacingOccurrences(of: ",", with: ".")
+            }
         }
         guard let value = Decimal(string: t, locale: Locale(identifier: "en_US_POSIX")), value >= 0 else { return nil }
         return value.cents

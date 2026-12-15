@@ -117,8 +117,6 @@
 "pots.add" = "Créer une enveloppe";
 "pots.edit" = "Modifier l'enveloppe";
 "pots.freeLimit" = "Gratuit : %ld enveloppes. Autant que vous voulez avec Premium.";
-"pots.col.pot" = "Enveloppe";
-"pots.col.perDay" = "reste par jour";
 "pots.of" = "sur %@";
 "pots.a11y" = "Enveloppe %@ : reste %@ sur %@";
 "pots.limit" = "Montant par mois";

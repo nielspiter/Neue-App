@@ -117,8 +117,6 @@
 "pots.add" = "Crea busta";
 "pots.edit" = "Modifica busta";
 "pots.freeLimit" = "Gratis: %ld buste. Con Premium quante vuoi.";
-"pots.col.pot" = "Busta";
-"pots.col.perDay" = "restano al giorno";
 "pots.of" = "su %@";
 "pots.a11y" = "Busta %@: restano %@ su %@";
 "pots.limit" = "Importo al mese";

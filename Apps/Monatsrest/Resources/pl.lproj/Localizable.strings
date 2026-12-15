@@ -117,8 +117,6 @@
 "pots.add" = "Dodaj kopertę";
 "pots.edit" = "Zmień kopertę";
 "pots.freeLimit" = "Za darmo: %ld koperty. Z Premium dowolnie wiele.";
-"pots.col.pot" = "Koperta";
-"pots.col.perDay" = "zostało dziennie";
 "pots.of" = "z %@";
 "pots.a11y" = "Koperta %@: zostało %@ z %@";
 "pots.limit" = "Kwota na miesiąc";

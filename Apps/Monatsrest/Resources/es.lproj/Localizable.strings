@@ -117,8 +117,6 @@
 "pots.add" = "Crear sobre";
 "pots.edit" = "Cambiar sobre";
 "pots.freeLimit" = "Gratis: %ld sobres. Con Premium, los que quieras.";
-"pots.col.pot" = "Sobre";
-"pots.col.perDay" = "quedan al día";
 "pots.of" = "de %@";
 "pots.a11y" = "Sobre %@: quedan %@ de %@";
 "pots.limit" = "Importe al mes";

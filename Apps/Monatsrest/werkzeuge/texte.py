@@ -132,8 +132,6 @@ X = {
 "pots.add": ["Topf anlegen", "Add pot", "Créer une enveloppe", "Crear sobre", "Crea busta", "Criar envelope", "Potje aanmaken", "Dodaj kopertę"],
 "pots.edit": ["Topf ändern", "Edit pot", "Modifier l'enveloppe", "Cambiar sobre", "Modifica busta", "Alterar envelope", "Potje wijzigen", "Zmień kopertę"],
 "pots.freeLimit": ["Gratis: %ld Töpfe. Mit Premium beliebig viele.", "Free: %ld pots. As many as you like with Premium.", "Gratuit : %ld enveloppes. Autant que vous voulez avec Premium.", "Gratis: %ld sobres. Con Premium, los que quieras.", "Gratis: %ld buste. Con Premium quante vuoi.", "Grátis: %ld envelopes. Com Premium, quantos quiser.", "Gratis: %ld potjes. Met Premium zoveel je wilt.", "Za darmo: %ld koperty. Z Premium dowolnie wiele."],
-"pots.col.pot": ["Topf", "Pot", "Enveloppe", "Sobre", "Busta", "Envelope", "Potje", "Koperta"],
-"pots.col.perDay": ["noch je Tag", "left per day", "reste par jour", "quedan al día", "restano al giorno", "restam por dia", "nog per dag", "zostało dziennie"],
 "pots.of": ["von %@", "of %@", "sur %@", "de %@", "su %@", "de %@", "van %@", "z %@"],
 "pots.a11y": ["Topf %@: noch %@ von %@", "Pot %@: %@ left of %@", "Enveloppe %@ : reste %@ sur %@", "Sobre %@: quedan %@ de %@", "Busta %@: restano %@ su %@", "Envelope %@: restam %@ de %@", "Potje %@: nog %@ van %@", "Koperta %@: zostało %@ z %@"],
 "pots.limit": ["Betrag im Monat", "Amount per month", "Montant par mois", "Importe al mes", "Importo al mese", "Valor por mês", "Bedrag per maand", "Kwota na miesiąc"],

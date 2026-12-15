@@ -623,24 +623,6 @@ struct MRPill: View {
     }
 }
 
-/// Pille „● 46,50 € pro Tag noch“ auf `surf`.
-struct MRPerDayPill: View {
-    let amount: String
-    let label: String
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Circle().fill(MR.ac).frame(width: 6, height: 6)
-                .alignmentGuide(.firstTextBaseline) { d in d[.bottom] + 3 }
-            Text(amount).mr(.moneyStrong).foregroundStyle(MR.ink).lineLimit(1)
-            Text(label).mr(.body).foregroundStyle(MR.ink).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(MR.surf, in: Capsule(style: .continuous))
-    }
-}
-
 /// Punkt + Hinweis („● gut lesbar“, „● bitte prüfen“) statt Stempel.
 struct MRCheckNote: View {
     let text: String
