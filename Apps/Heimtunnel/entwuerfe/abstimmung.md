@@ -63,3 +63,17 @@ Querschnitt: Menüleiste mit vier Symbolen bleibt (robuster bei großer Schrift 
 Blindfrage gesamt: „eher Design-Studio“ (viel Weißraum, dünne große Titel, ehrliche Herkunfts-Hinweise). Ehrlichkeit vor Glanz: Datenmengen (MB) aus Astras
 Tagebuch entfallen (iOS liefert sie für das eingebaute VPN nicht) – stattdessen Dauer.
 Runde 3 nur, falls Astras Blindbewertung (frage-design-vpn-v2-1) ein anderes Bild ergibt. Platz 1 wird ohne Rückfrage eingebaut (Vorab-Zusage 18:15).
+
+## Runde 3 – Abschluss (15.12.2026 ca. 02:55 Wien): Astras Blindbewertung frage-design-vpn-v2-1 (nur Claude-Varianten, Tafeln vpn2-*)
+Entschlüsselt über quellen/blind.json: Start E = Start-2, WLAN D = WLAN-2, Zuhause E = Zuhause-2, Einrichten D = Einrichten-2 (dann A = 5 QR-Sucher),
+Tagebuch D = Tagebuch-2, Profil E = Profil-5 (Verzeichnis), Bezahlen E = Bezahlen-4. Grundstil: Stil 3 **Stillgrau** Rang 1, „keine weitere Stilfindungsrunde“.
+NordVPN-Nachzeichnung überall erkannt.
+
+**Endgültig (keine Runde 4):** Stillgrau; WLAN-2 und Zuhause-2 (Claude, von Astra blind bestätigt); Start Astra 1-a (Zweitprüfer direkt gegen Start-2, und
+Astras Einwand M1 „Startseite übererklärt“ spricht für die knappere 1-a); Einrichten Astra 4-a + Menüfinder (deckt Astras „Anleitung D → Scanner A“, WireGuard
+später als empfohlener Weg); Tagebuch Astra 5-a (Zweitprüfer ließ Tagebuch-2 wegen „11 von 12 geschützt“ durchfallen, Astra M4 gleicher Einwand);
+Profil Astra 6-a (= Astras eigene Forderungen „Einstellungen“ statt „Ich“, direkte Schalter); Bezahlen Astra 7-b.
+**Pflicht-Nacharbeit aus Astras Einwänden (H1, H2, H7, M4, M6, M7, M10, N2):** alle Sicherheits- und Datenschutzsätze nach Astras Tabelle 4.4 ersetzen
+(„Der VPN-Tunnel ist aus. Deine Verbindung läuft direkt über dieses WLAN.“ statt „ungeschützt“; „Bisher keine Anmeldeseite erkannt“; „Der VPN-Tunnel endet an deinem
+eigenen Router“; „Dein Tagebuch wird lokal auf diesem iPhone gespeichert“; „In nicht vertrauten WLANs automatisch verbinden“), Preis nur aus StoreKit,
+Familienfreigabe nur wenn eingerichtet, keine unbelegten Zeit-/Leistungsangaben. Notbremse nicht als Garantie formulieren (H3).

@@ -17,7 +17,7 @@ T = {
 
 "route.tunnel.on": ["Tunnel an", "Tunnel on", "Tunnel actif", "Túnel activo", "Tunnel attivo", "Túnel ligado", "Tunnel aan", "Tunel wł."],
 "route.tunnel.off": ["Tunnel aus", "Tunnel off", "Tunnel coupé", "Túnel apagado", "Tunnel spento", "Túnel desligado", "Tunnel uit", "Tunel wył."],
-"route.unprotected": ["ungeschützt", "unprotected", "non protégé", "sin protección", "non protetto", "desprotegido", "onbeveiligd", "bez ochrony"],
+"route.unprotected": ["direkt, ohne Tunnel", "direct, no tunnel", "direct, sans tunnel", "directo, sin túnel", "diretto, senza tunnel", "direto, sem túnel", "direct, zonder tunnel", "bezpośrednio, bez tunelu"],
 "route.notunnel": ["ohne Tunnel", "no tunnel", "sans tunnel", "sin túnel", "senza tunnel", "sem túnel", "zonder tunnel", "bez tunelu"],
 "route.home.none": ["nicht eingerichtet", "not set up", "non configuré", "sin configurar", "non configurata", "não configurada", "niet ingesteld", "nieskonfigurowany"],
 "route.phone.manual": ["von Hand", "by hand", "manuel", "a mano", "manuale", "à mão", "handmatig", "ręcznie"],
@@ -113,7 +113,7 @@ T = {
 "profile.plus.bought": ["gekauft", "purchased", "acheté", "comprado", "acquistato", "comprado", "gekocht", "kupiono"],
 "profile.plus.free.short": ["ansehen", "see offer", "voir", "ver", "vedi", "ver", "bekijken", "zobacz"],
 "profile.trusted.addtag": ["+ hinzufügen", "+ add", "+ ajouter", "+ añadir", "+ aggiungi", "+ adicionar", "+ toevoegen", "+ dodaj"],
-"profile.privacy.lead": ["Bei uns gespeichert: nichts. Kein Konto.", "Stored by us: nothing. No account.", "Stocké chez nous : rien. Aucun compte.", "Guardado por nosotros: nada. Sin cuenta.", "Salvato da noi: niente. Nessun account.", "Guardado por nós: nada. Sem conta.", "Bij ons opgeslagen: niets. Geen account.", "U nas zapisane: nic. Bez konta."],
+"profile.privacy.lead": ["Kein Konto. Deine Einstellungen und dein Tagebuch werden lokal auf diesem iPhone gespeichert.", "No account. Your settings and diary are stored locally on this iPhone.", "Aucun compte. Tes réglages et ton journal sont enregistrés localement sur cet iPhone.", "Sin cuenta. Tus ajustes y tu diario se guardan localmente en este iPhone.", "Nessun account. Impostazioni e diario sono salvati localmente su questo iPhone.", "Sem conta. As tuas definições e o teu diário são guardados localmente neste iPhone.", "Geen account. Je instellingen en logboek worden lokaal op deze iPhone bewaard.", "Bez konta. Twoje ustawienia i dziennik są zapisywane lokalnie na tym iPhonie."],
 
 "pay.headline": ["Homevia Plus: einmal zahlen, kein Abo.", "Homevia Plus: pay once, no subscription.", "Homevia Plus : un seul paiement, sans abonnement.", "Homevia Plus: pagas una vez, sin suscripción.", "Homevia Plus: paghi una volta, nessun abbonamento.", "Homevia Plus: pagas uma vez, sem subscrição.", "Homevia Plus: één keer betalen, geen abonnement.", "Homevia Plus: płacisz raz, bez abonamentu."],
 "pay.once.word": ["einmal", "once", "une fois", "una vez", "una volta", "uma vez", "eenmalig", "jednorazowo"],

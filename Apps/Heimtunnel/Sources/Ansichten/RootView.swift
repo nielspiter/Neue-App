@@ -29,8 +29,7 @@ struct RootView: View {
                     TagebuchAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true })
                 case "profile":
                     ProfilAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true },
-                                  zeigeZuhause: { tab = "homes" },
-                                 zeigeEinstellungen: { tab = "profile" })
+                                  zeigeZuhause: { tab = "homes" })
                 default:
                     StartAnsicht(zeigePruefung: $zeigePruefung,
                                  zeigeEinrichten: einrichten,

@@ -42,6 +42,21 @@
 
 Startargumente: `-seedDemo YES`, `-plus YES`, `-startTab check|homes|diary|profile` (`check` öffnet die WLAN-Prüfung in „Unterwegs“), `-showPaywall YES`, `-showSetup YES`.
 
+## Bildschirme nach Abstimmung Runde 2 (15.12.2026, `entwuerfe/abstimmung.md`)
+Grundstil bleibt **Stillgrau** (`HTStyle.aktiv = .stillgrau`). Variante je Bildschirm:
+
+| Bildschirm | Datei | Variante |
+|---|---|---|
+| Start (Unterwegs) | `StartAnsicht.swift` | Astra 1-a: Titel „Nicht verbunden/Verbunden“ + Satz, Strecke, „Dein Ziel … Ändern ›“, WLAN mit drei Prüfaussagen + Herkunft (aus Start-2), Hauptknopf mit Ziel |
+| WLAN-Prüfung | `WLANAnsicht.swift` | Claude WLAN-2 + Zustand „Zuerst anmelden / Erneut prüfen“ (2-a) bei vermuteter Anmeldeseite |
+| Meine Zuhause | `ZuhauseAnsicht.swift` | Claude Zuhause-2 + Satz „Zugangsdaten bleiben auf diesem iPhone. Es gibt kein Homevia-Konto.“ (3-b) |
+| Einrichten | `EinrichtenAnsicht.swift` | Astra 4-a (drei nummerierte Schritte) + Menüfinder aus 4-b als Schritt 2 (IPSec-Weg System › FRITZ!Box-Benutzer › VPN); danach Adresse/Zugang/Name an der Schritt-Linie. WireGuard nur über `WireGuardFreigabe.sichtbar` |
+| Tagebuch | `TagebuchAnsicht.swift` | Astra 5-a: Tagesgruppen (`Tagebuch.nachTagen`), große Tunnel-Zeit des neuesten Tags, Einträge mit Zeitspanne, Ort, Zuhause, Von Hand/Automatisch. Keine MB, keine Quote „x von y“ |
+| Ich (Einstellungen) | `ProfilAnsicht.swift` | Astra 6-a: Auto-Schutz-Schalter oben mit „greift / greift nicht“, Zeilen Vertraute WLANs, Mobilfunk, Meine Zuhause, Notbremse, Sprache, Tagebuch & Speicher, Datenschutz & Hilfe, Plus |
+| Bezahlen | `BezahlAnsicht.swift` | Astra 7-b + Gegenüberstellung „Bleibt gratis / Plus gibt dazu“ (7-a); „Familienfreigabe“ nur bei `Product.isFamilyShareable` |
+
+Texte dazu: `texte/texte_f.py`. Tagebuch-Einträge kennen jetzt `zuhauseName` und `automatisch` (beides optional, ältere Dateien laden weiter).
+
 ## Stil (Platz 1 „Statuslampen“, 14.12.2026)
 - Vorlage: `entwuerfe/platz1-fuer-bau.md`, Bilder `entwuerfe/bilder/<Bildschirm>-2.jpg`, HTML Variante 2 in `entwuerfe/quellen/bildschirme.json`.
 - **Nur `HTStyle.swift`** enthält Farben, Schriften und Maße. Grundstile als Wertesätze `HTStilSatz`: `statuslampen` (aktiv), `schaltplan`,
