@@ -200,6 +200,7 @@
 "sit.wind" = "Vent %@";
 "sit.wind.manual" = "Touche pour choisir";
 "sit.moonLit" = "%d %% éclairée";
+"map.fitShort" = "Postes adaptés : %d";
 "sit.windNow" = "Vent actuel";
 "sit.lightUntil" = "Lumière de tir jusqu’à";
 "sit.remaining" = "encore %@";

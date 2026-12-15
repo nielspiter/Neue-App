@@ -294,5 +294,6 @@
  "plist.NSPhotoLibraryUsageDescription": "Para fotos de um abate (só no teu iPhone).",
  "sit.windNow": "Vento agora",
  "sit.lightUntil": "Luz de tiro até",
- "sit.remaining": "faltam %@"
+ "sit.remaining": "faltam %@",
+ "map.fitShort": "Postos adequados: %d"
 }

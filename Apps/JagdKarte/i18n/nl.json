@@ -294,5 +294,6 @@
  "plist.NSPhotoLibraryUsageDescription": "Voor foto's bij een afschot (alleen op je iPhone).",
  "sit.windNow": "Wind nu",
  "sit.lightUntil": "Schietlicht tot",
- "sit.remaining": "nog %@"
+ "sit.remaining": "nog %@",
+ "map.fitShort": "Passende zitplaatsen: %d"
 }

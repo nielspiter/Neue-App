@@ -294,5 +294,6 @@
  "plist.NSPhotoLibraryUsageDescription": "Para fotos de una captura (solo en tu iPhone).",
  "sit.windNow": "Viento ahora",
  "sit.lightUntil": "Luz de tiro hasta",
- "sit.remaining": "quedan %@"
+ "sit.remaining": "quedan %@",
+ "map.fitShort": "Puestos adecuados: %d"
 }

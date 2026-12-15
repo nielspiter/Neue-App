@@ -109,6 +109,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   `Recipe.displayName`, Standort-Text, alle Texte in 8 Sprachen, privacy/support.html). Unverändert intern: Ordner `Apps/JagdKarte`, appID `jagdkarte`,
   Bundle `com.nielspiter.jagdkarte` (App-Store-Eintrag noch nicht angelegt → Bundle könnte vorher noch auf `…ventomap` geändert werden, Frage an Inhaber/Steuerung offen).
   STORE.md/APP.md noch mit altem Namen (beim Store-Text-Schritt).
+- 15.12. ~03:00 Wien (Konto 2): **Karte nach Platz 1 „Daumen-Karte“ im hellen Stil** (nicht kompiliert): `windHead` (feine Karte: gelber Windkreis, „SW 2 · Sitze passend: n“,
+  „Büchsenlicht bis …“, Tippen = Wind wählen) ersetzt Wind-Kapsel und Grün-Hinweis; `seatStrip` (Sitz-Ampel-Reihe, waagerecht, nach Wind sortiert) unten, solange kein Sitz
+  gewählt ist; Sitz-Karte mit `.jkCard()`. Neuer Text `map.fitShort` in 8 Sprachen. Offen im Design-Standard: Abschuss, Strecke, Ich, Blindtest, Entwurfs-Frage v2.
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –

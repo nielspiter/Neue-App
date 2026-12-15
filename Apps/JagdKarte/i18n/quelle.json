@@ -803,6 +803,10 @@
   "de": "%d %% beleuchtet",
   "en": "%d %% lit"
  },
+ "map.fitShort": {
+  "de": "Sitze passend: %d",
+  "en": "Stands that fit: %d"
+ },
  "sit.windNow": {
   "de": "Wind jetzt",
   "en": "Wind now"

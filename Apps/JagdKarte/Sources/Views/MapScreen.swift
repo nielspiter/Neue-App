@@ -17,7 +17,8 @@ enum MapKind: String, CaseIterable, Identifiable {
     }
 }
 
-/// Startbildschirm „Karte“ (Platz 1: Karte-B1): Revier, Sitze mit Witterungspfeil, Strecke und Sichtungen.
+/// Startbildschirm „Karte“ (Entwürfe v3 Platz 1 „Daumen-Karte“, Projektstandard Design): Wind-Kopf mit Büchsenlicht oben,
+/// Sitz-Ampel-Reihe unten, Sitze mit Witterungspfeil, Strecke und Sichtungen.
 /// Langer Druck setzt einen Punkt (wie beim Abgleich onX), Tipp auf einen Sitz zeigt alles für den Ansitz.
 struct MapScreen: View {
     let drawRequest: Int
@@ -145,7 +146,9 @@ struct MapScreen: View {
             VStack(spacing: PremiumMetrics.tight) {
                 if let f = moving { moveBar(f) } else if drawing { drawBar } else { topBar }
                 Spacer()
-                if !drawing, moving == nil, let s = selected { seatCard(s) }
+                if !drawing, moving == nil {
+                    if let s = selected { seatCard(s) } else { seatStrip }
+                }
             }
             .padding(.horizontal, PremiumMetrics.outer)
             .padding(.bottom, PremiumMetrics.tight)
@@ -196,14 +199,6 @@ struct MapScreen: View {
                     .background(.regularMaterial, in: Capsule())
                 }
                 Spacer()
-                Button { showWind = true } label: {
-                    Label(wind.direction.map { "\($0.title) \(wind.strength)" } ?? T("wind.choose"), systemImage: "wind")
-                        .jkRole(.note).fontWeight(.semibold)
-                        .foregroundStyle(.primary)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
-                        .background(.regularMaterial, in: Capsule())
-                }
                 Menu {
                     Picker(T("map.kind"), selection: $kindRaw) {
                         ForEach(MapKind.allCases) { Text($0.title).tag($0.rawValue) }
@@ -225,15 +220,74 @@ struct MapScreen: View {
                     Label(T("map.empty"), systemImage: "pencil.and.outline").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primary)
-            } else if wind.direction != nil, facilities.contains(where: { $0.kind.isSeat && !$0.goodWinds.isEmpty }) {
-                Text(T("map.seatsGood", seatsGood))
-                    .jkRole(.note).fontWeight(.semibold)
-                    .foregroundStyle(AppRecipe.good)
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(.regularMaterial, in: Capsule())
+            } else {
+                windHead
             }
         }
         .padding(.top, PremiumMetrics.tight)
+    }
+
+    // MARK: Wind-Kopf (Markenzeichen 1, Entwürfe v3 Platz 1 „Daumen-Karte“)
+
+    /// Eine feine Karte oben: Wind groß, wie viele Sitze heute passen und bis wann Büchsenlicht ist. Tippen = Wind wählen.
+    private var windHead: some View {
+        let center = currentRevier?.center ?? DemoData.center
+        let dusk = Astro.day(Date(), lat: center.lat, lon: center.lon).civilDusk
+        return Button { showWind = true } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "wind")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(AppRecipe.onSignal)
+                    .frame(width: 44, height: 44)
+                    .background(AppRecipe.signal, in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    if let w = wind.direction {
+                        Text("\(w.title) \(wind.strength) · \(T("map.fitShort", seatsGood))")
+                            .font(JKFont.heading(20)).foregroundStyle(.primary).lineLimit(1).minimumScaleFactor(0.7)
+                    } else {
+                        Text(T("wind.choose")).font(JKFont.heading(20)).foregroundStyle(.primary)
+                    }
+                    if let dusk {
+                        Text("\(T("sit.lightUntil")) \(dusk.clock)").jkRole(.note).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .jkCard()
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Sitz-Ampel-Reihe (Markenzeichen 2)
+
+    /// Alle Sitze nach heutigem Wind sortiert, als Reihe feiner Karten über der Menüleiste; Tippen wählt den Sitz auf der Karte.
+    private var seatStrip: some View {
+        let seats = facilities.filter(\.kind.isSeat).sorted { ($0.fit(wind.direction), $0.name) < ($1.fit(wind.direction), $1.name) }
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(seats) { f in
+                    let fit = f.fit(wind.direction)
+                    Button { selectedID = f.id } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(f.name).jkRole(.bodyStrong).foregroundStyle(.primary).lineLimit(1)
+                            HStack(spacing: 6) {
+                                Circle().fill(AppRecipe.color(fit)).frame(width: 8, height: 8)
+                                Text(fit.title).jkRole(.note).foregroundStyle(.secondary)
+                            }
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        .frame(minWidth: 120, minHeight: 56, alignment: .leading)
+                        .jkCard()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(.vertical, 4)
+        }
+        .opacity(seats.isEmpty ? 0 : 1)
     }
 
     // MARK: Sitz-Karte
@@ -279,7 +333,7 @@ struct MapScreen: View {
             }
         }
         .padding(PremiumMetrics.outer)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: PremiumMetrics.cardRadius, style: .continuous))
+        .jkCard()
     }
 
     private func seatWindText(_ f: Facility) -> String {

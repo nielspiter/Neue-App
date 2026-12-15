@@ -200,6 +200,7 @@
 "sit.wind" = "Wind %@";
 "sit.wind.manual" = "Tippen zum Wählen";
 "sit.moonLit" = "%d %% beleuchtet";
+"map.fitShort" = "Sitze passend: %d";
 "sit.windNow" = "Wind jetzt";
 "sit.lightUntil" = "Büchsenlicht bis";
 "sit.remaining" = "noch %@";

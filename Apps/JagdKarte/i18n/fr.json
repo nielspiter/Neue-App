@@ -294,5 +294,6 @@
  "plist.NSPhotoLibraryUsageDescription": "Pour les photos d’un prélèvement (uniquement sur ton iPhone).",
  "sit.windNow": "Vent actuel",
  "sit.lightUntil": "Lumière de tir jusqu’à",
- "sit.remaining": "encore %@"
+ "sit.remaining": "encore %@",
+ "map.fitShort": "Postes adaptés : %d"
 }

@@ -200,6 +200,7 @@
 "sit.wind" = "Wiatr %@";
 "sit.wind.manual" = "Dotknij, aby wybrać";
 "sit.moonLit" = "%d %% oświetlenia";
+"map.fitShort" = "Pasujące ambony: %d";
 "sit.windNow" = "Wiatr teraz";
 "sit.lightUntil" = "Światło strzeleckie do";
 "sit.remaining" = "jeszcze %@";

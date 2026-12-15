@@ -294,5 +294,6 @@
  "plist.NSPhotoLibraryUsageDescription": "Do zdjęć odstrzału (tylko na twoim iPhonie).",
  "sit.windNow": "Wiatr teraz",
  "sit.lightUntil": "Światło strzeleckie do",
- "sit.remaining": "jeszcze %@"
+ "sit.remaining": "jeszcze %@",
+ "map.fitShort": "Pasujące ambony: %d"
 }

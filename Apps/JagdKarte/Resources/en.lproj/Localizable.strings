@@ -200,6 +200,7 @@
 "sit.wind" = "Wind %@";
 "sit.wind.manual" = "Tap to set";
 "sit.moonLit" = "%d %% lit";
+"map.fitShort" = "Stands that fit: %d";
 "sit.windNow" = "Wind now";
 "sit.lightUntil" = "Shooting light until";
 "sit.remaining" = "%@ left";

@@ -294,5 +294,6 @@
  "plist.NSPhotoLibraryUsageDescription": "Per le foto di un abbattimento (solo sul tuo iPhone).",
  "sit.windNow": "Vento ora",
  "sit.lightUntil": "Luce di tiro fino alle",
- "sit.remaining": "ancora %@"
+ "sit.remaining": "ancora %@",
+ "map.fitShort": "Postazioni adatte: %d"
 }
