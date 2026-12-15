@@ -3520,5 +3520,346 @@
    }
   ],
   "explanation": "Driving under the influence of drugs is an offence or a crime (StVG § 24a, StGB § 316). There is no allowed amount."
+ },
+ {
+  "id": "u14",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "You will probably wait longer at a closed level-crossing barrier. What do you do?",
+  "answers": [
+   {
+    "text": "Switch off the engine",
+    "correct": true
+   },
+   {
+    "text": "Keep the engine running so it stays warm",
+    "correct": false
+   },
+   {
+    "text": "Avoid idling because it causes noise and exhaust",
+    "correct": true
+   }
+  ],
+  "explanation": "Unnecessary noise and avoidable exhaust are forbidden (StVO § 30). When waiting longer, switch the engine off."
+ },
+ {
+  "id": "u15",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Your roof rack is empty and not needed right now. What makes sense?",
+  "answers": [
+   {
+    "text": "Remove it",
+    "correct": true
+   },
+   {
+    "text": "It increases air resistance and so fuel use",
+    "correct": true
+   },
+   {
+    "text": "It has no effect on fuel use",
+    "correct": false
+   }
+  ],
+  "explanation": "Roof attachments increase air resistance. Removing them saves fuel and emissions."
+ },
+ {
+  "id": "t22",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Your tyre pressure is too low. What follows?",
+  "answers": [
+   {
+    "text": "Fuel use goes up",
+    "correct": true
+   },
+   {
+    "text": "Handling gets worse",
+    "correct": true
+   },
+   {
+    "text": "The car brakes better",
+    "correct": false
+   }
+  ],
+  "explanation": "Too little air increases rolling resistance and worsens steering and braking. Check the pressure with cold tyres as the maker specifies."
+ },
+ {
+  "id": "e18",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "You are very upset after an argument. What is right?",
+  "answers": [
+   {
+    "text": "Calm down first, then drive",
+    "correct": true
+   },
+   {
+    "text": "Strong emotions can disturb your attention",
+    "correct": true
+   },
+   {
+    "text": "A fast drive gets rid of the anger",
+    "correct": false
+   }
+  ],
+  "explanation": "Anger, fear or grief distract you and lead to risky driving. If you are upset, better wait."
+ },
+ {
+  "id": "g25",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Ahead is a hilltop, you cannot see beyond it. What is right?",
+  "answers": [
+   {
+    "text": "Do not overtake",
+    "correct": true
+   },
+   {
+    "text": "Keep right and expect oncoming traffic",
+    "correct": true
+   },
+   {
+    "text": "Drive in the middle to see better",
+    "correct": false
+   }
+  ],
+  "explanation": "Hilltops hide the view: overtake only when the situation is clear and keep as far right as practical (StVO §§ 2, 5)."
+ },
+ {
+  "id": "g26",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "A refuse truck with a yellow flashing light stands in your lane. What do you do?",
+  "answers": [
+   {
+    "text": "Expect workers to suddenly step onto the road",
+    "correct": true
+   },
+   {
+    "text": "Pass only slowly and with distance",
+    "correct": true
+   },
+   {
+    "text": "Pass at unchanged speed",
+    "correct": false
+   }
+  ],
+  "explanation": "A yellow flashing light warns of danger. Expect people on the road here (StVO § 38)."
+ },
+ {
+  "id": "p25",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Your junction has a “give way” sign. A cyclist comes from the left on the main road. What applies?",
+  "answers": [
+   {
+    "text": "The cyclist has priority",
+    "correct": true
+   },
+   {
+    "text": "I wait until the cyclist has passed",
+    "correct": true
+   },
+   {
+    "text": "Cyclists must always wait",
+    "correct": false
+   }
+  ],
+  "explanation": "With “give way”, you let everyone on the main road pass – including cyclists (StVO § 8)."
+ },
+ {
+  "id": "p26",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "You want to turn left into a driveway. What applies?",
+  "answers": [
+   {
+    "text": "I let oncoming traffic pass",
+    "correct": true
+   },
+   {
+    "text": "I must not endanger anyone, if necessary I get someone to guide me",
+    "correct": true
+   },
+   {
+    "text": "Oncoming traffic must brake for me",
+    "correct": false
+   }
+  ],
+  "explanation": "When turning into a property, any danger to others must be ruled out (StVO § 9)."
+ },
+ {
+  "id": "v41",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "What applies when reversing?",
+  "answers": [
+   {
+    "text": "Nobody may be endangered, if necessary I get someone to guide me",
+    "correct": true
+   },
+   {
+    "text": "Reversing on the motorway is forbidden, even to a missed exit",
+    "correct": true
+   },
+   {
+    "text": "It is allowed on the motorway hard shoulder",
+    "correct": false
+   }
+  ],
+  "explanation": "When reversing, any danger to others must be ruled out (StVO § 9). U-turns and reversing are forbidden on motorways (StVO § 18)."
+ },
+ {
+  "id": "v42",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Rule of thumb “half the speedometer”: what distance (in metres) at 130 km/h?",
+  "answers": [],
+  "explanation": "Half the speed value in metres: 130 ÷ 2 = 65 m.",
+  "number": 65,
+  "unit": "m"
+ },
+ {
+  "id": "v43",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Rule of thumb: how long is the reaction distance at 30 km/h (in metres)?",
+  "answers": [],
+  "explanation": "(speed ÷ 10) × 3 = 3 × 3 = 9 m.",
+  "number": 9,
+  "unit": "m"
+ },
+ {
+  "id": "b25",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "How many hi-vis vests must at least be carried in a car?",
+  "answers": [],
+  "explanation": "At least one hi-vis vest is required (StVZO § 53a). More for passengers make sense.",
+  "number": 1,
+  "unit": "pcs"
+ },
+ {
+  "id": "b26",
+  "topic": "operation",
+  "basis": "G",
+  "points": 4,
+  "text": "You are involved in an accident with only damage to the cars. What do you do?",
+  "answers": [
+   {
+    "text": "Stop immediately",
+    "correct": true
+   },
+   {
+    "text": "Secure the accident scene",
+    "correct": true
+   },
+   {
+    "text": "Drive on if the damage is small",
+    "correct": false
+   }
+  ],
+  "explanation": "Anyone involved in an accident must stop, secure the scene and allow details to be taken (StVO § 34). Leaving the scene is a crime (StGB § 142)."
+ },
+ {
+  "id": "s17",
+  "topic": "signs",
+  "basis": "G",
+  "points": 4,
+  "text": "What does a solid white line between lanes mean?",
+  "answers": [
+   {
+    "text": "I must not cross it",
+    "correct": true
+   },
+   {
+    "text": "I may briefly cross it to overtake",
+    "correct": false
+   },
+   {
+    "text": "I must not drive on it either",
+    "correct": true
+   }
+  ],
+  "explanation": "The lane boundary line (sign 295) must not be crossed or driven on."
+ },
+ {
+  "id": "s18",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "What does a broken white line (lane line) mean?",
+  "answers": [
+   {
+    "text": "I may cross it if I endanger nobody",
+    "correct": true
+   },
+   {
+    "text": "I must never cross it",
+    "correct": false
+   },
+   {
+    "text": "It marks the lanes",
+    "correct": true
+   }
+  ],
+  "explanation": "Lane lines (sign 340) mark lanes and may be crossed if traffic is not endangered."
+ },
+ {
+  "id": "s19",
+  "topic": "signs",
+  "basis": "G",
+  "points": 4,
+  "text": "In a roadworks area there are yellow and white markings. Which apply?",
+  "answers": [
+   {
+    "text": "The yellow ones",
+    "correct": true
+   },
+   {
+    "text": "The white ones",
+    "correct": false
+   },
+   {
+    "text": "The white ones are suspended there",
+    "correct": true
+   }
+  ],
+  "explanation": "Yellow markings (e.g. in roadworks) take precedence; white markings then do not apply (StVO Annex 2)."
+ },
+ {
+  "id": "s20",
+  "topic": "signs",
+  "basis": "G",
+  "points": 4,
+  "text": "A row of white triangles (shark teeth) is marked across your lane. What does it mean?",
+  "answers": [
+   {
+    "text": "This is the give-way line, I give way",
+    "correct": true
+   },
+   {
+    "text": "I have priority",
+    "correct": false
+   },
+   {
+    "text": "If necessary I stop at this line",
+    "correct": true
+   }
+  ],
+  "explanation": "The give-way line (sign 342) shows where to wait when you must give way."
  }
 ]

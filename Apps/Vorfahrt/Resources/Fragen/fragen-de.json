@@ -3520,5 +3520,346 @@
    }
   ],
   "explanation": "Wer unter der Wirkung berauschender Mittel fährt, handelt ordnungswidrig oder macht sich strafbar (StVG § 24a, StGB § 316). Es gibt keine erlaubte Menge."
+ },
+ {
+  "id": "u14",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie müssen voraussichtlich länger vor einer geschlossenen Bahnschranke warten. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Den Motor abstellen",
+    "correct": true
+   },
+   {
+    "text": "Den Motor laufen lassen, damit es warm bleibt",
+    "correct": false
+   },
+   {
+    "text": "Unnötiges Laufenlassen vermeiden, weil es Lärm und Abgase macht",
+    "correct": true
+   }
+  ],
+  "explanation": "Unnötiger Lärm und vermeidbare Abgase sind verboten (StVO § 30). Bei längerem Warten Motor aus."
+ },
+ {
+  "id": "u15",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Ihr Dachträger ist leer und wird gerade nicht gebraucht. Was ist sinnvoll?",
+  "answers": [
+   {
+    "text": "Ihn abbauen",
+    "correct": true
+   },
+   {
+    "text": "Er erhöht den Luftwiderstand und damit den Verbrauch",
+    "correct": true
+   },
+   {
+    "text": "Er hat keinen Einfluss auf den Verbrauch",
+    "correct": false
+   }
+  ],
+  "explanation": "Aufbauten auf dem Dach erhöhen den Luftwiderstand. Abbauen spart Kraftstoff und Abgase."
+ },
+ {
+  "id": "t22",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Ihr Reifendruck ist zu niedrig. Was folgt daraus?",
+  "answers": [
+   {
+    "text": "Der Verbrauch steigt",
+    "correct": true
+   },
+   {
+    "text": "Das Fahrverhalten wird schlechter",
+    "correct": true
+   },
+   {
+    "text": "Der Wagen bremst besser",
+    "correct": false
+   }
+  ],
+  "explanation": "Zu wenig Luft erhöht den Rollwiderstand und verschlechtert Lenkung und Bremsen. Druck nach Herstellerangabe bei kalten Reifen prüfen."
+ },
+ {
+  "id": "e18",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie sind nach einem Streit sehr aufgewühlt. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Mich erst beruhigen und dann fahren",
+    "correct": true
+   },
+   {
+    "text": "Starke Gefühle können die Aufmerksamkeit stören",
+    "correct": true
+   },
+   {
+    "text": "Eine schnelle Fahrt baut den Ärger ab",
+    "correct": false
+   }
+  ],
+  "explanation": "Wut, Angst oder Trauer lenken ab und verleiten zu riskantem Fahren. Wer aufgewühlt ist, wartet besser."
+ },
+ {
+  "id": "g25",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Vor Ihnen liegt eine Kuppe, dahinter sehen Sie nichts. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Nicht überholen",
+    "correct": true
+   },
+   {
+    "text": "Rechts fahren und mit Gegenverkehr rechnen",
+    "correct": true
+   },
+   {
+    "text": "In der Mitte fahren, um besser zu sehen",
+    "correct": false
+   }
+  ],
+  "explanation": "Vor Kuppen ist die Sicht verdeckt: Überholen nur bei klarer Lage, möglichst weit rechts fahren (StVO §§ 2, 5)."
+ },
+ {
+  "id": "g26",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein Müllfahrzeug mit gelbem Blinklicht steht auf Ihrer Fahrbahn. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Mit Arbeitern rechnen, die plötzlich auf die Straße treten",
+    "correct": true
+   },
+   {
+    "text": "Nur langsam und mit Abstand vorbeifahren",
+    "correct": true
+   },
+   {
+    "text": "Mit unverminderter Geschwindigkeit vorbeifahren",
+    "correct": false
+   }
+  ],
+  "explanation": "Gelbes Blinklicht warnt vor Gefahren. Hier ist mit Menschen auf der Fahrbahn zu rechnen (StVO § 38)."
+ },
+ {
+  "id": "p25",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "An Ihrer Kreuzung steht „Vorfahrt gewähren“. Auf der Vorfahrtstraße kommt von links ein Radfahrer. Was gilt?",
+  "answers": [
+   {
+    "text": "Der Radfahrer hat Vorfahrt",
+    "correct": true
+   },
+   {
+    "text": "Ich warte, bis er vorbei ist",
+    "correct": true
+   },
+   {
+    "text": "Radfahrer müssen immer warten",
+    "correct": false
+   }
+  ],
+  "explanation": "Wer „Vorfahrt gewähren“ hat, lässt alle auf der Vorfahrtstraße durch – auch Radfahrer (StVO § 8)."
+ },
+ {
+  "id": "p26",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie wollen links in eine Grundstückseinfahrt abbiegen. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich lasse den Gegenverkehr durch",
+    "correct": true
+   },
+   {
+    "text": "Ich darf niemanden gefährden, notfalls lasse ich mich einweisen",
+    "correct": true
+   },
+   {
+    "text": "Der Gegenverkehr muss für mich bremsen",
+    "correct": false
+   }
+  ],
+  "explanation": "Beim Abbiegen in ein Grundstück muss eine Gefährdung anderer ausgeschlossen sein (StVO § 9)."
+ },
+ {
+  "id": "v41",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Was gilt beim Rückwärtsfahren?",
+  "answers": [
+   {
+    "text": "Niemand darf gefährdet werden, notfalls lasse ich mich einweisen",
+    "correct": true
+   },
+   {
+    "text": "Auf der Autobahn ist Rückwärtsfahren verboten, auch zur verpassten Ausfahrt",
+    "correct": true
+   },
+   {
+    "text": "Auf dem Seitenstreifen der Autobahn ist es erlaubt",
+    "correct": false
+   }
+  ],
+  "explanation": "Beim Rückwärtsfahren muss eine Gefährdung anderer ausgeschlossen sein (StVO § 9). Auf Autobahnen sind Wenden und Rückwärtsfahren verboten (StVO § 18)."
+ },
+ {
+  "id": "v42",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Faustregel „halber Tacho“: Welcher Abstand (in Metern) bei 130 km/h?",
+  "answers": [],
+  "explanation": "Halber Tachowert in Metern: 130 ÷ 2 = 65 m.",
+  "number": 65,
+  "unit": "m"
+ },
+ {
+  "id": "v43",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Faustregel: Wie lang ist der Reaktionsweg bei 30 km/h (in Metern)?",
+  "answers": [],
+  "explanation": "(Geschwindigkeit ÷ 10) × 3 = 3 × 3 = 9 m.",
+  "number": 9,
+  "unit": "m"
+ },
+ {
+  "id": "b25",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Wie viele Warnwesten müssen in einem Pkw mindestens dabei sein?",
+  "answers": [],
+  "explanation": "Vorgeschrieben ist mindestens eine Warnweste (StVZO § 53a). Mehr für Mitfahrende sind sinnvoll.",
+  "number": 1,
+  "unit": "Stück"
+ },
+ {
+  "id": "b26",
+  "topic": "operation",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie sind an einem Unfall beteiligt, es gibt nur Blechschaden. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Sofort anhalten",
+    "correct": true
+   },
+   {
+    "text": "Die Unfallstelle sichern",
+    "correct": true
+   },
+   {
+    "text": "Weiterfahren, wenn der Schaden klein ist",
+    "correct": false
+   }
+  ],
+  "explanation": "Wer an einem Unfall beteiligt ist, muss halten, die Stelle sichern und Feststellungen ermöglichen (StVO § 34). Unerlaubtes Entfernen ist strafbar (StGB § 142)."
+ },
+ {
+  "id": "s17",
+  "topic": "signs",
+  "basis": "G",
+  "points": 4,
+  "text": "Was bedeutet eine durchgezogene weiße Linie zwischen den Fahrstreifen?",
+  "answers": [
+   {
+    "text": "Ich darf sie nicht überfahren",
+    "correct": true
+   },
+   {
+    "text": "Ich darf sie zum Überholen kurz überfahren",
+    "correct": false
+   },
+   {
+    "text": "Ich darf auch nicht auf ihr fahren",
+    "correct": true
+   }
+  ],
+  "explanation": "Die Fahrstreifenbegrenzung (Zeichen 295) darf nicht überfahren und nicht befahren werden."
+ },
+ {
+  "id": "s18",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Was bedeutet eine unterbrochene weiße Linie (Leitlinie)?",
+  "answers": [
+   {
+    "text": "Ich darf sie überfahren, wenn ich niemanden gefährde",
+    "correct": true
+   },
+   {
+    "text": "Ich darf sie nie überfahren",
+    "correct": false
+   },
+   {
+    "text": "Sie zeigt die Fahrstreifen an",
+    "correct": true
+   }
+  ],
+  "explanation": "Leitlinien (Zeichen 340) markieren Fahrstreifen und dürfen überfahren werden, wenn der Verkehr dadurch nicht gefährdet wird."
+ },
+ {
+  "id": "s19",
+  "topic": "signs",
+  "basis": "G",
+  "points": 4,
+  "text": "In einer Baustelle gibt es gelbe und weiße Markierungen. Welche gelten?",
+  "answers": [
+   {
+    "text": "Die gelben",
+    "correct": true
+   },
+   {
+    "text": "Die weißen",
+    "correct": false
+   },
+   {
+    "text": "Die weißen sind dort aufgehoben",
+    "correct": true
+   }
+  ],
+  "explanation": "Gelbe Markierungen (z. B. in Baustellen) gehen vor; weiße Markierungen gelten dann nicht (StVO Anlage 2)."
+ },
+ {
+  "id": "s20",
+  "topic": "signs",
+  "basis": "G",
+  "points": 4,
+  "text": "Quer über Ihren Fahrstreifen ist eine Reihe weißer Dreiecke (Haifischzähne) markiert. Was bedeutet das?",
+  "answers": [
+   {
+    "text": "Hier ist die Wartelinie, ich gewähre Vorfahrt",
+    "correct": true
+   },
+   {
+    "text": "Ich habe Vorfahrt",
+    "correct": false
+   },
+   {
+    "text": "Ich halte wenn nötig an dieser Linie",
+    "correct": true
+   }
+  ],
+  "explanation": "Die Wartelinie (Zeichen 342) zeigt, wo man wartet, wenn man Vorfahrt gewähren muss."
  }
 ]
