@@ -27,9 +27,9 @@
 "paywall.b.nocommission" = "Geen commissie, het geld is van u";
 "paywall.free" = "Altijd gratis: controleren en één open dossier.";
 "deadlines.sentence.a" = "%@ heeft nog ";
-"deadlines.sentence.b" = " om u ";
-"deadlines.sentence.c" = " te betalen.";
-"deadlines.sentence.overdue.a" = "%@ heeft de termijn laten verstrijken. U hebt recht op ";
+"deadlines.sentence.b" = " om te reageren op uw claim van ";
+"deadlines.sentence.c" = ".";
+"deadlines.sentence.overdue.a" = "%@ heeft niet op tijd gereageerd. Uw claim: ";
 "deadlines.sentence.overdue.b" = ".";
 "deadlines.day1" = "1 dag";
 "deadlines.days" = "%d dagen";

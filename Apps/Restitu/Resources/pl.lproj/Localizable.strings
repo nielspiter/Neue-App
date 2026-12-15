@@ -27,9 +27,9 @@
 "paywall.b.nocommission" = "Bez prowizji, pieniądze należą do Pana/Pani";
 "paywall.free" = "Zawsze bezpłatnie: sprawdzanie i jedna otwarta sprawa.";
 "deadlines.sentence.a" = "%@ ma jeszcze ";
-"deadlines.sentence.b" = " na wypłatę ";
+"deadlines.sentence.b" = " na odpowiedź na Pana/Pani roszczenie w wysokości ";
 "deadlines.sentence.c" = ".";
-"deadlines.sentence.overdue.a" = "%@: termin upłynął. Należy się ";
+"deadlines.sentence.overdue.a" = "%@ nie odpowiedział(a) w terminie. Pana/Pani roszczenie: ";
 "deadlines.sentence.overdue.b" = ".";
 "deadlines.day1" = "1 dzień";
 "deadlines.days" = "%d dni";

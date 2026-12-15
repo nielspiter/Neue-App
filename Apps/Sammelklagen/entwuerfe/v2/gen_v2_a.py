@@ -77,13 +77,13 @@ S1.append(("Ein ruhiger Satz", "Die nächste Frist steht als großer Satz mit ei
 # ---------------- 2 Prüfen ----------------
 S1.append(("Ein Satz (Runde 2)", "Kein Kasten, keine große Tageszahl, kein Zeitstrahl: oben steht ein ganzer Satz, wer bis wann wie viel zahlen soll; darunter die Reihe der nächsten Fristen direkt auf der Fläche; der Fristfaden lebt nur im Fall.", "1, 2, 3, 4, 5, 6", phone(f'''
 {kopf("Fristen", '<span class="sm" style="padding-bottom:4px;font-size:13px">Do, 10. Dez.</span>')}
-<div style="font-size:30px;line-height:1.22;font-weight:400;letter-spacing:-.015em;margin:18px 0 10px">Lufthansa hat noch <b style="font-weight:650;color:var(--ac)">4&nbsp;Tage</b>, um Ihnen <b style="font-weight:650">400&nbsp;€</b> zu zahlen.</div>
+<div style="font-size:30px;line-height:1.22;font-weight:400;letter-spacing:-.015em;margin:18px 0 10px">Lufthansa hat noch <b style="font-weight:650;color:var(--ac)">4&nbsp;Tage</b>, um auf Ihre Forderung über <b style="font-weight:650">400&nbsp;€</b> zu antworten.</div>
 <div style="font-size:15px;color:#4B5260;line-height:1.45;margin-bottom:18px">Flug LH 1172 Frankfurt → Lissabon, 3 Std. 40 Min. zu spät. Ihr Anschreiben ging am 14.11. raus; die Frist endet am Mo, 14.12.</div>
 <div style="display:flex;gap:10px"><div class="btn" style="flex:1.4;height:50px;font-size:16px;white-space:nowrap">Erinnerung schreiben</div><div class="btn3" style="flex:1;height:50px;font-size:16px;white-space:nowrap">Geld ist da</div></div>
 <div style="height:1px;background:var(--line);margin:26px 0 6px"></div>
 <div style="font-size:13px;color:#4B5260;margin:10px 0 2px">Danach</div>
 <div>
- <div class="row" style="padding:13px 0"><div style="width:62px;font-size:15px;font-weight:600">14.01.</div><div class="grow"><div style="font-weight:550;font-size:16px">LH 1172 · Frist 2</div><div style="font-size:13px;color:#4B5260">sonst Schlichtung, kostenlos</div></div><span class="chev">{ic("pfeil",16)}</span></div>
+ <div class="row" style="padding:13px 0"><div style="width:62px;font-size:15px;font-weight:600">14.01.</div><div class="grow"><div style="font-weight:550;font-size:16px">LH 1172 · Frist 2</div><div style="font-size:13px;color:#4B5260">sonst Schlichtungsstelle, kostenlos</div></div><span class="chev">{ic("pfeil",16)}</span></div>
  <div class="row" style="padding:13px 0"><div style="width:62px;font-size:15px;font-weight:600">27.01.</div><div class="grow"><div style="font-weight:550;font-size:16px">Fernwärme · anmelden</div><div style="font-size:13px;color:#4B5260">letzter Tag beim Bundesamt für Justiz</div></div><span class="chev">{ic("pfeil",16)}</span></div>
  <div class="row" style="padding:13px 0"><div style="width:62px;font-size:15px;font-weight:600;color:#4B5260">offen</div><div class="grow"><div style="font-weight:550;font-size:16px">Datenleck 2021</div><div style="font-size:13px;color:#4B5260">Anmeldung möglich, Ende noch offen</div></div><span class="chev">{ic("pfeil",16)}</span></div>
 </div>

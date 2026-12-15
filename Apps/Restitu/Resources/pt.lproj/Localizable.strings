@@ -27,9 +27,9 @@
 "paywall.b.nocommission" = "Sem comissão, o dinheiro é seu";
 "paywall.free" = "Sempre grátis: a verificação e um processo aberto.";
 "deadlines.sentence.a" = "%@ tem ainda ";
-"deadlines.sentence.b" = " para lhe pagar ";
+"deadlines.sentence.b" = " para responder ao seu pedido de ";
 "deadlines.sentence.c" = ".";
-"deadlines.sentence.overdue.a" = "%@ deixou passar o prazo. Tem direito a ";
+"deadlines.sentence.overdue.a" = "%@ não respondeu dentro do prazo. O seu pedido: ";
 "deadlines.sentence.overdue.b" = ".";
 "deadlines.day1" = "1 dia";
 "deadlines.days" = "%d dias";

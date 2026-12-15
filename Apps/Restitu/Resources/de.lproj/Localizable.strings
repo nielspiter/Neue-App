@@ -27,9 +27,9 @@
 "paywall.b.nocommission" = "Keine Provision, das Geld gehört Ihnen";
 "paywall.free" = "Gratis bleiben: Prüfen und eine offene Akte.";
 "deadlines.sentence.a" = "%@ hat noch ";
-"deadlines.sentence.b" = ", um Ihnen ";
-"deadlines.sentence.c" = " zu zahlen.";
-"deadlines.sentence.overdue.a" = "%@ hat die Frist verstreichen lassen. Es geht um ";
+"deadlines.sentence.b" = ", um auf Ihre Forderung über ";
+"deadlines.sentence.c" = " zu antworten.";
+"deadlines.sentence.overdue.a" = "%@ hat nicht fristgerecht geantwortet. Ihre Forderung: ";
 "deadlines.sentence.overdue.b" = ".";
 "deadlines.day1" = "1 Tag";
 "deadlines.days" = "%d Tage";

@@ -30,6 +30,21 @@ Wecker „Wecker › Sammelklagen (stündlich)“ neu: trig_018V1Zfa6vBo8bzPc73b
 nicht freigegeben (neuer Wecker abgelehnt; der bestehende trig_018V1Zfa6vBo8bzPc73bYahn weckt weiter Teil 2). Bitte an die Steuerung: Wecker auf Teil 3 umstellen.
 Bis dahin gilt: Weckt der Wecker Teil 2, macht Teil 2 nur dann weiter, wenn Teil 3 in den letzten 2 Stunden nichts auf den Zweig gepusht hat.
 
+## Stand 15.12.2026 ca. 03:30 Wien (Teil 2 per Wecker; Teil 3 stand seit 23:44 wegen Nutzungsgrenze, hat keinen eigenen Wecker)
+- Teil 3 hat gebaut: App-Gerüst, 5 Reiter (Tinte), Bordkarte auf dem iPhone, Akten, Anschreiben, Verfahren, Texte in 8 Sprachen.
+  Prüflauf ba2b021c: **Bau erfolgreich**, 50/52 Tests grün; 2 Fehler = Zeitzonen-Versatz im Test `testCaseStepsAndDeadlines` → behoben (23bc1f69, Prüflauf wartet auf Mac).
+- **Astra Runde 1** (`docs/qualitaet/gegenlesen/frage-prio-design-sammelklagen-blind-1.md`, cznay1): Wahl Fristen V2, Prüfen V4, Verfahren V2, Fall V2,
+  **Akten V2 ohne Bogen** (Claude: V3), Bezahlseite V2, Ich V2; Grundstil **D Gelb** (mit Typografie A) statt Schwarz. Pflichtfragen: a **nein** (zu dicht),
+  b menschlich, c **ja** (Zyklus) – deckt sich mit Claude Runde 1. Wichtige Einwände (Pflicht für den Bau): kein Zahlungsversprechen im Start-Satz
+  (**erledigt**: „… hat noch 4 Tage, um auf Ihre Forderung über 400 € zu antworten.“ in 8 Sprachen), Leerzustand beim Erststart fehlt, „Sicherheit: hoch“ →
+  „Diese Voraussetzungen sind erfüllt“, Verspätung nicht als „aus der Bordkarte gelesen“ (stammt aus Eingabe/Flugdaten), IBAN im Brief nicht maskiert
+  kopieren bzw. klar sagen, was übergeben wird, Land als eigener Filter, Inkasso-Satz aus Akten streichen, Name „söp“ → vermutlich jetzt
+  „Schlichtungsstelle Reise & Verkehr“ (prüfen, dann Text/Link anpassen).
+- **Astra Runde 2** eingereicht: `frage-prio-design-sammelklagen-blind-2` (Start „Ein Satz“ blau vs. gelb, Tinte-Bildschirme, Akten-Wahl). Ein Lauf war gerade aktiv →
+  nach dessen Ende Lauf starten (`gh api -X POST repos/nielspiter/neue-app/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1`,
+  nur wenn keiner läuft). Antwort entscheidet Blau/Gelb und Akten V2/V3; danach Platz 1 endgültig.
+- Astras eigene Entwürfe (`frage-design-sammelklagen-entwurf-1.md`, 73 KB) liegen vor, noch nicht ausgewertet.
+
 ## Nächste Schritte (Teil 3)
 1. Astra-Lauf anstoßen/abholen; weicht Astra von Platz 1 ab → Runde 3 (Astra-Entwürfe dazunehmen), sonst Platz 1 bleibt. Stilregister-Zeile „Tinte“ (cznay1).
 2. Entwurfs-Frage `koordination/projektseite/fragen/sammelklagen-entwuerfe-v2.json` (Muster boerse-entwuerfe-v2.json; status erledigt, bild_repo auf

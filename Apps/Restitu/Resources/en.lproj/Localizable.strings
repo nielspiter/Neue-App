@@ -27,9 +27,9 @@
 "paywall.b.nocommission" = "No commission, the money is yours";
 "paywall.free" = "Always free: checking and one open file.";
 "deadlines.sentence.a" = "%@ has ";
-"deadlines.sentence.b" = " left to pay you ";
+"deadlines.sentence.b" = " left to answer your claim for ";
 "deadlines.sentence.c" = ".";
-"deadlines.sentence.overdue.a" = "%@ let the deadline pass. You are owed ";
+"deadlines.sentence.overdue.a" = "%@ did not answer in time. Your claim: ";
 "deadlines.sentence.overdue.b" = ".";
 "deadlines.day1" = "1 day";
 "deadlines.days" = "%d days";
