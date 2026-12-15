@@ -13,6 +13,7 @@ struct ReaderView: View {
     @Environment(\.modelContext) private var context
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @AppStorage(Prefs.fontSizeKey) private var fontSize = 18.0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
     @Query private var marks: [VerseMark]
     @Query private var enrollments: [PlanEnrollment]
@@ -336,7 +337,11 @@ struct ReaderView: View {
                     .lineLimit(1)
                     .fixedSize()
             }
-            HStack(spacing: 0) {
+            // Bei sehr großer Schrift untereinander statt nebeneinander (Bedingung der Design-Abstimmung).
+            let actions = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                : AnyLayout(HStackLayout(spacing: 0))
+            actions {
                 barAction("note.text", T("action.note")) { openNote() }
                 barAction("bookmark", T("action.bookmark")) { toggleBookmark() }
                 barAction(copied ? "checkmark" : "doc.on.doc", T("action.copy")) {

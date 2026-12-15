@@ -31,7 +31,7 @@ Claude-Prüfer übernimmt Astras Wahl auf allen 7 Bildschirmen (bei 2, 3, 4 mit 
 | Bildschirm | Platz 1 | Bedingungen aus der Abstimmung | Stand App |
 |---|---|---|---|
 | 1 Heute | Kalenderblatt | nächste Zeile „Psalm 24 lesen →“, Vers mit Ausgabe, Gebete nur als „Gebetsliste · n Anliegen“ | Ausgabe am Vers ✓; Rest offen |
-| 2 Lesen | Leiste im Text | Aktionen beschriftet, bei großer Schrift senkrechte Liste (aus „Vers-Karte“), Leseposition stabil | offen |
+| 2 Lesen | Leiste im Text | Aktionen beschriftet, bei großer Schrift senkrechte Liste (aus „Vers-Karte“), Leseposition stabil | Liste bei sehr großer Schrift ✓ (AnyLayout); Leseposition offen |
 | 3 Stelle wählen | Zwei Spalten | + Eingabefeld „Joh 3,16“ (aus „Stelle eintippen“), eine Spalte bei großer Schrift | Eingabefeld + „Zuletzt gelesen“ ✓ (`RefParser`, Test); eine Spalte offen |
 | 4 Menüleiste | Lesebändchen (5 Plätze) | Claude-Prüfer hätte 4 Plätze bevorzugt („Entdecken“ in Pläne), akzeptiert 5 mit Vermerk „Abstand im Aufbau knapp“; SOLL Pflicht 1 nennt 5 → bleibt 5 | gebaut |
 | 5 Pläne | Heute fällig → „Heute lesen“ | Rückstand-Karte ruhig statt Gold, Längenfilter widerspruchsfrei | Umbenennung ✓, Rückstand ruhig ✓; Längenfilter offen |
