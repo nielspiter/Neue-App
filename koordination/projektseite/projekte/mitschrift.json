@@ -17,7 +17,7 @@
   "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Mitschrift (Wortlaut)“), Konto 2 gleicher Zweig claude/mitschrift-leitbild",
   "ampel": "gruen",
   "fortschritt": 65,
-  "stand": "Neues helles Design eingebaut, Suche nach gemeinsamer Wahl umgebaut (Prüflauf grün). Neues App-Symbol: Tintentropfen mit Welle, die zur Schreibzeile wird (Claude + Astra einig). Als Nächstes Feinschliff Aufnahme/Profil, dann Testversion. Name „Fonotinta“: Markenprüfung offen.",
+  "stand": "Neues helles Design eingebaut, Suche und Profil nach gemeinsamer Wahl verbessert, neues App-Symbol (Tintentropfen). Astra prüft die Endfassung samt neuer Farbe; Prüflauf läuft. Danach Testversion. Name „Fonotinta“: Markenprüfung offen.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Alle Bildschirme des Solls gebaut, übersetzt und vom Compiler geprüft.",
   "naechstes": "App auf das neue Design umbauen (Farbe, Schrift, Bildschirme) und einmal prüfen lassen; Astra-Ergebnis zu Design und Logo einarbeiten.",
@@ -605,6 +605,6 @@
       "url": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/VERLAUF.md"
     }
   ],
-  "aktualisiert": "2026-12-15 04:45",
+  "aktualisiert": "2026-12-15 07:40",
   "von": "Konto 2 · 1 App-Programmierung › Mitschrift (Wortlaut)"
 }
