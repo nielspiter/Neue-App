@@ -5,6 +5,10 @@ Konto 2. Zweig: claude/medizinwissen-leitbild. Ordner Apps/MedizinWissen. Projek
 Keinen weiteren Wecker anlegen. Verboten: send_message, send_later, ArtifactData, Workflow. Commits mit [skip ci] + Mitautor-Zeile; Code-Prüflauf = Push ohne [skip ci].
 
 ## Kurzstand (wichtigste Fakten)
+- **Teil 4 (15.12. ~04:45 Wien): DESIGN JETZT „Leicht · Klee“ v2.1** (#12A150; Himmelblau war seit 14.12. für Murento reserviert → Doppelung). Blindtest §4 mit 2 Claude-Prüfern
+  in 2 Runden bestanden (entwuerfe/v2/BLINDTEST.md, v21.html/png, bilder/). Eingebaut: Palette (accentText neu), AccentColor, App-Symbol marke/logo/tintatempo-klee.svg,
+  StartView (LearnPulse ersetzt StackEdge/ExamRuler), LearnView (LetterDot, Befund-Feld, Quelle mit Markierung), ResultView (Prüfen-Zeichen), keine Versal-Etiketten.
+  Neue Texte start.pulse*, start.exam.in (161 Schlüssel). Prüflauf **49443708771** (Commit e8082443) läuft. Stilregister, Entscheidungen, Frage fragen/medizinwissen-entwuerfe-v2.json, Projekt-json auf cznay1 aktualisiert.
 - Name **TintaTempo** (Claude + Astra Runde 1; Recallo belegt durch „Recallio“). App-Symbol Astra B, jetzt Himmelblau auf Weiß (marke/logo/tintatempo-himmelblau.svg).
 - App vollständig gebaut: Lernen·Skripte·Ich + Foto, Ergebnis, Lernen (Fallfrage mit zweiter Chance, Durchstreichen), Skripte-Regal + Stapel (Fachbegriffe, Anki-Export),
   Ich (Prüfung, Tagesziel, Sprache), PlanView, 153 Texte × 8 Sprachen aus texte_gen.py (Texte NUR dort ändern, dann `python3 texte_gen.py Resources`), Tests (8).
@@ -61,7 +65,13 @@ Keinen weiteren Wecker anlegen. Verboten: send_message, send_later, ArtifactData
   -f ref=claude/medizinwissen-leitbild -f inputs[app]=MedizinWissen). Braucht App-Eintrag bei Apple → Frage fragen/medizinwissen-appstore-eintrag.json, Hürde eingetragen.
   Proxy wird nur von hebc7k veröffentlicht → Rezept erst nach Einmischen live (Meldung an Steuerung); bis dahin Demo-Ergebnis.
 
-## Nächste Schritte (in dieser Reihenfolge) – Teil 4
+## Nächste Schritte – Teil 4/5 (Stand 15.12. ~04:45)
+1. Prüflauf 49443708771 prüfen (cancelled ohne Schritte → rerun-failed-jobs; Fehler → beheben; neue Swift-Teile: LearnPulse Canvas in StartView, LetterDot/rowColor in LearnView).
+2. Astra frage-design-medizinwissen-leicht-1 abholen (wurde noch für Himmelblau gestellt!): mit v2.1 Klee vergleichen, bis 3 Runden, Platz 1 einbauen. Läufe nie parallel.
+3. Antwort fragen/medizinwissen-appstore-eintrag prüfen → TestFlight neu starten.
+4. Später: Befund-Chips (Einzelwerte aus der Fallfrage, Proxy-Schema medizinwissen.ts erweitern), dann wie Punkt 5 unten.
+
+## Nächste Schritte (alt) – Teil 4
 1. Prüflauf für den letzten Code-Stand prüfen (gh api …/actions/runs?branch=claude/medizinwissen-leitbild), bei „cancelled ohne Schritte“ rerun, bei Fehlern beheben.
 2. Blindtest Design (DESIGN_STANDARD §4): HTML-Nachbau Start + Lernen + Ergebnis im Stil „Leicht · Himmelblau“ rendern (Playwright), Unter-Agent ohne Vorwissen fragt
    (a) leicht/modern? (b) menschlich oder KI-Standard? (c) ähnelt anderer App? → entwuerfe/v2/, Entwurfs-Frage fragen/medizinwissen-entwuerfe-v2.json (vorab freigegeben).
