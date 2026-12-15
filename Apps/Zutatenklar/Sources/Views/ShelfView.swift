@@ -141,12 +141,13 @@ struct ShelfView: View {
                 Button { filter = filter == s ? nil : s } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text("\(n)").font(ZKStyle.head(24))
+                            Text("\(n)").font(ZKStyle.number(26))
                             Text(String(repeating: "|", count: min(n, 12))).font(ZKStyle.head(18)).tracking(2)
                                 .foregroundStyle(s.color).lineLimit(1)
                         }
                         Text(s.word).font(ZKStyle.label(11))
-                            .foregroundStyle(s.color).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                            .foregroundStyle(s.color).lineLimit(3).minimumScaleFactor(0.85)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .foregroundStyle(ZKStyle.ink)
                     .padding(.leading, index == 0 ? 0 : 10)
@@ -171,7 +172,7 @@ struct ShelfView: View {
                 ShelfRow(check: check, status: status(check))
             }
             .listRowBackground(ZKStyle.paper)
-            .listRowSeparatorTint(ZKStyle.ink)
+            .listRowSeparatorTint(ZKStyle.line)
             .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 6, trailing: 20))
             .swipeActions {
                 Button(role: .destructive) {
