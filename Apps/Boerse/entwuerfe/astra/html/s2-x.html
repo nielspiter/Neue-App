@@ -1,0 +1,55 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><title>Astra 2X Original und Übernahme</title><style>body{margin:0;background:#fff}</style></head><body><div id="d2x" lang="de">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&display=swap');
+#d2x{
+ --bg:#FFFFFF;--fg:#182331;--mute:#414E60;--ac:#92144D;--ac2:#005256;--card:#F3F6FA;--line:#D5DEE8;--radius:14px;--font:"Source Sans 3",sans-serif;--font-head:"Manrope",sans-serif;--onac:#FFFFFF;--lw:1.65px;
+ width:390px;height:844px;background:var(--bg);color:var(--fg);font:17px/1.3 var(--font);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;overflow:hidden;
+ & *{box-sizing:border-box}
+ & button{background:none;border:0;color:inherit;font:inherit;min-width:44px;min-height:44px;padding:0;text-align:left}
+ & svg{fill:none;stroke:currentColor;stroke-width:var(--lw);stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+ & header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 22px 7px}
+ & header button{color:var(--ac)}
+ & main{flex:1;overflow:auto;padding:0 22px 12px}
+ & h1{font:500 29px/1.2 var(--font-head);letter-spacing:-.6px;margin:8px 0 13px}
+ & small{font:14px/1.35 var(--font);color:var(--mute);display:block}
+ & figure{margin:0 0 15px;padding:15px;background:var(--card);border-radius:var(--radius)}
+ & figure svg{color:var(--ac)}
+ & .line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+ & .read{display:flex;justify-content:space-between;width:100%;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}
+ & .read b{text-align:right;font-weight:500}
+ & .focus{color:var(--ac);border-bottom:2px solid var(--ac)}
+ & .hint{font-size:15px;color:var(--ac);margin:5px 0 9px}
+ & .total{font:500 25px var(--font-head)}
+ & aside{border-left:2px solid var(--ac2);padding-left:12px;margin:15px 0}
+ & footer{border-top:1px solid var(--line);padding:12px 22px 23px}
+ & footer button{color:var(--ac)}
+ & footer .save{background:var(--ac);color:var(--onac);border-radius:var(--radius);text-align:center;padding:12px 24px;font-weight:600}
+}
+</style>
+<header>
+<button><svg width="20" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg> Zurück</button>
+<small>Foto · Kaufabrechnung</small>
+</header>
+<main>
+<h1>Stimmen die Angaben?</h1>
+<figure>
+<small><svg width="19" height="19" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 9h10M7 14h8"/></svg> Erkannter Ausschnitt</small>
+<div class="line"><strong>Vanguard FTSE All-World</strong></div>
+<div class="line"><span>40 Stück × 130,00 €</span><b>5.200,00 €</b></div>
+<small style="margin-top:5px">Abrechnung vom 12.02.2026</small>
+</figure>
+<small>Zum Korrigieren eine Zeile antippen.</small>
+<button class="read"><span>Wertpapier</span><b>Vanguard FTSE All-World</b></button>
+<button class="read"><span>Art</span><b>Kauf</b></button>
+<button class="read"><span>Datum</span><b>12.02.2026</b></button>
+<button class="read"><span>Stück</span><b>40</b></button>
+<button class="read"><span>Preis je Stück</span><b>130,00 €</b></button>
+<button class="read focus"><span>Gebühren</span><b>4,90 € <svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4"/></svg></b></button>
+<p class="hint">Die letzte Ziffer war schwer lesbar. Bitte prüfen.</p>
+<button class="read"><span>Steuern</span><b>0,00 €</b></button>
+<div class="line"><strong>Abgebucht</strong><b class="total">5.204,90 €</b></div>
+<aside><small>Vergleiche zuerst den Endbetrag. Prüfe dann Stückzahl und Gebühren im Original.</small></aside>
+</main>
+<footer><button>Original ansehen</button><button class="save">Speichern</button></footer>
+</div>
+</body></html>

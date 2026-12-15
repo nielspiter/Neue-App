@@ -1,0 +1,69 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><title>Astra 7X Meine Angaben und Daten</title><style>body{margin:0;background:#fff}</style></head><body><div id="d7x" lang="de">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&display=swap');
+#d7x{
+ --bg:#FFFFFF;--fg:#182331;--mute:#414E60;--ac:#92144D;--ac2:#005256;--card:#F3F6FA;--line:#D5DEE8;--radius:14px;--font:"Source Sans 3",sans-serif;--font-head:"Manrope",sans-serif;--onac:#FFFFFF;--lw:1.65px;
+ width:390px;height:844px;background:var(--bg);color:var(--fg);font:17px/1.35 var(--font);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;overflow:hidden;
+ & *{box-sizing:border-box}
+ & main{flex:1;overflow:auto;padding:35px 22px 19px}
+ & button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:44px;text-align:left;padding:0}
+ & svg{fill:none;stroke:currentColor;stroke-width:var(--lw);stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+ & h1{font:500 32px var(--font-head);letter-spacing:-.7px;margin:0 0 7px}
+ & h2{font:600 20px var(--font-head);margin:23px 0 8px}
+ & small{display:block;font:14px/1.35 var(--font);color:var(--mute)}
+ & .privacy{display:flex;align-items:center;gap:12px;margin-bottom:21px}
+ & .privacy svg{color:var(--ac2);flex-shrink:0}
+ & .countries{display:flex;gap:9px;margin:9px 0 12px}
+ & .countries button{flex:1;border:1px solid var(--line);border-radius:var(--radius);text-align:center;font-weight:500}
+ & .countries [aria-pressed=true]{color:var(--ac);border:2px solid var(--ac);background:var(--card)}
+ & .item{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+ & .item span:last-child{text-align:right;color:var(--ac)}
+ & .exports{display:flex;gap:11px;margin:9px 0}
+ & .exports button{flex:1;color:var(--ac);background:var(--card);border-radius:var(--radius);text-align:center}
+ & .danger{color:var(--ac);margin-top:4px}
+ & .subscription{border-left:2px solid var(--ac2);padding-left:13px;margin-top:18px}
+ & .subscription .item{border:0;padding:0}
+ & nav{display:grid;grid-template-columns:1fr 1.18fr 1.7fr 1fr .8fr;align-items:start;border-top:1px solid var(--line);padding:10px 5px 18px;background:var(--bg)}
+ & nav button{text-align:center;font:14px/1.2 var(--font);overflow-wrap:anywhere;hyphens:auto;color:var(--mute)}
+ & nav svg{display:block;width:25px;height:25px;margin:0 auto 5px}
+ & nav [aria-current]{color:var(--ac);font-weight:600}
+}
+</style>
+<main>
+<h1>Ich</h1>
+<div class="privacy">
+<svg width="31" height="34" viewBox="0 0 31 34"><path d="M8 2h15q3 0 3 3v24q0 3-3 3H8q-3 0-3-3V5q0-3 3-3zM13 28h5M10 15l4 4 7-8"/></svg>
+<span>Auf diesem iPhone gespeichert<small>Kein Benutzerkonto erforderlich.</small></span>
+</div>
+<h2>Land für Steuerangaben</h2>
+<div class="countries">
+<button aria-pressed="true">DE</button>
+<button aria-pressed="false">AT</button>
+<button aria-pressed="false">CH</button>
+</div>
+<small>Deutschland · Übersicht, keine Steuerberatung</small>
+<button class="item"><span>Freistellungsauftrag<small>Bank A · 2026 · Stand 30.11.</small></span><span>800 € ›</span></button>
+<button class="item"><span>Sprache</span><span>Wie das iPhone ›</span></button>
+<small style="margin-top:9px">DE · EN · FR · ES · IT · PT · NL · PL</small>
+<h2>Meine Daten</h2>
+<small>Depot und Buchungen exportieren</small>
+<div class="exports">
+<button><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v6h16v-6"/></svg> CSV</button>
+<button><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h6"/></svg> PDF</button>
+</div>
+<button class="danger">Alle Daten löschen …</button>
+<div class="subscription">
+<button class="item"><span>Plus · Jahresabo<small>Aktiv</small></span><span>Verwalten ›</span></button>
+</div>
+<button class="item"><span>Dokumentauswertung</span><span>Nur lokal ›</span></button>
+<button class="item"><span>Datenschutz und Hinweise</span><span>›</span></button>
+</main>
+<nav aria-label="Hauptmenü">
+<button><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg>Depot</button>
+<button><svg viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 10h10M7 14h7"/></svg>Erfassen</button>
+<button><svg viewBox="0 0 24 24"><path d="M5 4v7m7-9v12m7-8v5M9 11l3 3 3-3M3 16v4h18v-4"/></svg>Ausschüttungen</button>
+<button><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15M5 8l4 1"/></svg>Wissen</button>
+<button aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0116 0v2M8 21h8"/></svg>Ich</button>
+</nav>
+</div>
+</body></html>

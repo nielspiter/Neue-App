@@ -276,3 +276,10 @@
 "depot.sentence.paid" = "Pagou %@.";
 "depot.sentence.free" = "Isento de impostos em %@: restam %@.";
 "depot.sum" = "Total";
+
+/* Ich: Was die App von Ihnen weiß */
+"profile.data.title" = "O que a app sabe de si";
+"profile.data.positions" = "Posições";
+"profile.data.documents" = "Documentos";
+"profile.data.bookings" = "Movimentos";
+"profile.data.footer" = "Guardado só neste iPhone, sem conta. Exportar e apagar estão mais abaixo.";

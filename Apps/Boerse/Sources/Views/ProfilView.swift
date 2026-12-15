@@ -29,6 +29,13 @@ struct ProfilView: View {
         NavigationStack {
             List {
                 Section {
+                    datenBestand
+                } header: {
+                    Text(T("profile.data.title"))
+                } footer: {
+                    Text(T("profile.data.footer"))
+                }
+                Section {
                     Picker(selection: $landRaw) {
                         ForEach(Steuerland.allCases) { land in
                             Text(land.titel).tag(land.rawValue)
@@ -197,5 +204,36 @@ struct ProfilView: View {
         try? context.delete(model: Position.self)
         try? context.save()
         exportURL = nil
+    }
+}
+
+extension ProfilView {
+    /// „Was die App von Ihnen weiß“ (Platz 1 Bildschirm 7, v4): drei Zahlen statt Profilbild.
+    var datenBestand: some View {
+        let belege = buchungen.filter { $0.quelle == .dokument }.count
+        return HStack(spacing: 0) {
+            zaehler(positionen.count, T("profile.data.positions"))
+            Rectangle().fill(stil.linie).frame(width: stil.linieFein, height: 40)
+            zaehler(belege, T("profile.data.documents"))
+            Rectangle().fill(stil.linie).frame(width: stil.linieFein, height: 40)
+            zaehler(buchungen.count, T("profile.data.bookings"))
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func zaehler(_ zahl: Int, _ titel: String) -> some View {
+        VStack(spacing: 4) {
+            Text(String(zahl))
+                .font(stil.zaehlwerk)
+                .monospacedDigit()
+                .foregroundStyle(stil.tinte)
+            Text(titel)
+                .font(stil.notiz)
+                .foregroundStyle(stil.gedaempft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
     }
 }

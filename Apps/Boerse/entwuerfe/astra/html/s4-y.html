@@ -1,0 +1,59 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><title>Astra 4Y Die Stückgeschichte</title><style>body{margin:0;background:#fff}</style></head><body><div id="d4y" lang="de">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap');
+#d4y{
+ --bg:#F5FAFE;--fg:#122A3A;--mute:#374F60;--ac:#064674;--ac2:#59317D;--card:#FFFFFF;--line:#CCDBE6;--radius:7px;--font:"IBM Plex Sans",sans-serif;--font-head:"Space Grotesk",sans-serif;--onac:#FFFFFF;--lw:1.5px;
+ width:390px;height:844px;background:var(--bg);color:var(--fg);font:17px/1.35 var(--font);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;overflow:hidden;
+ & *{box-sizing:border-box}
+ & header{padding:24px 22px 0;display:flex;justify-content:space-between;align-items:center}
+ & main{flex:1;overflow:auto;padding:0 22px 25px}
+ & button{font:inherit;color:var(--ac);border:0;background:none;min-width:44px;min-height:44px;padding:0;text-align:left}
+ & svg{fill:none;stroke:currentColor;stroke-width:var(--lw);stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+ & small{font:14px/1.4 var(--font);display:block;color:var(--mute)}
+ & h1{font:500 27px/1.2 var(--font-head);letter-spacing:-.6px;margin:12px 0 5px}
+ & article{margin:14px 0 20px;background:var(--card);border-radius:var(--radius);padding:10px 16px 15px}
+ & article button{font-weight:600}
+ & article p{margin:0}
+ & .count{font:400 43px/1.2 var(--font-head);letter-spacing:-1px;margin:0 0 5px}
+ & .history{margin:20px 0 15px}
+ & .event{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;width:100%;min-height:76px;color:var(--fg)}
+ & .event svg{color:var(--ac);height:76px;width:28px}
+ & .event b{font-weight:500;text-align:right}
+ & .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+ & .row strong{font-weight:500;white-space:nowrap}
+ & .worth{font:500 24px var(--font-head);color:var(--ac)}
+}
+</style>
+<header><button><svg width="21" height="21" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg> Depot</button><small>30.11.2026</small></header>
+<main>
+<h1>Vanguard FTSE All-World</h1>
+<small>ETF · ISIN IE00B3RBWM25</small>
+<article>
+<button>Was ist das?</button>
+<p>Ein börsengehandelter Fonds mit Aktien aus vielen Ländern. Diese Anteilsklasse zahlt Erträge aus.</p>
+</article>
+<p class="count">120 Stück</p>
+<small>So ist dein Bestand entstanden</small>
+<section class="history">
+<button class="event">
+<svg viewBox="0 0 28 76"><path d="M14 38v38M5 38h18M14 29v18"/></svg>
+<span>08.01.2026<small>80 × 125,00 €</small></span>
+<b>+ 80 Stück<small>10.004,90 €</small></b>
+</button>
+<button class="event">
+<svg viewBox="0 0 28 76"><path d="M14 0v76M5 38h18M14 29v18"/></svg>
+<span>12.02.2026<small>40 × 130,00 €</small></span>
+<b>+ 40 Stück<small>5.204,90 €</small></b>
+</button>
+<div class="event">
+<svg viewBox="0 0 28 76"><path d="M14 0v38h10M5 38h18"/></svg>
+<span>Bestand<small>Depotauszug</small></span><b>120 Stück</b>
+</div>
+</section>
+<div class="row"><span>Einstand<small>inkl. 9,80 € Gebühren</small></span><strong>15.209,80 €</strong></div>
+<div class="row"><span>Wert am 30.11.</span><strong class="worth">18.000 €</strong></div>
+<div class="row"><span>Seit Kauf<small>Ohne Ausschüttungen</small></span><strong>+ 2.790,20 €</strong></div>
+<div class="row"><span>Netto ausgezahlt<small>2026 bis 30.11.</small></span><strong>192,00 €</strong></div>
+</main>
+</div>
+</body></html>

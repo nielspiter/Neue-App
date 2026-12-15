@@ -1,0 +1,62 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><title>Astra 5X Die Gewichtswaage</title><style>body{margin:0;background:#fff}</style></head><body><div id="d5x" lang="de">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&display=swap');
+#d5x{
+ --bg:#FFFFFF;--fg:#182331;--mute:#414E60;--ac:#92144D;--ac2:#005256;--card:#F3F6FA;--line:#D5DEE8;--radius:14px;--font:"Source Sans 3",sans-serif;--font-head:"Manrope",sans-serif;--onac:#FFFFFF;--lw:1.65px;
+ width:390px;height:844px;background:var(--bg);color:var(--fg);font:17px/1.35 var(--font);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;overflow:hidden;
+ & *{box-sizing:border-box}
+ & header{padding:24px 22px 0;display:flex;justify-content:space-between;align-items:center}
+ & main{flex:1;overflow:auto;padding:0 22px 25px}
+ & button{font:inherit;color:var(--ac);border:0;background:none;padding:0;min-height:44px;min-width:44px;text-align:left}
+ & svg{fill:none;stroke:currentColor;stroke-width:var(--lw);stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+ & small{font:14px/1.35 var(--font);display:block;color:var(--mute)}
+ & h1{font:500 30px var(--font-head);letter-spacing:-.7px;margin:6px 0 15px}
+ & .finding{font:500 21px/1.35 var(--font-head);margin:8px 0 14px}
+ & .finding b{font-weight:500;color:var(--ac);font-size:35px}
+ & .balance{display:flex;gap:3px;height:17px}
+ & .balance i{border-radius:calc(var(--radius)/4)}
+ & .scale{width:100%;height:27px;color:var(--mute)}
+ & .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
+ & .row b{font-weight:500;white-space:nowrap}
+ & .detail{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:7px 0;color:var(--fg)}
+ & .detail span:last-child{text-align:right;color:var(--ac)}
+ & h2{font:600 22px var(--font-head);margin:21px 0 0}
+ & .costs{margin-top:9px;border-left:2px solid var(--ac2);padding-left:13px}
+ & .sum{border-top:1px solid var(--line);padding-top:8px;font-weight:600}
+ & .annual{background:var(--card);padding:11px 13px;border-radius:var(--radius);margin-top:13px}
+}
+</style>
+<header><button><svg width="20" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg> Depot</button><small>Stand: 30.11.2026</small></header>
+<main>
+<h1>Auswertung</h1>
+<small>Gewicht im Depot · 40.000 € insgesamt</small>
+<p class="finding"><b>45 %</b> liegen in einem ETF.</p>
+<div class="balance" aria-label="Vanguard 45 Prozent, iShares 30 Prozent, Allianz 15 Prozent, Siemens 10 Prozent">
+<i style="flex:45;background:var(--ac)"></i>
+<i style="flex:30;background:var(--ac2)"></i>
+<i style="flex:15;background:var(--fg)"></i>
+<i style="flex:10;background:var(--mute)"></i>
+</div>
+<svg class="scale" viewBox="0 0 346 27"><path d="M1 2v6M87 2v4M173 2v7M259 2v4M345 2v6M165 17l8-8 8 8z"/></svg>
+<div class="row"><span>Vanguard FTSE All-World</span><b>45 %</b></div>
+<div class="row"><span>iShares Core MSCI World</span><b>30 %</b></div>
+<div class="row"><span>Allianz / Siemens</span><b>15 % / 10 %</b></div>
+<small style="margin:6px 0 13px">Ein Fonds ist nicht mit einem einzelnen Unternehmen gleichzusetzen.</small>
+<button class="detail"><span>Länder<small>Deutschland direkt: 25 %</small></span><span>75 % offen ›</span></button>
+<button class="detail"><span>Branchen<small>Versicherung 15 %, Industrie 10 %</small></span><span>75 % offen ›</span></button>
+<button class="detail"><span>Fondsanbieter</span><span>Vanguard 45 % · iShares 30 %</span></button>
+<small>Für die ETF-Inhalte fehlen Aufschlüsselungen.</small>
+<h2>Kosten-Röntgen</h2>
+<small>2026 bis 30.11. · aus den Abrechnungen</small>
+<div class="costs">
+<div class="row"><span>Ordergebühren</span><b>19,60 €</b></div>
+<div class="row"><span>Depotgebühr</span><b>12,00 €</b></div>
+<div class="row sum"><span>Direkt bezahlt</span><b>31,60 €</b></div>
+</div>
+<div class="annual">
+<div class="row"><span>Fondskosten</span><b>ca. 58,20 €/Jahr</b></div>
+<small>Hochrechnung mit dem Bestand vom 30.11. Im Fondswert berücksichtigt, keine zusätzliche Abbuchung.</small>
+</div>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,52 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><title>Astra 2Y Die Gegenrechnung</title><style>body{margin:0;background:#fff}</style></head><body><div id="d2y" lang="de">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+#d2y{
+ --bg:#FAF9FE;--fg:#24202E;--mute:#494457;--ac:#552681;--ac2:#803044;--card:#FFFFFF;--line:#DED9E9;--radius:20px;--font:"DM Sans",sans-serif;--font-head:"Plus Jakarta Sans",sans-serif;--onac:#FFFFFF;--lw:1.8px;
+ width:390px;height:844px;background:var(--bg);color:var(--fg);font:17px/1.35 var(--font);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;overflow:hidden;
+ & *{box-sizing:border-box}
+ & button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;min-width:44px;text-align:left}
+ & svg{fill:none;stroke:currentColor;stroke-width:var(--lw);stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+ & header{display:flex;justify-content:space-between;align-items:center;padding:28px 22px 10px;color:var(--ac)}
+ & header button:last-child{font-weight:600}
+ & main{overflow:auto;flex:1;padding:8px 22px 25px}
+ & small{font:14px/1.4 var(--font);display:block;color:var(--mute)}
+ & h1{font:500 25px/1.25 var(--font-head);margin:10px 0}
+ & .sum{font:400 40px/1.25 var(--font-head);letter-spacing:-1.4px;margin:6px 0}
+ & .ok{color:var(--ac);margin:8px 0 22px}
+ & section{background:var(--card);border-radius:var(--radius);padding:8px 17px}
+ & .edit{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;border-bottom:1px solid var(--line);padding:8px 0}
+ & .edit b{text-align:right;font-weight:500}
+ & .edit:last-child{border:0}
+ & .eq{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0}
+ & .eq strong{font:500 23px var(--font-head);white-space:nowrap}
+ & .source{color:var(--ac);font-weight:500}
+ & aside{margin-top:11px}
+ & aside p{margin:7px 0;font-size:15px;color:var(--mute)}
+}
+</style>
+<header><button>Abbrechen</button><button>Speichern <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></button></header>
+<main>
+<small>Fotografierte Kaufabrechnung · 12.02.2026</small>
+<h1>So ergibt sich der Betrag</h1>
+<p class="sum">5.204,90 €</p>
+<div class="ok"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 7h16M4 13h9M15 17l2 2 5-6"/></svg> Summe stimmt mit dem Beleg überein.</div>
+<button class="edit"><span>Wertpapier</span><b>Vanguard FTSE All-World</b></button>
+<button class="edit"><span>Buchung</span><b>Kauf · 12.02.2026</b></button>
+<small style="margin:16px 0 8px">Erkannte Werte · zum Ändern antippen</small>
+<section>
+<button class="edit"><span>Stückzahl</span><b>40</b></button>
+<button class="edit"><span>× Preis je Stück</span><b>130,00 €</b></button>
+<div class="edit"><span>Kaufwert</span><b>5.200,00 €</b></div>
+<button class="edit"><span>+ Gebühren</span><b>4,90 €</b></button>
+<button class="edit"><span>+ Steuern</span><b>0,00 €</b></button>
+</section>
+<div class="eq"><span>Abbuchung</span><strong>5.204,90 €</strong></div>
+<button class="source"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h6"/></svg> Foto mit Angaben vergleichen</button>
+<aside>
+<p>Auch bei passender Summe: Wertpapier und Datum im Original prüfen.</p>
+<p>Falsch erkannt? Die betreffende Zeile antippen, nicht die ganze Abrechnung neu erfassen.</p>
+</aside>
+</main>
+</div>
+</body></html>

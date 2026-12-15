@@ -1,0 +1,51 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><title>Astra 4X Vom Einstand zum Wert</title><style>body{margin:0;background:#fff}</style></head><body><div id="d4x" lang="de">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&display=swap');
+#d4x{
+ --bg:#FFFFFF;--fg:#182331;--mute:#414E60;--ac:#92144D;--ac2:#005256;--card:#F3F6FA;--line:#D5DEE8;--radius:14px;--font:"Source Sans 3",sans-serif;--font-head:"Manrope",sans-serif;--onac:#FFFFFF;--lw:1.65px;
+ width:390px;height:844px;background:var(--bg);color:var(--fg);font:17px/1.35 var(--font);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;overflow:hidden;
+ & *{box-sizing:border-box}
+ & header{padding:24px 22px 0}
+ & main{flex:1;overflow:auto;padding:4px 22px 28px}
+ & button{font:inherit;color:var(--ac);border:0;background:none;padding:0;min-height:44px;min-width:44px;text-align:left}
+ & svg{fill:none;stroke:currentColor;stroke-width:var(--lw);stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+ & small{font:14px/1.35 var(--font);color:var(--mute);display:block}
+ & h1{font:500 27px/1.22 var(--font-head);letter-spacing:-.6px;margin:7px 0}
+ & .value{font:400 41px/1.22 var(--font-head);letter-spacing:-1.5px;margin:19px 0 5px}
+ & .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0}
+ & .row b{white-space:nowrap;font-weight:500}
+ & .calc{border-left:2px solid var(--ac2);padding-left:13px;margin:15px 0 11px}
+ & .calc .row:last-child{border-top:1px solid var(--line);font-weight:600}
+ & h2{font:600 20px var(--font-head);margin:20px 0 4px}
+ & .buy{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;color:var(--fg);border-bottom:1px solid var(--line);padding:9px 0}
+ & .buy span:last-child{text-align:right;white-space:nowrap}
+ & .income{border-bottom:1px solid var(--line);margin-top:9px}
+ & article{background:var(--card);border-radius:var(--radius);padding:13px 15px;margin-top:19px}
+ & article button{font:600 19px var(--font-head)}
+ & article p{margin:0 0 5px}
+}
+</style>
+<header><button><svg width="20" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg> Depot</button></header>
+<main>
+<h1>Vanguard FTSE All-World</h1>
+<small>Ausschüttender ETF · ISIN IE00B3RBWM25</small>
+<p class="value">18.000,00 €</p>
+<small>120 Stück × 150,00 € · Auszug vom 30.11.2026</small>
+<div class="calc">
+<div class="row"><span>Wert laut Auszug</span><b>18.000,00 €</b></div>
+<div class="row"><span>− Einstand inkl. Gebühren</span><b>15.209,80 €</b></div>
+<div class="row"><span>Seit Kauf</span><b>+ 2.790,20 €</b></div>
+</div>
+<small>Ohne Ausschüttungen und Steuern.</small>
+<h2>Deine beiden Käufe</h2>
+<button class="buy"><span>12.02.2026<small>40 Stück × 130,00 €</small></span><span>5.204,90 €<small>inkl. 4,90 € Gebühr</small></span></button>
+<button class="buy"><span>08.01.2026<small>80 Stück × 125,00 €</small></span><span>10.004,90 €<small>inkl. 4,90 € Gebühr</small></span></button>
+<div class="row"><span>Kaufgebühren zusammen</span><b>9,80 €</b></div>
+<div class="row income"><span>Ausschüttungen netto<small>2026 bis 30.11.</small></span><b>192,00 €</b></div>
+<article>
+<button>Was ist das? <svg width="19" height="19" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+<p>Ein ETF bündelt viele Wertpapiere in einem Fonds. Dieser bildet einen weltweiten Aktienindex nach.</p>
+</article>
+</main>
+</div>
+</body></html>

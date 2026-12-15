@@ -276,3 +276,10 @@
 "depot.sentence.paid" = "U betaalde %@.";
 "depot.sentence.free" = "Belastingvrij in %@: nog %@.";
 "depot.sum" = "Totaal";
+
+/* Ich: Was die App von Ihnen weiß */
+"profile.data.title" = "Wat de app van u weet";
+"profile.data.positions" = "Posities";
+"profile.data.documents" = "Documenten";
+"profile.data.bookings" = "Boekingen";
+"profile.data.footer" = "Alleen op deze iPhone bewaard, zonder account. Exporteren en wissen vindt u verderop.";

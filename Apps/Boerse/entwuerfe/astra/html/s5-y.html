@@ -1,0 +1,58 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><title>Astra 5Y Erst die Rechnung</title><style>body{margin:0;background:#fff}</style></head><body><div id="d5y" lang="de">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+#d5y{
+ --bg:#FAF9FE;--fg:#24202E;--mute:#494457;--ac:#552681;--ac2:#803044;--card:#FFFFFF;--line:#DED9E9;--radius:20px;--font:"DM Sans",sans-serif;--font-head:"Plus Jakarta Sans",sans-serif;--onac:#FFFFFF;--lw:1.8px;
+ width:390px;height:844px;background:var(--bg);color:var(--fg);font:17px/1.35 var(--font);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;overflow:hidden;
+ & *{box-sizing:border-box}
+ & header{display:flex;justify-content:space-between;align-items:center;padding:23px 22px 0}
+ & main{flex:1;overflow:auto;padding:4px 22px 25px}
+ & button{font:inherit;color:var(--ac);background:none;border:0;padding:0;min-width:44px;min-height:44px;text-align:left}
+ & svg{fill:none;stroke:currentColor;stroke-width:var(--lw);stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+ & small{font:14px/1.38 var(--font);display:block;color:var(--mute)}
+ & h1{font:500 26px var(--font-head);margin:6px 0 11px}
+ & .amount{font:400 43px/1.2 var(--font-head);letter-spacing:-1.4px;margin:7px 0}
+ & .row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:7px 0}
+ & .row b{font-weight:500;white-space:nowrap}
+ & .fees{margin:15px 0 11px}
+ & .fees .row{border-bottom:1px solid var(--line)}
+ & article{background:var(--card);border-radius:var(--radius);padding:15px 17px}
+ & article strong{display:block;color:var(--ac);font:500 22px var(--font-head);margin:5px 0}
+ & h2{font:500 24px var(--font-head);margin:23px 0 5px}
+ & .split{display:flex;gap:5px;height:7px;margin:4px 0 7px}
+ & .split i{border-radius:var(--radius);background:var(--ac)}
+ & .split i:last-child{background:var(--line)}
+ & .fact{border-left:2px solid var(--ac2);padding:3px 0 3px 13px;margin:16px 0}
+ & .fact p{margin:0}
+}
+</style>
+<header><button><svg width="21" height="21" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg> Depot</button><small>Stand: 30.11.2026</small></header>
+<main>
+<h1>Was hat das Depot gekostet?</h1>
+<p class="amount">31,60 €</p>
+<small>2026 bis 30.11. tatsächlich abgebucht</small>
+<section class="fees">
+<div class="row"><span>4 Ordergebühren</span><b>19,60 €</b></div>
+<div class="row"><span>Depotgebühr</span><b>12,00 €</b></div>
+</section>
+<article>
+<small>Davon getrennt: laufende Fondskosten</small>
+<strong>ca. 58,20 € im Jahr</strong>
+<small>Geschätzt anhand der Fondsangaben und des Bestands vom 30.11. Bereits im Fondswert enthalten.</small>
+</article>
+<h2>Was ist zugeordnet?</h2>
+<small>Basis: 40.000 € Depotwert am 30.11.</small>
+<div class="row"><span>Länder</span><b>25 % bekannt</b></div>
+<div class="split"><i style="flex:25"></i><i style="flex:75"></i></div>
+<small>Deutschland 25 % · ETF-Länder nicht erfasst</small>
+<div class="row"><span>Branchen</span><b>25 % bekannt</b></div>
+<div class="split"><i style="flex:25"></i><i style="flex:75"></i></div>
+<small>Versicherung 15 % · Industrie 10 % · 75 % offen</small>
+<div class="row"><span>Fondsanbieter</span><b>75 % des Depots</b></div>
+<div class="split"><i style="flex:45"></i><i style="flex:30;background:var(--ac2)"></i><i style="flex:25"></i></div>
+<small>Vanguard 45 % · iShares 30 % · Einzelaktien 25 %</small>
+<div class="fact"><p>Die größte Position ist der Vanguard FTSE All-World mit 45 %.</p></div>
+<button>Berechnung und Datenquellen ›</button>
+</main>
+</div>
+</body></html>
