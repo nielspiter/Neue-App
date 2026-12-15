@@ -116,6 +116,8 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
   Einrichten (Overlay in EinrichtenAnsicht, @AppStorage vpnDatenHinweisGesehen) und dauerhaft im Profil › Datenschutz. Prüflauf 49447807887 GRÜN (62 Tests, Stand Commit 2e3f66a3). Entwurf Datenschutz-/Hilfeseite: docs/homevia/privacy.html + support.html (cznay1), Inhaber trägt Name/Anschrift/E-Mail ein; danach Link in App (Profil › Datenschutz) + App Store Connect.
 - Erledigt (war offen): Astra-Ergebnisse, Test auf echtem Gerät (TestFlight, wartet auf App-Eintrag + Zusatz-ID .tunnel).
 
+- 07:55: Bildschirmfotos (screenshots.txt: + 4-aufklaerung, 4b-einrichten, 9-en-*) – Lauf 49482847509; Ergebnis in docs/screenshots/ ansehen, Fehler in der Darstellung beheben.
+
 ## Nächste Schritte für Teil 6
 1. Prüflauf 49441304359 auswerten, Fehler beheben (ein Lauf zur Zeit).
 2. WireGuard Nr. 3: `TunnelArt.wireGuard` (Achtung: Bedienung.swift:~188 switch, ZuhauseAnsicht Art-Text, AppDaten, EinrichtenAnsicht), HomeTunnel ohne Konto/Kennwort,
