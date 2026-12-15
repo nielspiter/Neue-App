@@ -28,6 +28,12 @@ Stand 14.12.2026 ca. 17:40 Wien · Konto 1 (sparsam, Hauptarbeit bis 16.12. 9:00
 - Design: Astra-Entwürfe verarbeitet (`entwuerfe/astra/`), Runde 1 Claude-Seite `entwuerfe/abstimmung.md` (Platz 1: unser v2 außer ausgaben + bezahl = Astra X; Stil Zeitkarte,
   Koralle als Text abdunkeln ≥ 4,5:1). Runde 2 an Astra: `frage-design-eltern-runde2a/b` (je 12 Bilder). Danach Ergebnis einbauen (vorab freigegeben).
 
+
+### Nachtrag 15.12.2026 ca. 03:45 Wien
+- **Name Alternio** (Einigung Claude + Astra, `marke/NAME.md`), Design-Ergebnis `entwuerfe/abstimmung-ergebnis.md` eingebaut, **CI 49444953314 grün (34 Tests)**.
+- Nächste Schritte: (1) App-Symbol: Claude ≥ 3 SVG + Astra ≥ 3 (Auftrag frage-symbol-eltern-1 mit Name Alternio, Markenidee, Stil Zeitkarte), Abstimmung, AppIcon erzeugen
+  (`icon_motif.py`); (2) Schulferien.json (KMK) füllen; (3) TestFlight über testflight.yml (Bauhandbuch); (4) App-Store-Texte 8 Sprachen; (5) Nachbesserung bei 30/45/75 Videos.
+
 ## Nächste Schritte (wer zuerst kommt, Konto 2 bevorzugt)
 1. Entwürfe: STILREGISTER lesen; 5 eigene Grundstile (kein Pastell-Familien-Klischee); Bildschirme: Heute (Pendel-Leiste), Plan-Assistent,
    Ausgaben + Saldo, Foto→Termin/Ausgabe, Kinder-Infos, Bericht/Export, Ich/Sprache, Bezahlseite; je Bildschirm OFW-Nachzeichnung + 4 eigene;
