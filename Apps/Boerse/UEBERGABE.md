@@ -88,6 +88,9 @@ Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlege
   ausschuettend, bestandsEntstehung (+3 Tests). Abweichungen: „laut Ihren Unterlagen“ statt „laut Depotauszug“ (Quelle des Kurses wird nicht gespeichert);
   kein Link zum Originalbeleg (Originale werden nicht gespeichert). Prüflauf **49451006109** (Stand c3d99b5) läuft → auswerten.
 
+- Nachfolger „Börse (Teil 6)“ angelegt (session_017o49zBRieioWBauC7nagfy), Start wegen Sitzungsgrenze vorerst abgelehnt;
+  Wecker bleibt so lange auf Teil 5 und wird umgestellt, sobald Teil 6 läuft.
+
 ## Offen (Reihenfolge, Teil 6)
 1. Prüflauf 49451006109 („App bauen (Boerse)“) auswerten; bei Fehlern Log lesen (gh api .../actions/jobs/<id>/logs), beheben, Commit OHNE [skip ci], erneut.
 2. TestFlight (gh api -X POST repos/nielspiter/neue-app/actions/workflows/testflight.yml/dispatches -f ref=claude/boerse-leitbild -f "inputs[app]=Boerse")
