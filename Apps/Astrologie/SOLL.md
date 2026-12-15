@@ -1,4 +1,4 @@
-# Soll-Konzept: Astrologie (Arbeitsname; endgültiger Name siehe Abschnitt „Marke und Gestaltung“)
+# Soll-Konzept: Aspekta – Astro-Tagebuch (Projekt „astrologie“; Name gewählt 15.12.2026, marke/abstimmung.md)
 
 Stand: 14.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: noch kein Code · Punktzahl: – (noch nichts gebaut) · Vermerk: Vorsprung ungeprüft
 
@@ -120,7 +120,7 @@ Bibliothek mit Lizenzpflicht (Swiss Ephemeris wäre AGPL/kostenpflichtig → bew
 
 1. **Internationaler Name:** ein Name für alle Länder, ≤ 12 Zeichen, in DE EN FR ES IT PT NL PL leicht zu sprechen, keine peinliche
    Bedeutung, kein „Astro…/…Star/Horo…“-Allerweltsname, Marke EU/USA frei, App-Store-Name frei. Claude und Astra je ≥ 8 Vorschläge,
-   blind bewertet, bis 3 Runden, Ergebnis ohne Rückfrage übernommen. Arbeitsname bis dahin „Astrologie“.
+   blind bewertet, bis 3 Runden, Ergebnis ohne Rückfrage übernommen. **Gewählt 15.12.2026: „Aspekta“** (Claude + Astra, 2 Runden, marke/abstimmung.md). Markenidee, Farben und Symbole: marke/abstimmung.md, marke/logo-v2/. Gestaltung nach Projektstandard Design 23:25 (weiß, SF Pro, Akzent Mitternachtsblau #1B2550) – ersetzt die älteren Stilregeln in Abschnitt 9, soweit sie widersprechen.
 2. **Markenidee** in einem Satz (aus dem Namen), dann **Logo** (je ≥ 3 SVG von Claude und Astra), dann **Grundstile** (≥ 5 eigene + Astra ≥ 1)
    aus derselben Markenidee, dann **Bildschirm-Varianten** (je Bildschirm Marktführer-Nachzeichnung + ≥ 4 eigene + ≥ 2 Astra).
 3. Mehrsprachig von Anfang an (8 Sprachen, Sprachumschalter), App-Store-Untertitel je Sprache übersetzt, Name gleich.

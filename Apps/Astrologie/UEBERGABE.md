@@ -1,6 +1,6 @@
 # Übergabe Astrologie (Projekt-id „astrologie“)
 
-Stand 14.12.2026 ca. 22:15 Wien, Konto 2 („1 App-Programmierung › Astrologie“). Zweig: `claude/astrologie-leitbild` (von `claude/project-thread-hebc7k`).
+Stand 15.12.2026 ca. 03:30 Wien, Konto 2 („1 App-Programmierung › Astrologie“). Zweig: `claude/astrologie-leitbild` (von `claude/project-thread-hebc7k`).
 
 | Nr. | Schritt | Status | Ergebnis |
 |---|---|---|---|
@@ -12,8 +12,10 @@ Stand 14.12.2026 ca. 22:15 Wien, Konto 2 („1 App-Programmierung › Astrologie
 | 6 | Horoskop-Rechnung auf dem Gerät | erledigt 14.12. (Swift noch nicht in der CI übersetzt) | Sources/Astro/Ephemeris.swift + Chart.swift, Tests/EphemerisTests.swift; Python-Referenz tools/astro_ref.py, gegen PyEphem geprüft (max. 0,17°) |
 | 6b | Himmel per Kamera (Höhe/Azimut, Mond-Parallaxe, Bildschirm-Projektion) + Tagestransite mit Gewichtung | erledigt 14.12. (Swift noch nicht übersetzt) | Sources/Astro/Sky.swift, Transits.swift; tools/sky_ref_test.py: Höhe max. 0,16°, Mond 0,12° gegen PyEphem |
 | 6c | Logo/Symbole Claude Runde 1 | erledigt 14.12. | marke/logo-claude/ (Sextant-Bogen = Empfehlung, Sextant-S, Vela-Flamme) |
-| 7 | Namenswahl: Runde 1 fertig (marke/abstimmung.md: SkyTally/Aspekta vorne), Runde 2 Astra eingereiht (frage-name-astrologie-2) → danach Markenidee, Logo neu nach Projektstandard Design (weiß, eine Akzentfarbe), Grundstile, Bildschirme | in Arbeit | |
-| 8 | App-Ordner (project.yml, Recipe, Views) unter dem gewählten Namen, Proxy-Rezept `proxy/src/recipes/astrologie.ts` | offen | Modulname der Tests heißt vorläufig `Astrologie` |
+| 7 | Name **Aspekta** gewählt (2 Runden, marke/abstimmung.md); Markenidee + Akzent Mitternachtsblau #1B2550 (Stilregister) | erledigt 15.12. | |
+| 7b | Symbol: Claude v2 in marke/logo-v2 (Empfehlung aspekt-a.svg), Astra frage-symbol-astrologie-1 eingereiht → blind gemeinsam wählen | in Arbeit | |
+| 7c | Grundstile (≥ 5 nach Projektstandard + Astra) und Bildschirm-Entwürfe | offen | |
+| 8 | App-Ordner (project.yml, Recipe, Views) als „Aspekta“ (Ordner Apps/Astrologie bleibt, Ziel/Modul „Aspekta“, Bundle com.nielspiter.aspekta), Proxy-Rezept `proxy/src/recipes/astrologie.ts` | offen | Modulname der Tests heißt vorläufig `Astrologie` |
 | 9 | Bau bis Testversion, 8 Sprachen | offen | |
 
 Nächster Schritt: Astra-Ergebnis abholen (`git show origin/claude/project-thread-cznay1:docs/qualitaet/gegenlesen/` nach „name-astrologie“ suchen),
