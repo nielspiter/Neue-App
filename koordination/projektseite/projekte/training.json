@@ -17,10 +17,10 @@
   "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
   "ampel": "gruen",
   "fortschritt": 70,
-  "stand": "Name Setfolio, helles Aussehen und neues Symbol sind eingebaut; ein kleiner Baufehler ist behoben, der Prüflauf läuft. Beim Aussehen vergleichen Claude und Astra jetzt blind die besten hellen Stile (Limette von Claude, Bogen von Astra liegt im ersten Blindtest vorn); danach wird der gemeinsame Sieger eingebaut.",
-  "stand_datum": "2026-12-15T01:55:00Z",
+  "stand": "Claude und Astra haben sich blind auf das Aussehen „Bogen“ geeinigt: kühles Hellgrau, weiße Karten, ein Orange als Akzent, jeder Satz als kleiner Bogen (auch im neuen App-Symbol). Es ist eingebaut, der Prüflauf läuft; danach folgen Bildschirmfotos und Testversion 3.",
+  "stand_datum": "2026-12-15T02:55:00Z",
   "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
-  "naechstes": "Prüflauf auswerten, dann Bildschirmfotos und Testversion 3; Astra-Blindrunde abholen und gemeinsamen Grundstil festlegen.",
+  "naechstes": "Prüflauf auswerten, Bildschirmfotos und Testversion 3; Entwurfsseite auf Bogen umstellen.",
   "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
   "meilensteine": [
     {
@@ -587,11 +587,12 @@
       "nr": 45,
       "phase": "Design",
       "titel": "Varianten überarbeiten: leicht und modern (Vorbild Cal AI), kein Beige (Auftrag 23:05)",
-      "status": "laeuft",
-      "datum": "2026-12-14",
-      "ergebnis": "Claude: 3 leichte Grundstile (Limette, Eisluft, Magnesia), alle 7 Bildschirme × 5 Varianten neu gezeichnet, Beige-Prüfung bestanden, blinder Zweitbewerter: Limette Platz 1 (83,5 von 100). Alte Entwürfe in entwuerfe/alt/. Astra-Gegenrunde offen, Einbau Limette folgt. 15.12.: Astra lieferte Takt/Lot/Bogen; blind bei Claude Bogen (82,5) vor Limette (78). Astra blind Runde 3 läuft, danach gemeinsamer Platz 1.",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Gemeinsamer Platz 1 nach 3 Runden: „Bogen“ (Astra 88, Claude blind 82,5); eingebaut mit neuem Symbol.",
       "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/entwuerfe/bewertung.md",
-      "stunden": 8
+      "stunden": 8,
+      "stunden_ist": 6
     },
     {
       "nr": 46,
@@ -621,7 +622,7 @@
       "titel": "Prüflauf mit Limette + Setfolio, dann Bildschirmfotos und Testversion 3",
       "status": "laeuft",
       "datum": "2026-12-15",
-      "ergebnis": "Erster Lauf rot (eine Schrift-Zeile), behoben; Prüflauf 49441216091 mit Limette, Setfolio und Symbol läuft.",
+      "ergebnis": "Prüflauf mit Limette grün (49441216091); Prüflauf mit Bogen 49449807650 läuft; danach Fotos und Testversion 3.",
       "link": "",
       "stunden": 2
     }
@@ -790,12 +791,12 @@
       "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
     }
   ],
-  "aktualisiert": "2026-12-15T01:55:00Z",
+  "aktualisiert": "2026-12-15T02:55:00Z",
   "von": "Konto 2 · Trainings-Tagebuch (Teil 5)",
   "besitzer": {
     "konto": "Konto 2",
     "chat": "1 App-Programmierung › Trainings-Tagebuch (Teil 6)",
     "sitzung": "session_017o49zDQSKVeDHEy2oZg4pb",
-    "zeit": "2026-12-15T01:55:00Z"
+    "zeit": "2026-12-15T02:55:00Z"
   }
 }

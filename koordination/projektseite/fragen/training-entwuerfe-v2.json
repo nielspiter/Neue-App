@@ -3,8 +3,8 @@
  "projekt": "training",
  "art": "entscheidung",
  "titel": "Satzbuch: Grundstile und Bildschirme v2 (leicht & modern)",
- "text": "Nach Ihren Vorgaben vom 14.12. (22:55 leicht und modern wie Cal AI, 23:00 kein Beige/Papier) ist das bisherige Aussehen „Wettkampfscheibe“ (dunkel, Gelb/Rot) ersetzt. Neu: drei leichte Grundstile von Claude (Astra entwirft mindestens drei eigene und bewertet blind mit), alle sieben Bildschirme in je fünf Varianten im empfohlenen Stil „Limette“ (Platz 1 beim blinden Zweitbewerter). Die Empfehlung wird ohne Rückfrage eingebaut; alte Entwürfe liegen in Apps/Haltungscheck/entwuerfe/alt/.",
- "frage": "Zum Ansehen (vorab freigegeben): Passt die Richtung – Grundstil „Limette“ und je Bildschirm die markierte Empfehlung?",
+ "text": "Nach drei blinden Runden sind sich Claude und Astra einig: Grundstil „Bogen“ (Entwurf von Astra; kühles Hellgrau, weiße Karten, Orange als einziger Akzent, jeder Satz als kleiner Bogen). Er ist bereits eingebaut. Unten zuerst Bogen, dann Claudes frühere Stile und die Bildschirm-Varianten zum Vergleich. Alte Entwürfe liegen in Apps/Haltungscheck/entwuerfe/alt/.",
+ "frage": "Zum Ansehen (vorab freigegeben): Passt die Richtung – Grundstil „Bogen“ und App-Symbol mit drei Bögen?",
  "optionen": [
   "Passt, weiter so (Empfehlung)",
   "Anderen Stil oder andere Variante (bitte im Kommentar nennen)"
@@ -13,9 +13,35 @@
  "prio": 3,
  "status": "offen",
  "quelle": "Apps/Haltungscheck/entwuerfe/README.md",
- "erstellt": "2026-12-14T22:40:00Z",
+ "erstellt": "2026-12-15T02:55:00Z",
  "zweig": "claude/training-leitbild",
  "bildschirme": [
+  {
+   "titel": "Grundstil Bogen (gemeinsamer Platz 1)",
+   "varianten": [
+    {
+     "name": "Bogen · laufendes Training",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/astra-v2/C-1.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Große dünne Zahlen, Plus/Minus über und unter der Zahl, Sätze als Bögen; Akzent #BE450F, Hintergrund #F3F6FA.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Bogen · Verlauf",
+     "bild_repo": "Apps/Haltungscheck/entwuerfe/astra-v2/C-2.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Heutiges Training mit Satz-Bögen, Wochenziel als Bögen, darunter frühere Trainings.",
+     "marke": ""
+    },
+    {
+     "name": "App-Symbol",
+     "bild_repo": "Apps/Haltungscheck/marke/setfolio-symbol-probe.png",
+     "zweig": "claude/training-leitbild",
+     "text": "Drei flache Satz-Bögen, der aktuelle in Orange.",
+     "marke": ""
+    }
+   ]
+  },
   {
    "titel": "Grundstile v2 (leicht und modern)",
    "varianten": [
@@ -38,7 +64,7 @@
      "bild_repo": "Apps/Haltungscheck/entwuerfe/bilder/grundstil-limette.png",
      "zweig": "claude/training-leitbild",
      "text": "Übernommen: Schwarz-Weiß-Klarheit moderner Spitzen-Apps. Eigen: Limette als Fortschrittsfarbe (erledigte Sätze, Wochenziel), Outfit-Zahlen dünn und rund, kein Blau. Schrift Outfit (Titel 600, Zahlen 300) + Figtree (Text), Akzent #B9E82F, Hintergrund #FFFFFF.",
-     "marke": "empfehlung"
+     "marke": ""
     }
    ]
   },
