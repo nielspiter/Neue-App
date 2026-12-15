@@ -52,19 +52,13 @@ Bau in der CI: `scripts/aktive_apps.txt` steuert nur, was die CI baut, und ist k
 Sammelzweig trägt sie der Anforderungs-Strang (seit 4.12. abends nur GainPlate); auf einem App-Zweig nennt
 sie nur die eigene App (Handbuch Schritt 5).
 
-## App-Ideen im Standby (Inhaber, 15.12.2026, ~21:21 Wien): vier Pharmazie-Apps
+## Pharmazie-Ideen P1–P4: verworfen (Inhaber, 15.12.2026, ~22:19 Wien)
 
-**STANDBY:** Mögliche App-Ideen, NICHT bauen. Pläne, Steckbriefe und Arbeitspakete dürfen erstellt und verbessert werden; Bau oder Fertigstellung nur auf ausdrückliches Ja des Inhabers. Sie zählen nicht zu den 43 Apps.
-Ziel: innovative Apps mit Pharmazie-Fachwissen, geeignet für Gründerförderung (EXIST über die Uni Bonn).
-Vor jedem späteren Bau: Standardabfrage `koordination/INNOVATIONS_CHECKLISTE.md` beantworten.
-Steckbrief: `koordination/projektordner/nachschub/PHARMA_IDEEN_STECKBRIEF.md`. Hürden: `koordination/HUERDEN.md` (15.12.2026).
-
-| App (Arbeitsname) | Kurz | Erster Schritt | Hürde |
-|---|---|---|---|
-| ~~Essen-und-Medikamente-Abgleich (P1)~~ VERWORFEN (Inhaber 15.12., Haftungsrisiko) | Mahlzeit-Foto gegen eigene Medikamente prüfen, Wechselwirkungen mit Begründung und Quelle | Erst als Wissens-App ohne persönliche Warnung; Bereich in GainPlate oder eigene App | Medizinprodukt (MDR), Lizenz für geprüfte Arzneimitteldaten |
-| KI-Beratungshilfe für die Apotheke (P2) | Helfer für das Apothekenteam am Tresen: Rückfragen, Warnzeichen, Beratungspunkte aus geprüften Quellen | Als Bereich im Apotheken-Gehirn prüfen (Repo nielspiter/apotheken-gehirn) | Keine Patientendaten an fremde Server, Medizinprodukt-Frage |
-| Tabletten-Check für Pflege (P3) | Foto von Tablette/Packung: darf man teilen, mörsern, auflösen; sonst Alternative | Erkennung über Packung, Daten mit Lizenz | Datenlizenz, Medizinprodukt-Frage |
-| Lieferengpass-Assistent (P4) | Alternativen bei nicht lieferbaren Medikamenten, Austausch-Regeln, Arzt-Rückfrage vorbereiten | Kein neues Projekt: Ausbau im Apotheken-Gehirn. Vorhanden: Engpassliste BfArM einlesen (meldungsquellen.py), Reichweite + bis 3 Alternativen gleicher Wirkstoff im Sortiment (meldungen.py), MSV3-Verfügbarkeit + zweiter Großhändler (einkauf.py), Arzt-Rückfrage-Entwurf (rezepte.py), Defektbeleg (nachabgabe.py), aut-idem-Prüfung (rezept.py). Fehlt: Austausch-Prüfung am Tresen (Stärke, Menge, Form, Rabattvertrag, Regeln mit Quelle), Alternativen außerhalb des Sortiments | Schnittstellen Großhandel/Apotheken-Software |
+Alle vier Ideen (Essen-Medikamente-Abgleich, KI-Beratungshilfe Apotheke, Tabletten-Check Pflege, Lieferengpass-Assistent)
+sind verworfen: Haftung beim App-Anbieter (P1), Funktion steckt schon in Warenwirtschaft bzw. Apotheken-Gehirn (P2, P4),
+fertige Apps vorhanden (P3: Gelbe Liste Identa, Gelbe-Liste-App, Arznei aktuell). Nicht bauen, nicht weiter planen.
+Steckbriefe bleiben nur als Archiv: koordination/projektordner/nachschub/PHARMA_IDEEN_STECKBRIEF.md.
+Die Standardabfrage koordination/INNOVATIONS_CHECKLISTE.md bleibt für alle Apps gültig.
 
 ## Stand der Arbeit (Inhaber, 3.12.2026, 18:04 UTC): drei Apps bis Monatsende
 

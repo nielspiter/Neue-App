@@ -1,5 +1,7 @@
 # Steckbrief der Pharmazie-Ideen P1 bis P4 (15.12.2026)
 
+**VERWORFEN (Inhaber 15.12.2026 22:19): nur Archiv, nicht bauen, nicht weiter planen.**
+
 Beantwortet nach `koordination/INNOVATIONS_CHECKLISTE.md`. Alle Kosten und Zeiten sind grobe Schätzungen ohne geöffnete Quelle.
 
 ## P1. Essen-und-Medikamente-Abgleich

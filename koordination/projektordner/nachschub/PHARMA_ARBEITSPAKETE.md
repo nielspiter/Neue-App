@@ -1,5 +1,7 @@
 # Arbeitspakete Pharmazie-Apps P1 bis P4 (15.12.2026)
 
+**VERWORFEN (Inhaber 15.12.2026 22:19): nur Archiv, nicht bauen, nicht weiter planen.**
+
 Annahme des Inhabers: Claude programmiert alles selbst (stärkstes Modell für Konzept und Prüfung), Lizenzen werden gekauft.
 Design ist hier bewusst ausgeklammert. Zeiten = Arbeitstage Claude, grobe Schätzung. [I] = braucht den Inhaber (Geld, Vertrag, Recht).
 **STANDBY (Inhaber 15.12.2026 21:21): nur Planung, kein Bau ohne ausdrückliches Ja.** Vor Bau: Standardabfrage `koordination/INNOVATIONS_CHECKLISTE.md`.

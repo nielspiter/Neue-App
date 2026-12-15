@@ -436,7 +436,7 @@ Zieh-Regel.
 - **Wie Menschen uns finden:** „Zecke erkennen“, „Insekt bestimmen“
 - **Abstand und Gruppe:** Natur; Gesundheitshinweis Arzt
 
-## Vom Inhaber gesetzt (15.12.2026): Pharmazie-Ideen für Gründerförderung
+## Vom Inhaber gesetzt (15.12.2026): Pharmazie-Ideen für Gründerförderung – VERWORFEN 15.12.2026 22:19 (nur Archiv)
 
 Herkunft: Gespräch mit dem Inhaber am 15.12.2026 über eine mögliche UG und Gründerstipendien (EXIST über die Uni Bonn,
 Gründungsstipendium Mecklenburg-Vorpommern). Fördergeber verlangen eine innovative Idee mit eigenem Fachwissen; ein
