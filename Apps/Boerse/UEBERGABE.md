@@ -1,4 +1,4 @@
-# Übergabe Börse / Belego (Konto 2) – Stand 14.12.2026 23:30 Wien (Teil 2)
+# Übergabe Börse / Belego (Konto 2) – Stand 14.12.2026 23:30 Wien (Teil 5 → 6)
 
 Zweig: `claude/boerse-leitbild` (von hebc7k). Koordination: cznay1 (`koordination/projektseite/projekte/boerse.json`, `koordination/entscheidungen/boerse.md`).
 Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlegen).
@@ -82,10 +82,14 @@ Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlege
 - Astra-Übersetzung eingearbeitet: 307/322 übernommen, IT Lei, PL neutral, DE „Anschaffungswert“/„Kostenübersicht“/„Steuerübersicht“,
   NL „portefeuille“, ES „distribuciones“; STORE.md angeglichen; Liste marke/uebersetzung-astra-1.md.
 - Astra Runde 3 (1A 4B 6A): Platz 1 s1/s4/s6 = astra-y (s4-Patt per Rangsumme), entwuerfe/abstimmung.md Runde 3; fragen/boerse-entwuerfe-v2.json Endstand (cznay1).
-- Einbau s1/s4/s6 durch Unter-Agenten (DepotView, PositionView, AusschuettungenView + Texte + Tests) – Ergebnis prüfen, committen, Prüflauf.
+- Eingebaut c3d99b5: s1 Depot (Wert, Verteilung je Position ohne „seit Kauf“, Karte Freistellungsauftrag + direkt bezahlte Gebühren, Link „Unterlage fotografieren“),
+  s4 Position (Was ist das?, Was habe ich? = Zeitleiste der Käufe, Was habe ich bezahlt? ohne Prozente; Felder/Buchungen in PositionAngabenView),
+  s6 Ausschüttungen (Jahr ‹ ›, netto/Steuer, Monatsliste, „Noch nicht im Auszug“, keine Prognose). Rechner: ausschuettungsJahr, netto, erhalteneAusschuettungen,
+  ausschuettend, bestandsEntstehung (+3 Tests). Abweichungen: „laut Ihren Unterlagen“ statt „laut Depotauszug“ (Quelle des Kurses wird nicht gespeichert);
+  kein Link zum Originalbeleg (Originale werden nicht gespeichert). Prüflauf **49451006109** (Stand c3d99b5) läuft → auswerten.
 
 ## Offen (Reihenfolge, Teil 6)
-1. Falls noch nicht committet: Einbau s1/s4/s6 prüfen (git diff), check_strings, committen OHNE [skip ci] → Prüflauf „App bauen (Boerse)“ auswerten, Fehler beheben.
+1. Prüflauf 49451006109 („App bauen (Boerse)“) auswerten; bei Fehlern Log lesen (gh api .../actions/jobs/<id>/logs), beheben, Commit OHNE [skip ci], erneut.
 2. TestFlight (gh api -X POST repos/nielspiter/neue-app/actions/workflows/testflight.yml/dispatches -f ref=claude/boerse-leitbild -f "inputs[app]=Boerse")
    erst, wenn koordination/projektseite/antworten/ eine Antwort auf boerse-appstore-eintrag mit „Erledigt“ hat.
 3. Prüfmaske: Originalausschnitt als Bild (Vision-Rahmen der Zeile, Ausschnitt aus dem Foto) statt Textzeile – nachrüsten.
