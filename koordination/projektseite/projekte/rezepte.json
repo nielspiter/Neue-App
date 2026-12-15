@@ -15,8 +15,8 @@
  },
  "zustaendig": "Konto 2 (bis Mi 16.12. 9:00 Wien)",
  "ampel": "gruen",
- "fortschritt": 65,
- "stand": "App mit eigenem Aussehen „Bonschiene“ (Runde 2) und 8 neuen Funktionen gebaut, Prüflauf grün. Abstimmung mit Astra zu Design und Namen läuft.",
+ "fortschritt": 68,
+ "stand": "Name CookTab entschieden. Helles Design nach Projektstandard eingebaut, Prüflauf grün; Feinschliff mit Astra (eigene Speise-Illustrationen) läuft.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht (SOLL.md), noch nichts gebaut.",
  "naechstes": "Astra-Abstimmung abschließen, Prüflauf-Fehler beheben, Testversion.",
@@ -460,27 +460,27 @@
    "nr": 36,
    "phase": "Marke",
    "titel": "Internationaler Name (Claude + Astra je ≥ 8, Prüfung, bis 3 Runden)",
-   "status": "laeuft",
-   "datum": "",
-   "ergebnis": "Astra: Pinota, Bonfila, Planola; Claude: Cookrail, Cookpass, Dishrail; gemeinsame Blindwahl aller 18 läuft",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Name CookTab (Claude und Astra einig, Runde 3); amtliche Markenprüfung als Hürde",
    "stunden": 2
   },
   {
    "nr": 37,
    "phase": "Marke",
    "titel": "Markenidee und App-Symbol (Claude + Astra je ≥ 3 SVG, 60-px- und Startbildschirm-Probe)",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Symbol-Entwürfe zu CookTab folgen",
    "stunden": 2
   },
   {
    "nr": 38,
    "phase": "Marke",
    "titel": "Grundstil an Name und Markenidee anpassen, in App übernehmen",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Neuer Projektstandard: helles Design „Safranfaden“ eingebaut (Prüflauf grün); Astra-Blindtest Runde 2 läuft",
    "stunden": 2
   },
   {
@@ -596,6 +596,6 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-14T22:40:00Z",
+ "aktualisiert": "2026-12-15T02:35:00Z",
  "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 2)"
 }

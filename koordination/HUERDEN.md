@@ -5,6 +5,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 
 | Projekt | Hürde | Art | Was zu tun ist | Wer | Stand |
 |---|---|---|---|---|---|
+| rezepte | Name „CookTab“: amtliche Markenprüfung (DPMA, EUIPO/TMview, USPTO, WIPO; Klassen 9, 42, 43), App Store/Google Play mehrerer Länder, Domains; Verwechslung „cooktop“ | Recht/Marke | vor Veröffentlichung prüfen; Name früh in App Store Connect reservieren (mit Ja des Inhabers) | Chat + Inhaber | offen |
 | bibel | Gemeinfreiheit der Bibeltexte (Luther 1912, BSB, Segond 1910, Reina-Valera 1909, Riveduta 1927, BPM) je Land, besonders Riveduta 1927 (Urheber-Tod) und BPM-Lizenz | Lizenzen | Belege in Apps/BibelGlaube/LIZENZ.md vor Veröffentlichung gegenprüfen lassen | Chat + Inhaber | offen |
 | bibel | Bibeltext NL und PL fehlen (gemeinfreie Quelle nicht gefunden, zeigt BSB Englisch) | Lizenzen | Statenvertaling/Leidse 1917 und Biblia Gdańska beschaffen, Lizenz belegen | Chat | offen |
 | bibel | Datenschutz-/Hilfeseite: Name, Anschrift, Support-E-Mail fehlen | Recht | Angaben des Inhabers in docs/bibelglaube/privacy.html, support.html | Inhaber | offen |
