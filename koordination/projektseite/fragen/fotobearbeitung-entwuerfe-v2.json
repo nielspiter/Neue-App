@@ -1,0 +1,240 @@
+{
+ "id": "fotobearbeitung-entwuerfe-v2",
+ "projekt": "fotobearbeitung",
+ "titel": "Gradino (Foto-Bearbeitung): neues helles Design nach Ihrem Standard (Runde v2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht wie Cal AI, kein Beige, keine Etiketten“ ganz neu: 3 helle Grundstile (Stufenlicht mit Cyan, Magentaprobe, Graukeil) und je Bildschirm 4 Entwürfe (der erste zeigt zum Vergleich CapCut, er wird nie gebaut). Ein unabhängiger Prüfer hat blind bewertet; eingebaut ist „Stufenlicht“ mit schwarzem Knopf. Astra bewertet gerade mit. Sie müssen nichts tun.",
+ "stile": [
+  {
+   "name": "Stufenlicht",
+   "marke": "empfehlung",
+   "inspiration": "Das Stufen-G des App-Symbols: fünf Belichtungsstufen, eine davon gelb markiert",
+   "text": "Weiß, kühlgraue Flächen, Laborcyan als einziger Akzent (Hauptknopf, Markierungen, Tönung hellcyan), Gelb nur als kleiner Balken für die gewählte Stufe. SF Pro, große Zahlen leicht, Radius 20, feine Linien.",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--card": "#F6F7F9",
+    "--fg": "#0E1116",
+    "--mute": "#6B7280",
+    "--ac": "#0A7EAA",
+    "--ton": "#E6F4FA",
+    "--line": "#ECEDF0",
+    "--gelb": "#FFD21F",
+    "--knopf": "#0A7EAA"
+   }
+  },
+  {
+   "name": "Magentaprobe",
+   "marke": "",
+   "inspiration": "Der Magenta-Filter im Farbmischkopf: die eine Farbe, die Grünstich und Blaustich ausgleicht",
+   "text": "Kühles Hellgrau als Grund, weiße Karten, Druck-Magenta als Akzent, Tönung zartrosa nur hinter gewählten Dingen. SF Pro, Radius 22, sehr leichte Schatten.",
+   "vars": {
+    "--bg": "#F6F7F9",
+    "--card": "#FFFFFF",
+    "--fg": "#111114",
+    "--mute": "#6B7280",
+    "--ac": "#C8146F",
+    "--ton": "#FCE8F1",
+    "--line": "#E9EAEE",
+    "--gelb": "#C8146F",
+    "--knopf": "#C8146F"
+   }
+  },
+  {
+   "name": "Graukeil",
+   "marke": "",
+   "inspiration": "Der Graukeil aus der Fotografie: Schwarz bis Weiß in gleichen Stufen",
+   "text": "Weiß, fast monochrom (Grafit), Stufen in Grautönen, einziger Farbtupfer Probegelb für die gewählte Stufe. SF Pro, Radius 16, Haarlinien statt Schatten.",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--card": "#F5F6F7",
+    "--fg": "#16171A",
+    "--mute": "#6E717A",
+    "--ac": "#16171A",
+    "--ton": "#F0F1F3",
+    "--line": "#E7E8EB",
+    "--gelb": "#F5C400",
+    "--knopf": "#16171A"
+   }
+  }
+ ],
+ "stile_bild": {
+  "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/tafel-grundstile.jpg",
+  "zweig": "claude/fotobearbeitung-leitbild"
+ },
+ "zweig": "claude/fotobearbeitung-leitbild",
+ "bildschirme": [
+  {
+   "titel": "1 Start",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CapCut)",
+     "text": "Nachzeichnung: Plus-Kachel „Neues Projekt“, Reihe Schnellwerkzeuge, Projektliste, Pro-Knopf oben. Wird nie gebaut.",
+     "marke": "marktfuehrer",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-1-1.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Befund-Karte",
+     "text": "Das zuletzt aufgenommene Foto steht schon geprüft da: Markierungen im Bild, Probestreifen darunter, drei Befunde als ruhige Liste, ein Knopf „Alles richten“. Anders als CapCut: Hauptelement Befund statt Projektliste.",
+     "marke": "empfehlung",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-1-2.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Ein Knopf",
+     "text": "Fast leer: großer runder Knopf „Foto prüfen“, darunter die letzte Reparatur als Vorher/Nachher. Anders: kein Raster, kein Plus.",
+     "marke": "",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-1-3.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Offene Fotos",
+     "text": "Liste der neuen Fotos mit Befund, nach Wichtigkeit sortiert, je Zeile ein kleiner Probestreifen. Anders: Befund-Liste statt Projekte.",
+     "marke": "",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-1-4.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    }
+   ]
+  },
+  {
+   "titel": "2 Befund",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CapCut)",
+     "text": "Nachzeichnung: Editor mit Vorschau, Zeitleiste, Werkzeugleiste unten, Export oben. Wird nie gebaut.",
+     "marke": "marktfuehrer",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-2-1.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Befund mit Markierungen",
+     "text": "Kein Editor, sondern ein Befund: nummerierte Markierungen im Bild, je Punkt eine Zeile mit Messwert und kleinem Knopf, unten „Alles richten“. Anders: Liste statt Zeitleiste.",
+     "marke": "empfehlung",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-2-2.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Nacheinander",
+     "text": "Ein Punkt pro Bildschirm, groß erklärt, wischen zum nächsten. Anders: geführter Ablauf statt Werkzeugleiste.",
+     "marke": "",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-2-3.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Vorher | Nachher",
+     "text": "Bild geteilt: links mit Markierungen, rechts schon gerichtet; darunter die Punkte als Häkchen. Anders: Ergebnis sofort sichtbar.",
+     "marke": "",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-2-4.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    }
+   ]
+  },
+  {
+   "titel": "3 Korrektur (Probestreifen)",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CapCut)",
+     "text": "Nachzeichnung: „Anpassen“ mit Reihe runder Werkzeuge und einem Schieberegler mit Zahl. Wird nie gebaut.",
+     "marke": "marktfuehrer",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-3-1.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Probestreifen über dem Bild",
+     "text": "Wie in der Dunkelkammer liegen 5 Stufen als Streifen direkt über dem Bild; antippen wählt. Gelber Balken = gewählt. Feinregler nur auf Wunsch. Anders: Stufen statt Schieberegler.",
+     "marke": "empfehlung",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-3-2.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Fünf Abzüge",
+     "text": "Fünf kleine ganze Bilder untereinander (−1 bis +1), das beste antippen. Anders: Vergleich ganzer Bilder.",
+     "marke": "",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-3-3.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Streifen unter dem Bild",
+     "text": "Großes Bild, darunter eine Reihe aus 5 Stufen-Vorschauen wie Daumennagel-Abzüge; Wert groß. Anders: Stufenleiste statt Werkzeugreihe.",
+     "marke": "",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-3-4.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    }
+   ]
+  },
+  {
+   "titel": "4 Serie",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CapCut)",
+     "text": "Nachzeichnung: Vorlagen-Strom mit großen Kacheln und „Vorlage verwenden“. Wird nie gebaut.",
+     "marke": "marktfuehrer",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-4-1.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Filmstreifen",
+     "text": "Die ganze Urlaubsreihe als Filmstreifen; je Foto ein Punkt (gerichtet / ansehen). Oben eine große leichte Zahl, unten „19 sichern · 5 ansehen“. Anders: Serie nach Befund gruppiert statt Vorlagen.",
+     "marke": "empfehlung",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-4-2.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Rezept",
+     "text": "Oben ein Rezept (Richtung und Stärke), darunter drei Beispiele vorher/nachher. Anders: Rezept statt Vorlage.",
+     "marke": "",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-4-3.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Liste mit Werten",
+     "text": "Tabelle: Foto, Licht, Horizont, Farbe je Zeile. Anders: Zahlen statt Vorlagen.",
+     "marke": "",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-4-4.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    }
+   ]
+  },
+  {
+   "titel": "5 Bezahlseite",
+   "varianten": [
+    {
+     "name": "So macht es der Marktführer (CapCut)",
+     "text": "Nachzeichnung: Werbebild, Vorteile mit Häkchen, Monat/Jahr, „Kostenlos testen“. Wird nie gebaut.",
+     "marke": "marktfuehrer",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-5-1.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Preiszettel",
+     "text": "Ehrlich: oben, was gratis bleibt (5 Befunde pro Woche, kein Wasserzeichen), dann drei Preise nebeneinander mit Dauerkauf, Jahr vorausgewählt, Verlängerung und Kündigung klar. Anders: keine Probezeit-Falle, kein Werbebild.",
+     "marke": "empfehlung",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-5-2.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Vorher-Nachher-Beweis",
+     "text": "Zeigt das eigene, gerade gerichtete Foto als Beweis, darunter ein Preis und der Gratis-Weg. Anders: eigenes Foto statt Werbebild.",
+     "marke": "",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-5-3.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    },
+    {
+     "name": "Umschalter Gratis / Voll",
+     "text": "Ein Umschalter zeigt, was sich ändert; Preise erst beim Umschalten. Anders: Vergleich statt Werbung.",
+     "marke": "",
+     "bild_repo": "Apps/Lichtprobe/entwuerfe/bilder/A-5-4.jpg",
+     "zweig": "claude/fotobearbeitung-leitbild"
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Empfehlung so lassen (Stufenlicht, je Bildschirm die Empfehlung)",
+  "Grundstil Magentaprobe",
+  "Grundstil Graukeil",
+  "Andere Wahl (bitte im Freitext)"
+ ],
+ "empfehlung": "Empfehlung so lassen (Stufenlicht, je Bildschirm die Empfehlung)",
+ "status": "offen",
+ "datum": "2026-12-15"
+}
