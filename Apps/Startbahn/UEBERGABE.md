@@ -55,10 +55,16 @@ Wecker „Wecker › Flug-Tracker (stündlich)“ legt die Steuerung an – kein
 - **Bordkarte scannen** eingebaut: `BoardingPass.swift` (IATA-BCBP, mehrere Teilstrecken, Datum ohne Jahr → nächstliegendes), `BoardingPassScanView.swift`
   (VisionKit-Kamera + Foto/Bildschirmfoto mit Vision), in „Suche“; Treffer nur bei passender Strecke, sonst „Von Hand“ vorbelegt. Tests `BoardingPassTests`.
 - Alter Wecker von Teil 2 abgeschaltet; aktiv ist nur „Wecker › Flug-Tracker (stündlich)“ auf Teil 3.
-- Blindprüfung des eingebauten Stands läuft (Nachbildung der Swift-Bildschirme als HTML/PNG in `entwuerfe/gebaut/`).
+- Blindprüfung des eingebauten Stands (DESIGN_STANDARD 4) in 3 Claude-Runden (62 → 66 → 64, nicht bestanden; Details `entwuerfe/abstimmung.md`).
+  Ursache vor allem die Farbe: Himbeere und danach Orchidee lagen zu nah an Pulsbuch/Pakuno bzw. ManuLinea/Fonotinta. Jetzt **Rollfeld-Grün #2F7A14**
+  (größte freie Lücke im Stilregister), nur ein Akzent, schlanke Knöpfe, Status als Punkt + Wort, Logbuch ohne Kasten, „Jetzt fordern“. Symbol grün.
+  Nachbildung der Swift-Bildschirme: `entwuerfe/gebaut/` (`node entwuerfe/gebaut/render.js`; nach jeder Swift-Änderung mitziehen).
+- Astra `frage-design-flugtracker-3` (eingebauter Stand + Gegenlesen Store FR–PL) steht in anfrage.txt; Astra-Guthaben laut Meldung 03:05 UTC leer → Lauf erst starten,
+  wenn Guthaben da ist und kein anderer Lauf läuft. Ergebnis einarbeiten, Farbe endgültig festlegen.
+- Kern-Hinweise an die Steuerung gemeldet: Abo-Block im Ich-Reiter (KI-Look), Fragebogen-Text „Auswertungen gehören zu Premium“.
 
 ## Nächste Schritte (in dieser Reihenfolge)
-1. Blindprüfung „leicht, menschlich, nicht KI“ des eingebauten Taktlinie-Stands durch Claude-Unter-Agent (DESIGN_STANDARD 4) – läuft; danach Astra-Zeile mit denselben Bildern + Gegenlesen FR–PL.
+1. Astra-Ergebnis `frage-design-flugtracker-3` abholen (sobald Guthaben), einarbeiten; Store-Texte FR–PL nach Astra korrigieren.
 2. Marke: Vorprüfung ✓; amtliche EUIPO/USPTO-Recherche bleibt Hürde. Abschnitt „Marke und Gestaltung“ in SOLL.md ausbauen.
 3. STORE.md 8 Sprachen ✓, Hilfe/Datenschutz `docs/avinota/` ✓, screenshots.txt ✓ (Gegenlesen offen).
 4. Bordkarte scannen ✓ (15.12.); als Nächstes Startargumente für Bildschirmfotos (Detail, Scan), Live-Aktivität später.
