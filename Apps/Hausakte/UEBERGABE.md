@@ -19,7 +19,14 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 - 20:20: Astra wieder da. Läufe nie parallel: nur dispatchen (gh api …/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1), wenn kein
   Konzept-Gegenlesen-Lauf läuft und offene Zeilen da sind. Unsere Zeile frage-design-hausakte-entwurf-1 ist noch offen (Lauf 49341054840 war 17:55 Wien pending).
 
-## Stand 22:58 UTC (Teil 3) – ZUERST LESEN
+## Stand 02:25 UTC 15.12. (Teil 3 → Teil 4) – ZUERST LESEN
+- Prüflauf 49411368164 (heller Stil, Folenda) **grün**. Danach auf leitbild nur [skip ci]-Commits: PDF-Systemschrift (3ec0ff5c), Datenschutz-Karte (56d0d399), **App-Symbol** (619409f1) → beim nächsten Prüflauf auf scanner-lauf nachziehen (rebase auf leitbild + Commit f9e558e2 „aktive_apps nur Hausakte“ oben).
+- **Logo fertig:** Astra M1 „Fristmappe“ (volle Amethyst-Mappe + weiße Uhr), Einigung blind Runde 2 (marke/abstimmung.md); final/folenda-icon.svg, eingebaut als AppIcon.
+- **Design Fassung 2:** Astra-Entwürfe gerendert (entwuerfe/astra/), Abstimmung entwuerfe/abstimmung.md: nur 1-a einig, Claude-Blindtest „KI-Standard“ → **Runde 2 nötig**: Claude-eigene Entwürfe (Generator entwuerfe/generator/ ist alter Stil – neu schreiben, gleiche HTML-Form wie Astra 390×844, Variablen wie Astra-„Fundlinie“), dann Astra frage-design-folenda-3 (blind, alle Entwürfe), Platz 1 bauen. Astras Sperrgründe (Fristarten getrennt, Notfallmappe ohne Vorauswahl) unabhängig davon in der App prüfen.
+- Astra offen: frage-uebersetzung-folenda-1 (Übersetzungen). Ergebnisse in cznay1 docs/qualitaet/gegenlesen/. Läufe nie parallel dispatchen.
+- Danach: Bildschirmfotos (screenshots.txt), TestFlight (testflight.yml), Fristen-Hürden.
+
+## Stand 22:58 UTC (Teil 3)
 - **Name: Folenda** (Astra 26/30 + Claude-Unter-Agent 25/30, beide Platz 1) – eingebaut in Config/Base.xcconfig, Recipe.swift AppBrand, docs/hausakte/*.html. Ordner/IDs bleiben „Hausakte“.
 - **Aussehen nach Projektstandard Design (cznay1 koordination/DESIGN_STANDARD.md)**: Palette in Recipe.swift (Grund #F6F7F9, Karten weiß, Linien #ECEDF0, Akzent Amethyst #9A3BD9, Radius 20),
   Typo in Views/Brand.swift = Systemschrift (Zahlen gerundet), keine Versal-Titel, Karten mit feiner Linie + leichtem Schatten, Pillenknöpfe, Scannen-Knopf Amethyst. Commit 9ba7dbeb (auf scanner-lauf), Prüflauf 49411368164.
