@@ -18,3 +18,4 @@ Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. Die jüngste An
 - 14.12. ~23:55 Wien · Teil 2 · Wecker · Astra Runde 2: Abstimmung abgeschlossen (Praxisblatt, 3 Reiter + Einstellungen); 6 Schlussänderungen umgesetzt, Bericht neu; CI 49411139945.
 - 15.12. ~02:45 Wien · Teil 2 · Wecker · CI grün; Projektstandard Design 23:25 eingebaut (vorläufig Himbeere sparsam, Knopf schwarz); Blindtest + Astra Runde 3 laufen.
 - 15.12. ~03:55 Wien · Teil 2 · Wecker · Astra Runde 3: Himbeere einig, Farbregel (Messdaten neutral) und Lesbarkeit umgesetzt; CI 49448521244.
+- 15.12. ~04:50 Wien · Teil 2 · Wecker · Fragebogen/Bezahlseite auf Himbeere-Standard; CI gestartet.

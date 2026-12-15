@@ -97,6 +97,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   eingetragen. Offen: Entwurfs-Frage `fragen/blutdruck-entwuerfe-v2.json` (vorab freigegeben, Bilder aus `c3/himbeere`); Fragebogen/
   Bezahlseite (Kern-Theme `AppRecipe.theme` noch Pflaume → auf Himbeere/kühles Grau umstellen); Symbol; Name + Logo mit Astra;
   Bildschirmfotos aus der App (Workflow screenshots.yml) statt HTML; TestFlight.
+- 15.12. ~04:50 Wien (Teil 2): CI 49448521244 grün (Astra-Runde-3-Stand). Kern-Theme in `Recipe.swift` auf Himbeere/Standard
+  (Fragebogen, Bezahlseite, Abzeichen: Kapsel-Knöpfe einfarbig, Karten mit Linie, Systemschrift), Aprikosen-Knopf → Himbeer-Pille,
+  Hinweise neutral; CI 49456697189. App-Symbol noch Pflaume (`icon_motif.py`) → kommt mit Name + Logo (Astra, SOLL 19:40/19:50).
 
 ## Nächster Schritt
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,
