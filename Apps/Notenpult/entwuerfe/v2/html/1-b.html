@@ -1,0 +1,54 @@
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font)">
+<style>
+.n1b{padding:50px 22px 0;font-size:16px;line-height:1.4}
+.n1b *{box-sizing:border-box}
+.n1b button{font:inherit;min-height:44px;min-width:44px;padding:0;color:var(--ac);background:none;border:0}
+.n1b .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.n1b .sub{font-size:15px;color:var(--mute)}
+.n1b h1{font:500 27px/1.25 var(--font-head);letter-spacing:-.7px;margin:19px 0 3px}
+.n1b .go{font-size:18px;background:var(--ac);color:var(--on-ac);border-radius:var(--radius);padding:0 25px;height:54px}
+.n1b .tools{position:absolute;bottom:112px;left:22px;right:22px;border-top:var(--stroke) solid var(--hair);display:flex;gap:10px;padding-top:12px}
+.n1b .tools button{flex:1;height:49px;border:var(--stroke) solid var(--line);border-radius:var(--radius)}
+.n1b nav{position:absolute;bottom:26px;left:12px;right:12px;display:flex;justify-content:space-between;border-top:var(--stroke) solid var(--hair);padding-top:10px}
+.n1b nav button{color:var(--mute);font-size:15px;min-width:52px}
+.n1b nav svg{display:block;width:23px;height:23px;margin:0 auto 4px;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
+.n1b nav [aria-current]{color:var(--ac);font-weight:600}
+</style>
+<main class="n1b">
+<div class="row"><span style="font-size:24px;font-weight:500">Pult</span><button>Fahrplan · 41 Tage</button></div>
+<h1>Sonatine op. 36 Nr. 1</h1>
+<div class="sub">Clementi · Heute Takte 9–16</div>
+<div class="row" style="align-items:flex-end;margin-top:18px">
+<div style="font-size:94px;font-weight:300;letter-spacing:-6px;line-height:1;color:var(--ac)">76</div>
+<div style="padding-bottom:9px;text-align:right">Schläge / Minute<br><span class="sub">Ziel ♩ 120</span></div>
+</div>
+<svg viewBox="0 0 346 104" width="100%" style="display:block;font-size:15px">
+<path d="M8 70H34V65H60V60H86V55H112V50H138V45H164V40H190V35H216V30H242V25H268V20H294V15H320V10H338" fill="none" stroke="var(--line)" stroke-width="var(--stroke)" stroke-linejoin="round"/>
+<path d="M8 70H34V65H60" stroke="var(--ac)" stroke-width="var(--stroke)" fill="none"/>
+<circle cx="47" cy="65" r="5" fill="var(--ac)"/>
+<g fill="var(--mute)"><text x="5" y="95">72</text><text x="38" y="95" fill="var(--ac)">76</text><text x="69" y="89">80</text><text x="307" y="38">120</text></g>
+</svg>
+<div class="row"><div>1 von 2 sauber<br><span class="sub">Nächste Stufe: 80</span></div><button class="go">Jetzt üben</button></div>
+<div style="margin-top:34px;border-top:var(--stroke) solid var(--hair);padding-top:20px">
+<div class="row"><span style="font-weight:500;font-size:18px">Das ganze Stück</span><span class="sub">38 Takte</span></div>
+<svg viewBox="0 0 346 65" width="100%" style="display:block;margin-top:12px;font-size:15px">
+<defs><pattern id="h1b" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="var(--warn)" stroke-width="var(--stroke)"/></pattern></defs>
+<rect x="1" y="6" width="68" height="19" rx="9" fill="var(--ac)"/>
+<rect x="74" y="6" width="68" height="19" rx="9" fill="url(#h1b)" stroke="var(--warn)" stroke-width="var(--stroke)"/>
+<g fill="var(--card)" stroke="var(--line)" stroke-width="var(--stroke)"><rect x="147" y="6" width="68" height="19" rx="9"/><rect x="220" y="6" width="68" height="19" rx="9"/><rect x="293" y="6" width="52" height="19" rx="9"/></g>
+<g text-anchor="middle" fill="var(--mute)"><text x="35" y="49">1–8</text><text x="108" y="49" fill="var(--warn)">9–16</text><text x="181" y="49">17–24</text><text x="254" y="49">25–32</text><text x="319" y="49">33–38</text></g>
+</svg>
+<div class="sub">1 sauber · 1 wackelig · 3 offen</div>
+</div>
+<div style="margin-top:22px;color:var(--mute);font-size:15px">Lehrer-Notiz</div>
+<div style="margin-top:4px;font-size:17px">Linke Hand in T. 12 leiser</div>
+<div class="tools"><button>Metronom</button><button>Stimmgerät</button></div>
+<nav aria-label="Hauptnavigation">
+<button aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 4H20L22 14H2ZM12 14V21M7 21H17"/></svg>Pult</button>
+<button><svg viewBox="0 0 24 24"><path d="M5 3H16L20 7V20H5ZM16 3V8H20M8 12H17M8 16H15"/></svg>Stücke</button>
+<button><svg viewBox="0 0 24 24"><path d="M3 7H7L9 4H15L17 7H21V20H3Z"/><circle cx="12" cy="13" r="4"/></svg>Foto</button>
+<button><svg viewBox="0 0 24 24"><path d="M4 4H20V21H4ZM8 2V6M16 2V6M7 10H17M7 14H15"/></svg>Tagebuch</button>
+<button><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21C4 12 20 12 20 21"/></svg>Profil</button>
+</nav>
+</main>
+</div>

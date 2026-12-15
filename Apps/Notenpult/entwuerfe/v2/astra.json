@@ -1,0 +1,109 @@
+{
+ "bildschirme": [
+  {
+   "nr": 1,
+   "varianten": [
+    {
+     "v": "a",
+     "name": "Pult – Der nächste Einsatz",
+     "text": "Statt einer Kurskarte und eines Sternenpfads stehen der konkrete Übeauftrag, zwei musikalische Diagramme und direkt erreichbare Werkzeuge im Mittelpunkt (a, b, c, d, e, f)."
+    },
+    {
+     "v": "b",
+     "name": "Pult – Tempo zuerst",
+     "text": "Eine große aktuelle Tempozahl und eine direkt daran anschließende Treppe ersetzen die farbige Kursübersicht und die vertikale Lektionenfolge (a, b, c, d, e, f)."
+    }
+   ]
+  },
+  {
+   "nr": 2,
+   "varianten": [
+    {
+     "v": "a",
+     "name": "Notenblatt-Auswertung – Das eigene Blatt",
+     "text": "Das fotografierte Blatt mit direkt zugeordneten Abschnittsrahmen ersetzt das Titelmotiv, die Schwierigkeitsmarken und die vorgegebenen Lektionen (a, b, c, e, f)."
+    },
+    {
+     "v": "b",
+     "name": "Notenblatt-Auswertung – Erst prüfen, dann übernehmen",
+     "text": "Ein kompakter Prüfdialog mit editierbaren Werten und einer zweispaltig markierten Fotovorschau ersetzt die lineare Lektionenauswahl (a, b, c, d, e, f)."
+    }
+   ]
+  },
+  {
+   "nr": 3,
+   "varianten": [
+    {
+     "v": "a",
+     "name": "Üben – Das Instrument bleibt im Mittelpunkt",
+     "text": "Eine aus Entfernung ablesbare Tempoanzeige, das eigene Notenfoto und zwei gleichwertige Rückmeldungen ersetzen die Bildschirmklaviatur und die geführte Einzelnotenübung (a, b, c, d, e, f)."
+    },
+    {
+     "v": "b",
+     "name": "Üben – Noten zuerst",
+     "text": "Der Ausschnitt des eigenen Blatts erhält den größten zusammenhängenden Raum, während der Countdown und das Tempo als eigenständige Metronomsteuerung darunter liegen (a, b, c, d, e, f)."
+    }
+   ]
+  },
+  {
+   "nr": 4,
+   "varianten": [
+    {
+     "v": "a",
+     "name": "Stücke – Eigene Sammlung",
+     "text": "Eine ruhige, nach letzter Verwendung sortierte Setliste mit tatsächlichem Übestand ersetzt die bunten Titelbilder, Genre-Filter und Schwierigkeitsstufen (a, b, c, d, e, f)."
+    },
+    {
+     "v": "b",
+     "name": "Stücke – Nach Instrument",
+     "text": "Die Sammlung ist nach den tatsächlich gespielten Instrumenten gruppiert und zeigt eigene Fotovorschauen statt eines kommerziellen Liederkatalogs (a, b, d, e, f)."
+    }
+   ]
+  },
+  {
+   "nr": 5,
+   "varianten": [
+    {
+     "v": "a",
+     "name": "Tagebuch – Übezeit und Verlauf",
+     "text": "Ein vertikales Zeitdiagramm mit echten Übungsminuten und ein chronologisches Protokoll ersetzen Serienabzeichen, Sternesummen und Kennzahlenkacheln (a, b, c, d, e, f)."
+    },
+    {
+     "v": "b",
+     "name": "Tagebuch – Der musikalische Rückblick",
+     "text": "Eine einzelne Übesitzung mit Lehrer-Notiz, Tempostufen und Aufnahmevergleich wird anstelle einer allgemeinen Leistungsübersicht ausführlich dargestellt (a, b, c, d, e, f)."
+    }
+   ]
+  },
+  {
+   "nr": 6,
+   "varianten": [
+    {
+     "v": "a",
+     "name": "Fortschritt – Der Fahrplan",
+     "text": "Ein datierter Probenplan mit konkreten musikalischen Zwischenzielen ersetzt eine abstrakte Gesamtprozentzahl, Fortschrittsbalken und Abzeichen (a, b, c, d, e, f)."
+    },
+    {
+     "v": "b",
+     "name": "Fortschritt – Was noch zu tun ist",
+     "text": "Die Bereitschaft jedes einzelnen Abschnitts und ein konkretes tägliches Zeitbudget treten an die Stelle einer abstrakten Stufenwertung und mehrerer dekorativer Erfolgsanzeigen (a, b, c, d, e, f)."
+    }
+   ]
+  },
+  {
+   "nr": 7,
+   "varianten": [
+    {
+     "v": "a",
+     "name": "Profil – Einstellungen statt Mitgliedschaft",
+     "text": "Direkt lesbare persönliche Einstellungen und eine sachliche Leistungsübersicht ersetzen Avatar, Kontodaten und auffälligen Premium-Balken (a, b, d, e, f)."
+    },
+    {
+     "v": "b",
+     "name": "Profil – Sprache direkt auswählen",
+     "text": "Eine ausgeklappte Sprachauswahl steht zwischen den Übepräferenzen und einem zurückhaltenden kostenlosen Leistungsstatus, statt die Seite um eine Mitgliedsidentität aufzubauen (a, b, d, e, f)."
+    }
+   ]
+  }
+ ]
+}

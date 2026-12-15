@@ -1,0 +1,47 @@
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font)">
+<style>
+.n7b{padding:50px 22px 0;font-size:16px;line-height:1.4}
+.n7b *{box-sizing:border-box}
+.n7b button{font:inherit;min-width:44px;min-height:44px;color:var(--ac);background:none;border:0;padding:0}
+.n7b h1{font:500 32px/1.2 var(--font-head);letter-spacing:-1px;margin:0}
+.n7b .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.n7b .sub{color:var(--mute);font-size:15px}
+.n7b .pref{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;min-height:50px;border-bottom:var(--stroke) solid var(--hair)}
+.n7b .pref span:first-child{color:var(--fg)}
+.n7b .langs{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;margin-top:5px}
+.n7b .langs button{text-align:left;color:var(--fg);padding-left:12px}
+.n7b nav{position:absolute;bottom:26px;left:12px;right:12px;display:flex;justify-content:space-between;border-top:var(--stroke) solid var(--hair);padding-top:10px}
+.n7b nav button{color:var(--mute);font-size:15px;min-width:52px}
+.n7b nav svg{display:block;width:23px;height:23px;margin:0 auto 4px;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
+.n7b nav [aria-current]{color:var(--ac);font-weight:600}
+</style>
+<main class="n7b">
+<div class="row"><h1>Profil</h1><span class="sub">Ohne Konto</span></div>
+<div style="margin-top:19px">
+<button class="pref"><span>Instrument</span><span>Klavier ›</span></button>
+<button class="pref"><span>Erinnerung</span><span>18:00 ›</span></button>
+</div>
+<div class="row" style="margin-top:13px"><span style="font-size:19px;font-weight:500">Sprache</span><button>Schließen</button></div>
+<button style="display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;height:48px;background:var(--ac2);padding:0 13px;border-radius:var(--radius)" aria-pressed="true"><span>Wie das iPhone</span><span>✓</span></button>
+<div class="langs">
+<button lang="de">Deutsch</button><button lang="en">English</button>
+<button lang="fr">Français</button><button lang="es">Español</button>
+<button lang="it">Italiano</button><button lang="pt">Português</button>
+<button lang="nl">Nederlands</button><button lang="pl">Polski</button>
+</div>
+<div style="border-top:var(--stroke) solid var(--hair);margin-top:14px;padding-top:15px">
+<div class="row"><span style="font-size:19px;font-weight:500">NotaVolta Plus</span><span class="sub">Nicht aktiv</span></div>
+<div style="margin-top:8px;font-size:15px">Kostenlos: 1 Stück, Metronom, Stimmgerät und Tagebuch.</div>
+<div class="sub" style="margin-top:7px">Plus: unbegrenzt Stücke, Fahrplan und Aufnahmevergleich.</div>
+<div class="row" style="margin-top:3px"><button>Preise ansehen</button><button>Wiederherstellen</button></div>
+</div>
+<button class="pref"><span>Datenschutz</span><span>Auf diesem iPhone ›</span></button>
+<nav aria-label="Hauptnavigation">
+<button><svg viewBox="0 0 24 24"><path d="M4 4H20L22 14H2ZM12 14V21M7 21H17"/></svg>Pult</button>
+<button><svg viewBox="0 0 24 24"><path d="M5 3H16L20 7V20H5ZM16 3V8H20M8 12H17M8 16H15"/></svg>Stücke</button>
+<button><svg viewBox="0 0 24 24"><path d="M3 7H7L9 4H15L17 7H21V20H3Z"/><circle cx="12" cy="13" r="4"/></svg>Foto</button>
+<button><svg viewBox="0 0 24 24"><path d="M4 4H20V21H4ZM8 2V6M16 2V6M7 10H17M7 14H15"/></svg>Tagebuch</button>
+<button aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21C4 12 20 12 20 21"/></svg>Profil</button>
+</nav>
+</main>
+</div>

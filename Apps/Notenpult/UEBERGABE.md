@@ -12,6 +12,12 @@ Zweig: claude/instrument-leitbild (von claude/project-thread-hebc7k). Chat: „1
 - App geschrieben (Sources, 8 Sprachen, 44 Tests), Grundstil Stichplatte in NotenpultStyle.swift (Schriften in Resources/Fonts, OFL).
 - Prüflauf CI gestartet mit Commit 9cb2d7ec.
 
+## Stand 15.12.2026 ~03:50 Wien (Teil 2 vertretungsweise, Teil 3 hatte keinen Wecker)
+- CI 49405560420 (Stil Volta + Entwürfe v2) GRÜN.
+- Alle Astra-Antworten da, Kopie in entwuerfe/v2/astra-antworten/; Astra-Entwürfe mit lies_astra.py eingelesen (noch nicht gerendert).
+- Abstimmung v2 Runde 1 (abstimmung.md): einig 1-2, 3-3, 4-2, 5-2; uneinig Bildschirm 2, 6, 7 und Grundstil (Astra Kammerton, Claude Volta).
+- Nächstes: rendern, Runde 2 blind (Claude bewertet Astra-Argumente + Astra-Varianten neu; Astra Erwiderung per anfrage.txt), dann Platz 1 in Swift, Logo-Runde 2 auswerten.
+
 ## Stand Teil 3 (14.12.2026 ~23:30 Wien)
 - Claude-Seite fertig: blinde Bewertung v2/bewertung-claude-blind.json → Volta; 1-2, 2-4, 3-3, 4-2, 5-2, 6-2, 7-3 (v2/wahl.json, abstimmung.md). Querfehler behoben.
 - Prüflauf CI 49405560420 (Commit 1caecc53: Stil Volta + Entwürfe) gestartet; alter Lauf 49401753881 (f15eafd8) abgebrochen (überholt).

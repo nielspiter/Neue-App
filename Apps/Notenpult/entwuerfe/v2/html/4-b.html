@@ -1,0 +1,56 @@
+<div class="ph" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font)">
+<style>
+.n4b{padding:52px 22px 0;font-size:16px;line-height:1.4}
+.n4b *{box-sizing:border-box}
+.n4b button{font:inherit;min-height:44px;min-width:44px;background:none;border:0;color:var(--ac);padding:0}
+.n4b .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.n4b .sub{font-size:15px;color:var(--mute)}
+.n4b h1{font:500 34px/1.2 var(--font-head);letter-spacing:-1px;margin:0}
+.n4b h2{font:500 20px var(--font-head);margin:0}
+.n4b .entry{display:flex;align-items:center;width:100%;gap:18px;text-align:left;margin-top:12px;color:var(--fg)}
+.n4b .sheet{flex:0 0 92px;width:92px;height:119px;border-radius:var(--radius);background:var(--card);padding:8px}
+.n4b nav{position:absolute;bottom:26px;left:12px;right:12px;display:flex;justify-content:space-between;border-top:var(--stroke) solid var(--hair);padding-top:10px}
+.n4b nav button{color:var(--mute);font-size:15px;min-width:52px}
+.n4b nav svg{display:block;width:23px;height:23px;margin:0 auto 4px;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
+.n4b nav [aria-current]{color:var(--ac);font-weight:600}
+</style>
+<main class="n4b">
+<div class="row"><h1>Stücke</h1><button>Suchen</button></div>
+<div class="row" style="margin-top:12px"><span class="sub">2 Stücke</span><button>Nach Instrument ↓</button></div>
+<div style="margin-top:30px">
+<div class="row"><h2>Klavier</h2><span class="sub">1 Stück</span></div>
+<button class="entry">
+<svg class="sheet" viewBox="0 0 76 103" role="img" aria-label="Fotovorschau Sonatine">
+<defs><g id="p4b" fill="none" stroke="var(--mute)" stroke-width="var(--stroke)">
+<path d="M2 3H74M2 6H74M2 9H74M2 12H74M2 15H74M2 3V15M26 3V15M50 3V15M74 3V15" opacity=".45"/>
+<path d="M10 12V2M19 9V0M34 12V2M43 8V0M59 10V0M68 13V3"/>
+<g fill="var(--fg)" stroke="none"><circle cx="8" cy="12" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="32" cy="12" r="2"/><circle cx="41" cy="8" r="2"/><circle cx="57" cy="10" r="2"/><circle cx="66" cy="13" r="2"/></g></g></defs>
+<use href="#p4b" y="5"/><use href="#p4b" y="29"/><use href="#p4b" y="53"/><use href="#p4b" y="77"/>
+<rect x="1" y="27" width="74" height="20" rx="7" fill="none" stroke="var(--warn)" stroke-width="var(--stroke)" stroke-dasharray="4 3"/>
+</svg>
+<span style="flex:1"><span style="display:block;font-size:20px;font-weight:500">Sonatine op. 36 Nr. 1</span><span class="sub">Clementi</span><span style="display:block;margin-top:13px;color:var(--ac)">Weiter bei T. 9–16</span></span>
+</button>
+</div>
+<div style="margin-top:31px;border-top:var(--stroke) solid var(--hair);padding-top:23px">
+<div class="row"><h2>Cello</h2><span class="sub">1 Stück</span></div>
+<button class="entry">
+<svg class="sheet" viewBox="0 0 76 103" role="img" aria-label="Fotovorschau Air">
+<defs><g id="c4b" fill="none" stroke="var(--mute)" stroke-width="var(--stroke)">
+<path d="M2 4H74M2 8H74M2 12H74M2 16H74M2 20H74M2 4V20M38 4V20M74 4V20" opacity=".45"/>
+<path d="M12 16V2M29 12V0M49 8V22M67 16V2"/>
+<g fill="var(--fg)" stroke="none"><ellipse cx="10" cy="16" rx="3" ry="2"/><ellipse cx="27" cy="12" rx="3" ry="2"/><ellipse cx="51" cy="8" rx="3" ry="2"/><ellipse cx="65" cy="16" rx="3" ry="2"/></g></g></defs>
+<use href="#c4b" y="7"/><use href="#c4b" y="40"/><use href="#c4b" y="73"/>
+</svg>
+<span style="flex:1"><span style="display:block;font-size:20px;font-weight:500">Air</span><span class="sub">Johann Sebastian Bach</span><span style="display:block;margin-top:13px;color:var(--ac)">Abschnitt öffnen</span></span>
+</button>
+</div>
+<button style="margin-top:40px;background:var(--ac2);border-radius:var(--radius);width:100%;height:54px;font-weight:500">Neues Notenblatt fotografieren</button>
+<nav aria-label="Hauptnavigation">
+<button><svg viewBox="0 0 24 24"><path d="M4 4H20L22 14H2ZM12 14V21M7 21H17"/></svg>Pult</button>
+<button aria-current="page"><svg viewBox="0 0 24 24"><path d="M5 3H16L20 7V20H5ZM16 3V8H20M8 12H17M8 16H15"/></svg>Stücke</button>
+<button><svg viewBox="0 0 24 24"><path d="M3 7H7L9 4H15L17 7H21V20H3Z"/><circle cx="12" cy="13" r="4"/></svg>Foto</button>
+<button><svg viewBox="0 0 24 24"><path d="M4 4H20V21H4ZM8 2V6M16 2V6M7 10H17M7 14H15"/></svg>Tagebuch</button>
+<button><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21C4 12 20 12 20 21"/></svg>Profil</button>
+</nav>
+</main>
+</div>

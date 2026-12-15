@@ -17,3 +17,10 @@ Alte Abstimmung (schwerer Stil Stichplatte): alt/abstimmung-v1.md.
 Querbefunde Zweitprüfer (behoben): einheitliche Farbe „wackelig“ (--warn), Darstellungsfehler 5-4, Daten 3-4, Menüleisten-Symbole einheitlich.
 Weiß auf Tomatenrot nur ca. 3:1 → in der App Hauptknopf als dunkle Pille (accentFill = Tinte), Tomatenrot nur für Markierungen.
 Astra: frage-prio-design-instrument-entwurf-2 (eigene Stile/Varianten) und frage-prio-abstimmung-instrument-v2-1 (blind P/Q/R, Schlüssel v2/blind-schluessel-astra.json).
+
+## v2 Runde 1 – Astra blind (eingelesen 15.12. ~03:50 Wien von Teil 2, weil Teil 3 ohne Wecker stand)
+Schlüssel v2/blind-schluessel-astra.json. Astra Platz 1: 1-2, 2-2, 3-3, 4-2, 5-2, 6-3, 7-4; Stil S2 = **Kammerton** (8,8; Volta 8,1, Pianissimo 7,6).
+Claude Platz 1: 1-2, 2-4, 3-3, 4-2, 5-2, 6-2, 7-3; Stil Volta.
+→ **Einig: 1, 3, 4, 5.** Uneinig: 2 (V2 vs V4), 6 (V3 vs V2), 7 (V4 vs V3), Grundstil (Kammerton vs Volta). Runde 2 nötig (bis 3 Runden).
+Astra-Urteil: kein Stil schon unverwechselbar; Identität aus echtem Notenfoto + Takt-Streifen + Tempo-Treppe. Verbesserungen je Platz 1: astra-antworten/frage-prio-abstimmung-instrument-v2-1.md Abschnitt 3.
+Astra-Entwürfe (Aqua Clara, Rubin, Nordlicht; 14 Varianten) mit lies_astra.py eingelesen; Rendern (node entwuerfe/rendere.js alle) noch offen. Logo Runde 2: astra-antworten/frage-logo-instrument-2.md.
