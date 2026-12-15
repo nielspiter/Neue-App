@@ -26,3 +26,4 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 - 2026-12-15 03:26 Wien · Konto 2 · Projektstandard Design 23:25 · Neubau „Trinota leicht“ (Weiß, feine Karten, SF Pro, Akzent Malve), Blindtest Claude 77/100 → Hauptpunkte umgesetzt; Astra-Blindtest eingereicht; eigene Schriften entfernt.
 - 2026-12-15 04:04 Wien · Konto 2 · Prüflauf 49446736134 grün; Testversion „Trinota leicht“ auf TestFlight (Lauf 49449393678). Astra-Blindtest noch offen.
 - 2026-12-15 04:23 Wien · Konto 2 · Wecker-Runde · Astra wieder ohne Guthaben (gemeldet von Rezepte); Bildschirmfotos der echten App gestartet (Lauf 49454522064) für den nächsten Blindtest.
+- 2026-12-15 07:23 Wien · Konto 2 · Wecker-Runden (3 nachgeholt) · Echte Bildschirmfotos (grün) → Blindtest 74/100 (a ja, b eher KI) → 5 Punkte umgesetzt; Astra weiter ohne Guthaben.

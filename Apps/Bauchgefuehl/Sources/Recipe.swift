@@ -66,7 +66,7 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "camera", text: T("paywall.b.bump"), freeValue: "–", premiumValue: "✓"),
             PaywallBenefit(systemImage: "calendar.day.timeline.left", text: T("paywall.b.free"), freeValue: "✓", premiumValue: "✓")
         ],
-        symbol: "heart.circle.fill"
+        symbol: "fork.knife.circle.fill"
     )
 
     static func scanConfig(caffeineToday: Int) -> ScanFlowConfig {

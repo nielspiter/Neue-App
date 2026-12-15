@@ -864,3 +864,4 @@
 "tool.care.sub" = "Examens habituels par semaine";
 "care.footer" = "Suivi habituel en Allemagne. Votre cabinet ou votre pays peut prévoir d’autres dates – suivez l’avis de votre médecin ou sage-femme.";
 "care.done" = "fait";
+"home.scan.short" = "Photo d’une assiette, d’un emballage ou d’un menu";

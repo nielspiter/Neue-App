@@ -47,3 +47,6 @@ Funktionen und Abläufe unverändert; alle Bildschirme folgen über die zentrale
 Blindtest Claude-Unter-Agent Runde 1: (a) knapp nein, (b) knapp KI, (c) nein; 77/100. Umgesetzt: Nummern → feine Symbole, 40 Säulen → ruhige Drittel-Linie,
 Lineal entfernt, Plus grau mit Schloss, Wehen-Werte bei großer Schrift untereinander, ein Hauptknopf + Textknopf beim Ergebnis. Astra-Blindtest: `frage-design-trinota-v2-1`.
 Logo-Farben angepasst: Malve-Grund, weißes Heft, Stempelscheibe Tinte (#111827) mit weißem T (`marke/logo-trinota.svg`; alte Fassung `logo-trinota-mutterpass.svg`).
+Blindtest Claude mit ECHTEN App-Fotos (docs/screenshots, Lauf 49454522064): (a) ja mit Einschränkung, (b) eher KI, (c) nein, 74/100. Umgesetzt: gewählte Woche als
+Malve-Pille (kein dunkler Block), „Darf ich das essen?“ als Karte auf Heute, Schnellwege auf zwei gekürzt, Wehen-Knopf auf Werkzeuge als helle Karte,
+Bezahlseiten-Symbol Teller statt Herz. Astra-Blindtest wartet auf OpenAI-Guthaben.

@@ -864,3 +864,4 @@
 "tool.care.sub" = "Typowe badania według tygodnia";
 "care.footer" = "Typowa opieka w Niemczech. Twoja przychodnia lub kraj mogą mieć inne terminy – kieruj się zaleceniami lekarza lub położnej.";
 "care.done" = "zrobione";
+"home.scan.short" = "Zdjęcie talerza, opakowania lub menu";

@@ -36,6 +36,7 @@ struct HomeView: View {
                     } else {
                         noDue
                     }
+                    scanEntry
                     nextAppointment
                     quickRows
                     supplementCard
@@ -152,7 +153,31 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Schnellwege als nummerierte Liste (keine Kacheln)
+    // MARK: Hauptaufgabe sichtbar: Essen prüfen als feine Karte (Blindtest echte Fotos)
+
+    private var scanEntry: some View {
+        Button(action: onScan) {
+            HStack(spacing: 14) {
+                Image(systemName: "camera.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 44, height: 44)
+                    .background(Pass.stamp, in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("home.scan.title")).font(Pass.head(17, relativeTo: .headline)).foregroundStyle(Pass.ink)
+                    Text(T("home.scan.short")).font(Pass.body(14, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Pass.mute.opacity(0.5))
+            }
+            .padding(14)
+            .background(Pass.paper, in: RoundedRectangle(cornerRadius: Pass.corner, style: .continuous))
+            .shadow(color: .black.opacity(0.05), radius: 8, y: 4)
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Schnellwege (zwei, der Rest liegt unter Werkzeuge)
 
     private var quickRows: some View {
         VStack(spacing: 0) {
@@ -161,9 +186,6 @@ struct HomeView: View {
             PassRule(strong: false)
             NavigationLink { ContractionTimerView() } label: { PassRow(number: "stopwatch", title: T("tool.contractions")) }
             PassRule(strong: false)
-            NavigationLink { MeasureView(kind: .weight) } label: { PassRow(number: "scalemass", title: T("tool.measure")) }
-            PassRule(strong: false)
-            NavigationLink { AppointmentsView() } label: { PassRow(number: "calendar", title: T("tool.appointments")) }
         }
         .buttonStyle(.plain)
     }

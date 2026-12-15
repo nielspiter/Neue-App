@@ -44,7 +44,7 @@ struct WeekView: View {
                             }
                             .frame(width: isSel ? 52 : 40, height: 46)
                             .foregroundStyle(isSel ? Color.white : (week <= current ? Pass.ink : Pass.mute))
-                            .background(isSel ? Pass.ink : Color.clear)
+                            .background(isSel ? Pass.stamp : Color.clear, in: Capsule())
                         }
                         .buttonStyle(.plain)
                         .id(week)

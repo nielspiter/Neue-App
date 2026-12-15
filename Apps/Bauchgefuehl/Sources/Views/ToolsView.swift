@@ -61,10 +61,11 @@ struct ToolsView: View {
                             Spacer()
                             Image(systemName: "arrow.right").font(.system(size: 18, weight: .bold))
                         }
-                        .foregroundStyle(Color.white)
+                        .foregroundStyle(Pass.stamp)
                         .padding(.horizontal, 16)
                         .frame(maxWidth: .infinity, minHeight: 58)
-                        .background(Pass.ink, in: Capsule())
+                        .background(Pass.paper, in: RoundedRectangle(cornerRadius: Pass.corner, style: .continuous))
+                        .shadow(color: .black.opacity(0.05), radius: 8, y: 4)
                     }
                     .buttonStyle(.plain)
                     .padding(.vertical, 6)
