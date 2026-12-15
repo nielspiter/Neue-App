@@ -9,7 +9,7 @@ Weitergabe nur selbst ausgelöst (PDF, Kalenderdatei, Text).
 | Was | Wert |
 |---|---|
 | Ordner / Anzeigename | `Apps/Pendelplan` / „Alternio“ (Abstimmung 15.12.2026, `marke/NAME.md`; ändern in `project.yml`, `Sources/Brand.swift` und `Resources/*.lproj/InfoPlist.strings`) |
-| Bundle-ID (Vorschlag) | `com.nielspiter.pendelplan` |
+| Bundle-ID (Vorschlag) | `com.nielspiter.alternio` |
 | Proxy-Rezept | `proxy/src/recipes/pendelplan.ts` (Rezept-id `pendelplan`) |
 | Abos (Annahme A4) | Monat 3,99 €, Jahr 29,99 €, 7 Tage gratis; kein Wochenabo |
 | Gratis | Plan, Heute, Kinder-Infos |
