@@ -2,14 +2,14 @@ import SwiftUI
 import UniformTypeIdentifiers
 import PhotoCore
 
-/// Profil (Entwurf ich-2): oben die „Zeitkarte“ (Inhaber, Modell, seit wann), alle acht Sprachen ohne Unterseite,
-/// Übersicht „was liegt auf diesem iPhone“ (Idee aus ich-3), kurze Einstellungsliste. Abo, Datenschutz und
-/// „Alle Daten löschen“ (mit Bestätigung) kommen aus dem Kern.
+/// Profil (Entwurf ich-2 mit Astras Übernahmen aus Runde 2b): oben die „Zeitkarte“ (Plan, Modell, seit wann, kein Konto),
+/// Sprache als eine Zeile „Wie das iPhone (Deutsch)“ mit Auswahlliste in Eigenbezeichnung, Gruppe „Schutz und Sicherung“
+/// (App-Sperre, selbst angelegte Sicherung, externe Foto-Auswertung), Übersicht „was auf diesem iPhone gespeichert ist“.
+/// Abo, Datenschutz und „Alle Daten löschen“ (mit Bestätigung) kommen aus dem Kern.
 struct MeScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(DataStore.self) private var store
     @Environment(AppLock.self) private var lock
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage(LanguageSettings.storageKey) private var language = ""
     @State private var showReport = false
     @State private var showBackup = false
@@ -28,29 +28,21 @@ struct MeScreen: View {
                         .listRowSeparator(.hidden)
                 }
                 Section {
-                    languageGrid
-                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                } header: {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(T("me.language"))
-                            .font(Style.head(.title3))
-                            .foregroundStyle(Style.ink)
-                            .textCase(nil)
-                        Spacer()
-                        Text(T("me.language.count", "\(LanguageSettings.codes.count)"))
-                            .font(Style.text(.footnote))
-                            .foregroundStyle(Style.mute)
-                            .textCase(nil)
+                    NavigationLink {
+                        LanguagePicker()
+                    } label: {
+                        HStack(spacing: 10) {
+                            Label(T("me.language"), systemImage: "globe")
+                                .font(Style.text(.body))
+                                .foregroundStyle(Style.ink)
+                            Spacer(minLength: 8)
+                            Text(languageValue)
+                                .font(Style.text(.footnote))
+                                .foregroundStyle(Style.mute)
+                                .multilineTextAlignment(.trailing)
+                        }
+                        .frame(minHeight: Style.tap)
                     }
-                } footer: {
-                    Text(T("me.language.footer")).font(Style.text(.footnote))
-                }
-                Section {
-                    toggleRow
-                    row(T("me.backup"), symbol: "externaldrive", value: T("me.backup.value")) { showBackup = true }
-                    row(T("me.restore"), symbol: "square.and.arrow.down", value: nil) { showImport = true }
                     Picker(selection: Binding(
                         get: { store.data.state?.rawValue ?? "" },
                         set: { raw in store.update { $0.state = GermanState(rawValue: raw) } }
@@ -68,8 +60,27 @@ struct MeScreen: View {
                     row(T("me.report"), symbol: "doc.richtext", value: nil) { showReport = true }
                 } header: {
                     Text(T("me.section.settings")).font(Style.number(.footnote)).foregroundStyle(Style.mute)
+                }
+                Section {
+                    toggleRow
+                    row(T("me.backup"), symbol: "externaldrive", value: T("me.backup.value")) { showBackup = true }
+                    row(T("me.restore"), symbol: "square.and.arrow.down", value: nil) { showImport = true }
+                    HStack(spacing: 10) {
+                        Label(T("me.external"), systemImage: "arrow.up.doc")
+                            .font(Style.text(.body))
+                            .foregroundStyle(Style.ink)
+                        Spacer(minLength: 8)
+                        Text(T("me.external.value"))
+                            .font(Style.number(.footnote, weight: .regular))
+                            .foregroundStyle(Style.mute)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    .frame(minHeight: Style.tap)
+                    .accessibilityElement(children: .combine)
+                } header: {
+                    Text(T("me.section.protection")).font(Style.number(.footnote)).foregroundStyle(Style.mute)
                 } footer: {
-                    Text(T("me.lock.footer")).font(Style.text(.footnote))
+                    Text(T("me.protection.footer")).font(Style.text(.footnote))
                 }
                 Section {
                     overview
@@ -123,6 +134,7 @@ struct MeScreen: View {
                         Text(T("me.card.model", T("model.\(plan.model.rawValue)")))
                         Text(T("me.card.since", Fmt.day(plan.start)))
                     }
+                    Text(T("me.card.local"))
                 }
                 .font(Style.number(.subheadline, weight: .regular))
                 .foregroundStyle(Style.ink)
@@ -152,62 +164,12 @@ struct MeScreen: View {
 
     // MARK: Sprache
 
-    private var columns: Int {
-        if dynamicTypeSize.isAccessibilitySize { return 1 }
-        return dynamicTypeSize >= .xLarge ? 2 : 4
-    }
-
-    private var languageGrid: some View {
-        let current = LanguageSettings.nativeName(LanguageSettings.effectiveCode)
-        return VStack(spacing: 0) {
-            Button { LanguageSettings.select("") } label: {
-                ViewThatFits(in: .horizontal) {
-                    HStack {
-                        systemLabel(selected: language.isEmpty)
-                        Spacer(minLength: 8)
-                        Text(T("me.language.current", current)).font(Style.text(.footnote))
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        systemLabel(selected: language.isEmpty)
-                        Text(T("me.language.current", current)).font(Style.text(.footnote))
-                    }
-                }
-                .foregroundStyle(language.isEmpty ? Color.white : Style.ink)
-                .padding(.horizontal, 14)
-                .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
-                .background(language.isEmpty ? Style.action : Style.card)
-                .overlay(Rectangle().stroke(Style.line, lineWidth: Style.lineWidth))
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(language.isEmpty ? .isSelected : [])
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: columns), spacing: 0) {
-                ForEach(LanguageSettings.codes, id: \.self) { code in
-                    let on = language == code
-                    Button { LanguageSettings.select(code) } label: {
-                        Text(LanguageSettings.nativeName(code))
-                            .font(Style.text(.subheadline, weight: on ? .bold : .regular))
-                            .foregroundStyle(on ? Color.white : Style.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(on ? Style.action : Style.card)
-                            .overlay(Rectangle().stroke(Style.line, lineWidth: Style.lineWidth / 2))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                }
-            }
-            .overlay(Rectangle().stroke(Style.line, lineWidth: Style.lineWidth))
+    /// „Wie das iPhone (Deutsch)“ oder die gewählte Sprache in Eigenbezeichnung.
+    private var languageValue: String {
+        if language.isEmpty {
+            return T("me.language.system.value", LanguageSettings.nativeName(LanguageSettings.effectiveCode))
         }
-    }
-
-    private func systemLabel(selected: Bool) -> some View {
-        HStack(spacing: 8) {
-            if selected {
-                Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).accessibilityHidden(true)
-            }
-            Text(T("me.language.system")).font(Style.text(.body, weight: .bold))
-        }
+        return LanguageSettings.nativeName(language)
     }
 
     // MARK: Einstellungen
@@ -341,6 +303,56 @@ struct MeScreen: View {
                 .foregroundStyle(Style.ink.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+/// Sprachauswahl: „Wie das iPhone“ und die acht Sprachen in ihrer eigenen Bezeichnung (keine Kürzel, keine Flaggen).
+struct LanguagePicker: View {
+    @AppStorage(LanguageSettings.storageKey) private var language = ""
+
+    var body: some View {
+        List {
+            Section {
+                choice(title: T("me.language.system"),
+                       detail: T("me.language.current", LanguageSettings.nativeName(LanguageSettings.effectiveCode)),
+                       selected: language.isEmpty) { LanguageSettings.select("") }
+                ForEach(LanguageSettings.codes, id: \.self) { code in
+                    choice(title: LanguageSettings.nativeName(code), detail: nil, selected: language == code) {
+                        LanguageSettings.select(code)
+                    }
+                }
+            } footer: {
+                Text(T("me.language.footer")).font(Style.text(.footnote))
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Style.background.ignoresSafeArea())
+        .navigationTitle(T("me.language"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func choice(title: String, detail: String?, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(Style.text(.body, weight: selected ? .bold : .regular))
+                    if let detail {
+                        Text(detail).font(Style.text(.footnote)).foregroundStyle(Style.mute)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if selected {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 15, weight: .bold))
+                        .accessibilityHidden(true)
+                }
+            }
+            .foregroundStyle(Style.ink)
+            .frame(minHeight: Style.tap)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 

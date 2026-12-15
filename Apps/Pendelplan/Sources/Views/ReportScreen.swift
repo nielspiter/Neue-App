@@ -4,6 +4,9 @@ import PhotoCore
 /// Bericht und Export (Entwurf bericht-2 „Seite zuerst“): oben die erste Berichtsseite so, wie die andere Seite sie sieht,
 /// mit Prüfsummen-Stempel (Idee aus bericht-4); Zeitraum mit Schnellwahl und Band (Idee aus bericht-3); Bereiche als
 /// Liste mit Häkchen und Zähler; „Nur du entscheidest, wer ihn bekommt“; PDF und Kalenderdatei unten.
+/// Runde 2b (Astra): Vorschau lässt sich vergrößern, abgewählte Bereiche verschwinden aus Vorschau und Datei, die
+/// Kalenderdatei ist erklärt („nur die Übergaben aus dem Plan“), Text steht unter „Weitere Ausgabe“, die Prüfsumme heißt
+/// „zum Vergleich“ und behauptet keinen Beweis.
 struct ReportSheet: View {
     @Environment(CoreServices.self) private var core
     @Environment(DataStore.self) private var store
@@ -14,6 +17,7 @@ struct ReportSheet: View {
     @State private var customRange = false
     @State private var showPlus = false
     @State private var created = Date()
+    @State private var showPreview = false
 
     private var today: CivilDay { .today }
 
@@ -39,8 +43,20 @@ struct ReportSheet: View {
                         .font(Style.text(.body))
                         .padding(.top, 8)
                     }
-                    preview(pages: pages)
-                        .padding(.top, 16)
+                    Button { showPreview = true } label: {
+                        preview(pages: pages)
+                            .overlay(alignment: .bottomTrailing) {
+                                Label(T("report.preview.enlarge"), systemImage: "arrow.up.left.and.arrow.down.right")
+                                    .labelStyle(.iconOnly)
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(Style.ink)
+                                    .frame(width: Style.tap, height: Style.tap)
+                                    .accessibilityHidden(true)
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("report.preview.enlarge"))
+                    .padding(.top, 16)
                     FieldLabel(T("report.sections.title"))
                         .padding(.top, 22)
                         .padding(.bottom, 4)
@@ -49,13 +65,19 @@ struct ReportSheet: View {
                     }
                     notes
                         .padding(.top, 18)
+                    Text(T("report.ics.note"))
+                        .font(Style.text(.footnote))
+                        .foregroundStyle(Style.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 10)
                     if core.purchases.hasAccess {
+                        FieldLabel(T("report.more"))
+                            .padding(.top, 14)
                         Button(T("report.text")) { shareText(report) }
                             .font(Style.text(.subheadline, weight: .semibold))
                             .foregroundStyle(Style.action)
                             .frame(minHeight: Style.tap)
                             .disabled(sections.isEmpty)
-                            .padding(.top, 8)
                     }
                 }
                 .padding(.horizontal, Style.gutter)
@@ -86,6 +108,20 @@ struct ReportSheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
             }
             .sheet(item: $shareItems) { items in ShareSheet(items: items.items) }
+            .sheet(isPresented: $showPreview) {
+                NavigationStack {
+                    ScrollView {
+                        preview(pages: pages)
+                            .dynamicTypeSize(.xxxLarge)
+                            .padding(Style.gutter)
+                    }
+                    .timecardBackground()
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { showPreview = false } }
+                    }
+                }
+            }
             .plusPage(isPresented: $showPlus)
         }
     }
@@ -243,7 +279,7 @@ struct ReportSheet: View {
             RangeBand(calculator: calculator, range: range, height: 16)
             ForEach(ParentRole.allCases, id: \.self) { role in
                 HStack {
-                    Rectangle().fill(Style.home(role)).frame(width: 12, height: 12)
+                    HomeSwatch(role: role)
                     Text(T("scale.days", T("at.\(role.rawValue)", store.name(role)), "\(share.days(role))"))
                         .font(Style.text(.footnote))
                     Spacer(minLength: 8)
@@ -386,8 +422,7 @@ struct RangeBand: View {
         GeometryReader { proxy in
             HStack(spacing: 0) {
                 ForEach(Array(runs.enumerated()), id: \.offset) { _, run in
-                    Rectangle()
-                        .fill(Style.home(run.role))
+                    HomeFill(role: run.role)
                         .frame(width: proxy.size.width * CGFloat(run.count) / total)
                 }
             }

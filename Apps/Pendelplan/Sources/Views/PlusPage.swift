@@ -33,9 +33,11 @@ enum PlusReminder {
     }
 }
 
-/// Ehrliche Bezahlseite (Entwurf bezahl-2 „Gratis und Plus nebeneinander“) mit Testwochen-Leiste (Idee aus bezahl-4):
-/// was gratis bleibt und was Plus dazu bringt nebeneinander, zwei Preise, ein Knopf, „verlängert sich automatisch“,
-/// „Jana braucht kein Abo“, Wiederherstellen, Bedingungen, Datenschutz.
+/// Ehrliche Bezahlseite (Astra X „Ein Plus, zwei Laufzeiten“, Reihenfolge aus Astras Runde 2b): Kopf mit „Gratis weiter“,
+/// „Der Plan bleibt gratis.“, was gratis bleibt, was Plus dazubringt (vier Leistungen), „Jana braucht kein Abo“, zwei
+/// Laufzeiten untereinander mit Auswahlkreisen, Probezeit und Folgepreis in einem Satz, ein Knopf, Erinnerung am 5. Tag,
+/// „verlängert sich automatisch“, Wiederherstellen, Datenschutz, Bedingungen. Probezeit und Preise kommen aus dem
+/// Store-Angebot; ohne Probezeit steht nur der Preis da. Keine Menüleiste.
 struct PlusPage: View {
     @Environment(CoreServices.self) private var core
     @Environment(DataStore.self) private var store
@@ -110,14 +112,14 @@ struct PlusPage: View {
             VStack(alignment: .leading, spacing: 18) {
                 topBar
                 headline
-                columns
+                freeBlock
+                plusList
+                otherParent
+                prices
                 if let schedule {
-                    TrialBar(schedule: schedule, showsReminder: reminderOn)
                     reminderToggle(schedule)
                 }
-                prices
                 if !pinsBuyArea { buyArea }
-                otherParent
                 links
             }
             .padding(.horizontal, Style.gutter)
@@ -152,26 +154,22 @@ struct PlusPage: View {
     private var topBar: some View {
         HStack {
             Text(Brand.plusName)
-                .font(Style.text(.subheadline))
-                .foregroundStyle(Style.mute)
-            Spacer()
-            Button { dismiss() } label: {
-                HStack(spacing: 6) {
-                    Text(T("plus.notnow"))
-                    Image(systemName: "xmark").font(.system(size: 13, weight: .bold))
-                }
                 .font(Style.text(.body, weight: .bold))
                 .foregroundStyle(Style.ink)
-                .frame(minWidth: Style.tap, minHeight: Style.tap)
-                .contentShape(Rectangle())
+            Spacer()
+            Button { dismiss() } label: {
+                Text(T("plus.continue.free"))
+                    .font(Style.text(.body))
+                    .foregroundStyle(Style.ink)
+                    .frame(minWidth: Style.tap, minHeight: Style.tap)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }
     }
 
     private var headline: some View {
-        let word = T("plus.word")
-        return Text(Highlight.text(T("plus.headline", word), highlight: word, color: Style.homeA))
+        Text(T("plus.headline.free"))
             .font(Style.head(.title))
             .foregroundStyle(Style.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -180,65 +178,44 @@ struct PlusPage: View {
 
     // MARK: Gratis und Plus
 
-    private var columns: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 0) {
-                freeColumn
-                plusColumn
+    /// „Bleibt gratis: Heute, Betreuungsplan und Kinder-Infos.“ mit Randlinie.
+    private var freeBlock: some View {
+        HStack(spacing: 0) {
+            Rectangle().fill(Style.ink).frame(width: 3)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("plus.free.label")).font(Style.text(.body, weight: .bold))
+                Text(T("plus.free.list")).font(Style.text(.body))
             }
+            .foregroundStyle(Style.ink)
             .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 0) {
-                freeColumn
-                plusColumn
-            }
+            .padding(.leading, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .overlay(Rectangle().stroke(Style.line, lineWidth: Style.lineWidth))
-    }
-
-    private var freeColumn: some View {
-        column(label: T("plus.free.label"), value: Money2.format(0), fill: Style.card, items: [
-            (T("plus.free.plan"), T("plus.free.plan.sub")),
-            (T("plus.free.today"), T("plus.free.today.sub")),
-            (T("plus.free.children"), T("plus.free.children.sub"))
-        ])
-    }
-
-    private var plusColumn: some View {
-        let holidays = store.data.state.map { T("plus.item.holidays.state", $0.officialName) } ?? T("plus.item.holidays")
-        return column(label: T("plus.with.label"), value: T("plus.with.value"), fill: Style.homeATint, items: [
-            (T("plus.item.expenses"), T("plus.item.expenses.sub")),
-            (T("plus.item.photo"), T("plus.item.photo.sub")),
-            (holidays, T("plus.item.holidays.sub")),
-            (T("plus.item.report"), T("plus.item.report.sub"))
-        ])
-    }
-
-    private func column(label: String, value: String, fill: Color, items: [(String, String)]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(label.uppercased())
-                .font(Style.number(.footnote, weight: .bold))
-                .tracking(1.4)
-                .foregroundStyle(Style.ink)
-            Text(value)
-                .font(Style.number(.title2))
-                .foregroundStyle(Style.ink)
-                .padding(.bottom, 6)
-            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(item.0).font(Style.text(.callout)).foregroundStyle(Style.ink)
-                    Text(item.1).font(Style.text(.footnote)).foregroundStyle(Style.ink.opacity(0.8))
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 7)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .top) { DashedRule(color: Style.mute) }
-            }
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(fill)
-        .overlay(Rectangle().stroke(Style.line, lineWidth: Style.lineWidth / 2))
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+
+    private var plusList: some View {
+        let holidays = store.data.state.map { T("plus.item.holidays.state", $0.officialName) } ?? T("plus.item.holidays.long")
+        let items = [T("plus.item.expenses.long"), T("plus.item.photo.long"), holidays, T("plus.item.report.long")]
+        return VStack(alignment: .leading, spacing: 10) {
+            Rectangle().fill(Style.line).frame(height: 2).accessibilityHidden(true)
+            Text(T("plus.with.title"))
+                .font(Style.head(.title3))
+                .foregroundStyle(Style.ink)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Rectangle().fill(Style.homeA).frame(width: 14, height: 2)
+                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 6 }
+                        .accessibilityHidden(true)
+                    Text(item)
+                        .font(Style.text(.body))
+                        .foregroundStyle(Style.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 
     // MARK: Testwoche
@@ -291,48 +268,57 @@ struct PlusPage: View {
                 }
             }
         } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 10) { priceBoxes }
-                VStack(spacing: 10) { priceBoxes }
+            VStack(spacing: 10) {
+                ForEach(options, id: \.yearly) { option in
+                    priceRow(option)
+                }
+            }
+            if let selected, let schedule {
+                (Text(T("plus.trial.days", "\(schedule.days)")).font(Style.text(.body, weight: .bold))
+                 + Text(T("plus.trial.then", selected.price, selected.yearly ? T("plus.period.year") : T("plus.period.month")))
+                    .font(Style.text(.body)))
+                    .foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    @ViewBuilder private var priceBoxes: some View {
-        ForEach(options, id: \.yearly) { option in
-            let on = option.yearly == (selected?.yearly ?? true)
-            Button {
-                Haptics.tick()
-                yearlySelected = option.yearly
-            } label: {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(option.price)
-                            .font(Style.number(.title2))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        Spacer(minLength: 6)
-                        Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 20, weight: .regular))
-                            .foregroundStyle(on ? Style.action : Style.mute)
-                            .accessibilityHidden(true)
-                    }
+    /// Eine Laufzeit als Zeile: Auswahlkreis, „Jährlich“ mit Monatspreis, rechts der Preis.
+    private func priceRow(_ option: Option) -> some View {
+        let on = option.yearly == (selected?.yearly ?? true)
+        return Button {
+            Haptics.tick()
+            yearlySelected = option.yearly
+        } label: {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: on ? "largecircle.fill.circle" : "circle")
+                    .font(.system(size: 22, weight: .regular))
+                    .foregroundStyle(on ? Style.homeAText : Style.mute)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(option.yearly ? T("plus.yearly") : T("plus.monthly"))
+                        .font(Style.text(.body, weight: on ? .semibold : .regular))
                     Text(option.note)
                         .font(Style.text(.footnote))
-                        .fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(Style.mute)
                 }
-                .foregroundStyle(Style.ink)
-                .padding(12)
-                .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
-                .background(on ? Style.homeBTint : Style.card, in: RoundedRectangle(cornerRadius: Style.radius))
-                .overlay(RoundedRectangle(cornerRadius: Style.radius)
-                    .stroke(on ? Style.action : Style.line, lineWidth: on ? 2.5 : Style.lineWidth))
-                .contentShape(Rectangle())
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(option.price)
+                    .font(Style.number(.title3))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(on ? .isSelected : [])
-            .accessibilityLabel("\(option.price), \(option.note)")
+            .foregroundStyle(Style.ink)
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .background(Style.card, in: RoundedRectangle(cornerRadius: Style.radius))
+            .overlay(RoundedRectangle(cornerRadius: Style.radius)
+                .stroke(on ? Style.homeAAction : Style.line, lineWidth: on ? 2.5 : Style.lineWidth))
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityLabel("\(option.yearly ? T("plus.yearly") : T("plus.monthly")), \(option.price), \(option.note)")
     }
 
     private var buyArea: some View {
@@ -341,20 +327,21 @@ struct PlusPage: View {
                 Task { await buy() }
             } label: {
                 if isPurchasing {
-                    ProgressView().tint(Style.onInk)
+                    ProgressView().tint(Style.onHomeAAction)
                 } else if let schedule {
                     Text(T("plus.cta.trial", "\(schedule.days)"))
                 } else {
                     Text(T("plus.cta.start"))
                 }
             }
-            .buttonStyle(BlockButtonStyle.ink)
+            .buttonStyle(BlockButtonStyle.coral)
             .disabled(selected?.product == nil || isPurchasing)
             if let selected {
                 Text(finePrint(selected))
                     .font(Style.text(.footnote))
                     .foregroundStyle(Style.mute)
-                    .multilineTextAlignment(.center)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -397,18 +384,12 @@ struct PlusPage: View {
 
     // MARK: Fuß
 
+    /// „Jana braucht kein Abo.“ früh und gut sichtbar.
     private var otherParent: some View {
-        HStack(spacing: 0) {
-            Rectangle().fill(Style.homeB).frame(width: 4)
-            (Text(T("plus.other.free", store.name(.other))).font(Style.text(.body, weight: .bold))
-             + Text(" " + T("plus.other.free.rest")).font(Style.text(.body)))
-                .foregroundStyle(Style.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .background(Style.card)
+        (Text(T("plus.other.free", store.name(.other))).font(Style.text(.body, weight: .bold))
+         + Text(" " + T("plus.other.free.rest")).font(Style.text(.body)))
+            .foregroundStyle(Style.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var links: some View {
@@ -435,13 +416,14 @@ struct PlusPage: View {
         } label: { linkLabel(T("plus.restore")) }
             .disabled(isRestoring)
         Spacer(minLength: 8)
-        Button { openURL(core.config.legal.terms) } label: { linkLabel(T("plus.terms")) }
-        Spacer(minLength: 8)
         Button { openURL(core.config.legal.privacy) } label: { linkLabel(T("plus.privacy")) }
+        Spacer(minLength: 8)
+        Button { openURL(core.config.legal.terms) } label: { linkLabel(T("plus.terms")) }
     }
 
     private func linkLabel(_ title: String) -> some View {
         Text(title)
+            .underline()
             .lineLimit(1)
             .frame(minWidth: Style.tap, minHeight: Style.tap)
             .contentShape(Rectangle())

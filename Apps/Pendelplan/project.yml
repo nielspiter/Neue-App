@@ -1,6 +1,6 @@
 # XcodeGen-Beschreibung der App. Das Xcode-Projekt wird daraus automatisch erzeugt
 # (in der Cloud bei jedem Build), deshalb liegt keine .xcodeproj-Datei im Repo.
-# Anzeigename: nur hier (CFBundleDisplayName) und in Sources/Brand.swift ändern.
+# Anzeigename: hier (CFBundleDisplayName), in Sources/Brand.swift und in Resources/*.lproj/InfoPlist.strings ändern.
 name: Pendelplan
 options:
   bundleIdPrefix: com.nielspiter
@@ -30,7 +30,7 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Tando
+        CFBundleDisplayName: Alternio
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de

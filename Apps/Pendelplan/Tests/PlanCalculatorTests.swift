@@ -54,6 +54,40 @@ final class PlanCalculatorTests: XCTestCase {
         XCTAssertEqual(days, [1, 3, 5, 10, 15, 17, 19, 24, 29, 31])
     }
 
+    /// 3-4-4-3 (A A A B B B B A A A A B B B): je 14 Tage 7:7, Rest 29.–31.3. = Index 0,1,2 = ich → 17 : 14.
+    func testThreeFourFourThree() {
+        let model = plan(.threeFourFourThree)
+        let calculator = PlanCalculator(plan: model)
+        XCTAssertEqual(calculator.share(in: DayRange(monday, monday.adding(days: 13))), CareShare(me: 7, other: 7))
+        let share = calculator.share(in: march)
+        XCTAssertEqual(share, CareShare(me: 17, other: 14))
+        XCTAssertEqual(share.percentMe, 55)
+        XCTAssertEqual(calculator.caretaker(on: CivilDay(2027, 3, 3)), .me)
+        XCTAssertEqual(calculator.caretaker(on: CivilDay(2027, 3, 4)), .other)
+        XCTAssertEqual(calculator.caretaker(on: CivilDay(2027, 3, 11)), .me)
+        XCTAssertEqual(calculator.caretaker(on: CivilDay(2027, 3, 12)), .other)
+        // Übergaben im März: 1., 4., 8., 12., 15., 18., 22., 26., 29.
+        XCTAssertEqual(calculator.changeovers(in: march).map(\.day.day), [1, 4, 8, 12, 15, 18, 22, 26, 29])
+        // Abschnitte für den Satz im Assistenten: 3 – 4 – 4 – 3 Tage.
+        let segments = model.cycleSegments()
+        XCTAssertEqual(segments.map(\.days), [3, 4, 4, 3])
+        XCTAssertEqual(segments.map(\.role), [.me, .other, .me, .other])
+        XCTAssertEqual(segments[1].first, CivilDay(2027, 3, 4))
+        XCTAssertEqual(segments[1].last, CivilDay(2027, 3, 7))
+        XCTAssertEqual(PlanModel.templates.count, 6)
+        XCTAssertTrue(PlanModel.templates.contains(.threeFourFourThree))
+        XCTAssertFalse(PlanModel.templates.contains(.nest), "Nest ist ein Zusatz, kein Rhythmus")
+    }
+
+    /// Nest als Zusatz: Rhythmus 2-2-5-5 bleibt, Ort „Nest“.
+    func testNestHomeWithAnyRhythm() {
+        var nest = plan(.twoTwoFiveFive)
+        XCTAssertFalse(nest.isNest)
+        nest.nestHome = true
+        XCTAssertTrue(nest.isNest)
+        XCTAssertEqual(PlanCalculator(plan: nest).share(in: march), CareShare(me: 16, other: 15))
+    }
+
     /// Jedes 2. Wochenende, Wohnsitz bei mir, erstes Wochenende Fr 5.3.: beim anderen 5.–7.3. und 19.–21.3. → 25 : 6.
     func testAlternateWeekends() {
         var weekend = plan(.alternateWeekends, start: CivilDay(2027, 3, 5))

@@ -1,9 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-/// Ausgaben (Entwurf ausgaben-2 „Waage als Mitte“): wer schuldet wem groß, darunter die Waage und der Rechenweg in
-/// einer Zeile, Liste nach Offen / Erledigt / Abgelehnt mit Aufteilung je Posten und Stempel (Idee aus ausgaben-3),
-/// Beleg-Knopf unten in Daumennähe. Teil von Plus.
+/// Ausgaben (Astra X „Die offene Rechnung“, Abstimmung 15.12.2026): oben der offene Ausgleich als Eurobetrag „nach deinen
+/// Einträgen“, darunter die Rechnung „So setzt er sich zusammen“ (je offener Posten der Anteil, der wirkt, Summe mit
+/// Doppellinie), dann „Nicht im Saldo“ (bezahlt, abgelehnt, zurückgenommen). Nur Euro, keine Betreuungstage, keine Grafik:
+/// Die Rechnung ist das Bild. Knöpfe Belegfoto (Koralle) und Von Hand unten in Daumennähe. Teil von Plus.
 struct ExpensesScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(DataStore.self) private var store
@@ -14,16 +15,22 @@ struct ExpensesScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    header
                     if core.purchases.hasAccess {
                         balance
-                        list
-                            .padding(.top, 22)
-                        Text(T("expenses.stamp.note"))
+                            .padding(.top, 14)
+                        invoice
+                            .padding(.top, 24)
+                        excluded
+                            .padding(.top, 26)
+                        Text(T("expenses.status.note"))
                             .font(Style.text(.footnote))
                             .foregroundStyle(Style.mute)
-                            .padding(.top, 14)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 16)
                     } else {
                         PlusLock(title: T("expenses.locked.title"), message: T("expenses.locked.text"))
+                            .padding(.top, 12)
                     }
                 }
                 .padding(.horizontal, Style.gutter)
@@ -33,11 +40,11 @@ struct ExpensesScreen: View {
             .safeAreaInset(edge: .bottom) {
                 if core.purchases.hasAccess {
                     ButtonPair {
-                        Button(action: onScan) { Label(T("expenses.receipt"), systemImage: "camera") }
-                            .buttonStyle(BlockButtonStyle.ink)
+                        Button(action: onScan) { Label(T("expenses.receipt.short"), systemImage: "camera") }
+                            .buttonStyle(BlockButtonStyle.coral)
                             .layoutPriority(1)
                     } second: {
-                        Button { editing = newExpense() } label: { Label(T("expenses.new.short"), systemImage: "plus") }
+                        Button { editing = newExpense() } label: { Text(T("expenses.manual")) }
                             .buttonStyle(LineButtonStyle())
                     }
                     .padding(.horizontal, Style.gutter)
@@ -57,156 +64,230 @@ struct ExpensesScreen: View {
         Expense(title: "", amountCents: 0, day: .today, category: .clothing)
     }
 
-    // MARK: Saldo
+    // MARK: Kopf und offener Ausgleich
+
+    private var header: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline) {
+                title
+                Spacer(minLength: 10)
+                month
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                title
+                month
+            }
+        }
+    }
+
+    private var title: some View {
+        Text(T("tab.expenses"))
+            .font(Style.hero)
+            .foregroundStyle(Style.ink)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var month: some View {
+        Text(Fmt.monthYear(.today))
+            .font(Style.text(.subheadline))
+            .foregroundStyle(Style.ink)
+    }
 
     private var balance: some View {
         let value = store.balance
-        let open = store.openExpenses
-        let mine = ExpenseBalance.advanced(store.data.expenses, by: .me)
-        let theirs = ExpenseBalance.advanced(store.data.expenses, by: .other)
-        return VStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: .leading, spacing: 2) {
             Text(balanceLabel(value))
-                .font(Style.text(.title3, weight: .semibold))
-                .foregroundStyle(Style.ink)
-            Text(Money2.format(abs(value.cents)))
-                .font(Style.bigNumber(48))
-                .foregroundStyle(Style.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .accessibilityLabel(Fmt.balance(value, names: store.names))
-            Text(T("expenses.asof", Fmt.dayMonth(.today)))
-                .font(Style.text(.footnote))
-                .foregroundStyle(Style.mute)
-            BalanceBeam(tilt: tilt(mine: mine, theirs: theirs), pans: true)
-                .padding(.top, 12)
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top) {
-                    advanced(T("expenses.advanced.me"), mine, alignment: .leading)
-                    Spacer(minLength: 10)
-                    advanced(T("expenses.advanced.other", store.name(.other)), theirs, alignment: .trailing)
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    advanced(T("expenses.advanced.me"), mine, alignment: .leading)
-                    advanced(T("expenses.advanced.other", store.name(.other)), theirs, alignment: .leading)
-                }
-            }
-            .padding(.top, 6)
-            DashedRule()
-                .padding(.vertical, 8)
-            Text(formula(open, total: value.cents))
-                .font(Style.number(.footnote, weight: .regular))
+                .font(Style.text(.body))
                 .foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func balanceLabel(_ value: ExpenseBalance) -> String {
-        switch value.debtor {
-        case .other: return T("expenses.owes.other", store.name(.other))
-        case .me: return T("expenses.owes.me", store.name(.other))
-        case nil: return T("balance.even")
-        }
-    }
-
-    /// Links schwerer, wenn ich mehr vorgestreckt habe.
-    private func tilt(mine: Int, theirs: Int) -> Double {
-        let total = mine + theirs
-        guard total > 0 else { return 0 }
-        return Double(theirs - mine) / Double(total)
-    }
-
-    private func advanced(_ label: String, _ cents: Int, alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 0) {
-            Text(label)
+            if value.debtor != nil {
+                Text(Money2.format(abs(value.cents)))
+                    .font(Style.bigNumber(48))
+                    .foregroundStyle(Style.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            Text(T("expenses.basis", Fmt.dayMonth(.today)))
                 .font(Style.text(.footnote))
                 .foregroundStyle(Style.mute)
-            Text(Money2.format(cents))
-                .font(Style.number(.body))
-                .foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .multilineTextAlignment(alignment == .leading ? .leading : .trailing)
+        .accessibilityElement(children: .combine)
     }
 
-    /// Rechenweg: „29,95 € + 13,20 € = 43,15 €“ – je offener Posten der Anteil, der auf den Saldo wirkt.
-    private func formula(_ open: [Expense], total: Int) -> String {
-        let terms = ExpenseBalance.formulaTerms(open)
-        guard !terms.isEmpty else { return T("expenses.formula.none") }
-        var text = ""
-        for (index, term) in terms.enumerated() {
-            if index == 0 {
-                text = (term < 0 ? "− " : "") + Money2.format(abs(term))
-            } else {
-                text += (term < 0 ? " − " : " + ") + Money2.format(abs(term))
-            }
+    /// „Jana müsste dir ausgleichen“ / „Du müsstest Jana ausgleichen“ / „Alles ausgeglichen“: nach deinen Einträgen,
+    /// kein von beiden bestätigter Schuldschein.
+    private func balanceLabel(_ value: ExpenseBalance) -> String {
+        switch value.debtor {
+        case .other: return T("expenses.settle.other", store.name(.other))
+        case .me: return T("expenses.settle.me", store.name(.other))
+        case nil: return T("expenses.settle.even")
         }
-        return T("expenses.formula", text, Money2.format(abs(total)))
     }
 
-    // MARK: Liste
+    // MARK: Rechnung
 
-    private var list: some View {
-        let items = store.data.expenses.sorted { $0.day > $1.day }
-        let open = items.filter { $0.status == .open }
-        let paid = items.filter { $0.status == .paid }
-        let declined = items.filter { $0.status == .declined }
-        return VStack(alignment: .leading, spacing: 18) {
-            if items.isEmpty {
-                Text(T("expenses.empty")).font(Style.text(.body)).foregroundStyle(Style.mute)
-            }
-            group(T("expenses.group.open"), open)
-            group(T("expenses.group.paid"), paid)
-            group(T("expenses.group.declined"), declined, resubmit: true)
-        }
+    private var openItems: [Expense] {
+        store.data.expenses.filter { $0.status == .open }.sorted { $0.day > $1.day }
     }
 
     @ViewBuilder
-    private func group(_ title: String, _ items: [Expense], resubmit: Bool = false) -> some View {
+    private var invoice: some View {
+        let items = openItems
+        let value = store.balance
+        // Vorzeichen aus Sicht dessen, der ausgleicht: Posten in die andere Richtung stehen mit „−“.
+        let direction = value.debtor == .me ? -1 : 1
+        VStack(alignment: .leading, spacing: 0) {
+            sectionTitle(T("expenses.invoice.title"))
+            if items.isEmpty {
+                Text(store.data.expenses.isEmpty ? T("expenses.empty") : T("expenses.formula.none"))
+                    .font(Style.text(.body))
+                    .foregroundStyle(Style.mute)
+                    .padding(.vertical, 10)
+            } else {
+                ForEach(items) { expense in
+                    Button { editing = expense } label: { invoiceRow(expense, signed: expense.balanceCents * direction) }
+                        .buttonStyle(.plain)
+                }
+                // Summe unter einer Doppellinie.
+                VStack(spacing: 2) {
+                    Rectangle().fill(Style.line).frame(height: 1)
+                    Rectangle().fill(Style.line).frame(height: 1)
+                }
+                .accessibilityHidden(true)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("expenses.invoice.sum", "\(items.count)"))
+                        .font(Style.text(.body, weight: .bold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(Money2.format(abs(value.cents)))
+                        .font(Style.number(.body))
+                        .fixedSize()
+                }
+                .foregroundStyle(Style.ink)
+                .padding(.vertical, 10)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text)
+            .font(Style.head(.title3))
+            .foregroundStyle(Style.ink)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .rowRule(Style.line)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// „Winterjacke · Leo“ / „14.12. · 59,90 € · 50/50“, rechts der Anteil, der auf den Ausgleich wirkt.
+    private func invoiceRow(_ expense: Expense, signed: Int) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    titleText(expense).frame(maxWidth: .infinity, alignment: .leading)
+                    share(signed)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    titleText(expense)
+                    share(signed)
+                }
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(invoiceDetail(expense))
+                    .font(Style.text(.footnote))
+                    .foregroundStyle(Style.mute)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(shareLabel(expense))
+                    .font(Style.text(.footnote))
+                    .foregroundStyle(Style.mute)
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+        .padding(.vertical, 10)
+        .rowRule()
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private func titleText(_ expense: Expense) -> some View {
+        Text(titleWithChildren(expense))
+            .font(Style.text(.body, weight: .bold))
+            .foregroundStyle(Style.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func share(_ signed: Int) -> some View {
+        Text((signed < 0 ? "− " : "") + Money2.format(abs(signed)))
+            .font(Style.number(.body))
+            .foregroundStyle(Style.ink)
+            .fixedSize()
+    }
+
+    /// „Winterjacke · Leo“ (Kinder aus der Ausgabe, falls eingetragen).
+    private func titleWithChildren(_ expense: Expense) -> String {
+        let title = expense.title.isEmpty ? T("category.\(expense.category.rawValue)") : expense.title
+        let names = store.data.children.filter { expense.childIDs.contains($0.id) }.map(\.name).filter { !$0.isEmpty }
+        return ([title] + names).joined(separator: " · ")
+    }
+
+    /// „14.12. · 59,90 € · 50/50“: Tag, Gesamtpreis, Aufteilung (ich/anderer Elternteil).
+    private func invoiceDetail(_ expense: Expense) -> String {
+        [Fmt.dayNumeric(expense.day), Money2.format(expense.amountCents), "\(expense.myShare)/\(100 - expense.myShare)"]
+            .joined(separator: " · ")
+    }
+
+    /// Wessen Anteil rechts steht: „Anteil Jana“ (ich habe bezahlt) oder „dein Anteil“ (Jana hat bezahlt).
+    private func shareLabel(_ expense: Expense) -> String {
+        expense.paidBy == .me ? T("expenses.share.other", store.name(.other)) : T("expenses.share.mine")
+    }
+
+    // MARK: Nicht im Saldo
+
+    @ViewBuilder
+    private var excluded: some View {
+        let items = store.data.expenses.filter { $0.status != .open }.sorted { $0.day > $1.day }
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(title)
-                        .font(Style.text(.body, weight: .bold))
-                        .foregroundStyle(Style.ink)
-                    Text(T("expenses.group.count", "\(items.count)"))
-                        .font(Style.number(.footnote, weight: .regular))
-                        .foregroundStyle(Style.mute)
-                }
-                .padding(.bottom, 6)
-                .rowRule(Style.line)
-                .accessibilityAddTraits(.isHeader)
+                sectionTitle(T("expenses.excluded.title"))
                 ForEach(items) { expense in
-                    Button { editing = expense } label: { row(expense, resubmit: resubmit) }
+                    Button { editing = expense } label: { excludedRow(expense) }
                         .buttonStyle(.plain)
                 }
             }
         }
     }
 
-    private func row(_ expense: Expense, resubmit: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    title(expense)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    splitBox(expense)
-                    amount(expense)
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    title(expense)
-                    HStack(spacing: 10) {
-                        splitBox(expense)
-                        amount(expense)
-                    }
-                }
-            }
-            HStack(alignment: .center, spacing: 10) {
-                Text(detail(expense))
-                    .font(Style.text(.footnote))
-                    .foregroundStyle(Style.ink.opacity(0.8))
+    private func excludedRow(_ expense: Expense) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(titleWithChildren(expense))
+                    .font(Style.text(.body, weight: .semibold))
+                    .foregroundStyle(Style.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                stamp(expense)
+                Text(T("status.\(expense.status.rawValue).title"))
+                    .font(Style.text(.body))
+                    .foregroundStyle(Style.ink)
+                    .multilineTextAlignment(.trailing)
             }
-            if resubmit {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(excludedDetail(expense))
+                    .font(Style.text(.footnote))
+                    .foregroundStyle(Style.mute)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let day = expense.statusDay {
+                    Text(Fmt.dayNumeric(day))
+                        .font(Style.number(.footnote, weight: .regular))
+                        .foregroundStyle(Style.mute)
+                }
+            }
+            if expense.status == .declined, !expense.note.isEmpty {
+                Text(T("expenses.declined.reason", expense.note))
+                    .font(Style.text(.footnote))
+                    .foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if expense.status == .declined {
                 Text(T("expenses.resubmit"))
                     .font(Style.text(.subheadline, weight: .semibold))
                     .foregroundStyle(Style.action)
@@ -219,57 +300,16 @@ struct ExpensesScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func title(_ expense: Expense) -> some View {
-        Text(expense.title.isEmpty ? T("category.\(expense.category.rawValue)") : expense.title)
-            .font(Style.text(.body))
-            .foregroundStyle(Style.ink)
-    }
-
-    /// Aufteilung als Fahrkarten-Feld: „50/50“.
-    private func splitBox(_ expense: Expense) -> some View {
-        Text("\(expense.myShare)/\(100 - expense.myShare)")
-            .font(Style.number(.footnote, weight: .regular))
-            .foregroundStyle(Style.ink)
-            .padding(.horizontal, 5)
-            .padding(.vertical, 1)
-            .overlay(RoundedRectangle(cornerRadius: 2).stroke(Style.mute, lineWidth: 1))
-            .fixedSize()
-            .accessibilityLabel(T("expenses.split.a11y", "\(expense.myShare)", "\(100 - expense.myShare)"))
-    }
-
-    private func amount(_ expense: Expense) -> some View {
-        Text(Money2.format(expense.amountCents))
-            .font(Style.number(.body))
-            .foregroundStyle(Style.ink)
-            .fixedSize()
-    }
-
-    /// „14.12. · Jana trägt 29,95 €“ bzw. „zahlt Jana ganz“.
-    private func detail(_ expense: Expense) -> String {
-        let day = Fmt.dayNumeric(expense.day)
+    /// „182,00 € · Jana zahlt ganz“ bzw. „120,00 € · 60/40“.
+    private func excludedDetail(_ expense: Expense) -> String {
+        let amount = Money2.format(expense.amountCents)
         if expense.myShare == 0, expense.paidBy == .other {
-            return T("expenses.detail.otherFull", day, store.name(.other))
+            return T("expenses.excluded.otherFull", amount, store.name(.other))
         }
         if expense.myShare == 100, expense.paidBy == .me {
-            return T("expenses.detail.meFull", day)
+            return T("expenses.excluded.meFull", amount)
         }
-        if expense.paidBy == .me {
-            return T("expenses.detail.otherCarries", day, store.name(.other), Money2.format(expense.otherShareCents))
-        }
-        return T("expenses.detail.iCarry", day, Money2.format(expense.amountCents - expense.otherShareCents))
-    }
-
-    /// Stempel wie in ausgaben-3: offen (Linie), bezahlt (doppelt, mit Datum), abgelehnt (gestrichelt, mit Datum).
-    private func stamp(_ expense: Expense) -> some View {
-        let date = expense.statusDay.map(Fmt.dayNumeric)
-        switch expense.status {
-        case .open:
-            return Stamp(text: T("status.open"), color: Style.warning)
-        case .paid:
-            return Stamp(text: T("status.paid"), color: Style.homeB, detail: date, kind: .double)
-        case .declined:
-            return Stamp(text: T("status.declined"), color: Style.mute, detail: date, kind: .dashed)
-        }
+        return "\(amount) · \(expense.myShare)/\(100 - expense.myShare)"
     }
 }
 

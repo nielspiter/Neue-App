@@ -17,6 +17,8 @@ struct PlanWizard: View {
     @State private var place = ""
     @State private var otherName = ""
     @State private var custom: [Bool] = Array(repeating: true, count: 7) + Array(repeating: false, count: 7)
+    /// Nest: Die Kinder bleiben am selben Ort, die Eltern wechseln (Zusatz zu jedem Rhythmus).
+    @State private var nestHome = false
     @State private var loaded = false
 
     private let steps = 5
@@ -111,7 +113,9 @@ struct PlanWizard: View {
         loaded = true
         otherName = store.data.otherParentName
         if let plan = store.data.plan {
-            model = plan.model
+            // Ältere Pläne „Nestmodell“ rechnen wie 7/7: als Rhythmus 7/7 mit Nest-Zusatz zeigen.
+            model = plan.model == .nest ? .weekly : plan.model
+            nestHome = plan.isNest
             start = plan.start
             starter = plan.starter
             residence = plan.residence
@@ -126,6 +130,7 @@ struct PlanWizard: View {
         plan.residence = residence
         plan.customPattern = custom
         plan.handoverPlace = place.trimmingCharacters(in: .whitespacesAndNewlines)
+        plan.nestHome = nestHome ? true : nil
         if model == .alternateWeekends {
             // Das Muster beginnt mit dem Freitag des ersten Wochenendes.
             plan.start = start.adding(days: (5 - start.isoWeekday + 7) % 7)
@@ -152,30 +157,54 @@ struct PlanWizard: View {
 
     // MARK: Schritte
 
-    /// Entwurf assistent-2 „Liste mit Bändern“: alle Modelle als ruhige Liste, je Modell ein Mini-Band auf derselben
-    /// Tagesachse (14 Tage ab Start), das gewählte umrandet, darunter das Ergebnis als Waage.
+    /// Entwurf assistent-2 „Liste mit Bändern“: sechs Vorlagen als ruhige Liste, je Vorlage ein Mini-Band auf derselben
+    /// Tagesachse (14 Tage ab Start), die gewählte umrandet und in Alltagssprache erklärt (aus Astra Y: „Mo–Mi bei dir,
+    /// Do–So bei Jana …“, gerechnet aus demselben Plan wie der Kalender). Darunter das Nest als Zusatz zu jedem Rhythmus.
     private var modelStep: some View {
         VStack(alignment: .leading, spacing: 0) {
             legend
                 .padding(.bottom, 10)
             weekdayAxis
                 .padding(.bottom, 4)
-            ForEach(PlanModel.allCases) { option in
+            ForEach(PlanModel.templates) { option in
                 modelRow(option)
             }
-            modelResult
+            nestToggle
                 .padding(.top, 18)
         }
     }
 
-    /// „Vorschau: 14 Tage ab Mo., 14. Dez. ■ bei dir ■ bei Jana“
+    /// „Vorschau: 14 Tage ab Mo., 14. Dez.“, darunter die Legende mit Farbfeld (Jana zusätzlich gestreift).
     private var legend: some View {
-        (Text(T("wizard.preview.from", Fmt.dayShort(start)) + " ")
-            + Text(verbatim: "■ ").foregroundStyle(Style.homeA) + Text(T("at.you") + "  ")
-            + Text(verbatim: "■ ").foregroundStyle(Style.homeB) + Text(T("at.other", names(.other))))
-            .font(Style.text(.subheadline))
-            .foregroundStyle(Style.mute)
-            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("wizard.preview.from", Fmt.dayShort(start)))
+            HStack(spacing: 6) {
+                HomeSwatch(role: .me)
+                Text(T("at.you"))
+                HomeSwatch(role: .other)
+                    .padding(.leading, 8)
+                Text(T("at.other", names(.other)))
+            }
+        }
+        .font(Style.text(.subheadline))
+        .foregroundStyle(Style.mute)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Nest: Die Kinder bleiben in einer Wohnung, die Eltern wechseln – mit jedem Rhythmus oben.
+    private var nestToggle: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle(isOn: $nestHome) {
+                Text(T("wizard.nest"))
+                    .font(Style.text(.body, weight: .semibold))
+                    .foregroundStyle(Style.ink)
+            }
+            .tint(Style.action)
+            Text(T("wizard.nest.sub"))
+                .font(Style.text(.footnote))
+                .foregroundStyle(Style.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     /// Wochentage einmal oben, ausgerichtet an den Mini-Bändern.
@@ -239,7 +268,7 @@ struct PlanWizard: View {
                 if selected {
                     Image(systemName: "checkmark")
                         .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Style.homeA)
+                        .foregroundStyle(Style.homeAText)
                         .accessibilityHidden(true)
                 }
                 Text(T("model.\(option.rawValue)"))
@@ -252,6 +281,38 @@ struct PlanWizard: View {
                 .foregroundStyle(Style.mute)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
+            if selected {
+                selectedExplanation(option)
+            }
+        }
+    }
+
+    /// Alltagssatz der gewählten Vorlage aus dem tatsächlichen Plan: „Mo–Mi bei dir · Do–So bei Jana · …“
+    /// und klein „7 Nächte bei dir · 7 bei Jana“.
+    @ViewBuilder
+    private func selectedExplanation(_ option: PlanModel) -> some View {
+        let plan = previewPlan(option)
+        let segments = plan.cycleSegments()
+        if !segments.isEmpty {
+            let shown = segments.prefix(6).map { segment -> String in
+                let first = Fmt.weekdayShort(segment.first)
+                let days = segment.days == 1 ? first : "\(first)–\(Fmt.weekdayShort(segment.last))"
+                let place = segment.role == .me ? T("at.you") : T("at.other", names(.other))
+                return T("wizard.segment", days, place)
+            }
+            let mine = segments.filter { $0.role == .me }.reduce(0) { $0 + $1.days }
+            let total = segments.reduce(0) { $0 + $1.days }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(shown.joined(separator: " · ") + (segments.count > 6 ? " …" : ""))
+                    .font(Style.text(.subheadline, weight: .semibold))
+                    .foregroundStyle(Style.ink)
+                Text(T("wizard.nights", "\(mine)", "\(total - mine)", T("at.other", names(.other))))
+                    .font(Style.text(.footnote))
+                    .foregroundStyle(Style.mute)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 4)
         }
     }
 
@@ -271,8 +332,7 @@ struct PlanWizard: View {
                 ForEach(0..<14, id: \.self) { index in
                     let day = start.adding(days: index)
                     let mine = pattern.isEmpty ? true : calculator.caretaker(on: day) == .me
-                    Rectangle()
-                        .fill(mine ? Style.homeA : Style.homeB)
+                    HomeFill(role: mine ? .me : .other)
                         .frame(height: Style.miniBandHeight)
                         .padding(.leading, index == 7 ? 4 : 0)
                 }
@@ -290,41 +350,6 @@ struct PlanWizard: View {
             plan.start = start.adding(days: (5 - start.isoWeekday + 7) % 7)
         }
         return plan
-    }
-
-    /// Ergebnis über einen ganzen Zyklus: „bei dir 50 % · 50 % bei Jana“, Waage, Rechenweg in Nächten.
-    private var modelResult: some View {
-        let plan = previewPlan(model)
-        let cycle = max((plan.model == .custom ? plan.customPattern.count : PlanModel.pattern(plan.model).count), 1)
-        let share = PlanCalculator(plan: plan).share(in: DayRange(plan.start, plan.start.adding(days: cycle - 1)))
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("at.you") + " ").font(Style.text(.body)) + Text(Fmt.percent(share.percentMe)).font(Style.number(.title3))
-                Spacer(minLength: 8)
-                Text(Fmt.percent(share.percentOther)).font(Style.number(.title3))
-                    + Text(" " + T("at.other", names(.other))).font(Style.text(.body))
-            }
-            .foregroundStyle(Style.ink)
-            GeometryReader { proxy in
-                let left = proxy.size.width * CGFloat(share.percentMe) / 100
-                ZStack(alignment: .topLeading) {
-                    HStack(spacing: 0) {
-                        Rectangle().fill(Style.homeA).frame(width: left)
-                        Rectangle().fill(Style.homeB)
-                    }
-                    .frame(height: 10)
-                    Triangle().fill(Style.ink)
-                        .frame(width: 14, height: 10)
-                        .offset(x: proxy.size.width / 2 - 7, y: 11)
-                }
-            }
-            .frame(height: 22)
-            .accessibilityHidden(true)
-            Text(T("wizard.result.nights", "\(share.me)", "\(share.total)"))
-                .font(Style.text(.footnote))
-                .foregroundStyle(Style.mute)
-        }
-        .accessibilityElement(children: .combine)
     }
 
     private var startStep: some View {
@@ -375,19 +400,28 @@ struct PlanWizard: View {
         HStack(spacing: 10) {
             ForEach(ParentRole.allCases, id: \.self) { role in
                 Button { selection.wrappedValue = role } label: {
-                    Text(names(role))
-                        .font(Style.text(.body, weight: .semibold))
-                        .foregroundStyle(selection.wrappedValue == role ? Style.onHome : Style.ink)
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(selection.wrappedValue == role ? Style.home(role) : Color.clear,
-                                    in: RoundedRectangle(cornerRadius: Style.radius))
-                        .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.home(role), lineWidth: 2))
+                    let on = selection.wrappedValue == role
+                    HStack(spacing: 6) {
+                        if on {
+                            Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).accessibilityHidden(true)
+                        }
+                        Text(names(role))
+                    }
+                    .font(Style.text(.body, weight: .semibold))
+                    .foregroundStyle(on ? actionText(role) : Style.ink)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(on ? actionFill(role) : Color.clear, in: RoundedRectangle(cornerRadius: Style.radius))
+                    .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(actionFill(role), lineWidth: 2))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selection.wrappedValue == role ? .isSelected : [])
             }
         }
     }
+
+    /// Zuhause-Farbe als Knopffläche mit lesbarer Schrift (Koralle dunkel, Kobalt).
+    private func actionFill(_ role: ParentRole) -> Color { role == .me ? Style.homeAAction : Style.homeB }
+    private func actionText(_ role: ParentRole) -> Color { role == .me ? Style.onHomeAAction : Style.onHome }
 
     /// Eigenes Muster: Tage antippen, um sie zwischen den Zuhause zu wechseln; Länge 2 bis 28 Tage.
     private var customEditor: some View {
@@ -400,9 +434,15 @@ struct PlanWizard: View {
                             Text(Fmt.weekdayShort(day)).font(Style.text(.caption2))
                             Text("\(index + 1)").font(Style.number(.footnote))
                         }
-                        .foregroundStyle(Style.onHome)
+                        .foregroundStyle(actionText(custom[index] ? .me : .other))
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(custom[index] ? Style.homeA : Style.homeB, in: RoundedRectangle(cornerRadius: 2))
+                        .background(actionFill(custom[index] ? .me : .other), in: RoundedRectangle(cornerRadius: 2))
+                        .overlay(alignment: .bottom) {
+                            // Ohne Farbe unterscheidbar: Tage beim anderen Elternteil mit Strich unten.
+                            if !custom[index] {
+                                Rectangle().fill(Style.onHome).frame(height: 3).padding(.horizontal, 6).padding(.bottom, 4)
+                            }
+                        }
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("wizard.custom.a11y", "\(index + 1)", names(custom[index] ? .me : .other)))
@@ -438,13 +478,14 @@ struct PlanWizard: View {
         let cycle = max((plan.model == .custom ? plan.customPattern.count : PlanModel.pattern(plan.model).count), 1)
         let share = calculator.share(in: DayRange(plan.start, plan.start.adding(days: cycle - 1)))
         return VStack(alignment: .leading, spacing: 16) {
-            PendelBar(calculator: calculator, start: plan.start)
+            PendelBar(calculator: calculator, start: plan.start, otherName: names(.other))
             ShareScale(share: share, names: names)
             Text(T("wizard.preview.cycle", "\(cycle)"))
                 .font(Style.text(.footnote))
                 .foregroundStyle(Style.mute)
             VStack(alignment: .leading, spacing: 4) {
-                KeyValueRow(T("wizard.preview.model"), value: T("model.\(plan.model.rawValue)"))
+                KeyValueRow(T("wizard.preview.model"),
+                            value: T("model.\(plan.model.rawValue)") + (plan.isNest ? " · " + T("wizard.nest.short") : ""))
                 KeyValueRow(T("wizard.preview.start"), value: Fmt.day(plan.start))
                 KeyValueRow(T("wizard.preview.time"), value: Fmt.time(plan.handoverMinutes))
             }

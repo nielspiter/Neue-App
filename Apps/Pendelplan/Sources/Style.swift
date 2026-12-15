@@ -15,8 +15,14 @@ enum Style {
     static let line = dynamic(light: 0x121521, dark: 0x9AA0B4)
     /// Feine Trennlinie zwischen Listenzeilen (Linie, stark aufgehellt).
     static let hairline = dynamic(light: 0xC3C7D3, dark: 0x343846)
-    /// Zuhause A („bei mir“): Koralle.
+    /// Zuhause A („bei mir“): helle Koralle. Nur für Flächen (Leiste, Waage, Kalender), nie als Schriftfarbe auf hellem
+    /// Grund (Kontrast nur 3,0:1). Für Text `homeAText`, für Knopfflächen `homeAAction`.
     static let homeA = dynamic(light: 0xF2512D, dark: 0xFF6B4A)
+    /// Koralle als Schrift: dunkler, Kontrast 5,2:1 auf dem Grund, 6,0:1 auf Weiß (dunkel: 7,3:1 auf der Karte).
+    static let homeAText = dynamic(light: 0xB5361A, dark: 0xFF8A70)
+    /// Koralle als Knopffläche mit `onHomeAAction`: weiße Schrift 6,0:1 (dunkel: dunkle Schrift 6,6:1).
+    static let homeAAction = dynamic(light: 0xB5361A, dark: 0xFF6B4A)
+    static let onHomeAAction = dynamic(light: 0xFFFFFF, dark: 0x10121A)
     /// Zuhause B („beim anderen Elternteil“): Kobalt.
     static let homeB = dynamic(light: 0x2F45C9, dark: 0x7B8CFF)
     /// Zarte Flächen in den Zuhause-Farben (Markierungen im Brief, Plus-Spalte).
@@ -34,6 +40,8 @@ enum Style {
     static let uncertain = dynamic(light: 0xC2361A, dark: 0xFF8A70)
 
     static func home(_ role: ParentRole) -> Color { role == .me ? homeA : homeB }
+    /// Zuhause-Farbe als Schrift (Kontrast mindestens 4,5:1).
+    static func homeText(_ role: ParentRole) -> Color { role == .me ? homeAText : homeB }
     static func homeTint(_ role: ParentRole) -> Color { role == .me ? homeATint : homeBTint }
 
     // MARK: Formen und Maße
@@ -311,6 +319,54 @@ struct BlockButtonStyle: ButtonStyle {
 extension BlockButtonStyle {
     /// Dunkler Knopf in Tinte (Hauptknopf der Entwürfe).
     static var ink: BlockButtonStyle { BlockButtonStyle(fill: Style.inkFill, foreground: Style.onInk) }
+    /// Knopf in dunkler Koralle (Belegfoto, Testwoche), Schrift mit Kontrast über 4,5:1.
+    static var coral: BlockButtonStyle { BlockButtonStyle(fill: Style.homeAAction, foreground: Style.onHomeAAction) }
+}
+
+/// Schraffur (schräge Linien) für Zuhause B: So unterscheiden sich die zwei Zuhause auch ohne Farbe
+/// (Graustufen, Farbschwäche). Zuhause A bleibt glatt.
+struct HatchShape: Shape {
+    var spacing: CGFloat = 6
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        var x = rect.minX - rect.height
+        while x < rect.maxX {
+            path.move(to: CGPoint(x: x, y: rect.maxY))
+            path.addLine(to: CGPoint(x: x + rect.height, y: rect.minY))
+            x += spacing
+        }
+        return path
+    }
+}
+
+/// Fläche in der Farbe eines Zuhause; Zuhause B zusätzlich schraffiert.
+struct HomeFill: View {
+    let role: ParentRole
+
+    var body: some View {
+        Rectangle()
+            .fill(Style.home(role))
+            .overlay {
+                if role == .other {
+                    HatchShape()
+                        .stroke(Style.onHome.opacity(0.4), lineWidth: 1.5)
+                        .clipped()
+                }
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+/// Kleines Farbfeld für Legenden (Zuhause B schraffiert).
+struct HomeSwatch: View {
+    let role: ParentRole
+    var size: CGFloat = 12
+
+    var body: some View {
+        HomeFill(role: role)
+            .frame(width: size, height: size)
+    }
 }
 
 /// Zweiter Knopf: nur Linie.

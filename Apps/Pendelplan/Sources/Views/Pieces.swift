@@ -3,11 +3,14 @@ import PhotoCore
 
 /// Pendel-Leiste: die nächsten Tage als durchgehendes Band in den zwei Zuhause-Farben. Jede Übergabe ist eine Kerbe
 /// zur Übergabezeit (das Band wechselt mitten am Tag die Farbe), darüber die Uhrzeit, darunter die Tage.
+/// Ohne Farbe lesbar: Jeder Abschnitt trägt den Namen (oder bei wenig Platz die Initiale), Zuhause B ist schraffiert.
 struct PendelBar: View {
     let calculator: PlanCalculator
     let start: CivilDay
     var days = 14
     var showsNow = true
+    /// Name des anderen Elternteils für die Beschriftung der Abschnitte.
+    var otherName: String = ""
     @ScaledMetric(relativeTo: .footnote) private var timeRow: CGFloat = 18
 
     private var range: DayRange { DayRange(start, start.adding(days: days - 1)) }
@@ -35,6 +38,7 @@ struct PendelBar: View {
                     }
                     .frame(width: width, height: Style.bandHeight)
                     .offset(y: bandTop)
+                    segmentLabels(segments(list, changeDays: changeDays, handover: handover), column: column, centerY: bandTop + Style.bandHeight / 2)
                     ForEach(changes) { change in
                         let x = column * (CGFloat(start.days(until: change.day)) + handover)
                         Text(Fmt.time(change.minutes))
@@ -65,6 +69,52 @@ struct PendelBar: View {
         .accessibilityLabel(accessibilityText(changes: changes))
     }
 
+    /// Abschnitt der Leiste in Tagesspalten (mit Bruchteil bis zur Übergabezeit).
+    private struct Segment {
+        let role: ParentRole
+        let start: CGFloat
+        let end: CGFloat
+    }
+
+    private func segments(_ list: [CivilDay], changeDays: Set<CivilDay>, handover: CGFloat) -> [Segment] {
+        var result: [Segment] = []
+        for (index, day) in list.enumerated() {
+            let role = calculator.caretaker(on: day)
+            let begin = CGFloat(index) + (changeDays.contains(day) ? handover : 0)
+            if let last = result.last, last.role == role {
+                continue
+            }
+            if let last = result.last {
+                result[result.count - 1] = Segment(role: last.role, start: last.start, end: begin)
+            }
+            result.append(Segment(role: role, start: begin, end: CGFloat(list.count)))
+        }
+        return result
+    }
+
+    /// Namen (oder Initialen) mitten in den Abschnitten der Leiste.
+    private func segmentLabels(_ list: [Segment], column: CGFloat, centerY: CGFloat) -> some View {
+        ForEach(Array(list.enumerated()), id: \.offset) { _, segment in
+            let segmentWidth = column * (segment.end - segment.start)
+            if segmentWidth >= 22 {
+                Text(label(segment.role, width: segmentWidth))
+                    .font(Style.text(.subheadline, weight: .bold))
+                    .foregroundStyle(Style.onHome)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: max(segmentWidth - 8, 14))
+                    .position(x: column * (segment.start + segment.end) / 2, y: centerY)
+            }
+        }
+    }
+
+    /// Name des Zuhause im Band; passt er nicht, die Initiale.
+    private func label(_ role: ParentRole, width: CGFloat) -> String {
+        let name = role == .me ? T("bar.me") : (otherName.isEmpty ? T("parent.other") : otherName)
+        if width >= CGFloat(name.count) * 9 + 12 { return name }
+        return role == .me ? T("bar.me.initial") : String(name.prefix(1)).uppercased()
+    }
+
     static var nowMinutes: Int {
         let now = Calendar.current.dateComponents([.hour, .minute], from: Date())
         return (now.hour ?? 0) * 60 + (now.minute ?? 0)
@@ -76,12 +126,12 @@ struct PendelBar: View {
         if isChange {
             // Bis zur Übergabezeit noch beim vorigen Zuhause.
             HStack(spacing: 0) {
-                Rectangle().fill(Style.home(role.opposite)).frame(width: width * handover)
-                Rectangle().fill(Style.home(role))
+                HomeFill(role: role.opposite).frame(width: width * handover)
+                HomeFill(role: role)
             }
             .frame(width: width)
         } else {
-            Rectangle().fill(Style.home(role)).frame(width: width)
+            HomeFill(role: role).frame(width: width)
         }
     }
 
@@ -161,7 +211,7 @@ struct ShareScale: View {
 
     private func side(_ role: ParentRole) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Rectangle().fill(Style.home(role)).frame(width: 10, height: 10)
+            HomeSwatch(role: role, size: 10)
             Text(T("scale.days", label(role), "\(share.days(role))"))
                 .font(Style.text(.subheadline))
                 .foregroundStyle(Style.ink)
@@ -181,6 +231,10 @@ struct BalanceBeam: View {
                 .stroke(Style.ink, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
             ScaleWeightShape(tilt: tilt, pans: pans, right: false).fill(Style.homeA)
             ScaleWeightShape(tilt: tilt, pans: pans, right: true).fill(Style.homeB)
+            // Ohne Farbe unterscheidbar: rechtes Gewicht (Zuhause B) schraffiert.
+            HatchShape(spacing: 4)
+                .stroke(Style.onHome.opacity(0.5), lineWidth: 1.2)
+                .clipShape(ScaleWeightShape(tilt: tilt, pans: pans, right: true))
         }
         .frame(height: pans ? 76 : 34)
         .accessibilityHidden(true)

@@ -1,12 +1,13 @@
 import SwiftUI
 import PhotoCore
 
-/// Prüf-Bildschirm nach dem Foto (Entwurf foto-2 „Brief mit Markierungen“): oben der Briefausschnitt mit nummerierten
-/// Markierungen, woher jeder Termin stammt; darunter die Termine zum Abhaken mit Sicherheits-Leiste und Plan-Kerbe
-/// (Ideen aus foto-3). Unsicher gelesene Termine sind nicht vorab angehakt. Gespeichert wird erst, was der Nutzer bestätigt.
+/// Prüf-Bildschirm nach dem Foto (Astra-Hybrid aus Runde 2a, Abstimmung 15.12.2026): oben „3 Termine erkannt · Noch nichts
+/// eingetragen“; dann „1 Angabe prüfen“ – je unsicherer Termin eine Prüfstelle mit dem erkannten Briefausschnitt (das
+/// Originalfoto ist direkt daneben erreichbar), der konkreten Frage („Stimmt die Uhrzeit mit dem Brief überein?“),
+/// Zeit ändern / Bestätigen und „Wer geht hin?“ (offen, bis jemand gewählt ist). Darunter nur die geprüften Termine
+/// zur Übernahme. Der Knopf zählt nur übernahmebereite, ausgewählte Termine; Unbestätigtes wird nicht eingetragen.
 struct DocumentReviewView: View {
     @Environment(DataStore.self) private var store
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let image: UIImage
     let analysis: DocumentAnalysis
     let isDemo: Bool
@@ -18,29 +19,31 @@ struct DocumentReviewView: View {
     @State private var expenseDraft: Expense?
     @State private var expenseSaved = false
     @State private var showPhoto = false
-    @State private var showLetter = true
+
+    private var uncertainCount: Int { drafts.filter(\.unsure).count }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if isDemo { DemoPill() }
-                    Text(drafts.isEmpty ? analysis.title : T("review.found", "\(drafts.count)"))
-                        .font(Style.head(.title2))
-                        .foregroundStyle(Style.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    if drafts.contains(where: { !$0.quote.isEmpty }) {
-                        letter
-                    }
-                    if !drafts.isEmpty {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach($drafts) { $draft in
-                                EventDraftRow(draft: $draft,
-                                              number: (drafts.firstIndex { $0.id == draft.id } ?? 0) + 1,
-                                              planRole: store.calculator?.caretaker(on: draft.day))
-                            }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(drafts.isEmpty ? analysis.title : T("review.found", "\(drafts.count)"))
+                            .font(Style.head(.title2))
+                            .foregroundStyle(Style.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        if !drafts.isEmpty {
+                            Text(T("review.nothing.yet"))
+                                .font(Style.text(.body))
+                                .foregroundStyle(Style.mute)
                         }
+                    }
+                    if uncertainCount > 0 {
+                        checkSection
+                    }
+                    if drafts.contains(where: { !$0.unsure }) {
+                        takeSection
                     }
                     if let expense = analysis.proposedExpense(children: store.data.children, today: .today) {
                         expenseCard(expense)
@@ -57,10 +60,19 @@ struct DocumentReviewView: View {
                 .padding(.vertical, 12)
             }
             .safeAreaInset(edge: .bottom) {
-                Button(action: save) {
-                    Text(saveTitle)
+                VStack(spacing: 6) {
+                    Button(action: save) {
+                        Text(saveTitle)
+                    }
+                    .buttonStyle(BlockButtonStyle.ink)
+                    if let pending = pendingNote {
+                        Text(pending)
+                            .font(Style.text(.footnote))
+                            .foregroundStyle(Style.ink)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                .buttonStyle(BlockButtonStyle())
                 .padding(.horizontal, Style.gutter)
                 .padding(.vertical, 10)
                 .background(Style.background)
@@ -72,14 +84,8 @@ struct DocumentReviewView: View {
                     Button(T("review.close"), action: onDone)
                         .foregroundStyle(Style.ink)
                 }
-                ToolbarItem(placement: .principal) {
-                    Text(T("review.read").uppercased())
-                        .font(Style.number(.footnote, weight: .regular))
-                        .tracking(1.4)
-                        .foregroundStyle(Style.mute)
-                }
                 ToolbarItem(placement: .primaryAction) {
-                    Button(T("review.photo")) { showPhoto = true }
+                    Button(T("review.original")) { showPhoto = true }
                         .foregroundStyle(Style.ink)
                 }
             }
@@ -95,65 +101,54 @@ struct DocumentReviewView: View {
     }
 
     private var saveTitle: String {
-        let counts = EventDraft.counts(drafts)
-        if counts.take > 0 && counts.check > 0 { return T("review.save.check", "\(counts.take)", "\(counts.check)") }
-        if counts.take > 0 { return T("review.save", "\(counts.take)") }
-        return T("review.close")
+        let take = EventDraft.counts(drafts).take
+        return take > 0 ? T("review.save", "\(take)") : T("review.close")
     }
 
-    // MARK: Brief
+    /// „Der Elternabend wird noch nicht eingetragen.“ – solange etwas ungeprüft ist.
+    private var pendingNote: String? {
+        let open = drafts.filter(\.unsure)
+        guard !open.isEmpty else { return nil }
+        if open.count == 1, let first = open.first { return T("review.pending.one", first.title) }
+        return T("review.pending.many", "\(open.count)")
+    }
 
-    /// Briefausschnitt: die Stellen, aus denen die Termine stammen, markiert und nummeriert.
-    private var letter: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(analysis.title)
-                    .font(Style.number(.footnote, weight: .regular))
-                    .foregroundStyle(Style.mute)
-                    .lineLimit(2)
-                Spacer(minLength: 8)
-                Button(showLetter ? T("review.letter.hide") : T("review.letter.show")) {
-                    withAnimation { showLetter.toggle() }
+    // MARK: Prüfstelle
+
+    private var checkSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(uncertainCount == 1 ? T("review.check.one") : T("review.check.many", "\(uncertainCount)"))
+                .font(Style.head(.title3))
+                .foregroundStyle(Style.ink)
+                .padding(.bottom, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .rowRule(Style.line)
+                .accessibilityAddTraits(.isHeader)
+            ForEach($drafts) { $draft in
+                if draft.unsure {
+                    CheckCard(draft: $draft, onShowPhoto: { showPhoto = true })
                 }
-                .font(Style.text(.footnote, weight: .semibold))
-                .foregroundStyle(Style.action)
-                .frame(minHeight: Style.tap)
-            }
-            if showLetter {
-                Text(letterText)
-                    .font(Style.text(.body))
-                    .foregroundStyle(Style.ink)
-                    .lineSpacing(4)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 6)
-        .padding(.bottom, showLetter ? 8 : 0)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Style.card, in: RoundedRectangle(cornerRadius: Style.radius))
-        .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
     }
 
-    private var letterText: AttributedString {
-        var result = AttributedString()
-        for (index, draft) in drafts.enumerated() where !draft.quote.isEmpty {
-            if !result.characters.isEmpty { result += AttributedString(" … ") }
-            var quote = AttributedString(draft.quote)
-            quote.backgroundColor = draft.unsure ? Style.homeATint : Style.homeBTint
-            if draft.unsure {
-                quote.underlineStyle = Text.LineStyle(pattern: .dash, color: Style.uncertain)
+    // MARK: Zur Übernahme
+
+    private var takeSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("review.take.title"))
+                .font(Style.head(.title3))
+                .foregroundStyle(Style.ink)
+                .padding(.bottom, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .rowRule(Style.line)
+                .accessibilityAddTraits(.isHeader)
+            ForEach($drafts) { $draft in
+                if !draft.unsure {
+                    EventDraftRow(draft: $draft, planRole: store.calculator?.caretaker(on: draft.day))
+                }
             }
-            result += quote
-            result += AttributedString("\u{00A0}")
-            var badge = AttributedString("\u{00A0}\(index + 1)\u{00A0}")
-            badge.backgroundColor = Style.ink
-            badge.foregroundColor = Style.onInk
-            badge.font = Style.number(.footnote)
-            result += badge
         }
-        return result
     }
 
     // MARK: Ausgabe
@@ -170,7 +165,8 @@ struct DocumentReviewView: View {
             Text("\(Fmt.day(expense.day)) · \(T("category.\(expense.category.rawValue)"))")
                 .font(Style.text(.footnote)).foregroundStyle(Style.mute)
             if analysis.expense.uncertain {
-                Text(analysis.expense.uncertainReason.isEmpty ? T("review.uncertain") : analysis.expense.uncertainReason)
+                Label(analysis.expense.uncertainReason.isEmpty ? T("review.uncertain") : analysis.expense.uncertainReason,
+                      systemImage: "exclamationmark.triangle")
                     .font(Style.text(.footnote, weight: .semibold))
                     .foregroundStyle(Style.uncertain)
             }
@@ -189,7 +185,6 @@ struct DocumentReviewView: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
-        showLetter = !dynamicTypeSize.isAccessibilitySize
         drafts = analysis.events.compactMap { event -> EventDraft? in
             guard let day = event.day else { return nil }
             let reason = event.uncertain ? (event.uncertainReason.isEmpty ? T("review.uncertain") : event.uncertainReason) : nil
@@ -200,9 +195,9 @@ struct DocumentReviewView: View {
         }
     }
 
-    /// Sichert die abgehakten Termine. Bleiben unsichere übrig, bleibt der Bildschirm offen, damit sie geprüft werden.
+    /// Sichert nur geprüfte, ausgewählte Termine. Bleiben ungeprüfte übrig, bleibt der Bildschirm offen.
     private func save() {
-        let chosen = drafts.filter(\.selected)
+        let chosen = drafts.filter(\.isReady)
         if !chosen.isEmpty {
             let events = chosen.map { draft -> FamilyEvent in
                 var event = FamilyEvent(title: draft.title, day: draft.day, startMinutes: draft.hasTime ? draft.minutes : nil,
@@ -274,17 +269,109 @@ struct EventDraft: Identifiable {
         selected = true
     }
 
-    /// Zahlen für den Knopf „N übernehmen · M prüfen“.
+    /// Übernahmebereit: geprüft (nicht mehr unsicher) und ausgewählt.
+    var isReady: Bool { selected && !unsure }
+
+    /// Zahlen für den Knopf: übernahmebereite Termine und noch zu prüfende.
     static func counts(_ drafts: [EventDraft]) -> (take: Int, check: Int) {
-        (drafts.filter(\.selected).count, drafts.filter { !$0.selected && $0.unsure }.count)
+        (drafts.filter(\.isReady).count, drafts.filter(\.unsure).count)
     }
 }
 
-/// Eine Zeile je Termin: Haken, Datum und Titel mit Nummer aus dem Brief, Sicherheits-Leiste, Plan-Kerbe, wer hingeht.
+/// Prüfstelle für einen unsicher gelesenen Termin: Titel und Tag, erkannter Briefausschnitt mit markierter Stelle (das
+/// Originalfoto direkt daneben), die unsichere Angabe mit „unsicher“, eine konkrete Frage, Zeit ändern / Bestätigen,
+/// „Wer geht hin?“. Erst nach Bestätigen oder Ändern rückt der Termin zu „Zur Übernahme ausgewählt“.
+struct CheckCard: View {
+    @Binding var draft: EventDraft
+    let onShowPhoto: () -> Void
+    @State private var editing = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(Fmt.dayShort(draft.day) + " · " + draft.title)
+                .font(Style.text(.body, weight: .bold))
+                .foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if !draft.quote.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(T("review.quote.label"))
+                            .font(Style.text(.footnote))
+                            .foregroundStyle(Style.mute)
+                        Spacer(minLength: 8)
+                        Button(T("review.original"), action: onShowPhoto)
+                            .font(Style.text(.footnote, weight: .semibold))
+                            .foregroundStyle(Style.action)
+                            .frame(minHeight: Style.tap)
+                    }
+                    Text(markedQuote)
+                        .font(Style.text(.body))
+                        .foregroundStyle(Style.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Style.homeATint)
+                        .overlay(alignment: .leading) { Rectangle().fill(Style.uncertain).frame(width: 3) }
+                }
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(draft.hasTime ? Fmt.time(draft.minutes) : Fmt.day(draft.day))
+                    .font(Style.number(.title3))
+                    .foregroundStyle(Style.ink)
+                Label(T("review.unsure.tag"), systemImage: "exclamationmark.triangle")
+                    .font(Style.text(.subheadline, weight: .semibold))
+                    .foregroundStyle(Style.uncertain)
+            }
+            if let reason = draft.uncertainReason, reason != T("review.uncertain") {
+                Text(reason)
+                    .font(Style.text(.footnote))
+                    .foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(draft.hasTime ? T("review.question.time") : T("review.question.day"))
+                .font(Style.text(.body, weight: .semibold))
+                .foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if editing {
+                DraftEditor(draft: $draft) { editing = false }
+            } else {
+                ButtonPair {
+                    Button(draft.hasTime ? T("review.change.time") : T("review.change.day")) { editing = true }
+                        .buttonStyle(LineButtonStyle())
+                } second: {
+                    Button(T("review.confirm")) {
+                        Haptics.tick()
+                        draft.confirm()
+                    }
+                    .buttonStyle(BlockButtonStyle.ink)
+                }
+            }
+            AttendancePicker(attendance: $draft.attendance)
+        }
+        .padding(.vertical, 12)
+        .rowRule(Style.line.opacity(0.4))
+    }
+
+    /// Briefausschnitt mit unterstrichener Uhrzeit (falls sie im Text vorkommt).
+    private var markedQuote: AttributedString {
+        var quote = AttributedString("„" + draft.quote + "“")
+        let candidates = draft.hasTime ? [Fmt.time(draft.minutes), "\(draft.minutes / 60)"] : []
+        for candidate in candidates where !candidate.isEmpty {
+            if let range = quote.range(of: candidate) {
+                quote[range].underlineStyle = Text.LineStyle(pattern: .solid, color: Style.uncertain)
+                quote[range].font = Style.text(.body, weight: .bold)
+                break
+            }
+        }
+        return quote
+    }
+}
+
+/// Geprüfter Termin zur Übernahme: Haken, Tag und Titel, Uhrzeit oder ganztägig, Mitgabe, „laut Plan bei …“, Quelle,
+/// „Wer geht hin?“ (bleibt offen, bis jemand gewählt ist).
 struct EventDraftRow: View {
     @Environment(DataStore.self) private var store
     @Binding var draft: EventDraft
-    let number: Int
     let planRole: ParentRole?
     @State private var editing = false
 
@@ -301,36 +388,17 @@ struct EventDraftRow: View {
             .accessibilityValue(draft.title)
             VStack(alignment: .leading, spacing: 6) {
                 headline
-                if draft.unsure, let reason = draft.uncertainReason {
-                    Text(reason)
-                        .font(Style.text(.footnote, weight: .semibold))
-                        .foregroundStyle(Style.uncertain)
-                        .fixedSize(horizontal: false, vertical: true)
-                    ButtonPair(spacing: 8) {
-                        Button { editing = true } label: {
-                            Text(draft.hasTime ? Fmt.time(draft.minutes) + " ›" : T("common.edit"))
-                                .font(Style.number(.subheadline))
-                                .foregroundStyle(Style.ink)
-                                .padding(.horizontal, 10)
-                                .frame(minHeight: Style.tap)
-                                .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
-                        }
-                        .buttonStyle(.plain)
-                        .fixedSize()
-                    } second: {
-                        Button(T("review.confirm")) { draft.confirm() }
-                            .font(Style.text(.subheadline, weight: .semibold))
-                            .foregroundStyle(Style.action)
-                            .frame(minHeight: Style.tap)
-                            .fixedSize()
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                safetyBar
                 facts
-                attendancePicker
+                if !draft.quote.isEmpty {
+                    Text("„" + draft.quote + "“")
+                        .font(Style.text(.footnote))
+                        .foregroundStyle(Style.mute)
+                        .lineLimit(3)
+                        .accessibilityLabel(T("review.quote.label") + ": " + draft.quote)
+                }
+                AttendancePicker(attendance: $draft.attendance)
                 if editing {
-                    editor
+                    DraftEditor(draft: $draft) { editing = false }
                 } else {
                     Button(T("review.change")) { editing = true }
                         .font(Style.text(.footnote, weight: .semibold))
@@ -347,40 +415,19 @@ struct EventDraftRow: View {
         Text(headlineText)
             .foregroundStyle(Style.ink)
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel(T("review.event.a11y", "\(number)", draft.title, Fmt.day(draft.day)))
+            .accessibilityLabel(T("review.event.a11y.short", draft.title, Fmt.day(draft.day)))
     }
 
-    /// „Do., 7. Jan.  Elternabend ¹“ – Nummer wie im Briefausschnitt.
+    /// „Fr., 22. Jan.  Schulfrei“
     private var headlineText: AttributedString {
         var day = AttributedString(Fmt.dayShort(draft.day) + "  ")
         day.font = Style.number(.body)
-        var title = AttributedString(draft.title + "\u{00A0}\u{00A0}")
+        var title = AttributedString(draft.title)
         title.font = Style.text(.body, weight: .bold)
-        var badge = AttributedString("\u{00A0}\(number)\u{00A0}")
-        badge.font = Style.number(.footnote)
-        badge.backgroundColor = Style.ink
-        badge.foregroundColor = Style.onInk
-        return day + title + badge
+        return day + title
     }
 
-    /// Sicherheits-Leiste: drei Striche, voll = sicher gelesen, einer rot = bitte prüfen.
-    private var safetyBar: some View {
-        HStack(spacing: 8) {
-            HStack(spacing: 3) {
-                ForEach(0..<3, id: \.self) { index in
-                    Rectangle()
-                        .fill(draft.unsure ? (index == 0 ? Style.uncertain : Style.hairline) : Style.ink)
-                        .frame(width: 14, height: 5)
-                }
-            }
-            .accessibilityHidden(true)
-            Text(draft.unsure ? T("review.safety.unsure") : T("review.safety.sure"))
-                .font(Style.text(.footnote))
-                .foregroundStyle(Style.ink)
-        }
-    }
-
-    /// Uhrzeit oder ganztägig, Mitgabe, Kosten und die Kerbe „laut Plan bei …“.
+    /// Uhrzeit oder ganztägig, Mitgabe, Kosten und „laut Plan bei …“ (Plan ist keine Zusage, wer hingeht).
     private var facts: some View {
         var parts: [String] = []
         parts.append(draft.hasTime ? Fmt.time(draft.minutes) : T("review.allday"))
@@ -393,8 +440,7 @@ struct EventDraftRow: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let planRole {
                 HStack(spacing: 6) {
-                    Rectangle().fill(Style.home(planRole)).frame(width: 12, height: 12)
-                        .accessibilityHidden(true)
+                    HomeSwatch(role: planRole)
                     Text(T("review.plan.at", T("at.\(planRole.rawValue)", store.name(planRole))))
                         .font(Style.text(.footnote))
                         .foregroundStyle(Style.ink)
@@ -402,30 +448,42 @@ struct EventDraftRow: View {
             }
         }
     }
+}
 
-    /// „Wer geht hin: ich · Jana · beide“ als echte Tippflächen.
-    private var attendancePicker: some View {
+/// „Wer geht hin? ich · Jana · beide“ als echte Tippflächen; ohne Wahl steht „noch offen“.
+struct AttendancePicker: View {
+    @Environment(DataStore.self) private var store
+    @Binding var attendance: Attendance
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(T("review.attendance"))
-                .font(Style.text(.footnote))
-                .foregroundStyle(Style.mute)
+            HStack(spacing: 6) {
+                Text(T("review.attendance"))
+                    .font(Style.text(.footnote, weight: .semibold))
+                    .foregroundStyle(Style.ink)
+                if attendance == .open {
+                    Text(T("review.attendance.open"))
+                        .font(Style.text(.footnote))
+                        .foregroundStyle(Style.mute)
+                }
+            }
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) { attendanceButtons }
-                VStack(alignment: .leading, spacing: 6) { attendanceButtons }
+                HStack(spacing: 6) { buttons }
+                VStack(alignment: .leading, spacing: 6) { buttons }
             }
         }
     }
 
-    @ViewBuilder private var attendanceButtons: some View {
-        attendanceButton(.me, T("parent.me"))
-        attendanceButton(.other, store.name(.other))
-        attendanceButton(.both, T("review.attendance.both"))
+    @ViewBuilder private var buttons: some View {
+        button(.me, T("parent.me"))
+        button(.other, store.name(.other))
+        button(.both, T("review.attendance.both"))
     }
 
-    private func attendanceButton(_ value: Attendance, _ title: String) -> some View {
-        let on = draft.attendance == value
+    private func button(_ value: Attendance, _ title: String) -> some View {
+        let on = attendance == value
         return Button {
-            draft.attendance = on ? .open : value
+            attendance = on ? .open : value
         } label: {
             Text(title)
                 .font(Style.text(.subheadline, weight: .semibold))
@@ -440,8 +498,14 @@ struct EventDraftRow: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
+}
 
-    private var editor: some View {
+/// Termin ändern: Titel, Tag, Uhrzeit. „Fertig geprüft“ bestätigt die Angaben.
+struct DraftEditor: View {
+    @Binding var draft: EventDraft
+    let onDone: () -> Void
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             TextField(T("review.field.title"), text: $draft.title)
                 .font(Style.text(.body))
@@ -452,7 +516,7 @@ struct EventDraftRow: View {
             if draft.hasTime { MinutesPicker(title: T("review.field.time"), minutes: $draft.minutes) }
             Button(T("review.edit.done")) {
                 draft.confirm()
-                editing = false
+                onDone()
             }
             .buttonStyle(LineButtonStyle())
         }

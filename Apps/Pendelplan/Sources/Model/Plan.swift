@@ -8,14 +8,20 @@ enum PlanModel: String, Codable, CaseIterable, Identifiable, Sendable {
     case twoTwoThree
     /// 2-2-5-5: Mo/Di fest bei A, Mi/Do fest bei B, Wochenende im Wechsel (Zyklus 14 Tage).
     case twoTwoFiveFive
+    /// 3-4-4-3: drei Tage, vier Tage, vier Tage, drei Tage (Zyklus 14 Tage, je 7 Nächte).
+    case threeFourFourThree
     /// Residenzmodell mit jedem zweiten Wochenende (Fr–So) beim anderen Elternteil.
     case alternateWeekends
-    /// Nestmodell: Die Kinder bleiben in einer Wohnung, die Eltern wechseln wochenweise.
+    /// Nestmodell (ältere Daten): rechnet wie 7/7, die Kinder bleiben in einer Wohnung. Neu wird das Nest als
+    /// Zusatz zu jedem Rhythmus gespeichert (`CarePlan.nestHome`); der Assistent bietet diese Vorlage nicht mehr an.
     case nest
     /// Eigenes Muster.
     case custom
 
     var id: String { rawValue }
+
+    /// Vorlagen im Plan-Assistenten, in dieser Reihenfolge (sechs Stück; das Nest ist ein Zusatz zu jedem Rhythmus).
+    static let templates: [PlanModel] = [.weekly, .twoTwoThree, .twoTwoFiveFive, .threeFourFourThree, .alternateWeekends, .custom]
 
     /// Muster eines Zyklus: `true` = Tag beim Elternteil, der beginnt (bei `alternateWeekends`: beim Wochenend-Elternteil).
     static func pattern(_ model: PlanModel) -> [Bool] {
@@ -28,6 +34,9 @@ enum PlanModel: String, Codable, CaseIterable, Identifiable, Sendable {
         case .twoTwoFiveFive:
             // A A B B A A A A A B B B B B
             return [true, true, false, false, true, true, true, true, true, false, false, false, false, false]
+        case .threeFourFourThree:
+            // A A A B B B B A A A A B B B
+            return [true, true, true, false, false, false, false, true, true, true, true, false, false, false]
         case .alternateWeekends:
             // Fr Sa So beim Wochenend-Elternteil, dann elf Tage beim Elternteil mit Wohnsitz.
             return [true, true, true] + Array(repeating: false, count: 11)
@@ -53,8 +62,30 @@ struct CarePlan: Codable, Hashable, Sendable {
     /// Üblicher Ort der Übergabe (z. B. „Kita Sonnenblume“), frei.
     var handoverPlace: String = ""
 
+    /// Nur Nest: Die Kinder bleiben in einer Wohnung, die Eltern wechseln (zu jedem Rhythmus). Optional, damit ältere
+    /// Daten lesbar bleiben.
+    var nestHome: Bool?
+
     /// Ort beim Nestmodell: Die Kinder bleiben im „Nest“.
-    var isNest: Bool { model == .nest }
+    var isNest: Bool { model == .nest || nestHome == true }
+
+    /// Abschnitte eines Zyklus ab dem Start: wer, ab welchem Tag, wie viele Tage (ohne Tausch und Ferien).
+    /// Grundlage für den Satz im Assistenten („Mo–Mi bei dir · Do–So bei Jana …“), aus derselben Rechnung wie der Kalender.
+    func cycleSegments() -> [PlanSegment] {
+        let length = model == .custom ? customPattern.count : PlanModel.pattern(model).count
+        guard length > 0 else { return [] }
+        var result: [PlanSegment] = []
+        for offset in 0..<length {
+            let day = start.adding(days: offset)
+            let role = baseCaretaker(on: day)
+            if let last = result.last, last.role == role {
+                result[result.count - 1].days += 1
+            } else {
+                result.append(PlanSegment(role: role, first: day, days: 1))
+            }
+        }
+        return result
+    }
 
     /// Wer an einem Tag des Grundmusters die Kinder hat (ohne Tausch und Ferien).
     func baseCaretaker(on day: CivilDay) -> ParentRole {
@@ -76,6 +107,15 @@ struct CarePlan: Codable, Hashable, Sendable {
         let index = ((offset % cycle.count) + cycle.count) % cycle.count
         return cycle[index] ? first : first.opposite
     }
+}
+
+/// Zusammenhängende Tage beim selben Elternteil.
+struct PlanSegment: Hashable, Sendable {
+    var role: ParentRole
+    var first: CivilDay
+    var days: Int
+
+    var last: CivilDay { first.adding(days: days - 1) }
 }
 
 /// Antwort der Gegenseite auf einen Tausch- oder Änderungswunsch.

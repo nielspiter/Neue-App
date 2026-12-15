@@ -1,14 +1,17 @@
 import SwiftUI
 import PhotoCore
 
-/// Kinder-Infos (Entwurf kinder-2 „Notfall-Ausweis“): Allergie als größtes Element, Medikament, Telefonnummern mit
-/// großen Anruf-Flächen; darunter Alltag, Größen-Lineal (Idee aus kinder-3) und Änderungsspur (Idee aus kinder-4).
+/// Kinder-Infos (Entwurf kinder-2 „Notfall-Ausweis“ mit Astras Abnahmebedingungen aus Runde 2b): Allergie als größtes
+/// Element, Medikament und Notfallhinweis gut lesbar, Stand direkt am Ausweis, „von euch hinterlegt, keine Empfehlung der
+/// App“, „keine Angabe“ statt Lücke, Telefonnummern mit großen Anruf-Flächen. Großansicht und geteiltes Bild zeigen
+/// denselben Ausweis; vor dem Teilen steht, was das Bild enthält. Darunter Alltag, Größen-Lineal und Änderungsspur.
 struct ChildrenScreen: View {
     @Environment(DataStore.self) private var store
     @State private var editing: Child?
     @State private var selected: UUID?
     @State private var showLarge = false
     @State private var shareItems: ShareItems?
+    @State private var confirmShare: Child?
 
     var body: some View {
         NavigationStack {
@@ -30,10 +33,16 @@ struct ChildrenScreen: View {
                             Button(T("children.card.large")) { showLarge = true }
                                 .buttonStyle(BlockButtonStyle.ink)
                         } second: {
-                            Button(T("children.card.share")) { share(child) }
+                            Button(T("children.card.share")) { confirmShare = child }
                                 .buttonStyle(LineButtonStyle())
                         }
                         .padding(.top, 12)
+                        Button { editing = child } label: {
+                            Label(T("children.card.edit"), systemImage: "pencil")
+                        }
+                        .font(Style.text(.subheadline, weight: .semibold))
+                        .foregroundStyle(Style.ink)
+                        .frame(minHeight: Style.tap)
                         everyday(child)
                             .padding(.top, 22)
                         SizeRulers(children: store.data.children, selected: child.id)
@@ -63,6 +72,15 @@ struct ChildrenScreen: View {
                 if let child = current { LargeCardSheet(child: child) }
             }
             .sheet(item: $shareItems) { items in ShareSheet(items: items.items) }
+            .confirmationDialog(T("children.share.title"), isPresented: Binding(
+                get: { confirmShare != nil },
+                set: { if !$0 { confirmShare = nil } }
+            ), titleVisibility: .visible, presenting: confirmShare) { child in
+                Button(T("children.share.confirm")) { share(child) }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: { child in
+                Text(EmergencyCard.shareSummary(child))
+            }
         }
     }
 
@@ -174,51 +192,55 @@ struct ChildrenScreen: View {
     }
 }
 
-/// Notfall-Ausweis eines Kindes: Kopf wie eine Fahrkarte, Allergie groß und farbig, Medikament, Telefonnummern.
+/// Notfall-Ausweis eines Kindes: Kopf wie eine Fahrkarte mit Stand, Allergie groß und farbig, Medikament und Hinweis gut
+/// lesbar, Telefonnummern. Alles sind Angaben der Eltern, keine Empfehlung der App; leere Felder heißen „keine Angabe“.
+/// Dieselbe Ansicht dient für Großansicht und geteiltes Bild.
 struct EmergencyCard: View {
     let child: Child
     var showsLinks = true
 
-    private var contacts: [CareContact] {
+    private var contacts: [CareContact] { Self.contacts(child) }
+
+    static func contacts(_ child: Child) -> [CareContact] {
         (child.doctors + child.contacts).filter { !$0.name.isEmpty || !$0.phone.isEmpty }
+    }
+
+    /// Was das geteilte Bild enthält (vor dem Teilen gezeigt).
+    static func shareSummary(_ child: Child) -> String {
+        var parts: [String] = [child.name]
+        if !child.allergies.isEmpty { parts.append(T("child.allergies")) }
+        if !child.medications.isEmpty { parts.append(T("child.medications")) }
+        let phones = contacts(child).filter { !$0.phone.isEmpty }.count
+        if phones > 0 { parts.append(T("children.share.phones", "\(phones)")) }
+        parts.append(T("children.share.stand", Fmt.date(child.updatedAt)))
+        return T("children.share.message", parts.joined(separator: ", "))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("children.card.title").uppercased())
-                    .font(Style.number(.footnote, weight: .bold))
-                    .tracking(1.4)
-                Spacer(minLength: 8)
-                Text(ageLine.uppercased())
-                    .font(Style.number(.footnote, weight: .bold))
-                    .tracking(1.2)
+            VStack(alignment: .leading, spacing: 2) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline) {
+                        cardTitle
+                        Spacer(minLength: 8)
+                        ageText
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        cardTitle
+                        ageText
+                    }
+                }
+                Text(T("children.card.stand", Fmt.date(child.updatedAt)))
+                    .font(Style.number(.subheadline))
             }
             .foregroundStyle(Style.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .overlay(alignment: .bottom) { DashedRule() }
-            if !child.allergies.isEmpty {
-                allergy
-            }
-            if !child.medications.isEmpty {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("children.card.medication")).font(Style.text(.body)).foregroundStyle(Style.ink)
-                    Text(child.medications).font(Style.text(.footnote)).foregroundStyle(Style.ink.opacity(0.8))
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .rowRule(Style.line.opacity(0.5))
-            }
+            allergy
+            medication
             ForEach(contacts) { contact in
                 ContactRow(contact: contact, showsLink: showsLinks)
-            }
-            if child.allergies.isEmpty && child.medications.isEmpty && contacts.isEmpty {
-                Text(T("children.card.empty"))
-                    .font(Style.text(.body))
-                    .foregroundStyle(Style.mute)
-                    .padding(14)
             }
             footer
         }
@@ -228,41 +250,100 @@ struct EmergencyCard: View {
         .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
     }
 
+    private var cardTitle: some View {
+        Text(T("children.card.title").uppercased())
+            .font(Style.number(.footnote, weight: .bold))
+            .tracking(1.4)
+    }
+
+    private var ageText: some View {
+        Text(ageLine.uppercased())
+            .font(Style.number(.footnote, weight: .bold))
+            .tracking(1.2)
+    }
+
     private var ageLine: String {
         guard let age = child.age(on: .today) else { return child.name }
         return T("children.card.age", child.name, "\(age)")
     }
 
-    /// Erste Zeile groß, weitere Zeilen (z. B. „Notfallset liegt im Kita-Fach“) darunter.
+    /// Erste Zeile groß, weitere Zeilen (z. B. „Notfallset liegt im Kita-Fach“) darunter. Leer: „keine Angabe“, ohne Rot.
+    @ViewBuilder
     private var allergy: some View {
-        let lines = child.allergies.split(separator: "\n", maxSplits: 1).map(String.init)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(T("child.allergies"))
-                .font(Style.text(.footnote, weight: .semibold))
-            Text(lines.first ?? child.allergies)
-                .font(Style.head(.title))
-                .fixedSize(horizontal: false, vertical: true)
-            if lines.count > 1 {
-                Text(lines[1]).font(Style.text(.subheadline))
+        if child.allergies.isEmpty {
+            missing(T("child.allergies"))
+        } else {
+            let lines = child.allergies.split(separator: "\n", maxSplits: 1).map(String.init)
+            VStack(alignment: .leading, spacing: 4) {
+                Label(T("children.card.allergy"), systemImage: "exclamationmark.triangle.fill")
+                    .font(Style.text(.subheadline, weight: .bold))
+                Text(lines.first ?? child.allergies)
+                    .font(Style.head(.title))
+                    .fixedSize(horizontal: false, vertical: true)
+                if lines.count > 1 {
+                    Text(lines[1])
+                        .font(Style.text(.body, weight: .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            .foregroundStyle(Style.onInk)
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Style.uncertain)
+            .accessibilityElement(children: .combine)
         }
-        .foregroundStyle(Style.onInk)
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Style.uncertain)
+    }
+
+    /// Medikament und Notfallhinweis so groß wie Lesetext, fett; kein Fußnoten-Grau.
+    @ViewBuilder
+    private var medication: some View {
+        if child.medications.isEmpty {
+            missing(T("child.medications"))
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("children.card.medication"))
+                    .font(Style.text(.subheadline, weight: .bold))
+                Text(child.medications)
+                    .font(Style.text(.title3, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(Style.ink)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .leading) { Rectangle().fill(Style.uncertain).frame(width: 4) }
+            .rowRule(Style.line.opacity(0.5))
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// „Medikamente: keine Angabe“ – nicht dasselbe wie „keine Medikamente“.
+    private func missing(_ label: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(label).font(Style.text(.body))
+            Spacer(minLength: 8)
+            Text(T("children.card.none")).font(Style.text(.body, weight: .semibold))
+        }
+        .foregroundStyle(Style.ink)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .rowRule(Style.line.opacity(0.5))
         .accessibilityElement(children: .combine)
     }
 
     private var footer: some View {
         let history = child.history
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(T("children.changed", Fmt.date(child.updatedAt)))
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(T("children.card.source"))
+                .font(Style.text(.footnote, weight: .semibold))
+                .foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
             if let oldest = history.last {
                 Text(T("children.changes.count", "\(history.count)", Fmt.date(oldest.date)))
+                    .font(Style.number(.footnote, weight: .regular))
+                    .foregroundStyle(Style.mute)
             }
         }
-        .font(Style.number(.footnote, weight: .regular))
-        .foregroundStyle(Style.mute)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
     }

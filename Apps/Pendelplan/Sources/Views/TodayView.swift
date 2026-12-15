@@ -1,8 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-/// Start (Entwurf heute-2 „Fahrkarte mit Kerben“): Satz „Leo und Mia sind bei dir.“ groß, Pendel-Leiste mit Kerben,
-/// Übergabe als Fahrkarte mit abhakbarer Mitgabe, Anteils-Waage klein, offene Punkte mit Stempel, Foto-Knopf unten.
+/// Start (Entwurf heute-2 „Fahrkarte mit Kerben“, mit Astras Übernahmen aus Runde 2): Satz „Leo und Mia sind bei dir.“
+/// groß, Pendel-Leiste mit beschrifteten Abschnitten, Übergabe als Fahrkarte mit „Mitgeben“, darunter „Noch offen“
+/// (Ausgaben mit dem persönlichen Anteil statt nur „offen“), Foto-Knopf unten. Die Monatsverteilung steht unter „Plan“,
+/// nicht auf Heute (keine tägliche Gerechtigkeitsfrage).
 struct TodayView: View {
     @Environment(CoreServices.self) private var core
     @Environment(DataStore.self) private var store
@@ -19,16 +21,10 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if let calculator = store.calculator {
                         hero(calculator)
-                        PendelBar(calculator: calculator, start: today)
+                        PendelBar(calculator: calculator, start: today, otherName: store.name(.other))
                             .padding(.top, 26)
                         nextChangeover(calculator)
                             .padding(.top, 22)
-                        VStack(alignment: .leading, spacing: 6) {
-                            FieldLabel(T("today.scale", Fmt.monthYear(today)))
-                            ShareScale(share: calculator.share(year: today.year, month: today.month), names: store.names,
-                                       addressesYou: true)
-                        }
-                        .padding(.top, 24)
                     } else {
                         noPlan
                     }
@@ -84,7 +80,7 @@ struct TodayView: View {
                 .font(Style.number(.footnote, weight: .bold))
                 .tracking(1.4)
                 .foregroundStyle(Style.mute)
-            Text(Highlight.text(sentence, highlight: where_, color: Style.home(role)))
+            Text(Highlight.text(sentence, highlight: where_, color: Style.homeText(role)))
                 .font(Style.hero)
                 .foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -178,6 +174,10 @@ struct TodayView: View {
     private func packList(for day: CivilDay) -> some View {
         let items = store.packItems
         VStack(alignment: .leading, spacing: 0) {
+            if !items.isEmpty {
+                FieldLabel(T("today.pack.title"))
+                    .padding(.top, 6)
+            }
             ForEach(items) { item in
                 let checked = item.isChecked(for: day)
                 Button {
@@ -236,11 +236,13 @@ struct TodayView: View {
             .sorted { $0.day < $1.day }
         if !swaps.isEmpty || !expenses.isEmpty || !events.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
+                FieldLabel(T("today.open.title"))
+                    .padding(.bottom, 6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .rowRule(Style.line)
                 ForEach(expenses.prefix(3)) { expense in
                     Button { onOpenTab("expenses") } label: {
-                        openRow(stamp: T("status.open"),
-                                text: "\(expense.title.isEmpty ? T("category.\(expense.category.rawValue)") : expense.title) · \(Money2.format(expense.amountCents))",
-                                showsChevron: true)
+                        openRow(stamp: T("today.stamp.expense"), text: expenseText(expense), showsChevron: true)
                     }
                     .buttonStyle(.plain)
                 }
@@ -260,10 +262,18 @@ struct TodayView: View {
                             showsChevron: false)
                 }
             }
-            .overlay(alignment: .top) { Rectangle().fill(Style.line).frame(height: Style.lineWidth) }
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(T("today.open"))
+            .accessibilityLabel(T("today.open.title"))
         }
+    }
+
+    /// „Brille Mia · Jana trägt 48,00 €“ bzw. „… · dein Anteil 12,00 €“: was diese Ausgabe für mich bedeutet.
+    private func expenseText(_ expense: Expense) -> String {
+        let title = expense.title.isEmpty ? T("category.\(expense.category.rawValue)") : expense.title
+        let cents = expense.balanceCents
+        if cents > 0 { return T("today.open.expense.theirs", title, store.name(.other), Money2.format(cents)) }
+        if cents < 0 { return T("today.open.expense.mine", title, Money2.format(-cents)) }
+        return T("today.open.expense.none", title, Money2.format(expense.amountCents))
     }
 
     private func openRow(stamp: String, text: String, showsChevron: Bool) -> some View {
