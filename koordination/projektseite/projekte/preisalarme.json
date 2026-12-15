@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "idealo (Preiswecker, DE 4,7 / ca. 146.000 Bewertungen); Keepa für Preisverlauf",
  "kurz": "Preisalarm für jeden Preis: Foto vom Preisschild, Shop-Link oder Hand-Eingabe; Wunschpreis-Mitteilung; Nachkauf-Wache (Geld zurück bei Preissenkung).",
- "aktualisiert": "2026-12-14T23:30:00Z",
+ "aktualisiert": "2026-12-15T02:10:00Z",
  "von": "Preisalarme (Teil 3)",
  "ampel": "gelb",
- "fortschritt": 52,
- "stand": "Entwürfe neu „leicht und modern“ (Klarwasser) und in die App eingebaut; Astra-Runde 2 und Prüflauf laufen.",
+ "fortschritt": 56,
+ "stand": "Name LimitBell entschieden; leichter Stil Klarwasser eingebaut; Probebau grün, neuer Probebau läuft; Astra-Entwürfe werden ausgewertet.",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf abwarten, dann Runde 2 kompilieren; Astra-Antworten (Name, Stile) einarbeiten; TestFlight.",
+ "naechstes": "Probebau prüfen, Astra-Entwürfe einarbeiten, Logo zu LimitBell, TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -233,7 +233,7 @@
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Erste Fassung grün (Lauf 49332429589). Platz-1-Fassung mit Lowtag im Lauf 49390307278.",
+   "ergebnis": "Prüflauf 49390307278 grün; neuer Lauf 49442503403 (leichter Stil)",
    "link": ""
   },
   {
@@ -324,9 +324,9 @@
    "nr": 33,
    "phase": "Marke",
    "titel": "Internationaler Name + Markenidee + Logo (Claude + Astra, bis 3 Runden; SOLL 19:40/19:50)",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Name „Lowtag“ (Claude + blind Platz 1, Websuche: keine gleichnamige Marke/App; nah nur LOTAG US Kl. 9 Ladegeräte). Markenidee: Preisschild mit gelber Wunschpreis-Kerbe. 3 Logos, Platz 1 „Kerbe“ (blind 19/25) als App-Symbol eingesetzt, App sichtbar in Lowtag umbenannt. Astra-Runde + amtliche Markenrecherche offen. Astra Runde 1: PricePing (belegt, verworfen) / Prezilo; Runde 2 eingereiht.",
+   "ergebnis": "Name LimitBell (Claude + Astra einig, 15.12.); Logo Kerbe vorläufig",
    "link": "Apps/Preiswacht/marke/NAMEN.md",
    "stunden": 4
   },
