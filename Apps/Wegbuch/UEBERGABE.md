@@ -4,6 +4,20 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~03:30 Wien (Konto 2, **Teil 5 endet**): **Astra v2 ist da → gemeinsamer Platz 1 „A1 Buchfalz“** (Astras eigener Stil, 92 Pkt.;
+  alle drei Claude-Stile im Blindtest durchgefallen). Entscheidung + verbindliche Umbau-Vorgaben in `entwuerfe/v2/abstimmung-v2.md`;
+  Astra-Zeile auf „# erledigt:“ gesetzt. Gebaut in Teil 5 (alle nicht kompiliert): Statuszeile Automatik, Tacho-Vorschlag aus GPS, Zuhause/Büro
+  im Einstieg, Tacho-Erinnerung Monatsende, Ziel als Ort merken, freier Berichtszeitraum, Store-Beschreibung 8 Sprachen.
+  **Nächste Schritte Teil 6:**
+  1) A1-HTML (Astra-Datei Abschnitt „A1 – Buchfalz: sieben Bildschirme“) nach `entwuerfe/v2/astra/` speichern und mit Playwright als Bilder rendern.
+  2) **A1 Buchfalz in die App einbauen** nach `abstimmung-v2.md` (Vorgaben 1–5 + Werte): `WegStyle.swift` (.leicht: Grund Weiß, Karten ohne Schatten,
+     Linie #ECEDF0, schwarzer Hauptknopf), neues Shape Doppelfalz + Kilometerpfosten (Fahrten/`ChainAxis`), Kilometer-Randspalte (adaptiv,
+     bei großer Schrift gestapelt), Eingang-Fristzeile, Einordnen-Hauptknopf deaktiviert bis Pflichtangaben vollständig, eine Kilometer-Komponente
+     statt `KmRoll` (Plus + Ersteinrichtung), Menüleiste aktiv = Symbol + Kobalt, Plus nur getönt. Stilregister (cznay1) nachziehen. Große Arbeit →
+     in Schritten je Bildschirm, gern Hilfs-Agenten.
+  3) Prüflauf, sobald `Wegbuch` in `scripts/aktive_apps.txt` (an-steuerung.md 15.12. 02:20 UTC erneut gebeten).
+  4) Tacho-Foto (Prio 3); Store-Texte gegenlesen (freie Modelle hier gesperrt → Astra-Zeile `frage-…`).
+  Nachfolger Teil 6: session_017o49zCMvEJv1Wp2Mh4Ktun. Wecker: siehe VERLAUF.md (umgehängt).
 - 15.12.2026 ~03:40 Wien (Konto 2, Teil 5): **STORE.md Beschreibung FR/ES/IT/PT/NL/PL** ergänzt (Hilfs-Agent; 1565–1808 Zeichen, Fachwörter wie
   in `texte.py`, keine Finanzamt-Zusagen). Gegenlesen durch freie Modelle **nicht möglich** (groq/cerebras/mistral/nvidia hier gesperrt, HTTP 403) →
   offen: Astra/Muttersprachler; PL „ewidencja przebiegu“ prüfen. Bitte an Steuerung (Bau-Liste) in an-steuerung.md erneuert.
