@@ -35,7 +35,7 @@ Pflicht-Änderungen aus Astras Kritik (unabhängig vom Platz):
 6. Monat: negativer Monatsrest als „Es fehlen … €“ statt negativem Tagesbetrag; Fixkosten bei großer Schrift untereinander.
 7. Buchungen: Monatssumme beschriften („Dezember · Ausgaben …“).
 
-## Runde 2 (läuft)
+## Runde 2 (abgeschlossen 15.12.2026 ca. 04:50 Wien)
 
 Alle Varianten gleichberechtigt und blind: je Bildschirm unsere V2–V5 + Astras eigene a/b (Stil Tagspur), Grundstile: unsere 4 + Astras 3
 (Tagspur, Höhenluft, Freizeile). Paket `astra-eingabe-v3/`, Schlüssel `astra-schluessel-v3.md`. Claude-Blindbewerter → `pruefer_runde2.json`;
@@ -58,3 +58,23 @@ Befund: Töpfe V3 und Fix V2 jetzt von allen drei Bewertungen bestätigt. Monat,
 Grundstil kippt in Richtung Astra-Tagspur bzw. „Frühlicht ohne schwarzen Knopf“. Entscheidung nach Astras Runde-2-Antwort
 (`frage-prio-design-monatsrest-v3-1`); bis dahin wird nichts umgebaut außer Töpfe V3 (einstimmig).
 Rechenfehler in Entwürfen (für den Bau beachten): Fix V2 „bezahlt 879,19 €“ ≠ Posten 872,99 € (Haftpflicht fehlt); Buchungen V4 Topf-Summe.
+
+### Runde 2 – Astra blind (`frage-prio-design-monatsrest-v3-1.md`, cznay1), aufgelöst
+
+| Bildschirm | Astra Platz 1 | Claude-blind dazu | Astra zu Claude-Bester | Gemeinsam (Mittel) |
+|---|---|---|---|---|
+| Monat | Astra 1-a 95 | 85 | V2 74 | **1-a 90** vor V2 79 |
+| Tippen | Astra 2-a 94 | 80 | V2 85 (Claude 88) | **2-a 87** ≈ V2 86,5 |
+| Bon | Astra 3-a 94 | 81 | V2 58 / V5 64 | **3-a 87,5** vor V5 74 |
+| Buchungen | Astra 4-a 94 | 87 | V2 74 (Claude 88) | **4-a 90,5** vor V2 81 |
+| Töpfe | nicht entscheidbar (nur 1 von 6 Bildern übermittelt; V3 69 wegen Balken = Verbrauch) | V3 91 | – | **V3** bleibt (Runde 1 Astra Platz 1, Claude 87/91; Balken bereits auf „Rest“ umgebaut) |
+| Fix | Astra 6-b 94 | 79 | V2 73 (Claude 88) | **6-b 86,5** vor V2 80,5 |
+| Profil | Astra 7-a 96 | 85 | – | **7-a 90,5** |
+| Grundstil | **Tagspur (stil-C)** | Tagspur Platz 1 | Frühlicht „Nein“ (schwarzer Knopf) | **Tagspur** – einstimmig |
+
+## Ergebnis (gilt, wird ohne Rückfrage gebaut – SOLL.md 18:15/23:05)
+Grundstil **Tagspur** (Astra: DM Sans + Manrope, Weiß #FFFFFF / #F6F7FB, Irisviolett, keine schwarzen Knöpfe). Bildschirme: Monat **Astra 1-a Tageslinie**,
+Tippen **Astra 2-a Betrag zuerst**, Bon **Astra 3-a Prüfzeilen**, Buchungen **Astra 4-a Tagesjournal**, Töpfe **Claude V3 feine Balken (Balken = Rest)**,
+Fix **Astra 6-b Terminspur**, Profil **Astra 7-a Mein Monat**. Pflicht-Änderungen aus Runde 1 (oben) gelten weiter.
+Einschränkung: Blindheit in Runde 2 war durch den Stil teilweise erkennbar (Astra-Entwürfe violett); beide Bewerter wählten Tagspur dennoch unabhängig.
+Knapp (≤ 1 Punkt): Tippen – aus V2 bleibt „danach … pro Tag“ als Vorschau. Keine dritte Runde nötig (Stil einstimmig, Bildschirme im Mittel klar vorn).
