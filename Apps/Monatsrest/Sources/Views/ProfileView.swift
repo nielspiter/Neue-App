@@ -236,7 +236,6 @@ struct ProfileView: View {
         }
     }
 }
-}
 
 /// Blatt zum Ändern von Monatsbeginn und Geld im Monat (aus dem Satz im Profil).
 struct MonthValuesSheet: View {
