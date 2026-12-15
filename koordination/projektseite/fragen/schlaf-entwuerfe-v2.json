@@ -1,0 +1,117 @@
+{
+ "id": "schlaf-entwuerfe-v2",
+ "projekt": "schlaf",
+ "art": "auswahl",
+ "frage": "Tintono (vorher Nachtbuch): neues helles Design nach Ihrem Standard – zum Ansehen",
+ "warum": "Nach Ihrem Design-Standard: hell, eine Farbe „Nachtlicht-Bernstein“ (warmes Licht statt Blau in der Nacht), Systemschrift. Aufbau mit Astra abgestimmt; Farbe nach Astra-Runde 3 und blindem Zweitprüfer (Lavendelblau zu nah an einer anderen App, Grün schon vierfach vergeben). Die Bilder sind Astras Entwürfe in den Farbfassungen; die App ist so gebaut. Vorab freigegeben – nur zum Ansehen, Wechsel jederzeit.",
+ "bildschirme": [
+  {
+   "titel": "Nacht (Start)",
+   "varianten": [
+    {
+     "name": "Bernstein (gewählt)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/astra-v3/Bernstein-1-start.jpg",
+     "zweig": "claude/schlaf-leitbild",
+     "text": "Weckzeit groß, Lautstärke-Treppe, ein Knopf „Gute Nacht“.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Lavendelblau (bisher)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/astra-v3/Lavendel-1-start.jpg",
+     "zweig": "claude/schlaf-leitbild",
+     "text": "Gleicher Aufbau, verworfen: zu nah an Indigo der Bibel-App.",
+     "marke": ""
+    },
+    {
+     "name": "Tannengrün (Astra)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/astra-v3/Astra-1-start.jpg",
+     "zweig": "claude/schlaf-leitbild",
+     "text": "Gleicher Aufbau, verworfen: vier Apps sind schon grün.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Morgen-Eintrag",
+   "varianten": [
+    {
+     "name": "Bernstein (gewählt)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/astra-v3/Bernstein-2-morgen.jpg",
+     "zweig": "claude/schlaf-leitbild",
+     "text": "Eine Frage, fünf Wortzeilen, ein Tipp genügt.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Lavendelblau (bisher)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/astra-v3/Lavendel-2-morgen.jpg",
+     "zweig": "claude/schlaf-leitbild",
+     "text": "Verworfen (Farbe).",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Tagebuch",
+   "varianten": [
+    {
+     "name": "Bernstein (gewählt)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/astra-v3/Bernstein-3-tagebuch.jpg",
+     "zweig": "claude/schlaf-leitbild",
+     "text": "Monatsliste: Tag, Zeit im Bett, Gefühl.",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "Verlauf",
+   "varianten": [
+    {
+     "name": "Bernstein (gewählt)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/astra-v3/Bernstein-4-verlauf.jpg",
+     "zweig": "claude/schlaf-leitbild",
+     "text": "Bettzeiten als Striche auf einer gemeinsamen Uhrzeit-Achse.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Lavendelblau (bisher)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/astra-v3/Lavendel-4-verlauf.jpg",
+     "zweig": "claude/schlaf-leitbild",
+     "text": "Verworfen (Farbe).",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Nachtbildschirm",
+   "varianten": [
+    {
+     "name": "Bernstein (gewählt)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/astra-v3/Bernstein-5-nacht.jpg",
+     "zweig": "claude/schlaf-leitbild",
+     "text": "Fast schwarz, gedämpfte Weckzeit, blendet nicht.",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "App-Symbol",
+   "varianten": [
+    {
+     "name": "Klingendes Buch (gewählt)",
+     "bild_repo": "Apps/SchlafTagebuch/entwuerfe/astra-v3/Tintono-symbol.png",
+     "zweig": "claude/schlaf-leitbild",
+     "text": "Offenes Buch und drei steigende Tonstufen: Tagebuch + sanfter Wecker.",
+     "marke": "empfehlung"
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Abgestimmt: Bernstein, Aufbau wie gebaut, Symbol „klingendes Buch“"
+ ],
+ "empfehlung": "Abgestimmt: Bernstein, Aufbau wie gebaut, Symbol „klingendes Buch“",
+ "einigung": "Claude + Astra (Aufbau) · Farbe: Astra-Ausschluss Blau + blinder Claude-Prüfer + Stilregister",
+ "prio": "niedrig",
+ "status": "erledigt",
+ "erstellt": "2026-12-15"
+}
