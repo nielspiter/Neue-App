@@ -4,6 +4,25 @@ Zweig: `claude/wandklar-leitbild` (von `claude/project-thread-hebc7k`). Chat: �
 Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für einen Nachfolger:
 „Lies Apps/Wandklar/UEBERGABE.md auf deinem Zweig claude/wandklar-leitbild und mach weiter.“
 
+## Design-Standard + Murento (15.12.2026, Konto 2)
+
+Ersetzt den Kreidekreis-Stil nach `koordination/DESIGN_STANDARD.md` (cznay1, Inhaber 14.12. 23:25). Commit 1b9a5ad8, CI-Lauf 3355
+(49405667173): 1. Versuch ohne Mac-Rechner abgebrochen („not acquired by Runner“, kein Code-Fehler), Wiederholung **grün** (29 Tests).
+TestFlight: Lauf 170 (49448181216) **erfolgreich hochgeladen** (15.12. 02:58 UTC; erscheint nach 5–15 Min. Verarbeitung).
+- `Sources/Style.swift`: Grund #F6F7F9 / dunkel #0B0B0F, weiße Karten #FFFFFF / #16171C (Radius 20, Schatten 0 4 16 5 %), Text #111318,
+  Nebentext #6B7280, Akzent Himmelblau #0EA5E9 (Tönung #E6F6FD, für kleine Schrift #0369A1), Systemschrift (große Zahlen leicht, gerundet,
+  `@ScaledMetric`; Titel halbfett), Stufe als weiche Pille + feine Treppe, Kleinüberschriften grau/regular, „Auch möglich“ als hellgraue Fläche,
+  Kreidekreis fein (2 pt) in Himmelblau, Hauptknopf schwarze Pille (im Dunkelmodus hell), Zweitknopf hellgraue Pille. Keine Rahmen, Stempel, Striche.
+- Theme: accent 0x0EA5E9, accentSecondary 0xE6F6FD, cornerRadius 20, surface .elevated, buttonShape .capsule, backdrop .grouped, Titel semibold;
+  AccentColor-Asset. Eigene Schriften samt `UIAppFonts` und `Resources/Fonts` entfernt.
+- Name **Murento**: `displayName`, `CFBundleDisplayName`, Kamera-Text (project.yml + InfoPlist.strings 8 Sprachen), alle Texte in 8 Sprachen,
+  Titel der Erinnerungen. Unverändert: Bundle-ID, Ordner/Target „Wandklar“, Abo-IDs, Proxy-Rezept `mold`.
+- App-Symbol: weißer Grund, dunkler Fleck #111318, feiner himmelblauer Kreidekreis, flach (`icon_motif.py` über `scripts/make_icon.py`,
+  Aufruf im Kopf der Datei); Vektor `marke/symbole/murento-symbol.svg`.
+- Offen: Hauptknopf der Kern-Bildschirme (Bezahlseite, Kamera, Mittelknopf) ist Himmelblau mit Weiß – Kontrast nur ca. 2,8:1 (eigene Knöpfe
+  deshalb schwarz); Vorschlag: im Kern einen dunkleren Ton oder schwarze Schrift erlauben. Du/Sie: App bleibt bei „du“ (Frage an den Inhaber).
+  STORE.md und App-Store-Texte nennen noch „Wandklar“. Blindtest nach Standard Nr. 4 (Claude + Astra) steht aus; keine Bildschirmfotos erzeugt.
+
 ## Bau Kreidekreis (14.12.2026 ca. 23:00 Wien, Konto 2)
 
 Umgesetzt (Commit a7e8a942, CI-Lauf 3318 / 49395135897 **grün**, 29 Tests ohne Fehler):
