@@ -29,3 +29,10 @@ dann Ergebnis ohne Rückfrage übernehmen (Anzeigename in project.yml, InfoPlist
 
 ## Ergebnis (15.12.2026 02:50 Wien, gemeinsam mit Astra, siehe `entwuerfe/abstimmung.md`)
 **Avinota** (Astra Platz 1; Paxly ist im App Store vergeben). Ersatz: JetFolio. Registerprüfung EUIPO/USPTO steht als Hürde aus.
+
+## Vorprüfung Avinota (15.12.2026, Teil 3, Websuche)
+- Genauer Name „Avinota“: kein Treffer als Marke (USPTO-Spiegel Justia/Markinton) und kein Treffer als App (App Store/Google Play).
+- Ähnliche Zeichen: **Avinode** (Avinode AB, Schweden, Charterflug-Software, US-Marken 85913491/85913404 – gleiche Branche Luftfahrt, Klasse 9/39/42),
+  **Avinor** (norweg. Flughafenbetreiber), Avinola (Lebensmittel, Klasse 30, fern), Avinova (Finanz, fern).
+- Einschätzung: Wortanfang „Avino-“ trifft auf zwei Luftfahrt-Namen; Endung und Klang („-ta“) unterscheiden sich deutlich. Risiko mittel-niedrig.
+  Vor der Einreichung amtliche Recherche EUIPO/TMview + USPTO in Klassen 9 und 39 (Hürde bleibt offen, Ersatz JetFolio steht bereit).
