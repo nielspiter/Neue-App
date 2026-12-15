@@ -6,12 +6,12 @@
   "leitbild": "TradingView (Branchenführer Umsatz/Bewertungen); Kernablauf-Leitbild getquin (Depot-Tracker DACH)",
   "kurz": "Depotlupe: eigenes Depot verstehen – Abrechnung fotografieren, Kosten, Freibetrag, Ausschüttungen klar erklärt. Keine Anlageberatung.",
   "aktualisiert": "2026-12-15",
-  "von": "1 App-Programmierung › Börse (Teil 2, Konto 2)",
+  "von": "1 App-Programmierung › Börse (Teil 5, Konto 2)",
   "ampel": "gruen",
-  "fortschritt": 45,
-  "stand": "Prüflauf grün mit Grundstil Lagune; TestFlight wartet auf den App-Eintrag bei Apple; Astra-Abstimmung läuft",
+  "fortschritt": 52,
+  "stand": "Abstimmung Runde 2 eingebaut: Wissen am eigenen Beleg, Auswertung „Von je 100 €“, Prüfmaske mit Einzelbestätigung; Prüflauf läuft; Übersetzungs-Gegenlesen von Astra wird eingearbeitet.",
   "stand_datum": "2026-12-15",
-  "naechstes": "Neue leichte Entwürfe gemeinsam mit Astra bewerten und Platz 1 einbauen; Name festlegen und übernehmen; Prüflauf auswerten.",
+  "naechstes": "Astra Runde 3 (Depot, Position, Ausschüttungen) abholen und einbauen; Prüflauf auswerten; Testversion, sobald der App-Eintrag bei Apple da ist.",
   "niels_muss": "App-Eintrag „Belego“ bei Apple anlegen (Frage boerse-appstore-eintrag, ca. 3 Minuten) – dann kommt die Testversion aufs iPhone.",
   "aufgaben": [
     {
@@ -404,6 +404,20 @@
       "datum": "2026-12-14",
       "stunden": 6,
       "ergebnis": "Runde 1: Claude blind → Grundstil Lagune (Petrol, Sora/Figtree), eingebaut in Stil.swift; Start als Satz; Prüfmaske mit Rechenprobe. Astra-Runde frage-prio-abstimmung-boerse-1 angefragt."
+    },
+    {
+      "titel": "Platz 1 einbauen (Abstimmung Runde 2): Wissen am eigenen Beleg, Auswertung „Von je 100 €“, Prüfmaske mit Einzelbestätigung",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "stunden": 3,
+      "stunden_ist": 1,
+      "ergebnis": "Commit cda8645 auf claude/boerse-leitbild, 27 Texte × 8 Sprachen, 4 neue Tests"
+    },
+    {
+      "titel": "Astra-Übersetzungsprüfung (frage-uebersetzung-boerse-1) einarbeiten",
+      "status": "in_arbeit",
+      "datum": "2026-12-15",
+      "stunden": 2
     }
   ],
   "meilensteine": [
@@ -466,6 +480,10 @@
     {
       "datum": "2026-12-15",
       "text": "Prüflauf grün; TestFlight scheitert am fehlenden App-Eintrag bei Apple (Hürde, Frage gestellt)."
+    },
+    {
+      "datum": "2026-12-15",
+      "text": "Drei Bildschirme nach der gemeinsamen Wahl von Claude und Astra eingebaut; Prüflauf 49442917577 gestartet."
     }
   ],
   "ergebnisse": [
