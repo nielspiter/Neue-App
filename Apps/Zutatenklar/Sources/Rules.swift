@@ -45,6 +45,8 @@ enum CheckStatus: Int, CaseIterable, Comparable {
     static func < (a: CheckStatus, b: CheckStatus) -> Bool { a.rawValue < b.rawValue }
 
     var word: String { T("status.\(key)") }
+    /// Kurzes Wort für die Zählleiste (passt in eine Viertel-Breite).
+    var shortWord: String { T("status.short.\(key)") }
     var key: String {
         switch self {
         case .fits: return "fits"

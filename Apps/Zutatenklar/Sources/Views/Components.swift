@@ -5,9 +5,9 @@ extension Verdict {
     /// Ampelfarben, in hell und dunkel gut lesbar; immer zusammen mit Zeichen und Wort (nie nur Farbe).
     var color: Color {
         switch self {
-        case .fits: return Color(red: 0.18, green: 0.52, blue: 0.33)
-        case .unclear: return Color(red: 0.80, green: 0.55, blue: 0.07)
-        case .conflicts: return Color(red: 0.75, green: 0.18, blue: 0.15)
+        case .fits: return ZKStyle.fits
+        case .unclear: return ZKStyle.unclear
+        case .conflicts: return ZKStyle.conflicts
         }
     }
 }

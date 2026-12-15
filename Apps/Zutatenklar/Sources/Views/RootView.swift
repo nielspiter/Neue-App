@@ -19,7 +19,7 @@ struct RootView: View {
         TabShell(
             tabs: [
                 // Reihenfolge nach dem Leitbild (LEITBILD.md F1/F7): Prüfen mit Kamera zuerst, Verlauf als zweiter Reiter.
-                ShellTab(id: "check", title: T("tab.check"), systemImage: "text.viewfinder") {
+                ShellTab(id: "check", title: T("tab.home"), systemImage: "house") {
                     HomeView(onScan: { showScan = true }, onLookup: { query in
                         lexiconQuery = query
                         tab = "lexicon"

@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
 /// Nach dem Foto: legt die Prüfung im Verlauf an und zeigt das Ergebnis.
@@ -161,13 +162,12 @@ struct CheckResultContent: View {
                 }
                 markedList(results: results, flagged: flagged)
                 if !flagged.isEmpty {
-                    VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 10) {
                         ForEach(Array(flagged.enumerated()), id: \.element.id) { number, item in
                             FootnoteRow(number: number + 1, result: item, diets: profile.diets,
                                         onKnowMore: { editing = item },
                                         onLexicon: lexiconAction(for: item),
                                         onAsk: isDemo ? nil : { questioning = item })
-                            ZKRule(weight: ZKStyle.ruleHair)
                         }
                     }
                     .accessibilityElement(children: .contain)
@@ -264,47 +264,74 @@ struct CheckResultContent: View {
     @ViewBuilder private func verdictBlock(products: [ProductResult]) -> some View {
         let status = Rules.status(reading, overrides: check.overrides, profile: profile)
         let name = check.productName.isEmpty ? T("product.unknown") : check.productName
-        VStack(alignment: .leading, spacing: 6) {
-            Text(check.brand.isEmpty ? name : "\(name) · \(check.brand)")
-                .font(ZKStyle.text(12)).foregroundStyle(ZKStyle.mute)
-                .padding(.top, 4)
-                .accessibilityAddTraits(.isHeader)
-            Text(status.word)
-                .font(ZKStyle.head(40, relativeTo: .largeTitle)).foregroundStyle(status.color)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel(T("result.hero.for", profile.diets.map(\.title).joined(separator: " · ")) + ": " + status.word)
-            // Astra Runde 1: Ergebnis je Ernährungsweise untereinander (auch bei vier Ernährungsweisen und großer Schrift lesbar).
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(products, id: \.diet) { product in
-                    let shown = Self.word(for: product)
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(product.diet.title).font(ZKStyle.text(17, weight: .semibold))
-                        Spacer(minLength: 8)
-                        VerdictWord(text: shown.0, color: shown.1, size: 16)
-                    }
-                    .padding(.vertical, 2)
-                    .accessibilityElement(children: .combine)
-                    ZKRule(weight: ZKStyle.ruleHair)
+        let notes = products.flatMap(\.notes) + (products.contains(where: { $0.diet == .kosher }) ? [T("note.kosher")] : [])
+        VStack(alignment: .leading, spacing: 8) {
+            // Blindtest v2 Nr. 2: bei nur einer Ernährungsweise steht sie als graue Pille beim Namen (keine doppelte Zeile).
+            HStack(alignment: .center, spacing: 8) {
+                Text(check.brand.isEmpty ? name : "\(name) · \(check.brand)")
+                    .font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
+                    .lineLimit(2)
+                    .accessibilityAddTraits(.isHeader)
+                if products.count == 1, let only = products.first {
+                    Text(only.diet.title)
+                        .font(ZKStyle.text(13, weight: .semibold, relativeTo: .footnote)).foregroundStyle(ZKStyle.mute)
+                        .padding(.horizontal, 8).padding(.vertical, 2)
+                        .background(ZKStyle.line, in: Capsule())
+                        .fixedSize()
                 }
             }
             .padding(.top, 4)
-            ForEach(products, id: \.diet) { product in
-                ForEach(product.notes, id: \.self) { note in
-                    Text(note).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: status.symbol)
+                    .font(.system(size: UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: 28), weight: .semibold))
+                    .accessibilityHidden(true)
+                Text(status.word)
+                    .font(.system(size: UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: 34), weight: .bold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(status.color)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("result.hero.for", profile.diets.map(\.title).joined(separator: " · ")) + ": " + status.word)
+            // Astra Runde 1: bei mehreren Ernährungsweisen je eine Zeile untereinander (auch mit großer Schrift lesbar).
+            if products.count > 1 {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(products, id: \.diet) { product in
+                        let shown = Self.word(for: product)
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(product.diet.title).font(ZKStyle.text(17, weight: .semibold))
+                            Spacer(minLength: 8)
+                            VerdictWord(text: shown.0, color: shown.1, size: 16)
+                        }
+                        .padding(.vertical, 2)
+                        .accessibilityElement(children: .combine)
+                        ZKRule(weight: ZKStyle.ruleHair)
+                    }
                 }
             }
-            if products.contains(where: { $0.diet == .kosher }) {
-                Text(T("note.kosher")).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
-            }
-            if let previous {
-                let old = Rules.status(previous, profile: profile)
-                Text(T("result.previous", previous.date.formatted(.dateTime.day().month().year()), old.word))
-                    .font(ZKStyle.text(13, weight: .semibold)).foregroundStyle(old.color)
+            // Blindtest v2 Nr. 5: Hinweise in einer ruhigen Zeile, ein Grau.
+            if !notes.isEmpty {
+                Text(notes.joined(separator: " · ")).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text([reading.readable.title,
                   reading.ingredients.count == 1 ? T("result.count.one") : T("result.count", reading.ingredients.count),
                   T("result.local")].joined(separator: " · "))
-                .font(ZKStyle.text(12)).foregroundStyle(ZKStyle.mute)
+                .font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
+            // Blindtest v2 Nr. 2: „früher geprüft“ als graue Infokarte statt fett-farbigem Text.
+            if let previous {
+                let old = Rules.status(previous, profile: profile)
+                Label {
+                    Text(T("result.previous", previous.date.formatted(.dateTime.day().month().year()), old.word))
+                        .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "clock.arrow.circlepath").foregroundStyle(ZKStyle.mute)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(ZKStyle.line.opacity(0.6), in: RoundedRectangle(cornerRadius: ZKStyle.smallCorner, style: .continuous))
+                .accessibilityElement(children: .combine)
+            }
         }
     }
 
@@ -351,8 +378,8 @@ struct CheckResultContent: View {
 
     private func markedList(results: [IngredientResult], flagged: [IngredientResult]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            ZKRule(weight: ZKStyle.ruleMedium)
-            ZKLabel(T("result.read.marked"))
+            Text(T("result.read.marked")).font(ZKStyle.text(15, weight: .semibold)).foregroundStyle(ZKStyle.ink)
+                .accessibilityAddTraits(.isHeader)
             Self.markedText(results, flagged: flagged)
                 .font(ZKStyle.text(16))
                 .lineSpacing(6)
@@ -368,16 +395,32 @@ struct CheckResultContent: View {
                     return .systemAction
                 })
                 .accessibilityLabel(results.map { "\($0.ingredient.printed): \($0.worst.word)" }.joined(separator: ", "))
-            DisclosureGroup(isExpanded: $showAll) {
-                Text(reading.rawText).font(ZKStyle.text(13)).textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 6)
-            } label: {
-                Text(T("result.raw")).font(ZKStyle.text(14))
+            // Blindtest v2 Nr. 6: Originaltext und Berichtigen in einer gemeinsamen Karte.
+            VStack(alignment: .leading, spacing: 0) {
+                DisclosureGroup(isExpanded: $showAll) {
+                    Text(reading.rawText).font(ZKStyle.text(13)).textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 6)
+                } label: {
+                    Text(T("result.raw")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink)
+                }
+                .tint(ZKStyle.mute)
+                .frame(minHeight: 44)
+                ZKRule(weight: ZKStyle.ruleHair)
+                Button { editText = true } label: {
+                    HStack {
+                        Text(T("result.edit")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink)
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(ZKStyle.mute)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
-            Button { editText = true } label: { Text(T("result.edit")) }
-                .buttonStyle(ZKLinkButtonStyle())
-            ZKRule(weight: ZKStyle.ruleHair)
+            .padding(.horizontal, 16)
+            .zkCard(radius: 16)
+            .padding(.top, 4)
         }
     }
 
@@ -491,21 +534,26 @@ struct FootnoteRow: View {
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text("\(number)").font(ZKStyle.head(18)).foregroundStyle(result.worst.color).frame(minWidth: 16, alignment: .leading)
-            VStack(alignment: .leading, spacing: 4) {
+        // Blindtest v2 Nr. 6: jede Fußnote als weiße Karte, Nummer im runden Abzeichen in Markierungsfarbe, Wege als Pillen.
+        HStack(alignment: .top, spacing: 12) {
+            Text("\(number)")
+                .font(ZKStyle.text(14, weight: .bold, relativeTo: .footnote)).foregroundStyle(result.worst.color)
+                .frame(minWidth: 26, minHeight: 26)
+                .background(ZKStyle.marker, in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(result.displayName).font(ZKStyle.text(16, weight: .semibold))
-                    VerdictWord(text: result.worst.word, color: result.worst.color, size: 12)
+                    Text(result.displayName).font(ZKStyle.text(17, weight: .semibold))
+                    VerdictWord(text: result.worst.word, color: result.worst.color, size: 13)
                 }
                 if diets.count > 1 {
                     Text(diets.compactMap { diet in result.perDiet[diet].map { "\(diet.title): \($0.verdict.word)" } }.joined(separator: " · "))
                         .font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
                 }
                 ForEach(reasons, id: \.self) { line in
-                    Text(line.text).font(ZKStyle.text(15))
+                    Text(line.text).font(ZKStyle.text(15)).fixedSize(horizontal: false, vertical: true)
                     Text(line.disputed ? "\(line.basis) · \(T("rule.disputed"))" : line.basis)
-                        .font(ZKStyle.text(12)).foregroundStyle(ZKStyle.mute)
+                        .font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
                 }
                 if !result.ingredient.note.isEmpty {
                     Text(result.ingredient.note).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
@@ -513,17 +561,26 @@ struct FootnoteRow: View {
                 if result.overridden {
                     Text(T("result.overridden")).font(ZKStyle.text(13, weight: .semibold))
                 }
-                HStack(spacing: 18) {
-                    Button(T("result.knowmore"), action: onKnowMore)
-                    if let onLexicon { Button(T("result.lexicon"), action: onLexicon) }
-                    if let onAsk { Button(T("result.ask"), action: onAsk) }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { actions }
+                    VStack(alignment: .leading, spacing: 8) { actions }
                 }
-                .buttonStyle(ZKLinkButtonStyle())
+                .buttonStyle(ZKPillButtonStyle())
+                .padding(.top, 2)
             }
             Spacer(minLength: 0)
         }
         .foregroundStyle(ZKStyle.ink)
-        .padding(.vertical, 10)
+        .padding(16)
+        .zkCard(radius: 16)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(number). \(result.displayName): \(result.worst.word)")
+    }
+
+    @ViewBuilder private var actions: some View {
+        Button(T("result.knowmore"), action: onKnowMore)
+        if let onLexicon { Button(T("result.lexicon"), action: onLexicon) }
+        if let onAsk { Button(T("result.ask"), action: onAsk) }
     }
 }
 

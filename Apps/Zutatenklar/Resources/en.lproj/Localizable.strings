@@ -337,3 +337,13 @@
 "result.read.marked" = "Ingredients, as read";
 "shelf.waiting" = "Waiting for a reply · %d";
 "shelf.waiting.enter" = "Enter the reply";
+
+/* Blindtest v2 (15.12.2026) */
+"status.short.fits" = "nothing flagged";
+"status.short.unclear" = "unclear";
+"status.short.incomplete" = "incomplete";
+"status.short.conflicts" = "does not fit";
+"shelf.only.short" = "Kept";
+"shelf.more" = "More";
+"shelf.kept" = "kept";
+"tab.home" = "Home";

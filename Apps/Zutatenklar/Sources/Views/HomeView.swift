@@ -66,7 +66,7 @@ struct HomeView: View {
     private var labelFrame: some View {
         Button(action: onScan) {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("home.frame.label")).font(ZKStyle.label(15))
+                // Blindtest v2 Nr. 4: kein Formular-Etikett „Zutaten:“ mehr, die Karte beginnt mit der Aktion.
                 // Astra Runde 1: kein innerer Strich-Rahmen mehr, eine große eindeutige Aktion; die ganze Fläche ist der Knopf.
                 HStack(spacing: 14) {
                     Image(systemName: "camera.viewfinder").font(.system(size: 28, weight: .regular))
@@ -86,7 +86,7 @@ struct HomeView: View {
                 }
             }
             .foregroundStyle(ZKStyle.ink)
-            .padding(16)
+            .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .zkCard()
             .contentShape(Rectangle())
@@ -126,13 +126,12 @@ struct HomeView: View {
 
     private var questions: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZKRule(weight: ZKStyle.ruleMedium)
-            ZKLabel(openQuestions.count == 1 ? T("home.questions.one") : T("home.questions", openQuestions.count))
-                .padding(.vertical, 8)
-            ForEach(openQuestions.prefix(3)) { check in
+            SectionTitle(openQuestions.count == 1 ? T("home.questions.one") : T("home.questions", openQuestions.count))
+            ForEach(Array(openQuestions.prefix(3).enumerated()), id: \.element.id) { index, check in
+                if index > 0 { ZKRule(weight: ZKStyle.ruleHair) }
                 Button { opened = check } label: {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(check.displayName).font(ZKStyle.text(16, weight: .semibold)).lineLimit(1)
+                        Text(check.displayName).font(ZKStyle.text(16, weight: .semibold)).lineLimit(2)
                         Spacer()
                         if let asked = check.askedMakerAt {
                             Text(asked, format: .dateTime.day().month()).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
@@ -143,10 +142,11 @@ struct HomeView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                ZKRule(weight: ZKStyle.ruleHair)
             }
             Text(T("home.questions.hint")).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute).padding(.top, 8)
         }
+        .padding(16)
+        .zkCard()
     }
 
     // MARK: Erster Start
@@ -176,19 +176,26 @@ struct HomeView: View {
 
     private var recent: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZKRule(weight: ZKStyle.ruleMedium)
-            ZKLabel(T("home.recent")).padding(.vertical, 8)
-            ForEach(checks.prefix(4)) { check in
+            SectionTitle(T("home.recent"))
+            ForEach(Array(checks.prefix(4).enumerated()), id: \.element.id) { index, check in
+                if index > 0 { ZKRule(weight: ZKStyle.ruleHair) }
                 Button { opened = check } label: { CheckLine(check: check, profile: profile) }
                     .buttonStyle(.plain)
-                ZKRule(weight: ZKStyle.ruleHair)
             }
+            ZKRule(weight: ZKStyle.ruleHair)
             Button(action: onShowShelf) {
-                Text(T("home.all") + " ›").font(ZKStyle.text(15, weight: .semibold))
-                    .foregroundStyle(ZKStyle.ink).frame(minHeight: 44)
+                HStack {
+                    Text(T("home.all")).font(ZKStyle.text(15, weight: .semibold)).foregroundStyle(ZKStyle.accent)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(ZKStyle.mute)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }
+        .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 4)
+        .zkCard()
     }
 
     // MARK: E-Nummer nachschlagen
@@ -238,23 +245,36 @@ struct CheckLine: View {
     private var waiting: Bool { check.askedMakerAt != nil && !check.makerAnswered }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(check.displayName).font(ZKStyle.text(17, weight: .semibold)).lineLimit(1)
-                    .foregroundStyle(ZKStyle.ink)
-                let parts = [showsDate ? check.date.formatted(.dateTime.day().month()) : nil,
+        // Blindtest v2 Nr. 4: Name darf zweizeilig sein (nie abgeschnitten), Urteil als Pille in Zeile 2.
+        VStack(alignment: .leading, spacing: 6) {
+            Text(check.displayName).font(ZKStyle.text(17, weight: .semibold)).lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(ZKStyle.ink)
+            HStack(spacing: 8) {
+                StatusPill(status: status)
+                let parts = [showsDate ? check.date.formatted(.dateTime.day().month(.abbreviated)) : nil,
                              waiting ? T("shelf.asked") : nil].compactMap { $0 }
                 if !parts.isEmpty {
-                    Text(parts.joined(separator: " · ")).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
+                    Text(parts.joined(separator: " · ")).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute).lineLimit(1)
                 }
             }
-            Spacer(minLength: 8)
-            VerdictWord(text: status.word, color: status.color)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 10)
         .frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Abschnittstitel auf dem Start (15 pt halbfett statt grau-klein, Blindtest v2 Nr. 4).
+struct SectionTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View {
+        Text(text).font(ZKStyle.text(15, weight: .semibold)).foregroundStyle(ZKStyle.ink)
+            .padding(.bottom, 4)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -267,5 +287,20 @@ struct VerdictWord: View {
     var body: some View {
         Text(text).font(ZKStyle.label(size))
             .foregroundStyle(color).multilineTextAlignment(.trailing)
+    }
+}
+
+/// Urteil als kleine Pille: Symbol + Wort, 13 pt halbfett, Grund in Urteilsfarbe mit 12 % (Blindtest v2 Nr. 1).
+struct StatusPill: View {
+    let status: CheckStatus
+    var body: some View {
+        Label { Text(status.word).lineLimit(1) } icon: { Image(systemName: status.symbol) }
+            .labelStyle(.titleAndIcon)
+            .font(ZKStyle.text(13, weight: .semibold, relativeTo: .footnote))
+            .foregroundStyle(status.color)
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .background(status.color.opacity(0.12), in: Capsule())
+            .fixedSize()
+            .accessibilityElement(children: .combine)
     }
 }

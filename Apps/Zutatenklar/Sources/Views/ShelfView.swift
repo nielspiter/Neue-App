@@ -45,21 +45,21 @@ struct ShelfView: View {
             .searchable(text: $search, prompt: T("shelf.search"))
             .sheet(isPresented: $showList) { ShoppingListView() }
             .toolbar {
-                // Statt schwebendem Knopf: Kamera oben, damit nichts die Liste verdeckt.
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(action: onScan) { Label(T("scan.button"), systemImage: "camera") }
-                }
+                // Blindtest v2 Nr. 8: keine Kamera oben (der Mittelknopf reicht); Einkaufsliste und Teilen beschriftet im Menü „…“.
                 if !checks.isEmpty {
                     ToolbarItem(placement: .primaryAction) {
-                        Button { showList = true } label: {
-                            Label(T("list.title"), systemImage: checks.contains(where: \.onList) ? "cart.fill" : "cart")
+                        Menu {
+                            Button { showList = true } label: {
+                                Label(T("list.title"), systemImage: checks.contains(where: \.onList) ? "cart.fill" : "cart")
+                            }
+                            // A17: Daten nie einsperren. Export als Text, auch ohne Abo.
+                            ShareLink(item: ShelfExport.text(checks, profile: profile), subject: Text(T("shelf.export.subject"))) {
+                                Label(T("shelf.export"), systemImage: "square.and.arrow.up")
+                            }
+                        } label: {
+                            Label(T("shelf.more"), systemImage: "ellipsis.circle")
                         }
-                    }
-                    ToolbarItem(placement: .primaryAction) {
-                        // A17: Daten nie einsperren. Export als Text, auch ohne Abo.
-                        ShareLink(item: ShelfExport.text(checks, profile: profile), subject: Text(T("shelf.export.subject"))) {
-                            Label(T("shelf.export"), systemImage: "square.and.arrow.up")
-                        }
+                        .tint(ZKStyle.ink)
                     }
                 }
             }
@@ -80,16 +80,26 @@ struct ShelfView: View {
                 .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 20))
                 .listRowSeparator(.hidden)
                 .listRowBackground(ZKStyle.paper)
-            Toggle(T("shelf.only"), isOn: $onlyShelf)
-                .font(ZKStyle.text(15))
-                .tint(ZKStyle.ink)
-                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-                .listRowSeparator(.hidden)
-                .listRowBackground(ZKStyle.paper)
-            ZKRule(weight: ZKStyle.ruleMedium)
-                .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 0, trailing: 20))
-                .listRowSeparator(.hidden)
-                .listRowBackground(ZKStyle.paper)
+            // Blindtest v2 Nr. 8: „Nur gemerkte“ als Filter-Pille statt freistehendem Schalter.
+            HStack {
+                Button { onlyShelf.toggle() } label: {
+                    Label(T("shelf.only.short"), systemImage: onlyShelf ? "star.fill" : "star")
+                        .font(ZKStyle.text(15, weight: .semibold))
+                        .foregroundStyle(onlyShelf ? ZKStyle.onInk : ZKStyle.ink)
+                        .padding(.horizontal, 14).padding(.vertical, 8)
+                        .background(onlyShelf ? AnyShapeStyle(ZKStyle.ink) : AnyShapeStyle(ZKStyle.card), in: Capsule())
+                        .overlay(Capsule().strokeBorder(ZKStyle.line, lineWidth: onlyShelf ? 0 : 1))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("shelf.only"))
+                .accessibilityAddTraits(onlyShelf ? .isSelected : [])
+                Spacer()
+            }
+            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 4, trailing: 20))
+            .listRowSeparator(.hidden)
+            .listRowBackground(ZKStyle.paper)
             rows(visible)
         }
         .listStyle(.plain)
@@ -132,30 +142,29 @@ struct ShelfView: View {
             .filter { $0.worst == .unclear }.map(\.displayName).joined(separator: ", ")
     }
 
-    /// Zählleiste: je Urteil Striche, Zahl und Wort; Tippen filtert die Tabelle (noch einmal tippen: alle).
+    /// Zählleiste in einer weißen Karte: je Urteil Zahl, farbiger Punkt und kurzes Wort (darf zweizeilig sein, nie abgeschnitten);
+    /// Tippen filtert die Liste (noch einmal tippen: alle). Blindtest v2 Nr. 1.
     private func tally(_ counts: [CheckStatus: Int]) -> some View {
         let shown = CheckStatus.allCases.reversed().filter { (counts[$0] ?? 0) > 0 }
         return HStack(alignment: .top, spacing: 0) {
             ForEach(Array(shown.enumerated()), id: \.element) { index, s in
                 let n = counts[s] ?? 0
                 Button { filter = filter == s ? nil : s } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text("\(n)").font(ZKStyle.number(26))
-                            Text(String(repeating: "|", count: min(n, 12))).font(ZKStyle.head(18)).tracking(2)
-                                .foregroundStyle(s.color).lineLimit(1)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(n)").font(ZKStyle.number(28))
+                        HStack(alignment: .firstTextBaseline, spacing: 5) {
+                            Circle().fill(s.color).frame(width: 8, height: 8).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+                            Text(s.shortWord).font(ZKStyle.text(13, weight: .semibold)).foregroundStyle(ZKStyle.ink)
+                                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                         }
-                        Text(s.word).font(ZKStyle.label(11))
-                            .foregroundStyle(s.color).lineLimit(3).minimumScaleFactor(0.85)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .foregroundStyle(ZKStyle.ink)
-                    .padding(.leading, index == 0 ? 0 : 10)
-                    .padding(.vertical, 6)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 8)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .background(filter == s ? ZKStyle.marker.opacity(0.6) : Color.clear)
+                    .background(filter == s ? ZKStyle.marker : Color.clear, in: RoundedRectangle(cornerRadius: ZKStyle.smallCorner, style: .continuous))
                     .overlay(alignment: .leading) {
-                        if index > 0 { Rectangle().fill(ZKStyle.line).frame(width: 1) }
+                        if index > 0 && filter != s { Rectangle().fill(ZKStyle.line).frame(width: 1).padding(.vertical, 8) }
                     }
                     .contentShape(Rectangle())
                 }
@@ -164,6 +173,8 @@ struct ShelfView: View {
                 .accessibilityAddTraits(filter == s ? .isSelected : [])
             }
         }
+        .padding(6)
+        .zkCard()
     }
 
     @ViewBuilder private func rows(_ items: [Check]) -> some View {
@@ -203,17 +214,27 @@ struct ShelfRow: View {
     let status: CheckStatus
 
     var body: some View {
-        // Astra Runde 1: keine Datumsspalte mehr, Name und Urteil groß, Datum und Hinweis darunter.
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(check.displayName + (check.onShelf ? " ★" : "") + (check.onList ? " ☐" : ""))
+        // Blindtest v2 Nr. 1: Name zweizeilig, gemerkt = ein Mandarinen-Stern; Urteil als Pille in Zeile 2, Datum ohne Jahr.
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(check.displayName)
                     .font(ZKStyle.text(17, weight: .semibold))
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 6)
-                VerdictWord(text: status.word, color: status.color, size: 14)
+                if check.onList {
+                    Image(systemName: "cart").font(.system(size: 13, weight: .semibold)).foregroundStyle(ZKStyle.mute)
+                        .accessibilityLabel(T("list.title"))
+                }
+                if check.onShelf {
+                    Image(systemName: "star.fill").font(.system(size: 13, weight: .semibold)).foregroundStyle(ZKStyle.accent)
+                        .accessibilityLabel(T("shelf.kept"))
+                }
             }
-            Text(([check.date.formatted(.dateTime.day().month().year())] + (subtitle.isEmpty ? [] : [subtitle])).joined(separator: " · "))
-                .font(ZKStyle.text(14)).foregroundStyle(ZKStyle.mute).lineLimit(2)
+            HStack(alignment: .center, spacing: 8) {
+                StatusPill(status: status)
+                Text(([check.date.formatted(.dateTime.day().month(.abbreviated))] + (subtitle.isEmpty ? [] : [subtitle])).joined(separator: " · "))
+                    .font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute).lineLimit(2)
+            }
         }
         .foregroundStyle(ZKStyle.ink)
         .padding(.vertical, 4)

@@ -32,3 +32,19 @@ struct ZKLinkButtonStyle: ButtonStyle {
             .contentShape(Rectangle())
     }
 }
+
+/// Kleine getönte Pille in Mandarine (12 %) für Nebenwege an einer Karte („Ich weiß mehr“, „Im Lexikon“), Blindtest v2 Nr. 6.
+/// Trefffläche mindestens 44 pt hoch.
+struct ZKPillButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(ZKStyle.text(15, weight: .semibold))
+            .foregroundStyle(ZKStyle.accent)
+            .lineLimit(1)
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .background(ZKStyle.accent.opacity(0.12), in: Capsule())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+    }
+}

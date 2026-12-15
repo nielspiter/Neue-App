@@ -337,3 +337,13 @@
 "result.read.marked" = "Ingrediënten, zoals gelezen";
 "shelf.waiting" = "Wacht op antwoord · %d";
 "shelf.waiting.enter" = "Antwoord invoeren";
+
+/* Blindtest v2 (15.12.2026) */
+"status.short.fits" = "niets opvallends";
+"status.short.unclear" = "twijfelachtig";
+"status.short.incomplete" = "onvolledig";
+"status.short.conflicts" = "past niet";
+"shelf.only.short" = "Bewaard";
+"shelf.more" = "Meer";
+"shelf.kept" = "bewaard";
+"tab.home" = "Start";

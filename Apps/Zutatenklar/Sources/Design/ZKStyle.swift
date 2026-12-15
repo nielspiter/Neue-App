@@ -17,6 +17,12 @@ enum ZKStyle {
     static let marker = dyn(0xFFE2CC, 0x5A2A0E)       // Mandarinen-Tönung, nur hinter angestrichenen Zutaten
     static let onInk = dyn(0xFFFFFF, 0x111318)        // Schrift auf dem Hauptknopf
 
+    // MARK: Urteilsfarben (Blindtest v2 Nr. 3): eigenes Bernstein für „fraglich“, klar getrennt von Mandarine.
+    // Mandarine bleibt nur für Antippbares und Markierungen; Urteile haben ihre eigenen, gleich satten Farben.
+    static let fits = dyn(0x1F7A4D, 0x4CC38A)         // nichts Fragliches
+    static let unclear = dyn(0xB7791F, 0xE0A43A)      // fraglich (Bernstein, nicht Senfgelb)
+    static let conflicts = dyn(0xC0392B, 0xF0705F)    // passt nicht
+
     // MARK: Linien und Formen (fein, rund)
     static let ruleHeavy: CGFloat = 1
     static let ruleMedium: CGFloat = 1

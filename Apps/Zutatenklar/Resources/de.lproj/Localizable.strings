@@ -337,3 +337,13 @@
 "result.read.marked" = "Zutaten, wie gelesen";
 "shelf.waiting" = "Warten auf Antwort · %d";
 "shelf.waiting.enter" = "Antwort eintragen";
+
+/* Blindtest v2 (15.12.2026) */
+"status.short.fits" = "unauffällig";
+"status.short.unclear" = "fraglich";
+"status.short.incomplete" = "unvollständig";
+"status.short.conflicts" = "passt nicht";
+"shelf.only.short" = "Gemerkt";
+"shelf.more" = "Mehr";
+"shelf.kept" = "gemerkt";
+"tab.home" = "Start";
