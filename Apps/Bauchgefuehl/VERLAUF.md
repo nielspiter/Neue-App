@@ -27,3 +27,4 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 - 2026-12-15 04:04 Wien · Konto 2 · Prüflauf 49446736134 grün; Testversion „Trinota leicht“ auf TestFlight (Lauf 49449393678). Astra-Blindtest noch offen.
 - 2026-12-15 04:23 Wien · Konto 2 · Wecker-Runde · Astra wieder ohne Guthaben (gemeldet von Rezepte); Bildschirmfotos der echten App gestartet (Lauf 49454522064) für den nächsten Blindtest.
 - 2026-12-15 07:23 Wien · Konto 2 · Wecker-Runden (3 nachgeholt) · Echte Bildschirmfotos (grün) → Blindtest 74/100 (a ja, b eher KI) → 5 Punkte umgesetzt; Astra weiter ohne Guthaben.
+- 2026-12-15 07:36 Wien · Konto 2 · Prüflauf 49478909850 grün; TestFlight Trinota leicht (verbessert) Lauf 49479845673 grün.
