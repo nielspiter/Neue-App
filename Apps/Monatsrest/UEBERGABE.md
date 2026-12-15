@@ -3,9 +3,16 @@
 Chat: „1 App-Programmierung › Haushaltsbuch“ (Konto 2, Startauftrag `koordination/start/haushaltsbuch.md` auf cznay1) · Zweig `claude/haushaltsbuch-leitbild` (von `claude/project-thread-hebc7k`)
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-haushaltsbuch · Entscheidungen: `koordination/entscheidungen/haushaltsbuch.md` (cznay1)
 Nachfolger ab 14.12.2026 ca. 22:00 Wien: „1 App-Programmierung › Haushaltsbuch (Teil 2)“ (session_017o49zBhgb4gWVDE2V2hH2h); Wecker „Wecker › Haushaltsbuch (Teil 2) (stündlich)“ (trig_01WbWgHLkHp28QXTj3E3w31m) zeigt auf ihn. Keinen weiteren anlegen.
-Offen jetzt: Prüflauf CI 49339122146 (claude/haushaltsbuch-leitbild) auswerten und grün machen.
+Besitzer ab 15.12.2026 ca. 03:30 Wien: „(Teil 3)“ (session_017o49zEe4t8tvzosWZ6yW8n), Wecker trig_01SVJfsC9geit4hSqgBurGqL zeigt auf ihn.
+Offen jetzt: Prüflauf 49441808819 (baut auf dem Mac-Rechner), Astra-Runde 2 (entwuerfe/abstimmung.md).
 
 ## Stand (neueste oben)
+- 15.12.2026 ca. 03:40 Wien (Teil 3): **Astra Runde 1 ausgewertet** (entwuerfe/abstimmung.md): Einigkeit Monat/Tippen/Buchungen/Fix V2; Astra wählt Bon V4
+  („Foto mit Nummern“), Töpfe V3 (feine Balken), Profil V5, Stil Kobaltluft (Gleichstand mit Frühlicht). Gemeinsamer Wert: Bon V4 und Töpfe V3 vorn,
+  Profil offen (81:80), Stil bleibt Frühlicht. Pflicht-Änderungen aus Astras Kritik in abstimmung.md (Datenschutz-Satz, Töpfe-Balken = Rest, Bon prüfen …).
+  Runde 2 wird vorbereitet: Astras 14 eigene Entwürfe (Stil Tagspur) gerendert nach entwuerfe/astra/, blindes Paket aller Varianten astra-eingabe-v3/
+  (Schlüssel astra-schluessel-v3.md), Claude-Blindbewerter → pruefer_runde2.json; danach Astra-Zeile frage-prio-design-monatsrest-v3-1 auf cznay1.
+  Umbau Bon/Töpfe/Profil erst nach Runde 2 (vermeidet Doppelarbeit). Fixkosten werden bereits nicht doppelt abgezogen (Budget.swift fixedID).
 - 15.12.2026 ca. 02:55 Wien (Teil 2 → Teil 3): Prüflauf 49408931912 scheiterte nur an einer überzähligen „}“ in ProfileView.swift:239 → behoben,
   **neuer Prüflauf 49441808819 läuft** (weitere Compilerfehler waren hinter dem Parserfehler verdeckt, also Log genau lesen). Klammer-/Klammerpaar-Prüfung
   aller Monatsrest-Swift-Dateien ausgeglichen. Nachfolger „(Teil 3)“ übernimmt; Wecker auf ihn umgestellt.
