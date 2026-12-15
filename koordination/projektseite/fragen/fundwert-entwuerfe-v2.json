@@ -2,7 +2,7 @@
  "id": "fundwert-entwuerfe-v2",
  "projekt": "fundwert",
  "titel": "Estimaro: neues leichtes Aussehen „Wertklammer“ (Runde v2, zum Ansehen)",
- "text": "Nach Ihrer Vorgabe „leicht, modern, menschlich, kein Beige“ ist das alte Aussehen ersetzt. Astra hat die beste Idee beigesteuert: Die geschätzte Wertspanne steht immer in zwei offenen Klammern – das zeigt „möglicher Bereich, kein fester Preis“ und wird zum Markenzeichen. Claude hat sie übernommen und mit gewöhnlichen Handyfotos in zwei Farben geprüft; ein unabhängiger Prüfer wählte Orange (Kobalt wirkte wie eine Bank-App, Schwarz wie Cal AI). Die App ist darauf umgestellt. Astra bestätigt gerade die Farbe. Vorab freigegeben, Sie können jederzeit anders wählen.",
+ "text": "Nach Ihrer Vorgabe „leicht, modern, menschlich, kein Beige“ ist das alte Aussehen ersetzt. Astra hat die beste Idee beigesteuert: Die geschätzte Wertspanne steht immer in zwei offenen Klammern – das zeigt „möglicher Bereich, kein fester Preis“ und wird zum Markenzeichen. Claude hat sie übernommen und mit gewöhnlichen Handyfotos in zwei Farben geprüft; ein unabhängiger Prüfer wählte Orange (Kobalt wirkte wie eine Bank-App, Schwarz wie Cal AI). Astra hat in Runde 2 zugestimmt („einig“): Claude und Astra wählen beide die Wertklammer in Orange. Die App ist darauf umgestellt. Vorab freigegeben, Sie können jederzeit anders wählen.",
  "stile": [
   {
    "name": "Wertklammer Orange",

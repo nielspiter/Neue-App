@@ -344,9 +344,9 @@
    "nr": "14.11",
    "phase": "Entwurf",
    "titel": "Projektstandard Design (23:25): Grundstil umstellen, Entwürfe v2, Blindtest Claude + Astra",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-15",
-   "ergebnis": "Abstimmung Claude + Astra: Astras Idee „Wertklammer“ (Spanne in offenen Klammern) übernommen, Farbe Orange nach Claude-Prüfer (4,15 Punkte), eingebaut; Prüflauf mit Auktionslicht grün; Astra Runde 2 bestätigt die Farbe.",
+   "ergebnis": "Claude + Astra einig (Runde 2): Grundstil „Wertklammer“ in Orange #CC3F0B – die geschätzte Spanne steht in offenen Klammern; eingebaut, Prüfläufe grün.",
    "link": "Apps/Fundwert/entwuerfe/v3/jpg2/tafel-klammer-orange.jpg",
    "stunden": 3
   },
@@ -509,7 +509,7 @@
    "stunden": 1.5
   }
  ],
- "aktualisiert": "2026-12-15 02:40",
+ "aktualisiert": "2026-12-15 03:30",
  "von": "Konto 2 (Teil 4)",
  "links": [
   {
@@ -533,10 +533,10 @@
  ],
  "ampel": "gruen",
  "fortschritt": 60,
- "stand": "Neues Aussehen „Wertklammer“: Weiß, Orange nur für das Wichtigste, die geschätzte Spanne steht immer in offenen Klammern (Idee von Astra). Eingebaut; der vorige Prüflauf (Auktionslicht) war grün, die App wurde gebaut.",
+ "stand": "Aussehen entschieden: Claude und Astra sind sich einig auf „Wertklammer“ in Orange (Weiß, feine Karten, die Wertspanne in offenen Klammern). Eingebaut; die Prüfläufe sind grün, die App wird gebaut.",
  "stand_datum": "2026-12-15",
  "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
- "naechstes": "Prüflauf der Wertklammer, Astra-Bestätigung der Farbe, restliche Bildschirm-Details, dann Testversion.",
+ "naechstes": "Restliche Bildschirm-Details nach dem Entwurf, dann erste Testversion (TestFlight).",
  "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja, Name „Fundwert“ prüfen, Abos in App Store Connect.",
  "meilensteine": [
   {
@@ -644,6 +644,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-15 03:30",
+   "text": "Design entschieden: Claude + Astra einig auf „Wertklammer“ in Orange; eingebaut, Prüflauf grün."
+  },
   {
    "datum": "2026-12-15 00:25",
    "text": "Aussehen nach Ihrem Design-Standard neu: Auktionslicht (Weiß, Orange nur für das Wichtigste) als Platz 1 nach drei Prüfrunden eingebaut."
