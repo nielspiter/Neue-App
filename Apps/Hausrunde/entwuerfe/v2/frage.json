@@ -1,0 +1,183 @@
+{
+ "id": "laufen-entwuerfe-v2",
+ "projekt": "laufen",
+ "status": "offen",
+ "typ": "ansehen",
+ "titel": "Hausrunde (Laufen & Rad): neue leichte Entwürfe (Fassung 2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht und modern, Vorbild Cal AI“ sind alle sechs Bildschirme neu und hell gezeichnet, in drei Grundstilen. Ein unabhängiger Prüfer, der nur die Bilder sah, fand „Reflex“ (Weiß, Schwarz, ein Neon-Gelb wie der Reflexstreifen einer Laufjacke) am besten. Astra bewertet gerade dieselben Bilder und bringt eigene Vorschläge; danach wird der Sieger eingebaut. Vorab freigegeben, Sie können jederzeit anders wählen. Die alten Entwürfe bleiben erhalten.",
+ "optionen": [
+  {
+   "id": "A",
+   "text": "Morgenlauf",
+   "empfehlung": false
+  },
+  {
+   "id": "B",
+   "text": "Reflex",
+   "empfehlung": true
+  },
+  {
+   "id": "C",
+   "text": "Tartan",
+   "empfehlung": false
+  }
+ ],
+ "bildschirme": [
+  {
+   "titel": "Heute",
+   "varianten": [
+    {
+     "name": "Morgenlauf",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/A-Heute.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Kühler Morgen: frisches Blau, Minze nur für das Bestzeit-Ich.",
+     "marke": ""
+    },
+    {
+     "name": "Reflex",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/B-Heute.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Reflexstreifen der Laufjacke: Weiß, Schwarz, Neon-Gelb nur als Fläche. Vom unabhängigen Prüfer am besten bewertet.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Tartan",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/C-Heute.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Rote Stadionbahn: Rot als Akzent (Nachteil: Rot heißt in der App auch „Zeit verloren“).",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Aufzeichnen",
+   "varianten": [
+    {
+     "name": "Morgenlauf",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/A-Aufzeichnen.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Kühler Morgen: frisches Blau, Minze nur für das Bestzeit-Ich.",
+     "marke": ""
+    },
+    {
+     "name": "Reflex",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/B-Aufzeichnen.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Reflexstreifen der Laufjacke: Weiß, Schwarz, Neon-Gelb nur als Fläche. Vom unabhängigen Prüfer am besten bewertet.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Tartan",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/C-Aufzeichnen.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Rote Stadionbahn: Rot als Akzent (Nachteil: Rot heißt in der App auch „Zeit verloren“).",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Auswertung",
+   "varianten": [
+    {
+     "name": "Morgenlauf",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/A-Auswertung.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Kühler Morgen: frisches Blau, Minze nur für das Bestzeit-Ich.",
+     "marke": ""
+    },
+    {
+     "name": "Reflex",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/B-Auswertung.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Reflexstreifen der Laufjacke: Weiß, Schwarz, Neon-Gelb nur als Fläche. Vom unabhängigen Prüfer am besten bewertet.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Tartan",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/C-Auswertung.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Rote Stadionbahn: Rot als Akzent (Nachteil: Rot heißt in der App auch „Zeit verloren“).",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Runden",
+   "varianten": [
+    {
+     "name": "Morgenlauf",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/A-Runden.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Kühler Morgen: frisches Blau, Minze nur für das Bestzeit-Ich.",
+     "marke": ""
+    },
+    {
+     "name": "Reflex",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/B-Runden.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Reflexstreifen der Laufjacke: Weiß, Schwarz, Neon-Gelb nur als Fläche. Vom unabhängigen Prüfer am besten bewertet.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Tartan",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/C-Runden.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Rote Stadionbahn: Rot als Akzent (Nachteil: Rot heißt in der App auch „Zeit verloren“).",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Verlauf",
+   "varianten": [
+    {
+     "name": "Morgenlauf",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/A-Verlauf.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Kühler Morgen: frisches Blau, Minze nur für das Bestzeit-Ich.",
+     "marke": ""
+    },
+    {
+     "name": "Reflex",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/B-Verlauf.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Reflexstreifen der Laufjacke: Weiß, Schwarz, Neon-Gelb nur als Fläche. Vom unabhängigen Prüfer am besten bewertet.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Tartan",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/C-Verlauf.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Rote Stadionbahn: Rot als Akzent (Nachteil: Rot heißt in der App auch „Zeit verloren“).",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Ich",
+   "varianten": [
+    {
+     "name": "Morgenlauf",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/A-Ich.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Kühler Morgen: frisches Blau, Minze nur für das Bestzeit-Ich.",
+     "marke": ""
+    },
+    {
+     "name": "Reflex",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/B-Ich.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Reflexstreifen der Laufjacke: Weiß, Schwarz, Neon-Gelb nur als Fläche. Vom unabhängigen Prüfer am besten bewertet.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Tartan",
+     "bild_repo": "Apps/Hausrunde/entwuerfe/v2/bilder/C-Ich.jpg",
+     "zweig": "claude/laufen-leitbild",
+     "text": "Rote Stadionbahn: Rot als Akzent (Nachteil: Rot heißt in der App auch „Zeit verloren“).",
+     "marke": ""
+    }
+   ]
+  }
+ ]
+}

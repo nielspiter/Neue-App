@@ -1,6 +1,6 @@
 // Erzeugt quellen/*.html und rendert bilder/ (node build.js [nurQuellen])
 const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', 'alt');
 const stile = require('./stile');
 const BS = [['Heute', 's_heute'], ['Aufzeichnen', 's_auf'], ['Auswertung', 's_ausw'], ['Runden', 's_runden'], ['Verlauf', 's_verlauf'], ['Ich', 's_ich']]
   .filter(([, f]) => fs.existsSync(path.join(__dirname, f + '.js')))

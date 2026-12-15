@@ -1,6 +1,6 @@
 // Erzeugt stile.json, frage.json, auswahl.html und bewertung.md (node ausgabe.js)
 const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', 'alt');
 const { BS } = require('./build.js');
 const stile = require('./stile');
 const G = { A: .25, B: .2, C: .15, D: .1, E: .2, F: .1 };
