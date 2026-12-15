@@ -1,6 +1,6 @@
 # Übergabe Lichtprobe (Foto-/Video-Bearbeitung, Projekt-id fotobearbeitung)
 
-Stand 14.12.2026 ca. 23:15 Wien · Konto 2 · Chat „1 App-Programmierung › Foto-/Video-Bearbeitung (Teil 2)“ · Zweig `claude/fotobearbeitung-leitbild` (von hebc7k).
+Stand 15.12.2026 ca. 03:35 Wien · Konto 2 · Chat „1 App-Programmierung › Foto-/Video-Bearbeitung (Teil 3)“ · Zweig `claude/fotobearbeitung-leitbild` (von hebc7k).
 
 ## Erledigt
 - Leitbild CapCut (LEITBILD.md), Soll mit Nische und „Kein KI-Look“ (SOLL.md), APP.md.
@@ -20,9 +20,18 @@ Stand 14.12.2026 ca. 23:15 Wien · Konto 2 · Chat „1 App-Programmierung › F
 - NAME GEWECHSELT: App heißt jetzt **Gradino** (marke/ENTSCHEIDUNG.md, Einigung Claude + Astra Runde 1), Symbol Stufen-G. Ordner/Bundle-ID bleiben „lichtprobe“. Früher: „Lichtprobe“ fiel nach SOLL.md 19:50 durch. Claude-Liste: marke/namen-claude.md (Platz 1 Aplomb). Astra-Auftrag frage-name-lichtprobe-1 in anfrage.txt (cznay1).
 - Astra: OpenAI-Guthaben leer (HUERDEN.md „alle Apps (Astra)“) – Entwurfs- und Namensläufe brechen ab. Nach Aufladen: gegenlesen.yml per workflow_dispatch auf cznay1 starten.
 
+- Teil 3 (15.12. nachts): DESIGN v2 nach Projektstandard (koordination/DESIGN_STANDARD.md, Auftrag 23:05/23:25): alte Entwürfe nach entwuerfe/alt/,
+  neu werkzeug/bauen_v2.py → auswahl.html, bilder/ (A/B/C = Stufenlicht/Magentaprobe/Graukeil × 5 Bildschirme × 4), blinde Tafeln + schluessel-v2.json.
+  Zweitprüfer blind: Graukeil 3,95, Stufenlicht 3,90 → Mischung „Stufenlicht v2“ eingebaut (Farbmischkopf.swift: Weiß, schwarzer Pillenknopf, Cyan nur Markierungen,
+  Gelb nur gewählte Stufe, SF Pro, Radius 20; Recipe-Theme angepasst). Bezahlseite = Kern-Variante `.calm` (eigener Preiszettel bräuchte Kern-Haken).
+  Astra-Auftrag frage-prio-design-gradino-v2-1 (Blindbewertung + 3 Astra-Grundstile) auf cznay1. Frage fotobearbeitung-entwuerfe-v2.json, Stilregister ergänzt.
+  Astra-Entwurf-1 „Küstenabzug“ fällt nach Standard durch (Rosa-Papier). CI-Läufe nach Commits 3aea6dfa/3a561451 prüfen!
+
 ## Nächste Schritte (in dieser Reihenfolge)
+0. CI-Lauf für 3a561451 prüfen (Swift-Umbau Stil). Astra-Ergebnis docs/qualitaet/gegenlesen/frage-prio-design-gradino-v2-1.md abholen, mit bewertung.md zusammenführen
+   (Befund-Bildschirm: Zweitprüfer wollte „Nacheinander“ V3, gebaut ist Liste V2), Runde 2 falls uneinig, Platz 1 bauen, Verbesserungsliste aus bewertung.md einbauen.
 1. TestFlight erneut, sobald der App-Eintrag da ist (koordination/projektseite/antworten/ prüfen). Höchstens 1 Upload je Tag.
-2. Eigene Bezahlseite „Preiszettel“ (Platz 1, entwuerfe/bilder/5-2.jpg) statt Kern-Bezahlseite; Schriften Sometype Mono + Hanken Grotesk mit OFL-Lizenz einbinden.
+2. (15.12.: Bezahlseite Kern `.calm`; Schriften jetzt SF Pro nach Standard, keine OFL-Schriften nötig.)
 3. (erledigt 14.12.: Gradino) – offen nur: formale Marken-/App-Store-/Domain-Prüfung. Alt: sobald Astra wieder läuft, Ergebnis frage-name-lichtprobe-1 abholen, blind gemeinsam bewerten (bis 3 Runden), Marken-/App-Store-/Domain-Prüfung,
    dann Name zentral tauschen (AppRecipe.displayName, project.yml CFBundleDisplayName, InfoPlist.strings, Texte mit „Lichtprobe“), Symbol (icon_motif.py) neu.
    Bis dahin ersatzweise Blindbewertung durch einen Claude-Unter-Agenten möglich (als Annahme in entscheidungen/fotobearbeitung.md).
