@@ -41,4 +41,6 @@ Stand 14.12.2026 22:15 Wien. Zweig claude/laufen-leitbild (von claude/project-th
 Entwürfe fertig 14.12. (erledigt) · TestFlight 22.12. · Rückmeldung/Sprachen 8.1.2027 · App Store 25.1.2027 (nach Ja des Inhabers).
 
 ## Wecker
-„Wecker › Laufen & Rad (Teil 2) (stündlich)“ (trig_015zt4jhhn3sYSy5SGkX5xWf) weckt Teil 2 (session_017o49zBmDB41XsvfG6G8v13). Alter Wecker von Teil 1 (trig_01MjEYe1LXAUKADEAsBxz1ri) soll die Steuerung löschen. Keinen weiteren anlegen.
+„Wecker › Laufen & Rad (Teil 3) (stündlich)“ (trig_01TxCGrwAqtoqADXn7zjfAme, Minute 4) weckt Teil 3 (session_017o49zEAC5oGu8E13ppKja5).
+Alter Wecker Teil 2 (trig_015zt4jhhn3sYSy5SGkX5xWf) konnte nicht gelöscht werden (Freigabe verweigert) → Steuerung bitte löschen; Teil 2 beendet Runden still.
+Ältester Wecker Teil 1 (trig_01MjEYe1LXAUKADEAsBxz1ri) ebenfalls durch die Steuerung löschen. Keinen weiteren anlegen.
