@@ -105,49 +105,53 @@ struct RootView: View {
     }
 }
 
-/// Auswahl hinter dem Plus (Entwurf „Plus als Daumen-Raster“, Platz 1 in `entwuerfe/bewertung.md`):
-/// Abschuss als großer Signal-Block unten in der Daumenzone, die übrigen Einträge als schlichte große Zeilen
-/// ohne Untertitel und ohne Symbol-Spalte (SOLL.md 6a „Kein KI-Look“), feine Trennlinien (Projektstandard Design).
+/// Auswahl hinter dem Plus (Blindtest-Runde 2, `entwuerfe/v4/blindtest.md`): ruhiges Raster aus vier Kacheln mit eigenen Linien-Symbolen,
+/// Abschuss oben über die ganze Breite zuerst (gelbe Fläche, schwarze Schrift), darunter Sichtung, Einrichtung und Revier zeichnen.
 struct EntryMenu: View {
     let onPick: (EntryKind) -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(T("entry.title")).jkRole(.bodyStrong)
+                Text(T("entry.title")).font(JKFont.heading(22))
                 Spacer()
                 Button(T("common.close")) { dismiss() }.jkRole(.bodyStrong)
             }
-            .padding(.bottom, 8)
-            ForEach([EntryKind.sighting, .facility, .revier]) { kind in
-                Button { onPick(kind) } label: {
-                    HStack {
-                        Text(kind.title).font(JKFont.heading(20)).foregroundStyle(.primary)
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.body.weight(.bold)).foregroundStyle(.secondary)
-                    }
-                    .frame(minHeight: 56)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                Rectangle().fill(AppRecipe.hairline).frame(height: 1).accessibilityHidden(true)
-            }
-            Spacer(minLength: 12)
             Button { onPick(.harvest) } label: {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(EntryKind.harvest.title).font(JKFont.heading(28))
-                    Text(EntryKind.harvest.detail).jkRole(.note)
+                HStack(spacing: 14) {
+                    Image(systemName: EntryKind.harvest.symbol).font(.title2.weight(.semibold))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(EntryKind.harvest.title).font(JKFont.heading(24))
+                        Text(EntryKind.harvest.detail).jkRole(.note)
+                    }
+                    Spacer(minLength: 0)
                 }
                 .foregroundStyle(AppRecipe.onSignal)
-                .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
-                .padding(.horizontal, 16)
+                .padding(16)
+                .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
                 .background(AppRecipe.signal, in: RoundedRectangle(cornerRadius: AppRecipe.cardRadius, style: .continuous))
             }
             .buttonStyle(.plain)
-            .accessibilityHint(EntryKind.harvest.detail)
+            HStack(spacing: 12) {
+                ForEach([EntryKind.sighting, .facility, .revier]) { kind in
+                    Button { onPick(kind) } label: {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Image(systemName: kind.symbol).font(.title3).foregroundStyle(AppRecipe.ink)
+                            Text(kind.title).jkRole(.bodyStrong).foregroundStyle(.primary)
+                                .lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+                        .jkCard()
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            Spacer(minLength: 0)
         }
         .padding(16)
+        .background(Color(uiColor: .systemGroupedBackground))
     }
 }
 
