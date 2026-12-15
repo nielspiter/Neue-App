@@ -35,7 +35,7 @@ Stand 15.12.2026 ca. 03:45 Wien · Konto 2 · Chat „1 App-Programmierung › �
   Wörterbuch: Fundstellen-Karte „In Ihren Seiten gefunden“ + „Gefunden in: <Seite>“ statt Daumenregister A–Z. Lineal hatte schon keine Prozentzahl.
   Offen: doppelter Foto-Einstieg (großer Knopf + Menü) prüfen; Ich ruhiger (Preistabelle raus aus Einstellungen).
 - **Diese Swift-Änderungen sind noch NICHT gebaut** (alle [skip ci]). Bau-Lauf 49444337078 + Bildschirmfotos 49444422672 (Commit 94074554) und
-  TestFlight 49443494803 – CI 49444337078 GRÜN (94074554, UV-Licht). Fotos-Lauf 49444422672 abgebrochen (veraltet), ersetzt durch Bau-Lauf 2 mit [fotos] über alle Teil-4-Änderungen. Danach: nächster Bau-Lauf mit `[fotos]` über alles (Lauf 2 des Tages).
+  TestFlight 49443494803 – CI 49444337078 GRÜN (94074554, UV-Licht). Fotos-Lauf 49444422672 abgebrochen (veraltet), ersetzt durch Bau-Lauf 2: CI 49446059725 GRÜN (402fbd16, alle Teil-4-Änderungen); Fotos-Lauf 49446152641 wartet. Danach: nächster Bau-Lauf mit `[fotos]` über alles (Lauf 2 des Tages).
 - Danach: Design-Blindtest mit den neuen Bildschirmfotos (Unter-Agent + Astra, Cal-AI-Bezug), App-Store-Beschreibung je Sprache.
 
 ## Stand Teil 3 (15.12. ~03:40 Wien) – für Teil 4 zuerst lesen
