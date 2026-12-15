@@ -176,8 +176,8 @@
 "value.top" = "Boven";
 "value.bottom" = "Onder";
 "value.pulse" = "Pols";
-"today.goal" = "mmHg · Uw ingevoerde doel: %@";
-"today.goal.none" = "mmHg · Geen doel ingevoerd";
+"today.goal" = "Uw ingevoerde doel: %@ mmHg";
+"today.goal.none" = "Geen doel ingevoerd";
 "today.done" = "Ingevoerd %@";
 "today.reminderAt" = "Herinnering %@";
 "today.open" = "nog open";

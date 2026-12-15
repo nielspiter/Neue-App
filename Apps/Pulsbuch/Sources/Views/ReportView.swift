@@ -53,6 +53,7 @@ struct ReportView: View {
                         .overlay(RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(Praxis.line, lineWidth: Praxis.border))
                     NotADoctorLine()
                 }
+                .padding(.bottom, 16)
                 .padding(.horizontal, Praxis.gutter)
                 .padding(.vertical, 8)
             }
@@ -86,18 +87,18 @@ struct ReportView: View {
                     ForEach(Array(values.enumerated()), id: \.offset) { _, r in
                         BarMark(x: .value(T("report.col.date"), r.date, unit: .hour),
                                 yStart: .value("mmHg", r.diastolic), yEnd: .value("mmHg", r.systolic), width: .fixed(period == .week ? 10 : 4))
-                            .foregroundStyle(r.daypart == .evening ? Praxis.accent.opacity(0.35) : Praxis.accent)
+                            .foregroundStyle(r.daypart == .evening ? Praxis.data.opacity(0.3) : Praxis.data)
                     }
                     if let target {
                         RuleMark(y: .value("mmHg", target.systolicBelow))
                             .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4])).foregroundStyle(Praxis.ink)
                             .annotation(position: .top, alignment: .leading) {
-                                Text(T("report.target.top", target.systolicBelow)).font(Praxis.text(13, .semibold)).foregroundStyle(Praxis.ink)
+                                Text(T("report.target.top", target.systolicBelow)).font(Praxis.text(15, .semibold)).foregroundStyle(Praxis.ink)
                             }
                         RuleMark(y: .value("mmHg", target.diastolicBelow))
                             .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4])).foregroundStyle(Praxis.ink)
                             .annotation(position: .bottom, alignment: .leading) {
-                                Text(T("report.target.bottom", target.diastolicBelow)).font(Praxis.text(13, .semibold)).foregroundStyle(Praxis.ink)
+                                Text(T("report.target.bottom", target.diastolicBelow)).font(Praxis.text(15, .semibold)).foregroundStyle(Praxis.ink)
                             }
                     }
                 }
@@ -105,7 +106,7 @@ struct ReportView: View {
                 .chartYAxis {
                     AxisMarks(position: .leading, values: .stride(by: 20)) { _ in
                         AxisGridLine().foregroundStyle(Praxis.soft)
-                        AxisValueLabel().font(Praxis.number(12, .regular, relativeTo: .caption))
+                        AxisValueLabel().font(Praxis.number(14, .regular, relativeTo: .footnote))
                     }
                 }
                 .chartYAxisLabel("mmHg", position: .topLeading)
@@ -116,7 +117,7 @@ struct ReportView: View {
     }
 
     private func legendSwatch(filled: Bool) -> some View {
-        Rectangle().fill(filled ? Praxis.accent : Praxis.accent.opacity(0.35)).frame(width: 12, height: 16)
+        Rectangle().fill(filled ? Praxis.data : Praxis.data.opacity(0.3)).frame(width: 12, height: 16)
             .accessibilityHidden(true)
     }
 

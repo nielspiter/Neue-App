@@ -176,8 +176,8 @@
 "value.top" = "Máxima";
 "value.bottom" = "Mínima";
 "value.pulse" = "Pulso";
-"today.goal" = "mmHg · A sua meta registada: %@";
-"today.goal.none" = "mmHg · Nenhuma meta registada";
+"today.goal" = "A sua meta registada: %@ mmHg";
+"today.goal.none" = "Nenhuma meta registada";
 "today.done" = "Registado %@";
 "today.reminderAt" = "Lembrete %@";
 "today.open" = "por fazer";

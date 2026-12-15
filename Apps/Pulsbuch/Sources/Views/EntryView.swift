@@ -138,7 +138,7 @@ struct EntryView: View {
         .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
         .overlay {
             RoundedRectangle(cornerRadius: Praxis.radius)
-                .strokeBorder(focus == field ? Praxis.accent : Praxis.line, lineWidth: focus == field ? 3 : Praxis.border)
+                .strokeBorder(focus == field ? Praxis.data : Praxis.line, lineWidth: focus == field ? 3 : Praxis.border)
         }
         .onTapGesture { focus = field }
     }

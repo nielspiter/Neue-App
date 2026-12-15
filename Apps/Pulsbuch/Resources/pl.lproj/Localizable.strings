@@ -176,8 +176,8 @@
 "value.top" = "Górne";
 "value.bottom" = "Dolne";
 "value.pulse" = "Tętno";
-"today.goal" = "mmHg · Twój wpisany cel: %@";
-"today.goal.none" = "mmHg · Nie wpisano celu";
+"today.goal" = "Twój wpisany cel: %@ mmHg";
+"today.goal.none" = "Nie wpisano celu";
 "today.done" = "Wpisano %@";
 "today.reminderAt" = "Przypomnienie %@";
 "today.open" = "jeszcze nie";

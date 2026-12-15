@@ -6,6 +6,7 @@ import PhotoCore
 /// Profil „Ich“ (Entwurf Profil-A1): Gruppen Messen, Daten, Konto. Eigene Ansicht statt `CoreSettingsView`, weil dessen
 /// Datenschutz-Block von Fotos und KI spricht – Pulsbuch überträgt nichts.
 struct MeView: View {
+    @Environment(\.dismiss) private var dismissSettings
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
@@ -67,7 +68,11 @@ struct MeView: View {
                     Text(T("disclaimer.long")).textRole(.note)
                 }
             }
-            .navigationTitle(T("tab.me"))
+            .navigationTitle(T("settings.open"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismissSettings() } }
+            }
             .manageSubscriptionsSheet(isPresented: $showManage)
             .onChange(of: plan) { _, newValue in
                 newValue.save()

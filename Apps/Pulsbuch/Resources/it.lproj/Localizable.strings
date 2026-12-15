@@ -176,8 +176,8 @@
 "value.top" = "Massima";
 "value.bottom" = "Minima";
 "value.pulse" = "Polso";
-"today.goal" = "mmHg · Il suo obiettivo inserito: %@";
-"today.goal.none" = "mmHg · Nessun obiettivo inserito";
+"today.goal" = "Il suo obiettivo inserito: %@ mmHg";
+"today.goal.none" = "Nessun obiettivo inserito";
 "today.done" = "Inserita %@";
 "today.reminderAt" = "Promemoria %@";
 "today.open" = "ancora da fare";

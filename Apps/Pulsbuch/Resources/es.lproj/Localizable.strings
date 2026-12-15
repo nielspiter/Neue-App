@@ -176,8 +176,8 @@
 "value.top" = "Alta";
 "value.bottom" = "Baja";
 "value.pulse" = "Pulso";
-"today.goal" = "mmHg · Su objetivo anotado: %@";
-"today.goal.none" = "mmHg · Sin objetivo anotado";
+"today.goal" = "Su objetivo anotado: %@ mmHg";
+"today.goal.none" = "Sin objetivo anotado";
 "today.done" = "Anotado %@";
 "today.reminderAt" = "Recordatorio %@";
 "today.open" = "pendiente";

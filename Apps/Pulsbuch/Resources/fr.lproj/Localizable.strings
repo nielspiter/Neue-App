@@ -176,8 +176,8 @@
 "value.top" = "Haut";
 "value.bottom" = "Bas";
 "value.pulse" = "Pouls";
-"today.goal" = "mmHg · Votre objectif saisi : %@";
-"today.goal.none" = "mmHg · Aucun objectif saisi";
+"today.goal" = "Votre objectif saisi : %@ mmHg";
+"today.goal.none" = "Aucun objectif saisi";
 "today.done" = "Saisi %@";
 "today.reminderAt" = "Rappel %@";
 "today.open" = "pas encore";

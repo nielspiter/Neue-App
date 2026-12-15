@@ -9,11 +9,13 @@ enum Praxis {
     // MARK: Farben (hell / dunkel)
     static let ink = dyn(0x111827, 0xF3F4F6)          // Schrift
     static let mute = dyn(0x4B5563, 0xB4BAC4)         // Nebenschrift (dunkler für 50+, Blindtest 15.12.)
-    static let accent = dyn(0xC2255C, 0xFF6B9B)       // Himbeere, nur sparsam: Säule, aktiver Reiter, Auswahl
-    static let action = dyn(0x111827, 0xF3F4F6)       // Hauptknopf schwarz (Pille): keine Alarm-Anmutung
-    static let onAction = dyn(0xFFFFFF, 0x111827)
+    static let accent = dyn(0xC2255C, 0xFF6B9B)       // Himbeere = Bedienung und Auswahl (Astra Runde 3, Änderung 1)
+    static let action = dyn(0xC2255C, 0xFF6B9B)       // Hauptknopf (Pille) in Himbeere
+    static let onAction = dyn(0xFFFFFF, 0x1A0710)
+    /// Aufgezeichnete Daten (Säule, Balken, Eingabefokus): neutral, nie Akzent – keine Befund-Anmutung.
+    static let data = dyn(0x374151, 0xD1D5DB)
     static let line = dyn(0xECEDF0, 0x2A2B31)         // feine Linien
-    static let soft = dyn(0xFCE8EF, 0x3A1A27)         // helle Tönung des Akzents
+    static let soft = dyn(0xECEEF1, 0x26272D)         // neutrales Hellgrau (Säulenhintergrund, Flächen)
     static let paper = dyn(0xF6F7F9, 0x0B0B0F)        // Grund
     static let card = dyn(0xFFFFFF, 0x16171C)         // Karten
 
@@ -143,7 +145,7 @@ struct MeasureColumn: View {
             let y: (Int) -> CGFloat = { v in h - CGFloat(min(max(v, low), high) - low) / CGFloat(high - low) * h }
             ZStack(alignment: .topLeading) {
                 ForEach(Array(stride(from: low, through: high, by: 20)), id: \.self) { v in
-                    Text("\(v)").font(Praxis.number(13, .regular, relativeTo: .caption))
+                    Text("\(v)").font(Praxis.number(15, .regular, relativeTo: .footnote))
                         .foregroundStyle(Praxis.mute)
                         .frame(width: 34, alignment: .trailing)
                         .position(x: 17, y: y(v))
@@ -162,11 +164,11 @@ struct MeasureColumn: View {
                             .stroke(Praxis.ink, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
                     }
                 }
-                Rectangle().fill(Praxis.accent)
+                Rectangle().fill(Praxis.data)
                     .frame(width: 10, height: max(4, y(diastolic) - y(systolic)))
                     .position(x: 66, y: (y(systolic) + y(diastolic)) / 2)
                 ForEach([systolic, diastolic], id: \.self) { v in
-                    Rectangle().fill(Praxis.accent).frame(width: 34, height: 4).position(x: 66, y: y(v))
+                    Rectangle().fill(Praxis.data).frame(width: 34, height: 4).position(x: 66, y: y(v))
                 }
             }
         }
