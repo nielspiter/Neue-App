@@ -8,10 +8,10 @@
   "aktualisiert": "2026-12-15",
   "von": "1 App-Programmierung › Führerschein-Theorie (Teil 4, Konto 2)",
   "ampel": "gruen",
-  "fortschritt": 77,
-  "stand": "Etavo hell und leicht, jetzt 210 Übungsfragen. App-Store-Texte in 8 Sprachen überarbeitet (nach Astra-Gegenlesen). Ergebnis-Bildschirm zeigt die volle Prüfungsregel. Testversion wartet auf den App-Eintrag bei Apple (Ihre Aufgabe, 3 Minuten).",
+  "fortschritt": 80,
+  "stand": "Etavo: Design v2 eingebaut – Heute als ruhiger Satz („Noch 11 Fragen …“), Themen als Lernstrecke, Schild-Kamera „Schild erkannt“. 210 Übungsfragen. Prüflauf läuft. Testversion wartet auf den App-Eintrag bei Apple (Ihre Aufgabe, 3 Minuten).",
   "stand_datum": "2026-12-15",
-  "naechstes": "Drei Bildschirme nach der Design-Abstimmung neu bauen (Heute, Themen, Schild-Kamera), dann Prüflauf und Store-Bildschirmfotos. Nach Ihrem App-Eintrag: TestFlight.",
+  "naechstes": "Prüflauf auswerten, dann Store-Bildschirmfotos (8 Sprachen) und Fragen 210 → 250. Nach Ihrem App-Eintrag: TestFlight.",
   "niels_muss": "App-Eintrag „Etavo: Führerschein Theorie“ in App Store Connect anlegen (3 Minuten, Anleitung in der Frage).",
   "aufgaben": [
     {
@@ -157,9 +157,9 @@
       "nr": 14,
       "phase": "Entwürfe",
       "titel": "Platz 1 nach Abstimmung Claude + Astra (vorab freigegeben, keine Frage)",
-      "status": "in Arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "Zwischenstand Platz 1 gebaut; Astra-Runden folgen",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Design v2: Heute V4, Themen Astra-a, Kamera Astra-a, Frage/Ergebnis/Ich V2 – eingebaut",
       "link": "Zweig claude/fuehrerschein-leitbild",
       "stunden": 0.5
     },
@@ -324,9 +324,9 @@
       "nr": 30,
       "phase": "Entwürfe",
       "titel": "Astra entwirft mit (≥ 2 Varianten je Bildschirm + 1 Grundstil), Abstimmung bis 3 Runden",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Astra-Entwürfe v2 (12 Bildschirme) bewertet, 2 Runden; 2 Astra-Bildschirme gewonnen",
       "link": "",
       "stunden": 3
     },
@@ -405,12 +405,13 @@
     {
       "phase": "Entwürfe",
       "titel": "Grundstil leicht und modern: alle Grundstile und Bildschirm-Varianten neu (Claude ≥ 3, Astra ≥ 3), Abstimmung, Platz 1 einbauen",
-      "status": "in Arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "Claude: 3 helle Grundstile (Etappe/Grüne Welle/Morgenfahrt) + 6 Bildschirme × (Marktführer + 3); Platz 1 „Etappe“ V2 eingebaut (Nata Sans, Weiß, Haarlinien); Prüflauf 49405825338; Astra v2 läuft; Frage fuehrerschein-entwuerfe-v2",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Stil Etappe + Design v2 eingebaut (Commit 63d134ae), Prüflauf 49451452794",
       "link": "Apps/Vorfahrt/entwuerfe/auswahl.html",
       "stunden": 6,
-      "nr": 38
+      "nr": 38,
+      "stunden_ist": 7
     },
     {
       "phase": "Bau",
@@ -524,6 +525,10 @@
     {
       "datum": "2026-12-15",
       "text": "Blindbewertung Entwürfe v2 (Claude), Astra-Runde eingereiht; Übergabe an Teil 4."
+    },
+    {
+      "datum": "2026-12-15",
+      "text": "Teil 5: Design v2 in SwiftUI gebaut (Heute, Themen, Kamera), Hinweis „mehrere Antworten möglich“, Prüflauf 49451452794."
     }
   ],
   "ergebnisse": [
