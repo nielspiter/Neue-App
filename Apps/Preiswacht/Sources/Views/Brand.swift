@@ -110,7 +110,7 @@ struct TrendMark: View {
     }
 }
 
-/// Umriss des Lowtag-Anhängers: Rechteck, unten spitz zulaufend (Logo „Kerbe“).
+/// Umriss des LimitBell-Anhängers: Rechteck, unten spitz zulaufend (Logo „Kerbe“).
 struct TagOutline: Shape {
     func path(in r: CGRect) -> Path {
         let tip = r.width * 0.42

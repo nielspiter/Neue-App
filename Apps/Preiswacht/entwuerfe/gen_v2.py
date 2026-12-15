@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lowtag (Preisalarme) – Entwürfe Runde 2 „leicht und modern“ (SOLL.md 22:55/23:00/23:05).
+"""LimitBell (Preisalarme) – Entwürfe Runde 2 „leicht und modern“ (SOLL.md 22:55/23:00/23:05).
 3 Claude-Grundstile (hell, kühl, moderne Grotesk, leichte große Zahlen, feine Linien) × 6 Bildschirme × (M + 3 eigene).
 Markenzeichen: die Kerbe (Wunschpreis-Marke) und die Preistreppe. Erzeugt screens/<bs>-<v>.html, auswahl.html."""
 import pathlib, html, colorsys
@@ -162,7 +162,7 @@ S["ich"] = ("Ich (Profil)", {
  "M": ("So macht es der Marktführer (idealo)", "Anmelde-Banner für das Konto oben, darunter Menüliste.", f"""{TOP}
 <div class="pad"><div class="card" style="padding:18px"><div style="font-weight:600">Jetzt anmelden</div><div class="lab">Merkzettel und Preiswecker überall</div><div class="btn" style="margin-top:12px">Anmelden</div></div>{SET}</div>{bar("me")}"""),
  "V1": ("Gespart groß", "Die gesparte Summe als leichte große Zahl, Einstellungen als ruhige Liste darunter.", f"""{TOP}
-<div class="pad"><div class="lab">Gespart mit Lowtag</div><div class="n ok" style="font-size:64px">50,00 €</div><div class="lab">3 bewacht · 1 gekauft</div><div style="height:18px"></div>{SET}</div>{bar("me")}"""),
+<div class="pad"><div class="lab">Gespart mit LimitBell</div><div class="n ok" style="font-size:64px">50,00 €</div><div class="lab">3 bewacht · 1 gekauft</div><div style="height:18px"></div>{SET}</div>{bar("me")}"""),
  "V2": ("Datenblatt zuerst", "Oben in drei Zeilen, was auf dem iPhone bleibt und was hinausgeht; Einstellungen danach.", f"""{TOP}
 <div class="pad"><div class="t">Ich</div><div class="card" style="margin-top:16px;padding:18px;line-height:1.6"><div><span class="ok">●</span> Auf diesem iPhone: Liste, Preise, Käufe</div><div><span class="ac">●</span> Geht hinaus: Foto zum Auslesen, Abruf Ihrer Shop-Seiten</div><div><span class="mute">●</span> Nie: Konto, Werbung, Tracking</div></div>{SET}</div>{bar("me")}"""),
  "V3": ("Kacheln leicht", "Zwei weiche Kacheln (gespart, bewacht), Einstellungen in Gruppen-Karte.", f"""{TOP}
@@ -178,7 +178,7 @@ S["willkommen"] = ("Willkommen", {
 <div class="pad" style="position:absolute;top:470px"><div style="font-size:36px;font-weight:500;letter-spacing:-.02em;line-height:1.1">Jeder Preis,<br>bewacht.</div><div class="lab" style="margin-top:10px;font-size:16px">Im Laden, im Netz und nach dem Kauf.</div></div>
 <div class="btn" style="position:absolute;left:22px;right:22px;bottom:50px">Los geht’s</div>"""),
  "V2": ("Drei Schritte", "Leichte Schrittzeilen mit kleinen Akzent-Ziffern, kein Bild.", f"""
-<div class="pad" style="padding-top:110px"><div style="font-size:44px;font-weight:500;letter-spacing:-.03em">Lowtag</div><div class="lab" style="font-size:16px">Für jeden Laden und jeden Shop, ohne Konto.</div>
+<div class="pad" style="padding-top:110px"><div style="font-size:44px;font-weight:500;letter-spacing:-.03em">LimitBell</div><div class="lab" style="font-size:16px">Für jeden Laden und jeden Shop, ohne Konto.</div>
 {''.join(f'<div style="display:flex;gap:16px;margin-top:28px"><div class="n ac" style="font-size:28px;width:28px">{i+1}</div><div style="font-size:17px">{t}</div></div>' for i,t in enumerate(('Preisschild fotografieren oder Link einfügen','Wunschpreis setzen, Mitteilung bekommen','Nach dem Kauf weiter wachen – Geld zurück bei Preissenkung')))}
 <div class="btn" style="position:absolute;left:22px;right:22px;bottom:50px">Los geht’s</div></div>"""),
  "V3": ("Gleich fragen", "Startet mit „Worauf warten Sie?“ und weichen Antwort-Karten.", f"""
@@ -212,9 +212,9 @@ if __name__ == "__main__":
                      f'<div class="vf sv">{inner}</div></div></div><figcaption style="font:13px system-ui;margin-top:8px"><b>{tag}</b><br>{html.escape(name)}: {html.escape(why_v)}</figcaption></figure>')
         body += "</div>"
     vars_js = "{" + ",".join(f'"{k}":"{css(s)}"' for k, s in STILE.items()) + "}"
-    (OUT / "auswahl.html").write_text(f"""<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lowtag – Entwürfe</title>{fontlinks}
+    (OUT / "auswahl.html").write_text(f"""<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LimitBell – Entwürfe</title>{fontlinks}
 <style>{BASE} body{{font-family:system-ui;margin:16px;background:#F7F8FA;color:#111}} h2{{margin-top:28px;font-weight:600}}</style></head><body>
-<h1 style="font-weight:600">Lowtag – Entwürfe Runde 2 (leicht und modern)</h1><p>Oben Grunddesign wählen: ein Klick färbt alle Bildschirme um. Je Bildschirm links die Nachzeichnung des Marktführers (wird nie gebaut), rechts eigene Varianten, eine davon „Empfehlung“. Alte Runde: alt/auswahl.html.</p>
+<h1 style="font-weight:600">LimitBell – Entwürfe Runde 2 (leicht und modern)</h1><p>Oben Grunddesign wählen: ein Klick färbt alle Bildschirme um. Je Bildschirm links die Nachzeichnung des Marktführers (wird nie gebaut), rechts eigene Varianten, eine davon „Empfehlung“. Alte Runde: alt/auswahl.html.</p>
 <div>{st}</div><ul>{why}</ul>{body}
 <script>const V={vars_js};function setS(k){{document.querySelectorAll('.sv').forEach(e=>e.setAttribute('style',V[k]))}};setS('{EMPF}')</script></body></html>""", encoding="utf-8")
     print("ok", sum(len(v) for _, v in S.values()), "Bildschirme")
