@@ -68,9 +68,8 @@
 "effort.videos" = "las más grandes primero";
 "expired.detail" = "%1$d capturas con fecha detectada · %2$@ · reconocidas en el iPhone";
 "expired.empty" = "No se encontraron capturas caducadas.";
-"expired.footer" = "Discontinuo = fecha dudosa, no preseleccionada.";
+"expired.footer" = "Círculo gris = fecha dudosa, por eso no está preseleccionada.";
 "expired.title" = "Caducados";
-"filter.all" = "Todas %d";
 "group.codes" = "Códigos";
 "group.parcels" = "Paquetes";
 "group.tickets" = "Entradas";
@@ -252,3 +251,9 @@
 "balance.line.screenshots" = "Capturas de pantalla";
 "balance.line.photos" = "Fotos";
 "balance.line.count" = "%1$@ · %2$d";
+"expired.selectAll" = "Elegir todo";
+"expired.selectNone" = "Ninguno";
+"expired.source.text" = "Fecha leída en la imagen · %@";
+"expired.source.guess" = "Fecha dudosa · %@";
+"expired.hint" = "iOS vuelve a preguntar antes de borrar. Después todo queda 30 días en «Eliminado». Si una foto solo está en iCloud, borrarla ahorra poco espacio en el iPhone.";
+"expired.deleteN" = "Borrar %1$d · %2$@";

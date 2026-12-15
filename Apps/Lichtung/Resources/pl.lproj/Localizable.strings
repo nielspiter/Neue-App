@@ -68,9 +68,8 @@
 "effort.videos" = "największe najpierw";
 "expired.detail" = "Zrzuty z wykrytą datą: %1$d · %2$@ · rozpoznane na iPhonie";
 "expired.empty" = "Nie znaleziono wygasłych zrzutów.";
-"expired.footer" = "Przerywane = data niepewna, nie zaznaczone.";
+"expired.footer" = "Szare kółko = data niepewna, więc nie zaznaczono z góry.";
 "expired.title" = "Wygasłe";
-"filter.all" = "Wszystkie %d";
 "group.codes" = "Kody";
 "group.parcels" = "Paczki";
 "group.tickets" = "Bilety";
@@ -252,3 +251,9 @@
 "balance.line.screenshots" = "Zrzuty ekranu";
 "balance.line.photos" = "Zdjęcia";
 "balance.line.count" = "%1$@ · %2$d";
+"expired.selectAll" = "Zaznacz wszystko";
+"expired.selectNone" = "Odznacz wszystko";
+"expired.source.text" = "Data odczytana z obrazu · %@";
+"expired.source.guess" = "Data niepewna · %@";
+"expired.hint" = "iOS zapyta jeszcze raz przed usunięciem. Potem wszystko leży 30 dni w „Ostatnio usunięte”. Jeśli zdjęcie jest tylko w iCloud, usunięcie zwolni na iPhonie niewiele miejsca.";
+"expired.deleteN" = "Usuń %1$d · %2$@";

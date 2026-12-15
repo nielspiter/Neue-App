@@ -68,9 +68,8 @@
 "effort.videos" = "maiores primeiro";
 "expired.detail" = "%1$d capturas com data detetada · %2$@ · reconhecidas no iPhone";
 "expired.empty" = "Nenhuma captura expirada encontrada.";
-"expired.footer" = "Tracejado = data incerta, não pré-selecionada.";
+"expired.footer" = "Círculo cinzento = data incerta, por isso não pré-selecionada.";
 "expired.title" = "Expirados";
-"filter.all" = "Todas %d";
 "group.codes" = "Códigos";
 "group.parcels" = "Encomendas";
 "group.tickets" = "Bilhetes";
@@ -252,3 +251,9 @@
 "balance.line.screenshots" = "Capturas de ecrã";
 "balance.line.photos" = "Fotografias";
 "balance.line.count" = "%1$@ · %2$d";
+"expired.selectAll" = "Escolher tudo";
+"expired.selectNone" = "Nenhum";
+"expired.source.text" = "Data lida na imagem · %@";
+"expired.source.guess" = "Data incerta · %@";
+"expired.hint" = "O iOS pergunta mais uma vez antes de apagar. Depois, tudo fica 30 dias em «Apagados recentemente». Se uma fotografia estiver só no iCloud, apagá-la poupa pouco espaço no iPhone.";
+"expired.deleteN" = "Apagar %1$d · %2$@";

@@ -68,9 +68,8 @@
 "effort.videos" = "größte zuerst";
 "expired.detail" = "%1$d Screenshots mit erkanntem Datum · %2$@ · auf dem iPhone erkannt";
 "expired.empty" = "Keine abgelaufenen Screenshots gefunden.";
-"expired.footer" = "Gestrichelt = Datum unsicher erkannt, nicht vorausgewählt.";
+"expired.footer" = "Grauer Kreis = Datum unsicher, darum nicht vorausgewählt.";
 "expired.title" = "Abgelaufen";
-"filter.all" = "Alle %d";
 "group.codes" = "Codes";
 "group.parcels" = "Pakete";
 "group.tickets" = "Tickets";
@@ -252,3 +251,9 @@
 "balance.line.screenshots" = "Bildschirmfotos";
 "balance.line.photos" = "Fotos";
 "balance.line.count" = "%1$@ · %2$d";
+"expired.selectAll" = "Alle wählen";
+"expired.selectNone" = "Keine wählen";
+"expired.source.text" = "Datum im Bild erkannt · %@";
+"expired.source.guess" = "Datum unsicher · %@";
+"expired.hint" = "iOS fragt vor dem Löschen noch einmal. Danach liegt alles 30 Tage in „Zuletzt gelöscht“. Liegt ein Bild nur in iCloud, spart es auf dem iPhone kaum Platz.";
+"expired.deleteN" = "%1$d löschen · %2$@";

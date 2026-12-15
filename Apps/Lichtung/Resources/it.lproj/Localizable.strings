@@ -68,9 +68,8 @@
 "effort.videos" = "prima i più grandi";
 "expired.detail" = "%1$d screenshot con data rilevata · %2$@ · riconosciuti sull’iPhone";
 "expired.empty" = "Nessuno screenshot scaduto trovato.";
-"expired.footer" = "Tratteggiato = data incerta, non preselezionata.";
+"expired.footer" = "Cerchio grigio = data incerta, quindi non preselezionata.";
 "expired.title" = "Scaduti";
-"filter.all" = "Tutti %d";
 "group.codes" = "Codici";
 "group.parcels" = "Pacchi";
 "group.tickets" = "Biglietti";
@@ -252,3 +251,9 @@
 "balance.line.screenshots" = "Screenshot";
 "balance.line.photos" = "Foto";
 "balance.line.count" = "%1$@ · %2$d";
+"expired.selectAll" = "Scegli tutti";
+"expired.selectNone" = "Nessuno";
+"expired.source.text" = "Data letta nell’immagine · %@";
+"expired.source.guess" = "Data incerta · %@";
+"expired.hint" = "iOS chiede ancora una volta prima di eliminare. Poi tutto resta 30 giorni in «Eliminati di recente». Se una foto è solo su iCloud, eliminarla libera poco spazio sull’iPhone.";
+"expired.deleteN" = "Elimina %1$d · %2$@";

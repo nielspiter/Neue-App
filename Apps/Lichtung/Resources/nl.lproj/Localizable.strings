@@ -68,9 +68,8 @@
 "effort.videos" = "grootste eerst";
 "expired.detail" = "%1$d screenshots met herkende datum · %2$@ · herkend op de iPhone";
 "expired.empty" = "Geen verlopen screenshots gevonden.";
-"expired.footer" = "Gestippeld = datum onzeker, niet vooraf gekozen.";
+"expired.footer" = "Grijze cirkel = datum onzeker, daarom niet vooraf gekozen.";
 "expired.title" = "Verlopen";
-"filter.all" = "Alle %d";
 "group.codes" = "Codes";
 "group.parcels" = "Pakketten";
 "group.tickets" = "Tickets";
@@ -252,3 +251,9 @@
 "balance.line.screenshots" = "Schermafbeeldingen";
 "balance.line.photos" = "Foto's";
 "balance.line.count" = "%1$@ · %2$d";
+"expired.selectAll" = "Alles kiezen";
+"expired.selectNone" = "Niets kiezen";
+"expired.source.text" = "Datum in de afbeelding herkend · %@";
+"expired.source.guess" = "Datum onzeker · %@";
+"expired.hint" = "iOS vraagt vóór het verwijderen nog één keer. Daarna staat alles 30 dagen in ‘Recent verwijderd’. Staat een foto alleen in iCloud, dan levert verwijderen op de iPhone weinig ruimte op.";
+"expired.deleteN" = "%1$d verwijderen · %2$@";

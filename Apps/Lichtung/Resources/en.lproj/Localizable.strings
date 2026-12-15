@@ -68,9 +68,8 @@
 "effort.videos" = "largest first";
 "expired.detail" = "%1$d screenshots with a detected date · %2$@ · recognized on the iPhone";
 "expired.empty" = "No expired screenshots found.";
-"expired.footer" = "Dashed = date uncertain, not preselected.";
+"expired.footer" = "Grey circle = date uncertain, so not preselected.";
 "expired.title" = "Expired";
-"filter.all" = "All %d";
 "group.codes" = "Codes";
 "group.parcels" = "Parcels";
 "group.tickets" = "Tickets";
@@ -252,3 +251,9 @@
 "balance.line.screenshots" = "Screenshots";
 "balance.line.photos" = "Photos";
 "balance.line.count" = "%1$@ · %2$d";
+"expired.selectAll" = "Select all";
+"expired.selectNone" = "Select none";
+"expired.source.text" = "Date read from the image · %@";
+"expired.source.guess" = "Date uncertain · %@";
+"expired.hint" = "iOS asks once more before deleting. Afterwards everything stays in “Recently Deleted” for 30 days. If a photo is only in iCloud, deleting it saves little space on the iPhone.";
+"expired.deleteN" = "Delete %1$d · %2$@";

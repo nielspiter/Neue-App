@@ -68,9 +68,8 @@
 "effort.videos" = "les plus grandes d’abord";
 "expired.detail" = "%1$d captures avec date détectée · %2$@ · reconnues sur l’iPhone";
 "expired.empty" = "Aucune capture expirée trouvée.";
-"expired.footer" = "En pointillés = date incertaine, non présélectionnée.";
+"expired.footer" = "Cercle gris = date incertaine, donc non présélectionnée.";
 "expired.title" = "Expirés";
-"filter.all" = "Toutes %d";
 "group.codes" = "Codes";
 "group.parcels" = "Colis";
 "group.tickets" = "Billets";
@@ -252,3 +251,9 @@
 "balance.line.screenshots" = "Captures d’écran";
 "balance.line.photos" = "Photos";
 "balance.line.count" = "%1$@ · %2$d";
+"expired.selectAll" = "Tout choisir";
+"expired.selectNone" = "Ne rien choisir";
+"expired.source.text" = "Date lue dans l’image · %@";
+"expired.source.guess" = "Date incertaine · %@";
+"expired.hint" = "iOS redemande avant de supprimer. Ensuite, tout reste 30 jours dans « Supprimés récemment ». Si une photo n’est que dans iCloud, la supprimer libère peu d’espace sur l’iPhone.";
+"expired.deleteN" = "Supprimer %1$d · %2$@";
