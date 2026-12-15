@@ -6,7 +6,13 @@
   "text": "Nach Ihrer Vorgabe „leicht und modern wie Cal AI, nicht schwer, nicht KI-Look“ ist Zapuno umgebaut: weißer bzw. kühl-heller Grund, weiße Karten mit ganz leichtem Schatten, iPhone-Systemschrift, schwarzer Hauptknopf in Pillenform, als einzige Farbe ein Signalgrün wie das Bereitschaftslicht am Fernseher (nur für die runde OK-Taste, den aktiven Fernseher und „verbunden“). Hell und dunkel. Das App-Symbol behält die mit Astra entschiedene Form (vier Tasten um eine Lampe), jetzt schwarz-grün auf Weiß. Ein unabhängiger Prüfer und Astra machen den Blindtest; weicht Astra ab, gibt es bis zu zwei weitere Runden. Vorab freigegeben, Sie können jederzeit anders wählen.",
   "bildschirme": [
     {
-      "name": "Fernbedienung hell, dunkel, Geräte, Typenschild-Ergebnis",
+      "name": "Neu (v2.1, nach Blindtest): rundes Steuerkreuz, Symbole oben und in der Menüleiste, Geräte-Menü „…“, Ergebnis mit Foto und Haken",
+      "bild_repo": "Apps/Schaltpult/entwuerfe/bilder/v2-1-leicht.png",
+      "zweig": "claude/fernbedienung-leitbild",
+      "html_repo": "Apps/Schaltpult/entwuerfe/v2-1-leicht.html"
+    },
+    {
+      "name": "Vorher (v2): Fernbedienung hell, dunkel, Geräte, Typenschild-Ergebnis",
       "bild_repo": "Apps/Schaltpult/entwuerfe/bilder/v2-leicht.png",
       "zweig": "claude/fernbedienung-leitbild",
       "html_repo": "Apps/Schaltpult/entwuerfe/v2-leicht.html"
