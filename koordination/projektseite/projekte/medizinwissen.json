@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
  "kurz": "Recallo (vorläufig): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
- "aktualisiert": "2026-12-15T04:40",
+ "aktualisiert": "2026-12-15T04:15",
  "von": "1 App-Programmierung › Medizin-Wissen (Konto 2)",
  "ampel": "gruen",
  "fortschritt": 55,
- "stand": "Design „Leicht · Klee“ v2.1 nach Blindtest eingebaut (Lernpuls, neue Antwortflächen, grünes App-Symbol); Prüflauf 49443708771 grün; Astra-Gegenprüfung und Apple-App-Eintrag offen.",
+ "stand": "Design „Leicht · Klee“ v2.1 eingebaut, Prüflauf grün; Astra-Abstimmung Runde 1: Klee bleibt Platz 1, Astra-Elemente (Fundklammer, Umschalter, Gezielt üben) werden eingebaut.",
  "stand_datum": "2026-12-15",
- "naechstes": "Prüflauf grün → Astra-Ergebnis abstimmen → TestFlight nach App-Eintrag.",
+ "naechstes": "Astra-Elemente einbauen → Prüflauf → Astra-Runde 2; TestFlight nach App-Eintrag.",
  "niels_muss": "App-Eintrag „TintaTempo“ in App Store Connect anlegen (3 Minuten, Anleitung in der Frage).",
  "aufgaben": [
   {
