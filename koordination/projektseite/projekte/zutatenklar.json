@@ -1,11 +1,11 @@
 {
   "id": "zutatenklar",
   "leitbild": "Yuka",
-  "stand": "Neues leichtes Aussehen nach dem Design-Standard eingebaut (noch nicht kompiliert, Prüflauf ab 1:00 Wien); internationaler Name in Runde 2 mit Astra.",
-  "stand_datum": "2026-12-14",
+  "stand": "Neuer Name Listinta (Einigung mit Astra), leichtes Aussehen eingebaut, Prüflauf grün (177 Tests), Testversion wird zu TestFlight hochgeladen.",
+  "stand_datum": "2026-12-15",
   "ampel": "gruen",
   "fortschritt": 64,
-  "naechstes": "Prüflauf am 15.12. (ab 1:00 Wien), Fehler beheben; Astra-Antworten zu Entwürfen und Name abholen und gemeinsam bewerten; dann TestFlight",
+  "naechstes": "TestFlight-Upload prüfen; App-Symbol nach Astra-Einigung einbauen; Bildschirmfotos und Blindtest des neuen Aussehens",
   "niels_muss": "Nichts nötig. Platz 1 nach der Astra-Abstimmung gilt als vorab freigegeben; andere Entwürfe bleiben wählbar.",
   "leitbild_info": {
     "apple_login": "unklar (Konto ist Pflicht laut Verbraucherzentrale; Anmeldearten nicht belegt)",
@@ -519,9 +519,9 @@
       "nr": 31,
       "phase": "Planung",
       "titel": "Name international (Claude + Astra, bis 3 Runden)",
-      "status": "läuft",
-      "datum": "2026-12-14",
-      "ergebnis": "Claude 10 + Astra 9 Namen; Astra Platz 1 Listinta. Runde 2 (blinde Bewertung aller 13) läuft (Apps/Zutatenklar/marke/namen-blind.md)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Einigung Claude + Astra (blind): Listinta. Im App-Namen umgesetzt; Markenprüfung als Hürde vor Veröffentlichung",
       "link": "",
       "stunden": 3
     },
@@ -531,7 +531,7 @@
       "titel": "Logo / App-Symbol (Claude + Astra)",
       "status": "läuft",
       "datum": "2026-12-14",
-      "ergebnis": "Claude: 3 Entwürfe (marke/logo-claude-A/B/C.svg), Empfehlung C „Fußnote“; Astra im selben Auftrag",
+      "ergebnis": "6 Entwürfe blind bewertet; vorläufig Platz 1 „L mit Fußnoten-Stern“ (Astra), Astra-Bewertung läuft",
       "link": "",
       "stunden": 2
     },
