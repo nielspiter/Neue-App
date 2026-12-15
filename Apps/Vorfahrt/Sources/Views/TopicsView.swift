@@ -248,7 +248,7 @@ struct TrackStations: View {
 
     private func stageTitle(_ s: Stage) -> String {
         let t = T(s.titleKey)
-        return t.prefix(1).uppercased(with: AppLang.locale) + t.dropFirst()
+        return t.prefix(1).uppercased(with: AppLang.locale) + String(t.dropFirst())
     }
 
     @ViewBuilder private func marker(_ s: Stage) -> some View {

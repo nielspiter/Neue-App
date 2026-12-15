@@ -8,7 +8,7 @@ struct VorfahrtApp: App {
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
 
-    init() {
+    @MainActor init() {
         let s = LearningStore(bank: QuestionBank.load(language: AppLang.current))
         // Nur für automatische Bildschirmfotos in der CI.
         if UserDefaults.standard.bool(forKey: "seedDemo") { s.seedDemo() }

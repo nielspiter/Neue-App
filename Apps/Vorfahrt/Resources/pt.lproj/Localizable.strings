@@ -135,7 +135,7 @@
 "signs.reading" = "A ler o sinal …";
 "signs.recognition" = "Reconhecimento: %@";
 "signs.recognized" = "Sinal reconhecido";
-"signs.rescan" = "Digitalizar de novo";
+"signs.rescan" = "Analisar de novo";
 "signs.wrong" = "Sinal errado?";
 "signs.wrongHint" = "Obrigado! Procura o sinal certo na lista abaixo – ou fotografa-o de novo, mais perto e de frente.";
 "signs.yourPhoto" = "A tua foto";
@@ -175,7 +175,7 @@
 "today.readiness" = "Preparação";
 "today.reason" = "Porquê: %@ ainda frágil (%ld inseguras), %ld de %ld exames de treino aprovados.";
 "today.reason.none" = "Ainda sem respostas – por isso o intervalo é largo.";
-"today.remaining" = "Faltam **%ld perguntas** e a etapa fica feita.";
+"today.remaining" = "Faltam **%ld perguntas** para concluir a etapa.";
 "today.review" = "Rever";
 "today.reviewSub" = "Hoje voltam %ld perguntas";
 "today.track" = "O teu percurso";

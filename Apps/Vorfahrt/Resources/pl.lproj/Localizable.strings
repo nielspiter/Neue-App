@@ -85,7 +85,7 @@
 "quiz.submit.msg" = "Odpowiedziano na wszystkie %ld pytań. Potem nie można nic zmienić.";
 "quiz.submit.title" = "Oddać egzamin?";
 "quiz.submitExam" = "Oddaj";
-"quiz.tapAll" = "Możliwych kilka odpowiedzi – zaznacz wszystkie poprawne.";
+"quiz.tapAll" = "Możliwa więcej niż jedna odpowiedź – zaznacz wszystkie poprawne.";
 "quiz.tip" = "W skrócie";
 "quiz.wrong" = "Nie do końca.";
 "result.back" = "Te %ld pytania są teraz „niepewne” i wrócą w następnym etapie.";
@@ -167,7 +167,7 @@
 "today.newSub" = "%ld pytań po raz pierwszy";
 "today.newTopic" = "Nowe: %@";
 "today.noDate" = "Brak terminu egzaminu";
-"today.noEstimate" = "Brak szacunku";
+"today.noEstimate" = "Jeszcze bez oszacowania";
 "today.noEstimateText" = "Po pierwszym egzaminie próbnym zobaczysz tu swoją gotowość – uczciwie, jako przedział.";
 "today.passChance" = "szacowana gotowość";
 "today.questions" = "%ld pytań";

@@ -202,6 +202,6 @@
 "topics.searchNone" = "Aucune question trouvée.";
 "topics.shaky" = "%ld incertaines";
 "topics.solid" = "%ld/%ld acquises";
-"topics.stage.a11y" = "%@ : %ld questions. Touche pour réviser.";
+"topics.stage.a11y" = "%@ : %ld questions. Touche pour t’entraîner.";
 "topics.sub" = "%ld domaines · %ld questions";
 "topics.unseen" = "%ld jamais vues";
