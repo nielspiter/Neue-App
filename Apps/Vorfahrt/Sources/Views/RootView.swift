@@ -109,7 +109,7 @@ struct SessionView: View {
             } else if let wrong {
                 LegDoneView(session: session, wrong: wrong, onDone: { dismiss() })
             } else {
-                QuizView(mode: session.kind == .exam ? .exam : .practice(title: ""), questions: session.questions) { w in
+                QuizView(mode: session.kind == .exam ? .exam : .practice(title: ""), questions: session.questions, countsForLeg: session.kind == .leg) { w in
                     if session.kind == .exam {
                         readinessBefore = store.readiness
                         result = store.addExam(questions: session.questions, wrong: w)

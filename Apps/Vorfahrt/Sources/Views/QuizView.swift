@@ -9,6 +9,8 @@ struct QuizView: View {
 
     let mode: Mode
     let questions: [Question]
+    /// Antworten zählen für den Fortschritt der Tagesetappe (Heute: „noch N Fragen“).
+    var countsForLeg = false
     var onFinish: (_ wrong: [Question]) -> Void
 
     @Environment(LearningStore.self) private var store
@@ -264,7 +266,7 @@ struct QuizView: View {
         }
         if !checked {
             let right = isRight(q)
-            store.record(q, correct: right)
+            store.record(q, correct: right, leg: countsForLeg)
             if !right { wrong.append(q) }
             Haptic.result(right)
             checked = true

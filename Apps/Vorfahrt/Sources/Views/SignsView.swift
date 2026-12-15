@@ -31,6 +31,7 @@ struct SignsView: View {
     @State private var result: SignResult?
     @State private var busy = false
     @State private var error: String?
+    @State private var wrongSign = false
 
     private var knownSigns: [String] {
         Array(Set(store.bank.compactMap(\.sign))).sorted()
@@ -41,7 +42,7 @@ struct SignsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let photo {
-                    resultBlock(photo)
+                    resultBlock(photo).padding(.top, 8)
                 } else {
                     Text(T("tab.signs")).font(AppFont.pageTitle).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                         .padding(.horizontal, 20).padding(.top, 8)
@@ -89,54 +90,115 @@ struct SignsView: View {
         }
     }
 
+    /// Ergebnis (Design v2, Platz 1 Astra-a „Schild verstanden“): Kopf „Schild erkannt“ mit „Neu scannen“, das Zeichen selbst gezeichnet
+    /// neben Nummer, Name und Erkennungs-Sicherheit, darunter die Bedeutung in einem Satz, das eigene Foto (wird nicht gespeichert),
+    /// was zu tun ist, „passende Fragen üben“ und „Falsches Schild erkannt?“.
     @ViewBuilder private func resultBlock(_ img: UIImage) -> some View {
-        ZStack(alignment: .bottomLeading) {
-            Image(uiImage: img).resizable().scaledToFill().frame(height: 280).frame(maxWidth: .infinity).clipped()
-                .overlay { CornerFrame().stroke(Palette.marker, lineWidth: 3).padding(40) }
-                .accessibilityHidden(true)
-            Text(T("signs.notStored")).font(AppFont.smallBold).foregroundStyle(Palette.ink)
-                .padding(.horizontal, 8).padding(.vertical, 5).background(Palette.bg.opacity(0.85)).padding(14)
-        }
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(headerTitle).font(AppFont.text(28, weight: .semibold, relativeTo: .title)).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                Button { startPhoto() } label: {
+                    Label(T("signs.rescan"), systemImage: "camera").font(AppFont.bodyBold).foregroundStyle(Palette.ink)
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .disabled(busy)
+            }
+            .padding(.top, 8)
+
             if busy {
                 HStack(spacing: 10) { ProgressView().tint(Palette.accent); Text(T("signs.reading")).font(AppFont.body).foregroundStyle(Palette.ink) }
+                    .padding(.top, 18)
+                photoCard(img).padding(.top, 18)
             } else if let error {
-                Text(error).font(AppFont.body).foregroundStyle(Palette.bad)
-            } else if let r = result {
-                if let s = r.signs.first, r.found != "none" {
-                    Text(T("signs.number", s.number.isEmpty ? "?" : s.number)).font(AppFont.small).foregroundStyle(Palette.muted)
-                    Text(s.name).font(AppFont.head(34)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                    certainty(s.certainty)
-                    Text(s.meaning).font(AppFont.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                    Text(s.what_to_do).font(AppFont.bodyBold).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                    if !r.note.isEmpty {
-                        Text(r.note).font(AppFont.body).foregroundStyle(Palette.ink)
-                            .padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Palette.card)
-                            .overlay(alignment: .leading) { Rectangle().fill(Palette.accent).frame(width: 4) }
-                    }
-                    let qs = store.questions(sign: s.number)
-                    if !qs.isEmpty {
-                        LaneButton(title: T("signs.practice", qs.count)) { practice(s.number) }.padding(.top, 8)
-                    }
-                } else {
-                    Text(T("signs.noneFound")).font(AppFont.body).foregroundStyle(Palette.ink)
-                }
+                Text(error).font(AppFont.body).foregroundStyle(Palette.bad).padding(.top, 18)
+                photoCard(img).padding(.top, 18)
+            } else if let r = result, let s = r.signs.first, r.found != "none" {
+                recognized(s, note: r.note, img: img)
+            } else if result != nil {
+                Text(T("signs.noneFound")).font(AppFont.body).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 18)
+                photoCard(img).padding(.top, 18)
             }
-            UnderlineButton(title: T("signs.another")) { photo = nil; result = nil; error = nil }
+            UnderlineButton(title: T("signs.another")) { reset() }.padding(.top, 10)
         }
-        .padding(.horizontal, 20).padding(.top, 16)
+        .padding(.horizontal, 24)
     }
 
-    private func certainty(_ c: String) -> some View {
-        let level = c == "high" ? 3 : c == "medium" ? 2 : 1
-        return HStack(spacing: 8) {
-            HStack(spacing: 3) {
-                ForEach(0..<3) { i in Rectangle().fill(i < level ? Palette.ok : Palette.line).frame(width: 22, height: 6) }
-            }
-            Text(T("signs.certainty.\(c)")).font(AppFont.smallBold).foregroundStyle(Palette.ink)
-        }
-        .accessibilityElement(children: .combine)
+    private var headerTitle: String {
+        if busy { return T("tab.signs") }
+        if let r = result, r.found != "none", !r.signs.isEmpty { return T("signs.recognized") }
+        return T("tab.signs")
     }
+
+    @ViewBuilder private func recognized(_ s: SignResult.Sign, note: String, img: UIImage) -> some View {
+        let base = s.number.split(separator: "-").first.map(String.init) ?? s.number
+        HStack(alignment: .top, spacing: 20) {
+            if SignView.drawn.contains(base) {
+                SignView(number: s.number, size: 112)
+            } else {
+                Image(uiImage: img).resizable().scaledToFill().frame(width: 112, height: 112)
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.small)).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("signs.number", s.number.isEmpty ? "?" : s.number)).font(AppFont.small).foregroundStyle(Palette.muted)
+                Text(s.name).font(AppFont.text(26, weight: .semibold, relativeTo: .title2)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("signs.recognition", T("certainty.\(level(s.certainty) - 1)")))
+                    .font(AppFont.smallBold).foregroundStyle(level(s.certainty) == 3 ? Palette.ok : level(s.certainty) == 2 ? Palette.warn : Palette.bad)
+            }
+        }
+        .padding(.top, 22)
+        if level(s.certainty) == 1 {
+            Text(T("signs.certainty.low")).font(AppFont.small).foregroundStyle(Palette.bad).padding(.top, 8)
+        }
+        Text(s.meaning).font(AppFont.text(18)).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 20)
+        photoCard(img).padding(.top, 18)
+        Text(s.what_to_do).font(AppFont.body).foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+        if !note.isEmpty {
+            Text(note).font(AppFont.small).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+        }
+        let qs = store.questions(sign: s.number)
+        if !qs.isEmpty {
+            LaneButton(title: T("signs.practice", qs.count)) { practice(s.number) }.padding(.top, 22)
+        }
+        Button { wrongSign = true } label: {
+            Text(T("signs.wrong")).font(AppFont.bodyBold).underline().foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 6)
+        if wrongSign {
+            Text(T("signs.wrongHint")).font(AppFont.small).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.small))
+        }
+    }
+
+    /// Das eigene Foto in einer ruhigen Karte mit Erkennungsrahmen und Hinweis, dass es nicht gespeichert wird.
+    private func photoCard(_ img: UIImage) -> some View {
+        Image(uiImage: img).resizable().scaledToFill()
+            .frame(height: 180).frame(maxWidth: .infinity).clipped()
+            .overlay { CornerFrame().stroke(Palette.marker, lineWidth: 3).padding(28) }
+            .overlay(alignment: .bottomLeading) {
+                Text(T("signs.notStored")).font(AppFont.smallBold).foregroundStyle(Palette.ink)
+                    .padding(.horizontal, 8).padding(.vertical, 5)
+                    .background(Palette.bg.opacity(0.9), in: Capsule()).padding(12)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: Radius.card))
+            .accessibilityElement()
+            .accessibilityLabel(T("signs.yourPhoto") + ", " + T("signs.notStored"))
+    }
+
+    private func level(_ c: String) -> Int { c == "high" ? 3 : c == "medium" ? 2 : 1 }
+
+    private func reset() { photo = nil; result = nil; error = nil; wrongSign = false }
 
     private func practice(_ n: String) {
         let qs = store.questions(sign: n)
@@ -150,7 +212,7 @@ struct SignsView: View {
     }
 
     private func analyze(_ img: UIImage) {
-        photo = img; result = nil; error = nil; busy = true
+        photo = img; result = nil; error = nil; wrongSign = false; busy = true
         Task {
             defer { busy = false }
             guard let jpeg = img.downscaled(maxSide: 1280).jpegData(compressionQuality: 0.75) else { return }

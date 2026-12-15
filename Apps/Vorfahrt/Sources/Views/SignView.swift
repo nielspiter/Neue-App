@@ -5,6 +5,9 @@ struct SignView: View {
     let number: String
     var size: CGFloat = 120
 
+    /// Zeichen, die hier gezeichnet werden (andere zeigt die Kamera als Foto).
+    static let drawn: Set<String> = ["101", "201", "205", "206", "215", "220", "250", "267", "274", "283", "286", "301", "306", "720"]
+
     private var base: String { number.split(separator: "-").first.map(String.init) ?? number }
 
     var body: some View {

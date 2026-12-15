@@ -9,6 +9,10 @@ struct LearningData: Codable, Equatable {
     var doneDays: [Date] = []
     var examDate: Date?
     var signPhotosUsed = 0
+    /// Fortschritt der heutigen Etappe (optional, damit ältere Lernstände ohne diese Felder weiter laden).
+    var legDay: Date?
+    var legTotal: Int?
+    var legDone: Int?
 }
 
 struct ExamRecord: Codable, Equatable, Identifiable {
@@ -46,9 +50,26 @@ final class LearningStore {
 
     func state(_ id: String) -> CardState { data.cards[id] ?? CardState() }
 
-    func record(_ q: Question, correct: Bool, now: Date = .now) {
+    func record(_ q: Question, correct: Bool, leg: Bool = false, now: Date = .now) {
+        if leg {
+            let day = Calendar.current.startOfDay(for: now)
+            if data.legDay != day {
+                // Erste Antwort des Tages: Umfang der Etappe festhalten, damit „noch N Fragen“ gleichmäßig sinkt.
+                data.legDay = day; data.legTotal = todayPlan.total; data.legDone = 0
+            }
+            data.legDone = (data.legDone ?? 0) + 1
+        }
         data.cards[q.id] = Leitner.answer(state(q.id), correct: correct, now: now)
         save()
+    }
+
+    /// Heutige Etappe: beantwortet und Gesamtumfang (vor der ersten Antwort = Plan von heute).
+    func legProgress(now: Date = .now) -> (done: Int, total: Int) {
+        if let d = data.legDay, Calendar.current.isDate(d, inSameDayAs: now), let t = data.legTotal {
+            let done = min(data.legDone ?? 0, t)
+            return (done, t)
+        }
+        return (0, todayPlan.total)
     }
 
     func toggleFlag(_ q: Question) {

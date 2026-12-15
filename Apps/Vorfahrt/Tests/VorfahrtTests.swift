@@ -108,4 +108,19 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertTrue(QuestionSearch.find("   ", in: bank).isEmpty)
         XCTAssertTrue(QuestionSearch.find("xyzqwv", in: bank).isEmpty)
     }
+
+    /// Heute (Design v2): „noch N Fragen“ sinkt mit jeder Antwort der Etappe, andere Runden zählen nicht.
+    @MainActor func testLegProgress() {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        let start = store.legProgress()
+        XCTAssertEqual(start.done, 0)
+        XCTAssertGreaterThan(start.total, 0)
+        let qs = store.todayQuestions()
+        store.record(qs[0], correct: true)
+        XCTAssertEqual(store.legProgress().done, 0)
+        store.record(qs[1], correct: false, leg: true)
+        store.record(qs[2], correct: true, leg: true)
+        XCTAssertEqual(store.legProgress().done, 2)
+        XCTAssertLessThanOrEqual(store.legProgress().done, store.legProgress().total)
+    }
 }
