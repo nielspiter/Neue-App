@@ -4,14 +4,14 @@
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
  "leitbild": "Cleanup: Speicher-Reiniger (Codeway)",
- "kurz": "Lichtung (Arbeitsname): ehrlicher Foto-Aufräumer auf dem iPhone – abgelaufene Screenshots, bestes Bild je Serie mit Begründung, echte Megabyte, kein Wochenabo.",
+ "kurz": "FotoSaldo: ehrlicher Foto-Aufräumer auf dem iPhone – abgelaufene Screenshots, bestes Bild je Serie mit Begründung, echte Megabyte als Kontoauszug, kein Wochenabo.",
  "aktualisiert": "2026-12-15",
- "von": "1 App-Programmierung › Handy-Speicher aufräumen (Teil 2)",
+ "von": "1 App-Programmierung › Handy-Speicher aufräumen (Teil 4)",
  "ampel": "gelb",
- "fortschritt": 66,
- "stand": "Design nach neuem Projektstandard überarbeitet: hell, feine Karten, eine Akzentfarbe Azur. Claude und Astra haben entworfen; der blinde Claude-Prüfer wählte überall Claude-Varianten (mit Astra-Teilen), Astras Urteil läuft. Übersetzungsbefunde eingearbeitet. Symbol-Runde mit Astra läuft. Bau wartet auf Eintrag in der Bau-Liste.",
+ "fortschritt": 70,
+ "stand": "Alle sieben Bildschirme sind jetzt im neuen hellen Aufbau „Saldo Karten“ umgebaut (Start, Abgelaufen, Serie, Durchgang, Bilanz, Videos, Ich), Texte in 8 Sprachen. Astras blinde Bewertung von Entwürfen und Symbol läuft noch. Bau wartet auf Eintrag in der Bau-Liste.",
  "stand_datum": "2026-12-15",
- "naechstes": "Astra-Urteil zu Entwürfen und Symbol abholen, Platz 1 in allen Bildschirmen einbauen; sobald Bau-Liste: erster echter Bau, TestFlight.",
+ "naechstes": "Astra-Urteil zu Entwürfen und Symbol abholen und ggf. einzelne Bildschirme tauschen; Symbol-Runde 2; sobald Bau-Liste: erster echter Bau, Fehler beheben, TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -344,7 +344,7 @@
   },
   {
    "phase": "Veröffentlichung",
-   "titel": "Hürde: Markenprüfung Name „Lichtung“",
+   "titel": "Hürde: Markenprüfung Name „FotoSaldo“",
    "stunden": 0.5,
    "nr": 32,
    "status": "läuft",
@@ -388,7 +388,7 @@
    "titel": "Design-Standard 23:25: Entwürfe Fassung 2 (Claude 3 Grundstile + 14 Varianten, Astra 14 Varianten), blind bewerten",
    "status": "läuft",
    "datum": "2026-12-15",
-   "ergebnis": "Claude-Prüfer blind: Grundstil Saldo Karten (Azur), je Bildschirm Claude-Variante Platz 1; Astra-Urteil offen",
+   "ergebnis": "Claude 3 Grundstile + 14 Varianten, Astra 14 Varianten; Platz 1 (blinder Prüfer) in allen 7 Bildschirmen eingebaut (ungebaut)",
    "link": "",
    "stunden": 4
   },
@@ -493,6 +493,10 @@
   {
    "datum": "2026-12-15",
    "text": "Entwürfe Fassung 2 nach Design-Standard, Stil Saldo Karten/Azur, Übersetzungen korrigiert, Symbol-Runde gestartet"
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Bilanz, Abgelaufen, Durchgang, Ich und Serie („Alle behalten“) nach Platz 1 umgebaut; Startsumme zählt jedes Bild nur einmal; Entwurfs-Frage v2 mit Bildern."
   }
  ],
  "ergebnisse": [
@@ -520,6 +524,13 @@
   {
    "titel": "Entwürfe Fassung 2 (blinde Tafeln)",
    "repo_pfad": "Apps/Lichtung/entwuerfe/v2/tafeln/",
+   "zweig": "claude/speicher-leitbild",
+   "datum": "2026-12-15",
+   "fassung": "2"
+  },
+  {
+   "titel": "Entwürfe Fassung 2 je Bildschirm (Claude + Astra)",
+   "repo_pfad": "Apps/Lichtung/entwuerfe/v2/claude/",
    "zweig": "claude/speicher-leitbild",
    "datum": "2026-12-15",
    "fassung": "2"

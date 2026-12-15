@@ -1,0 +1,256 @@
+{
+ "id": "speicher-entwuerfe-v2",
+ "projekt": "speicher",
+ "status": "offen",
+ "typ": "ansehen",
+ "titel": "FotoSaldo (Handy-Speicher): neue leichte Entwürfe (Fassung 2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht und modern, Vorbild Cal AI“ sind alle sieben Bildschirme neu und hell gezeichnet: kühles Hellgrau, weiße Karten, eine Akzentfarbe Azur-Blau, Markenidee „Saldo“ (wie ein Kontoauszug: was weg kann, steht mit Minus-Megabyte da). Claude und Astra haben je zwei Varianten je Bildschirm entworfen. Ein unabhängiger Prüfer, der nur die Bilder ohne Namen sah, wählte die markierten Varianten; sie sind schon eingebaut. Astras eigene blinde Bewertung läuft noch und kann einzelne Bildschirme tauschen. Vorab freigegeben, Sie müssen nichts tun; die anderen Entwürfe bleiben erhalten.",
+ "optionen": [
+  {
+   "id": "A",
+   "text": "Saldo Karten (Platz 1, eingebaut)",
+   "empfehlung": true
+  },
+  {
+   "id": "B",
+   "text": "Andere Variante je Bildschirm (bitte nennen)",
+   "empfehlung": false
+  }
+ ],
+ "bildschirme": [
+  {
+   "titel": "Start (Saldo)",
+   "varianten": [
+    {
+     "name": "Claude C1",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/1c1-start.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Zweite Claude-Variante.",
+     "marke": ""
+    },
+    {
+     "name": "Claude C2",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/1c2-start.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Platz 1 des blinden Prüfers – wird gerade eingebaut.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Astra A",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/1a-start.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    },
+    {
+     "name": "Astra B",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/1b-start.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Abgelaufen",
+   "varianten": [
+    {
+     "name": "Claude C1",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/2c1-abgelaufen.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Platz 1 des blinden Prüfers – wird gerade eingebaut.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Claude C2",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/2c2-abgelaufen.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Zweite Claude-Variante.",
+     "marke": ""
+    },
+    {
+     "name": "Astra A",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/2a-abgelaufen.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    },
+    {
+     "name": "Astra B",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/2b-abgelaufen.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Serie",
+   "varianten": [
+    {
+     "name": "Claude C1",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/3c1-serie.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Zweite Claude-Variante.",
+     "marke": ""
+    },
+    {
+     "name": "Claude C2",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/3c2-serie.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Platz 1 des blinden Prüfers – wird gerade eingebaut.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Astra A",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/3a-serie.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    },
+    {
+     "name": "Astra B",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/3b-serie.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Durchgang",
+   "varianten": [
+    {
+     "name": "Claude C1",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/4c1-durchgang.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Platz 1 des blinden Prüfers – wird gerade eingebaut.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Claude C2",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/4c2-durchgang.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Zweite Claude-Variante.",
+     "marke": ""
+    },
+    {
+     "name": "Astra A",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/4a-durchgang.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    },
+    {
+     "name": "Astra B",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/4b-durchgang.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Bilanz",
+   "varianten": [
+    {
+     "name": "Claude C1",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/5c1-bilanz.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Platz 1 des blinden Prüfers – wird gerade eingebaut.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Claude C2",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/5c2-bilanz.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Zweite Claude-Variante.",
+     "marke": ""
+    },
+    {
+     "name": "Astra A",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/5a-bilanz.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    },
+    {
+     "name": "Astra B",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/5b-bilanz.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Videos",
+   "varianten": [
+    {
+     "name": "Claude C1",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/6c1-videos.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Platz 1 des blinden Prüfers – wird gerade eingebaut.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Claude C2",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/6c2-videos.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Zweite Claude-Variante.",
+     "marke": ""
+    },
+    {
+     "name": "Astra A",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/6a-videos.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    },
+    {
+     "name": "Astra B",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/6b-videos.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Ich",
+   "varianten": [
+    {
+     "name": "Claude C1",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/7c1-ich.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Platz 1 des blinden Prüfers – wird gerade eingebaut.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Claude C2",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/claude/7c2-ich.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Zweite Claude-Variante.",
+     "marke": ""
+    },
+    {
+     "name": "Astra A",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/7a-ich.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    },
+    {
+     "name": "Astra B",
+     "bild_repo": "Apps/Lichtung/entwuerfe/v2/astra/7b-ich.jpg",
+     "zweig": "claude/speicher-leitbild",
+     "text": "Entwurf von Astra (zweite KI), im Projektstil.",
+     "marke": ""
+    }
+   ]
+  }
+ ],
+ "zweig": "claude/speicher-leitbild",
+ "erstellt": "2026-12-15",
+ "prio": "normal"
+}
