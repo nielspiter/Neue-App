@@ -56,7 +56,8 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
     beim Kunden Abschnitt „Aufträge“ (`CustomerJobsSection`). 16 weitere Texte in 8 Sprachen.
   - Unter-Agent-Durchsicht auf Kompilierfehler: keine gefunden.
 - Prüflauf 49439928416 (ce751a02, Metriva-Grundstil): **Handfest Bau + Tests grün**.
-- **Prüflauf 49441964454** (92eaff42, Schlussfassung v2 + s7) gestartet → Ergebnis prüfen, rote Stellen beheben (höchstens ein Reparaturlauf).
+- Prüflauf 49441964454 (92eaff42): Handfest rot – nur „Ausdruck zu komplex“ in SendView (MiniSheet), behoben (34e8e2f7).
+- **Reparaturlauf 49448421110** (34e8e2f7) gestartet → Ergebnis prüfen; bei weiteren roten Stellen beheben.
 - Danach: `CURRENT_PROJECT_VERSION` 3 + TestFlight (testflight.yml, App Handfest); Bildschirmfotos neu. XRechnung mit KoSIT-Prüfer weiter offen.
 
 ## Für Teil 6 (Konto 2) – ZUERST LESEN (Stand 15.12.2026 ca. 03:15 Wien)

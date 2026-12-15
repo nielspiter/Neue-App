@@ -17,3 +17,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 - 2026-12-14 · Konto 2 · Auftrag Steuerung Konto 2 (Leitbild-Verfahren Nr. 9) · Leitbild, Soll, Entwurfsseite Platz 1–4, Bau nach Platz 1, Gegenlese (siehe UEBERGABE.md).
 - 15.12.2026 03:15 Wien · Teil 5 (Konto 2): Entwürfe v2 nach Projektstandard (3 Runden Claude + Astra), App-Symbol Gelenk-M auf Limette eingebaut, Frage v2, Limetten-Doppelung gemeldet.
 - 15.12.2026 ca. 04:30 Wien · Teil 6 (Konto 2) · „Hauptarbeit jetzt: die abgestimmte Schlussfassung … in SwiftUI umsetzen“ · Bildschirme 1–6 nach metriva-v2.html umgebaut (Start, Rechnung, Neu, Angebote, Senden, Mehr), Farben zentral in Recipe.swift (Palette), Bausteine MetrivaParts.swift, 42 neue Texte in 8 Sprachen (check_strings OK); noch nicht kompiliert.
+- 15.12.2026 ca. 03:45 UTC · Teil 6 (Konto 2) · Wecker · Prüflauf 49441964454 rot (SendView: Ausdruck zu komplex), behoben, Reparaturlauf 49448421110 gestartet.
