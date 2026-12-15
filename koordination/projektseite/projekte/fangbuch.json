@@ -15,11 +15,11 @@
  },
  "zustaendig": "Konto 2 (Chat „1 App-Programmierung › Fangbuch (Teil 5)“, bis Mi 16.12. 9:00 Wien), Zweig claude/fangbuch-leitbild",
  "ampel": "gruen",
- "fortschritt": 68,
- "stand": "Name „Finmetra“, neues App-Symbol und helles Aussehen „Messbrett“ eingebaut und getestet (Prüflauf grün). Claude und Astra haben blind bewertet und empfehlen dieselbe Mischung, die jetzt in der App ist.",
- "stand_datum": "2026-12-14",
+ "fortschritt": 70,
+ "stand": "Feinschliff nach beiden Prüfern eingebaut: Fangliste mit Längenbalken und Mindestmaß-Strich, „Heute“ mit kompakter Tageslinie, größere Nebentexte, „Messwert eintragen“ als Hauptknopf bei knappen Fängen. Prüflauf läuft.",
+ "stand_datum": "2026-12-15",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
- "naechstes": "Feinschliff nach beiden Prüfern (Fangliste ohne Karten, Tageslinie auf Heute, kleiner Text kräftiger), dann neue Testversion.",
+ "naechstes": "Prüflauf abwarten; wenn grün: neue Testversion auf TestFlight und neue Bildschirmfotos.",
  "niels_muss": "Nichts. Wenn Sie mögen: Grunddesign und Bildschirme auf der neuen Entwurfsseite wählen; Testversion in TestFlight ansehen.",
  "meilensteine": [
   {
@@ -592,6 +592,10 @@
  "verlauf": [
   {
    "datum": "2026-12-15",
+   "text": "Feinschliff nach beiden Blind-Prüfern gebaut (d2bef469), Prüflauf 49446935196 gestartet."
+  },
+  {
+   "datum": "2026-12-15",
    "text": "Astra blind: Messbrett 41, Tusche 40, Peilmaß 36, Seenebel 33; zusammen mit Claude Tusche 80 / Messbrett 79 → Platz 1 Messbrett mit Tusche-Ruhe (eingebaut, Prüflauf 49438114857 grün)."
   },
   {
@@ -632,6 +636,6 @@
   "uebergabe": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/UEBERGABE.md",
   "verlauf": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VERLAUF.md"
  },
- "aktualisiert": "2026-12-15 03:35 Wien",
+ "aktualisiert": "2026-12-15 03:55 Wien",
  "von": "Konto 2 · Fangbuch (Teil 4)"
 }
