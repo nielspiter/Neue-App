@@ -7,3 +7,26 @@
 6-pruefung -shotStage 2 -seedDemo YES -startTab exam
 7-ich -shotStage 2 -seedDemo YES -startTab me
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+
+# Store-Fotos der drei Hauptbildschirme in den anderen 7 Sprachen (App-Sprache per Startschalter app.language).
+en-3-heute -shotStage 2 -seedDemo YES -app.language en
+en-4-themen -shotStage 2 -seedDemo YES -startTab topics -app.language en
+en-5-schild-erkannt -shotStage 2 -seedDemo YES -startTab signs -shotSign YES -app.language en
+fr-3-heute -shotStage 2 -seedDemo YES -app.language fr
+fr-4-themen -shotStage 2 -seedDemo YES -startTab topics -app.language fr
+fr-5-schild-erkannt -shotStage 2 -seedDemo YES -startTab signs -shotSign YES -app.language fr
+es-3-heute -shotStage 2 -seedDemo YES -app.language es
+es-4-themen -shotStage 2 -seedDemo YES -startTab topics -app.language es
+es-5-schild-erkannt -shotStage 2 -seedDemo YES -startTab signs -shotSign YES -app.language es
+it-3-heute -shotStage 2 -seedDemo YES -app.language it
+it-4-themen -shotStage 2 -seedDemo YES -startTab topics -app.language it
+it-5-schild-erkannt -shotStage 2 -seedDemo YES -startTab signs -shotSign YES -app.language it
+pt-3-heute -shotStage 2 -seedDemo YES -app.language pt
+pt-4-themen -shotStage 2 -seedDemo YES -startTab topics -app.language pt
+pt-5-schild-erkannt -shotStage 2 -seedDemo YES -startTab signs -shotSign YES -app.language pt
+nl-3-heute -shotStage 2 -seedDemo YES -app.language nl
+nl-4-themen -shotStage 2 -seedDemo YES -startTab topics -app.language nl
+nl-5-schild-erkannt -shotStage 2 -seedDemo YES -startTab signs -shotSign YES -app.language nl
+pl-3-heute -shotStage 2 -seedDemo YES -app.language pl
+pl-4-themen -shotStage 2 -seedDemo YES -startTab topics -app.language pl
+pl-5-schild-erkannt -shotStage 2 -seedDemo YES -startTab signs -shotSign YES -app.language pl
