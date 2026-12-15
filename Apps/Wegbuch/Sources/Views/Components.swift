@@ -373,6 +373,8 @@ struct OdometerField: View {
                 .multilineTextAlignment(.trailing)
                 .font(W.font(.rowTitle).monospacedDigit())
                 .frame(maxWidth: 140)
+            // Buchfalz: kleine Einheit in Nebentextgrau wie bei KmField.
+            Text("km").weg(.note).foregroundStyle(W.mute)
         }
     }
 }
