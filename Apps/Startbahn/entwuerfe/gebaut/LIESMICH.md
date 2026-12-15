@@ -1,7 +1,7 @@
 # Nachbildung der eingebauten Bildschirme (ohne Mac)
 
 HTML-Nachbildungen der sechs Bildschirme von Avinota, so wie der Swift-Code sie zeichnet (Stand: Swift-Quellen in
-`Apps/Startbahn/Sources`, angepasst an Commit 6cc572f7: Akzent #9C1A9A, Warnfarbe Bernstein #B45309 für Verspätung und Geld, Ziffern ohne Striche, Stand als Punkt + Wort, „Jetzt fordern“, Eingabe mit feiner Linie, Erdlinie 3 pt, Jahr-Umschalter, „Überblick“ im Ich-Reiter). Größe 390 × 844 pt (iPhone 14/15), helle Ansicht, Deutsch, Beispielflüge aus `DemoData`
+`Apps/Startbahn/Sources`, angepasst an Commit c3b9fdb9: ein Akzent Grün #2F7A14, Verspätung und Geld neutral in Tinte, Knöpfe als Kapsel bzw. Textverweis, Treffer als Zeile, Ziffern ohne Striche, Stand als Punkt + Wort, „Jetzt fordern“, Eingabe mit feiner Linie, Erdlinie 3 pt, Jahr-Umschalter, „Überblick“ im Ich-Reiter). Größe 390 × 844 pt (iPhone 14/15), helle Ansicht, Deutsch, Beispielflüge aus `DemoData`
 mit „heute“ = Di., 15.12.2026.
 
 | Datei | Bildschirm | Zustand |
@@ -29,7 +29,7 @@ Gateschluss 20 min, Puffer 45 min = „gut“, Achse maßstäblich (Punkte bei 0
 
 ## Wo geraten werden musste
 - **SwiftUI-Standardwerte:** Zeilenhöhe der Schriften (CSS `line-height: normal`), Standardabstand 8 pt in `HStack`
-  (PageTitle + BEISPIEL), Schattenweichheit (`radius 10` als CSS-Unschärfe 20 px), „continuous“-Ecken als normale Rundung.
+  (PageTitle + „Beispiel“), Schattenweichheit (`radius 10` als CSS-Unschärfe 20 px), „continuous“-Ecken als normale Rundung.
 - **Systemteile:** Statusleiste (47 pt), Navigationsleiste im Detail (44 pt, „‹ Zurück“, weil der Startbildschirm keinen
   Titel hat), Home-Balken 34 pt, Menüleiste 6 + 50 + 34 pt.
 - **SF-Symbole** (airplane, magnifyingglass, scalemass, book.closed, person, calendar, barcode.viewfinder, Profil-Symbole) sind von Hand

@@ -8,8 +8,8 @@
 
 :root {
   /* Palette (Recipe.swift), helle Ansicht */
-  --accent: #9C1A9A; --onAccent: #FFFFFF; --ink: #142338; --signal: #B45309; --good: #087052;
-  --muted: #58687D; --hair: #DCE3EC; --tint: #F6E9F6; --signalTint: #FDF0E4; --surface: #EEF2F7;
+  --accent: #2F7A14; --onAccent: #FFFFFF; --ink: #142338; --signal: #142338; --good: #2F7A14;
+  --muted: #58687D; --hair: #DCE3EC; --tint: #EEF6E9; --signalTint: #EEF2F7; --surface: #EEF2F7;
   --paper: #F7F9FC; --card: #FFFFFF; --radius: 18px;
   --shadow: 0 4px 20px rgba(0,0,0,.06);
   --sys: "SF Pro Text", -apple-system, "Inter", system-ui, sans-serif;
@@ -52,6 +52,7 @@ body { -webkit-font-smoothing: antialiased; }
 /* SampleTag: nur grauer Text 11 pt, ohne Fläche */
 .sample { font: 400 11px "Onest"; color: var(--muted); white-space: nowrap; }
 .stamp { font: 600 12px "Onest"; color: var(--accent); padding: 6px 10px; background: var(--tint); border-radius: 99px; white-space: nowrap; }
+.stamp.money { color: var(--signal); background: var(--signalTint); } /* Stamp(money: true) */
 /* OutlineTag: Punkt 6 pt + Wort 12 pt SemiBold in derselben Farbe (Standard muted), ohne Pille */
 .otag { display: inline-flex; align-items: center; gap: 5px; font: 600 12px "Onest"; color: var(--muted); white-space: nowrap; }
 .otag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -63,9 +64,10 @@ body { -webkit-font-smoothing: antialiased; }
 .trow { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--hair); }
 .trow .stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 
-.btn { display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 14px;
+/* BlockButtonStyle: Hauptknopf Kapsel, mind. 50 pt; „outlined“ = Textverweis 16 regular in Akzent, mind. 44 pt, ohne Fläche/Rahmen */
+.btn { display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 999px;
   font: 600 16px "Onest"; background: var(--accent); color: var(--onAccent); width: 100%; }
-.btn.out { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair); }
+.btn.out { background: transparent; color: var(--accent); font-weight: 400; min-height: 44px; }
 
 /* FlapText ab 20 pt: einzelne Ziffern Outfit Light (size × 1.6), Fuge darunter, Zweistrich-Doppelpunkt */
 .flap { display: inline-flex; align-items: center; gap: 1px; color: var(--ink); }
