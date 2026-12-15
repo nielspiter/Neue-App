@@ -124,3 +124,9 @@ Vorläufig bis Astra Runde 2: Heute/Runde/Fangen/Bezahlseite = V2 (gebaut); Szen
 Logo: Mittel Tasse (Astra-A) 19,0 · Sucher/LEX (c2) 19,0 · Foto-P (Astra-B) 19,0 → Gleichstand → Runde 3 mit verbesserten Fassungen
 (r3-tasse-lex: „CUP“ → „LEX“ wie von Astra empfohlen; r3-sucher-band: echtes Prägeband, größer, roter Punkt weg, wie vom blinden Claude-Prüfer empfohlen).
 Grundstil bleibt Prägeband (Astra r2: keine Stilabstimmung in diesem Lauf). Kein Einwand „hoch“ offen.
+
+## Runde 3 – vorläufig ohne Astra (OpenAI-Guthaben leer, HTTP 429 insufficient_quota, Läufe 49479263314/49481048299; Auftrag frage-design-wortfang-r3 liegt in der Schlange)
+Claude blind (Unter-Agent ohne Vorwissen, 15.12. ~08:00 Wien):
+- Heute: P (unsere V2) 81 · Q (Astra-b) 75 → **V2 bleibt** (gebaut). Übernahmen aus Q: Fließtext in normaler Schreibung statt Versalien; Widerspruch „14 morgen“ vs. „fällig heute 14“ in der Treppe vermeiden; bei großer Schrift Treppe als Liste.
+- Logo: Y (Sucher + Prägeband, Claude) 18 · Z (Foto-P, Astra) 18 · X (Tasse LEX, Astra) 15 (Kaffee-Anmutung). Platz 1 Y → verfeinert (dünnere, kleinere Ecken gegen Scanner-Anmutung, flache Prägeschrift, größeres Band) = `marke/logo/pictolex-icon.svg`, als App-Symbol eingebaut.
+Gilt nach SOLL 23:40 Nr. 4 nur vorläufig; nach dem Aufladen wertet Astra Runde 3 aus, Ergebnis wird übernommen.
