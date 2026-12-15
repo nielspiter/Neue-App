@@ -2,6 +2,7 @@
 
 Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis
 
+- 15.12. ca. 04:10 · Konto 2 · (Wecker) · Testversion 3 (Murento, Design-Standard) auf TestFlight (Lauf 170); App-Store-Texte in 8 Sprachen auf Murento umgestellt.
 - 15.12. ca. 04:00 · Konto 2 · (Auftrag Projektstandard Design + Name Murento) · Stil auf hell/Himmelblau/Systemschrift umgestellt, Name Murento, neues Symbol; CI 3355 grün (2. Versuch, 1. ohne Mac-Rechner), TestFlight Lauf 170 hochgeladen.
 - 14.12. ca. 23:00 · Konto 2 · (Bauauftrag Kreidekreis) · Grundstil Kreidekreis gebaut (Style.swift, Schriften, Start, Verlauf, Befund, Profil, Lüften), 8 Sprachen; CI-Lauf 3318 grün. Frage-während-Auswertung und Wort-Menüleiste brauchen den Kern.
 - 14.12. ca. 18:30 · Konto 2 · (Wecker; Aufträge 18:35, 19:40/19:50, 20:20) · Entwürfe Runde 2 (V6, Violett, Profil zwei Reiter); Astra-Aufträge eigene Entwürfe + Name eingereiht; Namensvorschläge Claude (Muralis); Soll „Marke und Gestaltung“.

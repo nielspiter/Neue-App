@@ -1,6 +1,6 @@
-# Wandklar: App-Store-Angaben in 8 Sprachen (Entwurf, Stand 14.12.2026)
+# Murento (früher Wandklar): App-Store-Angaben in 8 Sprachen (Entwurf, Stand 14.12.2026)
 
-Fertig zum Einfügen in App Store Connect. „Wandklar“ ist ein Arbeitsname (vor dem Start prüfen, ob er frei ist).
+Fertig zum Einfügen in App Store Connect. Name „Murento“ (Claude + Astra abgestimmt, 14.12.; Marken- und App-Store-Prüfung vor dem Start: koordination/HUERDEN.md). Früherer Arbeitsname: Murento.
 
 Regeln für diesen Text:
 - Nur Funktionen, die es im Code gibt (`Sources`, 14.12.2026). Kein Gutachten, keine medizinische oder Rechtsberatung.
@@ -13,14 +13,14 @@ Regeln für diesen Text:
 
 ## Deutsch
 
-**Name:** Wandklar
+**Name:** Murento: Schimmel-Check
 **Untertitel:** Schimmel & Feuchte per Foto
 **Werbetext:** Fleck an der Wand? Foto machen und sehen, ob es nach Schimmel, Feuchte oder Bauschaden aussieht, wie dringend es ist und was jetzt hilft.
 **Stichwörter:** schimmel,feuchte,wand,decke,lüften,vermieter,mängelanzeige,fleck,taupunkt,hygrometer,riss,bad
 
 **Beschreibung:**
 
-Wandklar hilft, wenn an Wand, Decke, Fenster oder Fuge ein Fleck auftaucht. Du fotografierst die Stelle und bekommst eine Einschätzung: Sieht es nach Schimmel, Feuchte, Kondenswasser, Salzausblühung, Wasserschaden oder einem Riss aus? Wie dringend ist es, wie groß ungefähr, woher kommt die Feuchte wahrscheinlich, und was hilft heute?
+Murento hilft, wenn an Wand, Decke, Fenster oder Fuge ein Fleck auftaucht. Du fotografierst die Stelle und bekommst eine Einschätzung: Sieht es nach Schimmel, Feuchte, Kondenswasser, Salzausblühung, Wasserschaden oder einem Riss aus? Wie dringend ist es, wie groß ungefähr, woher kommt die Feuchte wahrscheinlich, und was hilft heute?
 
 DER BEFUND
 • Stufe statt Prozent: Beobachten, Bald handeln oder Fachleute nötig, mit Begründung.
@@ -29,7 +29,7 @@ DER BEFUND
 • Was heute zu tun ist, in wenigen Schritten.
 
 DIE STELLE IM BLICK
-• Jede Stelle sammelt ihre Fotos. Beim Kontrollfoto vergleicht Wandklar früher und heute: wächst, unverändert oder wird kleiner.
+• Jede Stelle sammelt ihre Fotos. Beim Kontrollfoto vergleicht Murento früher und heute: wächst, unverändert oder wird kleiner.
 • Erinnerung an das nächste Kontrollfoto. Kontrollfotos gespeicherter Stellen sind ohne Abo frei.
 • Ursachen-Check mit neun Ja/Nein-Fragen, der die Einschätzung schärft.
 
@@ -43,19 +43,19 @@ FÜR MIETER
 EHRLICH
 • 3 Befunde gratis, danach Abo monatlich oder jährlich (Jahresabo mit 7 Tagen gratis). Kein Wochenabo, keine Werbung. Kündigen jederzeit in den iPhone-Einstellungen.
 • Stellen, Fotoverlauf und Messwerte werden auf deinem iPhone gespeichert. Das Foto wird nur zur Auswertung gesendet und nicht gespeichert.
-• Wandklar ersetzt kein Gutachten und keine medizinische Beratung.
+• Murento ersetzt kein Gutachten und keine medizinische Beratung.
 • In acht Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch.
 
 ## English
 
-**Name:** Wandklar
+**Name:** Murento: Mold Check
 **Subtitle:** Mould & damp check by photo
 **Promotional text:** A stain on the wall? Take a photo and see whether it looks like mould, damp or building damage, how urgent it is and what helps now.
 **Keywords:** mould,mold,damp,wall,ceiling,condensation,landlord,stain,dew point,humidity,crack,airing
 
 **Description:**
 
-Wandklar helps when a stain appears on a wall, ceiling, window or grout line. Take a photo of the spot and get an assessment: does it look like mould, damp, condensation, salt efflorescence, water damage or a crack? How urgent is it, roughly how big, where is the moisture likely coming from, and what helps today?
+Murento helps when a stain appears on a wall, ceiling, window or grout line. Take a photo of the spot and get an assessment: does it look like mould, damp, condensation, salt efflorescence, water damage or a crack? How urgent is it, roughly how big, where is the moisture likely coming from, and what helps today?
 
 THE ASSESSMENT
 • Levels instead of percentages: Keep an eye on it, Act soon or Professionals needed, with a reason.
@@ -64,7 +64,7 @@ THE ASSESSMENT
 • What to do today, in a few steps.
 
 KEEP AN EYE ON EACH SPOT
-• Every spot collects its photos. With a follow-up photo Wandklar compares then and now: growing, unchanged or shrinking.
+• Every spot collects its photos. With a follow-up photo Murento compares then and now: growing, unchanged or shrinking.
 • Reminder for the next follow-up photo. Follow-up photos of saved spots are free without a subscription.
 • Cause check with nine yes/no questions that sharpens the assessment.
 
@@ -78,19 +78,19 @@ FOR TENANTS
 HONEST
 • 3 assessments free, then a monthly or yearly subscription (yearly with 7 days free). No weekly plan, no ads. Cancel any time in the iPhone settings.
 • Spots, photo history and readings are stored on your iPhone. The photo is only sent for the assessment and is not stored.
-• Wandklar does not replace an expert survey or medical advice.
+• Murento does not replace an expert survey or medical advice.
 • In eight languages: German, English, French, Spanish, Italian, Portuguese, Dutch, Polish.
 
 ## Français
 
-**Nom :** Wandklar
+**Nom :** Murento
 **Sous-titre :** Moisissure & humidité en photo
 **Texte promotionnel :** Une tache au mur ? Prends une photo et vois si cela ressemble à de la moisissure, de l'humidité ou un dégât du bâtiment, son urgence et ce qui aide maintenant.
 **Mots-clés :** moisissure,humidité,mur,plafond,condensation,propriétaire,tache,aération,hygromètre,fissure
 
 **Description :**
 
-Wandklar t'aide quand une tache apparaît sur un mur, un plafond, une fenêtre ou un joint. Tu photographies l'endroit et tu obtiens une évaluation : est-ce que cela ressemble à de la moisissure, de l'humidité, de la condensation, des efflorescences salines, un dégât des eaux ou une fissure ? Quelle est l'urgence, quelle taille environ, d'où vient probablement l'humidité, et qu'est-ce qui aide aujourd'hui ?
+Murento t'aide quand une tache apparaît sur un mur, un plafond, une fenêtre ou un joint. Tu photographies l'endroit et tu obtiens une évaluation : est-ce que cela ressemble à de la moisissure, de l'humidité, de la condensation, des efflorescences salines, un dégât des eaux ou une fissure ? Quelle est l'urgence, quelle taille environ, d'où vient probablement l'humidité, et qu'est-ce qui aide aujourd'hui ?
 
 L'ÉVALUATION
 • Des niveaux plutôt que des pourcentages : À surveiller, Agir bientôt ou Professionnels nécessaires, avec une justification.
@@ -99,7 +99,7 @@ L'ÉVALUATION
 • Ce qu'il faut faire aujourd'hui, en quelques étapes.
 
 CHAQUE ENDROIT SOUS CONTRÔLE
-• Chaque endroit rassemble ses photos. Avec une photo de contrôle, Wandklar compare avant et maintenant : s'étend, inchangé ou diminue.
+• Chaque endroit rassemble ses photos. Avec une photo de contrôle, Murento compare avant et maintenant : s'étend, inchangé ou diminue.
 • Rappel pour la prochaine photo de contrôle. Les photos de contrôle des endroits enregistrés sont gratuites sans abonnement.
 • Vérification des causes avec neuf questions oui/non, qui affine l'évaluation.
 
@@ -113,19 +113,19 @@ POUR LES LOCATAIRES
 HONNÊTE
 • 3 évaluations gratuites, puis un abonnement mensuel ou annuel (annuel avec 7 jours gratuits). Pas d'abonnement hebdomadaire, pas de publicité. Résiliable à tout moment dans les réglages de l'iPhone.
 • Les endroits, l'historique des photos et les relevés sont enregistrés sur ton iPhone. La photo est envoyée uniquement pour l'évaluation et n'est pas enregistrée.
-• Wandklar ne remplace ni une expertise ni un avis médical.
+• Murento ne remplace ni une expertise ni un avis médical.
 • En huit langues : allemand, anglais, français, espagnol, italien, portugais, néerlandais, polonais.
 
 ## Español
 
-**Nombre:** Wandklar
+**Nombre:** Murento
 **Subtítulo:** Moho y humedad con una foto
 **Texto promocional:** ¿Una mancha en la pared? Haz una foto y mira si parece moho, humedad o un daño en el edificio, qué urgencia tiene y qué ayuda ahora.
 **Palabras clave:** moho,humedad,pared,techo,condensación,casero,mancha,punto de rocío,higrómetro,grieta,ventilar
 
 **Descripción:**
 
-Wandklar te ayuda cuando aparece una mancha en una pared, un techo, una ventana o una junta. Haces una foto de la zona y recibes una valoración: ¿parece moho, humedad, condensación, eflorescencias salinas, daños por agua o una grieta? ¿Qué urgencia tiene, qué tamaño aproximado, de dónde viene probablemente la humedad y qué ayuda hoy?
+Murento te ayuda cuando aparece una mancha en una pared, un techo, una ventana o una junta. Haces una foto de la zona y recibes una valoración: ¿parece moho, humedad, condensación, eflorescencias salinas, daños por agua o una grieta? ¿Qué urgencia tiene, qué tamaño aproximado, de dónde viene probablemente la humedad y qué ayuda hoy?
 
 LA VALORACIÓN
 • Niveles en lugar de porcentajes: Vigilar, Actuar pronto o Se necesitan profesionales, con una razón.
@@ -134,7 +134,7 @@ LA VALORACIÓN
 • Qué hacer hoy, en pocos pasos.
 
 CADA ZONA BAJO CONTROL
-• Cada zona reúne sus fotos. Con una foto de seguimiento, Wandklar compara antes y ahora: crece, sin cambios o se reduce.
+• Cada zona reúne sus fotos. Con una foto de seguimiento, Murento compara antes y ahora: crece, sin cambios o se reduce.
 • Recordatorio para la próxima foto de seguimiento. Las fotos de seguimiento de zonas guardadas son gratis sin suscripción.
 • Revisión de causas con nueve preguntas de sí/no que afina la valoración.
 
@@ -148,19 +148,19 @@ PARA INQUILINOS
 HONESTO
 • 3 valoraciones gratis, después suscripción mensual o anual (anual con 7 días gratis). Sin plan semanal, sin anuncios. Cancela cuando quieras en los ajustes del iPhone.
 • Las zonas, el historial de fotos y las lecturas se guardan en tu iPhone. La foto solo se envía para la valoración y no se guarda.
-• Wandklar no sustituye un peritaje ni el consejo médico.
+• Murento no sustituye un peritaje ni el consejo médico.
 • En ocho idiomas: alemán, inglés, francés, español, italiano, portugués, neerlandés y polaco.
 
 ## Italiano
 
-**Nome:** Wandklar
+**Nome:** Murento
 **Sottotitolo:** Muffa e umidità con una foto
 **Testo promozionale:** Una macchia sul muro? Scatta una foto e scopri se sembra muffa, umidità o un danno all'edificio, quanto è urgente e cosa aiuta adesso.
 **Parole chiave:** muffa,umidità,muro,soffitto,condensa,padrone di casa,macchia,punto di rugiada,igrometro,crepa
 
 **Descrizione:**
 
-Wandklar ti aiuta quando compare una macchia su una parete, un soffitto, una finestra o una fuga. Fotografi il punto e ricevi una valutazione: sembra muffa, umidità, condensa, efflorescenze saline, un danno da acqua o una crepa? Quanto è urgente, quanto è grande più o meno, da dove viene probabilmente l'umidità e cosa aiuta oggi?
+Murento ti aiuta quando compare una macchia su una parete, un soffitto, una finestra o una fuga. Fotografi il punto e ricevi una valutazione: sembra muffa, umidità, condensa, efflorescenze saline, un danno da acqua o una crepa? Quanto è urgente, quanto è grande più o meno, da dove viene probabilmente l'umidità e cosa aiuta oggi?
 
 LA VALUTAZIONE
 • Livelli invece di percentuali: Da tenere d'occhio, Agire presto o Servono professionisti, con una motivazione.
@@ -169,7 +169,7 @@ LA VALUTAZIONE
 • Cosa fare oggi, in pochi passi.
 
 OGNI PUNTO SOTTO CONTROLLO
-• Ogni punto raccoglie le sue foto. Con una foto di controllo Wandklar confronta prima e adesso: si allarga, invariato o si riduce.
+• Ogni punto raccoglie le sue foto. Con una foto di controllo Murento confronta prima e adesso: si allarga, invariato o si riduce.
 • Promemoria per la prossima foto di controllo. Le foto di controllo dei punti salvati sono gratuite senza abbonamento.
 • Verifica delle cause con nove domande sì/no che affina la valutazione.
 
@@ -183,19 +183,19 @@ PER CHI È IN AFFITTO
 ONESTO
 • 3 valutazioni gratuite, poi abbonamento mensile o annuale (annuale con 7 giorni gratis). Nessun abbonamento settimanale, nessuna pubblicità. Disdici quando vuoi nelle impostazioni dell'iPhone.
 • Punti, cronologia delle foto e letture vengono salvati sul tuo iPhone. La foto viene inviata solo per la valutazione e non viene salvata.
-• Wandklar non sostituisce una perizia né un consiglio medico.
+• Murento non sostituisce una perizia né un consiglio medico.
 • In otto lingue: tedesco, inglese, francese, spagnolo, italiano, portoghese, olandese, polacco.
 
 ## Português (Portugal)
 
-**Nome:** Wandklar
+**Nome:** Murento
 **Subtítulo:** Bolor e humidade por foto
 **Texto promocional:** Uma mancha na parede? Tira uma fotografia e vê se parece bolor, humidade ou um dano no edifício, quão urgente é e o que ajuda agora.
 **Palavras-chave:** bolor,humidade,parede,teto,condensação,senhorio,mancha,ponto de orvalho,higrómetro,fissura,arejar
 
 **Descrição:**
 
-O Wandklar ajuda-te quando aparece uma mancha numa parede, num teto, numa janela ou numa junta. Fotografas o local e recebes uma avaliação: parece bolor, humidade, condensação, eflorescências salinas, danos causados por água ou uma fissura? Qual a urgência, que tamanho tem aproximadamente, de onde vem provavelmente a humidade e o que ajuda hoje?
+O Murento ajuda-te quando aparece uma mancha numa parede, num teto, numa janela ou numa junta. Fotografas o local e recebes uma avaliação: parece bolor, humidade, condensação, eflorescências salinas, danos causados por água ou uma fissura? Qual a urgência, que tamanho tem aproximadamente, de onde vem provavelmente a humidade e o que ajuda hoje?
 
 A AVALIAÇÃO
 • Níveis em vez de percentagens: Vigiar, Agir em breve ou São precisos profissionais, com uma justificação.
@@ -204,7 +204,7 @@ A AVALIAÇÃO
 • O que fazer hoje, em poucos passos.
 
 CADA LOCAL SOB CONTROLO
-• Cada local reúne as suas fotos. Com uma foto de acompanhamento, o Wandklar compara antes e agora: a crescer, sem alterações ou a diminuir.
+• Cada local reúne as suas fotos. Com uma foto de acompanhamento, o Murento compara antes e agora: a crescer, sem alterações ou a diminuir.
 • Lembrete para a próxima foto de acompanhamento. As fotos de acompanhamento de locais guardados são gratuitas sem subscrição.
 • Verificação de causas com nove perguntas de sim/não que torna a avaliação mais precisa.
 
@@ -218,19 +218,19 @@ PARA INQUILINOS
 HONESTO
 • 3 avaliações gratuitas, depois subscrição mensal ou anual (anual com 7 dias grátis). Sem plano semanal, sem anúncios. Cancela quando quiseres nas definições do iPhone.
 • Os locais, o histórico de fotos e as leituras são guardados no teu iPhone. A foto só é enviada para a avaliação e não é guardada.
-• O Wandklar não substitui uma peritagem nem aconselhamento médico.
+• O Murento não substitui uma peritagem nem aconselhamento médico.
 • Em oito línguas: alemão, inglês, francês, espanhol, italiano, português, neerlandês, polaco.
 
 ## Nederlands
 
-**Naam:** Wandklar
+**Naam:** Murento
 **Ondertitel:** Schimmel & vocht via een foto
 **Promotietekst:** Een vlek op de muur? Maak een foto en zie of het op schimmel, vocht of bouwschade lijkt, hoe dringend het is en wat nu helpt.
 **Trefwoorden:** schimmel,vocht,muur,plafond,condens,verhuurder,vlek,dauwpunt,hygrometer,scheur,ventileren,huisbaas
 
 **Beschrijving:**
 
-Wandklar helpt als er een vlek verschijnt op een muur, plafond, raam of voeg. Je fotografeert de plek en krijgt een inschatting: lijkt het op schimmel, vocht, condens, zoutuitbloei, waterschade of een scheur? Hoe dringend is het, hoe groot ongeveer, waar komt het vocht waarschijnlijk vandaan en wat helpt vandaag?
+Murento helpt als er een vlek verschijnt op een muur, plafond, raam of voeg. Je fotografeert de plek en krijgt een inschatting: lijkt het op schimmel, vocht, condens, zoutuitbloei, waterschade of een scheur? Hoe dringend is het, hoe groot ongeveer, waar komt het vocht waarschijnlijk vandaan en wat helpt vandaag?
 
 DE INSCHATTING
 • Niveaus in plaats van percentages: In de gaten houden, Binnenkort handelen of Vakmensen nodig, met een onderbouwing.
@@ -239,7 +239,7 @@ DE INSCHATTING
 • Wat je vandaag kunt doen, in een paar stappen.
 
 ELKE PLEK IN BEELD
-• Elke plek verzamelt zijn foto's. Bij een controlefoto vergelijkt Wandklar toen en nu: groeit, onveranderd of wordt kleiner.
+• Elke plek verzamelt zijn foto's. Bij een controlefoto vergelijkt Murento toen en nu: groeit, onveranderd of wordt kleiner.
 • Herinnering voor de volgende controlefoto. Controlefoto's van opgeslagen plekken zijn gratis zonder abonnement.
 • Oorzakencheck met negen ja/nee-vragen die de inschatting aanscherpt.
 
@@ -253,19 +253,19 @@ VOOR HUURDERS
 EERLIJK
 • 3 inschattingen gratis, daarna een maand- of jaarabonnement (jaarabonnement met 7 dagen gratis). Geen weekabonnement, geen advertenties. Op elk moment opzeggen in de iPhone-instellingen.
 • Plekken, fotogeschiedenis en metingen worden op je iPhone opgeslagen. De foto wordt alleen voor de inschatting verstuurd en niet opgeslagen.
-• Wandklar vervangt geen deskundigenrapport en geen medisch advies.
+• Murento vervangt geen deskundigenrapport en geen medisch advies.
 • In acht talen: Duits, Engels, Frans, Spaans, Italiaans, Portugees, Nederlands, Pools.
 
 ## Polski
 
-**Nazwa:** Wandklar
+**Nazwa:** Murento
 **Podtytuł:** Pleśń i wilgoć ze zdjęcia
 **Tekst promocyjny:** Plama na ścianie? Zrób zdjęcie i sprawdź, czy wygląda na pleśń, wilgoć czy uszkodzenie budynku, jak pilna jest sprawa i co teraz pomoże.
 **Słowa kluczowe:** pleśń,wilgoć,grzyb,ściana,sufit,kondensacja,wynajmujący,plama,punkt rosy,higrometr,pęknięcie
 
 **Opis:**
 
-Wandklar pomaga, gdy na ścianie, suficie, oknie lub fudze pojawi się plama. Robisz zdjęcie miejsca i dostajesz ocenę: czy wygląda to na pleśń, wilgoć, skropliny, wykwity solne, zalanie czy pęknięcie? Jak pilna jest sprawa, jak duża mniej więcej, skąd prawdopodobnie bierze się wilgoć i co pomoże dziś?
+Murento pomaga, gdy na ścianie, suficie, oknie lub fudze pojawi się plama. Robisz zdjęcie miejsca i dostajesz ocenę: czy wygląda to na pleśń, wilgoć, skropliny, wykwity solne, zalanie czy pęknięcie? Jak pilna jest sprawa, jak duża mniej więcej, skąd prawdopodobnie bierze się wilgoć i co pomoże dziś?
 
 OCENA
 • Poziomy zamiast procentów: Obserwuj, Działaj wkrótce lub Potrzebni fachowcy, z uzasadnieniem.
@@ -274,7 +274,7 @@ OCENA
 • Co zrobić dziś, w kilku krokach.
 
 KAŻDE MIEJSCE POD KONTROLĄ
-• Każde miejsce zbiera swoje zdjęcia. Przy zdjęciu kontrolnym Wandklar porównuje wtedy i teraz: rośnie, bez zmian lub się zmniejsza.
+• Każde miejsce zbiera swoje zdjęcia. Przy zdjęciu kontrolnym Murento porównuje wtedy i teraz: rośnie, bez zmian lub się zmniejsza.
 • Przypomnienie o następnym zdjęciu kontrolnym. Zdjęcia kontrolne zapisanych miejsc są bezpłatne bez subskrypcji.
 • Sprawdzenie przyczyn: dziewięć pytań tak/nie, które doprecyzowują ocenę.
 
@@ -288,5 +288,5 @@ DLA NAJEMCÓW
 UCZCIWIE
 • 3 oceny za darmo, potem subskrypcja miesięczna lub roczna (roczna z 7 dniami za darmo). Bez subskrypcji tygodniowej, bez reklam. Anulujesz w każdej chwili w ustawieniach iPhone'a.
 • Miejsca, historia zdjęć i odczyty są zapisywane na twoim iPhonie. Zdjęcie jest wysyłane tylko do oceny i nie jest zapisywane.
-• Wandklar nie zastępuje ekspertyzy ani porady medycznej.
+• Murento nie zastępuje ekspertyzy ani porady medycznej.
 • W ośmiu językach: niemiecki, angielski, francuski, hiszpański, włoski, portugalski, niderlandzki, polski.
