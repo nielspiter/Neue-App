@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-15 ~05:20 Wien · Konto 2 (Teil 7) · gleiche Runde, nächster Schritt · Datenschutz- und Hilfeseite auf Kilovia umgestellt, Erinnerungen und Siri ergänzt, Kurzfassung zum Kartendienst ehrlich formuliert.
 - 2026-12-15 ~05:15 Wien · Konto 2 (Teil 7) · gleiche Runde, nächster Schritt · Tacho-Eingabezeilen nutzen dieselbe übersetzte Einheit wie die große Kilometerzahl; kompakte Zeile in Formularen bleibt (Annahme).
 - 2026-12-15 ~05:10 Wien · Konto 2 (Teil 7) · gleiche Runde, nächster Schritt · Tippen auf die Erinnerung „Monatsbericht bereit“ öffnet direkt den Bericht des Vormonats (nicht kompiliert).
 - 2026-12-15 ~05:00 Wien · Konto 2 (Teil 7) · gleiche Runde, nächster Schritt (Siri-Sätze weiterer Sprachen) · Siri versteht die Kurzbefehle jetzt in allen 8 Sprachen (nicht kompiliert).

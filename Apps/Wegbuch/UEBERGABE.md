@@ -4,6 +4,10 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~05:20 Wien (Konto 2, Teil 7): **Datenschutz-/Hilfeseite** (`docs/wegbuch/privacy.html`, `support.html`): Name Kilovia statt Wegbuch, Stand 15.12.,
+  „Kurz gesagt“ ehrlich (Start/Ziel an Apples Kartendienst statt „nichts an andere“), Erinnerungen (Frist, Tacho, Monatsbericht, abschaltbar), neuer Abschnitt
+  „Siri und Kurzbefehle“ (DE + EN). Pfad/URL bleiben `wegbuch/` (Recipe.swift). Offen: Verantwortlicher (Name/Anschrift) – Hürde, trägt der Inhaber ein.
+  **Nächste Schritte:** 1) Prüflauf, sobald `Wegbuch` gebaut werden darf; 2) Astra `frage-store-wegbuch-1`, sobald Guthaben; 3) Bezahlseite/Abo-Texte gegen DESIGN_STANDARD.
 - 15.12.2026 ~05:15 Wien (Konto 2, Teil 7): **`OdometerField` angeglichen**: Einheit über `T("unit.km")` (wie `KmField`), VoiceOver liest den Feldtitel.
   **Annahme:** In Formularen (Fahrt-Blatt, Aufteilen, Fahrzeug) bleibt die kompakte Zeile; die große `KmField`-Zahl (46 pt) gehört auf Anzeigen und
   eigene Blätter (Tachostand, Ersteinrichtung) – sonst sprengt sie die Formularzeilen. Erst nach den Bildschirmfotos des ersten Prüflaufs neu prüfen.
