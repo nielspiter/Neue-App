@@ -61,10 +61,10 @@ Steckbrief: `koordination/projektordner/nachschub/PHARMA_IDEEN_STECKBRIEF.md`. H
 
 | App (Arbeitsname) | Kurz | Erster Schritt | Hürde |
 |---|---|---|---|
-| Essen-und-Medikamente-Abgleich (P1) | Mahlzeit-Foto gegen eigene Medikamente prüfen, Wechselwirkungen mit Begründung und Quelle | Erst als Wissens-App ohne persönliche Warnung; Bereich in GainPlate oder eigene App | Medizinprodukt (MDR), Lizenz für geprüfte Arzneimitteldaten |
+| ~~Essen-und-Medikamente-Abgleich (P1)~~ VERWORFEN (Inhaber 15.12., Haftungsrisiko) | Mahlzeit-Foto gegen eigene Medikamente prüfen, Wechselwirkungen mit Begründung und Quelle | Erst als Wissens-App ohne persönliche Warnung; Bereich in GainPlate oder eigene App | Medizinprodukt (MDR), Lizenz für geprüfte Arzneimitteldaten |
 | KI-Beratungshilfe für die Apotheke (P2) | Helfer für das Apothekenteam am Tresen: Rückfragen, Warnzeichen, Beratungspunkte aus geprüften Quellen | Als Bereich im Apotheken-Gehirn prüfen (Repo nielspiter/apotheken-gehirn) | Keine Patientendaten an fremde Server, Medizinprodukt-Frage |
 | Tabletten-Check für Pflege (P3) | Foto von Tablette/Packung: darf man teilen, mörsern, auflösen; sonst Alternative | Erkennung über Packung, Daten mit Lizenz | Datenlizenz, Medizinprodukt-Frage |
-| Lieferengpass-Assistent (P4) | Alternativen bei nicht lieferbaren Medikamenten, Austausch-Regeln, Arzt-Rückfrage vorbereiten | Als Bereich im Apotheken-Gehirn | Schnittstellen Großhandel/Apotheken-Software |
+| Lieferengpass-Assistent (P4) | Alternativen bei nicht lieferbaren Medikamenten, Austausch-Regeln, Arzt-Rückfrage vorbereiten | Kein neues Projekt: Ausbau im Apotheken-Gehirn. Vorhanden: Engpassliste BfArM einlesen (meldungsquellen.py), Reichweite + bis 3 Alternativen gleicher Wirkstoff im Sortiment (meldungen.py), MSV3-Verfügbarkeit + zweiter Großhändler (einkauf.py), Arzt-Rückfrage-Entwurf (rezepte.py), Defektbeleg (nachabgabe.py), aut-idem-Prüfung (rezept.py). Fehlt: Austausch-Prüfung am Tresen (Stärke, Menge, Form, Rabattvertrag, Regeln mit Quelle), Alternativen außerhalb des Sortiments | Schnittstellen Großhandel/Apotheken-Software |
 
 ## Stand der Arbeit (Inhaber, 3.12.2026, 18:04 UTC): drei Apps bis Monatsende
 

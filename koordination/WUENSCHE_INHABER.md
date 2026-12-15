@@ -26,6 +26,7 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - 15.12.2026 ~21:17 Wien · Pharmazie-Apps P1 (Essen-und-Medikamente-Abgleich) und P2 (KI-Beratungshilfe Apotheke) in die App-Programmierung aufgenommen (docs/PORTFOLIO.md), Bau nach der Pause
 - 15.12.2026 ~21:20 Wien · P3 Tabletten-Check Pflege und P4 Lieferengpass-Assistent ebenfalls aufgenommen; Annahme: Claude programmiert alles selbst, Lizenzen werden gekauft; Arbeitspakete: koordination/projektordner/nachschub/PHARMA_ARBEITSPAKETE.md
 - 15.12.2026 ~21:21 Wien · Pharmazie-Ideen P1–P4 nur STANDBY als App-Ideen (docs/PORTFOLIO.md): Pläne ja, nicht bauen/fertigstellen ohne ausdrückliches Ja; ersetzt die Aufnahme in die App-Programmierung von 21:17/21:20
+- 15.12.2026 ~22:15 Wien · P1 Essen-und-Medikamente-Abgleich verworfen (Haftung beim App-Anbieter); P4 Lieferengpass-Assistent wäre Ausbau im Apotheken-Gehirn (Standby)
 
 ## Recherche
 - Videos: Bremse 250 $ bleibt (14.12. 23:10) – alle bisher ausgewerteten Videos (meist 30–53 je App) reichen; Lücken kostenlos per Internet-Recherche. (Früher: 75 je App), Bildschirm-Katalog, Internet (App Store DE/US, Hilfeseiten, ≥ 40 Bewertungen, Tests, Foren).
