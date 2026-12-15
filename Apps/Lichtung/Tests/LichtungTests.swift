@@ -163,6 +163,24 @@ final class ReportTests: XCTestCase {
         XCTAssertEqual(report.monthItems.count, 112)
     }
 
+    func testProposedBytesCountsEachPhotoOnce() {
+        var report = LibraryReport()
+        let item = LibItem(id: "a", bytes: 5_000_000, date: nil, isVideo: false, duration: 0, pixelWidth: 1170, pixelHeight: 2532)
+        report.oldScreenshots = [item]
+        report.duplicates = [DuplicateGroup(items: [LibItem(id: "b", bytes: 5_000_000, date: nil, isVideo: false, duration: 0,
+                                                            pixelWidth: 1170, pixelHeight: 2532), item])]
+        XCTAssertEqual(report.proposedBytes, 5_000_000)
+    }
+
+    @MainActor
+    func testDeletionLinesListExpiredFirstThenGroups() {
+        let report = DemoLibrary.report()
+        let items = Array(report.expired.prefix(2).map(\.item)) + report.series[0].deletable().map(\.item)
+        let lines = LibraryStore.lines(for: items, in: report)
+        XCTAssertEqual(lines.count, 3)
+        XCTAssertEqual(lines.reduce(0) { $0 + $1.bytes }, items.reduce(0) { $0 + $1.bytes })
+    }
+
     func testRemoveUpdatesSeriesAndPassOrder() {
         var report = DemoLibrary.report()
         let first = report.series[0]

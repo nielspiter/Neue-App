@@ -139,7 +139,15 @@ struct LibraryReport {
     /// Bereiche, die in die große Zahl zählen: alles außer großen Videos (die wählt man selbst).
     static let counted: [AreaKind] = [.expired, .series, .duplicates, .oldScreenshots]
 
-    var proposedBytes: Int64 { Self.counted.reduce(0) { $0 + bytes($1) } }
+    /// Summe der Vorschläge; ein Bild, das in mehreren Bereichen steht, zählt nur einmal (Hinweis Astra).
+    var proposedBytes: Int64 {
+        var seen = Set<String>()
+        var sum: Int64 = 0
+        for area in Self.counted {
+            for item in proposal(area) where seen.insert(item.id).inserted { sum += item.bytes }
+        }
+        return sum
+    }
 
     /// Grund, warum ein Bild im Durchgang zur Löschung vorgeschlagen wird (nil = kein Vorschlag).
     func passReason(for id: String) -> PassHint? {
