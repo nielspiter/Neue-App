@@ -1,0 +1,15 @@
+{
+ "id": "astra-guthaben-1512",
+ "projekt": "rezepte",
+ "art": "aufgabe",
+ "frage": "Das OpenAI-Guthaben für Astra ist aufgebraucht (Fehler „insufficient_quota“ seit 15.12. ca. 3:50 Uhr). Bitte unter platform.openai.com → Settings → Billing → „Add to credit balance“ Guthaben aufladen. Bis dahin arbeiten die Apps mit vorläufigen Ergebnissen weiter und holen Astras Prüfungen danach automatisch nach.",
+ "warum": "Ohne Guthaben können Design-, Namens- und Logo-Abstimmungen mit Astra nicht abgeschlossen werden (SOLL.md Nachtrag 23:40 Nr. 4).",
+ "optionen": [
+  "Erledigt, aufgeladen",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "prio": 1,
+ "status": "offen",
+ "erstellt": "2026-12-15T03:20:00Z"
+}
