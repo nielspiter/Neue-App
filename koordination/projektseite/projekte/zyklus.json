@@ -488,7 +488,7 @@
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "8 Sprachen in Arbeit (Apps/Zyklus/appstore/)",
+   "ergebnis": "Texte in 8 Sprachen fertig (Apps/Zyklus/appstore/); Bildschirmfotos je Sprache folgen; Gegenlesen durch Muttersprachler/zweites Modell offen",
    "link": "",
    "stunden": 1.5
   },
@@ -521,6 +521,14 @@
    "ergebnis": "",
    "link": "",
    "stunden": 1.5
+  },
+  {
+   "nr": 42,
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Altersfreigabe 16+ (passend zur Altersabfrage in der App) im App-Store-Fragebogen setzen",
+   "status": "offen",
+   "stunden": 0.2,
+   "datum": ""
   }
  ],
  "ergebnisse": [
@@ -598,6 +606,10 @@
  "verlauf": [
   {
    "datum": "2026-12-15",
+   "text": "App-Store-Texte in 8 Sprachen geschrieben."
+  },
+  {
+   "datum": "2026-12-15",
    "text": "Prüflauf grün mit Name Calendula und Design v3.1 (31 Tests); Bildschirmfotos gestartet."
   },
   {
@@ -645,6 +657,6 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-15 04:20 Wien",
+ "aktualisiert": "2026-12-15 04:35 Wien",
  "von": "1 App-Programmierung › Zyklus & Baby (Konto 2)"
 }
