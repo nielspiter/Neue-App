@@ -385,15 +385,6 @@ struct EinrichtenAnsicht: View {
         }
     }
 
-    @ViewBuilder
-    private func fehlerText(fuer arten: [EingabeFehler]) -> some View {
-        if fehlerAnzeigen, let f = eingabe.fehler().first(where: { arten.contains($0) }) {
-            Text(T(f.rawValue))
-                .font(HTStyle.Schrift.klein)
-                .foregroundStyle(HTStyle.Farbe.schlecht)
-        }
-    }
-
     /// Fehler, die den aktuellen Schritt betreffen.
     private var fehlerImSchritt: [EingabeFehler] {
         let alle = eingabe.fehler()
