@@ -76,6 +76,7 @@
 "lang.name.pt" = "Portugees";
 "lang.system" = "Zoals de iPhone";
 "layer.modern" = "Nu";
+"layer.resolved" = "Uitgeschreven";
 "layer.original" = "Origineel";
 "me.appLanguage" = "Taal van de app";
 "me.appLanguage.hint" = "Sommige systeemteksten veranderen pas bij de volgende start.";
@@ -88,10 +89,10 @@
 "me.pages" = "Pagina's & abonnement";
 "me.pages.left" = "Nog %1$d van %2$d gratis pagina's";
 "me.pages.pack" = "Resterende pagina's uit het pakket: %d";
-"me.pages.premium" = "Abonnement actief: onbeperkt lezen.";
+"me.pages.premium" = "Abonnement actief: tot 300 pagina's per maand.";
 "me.price.honest" = "Geen weekabonnement. Altijd opzegbaar in uw Apple-instellingen. Nooit een betaalscherm vóór het eerste resultaat.";
 "me.price.month" = "Maand";
-"me.price.pack" = "50 pagina's, eenmalig";
+"me.price.pack" = "100 pagina's, eenmalig";
 "me.price.year" = "Jaar";
 "me.target" = "Vertalen naar";
 "me.target.hint" = "De app herkent het schrift en de brontaal zelf.";

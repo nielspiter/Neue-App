@@ -76,6 +76,7 @@
 "lang.name.pt" = "Portugués";
 "lang.system" = "Como el iPhone";
 "layer.modern" = "Hoy";
+"layer.resolved" = "Desarrollado";
 "layer.original" = "Original";
 "me.appLanguage" = "Idioma de la app";
 "me.appLanguage.hint" = "Algunos textos del sistema solo cambian en el próximo inicio.";
@@ -88,10 +89,10 @@
 "me.pages" = "Páginas y suscripción";
 "me.pages.left" = "Páginas gratuitas restantes: %1$d de %2$d";
 "me.pages.pack" = "Páginas del paquete restantes: %d";
-"me.pages.premium" = "Suscripción activa: lectura ilimitada.";
+"me.pages.premium" = "Suscripción activa: hasta 300 páginas al mes.";
 "me.price.honest" = "Sin suscripción semanal. Puede cancelarla en cualquier momento en los ajustes de Apple. Nunca una página de pago antes de su primer resultado.";
 "me.price.month" = "Mes";
-"me.price.pack" = "50 páginas, pago único";
+"me.price.pack" = "100 páginas, pago único";
 "me.price.year" = "Año";
 "me.target" = "Traducir al";
 "me.target.hint" = "La app reconoce por sí misma la escritura y el idioma de origen.";

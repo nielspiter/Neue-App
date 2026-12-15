@@ -76,6 +76,7 @@
 "lang.name.pt" = "Portugalski";
 "lang.system" = "Jak w iPhonie";
 "layer.modern" = "Dziś";
+"layer.resolved" = "Rozwinięte";
 "layer.original" = "Oryginał";
 "me.appLanguage" = "Język aplikacji";
 "me.appLanguage.hint" = "Niektóre teksty systemowe zmienią się dopiero po ponownym uruchomieniu.";
@@ -88,10 +89,10 @@
 "me.pages" = "Strony i subskrypcja";
 "me.pages.left" = "Pozostałe bezpłatne strony: %1$d z %2$d";
 "me.pages.pack" = "Pozostałe strony z pakietu: %d";
-"me.pages.premium" = "Subskrypcja aktywna: odczyt bez limitu.";
+"me.pages.premium" = "Subskrypcja aktywna: do 300 stron miesięcznie.";
 "me.price.honest" = "Bez subskrypcji tygodniowej. Rezygnacja w każdej chwili w ustawieniach Apple. Nigdy ekran płatności przed pierwszym wynikiem.";
 "me.price.month" = "Miesiąc";
-"me.price.pack" = "50 stron, jednorazowo";
+"me.price.pack" = "100 stron, jednorazowo";
 "me.price.year" = "Rok";
 "me.target" = "Tłumacz na";
 "me.target.hint" = "Aplikacja sama rozpoznaje pismo i język źródłowy.";

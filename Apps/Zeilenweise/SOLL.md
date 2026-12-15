@@ -75,7 +75,7 @@ Einstellungen. Keine Konten, keine Werbung. Optional später: Abgleich über die
 
 ## 11. Preis (Annahme A4)
 Leitbild: iTranslate Pro 9,99 $/Monat, 99,99 $/Jahr. Wir: 3 Seiten gratis; 6,99 €/Monat oder 39,99 €/Jahr (unbegrenzt fair, Grenze 300 Seiten/Monat);
-Seiten-Paket 50 Seiten 9,99 € einmalig für Erben, die nur einmal eine Kiste lesen. Kein Wochenabo.
+Seiten-Paket 100 Seiten 9,99 € einmalig für Erben, die nur einmal eine Kiste lesen (15.12.: von 50 auf 100 nach Astra – vorher ~8× teurer je Seite als das Abo). Kein Wochenabo.
 
 ## 12. Zweiter Schritt
 Abgleich der Mappe über iCloud des Nutzers; Export als GEDCOM-Notizen für Stammbaum-Programme; Webansicht nur, wenn Nachfrage.

@@ -122,7 +122,8 @@ struct ReadingView: View {
     private var layerToggles: some View {
         FlowTabs(spacing: 8) {
             toggle(T("layer.original"), isOn: $showOriginal)
-            toggle(T("layer.modern"), isOn: $showModern)
+            // Latein: Abkürzungen aufgelöst statt „heute“ (Astra, abstimmung.md).
+            toggle(T(reading.sourceLanguage.lowercased().hasPrefix("la") ? "layer.resolved" : "layer.modern"), isOn: $showModern)
             if target != reading.sourceLanguage.prefix(2).lowercased() || !showModern {
                 toggle(AppLang.name(target), isOn: $showTranslation)
             }

@@ -45,7 +45,9 @@ struct FolderView: View {
 
     private func card(_ name: String) -> some View {
         let own = Folder.documents(of: name, in: documents)
-        let events = Genealogy.events(of: name, in: documents)
+        // Nur Seiten, die der Nutzer dieser Person selbst zugeordnet hat: gleiche Namen auf anderen Seiten werden nie
+        // automatisch zu einer Person verschmolzen (Astra, abstimmung.md).
+        let events = Genealogy.events(of: name, in: own)
         let key = name.lowercased()
         let role = own.compactMap { document in
             document.reading?.people.first(where: { person in Genealogy.matches(person.name, key) })?.role

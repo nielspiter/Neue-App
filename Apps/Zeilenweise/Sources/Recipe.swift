@@ -45,7 +45,7 @@ enum AppRecipe {
             // Kein Wochenabo (Messlatte Nr. 23, SOLL.md 8).
             trialDays: 7,
             // Seiten-Paket für Erben, die nur einmal eine Kiste Briefe lesen (SOLL.md 11).
-            oneTime: OneTimeOffers(packID: "zeilenweise.pages50", packScans: 50, listedFirst: false),
+            oneTime: OneTimeOffers(packID: "zeilenweise.pages100", packScans: 100, listedFirst: false),
             sampleYearlyPrice: 39.99,
             sampleMonthlyPrice: 6.99
         ),

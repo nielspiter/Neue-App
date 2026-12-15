@@ -76,6 +76,7 @@
 "lang.name.pt" = "Portuguese";
 "lang.system" = "Like the iPhone";
 "layer.modern" = "Today";
+"layer.resolved" = "Expanded";
 "layer.original" = "Original";
 "me.appLanguage" = "App language";
 "me.appLanguage.hint" = "Some system messages change only after you reopen the app.";
@@ -88,10 +89,10 @@
 "me.pages" = "Pages & plan";
 "me.pages.left" = "%1$d of %2$d free pages left";
 "me.pages.pack" = "Pack pages left: %d";
-"me.pages.premium" = "Subscription active: read without limit.";
+"me.pages.premium" = "Subscription active: up to 300 pages a month.";
 "me.price.honest" = "No weekly plan. Cancel any time in your Apple settings. Never a paywall before your first result.";
 "me.price.month" = "Month";
-"me.price.pack" = "50 pages, one-off";
+"me.price.pack" = "100 pages, one-off";
 "me.price.year" = "Year";
 "me.target" = "Translate into";
 "me.target.hint" = "The app detects the script and source language by itself.";

@@ -76,6 +76,7 @@
 "lang.name.pt" = "Portugiesisch";
 "lang.system" = "Wie das iPhone";
 "layer.modern" = "Heute";
+"layer.resolved" = "Aufgelöst";
 "layer.original" = "Original";
 "me.appLanguage" = "Sprache der App";
 "me.appLanguage.hint" = "Einige Systemtexte wechseln erst beim nächsten Start.";
@@ -88,10 +89,10 @@
 "me.pages" = "Seiten & Abo";
 "me.pages.left" = "%1$d von %2$d Gratis-Seiten übrig";
 "me.pages.pack" = "Seiten aus dem Paket übrig: %d";
-"me.pages.premium" = "Abo aktiv: unbegrenzt lesen.";
+"me.pages.premium" = "Abo aktiv: bis zu 300 Seiten im Monat.";
 "me.price.honest" = "Kein Wochenabo. Jederzeit in den Apple-Einstellungen kündbar. Nie eine Bezahlseite vor dem ersten Ergebnis.";
 "me.price.month" = "Monat";
-"me.price.pack" = "50 Seiten, einmalig";
+"me.price.pack" = "100 Seiten, einmalig";
 "me.price.year" = "Jahr";
 "me.target" = "Übersetzen in";
 "me.target.hint" = "Schrift und Quellsprache erkennt die App selbst.";

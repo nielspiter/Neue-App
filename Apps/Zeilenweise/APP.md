@@ -17,7 +17,7 @@ Großeltern lesen möchten.
 | Bundle-ID (Vorschlag) | `com.nielspiter.zeilenweise` |
 | Proxy-Rezept | `proxy/src/recipes/zeilenweise.ts` (Zielsprache aus `target_language`, 8 Sprachen) |
 | Abos (Annahme A4) | `zeilenweise.premium.monthly` 6,99 €, `zeilenweise.premium.yearly` 39,99 €, 7 Tage gratis; kein Wochenabo |
-| Einmalkauf | `zeilenweise.pages50`: 50 Seiten, 9,99 € (für Erben, die einmal eine Kiste lesen) |
+| Einmalkauf | `zeilenweise.pages100`: 100 Seiten, 9,99 € (für Erben, die einmal eine Kiste lesen) |
 | Gratis | 3 Seiten |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil |
 
