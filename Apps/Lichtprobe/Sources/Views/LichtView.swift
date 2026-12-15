@@ -297,7 +297,7 @@ struct MiniStreifen: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
                 .clipped()
-                .overlay(alignment: .bottom) { if i == 2 { Capsule().fill(Farbe.gelb).frame(height: 4).padding(.horizontal, 6).padding(.bottom, 4) } }
+                .overlay(alignment: .bottom) { if i == 2 { Capsule().fill(Farbe.cyan).frame(height: 4).padding(.horizontal, 6).padding(.bottom, 4) } }
             }
         }
         .accessibilityElement()
@@ -334,7 +334,7 @@ struct ProbestreifenMarke: View {
                             .foregroundStyle(.white)
                             .padding(4)
                     }
-                    .overlay(alignment: .bottom) { if i == 3 { Capsule().fill(Farbe.gelb).frame(height: 4).padding(.horizontal, 6).padding(.bottom, 4) } }
+                    .overlay(alignment: .bottom) { if i == 3 { Capsule().fill(Farbe.cyan).frame(height: 4).padding(.horizontal, 6).padding(.bottom, 4) } }
                 }
             }
             .overlay {

@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// Grundstil „Stufenlicht“ v2 (Projektstandard Design 14.12. 23:25, entwuerfe/bewertung.md): Weiß, kühlgraue Flächen,
-/// schwarzer Pillen-Hauptknopf, Laborcyan nur für Markierungen und Nummern, Gelb nur für die gewählte Stufe. Feine Linien, Radius 20.
+/// Grundstil „Stufenlicht/Peillinie“ v2.1 (Projektstandard 14.12. 23:25; Claude + Astra, entwuerfe/bewertung.md): Weiß,
+/// tiefes Laborcyan #006F91 als einziger Akzent (Hauptknopf, Markierungen, gewählte Stufe), Gelb nur im App-Symbol. Feine Linien, Radius 20.
 /// Alle Stil-Werte stehen nur hier, damit ein späterer Wechsel (Astra-Abstimmung, neuer Name) leicht ist.
 enum Farbe {
     static func dynamisch(_ hell: UInt32, _ dunkel: UInt32) -> Color {
@@ -14,18 +14,18 @@ enum Farbe {
     }
 
     static let grund = dynamisch(0xFFFFFF, 0x0B0B0F)
-    static let flaeche = dynamisch(0xF6F7F9, 0x16171C)
-    static let tinte = dynamisch(0x0E1116, 0xF2F3F5)
-    static let leise = dynamisch(0x6B7280, 0x9CA3AF)
+    static let flaeche = dynamisch(0xF7F9FA, 0x16171C)
+    static let tinte = dynamisch(0x17232C, 0xF2F3F5)
+    static let leise = dynamisch(0x596875, 0x9CA3AF)
     static let linie = dynamisch(0xECEDF0, 0x2A2C33)
-    static let cyan = dynamisch(0x0A7EAA, 0x3FB4E0)
-    static let magenta = dynamisch(0x0E1116, 0xF2F3F5)
-    static let gelb = dynamisch(0xFFD21F, 0xFFD21F)
-    /// Hauptknopf: Schwarz (dunkel: Weiß) mit Schrift in Gegenfarbe.
-    static let knopf = dynamisch(0x0E1116, 0xF2F3F5)
-    static let aufKnopf = dynamisch(0xFFFFFF, 0x0B0B0F)
+    static let cyan = dynamisch(0x006F91, 0x4FB3D6)
+    static let magenta = dynamisch(0x17232C, 0xF2F3F5)
+    static let gelb = dynamisch(0xFFC700, 0xFFC700)
+    /// Hauptknopf: tiefes Laborcyan (Astra „Peillinie“), weiße Schrift.
+    static let knopf = dynamisch(0x006F91, 0x4FB3D6)
+    static let aufKnopf = dynamisch(0xFFFFFF, 0x06222D)
     /// Helle Cyan-Tönung hinter gewählten Dingen.
-    static let ton = dynamisch(0xE6F4FA, 0x10303D)
+    static let ton = dynamisch(0xE8F5F9, 0x10303D)
     /// Schrift auf Cyan.
     static let aufCyan = Color.white
 
@@ -63,7 +63,7 @@ extension View {
     }
 }
 
-/// Haupt-Knopf: volle Breite, Pillenform, Schwarz.
+/// Haupt-Knopf: volle Breite, Pillenform, Laborcyan.
 struct HauptKnopf: View {
     let titel: String
     var aktiv = true

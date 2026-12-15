@@ -141,11 +141,11 @@ struct SerieView: View {
     private func lageZeichen(_ lage: SerienBild.Lage) -> some View {
         switch lage {
         case .gerichtet:
-            Circle().fill(Farbe.cyan).frame(width: 14, height: 14)
+            Image(systemName: "checkmark.circle.fill").font(.system(size: 16)).foregroundStyle(.white, Farbe.cyan)
         case .gut:
             Circle().stroke(Color(white: 0.85), lineWidth: 2).frame(width: 12, height: 12)
         case .ansehen:
-            Circle().fill(Farbe.gelb).overlay(Circle().stroke(Color.black.opacity(0.35), lineWidth: 1.5)).frame(width: 16, height: 16)
+            Circle().fill(Color.white).overlay(Circle().stroke(Farbe.cyan, lineWidth: 3)).frame(width: 16, height: 16)
         }
     }
 

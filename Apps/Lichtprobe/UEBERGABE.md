@@ -28,7 +28,8 @@ Stand 15.12.2026 ca. 03:35 Wien · Konto 2 · Chat „1 App-Programmierung › F
   Astra-Entwurf-1 „Küstenabzug“ fällt nach Standard durch (Rosa-Papier). CI-Läufe nach Commits 3aea6dfa/3a561451 prüfen!
 
 ## Nächste Schritte (in dieser Reihenfolge)
-0. CI-Lauf für 3a561451 prüfen (Swift-Umbau Stil). Astra-Ergebnis docs/qualitaet/gegenlesen/frage-prio-design-gradino-v2-1.md abholen, mit bewertung.md zusammenführen
+0. ERLEDIGT 15.12. ~04:00: Astra-Runde 1 abgeholt, Einigung „Stufenlicht/Peillinie“ v2.1 (#006F91, Cyan-Knopf, Gelb nur Symbol) eingebaut – CI-Lauf prüfen!
+   Danach die „Offenen Bau-Punkte“ aus entwuerfe/bewertung.md (Motivproben, Farbstich nicht in Alles richten, Serie 5 prüfen, erster Start mit Beispiel). Alt: Astra-Ergebnis docs/qualitaet/gegenlesen/frage-prio-design-gradino-v2-1.md abholen, mit bewertung.md zusammenführen
    (Befund-Bildschirm: Zweitprüfer wollte „Nacheinander“ V3, gebaut ist Liste V2), Runde 2 falls uneinig, Platz 1 bauen, Verbesserungsliste aus bewertung.md einbauen.
 1. TestFlight erneut, sobald der App-Eintrag da ist (koordination/projektseite/antworten/ prüfen). Höchstens 1 Upload je Tag.
 2. (15.12.: Bezahlseite Kern `.calm`; Schriften jetzt SF Pro nach Standard, keine OFL-Schriften nötig.)
