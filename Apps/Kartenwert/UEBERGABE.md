@@ -14,7 +14,7 @@ Astra-Runde-1-Ergebnis, Name, App-Symbol Astra A, leichtes Design nach `koordina
 3. Encode-Schriften + `UIAppFonts` (project.yml) entfernen (unbenutzt), `Tests/StyleTests.swift` prüfen.
 4. Astra Runde 2 (`frage-design-kartenwert-2`, Fundstück vs. Etikett) ist überholt; Bericht nur als Anregung.
 5. Videos/Bildschirm-Katalog (SOLL 23:40) → Nachbesserung; Hürde Markenprüfung Valtago (HUERDEN.md Zeile ~137).
-Wecker: „Wecker › Kartenwert (stündlich)“ wurde auf Teil 6 umgehängt. Arbeitskopie cznay1 als Worktree (`git worktree add /home/user/czn origin/claude/project-thread-cznay1`).
+Wecker: neuer „Wecker › Kartenwert (stündlich)“ trig_01XJayArMCFW9r9nMYUG4msB weckt Teil 6 (session_017o49zCddJ6TAE4px3iAPma). Der alte trig_01Me4hGotiu77pz2btc1TzJV ließ sich nicht löschen (Freigabe nötig) und weckt weiter Teil 5; Teil 5 macht dann nichts. Arbeitskopie cznay1 als Worktree (`git worktree add /home/user/czn origin/claude/project-thread-cznay1`).
 
 **Teil 5 – 15.12. 03:10 Wien (neueste):** Prüflauf CI 49439670999 **grün**. TestFlight-Lauf **49441023534** gestartet → Ergebnis prüfen. Nächster Schritt danach: Blindtest leichtes Design (Claude-Unter-Agent + Astra, `frage-design-kartenwert-3`), Bildschirmfotos dafür aus Entwurfs-HTML oder CI.
 
