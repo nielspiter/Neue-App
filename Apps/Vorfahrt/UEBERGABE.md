@@ -40,7 +40,7 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker: t
 - **Store-Fotos vorbereitet**: Apps/Vorfahrt/screenshots.txt (8 deutsche + je 3 in 7 Sprachen über `-app.language xx`); Startschalter
   `-seedDemo YES` (LearningStore.seedDemo: Etappe 12, 3 Übungsprüfungen, Prüfung in 38 Tagen, 7 Fragen der Etappe beantwortet),
   `-startTab topics|exam|signs|me`, `-shotSign YES` (Ergebnis „Vorfahrt gewähren“ ohne Netz).
-- Prüflauf **49452379369** (Lauf-Zweig neu gesetzt, alter 49451452794 abgebrochen, weil noch nicht begonnen). Grün → Fotos:
+- Prüflauf **49452891376** (Lauf-Zweig neu gesetzt; 49451452794 und 49452379369 abgebrochen, weil noch nicht begonnen). Texte nach Gegenlesen (Claude-Unteragent, 5 Stellen) verbessert. Grün → Fotos:
   `gh api -X POST repos/nielspiter/neue-app/actions/workflows/screenshots.yml/dispatches -f ref=claude/fuehrerschein-leitbild -f inputs[apps]=Vorfahrt`
   (Ergebnis in docs/screenshots/ auf dem App-Zweig; ansehen und Fehler beheben). Rot → Log lesen, beheben, Lauf-Zweig neu setzen.
 
