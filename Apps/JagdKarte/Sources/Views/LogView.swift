@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Strecke (Platz 1: Strecke-B1): Jagdjahr, Umschalter Abschüsse/Sichtungen, Balken je Wildart, Liste nach Monaten,
+/// Strecke (Entwürfe v3 Platz 1 „Große Zahlen“, heller Stil): Jagdjahr, Umschalter Abschüsse/Sichtungen, Balken je Wildart, Liste nach Monaten,
 /// Streckenliste teilen (Text gratis, CSV mit Premium). Vorlage für die amtliche Meldung, keine Meldung an Behörden.
 struct LogView: View {
     @Environment(\.modelContext) private var context
@@ -78,28 +78,44 @@ struct LogView: View {
             .sorted { $0.count > $1.count }
         let maxCount = perSpecies.first?.count ?? 1
         return Section {
-            HStack(alignment: .center, spacing: PremiumMetrics.section) {
-                VStack(alignment: .leading) {
-                    FigureText("\(yearHarvests.count)")
-                    Text(T("log.pieces")).jkRole(.note).foregroundStyle(.secondary)
+            // Entwürfe v3 Platz 1 „Strecke · Große Zahlen“ im hellen Stil: Stückzahl groß und leicht, darunter je Wildart ein feiner
+            // Balken mit der Aufschlüsselung nach Geschlecht und Altersklasse (Vorlage für die Meldung, Verbesserung aus der Bewertung).
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("\(yearHarvests.count)").font(JKFont.display(56)).monospacedDigit()
+                    Text(T("log.pieces")).jkRole(.bodyStrong).foregroundStyle(.secondary)
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(Array(perSpecies.prefix(4))) { item in
-                        HStack(spacing: 8) {
-                            Text(item.species.title).jkRole(.note).frame(width: 96, alignment: .leading).lineLimit(1)
-                            GeometryReader { g in
+                ForEach(perSpecies) { item in
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(item.species.title).jkRole(.bodyStrong)
+                            Spacer()
+                            Text("\(item.count)").jkRole(.bodyStrong).monospacedDigit()
+                        }
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Color(uiColor: .tertiarySystemFill))
                                 Capsule().fill(AppRecipe.signal).frame(width: max(8, g.size.width * CGFloat(item.count) / CGFloat(maxCount)))
                             }
-                            .frame(height: 6)
-                            Text("\(item.count)").jkRole(.note).monospacedDigit()
                         }
+                        .frame(height: 8)
+                        .accessibilityHidden(true)
+                        Text(breakdown(item.species)).jkRole(.note).foregroundStyle(.secondary)
                     }
+                    .accessibilityElement(children: .combine)
                 }
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, 6)
         } footer: {
             Text(T("log.year.footer", HuntingYear.title(startYear: year)))
         }
+    }
+
+    /// „männl. Jährling 2 · weibl. Kitz 1“ für eine Wildart, aus der Streckenliste.
+    private func breakdown(_ species: Species) -> String {
+        tally.filter { $0.species == species }
+            .map { [$0.sex.title, $0.age == .unknown ? nil : $0.age.title(for: species), "\($0.count)"].compactMap { $0 }.joined(separator: " ") }
+            .joined(separator: " · ")
     }
 
     // MARK: Listen
