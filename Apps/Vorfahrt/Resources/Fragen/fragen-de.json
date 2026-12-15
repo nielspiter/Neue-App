@@ -3861,5 +3861,324 @@
    }
   ],
   "explanation": "Die Wartelinie (Zeichen 342) zeigt, wo man wartet, wenn man Vorfahrt gewähren muss."
+ },
+ {
+  "id": "v46",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Was gilt für das Halten auf der Autobahn?",
+  "answers": [
+   {
+    "text": "Halten ist verboten, auch auf dem Seitenstreifen",
+    "correct": true
+   },
+   {
+    "text": "Nur bei einer Panne oder in einem Notfall darf ich dort anhalten",
+    "correct": true
+   },
+   {
+    "text": "Auf dem Seitenstreifen darf ich kurz für eine Pause halten",
+    "correct": false
+   }
+  ],
+  "explanation": "Auf Autobahnen ist Halten verboten, auch auf Seitenstreifen (StVO § 18). Pausen nur auf Park- oder Rastplätzen."
+ },
+ {
+  "id": "v47",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie nähern sich einem Zebrastreifen. Was gilt?",
+  "answers": [
+   {
+    "text": "Hier darf ich nicht überholen",
+    "correct": true
+   },
+   {
+    "text": "Ich fahre mit mäßiger Geschwindigkeit heran",
+    "correct": true
+   },
+   {
+    "text": "Ist niemand zu sehen, darf ich vor dem Zebrastreifen überholen",
+    "correct": false
+   }
+  ],
+  "explanation": "An Fußgängerüberwegen darf nicht überholt werden; heranfahren nur mit mäßiger Geschwindigkeit (StVO § 26)."
+ },
+ {
+  "id": "v49",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Wann dürfen Sie die Lichthupe benutzen?",
+  "answers": [
+   {
+    "text": "Außerorts, um ein Überholen anzukündigen",
+    "correct": true
+   },
+   {
+    "text": "Wenn ich mich oder andere gefährdet sehe",
+    "correct": true
+   },
+   {
+    "text": "Um den Vordermann zum Platzmachen zu drängen",
+    "correct": false
+   }
+  ],
+  "explanation": "Schall- und Leuchtzeichen sind nur außerorts zum Ankündigen des Überholens oder bei Gefahr erlaubt (StVO § 16). Drängeln ist verboten."
+ },
+ {
+  "id": "g27",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "Die Straße ist nass. Was ändert sich?",
+  "answers": [
+   {
+    "text": "Der Bremsweg wird länger",
+    "correct": true
+   },
+   {
+    "text": "Ich vergrößere den Abstand",
+    "correct": true
+   },
+   {
+    "text": "Mit ABS ist der Bremsweg so kurz wie bei Trockenheit",
+    "correct": false
+   }
+  ],
+  "explanation": "Auf nasser Straße haften die Reifen schlechter. Langsamer fahren und mehr Abstand halten; ABS verkürzt den Bremsweg nicht auf Trockenwerte."
+ },
+ {
+  "id": "g29",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein Radfahrer vor Ihnen schaut über die linke Schulter und streckt den linken Arm aus. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Ich rechne damit, dass er nach links abbiegt",
+    "correct": true
+   },
+   {
+    "text": "Ich lasse ihn sich einordnen und überhole nicht",
+    "correct": true
+   },
+   {
+    "text": "Ich überhole ihn schnell, bevor er abbiegt",
+    "correct": false
+   }
+  ],
+  "explanation": "Das Handzeichen kündigt Linksabbiegen an. Wer jetzt überholt, gefährdet den Radfahrer."
+ },
+ {
+  "id": "g31",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie fahren nachts mit Abblendlicht auf einer unbeleuchteten Landstraße. Wie schnell fahren Sie?",
+  "answers": [
+   {
+    "text": "So schnell, dass ich innerhalb der Sichtweite anhalten kann",
+    "correct": true
+   },
+   {
+    "text": "Langsamer als bei Tag, weil ich weniger sehe",
+    "correct": true
+   },
+   {
+    "text": "Immer 100 km/h, das ist ja erlaubt",
+    "correct": false
+   }
+  ],
+  "explanation": "Man darf nur so schnell fahren, dass man innerhalb der übersehbaren Strecke halten kann (StVO § 3). 100 km/h ist eine Höchstgrenze, kein Richtwert."
+ },
+ {
+  "id": "p27",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Ihre Ampel zeigt Grün. Von rechts nähert sich ein Feuerwehrauto mit Blaulicht und Martinshorn. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Ich mache sofort freie Bahn",
+    "correct": true
+   },
+   {
+    "text": "Ich fahre nicht in die Kreuzung ein",
+    "correct": true
+   },
+   {
+    "text": "Ich fahre, weil ich Grün habe",
+    "correct": false
+   }
+  ],
+  "explanation": "Blaues Blinklicht zusammen mit Einsatzhorn bedeutet: Alle müssen sofort freie Bahn schaffen (StVO § 38) – auch bei Grün."
+ },
+ {
+  "id": "p28",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Die Vorfahrtstraße knickt nach links ab, Sie folgen ihr. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich blinke links",
+    "correct": true
+   },
+   {
+    "text": "Ich behalte die Vorfahrt gegenüber den einmündenden Straßen",
+    "correct": true
+   },
+   {
+    "text": "Ich blinke nicht, weil ich ja der Straße folge",
+    "correct": false
+   }
+  ],
+  "explanation": "Wer dem Verlauf der abknickenden Vorfahrtstraße folgt, muss die Fahrtrichtungsänderung anzeigen (StVO § 9)."
+ },
+ {
+  "id": "b27",
+  "topic": "operation",
+  "basis": "G",
+  "points": 3,
+  "text": "Ihre Kennzeichen sind mit Schnee und Schmutz bedeckt. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Ich mache sie vor der Fahrt frei",
+    "correct": true
+   },
+   {
+    "text": "Kennzeichen müssen immer gut lesbar sein",
+    "correct": true
+   },
+   {
+    "text": "Das hintere Kennzeichen darf verdeckt sein",
+    "correct": false
+   }
+  ],
+  "explanation": "Kennzeichen müssen stets gut lesbar sein (FZV § 10). Vor der Fahrt also freimachen."
+ },
+ {
+  "id": "b29",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Ab welchem Alter dürfen Sie mit Klasse B allein fahren (Jahre)?",
+  "answers": [],
+  "explanation": "Das Mindestalter für Klasse B ist 18 Jahre; mit begleitetem Fahren schon ab 17 (FeV § 10).",
+  "number": 18,
+  "unit": "Jahre"
+ },
+ {
+  "id": "t23",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Was leistet ein elektronisches Stabilitätsprogramm (ESP)?",
+  "answers": [
+   {
+    "text": "Es hilft, ein Schleudern durch gezielte Bremseingriffe zu verhindern",
+    "correct": true
+   },
+   {
+    "text": "Es hebt die physikalischen Grenzen in Kurven auf",
+    "correct": false
+   },
+   {
+    "text": "Es ersetzt eine angepasste Geschwindigkeit nicht",
+    "correct": true
+   }
+  ],
+  "explanation": "ESP bremst einzelne Räder und stabilisiert so das Auto. Zu schnelle Kurvenfahrt kann es nicht ausgleichen."
+ },
+ {
+  "id": "e20",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie fahren eine lange Strecke. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Regelmäßig Pausen machen, etwa alle zwei Stunden",
+    "correct": true
+   },
+   {
+    "text": "Bei Müdigkeit sofort eine Pause einlegen",
+    "correct": true
+   },
+   {
+    "text": "Durchfahren ist sicherer, weil ich schneller ankomme",
+    "correct": false
+   }
+  ],
+  "explanation": "Ermüdung kommt schleichend. Regelmäßige Pausen mit Bewegung und frischer Luft halten aufmerksam."
+ },
+ {
+  "id": "u16",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Was gilt für sehr kurze Fahrten mit kaltem Motor?",
+  "answers": [
+   {
+    "text": "Der Verbrauch pro Kilometer ist besonders hoch",
+    "correct": true
+   },
+   {
+    "text": "Für kurze Wege sind Gehen oder Rad oft besser",
+    "correct": true
+   },
+   {
+    "text": "Ein kalter Motor verbraucht weniger",
+    "correct": false
+   }
+  ],
+  "explanation": "Ein kalter Motor verbraucht mehr und verschleißt stärker. Kurze Wege lieber zu Fuß oder mit dem Rad."
+ },
+ {
+  "id": "s21",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Auf der Fahrbahn ist eine Fläche mit weißen Schrägstreifen markiert (Sperrfläche). Was gilt?",
+  "answers": [
+   {
+    "text": "Ich darf sie nicht befahren",
+    "correct": true
+   },
+   {
+    "text": "Ich darf darauf nicht halten oder parken",
+    "correct": true
+   },
+   {
+    "text": "Ich darf sie zum Abkürzen benutzen",
+    "correct": false
+   }
+  ],
+  "explanation": "Sperrflächen (Zeichen 298) dürfen nicht befahren werden."
+ },
+ {
+  "id": "s22",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Am Fahrbahnrand ist eine weiße Zickzacklinie markiert. Was bedeutet das?",
+  "answers": [
+   {
+    "text": "Hier ist ein Halt- oder Parkverbot angezeigt oder verlängert",
+    "correct": true
+   },
+   {
+    "text": "Hier darf ich parken",
+    "correct": false
+   },
+   {
+    "text": "Man findet sie oft an Haltestellen oder Einfahrten",
+    "correct": true
+   }
+  ],
+  "explanation": "Die Grenzmarkierung (Zeichen 299) bezeichnet oder verlängert Halt- und Parkverbote, z. B. an Haltestellen oder Einfahrten."
  }
 ]

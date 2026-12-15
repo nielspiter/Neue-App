@@ -30,7 +30,7 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
   kein Preis im Text, keine Bestehens-Versprechen, Kauf-Zeile (Einmalkauf hebt Tageslimits auf), Stichwörter < 100 Bytes, NL-Hinweis Prüfungssprache.
 - In der App: „Bestehens-Chance“ → „Prüfungsreife (Schätzung)“ in 8 Sprachen (Astra 3.4: unvalidierte Bestehens-Wahrscheinlichkeit nicht versprechen).
 - Ergebnis-Bildschirm: volle Prüfungsregel (zweimal 5 Punkte) immer sichtbar, teuerste Fehler zuerst. Prüflauf **49443440400** (Lauf-Zweig neu gesetzt) prüft das.
-- Fragen 160 → 195 (Markierungen, Bahnschranke, Kuppe, Rückwärtsfahren, Unfall, Warnweste; Parken/Halten, Einmündung, Kreuzung bei Stau, Schulbus, Abschleppen, Gurt, BF17, HU, Restalkohol, Drogen).
+- Fragen 160 → 210 (ESP, Lichthupe, Sperrfläche, Zickzacklinie, Blaulicht bei Grün, abknickende Vorfahrt; Markierungen, Bahnschranke, Kuppe, Rückwärtsfahren, Unfall, Warnweste; Parken/Halten, Einmündung, Kreuzung bei Stau, Schulbus, Abschleppen, Gurt, BF17, HU, Restalkohol, Drogen).
 - Offen wie unten: 1 TestFlight (wartet auf App-Eintrag), 2 Design v2 (wartet auf Astra), 3 Name Runde 3 (wartet auf Astra).
 
 ## Für den Nachfolger „… (Teil 4)“ (Stand 15.12. ~03:45 Wien)

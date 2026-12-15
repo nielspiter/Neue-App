@@ -3861,5 +3861,324 @@
    }
   ],
   "explanation": "The give-way line (sign 342) shows where to wait when you must give way."
+ },
+ {
+  "id": "v46",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "What applies to stopping on the motorway?",
+  "answers": [
+   {
+    "text": "Stopping is forbidden, also on the hard shoulder",
+    "correct": true
+   },
+   {
+    "text": "I may only stop there in a breakdown or emergency",
+    "correct": true
+   },
+   {
+    "text": "I may briefly stop on the hard shoulder for a break",
+    "correct": false
+   }
+  ],
+  "explanation": "Stopping is forbidden on motorways, including the hard shoulder (StVO § 18). Take breaks only at parking or service areas."
+ },
+ {
+  "id": "v47",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "You approach a zebra crossing. What applies?",
+  "answers": [
+   {
+    "text": "I must not overtake here",
+    "correct": true
+   },
+   {
+    "text": "I approach at moderate speed",
+    "correct": true
+   },
+   {
+    "text": "If nobody is visible, I may overtake before the crossing",
+    "correct": false
+   }
+  ],
+  "explanation": "Overtaking at zebra crossings is forbidden; approach only at moderate speed (StVO § 26)."
+ },
+ {
+  "id": "v49",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "When may you flash your headlights?",
+  "answers": [
+   {
+    "text": "Outside towns, to announce overtaking",
+    "correct": true
+   },
+   {
+    "text": "When I see danger to myself or others",
+    "correct": true
+   },
+   {
+    "text": "To push the car ahead to move over",
+    "correct": false
+   }
+  ],
+  "explanation": "Horn and light signals are allowed only outside towns to announce overtaking or in danger (StVO § 16). Tailgating pressure is forbidden."
+ },
+ {
+  "id": "g27",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "The road is wet. What changes?",
+  "answers": [
+   {
+    "text": "The braking distance gets longer",
+    "correct": true
+   },
+   {
+    "text": "I increase the distance",
+    "correct": true
+   },
+   {
+    "text": "With ABS the braking distance is as short as on dry roads",
+    "correct": false
+   }
+  ],
+  "explanation": "On wet roads tyres grip less. Drive slower and keep more distance; ABS does not bring braking distance down to dry values."
+ },
+ {
+  "id": "g29",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "A cyclist ahead looks over the left shoulder and holds out the left arm. What do you do?",
+  "answers": [
+   {
+    "text": "I expect the cyclist to turn left",
+    "correct": true
+   },
+   {
+    "text": "I let the cyclist move over and do not overtake",
+    "correct": true
+   },
+   {
+    "text": "I overtake quickly before the turn",
+    "correct": false
+   }
+  ],
+  "explanation": "The arm signal announces a left turn. Overtaking now endangers the cyclist."
+ },
+ {
+  "id": "g31",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "At night you drive with dipped headlights on an unlit country road. How fast do you drive?",
+  "answers": [
+   {
+    "text": "Fast enough only to stop within the distance I can see",
+    "correct": true
+   },
+   {
+    "text": "Slower than by day because I see less",
+    "correct": true
+   },
+   {
+    "text": "Always 100 km/h, that is allowed after all",
+    "correct": false
+   }
+  ],
+  "explanation": "You may only drive so fast that you can stop within the visible distance (StVO § 3). 100 km/h is a limit, not a target."
+ },
+ {
+  "id": "p27",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Your light is green. A fire engine with blue lights and siren approaches from the right. What do you do?",
+  "answers": [
+   {
+    "text": "I make way immediately",
+    "correct": true
+   },
+   {
+    "text": "I do not enter the junction",
+    "correct": true
+   },
+   {
+    "text": "I drive because I have green",
+    "correct": false
+   }
+  ],
+  "explanation": "Blue flashing lights together with a siren mean: everyone must make way immediately (StVO § 38) – even on green."
+ },
+ {
+  "id": "p28",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "The main road bends to the left and you follow it. What applies?",
+  "answers": [
+   {
+    "text": "I indicate left",
+    "correct": true
+   },
+   {
+    "text": "I keep priority over the side roads",
+    "correct": true
+   },
+   {
+    "text": "I do not indicate because I am following the road",
+    "correct": false
+   }
+  ],
+  "explanation": "Anyone following a main road that bends must indicate the change of direction (StVO § 9)."
+ },
+ {
+  "id": "b27",
+  "topic": "operation",
+  "basis": "G",
+  "points": 3,
+  "text": "Your number plates are covered with snow and dirt. What do you do?",
+  "answers": [
+   {
+    "text": "I clean them before driving",
+    "correct": true
+   },
+   {
+    "text": "Number plates must always be readable",
+    "correct": true
+   },
+   {
+    "text": "The rear plate may be covered",
+    "correct": false
+   }
+  ],
+  "explanation": "Number plates must always be readable (FZV § 10). So clean them before driving."
+ },
+ {
+  "id": "b29",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "From what age may you drive alone with class B (years)?",
+  "answers": [],
+  "explanation": "The minimum age for class B is 18; with accompanied driving from 17 (FeV § 10).",
+  "number": 18,
+  "unit": "years"
+ },
+ {
+  "id": "t23",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "What does electronic stability control (ESP) do?",
+  "answers": [
+   {
+    "text": "It helps prevent skidding by braking individual wheels",
+    "correct": true
+   },
+   {
+    "text": "It removes the physical limits in bends",
+    "correct": false
+   },
+   {
+    "text": "It does not replace an appropriate speed",
+    "correct": true
+   }
+  ],
+  "explanation": "ESP brakes individual wheels to stabilise the car. It cannot make up for taking a bend too fast."
+ },
+ {
+  "id": "e20",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "You are driving a long distance. What is right?",
+  "answers": [
+   {
+    "text": "Take regular breaks, about every two hours",
+    "correct": true
+   },
+   {
+    "text": "Stop for a break as soon as I feel tired",
+    "correct": true
+   },
+   {
+    "text": "Driving straight through is safer because I arrive sooner",
+    "correct": false
+   }
+  ],
+  "explanation": "Fatigue creeps up. Regular breaks with movement and fresh air keep you alert."
+ },
+ {
+  "id": "u16",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "What applies to very short trips with a cold engine?",
+  "answers": [
+   {
+    "text": "Fuel use per kilometre is especially high",
+    "correct": true
+   },
+   {
+    "text": "For short trips walking or cycling is often better",
+    "correct": true
+   },
+   {
+    "text": "A cold engine uses less fuel",
+    "correct": false
+   }
+  ],
+  "explanation": "A cold engine uses more fuel and wears more. Better walk or cycle short distances."
+ },
+ {
+  "id": "s21",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "An area with white diagonal stripes is marked on the road (hatched area). What applies?",
+  "answers": [
+   {
+    "text": "I must not drive on it",
+    "correct": true
+   },
+   {
+    "text": "I must not stop or park on it",
+    "correct": true
+   },
+   {
+    "text": "I may use it as a shortcut",
+    "correct": false
+   }
+  ],
+  "explanation": "Hatched areas (sign 298) must not be driven on."
+ },
+ {
+  "id": "s22",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "A white zigzag line is marked at the roadside. What does it mean?",
+  "answers": [
+   {
+    "text": "A no-stopping or no-parking zone is marked or extended here",
+    "correct": true
+   },
+   {
+    "text": "I may park here",
+    "correct": false
+   },
+   {
+    "text": "It is often found at bus stops or driveways",
+    "correct": true
+   }
+  ],
+  "explanation": "The boundary marking (sign 299) marks or extends no-stopping and no-parking zones, e.g. at bus stops or driveways."
  }
 ]
