@@ -38,6 +38,10 @@ Stand 14.12.2026 22:15 Wien. Zweig claude/laufen-leitbild (von claude/project-th
   alte Entwürfe in entwuerfe/alt/. Claude-Prüfer blind: **Reflex** vorn (79). Astra frage-prio-design-laufen-v2-1 offen → Ergebnis docs/qualitaet/gegenlesen/frage-prio-design-laufen-v2-1.md.
   Frage laufen-entwuerfe-v2.json (zum Ansehen) auf cznay1. Wenn Astra zustimmt (oder nach Runde 2/3): Sieger in Views/Style.swift einbauen + STILREGISTER + App-Symbol.
 
+- 15.12. ~04:20 Wien: Grundstil **Reflex** vorläufig eingebaut (Style.swift, Graphics/RoutesView, icon_motif.py + icon.png) – Commit 2ba1be8a, **CI-Lauf 49452291395 prüfen**.
+- OpenAI-Guthaben (Astra) seit 15.12. ~03:00 UTC wieder leer (HTTP 429 insufficient_quota) → beide Astra-Aufträge liegen; an Steuerung gemeldet. Nicht neu einreichen, sie laufen nach.
+- Name-Entscheidung „Lapio“ erst nach Astra (oder wenn Guthaben lange fehlt: als Annahme übernehmen und in entscheidungen/laufen.md eintragen).
+
 ## Nächste Schritte (Teil 2/3)
 1. Sobald die Frage „Erledigt“ hat (koordination/projektseite/antworten/) oder „Apple einrichten“ den Eintrag meldet:
 2. TestFlight-Lauf (einmal am Tag): Workflow „TestFlight“ mit Ordner Hausrunde. Abo-IDs/App-ID in App Store Connect = Teil des Inhabers (docs/EINRICHTUNG.md).
