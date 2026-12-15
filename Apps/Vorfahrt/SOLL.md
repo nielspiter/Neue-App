@@ -89,7 +89,7 @@ Fragen: **Fassung 1 mit selbst geschriebenen Übungsfragen** nach StVO/FeV (kein
 Übernommen: Filter „Zahlenfragen“ und „noch nie gesehen“ in Themen (gebaut), gemerkte/unsichere Fragen (vorhanden), Lernkasten sichtbar (vorhanden,
 4 Abschnitte statt 5 – bewusst einfacher), offline (vorhanden), Ankreuzen wie in der Prüfung + Zahlenfeld (vorhanden).
 Gebaut 14.12. (Teil 3): Freitextsuche über alle Fragen (Themen, Treffer üben); Abgabe-Sperre (Fragen laufen der Reihe nach, also ist jede
-geöffnet; Abgeben nur nach der letzten Frage mit Bestätigung); „Kurz gesagt“-Tipp (erster Satz) vor der ganzen Erklärung. Offen: Themen-Stärken als Netzdiagramm prüfen (gegen Stil „Leitlinie“, keine Standard-Diagramme). Bewusst nicht:
+geöffnet; Abgeben nur nach der letzten Frage mit Bestätigung); „Kurz gesagt“-Tipp (erster Satz) vor der ganzen Erklärung. Themen-Stärken als Netzdiagramm geprüft (15.12., Teil 4): **nicht übernehmen** – bei 8 Themen schwer lesbar, mit VoiceOver kaum nutzbar, wirkt wie Standard-Diagramm; die Themenliste „Unsicherste zuerst“ mit Fortschrittslinie zeigt dasselbe klarer. Bewusst nicht:
 Memes bei Durchfallen, Abo, Fahrschul-Verwaltung, Online-Zwang. Videofragen (amtlich) erst mit Lizenz.
 
 ## 10. Zweiter Schritt (nach Fassung 1)
@@ -102,3 +102,8 @@ Auf dem Gerät: Lernstand, Antworten, Prüfungsverlauf, Einstellungen. Verlässt
 
 ## 12. Verlauf der Runden
 - 14.12.2026: Leitbild v1, Soll v1 (Konto 2).
+
+
+## Nachtrag 15.12.2026 (Teil 4)
+- Astra-Gegenlesen Store (frage-store-fuehrerschein-1) übernommen → store/texte.md Fassung 2. Folge für die App: keine „Bestehens-Chance“ versprechen, sondern „Prüfungsreife (Schätzung)“ (umgesetzt, 8 Sprachen). Prüfregel: Prozentwerte nur als Schätzung aus eigenen Antworten bezeichnen.
+- Ergebnis-Bildschirm zeigt immer die volle Prüfungsregel (höchstens 10 Fehlerpunkte, zweimal 5 Punkte = nicht bestanden); teuerste Fehler zuerst.
