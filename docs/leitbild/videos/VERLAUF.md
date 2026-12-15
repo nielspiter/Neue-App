@@ -25,3 +25,4 @@ Zeit · Konto · Anweisung (wörtlich, gekürzt) · Ergebnis. Neueste unten.
 - 2026-12-14 ~22:35 Wien · Konto 1 (Selbstlauf 21:11 UTC) · Bremse, Frage weiter offen → keine Videos. Linksuche Runde 4: Fangbuch, Wandklar, GainPlate, Wiederwert + einmalige Lücken-Nachsuche; Linksuche damit abgeschlossen, bleibende Lücken in UEBERGABE.md.
 - 2026-12-15 ~02:35 Wien · Konto 1 (Selbstlauf 01:11 UTC) · Kataloge Blattkunde, Blutdruck, Fangbuch, Fundwert von Claude geschrieben (ohne Gemini).
 - 2026-12-15 ~03:45 Wien · Konto 1 (Selbstlauf 02:11 UTC) · Kataloge GainPlate, Hausrunde, JagdKarte, Kartenwert von Claude geschrieben (ohne Gemini).
+- 2026-12-15 ~04:35 Wien · Konto 1 (Selbstlauf 03:11 UTC) · Kataloge Lichtprobe, Lichtung, Mitklage, Monatsrest von Claude geschrieben (ohne Gemini).
