@@ -28,3 +28,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 15.12.2026 03:30 · Konto 2 · Wecker · Strecke: große Stückzahl, Balken je Wildart mit Aufschlüsselung nach Geschlecht/Alter (heller Stil).
 - 15.12.2026 04:00 · Konto 2 · Wecker · Ich: Reviere mit Umriss und Hektar groß, Zahlen-Kacheln entfernt (heller Stil).
 - 15.12.2026 04:45 · Konto 2 · Wecker · Entwürfe v4 + Blindtest Runde 1: nicht bestanden (6/10, KI-Eindruck); Plan Runde 2 (Wind-Kompass je Sitz); Astra-Blindtest angefragt; Astra-Entwürfe gesichert.
+- 15.12.2026 07:40 · Konto 2 · Wecker (nach Neustarts) · Astra wieder ohne Guthaben; Wind-Kompass je Sitz als Markenzeichen in Ansitz und Karte eingebaut (Blindtest-Runde 2).

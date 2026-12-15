@@ -270,10 +270,10 @@ struct MapScreen: View {
                 ForEach(seats) { f in
                     let fit = f.fit(wind.direction)
                     Button { selectedID = f.id } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(f.name).jkRole(.bodyStrong).foregroundStyle(.primary).lineLimit(1)
-                            HStack(spacing: 6) {
-                                Circle().fill(AppRecipe.color(fit)).frame(width: 8, height: 8)
+                        HStack(spacing: 10) {
+                            WindCompass(good: f.goodWinds, wind: wind.direction, size: 32)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(f.name).jkRole(.bodyStrong).foregroundStyle(.primary).lineLimit(1)
                                 Text(fit.title).jkRole(.note).foregroundStyle(.secondary)
                             }
                         }

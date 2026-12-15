@@ -175,3 +175,51 @@ extension Date {
     var shortDay: String { formatted(.dateTime.day().month(.abbreviated)) }
     var clock: String { formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: LanguageChoice.locale)) }
 }
+
+/// Wind-Kompass je Sitz (Markenzeichen nach Blindtest Runde 1, `entwuerfe/v4/blindtest.md`): Kreis mit den guten Windrichtungen
+/// des Sitzes als Sektoren und dem heutigen Wind als Pfeil (zeigt, wohin die Witterung zieht). Die Farbe der Sektoren ist das einzige
+/// Ampel-Signal: passt = Sektor unter dem Pfeil gefüllt, sonst nur angedeutet.
+struct WindCompass: View {
+    let good: [WindDir]
+    let wind: WindDir?
+    var size: CGFloat = 44
+
+    var body: some View {
+        let fit = WindFit.rate(wind: wind, good: good)
+        Canvas { ctx, sz in
+            let c = CGPoint(x: sz.width / 2, y: sz.height / 2)
+            let r = min(sz.width, sz.height) / 2 - 1
+            let ring = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
+            ctx.fill(ring, with: .color(Color(uiColor: .secondarySystemGroupedBackground)))
+            for d in good {
+                // Kompass: 0° = Norden oben, im Uhrzeigersinn; Sektor ±22,5° um die Richtung, aus der der Wind kommt.
+                let start = Angle.degrees(d.degrees - 22.5 - 90), end = Angle.degrees(d.degrees + 22.5 - 90)
+                var p = Path()
+                p.move(to: c)
+                p.addArc(center: c, radius: r, startAngle: start, endAngle: end, clockwise: false)
+                p.closeSubpath()
+                ctx.fill(p, with: .color(AppRecipe.color(fit == .unknown ? .good : fit).opacity(d == wind ? 0.9 : 0.28)))
+            }
+            ctx.stroke(ring, with: .color(AppRecipe.hairline), lineWidth: 1)
+            // Nordstrich
+            var n = Path(); n.move(to: CGPoint(x: c.x, y: c.y - r)); n.addLine(to: CGPoint(x: c.x, y: c.y - r + r * 0.25))
+            ctx.stroke(n, with: .color(.secondary), lineWidth: 1)
+            if let w = wind {
+                let a = Angle.degrees(w.scentDegrees - 90).radians
+                let tip = CGPoint(x: c.x + cos(a) * r * 0.8, y: c.y + sin(a) * r * 0.8)
+                let tail = CGPoint(x: c.x - cos(a) * r * 0.55, y: c.y - sin(a) * r * 0.55)
+                var shaft = Path(); shaft.move(to: tail); shaft.addLine(to: tip)
+                ctx.stroke(shaft, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                let l = a + .pi * 0.82, rr = r * 0.32
+                var head = Path()
+                head.move(to: tip)
+                head.addLine(to: CGPoint(x: tip.x + cos(l) * rr, y: tip.y + sin(l) * rr))
+                head.addLine(to: CGPoint(x: tip.x + cos(a - .pi * 0.82) * rr, y: tip.y + sin(a - .pi * 0.82) * rr))
+                head.closeSubpath()
+                ctx.fill(head, with: .color(AppRecipe.ink))
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityLabel(fit.title)
+    }
+}

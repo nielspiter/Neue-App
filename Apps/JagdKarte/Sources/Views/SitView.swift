@@ -147,22 +147,19 @@ struct SitView: View {
             } else {
                 ForEach(seats) { f in
                     let fit = f.fit(wind.direction)
-                    HStack(spacing: 0) {
-                        Capsule().fill(AppRecipe.color(fit)).frame(width: 4).padding(.vertical, 12).padding(.leading, 12).accessibilityHidden(true)
+                    HStack(spacing: 14) {
+                        WindCompass(good: f.goodWinds, wind: wind.direction, size: 52)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(f.name).font(JKFont.heading(20))
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(f.name).font(JKFont.heading(20))
+                                Spacer(minLength: 8)
+                                Text(fit.title).jkRole(.bodyStrong).foregroundStyle(fit == .unknown ? Color.secondary : AppRecipe.color(fit))
+                            }
                             Text(reason(f)).jkRole(.note).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text(fit.title)
-                                .font(JKFont.label)
-                                .padding(.horizontal, 8).padding(.vertical, 4)
-                                .foregroundStyle(fit == .unknown ? Color.primary : (fit == .borderline ? Color.black : AppRecipe.onInk))
-                                .background(fit == .unknown ? Color.clear : AppRecipe.color(fit), in: Capsule())
-                                .overlay(Capsule().stroke(fit == .unknown ? AppRecipe.hairline : .clear, lineWidth: 1))
                         }
-                        .padding(12)
-                        Spacer(minLength: 0)
                     }
+                    .padding(14)
                     .jkCard()
                     .accessibilityElement(children: .combine)
                 }

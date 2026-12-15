@@ -122,6 +122,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   `entwuerfe/v4/blindtest.md` mit Plan Runde 2: Wind-Kompass je Sitz als durchgehendes Markenzeichen, Plus/Abschuss/Karte/Ich verfeinern). Astra-Blindtest
   `frage-design-jagdkarte-v4-1` eingereiht (Lauf angestoßen). Astras 12 Entwürfe (alte Regeln) gesichert und im neuen Stil gerendert: `entwuerfe/astra/`.
   Entwurfs-Frage `fragen/jagdkarte-entwuerfe-v2.json` (cznay1) angelegt, Status „offen“ bis der Blindtest besteht.
+- 15.12. ~07:40 Wien (Konto 2; Wecker 04:49–07:28 wegen Neustarts verpasst): **Astra erneut ohne Guthaben** (Läufe seit ~04:30 Wien scheitern, z. B. 49479263314;
+  „fernbedienung: Astra-Guthaben leer“) → unser `frage-design-jagdkarte-v4-1` (Platz 26 von 30 offen) wartet. Runde 2 ohne Astra begonnen: **`WindCompass`** (Support.swift,
+  Sektoren der guten Windrichtungen + Witterungspfeil) ersetzt auf „Ansitz“ Randstreifen + Etikett (nur noch farbiges Wort) und den Ampelpunkt in der Sitz-Reihe der Karte.
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
