@@ -109,7 +109,10 @@
 "edit.delete" = "Usuń wpis";
 "edit.delete.confirm" = "Usunąć ten wpis?";
 "pots.summary" = "%@ rozdzielone · %@ jeszcze zostało";
-"pots.legend" = "Wypełnienie = ile jeszcze zostało · ┄ tyle powinno dziś zostać";
+"pots.legend" = "Pasek = ile jeszcze zostało · Kreska = tyle powinno dziś zostać";
+"pots.row" = "zostało %@ z %@";
+"pots.over" = "%@ ponad limit";
+"pots.perDayShort" = "≈ %@ dziennie";
 "pots.empty" = "Brak kopert. Koperta to miesięczna kwota na jeden obszar, na przykład 400 na zakupy spożywcze.";
 "pots.add" = "Dodaj kopertę";
 "pots.edit" = "Zmień kopertę";

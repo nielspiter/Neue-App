@@ -109,7 +109,10 @@
 "edit.delete" = "Boeking wissen";
 "edit.delete.confirm" = "Deze boeking wissen?";
 "pots.summary" = "%@ verdeeld · %@ zit er nog in";
-"pots.legend" = "Vulling = wat er nog in zit · ┄ zoveel zou er vandaag nog in moeten zitten";
+"pots.legend" = "Balk = wat er nog in zit · Streep = zoveel zou er vandaag nog in moeten zitten";
+"pots.row" = "nog %@ van %@";
+"pots.over" = "%@ te veel";
+"pots.perDayShort" = "≈ %@ per dag";
 "pots.empty" = "Nog geen potjes. Een potje is een maandbedrag voor één onderdeel, bijvoorbeeld 400 voor boodschappen.";
 "pots.add" = "Potje aanmaken";
 "pots.edit" = "Potje wijzigen";

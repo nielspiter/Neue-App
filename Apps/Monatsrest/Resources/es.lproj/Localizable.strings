@@ -109,7 +109,10 @@
 "edit.delete" = "Borrar movimiento";
 "edit.delete.confirm" = "¿Borrar este movimiento?";
 "pots.summary" = "%@ repartidos · %@ aún dentro";
-"pots.legend" = "Relleno = lo que queda · ┄ lo que debería quedar hoy";
+"pots.legend" = "Barra = lo que queda · Raya = lo que debería quedar hoy";
+"pots.row" = "quedan %@ de %@";
+"pots.over" = "%@ de más";
+"pots.perDayShort" = "≈ %@ al día";
 "pots.empty" = "Aún no hay sobres. Un sobre es un importe mensual para un área, por ejemplo 400 para la compra.";
 "pots.add" = "Crear sobre";
 "pots.edit" = "Cambiar sobre";

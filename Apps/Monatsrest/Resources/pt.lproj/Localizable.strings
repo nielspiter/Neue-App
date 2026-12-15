@@ -109,7 +109,10 @@
 "edit.delete" = "Apagar movimento";
 "edit.delete.confirm" = "Apagar este movimento?";
 "pots.summary" = "%@ distribuídos · %@ ainda lá dentro";
-"pots.legend" = "Enchimento = o que ainda resta · ┄ quanto deveria restar hoje";
+"pots.legend" = "Barra = o que ainda resta · Traço = quanto deveria restar hoje";
+"pots.row" = "restam %@ de %@";
+"pots.over" = "%@ acima do limite";
+"pots.perDayShort" = "≈ %@ por dia";
 "pots.empty" = "Ainda sem envelopes. Um envelope é um valor mensal para uma área, por exemplo 400 para supermercado.";
 "pots.add" = "Criar envelope";
 "pots.edit" = "Alterar envelope";

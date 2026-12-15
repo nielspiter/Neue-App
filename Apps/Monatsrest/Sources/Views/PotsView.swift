@@ -1,26 +1,27 @@
 import SwiftUI
 import PhotoCore
 
-/// „Töpfe“ – Platz 1 v2 „Gläser mit Heute-Strich“ (`entwuerfe/bilder/toepfe-2.jpg`).
-/// Füllung = was noch im Topf ist; der gestrichelte Heute-Strich zeigt, wo man bei gleichmäßigem Verbrauch heute stünde.
+/// „Töpfe“ – Platz 1 nach Abstimmung Claude + Astra (Runde 1 + 2): „Feine Balken mit Heute-Strich“ (`entwuerfe/bilder/toepfe-3.jpg`).
+/// Ein Topf je Zeile: Name, „noch X von Y“, feiner Balken = was noch drin ist, senkrechter Strich = so viel sollte heute noch drin sein.
+/// Das Glas lebt als Detail im Bearbeiten-Blatt weiter.
 struct PotsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BudgetStore.self) private var store
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var editing: PotDraft?
 
     var body: some View {
         let pots = store.pots
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 18) {
                 header(pots)
                 if pots.isEmpty {
                     Text(T("pots.empty")).mr(.body).foregroundStyle(MR.sub)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    jars(pots)
                     tightLine
-                    table(pots)
+                    list(pots)
+                    Text(T("pots.legend")).mr(.note).foregroundStyle(MR.mute)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if !core.purchases.hasAccess {
                     Text(T("pots.freeLimit", AppRecipe.freePots)).mr(.note).foregroundStyle(MR.mute)
@@ -51,24 +52,6 @@ struct PotsView: View {
         }
     }
 
-    // MARK: Gläser
-
-    private func jars(_ pots: [Pot]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            LazyVGrid(columns: columns(pots.count), alignment: .leading, spacing: 18) {
-                ForEach(pots) { pot in
-                    Button { editing = PotDraft(pot: pot) } label: {
-                        PotJar(pot: pot, remaining: store.remaining(pot), todayFraction: 1 - store.monthElapsedFraction,
-                               currency: store.currency)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            Text(T("pots.legend")).mr(.note).foregroundStyle(MR.mute)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
     /// Knappster Topf (unter 25 %): Hinweis mit Punkt in `over`.
     @ViewBuilder
     private var tightLine: some View {
@@ -85,10 +68,23 @@ struct PotsView: View {
         }
     }
 
-    /// Bis zu fünf Gläser je Reihe, bei großer Schrift drei; mehr Töpfe brechen in die nächste Reihe um.
-    private func columns(_ count: Int) -> [GridItem] {
-        let perRow = typeSize.isAccessibilitySize ? 3 : min(max(count, 3), 5)
-        return Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: perRow)
+    // MARK: Liste
+
+    private func list(_ pots: [Pot]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MRRule()
+            ForEach(pots) { pot in
+                Button { editing = PotDraft(pot: pot) } label: {
+                    PotRow(pot: pot,
+                           remaining: store.remaining(pot),
+                           todayFraction: 1 - store.monthElapsedFraction,
+                           daysLeft: max(1, store.summary().daysLeft),
+                           currency: store.currency)
+                }
+                .buttonStyle(.plain)
+                MRRule()
+            }
+        }
     }
 
     private func addPot() {
@@ -100,50 +96,76 @@ struct PotsView: View {
         let next = Category.spending.first { !used.contains($0) } ?? .other
         editing = PotDraft(pot: nil, category: next)
     }
+}
 
-    // MARK: Tabelle
+/// Eine Topf-Zeile: Name links, „noch X von Y“ rechts (bei großer Schrift untereinander),
+/// darunter der Balken (Füllung = Rest) mit Heute-Strich. Überzogen: leerer Balken und „X überzogen“ in `over`.
+struct PotRow: View {
+    let pot: Pot
+    let remaining: Decimal
+    let todayFraction: Double
+    let daysLeft: Int
+    let currency: String
 
-    private func table(_ pots: [Pot]) -> some View {
-        let previous = store.currentMonth.shifted(by: -1)
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(T("pots.col.pot")).mr(.section).foregroundStyle(MR.sub)
-                Spacer()
-                Text(T("pots.col.perDay")).mr(.section).foregroundStyle(MR.sub)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                    .frame(width: 104, alignment: .trailing)
-                Text(previous.start.monthName).mr(.section).foregroundStyle(MR.sub)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                    .frame(width: 92, alignment: .trailing)
+    var body: some View {
+        let fraction = pot.limit > 0 ? min(1, max(0, (remaining / pot.limit).double)) : 0
+        let overdrawn = remaining < 0
+        let low = overdrawn || fraction < 0.25
+        let amount: String = overdrawn
+            ? T("pots.over", (-remaining).money(currency))
+            : T("pots.row", remaining.money(currency), pot.limit.money(currency))
+        VStack(alignment: .leading, spacing: 8) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(pot.category.title).mr(.bodyBold).foregroundStyle(MR.ink).lineLimit(1)
+                    Spacer(minLength: 8)
+                    Text(amount).mr(.money).foregroundStyle(low ? MR.over : MR.ink).lineLimit(1)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(pot.category.title).mr(.bodyBold).foregroundStyle(MR.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(amount).mr(.money).foregroundStyle(low ? MR.over : MR.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            .padding(.bottom, 10)
-            .accessibilityAddTraits(.isHeader)
-            MRRule()
-            ForEach(pots) { pot in
-                tableRow(pot, previous: previous)
-                MRRule()
+            PotBar(fraction: fraction, todayFraction: todayFraction, low: low)
+                .frame(height: 14)
+            if !overdrawn && remaining > 0 {
+                Text(T("pots.perDayShort", (remaining / Decimal(daysLeft)).money(currency)))
+                    .mr(.caption).foregroundStyle(MR.mute)
+                    .lineLimit(1).minimumScaleFactor(0.8)
             }
         }
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(overdrawn
+            ? pot.category.title + ": " + amount
+            : T("pots.a11y", pot.category.title, max(0, remaining).money(currency), pot.limit.money(currency)))
+        .accessibilityHint(T("pots.edit"))
     }
+}
 
-    private func tableRow(_ pot: Pot, previous: BudgetMonth) -> some View {
-        let left = max(1, store.summary().daysLeft)
-        let rest = max(0, store.remaining(pot))
-        let last = store.spent(pot.category, in: previous)
-        let over = last > pot.limit
-        return HStack(alignment: .firstTextBaseline) {
-            Text(pot.category.title).mr(.body).foregroundStyle(MR.ink)
-                .lineLimit(2).minimumScaleFactor(0.8)
-            Spacer(minLength: 6)
-            Text((rest / Decimal(left)).money(store.currency)).mr(.money).foregroundStyle(MR.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .frame(width: 104, alignment: .trailing)
-            Text(last.plain).mr(.money).foregroundStyle(over ? MR.over : MR.mute)
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .frame(width: 92, alignment: .trailing)
+/// Feiner Balken: Spur `surf`, Füllung = Rest (`ink`, knapp `over`), senkrechter Heute-Strich.
+struct PotBar: View {
+    let fraction: Double
+    let todayFraction: Double
+    let low: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            let x = w * CGFloat(min(1, max(0, todayFraction)))
+            ZStack(alignment: .leading) {
+                Capsule().fill(MR.surf).frame(width: w, height: 6)
+                Capsule().fill(low ? MR.over : MR.ink).frame(width: max(0, w * CGFloat(fraction)), height: 6)
+                Rectangle().fill(MR.ink).frame(width: 1.2, height: h)
+                    .offset(x: min(max(0, x - 0.6), w - 1.2))
+            }
+            .frame(width: w, height: h)
         }
-        .padding(.vertical, 12)
-        .accessibilityElement(children: .combine)
+        .accessibilityHidden(true)
     }
 }
 
@@ -277,7 +299,16 @@ struct PotEditView: View {
                         ForEach(Category.spending) { c in Text(c.title).tag(c) }
                     }
                 } else {
-                    Text(category.title).mr(.bodyBold)
+                    HStack(spacing: 16) {
+                        if let pot = store.pots.first(where: { $0.category == category }) {
+                            let rest = store.remaining(pot)
+                            JarGlass(fraction: pot.limit > 0 ? min(1, max(0, (rest / pot.limit).double)) : 0,
+                                     todayFraction: 1 - store.monthElapsedFraction,
+                                     low: pot.limit > 0 && (rest / pot.limit).double < 0.25)
+                                .frame(width: 44, height: 96)
+                        }
+                        Text(category.title).mr(.bodyBold)
+                    }
                 }
                 HStack {
                     Text(T("pots.limit")).mr(.body)

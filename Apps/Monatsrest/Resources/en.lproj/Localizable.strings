@@ -109,7 +109,10 @@
 "edit.delete" = "Delete entry";
 "edit.delete.confirm" = "Delete this entry?";
 "pots.summary" = "%@ allocated · %@ still left";
-"pots.legend" = "Fill = what is still left · ┄ how much should be left today";
+"pots.legend" = "Bar = what is still left · Line = how much should be left today";
+"pots.row" = "%@ left of %@";
+"pots.over" = "%@ over";
+"pots.perDayShort" = "≈ %@ per day";
 "pots.empty" = "No pots yet. A pot is a monthly amount for one area, for example 400 for groceries.";
 "pots.add" = "Add pot";
 "pots.edit" = "Edit pot";

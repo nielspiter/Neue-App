@@ -109,7 +109,10 @@
 "edit.delete" = "Elimina movimento";
 "edit.delete.confirm" = "Eliminare questo movimento?";
 "pots.summary" = "%@ distribuiti · %@ ancora dentro";
-"pots.legend" = "Riempimento = quanto resta · ┄ quanto dovrebbe restare oggi";
+"pots.legend" = "Barra = quanto resta · Linea = quanto dovrebbe restare oggi";
+"pots.row" = "restano %@ su %@";
+"pots.over" = "%@ oltre il limite";
+"pots.perDayShort" = "≈ %@ al giorno";
 "pots.empty" = "Ancora nessuna busta. Una busta è un importo mensile per un ambito, per esempio 400 per la spesa.";
 "pots.add" = "Crea busta";
 "pots.edit" = "Modifica busta";

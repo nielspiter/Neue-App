@@ -109,7 +109,10 @@
 "edit.delete" = "Supprimer l'écriture";
 "edit.delete.confirm" = "Supprimer cette écriture ?";
 "pots.summary" = "%@ répartis · %@ encore dedans";
-"pots.legend" = "Remplissage = ce qui reste · ┄ ce qui devrait rester aujourd'hui";
+"pots.legend" = "Barre = ce qui reste · Trait = ce qui devrait rester aujourd'hui";
+"pots.row" = "reste %@ sur %@";
+"pots.over" = "%@ de dépassement";
+"pots.perDayShort" = "≈ %@ par jour";
 "pots.empty" = "Aucune enveloppe. Une enveloppe est un montant mensuel pour un poste, par exemple 400 pour les courses.";
 "pots.add" = "Créer une enveloppe";
 "pots.edit" = "Modifier l'enveloppe";

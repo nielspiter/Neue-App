@@ -109,7 +109,10 @@
 "edit.delete" = "Buchung löschen";
 "edit.delete.confirm" = "Diese Buchung löschen?";
 "pots.summary" = "%@ verteilt · %@ noch drin";
-"pots.legend" = "Füllung = was noch drin ist · ┄ so viel sollte heute noch drin sein";
+"pots.legend" = "Balken = was noch drin ist · Strich = so viel sollte heute noch drin sein";
+"pots.row" = "noch %@ von %@";
+"pots.over" = "%@ überzogen";
+"pots.perDayShort" = "≈ %@ pro Tag";
 "pots.empty" = "Noch kein Topf. Ein Topf ist ein Betrag für einen Bereich im Monat, zum Beispiel 400 € für Lebensmittel.";
 "pots.add" = "Topf anlegen";
 "pots.edit" = "Topf ändern";
