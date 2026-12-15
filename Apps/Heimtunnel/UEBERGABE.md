@@ -113,7 +113,7 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
   Umbenennungen Notbremse (EN „Disconnect protection“ usw., DE bleibt), Tagebuch (EN „History“, ES/IT/PT), Übersicht entwuerfe/astra_runde_store_uebersetzung.md,
   PRUEFNOTIZ.md (Review Notes EN + Prüfliste: Apple 5.4 Organisation, Datenschutz-Bildschirm vor erster VPN-Einrichtung fehlt noch → nächste Aufgabe).
 - Aufklärungs-Bildschirm „Deine VPN-Verbindung und deine Daten“ (Ansichten/VPNDatenHinweis.swift, Texte vpninfo.* in texte_g.py): einmal vor dem ersten
-  Einrichten (Overlay in EinrichtenAnsicht, @AppStorage vpnDatenHinweisGesehen) und dauerhaft im Profil › Datenschutz. Noch ohne Link: Datenschutzerklärung im Netz fehlt (Hürde).
+  Einrichten (Overlay in EinrichtenAnsicht, @AppStorage vpnDatenHinweisGesehen) und dauerhaft im Profil › Datenschutz. Prüflauf 49447807887 GRÜN (62 Tests, Stand Commit 2e3f66a3). Entwurf Datenschutz-/Hilfeseite: docs/homevia/privacy.html + support.html (cznay1), Inhaber trägt Name/Anschrift/E-Mail ein; danach Link in App (Profil › Datenschutz) + App Store Connect.
 - Erledigt (war offen): Astra-Ergebnisse, Test auf echtem Gerät (TestFlight, wartet auf App-Eintrag + Zusatz-ID .tunnel).
 
 ## Nächste Schritte für Teil 6

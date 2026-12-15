@@ -16,4 +16,4 @@
 | 15.12.2026 ~02:30 Wien | Konto 2 (VPN Teil 5) | WireGuard Schritt 2 Nr. 2 | Packet-Tunnel-Erweiterung + Go-Brücke + Verwaltung + 4 Tests (ausgeblendet); Prüflauf folgt mit dem Umbau |
 | 15.12.2026 ~03:50 Wien | Konto 2 (VPN Teil 6) | Prüfläufe + WireGuard Nr. 3 | WireGuardKit für Xcode 26 angepasst (sys/types.h), doppeltes fehlerText entfernt; WireGuard freigeschaltet; CI 49444379661 grün (62 Tests) |
 | 15.12.2026 ~04:30 Wien | Konto 2 (VPN Teil 6) | Astra frage-store-vpn-1 + frage-uebersetzung-vpn-1 | Store-Texte 8 Sprachen neu (mit WireGuard), 178 App-Texte korrigiert, PRUEFNOTIZ.md |
-| 15.12.2026 ~04:50 Wien | Konto 2 (VPN Teil 6) | Apple 5.4 Aufklärung | Seite „Deine VPN-Verbindung und deine Daten“ vor erster Einrichtung + im Profil; CI 49447807887 läuft |
+| 15.12.2026 ~04:50 Wien | Konto 2 (VPN Teil 6) | Apple 5.4 Aufklärung | Seite „Deine VPN-Verbindung und deine Daten“ vor erster Einrichtung + im Profil; CI 49447807887 grün (62 Tests) |
