@@ -109,3 +109,4 @@
 | 2026-12-14 | sprachen (Pictolex) | frage-logo-pictolex-1 | gpt-6.3-astra | 0,36 $ |
 | 2026-12-15 | sprachen (Pictolex) | frage-design-wortfang-entwurf-1 | gpt-6.3-astra | 1,08 $ |
 | 2026-12-15 01:45 UTC | Konzept-Gegenlesen | 23 | 13.65 $ |
+| 2026-12-15 02:10 UTC | Konzept-Gegenlesen | 13 | 5.17 $ |
