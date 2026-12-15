@@ -33,7 +33,7 @@ enum AppRecipe {
             onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .straightToScan,
-            paywall: .comparison,
+            paywall: .calm,
             discovery: .checklist,
             captureFrame: .none,
             roadmap: .stepper,
