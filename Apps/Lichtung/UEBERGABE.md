@@ -13,6 +13,17 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
   bis 3 Runden, Ergebnis abstimmung.md, Platz 1 ggf. tauschen (Stil zentral in Sources/Style.swift), (3) CI grün machen, TestFlight (1×/Tag),
   (4) Übersetzungen gegenlesen lassen, (5) Lichtung in scripts/aktive_apps.txt + docs/VARIANTEN.md: bei der Steuerung beantragt (Meldung), nicht selbst ändern.
 
+## Stand 15.12.2026 ~03:45 Wien (Teil 4) – ZUERST LESEN
+- Umbau nach Platz 1 FERTIG (alles ungebaut): BalanceView = Auszug (Kopf „Gelöscht“, Posten −MB aus DeletionResult.lines, „Kann noch weg“ =
+  remaining, Karte „Noch 30 Tage zurückholbar“ + Weg + Fotos öffnen, 6-Monats-Säulen, „tatsächlich frei: nicht gemessen“); ExpiredView = Karten je Art,
+  Kreis rechts, „Datum im Bild erkannt · MB“, Alle wählen, Hinweis iOS/30 Tage/iCloud über großem Knopf „N löschen · MB“; PassView = Monat, „noch N von M ·
+  K gesehen“, Bild mit Chips, Pillen ← Weg / Behalten →, Weg-Stapel „vorgemerkt – noch nichts gelöscht“; MeView = Gratis-Karte „114 von 150 frei“,
+  FotoSaldo Voll mit Jahr/Monat-Kacheln, Verlängerungstext, Abo verwalten; Serie „Alle behalten“ (LibraryStore.seriesKept, dauerhaft).
+- Astra-Hinweis erledigt: proposedBytes zählt jedes Bild nur einmal (+ Tests). passKept-Init-Reihenfolge korrigiert (Observable-Init).
+- Entwurfs-Frage koordination/projektseite/fragen/speicher-entwuerfe-v2.json (cznay1) gepusht, projekte/speicher.json nachgezogen.
+- OFFEN: Astra frage-prio-design-lichtung-v2-1 + frage-logo-fotosaldo-1 (noch keine Ergebnisdatei; Gegenlesen-Lauf lief 02:13 UTC); Symbol-Runde 2;
+  Bau-Liste (Lichtung nicht in scripts/aktive_apps.txt). Datenschutzsatz-Hinweis Astra („lädt sie nicht hoch“) noch prüfen. fileSize per KVC = Hürde.
+
 ## Stand 15.12.2026 ~04:45 Wien (Ende Teil 3) – ZUERST LESEN
 - Seit 04:15 erledigt (ungebaut): StartView im Saldo-Aufbau (große Zahl Summe inkl. Videos + Hinweis Dateigröße≠frei, Saldo-Balken, Gruppen
   start.group.safe/check/big in lCard, Buchungszeilen „−MB“, Vorschaubilder bei Abgelaufen, schwarzer Hauptknopf); SeriesDetailView als 3er-Raster
