@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "carVertical (DE: App Store 4,7★, ca. 2.000–2.850 Bewertungen; Firma 75,8 Mio € Umsatz 2025) · US: CARFAX (4,9★, ca. 368.000)",
   "kurz": "Gebrauchtwagen-Besichtigung mit Fotos und KI: Prüfbericht, Verhandlungsliste, Fahrgestellnummer offline – ohne Datenkauf, ohne Konto.",
-  "aktualisiert": "2026-12-15 03:10 Wien",
+  "aktualisiert": "2026-12-15 05:05 Wien",
   "von": "1 App-Programmierung › Fahrzeug-Check (Teil 3, Konto 2)",
   "ampel": "gruen",
-  "fortschritt": 68,
-  "stand": "Die App baut bei GitHub fehlerfrei – mit neuem leichtem Design und neuem Namen „Rondaro“. Für die Testversion auf Ihrem iPhone fehlt nur noch der App-Eintrag bei Apple (Frage an Sie, ca. 3 Minuten).",
+  "fortschritt": 72,
+  "stand": "App baut fehlerfrei. Design mit Astra abgestimmt: neue Startseite („Flanke“) und neues App-Symbol (Auto im Kreis aus 12 Punkten). Für die Testversion fehlt nur noch Ihr App-Eintrag bei Apple (ca. 3 Minuten).",
   "stand_datum": "2026-12-15",
-  "naechstes": "Nach Ihrem App-Eintrag: TestFlight. Parallel Logo mit Astra, Astra-Grundstile, Feinschliff nach Design-Standard.",
+  "naechstes": "Nach Ihrem App-Eintrag: Bau + TestFlight. Parallel: Bericht- und Rundgang-Bildschirm nach demselben Prinzip mit Astra, Übersetzungen gegenlesen.",
   "niels_muss": "App-Eintrag bei Apple anlegen (Frage fahrzeugcheck-appstore-eintrag, ca. 3 Minuten).",
   "aufgaben": [
     {
@@ -269,9 +269,9 @@
       "nr": 42,
       "phase": "Design",
       "titel": "Astra: 3 eigene leichte Grundstile + blinde Bewertung aller 6 (frage-design-autolupe-v2-1)",
-      "status": "offen",
-      "datum": "2026-12-14",
-      "ergebnis": "Auftrag eingereiht",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Astra Flanke/Umlauf/Freilauf, Runde 2 blind: Flanke Platz 1",
       "link": "",
       "stunden": 0.5
     },
@@ -378,9 +378,9 @@
       "phase": "Entwürfe",
       "titel": "Astra entwirft mit (≥ 1 Grundstil, je Bildschirm 2 Varianten) und Abstimmung bis zu 3 Runden, Platz 1 bauen",
       "nr": 34,
-      "status": "in Arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Astra: 3 Stile + Bewertung; gemeinsame Wahl Startseite „Flanke“ (entwuerfe/abstimmung.md)",
       "link": ""
     },
     {
@@ -395,10 +395,10 @@
     {
       "phase": "Entwürfe",
       "titel": "Internationaler Name + Markenidee + Logo mit Astra (SOLL 19:40/19:50), dann Stil darauf abstimmen",
-      "status": "in Arbeit",
-      "datum": "2026-12-14",
+      "status": "erledigt",
+      "datum": "2026-12-15",
       "nr": 36,
-      "ergebnis": "Name Rondaro (Astra + blinder Prüfer Platz 1, marke/einigung-name.md), Logo-Auftrag frage-symbol-rondaro-1 eingereiht",
+      "ergebnis": "Name Rondaro, Markenidee „Ein Rundgang. Ein Prüfbericht.“, Symbol nach 3 Runden (marke/einigung-symbol.md)",
       "link": ""
     }
   ],
@@ -451,6 +451,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "Astra-Abstimmung: Startseite „Flanke“, App-Symbol Auto + 12-Punkte-Ring; in App und Entwürfen"
+    },
     {
       "datum": "2026-12-15",
       "text": "Prüflauf 4 grün (Stil v2.3, Name Rondaro); Frage App-Eintrag bei Apple gestellt"
@@ -534,6 +538,20 @@
     {
       "titel": "Namens-Einigung Rondaro",
       "repo_pfad": "Apps/Autolupe/marke/einigung-name.md",
+      "zweig": "claude/fahrzeugcheck-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-15"
+    },
+    {
+      "titel": "App-Symbol Rondaro (Einigung Claude + Astra)",
+      "repo_pfad": "Apps/Autolupe/marke/symbol-vergleich.png",
+      "zweig": "claude/fahrzeugcheck-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-15"
+    },
+    {
+      "titel": "Astra-Entwürfe Flanke/Umlauf/Freilauf",
+      "repo_pfad": "Apps/Autolupe/entwuerfe/astra/",
       "zweig": "claude/fahrzeugcheck-leitbild",
       "fassung": "1",
       "datum": "2026-12-15"
