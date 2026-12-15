@@ -1,0 +1,55 @@
+<div class="s">
+<style>
+:where(html){--bg:#F6F8F7;--fg:#152928;--mute:#48605E;--ac:#00635F;--ac2:#A12B4D;--card:#FFF;--line:#B1C5C1;--radius:2px;--font:"Source Sans 3",Arial,sans-serif;--font-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-num:"IBM Plex Mono",monospace;--onac:#FFF;--lw:1.5px}
+@scope{
+:scope{width:390px;height:844px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--fg);font:16px/1.25 var(--font)}
+*{box-sizing:border-box;margin:0}
+main{padding:29px 20px 12px;overflow:auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;min-width:44px;border-radius:var(--radius)}
+header,.row,nav{display:flex;justify-content:space-between;align-items:center}
+small{font-size:13px;color:var(--mute)}
+.intro{display:flex;gap:16px;align-items:center;margin:19px 0 7px}
+.intro strong{font:600 65px/1 var(--font-num);color:var(--ac)}
+h1{font:700 31px/1.05 var(--font-head)}
+.lead{margin-bottom:23px}
+article{border-top:var(--lw) solid var(--line);padding:13px 0 8px;display:grid;grid-template-columns:44px 1fr;gap:5px}
+article:first-of-type{border-top:3px solid var(--fg)}
+.check{align-self:start;display:flex;align-items:center;justify-content:flex-start}
+.check svg{width:27px;height:27px}
+h2{font:700 23px var(--font-head)}
+.change{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.uncertain{display:flex;align-items:center;gap:7px;border-left:3px solid var(--fg);padding:7px 9px;background:var(--card);margin:9px 0 1px}
+.uncertain b{font-family:var(--font-num)}
+.go{width:100%;background:var(--ac);color:var(--onac);font-weight:bold;margin-top:18px;min-height:54px}
+.foot{display:block;margin-top:11px}
+nav{border-top:var(--lw) solid var(--fg);padding:0 6px 22px}
+nav button{flex:auto;font-size:13px;overflow-wrap:anywhere}
+[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+}
+</style>
+<main>
+<header><button>Abbrechen</button><small>Elternbrief · Foto 1</small></header>
+<section class="intro"><strong>3</strong><h1>Termine<br>erkannt</h1></section>
+<p class="lead">Prüfe die Angaben aus dem Brief. Nichts ist bisher eingetragen.</p>
+<article>
+<button class="check" aria-pressed="false" aria-label="Elternabend nicht ausgewählt"><svg viewBox="0 0 28 28"><path d="M3 3H25V25H3Z" fill="none" stroke="var(--fg)" stroke-width="2"/></svg></button>
+<section>
+<small>DO · 7. JANUAR 2027</small>
+<h2>Elternabend</h2>
+<div class="uncertain"><b>19:00 ?</b><span>Uhrzeit unsicher</span></div>
+<div class="row"><small>Bitte im Brief prüfen</small><button class="change">Ändern</button></div>
+</section>
+</article>
+<article>
+<button class="check" aria-pressed="true" aria-label="Schulfrei ausgewählt"><svg viewBox="0 0 28 28"><path d="M3 3H25V25H3Z" fill="var(--ac)"/><path d="M7 14L12 19L21 9" stroke="var(--onac)" stroke-width="2.5" fill="none"/></svg></button>
+<section><small>FR · 22. JANUAR 2027</small><h2>Schulfrei</h2><div class="row"><span>Ganztägig</span><button class="change">Ändern</button></div></section>
+</article>
+<article>
+<button class="check" aria-pressed="true" aria-label="Ausflug ausgewählt"><svg viewBox="0 0 28 28"><path d="M3 3H25V25H3Z" fill="var(--ac)"/><path d="M7 14L12 19L21 9" stroke="var(--onac)" stroke-width="2.5" fill="none"/></svg></button>
+<section><small>DI · 2. FEBRUAR 2027</small><h2>Ausflug Tierpark</h2><div class="row"><span>8 € mitgeben</span><button class="change">Ändern</button></div></section>
+</article>
+<button class="go">2 Termine übernehmen</button>
+<small class="foot">Der Elternabend bleibt zunächst unberücksichtigt.</small>
+</main>
+<nav><button aria-current="page">Heute</button><button>Plan</button><button>Ausgaben</button><button>Kinder</button><button>Ich</button></nav>
+</div>

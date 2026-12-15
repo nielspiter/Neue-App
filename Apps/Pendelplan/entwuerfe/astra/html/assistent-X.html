@@ -1,0 +1,53 @@
+<div class="s">
+<style>
+:where(html){--bg:#F6F8F7;--fg:#152928;--mute:#48605E;--ac:#00635F;--ac2:#A12B4D;--card:#FFF;--line:#B1C5C1;--radius:2px;--font:"Source Sans 3",Arial,sans-serif;--font-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-num:"IBM Plex Mono",monospace;--onac:#FFF;--lw:1.5px}
+@scope{
+:scope{width:390px;height:844px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--fg);font:16px/1.25 var(--font)}
+*{box-sizing:border-box;margin:0}
+main{padding:27px 20px 12px;overflow:auto}
+button{min-height:44px;min-width:44px;padding:0;border:0;background:none;color:inherit;font:inherit;border-radius:var(--radius)}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between}
+header small,small{font-size:13px;color:var(--mute)}
+.steps{display:flex;gap:5px}
+.steps i{height:4px;width:23px;background:var(--line)}
+.steps i:nth-child(-n+3){background:var(--fg)}
+h1{font:700 34px/1.1 var(--font-head);margin:8px 0}
+.models{margin:18px 0 13px;border-top:var(--lw) solid var(--line)}
+.models button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border-bottom:var(--lw) solid var(--line);text-align:left;padding:0 5px}
+.models svg{width:126px;height:14px;flex:none}
+.models [aria-pressed=true]{background:var(--card);border-left:5px solid var(--fg);padding-left:10px;font-weight:700}
+.preview{border-top:3px solid var(--fg);padding-top:9px}
+.preview strong{font:600 22px var(--font-num)}
+.scale{display:flex;margin:8px 0}
+.scale i{width:50%;height:8px;background:var(--ac)}
+.scale i+i{background:var(--ac2)}
+.go{background:var(--ac);color:var(--onac);width:100%;font-weight:700;margin-top:14px;min-height:50px}
+nav{border-top:var(--lw) solid var(--fg);padding:0 6px 22px}
+nav button{flex:auto;font-size:13px;overflow-wrap:anywhere}
+[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+}
+</style>
+<main>
+<header><button>Zurück</button><small>Schritt 3 von 5</small><span class="steps"><i></i><i></i><i></i><i></i><i></i></span></header>
+<h1>Wie wechselt ihr?</h1>
+<p>Ab 14. Dez. · Ich zuerst · 16:30</p>
+<section class="models">
+<button><span>7 / 7</span><svg viewBox="0 0 140 14"><path fill="var(--ac)" d="M0 0H70V14H0Z"/><path fill="var(--ac2)" d="M70 0H140V14H70Z"/></svg></button>
+<button><span>2-2-3</span><svg viewBox="0 0 140 14"><path fill="var(--ac)" d="M0 0H20V14H0ZM40 0H70V14H40ZM90 0H110V14H90Z"/><path fill="var(--ac2)" d="M20 0H40V14H20ZM70 0H90V14H70ZM110 0H140V14H110Z"/></svg></button>
+<button aria-pressed="true"><span>2-2-5-5</span><svg viewBox="0 0 140 14"><path fill="var(--ac)" d="M0 0H20V14H0ZM40 0H90V14H40Z"/><path fill="var(--ac2)" d="M20 0H40V14H20ZM90 0H140V14H90Z"/></svg></button>
+<button><span>3-4-4-3</span><svg viewBox="0 0 140 14"><path fill="var(--ac)" d="M0 0H30V14H0ZM70 0H110V14H70Z"/><path fill="var(--ac2)" d="M30 0H70V14H30ZM110 0H140V14H110Z"/></svg></button>
+<button><span>Jedes 2. Wochenende</span><svg viewBox="0 0 140 14"><path fill="var(--ac)" d="M0 0H110V14H0ZM130 0H140V14H130Z"/><path fill="var(--ac2)" d="M110 0H130V14H110Z"/></svg></button>
+<button><span>Nestmodell</span><small>Eltern wechseln</small></button>
+<button><span>Eigener Rhythmus</span><svg viewBox="0 0 140 14"><path stroke="var(--fg)" stroke-width="2" stroke-dasharray="7 4" d="M0 7H140"/></svg></button>
+</section>
+<section class="preview">
+<div class="row"><b>Vorschau</b><small>14.–27. Dezember</small></div>
+<div class="scale"><i></i><i></i></div>
+<div class="row"><span style="color:var(--ac)">Ich · 7 Tage</span><span style="color:var(--ac2)">Jana · 7 Tage</span></div>
+<div class="row"><strong>50 %</strong><strong>50 %</strong></div>
+<small>Gezählt nach Übernachtungen.</small>
+</section>
+<button class="go">Weiter zur Übergabezeit</button>
+</main>
+<nav><button>Heute</button><button aria-current="page">Plan</button><button>Ausgaben</button><button>Kinder</button><button>Ich</button></nav>
+</div>

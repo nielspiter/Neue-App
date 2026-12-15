@@ -1,0 +1,62 @@
+<div class="s">
+<style>
+:where(html){--bg:#F6F8F7;--fg:#152928;--mute:#48605E;--ac:#00635F;--ac2:#A12B4D;--card:#FFF;--line:#B1C5C1;--radius:2px;--font:"Source Sans 3",Arial,sans-serif;--font-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-num:"IBM Plex Mono",monospace;--onac:#FFF;--lw:1.5px}
+@scope{
+:scope{width:390px;height:844px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--fg);font:16px/1.25 var(--font)}
+*{box-sizing:border-box;margin:0}
+main{padding:36px 20px 12px;overflow:auto}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:44px;padding:0;border-radius:var(--radius)}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between}
+header,small{font-size:13px;color:var(--mute)}
+header{font-weight:700;letter-spacing:1px}
+h1{font:700 42px/1.1 var(--font-head);margin-top:19px}
+.place{display:inline-block;font-size:25px;color:var(--ac);font-weight:700;border-bottom:5px solid var(--ac);padding-bottom:3px}
+.next{margin-top:27px;border-left:5px solid var(--ac2);padding-left:14px}
+time{font:600 45px/1.15 var(--font-num);letter-spacing:-2px}
+.next b{color:var(--ac2)}
+.bag{display:flex;align-items:center;gap:12px;padding:15px 0 21px}
+h2{font:700 21px var(--font-head)}
+.days{display:grid;grid-template-columns:repeat(14,1fr);text-align:center;font:13px var(--font-num);margin-top:12px}
+.band{width:100%;display:block}
+.ledger{margin-top:12px}
+.axis{display:flex;justify-content:space-between;border-bottom:3px solid var(--fg);padding:5px 0;font-weight:700}
+.open{display:flex;align-items:center;justify-content:space-between;width:100%;border-bottom:var(--lw) solid var(--line);text-align:left}
+.photo{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:17px;width:100%;background:var(--ac);color:var(--onac);min-height:54px;font-weight:700}
+nav{border-top:var(--lw) solid var(--fg);padding:0 6px 22px}
+nav button{flex:auto;font-size:13px;overflow-wrap:anywhere}
+[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+}
+</style>
+<main>
+<header><span>DI · 15. DEZEMBER</span><span>TANDO</span></header>
+<h1>Leo, 8 &amp; Mia, 5</h1>
+<div class="place">Heute bei mir</div>
+<section class="next">
+<small>Nächste Übergabe · Mi, 16. Dez.</small>
+<div class="row"><time>16:30</time><b>an Jana</b></div>
+<p>Kita Sonnenblume · Leo und Mia</p>
+</section>
+<div class="bag">
+<svg width="30" height="34" viewBox="0 0 30 34" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 8V5Q15 0 20 5V8M5 15Q5 7 15 7T25 15V31H5ZM5 18H25M10 22H20V28H10ZM2 16V27M28 16V27"/></svg>
+<p><b>Mitgeben</b><br>Sportbeutel, Hausschuhe</p>
+</div>
+<section>
+<div class="row"><h2>Die nächsten Wechsel</h2><small>14.–27. Dez.</small></div>
+<div class="days"><span>14</span><b>15</b><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span></div>
+<svg class="band" viewBox="0 0 350 58">
+<path fill="var(--ac)" d="M0 5H50V24H0ZM100 5H225V24H100Z"/>
+<path fill="var(--ac2)" d="M50 5H100V24H50ZM225 5H350V24H225Z"/>
+<path fill="var(--bg)" d="M44 4H56L50 15ZM94 4H106L100 15ZM219 4H231L225 15Z"/>
+<path stroke="var(--fg)" d="M50 24V32M100 24V32M225 24V32"/>
+<g fill="var(--fg)" text-anchor="middle" style="font:13px var(--font-num)"><text x="50" y="48">16:30</text><text x="100" y="48">16:30</text><text x="225" y="48">16:30</text></g>
+</svg>
+</section>
+<section class="ledger">
+<div class="axis"><span style="color:var(--ac)">Ich · 7 Tage</span><span style="color:var(--ac2)">Jana · 7 Tage</span></div>
+<button class="open"><span>Jana schuldet dir</span><b>43,15 €</b></button>
+<button class="open"><span>Tausch am 21. Dez.</span><span>Antwort offen</span></button>
+</section>
+<button class="photo"><svg width="25" height="25" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8H7L10 4H16L19 8H24V22H2ZM8 15A5 5 0 1 0 18 15A5 5 0 1 0 8 15M20 11H22"/></svg>Foto: Brief oder Beleg</button>
+</main>
+<nav><button aria-current="page">Heute</button><button>Plan</button><button>Ausgaben</button><button>Kinder</button><button>Ich</button></nav>
+</div>

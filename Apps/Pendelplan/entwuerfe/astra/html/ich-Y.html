@@ -1,0 +1,55 @@
+<div class="s">
+<style>
+:where(html){--bg:#F6F8F7;--fg:#152928;--mute:#48605E;--ac:#00635F;--ac2:#A12B4D;--card:#FFF;--line:#B1C5C1;--radius:2px;--font:"Source Sans 3",Arial,sans-serif;--font-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-num:"IBM Plex Mono",monospace;--onac:#FFF;--lw:1.5px}
+@scope{
+:scope{width:390px;height:844px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--fg);font:16px/1.25 var(--font)}
+*{box-sizing:border-box;margin:0}
+main{padding:33px 20px 12px;overflow:auto}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:44px;padding:0;border-radius:var(--radius)}
+header,.row,nav{display:flex;justify-content:space-between;align-items:center}
+h1{font:700 36px var(--font-head)}
+h2{font:700 23px var(--font-head);margin:17px 0 5px}
+small{font-size:13px;color:var(--mute)}
+.lock{margin:16px 0 19px;background:var(--fg);color:var(--bg);padding:14px 15px}
+.lock svg{width:67px;height:36px}
+.lock button{font-weight:bold;border-bottom:2px solid var(--bg)}
+.lock p{margin-top:9px}
+.languages{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:var(--lw) solid var(--line)}
+.languages button{font:600 15px var(--font-num)}
+.languages button:first-child{grid-column:1/-1;font:700 16px var(--font);text-align:left;color:var(--ac);border-left:4px solid var(--ac);padding-left:10px}
+.line{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;border-bottom:var(--lw) solid var(--line);gap:10px;min-height:46px}
+.line small{text-align:right}
+.tools{display:flex;justify-content:space-between;gap:8px;margin:10px 0}
+.tools button{border:var(--lw) solid var(--fg);padding:0 12px}
+.delete{display:block;margin-top:14px;border-bottom:2px solid var(--fg)}
+nav{border-top:var(--lw) solid var(--fg);padding:0 6px 22px}
+nav button{flex:auto;font-size:13px;overflow-wrap:anywhere}
+[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+}
+</style>
+<main>
+<header><h1>Mein iPhone</h1><small>Ohne Konto</small></header>
+<section class="lock">
+<div class="row">
+<svg viewBox="0 0 67 36" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M28 18A13 13 0 1 1 15 5Q24 5 28 13H64V23H57V29H50V23H42V18ZM10 18A5 5 0 1 0 20 18A5 5 0 1 0 10 18"/></svg>
+<button role="switch" aria-checked="true">Face ID · Ein</button>
+</div>
+<p>App beim Öffnen entsperren</p>
+</section>
+<h2>Sprache und Ferien</h2>
+<section class="languages">
+<button aria-pressed="true">Wie das iPhone</button>
+<button>DE</button><button>EN</button><button>FR</button><button>ES</button><button>IT</button><button>PT</button><button>NL</button><button>PL</button>
+</section>
+<button class="line"><span>Bundesland</span><b>NRW</b></button>
+<h2>Meine Daten</h2>
+<button class="line"><span>Datensicherung</span><small>Verschlüsselte Datei</small></button>
+<button class="line"><span>Foto-KI</span><small>Externe Auswertung</small></button>
+<section class="tools">
+<button>Buch und Berichte</button><button>Abo · Gratis</button>
+</section>
+<small>Plan und Einträge werden lokal gespeichert. Eine Sicherung erstellst du selbst.</small>
+<button class="delete">Alle lokalen Daten löschen</button>
+</main>
+<nav><button>Heute</button><button>Plan</button><button>Ausgaben</button><button>Kinder</button><button aria-current="page">Ich</button></nav>
+</div>

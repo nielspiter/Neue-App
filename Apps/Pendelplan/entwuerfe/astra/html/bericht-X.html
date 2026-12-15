@@ -1,0 +1,55 @@
+<div class="s">
+<style>
+:where(html){--bg:#F6F8F7;--fg:#152928;--mute:#48605E;--ac:#00635F;--ac2:#A12B4D;--card:#FFF;--line:#B1C5C1;--radius:2px;--font:"Source Sans 3",Arial,sans-serif;--font-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-num:"IBM Plex Mono",monospace;--onac:#FFF;--lw:1.5px}
+@scope{
+:scope{width:390px;height:844px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--fg);font:16px/1.25 var(--font)}
+*{box-sizing:border-box;margin:0}
+main{padding:28px 20px 12px;overflow:auto}
+button{font:inherit;color:inherit;background:none;border:0;min-width:44px;min-height:44px;padding:0;border-radius:var(--radius)}
+header,.row,nav{display:flex;justify-content:space-between;align-items:center}
+small{font-size:13px;color:var(--mute)}
+h1{font:700 33px var(--font-head);margin:10px 0}
+.period{width:100%;display:flex;align-items:center;justify-content:space-between;border-bottom:var(--lw) solid var(--fg)}
+.options{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 12px}
+.options button{display:flex;gap:6px;align-items:center}
+.options svg{width:21px;height:21px}
+.paper{background:var(--card);border:var(--lw) solid var(--line);padding:16px;margin:7px 0 17px}
+.paper h2{font:700 23px var(--font-head);margin:6px 0}
+.paper p{margin:8px 0}
+.paper hr{border:0;border-top:var(--lw) solid var(--line);margin:12px 0}
+.hash{font:13px var(--font-num)}
+.formats{display:flex;border-bottom:var(--lw) solid var(--line)}
+.formats button{flex:1}
+.formats [aria-pressed=true]{border-bottom:4px solid var(--fg);font-weight:700}
+.privacy{margin:16px 0 10px}
+.share{background:var(--ac);color:var(--onac);display:flex;gap:12px;justify-content:center;align-items:center;width:100%;min-height:52px;font-weight:700}
+nav{border-top:var(--lw) solid var(--fg);padding:0 6px 22px}
+nav button{flex:auto;font-size:13px;overflow-wrap:anywhere}
+[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+}
+</style>
+<main>
+<header><button>Zurück</button><small>ICH / BERICHTE</small></header>
+<h1>Bericht zusammenstellen</h1>
+<button class="period"><b>01.–15. Dezember 2026</b><span>Ändern</span></button>
+<section class="options">
+<button aria-pressed="true"><svg viewBox="0 0 22 22"><path fill="var(--ac)" d="M1 1H21V21H1Z"/><path d="M5 11L9 15L17 6" fill="none" stroke="var(--onac)" stroke-width="2"/></svg>Plan</button>
+<button aria-pressed="true"><svg viewBox="0 0 22 22"><path fill="var(--ac)" d="M1 1H21V21H1Z"/><path d="M5 11L9 15L17 6" fill="none" stroke="var(--onac)" stroke-width="2"/></svg>Ausgaben</button>
+<button aria-pressed="false"><svg viewBox="0 0 22 22"><path d="M2 2H20V20H2Z" fill="none" stroke="var(--fg)" stroke-width="2"/></svg>Notizen</button>
+</section>
+<div class="row"><b>Vorschau</b><small>Seite 1 von 2</small></div>
+<article class="paper">
+<small>01.12.–15.12.2026</small>
+<h2>Leo und Mia</h2>
+<p><b>Betreuungsplan</b><br>14.–15.12. · bei mir</p>
+<p><b>Erfasste Ausgaben</b><br>2 offene Anteile · 43,15 €</p>
+<hr>
+<small>Prüfsumme je Seite · Beispiel, gekürzt</small>
+<p class="hash">SHA-256 · 81C4…A92F</p>
+</article>
+<section class="formats"><button aria-pressed="true">PDF</button><button>.ics · Plan</button><button>Text</button></section>
+<p class="privacy">Nur du entscheidest, wer ihn bekommt.</p>
+<button class="share"><svg width="25" height="26" viewBox="0 0 25 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17V2M5 9L12 2L19 9M7 13H2V24H23V13H18"/></svg>PDF im Teilen-Menü öffnen</button>
+</main>
+<nav><button>Heute</button><button>Plan</button><button>Ausgaben</button><button>Kinder</button><button aria-current="page">Ich</button></nav>
+</div>

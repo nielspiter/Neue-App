@@ -1,0 +1,55 @@
+<div class="s">
+<style>
+:where(html){--bg:#F6F8F7;--fg:#152928;--mute:#48605E;--ac:#00635F;--ac2:#A12B4D;--card:#FFF;--line:#B1C5C1;--radius:2px;--font:"Source Sans 3",Arial,sans-serif;--font-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-num:"IBM Plex Mono",monospace;--onac:#FFF;--lw:1.5px}
+@scope{
+:scope{width:390px;height:844px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--fg);font:16px/1.25 var(--font)}
+*{box-sizing:border-box;margin:0}
+main{padding:25px 20px 12px;overflow:auto}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:44px;padding:0;border-radius:var(--radius)}
+header,.row,nav{display:flex;justify-content:space-between;align-items:center}
+small{font-size:13px;color:var(--mute)}
+h1{font:700 34px/1.1 var(--font-head);margin:14px 0 9px}
+.free{border-left:4px solid var(--fg);padding-left:12px;margin:19px 0}
+.free b{display:block;margin-bottom:3px}
+.plus{border-top:3px solid var(--fg);padding-top:11px}
+h2{font:700 24px var(--font-head)}
+ul{padding:0;list-style:none;margin:8px 0 14px}
+li{display:flex;gap:11px;align-items:center;padding:4px 0}
+li:before{content:"";height:2px;width:17px;flex:none;background:var(--ac)}
+.price{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 12px;min-height:55px;border:var(--lw) solid var(--line);margin-top:7px;text-align:left}
+.price b{font:600 20px var(--font-num)}
+.price[aria-pressed=true]{border:2px solid var(--ac);background:var(--card)}
+.price span{display:flex;align-items:center;gap:8px}
+.price svg{width:21px;height:21px}
+.trial{margin:14px 0 7px}
+.go{width:100%;background:var(--ac);color:var(--onac);font-weight:700;min-height:52px}
+.renew{display:block;margin-top:8px}
+.legal{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.legal button{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+nav{border-top:var(--lw) solid var(--fg);padding:0 6px 22px}
+nav button{flex:auto;font-size:13px;overflow-wrap:anywhere}
+[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+}
+</style>
+<main>
+<header><b>Tando Plus</b><button>Gratis weiter</button></header>
+<h1>Mehr als der Plan.</h1>
+<p>Jana braucht kein Abo.</p>
+<section class="free"><b>Bleibt gratis</b><p>Heute, Betreuungsplan und Kinder-Infos.</p></section>
+<section class="plus">
+<h2>Das kommt mit Plus dazu</h2>
+<ul><li>Ausgaben aufteilen und Saldo sehen</li><li>Briefe und Belege per Foto auslesen</li><li>Schulferien je Bundesland</li><li>Berichte als PDF erstellen</li></ul>
+</section>
+<button class="price" aria-pressed="true">
+<span><svg viewBox="0 0 22 22"><path fill="var(--ac)" d="M1 1H21V21H1Z"/><path d="M5 11L9 15L17 6" fill="none" stroke="var(--onac)" stroke-width="2"/></svg>Jährlich</span><b>29,99 €</b>
+</button>
+<button class="price" aria-pressed="false">
+<span><svg viewBox="0 0 22 22"><path d="M2 2H20V20H2Z" fill="none" stroke="var(--fg)" stroke-width="2"/></svg>Monatlich</span><b>3,99 €</b>
+</button>
+<p class="trial"><b>7 Tage gratis</b>, danach 29,99 € pro Jahr.</p>
+<button class="go">7 Tage gratis testen</button>
+<small class="renew">Automatische jährliche Verlängerung bis zur Kündigung. Verwaltung über dein Apple-Abo.</small>
+<section class="legal"><button>Käufe wiederherstellen</button><button>Datenschutz</button><button>AGB</button></section>
+</main>
+<nav><button>Heute</button><button>Plan</button><button>Ausgaben</button><button>Kinder</button><button aria-current="page">Ich</button></nav>
+</div>

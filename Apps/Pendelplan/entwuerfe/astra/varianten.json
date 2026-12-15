@@ -1,0 +1,98 @@
+[
+ {
+  "datei": "heute-X.html",
+  "titel": "Die Wechselkante",
+  "idee": "Statt Begrüßung, Benachrichtigungslisten und sechs Aktionskacheln stehen der heutige Aufenthaltsort, die nächste Übergabe und das durchgehende Zeitband im Mittelpunkt.",
+  "bytes": 4253
+ },
+ {
+  "datei": "heute-Y.html",
+  "titel": "Zwei Wochen am Stück",
+  "idee": "Die zweiwöchige Pendel-Leiste eröffnet den Bildschirm, während die nächste Übergabe als eigener großer Zeiteintrag und offene Punkte als kurze Arbeitsliste darunter folgen.",
+  "bytes": 4056
+ },
+ {
+  "datei": "assistent-X.html",
+  "titel": "Rhythmen lesen",
+  "idee": "Die Modelle werden als direkt vergleichbare Zeitmuster angeboten, nicht in einem geöffneten Auswahlmenü innerhalb eines Formulars.",
+  "bytes": 3975
+ },
+ {
+  "datei": "assistent-Y.html",
+  "titel": "Erst sehen, dann wählen",
+  "idee": "Eine große, beschriftete Vorschau erklärt den ausgewählten Rhythmus vor der Modellwahl und ersetzt das kleine Kalenderbild am Ende eines Eingabeformulars.",
+  "bytes": 3844
+ },
+ {
+  "datei": "ausgaben-X.html",
+  "titel": "Die offene Rechnung",
+  "idee": "Ein einziger Saldo mit nachvollziehbarer Rechnung und getrennten abgeschlossenen Posten ersetzt die doppelte Saldoanzeige, Reiter und chronologische Verwaltungstabelle.",
+  "bytes": 3628
+ },
+ {
+  "datei": "ausgaben-Y.html",
+  "titel": "Vom Anteil zum Saldo",
+  "idee": "Die beiden offenen Anteile werden proportional als gemeinsame Rechnung dargestellt, während bereits bearbeitete Ausgaben räumlich vom offenen Betrag getrennt bleiben.",
+  "bytes": 3572
+ },
+ {
+  "datei": "foto-X.html",
+  "titel": "Drei Vorschläge",
+  "idee": "Statt einen einzelnen Termin über zahlreiche Formularfelder anzulegen, prüft der Nutzer drei erkannte Termine gemeinsam und übernimmt nur seine Auswahl.",
+  "bytes": 3788
+ },
+ {
+  "datei": "foto-Y.html",
+  "titel": "Die Prüfstelle",
+  "idee": "Eine einzige unsichere Angabe erhält eine eigene Korrekturfläche, während die übrigen erkannten Termine in einer kompakten Übernahmeliste stehen.",
+  "bytes": 3551
+ },
+ {
+  "datei": "kinder-X.html",
+  "titel": "Was man sofort wissen muss",
+  "idee": "Anstelle eines Rasters aus zehn Kategorien erscheinen Allergie, medizinische Angaben, Betreuung und Kontakte direkt auf dem geöffneten Kinderblatt.",
+  "bytes": 3455
+ },
+ {
+  "datei": "kinder-Y.html",
+  "titel": "Das persönliche Register",
+  "idee": "Ein seitlich gegliedertes Register ordnet die Informationen nach konkreten Alltagssituationen und zeigt die tatsächlichen Werte statt der Namen weiterer Untermenüs.",
+  "bytes": 3431
+ },
+ {
+  "datei": "bericht-X.html",
+  "titel": "Erst die Vorschau",
+  "idee": "Der Nutzer sieht bereits vor dem Teilen den entstehenden Bericht mit Zeitraum und Inhalt, statt zunächst eine lange Liste von Berichtstypen und Filtern auszufüllen.",
+  "bytes": 3683
+ },
+ {
+  "datei": "bericht-Y.html",
+  "titel": "Inhalt und Ausgabe",
+  "idee": "Drei unterschiedliche Exportwege werden vor der Zusammenstellung erklärt, wobei eine offene Inhaltsübersicht die lange Auswahl aus gegenseitig ausschließenden Berichtsarten ersetzt.",
+  "bytes": 3497
+ },
+ {
+  "datei": "ich-X.html",
+  "titel": "Mein Gerät",
+  "idee": "An die Stelle eines Benutzerkontos treten der lokale Speicherort, direkt sichtbare Spracheinstellungen und die Kontrolle über die eigenen Daten.",
+  "bytes": 3438
+ },
+ {
+  "datei": "ich-Y.html",
+  "titel": "Der persönliche Schlüssel",
+  "idee": "Eine auffällige lokale Sperre eröffnet die Einstellungen, gefolgt von einer offenen Auswahl für Sprache und Region sowie einem getrennten Bereich für Sicherung und Löschung.",
+  "bytes": 3380
+ },
+ {
+  "datei": "bezahl-X.html",
+  "titel": "Ein Plus, zwei Laufzeiten",
+  "idee": "Anstatt mehrere kostenpflichtige Leistungsstufen zu stapeln, zeigt die Seite zuerst den dauerhaft kostenlosen Umfang und anschließend genau ein Plus-Angebot mit zwei Laufzeiten.",
+  "bytes": 3555
+ },
+ {
+  "datei": "bezahl-Y.html",
+  "titel": "Der Moment, in dem Plus hilft",
+  "idee": "Die Bezahlseite beginnt mit einem konkreten Arbeitsablauf vom Elternbrief zum Kalendereintrag, anstatt den Nutzer mit einer Rangfolge kostenpflichtiger Pakete zu konfrontieren.",
+  "bytes": 3688
+ }
+]

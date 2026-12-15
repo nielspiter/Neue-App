@@ -1,0 +1,59 @@
+<div class="s">
+<style>
+:where(html){--bg:#F6F8F7;--fg:#152928;--mute:#48605E;--ac:#00635F;--ac2:#A12B4D;--card:#FFF;--line:#B1C5C1;--radius:2px;--font:"Source Sans 3",Arial,sans-serif;--font-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-num:"IBM Plex Mono",monospace;--onac:#FFF;--lw:1.5px}
+@scope{
+:scope{width:390px;height:844px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--fg);font:16px/1.25 var(--font)}
+*{box-sizing:border-box;margin:0}
+main{padding:25px 20px 12px;overflow:auto}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:44px;padding:0;border-radius:var(--radius)}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between}
+small{font-size:13px;color:var(--mute)}
+h1{font:700 33px/1.08 var(--font-head);margin:12px 0 8px}
+.demo{margin:16px 0;padding:14px;background:var(--card);border-top:3px solid var(--fg)}
+.demo svg{display:block;width:100%;margin-bottom:8px}
+.demo p{font-weight:700}
+.benefits{padding-left:12px;border-left:4px solid var(--ac);margin-bottom:16px}
+.benefits p{margin-top:5px}
+.free{border-top:var(--lw) solid var(--line);padding-top:12px}
+.plans{display:flex;gap:9px;margin:16px 0 12px}
+.plans button{flex:1;text-align:left;padding:10px;border:var(--lw) solid var(--line)}
+.plans b{display:block;font:600 22px var(--font-num);margin-bottom:3px}
+.plans [aria-pressed=true]{border:2px solid var(--ac);background:var(--card)}
+.plans span{font-size:14px}
+.go{display:flex;gap:12px;justify-content:center;align-items:center;width:100%;min-height:52px;background:var(--ac);color:var(--onac);font-weight:700;margin:9px 0}
+.legal{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.legal button{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+nav{border-top:var(--lw) solid var(--fg);padding:0 6px 22px}
+nav button{flex:auto;font-size:13px;overflow-wrap:anywhere}
+[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+}
+</style>
+<main>
+<header><b>Tando Plus</b><button>Gratis weiter</button></header>
+<h1>Aus einem Brief<br>werden drei Termine.</h1>
+<section class="demo">
+<svg viewBox="0 0 322 69" fill="none" stroke-width="2">
+<path stroke="var(--fg)" d="M2 3H48L61 16V65H2ZM48 3V16H61M11 24H50M11 34H50M11 44H36M11 54H43"/>
+<path stroke="var(--mute)" d="M76 34H113M103 24L113 34L103 44"/>
+<path stroke="var(--ac)" d="M135 3V65M135 11H151M135 34H151M135 57H151"/>
+<g fill="var(--fg)" stroke="none" style="font:16px var(--font)"><text x="160" y="17">Elternabend</text><text x="160" y="40">Schulfrei</text><text x="160" y="63">Ausflug Tierpark</text></g>
+</svg>
+<p>Fotografieren. Prüfen. Übernehmen.</p>
+<small>Foto-KI nur nach deiner Zustimmung.</small>
+</section>
+<section class="benefits">
+<b>Außerdem mit Plus</b>
+<p>Ausgaben und Saldo, Schulferien je Bundesland und PDF-Berichte.</p>
+</section>
+<p class="free"><b>Gratis bleiben:</b> Heute, Plan und Kinder.<br>Jana braucht kein Abo.</p>
+<section class="plans">
+<button aria-pressed="true"><b>3,99 €</b><span>pro Monat · gewählt</span></button>
+<button aria-pressed="false"><b>29,99 €</b><span>pro Jahr</span></button>
+</section>
+<p>7 Tage gratis, danach 3,99 € monatlich.</p>
+<button class="go">Plus 7 Tage gratis testen</button>
+<small>Verlängert sich automatisch monatlich, bis du kündigst. Verwaltung über dein Apple-Abo.</small>
+<section class="legal"><button>Käufe wiederherstellen</button><button>Datenschutz</button><button>AGB</button></section>
+</main>
+<nav><button>Heute</button><button>Plan</button><button>Ausgaben</button><button>Kinder</button><button aria-current="page">Ich</button></nav>
+</div>

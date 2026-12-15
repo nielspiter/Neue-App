@@ -1,0 +1,57 @@
+<div class="s">
+<style>
+:where(html){--bg:#F6F8F7;--fg:#152928;--mute:#48605E;--ac:#00635F;--ac2:#A12B4D;--card:#FFF;--line:#B1C5C1;--radius:2px;--font:"Source Sans 3",Arial,sans-serif;--font-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-num:"IBM Plex Mono",monospace;--onac:#FFF;--lw:1.5px}
+@scope{
+:scope{width:390px;height:844px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--fg);font:16px/1.25 var(--font)}
+*{box-sizing:border-box;margin:0}
+main{overflow:auto;padding:34px 20px 12px}
+button{font:inherit;color:inherit;background:none;border:0;min-width:44px;min-height:44px;padding:0;border-radius:var(--radius)}
+header,.row,nav{display:flex;justify-content:space-between;align-items:center}
+h1{font:700 32px var(--font-head)}
+small{font-size:13px;color:var(--mute)}
+.who{margin-top:16px;font-size:22px;font-weight:700}
+.who b{color:var(--ac)}
+.days{display:grid;grid-template-columns:repeat(14,1fr);margin-top:22px;font:13px var(--font-num);text-align:center}
+.days b{border-top:3px solid var(--fg)}
+.band{display:block;width:100%}
+.legend{font-size:14px;border-bottom:var(--lw) solid var(--line);padding-bottom:13px}
+.next{margin:24px 0 15px;display:grid;grid-template-columns:76px 1fr;gap:15px}
+.date{color:var(--ac2);border-right:3px solid var(--ac2);font-weight:bold}
+.date b{font:600 38px var(--font-num);display:block}
+time{font:600 44px/1 var(--font-num)}
+.next p{margin-top:5px}
+.take{padding:12px 0;border-top:var(--lw) solid var(--line)}
+.photo{display:flex;gap:10px;align-items:center;font-weight:700;color:var(--ac);border-bottom:3px solid var(--ac)}
+h2{font:700 23px var(--font-head);margin:24px 0 8px}
+.task{display:flex;width:100%;justify-content:space-between;align-items:center;border-top:var(--lw) solid var(--line);text-align:left}
+.task b{font-family:var(--font-num)}
+nav{border-top:var(--lw) solid var(--fg);padding:0 6px 22px}
+nav button{flex:auto;font-size:13px;overflow-wrap:anywhere}
+[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+}
+</style>
+<main>
+<header><h1>Heute</h1><small>Di, 15. Dezember 2026</small></header>
+<p class="who">Leo, 8 und Mia, 5<br><b>bei mir</b> bis morgen</p>
+<div class="days"><span>14</span><b>15</b><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span></div>
+<svg class="band" viewBox="0 0 350 77">
+<path fill="var(--ac)" d="M0 5H50V37H0ZM100 5H225V37H100Z"/>
+<path fill="var(--ac2)" d="M50 5H100V37H50ZM225 5H350V37H225Z"/>
+<path fill="var(--bg)" d="M43 4H57L50 16ZM93 4H107L100 16ZM218 4H232L225 16Z"/>
+<g fill="var(--onac)" text-anchor="middle" style="font:700 13px var(--font)"><text x="25" y="27">Ich</text><text x="75" y="27">Jana</text><text x="162" y="27">Ich</text><text x="287" y="27">Jana</text></g>
+<path stroke="var(--fg)" fill="none" d="M50 37V47M100 37V47M225 37V47"/>
+<g text-anchor="middle" fill="var(--fg)" style="font:13px var(--font-num)"><text x="50" y="64">16:30</text><text x="100" y="64">16:30</text><text x="225" y="64">16:30</text></g>
+</svg>
+<div class="row legend"><b>Ich · 7 Tage</b><span>14.–27. Dez.</span><b>Jana · 7 Tage</b></div>
+<section class="next">
+<div class="date">MI<b>16</b>DEZ</div>
+<div><time>16:30</time><p><b>Übergabe an Jana</b><br>Kita Sonnenblume<br>Leo und Mia</p></div>
+</section>
+<p class="take"><b>Mitgeben:</b> Sportbeutel, Hausschuhe</p>
+<button class="photo"><svg width="25" height="25" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9V3H8M18 3H24V9M24 17V23H18M8 23H2V17M7 8H19V18H7ZM10 12H16M10 15H14"/></svg>Foto: Brief oder Beleg</button>
+<h2>Noch offen</h2>
+<button class="task"><span>Jana schuldet dir</span><b>43,15 €</b></button>
+<button class="task"><span>Tausch · 21. Dez.</span><span>Antwort offen</span></button>
+</main>
+<nav><button aria-current="page">Heute</button><button>Plan</button><button>Ausgaben</button><button>Kinder</button><button>Ich</button></nav>
+</div>

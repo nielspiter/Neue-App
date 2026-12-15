@@ -1,0 +1,49 @@
+<div class="s">
+<style>
+:where(html){--bg:#F6F8F7;--fg:#152928;--mute:#48605E;--ac:#00635F;--ac2:#A12B4D;--card:#FFF;--line:#B1C5C1;--radius:2px;--font:"Source Sans 3",Arial,sans-serif;--font-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-num:"IBM Plex Mono",monospace;--onac:#FFF;--lw:1.5px}
+@scope{
+:scope{width:390px;height:844px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--fg);font:16px/1.25 var(--font)}
+*{box-sizing:border-box;margin:0}
+main{padding:33px 20px 12px;overflow:auto}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:44px;padding:0;border-radius:var(--radius)}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between}
+h1{font:700 38px var(--font-head)}
+small{font-size:13px;color:var(--mute)}
+.device{display:flex;gap:16px;align-items:center;margin:15px 0 18px;border-bottom:3px solid var(--fg);padding-bottom:15px}
+.device svg{width:44px;height:50px;flex:none;color:var(--ac)}
+.device small{display:block;margin-top:4px}
+h2{font:700 22px var(--font-head);margin:15px 0 3px}
+.setting{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;gap:10px;border-bottom:var(--lw) solid var(--line);min-height:48px}
+.setting b{color:var(--ac)}
+.language{display:flex;flex-wrap:wrap;justify-content:space-between}
+.language button{font:600 15px var(--font-num);min-width:44px;flex:1 0 25%}
+.language button:first-child{flex-basis:100%;text-align:left;font:700 16px var(--font);display:flex;align-items:center;gap:10px}
+.language button:first-child svg{color:var(--ac)}
+.delete{margin-top:12px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+nav{border-top:var(--lw) solid var(--fg);padding:0 6px 22px}
+nav button{flex:auto;font-size:13px;overflow-wrap:anywhere}
+[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+}
+</style>
+<main>
+<header><h1>Ich</h1><button>Hilfe</button></header>
+<section class="device">
+<svg viewBox="0 0 44 50" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 2H36V48H8ZM16 7H28M18 42H26M15 21H29V34H15ZM18 21V17A4 4 0 0 1 26 17V21M22 26V30"/></svg>
+<p><b>Auf diesem iPhone gespeichert</b><small>Kein Konto · kein automatischer Abgleich</small></p>
+</section>
+<h2>Schutz und Sicherung</h2>
+<button class="setting" role="switch" aria-checked="true"><span>Face-ID-Sperre</span><b>Ein</b></button>
+<button class="setting"><span>Datensicherung</span><span>Verschlüsselte Datei</span></button>
+<button class="setting"><span>Foto-Auswertung</span><span>Einwilligung</span></button>
+<h2>Sprache</h2>
+<section class="language">
+<button aria-pressed="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 11L8 17L20 4"/></svg>Wie das iPhone</button>
+<button>DE</button><button>EN</button><button>FR</button><button>ES</button><button>IT</button><button>PT</button><button>NL</button><button>PL</button>
+</section>
+<button class="setting"><span>Bundesland</span><b>NRW</b></button>
+<button class="setting"><span>Buch und Berichte</span><span>Öffnen</span></button>
+<button class="setting"><span>Abo</span><b>Gratis</b></button>
+<button class="delete">Daten löschen</button>
+</main>
+<nav><button>Heute</button><button>Plan</button><button>Ausgaben</button><button>Kinder</button><button aria-current="page">Ich</button></nav>
+</div>

@@ -1,0 +1,52 @@
+<div class="s">
+<style>
+:where(html){--bg:#F6F8F7;--fg:#152928;--mute:#48605E;--ac:#00635F;--ac2:#A12B4D;--card:#FFF;--line:#B1C5C1;--radius:2px;--font:"Source Sans 3",Arial,sans-serif;--font-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-num:"IBM Plex Mono",monospace;--onac:#FFF;--lw:1.5px}
+@scope{
+:scope{width:390px;height:844px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--fg);font:16px/1.25 var(--font)}
+*{box-sizing:border-box;margin:0}
+main{padding:32px 20px 12px;overflow:auto}
+button{font:inherit;color:inherit;background:none;border:0;min-width:44px;min-height:44px;padding:0;border-radius:var(--radius)}
+header,.row,nav{display:flex;justify-content:space-between;align-items:center}
+small{font-size:13px;color:var(--mute)}
+header button{font-weight:700}
+h1{font:700 44px var(--font-head)}
+h1 span{font:400 17px var(--font)}
+.important{background:var(--fg);color:var(--bg);padding:15px 16px;margin:18px 0 23px}
+.important b{font:700 27px var(--font-head);display:block;margin:5px 0}
+.important span{font-size:13px;letter-spacing:1px}
+h2{font:700 23px var(--font-head);margin:19px 0 4px}
+.detail{display:grid;grid-template-columns:112px 1fr;align-items:center;min-height:48px;border-bottom:var(--lw) solid var(--line);gap:7px}
+.detail span:first-child{color:var(--mute)}
+.sizes{display:flex;align-items:end;gap:30px;border-top:var(--lw) solid var(--line);padding-top:10px}
+.sizes b{font:600 31px var(--font-num);display:block}
+.person{display:flex;width:100%;justify-content:space-between;align-items:center;border-top:var(--lw) solid var(--line);text-align:left;min-height:50px}
+.person svg{width:25px;height:25px;color:var(--ac)}
+nav{border-top:var(--lw) solid var(--fg);padding:0 6px 22px}
+nav button{flex:auto;font-size:13px;overflow-wrap:anywhere}
+[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+}
+</style>
+<main>
+<header><button>Zu Leo</button><small>KINDER · 2 VON 2</small><button>Bearbeiten</button></header>
+<h1>Mia <span>5 Jahre</span></h1>
+<section class="important">
+<span>ALLERGIE</span>
+<b>Erdnuss-Allergie</b>
+<p>Medikamente: keine Angabe</p>
+</section>
+<h2>Gesundheit und Betreuung</h2>
+<div class="detail"><span>Ärztin</span><b>Dr. Aylin Kaya</b></div>
+<div class="detail"><span>Praxis</span><span>Kinderarztpraxis am Park</span></div>
+<div class="detail"><span>Kita</span><b>Sonnenblume</b></div>
+<h2>Größen</h2>
+<section class="sizes">
+<p><small>Schuhe</small><b>28</b></p>
+<p><small>Kleidung</small><b>110</b></p>
+<svg width="123" height="42" viewBox="0 0 123 42" fill="none" stroke="var(--mute)" stroke-width="1.5"><path d="M1 33H122M2 33V8M14 33V23M26 33V17M38 33V23M50 33V8M62 33V23M74 33V17M86 33V23M98 33V8M110 33V23M122 33V17"/></svg>
+</section>
+<h2>Notfallkontakte</h2>
+<button class="person" aria-label="Kontakt Jana öffnen"><span><b>Jana</b> · Mutter</span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3L11 8L8 12Q10 16 14 18L18 15L23 20L20 23Q6 21 3 6Z"/></svg></button>
+<button class="person" aria-label="Kontakt Kai öffnen"><span><b>Kai</b> · Onkel</span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3L11 8L8 12Q10 16 14 18L18 15L23 20L20 23Q6 21 3 6Z"/></svg></button>
+</main>
+<nav><button>Heute</button><button>Plan</button><button>Ausgaben</button><button aria-current="page">Kinder</button><button>Ich</button></nav>
+</div>

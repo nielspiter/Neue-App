@@ -1,0 +1,51 @@
+<div class="s">
+<style>
+:where(html){--bg:#F6F8F7;--fg:#152928;--mute:#48605E;--ac:#00635F;--ac2:#A12B4D;--card:#FFF;--line:#B1C5C1;--radius:2px;--font:"Source Sans 3",Arial,sans-serif;--font-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-num:"IBM Plex Mono",monospace;--onac:#FFF;--lw:1.5px}
+@scope{
+:scope{width:390px;height:844px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--fg);font:16px/1.25 var(--font)}
+*{box-sizing:border-box;margin:0}
+main{padding:32px 20px 12px;overflow:auto}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:44px;padding:0;border-radius:var(--radius)}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between}
+small{font-size:13px;color:var(--mute)}
+h1{font:700 34px/1.1 var(--font-head);margin:12px 0 17px}
+.kind{display:grid;grid-template-columns:78px 1fr;gap:12px;text-align:left;align-items:center;width:100%;padding:7px 10px;min-height:54px;border-left:4px solid var(--line)}
+.kind b{font:600 19px var(--font-num)}
+.kind[aria-pressed=true]{border-color:var(--ac);background:var(--card)}
+.kind small{display:block}
+h2{font:700 22px var(--font-head);margin:18px 0 5px}
+.date{border-bottom:var(--lw) solid var(--fg);width:100%;text-align:left;font-weight:700}
+.content{display:flex;gap:18px;flex-wrap:wrap}
+.content button{border-bottom:var(--lw) solid var(--line)}
+.content [aria-pressed=true]{font-weight:bold;border-bottom:4px solid var(--fg)}
+.preview{margin:16px 0;padding:12px 0 12px 14px;border-left:3px solid var(--fg)}
+.preview p{margin:7px 0}
+.preview code{font:13px var(--font-num)}
+.privacy{margin:14px 0}
+.share{display:flex;justify-content:space-between;align-items:center;padding:0 15px;background:var(--ac);color:var(--onac);min-height:52px;width:100%;font-weight:700}
+nav{border-top:var(--lw) solid var(--fg);padding:0 6px 22px}
+nav button{flex:auto;font-size:13px;overflow-wrap:anywhere}
+[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+}
+</style>
+<main>
+<header><button>Zurück</button><small>BERICHTE UND EXPORT</small></header>
+<h1>Was möchtest du teilen?</h1>
+<button class="kind" aria-pressed="true"><b>PDF</b><span>Lesbarer Bericht<small>Mit Prüfsumme je Seite</small></span></button>
+<button class="kind"><b>.ics</b><span>Kalenderdatei<small>Nur Termine aus dem Plan</small></span></button>
+<button class="kind"><b>Text</b><span>Kurze Zusammenfassung<small>Zum manuellen Weitergeben</small></span></button>
+<h2>Zeitraum</h2>
+<button class="date">01.12.2026 – 15.12.2026</button>
+<h2>Bereiche</h2>
+<section class="content"><button aria-pressed="true">Plan</button><button aria-pressed="true">Ausgaben</button><button aria-pressed="false">Notizen</button></section>
+<section class="preview">
+<div class="row"><b>PDF-Vorschau</b><small>Seite 1 / 2</small></div>
+<p>Leo und Mia · Dezember 2026<br>14.–15.12. · bei mir<br>Offene Anteile: 43,15 €</p>
+<small>Prüfsumme · Beispiel, gekürzt</small><br>
+<code>SHA-256 · 81C4…A92F</code>
+</section>
+<p class="privacy">Nur du entscheidest, wer ihn bekommt.</p>
+<button class="share"><span>Teilen-Menü öffnen</span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 17V2M6 9L13 2L20 9M8 13H3V24H23V13H18"/></svg></button>
+</main>
+<nav><button>Heute</button><button>Plan</button><button>Ausgaben</button><button>Kinder</button><button aria-current="page">Ich</button></nav>
+</div>

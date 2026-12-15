@@ -1,0 +1,65 @@
+<div class="s">
+<style>
+:where(html){--bg:#F6F8F7;--fg:#152928;--mute:#48605E;--ac:#00635F;--ac2:#A12B4D;--card:#FFF;--line:#B1C5C1;--radius:2px;--font:"Source Sans 3",Arial,sans-serif;--font-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-num:"IBM Plex Mono",monospace;--onac:#FFF;--lw:1.5px}
+@scope{
+:scope{width:390px;height:844px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--fg);font:16px/1.25 var(--font)}
+*{box-sizing:border-box;margin:0}
+main{padding:34px 20px 12px;overflow:auto}
+button{font:inherit;color:inherit;background:none;border:0;min-width:44px;min-height:44px;padding:0;border-radius:var(--radius)}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between}
+small{font-size:13px;color:var(--mute)}
+header{border-bottom:var(--lw) solid var(--fg)}
+header button:first-child{font-weight:700}
+h1{font:700 42px/1.2 var(--font-head)}
+.name{margin:18px 0 21px}
+.name b{font:600 25px var(--font-num)}
+.group{display:grid;grid-template-columns:94px 1fr;gap:14px;padding:17px 0;border-top:var(--lw) solid var(--line)}
+.group>small{font-weight:700;letter-spacing:.5px}
+.group h2{font:700 22px/1.15 var(--font-head);margin-bottom:9px}
+.group p+p{margin-top:8px}
+.health{border-top:4px solid var(--fg)}
+.health h2{font-size:25px}
+.group section{min-width:0}
+.num{font:600 28px var(--font-num)}
+.contact{display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.contact svg{width:22px;height:22px;flex:none}
+.edit{margin-top:8px;padding:0 16px;border:var(--lw) solid var(--fg);font-weight:700}
+nav{border-top:var(--lw) solid var(--fg);padding:0 6px 22px}
+nav button{flex:auto;font-size:13px;overflow-wrap:anywhere}
+[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+}
+</style>
+<main>
+<header><button>Meine Kinder</button><button>Leo anzeigen</button></header>
+<section class="row name"><h1>Mia</h1><b>5 Jahre</b></section>
+<article class="group health">
+<small>MEDIZIN</small>
+<section>
+<h2>Erdnuss-Allergie</h2>
+<p><small>Ärztin</small><br>Dr. Aylin Kaya</p>
+<p><small>Medikamente</small><br>Keine Angabe</p>
+</section>
+</article>
+<article class="group">
+<small>ALLTAG</small>
+<section><h2>Kita Sonnenblume</h2><p>Kindertagesstätte</p></section>
+</article>
+<article class="group">
+<small>ANZIEHEN</small>
+<section>
+<div class="row"><p>Schuhe</p><b class="num">28</b></div>
+<div class="row"><p>Kleidung</p><b class="num">110</b></div>
+<svg width="100%" height="22" viewBox="0 0 228 22" fill="none" stroke="var(--mute)" stroke-width="1.5"><path d="M1 18H227M1 18V2M23 18V10M45 18V10M67 18V2M89 18V10M111 18V10M133 18V2M155 18V10M177 18V10M199 18V2M221 18V10"/></svg>
+</section>
+</article>
+<article class="group">
+<small>NOTFALL</small>
+<section>
+<button class="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 2L10 7L7 11Q9 15 13 17L17 14L22 19L19 22Q5 20 2 5Z"/></svg><span><b>Jana</b> · Mutter</span></button>
+<button class="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 2L10 7L7 11Q9 15 13 17L17 14L22 19L19 22Q5 20 2 5Z"/></svg><span><b>Kai</b> · Onkel</span></button>
+</section>
+</article>
+<button class="edit">Mias Angaben bearbeiten</button>
+</main>
+<nav><button>Heute</button><button>Plan</button><button>Ausgaben</button><button aria-current="page">Kinder</button><button>Ich</button></nav>
+</div>

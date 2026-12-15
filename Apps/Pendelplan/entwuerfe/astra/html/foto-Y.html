@@ -1,0 +1,55 @@
+<div class="s">
+<style>
+:where(html){--bg:#F6F8F7;--fg:#152928;--mute:#48605E;--ac:#00635F;--ac2:#A12B4D;--card:#FFF;--line:#B1C5C1;--radius:2px;--font:"Source Sans 3",Arial,sans-serif;--font-head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-num:"IBM Plex Mono",monospace;--onac:#FFF;--lw:1.5px}
+@scope{
+:scope{width:390px;height:844px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--fg);font:16px/1.25 var(--font)}
+*{box-sizing:border-box;margin:0}
+main{padding:28px 20px 12px;overflow:auto}
+button{min-width:44px;min-height:44px;border:0;background:none;color:inherit;font:inherit;padding:0;border-radius:var(--radius)}
+header,.row,nav{display:flex;justify-content:space-between;align-items:center}
+small{font-size:13px;color:var(--mute)}
+h1{font:700 33px/1.1 var(--font-head);margin:16px 0 8px}
+.focus{background:var(--card);padding:16px;border-top:4px solid var(--fg);margin:20px 0 23px}
+.focus h2{font:700 24px var(--font-head)}
+.time{display:flex;align-items:center;gap:13px;margin:13px 0}
+.time strong{font:600 38px var(--font-num);border-bottom:3px dotted var(--fg)}
+.time span{font-weight:700}
+.actions{display:flex;gap:10px;margin-top:15px}
+.actions button{padding:0 9px;border:var(--lw) solid var(--fg);flex:1}
+.actions button:last-child{background:var(--fg);color:var(--bg)}
+h2{font:700 22px var(--font-head)}
+.entry{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:5px;border-bottom:var(--lw) solid var(--line);padding:10px 0}
+.entry small{display:block;margin-bottom:3px}
+.entry button:first-child{text-align:left}
+.entry button:last-child{text-decoration:underline;text-underline-offset:4px}
+.go{display:block;width:100%;background:var(--ac);color:var(--onac);min-height:53px;font-weight:700;margin:21px 0 8px}
+nav{border-top:var(--lw) solid var(--fg);padding:0 6px 22px}
+nav button{flex:auto;font-size:13px;overflow-wrap:anywhere}
+[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+}
+</style>
+<main>
+<header><button>Abbrechen</button><button>Original ansehen</button></header>
+<h1>Eine Uhrzeit prüfen</h1>
+<p>3 Termine aus dem Elternbrief erkannt.</p>
+<section class="focus">
+<small>DO · 7. JANUAR 2027</small>
+<h2>Elternabend</h2>
+<div class="time"><strong>19:00</strong><span>Unsicher</span></div>
+<p>Stimmt die Uhrzeit mit dem Brief überein?</p>
+<div class="actions"><button>Zeit ändern</button><button>Bestätigen</button></div>
+</section>
+<h2>Zur Übernahme ausgewählt</h2>
+<section class="entry">
+<button aria-pressed="true" aria-label="Schulfrei abwählen"><svg width="26" height="26" viewBox="0 0 26 26"><path fill="var(--ac)" d="M2 2H24V24H2Z"/><path d="M6 13L11 18L20 8" fill="none" stroke="var(--onac)" stroke-width="2.5"/></svg></button>
+<p><small>FR · 22. JAN. 2027</small><b>Schulfrei</b><br>Ganztägig</p><button>Ändern</button>
+</section>
+<section class="entry">
+<button aria-pressed="true" aria-label="Ausflug abwählen"><svg width="26" height="26" viewBox="0 0 26 26"><path fill="var(--ac)" d="M2 2H24V24H2Z"/><path d="M6 13L11 18L20 8" fill="none" stroke="var(--onac)" stroke-width="2.5"/></svg></button>
+<p><small>DI · 2. FEB. 2027</small><b>Ausflug Tierpark</b><br>8 € mitgeben</p><button>Ändern</button>
+</section>
+<button class="go">Nur diese 2 übernehmen</button>
+<small>Ohne Bestätigung wird der Elternabend nicht eingetragen.</small>
+</main>
+<nav><button aria-current="page">Heute</button><button>Plan</button><button>Ausgaben</button><button>Kinder</button><button>Ich</button></nav>
+</div>
