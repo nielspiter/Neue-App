@@ -1,6 +1,6 @@
 {
  "id": "schwangerschaft",
- "stand": "Testversion „Trinota“ (neuer Name, neues Symbol, Aussehen „Mutterpass“, Vorsorge-Fahrplan) ist auf TestFlight.",
+ "stand": "Trinota hat nach dem neuen Design-Standard ein leichtes Aussehen (Weiß, feine Karten, Farbe Malve); Prüflauf läuft, Astra prüft. Testversion folgt.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
  "fortschritt": 70,
@@ -453,6 +453,12 @@
    "status": "erledigt",
    "datum": "2026-12-15",
    "ergebnis": "Hochgeladen (Lauf 49440131860), Prüflauf grün"
+  },
+  {
+   "titel": "Design nach Projektstandard 23:25 (leicht, Cal-AI-Bezug) überarbeiten",
+   "status": "in Arbeit",
+   "datum": "2026-12-15",
+   "ergebnis": "Gebaut, Claude-Blindtest umgesetzt; Astra-Blindtest läuft"
   }
  ],
  "ergebnisse": [

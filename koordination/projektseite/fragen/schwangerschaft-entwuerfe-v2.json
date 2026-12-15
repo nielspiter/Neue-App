@@ -1,0 +1,100 @@
+{
+ "id": "schwangerschaft-entwuerfe-v2",
+ "projekt": "schwangerschaft",
+ "titel": "Trinota: neues leichtes Aussehen (Runde v2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht und modern wie Cal AI, kein Stempel/Papier“ hat die Schwangerschafts-App (neuer Name Trinota) ein neues Aussehen: Weiß, feine Karten, Apple-Schrift, eine eigene Farbe Malve (gedecktes Rosé-Violett). Ein unabhängiger Prüfer hat es blind geprüft; seine wichtigsten Einwände sind schon umgesetzt. Astra prüft gerade. Funktionen bleiben gleich. Vorab freigegeben, Sie können jederzeit anders wählen.",
+ "stile": [
+  {
+   "name": "Trinota leicht",
+   "marke": "empfehlung",
+   "inspiration": "persönliches Vorsorgeheft, leicht wie Cal AI",
+   "text": "Weiß/kühles Hellgrau, Akzent Malve #B43E7C, SF Pro, Radius 20."
+  }
+ ],
+ "stile_bild": {
+  "bild_repo": "Apps/Bauchgefuehl/entwuerfe/bilder-v2/v2-alle.jpg",
+  "zweig": "claude/schwangerschaft-leitbild"
+ },
+ "zweig": "claude/schwangerschaft-leitbild",
+ "bildschirme": [
+  {
+   "titel": "1 Heute",
+   "varianten": [
+    {
+     "name": "Trinota leicht (Platz 1)",
+     "text": "Große leichte Wochenzahl, ruhige Drittel-Linie, Baby-Karte, nächster Termin, Schnellwege mit feinen Symbolen.",
+     "bild_repo": "Apps/Bauchgefuehl/entwuerfe/bilder-v2/v2-heute.png",
+     "zweig": "claude/schwangerschaft-leitbild",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "2 Wehen-Timer",
+   "varianten": [
+    {
+     "name": "Trinota leicht (Platz 1)",
+     "text": "Warnhinweis mit Anruf oben, Werte der letzten Stunde, Tabelle, große Zeit und breiter Knopf unten; Prüfknopf ausgeblendet.",
+     "bild_repo": "Apps/Bauchgefuehl/entwuerfe/bilder-v2/v2-wehen.png",
+     "zweig": "claude/schwangerschaft-leitbild",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "3 Woche",
+   "varianten": [
+    {
+     "name": "Trinota leicht (Platz 1)",
+     "text": "Wochenleiste, Schlagzeile, Reiter Baby/Körper/Zu tun, Messzeile als Richtwert, Aufgaben zum Abhaken.",
+     "bild_repo": "Apps/Bauchgefuehl/entwuerfe/bilder-v2/v2-woche.png",
+     "zweig": "claude/schwangerschaft-leitbild",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "4 Werkzeuge",
+   "varianten": [
+    {
+     "name": "Trinota leicht (Platz 1)",
+     "text": "„Wehen messen“ als Hauptknopf, drei Gruppen als Liste mit Werten, Plus grau mit Schloss.",
+     "bild_repo": "Apps/Bauchgefuehl/entwuerfe/bilder-v2/v2-werkzeuge.png",
+     "zweig": "claude/schwangerschaft-leitbild",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "5 Ich",
+   "varianten": [
+    {
+     "name": "Trinota leicht (Platz 1)",
+     "text": "Stammdaten, ehrlicher Plus-Kasten (was gratis bleibt), Daten und Datenschutz.",
+     "bild_repo": "Apps/Bauchgefuehl/entwuerfe/bilder-v2/v2-ich.png",
+     "zweig": "claude/schwangerschaft-leitbild",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "6 Essens-Ergebnis",
+   "varianten": [
+    {
+     "name": "Trinota leicht (Platz 1)",
+     "text": "Foto mit Urteil, Hinweis „Schätzung, kann sich irren“ direkt beim Urteil, Zutaten mit Grund, ein Hauptknopf.",
+     "bild_repo": "Apps/Bauchgefuehl/entwuerfe/bilder-v2/v2-ergebnis.png",
+     "zweig": "claude/schwangerschaft-leitbild",
+     "marke": "empfehlung"
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Passt so",
+  "Anders – bitte schreiben"
+ ],
+ "empfehlung": "Passt so",
+ "status": "erledigt – vorab freigegeben",
+ "datum": "2026-12-15"
+}
