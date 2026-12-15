@@ -52,7 +52,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Wiederwert",
+        displayName: "Etikami",
         theme: activeTheme,
         freeScans: 3,
         subscriptions: SubscriptionConfig(

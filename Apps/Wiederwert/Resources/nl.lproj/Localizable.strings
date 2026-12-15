@@ -29,7 +29,7 @@
 "q.month.amount" = "€%d per maand";
 "q.month.none" = "Geen doel";
 "q.month.none.sub" = "Ik kijk eerst even hoe het gaat";
-"q.fills.title" = "Wat Wiederwert invult";
+"q.fills.title" = "Wat Etikami invult";
 "q.fills.photo" = "van de foto";
 "q.fills.confirm" = "jij bevestigt";
 "q.fills.title.row" = "Titel";
@@ -92,7 +92,7 @@
 "photos.toFront" = "Als hoofdfoto gebruiken";
 "photos.remove" = "Verwijderen";
 "photos.add" = "Foto’s toevoegen";
-"photos.note" = "Kies meerdere foto’s tegelijk in je galerij; Wiederwert ziet alleen die. Ze blijven in de app op dit apparaat tot je ze op een platform plaatst.";
+"photos.note" = "Kies meerdere foto’s tegelijk in je galerij; Etikami ziet alleen die. Ze blijven in de app op dit apparaat tot je ze op een platform plaatst.";
 /* WW-0106 */
 "photos.loading" = "Foto’s laden …";
 "photos.failed.title" = "Niet alle foto’s geladen";
@@ -106,7 +106,7 @@
 "tips.basic.flaws" = "Noem gebreken eerlijk en laat ze op een foto zien: dat scheelt vragen en gedoe.";
 "tips.basic.ship" = "Verstuur snel na de verkoop en bewaar het afgiftebewijs.";
 "result.start" = "Begin met verkopen";
-"result.disclaimer" = "Wiederwert is onafhankelijk en niet verbonden aan Vinted, Kleinanzeigen of eBay.";
+"result.disclaimer" = "Etikami is onafhankelijk en niet verbonden aan Vinted, Kleinanzeigen of eBay.";
 "condition.new_with_tags" = "Nieuw met kaartje";
 "condition.very_good" = "Zeer goed";
 "condition.good" = "Goed";
@@ -240,14 +240,14 @@
 "profile.selling" = "Verkopen";
 /* WW-0094: Deine Handschrift */
 "signature.ask.title" = "Een vaste zin aan het eind van elke advertentie?";
-"signature.ask.body" = "Bijvoorbeeld “Huisdiervrij, rookvrij huis.” Wiederwert voegt die vanaf nu aan elke tekst toe. Je kunt het wijzigen in je profiel.";
+"signature.ask.body" = "Bijvoorbeeld “Huisdiervrij, rookvrij huis.” Etikami voegt die vanaf nu aan elke tekst toe. Je kunt het wijzigen in je profiel.";
 "signature.placeholder" = "Jouw zin (optioneel)";
 "signature.save" = "Gebruiken";
 "signature.none" = "Geen zin";
 "signature.profile" = "Vaste zin aan het eind";
 "signature.profile.note" = "Staat aan het eind van elke advertentietekst. Blijft in de app op dit apparaat en wordt niet voor de AI-analyse verstuurd.";
 "profile.redo" = "De introductie opnieuw starten";
-"profile.independent" = "Wiederwert is onafhankelijk en niet verbonden aan Vinted, Kleinanzeigen of eBay. De globale prijsindicatie is geen voorspelling.";
+"profile.independent" = "Etikami is onafhankelijk en niet verbonden aan Vinted, Kleinanzeigen of eBay. De globale prijsindicatie is geen voorspelling.";
 "paywall.headline" = "Fotografeer en plaats meer items";
 "paywall.headline.new" = "Fotografeer meer items en maak concepten";
 "paywall.sub" = "Zonder abonnement kun je 3 items gratis toevoegen, zonder proefperiode en zonder einddatum. Tijdens de proefperiode zijn het er maximaal %d per dag; met een abonnement maximaal %d per dag en %d per maand.";
@@ -282,7 +282,7 @@
 "verdict.bundle.d" = "Volgens de globale indicatie levert het item alleen waarschijnlijk maar een paar euro op. Samen met vergelijkbare items (zelfde maat of merk) verkoopt het meestal beter.";
 "verdict.donate" = "Waarschijnlijk nauwelijks de moeite waard";
 "verdict.donate.d" = "Volgens de globale indicatie levert het waarschijnlijk minder dan ongeveer €5 op. Doneer het, geef het weg of voeg het toe aan een grote bundel. Kijk bij twijfel naar verkochte items.";
-"result.fakes" = "Dit merk wordt vaak nagemaakt. Wiederwert kan de echtheid niet vanaf een foto controleren; de prijs geldt alleen voor een echt item.";
+"result.fakes" = "Dit merk wordt vaak nagemaakt. Etikami kan de echtheid niet vanaf een foto controleren; de prijs geldt alleen voor een echt item.";
 "result.keep" = "Op Vinted, Kleinanzeigen en eBay betalen particuliere verkopers meestal geen kosten en betaalt de koper de verzending. Je houdt dus bijna de volledige prijs over, minus een beetje voor verpakking.";
 "correct.title" = "Gegevens wijzigen";
 "correct.button" = "Gegevens wijzigen en opnieuw schatten";
@@ -370,12 +370,12 @@
 "stack.hint" = "Eén item per foto. Ga meteen door naar het volgende; de details kun je later controleren.";
 "stack.empty.title" = "Nog niets op je stapel";
 "stack.empty.body" = "Leg dingen neer, fotografeer ze een voor een en tik na elk item op “Opslaan op de stapel en volgend item”.";
-"stack.empty.body.new" = "Fotografeer een item en Wiederwert schrijft een concept voor je advertentie. Jij controleert de gegevens, kiest je prijs en geeft de advertentie door aan Vinted, Kleinanzeigen of eBay. Daar plaats je hem zelf.";
+"stack.empty.body.new" = "Fotografeer een item en Etikami schrijft een concept voor je advertentie. Jij controleert de gegevens, kiest je prijs en geeft de advertentie door aan Vinted, Kleinanzeigen of eBay. Daar plaats je hem zelf.";
 "quiet.first.action" = "Fotografeer je eerste item";
 "quiet.earn.title" = "Nog geen verkopen";
 "quiet.earn.body" = "Wat je hebt verdiend, verschijnt hier zodra je een item als verkocht markeert.";
 "quiet.offline.title" = "Nu even geen verbinding";
-"quiet.offline.body" = "Wiederwert heeft internet nodig voor de analyse. Deze poging telt niet mee. Je stapel en verkoopplan zijn er nog gewoon. Fotografeer het item opnieuw zodra je weer online bent.";
+"quiet.offline.body" = "Etikami heeft internet nodig voor de analyse. Deze poging telt niet mee. Je stapel en verkoopplan zijn er nog gewoon. Fotografeer het item opnieuw zodra je weer online bent.";
 "quiet.failed.title" = "De analyse is niet gelukt";
 "quiet.failed.body" = "Deze poging telt niet mee en er is niets opgeslagen. Fotografeer het item opnieuw.";
 "quiet.paused.title" = "De analyse neemt even pauze";
@@ -391,11 +391,11 @@
 "share.openFailed.body" = "Noch de app van %1$@ noch de website is geopend. Open %1$@ zelf en maak daar de advertentie.";
 "earn.noSalesYet" = "Nog geen verkoop vastgelegd. Zodra je een item als verkocht markeert, verschijnen je verdiensten hier.";
 "photoStack.unreadable" = "De foto’s van item %d kunnen niet meer worden gelezen. Verwijder het en kies de foto’s opnieuw uit je bibliotheek.";
-"share.photoDenied.title" = "Wiederwert mag geen foto’s opslaan";
-"share.photoDenied.body" = "De foto is niet opgeslagen, dus %1$@ is niet geopend. Sta Wiederwert toe foto’s toe te voegen in de iPhone-instellingen onder Foto’s. Of open %1$@ zonder de foto en kies hem daar zelf.";
+"share.photoDenied.title" = "Etikami mag geen foto’s opslaan";
+"share.photoDenied.body" = "De foto is niet opgeslagen, dus %1$@ is niet geopend. Sta Etikami toe foto’s toe te voegen in de iPhone-instellingen onder Foto’s. Of open %1$@ zonder de foto en kies hem daar zelf.";
 "share.photoDenied.action" = "Instellingen openen";
-"photoPrep.noAccess.title" = "Wiederwert mag geen foto’s toevoegen";
-"photoPrep.noAccess.body" = "De foto’s staan niet bovenaan je bibliotheek. Sta Wiederwert toe foto’s toe te voegen in de iPhone-instellingen onder Foto’s. Je kunt het platform ook gewoon openen en de foto’s daar zelf kiezen.";
+"photoPrep.noAccess.title" = "Etikami mag geen foto’s toevoegen";
+"photoPrep.noAccess.body" = "De foto’s staan niet bovenaan je bibliotheek. Sta Etikami toe foto’s toe te voegen in de iPhone-instellingen onder Foto’s. Je kunt het platform ook gewoon openen en de foto’s daar zelf kiezen.";
 "photoPrep.failed.title" = "Foto’s niet toegevoegd";
 "photoPrep.failed.body" = "De iPhone heeft de foto’s niet geaccepteerd. Je kunt nog steeds het platform openen en de foto’s daar zelf kiezen.";
 "stack.row.check" = "Gegevens bevestigen";
@@ -427,7 +427,7 @@
 /* WW-0111 */
 "photoStack.menu" = "Foto’s sorteren";
 "photoStack.title" = "Foto’s sorteren";
-"photoStack.lead" = "Kies maximaal %d foto’s uit je bibliotheek. Wiederwert sorteert ze in items: foto’s die kort na elkaar zijn gemaakt en op elkaar lijken, horen bij elkaar.";
+"photoStack.lead" = "Kies maximaal %d foto’s uit je bibliotheek. Etikami sorteert ze in items: foto’s die kort na elkaar zijn gemaakt en op elkaar lijken, horen bij elkaar.";
 "photoStack.pick" = "Foto’s kiezen";
 "photoStack.pickAgain" = "Meer foto’s toevoegen";
 "photoStack.sorting" = "Foto’s sorteren …";
@@ -461,7 +461,7 @@
 "board.finish" = "Klaar";
 "board.done" = "Alle advertenties zijn voorbereid.";
 "boerse.setup.title" = "Waar verkoop je?";
-"boerse.setup.lead" = "Stel dit één keer in en Wiederwert vraagt er niet meer naar. Vooraf gekozen voor %@. Je logt alleen in bij de apps van de platforms, nooit bij Wiederwert.";
+"boerse.setup.lead" = "Stel dit één keer in en Etikami vraagt er niet meer naar. Vooraf gekozen voor %@. Je logt alleen in bij de apps van de platforms, nooit bij Etikami.";
 "boerse.country.de" = "Duitsland";
 "boerse.country.at" = "Oostenrijk";
 "boerse.country.ch" = "Zwitserland";
@@ -476,7 +476,7 @@
 "boerse.setup.price" = "Prijs";
 "boerse.setup.vb.yes" = "Bespreekbaar";
 "boerse.setup.vb.no" = "Vaste prijs";
-"boerse.setup.privacy" = "Wiederwert bewaart je platforms, postcode, verzending en prijskeuze in de app op je apparaat, net als je items; een back-up van iPhone of computer bevat ze. Ze worden niet met de foto’s meegestuurd voor de AI-analyse. Je kunt ze wijzigen in je profiel.";
+"boerse.setup.privacy" = "Etikami bewaart je platforms, postcode, verzending en prijskeuze in de app op je apparaat, net als je items; een back-up van iPhone of computer bevat ze. Ze worden niet met de foto’s meegestuurd voor de AI-analyse. Je kunt ze wijzigen in je profiel.";
 "boerse.setup.finish" = "Klaar";
 /* WW-0081: eBay verbinden */
 /* WW-0100: Bei eBay veröffentlichen */
@@ -489,22 +489,22 @@
 "ebay.publish.photoFailed" = "De foto’s konden niet naar eBay worden geüpload. Er is niets gepubliceerd.";
 "ebay.publish.failed" = "eBay heeft de advertentie niet geaccepteerd. De kopieerknoppen hieronder werken nog steeds.";
 "ebay.connect.title" = "Direct op eBay plaatsen";
-"ebay.connect.lead" = "Log één keer in bij eBay. Je wachtwoord voer je alleen bij eBay in; Wiederwert ontvangt een toestemming die alleen op dit apparaat blijft.";
+"ebay.connect.lead" = "Log één keer in bij eBay. Je wachtwoord voer je alleen bij eBay in; Etikami ontvangt een toestemming die alleen op dit apparaat blijft.";
 "ebay.connect.button" = "Verbinden met eBay";
 "ebay.connect.until" = "Verbonden tot %@";
 "ebay.connect.disconnect" = "Verbinding verbreken";
 "ebay.connect.failed" = "Verbinden is niet gelukt. De kopieerknoppen hieronder werken nog steeds.";
 "boerse.card.title" = "Op platforms plaatsen";
-"boerse.card.lead" = "Kopieer veld voor veld; het platform opent er meteen bij (app of website). Je plaatst de advertentie zelf, zonder inloggen in Wiederwert.";
+"boerse.card.lead" = "Kopieer veld voor veld; het platform opent er meteen bij (app of website). Je plaatst de advertentie zelf, zonder inloggen in Etikami.";
 "boerse.card.change" = "Platforms wijzigen";
 "boerse.card.listed" = "geplaatst";
 "boerse.card.open" = "open";
 "boerse.assist.title" = "Plaatsen op %@";
-"boerse.assist.lead" = "De eerste tik zet de foto’s bovenaan je fotobibliotheek, kopieert een veld en opent %@. Plak het daar en ga dan terug naar Wiederwert: het volgende veld staat klaar.";
-"boerse.assist.aiTitle" = "De app van %@ stelt de titel zelf voor op basis van de eerste foto. Wiederwert kopieert dus geen titel, alleen de andere velden, inclusief de beschrijving met staat en afmetingen.";
+"boerse.assist.lead" = "De eerste tik zet de foto’s bovenaan je fotobibliotheek, kopieert een veld en opent %@. Plak het daar en ga dan terug naar Etikami: het volgende veld staat klaar.";
+"boerse.assist.aiTitle" = "De app van %@ stelt de titel zelf voor op basis van de eerste foto. Etikami kopieert dus geen titel, alleen de andere velden, inclusief de beschrijving met staat en afmetingen.";
 "boerse.assist.copyOpen" = "%1$@ kopiëren en %2$@ openen";
 "boerse.assist.copyOnly" = "%@ kopiëren";
-"boerse.assist.switchBack" = "Schakel daarna zelf terug naar %@, bijv. met de appkiezer. Wiederwert opent het formulier niet opnieuw, zodat daar niets verloren gaat.";
+"boerse.assist.switchBack" = "Schakel daarna zelf terug naar %@, bijv. met de appkiezer. Etikami opent het formulier niet opnieuw, zodat daar niets verloren gaat.";
 "boerse.assist.markListed" = "Geplaatst op %@";
 "boerse.assist.listed" = "Afgevinkt als geplaatst op %@";
 "boerse.assist.listedToggle" = "Geplaatst op %@";
@@ -518,7 +518,7 @@
 "boerse.assist.less" = "Minder tonen";
 "boerse.assist.copiedMark" = "gekopieerd";
 "boerse.assist.tapWord" = "Tik precies op dit woord bij %@.";
-"boerse.assist.ownWord" = "Formulering van Wiederwert: kies zelf de passende optie bij %@.";
+"boerse.assist.ownWord" = "Formulering van Etikami: kies zelf de passende optie bij %@.";
 "boerse.assist.probableWord" = "Heet bij %@ waarschijnlijk zo – vergelijk even.";
 /* WW-0116 */
 "boerse.assist.aiCategory" = "AI-suggestie voor %@ – controleer en kies het zelf op het platform.";
@@ -526,7 +526,7 @@
 "boerse.assist.appStore" = "Download de app in de App Store";
 "boerse.assist.appNotOpened" = "De app van %@ is niet geopend, dus is de website geopend.";
 "boerse.assist.openFailed" = "%@ kon niet worden geopend. Het veld staat in elk geval op het klembord.";
-"boerse.assist.privacy" = "Wiederwert zet gekopieerde velden alleen op het klembord van deze iPhone, niet op je andere apparaten. iOS verwijdert ze na %d minuten. Daarbij wordt niets verstuurd en Wiederwert logt nooit in bij een platform.";
+"boerse.assist.privacy" = "Etikami zet gekopieerde velden alleen op het klembord van deze iPhone, niet op je andere apparaten. iOS verwijdert ze na %d minuten. Daarbij wordt niets verstuurd en Etikami logt nooit in bij een platform.";
 /* WW-0106 */
 "boerse.assist.noFacts.title" = "Dit item heeft nog geen analyse";
 "boerse.assist.noFacts.body" = "Zonder analyse valt er niets te kopiëren voor %@. Maak een nieuwe foto van het item of vul de gegevens aan op je stapel.";
@@ -607,7 +607,7 @@
 "bulkPrice.change" = "Wijzigen";
 "bulkPrice.none" = "Geen";
 "bulkPrice.suggest" = "Suggestie voor trage verkopers";
-"bulkPrice.suggest.note" = "%d items staan al minstens 14 dagen online. Wiederwert stelt voor elk een iets lagere prijs voor.";
+"bulkPrice.suggest.note" = "%d items staan al minstens 14 dagen online. Etikami stelt voor elk een iets lagere prijs voor.";
 "bulkPrice.lead" = "Kies items en een wijziging. Prijzen worden afgerond op ronde bedragen. Pas bij items die al online staan daarna ook de prijs op het platform aan.";
 "bulkPrice.from.to" = "%1$@ → %2$@";
 "bulkPrice.stale" = "14 dagen online";
@@ -919,24 +919,24 @@
 "steps.copyText" = "Tekst kopiëren";
 "steps.savePhoto" = "Foto opslaan";
 "steps.photoSaved" = "Foto opgeslagen";
-"steps.photoFailed" = "Foto niet opgeslagen. Sta Wiederwert toe foto’s toe te voegen in Instellingen.";
+"steps.photoFailed" = "Foto niet opgeslagen. Sta Etikami toe foto’s toe te voegen in Instellingen.";
 "steps.done" = "Klaar";
 "plan.waiting.slow.noDrop" = "Dit duurt langer dan geschat. Nieuwe foto’s of een duidelijkere titel helpen vaak meer dan een lagere prijs.";
 "csv.condition" = "Staat";
 "csv.flaws" = "Gebreken";
 
-/* Agent K: Übergabe ohne Reste (W-12), „In Wiederwert fertig, bei der Plattform ergänzen“ (W-13), gescheiterte Auswertung (W-14), Datenzusage (B-3) */
+/* Agent K: Übergabe ohne Reste (W-12), „In Etikami fertig, bei der Plattform ergänzen“ (W-13), gescheiterte Auswertung (W-14), Datenzusage (B-3) */
 "gap.price" = "prijs";
 "gap.size" = "maat";
 "gap.and" = "en";
 "stack.task.completeAtPlatform" = "Op het platform afmaken";
 "stack.task.completeAtPlatform.named" = "%1$@ toevoegen op %2$@";
-"stack.state.atPlatform" = "Klaar in Wiederwert. Voeg %1$@ toe op %2$@.";
-"stack.section.atPlatform" = "Klaar in Wiederwert, op het platform afmaken";
-"stack.atPlatform.one" = "1 item is klaar in Wiederwert, het platform mist nog een gegeven";
-"stack.atPlatform.many" = "%d items zijn klaar in Wiederwert, het platform mist nog een gegeven";
-"stackitem.gap.before" = "In de advertentie voor %1$@ ontbreekt nog: %2$@. Wiederwert verzint dat niet. Dat voeg je zelf toe op %1$@.";
-"stackitem.atPlatform.title" = "Klaar in Wiederwert";
+"stack.state.atPlatform" = "Klaar in Etikami. Voeg %1$@ toe op %2$@.";
+"stack.section.atPlatform" = "Klaar in Etikami, op het platform afmaken";
+"stack.atPlatform.one" = "1 item is klaar in Etikami, het platform mist nog een gegeven";
+"stack.atPlatform.many" = "%d items zijn klaar in Etikami, het platform mist nog een gegeven";
+"stackitem.gap.before" = "In de advertentie voor %1$@ ontbreekt nog: %2$@. Etikami verzint dat niet. Dat voeg je zelf toe op %1$@.";
+"stackitem.atPlatform.title" = "Klaar in Etikami";
 "stackitem.atPlatform.body" = "Nog toe te voegen op %1$@: %2$@. Pas dan is de overdracht compleet.";
 "scan.incomplete.title" = "De analyse was onvolledig";
 "scan.incomplete.body" = "Er kwam geen bruikbare advertentie terug. Er is niets opgeslagen en er is geen gratis item meegeteld. Fotografeer het item opnieuw.";
@@ -998,7 +998,7 @@
 "plan.where.origin" = "De cijfers zijn slechts schattingen (globale indicatie).";
 "plan.s1.own" = "Typ je eigen prijs of ga door zonder prijs: bij het item op je stapel, in de kaart “Prijs”.";
 "price.estimated" = "%@, alleen een schatting";
-"result.gap.short" = "Op %1$@ ontbreekt dit nog: %2$@. Dat voeg je daar zelf toe, Wiederwert verzint niets.";
+"result.gap.short" = "Op %1$@ ontbreekt dit nog: %2$@. Dat voeg je daar zelf toe, Etikami verzint niets.";
 
 /* Agent M: Lehren aus GainPlate (Aktion bestätigt mit Ergebnis und nennt den nächsten Schritt) */
 "result.handedOver.done" = "Opgeslagen op je stapel. Nog niet online.";
@@ -1020,7 +1020,7 @@
 /* Agent P: gap report 3 Dec (hint after switching platform, photo not saved, collapsible calculation, one home for price and sharing) */
 "result.open.hint.switched" = "Platform gewijzigd: de tekst voor %@ is nog niet gekopieerd. Deel de advertentie opnieuw of kopieer titel en tekst in de advertentie hierboven.";
 "result.open.hint.photoOnly" = "Een tik slaat de foto op in Foto’s en opent %@.";
-"result.photo.missing" = "De foto is niet opgeslagen, dus %1$@ is niet geopend. Sta Wiederwert toe foto’s toe te voegen in Instellingen en tik opnieuw. Of open %1$@ zonder de foto en kies hem daar zelf.";
+"result.photo.missing" = "De foto is niet opgeslagen, dus %1$@ is niet geopend. Sta Etikami toe foto’s toe te voegen in Instellingen en tik opnieuw. Of open %1$@ zonder de foto en kies hem daar zelf.";
 "result.open.withoutPhoto" = "%@ openen zonder foto";
 "result.calc.more" = "Berekening, verzending en andere platforms";
 "plan.ref.price" = "Je bepaalt de prijs bij het item, in de kaart “Prijs”: je eigen bedrag, het midden van de globale indicatie, of bewust geen prijs.";
@@ -1138,14 +1138,14 @@
 "backup.title" = "Back-up";
 "backup.profile.note" = "Je stapel als bestand opslaan";
 "backup.lead" = "Sla je hele stapel op als één bestand: alle items met foto’s, prijzen, aankoopprijzen en verkopen. Lees het op een nieuwe iPhone hier weer in.";
-"backup.privacy" = "Het bestand wordt alleen gemaakt als je tikt en gaat alleen naar de plek die je kiest in het deelmenu, bijv. in Bestanden. Wiederwert ontvangt het niet.";
+"backup.privacy" = "Het bestand wordt alleen gemaakt als je tikt en gaat alleen naar de plek die je kiest in het deelmenu, bijv. in Bestanden. Etikami ontvangt het niet.";
 "backup.make" = "Back-up maken (%d items)";
 "backup.make.one" = "Back-up maken (1 item)";
 "backup.read" = "Back-up inlezen";
 "backup.read.note" = "Items die al op je stapel staan, blijven ongewijzigd.";
 "backup.read.done" = "Ingelezen: %1$d nieuw, %2$d al aanwezig.";
-"backup.tooNew" = "Deze back-up komt van een nieuwere versie van Wiederwert. Werk eerst de app bij.";
-"backup.failed" = "Dat is niet gelukt. Is het een Wiederwert-back-up? Probeer het opnieuw.";
+"backup.tooNew" = "Deze back-up komt van een nieuwere versie van Etikami. Werk eerst de app bij.";
+"backup.failed" = "Dat is niet gelukt. Is het een Etikami-back-up? Probeer het opnieuw.";
 /* WW-0151 */
 "backup.partial" = "Gestopt nadat %d items waren ingelezen (is de opslag vol?). Die items blijven op je stapel. Lees het bestand opnieuw in en alleen de rest wordt toegevoegd.";
 "backup.partial.one" = "Gestopt nadat 1 item was ingelezen (is de opslag vol?). Het blijft op je stapel. Lees het bestand opnieuw in en alleen de rest wordt toegevoegd.";
@@ -1156,8 +1156,8 @@
 /* WW-0129 */
 "backup.makeFailed" = "De back-up kon niet worden gemaakt. Is er genoeg vrije opslag op de iPhone? Probeer het opnieuw.";
 "safety.allOff" = "Verbinden helemaal uit (noodschakelaar)";
-"safety.allOff.note" = "Wiederwert vult dan op geen enkel platform iets in. Kopiëren en delen werken nog steeds.";
-"safety.lead" = "Wiederwert vult het formulier van het platform in een venster binnen de app in. Maximaal %d advertenties per dag per platform.";
+"safety.allOff.note" = "Etikami vult dan op geen enkel platform iets in. Kopiëren en delen werken nog steeds.";
+"safety.lead" = "Etikami vult het formulier van het platform in een venster binnen de app in. Maximaal %d advertenties per dag per platform.";
 "safety.perBoerse" = "Per platform";
 "safety.privacy" = "Toestemming, schakelaars en tellers blijven in de app op dit apparaat. Er wordt niets van verstuurd.";
 "safety.consent.given" = "Akkoord gegeven op %@";
@@ -1168,7 +1168,7 @@
 "safety.consent.risk" = "%@ staat automatisch invullen niet uitdrukkelijk toe. In het slechtste geval kan het platform je account blokkeren. Je gebruikt dit op eigen risico en kunt het op elk moment uitschakelen.";
 "safety.consent.agree" = "Begrepen, ik ga akkoord";
 "safety.point.login" = "Je logt zelf in bij %@ in een venster binnen de app.";
-"safety.point.password" = "Wiederwert leest of bewaart je wachtwoord niet; Wiederwert heeft er geen server voor.";
+"safety.point.password" = "Etikami leest of bewaart je wachtwoord niet; Etikami heeft er geen server voor.";
 "safety.point.publish" = "Een advertentie wordt pas gepubliceerd als je zelf op “Publiceren” tikt bij %@.";
 "safety.point.limit" = "Maximaal %d advertenties per dag per platform, geen item twee keer op hetzelfde platform.";
 "safety.point.off" = "In je profiel kun je elk platform of alles tegelijk uitschakelen.";
@@ -1197,7 +1197,7 @@
 "buildup.heading" = "Je advertentie krijgt vorm";
 "buildup.condition" = "Staat: %@";
 "buildup.price" = "Globale prijsindicatie: %@";
-"brand.name" = "Wiederwert";
+"brand.name" = "Etikami";
 "stand.none" = "Nog niet voorbereid";
 "stand.prepared" = "Voorbereid";
 "stand.handedOver" = "Overgedragen aan %@";
@@ -1210,7 +1210,7 @@
 "after.action.handOver" = "Overdragen";
 "after.action.apply" = "Wijziging toepassen";
 "after.action.update" = "Wijzigen via %@";
-"after.detail.unknown" = "Wiederwert weet niet wat het platform toont: je hebt deze advertentie overgedragen voordat Wiederwert het kon bijhouden.";
+"after.detail.unknown" = "Etikami weet niet wat het platform toont: je hebt deze advertentie overgedragen voordat Etikami het kon bijhouden.";
 "after.detail.unchanged" = "Ongewijzigd sinds je hem hebt overgedragen.";
 "after.detail.changed" = "Gewijzigd sinds je hem hebt overgedragen: %@";
 "queue.check.progress" = "Advertentie %1$d van %2$d";
@@ -1220,7 +1220,7 @@
 "profile.boerse.off" = "Uit";
 "flow.title" = "Wat komt hierna";
 "flow.progress" = "Stap %1$d van %2$d";
-"flow.done" = "Alles overgedragen. Verkocht? Markeer het bij het item; Wiederwert ziet dat niet zelf.";
+"flow.done" = "Alles overgedragen. Verkocht? Markeer het bij het item; Etikami ziet dat niet zelf.";
 "flow.numbers.source" = "Cijfers en waarden uit je eigen invoer";
 "flow.stand.prepared" = "Voorbereid";
 "flow.stand.handedOver" = "Overgedragen";
@@ -1255,7 +1255,7 @@
 "assign.ok" = "Advertenties voorbereiden (%d)";
 "assign.ok.hint" = "Je controleert elke advertentie voordat je hem zelf op het platform plaatst.";
 "profile.boersen.section" = "Je platforms";
-"profile.boerse.manual.note" = "Bij “Handmatig overdragen” bereidt Wiederwert de advertentie voor; jij plaatst hem zelf op het platform.";
+"profile.boerse.manual.note" = "Bij “Handmatig overdragen” bereidt Etikami de advertentie voor; jij plaatst hem zelf op het platform.";
 "prefs.title.note" = "Wat je hier invult, komt in elke advertentie voor %@.";
 "prefs.carrier" = "Verzenddienst";
 "prefs.carrier.prompt" = "bijv. DHL";
@@ -1291,9 +1291,9 @@
 "ads.edit" = "Bewerken";
 "ads.edit.a11y" = "%@ bewerken";
 "ads.confirm" = "Advertentie bevestigen";
-"ads.confirm.note" = "Wiederwert onthoudt deze gegevens als gecontroleerd. Als je later iets wijzigt, zie je dat hier.";
+"ads.confirm.note" = "Etikami onthoudt deze gegevens als gecontroleerd. Als je later iets wijzigt, zie je dat hier.";
 "after.title" = "Na het overdragen";
-"after.note" = "Wiederwert ziet alleen wat je hier invult of bevestigt. Wijzigingen die je direct op het platform doet, zijn niet zichtbaar voor Wiederwert.";
+"after.note" = "Etikami ziet alleen wat je hier invult of bevestigt. Wijzigingen die je direct op het platform doet, zijn niet zichtbaar voor Etikami.";
 "earn2.title" = "Omzet per platform";
 "earn2.total" = "%d verkocht, %@ in totaal";
 "earn2.average" = "gemiddeld %@ per item";
@@ -1308,7 +1308,7 @@
 "prefs.zip.prompt" = "bijv. 10115";
 "prefs.signature.prompt" = "bijv. Particuliere verkoop, geen retour";
 /* WW-0213–0215: listing helper follows the ad per marketplace (preview) */
-"assist.check.first" = "Deze advertentie voor %@ is nog niet gecontroleerd. Controleer hem eerst, dan helpt Wiederwert je bij het plaatsen.";
+"assist.check.first" = "Deze advertentie voor %@ is nog niet gecontroleerd. Controleer hem eerst, dan helpt Etikami je bij het plaatsen.";
 "assist.check.fields" = "Nieuw of gewijzigd: %@";
 "assist.check.open" = "Advertentie controleren";
 "assist.noChanges" = "Er is niets gewijzigd sinds je het aan %@ hebt overgedragen. Er valt niets toe te passen.";
@@ -1354,7 +1354,7 @@
 "after.sold.deleteMaybe" = "Verkocht. Als het niet op %@ is verkocht, verwijder de advertentie daar dan, zodat niemand anders het kan kopen.";
 "ads.rememberZip" = "Bewaren als opgeslagen gegeven voor dit platform";
 /* WW-0234–0236: flow without detours (preview) */
-"assist.check.changed" = "De advertentie voor %@ is gewijzigd sinds je hem hebt gecontroleerd. Controleer hem opnieuw, dan helpt Wiederwert je bij het plaatsen.";
+"assist.check.changed" = "De advertentie voor %@ is gewijzigd sinds je hem hebt gecontroleerd. Controleer hem opnieuw, dan helpt Etikami je bij het plaatsen.";
 "after.editAd" = "Advertentie bewerken";
 "assign.changeBoersen" = "Platforms wijzigen";
 "assign.boersen.now" = "Nu gekozen: %@";
@@ -1369,7 +1369,7 @@
 "ads.queue.back" = "Terug naar de lijst";
 "flow.done.next" = "Fotografeer het volgende item";
 /* WW-0243–0245: item without photo, announcements */
-"boerse.assist.lead.noPhoto" = "Dit item heeft geen foto. De eerste tik kopieert een veld en opent %@; kies daar zelf foto’s. Kom daarna terug naar Wiederwert: het volgende veld staat klaar.";
+"boerse.assist.lead.noPhoto" = "Dit item heeft geen foto. De eerste tik kopieert een veld en opent %@; kies daar zelf foto’s. Kom daarna terug naar Etikami: het volgende veld staat klaar.";
 "prefs.reverted" = "Hersteld: de gedeelde gegevens gelden weer.";
 "handover.queue.finished" = "Alles overgedragen";
 /* WW-0246: items without evaluation */
@@ -1392,12 +1392,12 @@
 "boerse.setup.notYet" = "Nog niet ingesteld. Tot die tijd gelden de gebruikelijke platforms van je land; je kunt ze hier op elk moment kiezen.";
 /* WW-0250: intro and help for the new flow */
 "flow.step.photos.explain" = "Fotografeer een item of kies foto’s uit je bibliotheek.";
-"flow.step.collect.explain" = "Wiederwert analyseert de foto’s en maakt er items van.";
+"flow.step.collect.explain" = "Etikami analyseert de foto’s en maakt er items van.";
 "flow.step.assign.explain" = "Bepaal welk item op welk platform komt.";
 "flow.step.check.explain" = "Bekijk titel, tekst en prijs per platform en bevestig ze.";
-"flow.step.handOver.explain" = "Je plaatst de advertentie zelf: Wiederwert kopieert de velden en opent het platform.";
-"howto.title" = "Zo werkt Wiederwert";
-"howto.honest" = "Wiederwert plaatst zelf niets op een platform en kan niet zien wat daar gebeurt. Wat je op het platform doet, noteer je bij het item.";
+"flow.step.handOver.explain" = "Je plaatst de advertentie zelf: Etikami kopieert de velden en opent het platform.";
+"howto.title" = "Zo werkt Etikami";
+"howto.honest" = "Etikami plaatst zelf niets op een platform en kan niet zien wat daar gebeurt. Wat je op het platform doet, noteer je bij het item.";
 /* WW-0251: one entry “Your marketplaces” */
 "profile.boersen.choose" = "Platforms en gedeelde gegevens kiezen";
 /* WW-0252–0254: first five minutes */
@@ -1439,7 +1439,7 @@
 "earn3.line" = "%1$@: %2$d verkocht, %3$@ in totaal";
 "earn3.gap.title" = "Tijd tussen je invoer “online” en “verkocht”";
 "earn3.gap" = "Gemiddeld aantal dagen: %1$d (getelde verkopen: %2$d)";
-"earn3.note" = "Alleen uit je eigen invoer in Wiederwert. De dagen tellen van je invoer “online” tot je invoer “verkocht”, niet hoe lang de advertentie op het platform stond. Kosten en verzending zijn niet afgetrokken.";
+"earn3.note" = "Alleen uit je eigen invoer in Etikami. De dagen tellen van je invoer “online” tot je invoer “verkocht”, niet hoe lang de advertentie op het platform stond. Kosten en verzending zijn niet afgetrokken.";
 "flow.stand.sold.open" = "Naar verdiensten";
 "done.next" = "Klaar, terug";
 "labs.choice.asNow" = "Zoals nu";
@@ -1472,7 +1472,7 @@
 "ww277.market.handOver" = "Overdracht aan de app";
 "ww277.market.notChosen" = "Niet geselecteerd";
 "ww277.market.hint" = "Aan betekent: je verkoopt hier.";
-"ww277.market.note" = "“Overdracht aan de app”: Wiederwert kopieert titel en beschrijving, slaat de foto’s op en opent het platform. Daar verstuur je het zelf. Wiederwert vraagt nooit om je wachtwoord voor het platform.";
+"ww277.market.note" = "“Overdracht aan de app”: Etikami kopieert titel en beschrijving, slaat de foto’s op en opent het platform. Daar verstuur je het zelf. Etikami vraagt nooit om je wachtwoord voor het platform.";
 "ww277.shipMode" = "Verzendmethode";
 "ww277.priceKind" = "Vaste prijs of bespreekbaar";
 "ww277.archive.title" = "Archief";
@@ -1514,7 +1514,7 @@
 "ww277.offer.correct" = "Corrigeren";
 "ww277.offer.online" = "Staat online bij %@";
 "ww277.offer.publish" = "Publiceren (%d)";
-"ww277.offer.publish.note" = "Publiceren betekent: Wiederwert draagt elke advertentie over aan de app of website van het platform en jij verstuurt hem daar. Wiederwert logt nooit in met je wachtwoord en plaatst nooit zelf iets.";
+"ww277.offer.publish.note" = "Publiceren betekent: Etikami draagt elke advertentie over aan de app of website van het platform en jij verstuurt hem daar. Etikami logt nooit in met je wachtwoord en plaatst nooit zelf iets.";
 "ww277.offer.open" = "Advertenties controleren en publiceren";
 "ww277.offer.state.prepared" = "klaar om te publiceren";
 "ww277.offer.state.handedOver" = "overgedragen, verstuur hem op het platform";
@@ -1537,12 +1537,12 @@
 /* In-app language choice */
 "language.title" = "Taal";
 "language.system" = "Zelfde als iPhone";
-"language.footer" = "Geldt direct voor de teksten van Wiederwert. Sommige algemene schermen blijven voorlopig in de taal van de iPhone.";
+"language.footer" = "Geldt direct voor de teksten van Etikami. Sommige algemene schermen blijven voorlopig in de taal van de iPhone.";
 "ww277.archive.bargainTab" = "Tabblad “Aanbod checken”";
 "ww277.archive.bargainTab.note" = "Het tabblad “Aanbod checken” in de balk onderaan.";
 /* WW-0083: Fenster der Börse in der App */
 "ww.window.open" = "Plaatsen op %@ in het app-venster (test)";
-"ww.window.note" = "Je logt in het venster zelf in bij %@; Wiederwert ziet je wachtwoord nooit. Daarna vult Wiederwert titel, beschrijving, prijs en foto's in. Categorie en keuzevelden kies je daar en je verstuurt zelf.";
+"ww.window.note" = "Je logt in het venster zelf in bij %@; Etikami ziet je wachtwoord nooit. Daarna vult Etikami titel, beschrijving, prijs en foto's in. Categorie en keuzevelden kies je daar en je verstuurt zelf.";
 "ww.window.hint" = "Log in bij %@ (indien nodig), laat de pagina ‘Advertentie plaatsen’ open en tik dan:";
 "ww.window.fill" = "Formulier invullen";
 "ww.window.filled" = "Ingevuld: %@. Kies de rest in het formulier en verstuur zelf.";

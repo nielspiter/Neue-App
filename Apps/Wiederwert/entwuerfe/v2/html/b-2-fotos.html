@@ -1,0 +1,55 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Etikami Entwurf</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:390px;height:844px;overflow:hidden;background:#FFFFFF;color:#111318;
+ font-family:-apple-system,'SF Pro Text',Inter,system-ui,sans-serif;font-size:16px;line-height:1.35;-webkit-font-smoothing:antialiased}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-weight:600;font-size:15px}
+.wrap{padding:0 20px}
+.top{display:flex;justify-content:space-between;align-items:center;height:44px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;letter-spacing:-.3px}
+.link{color:#A3168F;font-weight:600;font-size:15px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1.15}
+h2{font-size:20px;font-weight:650;letter-spacing:-.3px}
+.sub{color:#6B7280;font-size:15px}
+.num{font-family:'SF Pro Rounded',Inter,system-ui;font-weight:300;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.card{background:transparent;border-top:1px solid #ECEDF0;border-radius:0;padding:16px}
+.gap{height:12px} .gap2{height:20px} .gap3{height:28px}
+.pill{display:flex;justify-content:center;align-items:center;height:54px;border-radius:27px;background:#B5179E;color:#fff;font-weight:600;font-size:17px}
+.pill.small{display:inline-flex;height:40px;padding:0 18px;border-radius:20px;font-size:15px}
+.ghost{display:flex;justify-content:center;align-items:center;height:50px;color:#A3168F;font-weight:600;font-size:16px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #ECEDF0}
+.row:last-child{border-bottom:none}
+.warn{color:#B4530A} .ok{color:#A3168F}
+.tint{background:#F8E6F4;border-radius:20px;padding:18px}
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:14px;background:#F8E6F4;color:#A3168F;font-weight:600;font-size:13px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;background:rgba(255,255,255,.96);border-top:1px solid #ECEDF0;display:flex;justify-content:space-around;padding-top:10px;font-size:11px;color:#6B7280}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px} .tab.on{color:#A3168F;font-weight:600}
+.tab i{display:block;width:24px;height:24px;border-radius:7px;border:2px solid currentColor}
+.bar{display:flex;gap:4px} .bar span{flex:1;height:4px;border-radius:2px;background:#ECEDF0} .bar span.f{background:#B5179E}
+.dots{display:flex;gap:5px} .dots span{width:7px;height:7px;border-radius:4px;background:#ECEDF0} .dots span.f{background:#B5179E}
+.photo{background:linear-gradient(135deg,#E5E7EB,#D9DCE1);border-radius:14px}
+.check{width:24px;height:24px;border-radius:12px;border:1.5px solid #C9CCD3;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700}
+.check.on{background:#B5179E;border-color:#B5179E}
+.field{height:48px;border-radius:14px;background:#F6F7F9;border:1px solid #ECEDF0;display:flex;align-items:center;padding:0 14px;color:#9CA3AF}
+.seg{display:flex;background:#EEF0F3;border-radius:12px;padding:3px} .seg div{flex:1;text-align:center;padding:8px 0;font-size:14px;font-weight:600;color:#6B7280;border-radius:10px}
+.seg div.on{background:#fff;color:#111318;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.step{width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.note{font-size:13px;color:#6B7280}
+</style></head><body style="position:relative">
+<div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="wrap">
+<div class="top"><span class="link">Abbrechen</span><span class="sub">Teil 1 von 2</span></div>
+<h1>Kinderfahrrad 16 Zoll</h1>
+<div class="gap"></div>
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:84px 84px;gap:8px">
+<div class="photo" style="grid-row:span 2"></div><div class="photo"></div><div class="photo"></div><div class="photo"></div>
+<div style="border-radius:14px;border:1.5px dashed #C9CCD3;display:flex;align-items:center;justify-content:center;color:#A3168F;font-weight:600;font-size:14px">+ Foto</div></div>
+<div class="note" style="margin-top:8px">5 von 8 Fotos · Tipp: ein Foto vom Typenschild hilft beim Preis.</div>
+<div class="gap2"></div>
+<h2>Auf welche Börsen?</h2><div class="gap"></div>
+<div><div class="row"><div style="display:flex;gap:12px;align-items:center"><div class="check on">✓</div>
+<div><div style="font-weight:600">Kleinanzeigen</div><div class="note">Festpreis oder VB, Abholung</div></div></div></div><div class="row"><div style="display:flex;gap:12px;align-items:center"><div class="check on">✓</div>
+<div><div style="font-weight:600">eBay</div><div class="note">Sofort-Kaufen, Versand</div></div></div></div><div class="row"><div style="display:flex;gap:12px;align-items:center"><div class="check "></div>
+<div><div style="font-weight:600">Vinted</div><div class="note">nur Versand</div></div></div></div><div class="row"><div style="display:flex;gap:12px;align-items:center"><div class="check "></div>
+<div><div style="font-weight:600">willhaben</div><div class="note">Abholung Wien</div></div></div></div></div>
+<div style="position:absolute;left:20px;right:20px;bottom:30px"><div class="pill">2 Inserate erstellen</div><div class="ghost">Noch ein Teil fotografieren</div></div>
+</div></body></html>

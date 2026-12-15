@@ -6,7 +6,7 @@ import SwiftData
 /// Nutzer selbst über das Teilen-Menü ablegt (z. B. in „Dateien“). „Sicherung einlesen“ liest so eine Datei wieder ein,
 /// etwa auf einem neuen iPhone. Nichts davon geht an Wiederwert oder den Vermittler. Reine Regeln, damit Tests sie prüfen.
 enum StackBackup {
-    static let appName = "Wiederwert"
+    static let appName = "Wiederwert"  // Kennung im Dateiformat, bleibt nach der Umbenennung in Etikami (alte Sicherungen lesbar)
     static let version = 1
 
     struct File: Codable, Equatable {
@@ -137,7 +137,7 @@ enum StackBackup {
     /// Dateiname mit Datum, z. B. „Wiederwert-Sicherung-2026-12-08.json“.
     static func fileName(now: Date, calendar: Calendar = .current) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: now)
-        return String(format: "Wiederwert-Sicherung-%04d-%02d-%02d.json", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+        return String(format: "Etikami-Sicherung-%04d-%02d-%02d.json", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
     /// WW-0120: Datei Teil für Teil schreiben (nie die ganze Datei auf einmal kodiert). Die Teile liegen hier schon vor;

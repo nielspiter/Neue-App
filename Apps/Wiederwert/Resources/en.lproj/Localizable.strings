@@ -29,7 +29,7 @@
 "q.month.amount" = "€%d a month";
 "q.month.none" = "No goal";
 "q.month.none.sub" = "I will see how it goes first";
-"q.fills.title" = "What Wiederwert fills in";
+"q.fills.title" = "What Etikami fills in";
 "q.fills.photo" = "from the photo";
 "q.fills.confirm" = "you confirm";
 "q.fills.title.row" = "Title";
@@ -92,7 +92,7 @@
 "photos.toFront" = "Use as main photo";
 "photos.remove" = "Remove";
 "photos.add" = "Add photos";
-"photos.note" = "Pick several pictures at once in your gallery; Wiederwert only sees those. They stay in the app on this device until you list them on a marketplace.";
+"photos.note" = "Pick several pictures at once in your gallery; Etikami only sees those. They stay in the app on this device until you list them on a marketplace.";
 /* WW-0106 */
 "photos.loading" = "Loading photos …";
 "photos.failed.title" = "Not all photos loaded";
@@ -106,7 +106,7 @@
 "tips.basic.flaws" = "Mention flaws openly and show them in a photo: it saves questions and trouble.";
 "tips.basic.ship" = "Ship promptly after the sale and keep the drop-off receipt.";
 "result.start" = "Start selling";
-"result.disclaimer" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay.";
+"result.disclaimer" = "Etikami is independent and not affiliated with Vinted, Kleinanzeigen or eBay.";
 "condition.new_with_tags" = "New with tags";
 "condition.very_good" = "Very good";
 "condition.good" = "Good";
@@ -240,14 +240,14 @@
 "profile.selling" = "Selling";
 /* WW-0094: Deine Handschrift */
 "signature.ask.title" = "A fixed sentence at the end of every listing?";
-"signature.ask.body" = "For example “Pet-free, non-smoking home.” Wiederwert will add it to every text from now on. You can change it in your profile.";
+"signature.ask.body" = "For example “Pet-free, non-smoking home.” Etikami will add it to every text from now on. You can change it in your profile.";
 "signature.placeholder" = "Your sentence (optional)";
 "signature.save" = "Use it";
 "signature.none" = "No sentence";
 "signature.profile" = "Fixed sentence at the end";
 "signature.profile.note" = "Appears at the end of every listing text. Stays in the app on this device and is not sent for AI analysis.";
 "profile.redo" = "Restart the introduction";
-"profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. The rough price guide is not a prediction.";
+"profile.independent" = "Etikami is independent and not affiliated with Vinted, Kleinanzeigen or eBay. The rough price guide is not a prediction.";
 "paywall.headline" = "Photograph and list more items";
 "paywall.headline.new" = "Photograph more items and create drafts";
 "paywall.sub" = "Without a subscription you can add 3 items for free, with no trial and no expiry. During the trial it is up to %d a day; with a subscription, up to %d a day and %d a month.";
@@ -282,7 +282,7 @@
 "verdict.bundle.d" = "By the rough guide the item alone likely brings only a few euros. Together with similar items (same size or brand) it usually sells better.";
 "verdict.donate" = "Probably hardly worth it";
 "verdict.donate.d" = "By the rough guide it likely brings less than about €5. Donate it, give it away or add it to a large bundle. Check sold items if you are unsure.";
-"result.fakes" = "This brand is often counterfeited. Wiederwert cannot check authenticity from a photo; the price only applies to a genuine item.";
+"result.fakes" = "This brand is often counterfeited. Etikami cannot check authenticity from a photo; the price only applies to a genuine item.";
 "result.keep" = "On Vinted, Kleinanzeigen and eBay, private sellers usually pay no fee and the buyer pays shipping. So you keep almost the full price, minus a little for packaging.";
 "correct.title" = "Change details";
 "correct.button" = "Change details and re-estimate";
@@ -370,12 +370,12 @@
 "stack.hint" = "One item per photo. Go straight to the next one; you can check the details later.";
 "stack.empty.title" = "Nothing in {area.your} yet";
 "stack.empty.body" = "Lay things out, photograph them one after the other and tap “Save to {area} and next item” after each one.";
-"stack.empty.body.new" = "Photograph an item and Wiederwert writes a draft for your listing. You check the details, choose your price and hand the listing over to Vinted, Kleinanzeigen or eBay. You post it there yourself.";
+"stack.empty.body.new" = "Photograph an item and Etikami writes a draft for your listing. You check the details, choose your price and hand the listing over to Vinted, Kleinanzeigen or eBay. You post it there yourself.";
 "quiet.first.action" = "Photograph your first item";
 "quiet.earn.title" = "No sales yet";
 "quiet.earn.body" = "What you have earned will show up here once you mark an item as sold.";
 "quiet.offline.title" = "No connection right now";
-"quiet.offline.body" = "Wiederwert needs the internet for the analysis. This attempt does not count. {Area.your} and selling plan are still there. Photograph the item again once you are back online.";
+"quiet.offline.body" = "Etikami needs the internet for the analysis. This attempt does not count. {Area.your} and selling plan are still there. Photograph the item again once you are back online.";
 "quiet.failed.title" = "The analysis did not work";
 "quiet.failed.body" = "This attempt does not count, and nothing was saved. Photograph the item again.";
 "quiet.paused.title" = "The analysis is taking a short break";
@@ -391,11 +391,11 @@
 "share.openFailed.body" = "Neither the %1$@ app nor its website opened. Open %1$@ yourself and create the listing there.";
 "earn.noSalesYet" = "No sale recorded yet. As soon as you mark an item as sold, your earnings appear here.";
 "photoStack.unreadable" = "The photos of item %d can no longer be read. Remove it and choose the photos again from your library.";
-"share.photoDenied.title" = "Wiederwert may not save photos";
-"share.photoDenied.body" = "The photo was not saved, so %1$@ has not been opened. Allow Wiederwert to add photos in the iPhone Settings under Photos. Or open %1$@ without the photo and choose it there yourself.";
+"share.photoDenied.title" = "Etikami may not save photos";
+"share.photoDenied.body" = "The photo was not saved, so %1$@ has not been opened. Allow Etikami to add photos in the iPhone Settings under Photos. Or open %1$@ without the photo and choose it there yourself.";
 "share.photoDenied.action" = "Open Settings";
-"photoPrep.noAccess.title" = "Wiederwert may not add photos";
-"photoPrep.noAccess.body" = "The photos are not at the top of your library. Allow Wiederwert to add photos in the iPhone Settings under Photos. You can also open the marketplace as it is and choose the photos there yourself.";
+"photoPrep.noAccess.title" = "Etikami may not add photos";
+"photoPrep.noAccess.body" = "The photos are not at the top of your library. Allow Etikami to add photos in the iPhone Settings under Photos. You can also open the marketplace as it is and choose the photos there yourself.";
 "photoPrep.failed.title" = "Photos not added";
 "photoPrep.failed.body" = "The iPhone did not accept the photos. You can still open the marketplace and choose the photos there yourself.";
 "stack.row.check" = "Confirm details";
@@ -427,7 +427,7 @@
 /* WW-0111 */
 "photoStack.menu" = "Sort photos";
 "photoStack.title" = "Sort photos";
-"photoStack.lead" = "Choose up to %d photos from your library. Wiederwert sorts them into items: photos taken shortly after each other that look alike belong together.";
+"photoStack.lead" = "Choose up to %d photos from your library. Etikami sorts them into items: photos taken shortly after each other that look alike belong together.";
 "photoStack.pick" = "Choose photos";
 "photoStack.pickAgain" = "Add more photos";
 "photoStack.sorting" = "Sorting photos …";
@@ -461,7 +461,7 @@
 "board.finish" = "Done";
 "board.done" = "All listings are prepared.";
 "boerse.setup.title" = "Where do you sell?";
-"boerse.setup.lead" = "Set this up once and Wiederwert won't ask again. Preselected for %@. You only sign in to the marketplace apps, never to Wiederwert.";
+"boerse.setup.lead" = "Set this up once and Etikami won't ask again. Preselected for %@. You only sign in to the marketplace apps, never to Etikami.";
 "boerse.country.de" = "Germany";
 "boerse.country.at" = "Austria";
 "boerse.country.ch" = "Switzerland";
@@ -476,7 +476,7 @@
 "boerse.setup.price" = "Price";
 "boerse.setup.vb.yes" = "Negotiable";
 "boerse.setup.vb.no" = "Fixed price";
-"boerse.setup.privacy" = "Wiederwert keeps your marketplaces, postcode, shipping and price choice in the app on your device, like your items; an iPhone or computer backup includes them. They are not sent with the photos for the AI analysis. You can change them in your profile.";
+"boerse.setup.privacy" = "Etikami keeps your marketplaces, postcode, shipping and price choice in the app on your device, like your items; an iPhone or computer backup includes them. They are not sent with the photos for the AI analysis. You can change them in your profile.";
 "boerse.setup.finish" = "Done";
 /* WW-0081: eBay verbinden */
 /* WW-0100: Bei eBay veröffentlichen */
@@ -489,22 +489,22 @@
 "ebay.publish.photoFailed" = "The photos could not be uploaded to eBay. Nothing was published.";
 "ebay.publish.failed" = "eBay did not accept the listing. The copy buttons below still work.";
 "ebay.connect.title" = "List directly on eBay";
-"ebay.connect.lead" = "Sign in to eBay once. You only enter your password at eBay; Wiederwert receives a permission that stays on this device only.";
+"ebay.connect.lead" = "Sign in to eBay once. You only enter your password at eBay; Etikami receives a permission that stays on this device only.";
 "ebay.connect.button" = "Connect to eBay";
 "ebay.connect.until" = "Connected until %@";
 "ebay.connect.disconnect" = "Disconnect";
 "ebay.connect.failed" = "Connecting did not work. The copy buttons below still work.";
 "boerse.card.title" = "List on marketplaces";
-"boerse.card.lead" = "Copy field by field; the marketplace opens along with it (app or website). You post the listing yourself, with no sign-in in Wiederwert.";
+"boerse.card.lead" = "Copy field by field; the marketplace opens along with it (app or website). You post the listing yourself, with no sign-in in Etikami.";
 "boerse.card.change" = "Change marketplaces";
 "boerse.card.listed" = "listed";
 "boerse.card.open" = "open";
 "boerse.assist.title" = "List on %@";
-"boerse.assist.lead" = "The first tap puts the photos at the top of your photo library, copies a field and opens %@. Paste it there, then go back to Wiederwert: the next field is ready.";
-"boerse.assist.aiTitle" = "The %@ app suggests the title itself from the first photo. So Wiederwert copies no title, only the other fields, including the description with condition and measurements.";
+"boerse.assist.lead" = "The first tap puts the photos at the top of your photo library, copies a field and opens %@. Paste it there, then go back to Etikami: the next field is ready.";
+"boerse.assist.aiTitle" = "The %@ app suggests the title itself from the first photo. So Etikami copies no title, only the other fields, including the description with condition and measurements.";
 "boerse.assist.copyOpen" = "Copy %1$@ and open %2$@";
 "boerse.assist.copyOnly" = "Copy %@";
-"boerse.assist.switchBack" = "Then switch back to %@ yourself, e.g. with the app switcher. Wiederwert does not reopen the form, so nothing gets lost there.";
+"boerse.assist.switchBack" = "Then switch back to %@ yourself, e.g. with the app switcher. Etikami does not reopen the form, so nothing gets lost there.";
 "boerse.assist.markListed" = "Listed on %@";
 "boerse.assist.listed" = "Ticked as listed on %@";
 "boerse.assist.listedToggle" = "Listed on %@";
@@ -518,7 +518,7 @@
 "boerse.assist.less" = "Show less";
 "boerse.assist.copiedMark" = "copied";
 "boerse.assist.tapWord" = "Tap exactly this word on %@.";
-"boerse.assist.ownWord" = "Wiederwert's wording: pick the matching option on %@ yourself.";
+"boerse.assist.ownWord" = "Etikami's wording: pick the matching option on %@ yourself.";
 "boerse.assist.probableWord" = "Probably called this on %@ – please compare.";
 /* WW-0116 */
 "boerse.assist.aiCategory" = "AI suggestion for %@ – please check and pick it yourself on the marketplace.";
@@ -526,7 +526,7 @@
 "boerse.assist.appStore" = "Get the app on the App Store";
 "boerse.assist.appNotOpened" = "The %@ app did not open, so the website did.";
 "boerse.assist.openFailed" = "%@ could not be opened. The field is on the clipboard anyway.";
-"boerse.assist.privacy" = "Wiederwert puts copied fields only on this iPhone's clipboard, not on your other devices. iOS removes them after %d minutes. Nothing is sent in the process, and Wiederwert never signs in to a marketplace.";
+"boerse.assist.privacy" = "Etikami puts copied fields only on this iPhone's clipboard, not on your other devices. iOS removes them after %d minutes. Nothing is sent in the process, and Etikami never signs in to a marketplace.";
 /* WW-0106 */
 "boerse.assist.noFacts.title" = "This item has no analysis yet";
 "boerse.assist.noFacts.body" = "Without an analysis there is nothing to copy for %@. Take a new photo of the item or add the details in {area.your}.";
@@ -607,7 +607,7 @@
 "bulkPrice.change" = "Change";
 "bulkPrice.none" = "None";
 "bulkPrice.suggest" = "Suggestion for slow sellers";
-"bulkPrice.suggest.note" = "%d items have been online for at least 14 days. Wiederwert suggests a slightly lower price for each.";
+"bulkPrice.suggest.note" = "%d items have been online for at least 14 days. Etikami suggests a slightly lower price for each.";
 "bulkPrice.lead" = "Choose items and a change. Prices are rounded to friendly amounts. For items already online, also change the price on the marketplace afterwards.";
 "bulkPrice.from.to" = "%1$@ → %2$@";
 "bulkPrice.stale" = "Online for 14 days";
@@ -919,24 +919,24 @@
 "steps.copyText" = "Copy text";
 "steps.savePhoto" = "Save photo";
 "steps.photoSaved" = "Photo saved";
-"steps.photoFailed" = "Photo not saved. Allow Wiederwert to add photos in Settings.";
+"steps.photoFailed" = "Photo not saved. Allow Etikami to add photos in Settings.";
 "steps.done" = "Done";
 "plan.waiting.slow.noDrop" = "This is taking longer than estimated. New photos or a clearer title often help more than a lower price.";
 "csv.condition" = "Condition";
 "csv.flaws" = "Flaws";
 
-/* Agent K: Übergabe ohne Reste (W-12), „In Wiederwert fertig, bei der Plattform ergänzen“ (W-13), gescheiterte Auswertung (W-14), Datenzusage (B-3) */
+/* Agent K: Übergabe ohne Reste (W-12), „In Etikami fertig, bei der Plattform ergänzen“ (W-13), gescheiterte Auswertung (W-14), Datenzusage (B-3) */
 "gap.price" = "price";
 "gap.size" = "size";
 "gap.and" = "and";
 "stack.task.completeAtPlatform" = "Complete on the platform";
 "stack.task.completeAtPlatform.named" = "Add %1$@ on %2$@";
-"stack.state.atPlatform" = "Done in Wiederwert. Add %1$@ on %2$@.";
-"stack.section.atPlatform" = "Done in Wiederwert, complete on the platform";
-"stack.atPlatform.one" = "1 item is done in Wiederwert, the platform still needs a detail";
-"stack.atPlatform.many" = "%d items are done in Wiederwert, the platform still needs a detail";
-"stackitem.gap.before" = "The listing for %1$@ still lacks: %2$@. Wiederwert does not make it up. You add it on %1$@ yourself.";
-"stackitem.atPlatform.title" = "Done in Wiederwert";
+"stack.state.atPlatform" = "Done in Etikami. Add %1$@ on %2$@.";
+"stack.section.atPlatform" = "Done in Etikami, complete on the platform";
+"stack.atPlatform.one" = "1 item is done in Etikami, the platform still needs a detail";
+"stack.atPlatform.many" = "%d items are done in Etikami, the platform still needs a detail";
+"stackitem.gap.before" = "The listing for %1$@ still lacks: %2$@. Etikami does not make it up. You add it on %1$@ yourself.";
+"stackitem.atPlatform.title" = "Done in Etikami";
 "stackitem.atPlatform.body" = "Still to add on %1$@: %2$@. Only then is the handover complete.";
 "scan.incomplete.title" = "The analysis was incomplete";
 "scan.incomplete.body" = "No usable listing came back. Nothing was saved and no free item was counted. Please photograph the item again.";
@@ -998,7 +998,7 @@
 "plan.where.origin" = "The numbers are only estimates (rough guide).";
 "plan.s1.own" = "Type your own price or go on without one: on the item in {area.your}, in the “Price” card.";
 "price.estimated" = "%@, only an estimate";
-"result.gap.short" = "On %1$@ this will still be missing: %2$@. You add it there yourself, Wiederwert makes nothing up.";
+"result.gap.short" = "On %1$@ this will still be missing: %2$@. You add it there yourself, Etikami makes nothing up.";
 
 /* Agent M: Lehren aus GainPlate (Aktion bestätigt mit Ergebnis und nennt den nächsten Schritt) */
 "result.handedOver.done" = "Saved to {area.your}. Not online yet.";
@@ -1020,7 +1020,7 @@
 /* Agent P: gap report 3 Dec (hint after switching platform, photo not saved, collapsible calculation, one home for price and sharing) */
 "result.open.hint.switched" = "Platform changed: the text for %@ has not been copied yet. Share the listing again or copy title and text in the listing above.";
 "result.open.hint.photoOnly" = "Tapping this saves the photo to Photos and opens %@.";
-"result.photo.missing" = "The photo was not saved, so %1$@ has not been opened. Allow Wiederwert to add photos in Settings and tap again. Or open %1$@ without the photo and choose it there yourself.";
+"result.photo.missing" = "The photo was not saved, so %1$@ has not been opened. Allow Etikami to add photos in Settings and tap again. Or open %1$@ without the photo and choose it there yourself.";
 "result.open.withoutPhoto" = "Open %@ without photo";
 "result.calc.more" = "Calculation, shipping and other platforms";
 "plan.ref.price" = "You set the price on the item, in the “Price” card: your own amount, the middle of the rough guide, or deliberately no price.";
@@ -1138,14 +1138,14 @@
 "backup.title" = "Backup";
 "backup.profile.note" = "Save {area.your} as a file";
 "backup.lead" = "Save {area.your.whole} as one file: all items with photos, prices, purchase prices and sales. On a new iPhone, read it back in here.";
-"backup.privacy" = "The file is only made when you tap and only goes where you put it from the share menu, e.g. in Files. Wiederwert does not receive it.";
+"backup.privacy" = "The file is only made when you tap and only goes where you put it from the share menu, e.g. in Files. Etikami does not receive it.";
 "backup.make" = "Create backup (%d items)";
 "backup.make.one" = "Create backup (1 item)";
 "backup.read" = "Read backup";
 "backup.read.note" = "Items already in {area.your} stay unchanged.";
 "backup.read.done" = "Read in: %1$d new, %2$d already there.";
-"backup.tooNew" = "This backup comes from a newer version of Wiederwert. Please update the app first.";
-"backup.failed" = "That did not work. Is it a Wiederwert backup? Please try again.";
+"backup.tooNew" = "This backup comes from a newer version of Etikami. Please update the app first.";
+"backup.failed" = "That did not work. Is it a Etikami backup? Please try again.";
 /* WW-0151 */
 "backup.partial" = "Stopped after %d items were read in (is storage full?). Those items stay in {area.your}. Read the file in again and only the rest will be added.";
 "backup.partial.one" = "Stopped after 1 item was read in (is storage full?). It stays in {area.your}. Read the file in again and only the rest will be added.";
@@ -1156,8 +1156,8 @@
 /* WW-0129 */
 "backup.makeFailed" = "The backup could not be created. Is there enough free storage on the iPhone? Please try again.";
 "safety.allOff" = "Connecting fully off (emergency switch)";
-"safety.allOff.note" = "Wiederwert then fills in nothing on any marketplace. Copying and sharing still work.";
-"safety.lead" = "Wiederwert fills in the marketplace form in a window inside the app. At most %d listings a day per marketplace.";
+"safety.allOff.note" = "Etikami then fills in nothing on any marketplace. Copying and sharing still work.";
+"safety.lead" = "Etikami fills in the marketplace form in a window inside the app. At most %d listings a day per marketplace.";
 "safety.perBoerse" = "Per marketplace";
 "safety.privacy" = "Consent, switches and counters stay in the app on this device. None of it is transferred.";
 "safety.consent.given" = "Agreed on %@";
@@ -1168,7 +1168,7 @@
 "safety.consent.risk" = "%@ does not expressly allow automatic filling. In the worst case the marketplace can block your account. You use this at your own risk and can switch it off at any time.";
 "safety.consent.agree" = "Understood, I agree";
 "safety.point.login" = "You sign in to %@ yourself in a window inside the app.";
-"safety.point.password" = "Wiederwert does not read or store your password; Wiederwert has no server for it.";
+"safety.point.password" = "Etikami does not read or store your password; Etikami has no server for it.";
 "safety.point.publish" = "A listing is only published when you tap “Publish” on %@ yourself.";
 "safety.point.limit" = "At most %d listings a day per marketplace, no item twice on the same marketplace.";
 "safety.point.off" = "In your profile you can switch off each marketplace or everything at once.";
@@ -1197,7 +1197,7 @@
 "buildup.heading" = "Your listing is taking shape";
 "buildup.condition" = "Condition: %@";
 "buildup.price" = "Rough price guide: %@";
-"brand.name" = "Wiederwert";
+"brand.name" = "Etikami";
 "stand.none" = "Not prepared yet";
 "stand.prepared" = "Prepared";
 "stand.handedOver" = "Handed over to %@";
@@ -1210,7 +1210,7 @@
 "after.action.handOver" = "Hand over";
 "after.action.apply" = "Apply change";
 "after.action.update" = "Change via %@";
-"after.detail.unknown" = "Wiederwert doesn't know what the marketplace shows: you handed this listing over before Wiederwert could keep track.";
+"after.detail.unknown" = "Etikami doesn't know what the marketplace shows: you handed this listing over before Etikami could keep track.";
 "after.detail.unchanged" = "Unchanged since you handed it over.";
 "after.detail.changed" = "Changed since you handed it over: %@";
 "queue.check.progress" = "Listing %1$d of %2$d";
@@ -1220,7 +1220,7 @@
 "profile.boerse.off" = "Off";
 "flow.title" = "What comes next";
 "flow.progress" = "Step %1$d of %2$d";
-"flow.done" = "All handed over. Sold? Mark it on the item; Wiederwert can't see it by itself.";
+"flow.done" = "All handed over. Sold? Mark it on the item; Etikami can't see it by itself.";
 "flow.numbers.source" = "Numbers and values from your own entries";
 "flow.stand.prepared" = "Prepared";
 "flow.stand.handedOver" = "Handed over";
@@ -1255,7 +1255,7 @@
 "assign.ok" = "Prepare listings (%d)";
 "assign.ok.hint" = "You check every listing before you post it on the marketplace yourself.";
 "profile.boersen.section" = "Your marketplaces";
-"profile.boerse.manual.note" = "With “Manual handover”, Wiederwert prepares the listing; you post it on the marketplace yourself.";
+"profile.boerse.manual.note" = "With “Manual handover”, Etikami prepares the listing; you post it on the marketplace yourself.";
 "prefs.title.note" = "What you enter here goes into every listing for %@.";
 "prefs.carrier" = "Shipping service";
 "prefs.carrier.prompt" = "e.g. DHL";
@@ -1291,9 +1291,9 @@
 "ads.edit" = "Edit";
 "ads.edit.a11y" = "Edit %@";
 "ads.confirm" = "Confirm listing";
-"ads.confirm.note" = "Wiederwert remembers these details as checked. If you change something later, you will see it here.";
+"ads.confirm.note" = "Etikami remembers these details as checked. If you change something later, you will see it here.";
 "after.title" = "After handing over";
-"after.note" = "Wiederwert only sees what you enter or confirm here. Changes you make directly on the marketplace are not visible to Wiederwert.";
+"after.note" = "Etikami only sees what you enter or confirm here. Changes you make directly on the marketplace are not visible to Etikami.";
 "earn2.title" = "Revenue per marketplace";
 "earn2.total" = "%d sold, %@ in total";
 "earn2.average" = "%@ per item on average";
@@ -1308,7 +1308,7 @@
 "prefs.zip.prompt" = "e.g. 10115";
 "prefs.signature.prompt" = "e.g. Private sale, no returns";
 /* WW-0213–0215: listing helper follows the ad per marketplace (preview) */
-"assist.check.first" = "This listing for %@ has not been checked yet. Check it first, then Wiederwert helps you post it.";
+"assist.check.first" = "This listing for %@ has not been checked yet. Check it first, then Etikami helps you post it.";
 "assist.check.fields" = "New or changed: %@";
 "assist.check.open" = "Check listing";
 "assist.noChanges" = "Nothing has changed since you handed it over to %@. There is nothing to apply.";
@@ -1354,7 +1354,7 @@
 "after.sold.deleteMaybe" = "Sold. If it wasn't sold on %@, delete the listing there so nobody else can buy it.";
 "ads.rememberZip" = "Keep as a saved detail for this marketplace";
 /* WW-0234–0236: flow without detours (preview) */
-"assist.check.changed" = "The listing for %@ has changed since you checked it. Check it again, then Wiederwert helps you post it.";
+"assist.check.changed" = "The listing for %@ has changed since you checked it. Check it again, then Etikami helps you post it.";
 "after.editAd" = "Edit ad";
 "assign.changeBoersen" = "Change marketplaces";
 "assign.boersen.now" = "Currently chosen: %@";
@@ -1369,7 +1369,7 @@
 "ads.queue.back" = "Back to the list";
 "flow.done.next" = "Photograph the next item";
 /* WW-0243–0245: item without photo, announcements */
-"boerse.assist.lead.noPhoto" = "This item has no photo. The first tap copies a field and opens %@; choose photos there yourself. Then come back to Wiederwert: the next field is ready.";
+"boerse.assist.lead.noPhoto" = "This item has no photo. The first tap copies a field and opens %@; choose photos there yourself. Then come back to Etikami: the next field is ready.";
 "prefs.reverted" = "Reset: the shared details apply again.";
 "handover.queue.finished" = "All handed over";
 /* WW-0246: items without evaluation */
@@ -1392,12 +1392,12 @@
 "boerse.setup.notYet" = "Not set up yet. Until then the usual marketplaces of your country apply; you can choose them here at any time.";
 /* WW-0250: intro and help for the new flow */
 "flow.step.photos.explain" = "Photograph an item or choose photos from your library.";
-"flow.step.collect.explain" = "Wiederwert analyses the photos and turns them into items.";
+"flow.step.collect.explain" = "Etikami analyses the photos and turns them into items.";
 "flow.step.assign.explain" = "Decide which item goes on which marketplace.";
 "flow.step.check.explain" = "Look at the title, text and price for each marketplace and confirm them.";
-"flow.step.handOver.explain" = "You post the listing yourself: Wiederwert copies the fields and opens the marketplace.";
-"howto.title" = "How Wiederwert works";
-"howto.honest" = "Wiederwert doesn't post anything on a marketplace itself and can't see what happens there. What you do on the marketplace, you note on the item.";
+"flow.step.handOver.explain" = "You post the listing yourself: Etikami copies the fields and opens the marketplace.";
+"howto.title" = "How Etikami works";
+"howto.honest" = "Etikami doesn't post anything on a marketplace itself and can't see what happens there. What you do on the marketplace, you note on the item.";
 /* WW-0251: one entry “Your marketplaces” */
 "profile.boersen.choose" = "Choose marketplaces and shared details";
 /* WW-0252–0254: first five minutes */
@@ -1439,7 +1439,7 @@
 "earn3.line" = "%1$@: %2$d sold, %3$@ in total";
 "earn3.gap.title" = "Time between your entries \"online\" and \"sold\"";
 "earn3.gap" = "Days on average: %1$d (sales counted: %2$d)";
-"earn3.note" = "Only from your own entries in Wiederwert. The days count from your entry \"online\" to your entry \"sold\", not how long the listing was up on the marketplace. Fees and shipping are not deducted.";
+"earn3.note" = "Only from your own entries in Etikami. The days count from your entry \"online\" to your entry \"sold\", not how long the listing was up on the marketplace. Fees and shipping are not deducted.";
 "flow.stand.sold.open" = "Go to earnings";
 "done.next" = "Done, go back";
 "labs.choice.asNow" = "As now";
@@ -1472,7 +1472,7 @@
 "ww277.market.handOver" = "Hand-over to the app";
 "ww277.market.notChosen" = "Not selected";
 "ww277.market.hint" = "On means: you sell here.";
-"ww277.market.note" = "“Hand-over to the app”: Wiederwert copies title and description, saves the photos and opens the marketplace. You send it off there yourself. Wiederwert never asks for your marketplace password.";
+"ww277.market.note" = "“Hand-over to the app”: Etikami copies title and description, saves the photos and opens the marketplace. You send it off there yourself. Etikami never asks for your marketplace password.";
 "ww277.shipMode" = "Shipping method";
 "ww277.priceKind" = "Fixed price or negotiable";
 "ww277.archive.title" = "Archive";
@@ -1514,7 +1514,7 @@
 "ww277.offer.correct" = "Correct";
 "ww277.offer.online" = "Is online at %@";
 "ww277.offer.publish" = "Publish (%d)";
-"ww277.offer.publish.note" = "Publishing means: Wiederwert hands each listing over to the marketplace app or website, and you send it off there. Wiederwert never signs in with your password and never lists anything by itself.";
+"ww277.offer.publish.note" = "Publishing means: Etikami hands each listing over to the marketplace app or website, and you send it off there. Etikami never signs in with your password and never lists anything by itself.";
 "ww277.offer.open" = "Check and publish listings";
 "ww277.offer.state.prepared" = "ready to publish";
 "ww277.offer.state.handedOver" = "handed over, send it off at the marketplace";
@@ -1537,12 +1537,12 @@
 /* In-app language choice */
 "language.title" = "Language";
 "language.system" = "Same as iPhone";
-"language.footer" = "Applies right away to the texts of Wiederwert. Some general screens stay in the iPhone language for now.";
+"language.footer" = "Applies right away to the texts of Etikami. Some general screens stay in the iPhone language for now.";
 "ww277.archive.bargainTab" = "“Check offer” tab";
 "ww277.archive.bargainTab.note" = "The “Check offer” tab in the bar at the bottom.";
 /* WW-0083: Fenster der Börse in der App */
 "ww.window.open" = "List on %@ in the app window (test)";
-"ww.window.note" = "You sign in to %@ yourself in the window; Wiederwert never sees your password. Then Wiederwert fills in title, description, price and photos. You pick the category and choice fields there and send it yourself.";
+"ww.window.note" = "You sign in to %@ yourself in the window; Etikami never sees your password. Then Etikami fills in title, description, price and photos. You pick the category and choice fields there and send it yourself.";
 "ww.window.hint" = "Sign in to %@ (if needed), keep the “post an ad” page open, then tap:";
 "ww.window.fill" = "Fill in the form";
 "ww.window.filled" = "Filled in: %@. Pick the rest in the form and send it yourself.";

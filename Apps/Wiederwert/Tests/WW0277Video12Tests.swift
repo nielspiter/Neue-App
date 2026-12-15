@@ -176,7 +176,7 @@ final class WW0277Video12Tests: XCTestCase {
     // MARK: A1: Name aus einer Stelle
 
     func testNameAusEinerStelle() throws {
-        XCTAssertEqual(AppName.display, "Wiederwert")
+        XCTAssertEqual(AppName.display, "Etikami")
         XCTAssertFalse(AppName.logoSymbol.isEmpty)
         let stack = try source("Sources/Views/StackView.swift")
         XCTAssertTrue(stack.contains(".navigationTitle(newSurface ? AppName.display : T(\"stack.title\"))"))

@@ -82,7 +82,7 @@ final class WW0110BackupTests: XCTestCase {
     func testDateinameMitDatum() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
-        XCTAssertEqual(StackBackup.fileName(now: now, calendar: calendar), "Wiederwert-Sicherung-2026-12-08.json")
+        XCTAssertEqual(StackBackup.fileName(now: now, calendar: calendar), "Etikami-Sicherung-2026-12-08.json")
     }
 
     func testTexteZweisprachig() throws {

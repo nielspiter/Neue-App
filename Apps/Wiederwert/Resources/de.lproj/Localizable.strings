@@ -29,7 +29,7 @@
 "q.month.amount" = "%d € im Monat";
 "q.month.none" = "Kein Ziel";
 "q.month.none.sub" = "Ich schaue erst einmal, wie es läuft";
-"q.fills.title" = "Das füllt Wiederwert aus";
+"q.fills.title" = "Das füllt Etikami aus";
 "q.fills.photo" = "aus dem Foto";
 "q.fills.confirm" = "du bestätigst";
 "q.fills.title.row" = "Titel";
@@ -92,7 +92,7 @@
 "photos.toFront" = "Als Hauptfoto";
 "photos.remove" = "Entfernen";
 "photos.add" = "Fotos hinzufügen";
-"photos.note" = "Du wählst in der Galerie mehrere Bilder auf einmal; Wiederwert sieht nur diese. Sie bleiben in der App auf diesem Gerät, bis du sie bei einer Börse einstellst.";
+"photos.note" = "Du wählst in der Galerie mehrere Bilder auf einmal; Etikami sieht nur diese. Sie bleiben in der App auf diesem Gerät, bis du sie bei einer Börse einstellst.";
 /* WW-0106 */
 "photos.loading" = "Fotos werden geladen …";
 "photos.failed.title" = "Nicht alle Fotos geladen";
@@ -106,7 +106,7 @@
 "tips.basic.flaws" = "Nenne Mängel offen und zeig sie auf einem Foto: Das spart Rückfragen und Ärger.";
 "tips.basic.ship" = "Verschicke nach dem Verkauf zügig und heb den Einlieferungsbeleg auf.";
 "result.start" = "Verkauf starten";
-"result.disclaimer" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden.";
+"result.disclaimer" = "Etikami ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden.";
 "condition.new_with_tags" = "Neu mit Etikett";
 "condition.very_good" = "Sehr gut";
 "condition.good" = "Gut";
@@ -240,14 +240,14 @@
 "profile.selling" = "Verkaufen";
 /* WW-0094: Deine Handschrift */
 "signature.ask.title" = "Ein fester Satz am Ende jedes Inserats?";
-"signature.ask.body" = "Zum Beispiel „Tierfreier Nichtraucherhaushalt.“ Wiederwert hängt ihn künftig an jeden Text an. Ändern kannst du ihn im Profil.";
+"signature.ask.body" = "Zum Beispiel „Tierfreier Nichtraucherhaushalt.“ Etikami hängt ihn künftig an jeden Text an. Ändern kannst du ihn im Profil.";
 "signature.placeholder" = "Dein Satz (freiwillig)";
 "signature.save" = "Übernehmen";
 "signature.none" = "Kein Satz";
 "signature.profile" = "Fester Satz am Ende";
 "signature.profile.note" = "Steht am Ende jedes Inseratstexts. Bleibt in der App auf diesem Gerät und geht nicht zur KI-Auswertung.";
 "profile.redo" = "Begrüßung neu starten";
-"profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Die grobe Preisorientierung ist keine Vorhersage.";
+"profile.independent" = "Etikami ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Die grobe Preisorientierung ist keine Vorhersage.";
 "paywall.headline" = "Mehr Teile fotografieren und inserieren";
 "paywall.headline.new" = "Mehr Teile fotografieren und Entwürfe erstellen";
 "paywall.sub" = "Ohne Abo erfasst du 3 Teile gratis, ohne Testzeit und ohne Ablaufdatum. In der Testzeit sind es bis zu %d am Tag, mit Abo bis zu %d am Tag und %d im Monat.";
@@ -282,7 +282,7 @@
 "verdict.bundle.d" = "Nach grober Orientierung bringt das Teil einzeln wohl nur wenige Euro. Zusammen mit ähnlichen Teilen (gleiche Größe oder Marke) verkauft es sich meist besser.";
 "verdict.donate" = "Lohnt vermutlich kaum";
 "verdict.donate.d" = "Nach grober Orientierung bringt es wohl unter etwa 5 €. Spenden, verschenken oder in ein großes Paket packen. Prüf es an verkauften Artikeln, wenn du unsicher bist.";
-"result.fakes" = "Diese Marke wird oft gefälscht. Echtheit kann Wiederwert per Foto nicht prüfen; der Preis gilt nur für ein echtes Teil.";
+"result.fakes" = "Diese Marke wird oft gefälscht. Echtheit kann Etikami per Foto nicht prüfen; der Preis gilt nur für ein echtes Teil.";
 "result.keep" = "Bei Vinted, Kleinanzeigen und eBay zahlen private Verkäufer meist keine Gebühr, das Porto zahlt der Käufer. Dir bleibt also fast der ganze Preis, abzüglich etwas Verpackung.";
 "correct.title" = "Angaben ändern";
 "correct.button" = "Angaben ändern und neu bewerten";
@@ -370,12 +370,12 @@
 "stack.hint" = "Ein Teil pro Foto. Danach gleich das nächste, die Angaben prüfst du später in Ruhe.";
 "stack.empty.title" = "Noch nichts {area.in}";
 "stack.empty.body" = "Leg die Sachen nebeneinander, fotografiere eins nach dem anderen und tippe nach jedem Teil auf „{Area.in} ablegen und nächstes Teil“.";
-"stack.empty.body.new" = "Fotografiere ein Teil, Wiederwert schreibt daraus einen Entwurf für dein Inserat. Du prüfst die Angaben, wählst deinen Preis und übergibst das Inserat an Vinted, Kleinanzeigen oder eBay. Einstellen musst du es dort selbst.";
+"stack.empty.body.new" = "Fotografiere ein Teil, Etikami schreibt daraus einen Entwurf für dein Inserat. Du prüfst die Angaben, wählst deinen Preis und übergibst das Inserat an Vinted, Kleinanzeigen oder eBay. Einstellen musst du es dort selbst.";
 "quiet.first.action" = "Erstes Teil fotografieren";
 "quiet.earn.title" = "Noch keine Verkäufe";
 "quiet.earn.body" = "Hier steht, was du eingenommen hast, sobald du ein Teil als verkauft einträgst.";
 "quiet.offline.title" = "Gerade kein Netz";
-"quiet.offline.body" = "Für die Auswertung braucht Wiederwert Internet. Dieser Versuch zählt nicht. {Area.your} und der Fahrplan sind weiter da. Fotografiere das Teil noch einmal, wenn du wieder Verbindung hast.";
+"quiet.offline.body" = "Für die Auswertung braucht Etikami Internet. Dieser Versuch zählt nicht. {Area.your} und der Fahrplan sind weiter da. Fotografiere das Teil noch einmal, wenn du wieder Verbindung hast.";
 "quiet.failed.title" = "Die Auswertung hat nicht geklappt";
 "quiet.failed.body" = "Dieser Versuch zählt nicht, und es wurde nichts abgelegt. Fotografiere das Teil noch einmal.";
 "quiet.paused.title" = "Die Auswertung macht gerade Pause";
@@ -391,11 +391,11 @@
 "share.openFailed.body" = "Weder die App noch die Webseite von %1$@ ging auf. Öffne %1$@ selbst und stell das Inserat dort ein.";
 "earn.noSalesYet" = "Noch kein Verkauf eingetragen. Sobald du ein Teil als verkauft markierst, stehen hier deine Einnahmen.";
 "photoStack.unreadable" = "Die Fotos von Sache %d lassen sich nicht mehr lesen. Entferne sie und wähle die Fotos noch einmal aus der Mediathek.";
-"share.photoDenied.title" = "Wiederwert darf keine Fotos sichern";
-"share.photoDenied.body" = "Das Foto wurde nicht gesichert, deshalb ist %1$@ noch zu. Erlaube Wiederwert in den iPhone-Einstellungen unter Fotos, Fotos hinzuzufügen. Oder öffne %1$@ ohne Foto und wähle es dort selbst aus.";
+"share.photoDenied.title" = "Etikami darf keine Fotos sichern";
+"share.photoDenied.body" = "Das Foto wurde nicht gesichert, deshalb ist %1$@ noch zu. Erlaube Etikami in den iPhone-Einstellungen unter Fotos, Fotos hinzuzufügen. Oder öffne %1$@ ohne Foto und wähle es dort selbst aus.";
 "share.photoDenied.action" = "Einstellungen öffnen";
-"photoPrep.noAccess.title" = "Wiederwert darf keine Fotos ablegen";
-"photoPrep.noAccess.body" = "Die Fotos liegen nicht oben in deiner Mediathek. Erlaube Wiederwert in den iPhone-Einstellungen unter Fotos, Fotos hinzuzufügen. Du kannst die Börse auch so öffnen und die Fotos dort selbst auswählen.";
+"photoPrep.noAccess.title" = "Etikami darf keine Fotos ablegen";
+"photoPrep.noAccess.body" = "Die Fotos liegen nicht oben in deiner Mediathek. Erlaube Etikami in den iPhone-Einstellungen unter Fotos, Fotos hinzuzufügen. Du kannst die Börse auch so öffnen und die Fotos dort selbst auswählen.";
 "photoPrep.failed.title" = "Fotos nicht abgelegt";
 "photoPrep.failed.body" = "Das iPhone hat die Fotos nicht angenommen. Du kannst die Börse trotzdem öffnen und die Fotos dort selbst auswählen.";
 "stack.row.check" = "Angaben bestätigen";
@@ -427,7 +427,7 @@
 /* WW-0111 */
 "photoStack.menu" = "Fotos sortieren";
 "photoStack.title" = "Fotos sortieren";
-"photoStack.lead" = "Wähle bis zu %d Fotos aus der Mediathek. Wiederwert sortiert sie zu Sachen: Fotos, die kurz hintereinander entstanden sind und sich ähneln, gehören zusammen.";
+"photoStack.lead" = "Wähle bis zu %d Fotos aus der Mediathek. Etikami sortiert sie zu Sachen: Fotos, die kurz hintereinander entstanden sind und sich ähneln, gehören zusammen.";
 "photoStack.pick" = "Fotos wählen";
 "photoStack.pickAgain" = "Weitere Fotos hinzufügen";
 "photoStack.sorting" = "Fotos werden sortiert …";
@@ -461,7 +461,7 @@
 "board.finish" = "Fertig";
 "board.done" = "Alle Inserate sind vorbereitet.";
 "boerse.setup.title" = "Wo stellst du ein?";
-"boerse.setup.lead" = "Einmal einrichten, danach fragt Wiederwert nicht mehr. Vorausgewählt für %@. Anmelden musst du dich nur in den Apps der Börsen, nie in Wiederwert.";
+"boerse.setup.lead" = "Einmal einrichten, danach fragt Etikami nicht mehr. Vorausgewählt für %@. Anmelden musst du dich nur in den Apps der Börsen, nie in Etikami.";
 "boerse.country.de" = "Deutschland";
 "boerse.country.at" = "Österreich";
 "boerse.country.ch" = "die Schweiz";
@@ -476,7 +476,7 @@
 "boerse.setup.price" = "Preis";
 "boerse.setup.vb.yes" = "VB";
 "boerse.setup.vb.no" = "Festpreis";
-"boerse.setup.privacy" = "Börsen, Postleitzahl, Versand und VB speichert Wiederwert in der App auf deinem Gerät, wie deine Teile; eine iPhone- oder Computer-Sicherung enthält sie mit. Sie gehen nicht mit den Fotos zur KI-Auswertung. Ändern kannst du sie im Profil.";
+"boerse.setup.privacy" = "Börsen, Postleitzahl, Versand und VB speichert Etikami in der App auf deinem Gerät, wie deine Teile; eine iPhone- oder Computer-Sicherung enthält sie mit. Sie gehen nicht mit den Fotos zur KI-Auswertung. Ändern kannst du sie im Profil.";
 "boerse.setup.finish" = "Fertig";
 /* WW-0081: eBay verbinden */
 /* WW-0100: Bei eBay veröffentlichen */
@@ -489,22 +489,22 @@
 "ebay.publish.photoFailed" = "Die Fotos ließen sich nicht zu eBay hochladen. Nichts wurde veröffentlicht.";
 "ebay.publish.failed" = "eBay hat das Inserat nicht angenommen. Die Kopier-Knöpfe unten gehen weiter.";
 "ebay.connect.title" = "Direkt bei eBay einstellen";
-"ebay.connect.lead" = "Melde dich einmal bei eBay an. Dein Passwort gibst du nur bei eBay ein; Wiederwert bekommt eine Erlaubnis, die nur auf diesem Gerät liegt.";
+"ebay.connect.lead" = "Melde dich einmal bei eBay an. Dein Passwort gibst du nur bei eBay ein; Etikami bekommt eine Erlaubnis, die nur auf diesem Gerät liegt.";
 "ebay.connect.button" = "Mit eBay verbinden";
 "ebay.connect.until" = "Verbunden bis %@";
 "ebay.connect.disconnect" = "Trennen";
 "ebay.connect.failed" = "Die Verbindung hat nicht geklappt. Die Kopier-Knöpfe unten gehen weiter.";
 "boerse.card.title" = "Bei den Börsen einstellen";
-"boerse.card.lead" = "Feld für Feld kopieren, die Börse öffnet sich dazu (App oder Webseite). Einstellen tust du selbst, ohne Anmeldung in Wiederwert.";
+"boerse.card.lead" = "Feld für Feld kopieren, die Börse öffnet sich dazu (App oder Webseite). Einstellen tust du selbst, ohne Anmeldung in Etikami.";
 "boerse.card.change" = "Börsen ändern";
 "boerse.card.listed" = "eingestellt";
 "boerse.card.open" = "offen";
 "boerse.assist.title" = "Bei %@ einstellen";
-"boerse.assist.lead" = "Der erste Tipper legt die Fotos oben in deine Mediathek, kopiert ein Feld und öffnet %@. Dort einfügen, dann zurück zu Wiederwert: Das nächste Feld steht bereit.";
-"boerse.assist.aiTitle" = "Den Titel schlägt die App von %@ aus dem ersten Foto selbst vor. Wiederwert kopiert darum keinen Titel, nur die übrigen Felder, darunter die Beschreibung mit Zustand und Maßen.";
+"boerse.assist.lead" = "Der erste Tipper legt die Fotos oben in deine Mediathek, kopiert ein Feld und öffnet %@. Dort einfügen, dann zurück zu Etikami: Das nächste Feld steht bereit.";
+"boerse.assist.aiTitle" = "Den Titel schlägt die App von %@ aus dem ersten Foto selbst vor. Etikami kopiert darum keinen Titel, nur die übrigen Felder, darunter die Beschreibung mit Zustand und Maßen.";
 "boerse.assist.copyOpen" = "%1$@ kopieren und %2$@ öffnen";
 "boerse.assist.copyOnly" = "%@ kopieren";
-"boerse.assist.switchBack" = "Danach selbst zurück zu %@ wechseln, z. B. mit dem App-Umschalter. Wiederwert öffnet das Formular nicht neu, damit dort nichts verloren geht.";
+"boerse.assist.switchBack" = "Danach selbst zurück zu %@ wechseln, z. B. mit dem App-Umschalter. Etikami öffnet das Formular nicht neu, damit dort nichts verloren geht.";
 "boerse.assist.markListed" = "Bei %@ eingestellt";
 "boerse.assist.listed" = "Bei %@ als eingestellt abgehakt";
 "boerse.assist.listedToggle" = "Bei %@ eingestellt";
@@ -518,7 +518,7 @@
 "boerse.assist.less" = "Weniger zeigen";
 "boerse.assist.copiedMark" = "kopiert";
 "boerse.assist.tapWord" = "Bei %@ genau dieses Wort antippen.";
-"boerse.assist.ownWord" = "Text von Wiederwert: Das passende Wort bei %@ wählst du selbst.";
+"boerse.assist.ownWord" = "Text von Etikami: Das passende Wort bei %@ wählst du selbst.";
 "boerse.assist.probableWord" = "Heißt bei %@ voraussichtlich so – bitte vergleichen.";
 /* WW-0116 */
 "boerse.assist.aiCategory" = "Vorschlag der KI für %@ – bitte prüfen und bei der Börse selbst wählen.";
@@ -526,7 +526,7 @@
 "boerse.assist.appStore" = "App im App Store laden";
 "boerse.assist.appNotOpened" = "Die App von %@ hat sich nicht geöffnet, darum die Webseite.";
 "boerse.assist.openFailed" = "%@ ließ sich nicht öffnen. Das Feld liegt trotzdem in der Zwischenablage.";
-"boerse.assist.privacy" = "Kopierte Felder legt Wiederwert nur in die Zwischenablage dieses iPhones, nicht auf deine anderen Geräte. iOS entfernt sie nach %d Minuten. Dabei wird nichts übertragen, und Wiederwert meldet sich bei keiner Börse an.";
+"boerse.assist.privacy" = "Kopierte Felder legt Etikami nur in die Zwischenablage dieses iPhones, nicht auf deine anderen Geräte. iOS entfernt sie nach %d Minuten. Dabei wird nichts übertragen, und Etikami meldet sich bei keiner Börse an.";
 /* WW-0106 */
 "boerse.assist.noFacts.title" = "Für dieses Teil fehlt die Auswertung";
 "boerse.assist.noFacts.body" = "Ohne Auswertung gibt es für %@ nichts zu kopieren. Fotografiere das Teil neu oder trage die Angaben {area.in} ein.";
@@ -607,7 +607,7 @@
 "bulkPrice.change" = "Änderung";
 "bulkPrice.none" = "Keine";
 "bulkPrice.suggest" = "Vorschlag für Ladenhüter";
-"bulkPrice.suggest.note" = "%d Teile sind seit mindestens 14 Tagen online. Wiederwert schlägt je einen etwas niedrigeren Preis vor.";
+"bulkPrice.suggest.note" = "%d Teile sind seit mindestens 14 Tagen online. Etikami schlägt je einen etwas niedrigeren Preis vor.";
 "bulkPrice.lead" = "Wähle Teile und eine Änderung. Preise werden freundlich gerundet. Was schon online ist, änderst du danach auch bei der Börse.";
 "bulkPrice.from.to" = "%1$@ → %2$@";
 "bulkPrice.stale" = "Seit 14 Tagen online";
@@ -919,24 +919,24 @@
 "steps.copyText" = "Text kopieren";
 "steps.savePhoto" = "Foto sichern";
 "steps.photoSaved" = "Foto gesichert";
-"steps.photoFailed" = "Foto nicht gesichert. Erlaube Wiederwert in den Einstellungen, Fotos hinzuzufügen.";
+"steps.photoFailed" = "Foto nicht gesichert. Erlaube Etikami in den Einstellungen, Fotos hinzuzufügen.";
 "steps.done" = "Erledigt";
 "plan.waiting.slow.noDrop" = "Das dauert länger als geschätzt. Neue Fotos oder ein klarerer Titel helfen oft mehr als ein niedrigerer Preis.";
 "csv.condition" = "Zustand";
 "csv.flaws" = "Mängel";
 
-/* Agent K: Übergabe ohne Reste (W-12), „In Wiederwert fertig, bei der Plattform ergänzen“ (W-13), gescheiterte Auswertung (W-14), Datenzusage (B-3) */
+/* Agent K: Übergabe ohne Reste (W-12), „In Etikami fertig, bei der Plattform ergänzen“ (W-13), gescheiterte Auswertung (W-14), Datenzusage (B-3) */
 "gap.price" = "Preis";
 "gap.size" = "Größe";
 "gap.and" = "und";
 "stack.task.completeAtPlatform" = "Bei der Plattform ergänzen";
 "stack.task.completeAtPlatform.named" = "%1$@ bei %2$@ ergänzen";
-"stack.state.atPlatform" = "In Wiederwert fertig. %1$@ bei %2$@ ergänzen.";
-"stack.section.atPlatform" = "In Wiederwert fertig, bei der Plattform ergänzen";
-"stack.atPlatform.one" = "1 Teil ist in Wiederwert fertig, bei der Plattform fehlt noch eine Angabe";
-"stack.atPlatform.many" = "%d Teile sind in Wiederwert fertig, bei der Plattform fehlt noch eine Angabe";
-"stackitem.gap.before" = "Im Inserat für %1$@ fehlt noch: %2$@. Wiederwert erfindet nichts dazu. Du ergänzt es bei %1$@ selbst.";
-"stackitem.atPlatform.title" = "In Wiederwert fertig";
+"stack.state.atPlatform" = "In Etikami fertig. %1$@ bei %2$@ ergänzen.";
+"stack.section.atPlatform" = "In Etikami fertig, bei der Plattform ergänzen";
+"stack.atPlatform.one" = "1 Teil ist in Etikami fertig, bei der Plattform fehlt noch eine Angabe";
+"stack.atPlatform.many" = "%d Teile sind in Etikami fertig, bei der Plattform fehlt noch eine Angabe";
+"stackitem.gap.before" = "Im Inserat für %1$@ fehlt noch: %2$@. Etikami erfindet nichts dazu. Du ergänzt es bei %1$@ selbst.";
+"stackitem.atPlatform.title" = "In Etikami fertig";
 "stackitem.atPlatform.body" = "Bei %1$@ noch ergänzen: %2$@. Erst dann ist die Übergabe vollständig.";
 "scan.incomplete.title" = "Die Auswertung war unvollständig";
 "scan.incomplete.body" = "Es kam kein brauchbares Inserat zurück. Es wurde nichts abgelegt und kein Gratis-Teil gezählt. Fotografiere das Teil noch einmal.";
@@ -998,7 +998,7 @@
 "plan.where.origin" = "Die Zahlen sind nur geschätzt (grobe Orientierung).";
 "plan.s1.own" = "Eigenen Preis eintippen oder ohne Preis weitermachen: am Teil {area.in}, in der Karte „Preis“.";
 "price.estimated" = "%@, nur geschätzt";
-"result.gap.short" = "Bei %1$@ fehlt dann noch: %2$@. Das ergänzt du dort selbst, Wiederwert erfindet nichts.";
+"result.gap.short" = "Bei %1$@ fehlt dann noch: %2$@. Das ergänzt du dort selbst, Etikami erfindet nichts.";
 
 /* Agent M: Lehren aus GainPlate (Aktion bestätigt mit Ergebnis und nennt den nächsten Schritt) */
 "result.handedOver.done" = "{Area.in} abgelegt. Noch nicht online.";
@@ -1020,7 +1020,7 @@
 /* Agent P: Lücken-Bericht 3.12. (Hinweis nach Plattformwechsel, Foto nicht gesichert, Rechnung aufklappbar, ein Stammplatz für Preis und Teilen) */
 "result.open.hint.switched" = "Plattform gewechselt: Der Text für %@ ist noch nicht kopiert. Teile das Inserat neu oder kopiere Titel und Text oben im Inserat.";
 "result.open.hint.photoOnly" = "Der Tipp sichert das Foto in Fotos und öffnet %@.";
-"result.photo.missing" = "Das Foto wurde nicht gesichert, deshalb ist %1$@ noch zu. Erlaube Wiederwert in den Einstellungen, Fotos hinzuzufügen, und tippe noch einmal. Oder öffne %1$@ ohne Foto und wähle es dort selbst aus.";
+"result.photo.missing" = "Das Foto wurde nicht gesichert, deshalb ist %1$@ noch zu. Erlaube Etikami in den Einstellungen, Fotos hinzuzufügen, und tippe noch einmal. Oder öffne %1$@ ohne Foto und wähle es dort selbst aus.";
 "result.open.withoutPhoto" = "%@ ohne Foto öffnen";
 "result.calc.more" = "Rechnung, Porto und andere Plattformen";
 "plan.ref.price" = "Den Preis legst du am Teil fest, in der Karte „Preis“: eigener Betrag, Mitte der Orientierung oder bewusst ohne Preis.";
@@ -1138,14 +1138,14 @@
 "backup.title" = "Sicherung";
 "backup.profile.note" = "{Area} als Datei sichern";
 "backup.lead" = "Sichere {area.your.whole.acc} als eine Datei: alle Teile mit Fotos, Preisen, Einkaufspreisen und Verkäufen. Auf einem neuen iPhone liest du sie hier wieder ein.";
-"backup.privacy" = "Die Datei entsteht nur auf deinen Tipp und geht nur dorthin, wohin du sie im Teilen-Menü legst, z. B. in „Dateien“. Wiederwert bekommt sie nicht.";
+"backup.privacy" = "Die Datei entsteht nur auf deinen Tipp und geht nur dorthin, wohin du sie im Teilen-Menü legst, z. B. in „Dateien“. Etikami bekommt sie nicht.";
 "backup.make" = "Sicherung erstellen (%d Teile)";
 "backup.make.one" = "Sicherung erstellen (1 Teil)";
 "backup.read" = "Sicherung einlesen";
 "backup.read.note" = "Teile, die schon {area.in} sind, bleiben unverändert.";
 "backup.read.done" = "Eingelesen: %1$d neu, %2$d schon vorhanden.";
-"backup.tooNew" = "Diese Sicherung stammt von einer neueren Wiederwert-Fassung. Bitte zuerst die App aktualisieren.";
-"backup.failed" = "Das hat nicht geklappt. Ist es eine Wiederwert-Sicherung? Versuch es noch einmal.";
+"backup.tooNew" = "Diese Sicherung stammt von einer neueren Etikami-Fassung. Bitte zuerst die App aktualisieren.";
+"backup.failed" = "Das hat nicht geklappt. Ist es eine Etikami-Sicherung? Versuch es noch einmal.";
 /* WW-0151 */
 "backup.partial" = "Abgebrochen, nachdem %d Teile eingelesen waren (ist der Speicher voll?). Die eingelesenen bleiben {area.in}. Lies die Datei noch einmal ein, dann kommt nur der Rest dazu.";
 "backup.partial.one" = "Abgebrochen, nachdem 1 Teil eingelesen war (ist der Speicher voll?). Es bleibt {area.in}. Lies die Datei noch einmal ein, dann kommt nur der Rest dazu.";
@@ -1156,8 +1156,8 @@
 /* WW-0129 */
 "backup.makeFailed" = "Die Sicherung konnte nicht erstellt werden. Ist auf dem iPhone genug Speicher frei? Versuch es noch einmal.";
 "safety.allOff" = "Verbinden ganz aus (Notschalter)";
-"safety.allOff.note" = "Wiederwert füllt dann bei keiner Börse mehr etwas aus. Kopieren und Teilen gehen weiter.";
-"safety.lead" = "Wiederwert füllt das Formular der Börse in einem Fenster in der App aus. Höchstens %d Anzeigen am Tag je Börse.";
+"safety.allOff.note" = "Etikami füllt dann bei keiner Börse mehr etwas aus. Kopieren und Teilen gehen weiter.";
+"safety.lead" = "Etikami füllt das Formular der Börse in einem Fenster in der App aus. Höchstens %d Anzeigen am Tag je Börse.";
 "safety.perBoerse" = "Je Börse";
 "safety.privacy" = "Zustimmung, Schalter und Zähler bleiben in der App auf diesem Gerät. Nichts davon wird übertragen.";
 "safety.consent.given" = "Zugestimmt am %@";
@@ -1168,7 +1168,7 @@
 "safety.consent.risk" = "%@ erlaubt automatisches Ausfüllen nicht ausdrücklich. Im schlimmsten Fall kann die Börse dein Konto sperren. Du nutzt das auf eigene Verantwortung und kannst es jederzeit ausschalten.";
 "safety.consent.agree" = "Verstanden, ich stimme zu";
 "safety.point.login" = "Du meldest dich in einem Fenster in der App selbst bei %@ an.";
-"safety.point.password" = "Wiederwert liest dein Passwort nicht und speichert es nicht; es gibt keinen Server von Wiederwert dafür.";
+"safety.point.password" = "Etikami liest dein Passwort nicht und speichert es nicht; es gibt keinen Server von Etikami dafür.";
 "safety.point.publish" = "Veröffentlicht wird nur, wenn du selbst bei %@ auf „Veröffentlichen“ tippst.";
 "safety.point.limit" = "Höchstens %d Anzeigen am Tag je Börse, kein Teil doppelt bei derselben Börse.";
 "safety.point.off" = "Im Profil kannst du jede Börse einzeln oder alles auf einmal ausschalten.";
@@ -1197,7 +1197,7 @@
 "buildup.heading" = "Dein Inserat entsteht";
 "buildup.condition" = "Zustand: %@";
 "buildup.price" = "Grobe Preis-Orientierung: %@";
-"brand.name" = "Wiederwert";
+"brand.name" = "Etikami";
 "stand.none" = "Noch nicht vorbereitet";
 "stand.prepared" = "Vorbereitet";
 "stand.handedOver" = "An %@ übergeben";
@@ -1210,7 +1210,7 @@
 "after.action.handOver" = "Übergeben";
 "after.action.apply" = "Änderung übernehmen";
 "after.action.update" = "Über %@ ändern";
-"after.detail.unknown" = "Wiederwert weiß nicht, was bei der Börse steht: Du hast diese Anzeige übergeben, bevor Wiederwert sich das merken konnte.";
+"after.detail.unknown" = "Etikami weiß nicht, was bei der Börse steht: Du hast diese Anzeige übergeben, bevor Etikami sich das merken konnte.";
 "after.detail.unchanged" = "Seit dem Übergeben unverändert.";
 "after.detail.changed" = "Seit dem Übergeben geändert: %@";
 "queue.check.progress" = "Anzeige %1$d von %2$d";
@@ -1220,7 +1220,7 @@
 "profile.boerse.off" = "Aus";
 "flow.title" = "So geht es weiter";
 "flow.progress" = "Schritt %1$d von %2$d";
-"flow.done" = "Alles übergeben. Verkauft? Trag es bei der Sache ein, Wiederwert sieht es nicht von selbst.";
+"flow.done" = "Alles übergeben. Verkauft? Trag es bei der Sache ein, Etikami sieht es nicht von selbst.";
 "flow.numbers.source" = "Zahlen und Werte aus deinen Angaben";
 "flow.stand.prepared" = "Vorbereitet";
 "flow.stand.handedOver" = "Übergeben";
@@ -1255,8 +1255,8 @@
 "assign.ok" = "Anzeigen vorbereiten (%d)";
 "assign.ok.hint" = "Du prüfst jede Anzeige, bevor du sie selbst bei der Börse einstellst.";
 "profile.boersen.section" = "Deine Börsen";
-"profile.boerse.manual.note" = "Bei „Übergabe von Hand“ bereitet Wiederwert die Anzeige vor; einstellen tust du sie selbst bei der Börse.";
-"prefs.title.note" = "Was hier steht, setzt Wiederwert in jede Anzeige für %@ ein.";
+"profile.boerse.manual.note" = "Bei „Übergabe von Hand“ bereitet Etikami die Anzeige vor; einstellen tust du sie selbst bei der Börse.";
+"prefs.title.note" = "Was hier steht, setzt Etikami in jede Anzeige für %@ ein.";
 "prefs.carrier" = "Versanddienst";
 "prefs.carrier.prompt" = "z. B. DHL";
 "prefs.zip" = "Postleitzahl";
@@ -1291,9 +1291,9 @@
 "ads.edit" = "Ändern";
 "ads.edit.a11y" = "%@ ändern";
 "ads.confirm" = "Anzeige bestätigen";
-"ads.confirm.note" = "Wiederwert merkt sich diese Angaben als geprüft. Änderst du später etwas, siehst du es hier.";
+"ads.confirm.note" = "Etikami merkt sich diese Angaben als geprüft. Änderst du später etwas, siehst du es hier.";
 "after.title" = "Nach dem Übergeben";
-"after.note" = "Wiederwert sieht nur, was du hier eingibst oder bestätigst. Was du direkt bei der Börse änderst, sieht Wiederwert nicht.";
+"after.note" = "Etikami sieht nur, was du hier eingibst oder bestätigst. Was du direkt bei der Börse änderst, sieht Etikami nicht.";
 "earn2.title" = "Erlös je Börse";
 "earn2.total" = "%d verkauft, zusammen %@";
 "earn2.average" = "Im Schnitt %@ je Sache";
@@ -1308,7 +1308,7 @@
 "prefs.zip.prompt" = "z. B. 10115";
 "prefs.signature.prompt" = "z. B. Privatverkauf, keine Rücknahme";
 /* WW-0213–0215: Einstell-Hilfe nach der Anzeige je Börse (Vorschau) */
-"assist.check.first" = "Diese Anzeige für %@ ist noch nicht geprüft. Prüfe sie zuerst, dann hilft dir Wiederwert beim Einstellen.";
+"assist.check.first" = "Diese Anzeige für %@ ist noch nicht geprüft. Prüfe sie zuerst, dann hilft dir Etikami beim Einstellen.";
 "assist.check.fields" = "Neu oder geändert: %@";
 "assist.check.open" = "Anzeige prüfen";
 "assist.noChanges" = "Seit dem Übergeben an %@ hat sich nichts geändert. Es gibt nichts zu übernehmen.";
@@ -1354,7 +1354,7 @@
 "after.sold.deleteMaybe" = "Verkauft. Wenn nicht über %@: Lösche die Anzeige dort, sonst kann sie noch jemand kaufen.";
 "ads.rememberZip" = "Als feste Angabe für diese Börse merken";
 /* WW-0234–0236: Ablauf ohne Umweg (Vorschau) */
-"assist.check.changed" = "Die Anzeige für %@ hat sich seit dem Prüfen geändert. Prüfe sie noch einmal, dann hilft dir Wiederwert beim Einstellen.";
+"assist.check.changed" = "Die Anzeige für %@ hat sich seit dem Prüfen geändert. Prüfe sie noch einmal, dann hilft dir Etikami beim Einstellen.";
 "after.editAd" = "Anzeige ändern";
 "assign.changeBoersen" = "Börsen ändern";
 "assign.boersen.now" = "Gerade gewählt: %@";
@@ -1369,7 +1369,7 @@
 "ads.queue.back" = "Zurück zur Liste";
 "flow.done.next" = "Nächste Sache fotografieren";
 /* WW-0243–0245: Sache ohne Foto, Ansagen */
-"boerse.assist.lead.noPhoto" = "Zu dieser Sache gibt es kein Foto. Der erste Tipper kopiert ein Feld und öffnet %@; Fotos wählst du dort selbst aus. Dann zurück zu Wiederwert: Das nächste Feld steht bereit.";
+"boerse.assist.lead.noPhoto" = "Zu dieser Sache gibt es kein Foto. Der erste Tipper kopiert ein Feld und öffnet %@; Fotos wählst du dort selbst aus. Dann zurück zu Etikami: Das nächste Feld steht bereit.";
 "prefs.reverted" = "Zurückgesetzt: Die gemeinsamen Angaben gelten wieder.";
 "handover.queue.finished" = "Alles übergeben";
 /* WW-0246: Sachen ohne Auswertung */
@@ -1392,12 +1392,12 @@
 "boerse.setup.notYet" = "Noch nicht eingerichtet. Bis dahin gelten die üblichen Börsen deines Landes; wählen kannst du sie hier jederzeit.";
 /* WW-0250: Einstieg und Hilfe zum neuen Ablauf */
 "flow.step.photos.explain" = "Fotografiere eine Sache oder wähle Fotos aus der Mediathek.";
-"flow.step.collect.explain" = "Wiederwert wertet die Fotos aus und legt daraus Sachen an.";
+"flow.step.collect.explain" = "Etikami wertet die Fotos aus und legt daraus Sachen an.";
 "flow.step.assign.explain" = "Lege fest, welche Sache auf welche Börse soll.";
 "flow.step.check.explain" = "Sieh dir Titel, Text und Preis je Börse an und bestätige sie.";
-"flow.step.handOver.explain" = "Du stellst die Anzeige selbst ein: Wiederwert kopiert die Felder und öffnet die Börse.";
-"howto.title" = "So funktioniert Wiederwert";
-"howto.honest" = "Wiederwert stellt nichts selbst bei einer Börse ein und sieht nicht, was dort passiert. Was du bei der Börse tust, trägst du bei der Sache ein.";
+"flow.step.handOver.explain" = "Du stellst die Anzeige selbst ein: Etikami kopiert die Felder und öffnet die Börse.";
+"howto.title" = "So funktioniert Etikami";
+"howto.honest" = "Etikami stellt nichts selbst bei einer Börse ein und sieht nicht, was dort passiert. Was du bei der Börse tust, trägst du bei der Sache ein.";
 /* WW-0251: ein Eintrag „Deine Börsen“ */
 "profile.boersen.choose" = "Börsen wählen und gemeinsame Angaben";
 /* WW-0252–0254: erste fünf Minuten */
@@ -1439,7 +1439,7 @@
 "earn3.line" = "%1$@: %2$d verkauft, zusammen %3$@";
 "earn3.gap.title" = "Zeit zwischen deinen Eingaben „online“ und „verkauft“";
 "earn3.gap" = "Tage im Mittel: %1$d (gezählte Verkäufe: %2$d)";
-"earn3.note" = "Nur aus deinen eigenen Eingaben in Wiederwert. Die Tage zählen von deiner Eingabe „online“ bis zu deiner Eingabe „verkauft“, nicht, wie lange die Anzeige bei der Börse stand. Gebühren und Versand sind nicht abgezogen.";
+"earn3.note" = "Nur aus deinen eigenen Eingaben in Etikami. Die Tage zählen von deiner Eingabe „online“ bis zu deiner Eingabe „verkauft“, nicht, wie lange die Anzeige bei der Börse stand. Gebühren und Versand sind nicht abgezogen.";
 "flow.stand.sold.open" = "Zu den Einnahmen";
 "done.next" = "Fertig, zurück";
 "labs.choice.asNow" = "Wie jetzt";
@@ -1472,7 +1472,7 @@
 "ww277.market.handOver" = "Übergabe an die App";
 "ww277.market.notChosen" = "Nicht ausgewählt";
 "ww277.market.hint" = "Eingeschaltet heißt: Hier verkaufst du.";
-"ww277.market.note" = "„Übergabe an die App“: Wiederwert kopiert Titel und Beschreibung, legt die Fotos ab und öffnet die Börse. Abschicken tust du sie dort selbst. Wiederwert fragt nie nach deinem Passwort einer Börse.";
+"ww277.market.note" = "„Übergabe an die App“: Etikami kopiert Titel und Beschreibung, legt die Fotos ab und öffnet die Börse. Abschicken tust du sie dort selbst. Etikami fragt nie nach deinem Passwort einer Börse.";
 "ww277.shipMode" = "Versandart";
 "ww277.priceKind" = "Festpreis oder VB";
 "ww277.archive.title" = "Archiv";
@@ -1514,7 +1514,7 @@
 "ww277.offer.correct" = "Korrigieren";
 "ww277.offer.online" = "Ist bei %@ online";
 "ww277.offer.publish" = "Veröffentlichen (%d)";
-"ww277.offer.publish.note" = "Veröffentlichen heißt: Wiederwert übergibt jedes Inserat an die App oder Webseite der Börse, abschicken tust du es dort. Wiederwert meldet sich nie mit deinem Passwort an und stellt nichts von selbst ein.";
+"ww277.offer.publish.note" = "Veröffentlichen heißt: Etikami übergibt jedes Inserat an die App oder Webseite der Börse, abschicken tust du es dort. Etikami meldet sich nie mit deinem Passwort an und stellt nichts von selbst ein.";
 "ww277.offer.open" = "Inserate prüfen und veröffentlichen";
 "ww277.offer.state.prepared" = "bereit zum Veröffentlichen";
 "ww277.offer.state.handedOver" = "übergeben, bei der Börse abschicken";
@@ -1537,12 +1537,12 @@
 /* Sprachauswahl in der App (SOLL.md Nachtrag 14.12.2026 04:40) */
 "language.title" = "Sprache";
 "language.system" = "Wie das iPhone";
-"language.footer" = "Gilt sofort für die Texte von Wiederwert. Einige allgemeine Bildschirme bleiben vorerst in der Sprache des iPhones.";
+"language.footer" = "Gilt sofort für die Texte von Etikami. Einige allgemeine Bildschirme bleiben vorerst in der Sprache des iPhones.";
 "ww277.archive.bargainTab" = "Reiter „Angebot prüfen“";
 "ww277.archive.bargainTab.note" = "Der Reiter „Angebot prüfen“ in der Leiste unten.";
 /* WW-0083: Fenster der Börse in der App */
 "ww.window.open" = "Im App-Fenster bei %@ einstellen (Test)";
-"ww.window.note" = "Du meldest dich im Fenster selbst bei %@ an; Wiederwert sieht dein Passwort nicht. Dann trägt Wiederwert Titel, Beschreibung, Preis und Fotos ein. Kategorie und Auswahlfelder wählst du dort, abschicken tust du selbst.";
+"ww.window.note" = "Du meldest dich im Fenster selbst bei %@ an; Etikami sieht dein Passwort nicht. Dann trägt Etikami Titel, Beschreibung, Preis und Fotos ein. Kategorie und Auswahlfelder wählst du dort, abschicken tust du selbst.";
 "ww.window.hint" = "Bei %@ anmelden (falls nötig), die Seite „Anzeige aufgeben“ offen lassen, dann tippen:";
 "ww.window.fill" = "Formular ausfüllen";
 "ww.window.filled" = "Eingetragen: %@. Den Rest im Formular wählen und selbst abschicken.";

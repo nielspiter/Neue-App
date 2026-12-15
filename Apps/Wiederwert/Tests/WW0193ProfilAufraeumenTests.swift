@@ -31,7 +31,7 @@ final class WW0193ProfilAufraeumenTests: XCTestCase {
     }
 
     func testKopfzeileUndProfil() throws {
-        XCTAssertEqual(T("brand.name"), "Wiederwert")
+        XCTAssertEqual(T("brand.name"), "Etikami")
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/Views")
         guard let profile = try? String(contentsOf: views.appendingPathComponent("OtherViews.swift"), encoding: .utf8),
@@ -44,6 +44,6 @@ final class WW0193ProfilAufraeumenTests: XCTestCase {
         XCTAssertNil(profile[debug.upperBound..<redo.lowerBound].range(of: "#endif"), "„Begrüßung neu starten“ nur in Test-Bauten")
         // WW-0277 (Video 10.12., A1): Der Name kommt aus einer Stelle (`AppName.display` liest `brand.name`).
         XCTAssertTrue(stack.contains(".navigationTitle(newSurface ? AppName.display : T(\"stack.title\"))"))
-        XCTAssertEqual(AppName.display, "Wiederwert")
+        XCTAssertEqual(AppName.display, "Etikami")
     }
 }

@@ -47,7 +47,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
     /// gekürzt (gewollt, mit „Mehr zeigen“); „Teil fotografieren“ bei größter Schrift brach mitten im Wort (behoben mit
     /// `WholeWordLabel`, der Eintrag bleibt für hell und dunkel).
     static let knownClipped: [String] = [
-        "Fotografiere ein Teil, Wiederwert schreibt", "Teil fotografieren", "Lindholm Strick", "Klassischer Aran-Pullover",
+        "Fotografiere ein Teil, Etikami schreibt", "Teil fotografieren", "Lindholm Strick", "Klassischer Aran-Pullover",
         "Bei Kleinanzeigen einstellen", "Der erste Tipper legt", "Den Titel schlägt die App", "Preis kopieren und",
         "Nicht angeben",
     ]

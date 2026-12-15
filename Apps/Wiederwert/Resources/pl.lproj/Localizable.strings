@@ -29,7 +29,7 @@
 "q.month.amount" = "%d € miesięcznie";
 "q.month.none" = "Bez celu";
 "q.month.none.sub" = "Najpierw zobaczę, jak pójdzie";
-"q.fills.title" = "Co Wiederwert wypełnia";
+"q.fills.title" = "Co Etikami wypełnia";
 "q.fills.photo" = "ze zdjęcia";
 "q.fills.confirm" = "potwierdzasz ty";
 "q.fills.title.row" = "Tytuł";
@@ -92,7 +92,7 @@
 "photos.toFront" = "Ustaw jako główne zdjęcie";
 "photos.remove" = "Usuń";
 "photos.add" = "Dodaj zdjęcia";
-"photos.note" = "Wybierz kilka zdjęć naraz w swojej galerii; Wiederwert widzi tylko te. Zostają w aplikacji na tym urządzeniu, dopóki nie wystawisz ich na platformie.";
+"photos.note" = "Wybierz kilka zdjęć naraz w swojej galerii; Etikami widzi tylko te. Zostają w aplikacji na tym urządzeniu, dopóki nie wystawisz ich na platformie.";
 /* WW-0106 */
 "photos.loading" = "Wczytuję zdjęcia …";
 "photos.failed.title" = "Nie wszystkie zdjęcia się wczytały";
@@ -106,7 +106,7 @@
 "tips.basic.flaws" = "Otwarcie wspomnij o wadach i pokaż je na zdjęciu: oszczędzi to pytań i kłopotów.";
 "tips.basic.ship" = "Wyślij paczkę szybko po sprzedaży i zachowaj potwierdzenie nadania.";
 "result.start" = "Zacznij sprzedawać";
-"result.disclaimer" = "Wiederwert jest niezależny i nie jest powiązany z Vinted, Kleinanzeigen ani eBay.";
+"result.disclaimer" = "Etikami jest niezależny i nie jest powiązany z Vinted, Kleinanzeigen ani eBay.";
 "condition.new_with_tags" = "Nowy z metką";
 "condition.very_good" = "Bardzo dobry";
 "condition.good" = "Dobry";
@@ -240,14 +240,14 @@
 "profile.selling" = "Sprzedaż";
 /* WW-0094: Deine Handschrift */
 "signature.ask.title" = "Stałe zdanie na końcu każdego ogłoszenia?";
-"signature.ask.body" = "Na przykład „Dom bez zwierząt, dla niepalących.” Wiederwert będzie je odtąd dodawać do każdego tekstu. Możesz to zmienić w swoim profilu.";
+"signature.ask.body" = "Na przykład „Dom bez zwierząt, dla niepalących.” Etikami będzie je odtąd dodawać do każdego tekstu. Możesz to zmienić w swoim profilu.";
 "signature.placeholder" = "Twoje zdanie (opcjonalnie)";
 "signature.save" = "Użyj";
 "signature.none" = "Bez zdania";
 "signature.profile" = "Stałe zdanie na końcu";
 "signature.profile.note" = "Pojawia się na końcu każdego tekstu ogłoszenia. Zostaje w aplikacji na tym urządzeniu i nie jest wysyłane do analizy AI.";
 "profile.redo" = "Uruchom wprowadzenie od nowa";
-"profile.independent" = "Wiederwert jest niezależny i nie jest powiązany z Vinted, Kleinanzeigen ani eBay. Orientacyjna cena nie jest prognozą.";
+"profile.independent" = "Etikami jest niezależny i nie jest powiązany z Vinted, Kleinanzeigen ani eBay. Orientacyjna cena nie jest prognozą.";
 "paywall.headline" = "Fotografuj i wystawiaj więcej przedmiotów";
 "paywall.headline.new" = "Fotografuj więcej przedmiotów i twórz szkice";
 "paywall.sub" = "Bez subskrypcji możesz za darmo dodać 3 przedmioty, bez okresu próbnego i bez terminu ważności. W okresie próbnym do %d dziennie; z subskrypcją do %d dziennie i %d miesięcznie.";
@@ -282,7 +282,7 @@
 "verdict.bundle.d" = "Według orientacyjnej ceny sam przedmiot przyniesie prawdopodobnie tylko kilka euro. Razem z podobnymi (ten sam rozmiar lub marka) zwykle sprzedaje się lepiej.";
 "verdict.donate" = "Pewnie prawie nie warto";
 "verdict.donate.d" = "Według orientacyjnej ceny przyniesie prawdopodobnie mniej niż około 5 €. Oddaj go, podaruj albo dodaj do dużego zestawu. Jeśli masz wątpliwości, sprawdź sprzedane przedmioty.";
-"result.fakes" = "Ta marka jest często podrabiana. Wiederwert nie może sprawdzić autentyczności na podstawie zdjęcia; cena dotyczy tylko oryginalnego przedmiotu.";
+"result.fakes" = "Ta marka jest często podrabiana. Etikami nie może sprawdzić autentyczności na podstawie zdjęcia; cena dotyczy tylko oryginalnego przedmiotu.";
 "result.keep" = "Na Vinted, Kleinanzeigen i eBay osoby prywatne zwykle nie płacą prowizji, a przesyłkę płaci kupujący. Zatrzymujesz więc prawie całą cenę, minus drobny koszt opakowania.";
 "correct.title" = "Zmień dane";
 "correct.button" = "Zmień dane i wyceń ponownie";
@@ -370,12 +370,12 @@
 "stack.hint" = "Jeden przedmiot na zdjęcie. Od razu przechodź do następnego; dane sprawdzisz później.";
 "stack.empty.title" = "Na twoim stosie jeszcze nic nie ma";
 "stack.empty.body" = "Rozłóż rzeczy, fotografuj je jedna po drugiej i po każdej dotknij „Zapisz na stosie i następny przedmiot”.";
-"stack.empty.body.new" = "Sfotografuj przedmiot, a Wiederwert napisze szkic twojego ogłoszenia. Ty sprawdzasz dane, wybierasz cenę i przekazujesz ogłoszenie do Vinted, Kleinanzeigen lub eBay. Dodajesz je tam sam(a).";
+"stack.empty.body.new" = "Sfotografuj przedmiot, a Etikami napisze szkic twojego ogłoszenia. Ty sprawdzasz dane, wybierasz cenę i przekazujesz ogłoszenie do Vinted, Kleinanzeigen lub eBay. Dodajesz je tam sam(a).";
 "quiet.first.action" = "Sfotografuj swój pierwszy przedmiot";
 "quiet.earn.title" = "Jeszcze brak sprzedaży";
 "quiet.earn.body" = "To, co zarobisz, pojawi się tutaj, gdy oznaczysz przedmiot jako sprzedany.";
 "quiet.offline.title" = "Teraz brak połączenia";
-"quiet.offline.body" = "Wiederwert potrzebuje internetu do analizy. Ta próba się nie liczy. Twój stos i plan sprzedaży nadal są dostępne. Sfotografuj przedmiot ponownie, gdy znowu będziesz online.";
+"quiet.offline.body" = "Etikami potrzebuje internetu do analizy. Ta próba się nie liczy. Twój stos i plan sprzedaży nadal są dostępne. Sfotografuj przedmiot ponownie, gdy znowu będziesz online.";
 "quiet.failed.title" = "Analiza się nie udała";
 "quiet.failed.body" = "Ta próba się nie liczy i nic nie zostało zapisane. Sfotografuj przedmiot ponownie.";
 "quiet.paused.title" = "Analiza ma krótką przerwę";
@@ -391,11 +391,11 @@
 "share.openFailed.body" = "Nie otworzyła się ani aplikacja %1$@, ani jej strona. Otwórz %1$@ samodzielnie i utwórz tam ogłoszenie.";
 "earn.noSalesYet" = "Nie zapisano jeszcze żadnej sprzedaży. Gdy tylko oznaczysz przedmiot jako sprzedany, pojawią się tu twoje zarobki.";
 "photoStack.unreadable" = "Zdjęć przedmiotu %d nie można już odczytać. Usuń go i wybierz zdjęcia ponownie z galerii.";
-"share.photoDenied.title" = "Wiederwert nie może zapisywać zdjęć";
-"share.photoDenied.body" = "Zdjęcie nie zostało zapisane, więc %1$@ nie zostało otwarte. Zezwól Wiederwert na dodawanie zdjęć w Ustawieniach iPhone’a w sekcji Zdjęcia. Albo otwórz %1$@ bez zdjęcia i wybierz je tam samodzielnie.";
+"share.photoDenied.title" = "Etikami nie może zapisywać zdjęć";
+"share.photoDenied.body" = "Zdjęcie nie zostało zapisane, więc %1$@ nie zostało otwarte. Zezwól Etikami na dodawanie zdjęć w Ustawieniach iPhone’a w sekcji Zdjęcia. Albo otwórz %1$@ bez zdjęcia i wybierz je tam samodzielnie.";
 "share.photoDenied.action" = "Otwórz Ustawienia";
-"photoPrep.noAccess.title" = "Wiederwert nie może dodawać zdjęć";
-"photoPrep.noAccess.body" = "Zdjęcia nie są na samej górze twojej galerii. Zezwól Wiederwert na dodawanie zdjęć w Ustawieniach iPhone’a w sekcji Zdjęcia. Możesz też otworzyć platformę tak, jak jest, i wybrać zdjęcia tam samodzielnie.";
+"photoPrep.noAccess.title" = "Etikami nie może dodawać zdjęć";
+"photoPrep.noAccess.body" = "Zdjęcia nie są na samej górze twojej galerii. Zezwól Etikami na dodawanie zdjęć w Ustawieniach iPhone’a w sekcji Zdjęcia. Możesz też otworzyć platformę tak, jak jest, i wybrać zdjęcia tam samodzielnie.";
 "photoPrep.failed.title" = "Zdjęcia nie zostały dodane";
 "photoPrep.failed.body" = "iPhone nie przyjął zdjęć. Nadal możesz otworzyć platformę i wybrać zdjęcia tam samodzielnie.";
 "stack.row.check" = "Potwierdź dane";
@@ -427,7 +427,7 @@
 /* WW-0111 */
 "photoStack.menu" = "Posortuj zdjęcia";
 "photoStack.title" = "Posortuj zdjęcia";
-"photoStack.lead" = "Wybierz do %d zdjęć z galerii. Wiederwert posortuje je na przedmioty: zdjęcia zrobione krótko po sobie i wyglądające podobnie należą do siebie.";
+"photoStack.lead" = "Wybierz do %d zdjęć z galerii. Etikami posortuje je na przedmioty: zdjęcia zrobione krótko po sobie i wyglądające podobnie należą do siebie.";
 "photoStack.pick" = "Wybierz zdjęcia";
 "photoStack.pickAgain" = "Dodaj więcej zdjęć";
 "photoStack.sorting" = "Sortuję zdjęcia …";
@@ -461,7 +461,7 @@
 "board.finish" = "Gotowe";
 "board.done" = "Wszystkie ogłoszenia są przygotowane.";
 "boerse.setup.title" = "Gdzie sprzedajesz?";
-"boerse.setup.lead" = "Ustaw to raz, a Wiederwert nie będzie już pytać. Wstępnie wybrane dla: %@. Logujesz się tylko w aplikacjach platform, nigdy we Wiederwert.";
+"boerse.setup.lead" = "Ustaw to raz, a Etikami nie będzie już pytać. Wstępnie wybrane dla: %@. Logujesz się tylko w aplikacjach platform, nigdy we Etikami.";
 "boerse.country.de" = "Niemcy";
 "boerse.country.at" = "Austria";
 "boerse.country.ch" = "Szwajcaria";
@@ -476,7 +476,7 @@
 "boerse.setup.price" = "Cena";
 "boerse.setup.vb.yes" = "Do negocjacji";
 "boerse.setup.vb.no" = "Cena stała";
-"boerse.setup.privacy" = "Wiederwert zachowuje twoje platformy, kod pocztowy, wybór wysyłki i ceny w aplikacji na twoim urządzeniu, tak jak twoje przedmioty; kopia zapasowa iPhone’a lub komputera je obejmuje. Nie są wysyłane razem ze zdjęciami do analizy AI. Możesz je zmienić w swoim profilu.";
+"boerse.setup.privacy" = "Etikami zachowuje twoje platformy, kod pocztowy, wybór wysyłki i ceny w aplikacji na twoim urządzeniu, tak jak twoje przedmioty; kopia zapasowa iPhone’a lub komputera je obejmuje. Nie są wysyłane razem ze zdjęciami do analizy AI. Możesz je zmienić w swoim profilu.";
 "boerse.setup.finish" = "Gotowe";
 /* WW-0081: eBay verbinden */
 /* WW-0100: Bei eBay veröffentlichen */
@@ -489,22 +489,22 @@
 "ebay.publish.photoFailed" = "Nie udało się przesłać zdjęć do eBay. Nic nie zostało opublikowane.";
 "ebay.publish.failed" = "eBay nie przyjął ogłoszenia. Przyciski kopiowania poniżej nadal działają.";
 "ebay.connect.title" = "Wystawiaj bezpośrednio na eBay";
-"ebay.connect.lead" = "Zaloguj się raz na eBay. Hasło wpisujesz tylko na eBay; Wiederwert otrzymuje zgodę, która zostaje tylko na tym urządzeniu.";
+"ebay.connect.lead" = "Zaloguj się raz na eBay. Hasło wpisujesz tylko na eBay; Etikami otrzymuje zgodę, która zostaje tylko na tym urządzeniu.";
 "ebay.connect.button" = "Połącz z eBay";
 "ebay.connect.until" = "Połączono do: %@";
 "ebay.connect.disconnect" = "Rozłącz";
 "ebay.connect.failed" = "Połączenie się nie udało. Przyciski kopiowania poniżej nadal działają.";
 "boerse.card.title" = "Wystaw na platformach";
-"boerse.card.lead" = "Kopiuj pole po polu; platforma otworzy się przy tym (aplikacja lub strona). Ogłoszenie dodajesz sam(a), bez logowania we Wiederwert.";
+"boerse.card.lead" = "Kopiuj pole po polu; platforma otworzy się przy tym (aplikacja lub strona). Ogłoszenie dodajesz sam(a), bez logowania we Etikami.";
 "boerse.card.change" = "Zmień platformy";
 "boerse.card.listed" = "wystawione";
 "boerse.card.open" = "otwarte";
 "boerse.assist.title" = "Wystaw na %@";
-"boerse.assist.lead" = "Pierwsze dotknięcie umieszcza zdjęcia na samej górze twojej galerii, kopiuje pole i otwiera %@. Wklej je tam, potem wróć do Wiederwert: następne pole jest gotowe.";
-"boerse.assist.aiTitle" = "Aplikacja %@ sama proponuje tytuł na podstawie pierwszego zdjęcia. Dlatego Wiederwert nie kopiuje tytułu, tylko pozostałe pola, w tym opis ze stanem i wymiarami.";
+"boerse.assist.lead" = "Pierwsze dotknięcie umieszcza zdjęcia na samej górze twojej galerii, kopiuje pole i otwiera %@. Wklej je tam, potem wróć do Etikami: następne pole jest gotowe.";
+"boerse.assist.aiTitle" = "Aplikacja %@ sama proponuje tytuł na podstawie pierwszego zdjęcia. Dlatego Etikami nie kopiuje tytułu, tylko pozostałe pola, w tym opis ze stanem i wymiarami.";
 "boerse.assist.copyOpen" = "Kopiuj %1$@ i otwórz %2$@";
 "boerse.assist.copyOnly" = "Kopiuj %@";
-"boerse.assist.switchBack" = "Potem wróć do %@ samodzielnie, np. przełącznikiem aplikacji. Wiederwert nie otwiera formularza ponownie, żeby nic tam nie przepadło.";
+"boerse.assist.switchBack" = "Potem wróć do %@ samodzielnie, np. przełącznikiem aplikacji. Etikami nie otwiera formularza ponownie, żeby nic tam nie przepadło.";
 "boerse.assist.markListed" = "Wystawione na %@";
 "boerse.assist.listed" = "Zaznaczono jako wystawione na %@";
 "boerse.assist.listedToggle" = "Wystawione na %@";
@@ -518,7 +518,7 @@
 "boerse.assist.less" = "Pokaż mniej";
 "boerse.assist.copiedMark" = "skopiowano";
 "boerse.assist.tapWord" = "Dotknij dokładnie tego słowa na %@.";
-"boerse.assist.ownWord" = "Sformułowanie Wiederwert: wybierz pasującą opcję na %@ samodzielnie.";
+"boerse.assist.ownWord" = "Sformułowanie Etikami: wybierz pasującą opcję na %@ samodzielnie.";
 "boerse.assist.probableWord" = "Na %@ prawdopodobnie nazywa się to tak – porównaj.";
 /* WW-0116 */
 "boerse.assist.aiCategory" = "Propozycja AI dla %@ – sprawdź i wybierz ją samodzielnie na platformie.";
@@ -526,7 +526,7 @@
 "boerse.assist.appStore" = "Pobierz aplikację z App Store";
 "boerse.assist.appNotOpened" = "Aplikacja %@ się nie otworzyła, więc otworzyła się strona.";
 "boerse.assist.openFailed" = "Nie udało się otworzyć %@. Pole i tak jest w schowku.";
-"boerse.assist.privacy" = "Wiederwert umieszcza skopiowane pola tylko w schowku tego iPhone’a, nie na twoich innych urządzeniach. iOS usuwa je po %d min. Nic nie jest przy tym wysyłane, a Wiederwert nigdy nie loguje się na platformie.";
+"boerse.assist.privacy" = "Etikami umieszcza skopiowane pola tylko w schowku tego iPhone’a, nie na twoich innych urządzeniach. iOS usuwa je po %d min. Nic nie jest przy tym wysyłane, a Etikami nigdy nie loguje się na platformie.";
 /* WW-0106 */
 "boerse.assist.noFacts.title" = "Ten przedmiot nie ma jeszcze analizy";
 "boerse.assist.noFacts.body" = "Bez analizy nie ma czego kopiować dla %@. Zrób nowe zdjęcie przedmiotu lub uzupełnij dane na twoim stosie.";
@@ -607,7 +607,7 @@
 "bulkPrice.change" = "Zmiana";
 "bulkPrice.none" = "Brak";
 "bulkPrice.suggest" = "Propozycja dla wolno sprzedających się";
-"bulkPrice.suggest.note" = "Przedmioty w sieci od co najmniej 14 dni: %d. Wiederwert proponuje dla każdego nieco niższą cenę.";
+"bulkPrice.suggest.note" = "Przedmioty w sieci od co najmniej 14 dni: %d. Etikami proponuje dla każdego nieco niższą cenę.";
 "bulkPrice.lead" = "Wybierz przedmioty i zmianę. Ceny są zaokrąglane do wygodnych kwot. Przy przedmiotach już w sieci zmień potem cenę także na platformie.";
 "bulkPrice.from.to" = "%1$@ → %2$@";
 "bulkPrice.stale" = "W sieci od 14 dni";
@@ -919,24 +919,24 @@
 "steps.copyText" = "Kopiuj tekst";
 "steps.savePhoto" = "Zapisz zdjęcie";
 "steps.photoSaved" = "Zdjęcie zapisane";
-"steps.photoFailed" = "Zdjęcie nie zostało zapisane. Zezwól Wiederwert na dodawanie zdjęć w Ustawieniach.";
+"steps.photoFailed" = "Zdjęcie nie zostało zapisane. Zezwól Etikami na dodawanie zdjęć w Ustawieniach.";
 "steps.done" = "Gotowe";
 "plan.waiting.slow.noDrop" = "To trwa dłużej, niż szacowano. Nowe zdjęcia lub wyraźniejszy tytuł często pomagają bardziej niż niższa cena.";
 "csv.condition" = "Stan";
 "csv.flaws" = "Wady";
 
-/* Agent K: Übergabe ohne Reste (W-12), „In Wiederwert fertig, bei der Plattform ergänzen“ (W-13), gescheiterte Auswertung (W-14), Datenzusage (B-3) */
+/* Agent K: Übergabe ohne Reste (W-12), „In Etikami fertig, bei der Plattform ergänzen“ (W-13), gescheiterte Auswertung (W-14), Datenzusage (B-3) */
 "gap.price" = "cenę";
 "gap.size" = "rozmiar";
 "gap.and" = "i";
 "stack.task.completeAtPlatform" = "Uzupełnij na platformie";
 "stack.task.completeAtPlatform.named" = "Dodaj %1$@ na %2$@";
-"stack.state.atPlatform" = "Gotowe we Wiederwert. Dodaj %1$@ na %2$@.";
-"stack.section.atPlatform" = "Gotowe we Wiederwert, uzupełnij na platformie";
-"stack.atPlatform.one" = "1 przedmiot jest gotowy we Wiederwert, platforma wymaga jeszcze jednego szczegółu";
-"stack.atPlatform.many" = "Przedmioty gotowe we Wiederwert, a platforma wymaga jeszcze szczegółu: %d";
-"stackitem.gap.before" = "W ogłoszeniu dla %1$@ nadal brakuje: %2$@. Wiederwert tego nie zmyśla. Dodajesz to na %1$@ samodzielnie.";
-"stackitem.atPlatform.title" = "Gotowe we Wiederwert";
+"stack.state.atPlatform" = "Gotowe we Etikami. Dodaj %1$@ na %2$@.";
+"stack.section.atPlatform" = "Gotowe we Etikami, uzupełnij na platformie";
+"stack.atPlatform.one" = "1 przedmiot jest gotowy we Etikami, platforma wymaga jeszcze jednego szczegółu";
+"stack.atPlatform.many" = "Przedmioty gotowe we Etikami, a platforma wymaga jeszcze szczegółu: %d";
+"stackitem.gap.before" = "W ogłoszeniu dla %1$@ nadal brakuje: %2$@. Etikami tego nie zmyśla. Dodajesz to na %1$@ samodzielnie.";
+"stackitem.atPlatform.title" = "Gotowe we Etikami";
 "stackitem.atPlatform.body" = "Jeszcze do dodania na %1$@: %2$@. Dopiero wtedy przekazanie jest kompletne.";
 "scan.incomplete.title" = "Analiza była niepełna";
 "scan.incomplete.body" = "Nie wróciło żadne użyteczne ogłoszenie. Nic nie zostało zapisane i żaden darmowy przedmiot nie został policzony. Sfotografuj przedmiot ponownie.";
@@ -998,7 +998,7 @@
 "plan.where.origin" = "Liczby to tylko szacunki (orientacja).";
 "plan.s1.own" = "Wpisz własną cenę albo przejdź dalej bez niej: przy przedmiocie na twoim stosie, w karcie „Cena”.";
 "price.estimated" = "%@, tylko szacunek";
-"result.gap.short" = "Na %1$@ nadal będzie brakować: %2$@. Uzupełniasz to tam samodzielnie, Wiederwert niczego nie zmyśla.";
+"result.gap.short" = "Na %1$@ nadal będzie brakować: %2$@. Uzupełniasz to tam samodzielnie, Etikami niczego nie zmyśla.";
 
 /* Agent M: Lehren aus GainPlate (Aktion bestätigt mit Ergebnis und nennt den nächsten Schritt) */
 "result.handedOver.done" = "Zapisano na twoim stosie. Jeszcze nie w sieci.";
@@ -1020,7 +1020,7 @@
 /* Agent P: gap report 3 Dec (hint after switching platform, photo not saved, collapsible calculation, one home for price and sharing) */
 "result.open.hint.switched" = "Platforma zmieniona: tekst dla %@ nie został jeszcze skopiowany. Udostępnij ogłoszenie ponownie lub skopiuj tytuł i tekst w ogłoszeniu powyżej.";
 "result.open.hint.photoOnly" = "Dotknięcie zapisuje zdjęcie w Zdjęciach i otwiera %@.";
-"result.photo.missing" = "Zdjęcie nie zostało zapisane, więc %1$@ nie zostało otwarte. Zezwól Wiederwert na dodawanie zdjęć w Ustawieniach i dotknij ponownie. Albo otwórz %1$@ bez zdjęcia i wybierz je tam samodzielnie.";
+"result.photo.missing" = "Zdjęcie nie zostało zapisane, więc %1$@ nie zostało otwarte. Zezwól Etikami na dodawanie zdjęć w Ustawieniach i dotknij ponownie. Albo otwórz %1$@ bez zdjęcia i wybierz je tam samodzielnie.";
 "result.open.withoutPhoto" = "Otwórz %@ bez zdjęcia";
 "result.calc.more" = "Obliczenia, wysyłka i inne platformy";
 "plan.ref.price" = "Cenę ustalasz przy przedmiocie, w karcie „Cena”: własna kwota, środek orientacyjnej ceny albo celowo bez ceny.";
@@ -1138,14 +1138,14 @@
 "backup.title" = "Kopia zapasowa";
 "backup.profile.note" = "Zapisz twój stos jako plik";
 "backup.lead" = "Zapisz cały twój stos jako jeden plik: wszystkie przedmioty ze zdjęciami, cenami, cenami zakupu i sprzedażami. Na nowym iPhonie wczytasz go tutaj z powrotem.";
-"backup.privacy" = "Plik powstaje tylko po twoim dotknięciu i trafia tylko tam, gdzie umieścisz go z menu udostępniania, np. w Plikach. Wiederwert go nie otrzymuje.";
+"backup.privacy" = "Plik powstaje tylko po twoim dotknięciu i trafia tylko tam, gdzie umieścisz go z menu udostępniania, np. w Plikach. Etikami go nie otrzymuje.";
 "backup.make" = "Utwórz kopię zapasową (przedmioty: %d)";
 "backup.make.one" = "Utwórz kopię zapasową (1 przedmiot)";
 "backup.read" = "Wczytaj kopię zapasową";
 "backup.read.note" = "Przedmioty już znajdujące się na twoim stosie pozostają bez zmian.";
 "backup.read.done" = "Wczytano: nowe %1$d, już były %2$d.";
-"backup.tooNew" = "Ta kopia zapasowa pochodzi z nowszej wersji Wiederwert. Najpierw zaktualizuj aplikację.";
-"backup.failed" = "To się nie udało. Czy to kopia zapasowa Wiederwert? Spróbuj ponownie.";
+"backup.tooNew" = "Ta kopia zapasowa pochodzi z nowszej wersji Etikami. Najpierw zaktualizuj aplikację.";
+"backup.failed" = "To się nie udało. Czy to kopia zapasowa Etikami? Spróbuj ponownie.";
 /* WW-0151 */
 "backup.partial" = "Zatrzymano po wczytaniu przedmiotów: %d (czy pamięć jest pełna?). Te przedmioty zostają na twoim stosie. Wczytaj plik ponownie, a dodane zostanie tylko to, co zostało.";
 "backup.partial.one" = "Zatrzymano po wczytaniu 1 przedmiotu (czy pamięć jest pełna?). Zostaje na twoim stosie. Wczytaj plik ponownie, a dodane zostanie tylko to, co zostało.";
@@ -1156,8 +1156,8 @@
 /* WW-0129 */
 "backup.makeFailed" = "Nie udało się utworzyć kopii zapasowej. Czy na iPhonie jest dość wolnego miejsca? Spróbuj ponownie.";
 "safety.allOff" = "Łączenie całkowicie wyłączone (wyłącznik awaryjny)";
-"safety.allOff.note" = "Wiederwert nie wypełnia wtedy niczego na żadnej platformie. Kopiowanie i udostępnianie nadal działają.";
-"safety.lead" = "Wiederwert wypełnia formularz platformy w oknie wewnątrz aplikacji. Najwyżej %d ogłoszeń dziennie na platformę.";
+"safety.allOff.note" = "Etikami nie wypełnia wtedy niczego na żadnej platformie. Kopiowanie i udostępnianie nadal działają.";
+"safety.lead" = "Etikami wypełnia formularz platformy w oknie wewnątrz aplikacji. Najwyżej %d ogłoszeń dziennie na platformę.";
 "safety.perBoerse" = "Dla każdej platformy";
 "safety.privacy" = "Zgoda, wyłączniki i liczniki zostają w aplikacji na tym urządzeniu. Nic z tego nie jest przesyłane.";
 "safety.consent.given" = "Zgoda udzielona dnia %@";
@@ -1168,7 +1168,7 @@
 "safety.consent.risk" = "%@ wyraźnie nie zezwala na automatyczne wypełnianie. W najgorszym razie platforma może zablokować twoje konto. Używasz tego na własne ryzyko i możesz to wyłączyć w każdej chwili.";
 "safety.consent.agree" = "Rozumiem, zgadzam się";
 "safety.point.login" = "Na %@ logujesz się samodzielnie w oknie wewnątrz aplikacji.";
-"safety.point.password" = "Wiederwert nie odczytuje ani nie zapisuje twojego hasła; Wiederwert nie ma do tego serwera.";
+"safety.point.password" = "Etikami nie odczytuje ani nie zapisuje twojego hasła; Etikami nie ma do tego serwera.";
 "safety.point.publish" = "Ogłoszenie jest publikowane dopiero wtedy, gdy sam(a) dotkniesz „Opublikuj” na %@.";
 "safety.point.limit" = "Najwyżej %d ogłoszeń dziennie na platformę, żaden przedmiot dwa razy na tej samej platformie.";
 "safety.point.off" = "W swoim profilu możesz wyłączyć każdą platformę osobno lub wszystko naraz.";
@@ -1197,7 +1197,7 @@
 "buildup.heading" = "Twoje ogłoszenie nabiera kształtu";
 "buildup.condition" = "Stan: %@";
 "buildup.price" = "Orientacyjna cena: %@";
-"brand.name" = "Wiederwert";
+"brand.name" = "Etikami";
 "stand.none" = "Jeszcze nie przygotowane";
 "stand.prepared" = "Przygotowane";
 "stand.handedOver" = "Przekazane do %@";
@@ -1210,7 +1210,7 @@
 "after.action.handOver" = "Przekaż";
 "after.action.apply" = "Zastosuj zmianę";
 "after.action.update" = "Zmień przez %@";
-"after.detail.unknown" = "Wiederwert nie wie, co pokazuje platforma: przekazałeś(aś) to ogłoszenie, zanim Wiederwert mógł je śledzić.";
+"after.detail.unknown" = "Etikami nie wie, co pokazuje platforma: przekazałeś(aś) to ogłoszenie, zanim Etikami mógł je śledzić.";
 "after.detail.unchanged" = "Bez zmian od czasu przekazania.";
 "after.detail.changed" = "Zmienione od czasu przekazania: %@";
 "queue.check.progress" = "Ogłoszenie %1$d z %2$d";
@@ -1220,7 +1220,7 @@
 "profile.boerse.off" = "Wyłączone";
 "flow.title" = "Co dalej";
 "flow.progress" = "Krok %1$d z %2$d";
-"flow.done" = "Wszystko przekazane. Sprzedane? Zaznacz to przy przedmiocie; Wiederwert sam tego nie widzi.";
+"flow.done" = "Wszystko przekazane. Sprzedane? Zaznacz to przy przedmiocie; Etikami sam tego nie widzi.";
 "flow.numbers.source" = "Liczby i wartości z twoich własnych wpisów";
 "flow.stand.prepared" = "Przygotowane";
 "flow.stand.handedOver" = "Przekazane";
@@ -1255,7 +1255,7 @@
 "assign.ok" = "Przygotuj ogłoszenia (%d)";
 "assign.ok.hint" = "Każde ogłoszenie sprawdzasz, zanim sam(a) dodasz je na platformie.";
 "profile.boersen.section" = "Twoje platformy";
-"profile.boerse.manual.note" = "Przy „Ręczne przekazanie” Wiederwert przygotowuje ogłoszenie, a ty dodajesz je na platformie samodzielnie.";
+"profile.boerse.manual.note" = "Przy „Ręczne przekazanie” Etikami przygotowuje ogłoszenie, a ty dodajesz je na platformie samodzielnie.";
 "prefs.title.note" = "To, co tu wpiszesz, trafia do każdego ogłoszenia dla %@.";
 "prefs.carrier" = "Przewoźnik";
 "prefs.carrier.prompt" = "np. DHL";
@@ -1291,9 +1291,9 @@
 "ads.edit" = "Edytuj";
 "ads.edit.a11y" = "Edytuj %@";
 "ads.confirm" = "Potwierdź ogłoszenie";
-"ads.confirm.note" = "Wiederwert zapamiętuje te dane jako sprawdzone. Jeśli później coś zmienisz, zobaczysz to tutaj.";
+"ads.confirm.note" = "Etikami zapamiętuje te dane jako sprawdzone. Jeśli później coś zmienisz, zobaczysz to tutaj.";
 "after.title" = "Po przekazaniu";
-"after.note" = "Wiederwert widzi tylko to, co tu wpiszesz lub potwierdzisz. Zmiany, które wprowadzisz bezpośrednio na platformie, nie są dla Wiederwert widoczne.";
+"after.note" = "Etikami widzi tylko to, co tu wpiszesz lub potwierdzisz. Zmiany, które wprowadzisz bezpośrednio na platformie, nie są dla Etikami widoczne.";
 "earn2.title" = "Przychód na platformę";
 "earn2.total" = "Sprzedane: %d, łącznie %@";
 "earn2.average" = "Średnio %@ za przedmiot";
@@ -1308,7 +1308,7 @@
 "prefs.zip.prompt" = "np. 00-001";
 "prefs.signature.prompt" = "np. Sprzedaż prywatna, bez zwrotów";
 /* WW-0213–0215: listing helper follows the ad per marketplace (preview) */
-"assist.check.first" = "To ogłoszenie dla %@ nie zostało jeszcze sprawdzone. Najpierw je sprawdź, a potem Wiederwert pomoże ci je dodać.";
+"assist.check.first" = "To ogłoszenie dla %@ nie zostało jeszcze sprawdzone. Najpierw je sprawdź, a potem Etikami pomoże ci je dodać.";
 "assist.check.fields" = "Nowe lub zmienione: %@";
 "assist.check.open" = "Sprawdź ogłoszenie";
 "assist.noChanges" = "Od przekazania do %@ nic się nie zmieniło. Nie ma czego stosować.";
@@ -1354,7 +1354,7 @@
 "after.sold.deleteMaybe" = "Sprzedane. Jeśli nie sprzedało się na %@, usuń tam ogłoszenie, żeby nikt inny nie mógł tego kupić.";
 "ads.rememberZip" = "Zachowaj jako zapisane dane dla tej platformy";
 /* WW-0234–0236: flow without detours (preview) */
-"assist.check.changed" = "Ogłoszenie dla %@ zmieniło się od czasu, gdy je sprawdziłeś(aś). Sprawdź je jeszcze raz, a potem Wiederwert pomoże ci je dodać.";
+"assist.check.changed" = "Ogłoszenie dla %@ zmieniło się od czasu, gdy je sprawdziłeś(aś). Sprawdź je jeszcze raz, a potem Etikami pomoże ci je dodać.";
 "after.editAd" = "Edytuj ogłoszenie";
 "assign.changeBoersen" = "Zmień platformy";
 "assign.boersen.now" = "Aktualnie wybrane: %@";
@@ -1369,7 +1369,7 @@
 "ads.queue.back" = "Wróć do listy";
 "flow.done.next" = "Sfotografuj następny przedmiot";
 /* WW-0243–0245: item without photo, announcements */
-"boerse.assist.lead.noPhoto" = "Ten przedmiot nie ma zdjęcia. Pierwsze dotknięcie kopiuje pole i otwiera %@; zdjęcia wybierz tam samodzielnie. Potem wróć do Wiederwert: następne pole jest gotowe.";
+"boerse.assist.lead.noPhoto" = "Ten przedmiot nie ma zdjęcia. Pierwsze dotknięcie kopiuje pole i otwiera %@; zdjęcia wybierz tam samodzielnie. Potem wróć do Etikami: następne pole jest gotowe.";
 "prefs.reverted" = "Zresetowano: znowu obowiązują wspólne dane.";
 "handover.queue.finished" = "Wszystko przekazane";
 /* WW-0246: items without evaluation */
@@ -1392,12 +1392,12 @@
 "boerse.setup.notYet" = "Jeszcze nie ustawiono. Do tego czasu obowiązują zwykłe platformy twojego kraju; możesz je tu wybrać w każdej chwili.";
 /* WW-0250: intro and help for the new flow */
 "flow.step.photos.explain" = "Sfotografuj przedmiot lub wybierz zdjęcia z galerii.";
-"flow.step.collect.explain" = "Wiederwert analizuje zdjęcia i zamienia je w przedmioty.";
+"flow.step.collect.explain" = "Etikami analizuje zdjęcia i zamienia je w przedmioty.";
 "flow.step.assign.explain" = "Zdecyduj, który przedmiot trafia na którą platformę.";
 "flow.step.check.explain" = "Przejrzyj tytuł, tekst i cenę dla każdej platformy i potwierdź je.";
-"flow.step.handOver.explain" = "Ogłoszenie dodajesz sam(a): Wiederwert kopiuje pola i otwiera platformę.";
-"howto.title" = "Jak działa Wiederwert";
-"howto.honest" = "Wiederwert niczego sam nie dodaje na platformie i nie widzi, co się tam dzieje. To, co robisz na platformie, zapisujesz przy przedmiocie.";
+"flow.step.handOver.explain" = "Ogłoszenie dodajesz sam(a): Etikami kopiuje pola i otwiera platformę.";
+"howto.title" = "Jak działa Etikami";
+"howto.honest" = "Etikami niczego sam nie dodaje na platformie i nie widzi, co się tam dzieje. To, co robisz na platformie, zapisujesz przy przedmiocie.";
 /* WW-0251: one entry “Your marketplaces” */
 "profile.boersen.choose" = "Wybierz platformy i wspólne dane";
 /* WW-0252–0254: first five minutes */
@@ -1439,7 +1439,7 @@
 "earn3.line" = "%1$@: sprzedane %2$d, łącznie %3$@";
 "earn3.gap.title" = "Czas między twoimi wpisami „w sieci” i „sprzedane”";
 "earn3.gap" = "Średnio %1$d dni (policzone sprzedaże: %2$d)";
-"earn3.note" = "Tylko z twoich własnych wpisów we Wiederwert. Dni liczone są od twojego wpisu „w sieci” do twojego wpisu „sprzedane”, a nie od czasu, jak długo ogłoszenie wisiało na platformie. Opłaty i wysyłka nie są odliczane.";
+"earn3.note" = "Tylko z twoich własnych wpisów we Etikami. Dni liczone są od twojego wpisu „w sieci” do twojego wpisu „sprzedane”, a nie od czasu, jak długo ogłoszenie wisiało na platformie. Opłaty i wysyłka nie są odliczane.";
 "flow.stand.sold.open" = "Przejdź do zarobków";
 "done.next" = "Gotowe, wróć";
 "labs.choice.asNow" = "Jak teraz";
@@ -1472,7 +1472,7 @@
 "ww277.market.handOver" = "Przekazanie do aplikacji";
 "ww277.market.notChosen" = "Niewybrane";
 "ww277.market.hint" = "Włączone oznacza: sprzedajesz tutaj.";
-"ww277.market.note" = "„Przekazanie do aplikacji”: Wiederwert kopiuje tytuł i opis, zapisuje zdjęcia i otwiera platformę. Wysyłasz to tam samodzielnie. Wiederwert nigdy nie pyta o hasło do platformy.";
+"ww277.market.note" = "„Przekazanie do aplikacji”: Etikami kopiuje tytuł i opis, zapisuje zdjęcia i otwiera platformę. Wysyłasz to tam samodzielnie. Etikami nigdy nie pyta o hasło do platformy.";
 "ww277.shipMode" = "Sposób wysyłki";
 "ww277.priceKind" = "Cena stała lub do negocjacji";
 "ww277.archive.title" = "Archiwum";
@@ -1514,7 +1514,7 @@
 "ww277.offer.correct" = "Popraw";
 "ww277.offer.online" = "Jest w sieci na %@";
 "ww277.offer.publish" = "Opublikuj (%d)";
-"ww277.offer.publish.note" = "Publikowanie oznacza: Wiederwert przekazuje każde ogłoszenie do aplikacji lub strony platformy, a ty wysyłasz je tam samodzielnie. Wiederwert nigdy nie loguje się twoim hasłem i nigdy niczego sam nie wystawia.";
+"ww277.offer.publish.note" = "Publikowanie oznacza: Etikami przekazuje każde ogłoszenie do aplikacji lub strony platformy, a ty wysyłasz je tam samodzielnie. Etikami nigdy nie loguje się twoim hasłem i nigdy niczego sam nie wystawia.";
 "ww277.offer.open" = "Sprawdź i opublikuj ogłoszenia";
 "ww277.offer.state.prepared" = "gotowe do publikacji";
 "ww277.offer.state.handedOver" = "przekazane, wyślij na platformie";
@@ -1537,12 +1537,12 @@
 /* In-app language choice */
 "language.title" = "Język";
 "language.system" = "Jak na iPhonie";
-"language.footer" = "Obowiązuje od razu dla tekstów Wiederwert. Niektóre ogólne ekrany na razie pozostają w języku iPhone’a.";
+"language.footer" = "Obowiązuje od razu dla tekstów Etikami. Niektóre ogólne ekrany na razie pozostają w języku iPhone’a.";
 "ww277.archive.bargainTab" = "Zakładka „Sprawdź ofertę”";
 "ww277.archive.bargainTab.note" = "Zakładka „Sprawdź ofertę” w dolnym pasku.";
 /* WW-0083: Fenster der Börse in der App */
 "ww.window.open" = "Wystaw na %@ w oknie aplikacji (test)";
-"ww.window.note" = "W oknie sam logujesz się do %@; Wiederwert nigdy nie widzi twojego hasła. Potem Wiederwert wpisuje tytuł, opis, cenę i zdjęcia. Kategorię i pola wyboru wybierasz tam i sam wysyłasz.";
+"ww.window.note" = "W oknie sam logujesz się do %@; Etikami nigdy nie widzi twojego hasła. Potem Etikami wpisuje tytuł, opis, cenę i zdjęcia. Kategorię i pola wyboru wybierasz tam i sam wysyłasz.";
 "ww.window.hint" = "Zaloguj się do %@ (jeśli trzeba), zostaw otwartą stronę „Dodaj ogłoszenie”, a potem dotknij:";
 "ww.window.fill" = "Wypełnij formularz";
 "ww.window.filled" = "Wpisano: %@. Resztę wybierz w formularzu i wyślij sam.";
