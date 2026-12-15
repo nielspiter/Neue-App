@@ -32,3 +32,6 @@ Astra Top 3: **Planido**, **Etapio**, **Plotta**; Tracea abgelehnt (Nähe zu „
 | Etapio | „étape/etapa/tappa“ = Etappe in FR/ES/PT/PL/IT verständlich, passt zu Fahrplan | Platz 2 | nichts gefunden | **gewählt (Annahme)** |
 | Plotta | eigener Vorschlag | Platz 3 | Marke **PLOTA** (Plotagraph Inc., Software, Reg. 6420212) | Risiko hoch |
 **Annahme (SOLL.md 19:40 Nr. 4, ohne Rückfrage): Name „Etapio“**, Markenidee: *Veränderung, Schritt für Schritt – vom Foto zum ehrlichen Plan in Etappen.* Reserve: Planido. Astra-Bestätigung eingereiht (`frage-name-wohnidee-2`). Amtliche Prüfung vor Veröffentlichung: koordination/HUERDEN.md.
+
+## Ergebnis (frage-name-wohnidee-2, Astra: EINIG ja)
+**Name: Etapio.** Untertitel (Favorit B): DE „Vom Foto zum Einrichtungsplan“, EN „From Photo to Room Design Plan“; Claim (A): „Einrichten Schritt für Schritt“ / „Room Design, Step by Step“. Astra-Hinweis: Der Name allein trägt keinen Wohnbezug – Untertitel und Logo müssen ihn liefern. Ordner/Ziel bleibt intern `Wohnidee`; Anzeigename und Store-Texte auf „Etapio“ umstellen.

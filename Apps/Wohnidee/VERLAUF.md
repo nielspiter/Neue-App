@@ -16,3 +16,4 @@ Format: Zeit (Wien) · Konto · Anweisung wörtlich · Ergebnis
 - 2026-12-14 ca. 21:30 UTC · Konto 2 · Auftrag 19:50 (2) / SOLL 23:40 Nr. 2 · Nachprüfung gegen 15 Videos: Kernidee bestätigt, 2 neue Funktionen (Stil aus Inspirationsfoto, Farbcodes teilen), Bewertungsbitte prüfen.
 - 2026-12-14 ca. 22:30 UTC · Konto 2 · Stündliche Runde · Astra Runde 2: Start/Fahrplan einig (Zusammenführungen M), Einzelpunkte umgesetzt; Name: Tracea verworfen (Astra), Annahme „Etapio“ (Astra Platz 2, ohne Markentreffer), Astra-Bestätigung eingereiht; Umbau Start/Fahrplan in der App läuft.
 - 2026-12-14 ca. 22:50 UTC · Konto 2 · Platz 1 einbauen (18:35 Nr. 4) · Start und Fahrplan auf M umgebaut, Profil-Texte „Was wird übertragen?“, 16 neue Texte in 8 Sprachen, Übersetzungsprüfung OK; nicht kompiliert.
+- 2026-12-15 ca. 02:30 Wien · Konto 2 · Stündliche Runde · Name „Etapio“ mit Astra einig (Untertitel „Vom Foto zum Einrichtungsplan“); Übergabe an Teil 2 geschrieben.

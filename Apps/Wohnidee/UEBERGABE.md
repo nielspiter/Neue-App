@@ -1,6 +1,6 @@
 # Übergabe: Wohnidee (Projekt „einrichten“)
 
-Stand 14.12.2026 ca. 17:00 Wien · Chat „1 App-Programmierung › Einrichten mit KI“ (Konto 2, übernommen von Konto 1; Wecker stündlich bis Mi 16.12. 9:00) · Zweig `claude/einrichten-leitbild` (von `claude/project-thread-hebc7k`).
+Stand 15.12.2026 ca. 02:30 Wien · Chat „1 App-Programmierung › Einrichten mit KI“ (Konto 2, übernommen von Konto 1; Wecker stündlich bis Mi 16.12. 9:00) · Zweig `claude/einrichten-leitbild` (von `claude/project-thread-hebc7k`).
 
 ## Wo was liegt
 - Leitbild: `Apps/Wohnidee/LEITBILD.md` (Home AI statt AI Decor als Führer, Begründung Abschnitt 1)
@@ -44,3 +44,13 @@ Entwurfsseite 15.12. · Bau erster Stand 19.12. · Prüflauf + Testversion 22.12
 1. Astra-Antwort `docs/qualitaet/gegenlesen/frage-design-wohnidee-1.md` (cznay1) lesen; bei Abweichung Erwiderung (Runde 2, Name `frage-design-wohnidee-2`), höchstens 3 Runden; Ergebnis in `entwuerfe/abstimmung.md`.
 2. Umbau auf Grundriss fertig prüfen und pushen (ohne Compiler: sorgfältig gegen Kern-Schnittstellen lesen).
 3. Prüflauf, sobald Wohnidee in `scripts/aktive_apps.txt` steht (nur Steuerung).
+
+## Übergabe an Teil 2 (15.12.2026 ca. 02:30 Wien)
+Erledigt in Teil 1 (Konto 2): Fassung 4 der Entwürfe (Grundstil Grundriss), 2 Astra-Runden + Claude-Zweitbewerter → einig; App komplett auf Grundriss umgebaut (Start/Fahrplan = Variante M); Nachprüfung gegen 15 Videos; Name **Etapio** mit Astra einig (`marke/namen.md`).
+Nächste Schritte in dieser Reihenfolge:
+1. Anzeigename „Etapio“: `project.yml` (Anzeigename/INFOPLIST), Store-Texte `STORE.md`/`qa/store_gen.py`, Untertitel DE/EN aus `marke/namen.md` (übrige 6 Sprachen übersetzen), Datenschutz-/Hilfe-Seite `docs/wohnidee/`; Ordner und Bundle-ID nicht umbenennen.
+2. Markenidee + Logo (SOLL.md 19:40/19:50): Claude ≥ 3 SVG-Symbole im Grundriss-Stil (Ultramarin #2B3BE8, Tusche #14161A, Pauspapier #ECEEEF; Idee „nummerierte Etappenmarke / Maßkette“), Astra-Auftrag `frage-logo-wohnidee-1` (eigene ≥ 3 Symbole), blinde gemeinsame Bewertung, bis 3 Runden, dann App-Symbol setzen (`Resources/Assets.xcassets/AppIcon`). Ablage `marke/`.
+3. Gemeinsame Astra-Wahl aller Entwürfe `frage-design-wohnidee-alle-1…4` (von Konto 1 eingereiht; alle-2/-3 liegen vor) lesen; nur übernehmen, was die Wahl aus Runde 2 schlägt.
+4. Neue Funktionen aus der Video-Nachprüfung: Stil aus Inspirationsfoto (Proxy-Rezept `interior` + zweites Foto), Farbkarte mit Farbcodes teilen, Zeitpunkt der Bewertungsbitte prüfen.
+5. Prüflauf: wartet darauf, dass die Steuerung Wohnidee in `scripts/aktive_apps.txt` aufnimmt; dann CI prüfen (neues Feld `SavedRoom.editedAt`, Unsicherheiten aus den Umbau-Berichten in VERLAUF.md).
+Hinweise: Eine Konto-1-Sitzung hat parallel an diesem Zweig gearbeitet (Frage an Steuerung gestellt) – vor jedem Schritt `git log` prüfen, nichts doppelt. Astra-Aufträge nur mit `[skip ci]` eintragen, wenn gerade ein Lauf läuft; erledigte Zeilen in anfrage.txt auskommentieren.
