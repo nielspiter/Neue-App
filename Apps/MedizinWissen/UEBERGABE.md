@@ -65,6 +65,11 @@ Keinen weiteren Wecker anlegen. Verboten: send_message, send_later, ArtifactData
   -f ref=claude/medizinwissen-leitbild -f inputs[app]=MedizinWissen). Braucht App-Eintrag bei Apple → Frage fragen/medizinwissen-appstore-eintrag.json, Hürde eingetragen.
   Proxy wird nur von hebc7k veröffentlicht → Rezept erst nach Einmischen live (Meldung an Steuerung); bis dahin Demo-Ergebnis.
 
+## Nächste Schritte – Teil 5 (Stand 15.12. ~04:10 Wien = 03:10 UTC)
+0. Astra-Ergebnis leicht-1 ist DA und abgestimmt (entwuerfe/v2/ABSTIMMUNG.md): Platz 1 bleibt v2.1 Klee. JETZT bauen: Astra-Elemente 1–3 aus ABSTIMMUNG.md
+   (ResultView: Umschalter Karten/Fallfragen + Fundklammer-Ausschnitt je Karte aus sourceQuote; Start: „Gezielt üben“; Ich: Fehlerspur), dann Prüflauf (Push ohne [skip ci]),
+   dann HTML-Nachbau v2.2 rendern und Astra-Runde 2 als neue Zeile frage-design-medizinwissen-leicht-2 in docs/qualitaet/gegenlesen/anfrage.txt (cznay1) eintragen.
+
 ## Nächste Schritte – Teil 4/5 (Stand 15.12. ~04:45)
 1. (ERLEDIGT, grün) Prüflauf 49443708771.
 2. Astra frage-design-medizinwissen-leicht-1 abholen (wurde noch für Himmelblau gestellt!): mit v2.1 Klee vergleichen, bis 3 Runden, Platz 1 einbauen. Läufe nie parallel.
