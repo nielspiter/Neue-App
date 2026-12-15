@@ -19,7 +19,8 @@ Stimme App-Chat (Claude): Etikett-Idee ist bei allen drei Bewertern vorn; Namen 
 ## ENTSCHIEDEN (14./15.12.2026, Einigung Astra R1+R2 und App-Chat; Unter-Agent Tagora/Etiqo/Etikami)
 - **Name: Etikami** (international, 7 Zeichen, „Ein Foto. Fertig zum Verkaufen.“). Markenprüfung EUIPO/USPTO/App Store/Domains = Hürde vor Veröffentlichung.
 - **Symbol: „ausgestanztes E“ (astra-1)**, Farbe auf den neuen Akzent umstellen, auf Dunkel hellere Kachel/Rand (beide Bewerter).
-- **Akzent nach DESIGN_STANDARD 23:25: Smaragd #0E9F6E** (Tönung #E7F6EF; Grün nur Akzent, nie Fläche; frei im Stilregister – Pink ist an Pakuno vergeben).
+- ~~Akzent Smaragd #0E9F6E~~ verworfen 15.12. (fast gleich Zapuno #0A9A63, früher reserviert). **Akzent jetzt Orchidee #B5179E** (vorläufig, Claude-Blindtest
+  Platz 1, Astra offen; `entwuerfe/v2/abstimmung.md`). Symbol in Orchidee umfärben.
 
 ## Symbole (`logos/`, je SVG + Probebild groß / 60 px / dunkel)
 - Astra: astra-1 „Das ausgestanzte E“ (Etikami), astra-2 „Einmal, mehrfach“ (Taguno), astra-3 „Das Wertzeichen“ (Valisto).

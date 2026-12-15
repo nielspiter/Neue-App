@@ -8,21 +8,23 @@ Vor jeder Arbeit lesen (alle auf `claude/project-thread-cznay1`, mit `git fetch 
 `koordination/zugang1/wiederwert-uebergabe-2026-12-11.md` (Regeln und Restrisiken), `docs/LEITBILD_VERFAHREN.md`.
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-wiederwert (Fragen: #p-wiederwert-fragen).
 
-## JETZT (für Teil 3, Konto 2) – zuerst lesen
-1. **Testversion 157** ist auf TestFlight (Design „Preisauszeichner“ Platz 1 + Fenster der Börse, Konto 1 hat Testfehler behoben). Kein Lauf offen.
-2. **Name ENTSCHIEDEN: Etikami**; Symbol „ausgestanztes E“ (`marke/logos/astra-1.svg`); Akzent **Smaragd #0E9F6E** (frei im Stilregister). Alles in `marke/LIESMICH.md`.
-   Noch zu tun: Akzent in koordination/STILREGISTER.md reservieren (Zeile „Wiederwert → Etikami | Standard 23:25 …“), Symbol in Smaragd neu einfärben
-   (hell + dunkel, hellere Kachel auf Schwarz), Namen in der App an einer Stelle umsetzen (Anzeigename Info.plist/`project.yml`, `AppName`/`AreaName`,
-   Texte mit „Wiederwert“ in 8 Sprachen prüfen – Bundle-ID NICHT ändern), App-Symbol in Assets; Hürde Markenprüfung bleibt in HUERDEN.md.
-3. **DESIGN NEU nach koordination/DESIGN_STANDARD.md (Inhaber 14.12. 23:25/23:35, Vorrang vor allem):** Etiketten, Stempel, Papier, Serifen, Versal-Etiketten,
-   dicke Rahmen verboten → „Preisauszeichner“ (gebaut in 157) und Astras „Doppelfalz“ fallen beide durch. Neu: Weiß/#F6F7F9, SF Pro (+Rounded für Zahlen),
-   feine Karten Radius 20, ein Pillen-Hauptknopf, Akzent Smaragd. AUFBAU der Runde-2-Sieger übernehmen (siehe `entwuerfe/abstimmung.md` Schluss).
-   Schritte: (a) Claude-Entwürfe v2 (6 Bildschirme, je 2–3 Varianten, HTML, Playwright-Bilder) + Astra-Auftrag `frage-design-wiederwert-v2` (nach Standard,
-   unabhängig) → (b) Blindtest Unter-Agent + Astra mit Standard-Fragen (leicht/modern? menschlich? ähnelt anderer App?) → (c) Platz 1 bauen: zuerst
-   zentrale Stil-Werte (`Sources/Design/SurfaceStyle.swift` neue Stufe statt `priceTag`, `WWFont` auf System/Rounded, `ownFonts` aus), dann Bildschirme
-   (Hängeetikett-Lochung, Stempel, DM Mono, Kassenzettel-Strichlinie, Fotokiste-Rahmen entfernen/ersetzen; Logik in `Video12Offer`, `ResultHead`,
-   `SoldReceipt` bleibt). Tests anpassen (`WWFontTests`, `SurfaceContrastTests`, `WWPriceTagTests`). (d) Entwurfs-Frage `fragen/wiederwert-entwuerfe-v2.json`.
-4. Wecker: „Wecker › Wiederwert (Teil 3) (stündlich)“ weckt den Nachfolger; die zwei alten Wecker dieses Chats sind gelöscht.
+## JETZT (Teil 3, Konto 2, session_017o49zCLGG3AUvgyF7hnx31) – zuerst lesen
+Stand 15.12.2026 ca. 02:20 UTC.
+1. **Akzent geändert:** Smaragd #0E9F6E war praktisch gleich Zapuno #0A9A63 (dort 02:03 UTC reserviert) → verworfen. Neue Kandidaten im Stilregister
+   reserviert (Blattgrün #1A7F37 / Orchidee #B5179E). Claude-Blindtest (`entwuerfe/v2/abstimmung.md`): Grün fällt durch (Kleinanzeigen-Grün, KI-Look),
+   **Orchidee besteht, Platz 1 = Orchidee mit Kartenaufbau aus Stil 1**. Nach Astras Stimme die verlorene Farbe im Stilregister freigeben.
+2. **Name Etikami umgesetzt** (60b29b0b): Anzeigename, Kamera-/Foto-Texte, `brand.name`, alle 8 Sprachen, Sicherungsdatei „Etikami-Sicherung-…json“.
+   Bleibt absichtlich: Bundle-ID, Ziel-/Ordnername `Wiederwert`, `StackBackup.appName` (Dateiformat), Abo-IDs, Datenschutz-URL.
+3. **Grundstil Orchidee aktiv** (396ef628): `SurfaceStyle.orchid` = `current` (#F4F5F7, Karten weiß Radius 20 + Linie, Pillen-Knopf 54, Systemschrift,
+   Zahlen SF Rounded, `ownFonts = false` → Lochung, Stempel, Fotokiste-Rahmen, Kassenzettel, Preis-Etikett, Bricolage/DM Mono sind automatisch aus).
+   `AppRecipe.activeTheme` liest `SurfaceStyle.current`. Tests angepasst (`testOrchidIsCurrent`, `testOrchidThreeRadii`); Kontraste vorab nachgerechnet.
+4. **Prüflauf** 49444926274 auf `claude/wiederwert-lauf` (= e4wcma 396ef628 + aktive_apps). Grün → TestFlight (testflight.yml, App Wiederwert), Build-Nummer hier
+   und in `koordination/projektseite/projekte/wiederwert.json`. Rot → Fehler aus den Jobs lesen, beheben, neu. Keinen zweiten Lauf parallel.
+5. **Astra:** `frage-prio-design-etikami-v2-1` eingereiht (cznay1, Bilder `docs/qualitaet/gegenlesen/eingabe/design-etikami-v2/`). Ergebnis
+   `docs/qualitaet/gegenlesen/frage-prio-design-etikami-v2-1.md` → in `entwuerfe/v2/abstimmung.md` eintragen; bei Abweichung Runde 2 (max. 3).
+6. **Offen danach:** die 5 Verbesserungen des Blindtests in den Bildschirmen (Ringe/Balken, nur ein gefüllter Knopf je Bildschirm, bereit = dunkel + Häkchen,
+   Hinweise ≥ 15 pt, lange Sprachen); App-Symbol in Orchidee (`marke/logos/astra-1.svg` umfärben, hell + dunkel) in `Resources/Assets.xcassets/AppIcon`;
+   Entwurfs-Frage `koordination/projektseite/fragen/wiederwert-entwuerfe-v2.json` (vorab freigegeben); Bildschirmfotos der App mit den Entwürfen vergleichen.
 
 ## Ziel
 Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: Testlinks für Bekannte, dann Veröffentlichung im App Store.
