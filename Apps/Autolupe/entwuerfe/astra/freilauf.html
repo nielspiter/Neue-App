@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Autolupe – Freilauf</title>
+<style>
+:root {
+  --width:390px;
+  --height:844px;
+  --inset:22px;
+  --rows:94px 102px 478px 86px 84px;
+  --plot-width:346px;
+  --plot-height:460px;
+
+  --white:#ffffff;
+  --ink:#20261d;
+  --muted:#6a7366;
+  --line:#e9eee6;
+  --brand:#496b19;
+  --brand-ink:#35520d;
+  --brand-soft:#e1f6b9;
+  --warning:#c02d46;
+  --metal:#f7faf5;
+  --glass:#e2eddb;
+  --edge:#9caf95;
+  --detail:#c5d3c0;
+  --wheel:#dbe7d6;
+  --halo:#f4f9f0;
+
+  --font:"Helvetica Neue",-apple-system,BlinkMacSystemFont,
+         "Segoe UI",Arial,sans-serif;
+  --title:29px;
+  --header:19px;
+  --number:96px;
+  --metric:17px;
+  --body:14px;
+  --small:13px;
+  --nav:11px;
+  --station:12px;
+  --light:300;
+  --normal:400;
+  --medium:500;
+  --bold:600;
+  --stroke:1.3;
+  --icon-stroke:1.55;
+  --pin:12px;
+  --cta-height:56px;
+  --cta-radius:14px;
+  --icon:23px;
+
+  --s1:4px;
+  --s2:8px;
+  --s3:12px;
+  --s4:16px;
+  --s5:20px;
+  --s6:24px;
+  --s7:32px;
+  --s8:36px;
+}
+* { box-sizing:border-box }
+html { background:var(--white) }
+body {
+  margin:0 auto;
+  width:var(--width);
+  height:var(--height);
+  display:grid;
+  grid-template-rows:var(--rows);
+  font-family:var(--font);
+  background:var(--white);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,p { margin:0 }
+button { font:inherit; border:0; cursor:pointer }
+header,.vehicle,.action {
+  padding-inline:var(--inset);
+}
+header,.identity,.switch,.action button,nav,nav span {
+  display:flex;
+  align-items:center;
+}
+header {
+  padding-top:var(--s8);
+  justify-content:space-between;
+}
+.identity {
+  gap:var(--s2);
+  font-size:var(--header);
+  font-weight:var(--bold);
+  letter-spacing:-.55px;
+}
+.icon {
+  width:var(--icon);
+  height:var(--icon);
+  fill:none;
+  stroke:currentColor;
+  stroke-width:var(--icon-stroke);
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.identity .icon { color:var(--brand) }
+.switch {
+  padding:var(--s2) 0 var(--s2) var(--s2);
+  background:transparent;
+  color:var(--muted);
+  font-size:var(--small);
+  gap:var(--s2);
+}
+.switch .icon { width:var(--s4); height:var(--s4) }
+.vehicle { padding-top:var(--s5) }
+h1 {
+  font-size:var(--title);
+  font-weight:var(--medium);
+  line-height:1.25;
+  letter-spacing:-1.15px;
+}
+.vehicle p {
+  margin-top:var(--s2);
+  color:var(--muted);
+  font-size:var(--body);
+  line-height:1.5;
+}
+main {
+  display:grid;
+  place-items:center;
+}
+.plot {
+  width:var(--plot-width);
+  height:var(--plot-height);
+  position:relative;
+}
+.car {
+  width:100%;
+  height:100%;
+  display:block;
+}
+.result {
+  position:absolute;
+  left:0;
+  top:var(--s3);
+}
+.eyebrow {
+  color:var(--muted);
+  font-size:var(--small);
+  line-height:1.45;
+}
+.number {
+  margin-top:var(--s1);
+  color:var(--warning);
+  font-size:var(--number);
+  font-weight:var(--light);
+  letter-spacing:-6px;
+  line-height:1;
+}
+h2 {
+  margin-top:var(--s1);
+  font-size:var(--metric);
+  font-weight:var(--medium);
+  letter-spacing:-.45px;
+}
+.clean {
+  position:absolute;
+  right:0;
+  bottom:42px;
+  color:var(--muted);
+  font-size:var(--body);
+  text-align:right;
+  line-height:1.55;
+}
+.clean strong {
+  display:block;
+  color:var(--ink);
+  font-size:var(--metric);
+  font-weight:var(--medium);
+  letter-spacing:-.4px;
+}
+.halo { fill:var(--halo) }
+.shell {
+  fill:var(--metal);
+  stroke:var(--edge);
+  stroke-width:var(--stroke);
+  stroke-linejoin:round;
+}
+.glass {
+  fill:var(--glass);
+  stroke:var(--edge);
+  stroke-width:var(--stroke);
+}
+.wheel { fill:var(--wheel) }
+.seam {
+  stroke:var(--detail);
+  stroke-width:var(--stroke);
+  stroke-linecap:round;
+  fill:none;
+}
+.pin circle {
+  r:var(--pin);
+  fill:var(--white);
+  stroke:var(--detail);
+  stroke-width:var(--stroke);
+}
+.pin text {
+  text-anchor:middle;
+  dominant-baseline:central;
+  font:var(--medium) var(--station) var(--font);
+  fill:var(--muted);
+}
+.pin .bad circle {
+  fill:var(--warning);
+  stroke:var(--warning);
+}
+.pin .bad text {
+  fill:var(--white);
+  font-weight:var(--bold);
+}
+.action button {
+  width:100%;
+  height:var(--cta-height);
+  justify-content:space-between;
+  padding-inline:var(--s6);
+  background:var(--brand-soft);
+  color:var(--brand-ink);
+  border-radius:var(--cta-radius);
+  font-size:17px;
+  font-weight:var(--bold);
+  letter-spacing:-.3px;
+}
+nav {
+  justify-content:space-around;
+  border-top:1px solid var(--line);
+  padding-bottom:var(--s6);
+}
+nav span {
+  width:25%;
+  flex-direction:column;
+  justify-content:center;
+  gap:var(--s1);
+  color:var(--muted);
+  font-size:var(--nav);
+  font-weight:var(--normal);
+}
+nav [aria-current] {
+  color:var(--brand);
+  font-weight:var(--bold);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="identity">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 19 12 5h9L12 19H3Z"/>
+      <path d="m10 19 9-14"/>
+    </svg>
+    Garage
+  </div>
+  <button class="switch" aria-label="Fahrzeug wechseln">
+    1 von 3
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"/>
+    </svg>
+  </button>
+</header>
+
+<section class="vehicle">
+  <h1>VW Golf VII 1.4 TSI</h1>
+  <p>03/2016 · 118.400 km · 12.900 €</p>
+</section>
+
+<main>
+  <div class="plot">
+
+    <svg class="car" viewBox="0 0 346 460" role="img"
+         aria-label="Fahrzeug in diagonaler Draufsicht.
+         Von zwölf Stationen sind 1, 2 und 11 auffällig.">
+
+      <g transform="translate(173 230) rotate(32)">
+
+        <ellipse class="halo" rx="75" ry="174"/>
+
+        <g class="wheel">
+          <rect x="-66" y="-111" width="10" height="44" rx="4"/>
+          <rect x="56" y="-111" width="10" height="44" rx="4"/>
+          <rect x="-66" y="66" width="10" height="44" rx="4"/>
+          <rect x="56" y="66" width="10" height="44" rx="4"/>
+        </g>
+
+        <path class="shell"
+          d="M0-151
+             C-36-151-54-143-58-124
+             Q-62-95-61-45
+             L-61 107
+             Q-61 137-43 145
+             Q0 157 43 145
+             Q61 137 61 107
+             L61-45
+             Q62-95 58-124
+             C54-143 36-151 0-151Z"/>
+
+        <path class="shell"
+          d="M-60-54-73-47-73-38-60-39Z
+             M60-54 73-47 73-38 60-39Z"/>
+
+        <path class="glass"
+          d="M-50-68
+             Q0-84 50-68
+             L39-32
+             Q0-40-39-32Z"/>
+
+        <path class="glass"
+          d="M-40 72
+             Q0 79 40 72
+             L49 100
+             Q0 113-49 100Z"/>
+
+        <path class="glass"
+          d="M-52-49-44-29-44 65-52 89Z
+             M52-49 44-29 44 65 52 89Z"/>
+
+        <g class="seam">
+          <path d="M-48-119Q0-130 48-119"/>
+          <path d="M-46-119-50-78M46-119 50-78"/>
+          <path d="M-46-133-27-138M46-133 27-138"/>
+          <path d="M-60 14H-44M44 14H60"/>
+          <path d="M-40-26Q0-34 40-26"/>
+          <path d="M-40 65Q0 72 40 65"/>
+          <path d="M-45 126Q0 136 45 126"/>
+          <path d="M-47 114H-33M33 114H47"/>
+        </g>
+      </g>
+
+      <!-- Die Nummern bleiben trotz Drehung aufrecht. -->
+      <g class="pin">
+        <g class="bad" transform="translate(276 65)">
+          <circle/><text>1</text>
+        </g>
+        <g class="bad" transform="translate(306 172)">
+          <circle/><text>2</text>
+        </g>
+        <g transform="translate(248 277)">
+          <circle/><text>3</text>
+        </g>
+        <g transform="translate(188 367)">
+          <circle/><text>4</text>
+        </g>
+        <g transform="translate(70 395)">
+          <circle/><text>5</text>
+        </g>
+        <g transform="translate(44 277)">
+          <circle/><text>6</text>
+        </g>
+        <g transform="translate(98 183)">
+          <circle/><text>7</text>
+        </g>
+        <g transform="translate(167 85)">
+          <circle/><text>8</text>
+        </g>
+        <g transform="translate(230 138)">
+          <circle/><text>9</text>
+        </g>
+        <g transform="translate(173 230)">
+          <circle/><text>10</text>
+        </g>
+        <g class="bad" transform="translate(281 221)">
+          <circle/><text>11</text>
+        </g>
+        <g transform="translate(106 337)">
+          <circle/><text>12</text>
+        </g>
+      </g>
+    </svg>
+
+    <section class="result">
+      <p class="eyebrow">Letzter Rundgang</p>
+      <div class="number">3</div>
+      <h2>Stellen auffällig</h2>
+    </section>
+
+    <p class="clean">
+      <strong>9 Stationen</strong>
+      ohne Befund
+    </p>
+
+  </div>
+</main>
+
+<div class="action">
+  <button>
+    Besichtigung starten
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="M4 12h16m-7-7 7 7-7 7"/>
+    </svg>
+  </button>
+</div>
+
+<nav aria-label="Hauptmenü">
+  <span aria-current="page">
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="M3 20V9l9-6 9 6v11H3ZM7 20v-8h10v8M7 16h10"/>
+    </svg>
+    Garage
+  </span>
+  <span>
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="M5 3h10l4 4v14H5ZM14 3v5h5M8 12h8M8 16h6"/>
+    </svg>
+    Berichte
+  </span>
+  <span>
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="M8 5H4v16h16V5h-4M8 3h8v4H8Z
+               M8 13l2 2 5-5M8 18h8"/>
+    </svg>
+    Checklisten
+  </span>
+  <span>
+    <svg class="icon" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 21v-2q0-5 8-5t8 5v2"/>
+    </svg>
+    Profil
+  </span>
+</nav>
+
+</body>
+</html>

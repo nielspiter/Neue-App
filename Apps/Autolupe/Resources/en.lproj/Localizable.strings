@@ -47,6 +47,8 @@
 "garage.empty.text" = "Stand in front of the car and start the inspection. Details from the ad are optional.";
 "garage.saved" = "Saved";
 "garage.newCar" = "New car";
+"garage.lastWalk" = "Last walk-around";
+"garage.newWalk" = "Start a new walk-around";
 "garage.details" = "Details";
 "ms.vin" = "VIN";
 "ms.walk" = "Walk-round";

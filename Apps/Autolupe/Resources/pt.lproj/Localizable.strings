@@ -47,6 +47,8 @@
 "garage.empty.text" = "Coloque-se à frente do carro e inicie a inspeção. Os dados do anúncio são opcionais.";
 "garage.saved" = "Guardados";
 "garage.newCar" = "Novo carro";
+"garage.lastWalk" = "Última volta";
+"garage.newWalk" = "Iniciar nova volta";
 "garage.details" = "Detalhes";
 "ms.vin" = "VIN";
 "ms.walk" = "Volta";

@@ -392,26 +392,29 @@ def garage_mf():
 
 
 def garage_p1():
-    """v2.2 (bewertung-v2.md Nr. 6): Auto + eine große Zahl + eine Hauptaktion; FIN, Draufsicht, Zeitleiste klappen auf."""
-    merk = [("Opel Astra K 1.4 Turbo", "2017 · 96.000 km", "11.800 €"), ("Škoda Octavia III 1.4 TSI", "2016 · 134.000 km", "11.400 €")]
-    ml = "".join(f'<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px">'
-                 f'<span>{a}<span style="color:var(--mute)"> · {b}</span></span><span style="{MONO}">{c}</span></div>' for a, b, c in merk)
+    """v2.4 – gemeinsamer Platz 1 nach Runde 2 (Astra „Flanke“ + blinder Prüfer, abstimmung.md): Ergebnis links, Draufsicht mit allen
+    12 Stationen rechts, benannte Befunde, Spanne, Knopf je nach Stand; FIN und Zeitleiste unter „Einzelheiten“, Fahrzeugwechsel oben."""
+    bef = [("1", "Spaltmaß Haube", False), ("2", "Lack rechts", True), ("11", "Reifenprofil", True)]
+    bl = "".join(f'<div style="display:flex;gap:10px;padding:3px 0;font-size:15px"><span style="min-width:18px;font-weight:600;color:{"var(--warn)" if a else "var(--mute)"}">{n}</span>{t}</div>'
+                 for n, t, a in bef)
     chip = f'{FLEX};gap:5px;font:500 13px var(--font);border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--bg)'
     body = (sb() + '<div style="padding:6px 20px 0">'
-            f'<div style="{FLEX};justify-content:space-between">{lab("Garage · 1 von 3")}'
+            f'<div style="{FLEX};justify-content:space-between"><span style="font:500 13px var(--font);color:var(--mute)">Garage · 1 von 3 ▾</span>'
             f'<div style="{FLEX};gap:6px"><span style="{chip}">{ic("scan", 15, 1.6)}FIN prüfen</span><span style="{chip}">+ Neues Auto</span></div></div>'
             f'{title(CAR["name"], 30, "margin-top:18px")}'
             f'<div style="font:400 14px var(--font);color:var(--mute);margin:6px 0 0">{CAR["ez"]} · {CAR["km"]} · {CAR["preis"]}</div>'
-            f'<div style="display:flex;gap:18px;align-items:center;margin-top:26px"><div style="flex:1">'
-            f'{lab("Nachverhandeln, geschätzt")}'
-            f'<div style="font:300 52px/1.05 var(--font);letter-spacing:-.03em;margin-top:4px">400–700 €</div>'
-            f'<div style="{FLEX};gap:7px;margin-top:10px;font-size:14px"><i style="width:8px;height:8px;border-radius:50%;background:var(--warn)"></i>'
-            f'3 Stellen auffällig · 9 ohne Befund</div></div>'
-            f'<div style="flex:none;opacity:.95">{car(70, nums=False, r=5)}</div></div>'
-            f'<div style="margin-top:24px">{btn("Rundgang fortsetzen · 10/12", "walk")}</div>'
-            f'<div style="{FLEX};justify-content:space-between;padding:16px 0;margin-top:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:500 15px var(--font)">'
-            f'<span>Einzelheiten</span><span style="color:var(--mute);font-size:13px">FIN · Draufsicht · Zeitleiste {ic("chev", 13, 1.6)}</span></div>'
-            f'<div style="margin-top:20px">{lab("Gemerkt")}{ml}</div></div>' + tab_p1("garage"))
+            f'<div style="display:flex;gap:10px;align-items:center;margin-top:22px"><div style="flex:1">'
+            f'{lab("Letzter Rundgang")}'
+            f'<div style="font:300 76px/1 var(--font);color:var(--warn);margin-top:2px">3</div>'
+            f'<div style="font-size:15px;margin-top:2px">Befunde · 9 ohne Befund</div>'
+            f'<div style="margin-top:12px">{bl}</div>'
+            f'<div style="margin-top:14px">{lab("Nachverhandeln, geschätzt")}</div>'
+            f'<div style="font:300 26px var(--mono);letter-spacing:-.02em">400–700 €</div></div>'
+            f'<div style="flex:none">{car(150)}</div></div>'
+            f'<div style="margin-top:20px">{btn("Rundgang fortsetzen · 10/12", "walk")}</div>'
+            f'<div style="{FLEX};justify-content:space-between;padding:16px 0;margin-top:10px;border-bottom:1px solid var(--line);font:500 15px var(--font)">'
+            f'<span>Einzelheiten</span><span style="color:var(--mute);font-size:13px">FIN · Zeitleiste {ic("chev", 13, 1.6)}</span></div></div>'
+            + tab_p1("garage"))
     return frame(body)
 
 

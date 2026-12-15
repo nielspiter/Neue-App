@@ -47,6 +47,8 @@
 "garage.empty.text" = "Ga voor de auto staan en start de keuring. Gegevens uit de advertentie zijn optioneel.";
 "garage.saved" = "Bewaard";
 "garage.newCar" = "Nieuwe auto";
+"garage.lastWalk" = "Laatste ronde";
+"garage.newWalk" = "Nieuwe ronde starten";
 "garage.details" = "Details";
 "ms.vin" = "VIN";
 "ms.walk" = "Rondgang";

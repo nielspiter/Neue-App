@@ -47,6 +47,8 @@
 "garage.empty.text" = "Stell dich vor das Auto und starte die Besichtigung. Angaben aus dem Inserat sind freiwillig.";
 "garage.saved" = "Gemerkt";
 "garage.newCar" = "Neues Auto";
+"garage.lastWalk" = "Letzter Rundgang";
+"garage.newWalk" = "Neuen Rundgang starten";
 "garage.details" = "Einzelheiten";
 "ms.vin" = "FIN";
 "ms.walk" = "Rundgang";
