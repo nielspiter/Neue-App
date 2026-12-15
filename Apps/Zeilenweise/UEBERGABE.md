@@ -1,6 +1,6 @@
 # Übergabe Zeilenweise (Übersetzer, Projekt-id uebersetzer)
 
-Stand 14.12.2026 ca. 22:10 Wien (Uhr des Weckers) · Konto 2 · Chat „1 App-Programmierung › Übersetzer (Teil 3)“ (session_017o49zAUy5SggxyhGKYnvfj) · Zweig `claude/uebersetzer-leitbild` (von hebc7k)
+Stand 15.12.2026 ca. 03:10 Wien (Uhr des Weckers) · Konto 2 · Chat „1 App-Programmierung › Übersetzer (Teil 3)“ (session_017o49zAUy5SggxyhGKYnvfj) · Zweig `claude/uebersetzer-leitbild` (von hebc7k)
 
 ## Erledigt
 - Leitbild iTranslate + Nischen-Abgleich Transkribus – `LEITBILD.md` (Aufgaben 1–4, 7, 8; App-Store-Seite nur über Suchauszüge).
@@ -34,7 +34,9 @@ Stand 14.12.2026 ca. 22:10 Wien (Uhr des Weckers) · Konto 2 · Chat „1 App-Pr
 4. Erkennungs-Probe mit gemeinfreien Kurrent-/Latein-Seiten (H3), Kosten je Seite messen (H4).
 5. check_strings (grün). Prüflauf 49338359914 (b8a37720) wurde nach 1,5 h ohne freien Mac-Rechner abgebrochen (kein Code-Fehler).
    Neuer Lauf per workflow_dispatch: 49392126209 (b31825e5, 14.12. 22:05 Wien, 2. Lauf des Tages). Durchsicht des Codes durch Unter-Agenten: keine Fehler gefunden.
-   Fehler beheben, bis grün; dann TestFlight (Workflow „TestFlight“, Ordner Zeilenweise,
+   **Lauf 49392126209 GRÜN (Bau + Tests).** TestFlight-Lauf 49443494803 gestartet 15.12. ~03:05 Wien (Ordner Zeilenweise) – Ergebnis prüfen.
+   Bildschirmfotos: nächster Bau-Commit mit `[fotos]` (nach Einbau Name/Design/Übersetzungen).
+   (erledigt) dann TestFlight (Workflow „TestFlight“, Ordner Zeilenweise,
    höchstens 1×/Tag) und Bildschirmfotos (Commit mit `[fotos]`).
 6. Name + Logo (Aufträge 19:40/19:50): eigene 8 Namen in `marke/claude-namen-1.md` (Platz 1 Ductus, 2 Lectio, 3 Tintra; Marken-/Domain-/App-Store-Prüfung
    noch offen). Astra-Auftrag `frage-name-zeilenweise-1` steht in anfrage.txt (cznay1, 14.12. ~18:05 Wien); Ergebnis `docs/qualitaet/gegenlesen/frage-name-zeilenweise-1*.md`
