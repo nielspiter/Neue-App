@@ -1,5 +1,5 @@
 import XCTest
-@testable import Astrologie
+@testable import Aspekta
 
 /// Referenzwerte aus Apps/Astrologie/tools/astro_ref.py (gleiche Rechnung in Python, dort gegen PyEphem geprüft).
 final class EphemerisTests: XCTestCase {

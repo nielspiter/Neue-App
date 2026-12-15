@@ -1,0 +1,254 @@
+import SwiftUI
+import AVFoundation
+import CoreMotion
+import CoreLocation
+import PhotoCore
+
+/// Himmel per Kamera (SOLL V1): Handy an den Himmel halten → Sonne, Mond und Planeten werden eingeblendet, auch unter dem Horizont.
+/// Lage kommt aus den Bewegungs-Sensoren, Planetenstand aus der eigenen Rechnung (Sky.swift). Kamera-Bild und Standort bleiben auf dem Gerät.
+struct SkyScreen: View {
+    let birth: BirthData?
+    @Environment(BadgeStore.self) private var badges
+    @State private var sensors = SkySensors()
+    @State private var cameraAllowed = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
+    @State private var started = false
+
+    var body: some View {
+        ZStack {
+            if started {
+                if cameraAllowed { CameraPreview().ignoresSafeArea() } else { Color.black.ignoresSafeArea() }
+                SkyOverlay(sensors: sensors, natal: birth.map { NatalChart(birth: $0).positions })
+                    .ignoresSafeArea()
+                VStack {
+                    Spacer()
+                    statusLine
+                }
+                .padding(.bottom, 110)
+            } else {
+                intro
+            }
+        }
+        .background(Ink.sheet)
+        .onDisappear { sensors.stop() }
+    }
+
+    private var intro: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Spacer()
+            Text(T("sky.title")).font(InkFont.title(28))
+            Text(T("sky.text")).font(InkFont.text()).foregroundStyle(Ink.mute)
+            Text(T("sky.private")).font(InkFont.small(12)).foregroundStyle(Ink.mute)
+            InkButton(title: T("sky.start"), systemImage: "camera.viewfinder") {
+                Task { await start() }
+            }
+            Spacer()
+            Spacer()
+        }
+        .padding(24)
+    }
+
+    private var statusLine: some View {
+        Text(sensors.location == nil ? T("sky.nolocation") : T("sky.hint"))
+            .font(InkFont.small())
+            .foregroundStyle(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(.black.opacity(0.45), in: Capsule())
+    }
+
+    @MainActor private func start() async {
+        if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
+            cameraAllowed = await AVCaptureDevice.requestAccess(for: .video)
+        } else {
+            cameraAllowed = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
+        }
+        sensors.start(fallback: birth)
+        started = true
+        badges.evaluate("sky_1", when: true)
+    }
+}
+
+/// Bewegungs-Sensoren und Standort für die Himmels-Ansicht.
+@Observable
+final class SkySensors: NSObject, CLLocationManagerDelegate {
+    /// Blickrichtung der Rückkamera: Azimut (ab Nord über Ost), Höhe, Drehung um die Blickachse.
+    var azimuth: Double = 0
+    var altitude: Double = 0
+    var roll: Double = 0
+    var location: CLLocationCoordinate2D?
+    var fallback: CLLocationCoordinate2D?
+
+    @ObservationIgnored private let motion = CMMotionManager()
+    @ObservationIgnored private let locations = CLLocationManager()
+
+    func start(fallback birth: BirthData?) {
+        if let birth { fallback = CLLocationCoordinate2D(latitude: birth.latitude, longitude: birth.longitude) }
+        locations.delegate = self
+        locations.desiredAccuracy = kCLLocationAccuracyKilometer
+        locations.requestWhenInUseAuthorization()
+        locations.requestLocation()
+        guard motion.isDeviceMotionAvailable else { return }
+        motion.deviceMotionUpdateInterval = 1.0 / 30
+        let frames = CMMotionManager.availableAttitudeReferenceFrames()
+        let frame: CMAttitudeReferenceFrame = frames.contains(.xTrueNorthZVertical) ? .xTrueNorthZVertical : .xMagneticNorthZVertical
+        motion.startDeviceMotionUpdates(using: frame, to: .main) { [weak self] data, _ in
+            guard let self, let data else { return }
+            let pose = SkyPose(rotation: data.attitude.rotationMatrix)
+            self.azimuth = pose.azimuth
+            self.altitude = pose.altitude
+            self.roll = pose.roll
+        }
+    }
+
+    func stop() {
+        motion.stopDeviceMotionUpdates()
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        location = locations.last?.coordinate
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        if manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways {
+            manager.requestLocation()
+        }
+    }
+}
+
+/// Blickrichtung aus der Lage-Matrix (Bezug: x = Nord, y = West, z = oben). Die Rückkamera schaut entlang −z des Geräts.
+struct SkyPose: Equatable {
+    var azimuth: Double
+    var altitude: Double
+    var roll: Double
+
+    init(rotation r: CMRotationMatrix) {
+        // Zeile k der Matrix = Geräte-Achse k im Bezugssystem. Umrechnen nach Ost/Nord/Oben.
+        func enu(_ x: Double, _ y: Double, _ z: Double) -> (Double, Double, Double) { (-y, x, z) }
+        let f = enu(-r.m31, -r.m32, -r.m33)
+        let right = enu(r.m11, r.m12, r.m13)
+        self.init(forward: f, right: right)
+    }
+
+    /// Aus Blickrichtung und Bildschirm-Rechts (beide in Ost/Nord/Oben).
+    init(forward f: (Double, Double, Double), right dr: (Double, Double, Double)) {
+        let rad = Double.pi / 180
+        altitude = asin(max(-1, min(1, f.2))) / rad
+        var az = atan2(f.0, f.1) / rad
+        if az < 0 { az += 360 }
+        azimuth = az
+        // Waagrechtes Rechts (wie in Sky.project) und Drehwinkel zum Bildschirm-Rechts um die Blickachse.
+        var hr = (f.1, -f.0, 0.0)
+        let n = (hr.0 * hr.0 + hr.1 * hr.1).squareRoot()
+        if n < 1e-9 { hr = (cos(az * rad), -sin(az * rad), 0) } else { hr = (hr.0 / n, hr.1 / n, 0) }
+        let cross = (hr.1 * dr.2 - hr.2 * dr.1, hr.2 * dr.0 - hr.0 * dr.2, hr.0 * dr.1 - hr.1 * dr.0)
+        let sinA = cross.0 * f.0 + cross.1 * f.1 + cross.2 * f.2
+        let cosA = hr.0 * dr.0 + hr.1 * dr.1 + hr.2 * dr.2
+        roll = atan2(sinA, cosA) / rad
+    }
+
+    static func == (a: SkyPose, b: SkyPose) -> Bool { a.azimuth == b.azimuth && a.altitude == b.altitude && a.roll == b.roll }
+}
+
+/// Einblendung: Horizont-Linie, Himmelsrichtungen, Planeten (eigene Geburts-Stellung als Ring dazu).
+struct SkyOverlay: View {
+    let sensors: SkySensors
+    let natal: [Body: EclipticPosition]?
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 30)) { timeline in
+            GeometryReader { geo in
+                let coordinate = sensors.location ?? sensors.fallback ?? CLLocationCoordinate2D(latitude: 48.2, longitude: 16.37)
+                let now = Sky.now(timeline.date, latitude: coordinate.latitude, longitude: coordinate.longitude)
+                let aspect = Double(geo.size.height / max(geo.size.width, 1))
+                ZStack {
+                    horizon(size: geo.size, aspect: aspect)
+                    ForEach(DailyReading.bodies, id: \.self) { body in
+                        if let h = now[body], let p = Sky.project(h, cameraAzimuth: sensors.azimuth, cameraAltitude: sensors.altitude,
+                                                                   roll: sensors.roll, horizontalFOV: 62, aspect: aspect) {
+                            marker(body: body, below: h.altitude < 0)
+                                .position(x: p.x * geo.size.width, y: p.y * geo.size.height)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func horizon(size: CGSize, aspect: Double) -> some View {
+        Canvas { context, _ in
+            var path = Path()
+            var started = false
+            for step in 0...72 {
+                let az = Double(step) * 5
+                guard let p = Sky.project(Horizontal(altitude: 0, azimuth: az), cameraAzimuth: sensors.azimuth, cameraAltitude: sensors.altitude,
+                                          roll: sensors.roll, horizontalFOV: 62, aspect: aspect) else { started = false; continue }
+                let pt = CGPoint(x: p.x * size.width, y: p.y * size.height)
+                if started { path.addLine(to: pt) } else { path.move(to: pt); started = true }
+            }
+            context.stroke(path, with: .color(.white.opacity(0.5)), lineWidth: 1)
+            for (az, key) in [(0.0, "sky.n"), (90.0, "sky.e"), (180.0, "sky.s"), (270.0, "sky.w")] {
+                if let p = Sky.project(Horizontal(altitude: 0, azimuth: az), cameraAzimuth: sensors.azimuth, cameraAltitude: sensors.altitude,
+                                       roll: sensors.roll, horizontalFOV: 62, aspect: aspect) {
+                    context.draw(Text(T(key)).font(.system(size: 13, weight: .semibold)).foregroundColor(.white),
+                                 at: CGPoint(x: p.x * size.width, y: p.y * size.height - 12))
+                }
+            }
+        }
+    }
+
+    private func marker(body: Body, below: Bool) -> some View {
+        VStack(spacing: 4) {
+            Circle()
+                .fill(body == .sun ? Ink.sun : Color.white)
+                .frame(width: body == .sun || body == .moon ? 18 : 10, height: body == .sun || body == .moon ? 18 : 10)
+                .opacity(below ? 0.45 : 1)
+            Text(TransitText.body(body))
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.white)
+            if let natal, let p = natal[body] {
+                Text(T("sky.natal", TransitText.degree(p.longitude)))
+                    .font(.system(size: 10))
+                    .foregroundStyle(.white.opacity(0.8))
+            }
+            if below {
+                Text(T("sky.below")).font(.system(size: 10)).foregroundStyle(.white.opacity(0.7))
+            }
+        }
+        .shadow(color: .black.opacity(0.4), radius: 3)
+    }
+}
+
+/// Live-Bild der Rückkamera (nur Anzeige, nichts wird gespeichert oder gesendet).
+struct CameraPreview: UIViewRepresentable {
+    final class PreviewView: UIView {
+        override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
+        var previewLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
+        let session = AVCaptureSession()
+    }
+
+    func makeUIView(context: Context) -> PreviewView {
+        let view = PreviewView()
+        view.previewLayer.session = view.session
+        view.previewLayer.videoGravity = .resizeAspectFill
+        let session = view.session
+        DispatchQueue.global(qos: .userInitiated).async {
+            session.beginConfiguration()
+            if let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
+               let input = try? AVCaptureDeviceInput(device: device), session.canAddInput(input) {
+                session.addInput(input)
+            }
+            session.commitConfiguration()
+            session.startRunning()
+        }
+        return view
+    }
+
+    func updateUIView(_ uiView: PreviewView, context: Context) {}
+
+    static func dismantleUIView(_ uiView: PreviewView, coordinator: ()) {
+        let session = uiView.session
+        DispatchQueue.global(qos: .userInitiated).async { session.stopRunning() }
+    }
+}

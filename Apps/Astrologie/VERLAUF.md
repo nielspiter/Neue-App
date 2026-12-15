@@ -11,3 +11,4 @@
 | 14.12.2026 ca. 22:15 | Konto 2 | Stündliche Runde; Aufträge 22:00/22:10 (Engstellen zuerst) | 3 eigene App-Symbole (SVG) vorab; Astra-Namensauftrag weiter in der Warteschlange (frage-name-, Vorrang) |
 | 14.12.2026 ca. 23:30 | Konto 2 | Stündliche Runde; Astra-Namen da; Projektstandard Design 23:25 | Runde 1 blind bewertet (SkyTally/Aspekta vorne, Sextant verworfen), Runde 2 eingereiht |
 | 15.12.2026 ca. 03:30 | Konto 2 | Stündliche Runden 23–02 Uhr (gesammelt); Astra Runde 2 da | Name Aspekta gewählt, Markenidee, Symbole v2 nach Projektstandard, Astra-Symbolauftrag |
+| 15.12.2026 ca. 05:30 | Konto 2 (Teil 2) | Übergabe Teil 2: „alle Apps wie üblich ausarbeiten, ohne Pause“ | App-Ordner Aspekta gebaut (6 Bildschirme, Proxy-Rezept + Test, 8 Sprachen), erster CI-Lauf; Astra-Symbol noch ausstehend |

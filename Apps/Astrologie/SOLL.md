@@ -1,6 +1,6 @@
 # Soll-Konzept: Aspekta – Astro-Tagebuch (Projekt „astrologie“; Name gewählt 15.12.2026, marke/abstimmung.md)
 
-Stand: 14.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: noch kein Code · Punktzahl: – (noch nichts gebaut) · Vermerk: Vorsprung ungeprüft
+Stand: 15.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: erster App-Ordner (Heute, Horoskop, Himmel, Tagebuch, Vergleich, Profil), CI-Lauf 1 · Punktzahl: – (noch nichts gebaut) · Vermerk: Vorsprung ungeprüft
 
 Quellen: `Apps/Astrologie/LEITBILD.md` (Co–Star, Vergleich Nebula, CHANI), Startauftrag `koordination/start/astrologie.md`,
 Entscheidungen `koordination/entscheidungen/astrologie.md`, Hürden `koordination/HUERDEN.md`.
@@ -95,7 +95,8 @@ Stärkste Alternative: Co–Star gratis; kostenlose Web-Rechner (astro.com) für
 |---|---|---|---|
 | Geburtsdatum, -zeit, -ort, Name | **nein** | – | Berechnung auf dem Gerät |
 | Ortssuche (Suchwort) | ja | bei der Eingabe des Geburtsorts, an Apple (Karten-Suche des Systems) | Koordinaten + Zeitzone finden |
-| Tagebuch-Foto (verkleinert) + Tagebuch-Satz | ja, nur mit Abo und Zustimmung | beim Speichern, an unseren Proxy → KI-Anbieter, nichts gespeichert | Stichworte/Stimmung lesen |
+| Tagebuch-Foto (verkleinert) | ja, mit Zustimmung (3 gratis, danach Abo) | beim Tagebuch-Foto, an unseren Proxy → KI-Anbieter, nichts gespeichert | Stichworte/Stimmung lesen |
+| Tagebuch-Satz und Stimmung | **nein** (geändert 15.12.: Satz bleibt auf dem Gerät) | – | Muster-Bericht auf dem Gerät |
 | Frage an „Frag deinen Himmel“ + Liste der Planetenstände (Zeichen/Grad, ohne Datum/Ort) | ja, nur mit Abo | beim Fragen, Proxy → KI | Antwort schreiben |
 | Kamera-Bild Himmel | **nein** | – | nur Anzeige |
 | Lage-Sensoren, Standort (ungefähr) | **nein** | – | Himmel-Berechnung auf dem Gerät |

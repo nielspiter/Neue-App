@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "Aspekta uses the camera for your journal photo and to show planets in the real sky.";
+"NSLocationWhenInUseUsageDescription" = "Aspekta calculates on your iPhone where the Sun, Moon and planets are above you right now. Your location never leaves the device.";
