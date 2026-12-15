@@ -128,9 +128,11 @@ struct LichtView: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 14) {
                 Text("\(nr)")
-                    .font(Schrift.wert)
-                    .foregroundStyle(Farbe.marke(b.art))
-                    .frame(width: 18, alignment: .leading)
+                    .font(.system(.footnote, design: .rounded, weight: .semibold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 26, height: 26)
+                    .background(Farbe.marke(b.art), in: Circle())
+                    .alignmentGuide(.firstTextBaseline) { d in d[VerticalAlignment.center] + 5 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(BefundText.titel(b.art))
                         .font(Schrift.text)

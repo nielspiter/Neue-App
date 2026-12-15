@@ -88,11 +88,11 @@ struct ProbestreifenView: View {
                             ZStack(alignment: .bottomLeading) {
                                 Color.clear
                                 Text(BefundText.streifen[i])
-                                    .font(Schrift.etikett)
-                                    .padding(.horizontal, 5).padding(.vertical, 3)
-                                    .background(Color.black)
+                                    .font(.system(.subheadline, design: .rounded, weight: .medium))
+                                    .padding(.horizontal, 7).padding(.vertical, 3)
+                                    .background(Color.black.opacity(0.62), in: Capsule())
                                     .foregroundStyle(.white)
-                                    .padding(5)
+                                    .padding(6)
                             }
                             .contentShape(Rectangle())
                             .overlay(Rectangle().stroke(i == gewaehlt ? Farbe.gelb : .clear, lineWidth: 4))
