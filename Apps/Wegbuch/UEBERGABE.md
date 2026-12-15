@@ -14,6 +14,8 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch ·
      Einordnen („Tachostand Ende vorschlagen“); Tacho-Erinnerung Monatsende.
   3) STORE.md: Beschreibung FR/ES/IT/PT/NL/PL, Gegenlesen (`qa/frei_llm.py`).
   4) Prüflauf, sobald `Wegbuch` in `scripts/aktive_apps.txt` (fehlt weiter; Steuerung gebeten, nichts unter scripts/ ändern).
+  Nachfolger Teil 5: session_017o49zATbVHTyg7KUfR1EzF, Wecker trig_017ETKz5avnLudBX5E6hmdF5. Alte Wecker trig_01SUmgMhYxdPpWnQBa2sUBvT (Teil 4)
+  und trig_01Gzs9qrN9VRrcXwLPAjQvd7 (Teil 3) ließen sich nicht löschen (Freigabe fehlt) – doppelt, aber harmlos; Steuerung/Inhaber bitte löschen.
 - 15.12.2026 ~03:30 Wien (Konto 2, Teil 4): **Store-Paket Entwurf** `STORE.md` (neu): Regeln (kein „finanzamtsicher“, ehrlicher Datenschutz,
   keine Konkurrenten), Name/Untertitel = Markenzeile „Jede Fahrt. Ein Fahrtenbuch.“/Werbetext in 8 Sprachen (Längen nachgezählt),
   Stichwörter DE/EN, Beschreibung DE/EN. Offen: Beschreibung in 6 weiteren Sprachen, Gegenlesen, Store-Bilder nach Prüflauf.
