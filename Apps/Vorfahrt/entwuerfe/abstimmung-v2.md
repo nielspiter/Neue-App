@@ -66,3 +66,18 @@ die Text-Menüleiste ohne Symbole.
 Folgerung (Annahme, Abstimmung bis 3 Runden): Frage und Ergebnis bleiben V2. Für Heute, Themen, Kamera, Ich wartet die Entscheidung auf Astras
 Blindbewertung derselben Tafeln (frage-design-fuehrerschein-v2-1). Nennen beide denselben Platz 1 → einbauen. Sonst Runde 2.
 Sofort umgesetzt werden nur Fehlerkorrekturen/Ideen ohne Streit (Liste oben: Prüfungsregel zwei 5-Punkte-Fehler sichtbar, Themen nach „zuerst üben“).
+
+## Astra-Blindbewertung (frage-design-fuehrerschein-v2-1, 15.12. 02:10 UTC) und Runde 2 = gemeinsame Summe (Teil 4, 15.12.)
+Astra blind Platz 1: Heute K2 (Astra-b), Frage K3 (Astra-a), Ergebnis K1 (Astra-a), Themen K2 (Astra-a), Kamera K1 (Astra-a), Ich K1 (V2).
+Gleicher Platz 1 wie Claude nur bei **Themen (Astra-a)**. Runde 2 (Annahme, spart eine weitere Astra-Runde): Summe beider Blindbewertungen derselben Tafeln.
+
+| Bildschirm | K1 | K2 | K3 | K4 | K5 | Sieger (Summe Claude + Astra) | Entscheidung |
+|---|---|---|---|---|---|---|---|
+| Heute | 167 | 175 | 143 | 161 (V2) | **182** | K5 = **V4** | V4 einbauen (+ Astra: kein Prognose-Leerzustand, konkreter Wiedereinstieg) |
+| Frage | 157 | 168 (V2) | 170 | 170 | 158 | Gleichstand Astra-a/V4, V2 −2 | Kein klarer Sieger (≤ 2 Punkte) → **V2 bleibt**; übernehmen: Hinweis „Mehrere Antworten möglich“, Erklärung als Folgezustand |
+| Ergebnis | 173 | 156 | 162 | **178** (V2) | 151 | K4 = **V2** | bleibt (eingebaut); + Punkte je Frage (schon da), „alle Antworten ansehen“ |
+| Themen | 140 | **173** | 159 | 153 | 164 (V2) | K2 = **Astra-a** „Lernstrecke“ | einbauen, in Schwarz/Gelb (Grundstil Etappe), Themenliste + Suche darunter (Astra-Einwand) |
+| Kamera | **180** | 145 | 152 | 171 (V2) | 175 | K1 = **Astra-a** „Schild verstanden“ | einbauen (Verkehrsskizze + „Falsches Schild erkannt?“), Foto + Gratisgrenze aus V2 behalten |
+| Ich | **174** (V2) | 154 | 156 | 146 | 172 | K1 = **V2** | bleibt (eingebaut) |
+
+Grundstil bleibt „Etappe“ (Schwarz/Weiß, Markengelb nur Markierung): Astras Violett-Vorschlag ist nicht blind gewonnen (Gesamtsieger je Bildschirm gemischt).

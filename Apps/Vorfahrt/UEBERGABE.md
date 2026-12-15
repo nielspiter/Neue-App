@@ -25,6 +25,15 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
   Neuer Prüflauf 49390977284 (Lauf-Zweig neu gesetzt) prüft das. Nächste Runde laut SOLL 9c: Freitextsuche, Abgabe-Sperre, Kurz-Tipp.
 - Astra: kein Ergebnis für frage-name-fuehrerschein-1 / frage-design-fuehrerschein-entwurf-1 bisher; nur dispatchen, wenn kein Konzept-Gegenlesen läuft.
 
+## Für den Nachfolger „… (Teil 5)“ (Stand 15.12. ~04:10 Wien = 03:10 UTC)
+Prüflauf 49443440400 **GRÜN** (Ergebnis-Regel). Name: Astra Runde 3 bestätigt **Etavo + Etappen-E** → Namenssuche abgeschlossen (nur noch Markenprüfung = Hürde).
+Design v2 entschieden (entwuerfe/abstimmung-v2.md, letzter Abschnitt): **Heute → V4**, **Themen → Astra-a „Lernstrecke“**, **Kamera → Astra-a „Schild verstanden“**;
+Frage, Ergebnis, Ich bleiben V2. Bilder: entwuerfe/bilder/heute-V4.jpg, entwuerfe/astra/themen-a.jpg, entwuerfe/astra/kamera-a.jpg (HTML in astra/html/).
+1. Diese drei Bildschirme in SwiftUI bauen (TodayView, TopicsView, SignView), Grundstil Etappe (Style.swift) – keine violetten Knöpfe. Nur vorhandene T()-Schlüssel
+   oder neue in tools/texte.py (8 Sprachen, dann python3 tools/texte.py + scripts/check_strings.py). Kein Prognose-Wert, solange < 1 Übungsprüfung (Leerzustand).
+2. Frage: Hinweis „Mehrere Antworten möglich“ ergänzen. Danach Prüflauf (Lauf-Zweig neu setzen wie oben), dann Store-Bildschirmfotos (8 Sprachen).
+3. TestFlight: weiter warten auf Antwort koordination/projektseite/antworten/fuehrerschein-appstore-eintrag* (cznay1). Fragen 210 → 250 (tools/fragen.py).
+
 ## Stand Teil 4 (15.12. ~04:15 Wien)
 - Punkt 4 erledigt: Store-Texte **Fassung 2** (store/texte.md; alt: store/texte-fassung1.md) nach Astra-Gegenlesen: „in Deutschland“ + Klasse B im Namen,
   kein Preis im Text, keine Bestehens-Versprechen, Kauf-Zeile (Einmalkauf hebt Tageslimits auf), Stichwörter < 100 Bytes, NL-Hinweis Prüfungssprache.
