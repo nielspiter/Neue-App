@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024" height="1024">
+  <title>Pictolex – Das eigene Bildwörterbuch</title>
+
+  <rect width="1024" height="1024" fill="#141414"/>
+
+  <!-- Linke Buchseite -->
+  <path fill="#EDEEF0"
+        d="M128 228
+           Q306 185 492 270
+           V824
+           Q311 744 128 782 Z"/>
+
+  <!-- Rechte Buchseite -->
+  <path fill="#EDEEF0"
+        d="M532 270
+           Q718 185 896 228
+           V782
+           Q713 744 532 824 Z"/>
+
+  <!-- Ganzer Apfel -->
+  <path fill="#D7261E"
+        d="M310 441
+           C264 412 212 431 199 487
+           C184 550 221 652 267 662
+           C285 666 296 655 310 655
+           C325 655 338 666 355 662
+           C401 651 437 550 422 487
+           C409 431 357 412 310 441 Z"/>
+
+  <!-- Blatt -->
+  <path fill="#141414"
+        d="M309 417
+           Q310 344 391 340
+           Q389 408 309 417 Z"/>
+
+  <!-- Wort- und Satzbänder -->
+  <g transform="rotate(-8 715 513)" fill="#1747A6">
+    <path d="M605 374 H850 L838 438 H593 Z"/>
+    <path d="M605 482 H818 L806 546 H593 Z"/>
+    <path d="M605 590 H775 L763 654 H593 Z"/>
+  </g>
+</svg>

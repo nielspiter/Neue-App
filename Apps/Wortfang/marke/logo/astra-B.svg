@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024" height="1024">
+  <title>Pictolex – Das fotografische P</title>
+
+  <rect width="1024" height="1024" fill="#EDEEF0"/>
+
+  <!-- P mit ausgesparter Bildlandschaft -->
+  <path fill="#1747A6" fill-rule="evenodd"
+        d="M245 146
+           H602
+           C748 146 826 232 826 380
+           C826 537 743 632 602 632
+           H414
+           V842
+           L242 878
+           V149
+           Q242 146 245 146 Z
+
+           M414 272
+           H584
+           C653 272 688 309 688 380
+           Q688 423 670 452
+           L612 398
+           L566 444
+           L499 366
+           L414 462 Z"/>
+
+  <!-- Sonne / fotografischer Akzent -->
+  <circle cx="580" cy="335" r="39" fill="#D7261E"/>
+</svg>
