@@ -9,7 +9,7 @@
   "von": "1 App-Programmierung › Börse (Teil 5, Konto 2)",
   "ampel": "gruen",
   "fortschritt": 52,
-  "stand": "Abstimmung Runde 2 eingebaut: Wissen am eigenen Beleg, Auswertung „Von je 100 €“, Prüfmaske mit Einzelbestätigung; Prüflauf läuft; Übersetzungs-Gegenlesen von Astra wird eingearbeitet.",
+  "stand": "Drei Bildschirme nach gemeinsamer Wahl eingebaut, Prüflauf grün; Übersetzungen nach Astra-Prüfung überarbeitet. Warten auf Astra Runde 3 und den App-Eintrag bei Apple.",
   "stand_datum": "2026-12-15",
   "naechstes": "Astra Runde 3 (Depot, Position, Ausschüttungen) abholen und einbauen; Prüflauf auswerten; Testversion, sobald der App-Eintrag bei Apple da ist.",
   "niels_muss": "App-Eintrag „Belego“ bei Apple anlegen (Frage boerse-appstore-eintrag, ca. 3 Minuten) – dann kommt die Testversion aufs iPhone.",
@@ -415,9 +415,11 @@
     },
     {
       "titel": "Astra-Übersetzungsprüfung (frage-uebersetzung-boerse-1) einarbeiten",
-      "status": "in_arbeit",
+      "status": "erledigt",
       "datum": "2026-12-15",
-      "stunden": 2
+      "stunden": 2,
+      "stunden_ist": 0.5,
+      "ergebnis": "307 von 322 Hinweisen übernommen, IT Lei-Form, PL neutral, STORE.md angeglichen (Apps/Boerse/marke/uebersetzung-astra-1.md)"
     }
   ],
   "meilensteine": [
