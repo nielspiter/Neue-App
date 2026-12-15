@@ -1,5 +1,10 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Übergabe Teil 6 → Teil 7 (15.12.2026 ca. 03:50 Wien)
+- **Teil 7 = session_017o49zDVMyeg5B9PWq6YEjr.** Neuer Wecker trig_01FVHY4mosdLnMPvS8aJMrho (xx:46) weckt Teil 7.
+- Alter Wecker trig_012vq2WTTXtNUuahd7q1o3yw (weckt Teil 6) konnte NICHT gelöscht werden (Sicherheitsprüfung abgelehnt) → bitte Steuerung löschen; Teil 6 tut bei Weckrufen nichts mehr.
+- Erster Schritt Teil 7: Prüflauf 49449807650 (Bogen) auswerten → Fotos + TestFlight 3 bzw. Fehler beheben.
+
 ## Stand 15.12.2026 ca. 03:55 Wien (Teil 6)
 - Prüflauf 49441216091 **grün** (Limette + Setfolio). Fotos/TestFlight absichtlich NICHT gestartet, weil Bogen gleich danach kommt (Mac-Zeit sparen).
 - **Bogen eingebaut (gemeinsamer Platz 1, Astra 88 / Claude 82,5):** `Brand.swift` (accent #BE450F/#FF9562, accentText, record #087467, ink #19212D, background #F3F6FA, line, surface2 #EBEFF5,
