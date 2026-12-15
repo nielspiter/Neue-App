@@ -185,6 +185,9 @@
 "pick.budget.less" = "Mniejszy budżet";
 "pick.budget.more" = "Większy budżet";
 "pick.free" = "To wykorzysta darmową propozycję %d z %d.";
+"profile.quota" = "Zostało %d z %d darmowych propozycji";
+"profile.quota.after" = "Potem potrzebna jest subskrypcja (roczna lub miesięczna, bez tygodniowej), z możliwością rezygnacji w każdej chwili. Pokoje i plany zostają także bez subskrypcji.";
+"profile.quota.cta" = "Zobacz plany i ceny";
 "rooms.book" = "Księga pomieszczeń";
 "plan.next.title" = "Następnie";
 "plan.rest" = "Potem";

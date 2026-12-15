@@ -185,6 +185,9 @@
 "pick.budget.less" = "Minder budget";
 "pick.budget.more" = "Meer budget";
 "pick.free" = "Hiervoor gebruikt u gratis voorstel %d van %d.";
+"profile.quota" = "%d van %d gratis voorstellen over";
+"profile.quota.after" = "Daarna heeft u een abonnement nodig (jaar of maand, geen weekabonnement), altijd opzegbaar. Uw ruimtes en plannen blijven ook zonder abonnement.";
+"profile.quota.cta" = "Abonnementen en prijzen bekijken";
 "rooms.book" = "Ruimteboek";
 "plan.next.title" = "Hierna";
 "plan.rest" = "Daarna";

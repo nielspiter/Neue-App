@@ -185,6 +185,9 @@
 "pick.budget.less" = "Less budget";
 "pick.budget.more" = "More budget";
 "pick.free" = "This uses free proposal %d of %d.";
+"profile.quota" = "%d of %d free proposals left";
+"profile.quota.after" = "After that you need a subscription (yearly or monthly, no weekly plan), cancel anytime. Your rooms and plans stay even without one.";
+"profile.quota.cta" = "See plans and prices";
 "rooms.book" = "Room book";
 "plan.next.title" = "Up next";
 "plan.rest" = "After that";

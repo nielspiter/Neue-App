@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil als Datenblatt (Grundriss, Profil P1): oben ehrlich, was das Foto verlässt und was auf dem iPhone bleibt,
-/// Gratis-Vorschläge als Kästchen, Sprache (sofort wirksam), Wohnsituation, gespeicherte Daten, Abzeichen;
+/// Profil (Grundriss, gemeinsame Wahl Profil V2, frage-design-wohnidee-alle-4): oben der Gratis-Block als klar bedienbarer
+/// Zugang zum Abo mit ehrlicher Folge, dann Sprache (sofort wirksam), Datenblatt „Was wird übertragen?“, Wohnsituation, Daten, Abzeichen;
 /// dazu die Kern-Einstellungen (Abo als schlichte Zeilen, Datenschutz, Hilfe, Rechtliches).
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
@@ -21,21 +21,12 @@ struct ProfileScreen: View {
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 4, leading: Grundriss.gutter, bottom: 4, trailing: Grundriss.gutter))
                 }
-                Section {
-                    dataRow(T("profile.leaves.photo"), T("profile.leaves.photo.v"))
-                    dataRow(T("profile.leaves.input"), T("profile.leaves.input.v"))
-                    dataRow(T("profile.leaves.rooms"), T("profile.leaves.rooms.v"))
-                } header: {
-                    SectionLabel(T("profile.leaves"))
-                } footer: {
-                    Text(T("profile.ai.body"))
-                }
                 if !core.purchases.hasAccess, core.gate.freeScans > 0 {
                     Section {
-                        freeBoxes
-                    } header: {
-                        SectionLabel(T("profile.free"))
+                        quotaBlock.padding(.horizontal, Grundriss.gutter).padding(.vertical, 4)
                     }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 }
                 Section {
                     Picker(selection: $language) {
@@ -49,6 +40,15 @@ struct ProfileScreen: View {
                     SectionLabel(T("profile.language"))
                 } footer: {
                     Text(T("profile.language.footer"))
+                }
+                Section {
+                    dataRow(T("profile.leaves.photo"), T("profile.leaves.photo.v"))
+                    dataRow(T("profile.leaves.input"), T("profile.leaves.input.v"))
+                    dataRow(T("profile.leaves.rooms"), T("profile.leaves.rooms.v"))
+                } header: {
+                    SectionLabel(T("profile.leaves"))
+                } footer: {
+                    Text(T("profile.ai.body"))
                 }
                 Section {
                     let housing = OnboardingStore.load()["housing"]
@@ -92,6 +92,37 @@ struct ProfileScreen: View {
         }
         .listRowBackground(Grundriss.card)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Gratis-Block (Profil V2 + Astra-Verbesserung): Akzentrahmen, „2 von 3 Gratis-Vorschlägen übrig“, Kästchen,
+    /// ehrliche Folge und ein sichtbarer Pfeil; tippen öffnet die Bezahlseite.
+    private var quotaBlock: some View {
+        Button { core.isPaywallPresented = true } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("profile.quota", core.gate.freeScansLeft, core.gate.freeScans))
+                        .font(Grundriss.heading)
+                        .foregroundStyle(Grundriss.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Image(systemName: "arrow.right").foregroundStyle(Grundriss.accent)
+                }
+                freeBoxes
+                Text(T("profile.quota.after"))
+                    .font(Grundriss.note)
+                    .foregroundStyle(Grundriss.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("profile.quota.cta"))
+                    .font(Grundriss.rowTitle)
+                    .foregroundStyle(Grundriss.accent)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .grundrissBox(accented: true)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("profile.quota")
     }
 
     /// Gratis-Vorschläge als Kästchen: gefüllt = verbraucht, leer = noch übrig.

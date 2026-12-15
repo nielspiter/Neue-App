@@ -185,6 +185,9 @@
 "pick.budget.less" = "Menos orçamento";
 "pick.budget.more" = "Mais orçamento";
 "pick.free" = "Isto usa a proposta grátis %d de %d.";
+"profile.quota" = "%d de %d propostas grátis restantes";
+"profile.quota.after" = "Depois precisa de uma subscrição (anual ou mensal, sem semanal), cancelável a qualquer momento. Os seus espaços e planos ficam mesmo sem subscrição.";
+"profile.quota.cta" = "Ver planos e preços";
 "rooms.book" = "Livro dos espaços";
 "plan.next.title" = "A seguir";
 "plan.rest" = "Depois";

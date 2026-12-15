@@ -185,6 +185,9 @@
 "pick.budget.less" = "Meno budget";
 "pick.budget.more" = "Più budget";
 "pick.free" = "Questo usa la proposta gratuita %d di %d.";
+"profile.quota" = "%d di %d proposte gratuite rimaste";
+"profile.quota.after" = "Dopo serve un abbonamento (annuale o mensile, nessun settimanale), disdicibile quando vuoi. Stanze e piani restano anche senza abbonamento.";
+"profile.quota.cta" = "Vedi piani e prezzi";
 "rooms.book" = "Registro delle stanze";
 "plan.next.title" = "Prossimamente";
 "plan.rest" = "Dopo";

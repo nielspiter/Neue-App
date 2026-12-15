@@ -185,6 +185,9 @@
 "pick.budget.less" = "Weniger Budget";
 "pick.budget.more" = "Mehr Budget";
 "pick.free" = "Dafür nutzen Sie %d von %d Gratisvorschlägen.";
+"profile.quota" = "%d von %d Gratis-Vorschlägen übrig";
+"profile.quota.after" = "Danach brauchen Sie ein Abo (Jahr oder Monat, kein Wochenabo), jederzeit kündbar. Ihre Räume und Pläne bleiben auch ohne Abo erhalten.";
+"profile.quota.cta" = "Abos und Preise ansehen";
 "rooms.book" = "Raumbuch";
 "plan.next.title" = "Als Nächstes";
 "plan.rest" = "Danach";

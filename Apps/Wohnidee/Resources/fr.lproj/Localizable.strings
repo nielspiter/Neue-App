@@ -185,6 +185,9 @@
 "pick.budget.less" = "Moins de budget";
 "pick.budget.more" = "Plus de budget";
 "pick.free" = "Cela utilise la proposition gratuite %d sur %d.";
+"profile.quota" = "%d propositions gratuites sur %d restantes";
+"profile.quota.after" = "Ensuite, un abonnement est nécessaire (annuel ou mensuel, pas d’hebdomadaire), résiliable à tout moment. Vos pièces et plans restent même sans abonnement.";
+"profile.quota.cta" = "Voir les abonnements et prix";
 "rooms.book" = "Carnet des pièces";
 "plan.next.title" = "Ensuite";
 "plan.rest" = "Ensuite";
