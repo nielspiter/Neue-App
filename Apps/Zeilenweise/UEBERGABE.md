@@ -1,6 +1,6 @@
 # Übergabe Zeilenweise (Übersetzer, Projekt-id uebersetzer)
 
-Stand 15.12.2026 ca. 03:40 Wien (Uhr des Weckers) · Konto 2 · Chat „1 App-Programmierung › Übersetzer (Teil 3)“ (session_017o49zAUy5SggxyhGKYnvfj) · Zweig `claude/uebersetzer-leitbild` (von hebc7k)
+Stand 15.12.2026 ca. 03:45 Wien · Konto 2 · Chat „1 App-Programmierung › Übersetzer (Teil 4)“ (session_017o49zDpHGbiZ7AWfKZoS9p) · Zweig `claude/uebersetzer-leitbild` (von hebc7k)
 
 ## Erledigt
 - Leitbild iTranslate + Nischen-Abgleich Transkribus – `LEITBILD.md` (Aufgaben 1–4, 7, 8; App-Store-Seite nur über Suchauszüge).
@@ -21,6 +21,22 @@ Stand 15.12.2026 ca. 03:40 Wien (Uhr des Weckers) · Konto 2 · Chat „1 App-Pr
   Tests (`Tests/ZeilenweiseTests.swift`), Bildschirmfoto-Liste, Symbol (Platzhalter), `docs/zeilenweise/privacy.html|support.html`.
   Proxy-Rezept: `target_language` (Tests 95/95). `scripts/aktive_apps.txt` auf diesem Zweig = nur Zeilenweise.
   Übersetzungen FR/ES/IT/PT/NL/PL von Unter-Agenten (Skripte im Scratchpad, nicht dauerhaft); zweites Gegenlesen steht noch aus.
+
+## Stand Teil 4 (15.12. ~03:45 Wien) – für den Nachfolger zuerst lesen
+- **Name ManuLinea eingebaut** (d5177684): CFBundleDisplayName, Kamera-Text, 8 × Localizable/InfoPlist, Startseite, Export-Name, privacy/support,
+  `marke/store-texte.md` (Name + Untertitel 8 Sprachen). Ordner/Bundle-ID/Proxy/Kauf-IDs bleiben `zeilenweise`.
+- Alegreya/Sometype-Schriften + UIAppFonts entfernt; dunkler Akzent #B444AF (Weiß 4,8:1). Stilregister: Zeile „ManuLinea … UV-Licht“ (Platz 1, reserviert).
+- **Logo Runde 1** (`marke/abstimmung-logo.md`, `marke/logo/`): Astra A/C umgefärbt + 3 Claude-Symbole, blind bewertet (Unter-Agent: K1 25/30 vorn).
+  Verbessert zu **K1b** `claude-3b-zeile-abschrift.svg` (Handschrift-Karte + Abschrift-Blöcke auf UV-Orchidee) = **vorläufiges AppIcon** (icon.png),
+  `icon_motif.py` entfernt. Astra `frage-logo-manulinea-1` eingereiht (cznay1) → Ergebnis gemeinsam bewerten, bis 3 Runden, Platz 1 einsetzen.
+  Render-Skript für Tafeln lag im Scratchpad (Playwright: SVG → PNG, Tafel mit 260/60/40 px) – bei Bedarf neu schreiben.
+- **Astras Inhaltspunkte eingebaut**: Latein-Ebene „Aufgelöst“ (`layer.resolved`), Personen-Karte nimmt Ereignisse nur aus selbst zugeordneten Seiten
+  (keine Verschmelzung gleicher Namen), Abo-Text „bis zu 300 Seiten im Monat“ statt „unbegrenzt“, Paket **100 Seiten** (`zeilenweise.pages100`),
+  Wörterbuch: Fundstellen-Karte „In Ihren Seiten gefunden“ + „Gefunden in: <Seite>“ statt Daumenregister A–Z. Lineal hatte schon keine Prozentzahl.
+  Offen: doppelter Foto-Einstieg (großer Knopf + Menü) prüfen; Ich ruhiger (Preistabelle raus aus Einstellungen).
+- **Diese Swift-Änderungen sind noch NICHT gebaut** (alle [skip ci]). Bau-Lauf 49444337078 + Bildschirmfotos 49444422672 (Commit 94074554) und
+  TestFlight 49443494803 standen 03:45 noch in der Warteschlange (kein freier Mac). Danach: nächster Bau-Lauf mit `[fotos]` über alles (Lauf 2 des Tages).
+- Danach: Design-Blindtest mit den neuen Bildschirmfotos (Unter-Agent + Astra, Cal-AI-Bezug), App-Store-Beschreibung je Sprache.
 
 ## Stand Teil 3 (15.12. ~03:40 Wien) – für Teil 4 zuerst lesen
 - **Name gewählt: ManuLinea** (`marke/abstimmung-name.md`; Claude + Astra + blinder Zweitbewerter). Noch NICHT in der App umgesetzt:
