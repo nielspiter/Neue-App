@@ -18,14 +18,12 @@ struct ReadyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Kicker(T("ready.kicker"), color: Palette.ink)
+                    Kicker(T("ready.kicker"))
                     Text(T("ready.title"))
-                        .font(Typo.screenTitle())
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .titleStyle()
                     Text(T("ready.sub"))
                         .font(Typo.body())
-                        .foregroundStyle(Palette.mute)
+                        .foregroundStyle(Palette.sub)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 24)
@@ -35,17 +33,17 @@ struct ReadyView: View {
                         let step = steps[i]
                         HStack(alignment: .top, spacing: 14) {
                             Text("\(i + 1)")
-                                .font(Typo.amount(18))
-                                .foregroundStyle(Palette.onAccent)
+                                .font(Typo.bodyBold().monospacedDigit())
+                                .foregroundStyle(i == 0 ? Palette.onAccent : Palette.ink)
                                 .frame(width: 34, height: 34)
-                                .background(Palette.accent)
+                                .background(Circle().fill(i == 0 ? Palette.accent : Palette.soft))
                             VStack(alignment: .leading, spacing: 3) {
                                 Label(step.1, systemImage: step.0)
                                     .font(Typo.rowTitle())
                                     .foregroundStyle(Palette.ink)
                                 Text(step.2)
                                     .font(Typo.note())
-                                    .foregroundStyle(Palette.mute)
+                                    .foregroundStyle(Palette.sub)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 0)
@@ -53,28 +51,29 @@ struct ReadyView: View {
                         .padding(.vertical, 12)
                         .accessibilityElement(children: .combine)
                         if i < steps.count - 1 {
-                            DashedRule()
+                            Hairline()
                         }
                     }
                 }
-                .bon(padding: 16)
+                .panel(padding: 18)
 
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.title3)
+                        .font(.system(size: 18, weight: .regular))
                         .foregroundStyle(Palette.ink)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(T("ready.fast.title"))
-                            .font(Typo.bodyBold(16))
+                            .font(Typo.bodyBold())
+                            .foregroundStyle(Palette.ink)
                         Text(T("ready.fast.text"))
                             .font(Typo.note())
+                            .foregroundStyle(Palette.sub)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .foregroundStyle(Palette.ink)
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .dashedBox()
+                .softFill(Palette.tint, radius: 16)
                 .accessibilityElement(children: .combine)
             }
             .padding(.horizontal, 20)
@@ -94,6 +93,6 @@ struct ReadyView: View {
             .padding(.vertical, 12)
             .background(Palette.bg)
         }
-        .steelBackground()
+        .screenBg()
     }
 }

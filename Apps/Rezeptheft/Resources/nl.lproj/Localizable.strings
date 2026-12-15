@@ -186,7 +186,6 @@
 "detail.servings.less" = "Eén portie minder";
 "detail.servings.more" = "Eén portie meer";
 "detail.plan" = "Plan";
-"detail.cook" = "Kook";
 "detail.share" = "Deel";
 "detail.menu" = "Meer";
 "detail.menu.edit" = "Wijzig";
@@ -229,7 +228,6 @@
 "plan.week.prev" = "Vorige week";
 "plan.week.next" = "Volgende week";
 "plan.week.today" = "Deze week";
-"plan.add" = "Recept";
 "plan.add.a11y" = "Plan een recept voor %@";
 "plan.add.free" = "Vrije invoer";
 "plan.add.free.placeholder" = "bijv. restjes, uit eten";
@@ -330,7 +328,6 @@
 "home.day.free" = "vrij";
 "home.today.stamp" = "Vandaag · %@";
 "home.recipe" = "Recept";
-"home.shop.head" = "Boodschappen · %d open";
 "home.shop.go" = "Naar de lijst";
 "stamp.web" = "Website";
 "stamp.photo" = "Kookboek";
@@ -343,18 +340,14 @@
 "cook.after" = "Daarna";
 "plan.week.title" = "Week %d";
 "plan.add.long" = "Recept inplannen";
-"shop.bon.title" = "Bon voor week %d";
 "shop.bon.sum" = "%1$d posten uit %2$d recepten · %3$d klaar";
 "shop.sort.a11y" = "Ordenen: %@";
-"books.newShort" = "Nieuw";
 "review.unsure.stamp" = "Niet zeker gelezen";
 "review.keep" = "Zo laten";
 "review.amount.add" = "Hoeveelheid invullen";
 "add.sheet.title" = "Nieuw recept ophalen";
 "add.link.found" = "Link gevonden";
 "add.link.clipboard" = "van het klembord";
-"add.way.text" = "Tekst uit notities plakken";
-"add.way.manual" = "Liever zelf schrijven – altijd gratis";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Op de boodschappenlijst";
@@ -396,13 +389,11 @@
 "plan.meal.today" = "%@ · vandaag";
 "plan.shop.update" = "Boodschappenlijst bijwerken";
 "plan.shop.update.sub" = "%d recepten · alleen nieuwe items erbij";
-"books.lastUsed" = "laatst gebruikt · %@";
 "cook.exit" = "Kookmodus verlaten";
 "cook.screenOn.short" = "Scherm aan";
 "cook.resumed" = "Verder bij stap %d";
 "cook.restart" = "Opnieuw";
 "cook.of" = "van %d · stand wordt onthouden";
-"shop.sort.current" = "%@ · wijzigen";
 "shop.store" = "In de winkel";
 "shop.store.hint" = "Toont één item tegelijk, groot, om af te vinken.";
 "shop.store.list" = "Lijst";
@@ -414,19 +405,42 @@
 "shop.undo" = "Ongedaan maken";
 "shop.undo.done" = "%@ afgevinkt";
 "shop.undo.a11y" = "Vinkje bij %@ ongedaan maken";
-"add.way.free" = "Gratis*";
-"add.legend.plus" = "= alleen met Rezeptheft Plus.";
-"add.legend.free" = "= gratis, telt als import.";
 "add.link.counts" = "Telt als 1 import, alleen als het inlezen lukt.";
 "add.link.read" = "Recept inlezen";
 "add.free.until" = "Nog %1$d gratis imports tot %2$@";
 "add.free.until.one" = "Nog 1 gratis import tot %@";
 "add.free.until.none" = "Geen gratis imports meer tot %@";
-"review.check.one" = "1 gegeven controleren";
-"review.check.many" = "%d gegevens controleren";
 "review.original" = "Origineel bekijken";
 "review.original.title" = "Zo staat het in het origineel";
 "review.original.open" = "Bron openen";
 "review.steps.show" = "bekijken";
 "review.steps.hide" = "inklappen";
 "review.more.lines" = "+ %d andere ingrediënten";
+
+/* Grundstil „Safranfaden“ (Entwürfe v3) */
+"home.minutes.unit" = "minuten";
+"home.cookNow" = "Nu koken";
+"home.shop.title" = "Boodschappen";
+"home.shop.open" = "%d open";
+"add.group.web" = "Van internet";
+"add.group.image" = "Van een afbeelding";
+"add.group.words" = "In eigen woorden";
+"add.onlyPlus" = "alleen met Plus";
+"add.oneImport" = "1 import";
+"review.ask.one" = "1 vraag";
+"review.ask.many" = "%d vragen";
+"review.unsure.raw" = "In het origineel staat alleen ‘%@’.";
+"review.col.amount" = "Hoev.";
+"review.col.unit" = "Eenheid";
+"review.col.name" = "Ingrediënt";
+"review.noAmount" = "geen vaste hoeveelheid · wordt zo overgenomen";
+"detail.units" = "Eenheden";
+"cook.forStep" = "Voor deze stap";
+"cook.timer.about" = "ongeveer %@";
+"cook.timer.approx" = "geschatte bereidingstijd";
+"cook.timer.go" = "Timer starten";
+"plan.shop.view" = "Bekijken";
+"plan.meals.count" = "%d maaltijden";
+"shop.summary" = "open · uit %d recepten";
+"books.all.sub" = "ook zonder kookboek";
+"books.openAll" = "Alle %d openen";

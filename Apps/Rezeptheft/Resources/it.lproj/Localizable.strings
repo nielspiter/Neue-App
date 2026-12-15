@@ -186,7 +186,6 @@
 "detail.servings.less" = "Una porzione in meno";
 "detail.servings.more" = "Una porzione in più";
 "detail.plan" = "Pianifica";
-"detail.cook" = "Cucina";
 "detail.share" = "Condividi";
 "detail.menu" = "Altro";
 "detail.menu.edit" = "Modifica";
@@ -229,7 +228,6 @@
 "plan.week.prev" = "Settimana precedente";
 "plan.week.next" = "Settimana successiva";
 "plan.week.today" = "Questa settimana";
-"plan.add" = "Ricetta";
 "plan.add.a11y" = "Pianifica una ricetta per %@";
 "plan.add.free" = "Voce libera";
 "plan.add.free.placeholder" = "ad es. avanzi, cena fuori";
@@ -330,7 +328,6 @@
 "home.day.free" = "libero";
 "home.today.stamp" = "Oggi · %@";
 "home.recipe" = "Ricetta";
-"home.shop.head" = "Spesa · %d da prendere";
 "home.shop.go" = "Alla lista";
 "stamp.web" = "Sito web";
 "stamp.photo" = "Ricettario";
@@ -343,18 +340,14 @@
 "cook.after" = "Dopo";
 "plan.week.title" = "Settimana %d";
 "plan.add.long" = "Pianifica una ricetta";
-"shop.bon.title" = "Scontrino della settimana %d";
 "shop.bon.sum" = "%1$d voci da %2$d ricette · %3$d fatte";
 "shop.sort.a11y" = "Ordina: %@";
-"books.newShort" = "Nuovo";
 "review.unsure.stamp" = "Lettura incerta";
 "review.keep" = "Lascia così";
 "review.amount.add" = "Inserisci quantità";
 "add.sheet.title" = "Aggiungi una ricetta";
 "add.link.found" = "Link trovato";
 "add.link.clipboard" = "dagli appunti";
-"add.way.text" = "Incolla testo dalle note";
-"add.way.manual" = "Meglio scrivere a mano – sempre gratis";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Aggiungi alla lista della spesa";
@@ -396,13 +389,11 @@
 "plan.meal.today" = "%@ · oggi";
 "plan.shop.update" = "Aggiorna la lista della spesa";
 "plan.shop.update.sub" = "%d ricette · si aggiunge solo il nuovo";
-"books.lastUsed" = "usato di recente · %@";
 "cook.exit" = "Esci dalla modalità cucina";
 "cook.screenOn.short" = "Schermo acceso";
 "cook.resumed" = "Ripreso dal passo %d";
 "cook.restart" = "Da capo";
 "cook.of" = "di %d · il punto viene salvato";
-"shop.sort.current" = "%@ · cambia";
 "shop.store" = "Al negozio";
 "shop.store.hint" = "Mostra un articolo alla volta, grande, da spuntare.";
 "shop.store.list" = "Lista";
@@ -414,19 +405,42 @@
 "shop.undo" = "Annulla";
 "shop.undo.done" = "%@ spuntato";
 "shop.undo.a11y" = "Annulla la spunta di %@";
-"add.way.free" = "Gratis*";
-"add.legend.plus" = "= solo con Rezeptheft Plus.";
-"add.legend.free" = "= gratis, conta come importazione.";
 "add.link.counts" = "Conta come 1 importazione, solo se la lettura riesce.";
 "add.link.read" = "Leggi ricetta";
 "add.free.until" = "Ancora %1$d importazioni gratuite fino a %2$@";
 "add.free.until.one" = "Ancora 1 importazione gratuita fino a %@";
 "add.free.until.none" = "Nessuna importazione gratuita fino a %@";
-"review.check.one" = "1 dato da controllare";
-"review.check.many" = "%d dati da controllare";
 "review.original" = "Vedi originale";
 "review.original.title" = "Così nell’originale";
 "review.original.open" = "Apri la fonte";
 "review.steps.show" = "vedi";
 "review.steps.hide" = "chiudi";
 "review.more.lines" = "+ altri %d ingredienti";
+
+/* Grundstil „Safranfaden“ (Entwürfe v3) */
+"home.minutes.unit" = "minuti";
+"home.cookNow" = "Cucina ora";
+"home.shop.title" = "Spesa";
+"home.shop.open" = "%d da comprare";
+"add.group.web" = "Da internet";
+"add.group.image" = "Da un'immagine";
+"add.group.words" = "Con parole tue";
+"add.onlyPlus" = "solo con Plus";
+"add.oneImport" = "1 importazione";
+"review.ask.one" = "1 domanda";
+"review.ask.many" = "%d domande";
+"review.unsure.raw" = "Nell’originale c’è solo «%@».";
+"review.col.amount" = "Q.tà";
+"review.col.unit" = "Unità";
+"review.col.name" = "Ingrediente";
+"review.noAmount" = "senza quantità fissa · viene ripreso così";
+"detail.units" = "Unità";
+"cook.forStep" = "Per questo passaggio";
+"cook.timer.about" = "circa %@";
+"cook.timer.approx" = "tempo di cottura indicativo";
+"cook.timer.go" = "Avvia timer";
+"plan.shop.view" = "Vedi";
+"plan.meals.count" = "%d pasti";
+"shop.summary" = "da comprare · da %d ricette";
+"books.all.sub" = "anche senza ricettario";
+"books.openAll" = "Apri tutte le %d";

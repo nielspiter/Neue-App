@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Prüfen vor dem Speichern (Bonschiene: Korrekturbon). Nichts geht still verloren: unsichere Zeilen stehen gestempelt oben.
+/// Prüfen vor dem Speichern (Safranfaden). Nichts geht still verloren: eine unsichere Zeile klappt an Ort und Stelle als Rückfrage auf.
 /// Wird auch zum Bearbeiten eines gespeicherten Rezepts benutzt (`isNew == false`).
 struct ReviewRecipeView: View {
     @Binding var draft: RecipeDraft
@@ -53,24 +53,26 @@ struct ReviewRecipeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                receipt
+            VStack(alignment: .leading, spacing: 18) {
+                head
+                ingredientsTable
                 stepsSection
                 bookSection
             }
-            .padding(16)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
         }
         .scrollDismissesKeyboard(.interactively)
-        .steelBackground()
+        .screenBg()
         .safeAreaInset(edge: .bottom) {
             Button {
                 onSave()
             } label: {
-                Text(T("common.save"))
+                Text(isNew ? T("add.title") : T("common.save"))
             }
-            .buttonStyle(FilledButtonStyle(height: 60))
+            .buttonStyle(FilledButtonStyle())
             .disabled(!canSave)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 20)
             .padding(.vertical, 10)
             .background(Palette.bg)
         }
@@ -82,9 +84,14 @@ struct ReviewRecipeView: View {
                     .disabled(isSaving)
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button(T("common.save")) { onSave() }
-                    .fontWeight(.semibold)
-                    .disabled(!canSave)
+                // „1 Rückfrage“ statt eines Anteils (keine Genauigkeits-Prozentangabe); ohne Rückfrage „Speichern“.
+                if openUnsure.isEmpty {
+                    Button(T("common.save")) { onSave() }
+                        .fontWeight(.semibold)
+                        .disabled(!canSave)
+                } else {
+                    Pill(openUnsure.count == 1 ? T("review.ask.one") : T("review.ask.many", openUnsure.count))
+                }
             }
         }
         .sheet(isPresented: $editIngredients) {
@@ -109,63 +116,68 @@ struct ReviewRecipeView: View {
         }
     }
 
-    /// Korrekturbon: Titel, Angaben, oben das Unsichere gestempelt, darunter die Zutaten-Tabelle.
-    private var receipt: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // „1 Angabe prüfen“ / „3 Angaben prüfen“ statt eines Anteils (keine Genauigkeits-Prozentangabe).
-            if !openUnsure.isEmpty {
-                HStack {
-                    Spacer()
-                    Text(openUnsure.count == 1 ? T("review.check.one") : T("review.check.many", openUnsure.count))
-                        .font(Typo.button(17, heavy: true))
-                        .foregroundStyle(Palette.accent)
-                        .multilineTextAlignment(.trailing)
-                }
-            }
+    /// Kopf: Rezeptname, Quelle, Portionen und Minuten zum Anpassen.
+    private var head: some View {
+        VStack(alignment: .leading, spacing: 8) {
             TextField(T("review.title.placeholder"), text: $draft.title, axis: .vertical)
-                .font(Typo.dishTitle())
+                .font(Typo.screenTitle())
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1...4)
             if let source = draft.sourceName ?? draft.sourceURL {
                 Text(source)
-                    .font(Typo.amount(14))
-                    .foregroundStyle(Palette.mute)
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.sub)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
             pills
-            ForEach(openUnsure) { item in
-                unsureField(index: item.index, line: item.line)
-            }
-            ingredientsTable
+                .padding(.top, 4)
         }
-        .bon(padding: 16, torn: true)
     }
 
-    /// Feld „Nicht sicher gelesen“ mit drei Antworten: so übernehmen, Menge ergänzen, Original ansehen
-    /// (ohne Quelle stattdessen Löschen). Keine erfundenen Mengen.
+    /// Rückfrage an Ort und Stelle: leichte Safran-Tönung ohne Randstreifen, drei Antworten:
+    /// ohne Menge übernehmen, Menge ergänzen, Original ansehen (ohne Quelle stattdessen Löschen). Keine erfundenen Mengen.
     private func unsureField(index: Int, line: IngredientLine) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Stamp(T("review.unsure.stamp"), color: Palette.onHi)
-            Text(verbatim: "„" + line.raw + "“")
-                .font(Typo.section(18))
-                .foregroundStyle(Palette.onHi)
+            Text(verbatim: line.raw)
+                .font(Typo.bodyBold())
+                .foregroundStyle(Palette.onTint)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: "info.circle")
+                    .font(.system(size: 15, weight: .regular))
+                Text(T("review.unsure.stamp"))
+                    .font(Typo.bodyBold())
+            }
+            .foregroundStyle(Palette.onTint)
+            Text(T("review.unsure.raw", line.raw))
+                .font(Typo.small())
+                .foregroundStyle(Palette.onTint.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
-                unsureButton(T("review.keep")) {
+                Button {
+                    editIngredients = true
+                } label: {
+                    Text(T("review.amount.add"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .buttonStyle(SoftButtonStyle(height: Look.smallButton, outlined: true))
+                Spacer(minLength: 0)
+            }
+            HStack(alignment: .center, spacing: 8) {
+                textAction(T("review.keep"), bold: true) {
                     Haptics.tick()
                     kept.insert(line.raw)
                 }
-                unsureButton(T("review.amount.add")) {
-                    editIngredients = true
-                }
+                Spacer(minLength: 4)
                 if sourceLink != nil {
-                    unsureButton(T("review.original")) {
+                    textAction(T("review.original"), symbol: "quote.opening") {
                         Haptics.tick()
                         original = line
                     }
                 } else {
-                    unsureButton(T("common.delete")) {
+                    textAction(T("common.delete"), symbol: "trash") {
                         Haptics.tick()
                         if index >= 0 && index < draft.ingredients.count {
                             draft.ingredients.remove(at: index)
@@ -174,28 +186,30 @@ struct ReviewRecipeView: View {
                 }
             }
         }
-        .padding(12)
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.hi)
+        .softFill(Palette.tint, radius: 16)
+        .padding(.vertical, 6)
     }
 
-    private func unsureButton(_ title: String, action: @escaping () -> Void) -> some View {
+    private func textAction(_ title: String, symbol: String? = nil, bold: Bool = false,
+                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(Typo.button(15))
-                .foregroundStyle(Palette.onHi)
-                .multilineTextAlignment(.center)
-                .lineLimit(3)
-                .minimumScaleFactor(0.8)
-                .padding(.horizontal, 4)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .overlay(Rectangle().strokeBorder(Palette.onHi, lineWidth: Bon.border))
-                .contentShape(Rectangle())
+            HStack(spacing: 4) {
+                if let symbol { Image(systemName: symbol).font(.system(size: 12, weight: .regular)) }
+                Text(title)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(bold ? Typo.note().weight(.semibold) : Typo.note())
+            .foregroundStyle(bold ? Palette.onTint : Palette.onTint.opacity(0.75))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
-    /// Portionen und Minuten mit eckigen Knöpfen.
+    /// Portionen und Minuten als ruhige Kapseln mit − und +.
     private var pills: some View {
         HStack(spacing: 8) {
             stepper(value: T("common.servings", draft.servings),
@@ -212,74 +226,75 @@ struct ReviewRecipeView: View {
     private func stepper(value: String, less: String, more: String,
                          onLess: @escaping () -> Void, onMore: @escaping () -> Void) -> some View {
         HStack(spacing: 0) {
-            SquareIconButton(symbol: "minus", label: less, size: 44, action: onLess)
+            RoundIconButton(symbol: "minus", label: less, size: 36, action: onLess)
             Text(value)
-                .font(Typo.amount(14))
+                .font(Typo.note().monospacedDigit())
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, 4)
-            SquareIconButton(symbol: "plus", label: more, size: 44, action: onMore)
+            RoundIconButton(symbol: "plus", label: more, size: 36, action: onMore)
         }
+        .padding(4)
         .frame(maxWidth: .infinity)
+        .background(Capsule().fill(Palette.soft))
     }
 
+    /// Zutaten als Tabelle Menge | Einheit | Zutat; die unsichere Zeile klappt an ihrer Stelle als Rückfrage auf.
     private var ingredientsTable: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center) {
-                Kicker(T("detail.ingredients"))
+            HStack(alignment: .center, spacing: 8) {
+                Text(T("review.col.amount"))
+                    .frame(width: 52, alignment: .leading)
+                Text(T("review.col.unit"))
+                    .frame(width: 64, alignment: .leading)
+                Text(T("review.col.name"))
                 Spacer(minLength: 4)
                 Button {
                     editIngredients = true
                 } label: {
                     Text(T("common.edit"))
-                        .font(Typo.button(16))
-                        .foregroundStyle(Palette.accent)
+                        .font(Typo.note().weight(.semibold))
+                        .foregroundStyle(Palette.ink)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
+            .font(Typo.small())
+            .foregroundStyle(Palette.sub)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             if parsed.isEmpty {
-                DashedRule()
+                Hairline()
                 Button {
                     editIngredients = true
                 } label: {
                     Label(T("review.ingredients.add"), systemImage: "plus")
-                        .font(Typo.button(17))
-                        .foregroundStyle(Palette.accent)
+                        .font(Typo.button())
+                        .foregroundStyle(Palette.ink)
                         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
-            ForEach(Array(visibleLines.enumerated()), id: \.offset) { _, line in
-                DashedRule()
-                HStack(alignment: .firstTextBaseline, spacing: 14) {
-                    Text(IngredientFormat.amount(line).isEmpty ? "–" : IngredientFormat.amount(line))
-                        .font(Typo.amount(16))
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(width: 76, alignment: .trailing)
-                    Text(line.confident ? line.name : line.raw)
-                        .font(Typo.body())
-                        .foregroundStyle(line.confident ? Palette.ink : Palette.onHi)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
+            ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
+                if !line.confident && !kept.contains(line.raw) {
+                    unsureField(index: index, line: line)
+                } else {
+                    Hairline()
+                    ingredientRow(line)
                 }
-                .padding(.vertical, 10)
-                .accessibilityElement(children: .combine)
             }
             if hiddenCount > 0 {
-                DashedRule()
+                Hairline()
                 Button {
                     showAllLines = true
                 } label: {
                     Text(T("review.more.lines", hiddenCount))
                         .font(Typo.note())
-                        .foregroundStyle(Palette.mute)
+                        .foregroundStyle(Palette.sub)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
@@ -287,6 +302,37 @@ struct ReviewRecipeView: View {
                 .buttonStyle(.plain)
             }
         }
+    }
+
+    private func ingredientRow(_ line: IngredientLine) -> some View {
+        let number = line.quantity.map { Quantity.format($0) } ?? ""
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(number)
+                .font(Typo.body().monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(width: 52, alignment: .leading)
+            Text(line.quantity == nil ? "" : (line.unit?.label ?? ""))
+                .font(Typo.body())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(width: 64, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(line.confident ? line.name : line.raw)
+                    .font(Typo.body())
+                    .fixedSize(horizontal: false, vertical: true)
+                if line.quantity == nil {
+                    Text(T("review.noAmount"))
+                        .font(Typo.small())
+                        .foregroundStyle(Palette.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .foregroundStyle(Palette.ink)
+        .padding(.vertical, 11)
+        .accessibilityElement(children: .combine)
     }
 
     /// Zeilen der Tabelle: zuerst nur die ersten sechs, wenn der Rest sicher gelesen ist.
@@ -298,40 +344,42 @@ struct ReviewRecipeView: View {
 
     private var hiddenCount: Int { parsed.count - visibleLines.count }
 
-    /// „Zubereitung · 5 Schritte – ansehen ⌄“: aufklappbar, damit die Schritte vor dem Speichern prüfbar sind.
+    /// „Zubereitung · 5 Schritte ⌄“: aufklappbar, damit die Schritte vor dem Speichern prüfbar sind.
     private var stepsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 8) {
-                Text(T("detail.steps.head", draft.steps.count))
-                    .font(Typo.section(17))
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 4)
-                if !draft.steps.isEmpty {
+                if draft.steps.isEmpty {
+                    Text(T("detail.steps.head", draft.steps.count))
+                        .font(Typo.rowTitle())
+                        .foregroundStyle(Palette.ink)
+                        .accessibilityAddTraits(.isHeader)
+                } else {
                     Button {
                         Haptics.tick()
                         withAnimation(.easeInOut(duration: 0.2)) { showSteps.toggle() }
                     } label: {
-                        HStack(spacing: 4) {
-                            Text(showSteps ? T("review.steps.hide") : T("review.steps.show"))
+                        HStack(spacing: 6) {
+                            Text(T("detail.steps.head", draft.steps.count))
+                                .multilineTextAlignment(.leading)
                             Image(systemName: showSteps ? "chevron.up" : "chevron.down")
-                                .font(.system(size: 13, weight: .bold))
+                                .font(.system(size: 13, weight: .semibold))
                         }
-                        .font(Typo.button(16))
+                        .font(Typo.rowTitle())
                         .foregroundStyle(Palette.ink)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityHint(showSteps ? T("review.steps.hide") : T("review.steps.show"))
                     .accessibilityAddTraits(showSteps ? .isSelected : [])
                 }
+                Spacer(minLength: 4)
                 Button {
                     editSteps = true
                 } label: {
                     Text(T("common.edit"))
-                        .font(Typo.button(16))
-                        .foregroundStyle(Palette.accent)
+                        .font(Typo.note().weight(.semibold))
+                        .foregroundStyle(Palette.ink)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -342,8 +390,8 @@ struct ReviewRecipeView: View {
                     editSteps = true
                 } label: {
                     Label(T("review.steps.add"), systemImage: "plus")
-                        .font(Typo.button(17))
-                        .foregroundStyle(Palette.accent)
+                        .font(Typo.button())
+                        .foregroundStyle(Palette.ink)
                         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                         .contentShape(Rectangle())
                 }
@@ -351,14 +399,14 @@ struct ReviewRecipeView: View {
             }
             if showSteps {
                 ForEach(Array(draft.steps.enumerated()), id: \.offset) { index, step in
-                    DashedRule()
+                    Hairline()
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text("\(index + 1)")
-                            .font(Typo.amount(17))
-                            .foregroundStyle(Palette.accent)
+                            .font(Typo.quantity())
+                            .foregroundStyle(Palette.ink)
                             .frame(minWidth: 24, alignment: .leading)
                         Text(step)
-                            .font(Typo.body(16))
+                            .font(Typo.body())
                             .foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -366,13 +414,15 @@ struct ReviewRecipeView: View {
                 }
             }
         }
-        .padding(.horizontal, 2)
+        .padding(.top, -6)
     }
 
-    /// Kochbücher als Etiketten zum Antippen (gewählt = gefüllt), „+ Neu“ öffnet die Auswahl.
+    /// Kochbücher als Kapseln zum Antippen (gewählt = schwarz), „+“ öffnet die Auswahl.
     private var bookSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Kicker(T("review.book"), color: Palette.mute)
+        HStack(alignment: .center, spacing: 10) {
+            Text(T("review.book"))
+                .font(Typo.note())
+                .foregroundStyle(Palette.sub)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(cookbooks) { book in
@@ -381,16 +431,15 @@ struct ReviewRecipeView: View {
                             Haptics.tick()
                             if on { books.remove(book.id) } else { books.insert(book.id) }
                         } label: {
-                            Text(book.name.uppercased(with: AppLanguage.locale))
-                                .font(Typo.label(14))
-                                .tracking(Typo.labelTracking)
+                            Text(book.name)
+                                .font(Typo.note().weight(.medium))
                                 .lineLimit(1)
-                                .foregroundStyle(on ? Palette.card : Palette.ink)
-                                .padding(.horizontal, 12)
-                                .frame(minHeight: 44)
-                                .background(on ? Palette.ink : Palette.card)
-                                .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.stamp))
-                                .contentShape(Rectangle())
+                                .foregroundStyle(on ? Palette.onPrimary : Palette.ink)
+                                .padding(.horizontal, 14)
+                                .frame(minHeight: 40)
+                                .background(Capsule().fill(on ? Palette.primary : Palette.card))
+                                .overlay(Capsule().strokeBorder(on ? Color.clear : Palette.line2, lineWidth: Look.line))
+                                .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
@@ -398,21 +447,18 @@ struct ReviewRecipeView: View {
                     Button {
                         pickBooks = true
                     } label: {
-                        Text("+ " + T("books.newShort").uppercased(with: AppLanguage.locale))
-                            .font(Typo.label(14))
-                            .tracking(Typo.labelTracking)
-                            .lineLimit(1)
+                        Image(systemName: "plus")
+                            .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(Palette.ink)
-                            .padding(.horizontal, 12)
-                            .frame(minHeight: 44)
-                            .background(Palette.card)
-                            .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.stamp))
-                            .contentShape(Rectangle())
+                            .frame(width: 40, height: 40)
+                            .background(Circle().fill(Palette.card))
+                            .overlay(Circle().strokeBorder(Palette.line2, lineWidth: Look.line))
+                            .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("books.picker.title"))
                 }
-                .padding(.vertical, 1)
+                .padding(.vertical, 2)
             }
         }
     }

@@ -15,7 +15,7 @@ final class AppNav {
     var showAdd = false
     /// Woche, die Plan und Einkauf zeigen (Wochenbeginn).
     var weekStart: Date = Week.start(of: .now)
-    /// Tipp auf den Link-Bon der Startseite: Das Plus-Blatt liest beim Öffnen die Zwischenablage und holt das Rezept.
+    /// Tipp auf den Link-Karte der Startseite: Das Plus-Blatt liest beim Öffnen die Zwischenablage und holt das Rezept.
     var pasteLinkOnOpen = false
 
     /// Bezahlseite öffnen. Ein offenes Blatt wird vorher geschlossen (zwei Fenster gleichzeitig zeigt iOS nicht).
@@ -170,7 +170,7 @@ enum RecipeSort: String, CaseIterable, Identifiable {
     }
 }
 
-/// Knopf „Ordnen“ in der Navigationsleiste (Rahmen wie „Neues Kochbuch“): zeigt die aktuelle Ordnung, Menü zur Wahl.
+/// Knopf „Ordnen“ in der Navigationsleiste (weiße Kapsel mit feiner Linie): zeigt die aktuelle Ordnung, Menü zur Wahl.
 struct RecipeSortMenu: View {
     @Binding var raw: String
     let recipes: [SavedRecipe]
@@ -186,12 +186,13 @@ struct RecipeSortMenu: View {
         } label: {
             Label(current.title, systemImage: "arrow.up.arrow.down")
                 .labelStyle(.titleAndIcon)
-                .font(Typo.button(16))
+                .font(Typo.note().weight(.semibold))
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
-                .padding(.horizontal, 10)
-                .frame(minHeight: 44)
-                .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.border))
+                .padding(.horizontal, 12)
+                .frame(minHeight: 36)
+                .background(Capsule().fill(Palette.card))
+                .overlay(Capsule().strokeBorder(Palette.line2, lineWidth: Look.line))
         }
         .accessibilityLabel(T("sort.a11y", current.title))
     }
@@ -237,7 +238,7 @@ struct CookbookPicker: View {
             List {
                 Section {
                     if cookbooks.isEmpty {
-                        Text(T("books.none")).foregroundStyle(Palette.mute)
+                        Text(T("books.none")).foregroundStyle(Palette.sub)
                     }
                     ForEach(cookbooks) { book in
                         Button {
@@ -248,7 +249,7 @@ struct CookbookPicker: View {
                                 Label(book.name, systemImage: book.symbol).foregroundStyle(Palette.ink)
                                 Spacer()
                                 if selection.contains(book.id) {
-                                    Image(systemName: "checkmark").foregroundStyle(Palette.accent)
+                                    Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.ink)
                                 }
                             }
                             .contentShape(Rectangle())
@@ -267,7 +268,7 @@ struct CookbookPicker: View {
                 .listRowBackground(Palette.card)
             }
             .scrollContentBackground(.hidden)
-            .steelBackground()
+            .screenBg()
             .navigationTitle(T("books.picker.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -281,7 +282,7 @@ struct CookbookPicker: View {
                 Button(T("common.create")) { create() }
             }
         }
-        .tint(Palette.accent)
+        .tint(Palette.ink)
     }
 
     private func create() {
@@ -314,14 +315,14 @@ struct LinesEditor: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(hint)
                     .font(Typo.note())
-                    .foregroundStyle(Palette.mute)
+                    .foregroundStyle(Palette.sub)
                 TextEditor(text: $text)
                     .font(Typo.body())
                     .scrollContentBackground(.hidden)
-                    .bonField(padding: 8)
+                    .inputField(padding: 8)
             }
             .padding(16)
-            .steelBackground()
+            .screenBg()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -338,6 +339,6 @@ struct LinesEditor: View {
                 }
             }
         }
-        .tint(Palette.accent)
+        .tint(Palette.ink)
     }
 }

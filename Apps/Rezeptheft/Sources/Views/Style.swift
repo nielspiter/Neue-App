@@ -1,0 +1,380 @@
+import SwiftUI
+import UIKit
+import PhotoCore
+
+// Grundstil „Safranfaden“ (Entwürfe v3, Platz 1, Projektstandard Design): Schriften, Formen und wiederkehrende Bausteine.
+// Farben: `Palette` in Recipe.swift. Werte: entwuerfe/v3/theme-werte.md. Nur iOS-Systemschrift (SF Pro), SF Symbols.
+
+/// Schrift-Rangordnung über die Text-Stile von iOS: alles wächst mit der eingestellten Schriftgröße (Dynamic Type).
+enum Typo {
+    /// Seitentitel („Diese Woche“, „Kochbücher“).
+    static func screenTitle() -> Font { .system(.largeTitle, design: .default, weight: .semibold) }
+    /// Rezeptname groß („Zitronenrisotto“).
+    static func dishTitle() -> Font { .system(.title, design: .default, weight: .semibold) }
+    /// Abschnitt („Zutaten“, „Montag, 14. Dezember“).
+    static func section() -> Font { .system(.title3, design: .default, weight: .semibold) }
+    /// Kochmodus: Anweisung.
+    static func stepText() -> Font { .system(.title2, design: .default, weight: .regular) }
+    /// Zeilentitel („Einkauf“, Rezeptname in Listen).
+    static func rowTitle() -> Font { .system(.headline, design: .default, weight: .semibold) }
+    /// Lesetext.
+    static func body() -> Font { .system(.body, design: .default, weight: .regular) }
+    /// Lesetext hervorgehoben.
+    static func bodyBold() -> Font { .system(.body, design: .default, weight: .semibold) }
+    /// Mengen in Listen: gleich breite Ziffern, fett.
+    static func amount() -> Font { .system(.body, design: .default, weight: .semibold).monospacedDigit() }
+    /// Mengen groß und leicht (Einkauf, „Für diesen Schritt“).
+    static func quantity() -> Font { .system(.title2, design: .default, weight: .light).monospacedDigit() }
+    /// Mittelgroße leichte Zahl (Kochbücher, Portionen).
+    static func number() -> Font { .system(.largeTitle, design: .default, weight: .light).monospacedDigit() }
+    /// Nebentext (Farbe `Palette.sub`).
+    static func note() -> Font { .system(.subheadline, design: .default, weight: .regular) }
+    /// Kleintext („Instagram · 25 Min“).
+    static func small() -> Font { .system(.footnote, design: .default, weight: .regular) }
+    /// Kleine Hervorhebung (Pillen, Spaltenköpfe).
+    static func label() -> Font { .system(.footnote, design: .default, weight: .medium) }
+    /// Knopf.
+    static func button() -> Font { .system(.headline, design: .default, weight: .semibold) }
+    /// Beschriftung der Menüleiste (aktiver Reiter halbfett).
+    static func tab(active: Bool) -> Font { .system(.caption2, design: .default, weight: active ? .semibold : .medium) }
+
+    /// Laufweite der Titel (−0,02 em).
+    static let titleTracking: CGFloat = -0.5
+}
+
+/// Formwerte: weiche Rundungen, feine Linien, Kapseln.
+enum Look {
+    /// Karten.
+    static let radius: CGFloat = 20
+    /// Kleine Flächen (Aufklapp-Flächen, Felder, Bilder).
+    static let smallRadius: CGFloat = 14
+    /// Feine Linie.
+    static let line: CGFloat = 1
+    /// Rand von Abhakfeldern, Zweitknöpfen, Tageringen.
+    static let border: CGFloat = 1.6
+    /// Strichmuster für freie Tage.
+    static let dash: [CGFloat] = [5, 4]
+    /// Runder Symbol-Knopf.
+    static let icon: CGFloat = 44
+    /// Abhakfeld.
+    static let check: CGFloat = 36
+    /// Hauptknopf und kleiner Knopf.
+    static let buttonHeight: CGFloat = 56
+    static let smallButton: CGFloat = 44
+}
+
+/// Feine Trennlinie (1 pt, `Palette.line`).
+struct Hairline: View {
+    var color: Color = Palette.line
+
+    var body: some View {
+        Rectangle()
+            .fill(color)
+            .frame(height: Look.line)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Karte: weiß, Radius 20, sehr leichter Schatten (im Dunkelmodus statt Schatten eine feine Linie).
+struct PanelModifier: ViewModifier {
+    var padding: CGFloat = 16
+    var fill: Color = Palette.card
+    var radius: CGFloat = Look.radius
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        content
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(fill)
+                    .shadow(color: scheme == .dark ? .clear : Color.black.opacity(0.05), radius: 8, x: 0, y: 4)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(scheme == .dark ? Palette.line : Color.clear, lineWidth: Look.line)
+            )
+    }
+}
+
+extension View {
+    /// Karte im Grundstil.
+    func panel(padding: CGFloat = 16, fill: Color = Palette.card, radius: CGFloat = Look.radius) -> some View {
+        modifier(PanelModifier(padding: padding, fill: fill, radius: radius))
+    }
+
+    /// Fläche ohne Schatten (Aufklappen, Portionen-Leiste, Rückfrage).
+    func softFill(_ fill: Color = Palette.soft, radius: CGFloat = Look.smallRadius) -> some View {
+        background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(fill))
+    }
+
+    /// Eingabefeld: weiß, feine Linie, Radius 14.
+    func inputField(padding: CGFloat = 12) -> some View {
+        self
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: Look.smallRadius, style: .continuous).fill(Palette.card))
+            .overlay(RoundedRectangle(cornerRadius: Look.smallRadius, style: .continuous)
+                .strokeBorder(Palette.line2, lineWidth: Look.line))
+    }
+
+    /// Gestrichelter Rahmen (freie Tage, Hinweise).
+    func dashedBox(color: Color = Palette.line2, radius: CGFloat = 16) -> some View {
+        overlay(
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .strokeBorder(color, style: StrokeStyle(lineWidth: Look.border, dash: Look.dash))
+        )
+    }
+
+    /// Bildschirmgrund (kühles Hellgrau / echtes Dunkel).
+    func screenBg() -> some View {
+        background(Palette.bg.ignoresSafeArea())
+    }
+
+    /// Seiten- und Rezepttitel mit leicht enger Laufweite.
+    func titleStyle(_ font: Font = Typo.screenTitle()) -> some View {
+        self
+            .font(font)
+            .tracking(Typo.titleTracking)
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Kleine Überschrift in normaler Schreibweise („Für diesen Schritt“, „Aus dem Internet“).
+struct Kicker: View {
+    let text: String
+    var color: Color = Palette.sub
+
+    init(_ text: String, color: Color = Palette.sub) {
+        self.text = text
+        self.color = color
+    }
+
+    var body: some View {
+        Text(text)
+            .font(Typo.note())
+            .foregroundStyle(color)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Pille: Kapsel in Safran-Tönung („aus 2 Rezepten“, „1 Rückfrage“, „Link erkannt“), auf Wunsch neutral.
+struct Pill: View {
+    enum Kind { case tint, soft, outline }
+
+    let text: String
+    var symbol: String?
+    var kind: Kind = .tint
+
+    init(_ text: String, symbol: String? = nil, kind: Kind = .tint) {
+        self.text = text
+        self.symbol = symbol
+        self.kind = kind
+    }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(.caption, design: .default, weight: .semibold))
+            }
+            Text(text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .font(Typo.label())
+        .foregroundStyle(kind == .tint ? Palette.onTint : Palette.ink)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(Capsule().fill(kind == .tint ? Palette.tint : (kind == .soft ? Palette.soft : Palette.card)))
+        .overlay(Capsule().strokeBorder(kind == .outline ? Palette.line2 : Color.clear, lineWidth: Look.line))
+    }
+}
+
+/// Große leichte Zahl („35“, „14“, „42“), wächst mit der Schriftgröße (an `.largeTitle` gemessen).
+struct BigNumber: View {
+    let text: String
+    var color: Color = Palette.ink
+    @ScaledMetric private var size: CGFloat
+
+    init(_ text: String, size: CGFloat = 52, color: Color = Palette.ink) {
+        self.text = text
+        self.color = color
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle)
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: size, weight: .light).monospacedDigit())
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+    }
+}
+
+/// Schild „Plus“.
+struct PlusBadge: View {
+    var body: some View {
+        Pill(T("common.plus"), kind: .soft)
+    }
+}
+
+/// Rezeptbild: immer das echte Foto, wenn es eins gibt; sonst eine ruhige helle Tönungsfläche mit feinem Besteck-Symbol.
+struct RecipeImage: View {
+    let data: Data?
+    let title: String
+    var radius: CGFloat = 12
+
+    var body: some View {
+        ZStack {
+            if let data, let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Palette.tint
+                Image(systemName: "fork.knife")
+                    .font(.system(size: 16, weight: .light))
+                    .foregroundStyle(Palette.onTint.opacity(0.55))
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .accessibilityHidden(true)
+    }
+}
+
+/// Hauptknopf: schwarze Kapsel (im Dunkelmodus hell), keine Verläufe.
+struct FilledButtonStyle: ButtonStyle {
+    var height: CGFloat
+    @Environment(\.isEnabled) private var isEnabled
+
+    init(height: CGFloat = Look.buttonHeight) {
+        self.height = height
+    }
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Typo.button())
+            .foregroundStyle(Palette.onPrimary)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .padding(.horizontal, 16)
+            .background(Capsule().fill(Palette.primary))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+            .contentShape(Capsule())
+    }
+}
+
+/// Zweitknopf: hellgraue Kapsel („Rezept“, „Planen“), auf Wunsch weiß mit feiner Linie.
+struct SoftButtonStyle: ButtonStyle {
+    var height: CGFloat
+    var outlined: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    init(height: CGFloat = Look.buttonHeight, outlined: Bool = false) {
+        self.height = height
+        self.outlined = outlined
+    }
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Typo.button())
+            .foregroundStyle(Palette.ink)
+            .multilineTextAlignment(.center)
+            .frame(minHeight: height)
+            .padding(.horizontal, 18)
+            .background(Capsule().fill(outlined ? Palette.card : Palette.soft))
+            .overlay(Capsule().strokeBorder(outlined ? Palette.line2 : Color.clear, lineWidth: Look.line))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+            .contentShape(Capsule())
+    }
+}
+
+/// Runder Symbol-Knopf (Suche, Einstellungen, Schließen, Woche vor/zurück).
+struct RoundIconButton: View {
+    let symbol: String
+    let label: String
+    var size: CGFloat = Look.icon
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            RoundIcon(symbol: symbol, size: size)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Inhalt eines runden Symbol-Knopfs (auch für NavigationLink und ShareLink): weißer Kreis mit leichtem Schatten.
+struct RoundIcon: View {
+    let symbol: String
+    var size: CGFloat = Look.icon
+    var fill: Color = Palette.card
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 17, weight: .medium))
+            .foregroundStyle(Palette.ink)
+            .frame(width: size, height: size)
+            .background(
+                Circle()
+                    .fill(fill)
+                    .shadow(color: scheme == .dark || fill != Palette.card ? .clear : Color.black.opacity(0.06), radius: 6, x: 0, y: 2)
+            )
+            .overlay(Circle().strokeBorder(scheme == .dark ? Palette.line : Color.clear, lineWidth: Look.line))
+            .contentShape(Circle())
+    }
+}
+
+/// Zeile einer Rezeptliste: Bild 44, Titel, Herkunft, Minuten.
+struct RecipeRow: View {
+    let recipe: SavedRecipe
+
+    var body: some View {
+        HStack(spacing: 12) {
+            RecipeImage(data: recipe.imageData, title: recipe.title, radius: 10)
+                .frame(width: 44, height: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(recipe.title)
+                    .font(Typo.rowTitle())
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(2)
+                HStack(spacing: 4) {
+                    Text(recipe.originShort)
+                    if let m = recipe.minutes {
+                        Text("·")
+                        Text(T("common.minutes", m))
+                    }
+                }
+                .font(Typo.small())
+                .foregroundStyle(Palette.sub)
+                .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension SavedRecipe {
+    /// Kurze Quelle („Instagram“, „Kochbuch“).
+    var originShort: String {
+        switch origin {
+        case "social", "web":
+            let raw = (sourceName ?? "").replacingOccurrences(of: "www.", with: "")
+            let first = raw.split(separator: ".").first.map(String.init) ?? ""
+            guard !first.isEmpty else { return T("stamp.web") }
+            return first.prefix(1).uppercased() + first.dropFirst()
+        case "photo": return T("stamp.photo")
+        case "screenshot": return T("stamp.screenshot")
+        case "text": return T("stamp.text")
+        default: return T("stamp.manual")
+        }
+    }
+}

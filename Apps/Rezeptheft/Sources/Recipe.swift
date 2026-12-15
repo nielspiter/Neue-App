@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
 /// Aufbau-Variante laut `SOLL.md` §10 (dock · segments · tiles · mittig · planThenMain · calm · rings · rounded · stepper ·
-/// outlined · rounded/gradient · grouped · serif/heavy). Farben und Schriften: Grundstil „Bonschiene“ (`Palette`, `Typo`, `Bon`).
+/// outlined · rounded/gradient · grouped). Farben und Schriften: Grundstil „Safranfaden“ (`Palette`, `Typo`, `Look`).
 enum AppRecipe {
     /// Keine KI, kein Proxy-Rezept: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "rezeptheft"
@@ -12,17 +12,17 @@ enum AppRecipe {
     static let theme: Theme = {
         var theme = Theme(
             accent: Palette.accent,
-            // Gleiche Farbe zweimal: der Verlauf des Kerns wird so zur ruhigen Fläche (Bonschiene: keine Verläufe).
+            // Gleiche Farbe zweimal: der Verlauf des Kerns wird so zur ruhigen Fläche (keine Verläufe).
             accentSecondary: Palette.accent,
             onAccent: Palette.onAccent,
-            fontDesign: .serif,
-            cornerRadius: 14,
+            fontDesign: .default,
+            cornerRadius: 20,
             scanSymbol: "book.pages",
             surface: .outlined,
             buttonShape: .rounded,
             buttonFill: .gradient,
             backdrop: .grouped,
-            headingWeight: .heavy,
+            headingWeight: .semibold,
             layout: LayoutVariants(
                 shell: .dock,
                 onboardingProgress: .segments,
@@ -141,35 +141,37 @@ enum Prefs {
     }
 }
 
-/// Farben des Grundstils „Bonschiene“ (Entwurf v2, Platz 1), hell und dunkel.
-/// Ein anderer Grundstil braucht nur neue Werte hier sowie in `Typo` und `Bon` (Sources/Views/Bonschiene.swift).
+/// Farben des Grundstils „Safranfaden“ (Entwürfe v3, Platz 1, Projektstandard Design), hell und dunkel.
+/// Ein anderer Grundstil braucht nur neue Werte hier sowie in `Typo` und `Look` (Sources/Views/Style.swift).
 enum Palette {
-    /// Edelstahl: Bildschirmgrund.
-    static let bg = dynamic(0xE4E7EA, 0x121416)
-    /// Bon: Karten und Zackenkante.
-    static let card = dynamic(0xFFFFFF, 0x1E2124)
-    /// Tinte: Text, 2-pt-Rahmen, aktive Segmente.
-    static let ink = dynamic(0x111315, 0xF1F3F4)
-    /// Etiketten und Nebentext.
-    static let mute = dynamic(0x454C53, 0xA4ACB3)
-    /// Bonrot: Haupthandlung, Stempel „heute“, Plus-Block.
-    static let accent = dynamic(0xD2241A, 0xFF4B3E)
-    static let onAccent = dynamic(0xFFFFFF, 0x111315)
-    /// Dunkle Kopfleisten („Alle Rezepte“, Einkaufsliste der Woche).
-    static let dark = dynamic(0x111315, 0xF1F3F4)
-    static let onDark = dynamic(0xFFFFFF, 0x111315)
-    /// Gestrichelte Trennlinien in Bons.
-    static let sep = dynamic(0x111315, 0x5A6168)
-    /// Schiene über den Tages-Bons.
-    static let rail = dynamic(0x8E979E, 0x4A5258)
-    /// Feld „Nicht sicher gelesen“.
-    static let hi = dynamic(0xFFE1DC, 0x3A1512)
-    static let onHi = dynamic(0x8E140D, 0xFF8A80)
-    /// Selten: gespeichert / Hinweis.
+    /// Bildschirmgrund: kühles Hellgrau / echtes Dunkel.
+    static let bg = dynamic(0xF6F7F9, 0x0B0B0F)
+    /// Karten, Blätter, Menüleiste.
+    static let card = dynamic(0xFFFFFF, 0x16171C)
+    /// Text, abgehakte Felder.
+    static let ink = dynamic(0x111318, 0xF2F3F5)
+    /// Nebentext.
+    static let sub = dynamic(0x6B7280, 0x9CA3AF)
+    /// Trennlinien 1 pt.
+    static let line = dynamic(0xECEDF0, 0x26272E)
+    /// Ränder von Abhakfeldern, Zweitknöpfen, Tageringen.
+    static let line2 = dynamic(0xD9DCE1, 0x34363F)
+    /// Zweitknopf-Fläche, Aufklapp-Flächen, Portionen-Leiste.
+    static let soft = dynamic(0xEEF0F3, 0x1F2027)
+    /// Safran: heutiger Tag, Punkte geplanter Mahlzeiten, Fortschritt, Timer, Portionenzahl, Abhaken. Nie als Schriftfarbe.
+    static let accent = dynamic(0xF59614, 0xFFAD3D)
+    /// Schrift auf Safran (nie Weiß).
+    static let onAccent = dynamic(0x111318, 0x111318)
+    /// Safran-Tönung: Pillen („aus 2 Rezepten“, „1 Rückfrage“), aktiver Reiter, Rückfrage-Feld.
+    static let tint = dynamic(0xFFF2DC, 0x3A2A10)
+    static let onTint = dynamic(0x111318, 0xFFE3B8)
+    /// Hauptknopf (schwarze Kapsel, im Dunkelmodus hell).
+    static let primary = dynamic(0x111318, 0xF2F3F5)
+    static let onPrimary = dynamic(0xFFFFFF, 0x0B0B0F)
+    /// Selten: echte Fehler (Einlesen fehlgeschlagen).
+    static let error = dynamic(0xD92D45, 0xFF6B7D)
+    /// Selten: gespeichert.
     static let ok = dynamic(0x1E7A3C, 0x4CC27A)
-    static let warn = dynamic(0x9A4B00, 0xFFB454)
-    /// Speisefelder, solange ein Rezept kein eigenes Bild hat.
-    static let food: [Color] = [dynamic(0xE0603E, 0xE0603E), dynamic(0xE9C547, 0xE9C547), dynamic(0x7FA650, 0x7FA650)]
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in

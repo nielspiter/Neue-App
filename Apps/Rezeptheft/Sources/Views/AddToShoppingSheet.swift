@@ -2,21 +2,20 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kästchen zum Abhaken im Grundstil (Rahmen 2 pt, abgehakt in Tinte gefüllt).
-struct BonCheckBox: View {
+/// Abhakfeld im Grundstil: weiche Ecken, feiner Rand; abgehakt in Safran mit dunklem Haken.
+struct CheckBox: View {
     let checked: Bool
-    var size: CGFloat = 28
+    var size: CGFloat = Look.check
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
         ZStack {
-            Rectangle()
-                .fill(checked ? Palette.ink : Color.clear)
-            Rectangle()
-                .strokeBorder(Palette.ink, lineWidth: Bon.border)
+            shape.fill(checked ? Palette.accent : Palette.card)
+            shape.strokeBorder(checked ? Color.clear : Palette.line2, lineWidth: Look.border)
             if checked {
                 Image(systemName: "checkmark")
-                    .font(.system(size: size * 0.5, weight: .bold))
-                    .foregroundStyle(Palette.card)
+                    .font(.system(size: size * 0.42, weight: .semibold))
+                    .foregroundStyle(Palette.onAccent)
             }
         }
         .frame(width: size, height: size)
@@ -83,17 +82,15 @@ struct AddToShoppingSheet: View {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(recipe.title)
-                            .font(Typo.section(22))
-                            .foregroundStyle(Palette.ink)
-                            .fixedSize(horizontal: false, vertical: true)
+                            .titleStyle(Typo.section())
                             .accessibilityAddTraits(.isHeader)
                         Text(T("tolist.week", WeekLabel.range(weekStart)))
                             .font(Typo.note())
-                            .foregroundStyle(Palette.mute)
+                            .foregroundStyle(Palette.sub)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     servingsRow
-                    ingredientBon
+                    ingredientCard
                     if existing != nil {
                         Button(role: .destructive) {
                             remove()
@@ -101,13 +98,13 @@ struct AddToShoppingSheet: View {
                             Text(T("tolist.remove"))
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(OutlineButtonStyle(tint: Palette.accent))
+                        .buttonStyle(SoftButtonStyle())
                         .disabled(saved)
                     }
                 }
-                .padding(16)
+                .padding(20)
             }
-            .steelBackground()
+            .screenBg()
             .safeAreaInset(edge: .bottom) {
                 Button {
                     save()
@@ -118,7 +115,7 @@ struct AddToShoppingSheet: View {
                 }
                 .buttonStyle(FilledButtonStyle())
                 .disabled(saved || chosenCount == 0)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 20)
                 .padding(.vertical, 10)
                 .background(Palette.bg)
             }
@@ -131,53 +128,56 @@ struct AddToShoppingSheet: View {
             }
             .onAppear(perform: prepare)
         }
-        .tint(Palette.accent)
+        .tint(Palette.ink)
     }
 
-    /// Portionen: Quadrate − / + und Zahl in Monospace.
+    /// Portionen: ruhige Kapsel mit − Zahl +.
     private var servingsRow: some View {
         HStack(spacing: 10) {
-            SquareIconButton(symbol: "minus", label: T("detail.servings.less"), size: 52) {
+            Text(T("detail.servings.label"))
+                .font(Typo.body().weight(.medium))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Spacer(minLength: 6)
+            RoundIconButton(symbol: "minus", label: T("detail.servings.less"), size: 36) {
                 if servings > 1 { servings -= 1; Haptics.tick() }
             }
-            VStack(spacing: 0) {
-                Text("\(servings)")
-                    .font(Typo.number(28))
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                Text(T("detail.servings.label"))
-                    .font(Typo.note())
-                    .foregroundStyle(Palette.mute)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .frame(minWidth: 60)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("common.servings", servings))
-            SquareIconButton(symbol: "plus", label: T("detail.servings.more"), size: 52) {
+            Text("\(servings)")
+                .font(.system(.title3, design: .default, weight: .medium).monospacedDigit())
+                .foregroundStyle(Palette.onAccent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(Palette.accent))
+                .accessibilityLabel(T("common.servings", servings))
+            RoundIconButton(symbol: "plus", label: T("detail.servings.more"), size: 36) {
                 if servings < 50 { servings += 1; Haptics.tick() }
             }
-            Spacer(minLength: 0)
         }
+        .padding(.leading, 18)
+        .padding(.trailing, 8)
+        .padding(.vertical, 8)
+        .background(Capsule().fill(Palette.soft))
     }
 
-    private var ingredientBon: some View {
+    private var ingredientCard: some View {
         VStack(alignment: .leading, spacing: 0) {
             Kicker(T("tolist.choose"))
                 .padding(.bottom, 6)
             if recipe.ingredients.isEmpty {
-                DashedRule()
+                Hairline()
                 Text(T("detail.ingredients.none"))
                     .font(Typo.note())
-                    .foregroundStyle(Palette.mute)
+                    .foregroundStyle(Palette.sub)
                     .padding(.vertical, 10)
             }
             ForEach(rows) { row in
-                DashedRule()
+                Hairline()
                 ingredientRow(row.id, line: row.line, staple: row.staple)
             }
         }
-        .bon(padding: 14, torn: true)
+        .panel(padding: 16)
     }
 
     private func ingredientRow(_ index: Int, line: IngredientLine, staple: Bool) -> some View {
@@ -187,14 +187,7 @@ struct AddToShoppingSheet: View {
             Haptics.tick()
             if off.contains(index) { off.remove(index) } else { off.insert(index) }
         } label: {
-            HStack(alignment: .top, spacing: 10) {
-                BonCheckBox(checked: on)
-                Text(IngredientFormat.amount(line))
-                    .font(Typo.amount(16))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .frame(width: 66, alignment: .trailing)
-                    .padding(.top, 3)
+            HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(IngredientFormat.name(line))
                         .font(Typo.body())
@@ -202,12 +195,16 @@ struct AddToShoppingSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if staple {
                         Text(T("shop.staples.title"))
-                            .font(Typo.note())
-                            .foregroundStyle(Palette.mute)
+                            .font(Typo.small())
+                            .foregroundStyle(Palette.sub)
                     }
                 }
-                .padding(.top, 3)
                 Spacer(minLength: 0)
+                Text(IngredientFormat.amount(line))
+                    .font(Typo.amount())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                CheckBox(checked: on, size: 30)
             }
             .foregroundStyle(Palette.ink)
             .opacity(on ? 1 : 0.5)

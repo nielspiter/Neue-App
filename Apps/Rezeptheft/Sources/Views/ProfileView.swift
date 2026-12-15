@@ -34,8 +34,7 @@ struct ProfileView: View {
                 stats
             } header: {
                 Text(T("profile.title"))
-                    .font(Typo.screenTitle())
-                    .foregroundStyle(Palette.ink)
+                    .titleStyle()
                     .textCase(nil)
                     .padding(.bottom, 6)
             }
@@ -163,9 +162,9 @@ struct ProfileView: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .steelBackground()
+        .screenBg()
         .navigationBarTitleDisplayMode(.inline)
-        .tint(Palette.accent)
+        .tint(Palette.ink)
         .confirmationDialog(T("profile.deleteAll.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("profile.deleteAll.confirm"), role: .destructive) { deleteAll() }
             Button(T("common.cancel"), role: .cancel) {}
@@ -185,9 +184,9 @@ struct ProfileView: View {
     private var stats: some View {
         HStack(spacing: 0) {
             stat(recipes.count, T("profile.stat.recipes"))
-            Rectangle().fill(Palette.sep).frame(width: 1, height: 44)
+            Rectangle().fill(Palette.line).frame(width: 1, height: 44)
             stat(cookbooks.count, T("profile.stat.books"))
-            Rectangle().fill(Palette.sep).frame(width: 1, height: 44)
+            Rectangle().fill(Palette.line).frame(width: 1, height: 44)
             stat(weeksPlanned, T("profile.stat.weeks"))
         }
         .padding(.vertical, 8)
@@ -196,11 +195,11 @@ struct ProfileView: View {
     private func stat(_ n: Int, _ label: String) -> some View {
         VStack(spacing: 2) {
             Text("\(n)")
-                .font(Typo.number(32))
+                .font(Typo.number())
                 .foregroundStyle(Palette.ink)
             Text(label)
                 .font(Typo.note())
-                .foregroundStyle(Palette.mute)
+                .foregroundStyle(Palette.sub)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
@@ -214,7 +213,7 @@ struct ProfileView: View {
                 .foregroundStyle(Palette.ink)
             Spacer(minLength: 8)
             if let value {
-                Text(value).foregroundStyle(Palette.mute)
+                Text(value).foregroundStyle(Palette.sub)
             }
         }
     }
@@ -227,7 +226,7 @@ struct ProfileView: View {
                     .foregroundStyle(Palette.ink)
                 Text(core.purchases.hasAccess ? T("profile.plus.active") : T("profile.plus.price", yearlyPrice))
                     .font(Typo.note())
-                    .foregroundStyle(Palette.mute)
+                    .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
@@ -237,7 +236,7 @@ struct ProfileView: View {
                     .foregroundStyle(Palette.ok)
             } else {
                 Button(T("profile.plus.see")) { nav.presentPaywall(core) }
-                    .buttonStyle(OutlineButtonStyle(tint: Palette.accent))
+                    .buttonStyle(SoftButtonStyle())
             }
         }
         .padding(.vertical, 6)
@@ -279,9 +278,9 @@ struct MealsEditor: View {
             }
             .listRowBackground(Palette.card)
         }
-        .tint(Palette.ok)
+        .tint(Palette.ink)
         .scrollContentBackground(.hidden)
-        .steelBackground()
+        .screenBg()
         .navigationTitle(T("settings.meals"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -315,7 +314,7 @@ struct AisleOrderView: View {
         }
         .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)
-        .steelBackground()
+        .screenBg()
         .navigationTitle(T("settings.aisles"))
         .navigationBarTitleDisplayMode(.inline)
     }

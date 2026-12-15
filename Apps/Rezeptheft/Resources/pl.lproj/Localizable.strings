@@ -186,7 +186,6 @@
 "detail.servings.less" = "Jedna porcja mniej";
 "detail.servings.more" = "Jedna porcja więcej";
 "detail.plan" = "Zaplanuj";
-"detail.cook" = "Gotuj";
 "detail.share" = "Udostępnij";
 "detail.menu" = "Więcej";
 "detail.menu.edit" = "Edytuj";
@@ -229,7 +228,6 @@
 "plan.week.prev" = "Poprzedni tydzień";
 "plan.week.next" = "Następny tydzień";
 "plan.week.today" = "Ten tydzień";
-"plan.add" = "Przepis";
 "plan.add.a11y" = "Zaplanuj przepis: %@";
 "plan.add.free" = "Wolny wpis";
 "plan.add.free.placeholder" = "np. resztki, jedzenie na mieście";
@@ -330,7 +328,6 @@
 "home.day.free" = "wolne";
 "home.today.stamp" = "Dziś · %@";
 "home.recipe" = "Przepis";
-"home.shop.head" = "Zakupy · otwarte: %d";
 "home.shop.go" = "Do listy";
 "stamp.web" = "Strona";
 "stamp.photo" = "Książka";
@@ -343,18 +340,14 @@
 "cook.after" = "Potem";
 "plan.week.title" = "Tydzień %d";
 "plan.add.long" = "Zaplanuj przepis";
-"shop.bon.title" = "Paragon na tydzień %d";
 "shop.bon.sum" = "Pozycje: %1$d z przepisów: %2$d · gotowe: %3$d";
 "shop.sort.a11y" = "Sortuj: %@";
-"books.newShort" = "Nowa";
 "review.unsure.stamp" = "Niepewnie odczytane";
 "review.keep" = "Zostaw tak";
 "review.amount.add" = "Wpisz ilość";
 "add.sheet.title" = "Pobierz nowy przepis";
 "add.link.found" = "Znaleziono link";
 "add.link.clipboard" = "ze schowka";
-"add.way.text" = "Wklej tekst z notatek";
-"add.way.manual" = "Wolę wpisać ręcznie – zawsze za darmo";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Do listy zakupów";
@@ -396,13 +389,11 @@
 "plan.meal.today" = "%@ · dziś";
 "plan.shop.update" = "Zaktualizuj listę zakupów";
 "plan.shop.update.sub" = "Przepisy: %d · dochodzą tylko nowe pozycje";
-"books.lastUsed" = "ostatnio używane · %@";
 "cook.exit" = "Zamknij tryb gotowania";
 "cook.screenOn.short" = "Ekran włączony";
 "cook.resumed" = "Wznowiono od kroku %d";
 "cook.restart" = "Od początku";
 "cook.of" = "z %d · postęp jest zapamiętywany";
-"shop.sort.current" = "%@ · zmień";
 "shop.store" = "W sklepie";
 "shop.store.hint" = "Pokazuje jedną pozycję naraz, dużą, do odhaczenia.";
 "shop.store.list" = "Lista";
@@ -414,19 +405,42 @@
 "shop.undo" = "Cofnij";
 "shop.undo.done" = "%@ odhaczone";
 "shop.undo.a11y" = "Cofnij odhaczenie: %@";
-"add.way.free" = "Za darmo*";
-"add.legend.plus" = "= tylko z Rezeptheft Plus.";
-"add.legend.free" = "= za darmo, liczy się jako import.";
 "add.link.counts" = "Liczy się jako 1 import, tylko gdy odczyt się uda.";
 "add.link.read" = "Wczytaj przepis";
 "add.free.until" = "Jeszcze %1$d darmowych importów do: %2$@";
 "add.free.until.one" = "Jeszcze 1 darmowy import do: %@";
 "add.free.until.none" = "Brak darmowych importów do: %@";
-"review.check.one" = "Sprawdź 1 pozycję";
-"review.check.many" = "Sprawdź pozycje: %d";
 "review.original" = "Zobacz oryginał";
 "review.original.title" = "Tak jest w oryginale";
 "review.original.open" = "Otwórz źródło";
 "review.steps.show" = "pokaż";
 "review.steps.hide" = "zwiń";
 "review.more.lines" = "+ kolejne składniki: %d";
+
+/* Grundstil „Safranfaden“ (Entwürfe v3) */
+"home.minutes.unit" = "minut";
+"home.cookNow" = "Gotuj teraz";
+"home.shop.title" = "Zakupy";
+"home.shop.open" = "%d do kupienia";
+"add.group.web" = "Z internetu";
+"add.group.image" = "Z obrazu";
+"add.group.words" = "Własnymi słowami";
+"add.onlyPlus" = "tylko z Plus";
+"add.oneImport" = "1 import";
+"review.ask.one" = "1 pytanie";
+"review.ask.many" = "Pytania: %d";
+"review.unsure.raw" = "W oryginale jest tylko „%@”.";
+"review.col.amount" = "Ilość";
+"review.col.unit" = "Jedn.";
+"review.col.name" = "Składnik";
+"review.noAmount" = "bez stałej ilości · zostaje tak";
+"detail.units" = "Jednostki";
+"cook.forStep" = "Do tego kroku";
+"cook.timer.about" = "około %@";
+"cook.timer.approx" = "przybliżony czas gotowania";
+"cook.timer.go" = "Włącz minutnik";
+"plan.shop.view" = "Zobacz";
+"plan.meals.count" = "Posiłki: %d";
+"shop.summary" = "do kupienia · z przepisów: %d";
+"books.all.sub" = "także bez książki kucharskiej";
+"books.openAll" = "Otwórz wszystkie (%d)";

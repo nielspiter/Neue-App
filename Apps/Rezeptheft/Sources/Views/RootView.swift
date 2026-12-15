@@ -2,48 +2,31 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Hauptbereich: eigene Menüleiste „Bon-Reiter“ (Start · Kochbücher · Plan · Einkauf, rechts „+ Rezept“), Einstellungen oben rechts auf Start.
-/// Eigene Leiste, weil `TabShell` des Kerns einen Kamera-Knopf hat; hier öffnet „+ Rezept“ das Blatt „Neues Rezept holen“.
+/// Hauptbereich: eigene helle Menüleiste (Start · Kochbücher · Plan · Einkauf links, rechts Kapsel „+ Rezept“), Einstellungen oben rechts auf Start.
+/// Eigene Leiste, weil `TabShell` des Kerns einen Kamera-Knopf hat; hier öffnet „+ Rezept“ das Blatt „Rezept holen“.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @State private var nav = AppNav()
     @State private var addFlow = AddFlow()
-    @State private var appearanceReady = false
     @MainActor private static var didSeed = false
 
     private struct TabItem: Identifiable {
         let id: AppNav.Tab
         let title: String
         let symbol: String
-        let selectedSymbol: String
     }
 
     private var items: [TabItem] {
         [
-            TabItem(id: .home, title: T("tab.home"), symbol: "house", selectedSymbol: "house.fill"),
-            TabItem(id: .cookbooks, title: T("tab.cookbooks"), symbol: "book.closed", selectedSymbol: "book.closed.fill"),
-            TabItem(id: .plan, title: T("tab.plan"), symbol: "calendar", selectedSymbol: "calendar"),
-            TabItem(id: .shopping, title: T("tab.shopping"), symbol: "list.bullet", selectedSymbol: "list.bullet")
+            TabItem(id: .home, title: T("tab.home"), symbol: "house"),
+            TabItem(id: .cookbooks, title: T("tab.cookbooks"), symbol: "book.closed"),
+            TabItem(id: .plan, title: T("tab.plan"), symbol: "calendar"),
+            TabItem(id: .shopping, title: T("tab.shopping"), symbol: "bag")
         ]
     }
 
     var body: some View {
-        Group {
-            if appearanceReady {
-                content
-            } else {
-                // Einen Augenblick warten, bis die Titelschrift eingestellt ist (gilt nur für neu erzeugte Leisten).
-                Palette.bg.ignoresSafeArea()
-            }
-        }
-        .onAppear {
-            BonAppearance.apply()
-            appearanceReady = true
-        }
-    }
-
-    private var content: some View {
         VStack(spacing: 0) {
             ZStack {
                 switch nav.tab {
@@ -57,8 +40,8 @@ struct RootView: View {
             bar
         }
         .environment(nav)
-        .steelBackground()
-        .tint(Palette.accent)
+        .screenBg()
+        .tint(Palette.ink)
         .sheet(isPresented: $nav.showAdd) {
             AddRecipeSheet(flow: addFlow)
                 .environment(nav)
@@ -68,31 +51,29 @@ struct RootView: View {
         .onAppear(perform: seedForScreenshots)
     }
 
-    /// Menüleiste „Bon-Reiter“: hell auf Edelstahl unter einer 6-pt-Schiene, vier ungleich breite Reiter (der aktive als weißer Bon
-    /// mit rotem Strich oben), rechts der breite rote Knopf „+ Rezept“. Passt es nicht (große Schrift, lange Wörter), teilen sich die
-    /// Reiter die Breite und der Knopf zeigt nur das Plus.
+    /// Menüleiste: weiß mit feiner Linie oben, vier Reiter links (aktiver Reiter mit Kapsel in Safran-Tönung),
+    /// rechts Kapsel „+ Rezept“ mit Plus in Safran. Passt es nicht (große Schrift), teilen sich die Reiter die Breite
+    /// und der Knopf zeigt nur das Plus.
     private var bar: some View {
         VStack(spacing: 0) {
-            Rectangle()
-                .fill(Palette.rail)
-                .frame(height: Bon.rail)
-                .accessibilityHidden(true)
+            Hairline()
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 2) {
+                HStack(alignment: .center, spacing: 0) {
                     ForEach(items) { tabButton($0, stretch: false) }
                     Spacer(minLength: 8)
                     plusButton(compact: false)
                 }
-                HStack(alignment: .center, spacing: 2) {
+                HStack(alignment: .center, spacing: 0) {
                     ForEach(items) { tabButton($0, stretch: true) }
                     plusButton(compact: true)
                 }
             }
-            .padding(.leading, 8)
-            .padding(.trailing, 10)
-            .padding(.bottom, 4)
+            .padding(.leading, 6)
+            .padding(.trailing, 12)
+            .padding(.top, 6)
+            .padding(.bottom, 2)
         }
-        .background(Palette.bg.ignoresSafeArea(edges: .bottom))
+        .background(Palette.card.ignoresSafeArea(edges: .bottom))
     }
 
     private func tabButton(_ item: TabItem, stretch: Bool) -> some View {
@@ -102,25 +83,18 @@ struct RootView: View {
             nav.tab = item.id
         } label: {
             VStack(spacing: 3) {
-                Image(systemName: on ? item.selectedSymbol : item.symbol)
-                    .font(.system(size: 20, weight: .semibold))
-                    .frame(height: 24)
+                Image(systemName: item.symbol)
+                    .font(.system(size: 19, weight: .regular))
+                    .frame(width: 52, height: 30)
+                    .background(Capsule().fill(on ? Palette.tint : Color.clear))
                 Text(item.title)
-                    .font(Typo.tab(13, heavy: on))
+                    .font(Typo.tab(active: on))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            .foregroundStyle(Palette.ink)
-            .padding(.horizontal, 7)
-            .padding(.top, 9)
-            .padding(.bottom, 6)
-            .frame(maxWidth: stretch ? .infinity : nil, minHeight: 58)
-            .background(on ? Palette.card : Color.clear)
-            .overlay(alignment: .top) {
-                Rectangle()
-                    .fill(on ? Palette.accent : Color.clear)
-                    .frame(height: 3)
-            }
+            .foregroundStyle(on ? Palette.ink : Palette.sub)
+            .padding(.horizontal, 3)
+            .frame(maxWidth: stretch ? .infinity : nil, minHeight: 54)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -128,7 +102,7 @@ struct RootView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    /// Breiter roter Bon-Knopf „+ Rezept“ (52 hoch), knapp nur mit Plus.
+    /// Kapsel „+ Rezept“ (44 hoch, feine Linie, Plus in Safran), knapp nur mit Plus.
     private func plusButton(compact: Bool) -> some View {
         Button {
             Haptics.tap()
@@ -136,18 +110,20 @@ struct RootView: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "plus")
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.system(size: 19, weight: .semibold))
+                    .foregroundStyle(Palette.accent)
                 if !compact {
                     Text(T("tab.add"))
-                        .font(Typo.button(17, heavy: true))
+                        .font(Typo.button())
+                        .foregroundStyle(Palette.ink)
                         .lineLimit(1)
                 }
             }
-            .foregroundStyle(Palette.onAccent)
-            .padding(.horizontal, 14)
-            .frame(minWidth: 52, minHeight: 52)
-            .background(Palette.accent)
-            .contentShape(Rectangle())
+            .padding(.horizontal, compact ? 12 : 16)
+            .frame(minWidth: 44, minHeight: 44)
+            .background(Capsule().fill(Palette.card))
+            .overlay(Capsule().strokeBorder(Palette.line2, lineWidth: Look.line))
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("add.title"))

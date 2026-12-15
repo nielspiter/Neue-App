@@ -2,10 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Einkaufsliste (Bonschiene, Runde 2 „Einkaufsbon mit Laden-Knopf“): aus dem Plan der gewählten Woche berechnet, gleiche Zutaten
+/// Einkaufsliste (Safranfaden): große leichte Zahl offener Posten, aus dem Plan der gewählten Woche berechnet, gleiche Zutaten
 /// zusammengezählt, eigene Einträge getrennt; nach Gang oder nach Rezept; „Habe ich immer“ ausgeblendet.
 /// Herkunft je Zeile aufklappbar, Zutaten ohne Menge im eigenen Abschnitt „Ohne feste Menge“ (nie zu einer Zahl zusammengezählt),
-/// Abhaken mit „Rückgängig“ (ca. 5 s) und „Im Laden ›“: eine Zutat groß, „Im Wagen“, die nächsten drei darunter.
+/// Abhaken (Feld rechts, abgehakt in Safran) mit „Rückgängig“ (ca. 5 s) und „Im Laden“: eine Zutat groß, „Im Wagen“, die nächsten drei.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -120,12 +120,12 @@ struct ShoppingView: View {
                             if !weekListed.isEmpty { listedSection }
                             staplesLine
                         }
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, 20)
                         .padding(.vertical, 12)
                     }
                 }
             }
-            .steelBackground()
+            .screenBg()
             .safeAreaInset(edge: .bottom) {
                 if let undo, !inStore { undoBar(undo, all: all) }
             }
@@ -133,24 +133,20 @@ struct ShoppingView: View {
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showAdd) { ShoppingAddSheet() }
             .sheet(isPresented: $showStaples) {
-                NavigationStack { StaplesEditor() }.tint(Palette.accent)
+                NavigationStack { StaplesEditor() }.tint(Palette.ink)
             }
         }
     }
 
     private func header(open: Int, done: Int, share: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("tab.shopping"))
-                    .font(Typo.screenTitle())
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-            }
+        HStack(alignment: .center, spacing: 10) {
+            Text(T("tab.shopping"))
+                .titleStyle()
+                .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 6)
             if open > 0 {
                 ShareLink(item: share) {
-                    SquareIcon(symbol: "square.and.arrow.up")
+                    RoundIcon(symbol: "square.and.arrow.up", size: 40)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("shop.share"))
@@ -158,11 +154,18 @@ struct ShoppingView: View {
             Button {
                 showAdd = true
             } label: {
-                Label(T("shop.add"), systemImage: "plus")
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                HStack(spacing: 4) {
+                    Image(systemName: "plus").font(.system(size: 15, weight: .medium))
+                    Text(T("shop.add"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .font(Typo.bodyBold())
+                .foregroundStyle(Palette.ink)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
-            .buttonStyle(OutlineButtonStyle(height: Bon.square))
+            .buttonStyle(.plain)
         }
         .padding(.top, 8)
     }
@@ -170,16 +173,16 @@ struct ShoppingView: View {
     /// Woche der Liste (folgt dem Plan): vor und zurück.
     private var weekRow: some View {
         HStack(spacing: 10) {
-            SquareIconButton(symbol: "chevron.left", label: T("plan.week.prev"), size: 44) {
+            RoundIconButton(symbol: "chevron.left", label: T("plan.week.prev"), size: 36) {
                 nav.weekStart = calendar.date(byAdding: .day, value: -7, to: weekStart) ?? weekStart
             }
             Text(T("shop.week", WeekLabel.range(weekStart)))
-                .font(Typo.bodyBold(16))
-                .foregroundStyle(Palette.ink)
+                .font(Typo.note())
+                .foregroundStyle(Palette.sub)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
-            SquareIconButton(symbol: "chevron.right", label: T("plan.week.next"), size: 44) {
+            RoundIconButton(symbol: "chevron.right", label: T("plan.week.next"), size: 36) {
                 nav.weekStart = calendar.date(byAdding: .day, value: 7, to: weekStart) ?? weekStart
             }
         }
@@ -188,20 +191,19 @@ struct ShoppingView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("shop.empty.title"))
-                .font(Typo.section())
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
+                .titleStyle(Typo.section())
             Text(T("shop.empty.text"))
                 .font(Typo.body())
-                .foregroundStyle(Palette.mute)
+                .foregroundStyle(Palette.sub)
                 .fixedSize(horizontal: false, vertical: true)
             Button(T("shop.empty.button")) { nav.tab = .plan }
-                .buttonStyle(OutlineButtonStyle())
+                .buttonStyle(SoftButtonStyle())
+                .padding(.top, 4)
         }
-        .bon(padding: 16, torn: true)
+        .panel(padding: 20)
     }
 
-    /// Ein Einkaufsbon über die ganze Liste: dunkler Kopf (Summe, Ordnung, „Im Laden ›“), Gang-Abschnitte, Mengen rechtsbündig,
+    /// Liste ohne Kasten: große Zahl offener Posten, Ordnung („Nach Gängen ⌄“), „Im Laden“, Gang-Abschnitte,
     /// „Ohne feste Menge“, Erledigtes am Ende.
     private func receipt(open: [Item], done: [Item]) -> some View {
         let byRecipe = grouping == Grouping.recipe.rawValue
@@ -210,71 +212,62 @@ struct ShoppingView: View {
         let counted = open.filter { !$0.withoutAmount }
         let vague = open.filter(\.withoutAmount)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("shop.bon.title", WeekLabel.isoWeek(weekStart: weekStart)))
-                        .font(Typo.section(19))
-                        .foregroundStyle(Palette.onDark)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(T("shop.bon.sum", open.count + done.count, recipeCount, done.count))
-                        .font(Typo.note())
-                        .foregroundStyle(Palette.onDark)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button {
-                        Haptics.tick()
-                        grouping = byRecipe ? Grouping.aisle.rawValue : Grouping.recipe.rawValue
-                    } label: {
-                        Text(T("shop.sort.current", current))
-                            .font(Typo.note())
-                            .underline()
-                            .foregroundStyle(Palette.onDark)
-                            .multilineTextAlignment(.leading)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                BigNumber("\(open.count)", size: 56)
+                Text(T("shop.summary", recipeCount))
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("shop.bon.sum", open.count + done.count, recipeCount, done.count))
+            HStack(spacing: 10) {
+                Button {
+                    Haptics.tick()
+                    grouping = byRecipe ? Grouping.aisle.rawValue : Grouping.recipe.rawValue
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(current)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("shop.sort.a11y", current))
+                    .font(Typo.note().weight(.semibold))
+                    .foregroundStyle(Palette.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("shop.sort.a11y", current))
                 Spacer(minLength: 4)
                 if !open.isEmpty {
                     Button {
                         Haptics.tap()
                         withAnimation(.easeInOut(duration: 0.2)) { inStore = true }
                     } label: {
-                        HStack(spacing: 4) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "cart").font(.system(size: 14, weight: .regular))
                             Text(T("shop.store"))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
                         }
-                        .font(Typo.button(16, heavy: true))
-                        .foregroundStyle(Palette.onAccent)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
-                        .background(Palette.accent)
-                        .contentShape(Rectangle())
+                        .font(Typo.note().weight(.semibold))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(SoftButtonStyle(height: 40, outlined: true))
                     .accessibilityHint(T("shop.store.hint"))
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.dark)
-            VStack(alignment: .leading, spacing: 0) {
-                if open.isEmpty {
-                    Text(T("shop.allDone"))
-                        .font(Typo.section())
-                        .foregroundStyle(Palette.ok)
-                        .padding(.vertical, 12)
-                }
-                groups(counted)
-                if !vague.isEmpty { group(title: T("shop.noAmount"), vague) }
-                if !done.isEmpty { doneSection(done) }
+            .padding(.bottom, 4)
+            if open.isEmpty {
+                Text(T("shop.allDone"))
+                    .font(Typo.section())
+                    .foregroundStyle(Palette.ink)
+                    .padding(.vertical, 12)
             }
-            .bon(padding: 14, torn: true)
+            groups(counted)
+            if !vague.isEmpty { group(title: T("shop.noAmount"), vague) }
+            if !done.isEmpty { doneSection(done) }
         }
     }
 
@@ -306,14 +299,13 @@ struct ShoppingView: View {
         return titles.filter { $0 != mine } + (seen.contains(mine) ? [mine] : [])
     }
 
-    /// Bon-Abschnitt mit zentrierter Überschrift „— Obst & Gemüse —“.
+    /// Abschnitt-Überschrift („Obst & Gemüse“): klein und halbfett, normale Schreibweise.
     private func groupHeader(_ title: String) -> some View {
-        Text("— " + title + " —")
-            .font(Typo.label(14))
+        Text(title)
+            .font(Typo.note().weight(.semibold))
             .foregroundStyle(Palette.ink)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 18)
             .padding(.bottom, 6)
             .accessibilityAddTraits(.isHeader)
     }
@@ -322,68 +314,54 @@ struct ShoppingView: View {
         VStack(alignment: .leading, spacing: 0) {
             groupHeader(title)
             ForEach(list) { item in
-                DashedRule()
+                Hairline()
                 row(item)
             }
         }
     }
 
-    /// Zeile: Haken, Menge rechtsbündig, Zutat; darunter die Herkunft (bei mehreren Rezepten aufklappbar).
-    /// Ohne Menge steht statt „prüfen“ der Originaltext in Anführungszeichen.
+    /// Zeile: Menge groß und leicht, Zutat, darunter die Herkunft (bei mehreren Rezepten Pille zum Aufklappen),
+    /// rechts das Abhakfeld (36 pt); die ganze Zeile ist tippbar. Ohne Menge steht der Originaltext darunter.
     private func row(_ item: Item) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
                 toggle(item)
             } label: {
-                HStack(alignment: .top, spacing: 10) {
-                    ZStack {
-                        Rectangle()
-                            .fill(item.checked ? Palette.mute : Color.clear)
-                        Rectangle()
-                            .strokeBorder(item.checked ? Palette.mute : Palette.ink, lineWidth: Bon.border)
-                        if item.checked {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 16, weight: .bold))
-                                .foregroundStyle(Palette.card)
-                        }
-                    }
-                    .frame(width: 32, height: 32)
-                    if !item.withoutAmount {
-                        Text(item.amount)
-                            .font(Typo.amount(17))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .frame(width: Self.amountWidth, alignment: .trailing)
-                            .padding(.top, 4)
-                    }
+                HStack(alignment: .top, spacing: 12) {
+                    Text(item.withoutAmount ? "" : item.amount)
+                        .font(Typo.quantity())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .frame(width: Self.amountWidth, alignment: .leading)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.name)
-                            .font(Typo.rowTitle())
+                            .font(.system(.body, design: .default, weight: .medium))
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         if !item.checked && !item.unmerged.isEmpty {
                             if item.withoutAmount {
                                 Text(item.unmerged.map { "„" + $0 + "“" }.joined(separator: " · "))
-                                    .font(Typo.note())
-                                    .foregroundStyle(Palette.mute)
+                                    .font(Typo.small())
+                                    .foregroundStyle(Palette.sub)
                                     .fixedSize(horizontal: false, vertical: true)
                             } else {
                                 Text(T("shop.check", item.unmerged.joined(separator: ", ")))
-                                    .font(Typo.bodyBold(15))
-                                    .foregroundStyle(Palette.accent)
+                                    .font(Typo.small())
+                                    .foregroundStyle(Palette.sub)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                     }
-                    .padding(.top, 4)
+                    .padding(.top, 3)
                     Spacer(minLength: 0)
+                    CheckBox(checked: item.checked)
                 }
                 .foregroundStyle(Palette.ink)
-                .strikethrough(item.checked, color: Palette.ink)
-                .opacity(item.checked ? 0.55 : 1)
-                .padding(.top, 10)
-                .padding(.bottom, showsOrigin(item) ? 2 : 10)
-                .frame(minHeight: 52)
+                .strikethrough(item.checked, color: Palette.sub)
+                .opacity(item.checked ? 0.5 : 1)
+                .padding(.top, 12)
+                .padding(.bottom, showsOrigin(item) ? 2 : 12)
+                .frame(minHeight: 56)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -391,8 +369,9 @@ struct ShoppingView: View {
             .accessibilityAddTraits(item.checked ? .isSelected : [])
             if showsOrigin(item) {
                 origin(item)
-                    .padding(.leading, item.withoutAmount ? 42 : 42 + Self.amountWidth + 10)
-                    .padding(.bottom, 4)
+                    .padding(.leading, Self.amountWidth + 12)
+                    .padding(.trailing, Look.check + 12)
+                    .padding(.bottom, 8)
             }
         }
         .contextMenu {
@@ -421,51 +400,70 @@ struct ShoppingView: View {
         }
     }
 
-    private static let amountWidth: CGFloat = 60
+    private static let amountWidth: CGFloat = 72
 
     /// Herkunft zeigen: nach Gang immer, nach Rezept nur bei mehreren Rezepten; nie bei Erledigtem.
     private func showsOrigin(_ item: Item) -> Bool {
         !item.checked && !item.recipes.isEmpty && (grouping == Grouping.aisle.rawValue || item.recipes.count > 1)
     }
 
-    /// Ein Rezept: der Name. Mehrere: „aus 2 Rezepten ⌄“, aufgeklappt „Ofengemüse · Risotto“.
+    /// Ein Rezept: der Name. Mehrere: Pille „aus 2 Rezepten ⌄“, aufgeklappt die Rezepte auf ruhiger Fläche.
     @ViewBuilder
     private func origin(_ item: Item) -> some View {
         if item.recipes.count == 1 {
             Text(item.recipes[0])
-                .font(Typo.note())
-                .foregroundStyle(Palette.mute)
+                .font(Typo.small())
+                .foregroundStyle(Palette.sub)
                 .lineLimit(2)
         } else {
             let open = expanded.contains(item.id)
-            Button {
-                Haptics.tick()
-                if open { expanded.remove(item.id) } else { expanded.insert(item.id) }
-            } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(open ? item.recipes.joined(separator: " · ") : T("shop.fromRecipes", item.recipes.count))
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Image(systemName: open ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 12, weight: .bold))
+            VStack(alignment: .leading, spacing: 6) {
+                Button {
+                    Haptics.tick()
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        if open { expanded.remove(item.id) } else { expanded.insert(item.id) }
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(T("shop.fromRecipes", item.recipes.count))
+                            .lineLimit(1)
+                        Image(systemName: open ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 10, weight: .semibold))
+                    }
+                    .font(Typo.label())
+                    .foregroundStyle(Palette.onTint)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(Palette.tint))
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                .font(Typo.note())
-                .foregroundStyle(Palette.mute)
-                .frame(minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("shop.fromRecipes", item.recipes.count))
+                .accessibilityValue(open ? item.recipes.joined(separator: ", ") : "")
+                .accessibilityHint(open ? T("shop.origin.hide") : T("shop.origin.show"))
+                if open {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(item.recipes, id: \.self) { title in
+                            Text(title)
+                                .font(Typo.note())
+                                .foregroundStyle(Palette.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .softFill(Palette.soft, radius: 12)
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("shop.fromRecipes", item.recipes.count))
-            .accessibilityValue(open ? item.recipes.joined(separator: ", ") : "")
-            .accessibilityHint(open ? T("shop.origin.hide") : T("shop.origin.show"))
         }
     }
 
     private func doneSection(_ done: [Item]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("— " + T("shop.done") + " —")
-                    .font(Typo.label(14))
+                Text(T("shop.done"))
+                    .font(Typo.note().weight(.semibold))
                     .foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -473,8 +471,8 @@ struct ShoppingView: View {
                     clearDone()
                 } label: {
                     Text(T("shop.clearDone"))
-                        .font(Typo.button(16))
-                        .foregroundStyle(Palette.accent)
+                        .font(Typo.note().weight(.semibold))
+                        .foregroundStyle(Palette.sub)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -482,7 +480,7 @@ struct ShoppingView: View {
             }
             .padding(.top, 10)
             ForEach(done) { item in
-                DashedRule()
+                Hairline()
                 row(item)
             }
         }
@@ -495,22 +493,22 @@ struct ShoppingView: View {
             Kicker(T("shop.listed"))
                 .padding(.bottom, 6)
             ForEach(weekListed) { entry in
-                DashedRule()
+                Hairline()
                 HStack(alignment: .center, spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(byID[entry.recipeID]?.title ?? "")
-                            .font(Typo.rowTitle(17))
+                            .font(Typo.rowTitle())
                             .foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(entry.skipped.isEmpty
                              ? T("common.servings", entry.servings)
                              : T("common.servings", entry.servings) + " · " + T("shop.listed.skipped", entry.skipped.count))
                             .font(Typo.note())
-                            .foregroundStyle(Palette.mute)
+                            .foregroundStyle(Palette.sub)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 6)
-                    SquareIconButton(symbol: "xmark", label: T("shop.listed.remove"), size: 44) {
+                    RoundIconButton(symbol: "xmark", label: T("shop.listed.remove"), size: 36) {
                         Haptics.tick()
                         context.delete(entry)
                         try? context.save()
@@ -519,7 +517,7 @@ struct ShoppingView: View {
                 .padding(.vertical, 8)
             }
         }
-        .bon(padding: 14, torn: true)
+        .panel(padding: 16)
     }
 
     /// Offene Posten als Text zum Teilen: nach Gang, Menge vor der Zutat.
@@ -529,7 +527,7 @@ struct ShoppingView: View {
             let list = open.filter { $0.aisle == aisle }
             guard !list.isEmpty else { continue }
             out.append("")
-            out.append(aisle.title.uppercased(with: AppLanguage.locale))
+            out.append(aisle.title)
             for item in list {
                 out.append("☐ " + (item.amount.isEmpty ? item.name : item.amount + " " + item.name))
             }
@@ -545,15 +543,14 @@ struct ShoppingView: View {
             showStaples = true
         } label: {
             VStack(alignment: .leading, spacing: 2) {
-                (Text(T("shop.staples.title") + ": ").font(Typo.bodyBold(16))
-                    + Text(staples.isEmpty ? T("shop.staples.none") : staples.map(\.name).joined(separator: " · ")).font(Typo.body(16)))
-                    .foregroundStyle(Palette.ink)
+                (Text(T("shop.staples.title") + ": ").font(Typo.note().weight(.semibold)).foregroundColor(Palette.ink)
+                    + Text(staples.isEmpty ? T("shop.staples.none") : staples.map(\.name).joined(separator: " · "))
+                        .font(Typo.note()).foregroundColor(Palette.sub))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(T("common.change"))
-                    .font(Typo.button(16))
+                    .font(Typo.note().weight(.semibold))
                     .foregroundStyle(Palette.ink)
-                    .underline()
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
@@ -578,69 +575,65 @@ struct ShoppingView: View {
                             Text(T("shop.store.list"))
                         }
                     }
-                    .buttonStyle(OutlineButtonStyle(height: Bon.square, fontSize: 17))
+                    .buttonStyle(SoftButtonStyle(height: Look.icon))
                     Spacer(minLength: 6)
                     Text(T("shop.store.left", queue.count))
-                        .font(Typo.amount(16))
+                        .font(Typo.note())
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.trailing)
                 }
                 .padding(.top, 8)
-                Kicker(T("shop.store"), color: Palette.mute)
+                Text(T("shop.store"))
+                    .titleStyle()
+                    .accessibilityAddTraits(.isHeader)
                 if let current = queue.first {
                     VStack(alignment: .leading, spacing: 10) {
-                        Kicker(current.withoutAmount ? T("shop.noAmount") : current.aisle.title, color: Palette.mute)
+                        Kicker(current.withoutAmount ? T("shop.noAmount") : current.aisle.title)
                         if !current.amount.isEmpty {
-                            Text(current.amount)
-                                .font(Typo.number(40))
-                                .foregroundStyle(Palette.ink)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.5)
+                            BigNumber(current.amount, size: 56)
                         }
                         Text(current.name)
-                            .font(Typo.screenTitle(32))
-                            .foregroundStyle(Palette.ink)
-                            .fixedSize(horizontal: false, vertical: true)
+                            .titleStyle(Typo.dishTitle())
                         if !current.unmerged.isEmpty {
                             Text(current.unmerged.map { "„" + $0 + "“" }.joined(separator: " · "))
                                 .font(Typo.note())
-                                .foregroundStyle(Palette.mute)
+                                .foregroundStyle(Palette.sub)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         if !current.recipes.isEmpty {
                             Text(current.recipes.joined(separator: " · "))
                                 .font(Typo.note())
-                                .foregroundStyle(Palette.mute)
+                                .foregroundStyle(Palette.sub)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .accessibilityElement(children: .combine)
-                    .bon(padding: 18, torn: true)
+                    .panel(padding: 20)
                     Button {
                         toggle(current)
                     } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: "cart").font(.system(size: 22, weight: .bold))
+                            Image(systemName: "cart").font(.system(size: 20, weight: .regular))
                             Text(T("shop.store.inCart"))
                         }
                     }
-                    .buttonStyle(FilledButtonStyle(height: 76, fontSize: 22))
+                    .buttonStyle(FilledButtonStyle(height: 76))
                     .accessibilityHint(current.name)
                     let next = Array(queue.dropFirst().prefix(3))
                     if !next.isEmpty {
                         VStack(alignment: .leading, spacing: 0) {
-                            Kicker(T("cook.after"), color: Palette.mute)
+                            Kicker(T("cook.after"))
                                 .padding(.bottom, 6)
                             ForEach(next) { item in
-                                DashedRule()
+                                Hairline()
                                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                                     Text(item.amount)
-                                        .font(Typo.amount(17))
+                                        .font(Typo.quantity())
                                         .lineLimit(1)
-                                        .minimumScaleFactor(0.6)
-                                        .frame(width: Self.amountWidth, alignment: .trailing)
+                                        .minimumScaleFactor(0.5)
+                                        .frame(width: Self.amountWidth, alignment: .leading)
                                     Text(item.name)
-                                        .font(Typo.rowTitle(17))
+                                        .font(Typo.body())
                                         .fixedSize(horizontal: false, vertical: true)
                                     Spacer(minLength: 0)
                                 }
@@ -649,22 +642,22 @@ struct ShoppingView: View {
                                 .accessibilityElement(children: .combine)
                             }
                         }
-                        .bon(padding: 14)
+                        .panel(padding: 16)
                     }
                 } else {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(T("shop.allDone"))
                             .font(Typo.section())
-                            .foregroundStyle(Palette.ok)
+                            .foregroundStyle(Palette.ink)
                         Button {
                             withAnimation(.easeInOut(duration: 0.2)) { inStore = false }
                         } label: {
                             Text(T("shop.store.list"))
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(OutlineButtonStyle())
+                        .buttonStyle(SoftButtonStyle())
                     }
-                    .bon(padding: 16, torn: true)
+                    .panel(padding: 16)
                 }
                 if let undo, let item = all.first(where: { $0.id == undo.itemID }), item.checked {
                     Button {
@@ -676,11 +669,11 @@ struct ShoppingView: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(OutlineButtonStyle())
+                    .buttonStyle(SoftButtonStyle())
                     .accessibilityLabel(T("shop.undo.a11y", undo.name))
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 20)
             .padding(.bottom, 16)
         }
     }
@@ -700,33 +693,33 @@ struct ShoppingView: View {
 
     // MARK: Rückgängig
 
-    /// Dunkle Leiste über der Menüleiste: „Risottoreis abgehakt · ↶ Rückgängig“.
+    /// Dunkle Kapsel über der Menüleiste: „Risottoreis abgehakt · ↶ Rückgängig“.
     private func undoBar(_ undo: UndoItem, all: [Item]) -> some View {
         HStack(alignment: .center, spacing: 10) {
             Text(T("shop.undo.done", undo.name))
                 .font(Typo.note())
-                .foregroundStyle(Palette.onDark)
+                .foregroundStyle(Palette.onPrimary)
                 .lineLimit(2)
             Spacer(minLength: 6)
             Button {
                 performUndo(undo, all: all)
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "arrow.uturn.backward").font(.system(size: 15, weight: .bold))
+                    Image(systemName: "arrow.uturn.backward").font(.system(size: 14, weight: .semibold))
                     Text(T("shop.undo"))
                 }
-                .font(Typo.button(16, heavy: true))
-                .foregroundStyle(Palette.onDark)
+                .font(Typo.bodyBold())
+                .foregroundStyle(Palette.onPrimary)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("shop.undo.a11y", undo.name))
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 20)
         .frame(minHeight: 52)
-        .background(Palette.dark)
-        .padding(.horizontal, 16)
+        .background(Capsule().fill(Palette.primary))
+        .padding(.horizontal, 12)
         .padding(.bottom, 8)
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
@@ -802,15 +795,15 @@ struct ShoppingAddSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("shop.add.hint"))
                     .font(Typo.note())
-                    .foregroundStyle(Palette.mute)
+                    .foregroundStyle(Palette.sub)
                 TextEditor(text: $text)
                     .focused($focused)
                     .font(Typo.body())
                     .scrollContentBackground(.hidden)
-                    .bonField(padding: 8)
+                    .inputField(padding: 8)
             }
             .padding(16)
-            .steelBackground()
+            .screenBg()
             .navigationTitle(T("shop.add"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -824,7 +817,7 @@ struct ShoppingAddSheet: View {
             }
             .onAppear { focused = true }
         }
-        .tint(Palette.accent)
+        .tint(Palette.ink)
         .presentationDetents([.medium, .large])
     }
 
@@ -856,7 +849,7 @@ struct StaplesEditor: View {
                         .onSubmit(add)
                     Button(T("common.add")) { add() }
                         .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
-                        .foregroundStyle(Palette.accent)
+                        .fontWeight(.semibold)
                 }
             } footer: {
                 Text(T("staples.footer"))
@@ -864,7 +857,7 @@ struct StaplesEditor: View {
             .listRowBackground(Palette.card)
             Section {
                 if staples.isEmpty {
-                    Text(T("shop.staples.none")).foregroundStyle(Palette.mute)
+                    Text(T("shop.staples.none")).foregroundStyle(Palette.sub)
                 }
                 ForEach(staples) { staple in
                     Text(staple.name)
@@ -878,7 +871,7 @@ struct StaplesEditor: View {
             .listRowBackground(Palette.card)
         }
         .scrollContentBackground(.hidden)
-        .steelBackground()
+        .screenBg()
         .navigationTitle(T("shop.staples.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -186,7 +186,6 @@
 "detail.servings.less" = "One serving less";
 "detail.servings.more" = "One serving more";
 "detail.plan" = "Plan";
-"detail.cook" = "Cook";
 "detail.share" = "Share";
 "detail.menu" = "More";
 "detail.menu.edit" = "Edit";
@@ -229,7 +228,6 @@
 "plan.week.prev" = "Previous week";
 "plan.week.next" = "Next week";
 "plan.week.today" = "This week";
-"plan.add" = "Recipe";
 "plan.add.a11y" = "Plan a recipe for %@";
 "plan.add.free" = "Free entry";
 "plan.add.free.placeholder" = "e.g. leftovers, eating out";
@@ -330,7 +328,6 @@
 "home.day.free" = "free";
 "home.today.stamp" = "Today · %@";
 "home.recipe" = "Recipe";
-"home.shop.head" = "Shopping · %d open";
 "home.shop.go" = "To the list";
 "stamp.web" = "Website";
 "stamp.photo" = "Cookbook";
@@ -343,18 +340,14 @@
 "cook.after" = "Next up";
 "plan.week.title" = "Week %d";
 "plan.add.long" = "Plan a recipe";
-"shop.bon.title" = "Receipt for week %d";
 "shop.bon.sum" = "%1$d items from %2$d recipes · %3$d done";
 "shop.sort.a11y" = "Sort: %@";
-"books.newShort" = "New";
 "review.unsure.stamp" = "Not read for sure";
 "review.keep" = "Keep as is";
 "review.amount.add" = "Add amount";
 "add.sheet.title" = "Get a new recipe";
 "add.link.found" = "Link found";
 "add.link.clipboard" = "from the clipboard";
-"add.way.text" = "Paste text from notes";
-"add.way.manual" = "Rather write by hand – always free";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Add to shopping list";
@@ -396,13 +389,11 @@
 "plan.meal.today" = "%@ · today";
 "plan.shop.update" = "Update shopping list";
 "plan.shop.update.sub" = "%d recipes · only new items are added";
-"books.lastUsed" = "last used · %@";
 "cook.exit" = "Leave cooking mode";
 "cook.screenOn.short" = "Screen on";
 "cook.resumed" = "Picked up at step %d";
 "cook.restart" = "Start over";
 "cook.of" = "of %d · progress is saved";
-"shop.sort.current" = "%@ · change";
 "shop.store" = "In the shop";
 "shop.store.hint" = "Shows one item at a time, large, to tick off.";
 "shop.store.list" = "List";
@@ -414,19 +405,42 @@
 "shop.undo" = "Undo";
 "shop.undo.done" = "%@ ticked off";
 "shop.undo.a11y" = "Undo tick for %@";
-"add.way.free" = "Free*";
-"add.legend.plus" = "= only with Rezeptheft Plus.";
-"add.legend.free" = "= free, counts as an import.";
 "add.link.counts" = "Counts as 1 import, only if reading works.";
 "add.link.read" = "Read recipe";
 "add.free.until" = "%1$d free imports left until %2$@";
 "add.free.until.one" = "1 free import left until %@";
 "add.free.until.none" = "No free imports left until %@";
-"review.check.one" = "Check 1 item";
-"review.check.many" = "Check %d items";
 "review.original" = "View original";
 "review.original.title" = "As written in the original";
 "review.original.open" = "Open source";
 "review.steps.show" = "view";
 "review.steps.hide" = "collapse";
 "review.more.lines" = "+ %d more ingredients";
+
+/* Grundstil „Safranfaden“ (Entwürfe v3) */
+"home.minutes.unit" = "minutes";
+"home.cookNow" = "Cook now";
+"home.shop.title" = "Shopping";
+"home.shop.open" = "%d to buy";
+"add.group.web" = "From the web";
+"add.group.image" = "From a picture";
+"add.group.words" = "In your own words";
+"add.onlyPlus" = "Plus only";
+"add.oneImport" = "1 import";
+"review.ask.one" = "1 question";
+"review.ask.many" = "%d questions";
+"review.unsure.raw" = "The original only says “%@”.";
+"review.col.amount" = "Qty";
+"review.col.unit" = "Unit";
+"review.col.name" = "Ingredient";
+"review.noAmount" = "no fixed amount · kept as written";
+"detail.units" = "Units";
+"cook.forStep" = "For this step";
+"cook.timer.about" = "about %@";
+"cook.timer.approx" = "approximate cooking time";
+"cook.timer.go" = "Start timer";
+"plan.shop.view" = "View";
+"plan.meals.count" = "%d meals";
+"shop.summary" = "to buy · from %d recipes";
+"books.all.sub" = "including those without a cookbook";
+"books.openAll" = "Open all %d";

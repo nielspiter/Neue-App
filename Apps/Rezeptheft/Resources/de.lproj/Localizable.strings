@@ -186,7 +186,6 @@
 "detail.servings.less" = "Eine Portion weniger";
 "detail.servings.more" = "Eine Portion mehr";
 "detail.plan" = "Planen";
-"detail.cook" = "Kochen";
 "detail.share" = "Teilen";
 "detail.menu" = "Mehr";
 "detail.menu.edit" = "Bearbeiten";
@@ -229,7 +228,6 @@
 "plan.week.prev" = "Vorige Woche";
 "plan.week.next" = "Nächste Woche";
 "plan.week.today" = "Diese Woche";
-"plan.add" = "Rezept";
 "plan.add.a11y" = "Rezept für %@ planen";
 "plan.add.free" = "Freier Eintrag";
 "plan.add.free.placeholder" = "z. B. Reste, Essen gehen";
@@ -330,7 +328,6 @@
 "home.day.free" = "frei";
 "home.today.stamp" = "Heute · %@";
 "home.recipe" = "Rezept";
-"home.shop.head" = "Einkauf · %d offen";
 "home.shop.go" = "Zur Liste";
 "stamp.web" = "Webseite";
 "stamp.photo" = "Kochbuch";
@@ -343,18 +340,14 @@
 "cook.after" = "Danach";
 "plan.week.title" = "KW %d";
 "plan.add.long" = "Rezept einplanen";
-"shop.bon.title" = "Bon für KW %d";
 "shop.bon.sum" = "%1$d Posten aus %2$d Rezepten · %3$d erledigt";
 "shop.sort.a11y" = "Ordnen: %@";
-"books.newShort" = "Neu";
 "review.unsure.stamp" = "Nicht sicher gelesen";
 "review.keep" = "So übernehmen";
 "review.amount.add" = "Menge ergänzen";
 "add.sheet.title" = "Neues Rezept holen";
 "add.link.found" = "Link gefunden";
 "add.link.clipboard" = "aus der Zwischenablage";
-"add.way.text" = "Text einfügen aus Notizen";
-"add.way.manual" = "Lieber von Hand schreiben – immer frei";
 
 /* Katalog-Abgleich: Einkauf ab Rezept, Link auf Start, Trotzdem prüfen, Timer, Teilen, Abhaken, Sortieren */
 "tolist.title" = "Zur Einkaufsliste";
@@ -396,13 +389,11 @@
 "plan.meal.today" = "%@ · heute";
 "plan.shop.update" = "Einkaufsliste aktualisieren";
 "plan.shop.update.sub" = "%d Rezepte · nur Neues kommt dazu";
-"books.lastUsed" = "zuletzt benutzt · %@";
 "cook.exit" = "Kochmodus verlassen";
 "cook.screenOn.short" = "Bildschirm an";
 "cook.resumed" = "Bei Schritt %d weitergemacht";
 "cook.restart" = "Von vorn";
 "cook.of" = "von %d · Stand wird gemerkt";
-"shop.sort.current" = "%@ · ändern";
 "shop.store" = "Im Laden";
 "shop.store.hint" = "Zeigt eine Zutat nach der anderen, groß zum Abhaken.";
 "shop.store.list" = "Liste";
@@ -414,19 +405,42 @@
 "shop.undo" = "Rückgängig";
 "shop.undo.done" = "%@ abgehakt";
 "shop.undo.a11y" = "Haken bei %@ rückgängig machen";
-"add.way.free" = "Frei*";
-"add.legend.plus" = "= nur mit Rezeptheft Plus.";
-"add.legend.free" = "= frei, zählt als Import.";
 "add.link.counts" = "Zählt als 1 Import, nur wenn das Einlesen klappt.";
 "add.link.read" = "Rezept einlesen";
 "add.free.until" = "Noch %1$d kostenlose Importe bis %2$@";
 "add.free.until.one" = "Noch 1 kostenloser Import bis %@";
 "add.free.until.none" = "Keine kostenlosen Importe mehr bis %@";
-"review.check.one" = "1 Angabe prüfen";
-"review.check.many" = "%d Angaben prüfen";
 "review.original" = "Original ansehen";
 "review.original.title" = "So steht es im Original";
 "review.original.open" = "Quelle öffnen";
 "review.steps.show" = "ansehen";
 "review.steps.hide" = "zuklappen";
 "review.more.lines" = "+ %d weitere Zutaten";
+
+/* Grundstil „Safranfaden“ (Entwürfe v3) */
+"home.minutes.unit" = "Minuten";
+"home.cookNow" = "Jetzt kochen";
+"home.shop.title" = "Einkauf";
+"home.shop.open" = "%d offen";
+"add.group.web" = "Aus dem Internet";
+"add.group.image" = "Aus einem Bild";
+"add.group.words" = "Mit eigenen Worten";
+"add.onlyPlus" = "nur mit Plus";
+"add.oneImport" = "1 Import";
+"review.ask.one" = "1 Rückfrage";
+"review.ask.many" = "%d Rückfragen";
+"review.unsure.raw" = "Im Original steht nur „%@“.";
+"review.col.amount" = "Menge";
+"review.col.unit" = "Einheit";
+"review.col.name" = "Zutat";
+"review.noAmount" = "ohne feste Menge · wird so übernommen";
+"detail.units" = "Einheiten";
+"cook.forStep" = "Für diesen Schritt";
+"cook.timer.about" = "etwa %@";
+"cook.timer.approx" = "ungefähre Garzeit";
+"cook.timer.go" = "Timer starten";
+"plan.shop.view" = "Ansehen";
+"plan.meals.count" = "%d Mahlzeiten";
+"shop.summary" = "offen · aus %d Rezepten";
+"books.all.sub" = "auch ohne Kochbuch";
+"books.openAll" = "Alle %d öffnen";

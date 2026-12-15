@@ -5,8 +5,8 @@ import VisionKit
 import UIKit
 import PhotoCore
 
-/// Plus-Blatt „Neues Rezept holen“ (Bonschiene): erkannter Link groß oben (Einfügen und Lesen in einem Tipp),
-/// drei Felder (Kochbuch-Seite, Bildschirmfoto, Text), von Hand schreiben, Lochstreifen mit den freien Importen;
+/// Plus-Blatt „Rezept holen“ (Safranfaden): „Aus dem Internet“ mit erkanntem Link (Einfügen und Lesen in einem Tipp)
+/// und den freien Importen, „Aus einem Bild“ (Kochbuch-Seite, Bildschirmfoto), „Mit eigenen Worten“ (Text, von Hand);
 /// danach Prüfen und Speichern. Scheitert ein Import, führt „Trotzdem prüfen“ mit dem Gelesenen weiter.
 /// Gratis: 5 gelungene Importe pro Woche, von Hand schreiben immer. Foto und Bildschirmfoto nur mit Plus.
 struct AddRecipeSheet: View {
@@ -33,12 +33,12 @@ struct AddRecipeSheet: View {
                                      onCancel: cancelDraft, onSave: save)
                 }
             }
-            .steelBackground()
+            .screenBg()
             .overlay {
                 if flow.busy && flow.screen != .review { busyOverlay }
             }
         }
-        .tint(Palette.accent)
+        .tint(Palette.ink)
         .interactiveDismissDisabled(flow.busy)
         .presentationDragIndicator(.visible)
         .fullScreenCover(isPresented: $showScanner) {
@@ -58,7 +58,7 @@ struct AddRecipeSheet: View {
         .onAppear {
             // Nur nachsehen, ob ein Link bereitliegt (ohne ihn zu lesen: keine Einfügen-Abfrage von iOS).
             clipboardHasLink = UIPasteboard.general.hasURLs
-            // Vom Link-Bon der Startseite: jetzt (nach dem Tipp) die Zwischenablage lesen und gleich holen.
+            // Vom Link-Karte der Startseite: jetzt (nach dem Tipp) die Zwischenablage lesen und gleich holen.
             if nav.pasteLinkOnOpen {
                 nav.pasteLinkOnOpen = false
                 if flow.screen != .review && !flow.busy { readClipboardAndImport() }
@@ -70,124 +70,132 @@ struct AddRecipeSheet: View {
 
     private var chooseScreen: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .center, spacing: 12) {
                     Text(T("add.sheet.title"))
-                        .font(Typo.screenTitle(26))
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .titleStyle(Typo.dishTitle())
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
-                    SquareIconButton(symbol: "xmark", label: T("common.close")) { nav.showAdd = false }
+                    RoundIconButton(symbol: "xmark", label: T("common.close"), size: 36) { nav.showAdd = false }
                 }
-                .padding(.top, 20)
-                .padding(.bottom, 4)
+                .padding(.top, 24)
+                .padding(.bottom, 8)
 
                 if let error = flow.error { errorBlock(error) }
 
+                groupTitle(T("add.group.web"))
                 linkBlock
 
-                // Foto ohne Rückfrage: zwei getrennte Felder, Texterkennung danach gleich.
-                HStack(alignment: .top, spacing: 10) {
-                    wayField(symbol: "camera", stamp: core.purchases.hasAccess ? nil : T("common.plus"),
-                             title: T("add.photo")) {
+                // Foto ohne Rückfrage: zwei getrennte Zeilen, Texterkennung danach gleich.
+                groupTitle(T("add.group.image"))
+                    .padding(.top, 10)
+                VStack(spacing: 0) {
+                    Hairline()
+                    wayRow(symbol: "camera", title: T("add.photo"),
+                           detail: core.purchases.hasAccess ? nil : T("add.onlyPlus")) {
                         startPhoto()
                     }
-                    wayField(symbol: "photo.on.rectangle", stamp: core.purchases.hasAccess ? nil : T("common.plus"),
-                             title: T("add.screenshot")) {
+                    Hairline()
+                    wayRow(symbol: "photo", title: T("add.screenshot"),
+                           detail: core.purchases.hasAccess ? nil : T("add.onlyPlus")) {
                         startScreenshot()
                     }
                 }
-                .fixedSize(horizontal: false, vertical: true)
 
-                wayField(symbol: "text.alignleft", stamp: core.purchases.hasAccess ? nil : T("add.way.free"),
-                         title: T("add.way.text"), minHeight: 96) {
-                    startImport(.text)
+                groupTitle(T("add.group.words"))
+                    .padding(.top, 10)
+                VStack(spacing: 0) {
+                    Hairline()
+                    wayRow(symbol: "text.alignleft", title: T("add.text"),
+                           detail: core.purchases.hasAccess ? nil : T("add.oneImport")) {
+                        startImport(.text)
+                    }
+                    Hairline()
+                    wayRow(symbol: "pencil", title: T("add.manual"), detail: T("add.manual.sub")) {
+                        startManual()
+                    }
                 }
 
-                if !core.purchases.hasAccess {
-                    // Kurze Erklärung der Etiketten (ehrliche Bezahlseite: was kostet, was zählt).
-                    (Text(T("common.plus")).font(Typo.bodyBold(15)) + Text(" " + T("add.legend.plus")).font(Typo.note())
-                        + Text("\n" + T("add.way.free")).font(Typo.bodyBold(15)) + Text(" " + T("add.legend.free")).font(Typo.note()))
-                        .foregroundStyle(Palette.ink)
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "info.circle")
+                        .font(.system(size: 14, weight: .regular))
+                    Text(T("add.fast"))
+                        .font(Typo.small())
                         .fixedSize(horizontal: false, vertical: true)
                 }
-
-                Button {
-                    guard !flow.busy else { return }
-                    Haptics.tap()
-                    startManual()
-                } label: {
-                    Text(T("add.way.manual"))
-                        .font(Typo.button(18))
-                        .underline()
-                        .foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(flow.busy)
-
-                punchStrip
+                .foregroundStyle(Palette.sub)
+                .padding(.top, 14)
+                .accessibilityElement(children: .combine)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
+        .background(Palette.card.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    /// Erkannter Link groß oben (ohne ihn vorab zu lesen); ohne Link „Link einfügen“ an derselben Stelle.
+    private func groupTitle(_ text: String) -> some View {
+        Text(text)
+            .font(Typo.note())
+            .foregroundStyle(Palette.sub)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Erkannter Link als ruhige Fläche (ohne ihn vorab zu lesen); ohne Link „Link einfügen“ an derselben Stelle.
+    /// Direkt darunter die freien Importe dieser Woche.
     private var linkBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
             if clipboardHasLink {
-                HStack(alignment: .center, spacing: 10) {
-                    Stamp(T("add.link.found"))
+                HStack(alignment: .center, spacing: 8) {
+                    Pill(T("add.link.found"), symbol: "link")
                     Text(T("add.link.clipboard"))
-                        .font(Typo.note())
-                        .foregroundStyle(Palette.mute)
+                        .font(Typo.small())
+                        .foregroundStyle(Palette.sub)
                         .lineLimit(2)
                 }
                 Text(T("add.link.ready"))
-                    .font(Typo.rowTitle(20))
+                    .font(Typo.rowTitle())
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text(T("add.link"))
-                    .font(Typo.rowTitle(20))
-                    .foregroundStyle(Palette.ink)
-                Text(T("add.link.sub"))
-                    .font(Typo.note())
-                    .foregroundStyle(Palette.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if clipboardHasLink {
-                // Einfügen und Lesen in einem Tipp (wie der Link-Bon auf Start; iOS fragt beim ersten Mal, ob eingefügt werden darf).
+                // Einfügen und Lesen in einem Tipp (wie die Link-Karte auf Start; iOS fragt beim ersten Mal, ob eingefügt werden darf).
                 Button {
                     guard !flow.busy else { return }
                     Haptics.tap()
                     readClipboardAndImport()
                 } label: {
-                    HStack(spacing: 8) {
-                        Text(T("add.link.read"))
-                        Image(systemName: "chevron.right").font(.system(size: 16, weight: .bold))
-                    }
+                    Text(T("add.link.read"))
                 }
-                .buttonStyle(FilledButtonStyle(height: 60))
+                .buttonStyle(FilledButtonStyle())
                 .disabled(flow.busy)
-                if !core.purchases.hasAccess {
-                    Text(T("add.link.counts"))
-                        .font(Typo.note())
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+            } else {
+                Text(T("add.link"))
+                    .font(Typo.rowTitle())
+                    .foregroundStyle(Palette.ink)
+                Text(T("add.link.sub"))
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    guard !flow.busy else { return }
+                    Haptics.tap()
+                    startImport(.link)
+                } label: {
+                    Text(T("add.link"))
                 }
+                .buttonStyle(FilledButtonStyle())
+                .disabled(flow.busy)
+                .padding(.top, 4)
+            }
+            if !core.purchases.hasAccess { quotaLine }
+            if clipboardHasLink {
                 Button {
                     guard !flow.busy else { return }
                     Haptics.tap()
                     startImport(.link)
                 } label: {
                     Text(T("add.link.other"))
-                        .font(Typo.button(16))
+                        .font(Typo.note().weight(.medium))
                         .underline()
                         .foregroundStyle(Palette.ink)
                         .frame(minHeight: 44)
@@ -195,25 +203,12 @@ struct AddRecipeSheet: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(flow.busy)
-            } else {
-                Button {
-                    guard !flow.busy else { return }
-                    Haptics.tap()
-                    startImport(.link)
-                } label: {
-                    HStack(spacing: 8) {
-                        Text(T("add.link"))
-                        Image(systemName: "chevron.right").font(.system(size: 16, weight: .bold))
-                    }
-                }
-                .buttonStyle(FilledButtonStyle(height: 62))
-                .disabled(flow.busy)
             }
         }
-        .padding(16)
+        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.bg)
-        .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.border))
+        .background(RoundedRectangle(cornerRadius: Look.radius, style: .continuous).fill(Palette.bg))
+        .overlay(RoundedRectangle(cornerRadius: Look.radius, style: .continuous).strokeBorder(Palette.line, lineWidth: Look.line))
     }
 
     /// Einfügen-Knopf von iOS: fügt den kopierten Link ein und holt das Rezept sofort.
@@ -224,77 +219,71 @@ struct AddRecipeSheet: View {
                 pasteAndImport(text)
             }
         }
-        .buttonBorderShape(.roundedRectangle(radius: 0))
+        .buttonBorderShape(.capsule)
         .labelStyle(.titleAndIcon)
         .controlSize(.large)
-        .tint(Palette.accent)
+        .tint(Palette.primary)
         .disabled(flow.busy)
         .accessibilityHint(T("add.link.paste.hint"))
     }
 
-    /// Breites Feld mit Symbol oben links, Etikett oben rechts und Text unten.
-    private func wayField(symbol: String, stamp: String?, title: String, minHeight: CGFloat = 150,
-                          action: @escaping () -> Void) -> some View {
+    /// Zeile mit Symbol, Titel, Hinweis rechts („nur mit Plus“) und Pfeil.
+    private func wayRow(symbol: String, title: String, detail: String?, action: @escaping () -> Void) -> some View {
         Button {
             guard !flow.busy else { return }
             Haptics.tap()
             action()
         } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top) {
-                    Image(systemName: symbol)
-                        .font(.system(size: 24, weight: .semibold))
-                        .foregroundStyle(Palette.ink)
-                    Spacer(minLength: 4)
-                    if let stamp { Stamp(stamp, color: Palette.ink) }
-                }
-                Spacer(minLength: 8)
+            HStack(spacing: 14) {
+                Image(systemName: symbol)
+                    .font(.system(size: 19, weight: .regular))
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: 26)
                 Text(title)
-                    .font(Typo.rowTitle(19))
+                    .font(Typo.body())
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                if let detail {
+                    Text(detail)
+                        .font(Typo.small())
+                        .foregroundStyle(Palette.sub)
+                        .multilineTextAlignment(.trailing)
+                        .lineLimit(2)
+                }
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Palette.sub)
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: minHeight, maxHeight: .infinity, alignment: .topLeading)
-            .background(Palette.card)
-            .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.border))
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(flow.busy)
     }
 
-    /// Lochstreifen: freie Importe dieser Woche und der Teilen-Tipp.
-    private var punchStrip: some View {
+    /// Freie Importe dieser Woche: fünf feine Striche und ein Satz.
+    private var quotaLine: some View {
         let free = ImportAllowance.freePerWeek
         let remaining = ImportAllowance.remaining()
-        return VStack(alignment: .leading, spacing: 10) {
-            if !core.purchases.hasAccess {
-                HStack(spacing: 8) {
-                    ForEach(0..<free, id: \.self) { i in
-                        Rectangle()
-                            .fill(i < free - remaining ? Palette.ink : Color.clear)
-                            .overlay(Rectangle().strokeBorder(Palette.ink, lineWidth: Bon.border))
-                            .frame(width: 26, height: 26)
-                    }
-                    Text(Self.freeUntilText(remaining))
-                        .font(Typo.bodyBold(16))
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.leading, 6)
+        return HStack(alignment: .top, spacing: 12) {
+            HStack(spacing: 3) {
+                ForEach(0..<free, id: \.self) { i in
+                    Capsule()
+                        .fill(i < free - remaining ? Palette.ink : Palette.line2)
+                        .frame(width: 13, height: 5)
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("add.remaining", remaining, free))
             }
-            Text(T("add.fast"))
-                .font(Typo.note())
-                .foregroundStyle(Palette.ink)
+            .padding(.top, 7)
+            (Text(Self.freeUntilText(remaining) + ". ").foregroundColor(Palette.ink)
+                + Text(T("add.link.counts")).foregroundColor(Palette.sub))
+                .font(Typo.small())
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .dashedBox()
+        .padding(.top, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("add.remaining", remaining, free))
     }
 
     /// „Noch 3 kostenlose Importe bis Sonntag“: letzter Tag der laufenden Kalenderwoche (wie `ImportAllowance` zählt).
@@ -313,15 +302,17 @@ struct AddRecipeSheet: View {
 
     private func errorBanner(_ text: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "exclamationmark.triangle")
+            Image(systemName: "exclamationmark.circle")
             Text(text)
-                .font(Typo.bodyBold(16))
+                .font(Typo.body())
+                .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .foregroundStyle(Palette.onHi)
+        .foregroundStyle(Palette.error)
         .padding(14)
-        .background(Palette.hi)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .softFill(Palette.soft)
         .accessibilityElement(children: .combine)
     }
 
@@ -338,13 +329,10 @@ struct AddRecipeSheet: View {
                 Button {
                     reviewPartial()
                 } label: {
-                    HStack(spacing: 8) {
-                        Text(T("add.partial.review"))
-                        Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold))
-                    }
-                    .frame(maxWidth: .infinity)
+                    Text(T("add.partial.review"))
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(OutlineButtonStyle())
+                .buttonStyle(SoftButtonStyle())
                 .disabled(flow.busy)
             }
         }
@@ -352,7 +340,7 @@ struct AddRecipeSheet: View {
 
     private var busyOverlay: some View {
         ZStack {
-            Palette.bg.opacity(0.9).ignoresSafeArea()
+            Palette.bg.opacity(0.92).ignoresSafeArea()
             VStack(spacing: 14) {
                 ProgressView().controlSize(.large).tint(Palette.accent)
                 Text(T("add.reading"))
@@ -370,7 +358,7 @@ struct AddRecipeSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(T("add.link.help"))
                     .font(Typo.note())
-                    .foregroundStyle(Palette.mute)
+                    .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
                 pasteAndReadButton
                 TextField(T("add.link.placeholder"), text: $flow.linkText, axis: .vertical)
@@ -380,7 +368,7 @@ struct AddRecipeSheet: View {
                     .focused($fieldFocused)
                     .lineLimit(1...4)
                     .font(Typo.body())
-                    .bonField(padding: 14)
+                    .inputField(padding: 14)
                 if let error = flow.error { errorBlock(error) }
                 Button {
                     Task { await importLink() }
@@ -403,13 +391,13 @@ struct AddRecipeSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(T("add.text.help"))
                 .font(Typo.note())
-                .foregroundStyle(Palette.mute)
+                .foregroundStyle(Palette.sub)
                 .fixedSize(horizontal: false, vertical: true)
             TextEditor(text: $flow.pasteText)
                 .focused($fieldFocused)
                 .scrollContentBackground(.hidden)
                 .font(Typo.body())
-                .bonField(padding: 8)
+                .inputField(padding: 8)
             if let error = flow.error { errorBlock(error) }
             Button {
                 importText()
@@ -457,7 +445,7 @@ struct AddRecipeSheet: View {
         flow.screen = way == .link ? .link : .text
     }
 
-    /// Erst jetzt (nach dem Tipp auf den Link-Bon) wird die Zwischenablage gelesen.
+    /// Erst jetzt (nach dem Tipp auf den Link-Karte) wird die Zwischenablage gelesen.
     private func readClipboardAndImport() {
         let board = UIPasteboard.general
         let text = board.url?.absoluteString ?? board.string ?? ""
