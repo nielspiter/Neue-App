@@ -13,3 +13,4 @@
 | 15.12.2026 03:55 | Konto 2 (Teil 2) | Kontext-Grenze | Übergabe an Teil 3, neuer Wecker auf Teil 3; alter Wecker noch zu löschen |
 | 15.12.2026 ~04:00 | Konto 2 (Teil 3) | Steuerung: „alle Apps bauen wie bisher“ (Inhaber 14.12.) | Datumswahl größer, Texte FR–PL, Store FR–PL, Marken-Vorprüfung, Hilfe/Datenschutz, Bordkarte scannen + Tests; Blindprüfung läuft |
 | 15.12.2026 ~05:30 | Konto 2 (Teil 3) | Wecker-Runde / DESIGN_STANDARD 4 | 3 Claude-Blindprüfungen (62/66/64), Akzent Himbeere → Orchidee → Rollfeld-Grün, Bildschirme leichter, Astra-Auftrag design-3 eingereiht |
+| 15.12.2026 07:55 | Konto 2 (Teil 3) | Wecker-Runden 04:51–07:51 (nachgeholt) | Astra leer; erster Prüflauf 49482924522 (nur Startbahn) gestartet |

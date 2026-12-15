@@ -63,6 +63,10 @@ Wecker „Wecker › Flug-Tracker (stündlich)“ legt die Steuerung an – kein
   wenn Guthaben da ist und kein anderer Lauf läuft. Ergebnis einarbeiten, Farbe endgültig festlegen.
 - Kern-Hinweise an die Steuerung gemeldet: Abo-Block im Ich-Reiter (KI-Look), Fragebogen-Text „Auswertungen gehören zu Premium“.
 
+## Stand 15.12.2026 07:55 Wien (Teil 3, Wecker-Runde)
+- Astra weiter ohne Guthaben (mehrere Chats melden 429). Erster **Prüflauf** gestartet: `scripts/aktive_apps.txt` auf diesem Zweig = nur Startbahn
+  (wie Kartenwert/JagdKarte; nicht in den Sammelzweig übernehmen), CI per workflow_dispatch, Lauf 49482924522.
+
 ## Nächste Schritte (in dieser Reihenfolge)
 1. Astra-Ergebnis `frage-design-flugtracker-3` abholen (sobald Guthaben), einarbeiten; Store-Texte FR–PL nach Astra korrigieren.
 2. Marke: Vorprüfung ✓; amtliche EUIPO/USPTO-Recherche bleibt Hürde. Abschnitt „Marke und Gestaltung“ in SOLL.md ausbauen.
