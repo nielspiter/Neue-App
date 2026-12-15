@@ -407,6 +407,36 @@ final class BoerseTests: XCTestCase {
         XCTAssertEqual(entwurf.originalZeile(.stueck)?.hasPrefix("Stück 25"), true)
     }
 
+    func testVisionFrameConvertsToPixelCrop() {
+        let groesse = CGSize(width: 1000, height: 2000)
+        // Vision: Ursprung unten links. Zeile bei y 0.75…0.875 liegt im Bild (Ursprung oben links) bei 250…500 px.
+        let normiert = CGRect(x: 0.125, y: 0.75, width: 0.5, height: 0.125)
+        let pixel = DokumentLeser.pixelRahmen(normiert, bildgroesse: groesse)
+        XCTAssertEqual(pixel.minX, 125, accuracy: 0.001)
+        XCTAssertEqual(pixel.minY, 250, accuracy: 0.001)
+        XCTAssertEqual(pixel.width, 500, accuracy: 0.001)
+        XCTAssertEqual(pixel.height, 250, accuracy: 0.001)
+        // Rand: oben/unten 40 % der Zeilenhöhe (100 px), links/rechts 2 % der Breite (20 px); ganze Pixel.
+        let ausschnitt = DokumentLeser.ausschnittRahmen(normiert, bildgroesse: groesse)
+        XCTAssertEqual(ausschnitt?.minX ?? -1, 105, accuracy: 1)
+        XCTAssertEqual(ausschnitt?.minY ?? -1, 150, accuracy: 1)
+        XCTAssertEqual(ausschnitt?.maxX ?? -1, 645, accuracy: 1)
+        XCTAssertEqual(ausschnitt?.maxY ?? -1, 600, accuracy: 1)
+        // Am Rand wird auf das Bild begrenzt.
+        let oben = DokumentLeser.ausschnittRahmen(CGRect(x: 0, y: 0.875, width: 1, height: 0.125), bildgroesse: groesse)
+        XCTAssertEqual(oben?.minX ?? -1, 0, accuracy: 0.001)
+        XCTAssertEqual(oben?.minY ?? -1, 0, accuracy: 0.001)
+        XCTAssertEqual(oben?.maxX ?? -1, 1000, accuracy: 0.001)
+        XCTAssertEqual(oben?.maxY ?? -1, 350, accuracy: 1)
+        // Ganz außerhalb: kein Ausschnitt.
+        XCTAssertNil(DokumentLeser.ausschnittRahmen(CGRect(x: 2, y: 2, width: 0.1, height: 0.1), bildgroesse: groesse))
+    }
+
+    func testManualDraftHasNoImageCrop() {
+        let entwurf = Entwurf(erkannt: DokumentLeser.parse(text: kaufETF), quelltext: kaufETF)
+        XCTAssertNil(entwurf.originalAusschnitt(.stueck))
+    }
+
     func testMismatchMarksFieldsUntilEachIsConfirmed() {
         var erkannt = DokumentLeser.parse(text: kaufETF)
         erkannt.kurswert = 3000

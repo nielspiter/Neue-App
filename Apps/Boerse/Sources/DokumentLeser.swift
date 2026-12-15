@@ -62,31 +62,67 @@ struct ErkannteAbrechnung: Equatable {
 enum DokumentLeser {
     // MARK: Texterkennung (Apple Vision, auf dem Gerät)
 
-    struct TextStueck {
+    struct TextStueck: @unchecked Sendable {
         var rahmen: CGRect
         var text: String
     }
 
+    /// Eine erkannte Zeile mit ihrem Rahmen auf der Seite (Vision: normiert 0…1, Ursprung unten links).
+    struct GeleseneZeile {
+        var text: String
+        var rahmen: CGRect
+        /// Index in `GelesenesDokument.seiten`.
+        var seite: Int
+    }
+
+    /// Ergebnis des Lesens: Text für den Parser, Zeilen mit Rahmen und verkleinerte Seitenbilder für den Originalausschnitt.
+    /// Datenschutz: Seitenbilder und Zeilen bleiben nur im Speicher, solange geprüft wird. Sie werden nie gespeichert
+    /// und nie übertragen.
+    struct GelesenesDokument {
+        var text: String
+        var zeilen: [GeleseneZeile] = []
+        var seiten: [UIImage] = []
+
+        static var leer: GelesenesDokument { GelesenesDokument(text: "") }
+    }
+
+    /// Längste Seite der Seitenbilder für den Ausschnitt (spart Speicher).
+    static let maxSeitenPixel: CGFloat = 1200
+
     /// Text aus mehreren Fotos (Seiten) einer Abrechnung.
     static func text(aus bilder: [UIImage]) async -> String {
-        var seiten: [String] = []
-        for bild in bilder {
-            guard let cg = bild.cgImage else { continue }
-            let ausrichtung = orientierung(bild.imageOrientation)
-            let seite = await Task.detached(priority: .userInitiated) {
-                DokumentLeser.erkenneText(cg, ausrichtung: ausrichtung)
-            }.value
-            seiten.append(seite)
-        }
-        return seiten.joined(separator: "\n")
+        await lies(aus: bilder).text
     }
 
     /// Text aus einem PDF: zuerst der eingebettete Text, sonst Texterkennung auf den ersten Seiten.
     static func text(ausPDF url: URL) async -> String {
-        guard let dokument = PDFDocument(url: url) else { return "" }
-        if let eingebettet = dokument.string, eingebettet.range(of: isinMuster, options: .regularExpression) != nil {
-            return eingebettet
+        await lies(ausPDF: url).text
+    }
+
+    /// Liest mehrere Fotos (Seiten): Text, Zeilen mit Rahmen und aufrecht neu gezeichnete, verkleinerte Seitenbilder.
+    static func lies(aus bilder: [UIImage]) async -> GelesenesDokument {
+        var texte: [String] = []
+        var zeilen: [GeleseneZeile] = []
+        var seiten: [UIImage] = []
+        for bild in bilder {
+            guard let cg = bild.cgImage else { continue }
+            let ausrichtung = orientierung(bild.imageOrientation)
+            let gruppen = await Task.detached(priority: .userInitiated) {
+                DokumentLeser.zeilenGruppen(DokumentLeser.erkenneStuecke(cg, ausrichtung: ausrichtung))
+            }.value
+            texte.append(gruppenText(gruppen))
+            // Vision liefert die Rahmen im aufrechten Bild (Ausrichtung wurde übergeben); die neu gezeichnete Seite ist aufrecht (.up).
+            let index = seiten.count
+            seiten.append(aufrecht(bild, maxPixel: maxSeitenPixel))
+            zeilen += gruppen.map { GeleseneZeile(text: zeileText($0), rahmen: zeilenRahmen($0), seite: index) }
         }
+        return GelesenesDokument(text: texte.joined(separator: "\n"), zeilen: zeilen, seiten: seiten)
+    }
+
+    /// Liest ein PDF. Der Text kommt wie bisher zuerst aus dem eingebetteten Text; Zeilen-Rahmen und Seitenbilder
+    /// kommen immer aus den gerenderten ersten Seiten (Texterkennung auf dem Gerät).
+    static func lies(ausPDF url: URL) async -> GelesenesDokument {
+        guard let dokument = PDFDocument(url: url) else { return .leer }
         var bilder: [UIImage] = []
         for index in 0..<min(dokument.pageCount, 4) {
             guard let seite = dokument.page(at: index) else { continue }
@@ -94,10 +130,59 @@ enum DokumentLeser {
             let faktor = 2000 / max(rahmen.width, 1)
             bilder.append(seite.thumbnail(of: CGSize(width: rahmen.width * faktor, height: rahmen.height * faktor), for: .mediaBox))
         }
-        return await text(aus: bilder)
+        var gelesen = await lies(aus: bilder)
+        if let eingebettet = dokument.string, eingebettet.range(of: isinMuster, options: .regularExpression) != nil {
+            gelesen.text = eingebettet
+        }
+        return gelesen
+    }
+
+    /// Zeichnet ein Bild aufrecht (.up) und höchstens `maxPixel` an der längsten Seite neu (Maßstab 1, also Punkte = Pixel).
+    static func aufrecht(_ bild: UIImage, maxPixel: CGFloat) -> UIImage {
+        let groesse = CGSize(width: bild.size.width * bild.scale, height: bild.size.height * bild.scale)
+        let faktor = min(1, maxPixel / max(groesse.width, groesse.height, 1))
+        let ziel = CGSize(width: max(1, (groesse.width * faktor).rounded()), height: max(1, (groesse.height * faktor).rounded()))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: ziel, format: format).image { kontext in
+            UIColor.white.setFill()
+            kontext.fill(CGRect(origin: .zero, size: ziel))
+            bild.draw(in: CGRect(origin: .zero, size: ziel))
+        }
+    }
+
+    /// Vision-Rahmen (normiert, Ursprung unten links) in Pixel eines aufrechten Bildes (Ursprung oben links).
+    static func pixelRahmen(_ normiert: CGRect, bildgroesse: CGSize) -> CGRect {
+        CGRect(x: normiert.minX * bildgroesse.width,
+               y: (1 - normiert.maxY) * bildgroesse.height,
+               width: normiert.width * bildgroesse.width,
+               height: normiert.height * bildgroesse.height)
+    }
+
+    /// Ausschnitt um eine Zeile: oben/unten 40 % der Zeilenhöhe Rand, links/rechts 2 % der Bildbreite, auf das Bild begrenzt.
+    static func ausschnittRahmen(_ normiert: CGRect, bildgroesse: CGSize) -> CGRect? {
+        let pixel = pixelRahmen(normiert, bildgroesse: bildgroesse)
+        let mitRand = pixel.insetBy(dx: -bildgroesse.width * 0.02, dy: -pixel.height * 0.4)
+        let begrenzt = mitRand.intersection(CGRect(origin: .zero, size: bildgroesse)).integral
+        guard !begrenzt.isNull, begrenzt.width >= 2, begrenzt.height >= 2 else { return nil }
+        return begrenzt
+    }
+
+    /// Schneidet den Bereich einer Zeile aus einer aufrechten Seite (nur im Speicher).
+    static func ausschnitt(_ zeile: GeleseneZeile, seiten: [UIImage]) -> UIImage? {
+        guard seiten.indices.contains(zeile.seite), let cg = seiten[zeile.seite].cgImage,
+              let rahmen = ausschnittRahmen(zeile.rahmen, bildgroesse: CGSize(width: cg.width, height: cg.height)),
+              let teil = cg.cropping(to: rahmen) else { return nil }
+        return UIImage(cgImage: teil)
     }
 
     static func erkenneText(_ bild: CGImage, ausrichtung: CGImagePropertyOrientation) -> String {
+        zeilenText(erkenneStuecke(bild, ausrichtung: ausrichtung))
+    }
+
+    /// Erkannte Textstücke mit Rahmen (Vision, auf dem Gerät).
+    static func erkenneStuecke(_ bild: CGImage, ausrichtung: CGImagePropertyOrientation) -> [TextStueck] {
         let anfrage = VNRecognizeTextRequest()
         anfrage.recognitionLevel = .accurate
         anfrage.recognitionLanguages = ["de-DE", "en-US"]
@@ -106,7 +191,7 @@ enum DokumentLeser {
         do {
             try handler.perform([anfrage])
         } catch {
-            return ""
+            return []
         }
         var stuecke: [TextStueck] = []
         for beobachtung in anfrage.results ?? [] {
@@ -114,12 +199,21 @@ enum DokumentLeser {
                 stuecke.append(TextStueck(rahmen: beobachtung.boundingBox, text: kandidat.string))
             }
         }
-        return zeilenText(stuecke)
+        return stuecke
     }
 
     /// Setzt erkannte Textstücke zu Zeilen zusammen: Stücke auf gleicher Höhe bilden eine Zeile (links nach rechts).
     /// Vision liefert Rahmen mit Ursprung unten links (0…1).
     static func zeilenText(_ stuecke: [TextStueck]) -> String {
+        gruppenText(zeilenGruppen(stuecke))
+    }
+
+    private static func gruppenText(_ gruppen: [[TextStueck]]) -> String {
+        gruppen.map { zeileText($0) }.joined(separator: "\n")
+    }
+
+    /// Stücke je Zeile, von oben nach unten; innerhalb der Zeile von links nach rechts.
+    static func zeilenGruppen(_ stuecke: [TextStueck]) -> [[TextStueck]] {
         let sortiert = stuecke.sorted { $0.rahmen.midY > $1.rahmen.midY }
         var zeilen: [[TextStueck]] = []
         for stueck in sortiert {
@@ -130,9 +224,16 @@ enum DokumentLeser {
                 zeilen.append([stueck])
             }
         }
-        return zeilen
-            .map { zeile in zeile.sorted { $0.rahmen.minX < $1.rahmen.minX }.map { $0.text }.joined(separator: "   ") }
-            .joined(separator: "\n")
+        return zeilen.map { zeile in zeile.sorted { $0.rahmen.minX < $1.rahmen.minX } }
+    }
+
+    private static func zeileText(_ zeile: [TextStueck]) -> String {
+        zeile.map { $0.text }.joined(separator: "   ")
+    }
+
+    /// Vereinigung der Rahmen aller Stücke einer Zeile.
+    private static func zeilenRahmen(_ zeile: [TextStueck]) -> CGRect {
+        zeile.dropFirst().reduce(zeile.first?.rahmen ?? .zero) { $0.union($1.rahmen) }
     }
 
     static func orientierung(_ ausrichtung: UIImage.Orientation) -> CGImagePropertyOrientation {

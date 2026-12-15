@@ -55,7 +55,7 @@ struct ErfassenView: View {
             DokumentKamera { bilder in
                 zeigeKamera = false
                 guard !bilder.isEmpty else { return }
-                lies([{ await DokumentLeser.text(aus: bilder) }])
+                lies([{ await DokumentLeser.lies(aus: bilder) }])
             }
             .ignoresSafeArea()
         }
@@ -66,9 +66,9 @@ struct ErfassenView: View {
             guard !neu.isEmpty else { return }
             fotoAuswahl = []
             lies(neu.map { item in
-                { () async -> String in
-                    guard let daten = try? await item.loadTransferable(type: Data.self), let bild = UIImage(data: daten) else { return "" }
-                    return await DokumentLeser.text(aus: [bild])
+                { () async -> DokumentLeser.GelesenesDokument in
+                    guard let daten = try? await item.loadTransferable(type: Data.self), let bild = UIImage(data: daten) else { return .leer }
+                    return await DokumentLeser.lies(aus: [bild])
                 }
             })
         }
@@ -172,20 +172,20 @@ struct ErfassenView: View {
     /// Jede Datei ist ein eigenes Dokument (PDF mit allen Seiten oder ein Bild).
     private func liesDateien(_ urls: [URL]) {
         lies(urls.map { url in
-            { () async -> String in
+            { () async -> DokumentLeser.GelesenesDokument in
                 let zugriff = url.startAccessingSecurityScopedResource()
                 defer { if zugriff { url.stopAccessingSecurityScopedResource() } }
                 if url.pathExtension.lowercased() == "pdf" {
-                    return await DokumentLeser.text(ausPDF: url)
+                    return await DokumentLeser.lies(ausPDF: url)
                 }
-                guard let daten = try? Data(contentsOf: url), let bild = UIImage(data: daten) else { return "" }
-                return await DokumentLeser.text(aus: [bild])
+                guard let daten = try? Data(contentsOf: url), let bild = UIImage(data: daten) else { return .leer }
+                return await DokumentLeser.lies(aus: [bild])
             }
         })
     }
 
     /// Liest alle gewählten Dokumente nacheinander; die erkannten kommen in eine Reihe zum Prüfen.
-    private func lies(_ quellen: [() async -> String]) {
+    private func lies(_ quellen: [() async -> DokumentLeser.GelesenesDokument]) {
         hinweis = nil
         bestaetigung = nil
         liest = true
@@ -195,14 +195,14 @@ struct ErfassenView: View {
             var ohneZugang = 0
             for quelle in quellen {
                 guard core.gate.canScan else { ohneZugang += 1; continue }
-                let text = await quelle()
-                let erkannt = DokumentLeser.parse(text: text)
+                let gelesen = await quelle()
+                let erkannt = DokumentLeser.parse(text: gelesen.text)
                 if erkannt.anzahlFelder < 2 {
                     unlesbar += 1
                     continue
                 }
                 core.gate.recordSuccessfulScan()
-                erkannte.append(Entwurf(erkannt: erkannt, quelltext: text))
+                erkannte.append(Entwurf(erkannt: erkannt, quelltext: gelesen.text, zeilen: gelesen.zeilen, seiten: gelesen.seiten))
             }
             liest = false
             var meldungen: [String] = []
@@ -283,6 +283,10 @@ struct Entwurf {
     var quelle: Erfassung = .hand
     /// Erkannter Text des Dokuments (nur auf dem Gerät), für den Originalausschnitt je Feld.
     var quelltext = ""
+    /// Erkannte Zeilen mit Rahmen und verkleinerte Seitenbilder, nur für den Bildausschnitt in der Prüfmaske.
+    /// Datenschutz: nur im Speicher während der Prüfung; nie gespeichert, nie übertragen.
+    var zeilen: [DokumentLeser.GeleseneZeile] = []
+    var seiten: [UIImage] = []
     /// Felder, deren Lesung unsicher ist (fehlt, errechnet oder Rechenprobe passt nicht). Jedes wird einzeln bestätigt.
     var unsicher: Set<PruefFeld> = []
     var bestaetigt: Set<PruefFeld> = []
@@ -291,8 +295,10 @@ struct Entwurf {
         self.quelle = quelle
     }
 
-    init(erkannt: ErkannteAbrechnung, quelltext: String = "") {
+    init(erkannt: ErkannteAbrechnung, quelltext: String = "", zeilen: [DokumentLeser.GeleseneZeile] = [], seiten: [UIImage] = []) {
         self.quelltext = quelltext
+        self.zeilen = zeilen
+        self.seiten = seiten
         quelle = .dokument
         art = erkannt.art ?? .kauf
         datum = erkannt.datum ?? .now
@@ -352,14 +358,27 @@ struct Entwurf {
     /// Die Zeile des Dokuments, aus der ein Wert stammt (oder in der er stehen müsste).
     func originalZeile(_ feld: PruefFeld) -> String? {
         let zeilen = quelltext.split(separator: "\n").map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        guard !zeilen.isEmpty else { return nil }
+        return zeilenIndex(feld, in: zeilen).map { zeilen[$0] }
+    }
+
+    /// Bildausschnitt der Originalzeile aus dem Foto/PDF (nur im Speicher). Nil bei Handeingabe oder wenn die Zeile fehlt.
+    func originalAusschnitt(_ feld: PruefFeld) -> UIImage? {
+        guard !seiten.isEmpty, !zeilen.isEmpty else { return nil }
+        let texte = zeilen.map { $0.text.trimmingCharacters(in: .whitespaces) }
+        guard let index = zeilenIndex(feld, in: texte) else { return nil }
+        return DokumentLeser.ausschnitt(zeilen[index], seiten: seiten)
+    }
+
+    /// Index der Zeile, aus der ein Wert stammt: erst der Wert selbst, sonst ein Stichwort des Feldes. Leere Zeilen passen nie.
+    private func zeilenIndex(_ feld: PruefFeld, in zeilen: [String]) -> Int? {
         let inhalt = wert(feld).trimmingCharacters(in: .whitespaces)
-        if feld == .isin, !inhalt.isEmpty, let zeile = zeilen.first(where: { $0.uppercased().contains(inhalt.uppercased()) }) {
-            return zeile
+        if feld == .isin, !inhalt.isEmpty,
+           let index = zeilen.firstIndex(where: { !$0.isEmpty && $0.uppercased().contains(inhalt.uppercased()) }) {
+            return index
         }
         if feld != .isin, let zahl = DokumentLeser.zahl(inhalt), zahl > 0,
-           let zeile = zeilen.first(where: { DokumentLeser.zahlen(in: $0).contains { abs($0 - zahl) < 0.005 } }) {
-            return zeile
+           let index = zeilen.firstIndex(where: { DokumentLeser.zahlen(in: $0).contains { abs($0 - zahl) < 0.005 } }) {
+            return index
         }
         let stichworte: [String]
         switch feld {
@@ -368,7 +387,7 @@ struct Entwurf {
         case .kurs: stichworte = ["kurs", "preis", "pro stück", "je stück"]
         case .betrag: stichworte = ["kurswert", "brutto", "betrag"]
         }
-        return zeilen.first { zeile in stichworte.contains { zeile.lowercased().contains($0) } }
+        return zeilen.firstIndex { zeile in stichworte.contains { zeile.lowercased().contains($0) } }
     }
 
     var buchung: BuchungsDaten {
@@ -530,6 +549,18 @@ struct EntwurfFormular: View {
                         Text(T("confirm.original"))
                             .font(stil.notiz)
                             .foregroundStyle(stil.gedaempft)
+                        // Ausschnitt aus dem Original-Foto/PDF (nur im Speicher, wird nie gespeichert oder übertragen).
+                        if let ausschnitt = entwurf.originalAusschnitt(feld) {
+                            Image(uiImage: ausschnitt)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxHeight: 70)
+                                .clipShape(RoundedRectangle(cornerRadius: stil.radiusKlein, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: stil.radiusKlein, style: .continuous)
+                                    .stroke(stil.linie, lineWidth: stil.linieFein))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .accessibilityLabel(T("confirm.original"))
+                        }
                         Text(zeile)
                             .font(.system(.footnote, design: .monospaced))
                             .foregroundStyle(stil.tinte)
