@@ -72,6 +72,15 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
   (cznay1, eigene 8 Namen + Bewertung aller + 3 SVG-Symbole). Danach: Name übernehmen (ohne Rückfrage), Markenidee, Symbol, Stil anpassen, `marke/` füllen,
   Namensrisiko in koordination/HUERDEN.md.
 
+## Stand 15.12.2026 00:05 Wien (Konto 2) – HIER WEITERMACHEN
+- Name **Pakuno** (marke/README.md), Design „Leicht“ nach koordination/DESIGN_STANDARD.md (Palette in Recipe.swift, Typo = Systemschrift in Brand.swift),
+  Prüflauf 47502a5b grün (Lauf 49408746454). Entwurf „Leicht“ in `entwuerfe/leicht/` blind geprüft (bewertung.md: bestanden, 5 Verbesserungen);
+  Astra Runde 2 `frage-design-paket-leicht-1` gestellt (Ergebnis abwarten, dann Einigung und einbauen).
+- Nächste Schritte: (1) Prüflauf prüfen; (2) Entwürfe im Standard „Leicht“ neu (gen_stil2.py auf neue Variablen, oder neue stil3) und Blindtest
+  Unter-Agent + Astra (DESIGN_STANDARD Nr. 4: leicht/modern? menschlich? ähnelt anderer App?) inkl. Astras Entwürfe (entwuerfe/astra, Violett → Pink);
+  (3) App-Symbol Pakuno (Astra A–D in marke/namen-astra.md, eigene 3, Pink); (4) Bau-Liste 3 Detail-Feinheiten, 6 Ich, 7 Einstieg, 8 Plus-Aktionsblatt;
+  (5) fragen/paket-entwuerfe-v2.json (vorab freigegeben) schreiben.
+
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
 | Meilenstein | Datum |
 | --- | --- |

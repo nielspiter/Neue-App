@@ -3,6 +3,8 @@
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 Zeiten: Uhr des Containers (die Steuerung schreibt teils etwa eine Stunde später).
 
+- 2026-12-15 02:40 Wien · Konto 2 · (Schritt) Prüflauf + Blindtest „Leicht“ · Ergebnis: Prüflauf grün (Lauf 49408746454, Pakuno/Leicht); Entwurf „Leicht“ (entwuerfe/leicht) blind geprüft: leicht ja, eher menschlich, keine verbotenen Muster; Astra-Abstimmung Runde 2 (mit Astras Entwürfen) gestellt.
+- 2026-12-15 00:05 Wien · Konto 2 · auftraege.md 23:25/23:35 (DESIGN_STANDARD „leicht wie Cal AI“) + Astra-Namensbericht · Ergebnis: Name Pakuno (Einigung), Design auf Weiß/Systemschrift/Pink umgestellt (Briefmarke abgelöst), Anzeigename Pakuno, Prüflauf 47502a5b gestartet.
 - 2026-12-14 23:03 Wien · Konto 2 · (Schritt) Prüflauf · Ergebnis: grün (Lauf 49384767943, Commit 9ff6ffb0) mit Astra-Bau-Liste 1, 4, 5 (Start, Abholen, Retouren).
 - 2026-12-14 22:50 Wien · Konto 2 · Wecker + auftraege.md 22:00/22:10 („Engstellen zuerst: Name …“) · Ergebnis: 8 eigene Namen (Platz 1 Stampo), Astra-Auftrag Name + Symbol gestellt; Astras 16 Entwürfe abgelegt und gerendert (entwuerfe/astra).
 - 2026-12-14 21:55 Wien · Konto 2 · (Schritt) Bau-Liste Punkt 2 Hinzufügen · Ergebnis: Ändern/Einfügen/Abbrechen vorhanden; Stempel „Erkannt“ im Briefmarke-Stil. Prüflauf 1/4/5 fand keinen Mac, Bau neu angestoßen.
