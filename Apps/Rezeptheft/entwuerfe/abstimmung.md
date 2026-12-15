@@ -73,3 +73,10 @@ Einschränkung: Die Grundstile unterscheiden sich sichtbar, die Urheberschaft is
   im Laden ein Gang pro Seite mit großen Haken; Mengen im Schritttext; Schrittleiste im Kochmodus. Zu beheben: Dichte/Größe für den Supermarkt,
   Großbuchstaben-Etiketten in 8 Sprachen, Rot zugleich Handlung und Warnung.
 - Astra: ausstehend (`frage-design-rezepte-3`).
+- Astra (`frage-design-rezepte-3`): Platz 1 Start astra-a, Speichern astra-b, Prüfen astra-a, Rezept astra-a, Kochmodus claude, Plan claude, Einkauf astra-a,
+  Kochbücher claude (Zuordnung über `r3-schluessel.json`). Einig mit Claude-Prüfer: Kochmodus, Plan, Kochbücher (3/8). Übernahmen siehe Astra Abschnitt 2.
+
+## Neuer Projektstandard (DESIGN_STANDARD.md, Inhaber 14.12. 23:25, Vorrang)
+Grundstil „Bonschiene“ (Rot, Papier/Bons, Zackenkante, Mono-Großbuchstaben, dunkle Bänder) widerspricht dem Standard (hell, leicht, wie Cal AI). Neu: Entwürfe v3
+(`entwuerfe/v3/`, 3 helle Grundstile, Platz 1 je Bildschirm aus Runde 1–3 abgeleitet, Übernahmen Astra) + Astra entwirft nach Standard (`frage-design-rezepte-entwurf-2`);
+danach Blindtest nach DESIGN_STANDARD §4 (Claude-Prüfer + Astra), bis 3 Runden, Platz 1 ohne Rückfrage einbauen. Aufbau-Entscheidungen aus Runde 1–3 bleiben gültig.
