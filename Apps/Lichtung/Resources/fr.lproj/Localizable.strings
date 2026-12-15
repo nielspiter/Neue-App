@@ -248,3 +248,6 @@
 "start.group.big" = "Volumineux";
 "start.saldo.note" = "Pourrait partir – somme des tailles de fichiers. La place vraiment libérée dépend d’iCloud et de « Supprimés récemment ».";
 "start.saldo.a11y" = "Pourrait partir : %@";
+"series.ask" = "Laquelle garder ?";
+"series.ask.why" = "Suggestion : la photo %1$d reste – %2$@. Touche une autre pour la garder.";
+"series.keepBadge" = "Reste";

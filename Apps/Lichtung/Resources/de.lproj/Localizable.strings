@@ -248,3 +248,6 @@
 "start.group.big" = "Groß";
 "start.saldo.note" = "Könnte weg – Summe der Dateigrößen. Wie viel Platz wirklich frei wird, hängt von iCloud und „Zuletzt gelöscht“ ab.";
 "start.saldo.a11y" = "Könnte weg: %@";
+"series.ask" = "Welches bleibt?";
+"series.ask.why" = "Vorschlag: Bild %1$d bleibt – %2$@. Tippe ein anderes an, um es zu behalten.";
+"series.keepBadge" = "Bleibt";

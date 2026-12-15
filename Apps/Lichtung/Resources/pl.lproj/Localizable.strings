@@ -248,3 +248,6 @@
 "start.group.big" = "Duże";
 "start.saldo.note" = "Może zniknąć – suma rozmiarów plików. Ile miejsca naprawdę się zwolni, zależy od iCloud i „Ostatnio usunięte”.";
 "start.saldo.a11y" = "Może zniknąć: %@";
+"series.ask" = "Które zostaje?";
+"series.ask.why" = "Propozycja: zostaje zdjęcie %1$d – %2$@. Stuknij inne, aby je zachować.";
+"series.keepBadge" = "Zostaje";

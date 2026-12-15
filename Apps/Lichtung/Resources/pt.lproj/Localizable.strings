@@ -248,3 +248,6 @@
 "start.group.big" = "Grandes";
 "start.saldo.note" = "Pode sair – soma dos tamanhos dos ficheiros. O espaço realmente libertado depende do iCloud e de «Apagados recentemente».";
 "start.saldo.a11y" = "Pode sair: %@";
+"series.ask" = "Qual fica?";
+"series.ask.why" = "Sugestão: fica a foto %1$d – %2$@. Toca noutra para a manter.";
+"series.keepBadge" = "Fica";

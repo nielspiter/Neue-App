@@ -174,10 +174,12 @@ struct SeriesDetailView: View {
                             Text(s.date.map(Fmt.dayMonthShort) ?? "–").lFont(.head(26)).foregroundStyle(LStyle.fg)
                             Text(T("series.row", s.members.count, Fmt.bytes(s.totalBytes))).textRole(.note).foregroundStyle(LStyle.mute)
                         }
-                        hero(s, k)
-                        meters(s, k)
-                        ThinRule()
-                        rest(s, k)
+                        Text(T("series.ask")).lFont(.head(28)).foregroundStyle(LStyle.fg)
+                        Text(T("series.ask.why", k + 1, (k == s.keepIndex ? s.keepReasons.map(\.label) : [T("reason.yourChoice")]).joined(separator: " · ")))
+                            .textRole(.note).foregroundStyle(LStyle.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                        grid(s, k)
+                        meters(s, k).lCard(padding: 16)
                     }
                     .padding(.horizontal, LStyle.gutter)
                     .padding(.top, 12)
@@ -200,26 +202,6 @@ struct SeriesDetailView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .lichtBackground()
         }
-    }
-
-    private func hero(_ s: PhotoSeries, _ k: Int) -> some View {
-        AssetThumb(item: s.members[k].item)
-            .frame(height: 260)
-            .overlay(alignment: .topTrailing) {
-                Text(T("series.keeps", k + 1))
-                    .lFont(.mono(11, .bold))
-                    .padding(.horizontal, 6).padding(.vertical, 3)
-                    .background(LStyle.card)
-                    .foregroundStyle(LStyle.fg)
-                    .padding(8)
-            }
-            .overlay(alignment: .bottomLeading) {
-                let reasons = k == s.keepIndex ? s.keepReasons : [ShotReason.bestFace]
-                Stamp(text: k == s.keepIndex ? reasons.map(\.label).joined(separator: " · ") : T("reason.yourChoice"), size: 12)
-                    .padding(12)
-            }
-            .accessibilityElement()
-            .accessibilityLabel(T("series.keeps", k + 1))
     }
 
     private func meters(_ s: PhotoSeries, _ k: Int) -> some View {
@@ -259,22 +241,38 @@ struct SeriesDetailView: View {
         .accessibilityLabel("\(title): \(text)")
     }
 
-    private func rest(_ s: PhotoSeries, _ k: Int) -> some View {
-        let columns = [GridItem(.adaptive(minimum: 52), spacing: 6)]
-        return LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
+    /// Raster „Welches bleibt?“ (Platz 1 Fassung 2, Serie c2): drei Spalten, das bleibende Bild mit Akzent-Rand,
+    /// jedes andere mit Auswahl-Kreis und eigenem Grund. Antippen macht ein anderes Bild zum bleibenden.
+    private func grid(_ s: PhotoSeries, _ k: Int) -> some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 9), count: 3)
+        return LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
             ForEach(Array(s.members.enumerated()), id: \.element.id) { i, member in
-                if i != k {
-                    Button { keep = i } label: {
-                        VStack(alignment: .leading, spacing: 3) {
-                            AssetThumb(item: member.item)
-                                .frame(height: 52)
-                                .overlay { CrossMark().padding(2) }
-                            Text(s.rejectReason(i, keep: k).label).lFont(.mono(9, .bold)).foregroundStyle(LStyle.fg).lineLimit(1)
-                        }
+                Button { keep = i } label: {
+                    VStack(alignment: .leading, spacing: 5) {
+                        AssetThumb(item: member.item)
+                            .aspectRatio(1, contentMode: .fit)
+                            .lEdge(i == k ? LStyle.ac : Color.clear, radius: 14, width: i == k ? 3 : 0)
+                            .overlay(alignment: .topTrailing) {
+                                if i != k { CheckBox(on: true).padding(6) }
+                            }
+                            .overlay(alignment: .bottomLeading) {
+                                if i == k {
+                                    Text(T("series.keepBadge")).lFont(.mono(11, .semibold))
+                                        .padding(.horizontal, 8).padding(.vertical, 3)
+                                        .background(Capsule().fill(LStyle.ac))
+                                        .foregroundStyle(Color.white)
+                                        .padding(6)
+                                }
+                            }
+                        Text(i == k ? (k == s.keepIndex ? (s.keepReasons.first?.label ?? T("reason.yourChoice")) : T("reason.yourChoice"))
+                                    : s.rejectReason(i, keep: k).label)
+                            .textRole(.note)
+                            .foregroundStyle(i == k ? LStyle.ac : LStyle.mute)
+                            .lineLimit(1)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("series.keepThis", i + 1, s.rejectReason(i, keep: k).label))
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(i == k ? T("series.keeps", i + 1) : T("series.keepThis", i + 1, s.rejectReason(i, keep: k).label))
             }
         }
     }

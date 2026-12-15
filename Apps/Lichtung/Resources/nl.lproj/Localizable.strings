@@ -248,3 +248,6 @@
 "start.group.big" = "Groot";
 "start.saldo.note" = "Kan weg – som van de bestandsgroottes. Hoeveel ruimte echt vrijkomt, hangt af van iCloud en ‘Recent verwijderd’.";
 "start.saldo.a11y" = "Kan weg: %@";
+"series.ask" = "Welke blijft?";
+"series.ask.why" = "Voorstel: foto %1$d blijft – %2$@. Tik op een andere om die te bewaren.";
+"series.keepBadge" = "Blijft";
