@@ -1,60 +1,74 @@
 import SwiftUI
 import UIKit
 
-/// Zentrale Stil-Werte des Grundstils „Praxisblatt“ (Design-Abstimmung Claude ⇄ Astra, 14.12.2026,
-/// `entwuerfe/abstimmung.md`). Alle Bildschirme holen Farben, Schriften und Linien nur von hier, damit ein
-/// späterer Wechsel des Grundstils (z. B. „Quecksilbersäule“ aus `entwuerfe/c/`) ohne Umbau der Abläufe geht.
+/// Zentrale Stil-Werte nach Projektstandard Design (koordination/DESIGN_STANDARD.md, Inhaber 14.12. 23:25): kühl-heller Grund,
+/// weiße Karten mit feiner Linie, SF Pro (Zahlen SF Pro Rounded), Pillen-Knopf, EIN Akzent „Himbeere“ (vorläufig, Abstimmung mit
+/// Astra Runde 3 läuft: `entwuerfe/c3/`). Aufbau aus der Abstimmung Runde 1/2 bleibt. Alle Bildschirme holen Farben, Schriften und
+/// Linien nur von hier; ein Wechsel des Akzents oder Grundstils ist eine Änderung nur dieser Datei.
 enum Praxis {
     // MARK: Farben (hell / dunkel)
-    static let ink = dyn(0x1B2330, 0xEEF2F5)          // Schrift
-    static let mute = dyn(0x4F5A68, 0xA9B4BF)         // Nebenschrift (Kontrast ≥ 4,5:1)
-    static let accent = dyn(0x1D5E73, 0x7FC3D6)       // Kopierstift-Grünblau: Linien, aktiver Reiter, Säule
-    static let action = Color(hex: 0xE0B000)          // Senf: nur die eine Handlung je Bildschirm
-    static let onAction = Color(hex: 0x1B2330)
-    static let line = dyn(0x9DB3BF, 0x3D4B55)         // Tabellenlinien
-    static let soft = dyn(0xE3EAEE, 0x26313A)         // Zielband, Flächen
-    static let paper = dyn(0xFFFFFF, 0x12181E)        // Grund
-    static let card = dyn(0xF6F8FA, 0x1A222A)         // abgesetzte Blätter
+    static let ink = dyn(0x111827, 0xF3F4F6)          // Schrift
+    static let mute = dyn(0x4B5563, 0xB4BAC4)         // Nebenschrift (dunkler für 50+, Blindtest 15.12.)
+    static let accent = dyn(0xC2255C, 0xFF6B9B)       // Himbeere, nur sparsam: Säule, aktiver Reiter, Auswahl
+    static let action = dyn(0x111827, 0xF3F4F6)       // Hauptknopf schwarz (Pille): keine Alarm-Anmutung
+    static let onAction = dyn(0xFFFFFF, 0x111827)
+    static let line = dyn(0xECEDF0, 0x2A2B31)         // feine Linien
+    static let soft = dyn(0xFCE8EF, 0x3A1A27)         // helle Tönung des Akzents
+    static let paper = dyn(0xF6F7F9, 0x0B0B0F)        // Grund
+    static let card = dyn(0xFFFFFF, 0x16171C)         // Karten
 
-    // MARK: Schriften (gebündelt, OFL; fällt bei Fehlen still auf die Systemschrift zurück)
-    /// Fließtext und Knöpfe: Public Sans.
+    // MARK: Schriften (iOS-Systemschrift, wächst mit der eingestellten Textgröße)
     static func text(_ size: CGFloat, _ weight: Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom(weight.publicSans, size: size, relativeTo: style)
+        .system(size: scaled(size, style), weight: weight.system)
     }
-    /// Seitentitel: Courier Prime (Schreibmaschine wie auf dem Protokollblatt), nur für Titel.
     static func title(_ size: CGFloat = 34) -> Font {
-        .custom("CourierPrime-Bold", size: size, relativeTo: .largeTitle)
+        .system(size: scaled(size, .largeTitle), weight: .semibold)
     }
-    /// Messwerte: Azeret Mono, gleich breite Ziffern.
-    static func number(_ size: CGFloat, _ weight: Weight = .bold, relativeTo style: Font.TextStyle = .title) -> Font {
-        .custom(weight.azeret, size: size, relativeTo: style)
+    /// Messwerte: SF Pro Rounded, gleich breite Ziffern.
+    static func number(_ size: CGFloat, _ weight: Weight = .semibold, relativeTo style: Font.TextStyle = .title) -> Font {
+        .system(size: scaled(size, style), weight: weight.system, design: .rounded).monospacedDigit()
     }
 
     enum Weight {
         case regular, semibold, bold
-        var publicSans: String {
+        var system: Font.Weight {
             switch self {
-            case .regular: return "PublicSans-Regular"
-            case .semibold: return "PublicSans-SemiBold"
-            case .bold: return "PublicSans-Bold"
-            }
-        }
-        var azeret: String {
-            switch self {
-            case .regular: return "AzeretMono-Regular"
-            case .semibold: return "AzeretMono-SemiBold"
-            case .bold: return "AzeretMono-Bold"
+            case .regular: return .regular
+            case .semibold: return .semibold
+            case .bold: return .bold
             }
         }
     }
 
     // MARK: Maße
-    static let radius: CGFloat = 2
-    static let border: CGFloat = 2
-    static let gutter: CGFloat = 18
+    static let radius: CGFloat = 20
+    static let border: CGFloat = 1
+    static let gutter: CGFloat = 20
+
+    private static func scaled(_ size: CGFloat, _ style: Font.TextStyle) -> CGFloat {
+        UIFontMetrics(forTextStyle: style.uiKit).scaledValue(for: size)
+    }
 
     private static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: dark) : UIColor(rgb: light) })
+    }
+}
+
+private extension Font.TextStyle {
+    var uiKit: UIFont.TextStyle {
+        switch self {
+        case .largeTitle: return .largeTitle
+        case .title: return .title1
+        case .title2: return .title2
+        case .title3: return .title3
+        case .headline: return .headline
+        case .subheadline: return .subheadline
+        case .callout: return .callout
+        case .footnote: return .footnote
+        case .caption: return .caption1
+        case .caption2: return .caption2
+        default: return .body
+        }
     }
 }
 
@@ -80,14 +94,14 @@ struct PraxisTitle: View {
     }
 }
 
-/// Der eine Handlungsknopf je Bildschirm (Senf, breit, eckig).
+/// Der eine Handlungsknopf je Bildschirm (Pille im Akzent).
 struct ActionButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Praxis.text(20, .bold, relativeTo: .headline))
             .foregroundStyle(Praxis.onAction)
             .frame(maxWidth: .infinity, minHeight: 58)
-            .background(Praxis.action, in: RoundedRectangle(cornerRadius: Praxis.radius))
+            .background(Praxis.action, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
@@ -161,7 +175,7 @@ struct MeasureColumn: View {
     }
 }
 
-/// Abgesetztes Blatt mit Kontur statt runder Schattenkarte.
+/// Weiße Karte mit feiner Linie (Projektstandard Design).
 struct PraxisSheet<Content: View>: View {
     @ViewBuilder var content: Content
 

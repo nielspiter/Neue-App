@@ -123,7 +123,7 @@ struct ReportView: View {
     private var averages: some View {
         let me = Insights.morningEvening(values, days: period.days ?? 100_000)
         return VStack(spacing: 0) {
-            Rectangle().fill(Praxis.ink).frame(height: Praxis.border)
+            Rectangle().fill(Praxis.line).frame(height: 1)
             averageRow(T("daypart.morning"), me.morning)
             averageRow(T("daypart.evening"), me.evening)
         }

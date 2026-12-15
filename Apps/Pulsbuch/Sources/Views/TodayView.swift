@@ -83,7 +83,7 @@ struct TodayView: View {
     private var dayRows: some View {
         let today = readings.map(\.value).filter { Calendar.current.isDateInToday($0.date) }
         return VStack(spacing: 0) {
-            Rectangle().fill(Praxis.ink).frame(height: Praxis.border)
+            Rectangle().fill(Praxis.line).frame(height: 1)
             ForEach([Daypart.morning, Daypart.evening], id: \.self) { part in
                 LedgerRow(label: part.title) {
                     Text(status(for: part, today: today))

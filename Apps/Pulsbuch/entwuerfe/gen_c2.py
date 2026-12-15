@@ -29,7 +29,7 @@ def knopf(t, bottom=104):
 def leiste(on=0):
     out = ('<div style="position:absolute;left:0;right:0;bottom:0;height:88px;background:var(--card);border-top:2px solid var(--line);'
            'display:flex;justify-content:space-around;padding-top:12px;font:600 17px var(--font)">')
-    for i, t in enumerate(["Heute", "Verlauf", "Bericht", "Ich"]):
+    for i, t in enumerate(["Heute", "Verlauf", "Bericht"]):
         st = ("color:var(--fg);font-weight:800;border-top:4px solid var(--ac);padding-top:6px" if i == on
               else "color:var(--mute);border-top:4px solid transparent;padding-top:6px")
         out += f'<div style="{st}">{t}</div>'
@@ -100,10 +100,10 @@ def bericht():
 def ich():
     sw = '<span style="display:inline-block;width:50px;height:30px;border-radius:15px;background:var(--ac);position:relative;vertical-align:middle"><span style="position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff"></span></span>'
     return ph(h1("Ich") + '<div style="margin:4px 18px;border:2px solid var(--line);border-radius:var(--radius);padding:4px 14px;background:var(--card)">'
-        + '<div style="font:700 17px var(--font);padding-top:8px">Ihre Messvorgaben</div><div style="font-size:15px;color:var(--mute)">selbst eingetragen, wie mit der Praxis vereinbart</div>'
+        + '<div style="font:700 17px var(--font);padding-top:8px">Ihre Messvorgaben</div><div style="font-size:15px;color:var(--mute)">von Ihnen selbst eingetragen</div>'
         + zeile("Ziel", "unter 135/85 · Ändern") + zeile("Messzeiten", "7:00 und 20:00 · Ändern") + zeile("Erinnerung", sw) + '</div>'
         + '<div style="padding:6px 22px">' + zeile("Daten exportieren (PDF, CSV)", "", pfeil=True) + zeile("Sprache", "Wie das iPhone", pfeil=True) + zeile("Abo verwalten oder kündigen", "", pfeil=True) + zeile("Hilfe und Datenschutz", "", pfeil=True) + '</div>'
-        + '<div style="padding:6px 22px;font-size:16px;line-height:1.4">Pulsbuch misst keinen Blutdruck.<br>Ihre Einträge werden auf diesem iPhone gespeichert.</div>' + leiste(3))
+        + '<div style="padding:6px 22px;font-size:16px;line-height:1.4">Pulsbuch misst keinen Blutdruck.<br>Ihre Einträge werden auf diesem iPhone gespeichert.</div>' + leiste(-1))
 
 # Marktführer im eigenen Aussehen (keine Stilfarben)
 SBP = {"var(--ac2)": "#E53935", "var(--onac2)": "#FFFFFF", "var(--onac)": "#FFFFFF", "var(--ac)": "#1E63C6", "var(--bg)": "#F2F2F7",

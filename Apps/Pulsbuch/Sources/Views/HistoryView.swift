@@ -60,7 +60,7 @@ struct HistoryView: View {
                             }
                         }
                         VStack(spacing: 0) {
-                            Rectangle().fill(Praxis.ink).frame(height: Praxis.border)
+                            Rectangle().fill(Praxis.line).frame(height: 1)
                             ForEach(groups, id: \.day) { group in dayBlock(group.day, group.items) }
                         }
                     } else {
