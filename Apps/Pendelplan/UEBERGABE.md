@@ -34,6 +34,12 @@ Stand 14.12.2026 ca. 17:40 Wien · Konto 1 (sparsam, Hauptarbeit bis 16.12. 9:00
 - Nächste Schritte: (1) App-Symbol: Claude ≥ 3 SVG + Astra ≥ 3 (Auftrag frage-symbol-eltern-1 mit Name Alternio, Markenidee, Stil Zeitkarte), Abstimmung, AppIcon erzeugen
   (`icon_motif.py`); (2) Schulferien.json (KMK) füllen; (3) TestFlight über testflight.yml (Bauhandbuch); (4) App-Store-Texte 8 Sprachen; (5) Nachbesserung bei 30/45/75 Videos.
 
+
+### Nachtrag 15.12.2026 ca. 04:30 Wien
+- App-Symbol: Claude 4 Entwürfe (`marke/symbole-claude/`, Empfehlung „lochrand“, 24/25) – **vorläufig als AppIcon eingebaut** (icon.png aus lochrand-1024.png).
+  Astra-Auftrag `frage-symbol-eltern-1` liegt in anfrage.txt, scheitert aber: **OpenAI-Guthaben leer (HTTP 429 insufficient_quota)**, GUTHABEN gemeldet. Nach Aufladen:
+  Astra-Symbole abholen, blind gemeinsam bewerten, Platz 1 einbauen (auch dunkle Variante).
+
 ## Nächste Schritte (wer zuerst kommt, Konto 2 bevorzugt)
 1. Entwürfe: STILREGISTER lesen; 5 eigene Grundstile (kein Pastell-Familien-Klischee); Bildschirme: Heute (Pendel-Leiste), Plan-Assistent,
    Ausgaben + Saldo, Foto→Termin/Ausgabe, Kinder-Infos, Bericht/Export, Ich/Sprache, Bezahlseite; je Bildschirm OFW-Nachzeichnung + 4 eigene;

@@ -1,3 +1,4 @@
+# HINWEIS 15.12.2026: Das AppIcon stammt jetzt aus marke/symbole-claude/lochrand.svg (vorläufig, Astra-Abstimmung nachholen); dieses Motiv ist veraltet.
 """App-Symbol-Motiv für Pendelplan (Zeitkarte): Pendel-Band in zwei Farben mit Kerbe (Übergabe) und Lochung.
 Aufruf: python3 scripts/make_icon.py Apps/Pendelplan/Resources/Assets.xcassets/AppIcon.appiconset/icon.png "#EDEFF5" "#EDEFF5" Apps/Pendelplan/icon_motif.py"""
 
