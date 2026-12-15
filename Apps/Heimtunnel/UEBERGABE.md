@@ -97,6 +97,16 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
   der App auskommentieren (Erweiterung baut dann nicht mit) und getrennt reparieren.
 - Entwurfs-Frage projektseite/fragen/vpn-entwuerfe-v2.json (cznay1) neu: Stillgrau-Bilder (entwuerfe/bilder neu gerendert, stile.json Stillgrau = empfehlung), Astra-Varianten.
 
+## Teil 6 (ab 15.12. ca. 03:00 Wien, session_017o49zErx2y9ZtBNYkrThvx) – Stand
+- Prüflauf 49441304359 rot: Xcode 26 lehnt WireGuardKit-Paketbeschreibung (tools 5.3) ab. Teil 5 hatte schon repariert (67dda23f: Vendor/WireGuardKit,
+  tools 5.9, Go-Brücke liest aus Vendor) → **Prüflauf 49441752805** (Commit 67dda23f) – Ergebnis prüfen.
+- **WireGuard Nr. 3 gebaut** (Commit nach 67dda23f, [skip ci], NICHT kompiliert): `TunnelArt.wireGuard` (+ `textKey`), `HomeTunnel.wireGuard(name:ersatzName:konfig:)`,
+  `AppDaten.anlegenWireGuard` (wg-quick-Text in den Schlüsselbund unter `<id>.wireguard`, Verweis in `passwortRef`), TunnelController: `manager` ist jetzt
+  `var NEVPNManager` (iOS-VPN oder NETunnelProviderManager), `laden()` nimmt eingeschaltete WireGuard-Konfiguration, `uebernehmen` verzweigt auf
+  `WireGuardVerwaltung.einrichten(home, autoSchutz:)`, `wireGuardAufraeumen(id)` beim Löschen. Einrichten: Hinweis + Knopf „Mit WireGuard einrichten“ →
+  Blatt WireGuardImportAnsicht (QR/Datei, Name, „Diese Einstellungen nehmen“) → anlegen + iOS-Abfrage. `WireGuardFreigabe.sichtbar = true`.
+  Texte texte/texte_g.py (4 neu), kind.wireguard = „WireGuard“. Tests/WireGuardSchritt3Tests.swift (6). Nächster Prüflauf erst nach 49441752805.
+
 ## Nächste Schritte für Teil 6
 1. Prüflauf 49441304359 auswerten, Fehler beheben (ein Lauf zur Zeit).
 2. WireGuard Nr. 3: `TunnelArt.wireGuard` (Achtung: Bedienung.swift:~188 switch, ZuhauseAnsicht Art-Text, AppDaten, EinrichtenAnsicht), HomeTunnel ohne Konto/Kennwort,
