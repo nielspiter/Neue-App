@@ -23,3 +23,4 @@ Zeit · Konto · Anweisung (wörtlich, gekürzt) · Ergebnis. Neueste unten.
 - 2026-12-14 ~20:50 Wien · Konto 1 · Lauf Ziel 75 endete an der Kostenbremse (Schätzung 253 $), 110 weitere Videos, gesamt 1.551. Warten auf Niels (videos-kostenbremse).
 - 2026-12-14 ~21:35 Wien · Konto 1 (Selbstlauf 20:11 UTC) · Kostenbremse erreicht, Frage offen → keine Videos gestartet. Linksuche Runde 3 (12 Apps) eingetragen; offen nur noch Fangbuch, Wandklar, GainPlate, Wiederwert + Lücken.
 - 2026-12-14 ~22:35 Wien · Konto 1 (Selbstlauf 21:11 UTC) · Bremse, Frage weiter offen → keine Videos. Linksuche Runde 4: Fangbuch, Wandklar, GainPlate, Wiederwert + einmalige Lücken-Nachsuche; Linksuche damit abgeschlossen, bleibende Lücken in UEBERGABE.md.
+- 2026-12-15 ~02:35 Wien · Konto 1 (Selbstlauf 01:11 UTC) · Kataloge Blattkunde, Blutdruck, Fangbuch, Fundwert von Claude geschrieben (ohne Gemini).
