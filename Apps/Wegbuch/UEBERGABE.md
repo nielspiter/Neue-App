@@ -4,6 +4,15 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~04:45 Wien (Konto 2, Teil 6): **Tacho-Foto gebaut** (Prio 3, nicht kompiliert, Hilfs-Agent): `Sources/OdoScan.swift` – Regel `OdoRead.pick`
+  (3–7 Ziffern, „48.215“ = Tausenderpunkt, Nachkomma/Tageskilometer ignoriert, mit Hinweis nächster Wert ≥ letzter Stand bis +5.000 km, sonst nil),
+  `OdoScanner.read` (Vision `.accurate`, **nur auf dem Gerät**, Foto nie gespeichert/gesendet), `CameraPicker` (Kamera, sonst Fotos), `OdoScanButton`/`OdoScanRow`
+  („Gelesen: … – bitte prüfen“ / „Keine Zahl erkannt“; setzt nur den Wert, Speichern bleibt beim Nutzer). Eingebaut: Fahrt-Blatt (Start/Ende, Hinweis aus
+  `Rules.odoBefore`), `OdometerSheet`, `RecordSheet`, `FirstSetupView`. `OdometerField(scannable:scanHint:)` (alte Aufrufe gültig). NSCameraUsageDescription
+  8 Sprachen + project.yml, 4 Texte neu, `odo.photoLater` entfernt, 5 Tests, Datenschutzseite Abschnitt „Tacho-Foto“. Auch: Tacho-Eingabezeilen mit „km“.
+  Risiken: Vision in `Task.detached` mit `CGImage` (Sendable-Warnung), `.fullScreenCover` in Form-Zeile.
+  **Nächste Schritte:** 1) Prüflauf, sobald `Wegbuch` gebaut werden darf → Fehler beheben, Bildschirmfotos; 2) Store-Texte gegenlesen (Astra-Zeile);
+  3) Kurzbefehle/Siri (RECHERCHE-Lücke, offen); 4) Berichts-Erinnerung prüfen.
 - 15.12.2026 ~04:20 Wien (Konto 2, Teil 6): **A1 Buchfalz in allen 7 Bildschirmen eingebaut** (nicht kompiliert, 2 Hilfs-Agenten).
   Astra-HTML gespeichert + gerendert: `entwuerfe/v2/astra/a1-*.html/.png`. Teil A: `.leicht` = Weiß/#101116, #626B79, keine Kartenschatten,
   Titel 34 semibold, Zahlen 46 tabellarisch, schwarzer Hauptknopf (`primaryFill/onPrimary`, gilt für `.block` und `.sign`), Rand 24/16 (`.wegMargin()`);
