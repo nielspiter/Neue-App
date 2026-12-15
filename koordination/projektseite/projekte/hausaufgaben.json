@@ -5,7 +5,7 @@
  "zustaendig": "Konto 2",
  "leitbild": "Gauth (ByteDance; US 4,8 bei ca. 1,4 Mio. Bewertungen); Nachbar für Eltern: GradeUp",
  "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 11).",
- "aktualisiert": "2026-12-15 03:30 Wien",
+ "aktualisiert": "2026-12-15 03:20 Wien",
  "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Teil 2) (Konto 2)",
  "ampel": "gelb",
  "fortschritt": 44,
@@ -294,7 +294,7 @@
    "titel": "Markenidee und App-Symbol (Claude ≥ 3 + Astra ≥ 3)",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "3 Claude-Symbole als SVG.",
+   "ergebnis": "Symbol v2 Graphit + Marker (Blatt mit Randspalte, Haken, Textmarker-Zeile) eingebaut; Astra-Prüfung eingereiht",
    "link": "Apps/Rotstift/marke/symbole",
    "stunden": 2
   },
@@ -455,6 +455,13 @@
    "zweig": "claude/hausaufgaben-leitbild",
    "fassung": "2",
    "datum": "2026-12-14"
+  },
+  {
+   "titel": "App-Symbol v2 (Graphit + Marker)",
+   "repo_pfad": "Apps/Rotstift/marke/symbole/margino-v2-graphit-marker.png",
+   "zweig": "claude/hausaufgaben-leitbild",
+   "fassung": "2",
+   "datum": "2026-12-15"
   }
  ],
  "leitbild_info": "Gauth: Webversion ja (gauth.com); Konto mit Google/Apple/E-Mail (Annahme, Video prüft); Abgleich über Gauth-Konto, nicht iCloud → Soll 2. Schritt: Web + Mit Apple anmelden + iCloud-Abgleich",
