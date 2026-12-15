@@ -21,6 +21,13 @@ Stand 14.12.2026 ca. 17:40 Wien · Konto 1 (sparsam, Hauptarbeit bis 16.12. 9:00
 - Offen: Schulferien.json leer (kmk.org gesperrt); Kern-Bezahlseite vs. eigene PlusPage (zwei Wege); HKDF → PBKDF2 für Datensicherung; Hürden in
   koordination/HUERDEN.md (eltern). Danach TestFlight (testflight.yml, nach Bauhandbuch) und App-Store-Texte 8 Sprachen.
 
+
+### Nachtrag 15.12.2026 ca. 02:45 Wien (Konto 2, noch derselbe Chat – Teil 2 wartet auf Start)
+- Name: Runde 1+2 fertig (`marke/astra-runde1.md`, `astra-runde2.md`, `runde2-claude-blind.md`). Kalenduo beidseits Platz 1, aber Astra-Einwand „hoch“ (klingt nach geteiltem
+  Kalender) angenommen → raus; Bicasa raus (zu nah an „2houses“). Runde 3 an Astra: Pontio (Ø 22,5) oder Alternio (Ø 22) → `frage-name-eltern-3`. Ohne Einigung: Pontio (höherer Ø).
+- Design: Astra-Entwürfe verarbeitet (`entwuerfe/astra/`), Runde 1 Claude-Seite `entwuerfe/abstimmung.md` (Platz 1: unser v2 außer ausgaben + bezahl = Astra X; Stil Zeitkarte,
+  Koralle als Text abdunkeln ≥ 4,5:1). Runde 2 an Astra: `frage-design-eltern-runde2a/b` (je 12 Bilder). Danach Ergebnis einbauen (vorab freigegeben).
+
 ## Nächste Schritte (wer zuerst kommt, Konto 2 bevorzugt)
 1. Entwürfe: STILREGISTER lesen; 5 eigene Grundstile (kein Pastell-Familien-Klischee); Bildschirme: Heute (Pendel-Leiste), Plan-Assistent,
    Ausgaben + Saldo, Foto→Termin/Ausgabe, Kinder-Infos, Bericht/Export, Ich/Sprache, Bezahlseite; je Bildschirm OFW-Nachzeichnung + 4 eigene;
