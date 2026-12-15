@@ -20,7 +20,7 @@
  "stand": "Erste Fassung in 8 Sprachen mit Sprachauswahl; Bibeltext in 6 Sprachen; zwei Prüfläufe grün. Testversion wartet nur auf den App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
- "naechstes": "Bedingungen aus der Abstimmung einbauen (Lesen, Stelle wählen, Ich), Astra-Eigenentwürfe bewerten, Prüflauf.",
+ "naechstes": "Entwürfe v2 im neuen Design-Standard + Astras eigene Entwürfe bewerten (Blindtest), dann Prüflauf.",
  "niels_muss": "Wenn Sie mögen: Grundstil und Varianten wählen (Frage auf dieser Seite). App-Eintrag bei Apple anlegen.",
  "meilensteine": [
   {
@@ -567,6 +567,17 @@
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/entwuerfe/abstimmung.md",
    "stunden": 4,
    "stunden_ist": 1.5
+  },
+  {
+   "nr": 43,
+   "phase": "Entwürfe",
+   "titel": "Projektstandard Design (leicht, weiß, SF Pro) umsetzen, Blindtest Claude + Astra, Entwurfs-Frage v2",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "ergebnis": "Zentraler Stil umgestellt (Weiß, SF Pro, Radius 16, Pillen, keine Großbuchstaben-Etiketten); Blindtest und v2-Entwürfe offen.",
+   "link": "",
+   "stunden": 5,
+   "stunden_ist": 1
   }
  ],
  "ergebnisse": [
@@ -646,6 +657,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-15",
+   "text": "Design nach neuem Projektstandard umgestellt: weiß, leicht, Systemschrift; Bibeltext bleibt in Lese-Schrift."
+  },
+  {
    "datum": "2026-12-14",
    "text": "Design-Abstimmung mit Astra: Einigung auf allen 7 Bildschirmen; neuer Abschluss-Bildschirm „Stiller Abschluss“."
   },
@@ -696,6 +711,6 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-14T21:55:00Z",
+ "aktualisiert": "2026-12-15T02:05:00Z",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)"
 }
