@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zapuno leicht v2.1</title>
+<style>
+:root{--bg:#F6F7F9;--card:#fff;--tint:#EEF0F3;--ink:#0B0B0F;--sub:#6B6B70;--hair:#ECEDF0;--acc:#087F55;--accT:#E7F6EF;--warn:#D92D20;--sh:0 4px 16px rgba(0,0,0,.05)}
+.dark{--bg:#0B0B0F;--card:#1C1C1E;--tint:#26262A;--ink:#F5F5F7;--sub:#9CA3AF;--hair:#2C2C2E;--acc:#34D399;--accT:#0F2A20}
+body{margin:0;background:#E5E7EB;font-family:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:24px;padding:24px;justify-content:center}
+.ph{width:390px;height:844px;border-radius:44px;background:var(--bg);color:var(--ink);overflow:hidden;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.15);display:flex;flex-direction:column}
+.cap{width:100%;text-align:center;font:600 13px system-ui;color:#374151;margin-bottom:6px}
+.top{height:47px}.in{padding:8px 16px;flex:1;display:flex;flex-direction:column;gap:12px}
+.seg{display:flex;gap:4px;background:var(--tint);border-radius:99px;padding:4px}
+.seg div{flex:1;text-align:center;padding:11px 0;border-radius:99px;font-weight:600;font-size:15px;color:var(--sub)}
+.seg .on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px}
+.st{display:flex;gap:10px;align-items:flex-start}.st b{font-size:16px}.st small{display:block;color:var(--sub);font:13px ui-rounded,system-ui}
+.row{display:flex;gap:8px}.k{flex:1;background:var(--card);border:1px solid var(--hair);border-radius:16px;box-shadow:var(--sh);min-height:52px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;gap:6px}
+.k.d{border-color:rgba(217,45,32,.5);color:var(--warn)}
+.main{display:flex;gap:12px}.left{flex:1;display:flex;flex-direction:column;gap:10px}
+.pad{display:grid;grid-template-columns:72px 72px 72px;grid-template-rows:72px 72px 72px;gap:6px;justify-content:center}
+.pad .k{min-height:72px;font-size:20px}.ok{border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px}
+.dark .ok{color:#0B0B0F}
+.vol{width:74px;background:var(--card);border:1px solid var(--hair);border-radius:99px;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0;font-size:22px;font-weight:600}
+.vol .lines{flex:1;width:50px;background:repeating-linear-gradient(var(--hair) 0 1px,transparent 1px 10px);margin:10px 0;display:flex;align-items:center}
+.vol .v{width:100%;background:var(--tint);border-radius:99px;text-align:center;padding:10px 0;font:500 18px ui-rounded,system-ui}
+.hint{color:var(--sub);font-size:15px}
+.tab{display:flex;background:var(--card);border-top:1px solid var(--hair);padding:8px 0 28px}
+.tab div{flex:1;text-align:center;font-weight:600;font-size:13px;color:var(--sub)}.tab .on{color:var(--ink)}
+.tab i{display:block;width:6px;height:6px;border-radius:50%;margin:0 auto 6px;background:transparent}.tab .on i{background:var(--acc)}
+h1{font-size:30px;margin:4px 0 0;font-weight:700;letter-spacing:-.3px}.lbl{color:var(--sub);font-size:13px}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:16px}
+.dev{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--hair)}.dev:last-child{border:0}
+.c{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--sub);flex:none;margin-top:3px}.c.on{background:var(--acc);border-color:var(--acc)}
+.dev b{font-size:18px}.dev small{display:block;color:var(--sub);font-size:15px}.links{display:flex;gap:14px;margin-top:6px;font-weight:600;font-size:14px;color:var(--acc)}
+.pill{background:var(--ink);color:var(--card);border-radius:99px;text-align:center;padding:16px;font-weight:600;font-size:17px}
+.verd{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:600}.verd i{width:12px;height:12px;border-radius:50%;background:var(--acc)}
+.fact{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--hair);font-size:15px}.fact span:last-child{font-family:ui-rounded,system-ui}
+.steps li{margin:6px 0;font-size:16px}
+
+.pad2{position:relative;width:220px;height:220px;margin:24px auto;border-radius:50%;background:var(--card);border:1px solid var(--hair);box-shadow:var(--sh)}
+.pad2 .ring{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px;border-radius:50%;border:1px solid var(--hair)}
+.pad2 .ok{position:absolute;left:50%;top:50%;width:88px;height:88px;margin:-44px;font-size:19px}
+.pad2 .a{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;display:flex;align-items:center;justify-content:center}
+.pad2 svg{width:22px;height:22px;stroke:var(--ink);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hi{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--hair);display:flex;align-items:center;justify-content:center;flex:none}
+.hi svg,.tab svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tab div{font-weight:400}.tab .on{color:var(--acc);font-weight:600}.tab svg{display:block;margin:0 auto 4px;width:22px;height:22px}.tab .on svg{stroke-width:2.4}
+.vol .lines{background:repeating-linear-gradient(var(--tick) 0 1.5px,transparent 1.5px 10px)!important}
+:root{--tick:#C7C9CF}.dark{--tick:#4A4A50}
+.dots{width:44px;height:44px;border-radius:50%;background:var(--tint);display:flex;align-items:center;justify-content:center;font-weight:700;letter-spacing:1px;flex:none;margin-left:auto}
+.head{display:flex;gap:14px;align-items:center}.thumb{width:96px;height:96px;border-radius:16px;border:1px solid var(--hair);background:linear-gradient(135deg,#d9dde3,#f2f3f5);position:relative;overflow:hidden}
+.thumb:after{content:"Samsung\AQE43Q60BAU\A220-240V ~ 50/60Hz";white-space:pre;position:absolute;left:10px;top:18px;font:600 9px/1.5 system-ui;color:#4b5563}
+.chk{width:34px;height:34px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center}.chk svg{width:20px;height:20px;stroke:#fff;stroke-width:3;fill:none}
+</style></head><body>
+<div><div class="cap">1 · Fernbedienung (hell) – v2.1 nach Blindtest</div>
+<div class="ph"><div class="top"></div><div class="in">
+<div class="lbl">Fernseher</div>
+<div class="seg"><div class="on"><span class="dot"></span>Wohnzimmer</div><div>Küche</div></div>
+<div class="st"><span class="dot" style="margin-top:6px"></span><div><b>LG OLED65C3 hört dich – 40 ms</b><small>192.168.1.23</small></div><div style="flex:1"></div><div class="hi"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3zM7 11h1M11 11h1M15 11h1M8 14h8"/></svg></div><div class="hi"><svg viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 0 1 4 0v6M13 10a2 2 0 0 1 4 0v4a6 6 0 0 1-12 0v-2a2 2 0 0 1 4 0"/></svg></div></div>
+<div class="main"><div class="left">
+<div class="row"><div class="k d">⏻ Aus</div><div class="k">Quelle</div><div class="k">123</div></div>
+<div class="pad2"><div class="ring"></div><div class="a" style="transform:translateY(-76px)"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></div><div class="a" style="transform:translateY(76px)"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div><div class="a" style="transform:translateX(-76px)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div><div class="a" style="transform:translateX(76px)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><div class="ok">OK</div></div>
+<div class="row"><div class="k">↩ Zurück</div><div class="k">⌂ Start</div><div class="k" style="font-size:22px">🔇︎</div></div>
+<div class="row"><div class="k">Prog –</div><div class="k">Prog +</div></div>
+</div><div class="vol">+<div class="lines"><div class="v">±0</div></div>–</div></div>
+<div class="hint">Rad mit dem Daumen schieben: lauter oder leiser.</div>
+</div><div class="tab"><div class="on"><svg viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 7v.01M10 12h4"/></svg>Fernbedienung</div><div><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Tafel</div><div><svg viewBox="0 0 24 24"><path d="M3 6h14v11H3zM7 3h14v11"/></svg>Apps</div><div><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg>Geräte</div><div><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>Ich</div></div></div></div>
+
+<div><div class="cap">1 · Fernbedienung (dunkel)</div>
+<div class="ph dark"><div class="top"></div><div class="in">
+<div class="lbl">Fernseher</div>
+<div class="seg"><div class="on"><span class="dot"></span>Wohnzimmer</div><div>Küche</div></div>
+<div class="st"><span class="dot" style="margin-top:6px"></span><div><b>LG OLED65C3 hört dich – 40 ms</b><small>192.168.1.23</small></div><div style="flex:1"></div><div class="hi"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3zM7 11h1M11 11h1M15 11h1M8 14h8"/></svg></div><div class="hi"><svg viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 0 1 4 0v6M13 10a2 2 0 0 1 4 0v4a6 6 0 0 1-12 0v-2a2 2 0 0 1 4 0"/></svg></div></div>
+<div class="main"><div class="left">
+<div class="row"><div class="k d">⏻ Aus</div><div class="k">Quelle</div><div class="k">123</div></div>
+<div class="pad2"><div class="ring"></div><div class="a" style="transform:translateY(-76px)"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></div><div class="a" style="transform:translateY(76px)"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div><div class="a" style="transform:translateX(-76px)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div><div class="a" style="transform:translateX(76px)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><div class="ok">OK</div></div>
+<div class="row"><div class="k">↩ Zurück</div><div class="k">⌂ Start</div><div class="k" style="font-size:22px">🔇︎</div></div>
+<div class="row"><div class="k">Prog –</div><div class="k">Prog +</div></div>
+</div><div class="vol">+<div class="lines"><div class="v">+3</div></div>–</div></div>
+</div><div class="tab"><div class="on"><svg viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 7v.01M10 12h4"/></svg>Fernbedienung</div><div><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Tafel</div><div><svg viewBox="0 0 24 24"><path d="M3 6h14v11H3zM7 3h14v11"/></svg>Apps</div><div><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg>Geräte</div><div><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>Ich</div></div></div></div>
+
+<div><div class="cap">2 · Geräte</div>
+<div class="ph"><div class="top"></div><div class="in">
+<h1>Geräte</h1><div class="lbl">Meine Fernseher</div>
+<div class="card">
+<div class="dev"><div class="c on"></div><div><b>Wohnzimmer</b><small>LG OLED65C3</small><div class="links">In Gebrauch</div></div><div class="dots">···</div></div>
+<div class="dev"><div class="c"></div><div><b>Küche</b><small>Samsung QE43Q60B</small></div><div class="dots">···</div></div>
+</div>
+<div class="pill">Fernseher im WLAN suchen</div>
+<div class="k" style="flex:none">Typenschild fotografieren</div>
+</div><div class="tab"><div><svg viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 7v.01M10 12h4"/></svg>Fernbedienung</div><div><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Tafel</div><div><svg viewBox="0 0 24 24"><path d="M3 6h14v11H3zM7 3h14v11"/></svg>Apps</div><div class="on"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg>Geräte</div><div><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>Ich</div></div></div></div>
+
+<div><div class="cap">3 · Typenschild-Ergebnis</div>
+<div class="ph"><div class="top"></div><div class="in">
+<div class="lbl">Typenschild gelesen</div>
+<div class="card head"><div class="thumb"></div><div><div class="chk"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><div style="font-size:22px;font-weight:600;margin-top:8px">Geht mit Zapuno</div></div></div>
+<div class="card"><div class="fact"><span>Marke</span><span>Samsung</span></div><div class="fact"><span>Modell</span><span>QE43Q60B</span></div><div class="fact" style="border:0"><span>Baujahr</span><span>2022</span></div></div>
+<div class="card"><b>So geht's</b><ol class="steps"><li>Fernseher einschalten, gleiches WLAN.</li><li>„Gerät suchen“ tippen.</li><li>Am Fernseher „Zulassen“ wählen.</li></ol></div>
+<div style="flex:1"></div><div class="pill">Gerät suchen</div>
+</div><div class="tab"><div><svg viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 7v.01M10 12h4"/></svg>Fernbedienung</div><div><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Tafel</div><div><svg viewBox="0 0 24 24"><path d="M3 6h14v11H3zM7 3h14v11"/></svg>Apps</div><div class="on"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg>Geräte</div><div><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>Ich</div></div></div></div>
+</body></html>
