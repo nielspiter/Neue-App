@@ -287,7 +287,7 @@ def tab_p1(act, run=False):
 
 def btn(t, icon=None, solid=True, extra=""):
     st = ("background:var(--ac);color:var(--onac)" if solid else "background:var(--card);color:var(--fg)")
-    return (f'<div style="{FLEX};justify-content:center;gap:8px;height:50px;{BOX};{st};font:700 16px var(--font);{extra}">'
+    return (f'<div style="{FLEX};justify-content:center;gap:8px;height:52px;border-radius:26px;{st};font:600 16px var(--font);{extra}">'
             f'{ic(icon, 20, 2.2) if icon else ""}{t}</div>')
 
 
