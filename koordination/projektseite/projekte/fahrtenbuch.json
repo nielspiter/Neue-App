@@ -700,11 +700,12 @@
       "nr": "D2",
       "phase": "Design",
       "titel": "Design-Standard 23:25 (leicht wie Cal AI): 3 Claude-Stile, Umbau App, Astra-Abstimmung",
-      "status": "laeuft",
+      "status": "erledigt",
       "stunden": 6,
-      "ergebnis": "Gemeinsamer Platz 1 „Buchfalz“ (Claude + Astra). Einbau läuft: Teil A fertig (15.12.: weiße Grundlage, feine blaue Doppellinie, Kilometer-Randspalte, Fahrten, Eingang mit Fristzeile, Menüleiste); Teil B (Einordnen, Plus, Ersteinrichtung, Bericht, Mehr) in Arbeit.",
+      "ergebnis": "Gemeinsamer Platz 1 „Buchfalz“ (Claude + Astra) in alle 7 Bildschirme eingebaut (15.12., nicht kompiliert): weiße Grundlage, Kilometer-Randspalte mit feiner blauer Doppellinie, Fristzeile im Eingang, eine Kilometer-Anzeige statt Rollentacho, schwarzer Hauptknopf; Einordnen erst möglich, wenn Pflichtangaben vollständig.",
       "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/v2/abstimmung-v2.md",
-      "datum": "2026-12-15"
+      "datum": "2026-12-15",
+      "stunden_ist": 1.5
     },
     {
       "nr": "V2",
@@ -817,10 +818,10 @@
   "zustaendig": "Konto 2",
   "name": "Fahrtenbuch",
   "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
-  "stand": "Gebaut (nicht kompiliert): alle Hauptfunktionen inkl. Fahrterkennung, Video-Lücken, freier Berichtszeitraum; neuer Grundstil „Buchfalz“ wird eingebaut (Fahrten, Eingang, Menüleiste fertig). Name Kilovia, Symbol Straßenbuch.",
+  "stand": "Gebaut (nicht kompiliert): alle Hauptfunktionen inkl. Fahrterkennung, Video-Lücken, freier Berichtszeitraum; Grundstil „Buchfalz“ in allen Bildschirmen. Name Kilovia, Symbol Straßenbuch.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "Buchfalz in Einordnen, Plus, Ersteinrichtung, Bericht, Mehr fertig einbauen; erster Prüflauf, sobald Wegbuch gebaut werden darf (Bau-Liste); Tacho-Foto.",
+  "naechstes": "Erster Prüflauf, sobald Wegbuch gebaut werden darf (Bau-Liste, Steuerung gebeten); Bildschirmfotos danach; Tacho-Foto; Store-Texte gegenlesen.",
   "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
   "festlegungen": [
     {
@@ -842,7 +843,7 @@
   "verlauf": [
     {
       "datum": "2026-12-15",
-      "text": "Neuer Grundstil „Buchfalz“ in der App: Kilometerstände links in einer Randspalte, feine blaue Doppellinie als lückenlose Kette; Fahrten, Eingang und Menüleiste umgestellt."
+      "text": "Neuer Grundstil „Buchfalz“ in allen Bildschirmen: Kilometerstände links in einer Randspalte, feine blaue Doppellinie als lückenlose Kette, schwarzer Hauptknopf."
     },
     {
       "datum": "2026-12-15",
@@ -925,7 +926,7 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-15T03:00:00Z",
+  "aktualisiert": "2026-12-15T03:20:00Z",
   "von": "1 App-Programmierung › Fahrtenbuch (Teil 6, Konto 2)",
   "ergebnisse": [
     {
