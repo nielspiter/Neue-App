@@ -93,6 +93,8 @@ Konto 1 hört nach Regel 18:05 hier auf; folgendes ist fertig oder läuft:
   Nächster Schritt: Astra-Entwürfe nach Standard (design-nachtbuch-3) + Blindtest, Bildschirmfotos, sobald CI baut.
 
 ## Nächster Schritt
+0a. NAME GEWÄHLT: **Tintono** (marke/ergebnis.md), Anzeigename + Texte umgestellt; App-Symbol (Lavendelblau) mit Astra-Ergebnis frage-design-tintono-3 abstimmen.
+    Astra-Entwürfe nach Design-Standard + Blindtest abholen (frage-design-tintono-3.md auf cznay1), vergleichen, Platz 1 einbauen.
 0. Astra-Ergebnisse frage-name-nachtbuch-1.md und frage-design-nachtbuch-2.md (cznay1) abholen. Name: Runde 2 = beide Listen blind
    gemeinsam bewerten (Auftrag mit beiden Listen ohne Herkunft), dann Name übernehmen, Symbol (Claude ≥ 3 SVG + Astra), danach Stil prüfen.
    Prüflauf/TestFlight: sobald CI grün, TestFlight + Bildschirmfotos per workflow_dispatch (app=SchlafTagebuch).
