@@ -4,6 +4,17 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~04:30 Wien (Konto 2, **Teil 6 endet**): Store-Texte zum Gegenlesen an Astra: Zeile `frage-store-wegbuch-1` in anfrage.txt (cznay1),
+  Auftrag `docs/qualitaet/gegenlesen/eingabe/store-wegbuch-auftrag.md` + Kopie `store-wegbuch.md`; Lauf „Konzept-Gegenlesen“ 49455287330 per Dispatch gestartet
+  (Push mit [skip ci] startet keinen Lauf!). Gebaut in Teil 6 (alle nicht kompiliert): A1 Buchfalz in allen 7 Bildschirmen, Tacho-Foto (auf dem Gerät), Kurzbefehle.
+  **Nächste Schritte Teil 7:**
+  1) Ergebnis `docs/qualitaet/gegenlesen/frage-store-wegbuch-1.md` (cznay1) abholen → Korrekturen in `Apps/Wegbuch/STORE.md` (und Texte in `werkzeuge/texte.py`, falls
+     dieselben Begriffe), Zeile in anfrage.txt auf „# erledigt:“ setzen.
+  2) Prüflauf, sobald `Wegbuch` in `scripts/aktive_apps.txt` (an-steuerung.md 15.12. 03:00 UTC, 3. Bitte, Vorschlag Wegwerf-Zweig `claude/fahrtenbuch-leitbild-lauf`) →
+     Fehler beheben (Risiken je Eintrag oben), Bildschirmfotos (`screenshots.txt`), dann TestFlight.
+  3) Berichts-Erinnerung prüfen (RECHERCHE.md); Siri-Sätze für FR/ES/IT/PT/NL/PL (AppShortcuts.strings); `OdometerField` ggf. ganz auf `KmField`.
+  4) Danach: Bezahlseite/Abo-Texte gegen DESIGN_STANDARD prüfen, Datenschutzseite-Datum aktualisieren.
+  Nachfolger Teil 7: session_017o49zALmiJVgjaWk74SZAN. Wecker: siehe VERLAUF.md.
 - 15.12.2026 ~05:05 Wien (Konto 2, Teil 6): **Kurzbefehle gebaut** (letzte Lücke aus RECHERCHE.md, nicht kompiliert): `Sources/Shortcuts.swift` –
   `StartTripIntent`, `StopTripIntent`, `OpenInboxIntent` (alle öffnen die App), `KiloviaShortcuts` (Sätze DE/EN mit App-Namen), `ShortcutRouter`
   (`@MainActor @Observable`, schwacher Verweis auf den einen Speicher aus `WegbuchApp.init`); RootView führt die Anfrage über den gleichen Weg wie Plus aus
