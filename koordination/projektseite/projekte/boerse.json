@@ -5,14 +5,14 @@
   "zustaendig": "Konto 2",
   "leitbild": "TradingView (Branchenführer Umsatz/Bewertungen); Kernablauf-Leitbild getquin (Depot-Tracker DACH)",
   "kurz": "Depotlupe: eigenes Depot verstehen – Abrechnung fotografieren, Kosten, Freibetrag, Ausschüttungen klar erklärt. Keine Anlageberatung.",
-  "aktualisiert": "2026-12-14",
+  "aktualisiert": "2026-12-15",
   "von": "1 App-Programmierung › Börse (Teil 2, Konto 2)",
   "ampel": "gruen",
   "fortschritt": 45,
-  "stand": "Grundstil Lagune eingebaut (hell, kein Papiergrund), Prüflauf läuft, Astra-Abstimmung angefragt",
-  "stand_datum": "2026-12-14",
+  "stand": "Prüflauf grün mit Grundstil Lagune; TestFlight wartet auf den App-Eintrag bei Apple; Astra-Abstimmung läuft",
+  "stand_datum": "2026-12-15",
   "naechstes": "Neue leichte Entwürfe gemeinsam mit Astra bewerten und Platz 1 einbauen; Name festlegen und übernehmen; Prüflauf auswerten.",
-  "niels_muss": "",
+  "niels_muss": "App-Eintrag „Belego“ bei Apple anlegen (Frage boerse-appstore-eintrag, ca. 3 Minuten) – dann kommt die Testversion aufs iPhone.",
   "aufgaben": [
     {
       "nr": 1,
@@ -462,6 +462,10 @@
     {
       "datum": "2026-12-14",
       "text": "Teil 4: Grundstil Lagune (leicht, modern) statt Papiergrund eingebaut; Start als Satz; neuer Prüflauf."
+    },
+    {
+      "datum": "2026-12-15",
+      "text": "Prüflauf grün; TestFlight scheitert am fehlenden App-Eintrag bei Apple (Hürde, Frage gestellt)."
     }
   ],
   "ergebnisse": [

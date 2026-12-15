@@ -1,0 +1,24 @@
+{
+ "id": "boerse-appstore-eintrag",
+ "projekt": "boerse",
+ "art": "aufgabe",
+ "frage": "Für die erste Testversion von „Belego“ auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
+ "warum": "Der Bau ist fertig und geprüft, aber das Hochladen zu TestFlight scheiterte, weil Apple die App noch nicht kennt. Anlegen geht nur mit Ihrem Apple-Konto, nicht durch mich. Bis dahin arbeite ich an Entwürfen und Sprachen weiter.",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Auf dem Computer https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
+  "Oben links neben „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
+  "Plattform: Haken bei „iOS“. Name: „Belego“ (falls vergeben: „Belego: Depot aus Belegen“).",
+  "Primäre Sprache: Deutsch. Bundle-ID: „com.nielspiter.depotlupe“ aus der Liste wählen (fehlt sie, bitte „Geht nicht“ wählen).",
+  "SKU: belego. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "docs/EINRICHTUNG.md Abschnitt 1d; TestFlight-Lauf 49411460114 (Error Downloading App Information)",
+ "erstellt": "2026-12-15T01:55:00Z"
+}
