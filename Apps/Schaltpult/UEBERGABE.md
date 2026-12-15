@@ -47,6 +47,8 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
 - 15.12. 04:10 Wien (Wecker-Runde): App-Store-Beschreibungen EN/FR/ES/IT/PT/NL/PL vollständig in STORE.md; Astra-Auftrag
   frage-store-zapuno-1 (Gegenlesen + fehlende Untertitel/Werbetexte/Stichwörter) in der Warteschlange. Freie Modelle (qa/frei_llm.py) sind hier gesperrt.
   Offen danach: Astra frage-prio-design-zapuno-v2-1 und frage-store-zapuno-1 einarbeiten (docs/qualitaet/gegenlesen/ auf cznay1).
+- 15.12. 04:40 Wien: ASTRA-GUTHABEN LEER (Lauf 49455981112, HTTP 429 insufficient_quota; von speicher 03:05 UTC gemeldet). Beide Zapuno-Aufträge
+  bleiben in anfrage.txt liegen und laufen automatisch, sobald Guthaben da ist. Bis dahin gilt v2.1 (Claude-Prüfer) als vorläufiger Platz 1.
 
 ## Nächste Schritte Teil 5 (Stand 15.12. 03:45 Wien, Teil 4 endet wegen Speichergrenze)
 0. Wecker dieses Projekts: trig_01G3QxB27AaEXi5r8Lz6gaJr (weckt Teil 5, session_017o49zD7qgEjYg9qGKFFNZR); Teil-4-Wecker trig_01REMVQ4… ist aus. Keinen weiteren anlegen.
