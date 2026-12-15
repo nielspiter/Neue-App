@@ -5,6 +5,13 @@ Konto 2. Zweig: claude/medizinwissen-leitbild. Ordner Apps/MedizinWissen. Projek
 Keinen weiteren Wecker anlegen. Verboten: send_message, send_later, ArtifactData, Workflow. Commits mit [skip ci] + Mitautor-Zeile; Code-Prüflauf = Push ohne [skip ci].
 
 ## Kurzstand (wichtigste Fakten)
+- **Teil 5 (15.12. ~04:10 Wien):** Astra-Elemente Runde 1 EINGEBAUT (Commit 25b3bc7f): ResultView Umschalter Karten/Fallfragen + Fundklammer + Bearbeiten/Verwerfen,
+  Start „Gezielt üben“, Ich „Fehlerspur“ (StudyCard.lastAnswer neu, Repetition.errorTrail/focusSubject, Test testErrorTrailAndFocus), 173 Texte.
+  Prüflauf **49451440276** (Stand 04:10: wartet auf Mac). HTML-Nachbau entwuerfe/v2/v22.html + v22.png (render22.js).
+  Astra-Auftrag Runde 2 liegt fertig in entwuerfe/v2/design-medizinwissen-leicht-2-auftrag.md – NOCH NICHT auf cznay1 (Push auf fremde Zweige braucht in dieser
+  Sitzung die ausdrückliche Erlaubnis des Inhabers; ist sie da: Datei nach docs/qualitaet/gegenlesen/eingabe/ kopieren, Zeile
+  `frage-design-medizinwissen-leicht-2: docs/qualitaet/gegenlesen/eingabe/design-medizinwissen-leicht-2-auftrag.md` in anfrage.txt, kein paralleler Lauf).
+  App-Store-Eintrag: noch keine Antwort in koordination/projektseite/antworten/ → TestFlight noch nicht neu gestartet.
 - **Teil 4 (15.12. ~04:45 Wien): DESIGN JETZT „Leicht · Klee“ v2.1** (#12A150; Himmelblau war seit 14.12. für Murento reserviert → Doppelung). Blindtest §4 mit 2 Claude-Prüfern
   in 2 Runden bestanden (entwuerfe/v2/BLINDTEST.md, v21.html/png, bilder/). Eingebaut: Palette (accentText neu), AccentColor, App-Symbol marke/logo/tintatempo-klee.svg,
   StartView (LearnPulse ersetzt StackEdge/ExamRuler), LearnView (LetterDot, Befund-Feld, Quelle mit Markierung), ResultView (Prüfen-Zeichen), keine Versal-Etiketten.
