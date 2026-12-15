@@ -97,6 +97,7 @@
 "binder.hero.caption" = "Value of your collection";
 "binder.hero.empty" = "Your binder is still empty";
 "binder.hero.count" = "%1$ld cards · %2$d different";
+"binder.hero.how" = "How is this calculated?";
 "binder.empty.title" = "Scan your first card";
 "binder.empty.body" = "Every card lands here in your binder with value and condition.";
 "binder.noMatch" = "No card matches your search.";
@@ -195,6 +196,7 @@
 "live.caveat.english" = "The market price is for the English print. Cards in other languages often sell for different prices.";
 "live.caveat.prints" = "For Yu-Gi-Oh! it is the lowest price across all prints of this card; set and rarity can change the price a lot.";
 "result.idConfidence" = "Card identification";
+"result.idConfidence.coin" = "Coin identification";
 "fix.title" = "Correct card";
 "fix.button" = "Wrong card or condition? Correct it";
 "fix.maybe" = "Not identified for sure. Is it one of these?";

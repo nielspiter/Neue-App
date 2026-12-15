@@ -152,26 +152,44 @@ struct BinderView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                     ValueBand(low: summary.low, high: summary.high)
+                    // Höchstens zwei graue Zeilen sichtbar: Anzahl und (ehrlich) die nicht mitgerechneten Karten.
+                    // Die Aufteilung belegt/geschätzt steht aufklappbar unter „Wie gerechnet?“.
                     VStack(alignment: .leading, spacing: 2) {
-                        if summary.provenCount > 0 {
-                            Text(T("binder.hero.proven", Money.format(summary.provenValue)))
-                        }
-                        if summary.estimateCount > 0 {
-                            Text(T("binder.hero.estimated", Valuation.coarseRangeText(summary.estimateLow, summary.estimateHigh)))
-                        }
+                        Text(T("binder.hero.count", summary.cardCount, summary.uniqueCount))
                         if summary.missingCount > 0 {
                             Text(T("binder.hero.missing", summary.missingCount))
                         }
-                        Text(T("binder.hero.count", summary.cardCount, summary.uniqueCount))
                     }
                     .font(KWStyle.body(13, relativeTo: .footnote))
                     .foregroundStyle(KWStyle.mute)
                     .fixedSize(horizontal: false, vertical: true)
+                    if summary.provenCount > 0 || summary.estimateCount > 0 {
+                        DisclosureGroup {
+                            VStack(alignment: .leading, spacing: 2) {
+                                if summary.provenCount > 0 {
+                                    Text(T("binder.hero.proven", Money.format(summary.provenValue)))
+                                }
+                                if summary.estimateCount > 0 {
+                                    Text(T("binder.hero.estimated", Valuation.coarseRangeText(summary.estimateLow, summary.estimateHigh)))
+                                }
+                            }
+                            .font(KWStyle.body(13, relativeTo: .footnote))
+                            .foregroundStyle(KWStyle.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, 4)
+                        } label: {
+                            Text(T("binder.hero.how"))
+                                .font(KWStyle.body(15, relativeTo: .subheadline))
+                                .foregroundStyle(KWStyle.fg)
+                        }
+                        .tint(KWStyle.mute)
+                    }
                 }
             }
             .foregroundStyle(KWStyle.fg)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 
     /// Der Nutzer soll immer wissen, was als Nächstes kommt.

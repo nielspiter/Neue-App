@@ -38,7 +38,7 @@ struct PriceBlock: View {
                 }
                 content
             }
-            .padding(14)
+            .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             if showsConditionCells {
                 ConditionCells(condition: analysis.condition)
@@ -62,7 +62,7 @@ struct PriceBlock: View {
                 Link(destination: link) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         SourceNote(.verified, source: quote.source, asOf: quote.fetchedAt)
-                        Image(systemName: "arrow.up.right.square").font(.caption).foregroundStyle(KWStyle.ac2)
+                        Image(systemName: "arrow.up.right.square").font(.caption).foregroundStyle(KWStyle.mute)
                     }
                 }
                 .accessibilityLabel(T("live.proof", quote.source))
@@ -93,7 +93,7 @@ struct PriceBlock: View {
             } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     SourceNote(.estimated)
-                    Image(systemName: showSourceInfo ? "chevron.up" : "info.circle").font(.caption).foregroundStyle(KWStyle.ac2)
+                    Image(systemName: showSourceInfo ? "chevron.up" : "info.circle").font(.caption).foregroundStyle(KWStyle.mute)
                 }
             }
             .buttonStyle(.plain)
@@ -136,7 +136,7 @@ struct PriceBlock: View {
 
     private func bigValue(_ text: String) -> some View {
         Text(text)
-            .font(KWStyle.head(42, relativeTo: .largeTitle))
+            .font(KWStyle.head(46, relativeTo: .largeTitle))
             .foregroundStyle(KWStyle.fg)
             .monospacedDigit()
             .minimumScaleFactor(0.5)
@@ -211,8 +211,7 @@ struct BasisLabel: View {
     private var tint: Color {
         switch basis {
         case .market, .own: return KWStyle.fg
-        case .estimate: return KWStyle.mute
-        case .unverified, .open: return KWStyle.warn
+        case .estimate, .unverified, .open: return KWStyle.mute
         }
     }
 }
@@ -252,8 +251,8 @@ struct PriceTag: View {
     private var color: Color {
         switch basis {
         case .market, .own: return KWStyle.fg
-        case .estimate: return KWStyle.mute
-        case .unverified, .open: return KWStyle.warn
+        // „kein Beleg“ und „offen“ grau statt Oliv: nur eine Akzentfarbe.
+        case .estimate, .unverified, .open: return KWStyle.mute
         }
     }
 }
@@ -270,7 +269,7 @@ struct IdentityConfirmCard: View {
     /// jede Ausgabe als Etikett mit Sprach-Kürzel und „Erkennst du an:“, breiter Knopf „Diese Ausgabe nehmen“.
     /// Kein Preis je Zeile, solange die Ausgabe offen ist (Messlatte Nr. 37).
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
             StepBar(current: 2)
             VStack(alignment: .leading, spacing: 2) {
                 KWLabelHead(text: T("choose.recognised"))
@@ -283,7 +282,7 @@ struct IdentityConfirmCard: View {
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text(T("choose.question"))
-                    .font(KWStyle.head(28, relativeTo: .title))
+                    .font(KWStyle.head(24, relativeTo: .title2))
                     .fixedSize(horizontal: false, vertical: true)
                     .minimumScaleFactor(0.8)
                     .accessibilityAddTraits(.isHeader)
@@ -338,6 +337,7 @@ struct ValueHistoryCard: View {
 
     var body: some View {
         let points = Valuation.history(cards)
+        let lastID = points.last?.id
         KWLabel {
             VStack(alignment: .leading, spacing: 12) {
                 KWLabelHead(text: T("history.title"))
@@ -345,7 +345,8 @@ struct ValueHistoryCard: View {
                     // Grundstil: Wert je Monat als Säule (Wertband) statt Linie und Fläche, kein Verlauf.
                     Chart(points) { point in
                         BarMark(x: .value(T("history.month"), point.date, unit: .month), y: .value(T("history.value"), point.value))
-                            .foregroundStyle(KWStyle.ac)
+                            .foregroundStyle(point.id == lastID ? KWStyle.fg : KWStyle.fg.opacity(0.15))
+                            .cornerRadius(4)
                     }
                     .chartXAxis {
                         AxisMarks(values: .stride(by: .month)) { _ in

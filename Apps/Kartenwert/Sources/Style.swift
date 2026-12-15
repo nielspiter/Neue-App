@@ -5,7 +5,7 @@ import PhotoCore
 /// Grundstil „Valtago leicht“ nach Projektstandard Design 23:25 (koordination/DESIGN_STANDARD.md): weiß/kühles Grau, SF Pro,
 /// Radius 20, feine Linien, Pillenknöpfe, ein Akzent Signalrot. Vorher „Grading-Etikett“ (abgestimmt 14.12.2026, `entwuerfe/theme-empfehlung.md`, Bilder `entwuerfe/bilder/*-empfehlung.jpg`).
 ///
-/// Alle Farben, Schriften, Maße und die Stil-Bausteine (Etikett, Strichcode-Kante, Wertband, Urteil-Stempel, Sucher-Feld)
+/// Alle Farben, Schriften, Maße und die Stil-Bausteine (Karte, Wertband, Urteil-Kapsel, Bestimmen-Karte, feine Linien)
 /// stehen nur hier. Ein anderer Grundstil tauscht diese Datei und `AppRecipe.theme` in `Recipe.swift`; Ablauf, Daten und
 /// Texte bleiben. Die anderen Entwürfe liegen in `entwuerfe/` (`kartenwert-entwuerfe.json`).
 enum KWStyle {
@@ -29,7 +29,7 @@ enum KWStyle {
     static let acTint = dynamic(0xFDECEE, 0x2A1418)
     /// Schrift auf `ac`.
     static let onAc = dynamic(0xFFFFFF, 0x0B0B0F)
-    /// Zweitfarbe: Urteil „Ein paar Euro“, Links.
+    /// Zweitfarbe nur für den Kern (`AppRecipe.theme`); in den eigenen Ansichten nicht mehr benutzt (eine Akzentfarbe).
     static let ac2 = dynamic(0x1E40AF, 0x93B4FF)
     /// Schrift auf `ac2`.
     static let onAc2 = dynamic(0xFFFFFF, 0x121418)
@@ -62,7 +62,7 @@ enum KWStyle {
     /// Titel- und Zahlenschrift; wächst mit der eingestellten Schriftgröße (`relativeTo`).
     /// Projektstandard Design 23:25: Systemschrift SF Pro, Zahlen und Titel in SF Pro Rounded; große Zahlen leicht, Titel halbfett.
     static func head(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        .system(size: scaled(size, style), weight: size >= 36 ? .regular : .semibold, design: .rounded)
+        .system(size: scaled(size, style), weight: size >= 36 ? .light : .semibold, design: .rounded)
     }
 
     /// Etwas leichtere Titelschrift (Knöpfe in Titelschrift, Stempel klein).
@@ -146,11 +146,11 @@ extension View {
     }
 
     /// Gerahmte Fläche: Etikett-Weiß, Rahmen 1,5 pt, Ecken 3 pt, kein Schatten.
-    func kwCard(border color: Color = KWStyle.line, dashed: Bool = false) -> some View {
+    func kwCard(border color: Color = KWStyle.line) -> some View {
         let shape = RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous)
         return background(KWStyle.card, in: shape)
             .overlay {
-                shape.strokeBorder(dashed ? KWStyle.mute.opacity(0.5) : KWStyle.line, style: StrokeStyle(lineWidth: KWStyle.hairline, dash: dashed ? [4, 3] : []))
+                shape.strokeBorder(color, lineWidth: KWStyle.hairline)
             }
             .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 4)
     }
@@ -158,7 +158,7 @@ extension View {
 
 /// Gerahmtes Etikett wie im Grading-Slab; mit `barcode` die Strichcode-Kante unten.
 struct KWLabel<Content: View>: View {
-    var padding: CGFloat = 14
+    var padding: CGFloat = 20
     var barcode = false
     @ViewBuilder var content: Content
 
@@ -229,14 +229,14 @@ struct KWSectionTitle: View {
     }
 }
 
-/// Großer Seitentitel in Titelschrift („KARTENWERT“, „SAMMLUNG“, „PROFIL“).
+/// Großer Seitentitel („Valtago“, „Sammlung“): 28 pt halbfett (Projektstandard, nicht fett 32).
 struct KWPageTitle: View {
     let text: String
-    private var scaled34: CGFloat { KWStyle.scaled(32, .largeTitle) }
+    private var scaledSize: CGFloat { KWStyle.scaled(28, .largeTitle) }
 
     var body: some View {
         Text(text)
-            .font(.system(size: scaled34, weight: .bold))
+            .font(.system(size: scaledSize, weight: .semibold))
             .foregroundStyle(KWStyle.fg)
             .lineLimit(2)
             .minimumScaleFactor(0.8)
@@ -270,20 +270,13 @@ struct BarcodeEdge: View {
     }
 }
 
-/// Gestrichelte Trennlinie („Erkennst du an“, Beleg).
-struct KWDashedLine: View {
-    var color: Color = KWStyle.mute
-
+/// Feine Trennlinie 1 pt in Linienfarbe (ersetzt die frühere gestrichelte Linie).
+struct KWHairline: View {
     var body: some View {
-        GeometryReader { proxy in
-            Path { path in
-                path.move(to: CGPoint(x: 0, y: 0.5))
-                path.addLine(to: CGPoint(x: proxy.size.width, y: 0.5))
-            }
-            .stroke(color, style: StrokeStyle(lineWidth: KWStyle.hairline, dash: [3, 3]))
-        }
-        .frame(height: 1)
-        .accessibilityHidden(true)
+        Rectangle()
+            .fill(KWStyle.line)
+            .frame(height: KWStyle.hairline)
+            .accessibilityHidden(true)
     }
 }
 
@@ -306,20 +299,21 @@ struct KWFilledButtonStyle: ButtonStyle {
     }
 }
 
-/// Zweiter Knopf: Rahmen 1,5 pt, Etikett-Weiß, dunkle Schrift.
+/// Zweiter Knopf: weiße Pille (Höhe 52) mit feiner Linie, dunkle Schrift.
 struct KWOutlineButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = Capsule()
         return configuration.label
-            .font(KWStyle.body(16, weight: .bold, relativeTo: .headline))
+            .font(KWStyle.body(16, weight: .semibold, relativeTo: .headline))
             .foregroundStyle(KWStyle.fg)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(KWStyle.empty.opacity(0.6), in: shape)
+            .background(KWStyle.card, in: shape)
+            .overlay { shape.strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline) }
             .opacity(configuration.isPressed ? 0.7 : (isEnabled ? 1 : 0.5))
     }
 }
@@ -463,136 +457,116 @@ extension Valuation.Tier {
     var stampWord: String { T("stamp.\(rawValue)") }
 }
 
-/// Kleiner Urteil-Stempel für Listen. In Graustufen gestaffelt: Wertvoll = gefüllte Fläche, Ein paar Euro = Rahmen,
-/// Kleinkram = gestrichelt und blass.
+/// Kleines Urteil als graue Kapsel (Listen und Ergebnis): keine Fremdfarbe, kein Stempel.
 struct VerdictChip: View {
     let tier: Valuation.Tier
 
     var body: some View {
-        let shape = Capsule()
         Text(tier.stampWord)
-            .font(KWStyle.headBold(12, relativeTo: .caption))
+            .font(KWStyle.body(13, weight: .medium, relativeTo: .caption))
             .lineLimit(1)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .foregroundStyle(foreground)
-            .background(border.opacity(tier == .valuable ? 1 : 0.12), in: shape)
+            .padding(.horizontal, 10)
+            .frame(minHeight: 24)
+            .foregroundStyle(tier == .bulk ? KWStyle.mute : KWStyle.fg)
+            .background(KWStyle.empty.opacity(0.7), in: Capsule())
             .accessibilityLabel(tier.title)
     }
-
-    private var foreground: Color {
-        switch tier {
-        case .valuable: return KWStyle.onV1
-        case .medium: return KWStyle.ac2
-        // Schrift dunkler als der blasse Rahmen, damit sie lesbar bleibt (Grau #7D848E auf Weiß nur 3,8:1).
-        case .bulk: return KWStyle.mute
-        }
-    }
-
-    private var border: Color {
-        switch tier {
-        case .valuable: return KWStyle.v1
-        case .medium: return KWStyle.ac2
-        case .bulk: return KWStyle.v3
-        }
-    }
 }
 
-// MARK: - Sucher-Feld
+// MARK: - Bestimmen-Karte
 
-/// Vier Sucher-Ecken.
-struct ViewfinderCorners: Shape {
-    var length: CGFloat = 22
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let l = min(length, rect.width / 2, rect.height / 2)
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY + l))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.minX + l, y: rect.minY))
-        path.move(to: CGPoint(x: rect.maxX - l, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + l))
-        path.move(to: CGPoint(x: rect.maxX, y: rect.maxY - l))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.maxX - l, y: rect.maxY))
-        path.move(to: CGPoint(x: rect.minX + l, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - l))
-        return path
-    }
-}
-
-/// Breites Sucher-Feld: dunkle Fläche, rote Sucher-Ecken, gestrichelter Umriss von Karte oder Münze, Titel in Titelschrift.
+/// Weiße Karte „Bestimmen“ (feine Linie, Radius 20): Titel 28 pt halbfett, Untertext grau, rechts ein Kamera-Symbol im
+/// hellen Akzent-Kreis. Optional darunter eine leise Zeile mit Pfeil (z. B. „Zustand schätzen“) in derselben Karte.
+/// Kein zweiter roter Knopf: der Hauptknopf bleibt in der Menüleiste.
 struct ViewfinderField: View {
     let title: String
     let lines: [String]
     let isCoin: Bool
+    var secondaryTitle: String?
+    var secondaryAction: (() -> Void)?
     let action: () -> Void
 
     var body: some View {
-        Button {
-            Haptics.tap()
-            action()
-        } label: {
-            HStack(alignment: .center, spacing: 18) {
-                Group {
-                    if isCoin {
-                        Circle().strokeBorder(KWStyle.ac, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
-                            .frame(width: 76, height: 76)
-                    } else {
-                        RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous)
-                            .strokeBorder(KWStyle.ac, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
-                            .frame(width: 74, height: 104)
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                Haptics.tap()
+                action()
+            } label: {
+                HStack(alignment: .center, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(title)
+                            .font(KWStyle.head(28, relativeTo: .title))
+                            .foregroundStyle(KWStyle.fg)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                        ForEach(lines, id: \.self) { line in
+                            Text(line)
+                                .font(KWStyle.body(15, relativeTo: .subheadline))
+                                .foregroundStyle(KWStyle.mute)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
+                    Spacer(minLength: 0)
+                    Image(systemName: "camera")
+                        .font(.system(size: 22, weight: .regular))
+                        .foregroundStyle(KWStyle.ac)
+                        .frame(width: 56, height: 56)
+                        .background(KWStyle.ac.opacity(0.1), in: Circle())
+                        .accessibilityHidden(true)
                 }
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(title)
-                        .font(KWStyle.head(40, relativeTo: .largeTitle))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                    ForEach(lines, id: \.self) { line in
-                        Text(line)
-                            .font(KWStyle.body(15, relativeTo: .subheadline))
-                            .fixedSize(horizontal: false, vertical: true)
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(title)
+            .accessibilityHint(lines.joined(separator: " "))
+            if let secondaryTitle, let secondaryAction {
+                KWHairline()
+                    .padding(.horizontal, 20)
+                Button {
+                    Haptics.tap()
+                    secondaryAction()
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(secondaryTitle)
+                            .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
+                            .foregroundStyle(KWStyle.fg)
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(KWStyle.mute)
+                            .accessibilityHidden(true)
                     }
+                    .padding(.horizontal, 20)
+                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                Spacer(minLength: 0)
+                .buttonStyle(.plain)
             }
-            .foregroundStyle(KWStyle.fg)
-            .padding(.horizontal, 26)
-            .padding(.vertical, 28)
-            .frame(maxWidth: .infinity, minHeight: 186, alignment: .leading)
-            .background(KWStyle.acTint, in: RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous))
-            .overlay {
-                ViewfinderCorners(length: 22)
-                    .stroke(KWStyle.ac, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                    .padding(12)
-            }
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(title)
-        .accessibilityHint(lines.joined(separator: " "))
+        .kwCard()
     }
 }
 
 // MARK: - Fächer, Münz-Symbol, Beleg
 
-/// Neun Fächer der letzten Ordnerseite; gefüllte Fächer dunkel, leere blass.
+/// Füllstand der letzten Ordnerseite (neun Fächer) als feine Linie 4 pt: gefüllt dunkel gedämpft, Rest in Linienfarbe.
 struct FillStrip: View {
     let filled: Int
+    var width: CGFloat = 54
 
     var body: some View {
-        HStack(spacing: 2) {
-            ForEach(0..<9, id: \.self) { index in
-                Rectangle()
-                    .fill(index < filled ? KWStyle.fg : KWStyle.empty)
-                    .frame(width: 5, height: 12)
-            }
+        let fraction = CGFloat(min(max(filled, 0), 9)) / 9
+        ZStack(alignment: .leading) {
+            Capsule().fill(KWStyle.line)
+            Capsule()
+                .fill(KWStyle.fg.opacity(0.8))
+                .frame(width: width * fraction)
         }
+        .frame(width: width, height: 4)
         .accessibilityHidden(true)
     }
 }

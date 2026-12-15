@@ -63,13 +63,13 @@ struct CoinResultView: View {
 
     private var content: some View {
         ScrollView {
-            VStack(spacing: 14) {
-                // Münz-Fassung des Ergebnisses im Grundstil: Stempel → Etikett (Land/Jahr/Zeichen) → Wert-Etikett mit Wertband.
+            VStack(spacing: 16) {
+                // Münz-Fassung des Ergebnisses: Etikett (Land/Jahr/Zeichen) → Urteil als schlichte Zeile → Wert-Karte mit Wertband.
+                header
                 if isConfirmed {
                     let tier = CoinValuation.tier(of: analysis)
                     VerdictBand(tier: tier, sentence: T("coin.tier.\(tier.rawValue).tip"), presumed: true)
                 }
-                header
                 if !isConfirmed { editionChoice }
                 if isConfirmed { valueCard }
                 conditionCard
@@ -110,7 +110,7 @@ struct CoinResultView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         KWLabelHead(text: T("kind.coin"))
                         Text(analysis.coin.name)
-                            .font(KWStyle.head(30, relativeTo: .title))
+                            .font(KWStyle.head(28, relativeTo: .title))
                             .lineLimit(3)
                             .minimumScaleFactor(0.8)
                             .fixedSize(horizontal: false, vertical: true)
@@ -121,12 +121,13 @@ struct CoinResultView: View {
                         if !extra.isEmpty {
                             Text(extra.joined(separator: " · ")).font(KWStyle.body(14, relativeTo: .subheadline))
                         }
-                        ConfidenceBadge(Confidence(analysis.identificationConfidence), reason: T("result.idConfidence"), style: .dots)
+                        ConfidenceBadge(Confidence(analysis.identificationConfidence), reason: T("result.idConfidence.coin"), style: .dots)
                     }
                     Spacer(minLength: 0)
                 }
                 Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
-                RarityMeter(fraction: analysis.rarityFraction, caption: Valuation.rarityWord(analysis.rarityFraction))
+                // Beschriftung ist schon ein Wort wie „häufig“: keine zweite Skala darunter (sonst steht „häufig“ doppelt).
+                RarityMeter(fraction: analysis.rarityFraction, caption: Valuation.rarityWord(analysis.rarityFraction), showsScale: false)
             }
             .foregroundStyle(KWStyle.fg)
         }
@@ -134,11 +135,11 @@ struct CoinResultView: View {
 
     /// Bei Unsicherheit Auswahl statt Raten (Kernablauf B3, Münz-Fassung): Münzen als Etiketten, breiter Knopf, kein Preis.
     private var editionChoice: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
             StepBar(current: 2)
             VStack(alignment: .leading, spacing: 6) {
                 Text(T("coin.choose.title"))
-                    .font(KWStyle.head(28, relativeTo: .title))
+                    .font(KWStyle.head(24, relativeTo: .title2))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text(T("coin.choose.body"))
@@ -184,7 +185,7 @@ struct CoinResultView: View {
             VStack(alignment: .leading, spacing: 10) {
                 KWLabelHead(text: T("coin.value.head"))
                 Text(Valuation.coarseRangeText(price.low, price.high, currency: price.currency))
-                    .font(KWStyle.head(42, relativeTo: .largeTitle)).monospacedDigit()
+                    .font(KWStyle.head(44, relativeTo: .largeTitle)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.5)
                 ValueBand(low: price.low, high: price.high, currency: price.currency)
                 AINote()
@@ -199,9 +200,9 @@ struct CoinResultView: View {
                                 Text(row.title).font(KWStyle.body(15, weight: isCurrent ? .bold : .regular, relativeTo: .subheadline))
                                 if isCurrent {
                                     Text(T("coin.grade.yours"))
-                                        .font(KWStyle.body(12, weight: .bold, relativeTo: .caption2))
-                                        .padding(.horizontal, 5).padding(.vertical, 1)
-                                        .overlay { Rectangle().strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline) }
+                                        .font(KWStyle.body(12, weight: .medium, relativeTo: .caption2))
+                                        .padding(.horizontal, 8).padding(.vertical, 2)
+                                        .background(KWStyle.empty.opacity(0.7), in: Capsule())
                                 }
                                 Spacer()
                                 Text(Valuation.coarseRangeText(row.low, row.high, currency: price.currency))

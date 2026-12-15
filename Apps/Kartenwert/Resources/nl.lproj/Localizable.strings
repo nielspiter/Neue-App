@@ -97,6 +97,7 @@
 "binder.hero.caption" = "Waarde van je collectie";
 "binder.hero.empty" = "Je map is nog leeg";
 "binder.hero.count" = "%1$ld kaarten · %2$d verschillende";
+"binder.hero.how" = "Hoe is dit berekend?";
 "binder.empty.title" = "Scan je eerste kaart";
 "binder.empty.body" = "Elke kaart komt hier in je map, met waarde en staat.";
 "binder.noMatch" = "Geen kaart past bij je zoekopdracht.";
@@ -195,6 +196,7 @@
 "live.caveat.english" = "De marktprijs geldt voor de Engelse druk. Kaarten in andere talen gaan vaak voor andere prijzen weg.";
 "live.caveat.prints" = "Bij Yu-Gi-Oh! is het de laagste prijs over alle drukken van deze kaart; set en zeldzaamheid kunnen de prijs sterk veranderen.";
 "result.idConfidence" = "Herkenning van de kaart";
+"result.idConfidence.coin" = "Herkenning van de munt";
 "fix.title" = "Kaart corrigeren";
 "fix.button" = "Verkeerde kaart of staat? Corrigeer het";
 "fix.maybe" = "Niet zeker herkend. Is het een van deze?";

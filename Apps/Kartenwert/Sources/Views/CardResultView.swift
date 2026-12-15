@@ -86,12 +86,9 @@ struct CardResultView: View {
 
     private var content: some View {
         ScrollView {
-            VStack(spacing: 14) {
-                // Ergebnis im Grundstil (Bild 5-empfehlung): Urteil-Stempel → Etikett mit Bild, Name, Ausgabe, Sprache, Seltenheit
-                // → Wert-Etikett mit Wertband, Quelle und Zustand in drei Zellen → Knöpfe unten.
-                if let tier = Valuation.tier(of: basis, analysis: analysis) {
-                    VerdictBand(tier: tier, sentence: tier.tip, presumed: !basis.isProven)
-                }
+            VStack(spacing: 16) {
+                // Ergebnis: Etikett mit Bild, Name, Ausgabe, Sprache, Seltenheit → Urteil als schlichte Zeile (graue Kapsel + Satz)
+                // → Wert-Karte mit Wertband, Quelle und Zustand in drei Zellen → Knöpfe unten.
                 header
                 if !isConfirmed {
                     IdentityConfirmCard(
@@ -100,6 +97,9 @@ struct CardResultView: View {
                         onChoose: chooseAction,
                         onFix: fixAction
                     )
+                }
+                if let tier = Valuation.tier(of: basis, analysis: analysis) {
+                    VerdictBand(tier: tier, sentence: tier.tip, presumed: !basis.isProven)
                 }
                 // Antwort auf die Frage der App gleich oben: Preis mit Herkunft, dann das Urteil für Laien.
                 PriceBlock(basis: basis, analysis: analysis, quantity: quantity, isLoading: loadingLive, supportsLive: supportsLive,
@@ -165,7 +165,7 @@ struct CardResultView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         KWLabelHead(text: T("result.kind.card", analysis.card.gameKind.title))
                         Text(analysis.card.name)
-                            .font(KWStyle.head(30, relativeTo: .title))
+                            .font(KWStyle.head(28, relativeTo: .title))
                             .lineLimit(3)
                             .minimumScaleFactor(0.8)
                             .fixedSize(horizontal: false, vertical: true)
@@ -275,7 +275,7 @@ struct CardResultView: View {
                 Label(T("fix.button"), systemImage: "pencil")
                     .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
             }
-            .tint(KWStyle.ac2)
+            .tint(KWStyle.fg)
             .frame(maxWidth: .infinity)
         }
     }

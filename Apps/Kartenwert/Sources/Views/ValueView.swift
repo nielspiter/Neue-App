@@ -41,18 +41,46 @@ struct ValueView: View {
         }
     }
 
+    /// Eine Karte statt drei Kacheln: Wert-Spanne groß und leicht über die volle Breite (nie abgeschnitten, schrumpft
+    /// höchstens), darunter Anzahl und Veränderung seit Kauf bzw. belegte Preise als Nebenzeilen.
     private var totals: some View {
-        HStack(spacing: 10) {
-            StatTile(value: Valuation.sumText(low: summary.low, high: summary.high), label: T("value.total"), systemImage: "eurosign.circle.fill")
-            StatTile(value: "\(summary.cardCount)", label: T("value.cards"), systemImage: "rectangle.portrait.on.rectangle.portrait.fill")
-            if summary.hasPurchases {
-                // Kaufpreis gegen heutigen Wert: immer „etwa“, weil der Zustands-Abschlag ein Richtwert ist (Gutachten Nr. 9).
-                let mid = (summary.gainLow + summary.gainHigh) / 2
-                StatTile(value: gainText, label: T("value.gain"),
-                         systemImage: mid >= 0 ? "arrow.up.right.circle.fill" : "arrow.down.right.circle.fill")
-            } else {
-                StatTile(value: "\(summary.provenCount)", label: T("value.provenCount"), systemImage: "checkmark.seal.fill")
+        KWLabel {
+            VStack(alignment: .leading, spacing: 8) {
+                KWLabelHead(text: T("value.total"))
+                Text(Valuation.sumText(low: summary.low, high: summary.high))
+                    .font(KWStyle.head(40, relativeTo: .largeTitle))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(T("value.count", summary.cardCount))
+                    .font(KWStyle.body(15, relativeTo: .subheadline))
+                    .foregroundStyle(KWStyle.mute)
+                if summary.hasPurchases {
+                    // Kaufpreis gegen heutigen Wert: immer „etwa“, weil der Zustands-Abschlag ein Richtwert ist (Gutachten Nr. 9).
+                    secondaryLine(label: T("value.gain"), value: gainText)
+                } else {
+                    secondaryLine(label: T("value.provenCount"), value: "\(summary.provenCount)")
+                }
             }
+            .foregroundStyle(KWStyle.fg)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Nebenzeile 15 pt: Beschriftung grau links, Wert rechts; der Wert schrumpft statt abgeschnitten zu werden.
+    private func secondaryLine(label: String, value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(label)
+                .font(KWStyle.body(15, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.mute)
+            Spacer(minLength: 8)
+            Text(value)
+                .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.fg)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
     }
 
@@ -78,13 +106,13 @@ struct ValueView: View {
                                 .frame(width: max(proxy.size.width * group.high / total - 2, 2))
                         }
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous))
+                    .clipShape(Capsule())
                 }
-                .frame(height: 14)
+                .frame(height: 8)
                 .accessibilityHidden(true)
                 ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
                     HStack(spacing: 10) {
-                        Rectangle().fill(color(index)).frame(width: 10, height: 10)
+                        Circle().fill(color(index)).frame(width: 8, height: 8)
                         Text(group.game.title).font(theme.font(.subheadline, weight: .semibold))
                         Text(T("value.count", group.count)).font(theme.font(.caption)).foregroundStyle(.secondary)
                         Spacer()
@@ -97,8 +125,8 @@ struct ValueView: View {
     }
 
     private func color(_ index: Int) -> Color {
-        // Feste, in Graustufen unterscheidbare Reihenfolge: Rot, Blau, Gold, Schwarz, Grau, dann blass.
-        [KWStyle.ac, KWStyle.ac2, KWStyle.v1, KWStyle.fg, KWStyle.v3, KWStyle.empty, KWStyle.mute][index % 7]
+        // Nur Graustufen (eine Akzentfarbe in der App): dunkel, mittel, hell, sehr hell.
+        [KWStyle.fg, KWStyle.fg.opacity(0.5), KWStyle.fg.opacity(0.25), KWStyle.fg.opacity(0.12)][index % 4]
     }
 
     private var topCards: some View {
@@ -184,7 +212,7 @@ struct ProfileScreen: View {
                     }
                     Button(T("profile.redo")) { OnboardingStore.reset() }
                 } header: {
-                    Text(T("profile.collection"))
+                    sectionHeader(T("profile.collection"))
                 } footer: {
                     Text(T("profile.gradingCost.footer"))
                 }
@@ -205,13 +233,21 @@ struct ProfileScreen: View {
                 Section {
                     Text(T("profile.sources.body")).font(.footnote).foregroundStyle(.secondary)
                 } header: {
-                    Text(T("profile.sources"))
+                    sectionHeader(T("profile.sources"))
                 } footer: {
                     Text(T("profile.independent"))
                 }
             }
             .navigationTitle(T("tab.profile"))
         }
+    }
+
+    /// Abschnittstitel in normaler Schreibweise (keine Großbuchstaben), 13 pt halbfett grau.
+    private func sectionHeader(_ text: String) -> some View {
+        Text(text)
+            .font(KWStyle.body(13, weight: .semibold, relativeTo: .footnote))
+            .foregroundStyle(KWStyle.mute)
+            .textCase(nil)
     }
 
     private func deleteAll() {
@@ -245,9 +281,10 @@ struct SubscriptionReceipt: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 KWLabelHead(text: T("receipt.head"))
+                Spacer(minLength: 8)
                 Text(T("receipt.noWeekly"))
-                    .font(KWStyle.body(12, weight: .bold, relativeTo: .caption))
-                    .foregroundStyle(KWStyle.fg)
+                    .font(KWStyle.body(13, relativeTo: .footnote))
+                    .foregroundStyle(KWStyle.mute)
             }
             if core.purchases.isPremium {
                 premiumBody
@@ -281,7 +318,7 @@ struct SubscriptionReceipt: View {
                 Text(price).font(KWStyle.head(26, relativeTo: .title2)).monospacedDigit()
             }
         }
-        KWDashedLine()
+        KWHairline()
         if let info, let end = info.periodEnd {
             if info.isTrial {
                 row(T("receipt.trialEnds"), end)
@@ -306,7 +343,7 @@ struct SubscriptionReceipt: View {
     private var freeBody: some View {
         Text(T("receipt.free"))
             .font(KWStyle.head(28, relativeTo: .title))
-        KWDashedLine()
+        KWHairline()
         if core.gate.freeScans > 0 {
             HStack {
                 Text(T("receipt.freeLeft"))

@@ -3,78 +3,47 @@ import PhotoCore
 
 // Bausteine aus den Entwürfen (Platz 1 je Bildschirm, `entwuerfe/rank.json`), gemeinsam für Karte und Münze.
 
-/// Urteil-Stempel ganz oben im Ergebnis (Grundstil „Grading-Etikett“): „Wertvoll“, „Ein paar Euro“ oder „Kleinkram“ und ein Satz.
-/// In Graustufen gestaffelt (abstimmung.md Nr. 1): Wertvoll = gefüllte Fläche, Ein paar Euro = Rahmen, Kleinkram = gestrichelt und blass.
+/// Urteil als schlichte Zeile unter dem Etikett: kleine graue Kapsel („Wertvoll“, „Ein paar Euro“, „Geringer Marktwert“),
+/// daneben bei fehlendem Beleg „Vermutlich …“, darunter der Rat über die volle Breite. Kein Stempel, kein Rahmen, keine Fremdfarbe.
 struct VerdictBand: View {
     let tier: Valuation.Tier
     let sentence: String
     /// Ohne belegten Preis ist das Urteil eine Vermutung und wird so benannt (Messlatte Nr. 38).
     var presumed = false
 
-    private var fill: Color { tier == .valuable ? KWStyle.v1 : KWStyle.card }
-    private var ink: Color {
-        switch tier {
-        case .valuable: return KWStyle.onV1
-        case .medium: return KWStyle.ac2
-        case .bulk: return KWStyle.v3
-        }
-    }
-    private var textColor: Color { tier == .valuable ? KWStyle.onV1 : KWStyle.fg }
-
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous)
-        HStack(alignment: .center, spacing: 14) {
-            stamp
-            VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
+                VerdictChip(tier: tier)
+                    .fixedSize()
                 if presumed {
                     Text(T("tier.\(tier.rawValue).presumed"))
-                        .font(KWStyle.body(13, weight: .bold, relativeTo: .footnote))
-                        .foregroundStyle(textColor)
+                        .font(KWStyle.body(15, relativeTo: .subheadline))
+                        .foregroundStyle(KWStyle.mute)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(sentence)
-                    .font(KWStyle.body(14, weight: .medium, relativeTo: .subheadline))
-                    .foregroundStyle(textColor)
-                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 0)
+            Text(sentence)
+                .font(KWStyle.body(15, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.fg)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(fill, in: shape)
-        .overlay {
-            shape.strokeBorder(tier == .bulk ? KWStyle.v3 : KWStyle.line,
-                               style: StrokeStyle(lineWidth: KWStyle.border, dash: tier == .bulk ? [4, 3] : []))
-        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(presumed ? T("tier.\(tier.rawValue).presumed") : tier.title)
         .accessibilityValue(sentence)
     }
-
-    /// Stempel: Wort in Titelschrift mit Doppelrahmen, leicht gedreht.
-    private var stamp: some View {
-        Text(tier.stampWord)
-            .font(KWStyle.head(22, relativeTo: .title3))
-            .tracking(0.5)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .foregroundStyle(ink)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .overlay { Rectangle().strokeBorder(ink, style: StrokeStyle(lineWidth: 2, dash: tier == .bulk ? [3, 2] : [])) }
-            .padding(3)
-            .overlay { Rectangle().strokeBorder(ink, style: StrokeStyle(lineWidth: 1, dash: tier == .bulk ? [3, 2] : [])) }
-            .rotationEffect(.degrees(-4))
-            .fixedSize()
-            .accessibilityHidden(true)
-    }
 }
 
-/// Seltenheit als fünf Felder (nur Anzeige): links häufig, rechts sehr selten.
+/// Seltenheit als fünf feine Striche 4 pt (nur Anzeige): links häufig, rechts sehr selten.
 struct RarityMeter: View {
     /// 0…1
     let fraction: Double
     let caption: String
+    /// Skala „häufig … sehr selten“ unter den Strichen; aus, wenn die Beschriftung schon ein solches Wort ist (Münze).
+    var showsScale = true
 
     /// Gefüllte Felder (1…5).
     static func filledCells(_ fraction: Double) -> Int {
@@ -94,19 +63,20 @@ struct RarityMeter: View {
             }
             HStack(spacing: 4) {
                 ForEach(0..<5, id: \.self) { index in
-                    Rectangle()
-                        .fill(index < filled ? KWStyle.fg : KWStyle.card)
-                        .overlay { Rectangle().strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline) }
-                        .frame(height: 10)
+                    Capsule()
+                        .fill(index < filled ? KWStyle.fg.opacity(0.8) : KWStyle.line)
+                        .frame(height: 4)
                 }
             }
-            HStack {
-                Text(T("rarity.common"))
-                Spacer()
-                Text(T("rarity.rare"))
+            if showsScale {
+                HStack {
+                    Text(T("rarity.common"))
+                    Spacer()
+                    Text(T("rarity.rare"))
+                }
+                .font(KWStyle.body(12, relativeTo: .caption2))
+                .foregroundStyle(KWStyle.mute)
             }
-            .font(KWStyle.body(12, relativeTo: .caption2))
-            .foregroundStyle(KWStyle.mute)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("rarity.title"))
@@ -149,28 +119,25 @@ struct KindToggle: View {
     }
 }
 
-/// Schrittleiste „1 Foto · 2 Ausgabe · 3 Wert“ über der Ausgabe-Auswahl.
+/// Schritt-Anzeige über der Ausgabe-Auswahl: „Schritt 2 von 3“ als graue Zeile und eine Fortschrittslinie 2 pt.
 struct StepBar: View {
     /// 1…3
     let current: Int
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(1...3, id: \.self) { step in
-                let isOn = step == current
-                Text(step < current ? T("steps.\(step)") + " ✓" : T("steps.\(step)"))
-                    .font(KWStyle.body(13, weight: .bold, relativeTo: .footnote))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .foregroundStyle(isOn ? KWStyle.onFg : KWStyle.fg)
-                    .frame(maxWidth: .infinity, minHeight: 30)
-                    .background(isOn ? KWStyle.fg : KWStyle.card)
-                if step < 3 { Rectangle().fill(KWStyle.line).frame(width: KWStyle.border) }
+        let fraction = CGFloat(min(max(current, 1), 3)) / 3
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("steps.a11y", current))
+                .font(KWStyle.body(13, relativeTo: .footnote))
+                .foregroundStyle(KWStyle.mute)
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(KWStyle.line)
+                    Capsule().fill(KWStyle.ac).frame(width: proxy.size.width * fraction)
+                }
             }
+            .frame(height: 2)
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .clipShape(RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous).strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("steps.a11y", current))
     }
@@ -224,42 +191,77 @@ struct EditionPicker: View {
                 .buttonStyle(.kwFilled)
                 .disabled(selected == nil)
             }
-            HStack(alignment: .firstTextBaseline) {
-                if let onFix {
-                    Button(T("choose.none"), action: onFix)
-                        .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
-                        .underline()
-                        .foregroundStyle(KWStyle.fg)
-                }
-                Spacer(minLength: 8)
-                Text(T("choose.priceLater"))
-                    .font(KWStyle.body(12, relativeTo: .caption))
-                    .foregroundStyle(KWStyle.mute)
-            }
+            quietLinks
+            Text(T("choose.priceLater"))
+                .font(KWStyle.body(12, relativeTo: .caption))
+                .foregroundStyle(KWStyle.mute)
         }
         .onAppear {
             if options.count == 1 { selected = options.first?.id }
         }
     }
 
+    /// Leise Text-Knöpfe in einer Zeile (bei wenig Platz untereinander): „alle Ausgaben zeigen“ (nur während der Fragen)
+    /// und „Selbst eintragen“. Ohne Unterstreichung.
+    @ViewBuilder
+    private var quietLinks: some View {
+        let showAll = current != nil
+        if showAll || onFix != nil {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) {
+                    if showAll { showAllButton }
+                    if let onFix { fixButton(onFix) }
+                    Spacer(minLength: 0)
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    if showAll { showAllButton }
+                    if let onFix { fixButton(onFix) }
+                }
+            }
+        }
+    }
+
+    private var showAllButton: some View {
+        Button {
+            Haptics.tick()
+            asking = nil
+        } label: {
+            Text(T("choose.showAll"))
+                .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.fg)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func fixButton(_ onFix: @escaping () -> Void) -> some View {
+        Button(action: onFix) {
+            Text(T("choose.none"))
+                .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.fg)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .buttonStyle(.plain)
+    }
+
     /// Eine Frage zum Erkennungsmerkmal einer Ausgabe; Ja und Nein gleich groß.
     private func question(_ option: EditionOption) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(T("choose.ask.step", (asking ?? 0) + 1, askable.count))
-                    .font(KWStyle.body(12, weight: .bold, relativeTo: .caption))
+                    .font(KWStyle.body(13, relativeTo: .footnote))
                     .foregroundStyle(KWStyle.mute)
                 Text(T("choose.ask", option.hint))
-                    .font(KWStyle.body(20, weight: .bold, relativeTo: .title3))
+                    .font(KWStyle.head(24, relativeTo: .title2))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     if !option.code.isEmpty {
                         Text(option.code)
-                            .font(KWStyle.body(12, weight: .bold, relativeTo: .caption))
-                            .padding(.horizontal, 4)
-                            .padding(.vertical, 1)
-                            .overlay { Rectangle().strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
+                            .font(KWStyle.body(14, weight: .medium, relativeTo: .subheadline))
+                            .foregroundStyle(KWStyle.mute)
                     }
                     Text(T("choose.ask.then", option.title))
                         .font(KWStyle.body(14, relativeTo: .subheadline))
@@ -267,7 +269,7 @@ struct EditionPicker: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(14)
+            .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .kwCard()
             KWButtonPair {
@@ -284,16 +286,6 @@ struct EditionPicker: View {
                 } label: { Text(T("choose.no")) }
                 .buttonStyle(.kwOutline)
             }
-            Button {
-                Haptics.tick()
-                asking = nil
-            } label: {
-                Text(T("choose.showAll"))
-                    .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
-                    .underline()
-                    .foregroundStyle(KWStyle.fg)
-            }
-            .buttonStyle(.plain)
         }
         .foregroundStyle(KWStyle.fg)
     }
@@ -314,13 +306,11 @@ struct EditionPicker: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         if !option.code.isEmpty {
                             Text(option.code)
-                                .font(KWStyle.body(12, weight: .bold, relativeTo: .caption))
-                                .padding(.horizontal, 4)
-                                .padding(.vertical, 1)
-                                .overlay { Rectangle().strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
+                                .font(KWStyle.body(14, weight: .medium, relativeTo: .subheadline))
+                                .foregroundStyle(KWStyle.mute)
                         }
                         Text(option.title)
-                            .font(KWStyle.body(17, weight: .bold, relativeTo: .headline))
+                            .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
                             .multilineTextAlignment(.leading)
                     }
                     if !option.detail.isEmpty {
@@ -330,7 +320,7 @@ struct EditionPicker: View {
                             .multilineTextAlignment(.leading)
                     }
                     if !option.hint.isEmpty {
-                        KWDashedLine().padding(.vertical, 4)
+                        KWHairline().padding(.vertical, 4)
                         (Text(T("choose.hint")).bold() + Text(" " + option.hint))
                             .font(KWStyle.body(13, relativeTo: .footnote))
                             .multilineTextAlignment(.leading)
@@ -340,10 +330,10 @@ struct EditionPicker: View {
                 Spacer(minLength: 0)
             }
             .foregroundStyle(KWStyle.fg)
-            .padding(14)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(KWStyle.card, in: shape)
-            .overlay { shape.strokeBorder(isOn ? KWStyle.ac : KWStyle.line, lineWidth: isOn ? 3 : KWStyle.border) }
+            .overlay { shape.strokeBorder(isOn ? KWStyle.ac : KWStyle.line, lineWidth: isOn ? 1.5 : KWStyle.border) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

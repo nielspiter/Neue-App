@@ -99,27 +99,18 @@ struct CardPlaceholder: View {
 
 /// Zustand als Abzeichen, z. B. "NM".
 struct GradeBadge: View {
-    @Environment(\.theme) private var theme
     let condition: CardCondition
     var large = false
 
     var body: some View {
+        // Einheitlich grau (eine Akzentfarbe): helle Fläche, dunkle Schrift; die Note steht im Text.
         Text(condition.short)
-            .font(.system(size: large ? 22 : 11, weight: .heavy, design: .rounded))
-            .foregroundStyle(.white)
+            .font(.system(size: large ? 20 : 11, weight: .semibold, design: .rounded))
+            .foregroundStyle(KWStyle.fg)
             .padding(.horizontal, large ? 12 : 6)
             .padding(.vertical, large ? 6 : 3)
-            .background(color, in: Capsule())
+            .background(KWStyle.empty.opacity(0.7), in: Capsule())
             .accessibilityLabel(condition.title)
-    }
-
-    private var color: Color {
-        switch condition.safeGrade {
-        case "mint", "near_mint": return theme.accent
-        case "excellent", "good": return Color(hex: 0x2D6BE0)
-        case "light_played": return .orange
-        default: return .red
-        }
     }
 }
 

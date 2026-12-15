@@ -29,19 +29,23 @@ struct StartView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 16) {
                     topBar
                     valueLabel
+                    // Weiße Karte statt rosa Sucher-Fläche; „Zustand schätzen“ als leise Zeile in derselben Karte.
+                    // Der rote Hauptknopf steht nur einmal, in der Menüleiste.
                     ViewfinderField(
                         title: T("start.identify"),
                         lines: kind.wrappedValue == .card
                             ? [T("start.finder.card"), T("start.finder.sub.card")]
                             : [T("start.finder.coin"), T("start.finder.sub.coin")],
-                        isCoin: kind.wrappedValue == .coin
+                        isCoin: kind.wrappedValue == .coin,
+                        secondaryTitle: T("start.condition"),
+                        secondaryAction: { onScan(kind.wrappedValue, true) }
                     ) {
                         onScan(kind.wrappedValue, false)
                     }
-                    conditionRow
+                    freeCounter
                     recent
                 }
                 .padding(.horizontal, 16)
@@ -71,9 +75,9 @@ struct StartView: View {
     /// Wert-Etikett: Sammlung · Stücke · Ordner, Spanne in Titelschrift, Wertband (Messlatte Nr. 38: immer Spanne). Antippen öffnet die Sammlung.
     private var valueLabel: some View {
         Button(action: onOpenCollection) {
-            KWLabel(barcode: true) {
+            KWLabel {
                 VStack(alignment: .leading, spacing: 8) {
-                    KWLabelHead(text: T("start.label.head", pieces, folders), trailing: String(format: "NR %04ld", pieces))
+                    KWLabelHead(text: T("start.label.head", pieces, folders))
                     if pieces > 0 {
                         Text(Valuation.coarseRangeText(totalLow, totalHigh))
                             .font(KWStyle.head(40, relativeTo: .largeTitle))
@@ -99,29 +103,6 @@ struct StartView: View {
         .accessibilityValue(pieces > 0 ? Valuation.coarseRangeText(totalLow, totalHigh) : "")
     }
 
-    /// „Zustand schätzen“ als Rahmen-Knopf, daneben der ehrliche Gratis-Zähler (Kern zählt insgesamt, nicht je Tag).
-    private var conditionRow: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 14) {
-                conditionButton.frame(maxWidth: 190)
-                freeCounter
-                Spacer(minLength: 0)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                conditionButton
-                freeCounter
-            }
-        }
-    }
-
-    private var conditionButton: some View {
-        Button { onScan(kind.wrappedValue, true) } label: {
-            Label(T("start.condition"), systemImage: "viewfinder")
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .buttonStyle(.kwOutline)
-    }
-
     @ViewBuilder
     private var freeCounter: some View {
         if !core.purchases.hasAccess {
@@ -129,12 +110,11 @@ struct StartView: View {
             let total = core.gate.freeScans
             VStack(alignment: .leading, spacing: 4) {
                 if total > 0 {
-                    HStack(spacing: 3) {
+                    HStack(spacing: 4) {
                         ForEach(0..<min(total, 10), id: \.self) { index in
-                            Rectangle()
-                                .fill(index < left ? KWStyle.ac : KWStyle.card)
-                                .overlay { Rectangle().strokeBorder(index < left ? KWStyle.ac : KWStyle.line, lineWidth: KWStyle.hairline) }
-                                .frame(width: 11, height: 11)
+                            Capsule()
+                                .fill(index < left ? KWStyle.fg.opacity(0.8) : KWStyle.line)
+                                .frame(width: 14, height: 4)
                         }
                     }
                     .accessibilityHidden(true)

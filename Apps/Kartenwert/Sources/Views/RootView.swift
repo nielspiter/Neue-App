@@ -36,7 +36,9 @@ struct RootView: View {
             ],
             selection: $tab,
             scanTitle: T("shell.identify"),
-            onScan: { openScan(ItemKind(rawValue: kindRaw) ?? .card, false) }
+            onScan: { openScan(ItemKind(rawValue: kindRaw) ?? .card, false) },
+            // Im Profil kein roter Scan-Knopf: dort wird nichts bestimmt.
+            hidesScanOn: ["profile"]
         )
         .badgeCelebration(store: badges)
         .onAppear {
@@ -120,6 +122,8 @@ struct KWShell: View {
     @Binding var selection: String
     let scanTitle: String
     let onScan: () -> Void
+    /// Reiter, auf denen der breite Knopf fehlt (z. B. Profil).
+    var hidesScanOn: Set<String> = []
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var barHeight: CGFloat = 120
 
@@ -148,22 +152,25 @@ struct KWShell: View {
 
     private var bar: some View {
         VStack(spacing: 6) {
-            Button {
-                Haptics.tap()
-                onScan()
-            } label: {
-                Label(scanTitle, systemImage: "viewfinder")
-                    .lineLimit(2)
+            if !hidesScanOn.contains(selection) {
+                Button {
+                    Haptics.tap()
+                    onScan()
+                } label: {
+                    Label(scanTitle, systemImage: "viewfinder")
+                        .lineLimit(2)
+                }
+                .buttonStyle(.kwFilled)
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
             }
-            .buttonStyle(.kwFilled)
-            .padding(.horizontal, 16)
-            .padding(.top, 10)
             HStack(spacing: 0) {
                 ForEach(tabs) { tab in
                     tabButton(tab)
                 }
             }
             .padding(.horizontal, 8)
+            .padding(.top, hidesScanOn.contains(selection) ? 8 : 0)
         }
         .background {
             KWStyle.card
@@ -188,7 +195,7 @@ struct KWShell: View {
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.85)
                 }
-                Rectangle()
+                Capsule()
                     .fill(isOn ? KWStyle.ac : Color.clear)
                     .frame(width: 22, height: 3)
             }

@@ -97,6 +97,7 @@
 "binder.hero.caption" = "Wartość twojej kolekcji";
 "binder.hero.empty" = "Twój album jest jeszcze pusty";
 "binder.hero.count" = "Karty: %1$ld · różne: %2$d";
+"binder.hero.how" = "Jak to policzono?";
 "binder.empty.title" = "Zeskanuj pierwszą kartę";
 "binder.empty.body" = "Każda karta trafia tutaj do albumu, z wartością i stanem.";
 "binder.noMatch" = "Żadna karta nie pasuje do wyszukiwania.";
@@ -195,6 +196,7 @@
 "live.caveat.english" = "Cena rynkowa dotyczy angielskiego wydania. Karty w innych językach często sprzedają się po innych cenach.";
 "live.caveat.prints" = "W Yu-Gi-Oh! to najniższa cena spośród wszystkich wydań tej karty; dodatek i rzadkość mogą mocno zmienić cenę.";
 "result.idConfidence" = "Rozpoznanie karty";
+"result.idConfidence.coin" = "Rozpoznanie monety";
 "fix.title" = "Popraw kartę";
 "fix.button" = "Zła karta lub stan? Popraw";
 "fix.maybe" = "Nie rozpoznano na pewno. Czy to jedna z tych?";
