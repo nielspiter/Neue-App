@@ -4,6 +4,16 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~03:40 Wien (Konto 2, **Teil 4 endet**): gebaut in Teil 4 (alle nicht kompiliert): Video-Lücken 3, 4, 5 (Anlass/Partner zum Antippen,
+  Routen-km, Zusammenführen) → alle 5 Video-Lücken fertig; Store-Entwurf `STORE.md`. Astra `frage-design-wegbuch-v2` noch ohne Antwort
+  (es lief jeweils ein „Konzept-Gegenlesen“-Lauf). **Nächste Schritte Teil 5:**
+  1) `docs/qualitaet/gegenlesen/frage-design-wegbuch-v2.md` (cznay1) abholen; falls weiter fehlend und kein Lauf läuft: Lauf per
+     `gh api -X POST repos/nielspiter/neue-app/actions/workflows/<Konzept-Gegenlesen>/dispatches` starten. Danach gemeinsam bewerten, Platz 1
+     in `WegStyle.swift` (.leicht) einbauen (u. a. schwarze Hauptknöpfe statt Kobalt-Pillen, falls Kobalt leicht gewinnt), Zeile auf „# erledigt:“.
+  2) VIDEO_AUSWERTUNG Prio 2: Statuszeile „Automatik an · zuletzt 08:41“ oben im Eingang; Zuhause/Büro im Einstieg; GPS-Tacho-Abgleich im
+     Einordnen („Tachostand Ende vorschlagen“); Tacho-Erinnerung Monatsende.
+  3) STORE.md: Beschreibung FR/ES/IT/PT/NL/PL, Gegenlesen (`qa/frei_llm.py`).
+  4) Prüflauf, sobald `Wegbuch` in `scripts/aktive_apps.txt` (fehlt weiter; Steuerung gebeten, nichts unter scripts/ ändern).
 - 15.12.2026 ~03:30 Wien (Konto 2, Teil 4): **Store-Paket Entwurf** `STORE.md` (neu): Regeln (kein „finanzamtsicher“, ehrlicher Datenschutz,
   keine Konkurrenten), Name/Untertitel = Markenzeile „Jede Fahrt. Ein Fahrtenbuch.“/Werbetext in 8 Sprachen (Längen nachgezählt),
   Stichwörter DE/EN, Beschreibung DE/EN. Offen: Beschreibung in 6 weiteren Sprachen, Gegenlesen, Store-Bilder nach Prüflauf.
