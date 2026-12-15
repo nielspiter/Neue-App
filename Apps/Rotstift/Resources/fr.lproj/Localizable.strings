@@ -431,3 +431,4 @@
 "profile.language.footer" = "S'applique immédiatement à tous les textes de l'app.";
 "result.key.link" = "Voir le barème";
 "progress.errors.of" = "%d sur %d exercices";
+"result.onlyOpen" = "Seulement les points ouverts";

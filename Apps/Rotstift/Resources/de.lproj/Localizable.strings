@@ -431,3 +431,4 @@
 "profile.language.footer" = "Gilt sofort für alle Texte der App.";
 "result.key.link" = "Notenschlüssel ansehen";
 "progress.errors.of" = "%d von %d Aufgaben";
+"result.onlyOpen" = "Nur offene Stellen";

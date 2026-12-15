@@ -44,6 +44,8 @@ struct CorrectionResultView: View {
     @State private var saved: Correction?
     @State private var showFollowUp = false
     @State private var showSource = false
+    /// „Nur offene Stellen“ (Abstimmung mit Astra): blendet richtige Aufgaben aus, bei langen Arbeiten.
+    @State private var onlyOpen = false
 
     private var grade: Grade {
         GradingScale.current.grade(percent: analysis.percent, passMark: GradingScale.currentPassMark)
@@ -163,8 +165,13 @@ struct CorrectionResultView: View {
                 if audience == .adult {
                     Text(T("result.tasks.edit")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
                 }
+                if analysis.tasks.count > 4 && analysis.tasks.contains(where: { $0.verdict == .correct && !$0.needsCheck }) {
+                    Toggle(T("result.onlyOpen"), isOn: $onlyOpen.animation())
+                        .font(.system(.subheadline))
+                        .tint(Color.primary)
+                }
                 // Fehler nach oben (Entwürfe v2, Zweitprüfer): falsch und halb richtig zuerst, sonst Reihenfolge des Blatts.
-                ForEach(mistakesFirst(analysis.tasks), id: \.self) { index in
+                ForEach(mistakesFirst(analysis.tasks).filter { !onlyOpen || analysis.tasks[$0].verdict != .correct || analysis.tasks[$0].needsCheck }, id: \.self) { index in
                     TaskCard(task: $analysis.tasks[index], audience: audience, maxEditable: !analysis.pointsPrinted) {
                         syncSaved()
                     }

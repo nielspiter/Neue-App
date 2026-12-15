@@ -431,3 +431,4 @@
 "profile.language.footer" = "Aplica-se logo a todos os textos da app.";
 "result.key.link" = "Ver a escala de notas";
 "progress.errors.of" = "%d de %d exercícios";
+"result.onlyOpen" = "Só pontos em aberto";

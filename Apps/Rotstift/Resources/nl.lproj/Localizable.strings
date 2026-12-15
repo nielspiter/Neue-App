@@ -431,3 +431,4 @@
 "profile.language.footer" = "Geldt meteen voor alle teksten in de app.";
 "result.key.link" = "Cijfersleutel bekijken";
 "progress.errors.of" = "%d van %d opgaven";
+"result.onlyOpen" = "Alleen open punten";

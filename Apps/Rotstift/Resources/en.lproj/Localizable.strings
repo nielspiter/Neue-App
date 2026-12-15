@@ -431,3 +431,4 @@
 "profile.language.footer" = "Applies to all text in the app right away.";
 "result.key.link" = "View grading key";
 "progress.errors.of" = "%d of %d tasks";
+"result.onlyOpen" = "Only open items";
