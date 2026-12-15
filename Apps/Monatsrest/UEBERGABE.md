@@ -3,10 +3,12 @@
 Chat: „1 App-Programmierung › Haushaltsbuch“ (Konto 2, Startauftrag `koordination/start/haushaltsbuch.md` auf cznay1) · Zweig `claude/haushaltsbuch-leitbild` (von `claude/project-thread-hebc7k`)
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-haushaltsbuch · Entscheidungen: `koordination/entscheidungen/haushaltsbuch.md` (cznay1)
 Nachfolger ab 14.12.2026 ca. 22:00 Wien: „1 App-Programmierung › Haushaltsbuch (Teil 2)“ (session_017o49zBhgb4gWVDE2V2hH2h); Wecker „Wecker › Haushaltsbuch (Teil 2) (stündlich)“ (trig_01WbWgHLkHp28QXTj3E3w31m) zeigt auf ihn. Keinen weiteren anlegen.
-Besitzer ab 15.12.2026 ca. 03:30 Wien: „(Teil 3)“ (session_017o49zEe4t8tvzosWZ6yW8n), Wecker trig_01SVJfsC9geit4hSqgBurGqL zeigt auf ihn.
-Offen jetzt: Prüflauf 49447137278 (Tagspur + Astra-Bildschirme, Commit f16299d) bis grün bringen.
+Nachfolger ab 15.12.2026 ca. 05:30 Wien: „1 App-Programmierung › Haushaltsbuch (Teil 4)“; Wecker „Wecker › Haushaltsbuch (Teil 4) (stündlich)“ zeigt auf ihn.
+Offen jetzt: Inhaber-Antwort App-Eintrag abwarten (dann TestFlight); Entwurfs-Frage v3 für den Inhaber; Feinschliff nach Astras Freigabe-Prüffällen.
 
 ## Stand (neueste oben)
+- 15.12.2026 ca. 05:30 Wien (Teil 3 → Teil 4): **Prüflauf 49447137278 grün** beim ersten Versuch (Tagspur + Astra-Bildschirme, Bau + Tests).
+  Inhaber hat `fragen/haushaltsbuch-appstore-eintrag.json` noch nicht beantwortet. Übergabe an Teil 4, Wecker umgestellt.
 - 15.12.2026 ca. 05:15 Wien (Teil 3): **Abstimmung abgeschlossen** (entwuerfe/abstimmung.md „Ergebnis“): Grundstil **Tagspur** (Astra, #6542CE, DM Sans + Manrope,
   keine schwarzen Knöpfe) einstimmig; Bildschirme Astra 1-a/2-a/3-a/4-a/6-b/7-a, Töpfe Claude V3. Stilregister-Zeile auf cznay1. **Eingebaut** (Commit f16299d,
   ohne [skip ci]): MRStil.tagspur = Standard (andere wählbar), Schriften Manrope Light–SemiBold + DMSans Regular–SemiBold (Resources/Fonts, UIAppFonts),
@@ -63,19 +65,23 @@ Offen jetzt: Prüflauf 49447137278 (Tagspur + Astra-Bildschirme, Commit f16299d)
 - 14.12.2026 19:45 Wien: Start, Name Monatsrest (Annahme), Projektseite, Hürde (Bonfoto → KI) in `koordination/HUERDEN.md`.
 
 ## Nächste Schritte
-1. Prüflauf 49447137278 (Tagspur) bis grün bringen (Logs: gh api repos/nielspiter/Neue-App/actions/jobs/<job>/logs | grep error:).
-2. Inhaber-Antwort auf `fragen/haushaltsbuch-appstore-eintrag.json` (koordination/projektseite/antworten/) prüfen; nach „Erledigt“ testflight.yml app=Monatsrest
-   auf diesem Zweig starten (gh api -X POST …/workflows/testflight.yml/dispatches -f ref=claude/haushaltsbuch-leitbild -f inputs[app]=Monatsrest).
-3. Design-Abstimmung erledigt (abstimmung.md). Danach: Entwurfs-Frage v3 mit Bildern für den Inhaber (fragen/haushaltsbuch-entwuerfe-v3.json, zum Ansehen, vorab freigegeben).
-4. Texte mit pauschalem „bleibt auf dem Gerät“ ehrlich machen, falls check_strings sie Monatsrest zuordnet (MESSLATTE A17); unbenutzte cat.*-Schlüssel prüfen.
-5. Ab ca. 150.000 Tokens: Nachfolger „(Teil n+1)“ starten, Wecker trig_01WbWgHLkHp28QXTj3E3w31m umstellen (delete_trigger + create_trigger mit persistent_session_id).
+1. Antwort auf `fragen/haushaltsbuch-appstore-eintrag.json` (cznay1: koordination/projektseite/antworten/) prüfen; nach „Erledigt“ TestFlight starten:
+   gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/haushaltsbuch-leitbild -f inputs[app]=Monatsrest
+2. Entwurfs-Frage v3 für den Inhaber (zum Ansehen, vorab freigegeben): koordination/projektseite/fragen/haushaltsbuch-entwuerfe-v3.json mit `bildschirme`
+   (bild_repo: Apps/Monatsrest/entwuerfe/astra/<bs>-a.jpg bzw. fix-b.jpg, Töpfe bilder/toepfe-3.jpg, Stil astra/stil-tagspur.jpg; Zweig claude/haushaltsbuch-leitbild),
+   Vorlage koordination/projektseite/LIESMICH.md „Fragen mit Entwürfen“; alte Frage haushaltsbuch-entwuerfe-v2 auf status „erledigt“. Dazu `ergebnisse` in projekte/haushaltsbuch.json.
+3. Feinschliff nach Astras Freigabe-Prüffällen (astra-e2.md Abschnitt 3.5, auf cznay1 docs/qualitaet/gegenlesen/frage-prio-design-monatsrest-entwurf-2.md): Rest 0 €,
+   12.846,90 €, Monatsbeginn am 25., letzter Tag, 35 Bonposten, 18 Töpfe, 40 Fixkosten, große Schrift, offline, Gratis/Premium – als Logik-Tests wo möglich.
+   Unbenutzte Texte (pots.col.*, MRPerDayPill) aufräumen. Fixe vom Bündel-Push: ein Prüflauf je Bündel.
+4. Weiter nach Meilensteinen (SOLL.md, MESSLATTE), Store-Texte, Datenschutz-Datenblatt (Bon-Foto verlässt das Handy).
+5. Ab ca. 150.000 Tokens: Nachfolger „(Teil n+1)“ starten, eigenen Wecker umstellen (delete_trigger + create_trigger mit persistent_session_id).
 
 ## Meilensteine bis zum App Store (Schätzungen)
 | Meilenstein | Datum | Status |
 | --- | --- | --- |
 | Leitbild + Soll | 14.12.2026 | erledigt |
-| Entwürfe mit Astra, Platz 1 | ca. 16.12.2026 | in Arbeit |
-| Bau erster Stand (8 Sprachen) | ca. 19.12.2026 | Rechenlogik fertig |
+| Entwürfe mit Astra, Platz 1 | 15.12.2026 | erledigt (Tagspur) |
+| Bau erster Stand (8 Sprachen) | ca. 19.12.2026 | gebaut, Prüflauf grün; Feinschliff |
 | Erste Testversion (TestFlight) | ca. 23.12.2026 | offen |
 | Rückmeldung eingearbeitet | ca. 10.1.2027 | offen |
 | Store-Texte, Fotos, Datenschutz | ca. 20.1.2027 | offen |
