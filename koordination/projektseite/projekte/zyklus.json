@@ -1,9 +1,9 @@
 {
- "stand": "Erste Fassung im eigenen Stil „Taschenkalender“ gebaut; Prüflauf auf GitHub grün (Bau + 13 Tests). Für TestFlight fehlen App-ID und App-Eintrag bei Apple.",
- "stand_datum": "2026-12-14",
+ "stand": "Name „Calendula“ und helles Design (Standard 23:25) mit Astra abgestimmt; App wird auf v3.1 umgebaut; Prüflauf 4 läuft. TestFlight wartet auf App-ID/App-Eintrag bei Apple.",
+ "stand_datum": "2026-12-15",
  "ampel": "gruen",
  "fortschritt": 60,
- "naechstes": "Einbau der Astra-Verbesserungen, dann Prüflauf; Name/Symbol mit Astra abstimmen.",
+ "naechstes": "v3.1 + Name/Symbol einbauen, Prüflauf, dann TestFlight (sobald App-Eintrag da ist).",
  "niels_muss": "Für die Testversion: in App Store Connect einen App-Eintrag für com.nielspiter.zyklus anlegen und den Workflow „Apple einrichten“ einmal starten (oder freigeben).",
  "leitbild": "Flo",
  "leitbild_info": {
@@ -334,10 +334,10 @@
    "nr": 23,
    "phase": "Marke",
    "titel": "Name: je ≥ 8 Vorschläge Claude + Astra, Prüfung (App Store, Marke, Domain, 8 Sprachen), Abstimmung bis 3 Runden",
-   "status": "laeuft",
+   "status": "erledigt",
    "stunden": 2,
-   "datum": "",
-   "ergebnis": "Claude: 10 internationale Namen, Empfehlung Calendula; Astra-Vorschläge ausstehend"
+   "datum": "2026-12-15",
+   "ergebnis": "Calendula (Einigung mit Astra, Runde 2)"
   },
   {
    "nr": 24,
@@ -346,7 +346,7 @@
    "status": "laeuft",
    "stunden": 2,
    "datum": "",
-   "ergebnis": "Claude: 3 Symbole, Empfehlung Datumsstempel „1“; Astra ausstehend"
+   "ergebnis": "Symbol im neuen Standard: Zykluslineal in Koralle auf Weiß (in Arbeit)"
   },
   {
    "nr": 25,
@@ -525,6 +525,16 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Entwürfe v3 (heller Standard)",
+   "art": "Entwürfe",
+   "version": "3",
+   "datum": "2026-12-15",
+   "repo_pfad": "Apps/Zyklus/entwuerfe/v3/bilder/uebersicht.jpg",
+   "zweig": "claude/zyklus-leitbild",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/zyklus-leitbild/Apps/Zyklus/entwuerfe/v3",
+   "beschreibung": "Hell, Koralle, Zykluslineal; mit Astra abgestimmt."
+  },
+  {
    "titel": "Name und Symbol – Vorschläge Claude",
    "art": "Marke",
    "version": "1",
@@ -587,6 +597,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-15",
+   "text": "Name Calendula und helles Design mit Astra abgestimmt; Umbau v3.1 läuft."
+  },
+  {
    "datum": "2026-12-14",
    "text": "Design mit Astra abgestimmt (Einigung 2–2–2–4–3); Einbau der Verbesserungen läuft."
   },
@@ -627,6 +641,6 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14 22:25 Wien",
+ "aktualisiert": "2026-12-15 03:25 Wien",
  "von": "1 App-Programmierung › Zyklus & Baby (Konto 2)"
 }
