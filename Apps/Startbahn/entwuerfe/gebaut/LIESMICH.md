@@ -1,0 +1,46 @@
+# Nachbildung der eingebauten Bildschirme (ohne Mac)
+
+HTML-Nachbildungen der sechs Bildschirme von Avinota, so wie der Swift-Code sie zeichnet (Stand: Swift-Quellen in
+`Apps/Startbahn/Sources`). Größe 390 × 844 pt (iPhone 14/15), helle Ansicht, Deutsch, Beispielflüge aus `DemoData`
+mit „heute“ = Di., 15.12.2026.
+
+| Datei | Bildschirm | Zustand |
+|---|---|---|
+| `start.html/.png` | `FlightsView` | oben gerollt; Abflugtafel und „Zuletzt geflogen“ laufen unten aus dem Bild |
+| `add.html/.png` | `AddFlightView` (mit Knopf „Bordkarte scannen“) | „LH400“ eingegeben, Tageskarte „Morgen“ gewählt, Treffer gezeigt (Grundzustand wäre leer, ohne Treffer) |
+| `detail.html/.png` | `FlightDetailView` | LH 400 (Ankunft +15 min, Zubringer, Kennzeichen); vom Start aus geöffnet |
+| `rechte.html/.png` | `RightsView` | Liste der prüfbaren Flüge, 500 € offen |
+| `logbuch.html/.png` | `LogbookView` | Jahr 2026, ohne Plus |
+| `ich.html/.png` | `ProfileView` + `CoreSettingsView` (Kern) | oben gerollt, ohne Plus |
+
+Gemeinsam: `taktlinie.css` (Palette, Typo, FieldLabel, SectionRow, PageTitle, SampleTag, Stamp, OutlineTag, TableRow,
+BlockButtonStyle, FlapText mit Zweistrich-Doppelpunkt, BoardingPass/FlightPass mit Perforation und Kerben),
+`common.js` (Statusleiste, Menüleiste aus `RootView.bar`, FlapText-Ziffern). Bilder neu erzeugen:
+`node Apps/Startbahn/entwuerfe/gebaut/render.js` (optional Namen, z. B. `… render.js start ich`).
+
+Schriften: Onest (Regular, SemiBold) und Outfit (Light, Medium) direkt aus `Resources/Fonts`, keine Netzverbindung nötig.
+Nur die Systemschrift SF Pro (Statusleiste, „Zurück“, Profil-Liste) ist durch Inter von Google Fonts ersetzt.
+
+## Berechnet wie im Code
+Zeiten in Ortszeit des Flughafens (LH 400 an 12:55 New York, erwartet 13:10), Umstieg Frankfurt 110 min → 45 min Weg,
+Gateschluss 20 min, Puffer 45 min = „gut“, Achse maßstäblich (Punkte bei 0 / 40,9 % / 81,8 %); Rechte nach `Eu261.evaluate`
+(EW 9581: 1.458 km, +3 h 41 min, Grund offen → 250 €; LX 1571 annulliert, 2 Tage vorher → 250 €; LH 400 erscheint in
+„Rechte“, weil die Ankunft genau 15 min später ist); Logbuch nur geflogene Flüge 2026 (2 Flüge, 3763 km, 6H).
+
+## Wo geraten werden musste
+- **SwiftUI-Standardwerte:** Zeilenhöhe der Schriften (CSS `line-height: normal`), Standardabstand 8 pt in `HStack`
+  (PageTitle + BEISPIEL), Schattenweichheit (`radius 10` als CSS-Unschärfe 20 px), „continuous“-Ecken als normale Rundung.
+- **Systemteile:** Statusleiste (47 pt), Navigationsleiste im Detail (44 pt, „‹ Zurück“, weil der Startbildschirm keinen
+  Titel hat), Home-Balken 34 pt, Menüleiste 6 + 50 + 34 pt.
+- **SF-Symbole** (airplane, magnifyingglass, scalemass, book.closed, person, calendar, barcode.viewfinder, Profil-Symbole) sind von Hand
+  nachgezeichnet, nur ähnlich.
+- **Profil („Ich“):** Die Liste ist der iOS-Standard „insetGrouped“ in Systemschrift und Systemgrau, nicht im Taktlinie-Stil.
+  Ränder (20 pt außen, 16 pt innen), Abstände zwischen Abschnitten (35 pt) und Großbuchstaben der Überschriften sind
+  übliche iOS-17-Werte, nicht gemessen. Annahmen: Symbole und Schalter in Akzentfarbe (wegen `.tint`), Auswahlwerte grau.
+- **Datumsformate** wie Apple sie für Deutsch liefert („Mi., 16. Dez.“, „Mittwoch, 16.12.“, „Sa., 13. Juni“) angenommen.
+- **Tageskarten:** „Heute“ an den linken Rand gerollt (`scrollTo(.leading)`), „Gestern“ dadurch verdeckt.
+
+## Auffällig beim Nachbauen (für den Code, nicht geändert)
+- Im Profil zeigt der Abo-Block des Kerns „Auswertungen gehören zu Premium“ (Text für Foto-Apps) – passt nicht zu Avinota.
+- Die Profil-Liste hat einen anderen Hintergrund (Systemgrau) als die übrigen Reiter (`Palette.paper`).
+- Die Kerben der Bordkarte sitzen fast ganz über/unter der Karte (Mitte 2 pt außerhalb), wirken eher wie Knöpfe als wie Kerben.
