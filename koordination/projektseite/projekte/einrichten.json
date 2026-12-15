@@ -18,7 +18,7 @@
   },
   "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
   "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
-  "stand": "Konto 2: Name „Etapio“ eingebaut (App, 8 Sprachen, Store); Logo Runde 1 (Claude 4 Entwürfe, Astra eingereiht); Meine Räume nach gemeinsamer Wahl umgebaut; neue Funktionen Stil aus Foto + Farbkarte teilen; erster Prüflauf läuft.",
+  "stand": "Konto 2: Name „Etapio“ eingebaut (App, 8 Sprachen, Store); Logo Runde 1 (Claude 4 Entwürfe, Astra eingereiht); Meine Räume nach gemeinsamer Wahl umgebaut; neue Funktionen Stil aus Foto + Farbkarte teilen; erster Prüflauf grün.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
   "naechstes": "Prüflauf auswerten und Fehler beheben; Astra-Logo auswerten und App-Symbol setzen; alle-1/-4 auswerten.",
@@ -483,9 +483,9 @@
       "nr": 23,
       "phase": "Test",
       "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-      "status": "laeuft",
+      "status": "erledigt",
       "datum": "2026-12-15",
-      "ergebnis": "Erster Prüflauf gestartet (Zweig claude/einrichten-leitbild @98ed5203, eigene aktive_apps.txt nur auf diesem Zweig).",
+      "ergebnis": "Prüflauf 49437807275 grün: Bau + Tests Wohnidee (Etapio) bestanden.",
       "link": "",
       "stunden": 2
     },
@@ -823,6 +823,6 @@
     "Apps/Wohnidee/APP.md",
     "koordination/entscheidungen/einrichten.md"
   ],
-  "aktualisiert": "2026-12-15T02:20:00Z",
+  "aktualisiert": "2026-12-15T02:30:00Z",
   "von": "Einrichten mit KI (Konto 2)"
 }
