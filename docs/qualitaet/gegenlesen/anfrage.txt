@@ -449,3 +449,5 @@ frage-prio-design-etikami-v2-1: docs/qualitaet/gegenlesen/eingabe/design-etikami
 frage-symbol-hausaufgaben-2: docs/qualitaet/gegenlesen/eingabe/symbol-hausaufgaben-2-auftrag.md docs/qualitaet/gegenlesen/eingabe/symbol-hausaufgaben-2/symbol.png
 # Lauf: Astrologie (Aspekta) – Symbol, Astra entwirft + bewertet blind, Konto 2
 frage-symbol-astrologie-1: docs/qualitaet/gegenlesen/eingabe/symbol-astrologie-auftrag.md docs/qualitaet/gegenlesen/eingabe/symbol-astrologie/aspekt-a.svg docs/qualitaet/gegenlesen/eingabe/symbol-astrologie/aspekt-linie.svg docs/qualitaet/gegenlesen/eingabe/symbol-astrologie/aspekt-winkel.svg
+# Lauf: ManuLinea (uebersetzer, Ordner Zeilenweise) – Logo Runde 1: Blindbewertung K1–K5 + 3 Astra-Symbole, Konto 2
+frage-logo-manulinea-1: docs/qualitaet/gegenlesen/eingabe/logo-manulinea-auftrag.md docs/qualitaet/gegenlesen/eingabe/logo-manulinea/tafel-blind.jpg
