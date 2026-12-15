@@ -27,3 +27,14 @@ kein doppeltes Foto. Große Schrift: Ergebnis-Knöpfe stapeln, Reiter scrollen (
 
 **Claude-Platz 1: Auktionslicht** (vorläufig, Astra `frage-prio-design-fundwert-v2-1` läuft; Astra entwirft dort auch 3 eigene Stile).
 Bis zur Astra-Antwort wird Auktionslicht gebaut (Auftrag 22:00/23:25: nie warten, Platz 1 ohne Rückfrage).
+
+## Astra Runde 1 (`astra/antwort-runde1.md`, 0,76 $; sah Runde-2-Bilder mit altem Orange #FF5A1F)
+Blindtest: Galerie ja/menschlich/ähnlich (Homevia, Cal AI) · Kobalt ja/KI-Standard/nein · Auktionslicht nein (Kontrast)/menschlich/nein → keiner besteht.
+Punkte: Galerie 3,55 · Kobalt 3,35 · Auktionslicht 3,35. Astra-eigene Stile: **Wertklammer** (Kobalt #2049CE, Spanne in offenen Klammern, Klammer-Logo) 3,90,
+Nahsicht (Gelb) 3,55, Gegenprobe (Lila-Pink) 3,45. Astra-Platz 1: **Wertklammer**; Kritik: drei Farbvarianten statt Stile, Losnummer/Balken in allen,
+„Fairer Kauf“ zu weit, „Foto 1 von 4“ wirkt wie Pflicht, Gratis-Balken missverständlich, Speicher-Aussage widersprüchlich.
+
+## Stellungnahme Claude / Runde 2 (`gen2.py` → `jpg2/`)
+Wertklammer übernommen (macht „Spanne statt Preis“ zur Marke, stärker als Losnummer). Strittig nur die Akzentfarbe: Claude-Prüfer nannte Kobalt 2× „Banking-Standard“.
+Runde 2: Wertklammer Kobalt #2049CE (Astra) · Wertklammer Orange #CC3F0B (Claude, Weiß darauf 4,9:1) · Galerie als Kontrolle; alle mit Astras 5 Verbesserungen und
+absichtlich unaufgeräumten Handyfotos. Astra-Zeile `frage-prio-design-fundwert-v2-2`, Claude-Blindtest Runde 4 läuft.

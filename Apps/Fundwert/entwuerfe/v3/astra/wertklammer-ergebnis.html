@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+  <title>Estimaro – Schätzung</title>
+</head>
+<body style="margin:0;background:#E5E8EE;color:#151923;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;">
+
+<div style="width:390px;max-width:100%;height:844px;
+  margin:0 auto;background:#F6F7FA;display:flex;
+  flex-direction:column;overflow:hidden;box-sizing:border-box;">
+
+  <!-- Statusleiste -->
+  <div style="height:44px;flex-shrink:0;display:flex;
+    align-items:center;justify-content:space-between;
+    padding:0 24px 0 30px;box-sizing:border-box;">
+    <span style="font-size:16px;font-weight:650;">9:41</span>
+    <svg width="73" height="18" viewBox="0 0 73 18"
+         aria-hidden="true">
+      <g fill="#151923">
+        <rect x="0" y="11" width="3" height="4" rx="1"/>
+        <rect x="5" y="8" width="3" height="7" rx="1"/>
+        <rect x="10" y="5" width="3" height="10" rx="1"/>
+        <rect x="15" y="2" width="3" height="13" rx="1"/>
+      </g>
+      <path d="M24 5Q32-2 40 5M27 8Q32 3 37 8
+        M30 11Q32 9 34 11"
+        fill="none" stroke="#151923" stroke-width="2.2"
+        stroke-linecap="round"/>
+      <circle cx="32" cy="14" r="1.4" fill="#151923"/>
+      <rect x="46" y="3" width="23" height="12" rx="3"
+        fill="none" stroke="#151923" stroke-opacity=".55"/>
+      <rect x="48" y="5" width="19" height="8" rx="1.5"
+        fill="#151923"/>
+      <rect x="70.5" y="7" width="2" height="4" rx="1"
+        fill="#151923"/>
+    </svg>
+  </div>
+
+  <!-- Kopfzeile -->
+  <header style="height:44px;flex-shrink:0;
+    padding:0 10px;display:flex;align-items:center;
+    justify-content:space-between;">
+    <button type="button" aria-label="Zurück"
+      style="width:44px;height:44px;display:flex;
+      align-items:center;justify-content:center;
+      background:none;border:0;color:#151923;">
+      <svg width="13" height="23" viewBox="0 0 13 23"
+           fill="none" stroke="currentColor" stroke-width="2.1"
+           stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true">
+        <path d="M11 2L2 11.5L11 21"/>
+      </svg>
+    </button>
+
+    <span style="font-size:17px;font-weight:600;">
+      Schätzung
+    </span>
+
+    <button type="button" aria-label="Schätzung teilen"
+      style="width:44px;height:44px;display:flex;
+      align-items:center;justify-content:center;
+      background:none;border:0;color:#151923;">
+      <svg width="24" height="24" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true">
+        <path d="M12 15V2M7 7L12 2L17 7"/>
+        <path d="M7 10H5Q3 10 3 12V20Q3 22 5 22
+          H19Q21 22 21 20V12Q21 10 19 10H17"/>
+      </svg>
+    </button>
+  </header>
+
+  <main style="flex:1;min-height:0;overflow:auto;
+    padding:0 20px 16px;">
+
+    <!-- Objekt und Einordnung -->
+    <section style="display:flex;align-items:center;
+      gap:16px;margin:10px 0 14px;">
+      <div role="img" aria-label="Fotoplatzhalter Deckelvase"
+        style="width:88px;height:88px;flex-shrink:0;
+        border-radius:18px;background:#E5E8ED;display:flex;
+        align-items:center;justify-content:center;">
+        <svg width="52" height="78" viewBox="0 0 86 136"
+             aria-hidden="true">
+          <ellipse cx="43" cy="123" rx="25" ry="4"
+            fill="#D3D7DE"/>
+          <g fill="none" stroke="#B9C0CA" stroke-width="4">
+            <path d="M27 43C5 31 10 69 22 73"/>
+            <path d="M59 43C81 31 76 69 64 73"/>
+          </g>
+          <path d="M31 28H55L54 38
+            C75 52 75 78 57 93L51 107
+            L58 115V121H28V115L35 107L29 93
+            C11 78 11 52 32 38Z"
+            fill="#BEC5CF"/>
+          <path d="M28 25Q29 17 38 16L40 10
+            H46L48 16Q57 17 58 25Z"
+            fill="#B4BCC8"/>
+          <rect x="26" y="25" width="34" height="4"
+            rx="2" fill="#AAB3C0"/>
+          <ellipse cx="43" cy="68" rx="16" ry="21"
+            fill="#D2D7DF"/>
+          <path d="M30 115H56" stroke="#AAB3C0"
+            stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div style="flex:1;min-width:0;">
+        <h1 style="margin:0 0 4px;font-size:25px;
+          letter-spacing:-.75px;font-weight:700;line-height:30px;">
+          Deckelvase
+        </h1>
+        <p style="margin:0;color:#50596A;font-size:16px;
+          line-height:22px;">
+          Porzellan im Louis-seize-Stil<br>
+          Vermutlich 1870–1900
+        </p>
+      </div>
+    </section>
+
+    <!-- Herzstück: geschätzte Wertspanne -->
+    <section aria-label="Geschätzter Wert"
+      style="background:#FFF;border:1px solid #ECEDF0;
+      border-radius:22px;padding:16px 18px 4px;">
+
+      <div style="text-align:center;font-size:16px;
+        color:#50596A;line-height:21px;">
+        Privatverkauf · Deutschland
+      </div>
+
+      <!-- Markenmotiv: große Wertklammer -->
+      <div aria-label="Geschätzte Wertspanne 80 bis 140 Euro"
+        style="display:flex;align-items:center;
+        justify-content:center;gap:13px;margin:5px 0 13px;
+        white-space:nowrap;">
+        <svg width="14" height="47" viewBox="0 0 14 47"
+             fill="none" stroke="#2049CE" stroke-width="2.8"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M12 2H7Q2 2 2 7V40Q2 45 7 45H12"/>
+        </svg>
+        <span style="font-size:49px;line-height:56px;
+          font-weight:300;letter-spacing:-2.1px;
+          font-variant-numeric:tabular-nums;">
+          80–140 €
+        </span>
+        <svg width="14" height="47" viewBox="0 0 14 47"
+             fill="none" stroke="#2049CE" stroke-width="2.8"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M2 2H7Q12 2 12 7V40Q12 45 7 45H2"/>
+        </svg>
+      </div>
+
+      <div style="height:1px;background:#ECEDF0;"></div>
+
+      <!-- Unsicherheit und nächste sinnvolle Handlung -->
+      <div style="padding-top:12px;">
+        <p style="margin:0;font-size:17px;
+          font-weight:600;line-height:22px;">
+          Sicherheit: mittel
+        </p>
+        <p style="margin:3px 0 0;color:#50596A;
+          font-size:16px;line-height:21px;">
+          Der Boden ist nicht zu sehen.
+        </p>
+        <button type="button" style="display:flex;
+          align-items:center;gap:8px;min-height:44px;
+          border:0;background:transparent;padding:0;
+          color:#2049CE;font:inherit;font-size:16px;
+          font-weight:600;">
+          <svg width="21" height="21" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M4 7H7L9 4H15L17 7H20Q22 7 22 9
+              V18Q22 20 20 20H4Q2 20 2 18V9Q2 7 4 7Z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          Boden fotografieren
+        </button>
+      </div>
+    </section>
+
+    <!-- Standpreis: klar von der Schätzung getrennt -->
+    <section aria-label="Flohmarktvergleich"
+      style="background:#FFF;border:1px solid #ECEDF0;
+      border-radius:20px;padding:14px 16px;margin-top:12px;">
+      <div style="display:flex;align-items:baseline;
+        justify-content:space-between;gap:6px;flex-wrap:wrap;">
+        <h2 style="margin:0;font-size:17px;
+          font-weight:650;line-height:23px;letter-spacing:-.2px;">
+          Standpreis: 60 €
+        </h2>
+        <span style="font-size:15px;font-weight:500;
+          color:#50596A;line-height:21px;">
+          Unter der Spanne
+        </span>
+      </div>
+      <p style="font-size:16px;line-height:21px;
+        margin:5px 0 0;color:#50596A;">
+        Vor dem Kauf auf Risse und Spuren von
+        Reparaturen achten.
+      </p>
+    </section>
+
+    <!-- Aufklappbare Vertiefung -->
+    <section aria-label="Einzelheiten zur Schätzung"
+      style="margin-top:12px;background:#FFF;
+      border:1px solid #ECEDF0;border-radius:20px;
+      padding:0 16px;">
+
+      <details>
+        <summary style="min-height:49px;display:flex;
+          align-items:center;gap:8px;cursor:pointer;
+          list-style:none;font-size:16px;font-weight:600;">
+          <span style="flex:1;">Original oder Nachbau?</span>
+          <span style="font-size:15px;font-weight:400;
+            color:#50596A;">Offen</span>
+          <svg width="14" height="8" viewBox="0 0 14 8"
+               fill="none" stroke="#687385" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M1 1L7 7L13 1"/>
+          </svg>
+        </summary>
+        <p style="margin:0 0 16px;font-size:16px;
+          color:#50596A;line-height:23px;">
+          Das Foto reicht für einen Echtheitsnachweis nicht aus.
+          Prüfe Bodenmarke, Material und Verarbeitung.
+          Auch eine vorhandene Marke ist allein kein Beweis.
+        </p>
+      </details>
+
+      <div style="height:1px;background:#ECEDF0;"></div>
+
+      <details>
+        <summary style="min-height:49px;display:flex;
+          align-items:center;gap:8px;cursor:pointer;
+          list-style:none;font-size:16px;font-weight:600;">
+          <span style="flex:1;">Woran erkannt?</span>
+          <svg width="14" height="8" viewBox="0 0 14 8"
+               fill="none" stroke="#687385" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M1 1L7 7L13 1"/>
+          </svg>
+        </summary>
+        <p style="margin:0 0 16px;font-size:16px;
+          color:#50596A;line-height:23px;">
+          Die Form, der Deckel und das Golddekor sprechen
+          für eine dekorative Porzellanvase. Der Hersteller
+          lässt sich aus der Vorderansicht nicht sicher bestimmen.
+        </p>
+      </details>
+
+      <div style="height:1px;background:#ECEDF0;"></div>
+
+      <details>
+        <summary style="min-height:49px;display:flex;
+          align-items:center;gap:8px;cursor:pointer;
+          list-style:none;font-size:16px;font-weight:600;">
+          <span style="flex:1;">Alter und Herkunft</span>
+          <svg width="14" height="8" viewBox="0 0 14 8"
+               fill="none" stroke="#687385" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M1 1L7 7L13 1"/>
+          </svg>
+        </summary>
+        <p style="margin:0 0 16px;font-size:16px;
+          color:#50596A;line-height:23px;">
+          Die Datierung ist eine vorläufige stilistische
+          Einordnung. Ein späterer Nachbau ist möglich.
+          Die Herkunft bleibt ungeklärt.
+        </p>
+      </details>
+
+      <div style="height:1px;background:#ECEDF0;"></div>
+
+      <details>
+        <summary style="min-height:49px;display:flex;
+          align-items:center;gap:8px;cursor:pointer;
+          list-style:none;font-size:16px;font-weight:600;">
+          <span style="flex:1;">Pflege und Verkauf</span>
+          <svg width="14" height="8" viewBox="0 0 14 8"
+               fill="none" stroke="#687385" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M1 1L7 7L13 1"/>
+          </svg>
+        </summary>
+        <p style="margin:0 0 16px;font-size:16px;
+          color:#50596A;line-height:23px;">
+          Empfindliches Dekor nicht mit scheuernden Mitteln
+          reinigen. Vor dem Verkauf Zustand und sichtbare
+          Beschädigungen dokumentieren.
+        </p>
+      </details>
+    </section>
+  </main>
+
+  <!-- Eine dominante Hauptaktion -->
+  <footer style="flex-shrink:0;background:#FFF;
+    border-top:1px solid #ECEDF0;
+    padding:10px 20px 8px;box-sizing:border-box;">
+    <button type="button" style="width:100%;
+      min-height:56px;border:0;border-radius:99px;
+      background:#2049CE;color:#FFF;
+      display:flex;align-items:center;justify-content:center;
+      gap:10px;font:inherit;font-size:18px;font-weight:600;">
+      <svg width="22" height="22" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="1.9"
+           stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="2"/>
+        <rect x="14" y="3" width="7" height="7" rx="2"/>
+        <rect x="3" y="14" width="7" height="7" rx="2"/>
+        <path d="M17.5 14V21M14 17.5H21"/>
+      </svg>
+      In die Sammlung
+    </button>
+    <div aria-hidden="true" style="width:134px;height:5px;
+      background:#151923;border-radius:10px;
+      margin:18px auto 0;"></div>
+  </footer>
+</div>
+</body>
+</html>
