@@ -16,3 +16,6 @@
 - 2026-12-14 23:10 Wien · Entscheidung (Claude + Astra, Nachtrag 19:40) · **App-Symbol „Meldelicht“**: vier Richtungstasten um eine gelbe Lampe
   (Astra frage-logo-schaltpult-1 Platz 1, 24/25; Claude-Vergleich bei 29/60 px bestätigt). Mit Astras Verbesserung (breitere Tasten) gebaut,
   Apps/Schaltpult/marke/logo/logo-J-meldelicht-*.svg. Grundsatz daraus: Gelb = „hier geht es weiter“, nur für die nächste Handlung.
+- 2026-12-15 03:30 Wien · Annahme (Chat, Projektstandard Design 23:25 vorab freigegeben) · Stil „Bereitschaftslicht“: Weiß/#F6F7F9, SF Pro, Akzent Signalgrün
+  #087F55 (frei laut Stilregister; Gelb war an VentoMap vergeben), schwarzer Pillenknopf, hell+dunkel. App-Symbol Meldelicht in Schwarz/Grün auf Weiß.
+  Eingebaut a912d7e8; Blindtest Astra frage-prio-design-zapuno-v2-1 + Claude-Prüfer läuft. Astra frage-design-schaltpult-entwurf-1 (alter Stellwerk-Stil) dadurch überholt.

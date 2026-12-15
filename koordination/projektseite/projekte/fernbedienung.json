@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "Smart Fernbedienung Universal (Abgleich: TV Remote - Universal Control)",
   "kurz": "Zapuno: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
-  "aktualisiert": "2026-12-14T23:15:00+01:00",
+  "aktualisiert": "2026-12-15T03:40:00+01:00",
   "von": "1 App-Programmierung › TV-Fernbedienung (Teil 4)",
   "ampel": "gruen",
-  "fortschritt": 60,
-  "stand": "Teil 4: App-Symbol entschieden (Claude + Astra einig): „Meldelicht“ – vier Richtungstasten um eine gelbe Lampe. Google TV mit Texteingabe. Prüflauf für alle Änderungen wartet in der Mac-Warteschlange.",
+  "fortschritt": 62,
+  "stand": "Teil 4: Ganze App auf den neuen leichten Stil umgestellt (weiß, Systemschrift, Signalgrün nur für die OK-Lampe, schwarzer Hauptknopf, hell und dunkel); App-Symbol in neuen Farben. Bau läuft; Blindtest durch Astra und einen zweiten Prüfer läuft.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf auswerten, Astra-Ergebnis zu den Bildschirm-Entwürfen einarbeiten, dann TestFlight.",
+  "naechstes": "Bau prüfen, Blindtest-Ergebnis einarbeiten, dann TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -450,6 +450,12 @@
       "ergebnis": "Meldelicht (Astra 24/25)",
       "stunden": 1,
       "stunden_ist": 0.5
+    },
+    {
+      "titel": "Design v2 nach Projektstandard (leicht, Cal AI) einbauen + Blindtest Claude/Astra",
+      "status": "in_arbeit",
+      "datum": "2026-12-15",
+      "stunden": 3
     }
   ],
   "meilensteine": [
@@ -506,6 +512,10 @@
     {
       "datum": "2026-12-14",
       "text": "App-Symbol „Meldelicht“ (Claude + Astra), Gelb nur für die nächste Handlung"
+    },
+    {
+      "datum": "2026-12-15",
+      "text": "Stil „Bereitschaftslicht“ nach Projektstandard Design: Akzent Signalgrün #087F55, schwarzer Pillenknopf"
     }
   ],
   "verlauf": [
@@ -550,6 +560,13 @@
       "zweig": "claude/fernbedienung-leitbild",
       "fassung": "1",
       "datum": "2026-12-14"
+    },
+    {
+      "titel": "Design v2 leicht (4 Bildschirme)",
+      "repo_pfad": "Apps/Schaltpult/entwuerfe/bilder/v2-leicht.png",
+      "zweig": "claude/fernbedienung-leitbild",
+      "fassung": "v2",
+      "datum": "2026-12-15"
     }
   ],
   "leitbild_info": {

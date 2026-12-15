@@ -1,0 +1,22 @@
+{
+  "id": "fernbedienung-entwuerfe-v2",
+  "projekt": "fernbedienung",
+  "status": "offen",
+  "titel": "Zapuno: neuer leichter Stil (Runde v2, zum Ansehen)",
+  "text": "Nach Ihrer Vorgabe „leicht und modern wie Cal AI, nicht schwer, nicht KI-Look“ ist Zapuno umgebaut: weißer bzw. kühl-heller Grund, weiße Karten mit ganz leichtem Schatten, iPhone-Systemschrift, schwarzer Hauptknopf in Pillenform, als einzige Farbe ein Signalgrün wie das Bereitschaftslicht am Fernseher (nur für die runde OK-Taste, den aktiven Fernseher und „verbunden“). Hell und dunkel. Das App-Symbol behält die mit Astra entschiedene Form (vier Tasten um eine Lampe), jetzt schwarz-grün auf Weiß. Ein unabhängiger Prüfer und Astra machen den Blindtest; weicht Astra ab, gibt es bis zu zwei weitere Runden. Vorab freigegeben, Sie können jederzeit anders wählen.",
+  "bildschirme": [
+    {
+      "name": "Fernbedienung hell, dunkel, Geräte, Typenschild-Ergebnis",
+      "bild_repo": "Apps/Schaltpult/entwuerfe/bilder/v2-leicht.png",
+      "zweig": "claude/fernbedienung-leitbild",
+      "html_repo": "Apps/Schaltpult/entwuerfe/v2-leicht.html"
+    },
+    {
+      "name": "App-Symbol",
+      "bild_repo": "Apps/Schaltpult/marke/logo/vergleich-K-klein.png",
+      "zweig": "claude/fernbedienung-leitbild"
+    }
+  ],
+  "empfehlung": "Bereitschaftslicht (eingebaut)",
+  "datum": "2026-12-15"
+}
