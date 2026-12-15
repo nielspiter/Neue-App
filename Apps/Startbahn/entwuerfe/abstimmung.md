@@ -45,3 +45,11 @@ Status nur bei Ausnahmen als Marke, sonst grüner Punkt + grauer Text; Bordkarte
 Tageskarten leicht (Tönung statt Vollfläche); Ich mit App-Schrift, hellem Grund, normaler Überschrift; verständlicher Beispiel-Hinweis.
 Offen (Kern, darf die App nicht ändern): Abo-Band im Ich-Reiter, Text „Auswertungen gehören zu Premium“ im Fragebogen → an die Steuerung gemeldet.
 Nächster Schritt: zweite Blindprüfung (neuer Unter-Agent) + Astra `frage-design-flugtracker-3` mit denselben Bildern.
+
+## Blindprüfung 2 (15.12.2026 ~05:00 Wien, neuer Claude-Unter-Agent)
+Ergebnis **66/100** (a) teilweise, (b) gemischt, (c) teilweise: Orchidee nah an ManuLinea #A3229E und Fonotinta #8C1C9A (inzwischen im Stilregister).
+Farbkreis-Auswertung aller gebauten Akzente: freie Lücken nur bei Gelbgrün (83–137°), Gelb (47–83°), Orange-Gelb (22–45°) und Fuchsia (302–328°, schmal).
+Entscheidung (Annahme): Orchidee bleibt vorläufig nur für Bedienung; endgültiger Farbton wird mit Astra in `frage-design-flugtracker-3` entschieden (Teil 1 c).
+Umgesetzt (Commit 6cc572f7): Warnfarbe Bernstein #B45309 für Verspätung/Geld, Ziffern ohne Striche, Stand überall Punkt + Wort, „Jetzt fordern“ auf Rechte,
+Nummernfeld mit feiner Linie, Tageskarten ohne Rahmen, kräftigere Erdlinie, erkennbarer Jahr-Umschalter, Überschrift „Überblick“ im Ich-Reiter.
+Abo-Block im Ich-Reiter (Kern): Funkel-Symbol, „ABO“ in Großbuchstaben, dunkle Vollfläche → an die Steuerung gemeldet.
