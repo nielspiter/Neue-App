@@ -41,8 +41,8 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
 
 ## Stand 15.12. ca. 05:00 Wien (neuester)
 - Name **CookTab** (Claude + Astra einig); Anzeigename in der App gesetzt, Bundle-ID/Ordner unverändert. Hürde Markenprüfung in `koordination/HUERDEN.md`.
-- Design v3 Runde 2 (Speise-Zeichnungen `Views/DishView.swift` + `Logic/DishArt.swift`, Einkauf-Verzweigung, Rückfrage-Knöpfe, Kochmodus hell) eingebaut: c3da0382, Prüflauf 49455828748.
-  Vorläufiger Platz 1 (Claude-Prüfer bestanden; Astra nachholen). Offen: Wochenplan nach §6, lange Titel über Zeichnung, Zeichnung wechselt in der Prüfansicht.
+- Design v3 Runde 2 (Speise-Zeichnungen `Views/DishView.swift` + `Logic/DishArt.swift`, Einkauf-Verzweigung, Rückfrage-Knöpfe, Kochmodus hell) eingebaut: c3da0382, Prüflauf 49455828748 grün; danach 47713d3a (Wochenplan nach §6, lange Titel `FittedTitle`, festes Motiv `dishMotif`), Prüflauf 49478907275.
+  Bekannt: Motiv bleibt beim späteren Umbenennen gleich (bewusst). Vorläufiger Platz 1 (Claude-Prüfer bestanden; Astra nachholen). Offen: Wochenplan nach §6, lange Titel über Zeichnung, Zeichnung wechselt in der Prüfansicht.
 - **Astra-Guthaben leer** (15.12. ca. 02:50 UTC): gemeldet (GUTHABEN, Frage `astra-guthaben-1512`). Nachholen: `frage-design-rezepte-5`, `frage-logo-rezepte-1`
   (Zeilen stehen in anfrage.txt; nach dem Aufladen ggf. Lauf per workflow dispatch starten, wenn kein Lauf läuft).
 - Symbol: Claude-Entwürfe `marke/claude/` (Empfehlung Symbol 3 „C mit Reiter“); gemeinsame Wahl nach Astras Antwort.
