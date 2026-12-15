@@ -1,24 +1,24 @@
 {
   "id": "flugtracker",
-  "name": "Flug-Tracker (Startbahn)",
+  "name": "Flug-Tracker (Avinota)",
   "bereich_id": "apps",
   "zustaendig": "Konto 2",
   "leitbild": "Flighty – Live Flight Tracker",
   "kurz": "Eigene Flüge verfolgen, Logbuch, und bei Verspätung sofort sehen, ob Entschädigung (EU 261) zusteht.",
-  "aktualisiert": "2026-12-14T23:30",
+  "aktualisiert": "2026-12-15T02:55",
   "von": "1 App-Programmierung › Flug-Tracker (Konto 2)",
   "ampel": "gruen",
   "fortschritt": 35,
-  "stand": "Grundstil auf „leicht und modern“ umgestellt (Höhenluft: Weiß, Kobalt, große leichte Zeiten); App-Gerüst mit Beispieldaten, EU-261-Rechner, 8 Sprachen. Astra entwirft eigene Stile und Namen. Noch kein Prüflauf.",
+  "stand": "Name „Avinota“ und Grundstil „Taktlinie“ (leicht, modern, Himbeere) gemeinsam mit Astra gewählt und eingebaut; App mit Beispieldaten, EU-261-Rechner, 8 Sprachen. Noch kein Prüflauf.",
   "stand_datum": "2026-12-14",
-  "naechstes": "Astra-Ergebnisse (Stile, Name) einarbeiten, Prüflauf",
+  "naechstes": "Blindprüfung des Designs, Marken-Registerprüfung Avinota, Prüflauf",
   "niels_muss": "Später: Ja zu Kosten der Flugdaten (Frage).",
   "aufgaben": [
     {
       "titel": "Grundstil leicht und modern (22:55/23:00): 3 neue Claude-Stile, Platz 1 eingebaut, Astra ≥ 3 Stile + Blindurteil",
-      "status": "in_arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "Höhenluft eingebaut; Runde 1 nach entwuerfe/alt",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Taktlinie (Astra) gemeinsam Platz 1, eingebaut",
       "stunden": 3
     },
     {
@@ -133,9 +133,9 @@
       "nr": 12,
       "phase": "Entwürfe",
       "titel": "Entwürfe Satz B von einem zweiten Modell",
-      "status": "in_arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "Blinder Unter-Agent bewertet (Agentur 5/6); Astra entwirft + bewertet (Anfrage frage-design-flugtracker-1)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Astra: 3 Stile + Blindurteil",
       "link": ""
     },
     {
@@ -307,7 +307,7 @@
       "titel": "Hürde: Name „Startbahn“ prüfen",
       "status": "in_arbeit",
       "datum": "",
-      "ergebnis": "„Startbahn“ ist deutsch → neuer internationaler Name: Claude-Runde 1 (Platz 1 Paxly, vorläufig), Astra-Auftrag frage-name-flugtracker-1",
+      "ergebnis": "Avinota gewählt (Claude + Astra); Registerprüfung EUIPO/USPTO offen",
       "link": "",
       "stunden": 2
     },
@@ -355,10 +355,10 @@
     {
       "titel": "Entwürfe + Abstimmung",
       "soll": "5 Grundstile, Platz 1, Astra",
-      "ist": "Runde 2 (leicht und modern) gebaut, Astra läuft",
-      "status": "in_arbeit",
+      "ist": "Taktlinie + Avinota gewählt",
+      "status": "erledigt",
       "datum": "2026-12-15",
-      "schaetzung": true,
+      "schaetzung": false,
       "niels": ""
     },
     {
@@ -405,6 +405,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "Name Avinota und Grundstil Taktlinie mit Astra gewählt und eingebaut"
+    },
     {
       "datum": "2026-12-14",
       "text": "Grundstil Runde 2 „Höhenluft“ (leicht und modern) eingebaut, Bordkarte verworfen"

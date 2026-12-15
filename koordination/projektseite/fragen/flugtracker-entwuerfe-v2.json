@@ -2,12 +2,26 @@
  "id": "flugtracker-entwuerfe-v2",
  "projekt": "flugtracker",
  "art": "entscheidung",
- "frage": "Flug-Tracker Runde 2 (leicht und modern): Grundstil und Variante je Bildschirm – zum Ansehen",
- "warum": "Vorab freigegeben (Inhaber 18:15 und Auftrag 23:05): Platz 1 „Höhenluft“ ist schon in der App eingebaut. Astra entwirft eigene Stile, gemeinsame Blindwahl folgt; alles bleibt austauschbar.",
+ "frage": "Avinota (Flug-Tracker) Runde 2: Grundstil und Bildschirme – zum Ansehen",
+ "warum": "Vorab freigegeben: Gemeinsamer Platz 1 von Claude und Astra ist „Taktlinie“ (Höhenluft wirkte laut Astra nach KI-Standard). Neuer Name „Avinota“. Schon in der App eingebaut; alles bleibt austauschbar.",
  "stile": [
   {
-   "name": "Höhenluft",
+   "name": "Taktlinie (Astra)",
    "marke": "empfehlung",
+   "bild_repo": "Apps/Startbahn/entwuerfe/bilder/taktlinie-start.png",
+   "zweig": "claude/flugtracker-leitbild",
+   "text": "Gemeinsamer Platz 1: fast weiß, Himbeere als einziger Akzent, große leichte Zeit mit Zweistrich-Doppelpunkt, Umstieg als Zeitachse. In der App eingebaut."
+  },
+  {
+   "name": "Taktlinie – Rechte",
+   "marke": "",
+   "bild_repo": "Apps/Startbahn/entwuerfe/bilder/taktlinie-rechte.png",
+   "zweig": "claude/flugtracker-leitbild",
+   "text": "Astras Rechte-Bildschirm: Betrag groß, offene Ursache direkt darunter."
+  },
+  {
+   "name": "Höhenluft",
+   "marke": "",
    "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-start.png",
    "zweig": "claude/flugtracker-leitbild",
    "text": "Weiß, Kobaltblau, Koralle nur für Verspätung und Geld; große leichte Zeiten (Geist)."
