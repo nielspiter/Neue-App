@@ -1,15 +1,15 @@
-/* Lichtung – Texte (nl) */
+/* FotoSaldo – Texte (nl) */
 "access.allow" = "Toegang geven";
 "access.b1" = "Tekstherkenning vindt datum en soort in screenshots.";
 "access.b2" = "Scherpte en gezichten bepalen de beste foto van een serie.";
 "access.b3" = "Er wordt pas verwijderd na jouw en iOS’ bevestiging.";
 "access.body" = "Herkenning gebeurt met Apples beeldanalyse op de iPhone zelf, zonder internet en zonder account.";
 "access.continue" = "Verder";
-"access.denied" = "Toegang staat uit. Zonder foto’s kan Lichtung niets voorstellen.";
+"access.denied" = "Toegang staat uit. Zonder foto’s kan FotoSaldo niets voorstellen.";
 "access.kicker" = "Toegang tot foto’s";
-"access.limited" = "“Beperkte toegang” werkt ook: Lichtung ziet dan alleen de foto’s die je deelt.";
+"access.limited" = "“Beperkte toegang” werkt ook: FotoSaldo ziet dan alleen de foto’s die je deelt.";
 "access.settings" = "Toestaan in Instellingen";
-"access.title" = "Lichtung heeft je foto’s nodig";
+"access.title" = "FotoSaldo heeft je foto’s nodig";
 "action.close" = "Sluiten";
 "action.delete" = "Verwijderen …";
 "action.ok" = "OK";
@@ -23,7 +23,7 @@
 "balance.air" = "+%@ lucht";
 "balance.deleted" = "%d verwijderd –";
 "balance.done" = "Klaar";
-"balance.explain" = "Ruimte komt pas vrij na het legen van ‘Recent verwijderd’ – anders vanzelf na 30 dagen. Zo werkt iOS, Lichtung kan daar niet bij. Meteen gaat het zo:";
+"balance.explain" = "Ruimte komt pas vrij na het legen van ‘Recent verwijderd’ – anders vanzelf na 30 dagen. Zo werkt iOS, FotoSaldo kan daar niet bij. Meteen gaat het zo:";
 "balance.freed" = "verwijderd";
 "balance.inTrash" = "nu in ‘Recent verwijderd’";
 "balance.items" = "%d foto’s";
@@ -97,7 +97,7 @@
 "kind.reservation" = "Reservering";
 "kind.ticket" = "Ticket";
 "kind.voucher" = "Waardebon";
-"limit.body" = "Je hebt in %1$@ %2$d foto’s verwijderd. Bekijken blijft gratis – verwijderen weer vanaf %3$@ of nu met Lichtung Volledig.";
+"limit.body" = "Je hebt in %1$@ %2$d foto’s verwijderd. Bekijken blijft gratis – verwijderen weer vanaf %3$@ of nu met FotoSaldo Volledig.";
 "limit.fine" = "Geen weekabonnement, geen aftelklok. Altijd opzegbaar in iOS-instellingen; we herinneren je vóór het einde van de proefperiode.";
 "limit.later" = "Later – wachten tot %@";
 "limit.monthly" = "%@ / maand";
@@ -115,7 +115,7 @@
 "me.free" = "Gratis in %@";
 "me.free.note" = "Bekijken, megabytes en redenen zijn altijd gratis.";
 "me.free.value" = "%1$d van %2$d verwijderingen";
-"me.full" = "Lichtung Volledig bekijken";
+"me.full" = "FotoSaldo Volledig bekijken";
 "me.language" = "Taal";
 "me.language.system" = "Zoals de iPhone";
 "me.reminder" = "Maandronde";
@@ -155,7 +155,7 @@
 "paywall.b.pass" = "Maandronde";
 "paywall.b.reasons" = "Bekijken, megabytes, redenen";
 "paywall.free" = "Zonder abonnement: bekijken, megabytes en redenen altijd gratis, tot 150 foto’s per maand verwijderen.";
-"paywall.headline" = "Lichtung Volledig";
+"paywall.headline" = "FotoSaldo Volledig";
 "paywall.sub" = "Onbeperkt verwijderen. Geen weekabonnement, geen aftelklok.";
 "q.finish" = "Verder";
 "q.goal.screenshots" = "Te veel oude screenshots";
@@ -166,7 +166,7 @@
 "q.welcome.b1" = "Verlopen screenshots: instapkaarten, tickets, afhaalcodes met datum";
 "q.welcome.b2" = "Series: de beste foto blijft, met zichtbare reden";
 "q.welcome.b3" = "Alleen wat je bevestigt wordt verwijderd. iOS vraagt het nog eens.";
-"q.welcome.sub" = "Lichtung toont in echte megabytes wat uit je bibliotheek weg kan – en bij elk voorstel waarom.";
+"q.welcome.sub" = "FotoSaldo toont in echte megabytes wat uit je bibliotheek weg kan – en bij elk voorstel waarom.";
 "q.welcome.title" = "Opruimen, met een reden";
 "reason.bestFace" = "Beste gezicht";
 "reason.blurry" = "onscherp";
@@ -180,7 +180,7 @@
 "reason.yourChoice" = "Jouw keuze";
 "reminder.body" = "Vorige maand in vijf minuten: eerst verlopen, dan series.";
 "reminder.title" = "Maandronde";
-"scan.running" = "Lichtung bekijkt je bibliotheek …";
+"scan.running" = "FotoSaldo bekijkt je bibliotheek …";
 "scan.running.detail" = "Op de iPhone, zonder internet. Met veel foto’s duurt dit een paar minuten.";
 "series.back" = "← Series";
 "series.bar" = "%1$d weg · %2$@";
@@ -211,11 +211,11 @@
 "start.after" = "Daarna";
 "start.asOf" = "Stand %@";
 "start.check" = "Nu bekijken";
-"start.empty.body" = "Lichtung vond niets dat veilig weg kan. Trek omlaag om opnieuw te zoeken.";
+"start.empty.body" = "FotoSaldo vond niets dat veilig weg kan. Trek omlaag om opnieuw te zoeken.";
 "start.empty.title" = "Hier is het al opgeruimd.";
 "start.footer" = "%1$@ foto’s en video’s bekeken · %2$@ · som van echte bestandsgroottes";
 "start.kicker" = "Open plek · %@";
-"start.limited" = "Beperkte toegang: Lichtung ziet alleen de gedeelde foto’s.";
+"start.limited" = "Beperkte toegang: FotoSaldo ziet alleen de gedeelde foto’s.";
 "start.limited.change" = "Selectie wijzigen";
 "start.next" = "Hierna · %1$d van %2$d";
 "start.pass" = "Maandronde: nog %1$d in %2$@";

@@ -24,3 +24,10 @@ Runde 2: 15 Namen gemischt und ohne Herkunft (N01–N15) an Astra: frage-name-li
 
 Ergebnis folgt: Summe Claude + Astra, bei Gleichstand Schützbarkeit (C). Danach Symbol zum Siegernamen (Runde 3 nur bei Uneinigkeit).
 Markenprüfung (EUIPO/USPTO/App Store) bleibt Hürde H3 – vor Einreichung nur mit Niels' Ja.
+
+## Ergebnis Runde 2 (15.12.2026) – übernommen ohne Rückfrage (Regel 19:40)
+Summe Claude + Astra (je /20): **FotoSaldo 15+17 = 32** · FotoRondo 14+16 = 30 · Kadruno 14+15 = 29 · Fewer 16+13 = 29 · Tria 16+12 = 28 · Sortilo 15+14 = 29.
+Platz 1 **FotoSaldo** – Markenidee: „Die ehrliche Bilanz deiner Fotos: Du entscheidest, was bleibt, und siehst genau, wie viel Platz du zurückgewinnst.“
+Untertitel (Astra): DE „Fotos ausmisten, Platz sparen“; EN siehe frage-name-lichtung-2.md. Risiko: Saldo = Finanz/Ausverkauf (IT/PT) → Untertitel klärt.
+Umgesetzt: Anzeigename + alle Texte (8 Sprachen), „Monats-Lichtung“ → „Monatssaldo“. Ordner/Zweig/Bundle-Kennung bleiben „Lichtung“ (intern).
+Offen: Symbol zum Namen (Runde mit Astra), Markenprüfung H3.

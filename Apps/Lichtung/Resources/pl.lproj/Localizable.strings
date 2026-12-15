@@ -1,15 +1,15 @@
-/* Lichtung – Texte (pl) */
+/* FotoSaldo – Texte (pl) */
 "access.allow" = "Zezwól na dostęp";
 "access.b1" = "Rozpoznawanie tekstu znajduje datę i rodzaj na zrzutach.";
 "access.b2" = "Ostrość i twarze wybierają najlepsze zdjęcie serii.";
 "access.b3" = "Nic nie zostanie usunięte bez twojego i iOS potwierdzenia.";
 "access.body" = "Rozpoznawanie działa dzięki analizie obrazu Apple bezpośrednio na iPhonie, bez internetu i konta.";
 "access.continue" = "Dalej";
-"access.denied" = "Dostęp jest wyłączony. Bez zdjęć Lichtung nic nie zaproponuje.";
+"access.denied" = "Dostęp jest wyłączony. Bez zdjęć FotoSaldo nic nie zaproponuje.";
 "access.kicker" = "Dostęp do zdjęć";
-"access.limited" = "„Ograniczony dostęp” też działa: Lichtung widzi wtedy tylko udostępnione zdjęcia.";
+"access.limited" = "„Ograniczony dostęp” też działa: FotoSaldo widzi wtedy tylko udostępnione zdjęcia.";
 "access.settings" = "Zezwól w Ustawieniach";
-"access.title" = "Lichtung potrzebuje twoich zdjęć";
+"access.title" = "FotoSaldo potrzebuje twoich zdjęć";
 "action.close" = "Zamknij";
 "action.delete" = "Usuń …";
 "action.ok" = "OK";
@@ -23,7 +23,7 @@
 "balance.air" = "+%@ luzu";
 "balance.deleted" = "Usunięto: %d –";
 "balance.done" = "Gotowe";
-"balance.explain" = "Miejsce zwolni się dopiero po opróżnieniu „Ostatnio usunięte” – inaczej samo po 30 dniach. Tak działa iOS, Lichtung nie ma tam dostępu. Od razu można tak:";
+"balance.explain" = "Miejsce zwolni się dopiero po opróżnieniu „Ostatnio usunięte” – inaczej samo po 30 dniach. Tak działa iOS, FotoSaldo nie ma tam dostępu. Od razu można tak:";
 "balance.freed" = "usunięto";
 "balance.inTrash" = "teraz w „Ostatnio usunięte”";
 "balance.items" = "zdjęcia: %d";
@@ -97,7 +97,7 @@
 "kind.reservation" = "Rezerwacja";
 "kind.ticket" = "Bilet";
 "kind.voucher" = "Kupon";
-"limit.body" = "W miesiącu %1$@ usunięto %2$d zdjęć. Przeglądanie jest dalej za darmo – usuwanie znów od %3$@ albo teraz z Lichtung Pełny.";
+"limit.body" = "W miesiącu %1$@ usunięto %2$d zdjęć. Przeglądanie jest dalej za darmo – usuwanie znów od %3$@ albo teraz z FotoSaldo Pełny.";
 "limit.fine" = "Bez planu tygodniowego i odliczania. Rezygnacja w każdej chwili w Ustawieniach iOS; przypomnimy przed końcem okresu próbnego.";
 "limit.later" = "Później – poczekaj do %@";
 "limit.monthly" = "%@ / miesiąc";
@@ -115,7 +115,7 @@
 "me.free" = "Za darmo: %@";
 "me.free.note" = "Przeglądanie, megabajty i powody są zawsze za darmo.";
 "me.free.value" = "%1$d z %2$d usunięć";
-"me.full" = "Zobacz Lichtung Pełny";
+"me.full" = "Zobacz FotoSaldo Pełny";
 "me.language" = "Język";
 "me.language.system" = "Jak iPhone";
 "me.reminder" = "Przegląd miesiąca";
@@ -155,7 +155,7 @@
 "paywall.b.pass" = "Przegląd miesiąca";
 "paywall.b.reasons" = "Przegląd, megabajty, powody";
 "paywall.free" = "Bez subskrypcji: przegląd, megabajty i powody zawsze za darmo, do 150 usuniętych zdjęć miesięcznie.";
-"paywall.headline" = "Lichtung Pełny";
+"paywall.headline" = "FotoSaldo Pełny";
 "paywall.sub" = "Usuwanie bez limitu. Bez planu tygodniowego i odliczania.";
 "q.finish" = "Dalej";
 "q.goal.screenshots" = "Za dużo starych zrzutów";
@@ -166,7 +166,7 @@
 "q.welcome.b1" = "Wygasłe zrzuty: karty pokładowe, bilety, kody odbioru z datą";
 "q.welcome.b2" = "Serie: najlepsze zdjęcie zostaje, z widocznym powodem";
 "q.welcome.b3" = "Usuwane jest tylko to, co potwierdzisz. iOS zapyta jeszcze raz.";
-"q.welcome.sub" = "Lichtung pokazuje w prawdziwych megabajtach, co może zniknąć z biblioteki – i przy każdej propozycji dlaczego.";
+"q.welcome.sub" = "FotoSaldo pokazuje w prawdziwych megabajtach, co może zniknąć z biblioteki – i przy każdej propozycji dlaczego.";
 "q.welcome.title" = "Porządki z uzasadnieniem";
 "reason.bestFace" = "Najlepsza twarz";
 "reason.blurry" = "nieostre";
@@ -180,7 +180,7 @@
 "reason.yourChoice" = "Twój wybór";
 "reminder.body" = "Ostatni miesiąc w pięć minut: najpierw wygasłe, potem serie.";
 "reminder.title" = "Przegląd miesiąca";
-"scan.running" = "Lichtung przegląda twoją bibliotekę …";
+"scan.running" = "FotoSaldo przegląda twoją bibliotekę …";
 "scan.running.detail" = "Na iPhonie, bez internetu. Przy wielu zdjęciach trwa to kilka minut.";
 "series.back" = "← Serie";
 "series.bar" = "%1$d do usunięcia · %2$@";
@@ -211,11 +211,11 @@
 "start.after" = "Potem";
 "start.asOf" = "Stan %@";
 "start.check" = "Sprawdź teraz";
-"start.empty.body" = "Lichtung nie znalazł nic, co można bezpiecznie usunąć. Przeciągnij w dół, aby szukać ponownie.";
+"start.empty.body" = "FotoSaldo nie znalazł nic, co można bezpiecznie usunąć. Przeciągnij w dół, aby szukać ponownie.";
 "start.empty.title" = "Tu już jest porządek.";
 "start.footer" = "Sprawdzono %1$@ zdjęć i filmów · %2$@ · suma prawdziwych rozmiarów";
 "start.kicker" = "Polana · %@";
-"start.limited" = "Ograniczony dostęp: Lichtung widzi tylko udostępnione zdjęcia.";
+"start.limited" = "Ograniczony dostęp: FotoSaldo widzi tylko udostępnione zdjęcia.";
 "start.limited.change" = "Zmień wybór";
 "start.next" = "Następne · %1$d z %2$d";
 "start.pass" = "Przegląd miesiąca: zostało %1$d w %2$@";

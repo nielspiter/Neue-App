@@ -1,15 +1,15 @@
-/* Lichtung – Texte (it) */
+/* FotoSaldo – Texte (it) */
 "access.allow" = "Consenti accesso";
 "access.b1" = "Il riconoscimento del testo trova data e tipo negli screenshot.";
 "access.b2" = "Nitidezza e volti scelgono la foto migliore di una serie.";
 "access.b3" = "Nulla viene eliminato senza la tua conferma e quella di iOS.";
 "access.body" = "Il riconoscimento usa l’analisi immagini di Apple direttamente sull’iPhone, senza internet né account.";
 "access.continue" = "Continua";
-"access.denied" = "L’accesso è disattivato. Senza foto Lichtung non può proporre nulla.";
+"access.denied" = "L’accesso è disattivato. Senza foto FotoSaldo non può proporre nulla.";
 "access.kicker" = "Accesso alle foto";
-"access.limited" = "Anche l’«accesso limitato» va bene: Lichtung vede solo le foto che condividi.";
+"access.limited" = "Anche l’«accesso limitato» va bene: FotoSaldo vede solo le foto che condividi.";
 "access.settings" = "Consenti in Impostazioni";
-"access.title" = "Lichtung ha bisogno delle tue foto";
+"access.title" = "FotoSaldo ha bisogno delle tue foto";
 "action.close" = "Chiudi";
 "action.delete" = "Elimina …";
 "action.ok" = "OK";
@@ -23,7 +23,7 @@
 "balance.air" = "+%@ di spazio";
 "balance.deleted" = "%d eliminate –";
 "balance.done" = "Fine";
-"balance.explain" = "Lo spazio si libera solo svuotando «Eliminati di recente», altrimenti dopo 30 giorni. Funziona così in iOS, Lichtung non può accedervi. Per farlo subito:";
+"balance.explain" = "Lo spazio si libera solo svuotando «Eliminati di recente», altrimenti dopo 30 giorni. Funziona così in iOS, FotoSaldo non può accedervi. Per farlo subito:";
 "balance.freed" = "eliminato";
 "balance.inTrash" = "ora in «Eliminati di recente»";
 "balance.items" = "%d foto";
@@ -97,7 +97,7 @@
 "kind.reservation" = "Prenotazione";
 "kind.ticket" = "Biglietto";
 "kind.voucher" = "Buono";
-"limit.body" = "Hai eliminato %2$d foto a %1$@. Sfogliare resta gratis – eliminare di nuovo dal %3$@ o subito con Lichtung Completo.";
+"limit.body" = "Hai eliminato %2$d foto a %1$@. Sfogliare resta gratis – eliminare di nuovo dal %3$@ o subito con FotoSaldo Completo.";
 "limit.fine" = "Niente abbonamento settimanale né countdown. Disdici quando vuoi in Impostazioni; ti avvisiamo prima della fine della prova.";
 "limit.later" = "Più tardi – aspetta il %@";
 "limit.monthly" = "%@ / mese";
@@ -115,7 +115,7 @@
 "me.free" = "Gratis a %@";
 "me.free.note" = "Revisione, megabyte e motivi sono sempre gratis.";
 "me.free.value" = "%1$d di %2$d eliminazioni";
-"me.full" = "Vedi Lichtung Completo";
+"me.full" = "Vedi FotoSaldo Completo";
 "me.language" = "Lingua";
 "me.language.system" = "Come l’iPhone";
 "me.reminder" = "Giro del mese";
@@ -155,7 +155,7 @@
 "paywall.b.pass" = "Giro del mese";
 "paywall.b.reasons" = "Revisione, megabyte, motivi";
 "paywall.free" = "Senza abbonamento: revisione, megabyte e motivi sempre gratis, fino a 150 foto eliminate al mese.";
-"paywall.headline" = "Lichtung Completo";
+"paywall.headline" = "FotoSaldo Completo";
 "paywall.sub" = "Eliminazioni illimitate. Niente settimanale, niente countdown.";
 "q.finish" = "Continua";
 "q.goal.screenshots" = "Troppi screenshot vecchi";
@@ -166,7 +166,7 @@
 "q.welcome.b1" = "Screenshot scaduti: carte d’imbarco, biglietti, codici di ritiro con data";
 "q.welcome.b2" = "Serie: resta la foto migliore, con un motivo visibile";
 "q.welcome.b3" = "Si elimina solo ciò che confermi. iOS chiede ancora.";
-"q.welcome.sub" = "Lichtung mostra in megabyte reali cosa può sparire dalla libreria, e perché, per ogni proposta.";
+"q.welcome.sub" = "FotoSaldo mostra in megabyte reali cosa può sparire dalla libreria, e perché, per ogni proposta.";
 "q.welcome.title" = "Riordinare, con un motivo";
 "reason.bestFace" = "Volto migliore";
 "reason.blurry" = "sfocata";
@@ -180,7 +180,7 @@
 "reason.yourChoice" = "Tua scelta";
 "reminder.body" = "Il mese scorso in cinque minuti: prima gli scaduti, poi le serie.";
 "reminder.title" = "Giro del mese";
-"scan.running" = "Lichtung sta esaminando la libreria …";
+"scan.running" = "FotoSaldo sta esaminando la libreria …";
 "scan.running.detail" = "Sull’iPhone, senza internet. Con molte foto ci vuole qualche minuto.";
 "series.back" = "← Serie";
 "series.bar" = "%1$d via · %2$@";
@@ -211,11 +211,11 @@
 "start.after" = "Dopo";
 "start.asOf" = "Alle %@";
 "start.check" = "Controlla ora";
-"start.empty.body" = "Lichtung non ha trovato nulla da eliminare con sicurezza. Trascina giù per cercare di nuovo.";
+"start.empty.body" = "FotoSaldo non ha trovato nulla da eliminare con sicurezza. Trascina giù per cercare di nuovo.";
 "start.empty.title" = "Qui è già tutto in ordine.";
 "start.footer" = "%1$@ foto e video esaminati · %2$@ · somma delle dimensioni reali";
 "start.kicker" = "Radura · %@";
-"start.limited" = "Accesso limitato: Lichtung vede solo le foto condivise.";
+"start.limited" = "Accesso limitato: FotoSaldo vede solo le foto condivise.";
 "start.limited.change" = "Modifica selezione";
 "start.next" = "Prossimo · %1$d di %2$d";
 "start.pass" = "Giro del mese: ancora %1$d a %2$@";

@@ -1,15 +1,15 @@
-/* Lichtung – Texte (fr) */
+/* FotoSaldo – Texte (fr) */
 "access.allow" = "Autoriser l’accès";
 "access.b1" = "La reconnaissance de texte trouve date et type dans les captures.";
 "access.b2" = "Netteté et visages désignent la meilleure photo d’une série.";
 "access.b3" = "Rien n’est supprimé avant ta confirmation et celle d’iOS.";
 "access.body" = "La reconnaissance utilise l’analyse d’images d’Apple directement sur l’iPhone, sans internet ni compte.";
 "access.continue" = "Continuer";
-"access.denied" = "L’accès est désactivé. Sans photos, Lichtung ne peut rien proposer.";
+"access.denied" = "L’accès est désactivé. Sans photos, FotoSaldo ne peut rien proposer.";
 "access.kicker" = "Accès aux photos";
-"access.limited" = "L’« accès limité » fonctionne aussi : Lichtung ne voit alors que les photos que tu partages.";
+"access.limited" = "L’« accès limité » fonctionne aussi : FotoSaldo ne voit alors que les photos que tu partages.";
 "access.settings" = "Autoriser dans Réglages";
-"access.title" = "Lichtung a besoin de tes photos";
+"access.title" = "FotoSaldo a besoin de tes photos";
 "action.close" = "Fermer";
 "action.delete" = "Supprimer …";
 "action.ok" = "OK";
@@ -23,7 +23,7 @@
 "balance.air" = "+%@ d’air";
 "balance.deleted" = "%d supprimées –";
 "balance.done" = "Terminé";
-"balance.explain" = "La place n’est libérée qu’après avoir vidé « Supprimés récemment » – sinon au bout de 30 jours. C’est iOS qui gère, Lichtung n’y a pas accès. Pour le faire tout de suite :";
+"balance.explain" = "La place n’est libérée qu’après avoir vidé « Supprimés récemment » – sinon au bout de 30 jours. C’est iOS qui gère, FotoSaldo n’y a pas accès. Pour le faire tout de suite :";
 "balance.freed" = "supprimé";
 "balance.inTrash" = "maintenant dans « Supprimés récemment »";
 "balance.items" = "%d photos";
@@ -97,7 +97,7 @@
 "kind.reservation" = "Réservation";
 "kind.ticket" = "Billet";
 "kind.voucher" = "Bon";
-"limit.body" = "Tu as supprimé %2$d photos en %1$@. Parcourir reste gratuit – supprimer de nouveau dès le %3$@, ou maintenant avec Lichtung Complet.";
+"limit.body" = "Tu as supprimé %2$d photos en %1$@. Parcourir reste gratuit – supprimer de nouveau dès le %3$@, ou maintenant avec FotoSaldo Complet.";
 "limit.fine" = "Pas d’abonnement hebdo, pas de compte à rebours. Résiliable à tout moment dans Réglages ; rappel avant la fin de l’essai.";
 "limit.later" = "Plus tard – attendre le %@";
 "limit.monthly" = "%@ / mois";
@@ -115,7 +115,7 @@
 "me.free" = "Gratuit en %@";
 "me.free.note" = "L’aperçu, les mégaoctets et les raisons sont toujours gratuits.";
 "me.free.value" = "%1$d sur %2$d suppressions";
-"me.full" = "Voir Lichtung Complet";
+"me.full" = "Voir FotoSaldo Complet";
 "me.language" = "Langue";
 "me.language.system" = "Comme l’iPhone";
 "me.reminder" = "Passage du mois";
@@ -155,7 +155,7 @@
 "paywall.b.pass" = "Passage du mois";
 "paywall.b.reasons" = "Aperçu, mégaoctets, raisons";
 "paywall.free" = "Sans abonnement : aperçu, mégaoctets et raisons toujours gratuits, jusqu’à 150 suppressions par mois.";
-"paywall.headline" = "Lichtung Complet";
+"paywall.headline" = "FotoSaldo Complet";
 "paywall.sub" = "Suppressions illimitées. Pas d’abonnement hebdo, pas de compte à rebours.";
 "q.finish" = "Continuer";
 "q.goal.screenshots" = "Trop de vieilles captures";
@@ -166,7 +166,7 @@
 "q.welcome.b1" = "Captures expirées : cartes d’embarquement, billets, codes de retrait datés";
 "q.welcome.b2" = "Séries : la meilleure photo reste, raison à l’appui";
 "q.welcome.b3" = "Seul ce que tu confirmes est supprimé. iOS redemande.";
-"q.welcome.sub" = "Lichtung montre en vrais mégaoctets ce qui peut quitter ta photothèque – et pourquoi, pour chaque suggestion.";
+"q.welcome.sub" = "FotoSaldo montre en vrais mégaoctets ce qui peut quitter ta photothèque – et pourquoi, pour chaque suggestion.";
 "q.welcome.title" = "Trier, avec une raison";
 "reason.bestFace" = "Meilleur visage";
 "reason.blurry" = "floue";
@@ -180,7 +180,7 @@
 "reason.yourChoice" = "Ton choix";
 "reminder.body" = "Le mois dernier en cinq minutes : d’abord les expirés, puis les séries.";
 "reminder.title" = "Passage du mois";
-"scan.running" = "Lichtung parcourt ta photothèque …";
+"scan.running" = "FotoSaldo parcourt ta photothèque …";
 "scan.running.detail" = "Sur l’iPhone, sans internet. Avec beaucoup de photos, cela prend quelques minutes.";
 "series.back" = "← Séries";
 "series.bar" = "%1$d partent · %2$@";
@@ -211,11 +211,11 @@
 "start.after" = "Ensuite";
 "start.asOf" = "État %@";
 "start.check" = "Vérifier";
-"start.empty.body" = "Lichtung n’a rien trouvé qui puisse partir sans risque. Tire vers le bas pour relancer.";
+"start.empty.body" = "FotoSaldo n’a rien trouvé qui puisse partir sans risque. Tire vers le bas pour relancer.";
 "start.empty.title" = "C’est déjà dégagé.";
 "start.footer" = "%1$@ photos et vidéos vues · %2$@ · somme des tailles réelles";
 "start.kicker" = "Clairière · %@";
-"start.limited" = "Accès limité : Lichtung ne voit que les photos partagées.";
+"start.limited" = "Accès limité : FotoSaldo ne voit que les photos partagées.";
 "start.limited.change" = "Modifier la sélection";
 "start.next" = "À suivre · %1$d sur %2$d";
 "start.pass" = "Passage du mois : encore %1$d en %2$@";

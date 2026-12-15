@@ -1,15 +1,15 @@
-/* Lichtung – Texte (es) */
+/* FotoSaldo – Texte (es) */
 "access.allow" = "Permitir acceso";
 "access.b1" = "El reconocimiento de texto encuentra fecha y tipo en las capturas.";
 "access.b2" = "Nitidez y caras deciden la mejor foto de una serie.";
 "access.b3" = "No se borra nada sin tu confirmación y la de iOS.";
 "access.body" = "El reconocimiento usa el análisis de imágenes de Apple en el propio iPhone, sin internet ni cuenta.";
 "access.continue" = "Continuar";
-"access.denied" = "El acceso está desactivado. Sin fotos, Lichtung no puede proponer nada.";
+"access.denied" = "El acceso está desactivado. Sin fotos, FotoSaldo no puede proponer nada.";
 "access.kicker" = "Acceso a fotos";
-"access.limited" = "El «acceso limitado» también sirve: Lichtung solo verá las fotos que compartas.";
+"access.limited" = "El «acceso limitado» también sirve: FotoSaldo solo verá las fotos que compartas.";
 "access.settings" = "Permitir en Ajustes";
-"access.title" = "Lichtung necesita tus fotos";
+"access.title" = "FotoSaldo necesita tus fotos";
 "action.close" = "Cerrar";
 "action.delete" = "Borrar …";
 "action.ok" = "OK";
@@ -23,7 +23,7 @@
 "balance.air" = "+%@ de aire";
 "balance.deleted" = "%d borradas –";
 "balance.done" = "Listo";
-"balance.explain" = "El espacio se libera al vaciar «Eliminado»; si no, solo tras 30 días. Así funciona iOS y Lichtung no puede entrar ahí. Para hacerlo ya:";
+"balance.explain" = "El espacio se libera al vaciar «Eliminado»; si no, solo tras 30 días. Así funciona iOS y FotoSaldo no puede entrar ahí. Para hacerlo ya:";
 "balance.freed" = "borrado";
 "balance.inTrash" = "ahora en «Eliminado»";
 "balance.items" = "%d fotos";
@@ -97,7 +97,7 @@
 "kind.reservation" = "Reserva";
 "kind.ticket" = "Entrada";
 "kind.voucher" = "Cupón";
-"limit.body" = "Has borrado %2$d fotos en %1$@. Revisar sigue gratis; borrar de nuevo desde el %3$@ o ya con Lichtung Completo.";
+"limit.body" = "Has borrado %2$d fotos en %1$@. Revisar sigue gratis; borrar de nuevo desde el %3$@ o ya con FotoSaldo Completo.";
 "limit.fine" = "Sin plan semanal ni cuenta atrás. Cancela cuando quieras en Ajustes; te avisamos antes de que acabe la prueba.";
 "limit.later" = "Más tarde – esperar al %@";
 "limit.monthly" = "%@ / mes";
@@ -115,7 +115,7 @@
 "me.free" = "Gratis en %@";
 "me.free.note" = "Revisar, los megabytes y los motivos son siempre gratis.";
 "me.free.value" = "%1$d de %2$d borrados";
-"me.full" = "Ver Lichtung Completo";
+"me.full" = "Ver FotoSaldo Completo";
 "me.language" = "Idioma";
 "me.language.system" = "Como el iPhone";
 "me.reminder" = "Repaso del mes";
@@ -155,7 +155,7 @@
 "paywall.b.pass" = "Repaso del mes";
 "paywall.b.reasons" = "Revisión, megabytes, motivos";
 "paywall.free" = "Sin suscripción: revisión, megabytes y motivos siempre gratis; hasta 150 fotos borradas al mes.";
-"paywall.headline" = "Lichtung Completo";
+"paywall.headline" = "FotoSaldo Completo";
 "paywall.sub" = "Borrado ilimitado. Sin plan semanal ni cuenta atrás.";
 "q.finish" = "Continuar";
 "q.goal.screenshots" = "Demasiadas capturas viejas";
@@ -166,7 +166,7 @@
 "q.welcome.b1" = "Capturas caducadas: tarjetas de embarque, entradas, códigos de recogida con fecha";
 "q.welcome.b2" = "Series: la mejor foto se queda, con un motivo visible";
 "q.welcome.b3" = "Solo se borra lo que confirmas. iOS vuelve a preguntar.";
-"q.welcome.sub" = "Lichtung muestra en megabytes reales lo que puede salir de tu fototeca, y por qué, en cada propuesta.";
+"q.welcome.sub" = "FotoSaldo muestra en megabytes reales lo que puede salir de tu fototeca, y por qué, en cada propuesta.";
 "q.welcome.title" = "Ordenar, con un motivo";
 "reason.bestFace" = "Mejor cara";
 "reason.blurry" = "borrosa";
@@ -180,7 +180,7 @@
 "reason.yourChoice" = "Tu elección";
 "reminder.body" = "El mes pasado en cinco minutos: primero lo caducado, luego las series.";
 "reminder.title" = "Repaso del mes";
-"scan.running" = "Lichtung está revisando tu fototeca …";
+"scan.running" = "FotoSaldo está revisando tu fototeca …";
 "scan.running.detail" = "En el iPhone, sin internet. Con muchas fotos tarda unos minutos.";
 "series.back" = "← Series";
 "series.bar" = "%1$d se van · %2$@";
@@ -211,11 +211,11 @@
 "start.after" = "Después";
 "start.asOf" = "A las %@";
 "start.check" = "Revisar ahora";
-"start.empty.body" = "Lichtung no encontró nada que pueda irse con seguridad. Desliza hacia abajo para buscar de nuevo.";
+"start.empty.body" = "FotoSaldo no encontró nada que pueda irse con seguridad. Desliza hacia abajo para buscar de nuevo.";
 "start.empty.title" = "Aquí ya está despejado.";
 "start.footer" = "%1$@ fotos y vídeos revisados · %2$@ · suma de tamaños reales";
 "start.kicker" = "Claro · %@";
-"start.limited" = "Acceso limitado: Lichtung solo ve las fotos que compartiste.";
+"start.limited" = "Acceso limitado: FotoSaldo solo ve las fotos que compartiste.";
 "start.limited.change" = "Cambiar selección";
 "start.next" = "Lo siguiente · %1$d de %2$d";
 "start.pass" = "Repaso del mes: quedan %1$d en %2$@";

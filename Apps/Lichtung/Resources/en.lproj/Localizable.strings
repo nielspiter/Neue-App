@@ -1,15 +1,15 @@
-/* Lichtung – Texte (en) */
+/* FotoSaldo – Texte (en) */
 "access.allow" = "Allow access";
 "access.b1" = "Text recognition finds date and type in screenshots.";
 "access.b2" = "Sharpness and faces decide the best shot of a series.";
 "access.b3" = "Nothing is deleted before you and iOS confirm.";
 "access.body" = "Recognition runs with Apple’s image analysis right on the iPhone, without internet or account.";
 "access.continue" = "Continue";
-"access.denied" = "Access is turned off. Without photos Lichtung can’t suggest anything.";
+"access.denied" = "Access is turned off. Without photos FotoSaldo can’t suggest anything.";
 "access.kicker" = "Photo access";
-"access.limited" = "“Limited access” works too: Lichtung then only sees the photos you share.";
+"access.limited" = "“Limited access” works too: FotoSaldo then only sees the photos you share.";
 "access.settings" = "Allow in Settings";
-"access.title" = "Lichtung needs your photos";
+"access.title" = "FotoSaldo needs your photos";
 "action.close" = "Close";
 "action.delete" = "Delete …";
 "action.ok" = "OK";
@@ -23,7 +23,7 @@
 "balance.air" = "+%@ room";
 "balance.deleted" = "%d deleted –";
 "balance.done" = "Done";
-"balance.explain" = "Space is freed only after emptying “Recently Deleted” – otherwise automatically after 30 days. That’s how iOS works; Lichtung can’t get in there. To do it now:";
+"balance.explain" = "Space is freed only after emptying “Recently Deleted” – otherwise automatically after 30 days. That’s how iOS works; FotoSaldo can’t get in there. To do it now:";
 "balance.freed" = "deleted";
 "balance.inTrash" = "now in “Recently Deleted”";
 "balance.items" = "%d photos";
@@ -97,7 +97,7 @@
 "kind.reservation" = "Reservation";
 "kind.ticket" = "Ticket";
 "kind.voucher" = "Voucher";
-"limit.body" = "You deleted %2$d photos in %1$@. Browsing stays free – deleting again from %3$@, or now with Lichtung Full.";
+"limit.body" = "You deleted %2$d photos in %1$@. Browsing stays free – deleting again from %3$@, or now with FotoSaldo Full.";
 "limit.fine" = "No weekly plan, no countdown. Cancel anytime in iOS Settings; we remind you before the free trial ends.";
 "limit.later" = "Later – wait until %@";
 "limit.monthly" = "%@ / month";
@@ -115,7 +115,7 @@
 "me.free" = "Free in %@";
 "me.free.note" = "Browsing, megabytes and reasons are always free.";
 "me.free.value" = "%1$d of %2$d deletions";
-"me.full" = "See Lichtung Full";
+"me.full" = "See FotoSaldo Full";
 "me.language" = "Language";
 "me.language.system" = "Same as iPhone";
 "me.reminder" = "Monthly pass";
@@ -155,7 +155,7 @@
 "paywall.b.pass" = "Monthly pass";
 "paywall.b.reasons" = "Browsing, megabytes, reasons";
 "paywall.free" = "Without a plan: browsing, megabytes and reasons always free, deleting up to 150 photos a month.";
-"paywall.headline" = "Lichtung Full";
+"paywall.headline" = "FotoSaldo Full";
 "paywall.sub" = "Unlimited deleting. No weekly plan, no countdown.";
 "q.finish" = "Continue";
 "q.goal.screenshots" = "Too many old screenshots";
@@ -166,7 +166,7 @@
 "q.welcome.b1" = "Expired screenshots: boarding passes, tickets, pickup codes with a date";
 "q.welcome.b2" = "Series: the best shot stays, with a visible reason";
 "q.welcome.b3" = "Only what you confirm gets deleted. iOS asks once more.";
-"q.welcome.sub" = "Lichtung shows in real megabytes what can go from your library – and why, for every suggestion.";
+"q.welcome.sub" = "FotoSaldo shows in real megabytes what can go from your library – and why, for every suggestion.";
 "q.welcome.title" = "Clean up, with a reason";
 "reason.bestFace" = "Best face";
 "reason.blurry" = "blurry";
@@ -180,7 +180,7 @@
 "reason.yourChoice" = "Your choice";
 "reminder.body" = "Last month in five minutes: expired first, then series.";
 "reminder.title" = "Monthly pass";
-"scan.running" = "Lichtung is looking through your library …";
+"scan.running" = "FotoSaldo is looking through your library …";
 "scan.running.detail" = "On the iPhone, without internet. With many photos this takes a few minutes.";
 "series.back" = "← Series";
 "series.bar" = "%1$d go · %2$@";
@@ -211,11 +211,11 @@
 "start.after" = "After that";
 "start.asOf" = "As of %@";
 "start.check" = "Review now";
-"start.empty.body" = "Lichtung found nothing that can safely go. Pull down to look again.";
+"start.empty.body" = "FotoSaldo found nothing that can safely go. Pull down to look again.";
 "start.empty.title" = "Already clear here.";
 "start.footer" = "%1$@ photos and videos checked · %2$@ · sum of real file sizes";
 "start.kicker" = "Clearing · %@";
-"start.limited" = "Limited access: Lichtung only sees the photos you shared.";
+"start.limited" = "Limited access: FotoSaldo only sees the photos you shared.";
 "start.limited.change" = "Change selection";
 "start.next" = "Next up · %1$d of %2$d";
 "start.pass" = "Monthly pass: %1$d left in %2$@";

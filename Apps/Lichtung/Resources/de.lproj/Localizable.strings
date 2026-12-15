@@ -1,15 +1,15 @@
-/* Lichtung – Texte (de) */
+/* FotoSaldo – Texte (de) */
 "access.allow" = "Zugriff erlauben";
 "access.b1" = "Texterkennung findet Datum und Art in Screenshots.";
 "access.b2" = "Schärfe und Gesichter entscheiden das beste Bild einer Serie.";
 "access.b3" = "Gelöscht wird erst nach deiner und der iOS-Bestätigung.";
 "access.body" = "Erkannt wird mit Apples Bilderkennung direkt auf dem iPhone, ohne Internet und ohne Konto.";
 "access.continue" = "Weiter";
-"access.denied" = "Der Zugriff ist ausgeschaltet. Ohne Fotos kann Lichtung nichts vorschlagen.";
+"access.denied" = "Der Zugriff ist ausgeschaltet. Ohne Fotos kann FotoSaldo nichts vorschlagen.";
 "access.kicker" = "Fotozugriff";
-"access.limited" = "„Begrenzter Zugriff“ geht auch: Lichtung sieht dann nur die Bilder, die du freigibst.";
+"access.limited" = "„Begrenzter Zugriff“ geht auch: FotoSaldo sieht dann nur die Bilder, die du freigibst.";
 "access.settings" = "In den Einstellungen erlauben";
-"access.title" = "Lichtung braucht deine Fotos";
+"access.title" = "FotoSaldo braucht deine Fotos";
 "action.close" = "Schließen";
 "action.delete" = "Löschen …";
 "action.ok" = "OK";
@@ -23,7 +23,7 @@
 "balance.air" = "+%@ Luft";
 "balance.deleted" = "%d gelöscht –";
 "balance.done" = "Fertig";
-"balance.explain" = "Frei wird der Platz erst nach Leeren von „Zuletzt gelöscht“ – sonst nach 30 Tagen von selbst. Das macht iOS so, Lichtung kann dort nicht hinein. Sofort geht es so:";
+"balance.explain" = "Frei wird der Platz erst nach Leeren von „Zuletzt gelöscht“ – sonst nach 30 Tagen von selbst. Das macht iOS so, FotoSaldo kann dort nicht hinein. Sofort geht es so:";
 "balance.freed" = "gelöscht";
 "balance.inTrash" = "liegen jetzt in „Zuletzt gelöscht“";
 "balance.items" = "%d Bilder";
@@ -97,7 +97,7 @@
 "kind.reservation" = "Reservierung";
 "kind.ticket" = "Ticket";
 "kind.voucher" = "Gutschein";
-"limit.body" = "Du hast im %1$@ %2$d Bilder gelöscht. Weiter durchsehen geht gratis – Löschen wieder ab %3$@ oder jetzt mit Lichtung Voll.";
+"limit.body" = "Du hast im %1$@ %2$d Bilder gelöscht. Weiter durchsehen geht gratis – Löschen wieder ab %3$@ oder jetzt mit FotoSaldo Voll.";
 "limit.fine" = "Kein Wochenabo, kein Countdown. Kündigen jederzeit in den iOS-Einstellungen; vor Ende des Gratis-Tests erinnern wir dich.";
 "limit.later" = "Später – bis %@ warten";
 "limit.monthly" = "%@ / Monat";
@@ -115,10 +115,10 @@
 "me.free" = "Gratis im %@";
 "me.free.note" = "Durchsicht, Megabyte und Begründungen sind immer gratis.";
 "me.free.value" = "%1$d von %2$d Löschungen";
-"me.full" = "Lichtung Voll ansehen";
+"me.full" = "FotoSaldo Voll ansehen";
 "me.language" = "Sprache";
 "me.language.system" = "Wie das iPhone";
-"me.reminder" = "Monats-Lichtung";
+"me.reminder" = "Monatssaldo";
 "me.reminder.denied" = "Mitteilungen sind ausgeschaltet (iOS-Einstellungen)";
 "me.reminder.when" = "Erinnerung am 1. um 9:00";
 "me.since" = "%1$@ frei gemacht seit %2$@";
@@ -140,7 +140,7 @@
 "pass.done.title" = "Monat durch.";
 "pass.keep" = "Behalten";
 "pass.keep.button" = "Behalten →";
-"pass.kicker" = "Monats-Lichtung";
+"pass.kicker" = "Monatssaldo";
 "pass.left" = "noch übrig";
 "pass.order" = "Reihenfolge: zuerst Abgelaufenes, dann Serien, dann der Rest";
 "pass.reason.duplicate" = "Exakte Kopie, das Original bleibt · %@";
@@ -155,7 +155,7 @@
 "paywall.b.pass" = "Monats-Durchgang";
 "paywall.b.reasons" = "Durchsicht, Megabyte, Begründungen";
 "paywall.free" = "Ohne Abo: Durchsicht, Megabyte und Begründungen immer gratis, Löschen bis 150 Bilder im Monat.";
-"paywall.headline" = "Lichtung Voll";
+"paywall.headline" = "FotoSaldo Voll";
 "paywall.sub" = "Unbegrenzt löschen. Kein Wochenabo, kein Countdown.";
 "q.finish" = "Weiter";
 "q.goal.screenshots" = "Zu viele alte Screenshots";
@@ -166,7 +166,7 @@
 "q.welcome.b1" = "Abgelaufene Screenshots: Bordkarten, Tickets, Abholcodes mit Datum";
 "q.welcome.b2" = "Serien: das beste Bild bleibt, mit sichtbarem Grund";
 "q.welcome.b3" = "Gelöscht wird nur, was du bestätigst. iOS fragt noch einmal.";
-"q.welcome.sub" = "Lichtung zeigt in echten Megabyte, was aus deiner Mediathek weg kann – und bei jedem Vorschlag, warum.";
+"q.welcome.sub" = "FotoSaldo zeigt in echten Megabyte, was aus deiner Mediathek weg kann – und bei jedem Vorschlag, warum.";
 "q.welcome.title" = "Aufräumen mit Begründung";
 "reason.bestFace" = "Bestes Gesicht";
 "reason.blurry" = "unscharf";
@@ -179,8 +179,8 @@
 "reason.tooDark" = "zu dunkel";
 "reason.yourChoice" = "Deine Wahl";
 "reminder.body" = "Der letzte Monat in fünf Minuten: zuerst Abgelaufenes, dann Serien.";
-"reminder.title" = "Monats-Lichtung";
-"scan.running" = "Lichtung sieht deine Mediathek durch …";
+"reminder.title" = "Monatssaldo";
+"scan.running" = "FotoSaldo sieht deine Mediathek durch …";
 "scan.running.detail" = "Auf dem iPhone, ohne Internet. Bei vielen Bildern dauert das ein paar Minuten.";
 "series.back" = "← Serien";
 "series.bar" = "%1$d weg · %2$@";
@@ -211,21 +211,21 @@
 "start.after" = "Danach";
 "start.asOf" = "Stand %@";
 "start.check" = "Jetzt prüfen";
-"start.empty.body" = "Lichtung hat nichts gefunden, das sicher weg kann. Ziehe nach unten, um neu zu suchen.";
+"start.empty.body" = "FotoSaldo hat nichts gefunden, das sicher weg kann. Ziehe nach unten, um neu zu suchen.";
 "start.empty.title" = "Hier ist es schon licht.";
 "start.footer" = "%1$@ Bilder und Videos angesehen · %2$@ · Summe echter Dateigrößen";
-"start.kicker" = "Lichtung · %@";
-"start.limited" = "Begrenzter Zugriff: Lichtung sieht nur die Bilder, die du freigegeben hast.";
+"start.kicker" = "FotoSaldo · %@";
+"start.limited" = "Begrenzter Zugriff: FotoSaldo sieht nur die Bilder, die du freigegeben hast.";
 "start.limited.change" = "Freigabe ändern";
 "start.next" = "Als Nächstes · %1$d von %2$d";
-"start.pass" = "Monats-Lichtung: noch %1$d im %2$@";
+"start.pass" = "Monatssaldo: noch %1$d im %2$@";
 "start.total" = "zusammen %@";
 "tab.expired" = "Abgelaufen";
 "tab.me" = "Ich";
 "tab.pass" = "Durchgang";
 "tab.pass.label" = "Monats-Durchgang starten";
 "tab.series" = "Serien";
-"tab.start" = "Lichtung";
+"tab.start" = "FotoSaldo";
 "videos.count" = "in %d Videos über 100 MB";
 "videos.empty" = "Keine Videos über 100 MB.";
 "videos.from" = "Video vom %@";

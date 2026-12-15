@@ -30,14 +30,14 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Lichtung
+        CFBundleDisplayName: FotoSaldo
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSPhotoLibraryUsageDescription: "Lichtung liest deine Fotos auf dem iPhone, um abgelaufene Screenshots, Serien, Duplikate und große Videos zu finden. Gelöscht wird nur, was du bestätigst."
+        NSPhotoLibraryUsageDescription: "FotoSaldo liest deine Fotos auf dem iPhone, um abgelaufene Screenshots, Serien, Duplikate und große Videos zu finden. Gelöscht wird nur, was du bestätigst."
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:

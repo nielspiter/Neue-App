@@ -13,6 +13,16 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
   bis 3 Runden, Ergebnis abstimmung.md, Platz 1 ggf. tauschen (Stil zentral in Sources/Style.swift), (3) CI grün machen, TestFlight (1×/Tag),
   (4) Übersetzungen gegenlesen lassen, (5) Lichtung in scripts/aktive_apps.txt + docs/VARIANTEN.md: bei der Steuerung beantragt (Meldung), nicht selbst ändern.
 
+## Stand 15.12.2026 ~03:10 Wien (Ende Teil 2) – ZUERST LESEN
+- NAME ENTSCHIEDEN: **FotoSaldo** (Claude+Astra 32 Pkt., marke/abstimmung-name.md). Anzeigename + Texte 8 Sprachen umgestellt, check_strings grün. Intern bleibt „Lichtung“.
+- NEU DA auf cznay1 (noch NICHT verarbeitet): docs/qualitaet/gegenlesen/frage-design-lichtung-entwurf-1.md (Astra-Entwürfe → rendern nach entwuerfe/astra/,
+  blinde Bewertung ≤ 16 Bilder/Lauf), sprachen-lichtung-1.md (Übersetzungsbefunde einarbeiten, check_strings).
+- NEUER DESIGN-STANDARD (auftraege.md 23:25/23:35, koordination/DESIGN_STANDARD.md, Vorrang): weiß/kühl-hell wie Cal AI, feine Karten, SF Pro, eine eigene Akzentfarbe.
+  Unser „Kontaktbogen“ (Papiergrau, keine Karten, Monoschrift) muss überarbeitet werden → Sources/Style/Style.swift + Entwürfe; mit Astra-Entwürfen zusammen neu bewerten.
+- Symbol zu FotoSaldo fehlt (marke/symbole/ sind Lichtung-Ideen): neue Runde Claude + Astra.
+- Bau-Liste: Lichtung weiterhin NICHT in scripts/aktive_apps.txt → kein Swift-Bau. Bitte steht (an-steuerung.md).
+- Videos 40/75, Nachbesserung bei 40 erledigt (entwuerfe/abstimmung.md).
+
 ## Stand 14.12.2026 ~22:10 Wien (Teil 2)
 - Bau-Liste: „Lichtung“ steht noch NICHT in scripts/aktive_apps.txt (cznay1, hebc7k, eigener Zweig) → kein Swift-Bau möglich; Bitte vom 21:45 an die Steuerung steht.
 - Astra: Entwurfsauftrag frage-design-lichtung-entwurf-1 noch ohne Ergebnis (Konzept-Gegenlesen läuft, ein Lauf wartet; keinen weiteren starten).
