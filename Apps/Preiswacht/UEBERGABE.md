@@ -50,7 +50,20 @@ Stand 14.12.2026 ca. 23:50 Wien (Teil 2) · Zweig `claude/preisalarme-leitbild` 
   project.yml UIAppFonts), Views: Rahmen → Haarlinie + runde Ecken, Unterstriche Türkis, `upper` gibt normale Schreibweise zurück, Recipe elevated/capsule/medium.
   Unsichere Stellen: `.monospacedDigit()` auf Font.custom, `switch` über Font.Weight.
 
-## Nächste Schritte (Teil 3, in dieser Reihenfolge)
+- 15.12. 02:00 UTC: Prüflauf 49390307278 **grün**. -leitbild (bis 4236f2da: Video-Verbesserungen + Klarwasser) in -lauf gemergt (c4c5d018) → neuer Prüflauf **49442503403**.
+- Astra Name Runde 2 da: **LimitBell** Platz 1 (Astra 4,5), Claude stimmt zu → übernommen, sichtbar umbenannt (c3397f8b; Ordner/Zweig/Typen bleiben „Preiswacht“). marke/NAMEN.md.
+- Astra Entwurf Fassung 2 da: docs/qualitaet/gegenlesen/frage-prio-design-preiswacht-entwurf-2.md (cznay1) – NOCH NICHT ausgewertet.
+- Neu auf cznay1: koordination/DESIGN_STANDARD.md (23:25, Vorrang) und Klarstellung 23:35 – Klarwasser dagegen prüfen.
+
+## Nächste Schritte (Teil 5, in dieser Reihenfolge)
+1. Prüflauf 49442503403 prüfen (gh api repos/nielspiter/neue-app/actions/runs/49442503403/jobs). Fehler → auf -leitbild beheben, dann -leitbild in -lauf mergen, Push OHNE [skip ci].
+   Unsichere Stellen: Brand.swift `switch` über Font.Weight, `.monospacedDigit()` auf Font.custom, chartXSelection (Video-Commit 87585362). Grün → c3397f8b (LimitBell) nachziehen.
+2. Astra-Entwürfe Fassung 2 auswerten: HTML-Blöcke rendern (Playwright, Skript-Vorlage gen_v2.py/Fotos), mit Claude-Runde-2 blind gemeinsam bewerten (Claude-Unter-Agent + Astra Runde 3 als frage-prio-…-entwurf-3),
+   DESIGN_STANDARD.md beachten; Platz 1 einbauen; Ergebnis entwuerfe/abstimmung.md, Frage preisalarme-entwuerfe-v2.json nachziehen, Stilregister.
+3. Logo-Runde 3: Kerbe vs. Astras Entwurf D „Schwellenklang“ (Glocke) zum Namen LimitBell; App-Symbol ggf. tauschen.
+4. TestFlight (testflight.yml) nach grünem Prüflauf, Bildschirmfotos, STORE.md prüfen (LimitBell), Projektseite + Meldung.
+
+## Nächste Schritte (Teil 3, erledigt/abgelöst)
 1. ERLEDIGT (grün). Jetzt Prüflauf 49390307278 prüfen; danach -leitbild (ab 87585362) in -lauf mergen und pushen (neuer Lauf mit Video-Verbesserungen); bei Fehlern auf -leitbild beheben, wieder in -lauf mergen. Alt: Prüflauf 49332429589 (claude/preisalarme-leitbild-lauf, Stand 3d14ca95 = erste Fassung) prüfen: gh api repos/nielspiter/neue-app/actions/runs/49332429589/jobs.
    Stand 23:50: noch in der Mac-Warteschlange. Nicht durch neuen Push ersetzen, solange er wartet (Platz in der Schlange). Danach: Fehler auf -leitbild beheben,
    -leitbild in -lauf mergen (aktive_apps.txt bleibt „Preiswacht“), Push OHNE [skip ci] → neuer Lauf mit Platz-1-Fassung.
