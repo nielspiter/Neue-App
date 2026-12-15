@@ -361,6 +361,130 @@ enum Rechner {
             .reduce(0.0) { $0 + max(0, $1.steuern) }
     }
 
+    /// Ausschüttungen eines Kalenderjahrs Monat für Monat (Ausschüttungen-Ansicht): nur erfasste Gutschriften, keine Schätzung.
+    struct AusschuettungsJahr: Equatable {
+        /// Gutschriften je Monat (Index 0 = Januar), je Monat nach Datum sortiert.
+        var monate: [[BuchungsDaten]]
+        var brutto: Double
+        var steuer: Double
+        var anzahl: Int
+        /// Datum der letzten erfassten Gutschrift im Jahr.
+        var letzte: Date?
+
+        /// Gutgeschrieben nach Steuern.
+        var netto: Double { Rechner.runde(max(0, brutto - steuer)) }
+    }
+
+    /// Netto einer Gutschrift: Bruttobetrag minus einbehaltene Steuern (nicht unter 0).
+    static func netto(_ buchung: BuchungsDaten) -> Double {
+        max(0, buchung.betrag - max(0, buchung.steuern))
+    }
+
+    static func ausschuettungsJahr(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> AusschuettungsJahr {
+        let imJahr = buchungen
+            .filter { $0.art == .ausschuettung && calendar.component(.year, from: $0.datum) == jahr }
+            .sorted { $0.datum < $1.datum }
+        var monate: [[BuchungsDaten]] = Array(repeating: [], count: 12)
+        for buchung in imJahr {
+            let monat = calendar.component(.month, from: buchung.datum)
+            if (1...12).contains(monat) { monate[monat - 1].append(buchung) }
+        }
+        let brutto = imJahr.reduce(0.0) { $0 + max(0, $1.betrag) }
+        let steuer = imJahr.reduce(0.0) { $0 + max(0, $1.steuern) }
+        return AusschuettungsJahr(monate: monate, brutto: runde(brutto), steuer: runde(steuer), anzahl: imJahr.count,
+                                  letzte: imJahr.last?.datum)
+    }
+
+    /// Bereits erhaltene Ausschüttungen eines Wertpapiers (alle Jahre).
+    struct ErhalteneAusschuettungen: Equatable {
+        var brutto: Double
+        var netto: Double
+        var anzahl: Int
+        var von: Date?
+        var bis: Date?
+    }
+
+    static func erhalteneAusschuettungen(_ buchungen: [BuchungsDaten], isin: String) -> ErhalteneAusschuettungen {
+        let schluessel = isin.uppercased()
+        let liste = buchungen
+            .filter { $0.art == .ausschuettung && $0.isin.uppercased() == schluessel }
+            .sorted { $0.datum < $1.datum }
+        return ErhalteneAusschuettungen(brutto: runde(liste.reduce(0.0) { $0 + max(0, $1.betrag) }),
+                                        netto: runde(liste.reduce(0.0) { $0 + Rechner.netto($1) }),
+                                        anzahl: liste.count, von: liste.first?.datum, bis: liste.last?.datum)
+    }
+
+    /// Ausschüttender Fonds oder ETF: Gutschriften erfasst oder der Name sagt es („Dist“, „Dis“, „ausschüttend“).
+    static func ausschuettend(name: String, art: PapierArt, isin: String, buchungen: [BuchungsDaten]) -> Bool {
+        guard art == .etf || art == .fonds else { return false }
+        let schluessel = isin.uppercased()
+        if buchungen.contains(where: { $0.art == .ausschuettung && $0.isin.uppercased() == schluessel }) { return true }
+        let woerter = name.lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
+        let merkmale: Set<String> = ["dist", "dis", "distributing", "ausschüttend", "ausschuettend", "distribution"]
+        return woerter.contains { merkmale.contains($0) }
+    }
+
+    // MARK: Bestand je Wertpapier
+
+    /// Ein Schritt in der Entstehung eines Bestands (Kauf, Verkauf oder Kapitalmaßnahme).
+    struct BestandsSchritt: Equatable {
+        var datum: Date
+        var art: BuchungsArt
+        /// Änderung der Stückzahl (+ Kauf, − Verkauf, Kapitalmaßnahme: neuer Bestand minus alter).
+        var aenderung: Double
+        /// Bestand nach diesem Schritt.
+        var bestand: Double
+        var kurs: Double
+        /// Kauf: Kurswert plus Gebühr; Verkauf: Erlös nach Gebühr; Kapitalmaßnahme: erfasster Betrag.
+        var betrag: Double
+        var gebuehr: Double
+    }
+
+    struct BestandsEntstehung: Equatable {
+        var schritte: [BestandsSchritt]
+        /// Kaufgebühren, die im heutigen Anschaffungswert stecken (nach Verkäufen anteilig gekürzt).
+        var gebuehrenImEinstand: Double
+
+        var bestand: Double { schritte.last?.bestand ?? 0 }
+    }
+
+    /// Spielt Käufe, Verkäufe und Kapitalmaßnahmen eines Wertpapiers in zeitlicher Reihenfolge nach.
+    static func bestandsEntstehung(_ buchungen: [BuchungsDaten], isin: String) -> BestandsEntstehung {
+        let schluessel = isin.uppercased()
+        let sortiert = buchungen.enumerated()
+            .filter { $0.element.isin.uppercased() == schluessel && $0.element.art.bewegtStuecke }
+            .sorted { ($0.element.datum, $0.offset) < ($1.element.datum, $1.offset) }
+            .map { $0.element }
+        var bestand = 0.0
+        var gebuehren = 0.0
+        var schritte: [BestandsSchritt] = []
+        for buchung in sortiert {
+            let gebuehr = max(0, buchung.gebuehren)
+            switch buchung.art {
+            case .kauf:
+                bestand += buchung.stueck
+                gebuehren += gebuehr
+                schritte.append(BestandsSchritt(datum: buchung.datum, art: .kauf, aenderung: buchung.stueck, bestand: bestand,
+                                                kurs: buchung.kurs, betrag: runde(buchung.betrag + gebuehr), gebuehr: gebuehr))
+            case .verkauf:
+                let menge = min(buchung.stueck, bestand)
+                if bestand > 0 { gebuehren *= 1 - menge / bestand }
+                bestand = max(0, bestand - buchung.stueck)
+                schritte.append(BestandsSchritt(datum: buchung.datum, art: .verkauf, aenderung: -buchung.stueck, bestand: bestand,
+                                                kurs: buchung.kurs, betrag: runde(buchung.betrag - gebuehr), gebuehr: gebuehr))
+            case .kapitalmassnahme:
+                let neu = max(0, buchung.stueck)
+                if neu <= 0.000_001 { gebuehren = 0 }
+                schritte.append(BestandsSchritt(datum: buchung.datum, art: .kapitalmassnahme, aenderung: neu - bestand, bestand: neu,
+                                                kurs: buchung.kurs, betrag: runde(max(0, buchung.betrag)), gebuehr: gebuehr))
+                bestand = neu
+            case .ausschuettung, .gebuehr, .steuer:
+                continue
+            }
+        }
+        return BestandsEntstehung(schritte: schritte, gebuehrenImEinstand: runde(gebuehren))
+    }
+
     // MARK: Buchen
 
     /// Position nach einem Kauf oder Verkauf. `nil`, wenn nach einem Verkauf nichts mehr übrig ist.

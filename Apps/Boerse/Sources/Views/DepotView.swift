@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: Gesamtwert groß mit Stand-Datum, Freibetrag-Uhr (Zählwerk), Kosten-Beleg, Positionsliste.
+/// Start (Runde 3, astra-y „Bestandsleiter“): Depotwert groß und leicht mit Quelle und Stand, Verteilung je Position
+/// mit feinem Anteilsbalken, leichte Karte mit Freistellungsauftrag und direkt bezahlten Gebühren, dezenter Foto-Zugang.
 struct DepotView: View {
     @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
     var onErfassen: () -> Void = {}
@@ -29,22 +30,23 @@ struct DepotView: View {
                         leer
                     } else {
                         kopf
+                        verteilung
                         if Zugang.plus(core) {
-                            VStack(alignment: .leading, spacing: 18) {
-                                FreibetragUhr(freibetrag: Rechner.freibetrag(land: land, gemeinsam: gemeinsam, buchungen: buchungsDaten, jahr: jahr),
-                                              jahr: jahr, freistellung: freistellung)
-                                Rectangle().fill(stil.linie).frame(height: stil.linieFein)
-                                KostenBeleg(kosten: Rechner.kostenImJahr(positionen: daten, buchungen: buchungsDaten,
-                                                                         depotgebuehr: depotgebuehr, stichtag: .now),
-                                            depotwert: Rechner.depotwert(daten))
-                            }
-                            .schwebeKarte()
+                            SteuerUndGebuehren(freibetrag: Rechner.freibetrag(land: land, gemeinsam: gemeinsam, buchungen: buchungsDaten, jahr: jahr),
+                                               jahr: jahr, bis: erfasstBis, freistellung: freistellung,
+                                               gebuehren: Rechner.kostenImJahr(positionen: daten, buchungen: buchungsDaten,
+                                                                               depotgebuehr: depotgebuehr, stichtag: .now).ordergebuehren)
                         } else {
                             PlusHinweis(titel: T("depot.locked.title"), text: T("depot.locked.text")) {
                                 core.isPaywallPresented = true
                             }
                         }
-                        liste
+                        Button(action: onErfassen) {
+                            Label(T("depot.photo"), systemImage: "camera")
+                                .font(stil.textStark)
+                                .foregroundStyle(stil.akzent)
+                        }
+                        .buttonStyle(.plain)
                     }
                     let anzahlVerkauft = Rechner.verkaeufe(buchungsDaten).count
                     if anzahlVerkauft > 0 {
@@ -70,6 +72,7 @@ struct DepotView: View {
             }
             .grundFlaeche()
             .navigationTitle(T("tab.depot"))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -79,53 +82,49 @@ struct DepotView: View {
                     }
                     .accessibilityLabel(T(betraegeAus ? "amounts.show" : "amounts.hide"))
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: onErfassen) {
-                        Image(systemName: "plus")
-                    }
-                    .accessibilityLabel(T("tab.capture"))
-                }
             }
             .tint(stil.tinte)
         }
     }
 
+    /// Datum der letzten erfassten Gutschrift oder des letzten Verkaufs im laufenden Jahr (sonst heute).
+    private var erfasstBis: Date {
+        buchungen.first {
+            ($0.art == .ausschuettung || $0.art == .verkauf) && Calendar.current.component(.year, from: $0.datum) == jahr
+        }?.datum ?? .now
+    }
+
     // MARK: Teile
 
-    /// Kopf in einem Satz (Platz 1 Bildschirm 1, v5): „Ihr Depot ist … wert. Bezahlt haben Sie … Steuerfrei sind … noch …“
+    /// „Depotwert“, der Betrag groß und leicht, darunter Quelle und Stand.
     private var kopf: some View {
-        let wert = Rechner.depotwert(daten)
-        let freibetrag = Rechner.freibetrag(land: land, gemeinsam: gemeinsam, buchungen: buchungsDaten, jahr: jahr)
-        var zweiter = T("depot.sentence.paid", Rechner.einstand(daten).geld)
-        if land == .de, Zugang.plus(core), let rest = freibetrag.rest {
-            zweiter += " " + T("depot.sentence.free", String(jahr), rest.geld)
-        }
-        return VStack(alignment: .leading, spacing: 10) {
-            if let stand = Rechner.stand(daten) {
-                StandPille(text: T("depot.asof", stand.local(date: .abbreviated, time: .omitted)))
-                    .padding(.bottom, 2)
-            }
-            (Text(T("depot.sentence.pre")).font(stil.gesamtwert)
-             + Text(wert.geld).font(stil.gesamtwertStark)
-             + Text(T("depot.sentence.post")).font(stil.gesamtwert))
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("depot.value.title"))
+                .font(stil.marke)
+                .foregroundStyle(stil.tinte)
+            Text(Rechner.depotwert(daten).geld)
+                .font(stil.gesamtwert)
                 .monospacedDigit()
                 .foregroundStyle(stil.tinte)
+                .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(zweiter)
-                .font(stil.text)
-                .monospacedDigit()
-                .foregroundStyle(stil.gedaempft)
-                .fixedSize(horizontal: false, vertical: true)
+            if let stand = Rechner.stand(daten) {
+                Text(T("depot.value.source", stand.local(date: .long, time: .omitted)))
+                    .font(stil.notiz)
+                    .foregroundStyle(stil.gedaempft)
+            }
         }
         .accessibilityElement(children: .combine)
     }
 
-    private var liste: some View {
-        VStack(alignment: .leading, spacing: 0) {
+    /// „Wie sich der Wert verteilt“: je Position Name, Wert, feiner Anteilsbalken, Stück und Anteil.
+    private var verteilung: some View {
+        let gesamt = Rechner.depotwert(daten)
+        let sortiert = positionen.sorted { $0.wert == $1.wert ? $0.name < $1.name : $0.wert > $1.wert }
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text(T("depot.positions"))
-                    .font(stil.abschnitt)
+                Text(T("depot.spread.title"))
+                    .font(stil.marke)
                     .foregroundStyle(stil.tinte)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -133,30 +132,22 @@ struct DepotView: View {
                     AuswertungView()
                 } label: {
                     HStack(spacing: 4) {
-                        Text(T("analysis.open"))
+                        Text(T("depot.analysis.link"))
                         Image(systemName: "chevron.right").font(.caption.weight(.semibold))
                     }
                     .font(stil.textStark)
                     .foregroundStyle(stil.akzent)
                 }
             }
-            .padding(.bottom, 6)
-            ForEach(positionen) { position in
+            .padding(.bottom, 4)
+            ForEach(sortiert) { position in
                 NavigationLink {
                     PositionView(position: position)
                 } label: {
-                    PositionsZeile(position: position)
+                    PositionsZeile(position: position, prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0)
                 }
                 .buttonStyle(.plain)
-                Rectangle().fill(stil.linie).frame(height: stil.linieFein)
             }
-            HStack {
-                Text(T("depot.sum")).font(stil.textStark).foregroundStyle(stil.tinte)
-                Spacer()
-                Text(Rechner.depotwert(daten).geld).font(stil.textStark).monospacedDigit().foregroundStyle(stil.tinte)
-            }
-            .padding(.vertical, 12)
-            .accessibilityElement(children: .combine)
         }
     }
 
@@ -177,141 +168,146 @@ struct DepotView: View {
     }
 }
 
-/// Eine Zeile der Positionsliste: Name, Stück, Wert, seit Kauf.
+/// Eine Zeile der Verteilung: Name und Wert, feiner Anteilsbalken, „x Stück · y %“ (ohne „seit Kauf“).
 struct PositionsZeile: View {
     let position: Position
+    /// Anteil am Depotwert (0–100).
+    let prozent: Double
 
     var body: some View {
-        let gewinn = position.wert - position.einstand
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(position.name)
-                    .font(stil.textStark)
+                    .font(stil.text)
                     .foregroundStyle(stil.tinte)
                     .lineLimit(2)
-                Text(T("position.pieces", position.stueck.eingabe) + " · " + position.art.titel)
-                    .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
-            }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 3) {
+                Spacer(minLength: 8)
                 Text(position.wert.geld)
-                    .font(stil.zahl)
+                    .font(stil.textStark)
                     .monospacedDigit()
                     .foregroundStyle(stil.tinte)
-                Text(T("depot.sincebuy") + " " + (gewinn >= 0 ? "+" : "−") + abs(gewinn).geld)
-                    .font(stil.notiz)
-                    .monospacedDigit()
-                    .foregroundStyle(stil.gedaempft)
             }
+            Skala(anteil: prozent / 100, hoehe: 3)
+            Text(T("position.pieces", position.stueck.eingabe) + " · " + prozent.prozent)
+                .font(stil.notiz)
+                .monospacedDigit()
+                .foregroundStyle(stil.gedaempft)
         }
         .padding(.vertical, 10)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Freibetrag-Uhr als Rollzählwerk: verbrauchte Euro als Ziffernrollen, darunter eine schmale Skala bis zur Grenze.
-struct FreibetragUhr: View {
+/// Leichte Karte: Freistellungsauftrag bzw. Freibetrag (AT: KESt, CH: Verrechnungssteuer) mit Quelle und Zeitraum,
+/// darunter die direkt bezahlten Gebühren der letzten 12 Monate.
+struct SteuerUndGebuehren: View {
     let freibetrag: Rechner.Freibetrag
     let jahr: Int
+    /// Letzte erfasste Buchung, die in die Rechnung eingeht.
+    let bis: Date
     /// Freistellungsauftrag bei der Bank (nur DE, aus dem Profil).
     var freistellung: Double = 0
+    let gebuehren: Double
 
-    private var titel: String {
-        switch freibetrag.land {
-        case .de: return T("allowance.title", String(jahr))
-        case .at: return T("allowance.at.title", String(jahr))
-        case .ch: return T("allowance.ch.title", String(jahr))
-        }
+    private var zeitraum: String {
+        T("depot.period", String(jahr), bis.local(date: .abbreviated, time: .omitted))
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Marke(titel)
-            HStack(alignment: .lastTextBaseline, spacing: 10) {
-                Zaehlwerk(wert: Int(freibetrag.zaehlerWert.rounded()), stellen: 4)
-                    .layoutPriority(1)
-                switch freibetrag.land {
-                case .de:
-                    Text(T("allowance.of", (freibetrag.grenze ?? 0).geldGanz))
-                        .font(stil.notiz)
-                        .foregroundStyle(stil.gedaempft)
-                case .at:
-                    Text(T("allowance.at.kest"))
-                        .font(stil.notiz)
-                        .foregroundStyle(stil.gedaempft)
-                case .ch:
-                    Text(T("allowance.ch.vst"))
-                        .font(stil.notiz)
-                        .foregroundStyle(stil.gedaempft)
-                }
-            }
+        VStack(alignment: .leading, spacing: 10) {
+            Text(zeitraum)
+                .font(stil.notiz)
+                .foregroundStyle(stil.gedaempft)
             switch freibetrag.land {
             case .de:
-                Skala(anteil: freibetrag.anteil ?? 0)
-                Text(T("allowance.left", (freibetrag.rest ?? 0).geld))
-                    .font(stil.textStark)
-                    .monospacedDigit()
-                    .foregroundStyle(stil.akzent)
-                if freibetrag.ausVerkaeufen > 0 {
-                    Text(T("allowance.split", freibetrag.ausAusschuettungen.geld, freibetrag.ausVerkaeufen.geld))
-                        .font(stil.notiz)
-                        .foregroundStyle(stil.gedaempft)
-                }
-                if freistellung > 0 {
-                    Text(freibetrag.verbraucht > freistellung ? T("allowance.order.over", freistellung.geld) : T("allowance.order", freistellung.geld))
-                        .font(stil.notiz)
-                        .foregroundStyle(stil.gedaempft)
-                }
+                deutschland
             case .at:
+                kopfZeile(T("allowance.at.title", String(jahr)), freibetrag.einbehalten.geld)
                 Text(T("allowance.at.text", freibetrag.verbraucht.geld))
-                    .font(stil.text)
-                    .foregroundStyle(stil.tinte)
+                    .font(stil.notiz)
+                    .foregroundStyle(stil.gedaempft)
             case .ch:
+                kopfZeile(T("allowance.ch.title", String(jahr)), freibetrag.einbehalten.geld)
                 Text(T("allowance.ch.text", freibetrag.verbraucht.geld))
-                    .font(stil.text)
-                    .foregroundStyle(stil.tinte)
+                    .font(stil.notiz)
+                    .foregroundStyle(stil.gedaempft)
             }
             Text(T("allowance.note"))
                 .font(stil.notiz)
                 .foregroundStyle(stil.gedaempft)
+            Rectangle().fill(stil.linie).frame(height: stil.linieFein)
+                .padding(.vertical, 4)
+            kopfZeile(T("depot.fees.title"), gebuehren.geld)
+            Text(T("depot.fees.period"))
+                .font(stil.notiz)
+                .foregroundStyle(stil.gedaempft)
         }
+        .depotKarte()
+    }
+
+    /// DE: Freistellungsauftrag aus dem Profil (sonst Sparer-Pauschbetrag) als feine Segmentleiste.
+    @ViewBuilder
+    private var deutschland: some View {
+        let mitAuftrag = freistellung > 0
+        let grenze = mitAuftrag ? freistellung : (freibetrag.grenze ?? 0)
+        let rest = max(0, grenze - freibetrag.verbraucht)
+        kopfZeile(mitAuftrag ? T("profile.exemption") : T("allowance.title", String(jahr)),
+                  freibetrag.verbraucht.geldGanz + " / " + grenze.geldGanz)
+        SegmentLeiste(anteil: grenze > 0 ? min(1, freibetrag.verbraucht / grenze) : 0)
+        Text(mitAuftrag ? T("depot.order.left", rest.geld) : T("allowance.left", rest.geld))
+            .font(stil.text)
+            .monospacedDigit()
+            .foregroundStyle(stil.tinte)
+        if mitAuftrag, freibetrag.verbraucht > freistellung {
+            Text(T("allowance.order.over", freistellung.geld))
+                .font(stil.notiz)
+                .foregroundStyle(stil.gedaempft)
+        }
+        if freibetrag.ausVerkaeufen > 0 {
+            Text(T("allowance.split", freibetrag.ausAusschuettungen.geld, freibetrag.ausVerkaeufen.geld))
+                .font(stil.notiz)
+                .foregroundStyle(stil.gedaempft)
+        }
+    }
+
+    private func kopfZeile(_ titel: String, _ wert: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(titel)
+                .font(stil.textStark)
+                .foregroundStyle(stil.tinte)
+            Spacer(minLength: 12)
+            Text(wert)
+                .font(stil.textStark)
+                .monospacedDigit()
+                .foregroundStyle(stil.tinte)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Zählwerk: große, leichte Ziffern, die beim Ändern weiterrollen (ohne Fenster, leicht statt mechanisch).
-struct Zaehlwerk: View {
-    let wert: Int
-    var stellen: Int = 4
-    @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
-
-    private var ziffern: [String] {
-        if betraegeAus { return Array(repeating: "•", count: stellen) }
-        let text = String(max(0, wert))
-        let auffuellen = max(0, stellen - text.count)
-        return Array(repeating: "0", count: auffuellen) + text.map { String($0) }
-    }
+/// Feine Segmentleiste 0 … Grenze (20 schmale Felder, gefüllt im Akzent).
+struct SegmentLeiste: View {
+    let anteil: Double
+    var anzahl: Int = 20
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(ziffern.enumerated()), id: \.offset) { eintrag in
-                Text(eintrag.element)
-                    .font(stil.zaehlwerk)
-                    .foregroundStyle(stil.tinte)
-                    .lineLimit(1)
-                    .minimumScaleFactor(ziffern.count >= 5 ? 0.55 : 0.8)
-                    .contentTransition(.numericText())
-                    .frame(minWidth: ziffern.count >= 5 ? 16 : 20)
+        let voll = anteil > 0 ? max(1, Int((min(1, anteil) * Double(anzahl)).rounded())) : 0
+        HStack(spacing: 3) {
+            ForEach(0..<anzahl, id: \.self) { index in
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(index < voll ? stil.akzent : stil.linie)
+                    .frame(height: 6)
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(wert))
+        .accessibilityHidden(true)
     }
 }
 
-/// Schmale Skala 0 … Grenze: feine Spur, Füllung im Akzent, runde Enden.
+/// Schmale Skala 0 … 1: feine Spur, Füllung im Akzent, runde Enden.
 struct Skala: View {
     let anteil: Double
+    var hoehe: CGFloat = 4
 
     var body: some View {
         GeometryReader { geo in
@@ -320,41 +316,12 @@ struct Skala: View {
                 Capsule().fill(stil.akzent).frame(width: geo.size.width * CGFloat(min(1, max(0, anteil))))
             }
         }
-        .frame(height: 4)
+        .frame(height: hoehe)
         .accessibilityHidden(true)
     }
 }
 
-/// Kosten im Jahr als ruhige Buchungszeilen (in der Hauptkarte des Starts).
-struct KostenBeleg: View {
-    let kosten: Rechner.Kosten
-    let depotwert: Double
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Marke(T("costs.title"))
-            BelegZeile(titel: T("costs.custody"), wert: kosten.depotgebuehr)
-            BelegZeile(titel: T("costs.funds"), wert: kosten.fondskosten)
-            Rectangle()
-                .fill(stil.linie)
-                .frame(height: stil.linieFein)
-            BelegZeile(titel: T("costs.sum"), wert: kosten.laufend, stark: true)
-            if let anteil = kosten.anteil(am: depotwert) {
-                Text(T("costs.share", anteil.prozent))
-                    .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
-            }
-            Marke(T("costs.once.title"))
-                .padding(.top, 8)
-            BelegZeile(titel: T("costs.order"), wert: kosten.ordergebuehren)
-            Text(T("costs.once.note"))
-                .font(stil.notiz)
-                .foregroundStyle(stil.gedaempft)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
+/// Ruhige Buchungszeile: Titel links, Betrag rechts.
 struct BelegZeile: View {
     let titel: String
     let wert: Double

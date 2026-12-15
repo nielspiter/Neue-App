@@ -260,6 +260,79 @@ final class BoerseTests: XCTestCase {
         XCTAssertEqual(Rechner.steuernAufAusschuettungen(buchungen, jahr: 2026, calendar: calendar), 60.92, accuracy: 0.001)
     }
 
+    func testPayoutYearListsNetPerMonthWithoutForecast() {
+        let buchungen = [
+            BuchungsDaten(datum: date(2026, 5, 20), art: .ausschuettung, isin: "B", betrag: 80),
+            BuchungsDaten(datum: date(2026, 5, 11), art: .ausschuettung, isin: "A", betrag: 231, steuern: 60.92),
+            BuchungsDaten(datum: date(2026, 9, 25), art: .ausschuettung, isin: "C", betrag: 84, steuern: 10),
+            BuchungsDaten(datum: date(2025, 11, 2), art: .ausschuettung, isin: "C", betrag: 99),
+            BuchungsDaten(datum: date(2026, 6, 1), art: .kauf, isin: "C", stueck: 1, kurs: 50, betrag: 50, gebuehren: 1)
+        ]
+        let jahr = Rechner.ausschuettungsJahr(buchungen, jahr: 2026, calendar: calendar)
+        XCTAssertEqual(jahr.monate.count, 12)
+        XCTAssertEqual(jahr.anzahl, 3)
+        XCTAssertEqual(jahr.monate[4].map(\.isin), ["A", "B"])
+        XCTAssertEqual(jahr.monate[8].count, 1)
+        XCTAssertTrue(jahr.monate[10].isEmpty)
+        XCTAssertTrue(jahr.monate[11].isEmpty)
+        XCTAssertEqual(jahr.brutto, 395, accuracy: 0.001)
+        XCTAssertEqual(jahr.steuer, 70.92, accuracy: 0.001)
+        XCTAssertEqual(jahr.netto, 324.08, accuracy: 0.001)
+        XCTAssertEqual(teile(jahr.letzte), DateComponents(year: 2026, month: 9, day: 25))
+        XCTAssertEqual(Rechner.netto(buchungen[1]), 170.08, accuracy: 0.001)
+        XCTAssertEqual(Rechner.ausschuettungsJahr(buchungen, jahr: 2024, calendar: calendar).anzahl, 0)
+    }
+
+    func testHoldingHistoryPerISIN() {
+        let buchungen = [
+            BuchungsDaten(datum: date(2026, 2, 12), art: .kauf, isin: "IE00B3RBWM25", stueck: 40, kurs: 130, betrag: 5200, gebuehren: 4.90),
+            BuchungsDaten(datum: date(2026, 1, 8), art: .kauf, isin: "ie00b3rbwm25", stueck: 80, kurs: 125, betrag: 10000, gebuehren: 4.90),
+            BuchungsDaten(datum: date(2026, 3, 1), art: .ausschuettung, isin: "IE00B3RBWM25", betrag: 50),
+            BuchungsDaten(datum: date(2026, 1, 9), art: .kauf, isin: "ANDERE", stueck: 5, kurs: 10, betrag: 50)
+        ]
+        let entstehung = Rechner.bestandsEntstehung(buchungen, isin: "IE00B3RBWM25")
+        XCTAssertEqual(entstehung.schritte.count, 2)
+        XCTAssertEqual(entstehung.schritte.map(\.aenderung), [80, 40])
+        XCTAssertEqual(entstehung.schritte.map(\.bestand), [80, 120])
+        XCTAssertEqual(entstehung.schritte[0].betrag, 10004.90, accuracy: 0.001)
+        XCTAssertEqual(entstehung.schritte[0].gebuehr, 4.90, accuracy: 0.001)
+        XCTAssertEqual(entstehung.bestand, 120)
+        XCTAssertEqual(entstehung.gebuehrenImEinstand, 9.80, accuracy: 0.001)
+        // Verkauf der Hälfte kürzt die Gebühren im Anschaffungswert anteilig; Split setzt den Bestand neu.
+        let mehr = buchungen + [
+            BuchungsDaten(datum: date(2026, 4, 1), art: .verkauf, isin: "IE00B3RBWM25", stueck: 60, kurs: 140, betrag: 8400, gebuehren: 5),
+            BuchungsDaten(datum: date(2026, 5, 1), art: .kapitalmassnahme, isin: "IE00B3RBWM25", stueck: 120)
+        ]
+        let danach = Rechner.bestandsEntstehung(mehr, isin: "IE00B3RBWM25")
+        XCTAssertEqual(danach.schritte.map(\.art), [.kauf, .kauf, .verkauf, .kapitalmassnahme])
+        XCTAssertEqual(danach.schritte[2].aenderung, -60)
+        XCTAssertEqual(danach.schritte[2].betrag, 8395, accuracy: 0.001)
+        XCTAssertEqual(danach.schritte[3].aenderung, 60)
+        XCTAssertEqual(danach.bestand, 120)
+        XCTAssertEqual(danach.gebuehrenImEinstand, 4.90, accuracy: 0.001)
+    }
+
+    func testReceivedPayoutsAndDistributingPerISIN() {
+        let buchungen = [
+            BuchungsDaten(datum: date(2026, 3, 26), art: .ausschuettung, isin: "IE00BK5BQT80", betrag: 60, steuern: 6),
+            BuchungsDaten(datum: date(2025, 9, 25), art: .ausschuettung, isin: "ie00bk5bqt80", betrag: 84, steuern: 10),
+            BuchungsDaten(datum: date(2026, 5, 12), art: .ausschuettung, isin: "DE0008404005", betrag: 300, steuern: 30)
+        ]
+        let erhalten = Rechner.erhalteneAusschuettungen(buchungen, isin: "IE00BK5BQT80")
+        XCTAssertEqual(erhalten.anzahl, 2)
+        XCTAssertEqual(erhalten.brutto, 144, accuracy: 0.001)
+        XCTAssertEqual(erhalten.netto, 128, accuracy: 0.001)
+        XCTAssertEqual(teile(erhalten.von), DateComponents(year: 2025, month: 9, day: 25))
+        XCTAssertEqual(teile(erhalten.bis), DateComponents(year: 2026, month: 3, day: 26))
+        XCTAssertEqual(Rechner.erhalteneAusschuettungen(buchungen, isin: "LEER").anzahl, 0)
+        XCTAssertTrue(Rechner.ausschuettend(name: "Irgendein ETF", art: .etf, isin: "IE00BK5BQT80", buchungen: buchungen))
+        XCTAssertTrue(Rechner.ausschuettend(name: "Vanguard FTSE All-World U.ETF Registered Shares USD Dis.oN", art: .etf,
+                                            isin: "X", buchungen: []))
+        XCTAssertTrue(Rechner.ausschuettend(name: "Vanguard FTSE All-World UCITS ETF (Dist)", art: .etf, isin: "X", buchungen: []))
+        XCTAssertFalse(Rechner.ausschuettend(name: "iShares Core MSCI World UCITS ETF (Acc)", art: .etf, isin: "X", buchungen: []))
+        XCTAssertFalse(Rechner.ausschuettend(name: "Allianz SE", art: .aktie, isin: "DE0008404005", buchungen: buchungen))
+    }
+
     func testBuyThenSellHalf() {
         let kauf = BuchungsDaten(datum: date(2026, 3, 15), art: .kauf, isin: "ie00bk5bqt80", stueck: 20, kurs: 100, betrag: 2000, gebuehren: 5)
         let nachKauf = Rechner.nachBuchung(nil, kauf, name: "Vanguard", art: .etf)

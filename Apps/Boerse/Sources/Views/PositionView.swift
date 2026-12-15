@@ -1,54 +1,291 @@
 import SwiftUI
 import SwiftData
 
-/// Eine Position: Wert, Einstand, Kosten, Ausschüttungen, „Was ist das?“, Buchungen und Angaben zum Nachtragen.
+/// Eine Position (Runde 3, astra-y „Stückgeschichte“): Kopf mit Art und ISIN, „Was ist das?“, „Was habe ich?“ mit der
+/// Entstehung des Bestands aus den eigenen Buchungen, „Was habe ich bezahlt?“ ohne Renditeprozente.
+/// Angaben zum Nachtragen und die Buchungsliste liegen eine Ebene tiefer.
 struct PositionView: View {
     @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
     @Bindable var position: Position
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Buchung.datum, order: .reverse) private var alleBuchungen: [Buchung]
-    @State private var kursText = ""
-    @State private var terText = ""
     @State private var loeschenFragen = false
 
-    private var buchungen: [Buchung] { alleBuchungen.filter { $0.isin == position.isin } }
-    private var ausschuettungen: Double {
-        buchungen.filter { $0.art == .ausschuettung }.reduce(0.0) { $0 + $1.betrag }
+    private var buchungsDaten: [BuchungsDaten] { alleBuchungen.map(\.daten) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: stil.abstandAbschnitt) {
+                kopf
+                wasIstDas
+                wasHabeIch
+                wasHabeIchBezahlt
+                NavigationLink {
+                    PositionAngabenView(position: position)
+                } label: {
+                    HStack {
+                        Text(T("position.more"))
+                            .font(stil.textStark)
+                            .foregroundStyle(stil.tinte)
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(stil.gedaempft)
+                    }
+                    .depotKarte()
+                }
+                .buttonStyle(.plain)
+                Button(T("position.delete"), role: .destructive) { loeschenFragen = true }
+                    .font(stil.text)
+            }
+            .padding(stil.rand)
+        }
+        .grundFlaeche()
+        .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog(T("position.delete.confirm"), isPresented: $loeschenFragen, titleVisibility: .visible) {
+            Button(T("position.delete"), role: .destructive) {
+                context.delete(position)
+                try? context.save()
+                dismiss()
+            }
+        }
     }
-    private var kostenImJahr: Double {
-        Rechner.kostenImJahr(positionen: [position.daten], buchungen: buchungen.map(\.daten), depotgebuehr: 0, stichtag: .now).laufend
+
+    // MARK: Teile
+
+    private var kopf: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(position.name)
+                .font(stil.titel)
+                .foregroundStyle(stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("position.header", position.art.titel, position.isin))
+                .font(stil.notiz)
+                .foregroundStyle(stil.gedaempft)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var wasIstDas: some View {
+        let ausschuettend = Rechner.ausschuettend(name: position.name, art: position.art, isin: position.isin, buchungen: buchungsDaten)
+        return VStack(alignment: .leading, spacing: 8) {
+            Marke(T("position.what.title"))
+            Text(position.art.erklaerung)
+                .font(stil.text)
+                .foregroundStyle(stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+            if ausschuettend {
+                Text(T("position.distributing"))
+                    .font(stil.text)
+                    .foregroundStyle(stil.tinte)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .depotKarte()
+    }
+
+    /// „Was habe ich?“: Stückzahl groß, darunter die Zeitleiste aus Käufen, Verkäufen und Kapitalmaßnahmen.
+    private var wasHabeIch: some View {
+        let verlauf = Rechner.bestandsEntstehung(buchungsDaten, isin: position.isin)
+        let abweichung = abs(position.stueck - verlauf.bestand) > 0.000_1
+        return VStack(alignment: .leading, spacing: 6) {
+            Marke(T("position.have.title"))
+            Text(T("position.pieces", position.stueck.eingabe))
+                .font(stil.gesamtwert)
+                .monospacedDigit()
+                .foregroundStyle(stil.tinte)
+            Text(T("position.history.title"))
+                .font(stil.notiz)
+                .foregroundStyle(stil.gedaempft)
+                .padding(.bottom, 14)
+            if verlauf.schritte.isEmpty {
+                Text(T("position.history.none"))
+                    .font(stil.notiz)
+                    .foregroundStyle(stil.gedaempft)
+                    .padding(.bottom, 10)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(verlauf.schritte.enumerated()), id: \.offset) { eintrag in
+                    ZeitleistenPunkt(letzter: false) {
+                        BestandsSchrittZeile(schritt: eintrag.element)
+                    }
+                }
+                ZeitleistenPunkt(letzter: true) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(T("position.history.now"))
+                                .font(stil.text)
+                                .foregroundStyle(stil.tinte)
+                            Text(T("position.history.now.note"))
+                                .font(stil.notiz)
+                                .foregroundStyle(stil.gedaempft)
+                            if abweichung {
+                                Text(T("position.history.gap", verlauf.bestand.eingabe))
+                                    .font(stil.notiz)
+                                    .foregroundStyle(stil.gedaempft)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        Spacer(minLength: 8)
+                        Text(T("position.pieces", position.stueck.eingabe))
+                            .font(stil.textStark)
+                            .monospacedDigit()
+                            .foregroundStyle(stil.tinte)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    /// „Was habe ich bezahlt?“: Anschaffungswert mit Gebühren, Wert laut Unterlage, Unterschied nachrangig, Ausschüttungen.
+    private var wasHabeIchBezahlt: some View {
+        let verlauf = Rechner.bestandsEntstehung(buchungsDaten, isin: position.isin)
+        let unterschied = position.wert - position.einstand
+        let erhalten = Rechner.erhalteneAusschuettungen(buchungsDaten, isin: position.isin)
+        return VStack(alignment: .leading, spacing: 0) {
+            Marke(T("position.paid.title"))
+                .padding(.bottom, 4)
+            betragsZeile(T("position.cost"),
+                         verlauf.gebuehrenImEinstand > 0 ? T("position.paid.fees", verlauf.gebuehrenImEinstand.geld) : nil,
+                         position.einstand.geld)
+            betragsZeile(T("position.value.asof", position.kursStand.local(date: .numeric, time: .omitted)), nil, position.wert.geld)
+            betragsZeile(T("position.diff"), T("position.diff.note"),
+                         (unterschied >= 0 ? "+ " : "− ") + abs(unterschied).geld, nachrangig: true)
+            if erhalten.anzahl > 0, let von = erhalten.von, let bis = erhalten.bis {
+                betragsZeile(T("position.payouts.received"),
+                             T("position.payouts.period", von.local(date: .numeric, time: .omitted),
+                               bis.local(date: .numeric, time: .omitted)),
+                             erhalten.netto.geld)
+            }
+        }
+    }
+
+    private func betragsZeile(_ titel: String, _ zusatz: String?, _ wert: String, nachrangig: Bool = false) -> some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(titel)
+                        .font(nachrangig ? stil.notiz : stil.text)
+                        .foregroundStyle(nachrangig ? stil.gedaempft : stil.tinte)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let zusatz {
+                        Text(zusatz)
+                            .font(stil.notiz)
+                            .foregroundStyle(stil.gedaempft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 12)
+                Text(wert)
+                    .font(nachrangig ? stil.notiz : stil.textStark)
+                    .monospacedDigit()
+                    .foregroundStyle(nachrangig ? stil.gedaempft : stil.tinte)
+            }
+            .padding(.vertical, 12)
+            Rectangle().fill(stil.linie).frame(height: stil.linieFein)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Ein Punkt der senkrechten Zeitleiste: feine Linie links mit Querstrich, Inhalt rechts daneben.
+struct ZeitleistenPunkt<Inhalt: View>: View {
+    let letzter: Bool
+    let inhalt: Inhalt
+
+    init(letzter: Bool, @ViewBuilder inhalt: () -> Inhalt) {
+        self.letzter = letzter
+        self.inhalt = inhalt()
     }
 
     var body: some View {
-        List {
-            Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(position.wert.geld)
-                        .font(stil.gesamtwert)
-                        .monospacedDigit()
-                        .foregroundStyle(stil.tinte)
-                        .minimumScaleFactor(0.6)
-                        .lineLimit(1)
-                    Text(T("depot.asof", position.kursStand.local(date: .abbreviated, time: .omitted)))
+        inhalt
+            .padding(.leading, 28)
+            .padding(.bottom, letzter ? 0 : 22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(alignment: .topLeading) {
+                ZStack(alignment: .topLeading) {
+                    Rectangle()
+                        .fill(stil.akzent)
+                        .frame(width: 1.5, height: letzter ? CGFloat(11) : nil)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        .padding(.leading, 6)
+                    Rectangle()
+                        .fill(stil.akzent)
+                        .frame(width: 13, height: 1.5)
+                        .padding(.top, 10)
+                }
+                .accessibilityHidden(true)
+            }
+    }
+}
+
+/// Ein Schritt der Bestandsentstehung: Datum, „Stück × Kurs“, Stückänderung, Betrag und Gebühr.
+struct BestandsSchrittZeile: View {
+    let schritt: Rechner.BestandsSchritt
+
+    private var links: String {
+        let handel = schritt.kurs > 0 ? abs(schritt.aenderung).eingabe + " × " + schritt.kurs.geld : ""
+        switch schritt.art {
+        case .kauf:
+            return handel.isEmpty ? schritt.art.titel : handel
+        case .verkauf:
+            return handel.isEmpty ? schritt.art.titel : schritt.art.titel + " · " + handel
+        default:
+            return schritt.art.titel + " · " + T("field.pieces.after") + " " + schritt.bestand.eingabe
+        }
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(schritt.datum.local(date: .numeric, time: .omitted))
+                    .font(stil.text)
+                    .monospacedDigit()
+                    .foregroundStyle(stil.tinte)
+                Text(links)
+                    .font(stil.notiz)
+                    .monospacedDigit()
+                    .foregroundStyle(stil.gedaempft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 3) {
+                Text(T("position.pieces", (schritt.aenderung >= 0 ? "+ " : "− ") + abs(schritt.aenderung).eingabe))
+                    .font(stil.textStark)
+                    .monospacedDigit()
+                    .foregroundStyle(stil.tinte)
+                if schritt.betrag > 0 {
+                    Text(schritt.betrag.geld)
                         .font(stil.notiz)
+                        .monospacedDigit()
                         .foregroundStyle(stil.gedaempft)
                 }
-                .padding(.vertical, 4)
-                zeile(T("position.pieces.title"), position.stueck.eingabe)
-                zeile(T("position.cost"), position.einstand.geld)
-                zeile(T("depot.sincebuy"), ((position.wert - position.einstand) >= 0 ? "+" : "−") + abs(position.wert - position.einstand).geld)
-                zeile(T("position.costs.year"), kostenImJahr.geld)
-                zeile(T("position.payouts"), ausschuettungen.geld)
-                zeile("ISIN", position.isin)
+                if schritt.gebuehr > 0 {
+                    Text(schritt.art == .verkauf ? T("position.history.fee.out", schritt.gebuehr.geld)
+                                                 : T("position.history.fee.in", schritt.gebuehr.geld))
+                        .font(stil.notiz)
+                        .monospacedDigit()
+                        .foregroundStyle(stil.gedaempft)
+                }
             }
-            Section {
-                Text(position.art.erklaerung)
-                    .font(stil.text)
-                    .foregroundStyle(stil.tinte)
-            } header: {
-                Text(T("position.what", position.art.titel))
-            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Angaben zum Nachtragen (Kurs, Art, TER, Land, Branche, Anbieter) und alle Buchungen dieser Position (löschbar).
+struct PositionAngabenView: View {
+    @Bindable var position: Position
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Buchung.datum, order: .reverse) private var alleBuchungen: [Buchung]
+    @State private var kursText = ""
+    @State private var terText = ""
+
+    private var buchungen: [Buchung] { alleBuchungen.filter { $0.isin == position.isin } }
+
+    var body: some View {
+        List {
             Section {
                 HStack {
                     Text(T("position.price"))
@@ -110,38 +347,21 @@ struct PositionView: View {
                     BuchungsZeile(buchung: buchung)
                 }
                 .onDelete { indizes in
-                    for index in indizes { context.delete(buchungen[index]) }
+                    let liste = buchungen
+                    for index in indizes where index < liste.count { context.delete(liste[index]) }
                     try? context.save()
                 }
             } header: {
                 Text(T("position.bookings"))
             }
-            Section {
-                Button(T("position.delete"), role: .destructive) { loeschenFragen = true }
-            }
         }
         .scrollContentBackground(.hidden)
         .grundFlaeche()
-        .navigationTitle(position.name)
+        .navigationTitle(T("position.more"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             kursText = position.letzterKurs.eingabe
             terText = position.laufendeKostenProzent?.eingabe ?? ""
-        }
-        .confirmationDialog(T("position.delete.confirm"), isPresented: $loeschenFragen, titleVisibility: .visible) {
-            Button(T("position.delete"), role: .destructive) {
-                context.delete(position)
-                try? context.save()
-                dismiss()
-            }
-        }
-    }
-
-    private func zeile(_ titel: String, _ wert: String) -> some View {
-        HStack {
-            Text(titel).foregroundStyle(stil.gedaempft)
-            Spacer()
-            Text(wert).font(stil.zahl).foregroundStyle(stil.tinte)
         }
     }
 
