@@ -183,6 +183,12 @@
 "classify.tax" = "Dane dla urzędu skarbowego";
 "classify.field.to" = "Dokąd";
 "classify.field.reason" = "Powód";
+"reason.preset.customer" = "Spotkanie z klientem";
+"reason.preset.meeting" = "Narada";
+"reason.preset.material" = "Odbiór materiałów";
+"reason.preset.site" = "Budowa";
+"reason.preset.office" = "Bank / księgowa";
+"chips.pick.a11y" = "Użyj %@";
 "classify.field.partner" = "Kontrahent";
 "classify.field.empty" = "uzupełnij";
 "classify.missing" = "brak";

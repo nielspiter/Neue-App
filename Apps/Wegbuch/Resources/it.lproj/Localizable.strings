@@ -183,6 +183,12 @@
 "classify.tax" = "Dati per il fisco";
 "classify.field.to" = "Destinazione";
 "classify.field.reason" = "Motivo";
+"reason.preset.customer" = "Appuntamento cliente";
+"reason.preset.meeting" = "Riunione";
+"reason.preset.material" = "Ritiro materiale";
+"reason.preset.site" = "Cantiere";
+"reason.preset.office" = "Banca / commercialista";
+"chips.pick.a11y" = "Usa %@";
 "classify.field.partner" = "Partner";
 "classify.field.empty" = "aggiungi";
 "classify.missing" = "manca";

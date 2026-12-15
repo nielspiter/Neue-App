@@ -183,6 +183,12 @@
 "classify.tax" = "Datos para Hacienda";
 "classify.field.to" = "Destino";
 "classify.field.reason" = "Motivo";
+"reason.preset.customer" = "Cita con cliente";
+"reason.preset.meeting" = "Reunión";
+"reason.preset.material" = "Recoger material";
+"reason.preset.site" = "Obra";
+"reason.preset.office" = "Banco / gestoría";
+"chips.pick.a11y" = "Usar %@";
 "classify.field.partner" = "Contacto";
 "classify.field.empty" = "añadir";
 "classify.missing" = "falta";

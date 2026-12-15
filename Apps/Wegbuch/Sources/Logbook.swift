@@ -328,6 +328,54 @@ enum Rules {
         return max(0, calendar.dateComponents([.day], from: a, to: b).day ?? 0)
     }
 
+    // MARK: Anlass und Partner zum Antippen (Video-Lücke 3, VIDEO_AUSWERTUNG.md)
+
+    /// Feste Anlässe (Schlüssel für L10n), ergänzen die zuletzt benutzten.
+    static let reasonPresets: [String] = ["reason.preset.customer", "reason.preset.meeting", "reason.preset.material",
+                                          "reason.preset.site", "reason.preset.office"]
+
+    /// Anlässe zum Antippen: zuletzt benutzte eigene Anlässe (neueste zuerst, ohne Doppelte), danach die festen Anlässe
+    /// (schon übersetzt über `localize`), höchstens `limit`. Der aktuell eingetragene Anlass wird nicht angeboten.
+    static func reasonChips(history: [Trip], current: String = "", limit: Int = 6,
+                            localize: (String) -> String) -> [String] {
+        var seen = Set<String>()
+        var result: [String] = []
+        let skip = current.trimmed.lowercased()
+        func add(_ value: String) {
+            let v = value.trimmed
+            let k = v.lowercased()
+            guard !v.isEmpty, k != skip, !seen.contains(k), result.count < limit else { return }
+            seen.insert(k)
+            result.append(v)
+        }
+        let recent = history.filter { !$0.deleted && $0.purpose == .business }.sorted { $0.endTime > $1.endTime }
+        for trip in recent where result.count < 3 { add(trip.reason) }
+        for key in reasonPresets { add(localize(key)) }
+        return result
+    }
+
+    /// Geschäftspartner-Vorschläge beim Tippen: Namen aus Orten und früheren Fahrten, die `typed` enthalten
+    /// (ohne Groß/Klein), häufigste und dann neueste zuerst; ohne Eingabe die häufigsten. Exakter Treffer entfällt.
+    static func partnerSuggestions(typed: String, history: [Trip], places: [Place], limit: Int = 3) -> [String] {
+        let query = typed.trimmed.lowercased()
+        var stats: [String: (name: String, count: Int, last: Double)] = [:]
+        func add(_ name: String, at time: Double) {
+            let v = name.trimmed
+            guard !v.isEmpty else { return }
+            let k = v.lowercased()
+            let old = stats[k]
+            stats[k] = (old?.name ?? v, (old?.count ?? 0) + 1, max(old?.last ?? 0, time))
+        }
+        for trip in history where !trip.deleted { add(trip.partner, at: trip.endTime) }
+        for place in places { add(place.partner, at: 0) }
+        return stats
+            .filter { $0.key != query && (query.isEmpty || $0.key.contains(query)) }
+            .values
+            .sorted { $0.count != $1.count ? $0.count > $1.count : ($0.last != $1.last ? $0.last > $1.last : $0.name < $1.name) }
+            .prefix(limit)
+            .map { $0.name }
+    }
+
     // MARK: Rückfahrt und Aufteilen (Lücken aus RECHERCHE.md)
 
     /// Entwurf der Rückfahrt: Start und Ziel getauscht, gleicher Zweck, Anlass und Partner, gleiche Dauer.

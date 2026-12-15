@@ -583,4 +583,35 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(TripNotice.tripID(from: [TripNotice.tripKey: id.uuidString]), id)
         XCTAssertNil(TripNotice.tripID(from: [:]))
     }
+
+    // MARK: Anlass und Partner zum Antippen (Video-Lücke 3)
+
+    func testReasonChipsPutRecentReasonsFirstWithoutDuplicates() {
+        var a = trip(date(2026, 12, 1), purpose: .business); a.reason = "Kundentermin"
+        var b = trip(date(2026, 12, 2), purpose: .business); b.reason = "Messe"
+        var c = trip(date(2026, 12, 3), purpose: .privat); c.reason = "Einkauf"
+        let chips = Rules.reasonChips(history: [a, b, c], localize: { $0 == "reason.preset.customer" ? "kundentermin" : $0 })
+        XCTAssertEqual(Array(chips.prefix(2)), ["Messe", "Kundentermin"])
+        XCTAssertFalse(chips.contains("Einkauf"))
+        XCTAssertFalse(chips.contains("kundentermin"))
+        XCTAssertLessThanOrEqual(chips.count, 6)
+    }
+
+    func testReasonChipsSkipCurrentReason() {
+        var a = trip(date(2026, 12, 1), purpose: .business); a.reason = "Messe"
+        let chips = Rules.reasonChips(history: [a], current: "messe", localize: { $0 })
+        XCTAssertFalse(chips.contains("Messe"))
+    }
+
+    func testPartnerSuggestionsMatchTypedTextByFrequency() {
+        var a = trip(date(2026, 12, 1), purpose: .business); a.partner = "Müller GmbH"
+        var b = trip(date(2026, 12, 2), purpose: .business); b.partner = "Müller GmbH"
+        var c = trip(date(2026, 12, 3), purpose: .business); c.partner = "Mülheim AG"
+        var d = trip(date(2026, 12, 4), purpose: .business); d.partner = "Schmidt"
+        let place = Place(name: "Lager", address: "", purpose: .business, partner: "Mühlenwerk")
+        let found = Rules.partnerSuggestions(typed: "mü", history: [a, b, c, d], places: [place])
+        XCTAssertEqual(found.first, "Müller GmbH")
+        XCTAssertEqual(Set(found), ["Müller GmbH", "Mülheim AG", "Mühlenwerk"])
+        XCTAssertTrue(Rules.partnerSuggestions(typed: "Schmidt", history: [d], places: []).isEmpty)
+    }
 }

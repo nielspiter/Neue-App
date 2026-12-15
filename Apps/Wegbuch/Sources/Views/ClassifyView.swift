@@ -122,14 +122,29 @@ struct ClassifyView: View {
                 if business {
                     WegRule()
                     field(.reason, T("classify.field.reason"), text: $draft.reason, state: reasonState)
+                    SuggestionChips(items: reasonChips) { draft.reason = $0; focus = nil }
+                        .padding(.leading, 6).padding(.bottom, 6)
                     WegRule()
                     field(.partner, T("classify.field.partner"), text: $draft.partner, state: partnerState)
+                    SuggestionChips(items: partnerChips) { draft.partner = $0; focus = nil }
+                        .padding(.leading, 6).padding(.bottom, 6)
                 }
             }
             .overlay(alignment: .top) { WegRule() }
         }
         .padding(16)
         .wegFrame()
+    }
+
+    /// Anlässe zum Antippen (zuletzt benutzte + feste Liste).
+    private var reasonChips: [String] {
+        Rules.reasonChips(history: store.trips, current: draft.reason, localize: { T($0) })
+    }
+
+    /// Geschäftspartner beim Tippen; ohne Eingabe nur, wenn das Feld gerade bearbeitet wird oder leer ist.
+    private var partnerChips: [String] {
+        guard focus == .partner || draft.partner.trimmed.isEmpty else { return [] }
+        return Rules.partnerSuggestions(typed: draft.partner, history: store.trips, places: store.places)
     }
 
     private func state(_ fields: [MissingField], in missing: [MissingField], filled: Bool) -> RowState {

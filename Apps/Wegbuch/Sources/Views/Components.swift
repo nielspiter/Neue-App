@@ -373,3 +373,33 @@ struct UndoBar: View {
         }
     }
 }
+
+/// Vorschläge zum Antippen unter einem Eingabefeld (Anlass, Geschäftspartner): waagerechte Reihe heller Pillen mit
+/// feiner Linie. Ein Tipp übernimmt den Text. Leer = nichts anzeigen.
+struct SuggestionChips: View {
+    let items: [String]
+    let onPick: (String) -> Void
+
+    var body: some View {
+        if !items.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(items, id: \.self) { item in
+                        let shape = Capsule(style: .continuous)
+                        Button { onPick(item) } label: {
+                            Text(item).weg(.note).lineLimit(1).foregroundStyle(W.fg)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(W.card, in: shape)
+                                .overlay(shape.strokeBorder(W.line, lineWidth: W.hairline))
+                                .contentShape(shape)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("chips.pick.a11y", item))
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+    }
+}

@@ -183,6 +183,12 @@
 "classify.tax" = "Angaben fürs Finanzamt";
 "classify.field.to" = "Ziel";
 "classify.field.reason" = "Zweck";
+"reason.preset.customer" = "Kundentermin";
+"reason.preset.meeting" = "Besprechung";
+"reason.preset.material" = "Material holen";
+"reason.preset.site" = "Baustelle";
+"reason.preset.office" = "Bank / Steuerbüro";
+"chips.pick.a11y" = "%@ übernehmen";
 "classify.field.partner" = "Partner";
 "classify.field.empty" = "eintragen";
 "classify.missing" = "fehlt";

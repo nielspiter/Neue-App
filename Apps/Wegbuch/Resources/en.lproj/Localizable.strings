@@ -183,6 +183,12 @@
 "classify.tax" = "Details for the tax office";
 "classify.field.to" = "Destination";
 "classify.field.reason" = "Reason";
+"reason.preset.customer" = "Client meeting";
+"reason.preset.meeting" = "Meeting";
+"reason.preset.material" = "Pick up supplies";
+"reason.preset.site" = "Job site";
+"reason.preset.office" = "Bank / accountant";
+"chips.pick.a11y" = "Use %@";
 "classify.field.partner" = "Contact";
 "classify.field.empty" = "add";
 "classify.missing" = "missing";

@@ -105,8 +105,18 @@ struct TripEditorView: View {
                 }
                 if trip.purpose == .business {
                     Section(T("editor.business")) {
-                        TextField(T("field.reason"), text: $trip.reason).listRowBackground(highlight(.reason))
-                        TextField(T("field.partner"), text: $trip.partner).listRowBackground(highlight(.partner))
+                        VStack(alignment: .leading, spacing: 8) {
+                            TextField(T("field.reason"), text: $trip.reason)
+                            SuggestionChips(items: Rules.reasonChips(history: store.trips, current: trip.reason,
+                                                                     localize: { T($0) })) { trip.reason = $0 }
+                        }
+                        .listRowBackground(highlight(.reason))
+                        VStack(alignment: .leading, spacing: 8) {
+                            TextField(T("field.partner"), text: $trip.partner)
+                            SuggestionChips(items: Rules.partnerSuggestions(typed: trip.partner, history: store.trips,
+                                                                            places: store.places)) { trip.partner = $0 }
+                        }
+                        .listRowBackground(highlight(.partner))
                         TextField(T("field.detour"), text: $trip.detour)
                     }
                 }

@@ -183,6 +183,12 @@
 "classify.tax" = "Dados para as Finanças";
 "classify.field.to" = "Destino";
 "classify.field.reason" = "Motivo";
+"reason.preset.customer" = "Reunião com cliente";
+"reason.preset.meeting" = "Reunião";
+"reason.preset.material" = "Buscar material";
+"reason.preset.site" = "Obra";
+"reason.preset.office" = "Banco / contabilista";
+"chips.pick.a11y" = "Usar %@";
 "classify.field.partner" = "Parceiro";
 "classify.field.empty" = "adicionar";
 "classify.missing" = "falta";

@@ -183,6 +183,12 @@
 "classify.tax" = "Gegevens voor de fiscus";
 "classify.field.to" = "Bestemming";
 "classify.field.reason" = "Reden";
+"reason.preset.customer" = "Klantafspraak";
+"reason.preset.meeting" = "Overleg";
+"reason.preset.material" = "Materiaal halen";
+"reason.preset.site" = "Bouwplaats";
+"reason.preset.office" = "Bank / boekhouder";
+"chips.pick.a11y" = "%@ gebruiken";
 "classify.field.partner" = "Partner";
 "classify.field.empty" = "invullen";
 "classify.missing" = "ontbreekt";
