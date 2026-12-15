@@ -1,0 +1,58 @@
+{
+ "Startseite „Heute“": {
+  "A": "Astra X: Das offene Tagesblatt",
+  "B": "Astra Y: Der heutige Leseschritt",
+  "C": "Tageslauf wie ein Stundenbuch",
+  "D": "Kalenderblatt [Platz 1 Abstimmung]",
+  "E": "Andachtsbuch (bisher gebaut)",
+  "F": "Ein großer Knopf"
+ },
+ "Lesen: Kapitel mit markiertem Vers und Vers-Leiste": {
+  "A": "Vers-Karte",
+  "B": "Leiste im Text [Platz 1 Abstimmung]",
+  "C": "Buchsatz mit Leiste unten (bisher gebaut)",
+  "D": "Astra Y: Das Schreibpult",
+  "E": "Randspalte",
+  "F": "Astra X: Die Randglosse"
+ },
+ "Stelle wählen: Buch und Kapitel": {
+  "A": "Bücherregal",
+  "B": "Zwei Spalten [Platz 1 Abstimmung]",
+  "C": "Astra Y: Die Stellenwahl",
+  "D": "Stelle eintippen",
+  "E": "Astra X: Das Doppelregister",
+  "F": "Wähler mit Zuletzt gelesen (bisher gebaut)"
+ },
+ "Menüleiste": {
+  "A": "Lesebändchen [Platz 1 Abstimmung]",
+  "B": "Drei Plätze mit Lesen-Knopf",
+  "C": "Seitenmenü",
+  "D": "Fünf Plätze mit Strich (bisher gebaut)",
+  "E": "Astra X: Das Themenregister",
+  "F": "Astra Y: Die Konkordanz"
+ },
+ "Lesepläne": {
+  "A": "Plan-Karten mit Rückstand (bisher gebaut)",
+  "B": "Regal mit großen Zahlen",
+  "C": "Astra Y: Der aufgefaltete Plan",
+  "D": "Kalender je Plan",
+  "E": "Astra X: Die Leseordnung",
+  "F": "Heute fällig [Platz 1 Abstimmung]"
+ },
+ "Tag geschafft: Plan-Tag fertig, Serie": {
+  "A": "Pilgerweg",
+  "B": "Abgehaktes Kalenderblatt",
+  "C": "Astra Y: Die Lesespur",
+  "D": "Astra X: Die fünfte Pfeife",
+  "E": "Ring und Wochenstreifen (bisher gebaut)",
+  "F": "Stiller Abschluss [Platz 1 Abstimmung]"
+ },
+ "Profil „Ich“": {
+  "A": "Mein Weg",
+  "B": "Zahlen und Sammlung (bisher gebaut)",
+  "C": "Astra Y: Das persönliche Stellenverzeichnis",
+  "D": "Astra X: Das private Archiv",
+  "E": "Suchen und nach Buch [Platz 1 Abstimmung]",
+  "F": "Sechs Kacheln"
+ }
+}
