@@ -65,4 +65,6 @@ Noch keine (vor Testversion).
 Gebaut 14.12. 23:30: Grundstil „Leicht“ ersetzt „Startnummer“ (dicke Tuschekanten, Etiketten, dunkle Bänder fielen durch). Hintergrund #F4F6F9 (kühl, kein Beige),
 Flächen #FFFFFF mit Radius 18, Linie 0,75 pt #E3E7ED und weichem Schatten; Schrift Jost (Grotesk), große Zahlen Jost Light; Akzent #2F5BFF, Minze #12B886 nur für
 Bestzeit-Ich/Gewinn, Rot #E5484D nur für Zeitverlust. Wochenband als feine Kapsel-Säulen, Runden-Silhouetten in Blau. Abläufe und Aufbau aus Platz 1 bleiben.
-Offen: Claude ≥ 3 + Astra ≥ 3 neue leichte Grundstile und Bildschirm-Varianten (Auftrag 23:05), Abstimmung bis 3 Runden, alte Entwürfe nach entwuerfe/alt/.
+15.12.: Entwürfe v2 (entwuerfe/v2/, 3 Claude-Stile, alte in alt/). Claude-Prüfer blind: „Reflex“ Platz 1 → vorläufig eingebaut: Grund #FFFFFF, Flächen #F6F7F9,
+Schwarz #111318 als Hauptfarbe/Knöpfe, Reflexgelb #C8F031 nur als „Bestzeit-Ich“-Punkt mit schwarzem Ring (Markenzeichen, auch im App-Symbol), Radius 20.
+Offen: Astra-Bewertung + 3 Astra-Stile (frage-prio-design-laufen-v2-1; OpenAI-Guthaben 15.12. 03:00 UTC leer → nachholen), danach ggf. Runde 2/3.

@@ -32,7 +32,7 @@ struct WeekBandView: View {
                     }
                     // Zielfahne: wie weit das Wochenziel erreicht ist (Anteil der Breite)
                     let x = max(4, min(w - 4, w * band.goalShare))
-                    Capsule().fill(S.flag).frame(width: 3, height: h + 8)
+                    Capsule().fill(S.ink.opacity(0.35)).frame(width: 1.5, height: h + 8)
                         .position(x: x, y: h / 2)
                 }
             }
@@ -129,7 +129,7 @@ struct GapTrack: View {
                 Capsule().fill(S.ac).frame(width: max(0, min(1, progress)) * w, height: 4)
                 Circle().fill(S.flag)
                     .frame(width: 16, height: 16)
-                    .overlay(Circle().strokeBorder(S.card, lineWidth: 2))
+                    .overlay(Circle().strokeBorder(S.ink, lineWidth: 2.5))
                     .offset(x: max(0, min(1, bestProgress)) * w - 8)
                 Circle().fill(S.ac)
                     .frame(width: 16, height: 16)

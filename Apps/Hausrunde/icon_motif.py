@@ -1,8 +1,8 @@
-"""App-Symbol Hausrunde (Grundstil „Leicht“, SOLL 22:55): die eigene Runde als feine, geschlossene Linie in Weiß auf frischem Blau,
-Start/Ziel als Minzpunkt. Leicht, ohne Rahmen."""
+"""App-Symbol Hausrunde (Grundstil „Reflex“, Entwürfe v2 15.12.): die eigene Runde als feine weiße Linie auf Schwarz,
+Start/Ziel als Reflexgelber „Bestzeit-Ich“-Punkt. Leicht, ohne Rahmen."""
 import math
 
-MINT = (18, 184, 134, 255)
+MINT = (200, 240, 49, 255)  # Reflexgelb #C8F031 = Bestzeit-Ich (Name bleibt für Abwärtsverträglichkeit)
 
 
 def draw(d, S, W):

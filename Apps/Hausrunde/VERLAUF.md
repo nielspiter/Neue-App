@@ -9,3 +9,5 @@
 - 14.12.2026 23:30 · Konto 2 (Teil 2) · Auftrag 22:55/23:00 „leicht und modern, kein Claude-Look“ · Stil Startnummer fiel durch; gebaute App auf Grundstil „Leicht“ umgestellt (Jost, #F4F6F9, #2F5BFF, Minze), neues Symbol; CI-Testfehler (Rundung) behoben, Lauf 49404645521.
 - 15.12.2026 03:15 · Konto 2 (Teil 2) · Wecker-Runde · CI grün; App-ID bei Apple angelegt; Frage an Inhaber: App-Eintrag in App Store Connect (für TestFlight).
 - 15.12.2026 03:10 · Konto 2 (Teil 2) · Übergabe an Teil 3 (session_017o49zEAC5oGu8E13ppKja5), Wecker Teil 3 angelegt; alter Wecker Teil 2 noch zu löschen (Steuerung).
+
+- 15.12.2026 (Teil 3): Namensvorschläge (Lapio), Entwürfe v2 leicht (3 Stile), Claude-Blindprüfung → „Reflex“ vorläufig in Style.swift + neues Symbol. Astra-Aufträge liegen (Guthaben leer).

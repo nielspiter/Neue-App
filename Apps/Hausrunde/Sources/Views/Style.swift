@@ -2,9 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Zentrale Stil-Werte. Grundstil „Leicht“ (Inhaber 14.12. 22:55/23:00: leicht und modern, Vorbild Cal AI, kein Beige):
-/// kühles, sehr helles Grau als Grund, weiße Flächen mit weichem Schatten und feiner Linie, sanft gerundet,
-/// große leichte Zahlen in Jost Light, ein frisches Blau als Akzent, Minze nur für „Bestzeit-Ich“ und Gewinne.
+/// Zentrale Stil-Werte. Grundstil „Reflex“ (Entwürfe v2, 15.12., Platz 1 Claude-Blindprüfung; Projektstandard 23:25):
+/// weißer Grund, hellgraue Flächen, Schwarz als Hauptfarbe (Knöpfe, aktuelle Woche), Neon-Reflexgelb NUR als Fläche für das
+/// „Bestzeit-Ich“ (Geisterpunkt mit schwarzem Ring) – nie als Schrift. Große leichte Zahlen in Jost Light. Vorher: „Leicht“ (#2F5BFF).
 /// Die Abläufe und Aufbauten aus Platz 1 bleiben; ein Stilwechsel passiert nur hier.
 enum S {
     private static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -15,23 +15,23 @@ enum S {
         })
     }
 
-    static let bg = dyn(0xF4F6F9, 0x0D0F12)
-    static let card = dyn(0xFFFFFF, 0x181B20)
+    static let bg = dyn(0xFFFFFF, 0x0B0B0F)
+    static let card = dyn(0xF6F7F9, 0x16171C)
     static let ink = dyn(0x111318, 0xF2F4F7)
-    static let sub = dyn(0x5B6270, 0xA3AAB6)
+    static let sub = dyn(0x6B7280, 0xA3AAB6)
     /// Feine Linie um Flächen.
-    static let edge = dyn(0xE3E7ED, 0x2A2F37)
-    static let hair = dyn(0xE3E7ED, 0x2A2F37)
-    static let ac = dyn(0x2F5BFF, 0x7C96FF)
-    static let onAc = Color.white
-    /// Minze: „Bestzeit-Ich“, Zielmarke, Gewinn.
-    static let flag = dyn(0x12B886, 0x3DD9A6)
+    static let edge = dyn(0xECEDF0, 0x2A2D34)
+    static let hair = dyn(0xECEDF0, 0x2A2D34)
+    static let ac = dyn(0x111318, 0xF2F4F7)
+    static let onAc = dyn(0xFFFFFF, 0x0B0B0F)
+    /// Reflexgelb: nur „Bestzeit-Ich“ (Fläche, nie Schrift).
+    static let flag = dyn(0xC8F031, 0xC8F031)
     static let warn = dyn(0xE5484D, 0xFF6B70)
-    static let ok = dyn(0x0F9F74, 0x3DD9A6)
+    static let ok = dyn(0x0F7F63, 0x3DD9A6)
     /// Sehr helle Akzent-Tönung für Flächen.
-    static let tint = dyn(0xEAF0FF, 0x1C2440)
+    static let tint = dyn(0xE9EBEF, 0x25272E)
 
-    static let radius: CGFloat = 18
+    static let radius: CGFloat = 20
     static let rule: CGFloat = 1
 
     // Schrift: Jost (moderne Grotesk, OFL). Große Zahlen leicht, Text normal bis halbfett.
@@ -65,7 +65,7 @@ extension View {
     func hrCardEdge() -> some View {
         clipShape(RoundedRectangle(cornerRadius: S.radius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: S.radius, style: .continuous).strokeBorder(S.edge, lineWidth: 0.75))
-            .shadow(color: Color.black.opacity(0.05), radius: 14, x: 0, y: 6)
+            .shadow(color: Color.black.opacity(0.04), radius: 12, x: 0, y: 4)
     }
 }
 

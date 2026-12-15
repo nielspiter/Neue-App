@@ -133,7 +133,7 @@ struct RouteDetailView: View {
                             Spacer()
                             if a.id == best?.id {
                                 Text(T("routes.best")).font(S.text(11, weight: .semibold)).foregroundStyle(S.ink)
-                                    .padding(.horizontal, 8).padding(.vertical, 2).background(Capsule().fill(S.flag.opacity(0.18)))
+                                    .padding(.horizontal, 8).padding(.vertical, 2).background(Capsule().fill(S.flag))
                             }
                             Text(RouteMath.durationText(a.moving)).font(S.num(18)).foregroundStyle(S.ink).monospacedDigit()
                         }
