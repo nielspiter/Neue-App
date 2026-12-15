@@ -5,12 +5,12 @@
   "zustaendig": "Konto 2",
   "leitbild": "Smart Fernbedienung Universal (Abgleich: TV Remote - Universal Control)",
   "kurz": "Zapuno: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
-  "aktualisiert": "2026-12-15T04:20:00+01:00",
+  "aktualisiert": "2026-12-15T03:45:00+01:00",
   "von": "1 App-Programmierung › TV-Fernbedienung (Teil 4)",
   "ampel": "gruen",
   "fortschritt": 62,
-  "stand": "Teil 5: Befunde des Blindtests eingebaut (rundes Steuerkreuz wie im App-Symbol, Tastatur/Touchpad als Symbole oben, Menüleiste mit Symbolen, dunkle Tasten heller, Ergebnis mit Foto-Vorschau und Haken, Geräte-Aktionen im „…“-Menü). Bau-Prüfung wartet auf einen Mac; Astra-Urteil zum neuen Stil läuft.",
-  "stand_datum": "2026-12-15T04:20:00+01:00",
+  "stand": "Teil 5: Neuer leichter Stil samt Blindtest-Verbesserungen ist gebaut und geprüft (Bau grün, alle Tests grün). Für die Testversion fehlt nur noch der App-Eintrag bei Apple (Ihre Aufgabe, ca. 3 Minuten, siehe Frage). Astra-Urteil zum Stil läuft.",
+  "stand_datum": "2026-12-15T03:45:00+01:00",
   "naechstes": "Bau prüfen, Blindtest-Ergebnis einarbeiten, dann TestFlight.",
   "niels_muss": "",
   "aufgaben": [
@@ -453,9 +453,10 @@
     },
     {
       "titel": "Design v2 nach Projektstandard (leicht, Cal AI) einbauen + Blindtest Claude/Astra",
-      "status": "in_arbeit",
+      "status": "erledigt",
       "datum": "2026-12-15",
-      "stunden": 3
+      "stunden": 3,
+      "ergebnis": "Gebaut, Prüflauf 49444630308 grün; Astra-Runde läuft"
     }
   ],
   "meilensteine": [
@@ -519,6 +520,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15 03:45",
+      "text": "Prüflauf 49444630308 grün (Design v2 + Blindtest-Befunde)."
+    },
     {
       "datum": "2026-12-15 04:20",
       "text": "Blindtest-Befunde a–g eingebaut (36e17f89), Prüflauf 49444630308 wartet auf einen Mac."
