@@ -1,4 +1,4 @@
-/* Texte der App Rotstift (fr). */
+/* Texte der App Margino (fr). */
 
 /* Menü und Allgemeines */
 "tab.home" = "Aujourd'hui";
@@ -10,14 +10,14 @@
 
 /* Fragebogen */
 "q.welcome.title" = "Photographiez les devoirs. Comprenez les erreurs.";
-"q.welcome.sub" = "Une photo de devoirs, d'un contrôle ou de quelques phrases : Rotstift vérifie, explique et s'entraîne avec vous. C'est vous qui décidez de ce qui compte.";
+"q.welcome.sub" = "Une photo de devoirs, d'un contrôle ou de quelques phrases : Margino vérifie, explique et s'entraîne avec vous. C'est vous qui décidez de ce qui compte.";
 "q.welcome.b1" = "Maths, langues et plus : erreurs repérées, corrigées et expliquées";
 "q.welcome.b2" = "Erreurs expliquées à hauteur d'enfant, avec des exercices adaptés";
 "q.welcome.l1" = "go → went";
 "q.welcome.l1.detail" = "Passé (simple past)";
 "q.welcome.l3" = "Pourquoi « went » ?";
-"q.welcome.l3.detail" = "Posez la question, Rotstift explique";
-"q.welcome.b3" = "3 corrections gratuites, sans compte. Avant d'envoyer une photo, Rotstift vous demande et indique où elle va.";
+"q.welcome.l3.detail" = "Posez la question, Margino explique";
+"q.welcome.b3" = "3 corrections gratuites, sans compte. Avant d'envoyer une photo, Margino vous demande et indique où elle va.";
 "q.role.title" = "Qui corrige ?";
 "q.role.sub" = "Le ton et les explications s'adaptent.";
 "q.role.parent" = "Je suis parent";
@@ -39,7 +39,7 @@
 /* Kamera */
 "scan.title" = "Photographier le devoir";
 "scan.tip.1" = "Page entière, bien droite vue d'en haut, bien éclairée";
-"scan.tip.2" = "Rotstift masque le nom et la classe avant l'envoi, vous voyez un aperçu avant";
+"scan.tip.2" = "Margino masque le nom et la classe avant l'envoi, vous voyez un aperçu avant";
 "scan.tip.3" = "Plusieurs pages ? Continuez simplement à photographier";
 "scan.describe" = "Facultatif : une remarque, p. ex. « seulement exercices 2 à 5 »";
 "scan.page.2" = "Page 2";
@@ -141,7 +141,7 @@
 "grade.points" = "%d points";
 "key.from" = "dès %@ %%";
 "key.below" = "moins de %@ %%";
-"key.footer" = "Proposition courante, état novembre 2026. Les barèmes varient selon le pays, la région, l'établissement et l'enseignant ; avec « Barème de mon établissement », Rotstift utilise vos seuils.";
+"key.footer" = "Proposition courante, état novembre 2026. Les barèmes varient selon le pays, la région, l'établissement et l'enseignant ; avec « Barème de mon établissement », Margino utilise vos seuils.";
 
 /* Nachbereitung */
 "follow.title" = "Suivi";
@@ -179,7 +179,7 @@
 "home.how.2.d" = "Points, note proposée et explications pour l'enfant.";
 "home.how.3" = "Revoir";
 "home.how.3.d" = "En parler, s'entraîner et revoir une semaine plus tard.";
-"home.privacy" = "Pas de compte, aucun nom nécessaire. Les photos sont envoyées au service d'IA uniquement pour la correction ; Rotstift ne les enregistre nulle part ailleurs que sur votre iPhone. Cachez d'abord les noms sur la feuille.";
+"home.privacy" = "Pas de compte, aucun nom nécessaire. Les photos sont envoyées au service d'IA uniquement pour la correction ; Margino ne les enregistre nulle part ailleurs que sur votre iPhone. Cachez d'abord les noms sur la feuille.";
 "next.label" = "Ensuite";
 "next.discuss" = "Regarder le devoir ensemble";
 "next.understand" = "Comprendre les erreurs";
@@ -232,14 +232,14 @@
 "profile.scale" = "Système de notation";
 "profile.pass" = "Seuil de réussite";
 "profile.key" = "Voir le barème complet";
-"profile.grading.footer" = "Rotstift calcule la note sur l'appareil à partir des points. Les seuils se décalent avec le seuil de réussite.";
+"profile.grading.footer" = "Margino calcule la note sur l'appareil à partir des points. Les seuils se décalent avec le seuil de réussite.";
 "profile.learners.header" = "Profils";
 "profile.learners" = "Nombre d'enfants ou de classes";
-"profile.learners.footer" = "Chaque profil est un symbole d'animal au lieu d'un nom. Ainsi, Rotstift n'enregistre aucun nom d'enfant.";
+"profile.learners.footer" = "Chaque profil est un symbole d'animal au lieu d'un nom. Ainsi, Margino n'enregistre aucun nom d'enfant.";
 "profile.redo" = "Répondre à nouveau au questionnaire";
 
 /* Bezahlseite */
-"paywall.headline" = "Rotstift Premium";
+"paywall.headline" = "Margino Premium";
 "paywall.sub" = "Corriger, expliquer et s'entraîner sans limite.";
 "paywall.b.scans" = "Corrections";
 "paywall.b.pages" = "Jusqu'à 4 pages par devoir";
@@ -273,12 +273,12 @@
 "task.check.ok" = "C'est bon";
 "task.check.done" = "Vérifié par vous";
 "hold.open.title" = "Des conseils plutôt qu'une note";
-"hold.open.body" = "Pour les rédactions et textes libres, Rotstift donne des conseils mais pas de note. Ces textes sont mieux évalués par une personne.";
+"hold.open.body" = "Pour les rédactions et textes libres, Margino donne des conseils mais pas de note. Ces textes sont mieux évalués par une personne.";
 "hold.check.title" = "Vérifiez d'abord %d exercices";
 "hold.check.title.one" = "Vérifiez d'abord 1 exercice";
 "hold.check.body" = "L'écriture était difficile à lire ici ou l'évaluation est une question d'appréciation. Touchez les exercices signalés, vérifiez les points et confirmez. Vous obtiendrez alors une note proposée.";
 "hold.points.title" = "Points estimés";
-"hold.points.body" = "Aucun point n'était indiqué sur la feuille. Vérifiez les points de chaque exercice, puis Rotstift calcule une note proposée.";
+"hold.points.body" = "Aucun point n'était indiqué sur la feuille. Vérifiez les points de chaque exercice, puis Margino calcule une note proposée.";
 "hold.points.confirm" = "Les points sont bons";
 "result.points.caption" = "POINTS";
 "result.tasks.edit" = "Touchez un exercice pour modifier ses points. La note se recalcule aussitôt.";
@@ -291,11 +291,11 @@
 "sheet.answer" = "Réponse : %@";
 "sheet.correct" = "Réponse juste : %@";
 "sheet.grade" = "Note proposée %@ (%@)";
-"sheet.footer" = "Créé avec Rotstift. Sans nom, généré sur l'iPhone.";
+"sheet.footer" = "Créé avec Margino. Sans nom, généré sur l'iPhone.";
 "key.custom" = "Barème de mon établissement";
 "key.custom.footer" = "Établissements, matières et régions utilisent souvent d'autres seuils. Activez cette option et saisissez les seuils en pourcentage de votre barème. La note est alors calculée avec votre barème.";
 "scan.key" = "Corrigé (facultatif)";
-"scan.key.hint" = "Vous avez les solutions du manuel ou de l'enseignant ? Photographiez-les aussi, Rotstift s'y référera.";
+"scan.key.hint" = "Vous avez les solutions du manuel ou de l'enseignant ? Photographiez-les aussi, Margino s'y référera.";
 "text.title" = "Texte et langue";
 "text.count" = "%d erreurs";
 "text.limit" = "Avec l'écriture manuscrite, l'IA peut manquer certaines erreurs, car elle lisse en lisant. Relisez de préférence le texte vous-même.";
@@ -327,14 +327,14 @@
 "collection.empty" = "Aucune erreur recueillie pour l'instant.";
 "collection.wrote" = "Écrit : %@";
 "collection.right" = "Correct : %@";
-"collection.filename" = "Rotstift-Fiche-exercices-%@";
+"collection.filename" = "Margino-Fiche-exercices-%@";
 "collection.fix" = "Corrige : « %@ »";
 "collection.hint" = "Indice : %@";
 "collection.sheet.heading" = "Fiche d'exercices";
 "collection.solutions" = "Solutions";
 
 "ask.title" = "Poser une question";
-"ask.body" = "Quelque chose n'est pas clair ? Interrogez Rotstift sur ce devoir précis. La réponse s'affiche en haut du résultat.";
+"ask.body" = "Quelque chose n'est pas clair ? Interrogez Margino sur ce devoir précis. La réponse s'affiche en haut du résultat.";
 "ask.placeholder" = "p. ex. Pourquoi l'exercice 3 est-il faux ?";
 "ask.send" = "Envoyer la question";
 "ask.left" = "Encore %d questions possibles sur ce devoir";
@@ -356,8 +356,8 @@
 "state.notGraded" = "Pas encore noté";
 "state.notGraded.short" = "en attente";
 "child.open" = "On regarde encore";
-"child.open.detail" = "Ici, Rotstift n'a pas pu lire avec certitude ce que tu as écrit. On va regarder ça ensemble sur la feuille.";
-"child.open.summary" = "Rotstift n'a pas pu lire un passage avec certitude. On va le regarder ensemble.";
+"child.open.detail" = "Ici, Margino n'a pas pu lire avec certitude ce que tu as écrit. On va regarder ça ensemble sur la feuille.";
+"child.open.summary" = "Margino n'a pas pu lire un passage avec certitude. On va le regarder ensemble.";
 "task.unreadable.badge" = "Marqué illisible";
 "task.answer.read" = "Lu comme";
 "task.decide.title" = "Vérifiez sur la feuille : qu'est-ce qui est écrit ?";
@@ -372,8 +372,8 @@
 "source.open" = "Voir la feuille";
 "source.compare" = "Comparer photo et transcription";
 "source.title" = "Photo et transcription";
-"source.hint" = "La feuille entière telle qu'elle a été envoyée (masquée). En dessous, ce que Rotstift a lu. Écartez deux doigts pour zoomer.";
-"source.transcript" = "Ce que Rotstift a lu";
+"source.hint" = "La feuille entière telle qu'elle a été envoyée (masquée). En dessous, ce que Margino a lu. Écartez deux doigts pour zoomer.";
+"source.transcript" = "Ce que Margino a lu";
 "source.done" = "Terminé";
 "result.counts" = "%d justes · %d faux · %d en attente";
 "result.save.child" = "S'entraîner ensemble";

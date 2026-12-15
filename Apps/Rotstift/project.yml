@@ -29,14 +29,14 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Rotstift
+        CFBundleDisplayName: Margino
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Rotstift fotografiert Hausaufgaben und Klassenarbeiten, um sie zu korrigieren und Fehler zu erklären."
+        NSCameraUsageDescription: "Margino fotografiert Hausaufgaben und Klassenarbeiten, um sie zu korrigieren und Fehler zu erklären."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

@@ -21,7 +21,7 @@ enum AppRecipe {
         accentSecondary: Color(hex: 0x6B7280),
         onAccent: onGraphite,
         fontDesign: .default,
-        cornerRadius: 16,
+        cornerRadius: 20,
         scanSymbol: "checkmark",
         surface: .filled,
         buttonShape: .capsule,
@@ -43,7 +43,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Rotstift",
+        displayName: "Margino",
         theme: theme,
         freeScans: 3,
         subscriptions: SubscriptionConfig(

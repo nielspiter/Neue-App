@@ -16,3 +16,9 @@
 Zwischenstand: keine Einigung (Claude Margino, Astra Rivisto). Rivisto hat ein ernstes Markenrisiko im gleichen Bereich (Software).
 → Runde 2: Astra bewertet blind die gemeinsame Liste mit den Prüfbefunden (`name-hausaufgaben-runde2-auftrag.md`).
 Arbeitsannahme bis dahin: **Margino**.
+
+
+## Runde 2 (14.12.2026) – Ergebnis: **Margino**
+Astra (frage-name-hausaufgaben-2.md): Platz 1 Margino (klare Empfehlung), Reserven Markilo, Folivo; Rivisto, Corrigo, Puntino aussortiert (Kollisionen).
+Claude Platz 1 Margino. Einig → übernommen ohne Rückfrage (19:40 Nr. 3). Vorbehalt: Marken-/Sprachprüfung mit Muttersprachlern (Hürde Marke, HUERDEN.md).
+Eingebaut: CFBundleDisplayName, displayName, alle Texte in 8 Sprachen. Ordner Apps/Rotstift und Bundle-ID bleiben vorerst (intern, für Kunden unsichtbar).

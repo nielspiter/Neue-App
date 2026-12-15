@@ -1,4 +1,4 @@
-/* Texte der App Rotstift (nl). */
+/* Texte der App Margino (nl). */
 
 /* Menü und Allgemeines */
 "tab.home" = "Vandaag";
@@ -10,14 +10,14 @@
 
 /* Fragebogen */
 "q.welcome.title" = "Huiswerk fotograferen. Fouten begrijpen.";
-"q.welcome.sub" = "Foto van huiswerk, een toets of een paar zinnen: Rotstift kijkt na, legt uit en oefent met jullie. Jij beslist wat telt.";
+"q.welcome.sub" = "Foto van huiswerk, een toets of een paar zinnen: Margino kijkt na, legt uit en oefent met jullie. Jij beslist wat telt.";
 "q.welcome.b1" = "Rekenen, taal, Engels en meer: fouten gemarkeerd, verbeterd en uitgelegd";
 "q.welcome.b2" = "Fouten uitgelegd op kindniveau, met passende oefeningen";
 "q.welcome.l1" = "go → went";
 "q.welcome.l1.detail" = "Verleden tijd (simple past)";
 "q.welcome.l3" = "Waarom “went”?";
-"q.welcome.l3.detail" = "Vraag het, Rotstift legt het uit";
-"q.welcome.b3" = "3 keer gratis nakijken, geen account. Voordat er een foto wordt verstuurd, vraagt Rotstift het je en zegt waar hij heen gaat.";
+"q.welcome.l3.detail" = "Vraag het, Margino legt het uit";
+"q.welcome.b3" = "3 keer gratis nakijken, geen account. Voordat er een foto wordt verstuurd, vraagt Margino het je en zegt waar hij heen gaat.";
 "q.role.title" = "Wie kijkt na?";
 "q.role.sub" = "Daar passen we de toon en uitleg op aan.";
 "q.role.parent" = "Ik ben ouder";
@@ -39,7 +39,7 @@
 /* Kamera */
 "scan.title" = "Werk fotograferen";
 "scan.tip.1" = "Hele pagina recht van boven, goed belicht";
-"scan.tip.2" = "Rotstift maakt naam en klas zwart vóór het versturen, je ziet eerst een voorbeeld";
+"scan.tip.2" = "Margino maakt naam en klas zwart vóór het versturen, je ziet eerst een voorbeeld";
 "scan.tip.3" = "Meerdere pagina's? Daarna gewoon verder fotograferen";
 "scan.describe" = "Optioneel: opmerking, bijv. “alleen opdracht 2 tot 5”";
 "scan.page.2" = "Pagina 2";
@@ -141,7 +141,7 @@
 "grade.points" = "%d punten";
 "key.from" = "vanaf %@ %%";
 "key.below" = "onder %@ %%";
-"key.footer" = "Gangbaar voorstel, stand november 2026. Cijfersleutels verschillen per land, deelstaat, school en leerkracht; met “Eigen sleutel van mijn school” rekent Rotstift met jouw grenzen.";
+"key.footer" = "Gangbaar voorstel, stand november 2026. Cijfersleutels verschillen per land, deelstaat, school en leerkracht; met “Eigen sleutel van mijn school” rekent Margino met jouw grenzen.";
 
 /* Nachbereitung */
 "follow.title" = "Nabespreken";
@@ -179,7 +179,7 @@
 "home.how.2.d" = "Punten, cijfervoorstel en uitleg voor het kind.";
 "home.how.3" = "Nabespreken";
 "home.how.3.d" = "Bespreken, oefenen en na een week herhalen.";
-"home.privacy" = "Geen account, geen namen nodig. Foto's gaan alleen voor de beoordeling naar de AI-dienst, Rotstift bewaart ze nergens behalve op je iPhone. Dek namen op het blad eerst af.";
+"home.privacy" = "Geen account, geen namen nodig. Foto's gaan alleen voor de beoordeling naar de AI-dienst, Margino bewaart ze nergens behalve op je iPhone. Dek namen op het blad eerst af.";
 "next.label" = "Hierna";
 "next.discuss" = "Werk samen bekijken";
 "next.understand" = "Fouten begrijpen";
@@ -232,14 +232,14 @@
 "profile.scale" = "Cijfersysteem";
 "profile.pass" = "Voldoendegrens";
 "profile.key" = "Hele sleutel bekijken";
-"profile.grading.footer" = "Rotstift berekent het cijfer op het apparaat uit de punten. De grenzen verschuiven met de voldoendegrens.";
+"profile.grading.footer" = "Margino berekent het cijfer op het apparaat uit de punten. De grenzen verschuiven met de voldoendegrens.";
 "profile.learners.header" = "Leerprofielen";
 "profile.learners" = "Aantal kinderen of klassen";
-"profile.learners.footer" = "Elk leerprofiel is een dierensymbool in plaats van een naam. Zo bewaart Rotstift geen namen van kinderen.";
+"profile.learners.footer" = "Elk leerprofiel is een dierensymbool in plaats van een naam. Zo bewaart Margino geen namen van kinderen.";
 "profile.redo" = "Vragenlijst opnieuw invullen";
 
 /* Bezahlseite */
-"paywall.headline" = "Rotstift Premium";
+"paywall.headline" = "Margino Premium";
 "paywall.sub" = "Onbeperkt nakijken, uitleggen en oefenen.";
 "paywall.b.scans" = "Nakijkbeurten";
 "paywall.b.pages" = "Tot 4 pagina's per werk";
@@ -273,12 +273,12 @@
 "task.check.ok" = "Klopt zo";
 "task.check.done" = "Door jou gecontroleerd";
 "hold.open.title" = "Tips in plaats van cijfer";
-"hold.open.body" = "Bij opstellen en vrije teksten geeft Rotstift tips, maar geen cijfer. Zulke teksten kan een mens het best beoordelen.";
+"hold.open.body" = "Bij opstellen en vrije teksten geeft Margino tips, maar geen cijfer. Zulke teksten kan een mens het best beoordelen.";
 "hold.check.title" = "Eerst %d opdrachten controleren";
 "hold.check.title.one" = "Eerst 1 opdracht controleren";
 "hold.check.body" = "Hier was het handschrift moeilijk te lezen of is de beoordeling een kwestie van inschatting. Tik op de gemarkeerde opdrachten, controleer de punten en bevestig. Dan krijg je een cijfervoorstel.";
 "hold.points.title" = "Punten zijn geschat";
-"hold.points.body" = "Er stonden geen punten op het blad. Controleer de punten per opdracht, dan berekent Rotstift een cijfervoorstel.";
+"hold.points.body" = "Er stonden geen punten op het blad. Controleer de punten per opdracht, dan berekent Margino een cijfervoorstel.";
 "hold.points.confirm" = "Punten kloppen zo";
 "result.points.caption" = "PUNTEN";
 "result.tasks.edit" = "Tik op een opdracht om punten te wijzigen. Het cijfer wordt meteen herberekend.";
@@ -291,11 +291,11 @@
 "sheet.answer" = "Antwoord: %@";
 "sheet.correct" = "Goed zou zijn: %@";
 "sheet.grade" = "Cijfervoorstel %@ (%@)";
-"sheet.footer" = "Gemaakt met Rotstift. Zonder namen, op de iPhone aangemaakt.";
+"sheet.footer" = "Gemaakt met Margino. Zonder namen, op de iPhone aangemaakt.";
 "key.custom" = "Eigen sleutel van mijn school";
 "key.custom.footer" = "Scholen, vakken en regio's gebruiken vaak andere grenzen. Zet dit aan en vul de procentgrenzen van je cijfersleutel in. Het cijfer rekent dan met jouw sleutel.";
 "scan.key" = "Antwoordblad (optioneel)";
-"scan.key.hint" = "Heb je de antwoorden uit het boek of van de leerkracht? Fotografeer ze mee, dan houdt Rotstift zich daaraan.";
+"scan.key.hint" = "Heb je de antwoorden uit het boek of van de leerkracht? Fotografeer ze mee, dan houdt Margino zich daaraan.";
 "text.title" = "Tekst en taal";
 "text.count" = "%d fouten";
 "text.limit" = "Bij handschrift kan de AI losse fouten missen, omdat hij bij het lezen gladstrijkt. Lees de tekst het best nog één keer zelf.";
@@ -327,14 +327,14 @@
 "collection.empty" = "Nog geen fouten verzameld.";
 "collection.wrote" = "Geschreven: %@";
 "collection.right" = "Goed: %@";
-"collection.filename" = "Rotstift-Oefenblad-%@";
+"collection.filename" = "Margino-Oefenblad-%@";
 "collection.fix" = "Verbeter: “%@”";
 "collection.hint" = "Tip: %@";
 "collection.sheet.heading" = "Oefenblad";
 "collection.solutions" = "Oplossingen";
 
 "ask.title" = "Vraag het";
-"ask.body" = "Iets onduidelijk? Stel Rotstift een vraag over precies dit werk. Het antwoord staat dan bovenaan bij het resultaat.";
+"ask.body" = "Iets onduidelijk? Stel Margino een vraag over precies dit werk. Het antwoord staat dan bovenaan bij het resultaat.";
 "ask.placeholder" = "bijv. Waarom is opdracht 3 fout?";
 "ask.send" = "Vraag versturen";
 "ask.left" = "Nog %d vragen over dit werk";
@@ -356,8 +356,8 @@
 "state.notGraded" = "Nog niet beoordeeld";
 "state.notGraded.short" = "open";
 "child.open" = "Kijken we nog naar";
-"child.open.detail" = "Hier kon Rotstift niet zeker lezen wat je hebt geschreven. Dat bekijken we zo samen op het blad.";
-"child.open.summary" = "Eén plek kon Rotstift niet zeker lezen. Die bekijken we nog samen.";
+"child.open.detail" = "Hier kon Margino niet zeker lezen wat je hebt geschreven. Dat bekijken we zo samen op het blad.";
+"child.open.summary" = "Eén plek kon Margino niet zeker lezen. Die bekijken we nog samen.";
 "task.unreadable.badge" = "Gemarkeerd als onleesbaar";
 "task.answer.read" = "Zo gelezen";
 "task.decide.title" = "Op het blad controleren: wat staat er?";
@@ -372,8 +372,8 @@
 "source.open" = "Blad bekijken";
 "source.compare" = "Foto en afschrift vergelijken";
 "source.title" = "Foto en afschrift";
-"source.hint" = "Het hele blad zoals het is verstuurd (zwartgemaakt). Daaronder staat wat Rotstift heeft gelezen. Knijp met twee vingers om te vergroten.";
-"source.transcript" = "Zo heeft Rotstift gelezen";
+"source.hint" = "Het hele blad zoals het is verstuurd (zwartgemaakt). Daaronder staat wat Margino heeft gelezen. Knijp met twee vingers om te vergroten.";
+"source.transcript" = "Zo heeft Margino gelezen";
 "source.done" = "Klaar";
 "result.counts" = "%d goed · %d fout · %d open";
 "result.save.child" = "Samen oefenen";

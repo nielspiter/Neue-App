@@ -1,4 +1,4 @@
-/* Texte der App Rotstift (pl). */
+/* Texte der App Margino (pl). */
 
 /* Menü und Allgemeines */
 "tab.home" = "Dziś";
@@ -10,14 +10,14 @@
 
 /* Fragebogen */
 "q.welcome.title" = "Zrób zdjęcie pracy domowej. Zrozum błędy.";
-"q.welcome.sub" = "Zdjęcie pracy domowej, sprawdzianu lub kilku zdań: Rotstift sprawdza, wyjaśnia i ćwiczy z wami. Ty decydujesz, co się liczy.";
+"q.welcome.sub" = "Zdjęcie pracy domowej, sprawdzianu lub kilku zdań: Margino sprawdza, wyjaśnia i ćwiczy z wami. Ty decydujesz, co się liczy.";
 "q.welcome.b1" = "Matematyka, języki i więcej: błędy zaznaczone, poprawione i wyjaśnione";
 "q.welcome.b2" = "Błędy wyjaśnione przystępnie dla dziecka, do tego pasujące ćwiczenia";
 "q.welcome.l1" = "go → went";
 "q.welcome.l1.detail" = "Czas przeszły (simple past)";
 "q.welcome.l3" = "Dlaczego „went”?";
-"q.welcome.l3.detail" = "Zapytaj, Rotstift wyjaśni";
-"q.welcome.b3" = "3 sprawdzenia za darmo, bez konta. Zanim zdjęcie zostanie wysłane, Rotstift zapyta cię i powie, dokąd trafi.";
+"q.welcome.l3.detail" = "Zapytaj, Margino wyjaśni";
+"q.welcome.b3" = "3 sprawdzenia za darmo, bez konta. Zanim zdjęcie zostanie wysłane, Margino zapyta cię i powie, dokąd trafi.";
 "q.role.title" = "Kto sprawdza?";
 "q.role.sub" = "Od tego zależą ton i wyjaśnienia.";
 "q.role.parent" = "Jestem rodzicem";
@@ -39,7 +39,7 @@
 /* Kamera */
 "scan.title" = "Sfotografuj pracę";
 "scan.tip.1" = "Cała strona prosto z góry, dobrze oświetlona";
-"scan.tip.2" = "Rotstift zaczernia imię i klasę przed wysłaniem, najpierw widzisz podgląd";
+"scan.tip.2" = "Margino zaczernia imię i klasę przed wysłaniem, najpierw widzisz podgląd";
 "scan.tip.3" = "Kilka stron? Potem po prostu fotografuj dalej";
 "scan.describe" = "Opcjonalnie: uwaga, np. „tylko zadania 2 do 5”";
 "scan.page.2" = "Strona 2";
@@ -141,7 +141,7 @@
 "grade.points" = "%d punktów";
 "key.from" = "od %@ %%";
 "key.below" = "poniżej %@ %%";
-"key.footer" = "Typowa propozycja, stan na listopad 2026. Skale ocen różnią się w zależności od kraju, landu, szkoły i nauczyciela; z opcją „Własna skala mojej szkoły” Rotstift liczy według twoich progów.";
+"key.footer" = "Typowa propozycja, stan na listopad 2026. Skale ocen różnią się w zależności od kraju, landu, szkoły i nauczyciela; z opcją „Własna skala mojej szkoły” Margino liczy według twoich progów.";
 
 /* Nachbereitung */
 "follow.title" = "Omówienie";
@@ -179,7 +179,7 @@
 "home.how.2.d" = "Punkty, proponowana ocena i wyjaśnienia dla dziecka.";
 "home.how.3" = "Omów";
 "home.how.3.d" = "Omówcie, poćwiczcie i powtórzcie po tygodniu.";
-"home.privacy" = "Bez konta, bez imion. Zdjęcia trafiają do usługi AI tylko do oceny, Rotstift przechowuje je wyłącznie na twoim iPhonie. Najpierw zakryj imiona na kartce.";
+"home.privacy" = "Bez konta, bez imion. Zdjęcia trafiają do usługi AI tylko do oceny, Margino przechowuje je wyłącznie na twoim iPhonie. Najpierw zakryj imiona na kartce.";
 "next.label" = "Następny krok";
 "next.discuss" = "Obejrzyjcie pracę razem";
 "next.understand" = "Zrozumieć błędy";
@@ -232,14 +232,14 @@
 "profile.scale" = "System ocen";
 "profile.pass" = "Próg zaliczenia";
 "profile.key" = "Zobacz całą skalę";
-"profile.grading.footer" = "Rotstift oblicza ocenę z punktów na urządzeniu. Progi przesuwają się razem z progiem zaliczenia.";
+"profile.grading.footer" = "Margino oblicza ocenę z punktów na urządzeniu. Progi przesuwają się razem z progiem zaliczenia.";
 "profile.learners.header" = "Profile ucznia";
 "profile.learners" = "Liczba dzieci lub klas";
-"profile.learners.footer" = "Każdy profil to symbol zwierzęcia zamiast imienia. Dzięki temu Rotstift nie przechowuje imion dzieci.";
+"profile.learners.footer" = "Każdy profil to symbol zwierzęcia zamiast imienia. Dzięki temu Margino nie przechowuje imion dzieci.";
 "profile.redo" = "Wypełnij ankietę od nowa";
 
 /* Bezahlseite */
-"paywall.headline" = "Rotstift Premium";
+"paywall.headline" = "Margino Premium";
 "paywall.sub" = "Bez limitu: sprawdzanie, wyjaśnienia i ćwiczenia.";
 "paywall.b.scans" = "Sprawdzenia";
 "paywall.b.pages" = "Do 4 stron na pracę";
@@ -273,12 +273,12 @@
 "task.check.ok" = "Zgadza się";
 "task.check.done" = "Sprawdzone przez ciebie";
 "hold.open.title" = "Wskazówki zamiast oceny";
-"hold.open.body" = "Przy wypracowaniach i tekstach swobodnych Rotstift daje wskazówki, ale nie ocenę. Takie teksty najlepiej oceni człowiek.";
+"hold.open.body" = "Przy wypracowaniach i tekstach swobodnych Margino daje wskazówki, ale nie ocenę. Takie teksty najlepiej oceni człowiek.";
 "hold.check.title" = "Najpierw sprawdź zadania: %d";
 "hold.check.title.one" = "Najpierw sprawdź 1 zadanie";
 "hold.check.body" = "Tutaj pismo było trudne do odczytania albo ocena zależy od uznania. Stuknij zaznaczone zadania, sprawdź punkty i potwierdź. Wtedy pojawi się proponowana ocena.";
 "hold.points.title" = "Punkty są oszacowane";
-"hold.points.body" = "Na kartce nie było punktów. Sprawdź punkty w każdym zadaniu, a Rotstift obliczy proponowaną ocenę.";
+"hold.points.body" = "Na kartce nie było punktów. Sprawdź punkty w każdym zadaniu, a Margino obliczy proponowaną ocenę.";
 "hold.points.confirm" = "Punkty się zgadzają";
 "result.points.caption" = "PUNKTY";
 "result.tasks.edit" = "Stuknij zadanie, aby zmienić punkty. Ocena od razu się przelicza.";
@@ -291,11 +291,11 @@
 "sheet.answer" = "Odpowiedź: %@";
 "sheet.correct" = "Poprawnie byłoby: %@";
 "sheet.grade" = "Proponowana ocena %@ (%@)";
-"sheet.footer" = "Utworzono w Rotstift. Bez imion, wygenerowano na iPhonie.";
+"sheet.footer" = "Utworzono w Margino. Bez imion, wygenerowano na iPhonie.";
 "key.custom" = "Własna skala mojej szkoły";
 "key.custom.footer" = "Szkoły, przedmioty i regiony często mają inne progi. Włącz to i wpisz progi procentowe swojej skali ocen. Ocena będzie wtedy liczona według twojej skali.";
 "scan.key" = "Klucz odpowiedzi (opcjonalnie)";
-"scan.key.hint" = "Masz odpowiedzi z podręcznika albo od nauczyciela? Sfotografuj je również, a Rotstift się do nich dostosuje.";
+"scan.key.hint" = "Masz odpowiedzi z podręcznika albo od nauczyciela? Sfotografuj je również, a Margino się do nich dostosuje.";
 "text.title" = "Tekst i język";
 "text.count" = "Błędy: %d";
 "text.limit" = "Przy piśmie odręcznym AI może przeoczyć pojedyncze błędy, bo podczas czytania wygładza tekst. Najlepiej przeczytaj tekst jeszcze raz samodzielnie.";
@@ -327,14 +327,14 @@
 "collection.empty" = "Jeszcze nie zebrano błędów.";
 "collection.wrote" = "Napisano: %@";
 "collection.right" = "Poprawnie: %@";
-"collection.filename" = "Rotstift-Karta-cwiczen-%@";
+"collection.filename" = "Margino-Karta-cwiczen-%@";
 "collection.fix" = "Popraw: „%@”";
 "collection.hint" = "Wskazówka: %@";
 "collection.sheet.heading" = "Karta ćwiczeń";
 "collection.solutions" = "Rozwiązania";
 
 "ask.title" = "Zapytaj";
-"ask.body" = "Coś niejasne? Zapytaj Rotstift o dokładnie tę pracę. Odpowiedź pojawi się na górze wyniku.";
+"ask.body" = "Coś niejasne? Zapytaj Margino o dokładnie tę pracę. Odpowiedź pojawi się na górze wyniku.";
 "ask.placeholder" = "np. Dlaczego zadanie 3 jest źle?";
 "ask.send" = "Wyślij pytanie";
 "ask.left" = "Pozostałe pytania do tej pracy: %d";
@@ -356,8 +356,8 @@
 "state.notGraded" = "Jeszcze nieocenione";
 "state.notGraded.short" = "otwarte";
 "child.open" = "Jeszcze zobaczymy";
-"child.open.detail" = "Tutaj Rotstift nie mógł pewnie odczytać, co jest napisane. Zaraz obejrzymy to razem na kartce.";
-"child.open.summary" = "Jednego miejsca Rotstift nie mógł pewnie odczytać. Obejrzymy je jeszcze razem.";
+"child.open.detail" = "Tutaj Margino nie mógł pewnie odczytać, co jest napisane. Zaraz obejrzymy to razem na kartce.";
+"child.open.summary" = "Jednego miejsca Margino nie mógł pewnie odczytać. Obejrzymy je jeszcze razem.";
 "task.unreadable.badge" = "Oznaczone jako nieczytelne";
 "task.answer.read" = "Odczytano tak";
 "task.decide.title" = "Sprawdź na kartce: co tam jest?";
@@ -372,8 +372,8 @@
 "source.open" = "Zobacz kartkę";
 "source.compare" = "Porównaj zdjęcie i odczyt";
 "source.title" = "Zdjęcie i odczyt";
-"source.hint" = "Cała kartka tak, jak została wysłana (zaczerniona). Poniżej to, co odczytał Rotstift. Aby powiększyć, rozsuń dwoma palcami.";
-"source.transcript" = "Tak odczytał Rotstift";
+"source.hint" = "Cała kartka tak, jak została wysłana (zaczerniona). Poniżej to, co odczytał Margino. Aby powiększyć, rozsuń dwoma palcami.";
+"source.transcript" = "Tak odczytał Margino";
 "source.done" = "Gotowe";
 "result.counts" = "%d dobrze · %d źle · %d otwarte";
 "result.save.child" = "Ćwiczymy razem";

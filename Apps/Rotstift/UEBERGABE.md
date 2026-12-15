@@ -1,6 +1,12 @@
 # Übergabe Hausaufgaben-Hilfe (Rotstift) · Projekt-id „hausaufgaben“
 
-## Teil 2 (Konto 2), Stand 2026-12-14 ca. 23:45 Wien
+## Teil 2 (Konto 2), Stand 2026-12-15 ca. 02:30 Wien
+- Name festgelegt: **Margino** (Claude + Astra Runde 2 einig), in App und 8 Sprachen eingebaut (marke/abstimmung.md).
+- Design v2 abgestimmt (entwuerfe/abstimmung.md): Graphit + Marker einig; Ergebnis/Lernstand als Mischung mit Astras 2-a/3-a. Prüflauf 49407148901 grün (Theme).
+- Nächste Schritte: (1) Prüflauf für Name + Zeichen prüfen; (2) Bau der offenen Punkte aus entwuerfe/abstimmung.md; (3) Symbol in Graphit + Gelb neu
+  (marke/symbole), App-Store-Untertitel je Sprache; (4) Übersetzungen gegenlesen; (5) Recherche ≥ 40 Bewertungen; (6) TestFlight.
+
+### Stand 2026-12-14 ca. 23:45 Wien
 - Design-Standard 23:25 umgesetzt: alte Entwürfe → `entwuerfe/alt/`; neu `entwuerfe/auswahl.html` (3 Grundstile Lila Stift / Leuchtorange / Graphit + Marker,
   je Bildschirm Gauth + 4 eigene), Bilder `entwuerfe/bilder/`, Bewertung `entwuerfe/bewertung.md`. Platz 1: Graphit + Marker, A/A/A (Claude + blinder Zweitprüfer).
 - App umgestellt: Recipe.swift (Graphit, im Dunkelmodus fast Weiß; Marker-Gelb `AppRecipe.marker`), Serifen raus, Notenstempel → feiner Ring, Zeichen ✕/½ auf Gelb.

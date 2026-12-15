@@ -13,6 +13,17 @@ func gradeColor(_ quality: Double) -> Color {
     Color.primary
 }
 
+/// Halber Haken: kurzer Schenkel und nur die halbe Länge des langen Schenkels (statt „½“, das in Bruchaufgaben verwechselbar wäre).
+struct HalfCheck: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.36, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.68, y: rect.minY + rect.height * 0.45))
+        return path
+    }
+}
+
 /// Notenvorschlag als feiner Ring (Design-Standard 23:25: leicht, kein Stempel).
 struct GradeStamp: View {
     @Environment(\.theme) private var theme
@@ -111,9 +122,8 @@ struct SheetThumb: View {
     }
 }
 
-/// Zeichen in der Randspalte (Markenzeichen): Haken schlicht in Graphit, halber Haken und Kreuz auf Textmarker-Gelb.
+/// Zeichen in der Randspalte (Markenzeichen): Haken, halber Haken und Kreuz in Graphit, unterscheidbar an der Form; das Kreuz auf Textmarker-Gelb.
 struct VerdictMark: View {
-    @Environment(\.theme) private var theme
     let verdict: Verdict
     /// Offen (unsicher gelesen, noch nicht bewertet): gelbes Fragezeichen statt Haken oder Kreuz.
     var isOpen = false
@@ -123,16 +133,20 @@ struct VerdictMark: View {
             if isOpen { return ("questionmark", Color(hex: 0xB86E00)) }
             switch verdict {
             case .correct: return ("checkmark", Color.primary)
-            case .partly: return ("checkmark", Color(hex: 0x111317))
+            case .partly: return ("checkmark", Color.primary)
             case .wrong: return ("xmark", Color(hex: 0x111317))
             case .unanswered: return ("minus", .secondary)
             }
         }()
         ZStack {
-            Circle().fill((verdict == .wrong || verdict == .partly) && !isOpen ? AppRecipe.marker : color.opacity(0.08))
-            Image(systemName: symbol).font(.system(size: 15, weight: .heavy)).foregroundStyle(color)
+            // Nur „falsch“ bekommt Textmarker-Gelb (Astra Runde 1: Gelb nur mit Bedeutung); alle Zeichen in Graphit, unterscheidbar an der Form.
+            Circle().fill(verdict == .wrong && !isOpen ? AppRecipe.marker : color.opacity(0.08))
             if verdict == .partly && !isOpen {
-                Text("½").font(.system(size: 10, weight: .bold)).foregroundStyle(color).offset(x: 11, y: 10)
+                HalfCheck()
+                    .stroke(color, style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
+                    .frame(width: 15, height: 13)
+            } else {
+                Image(systemName: symbol).font(.system(size: 15, weight: .heavy)).foregroundStyle(color)
             }
         }
         .frame(width: 34, height: 34)

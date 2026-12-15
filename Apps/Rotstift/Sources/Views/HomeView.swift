@@ -56,7 +56,7 @@ struct HomeView: View {
                 .padding(.bottom, 24)
             }
             .screenBackground()
-            .navigationTitle("Rotstift")
+            .navigationTitle("Margino")
             // Die Fotoaktion steht oben im Inhalt; ein schwebender Knopf würde sie nur verdoppeln.
             .hidesShellScanButton()
             .toolbar {
