@@ -27,3 +27,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 15.12.2026 03:00 · Konto 2 · Wecker · Karte: Wind-Kopf mit Büchsenlicht und Sitz-Ampel-Reihe (Platz 1 „Daumen-Karte“) im hellen Stil.
 - 15.12.2026 03:30 · Konto 2 · Wecker · Strecke: große Stückzahl, Balken je Wildart mit Aufschlüsselung nach Geschlecht/Alter (heller Stil).
 - 15.12.2026 04:00 · Konto 2 · Wecker · Ich: Reviere mit Umriss und Hektar groß, Zahlen-Kacheln entfernt (heller Stil).
+- 15.12.2026 04:45 · Konto 2 · Wecker · Entwürfe v4 + Blindtest Runde 1: nicht bestanden (6/10, KI-Eindruck); Plan Runde 2 (Wind-Kompass je Sitz); Astra-Blindtest angefragt; Astra-Entwürfe gesichert.

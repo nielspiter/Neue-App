@@ -118,10 +118,15 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   kleinem Umriss des Reviers (`RevierOutline`, Fläche in gelber Tönung), Name, Einrichtungen, Hektar groß rechts. Damit sind alle 6 Bildschirme im hellen Stil umgestellt
   (Karte, Plus, Abschuss-Formular nur über Theme/Schrift – eigener Umbau zur „Daumen-Seite“ steht noch aus –, Strecke, Ansitz, Ich).
   Nächstes: Entwurfs-Frage v2 mit Bildern (HTML-Nachbau der neuen Bildschirme) + Blindtest Standard §4 (Unter-Agent + Astra), dann Abschuss-Daumen-Seite.
+- 15.12. ~04:45 Wien (Konto 2): **Entwürfe v4** (Nachbau der gebauten Bildschirme im hellen Stil, `entwuerfe/v4/`), **Blindtest Runde 1 nicht bestanden** (6/10, „KI“;
+  `entwuerfe/v4/blindtest.md` mit Plan Runde 2: Wind-Kompass je Sitz als durchgehendes Markenzeichen, Plus/Abschuss/Karte/Ich verfeinern). Astra-Blindtest
+  `frage-design-jagdkarte-v4-1` eingereiht (Lauf angestoßen). Astras 12 Entwürfe (alte Regeln) gesichert und im neuen Stil gerendert: `entwuerfe/astra/`.
+  Entwurfs-Frage `fragen/jagdkarte-entwuerfe-v2.json` (cznay1) angelegt, Status „offen“ bis der Blindtest besteht.
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
+0. **Blindtest Runde 2:** Plan in `entwuerfe/v4/blindtest.md` umsetzen (v5-Bilder + App), Astra-Ergebnis `frage-design-jagdkarte-v4-1.md` einarbeiten, erneut blind prüfen.
 0a. **Design-Standard 23:25 fertig umsetzen:** Karte (Wind-Kopf + Sitz-Ampel-Reihe als feine Karten), Abschuss, Strecke, Ich; App-Symbol = Hochsitz
    (Einigung) in Gelb/Schwarz (`icon_motif.py`); Entwurfs-Frage `fragen/jagdkarte-entwuerfe-v2.json` (vorab freigegeben) mit Bildern; Blindtest Standard §4
    (Unter-Agent + Astra); Abstand Aufbau-Variante (`capsule, solid`) mit `docs/VARIANTEN.md` prüfen; Umbenennen auf VentoMap.
