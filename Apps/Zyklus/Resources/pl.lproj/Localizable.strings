@@ -1,4 +1,4 @@
-/* Zyklusbuch – pl (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
+/* Calendula – pl (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
 "tab.today" = "Dziś";
 "tab.calendar" = "Kalendarz";
 "tab.history" = "Historia";
@@ -12,14 +12,14 @@
 "unit.days" = "dni";
 "lang.system" = "Jak w iPhonie";
 "note.estimate" = "Szacunek na podstawie twoich wpisów · nie nadaje się do antykoncepcji · bez diagnozy";
-"disclaimer.long" = "Zyklusbuch to dziennik, a nie wyrób medyczny. Prognozy, owulacja i dni płodne są jedynie szacowane na podstawie kalendarza i nie nadają się do antykoncepcji. Jeśli masz dolegliwości lub pytania, porozmawiaj z lekarzem.";
+"disclaimer.long" = "Calendula to dziennik, a nie wyrób medyczny. Prognozy, owulacja i dni płodne są jedynie szacowane na podstawie kalendarza i nie nadają się do antykoncepcji. Jeśli masz dolegliwości lub pytania, porozmawiaj z lekarzem.";
 "q.welcome.title" = "Twój cykl. Tylko u ciebie.";
 "q.welcome.sub" = "Zapisuj okres, objawy i nastrój kilkoma stuknięciami.";
 "q.welcome.b1" = "Bez konta, bez chmury, bez reklam: twoja historia zostaje na tym iPhonie.";
 "q.welcome.b2" = "Prognoza następnego okresu i dni płodnych, zawsze jako szacunek.";
 "q.welcome.b3" = "Raport w PDF dla ginekologa, kiedy chcesz.";
 "q.welcome.b4" = "Nie nadaje się do antykoncepcji, bez diagnozy.";
-"q.goal.title" = "Do czego chcesz używać Zyklusbuch?";
+"q.goal.title" = "Do czego chcesz używać Calendula?";
 "q.goal.sub" = "Możesz to zmienić w każdej chwili w zakładce „Ja”.";
 "q.goal.track" = "Śledzenie cyklu";
 "q.goal.track.sub" = "Okres, objawy, nastrój";
@@ -30,7 +30,7 @@
 "q.period.title" = "Ile zwykle trwa twój okres?";
 "q.period.sub" = "Jeśli nie wiesz, zostaw 5.";
 "q.birth.title" = "W którym roku się urodziłaś?";
-"q.birth.sub" = "Zyklusbuch jest dla osób od 16 lat. Ta informacja zostaje na tym iPhonie.";
+"q.birth.sub" = "Calendula jest dla osób od 16 lat. Ta informacja zostaje na tym iPhonie.";
 "q.finish" = "Dalej";
 "plan.title" = "Tak zaczniesz";
 "plan.sub" = "Dopóki nie zapiszesz własnych cykli, aplikacja liczy z cyklem %1$d dni i okresem %2$d dni.";
@@ -175,7 +175,7 @@
 "hist.patterns.locked" = "Wzorce ze wszystkich cykli w Premium";
 "hist.report" = "Raport dla ginekologa";
 "report.title" = "Raport cyklu";
-"report.subtitle" = "Utworzono %@ w Zyklusbuch";
+"report.subtitle" = "Utworzono %@ w Calendula";
 "report.footer" = "Własne wpisy użytkowniczki. Prognozy szacowane wyłącznie na podstawie kalendarza; nie nadają się do antykoncepcji, bez diagnozy.";
 "report.private" = "Raport opuszcza twój iPhone tylko wtedy, gdy sama go udostępnisz.";
 "report.avgCycle" = "Średnia długość cyklu";
@@ -199,7 +199,7 @@
 "report.share.pdf" = "Udostępnij PDF";
 "report.share.csv" = "Udostępnij tabelę (CSV)";
 "report.file.pdf" = "raport-cyklu.pdf";
-"report.file.csv" = "Zyklusbuch.csv";
+"report.file.csv" = "Calendula.csv";
 "csv.date" = "Data";
 "csv.period" = "Okres";
 "csv.flow" = "Krwawienie";
@@ -231,7 +231,7 @@
 "me.restore.ok" = "Przywrócono Premium.";
 "me.restore.none" = "Nie znaleziono zakupu.";
 "me.privacy" = "Prywatność i informacje";
-"me.privacy.body" = "Zyklusbuch nie ma konta ani serwera. Twoje wpisy są zapisywane tylko na tym iPhonie i nigdzie nie są wysyłane. Raport opuszcza iPhone tylko wtedy, gdy sama go udostępnisz.";
+"me.privacy.body" = "Calendula nie ma konta ani serwera. Twoje wpisy są zapisywane tylko na tym iPhonie i nigdzie nie są wysyłane. Raport opuszcza iPhone tylko wtedy, gdy sama go udostępnisz.";
 "me.privacy.link" = "Polityka prywatności";
 "me.terms" = "Warunki korzystania";
 "me.support" = "Pomoc i kontakt";
@@ -247,7 +247,7 @@
 "badge.cycle.d" = "Prognoza korzysta teraz z twoich danych.";
 "badge.report" = "Raport udostępniony";
 "badge.report.d" = "Dobrze przygotowana na następną wizytę.";
-"paywall.headline" = "Zyklusbuch Premium";
+"paywall.headline" = "Calendula Premium";
 "paywall.sub" = "Więcej analiz na przestrzeni miesięcy. Zapisywanie, kalendarz i prognoza pozostają bezpłatne.";
 "paywall.b.log" = "Zapisywanie okresu i objawów";
 "paywall.b.forecast" = "Kalendarz i prognoza";
@@ -348,3 +348,31 @@
 "me.delete.note" = "Usuwa wszystkie wpisy na tym iPhonie po potwierdzeniu. Zrób wcześniej kopię, jeśli chcesz je zachować.";
 "me.about" = "Informacje";
 "me.privacy.short" = "Bez konta, bez chmury: twoje wpisy są na tym iPhonie i w twojej własnej kopii zapasowej urządzenia.";
+"today.logToday" = "Zapisz dzisiaj";
+"today.startLead" = "Przewidywany początek";
+"today.inAbout" = "za około %d dni";
+"today.rel.today" = "prawdopodobnie dzisiaj";
+"today.rel.tomorrow" = "prawdopodobnie jutro";
+"today.expectedWas" = "Przewidywano: %@";
+"today.fertileWindow" = "Szacowane okno płodne: %@";
+"today.reason.irregular" = "Twoje cykle różnią się o ponad 7 dni, dlatego przedział jest szerszy.";
+"ruler.a11y.current" = "Linijka cyklu: dzień %1$d z około %2$d";
+"ruler.a11y.completed" = "Linijka cyklu: dzień %1$d z %2$d";
+"entry.discard.title" = "Odrzucić zmiany?";
+"entry.discard" = "Odrzuć";
+"entry.keepEditing" = "Edytuj dalej";
+"cal.upcoming.start" = "Początek miesiączki";
+"cal.upcoming.fertile" = "Szacowane okno płodne";
+"hist.cycles" = "Cykle";
+"hist.cycles.legend" = "Miesiączka · długość w dniach";
+"hist.cycles.oneOnly" = "Od drugiego cyklu możesz porównywać długości.";
+"hist.table.show" = "Pokaż jako tabelę";
+"hist.table.hide" = "Ukryj tabelę";
+"hist.tally.top" = "%1$@ zapisane w %2$d z %3$d cykli";
+"hist.tally.beforeShort" = "Przed miesiączką";
+"hist.tally.noted" = "zapisane w %1$d z %2$d cykli";
+"hist.tally.missing" = "Liczy się tylko to, co zapisano. Brak zapisu nie znaczy, że tego nie było.";
+"hist.summary.period" = "miesiączka śr. %d dni";
+"hist.gap" = "Nietypowo długi – może brakuje tu zapisanej miesiączki.";
+"hist.bar.a11y" = "Cykl od %1$@: %2$d dni, miesiączka %3$d dni";
+"hist.bar.a11y.running" = "Bieżący cykl od %1$@: dotąd %2$d dni, miesiączka %3$d dni, jeszcze nie liczony";

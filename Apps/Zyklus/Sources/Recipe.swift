@@ -2,12 +2,12 @@ import SwiftUI
 import PhotoCore
 
 /// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
-/// Zyklusbuch ist ein reines Tagebuch: keine Fotos, keine KI, kein Server, kein Konto. Nichts verlässt das iPhone,
+/// Calendula (Ordner Zyklus) ist ein reines Tagebuch: keine Fotos, keine KI, kein Server, kein Konto. Nichts verlässt das iPhone,
 /// außer die Nutzerin teilt den Bericht selbst.
 enum AppRecipe {
     static let appID = "zyklus"
 
-    /// Stil „Zyklusbuch hell“ (Entwürfe v3, entwuerfe/v3/stil.json; Projektstandard Design 14.12.2026): kühles Hellgrau,
+    /// Stil „Calendula hell“ (Entwürfe v3, entwuerfe/v3/stil.json; Projektstandard Design 14.12.2026): kühles Hellgrau,
     /// weiße Karten mit Radius 20 und sehr leichtem Schatten, Systemschrift, eine Akzentfarbe Koralle, schwarzer Hauptknopf
     /// in Pillenform. Der Kern bekommt Tinte (Schwarz, dunkel: fast Weiß) als Akzent, damit Hauptknopf, „+“ und gewählter
     /// Reiter wie im Entwurf schwarz sind; Koralle steht in den eigenen Ansichten.
@@ -44,7 +44,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Zyklusbuch",
+        displayName: "Calendula",
         theme: theme,
         // Keine Foto-Auswertungen: eintragen ist immer gratis.
         freeScans: 0,
@@ -129,10 +129,11 @@ enum AppRecipe {
     }
 }
 
-/// Farben „Zyklusbuch hell“ (entwuerfe/v3/stil.json) je Ansicht (hell, dunkel) getrennt gewählt. Alle Farben nur hier.
+/// Farben „Calendula hell“ (entwuerfe/v3/stil.json) je Ansicht (hell, dunkel) getrennt gewählt. Alle Farben nur hier.
 /// Kontraste (WCAG, gerechnet): Tinte auf Grund 17,6:1 (dunkel 17,9:1); Nebentext auf Karte 4,8:1, auf Grund 4,5:1
-/// (dunkel 6,2:1 bzw. 6,8:1); Koralle als Schrift auf Karte 5,1:1, auf Grund 4,8:1 (dunkel 5,8:1); Schrift auf
-/// Korallen-Knopf 5,1:1 (dunkel 6,4:1). Koralle als Fläche (#F2655A) trägt keine Schrift.
+/// (dunkel 6,2:1 bzw. 6,8:1). Design v3.1 (Astra H5): Koralle #F2655A nur für Flächen und Markierungen (auf Weiß nur
+/// 3,1:1), nie für Text. Text in dunkler Koralle #B8392F: auf Weiß 5,7:1, auf Grund 5,4:1, auf Tönung 5,1:1; dunkel
+/// #F47A70: auf Karte 6,7:1, auf Grund 7,4:1, auf Tönung 5,5:1. Hauptknopf schwarz mit weißer Schrift.
 enum Palette {
     static func dyn(_ light: UInt32, _ dark: UInt32, alpha: CGFloat = 1, darkAlpha: CGFloat? = nil) -> Color {
         Color(uiColor: UIColor { traits in
@@ -161,8 +162,8 @@ enum Palette {
     static let track = dyn(0xE6E7EB, 0x2C2D34)
     /// Koralle als Fläche und Strich: Periode, Band, Punkte, Schalter.
     static let coral = dyn(0xF2655A, 0xF2655A)
-    /// Koralle als Schrift (heller Modus dunkler für 4,5:1) und Fläche des Speichern-Knopfs.
-    static let coralText = dyn(0xC63D32, 0xF2655A)
+    /// Dunkle Koralle für Text und Links (mindestens 4,5:1 auf Weiß, Grund und Tönung, siehe oben).
+    static let coralText = dyn(0xB8392F, 0xF47A70)
     /// Schrift auf `coralText`.
     static let onCoral = dyn(0xFFFFFF, 0x0B0B0F)
     /// Helle Korallen-Tönung: gewählte Auswahlfelder, Zyklustag-Kapsel.
@@ -173,7 +174,7 @@ enum Palette {
     static let cardEdge = dyn(0x1F2026, 0x1F2026, alpha: 0, darkAlpha: 1)
 }
 
-/// Schrift-Rangordnung „Zyklusbuch hell“: nur Systemschrift (SF Pro), große Zahlen in SF Pro Rounded und leicht.
+/// Schrift-Rangordnung „Calendula hell“: nur Systemschrift (SF Pro), große Zahlen in SF Pro Rounded und leicht.
 /// Alle Stufen wachsen mit der eingestellten Schriftgröße.
 enum Typo {
     /// Feste Größe, die mit der eingestellten Schriftgröße mitwächst.
@@ -183,6 +184,8 @@ enum Typo {
 
     /// Große Zahl in der Vorausschau („4“), gerundet und leicht.
     static var display: Font { .system(size: scaled(56, .largeTitle), weight: .light, design: .rounded) }
+    /// Zeitraum der Vorausschau („18.–20. Dez.“), gerundet und normal (nicht zu dünn, Astra N2).
+    static var rangeDisplay: Font { .system(size: scaled(40, .largeTitle), weight: .regular, design: .rounded) }
     /// Titel eines Bildschirms („Heute“, „Verlauf“, „Ich“).
     static let title = Font.system(.largeTitle, design: .default, weight: .semibold)
     /// Titel im Eintragen-Blatt (Tag) und Kartentitel.

@@ -1,4 +1,4 @@
-/* Zyklusbuch – fr (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
+/* Calendula – fr (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
 "tab.today" = "Aujourd’hui";
 "tab.calendar" = "Calendrier";
 "tab.history" = "Historique";
@@ -12,14 +12,14 @@
 "unit.days" = "jours";
 "lang.system" = "Comme l’iPhone";
 "note.estimate" = "Estimé d’après tes saisies · ne convient pas à la contraception · aucun diagnostic";
-"disclaimer.long" = "Zyklusbuch est un journal et non un dispositif médical. Les prévisions, l’ovulation et les jours fertiles sont seulement estimés d’après le calendrier et ne conviennent pas à la contraception. En cas de symptômes ou de questions, parles-en à ton médecin.";
+"disclaimer.long" = "Calendula est un journal et non un dispositif médical. Les prévisions, l’ovulation et les jours fertiles sont seulement estimés d’après le calendrier et ne conviennent pas à la contraception. En cas de symptômes ou de questions, parles-en à ton médecin.";
 "q.welcome.title" = "Ton cycle. Rien que chez toi.";
 "q.welcome.sub" = "Note tes règles, tes symptômes et ton humeur en quelques touches.";
 "q.welcome.b1" = "Pas de compte, pas de cloud, pas de pub : ton historique reste sur cet iPhone.";
 "q.welcome.b2" = "Prévision de tes prochaines règles et de tes jours fertiles, toujours sous forme d’estimation.";
 "q.welcome.b3" = "Un rapport pour ta gynécologue en PDF, quand tu veux.";
 "q.welcome.b4" = "Ne convient pas à la contraception, aucun diagnostic.";
-"q.goal.title" = "Pourquoi veux-tu utiliser Zyklusbuch ?";
+"q.goal.title" = "Pourquoi veux-tu utiliser Calendula ?";
 "q.goal.sub" = "Tu peux changer cela à tout moment sous « Moi ».";
 "q.goal.track" = "Suivre mon cycle";
 "q.goal.track.sub" = "Règles, symptômes, humeur";
@@ -30,7 +30,7 @@
 "q.period.title" = "Combien de jours durent tes règles en général ?";
 "q.period.sub" = "Si tu ne sais pas, garde 5.";
 "q.birth.title" = "En quelle année es-tu née ?";
-"q.birth.sub" = "Zyklusbuch est destiné aux 16 ans et plus. Cette information reste sur cet iPhone.";
+"q.birth.sub" = "Calendula est destiné aux 16 ans et plus. Cette information reste sur cet iPhone.";
 "q.finish" = "Continuer";
 "plan.title" = "Pour commencer";
 "plan.sub" = "Tant que tu n’as pas noté tes propres cycles, l’app compte avec un cycle de %1$d jours et des règles de %2$d jours.";
@@ -175,7 +175,7 @@
 "hist.patterns.locked" = "Tendances sur tous les cycles avec Premium";
 "hist.report" = "Rapport pour ta gynécologue";
 "report.title" = "Rapport de cycle";
-"report.subtitle" = "Créé le %@ avec Zyklusbuch";
+"report.subtitle" = "Créé le %@ avec Calendula";
 "report.footer" = "Saisies personnelles de l’utilisatrice. Prévisions seulement estimées d’après le calendrier ; ne convient pas à la contraception, aucun diagnostic.";
 "report.private" = "Le rapport ne quitte ton iPhone que si tu le partages toi-même.";
 "report.avgCycle" = "Durée moyenne du cycle";
@@ -199,7 +199,7 @@
 "report.share.pdf" = "Partager le PDF";
 "report.share.csv" = "Partager le tableau (CSV)";
 "report.file.pdf" = "rapport-cycle.pdf";
-"report.file.csv" = "Zyklusbuch.csv";
+"report.file.csv" = "Calendula.csv";
 "csv.date" = "Date";
 "csv.period" = "Règles";
 "csv.flow" = "Saignement";
@@ -231,7 +231,7 @@
 "me.restore.ok" = "Premium restauré.";
 "me.restore.none" = "Aucun achat trouvé.";
 "me.privacy" = "Confidentialité et mentions";
-"me.privacy.body" = "Zyklusbuch n’a ni compte ni serveur. Tes saisies sont enregistrées uniquement sur cet iPhone et ne sont envoyées nulle part. Un rapport ne quitte l’iPhone que si tu le partages toi-même.";
+"me.privacy.body" = "Calendula n’a ni compte ni serveur. Tes saisies sont enregistrées uniquement sur cet iPhone et ne sont envoyées nulle part. Un rapport ne quitte l’iPhone que si tu le partages toi-même.";
 "me.privacy.link" = "Politique de confidentialité";
 "me.terms" = "Conditions d’utilisation";
 "me.support" = "Aide et contact";
@@ -247,7 +247,7 @@
 "badge.cycle.d" = "Ta prévision utilise maintenant tes propres données.";
 "badge.report" = "Rapport partagé";
 "badge.report.d" = "Bien préparée pour ton prochain rendez-vous.";
-"paywall.headline" = "Zyklusbuch Premium";
+"paywall.headline" = "Calendula Premium";
 "paywall.sub" = "Plus d’analyses sur plusieurs mois. La saisie, le calendrier et la prévision restent gratuits.";
 "paywall.b.log" = "Noter règles et symptômes";
 "paywall.b.forecast" = "Calendrier et prévision";
@@ -348,3 +348,31 @@
 "me.delete.note" = "Supprime toutes les saisies sur cet iPhone, après confirmation. Sauvegarde-les avant si tu veux les garder.";
 "me.about" = "À propos";
 "me.privacy.short" = "Pas de compte, pas de cloud : tes saisies se trouvent sur cet iPhone et dans ta propre sauvegarde de l’appareil.";
+"today.logToday" = "Noter aujourd’hui";
+"today.startLead" = "Début prévu";
+"today.inAbout" = "dans env. %d jours";
+"today.rel.today" = "sans doute aujourd’hui";
+"today.rel.tomorrow" = "sans doute demain";
+"today.expectedWas" = "Prévu : %@";
+"today.fertileWindow" = "Fenêtre fertile estimée : %@";
+"today.reason.irregular" = "Tes cycles varient de plus de 7 jours, l’intervalle est donc plus large.";
+"ruler.a11y.current" = "Règle du cycle : jour %1$d sur env. %2$d";
+"ruler.a11y.completed" = "Règle du cycle : jour %1$d sur %2$d";
+"entry.discard.title" = "Abandonner les modifications ?";
+"entry.discard" = "Abandonner";
+"entry.keepEditing" = "Continuer";
+"cal.upcoming.start" = "Début des règles";
+"cal.upcoming.fertile" = "Fenêtre fertile estimée";
+"hist.cycles" = "Cycles";
+"hist.cycles.legend" = "Règles · durée en jours";
+"hist.cycles.oneOnly" = "À partir du deuxième cycle, tu pourras comparer les durées.";
+"hist.table.show" = "Afficher en tableau";
+"hist.table.hide" = "Masquer le tableau";
+"hist.tally.top" = "%1$@ noté dans %2$d cycles sur %3$d";
+"hist.tally.beforeShort" = "Avant les règles";
+"hist.tally.noted" = "noté dans %1$d cycles sur %2$d";
+"hist.tally.missing" = "Seul ce qui a été noté est compté. Non noté ne veut pas dire absent.";
+"hist.summary.period" = "règles moy. %d jours";
+"hist.gap" = "Inhabituellement long – des règles n’ont peut-être pas été notées ici.";
+"hist.bar.a11y" = "Cycle du %1$@ : %2$d jours, règles %3$d jours";
+"hist.bar.a11y.running" = "Cycle en cours depuis le %1$@ : %2$d jours pour l’instant, règles %3$d jours, pas encore compté";

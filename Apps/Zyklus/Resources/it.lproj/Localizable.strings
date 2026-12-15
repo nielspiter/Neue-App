@@ -1,4 +1,4 @@
-/* Zyklusbuch – it (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
+/* Calendula – it (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
 "tab.today" = "Oggi";
 "tab.calendar" = "Calendario";
 "tab.history" = "Storico";
@@ -12,14 +12,14 @@
 "unit.days" = "giorni";
 "lang.system" = "Come l’iPhone";
 "note.estimate" = "Stimato in base alle tue registrazioni · non adatto alla contraccezione · nessuna diagnosi";
-"disclaimer.long" = "Zyklusbuch è un diario, non un dispositivo medico. Previsioni, ovulazione e giorni fertili sono solo stimati in base al calendario e non sono adatti alla contraccezione. In caso di disturbi o domande, rivolgiti al tuo medico.";
+"disclaimer.long" = "Calendula è un diario, non un dispositivo medico. Previsioni, ovulazione e giorni fertili sono solo stimati in base al calendario e non sono adatti alla contraccezione. In caso di disturbi o domande, rivolgiti al tuo medico.";
 "q.welcome.title" = "Il tuo ciclo. Solo con te.";
 "q.welcome.sub" = "Registra ciclo, sintomi e umore con pochi tocchi.";
 "q.welcome.b1" = "Nessun account, nessun cloud, nessuna pubblicità: il tuo storico resta su questo iPhone.";
 "q.welcome.b2" = "Previsione del prossimo ciclo e dei giorni fertili, sempre come stima.";
 "q.welcome.b3" = "Un report in PDF per la tua ginecologa, quando vuoi.";
 "q.welcome.b4" = "Non adatto alla contraccezione, nessuna diagnosi.";
-"q.goal.title" = "Per cosa vuoi usare Zyklusbuch?";
+"q.goal.title" = "Per cosa vuoi usare Calendula?";
 "q.goal.sub" = "Puoi cambiarlo quando vuoi in «Io».";
 "q.goal.track" = "Seguire il mio ciclo";
 "q.goal.track.sub" = "Mestruazioni, sintomi, umore";
@@ -30,7 +30,7 @@
 "q.period.title" = "Quanto durano di solito le tue mestruazioni?";
 "q.period.sub" = "Se non lo sai, lascia 5.";
 "q.birth.title" = "In che anno sei nata?";
-"q.birth.sub" = "Zyklusbuch è per chi ha almeno 16 anni. Il dato resta su questo iPhone.";
+"q.birth.sub" = "Calendula è per chi ha almeno 16 anni. Il dato resta su questo iPhone.";
 "q.finish" = "Continua";
 "plan.title" = "Ecco come iniziare";
 "plan.sub" = "Finché non avrai registrato i tuoi cicli, l’app calcola con un ciclo di %1$d giorni e mestruazioni di %2$d giorni.";
@@ -175,7 +175,7 @@
 "hist.patterns.locked" = "Andamenti su tutti i cicli con Premium";
 "hist.report" = "Report per la ginecologa";
 "report.title" = "Report del ciclo";
-"report.subtitle" = "Creato il %@ con Zyklusbuch";
+"report.subtitle" = "Creato il %@ con Calendula";
 "report.footer" = "Registrazioni personali dell’utente. Previsioni solo stimate in base al calendario; non adatte alla contraccezione, nessuna diagnosi.";
 "report.private" = "Il report lascia il tuo iPhone solo se sei tu a condividerlo.";
 "report.avgCycle" = "Durata media del ciclo";
@@ -199,7 +199,7 @@
 "report.share.pdf" = "Condividi PDF";
 "report.share.csv" = "Condividi tabella (CSV)";
 "report.file.pdf" = "report-ciclo.pdf";
-"report.file.csv" = "Zyklusbuch.csv";
+"report.file.csv" = "Calendula.csv";
 "csv.date" = "Data";
 "csv.period" = "Mestruazioni";
 "csv.flow" = "Flusso";
@@ -231,7 +231,7 @@
 "me.restore.ok" = "Premium ripristinato.";
 "me.restore.none" = "Nessun acquisto trovato.";
 "me.privacy" = "Privacy e avvertenze";
-"me.privacy.body" = "Zyklusbuch non ha account né server. Le tue registrazioni sono salvate solo su questo iPhone e non vengono inviate da nessuna parte. Un report lascia l’iPhone solo se sei tu a condividerlo.";
+"me.privacy.body" = "Calendula non ha account né server. Le tue registrazioni sono salvate solo su questo iPhone e non vengono inviate da nessuna parte. Un report lascia l’iPhone solo se sei tu a condividerlo.";
 "me.privacy.link" = "Informativa sulla privacy";
 "me.terms" = "Condizioni d’uso";
 "me.support" = "Aiuto e contatti";
@@ -247,7 +247,7 @@
 "badge.cycle.d" = "Ora la previsione usa i tuoi dati.";
 "badge.report" = "Report condiviso";
 "badge.report.d" = "Ben preparata per il prossimo appuntamento.";
-"paywall.headline" = "Zyklusbuch Premium";
+"paywall.headline" = "Calendula Premium";
 "paywall.sub" = "Più analisi nel corso dei mesi. Registrazione, calendario e previsione restano gratuiti.";
 "paywall.b.log" = "Registra ciclo e sintomi";
 "paywall.b.forecast" = "Calendario e previsione";
@@ -348,3 +348,31 @@
 "me.delete.note" = "Elimina tutte le registrazioni su questo iPhone, dopo una conferma. Salvale prima se vuoi conservarle.";
 "me.about" = "Informazioni";
 "me.privacy.short" = "Nessun account, nessun cloud: le tue registrazioni sono su questo iPhone e nel backup del tuo dispositivo.";
+"today.logToday" = "Registra oggi";
+"today.startLead" = "Inizio previsto";
+"today.inAbout" = "tra circa %d giorni";
+"today.rel.today" = "probabilmente oggi";
+"today.rel.tomorrow" = "probabilmente domani";
+"today.expectedWas" = "Previsto: %@";
+"today.fertileWindow" = "Finestra fertile stimata: %@";
+"today.reason.irregular" = "I tuoi cicli variano di oltre 7 giorni, quindi l’intervallo è più ampio.";
+"ruler.a11y.current" = "Righello del ciclo: giorno %1$d di circa %2$d";
+"ruler.a11y.completed" = "Righello del ciclo: giorno %1$d di %2$d";
+"entry.discard.title" = "Scartare le modifiche?";
+"entry.discard" = "Scarta";
+"entry.keepEditing" = "Continua a modificare";
+"cal.upcoming.start" = "Inizio del ciclo";
+"cal.upcoming.fertile" = "Finestra fertile stimata";
+"hist.cycles" = "Cicli";
+"hist.cycles.legend" = "Mestruazioni · durata in giorni";
+"hist.cycles.oneOnly" = "Dal secondo ciclo potrai confrontare le durate.";
+"hist.table.show" = "Mostra come tabella";
+"hist.table.hide" = "Nascondi tabella";
+"hist.tally.top" = "%1$@ annotato in %2$d cicli su %3$d";
+"hist.tally.beforeShort" = "Prima delle mestruazioni";
+"hist.tally.noted" = "annotato in %1$d cicli su %2$d";
+"hist.tally.missing" = "Si conta solo ciò che è stato annotato. Non annotato non significa assente.";
+"hist.summary.period" = "mestruazioni in media %d giorni";
+"hist.gap" = "Insolitamente lungo: forse qui manca un ciclo non registrato.";
+"hist.bar.a11y" = "Ciclo dal %1$@: %2$d giorni, mestruazioni %3$d giorni";
+"hist.bar.a11y.running" = "Ciclo in corso dal %1$@: finora %2$d giorni, mestruazioni %3$d giorni, non ancora conteggiato";

@@ -1,4 +1,4 @@
-/* Zyklusbuch – nl (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
+/* Calendula – nl (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
 "tab.today" = "Vandaag";
 "tab.calendar" = "Kalender";
 "tab.history" = "Overzicht";
@@ -12,14 +12,14 @@
 "unit.days" = "dagen";
 "lang.system" = "Zoals de iPhone";
 "note.estimate" = "Geschat op basis van je invoer · niet geschikt als anticonceptie · geen diagnose";
-"disclaimer.long" = "Zyklusbuch is een dagboek en geen medisch hulpmiddel. Voorspellingen, eisprong en vruchtbare dagen zijn alleen geschat op basis van de kalender en niet geschikt als anticonceptie. Heb je klachten of vragen, neem dan contact op met je arts.";
+"disclaimer.long" = "Calendula is een dagboek en geen medisch hulpmiddel. Voorspellingen, eisprong en vruchtbare dagen zijn alleen geschat op basis van de kalender en niet geschikt als anticonceptie. Heb je klachten of vragen, neem dan contact op met je arts.";
 "q.welcome.title" = "Jouw cyclus. Alleen bij jou.";
 "q.welcome.sub" = "Houd je menstruatie, klachten en stemming bij met een paar tikken.";
 "q.welcome.b1" = "Geen account, geen cloud, geen reclame: je overzicht blijft op deze iPhone.";
 "q.welcome.b2" = "Voorspelling van je volgende menstruatie en vruchtbare dagen, altijd als schatting.";
 "q.welcome.b3" = "Een rapport als PDF voor je gynaecoloog, wanneer je wilt.";
 "q.welcome.b4" = "Niet geschikt als anticonceptie, geen diagnose.";
-"q.goal.title" = "Waarvoor wil je Zyklusbuch gebruiken?";
+"q.goal.title" = "Waarvoor wil je Calendula gebruiken?";
 "q.goal.sub" = "Je kunt dit altijd wijzigen onder ‘Ik’.";
 "q.goal.track" = "Mijn cyclus bijhouden";
 "q.goal.track.sub" = "Menstruatie, klachten, stemming";
@@ -30,7 +30,7 @@
 "q.period.title" = "Hoe lang duurt je menstruatie meestal?";
 "q.period.sub" = "Weet je het niet, houd dan 5 aan.";
 "q.birth.title" = "In welk jaar ben je geboren?";
-"q.birth.sub" = "Zyklusbuch is voor 16 jaar en ouder. Dit blijft op deze iPhone.";
+"q.birth.sub" = "Calendula is voor 16 jaar en ouder. Dit blijft op deze iPhone.";
 "q.finish" = "Ga verder";
 "plan.title" = "Zo begin je";
 "plan.sub" = "Tot je je eigen cycli hebt ingevoerd, rekent de app met een cyclus van %1$d dagen en een menstruatie van %2$d dagen.";
@@ -175,7 +175,7 @@
 "hist.patterns.locked" = "Patronen over alle cycli met Premium";
 "hist.report" = "Rapport voor je gynaecoloog";
 "report.title" = "Cyclusrapport";
-"report.subtitle" = "Gemaakt op %@ met Zyklusbuch";
+"report.subtitle" = "Gemaakt op %@ met Calendula";
 "report.footer" = "Eigen invoer van de gebruiker. Voorspellingen alleen geschat op basis van de kalender; niet geschikt als anticonceptie, geen diagnose.";
 "report.private" = "Het rapport verlaat je iPhone alleen als je het zelf deelt.";
 "report.avgCycle" = "Gemiddelde cycluslengte";
@@ -199,7 +199,7 @@
 "report.share.pdf" = "Deel PDF";
 "report.share.csv" = "Deel tabel (CSV)";
 "report.file.pdf" = "cyclusrapport.pdf";
-"report.file.csv" = "Zyklusbuch.csv";
+"report.file.csv" = "Calendula.csv";
 "csv.date" = "Datum";
 "csv.period" = "Menstruatie";
 "csv.flow" = "Bloeding";
@@ -231,7 +231,7 @@
 "me.restore.ok" = "Premium hersteld.";
 "me.restore.none" = "Geen aankoop gevonden.";
 "me.privacy" = "Privacy en informatie";
-"me.privacy.body" = "Zyklusbuch heeft geen account en geen server. Je invoer wordt alleen op deze iPhone bewaard en nergens heen gestuurd. Een rapport verlaat de iPhone alleen als je het zelf deelt.";
+"me.privacy.body" = "Calendula heeft geen account en geen server. Je invoer wordt alleen op deze iPhone bewaard en nergens heen gestuurd. Een rapport verlaat de iPhone alleen als je het zelf deelt.";
 "me.privacy.link" = "Privacybeleid";
 "me.terms" = "Gebruiksvoorwaarden";
 "me.support" = "Hulp en contact";
@@ -247,7 +247,7 @@
 "badge.cycle.d" = "Je voorspelling gebruikt nu je eigen gegevens.";
 "badge.report" = "Rapport gedeeld";
 "badge.report.d" = "Goed voorbereid op je volgende afspraak.";
-"paywall.headline" = "Zyklusbuch Premium";
+"paywall.headline" = "Calendula Premium";
 "paywall.sub" = "Meer inzicht over maanden. Invoeren, kalender en voorspelling blijven gratis.";
 "paywall.b.log" = "Menstruatie en klachten invoeren";
 "paywall.b.forecast" = "Kalender en voorspelling";
@@ -348,3 +348,31 @@
 "me.delete.note" = "Verwijdert alle invoer op deze iPhone, na een bevestiging. Maak eerst een back-up als je ze wilt bewaren.";
 "me.about" = "Over";
 "me.privacy.short" = "Geen account, geen cloud: je invoer staat op deze iPhone en in je eigen apparaat-back-up.";
+"today.logToday" = "Vandaag invullen";
+"today.startLead" = "Begin verwacht";
+"today.inAbout" = "over ongeveer %d dagen";
+"today.rel.today" = "waarschijnlijk vandaag";
+"today.rel.tomorrow" = "waarschijnlijk morgen";
+"today.expectedWas" = "Verwacht: %@";
+"today.fertileWindow" = "Geschat vruchtbaar venster: %@";
+"today.reason.irregular" = "Je cycli verschillen meer dan 7 dagen, daarom is de marge groter.";
+"ruler.a11y.current" = "Cycluslineaal: dag %1$d van ongeveer %2$d";
+"ruler.a11y.completed" = "Cycluslineaal: dag %1$d van %2$d";
+"entry.discard.title" = "Wijzigingen weggooien?";
+"entry.discard" = "Weggooien";
+"entry.keepEditing" = "Verder bewerken";
+"cal.upcoming.start" = "Begin menstruatie";
+"cal.upcoming.fertile" = "Geschat vruchtbaar venster";
+"hist.cycles" = "Cycli";
+"hist.cycles.legend" = "Menstruatie · lengte in dagen";
+"hist.cycles.oneOnly" = "Vanaf de tweede cyclus kun je de lengtes vergelijken.";
+"hist.table.show" = "Als tabel tonen";
+"hist.table.hide" = "Tabel verbergen";
+"hist.tally.top" = "%1$@ genoteerd in %2$d van %3$d cycli";
+"hist.tally.beforeShort" = "Voor de menstruatie";
+"hist.tally.noted" = "genoteerd in %1$d van %2$d cycli";
+"hist.tally.missing" = "Alleen wat genoteerd is telt mee. Niet genoteerd betekent niet dat het er niet was.";
+"hist.summary.period" = "menstruatie gem. %d dagen";
+"hist.gap" = "Ongewoon lang – misschien is hier een menstruatie niet ingevuld.";
+"hist.bar.a11y" = "Cyclus vanaf %1$@: %2$d dagen, menstruatie %3$d dagen";
+"hist.bar.a11y.running" = "Huidige cyclus vanaf %1$@: tot nu toe %2$d dagen, menstruatie %3$d dagen, telt nog niet mee";

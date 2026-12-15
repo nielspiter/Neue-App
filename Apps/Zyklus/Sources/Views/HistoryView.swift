@@ -2,19 +2,21 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf (Entwürfe v3, Verlauf-a, Abstimmung Einbau Nr. 4): oben eine Karte mit „Ø 28 Tage“ groß und leicht, Spanne
-/// nur aus abgeschlossenen Zyklen und kleinen Balken; darunter die Zyklen als Tabelle in einer Karte mit feinen Linien
-/// (Beginn, Zyklus, Periode, Notiz) und Durchschnittszeile, die aufklappbaren Beschwerden mit Punkten (Muster mit Abo)
-/// und der Bericht als eigene Zeile, der vor dem Teilen eine Vorschau mit Auswahl zeigt.
+/// Verlauf (Entwürfe v3, Verlauf-b, Design v3.1): oben die Zusammenfassung ohne Kacheln („Ø 28 Tage“, Spanne, Ø Periode,
+/// nur abgeschlossene Zyklen), darunter jeder Zyklus als waagrechter Balken auf gemeinsamer Skala (Zykluslineal: gefüllt =
+/// Periode, Länge exakt skaliert, feiner Strich = Durchschnitt; der laufende Zyklus erkennbar, aber nicht mitgezählt).
+/// Die Zahlen bleiben als Tabelle aufklappbar, die Beschwerden ebenfalls („in 4 von 6 Zyklen notiert“ – fehlend ist
+/// nicht nein). Der Bericht ist eine ruhige Zeile mit Vorschau vor dem Teilen.
 struct HistoryView: View {
     @Environment(CoreServices.self) private var core
     @Query(sort: \DayLog.day) private var logs: [DayLog]
     @State private var showReport = false
     @State private var showTally = false
+    @State private var showTable = false
 
     private var values: [DayValue] { logs.map(\.value) }
     private var spans: [PeriodSpan] { Diary.periodSpans(logs) }
-    /// Zahl der abgeschlossenen Zyklen in der Tabelle (dazu der laufende), wie bisher ohne Abo.
+    /// Zahl der abgeschlossenen Zyklen in der Übersicht (dazu der laufende), wie bisher ohne Abo.
     static let shownCycles = 6
     static let daysBefore = 5
 
@@ -28,7 +30,9 @@ struct HistoryView: View {
                         emptyBlock
                     } else {
                         HistorySummaryLine(rows: rows)
-                        HistoryLedger(rows: rows)
+                            .padding(.horizontal, 4)
+                        cyclesCard(rows)
+                        tableToggle(rows)
                         if core.purchases.hasAccess { tallyBlock } else { patternsLocked }
                     }
                     reportRow
@@ -56,10 +60,66 @@ struct HistoryView: View {
             .padding(.bottom, 8)
     }
 
-    /// Bericht als eigene Zeile (Vorschau vor dem Teilen).
+    // MARK: Zyklen als Balken (Zykluslineal)
+
+    private func cyclesCard(_ rows: [CycleReport.Row]) -> some View {
+        let bars = CycleBar.make(rows: rows, today: CycleMath.day(.now))
+        let scale = CycleBar.scale(bars)
+        let average = CycleSummary.make(completed: rows.compactMap(\.cycleLength))?.average
+        return Card(padding: 16) {
+            CardHeader(T("hist.cycles")) {
+                Text(T("hist.cycles.legend"))
+                    .font(Typo.label)
+                    .foregroundStyle(Palette.mute)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.bottom, 8)
+            ForEach(Array(bars.enumerated()), id: \.offset) { index, bar in
+                CycleBarRow(bar: bar, scale: scale, average: average)
+                    .overlay(alignment: .bottom) { if index < bars.count - 1 { Hairline() } }
+            }
+            if bars.count == 1 {
+                Text(T("hist.cycles.oneOnly"))
+                    .font(Typo.label)
+                    .foregroundStyle(Palette.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+            }
+        }
+    }
+
+    /// Dieselben Zahlen als Tabelle (aufklappbar): Beginn, Zyklus, Periode, Notiz, Durchschnitt.
+    @ViewBuilder private func tableToggle(_ rows: [CycleReport.Row]) -> some View {
+        Button {
+            withAnimation(Motion.selectAnimation) { showTable.toggle() }
+        } label: {
+            HStack(spacing: 8) {
+                Text(showTable ? T("hist.table.hide") : T("hist.table.show"))
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.coralText)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: showTable ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 14, weight: .regular))
+                    .foregroundStyle(Palette.coralText)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 4)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        if showTable {
+            HistoryLedger(rows: rows)
+                .transition(.opacity)
+        }
+    }
+
+    /// Bericht als ruhige Zeile (Vorschau vor dem Teilen), nicht als großer Knopf (Astra M5).
     private var reportRow: some View {
         Button { showReport = true } label: {
-            MeRowLabel(title: T("hist.report"), value: "PDF", systemImage: "doc.text", iconColor: Palette.coralText)
+            MeRowLabel(title: T("hist.report"), value: "PDF", systemImage: "doc.text", iconColor: Palette.ink)
         }
         .buttonStyle(.plain)
         .cardStyle(padding: 16)
@@ -77,6 +137,8 @@ struct HistoryView: View {
                 .font(Typo.body)
                 .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
+            CycleRibbon(days: CycleSettings.load().usualCycle, periodDays: 0, today: nil, fertile: nil, ovulation: nil,
+                        nextPeriod: nil, startLabel: "", ovulationLabel: nil, endLabel: nil, todayLabel: "")
         }
     }
 
@@ -84,16 +146,31 @@ struct HistoryView: View {
 
     private var tallyBlock: some View {
         let shown = Array(spans.suffix(Self.shownCycles))
+        let before = SymptomTally.make(values: values, periods: shown, before: true, days: Self.daysBefore)
+        let during = SymptomTally.make(values: values, periods: shown, before: false, days: Self.daysBefore)
+        let top: String? = before.items.first.flatMap { item in
+            before.base > 0 ? T("hist.tally.top", item.symptom.title, item.count, before.base) : nil
+        }
         return Card(padding: 0) {
             Button {
                 withAnimation(Motion.selectAnimation) { showTally.toggle() }
             } label: {
-                HStack(spacing: 8) {
-                    Text(T("hist.tally.title"))
-                        .font(Typo.sheetTitle)
-                        .foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(alignment: .center, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("hist.tally.title"))
+                            .font(Typo.sheetTitle)
+                            .foregroundStyle(Palette.ink)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let top, !showTally {
+                            Text(T("hist.tally.beforeShort") + ": " + top)
+                                .font(Typo.label)
+                                .foregroundStyle(Palette.mute)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: showTally ? "chevron.up" : "chevron.down")
                         .font(.system(size: 15, weight: .regular))
                         .foregroundStyle(Palette.mute)
@@ -108,10 +185,12 @@ struct HistoryView: View {
             .accessibilityValue(showTally ? T("hist.tally.open") : T("hist.tally.closed"))
             if showTally {
                 VStack(alignment: .leading, spacing: 20) {
-                    HistoryTallyList(title: T("hist.tally.before", Self.daysBefore), empty: T("hist.tally.none"),
-                              tally: SymptomTally.make(values: values, periods: shown, before: true, days: Self.daysBefore))
-                    HistoryTallyList(title: T("hist.tally.during"), empty: T("hist.patterns.none"),
-                              tally: SymptomTally.make(values: values, periods: shown, before: false, days: Self.daysBefore))
+                    HistoryTallyList(title: T("hist.tally.before", Self.daysBefore), empty: T("hist.tally.none"), tally: before)
+                    HistoryTallyList(title: T("hist.tally.during"), empty: T("hist.patterns.none"), tally: during)
+                    Text(T("hist.tally.missing"))
+                        .font(Typo.note)
+                        .foregroundStyle(Palette.mute)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, Leicht.padding)
                 .padding(.bottom, Leicht.padding)
@@ -129,34 +208,30 @@ struct HistoryView: View {
     }
 }
 
-// MARK: Kopfzeile
+// MARK: Zusammenfassung
 
-/// „Ø 28 Tage · Spanne 27–30 Tage · 6 abgeschlossene Zyklen“ – nur abgeschlossene Zyklen; ehrliche Sätze für 0, 1 und
-/// wenige Zyklen.
+/// „Ø 28 Tage“ groß, darunter Spanne und Ø Periode in einem Satz (keine Kacheln, kein Mini-Diagramm). Nur
+/// abgeschlossene Zyklen; ehrliche Sätze für 0, 1 und wenige Zyklen und bei großen Schwankungen.
 struct HistorySummaryLine: View {
     let rows: [CycleReport.Row]
 
     var body: some View {
-        let summary = CycleSummary.make(completed: rows.compactMap(\.cycleLength))
-        let lengths = Array(rows.compactMap(\.cycleLength).reversed())
-        return Card(spacing: 8) {
+        let done = rows.filter { $0.cycleLength != nil }
+        let summary = CycleSummary.make(completed: done.compactMap(\.cycleLength))
+        let periods = done.map(\.periodLength)
+        let avgPeriod = periods.isEmpty ? nil : Int((Double(periods.reduce(0, +)) / Double(periods.count)).rounded())
+        return VStack(alignment: .leading, spacing: 6) {
             if let summary {
-                HStack(alignment: .center, spacing: 12) {
-                    (Text(verbatim: "Ø ").font(Typo.emphasis).foregroundColor(Palette.mute)
-                     + Text(verbatim: "\(summary.average)").font(Typo.stampNumber).foregroundColor(Palette.ink)
-                     + Text(verbatim: " " + T("unit.days")).font(Typo.emphasis).foregroundColor(Palette.ink))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if lengths.count >= 2 { MiniBars(values: lengths) }
-                }
-                Text(summary.count == 1 ? T("hist.summary.one", summary.average)
-                                        : T("hist.summary.range", summary.shortest, summary.longest, summary.count))
+                (Text(verbatim: "Ø ").font(Typo.emphasis).foregroundColor(Palette.mute)
+                 + Text(verbatim: "\(summary.average)").font(Typo.stampNumber).foregroundColor(Palette.ink)
+                 + Text(verbatim: " " + T("unit.days")).font(Typo.emphasis).foregroundColor(Palette.ink))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(line(summary, avgPeriod: avgPeriod))
                     .font(Typo.body)
-                    .foregroundStyle(Palette.mute)
+                    .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(headline(summary))
+                Text(T("hist.summary.none"))
                     .font(Typo.body)
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -168,13 +243,14 @@ struct HistorySummaryLine: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
-    private func headline(_ s: CycleSummary?) -> String {
-        guard let s else { return T("hist.summary.none") }
-        if s.count == 1 { return T("hist.summary.one", s.average) }
-        return T("hist.summary.line", s.average, s.shortest, s.longest, s.count)
+    private func line(_ s: CycleSummary, avgPeriod: Int?) -> String {
+        let base = s.count == 1 ? T("hist.summary.one", s.average) : T("hist.summary.range", s.shortest, s.longest, s.count)
+        guard let avgPeriod else { return base }
+        return base + " · " + T("hist.summary.period", avgPeriod)
     }
 
     private func note(_ s: CycleSummary?) -> String? {
@@ -183,6 +259,102 @@ struct HistorySummaryLine: View {
         if s.count < 3 { parts.append(T("hist.summary.few")) }
         if s.longest - s.shortest > 7 { parts.append(T("hist.varying.note")) }
         return parts.joined(separator: " ")
+    }
+}
+
+// MARK: Ein Zyklus als Balken
+
+/// „24. Okt. ▬▬▬━━━━━━━━━ 28“: gefüllt = Periode, getönt = übrige Zyklustage, feiner Strich = Durchschnitt.
+/// Alle Balken auf derselben Skala (Länge vergleichbar). Laufender Zyklus grau („läuft · 24“), Lücke mit Hinweis.
+/// Bei sehr großer Schrift steht der Balken unter Datum und Länge.
+struct CycleBarRow: View {
+    let bar: CycleBar
+    let scale: Int
+    let average: Int?
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var dateColumn: CGFloat = 70
+    @ScaledMetric(relativeTo: .body) private var valueColumn: CGFloat = 40
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if typeSize.isAccessibilitySize {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    dateText
+                    Spacer(minLength: 8)
+                    valueText
+                }
+                track
+            } else {
+                HStack(alignment: .center, spacing: 12) {
+                    dateText.frame(width: dateColumn, alignment: .leading)
+                    track
+                    valueText.frame(minWidth: valueColumn, alignment: .trailing)
+                }
+            }
+            if bar.isGap {
+                Text(T("hist.gap"))
+                    .font(Typo.note)
+                    .foregroundStyle(Palette.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    private var dateText: some View {
+        Text(bar.start.dayMonth)
+            .font(Typo.body)
+            .foregroundStyle(bar.isRunning ? Palette.mute : Palette.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+
+    private var valueText: some View {
+        Text(bar.isRunning ? T("hist.running.days", bar.length) : "\(bar.length)")
+            .font(bar.isRunning ? Typo.label : Typo.bodyStrong)
+            .foregroundStyle(bar.isRunning ? Palette.mute : Palette.ink)
+            .monospacedDigit()
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+    private var track: some View {
+        let length = bar.length, period = bar.periodLength, total = max(scale, 1)
+        let running = bar.isRunning
+        let avg = average
+        return Canvas { context, size in
+            let unit = size.width / CGFloat(total)
+            let h: CGFloat = 10
+            let y = (size.height - h) / 2
+            let w = min(size.width, unit * CGFloat(length))
+            let rest = Path(roundedRect: CGRect(x: 0, y: y, width: w, height: h), cornerRadius: h / 2)
+            context.fill(rest, with: .color(running ? Palette.track : Palette.coralTint))
+            let pw = min(w, unit * CGFloat(period))
+            if pw > 0 {
+                context.fill(Path(roundedRect: CGRect(x: 0, y: y, width: pw, height: h), cornerRadius: h / 2),
+                             with: .color(running ? Palette.coral.opacity(0.6) : Palette.coral))
+            }
+            if let avg, avg <= total {
+                let x = unit * CGFloat(avg)
+                var guide = Path()
+                guide.move(to: CGPoint(x: x, y: y - 4))
+                guide.addLine(to: CGPoint(x: x, y: y + h + 4))
+                context.stroke(guide, with: .color(Palette.ink.opacity(0.35)), lineWidth: 1)
+            }
+        }
+        .frame(height: 22)
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
+    }
+
+    private var accessibilityText: String {
+        if bar.isRunning { return T("hist.bar.a11y.running", bar.start.dayMonth, bar.length, bar.periodLength) }
+        var text = T("hist.bar.a11y", bar.start.dayMonth, bar.length, bar.periodLength)
+        if bar.isGap { text += ". " + T("hist.gap") }
+        return text
     }
 }
 
@@ -354,7 +526,7 @@ struct HistoryTallyList: View {
     }
 
     private func row(_ item: SymptomTally.Item) -> some View {
-        let countText = T("hist.tally.in", item.count, tally.base)
+        let countText = T("hist.tally.noted", item.count, tally.base)
         return HStack(spacing: 12) {
             Text(item.symptom.title)
                 .font(Typo.body)

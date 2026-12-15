@@ -87,3 +87,17 @@ extension Date {
     /// "Dezember 2026"
     var monthYear: String { formatted(.dateTime.month(.wide).year().locale(AppLanguageChoice.locale)) }
 }
+
+/// Zeitspanne in der Schreibweise der gewählten Sprache: „18.–20. Dez.“, „30. Dez. – 4. Jan.“; ein Tag: „18. Dez.“
+enum DayRange {
+    static func text(_ r: ClosedRange<Date>) -> String {
+        let a = CycleMath.day(r.lowerBound), b = CycleMath.day(r.upperBound)
+        if a == b { return a.dayMonth }
+        let f = DateIntervalFormatter()
+        f.locale = AppLanguageChoice.locale
+        f.calendar = CycleMath.calendar
+        f.timeZone = CycleMath.calendar.timeZone
+        f.dateTemplate = "dMMM"
+        return f.string(from: a, to: b)
+    }
+}

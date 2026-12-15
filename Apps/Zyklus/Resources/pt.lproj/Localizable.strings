@@ -1,4 +1,4 @@
-/* Zyklusbuch – pt (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
+/* Calendula – pt (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
 "tab.today" = "Hoje";
 "tab.calendar" = "Calendário";
 "tab.history" = "Histórico";
@@ -12,14 +12,14 @@
 "unit.days" = "dias";
 "lang.system" = "Igual ao iPhone";
 "note.estimate" = "Estimado com base nos teus registos · não adequado para contraceção · sem diagnóstico";
-"disclaimer.long" = "Zyklusbuch é um diário e não um dispositivo médico. As previsões, a ovulação e os dias férteis são apenas estimados com base no calendário e não são adequados para contraceção. Se tiveres sintomas ou dúvidas, fala com o teu médico.";
+"disclaimer.long" = "Calendula é um diário e não um dispositivo médico. As previsões, a ovulação e os dias férteis são apenas estimados com base no calendário e não são adequados para contraceção. Se tiveres sintomas ou dúvidas, fala com o teu médico.";
 "q.welcome.title" = "O teu ciclo. Só contigo.";
 "q.welcome.sub" = "Regista a menstruação, os sintomas e o humor com poucos toques.";
 "q.welcome.b1" = "Sem conta, sem nuvem, sem anúncios: o teu histórico fica neste iPhone.";
 "q.welcome.b2" = "Previsão da próxima menstruação e dos dias férteis, sempre como estimativa.";
 "q.welcome.b3" = "Um relatório em PDF para a tua ginecologista, quando quiseres.";
 "q.welcome.b4" = "Não adequado para contraceção, sem diagnóstico.";
-"q.goal.title" = "Para que queres usar o Zyklusbuch?";
+"q.goal.title" = "Para que queres usar a Calendula?";
 "q.goal.sub" = "Podes mudar isto a qualquer momento em «Eu».";
 "q.goal.track" = "Acompanhar o meu ciclo";
 "q.goal.track.sub" = "Menstruação, sintomas, humor";
@@ -30,7 +30,7 @@
 "q.period.title" = "Quanto dura normalmente a tua menstruação?";
 "q.period.sub" = "Se não souberes, mantém 5.";
 "q.birth.title" = "Em que ano nasceste?";
-"q.birth.sub" = "O Zyklusbuch destina-se a maiores de 16 anos. Este dado fica neste iPhone.";
+"q.birth.sub" = "A Calendula destina-se a maiores de 16 anos. Este dado fica neste iPhone.";
 "q.finish" = "Continuar";
 "plan.title" = "Para começar";
 "plan.sub" = "Até registares os teus próprios ciclos, a app calcula com um ciclo de %1$d dias e uma menstruação de %2$d dias.";
@@ -175,7 +175,7 @@
 "hist.patterns.locked" = "Padrões de todos os ciclos com Premium";
 "hist.report" = "Relatório para a ginecologista";
 "report.title" = "Relatório do ciclo";
-"report.subtitle" = "Criado a %@ com Zyklusbuch";
+"report.subtitle" = "Criado a %@ com Calendula";
 "report.footer" = "Registos próprios da utilizadora. Previsões apenas estimadas com base no calendário; não adequado para contraceção, sem diagnóstico.";
 "report.private" = "O relatório só sai do teu iPhone se tu própria o partilhares.";
 "report.avgCycle" = "Duração média do ciclo";
@@ -199,7 +199,7 @@
 "report.share.pdf" = "Partilhar PDF";
 "report.share.csv" = "Partilhar tabela (CSV)";
 "report.file.pdf" = "relatorio-ciclo.pdf";
-"report.file.csv" = "Zyklusbuch.csv";
+"report.file.csv" = "Calendula.csv";
 "csv.date" = "Data";
 "csv.period" = "Menstruação";
 "csv.flow" = "Fluxo";
@@ -231,7 +231,7 @@
 "me.restore.ok" = "Premium restaurado.";
 "me.restore.none" = "Nenhuma compra encontrada.";
 "me.privacy" = "Privacidade e avisos";
-"me.privacy.body" = "O Zyklusbuch não tem conta nem servidor. Os teus registos são guardados só neste iPhone e não são enviados para lado nenhum. Um relatório só sai do iPhone se tu própria o partilhares.";
+"me.privacy.body" = "A Calendula não tem conta nem servidor. Os teus registos são guardados só neste iPhone e não são enviados para lado nenhum. Um relatório só sai do iPhone se tu própria o partilhares.";
 "me.privacy.link" = "Política de privacidade";
 "me.terms" = "Termos de utilização";
 "me.support" = "Ajuda e contacto";
@@ -247,7 +247,7 @@
 "badge.cycle.d" = "A tua previsão já usa os teus próprios dados.";
 "badge.report" = "Relatório partilhado";
 "badge.report.d" = "Bem preparada para a próxima consulta.";
-"paywall.headline" = "Zyklusbuch Premium";
+"paywall.headline" = "Calendula Premium";
 "paywall.sub" = "Mais análise ao longo dos meses. Registar, calendário e previsão continuam grátis.";
 "paywall.b.log" = "Registar menstruação e sintomas";
 "paywall.b.forecast" = "Calendário e previsão";
@@ -348,3 +348,31 @@
 "me.delete.note" = "Apaga todos os registos neste iPhone, depois de confirmares. Guarda uma cópia antes se os quiseres manter.";
 "me.about" = "Sobre";
 "me.privacy.short" = "Sem conta, sem nuvem: os teus registos estão neste iPhone e na tua própria cópia de segurança do dispositivo.";
+"today.logToday" = "Registar hoje";
+"today.startLead" = "Início previsto";
+"today.inAbout" = "daqui a cerca de %d dias";
+"today.rel.today" = "provavelmente hoje";
+"today.rel.tomorrow" = "provavelmente amanhã";
+"today.expectedWas" = "Previsto: %@";
+"today.fertileWindow" = "Janela fértil estimada: %@";
+"today.reason.irregular" = "Os teus ciclos variam mais de 7 dias, por isso o intervalo é maior.";
+"ruler.a11y.current" = "Régua do ciclo: dia %1$d de cerca de %2$d";
+"ruler.a11y.completed" = "Régua do ciclo: dia %1$d de %2$d";
+"entry.discard.title" = "Descartar as alterações?";
+"entry.discard" = "Descartar";
+"entry.keepEditing" = "Continuar a editar";
+"cal.upcoming.start" = "Início da menstruação";
+"cal.upcoming.fertile" = "Janela fértil estimada";
+"hist.cycles" = "Ciclos";
+"hist.cycles.legend" = "Menstruação · duração em dias";
+"hist.cycles.oneOnly" = "A partir do segundo ciclo, podes comparar as durações.";
+"hist.table.show" = "Mostrar como tabela";
+"hist.table.hide" = "Ocultar tabela";
+"hist.tally.top" = "%1$@ registado em %2$d de %3$d ciclos";
+"hist.tally.beforeShort" = "Antes da menstruação";
+"hist.tally.noted" = "registado em %1$d de %2$d ciclos";
+"hist.tally.missing" = "Só conta o que foi registado. Não registado não quer dizer que não existiu.";
+"hist.summary.period" = "menstruação média %d dias";
+"hist.gap" = "Invulgarmente longo – talvez falte aqui uma menstruação por registar.";
+"hist.bar.a11y" = "Ciclo desde %1$@: %2$d dias, menstruação %3$d dias";
+"hist.bar.a11y.running" = "Ciclo atual desde %1$@: %2$d dias até agora, menstruação %3$d dias, ainda não conta";

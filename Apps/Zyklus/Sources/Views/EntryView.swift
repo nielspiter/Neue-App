@@ -43,6 +43,17 @@ struct EntryDraft: Equatable {
         return v
     }
 
+    /// Ungespeicherte Änderungen gegenüber dem gespeicherten Stand (Tag gleich, Werte verschieden).
+    func hasChanges(comparedTo stored: EntryDraft) -> Bool {
+        var a = self, b = stored
+        a.day = nil
+        b.day = nil
+        a.note = a.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        b.note = b.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        if a.temperatureValue == b.temperatureValue { a.temperature = ""; b.temperature = "" }
+        return a != b
+    }
+
     static func from(_ log: DayLog?, day: Date) -> EntryDraft {
         guard let log else { return EntryDraft(day: day) }
         return EntryDraft(day: day, flow: log.flow, symptoms: log.symptoms,
@@ -52,7 +63,8 @@ struct EntryDraft: Equatable {
 
 /// Eintragen (Entwürfe v3, Eintragen-a): Tag mit runden Pfeilen vor/zurück, je Frage runde Auswahlfelder (44 pt),
 /// Kinderwunsch mit Temperatur und LH-Test in einer eigenen hellen Karte, unten ein schwebender Knopf
-/// „Eintrag speichern · n Angaben“. Nichts gewählt heißt „nicht erfasst“, „keine“/„nichts davon“ heißt bewusst nein.
+/// „Speichern · n Angaben“ (schwarz). Sichtbares „Abbrechen“ fragt bei Änderungen, ob sie verworfen werden sollen.
+/// Nichts gewählt heißt „nicht erfasst“, „keine“/„nichts davon“ heißt bewusst nein (Hinweis nur für VoiceOver).
 struct EntryView: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
@@ -63,6 +75,7 @@ struct EntryView: View {
     let onDone: () -> Void
     @State private var saving = false
     @State private var pickDay = false
+    @State private var confirmDiscard = false
     private let settings = CycleSettings.load()
 
     private var selectedDay: Date { draft.day ?? CycleMath.day(day) }
@@ -97,15 +110,7 @@ struct EntryView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    VStack(spacing: 12) {
-                        dayHeader
-                        Text(T("entry.tristate.hint"))
-                            .font(Typo.note)
-                            .foregroundStyle(Palette.mute)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity)
-                    }
+                    dayHeader
                     flowRow
                     ForEach(groups) { g in
                         if g == .fertility { fertilityCard } else { groupRow(g) }
@@ -126,10 +131,14 @@ struct EntryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { onDone() }.tint(Palette.ink)
+                    Button(T("common.cancel")) { cancelTapped() }.tint(Palette.ink)
                 }
             }
             .sheet(isPresented: $pickDay) { dayPicker }
+            .confirmationDialog(T("entry.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button(T("entry.discard"), role: .destructive) { discard() }
+                Button(T("entry.keepEditing"), role: .cancel) {}
+            }
         }
         .onAppear {
             // Entwurf behalten; nur bei leerem Entwurf die Werte des gewünschten Tages laden.
@@ -214,6 +223,7 @@ struct EntryView: View {
             }
         }
         .accessibilityValue(answerText(draft.answer(.flow)))
+        .accessibilityHint(T("entry.tristate.hint"))
     }
 
     private func groupRow(_ g: SymptomGroup) -> some View {
@@ -237,6 +247,7 @@ struct EntryView: View {
             }
         }
         .accessibilityValue(answerText(draft.answer(.group(g))))
+        .accessibilityHint(T("entry.tristate.hint"))
     }
 
     /// Kinderwunsch (LH-Test, Schwangerschaftstest) und Temperatur in einer eigenen hellen Karte.
@@ -318,7 +329,7 @@ struct EntryView: View {
                 Text(T("entry.saveEntry") + " · " + countText)
             }
         }
-        .buttonStyle(PillButtonStyle(kind: .coral))
+        .buttonStyle(PillButtonStyle())
         .disabled(saving || draft.count == 0)
         .accessibilityLabel(T("entry.saveEntry") + ", " + countText)
         .padding(.horizontal, 20)
@@ -336,6 +347,28 @@ struct EntryView: View {
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { pickDay = false } } }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    /// Gespeicherter Stand des gewählten Tages (zum Vergleich: gibt es ungespeicherte Änderungen?).
+    private var storedDraft: EntryDraft {
+        EntryDraft.from(Diary.log(for: selectedDay, in: context), day: selectedDay)
+    }
+
+    /// Abbrechen: ohne Änderungen sofort schließen, sonst fragen, ob die Änderungen verworfen werden sollen.
+    private func cancelTapped() {
+        if draft.hasChanges(comparedTo: storedDraft) {
+            confirmDiscard = true
+        } else {
+            draft = EntryDraft()
+            onDone()
+        }
+    }
+
+    /// Ungespeicherte Änderungen verwerfen und schließen (gespeicherte Einträge bleiben unverändert).
+    private func discard() {
+        draft = EntryDraft()
+        Haptics.tap()
+        onDone()
     }
 
     /// Vorhandene Werte des Tages laden (nur wenn der Entwurf leer ist oder ein anderer Tag gewählt wurde).

@@ -1,4 +1,4 @@
-/* Zyklusbuch – de (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
+/* Calendula – de (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
 "tab.today" = "Heute";
 "tab.calendar" = "Kalender";
 "tab.history" = "Verlauf";
@@ -12,14 +12,14 @@
 "unit.days" = "Tage";
 "lang.system" = "Wie das iPhone";
 "note.estimate" = "Geschätzt nach deinen Einträgen · nicht zur Verhütung geeignet · keine Diagnose";
-"disclaimer.long" = "Zyklusbuch ist ein Tagebuch und kein Medizinprodukt. Vorausschau, Eisprung und fruchtbare Tage sind nur nach dem Kalender geschätzt und nicht zur Verhütung geeignet. Bei Beschwerden oder Fragen wende dich an deine Ärztin oder deinen Arzt.";
+"disclaimer.long" = "Calendula ist ein Tagebuch und kein Medizinprodukt. Vorausschau, Eisprung und fruchtbare Tage sind nur nach dem Kalender geschätzt und nicht zur Verhütung geeignet. Bei Beschwerden oder Fragen wende dich an deine Ärztin oder deinen Arzt.";
 "q.welcome.title" = "Dein Zyklus. Nur bei dir.";
 "q.welcome.sub" = "Periode, Symptome und Stimmung in wenigen Tipps eintragen.";
 "q.welcome.b1" = "Kein Konto, keine Cloud, keine Werbung: Dein Verlauf bleibt auf diesem iPhone.";
 "q.welcome.b2" = "Vorausschau der nächsten Periode und fruchtbarer Tage, immer als Schätzung.";
 "q.welcome.b3" = "Bericht für deine Frauenärztin als PDF, wann du willst.";
 "q.welcome.b4" = "Nicht zur Verhütung geeignet, keine Diagnose.";
-"q.goal.title" = "Wofür möchtest du Zyklusbuch nutzen?";
+"q.goal.title" = "Wofür möchtest du Calendula nutzen?";
 "q.goal.sub" = "Du kannst das jederzeit unter „Ich“ ändern.";
 "q.goal.track" = "Zyklus verfolgen";
 "q.goal.track.sub" = "Periode, Symptome, Stimmung";
@@ -30,7 +30,7 @@
 "q.period.title" = "Wie lange dauert deine Periode meistens?";
 "q.period.sub" = "Weißt du es nicht, nimm 5.";
 "q.birth.title" = "In welchem Jahr bist du geboren?";
-"q.birth.sub" = "Zyklusbuch ist ab 16 Jahren. Die Angabe bleibt auf diesem iPhone.";
+"q.birth.sub" = "Calendula ist ab 16 Jahren. Die Angabe bleibt auf diesem iPhone.";
 "q.finish" = "Weiter";
 "plan.title" = "So geht es los";
 "plan.sub" = "Bis du eigene Zyklen eingetragen hast, rechnet die App mit %1$d Tagen Zyklus und %2$d Tagen Periode.";
@@ -175,7 +175,7 @@
 "hist.patterns.locked" = "Muster über alle Zyklen mit Premium";
 "hist.report" = "Bericht für die Frauenärztin";
 "report.title" = "Zyklusbericht";
-"report.subtitle" = "Erstellt am %@ mit Zyklusbuch";
+"report.subtitle" = "Erstellt am %@ mit Calendula";
 "report.footer" = "Eigene Einträge der Nutzerin. Vorausschau nur nach dem Kalender geschätzt; nicht zur Verhütung geeignet, keine Diagnose.";
 "report.private" = "Der Bericht verlässt dein iPhone nur, wenn du ihn selbst teilst.";
 "report.avgCycle" = "Durchschnittliche Zykluslänge";
@@ -199,7 +199,7 @@
 "report.share.pdf" = "PDF teilen";
 "report.share.csv" = "Tabelle (CSV) teilen";
 "report.file.pdf" = "Zyklusbericht.pdf";
-"report.file.csv" = "Zyklusbuch.csv";
+"report.file.csv" = "Calendula.csv";
 "csv.date" = "Datum";
 "csv.period" = "Periode";
 "csv.flow" = "Blutung";
@@ -231,7 +231,7 @@
 "me.restore.ok" = "Premium wiederhergestellt.";
 "me.restore.none" = "Kein Kauf gefunden.";
 "me.privacy" = "Datenschutz und Hinweise";
-"me.privacy.body" = "Zyklusbuch hat kein Konto und keinen Server. Deine Einträge werden nur auf diesem iPhone gespeichert und nirgendwohin gesendet. Ein Bericht verlässt das iPhone nur, wenn du ihn selbst teilst.";
+"me.privacy.body" = "Calendula hat kein Konto und keinen Server. Deine Einträge werden nur auf diesem iPhone gespeichert und nirgendwohin gesendet. Ein Bericht verlässt das iPhone nur, wenn du ihn selbst teilst.";
 "me.privacy.link" = "Datenschutzerklärung";
 "me.terms" = "Nutzungsbedingungen";
 "me.support" = "Hilfe und Kontakt";
@@ -247,7 +247,7 @@
 "badge.cycle.d" = "Die Vorausschau rechnet jetzt mit deinen Werten.";
 "badge.report" = "Bericht geteilt";
 "badge.report.d" = "Gut vorbereitet für den nächsten Termin.";
-"paywall.headline" = "Zyklusbuch Premium";
+"paywall.headline" = "Calendula Premium";
 "paywall.sub" = "Mehr Auswertung über Monate. Eintragen, Kalender und Vorausschau bleiben gratis.";
 "paywall.b.log" = "Periode und Symptome eintragen";
 "paywall.b.forecast" = "Kalender und Vorausschau";
@@ -348,3 +348,31 @@
 "me.delete.note" = "Löscht alle Einträge auf diesem iPhone, nach einer Rückfrage. Sichere sie vorher, wenn du sie behalten willst.";
 "me.about" = "Über";
 "me.privacy.short" = "Kein Konto, keine Cloud: Deine Einträge liegen auf diesem iPhone und in deiner eigenen Geräte-Sicherung.";
+"today.logToday" = "Heute eintragen";
+"today.startLead" = "Beginn voraussichtlich";
+"today.inAbout" = "in etwa %d Tagen";
+"today.rel.today" = "voraussichtlich heute";
+"today.rel.tomorrow" = "voraussichtlich morgen";
+"today.expectedWas" = "Erwartet war %@";
+"today.fertileWindow" = "Geschätztes fruchtbares Fenster: %@";
+"today.reason.irregular" = "Deine Zyklen schwanken um mehr als 7 Tage, die Spanne ist deshalb breiter.";
+"ruler.a11y.current" = "Zykluslineal: Tag %1$d von etwa %2$d";
+"ruler.a11y.completed" = "Zykluslineal: Tag %1$d von %2$d";
+"entry.discard.title" = "Änderungen verwerfen?";
+"entry.discard" = "Verwerfen";
+"entry.keepEditing" = "Weiter bearbeiten";
+"cal.upcoming.start" = "Beginn der Periode";
+"cal.upcoming.fertile" = "Geschätztes fruchtbares Fenster";
+"hist.cycles" = "Zyklen";
+"hist.cycles.legend" = "Periode · Länge in Tagen";
+"hist.cycles.oneOnly" = "Ab dem zweiten Zyklus lassen sich die Längen vergleichen.";
+"hist.table.show" = "Als Tabelle anzeigen";
+"hist.table.hide" = "Tabelle ausblenden";
+"hist.tally.top" = "%1$@ in %2$d von %3$d Zyklen notiert";
+"hist.tally.beforeShort" = "Vor der Periode";
+"hist.tally.noted" = "in %1$d von %2$d Zyklen notiert";
+"hist.tally.missing" = "Gezählt wird, was notiert ist. Nicht notiert heißt nicht, dass es nicht da war.";
+"hist.summary.period" = "Periode Ø %d Tage";
+"hist.gap" = "Ungewöhnlich lang – vielleicht fehlt hier eine eingetragene Periode.";
+"hist.bar.a11y" = "Zyklus ab %1$@: %2$d Tage, Periode %3$d Tage";
+"hist.bar.a11y.running" = "Laufender Zyklus ab %1$@: bisher %2$d Tage, Periode %3$d Tage, zählt noch nicht mit";

@@ -1,4 +1,4 @@
-# Zyklusbuch
+# Calendula (früher Zyklusbuch)
 
 **Zweck:** Periode, Symptome und Stimmung in wenigen Tipps eintragen, die nächste Periode und die fruchtbaren Tage
 geschätzt sehen und der Frauenärztin einen Bericht (PDF/CSV) mitgeben. Nur Tagebuch: keine Diagnose, nicht zur Verhütung
@@ -8,7 +8,7 @@ geschätzt sehen und der Frauenärztin einen Bericht (PDF/CSV) mitgeben. Nur Tag
 
 | Was | Wert |
 |---|---|
-| Ordner / Anzeigename | `Apps/Zyklus` / „Zyklusbuch“ (Arbeitsname, Marke prüfen) |
+| Ordner / Anzeigename | `Apps/Zyklus` / „Calendula“ (Einigung Name 15.12.2026, entwuerfe/abstimmung.md; Marke Klasse 9/44 vor Veröffentlichung prüfen) |
 | Bundle-ID | `com.nielspiter.zyklus` |
 | Proxy-ID | keine (keine KI-Auswertung, kein Server) |
 | Abos | `zyklus.premium.yearly` 35,99 € (7 Tage gratis), `zyklus.premium.monthly` 6,99 €; **kein Wochenabo** |

@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-// Bausteine des Stils „Zyklusbuch hell“ (entwuerfe/v3, Projektstandard Design 14.12.2026): weiße Karten mit Radius 20
+// Bausteine des Stils „Calendula hell“ (entwuerfe/v3, Projektstandard Design 14.12.2026): weiße Karten mit Radius 20
 // und sehr leichtem Schatten, feine Trennlinien, runde Auswahlfelder, Pillenknöpfe, das Zyklus-Band. Farben und
 // Schriften nur aus `Palette` und `Typo` (Recipe.swift).
 
@@ -320,7 +320,8 @@ struct ChoiceChip: View {
     }
 }
 
-/// Großer Knopf in Pillenform: schwarz (Hauptknopf), Koralle (Speichern) oder ruhig (weiß mit feinem Rand).
+/// Großer Knopf in Pillenform: schwarz (Hauptknopf, auch Speichern), Koralle (dunkle Koralle, nur ausnahmsweise) oder
+/// ruhig (weiß mit feinem Rand).
 struct PillButtonStyle: ButtonStyle {
     enum Kind { case ink, coral, quiet }
     var kind: Kind = .ink
@@ -394,26 +395,6 @@ struct DotMeter: View {
                     .frame(width: 9, height: 9)
             }
         }
-        .accessibilityHidden(true)
-    }
-}
-
-/// Kleine Balken (Zykluslängen, älteste links), leicht in Korallen-Tönung.
-struct MiniBars: View {
-    let values: [Int]
-
-    var body: some View {
-        let lo = values.min() ?? 0
-        let hi = values.max() ?? 1
-        HStack(alignment: .bottom, spacing: 6) {
-            ForEach(Array(values.enumerated()), id: \.offset) { _, v in
-                let share = hi > lo ? CGFloat(v - lo) / CGFloat(hi - lo) : 0.6
-                Capsule()
-                    .fill(Palette.coral.opacity(0.4))
-                    .frame(width: 8, height: 14 + share * 30)
-            }
-        }
-        .frame(height: 44, alignment: .bottom)
         .accessibilityHidden(true)
     }
 }

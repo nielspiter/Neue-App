@@ -4,8 +4,8 @@ import PhotoCore
 
 /// Kalender (Entwürfe v3, Kalender-a): Monatskopf mit zwei runden Pfeilen und Wischen (Abstimmung Einbau Nr. 3), ein
 /// ruhiges Monatsraster ohne Linien, darunter durchgehende Bänder (gefüllt = eingetragen, gestreift = erwartet),
-/// fruchtbar als feine Linie, Eisprung als Raute; Legende, Karte für den gewählten Tag und „Was kommt“
-/// (Pflicht-Verbesserung Nr. 6). Alles Geschätzte ist als „geschätzt“ beschriftet.
+/// fruchtbar als feine Linie, Eisprung als Raute; Legende, Karte für den gewählten Tag mit dem Zykluslineal seines
+/// Zyklus (Design v3.1) und „Was kommt“ (eine Datenquelle mit „Heute“). Alles Geschätzte ist als „geschätzt“ beschriftet.
 struct CalendarView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \DayLog.day) private var logs: [DayLog]
@@ -282,6 +282,7 @@ struct CalendarView: View {
                 }
             }
             .padding(.bottom, 6)
+            dayRuler(d)
             estimateRow(d)
             if let log, hasLog {
                 loggedRows(log)
@@ -299,6 +300,36 @@ struct CalendarView: View {
                 .padding(.top, 4)
             }
         }
+    }
+
+    /// Zykluslineal des Zyklus, in dem der gewählte Tag liegt (Markenzeichen wie auf „Heute“): Strich = gewählter Tag.
+    @ViewBuilder private func dayRuler(_ d: Date) -> some View {
+        let s = settings
+        let spans = Diary.periodSpans(logs)
+        let showFertile = s.showFertile && FertileWindow.enabled && !s.paused
+        let f = CycleMath.forecast(periods: spans, today: today, usualCycle: s.usualCycle, usualPeriod: s.usualPeriod)
+        if let model = RulerModel.containing(d, spans: spans, forecast: f, showFertile: showFertile) {
+            let showsForecast = !model.isCompleted && !s.paused
+            let endLabel = rulerEndLabel(model, showsForecast: showsForecast)
+            let markerLabel = d == today ? T("tab.today").lowercased(with: AppLanguageChoice.locale) : d.dayMonth
+            CycleRibbon(days: model.days, periodDays: model.periodDays, today: model.marker,
+                        fertile: showsForecast ? model.fertile : nil, ovulation: showsForecast ? model.ovulation : nil,
+                        nextPeriod: showsForecast ? model.next : nil, startLabel: model.start.dayMonth,
+                        ovulationLabel: nil, endLabel: endLabel,
+                        todayLabel: markerLabel)
+                .accessibilityRepresentation {
+                    Text(model.isCompleted ? T("ruler.a11y.completed", model.marker ?? 1, model.days)
+                                           : T("ruler.a11y.current", model.marker ?? 1, model.days))
+                }
+                .padding(.vertical, 6)
+        }
+    }
+
+    /// Beschriftung am Ende des Lineals: letzter Tag (abgeschlossen) bzw. „ca. 18. Dez.“ (laufend, mit Vorausschau).
+    private func rulerEndLabel(_ model: RulerModel, showsForecast: Bool) -> String? {
+        if model.isCompleted { return CycleMath.add(model.days - 1, to: model.start).dayMonth }
+        guard showsForecast, model.next != nil, let next = model.nextStart else { return nil }
+        return T("today.ribbon.next", next.dayMonth)
     }
 
     private func valueText(_ s: String) -> some View {
@@ -372,25 +403,14 @@ struct CalendarView: View {
         let f = CycleMath.forecast(periods: spans, today: today, usualCycle: s.usualCycle, usualPeriod: s.usualPeriod)
         guard let next = f.nextStart else { return [] }
         var items: [Upcoming] = []
-        let periodText: String
-        let periodDate: Date
-        if let r = f.nextRange {
-            periodText = T("cal.upcoming.range", r.lowerBound.dayMonth, r.upperBound.dayMonth)
-            periodDate = r.lowerBound
-        } else {
-            periodText = T("cal.upcoming.range", next.dayMonth, CycleMath.add(max(0, f.periodLength - 1), to: next).dayMonth)
-            periodDate = next
-        }
-        items.append(Upcoming(id: "period", kind: .forecast, title: T("legend.forecast"), when: periodText, date: periodDate))
-        if s.showFertile && FertileWindow.enabled, let fertile = f.fertile, let ovulation = f.ovulation {
-            // Liegen die fruchtbaren Tage schon zurück, die der nächsten Runde zeigen.
-            let shift = fertile.upperBound < today ? f.cycleLength : 0
-            let lo = CycleMath.add(shift, to: fertile.lowerBound), hi = CycleMath.add(shift, to: fertile.upperBound)
-            let ov = CycleMath.add(shift, to: ovulation)
-            items.append(Upcoming(id: "fertile", kind: .fertile, title: T("legend.fertile"),
-                                  when: T("cal.upcoming.range", lo.dayMonth, hi.dayMonth), date: lo))
+        let window = f.startWindow ?? next...next
+        items.append(Upcoming(id: "period", kind: .forecast, title: T("cal.upcoming.start"),
+                              when: DayRange.text(window), date: window.lowerBound))
+        if s.showFertile && FertileWindow.enabled, let upcoming = CycleMath.upcomingFertile(f, today: today) {
+            items.append(Upcoming(id: "fertile", kind: .fertile, title: T("cal.upcoming.fertile"),
+                                  when: DayRange.text(upcoming.window), date: upcoming.window.lowerBound))
             items.append(Upcoming(id: "ovulation", kind: .ovulation, title: T("legend.ovulation"),
-                                  when: T("today.ribbon.next", ov.dayMonth), date: ov))
+                                  when: T("today.ribbon.next", upcoming.ovulation.dayMonth), date: upcoming.ovulation))
         }
         return items.sorted { $0.date < $1.date }
     }
@@ -412,15 +432,18 @@ struct CalendarView: View {
             ForEach(items) { item in
                 HStack(alignment: .center, spacing: 12) {
                     LegendSwatch(kind: item.kind)
-                    Text(item.title)
-                        .font(Typo.body)
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 8)
-                    Text(item.when)
-                        .font(Typo.body)
-                        .foregroundStyle(Palette.mute)
-                        .multilineTextAlignment(.trailing)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(item.title).font(Typo.body).foregroundStyle(Palette.ink)
+                            Spacer(minLength: 8)
+                            Text(item.when).font(Typo.body).foregroundStyle(Palette.ink).monospacedDigit()
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.title).font(Typo.body).foregroundStyle(Palette.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(item.when).font(Typo.body).foregroundStyle(Palette.ink).monospacedDigit()
+                        }
+                    }
                 }
                 .padding(.horizontal, 4)
                 .padding(.vertical, 10)

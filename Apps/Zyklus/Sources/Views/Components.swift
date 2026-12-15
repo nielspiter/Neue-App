@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-// Allgemeine Bausteine. Die Stil-Bausteine „Zyklusbuch hell“ stehen in Leicht.swift.
+// Allgemeine Bausteine. Die Stil-Bausteine „Calendula hell“ stehen in Leicht.swift.
 
 /// Zeilen, die umbrechen (Chips).
 struct FlowRows: Layout {

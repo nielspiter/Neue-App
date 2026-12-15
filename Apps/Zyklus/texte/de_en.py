@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Quelltexte DE und EN des Zyklusbuchs. `gen_strings.py` schreibt daraus und aus `uebersetzt.json` (FR, ES, IT, PT, NL, PL)
+"""Quelltexte DE und EN von Calendula (Ordner Zyklus). `gen_strings.py` schreibt daraus und aus `uebersetzt.json` (FR, ES, IT, PT, NL, PL)
 die Dateien Resources/<sprache>.lproj/Localizable.strings. Anrede in der App: du (wie im Kern)."""
 
 S = {
@@ -19,8 +19,8 @@ S = {
  "lang.system": ("Wie das iPhone", "Same as iPhone"),
  "note.estimate": ("Geschätzt nach deinen Einträgen · nicht zur Verhütung geeignet · keine Diagnose",
                    "Estimated from your entries · not suitable for contraception · no diagnosis"),
- "disclaimer.long": ("Zyklusbuch ist ein Tagebuch und kein Medizinprodukt. Vorausschau, Eisprung und fruchtbare Tage sind nur nach dem Kalender geschätzt und nicht zur Verhütung geeignet. Bei Beschwerden oder Fragen wende dich an deine Ärztin oder deinen Arzt.",
-                     "Zyklusbuch is a diary, not a medical device. Forecasts, ovulation and fertile days are only estimated from the calendar and are not suitable for contraception. If you have symptoms or questions, please talk to your doctor."),
+ "disclaimer.long": ("Calendula ist ein Tagebuch und kein Medizinprodukt. Vorausschau, Eisprung und fruchtbare Tage sind nur nach dem Kalender geschätzt und nicht zur Verhütung geeignet. Bei Beschwerden oder Fragen wende dich an deine Ärztin oder deinen Arzt.",
+                     "Calendula is a diary, not a medical device. Forecasts, ovulation and fertile days are only estimated from the calendar and are not suitable for contraception. If you have symptoms or questions, please talk to your doctor."),
  # Fragebogen
  "q.welcome.title": ("Dein Zyklus. Nur bei dir.", "Your cycle. Only with you."),
  "q.welcome.sub": ("Periode, Symptome und Stimmung in wenigen Tipps eintragen.", "Log your period, symptoms and mood in a few taps."),
@@ -28,7 +28,7 @@ S = {
  "q.welcome.b2": ("Vorausschau der nächsten Periode und fruchtbarer Tage, immer als Schätzung.", "Forecast of your next period and fertile days, always as an estimate."),
  "q.welcome.b3": ("Bericht für deine Frauenärztin als PDF, wann du willst.", "A report for your gynaecologist as a PDF, whenever you want."),
  "q.welcome.b4": ("Nicht zur Verhütung geeignet, keine Diagnose.", "Not suitable for contraception, no diagnosis."),
- "q.goal.title": ("Wofür möchtest du Zyklusbuch nutzen?", "What would you like to use Zyklusbuch for?"),
+ "q.goal.title": ("Wofür möchtest du Calendula nutzen?", "What would you like to use Calendula for?"),
  "q.goal.sub": ("Du kannst das jederzeit unter „Ich“ ändern.", "You can change this any time under “Me”."),
  "q.goal.track": ("Zyklus verfolgen", "Track my cycle"),
  "q.goal.track.sub": ("Periode, Symptome, Stimmung", "Period, symptoms, mood"),
@@ -39,7 +39,7 @@ S = {
  "q.period.title": ("Wie lange dauert deine Periode meistens?", "How long does your period usually last?"),
  "q.period.sub": ("Weißt du es nicht, nimm 5.", "If you don't know, keep 5."),
  "q.birth.title": ("In welchem Jahr bist du geboren?", "What year were you born?"),
- "q.birth.sub": ("Zyklusbuch ist ab 16 Jahren. Die Angabe bleibt auf diesem iPhone.", "Zyklusbuch is for ages 16 and up. This stays on this iPhone."),
+ "q.birth.sub": ("Calendula ist ab 16 Jahren. Die Angabe bleibt auf diesem iPhone.", "Calendula is for ages 16 and up. This stays on this iPhone."),
  "q.finish": ("Weiter", "Continue"),
  # Plan
  "plan.title": ("So geht es los", "Here's how to start"),
@@ -192,7 +192,7 @@ S = {
  "hist.report": ("Bericht für die Frauenärztin", "Report for your gynaecologist"),
  # Bericht
  "report.title": ("Zyklusbericht", "Cycle report"),
- "report.subtitle": ("Erstellt am %@ mit Zyklusbuch", "Created on %@ with Zyklusbuch"),
+ "report.subtitle": ("Erstellt am %@ mit Calendula", "Created on %@ with Calendula"),
  "report.footer": ("Eigene Einträge der Nutzerin. Vorausschau nur nach dem Kalender geschätzt; nicht zur Verhütung geeignet, keine Diagnose.", "The user's own entries. Forecasts are estimated from the calendar only; not suitable for contraception, no diagnosis."),
  "report.private": ("Der Bericht verlässt dein iPhone nur, wenn du ihn selbst teilst.", "The report only leaves your iPhone if you share it yourself."),
  "report.avgCycle": ("Durchschnittliche Zykluslänge", "Average cycle length"),
@@ -216,7 +216,7 @@ S = {
  "report.share.pdf": ("PDF teilen", "Share PDF"),
  "report.share.csv": ("Tabelle (CSV) teilen", "Share spreadsheet (CSV)"),
  "report.file.pdf": ("Zyklusbericht.pdf", "Cycle-report.pdf"),
- "report.file.csv": ("Zyklusbuch.csv", "Zyklusbuch.csv"),
+ "report.file.csv": ("Calendula.csv", "Calendula.csv"),
  "csv.date": ("Datum", "Date"),
  "csv.period": ("Periode", "Period"),
  "csv.flow": ("Blutung", "Bleeding"),
@@ -249,7 +249,7 @@ S = {
  "me.restore.ok": ("Premium wiederhergestellt.", "Premium restored."),
  "me.restore.none": ("Kein Kauf gefunden.", "No purchase found."),
  "me.privacy": ("Datenschutz und Hinweise", "Privacy and notes"),
- "me.privacy.body": ("Zyklusbuch hat kein Konto und keinen Server. Deine Einträge werden nur auf diesem iPhone gespeichert und nirgendwohin gesendet. Ein Bericht verlässt das iPhone nur, wenn du ihn selbst teilst.", "Zyklusbuch has no account and no server. Your entries are saved only on this iPhone and sent nowhere. A report only leaves the iPhone if you share it yourself."),
+ "me.privacy.body": ("Calendula hat kein Konto und keinen Server. Deine Einträge werden nur auf diesem iPhone gespeichert und nirgendwohin gesendet. Ein Bericht verlässt das iPhone nur, wenn du ihn selbst teilst.", "Calendula has no account and no server. Your entries are saved only on this iPhone and sent nowhere. A report only leaves the iPhone if you share it yourself."),
  "me.privacy.link": ("Datenschutzerklärung", "Privacy policy"),
  "me.terms": ("Nutzungsbedingungen", "Terms of use"),
  "me.support": ("Hilfe und Kontakt", "Help and contact"),
@@ -268,7 +268,7 @@ S = {
  "badge.report": ("Bericht geteilt", "Report shared"),
  "badge.report.d": ("Gut vorbereitet für den nächsten Termin.", "Well prepared for your next appointment."),
  # Bezahlseite
- "paywall.headline": ("Zyklusbuch Premium", "Zyklusbuch Premium"),
+ "paywall.headline": ("Calendula Premium", "Calendula Premium"),
  "paywall.sub": ("Mehr Auswertung über Monate. Eintragen, Kalender und Vorausschau bleiben gratis.", "More insight over months. Logging, calendar and forecast stay free."),
  "paywall.b.log": ("Periode und Symptome eintragen", "Log period and symptoms"),
  "paywall.b.forecast": ("Kalender und Vorausschau", "Calendar and forecast"),
@@ -278,7 +278,7 @@ S = {
  "paywall.b.reportAll": ("Bericht über alle Zyklen", "Report across all cycles"),
  "paywall.free": ("Gratis bleibt: eintragen ohne Grenze, Kalender, Vorausschau, Erinnerungen, Bericht der letzten 3 Zyklen.", "Free forever: unlimited logging, calendar, forecast, reminders, report of the last 3 cycles."),
  "paywall.cancel": ("Jederzeit kündbar in den Einstellungen deines iPhones.", "Cancel any time in your iPhone settings."),
- # Stil Entwurfssatz 2 (Texte gelten weiter im Stil „Zyklusbuch hell“)
+ # Stil Entwurfssatz 2 (Texte gelten weiter im Stil „Calendula hell“)
  "today.kicker": ("Vorausschau · geschätzt", "Forecast · estimated"),
  "today.stamp": ("Zyklustag", "Cycle day"),
  "today.window": ("ca. %1$@ – %2$@.", "About %1$@ – %2$@."),
@@ -371,4 +371,33 @@ S = {
  "me.delete.note": ("Löscht alle Einträge auf diesem iPhone, nach einer Rückfrage. Sichere sie vorher, wenn du sie behalten willst.", "Deletes all entries on this iPhone after asking you first. Back them up beforehand if you want to keep them."),
  "me.about": ("Über", "About"),
  "me.privacy.short": ("Kein Konto, keine Cloud: Deine Einträge liegen auf diesem iPhone und in deiner eigenen Geräte-Sicherung.", "No account, no cloud: your entries are on this iPhone and in your own device backup."),
+ # Design v3.1 (Zykluslineal, Vorausschau mit Zeitraum zuerst, Verwerfen, Verlauf b)
+ "today.logToday": ("Heute eintragen", "Log today"),
+ "today.startLead": ("Beginn voraussichtlich", "Expected to start"),
+ "today.inAbout": ("in etwa %d Tagen", "in about %d days"),
+ "today.rel.today": ("voraussichtlich heute", "probably today"),
+ "today.rel.tomorrow": ("voraussichtlich morgen", "probably tomorrow"),
+ "today.expectedWas": ("Erwartet war %@", "Expected %@"),
+ "today.fertileWindow": ("Geschätztes fruchtbares Fenster: %@", "Estimated fertile window: %@"),
+ "today.reason.irregular": ("Deine Zyklen schwanken um mehr als 7 Tage, die Spanne ist deshalb breiter.", "Your cycles vary by more than 7 days, so the range is wider."),
+ "ruler.a11y.current": ("Zykluslineal: Tag %1$d von etwa %2$d", "Cycle ruler: day %1$d of about %2$d"),
+ "ruler.a11y.completed": ("Zykluslineal: Tag %1$d von %2$d", "Cycle ruler: day %1$d of %2$d"),
+ "entry.discard.title": ("Änderungen verwerfen?", "Discard changes?"),
+ "entry.discard": ("Verwerfen", "Discard"),
+ "entry.keepEditing": ("Weiter bearbeiten", "Keep editing"),
+ "cal.upcoming.start": ("Beginn der Periode", "Period starts"),
+ "cal.upcoming.fertile": ("Geschätztes fruchtbares Fenster", "Estimated fertile window"),
+ "hist.cycles": ("Zyklen", "Cycles"),
+ "hist.cycles.legend": ("Periode · Länge in Tagen", "Period · length in days"),
+ "hist.cycles.oneOnly": ("Ab dem zweiten Zyklus lassen sich die Längen vergleichen.", "From the second cycle on, you can compare lengths."),
+ "hist.table.show": ("Als Tabelle anzeigen", "Show as table"),
+ "hist.table.hide": ("Tabelle ausblenden", "Hide table"),
+ "hist.tally.top": ("%1$@ in %2$d von %3$d Zyklen notiert", "%1$@ noted in %2$d of %3$d cycles"),
+ "hist.tally.beforeShort": ("Vor der Periode", "Before your period"),
+ "hist.tally.noted": ("in %1$d von %2$d Zyklen notiert", "noted in %1$d of %2$d cycles"),
+ "hist.tally.missing": ("Gezählt wird, was notiert ist. Nicht notiert heißt nicht, dass es nicht da war.", "Only what was noted is counted. Not noted doesn’t mean it wasn’t there."),
+ "hist.summary.period": ("Periode Ø %d Tage", "period avg. %d days"),
+ "hist.gap": ("Ungewöhnlich lang – vielleicht fehlt hier eine eingetragene Periode.", "Unusually long – maybe a period wasn’t logged here."),
+ "hist.bar.a11y": ("Zyklus ab %1$@: %2$d Tage, Periode %3$d Tage", "Cycle from %1$@: %2$d days, period %3$d days"),
+ "hist.bar.a11y.running": ("Laufender Zyklus ab %1$@: bisher %2$d Tage, Periode %3$d Tage, zählt noch nicht mit", "Current cycle from %1$@: %2$d days so far, period %3$d days, not counted yet"),
 }

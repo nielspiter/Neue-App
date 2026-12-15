@@ -40,8 +40,8 @@ def esc(s):
 for lang in LANGS:
     d = RES / f"{lang}.lproj"
     d.mkdir(parents=True, exist_ok=True)
-    lines = [f'/* Zyklusbuch – {lang} (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */']
+    lines = [f'/* Calendula – {lang} (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */']
     lines += [f'"{k}" = "{esc(tables[lang][k])}";' for k in S]
     (d / "Localizable.strings").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (d / "InfoPlist.strings").write_text('"CFBundleDisplayName" = "Zyklusbuch";\n', encoding="utf-8")
+    (d / "InfoPlist.strings").write_text('"CFBundleDisplayName" = "Calendula";\n', encoding="utf-8")
 print("geschrieben:", ", ".join(LANGS), f"je {len(S)} Texte")

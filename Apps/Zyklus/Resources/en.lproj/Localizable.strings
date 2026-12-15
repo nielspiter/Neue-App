@@ -1,4 +1,4 @@
-/* Zyklusbuch – en (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
+/* Calendula – en (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
 "tab.today" = "Today";
 "tab.calendar" = "Calendar";
 "tab.history" = "History";
@@ -12,14 +12,14 @@
 "unit.days" = "days";
 "lang.system" = "Same as iPhone";
 "note.estimate" = "Estimated from your entries · not suitable for contraception · no diagnosis";
-"disclaimer.long" = "Zyklusbuch is a diary, not a medical device. Forecasts, ovulation and fertile days are only estimated from the calendar and are not suitable for contraception. If you have symptoms or questions, please talk to your doctor.";
+"disclaimer.long" = "Calendula is a diary, not a medical device. Forecasts, ovulation and fertile days are only estimated from the calendar and are not suitable for contraception. If you have symptoms or questions, please talk to your doctor.";
 "q.welcome.title" = "Your cycle. Only with you.";
 "q.welcome.sub" = "Log your period, symptoms and mood in a few taps.";
 "q.welcome.b1" = "No account, no cloud, no ads: your history stays on this iPhone.";
 "q.welcome.b2" = "Forecast of your next period and fertile days, always as an estimate.";
 "q.welcome.b3" = "A report for your gynaecologist as a PDF, whenever you want.";
 "q.welcome.b4" = "Not suitable for contraception, no diagnosis.";
-"q.goal.title" = "What would you like to use Zyklusbuch for?";
+"q.goal.title" = "What would you like to use Calendula for?";
 "q.goal.sub" = "You can change this any time under “Me”.";
 "q.goal.track" = "Track my cycle";
 "q.goal.track.sub" = "Period, symptoms, mood";
@@ -30,7 +30,7 @@
 "q.period.title" = "How long does your period usually last?";
 "q.period.sub" = "If you don't know, keep 5.";
 "q.birth.title" = "What year were you born?";
-"q.birth.sub" = "Zyklusbuch is for ages 16 and up. This stays on this iPhone.";
+"q.birth.sub" = "Calendula is for ages 16 and up. This stays on this iPhone.";
 "q.finish" = "Continue";
 "plan.title" = "Here's how to start";
 "plan.sub" = "Until you have logged your own cycles, the app assumes a %1$d-day cycle and a %2$d-day period.";
@@ -175,7 +175,7 @@
 "hist.patterns.locked" = "Patterns across all cycles with Premium";
 "hist.report" = "Report for your gynaecologist";
 "report.title" = "Cycle report";
-"report.subtitle" = "Created on %@ with Zyklusbuch";
+"report.subtitle" = "Created on %@ with Calendula";
 "report.footer" = "The user's own entries. Forecasts are estimated from the calendar only; not suitable for contraception, no diagnosis.";
 "report.private" = "The report only leaves your iPhone if you share it yourself.";
 "report.avgCycle" = "Average cycle length";
@@ -199,7 +199,7 @@
 "report.share.pdf" = "Share PDF";
 "report.share.csv" = "Share spreadsheet (CSV)";
 "report.file.pdf" = "Cycle-report.pdf";
-"report.file.csv" = "Zyklusbuch.csv";
+"report.file.csv" = "Calendula.csv";
 "csv.date" = "Date";
 "csv.period" = "Period";
 "csv.flow" = "Bleeding";
@@ -231,7 +231,7 @@
 "me.restore.ok" = "Premium restored.";
 "me.restore.none" = "No purchase found.";
 "me.privacy" = "Privacy and notes";
-"me.privacy.body" = "Zyklusbuch has no account and no server. Your entries are saved only on this iPhone and sent nowhere. A report only leaves the iPhone if you share it yourself.";
+"me.privacy.body" = "Calendula has no account and no server. Your entries are saved only on this iPhone and sent nowhere. A report only leaves the iPhone if you share it yourself.";
 "me.privacy.link" = "Privacy policy";
 "me.terms" = "Terms of use";
 "me.support" = "Help and contact";
@@ -247,7 +247,7 @@
 "badge.cycle.d" = "Your forecast now uses your own data.";
 "badge.report" = "Report shared";
 "badge.report.d" = "Well prepared for your next appointment.";
-"paywall.headline" = "Zyklusbuch Premium";
+"paywall.headline" = "Calendula Premium";
 "paywall.sub" = "More insight over months. Logging, calendar and forecast stay free.";
 "paywall.b.log" = "Log period and symptoms";
 "paywall.b.forecast" = "Calendar and forecast";
@@ -348,3 +348,31 @@
 "me.delete.note" = "Deletes all entries on this iPhone after asking you first. Back them up beforehand if you want to keep them.";
 "me.about" = "About";
 "me.privacy.short" = "No account, no cloud: your entries are on this iPhone and in your own device backup.";
+"today.logToday" = "Log today";
+"today.startLead" = "Expected to start";
+"today.inAbout" = "in about %d days";
+"today.rel.today" = "probably today";
+"today.rel.tomorrow" = "probably tomorrow";
+"today.expectedWas" = "Expected %@";
+"today.fertileWindow" = "Estimated fertile window: %@";
+"today.reason.irregular" = "Your cycles vary by more than 7 days, so the range is wider.";
+"ruler.a11y.current" = "Cycle ruler: day %1$d of about %2$d";
+"ruler.a11y.completed" = "Cycle ruler: day %1$d of %2$d";
+"entry.discard.title" = "Discard changes?";
+"entry.discard" = "Discard";
+"entry.keepEditing" = "Keep editing";
+"cal.upcoming.start" = "Period starts";
+"cal.upcoming.fertile" = "Estimated fertile window";
+"hist.cycles" = "Cycles";
+"hist.cycles.legend" = "Period · length in days";
+"hist.cycles.oneOnly" = "From the second cycle on, you can compare lengths.";
+"hist.table.show" = "Show as table";
+"hist.table.hide" = "Hide table";
+"hist.tally.top" = "%1$@ noted in %2$d of %3$d cycles";
+"hist.tally.beforeShort" = "Before your period";
+"hist.tally.noted" = "noted in %1$d of %2$d cycles";
+"hist.tally.missing" = "Only what was noted is counted. Not noted doesn’t mean it wasn’t there.";
+"hist.summary.period" = "period avg. %d days";
+"hist.gap" = "Unusually long – maybe a period wasn’t logged here.";
+"hist.bar.a11y" = "Cycle from %1$@: %2$d days, period %3$d days";
+"hist.bar.a11y.running" = "Current cycle from %1$@: %2$d days so far, period %3$d days, not counted yet";

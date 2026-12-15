@@ -6,7 +6,7 @@ import PhotoCore
 /// Profil „Ich“ (Entwürfe v3, Ich-a, Abstimmung Einbau Nr. 5): Gruppen wie in den iPhone-Einstellungen als weiße
 /// Karten mit feinen Symbolen und Linien – Ziel, Zyklus, Anzeige, Erinnerungen, Bericht, Sprache, Daten, Abo, Über.
 /// „Sichern/Übertragen“ steht getrennt von „Alle Daten löschen“ (mit Rückfrage). Zyklus- und Periodenlänge als eigene Zeilen, jeweils mit „berechnet“ oder „selbst gesetzt“.
-/// Eigene Ansicht statt `CoreSettingsView`, weil dessen Datenschutz-Block von Fotos und KI spricht – Zyklusbuch
+/// Eigene Ansicht statt `CoreSettingsView`, weil dessen Datenschutz-Block von Fotos und KI spricht – Calendula
 /// überträgt nichts.
 struct MeView: View {
     @Environment(CoreServices.self) private var core

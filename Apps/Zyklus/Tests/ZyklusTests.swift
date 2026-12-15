@@ -236,3 +236,116 @@ final class LeitbildLogicTests: XCTestCase {
         XCTAssertEqual(t.items, [SymptomTally.Item(symptom: .headache, count: 2)])
     }
 }
+
+/// Design v3.1: Zykluslineal, Hervorhebung „Periode hat begonnen“, fruchtbares Fenster nie „vorbei“, Verwerfen.
+final class DesignV31LogicTests: XCTestCase {
+    private let cal = CycleMath.calendar
+
+    private func d(_ y: Int, _ m: Int, _ day: Int) -> Date {
+        cal.date(from: DateComponents(year: y, month: m, day: day))!
+    }
+
+    /// Zyklen 27 und 30 Tage → Beginn-Fenster 24.–27. Nov. (siehe testStartWindowFromShortestToLongestCycle).
+    private var periods: [PeriodSpan] {
+        [PeriodSpan(start: d(2026, 9, 1), length: 5), PeriodSpan(start: d(2026, 9, 28), length: 5),
+         PeriodSpan(start: d(2026, 10, 28), length: 5)]
+    }
+
+    // MARK: „Periode hat begonnen“ nur ±3 Tage um das erwartete Beginn-Fenster
+
+    func testPeriodStartEmphasisWindow() {
+        let p = periods
+        func emphasized(_ day: Date) -> Bool {
+            PeriodStartEmphasis.isEmphasized(CycleMath.forecast(periods: p, today: day), today: day)
+        }
+        XCTAssertFalse(emphasized(d(2026, 11, 10)), "zwei Wochen vorher: ruhige Zeile")
+        XCTAssertFalse(emphasized(d(2026, 11, 20)), "4 Tage vor dem Fenster")
+        XCTAssertTrue(emphasized(d(2026, 11, 21)), "3 Tage vor dem Fenster")
+        XCTAssertTrue(emphasized(d(2026, 11, 25)), "im Fenster")
+        XCTAssertTrue(emphasized(d(2026, 11, 30)), "3 Tage nach dem Fenster")
+        XCTAssertFalse(emphasized(d(2026, 12, 1)), "4 Tage nach dem Fenster")
+    }
+
+    func testPeriodStartNotEmphasizedDuringPeriod() {
+        let p = [PeriodSpan(start: d(2026, 12, 12), length: 5)]
+        let f = CycleMath.forecast(periods: p, today: d(2026, 12, 13))
+        XCTAssertFalse(PeriodStartEmphasis.isEmphasized(f, today: d(2026, 12, 13)))
+    }
+
+    func testPeriodStartNotEmphasizedWithoutForecast() {
+        let f = CycleMath.forecast(periods: [], today: d(2026, 12, 13))
+        XCTAssertFalse(PeriodStartEmphasis.isEmphasized(f, today: d(2026, 12, 13)))
+    }
+
+    // MARK: Fruchtbares Fenster: laufend oder nächstes, nie vergangen
+
+    func testUpcomingFertileShiftsPastWindow() {
+        let p = [PeriodSpan(start: d(2026, 12, 1), length: 5)]
+        // Zyklus 28 → Eisprung 15. Dez., Fenster 10.–16. Dez.
+        let during = CycleMath.forecast(periods: p, today: d(2026, 12, 12))
+        XCTAssertEqual(CycleMath.upcomingFertile(during, today: d(2026, 12, 12))?.window, d(2026, 12, 10)...d(2026, 12, 16))
+        let after = CycleMath.forecast(periods: p, today: d(2026, 12, 20))
+        let next = CycleMath.upcomingFertile(after, today: d(2026, 12, 20))
+        XCTAssertEqual(next?.window, d(2027, 1, 7)...d(2027, 1, 13))
+        XCTAssertEqual(next?.ovulation, d(2027, 1, 12))
+        XCTAssertGreaterThanOrEqual(next!.window.upperBound, d(2026, 12, 20))
+    }
+
+    // MARK: Zykluslineal
+
+    func testRulerForCompletedCycle() {
+        let p = periods
+        let f = CycleMath.forecast(periods: p, today: d(2026, 11, 10))
+        let r = RulerModel.containing(d(2026, 9, 10), spans: p, forecast: f, showFertile: true)
+        XCTAssertEqual(r?.days, 27)
+        XCTAssertEqual(r?.periodDays, 5)
+        XCTAssertEqual(r?.marker, 10)
+        XCTAssertEqual(r?.isCompleted, true)
+        XCTAssertNil(r?.next, "abgeschlossene Zyklen zeigen keine Schätzung")
+        XCTAssertNil(r?.fertile)
+    }
+
+    func testRulerForCurrentCycleUsesForecast() {
+        let p = periods
+        let today = d(2026, 11, 10)
+        let f = CycleMath.forecast(periods: p, today: today)
+        let r = RulerModel.current(spans: p, forecast: f, showFertile: true)
+        XCTAssertEqual(r?.marker, 14)
+        XCTAssertEqual(r?.isCompleted, false)
+        XCTAssertEqual(r?.next?.lowerBound, 30, "erwarteter Beginn 26. Nov. = Tag 30")
+        XCTAssertEqual(r?.ovulation, 16)
+        XCTAssertNil(RulerModel.current(spans: p, forecast: f, showFertile: false)?.fertile)
+        XCTAssertNil(RulerModel.containing(d(2026, 8, 1), spans: p, forecast: f, showFertile: true), "vor der ersten Periode")
+    }
+
+    // MARK: Verlauf: Balken auf gemeinsamer Skala
+
+    func testCycleBarsScaleAndGap() {
+        let rows = [CycleReport.Row(start: d(2026, 12, 1), cycleLength: nil, periodLength: 5, topSymptoms: []),
+                    CycleReport.Row(start: d(2026, 10, 1), cycleLength: 61, periodLength: 4, topSymptoms: []),
+                    CycleReport.Row(start: d(2026, 9, 3), cycleLength: 28, periodLength: 6, topSymptoms: [])]
+        let bars = CycleBar.make(rows: rows, today: d(2026, 12, 10))
+        XCTAssertEqual(bars.map(\.length), [10, 61, 28])
+        XCTAssertTrue(bars[0].isRunning)
+        XCTAssertFalse(bars[0].isGap, "laufender Zyklus ist nie eine Lücke")
+        XCTAssertTrue(bars[1].isGap)
+        XCTAssertFalse(bars[2].isGap)
+        XCTAssertEqual(CycleBar.scale(bars), 60)
+        XCTAssertEqual(CycleBar.scale(Array(bars.suffix(1))), 35)
+    }
+
+    // MARK: Eintragen: Verwerfen nur bei echten Änderungen
+
+    func testDraftChangesComparedToStored() {
+        let day = d(2026, 12, 1)
+        let stored = EntryDraft.from(nil, day: day)
+        var draft = stored
+        XCTAssertFalse(draft.hasChanges(comparedTo: stored))
+        draft.toggle(Symptom.cramps)
+        XCTAssertTrue(draft.hasChanges(comparedTo: stored))
+        draft.toggle(Symptom.cramps)
+        XCTAssertFalse(draft.hasChanges(comparedTo: stored))
+        draft.note = "  "
+        XCTAssertFalse(draft.hasChanges(comparedTo: stored), "nur Leerzeichen ist keine Änderung")
+    }
+}
