@@ -143,7 +143,7 @@ struct ReadingView: View {
             .foregroundStyle(Ink.text)
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
-            .overlay(Rectangle().stroke(Ink.text, lineWidth: 1.2))
+            .background(Ink.hair, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn.wrappedValue ? .isSelected : [])
@@ -268,7 +268,7 @@ struct ReadingView: View {
         }
         .frame(height: 64)
         .background(Ink.sheet)
-        .overlay(alignment: .top) { Rectangle().fill(Ink.text).frame(height: 1.5) }
+        .overlay(alignment: .top) { Rectangle().fill(Ink.hair).frame(height: 1) }
     }
 
     private var divider: some View { Rectangle().fill(Ink.hair).frame(width: 1) }
@@ -419,10 +419,10 @@ enum PDFExport {
         let name = (reading.title.isEmpty ? "Zeilenweise" : reading.title)
             .components(separatedBy: CharacterSet(charactersIn: "/\\:?*\"<>|")).joined(separator: "-")
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).pdf")
-        let titleFont = UIFont(name: "AlegreyaSans-Bold", size: 22) ?? .boldSystemFont(ofSize: 22)
-        let bodyFont = UIFont(name: "AlegreyaSans-Regular", size: 13) ?? .systemFont(ofSize: 13)
-        let monoFont = UIFont(name: "SometypeMono-Regular", size: 10) ?? .monospacedSystemFont(ofSize: 10, weight: .regular)
-        let italicFont = UIFont(name: "AlegreyaSans-Italic", size: 12) ?? .italicSystemFont(ofSize: 12)
+        let titleFont = UIFont.systemFont(ofSize: 22, weight: .semibold)
+        let bodyFont = UIFont.systemFont(ofSize: 13)
+        let monoFont = UIFont.monospacedSystemFont(ofSize: 10, weight: .regular)
+        let italicFont = UIFont.italicSystemFont(ofSize: 12)
         do {
             try UIGraphicsPDFRenderer(bounds: page).writePDF(to: url) { ctx in
                 ctx.beginPage()
@@ -446,7 +446,7 @@ enum PDFExport {
                     }
                     if layers.original { draw("\(line.line)  \(line.original)", monoFont, .darkGray) }
                     if layers.modern { draw(Readings.apply(line.modern, line: line, chosen: chosen), bodyFont) }
-                    if layers.translation && !line.translation.isEmpty { draw(line.translation, italicFont, UIColor(red: 0.48, green: 0.31, blue: 0, alpha: 1)) }
+                    if layers.translation && !line.translation.isEmpty { draw(line.translation, italicFont, UIColor(red: 0.478, green: 0.122, blue: 0.451, alpha: 1)) }
                     y += 6
                 }
                 if !reading.summary.isEmpty { y += 6; draw(reading.summary, bodyFont) }

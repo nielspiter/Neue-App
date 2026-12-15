@@ -1,6 +1,6 @@
 # Übergabe Zeilenweise (Übersetzer, Projekt-id uebersetzer)
 
-Stand 15.12.2026 ca. 03:10 Wien (Uhr des Weckers) · Konto 2 · Chat „1 App-Programmierung › Übersetzer (Teil 3)“ (session_017o49zAUy5SggxyhGKYnvfj) · Zweig `claude/uebersetzer-leitbild` (von hebc7k)
+Stand 15.12.2026 ca. 03:40 Wien (Uhr des Weckers) · Konto 2 · Chat „1 App-Programmierung › Übersetzer (Teil 3)“ (session_017o49zAUy5SggxyhGKYnvfj) · Zweig `claude/uebersetzer-leitbild` (von hebc7k)
 
 ## Erledigt
 - Leitbild iTranslate + Nischen-Abgleich Transkribus – `LEITBILD.md` (Aufgaben 1–4, 7, 8; App-Store-Seite nur über Suchauszüge).
@@ -21,6 +21,22 @@ Stand 15.12.2026 ca. 03:10 Wien (Uhr des Weckers) · Konto 2 · Chat „1 App-Pr
   Tests (`Tests/ZeilenweiseTests.swift`), Bildschirmfoto-Liste, Symbol (Platzhalter), `docs/zeilenweise/privacy.html|support.html`.
   Proxy-Rezept: `target_language` (Tests 95/95). `scripts/aktive_apps.txt` auf diesem Zweig = nur Zeilenweise.
   Übersetzungen FR/ES/IT/PT/NL/PL von Unter-Agenten (Skripte im Scratchpad, nicht dauerhaft); zweites Gegenlesen steht noch aus.
+
+## Stand Teil 3 (15.12. ~03:40 Wien) – für Teil 4 zuerst lesen
+- **Name gewählt: ManuLinea** (`marke/abstimmung-name.md`; Claude + Astra + blinder Zweitbewerter). Noch NICHT in der App umgesetzt:
+  `CFBundleDisplayName` in project.yml, Texte mit „Zeilenweise“ als App-Name in den 8 `Localizable.strings`/`InfoPlist.strings`
+  (Funktionsname „zeilenweise“ darf bleiben), privacy/support-Seiten, Store-Untertitel aus abstimmung-name.md. Ordner/Bundle-ID/Proxy bleiben.
+- **Grundstil neu „UV-Licht“** nach koordination/DESIGN_STANDARD.md (23:25/23:35): Weiß/#F6F7F9, Akzent UV-Orchidee #A3229E, SF Pro, Karten r18,
+  Pillen-Knöpfe – `Sources/Style.swift`, Views angepasst, `entwuerfe/abstimmung.md` Runde 2 (Astra-Urteil + Antwort). Commit mit `[fotos]` = Bau-Lauf 1 am 15.12.
+  Offen: Akzent im STILREGISTER eintragen; dunkler Akzent #C04DBB nur 4,2:1 mit Weiß → etwas dunkler wählen; ungenutzte Alegreya/Sometype-Schriften
+  + UIAppFonts entfernen; Astras inhaltliche Punkte aus abstimmung.md (Wörterbuch Fundstellen statt A–Z, Ich ruhiger, Lineal ohne Prozent,
+  „Aufgelöst“ bei Latein, Namen nicht automatisch zusammenlegen, Paketpreis).
+- **Weitere Astra-Runde Design nötig** (Standard Abschnitt 4): neue Bildschirmfotos (aus dem [fotos]-Lauf) + Blindtest Unter-Agent und Astra mit Cal-AI-Bezug.
+- **Logo**: Astra-Symbole A (beleuchtetes Zeilenfenster) und C (Klammer Original↔Abschrift, passt zu ManuLinea) in
+  `docs/qualitaet/gegenlesen/frage-name-zeilenweise-1.md` Abschnitt 3 (SVG, Zinnober → auf UV-Orchidee umfärben). Claude: ≥ 3 eigene Symbole
+  (`icon_motif.py` ist Platzhalter), blind gemeinsam bewerten, Astra-Auftrag `frage-logo-manulinea-1`, dann AppIcon ersetzen.
+- **Übersetzungen**: Astra-Befunde eingearbeitet (`entwuerfe/sprachen-gegenlesen-1.md`); offen: Datenschutz-Wortlaut A17 (Inhaber-Frage).
+- TestFlight-Lauf 49443494803 (Fassung 1, alter Stil) – Ergebnis prüfen.
 
 ## Nächste Schritte
 1. Astra-Ergebnis lesen, Astras HTML zu Bildern rendern (entwuerfe/astra/), alle Entwürfe gemeinsam bewerten, bis 3 Runden → Platz 1 (vorab freigegeben).

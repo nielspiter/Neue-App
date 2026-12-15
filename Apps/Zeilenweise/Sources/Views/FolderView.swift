@@ -67,7 +67,7 @@ struct FolderView: View {
                     .buttonStyle(.plain)
                 }
             }
-            Rectangle().fill(Ink.text).frame(height: 1.5)
+            Rectangle().fill(Ink.rule).frame(height: 1)
             if events.isEmpty {
                 Text(T("folder.facts.none")).font(Typo.small).foregroundStyle(Ink.muted)
             } else {
@@ -131,7 +131,7 @@ struct DictionaryView: View {
                             .textInputAutocapitalization(.never)
                     }
                     .frame(minHeight: 48)
-                    .overlay(alignment: .bottom) { Rectangle().fill(Ink.text).frame(height: 1.5) }
+                    .overlay(alignment: .bottom) { Rectangle().fill(Ink.rule).frame(height: 1) }
                     if query.isEmpty { categories }
                     HStack(alignment: .top, spacing: 4) {
                         ScrollView {

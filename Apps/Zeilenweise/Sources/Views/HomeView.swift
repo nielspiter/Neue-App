@@ -77,7 +77,7 @@ struct HomeView: View {
                 .foregroundStyle(Ink.text)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 54)
-                .overlay(Rectangle().stroke(Ink.text, lineWidth: 1.5))
+                .background(Ink.tint, in: Capsule())
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

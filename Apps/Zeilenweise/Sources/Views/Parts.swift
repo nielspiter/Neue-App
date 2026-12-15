@@ -160,8 +160,8 @@ struct IndexTabs: View {
                         .foregroundStyle(selected ? Ink.text : Ink.muted)
                         .padding(.horizontal, 12)
                         .frame(minHeight: 44)
-                        .background(selected ? Ink.sheet : Ink.hair.opacity(0.6))
-                        .overlay(alignment: .top) { Rectangle().fill(selected ? Ink.text : Ink.rule).frame(height: selected ? 2 : 1) }
+                        .background(selected ? Ink.tint : Ink.hair, in: Capsule())
+                        .overlay(Capsule().stroke(selected ? Ink.accent : Color.clear, lineWidth: 1.5))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])

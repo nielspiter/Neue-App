@@ -7,7 +7,7 @@ enum AppRecipe {
     static let freePages = 3
 
     /// Aufbau-Variante aus APP.md (classic · counter · rows · straightToScan · comparison · beam · none · timeline ·
-    /// outlined · block/solid · plain · semibold). Farben aus dem Grundstil „Lichttisch“ (Style.swift).
+    /// outlined · capsule/solid · plain · semibold). Farben aus dem Grundstil „UV-Licht“ (Style.swift, Runde 2).
     static let theme: Theme = {
         var theme = Theme.premium(
             accent: Ink.accent,
@@ -27,7 +27,7 @@ enum AppRecipe {
         )
         theme.accentSecondary = Ink.text
         theme.surface = .outlined
-        theme.buttonShape = .block
+        theme.buttonShape = .capsule
         theme.buttonFill = .solid
         theme.backdrop = .plain
         theme.headingWeight = .semibold

@@ -58,7 +58,7 @@ struct MeView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    Rectangle().fill(Ink.text).frame(height: 1.5)
+                    Rectangle().fill(Ink.rule).frame(height: 1)
                 }
                 .padding(.horizontal, 18)
                 .padding(.vertical, 10)
@@ -92,7 +92,7 @@ struct MeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, 16)
-            Rectangle().fill(Ink.text).frame(height: 1.5)
+            Rectangle().fill(Ink.rule).frame(height: 1)
         }
     }
 
@@ -103,8 +103,8 @@ struct MeView: View {
                 .foregroundStyle(selected ? Color.white : Ink.text)
                 .padding(.horizontal, 10)
                 .frame(minWidth: 44, minHeight: 44)
-                .background(selected ? (mono ? Ink.accent : Ink.text) : Ink.sheet)
-                .overlay(Rectangle().stroke(selected ? Color.clear : Ink.rule, lineWidth: 1))
+                .background(selected ? (mono ? Ink.accent : Ink.text) : Ink.sheet, in: Capsule())
+                .overlay(Capsule().stroke(selected ? Color.clear : Ink.rule, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -117,10 +117,9 @@ struct MeView: View {
             } else {
                 HStack(spacing: 8) {
                     ForEach(0..<AppRecipe.freePages, id: \.self) { i in
-                        Rectangle()
-                            .fill(i < used ? Ink.text : Color.clear)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(i < used ? Ink.accent : Ink.hair)
                             .frame(width: 26, height: 30)
-                            .overlay(Rectangle().stroke(Ink.text, lineWidth: 1.5))
                     }
                     Text(T("me.pages.left", core.gate.freeScansLeft, AppRecipe.freePages))
                         .font(Typo.small).foregroundStyle(Ink.text)
