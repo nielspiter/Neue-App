@@ -136,3 +136,31 @@ struct BarbellGoal: View {
         .accessibilityLabel(T("me.goal.a11y", done, goal))
     }
 }
+
+/// Markenzeichen „Bogen“ im Verlauf: ein Bogen je erledigtem Satz, Höhe = Wiederholungen (relativ zum höchsten Satz).
+struct RepArcStrip: View {
+    let reps: [Int]
+    var maxCount = 8
+
+    var body: some View {
+        Canvas { context, size in
+            let values = Array(reps.prefix(maxCount))
+            guard let top = values.max(), top > 0 else { return }
+            let gap: CGFloat = 5
+            let w = min(22, (size.width - gap * CGFloat(values.count - 1)) / CGFloat(values.count))
+            let base = size.height - 1.5
+            var x: CGFloat = 1
+            for value in values {
+                let h = max(4, (size.height - 3) * CGFloat(value) / CGFloat(top)) * 1.33
+                var arc = Path()
+                arc.move(to: CGPoint(x: x, y: base))
+                arc.addCurve(to: CGPoint(x: x + w, y: base),
+                             control1: CGPoint(x: x, y: base - h),
+                             control2: CGPoint(x: x + w, y: base - h))
+                context.stroke(arc, with: .color(Brand.ink), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+                x += w + gap
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}

@@ -207,6 +207,11 @@ struct TimelineRow: View {
                     .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
+                if let first = workout.entries.first(where: { !$0.doneSets.isEmpty }) {
+                    RepArcStrip(reps: first.doneSets.compactMap(\.reps))
+                        .frame(height: 18)
+                        .frame(maxWidth: 200, alignment: .leading)
+                }
                 if records > 0 {
                     SmallChip(text: T("history.records", records), systemImage: "trophy.fill")
                 }

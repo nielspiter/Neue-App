@@ -442,24 +442,62 @@ struct ActiveWorkoutView: View {
     }
 }
 
-/// Punkte je Satz: erledigt gefüllt, aktueller Satz mit Rand in Akzentfarbe.
+/// Markenzeichen „Bogen“ je Satz: erledigt = Bogen in Tinte mit Wiederholungen darunter,
+/// aktueller Satz = gestrichelter Bogen im Akzent, offene Sätze = feine graue Grundlinie mit Nummer.
 struct SetDots: View {
-    @Environment(\.theme) private var theme
     let sets: [LoggedSet]
     let current: Int?
 
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(alignment: .bottom, spacing: sets.count > 5 ? 4 : 6) {
             ForEach(Array(sets.enumerated()), id: \.element.id) { index, set in
-                Circle()
-                    .fill(set.done ? theme.accent : Color.clear)
-                    .overlay {
-                        Circle().strokeBorder(index == current ? theme.accent : Color.secondary.opacity(0.45), lineWidth: 2)
-                    }
-                    .frame(width: 11, height: 11)
+                VStack(spacing: 3) {
+                    SetArc(state: set.done ? .done : (index == current ? .current : .open))
+                        .frame(width: sets.count > 5 ? 18 : 26, height: 16)
+                    Text(label(index, set))
+                        .font(Brand.font(.caption2, weight: index == current ? .semibold : .regular))
+                        .foregroundStyle(index == current ? Brand.accentText : (set.done ? Brand.ink : Color.secondary))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
             }
         }
         .accessibilityHidden(true)
+    }
+
+    private func label(_ index: Int, _ set: LoggedSet) -> String {
+        if set.done, let reps = set.reps { return "\(reps)" }
+        return "\(index + 1)"
+    }
+}
+
+/// Ein einzelner Satz-Bogen (siehe `SetDots`).
+struct SetArc: View {
+    enum Phase { case done, current, open }
+    let state: Phase
+
+    var body: some View {
+        Canvas { context, size in
+            let base = size.height - 1.5
+            var path = Path()
+            path.move(to: CGPoint(x: 1.5, y: base))
+            if state == .open {
+                path.addLine(to: CGPoint(x: size.width - 1.5, y: base))
+            } else {
+                let h = (size.height - 3) * 1.33
+                path.addCurve(to: CGPoint(x: size.width - 1.5, y: base),
+                              control1: CGPoint(x: 1.5, y: base - h),
+                              control2: CGPoint(x: size.width - 1.5, y: base - h))
+            }
+            switch state {
+            case .done:
+                context.stroke(path, with: .color(Brand.ink), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+            case .current:
+                context.stroke(path, with: .color(Brand.accent), style: StrokeStyle(lineWidth: 1.8, lineCap: .round, dash: [3, 3]))
+            case .open:
+                context.stroke(path, with: .color(.secondary.opacity(0.4)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+            }
+        }
     }
 }
 
