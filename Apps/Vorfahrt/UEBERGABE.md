@@ -1,7 +1,7 @@
 # Übergabe Vorfahrt (Führerschein-Theorie) · Konto 2
 
 Zweig: `claude/fuehrerschein-leitbild` (von `claude/project-thread-hebc7k`). Projektdatei: koordination/projektseite/projekte/fuehrerschein.json (cznay1).
-Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker „Wecker › Führerschein-Theorie (stündlich)“ besteht (Steuerung), keinen neuen anlegen.
+Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker: trig_01GPbU4CDXrnG5R61dxJXxLE (Teil 5); alter trig_01WP5AwnHEW2Ky8FtkrHsfb2 (Teil 4) noch aktiv, Löschen war blockiert – Steuerung gebeten.
 
 ## Stand 14.12.2026 ~21:30 Wien
 - Erledigt: Leitbild v1, Soll v1, Entwürfe v1 (entwuerfe/: stile.json, auswahl.html, 30 Bilder, bewertung.md, quelle/build.py erzeugt alles neu),
