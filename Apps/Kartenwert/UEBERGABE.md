@@ -17,7 +17,7 @@ Nächste Schritte:
 3. Entwurfs-Frage `koordination/projektseite/fragen/kartenwert-entwuerfe-v2.json` (Format wie training-entwuerfe-v2.json, `bild_repo` auf
    `Apps/Kartenwert/entwuerfe/v2/ist2/*.jpg`, Zweig claude/kartenwert-leitbild), status offen, vorab freigegeben.
 4. Videos/Bildschirm-Katalog (SOLL 23:40) → Nachbesserung; Hürde Markenprüfung Valtago (HUERDEN.md).
-Wecker „Wecker › Kartenwert (stündlich)“ ist auf Teil 7 umgehängt.
+Neuer Wecker trig_01M4Tj3SYLasoR1emynsbkCQ (:35) weckt Teil 7 = session_017o49zCJfXFgBzk8E2eYHvB. Den alten Wecker trig_01XJayArMCFW9r9nMYUG4msB (auf Teil 6) durfte Teil 6 nicht löschen (Freigabe nötig); weckt er Teil 6, macht Teil 6 nichts mehr.
 
 **Teil 6 – 15.12. ca. 03:40 Wien (neueste):** Prüflauf 49442572652 (Store-Texte + Schriften weg) **grün**. Claude-Blindtest Runde 1
 (`entwuerfe/v2/blindtest-claude-1.md`): kein Bildschirm bestand (Schnitt 76/100; Stempel, dicke Balken, rosa Scan-Kachel, rote Diagramm-Balken,
