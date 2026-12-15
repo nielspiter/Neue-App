@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-15 ~05:05 Wien · Konto 2 (Teil 6) · gleiche Runde, nächster Schritt (RECHERCHE-Lücke Kurzbefehle) · Siri-Kurzbefehle „Fahrt starten“, „Fahrt beenden“, „Offene Fahrten zeigen“ gebaut (2 Tests; nicht kompiliert).
 - 2026-12-15 ~04:45 Wien · Konto 2 (Teil 6) · gleiche Runde, nächster Schritt (UEBERGABE: „Tacho-Foto (Prio 3)“) · Tacho-Foto gebaut: Zahl wird auf dem iPhone gelesen, Foto verlässt das Gerät nicht (5 Tests, 8 Sprachen; nicht kompiliert).
 - 2026-12-15 ~04:20 Wien · Konto 2 (Teil 6) · gleiche Runde (UEBERGABE Teil 5: „A1 Buchfalz in die App einbauen“) · Buchfalz in allen 7 Bildschirmen eingebaut (nicht kompiliert); Stilregister + Projektseite nachgezogen; Bau-Liste zum 3. Mal erbeten.
 - 2026-12-15 ~03:30 Wien · Konto 2 (Teil 6 übernimmt) · Wecker/Startsatz „Lies Apps/Wegbuch/UEBERGABE.md … mach weiter“ · Konto 2 Teil 6 übernimmt Fahrtenbuch; A1-Buchfalz-Entwürfe (7 Bildschirme) aus der Astra-Datei nach entwuerfe/v2/astra/ gespeichert und gerendert; Einbau A1 beginnt.

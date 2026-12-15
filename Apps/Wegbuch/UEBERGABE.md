@@ -4,6 +4,12 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~05:05 Wien (Konto 2, Teil 6): **Kurzbefehle gebaut** (letzte Lücke aus RECHERCHE.md, nicht kompiliert): `Sources/Shortcuts.swift` –
+  `StartTripIntent`, `StopTripIntent`, `OpenInboxIntent` (alle öffnen die App), `KiloviaShortcuts` (Sätze DE/EN mit App-Namen), `ShortcutRouter`
+  (`@MainActor @Observable`, schwacher Verweis auf den einen Speicher aus `WegbuchApp.init`); RootView führt die Anfrage über den gleichen Weg wie Plus aus
+  (Gratis-Grenze/Bezahlseite gelten). 9 Texte × 8 Sprachen, 2 Tests. Risiken: `.result(dialog: "\(text)")`, statische Titel unter Swift 5.
+  **Nächste Schritte:** 1) Prüflauf, sobald `Wegbuch` gebaut werden darf → Fehler beheben, Bildschirmfotos (`screenshots.txt`); 2) Store-Texte gegenlesen
+  (Astra-Zeile `frage-…`, nur wenn kein „Konzept-Gegenlesen“-Lauf läuft); 3) Berichts-Erinnerung prüfen (RECHERCHE.md); 4) Siri-Sätze in weiteren Sprachen (AppShortcuts.strings).
 - 15.12.2026 ~04:45 Wien (Konto 2, Teil 6): **Tacho-Foto gebaut** (Prio 3, nicht kompiliert, Hilfs-Agent): `Sources/OdoScan.swift` – Regel `OdoRead.pick`
   (3–7 Ziffern, „48.215“ = Tausenderpunkt, Nachkomma/Tageskilometer ignoriert, mit Hinweis nächster Wert ≥ letzter Stand bis +5.000 km, sonst nil),
   `OdoScanner.read` (Vision `.accurate`, **nur auf dem Gerät**, Foto nie gespeichert/gesendet), `CameraPicker` (Kamera, sonst Fotos), `OdoScanButton`/`OdoScanRow`
