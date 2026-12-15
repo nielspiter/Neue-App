@@ -109,7 +109,7 @@
 "me.delivered" = "entregados";
 "me.returns" = "Devoluciones";
 "me.settings" = "Ajustes";
-"me.datasheet" = "Ficha de datos";
+"me.datasheet" = "Privacidad";
 "me.datasheet.footer" = "Sin cuenta, sin publicidad. Tus envíos solo se guardan en esta app, en este iPhone.";
 "settings.language" = "Idioma";
 "settings.language.system" = "Como el iPhone";

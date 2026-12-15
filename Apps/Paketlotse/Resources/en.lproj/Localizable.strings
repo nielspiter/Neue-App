@@ -109,7 +109,7 @@
 "me.delivered" = "delivered";
 "me.returns" = "Returns";
 "me.settings" = "Settings";
-"me.datasheet" = "Data sheet";
+"me.datasheet" = "Privacy";
 "me.datasheet.footer" = "No account, no ads. Your shipments are only stored in this app on this iPhone.";
 "settings.language" = "Language";
 "settings.language.system" = "Same as iPhone";

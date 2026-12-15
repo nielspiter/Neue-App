@@ -109,7 +109,7 @@
 "me.delivered" = "dostarczone";
 "me.returns" = "Zwroty";
 "me.settings" = "Ustawienia";
-"me.datasheet" = "Karta danych";
+"me.datasheet" = "Prywatność";
 "me.datasheet.footer" = "Bez konta, bez reklam. Twoje przesyłki są zapisywane tylko w tej aplikacji na tym iPhonie.";
 "settings.language" = "Język";
 "settings.language.system" = "Jak w iPhonie";

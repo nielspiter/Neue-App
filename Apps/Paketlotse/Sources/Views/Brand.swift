@@ -17,7 +17,7 @@ enum Typo {
         make(size, size >= 40 ? .regular : .semibold, style, rounded: true).monospacedDigit()
     }
 
-    static let label = text(13, .medium, .footnote)
+    static let label = text(14, .medium, .footnote)
 
     private static func make(_ size: CGFloat, _ weight: Font.Weight, _ style: Font.TextStyle, rounded: Bool) -> Font {
         var font = UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
@@ -116,7 +116,7 @@ struct ArrivalBand: View {
         let compact = typeSize.isAccessibilitySize || list.count > 3
         return VStack(spacing: 4) {
             Text(day.formatted(.dateTime.weekday(.abbreviated)))
-                .font(Typo.text(11, .bold, .caption2))
+                .font(Typo.text(12, .semibold, .caption))
                 .foregroundStyle(today ? Palette.accent : Palette.muted)
                 .lineLimit(1).minimumScaleFactor(0.6)
             if compact {
@@ -126,7 +126,7 @@ struct ArrivalBand: View {
             } else {
                 ForEach(list) { s in
                     Text(s.displayTitle)
-                        .font(Typo.text(10.5, .bold, .caption2))
+                        .font(Typo.text(12, .semibold, .caption))
                         .lineLimit(1).truncationMode(.tail)
                         .padding(.horizontal, 3).padding(.vertical, 4)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -171,7 +171,7 @@ struct PickupTicket: View {
                         .foregroundStyle(d <= 3 ? Palette.signal : Palette.ink)
                         .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                     if let date = shipment.pickupDeadline {
-                        Text(T("ticket.until", date.shortDay)).font(Typo.text(11, .medium, .caption))
+                        Text(T("ticket.until", date.shortDay)).font(Typo.text(12.5, .medium, .caption))
                             .foregroundStyle(Palette.muted)
                             .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                     }

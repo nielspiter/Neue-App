@@ -86,9 +86,9 @@ struct RootView: View {
                     .frame(height: 24)
                     .overlay(alignment: .topTrailing) {
                         if badge > 0 {
-                            Text("\(badge)").font(.caption2.bold()).foregroundStyle(.white)
+                            Text("\(badge)").font(.caption2.bold()).foregroundStyle(Palette.onAccent)
                                 .padding(.horizontal, 5).padding(.vertical, 1)
-                                .background(Palette.signal, in: Capsule())
+                                .background(Palette.accent, in: Capsule())
                                 .offset(x: 10, y: -6)
                         }
                     }
