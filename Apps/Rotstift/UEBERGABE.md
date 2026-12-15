@@ -2,8 +2,8 @@
 
 ## Teil 2 (Konto 2), Stand 2026-12-15 ca. 02:30 Wien
 - Name festgelegt: **Margino** (Claude + Astra Runde 2 einig), in App und 8 Sprachen eingebaut (marke/abstimmung.md).
-- Design v2 abgestimmt (entwuerfe/abstimmung.md): Graphit + Marker einig; Ergebnis/Lernstand als Mischung mit Astras 2-a/3-a. Prüflauf 49407148901 grün (Theme).
-- Nächste Schritte: (1) Prüflauf für Name + Zeichen prüfen; (2) Bau der offenen Punkte aus entwuerfe/abstimmung.md; (3) Symbol in Graphit + Gelb neu
+- Design v2 abgestimmt (entwuerfe/abstimmung.md): Graphit + Marker einig; Ergebnis/Lernstand als Mischung mit Astras 2-a/3-a. Prüflauf 49438611182 GRÜN (Name, Zeichen, Notenschlüssel-Link, Strichliste mit Bezugsgröße; Kern-Tests grün).
+- Nächste Schritte: (1) Rest aus entwuerfe/abstimmung.md: Filter „Nur offene Stellen“, Erstnutzungs-Zustand Start; (2) Kinderansicht nach Astra 2-b prüfen; (3) Symbol in Graphit + Gelb neu
   (marke/symbole), App-Store-Untertitel je Sprache; (4) Übersetzungen gegenlesen; (5) Recherche ≥ 40 Bewertungen; (6) TestFlight.
 
 ### Stand 2026-12-14 ca. 23:45 Wien
