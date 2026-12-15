@@ -124,3 +124,39 @@ Laufweite Titel −0,02 em (`.tracking(-0.5)`), keine Großbuchstaben-Etiketten,
 | tint hell / dunkel | #EAF1FE / #12233F | #FCEAF8 / #3A1233 |
 | primary | #2A66E0 (Weiß darauf 5,2:1) | #111318 |
 | onAccent | #FFFFFF | #FFFFFF |
+
+## 6. Runde 2 (nach Blindtest `frage-design-rezepte-4`): geänderter Aufbau Platz 1
+
+- **Name/Wortmarke:** „CookTab“ oben links auf dem Start (`.title3`, `.bold`, Laufweite −0,03 em) mit 9-pt-Punkt in `accent` davor.
+- **Eine große Zahl je Bildschirm:** nur Einkauf („14 offen“) behält die große leichte Zahl. Minuten, Schrittzahl, Rezeptanzahl stehen als normaler Text.
+- **Start:** Wochenstreifen ohne Karte als feine Zeile (unten 1-pt-Linie); Heute-Bereich ohne Karte: Titel 34 pt links, Gericht-Zeichnung 222 pt rechts angeschnitten (rechts −46 pt); darunter „Jetzt kochen“ + Textlink „Rezept ansehen“; darunter „Einkauf der Woche“ als Markenzeichen-Liste (keine Karte).
+- **Mengen-Spalte (Markenzeichen):** feste Breite 78 pt, Menge `.headline` `.semibold` + `.monospacedDigit()`, Artikel daneben `.body`; Herkunft = je Rezept ein 7-pt-Punkt `accent` + Rezeptnamen `.footnote`; aufgeklappt eingerückt mit 2-pt-Linie `accent` links (kein grauer Kasten).
+- **Abhakfeld:** 34×34, Radius 11, Rand 1,8 pt #A9AEB8 (3:1), ganze Zeile tippbar.
+- **Rezept:** Kopf ohne Karte, Gericht 270 pt rechts angeschnitten (−70 pt), Titel 32 pt links mit Zeit und Quelle; Portionen als Kapsel „− 2 Portionen +“ neben „Zutaten“; unten „Zum Einkauf ›“ und „Alle 5 Schritte ›“.
+- **Kochmodus:** heller Grund, kein dunkler Block. Kopf: Schließen, Gericht 34 pt, Name, „Schritt 3 von 5“, feine Segmente. Titel 36 pt, Text 25 pt, Zutatenzeile zwischen zwei Linien mit Safran-Punkt, Kapsel mit Rand „18-Minuten-Timer starten“. Unten: „Danach: …“ (`.subheadline`), runder Zurück-Knopf 64 pt (Rand `line2`) + schwarze Kapsel „Weiter →“ 64 pt hoch.
+- **Wochenplan:** keine Karten: Datumsachse links (heute Safran-Kreis 32 pt), je Mahlzeit Gericht 40 pt + Name `.headline` + „Abend · 35 Min · 2 Port.“; freie Tage „+ Einplanen“ in `sub`; Einkauf als schwebende helle Kapsel über der Menüleiste.
+- **Kochbücher:** je Buch Stapel aus zwei Gerichten (50 pt, zweites 24 pt versetzt, 2-pt-Rand `bg` dazwischen), Name + „12 Rezepte“, Pfeil; „Alle Rezepte · 42“ als normale Zeile.
+- **Rückgängig:** helle Kapsel (`card`, Linie, Schatten) statt dunkler Leiste.
+
+## 7. Bildwelt: gezeichnete Gerichte (Illustrationsregeln)
+
+Ziel: Essen sichtbar und appetitlich, aber als eigene, ruhige Zeichnung statt fremder Fotos. Vorlage: `illu.py` im Entwurfs-Generator (Inline-SVG, viewBox 0 0 100 100); Bilder in `bilder/*-p1.jpg`.
+
+| Regel | Wert |
+|---|---|
+| Ansicht | immer Draufsicht, Gefäß rund (Teller/Schüssel/Pfanne) oder Blech (Rechteck Radius 12) |
+| Gefäß | Teller Weiß #FFFFFF, Kontur 1,2 #E3E5E9, innerer Rand 1,2 #EEF0F3; Schüssel innen #F3F4F6; Pfanne #2E3036 / #3A3C43; Blech innen #F1F2F4 |
+| Inhalt | 3–5 Formen je Gericht: 1 Grundfläche (Sauce, Reis, Dal) + 2–4 erkennbare Zutaten (Ei, Zitronenscheibe, Spinatblatt, Feta-Würfel) + Kräuter-Blättchen |
+| „Von Hand“ | Ränder leicht unregelmäßig: Kreis aus 7–11 Punkten, Radius je Punkt ±5–25 % (fester Zufallswert je Gericht), mit quadratischen Kurven geglättet |
+| Farben (flach) | Tomate #D9472F / #B83526, Eigelb #F5A21B, Risotto #F2E2B0 + Körner #FFF7DD, Zitrone #F7D23E / #FBE98A, Dal #E99A2E, Spinat #3F7D38 / #4E8B3E, Kräuter #5E9E4A, Paprika #E04B32, Zucchini #8DBF5A / #E3EFC5, Süßkartoffel #F08A2E, Feta/Joghurt #FFFFFF, Teig #E2AE5E / #F0CF84 |
+| Verboten | Verläufe, Glanz, Glow, Unschärfe, Schlagschatten, Gesichter/Figuren, Text in der Zeichnung, Umrisslinien um Lebensmittel (nur Geschirr hat Kontur) |
+| Größen | groß 220–270 pt (Start, Rezept; rechts angeschnitten), mittel 60–72 pt (Import-Vorschau, Prüfen), klein 34–50 pt in Listen (in Kachel #EEF0F3, Radius 12–14, Zeichnung 108 % der Kachel), Stapel 2 × 50 pt |
+| Grün | Grün nur als Kräuter/Spinat-Fleck in der Zeichnung, nie als UI-Farbe |
+| Ohne Zuordnung | Rezept ohne eigenes Motiv: Grundmotiv nach Art (Schüssel / Teller / Pfanne / Kuchen / Blech) in der Farbe der Hauptzutat; Reste/Notizen: leere Kachel #EEF0F3 |
+| Echte Bilder | Hat ein Import ein eigenes Foto, wird es in denselben Formaten gezeigt (Kreis-Ausschnitt groß, Kachel klein); Zeichnung bleibt Ersatz |
+
+Umsetzung in SwiftUI (eine der zwei Wege, je Gericht gleich):
+1. **SVG-Asset (empfohlen):** je Grundmotiv eine SVG-Datei ins Asset-Katalog (`Preserve Vector Data`, „Single Scale“), Anzeige mit `Image("dish.risotto").resizable().scaledToFit().frame(width: 222)`; angeschnitten über `.offset(x: 46)` in einem `.clipped()`-Container. Erzeugung der SVGs aus `illu.py` (gleiche Pfade).
+2. **Shape/Canvas (für Varianten zur Laufzeit):** `struct DishView: View` mit `Canvas { ctx, size in … }`: Gefäß als `Circle()`/`RoundedRectangle` (`.fill(.white)`, `.stroke(Color(hex: 0xE3E5E9), lineWidth: 1.2)`), Formen als `Path` aus 9 Polarpunkten mit `addQuadCurve` (Zufall mit festem Seed je Rezept-ID, z. B. `SplitMix64(seed: recipe.id.hashValue)`), Farben aus einer Palette je Grundmotiv. Kein `.shadow`, kein `.blur`, kein `LinearGradient`.
+- Dunkelmodus: Zeichnung unverändert, Kachelgrund #1F2027, Teller-Kontur #34363F.
+- Barrierefreiheit: `accessibilityHidden(true)` (Gericht steht als Text daneben).

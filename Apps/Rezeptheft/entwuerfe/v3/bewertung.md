@@ -145,3 +145,26 @@ _frei – Tafeln liegen bereit (Start je Stil, Platz 1 in zwei Tafeln, Graustufe
 - Die Marktführer-Nachzeichnung ist die aus v2 (neutral eingefärbt: weiß, schwarze Leiste, rotes Plus), keine echten Bildschirmfotos.
 - Speisebilder sind weiche Farbflächen als Platzhalter, keine Fotos.
 - Der neue App-Name (Wahl läuft) steht in den Entwürfen nicht; oben stehen Bildschirm-Titel wie „Diese Woche“.
+
+## 5. Runde 2 (15.12.2026, nach Blindtest Astra `frage-design-rezepte-4` und `blindtest-claude.md`)
+
+Blindtest Runde 1: Astra (a) nein* / (b) **KI** / (c) nein → nicht bestanden; Claude-Unteragent (a) ja / (b) menschlich knapp / (c) nein. Gemeinsame Gründe: kein Essen sichtbar, unscharfe Farbflecken wie Platzhalter, Kartenstapel, zu viele gleich inszenierte Zahlen, zu viel Erklärtext, schwerer schwarzer Kochmodus-Block. (*Astra: leicht und modern ja, Spitzenniveau noch nicht.)
+
+Geändert (nur Platz 1, Stil „Safranfaden“ und Safran bleiben, Aufbau bleibt):
+| Einwand | Änderung |
+|---|---|
+| keine Genusswirkung, Platzhalter-Flecken | eigene Bildwelt: flache Draufsicht-Zeichnungen je Gericht (Shakshuka, Zitronenrisotto, Linsen-Dal, Ofengemüse, Tomatensuppe, Apfelkuchen, Porridge, Zitronenhuhn), groß auf Start und Rezept, klein in Listen, Stapel bei Kochbüchern; keine Verläufe |
+| Karten-Baukasten | Start, Rezept, Plan, Einkauf ohne Kartenstapel: Wochenstreifen als Zeile, Heute-Bereich offen, Listen mit Linien |
+| zu viele große Zahlen | eine große Zahl je Bildschirm (nur „14 offen“ im Einkauf); 35 Min, Schritt 3, 42 als Text |
+| zu viel Erklärtext | „Stand wird gemerkt“, „ungefähre Garzeit“, „wird so übernommen“, Adresse im Import entfernt; Rückfrage „Wie viel enthält die Dose?“ |
+| schwarzer Kochmodus-Block | heller Grund, schwarze Kapsel „Weiter“, runder Zurück-Knopf, „18-Minuten-Timer starten“ |
+| Kontingent mehrdeutig | 3 Safran-Striche = „3 von 5 kostenlosen Importen übrig · bis Sonntag“ |
+| Mengen-Spalte, blasse Haken | feste 78-pt-Spalte überall (Prüfen, Rezept, Einkauf), Haken-Rand 3:1 |
+| Beispieldaten widersprüchlich | Mo = Zitronenrisotto auf Start und Plan, „6 Mahlzeiten aus 5 Rezepten“, Punkte im Wochenstreifen passen, Zitronen aus Risotto + Ofengemüse |
+| Name | Wortmarke „CookTab“ auf dem Start |
+
+Bewerter 1 Runde 2 (A B C D E F → Summe): Start 5 5 5 5 5 4 → 4,90 · Speichern 5 5 5 5 4 4 → 4,70 · Prüfen 5 5 5 5 4 4 → 4,70 · Rezept 5 5 5 5 5 5 → 5,00 · Kochmodus 5 5 5 5 5 4 → 4,90 · Plan 5 5 5 5 4 5 → 4,80 · Einkauf 5 5 5 5 5 5 → 5,00 · Kochbücher 5 5 5 5 5 5 → 5,00 (eigene Punkte, nicht unabhängig).
+
+Automatische Prüfung §4 Runde 2 (Werte unverändert, Bilder neu): Hintergrund #F6F7F9 / #FFFFFF, Akzent Safran #F59614 (keine verbotene Familie), Schrift ohne Serifen. Creme-/Beige-Anteil je Platz-1-Bild: Start 1,3 % · Speichern 0,2 % · Prüfen 0,0 % · Rezept 0,8 % · Kochmodus 0,1 % · Plan 0,6 % · Einkauf 0,5 % · Kochbücher 1,0 % (nur Risotto-/Teigflächen in den Zeichnungen). **Bestanden.**
+
+Blindtest Runde 2: _frei_. Tafeln: `/tmp/claude-0/s/362205598666/scratchpad/astra/v3r2/` (Platz 1 in zwei Tafeln, Ähnlichkeit X/Y/Z wie Runde 1). Vergleich mit Astras eigenem Entwurf (`frage-design-rezepte-entwurf-2`, gerendert in `../astra-v3/`): Tafeln P/Q `/tmp/claude-0/s/362205598666/scratchpad/astra/v3blind/`, Schlüssel `blind-schluessel.json`. Einschränkung: Astras Entwurf trägt noch den Titel „Rezeptheft“ und hat keine Statusleiste, unserer zeigt „CookTab“ – die Herkunft ist dadurch erahnbar.

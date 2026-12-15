@@ -1,0 +1,36 @@
+{
+ "hinweis": "P/Q je Bildschirm; claude = v3 Runde 2 Platz 1 (Apps/Rezeptheft/entwuerfe/v3/bilder/<key>-p1.jpg), astra = frage-design-rezepte-entwurf-2 gerendert (Apps/Rezeptheft/entwuerfe/astra-v3/astra-<n>.jpg, Inter statt SF Pro)",
+ "tafeln": "/tmp/claude-0/s/362205598666/scratchpad/astra/v3blind/blind-<n>-<key>.jpg",
+ "start": {
+  "P": "claude",
+  "Q": "astra"
+ },
+ "speichern": {
+  "P": "astra",
+  "Q": "claude"
+ },
+ "pruefen": {
+  "P": "claude",
+  "Q": "astra"
+ },
+ "rezept": {
+  "P": "claude",
+  "Q": "astra"
+ },
+ "kochmodus": {
+  "P": "claude",
+  "Q": "astra"
+ },
+ "plan": {
+  "P": "astra",
+  "Q": "claude"
+ },
+ "einkauf": {
+  "P": "astra",
+  "Q": "claude"
+ },
+ "kochbuecher": {
+  "P": "astra",
+  "Q": "claude"
+ }
+}
