@@ -52,3 +52,17 @@ Astras Selbstbewertung (nicht blind): 1a 95, 2a 94, 3a 98, 4a 96, 5a 96, 6a 93; 
 
 Nicht übernehmen: Astras Violett als Knopffarbe (unser Grundstil Etappe ist schwarz + Markengelb), die zusammengesetzten Sätze aus 6b (8 Sprachen),
 die Text-Menüleiste ohne Symbole.
+
+## Blindbewertung Claude (frischer Unter-Agent, 15.12.2026, urteil-blind.md) – entschlüsselt
+| Bildschirm | Blind Platz 1 | = Kandidat | Punkte | unser eingebautes V2 |
+|---|---|---|---|---|
+| Heute | K5 | **V4** (Claude) | 93 | K4 = V2 (knapp dahinter) |
+| Frage | K2 | **V2** (Claude, eingebaut) | 85 | Platz 1 |
+| Ergebnis | K4 | **V2** (Claude, eingebaut) | 92 | Platz 1 |
+| Themen | K2 | **Astra-a** „Lernstrecke“ | 85 | K5 = V2, 82 (Fehler: Summen 93 statt 96, Reihenfolge) |
+| Kamera | K5 | **Astra-b** „Der Unterschied“ | 87 | K4 = V2; Astra-a 86 |
+| Ich | K2 | **V4** (Claude) | 87 | K1 = V2, 86 |
+
+Folgerung (Annahme, Abstimmung bis 3 Runden): Frage und Ergebnis bleiben V2. Für Heute, Themen, Kamera, Ich wartet die Entscheidung auf Astras
+Blindbewertung derselben Tafeln (frage-design-fuehrerschein-v2-1). Nennen beide denselben Platz 1 → einbauen. Sonst Runde 2.
+Sofort umgesetzt werden nur Fehlerkorrekturen/Ideen ohne Streit (Liste oben: Prüfungsregel zwei 5-Punkte-Fehler sichtbar, Themen nach „zuerst üben“).
