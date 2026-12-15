@@ -44,7 +44,7 @@
   "stand": "Testversion „Valtago“ (neuer Name, Symbol, leichtes Design, Astra-Runde-1-Ergebnis) bei TestFlight, 15.12.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
-  "naechstes": "Blindtest Claude + Astra zum leichten Design (Standard 23:25), Platz 1 einbauen; Store-Texte auf Valtago.",
+  "naechstes": "Blindtest leichtes Design (Claude + Astra) auswerten, Platz 1 einbauen, Prüflauf + TestFlight.",
   "niels_muss": "Nichts nötig; Testversion in der TestFlight-App ansehen, wenn Sie mögen. Vor der Einreichung: Ihr Ja (Frage auf der Seite).",
   "meilensteine": [
     {
@@ -592,7 +592,25 @@
       "status": "laeuft",
       "datum": "2026-12-15",
       "stunden": 4,
-      "ergebnis": "Claude-Fassung „Valtago leicht“ eingebaut (13ba4c63, Akzent Signalrot); Prüflauf CI 49410590692; Astra-Blindtest offen"
+      "ergebnis": "Claude-Fassung „Valtago leicht“ eingebaut; Blindtest Runde 3 läuft (15.12.): 8 Bildschirme nachgebaut (Apps/Kartenwert/entwuerfe/v2/ist/), Astra-Auftrag frage-design-kartenwert-3 eingereiht, Claude-Unter-Agent prüft blind."
+    },
+    {
+      "nr": 41,
+      "titel": "Store-Texte 8 Sprachen auf Valtago (Name, Untertitel, Fließtext)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "stunden": 0.5,
+      "stunden_ist": 0.5,
+      "ergebnis": "STORE.md umgestellt, Längen nachgezählt (Commit 9d1779cc)."
+    },
+    {
+      "nr": 42,
+      "titel": "Aufräumen: unbenutzte Encode-Schriften und UIAppFonts entfernen",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "stunden": 0.3,
+      "stunden_ist": 0.3,
+      "ergebnis": "Entfernt, Test angepasst; Prüflauf CI 49442572652 läuft."
     }
   ]
 }

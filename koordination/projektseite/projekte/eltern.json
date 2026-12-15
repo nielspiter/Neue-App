@@ -1,17 +1,17 @@
 {
  "id": "eltern",
- "name": "Getrennte Eltern",
+ "name": "Getrennte Eltern (Alternio)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
  "leitbild": "OurFamilyWizard (Co-Parenting-Führer US); Abgleich TalkingParents, 2houses, Elterntakt (DE)",
  "kurz": "„Pendelplan“ (Arbeitsname): Umgangsplan, Übergaben, Ausgaben mit Saldo, Kinder-Infos nur auf dem iPhone; Foto von Elternbrief/Beleg wird Termin/Ausgabe.",
- "aktualisiert": "2026-12-14 23:15 Wien",
+ "aktualisiert": "2026-12-15 03:00 Wien",
  "von": "1 App-Programmierung › Getrennte Eltern (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 45,
- "stand": "App baut grün (32 Tests), Platz-1-Bildschirme mit Stil „Zeitkarte“ eingebaut; Astra (Name, Entwürfe) ausstehend.",
+ "fortschritt": 50,
+ "stand": "Name Alternio und Design-Platz 1 mit Astra abgestimmt (vorab freigegeben); Einbau läuft. App baut grün (32 Tests).",
  "stand_datum": "2026-12-14",
- "naechstes": "Astra-Ergebnisse abstimmen und einbauen, Symbol, Schulferien-Daten, TestFlight.",
+ "naechstes": "Abstimmungsergebnis einbauen, Prüflauf, Symbol, Schulferien, TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -117,19 +117,19 @@
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Astra: eigene Entwürfe (≥ 3 Grundstile, 2 Varianten je Bildschirm) + Name/Symbol",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Aufträge frage-name-eltern-1 und frage-design-eltern-entwurf-1 in der Warteschlange",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Astra: 3 Grundstile, 16 Varianten; Name 3 Runden",
    "link": ""
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Bewertung A–F mit zweitem Prüfer, Abstimmung Claude + Astra bis 3 Runden, Platz 1",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "2 Runden: Zeitkarte; Platz 1 je Bildschirm (5× Claude, 2× Astra X, 1× Hybrid)",
+   "link": "claude/eltern-leitbild:Apps/Pendelplan/entwuerfe/abstimmung-ergebnis.md"
   },
   {
    "nr": 14,
@@ -279,9 +279,9 @@
    "nr": 30,
    "phase": "Entwürfe",
    "titel": "Name international (Claude + Astra, Prüfung Marken/Domains/8 Sprachen)",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Claude: 1 Tando, 2 Bicasa, 3 Ambilo (vorläufig); Astra ausstehend",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Alternio (Einigung Claude + Astra nach 3 Runden)",
    "link": "claude/eltern-leitbild:Apps/Pendelplan/marke/"
   },
   {
