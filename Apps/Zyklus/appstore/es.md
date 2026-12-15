@@ -1,0 +1,106 @@
+# Calendula: textos App Store español (es-ES)
+
+Borrador, no enviado. Solo se envía según la regla de publicación de la Messlatte y con el sí del propietario.
+
+## Name
+
+Calendula
+
+## Untertitel
+
+Regla y fertilidad, en privado
+
+## Werbetext
+
+Anota tu regla con un toque, mira la próxima como un intervalo honesto y lleva un informe en PDF a tu ginecóloga. Sin cuenta, sin nube, sin IA.
+
+## Beschreibung
+
+Calendula es un diario para tu regla y para cuando buscas embarazo. Tú anotas lo que notas; Calendula calcula, de forma que puedas seguirlo, cuándo llegará aproximadamente tu próxima regla y te prepara un informe para tu ginecóloga. Sin cuenta, sin nube, sin IA, sin servidor.
+
+ANOTAR EN SEGUNDOS
+• «Mi regla ha empezado hoy»: un solo toque en la pantalla de inicio.
+• Sangrado en cuatro niveles, manchado incluido.
+• Casi 40 síntomas agrupados: estado de ánimo, cuerpo y dolor, flujo, sueño y energía, digestión y apetito, sexo y deseo, píldora. Además, una nota.
+• Añade o corrige reglas anteriores en el calendario.
+
+LA REGLA DEL CICLO
+Tu ciclo como una regla graduada: dónde estás hoy, cuándo tuviste la regla y cuándo llegará aproximadamente la próxima. La encuentras en el inicio, en el calendario y en el historial, donde cada ciclo aparece como una barra en la misma escala. De un vistazo ves cuánto duran tus ciclos y cuánto varían.
+
+PREVISIÓN COMO INTERVALO
+• Tu próxima regla como intervalo, por ejemplo «Inicio previsto del 18 al 20 dic.», en lugar de un día aparentemente exacto.
+• Calculada con la media de tus últimos seis ciclos como máximo. Si tus ciclos varían mucho, el intervalo se amplía y la app te lo indica.
+• Días fértiles y ovulación, siempre marcados como «estimados».
+• Calendario con leyenda: regla, previsión, días fértiles, ovulación y tus registros.
+
+BUSCAR EMBARAZO
+• Elige el objetivo «Buscar embarazo» y anota temperatura basal, test de ovulación (LH) y test de embarazo.
+• Con Premium: temperatura y test LH analizados a lo largo de tus ciclos.
+• Tras un test de embarazo positivo, Calendula pausa la previsión.
+
+UN INFORME PARA TU GINECÓLOGA
+• Un PDF con la duración de los ciclos, la duración de la regla y los síntomas frecuentes. Los tres últimos ciclos son gratis.
+• Exporta todos tus registros como tabla (CSV) cuando quieras, también gratis.
+• El informe solo sale de tu iPhone si tú misma lo compartes.
+
+RECORDATORIOS
+Regla en dos días, inicio de los días fértiles, píldora diaria a la hora que elijas. Los recordatorios funcionan solo en este iPhone. Nunca hay notificaciones publicitarias.
+
+OCHO IDIOMAS
+Español, alemán, inglés, francés, italiano, portugués, neerlandés y polaco. Cambia el idioma cuando quieras en la app, en Yo → Idioma.
+
+TUS DATOS
+• Sin cuenta, sin servidor, sin sincronización en la nube, sin IA, sin publicidad, sin rastreo.
+• Tus registros se guardan solo en este iPhone y, si la tienes activada, en tu propia copia de seguridad del dispositivo (copia de iCloud u ordenador).
+• Nosotros no vemos ninguno de tus datos. Puedes exportarlo o borrarlo todo tú misma en Yo.
+
+IMPORTANTE
+Calendula es un diario, no un producto sanitario. La previsión, la ovulación y los días fértiles se estiman solo según el calendario. No apto como método anticonceptivo. No ofrece diagnósticos. Si tienes molestias o dudas, consulta a un médico. Calendula está pensada para personas a partir de 16 años.
+
+PREMIUM
+• Siempre gratis: registros ilimitados, calendario, previsión, recordatorios, informe de los tres últimos ciclos, exportación en tabla.
+• Con Premium: patrones de todos los ciclos, informe de todos los ciclos, análisis para buscar embarazo (temperatura y test LH).
+• 35,99 € al año con 7 días de prueba gratis para nuevas suscripciones, o 6,99 € al mes. Sin plan semanal. Antes de comprar ves la fecha del primer cargo.
+• La suscripción se renueva automáticamente si no la cancelas al menos 24 horas antes de que termine el periodo actual. Tras los 7 días gratis se cobra el precio anual si no cancelas antes. Cancelar: en la app, en Yo → Gestionar o cancelar suscripción, o en Ajustes del iPhone → tu nombre → Suscripciones. El pago se realiza con tu cuenta de Apple.
+• Condiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+• Privacidad: https://nielspiter.github.io/Neue-App/zyklus/privacy.html
+
+## Schlüsselwörter
+
+periodo,ciclo,menstrual,calendario,ovulación,fértiles,temperatura,basal,píldora,ginecóloga,spm
+
+## Neu in dieser Version
+
+Primera versión de Calendula: anota tu regla con un toque, la regla del ciclo, una previsión como intervalo, un informe en PDF para tu ginecóloga y ocho idiomas. Todo se queda en tu iPhone.
+
+## Datenschutz-Etiketten
+
+App Store Connect → App-Datenschutz: **„Daten werden nicht erfasst“ (Data Not Collected).** Gilt für alle Sprachen (Einstellung ist nicht übersetzt).
+Begründung: Einträge, Temperaturen und Notizen liegen nur auf dem Gerät (SwiftData) und in der eigenen Geräte-Sicherung der Nutzerin;
+kein Server, kein Konto, keine KI, keine Analyse- oder Werbe-SDKs, `PrivacyInfo.xcprivacy` ohne erhobene Daten. Bericht und CSV verlassen
+das Gerät nur, wenn die Nutzerin sie selbst teilt (das ist laut Apple keine Erhebung durch den Entwickler). Käufe laufen über Apple (StoreKit).
+Vor dem Einreichen prüfen, dass kein Kern-Baustein Daten sendet (z. B. Absturzberichte oder Fehlerprotokolle an einen Dienst).
+
+## Alterseinstufung
+
+Antworten im Fragebogen von App Store Connect (neues Apple-System 2025: 4+, 9+, 13+, 16+, 18+; gilt für alle Sprachen):
+- Medizinische oder behandlungsbezogene Inhalte: **selten/schwach** (Zyklusphasen, geschätzte fruchtbare Tage, Hinweise „zur Ärztin“; keine Behandlung, keine Diagnose).
+- Gesundheits- oder Wellness-Themen: **Ja**.
+- Anzügliche oder Erwachsenen-Themen: **selten/schwach** (Tagebuch-Einträge „Sex mit/ohne Schutz“, „Lust“ als Wort, keine Bilder).
+- Sexuelle Inhalte oder Nacktheit, Gewalt, Glücksspiel, Alkohol/Drogen, Schimpfwörter: **keine**.
+- Nutzer-Inhalte für andere, Nachrichten, Chat, offener Internetzugang, Werbung: **nein**.
+Ergebnis des Fragebogens voraussichtlich 13+ (altes System 12+). Empfehlung: in App Store Connect auf **16+ anheben**, passend zur Altersabfrage
+in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeigt App Store Connect nach dem Ausfüllen.
+
+## Zeichenzählung
+
+Gezählt mit Python am 15.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+
+| Feld | Länge | Grenze | ok |
+|---|---|---|---|
+| Name | 9 | 30 | ja |
+| Untertitel | 30 | 30 | ja |
+| Werbetext | 143 | 170 | ja |
+| Beschreibung | 3888 | 4000 | ja |
+| Schlüsselwörter | 98 Bytes | 100 | ja |
+| Neu in dieser Version | 189 | 4000 | ja |

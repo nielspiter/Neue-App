@@ -20,7 +20,7 @@ Log your period in one tap, see the next one as an honest date range and take a 
 Calendula is a diary for your period and for trying to conceive. You note what you notice; Calendula works out, in a way you can follow, roughly when your next period is due, and gives you a report to take to your gynaecologist. No account, no cloud, no AI, no server.
 
 QUICK TO LOG
-• "Period starts today": one tap on the home screen.
+• "My period started today": one tap on the home screen.
 • Bleeding in four levels, including spotting.
 • Almost 40 symptoms in groups: mood, body and pain, discharge, sleep and energy, digestion and appetite, sex and desire, pill. Plus a note.
 • Add or correct past periods in the calendar.
@@ -73,3 +73,35 @@ cycle,tracker,menstrual,calendar,ovulation,fertile,fertility,bbt,temperature,lh,
 ## Neu in dieser Version
 
 The first version of Calendula: log your period in one tap, the cycle ruler, a forecast shown as a range, a PDF report for your gynaecologist and eight languages. Everything stays on your iPhone.
+
+## Datenschutz-Etiketten
+
+App Store Connect → App-Datenschutz: **„Daten werden nicht erfasst“ (Data Not Collected).** Gilt für alle Sprachen (Einstellung ist nicht übersetzt).
+Begründung: Einträge, Temperaturen und Notizen liegen nur auf dem Gerät (SwiftData) und in der eigenen Geräte-Sicherung der Nutzerin;
+kein Server, kein Konto, keine KI, keine Analyse- oder Werbe-SDKs, `PrivacyInfo.xcprivacy` ohne erhobene Daten. Bericht und CSV verlassen
+das Gerät nur, wenn die Nutzerin sie selbst teilt (das ist laut Apple keine Erhebung durch den Entwickler). Käufe laufen über Apple (StoreKit).
+Vor dem Einreichen prüfen, dass kein Kern-Baustein Daten sendet (z. B. Absturzberichte oder Fehlerprotokolle an einen Dienst).
+
+## Alterseinstufung
+
+Antworten im Fragebogen von App Store Connect (neues Apple-System 2025: 4+, 9+, 13+, 16+, 18+; gilt für alle Sprachen):
+- Medizinische oder behandlungsbezogene Inhalte: **selten/schwach** (Zyklusphasen, geschätzte fruchtbare Tage, Hinweise „zur Ärztin“; keine Behandlung, keine Diagnose).
+- Gesundheits- oder Wellness-Themen: **Ja**.
+- Anzügliche oder Erwachsenen-Themen: **selten/schwach** (Tagebuch-Einträge „Sex mit/ohne Schutz“, „Lust“ als Wort, keine Bilder).
+- Sexuelle Inhalte oder Nacktheit, Gewalt, Glücksspiel, Alkohol/Drogen, Schimpfwörter: **keine**.
+- Nutzer-Inhalte für andere, Nachrichten, Chat, offener Internetzugang, Werbung: **nein**.
+Ergebnis des Fragebogens voraussichtlich 13+ (altes System 12+). Empfehlung: in App Store Connect auf **16+ anheben**, passend zur Altersabfrage
+in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeigt App Store Connect nach dem Ausfüllen.
+
+## Zeichenzählung
+
+Gezählt mit Python am 15.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+
+| Feld | Länge | Grenze | ok |
+|---|---|---|---|
+| Name | 9 | 30 | ja |
+| Untertitel | 26 | 30 | ja |
+| Werbetext | 167 | 170 | ja |
+| Beschreibung | 3662 | 4000 | ja |
+| Schlüsselwörter | 100 Bytes | 100 | ja |
+| Neu in dieser Version | 195 | 4000 | ja |

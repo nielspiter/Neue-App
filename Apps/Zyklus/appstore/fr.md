@@ -16,31 +16,31 @@ Note tes règles en un geste, vois les prochaines sous forme de période honnêt
 
 ## Beschreibung
 
-Calendula est un journal pour tes règles et ton projet bébé. Tu notes ce que tu observes ; Calendula en déduit, de façon transparente, quand tes prochaines règles devraient arriver à peu près, et te prépare un rapport pour ta gynécologue. Sans compte, sans cloud, sans IA, sans serveur.
+Calendula est un journal pour tes règles et ton projet bébé. Tu notes ce que tu observes ; Calendula en déduit, de façon transparente, la date approximative de tes prochaines règles et te prépare un rapport pour ta gynécologue. Sans compte, sans cloud, sans IA, sans serveur.
 
 NOTER EN QUELQUES SECONDES
-• « Mes règles commencent aujourd'hui » : un seul geste sur l'écran d'accueil.
+• « Mes règles ont commencé aujourd'hui » : un seul geste sur l'écran d'accueil.
 • Saignement sur quatre niveaux, spotting compris.
-• Près de 40 signes classés par thème : humeur, corps et douleurs, pertes, sommeil et énergie, digestion et appétit, sexualité et libido, pilule. Plus une note.
+• Près de 40 signes par thème : humeur, corps et douleurs, pertes, sommeil et énergie, digestion et appétit, sexualité et libido, pilule. Plus une note.
 • Ajoute ou corrige tes règles passées dans le calendrier.
 
 LA RÈGLE DU CYCLE
-Ton cycle présenté comme une règle graduée : où tu en es aujourd'hui, quand tes règles ont eu lieu et quand les prochaines devraient arriver. Tu la retrouves sur l'accueil, dans le calendrier et dans l'historique, où chaque cycle apparaît comme une barre sur la même échelle. D'un coup d'œil, tu vois la longueur de tes cycles et leurs variations.
+Ton cycle comme une règle graduée : où tu en es aujourd'hui, quand tes règles ont eu lieu et quand les prochaines devraient arriver. Tu la retrouves sur l'accueil, dans le calendrier et dans l'historique, où chaque cycle apparaît comme une barre sur la même échelle.
 
 UNE PRÉVISION SOUS FORME DE PÉRIODE
 • Tes prochaines règles annoncées sur une période, par exemple « Début prévu du 18 au 20 déc. », plutôt qu'un jour faussement précis.
-• Calcul à partir de la moyenne de tes six derniers cycles au maximum. Si tes cycles varient beaucoup, la période s'élargit et l'app te le dit.
+• Calculée sur la moyenne de tes six derniers cycles au plus. Si tes cycles varient beaucoup, la période s'élargit et l'app te le dit.
 • Jours fertiles et ovulation, toujours indiqués comme « estimés ».
 • Un calendrier avec légende : règles, prévision, jours fertiles, ovulation et tes saisies.
 
 PROJET BÉBÉ
-• Choisis l'objectif « Projet bébé » et note ta température basale, tes tests d'ovulation (LH) et tes tests de grossesse.
+• Choisis l'objectif « Désir d'enfant » et note ta température basale, tes tests d'ovulation (LH) et tes tests de grossesse.
 • Avec Premium : température et tests LH analysés sur l'ensemble de tes cycles.
 • Après un test de grossesse positif, Calendula met la prévision en pause.
 
 UN RAPPORT POUR TA GYNÉCOLOGUE
 • Un PDF avec la durée des cycles, la durée des règles et les signes fréquents. Les trois derniers cycles sont gratuits.
-• Exporte toutes tes saisies en tableau (CSV) quand tu veux, gratuitement aussi.
+• Exporte toutes tes saisies en tableau (CSV), gratuitement aussi.
 • Le rapport ne quitte ton iPhone que si tu le partages toi-même.
 
 RAPPELS
@@ -50,9 +50,9 @@ HUIT LANGUES
 Français, allemand, anglais, espagnol, italien, portugais, néerlandais et polonais. Change de langue à tout moment dans l'app, sous Moi → Langue.
 
 TES DONNÉES
-• Pas de compte, pas de serveur, pas de synchronisation cloud, pas d'IA, pas de publicité, pas de pistage.
-• Tes saisies sont enregistrées uniquement sur cet iPhone et, si tu l'as activée, dans ta propre sauvegarde de l'appareil (sauvegarde iCloud ou ordinateur).
-• Nous ne voyons aucune de tes données. Tu peux tout exporter ou tout supprimer toi-même sous Moi.
+• Ni compte, ni serveur, ni synchronisation cloud, ni IA, ni publicité, ni pistage.
+• Tes saisies restent uniquement sur cet iPhone et, si tu l'as activée, dans ta propre sauvegarde de l'appareil (sauvegarde iCloud ou ordinateur).
+• Nous ne voyons aucune de tes données. Tu peux tout exporter ou supprimer toi-même sous Moi.
 
 IMPORTANT
 Calendula est un journal, pas un dispositif médical. Prévisions, ovulation et jours fertiles sont uniquement estimés d'après le calendrier. Ne convient pas à la contraception. Aucun diagnostic. En cas de symptômes ou de questions, consulte un médecin. Calendula s'adresse aux personnes de 16 ans et plus.
@@ -72,3 +72,35 @@ cycle,menstruel,calendrier,ovulation,fertilité,journal,température,basale,pilu
 ## Neu in dieser Version
 
 Première version de Calendula : noter ses règles en un geste, la règle du cycle, une prévision sous forme de période, un rapport PDF pour ta gynécologue et huit langues. Tout reste sur ton iPhone.
+
+## Datenschutz-Etiketten
+
+App Store Connect → App-Datenschutz: **„Daten werden nicht erfasst“ (Data Not Collected).** Gilt für alle Sprachen (Einstellung ist nicht übersetzt).
+Begründung: Einträge, Temperaturen und Notizen liegen nur auf dem Gerät (SwiftData) und in der eigenen Geräte-Sicherung der Nutzerin;
+kein Server, kein Konto, keine KI, keine Analyse- oder Werbe-SDKs, `PrivacyInfo.xcprivacy` ohne erhobene Daten. Bericht und CSV verlassen
+das Gerät nur, wenn die Nutzerin sie selbst teilt (das ist laut Apple keine Erhebung durch den Entwickler). Käufe laufen über Apple (StoreKit).
+Vor dem Einreichen prüfen, dass kein Kern-Baustein Daten sendet (z. B. Absturzberichte oder Fehlerprotokolle an einen Dienst).
+
+## Alterseinstufung
+
+Antworten im Fragebogen von App Store Connect (neues Apple-System 2025: 4+, 9+, 13+, 16+, 18+; gilt für alle Sprachen):
+- Medizinische oder behandlungsbezogene Inhalte: **selten/schwach** (Zyklusphasen, geschätzte fruchtbare Tage, Hinweise „zur Ärztin“; keine Behandlung, keine Diagnose).
+- Gesundheits- oder Wellness-Themen: **Ja**.
+- Anzügliche oder Erwachsenen-Themen: **selten/schwach** (Tagebuch-Einträge „Sex mit/ohne Schutz“, „Lust“ als Wort, keine Bilder).
+- Sexuelle Inhalte oder Nacktheit, Gewalt, Glücksspiel, Alkohol/Drogen, Schimpfwörter: **keine**.
+- Nutzer-Inhalte für andere, Nachrichten, Chat, offener Internetzugang, Werbung: **nein**.
+Ergebnis des Fragebogens voraussichtlich 13+ (altes System 12+). Empfehlung: in App Store Connect auf **16+ anheben**, passend zur Altersabfrage
+in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeigt App Store Connect nach dem Ausfüllen.
+
+## Zeichenzählung
+
+Gezählt mit Python am 15.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+
+| Feld | Länge | Grenze | ok |
+|---|---|---|---|
+| Name | 9 | 30 | ja |
+| Untertitel | 30 | 30 | ja |
+| Werbetext | 154 | 170 | ja |
+| Beschreibung | 3965 | 4000 | ja |
+| Schlüsselwörter | 100 Bytes | 100 | ja |
+| Neu in dieser Version | 196 | 4000 | ja |
