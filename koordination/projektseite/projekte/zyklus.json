@@ -1,8 +1,8 @@
 {
- "stand": "Name „Calendula“ und helles Design (Standard 23:25) mit Astra abgestimmt; App wird auf v3.1 umgebaut; Prüflauf 4 läuft. TestFlight wartet auf App-ID/App-Eintrag bei Apple.",
+ "stand": "Calendula (vorher Zyklusbuch) im hellen Design gebaut: Prüflauf grün (31 Tests). Bildschirmfotos laufen, App-Store-Texte in 8 Sprachen in Arbeit. TestFlight wartet auf App-ID/App-Eintrag bei Apple.",
  "stand_datum": "2026-12-15",
  "ampel": "gruen",
- "fortschritt": 60,
+ "fortschritt": 70,
  "naechstes": "v3.1 + Name/Symbol einbauen, Prüflauf, dann TestFlight (sobald App-Eintrag da ist).",
  "niels_muss": "Für die Testversion: in App Store Connect einen App-Eintrag für com.nielspiter.zyklus anlegen und den Workflow „Apple einrichten“ einmal starten (oder freigeben).",
  "leitbild": "Flo",
@@ -343,10 +343,10 @@
    "nr": 24,
    "phase": "Marke",
    "titel": "App-Symbol: je ≥ 3 Entwürfe Claude + Astra, Probebild Startbildschirm, Abstimmung",
-   "status": "laeuft",
+   "status": "erledigt",
    "stunden": 2,
-   "datum": "",
-   "ergebnis": "Symbol im neuen Standard: Zykluslineal in Koralle auf Weiß (in Arbeit)"
+   "datum": "2026-12-15",
+   "ergebnis": "Zykluslineal in Koralle auf Weiß (Apps/Zyklus/marke/calendula-icon.png)"
   },
   {
    "nr": 25,
@@ -456,8 +456,8 @@
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Lauf 49327815107 grün: Bau + 13 Tests ohne Fehler (Stil Taschenkalender)",
+   "datum": "2026-12-15",
+   "ergebnis": "Lauf 49450015359 grün: Calendula v3.1, 31 Tests ohne Fehler",
    "link": "",
    "stunden": 2,
    "stunden_ist": 0.5
@@ -486,9 +486,9 @@
    "nr": 38,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "8 Sprachen in Arbeit (Apps/Zyklus/appstore/)",
    "link": "",
    "stunden": 1.5
   },
@@ -598,6 +598,10 @@
  "verlauf": [
   {
    "datum": "2026-12-15",
+   "text": "Prüflauf grün mit Name Calendula und Design v3.1 (31 Tests); Bildschirmfotos gestartet."
+  },
+  {
+   "datum": "2026-12-15",
    "text": "Name Calendula und helles Design mit Astra abgestimmt; Umbau v3.1 läuft."
   },
   {
@@ -641,6 +645,6 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-15 03:25 Wien",
+ "aktualisiert": "2026-12-15 04:20 Wien",
  "von": "1 App-Programmierung › Zyklus & Baby (Konto 2)"
 }
