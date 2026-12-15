@@ -58,3 +58,16 @@ Hinweise: Eine Konto-1-Sitzung hat parallel an diesem Zweig gearbeitet (Frage an
 ## Stand Teil 2 (15.12.2026 ca. 03:30 Wien)
 Erledigt: Anzeigename Etapio; Logo Runde 1 (Claude, Astra eingereiht); gemeinsame Wahl alle-2/-3 eingebaut; Stil aus Foto, Farbkarte teilen, Bewertungsbitte; erster Prüflauf grün.
 Nächste Schritte: (1) ✅ Logo gesetzt; Astra `frage-logo-wohnidee-2` nur noch auf abweichenden Feinschliff prüfen; (2) ✅ alle-1/-4 ausgewertet, Stil & Budget auf E umgebaut (Bau-Lauf 2 grün, 49445450154); ✅ Profil auf V2 (D) umgebaut, Bau-Lauf 3 grün (49453375516) – Bild `entwuerfe/v4/bilder/grundriss-Profil-V2.jpg`, Astra-Verbesserung in `frage-design-wohnidee-alle-4.md` (cznay1); (3) TestFlight vorbereiten (Aufgabe 22.3 App-Eintrag wartet auf Steuerung/Inhaber); (4) Store-Bildschirmfotos. Höchstens 3 Bau-Läufe am Tag; reine Text-Stände mit [skip ci].
+
+## Übergabe an Teil 3 (15.12.2026 ca. 08:40 Wien)
+Erledigt in Teil 2: Anzeigename Etapio (App, 8 Sprachen, Store, Hilfe); App-Symbol „Stufenregal“ (Claude + Astra einig, hell + dunkel, `marke/logo.md`);
+ALLE Bildschirme nach gemeinsamer Wahl Claude + Astra gebaut (`entwuerfe/abstimmung.md`: Start M, Stil & Budget E, Ergebnis P1 + Budget-Vergleich, Menüleiste P1,
+Meine Räume E, Fahrplan M + „Als erledigt abhaken“, Profil V2); neue Funktionen Stil aus Foto (Proxy `style_source=photo`), Farbkarte teilen/kopieren,
+Bewertungsbitte nach erledigten Schritten; 3 Bau-Läufe grün (49437807275, 49445450154, 49453375516); Bildschirmfotos `docs/screenshots/Wohnidee-*` (Läufe 49477685122, 49479822140).
+Eigene `scripts/aktive_apps.txt` (nur Wohnidee) gilt NUR auf diesem Zweig – beim Einmischen nicht übernehmen.
+Nächste Schritte:
+1. Astra `frage-logo-wohnidee-2` (cznay1 docs/qualitaet/gegenlesen/) lesen, sobald da: nur abweichenden Feinschliff übernehmen (SVG `marke/logo/etapio-E-*.svg`, PNG neu mit Playwright wie in VERLAUF, `Resources/Assets.xcassets/AppIcon.appiconset/icon*.png`), Zeile in anfrage.txt auskommentieren.
+2. Store-Foto „Ergebnis“: Etikett „Beispiel-Vorschlag (Demo)“ und blauer Platzhalter statt Raumfoto – für Store-Fotos ein echtes Beispiel-Raumbild (eigene Grafik, keine fremden Bilder) zeigen; prüfen, ob der Kern ein Beispielfoto je App erlaubt (nicht am Kern ändern; sonst als Wunsch an Steuerung). Profil: „3 von 3 übrig“ steht doppelt (Kopfzeile + Kästchen) – Kästchen-Beschriftung im Gratis-Block weglassen.
+3. TestFlight: wartet auf App-Eintrag bei Apple (BITTE an Steuerung c187a6ac auf cznay1). Danach `testflight.yml` für Wohnidee.
+4. Store-Texte gegenlesen lassen (zweites Modell / `qa/frei_llm.py`), Proxy-Rezept beim nächsten Proxy-Veröffentlichen mitnehmen (Steuerung).
+Grenzen: höchstens 3 Bau-Läufe am Tag; reine Text-Stände [skip ci]; Kern nie ändern; Apple-Einreichung nur mit Ja des Inhabers.
