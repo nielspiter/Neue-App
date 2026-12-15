@@ -4,6 +4,23 @@ Zweig: `claude/kichat-leitbild` (von hebc7k). Regeln: koordination/start/kichat.
 Projektseite: koordination/projektseite/projekte/kichat.json · Entscheidungen: koordination/entscheidungen/kichat.md · Hürden: koordination/HUERDEN.md (Zeilen kichat).
 Wecker „Wecker › KI-Chat (stündlich)“: trig_01JWT7gEjyxLCBGfCQ9FD3Bv (zeigt nach der Übergabe auf „KI-Chat (Teil 2)“).
 
+## Teil 3 – zuerst lesen (Stand 15.12.2026 ~03:00 Wien, Teil 2 endet)
+Prüflauf 49345791463 (Commit bb0d8c9f, Rätselheft) GRÜN. Spätere Commits (MicIntroSheet, Abo-Hinweis) sind noch nicht kompiliert.
+NEU und VORRANGIG: koordination/DESIGN_STANDARD.md (14.12. 23:25, Vorrang vor allem) + koordination/WUENSCHE_INHABER.md (jede Runde lesen).
+Unser Grundstil „Rätselheft“ (Arvo-Serife, 3-px-Rahmen, Stempel, Lochrand-Zettel) ist danach VERBOTEN (Stempel, Papier, dicke Rahmen, Serifen-Titel).
+Nächste Schritte:
+1. Neu-Gestaltung nach DESIGN_STANDARD: Weiß/kühles Grau, feine Karten (Radius 16–24), SF Pro, EINE eigene Akzentfarbe (Stilregister prüfen,
+   keine Doppelung; Vorschlag Kobaltblau #1F44D6 behalten, falls frei, sonst Himmelblau), große Schrift für Ältere bleibt. Betrugs-Check-Ampel ohne „Stempel“
+   (z. B. feiner Farbbalken/Ampel-Punkt mit Wort). Claude ≥ 3 + Astra ≥ 3 Grundstile, Blindtest (Abschnitt 4), bis 3 Runden, Platz 1 sofort einbauen.
+   Nur Style.swift/Parts.swift zentral ändern (Look-Werte, PaperNote, Stamp, PunchedEdge, SideBarBox); Schriften Arvo/Inclusive Sans entfernen (project.yml, Resources/Fonts).
+   Ergebnis als koordination/projektseite/fragen/kichat-entwuerfe-v2.json. Altes Logo „Stempel“ ebenfalls neu.
+2. Name: Astra-Ergebnis docs/qualitaet/gegenlesen/frage-marke-nachgefragt-1.md (Favorit „Foluma“, dann Lampio, Rivelo; rät von Sicherheits-Namen ab).
+   Claude-Favorit „Klarilo“. Runde 2: blinde gemeinsame Bewertung (anfrage.txt-Zeile), dann übernehmen, App umbenennen, in WUENSCHE_INHABER.md eintragen.
+   Astra-Design-Ergebnis: docs/qualitaet/gegenlesen/frage-design-nachgefragt-entwurf-1.md (nach altem Stil – nur Aufbau-Ideen verwerten).
+3. Danach Prüflauf (ohne [skip ci]), bei Grün TestFlight (testflight.yml).
+4. Astra Store-Texte: frage-store-nachgefragt-1 → Ergebnis einarbeiten in Apps/Nachgefragt/STORE.md (PL: Anrede angleichen).
+Videos: Bremse 250 $ – keine weiteren (Nachbestellung zurückgezogen). Wecker: siehe unten (auf Teil 3 umgestellt).
+
 ## Teil 2 (ab 14.12.2026 ~22:00 Wien)
 - 22:15: 45 Video-Auswertungen gegen das Soll geprüft (SOLL.md Abschnitt 15). Neu: MicIntroSheet.swift (Erklärseite vor Apples Mikrofon-Abfrage,
   SpeechBridge.needsAsking), Abo-Hinweis im Profil (profile.sub.*). Texte 192 Schlüssel. Noch nicht kompiliert (Prüflauf 49345791463 hängt in der Warteschlange).
