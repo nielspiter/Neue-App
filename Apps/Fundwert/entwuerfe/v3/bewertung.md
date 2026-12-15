@@ -51,3 +51,11 @@ Sicherheit als Bildzeichen; Foto-Reiter/„Fragen“-Doppelbedeutung; Logo „[-
 **Claude-Platz 1: Wertklammer Orange (#CC3F0B)** → eingebaut (15.12. ca. 02:30 Wien): `WertKlammer`/`KlammerPaar` in `Inventar.swift`, Ergebnis/Detail groß,
 Start-Karte und Sammlungs-Summe mit Klammer, Listen ohne; `InvFont.wert` Regular; App-Symbol/AccentColor #CC3F0B. Astra Runde 2 (`frage-prio-design-fundwert-v2-2`)
 entscheidet Kobalt ⇄ Orange mit; bei Astra „Kobalt“ → Runde 3 (letzte), sonst einig.
+
+## Astra Runde 2 (`astra/antwort-runde2.md`) – **EINIG: Wertklammer Orange #CC3F0B**
+Astra: Orange 4,35 · Kobalt 4,15 · Galerie dahinter. „Claude hatte mit der wärmeren Farbrichtung recht … Wertklammer Orange: einig. Keine vierte Stilrunde.“
+Verbindliche Regel: ein adaptives Bauteil; Vorrang Betrag → Lesbarkeit → Spanne → Klammer; „[ 80–140 € ]“ → ohne Klammer → zweizeilig „von/bis“;
+VoiceOver „Geschätzter Wert: 80 bis 140 Euro“; Klammer in Fragen entfernen; Losnummern entfallen; Galerie und Kobalt nicht weiterverfolgen.
+Umgesetzt 15.12. ca. 03:30 Wien: `WertKlammer(estimate:)` mit `ViewThatFits`, Texte `inv.value.from/to/a11y` in 8 Sprachen, Losmarke aus Start/Fragen entfernt.
+Offen (Astra 3–5): Zusatzfoto-Hinweis je Objektart (Kern-Aufnahme), KI-Antworten ohne unbelegte Preisgrenzen (Proxy-Rezept prüfen),
+Datenschutztext gegen tatsächlichen Datenfluss prüfen (KI-Anbieter-Aufbewahrung!) – keine Aussage „nicht gespeichert“ ohne Beleg.

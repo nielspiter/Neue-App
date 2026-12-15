@@ -979,3 +979,6 @@
 "inv.shot.4" = "Foto 4 · optioneel: schade of reparatie";
 "inv.lot" = "Kavel %@";
 "inv.lot.a11y" = "Kavelnummer %@";
+"inv.value.from" = "van %@";
+"inv.value.to" = "tot %@";
+"inv.value.a11y" = "Geschatte waarde: %1$@ tot %2$@";

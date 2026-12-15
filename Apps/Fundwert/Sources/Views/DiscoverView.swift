@@ -266,7 +266,6 @@ private struct KarteiKarte: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                LosMarke(nummer: nummer)
                 Text(find.createdAt.formatted(.dateTime.day().month(.twoDigits).year().locale(FundLanguage.locale)))
                 Spacer()
                 if let category = find.analysis?.object.categoryTitle { Text(category) }
@@ -285,7 +284,7 @@ private struct KarteiKarte: View {
             }
             if let analysis = find.analysis, !Valuation.isValueUnclear(analysis) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    WertKlammer(text: Money.range(analysis.value.normalized), size: 26, style: .title2)
+                    WertKlammer(estimate: analysis.value, size: 26, style: .title2)
                     Stempel(text: T("inv.stamp.estimated"))
                 }
                 WertLineal(estimate: analysis.value, asking: find.askingPrice)

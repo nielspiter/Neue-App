@@ -124,7 +124,7 @@ struct CollectionView: View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("collection.total")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                WertKlammer(text: Money.range(totals.estimate.normalized), size: 32, style: .title)
+                WertKlammer(estimate: totals.estimate, size: 32, style: .title)
                 HStack(spacing: 10) {
                     StatTile(value: "\(totals.count)", label: T("collection.pieces"), systemImage: "square.grid.2x2.fill")
                     // Antippen öffnet das erste Stück mit offener Prüfung.

@@ -179,22 +179,39 @@ struct KlammerPaar: Shape {
     }
 }
 
-/// Wertspanne in der Wertklammer: leichte große Zahl, Klammern in der Akzentfarbe, wächst mit der Textgröße.
+/// Wertspanne in der Wertklammer – EIN gemeinsames, anpassungsfähiges Bauteil (verbindliche Regel aus der Abstimmung mit Astra, Runde 2):
+/// Vorrang hat immer der vollständige Betrag, dann Lesbarkeit, dann die verständliche Spanne, zuletzt die Klammer.
+/// Reihenfolge: „[ 80–140 € ]“ → ohne Klammern in einer Zeile → zweizeilig „von … / bis …“. Nie Ziffern abschneiden oder verkleinern.
 struct WertKlammer: View {
-    let text: String
+    let estimate: PriceEstimate
     var size: CGFloat = 44
     var style: Font.TextStyle = .largeTitle
 
+    private var value: PriceEstimate { estimate.normalized }
+    private var range: String { Money.range(value) }
+
+    private var zahl: some View {
+        Text(range).font(InvFont.wert(size, relativeTo: style)).foregroundStyle(Inv.ink).lineLimit(1).fixedSize()
+    }
+
     var body: some View {
-        Text(text)
-            .font(InvFont.wert(size, relativeTo: style))
+        ViewThatFits(in: .horizontal) {
+            zahl
+                .padding(.horizontal, max(6, size * 0.28))
+                .padding(.vertical, max(1, size * 0.04))
+                .overlay(KlammerPaar().stroke(Inv.stamp, style: StrokeStyle(lineWidth: max(1.5, size * 0.045), lineCap: .square))
+                    .accessibilityHidden(true))
+            zahl
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("inv.value.from", Money.format(value.low, currency: value.currency)))
+                Text(T("inv.value.to", Money.format(value.high, currency: value.currency)))
+            }
+            .font(InvFont.wert(size * 0.8, relativeTo: style))
             .foregroundStyle(Inv.ink)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .padding(.horizontal, max(6, size * 0.28))
-            .padding(.vertical, max(1, size * 0.04))
-            .overlay(KlammerPaar().stroke(Inv.stamp, style: StrokeStyle(lineWidth: max(1.5, size * 0.045), lineCap: .square)))
-            .accessibilityLabel(text)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("inv.value.a11y", Money.format(value.low, currency: value.currency), Money.format(value.high, currency: value.currency)))
     }
 }
 

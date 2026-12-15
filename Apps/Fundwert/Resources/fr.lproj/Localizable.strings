@@ -979,3 +979,6 @@
 "inv.shot.4" = "Photo 4 · facultative : dégât ou réparation";
 "inv.lot" = "Lot %@";
 "inv.lot.a11y" = "Numéro de lot %@";
+"inv.value.from" = "de %@";
+"inv.value.to" = "à %@";
+"inv.value.a11y" = "Valeur estimée : de %1$@ à %2$@";

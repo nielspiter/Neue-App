@@ -39,7 +39,7 @@ struct ValueRange: View {
             // Markenzeichen Wertklammer: geschätzte Spanne in offenen Klammern (Abstimmung Claude + Astra).
             // Klein (Listen, Karten) ohne Klammer, damit sie nicht wie Code wirkt (Claude-Prüfer Runde 4).
             if large {
-                WertKlammer(text: Money.range(value), size: 44, style: .largeTitle)
+                WertKlammer(estimate: value, size: 44, style: .largeTitle)
             } else {
                 Text(Money.range(value)).font(InvFont.wert(19, relativeTo: .headline)).foregroundStyle(Inv.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)

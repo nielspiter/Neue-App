@@ -979,3 +979,6 @@
 "inv.shot.4" = "Foto 4 · freiwillig: Schaden oder Reparatur";
 "inv.lot" = "Los %@";
 "inv.lot.a11y" = "Losnummer %@";
+"inv.value.from" = "von %@";
+"inv.value.to" = "bis %@";
+"inv.value.a11y" = "Geschätzter Wert: %1$@ bis %2$@";

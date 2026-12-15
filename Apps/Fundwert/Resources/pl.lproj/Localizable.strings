@@ -979,3 +979,6 @@
 "inv.shot.4" = "Zdjęcie 4 · opcjonalne: uszkodzenie lub naprawa";
 "inv.lot" = "Lot %@";
 "inv.lot.a11y" = "Numer lotu %@";
+"inv.value.from" = "od %@";
+"inv.value.to" = "do %@";
+"inv.value.a11y" = "Szacowana wartość: od %1$@ do %2$@";

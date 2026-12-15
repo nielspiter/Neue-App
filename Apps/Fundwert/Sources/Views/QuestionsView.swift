@@ -63,7 +63,7 @@ struct QuestionsView: View {
                 FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox.fill", size: 64)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(find.title).font(InvFont.head(19, relativeTo: .title3)).foregroundStyle(Inv.ink).lineLimit(2)
-                    LosMarke(nummer: Inventar.nummer(find, in: finds))
+                    if let period = find.analysis?.period.label, !period.isEmpty { Text(period).font(InvFont.text(14, relativeTo: .footnote)).foregroundStyle(.secondary).lineLimit(1) }
                 }
                 Spacer(minLength: 4)
             }
