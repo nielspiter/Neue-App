@@ -22,7 +22,7 @@
 "day.yesterday" = "Yesterday";
 "day.today" = "Today";
 "day.tomorrow" = "Tomorrow";
-"sample.tag" = "SAMPLE";
+"sample.tag" = "Sample";
 "sample.a11y" = "Sample data, not real flight times";
 "status.scheduled" = "Scheduled";
 "status.boarding" = "Boarding";

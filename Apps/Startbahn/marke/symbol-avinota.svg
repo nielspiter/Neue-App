@@ -3,6 +3,6 @@
   <rect width="1024" height="1024" fill="#FFFFFF"/>
   <text x="512" y="842" text-anchor="middle" font-family="Outfit" font-weight="300" font-size="860" fill="#142338">A</text>
   <rect x="0" y="500" width="1024" height="16" fill="#FFFFFF"/>
-  <rect x="96" y="490" width="150" height="36" rx="18" fill="#9C1A9A"/>
-  <rect x="778" y="490" width="150" height="36" rx="18" fill="#9C1A9A"/>
+  <rect x="96" y="490" width="150" height="36" rx="18" fill="#2F7A14"/>
+  <rect x="778" y="490" width="150" height="36" rx="18" fill="#2F7A14"/>
 </svg>

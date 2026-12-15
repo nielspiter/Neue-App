@@ -22,7 +22,7 @@
 "day.yesterday" = "Gisteren";
 "day.today" = "Vandaag";
 "day.tomorrow" = "Morgen";
-"sample.tag" = "VOORBEELD";
+"sample.tag" = "Voorbeeld";
 "sample.a11y" = "Voorbeeldgegevens, geen echte vluchttijden";
 "status.scheduled" = "Gepland";
 "status.boarding" = "Instappen";

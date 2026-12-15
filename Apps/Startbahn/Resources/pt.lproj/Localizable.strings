@@ -22,7 +22,7 @@
 "day.yesterday" = "Ontem";
 "day.today" = "Hoje";
 "day.tomorrow" = "Amanhã";
-"sample.tag" = "EXEMPLO";
+"sample.tag" = "Exemplo";
 "sample.a11y" = "Dados de exemplo, não são horários reais";
 "status.scheduled" = "Previsto";
 "status.boarding" = "Embarque";

@@ -310,11 +310,11 @@ struct BlockButtonStyle: ButtonStyle {
     var outlined = false
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Typo.text(16, .semibold, .headline))
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .foregroundStyle(outlined ? Palette.ink : Palette.onAccent)
-            .background(outlined ? Palette.card : Palette.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.hair, lineWidth: outlined ? 1 : 0))
+            // Blindprüfung 3: schlanker Hauptknopf; Zweitaktionen als Textverweis ohne Rahmen.
+            .font(Typo.text(16, outlined ? .regular : .semibold, .headline))
+            .frame(maxWidth: .infinity, minHeight: outlined ? 44 : 50)
+            .foregroundStyle(outlined ? Palette.accent : Palette.onAccent)
+            .background(outlined ? Color.clear : Palette.accent, in: Capsule())
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }

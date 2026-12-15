@@ -149,12 +149,26 @@ struct AddFlightView: View {
 
     @ViewBuilder
     private func result(_ r: FlightInfo) -> some View {
-        HStack { Spacer(); if r.source == .sample { SampleTag() } }
-        FlightPass(number: r.number, from: r.origin, to: r.destination, dep: r.scheduledDeparture, arr: r.scheduledArrival,
-                   aircraft: r.aircraft,
-                   stubTop: (r.scheduledDeparture.formatted(.dateTime.weekday(.wide).locale(AppLang.locale)),
-                             r.scheduledDeparture.formatted(.dateTime.day().month(.twoDigits).locale(AppLang.locale))))
-            .padding(.top, 6)
+        // Blindprüfung 3: Treffer als schlichte Zeile, die Bordkarte erscheint erst auf dem Start.
+        let fromTz = Airports.find(r.origin)?.timeZone, toTz = Airports.find(r.destination)?.timeZone
+        TableRow(strong: true) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Text(FlightNumber.display(r.number)).font(Typo.text(15, .semibold, .headline)).foregroundStyle(Palette.ink)
+                    if r.source == .sample { SampleTag() }
+                }
+                Text("\(Airports.find(r.origin)?.city ?? r.origin) → \(Airports.find(r.destination)?.city ?? r.destination)")
+                    .font(Typo.text(14)).foregroundStyle(Palette.muted)
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 3) {
+                Text(r.scheduledDeparture.clock(in: fromTz) + " – " + r.scheduledArrival.clock(in: toTz))
+                    .font(Typo.text(15, .semibold, .headline)).foregroundStyle(Palette.ink)
+                Text("\(r.origin) · \(r.destination)").font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .padding(.top, 6)
         Button(T("add.button")) { add(r) }
             .buttonStyle(BlockButtonStyle()).padding(.top, 14)
             .accessibilityIdentifier("addFlight")

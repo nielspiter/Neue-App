@@ -22,7 +22,7 @@
 "day.yesterday" = "Wczoraj";
 "day.today" = "Dziś";
 "day.tomorrow" = "Jutro";
-"sample.tag" = "PRZYKŁAD";
+"sample.tag" = "Przykład";
 "sample.a11y" = "Dane przykładowe, nie prawdziwe godziny lotów";
 "status.scheduled" = "Planowy";
 "status.boarding" = "Boarding";

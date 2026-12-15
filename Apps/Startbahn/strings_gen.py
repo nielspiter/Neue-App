@@ -30,7 +30,7 @@ S = {
 "day.yesterday": ["Gestern", "Yesterday", "Hier", "Ayer", "Ieri", "Ontem", "Gisteren", "Wczoraj"],
 "day.today": ["Heute", "Today", "Aujourd'hui", "Hoy", "Oggi", "Hoje", "Vandaag", "Dziś"],
 "day.tomorrow": ["Morgen", "Tomorrow", "Demain", "Mañana", "Domani", "Amanhã", "Morgen", "Jutro"],
-"sample.tag": ["BEISPIEL", "SAMPLE", "EXEMPLE", "EJEMPLO", "ESEMPIO", "EXEMPLO", "VOORBEELD", "PRZYKŁAD"],
+"sample.tag": ["Beispiel", "Sample", "Exemple", "Ejemplo", "Esempio", "Exemplo", "Voorbeeld", "Przykład"],
 "sample.a11y": ["Beispieldaten, keine echten Flugzeiten", "Sample data, not real flight times", "Données d'exemple, pas de vrais horaires", "Datos de ejemplo, no son horarios reales", "Dati di esempio, non orari reali", "Dados de exemplo, não são horários reais", "Voorbeeldgegevens, geen echte vluchttijden", "Dane przykładowe, nie prawdziwe godziny lotów"],
 # Stand
 "status.scheduled": ["Planmäßig", "Scheduled", "Prévu", "Programado", "Programmato", "Previsto", "Gepland", "Planowy"],
