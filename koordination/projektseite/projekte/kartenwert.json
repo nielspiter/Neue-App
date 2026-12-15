@@ -44,7 +44,7 @@
   "stand": "Testversion mit leichtem Design (nach Blindtest) bei TestFlight, 15.12.; Astra-Urteil steht aus.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
-  "naechstes": "Blindtest leichtes Design (Claude + Astra) auswerten, Platz 1 einbauen, Prüflauf + TestFlight.",
+  "naechstes": "Claude-Blindtest Runde 2 am neuen Stand; Astra-Runde nachholen, sobald Guthaben da ist; Entwurfs-Frage v2; Videos/Bildschirm-Katalog-Nachbesserung.",
   "niels_muss": "Nichts nötig; Testversion in der TestFlight-App ansehen, wenn Sie mögen. Vor der Einreichung: Ihr Ja (Frage auf der Seite).",
   "meilensteine": [
     {
@@ -592,7 +592,7 @@
       "status": "laeuft",
       "datum": "2026-12-15",
       "stunden": 4,
-      "ergebnis": "Claude-Blindtest Runde 1: 76/100 → 8 Verbesserungen eingebaut, Prüflauf CI 49444705375 grün, TestFlight 49448072696 grün (15.12.); Astra-Bericht frage-design-kartenwert-3 steht aus (Lauf angestoßen)."
+      "ergebnis": "Claude-Blindtest Runde 1: 76/100 → 8 Verbesserungen eingebaut, Prüflauf grün, TestFlight 49448072696 grün (15.12.); Astra-Teil wartet auf OpenAI-Guthaben (frage-design-kartenwert-3 eingereiht)."
     },
     {
       "nr": 41,
