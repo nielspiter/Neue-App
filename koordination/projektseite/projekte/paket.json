@@ -3,7 +3,7 @@
   "zustaendig": "Konto 1",
   "leitbild": "pkge (Abgleich Parcel)",
   "kurz": "Alle Pakete in einer Liste: was heute kommt, was abgeholt werden muss, wo noch Geld aus einer Rücksendung aussteht. Sendung in 3 Tipps (scannen oder einfügen).",
-  "aktualisiert": "2026-12-15 00:05 Wien",
+  "aktualisiert": "2026-12-15 02:50 Wien",
   "von": "1 App-Programmierung › Paket-Verfolgung (Konto 2)",
   "links": [
     {
@@ -31,10 +31,10 @@
   ],
   "ampel": "gelb",
   "fortschritt": 60,
-  "stand": "Neuer Name: Pakuno (mit Astra einig: „alle Pakete an einem Ort“). Aussehen nach Ihrem neuen Standard umgestellt: weiß und leicht, Systemschrift, Pink als eigene Farbe. Probebau läuft.",
+  "stand": "Pakuno im neuen leichten Design baut fehlerfrei. Blindtest bestanden („leicht, modern, eher menschlich“, keine verbotenen Muster); erste Verbesserungen eingebaut. Astra prüft gerade unseren und seinen eigenen Entwurf.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Soll steht; Bau begonnen.",
-  "naechstes": "Blindtest „leicht, menschlich, nicht KI“ (Unter-Agent + Astra), App-Symbol in Pink festlegen, restliche Bildschirme (Ich, Einstieg, Plus) feinschleifen.",
+  "naechstes": "Astra-Ergebnis Runde 2 einbauen, App-Symbol in Pink, dann Testversion (wartet auf App-Eintrag bei Apple).",
   "niels_muss": "App-Eintrag in App Store Connect anlegen (3 Minuten, Anleitung in der Frage paket-appstore-eintrag).",
   "meilensteine": [
     {
@@ -531,7 +531,7 @@
       "titel": "Design nach Projektstandard „Leicht“ (DESIGN_STANDARD.md) + Blindtest",
       "status": "in Arbeit",
       "datum": "2026-12-15",
-      "ergebnis": "App umgestellt (Weiß, SF Pro, Pink), Prüflauf läuft",
+      "ergebnis": "App umgestellt, Prüflauf grün; Blindtest Unter-Agent bestanden; Astra Runde 2 läuft",
       "link": "",
       "stunden": 2
     },
