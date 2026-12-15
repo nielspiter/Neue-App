@@ -2,6 +2,7 @@
 
 Format: `JJJJ-MM-TT HH:MM Wien · Konto 1|2 · Anweisung (wörtlich) · Ergebnis`. Gültig ist immer die jüngste Anweisung des Inhabers.
 
+- 2026-12-15 03:40 Wien · Konto 2 Teil 6 · Ergebnis: Prüflauf 49442572652 grün; Claude-Blindtest (76/100, nicht bestanden) → 8 Verbesserungen eingebaut (28d4dbeb), Prüflauf CI 49444705375 läuft; Astra-Bericht steht aus.
 - 2026-12-15 03:05 Wien · Konto 2 Teil 6 · Wecker · Ergebnis: STORE.md auf Valtago (8 Sprachen, neue Untertitel), Encode-Schriften entfernt (Prüflauf CI 49442572652 läuft); 8 Bildschirme für den Blindtest nachgebaut (entwuerfe/v2/ist/), Astra-Auftrag frage-design-kartenwert-3 eingereiht, Claude-Blindtest läuft.
 - 2026-12-15 03:40 Wien · Konto 2 Teil 5 · Ergebnis: TestFlight-Lauf 49441023534 **grün** – Testversion „Valtago“ (Runde 1, Name, Symbol, leichtes Design) hochgeladen. Übergabe an Teil 6.
 - 2026-12-15 03:10 Wien · Konto 2 Teil 5 · Wecker · Ergebnis: Prüflauf CI 49439670999 **grün** (Runde 1 + Name Valtago + Symbol + leichtes Design); TestFlight-Lauf 49441023534 gestartet.

@@ -3,12 +3,15 @@
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
-**Teil 6 – 15.12. Stand (neueste):** Schritt 2 (STORE.md Valtago, 8 Sprachen) und 3 (Encode-Schriften entfernt) erledigt; Prüflauf **CI 49442572652**
-läuft (durch Merge-Commit ohne [skip ci] ausgelöst) → Ergebnis prüfen, bei Rot beheben. Schritt 1 läuft: Nachbau der 8 Bildschirme in
-`entwuerfe/v2/ist/` (HTML + JPG, README mit Annahmen), Astra-Zeile `frage-design-kartenwert-3` auf cznay1 eingereiht (Bericht dann
-`docs/qualitaet/gegenlesen/frage-design-kartenwert-3.md`, Astra-HTML rendern nach `entwuerfe/v2/astra/`), Claude-Blindtest → `entwuerfe/v2/blindtest-claude-1.md`.
-Aufgefallen beim Nachbau: Münz-Ergebnis zeigt „Erkennung der Karte“ (Kartentext wiederverwendet) – beheben; Urteil „Ein paar Euro“ mit Rahmen wirkt
-wie Stempel; Satz daneben bricht schmal um.
+**Teil 6 – 15.12. ca. 03:40 Wien (neueste):** Prüflauf 49442572652 (Store-Texte + Schriften weg) **grün**. Claude-Blindtest Runde 1
+(`entwuerfe/v2/blindtest-claude-1.md`): kein Bildschirm bestand (Schnitt 76/100; Stempel, dicke Balken, rosa Scan-Kachel, rote Diagramm-Balken,
+abgeschnittene Kennzahlen, bunte Abzeichen, Großbuchstaben im Profil). Alle 8 Verbesserungen eingebaut (Commit 28d4dbeb: VerdictBand als graue Kapsel,
+4-pt-Leisten, StepBar als Text, Start-Karte weiß mit Kamera-Kreis, „NR“ weg, Abzeichen grau, Wert-Karte 40 pt statt Kacheln, Diagramm grau,
+`KWOutlineButtonStyle` weiß mit Haarlinie (überall!), Profil ohne Großbuchstaben/Strichellinie/roten Knopf, Münze „Erkennung der Münze“, Schlüssel
+`result.idConfidence.coin`, `binder.hero.how` in 8 Sprachen). **Prüflauf CI 49444705375 läuft** → bei Rot Log lesen und beheben, bei Grün TestFlight.
+Offen: Astra-Bericht `frage-design-kartenwert-3` (cznay1) abholen → Abgleich mit Claude (Runde 2, auch Akzent: Claude schlägt #F2463A statt #D7263D vor),
+Astra-HTML nach `entwuerfe/v2/astra/` rendern, Platz 1 einbauen, `koordination/projektseite/fragen/kartenwert-entwuerfe-v2.json` schreiben.
+Kleinigkeit: in der Ausgabe-Frage stehen jetzt „Schritt x von 3“ und „Frage 1 von 3“ untereinander – eins davon streichen.
 
 **Teil 6 – START HIER (Übergabe von Teil 5, 15.12.2026 ca. 03:40 Wien):**
 Stand: App heißt jetzt **Valtago** (Ordner/Kennungen bleiben „Kartenwert“). Prüflauf CI 49439670999 grün, **TestFlight 49441023534 grün** (enthält
