@@ -1,0 +1,88 @@
+{
+ "id": "medizinwissen-entwuerfe-v2",
+ "projekt": "medizinwissen",
+ "titel": "TintaTempo (Medizin-Wissen): neues leichtes Design „Klee“ (zum Ansehen)",
+ "text": "Nach Ihrem Design-Standard (leicht, weiß, Vorbild Cal AI) neu gestaltet. Das bisherige Himmelblau war schon für Murento (Wandklar) vergeben, darum ist die Farbe jetzt Klee-Grün. Zwei unabhängige Prüfer, die nur die Bilder sahen, haben verglichen: die neue Fassung wirkt „leicht und modern“ und „eher menschlich, nicht KI-Standard“ und ähnelt weder AMBOSS noch Anki. Neu ist der „Lernpuls“: eine Herzschlag-Linie zeigt, an welchen Tagen Sie gelernt haben, bis zur Prüfungsfahne. Eingebaut, App-Symbol jetzt grün. Astra prüft noch gegen; weicht sie ab, gibt es bis zu zwei weitere Runden. Vorab freigegeben, Sie müssen nichts tun.",
+ "zweig": "claude/medizinwissen-leitbild",
+ "bildschirme": [
+  {
+   "titel": "Start",
+   "varianten": [
+    {
+     "name": "Empfehlung: Leicht · Klee (v2.1, eingebaut)",
+     "text": "Weiß, Klee-Grün als einzige Akzentfarbe, Lernpuls-Linie statt Strichleiste, Antworten als Flächen mit Buchstaben-Kreis, Quelle mit Textmarker.",
+     "bild_repo": "Apps/MedizinWissen/entwuerfe/v2/bilder/start-v21.jpg",
+     "zweig": "claude/medizinwissen-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Bisher: Leicht · Himmelblau",
+     "text": "Gleiche Farbe wie Murento (Wandklar) – deshalb ersetzt.",
+     "bild_repo": "Apps/MedizinWissen/entwuerfe/v2/bilder/start-himmelblau.jpg",
+     "zweig": "claude/medizinwissen-leitbild"
+    },
+    {
+     "name": "Verworfen: Orchidee",
+     "text": "Zu nah an Pakuno und Fonotinta, verschwimmt mit Fehler-Rot.",
+     "bild_repo": "Apps/MedizinWissen/entwuerfe/v2/bilder/start-orchidee.jpg",
+     "zweig": "claude/medizinwissen-leitbild"
+    }
+   ]
+  },
+  {
+   "titel": "Fallfrage",
+   "varianten": [
+    {
+     "name": "Empfehlung: Leicht · Klee (v2.1, eingebaut)",
+     "text": "Weiß, Klee-Grün als einzige Akzentfarbe, Lernpuls-Linie statt Strichleiste, Antworten als Flächen mit Buchstaben-Kreis, Quelle mit Textmarker.",
+     "bild_repo": "Apps/MedizinWissen/entwuerfe/v2/bilder/fallfrage-v21.jpg",
+     "zweig": "claude/medizinwissen-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Bisher: Leicht · Himmelblau",
+     "text": "Gleiche Farbe wie Murento (Wandklar) – deshalb ersetzt.",
+     "bild_repo": "Apps/MedizinWissen/entwuerfe/v2/bilder/fallfrage-himmelblau.jpg",
+     "zweig": "claude/medizinwissen-leitbild"
+    },
+    {
+     "name": "Verworfen: Orchidee",
+     "text": "Zu nah an Pakuno und Fonotinta, verschwimmt mit Fehler-Rot.",
+     "bild_repo": "Apps/MedizinWissen/entwuerfe/v2/bilder/fallfrage-orchidee.jpg",
+     "zweig": "claude/medizinwissen-leitbild"
+    }
+   ]
+  },
+  {
+   "titel": "Ergebnis (neuer Stapel)",
+   "varianten": [
+    {
+     "name": "Empfehlung: Leicht · Klee (v2.1, eingebaut)",
+     "text": "Weiß, Klee-Grün als einzige Akzentfarbe, Lernpuls-Linie statt Strichleiste, Antworten als Flächen mit Buchstaben-Kreis, Quelle mit Textmarker.",
+     "bild_repo": "Apps/MedizinWissen/entwuerfe/v2/bilder/ergebnis-v21.jpg",
+     "zweig": "claude/medizinwissen-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Bisher: Leicht · Himmelblau",
+     "text": "Gleiche Farbe wie Murento (Wandklar) – deshalb ersetzt.",
+     "bild_repo": "Apps/MedizinWissen/entwuerfe/v2/bilder/ergebnis-himmelblau.jpg",
+     "zweig": "claude/medizinwissen-leitbild"
+    },
+    {
+     "name": "Verworfen: Orchidee",
+     "text": "Zu nah an Pakuno und Fonotinta, verschwimmt mit Fehler-Rot.",
+     "bild_repo": "Apps/MedizinWissen/entwuerfe/v2/bilder/ergebnis-orchidee.jpg",
+     "zweig": "claude/medizinwissen-leitbild"
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Empfehlung bauen (vorausgewählt)",
+  "Anderen Vorschlag wählen (bitte nennen)"
+ ],
+ "empfehlung": "Empfehlung bauen (vorausgewählt)",
+ "status": "offen",
+ "datum": "2026-12-15"
+}
