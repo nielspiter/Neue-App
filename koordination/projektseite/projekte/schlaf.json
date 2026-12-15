@@ -521,9 +521,16 @@
     },
     {
       "titel": "Internationaler Name + App-Symbol (Claude + Astra), Name übernehmen",
+      "status": "erledigt",
+      "phase": "Entwürfe",
+      "ergebnis": "Tintono (Einigung Claude + Astra, Runde 2); eingebaut als Anzeigename, Texte 8 Sprachen; Symbol folgt",
+      "datum": "2026-12-15"
+    },
+    {
+      "titel": "Design nach Projektstandard (hell, eine Akzentfarbe) – Claude + Astra, Blindtest, Platz 1 einbauen",
       "status": "laeuft",
       "phase": "Entwürfe",
-      "ergebnis": "Runde 1: Claude Aubade, Astra Tintono; Runde 2 blind angefragt"
+      "ergebnis": "Grundlage gebaut (Lavendelblau, Systemschrift); Astra frage-design-tintono-3 angefragt"
     }
   ],
   "ergebnisse": [
@@ -618,6 +625,6 @@
       "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild"
     }
   ],
-  "aktualisiert": "2026-12-14T22:45:00Z",
+  "aktualisiert": "2026-12-15T02:25:00Z",
   "von": "1 App-Programmierung › Schlaf-Tagebuch (Konto 1)"
 }
