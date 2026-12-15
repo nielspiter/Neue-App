@@ -16,10 +16,10 @@
  "zustaendig": "Konto 2 (Chat „1 App-Programmierung › Fangbuch (Teil 4)“, bis Mi 16.12. 9:00 Wien), Zweig claude/fangbuch-leitbild",
  "ampel": "gruen",
  "fortschritt": 65,
- "stand": "Name festgelegt: „Finmetra“ (Fisch + Messen; Claude und Astra blind, zusammen vorn), neues App-Symbol in Petrol-Türkis. Grundstil vorläufig auf hell umgestellt (weiß, Petrol, Systemschrift, Pillen-Knöpfe, keine Stempel mehr). Astras eigene helle Entwürfe sind angefragt.",
+ "stand": "Name „Finmetra“ und neues App-Symbol eingebaut. Helles Aussehen vorläufig eingebaut; Prüflauf für den neuen Stil läuft. Astras eigene Entwürfe sind da; ein unabhängiger Claude-Prüfer hat alle vier Entwurfssätze blind bewertet, Astras blinde Bewertung kommt als Nächstes.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
- "naechstes": "Astras helle Entwürfe abholen, mit den drei Claude-Stilen blind abstimmen, Platz 1 bauen und mit einem Prüflauf testen.",
+ "naechstes": "Astras Blindbewertung abholen, Sieger festlegen (vermutlich ruhiger Text-Stil mit Petrol-Akzent und Messskala), einbauen, Prüflauf.",
  "niels_muss": "Nichts. Wenn Sie mögen: Grunddesign und Bildschirme auf der neuen Entwurfsseite wählen; Testversion in TestFlight ansehen.",
  "meilensteine": [
   {
@@ -471,6 +471,16 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Design v4: drei Claude-Stile + Astra Peilmaß",
+   "art": "Entwürfe",
+   "version": "4",
+   "datum": "2026-12-15",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/fangbuch-leitbild/Apps/Fangbuch/entwuerfe/v4",
+   "repo_pfad": "Apps/Fangbuch/entwuerfe/v4/index.html",
+   "zweig": "claude/fangbuch-leitbild",
+   "beschreibung": "Abstimmung in entwuerfe/v4/abstimmung.md"
+  },
+  {
    "titel": "Name und App-Symbol Finmetra",
    "art": "Marke",
    "version": "2",
@@ -581,6 +591,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-15",
+   "text": "Astra-Entwürfe „Peilmaß“ gerendert; Claude-Blindtest: Tusche 40, Messbrett 38, Seenebel 33, Astra 33; Astra-Blindtest angefragt; ein roter Test aus dem letzten Prüflauf korrigiert, neuer Prüflauf gestartet."
+  },
+  {
    "datum": "2026-12-14",
    "text": "Name Finmetra + Symbol S4 (Petrol) eingebaut (Anzeigename, App-Texte, Store-Texte 8 Sprachen); Grundstil Messbrett vorläufig eingebaut (Design-Standard 23:25)."
   },
@@ -614,6 +628,6 @@
   "uebergabe": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/UEBERGABE.md",
   "verlauf": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VERLAUF.md"
  },
- "aktualisiert": "2026-12-14 23:40 Wien",
+ "aktualisiert": "2026-12-15 02:40 Wien",
  "von": "Konto 2 · Fangbuch (Teil 4)"
 }
