@@ -98,15 +98,18 @@ final class RestituTests: XCTestCase {
     // MARK: Akte und Fristen
 
     func testCaseStepsAndDeadlines() {
+        // Die Akte rechnet mit dem Kalender des iPhones; deshalb hier derselbe Kalender (sonst Zeitzonen-Versatz auf dem Prüfrechner).
+        let cur = Calendar.current
+        func day(_ y: Int, _ m: Int, _ d: Int) -> Date { cur.date(from: DateComponents(year: y, month: m, day: d))! }
         let c = CaseFile(kind: .flight, counterparty: "Lufthansa")
         XCTAssertNil(c.activeDeadline)
-        c.markSent(date(2026, 11, 14))
+        c.markSent(day(2026, 11, 14))
         XCTAssertEqual(c.stage, .waitingFirst)
-        XCTAssertEqual(Deadlines.daysLeft(until: c.activeDeadline!, now: date(2026, 12, 10), calendar: cal), 4)
-        c.markReminded(date(2026, 12, 15))
+        XCTAssertEqual(Deadlines.daysLeft(until: c.activeDeadline!, now: day(2026, 12, 10), calendar: cur), 4)
+        c.markReminded(day(2026, 12, 15))
         XCTAssertEqual(c.stage, .waitingSecond)
-        XCTAssertEqual(Deadlines.daysLeft(until: c.activeDeadline!, now: date(2026, 12, 15), calendar: cal), 14)
-        c.markPaid(amount: 400, date(2026, 12, 20))
+        XCTAssertEqual(Deadlines.daysLeft(until: c.activeDeadline!, now: day(2026, 12, 15), calendar: cur), 14)
+        c.markPaid(amount: 400, day(2026, 12, 20))
         XCTAssertFalse(c.isOpen)
         XCTAssertNil(c.activeDeadline)
     }
