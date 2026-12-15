@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "OurFamilyWizard (Co-Parenting-Führer US); Abgleich TalkingParents, 2houses, Elterntakt (DE)",
  "kurz": "„Pendelplan“ (Arbeitsname): Umgangsplan, Übergaben, Ausgaben mit Saldo, Kinder-Infos nur auf dem iPhone; Foto von Elternbrief/Beleg wird Termin/Ausgabe.",
- "aktualisiert": "2026-12-15 03:00 Wien",
+ "aktualisiert": "2026-12-15 03:45 Wien",
  "von": "1 App-Programmierung › Getrennte Eltern (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 50,
- "stand": "Name Alternio und Design-Platz 1 mit Astra abgestimmt (vorab freigegeben); Einbau läuft. App baut grün (32 Tests).",
+ "fortschritt": 55,
+ "stand": "Alternio: Abstimmungsergebnis (Name, Stil Zeitkarte, Platz 1 je Bildschirm) eingebaut, CI 49444953314 grün (34 Tests).",
  "stand_datum": "2026-12-14",
- "naechstes": "Abstimmungsergebnis einbauen, Prüflauf, Symbol, Schulferien, TestFlight.",
+ "naechstes": "App-Symbol (Claude + Astra), Schulferien-Daten, TestFlight, App-Store-Texte 8 Sprachen.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -383,6 +383,13 @@
    "zweig": "claude/eltern-leitbild",
    "fassung": "1",
    "datum": "2026-12-14"
+  },
+  {
+   "titel": "Abstimmung Name + Design (Claude + Astra)",
+   "repo_pfad": "Apps/Pendelplan/entwuerfe/abstimmung-ergebnis.md",
+   "zweig": "claude/eltern-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-15"
   }
  ],
  "leitbild_info": {
