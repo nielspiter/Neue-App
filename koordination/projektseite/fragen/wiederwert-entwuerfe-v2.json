@@ -1,0 +1,31 @@
+{
+ "id": "wiederwert-entwuerfe-v2",
+ "projekt": "wiederwert",
+ "status": "offen",
+ "titel": "Etikami (bisher Wiederwert): neuer leichter Stil (Runde v2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht und modern wie Cal AI“ bekommt Etikami einen hellen Stil: kühles Hellgrau, weiße Karten, eine runde Taste, Systemschrift. Die alte Etiketten-Optik ist raus. Die vorgesehene Farbe Smaragd hatte inzwischen Zapuno, deshalb gab es zwei neue Farben zur Wahl. Der blinde Prüfer hat Orchidee gewählt (Grün erinnert an Kleinanzeigen). Eingebaut: Orchidee mit Karten; Astras Stimme läuft noch. Sie müssen nichts tun.",
+ "bildschirme": [
+  {
+   "name": "Platz 1: Orchidee (Haarlinie) – alle 6 Bildschirme",
+   "bild_repo": "Apps/Wiederwert/entwuerfe/v2/bilder/stil-2.jpg",
+   "zweig": "claude/project-thread-e4wcma"
+  },
+  {
+   "name": "Variante: Blattgrün mit Karten (Aufbau wird übernommen)",
+   "bild_repo": "Apps/Wiederwert/entwuerfe/v2/bilder/stil-1.jpg",
+   "zweig": "claude/project-thread-e4wcma"
+  },
+  {
+   "name": "Variante: Grün-Tönung mit schwarzem Knopf",
+   "bild_repo": "Apps/Wiederwert/entwuerfe/v2/bilder/stil-3.jpg",
+   "zweig": "claude/project-thread-e4wcma"
+  },
+  {
+   "name": "App-Symbol hell und dunkel",
+   "bild_repo": "Apps/Wiederwert/marke/logos/etikami-symbol.png",
+   "zweig": "claude/project-thread-e4wcma"
+  }
+ ],
+ "empfehlung": "Orchidee mit Karten (eingebaut, vorläufig bis Astras Stimme)",
+ "datum": "2026-12-15"
+}
