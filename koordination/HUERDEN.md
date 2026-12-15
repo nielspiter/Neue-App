@@ -103,7 +103,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | pflanzen | Giftigkeits-Angaben (Kinder/Haustiere) können falsch sein | Recht/Haftung | Hinweis „kein Ersatz für Giftnotruf/Tierarzt“, Notrufnummern; prüfen lassen | Inhaber | offen, vor Veröffentlichung |
 | pflanzen | App-Store-/Hilfe-Seiten des Branchenführers aus der Cloud gesperrt (apps.apple.com, itunes.apple.com) | Technik | Leitbild aus Websuche; Videos über Video-Chat | Chat | umgangen |
 | flugtracker | Fluggastrechte-Prüfer (EU 261): keine Rechtsberatung, Formulierung „voraussichtlich“, kein Inkasso | Recht | Texte vor Veröffentlichung prüfen lassen | Inhaber | offen |
-| flugtracker | Name „Startbahn“ (Arbeitsname) im App Store/Marke frei? | Recht | Namensprüfung vor Einreichung | Chat | offen |
+| flugtracker | Name „Avinota“: Websuche ohne Treffer (15.12.), ähnlich Avinode (Charter-Software) und Avinor | Recht | amtliche Recherche EUIPO/TMview + USPTO Klassen 9/39 vor Einreichung; Ersatz JetFolio | Chat/Inhaber | offen |
 | flugtracker | Flugnummer + Datum verlassen das Handy (sobald Schnittstelle) | Daten | Kernfunktion, im Datenblatt (Inhaber 14.12. 19:00) | Chat | offen |
 | zyklus | Fruchtbare Tage/Eisprung anzeigen (nur „geschätzt“, „nicht zur Verhütung“) | Recht (Medizinprodukt-Abgrenzung) | Formulierung und Schalter prüfen; Ja des Inhabers | Inhaber | offen |
 | zyklus | Name/Marke „Calendula“ (Klasse 9/44; Kosmetik-Marken in Klasse 3 bekannt, calendula.com belegt) | Recht (Marke) | DPMA/EUIPO-Recherche vor Veröffentlichung | Chat, dann Inhaber | offen |

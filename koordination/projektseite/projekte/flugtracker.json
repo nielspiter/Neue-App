@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "Flighty – Live Flight Tracker",
   "kurz": "Eigene Flüge verfolgen, Logbuch, und bei Verspätung sofort sehen, ob Entschädigung (EU 261) zusteht.",
-  "aktualisiert": "2026-12-15T02:55",
-  "von": "1 App-Programmierung › Flug-Tracker (Konto 2)",
+  "aktualisiert": "2026-12-15T04:00",
+  "von": "1 App-Programmierung › Flug-Tracker (Teil 3, Konto 2)",
   "ampel": "gruen",
-  "fortschritt": 35,
-  "stand": "Name „Avinota“ und Grundstil „Taktlinie“ (leicht, modern, Himbeere) gemeinsam mit Astra gewählt und eingebaut; App mit Beispieldaten, EU-261-Rechner, 8 Sprachen. Noch kein Prüflauf.",
-  "stand_datum": "2026-12-14",
-  "naechstes": "Blindprüfung des Designs, Marken-Registerprüfung Avinota, Prüflauf",
+  "fortschritt": 42,
+  "stand": "Avinota (Grundstil Taktlinie) mit Beispieldaten, EU-261-Rechner, 8 Sprachen; neu: Bordkarte scannen (auf dem Gerät), größere Datumswahl, Store-Texte in 8 Sprachen, Hilfe- und Datenschutzseite. Noch kein Prüflauf.",
+  "stand_datum": "2026-12-15",
+  "naechstes": "Blindprüfung des eingebauten Designs, Astra-Gegenlesen, Prüflauf",
   "niels_muss": "Später: Ja zu Kosten der Flugdaten (Frage).",
   "aufgaben": [
     {
@@ -20,6 +20,61 @@
       "datum": "2026-12-15",
       "ergebnis": "Taktlinie (Astra) gemeinsam Platz 1, eingebaut",
       "stunden": 3
+    },
+    {
+      "titel": "Blindprüfung des eingebauten Designs (DESIGN_STANDARD 4) + Astra",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "",
+      "stunden": 1
+    },
+    {
+      "titel": "Bordkarte scannen (eigene Funktion)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "IATA-Strichcode per Kamera oder Foto, auf dem Gerät, mit Tests",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "titel": "Hilfe- und Datenschutzseite",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "docs/avinota/support.html + privacy.html",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "titel": "Marke: Vorprüfung Avinota",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "kein Treffer; ähnlich Avinode/Avinor → amtliche Recherche bleibt Hürde",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "titel": "Store-Texte 8 Sprachen",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Beschreibungen FR–PL geschrieben, Gegenlesen offen",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "titel": "Texte FR–PL an DE/EN angleichen (Rechte-Hinweis, Frist)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "angeglichen, check_strings grün",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "titel": "Größere Datumswahl (Astra-Punkt 7)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Tageskarten gestern bis +6 Tage + Kalender",
+      "stunden": 1,
+      "stunden_ist": 1
     },
     {
       "nr": 0,
