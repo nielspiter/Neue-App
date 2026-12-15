@@ -1,0 +1,232 @@
+{
+ "id": "haushaltsbuch-entwuerfe-v3",
+ "projekt": "haushaltsbuch",
+ "titel": "Monatsrest: gewähltes Aussehen „Tagspur“ (Runde v3, zum Ansehen)",
+ "text": "Claude und Astra haben in zwei Runden gemeinsam gewählt: Grundstil „Tagspur“ – reines Weiß, Irisviolett als einzige Farbe, leichte Schriften, keine schwarzen Knöpfe. Je Bildschirm sehen Sie zuerst den gewählten Entwurf, daneben zwei andere. Ist schon eingebaut und erfolgreich gebaut (Prüflauf 49447137278). Vorab freigegeben; Sie können jederzeit anders wählen.",
+ "stile": [
+  {
+   "name": "Tagspur",
+   "inspiration": "Eine Linie durch den Monat: jeder Tag ein Punkt bis zum nächsten Gehalt.",
+   "text": "Weiß #FFFFFF / #F6F7FB, Irisviolett #6542CE, Schrift DM Sans + Manrope. Von Astra entworfen, von beiden auf Platz 1 gewählt.",
+   "bild_repo": "Apps/Monatsrest/entwuerfe/astra/stil-tagspur.jpg",
+   "zweig": "claude/haushaltsbuch-leitbild",
+   "marke": "empfehlung"
+  },
+  {
+   "name": "Freizeile",
+   "inspiration": "",
+   "text": "Zweiter Astra-Grundstil.",
+   "bild_repo": "Apps/Monatsrest/entwuerfe/astra/stil-freizeile.jpg",
+   "zweig": "claude/haushaltsbuch-leitbild",
+   "marke": ""
+  },
+  {
+   "name": "Höhenluft",
+   "inspiration": "",
+   "text": "Dritter Astra-Grundstil.",
+   "bild_repo": "Apps/Monatsrest/entwuerfe/astra/stil-hoehenluft.jpg",
+   "zweig": "claude/haushaltsbuch-leitbild",
+   "marke": ""
+  },
+  {
+   "name": "Frühlicht",
+   "inspiration": "",
+   "text": "Bisherige Claude-Empfehlung (Weiß + Mohn-Koralle, schwarzer Knopf – laut Astra und Prüfer zu schwer).",
+   "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/stil-fruehlicht.jpg",
+   "zweig": "claude/haushaltsbuch-leitbild",
+   "marke": ""
+  }
+ ],
+ "zweig": "claude/haushaltsbuch-leitbild",
+ "bildschirme": [
+  {
+   "titel": "Monat (Start)",
+   "varianten": [
+    {
+     "name": "Tageslinie (Astra 1-a)",
+     "text": "Große leichte Zahl „bleibt diesen Monat“, darunter eine Tageslinie bis zum nächsten Gehalt mit Heute-Punkt und „pro Tag noch“.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/monat-a.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Astra 1-b",
+     "text": "Zweiter Astra-Entwurf zum Vergleich.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/monat-b.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Claude: Zahl + Tagesstreifen",
+     "text": "Bisherige Claude-Empfehlung mit 31 Säulen.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/monat-2.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Tippen (Ausgabe eingeben)",
+   "varianten": [
+    {
+     "name": "Betrag zuerst (Astra 2-a)",
+     "text": "Erst der Betrag groß, dann Topf und Notiz; Vorschau „danach … pro Tag“.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/tippen-a.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Astra 2-b",
+     "text": "Zweiter Astra-Entwurf.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/tippen-b.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Claude V2",
+     "text": "Bisherige Claude-Empfehlung.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/tippen-2.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Bon (Foto)",
+   "varianten": [
+    {
+     "name": "Prüfzeilen (Astra 3-a)",
+     "text": "Erkannte Bonposten als Zeilen zum Abhaken und Korrigieren, Summe unten.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/bon-a.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Astra 3-b",
+     "text": "Zweiter Astra-Entwurf.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/bon-b.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Claude V4: Foto mit Nummern",
+     "text": "",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/bon-4.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Buchungen",
+   "varianten": [
+    {
+     "name": "Tagesjournal (Astra 4-a)",
+     "text": "Ausgaben nach Tagen gruppiert, je Tag die Summe.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/buchungen-a.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Astra 4-b",
+     "text": "Zweiter Astra-Entwurf.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/buchungen-b.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Claude V2",
+     "text": "",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/buchungen-2.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Töpfe",
+   "varianten": [
+    {
+     "name": "Feine Balken (Claude V3)",
+     "text": "Je Topf ein feiner Balken; der Balken zeigt, was noch übrig ist.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/toepfe-3.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Astra 5-a",
+     "text": "",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/toepfe-a.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Astra 5-b",
+     "text": "",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/toepfe-b.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Fixkosten",
+   "varianten": [
+    {
+     "name": "Terminspur (Astra 6-b)",
+     "text": "Fixkosten auf einer Zeitleiste bis zum Monatsende, Bezahltes abgehakt.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/fix-b.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Astra 6-a",
+     "text": "",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/fix-a.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Claude V2",
+     "text": "",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/fix-2.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Profil",
+   "varianten": [
+    {
+     "name": "Mein Monat (Astra 7-a)",
+     "text": "Ein Satz zum Monat, darunter Einstellungen, Sprache, Stil, Export.",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/profil-a.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Astra 7-b",
+     "text": "",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/astra/profil-b.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Claude V5",
+     "text": "",
+     "bild_repo": "Apps/Monatsrest/entwuerfe/bilder/profil-5.jpg",
+     "zweig": "claude/haushaltsbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Empfehlung bauen (vorausgewählt)",
+  "Anders wählen (bitte Stil/Variante nennen)"
+ ],
+ "empfehlung": 0,
+ "status": "offen",
+ "datum": "2026-12-15"
+}

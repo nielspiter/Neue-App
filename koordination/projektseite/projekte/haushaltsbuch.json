@@ -8,10 +8,10 @@
   "aktualisiert": "2026-12-15",
   "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
   "ampel": "gelb",
-  "fortschritt": 40,
-  "stand": "Design entschieden (Claude + Astra einstimmig): heller Stil „Tagspur“ mit Violett. Alle Bildschirme umgebaut, Prüflauf grün. Testversion wartet auf den App-Eintrag bei Apple (Ihre Frage auf der Seite).",
+  "fortschritt": 45,
+  "stand": "Design entschieden (Claude + Astra einstimmig): heller Stil „Tagspur“ mit Violett. Eingebaut, Prüflauf 49447137278 grün. Testversion wartet nur noch auf den App-Eintrag bei Apple.",
   "stand_datum": "2026-12-15",
-  "naechstes": "Neue leichte Grundstile (Claude ≥ 3, Astra ≥ 3) und alle Bildschirm-Varianten, Abstimmung, Platz 1 einbauen; Testversion prüfen.",
+  "naechstes": "Feinschliff mit Prüffällen (Rest 0 €, große Beträge, Monatsbeginn am 25., viele Bonposten/Töpfe/Fixkosten) als Tests; danach Testversion.",
   "niels_muss": "App-Eintrag „Monatsrest“ in App Store Connect anlegen (Frage auf der Projektseite, ca. 3 Minuten).",
   "aufgaben": [
     {
@@ -128,9 +128,9 @@
       "nr": 12,
       "phase": "Entwürfe",
       "titel": "Astra entwirft mit (≥ 2 Varianten je Bildschirm + 1 Grundstil), Bilder nach entwuerfe/astra/",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Fassung 2 (leicht/modern, 3 Grundstile) angefragt: frage-prio-design-monatsrest-entwurf-2",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Astra: 3 Grundstile + 14 Bildschirme (entwuerfe/astra/)",
       "link": "",
       "stunden": 2
     },
@@ -138,9 +138,9 @@
       "nr": 13,
       "phase": "Entwürfe",
       "titel": "Gemeinsame Bewertung A–F, Abstand, KI-Look-Prüfung, bis zu 3 Runden mit Astra (abstimmung.md)",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Runde 1 mit zwei Claude-Bewertern erledigt (abstimmung.md); Astra fehlt (Guthaben)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "2 Runden; Tagspur einstimmig Platz 1 (abstimmung.md), eingebaut, Prüflauf grün",
       "link": "",
       "stunden": 2
     },
@@ -413,6 +413,18 @@
       "repo_pfad": "Apps/Monatsrest/entwuerfe/index.html",
       "zweig": "claude/haushaltsbuch-leitbild",
       "datum": "2026-12-14"
+    },
+    {
+      "titel": "Gewähltes Design Tagspur (Abstimmung Claude + Astra)",
+      "repo_pfad": "Apps/Monatsrest/entwuerfe/abstimmung.md",
+      "zweig": "claude/haushaltsbuch-leitbild",
+      "datum": "2026-12-15"
+    },
+    {
+      "titel": "Grundstil Tagspur (Bild)",
+      "repo_pfad": "Apps/Monatsrest/entwuerfe/astra/stil-tagspur.jpg",
+      "zweig": "claude/haushaltsbuch-leitbild",
+      "datum": "2026-12-15"
     }
   ],
   "leitbild_info": "Finanzguru: Apple-Anmeldung nicht belegt (eher nein), kein iCloud-Abgleich (eigenes Konto auf Anbieter-Servern), keine Webversion (iOS, Android, Mac-App, Chrome-Erweiterung). Money Manager: keine Anmeldung, iCloud nur Sicherung, Geräte-Abgleich kostenpflichtig, PC-Manager im WLAN statt Web.",
@@ -420,6 +432,6 @@
     "konto": 2,
     "chat": "1 App-Programmierung › Haushaltsbuch (Teil 4)",
     "sitzung": "session_017o49zBh87TxVyp29K6LA1k",
-    "zeit": "2026-12-15 05:30 Wien"
+    "zeit": "2026-12-15 06:00 Wien"
   }
 }
