@@ -63,12 +63,21 @@ Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlege
 - cznay1: Stilregister (Lagune GEWÄHLT vorläufig, Sparbuch-Zeilen abgelöst), fragen/boerse-entwuerfe-v2.json (Bilder, Lagune empfohlen, erledigt),
   projekte/boerse.json, Meldung. Astra **frage-prio-abstimmung-boerse-1** (Übersichtsbilder eingabe/design-boerse-abstimmung/) in anfrage.txt.
 
+## Teil 4, Runde 2 (15.12. 01:50–02:40 UTC)
+- Prüflauf 49405366769 GRÜN. TestFlight 49411460114 scheiterte: „Error Downloading App Information“ = App-Eintrag bei Apple fehlt
+  (com.nielspiter.depotlupe). Hürde in HUERDEN.md, Frage koordination/projektseite/fragen/boerse-appstore-eintrag.json (Inhaber legt an).
+- Neuer Projektstandard koordination/DESIGN_STANDARD.md (Weiß, eine Akzentfamilie je App, Petrol-Türkis erlaubt) – Lagune passt.
+- Astra abgeholt: Abstimmung Runde 1 + eigener Entwurf 2 (entwuerfe/astra/, gerendert). Runde 2 blind (entwuerfe/runde2/). Ergebnis in entwuerfe/abstimmung.md.
+- Eingebaut: Ich „Was die App von Ihnen weiß“ (3 Zähler, 5 Texte × 8 Sprachen). Astra Runde 3 (frage-prio-abstimmung-boerse-2) für s1/s4/s6 angefragt.
+
 ## Offen (Reihenfolge, Teil 5)
-1. Prüflauf 49405366769 GRÜN (App bauen Boerse erfolgreich, Stand a8b3dcf). TestFlight-Lauf 49411460114 gestartet – Ergebnis prüfen.
-2. Astra abholen (docs/qualitaet/gegenlesen/ auf cznay1): frage-design-boerse-entwurf-2 (HTML nach entwuerfe/astra/, rendern),
-   frage-prio-abstimmung-boerse-1 → abstimmung.md Runde 2; bei Abweichung Runde 3 (Erwiderung). Danach Platz 1 für s2/s4/s5/s7 einbauen
-   (s2 v3 Markierungen auf dem Foto, s4 v3 Zeitleiste, s5 v3 Kosten im Mittelpunkt, s7 v4 „Was die App von Ihnen weiß“), falls bestätigt.
-3. Astra frage-uebersetzung-boerse-1 einarbeiten (8× Localizable/InfoPlist), check_strings; STORE.md mitprüfen lassen.
-4. TestFlight (testflight.yml, App Boerse) sobald Prüflauf grün.
+1. Einbauen (einig, entwuerfe/abstimmung.md Runde 2): s3 Wissen nach astra/html/s3-x.html (Begriffe an der eigenen Abrechnung erklärt);
+   s5 Auswertung nach bilder/s5-v4.jpg („Von je 100 € in Ihrem Depot“, Anteil „offen“ zeigen, Quelle/Stand);
+   s2 Prüfmaske: unsicheres Feld einzeln bestätigen, Speichern erst danach, Originalausschnitt anzeigen. Texte 8 Sprachen, check_strings.
+2. Astra frage-prio-abstimmung-boerse-2 abholen → s1/s4/s6 entscheiden (Schlüssel entwuerfe/runde2/r3-schluessel.json), einbauen.
+   Bei weiterem Patt: die Variante mit höherer Summe beider Bewertungen nehmen (Runde 3 ist die letzte).
+3. Danach Prüflauf (Commit ohne [skip ci]); fragen/boerse-entwuerfe-v2.json Empfehlungen je Bildschirm auf Endstand setzen (inkl. Astra-Bilder astra/bilder/).
+4. Astra frage-uebersetzung-boerse-1 einarbeiten (noch nicht da), STORE.md mitprüfen.
+5. TestFlight erneut starten, sobald Inhaber die Frage boerse-appstore-eintrag mit „Erledigt“ beantwortet (koordination/projektseite/antworten/).
 ## Meilensteine (Schätzung)
 Leitbild+Soll 15.12. · Abstimmung/Platz 1 16.12. · Testversion 20.12. · 8 Sprachen + Store-Texte 23.12. · Hürden 10.1.2027 · App Store 20.1.2027.

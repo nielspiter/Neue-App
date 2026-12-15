@@ -1,0 +1,58 @@
+{
+ "1": {
+  "A": "claude-v5",
+  "B": "astra-x",
+  "C": "claude-v2",
+  "D": "claude-v3",
+  "E": "claude-v4",
+  "F": "astra-y"
+ },
+ "2": {
+  "A": "claude-v3",
+  "B": "astra-y",
+  "C": "claude-v2",
+  "D": "claude-v5",
+  "E": "claude-v4",
+  "F": "astra-x"
+ },
+ "3": {
+  "A": "astra-x",
+  "B": "astra-y",
+  "C": "claude-v2",
+  "D": "claude-v3",
+  "E": "claude-v5",
+  "F": "claude-v4"
+ },
+ "4": {
+  "A": "claude-v4",
+  "B": "astra-y",
+  "C": "claude-v2",
+  "D": "astra-x",
+  "E": "claude-v3",
+  "F": "claude-v5"
+ },
+ "5": {
+  "A": "astra-x",
+  "B": "astra-y",
+  "C": "claude-v4",
+  "D": "claude-v2",
+  "E": "claude-v5",
+  "F": "claude-v3"
+ },
+ "6": {
+  "A": "claude-v2",
+  "B": "claude-v3",
+  "C": "claude-v4",
+  "D": "astra-x",
+  "E": "claude-v5",
+  "F": "astra-y"
+ },
+ "7": {
+  "A": "claude-v5",
+  "B": "astra-x",
+  "C": "claude-v4",
+  "D": "claude-v3",
+  "E": "astra-y",
+  "F": "claude-v2"
+ }
+}

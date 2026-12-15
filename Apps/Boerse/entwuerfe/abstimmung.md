@@ -30,6 +30,28 @@ Astra-Entwurf `frage-design-boerse-entwurf-2` (3 Grundstile, je Bildschirm 2 Var
 Eingebaut (vorläufig, Vorab-Freigabe 18:15): `Sources/Stil.swift` Lagune (Weiß #FFFFFF, Karte #F1F7F8, Tinte #0C1A1E, Petrol #005C6F,
 Magenta #9C2C63 nur „bitte prüfen“, Sora + Figtree, Rundung 26), Start nach Platz 1, Prüfmaske mit Haken/Rechenprobe.
 
-## Runde 2 (offen)
-Astra `frage-design-boerse-abstimmung-1`: blinde Bewertung aller Claude-Bildschirme (Übersichtsbilder je Bildschirm) und der Grundstile,
-plus Astra-Entwurf-2, sobald gerendert. Danach Abgleich; bei Abweichung Erwiderung (Runde 3).
+## Runde 2 (15.12.2026, ca. 02:30 UTC)
+
+Astra Runde 1 (`docs/qualitaet/gegenlesen/frage-prio-abstimmung-boerse-1.md` auf cznay1, nur Claude-Entwürfe): Grundstil **Lagune**;
+s1 v4, s2 v2, s3 v3 (v4 gesperrt: übergroßer Kameraknopf), s4 v2, s5 v4 (v2/v3 gesperrt: Kassenbon), s6 v2, s7 v4.
+Astra eigener Entwurf 2 (`astra/`, 3 Grundstile, Empfehlung „Lichtmaß“ Himbeere; je Bildschirm X/Y, gerendert in `astra/bilder/`): Empfehlung 1X 2X 3X 4Y 5X 6X 7Y.
+Claude-Unter-Agent blind über alle 6 Kandidaten je Bildschirm (`runde2/bewertung-runde2.md`, Schlüssel `runde2/r2-schluessel.json`):
+s1 astra-y 4,15 (2. claude-v4) · s2 claude-v4 4,55 (2. claude-v2) · s3 astra-x 4,80 · s4 claude-v5 4,65 (2. astra-y 4,55) ·
+s5 claude-v3 4,45 (2. claude-v4) · s6 astra-y 4,40 (2. astra-x) · s7 claude-v4 4,80.
+
+| Punkt | Ergebnis | Begründung |
+|---|---|---|
+| Grundstil | **Lagune** – einig | beide Bewerter Platz 1 |
+| 2 Erfassen | **claude-v2 mit Element aus v4** – einig | bei beiden v2 und v4 vorn; unsicheres Feld einzeln groß bestätigen, Speichern erst nach Bestätigung, Originalausschnitt zeigen (Astra) |
+| 3 Wissen/Menü | **astra-x** „Wörter am eigenen Beleg“ – einig | Claude blind Platz 1, Astra eigene Empfehlung; Leiste bleibt Kern-Leiste (übergroßer Kameraknopf gesperrt) |
+| 5 Auswertung | **claude-v4** „Von je 100 €“ – einig | Astra Platz 1, Claude Platz 2 (Claude-Platz-1 v3 hat Kassenbon-Anklang = Sperre); Datenabdeckung „x % offen“ zeigen |
+| 7 Ich | **claude-v4** – einig, eingebaut | |
+| 1 Depot | offen: astra-y / claude-v4 / astra-x | Runde 3 |
+| 4 Position | offen: claude-v5 / astra-y / claude-v2 | Runde 3 |
+| 6 Ausschüttungen | offen: astra-y / astra-x / claude-v2 | Runde 3 |
+
+Einwände beider, übernommen: Klappziffern und Kassenbon-Kanten raus (erledigt); „laut Auszug vom …“ statt Kurs-Anschein; erwartete Zahlungen
+klar „Schätzung nach Vorjahr – nicht erhalten“; Streuung nur mit Quelle und sichtbarem Anteil „offen“; kein „monatlich kündbar“ beim Jahresabo.
+
+## Runde 3 (angefragt)
+Astra `frage-prio-abstimmung-boerse-2` (Bilder `eingabe/design-boerse-abstimmung-3/`, Schlüssel `runde2/r3-schluessel.json`: A/B/C je Bildschirm).
