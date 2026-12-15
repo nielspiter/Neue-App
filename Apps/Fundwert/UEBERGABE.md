@@ -136,10 +136,14 @@ Der Wecker von Teil 3 (trig_01FuxN6Ln8bcNAbzMeThnXe2) weckt noch Teil 3; Lösche
 - Geprüft, nichts zu ändern: Wertgrundlage (`valueBasis`) wird schon unter der Spanne gezeigt; „Bodenfoto ergänzen“ bei geringer Sicherheit vorhanden;
   Standpreis-Urteil sagt schon „falls es kein Nachbau ist“; Sammlung ist eine Liste (kein Raster). Lokale Proxy-Tests: 8 Fehler auch ohne Änderung (Umgebung), CI maßgeblich.
 
+### Teil 4, Runde 5 (15.12. 07:15 Wien)
+- Prüflauf 49453099492 grün (a33a168a). **TestFlight gestartet:** Lauf 49477200528 (`testflight.yml`, app=Fundwert, Zweig claude/fundwert-leitbild).
+- Geprüft: „Original oder Nachbau?“ ist schon als immer sichtbare `AuthenticityCard` mit Risikostufe im Ergebnis → kein „Offen“-Zusatz nötig.
+
 ## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
 1. Neuesten Prüflauf des Zweigs prüfen („App bauen (Fundwert)“ muss laufen; „cancelled“ ohne Rechner = Warteschlange → `rerun-failed-jobs`). Fehler beheben.
-2. Neuesten Prüflauf prüfen. Offen aus dem Entwurf: Zusatzfoto-Hinweis je Objektart in der Aufnahme (Kern `ScanFlowView`, nur über Texte der ExtraShots),
-   „Original oder Nachbau: Offen“ als Kurzwert im Ergebnis-Abschnitt, Proxy veröffentlichen lassen (proxy.yml, nur Steuerung/Inhaber?).
+2. TestFlight-Lauf 49477200528 prüfen (bei „cancelled“ ohne Rechner: rerun-failed-jobs; bei Fehler Log lesen). Erfolg → Projektseite Aufgabe 24 „Testversion“
+   erledigt, Ergebnis mit Build-Nummer eintragen, Meldung an Steuerung. Offen: Zusatzfoto-Hinweis je Objektart (Kern `ScanFlowView`, nur über Texte der ExtraShots).
 3. ERLEDIGT 15.12.: App-Symbol `marke/logo/e2-estimaro-auktionslicht.svg` (weißes E auf #E5470F) als `AppIcon.appiconset/icon.png`, AccentColor Orange. Astra kann es noch mitbewerten.
 4. ERLEDIGT 15.12.: Schriften Archivo/Plex entfernt (UIAppFonts, Resources/Fonts, Test).
 5. Recherche-Mindestumfang (SOLL 19:30) nachholen, Stau-Regel beachten.
