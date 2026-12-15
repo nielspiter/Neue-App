@@ -17,3 +17,7 @@
 - 15.12.2026 ~00:45 Chat: Übungsfragen in Sie-Form wie die amtliche Prüfung, App-Texte in du-Form.
 - 15.12.2026 ~03:15 Chat: Astra Runde 2 nennt Zebro + S2 (Etavo + S4 Platz 4 der Paare, 30/40). Claude-Blind: Etavo + S4. Zebro hat hohes Verwechslungsrisiko („ZeBro: Visual Learning“, Bildung), S2 wirkt wie US-Warnschild → Etavo bleibt vorläufig; Runde 3 (Erwiderung) frage-name-fuehrerschein-3. Bei Patt nach Runde 3 gilt Etavo (Annahme: Freiheit des Namens wiegt schwerer).
 - 15.12.2026 ~03:15 Chat: TestFlight scheitert am fehlenden App-Eintrag (Error Downloading App Information) → Aufgabe an Inhaber (fragen/fuehrerschein-appstore-eintrag.json).
+
+- 2026-12-15 ~04:10 Wien (Teil 4): **Name endgültig Etavo + Symbol Etappen-E** (Astra Runde 3 stimmt zu; nur Markenprüfung offen = Hürde).
+  **Design v2:** Astra-Blindbewertung + Claude-Blindbewertung, Runde 2 = Summe beider: Heute → V4, Themen → Astra-a „Lernstrecke“, Kamera → Astra-a „Schild verstanden“;
+  Frage, Ergebnis, Ich bleiben V2 (Frage: kein klarer Sieger, ≤ 2 Punkte). Grundstil Etappe bleibt (kein Violett). Store-Texte Fassung 2 nach Astra übernommen.

@@ -8,10 +8,10 @@
   "aktualisiert": "2026-12-15",
   "von": "1 App-Programmierung › Führerschein-Theorie (Teil 4, Konto 2)",
   "ampel": "gruen",
-  "fortschritt": 75,
+  "fortschritt": 77,
   "stand": "Etavo hell und leicht, jetzt 210 Übungsfragen. App-Store-Texte in 8 Sprachen überarbeitet (nach Astra-Gegenlesen). Ergebnis-Bildschirm zeigt die volle Prüfungsregel. Testversion wartet auf den App-Eintrag bei Apple (Ihre Aufgabe, 3 Minuten).",
   "stand_datum": "2026-12-15",
-  "naechstes": "Nach Ihrem App-Eintrag: TestFlight. Inzwischen: Astra-Blindbewertung der Entwürfe v2 abholen und Sieger einbauen, Namensrunde 3 abschließen.",
+  "naechstes": "Drei Bildschirme nach der Design-Abstimmung neu bauen (Heute, Themen, Schild-Kamera), dann Prüflauf und Store-Bildschirmfotos. Nach Ihrem App-Eintrag: TestFlight.",
   "niels_muss": "App-Eintrag „Etavo: Führerschein Theorie“ in App Store Connect anlegen (3 Minuten, Anleitung in der Frage).",
   "aufgaben": [
     {
@@ -477,6 +477,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "Prüflauf grün. Name Etavo von Astra endgültig bestätigt. Design-Abstimmung v2 entschieden: Heute V4, Themen und Kamera nach Astra-Entwurf; Rest bleibt."
+    },
     {
       "datum": "2026-12-15",
       "text": "Fragen 160 → 210; Ergebnis zeigt volle Prüfungsregel (zweimal 5 Punkte); Netzdiagramm geprüft und verworfen; Prüflauf 49443440400 gestartet."
