@@ -18,10 +18,10 @@
   },
   "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
   "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
-  "stand": "Konto 2: Name „Etapio“ in App, 8 Sprachen und Store-Texten eingebaut; Logo-Runde 1 (Claude 4 Entwürfe, Astra eingereiht).",
+  "stand": "Konto 2: Name „Etapio“ eingebaut (App, 8 Sprachen, Store); Logo Runde 1 (Claude 4 Entwürfe, Astra eingereiht); Meine Räume nach gemeinsamer Wahl umgebaut; neue Funktionen Stil aus Foto + Farbkarte teilen; erster Prüflauf läuft.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "Astra-Logo-Antwort auswerten, Platz 1 als App-Symbol setzen; gemeinsame Design-Wahl alle-1…4 prüfen; Stil aus Inspirationsfoto + Farbkarte teilen bauen.",
+  "naechstes": "Prüflauf auswerten und Fehler beheben; Astra-Logo auswerten und App-Symbol setzen; alle-1/-4 auswerten.",
   "niels_muss": "Bei Gelegenheit: Ja oder Nein zu laufenden Kosten für Umgestaltungs-Bilder (Frage auf dieser Seite).",
   "meilensteine": [
     {
@@ -483,9 +483,9 @@
       "nr": 23,
       "phase": "Test",
       "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-      "status": "wartet",
-      "datum": "2026-12-22",
-      "ergebnis": "CI baut zurzeit nur GainPlate und Wiederwert (scripts/aktive_apps.txt); Aufnahme bei der Steuerung angefragt.",
+      "status": "laeuft",
+      "datum": "2026-12-15",
+      "ergebnis": "Erster Prüflauf gestartet (Zweig claude/einrichten-leitbild @98ed5203, eigene aktive_apps.txt nur auf diesem Zweig).",
       "link": "",
       "stunden": 2
     },
@@ -626,10 +626,10 @@
       "nr": 32.1,
       "phase": "Entwürfe",
       "titel": "Astra-Entwürfe (Webkante, 14 Varianten) einbinden und ALLE 42 Entwürfe blind bewerten (Claude-Unter-Agent + Astra)",
-      "status": "laeuft",
-      "datum": "2026-12-14",
-      "ergebnis": "Claude blind: Platz 1 Start/Stil/Ergebnis/Fahrplan = Astra, Leiste/Räume/Profil = eigene; Astra-Urteil eingereiht.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/entwuerfe/abstimmung.md",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Gemeinsame Wahl (Claude blind + Astra alle-2/-3, Mittelwert): Meine Räume auf Astra-Entwurf umgebaut (hell), Ergebnis P1 + Budget-Vergleich, Menüleiste P1, Fahrplan M + „Als erledigt abhaken“. alle-1/-4 stehen noch aus.",
+      "link": "Apps/Wohnidee/entwuerfe/abstimmung.md",
       "stunden": 2,
       "stunden_ist": 0.8
     },
@@ -677,21 +677,23 @@
       "nr": 37,
       "phase": "Bau",
       "titel": "Stil aus Inspirationsfoto (zweites Foto als Vorlage)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 2.0
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Stil-Auswahl „Stil aus einem Foto“: Vorbild als zweites Foto (auch aus der Mediathek), Proxy-Rezept liest es nur für Stil/Farben; Test grün; Datenblatt und Datenschutz ergänzt.",
+      "link": "Apps/Wohnidee/VERLAUF.md",
+      "stunden": 2.0,
+      "stunden_ist": 0.6
     },
     {
       "nr": 38,
       "phase": "Bau",
       "titel": "Farbkarte mit Farbcodes teilen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 0.5
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Farbcodes unter jeder Farbe, „Farbkarte teilen“ und „Farbcodes kopieren“, Farbkarte auch in „Liste teilen“.",
+      "link": "Apps/Wohnidee/VERLAUF.md",
+      "stunden": 0.5,
+      "stunden_ist": 0.3
     }
   ],
   "ergebnisse": [
@@ -821,6 +823,6 @@
     "Apps/Wohnidee/APP.md",
     "koordination/entscheidungen/einrichten.md"
   ],
-  "aktualisiert": "2026-12-15T01:35:00Z",
+  "aktualisiert": "2026-12-15T02:20:00Z",
   "von": "Einrichten mit KI (Konto 2)"
 }
