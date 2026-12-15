@@ -17,7 +17,7 @@
   "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Mitschrift (Wortlaut)“), Konto 2 gleicher Zweig claude/mitschrift-leitbild",
   "ampel": "gruen",
   "fortschritt": 65,
-  "stand": "Prüflauf grün mit dem neuen hellen Design (Akzent „Kopiertinte“, Schrift Gantari). Claude und Astra sind sich jetzt bei allen 7 Bildschirmen und beim Logo („Tintentropfen“) einig; als Nächstes Feinschliff (Suche, Aufnahme, Profil), Logo als App-Symbol, dann Testversion. Name „Fonotinta“: Markenprüfung offen.",
+  "stand": "Neues helles Design eingebaut (Prüflauf grün). Claude und Astra sind sich bei allen 7 Bildschirmen und beim Logo („Tintentropfen“) einig. Die Suche ist jetzt nach der gemeinsamen Wahl umgebaut (gefundene Sätze mit Zeitangabe, ganze Zeile antippbar); Prüflauf 49447905478 läuft. Als Nächstes Feinschliff Aufnahme/Profil, Logo als App-Symbol, Testversion. Name „Fonotinta“: Markenprüfung offen.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Alle Bildschirme des Solls gebaut, übersetzt und vom Compiler geprüft.",
   "naechstes": "App auf das neue Design umbauen (Farbe, Schrift, Bildschirme) und einmal prüfen lassen; Astra-Ergebnis zu Design und Logo einarbeiten.",
@@ -605,6 +605,6 @@
       "url": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/VERLAUF.md"
     }
   ],
-  "aktualisiert": "2026-12-15 02:45",
+  "aktualisiert": "2026-12-15 03:45",
   "von": "Konto 2 · 1 App-Programmierung › Mitschrift (Wortlaut)"
 }
