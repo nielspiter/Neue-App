@@ -1,4 +1,6 @@
 # Übergabe Heimtunnel / „Homevia“ (Projekt vpn) – Stand 15.12.2026 ca. 03:15 Wien (Teil 5, session_017o49zEavNyRo44MjDZQn4N)
+Nachfolger: „1 App-Programmierung › VPN (Teil 6)“ = session_017o49zErx2y9ZtBNYkrThvx. Wecker NEU trig_01QSXGcx71rxDS3WZU1KUGzP (stündlich :50, weckt Teil 6). Alter Wecker trig_01CW7zjcep5VoU94adVJcvKe pausiert (Löschen vom Auto-Modus blockiert) – keinen weiteren anlegen.
+
 
 Teil 5 = session_017o49zEavNyRo44MjDZQn4N (gestartet 15.12. ca. 01:30 Wien), Wecker trig_01CW7zjcep5VoU94adVJcvKe weckt Teil 5 (alter trig_01JzVU46… gelöscht).
 
