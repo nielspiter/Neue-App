@@ -471,3 +471,5 @@ frage-design-bibel-2: docs/qualitaet/gegenlesen/eingabe/design-bibel-2-auftrag.m
 frage-store-zapuno-1: docs/qualitaet/gegenlesen/eingabe/store-zapuno-auftrag.md docs/qualitaet/gegenlesen/eingabe/store-zapuno.md
 # Lauf: Avinota (Flug-Tracker) Runde 3, eingebauter Stand + Store-Texte FR–PL (Konto 2, 15.12.)
 frage-design-flugtracker-3: docs/qualitaet/gegenlesen/eingabe/design-flugtracker-3-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-flugtracker-3-store.md docs/qualitaet/gegenlesen/eingabe/design-flugtracker-3/gebaut-1.jpg docs/qualitaet/gegenlesen/eingabe/design-flugtracker-3/gebaut-2.jpg docs/qualitaet/gegenlesen/eingabe/design-flugtracker-3/gebaut-3.jpg docs/qualitaet/gegenlesen/eingabe/design-flugtracker-3/gebaut-4.jpg docs/qualitaet/gegenlesen/eingabe/design-flugtracker-3/gebaut-5.jpg docs/qualitaet/gegenlesen/eingabe/design-flugtracker-3/gebaut-6.jpg 
+# Kilovia (Wegbuch): Store-Texte 8 Sprachen gegenlesen (Sprache, Längen, Werbe-Risiken), nur Text, Konto 2
+frage-store-wegbuch-1: docs/qualitaet/gegenlesen/eingabe/store-wegbuch-auftrag.md docs/qualitaet/gegenlesen/eingabe/store-wegbuch.md

@@ -1,0 +1,196 @@
+# Kilovia: Store-Paket (Entwurf, Stand 15.12.2026)
+
+Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
+Grundlage: Name **Kilovia** und Markenzeile aus `marke/abstimmung-name.md` (Einigung Claude + Astra, Runde 2),
+Funktionen laut `UEBERGABE.md` (Stand 15.12.: gebaut, noch nicht kompiliert), Annahmen zum Finanzamt in `ANNAHMEN.md`.
+
+## Regeln für diese Texte
+- Kein „finanzamtsicher“, „GoBD-zertifiziert“ oder „vom Finanzamt anerkannt“: Die Annahmen prüft erst ein Steuerberater
+  (Hürde in `koordination/HUERDEN.md`). Erlaubt: „nach den gängigen Anforderungen an ein Fahrtenbuch aufgebaut“, „Änderungen bleiben sichtbar“.
+- Datenschutz nie pauschal („alles bleibt auf dem iPhone“). Ehrlich: Fahrten liegen nur auf dem iPhone; für Adressen und Routen-km
+  gehen Start und Ziel an Apples Kartendienst.
+- Kein Konkurrent, keine fremde Marke, auch nicht in Stichwörtern (Richtlinie 2.3.7).
+- Preise nur, wie in App Store Connect angelegt (Vorschlag in `APP.md`, Geld entscheidet der Inhaber); in der Beschreibung keine Euro-Beträge.
+- Österreich/Schweiz: keine Aussage zur Anerkennung dort (Hürde „Werbetexte/Österreich“).
+- Längen: Name und Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter ≤ 100 Zeichen (in der Tabelle nachgezählt).
+
+## Name, Untertitel, Werbetext (8 Sprachen)
+
+Name überall: **Kilovia – Fahrtenbuch** (DE, 21 Zeichen) bzw. **Kilovia – Mileage Log** (EN, 21). Andere Sprachen siehe Tabelle.
+
+| Sprache | Name (≤ 30) | Untertitel = Markenzeile (≤ 30) | Werbetext (≤ 170) |
+| --- | --- | --- | --- |
+| DE | Kilovia – Fahrtenbuch | Jede Fahrt. Ein Fahrtenbuch. | Fahrten erkennen, mit einem Wisch einordnen, als PDF fürs Finanzamt teilen. Änderungen bleiben sichtbar, Ihre Fahrten liegen auf Ihrem iPhone. |
+| EN | Kilovia – Mileage Log | Every trip. One logbook. | Detect trips, sort them with one swipe, share a PDF for your taxes. Changes stay visible, and your trips live on your iPhone. |
+| FR | Kilovia – Carnet de bord | Chaque trajet. Un carnet. | Détectez vos trajets, classez-les d'un geste, partagez un PDF pour vos impôts. Les modifications restent visibles, vos trajets restent sur votre iPhone. |
+| ES | Kilovia – Libro de viajes | Cada viaje. Un libro. | Detecta viajes, clasifícalos con un gesto y comparte un PDF para tus impuestos. Los cambios quedan a la vista y tus viajes, en tu iPhone. |
+| IT | Kilovia – Registro viaggi | Ogni viaggio. Un registro. | Rileva i viaggi, classificali con un gesto, condividi un PDF per le tasse. Le modifiche restano visibili, i viaggi restano sul tuo iPhone. |
+| PT | Kilovia – Diário de viagens | Cada viagem. Um diário. | Deteta viagens, classifica-as com um gesto e partilha um PDF para os impostos. As alterações ficam visíveis e as viagens no seu iPhone. |
+| NL | Kilovia – Rittenregistratie | Elke rit. Eén logboek. | Herken ritten, sorteer ze met één veeg en deel een pdf voor de belasting. Wijzigingen blijven zichtbaar, je ritten blijven op je iPhone. |
+| PL | Kilovia – Ewidencja tras | Każda trasa. Jedna ewidencja. | Wykrywaj przejazdy, sortuj je jednym ruchem i udostępniaj PDF do rozliczeń. Zmiany pozostają widoczne, przejazdy zostają na iPhonie. |
+
+Stichwörter DE (≤ 100): `fahrtenbuch,kilometer,dienstwagen,firmenwagen,fahrten,steuer,1%-regel,pendler,auto,km,bericht,pdf`
+Stichwörter EN (≤ 100): `mileage,tracker,logbook,trips,business,car,tax,deduction,odometer,drive,report,pdf,expense`
+
+## Beschreibung DE
+
+Kilovia führt Ihr Fahrtenbuch, ohne dass Sie daran denken müssen.
+
+**Fahrten kommen von selbst** – Auf Wunsch erkennt Kilovia Fahrten automatisch und meldet sich nach dem Parken: Geschäftlich oder
+privat? Ein Tipp in der Mitteilung genügt. Fahrten von Hand gehen genauso schnell, mit Kilometern aus der Route oder vom Tacho.
+
+**Einordnen in Sekunden** – Offene Fahrten warten im Eingang, die älteste mit Frist oben. Wischen, bestätigen, fertig – mit
+Rückgängig. Kilovia schlägt den Zweck aus Ihren Orten, früheren Fahrten und Arbeitszeiten vor und sagt, warum. Anlass und
+Geschäftspartner tippen Sie an, statt sie zu schreiben.
+
+**Ein Buch, das zusammenhält** – Fahrten reihen sich wie Tachostände aneinander; Lücken fallen sofort auf. Jede Änderung bleibt
+mit Grund und Datum sichtbar. Fahrten aufteilen, zusammenführen oder die Rückfahrt mit einem Tipp anlegen.
+
+**Bericht fürs Finanzamt** – Monat oder Jahr als PDF und CSV, mit Änderungsprotokoll und Prüfsumme, direkt an Steuerberater oder
+Buchhaltung teilen.
+
+**Ihre Fahrten bleiben bei Ihnen** – Kein Konto. Fahrten, Tachostände und Orte liegen auf Ihrem iPhone. Für Adressen und
+Routen-Kilometer gehen nur Start und Ziel an Apples Kartendienst. Keine Werbung, keine Analyse.
+
+Gratis: 15 neue Fahrten im Monat, Lesen und Export immer. Mit Kilovia Premium: unbegrenzt Fahrten und automatische Fahrterkennung.
+Kilovia ist nach den gängigen Anforderungen an ein Fahrtenbuch aufgebaut; ob es für Ihre Steuer genügt, klären Sie bitte mit Ihrer Steuerberatung.
+
+## Beschreibung EN
+
+Kilovia keeps your mileage log without you having to think about it.
+
+**Trips arrive by themselves** – If you like, Kilovia detects drives automatically and asks after you park: business or personal?
+One tap in the notification is enough. Manual trips are just as quick, with distance from the route or the odometer.
+
+**Sorted in seconds** – Open trips wait in the inbox, oldest first with its deadline. Swipe, confirm, done – with undo. Kilovia
+suggests the purpose from your places, earlier trips and working hours and tells you why. Tap the reason and the contact instead of typing.
+
+**A log that holds together** – Trips line up like odometer readings, so gaps stand out at once. Every change stays visible with
+reason and date. Split trips, merge them, or add the return trip with one tap.
+
+**Reports for your taxes** – A month or a year as PDF and CSV, with change log and checksum, ready to share with your accountant.
+
+**Your trips stay with you** – No account. Trips, odometer readings and places live on your iPhone. For addresses and route distance,
+only start and destination go to Apple's map service. No ads, no analytics.
+
+Free: 15 new trips a month, reading and export always. With Kilovia Premium: unlimited trips and automatic trip detection.
+Kilovia follows the common requirements for a mileage log; please check with your tax adviser whether it meets yours.
+
+## Beschreibung FR
+
+Kilovia tient votre carnet de bord sans que vous ayez à y penser.
+
+**Les trajets arrivent tout seuls** – Si vous le souhaitez, Kilovia détecte vos trajets automatiquement et vous demande, une fois garé : professionnel ou personnel ? Un toucher dans la notification suffit. Ajouter un trajet à la main est tout aussi rapide, avec les kilomètres de l'itinéraire ou du compteur.
+
+**Classé en quelques secondes** – Les trajets à classer attendent dans « À trier », le plus ancien en haut avec son délai. Glisser, confirmer, terminé – avec annulation possible. Kilovia propose le motif d'après vos lieux, vos trajets précédents et vos horaires de travail, et vous dit pourquoi. Le motif du déplacement et le partenaire visité se choisissent d'un toucher, sans rien taper.
+
+**Un carnet qui se tient** – Les trajets s'enchaînent comme les relevés du compteur ; les écarts sautent aux yeux. Chaque modification reste visible, avec sa raison et sa date. Divisez ou fusionnez des trajets, ou créez le trajet retour d'un toucher.
+
+**Un rapport pour le fisc** – Le mois ou l'année en PDF et CSV, avec historique des modifications et somme de contrôle, à partager directement avec votre conseiller fiscal ou votre comptable.
+
+**Vos trajets restent chez vous** – Aucun compte. Trajets, relevés du compteur et lieux sont enregistrés sur votre iPhone. Pour les adresses et les kilomètres de l'itinéraire, seuls le départ et l'arrivée sont envoyés au service de cartes d'Apple. Pas de publicité, pas d'outils d'analyse.
+
+Gratuit : 15 nouveaux trajets par mois, consultation et export toujours inclus. Avec Kilovia Premium : trajets illimités et détection automatique des trajets.
+Kilovia est conçu selon les exigences courantes d'un carnet de bord ; vérifiez auprès de votre conseiller fiscal s'il convient à votre situation.
+
+*1808 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+
+## Beschreibung ES
+
+Kilovia lleva tu libro de viajes sin que tengas que pensar en ello.
+
+**Los viajes llegan solos** – Si quieres, Kilovia detecta los viajes automáticamente y te pregunta al aparcar: ¿trabajo o personal? Basta un toque en el aviso. Añadir viajes a mano es igual de rápido, con los kilómetros de la ruta o del cuentakilómetros.
+
+**Clasificados en segundos** – Los viajes pendientes esperan en la bandeja, el más antiguo arriba con su plazo. Desliza, confirma y listo, con opción de deshacer. Kilovia sugiere el motivo a partir de tus lugares, tus viajes anteriores y tu horario laboral, y te explica por qué. El motivo del viaje y el cliente o contacto se eligen con un toque, sin escribir.
+
+**Un libro coherente** – Los viajes se encadenan como las lecturas del cuentakilómetros, así que los huecos saltan a la vista. Cada cambio queda visible con su motivo y su fecha. Divide viajes, únelos o crea el viaje de vuelta con un toque.
+
+**Informe para Hacienda** – Un mes o un año en PDF y CSV, con registro de cambios y suma de control, para compartir directamente con tu asesor fiscal o tu gestoría.
+
+**Tus viajes se quedan contigo** – Sin cuenta. Los viajes, las lecturas del cuentakilómetros y los lugares se guardan en tu iPhone. Para direcciones y kilómetros de la ruta, solo el origen y el destino se envían al servicio de mapas de Apple. Sin anuncios ni análisis de uso.
+
+Gratis: 15 viajes nuevos al mes; consultar y exportar, siempre. Con Kilovia Premium: viajes ilimitados y detección automática de viajes.
+Kilovia sigue los requisitos habituales de un libro de viajes; consulta con tu asesor fiscal si es suficiente en tu caso.
+
+*1631 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+
+## Beschreibung IT
+
+Kilovia tiene il tuo registro chilometrico senza che tu debba pensarci.
+
+**I viaggi arrivano da soli** – Se vuoi, Kilovia rileva i viaggi automaticamente e, dopo che hai parcheggiato, ti chiede: lavoro o privato? Basta un tocco nella notifica. Aggiungere un viaggio a mano è altrettanto rapido, con i chilometri dal percorso o dal contachilometri.
+
+**Ordinati in pochi secondi** – I viaggi da ordinare aspettano in «In arrivo», il più vecchio in alto con la sua scadenza. Scorri, conferma, fatto – con la possibilità di annullare. Kilovia propone lo scopo in base ai tuoi luoghi, ai viaggi precedenti e all'orario di lavoro, e ti spiega perché. Motivo del viaggio e partner visitato si scelgono con un tocco, senza scrivere.
+
+**Un registro coerente** – I viaggi si susseguono come le letture del contachilometri, così le lacune saltano subito all'occhio. Ogni modifica resta visibile con motivo e data. Dividi o unisci i viaggi, oppure crea il viaggio di ritorno con un tocco.
+
+**Report per il fisco** – Un mese o un anno in PDF e CSV, con registro delle modifiche e checksum, da condividere direttamente con il commercialista o con l'ufficio contabilità.
+
+**I tuoi viaggi restano con te** – Nessun account. Viaggi, letture del contachilometri e luoghi restano sul tuo iPhone. Per indirizzi e chilometri del percorso, solo partenza e destinazione vengono inviate al servizio mappe di Apple. Niente pubblicità, niente analisi dell'utilizzo.
+
+Gratis: 15 nuovi viaggi al mese, consultazione ed esportazione sempre. Con Kilovia Premium: viaggi illimitati e rilevamento automatico dei viaggi.
+Kilovia segue i requisiti comuni di un registro chilometrico; verifica con il tuo consulente fiscale se è sufficiente nel tuo caso.
+
+*1719 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+
+## Beschreibung PT
+
+O Kilovia mantém o seu livro de viagens sem que tenha de pensar nisso.
+
+**As viagens chegam sozinhas** – Se quiser, o Kilovia deteta as viagens automaticamente e pergunta depois de estacionar: profissional ou pessoal? Basta um toque na notificação. Adicionar viagens à mão é igualmente rápido, com os quilómetros do percurso ou do conta-quilómetros.
+
+**Classificadas em segundos** – As viagens por classificar esperam na Entrada, a mais antiga no topo com o respetivo prazo. Deslize, confirme, feito – com opção de anular. O Kilovia sugere a finalidade com base nos seus locais, nas viagens anteriores e no horário de trabalho, e explica porquê. O motivo da viagem e o parceiro visitado escolhem-se com um toque, sem escrever.
+
+**Um livro coerente** – As viagens encadeiam-se como as leituras do conta-quilómetros, por isso as lacunas saltam logo à vista. Cada alteração fica visível com motivo e data. Divida ou junte viagens, ou crie a viagem de regresso com um toque.
+
+**Relatório para as Finanças** – Um mês ou um ano em PDF e CSV, com registo de alterações e soma de controlo, para partilhar diretamente com o seu contabilista ou com a contabilidade.
+
+**As suas viagens ficam consigo** – Sem conta. Viagens, leituras do conta-quilómetros e locais ficam guardados no seu iPhone. Para moradas e quilómetros do percurso, apenas a origem e o destino são enviados ao serviço de mapas da Apple. Sem anúncios, sem análises de utilização.
+
+Grátis: 15 novas viagens por mês; consulta e exportação sempre. Com o Kilovia Premium: viagens ilimitadas e deteção automática de viagens.
+O Kilovia segue os requisitos habituais de um livro de viagens; confirme com o seu contabilista se é suficiente no seu caso.
+
+*1700 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+
+## Beschreibung NL
+
+Kilovia houdt je rittenregistratie bij zonder dat je eraan hoeft te denken.
+
+**Ritten komen vanzelf** – Als je wilt, herkent Kilovia ritten automatisch en vraagt na het parkeren: zakelijk of privé? Eén tik in de melding is genoeg. Een rit handmatig toevoegen gaat net zo snel, met kilometers uit de route of van de kilometerteller.
+
+**Ingedeeld in seconden** – Open ritten wachten in de inbox, de oudste bovenaan met de termijn erbij. Vegen, bevestigen, klaar – ongedaan maken kan ook. Kilovia stelt het doel voor op basis van je plaatsen, eerdere ritten en werktijden, en vertelt waarom. De reden van de rit en de zakenpartner tik je aan in plaats van ze te typen.
+
+**Eén doorlopend logboek** – Ritten sluiten op elkaar aan zoals kilometerstanden, zodat gaten meteen opvallen. Elke wijziging blijft zichtbaar met reden en datum. Ritten splitsen, samenvoegen of de terugrit met één tik aanmaken.
+
+**Rapport voor de belasting** – Een maand of een jaar als pdf en csv, met wijzigingslog en controlesom, direct te delen met je belastingadviseur of boekhouding.
+
+**Je ritten blijven bij jou** – Geen account. Ritten, kilometerstanden en plaatsen staan op je iPhone. Voor adressen en routekilometers gaan alleen het begin- en eindpunt naar de kaartendienst van Apple. Geen advertenties, geen analyse.
+
+Gratis: 15 nieuwe ritten per maand, bekijken en exporteren altijd. Met Kilovia Premium: onbeperkt ritten en automatische ritherkenning.
+Kilovia is opgezet volgens de gangbare eisen aan een rittenregistratie; vraag je belastingadviseur of het in jouw situatie volstaat.
+
+*1565 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+
+## Beschreibung PL
+
+Kilovia prowadzi Twoją ewidencję przebiegu, a Ty nie musisz o tym pamiętać.
+
+**Przejazdy pojawiają się same** – Jeśli chcesz, Kilovia automatycznie wykrywa przejazdy i po zaparkowaniu pyta: służbowy czy prywatny? Wystarczy jedno dotknięcie w powiadomieniu. Ręczne dodanie przejazdu jest równie szybkie – z kilometrami z trasy albo ze stanu licznika.
+
+**Przypisane w kilka sekund** – Otwarte przejazdy czekają w zakładce „Do sprawdzenia”, najstarszy na górze, z terminem. Przesuń, potwierdź, gotowe – z możliwością cofnięcia. Kilovia proponuje cel na podstawie Twoich miejsc, wcześniejszych przejazdów i godzin pracy, i wyjaśnia dlaczego. Cel podróży i kontrahenta wybierasz jednym dotknięciem, zamiast je wpisywać.
+
+**Spójna ewidencja** – Przejazdy łączą się ze sobą jak kolejne stany licznika, więc luki od razu rzucają się w oczy. Każda zmiana pozostaje widoczna wraz z powodem i datą. Dziel przejazdy, łącz je lub dodaj przejazd powrotny jednym dotknięciem.
+
+**Raport dla urzędu skarbowego** – Miesiąc lub rok jako PDF i CSV, z historią zmian i sumą kontrolną, do udostępnienia bezpośrednio doradcy podatkowemu lub księgowości.
+
+**Twoje przejazdy zostają u Ciebie** – Bez konta. Przejazdy, stany licznika i miejsca są zapisane na Twoim iPhonie. Do ustalenia adresów i kilometrów trasy do usługi map Apple trafia tylko punkt początkowy i docelowy. Bez reklam, bez analityki.
+
+Bezpłatnie: 15 nowych przejazdów miesięcznie, przeglądanie i eksport zawsze. Z Kilovia Premium: nieograniczona liczba przejazdów i automatyczne wykrywanie przejazdów.
+Kilovia jest zbudowana zgodnie z typowymi wymaganiami dotyczącymi ewidencji przebiegu; czy wystarczy w Twoim przypadku, ustal z doradcą podatkowym.
+
+*1692 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+
+## Offen
+- Beschreibung FR/ES/IT/PT/NL/PL: erledigt am 15.12. (Fachwörter wie in `werkzeuge/texte.py`, je ≤ 4000 Zeichen). Gegenlesen durch zweites Modell (`qa/frei_llm.py`) war nicht möglich: kein freier Anbieter erreichbar (Netz der Umgebung sperrt die Anbieter-Hosts). Offen: Gegenlesen durch zweites Modell und Astra, am besten auch durch Muttersprachler.
+- Store-Bilder (6) aus dem Prüflauf: Eingang, Einordnen, Fahrten-Kette, Bericht, Mitteilung, Mehr – Markenzeile als Überschrift des ersten Bildes.
+- Längen Name/Untertitel/Werbetext/Stichwörter am 15.12. nachgezählt (alle in der Grenze); Beschreibungen nachzählen, sobald alle Sprachen stehen.
