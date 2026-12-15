@@ -383,3 +383,12 @@
 "notify.status.denied" = "Mitteilungen sind für Kilovia in den iOS-Einstellungen ausgeschaltet.";
 "undo.sorted" = "%ld eingeordnet";
 "undo.action" = "Rückgängig";
+"inbox.next" = "Nächste Frist";
+"due.word.today" = "Heute";
+"due.word.tomorrow" = "Morgen";
+"due.word.days" = "in %ld Tagen";
+"due.word.over" = "Überfällig";
+"inbox.ask" = "%@?";
+"inbox.review.one" = "1 Fahrt prüfen";
+"inbox.review" = "%ld Fahrten prüfen";
+"trips.summary" = "%ld Lücken · %ld offen";

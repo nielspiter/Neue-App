@@ -383,3 +383,12 @@
 "notify.status.denied" = "Los avisos están desactivados para Kilovia en los Ajustes de iOS.";
 "undo.sorted" = "%ld clasificado(s)";
 "undo.action" = "Deshacer";
+"inbox.next" = "Próximo plazo";
+"due.word.today" = "Hoy";
+"due.word.tomorrow" = "Mañana";
+"due.word.days" = "en %ld días";
+"due.word.over" = "Vencido";
+"inbox.ask" = "¿%@?";
+"inbox.review.one" = "Revisar 1 viaje";
+"inbox.review" = "Revisar %ld viajes";
+"trips.summary" = "%ld huecos · %ld pendientes";

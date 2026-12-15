@@ -15,38 +15,42 @@ struct InboxView: View {
     @State private var explainDeadline = false
     @AppStorage("wb.swipeHintSeen") private var swipeHintSeen = false
 
+    /// Seitenrand (24 pt, auf schmalen Bildschirmen 16 pt), gemessen an der Breite der Liste.
+    @State private var width: CGFloat = 0
+
     var body: some View {
         let open = store.openTrips
-        let month = monthTrips
+        let edge = WegStyle.margin(forWidth: width)
         NavigationStack {
             List {
                 Group {
                     if let running = store.running {
                         runningBand(running)
-                            .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 0, trailing: 12))
+                            .listRowInsets(EdgeInsets(top: 8, leading: edge, bottom: 0, trailing: edge))
                     }
                     sign(open)
-                        .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
-                    monthBlock(month)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 10, trailing: 12))
+                        .listRowInsets(EdgeInsets(top: 16, leading: edge, bottom: 8, trailing: edge))
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
 
                 if open.isEmpty {
                     emptyRow
-                        .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
+                        .listRowInsets(EdgeInsets(top: 0, leading: edge, bottom: 0, trailing: edge))
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                 } else {
-                    WegRule(thick: true)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
+                    WegRule()
+                        .padding(.top, 16)
+                        .padding(.bottom, 20)
+                        .listRowInsets(EdgeInsets(top: 0, leading: edge, bottom: 0, trailing: edge))
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
+                    let firstDays: Int = open.map { Rules.daysLeft($0, now: .now) }.min() ?? Int.max
                     ForEach(Array(open.enumerated()), id: \.element.id) { index, trip in
-                        row(trip, index: index)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
-                            .listRowBackground(Color.clear)
+                        row(trip, index: index, firstDays: firstDays, last: index == open.count - 1)
+                            .listRowInsets(EdgeInsets(top: 0, leading: edge, bottom: 0, trailing: edge))
+                            .listRowBackground(W.bg)
                             .listRowSeparator(.hidden)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button { classify(trip, .privat) } label: { Text(T("purpose.privat")) }
@@ -71,10 +75,17 @@ struct InboxView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .environment(\.defaultMinListRowHeight, 1)
+            .background {
+                GeometryReader { geo in
+                    Color.clear
+                        .onAppear { width = geo.size.width }
+                        .onChange(of: geo.size.width) { _, new in width = new }
+                }
+            }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 0) {
-                    if !store.pending.isEmpty { undoBar }
-                    if !open.isEmpty { bottomBar(open) }
+                    if !store.pending.isEmpty { undoBar(edge) }
+                    if !open.isEmpty { bottomBar(open, edge: edge) }
                 }
             }
             .wegScreen()
@@ -104,44 +115,81 @@ struct InboxView: View {
             .padding(.vertical, 12)
             .background(W.card, in: shape)
             .overlay(shape.strokeBorder(W.line, lineWidth: W.hairline))
-            .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 4)
+            .shadow(color: W.shadowColor, radius: 8, x: 0, y: 4)
             .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("inbox.running", running.start.timeShort))
     }
 
-    /// Kopf: Titel, darunter die nächste Frist groß und leicht in Worten („noch 3 Tage“), darunter die Summe offener Fahrten.
-    /// Gelb nur als kleine Marke, wenn die Frist morgen oder früher endet.
+    /// Kopf (Design A1 Buchfalz): Datum klein, „Eingang“ groß, darunter die Fristzeile in der Randspalte: links der
+    /// Fristtag groß („15.“, darunter „Dez.“), Doppelfalz, rechts „Nächste Frist“, das Wort („Morgen“) und
+    /// „4 Fahrten offen · 166 km“. Ohne offene Fahrt: „Alles eingeordnet“ bzw. „3 Fahrten bestätigt.“
     private func sign(_ open: [Trip]) -> some View {
         let km = open.reduce(0.0) { $0 + $1.distance }
-        let line: String = {
-            if open.isEmpty {
-                if let count = confirmedCount, count > 0 { return T("inbox.confirmed", count) }
-                return T("inbox.empty.title")
-            }
-            return open.count == 1 ? T("inbox.sign.one", km.kmShort) : T("inbox.sign.many", open.count, km.kmShort)
-        }()
         let nextDays: Int? = open.map { Rules.daysLeft($0, now: .now) }.min()
-        return VStack(alignment: .leading, spacing: 8) {
+        let line: String = open.count == 1 ? T("inbox.sign.one", km.kmShort) : T("inbox.sign.many", open.count, km.kmShort)
+        let doneLine: String = {
+            if let count = confirmedCount, count > 0 { return T("inbox.confirmed", count) }
+            return T("inbox.empty.title")
+        }()
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(Date().formatted(.dateTime.weekday(.wide).day().month(.wide).locale(WegLanguage.locale)))
+                .weg(.note)
+                .foregroundStyle(W.mute)
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(T("tab.inbox")).weg(.screenTitle).foregroundStyle(W.fg)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
                 deadlineButton(nextDays)
             }
-            if let nextDays {
-                Text(DueText.cell(nextDays))
-                    .weg(.display)
-                    .foregroundStyle(W.fg)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                    .padding(.top, 4)
+            Group {
+                if let nextDays {
+                    deadlineRow(days: nextDays, line: line)
+                } else {
+                    Text(doneLine).weg(.figure).foregroundStyle(W.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            Text(line).weg(.body).monospacedDigit().foregroundStyle(W.mute)
+            .padding(.top, 24)
             autoStatus
+                .padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Fristzeile in der Randspalte: Tag der nächsten Frist links, Doppelfalz, rechts Frist in Worten.
+    private func deadlineRow(days: Int, line: String) -> some View {
+        let today = Calendar.current.startOfDay(for: .now)
+        let due = Calendar.current.date(byAdding: .day, value: max(days, 0), to: today) ?? today
+        let dayNumber = due.formatted(.dateTime.day().locale(WegLanguage.locale))
+        let dayText: String = WegLanguage.locale.identifier.hasPrefix("de") ? dayNumber + "." : dayNumber
+        return MarginRow(bottom: 4) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(dayText).weg(.display).monospacedDigit().foregroundStyle(W.fg)
+                Text(due.monthShort).weg(.body).foregroundStyle(W.mute)
+            }
+        } content: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("inbox.next")).weg(.body).foregroundStyle(W.mute)
+                Text(Self.dueWord(days))
+                    .font(.system(.title, design: .default, weight: .semibold))
+                    .foregroundStyle(W.fg)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                Text(line).weg(.body).monospacedDigit().foregroundStyle(W.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, 4)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Frist in einem Wort: „Heute“, „Morgen“, „in 3 Tagen“, „Überfällig“.
+    static func dueWord(_ days: Int) -> String {
+        if days < 0 { return T("due.word.over") }
+        if days == 0 { return T("due.word.today") }
+        return days == 1 ? T("due.word.tomorrow") : T("due.word.days", days)
     }
 
     /// Kleine Statuszeile „Automatik an · zuletzt 08:41“ bzw. „aus · einschalten“; Tippen führt zu Mehr.
@@ -202,67 +250,41 @@ struct InboxView: View {
         .accessibilityLabel(T("inbox.deadline.title"))
     }
 
-    /// Fahrten des aktiven Fahrzeugs im laufenden Monat, älteste zuerst (je Fahrt ein Leitpfosten).
-    private var monthTrips: [Trip] {
-        let now = Date()
-        return store.trips
-            .filter { !$0.deleted && $0.vehicleID == store.activeVehicleID
-                && Calendar.current.isDate($0.start, equalTo: now, toGranularity: .month) }
-            .sorted { $0.startTime < $1.startTime }
-    }
-
-    private func monthBlock(_ month: [Trip]) -> some View {
-        let km = month.reduce(0.0) { $0 + $1.distance }
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("inbox.month", Date().monthName, month.count)).weg(.label).foregroundStyle(W.mute)
-                Spacer(minLength: 8)
-                Text(T("inbox.month.km", km.kmShort)).weg(.label).monospacedDigit().foregroundStyle(W.fg)
-            }
-            if month.isEmpty {
-                Text(T("inbox.month.none")).weg(.note).foregroundStyle(W.mute)
-            } else {
-                PostStrip(trips: month)
-                PurposeLegend(withOpen: true, note: T("strip.note"))
-            }
-        }
-    }
-
     // MARK: Liste
 
-    private func row(_ trip: Trip, index: Int) -> some View {
+    /// Eine offene Fahrt in der Randspalte: links Datum und km, Doppelfalz, rechts der Ort fett und die Frage
+    /// („Geschäftlich?“ · Begründung). Nur die dringendste Fahrt trägt den kleinen gelben Punkt mit der Frist in Worten.
+    private func row(_ trip: Trip, index: Int, firstDays: Int, last: Bool) -> some View {
         let days = Rules.daysLeft(trip, now: .now)
+        let highlighted = (index == 0 && days <= firstDays) || days <= 1
         let suggestion = store.suggestion(for: trip)
         let basis = store.suggestionBasis(for: trip)
+        let question = T("inbox.ask", T(suggestion.purpose.titleKey))
         return Button { sheet = .edit(trip) } label: {
-            VStack(spacing: 0) {
-                HStack(alignment: .top, spacing: 0) {
-                    DueCell(days: days, highlighted: index == 0 || days <= 1)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(trip.origin == .automatic ? TripText.when(trip) + " · " + T("trip.origin.auto") : TripText.when(trip))
-                            .weg(.note).foregroundStyle(W.mute)
-                        Text(TripText.destination(trip)).weg(.rowTitle).foregroundStyle(W.fg)
-                            .lineLimit(2)
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            PurposeMark(purpose: suggestion.purpose)
-                            Text("· " + BasisText.short(basis)).weg(.note).foregroundStyle(W.mute).lineLimit(2)
-                        }
-                    }
-                    .padding(.vertical, 10)
-                    .padding(.leading, 12)
-                    Spacer(minLength: 8)
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text(trip.distance > 0 ? trip.distance.kmShort : "–").weg(.figure).monospacedDigit()
-                        Text(T("unit.km")).weg(.note).foregroundStyle(W.mute)
-                    }
-                    .foregroundStyle(W.fg)
-                    .padding(.vertical, 10)
-                    .padding(.trailing, 12)
+            MarginRow(bottom: last ? 8 : 24) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(trip.start.dayMonth).weg(.body).monospacedDigit().foregroundStyle(W.fg)
+                    Text(trip.distance > 0 ? trip.distance.kmShort + " " + T("unit.km") : "–")
+                        .weg(.body).monospacedDigit().foregroundStyle(W.mute)
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                WegRule()
+            } content: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(TripText.destination(trip)).weg(.bodyStrong).foregroundStyle(W.fg)
+                        .lineLimit(2)
+                    Text(question + " · " + BasisText.short(basis)).weg(.body).foregroundStyle(W.mute)
+                        .lineLimit(2)
+                    if trip.origin == .automatic {
+                        Text(trip.start.timeShort + " · " + T("trip.origin.auto")).weg(.note).foregroundStyle(W.mute)
+                    }
+                    if highlighted {
+                        HStack(spacing: 6) {
+                            Circle().fill(W.ac2).frame(width: 9, height: 9)
+                            Text(DueText.cell(days)).weg(.body).foregroundStyle(W.fg)
+                        }
+                        .padding(.top, 4)
+                    }
+                }
             }
-            .background(W.card)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -285,7 +307,9 @@ struct InboxView: View {
         .padding(.vertical, 6)
     }
 
-    private func bottomBar(_ open: [Trip]) -> some View {
+    /// Unten: schwarzer Hauptknopf „4 Fahrten prüfen“ (öffnet das Einordnen, das Fahrt für Fahrt weitergeht),
+    /// darunter „Alle … bestätigen“ als heller Nebenknopf (mit Rückgängig).
+    private func bottomBar(_ open: [Trip], edge: CGFloat) -> some View {
         VStack(spacing: 8) {
             if !swipeHintSeen {
                 HStack {
@@ -299,19 +323,27 @@ struct InboxView: View {
             let ready = split.ready.count
             let waiting = split.incomplete.count
             Button {
+                if let first = open.first { sheet = .edit(first) }
+            } label: {
+                Text(open.count == 1 ? T("inbox.review.one") : T("inbox.review", open.count))
+                    .weg(.button)
+                    .multilineTextAlignment(.center)
+            }
+            .buttonStyle(WegButtonStyle(kind: .block))
+            Button {
                 // Mit „Rückgängig“: ins Buch erst nach 5 Sekunden (`LogbookStore.stageConfirmAll`).
                 let result = store.stageConfirmAll()
                 confirmedCount = result.staged
                 if result.staged > 0 { Haptics.success() }
             } label: {
-                HStack(spacing: 10) {
-                    WegIcon(kind: .check, size: 18)
+                HStack(spacing: 8) {
+                    WegIcon(kind: .check, size: 16)
                     Text(confirmTitle(ready: ready, open: open.count))
-                        .weg(.button)
+                        .weg(.bodyStrong)
                         .multilineTextAlignment(.center)
                 }
             }
-            .buttonStyle(WegButtonStyle(kind: .block))
+            .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
             .disabled(ready == 0)
             .opacity(ready == 0 ? 0.45 : 1)
             if waiting > 0 {
@@ -322,7 +354,7 @@ struct InboxView: View {
                     .frame(maxWidth: .infinity)
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, edge)
         .padding(.top, 8)
         .padding(.bottom, 8)
         .background(W.bg)
@@ -343,7 +375,7 @@ struct InboxView: View {
     }
 
     /// „3 eingeordnet · Rückgängig“; neue Einordnung = neue Leiste mit voller Frist.
-    private var undoBar: some View {
+    private func undoBar(_ edge: CGFloat) -> some View {
         UndoBar(count: store.pending.count) {
             if store.undoPending() > 0 {
                 Haptics.tap()
@@ -351,7 +383,7 @@ struct InboxView: View {
             }
         }
         .id(store.pending.since ?? 0)
-        .padding(.horizontal, 12)
+        .padding(.horizontal, edge)
         .padding(.top, 8)
         .background(W.bg)
         .transition(.move(edge: .bottom).combined(with: .opacity))

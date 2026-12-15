@@ -383,3 +383,12 @@
 "notify.status.denied" = "Powiadomienia dla Kilovia są wyłączone w Ustawieniach iOS.";
 "undo.sorted" = "Przypisano: %ld";
 "undo.action" = "Cofnij";
+"inbox.next" = "Najbliższy termin";
+"due.word.today" = "Dziś";
+"due.word.tomorrow" = "Jutro";
+"due.word.days" = "za %ld dni";
+"due.word.over" = "Po terminie";
+"inbox.ask" = "%@?";
+"inbox.review.one" = "Sprawdź 1 przejazd";
+"inbox.review" = "Sprawdź przejazdy: %ld";
+"trips.summary" = "Luki: %ld · otwarte: %ld";

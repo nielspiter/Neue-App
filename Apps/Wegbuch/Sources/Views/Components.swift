@@ -140,83 +140,204 @@ enum TripText {
     }
 }
 
-/// Achse der Tachokette (Astra „Tachokette“): Tachostand links in gleich breiten Ziffern, rechts davon eine
-/// durchgehende feine senkrechte Linie mit einem kleinen Kettenglied je Stand. Aneinandergereihte Zeilen ergeben so
-/// eine Kette der Stände.
+/// „Doppelfalz“ (Design A1 Buchfalz): zwei feine parallele senkrechte Kanten (je `lineWidth`, Abstand `spacing`),
+/// mittig im Rahmen. Optional ein kleiner gerundeter „Kilometerpfosten“ am Anfang und/oder Ende.
+/// Mit `.fill(…)` zeichnen (alle Teile sind Flächen).
+struct DoubleFold: Shape {
+    var lineWidth: CGFloat = 1
+    var spacing: CGFloat = 2
+    var capStart = false
+    var capEnd = false
+    var capWidth: CGFloat = 8
+    var capHeight: CGFloat = 4
+    /// `.horizontal`: zwei waagerechte Kanten (z. B. Unterstrich des aktiven Reiters), ohne Pfosten.
+    var axis: Axis = .vertical
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        if axis == .horizontal {
+            let total: CGFloat = lineWidth * 2 + spacing
+            let top: CGFloat = rect.midY - total / 2
+            p.addRect(CGRect(x: rect.minX, y: top, width: rect.width, height: lineWidth))
+            p.addRect(CGRect(x: rect.minX, y: top + lineWidth + spacing, width: rect.width, height: lineWidth))
+            return p
+        }
+        let total: CGFloat = lineWidth * 2 + spacing
+        let left: CGFloat = rect.midX - total / 2
+        p.addRect(CGRect(x: left, y: rect.minY, width: lineWidth, height: rect.height))
+        p.addRect(CGRect(x: left + lineWidth + spacing, y: rect.minY, width: lineWidth, height: rect.height))
+        let capX: CGFloat = rect.midX - capWidth / 2
+        if capStart {
+            p.addRoundedRect(in: CGRect(x: capX, y: rect.minY, width: capWidth, height: capHeight),
+                             cornerSize: CGSize(width: capHeight / 2, height: capHeight / 2))
+        }
+        if capEnd {
+            p.addRoundedRect(in: CGRect(x: capX, y: rect.maxY - capHeight, width: capWidth, height: capHeight),
+                             cornerSize: CGSize(width: capHeight / 2, height: capHeight / 2))
+        }
+        return p
+    }
+}
+
+/// Senkrechte Mittellinie (für die gestrichelte Unterbrechung des Doppelfalzes).
+struct WegVLineShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        return p
+    }
+}
+
+/// Art des Falzes in einer Randspalten-Zeile.
+enum FoldKind {
+    /// Durchgehender Doppelfalz in der Akzentfarbe.
+    case solid
+    /// Unterbrechung (Lücke in der Kilometerfolge): gelb gestrichelt.
+    case gap
+    /// Kein Falz (z. B. Kopfzeilen).
+    case none
+}
+
+/// Der Falz als Spalte über die ganze Zeilenhöhe.
+struct FoldColumn: View {
+    var kind: FoldKind = .solid
+    var capStart = false
+    var capEnd = false
+    var muted = false
+
+    static let width: CGFloat = 8
+
+    var body: some View {
+        Group {
+            switch kind {
+            case .solid:
+                DoubleFold(capStart: capStart, capEnd: capEnd).fill(muted ? W.mute : W.ac)
+            case .gap:
+                WegVLineShape().stroke(W.ac2, style: StrokeStyle(lineWidth: 3, dash: [4, 3]))
+            case .none:
+                Color.clear
+            }
+        }
+        .frame(width: Self.width)
+        .frame(maxHeight: .infinity)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Adaptive Randspalte (Design A1 Buchfalz): links die Bezugsgröße (Tachostand oder Datum + km) in einer 80-pt-Spalte,
+/// dann der Doppelfalz, rechts der Eintrag. Bei sehr großer Schrift steht die Bezugsgröße über dem Eintrag, ohne Falz.
+struct MarginRow<Margin: View, Content: View>: View {
+    var fold: FoldKind = .solid
+    var capStart = false
+    var capEnd = false
+    var muted = false
+    /// Abstand unter dem Eintrag (der Falz läuft durch).
+    var bottom: CGFloat = 18
+    @ViewBuilder var margin: Margin
+    @ViewBuilder var content: Content
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    static var columnWidth: CGFloat { 80 }
+
+    /// Gestapelt ab Bedienungshilfen-Größen bzw. bei schmaler Breite und sehr großer Schrift.
+    private var stacked: Bool {
+        typeSize >= .accessibility1 || (sizeClass == .compact && typeSize >= .xxxLarge)
+    }
+
+    var body: some View {
+        if stacked {
+            VStack(alignment: .leading, spacing: 4) {
+                margin
+                content
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, bottom)
+        } else {
+            HStack(alignment: .top, spacing: 0) {
+                margin
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: Self.columnWidth - FoldColumn.width / 2, alignment: .topLeading)
+                FoldColumn(kind: fold, capStart: capStart, capEnd: capEnd, muted: muted)
+                content
+                    .padding(.leading, 14)
+                    .padding(.bottom, bottom)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Achse der Tachokette: Tachostand links in gleich breiten Ziffern, rechts davon der Doppelfalz.
+/// Aneinandergereihte Zeilen ergeben so eine durchgehende Kette der Stände.
 struct ChainAxis: View {
     let value: Double?
     var muted = false
-    @ScaledMetric(relativeTo: .headline) private var width: CGFloat = 84
+    var capStart = false
+    var capEnd = false
+    @ScaledMetric(relativeTo: .headline) private var width: CGFloat = 80
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             Text(value?.odo ?? "–")
-                .weg(.cellFigure)
+                .weg(.body)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(muted ? W.mute : W.fg)
-                .padding(.top, 10)
-                .padding(.leading, 10)
-                .padding(.trailing, 6)
-                .frame(width: width, alignment: .leading)
-            ZStack(alignment: .top) {
-                Rectangle()
-                    .fill(W.line)
-                    .frame(width: 1.5)
-                    .frame(maxHeight: .infinity)
-                Circle()
-                    .fill(W.card)
-                    .overlay(Circle().strokeBorder(muted ? W.mute : W.ac, lineWidth: 1.5))
-                    .frame(width: 9, height: 9)
-                    .padding(.top, 15)
-            }
-            .frame(width: 9)
-            .frame(maxHeight: .infinity)
-            .accessibilityHidden(true)
+                .frame(width: width - FoldColumn.width / 2, alignment: .leading)
+            FoldColumn(kind: .solid, capStart: capStart, capEnd: capEnd, muted: muted)
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }
 }
 
-/// Lücke in der Kilometerfolge (A6) als eigenes Glied der Tachokette: links der Stand in der Achse,
-/// rechts „4 km fehlen“ mit kleiner gelber Marke, darunter „Tacho 42.196 → 42.200“ und „Lücke prüfen“ (öffnet das Nachtragen).
+/// Lücke in der Kilometerfolge (A6) als eigenes Glied der Tachokette: links der Stand, der Falz gelb gestrichelt,
+/// rechts eine hellgelbe Karte „51 km fehlen“ · „Lücke prüfen“, darunter „Tacho 48.012 → 48.063“.
 struct GapRow: View {
     let gap: OdometerGap
-    /// Bei großer Schrift steht der Stand nicht in der Achse, sondern im gelben Feld.
+    /// Früher: Stand über der Karte bei großer Schrift. Heute entscheidet die Randspalte selbst.
     var axisOnTop = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .top, spacing: 0) {
-                if !axisOnTop { ChainAxis(value: gap.toKm) }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("gap.missing", gap.km.kmShort))
-                        .weg(.noteStrong)
-                        .monospacedDigit()
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .foregroundStyle(W.onAc2)
-                        .background(W.ac2, in: Capsule(style: .continuous))
-                    Text(T("gap.range", gap.fromKm.odo, gap.toKm.odo)).weg(.body).monospacedDigit().foregroundStyle(W.fg)
-                    HStack(spacing: 6) {
-                        Text(T("gap.check")).weg(.bodyStrong)
-                        WegIcon(kind: .arrowRight, size: 14)
+        MarginRow(fold: .gap, bottom: 16) {
+            Text(gap.toKm.odo).weg(.body).monospacedDigit().foregroundStyle(W.fg)
+        } content: {
+            VStack(alignment: .leading, spacing: 4) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        missingText
+                        Spacer(minLength: 8)
+                        checkText
                     }
-                    .foregroundStyle(W.ac)
-                    .padding(.top, 2)
-                    Text(T("gap.action")).weg(.note).foregroundStyle(W.mute)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        missingText
+                        checkText
+                    }
                 }
-                .padding(12)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                Text(T("gap.range", gap.fromKm.odo, gap.toKm.odo))
+                    .weg(.note).monospacedDigit().foregroundStyle(W.fg)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            WegRule()
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(W.ac2Tint, in: RoundedRectangle(cornerRadius: W.radius, style: .continuous))
         }
-        .background(W.card)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var missingText: some View {
+        Text(T("gap.missing", gap.km.kmShort)).weg(.bodyStrong).monospacedDigit().foregroundStyle(W.fg)
+    }
+
+    private var checkText: some View {
+        Text(T("gap.check")).weg(.body).foregroundStyle(W.ac)
     }
 }
 
@@ -362,7 +483,7 @@ struct UndoBar: View {
             .background(W.card)
             .clipShape(shape)
             .overlay(shape.strokeBorder(W.line, lineWidth: W.hairline))
-            .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 4)
+            .shadow(color: W.shadowColor, radius: 8, x: 0, y: 4)
             .contentShape(shape)
         }
         .buttonStyle(.plain)

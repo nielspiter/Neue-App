@@ -383,3 +383,12 @@
 "notify.status.denied" = "As notificações estão desativadas para o Kilovia nas Definições do iOS.";
 "undo.sorted" = "%ld classificada(s)";
 "undo.action" = "Anular";
+"inbox.next" = "Próximo prazo";
+"due.word.today" = "Hoje";
+"due.word.tomorrow" = "Amanhã";
+"due.word.days" = "em %ld dias";
+"due.word.over" = "Expirado";
+"inbox.ask" = "%@?";
+"inbox.review.one" = "Rever 1 viagem";
+"inbox.review" = "Rever %ld viagens";
+"trips.summary" = "%ld lacunas · %ld pendentes";

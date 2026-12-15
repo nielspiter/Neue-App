@@ -176,8 +176,18 @@ struct WegStyle: Sendable {
     var glyphStroke: CGFloat { isLight ? 1.7 : 2.2 }
     /// Helle Tönung der Akzentfarbe (gewählter Monat, Hinweisflächen).
     var acTint: Color { isLight ? WegHex(0xEAF0FD, 0x1A2547).color : card }
-    /// Sehr leichter Schatten unter Karten (0 4 16 rgba(0,0,0,.05)); in älteren Stilen keiner.
-    var shadowColor: Color { isLight ? Color.black.opacity(0.05) : Color.clear }
+    /// Schatten unter Karten: im Design „A1 Buchfalz“ keiner (Karten nur mit feiner Linie); in älteren Stilen auch keiner.
+    var shadowColor: Color { Color.clear }
+    /// Helles Gelb hinter Lücken-Karten (Frist/offen mit Text, nie als Aktionsfarbe).
+    var ac2Tint: Color { isLight ? WegHex(0xFFF7DF, 0x3A3115).color : ac2.opacity(0.18) }
+    /// Hauptknopf: im Stil Leicht schwarz (dunkel: weiß mit dunkler Schrift), sonst die Akzentfarbe.
+    var primaryFill: Color { isLight ? fg : ac }
+    var onPrimary: Color { isLight ? bg : onAc }
+    /// Höhe des Hauptknopfs (Leicht: 56 pt volle Breite).
+    var primaryHeight: CGFloat { isLight ? 56 : 52 }
+
+    /// Seitenrand: 24 pt, auf schmalen Bildschirmen (unter 375 pt Breite) 16 pt.
+    static func margin(forWidth width: CGFloat) -> CGFloat { width > 0 && width < 375 ? 16 : 24 }
 
     var bg: Color { bgHex.color }
     var fg: Color { fgHex.color }
@@ -217,16 +227,18 @@ struct WegStyle: Sendable {
     private static func lightFont(_ type: WegType) -> Font {
         switch type {
         case .screenTitle:
-            return Font.system(.title, design: .default, weight: .semibold)
+            // SF Pro 34 Semibold (Titel).
+            return Font.system(.largeTitle, design: .default, weight: .semibold)
         case .hero:
             return Font.system(.largeTitle, design: .default, weight: .semibold)
         case .display:
-            let size: CGFloat = UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: 48)
-            return Font.system(size: size, weight: .light, design: .rounded)
+            // Messwerte 44–48 pt Regular mit gleich breiten Ziffern.
+            let size: CGFloat = UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: 46)
+            return Font.system(size: size, weight: .regular, design: .default).monospacedDigit()
         case .figure:
-            return Font.system(.title, design: .rounded, weight: .regular)
+            return Font.system(.title, design: .default, weight: .regular).monospacedDigit()
         case .cellFigure:
-            return Font.system(.headline, design: .rounded, weight: .medium)
+            return Font.system(.headline, design: .default, weight: .medium).monospacedDigit()
         case .rowTitle:
             return Font.system(.headline, design: .default, weight: .semibold)
         case .body:
@@ -262,10 +274,11 @@ struct WegStyle: Sendable {
     static func make(_ stil: WegStil) -> WegStyle {
         switch stil {
         case .leicht:
-            // Design-Standard 14.12.2026, Akzent Kobaltblau (Stilregister), Gelb nur für Frist/offen/Fehlendes.
+            // Design „A1 Buchfalz“ (entwuerfe/v2/abstimmung-v2.md): Grund weiß, Text #111318/#626B79, Akzent Kobalt #1F4FD8,
+            // Gelb #FFC72C nur für Frist/offen mit Text, Karten weiß mit Linie #ECEDF0, Radius 18, ohne Schatten.
             return WegStyle(
                 stil: stil,
-                bgHex: WegHex(0xF6F7F9, 0x0B0B0F), fgHex: WegHex(0x111318, 0xF2F3F5), muteHex: WegHex(0x6B7280, 0x9CA3AF),
+                bgHex: WegHex(0xFFFFFF, 0x101116), fgHex: WegHex(0x111318, 0xF2F3F5), muteHex: WegHex(0x626B79, 0x9CA3AF),
                 acHex: WegHex(0x1F4FD8, 0x5B82F0), onAcHex: WegHex(0xFFFFFF, 0xFFFFFF), frameHex: WegHex(0x1F4FD8, 0x5B82F0),
                 ac2Hex: WegHex(0xFFC72C, 0xFFC72C), onAc2Hex: WegHex(0x111318, 0x111318), cardHex: WegHex(0xFFFFFF, 0x16171C),
                 lineHex: WegHex(0xECEDF0, 0x2A2C33), pvHex: WegHex(0xD5D9E0, 0x3A3D46), awHex: WegHex(0x8A93A3, 0x7C8594),
@@ -348,7 +361,27 @@ struct WegTextModifier: ViewModifier {
     }
 }
 
+/// Seitenrand nach Bildschirmbreite (24 pt, schmal 16 pt), gemessen am eigenen Platz.
+struct WegMarginModifier: ViewModifier {
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, WegStyle.margin(forWidth: width))
+            .background {
+                GeometryReader { geo in
+                    Color.clear
+                        .onAppear { width = geo.size.width }
+                        .onChange(of: geo.size.width) { _, new in width = new }
+                }
+            }
+    }
+}
+
 extension View {
+    /// Seitenrand des Designs (24 pt, auf schmalen Bildschirmen 16 pt).
+    func wegMargin() -> some View { modifier(WegMarginModifier()) }
+
     /// Schrift-Rangstufe aus dem Stil (Schrift, Versalien, Laufweite).
     func weg(_ type: WegType) -> some View { modifier(WegTextModifier(type: type)) }
 
@@ -488,7 +521,8 @@ enum WegButtonKind {
     case frame
 }
 
-/// Knöpfe in Pillenform: Hauptknopf in der Akzentfarbe, Nebenknopf hell mit feiner Linie.
+/// Knöpfe in Pillenform: Hauptknopf (Stil Leicht: schwarz, 56 pt, volle Breite; sonst Akzentfarbe),
+/// Nebenknopf hell mit feiner Linie.
 struct WegButtonStyle: ButtonStyle {
     var kind: WegButtonKind = .block
     var compact = false
@@ -496,13 +530,14 @@ struct WegButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let shape = Capsule(style: .continuous)
         let filled: Bool = kind != .frame
-        let fill: Color = filled ? W.ac : W.card
-        let text: Color = filled ? W.onAc : W.fg
+        let fill: Color = filled ? W.primaryFill : W.card
+        let text: Color = filled ? W.onPrimary : W.fg
         let stroke: Color = filled ? Color.clear : W.line
+        let height: CGFloat = compact ? 44 : W.primaryHeight
         return configuration.label
             .foregroundStyle(text)
             .padding(.horizontal, 20)
-            .frame(maxWidth: .infinity, minHeight: compact ? 44 : 52)
+            .frame(maxWidth: .infinity, minHeight: height)
             .background(fill, in: shape)
             .overlay(shape.strokeBorder(stroke, lineWidth: W.hairline))
             .opacity(configuration.isPressed ? 0.75 : 1)
