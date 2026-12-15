@@ -13,6 +13,15 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
   bis 3 Runden, Ergebnis abstimmung.md, Platz 1 ggf. tauschen (Stil zentral in Sources/Style.swift), (3) CI grün machen, TestFlight (1×/Tag),
   (4) Übersetzungen gegenlesen lassen, (5) Lichtung in scripts/aktive_apps.txt + docs/VARIANTEN.md: bei der Steuerung beantragt (Meldung), nicht selbst ändern.
 
+## Stand 15.12.2026 ~04:45 Wien (Ende Teil 3) – ZUERST LESEN
+- Seit 04:15 erledigt (ungebaut): StartView im Saldo-Aufbau (große Zahl Summe inkl. Videos + Hinweis Dateigröße≠frei, Saldo-Balken, Gruppen
+  start.group.safe/check/big in lCard, Buchungszeilen „−MB“, Vorschaubilder bei Abgelaufen, schwarzer Hauptknopf); SeriesDetailView als 3er-Raster
+  „Welches bleibt?“ (series.ask/ask.why/keepBadge, Messwerte als Karte darunter; hero/rest entfernt). Texte 8 Sprachen ergänzt, check_strings grün.
+- Videos: schon ohne Vorauswahl (passt). OFFEN beim Umbau: BalanceView (Auszug-Posten −MB, „Kann noch weg“, 6-Monats-Balken, Zuletzt-gelöscht-Karte in ac2),
+  ExpiredView-Zeilen als Karte mit Grund „Datum im Bild erkannt“ + iCloud-Hinweis über dem Knopf, PassView (Pillen „← Weg“/„Behalten →“, „vorgemerkt – noch
+  nichts gelöscht“), MeView (Gratis-Zähler „114 von 150 frei“ + Jahr/Monat-Kacheln + Verlängerungstext/Links), „Alle behalten“ in Serie (braucht Speicher-Funktion).
+- Astra: frage-prio-design-lichtung-v2-1 und frage-logo-fotosaldo-1 stehen in anfrage.txt (cznay1), ein Gegenlesen-Lauf wartete (02:10 UTC); keinen parallel starten.
+
 ## Stand 15.12.2026 ~04:15 Wien (Teil 3) – ZUERST LESEN
 - DESIGN Fassung 2 (DESIGN_STANDARD 23:25): Astra-Entwürfe gerendert (entwuerfe/astra/ Original, v2/astra/ im Projektstil), Claude neu (Markenidee „Saldo“,
   3 Grundstile, 7×2 Varianten, v2/claude/, Werkzeug werkzeug/v2_claude.py + v2_astra_reskin.py + v2_tafeln.py + render_v2.js). Fassung 1 → entwuerfe/alt/.

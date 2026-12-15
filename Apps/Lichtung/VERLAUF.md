@@ -13,3 +13,4 @@
 - 15.12.2026 ~03:10 Wien (Teil 2): Name FotoSaldo gewählt (32 Pkt.) und in Texten/Anzeigename umgesetzt; Astra-Entwürfe + Übersetzungsprüfung eingetroffen (Teil 3); neuer Design-Standard → Überarbeitung nötig. Übergabe an Teil 3.
 
 - 15.12.2026 ~04:15 · Konto 2 (Teil 3) · Weckauftrag Teil 3 (Astra-Entwürfe, Design-Standard, Übersetzungen, Symbol) · Astra 14 Entwürfe gerendert, Claude Fassung 2 (Saldo, Azur), blinde Tafeln, Claude-Prüfer: Claude-Varianten Platz 1; Astra-Bewertung + Symbol-Runde angefragt; Style.swift umgestellt; Übersetzungsbefunde eingearbeitet (check_strings grün).
+- 15.12.2026 ~04:45 · Konto 2 (Teil 3) · Start im Saldo-Aufbau, Serie als Raster; Übergabe an Teil 4.
