@@ -22,3 +22,7 @@ Arbeitsannahme bis dahin: **Margino**.
 Astra (frage-name-hausaufgaben-2.md): Platz 1 Margino (klare Empfehlung), Reserven Markilo, Folivo; Rivisto, Corrigo, Puntino aussortiert (Kollisionen).
 Claude Platz 1 Margino. Einig → übernommen ohne Rückfrage (19:40 Nr. 3). Vorbehalt: Marken-/Sprachprüfung mit Muttersprachlern (Hürde Marke, HUERDEN.md).
 Eingebaut: CFBundleDisplayName, displayName, alle Texte in 8 Sprachen. Ordner Apps/Rotstift und Bundle-ID bleiben vorerst (intern, für Kunden unsichtbar).
+
+## App-Symbol v2 (15.12.2026, Grundstil Graphit + Marker)
+Claude: weißes Blatt auf Graphit, feine Randspalte mit Haken im Rand, eine Zeile mit Textmarker-Gelb unterlegt (`symbole/margino-v2-graphit-marker.png`,
+Motiv `icon_motif.py`). Alte Symbole (Rot/Papier) fallen durch den Design-Standard. Eingebaut; Astra-Prüfung `frage-symbol-hausaufgaben-2` eingereiht.

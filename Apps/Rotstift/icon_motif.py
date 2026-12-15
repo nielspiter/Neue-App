@@ -1,14 +1,21 @@
-"""App-Symbol-Motiv für Rotstift: Blatt mit Zeilen und großem Haken."""
+"""App-Symbol-Motiv für Margino (Grundstil Graphit + Marker, 15.12.2026):
+weißes Blatt mit feiner Randspalte, Haken im Rand, eine Zeile mit Textmarker-Gelb unterlegt."""
 
 
 def draw(d, S, W):
-    # Blatt Papier
-    d.rounded_rectangle((262, 190, 762, 834), radius=48, fill=W)
-    line = (226, 228, 234, 255)
-    for y in (330, 420, 510, 600, 690):
-        d.rounded_rectangle((330, y, 694, y + 22), radius=11, fill=line)
-    # Großer Haken in Rot über dem Blatt
-    red = (198, 47, 58, 255)
-    d.line([(352, 548), (474, 676), (736, 352)], fill=red, width=78, joint="curve")
-    d.ellipse((313, 509, 391, 587), fill=red)
-    d.ellipse((697, 313, 775, 391), fill=red)
+    # Blatt
+    d.rounded_rectangle((232, 176, 792, 848), radius=64, fill=W)
+    # Randspalte (Markenzeichen)
+    d.rectangle((388, 236, 396, 788), fill=(17, 19, 23, 255))
+    # Zeilen in hellem Grau
+    line = (222, 224, 229, 255)
+    for y in (300, 560, 690):
+        d.rounded_rectangle((440, y, 720, y + 26), radius=13, fill=line)
+    # Textmarker-Gelb unter der geprüften Zeile
+    d.rounded_rectangle((424, 398, 740, 482), radius=18, fill=(255, 228, 92, 255))
+    d.rounded_rectangle((440, 427, 690, 453), radius=13, fill=(17, 19, 23, 255))
+    # Haken im Rand, Graphit
+    g = (17, 19, 23, 255)
+    d.line([(282, 440), (316, 476), (362, 404)], fill=g, width=22, joint="curve")
+    for x, y in ((282, 440), (362, 404)):
+        d.ellipse((x - 11, y - 11, x + 11, y + 11), fill=g)
