@@ -104,7 +104,7 @@ Konto 1 hört nach Regel 18:05 hier auf; folgendes ist fertig oder läuft:
   NOCH NICHT ÜBERSETZT: Prüflauf mit Bernstein nötig, sobald TestFlight 49451570834 / Fotos 49451573489 (alte Lavendel-Fassung) durch sind.
 
 ## Nächster Schritt
-000. (Teil 3, ab 04:35) CI per workflow_dispatch für Bernstein-Stand starten (wenn TestFlight/Fotos durch), danach TestFlight + Fotos neu;
+000. (Teil 3, ab 04:35) CI 49452340201 (Bernstein, e2caeba7) läuft – Ergebnis prüfen; Fotos 49451573489 (Lavendel) abgebrochen, danach TestFlight + Fotos neu;
     Fotos gegen Standard prüfen (Bernstein nur Fläche, Schrift lesbar; Kern-Knöpfe/Toolbar-Tönung prüfen); Entwurfs-Frage
     koordination/projektseite/fragen/schlaf-entwuerfe-v2.json mit Bildern aus entwuerfe/astra-v3/ (vorab freigegeben); Tagebuch-Feinschliff (linksbündig).
 00. (Teil 3, erledigt bis auf Fotos) Zuerst: Läufe TestFlight/Bildschirmfotos prüfen (bei „cancelled ohne Rechner“: erneut per workflow_dispatch). Fotos in
