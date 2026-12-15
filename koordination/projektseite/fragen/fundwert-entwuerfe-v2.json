@@ -1,55 +1,55 @@
 {
  "id": "fundwert-entwuerfe-v2",
  "projekt": "fundwert",
- "titel": "Estimaro: neues leichtes Aussehen (Runde v2, zum Ansehen)",
- "text": "Nach Ihrer Vorgabe „leicht, modern, menschlich, kein Beige“ ist das alte Aussehen (Beige, Weinrot, Serifen) ersetzt. Drei helle Grundstile auf Weiß, je mit allen 6 Bildschirmen. Ein unabhängiger Prüfer, der nur die Bilder sah, hat zwei Runden bewertet: Nur „Auktionslicht“ (Weiß mit sparsamem Orange, Losnummern wie im Auktionskatalog) wirkt zugleich leicht, von Menschen gestaltet und keiner anderen App ähnlich. Die App wird darauf umgestellt. Astra bewertet gerade dieselben Bilder und entwirft eigene Stile; weicht sie ab, gibt es bis zu zwei weitere Runden. Vorab freigegeben, Sie können jederzeit anders wählen.",
+ "titel": "Estimaro: neues leichtes Aussehen „Wertklammer“ (Runde v2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht, modern, menschlich, kein Beige“ ist das alte Aussehen ersetzt. Astra hat die beste Idee beigesteuert: Die geschätzte Wertspanne steht immer in zwei offenen Klammern – das zeigt „möglicher Bereich, kein fester Preis“ und wird zum Markenzeichen. Claude hat sie übernommen und mit gewöhnlichen Handyfotos in zwei Farben geprüft; ein unabhängiger Prüfer wählte Orange (Kobalt wirkte wie eine Bank-App, Schwarz wie Cal AI). Die App ist darauf umgestellt. Astra bestätigt gerade die Farbe. Vorab freigegeben, Sie können jederzeit anders wählen.",
  "stile": [
   {
-   "name": "Auktionslicht (Orange)",
+   "name": "Wertklammer Orange",
    "marke": "empfehlung",
-   "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband. Losnummer je Stück wie im Auktionskatalog, Stück auf hellem Studio-Grau.",
-   "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-start.jpg",
+   "text": "Die Wertspanne steht in zwei offenen Klammern: ein möglicher Bereich, kein fester Preis. Orange nur für das Wichtigste.",
+   "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-orange-start.jpg",
    "zweig": "claude/fundwert-leitbild"
   },
   {
-   "name": "Galerie (Schwarz)",
+   "name": "Wertklammer Kobalt (Astras Farbe)",
    "marke": "",
-   "text": "Schwarz-Weiß wie ein Katalog. Sehr ruhig, ähnelt aber Cal AI zu sehr; Schwarz nutzt schon Homevia.",
-   "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-start.jpg",
+   "text": "Gleiche Idee in Kobaltblau. Vom Prüfer als zu nah an Bank-Apps bewertet.",
+   "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-kobalt-start.jpg",
    "zweig": "claude/fundwert-leitbild"
   },
   {
-   "name": "Kobalt (Blau)",
+   "name": "Galerie (Kontrolle)",
    "marke": "",
-   "text": "Kühles Kobaltblau. Vom Prüfer als austauschbar („wie eine Bank-App“) bewertet.",
-   "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-start.jpg",
+   "text": "Schwarz-Weiß mit Losnummern. Sehr ruhig, aber zu nah an Cal AI.",
+   "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/galerie-start.jpg",
    "zweig": "claude/fundwert-leitbild"
   }
  ],
- "stile_bild": "Apps/Fundwert/entwuerfe/v3/jpg/stile.jpg",
+ "stile_bild": "Apps/Fundwert/entwuerfe/v3/jpg2/tafel-klammer-orange.jpg",
  "zweig": "claude/fundwert-leitbild",
  "bildschirme": [
   {
    "titel": "1 Start",
    "varianten": [
     {
-     "name": "Auktionslicht (Orange)",
-     "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-start.jpg",
+     "name": "Wertklammer Orange",
+     "text": "Die Wertspanne steht in zwei offenen Klammern: ein möglicher Bereich, kein fester Preis.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-orange-start.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": "empfehlung"
     },
     {
-     "name": "Galerie (Schwarz)",
-     "text": "Schwarz-Weiß wie ein Katalog.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-start.jpg",
+     "name": "Wertklammer Kobalt (Astras Farbe)",
+     "text": "Gleiche Idee in Kobaltblau.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-kobalt-start.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": ""
     },
     {
-     "name": "Kobalt (Blau)",
-     "text": "Kühles Kobaltblau.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-start.jpg",
+     "name": "Galerie (Kontrolle)",
+     "text": "Schwarz-Weiß mit Losnummern.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/galerie-start.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": ""
     }
@@ -59,23 +59,23 @@
    "titel": "2 Aufnahme",
    "varianten": [
     {
-     "name": "Auktionslicht (Orange)",
-     "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-aufnahme.jpg",
+     "name": "Wertklammer Orange",
+     "text": "Die Wertspanne steht in zwei offenen Klammern: ein möglicher Bereich, kein fester Preis.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-orange-aufnahme.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": "empfehlung"
     },
     {
-     "name": "Galerie (Schwarz)",
-     "text": "Schwarz-Weiß wie ein Katalog.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-aufnahme.jpg",
+     "name": "Wertklammer Kobalt (Astras Farbe)",
+     "text": "Gleiche Idee in Kobaltblau.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-kobalt-aufnahme.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": ""
     },
     {
-     "name": "Kobalt (Blau)",
-     "text": "Kühles Kobaltblau.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-aufnahme.jpg",
+     "name": "Galerie (Kontrolle)",
+     "text": "Schwarz-Weiß mit Losnummern.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/galerie-aufnahme.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": ""
     }
@@ -85,23 +85,23 @@
    "titel": "3 Ergebnis",
    "varianten": [
     {
-     "name": "Auktionslicht (Orange)",
-     "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-ergebnis.jpg",
+     "name": "Wertklammer Orange",
+     "text": "Die Wertspanne steht in zwei offenen Klammern: ein möglicher Bereich, kein fester Preis.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-orange-ergebnis.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": "empfehlung"
     },
     {
-     "name": "Galerie (Schwarz)",
-     "text": "Schwarz-Weiß wie ein Katalog.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-ergebnis.jpg",
+     "name": "Wertklammer Kobalt (Astras Farbe)",
+     "text": "Gleiche Idee in Kobaltblau.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-kobalt-ergebnis.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": ""
     },
     {
-     "name": "Kobalt (Blau)",
-     "text": "Kühles Kobaltblau.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-ergebnis.jpg",
+     "name": "Galerie (Kontrolle)",
+     "text": "Schwarz-Weiß mit Losnummern.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/galerie-ergebnis.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": ""
     }
@@ -111,23 +111,23 @@
    "titel": "4 Sammlung",
    "varianten": [
     {
-     "name": "Auktionslicht (Orange)",
-     "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-sammlung.jpg",
+     "name": "Wertklammer Orange",
+     "text": "Die Wertspanne steht in zwei offenen Klammern: ein möglicher Bereich, kein fester Preis.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-orange-sammlung.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": "empfehlung"
     },
     {
-     "name": "Galerie (Schwarz)",
-     "text": "Schwarz-Weiß wie ein Katalog.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-sammlung.jpg",
+     "name": "Wertklammer Kobalt (Astras Farbe)",
+     "text": "Gleiche Idee in Kobaltblau.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-kobalt-sammlung.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": ""
     },
     {
-     "name": "Kobalt (Blau)",
-     "text": "Kühles Kobaltblau.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-sammlung.jpg",
+     "name": "Galerie (Kontrolle)",
+     "text": "Schwarz-Weiß mit Losnummern.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/galerie-sammlung.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": ""
     }
@@ -137,23 +137,23 @@
    "titel": "5 Fragen",
    "varianten": [
     {
-     "name": "Auktionslicht (Orange)",
-     "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-fragen.jpg",
+     "name": "Wertklammer Orange",
+     "text": "Die Wertspanne steht in zwei offenen Klammern: ein möglicher Bereich, kein fester Preis.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-orange-fragen.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": "empfehlung"
     },
     {
-     "name": "Galerie (Schwarz)",
-     "text": "Schwarz-Weiß wie ein Katalog.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-fragen.jpg",
+     "name": "Wertklammer Kobalt (Astras Farbe)",
+     "text": "Gleiche Idee in Kobaltblau.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-kobalt-fragen.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": ""
     },
     {
-     "name": "Kobalt (Blau)",
-     "text": "Kühles Kobaltblau.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-fragen.jpg",
+     "name": "Galerie (Kontrolle)",
+     "text": "Schwarz-Weiß mit Losnummern.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/galerie-fragen.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": ""
     }
@@ -163,23 +163,23 @@
    "titel": "6 Profil",
    "varianten": [
     {
-     "name": "Auktionslicht (Orange)",
-     "text": "Orange nur für das Wichtigste: Aufnahme-Knopf und Wertband.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/auktionslicht-profil.jpg",
+     "name": "Wertklammer Orange",
+     "text": "Die Wertspanne steht in zwei offenen Klammern: ein möglicher Bereich, kein fester Preis.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-orange-profil.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": "empfehlung"
     },
     {
-     "name": "Galerie (Schwarz)",
-     "text": "Schwarz-Weiß wie ein Katalog.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/galerie-profil.jpg",
+     "name": "Wertklammer Kobalt (Astras Farbe)",
+     "text": "Gleiche Idee in Kobaltblau.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/klammer-kobalt-profil.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": ""
     },
     {
-     "name": "Kobalt (Blau)",
-     "text": "Kühles Kobaltblau.",
-     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg/kobalt-profil.jpg",
+     "name": "Galerie (Kontrolle)",
+     "text": "Schwarz-Weiß mit Losnummern.",
+     "bild_repo": "Apps/Fundwert/entwuerfe/v3/jpg2/galerie-profil.jpg",
      "zweig": "claude/fundwert-leitbild",
      "marke": ""
     }
@@ -192,5 +192,5 @@
  ],
  "empfehlung": "Empfehlung bauen (vorausgewählt)",
  "status": "erledigt",
- "datum": "2026-12-14"
+ "datum": "2026-12-15"
 }

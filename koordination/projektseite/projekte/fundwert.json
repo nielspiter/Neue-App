@@ -346,8 +346,8 @@
    "titel": "Projektstandard Design (23:25): Grundstil umstellen, Entwürfe v2, Blindtest Claude + Astra",
    "status": "laeuft",
    "datum": "2026-12-15",
-   "ergebnis": "Entwürfe v3: 3 helle Grundstile × 6 Bildschirme, 3 Runden Blindtest (Claude-Prüfer): Platz 1 „Auktionslicht“ (Weiß + Orange, Losnummern) besteht als einziger; in die App eingebaut; Astra-Prüfung läuft (frage-prio-design-fundwert-v2-1).",
-   "link": "Apps/Fundwert/entwuerfe/v3/tafel-auktionslicht.jpg",
+   "ergebnis": "Abstimmung Claude + Astra: Astras Idee „Wertklammer“ (Spanne in offenen Klammern) übernommen, Farbe Orange nach Claude-Prüfer (4,15 Punkte), eingebaut; Prüflauf mit Auktionslicht grün; Astra Runde 2 bestätigt die Farbe.",
+   "link": "Apps/Fundwert/entwuerfe/v3/jpg2/tafel-klammer-orange.jpg",
    "stunden": 3
   },
   {
@@ -509,7 +509,7 @@
    "stunden": 1.5
   }
  ],
- "aktualisiert": "2026-12-15 00:25",
+ "aktualisiert": "2026-12-15 02:40",
  "von": "Konto 2 (Teil 4)",
  "links": [
   {
@@ -533,10 +533,10 @@
  ],
  "ampel": "gruen",
  "fortschritt": 60,
- "stand": "Neues leichtes Aussehen „Auktionslicht“ (Weiß mit sparsamem Orange, Losnummern wie im Auktionskatalog) nach drei Prüfrunden gewählt und eingebaut. Astra prüft mit. Prüflauf wartet auf einen freien Mac-Rechner.",
+ "stand": "Neues Aussehen „Wertklammer“: Weiß, Orange nur für das Wichtigste, die geschätzte Spanne steht immer in offenen Klammern (Idee von Astra). Eingebaut; der vorige Prüflauf (Auktionslicht) war grün, die App wurde gebaut.",
  "stand_datum": "2026-12-15",
  "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
- "naechstes": "Prüflauf mit dem neuen Aussehen, Astra-Antwort einarbeiten, dann App-Symbol in Orange und Testversion.",
+ "naechstes": "Prüflauf der Wertklammer, Astra-Bestätigung der Farbe, restliche Bildschirm-Details, dann Testversion.",
  "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja, Name „Fundwert“ prüfen, Abos in App Store Connect.",
  "meilensteine": [
   {
@@ -670,6 +670,13 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Entwürfe Runde 2 „Wertklammer“ (Orange, Kobalt, Galerie) mit Handyfotos",
+   "fassung": "v3 R2",
+   "datum": "2026-12-15",
+   "repo_pfad": "Apps/Fundwert/entwuerfe/v3/jpg2/tafel-klammer-orange.jpg",
+   "zweig": "claude/fundwert-leitbild"
+  },
   {
    "titel": "Entwürfe v2 „leicht und modern“ (3 Grundstile × 6 Bildschirme)",
    "fassung": "v3",
