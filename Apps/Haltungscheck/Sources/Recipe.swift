@@ -5,13 +5,13 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "exercise"
 
-    /// Grundstil „Limette“ (v2, leicht und modern, Platz 1 nach Bewertung A–F, entwuerfe/bewertung.md; Stilregister cznay1):
-    /// Weiß und Schwarz, Limette als einziger Akzent, weiche 22-pt-Ecken, Kapsel-Knöpfe, Schriften Outfit/Figtree (Brand.swift).
+    /// Grundstil „Bogen“ (v3, gemeinsamer Platz 1 Claude + Astra): kühles Hellgrau, weiße Karten, Orange als einziger Akzent,
+    /// weiße Schrift auf Orange, 24-pt-Ecken, Kapsel-Knöpfe; Schriften Plus Jakarta Sans/Outfit (Brand.swift).
     /// Menü-Aufbau weiter nach Zeile „Haltungscheck“ (docs/VARIANTEN.md).
     static let theme = Theme(
-        accent: Brand.lime,
-        accentSecondary: Brand.limeText,
-        onAccent: Brand.ink,
+        accent: Brand.accent,
+        accentSecondary: Brand.record,
+        onAccent: .white,
         fontDesign: .default,
         cornerRadius: Brand.corner,
         scanSymbol: "figure.strengthtraining.functional",

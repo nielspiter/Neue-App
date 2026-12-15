@@ -253,7 +253,7 @@ struct ResumeCard: View {
                         }
                     }
                     Spacer()
-                    Text(T("resume.cta")).font(Brand.font(.subheadline, weight: .semibold)).foregroundStyle(Brand.limeText)
+                    Text(T("resume.cta")).font(Brand.font(.subheadline, weight: .semibold)).foregroundStyle(Brand.accentText)
                 }
                 .padding(14)
                 .cardSurface(selected: true)
@@ -285,7 +285,7 @@ struct WorkoutCard: View {
                 Label(LogMath.duration(workout.duration), systemImage: "clock")
                 Label(LogMath.volume(workout.volume), systemImage: "scalemass")
                 if records > 0 {
-                    Label(T("history.records", records), systemImage: "trophy.fill").foregroundStyle(Brand.limeText)
+                    Label(T("history.records", records), systemImage: "trophy.fill").foregroundStyle(Brand.accentText)
                 }
             }
             .font(Brand.font(.subheadline))
@@ -366,7 +366,7 @@ struct WorkoutDetailView: View {
                         HStack {
                             Text(set.kind.short ?? "\(index + 1)")
                                 .font(Brand.font(.subheadline, weight: .semibold))
-                                .foregroundStyle(set.kind == .normal ? Color.secondary : Brand.limeText)
+                                .foregroundStyle(set.kind == .normal ? Color.secondary : Brand.accentText)
                                 .frame(width: 28, alignment: .leading)
                             Text(SetText.short(set, measure: lift.measure)).monospacedDigit()
                             Spacer()

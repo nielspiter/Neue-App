@@ -2,22 +2,26 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil „Limette“ (v2, Platz 1 nach SOLL.md 22:55 „leicht und modern“; entwuerfe/bewertung.md, Stilregister cznay1):
+/// Grundstil „Bogen“ (v3, gemeinsamer Platz 1 von Claude und Astra nach blinder Abstimmung, entwuerfe/bewertung.md, abstimmung.md):
 /// alle Stil-Werte an einer Stelle, damit ein späterer Wechsel nur diese Datei und `AppRecipe.theme` betrifft.
-/// Weiß und tiefes Schwarz, Limette nur für Fortschritt und die Haupthandlung; Zahlen groß und dünn in Outfit Light,
-/// Titel Outfit SemiBold, Fließtext Figtree (beide frei nutzbar, Lizenz in Resources/Fonts/OFL-*.txt).
+/// Kühles Hellgrau und weiße Karten, ein Orange als einziger Akzent, Rekorde in Petrol; jeder Satz/jedes Training wird als kleiner Bogen gezeichnet
+/// (Markenzeichen in Symbol, Wochenziel und Satzanzeige). Titel Plus Jakarta Sans, Text und Zahlen Outfit (Zahlen dünn und groß); Lizenzen Resources/Fonts/OFL-*.txt.
 enum Brand {
     // MARK: Farben
-    /// Akzent (Knöpfe, erledigte Sätze, Wochenziel); Schrift darauf immer dunkel (`ink`), Kontrast 13:1.
-    static let lime = Color(hex: 0xB9E82F)
-    /// Grüne Schrift auf Weiß/hellem Grün (5,8:1); im Dunkelmodus die Limette selbst.
-    static let limeText = adaptive(light: 0x456B00, dark: 0xB9E82F)
-    static let ink = Color(hex: 0x111315)
+    /// Akzent (Hauptknopf, aktueller Satz, Wochenziel); weiße Schrift darauf (4,9:1).
+    static let accent = adaptive(light: 0xBE450F, dark: 0xFF9562)
+    /// Akzent als Textfarbe (gleich wie Akzent, im Dunkelmodus hell).
+    static let accentText = adaptive(light: 0xBE450F, dark: 0xFF9562)
+    /// Rekorde und Hinweise (Petrol).
+    static let record = adaptive(light: 0x087467, dark: 0x65D7C5)
+    static let ink = adaptive(light: 0x19212D, dark: 0xF1F5FA)
+    /// Grundfläche (kühles Hellgrau) hinter weißen Karten.
+    static let background = adaptive(light: 0xF3F6FA, dark: 0x101419)
     /// Haarlinien und Ränder.
-    static let line = adaptive(light: 0xE9EBE7, dark: 0x2C2E30)
-    /// Zweite Fläche (Felder, Stepper).
-    static let surface2 = adaptive(light: 0xF3F4F2, dark: 0x1C1E1F)
-    static let corner: CGFloat = 22
+    static let line = adaptive(light: 0xE3E8EF, dark: 0x303945)
+    /// Zweite Fläche (Felder, Stepper; „Eisgrau“).
+    static let surface2 = adaptive(light: 0xEBEFF5, dark: 0x26303D)
+    static let corner: CGFloat = 24
 
     // Scheibenfarben im Scheibenrechner (Wettkampf-Farbcode, keine Markenfarben).
     static let plateRed = Color(hex: 0xE0262B)
@@ -34,11 +38,11 @@ enum Brand {
     // MARK: Schriften
     /// Postscript-Namen der eingebetteten Schnitte (project.yml → UIAppFonts).
     private enum Face: String {
+        case jakartaSemiBold = "PlusJakartaSans-SemiBold"
         case outfitLight = "Outfit-Light"
+        case outfitRegular = "Outfit-Regular"
+        case outfitMedium = "Outfit-Medium"
         case outfitSemiBold = "Outfit-SemiBold"
-        case figtreeRegular = "Figtree-Regular"
-        case figtreeSemiBold = "Figtree-SemiBold"
-        case figtreeBold = "Figtree-Bold"
 
         /// Fehlt die Datei (z. B. in Vorschauen), fällt die Schrift auf die Systemschrift zurück.
         var isAvailable: Bool { UIFont(name: rawValue, size: 12) != nil }
@@ -67,22 +71,22 @@ enum Brand {
         return .custom(face.rawValue, size: (baseSize(style) * scale).rounded(), relativeTo: style)
     }
 
-    /// Fließtext und Beschriftungen (Figtree).
+    /// Fließtext und Beschriftungen (Outfit).
     static func font(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
         let face: Face
-        if weight == .bold || weight == .heavy || weight == .black {
-            face = .figtreeBold
-        } else if weight == .semibold || weight == .medium {
-            face = .figtreeSemiBold
+        if weight == .bold || weight == .heavy || weight == .black || weight == .semibold {
+            face = .outfitSemiBold
+        } else if weight == .medium {
+            face = .outfitMedium
         } else {
-            face = .figtreeRegular
+            face = .outfitRegular
         }
         return custom(face, style, scale: 1, fallback: .system(style, weight: weight))
     }
 
-    /// Überschriften (Outfit SemiBold, ruhig und rund).
+    /// Überschriften (Plus Jakarta Sans SemiBold).
     static func heading(_ style: Font.TextStyle) -> Font {
-        custom(.outfitSemiBold, style, scale: 1, fallback: .system(style, design: .rounded, weight: .semibold))
+        custom(.jakartaSemiBold, style, scale: 1, fallback: .system(style, design: .rounded, weight: .semibold))
     }
 
     /// Alle Zahlen (Gewicht, Wiederholungen, Volumen, Uhr): groß und dünn (Outfit Light, etwas größer als der Textstil).
@@ -90,45 +94,42 @@ enum Brand {
         custom(.outfitLight, style, scale: 1.15, fallback: .system(style, design: .rounded, weight: .light))
     }
 
-    /// Kleine Etiketten (z. B. „WOCHE“).
+    /// Kleine Etiketten (z. B. „Woche“).
     static func label(_ style: Font.TextStyle = .caption) -> Font {
-        custom(.figtreeSemiBold, style, scale: 1, fallback: .system(style, weight: .semibold))
+        custom(.outfitMedium, style, scale: 1, fallback: .system(style, weight: .medium))
     }
 }
 
-/// Eigenes Diagramm statt Ring (SOLL.md 7b, K3), leichte Fassung: dünne Stange, je Training eine schmale, runde Scheibe.
-/// Gefüllt = erledigt, feiner Umriss = noch offen; die Scheiben werden nach außen kleiner wie echte Scheiben.
+/// Markenzeichen „Bogen“: Wochenziel als Reihe kleiner Bögen, ein Bogen je Training.
+/// Erledigt = durchgezogener Bogen in Tinte, nächstes = gestrichelt im Akzent, weitere offen = feiner grauer Bogen.
 struct BarbellGoal: View {
     let done: Int
     let goal: Int
-    var color: Color = Brand.lime
+    var color: Color = Brand.accent
 
     var body: some View {
         Canvas { context, size in
-            let w = size.width, h = size.height, cx = w / 2, mid = h / 2
             let goal = max(goal, 1)
-            let perSide = (goal + 1) / 2
-            let plateW = min(9, max(5, (w / 2 - 20) / CGFloat(max(perSide, 1)) - 4))
-            let step = plateW + 4
-
-            var bar = Path()
-            bar.move(to: CGPoint(x: 6, y: mid))
-            bar.addLine(to: CGPoint(x: w - 6, y: mid))
-            context.stroke(bar, with: .color(.secondary.opacity(0.5)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-            for side in [-1.0, 1.0] {
-                for k in 0..<perSide {
-                    let index = k * 2 + (side < 0 ? 0 : 1)
-                    guard index < goal else { continue }
-                    let x = cx + side * (16 + CGFloat(k) * step) - (side < 0 ? plateW : 0)
-                    let plateH = max(h - 8 - CGFloat(k) * 7, h * 0.4)
-                    let rect = CGRect(x: x, y: (h - plateH) / 2, width: plateW, height: plateH)
-                    if index < done {
-                        context.fill(Path(roundedRect: rect, cornerRadius: plateW / 2), with: .color(color))
-                    } else {
-                        let outline = Path(roundedRect: rect.insetBy(dx: 0.75, dy: 0.75), cornerRadius: plateW / 2)
-                        context.stroke(outline, with: .color(.secondary.opacity(0.55)), lineWidth: 1.5)
-                    }
+            let gap: CGFloat = 6
+            let w = min(30, (size.width - gap * CGFloat(goal - 1)) / CGFloat(goal))
+            let total = w * CGFloat(goal) + gap * CGFloat(goal - 1)
+            var x = (size.width - total) / 2
+            let base = size.height - 2
+            let h = min(size.height - 4, w * 1.1)
+            for index in 0..<goal {
+                var arc = Path()
+                arc.move(to: CGPoint(x: x, y: base))
+                arc.addCurve(to: CGPoint(x: x + w, y: base),
+                             control1: CGPoint(x: x, y: base - h * 1.33),
+                             control2: CGPoint(x: x + w, y: base - h * 1.33))
+                if index < done {
+                    context.stroke(arc, with: .color(Brand.ink), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                } else if index == done {
+                    context.stroke(arc, with: .color(color), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3, 3]))
+                } else {
+                    context.stroke(arc, with: .color(.secondary.opacity(0.45)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
                 }
+                x += w + gap
             }
         }
         .accessibilityElement(children: .ignore)

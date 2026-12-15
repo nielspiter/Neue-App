@@ -35,7 +35,7 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
-        UIAppFonts: [Outfit-Light.ttf, Outfit-SemiBold.ttf, Figtree-Regular.ttf, Figtree-SemiBold.ttf, Figtree-Bold.ttf]
+        UIAppFonts: [PlusJakartaSans-SemiBold.ttf, Outfit-Light.ttf, Outfit-Regular.ttf, Outfit-Medium.ttf, Outfit-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Setfolio nutzt die Kamera für Fotos und Videos deiner Übung. Videos werden nur auf deinem iPhone ausgewertet; ein Foto wird zur Auswertung übertragen und von uns nicht gespeichert."
         NSMicrophoneUsageDescription: "Beim Aufnehmen eines Videos zeichnet iOS den Ton mit auf. Setfolio wertet den Ton nicht aus, und das Video verlässt dein iPhone nicht."

@@ -1,5 +1,13 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 15.12.2026 ca. 03:55 Wien (Teil 6)
+- Prüflauf 49441216091 **grün** (Limette + Setfolio). Fotos/TestFlight absichtlich NICHT gestartet, weil Bogen gleich danach kommt (Mac-Zeit sparen).
+- **Bogen eingebaut (gemeinsamer Platz 1, Astra 88 / Claude 82,5):** `Brand.swift` (accent #BE450F/#FF9562, accentText, record #087467, ink #19212D, background #F3F6FA, line, surface2 #EBEFF5,
+  corner 24; Schriften PlusJakartaSans-SemiBold (Titel), Outfit Light/Regular/Medium/SemiBold; `BarbellGoal` zeichnet jetzt Bögen: erledigt Tinte, nächstes gestrichelt Orange, offen grau).
+  `Brand.lime*` → `Brand.accent*` (16 Dateien). Recipe: onAccent weiß, accentSecondary record. Schriften: Figtree raus, PJS + Outfit rein (project.yml). Symbol: drei flache Bögen (`icon_motif.py`).
+- Push ohne [skip ci] → Prüflauf. Bei Grün: Fotos (`gh api -X POST …/screenshots.yml/dispatches -f ref=claude/training-leitbild`, ggf. `-f auswahl=…`) und TestFlight 3 (`…/testflight.yml/dispatches -f ref=claude/training-leitbild -f app=Haltungscheck`).
+- Danach: Entwurfsseite/Frage v2 auf Bogen umstellen (Bilder `entwuerfe/astra-v2/C-*.png`), Satzanzeige als Bögen in der Fokus-Karte, Stilregister-Zeile Bogen.
+
 ## Stand 15.12.2026 ca. 02:55 Wien (Teil 6)
 - Prüflauf 49412606101 **rot**: Brand.swift `.system(style, weight:, design:)` falsche Reihenfolge → behoben (`design:` vor `weight:`). Push ohne [skip ci] → **Prüflauf 49441216091** (2d647ae1, enthält Limette + Setfolio + Symbol) läuft.
   Bei Grün: Fotos (screenshots.yml) + TestFlight 3 (testflight.yml) starten.

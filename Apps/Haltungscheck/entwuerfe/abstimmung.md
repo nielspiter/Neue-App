@@ -1,5 +1,8 @@
 # Design-Abstimmung Claude + Astra
 
+## Runde 3 (15.12. 03:50 Wien): EINIG
+- Astra blind: Bogen 88,0 vor Takt, Limette, Lot. Claude blind: Bogen 82,5. **Platz 1 Bogen**, eingebaut. Keine weitere Mischrunde (Astra-Rat).
+
 ## Runde v2b (15.12. 02:55 Wien)
 - Astra Runde 2: Takt, Lot, Bogen (Platz 1 Takt). Claude blind: Bogen 82,5 · Limette 78 · Lot 77 · Takt 74,5 → noch keine Einigung.
 - Runde 3 (blind an Astra, alle vier ohne Urheber) eingereiht: `frage-design-satzbuch-3`. Danach Entscheidung; spätestens nach Runde 3 gilt die höhere gemeinsame Summe.

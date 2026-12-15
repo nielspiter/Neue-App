@@ -89,7 +89,7 @@ struct AngleRow: View {
                     Text(result.joint.title).font(Brand.font(.subheadline, weight: .semibold))
                     Text(result.measured ? T("angle.measured") : T("angle.estimated"))
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(result.measured ? Brand.limeText : .secondary)
+                        .foregroundStyle(result.measured ? Brand.accentText : .secondary)
                 }
                 Spacer()
                 Text(T("angle.about", result.rangeText)).font(Brand.heading(.title3).monospacedDigit())
@@ -144,7 +144,7 @@ struct FaultCard: View {
                 if index == 1 {
                     Label(T("result.first"), systemImage: "1.circle.fill")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(Brand.limeText)
+                        .foregroundStyle(Brand.accentText)
                 }
                 HStack(alignment: .top, spacing: 10) {
                     if let index {
@@ -171,7 +171,7 @@ struct FaultCard: View {
                 }
                 if !fault.cue.isEmpty {
                     HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "quote.opening").foregroundStyle(Brand.limeText)
+                        Image(systemName: "quote.opening").foregroundStyle(Brand.accentText)
                         Text(fault.cue).font(Brand.font(.subheadline, weight: .semibold))
                     }
                     .padding(10)
@@ -245,7 +245,7 @@ struct FaultCountBadge: View {
                 Image(systemName: "eye").font(.system(size: size * 0.36, weight: .semibold)).foregroundStyle(.secondary)
             } else {
                 Text("\(count)").font(.system(size: size * 0.4, weight: .bold, design: theme.fontDesign).monospacedDigit())
-                    .foregroundStyle(Brand.limeText)
+                    .foregroundStyle(Brand.accentText)
             }
         }
         .frame(width: size, height: size)
@@ -297,7 +297,7 @@ struct SetupGuide: View {
             HStack(spacing: 14) {
                 Image(systemName: "iphone")
                     .font(.system(size: 30, weight: .semibold))
-                    .foregroundStyle(Brand.limeText)
+                    .foregroundStyle(Brand.accentText)
                 Image(systemName: "arrow.right")
                     .foregroundStyle(.secondary)
                 Text(T("setup.distance")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
@@ -318,7 +318,7 @@ struct SetupGuide: View {
         Label {
             Text(text).font(Brand.font(.subheadline))
         } icon: {
-            Image(systemName: icon).foregroundStyle(Brand.limeText)
+            Image(systemName: icon).foregroundStyle(Brand.accentText)
         }
     }
 }

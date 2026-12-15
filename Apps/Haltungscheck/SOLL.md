@@ -82,7 +82,7 @@ Technik: unverändert aus dem Anhang (Sperrfehler: Entwarnung bei rundem Rücken
 | Nr. | Anforderung | Woran ein Test sie erkennt |
 | --- | --- | --- |
 | K1 | Kein KI-Standardmuster außer höchstens einem begründeten: keine gleich runden Karten mit weichem Schatten, kein 2×2-Kachelraster mit Zahl + grauem Untertitel, kein Symbol im farbigen Quadrat vor jeder Zeile, kein Fortschrittsring als Hauptelement, keine Verläufe/Glas, keine Emoji, keine Funkel-Symbole, keine Begrüßung als Kopf | Durchsicht aller Bildschirmfotos gegen die Liste |
-| K2 | Eigene Schrift-Rangordnung mit mindestens 3 Stufen und eigenen, eingebetteten Schriften (Grundstil „Limette“: Outfit für Titel und dünne Zahlen, Figtree für Text) | Schriften in der App, nicht nur Systemschrift |
+| K2 | Eigene Schrift-Rangordnung mit mindestens 3 Stufen und eigenen, eingebetteten Schriften (Grundstil „Bogen“: Plus Jakarta Sans für Titel, Outfit für Text und dünne Zahlen) | Schriften in der App, nicht nur Systemschrift |
 | K3 | Eigenes Diagramm zur Sache: Wochenziel als Hantelstange mit Scheiben je Training (statt Ring); Farbe mit Bedeutung wie beim Wettkampf (Gelb = jetzt dran, Rot = Rekord) | Startseite und „Ich“ zeigen die Hantel, kein Ring |
 | K4 | Zwei Markenzeichen auf dem Start, die der Marktführer nicht hat: Hantel-Wochenziel mit „Als Nächstes · Starten“ und Zeitleiste mit Datumsspalte und Rekord-Siegel | Startseite |
 | K5 | Abstand zum Marktführer (Hevy): je Bildschirm ≥ 4 von 6 sichtbaren und ≥ 3 von 6 Aufbau-Punkten anders; Graustufen-Gegenprobe „klar andere App“ | `entwuerfe/bewertung.md` |
@@ -409,5 +409,5 @@ Blickwinkel, Sicherheitsstufe heißt „Klare / Mittlere / Unklare Sicht“ stat
    „Satzbuch“ ist deutsch → wird ersetzt (Ablauf Claude + Astra, `marke/`). Untertitel im App Store je Sprache übersetzt, Name gleich.
 2. **Mehrsprachig von Anfang an**: 8 Sprachen + Sprachumschalter (Ich → Sprache) – gebaut.
 3. **Reihenfolge**: Name → Markenidee (ein Satz) → Logo/App-Symbol → Grundstile aus derselben Markenidee → Bildschirm-Varianten. Name, Logo, Design gehören sichtbar zusammen.
-   Der Grundstil „Limette“ (v2, leicht und modern) steht; der neue Name wird daraufhin mit geprüft (Zusatzkriterium „passt zu Name und Markenidee“).
+   Der Grundstil „Bogen“ (v3, gemeinsamer Platz 1 Claude + Astra) steht; der neue Name wird daraufhin mit geprüft (Zusatzkriterium „passt zu Name und Markenidee“).
 4. **Abstimmung**: jede Stufe Claude + Astra unabhängig, blinde gemeinsame Bewertung, bis 3 Runden, Ergebnis ohne Rückfrage übernehmen; alles in `marke/`.

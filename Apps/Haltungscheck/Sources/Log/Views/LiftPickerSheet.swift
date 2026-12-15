@@ -61,7 +61,7 @@ struct LiftPickerSheet: View {
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: lift.symbol)
-                                    .foregroundStyle(Brand.limeText)
+                                    .foregroundStyle(Brand.accentText)
                                     .frame(width: 32, height: 32)
                                     .background(theme.accent.opacity(0.12), in: Circle())
                                 VStack(alignment: .leading, spacing: 2) {

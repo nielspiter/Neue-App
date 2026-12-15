@@ -289,7 +289,7 @@ struct ActiveWorkoutView: View {
                 Label(showsTable ? T("focus.table.hide") : T("focus.table.show"),
                       systemImage: showsTable ? "chevron.up" : "list.number")
                     .font(Brand.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(Brand.limeText)
+                    .foregroundStyle(Brand.accentText)
                     .frame(maxWidth: .infinity, minHeight: 36)
             }
             .buttonStyle(.plain)
@@ -397,7 +397,7 @@ struct ActiveWorkoutView: View {
         } label: {
             Label(T("workout.add"), systemImage: "plus")
                 .font(Brand.font(.headline, weight: .bold))
-                .foregroundStyle(Brand.limeText)
+                .foregroundStyle(Brand.accentText)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .overlay {
                     RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
@@ -534,7 +534,7 @@ struct FocusSetPanel: View {
             } label: {
                 Text(T("focus.use"))
                     .font(Brand.font(.subheadline, weight: .bold))
-                    .foregroundStyle(Brand.limeText)
+                    .foregroundStyle(Brand.accentText)
                     .frame(minHeight: 36)
             }
             .buttonStyle(.plain)
@@ -622,7 +622,7 @@ struct SetRow: View {
             } label: {
                 Text(set.kind.short ?? "\(number)")
                     .font(Brand.font(.subheadline, weight: .bold))
-                    .foregroundStyle(set.kind == .normal ? Color.primary : Brand.limeText)
+                    .foregroundStyle(set.kind == .normal ? Color.primary : Brand.accentText)
                     .frame(width: 34, height: 36, alignment: .leading)
             }
             .accessibilityLabel(T("set.kind.label", number, set.kind.title))
@@ -736,7 +736,7 @@ struct AdviceLine: View {
         let highlight = c.2
         Label(c.0, systemImage: c.1)
             .font(Brand.font(.footnote, weight: .medium))
-            .foregroundStyle(highlight ? Brand.limeText : Color.secondary)
+            .foregroundStyle(highlight ? Brand.accentText : Color.secondary)
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
             .frame(maxWidth: .infinity, alignment: .leading)

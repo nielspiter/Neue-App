@@ -1,5 +1,11 @@
 # Bewertung der Entwürfe (Satzbuch)
 
+## Runde 3 · 15.12.2026 ca. 03:50 Wien · EINIG: Bogen
+Astra blind (`frage-design-satzbuch-3.md`): **Bogen 88,0** · Takt 79,5 · Limette 78,0 · Lot 76,5 („T ist der einzige Entwurf, bei dem ich bereits eine eigenständige App-Marke erkenne“).
+Claude blind: Bogen 82,5 · Limette 78 · Lot 77 · Takt 74,5. **Gemeinsamer Platz 1: Bogen (Astra-Entwurf)** → eingebaut (Brand.swift, Recipe.swift, Schriften, Symbol).
+Übernommene Verbesserungen: Limette-Funktionen bleiben (Letztes Mal übernehmen, Steigern?, eingeklappte Übungen, „Als Nächstes“ mit Startpille im Verlauf). Offen: breiter Pillenknopf „Satz fertig“ prüfen, Satzanzeige als Bögen in der Fokus-Karte, Kontrast grauer Kleintext.
+Symbol: drei flache Satz-Bögen (zwei Tinte, einer Orange) statt Lesezeichen; erste Fassung zu hoch („M“-Anmutung) → flacher und mit Abstand.
+
 ## Runde v2b · 15.12.2026 ca. 02:55 Wien (Teil 6) · Claude Limette gegen Astras Takt, Lot, Bogen (blind)
 Astra lieferte 3 eigene leichte Grundstile (`docs/qualitaet/gegenlesen/frage-design-satzbuch-2.md`, Bilder/HTML `astra-v2/A=Takt, B=Lot, C=Bogen`), Astra-Platz 1: Takt.
 Blinder Claude-Unter-Agent (ohne Urheber; P = Limette, Q = Takt, R = Lot, T = Bogen):

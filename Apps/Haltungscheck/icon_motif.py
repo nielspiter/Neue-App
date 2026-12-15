@@ -1,20 +1,21 @@
-"""App-Symbol-Motiv für Setfolio (Grundstil „Limette“, Motiv C aus der Abstimmung Claude + Astra, frage-name-satzbuch-2):
-drei Hantelscheiben wie Buchrücken auf einer feinen Stange; die dritte Scheibe ist ein Lesezeichen in Limette (gespeicherter Satz).
-Hell und leicht: tiefes Schwarz auf Weiß, runde Formen, ein Akzent.
-Erzeugen: python3 scripts/make_icon.py Apps/Haltungscheck/Resources/Assets.xcassets/AppIcon.appiconset/icon.png "#FFFFFF" "#EEF0EC" Apps/Haltungscheck/icon_motif.py"""
+"""App-Symbol-Motiv für Setfolio (Grundstil „Bogen“, gemeinsamer Platz 1 Claude + Astra, frage-design-satzbuch-3):
+drei Satz-Bögen nebeneinander auf einer feinen Grundlinie, der letzte (aktuelle) Bogen in Orange – das Markenzeichen der App.
+Hell und leicht: Tinte #19212D und Orange #BE450F auf Weiß/kühlem Hellgrau.
+Erzeugen: python3 scripts/make_icon.py Apps/Haltungscheck/Resources/Assets.xcassets/AppIcon.appiconset/icon.png "#FFFFFF" "#EAF0F7" Apps/Haltungscheck/icon_motif.py"""
 
-INK = (17, 19, 21, 255)
-LIME = (185, 232, 47, 255)
+INK = (25, 33, 45, 255)
+ORANGE = (190, 69, 15, 255)
 
 
 def draw(d, S, W):
-    # Stange (fein, durchgehend)
-    d.rounded_rectangle((150, 494, 874, 530), radius=18, fill=INK)
-    # zwei Scheiben/Buchrücken in Schwarz
-    for x in (262, 432):
-        d.rounded_rectangle((x, 236, x + 130, 788), radius=65, fill=INK)
-    # Lesezeichen in Limette mit Kerbe unten, feiner schwarzer Rand für Lesbarkeit auf Weiß
-    x0, x1, top, bot, notch = 602, 762, 216, 830, 92
-    poly = [(x0, top + 60), (x0 + 20, top + 14), (x0 + 60, top), (x1 - 60, top), (x1 - 20, top + 14), (x1, top + 60),
-            (x1, bot), ((x0 + x1) / 2, bot - notch), (x0, bot)]
-    d.polygon(poly, fill=LIME, outline=INK, width=14)
+    # flache Halbbögen mit deutlichem Abstand (Höhe = Wiederholungen 5 · 5 · 4), damit kein „M“ entsteht
+    base, w, gap, stroke = 580, 246, 40, 58
+    x = (S - (3 * w + 2 * gap)) / 2
+    for col, hh in [(INK, 1.0), (INK, 1.0), (ORANGE, 0.78)]:
+        rh = w * 0.8 * hh
+        d.arc((x, base - rh, x + w, base + rh), start=180, end=360, fill=col, width=stroke)
+        for px in (x + stroke / 2, x + w - stroke / 2):
+            r = stroke / 2
+            d.ellipse((px - r, base - r, px + r, base + r), fill=col)
+        x += w + gap
+    d.rounded_rectangle((120, 650, 904, 668), radius=9, fill=(25, 33, 45, 60))

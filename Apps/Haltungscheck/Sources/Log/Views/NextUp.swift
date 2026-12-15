@@ -141,7 +141,7 @@ struct SmallChip: View {
             }
             Text(text).font(Brand.font(.caption, weight: .bold)).lineLimit(1)
         }
-        .foregroundStyle(highlighted ? Brand.limeText : Color.secondary)
+        .foregroundStyle(highlighted ? Brand.accentText : Color.secondary)
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background((highlighted ? theme.accent : Color.secondary).opacity(0.16), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
