@@ -275,6 +275,15 @@ struct CorrectionResultView: View {
                         Text(T("result.percent", analysis.percent.percentText, GradingScale.current.titleWithSource))
                             .font(.system(.caption)).foregroundStyle(Color.subtleText)
                             .fixedSize(horizontal: false, vertical: true)
+                        // Notenschlüssel neben dem Vorschlag (Astra Runde 1: Vorschlag nur glaubwürdig, wenn der Schlüssel sichtbar ist).
+                        if analysis.gradeHold == nil {
+                            NavigationLink {
+                                GradingKeyView(scale: GradingScale.current, passMark: GradingScale.currentPassMark)
+                            } label: {
+                                Text(T("result.key.link")).font(.system(.caption, weight: .semibold)).underline()
+                            }
+                            .foregroundStyle(Color.primary)
+                        }
                         }
                     }
                 }

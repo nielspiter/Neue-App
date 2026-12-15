@@ -429,3 +429,4 @@
 "profile.language" = "Langue";
 "profile.language.system" = "Comme l'iPhone";
 "profile.language.footer" = "S'applique immédiatement à tous les textes de l'app.";
+"result.key.link" = "Voir le barème";

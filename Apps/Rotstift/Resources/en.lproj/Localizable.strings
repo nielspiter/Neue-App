@@ -429,3 +429,4 @@
 "profile.language" = "Language";
 "profile.language.system" = "Same as iPhone";
 "profile.language.footer" = "Applies to all text in the app right away.";
+"result.key.link" = "View grading key";
