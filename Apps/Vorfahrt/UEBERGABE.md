@@ -29,6 +29,8 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
 - Punkt 4 erledigt: Store-Texte **Fassung 2** (store/texte.md; alt: store/texte-fassung1.md) nach Astra-Gegenlesen: „in Deutschland“ + Klasse B im Namen,
   kein Preis im Text, keine Bestehens-Versprechen, Kauf-Zeile (Einmalkauf hebt Tageslimits auf), Stichwörter < 100 Bytes, NL-Hinweis Prüfungssprache.
 - In der App: „Bestehens-Chance“ → „Prüfungsreife (Schätzung)“ in 8 Sprachen (Astra 3.4: unvalidierte Bestehens-Wahrscheinlichkeit nicht versprechen).
+- Ergebnis-Bildschirm: volle Prüfungsregel (zweimal 5 Punkte) immer sichtbar, teuerste Fehler zuerst. Prüflauf **49443440400** (Lauf-Zweig neu gesetzt) prüft das.
+- Fragen 160 → 178 (Parken/Halten, Einmündung, Kreuzung bei Stau, Schulbus, Abschleppen, Gurt, BF17, HU, Restalkohol, Drogen).
 - Offen wie unten: 1 TestFlight (wartet auf App-Eintrag), 2 Design v2 (wartet auf Astra), 3 Name Runde 3 (wartet auf Astra).
 
 ## Für den Nachfolger „… (Teil 4)“ (Stand 15.12. ~03:45 Wien)

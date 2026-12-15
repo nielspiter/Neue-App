@@ -3190,5 +3190,335 @@
    }
   ],
   "explanation": "A white cane means: this person cannot see you. Slow down, be ready to brake and never endanger them (StVO § 3 Abs. 2a)."
+ },
+ {
+  "id": "v34",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "In town: up to how many metres before and after a St Andrew's cross must you not park?",
+  "answers": [],
+  "explanation": "In town no parking up to 5 m before and after a St Andrew's cross, outside towns up to 50 m (StVO § 12).",
+  "number": 5,
+  "unit": "m"
+ },
+ {
+  "id": "v35",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Up to how many metres before traffic lights must you not stop if you would hide them?",
+  "answers": [],
+  "explanation": "Stopping is not allowed up to 10 m before traffic lights if you would hide them (StVO § 12).",
+  "number": 10,
+  "unit": "m"
+ },
+ {
+  "id": "v36",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Rule of thumb: how long is the stopping distance at 70 km/h (in metres)?",
+  "answers": [],
+  "explanation": "Reaction distance (70 ÷ 10) × 3 = 21 m plus braking distance (70 ÷ 10)² = 49 m gives 70 m.",
+  "number": 70,
+  "unit": "m"
+ },
+ {
+  "id": "v37",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "What does the keep-right rule require?",
+  "answers": [
+   {
+    "text": "Drive as far right as practical, not only with oncoming traffic",
+    "correct": true
+   },
+   {
+    "text": "Keep right in bends and before hilltops too",
+    "correct": true
+   },
+   {
+    "text": "On the motorway I may stay in the middle lane when the right lane is free",
+    "correct": false
+   }
+  ],
+  "explanation": "Drive as far right as practical, especially with oncoming traffic, in bends and before hilltops (StVO § 2). If the right lane is free, move back."
+ },
+ {
+  "id": "v38",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "In town, two marked lanes in your direction. You drive a car. What applies?",
+  "answers": [
+   {
+    "text": "I may choose either lane",
+    "correct": true
+   },
+   {
+    "text": "I may then also drive faster on the right than on the left",
+    "correct": true
+   },
+   {
+    "text": "I must always use the right lane",
+    "correct": false
+   }
+  ],
+  "explanation": "In town, vehicles up to 3.5 t may choose freely between several marked lanes in one direction and may be faster on the right (StVO § 7)."
+ },
+ {
+  "id": "v39",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Where is stopping forbidden?",
+  "answers": [
+   {
+    "text": "At narrow places with poor visibility",
+    "correct": true
+   },
+   {
+    "text": "Near sharp bends",
+    "correct": true
+   },
+   {
+    "text": "In a marked parking strip on the right",
+    "correct": false
+   }
+  ],
+  "explanation": "Stopping is not allowed, among other places, at narrow spots with poor visibility and near sharp bends (StVO § 12)."
+ },
+ {
+  "id": "v40",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Where must you not park?",
+  "answers": [
+   {
+    "text": "In front of driveways",
+    "correct": true
+   },
+   {
+    "text": "On narrow roads also opposite a driveway",
+    "correct": true
+   },
+   {
+    "text": "At the edge of a wide road without prohibition signs",
+    "correct": false
+   }
+  ],
+  "explanation": "Parking is forbidden in front of driveways and, on narrow roads, also opposite them (StVO § 12)."
+ },
+ {
+  "id": "p23",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "You reach a T-junction without signs. A car comes from the right. What applies?",
+  "answers": [
+   {
+    "text": "I let it go first",
+    "correct": true
+   },
+   {
+    "text": "Priority to the right also applies at T-junctions",
+    "correct": true
+   },
+   {
+    "text": "Whoever is on the through road always has priority",
+    "correct": false
+   }
+  ],
+  "explanation": "Without signs, priority to the right applies at crossroads and T-junctions (StVO § 8)."
+ },
+ {
+  "id": "p24",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Your light is green, but traffic is backed up beyond the junction. What do you do?",
+  "answers": [
+   {
+    "text": "I wait before the junction",
+    "correct": true
+   },
+   {
+    "text": "I only enter if I can fully clear the junction",
+    "correct": true
+   },
+   {
+    "text": "I drive in, green is green",
+    "correct": false
+   }
+  ],
+  "explanation": "If traffic is jammed, nobody may enter the junction despite priority or green if they would have to wait on it (StVO § 11)."
+ },
+ {
+  "id": "g23",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "A school bus with hazard lights is approaching a stop. What applies?",
+  "answers": [
+   {
+    "text": "I must not overtake it",
+    "correct": true
+   },
+   {
+    "text": "I expect children who may soon cross the road",
+    "correct": true
+   },
+   {
+    "text": "I overtake it quickly before it stops",
+    "correct": false
+   }
+  ],
+  "explanation": "Buses approaching a stop with hazard lights on must not be overtaken (StVO § 20)."
+ },
+ {
+  "id": "g24",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "An ice-cream van stops at the roadside, children are standing in front of it. What do you do?",
+  "answers": [
+   {
+    "text": "Slow down and be ready to brake",
+    "correct": true
+   },
+   {
+    "text": "Expect children to suddenly run across the road",
+    "correct": true
+   },
+   {
+    "text": "Drive on normally, the children watch the traffic",
+    "correct": false
+   }
+  ],
+  "explanation": "Children are distracted and judge danger poorly. If you expect them, you can brake in time (StVO § 3)."
+ },
+ {
+  "id": "b21",
+  "topic": "operation",
+  "basis": "G",
+  "points": 4,
+  "text": "Your car breaks down on the motorway and is towed. What applies?",
+  "answers": [
+   {
+    "text": "Leave the motorway at the next exit",
+    "correct": true
+   },
+   {
+    "text": "Both vehicles switch on their hazard lights",
+    "correct": true
+   },
+   {
+    "text": "We may stay on the motorway until we reach the garage",
+    "correct": false
+   }
+  ],
+  "explanation": "When towing from the motorway, leave it at the next exit; both vehicles use hazard lights (StVO § 15a)."
+ },
+ {
+  "id": "b22",
+  "topic": "operation",
+  "basis": "G",
+  "points": 3,
+  "text": "Who must wear a seat belt in the car?",
+  "answers": [
+   {
+    "text": "Everyone on a seat with a belt",
+    "correct": true
+   },
+   {
+    "text": "Also on short trips in town",
+    "correct": true
+   },
+   {
+    "text": "In the back seat the belt is optional",
+    "correct": false
+   }
+  ],
+  "explanation": "Required seat belts must be worn on all seats while driving (StVO § 21a)."
+ },
+ {
+  "id": "b23",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "From what age may you drive under accompanied driving (years)?",
+  "answers": [],
+  "explanation": "Accompanied driving from 17 allows driving with a registered companion (FeV § 48a).",
+  "number": 17,
+  "unit": "years"
+ },
+ {
+  "id": "b24",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "After the first roadworthiness test: every how many years must a car go again?",
+  "answers": [],
+  "explanation": "Cars: first test after 3 years, then every 2 years (StVZO § 29, Annex VIII).",
+  "number": 2,
+  "unit": "years"
+ },
+ {
+  "id": "t21",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Rule of thumb: braking distance in an emergency stop from 100 km/h (in metres)?",
+  "answers": [],
+  "explanation": "In an emergency stop the normal braking distance halves: (100 ÷ 10)² ÷ 2 = 50 m.",
+  "number": 50,
+  "unit": "m"
+ },
+ {
+  "id": "e15",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "You drank a lot in the evening. What is true the next morning?",
+  "answers": [
+   {
+    "text": "There may still be alcohol in your blood",
+    "correct": true
+   },
+   {
+    "text": "Only time breaks down alcohol",
+    "correct": true
+   },
+   {
+    "text": "Coffee and a cold shower sober you up quickly",
+    "correct": false
+   }
+  ],
+  "explanation": "The body only breaks down about 0.1 to 0.2 per mille per hour. Coffee or a shower does not change that."
+ },
+ {
+  "id": "e16",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 5,
+  "text": "What applies to other drugs (e.g. cocaine, amphetamine) when driving?",
+  "answers": [
+   {
+    "text": "Driving under their influence is forbidden",
+    "correct": true
+   },
+   {
+    "text": "The effect can last longer than you feel",
+    "correct": true
+   },
+   {
+    "text": "Small amounts are allowed",
+    "correct": false
+   }
+  ],
+  "explanation": "Driving under the influence of drugs is an offence or a crime (StVG § 24a, StGB § 316). There is no allowed amount."
  }
 ]

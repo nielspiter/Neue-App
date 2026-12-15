@@ -3190,5 +3190,335 @@
    }
   ],
   "explanation": "Ein weißer Stock heißt: Dieser Mensch sieht Sie nicht. Langsam fahren, bremsbereit sein und ihn niemals gefährden (StVO § 3 Abs. 2a)."
+ },
+ {
+  "id": "v34",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Innerorts: Bis zu wie vielen Metern vor und hinter einem Andreaskreuz dürfen Sie nicht parken?",
+  "answers": [],
+  "explanation": "Innerorts gilt bis zu je 5 m vor und hinter Andreaskreuzen Parkverbot, außerorts bis zu je 50 m (StVO § 12).",
+  "number": 5,
+  "unit": "m"
+ },
+ {
+  "id": "v35",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Bis zu wie vielen Metern vor einer Ampel dürfen Sie nicht halten, wenn Sie sie dadurch verdecken?",
+  "answers": [],
+  "explanation": "Halten ist bis zu 10 m vor Lichtzeichen unzulässig, wenn sie dadurch verdeckt werden (StVO § 12).",
+  "number": 10,
+  "unit": "m"
+ },
+ {
+  "id": "v36",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Faustregel: Wie lang ist der Anhalteweg bei 70 km/h (in Metern)?",
+  "answers": [],
+  "explanation": "Reaktionsweg (70 ÷ 10) × 3 = 21 m plus Bremsweg (70 ÷ 10)² = 49 m ergibt 70 m.",
+  "number": 70,
+  "unit": "m"
+ },
+ {
+  "id": "v37",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Was verlangt das Rechtsfahrgebot?",
+  "answers": [
+   {
+    "text": "Möglichst weit rechts fahren, nicht nur bei Gegenverkehr",
+    "correct": true
+   },
+   {
+    "text": "Auch in Kurven und vor Kuppen rechts bleiben",
+    "correct": true
+   },
+   {
+    "text": "Auf der Autobahn darf ich dauerhaft in der Mitte fahren, wenn rechts frei ist",
+    "correct": false
+   }
+  ],
+  "explanation": "Es ist möglichst weit rechts zu fahren, besonders bei Gegenverkehr, in Kurven und vor Kuppen (StVO § 2). Wer rechts frei hat, wechselt zurück."
+ },
+ {
+  "id": "v38",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Innerorts, zwei markierte Fahrstreifen in Ihre Richtung. Sie fahren einen Pkw. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich darf den Fahrstreifen frei wählen",
+    "correct": true
+   },
+   {
+    "text": "Ich darf dann auch rechts schneller fahren als links",
+    "correct": true
+   },
+   {
+    "text": "Ich muss immer den rechten Fahrstreifen benutzen",
+    "correct": false
+   }
+  ],
+  "explanation": "Innerorts dürfen Fahrzeuge bis 3,5 t auf Fahrbahnen mit mehreren markierten Fahrstreifen je Richtung den Fahrstreifen frei wählen und rechts schneller fahren (StVO § 7)."
+ },
+ {
+  "id": "v39",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Wo ist das Halten verboten?",
+  "answers": [
+   {
+    "text": "An engen und unübersichtlichen Straßenstellen",
+    "correct": true
+   },
+   {
+    "text": "Im Bereich von scharfen Kurven",
+    "correct": true
+   },
+   {
+    "text": "Auf einem markierten Parkstreifen am rechten Rand",
+    "correct": false
+   }
+  ],
+  "explanation": "Halten ist unter anderem an engen und unübersichtlichen Stellen und im Bereich scharfer Kurven unzulässig (StVO § 12)."
+ },
+ {
+  "id": "v40",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Wo dürfen Sie nicht parken?",
+  "answers": [
+   {
+    "text": "Vor Grundstücksein- und -ausfahrten",
+    "correct": true
+   },
+   {
+    "text": "Auf schmalen Fahrbahnen auch gegenüber einer Einfahrt",
+    "correct": true
+   },
+   {
+    "text": "Am Rand einer breiten Straße ohne Verbotszeichen",
+    "correct": false
+   }
+  ],
+  "explanation": "Parken ist vor Grundstücksein- und -ausfahrten verboten, auf schmalen Fahrbahnen auch ihnen gegenüber (StVO § 12)."
+ },
+ {
+  "id": "p23",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Sie kommen an eine Einmündung (T-Kreuzung) ohne Zeichen. Von rechts kommt ein Auto. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich lasse es zuerst fahren",
+    "correct": true
+   },
+   {
+    "text": "Rechts vor links gilt auch an Einmündungen",
+    "correct": true
+   },
+   {
+    "text": "Wer auf der durchgehenden Straße fährt, hat immer Vorfahrt",
+    "correct": false
+   }
+  ],
+  "explanation": "Ohne Zeichen gilt rechts vor links an Kreuzungen und Einmündungen (StVO § 8)."
+ },
+ {
+  "id": "p24",
+  "topic": "priority",
+  "basis": "G",
+  "points": 4,
+  "text": "Ihre Ampel zeigt Grün, aber hinter der Kreuzung staut sich der Verkehr. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Ich warte vor der Kreuzung",
+    "correct": true
+   },
+   {
+    "text": "Ich fahre nur ein, wenn ich die Kreuzung ganz verlassen kann",
+    "correct": true
+   },
+   {
+    "text": "Ich fahre ein, Grün ist Grün",
+    "correct": false
+   }
+  ],
+  "explanation": "Stockt der Verkehr, darf trotz Vorfahrt oder Grün niemand in die Kreuzung einfahren, wenn er auf ihr warten müsste (StVO § 11)."
+ },
+ {
+  "id": "g23",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein Schulbus nähert sich mit Warnblinklicht einer Haltestelle. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich darf ihn nicht überholen",
+    "correct": true
+   },
+   {
+    "text": "Ich rechne mit Kindern, die gleich über die Straße laufen",
+    "correct": true
+   },
+   {
+    "text": "Ich überhole ihn zügig, bevor er hält",
+    "correct": false
+   }
+  ],
+  "explanation": "Linien- und Schulbusse, die sich mit Warnblinklicht einer Haltestelle nähern, dürfen nicht überholt werden (StVO § 20)."
+ },
+ {
+  "id": "g24",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Ein Eiswagen hält am Straßenrand, Kinder stehen davor. Wie verhalten Sie sich?",
+  "answers": [
+   {
+    "text": "Langsamer fahren und bremsbereit sein",
+    "correct": true
+   },
+   {
+    "text": "Damit rechnen, dass Kinder plötzlich über die Straße laufen",
+    "correct": true
+   },
+   {
+    "text": "Normal weiterfahren, die Kinder achten auf den Verkehr",
+    "correct": false
+   }
+  ],
+  "explanation": "Kinder sind abgelenkt und schätzen Gefahren schlecht ein. Wer mit ihnen rechnet, kann rechtzeitig bremsen (StVO § 3)."
+ },
+ {
+  "id": "b21",
+  "topic": "operation",
+  "basis": "G",
+  "points": 4,
+  "text": "Ihr Auto bleibt auf der Autobahn liegen und wird abgeschleppt. Was gilt?",
+  "answers": [
+   {
+    "text": "Die Autobahn wird bei der nächsten Ausfahrt verlassen",
+    "correct": true
+   },
+   {
+    "text": "Beide Fahrzeuge schalten das Warnblinklicht ein",
+    "correct": true
+   },
+   {
+    "text": "Wir dürfen bis zur Werkstatt auf der Autobahn bleiben",
+    "correct": false
+   }
+  ],
+  "explanation": "Beim Abschleppen von der Autobahn ist sie an der nächsten Ausfahrt zu verlassen; beide Fahrzeuge haben Warnblinklicht an (StVO § 15a)."
+ },
+ {
+  "id": "b22",
+  "topic": "operation",
+  "basis": "G",
+  "points": 3,
+  "text": "Wer muss sich im Auto anschnallen?",
+  "answers": [
+   {
+    "text": "Alle Mitfahrenden auf Sitzen mit Gurt",
+    "correct": true
+   },
+   {
+    "text": "Auch auf kurzen Strecken innerorts",
+    "correct": true
+   },
+   {
+    "text": "Auf der Rückbank ist der Gurt freiwillig",
+    "correct": false
+   }
+  ],
+  "explanation": "Vorgeschriebene Sicherheitsgurte müssen während der Fahrt auf allen Sitzen angelegt sein (StVO § 21a)."
+ },
+ {
+  "id": "b23",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Ab welchem Alter dürfen Sie beim begleiteten Fahren Auto fahren (Jahre)?",
+  "answers": [],
+  "explanation": "Beim begleiteten Fahren ab 17 darf man mit einer eingetragenen Begleitperson fahren (FeV § 48a).",
+  "number": 17,
+  "unit": "Jahre"
+ },
+ {
+  "id": "b24",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Nach der ersten Hauptuntersuchung: Alle wie vielen Jahre muss ein Pkw wieder hin?",
+  "answers": [],
+  "explanation": "Pkw: erste Hauptuntersuchung nach 3 Jahren, danach alle 2 Jahre (StVZO § 29, Anlage VIII).",
+  "number": 2,
+  "unit": "Jahre"
+ },
+ {
+  "id": "t21",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Faustregel: Bremsweg bei einer Gefahrbremsung aus 100 km/h (in Metern)?",
+  "answers": [],
+  "explanation": "Bei einer Gefahrbremsung halbiert sich der normale Bremsweg: (100 ÷ 10)² ÷ 2 = 50 m.",
+  "number": 50,
+  "unit": "m"
+ },
+ {
+  "id": "e15",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "Am Abend haben Sie viel getrunken. Was stimmt am nächsten Morgen?",
+  "answers": [
+   {
+    "text": "Es kann noch Restalkohol im Blut sein",
+    "correct": true
+   },
+   {
+    "text": "Nur Zeit baut Alkohol ab",
+    "correct": true
+   },
+   {
+    "text": "Kaffee und eine kalte Dusche machen schnell nüchtern",
+    "correct": false
+   }
+  ],
+  "explanation": "Der Körper baut nur etwa 0,1 bis 0,2 Promille pro Stunde ab. Kaffee oder Duschen ändern daran nichts."
+ },
+ {
+  "id": "e16",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 5,
+  "text": "Was gilt für andere Drogen (z. B. Kokain, Amphetamin) am Steuer?",
+  "answers": [
+   {
+    "text": "Fahren unter ihrer Wirkung ist verboten",
+    "correct": true
+   },
+   {
+    "text": "Die Wirkung kann länger anhalten, als man spürt",
+    "correct": true
+   },
+   {
+    "text": "Kleine Mengen sind erlaubt",
+    "correct": false
+   }
+  ],
+  "explanation": "Wer unter der Wirkung berauschender Mittel fährt, handelt ordnungswidrig oder macht sich strafbar (StVG § 24a, StGB § 316). Es gibt keine erlaubte Menge."
  }
 ]
