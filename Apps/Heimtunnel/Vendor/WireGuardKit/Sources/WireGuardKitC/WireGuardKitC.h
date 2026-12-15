@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
 
+#include <sys/types.h> /* Homevia: u_int32_t/u_char, Xcode 26 verlangt die Einbindung (Prüflauf 49441752805) */
 #include "key.h"
 #include "x25519.h"
 
