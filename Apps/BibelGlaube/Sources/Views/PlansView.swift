@@ -167,8 +167,8 @@ struct PlansView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 2, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 
     private func open(_ plan: ReadingPlan, day: Int) {
@@ -311,15 +311,14 @@ struct DayDoneView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text((progress?.isFinished == true ? T("done.planTitle") : T("done.read", day + 1, length)).uppercased())
-                        .font(.footnote.weight(.bold))
-                        .tracking(1.4)
+                    Text(progress?.isFinished == true ? T("done.planTitle") : T("done.read", day + 1, length))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Palette.accent)
                         .padding(.top, 28)
                         .accessibilityAddTraits(.isHeader)
                     if let ref = takeaway, let text = Bible.text(translation)?.text(ref) {
                         Text("„\(text)“")
-                            .font(AppFont.text(24, relativeTo: .title2))
+                            .font(AppFont.scripture(24, relativeTo: .title2))
                             .foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 18)

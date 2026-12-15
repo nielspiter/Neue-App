@@ -56,6 +56,12 @@ mit Serie → „Fertig“ (3). Übergabe: zurück auf „Heute“, Karte zeigt 
 Übernommen aus YouVersion: Menü, Lesen-Kopf, Vers-Leiste, Plan-Tage mit Abhaken und Aufholen, Tagesvers. Weggelassen:
 Gemeinschaft, Videos, KI, Konto, Hörbibel. Eigene Zusätze: Gebetsliste mit „erhört“, Notiz-Suche, alles gemeinfrei und offline.
 
+## 9a. Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12. 23:25, Vorrang vor Punkt 9)
+- Grund Weiß #FFFFFF (dunkel #0B0B0F), Flächen #F6F7F9, feine Linien #ECEDF0, Radius 16, Hauptknöpfe als Pille, Systemschrift SF Pro,
+  keine Großbuchstaben-Etiketten. Einziger Akzent Indigo #2D3A9E (Register-Eintrag seit 14.12.), Gold nur klein für die Serie.
+- Literata bleibt nur für den Bibeltext (langes Lesen); alle Titel und Bedientexte in SF Pro.
+- Offen: Blindtest Claude-Unter-Agent + Astra („leicht, menschlich, keiner anderen App ähnlich“), Entwurfs-Frage v2.
+
 ## 9. Kein KI-Look (Pflicht, koordination/SOLL.md Nachtrag 14.12. 18:15 B)
 - Verbotene Standardmuster höchstens eins, begründet. Stand Laudes: keine Schatten-Karten (Haarlinien, 2 px Ecken), kein
   2×2-Kachelraster, keine Symbole in Farbkreisen, kein „Guten Morgen“-Kopf (stattdessen große Tageszahl), kein

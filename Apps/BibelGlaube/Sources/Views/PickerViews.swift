@@ -62,8 +62,8 @@ struct BookPickerView: View {
 
             let recent = RecentChapters.load()
             if !recent.isEmpty {
-                Text(T("picker.recent").uppercased())
-                    .font(.caption.weight(.bold)).tracking(1.2).foregroundStyle(Palette.muted)
+                Text(T("picker.recent"))
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
                     .padding(.horizontal, 18).padding(.top, 12)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -74,7 +74,7 @@ struct BookPickerView: View {
                                     .foregroundStyle(Palette.ink)
                                     .padding(.horizontal, 12)
                                     .frame(minHeight: 36)
-                                    .overlay(RoundedRectangle(cornerRadius: 2).stroke(Palette.line, lineWidth: 1))
+                                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.line, lineWidth: 1))
                                     .frame(minHeight: 44)
                                     .contentShape(Rectangle())
                             }
@@ -147,7 +147,7 @@ struct BookPickerView: View {
                 .minimumScaleFactor(0.75)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
-                .background(on ? Palette.ink : Color.clear, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
+                .background(on ? Palette.ink : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -158,7 +158,7 @@ struct BookPickerView: View {
     private var chapterGrid: some View {
         if let info = Bible.book(book) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("\(info.name.uppercased()) · \(info.chapters)")
+                Text("\(info.name) · \(info.chapters)")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(Palette.muted)
                     .lineLimit(1)
@@ -172,7 +172,7 @@ struct BookPickerView: View {
                                 .monospacedDigit()
                                 .frame(maxWidth: .infinity, minHeight: 46)
                                 .foregroundStyle(on ? Palette.onAccent : Palette.ink)
-                                .background(on ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
+                                .background(on ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(ChapterRef(book: info.code, chapter: c).label)

@@ -76,7 +76,7 @@ struct ProfileView: View {
         }
         .padding(.horizontal, 12)
         .frame(minHeight: 48)
-        .overlay(RoundedRectangle(cornerRadius: 2, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 
     /// Treffer in Notiz, Stellenangabe oder Verstext, in Bibel-Reihenfolge.

@@ -67,7 +67,7 @@ struct TodayView: View {
             .font(.subheadline.weight(.bold))
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .overlay(RoundedRectangle(cornerRadius: 2).stroke(Palette.line, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.line, lineWidth: 1))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("streak.days", streak))
         }
@@ -81,7 +81,7 @@ struct TodayView: View {
         let text = Bible.text(translation)?.text(ref) ?? ""
         return VStack(alignment: .leading, spacing: 6) {
             Text("„\(text)“")
-                .font(AppFont.text(18, relativeTo: .title3))
+                .font(AppFont.scripture(19, relativeTo: .title3))
                 .lineSpacing(5)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)

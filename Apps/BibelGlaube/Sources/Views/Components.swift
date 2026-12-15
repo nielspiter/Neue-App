@@ -37,25 +37,45 @@ final class AppNav {
     }
 }
 
-/// Schriften des Grundstils: Literata zum Lesen, Familjen Grotesk für Titel (beide im App-Paket, `UIAppFonts`).
-/// Fehlt eine Schrift, nimmt iOS von selbst die Systemschrift. Beide wachsen mit der eingestellten Textgröße.
+/// Schriften nach Projektstandard Design (koordination/DESIGN_STANDARD.md): Systemschrift (SF Pro) für alles,
+/// Literata (im App-Paket, `UIAppFonts`) nur für den Bibeltext selbst, weil sie für langes Lesen gezeichnet ist.
+/// Alle Größen wachsen mit der eingestellten Textgröße.
 enum AppFont {
-    /// PostScript-Namen aus den Dateien (gelesen mit fc-scan).
-    static let textName = "Literata-Regular"
-    static let headName = "FamiljenGrotesk-Regular"
+    /// PostScript-Name aus der Datei (gelesen mit fc-scan).
+    static let scriptureName = "Literata-Regular"
 
-    /// Lesetext (Literata).
-    static func text(_ size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
-        Font.custom(textName, size: size, relativeTo: style)
+    /// Bibeltext (Literata).
+    static func scripture(_ size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
+        Font.custom(scriptureName, size: size, relativeTo: style)
     }
 
-    /// Titel (Familjen Grotesk), Gewicht über `.weight(...)`.
+    /// Bedientext (SF Pro): die Textstufe, deren Grundgröße am nächsten liegt, damit Dynamic Type greift.
+    static func text(_ size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
+        Font.system(nearestStyle(size))
+    }
+
+    /// Titel (SF Pro), Gewicht über `.weight(...)`.
     static func head(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        Font.custom(headName, size: size, relativeTo: style)
+        Font.system(nearestStyle(size))
+    }
+
+    /// Textstufe zur gewünschten Größe (Grundgrößen von iOS bei Standard-Textgröße).
+    static func nearestStyle(_ size: CGFloat) -> Font.TextStyle {
+        switch size {
+        case 32...: return .largeTitle
+        case 25..<32: return .title
+        case 21..<25: return .title2
+        case 19..<21: return .title3
+        case 17..<19: return .body
+        case 16..<17: return .callout
+        case 14.5..<16: return .subheadline
+        case 12.5..<14.5: return .footnote
+        default: return .caption
+        }
     }
 
     /// Großer Seitentitel („Pläne“, „Ich“).
-    static var pageTitle: Font { head(30, relativeTo: .largeTitle).weight(.bold) }
+    static var pageTitle: Font { head(32, relativeTo: .largeTitle).weight(.bold) }
 }
 
 /// Fläche wie ein Kalenderblatt: Haarlinie, 2 pt Rundung, kein Schatten.
@@ -65,8 +85,8 @@ struct PaperCard: ViewModifier {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 2, style: .continuous).stroke(Palette.line, lineWidth: 1))
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 }
 
@@ -89,9 +109,8 @@ struct SectionLabel: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text.uppercased())
-            .font(.caption.weight(.bold))
-            .tracking(1.4)
+        Text(text)
+            .font(.subheadline.weight(.semibold))
             .foregroundStyle(Palette.muted)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
@@ -109,7 +128,7 @@ struct ThinProgress: View {
             }
         }
         .frame(height: 4)
-        .clipShape(RoundedRectangle(cornerRadius: 2))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement()
         .accessibilityValue(Text("\(Int(value * 100)) %"))
     }
@@ -217,7 +236,7 @@ struct InkButtonStyle: ButtonStyle {
             .foregroundStyle(Palette.onAccent)
             .padding(.horizontal, 18)
             .frame(minHeight: 44)
-            .background(Palette.accent.opacity(configuration.isPressed ? 0.8 : 1), in: RoundedRectangle(cornerRadius: 2, style: .continuous))
+            .background(Palette.accent.opacity(configuration.isPressed ? 0.8 : 1), in: Capsule())
     }
 }
 
@@ -229,8 +248,8 @@ struct LineButtonStyle: ButtonStyle {
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 14)
             .frame(minHeight: 44)
-            .background(configuration.isPressed ? Palette.selection : Color.clear, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 2, style: .continuous).stroke(Palette.line, lineWidth: 1))
+            .background(configuration.isPressed ? Palette.selection : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 }
 
@@ -242,7 +261,7 @@ struct DarkButtonStyle: ButtonStyle {
             .foregroundStyle(Palette.paper)
             .padding(.horizontal, 14)
             .frame(minHeight: 44)
-            .background(Palette.ink.opacity(configuration.isPressed ? 0.8 : 1), in: RoundedRectangle(cornerRadius: 2, style: .continuous))
+            .background(Palette.ink.opacity(configuration.isPressed ? 0.8 : 1), in: Capsule())
     }
 }
 
@@ -274,8 +293,8 @@ struct Chip: View {
                 .foregroundStyle(on ? Palette.paper : Palette.ink)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: stretch ? CGFloat.infinity : nil, minHeight: 36)
-                .background(on ? Palette.ink : Color.clear, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 2, style: .continuous).stroke(on ? Color.clear : Palette.line, lineWidth: 1))
+                .background(on ? Palette.ink : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Color.clear : Palette.line, lineWidth: 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

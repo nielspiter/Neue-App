@@ -16,7 +16,7 @@ enum AppRecipe {
             accentSecondary: Palette.accent,
             onAccent: Palette.onAccent,
             fontDesign: .serif,
-            cornerRadius: 2,
+            cornerRadius: 16,
             scanSymbol: "book.fill",
             surface: .outlined,
             buttonShape: .rounded,
@@ -130,31 +130,32 @@ enum AppRecipe {
     }
 }
 
-/// Farben „Laudes – Morgenlicht“, hell und dunkel (Nachtindigo). Kontrast nach WCAG, gerechnet:
+/// Farben nach Projektstandard Design (14.12. 23:25): weißer bzw. echt dunkler Grund, feine Linien, Indigo als einziger Akzent,
+/// Gold nur klein für die Serie. Frühere Laudes-Werte: entwuerfe/frage-entwuerfe.json. Kontrast nach WCAG, gerechnet:
 /// hell ink/paper 16,3:1, muted/paper 8,2:1, accent/paper 8,7:1; dunkel ink/paper 15,5:1, muted/paper 8,9:1, accent/paper 7,4:1.
 enum Palette {
     /// Grund (--bg).
-    static let paper = dynamic(0xF2F5FA, 0x0E1220)
+    static let paper = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Flächen wie Menüleiste und Kalenderblatt (--card).
-    static let card = dynamic(0xE6ECF5, 0x161C2E)
+    static let card = dynamic(0xF6F7F9, 0x16171C)
     /// Schrift (--fg).
-    static let ink = dynamic(0x0D1828, 0xE6EAF4)
+    static let ink = dynamic(0x111318, 0xF2F3F5)
     /// Nebentext (--mute).
-    static let muted = dynamic(0x3D4A60, 0xAAB4C8)
+    static let muted = dynamic(0x5B6170, 0xA1A6B3)
     /// Haarlinien (--line).
-    static let line = dynamic(0xBFCADB, 0x2E3754)
+    static let line = dynamic(0xECEDF0, 0x26272E)
     /// Leerer Teil von Balken (Schrift 14 % auf Grund).
-    static let track = dynamic(0xD2D6DD, 0x2C303E)
+    static let track = dynamic(0xE5E7EB, 0x2A2B33)
     /// Indigo (--ac).
     static let accent = dynamic(0x2D3A9E, 0x8E9BFF)
     /// Schrift auf Indigo (--onac).
-    static let onAccent = dynamic(0xF2F5FA, 0x0E1220)
+    static let onAccent = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Sonnengold (--ac2): nur Serie und Markierung, nie für Text.
     static let gold = dynamic(0xE2A23B, 0xE9B45A)
     /// Gewählter Vers (Indigo 16 % auf Grund).
-    static let selection = dynamic(0xD2D7EB, 0x222844)
+    static let selection = dynamic(0xE4E7F6, 0x23264A)
     /// Zeile „Weiterlesen“ und Plan-Hinweis (Indigo 10 % auf Grund).
-    static let tint = dynamic(0xDEE2F1, 0x1B2036)
+    static let tint = dynamic(0xEEF0FA, 0x1A1C33)
     /// Hinweis auf offene Tage (Gold 22 % auf Grund).
     static let goldTint = dynamic(0xEFE0C3, 0x2E2A24)
 

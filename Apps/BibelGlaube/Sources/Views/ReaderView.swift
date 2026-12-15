@@ -209,7 +209,7 @@ struct ReaderView: View {
         let isSelected = selected.contains(number)
         let color = mark.flatMap { $0.isHighlighted ? MarkColor.all[min($0.colorIndex, MarkColor.all.count - 1)] : nil }
         let numberText = Text("\(number) ").font(.system(size: 12 * scale, weight: .bold)).baselineOffset(6 * scale).foregroundColor(Palette.accent)
-        var line = numberText + Text(text).font(AppFont.text(fontSize)).foregroundColor(Palette.ink)
+        var line = numberText + Text(text).font(AppFont.scripture(fontSize)).foregroundColor(Palette.ink)
         if mark?.hasNote == true {
             line = line + Text("  ") + Text(Image(systemName: "note.text")).foregroundColor(Palette.accent)
         }
@@ -353,8 +353,8 @@ struct ReaderView: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 8)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 2, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
         .padding(.top, 6)
         .padding(.bottom, 10)
     }
@@ -472,8 +472,8 @@ struct NoteEditor: View {
                     .scrollContentBackground(.hidden)
                     .padding(8)
                     .frame(minHeight: 180)
-                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 2))
-                    .overlay(RoundedRectangle(cornerRadius: 2).stroke(Palette.line))
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.line))
                     .accessibilityLabel(T("note.field"))
                 Text(T("note.private")).font(.footnote).foregroundStyle(Palette.muted)
                 Spacer()
