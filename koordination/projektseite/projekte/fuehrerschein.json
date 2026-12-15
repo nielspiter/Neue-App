@@ -5,14 +5,14 @@
  "zustaendig": "Konto 2",
  "leitbild": "theorie24 „Führerschein 2026“ (DACH; Vergleich Zutobi)",
  "kurz": "Führerschein-Theorie Klasse B: Tagesetappe, Lernkasten als Strecke, Übungsprüfung, ehrliche Prüfungsreife, Schild-Kamera. Arbeitsname „Vorfahrt“.",
- "aktualisiert": "2026-12-14",
+ "aktualisiert": "2026-12-15",
  "von": "1 App-Programmierung › Führerschein-Theorie (Teil 2, Konto 2)",
  "ampel": "gruen",
- "fortschritt": 70,
- "stand": "Etavo jetzt hell und leicht (Stil „Etappe“) mit neuem Namen und Symbol, 160 Übungsfragen, Suche/Kurz-Tipp/Abgabe-Bestätigung, Store-Texte 8 Sprachen. Prüflauf und Testversion warten auf den Mac-Rechner.",
+ "fortschritt": 72,
+ "stand": "Etavo hell und leicht, neuer Name und Symbol, 160 Übungsfragen; Prüflauf grün. Testversion wartet auf den App-Eintrag bei Apple (Ihre Aufgabe, 3 Minuten).",
  "stand_datum": "2026-12-14",
- "naechstes": "Prüflauf 49405825338 auswerten → TestFlight; Astra-Entwürfe v2 abholen und abstimmen; Store-Gegenlesen einarbeiten.",
- "niels_muss": "",
+ "naechstes": "Nach Ihrem App-Eintrag: TestFlight. Inzwischen: Astra-Entwürfe v2 abstimmen, Store-Gegenlesen einarbeiten.",
+ "niels_muss": "App-Eintrag „Etavo: Führerschein Theorie“ in App Store Connect anlegen (3 Minuten, Anleitung in der Frage).",
  "aufgaben": [
   {
    "nr": 1,
@@ -266,7 +266,7 @@
    "titel": "Testversion auf TestFlight für Ihr iPhone",
    "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "Lauf 49390486075 gestartet",
+   "ergebnis": "Prüflauf 49405825338 GRÜN (heller Stil, Etavo, 160 Fragen). Hochladen scheitert: App-Eintrag bei Apple fehlt → Aufgabe für Sie (fragen/fuehrerschein-appstore-eintrag.json)",
    "link": "",
    "stunden": 1
   },
@@ -504,6 +504,10 @@
   {
    "datum": "2026-12-15",
    "text": "Heller Grundstil „Etappe“ eingebaut (Entwürfe Fassung 2), neuer Prüflauf."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Prüflauf grün; TestFlight scheitert am fehlenden App-Eintrag bei Apple → Aufgabe an Sie."
   }
  ],
  "ergebnisse": [

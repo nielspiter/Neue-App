@@ -1,0 +1,25 @@
+{
+ "id": "fuehrerschein-appstore-eintrag",
+ "projekt": "fuehrerschein",
+ "art": "aufgabe",
+ "frage": "Für die erste Testversion von „Etavo“ (Führerschein-Theorie) auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
+ "warum": "Der Bau ist fertig und geprüft (Prüflauf grün), aber das Hochladen zu TestFlight scheiterte, weil Apple die App noch nicht kennt. Anlegen geht nur mit Ihrem Apple-Konto, nicht durch mich. Bis dahin arbeite ich an Entwürfen, Fragen und Sprachen weiter.",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Auf dem Computer https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
+  "Oben links neben „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
+  "Plattform: Haken bei „iOS“. Name: „Etavo: Führerschein Theorie“ (falls vergeben: „Etavo – Theorie Klasse B“).",
+  "Primäre Sprache: Deutsch. Bundle-ID: „com.nielspiter.vorfahrt“ aus der Liste wählen (fehlt sie, bitte „Geht nicht“ wählen).",
+  "SKU: etavo. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken.",
+  "Kontrolle: In der App-Liste steht jetzt „Etavo: Führerschein Theorie“."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "docs/EINRICHTUNG.md Abschnitt 1d; TestFlight-Lauf 49390486075 (Error Downloading App Information); Prüflauf 49405825338 grün",
+ "erstellt": "2026-12-15T02:05:00Z"
+}
