@@ -4,7 +4,7 @@
 - Name festgelegt: **Margino** (Claude + Astra Runde 2 einig), in App und 8 Sprachen eingebaut (marke/abstimmung.md).
 - Design v2 abgestimmt (entwuerfe/abstimmung.md): Graphit + Marker einig; Ergebnis/Lernstand als Mischung mit Astras 2-a/3-a. Prüflauf 49438611182 GRÜN (Name, Zeichen, Notenschlüssel-Link, Strichliste mit Bezugsgröße; Kern-Tests grün).
 - 15.12. früh: App-Symbol v2 (Graphit + Marker, marke/symbole/margino-v2-graphit-marker.png) eingebaut, Astra-Prüfung frage-symbol-hausaufgaben-2 eingereiht;
-  Filter „Nur offene Stellen“ (ab 5 Aufgaben) und Beispielprüfung auf dem Start vor dem ersten Foto gebaut. Prüflauf 49452888363 läuft (Filter), danach Lauf für Beispielprüfung von Hand starten.
+  Filter „Nur offene Stellen“ (ab 5 Aufgaben) und Beispielprüfung auf dem Start vor dem ersten Foto gebaut. Prüfläufe 49452888363 (Filter) und 49477063444 (Beispielprüfung) GRÜN. Store-Paket STORE.md (8 Sprachen), Astra liest gegen (frage-store-hausaufgaben-1).
 - Nächste Schritte: (1) Prüflauf-Ergebnisse prüfen, Astra-Urteil Symbol abholen; (2) Kinderansicht nach Astra 2-b prüfen; (3) Symbol in Graphit + Gelb neu
   (marke/symbole), App-Store-Untertitel je Sprache; (4) Übersetzungen gegenlesen; (5) Recherche ≥ 40 Bewertungen; (6) TestFlight.
 
