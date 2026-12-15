@@ -452,9 +452,9 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "ergebnis": "Upload zu TestFlight gestartet (Lauf 49477200528) mit dem neuen Aussehen „Wertklammer“.",
    "link": "",
    "stunden": 2
   },
@@ -509,7 +509,7 @@
    "stunden": 1.5
   }
  ],
- "aktualisiert": "2026-12-15 04:10",
+ "aktualisiert": "2026-12-15 07:15",
  "von": "Konto 2 (Teil 4)",
  "links": [
   {
@@ -536,7 +536,7 @@
  "stand": "Aussehen entschieden: Claude und Astra sind sich einig auf „Wertklammer“ in Orange (Weiß, feine Karten, die Wertspanne in offenen Klammern). Eingebaut; die Prüfläufe sind grün, die App wird gebaut.",
  "stand_datum": "2026-12-15",
  "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
- "naechstes": "Restliche Bildschirm-Details nach dem Entwurf, dann erste Testversion (TestFlight).",
+ "naechstes": "TestFlight-Upload abwarten und prüfen; danach Ihre Rückmeldung zur Testversion.",
  "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja, Name „Fundwert“ prüfen, Abos in App Store Connect.",
  "meilensteine": [
   {
