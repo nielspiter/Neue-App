@@ -292,3 +292,4 @@
 "pause.footer" = "Paused: your plans and profile are hidden from others, your data stays. Handy if you've just met someone – instead of deleting.";
 "pause.banner" = "Paused – others can't see you right now.";
 "pause.resume" = "Resume";
+"week.left.caption" = "applications left this week";

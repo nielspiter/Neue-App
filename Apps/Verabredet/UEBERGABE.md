@@ -117,3 +117,6 @@ Nächste Schritte (Reihenfolge nach „Stau zuerst“):
   **Grundstil entschieden: Astras E „Doppelpunkt“** (Claude blind 23 + Astra 23; `entwuerfe/v2/abstimmung-stil.md`) – eingebaut: Palette Jade, Inter, Ecken 14,
   outlined. Logo-Punkte Jade/Minze (`marke/logo/p2-p-monogramm-v3`). NÄCHSTER SCHRITT: Bildschirm-Varianten v2 im Stil E (Vorlage `entwuerfe/v2/astra/stil-E-doppelpunkt.html`),
   zuerst Wochenblatt nach E umbauen (Uhrzeitspalte, offene Linien, Tagesnamen, großer Zähler ohne Ring), dann übrige Bildschirme, Astra ≥ 2 je Bildschirm.
+- 02:20 Wien: Wochenblatt (`WeekView.swift`) im Stil E umgebaut (Vorlage `entwuerfe/v2/astra/stil-E-doppelpunkt.html`): Kopf Logo-Zeile + „Wochenblatt“ + Woche/Stadt
+  + großer eigener Wochenzähler (neuer Text `week.left.caption`, 8 Sprachen), Tagesname mit Haarlinie, Pläne nach Uhrzeit sortiert, Uhrzeit 34 leicht in 104-pt-Spalte.
+  Offen: übrige Bildschirme (Plan+Bewerben, Vorschlagen, Meine, Treffen, Echtheit, Ich, Bezahlseite) im Stil E + Astra-Varianten ≥ 2 je Bildschirm; Prüflauf 49440910331.

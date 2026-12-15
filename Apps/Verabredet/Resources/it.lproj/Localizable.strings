@@ -292,3 +292,4 @@
 "pause.footer" = "In pausa: i tuoi piani e il tuo profilo sono nascosti agli altri, i tuoi dati restano. Utile se hai appena conosciuto qualcuno, invece di cancellare.";
 "pause.banner" = "In pausa: al momento gli altri non ti vedono.";
 "pause.resume" = "Riprendi";
+"week.left.caption" = "candidature rimaste questa settimana";

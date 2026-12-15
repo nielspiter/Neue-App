@@ -14,3 +14,4 @@
 | 2026-12-14 23:30 | Konto 2 (Teil 2) | Arbeitsgedächtnis-Grenze | Übergabe an Teil 3 geschrieben (UEBERGABE.md letzter Abschnitt), Wecker wird umgestellt |
 | 2026-12-14 23:55 | Konto 2 (Teil 2) | Wecker | Astra Name Runde 2: PlanDuo bestätigt (Ersatz Randevo) – entschieden; Symbol: B P-Monogramm gemeinsamer Platz 1 (45 vs. F 44), verbessert, App-Symbol |
 | 2026-12-15 02:00 | Konto 2 (Teil 2) | Wecker; Auftrag 23:05/23:25 (DESIGN_STANDARD) | Prüflauf 49390975432 ohne Mac abgebrochen → neu 49440910331; Grundstil-Abstimmung: Astras **E Doppelpunkt** Platz 1 bei Claude (blind) und Astra → eingebaut (Jade, Inter, keine Schatten), Logo-Punkte Jade/Minze |
+| 2026-12-15 02:20 | Konto 2 (Teil 2) | Bildschirme v2 im Stil Doppelpunkt | Wochenblatt umgebaut (Kopf mit Wochenzähler ohne Ring, Tagesnamen mit Linie, Uhrzeit-Spalte, sortiert, keine Kästen; 8 Sprachen) |
