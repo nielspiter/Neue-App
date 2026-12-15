@@ -1,5 +1,5 @@
 {
- "name": "Jagd-Karte",
+ "name": "VentoMap (Jagd-Karte)",
  "kurz": "Revierkarte mit Apple-Karten: Revier zeichnen, Sitze mit guten Windrichtungen, „Welcher Sitz passt heute?“, Strecke und Sichtungen. Ohne Flurstücke, alles bleibt auf dem iPhone.",
  "zustaendig": "Konto 2 (bis Mi 16.12. 9:00 Wien), danach Konto 1 + Konto 2",
  "leitbild": "Jagdgefährte (Abgleich onX Hunt, Gegner Waidly)",
@@ -551,7 +551,7 @@
    "titel": "Projektstandard Design 23:25 (hell, feine Karten, SF Pro, Akzent Gelb): alle Bildschirme umstellen, Entwurfs-Frage v2, Blindtest Claude + Astra",
    "status": "in Arbeit",
    "datum": "2026-12-15",
-   "ergebnis": "Akzent Gelb reserviert; Grundlage (Farben, Schrift, Karten), Plus-Menü, Ansitz, Hinweise umgestellt. Offen: Karte, Abschuss, Strecke, Ich, Symbol, Blindtest.",
+   "ergebnis": "Akzent Gelb reserviert; Grundlage (Farben, Schrift, Karten), Plus-Menü, Ansitz, Hinweise umgestellt. Offen: Karte, Abschuss, Strecke, Ich, Symbol, Blindtest. App-Symbol (Hochsitz, Gelb/Schwarz) eingebaut; sichtbarer Name VentoMap.",
    "link": "koordination/DESIGN_STANDARD.md",
    "stunden": 6
   }
@@ -629,6 +629,10 @@
  "verlauf": [
   {
    "datum": "2026-12-15",
+   "text": "App heißt jetzt sichtbar VentoMap; neues App-Symbol (Hochsitz mit Witterung, Gelb/Schwarz)."
+  },
+  {
+   "datum": "2026-12-15",
    "text": "Neuer Projektstandard Design: App hell mit feinen Karten und Gelb als Akzent; App-Symbol Hochsitz (Einigung mit Astra)."
   },
   {
@@ -684,6 +688,6 @@
    "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
   }
  ],
- "aktualisiert": "2026-12-14T23:05:00Z",
+ "aktualisiert": "2026-12-15T01:35:00Z",
  "von": "1 App-Programmierung › Jagd-Karte (Konto 2)"
 }
