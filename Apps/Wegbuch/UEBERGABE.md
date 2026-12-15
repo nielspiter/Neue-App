@@ -4,6 +4,21 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~04:20 Wien (Konto 2, Teil 6): **A1 Buchfalz in allen 7 Bildschirmen eingebaut** (nicht kompiliert, 2 Hilfs-Agenten).
+  Astra-HTML gespeichert + gerendert: `entwuerfe/v2/astra/a1-*.html/.png`. Teil A: `.leicht` = Weiß/#101116, #626B79, keine Kartenschatten,
+  Titel 34 semibold, Zahlen 46 tabellarisch, schwarzer Hauptknopf (`primaryFill/onPrimary`, gilt für `.block` und `.sign`), Rand 24/16 (`.wegMargin()`);
+  neu in Components: `DoubleFold` (+ Kappen, waagerecht für Reiter), `FoldKind`, `FoldColumn`, `MarginRow` (80 pt, gestapelt ab accessibility1);
+  Fahrten (Randspalte Tacho, Monat + große km, Lücke als gelbe Karte), Eingang (Fristzeile, „N Fahrten prüfen“ schwarz, Monatsleiste entfernt),
+  WegDock (aktiv Kobalt + Doppelfalz, Plus getönt rechts). Teil B: `KmField` (Anzeige + Eingabe) ersetzt `KmRoll` (gelöscht, ebenso `WegToggleStyle`),
+  Einordnen: Hauptknopf **gesperrt**, bis `Rules.missing` leer (Wischen mit Lücken springt ins erste fehlende Feld statt zu speichern; auch Privat
+  braucht Tacho → GPS-Vorschlag „Übernehmen“), Plus (Karten + Randzeilen), Ersteinrichtung, Bericht (Randspalte km/Prozent), Mehr (Kennzeichen als Text).
+  Neue Texte: inbox.next/review(.one)/ask, due.word.*, trips.summary, plus.card.*; check_strings OK. Stilregister (cznay1) Zeile „A1 Buchfalz“.
+  Kompilier-Risiken: `Path.addRoundedRect(in:cornerSize:)`, `MarginRow {…} content: {…}`, `let` in ViewBuilder-Zweigen, `.onChange(of:){_,new in}`,
+  `KmField` mit optionalem `FocusState<Bool>.Binding`, `@Environment` in `WegButtonStyle`, `.percent.precision(...)`, Symbol `gauge.with.dots.needle.33percent`.
+  Am Gerät prüfen: „km“ im Eingabefeld ganz rechts; `OdometerField` noch in Fahrt-Blatt/Aufteilen/Fahrzeugformular.
+  Bau-Liste: 3. Bitte an Steuerung (an-steuerung.md 03:00 UTC) mit Vorschlag Wegwerf-Zweig `claude/fahrtenbuch-leitbild-lauf` (dorthin darf ich nicht pushen).
+  **Nächste Schritte Teil 6/7:** 1) Prüflauf, sobald möglich → Fehler beheben; 2) `OdometerField` auf `KmField`-Stil angleichen; 3) Tacho-Foto (Prio 3);
+  4) Store-Texte gegenlesen (Astra-Zeile `frage-…`); 5) Entwurfsfrage v2 auf der Projektseite auf „erledigt“ mit Buchfalz-Bildern.
 - 15.12.2026 ~03:30 Wien (Konto 2, **Teil 5 endet**): **Astra v2 ist da → gemeinsamer Platz 1 „A1 Buchfalz“** (Astras eigener Stil, 92 Pkt.;
   alle drei Claude-Stile im Blindtest durchgefallen). Entscheidung + verbindliche Umbau-Vorgaben in `entwuerfe/v2/abstimmung-v2.md`;
   Astra-Zeile auf „# erledigt:“ gesetzt. Gebaut in Teil 5 (alle nicht kompiliert): Statuszeile Automatik, Tacho-Vorschlag aus GPS, Zuhause/Büro
