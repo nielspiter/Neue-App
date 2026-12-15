@@ -592,7 +592,7 @@
       "status": "laeuft",
       "datum": "2026-12-15",
       "stunden": 4,
-      "ergebnis": "Claude-Fassung „Valtago leicht“ eingebaut; Blindtest Runde 3 läuft (15.12.): 8 Bildschirme nachgebaut (Apps/Kartenwert/entwuerfe/v2/ist/), Astra-Auftrag frage-design-kartenwert-3 eingereiht, Claude-Unter-Agent prüft blind."
+      "ergebnis": "Claude-Blindtest Runde 1: 76/100, nicht bestanden → 8 Verbesserungen eingebaut (28d4dbeb), Prüflauf CI 49444705375; Astra-Bericht frage-design-kartenwert-3 steht aus."
     },
     {
       "nr": 41,
@@ -610,7 +610,7 @@
       "datum": "2026-12-15",
       "stunden": 0.3,
       "stunden_ist": 0.3,
-      "ergebnis": "Entfernt, Test angepasst; Prüflauf CI 49442572652 läuft."
+      "ergebnis": "Entfernt, Test angepasst; Prüflauf CI 49442572652 grün."
     }
   ]
 }
