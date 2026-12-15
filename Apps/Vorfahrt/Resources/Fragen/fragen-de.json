@@ -4180,5 +4180,889 @@
    }
   ],
   "explanation": "Die Grenzmarkierung (Zeichen 299) bezeichnet oder verlängert Halt- und Parkverbote, z. B. an Haltestellen oder Einfahrten."
+ },
+ {
+  "id": "g28",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Das Auto vor Ihnen bremst plötzlich stark. Was schützt Sie vor einem Auffahrunfall?",
+  "answers": [
+   {
+    "text": "Ausreichend Abstand halten",
+    "correct": true
+   },
+   {
+    "text": "Weit vorausschauen, nicht nur auf das Auto direkt vor mir",
+    "correct": true
+   },
+   {
+    "text": "Dicht auffahren, damit ich schneller reagieren kann",
+    "correct": false
+   }
+  ],
+  "explanation": "Nur mit genug Abstand bleibt Zeit zum Reagieren und Bremsen (StVO § 4)."
+ },
+ {
+  "id": "g30",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie wollen auf der Landstraße einen Lkw überholen. Was beachten Sie?",
+  "answers": [
+   {
+    "text": "Der Überholweg ist lang, ich brauche weit freie Sicht",
+    "correct": true
+   },
+   {
+    "text": "Hinter dem Lkw kann Gegenverkehr verdeckt sein",
+    "correct": true
+   },
+   {
+    "text": "Ich schere dicht hinter dem Lkw aus, dann geht es schneller",
+    "correct": false
+   }
+  ],
+  "explanation": "Mit Abstand hinter dem Lkw sehen Sie mehr. Überholen nur, wenn die ganze Strecke frei und überschaubar ist (StVO § 5)."
+ },
+ {
+  "id": "g32",
+  "topic": "danger",
+  "basis": "G",
+  "points": 5,
+  "text": "Ein Lkw vor Ihnen will rechts abbiegen und holt dazu nach links aus. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Ich fahre nicht rechts an ihm vorbei",
+    "correct": true
+   },
+   {
+    "text": "Ich halte Abstand und warte, bis er abgebogen ist",
+    "correct": true
+   },
+   {
+    "text": "Ich nutze die Lücke rechts und fahre vorbei",
+    "correct": false
+   }
+  ],
+  "explanation": "Große Fahrzeuge brauchen beim Abbiegen Platz. Wer rechts vorbeifährt, gerät leicht in den toten Winkel und unter die Räder."
+ },
+ {
+  "id": "g33",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie haben ein Reh angefahren. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Die Unfallstelle absichern",
+    "correct": true
+   },
+   {
+    "text": "Die Polizei verständigen",
+    "correct": true
+   },
+   {
+    "text": "Das tote Tier mitnehmen",
+    "correct": false
+   }
+  ],
+  "explanation": "Warnblinklicht, Warnweste, Warndreieck, dann Polizei (die den Jäger informiert). Das Tier nicht mitnehmen – das wäre Wilderei (StGB § 292)."
+ },
+ {
+  "id": "g34",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "Auf der Landstraße liegt frischer Rollsplitt. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Langsamer fahren",
+    "correct": true
+   },
+   {
+    "text": "Den Abstand vergrößern, damit keine Steine an mein Auto fliegen",
+    "correct": true
+   },
+   {
+    "text": "Überholen ist hier unproblematisch",
+    "correct": false
+   }
+  ],
+  "explanation": "Auf Splitt ist die Haftung schlechter, aufgewirbelte Steine beschädigen Scheiben und Lack."
+ },
+ {
+  "id": "g35",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Nachts gehen dunkel gekleidete Fußgänger am Rand einer Landstraße. Was stimmt?",
+  "answers": [
+   {
+    "text": "Ich erkenne sie erst sehr spät",
+    "correct": true
+   },
+   {
+    "text": "Ich fahre so, dass ich innerhalb der überschaubaren Strecke anhalten kann",
+    "correct": true
+   },
+   {
+    "text": "Mit Abblendlicht sehe ich sie immer rechtzeitig",
+    "correct": false
+   }
+  ],
+  "explanation": "Dunkle Kleidung ist mit Abblendlicht oft erst auf kurze Entfernung zu sehen. Die Geschwindigkeit muss zur Sichtweite passen (StVO § 3)."
+ },
+ {
+  "id": "g36",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "Wann ist die Gefahr von Aquaplaning besonders groß?",
+  "answers": [
+   {
+    "text": "Bei hoher Geschwindigkeit",
+    "correct": true
+   },
+   {
+    "text": "Bei abgefahrenen Reifen",
+    "correct": true
+   },
+   {
+    "text": "Bei langsamer Fahrt auf trockener Straße",
+    "correct": false
+   }
+  ],
+  "explanation": "Je schneller und je weniger Profil, desto eher schwimmt das Auto auf Wasser auf."
+ },
+ {
+  "id": "p29",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Zwei Fahrzeuge kommen sich an einer Kreuzung entgegen und wollen beide links abbiegen. Wie biegen sie ab?",
+  "answers": [
+   {
+    "text": "Voreinander, wenn die Verkehrslage es zulässt",
+    "correct": true
+   },
+   {
+    "text": "Immer hintereinander",
+    "correct": false
+   },
+   {
+    "text": "Hintereinander, wenn die Kreuzung so gestaltet oder markiert ist",
+    "correct": true
+   }
+  ],
+  "explanation": "Einander entgegenkommende Linksabbieger biegen voreinander ab, außer die Lage oder die Gestaltung der Kreuzung verlangt es anders (StVO § 9 Abs. 4)."
+ },
+ {
+  "id": "p30",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Sie fahren auf einer Straße mit diesem Zeichen. Von rechts kommt ein Auto aus einer Seitenstraße. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich habe Vorfahrt",
+    "correct": true
+   },
+   {
+    "text": "Das Auto von rechts hat Vorfahrt",
+    "correct": false
+   },
+   {
+    "text": "Ich bleibe bremsbereit, falls es mich übersieht",
+    "correct": true
+   }
+  ],
+  "explanation": "Auf der Vorfahrtstraße (Zeichen 306) haben Sie Vorfahrt. Trotzdem vorsichtig bleiben (StVO § 1).",
+  "sign": "306"
+ },
+ {
+  "id": "p31",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Die Ampel einer Kreuzung ist ausgefallen, Verkehrszeichen gibt es keine. Was gilt?",
+  "answers": [
+   {
+    "text": "Rechts vor links",
+    "correct": true
+   },
+   {
+    "text": "Wer zuerst kommt, fährt zuerst",
+    "correct": false
+   },
+   {
+    "text": "Ich fahre besonders vorsichtig an die Kreuzung heran",
+    "correct": true
+   }
+  ],
+  "explanation": "Ohne Ampel und ohne Zeichen gilt rechts vor links (StVO § 8). Stehen Vorfahrtzeichen am Ampelmast, gelten diese."
+ },
+ {
+  "id": "p32",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "An der Haltlinie steht dieses Zeichen. Die Straße ist gut einsehbar und frei. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Ich halte trotzdem an der Haltlinie an",
+    "correct": true
+   },
+   {
+    "text": "Ich darf ohne Anhalten weiterfahren",
+    "correct": false
+   },
+   {
+    "text": "Danach fahre ich an, wenn frei ist",
+    "correct": true
+   }
+  ],
+  "explanation": "Bei „Halt. Vorfahrt gewähren.“ (Zeichen 206) müssen Sie immer anhalten – auch wenn frei ist.",
+  "sign": "206"
+ },
+ {
+  "id": "p33",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Sie fahren auf einer Vorfahrtstraße und wollen links abbiegen. Gegenverkehr kommt. Wer hat Vorrang?",
+  "answers": [
+   {
+    "text": "Der Gegenverkehr",
+    "correct": true
+   },
+   {
+    "text": "Ich, weil ich auf der Vorfahrtstraße bin",
+    "correct": false
+   },
+   {
+    "text": "Ich warte, bis der Gegenverkehr vorbei ist",
+    "correct": true
+   }
+  ],
+  "explanation": "Wer links abbiegt, muss entgegenkommende Fahrzeuge durchfahren lassen – auch auf der Vorfahrtstraße (StVO § 9 Abs. 3)."
+ },
+ {
+  "id": "v44",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie wollen wenden. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Nur, wenn niemand gefährdet wird",
+    "correct": true
+   },
+   {
+    "text": "Auf Autobahnen und Kraftfahrstraßen ist Wenden verboten",
+    "correct": true
+   },
+   {
+    "text": "Wenden ist überall erlaubt, wenn ich blinke",
+    "correct": false
+   }
+  ],
+  "explanation": "Beim Wenden darf niemand gefährdet werden (StVO § 9 Abs. 5); auf Autobahn und Kraftfahrstraße ist es verboten (§ 18 Abs. 7)."
+ },
+ {
+  "id": "v45",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "Wann dürfen Sie rechts überholen?",
+  "answers": [
+   {
+    "text": "Wenn der Vordere sich zum Linksabbiegen eingeordnet und geblinkt hat",
+    "correct": true
+   },
+   {
+    "text": "Straßenbahnen, wenn kein Platz links ist (in der Regel rechts)",
+    "correct": true
+   },
+   {
+    "text": "Auf der Autobahn, wenn links jemand zu langsam fährt",
+    "correct": false
+   }
+  ],
+  "explanation": "Grundsätzlich wird links überholt. Ausnahmen: Linksabbieger und Schienenfahrzeuge werden rechts überholt (StVO § 5 Abs. 7)."
+ },
+ {
+  "id": "v48",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie kommen in eine Fahrradstraße. Was gilt?",
+  "answers": [
+   {
+    "text": "Autos nur, wenn ein Zusatzzeichen es erlaubt",
+    "correct": true
+   },
+   {
+    "text": "Höchstens 30 km/h",
+    "correct": true
+   },
+   {
+    "text": "Radfahrer müssen hintereinander fahren",
+    "correct": false
+   }
+  ],
+  "explanation": "In der Fahrradstraße (Zeichen 244.1) dürfen Radfahrer nebeneinander fahren; andere Fahrzeuge nur mit Zusatzzeichen, höchstens 30 km/h."
+ },
+ {
+  "id": "v50",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie fahren in eine Tempo-30-Zone. Was gilt?",
+  "answers": [
+   {
+    "text": "Höchstens 30 km/h",
+    "correct": true
+   },
+   {
+    "text": "In der Regel gilt an Kreuzungen rechts vor links",
+    "correct": true
+   },
+   {
+    "text": "An jeder Kreuzung gibt es einen Zebrastreifen",
+    "correct": false
+   }
+  ],
+  "explanation": "In Tempo-30-Zonen gilt höchstens 30 km/h; Vorfahrt ist dort meist nicht durch Zeichen geregelt, also rechts vor links."
+ },
+ {
+  "id": "v51",
+  "topic": "behaviour",
+  "basis": "B",
+  "points": 3,
+  "text": "Pkw mit Anhänger mit Tempo-100-Zulassung (Plakette): Wie schnell dürfen Sie auf der Autobahn höchstens fahren (km/h)?",
+  "answers": [],
+  "explanation": "Mit Tempo-100-Zulassung dürfen Pkw mit Anhänger auf Autobahnen und Kraftfahrstraßen 100 km/h fahren, sonst 80 km/h.",
+  "number": 100,
+  "unit": "km/h"
+ },
+ {
+  "id": "v52",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie fahren durch eine Autobahnbaustelle mit schmalen Fahrstreifen. Was ist richtig?",
+  "answers": [
+   {
+    "text": "Langsamer und besonders aufmerksam fahren",
+    "correct": true
+   },
+   {
+    "text": "Nicht neben einem Lkw fahren, wenn es eng wird",
+    "correct": true
+   },
+   {
+    "text": "Möglichst schnell alle Lkw überholen",
+    "correct": false
+   }
+  ],
+  "explanation": "In Baustellen sind die Streifen schmal und die Wege kurz. Abstand halten, das Tempolimit beachten."
+ },
+ {
+  "id": "s23",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Was bedeutet dieses Zeichen?",
+  "answers": [
+   {
+    "text": "Einfahren ist für alle Fahrzeuge verboten",
+    "correct": true
+   },
+   {
+    "text": "Radfahrer dürfen auch ohne Zusatzzeichen einfahren",
+    "correct": false
+   },
+   {
+    "text": "Es steht oft am Ende einer Einbahnstraße",
+    "correct": true
+   }
+  ],
+  "explanation": "Verbot der Einfahrt (Zeichen 267). Radfahrer nur, wenn ein Zusatzzeichen sie ausnimmt.",
+  "sign": "267"
+ },
+ {
+  "id": "s24",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Was gilt bei diesem Zeichen?",
+  "answers": [
+   {
+    "text": "Verbot für Fahrzeuge aller Art",
+    "correct": true
+   },
+   {
+    "text": "Fahrräder und Motorräder darf ich schieben",
+    "correct": true
+   },
+   {
+    "text": "Mit dem Auto darf ich durchfahren, wenn frei ist",
+    "correct": false
+   }
+  ],
+  "explanation": "Zeichen 250: Fahrzeuge aller Art verboten; Krafträder und Fahrräder dürfen geschoben werden.",
+  "sign": "250"
+ },
+ {
+  "id": "s25",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Unter einem Schild „80“ hängt das Zusatzzeichen „bei Nässe“. Was gilt?",
+  "answers": [
+   {
+    "text": "Bei nasser Fahrbahn höchstens 80 km/h",
+    "correct": true
+   },
+   {
+    "text": "Bei trockener Fahrbahn gilt die Beschränkung nicht",
+    "correct": true
+   },
+   {
+    "text": "Es gilt nur, solange es regnet, nicht bei nasser Straße danach",
+    "correct": false
+   }
+  ],
+  "explanation": "„Bei Nässe“ bedeutet: wenn die Fahrbahn nass ist – auch nach dem Regen."
+ },
+ {
+  "id": "s26",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Ein blaues rundes Schild zeigt einen weißen Pfeil nach rechts. Was bedeutet es?",
+  "answers": [
+   {
+    "text": "Ich muss nach rechts fahren",
+    "correct": true
+   },
+   {
+    "text": "Ich darf auch geradeaus fahren",
+    "correct": false
+   },
+   {
+    "text": "Es ist ein Gebotszeichen",
+    "correct": true
+   }
+  ],
+  "explanation": "Vorgeschriebene Fahrtrichtung (Zeichen 209): Blaue runde Schilder gebieten etwas."
+ },
+ {
+  "id": "s27",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie fahren an einem gelben Ortsschild (Ortstafel) vorbei. Was gilt?",
+  "answers": [
+   {
+    "text": "Ab hier gelten die Regeln innerhalb geschlossener Ortschaften",
+    "correct": true
+   },
+   {
+    "text": "Höchstens 50 km/h, wenn nichts anderes angezeigt ist",
+    "correct": true
+   },
+   {
+    "text": "Es ist nur ein Wegweiser ohne Bedeutung für die Geschwindigkeit",
+    "correct": false
+   }
+  ],
+  "explanation": "Die Ortstafel (Zeichen 310) zeigt den Beginn der geschlossenen Ortschaft; dort gilt für Pkw höchstens 50 km/h (StVO § 3)."
+ },
+ {
+  "id": "s28",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Was zeigt ein blaues Schild mit weißem „P“?",
+  "answers": [
+   {
+    "text": "Hier ist Parken erlaubt",
+    "correct": true
+   },
+   {
+    "text": "Zusatzzeichen können es einschränken, z. B. nur mit Parkscheibe",
+    "correct": true
+   },
+   {
+    "text": "Hier ist das Halten verboten",
+    "correct": false
+   }
+  ],
+  "explanation": "Parken (Zeichen 314). Zusatzzeichen regeln oft Dauer, Uhrzeit oder Fahrzeugart."
+ },
+ {
+  "id": "b28",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "Wie viele Sitzplätze außer dem Fahrersitz darf ein Fahrzeug der Klasse B höchstens haben?",
+  "answers": [],
+  "explanation": "Klasse B: Fahrzeuge bis 3.500 kg mit höchstens acht Sitzplätzen außer dem Fahrersitz (FeV § 6).",
+  "number": 8,
+  "unit": "Plätze"
+ },
+ {
+  "id": "b30",
+  "topic": "operation",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie leihen Ihr Auto einem Freund. Was müssen Sie sicherstellen?",
+  "answers": [
+   {
+    "text": "Er hat eine gültige Fahrerlaubnis",
+    "correct": true
+   },
+   {
+    "text": "Das Auto ist verkehrssicher",
+    "correct": true
+   },
+   {
+    "text": "Der Führerschein ist egal, wenn er gut fährt",
+    "correct": false
+   }
+  ],
+  "explanation": "Wer sein Auto jemandem ohne Fahrerlaubnis überlässt, macht sich strafbar (StVG § 21)."
+ },
+ {
+  "id": "b31",
+  "topic": "operation",
+  "basis": "G",
+  "points": 3,
+  "text": "Ihr Auto ist voll besetzt, ein weiterer Freund will mitfahren. Was gilt?",
+  "answers": [
+   {
+    "text": "Jede Person braucht einen Sitzplatz mit Gurt",
+    "correct": true
+   },
+   {
+    "text": "Im Kofferraum darf niemand mitfahren",
+    "correct": true
+   },
+   {
+    "text": "Kinder dürfen auf dem Schoß mitfahren",
+    "correct": false
+   }
+  ],
+  "explanation": "Es dürfen nicht mehr Personen mitfahren, als Sitzplätze mit Gurt vorhanden sind (StVO § 21)."
+ },
+ {
+  "id": "b32",
+  "topic": "operation",
+  "basis": "G",
+  "points": 2,
+  "text": "Sie ziehen in eine andere Stadt. Was gilt für Ihr Auto?",
+  "answers": [
+   {
+    "text": "Ich melde die neue Anschrift der Zulassungsbehörde",
+    "correct": true
+   },
+   {
+    "text": "Das Kennzeichen darf ich behalten",
+    "correct": true
+   },
+   {
+    "text": "Ich muss nichts tun",
+    "correct": false
+   }
+  ],
+  "explanation": "Eine neue Anschrift muss in die Zulassungsbescheinigung eingetragen werden (FZV § 15). Das bisherige Kennzeichen darf bleiben."
+ },
+ {
+  "id": "b33",
+  "topic": "operation",
+  "basis": "G",
+  "points": 2,
+  "text": "Sie haben Ihren Führerschein verloren. Was gilt?",
+  "answers": [
+   {
+    "text": "Die Fahrerlaubnis besteht weiter",
+    "correct": true
+   },
+   {
+    "text": "Ich beantrage einen Ersatz-Führerschein",
+    "correct": true
+   },
+   {
+    "text": "Ich muss die Prüfung neu machen",
+    "correct": false
+   }
+  ],
+  "explanation": "Der Führerschein ist nur das Dokument. Die Fahrerlaubnis bleibt; das Dokument müssen Sie beim Fahren aber dabeihaben."
+ },
+ {
+  "id": "t24",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Woran erkennen Sie während der Fahrt einen Reifenschaden?",
+  "answers": [
+   {
+    "text": "Das Auto zieht zu einer Seite",
+    "correct": true
+   },
+   {
+    "text": "Die Lenkung wird schwammig, es gibt Geräusche",
+    "correct": true
+   },
+   {
+    "text": "Der Bremsweg wird kürzer",
+    "correct": false
+   }
+  ],
+  "explanation": "Lenkrad gut festhalten, behutsam bremsen und an sicherer Stelle anhalten."
+ },
+ {
+  "id": "t25",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Warum wird die Bremsflüssigkeit regelmäßig gewechselt?",
+  "answers": [
+   {
+    "text": "Sie nimmt mit der Zeit Wasser auf",
+    "correct": true
+   },
+   {
+    "text": "Bei starker Belastung können sich Dampfblasen bilden, die Bremse lässt nach",
+    "correct": true
+   },
+   {
+    "text": "Sie verdunstet und muss nur nachgefüllt werden",
+    "correct": false
+   }
+  ],
+  "explanation": "Bremsflüssigkeit zieht Wasser an. Dadurch sinkt ihr Siedepunkt, bei langen Bergabfahrten kann die Bremse versagen."
+ },
+ {
+  "id": "t26",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Während der Fahrt leuchtet die rote Batterie-Warnleuchte. Was bedeutet das?",
+  "answers": [
+   {
+    "text": "Die Batterie wird nicht geladen, z. B. wegen der Lichtmaschine",
+    "correct": true
+   },
+   {
+    "text": "Ich lasse es bald in einer Werkstatt prüfen",
+    "correct": true
+   },
+   {
+    "text": "Alles in Ordnung, die Batterie ist voll",
+    "correct": false
+   }
+  ],
+  "explanation": "Ohne Ladung ist die Batterie bald leer. Oft ist auch der Keilriemen betroffen – dann zügig anhalten."
+ },
+ {
+  "id": "t27",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Ihre Scheibenwischer schmieren und hinterlassen Streifen. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Die Wischerblätter erneuern",
+    "correct": true
+   },
+   {
+    "text": "Scheibe und Wischergummis reinigen",
+    "correct": true
+   },
+   {
+    "text": "Weiterfahren, die Sicht ist nicht so wichtig",
+    "correct": false
+   }
+  ],
+  "explanation": "Freie Sicht ist Pflicht (StVO § 23). Verschlissene Wischerblätter rechtzeitig tauschen."
+ },
+ {
+  "id": "t28",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Ihr Auto hat Tagfahrlicht. Was stimmt?",
+  "answers": [
+   {
+    "text": "Bei Dunkelheit und in der Dämmerung brauche ich Abblendlicht",
+    "correct": true
+   },
+   {
+    "text": "Bei Nebel, Schnee oder Regen mit schlechter Sicht reicht Tagfahrlicht nicht",
+    "correct": true
+   },
+   {
+    "text": "Tagfahrlicht ersetzt das Abblendlicht immer",
+    "correct": false
+   }
+  ],
+  "explanation": "Tagfahrlicht ist nur bei Tageslicht erlaubt; bei Dämmerung, Dunkelheit oder schlechter Sicht muss Abblendlicht an (StVO § 17)."
+ },
+ {
+  "id": "e17",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "Sie sind erkältet und nehmen ein Grippemittel. Was beachten Sie?",
+  "answers": [
+   {
+    "text": "Ich lese den Beipackzettel, manche Mittel machen müde",
+    "correct": true
+   },
+   {
+    "text": "Im Zweifel fahre ich nicht",
+    "correct": true
+   },
+   {
+    "text": "Erkältungsmittel haben nie Einfluss aufs Fahren",
+    "correct": false
+   }
+  ],
+  "explanation": "Manche Erkältungsmittel enthalten Wirkstoffe, die müde machen oder Alkohol enthalten."
+ },
+ {
+  "id": "e19",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "Wie bauen Sie Alkohol im Blut schneller ab?",
+  "answers": [
+   {
+    "text": "Gar nicht – nur Zeit hilft",
+    "correct": true
+   },
+   {
+    "text": "Mit starkem Kaffee",
+    "correct": false
+   },
+   {
+    "text": "Mit einer kalten Dusche",
+    "correct": false
+   }
+  ],
+  "explanation": "Der Körper baut Alkohol gleichmäßig und langsam ab. Kaffee oder Duschen machen nur wacher, nicht nüchtern."
+ },
+ {
+  "id": "e21",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie merken, dass Sie schlechter sehen. Was tun Sie?",
+  "answers": [
+   {
+    "text": "Ich lasse meine Augen prüfen",
+    "correct": true
+   },
+   {
+    "text": "Steht Schlüsselzahl 01 im Führerschein, trage ich beim Fahren immer Brille oder Linsen",
+    "correct": true
+   },
+   {
+    "text": "Nachts sieht man sowieso genug",
+    "correct": false
+   }
+  ],
+  "explanation": "Gutes Sehen ist Voraussetzung fürs Fahren. Die Auflage 01 verpflichtet zur Sehhilfe."
+ },
+ {
+  "id": "e22",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "Im Auto läuft sehr laute Musik. Was stimmt?",
+  "answers": [
+   {
+    "text": "Ich höre Martinshorn und Warnsignale schlechter",
+    "correct": true
+   },
+   {
+    "text": "Mein Gehör darf durch Geräte nicht beeinträchtigt sein",
+    "correct": true
+   },
+   {
+    "text": "Laute Musik macht aufmerksamer",
+    "correct": false
+   }
+  ],
+  "explanation": "Wer fährt, muss sicherstellen, dass das Gehör nicht durch Geräte beeinträchtigt wird (StVO § 23 Abs. 1)."
+ },
+ {
+  "id": "u17",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie haben viel Gepäck im Auto, das Sie nicht brauchen. Was stimmt?",
+  "answers": [
+   {
+    "text": "Unnötiges Gewicht erhöht den Verbrauch",
+    "correct": true
+   },
+   {
+    "text": "Ich lade es aus, wenn ich es nicht brauche",
+    "correct": true
+   },
+   {
+    "text": "Das Gewicht spielt für den Verbrauch keine Rolle",
+    "correct": false
+   }
+  ],
+  "explanation": "Jedes Kilo muss beschleunigt werden – vor allem im Stadtverkehr kostet das Kraftstoff."
+ },
+ {
+  "id": "u18",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Was gilt für die Klimaanlage?",
+  "answers": [
+   {
+    "text": "Sie erhöht den Verbrauch",
+    "correct": true
+   },
+   {
+    "text": "Ich schalte sie nur bei Bedarf ein",
+    "correct": true
+   },
+   {
+    "text": "Offene Fenster sparen auf der Autobahn immer mehr",
+    "correct": false
+   }
+  ],
+  "explanation": "Die Klimaanlage kostet Kraftstoff; bei hohem Tempo erhöhen offene Fenster aber den Luftwiderstand."
+ },
+ {
+  "id": "u19",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie wollen Ihr Auto waschen. Was ist richtig?",
+  "answers": [
+   {
+    "text": "In der Waschanlage oder auf einem Waschplatz mit Ölabscheider",
+    "correct": true
+   },
+   {
+    "text": "Auf der Straße ist Autowaschen meist verboten",
+    "correct": true
+   },
+   {
+    "text": "Ölreste dürfen in den Gully",
+    "correct": false
+   }
+  ],
+  "explanation": "Schmutz und Ölreste gehören nicht ins Abwasser. Waschanlagen reinigen das Wasser."
  }
 ]

@@ -4180,5 +4180,889 @@
    }
   ],
   "explanation": "The boundary marking (sign 299) marks or extends no-stopping and no-parking zones, e.g. at bus stops or driveways."
+ },
+ {
+  "id": "g28",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "The car ahead suddenly brakes hard. What protects you from a rear-end collision?",
+  "answers": [
+   {
+    "text": "Keeping enough distance",
+    "correct": true
+   },
+   {
+    "text": "Looking far ahead, not only at the car right in front",
+    "correct": true
+   },
+   {
+    "text": "Driving close so I can react faster",
+    "correct": false
+   }
+  ],
+  "explanation": "Only with enough distance is there time to react and brake (StVO § 4)."
+ },
+ {
+  "id": "g30",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "You want to overtake a lorry on a country road. What do you consider?",
+  "answers": [
+   {
+    "text": "The overtaking distance is long, I need a long clear view",
+    "correct": true
+   },
+   {
+    "text": "Oncoming traffic may be hidden behind the lorry",
+    "correct": true
+   },
+   {
+    "text": "I pull out close behind the lorry, that is faster",
+    "correct": false
+   }
+  ],
+  "explanation": "Keeping back from the lorry lets you see more. Only overtake when the whole stretch is clear and visible (StVO § 5)."
+ },
+ {
+  "id": "g32",
+  "topic": "danger",
+  "basis": "G",
+  "points": 5,
+  "text": "A lorry ahead wants to turn right and swings out to the left first. What do you do?",
+  "answers": [
+   {
+    "text": "I do not pass it on the right",
+    "correct": true
+   },
+   {
+    "text": "I keep my distance and wait until it has turned",
+    "correct": true
+   },
+   {
+    "text": "I use the gap on the right and drive past",
+    "correct": false
+   }
+  ],
+  "explanation": "Large vehicles need room to turn. Passing on the right easily puts you in the blind spot and under the wheels."
+ },
+ {
+  "id": "g33",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "You have hit a deer. What is right?",
+  "answers": [
+   {
+    "text": "Secure the accident scene",
+    "correct": true
+   },
+   {
+    "text": "Call the police",
+    "correct": true
+   },
+   {
+    "text": "Take the dead animal with you",
+    "correct": false
+   }
+  ],
+  "explanation": "Hazard lights, high-visibility vest, warning triangle, then the police (who inform the hunter). Do not take the animal – that would be poaching (StGB § 292)."
+ },
+ {
+  "id": "g34",
+  "topic": "danger",
+  "basis": "G",
+  "points": 3,
+  "text": "Fresh loose chippings lie on a country road. What is right?",
+  "answers": [
+   {
+    "text": "Drive more slowly",
+    "correct": true
+   },
+   {
+    "text": "Increase the distance so stones do not hit my car",
+    "correct": true
+   },
+   {
+    "text": "Overtaking is unproblematic here",
+    "correct": false
+   }
+  ],
+  "explanation": "Grip is worse on loose chippings, and flying stones damage windscreens and paint."
+ },
+ {
+  "id": "g35",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "At night, pedestrians in dark clothing walk at the edge of a country road. What is true?",
+  "answers": [
+   {
+    "text": "I see them only very late",
+    "correct": true
+   },
+   {
+    "text": "I drive so that I can stop within the distance I can see",
+    "correct": true
+   },
+   {
+    "text": "With dipped headlights I always see them in time",
+    "correct": false
+   }
+  ],
+  "explanation": "Dark clothing is often visible only at short range with dipped headlights. Your speed must suit the visibility (StVO § 3)."
+ },
+ {
+  "id": "g36",
+  "topic": "danger",
+  "basis": "G",
+  "points": 4,
+  "text": "When is the risk of aquaplaning especially high?",
+  "answers": [
+   {
+    "text": "At high speed",
+    "correct": true
+   },
+   {
+    "text": "With worn tyres",
+    "correct": true
+   },
+   {
+    "text": "When driving slowly on a dry road",
+    "correct": false
+   }
+  ],
+  "explanation": "The faster you go and the less tread you have, the sooner the car floats on water."
+ },
+ {
+  "id": "p29",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Two vehicles approach each other at a junction and both want to turn left. How do they turn?",
+  "answers": [
+   {
+    "text": "In front of each other, if the traffic situation allows",
+    "correct": true
+   },
+   {
+    "text": "Always behind each other",
+    "correct": false
+   },
+   {
+    "text": "Behind each other, if the junction is designed or marked that way",
+    "correct": true
+   }
+  ],
+  "explanation": "Opposing left-turners turn in front of each other unless the situation or the layout of the junction requires otherwise (StVO § 9 para. 4)."
+ },
+ {
+  "id": "p30",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "You are driving on a road with this sign. A car comes from the right out of a side road. What applies?",
+  "answers": [
+   {
+    "text": "I have priority",
+    "correct": true
+   },
+   {
+    "text": "The car from the right has priority",
+    "correct": false
+   },
+   {
+    "text": "I stay ready to brake in case it does not see me",
+    "correct": true
+   }
+  ],
+  "explanation": "On a priority road (sign 306) you have priority. Still stay careful (StVO § 1).",
+  "sign": "306"
+ },
+ {
+  "id": "p31",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "The traffic lights at a junction are out of order and there are no signs. What applies?",
+  "answers": [
+   {
+    "text": "Priority to the right",
+    "correct": true
+   },
+   {
+    "text": "First come, first served",
+    "correct": false
+   },
+   {
+    "text": "I approach the junction especially carefully",
+    "correct": true
+   }
+  ],
+  "explanation": "Without lights and without signs, priority to the right applies (StVO § 8). If priority signs are on the traffic-light post, they apply."
+ },
+ {
+  "id": "p32",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "This sign stands at the stop line. The road is clearly visible and empty. What do you do?",
+  "answers": [
+   {
+    "text": "I still stop at the stop line",
+    "correct": true
+   },
+   {
+    "text": "I may continue without stopping",
+    "correct": false
+   },
+   {
+    "text": "Then I move off when it is clear",
+    "correct": true
+   }
+  ],
+  "explanation": "At “Stop and give way” (sign 206) you must always stop – even when the road is clear.",
+  "sign": "206"
+ },
+ {
+  "id": "p33",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "You are on a priority road and want to turn left. Oncoming traffic approaches. Who goes first?",
+  "answers": [
+   {
+    "text": "The oncoming traffic",
+    "correct": true
+   },
+   {
+    "text": "Me, because I am on the priority road",
+    "correct": false
+   },
+   {
+    "text": "I wait until the oncoming traffic has passed",
+    "correct": true
+   }
+  ],
+  "explanation": "When turning left you must let oncoming vehicles pass – also on a priority road (StVO § 9 para. 3)."
+ },
+ {
+  "id": "v44",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "You want to make a U-turn. What is right?",
+  "answers": [
+   {
+    "text": "Only if nobody is endangered",
+    "correct": true
+   },
+   {
+    "text": "U-turns are forbidden on motorways and expressways",
+    "correct": true
+   },
+   {
+    "text": "U-turns are allowed everywhere if I indicate",
+    "correct": false
+   }
+  ],
+  "explanation": "Nobody may be endangered by a U-turn (StVO § 9 para. 5); on motorways and expressways it is forbidden (§ 18 para. 7)."
+ },
+ {
+  "id": "v45",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 4,
+  "text": "When may you overtake on the right?",
+  "answers": [
+   {
+    "text": "When the vehicle ahead has positioned itself to turn left and is indicating",
+    "correct": true
+   },
+   {
+    "text": "Trams, when there is no room on the left (as a rule on the right)",
+    "correct": true
+   },
+   {
+    "text": "On the motorway, when someone on the left is driving too slowly",
+    "correct": false
+   }
+  ],
+  "explanation": "As a rule you overtake on the left. Exceptions: left-turners and rail vehicles are overtaken on the right (StVO § 5 para. 7)."
+ },
+ {
+  "id": "v48",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "You enter a cycle street. What applies?",
+  "answers": [
+   {
+    "text": "Cars only if an additional sign allows it",
+    "correct": true
+   },
+   {
+    "text": "No more than 30 km/h",
+    "correct": true
+   },
+   {
+    "text": "Cyclists must ride in single file",
+    "correct": false
+   }
+  ],
+  "explanation": "In a cycle street (sign 244.1) cyclists may ride side by side; other vehicles only with an additional sign, at no more than 30 km/h."
+ },
+ {
+  "id": "v50",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "You enter a 30 km/h zone. What applies?",
+  "answers": [
+   {
+    "text": "No more than 30 km/h",
+    "correct": true
+   },
+   {
+    "text": "As a rule, priority to the right applies at junctions",
+    "correct": true
+   },
+   {
+    "text": "There is a zebra crossing at every junction",
+    "correct": false
+   }
+  ],
+  "explanation": "In 30 zones the limit is 30 km/h; priority is usually not regulated by signs there, so priority to the right applies."
+ },
+ {
+  "id": "v51",
+  "topic": "behaviour",
+  "basis": "B",
+  "points": 3,
+  "text": "Car with trailer approved for 100 km/h (sticker): what is your maximum speed on the motorway (km/h)?",
+  "answers": [],
+  "explanation": "With 100 km/h approval, cars with trailers may drive 100 km/h on motorways and expressways, otherwise 80 km/h.",
+  "number": 100,
+  "unit": "km/h"
+ },
+ {
+  "id": "v52",
+  "topic": "behaviour",
+  "basis": "G",
+  "points": 3,
+  "text": "You drive through a motorway roadworks zone with narrow lanes. What is right?",
+  "answers": [
+   {
+    "text": "Drive more slowly and especially attentively",
+    "correct": true
+   },
+   {
+    "text": "Do not drive alongside a lorry when it gets narrow",
+    "correct": true
+   },
+   {
+    "text": "Overtake all lorries as fast as possible",
+    "correct": false
+   }
+  ],
+  "explanation": "Lanes are narrow and distances short in roadworks. Keep your distance and observe the speed limit."
+ },
+ {
+  "id": "s23",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "What does this sign mean?",
+  "answers": [
+   {
+    "text": "No vehicle may enter",
+    "correct": true
+   },
+   {
+    "text": "Cyclists may enter even without an additional sign",
+    "correct": false
+   },
+   {
+    "text": "It often stands at the end of a one-way street",
+    "correct": true
+   }
+  ],
+  "explanation": "No entry (sign 267). Cyclists only if an additional sign exempts them.",
+  "sign": "267"
+ },
+ {
+  "id": "s24",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "What applies at this sign?",
+  "answers": [
+   {
+    "text": "No vehicles of any kind",
+    "correct": true
+   },
+   {
+    "text": "I may push bicycles and motorcycles",
+    "correct": true
+   },
+   {
+    "text": "I may drive through by car if it is clear",
+    "correct": false
+   }
+  ],
+  "explanation": "Sign 250: no vehicles of any kind; motorcycles and bicycles may be pushed.",
+  "sign": "250"
+ },
+ {
+  "id": "s25",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "Under an “80” sign hangs the additional sign “when wet”. What applies?",
+  "answers": [
+   {
+    "text": "On a wet road no more than 80 km/h",
+    "correct": true
+   },
+   {
+    "text": "On a dry road the limit does not apply",
+    "correct": true
+   },
+   {
+    "text": "It only applies while it is raining, not on a wet road afterwards",
+    "correct": false
+   }
+  ],
+  "explanation": "“When wet” means: when the road surface is wet – also after the rain."
+ },
+ {
+  "id": "s26",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "A round blue sign shows a white arrow to the right. What does it mean?",
+  "answers": [
+   {
+    "text": "I must turn right",
+    "correct": true
+   },
+   {
+    "text": "I may also go straight on",
+    "correct": false
+   },
+   {
+    "text": "It is a mandatory sign",
+    "correct": true
+   }
+  ],
+  "explanation": "Mandatory direction (sign 209): round blue signs give an order."
+ },
+ {
+  "id": "s27",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "You pass a yellow town sign. What applies?",
+  "answers": [
+   {
+    "text": "From here the rules for built-up areas apply",
+    "correct": true
+   },
+   {
+    "text": "No more than 50 km/h unless otherwise indicated",
+    "correct": true
+   },
+   {
+    "text": "It is just a direction sign with no effect on speed",
+    "correct": false
+   }
+  ],
+  "explanation": "The town sign (sign 310) marks the start of a built-up area; cars may drive no more than 50 km/h there (StVO § 3)."
+ },
+ {
+  "id": "s28",
+  "topic": "signs",
+  "basis": "G",
+  "points": 3,
+  "text": "What does a blue sign with a white “P” show?",
+  "answers": [
+   {
+    "text": "Parking is allowed here",
+    "correct": true
+   },
+   {
+    "text": "Additional signs can restrict it, e.g. only with a parking disc",
+    "correct": true
+   },
+   {
+    "text": "Stopping is forbidden here",
+    "correct": false
+   }
+  ],
+  "explanation": "Parking (sign 314). Additional signs often set duration, time or vehicle type."
+ },
+ {
+  "id": "b28",
+  "topic": "operation",
+  "basis": "B",
+  "points": 3,
+  "text": "How many seats besides the driver's seat may a class B vehicle have at most?",
+  "answers": [],
+  "explanation": "Class B: vehicles up to 3,500 kg with no more than eight seats besides the driver's seat (FeV § 6).",
+  "number": 8,
+  "unit": "seats"
+ },
+ {
+  "id": "b30",
+  "topic": "operation",
+  "basis": "G",
+  "points": 3,
+  "text": "You lend your car to a friend. What must you make sure of?",
+  "answers": [
+   {
+    "text": "He has a valid driving licence",
+    "correct": true
+   },
+   {
+    "text": "The car is roadworthy",
+    "correct": true
+   },
+   {
+    "text": "The licence does not matter if he drives well",
+    "correct": false
+   }
+  ],
+  "explanation": "Letting someone without a licence drive your car is a criminal offence (StVG § 21)."
+ },
+ {
+  "id": "b31",
+  "topic": "operation",
+  "basis": "G",
+  "points": 3,
+  "text": "Your car is full and another friend wants to come along. What applies?",
+  "answers": [
+   {
+    "text": "Every person needs a seat with a seat belt",
+    "correct": true
+   },
+   {
+    "text": "Nobody may ride in the boot",
+    "correct": true
+   },
+   {
+    "text": "Children may ride on someone's lap",
+    "correct": false
+   }
+  ],
+  "explanation": "No more people may ride than there are seats with seat belts (StVO § 21)."
+ },
+ {
+  "id": "b32",
+  "topic": "operation",
+  "basis": "G",
+  "points": 2,
+  "text": "You move to another town. What applies to your car?",
+  "answers": [
+   {
+    "text": "I report the new address to the registration office",
+    "correct": true
+   },
+   {
+    "text": "I may keep my number plate",
+    "correct": true
+   },
+   {
+    "text": "I do not need to do anything",
+    "correct": false
+   }
+  ],
+  "explanation": "A new address must be entered in the registration certificate (FZV § 15). The existing number plate may stay."
+ },
+ {
+  "id": "b33",
+  "topic": "operation",
+  "basis": "G",
+  "points": 2,
+  "text": "You have lost your driving licence card. What applies?",
+  "answers": [
+   {
+    "text": "The driving permission remains valid",
+    "correct": true
+   },
+   {
+    "text": "I apply for a replacement licence",
+    "correct": true
+   },
+   {
+    "text": "I must take the test again",
+    "correct": false
+   }
+  ],
+  "explanation": "The card is only the document. The driving permission remains; but you must carry the document when driving."
+ },
+ {
+  "id": "t24",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "How do you notice a tyre failure while driving?",
+  "answers": [
+   {
+    "text": "The car pulls to one side",
+    "correct": true
+   },
+   {
+    "text": "The steering feels spongy and there are noises",
+    "correct": true
+   },
+   {
+    "text": "The braking distance becomes shorter",
+    "correct": false
+   }
+  ],
+  "explanation": "Hold the wheel firmly, brake gently and stop at a safe place."
+ },
+ {
+  "id": "t25",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Why is brake fluid changed regularly?",
+  "answers": [
+   {
+    "text": "It absorbs water over time",
+    "correct": true
+   },
+   {
+    "text": "Under heavy load vapour bubbles can form and the brakes fade",
+    "correct": true
+   },
+   {
+    "text": "It evaporates and only needs topping up",
+    "correct": false
+   }
+  ],
+  "explanation": "Brake fluid attracts water. This lowers its boiling point; on long descents the brakes can fail."
+ },
+ {
+  "id": "t26",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "While driving, the red battery warning light comes on. What does it mean?",
+  "answers": [
+   {
+    "text": "The battery is not being charged, e.g. because of the alternator",
+    "correct": true
+   },
+   {
+    "text": "I have it checked at a garage soon",
+    "correct": true
+   },
+   {
+    "text": "Everything is fine, the battery is full",
+    "correct": false
+   }
+  ],
+  "explanation": "Without charging the battery will soon be flat. Often the drive belt is affected too – then stop promptly."
+ },
+ {
+  "id": "t27",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Your wipers smear and leave streaks. What do you do?",
+  "answers": [
+   {
+    "text": "Replace the wiper blades",
+    "correct": true
+   },
+   {
+    "text": "Clean the windscreen and the wiper rubbers",
+    "correct": true
+   },
+   {
+    "text": "Keep driving, the view is not that important",
+    "correct": false
+   }
+  ],
+  "explanation": "A clear view is required (StVO § 23). Replace worn wiper blades in time."
+ },
+ {
+  "id": "t28",
+  "topic": "technique",
+  "basis": "G",
+  "points": 3,
+  "text": "Your car has daytime running lights. What is true?",
+  "answers": [
+   {
+    "text": "In darkness and at dusk I need dipped headlights",
+    "correct": true
+   },
+   {
+    "text": "In fog, snow or rain with poor visibility, daytime running lights are not enough",
+    "correct": true
+   },
+   {
+    "text": "Daytime running lights always replace dipped headlights",
+    "correct": false
+   }
+  ],
+  "explanation": "Daytime running lights are only allowed in daylight; at dusk, in darkness or poor visibility, dipped headlights must be on (StVO § 17)."
+ },
+ {
+  "id": "e17",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "You have a cold and take a flu remedy. What do you consider?",
+  "answers": [
+   {
+    "text": "I read the leaflet, some remedies make you drowsy",
+    "correct": true
+   },
+   {
+    "text": "If in doubt, I do not drive",
+    "correct": true
+   },
+   {
+    "text": "Cold remedies never affect driving",
+    "correct": false
+   }
+  ],
+  "explanation": "Some cold remedies contain substances that cause drowsiness or contain alcohol."
+ },
+ {
+  "id": "e19",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "How do you get rid of alcohol in your blood faster?",
+  "answers": [
+   {
+    "text": "Not at all – only time helps",
+    "correct": true
+   },
+   {
+    "text": "With strong coffee",
+    "correct": false
+   },
+   {
+    "text": "With a cold shower",
+    "correct": false
+   }
+  ],
+  "explanation": "The body breaks down alcohol slowly and steadily. Coffee or a shower only make you more alert, not sober."
+ },
+ {
+  "id": "e21",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "You notice that your eyesight is getting worse. What do you do?",
+  "answers": [
+   {
+    "text": "I have my eyes tested",
+    "correct": true
+   },
+   {
+    "text": "If code 01 is on my licence, I always wear glasses or lenses when driving",
+    "correct": true
+   },
+   {
+    "text": "At night you see enough anyway",
+    "correct": false
+   }
+  ],
+  "explanation": "Good eyesight is a requirement for driving. Code 01 obliges you to wear visual aids."
+ },
+ {
+  "id": "e22",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "Very loud music is playing in the car. What is true?",
+  "answers": [
+   {
+    "text": "I hear sirens and warning signals worse",
+    "correct": true
+   },
+   {
+    "text": "My hearing must not be impaired by devices",
+    "correct": true
+   },
+   {
+    "text": "Loud music makes you more attentive",
+    "correct": false
+   }
+  ],
+  "explanation": "Drivers must ensure their hearing is not impaired by devices (StVO § 23 para. 1)."
+ },
+ {
+  "id": "u17",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "You have a lot of luggage in the car that you do not need. What is true?",
+  "answers": [
+   {
+    "text": "Unnecessary weight increases fuel use",
+    "correct": true
+   },
+   {
+    "text": "I unload it when I do not need it",
+    "correct": true
+   },
+   {
+    "text": "Weight makes no difference to fuel use",
+    "correct": false
+   }
+  ],
+  "explanation": "Every kilo has to be accelerated – especially in city traffic this costs fuel."
+ },
+ {
+  "id": "u18",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "What applies to the air conditioning?",
+  "answers": [
+   {
+    "text": "It increases fuel use",
+    "correct": true
+   },
+   {
+    "text": "I only switch it on when needed",
+    "correct": true
+   },
+   {
+    "text": "Open windows always save more on the motorway",
+    "correct": false
+   }
+  ],
+  "explanation": "Air conditioning costs fuel; at high speed, however, open windows increase air resistance."
+ },
+ {
+  "id": "u19",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "You want to wash your car. What is right?",
+  "answers": [
+   {
+    "text": "In a car wash or at a washing bay with an oil separator",
+    "correct": true
+   },
+   {
+    "text": "Washing a car on the street is usually forbidden",
+    "correct": true
+   },
+   {
+    "text": "Oil residues may go down the drain",
+    "correct": false
+   }
+  ],
+  "explanation": "Dirt and oil residues do not belong in the sewer. Car washes treat the water."
  }
 ]
