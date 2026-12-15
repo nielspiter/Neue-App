@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-15 ~03:30 Wien · Konto 2 (Teil 5 endet) · Wecker-Runde + Startauftrag Punkt 6 · Astra v2 ausgewertet: gemeinsamer Platz 1 „A1 Buchfalz“ (entwuerfe/v2/abstimmung-v2.md). Nachfolger Teil 6 = session_017o49zCMvEJv1Wp2Mh4Ktun; neuer Wecker trig_01TCP4Y3RQVrvreGH7EhW1qq (stündlich :27) weckt Teil 6. Löschen des alten Weckers trig_017ETKz5avnLudBX5E6hmdF5 (Teil 5) von der Freigabe-Prüfung blockiert – zusammen mit trig_01SUmgMhYxdPpWnQBa2sUBvT und trig_01Gzs9qrN9VRrcXwLPAjQvd7 bitte durch Steuerung/Inhaber löschen; Teil 3–5 arbeiten nicht mehr.
 - 2026-12-15 ~03:40 Wien · Konto 2 (Teil 5) · gleiche Runde (UEBERGABE: STORE.md 6 Sprachen) · Beschreibung FR/ES/IT/PT/NL/PL ergänzt; Gegenlesen mit freien Modellen hier gesperrt (403); Bau-Liste bei der Steuerung erneut erbeten.
 - 2026-12-15 ~03:30 Wien · Konto 2 (Teil 5) · gleiche Runde, nächster Schritt (Prio 3) · Freier Berichtszeitraum: Vorjahr mit einem Tipp oder von–bis (1 Test, 7 Texte × 8 Sprachen; nicht kompiliert).
 - 2026-12-15 ~03:15 Wien · Konto 2 (Teil 5) · gleiche Runde, nächster Schritt (Prio 3) · „Ziel als Ort merken“ im Fahrt-Blatt (1 Test, 1 Text × 8 Sprachen; nicht kompiliert).
