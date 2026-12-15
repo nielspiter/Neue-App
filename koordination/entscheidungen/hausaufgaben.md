@@ -8,3 +8,4 @@
 - 2026-12-14 18:25 Wien · Konto 2 · Annahme: vorhandener App-Code gilt für Bau-Aufgaben 15–19 als Grundstock; Umgestaltung nach Platz 1 der Abstimmung.
 - 2026-12-14 21:20 Wien · Konto 2 · Annahme: Grundstil Heftrand und je Bildschirm Variante A als vorläufiger Platz 1 (Claude-Bewertung), bis die Abstimmung mit Astra entschieden hat.
 - 2026-12-14 23:45 Wien · Konto 2 · Annahme: Grundstil „Heftrand“ fällt durch den Design-Standard 23:25 (Serifen, Rot, Papier). Neuer vorläufiger Platz 1 „Graphit + Marker“ (Weiß, Graphit, Textmarker-Gelb) nach blindem Zweitprüfer („Lila wirkt KI-typisch“), Bildschirme A/A/A einig; Astra entscheidet mit.
+- 2026-12-15 02:30 Wien · Konto 2 · Festlegung (Claude + Astra einig, vorab freigegeben): Name **Margino**; Grundstil Graphit + Marker; Bildschirme Start V2, Ergebnis V2 + Astra 2-a, Lernstand V2 + Astra 3-a (Apps/Rotstift/entwuerfe/abstimmung.md). Ordner/Bundle-ID bleiben intern „Rotstift“.

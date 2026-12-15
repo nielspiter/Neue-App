@@ -1,17 +1,17 @@
 {
  "id": "hausaufgaben",
- "name": "Hausaufgaben-Hilfe (Rotstift)",
+ "name": "Margino (Hausaufgaben-Hilfe)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
  "leitbild": "Gauth (ByteDance; US 4,8 bei ca. 1,4 Mio. Bewertungen); Nachbar für Eltern: GradeUp",
  "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 11).",
- "aktualisiert": "2026-12-14 23:45 Wien",
+ "aktualisiert": "2026-12-15 02:30 Wien",
  "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Teil 2) (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 40,
- "stand": "Design neu nach Projektstandard (leicht, hell, wie Cal AI): 3 neue Grundstile, je Bildschirm 5 Entwürfe; Platz 1 Grundstil „Graphit + Marker“ (Weiß, schwarzer Knopf, Textmarker-Gelb unter Fehlern), Start „Heute in einem Blick“, Ergebnis „Korrigiert, mit Randspalte“, Lernstand „Fehler-Strichliste“ (Claude + blinder Zweitprüfer einig). App umgestellt (keine Serifen, kein Rot, kein Stempel). Astra entwirft mit und bewertet (Auftrag eingereiht). Name Runde 2 läuft, Arbeitsname Margino.",
- "stand_datum": "2026-12-14",
- "naechstes": "Astra-Ergebnis Design v2 und Name Runde 2 auswerten; Bildschirme Start/Ergebnis/Lernstand nach Platz 1 umbauen (Fehler nach oben, Foto-Ausschnitt je Aufgabe); Prüflauf.",
+ "fortschritt": 44,
+ "stand": "Name Margino festgelegt (Claude + Astra einig) und eingebaut, 8 Sprachen. Design „Graphit + Marker“ (Weiß, schwarzer Knopf, Textmarker-Gelb nur unter Fehlern) von Claude, Zweitprüfer und Astra einig gewählt und eingebaut; Bildschirme Start/Ergebnis/Lernstand Platz 1 fest, Feinschliff nach Astra läuft. Prüflauf Theme grün.",
+ "stand_datum": "2026-12-15",
+ "naechstes": "Feinschliff Ergebnis (Erklärung unter der Aufgabe, Notenschlüssel) und Lernstand (Strichliste mit Bezugsgröße); App-Symbol in Graphit + Gelb; Übersetzungen gegenlesen; TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -281,11 +281,12 @@
    "nr": 30,
    "phase": "Marke",
    "titel": "Name international (Claude ≥ 8 + Astra ≥ 8, blinde Wahl, bis 3 Runden)",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Runde 1: Claude Margino (18/20), Astra Rivisto (17/20, Markenbefund REVISTO); Runde 2 eingereiht.",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Margino (Claude + Astra Runde 2 einig), eingebaut",
    "link": "Apps/Rotstift/marke/abstimmung.md",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 3
   },
   {
    "nr": 31,
@@ -321,9 +322,9 @@
    "nr": 34,
    "phase": "Entwürfe",
    "titel": "Astra-Entwürfe (≥ 2 je Bildschirm + 1 Grundstil) und Abstimmung bis 3 Runden",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Alter Auftrag (Heftrand) ersetzt durch frage-prio-design-hausaufgaben-entwurf-2 (leicht und modern + blinde Bewertung)",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Astra-Entwürfe v2 + blinde Bewertung: Graphit + Marker einig, Mischung Ergebnis/Lernstand übernommen",
    "link": "",
    "stunden": 3
   },
@@ -353,7 +354,7 @@
    "titel": "Design v2 nach Projektstandard 23:25 (Grundstile + alle Bildschirme leicht und modern, Claude + Astra, bis 3 Runden)",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Claude 3 Grundstile + 12 eigene Varianten, Zweitprüfer blind: Graphit + Marker, Platz 1 A/A/A; Theme eingebaut; Astra läuft",
+   "ergebnis": "Abstimmung fertig (Apps/Rotstift/entwuerfe/abstimmung.md), Grundstil + Name eingebaut, Feinschliff Bildschirme läuft",
    "link": "Apps/Rotstift/entwuerfe/bewertung.md",
    "stunden": 4
   }
@@ -420,6 +421,10 @@
   {
    "datum": "2026-12-14",
    "text": "Teil 2: Design nach Projektstandard neu (Graphit + Marker), App umgestellt, Astra-Auftrag v2 eingereiht, alte Entwürfe in entwuerfe/alt/."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Name Margino und Design Graphit + Marker gemeinsam mit Astra festgelegt und eingebaut."
   }
  ],
  "ergebnisse": [

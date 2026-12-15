@@ -1,8 +1,8 @@
 {
  "id": "hausaufgaben-entwuerfe-v2",
  "projekt": "hausaufgaben",
- "titel": "Hausaufgaben-Hilfe: neue leichte Grundstile und Bildschirme (Runde v2, zum Ansehen)",
- "text": "Nach Ihrer Vorgabe „leicht und modern, Vorbild Cal AI, kein Rot, keine Serifen“ ganz neu: 3 helle Grundstile (Lila Stift, Leuchtorange, Graphit + Marker) und je Bildschirm 5 Entwürfe (der erste zeigt zum Vergleich den Marktführer Gauth, er wird nie gebaut). Ein unabhängiger Prüfer, der nur die Bilder sah, fand dieselben Bildschirme am besten wie ich und beim Grundstil „Graphit + Marker“ (Weiß, schwarzer Knopf, Textmarker-Gelb unter Fehlern) – Lila wirke wie eine typische KI-App. Die App ist darauf umgestellt. Zwei Markenzeichen: Korrekturzeichen sitzen in einer feinen Randspalte, Fehlerarten erscheinen als Strichliste. Astra entwirft gerade selbst mit und bewertet dieselben Bilder; weicht sie ab, gibt es bis zu zwei weitere Runden. Vorab freigegeben, Sie können jederzeit anders wählen.",
+ "titel": "Margino (Hausaufgaben-Hilfe): neue leichte Grundstile und Bildschirme (Runde v2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht und modern, Vorbild Cal AI, kein Rot, keine Serifen“ ganz neu: 3 helle Grundstile (Lila Stift, Leuchtorange, Graphit + Marker) und je Bildschirm 5 Entwürfe (der erste zeigt zum Vergleich den Marktführer Gauth, er wird nie gebaut). Ein unabhängiger Prüfer, der nur die Bilder sah, fand dieselben Bildschirme am besten wie ich und beim Grundstil „Graphit + Marker“ (Weiß, schwarzer Knopf, Textmarker-Gelb unter Fehlern) – Lila wirke wie eine typische KI-App. Die App ist darauf umgestellt. Zwei Markenzeichen: Korrekturzeichen sitzen in einer feinen Randspalte, Fehlerarten erscheinen als Strichliste. Astra hat ebenfalls „Graphit + Marker“ und dieselben Bildschirme auf Platz 1 gesetzt; für Ergebnis und Lernstand übernehmen wir zusätzlich ihre Verbesserungen (Erklärung direkt unter der Aufgabe, Notenschlüssel sichtbar, Strichliste mit Bezugsgröße). Der Name ist jetzt Margino (Claude und Astra einig). Vorab freigegeben, Sie können jederzeit anders wählen.",
  "stile": [
   {
    "name": "Lila Stift",
