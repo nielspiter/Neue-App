@@ -188,6 +188,9 @@
 "profile.quota" = "%d of %d free proposals left";
 "profile.quota.after" = "After that you need a subscription (yearly or monthly, no weekly plan), cancel anytime. Your rooms and plans stay even without one.";
 "profile.quota.cta" = "See plans and prices";
+"demo.room.1" = "Living room";
+"demo.room.2" = "Bedroom";
+"demo.room.3" = "Hallway";
 "rooms.book" = "Room book";
 "plan.next.title" = "Up next";
 "plan.rest" = "After that";

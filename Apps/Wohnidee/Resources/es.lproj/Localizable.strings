@@ -188,6 +188,9 @@
 "profile.quota" = "Quedan %d de %d propuestas gratis";
 "profile.quota.after" = "Después necesitas una suscripción (anual o mensual, sin semanal), cancelable cuando quieras. Tus espacios y planes se conservan aunque no la tengas.";
 "profile.quota.cta" = "Ver planes y precios";
+"demo.room.1" = "Salón";
+"demo.room.2" = "Dormitorio";
+"demo.room.3" = "Pasillo";
 "rooms.book" = "Libro de espacios";
 "plan.next.title" = "A continuación";
 "plan.rest" = "Después";

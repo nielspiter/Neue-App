@@ -188,6 +188,9 @@
 "profile.quota" = "%d von %d Gratis-Vorschlägen übrig";
 "profile.quota.after" = "Danach brauchen Sie ein Abo (Jahr oder Monat, kein Wochenabo), jederzeit kündbar. Ihre Räume und Pläne bleiben auch ohne Abo erhalten.";
 "profile.quota.cta" = "Abos und Preise ansehen";
+"demo.room.1" = "Wohnzimmer";
+"demo.room.2" = "Schlafzimmer";
+"demo.room.3" = "Flur";
 "rooms.book" = "Raumbuch";
 "plan.next.title" = "Als Nächstes";
 "plan.rest" = "Danach";

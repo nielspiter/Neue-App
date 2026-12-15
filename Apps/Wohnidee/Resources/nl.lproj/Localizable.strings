@@ -188,6 +188,9 @@
 "profile.quota" = "%d van %d gratis voorstellen over";
 "profile.quota.after" = "Daarna heeft u een abonnement nodig (jaar of maand, geen weekabonnement), altijd opzegbaar. Uw ruimtes en plannen blijven ook zonder abonnement.";
 "profile.quota.cta" = "Abonnementen en prijzen bekijken";
+"demo.room.1" = "Woonkamer";
+"demo.room.2" = "Slaapkamer";
+"demo.room.3" = "Gang";
 "rooms.book" = "Ruimteboek";
 "plan.next.title" = "Hierna";
 "plan.rest" = "Daarna";

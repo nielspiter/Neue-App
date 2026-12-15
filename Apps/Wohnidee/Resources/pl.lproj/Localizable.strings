@@ -188,6 +188,9 @@
 "profile.quota" = "Zostało %d z %d darmowych propozycji";
 "profile.quota.after" = "Potem potrzebna jest subskrypcja (roczna lub miesięczna, bez tygodniowej), z możliwością rezygnacji w każdej chwili. Pokoje i plany zostają także bez subskrypcji.";
 "profile.quota.cta" = "Zobacz plany i ceny";
+"demo.room.1" = "Salon";
+"demo.room.2" = "Sypialnia";
+"demo.room.3" = "Przedpokój";
 "rooms.book" = "Księga pomieszczeń";
 "plan.next.title" = "Następnie";
 "plan.rest" = "Potem";

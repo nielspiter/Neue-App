@@ -30,3 +30,4 @@ Format: Zeit (Wien) · Konto · Anweisung wörtlich · Ergebnis
 - 2026-12-15 ca. 03:17 Wien · Konto 2 (Teil 2) · Profil auf gemeinsame Wahl D (V2) umgebaut: Gratis-Block oben als Abo-Zugang mit ehrlicher Folge; 3 Texte × 8 Sprachen; noch nicht kompiliert.
 - 2026-12-15 ca. 03:50 Wien · Konto 2 (Teil 2) · Bau-Lauf 2 (49445450154, @866701d9) grün: Stil & Budget neu, App-Symbol, Tests bestanden. Profil-Umbau (c1eae637) noch ungeprüft → mit dem 3. Lauf des Tages zusammen mit Astra-Logo-Feinschliff prüfen.
 - 2026-12-15 ca. 07:14 Wien · Konto 2 (Teil 2) · Bau-Lauf 3 (49453375516, workflow_dispatch @761f6b73) grün: Profil V2 gebaut, Tests bestanden. Astra frage-logo-wohnidee-2 noch in der Warteschlange. Bitte App-Eintrag bei Apple an Steuerung (c187a6ac).
+- 2026-12-15 ca. 07:15 Wien · Konto 2 (Teil 2) · Store-Bildschirmfotos vorbereitet: screenshots.txt (9 Bilder), Startargumente -startTab und -seedDemo (3 Beispielräume aus DemoProposal.json); Bildschirmfoto-Lauf gestartet.

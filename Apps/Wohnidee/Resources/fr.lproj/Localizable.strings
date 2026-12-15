@@ -188,6 +188,9 @@
 "profile.quota" = "%d propositions gratuites sur %d restantes";
 "profile.quota.after" = "Ensuite, un abonnement est nécessaire (annuel ou mensuel, pas d’hebdomadaire), résiliable à tout moment. Vos pièces et plans restent même sans abonnement.";
 "profile.quota.cta" = "Voir les abonnements et prix";
+"demo.room.1" = "Salon";
+"demo.room.2" = "Chambre";
+"demo.room.3" = "Entrée";
 "rooms.book" = "Carnet des pièces";
 "plan.next.title" = "Ensuite";
 "plan.rest" = "Ensuite";

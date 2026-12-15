@@ -76,6 +76,31 @@ struct RootView: View {
             choosing = .room
         }
         .onChange(of: rooms.count) { _, _ in Achievements.evaluate(rooms: rooms, badges: badges) }
+        .task { prepareScreenshotRun() }
+    }
+
+    /// Nur für automatische Bildschirmfotos: `-startTab rooms|plan|profile` öffnet einen Reiter,
+    /// `-seedDemo YES` legt drei Beispielräume aus `DemoProposal.json` an (nur wenn noch keine Räume da sind).
+    private func prepareScreenshotRun() {
+        let defaults = UserDefaults.standard
+        if let start = defaults.string(forKey: "startTab"), ["ideas", "rooms", "plan", "profile"].contains(start) { tab = start }
+        guard defaults.bool(forKey: "seedDemo"), rooms.isEmpty,
+              let url = Bundle.main.url(forResource: "DemoProposal", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let proposal = try? JSONDecoder().decode(InteriorProposal.self, from: data) else { return }
+        let samples: [(String, Style, Int, Set<Int>, Double)] = [
+            (T("demo.room.1"), .japandi, 800, [0, 1], 0),
+            (T("demo.room.2"), .scandinavian, 500, [], 2),
+            (T("demo.room.3"), .minimal, 300, [0], 5)
+        ]
+        for (name, style, budget, done, daysAgo) in samples {
+            let room = SavedRoom(name: name, tool: .room, style: style, budget: budget, photo: nil, proposal: proposal)
+            room.done = done
+            room.createdAt = Date().addingTimeInterval(-86_400 * (daysAgo + 1))
+            room.editedAt = Date().addingTimeInterval(-86_400 * daysAgo)
+            context.insert(room)
+        }
+        try? context.save()
     }
 
     private func open(_ room: SavedRoom) {
