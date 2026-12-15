@@ -14,7 +14,7 @@ struct RootView: View {
 
     private var activeCount: Int { watches.filter { !$0.archived && !$0.isPurchased }.count }
     private var reachedCount: Int {
-        watches.filter { !$0.archived && !$0.isPurchased && PriceRules.gap(current: $0.current, target: $0.targetPrice) == 0 }.count
+        watches.filter { !$0.archived && !$0.isPurchased && PriceRules.gap(current: $0.currentTotal, target: $0.targetPrice) == 0 }.count
     }
 
     var body: some View {
@@ -63,7 +63,7 @@ struct RootView: View {
         .padding(.horizontal, 6)
         .padding(.top, 8)
         .background(Palette.paper.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: Palette.rule) }
+        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
 
     private func tab(_ t: AppNav.Tab, _ key: String, badge: Int) -> some View {
@@ -84,7 +84,7 @@ struct RootView: View {
                         }
                     }
                 Text(T(key).upper).font(Typo.label).lineLimit(1).minimumScaleFactor(0.7)
-                Rectangle().fill(on ? Palette.ink : Color.clear).frame(width: 26, height: 2)
+                Capsule().fill(on ? Palette.accent : Color.clear).frame(width: 18, height: 3)
             }
             .foregroundStyle(on ? Palette.ink : Palette.muted)
             .frame(maxWidth: .infinity, minHeight: 52)

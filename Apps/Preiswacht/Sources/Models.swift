@@ -29,6 +29,8 @@ final class Watch {
     var urlString: String = ""
     var currency: String = "EUR"
     var targetPrice: Double?
+    /// Versandkosten (optional, `nil` = unbekannt). Wunschpreis-Vergleich und Anzeige rechnen Preis + Versand.
+    var shipping: Double?
     var createdAt: Date = Date()
     var marks: [PriceMark] = []
     var lastCheck: Date?
@@ -42,21 +44,26 @@ final class Watch {
     var archived: Bool = false
 
     init(title: String, shop: String, urlString: String = "", currency: String = "EUR", price: Double?,
-         source: PriceMark.Source, targetPrice: Double? = nil, now: Date = Date()) {
+         source: PriceMark.Source, targetPrice: Double? = nil, shipping: Double? = nil, now: Date = Date()) {
         self.uuid = UUID()
         self.title = title
         self.shop = shop
         self.urlString = urlString
         self.currency = currency
         self.createdAt = now
+        self.shipping = shipping
         if let price { marks = [PriceMark(date: now, price: price, source: source)] }
-        self.targetPrice = targetPrice ?? price.map(PriceRules.suggestedTarget)
+        self.targetPrice = targetPrice ?? PriceRules.total(price: price, shipping: shipping).map(PriceRules.suggestedTarget)
     }
 
     var url: URL? { PriceRules.normalizedURL(urlString) }
     var sortedMarks: [PriceMark] { marks.sorted { $0.date < $1.date } }
     var current: Double? { sortedMarks.last?.price }
     var lowest: Double? { marks.map(\.price).min() }
+    /// Aktueller Preis plus Versand: Grundlage für Wunschpreis-Vergleich, Abstand und Pegel.
+    var currentTotal: Double? { PriceRules.total(price: current, shipping: shipping) }
+    /// Kennzahlen aus den Messpunkten (Durchschnitt, Tiefster, Höchster).
+    var stats: PriceRules.Stats? { PriceRules.stats(marks) }
     var isPurchased: Bool { purchasedAt != nil }
     var displayShop: String { shop.isEmpty ? (url?.host().map(PriceRules.shortHost) ?? "") : shop }
 
@@ -98,6 +105,67 @@ enum PriceRules {
         return .flat
     }
 
+    /// Preis plus Versand (eine Stelle für alle Vergleiche). Ohne Versandangabe nur der Preis.
+    static func total(price: Double?, shipping: Double?) -> Double? {
+        guard let price else { return nil }
+        return price + max(0, shipping ?? 0)
+    }
+
+    /// Versand aus dem Eingabefeld: leer = unbekannt (`nil`), „0“ = versandkostenfrei.
+    static func shippingValue(_ text: String) -> Double? {
+        let t = text.trimmingCharacters(in: .whitespaces)
+        if let v = PriceParser.number(t) { return v }
+        let digits = t.filter(\.isNumber)
+        return !digits.isEmpty && digits.allSatisfy { $0 == "0" } ? 0 : nil
+    }
+
+    /// Wunschpreis „x % unter heute“, auf Cent gerundet (Schnellknöpfe −5/−10/−15 %).
+    static func target(from price: Double, percentOff: Double) -> Double {
+        ((price * (1 - percentOff)) * 100).rounded() / 100
+    }
+
+    /// Kennzahlen der Preistreppe (gegen Schein-Rabatte).
+    struct Stats: Equatable {
+        var average: Double
+        var lowest: Double
+        var lowestDate: Date
+        var highest: Double
+        var count: Int
+    }
+
+    static func stats(_ marks: [PriceMark]) -> Stats? {
+        guard !marks.isEmpty else { return nil }
+        let sorted = marks.sorted { $0.date < $1.date }
+        let prices = sorted.map(\.price)
+        let minPrice = prices.min() ?? sorted[0].price
+        // Bei gleichem Tiefstpreis zählt der jüngste Messpunkt („Tiefster vor X Tagen“).
+        let low = sorted.last(where: { $0.price == minPrice }) ?? sorted[0]
+        return Stats(average: prices.reduce(0, +) / Double(prices.count), lowest: low.price, lowestDate: low.date,
+                     highest: prices.max() ?? low.price, count: prices.count)
+    }
+
+    /// Abweichung vom Durchschnitt als Anteil (−0,12 = 12 % darunter). `nil` ohne Durchschnitt.
+    static func deviation(current: Double?, average: Double) -> Double? {
+        guard let current, average > 0 else { return nil }
+        return (current - average) / average
+    }
+
+    /// Ganze Kalendertage seit einem Datum (0 = heute).
+    static func daysSince(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> Int {
+        max(0, calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0)
+    }
+
+    /// Messpunkte für einen Zeitraum der Preistreppe. Der letzte Preis vor dem Beginn wird als Startstufe am Beginn eingesetzt,
+    /// damit die Treppe nicht in der Luft anfängt.
+    static func marks(_ sorted: [PriceMark], since start: Date?) -> [PriceMark] {
+        guard let start else { return sorted }
+        var out = sorted.filter { $0.date >= start }
+        if let before = sorted.last(where: { $0.date < start }) {
+            out.insert(PriceMark(id: before.id, date: start, price: before.price, source: before.source), at: 0)
+        }
+        return out
+    }
+
     /// Wie weit der Preis noch über dem Wunschpreis liegt (0 = erreicht). `nil` ohne Preis oder Ziel.
     static func gap(current: Double?, target: Double?) -> Double? {
         guard let current, let target else { return nil }
@@ -125,8 +193,10 @@ enum PriceRules {
             if let deadline = watch.deadline, now > deadline { return nil }
             return .droppedAfterPurchase(price: newPrice, saving: paid - newPrice)
         }
-        guard let target = watch.targetPrice, newPrice <= target + 0.004 else { return nil }
-        return .reached(price: newPrice)
+        // Wunschpreis gilt für Preis + Versand.
+        guard let target = watch.targetPrice, let sum = PriceRules.total(price: newPrice, shipping: watch.shipping),
+              sum <= target + 0.004 else { return nil }
+        return .reached(price: sum)
     }
 
     /// Verbleibende ganze Tage bis zur Frist (0 = heute, negativ = vorbei).

@@ -1,24 +1,25 @@
 import SwiftUI
 import UIKit
 
-/// Grundstil „Pegellatte“ (vorläufig, bis Astra-Abstimmung): Weiß, Tusche, Pegel-Petrol, Signalgelb nur für den Wunschpreis.
-/// Alle Farben und Maße nur hier, damit ein späterer Wechsel des Grundstils ohne Umbau der Bildschirme geht.
+/// Grundstil „Klarwasser“ (Runde 2, leicht und modern; Platz 1 Claude + Blindprüfung, Astra-Abstimmung läuft): reines Weiß, kühle Flächen,
+/// Lagunen-Türkis als einziger Akzent, Zitronengelb nur für die Kerbe (Wunschpreis). Alle Farben und Maße nur hier.
 enum Palette {
-    static let accent = dynamic(0x007C89, 0x4DD0D8)
+    static let accent = dynamic(0x0898A8, 0x3CC8D6)
     static let onAccent = dynamic(0xFFFFFF, 0x04191B)
-    static let ink = dynamic(0x0D1B1E, 0xEEF4F5)
-    /// Wunschpreis-Marke (nur dafür).
-    static let mark = hex(0xFFCC00)
-    static let onMark = hex(0x0D1B1E)
-    static let down = dynamic(0x00744F, 0x52D69B)
-    static let up = dynamic(0xB3261E, 0xFF8A80)
-    static let muted = dynamic(0x4A5B5F, 0xA7B6B9)
-    static let line = dynamic(0x0D1B1E, 0x5D6E72)
-    static let hair = dynamic(0xD5DEDF, 0x2A3639)
-    static let paper = dynamic(0xFFFFFF, 0x0A1214)
-    static let wash = dynamic(0xEEF5F6, 0x132024)
-    static let radius: CGFloat = 2
-    static let rule: CGFloat = 2
+    static let ink = dynamic(0x0F1B24, 0xEEF3F6)
+    /// Wunschpreis-Kerbe (nur dafür).
+    static let mark = hex(0xFFCF1F)
+    static let onMark = hex(0x0F1B24)
+    static let down = dynamic(0x10A36B, 0x4FD69B)
+    static let up = dynamic(0xE5484D, 0xFF8A80)
+    static let muted = dynamic(0x66788A, 0x9AA9B6)
+    static let line = dynamic(0xDCE3E8, 0x2C3740)
+    static let hair = dynamic(0xE6ECF0, 0x232D35)
+    static let paper = dynamic(0xFFFFFF, 0x0B1116)
+    static let wash = dynamic(0xF4F8FA, 0x141C22)
+    static let soft = dynamic(0xE3F4F6, 0x123038)
+    static let radius: CGFloat = 22
+    static let rule: CGFloat = 1
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -33,46 +34,47 @@ enum Palette {
     }
 }
 
-/// Schrift-Rangordnung: Hubot Sans (schmal) für Titel, Pathway Extreme für Text, Victor Mono für Preise und Messwerte.
+/// Schrift: Onest (moderne Grotesk) in vier Schnitten; Preise groß und leicht mit gleich breiten Ziffern.
 enum Typo {
+    static func face(_ weight: Font.Weight) -> String {
+        switch weight {
+        case .ultraLight, .thin, .light: return "Onest-Light"
+        case .medium: return "Onest-Medium"
+        case .semibold, .bold, .heavy, .black: return "Onest-SemiBold"
+        default: return "Onest-Regular"
+        }
+    }
+
     static func head(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
-        .custom("Hubot Sans", size: size, relativeTo: style).weight(.heavy)
+        .custom(face(.medium), size: size, relativeTo: style)
     }
 
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        .custom("Pathway Extreme", size: size, relativeTo: style).weight(weight)
+        .custom(face(weight == .bold || weight == .heavy ? .medium : weight), size: size, relativeTo: style)
     }
 
-    /// Preise und Zahlen, gleich breite Ziffern.
+    /// Preise und Zahlen: groß leicht, klein normal; gleich breite Ziffern.
     static func price(_ size: CGFloat, _ weight: Font.Weight = .bold, _ style: Font.TextStyle = .title) -> Font {
-        .custom("Victor Mono", size: size, relativeTo: style).weight(weight)
+        .custom(face(size >= 28 ? .light : .regular), size: size, relativeTo: style).monospacedDigit()
     }
 
-    /// Kleine Bezeichnung in Großbuchstaben (wie die Beschriftung einer Messlatte).
-    static let label = text(11.5, .bold, .caption)
+    /// Kleine Bezeichnung in normaler Schreibweise.
+    static let label = text(13, .regular, .caption)
 }
 
-/// Pegellatte quer: Schwarz-Weiß-Felder, gefüllt bis zum aktuellen Stand, gelbe Marke = Wunschpreis (Markenzeichen 1).
+/// Kerben-Leiste: feine runde Spur, gefüllt bis zum aktuellen Stand, gelbe Kerbe am Ende = Wunschpreis (Markenzeichen 1).
 struct PegelBar: View {
     /// 0 … 1, 1 = Wunschpreis erreicht.
     let fill: Double
-    var height: CGFloat = 14
+    var height: CGFloat = 6
 
     var body: some View {
         GeometryReader { geo in
-            let n = 12
-            let w = geo.size.width / CGFloat(n)
             ZStack(alignment: .leading) {
-                HStack(spacing: 0) {
-                    ForEach(0..<n, id: \.self) { i in
-                        Rectangle().fill(i % 2 == 0 ? Palette.ink : Palette.paper)
-                            .frame(width: w)
-                            .opacity(Double(i) < fill * Double(n) ? 1 : 0.18)
-                    }
-                }
-                .overlay(Rectangle().stroke(Palette.ink, lineWidth: 1))
-                Rectangle().fill(Palette.mark).frame(width: 4, height: height + 8)
-                    .offset(x: geo.size.width - 4)
+                Capsule().fill(Palette.hair)
+                Capsule().fill(Palette.accent).frame(width: max(height, geo.size.width * CGFloat(min(max(fill, 0), 1))))
+                RoundedRectangle(cornerRadius: 1.5).fill(Palette.mark).frame(width: 3, height: height + 10)
+                    .offset(x: geo.size.width - 2)
             }
         }
         .frame(height: height)
@@ -80,23 +82,10 @@ struct PegelBar: View {
     }
 }
 
-/// Dünne Tusche-Linie mit Teilstrichen (Abschnitts-Trenner im Stil einer Pegellatte, Markenzeichen 2).
+/// Feine Trennlinie (ersetzt die Teilstrich-Leiste der schweren Fassung).
 struct GaugeRule: View {
     var body: some View {
-        GeometryReader { geo in
-            Path { p in
-                p.move(to: CGPoint(x: 0, y: 0)); p.addLine(to: CGPoint(x: geo.size.width, y: 0))
-                var x: CGFloat = 0
-                var i = 0
-                while x <= geo.size.width {
-                    p.move(to: CGPoint(x: x, y: 0)); p.addLine(to: CGPoint(x: x, y: i % 5 == 0 ? 8 : 4))
-                    x += 8; i += 1
-                }
-            }
-            .stroke(Palette.line, lineWidth: 1)
-        }
-        .frame(height: 8)
-        .accessibilityHidden(true)
+        Rectangle().fill(Palette.hair).frame(height: 1).accessibilityHidden(true)
     }
 }
 
@@ -154,7 +143,7 @@ struct TagMark: View {
     }
 }
 
-/// Großer Knopf im Stil: eckig, gefüllt.
+/// Großer Knopf: Pille; gefüllt in Tinte (Hauptaktion) oder zart getönt (Nebenaktion).
 struct BlockButton: View {
     let title: String
     var symbol: String? = nil
@@ -167,16 +156,16 @@ struct BlockButton: View {
                 if let symbol { Image(systemName: symbol) }
                 Text(title)
             }
-            .font(Typo.text(16, .bold, .headline))
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .foregroundStyle(filled ? Palette.onAccent : Palette.ink)
-            .background(filled ? Palette.accent : Palette.paper)
-            .overlay(Rectangle().stroke(filled ? Color.clear : Palette.ink, lineWidth: Palette.rule))
+            .font(Typo.text(16, .medium, .headline))
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .foregroundStyle(filled ? Palette.paper : Palette.ink)
+            .background(filled ? Palette.ink : Palette.soft, in: Capsule())
         }
         .buttonStyle(.plain)
     }
 }
 
 extension String {
-    var upper: String { uppercased(with: AppLang.locale) }
+    /// Früher Großbuchstaben (schwere Fassung); im leichten Stil bleibt die normale Schreibweise.
+    var upper: String { self }
 }

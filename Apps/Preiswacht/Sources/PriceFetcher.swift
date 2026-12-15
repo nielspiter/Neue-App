@@ -7,6 +7,8 @@ enum PriceParser {
         var price: Double
         var currency: String?
         var title: String?
+        /// Versandkosten aus schema.org `shippingDetails.shippingRate`, falls der Shop sie mitliefert.
+        var shipping: Double? = nil
     }
 
     static func extract(html: String) -> Found? {
@@ -69,12 +71,33 @@ enum PriceParser {
         return nil
     }
 
+    /// Günstigster Versand aus `offers[].shippingDetails[].shippingRate.value` (0 = versandkostenfrei).
+    private static func offerShipping(_ offers: Any?) -> Double? {
+        if let arr = offers as? [Any] { return arr.compactMap { offerShipping($0) }.min() }
+        guard let o = offers as? [String: Any] else { return nil }
+        if let nested = o["offers"] { return offerShipping(nested) }
+        let details = o["shippingDetails"]
+        let list: [Any] = (details as? [Any]) ?? (details.map { [$0] } ?? [])
+        let rates: [Double] = list.compactMap { d in
+            guard let rate = (d as? [String: Any])?["shippingRate"] as? [String: Any] else { return nil }
+            if let v = rate["value"] as? Double { return v }
+            if let v = rate["value"] as? Int { return Double(v) }
+            if let s = rate["value"] as? String {
+                let t = s.trimmingCharacters(in: .whitespaces)
+                return t == "0" || t == "0.00" || t == "0,00" ? 0 : number(t)
+            }
+            return nil
+        }
+        return rates.min()
+    }
+
     private static func jsonLD(_ html: String) -> Found? {
         for block in jsonLDBlocks(html) {
             for p in products(in: block) {
                 let variantOffers = ((p["hasVariant"] as? [Any])?.first as? [String: Any])?["offers"]
                 if let hit = offerPrice(p["offers"]) ?? offerPrice(variantOffers), hit.0 > 0 {
-                    return Found(price: hit.0, currency: hit.1, title: p["name"] as? String)
+                    return Found(price: hit.0, currency: hit.1, title: p["name"] as? String,
+                                 shipping: offerShipping(p["offers"]) ?? offerShipping(variantOffers))
                 }
             }
         }

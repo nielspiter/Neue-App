@@ -57,7 +57,14 @@ Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers (Clo
 - Name: **Lowtag** („low price tag“), in allen 8 Sprachen sprechbar; Websuche ohne gleichnamige Marke (marke/NAMEN.md). Amtliche Recherche = Hürde.
 - Markenidee: Das Preisschild, das sich merkt, wie tief der Preis fallen soll – Anhänger mit gelber Kerbe auf Wunschpreis-Höhe. Ruhig, wachsam, sachlich.
 - Logo: „Kerbe“ (marke/logo/a-kerbe.svg), Platz 1 Claude + blind; App-Symbol gesetzt.
-- Grundstil folgt der Idee: „Pegellatte“ bleibt (Petrol = Schild-Grund, Signalgelb ausschließlich Wunschpreis-Kerbe/-Linie, Tusche für Zahlen).
-  Formen aus dem Logo: spitz zulaufende Anhänger-Form für Wache-Karten-Kopf, Lochkreis als Status-Punkt, waagrechte Kerbe als Zielband im Diagramm.
+- Grundstil folgt der Idee: seit Runde 2 (15.12.) „Klarwasser“ statt „Pegellatte“ (zu schwer, siehe Punkt 12): Türkis = Schild-Grund,
+  Zitronengelb ausschließlich Wunschpreis-Kerbe/-Linie. Formen aus dem Logo: Kerbe (kleines Dreieck) als Wunschpreis-Marke, Preistreppe als Diagramm.
 - Sprachumschalter von Anfang an (Profil → Sprache, 8 Sprachen).
 - Offen: Astra-Runde zu Name/Logo/Stil (bis 3 Runden), sobald OpenAI-Guthaben da ist; Ergebnis übernimmt ohne Rückfrage.
+
+## 12. Grundstil leicht und modern (Nachträge 22:55 / 23:00 / 23:05, Pflicht)
+- Vorbild Cal AI (nicht kopieren): Weiß #FFFFFF, kühle Flächen #F4F8FA, Onest 300–600, große leichte Zahlen, 1-px-Haarlinien, weiche Schatten,
+  Radius 22 px, Pillen-Knöpfe, schwebende Menüleiste. Verboten: dicke Linien, Teilstrich-Leisten, Großbuchstaben-Marken, Beige/Creme, Buch-Serifen.
+- Runde 2: 3 Claude-Grundstile (Klarwasser, Mintkante, Abendindigo) + 24 Bildschirme (entwuerfe/gen_v2.py, auswahl.html); alte in entwuerfe/alt/.
+- Blindprüfung (Unter-Agent): Klarwasser 8,0 – leicht & modern ja, KI-Look nein; Abendindigo fällt (KI-Look ja). Astra Fassung 2 läuft (3 Stile + 12 Varianten).
+- Eingebaut (vorläufig Platz 1): Klarwasser in Brand.swift (Farben, Onest, Kerben-Leiste, Pillen-Knöpfe, keine Großbuchstaben).

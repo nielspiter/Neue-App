@@ -97,4 +97,78 @@ final class PreiswachtTests: XCTestCase {
                            old_price: 0, url: "", confidence: "high", note: "")
         XCTAssertEqual(r.title, "Sony WH-1000XM5")
     }
+
+    func testShippingCountsForTargetAndGap() {
+        XCTAssertEqual(PriceRules.total(price: 100, shipping: 4.99) ?? 0, 104.99, accuracy: 0.001)
+        XCTAssertEqual(PriceRules.total(price: 100, shipping: nil), 100)
+        XCTAssertNil(PriceRules.total(price: nil, shipping: 5))
+        let w = Watch(title: "Mixer", shop: "laden", price: 110, source: .manual, targetPrice: 100, shipping: 5.95)
+        XCTAssertEqual(w.currentTotal ?? 0, 115.95, accuracy: 0.001)
+        XCTAssertEqual(PriceRules.gap(current: w.currentTotal, target: w.targetPrice) ?? 0, 15.95, accuracy: 0.001)
+        // 97 € + 5,95 € Versand liegt über 100 €: noch kein Treffer.
+        XCTAssertNil(PriceRules.alert(for: w, newPrice: 97))
+        XCTAssertEqual(PriceRules.alert(for: w, newPrice: 94), .reached(price: 99.95))
+        // Vorschlag ohne eigenen Wunschpreis rechnet den Versand mit ein.
+        XCTAssertEqual(Watch(title: "B", shop: "", price: 290, source: .manual, shipping: 10).targetPrice, 270)
+    }
+
+    func testShippingInputAndQuickTargets() {
+        XCTAssertEqual(PriceRules.shippingValue("4,99"), 4.99)
+        XCTAssertEqual(PriceRules.shippingValue("0"), 0)
+        XCTAssertEqual(PriceRules.shippingValue("0,00"), 0)
+        XCTAssertNil(PriceRules.shippingValue(""))
+        XCTAssertNil(PriceRules.shippingValue("frei"))
+        XCTAssertEqual(PriceRules.target(from: 200, percentOff: 0.05), 190)
+        XCTAssertEqual(PriceRules.target(from: 199.99, percentOff: 0.10), 179.99, accuracy: 0.001)
+        XCTAssertEqual(PriceRules.target(from: 80, percentOff: 0.15), 68)
+    }
+
+    func testJSONLDShipping() {
+        let html = """
+        <script type="application/ld+json">{"@type":"Product","name":"Lampe","offers":{"@type":"Offer","price":"59.90","priceCurrency":"EUR",
+        "shippingDetails":[{"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":"4.95","currency":"EUR"}},
+        {"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":6.5,"currency":"EUR"}}]}}</script>
+        """
+        let f = PriceParser.extract(html: html)
+        XCTAssertEqual(f?.price, 59.9)
+        XCTAssertEqual(f?.shipping, 4.95)
+        let free = #"<script type="application/ld+json">{"@type":"Product","offers":{"price":10,"shippingDetails":{"shippingRate":{"value":0}}}}</script>"#
+        XCTAssertEqual(PriceParser.extract(html: free)?.shipping, 0)
+        XCTAssertNil(PriceParser.extract(html: #"<span itemprop="price" content="12.49"></span>"#)?.shipping)
+    }
+
+    func testStatsAndDeviation() {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let w = Watch(title: "TV", shop: "", price: 500, source: .web, now: start)
+        w.add(price: 400, source: .web, at: start.addingTimeInterval(86400))
+        w.add(price: 600, source: .web, at: start.addingTimeInterval(2 * 86400))
+        w.add(price: 400, source: .web, at: start.addingTimeInterval(3 * 86400))
+        w.add(price: 450, source: .web, at: start.addingTimeInterval(4 * 86400))
+        let s = w.stats
+        XCTAssertEqual(s?.average ?? 0, 470, accuracy: 0.001)
+        XCTAssertEqual(s?.lowest, 400)
+        XCTAssertEqual(s?.highest, 600)
+        XCTAssertEqual(s?.count, 5)
+        // Bei gleichem Tiefstpreis zählt der jüngste.
+        XCTAssertEqual(s?.lowestDate, start.addingTimeInterval(3 * 86400))
+        XCTAssertEqual(PriceRules.deviation(current: 423, average: 470) ?? 0, -0.1, accuracy: 0.001)
+        XCTAssertNil(PriceRules.deviation(current: nil, average: 470))
+        XCTAssertNil(PriceRules.stats([]))
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        XCTAssertEqual(PriceRules.daysSince(start, now: start.addingTimeInterval(3 * 86400), calendar: cal), 3)
+        XCTAssertEqual(PriceRules.daysSince(start, now: start, calendar: cal), 0)
+    }
+
+    func testMarksSinceKeepsStartingStep() {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let marks = [PriceMark(date: start, price: 100, source: .web),
+                     PriceMark(date: start.addingTimeInterval(10 * 86400), price: 90, source: .web),
+                     PriceMark(date: start.addingTimeInterval(40 * 86400), price: 80, source: .web)]
+        let cut = start.addingTimeInterval(20 * 86400)
+        let out = PriceRules.marks(marks, since: cut)
+        XCTAssertEqual(out.map(\.price), [90, 80])
+        XCTAssertEqual(out.first?.date, cut)
+        XCTAssertEqual(PriceRules.marks(marks, since: nil).count, 3)
+    }
 }
