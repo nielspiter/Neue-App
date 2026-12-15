@@ -2,7 +2,9 @@
 
 ## Stand 15.12.2026 ca. 04:05 Wien (Teil 7, session_017o49zDVMyeg5B9PWq6YEjr)
 - Wecker trig_01FVHY4mosdLnMPvS8aJMrho (xx:46) zeigt auf Teil 7. Besitzer in training.json = Teil 7.
-- Prüflauf **49449807650** (47636ab0, Bogen) wartet 02:49 UTC noch auf einen Mac („App bauen“ queued). Bei Grün: Fotos + TestFlight 3 (Befehle unten, Teil 6). Bei Rot: Fehler beheben.
+- Prüflauf **49450537937** (dispatch, 86b12cf6 = Bogen + Bögen in Fokus/Verlauf + Aufwärm-Rechner + Supersätze) gestartet 02:55 UTC; er ersetzt den wartenden 49449807650 (47636ab0),
+  der noch keinen Mac hatte (Abbruch von Hand wurde abgelehnt; die Lauf-Regel cancel-in-progress erledigt das). Bei Grün: Fotos + TestFlight 3 (Befehle unten, Teil 6). Bei Rot: Fehler beheben.
+- Alter Teil-6-Wecker trig_012vq2WTTXtNUuahd7q1o3yw abgeschaltet (nicht gelöscht).
 - Stilregister-Zeile Bogen und Entwurfs-Frage v2 (Bogen zuerst) waren schon auf cznay1 erledigt.
 - **Neu, NICHT kompiliert (Commit [skip ci], nach 47636ab0):** Fokus-Karte zeigt Sätze als Bögen (`SetDots` → Bögen, `SetArc` in ActiveWorkoutView.swift: erledigt Tinte + Wdh., aktuell gestrichelt Orange, offen graue Linie);
   Verlauf-Zeile mit `RepArcStrip` (Brand.swift; ein Bogen je Satz der ersten Übung, Höhe = Wiederholungen). Diese Änderungen brauchen nach 49449807650 einen eigenen Prüflauf
