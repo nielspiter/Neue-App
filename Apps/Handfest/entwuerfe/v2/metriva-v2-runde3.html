@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metriva Entwürfe v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Runde 2 (nach Blindtest Claude-Prüfer): kein Markierstift, Limette nur mit Bedeutung (bezahlt/angenommen/aktiv),
+   genau ein schwarzer Hauptknopf je Bildschirm, Listen teils ohne Karten, drei Schriftstufen,
+   Markenzeichen: (1) Beleg-Vorschau = echtes kleines Papier der Rechnung, (2) Mengenleiste Bezahlt/Offen/Überfällig. */
+:root{
+  --bg:#F6F7F9; --card:#FFFFFF; --line:#E8EAEE; --ink:#0B0B0F; --muted:#6B7280; --faint:#A1A7B0;
+  --lime:#A3E635; --lime-soft:#EFF9DD; --lime-ink:#3F6212; --red:#D93D42; --red-soft:#FCEDED;
+  --page:#E9EBEF;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --page:#0B0B0F; } }
+:root[data-theme="dark"]{ --page:#0B0B0F; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);font-family:"Inter",-apple-system,"SF Pro Text",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;padding:32px 16px}
+.wrap{display:flex;flex-wrap:wrap;gap:40px;justify-content:center}
+.item{width:390px;max-width:100%}
+.item h2{font-size:15px;font-weight:600;margin:0 0 10px 4px;color:#3a3d45}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .item h2{color:#c9ccd3} }
+.phone{width:390px;height:844px;background:var(--bg);border-radius:44px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #111,0 20px 50px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.phone.white{background:#fff}
+.status{height:50px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 6px;font-size:15px;font-weight:600}
+.status .dots{display:flex;gap:5px;align-items:center}
+.status .dots i{display:block;width:17px;height:10px;border-radius:3px;background:var(--ink)}
+.status .dots b{display:block;width:24px;height:11px;border-radius:3px;border:1.5px solid var(--ink)}
+.screen{flex:1;overflow:hidden;padding:6px 20px 0}
+.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 20px}
+.title{font-size:32px;font-weight:700;letter-spacing:-.7px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:6px 0 18px;font-size:16px}
+.iconbtn{width:38px;height:38px;border-radius:19px;background:#ECEEF1;display:grid;place-items:center}
+.iconbtn svg{width:18px;height:18px}
+.card{background:var(--card);border-radius:20px}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+.num{font-variant-numeric:tabular-nums}
+/* drei Schriftstufen: Titel 17/600 · Inhalt 15/400 · Neben 13/400 grau */
+.t{font-size:17px;font-weight:600}
+.c{font-size:15px}
+.n{font-size:13px;color:var(--muted)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:28px 2px 4px}
+.sec .t{font-size:15px}
+.list .li{display:flex;justify-content:space-between;align-items:center;padding:13px 2px;border-bottom:1px solid var(--line)}
+.list .li:last-child{border-bottom:none}
+.li .c{font-weight:500}
+.li .amt{font-size:15px;font-weight:500;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:27px;background:var(--ink);color:#fff;font-weight:600;font-size:16px;padding:0 24px}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:24px;background:#fff;color:var(--ink);font-weight:600;font-size:15px;border:1px solid var(--line)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px;vertical-align:1px}
+.link{font-size:14px;font-weight:600}
+/* Markenzeichen 2: Mengenleiste */
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin-top:16px}
+.bar i{display:block}
+.legend{display:flex;gap:16px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+/* Markenzeichen 1: Beleg-Vorschau (kleines A4-Papier) */
+.paper{background:#fff;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08);position:relative}
+.tabbar{height:88px;background:rgba(255,255,255,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--faint);width:64px}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7}
+.tab.on{color:var(--ink)}
+.tab.plus .disc{width:48px;height:48px;border-radius:24px;background:var(--ink);display:grid;place-items:center;margin-top:-6px}
+.tab.plus .disc svg{stroke:#fff;stroke-width:2.4;width:22px;height:22px}
+.bottom{padding:12px 20px 30px}
+.toggle{width:51px;height:31px;border-radius:16px;background:var(--ink);position:relative;flex:none}
+.toggle:after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff}
+.dim{position:absolute;inset:0;background:rgba(11,11,15,.28)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:10px 20px 36px}
+.grab{width:38px;height:5px;border-radius:3px;background:#D5D8DE;margin:0 auto 18px}
+.status-chip{font-size:12.5px;font-weight:500;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1 START -->
+<div class="item"><h2>1 · Start „Rechnungen“</h2>
+<div class="phone" id="s1">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen">
+    <div class="top"><div class="title">Rechnungen</div>
+      <div class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="#0B0B0F" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></div></div>
+    <div class="n">Noch offen</div>
+    <div class="num" style="font-size:48px;font-weight:300;letter-spacing:-1.4px;margin-top:2px">8.154,92 €</div>
+    <div class="bar"><i style="flex:4585;background:var(--ink)"></i><i style="flex:3570;background:var(--red)"></i></div>
+    <div class="legend"><span><span class="dot" style="background:var(--ink)"></span>im Ziel 4.584,92 €</span><span><span class="dot" style="background:var(--red)"></span>überfällig 3.570,00 €</span></div>
+
+    <div class="sec"><span class="t" style="color:var(--red)">Überfällig</span><span class="n num">3.570,00 €</span></div>
+    <div class="list">
+      <div class="li"><div><div class="c">Familie Brandt</div><div class="n" style="color:var(--red)">6 Tage über Ziel</div></div><div style="text-align:right"><div class="amt num">2.380,00 €</div><div style="margin-top:6px;display:inline-block;font-size:13px;font-weight:600;border:1px solid #D5D8DE;border-radius:14px;padding:4px 12px">Erinnern</div></div></div>
+      <div class="li"><div><div class="c">Bäckerei Hölzl</div><div class="n" style="color:var(--red)">12 Tage über Ziel</div></div><div style="text-align:right"><div class="amt num">1.190,00 €</div><div style="margin-top:6px;display:inline-block;font-size:13px;font-weight:600;border:1px solid #D5D8DE;border-radius:14px;padding:4px 12px">Erinnern</div></div></div>
+    </div>
+    <div class="sec"><span class="t">Offen</span><span class="n num">4.584,92 €</span></div>
+    <div class="list">
+      <div class="li"><div><div class="c">Hausverwaltung Ahornweg</div><div class="n">fällig 28.12.</div></div><div class="amt num">1.469,42 €</div></div>
+      <div class="li"><div><div class="c">Sanitär Kraus GmbH</div><div class="n">fällig 24.12.</div></div><div class="amt num">3.115,50 €</div></div>
+    </div>
+    <div class="sec"><span class="t">Zuletzt bezahlt</span><span class="n num">Dezember 5.650,00 €</span></div>
+    <div class="list">
+      <div class="li"><div><div class="c">Praxis Dr. Seidel</div><div class="n">am 9.12. überwiesen</div></div><div class="amt num" style="color:var(--lime-ink)">+ 890,00 €</div></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab on"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>Rechnungen</div>
+    <div class="tab"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>Angebote</div>
+    <div class="tab plus"><div class="disc"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>
+    <div class="tab"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><path d="M3 20c.7-3.4 3-5 6-5s5.3 1.6 6 5M16 5.5a3 3 0 010 6M18 15c1.6.7 2.6 2.4 3 5"/></svg>Kunden</div>
+    <div class="tab"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Mehr</div>
+  </div>
+</div></div>
+
+<!-- 2 RECHNUNG -->
+<div class="item"><h2>2 · Rechnung schreiben</h2>
+<div class="phone" id="s2">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen">
+    <div class="nav"><span class="muted">Abbrechen</span><span style="font-weight:600">RE-2026-118</span><span style="font-weight:600">Vorschau</span></div>
+    <div class="card" style="padding:16px 18px">
+      <div class="t">Hausverwaltung Ahornweg GmbH</div>
+      <div class="n" style="margin-top:2px">Ahornweg 12, 28203 Bremen</div>
+      <div style="display:flex;gap:24px;margin-top:14px" class="c">
+        <div><div class="n">Leistung</div>2.–11. Dez.</div>
+        <div><div class="n">Zahlbar in</div>14 Tagen</div>
+      </div>
+    </div>
+    <div class="sec" style="margin-top:28px"><span class="t">Positionen</span></div>
+    <div class="list">
+      <div class="li"><div><div class="c">Wände streichen, weiß</div><div class="n num">86 m² à 9,50 €</div></div><div class="amt num">817,00 €</div></div>
+      <div class="li"><div><div class="c">Decke spachteln (Q3)</div><div class="n num">24 m² à 14,00 €</div></div><div class="amt num">336,00 €</div></div>
+      <div class="li"><div><div class="c">Abdecken und Abkleben</div><div class="n">pauschal</div></div><div class="amt num">120,00 €</div></div>
+      <div class="li" style="padding:14px 2px"><span class="c" style="font-weight:600">+ Position hinzufügen</span><span class="n">oder aus Artikeln</span></div>
+    </div>
+    <div class="ghost" style="width:100%;margin-top:14px;background:var(--lime-soft);border-color:transparent;color:var(--lime-ink)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Positionen aus Foto vorschlagen</div>
+    <div style="margin-top:22px;padding:0 2px">
+      <div style="display:flex;justify-content:space-between" class="n num"><span>Netto nach 3 % Rabatt</span><span>1.234,81 €</span></div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px" class="n num"><span>MwSt. 19 %</span><span>234,61 €</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><span class="t">Gesamt</span><span class="num" style="font-size:28px;font-weight:400;letter-spacing:-.5px">1.469,42 €</span></div>
+    </div>
+  </div>
+  <div class="bottom"><span class="pill" style="width:100%">Weiter zum Senden</span></div>
+</div></div>
+
+<!-- 3 LEISTE + NEU -->
+<div class="item"><h2>3 · Leiste und „Neu“</h2>
+<div class="phone" id="s3">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen">
+    <div class="top"><div class="title">Rechnungen</div></div>
+    <div class="n">Noch offen</div>
+    <div class="num" style="font-size:48px;font-weight:300;letter-spacing:-1.4px;margin-top:2px">8.154,92 €</div>
+    <div class="bar"><i style="flex:4585;background:var(--ink)"></i><i style="flex:3570;background:var(--red)"></i></div>
+    <div class="sec"><span class="t" style="color:var(--red)">Überfällig</span><span class="n num">3.570,00 €</span></div>
+    <div class="list">
+      <div class="li"><div><div class="c">Familie Brandt</div><div class="n">6 Tage über Ziel</div></div><div class="amt num">2.380,00 €</div></div>
+      <div class="li"><div><div class="c">Bäckerei Hölzl</div><div class="n">12 Tage über Ziel</div></div><div class="amt num">1.190,00 €</div></div>
+    </div>
+  </div>
+  <div style="position:absolute;inset:0;background:rgba(0,0,0,.4)"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div style="font-size:22px;font-weight:600;margin:4px 0 18px">Was möchten Sie schreiben?</div>
+    <div style="display:flex;gap:12px">
+      <div style="flex:1;border-radius:20px;background:var(--ink);color:#fff;padding:18px 16px">
+        <div style="font-size:12px;opacity:.6">nächste Nummer</div><div class="num" style="font-size:15px;font-weight:500;margin-top:2px">RE-2026-119</div>
+        <div style="font-size:20px;font-weight:600;margin-top:26px">Rechnung</div><div style="font-size:13px;opacity:.65;margin-top:2px">Arbeit ist erledigt</div></div>
+      <div style="flex:1;border-radius:20px;background:var(--bg);padding:18px 16px">
+        <div class="n" style="font-size:12px">nächste Nummer</div><div class="num" style="font-size:15px;font-weight:500;margin-top:2px">AN-2026-043</div>
+        <div style="font-size:20px;font-weight:600;margin-top:26px">Angebot</div><div class="n" style="margin-top:2px">Bevor es losgeht</div></div>
+    </div>
+    <div class="n" style="margin-top:16px">Zuletzt: Rechnung an Hausverwaltung Ahornweg, gestern</div>
+  </div>
+</div></div>
+
+<!-- 4 ANGEBOTE -->
+<div class="item"><h2>4 · Angebote und Umwandeln</h2>
+<div class="phone" id="s4">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen">
+    <div class="top"><div class="title">Angebote</div>
+      <div class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="#0B0B0F" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></div></div>
+    <div class="card" style="padding:18px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t">Familie Brandt</span><span class="num" style="font-size:17px;font-weight:600">10.430,35 €</span></div>
+      <div style="display:flex;justify-content:space-between;margin-top:3px"><span class="n">Fassade Nordseite</span><span class="status-chip" style="color:var(--lime-ink)"><span class="dot" style="background:var(--lime)"></span>angenommen</span></div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:2" class="num">
+        <div style="display:flex;justify-content:space-between"><span class="muted">Gerüst stellen</span><span>2.150,00 €</span></div>
+        <div style="display:flex;justify-content:space-between"><span class="muted">Fassade reinigen, grundieren</span><span>2.520,00 €</span></div>
+        <div style="display:flex;justify-content:space-between"><span class="muted">Fassadenfarbe, 2 Anstriche</span><span>4.095,00 €</span></div>
+      </div>
+      <span class="pill" style="width:100%;margin-top:14px;height:50px">In Rechnung umwandeln</span>
+      <div style="text-align:center;margin-top:12px" class="link">Erst 30 % Abschlag abrechnen</div>
+    </div>
+    <div class="sec"><span class="t">Alle Angebote</span><span class="n">4</span></div>
+    <div class="list">
+      <div class="li"><div><div class="c">Café Möwe</div><div class="n">Gastraum lackieren</div></div><div style="text-align:right"><div class="amt num">2.140,00 €</div><div class="status-chip faint" style="margin-top:3px"><span class="dot" style="background:#D5D8DE"></span>Entwurf</div></div></div>
+      <div class="li"><div><div class="c">Wohnbau Kranich eG</div><div class="n">Treppenhaus</div></div><div style="text-align:right"><div class="amt num">6.420,00 €</div><div class="status-chip muted" style="margin-top:3px"><span class="dot" style="background:var(--ink)"></span>gesendet</div></div></div>
+      <div class="li"><div><div class="c">Sanitär Kraus GmbH</div><div class="n">Badsanierung</div></div><div style="text-align:right"><div class="amt num">3.115,50 €</div><div class="status-chip muted" style="margin-top:3px">✓ abgerechnet</div></div></div>
+      <div class="li"><div><div class="c">Praxis Dr. Seidel</div><div class="n">Wartezimmer</div></div><div style="text-align:right"><div class="amt num faint">1.380,00 €</div><div class="status-chip" style="margin-top:3px;color:var(--red)"><span class="dot" style="background:var(--red)"></span>abgelehnt</div></div></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>Rechnungen</div>
+    <div class="tab on"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>Angebote</div>
+    <div class="tab plus"><div class="disc"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>
+    <div class="tab"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><path d="M3 20c.7-3.4 3-5 6-5s5.3 1.6 6 5M16 5.5a3 3 0 010 6M18 15c1.6.7 2.6 2.4 3 5"/></svg>Kunden</div>
+    <div class="tab"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Mehr</div>
+  </div>
+</div></div>
+
+<!-- 5 SENDEN -->
+<div class="item"><h2>5 · Senden und E-Rechnung</h2>
+<div class="phone" id="s5">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen">
+    <div class="nav"><span style="font-weight:500">‹ Zurück</span><span style="font-weight:600">Senden</span><span class="iconbtn" style="width:34px;height:34px"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6" fill="#0B0B0F"/><circle cx="12" cy="12" r="1.6" fill="#0B0B0F"/><circle cx="18" cy="12" r="1.6" fill="#0B0B0F"/></svg></span></div>
+    <div style="display:flex;justify-content:center;padding:10px 0 6px">
+      <div class="paper" style="width:150px;height:200px;padding:16px 14px;font-size:6.5px;line-height:1.5">
+        <b style="font-size:8px">Malerbetrieb Lindner</b><div class="faint" style="margin-top:2px">Rechnung RE-2026-118 · 11.12.2026</div>
+        <div class="muted" style="margin-top:10px">Hausverwaltung Ahornweg GmbH<br>Ahornweg 12, 28203 Bremen</div>
+        <div style="margin-top:12px;border-top:.5px solid #E5E7EB;padding-top:6px">
+          <div style="display:flex;justify-content:space-between"><span>Wände streichen</span><span>817,00</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Decke spachteln</span><span>336,00</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Abdecken</span><span>120,00</span></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:600;font-size:7.5px"><span>Gesamt</span><span>1.469,42 €</span></div>
+        <div style="position:absolute;right:10px;bottom:10px;background:var(--ink);color:#fff;font-size:8px;font-weight:600;border-radius:5px;padding:2px 5px">+ XML</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:12px"><div class="t">1.469,42 € an Hausverwaltung Ahornweg</div><div class="n" style="margin-top:2px">PDF und XRechnung (EN 16931)</div></div>
+    <div class="card" style="margin-top:22px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:15px 16px;border-bottom:1px solid var(--line)">
+        <div class="c">Pflichtangaben</div><div class="c num" style="font-weight:600">7 von 8</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:15px 16px;border-bottom:1px solid var(--line)">
+        <div><div class="c" style="color:var(--red);font-weight:500">Käuferreferenz fehlt</div><div class="n">Ämter verlangen sie für die XRechnung</div></div>
+        <svg width="10" height="16" viewBox="0 0 10 16"><path d="M2 2l6 6-6 6" stroke="#A1A7B0" stroke-width="2" fill="none"/></svg></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 16px">
+        <div class="c">XRechnung beilegen</div><div class="toggle"></div></div>
+    </div>
+    <div class="n" style="margin:12px 4px 0">Steuerliche Fragen klärt Ihr Steuerberater.</div>
+  </div>
+  <div class="bottom">
+    <span class="pill" style="width:100%">Käuferreferenz eintragen</span>
+    <div style="text-align:center;margin-top:14px" class="link">Schon verschickt? Als gesendet markieren</div>
+  </div>
+</div></div>
+
+<!-- 6 MEHR -->
+<div class="item"><h2>6 · Mehr (Firma, Sprache, Abo)</h2>
+<div class="phone" id="s6">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen">
+    <div class="top"><div class="title">Mehr</div></div>
+    <div style="padding:4px 0 0;overflow:hidden;height:196px;position:relative">
+      <div class="paper" style="padding:18px 18px 16px;font-size:11px;line-height:1.55;margin:0 6px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div style="font-size:15px;font-weight:700;letter-spacing:-.2px">Malerbetrieb Lindner</div><div class="muted">Inh. Jana Lindner · Werkhofweg 7 · 28217 Bremen</div></div>
+          <div style="width:30px;height:30px;border-radius:8px;border:1.5px dashed #C9CDD3;display:grid;place-items:center;color:#A1A7B0;font-size:9px">Logo</div></div>
+        <div style="margin-top:16px;height:6px;width:46%;background:#ECEEF1;border-radius:3px"></div>
+        <div style="margin-top:6px;height:6px;width:34%;background:#ECEEF1;border-radius:3px"></div>
+        <div style="margin-top:22px;border-top:1px solid #EEF0F2;padding-top:8px;display:flex;gap:14px" class="muted">
+          <span>St.-Nr. 60/123/45678</span><span>IBAN DE00 1234 … 3440 21</span></div>
+      </div>
+      
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 4px 0"><span class="n">So sehen Kunden Ihren Briefkopf</span><span class="link">Bearbeiten</span></div>
+    <div class="list" style="margin-top:22px">
+      <div class="li"><div><div class="c">Metriva Plus</div><div class="n">bis 13.01.2027 · 12,99 € im Monat</div></div><span class="status-chip" style="color:var(--lime-ink)"><span class="dot" style="background:var(--lime)"></span>aktiv</span></div>
+      <div class="li"><span class="c">Artikel</span><span class="n">23</span></div>
+      <div class="li"><span class="c">Steuer und Zahlungsziel</span><span class="n">19 % · 14 Tage</span></div>
+      <div class="li"><span class="c">Sprache</span><span class="n">Wie das iPhone</span></div>
+      <div class="li"><span class="c">Datenschutz und Hilfe</span><span class="n"></span></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>Rechnungen</div>
+    <div class="tab"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>Angebote</div>
+    <div class="tab plus"><div class="disc"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>
+    <div class="tab"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><path d="M3 20c.7-3.4 3-5 6-5s5.3 1.6 6 5M16 5.5a3 3 0 010 6M18 15c1.6.7 2.6 2.4 3 5"/></svg>Kunden</div>
+    <div class="tab on"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Mehr</div>
+  </div>
+</div></div>
+
+<!-- 7 GESAMTBILD: ein Auftrag von Angebot bis Zahlung (Kunde → Auftragsverlauf) -->
+<div class="item"><h2>7 · Gesamtbild (ein Auftrag im Verlauf)</h2>
+<div class="phone" id="s7">
+  <div class="status"><span>9:41</span><span class="dots"><i></i><b></b></span></div>
+  <div class="screen">
+    <div class="nav"><span style="font-weight:500">‹ Kunden</span><span></span><span></span></div>
+    <div class="t" style="font-size:26px;letter-spacing:-.5px">Familie Brandt</div>
+    <div class="n" style="margin-top:2px;font-size:15px">Fassade Nordseite · Lindenstr. 4</div>
+    <div style="display:flex;gap:24px;margin-top:20px">
+      <div><div class="n">Auftrag</div><div class="num" style="font-size:24px;font-weight:300">10.430,35 €</div></div>
+      <div><div class="n">noch offen</div><div class="num" style="font-size:24px;font-weight:300;color:var(--red)">7.301,24 €</div></div></div>
+    <div class="bar"><i style="flex:3129;background:var(--lime)"></i><i style="flex:7301;background:var(--red)"></i></div>
+    <div class="sec" style="margin-bottom:14px"><span class="t">Verlauf</span></div>
+    <div style="position:relative">
+      <div style="position:absolute;left:73px;top:8px;bottom:30px;width:2px;background:var(--line)"></div>
+      <div style="display:flex;gap:14px;position:relative;padding-bottom:22px">
+        <div style="width:54px;flex:none;text-align:right" class="n num">3. Nov.</div>
+        <div style="width:12px;height:12px;border-radius:6px;background:var(--ink);flex:none;margin-top:4px;position:relative;z-index:1"></div>
+        <div style="flex:1"><div class="c" style="font-weight:500">Angebot AN-2026-040 gesendet</div><div class="n num" style="margin-top:2px">10.430,35 €</div></div></div>
+      <div style="display:flex;gap:14px;position:relative;padding-bottom:22px">
+        <div style="width:54px;flex:none;text-align:right" class="n num">7. Nov.</div>
+        <div style="width:12px;height:12px;border-radius:6px;background:var(--lime);flex:none;margin-top:4px;position:relative;z-index:1"></div>
+        <div style="flex:1"><div class="c" style="font-weight:500">Angebot angenommen</div><div class="n num" style="margin-top:2px">per Unterschrift in der App</div></div></div>
+      <div style="display:flex;gap:14px;position:relative;padding-bottom:22px">
+        <div style="width:54px;flex:none;text-align:right" class="n num">14. Nov.</div>
+        <div style="width:12px;height:12px;border-radius:6px;background:var(--ink);flex:none;margin-top:4px;position:relative;z-index:1"></div>
+        <div style="flex:1"><div class="c" style="font-weight:500">Abschlag 30 % · RE-2026-109</div><div class="n num" style="margin-top:2px">3.129,11 €</div><div class="n" style="margin-top:2px;color:var(--lime-ink)">bezahlt 21. Nov.</div></div></div>
+      <div style="display:flex;gap:14px;position:relative;padding-bottom:22px">
+        <div style="width:54px;flex:none;text-align:right" class="n num">11. Dez.</div>
+        <div style="width:12px;height:12px;border-radius:6px;background:var(--red);flex:none;margin-top:4px;position:relative;z-index:1"></div>
+        <div style="flex:1"><div class="c" style="font-weight:500">Schlussrechnung RE-2026-117</div><div class="n num" style="margin-top:2px">7.301,24 € nach Abschlag</div><div class="n" style="margin-top:2px;color:var(--red)">6 Tage über Ziel</div></div></div>
+      <div style="display:flex;gap:14px;position:relative;padding-bottom:22px">
+        <div style="width:54px;flex:none;text-align:right" class="n num"></div>
+        <div style="width:12px;height:12px;border-radius:6px;background:#fff;border:2px solid #C9CDD3;flex:none;margin-top:4px;position:relative;z-index:1"></div>
+        <div style="flex:1"><div class="c" style="font-weight:500">Erinnerung</div><div class="n num" style="margin-top:2px">noch nicht gesendet</div></div></div>
+    </div>
+  </div>
+  <div class="bottom"><span class="pill" style="width:100%">Erinnerung senden</span></div>
+</div></div>
+
+</div>
+</body>
+</html>

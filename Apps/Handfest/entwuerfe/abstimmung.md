@@ -71,3 +71,24 @@ Verbleibende Einwände „hoch“ betreffen Abläufe (nicht das Aussehen) → Au
    Abschläge abzieht; nach der Schlussrechnung kein weiterer Abschlag; Tests).
 5. Ausgestellte Rechnungen ändern sich nicht durch spätere Firmenänderungen → **erledigt** („Als gesendet markieren“ schreibt die Firmendaten ins
    Dokument, PDF/XRechnung/Vorschau nutzen sie; Test `testSentInvoiceKeepsCompanyData`).
+
+## v2 nach Projektstandard Design 23:25 (15.12.2026, Konto 2 Teil 5)
+
+Aufbau und Abläufe bleiben wie oben geeinigt; neu ist nur das Aussehen (koordination/DESIGN_STANDARD.md). Dateien: `entwuerfe/v2/`
+(`metriva-v2.html` = Schlussfassung, `metriva-v2-runde1..3.html` + Ordner `runde1..3/` = Zwischenstände, Bilder `metriva-v2-s1..s7.png`).
+
+| Runde | Prüfer (blind) | (a) leicht/hochwertig | (b) menschlich/KI | Note | Wichtigste Einwände → umgesetzt |
+|---|---|---|---|---|---|
+| 1 | Claude-Unter-Agent | eher ja | eher KI | 6/10 | Markierstift über Ziffern, zwei schwarze Knöpfe, überall gleiche Karten, Ablauf-Folie → Runde 2 |
+| 1 | Astra (`frage-prio-design-metriva-1`) | eher ja | **eher menschlich** | – | Richtung freigeben; Marker behalten aber schmal; Segmentleiste widersprüchlich; Briefkopf als gesetztes Blatt |
+| 2 | Claude-Unter-Agent (neu) | eher ja | **eher menschlich** | 7/10 | Legende unlogisch, Plus-Blatt mit Platzhaltern, Ablauf-Kacheln → Runde 3 |
+| 3 | Claude-Unter-Agent (neu) | eher ja | eher KI | 6,5/10 | eigene Handschrift, Farben einheitlich, Briefkopf fertig |
+
+Schlussfassung = Runde 3 + Astras Gegenentwurf Mehr (Raster-Briefkopf) + schmaler Limetten-Strich unter dem Hauptbetrag (Kompromiss: Astra „behalten“,
+Claude „nicht über die Ziffern“). Höchstzahl von 3 Runden erreicht; Platz 1 = Schlussfassung (SOLL 18:15 A, vorab freigegeben).
+Offen für den Bau: Leiste Farben einheitlich (Schwarz = im Ziel, Rot = überfällig, Limette = bezahlt), „Erinnern“ als Umriss-Knopf.
+
+**App-Symbol** (`marke/symbol/`): A Faltmaß-M (Astra-Idee, Schwarz auf Weiß), B Beleg, C Gelenk-M auf Limette. Blind: Astra A 22 · C 21 · B 13;
+Claude-Prüfer C 21 · A 16 · B 10 → **C gewinnt (42 : 38)**. Beide wollten Skalenstriche/größere Gelenke → C2 (`c2-faltmass-linie.svg`) eingebaut
+in `Resources/Assets.xcassets/AppIcon.appiconset/icon.png`. A2 (Astras Verbesserungen an A) bleibt als Ersatz.
+Hinweis: Limette ist im Stilregister auch bei Satzbuch (21:53) eingetragen → an Steuerung gemeldet; Annahme: Metriva bleibt Limette.

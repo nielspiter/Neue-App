@@ -1,4 +1,5 @@
-"""App-Symbol-Motiv für Handfest (Angebote & E-Rechnung), Grundstil „Zollstock“:
+"""ALT (Zollstock-Stil, abgelöst 15.12.2026): Das App-Symbol kommt jetzt aus marke/symbol/c2-faltmass-linie.svg (Einigung Claude + Astra).
+App-Symbol-Motiv für Handfest (Angebote & E-Rechnung), Grundstil „Zollstock“:
 schwarzes Rechnungsblatt mit gelben Zeilen und Meterstab-Teilstrichen auf Gelb.
 Aufruf über scripts/make_icon.py mit #FFD000 #F5B400."""
 

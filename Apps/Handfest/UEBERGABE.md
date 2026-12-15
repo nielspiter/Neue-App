@@ -34,6 +34,29 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
     Handfest nicht gibt (kein `DataSheetTests`) → 0 echte Treffer.
 - Netz: `apps.apple.com`, `invoicesimple.com`, `download.swift.org` gesperrt; kein Swift-Compiler in der Umgebung.
 
+## Für Teil 6 (Konto 2) – ZUERST LESEN (Stand 15.12.2026 ca. 03:15 Wien)
+- Du bist Besitzer: `koordination/projektseite/projekte/handfest.json` → `besitzer` auf deine Sitzung umschreiben, Wecker übernehmen.
+- **Erledigt in Teil 5:** Entwürfe v2 nach Projektstandard (3 Runden Claude-Prüfer + Astra, Protokoll `entwuerfe/abstimmung.md` Abschnitt v2),
+  Schlussfassung `entwuerfe/v2/metriva-v2.html` + Bilder `metriva-v2-s1..s7.png`; App-Symbol C2 „Gelenk-M auf Limette“ eingebaut (AppIcon);
+  Frage `fragen/handfest-entwuerfe-v2.json` (vorab freigegeben), Stilregister, Meldung Limetten-Doppelung mit Satzbuch (Annahme: Metriva bleibt Limette).
+- Prüflauf 49399542963 (8d088236): **Handfest Bau + Tests grün** (Gesamtlauf rot nur wegen abgebrochener Wiederwert-Jobs).
+  Prüflauf **49439928416** (ce751a02, Metriva + Standard-Design) per workflow_dispatch gestartet – Ergebnis prüfen.
+- **Nächster Schritt (Hauptarbeit): Schlussfassung in SwiftUI umsetzen**, Bildschirm für Bildschirm nach `entwuerfe/v2/metriva-v2.html`:
+  1. Start (`InvoiceListView`): große leichte Summe „Noch offen“ mit schmalem Limetten-Strich darunter, Mengenleiste Schwarz (im Ziel)/Rot (überfällig)
+     + Legende mit €, Gruppen Überfällig (rot markiert, „Erinnern“ als Umriss-Knopf)/Offen/Zuletzt bezahlt, Listen ohne Karten.
+  2. Rechnung (`DocumentEditorView`): Kundenkarte mit Leistung/Zahlbar, Positionen als Liste, „+ Position hinzufügen“ als Zeile, „Positionen aus Foto
+     vorschlagen“ als hellgrüner Knopf (Tönung #EFF9DD, Text #3F6212, Kamera-Symbol), Summen ohne Karte, unten ein schwarzer Knopf „Weiter zum Senden“.
+  3. Neu (`NewDocumentSheet`): zwei Karten (Rechnung schwarz, Angebot hellgrau) mit „nächste Nummer“ (BillingStore liefert sie), Zeile „Zuletzt: …“.
+  4. Angebote (`OfferListView`): Zustände als Punkt + Wort (angenommen = Limette, gesendet = Schwarz, Entwurf = Grau, abgelehnt = Rot, abgerechnet = Haken).
+  5. Senden (`SendView`): kleines Beleg-Blatt als Vorschau mit „+ XML“, Prüfliste als eine Karte (7 von 8, fehlende Angabe rot mit Pfeil, Schalter),
+     unten nur EIN Hauptknopf (fehlende Angabe eintragen bzw. Teilen) + Textweg „Als gesendet markieren“; „Nur PDF teilen“ ins „…“-Menü.
+  6. Mehr (`MoreView`): Briefkopf als gesetztes Blatt mit Raster (Astras Gegenentwurf), darunter Liste Abo/Artikel/Sprache/Datenschutz.
+  7. s7 „Auftrag im Verlauf“ ist eine NEUE Ansicht (Kunde → Auftrag mit Zeitleiste): als Aufgabe führen, erst nach 1–6.
+  Texte DE+EN+6 Sprachen (`scripts/check_strings.py`), Farben zentral in `Sources/Recipe.swift`. Danach Prüflauf, dann `CURRENT_PROJECT_VERSION` 3 + TestFlight.
+- **XRechnung mit KoSIT-Prüfer:** hier blockiert (das Ausführen des heruntergeladenen Prüfers wurde von der Sicherheitsprüfung der Sitzung
+  gestoppt). Weg: Inhaber erlaubt es, oder Prüfung in der CI (Workflow-Änderung nur mit Ja der Steuerung, nichts unter scripts/). Python-Nachbau des
+  Erzeugers für 6 Testfälle lag im Arbeitsordner (nicht im Repo).
+
 ## Für Teil 5 (Konto 2) – ZUERST LESEN (Stand 14.12.2026 23:55 Wien)
 - Du bist Besitzer (koordination/projektseite/projekte/handfest.json → `besitzer` beim Start auf deine Sitzung umschreiben, SOLL 22:40).
 - Prüflauf **49399542963** (Commit 8d088236: Senden/Umwandeln/Firmendaten festschreiben) wartet auf Mac. Danach EIN neuer Lauf für den Stand ab
