@@ -752,4 +752,13 @@ final class WegbuchTests: XCTestCase {
         XCTAssertNil(Rules.placeDraft(from: t, places: [saved]))
         XCTAssertNil(Rules.placeDraft(from: trip(date(2026, 12, 7)), places: []))
     }
+
+    // MARK: Freier Berichtszeitraum
+
+    func testCustomPeriodIncludesBothDaysInAnyOrder() {
+        let p = ReportBuilder.custom(from: date(2026, 3, 31, 15), to: date(2026, 1, 1, 8), calendar: cal)
+        XCTAssertEqual(p.interval.start, cal.startOfDay(for: date(2026, 1, 1)))
+        XCTAssertTrue(p.interval.contains(date(2026, 3, 31, 22)))
+        XCTAssertFalse(p.interval.contains(date(2026, 4, 1, 1)))
+    }
 }

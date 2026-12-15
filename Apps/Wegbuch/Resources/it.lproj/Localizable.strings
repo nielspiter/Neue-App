@@ -325,6 +325,13 @@
 "reminder.odo.title" = "Leggi il contachilometri";
 "reminder.odo.text" = "Fine mese: inserisci la lettura per mantenere la catena completa.";
 "editor.rememberPlace" = "Salva destinazione come luogo";
+"report.custom.short" = "Libero";
+"report.custom.title" = "Scegli periodo";
+"report.custom.lastYear" = "Intero anno %@";
+"report.custom.range" = "Dal – al";
+"report.custom.from" = "Dal";
+"report.custom.to" = "Al";
+"report.custom.apply" = "Mostra questo periodo";
 "merge.title" = "Unire i viaggi?";
 "merge.message" = "Il viaggio successivo (%@–%@) verrà aggiunto. Entrambe le modifiche restano visibili nel registro.";
 "merge.confirm" = "Unisci";

@@ -325,6 +325,13 @@
 "reminder.odo.title" = "Tachostand ablesen";
 "reminder.odo.text" = "Monatsende: Tragen Sie den Stand vom Tacho ein, dann bleibt die Kette lückenlos.";
 "editor.rememberPlace" = "Ziel als Ort merken";
+"report.custom.short" = "Frei";
+"report.custom.title" = "Zeitraum wählen";
+"report.custom.lastYear" = "Ganzes Jahr %@";
+"report.custom.range" = "Von – bis";
+"report.custom.from" = "Von";
+"report.custom.to" = "Bis";
+"report.custom.apply" = "Diesen Zeitraum zeigen";
 "merge.title" = "Fahrten zusammenführen?";
 "merge.message" = "Die nächste Fahrt (%@–%@) wird angehängt. Beide Änderungen bleiben im Protokoll sichtbar.";
 "merge.confirm" = "Zusammenführen";

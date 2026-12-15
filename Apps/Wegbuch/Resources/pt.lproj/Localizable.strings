@@ -325,6 +325,13 @@
 "reminder.odo.title" = "Leia o conta-quilómetros";
 "reminder.odo.text" = "Fim do mês: registe a leitura para manter a cadeia completa.";
 "editor.rememberPlace" = "Guardar destino como local";
+"report.custom.short" = "Livre";
+"report.custom.title" = "Escolher período";
+"report.custom.lastYear" = "Ano %@ completo";
+"report.custom.range" = "De – até";
+"report.custom.from" = "De";
+"report.custom.to" = "Até";
+"report.custom.apply" = "Mostrar este período";
 "merge.title" = "Juntar viagens?";
 "merge.message" = "A viagem seguinte (%@–%@) será anexada. Ambas as alterações ficam visíveis no registo.";
 "merge.confirm" = "Juntar";

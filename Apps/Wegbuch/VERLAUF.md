@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-15 ~03:30 Wien · Konto 2 (Teil 5) · gleiche Runde, nächster Schritt (Prio 3) · Freier Berichtszeitraum: Vorjahr mit einem Tipp oder von–bis (1 Test, 7 Texte × 8 Sprachen; nicht kompiliert).
 - 2026-12-15 ~03:15 Wien · Konto 2 (Teil 5) · gleiche Runde, nächster Schritt (Prio 3) · „Ziel als Ort merken“ im Fahrt-Blatt (1 Test, 1 Text × 8 Sprachen; nicht kompiliert).
 - 2026-12-15 ~03:05 Wien · Konto 2 (Teil 5) · gleiche Runde, nächster Schritt (UEBERGABE: VIDEO_AUSWERTUNG Prio 2) · Zuhause/Büro im Einstieg (Fahrten dazwischen → Vorschlag Arbeitsweg) und Tacho-Erinnerung am Monatsende (4 Tests, 11 Texte × 8 Sprachen; nicht kompiliert).
 - 2026-12-15 ~02:45 Wien · Konto 2 (Teil 5) · Wecker/Startsatz „Lies Apps/Wegbuch/UEBERGABE.md … mach weiter“ · Astra v2 noch offen (Lauf läuft, nicht neu gestartet); gebaut: Statuszeile Automatik im Eingang und Tacho-Vorschlag aus GPS im Einordnen (3 Tests, 7 Texte × 8 Sprachen; nicht kompiliert).

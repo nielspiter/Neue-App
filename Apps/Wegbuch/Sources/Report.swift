@@ -19,6 +19,16 @@ enum ReportBuilder {
         return Period(interval: interval, title: String(calendar.component(.year, from: date)))
     }
 
+    /// Freier Zeitraum (ganze Tage, beide Tage eingeschlossen; Reihenfolge egal), z. B. für Steuerjahr oder Quartal.
+    static func custom(from: Date, to: Date, calendar: Calendar = .current) -> Period {
+        let a = calendar.startOfDay(for: min(from, to))
+        let lastDay = calendar.startOfDay(for: max(from, to))
+        let end = calendar.date(byAdding: .day, value: 1, to: lastDay) ?? lastDay
+        let title = a.formatted(.dateTime.day().month(.twoDigits).year().locale(WegLanguage.locale)) + "–"
+            + lastDay.formatted(.dateTime.day().month(.twoDigits).year().locale(WegLanguage.locale))
+        return Period(interval: DateInterval(start: a, end: end), title: title)
+    }
+
     /// Fahrten im Zeitraum für ein Fahrzeug, älteste zuerst (gelöschte bleiben als Zeile sichtbar).
     static func trips(_ all: [Trip], vehicleID: String, period: Period) -> [Trip] {
         all.filter { $0.vehicleID == vehicleID && period.interval.contains($0.start) }

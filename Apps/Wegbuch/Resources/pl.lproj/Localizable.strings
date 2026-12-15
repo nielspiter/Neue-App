@@ -325,6 +325,13 @@
 "reminder.odo.title" = "Odczytaj licznik";
 "reminder.odo.text" = "Koniec miesiąca: wpisz stan licznika, aby ciąg był kompletny.";
 "editor.rememberPlace" = "Zapisz cel jako miejsce";
+"report.custom.short" = "Własny";
+"report.custom.title" = "Wybierz okres";
+"report.custom.lastYear" = "Cały rok %@";
+"report.custom.range" = "Od – do";
+"report.custom.from" = "Od";
+"report.custom.to" = "Do";
+"report.custom.apply" = "Pokaż ten okres";
 "merge.title" = "Połączyć przejazdy?";
 "merge.message" = "Następny przejazd (%@–%@) zostanie dołączony. Obie zmiany pozostaną widoczne w dzienniku.";
 "merge.confirm" = "Połącz";

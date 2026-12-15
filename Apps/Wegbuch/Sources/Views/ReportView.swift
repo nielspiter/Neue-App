@@ -11,6 +11,9 @@ struct ReportView: View {
     @State private var pdfURL: URL?
     @State private var csvURL: URL?
     @State private var isVisible = false
+    /// Freier Zeitraum („…“ in der Leiste): Vorjahr oder von–bis.
+    @State private var custom: ReportBuilder.Period?
+    @State private var pickingPeriod = false
 
     /// Drei Vormonate, laufender Monat, Jahr.
     private var periods: [(label: String, period: ReportBuilder.Period)] {
@@ -22,6 +25,7 @@ struct ReportView: View {
             result.append((date.monthShort, ReportBuilder.month(containing: date)))
         }
         result.append((T("report.year"), ReportBuilder.year(containing: now)))
+        if let custom { result.append((T("report.custom.short"), custom)) }
         return result.map { (label: $0.0, period: $0.1) }
     }
 
@@ -41,7 +45,7 @@ struct ReportView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     WegHeader(title: T("tab.report"))
                     periodBar(all.map { $0.label }, selected: index)
-                    summary(period: period, sorted: sorted, totals: totals, sum: sum, isYear: index == all.count - 1)
+                    summary(period: period, sorted: sorted, totals: totals, sum: sum, isYear: index == 4)
                     seal
                     VStack(spacing: 0) {
                         checkLine(done: readingDone, text: T("report.check.reading", period.title))
@@ -64,7 +68,15 @@ struct ReportView: View {
                 prepareFiles()
             }
             .onDisappear { isVisible = false }
-            .onChange(of: "\(index)-\(store.chain.entries.count)-\(vehicle.id)") { _, _ in
+            .sheet(isPresented: $pickingPeriod) {
+                PeriodPicker { period in
+                    custom = period
+                    choice = 5
+                    pdfURL = nil
+                    csvURL = nil
+                }
+            }
+            .onChange(of: "\(index)-\(store.chain.entries.count)-\(vehicle.id)-\(custom?.title ?? "")") { _, _ in
                 if isVisible { prepareFiles() } else { pdfURL = nil; csvURL = nil }
             }
         }
@@ -102,6 +114,14 @@ struct ReportView: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(i == selected ? [.isSelected] : [])
             }
+            Button { pickingPeriod = true } label: {
+                WegIcon(kind: .more, size: 16)
+                    .foregroundStyle(W.mute)
+                    .frame(minWidth: 36, minHeight: 36)
+                    .contentShape(Capsule(style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("report.custom.title"))
         }
         .padding(4)
         .background(W.card, in: Capsule(style: .continuous))
@@ -223,7 +243,7 @@ struct ReportView: View {
     }
 
     private func fileName(_ period: ReportBuilder.Period, _ ext: String) -> String {
-        let safe = period.title.replacingOccurrences(of: " ", with: "-")
+        let safe = period.title.replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: "/", with: "-")
         return "\(T("report.file"))-\(safe).\(ext)"
     }
 }
@@ -247,5 +267,47 @@ struct SplitBar: View {
         .background(W.bg)
         .clipShape(Capsule(style: .continuous))
         .accessibilityHidden(true)
+    }
+}
+
+/// Freier Berichtszeitraum: Vorjahr mit einem Tipp oder „von – bis“ (z. B. abweichendes Wirtschaftsjahr).
+struct PeriodPicker: View {
+    let onPick: (ReportBuilder.Period) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var from: Date = Calendar.current.date(byAdding: .month, value: -3, to: Date()) ?? Date()
+    @State private var to = Date()
+
+    var body: some View {
+        let cal = Calendar.current
+        let lastYear = cal.date(byAdding: .year, value: -1, to: Date()) ?? Date()
+        NavigationStack {
+            Form {
+                Section {
+                    Button(T("report.custom.lastYear", String(cal.component(.year, from: lastYear)))) {
+                        pick(ReportBuilder.year(containing: lastYear))
+                    }
+                }
+                Section(T("report.custom.range")) {
+                    DatePicker(T("report.custom.from"), selection: $from, in: ...Date(), displayedComponents: .date)
+                    DatePicker(T("report.custom.to"), selection: $to, in: ...Date(), displayedComponents: .date)
+                    Button(T("report.custom.apply")) { pick(ReportBuilder.custom(from: from, to: to)) }
+                }
+            }
+            .font(W.font(.body))
+            .scrollContentBackground(.hidden)
+            .wegScreen()
+            .tint(W.ac)
+            .navigationTitle(T("report.custom.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func pick(_ period: ReportBuilder.Period) {
+        onPick(period)
+        dismiss()
     }
 }

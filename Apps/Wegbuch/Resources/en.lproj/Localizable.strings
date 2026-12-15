@@ -325,6 +325,13 @@
 "reminder.odo.title" = "Read your odometer";
 "reminder.odo.text" = "End of the month: enter your odometer reading to keep the chain complete.";
 "editor.rememberPlace" = "Save destination as place";
+"report.custom.short" = "Custom";
+"report.custom.title" = "Choose period";
+"report.custom.lastYear" = "Full year %@";
+"report.custom.range" = "From – to";
+"report.custom.from" = "From";
+"report.custom.to" = "To";
+"report.custom.apply" = "Show this period";
 "merge.title" = "Merge trips?";
 "merge.message" = "The next trip (%@–%@) will be attached. Both changes stay visible in the log.";
 "merge.confirm" = "Merge";

@@ -325,6 +325,13 @@
 "reminder.odo.title" = "Relevez le compteur";
 "reminder.odo.text" = "Fin du mois : saisissez le relevé du compteur pour garder la chaîne complète.";
 "editor.rememberPlace" = "Enregistrer la destination comme lieu";
+"report.custom.short" = "Libre";
+"report.custom.title" = "Choisir la période";
+"report.custom.lastYear" = "Année %@ entière";
+"report.custom.range" = "Du – au";
+"report.custom.from" = "Du";
+"report.custom.to" = "Au";
+"report.custom.apply" = "Afficher cette période";
 "merge.title" = "Fusionner les trajets ?";
 "merge.message" = "Le trajet suivant (%@–%@) sera ajouté. Les deux modifications restent visibles dans le journal.";
 "merge.confirm" = "Fusionner";
