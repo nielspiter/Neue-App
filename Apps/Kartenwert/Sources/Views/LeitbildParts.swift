@@ -276,6 +276,7 @@ struct EditionPicker: View {
                     option.action()
                 } label: { Text(T("choose.yes")) }
                 .buttonStyle(.kwOutline)
+            } second: {
                 Button {
                     Haptics.tick()
                     let next = (asking ?? 0) + 1
