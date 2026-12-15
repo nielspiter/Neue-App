@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Korrektur mit Probestreifen (Platz 1): fünf senkrechte Streifen desselben Fotos in fünf Stufen nebeneinander.
+/// Korrektur mit Probestreifen (Platz 1): fünf senkrechte Streifen desselben Fotos in fünf Stufen nebeneinander,
+/// darunter fünf gleiche Motivausschnitte zum Vergleichen.
 /// Antippen wählt die Stufe; Feinregler nur auf Wunsch.
 struct ProbestreifenView: View {
     @Environment(\.dismiss) private var dismiss
@@ -8,6 +9,8 @@ struct ProbestreifenView: View {
     let art: BefundArt
     @State private var stufen: [Korrektur] = []
     @State private var bilder: [UIImage] = []
+    /// Fünf gleiche Motivausschnitte (Gesicht bzw. Bildmitte) in den fünf Stufen – damit die Stufen wirklich vergleichbar sind (Claude + Astra, Runde 1).
+    @State private var proben: [UIImage] = []
     @State private var gewaehlt = 2
     @State private var fein = false
     @State private var feinWert = 0.0
@@ -34,6 +37,10 @@ struct ProbestreifenView: View {
 
             streifen
                 .padding(.top, 8)
+
+            probenReihe
+                .padding(.horizontal, 18)
+                .padding(.top, 10)
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("streifen.wahl", BefundText.streifen[gewaehlt]))
@@ -104,7 +111,46 @@ struct ProbestreifenView: View {
                 }
             }
         }
-        .frame(maxHeight: 440)
+        .frame(maxHeight: 380)
+    }
+
+    private var probenReihe: some View {
+        HStack(spacing: 6) {
+            ForEach(0..<proben.count, id: \.self) { i in
+                Button { gewaehlt = i } label: {
+                    VStack(spacing: 4) {
+                        Image(uiImage: proben[i])
+                            .resizable()
+                            .scaledToFill()
+                            .frame(maxWidth: .infinity, minHeight: 60, maxHeight: 60)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .stroke(i == gewaehlt ? Farbe.cyan : Farbe.linie, lineWidth: i == gewaehlt ? 2.5 : 1))
+                        Text(BefundText.streifen[i])
+                            .font(.system(.footnote, design: .rounded))
+                            .foregroundStyle(i == gewaehlt ? Farbe.tinte : Farbe.leise)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHidden(true)
+            }
+        }
+    }
+
+    /// Ausschnitt um das Gesicht (bei Licht-Befunden) oder die Bildmitte.
+    private func ausschnitt(_ bild: UIImage) -> UIImage {
+        guard let cg = bild.cgImage else { return bild }
+        let w = CGFloat(cg.width), h = CGFloat(cg.height)
+        var rahmen = CGRect(x: w * 0.3, y: h * 0.3, width: w * 0.4, height: h * 0.4)
+        if art != .horizont, let g = pruefung.messung?.gesichtRahmen, g.width > 0 {
+            // Vision misst von unten links, das Bild beginnt oben links.
+            rahmen = CGRect(x: g.minX * w, y: (1 - g.maxY) * h, width: g.width * w, height: g.height * h)
+                .insetBy(dx: -g.width * w * 0.6, dy: -g.height * h * 0.6)
+        }
+        rahmen = rahmen.intersection(CGRect(x: 0, y: 0, width: w, height: h)).integral
+        guard !rahmen.isEmpty, let teil = cg.cropping(to: rahmen) else { return bild }
+        return UIImage(cgImage: teil)
     }
 
     /// Fünf Stufen um den Vorschlag (oder um den Feinregler-Wert) berechnen.
@@ -123,6 +169,7 @@ struct ProbestreifenView: View {
         stufen = Korrektur.probestreifen(basis, art: art)
         let klein = Bildwerk.verkleinert(vorschau, kante: 900)
         bilder = stufen.compactMap { Bildwerk.ui(Bildwerk.labor.anwenden($0, auf: klein)) }
+        proben = bilder.map(ausschnitt)
     }
 
     private func uebernehmen() {
