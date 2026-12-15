@@ -25,6 +25,16 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker: t
   Neuer Prüflauf 49390977284 (Lauf-Zweig neu gesetzt) prüft das. Nächste Runde laut SOLL 9c: Freitextsuche, Abgabe-Sperre, Kurz-Tipp.
 - Astra: kein Ergebnis für frage-name-fuehrerschein-1 / frage-design-fuehrerschein-entwurf-1 bisher; nur dispatchen, wenn kein Konzept-Gegenlesen läuft.
 
+## Stand Teil 5 (15.12. ~05:00 Wien)
+- Design v2 **gebaut** (Commit 63d134ae): TodayView = V4 (Satz „Noch **N Fragen**, dann ist die Etappe geschafft“, gegliederte Leiste LegBar,
+  Abschnitte Wiederholen/Neu: Thema, Prüfungsreife erst nach 1. Übungsprüfung = Leerzustand, Knopf unten fest „Weiter mit Frage N“);
+  Store merkt den Tagesfortschritt (legDay/legTotal/legDone, optional = alte Lernstände laden weiter; nur Etappen-Runden zählen, Test testLegProgress).
+  TopicsView = Astra-a (TrackStations: gewundene Strecke neu/unsicher/fast/sicher + Fahne, Antippen = Station üben; „Nach Thema“-Chips;
+  „Alle Themen“ klappt Suche, Themen-Fahrbahnen, Filter auf). SignsView-Ergebnis = Astra-a („Schild erkannt“, Neu scannen, gezeichnetes Zeichen
+  neben Nummer/Name/Erkennung, Bedeutung, eigenes Foto „wird nicht gespeichert“, passende Fragen, „Falsches Schild erkannt?“ mit Hinweis).
+  Frage: „Mehrere Antworten möglich – tippe alle richtigen an“. +23 Texte (8 Sprachen, 205 Schlüssel). Kein Violett (Tinte + Leuchtstift).
+- Prüflauf **49451452794** (Lauf-Zweig neu gesetzt) prüft das. Rot → Log lesen, auf claude/fuehrerschein-leitbild beheben, Lauf-Zweig neu setzen.
+
 ## Für den Nachfolger „… (Teil 5)“ (Stand 15.12. ~04:10 Wien = 03:10 UTC)
 Prüflauf 49443440400 **GRÜN** (Ergebnis-Regel). Name: Astra Runde 3 bestätigt **Etavo + Etappen-E** → Namenssuche abgeschlossen (nur noch Markenprüfung = Hürde).
 Design v2 entschieden (entwuerfe/abstimmung-v2.md, letzter Abschnitt): **Heute → V4**, **Themen → Astra-a „Lernstrecke“**, **Kamera → Astra-a „Schild verstanden“**;
