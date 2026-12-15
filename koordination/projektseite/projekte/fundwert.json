@@ -295,8 +295,8 @@
    "phase": "Bau",
    "titel": "Bildschirme nach Platz 1 umbauen (Aufnahme, Ergebnis, Sammlung mit Registern, Fragen je Stück, Stammblatt)",
    "status": "laeuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Start als Fundbuch, Ergebnis aufklappbar mit „Geschätzter Privatverkauf · Sicherheit“, Fragen als Anfragezettel gebaut (Lauf 49345759957 grün); offen: Aufnahme „Foto 2 · freiwillig“, Profil; Zusatzfotos „Foto 2 · freiwillig“, Antworten gegliedert (Rezept)",
+   "datum": "2026-12-15",
+   "ergebnis": "Bildschirme nach dem gewählten Entwurf (Wertklammer Orange): Start „Dein Fundbuch“, Wertspanne in Klammern (passt sich an), Sammlungs-Summe, ehrliche KI-Antworten; Rest: Zusatzfoto-Hinweis je Objektart.",
    "link": "",
    "stunden": 4.0
   },
@@ -509,7 +509,7 @@
    "stunden": 1.5
   }
  ],
- "aktualisiert": "2026-12-15 03:30",
+ "aktualisiert": "2026-12-15 04:10",
  "von": "Konto 2 (Teil 4)",
  "links": [
   {
