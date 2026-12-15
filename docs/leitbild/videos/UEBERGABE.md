@@ -3,6 +3,9 @@
 ## ANTWORT INHABER 14.12. ~23:10 Wien: Kostenbremse bleibt bei 250 $ (NICHT anheben). Keine weiteren bezahlten Auswertungen. Jetzt nur noch kostenlose Schritte: BILDSCHIRME.md/ZUSAMMENFASSUNG.md aus vorhandenen video-*.md (ohne Gemini-Aufrufe über der Bremse), Meldung „KATALOG <App>“. Selbstlauf danach abschalten (update_trigger enabled=false). Siehe koordination/SOLL.md Nachtrag 23:10.
 
 
+## STAND 15.12.2026 ~14:15 UTC (Selbstlauf, Endphase)
+- Kataloge 35/44 fertig. Claude-Wochengrenze Konto 1 seit ~04:30 UTC, frei ab 16.12. 10:00 UTC – danach restliche Kataloge (4 je Stunde) weiter.
+
 ## STAND 15.12.2026 ~00:40 UTC (Selbstlauf, Endphase)
 - Keine bezahlten Läufe mehr (Inhaber 23:10). Kataloge BILDSCHIRME.md: 19 von 44 Ordnern fertig. Restliche schreibt Claude (Helfer je Ordner, Vorbild Wandklar),
   4 je Stunde, alphabetisch. Hinweis: Selbstlauf-Text sagt noch „lauf.py starten“ – NICHT tun (Umstellen des Auftrags brauchte Freigabe, kam nicht an).

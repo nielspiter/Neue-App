@@ -26,3 +26,4 @@ Zeit · Konto · Anweisung (wörtlich, gekürzt) · Ergebnis. Neueste unten.
 - 2026-12-15 ~02:35 Wien · Konto 1 (Selbstlauf 01:11 UTC) · Kataloge Blattkunde, Blutdruck, Fangbuch, Fundwert von Claude geschrieben (ohne Gemini).
 - 2026-12-15 ~03:45 Wien · Konto 1 (Selbstlauf 02:11 UTC) · Kataloge GainPlate, Hausrunde, JagdKarte, Kartenwert von Claude geschrieben (ohne Gemini).
 - 2026-12-15 ~04:35 Wien · Konto 1 (Selbstlauf 03:11 UTC) · Kataloge Lichtprobe, Lichtung, Mitklage, Monatsrest von Claude geschrieben (ohne Gemini).
+- 2026-12-15 ~15:15 Wien · Konto 1 · Kataloge Notenpult, Paketlotse, Pendelplan, Schaltpult gesichert (Helfer hatten Dateien vor der Wochengrenze fertig). Pause bis 16.12. 10:00 UTC.
