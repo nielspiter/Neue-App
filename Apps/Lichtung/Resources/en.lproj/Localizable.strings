@@ -243,3 +243,8 @@
 "why.reservation" = "Reservation until %@ – over";
 "why.ticket" = "Event on %@ – over";
 "why.voucher" = "valid until %@";
+"start.group.safe" = "Safe to remove";
+"start.group.check" = "Quick check";
+"start.group.big" = "Large";
+"start.saldo.note" = "Could go – sum of file sizes. How much space is really freed depends on iCloud and “Recently Deleted”.";
+"start.saldo.a11y" = "Could go: %@";

@@ -243,3 +243,8 @@
 "why.reservation" = "Rezerwacja do %@ – minęła";
 "why.ticket" = "Wydarzenie %@ – minęło";
 "why.voucher" = "ważny do %@";
+"start.group.safe" = "Do usunięcia bez obaw";
+"start.group.check" = "Szybko sprawdź";
+"start.group.big" = "Duże";
+"start.saldo.note" = "Może zniknąć – suma rozmiarów plików. Ile miejsca naprawdę się zwolni, zależy od iCloud i „Ostatnio usunięte”.";
+"start.saldo.a11y" = "Może zniknąć: %@";

@@ -64,8 +64,16 @@ struct StartView: View {
         return all
     }
 
+    /// Gruppen des Saldos: sicher weg · kurz prüfen · groß (Entwürfe Fassung 2, Start c2 „Kontoauszug“).
+    static let groups: [(key: String, areas: [AreaKind])] = [
+        ("start.group.safe", [.expired]),
+        ("start.group.check", [.series, .duplicates, .oldScreenshots]),
+        ("start.group.big", [.videos]),
+    ]
+
     private func content(_ report: LibraryReport) -> some View {
         let order = Self.order(report, goal: OnboardingStore.load()["goal"])
+        let total = report.proposedBytes + report.bytes(.videos)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
@@ -83,42 +91,59 @@ struct StartView: View {
                     limitedHint.padding(.bottom, 12)
                 }
 
-                if let next = order.first {
-                    NextBlock(area: next, index: 1, total: order.count, report: report) {
-                        path.append(.area(next))
-                    }
-                } else {
+                if order.isEmpty {
                     emptyBlock
-                }
+                } else {
+                    Text(Fmt.bytes(total))
+                        .lFont(.display(52))
+                        .foregroundStyle(LStyle.fg)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .accessibilityLabel(T("start.saldo.a11y", Fmt.bytes(total)))
+                    Text(T("start.saldo.note")).textRole(.note).foregroundStyle(LStyle.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 6)
+                    MBRuler(segments: (LibraryReport.counted + [.videos]).map { RulerSegment(area: $0, bytes: report.bytes($0)) })
+                        .padding(.top, 16)
 
-                if order.count > 1 {
-                    Text(T("start.after")).lFont(.label).foregroundStyle(LStyle.mute)
-                        .padding(.top, 22)
-                    MBRuler(segments: LibraryReport.counted.map { RulerSegment(area: $0, bytes: report.bytes($0)) })
-                        .padding(.vertical, 8)
-                    ForEach(Array(order.dropFirst().enumerated()), id: \.element) { offset, area in
-                        Button { path.append(.area(area)) } label: {
-                            AreaRow(number: offset + 2, area: area, report: report)
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Self.groups, id: \.key) { group in
+                            let areas = group.areas.filter { report.count($0) > 0 }
+                            if !areas.isEmpty {
+                                Text(T(group.key)).lFont(.label)
+                                    .foregroundStyle(group.key == "start.group.safe" ? LStyle.ac : LStyle.mute)
+                                    .padding(.top, 14)
+                                ForEach(areas, id: \.self) { area in
+                                    Button { path.append(.area(area)) } label: {
+                                        AreaRow(area: area, report: report)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
                         }
-                        .buttonStyle(.plain)
+                    }
+                    .lCard(padding: 16)
+                    .padding(.top, 20)
+
+                    if let next = order.first {
+                        Button { path.append(.area(next)) } label: {
+                            Text(T("start.check")).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(LButtonStyle(kind: .black))
+                        .padding(.top, 16)
                     }
                 }
-                HStack {
-                    Spacer()
-                    Text(T("start.total", Fmt.bytes(report.proposedBytes)))
-                        .lFont(.mono(12, .medium)).foregroundStyle(LStyle.mute)
-                }
-                .padding(.top, 10)
 
                 Button(action: onPass) {
                     HStack {
                         Text(T("start.pass", report.passOrder.count, Fmt.month(.now))).textRole(.bodyStrong)
-                        Image(systemName: "arrow.right").foregroundStyle(LStyle.ac)
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(LStyle.ac)
                     }
                     .foregroundStyle(LStyle.fg)
+                    .lCard(padding: 16)
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 22)
+                .padding(.top, 12)
 
                 Text(T("start.footer", Fmt.number(report.scannedCount), Fmt.bytes(report.scannedBytes)))
                     .textRole(.note).foregroundStyle(LStyle.mute)
@@ -126,6 +151,7 @@ struct StartView: View {
             }
             .padding(.horizontal, LStyle.gutter)
             .padding(.top, 12)
+            .padding(.bottom, 24)
         }
         .refreshable { await store.scan() }
     }
@@ -155,80 +181,34 @@ struct StartView: View {
     }
 }
 
-/// Großer Block „ALS NÄCHSTES · 1 VON 5“.
-private struct NextBlock: View {
+/// Buchungszeile des Saldos: Titel, Grund, −MB; bei Abgelaufenem drei kleine Vorschaubilder darunter.
+private struct AreaRow: View {
     let area: AreaKind
-    let index: Int
-    let total: Int
     let report: LibraryReport
-    let onOpen: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(T("start.next", index, total)).lFont(.label).foregroundStyle(LStyle.mute)
-            Text(AreaText.headline(area, report)).lFont(.head(30)).foregroundStyle(LStyle.fg)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(AreaText.detail(area, report)).textRole(.body).foregroundStyle(LStyle.fg)
-            preview
-                .frame(height: 120)
-                .padding(.vertical, 6)
-            HStack(alignment: .bottom) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(Fmt.bytes(report.bytes(area))).lFont(.mono(30, .heavy)).foregroundStyle(LStyle.fg)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    Text(AreaText.effort(area, report)).textRole(.note).foregroundStyle(LStyle.mute)
+                    Text(area.title).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
+                    Text(AreaText.detail(area, report)).textRole(.note).foregroundStyle(LStyle.mute)
                 }
                 Spacer(minLength: 8)
-                Button(T("start.check"), action: onOpen)
-                    .buttonStyle(LButtonStyle(kind: .red))
+                Text("−" + Fmt.bytes(report.bytes(area)))
+                    .lFont(.mono(16, .semibold))
+                    .foregroundStyle(area == .expired ? LStyle.ac : LStyle.fg)
             }
-        }
-        .padding(18)
-        .lEdge()
-    }
-
-    /// Vorschau: drei Beispiele des Bereichs, bei Abgelaufenem mit Stempel.
-    @ViewBuilder
-    private var preview: some View {
-        let items = AreaText.previewItems(area, report)
-        HStack(spacing: 8) {
-            ForEach(Array(items.prefix(3).enumerated()), id: \.element.id) { offset, item in
-                AssetThumb(item: item)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 112)
-                    .lEdge()
-                    .overlay(alignment: .bottomTrailing) {
-                        if area == .expired, offset == items.prefix(3).count - 1 {
-                            Stamp(text: T("stamp.expiredPlain"), size: 11).padding(6)
-                        }
+            if area == .expired {
+                HStack(spacing: 8) {
+                    ForEach(AreaText.previewItems(area, report).prefix(3)) { item in
+                        AssetThumb(item: item)
+                            .frame(width: 48, height: 64)
+                            .lEdge(radius: 8)
                     }
-                    .rotationEffect(.degrees(Double(offset - 1) * 2))
+                }
             }
-            if items.isEmpty { Spacer() }
-        }
-    }
-}
-
-/// Zeile der Liste „DANACH“: Nummer, Titel, Grund, MB.
-private struct AreaRow: View {
-    let number: Int
-    let area: AreaKind
-    let report: LibraryReport
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text("\(number)").lFont(.mono(13, .bold)).foregroundStyle(LStyle.mute)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(area.title).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-                Text(AreaText.detail(area, report)).textRole(.note).foregroundStyle(LStyle.mute)
-            }
-            Spacer(minLength: 8)
-            Text(Fmt.bytes(report.bytes(area)))
-                .lFont(.mono(14, .bold))
-                .foregroundStyle(area == .videos ? LStyle.mute : LStyle.fg)
         }
         .padding(.vertical, 12)
-        .overlay(alignment: .bottom) { ThinRule() }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint(T("start.check"))

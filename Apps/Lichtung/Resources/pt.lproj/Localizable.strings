@@ -243,3 +243,8 @@
 "why.reservation" = "Reserva até %@ – passou";
 "why.ticket" = "Evento a %@ – passou";
 "why.voucher" = "válido até %@";
+"start.group.safe" = "Pode sair";
+"start.group.check" = "Ver rapidamente";
+"start.group.big" = "Grandes";
+"start.saldo.note" = "Pode sair – soma dos tamanhos dos ficheiros. O espaço realmente libertado depende do iCloud e de «Apagados recentemente».";
+"start.saldo.a11y" = "Pode sair: %@";

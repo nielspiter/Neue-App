@@ -243,3 +243,8 @@
 "why.reservation" = "Reservering tot %@ – voorbij";
 "why.ticket" = "Op %@ – voorbij";
 "why.voucher" = "geldig tot %@";
+"start.group.safe" = "Kan zeker weg";
+"start.group.check" = "Even nakijken";
+"start.group.big" = "Groot";
+"start.saldo.note" = "Kan weg – som van de bestandsgroottes. Hoeveel ruimte echt vrijkomt, hangt af van iCloud en ‘Recent verwijderd’.";
+"start.saldo.a11y" = "Kan weg: %@";
