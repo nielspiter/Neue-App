@@ -551,7 +551,7 @@
    "titel": "Projektstandard Design 23:25 (hell, feine Karten, SF Pro, Akzent Gelb): alle Bildschirme umstellen, Entwurfs-Frage v2, Blindtest Claude + Astra",
    "status": "in Arbeit",
    "datum": "2026-12-15",
-   "ergebnis": "Akzent Gelb reserviert; Grundlage (Farben, Schrift, Karten), Plus-Menü, Ansitz, Hinweise umgestellt. Offen: Karte, Abschuss, Strecke, Ich, Symbol, Blindtest. App-Symbol (Hochsitz, Gelb/Schwarz) eingebaut; sichtbarer Name VentoMap. Karte mit Wind-Kopf und Sitz-Ampel-Reihe.",
+   "ergebnis": "Akzent Gelb reserviert; Grundlage (Farben, Schrift, Karten), Plus-Menü, Ansitz, Hinweise umgestellt. Offen: Karte, Abschuss, Strecke, Ich, Symbol, Blindtest. App-Symbol (Hochsitz, Gelb/Schwarz) eingebaut; sichtbarer Name VentoMap. Karte mit Wind-Kopf und Sitz-Ampel-Reihe. Strecke mit großer Zahl und Aufschlüsselung.",
    "link": "koordination/DESIGN_STANDARD.md",
    "stunden": 6
   }
@@ -629,6 +629,10 @@
  "verlauf": [
   {
    "datum": "2026-12-15",
+   "text": "Strecke: große Stückzahl, je Wildart Balken mit Aufschlüsselung nach Geschlecht und Alter."
+  },
+  {
+   "datum": "2026-12-15",
    "text": "Startbildschirm Karte: Wind und Büchsenlicht oben, passende Sitze als Reihe unten (heller Stil)."
   },
   {
@@ -692,6 +696,6 @@
    "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
   }
  ],
- "aktualisiert": "2026-12-15T02:05:00Z",
+ "aktualisiert": "2026-12-15T02:35:00Z",
  "von": "1 App-Programmierung › Jagd-Karte (Konto 2)"
 }
