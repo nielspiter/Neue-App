@@ -1,6 +1,6 @@
 {
  "id": "schwangerschaft",
- "stand": "Testversion „Mamora“ mit neuem Aussehen, Namen und Symbol ist auf TestFlight. Vorsorge-Fahrplan gebaut, Prüflauf wartet. Astra prüft Name und Logo.",
+ "stand": "Die App heißt jetzt Trinota (Einigung mit Astra), neues Symbol „Heft mit T-Stempel“. Aussehen „Mutterpass“ mit Astra abgestimmt. Neue Testversion folgt nach dem Prüflauf.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
  "fortschritt": 70,
@@ -419,9 +419,9 @@
   },
   {
    "titel": "Astra entwirft selbst (je Bildschirm 2 Varianten + 1 Grundstil, SOLL.md 18:35), danach gemeinsame Wahl über alle Entwürfe",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "12 Varianten + Grundstil Nachtmaß gerendert; gemeinsame Wahl Runde 2 läuft"
+   "ergebnis": "Einigung Runde 2: Mutterpass bleibt, Sicherheits-Aufbau aus Astras Entwürfen übernommen"
   },
   {
    "titel": "Internationaler Name, Markenidee und Logo (SOLL.md 19:40/19:50)",
@@ -438,15 +438,21 @@
   },
   {
    "titel": "Name und Logo mit Astra abstimmen (Runde 1)",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Runde 1: Astra Trinota, Claude-Prüfer Nidario; Mamora zurückgezogen; Runde 2 läuft"
+   "ergebnis": "Einigung Runde 2: Trinota, Logo Trimesterheft mit T-Stempel"
   },
   {
    "titel": "Testversion Mamora auf TestFlight",
    "status": "erledigt",
    "datum": "2026-12-14",
    "ergebnis": "Hochgeladen (Lauf 49390601843): neues Aussehen, Name Mamora, neues Symbol"
+  },
+  {
+   "titel": "Testversion Trinota (mit Vorsorge-Fahrplan) auf TestFlight",
+   "status": "in Arbeit",
+   "datum": "2026-12-15",
+   "ergebnis": ""
   }
  ],
  "ergebnisse": [
