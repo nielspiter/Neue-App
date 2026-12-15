@@ -80,3 +80,11 @@ Einschränkung: Die Grundstile unterscheiden sich sichtbar, die Urheberschaft is
 Grundstil „Bonschiene“ (Rot, Papier/Bons, Zackenkante, Mono-Großbuchstaben, dunkle Bänder) widerspricht dem Standard (hell, leicht, wie Cal AI). Neu: Entwürfe v3
 (`entwuerfe/v3/`, 3 helle Grundstile, Platz 1 je Bildschirm aus Runde 1–3 abgeleitet, Übernahmen Astra) + Astra entwirft nach Standard (`frage-design-rezepte-entwurf-2`);
 danach Blindtest nach DESIGN_STANDARD §4 (Claude-Prüfer + Astra), bis 3 Runden, Platz 1 ohne Rückfrage einbauen. Aufbau-Entscheidungen aus Runde 1–3 bleiben gültig.
+
+## v3 (Projektstandard) – Runde 1 und 2, 15.12.
+- Runde 1: Claude-Prüfer bestanden (knapp), Astra (`frage-design-rezepte-4`): (b) „KI“ → nicht bestanden (keine Genusswirkung, Karten-Baukasten, Platzhalter, schwerer Kochmodus).
+- Runde 2 (Speise-Zeichnungen, weniger Karten, Kochmodus hell): Claude-Prüfer (`v3/blindtest-r2-claude.md`) bestanden, keine hohen Einwände;
+  Blindwahl gegen Astras eigenen Entwurf (`astra-v3/`, Schlüssel `v3/blind-schluessel.json`): unser Entwurf 6/8 (Start, Speichern, Rezept, Kochmodus, Plan, Kochbücher),
+  Astra Prüfen und Einkauf → Übernahmen: Verzweigung der Herkunft im Einkauf, Rückfrage-Knöpfe, „Bildschirm bleibt an“.
+- Astra Runde 2 (`frage-design-rezepte-5`) und Symbol (`frage-logo-rezepte-1`): **nachholen** – OpenAI-Guthaben leer (insufficient_quota, 15.12. ca. 02:50 UTC), gemeldet.
+  Bis dahin gilt Runde 2 + Übernahmen als **vorläufiger** Platz 1 (SOLL.md 23:40 Nr. 4) und wird eingebaut.
