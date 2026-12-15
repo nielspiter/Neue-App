@@ -305,6 +305,11 @@
 "field.km.gps" = "Kilometers (locatie)";
 "paywall.b.auto" = "Ritten automatisch herkennen";
 "editor.returnTrip" = "Terugrit toevoegen";
+"editor.merge" = "Samenvoegen met volgende rit (tot %@)";
+"merge.title" = "Ritten samenvoegen?";
+"merge.message" = "De volgende rit (%@–%@) wordt toegevoegd. Beide wijzigingen blijven zichtbaar in het logboek.";
+"merge.confirm" = "Samenvoegen";
+"reason.merged" = "Samengevoegd";
 "editor.split" = "Rit splitsen";
 "editor.more.footer" = "Terugrit: vertrek en bestemming omgedraaid, gegevens overgenomen. Splitsen: bijv. een privéstop tijdens een zakelijke rit.";
 "split.km" = "Kilometers tot de stop";

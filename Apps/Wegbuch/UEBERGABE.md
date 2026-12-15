@@ -4,6 +4,12 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~02:50 Wien (Konto 2, Teil 4): **Video-Lücke 5 gebaut** (nicht kompiliert): Fahrten zusammenführen. Regeln
+  `Rules.mergeCandidate` (nächste Fahrt desselben Fahrzeugs, Pause ≤ 30 Min.) und `Rules.merge` (Start der ersten, Ende/Ziel/Tacho-Ende der
+  zweiten, fehlende Angaben ergänzt, Standort-km addiert); `LogbookStore.merge` schreibt Korrekturzeile „Zusammengeführt“ und löscht die zweite
+  mit demselben Vermerk (beides im Protokoll). Knopf „Mit nächster Fahrt zusammenführen (bis …)“ im Fahrt-Blatt mit Rückfrage
+  (`confirmationDialog(…presenting:)`). 5 Texte × 8 Sprachen, 3 Tests. **Nächste Schritte:** Astra v2 abholen; Video-Lücke 4 Routen-km (MapKit);
+  Store-Markenzeile; Prüflauf, sobald `Wegbuch` in `scripts/aktive_apps.txt`.
 - 15.12.2026 ~02:30 Wien (Konto 2, Teil 4): **Video-Lücke 3 gebaut** (nicht kompiliert): Anlass zum Antippen + Partner-Vorschläge.
   Regeln `Rules.reasonChips` (bis 3 zuletzt benutzte Anlässe geschäftlicher Fahrten + 5 feste: Kundentermin, Besprechung, Material holen,
   Baustelle, Bank/Steuerbüro; höchstens 6, ohne Doppelte) und `Rules.partnerSuggestions` (aus Fahrten und Orten, enthält Eingabe, häufigste zuerst, 3).

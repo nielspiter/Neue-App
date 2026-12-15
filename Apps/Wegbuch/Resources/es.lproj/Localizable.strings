@@ -305,6 +305,11 @@
 "field.km.gps" = "Kilómetros (ubicación)";
 "paywall.b.auto" = "Detección automática de viajes";
 "editor.returnTrip" = "Añadir viaje de vuelta";
+"editor.merge" = "Unir con el siguiente viaje (hasta %@)";
+"merge.title" = "¿Unir viajes?";
+"merge.message" = "Se añadirá el siguiente viaje (%@–%@). Ambos cambios quedan visibles en el registro.";
+"merge.confirm" = "Unir";
+"reason.merged" = "Unido";
 "editor.split" = "Dividir viaje";
 "editor.more.footer" = "Vuelta: origen y destino intercambiados, datos copiados. Dividir: p. ej. una parada privada en un viaje de trabajo.";
 "split.km" = "Kilómetros hasta la parada";

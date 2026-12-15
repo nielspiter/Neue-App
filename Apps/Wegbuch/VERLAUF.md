@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-15 ~02:50 Wien · Konto 2 (Teil 4) · gleiche Runde, nächster Schritt · Video-Lücke 5: Fahrten zusammenführen (Regeln, Knopf mit Rückfrage im Fahrt-Blatt, Protokollvermerk, 5 Texte × 8 Sprachen, 3 Tests; nicht kompiliert).
 - 2026-12-15 ~02:30 Wien · Konto 2 (Teil 4) · Wecker „Stündliche Runde“ · Video-Lücke 3: Anlass zum Antippen und Geschäftspartner-Vorschläge im Einordnen und im Fahrt-Blatt (Regeln, Pillenreihe, 6 Texte × 8 Sprachen, 3 Tests; nicht kompiliert).
 - 2026-12-15 ~01:45 Wien · Konto 2 (Teil 3 endet) · Startauftrag Punkt 6 („Ab ca. 150.000 Tokens … Nachfolger starten“) · Nachfolger Teil 4 = session_017o49zCi6gFuHaoppVonU7B; neuer Wecker trig_01SUmgMhYxdPpWnQBa2sUBvT (stündlich :27) weckt Teil 4. Alter Wecker trig_01Gzs9qrN9VRrcXwLPAjQvd7 (weckt Teil 3) ließ sich nicht löschen (Freigabe fehlt) – Teil 3 arbeitet nicht mehr; der Inhaber kann ihn unter „Geplante Aufgaben“ löschen.
 - 2026-12-15 ~01:15 Wien · Konto 2 (Teil 3) · Wecker 23:27 + auftraege.md 23:25 „PROJEKTSTANDARD DESIGN … ALLE Designs jetzt überarbeiten – weiße/kühl-helle Grundlage wie Cal AI …“ · App auf hellen Kobalt-Stil umgebaut, Akzent reserviert, Name-Runde 2 abgeschlossen (Kilovia bleibt), Entwürfe v2 laufen.

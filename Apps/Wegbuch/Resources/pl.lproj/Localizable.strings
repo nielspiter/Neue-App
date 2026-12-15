@@ -305,6 +305,11 @@
 "field.km.gps" = "Kilometry (lokalizacja)";
 "paywall.b.auto" = "Automatyczne wykrywanie przejazdów";
 "editor.returnTrip" = "Dodaj powrót";
+"editor.merge" = "Połącz z następnym przejazdem (do %@)";
+"merge.title" = "Połączyć przejazdy?";
+"merge.message" = "Następny przejazd (%@–%@) zostanie dołączony. Obie zmiany pozostaną widoczne w dzienniku.";
+"merge.confirm" = "Połącz";
+"reason.merged" = "Połączono";
 "editor.split" = "Podziel przejazd";
 "editor.more.footer" = "Powrót: start i cel zamienione, dane skopiowane. Podział: np. prywatny postój w trakcie przejazdu służbowego.";
 "split.km" = "Kilometry do postoju";

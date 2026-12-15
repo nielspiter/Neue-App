@@ -423,6 +423,45 @@ enum Rules {
         }
         return (first, second)
     }
+
+    // MARK: Zusammenführen (Video-Lücke 5: kurzer Halt teilt eine Fahrt)
+
+    /// Größte Pause zwischen zwei Fahrten, die noch zusammengeführt werden dürfen (30 Minuten).
+    static let mergeMaxGap: Double = 30 * 60
+
+    /// Nächste Fahrt desselben Fahrzeugs, die direkt (höchstens 30 Min. Pause) auf `trip` folgt; `nil`, wenn keine passt.
+    static func mergeCandidate(after trip: Trip, in trips: [Trip]) -> Trip? {
+        guard !trip.deleted else { return nil }
+        return trips
+            .filter { !$0.deleted && $0.id != trip.id && $0.vehicleID == trip.vehicleID
+                && $0.startTime >= trip.endTime && $0.startTime - trip.endTime <= mergeMaxGap }
+            .min(by: { $0.startTime < $1.startTime })
+    }
+
+    /// Eine Fahrt aus zwei: Start von `first`, Ende von `second`. Zweck, Anlass und Partner von `first`, fehlende aus
+    /// `second`; Tachostand Ende aus `second` (sonst Ende + Strecke von `second`); Standort-km zusammengezählt.
+    static func merge(_ first: Trip, with second: Trip) -> Trip {
+        var next = first
+        next.endTime = max(first.endTime, second.endTime)
+        next.to = second.to
+        if next.purpose == nil { next.purpose = second.purpose }
+        if next.reason.trimmed.isEmpty { next.reason = second.reason }
+        if next.partner.trimmed.isEmpty { next.partner = second.partner }
+        if next.detour.trimmed.isEmpty { next.detour = second.detour }
+        let notes = [first.note.trimmed, second.note.trimmed].filter { !$0.isEmpty }
+        next.note = notes.joined(separator: " · ")
+        if first.odoStart != nil {
+            if let end = second.odoEnd {
+                next.odoEnd = end
+            } else if let end = first.odoEnd {
+                next.odoEnd = end + second.distance
+            }
+        }
+        if first.gpsKm != nil || second.gpsKm != nil {
+            next.gpsKm = (first.gpsKm ?? first.distance) + (second.gpsKm ?? second.distance)
+        }
+        return next
+    }
 }
 
 /// „Rückgängig“ nach dem Einordnen (Wisch, „Alle bestätigen“): Einordnungen warten `undoSeconds` Sekunden, bevor sie

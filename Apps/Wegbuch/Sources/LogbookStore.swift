@@ -243,6 +243,15 @@ final class LogbookStore {
         return add(parts.1, now: now)
     }
 
+    /// Führt eine Fahrt mit der direkt folgenden zusammen: die erste wird zur ganzen Fahrt (Korrekturzeile
+    /// „Zusammengeführt“), die zweite gilt als gelöscht mit demselben Vermerk – beides bleibt im Protokoll sichtbar.
+    @discardableResult
+    func merge(_ first: Trip, with second: Trip, now: Date = .now) -> Bool {
+        let merged = Rules.merge(first, with: second)
+        guard update(merged, reason: T("reason.merged"), now: now) else { return false }
+        return delete(second, reason: T("reason.merged"), now: now)
+    }
+
     /// Löschen bleibt sichtbar: Korrekturzeile mit Vermerk „gelöscht“.
     @discardableResult
     func delete(_ trip: Trip, reason: String, now: Date = .now) -> Bool {

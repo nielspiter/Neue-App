@@ -305,6 +305,11 @@
 "field.km.gps" = "Chilometri (posizione)";
 "paywall.b.auto" = "Rilevamento automatico dei viaggi";
 "editor.returnTrip" = "Aggiungi ritorno";
+"editor.merge" = "Unisci al viaggio successivo (fino a %@)";
+"merge.title" = "Unire i viaggi?";
+"merge.message" = "Il viaggio successivo (%@–%@) verrà aggiunto. Entrambe le modifiche restano visibili nel registro.";
+"merge.confirm" = "Unisci";
+"reason.merged" = "Unito";
 "editor.split" = "Dividi viaggio";
 "editor.more.footer" = "Ritorno: partenza e destinazione invertite, dati copiati. Dividi: ad es. una sosta privata durante un viaggio di lavoro.";
 "split.km" = "Chilometri fino alla sosta";

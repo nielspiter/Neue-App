@@ -305,6 +305,11 @@
 "field.km.gps" = "Distance (location)";
 "paywall.b.auto" = "Detect trips automatically";
 "editor.returnTrip" = "Add return trip";
+"editor.merge" = "Merge with next trip (to %@)";
+"merge.title" = "Merge trips?";
+"merge.message" = "The next trip (%@–%@) will be attached. Both changes stay visible in the log.";
+"merge.confirm" = "Merge";
+"reason.merged" = "Merged";
 "editor.split" = "Split trip";
 "editor.more.footer" = "Return trip: start and destination swapped, details copied. Split: e.g. a private stop during a business trip.";
 "split.km" = "Kilometres to the stop";

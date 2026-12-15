@@ -614,4 +614,34 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(Set(found), ["Müller GmbH", "Mülheim AG", "Mühlenwerk"])
         XCTAssertTrue(Rules.partnerSuggestions(typed: "Schmidt", history: [d], places: []).isEmpty)
     }
+
+    // MARK: Zusammenführen (Video-Lücke 5)
+
+    func testMergeCandidateIsNextTripWithinThirtyMinutes() {
+        let a = trip(date(2026, 12, 7, 9), minutes: 20, to: "Bäcker")
+        let b = trip(date(2026, 12, 7, 9).addingTimeInterval(25 * 60), minutes: 30, to: "Kunde")
+        let late = trip(date(2026, 12, 7, 12), minutes: 30)
+        let other = trip(date(2026, 12, 7, 9).addingTimeInterval(22 * 60), minutes: 10, vehicle: "v2")
+        XCTAssertEqual(Rules.mergeCandidate(after: a, in: [a, b, late, other])?.id, b.id)
+        XCTAssertNil(Rules.mergeCandidate(after: b, in: [a, b, late]))
+    }
+
+    func testMergeKeepsStartTakesEndAndJoinsOdometer() {
+        var a = trip(date(2026, 12, 7, 9), minutes: 20, odo: (1000, 1012), purpose: .business, to: "Bäcker")
+        a.reason = "Kundentermin"
+        let b = trip(date(2026, 12, 7, 9).addingTimeInterval(25 * 60), minutes: 30, odo: (1012, 1030), to: "Kunde")
+        let m = Rules.merge(a, with: b)
+        XCTAssertEqual(m.id, a.id)
+        XCTAssertEqual(m.to, "Kunde")
+        XCTAssertEqual(m.endTime, b.endTime)
+        XCTAssertEqual(m.distance, 30)
+        XCTAssertEqual(m.purpose, .business)
+        XCTAssertEqual(m.reason, "Kundentermin")
+    }
+
+    func testMergeAddsGpsKilometresWithoutOdometer() {
+        var a = trip(date(2026, 12, 7, 9), minutes: 20); a.gpsKm = 4.5
+        var b = trip(date(2026, 12, 7, 9).addingTimeInterval(21 * 60), minutes: 10); b.gpsKm = 2
+        XCTAssertEqual(Rules.merge(a, with: b).distance, 6.5, accuracy: 0.001)
+    }
 }

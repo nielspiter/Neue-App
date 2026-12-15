@@ -23,6 +23,7 @@ struct TripEditorView: View {
     @State private var showMissing = false
     @State private var returnDraft: Trip?
     @State private var splitting = false
+    @State private var mergeTarget: Trip?
 
     /// Für „Fahrt von Hand“ mit vorgewähltem Ziel (`presetTo`) oder zum Nachtragen einer Lücke (`presetOdo`).
     /// `presetTrip`: vorbereiteter Entwurf (z. B. Rückfahrt), wird als neue Fahrt gespeichert.
@@ -129,6 +130,11 @@ struct TripEditorView: View {
                         if stored.distance > 1 {
                             Button(T("editor.split")) { splitting = true }
                         }
+                        if let next = Rules.mergeCandidate(after: stored, in: store.trips) {
+                            Button(T("editor.merge", next.to.trimmed.isEmpty ? next.end.timeShort : next.to)) {
+                                mergeTarget = next
+                            }
+                        }
                     } footer: {
                         Text(T("editor.more.footer"))
                     }
@@ -166,6 +172,19 @@ struct TripEditorView: View {
                 if let stored = store.trips.first(where: { $0.id == trip.id }) {
                     SplitTripView(trip: stored) { dismiss() }
                 }
+            }
+            .confirmationDialog(T("merge.title"),
+                                isPresented: Binding(get: { mergeTarget != nil }, set: { if !$0 { mergeTarget = nil } }),
+                                titleVisibility: .visible, presenting: mergeTarget) { next in
+                Button(T("merge.confirm")) {
+                    if let stored = store.trips.first(where: { $0.id == trip.id }), store.merge(stored, with: next) {
+                        dismiss()
+                    }
+                    mergeTarget = nil
+                }
+                Button(T("common.cancel"), role: .cancel) { mergeTarget = nil }
+            } message: { next in
+                Text(T("merge.message", next.start.timeShort, next.end.timeShort))
             }
             .alert(T("editor.delete.confirm"), isPresented: $confirmDelete) {
                 Button(T("editor.delete"), role: .destructive) {

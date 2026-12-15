@@ -305,6 +305,11 @@
 "field.km.gps" = "Kilometer (Standort)";
 "paywall.b.auto" = "Fahrten automatisch erkennen";
 "editor.returnTrip" = "Rückfahrt anlegen";
+"editor.merge" = "Mit nächster Fahrt zusammenführen (bis %@)";
+"merge.title" = "Fahrten zusammenführen?";
+"merge.message" = "Die nächste Fahrt (%@–%@) wird angehängt. Beide Änderungen bleiben im Protokoll sichtbar.";
+"merge.confirm" = "Zusammenführen";
+"reason.merged" = "Zusammengeführt";
 "editor.split" = "Fahrt aufteilen";
 "editor.more.footer" = "Rückfahrt: Start und Ziel getauscht, Angaben übernommen. Aufteilen: z. B. privater Halt auf einer Dienstfahrt.";
 "split.km" = "Kilometer bis zum Halt";

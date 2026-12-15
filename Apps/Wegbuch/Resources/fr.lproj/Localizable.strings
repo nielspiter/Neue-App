@@ -305,6 +305,11 @@
 "field.km.gps" = "Kilomètres (position)";
 "paywall.b.auto" = "Détection automatique des trajets";
 "editor.returnTrip" = "Ajouter le retour";
+"editor.merge" = "Fusionner avec le trajet suivant (jusqu'à %@)";
+"merge.title" = "Fusionner les trajets ?";
+"merge.message" = "Le trajet suivant (%@–%@) sera ajouté. Les deux modifications restent visibles dans le journal.";
+"merge.confirm" = "Fusionner";
+"reason.merged" = "Fusionné";
 "editor.split" = "Diviser le trajet";
 "editor.more.footer" = "Retour : départ et arrivée inversés, informations reprises. Diviser : p. ex. un arrêt privé pendant un trajet professionnel.";
 "split.km" = "Kilomètres jusqu’à l’arrêt";
