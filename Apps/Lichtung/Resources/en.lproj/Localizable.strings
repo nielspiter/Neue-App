@@ -104,9 +104,8 @@
 "me.data" = "Data";
 "me.data.value" = "only on this iPhone";
 "me.free" = "Free in %@";
-"me.free.note" = "Browsing, megabytes and reasons are always free.";
-"me.free.value" = "%1$d of %2$d deletions";
-"me.full" = "See FotoSaldo Full";
+"me.free.note" = "Browsing, megabytes and reasons are always free. Only deleting is counted.";
+"me.free.value" = "of %d left";
 "me.language" = "Language";
 "me.language.system" = "Same as iPhone";
 "me.reminder" = "Monthly review";
@@ -258,3 +257,9 @@
 "pass.seen" = "%d seen";
 "pass.marked" = "marked – nothing deleted yet";
 "pass.chip.series" = "Part of a series";
+"me.plus.sub" = "Unlimited deleting. No weekly plan.";
+"me.plus.year" = "Year";
+"me.plus.month" = "Month";
+"me.plus.perMonth" = "%@ per month";
+"me.plus.renew" = "The subscription renews automatically unless you cancel it in iOS Settings at least 24 hours before it ends. Payment is charged to your Apple account.";
+"me.plus.manage" = "Manage subscription";

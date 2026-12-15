@@ -104,9 +104,8 @@
 "me.data" = "Datos";
 "me.data.value" = "solo en este iPhone";
 "me.free" = "Gratis en %@";
-"me.free.note" = "Revisar, los megabytes y los motivos son siempre gratis.";
-"me.free.value" = "%1$d de %2$d borrados";
-"me.full" = "Ver FotoSaldo Completo";
+"me.free.note" = "Revisar, los megabytes y los motivos son siempre gratis. Solo cuenta borrar.";
+"me.free.value" = "de %d disponibles";
 "me.language" = "Idioma";
 "me.language.system" = "Como el iPhone";
 "me.reminder" = "Repaso del mes";
@@ -258,3 +257,9 @@
 "pass.seen" = "%d vistas";
 "pass.marked" = "marcadas: aún no se ha borrado nada";
 "pass.chip.series" = "Parte de una serie";
+"me.plus.sub" = "Borrar sin límite. Sin suscripción semanal.";
+"me.plus.year" = "Año";
+"me.plus.month" = "Mes";
+"me.plus.perMonth" = "%@ al mes";
+"me.plus.renew" = "La suscripción se renueva automáticamente salvo que la canceles en los Ajustes de iOS al menos 24 horas antes de que termine. El cobro se hace en tu cuenta de Apple.";
+"me.plus.manage" = "Gestionar suscripción";

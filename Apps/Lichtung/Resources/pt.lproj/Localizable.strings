@@ -104,9 +104,8 @@
 "me.data" = "Dados";
 "me.data.value" = "só neste iPhone";
 "me.free" = "Grátis em %@";
-"me.free.note" = "Ver, os megabytes e os motivos são sempre grátis.";
-"me.free.value" = "%1$d de %2$d eliminações";
-"me.full" = "Ver FotoSaldo Completo";
+"me.free.note" = "Ver, os megabytes e os motivos são sempre grátis. Só conta apagar.";
+"me.free.value" = "de %d disponíveis";
 "me.language" = "Idioma";
 "me.language.system" = "Como o iPhone";
 "me.reminder" = "Ronda do mês";
@@ -258,3 +257,9 @@
 "pass.seen" = "%d vistas";
 "pass.marked" = "marcadas – ainda nada foi apagado";
 "pass.chip.series" = "Parte de uma série";
+"me.plus.sub" = "Apagar sem limite. Sem assinatura semanal.";
+"me.plus.year" = "Ano";
+"me.plus.month" = "Mês";
+"me.plus.perMonth" = "%@ por mês";
+"me.plus.renew" = "A assinatura renova-se automaticamente, a menos que a canceles nas Definições do iOS pelo menos 24 horas antes do fim. O pagamento é cobrado na tua conta Apple.";
+"me.plus.manage" = "Gerir assinatura";

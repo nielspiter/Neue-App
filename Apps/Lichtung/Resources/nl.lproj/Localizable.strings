@@ -104,9 +104,8 @@
 "me.data" = "Gegevens";
 "me.data.value" = "alleen op deze iPhone";
 "me.free" = "Gratis in %@";
-"me.free.note" = "Bekijken, megabytes en redenen zijn altijd gratis.";
-"me.free.value" = "%1$d van %2$d verwijderingen";
-"me.full" = "FotoSaldo Volledig bekijken";
+"me.free.note" = "Bekijken, megabytes en redenen zijn altijd gratis. Alleen verwijderen telt.";
+"me.free.value" = "van %d over";
 "me.language" = "Taal";
 "me.language.system" = "Zoals de iPhone";
 "me.reminder" = "Maandronde";
@@ -258,3 +257,9 @@
 "pass.seen" = "%d bekeken";
 "pass.marked" = "gemarkeerd – nog niets verwijderd";
 "pass.chip.series" = "Deel van een serie";
+"me.plus.sub" = "Onbeperkt verwijderen. Geen weekabonnement.";
+"me.plus.year" = "Jaar";
+"me.plus.month" = "Maand";
+"me.plus.perMonth" = "%@ per maand";
+"me.plus.renew" = "Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde opzegt in de iOS-instellingen. Betaling via je Apple-account.";
+"me.plus.manage" = "Abonnement beheren";

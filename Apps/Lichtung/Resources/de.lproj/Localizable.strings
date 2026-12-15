@@ -104,9 +104,8 @@
 "me.data" = "Daten";
 "me.data.value" = "nur auf diesem iPhone";
 "me.free" = "Gratis im %@";
-"me.free.note" = "Durchsicht, Megabyte und Begründungen sind immer gratis.";
-"me.free.value" = "%1$d von %2$d Löschungen";
-"me.full" = "FotoSaldo Voll ansehen";
+"me.free.note" = "Durchsehen, Megabyte und Begründungen sind immer gratis. Gezählt wird nur Löschen.";
+"me.free.value" = "von %d frei";
 "me.language" = "Sprache";
 "me.language.system" = "Wie das iPhone";
 "me.reminder" = "Monatssaldo";
@@ -258,3 +257,9 @@
 "pass.seen" = "%d gesehen";
 "pass.marked" = "vorgemerkt – noch nichts gelöscht";
 "pass.chip.series" = "Teil einer Serie";
+"me.plus.sub" = "Unbegrenzt löschen. Kein Wochenabo.";
+"me.plus.year" = "Jahr";
+"me.plus.month" = "Monat";
+"me.plus.perMonth" = "%@ im Monat";
+"me.plus.renew" = "Das Abo verlängert sich automatisch, bis du es mindestens 24 Stunden vor Ablauf in den iOS-Einstellungen kündigst. Abgerechnet wird über dein Apple-Konto.";
+"me.plus.manage" = "Abo verwalten";

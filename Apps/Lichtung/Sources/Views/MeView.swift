@@ -3,8 +3,10 @@ import UIKit
 import PhotoCore
 import StoreKit
 
-/// Ich (Entwurf 5, ruhiges Profil): Bilanz seit dem ersten Monat, Sprache, Monats-Lichtung, Fotozugriff, Daten,
-/// Gratis-Zähler. Die Bezahlseite kommt nur, wenn man sie öffnet oder die Gratis-Grenze erreicht ist.
+/// Ich (Fassung 2, Platz 1 c1 + Astra-Übernahmen): Kopf „Ich“, Karte „Gratis diesen Monat – 114 von 150 frei“,
+/// Karte „FotoSaldo Voll“ mit Jahr/Monat-Kacheln, Verlängerungstext und „Abo verwalten“, darunter die ruhigen
+/// Einstellungen (Sprache, Monats-Erinnerung, Fotozugriff, Daten) und die Kern-Blöcke (Datenschutz, Bedingungen,
+/// Käufe wiederherstellen). Die Bezahlseite öffnet sich nur auf Tippen oder an der Gratis-Grenze.
 struct MeView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -17,9 +19,15 @@ struct MeView: View {
         NavigationStack {
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: { store.resetLocalData() }) {
                 Section {
-                    header
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 4, trailing: 4))
+                    VStack(alignment: .leading, spacing: 14) {
+                        header
+                        if !core.purchases.hasAccess {
+                            freeCard
+                            plusCard
+                        }
+                    }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 4, trailing: 0))
                 }
                 Section {
                     Picker(selection: $language) {
@@ -50,28 +58,11 @@ struct MeView: View {
                         Text(T("me.data")).textRole(.body)
                     }
                 }
-                if !core.purchases.hasAccess {
-                    Section {
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Text(T("me.free", Fmt.month(.now))).textRole(.body)
-                                Spacer()
-                                Text(T("me.free.value", FreeAllowance.limit - store.freeLeft, FreeAllowance.limit))
-                                    .lFont(.mono(13, .bold))
-                            }
-                            LengthBar(fraction: Double(FreeAllowance.limit - store.freeLeft) / Double(FreeAllowance.limit),
-                                      color: LStyle.ac, height: 5)
-                            Text(T("me.free.note")).textRole(.note).foregroundStyle(LStyle.mute)
-                        }
-                        .padding(.vertical, 4)
-                        Button(T("me.full")) { core.isPaywallPresented = true }
-                            .foregroundStyle(LStyle.ac)
-                    }
-                }
             }
             .scrollContentBackground(.hidden)
             .lichtBackground()
             .toolbar(.hidden, for: .navigationBar)
+            .task { await core.purchases.loadProducts() }
             .onChange(of: reminderOn) { _, on in
                 Task {
                     let ok = await LibraryStore.setMonthlyReminder(on, title: T("reminder.title"), body: T("reminder.body"))
@@ -88,6 +79,75 @@ struct MeView: View {
             Text(sinceText).textRole(.note).foregroundStyle(LStyle.mute)
         }
         .padding(.vertical, 6)
+    }
+
+    /// „Gratis diesen Monat – 114 von 150 frei“ mit feinem Balken.
+    private var freeCard: some View {
+        let left = store.freeLeft
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(T("me.free", Fmt.month(.now))).textRole(.note).foregroundStyle(LStyle.mute)
+            HStack(alignment: .lastTextBaseline, spacing: 8) {
+                Text("\(left)").lFont(.display(48)).foregroundStyle(LStyle.fg)
+                Text(T("me.free.value", FreeAllowance.limit)).textRole(.body).foregroundStyle(LStyle.mute)
+            }
+            .accessibilityElement(children: .combine)
+            LengthBar(fraction: Double(left) / Double(FreeAllowance.limit), color: LStyle.ac, height: 6)
+            Text(T("me.free.note")).textRole(.note).foregroundStyle(LStyle.mute)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .lCard(padding: 18)
+    }
+
+    /// FotoSaldo Voll: Jahr (hervorgehoben) und Monat als Kacheln, ehrlicher Verlängerungstext, Abo verwalten.
+    private var plusCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("paywall.headline")).lFont(.head(19)).foregroundStyle(LStyle.fg)
+                Text(T("me.plus.sub")).textRole(.note).foregroundStyle(LStyle.mute)
+            }
+            HStack(spacing: 10) {
+                tile(T("me.plus.year"), yearlyPrice, T("me.plus.perMonth", yearlyPerMonth), on: true)
+                tile(T("me.plus.month"), monthlyPrice, T("limit.monthly.note"), on: false)
+            }
+            Text(T("me.plus.renew")).textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
+            Button {
+                if let url = URL(string: "https://apps.apple.com/account/subscriptions") { openURL(url) }
+            } label: {
+                Text(T("me.plus.manage")).textRole(.bodyStrong).foregroundStyle(LStyle.ac)
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .lCard(padding: 18)
+    }
+
+    private func tile(_ title: String, _ price: String, _ note: String, on: Bool) -> some View {
+        Button { core.isPaywallPresented = true } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).textRole(.note).foregroundStyle(LStyle.mute)
+                Text(price).lFont(.mono(18, .bold)).foregroundStyle(LStyle.fg)
+                Text(note).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(2)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: 76, alignment: .topLeading)
+            .lEdge(on ? LStyle.ac : LStyle.line, radius: 16, width: on ? 1.5 : 1)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var yearlyPrice: String {
+        core.purchases.yearly?.displayPrice ?? LimitSheet.euro(core.config.subscriptions.sampleYearlyPrice)
+    }
+
+    private var monthlyPrice: String {
+        core.purchases.monthly?.displayPrice ?? LimitSheet.euro(core.config.subscriptions.sampleMonthlyPrice)
+    }
+
+    private var yearlyPerMonth: String {
+        if let p = core.purchases.yearly { return (p.price / 12).formatted(p.priceFormatStyle) }
+        return LimitSheet.euro(core.config.subscriptions.sampleYearlyPrice / 12)
     }
 
     private var sinceText: String {

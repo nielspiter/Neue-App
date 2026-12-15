@@ -104,9 +104,8 @@
 "me.data" = "Données";
 "me.data.value" = "uniquement sur cet iPhone";
 "me.free" = "Gratuit en %@";
-"me.free.note" = "L’aperçu, les mégaoctets et les raisons sont toujours gratuits.";
-"me.free.value" = "%1$d sur %2$d suppressions";
-"me.full" = "Voir FotoSaldo Complet";
+"me.free.note" = "L’aperçu, les mégaoctets et les raisons sont toujours gratuits. Seules les suppressions comptent.";
+"me.free.value" = "sur %d restantes";
 "me.language" = "Langue";
 "me.language.system" = "Comme l’iPhone";
 "me.reminder" = "Passage du mois";
@@ -258,3 +257,9 @@
 "pass.seen" = "%d vues";
 "pass.marked" = "mises de côté – rien n’est encore supprimé";
 "pass.chip.series" = "Fait partie d’une série";
+"me.plus.sub" = "Suppressions illimitées. Pas d’abonnement hebdomadaire.";
+"me.plus.year" = "Année";
+"me.plus.month" = "Mois";
+"me.plus.perMonth" = "%@ par mois";
+"me.plus.renew" = "L’abonnement se renouvelle automatiquement sauf si tu l’annules dans les Réglages iOS au moins 24 heures avant la fin. Le paiement est débité de ton compte Apple.";
+"me.plus.manage" = "Gérer l’abonnement";

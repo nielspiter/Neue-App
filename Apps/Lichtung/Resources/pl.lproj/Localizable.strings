@@ -103,10 +103,9 @@
 "me.access.notAsked" = "jeszcze nie zezwolono";
 "me.data" = "Dane";
 "me.data.value" = "tylko na tym iPhonie";
-"me.free" = "Za darmo: %@";
-"me.free.note" = "Przeglądanie, megabajty i powody są zawsze za darmo.";
-"me.free.value" = "%1$d z %2$d usunięć";
-"me.full" = "Zobacz FotoSaldo Pełny";
+"me.free" = "Za darmo – %@";
+"me.free.note" = "Przeglądanie, megabajty i powody są zawsze za darmo. Liczy się tylko usuwanie.";
+"me.free.value" = "z %d do wykorzystania";
 "me.language" = "Język";
 "me.language.system" = "Jak iPhone";
 "me.reminder" = "Przegląd miesiąca";
@@ -258,3 +257,9 @@
 "pass.seen" = "Obejrzane: %d";
 "pass.marked" = "zaznaczone – nic jeszcze nie usunięto";
 "pass.chip.series" = "Część serii";
+"me.plus.sub" = "Usuwanie bez limitu. Bez abonamentu tygodniowego.";
+"me.plus.year" = "Rok";
+"me.plus.month" = "Miesiąc";
+"me.plus.perMonth" = "%@ miesięcznie";
+"me.plus.renew" = "Subskrypcja odnawia się automatycznie, chyba że anulujesz ją w Ustawieniach iOS co najmniej 24 godziny przed końcem. Płatność pobiera konto Apple.";
+"me.plus.manage" = "Zarządzaj subskrypcją";
