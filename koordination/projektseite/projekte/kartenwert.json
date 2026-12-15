@@ -41,10 +41,10 @@
   ],
   "ampel": "gruen",
   "fortschritt": 70,
-  "stand": "Testversion mit leichtem Design (nach Blindtest) bei TestFlight, 15.12.; Astra-Urteil steht aus.",
+  "stand": "Claude-Blindtest Runde 2 (Schnitt 76, 0/8 bestanden) ausgewertet, Verbesserungen eingebaut (helle Balken, Schriftstufen, Scan-Knopf, Ausgabe-Frage); Prüflauf läuft. Astra ohne Guthaben.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
-  "naechstes": "Claude-Blindtest Runde 2 am neuen Stand; Astra-Runde nachholen, sobald Guthaben da ist; Entwurfs-Frage v2; Videos/Bildschirm-Katalog-Nachbesserung.",
+  "naechstes": "Prüflauf 49482885938 abwarten → TestFlight; Akzentfarbe offen (Claude R1 #F2463A, R2 Blau #2F5BEA) – entscheidet Astra-Runde, sobald Guthaben da ist (Bilder schon auf neuem Stand); Entwurfs-Frage v2.",
   "niels_muss": "Nichts nötig; Testversion in der TestFlight-App ansehen, wenn Sie mögen. Vor der Einreichung: Ihr Ja (Frage auf der Seite).",
   "meilensteine": [
     {
@@ -130,7 +130,8 @@
   "verlauf": [
     "2026-12-14 14:00 Konto 1 übernommen: Sprachauswahl + 8 Sprachen, Prüflauf",
     "2026-12-14 01:55 Konto 2: Bau nach Platz 1",
-    "2026-12-14 01:44 Konto 2: Entwurfsseite"
+    "2026-12-14 01:44 Konto 2: Entwurfsseite",
+    "2026-12-15 09:20 Konto 2 Teil 7: Nachbau Ist-Stand 2, Claude-Blindtest Runde 2 (76/100), Verbesserungen eingebaut (92ee1eb1), Prüflauf 49482885938"
   ],
   "ergebnisse": [
     {
