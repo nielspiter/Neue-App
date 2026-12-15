@@ -4,9 +4,13 @@ Chat: „1 App-Programmierung › Haushaltsbuch“ (Konto 2, Startauftrag `koord
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-haushaltsbuch · Entscheidungen: `koordination/entscheidungen/haushaltsbuch.md` (cznay1)
 Nachfolger ab 14.12.2026 ca. 22:00 Wien: „1 App-Programmierung › Haushaltsbuch (Teil 2)“ (session_017o49zBhgb4gWVDE2V2hH2h); Wecker „Wecker › Haushaltsbuch (Teil 2) (stündlich)“ (trig_01WbWgHLkHp28QXTj3E3w31m) zeigt auf ihn. Keinen weiteren anlegen.
 Besitzer ab 15.12.2026 ca. 03:30 Wien: „(Teil 3)“ (session_017o49zEe4t8tvzosWZ6yW8n), Wecker trig_01SVJfsC9geit4hSqgBurGqL zeigt auf ihn.
-Offen jetzt: Prüflauf 49441808819 (baut auf dem Mac-Rechner), Astra-Runde 2 (entwuerfe/abstimmung.md).
+Offen jetzt: Astra-Runde 2 (Lauf 49442957842 → docs/qualitaet/gegenlesen/frage-prio-design-monatsrest-v3-1.md), danach Umbau + EIN Prüflauf.
 
 ## Stand (neueste oben)
+- 15.12.2026 ca. 04:30 Wien (Teil 3): **Prüflauf 49441808819 grün** (Frühlicht, Bau + Tests). Claude-Blindbewerter Runde 2 fertig (abstimmung.md):
+  Töpfe V3 + Fix V2 einstimmig; Stil-Platz 1 Astra „Tagspur“ (Frühlicht: schwarzer Knopf zu schwer), Profil Astra 7-a. **Töpfe als feine Balken
+  eingebaut** (PotsView.swift: PotRow/PotBar, Glas im Bearbeiten-Blatt; Texte pots.row/over/perDayShort, check_strings OK) – committet mit [skip ci],
+  noch NICHT kompiliert; mit dem Umbau nach Astra-Runde 2 in einem Prüflauf bündeln (Push ohne [skip ci]).
 - 15.12.2026 ca. 03:40 Wien (Teil 3): **Astra Runde 1 ausgewertet** (entwuerfe/abstimmung.md): Einigkeit Monat/Tippen/Buchungen/Fix V2; Astra wählt Bon V4
   („Foto mit Nummern“), Töpfe V3 (feine Balken), Profil V5, Stil Kobaltluft (Gleichstand mit Frühlicht). Gemeinsamer Wert: Bon V4 und Töpfe V3 vorn,
   Profil offen (81:80), Stil bleibt Frühlicht. Pflicht-Änderungen aus Astras Kritik in abstimmung.md (Datenschutz-Satz, Töpfe-Balken = Rest, Bon prüfen …).
