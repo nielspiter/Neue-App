@@ -211,12 +211,12 @@ struct WeekStrip: View {
                 let done = readDays.contains(cal.startOfDay(for: day))
                 VStack(spacing: 4) {
                     Text(day.formatted(.dateTime.weekday(.abbreviated).locale(AppLang.locale)))
-                        .font(.caption).foregroundStyle(Palette.muted)
+                        .font(.footnote).foregroundStyle(Palette.muted)
                     ZStack {
                         Circle().fill(done ? Palette.accent : Color.clear)
                         Circle().strokeBorder(done ? Color.clear : Palette.line,
                                               style: StrokeStyle(lineWidth: 2, dash: day > today ? [3, 3] : []))
-                        if done { Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(Palette.onAccent) }
+                        if done { Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(Palette.onAccent) }
                     }
                     .frame(width: 34, height: 34)
                 }

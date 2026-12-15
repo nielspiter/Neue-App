@@ -101,7 +101,7 @@ struct RootView: View {
                                 .foregroundStyle(Palette.muted)
                         }
                         Text(T(item.titleKey))
-                            .font(.caption2.weight(on ? .heavy : .medium))
+                            .font(.footnote.weight(on ? .heavy : .medium))
                             .foregroundStyle(on ? Palette.ink : Palette.muted)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)

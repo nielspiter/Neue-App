@@ -52,7 +52,7 @@ struct BookPickerView: View {
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
-            .overlay(Rectangle().stroke(typedFailed ? Palette.gold : Palette.line, lineWidth: 1))
+            .overlay(Rectangle().stroke(typedFailed ? Palette.accent : Palette.line, lineWidth: 1))
             .padding(.horizontal, 18)
             .padding(.top, 8)
             if typedFailed {
@@ -142,12 +142,12 @@ struct BookPickerView: View {
         } label: {
             Text(b.name)
                 .font(AppFont.text(16).weight(on ? .bold : .regular))
-                .foregroundStyle(on ? Palette.paper : Palette.ink)
+                .foregroundStyle(on ? Palette.onAccent : Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
-                .background(on ? Palette.ink : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(on ? Palette.accent : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -159,7 +159,7 @@ struct BookPickerView: View {
         if let info = Bible.book(book) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("\(info.name) · \(info.chapters)")
-                    .font(.caption.weight(.bold))
+                    .font(.footnote.weight(.bold))
                     .foregroundStyle(Palette.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)

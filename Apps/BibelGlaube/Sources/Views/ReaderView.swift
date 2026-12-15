@@ -137,9 +137,9 @@ struct ReaderView: View {
         } label: {
             HStack(spacing: 4) {
                 Text(translation.title)
-                Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+                Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
             }
-            .font(.caption)
+            .font(.footnote)
             .foregroundStyle(Palette.muted)
             .frame(maxWidth: .infinity, minHeight: 36)
         }
@@ -158,7 +158,7 @@ struct ReaderView: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(plan.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
-                    Text(T("reader.planStep", ctx.day + 1, index + 1, chapters.count)).font(.caption).foregroundStyle(Palette.muted)
+                    Text(T("reader.planStep", ctx.day + 1, index + 1, chapters.count)).font(.footnote).foregroundStyle(Palette.muted)
                 }
                 Spacer()
                 if isLast {
@@ -214,7 +214,7 @@ struct ReaderView: View {
             line = line + Text("  ") + Text(Image(systemName: "note.text")).foregroundColor(Palette.accent)
         }
         if mark?.bookmarked == true {
-            line = line + Text("  ") + Text(Image(systemName: "bookmark.fill")).foregroundColor(Palette.gold)
+            line = line + Text("  ") + Text(Image(systemName: "bookmark.fill")).foregroundColor(Palette.accent)
         }
         return line
             .lineSpacing(fontSize * 0.4)
@@ -321,7 +321,7 @@ struct ReaderView: View {
                     .accessibilityLabel(T(MarkColor.nameKeys[i]))
                 }
                 Button { setColor(-1) } label: {
-                    Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                    Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(Palette.muted)
                         .frame(width: 30, height: 30)
                         .overlay(Circle().stroke(Palette.muted, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
                         .frame(width: 44, height: 44)
@@ -331,7 +331,7 @@ struct ReaderView: View {
                 .accessibilityLabel(T("color.none"))
                 Spacer(minLength: 4)
                 Text(selected.count == 1 ? T("reader.verse", selected.first ?? 0) : T("reader.verses", selected.count))
-                    .font(.caption)
+                    .font(.footnote)
                     .foregroundStyle(Palette.muted)
                     .lineLimit(1)
                     .fixedSize()
@@ -368,7 +368,7 @@ struct ReaderView: View {
     private func actionLabel(_ symbol: String, _ title: String) -> some View {
         VStack(spacing: 3) {
             Image(systemName: symbol).font(.system(size: 20))
-            Text(title).font(.caption).lineLimit(1).minimumScaleFactor(0.8)
+            Text(title).font(.footnote).lineLimit(1).minimumScaleFactor(0.8)
         }
         .foregroundStyle(Palette.ink)
         .frame(minWidth: 60, minHeight: 48)

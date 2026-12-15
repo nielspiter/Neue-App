@@ -152,7 +152,7 @@ struct PrayerList: View {
                     Text(p.text).foregroundStyle(Palette.ink)
                     Text(p.answeredAt.map { T("prayer.answeredOn", $0.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale))) }
                          ?? T("prayer.since", p.created.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale))))
-                        .font(.caption).foregroundStyle(Palette.muted)
+                        .font(.footnote).foregroundStyle(Palette.muted)
                 }
             }
         }

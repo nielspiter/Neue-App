@@ -259,12 +259,12 @@ struct MarkEntryRow: View {
                 HStack(spacing: 6) {
                     Text(mark.ref.label).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
                     if mark.bookmarked {
-                        Image(systemName: "bookmark.fill").font(.caption).foregroundStyle(Palette.gold).accessibilityHidden(true)
+                        Image(systemName: "bookmark.fill").font(.footnote).foregroundStyle(Palette.accent).accessibilityHidden(true)
                     }
                     if showDate {
                         Spacer(minLength: 8)
                         Text(mark.updated.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)))
-                            .font(.caption).foregroundStyle(Palette.muted)
+                            .font(.footnote).foregroundStyle(Palette.muted)
                     }
                 }
                 Text(Bible.text(translation)?.text(mark.ref) ?? "")
