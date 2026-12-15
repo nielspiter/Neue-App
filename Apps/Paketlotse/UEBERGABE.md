@@ -76,7 +76,8 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
 - Name **Pakuno** (marke/README.md), Design „Leicht“ nach koordination/DESIGN_STANDARD.md (Palette in Recipe.swift, Typo = Systemschrift in Brand.swift),
   Prüflauf 47502a5b grün (Lauf 49408746454). Entwurf „Leicht“ in `entwuerfe/leicht/` blind geprüft (bewertung.md: bestanden, 5 Verbesserungen);
   Astra Runde 2 erledigt: Einigung auf unseren Entwurf in Pink (entwuerfe/stil2/abstimmung.md, Abschnitt „Runde 2 Leicht“);
-  Teil davon eingebaut (15.12. 03:45). Nächster Schritt: offene Punkte dort (Plus-Aktionsblatt, Einstieg, Erinnerungen), Bilder neu, Astra Runde 3.
+  Teil davon eingebaut (15.12. 03:45). Plus-Aktionsblatt und Einstieg eingebaut; Astra Runde 3 (letzte) `frage-design-paket-leicht-3` gestellt (15.12. 07:35).
+  Nächster Schritt: Ergebnis lesen, Einigung festhalten (sonst höhere Durchschnitts-Summe), letzte Änderungen einbauen, fragen/paket-entwuerfe-v2.json, App-Symbol.
 - Nächste Schritte: (1) Prüflauf prüfen; (2) Entwürfe im Standard „Leicht“ neu (gen_stil2.py auf neue Variablen, oder neue stil3) und Blindtest
   Unter-Agent + Astra (DESIGN_STANDARD Nr. 4: leicht/modern? menschlich? ähnelt anderer App?) inkl. Astras Entwürfe (entwuerfe/astra, Violett → Pink);
   (3) App-Symbol Pakuno (Astra A–D in marke/namen-astra.md, eigene 3, Pink); (4) Bau-Liste 3 Detail-Feinheiten, 6 Ich, 7 Einstieg, 8 Plus-Aktionsblatt;

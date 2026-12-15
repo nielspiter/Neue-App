@@ -143,7 +143,7 @@
 "q.welcome.sub" = "Pakuno te muestra qué llega hoy, qué tienes que recoger y dónde falta dinero por una devolución.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS y más: se reconoce la empresa";
 "q.welcome.b2" = "Código de recogida en grande para enseñarlo";
-"q.welcome.b3" = "Sin cuenta, sin publicidad";
+"q.welcome.b3" = "Hasta 5 paquetes activos gratis, sin cuenta ni anuncios";
 "q.focus.title" = "¿Qué es lo más importante para ti?";
 "q.focus.incoming" = "Saber cuándo llega";
 "q.focus.pickup" = "No olvidarme de recoger";

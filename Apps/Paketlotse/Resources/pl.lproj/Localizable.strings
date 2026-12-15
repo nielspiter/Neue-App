@@ -143,7 +143,7 @@
 "q.welcome.sub" = "Pakuno pokazuje, co przyjdzie dziś, co musisz odebrać i gdzie nadal czekają pieniądze za zwrot.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS i inni: przewoźnik jest rozpoznawany";
 "q.welcome.b2" = "Kod odbioru dużymi literami do okazania";
-"q.welcome.b3" = "Bez konta, bez reklam";
+"q.welcome.b3" = "Do 5 aktywnych paczek za darmo, bez konta i reklam";
 "q.focus.title" = "Co jest dla ciebie najważniejsze?";
 "q.focus.incoming" = "Wiedzieć, kiedy przyjdzie";
 "q.focus.pickup" = "Nie zapomnieć o odbiorze";
