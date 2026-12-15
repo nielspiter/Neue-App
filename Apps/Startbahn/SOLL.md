@@ -67,7 +67,7 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
   Prüfung blind durch Unter-Agent und Astra.
 
 ## Grundstil leicht und modern (Inhaber 14.12.2026, SOLL.md Nachträge 22:55 und 23:00, Sperrkriterium)
-- Grundstil „Taktlinie“ (gemeinsamer Platz 1 mit Astra, 15.12.): Grund #F7F9FC, Karten weiß, ein Akzent Himbeere #C8175F, Dunkelgrün #087052 nur für gute Zustände;
+- Grundstil „Taktlinie“ (gemeinsamer Platz 1 mit Astra, 15.12.): Grund #F7F9FC, Karten weiß, ein Akzent Dämmerungs-Orchidee #9C1A9A (bis 15.12. Himbeere #C8175F, ersetzt wegen Nähe zu Pulsbuch/Pakuno), Dunkelgrün #087052 nur für gute Zustände;
   Onest (Text) / Outfit (Zahlen, Titel); große leichte Zeiten mit Zweistrich-Doppelpunkt; Umstieg als maßstäbliche Zeitachse; feine Linien, dezente Schatten.
 - Verboten: Beige/Creme/Papier, Serifen-Titel, Stempel, dunkle Bänder und Kästen, dicke Rahmen, Retro/Etiketten. Runde 1 „Bordkarte“ ist deshalb ersetzt (`entwuerfe/alt/`).
 - Prüfung: `entwuerfe/gen2.py` prüft den Hintergrund automatisch gegen den Beige-Bereich; Blindfrage „leicht und modern? KI-/Claude-Look?“ an Unter-Agent und Astra.
@@ -77,6 +77,6 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
   Gemeinsam mit Astra gewählt (15.12.); Paxly war vergeben; Ersatz JetFolio. Vorprüfung ohne Treffer, amtliche Recherche = Hürde (`marke/namen.md`).
 - **Markenidee:** „Ihre Zeit im Blick – und Ihr Recht dazu.“ Zeit ist das Thema jeder Reise: große ruhige Zeiten, Puffer als Zeitachse,
   und wenn die Zeit schiefgeht, der Betrag, der zusteht.
-- **Symbol:** Fallblatt-„A“ in Outfit Light mit feiner Fuge und zwei Himbeer-Strichen (`marke/symbol-avinota.svg`, Astra-Idee).
-- **Markenzeichen in der App:** Zweistrich-Doppelpunkt in allen Zeiten; Umstieg als maßstäbliche Zeitachse; Betrag im Rechte-Reiter in Himbeere.
+- **Symbol:** Fallblatt-„A“ in Outfit Light mit feiner Fuge und zwei Orchidee-Strichen (`marke/symbol-avinota.svg`, Astra-Idee).
+- **Markenzeichen in der App:** Zweistrich-Doppelpunkt in allen Zeiten; Umstieg als maßstäbliche Zeitachse; Betrag im Rechte-Reiter in Orchidee.
 - **Ton:** Sie-Form, ruhig, sachlich, „voraussichtlich“ statt Versprechen; nie „Live“, solange Beispieldaten laufen.

@@ -34,3 +34,14 @@ Anpassung: Akzent Himbeere #C8175F statt #AC1357 (nach DESIGN_STANDARD keine Wei
 | Volmira / Boarda / Volaro | 15–17 | 17 / – / – | ungeprüft | Reserve |
 Übernommen ohne Rückfrage (SOLL.md 19:40): **Avinota** (Anzeigename, Bundle `com.nielspiter.avinota`, Texte). Hürde: Marken-Registerprüfung EUIPO/USPTO vor Einreichung.
 Symbol: Astras Idee „Fallblatt-A“, leicht umgesetzt (Outfit Light, feine Fuge, zwei Himbeer-Striche) – `marke/symbol-avinota.svg`.
+
+
+## Blindprüfung des eingebauten Stands (15.12.2026 ~04:30 Wien, Claude-Unter-Agent, DESIGN_STANDARD 4)
+Grundlage: Nachbildung der Swift-Bildschirme `entwuerfe/gebaut/*.png`. Ergebnis **62/100, nicht bestanden**: (a) teilweise, (b) gemischt,
+(c) **ja – zu nah an Pulsbuch „Himbeere“ #C2255C** (auch Pakuno #C41E6E). Hauptpunkte: Himbeer-Pillen für „Planmäßig“, Schattenkarte,
+Logbuch-Zahlenkasten, Ich-Seite wie Standard-Einstellungen, Entwickler-Satz in „Suche“.
+Umgesetzt (Commit 6ee1cf51): Akzent **Dämmerungs-Orchidee #9C1A9A** (Farbton 301°, freier Bereich im Stilregister, 6,9:1 auf Weiß; dunkel #E58BE2),
+Status nur bei Ausnahmen als Marke, sonst grüner Punkt + grauer Text; Bordkarte ohne Schatten; Logbuch: große leichte Kilometerzahl + Erdlinie mit Strichen je Flug;
+Tageskarten leicht (Tönung statt Vollfläche); Ich mit App-Schrift, hellem Grund, normaler Überschrift; verständlicher Beispiel-Hinweis.
+Offen (Kern, darf die App nicht ändern): Abo-Band im Ich-Reiter, Text „Auswertungen gehören zu Premium“ im Fragebogen → an die Steuerung gemeldet.
+Nächster Schritt: zweite Blindprüfung (neuer Unter-Agent) + Astra `frage-design-flugtracker-3` mit denselben Bildern.
