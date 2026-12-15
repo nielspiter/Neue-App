@@ -9,9 +9,9 @@
  "von": "1 App-Programmierung › Handy-Speicher aufräumen (Teil 4)",
  "ampel": "gelb",
  "fortschritt": 70,
- "stand": "Alle sieben Bildschirme sind jetzt im neuen hellen Aufbau „Saldo Karten“ umgebaut (Start, Abgelaufen, Serie, Durchgang, Bilanz, Videos, Ich), Texte in 8 Sprachen. Astras blinde Bewertung von Entwürfen und Symbol läuft noch. Bau wartet auf Eintrag in der Bau-Liste.",
+ "stand": "Alle sieben Bildschirme im neuen hellen Aufbau umgebaut, Texte in 8 Sprachen. App-Symbol „Waage“ (Foto gegen Speicher) vorläufig eingebaut. Astra (zweite KI) kann gerade nicht antworten: OpenAI-Guthaben leer – gemeldet. Bau wartet auf Eintrag in der Bau-Liste.",
  "stand_datum": "2026-12-15",
- "naechstes": "Astra-Urteil zu Entwürfen und Symbol abholen und ggf. einzelne Bildschirme tauschen; Symbol-Runde 2; sobald Bau-Liste: erster echter Bau, Fehler beheben, TestFlight.",
+ "naechstes": "Sobald Astra wieder Guthaben hat: Bewertung von Entwürfen und Symbol nachholen; sobald Bau-Liste: erster echter Bau, Fehler beheben, TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -420,7 +420,7 @@
    "titel": "App-Symbol FotoSaldo: Claude 4 + Astra ≥ 3, blind, bis 3 Runden",
    "status": "läuft",
    "datum": "2026-12-15",
-   "ergebnis": "4 Claude-Ideen gezeichnet, Astra-Runde 1 angefragt",
+   "ergebnis": "Claude-Prüfer blind: Platz 1 „Waage“ (27 Pkt.), verbessert und vorläufig als App-Symbol eingebaut; Astra fehlt (Guthaben leer)",
    "link": "",
    "stunden": 2
   }
@@ -497,6 +497,10 @@
   {
    "datum": "2026-12-15",
    "text": "Bilanz, Abgelaufen, Durchgang, Ich und Serie („Alle behalten“) nach Platz 1 umgebaut; Startsumme zählt jedes Bild nur einmal; Entwurfs-Frage v2 mit Bildern."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "App-Symbol „Waage“ vorläufig eingebaut; Astra-Guthaben leer, an Steuerung gemeldet."
   }
  ],
  "ergebnisse": [
@@ -534,6 +538,13 @@
    "zweig": "claude/speicher-leitbild",
    "datum": "2026-12-15",
    "fassung": "2"
+  },
+  {
+   "titel": "App-Symbol „Waage“ (vorläufig)",
+   "repo_pfad": "Apps/Lichtung/marke/symbole-fotosaldo/C2b-waage-verbessert.png",
+   "zweig": "claude/speicher-leitbild",
+   "datum": "2026-12-15",
+   "fassung": "1"
   }
  ],
  "leitbild_info": "Cleanup: keine Anmeldung mit Apple-ID, kein iCloud-Abgleich, keine Webversion gefunden (nur Gmail-Anmeldung für E-Mail-Aufräumer) → kein zweiter Schritt nötig."
