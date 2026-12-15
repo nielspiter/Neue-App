@@ -9,7 +9,7 @@
  "von": "1 App-Programmierung › Laufen & Rad (Konto 2)",
  "ampel": "gruen",
  "fortschritt": 52,
- "stand": "App gebaut, CI grün. Name: Claude-Favorit „Lapio“, Astra prüft. Entwürfe Fassung 2 (leicht) fertig, Platz 1 vorläufig „Reflex“; Astra-Bewertung läuft.",
+ "stand": "App gebaut. Grundstil „Reflex“ (Weiß/Schwarz, Reflexgelb nur Bestzeit-Punkt) vorläufig eingebaut, Prüflauf läuft. Name: Favorit „Lapio“. Astra wartet auf OpenAI-Guthaben.",
  "stand_datum": "2026-12-15",
  "naechstes": "Astra-Ergebnisse Name + Design abholen, Sieger einbauen; App-Store-Eintrag (Frage laufen-appstore-eintrag) abwarten, dann TestFlight.",
  "niels_muss": "App-Eintrag in App Store Connect anlegen (Anleitung in der Frage, ca. 3 Minuten).",
@@ -137,9 +137,9 @@
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Astra entwirft mit: ≥ 1 Grundstil + 2 Varianten je Bildschirm (unabhängig)",
-   "status": "in_arbeit",
+   "status": "blockiert",
    "datum": "",
-   "ergebnis": "Astra-Aufträge frage-name-laufen-1 und frage-prio-design-laufen-v2-1 eingereicht (Guthaben wieder da)",
+   "ergebnis": "Aufträge eingereicht; 15.12. 03:00 UTC OpenAI-Guthaben wieder leer → wartet (Hürde)",
    "link": "",
    "stunden": 1
   },
@@ -429,7 +429,7 @@
    "titel": "Varianten überarbeiten (23:05): Claude ≥ 3 + Astra ≥ 3 leichte Grundstile, Bildschirme neu, Frage laufen-entwuerfe-v2",
    "status": "in_arbeit",
    "datum": "2026-12-15",
-   "ergebnis": "6 Bildschirme leicht neu, 3 Claude-Stile (Morgenlauf/Reflex/Tartan), Claude-Prüfer blind: Reflex 79 · Morgenlauf 72 · Tartan 55; Astra offen; alte nach entwuerfe/alt/",
+   "ergebnis": "6 Bildschirme leicht neu, 3 Claude-Stile (Morgenlauf/Reflex/Tartan), Claude-Prüfer blind: Reflex 79 · Morgenlauf 72 · Tartan 55; Astra offen; alte nach entwuerfe/alt/; vorläufig „Reflex“ eingebaut (Commit 2ba1be8a), neues Symbol",
    "stunden": 4,
    "link": "Apps/Hausrunde/entwuerfe/v2/README.md",
    "stunden_ist": 1.5
@@ -473,6 +473,10 @@
   "Kern gratis, Plus 3,99 €/24,99 € (Annahme)"
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-15",
+   "text": "Grundstil Reflex + neues Symbol eingebaut; Astra-Guthaben leer"
+  },
   {
    "datum": "2026-12-15",
    "text": "Name-Vorschläge (Lapio) + Entwürfe Fassung 2 leicht; Astra-Aufträge eingereicht"
