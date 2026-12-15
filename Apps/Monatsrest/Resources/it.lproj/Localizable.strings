@@ -6,6 +6,9 @@
 "plus.title" = "Nuovo";
 "plus.scan" = "Fotografa lo scontrino";
 "plus.scan.sub" = "Ancora %ld gratis questo mese";
+"plus.scan.subPremium" = "Ancora %ld questo mese";
+"scan.limit.title" = "Limite mensile raggiunto";
+"scan.limit.text" = "Premium include %ld foto di scontrini al mese. Potrai continuare il mese prossimo; l'inserimento manuale funziona sempre.";
 "plus.expense" = "Inserisci una spesa";
 "plus.expense.sub" = "Importo, tocca una busta, fatto";
 "plus.income" = "Inserisci un'entrata";

@@ -11,6 +11,8 @@ enum AppRecipe {
 
     /// Gratis: so viele Bon-Fotos je Kalendermonat (danach Bezahlseite). Hand-Eingabe bleibt unbegrenzt.
     static let freeReceiptsPerMonth = 10
+    /// Mit Abo: faire Grenze je Kalendermonat (KI-Kosten; Annahme, entscheidet der Inhaber). Nie „unbegrenzt“ versprechen.
+    static let premiumReceiptsPerMonth = 150
     /// Gratis: so viele Töpfe.
     static let freePots = 3
 
@@ -78,7 +80,7 @@ enum AppRecipe {
             headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
             benefits: [
-                PaywallBenefit(systemImage: "camera", text: T("paywall.b.receipts"), freeValue: "\(freeReceiptsPerMonth)", premiumValue: "∞"),
+                PaywallBenefit(systemImage: "camera", text: T("paywall.b.receipts"), freeValue: "\(freeReceiptsPerMonth)", premiumValue: "\(premiumReceiptsPerMonth)"),
                 PaywallBenefit(systemImage: "square.stack", text: T("paywall.b.pots"), freeValue: "\(freePots)", premiumValue: "∞"),
                 PaywallBenefit(systemImage: "keyboard", text: T("paywall.b.hand"), freeValue: "✓", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "calendar", text: T("paywall.b.fixed"), freeValue: "✓", premiumValue: "✓"),

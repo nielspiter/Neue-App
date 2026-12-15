@@ -70,6 +70,7 @@ struct RootView: View {
     @State private var undo: Entry?
     @State private var undoTask: Task<Void, Never>?
     @State private var countedCaptures: Set<UUID> = []
+    @State private var receiptLimitReached = false
     @MainActor private static var didSeed = false
 
     var body: some View {
@@ -104,7 +105,7 @@ struct RootView: View {
         .sheet(item: $sheet) { item in
             switch item {
             case .plus:
-                PlusMenu { next in
+                PlusMenu(receiptsLeft: receiptsLeft, premium: core.purchases.hasAccess) { next in
                     sheet = nil
                     Task { @MainActor in
                         try? await Task.sleep(nanoseconds: 350_000_000)
@@ -166,12 +167,27 @@ struct RootView: View {
             showScan = true
         }
         .onAppear(perform: prepare)
+        .alert(T("scan.limit.title"), isPresented: $receiptLimitReached) {
+            Button(T("common.done"), role: .cancel) {}
+        } message: {
+            Text(T("scan.limit.text", AppRecipe.premiumReceiptsPerMonth))
+        }
     }
 
-    /// Bon-Foto nur innerhalb der Gratis-Grenze (10 im Monat) oder mit Abo; sonst ehrlich die Bezahlseite.
+    /// Bon-Fotos, die in diesem Monat noch gehen (gratis 10, mit Abo die faire Grenze).
+    private var receiptsLeft: Int {
+        let limit = core.purchases.hasAccess ? AppRecipe.premiumReceiptsPerMonth : AppRecipe.freeReceiptsPerMonth
+        return max(0, limit - store.receiptsThisMonth)
+    }
+
+    /// Bon-Foto nur innerhalb der Grenze: ohne Abo ehrlich die Bezahlseite, mit Abo ein Hinweis auf die Monatsgrenze.
     private func openScan() {
-        if !core.purchases.hasAccess && store.receiptsThisMonth >= AppRecipe.freeReceiptsPerMonth {
-            core.isPaywallPresented = true
+        guard receiptsLeft > 0 else {
+            if core.purchases.hasAccess {
+                receiptLimitReached = true
+            } else {
+                core.isPaywallPresented = true
+            }
             return
         }
         showScan = true
@@ -296,8 +312,9 @@ struct MRDock: View {
 
 /// Menü hinter ＋: Bon fotografieren · Ausgabe tippen · Einnahme tippen (Blatt mit Radius 20 oben, feine Trennlinien).
 struct PlusMenu: View {
-    @Environment(BudgetStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    let receiptsLeft: Int
+    let premium: Bool
     let choose: (MRSheet) -> Void
     let onScan: () -> Void
 
@@ -312,7 +329,7 @@ struct PlusMenu: View {
                     .accessibilityLabel(T("common.close"))
             }
             .padding(.bottom, 8)
-            row(.camera, T("plus.scan"), T("plus.scan.sub", max(0, AppRecipe.freeReceiptsPerMonth - store.receiptsThisMonth)), action: onScan)
+            row(.camera, T("plus.scan"), T(premium ? "plus.scan.subPremium" : "plus.scan.sub", receiptsLeft), action: onScan)
             MRRule()
             row(.pencil, T("plus.expense"), T("plus.expense.sub")) { choose(.expense) }
             MRRule()

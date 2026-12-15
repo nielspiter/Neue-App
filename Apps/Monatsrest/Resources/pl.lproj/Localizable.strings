@@ -6,6 +6,9 @@
 "plus.title" = "Nowy";
 "plus.scan" = "Zrób zdjęcie paragonu";
 "plus.scan.sub" = "Pozostało gratis w tym miesiącu: %ld";
+"plus.scan.subPremium" = "Pozostało w tym miesiącu: %ld";
+"scan.limit.title" = "Osiągnięto limit miesięczny";
+"scan.limit.text" = "Premium obejmuje %ld zdjęć paragonów miesięcznie. Możesz kontynuować w przyszłym miesiącu; ręczne wpisywanie działa zawsze.";
 "plus.expense" = "Wpisz wydatek";
 "plus.expense.sub" = "Kwota, dotknij koperty, gotowe";
 "plus.income" = "Wpisz wpływ";

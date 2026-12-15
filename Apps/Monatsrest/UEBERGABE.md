@@ -4,9 +4,15 @@ Chat: „1 App-Programmierung › Haushaltsbuch“ (Konto 2, Startauftrag `koord
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-haushaltsbuch · Entscheidungen: `koordination/entscheidungen/haushaltsbuch.md` (cznay1)
 Nachfolger ab 14.12.2026 ca. 22:00 Wien: „1 App-Programmierung › Haushaltsbuch (Teil 2)“ (session_017o49zBhgb4gWVDE2V2hH2h); Wecker „Wecker › Haushaltsbuch (Teil 2) (stündlich)“ (trig_01WbWgHLkHp28QXTj3E3w31m) zeigt auf ihn. Keinen weiteren anlegen.
 Nachfolger ab 15.12.2026 ca. 05:30 Wien: „1 App-Programmierung › Haushaltsbuch (Teil 4)“; (session_017o49zBh87TxVyp29K6LA1k); Wecker „Wecker › Haushaltsbuch (Teil 4) (stündlich)“ (trig_01JEL9EjKU7CogXLFTYbXHWn) zeigt auf ihn, Teil-3-Wecker gelöscht.
-Offen jetzt: Inhaber-Antwort App-Eintrag abwarten (dann TestFlight); Entwurfs-Frage v3 für den Inhaber; Feinschliff nach Astras Freigabe-Prüffällen.
+Offen jetzt: Prüflauf für Prüffall-Tests + faire Bon-Grenze abwarten; Inhaber-Antwort App-Eintrag (dann TestFlight); Store-Texte FR–PL.
 
 ## Stand (neueste oben)
+- 15.12.2026 ca. 06:30 Wien (Teil 4): **Entwurfs-Frage v3** (`fragen/haushaltsbuch-entwuerfe-v3.json`, Tagspur + je Bildschirm gewählt/2 andere, Bilder) und
+  Projektseite (Besitzer Teil 4, Aufgaben 12/13 erledigt, Ergebnisse) auf cznay1. **Prüffälle als Logik-Tests** (7 neue: Rest 0, 12.846,90 €, Gehaltstag
+  25. über Jahresende, letzter Tag, Fälligkeit am 31., 40 Fixkosten + 18 Töpfe, 35 Bonposten). **Fehler behoben:** „2.400“ wurde als 2,40 € gelesen
+  (Tausenderpunkt, `Decimal.parse`). Unbenutzt entfernt: MRPerDayPill, pots.col.*. **Ehrliche Bezahlseite:** Premium versprach „∞“ Bons → faire Grenze
+  `AppRecipe.premiumReceiptsPerMonth = 150` (Annahme), Hinweis bei Erreichen, Plus-Menü zeigt Rest auch für Premium (3 Texte × 8 Sprachen).
+  **Store-Texte DE/EN** in `STORE.md` (Längen geprüft). APP.md: pauschaler Datenschutz-Satz ersetzt. Prüflauf für beides gebündelt (siehe VERLAUF).
 - 15.12.2026 ca. 05:30 Wien (Teil 3 → Teil 4): **Prüflauf 49447137278 grün** beim ersten Versuch (Tagspur + Astra-Bildschirme, Bau + Tests).
   Inhaber hat `fragen/haushaltsbuch-appstore-eintrag.json` noch nicht beantwortet. Übergabe an Teil 4, Wecker umgestellt.
 - 15.12.2026 ca. 05:15 Wien (Teil 3): **Abstimmung abgeschlossen** (entwuerfe/abstimmung.md „Ergebnis“): Grundstil **Tagspur** (Astra, #6542CE, DM Sans + Manrope,
@@ -67,13 +73,13 @@ Offen jetzt: Inhaber-Antwort App-Eintrag abwarten (dann TestFlight); Entwurfs-Fr
 ## Nächste Schritte
 1. Antwort auf `fragen/haushaltsbuch-appstore-eintrag.json` (cznay1: koordination/projektseite/antworten/) prüfen; nach „Erledigt“ TestFlight starten:
    gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/haushaltsbuch-leitbild -f inputs[app]=Monatsrest
-2. Entwurfs-Frage v3 für den Inhaber (zum Ansehen, vorab freigegeben): koordination/projektseite/fragen/haushaltsbuch-entwuerfe-v3.json mit `bildschirme`
+2. (erledigt 15.12.) Entwurfs-Frage v3 für den Inhaber (zum Ansehen, vorab freigegeben): koordination/projektseite/fragen/haushaltsbuch-entwuerfe-v3.json mit `bildschirme`
    (bild_repo: Apps/Monatsrest/entwuerfe/astra/<bs>-a.jpg bzw. fix-b.jpg, Töpfe bilder/toepfe-3.jpg, Stil astra/stil-tagspur.jpg; Zweig claude/haushaltsbuch-leitbild),
    Vorlage koordination/projektseite/LIESMICH.md „Fragen mit Entwürfen“; alte Frage haushaltsbuch-entwuerfe-v2 auf status „erledigt“. Dazu `ergebnisse` in projekte/haushaltsbuch.json.
-3. Feinschliff nach Astras Freigabe-Prüffällen (astra-e2.md Abschnitt 3.5, auf cznay1 docs/qualitaet/gegenlesen/frage-prio-design-monatsrest-entwurf-2.md): Rest 0 €,
+3. (Logik-Tests erledigt 15.12.; offen: große Schrift, offline am Gerät) Feinschliff nach Astras Freigabe-Prüffällen (astra-e2.md Abschnitt 3.5, auf cznay1 docs/qualitaet/gegenlesen/frage-prio-design-monatsrest-entwurf-2.md): Rest 0 €,
    12.846,90 €, Monatsbeginn am 25., letzter Tag, 35 Bonposten, 18 Töpfe, 40 Fixkosten, große Schrift, offline, Gratis/Premium – als Logik-Tests wo möglich.
    Unbenutzte Texte (pots.col.*, MRPerDayPill) aufräumen. Fixe vom Bündel-Push: ein Prüflauf je Bündel.
-4. Weiter nach Meilensteinen (SOLL.md, MESSLATTE), Store-Texte, Datenschutz-Datenblatt (Bon-Foto verlässt das Handy).
+4. Weiter nach Meilensteinen (SOLL.md, MESSLATTE): Store-Texte FR/ES/IT/PT/NL/PL (STORE.md, DE/EN gegenlesen mit qa/frei_llm.py), Datenschutzseite docs/monatsrest/privacy.html mit Datenblatt abgleichen, Gegenlesen der Übersetzungen (Aufgabe 21).
 5. Ab ca. 150.000 Tokens: Nachfolger „(Teil n+1)“ starten, eigenen Wecker umstellen (delete_trigger + create_trigger mit persistent_session_id).
 
 ## Meilensteine bis zum App Store (Schätzungen)

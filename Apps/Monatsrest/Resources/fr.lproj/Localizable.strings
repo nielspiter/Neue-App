@@ -6,6 +6,9 @@
 "plus.title" = "Nouveau";
 "plus.scan" = "Photographier le ticket";
 "plus.scan.sub" = "Encore %ld gratuits ce mois-ci";
+"plus.scan.subPremium" = "Encore %ld ce mois-ci";
+"scan.limit.title" = "Limite mensuelle atteinte";
+"scan.limit.text" = "Premium comprend %ld photos de tickets par mois. Vous pourrez continuer le mois prochain ; la saisie manuelle fonctionne toujours.";
 "plus.expense" = "Saisir une dépense";
 "plus.expense.sub" = "Montant, touchez une enveloppe, c'est fait";
 "plus.income" = "Saisir une rentrée";

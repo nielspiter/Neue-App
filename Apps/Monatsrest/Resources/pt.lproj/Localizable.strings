@@ -6,6 +6,9 @@
 "plus.title" = "Novo";
 "plus.scan" = "Fotografar talão";
 "plus.scan.sub" = "Ainda %ld grátis este mês";
+"plus.scan.subPremium" = "Ainda %ld este mês";
+"scan.limit.title" = "Limite mensal atingido";
+"scan.limit.text" = "O Premium inclui %ld fotos de talões por mês. Poderá continuar no próximo mês; escrever à mão funciona sempre.";
 "plus.expense" = "Escrever uma despesa";
 "plus.expense.sub" = "Valor, toque num envelope, feito";
 "plus.income" = "Escrever uma receita";

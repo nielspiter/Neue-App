@@ -1,7 +1,7 @@
 # Monatsrest (Projekt „haushaltsbuch“)
 
 **Zweck:** Haushaltsbuch ohne Bankzugang. Kassenbon fotografieren oder Betrag tippen, die App ordnet ein und zeigt jeden Tag,
-was vom Monat noch übrig ist („Monatsrest“). Fixkosten und Verträge von Hand, Töpfe (Budgets) je Kategorie. Alles bleibt auf dem iPhone.
+was vom Monat noch übrig ist („Monatsrest“). Fixkosten und Verträge von Hand, Töpfe (Budgets) je Kategorie. Buchungen bleiben auf dem iPhone; nur das Bon-Foto geht auf Wunsch zur KI-Auswertung (Datenblatt).
 Leitbild: Finanzguru (Übersicht, Verträge, Budgets), Hand-Eingabe wie bei Money Manager (nur Ablauf, eigenes Aussehen).
 
 | Feld | Wert |
@@ -11,6 +11,7 @@ Leitbild: Finanzguru (Übersicht, Verträge, Budgets), Hand-Eingabe wie bei Mone
 | Proxy-ID | `receipt` (Kassenbon lesen: Summe, Datum, Geschäft, Kategorie, Posten) |
 | Abos | `monatsrest.premium.yearly` 29,99 € · `monatsrest.premium.monthly` 3,99 € · 7 Tage gratis (Vorschlag, Geld entscheidet der Inhaber) |
 | Gratis | Eingabe von Hand unbegrenzt, Monatsübersicht, 3 Töpfe; 10 Bon-Fotos im Monat |
+| Premium | Töpfe ohne Grenze; faire Grenze 150 Bon-Fotos im Monat (Annahme, `premiumReceiptsPerMonth`), danach Hinweis |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL, Sprachauswahl unter Profil |
 | Alter / Hinweise | keine Finanzberatung; Hinweis „Schätzung der KI, bitte prüfen“ nach jedem Bon |
 

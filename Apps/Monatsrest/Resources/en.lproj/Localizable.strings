@@ -6,6 +6,9 @@
 "plus.title" = "New";
 "plus.scan" = "Photograph receipt";
 "plus.scan.sub" = "%ld free left this month";
+"plus.scan.subPremium" = "%ld left this month";
+"scan.limit.title" = "Monthly limit reached";
+"scan.limit.text" = "Premium includes %ld receipt photos a month. You can continue next month; typing entries always works.";
 "plus.expense" = "Type an expense";
 "plus.expense.sub" = "Amount, tap a pot, done";
 "plus.income" = "Type income";

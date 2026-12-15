@@ -6,6 +6,9 @@
 "plus.title" = "Neu";
 "plus.scan" = "Bon fotografieren";
 "plus.scan.sub" = "Noch %ld gratis in diesem Monat";
+"plus.scan.subPremium" = "Noch %ld in diesem Monat";
+"scan.limit.title" = "Monatsgrenze erreicht";
+"scan.limit.text" = "Mit Premium sind %ld Bon-Fotos im Monat enthalten. Ab dem nächsten Monat geht es weiter; von Hand eingeben geht jederzeit.";
 "plus.expense" = "Ausgabe tippen";
 "plus.expense.sub" = "Betrag, Topf antippen, fertig";
 "plus.income" = "Einnahme tippen";

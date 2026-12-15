@@ -6,6 +6,9 @@
 "plus.title" = "Nieuw";
 "plus.scan" = "Bon fotograferen";
 "plus.scan.sub" = "Nog %ld gratis deze maand";
+"plus.scan.subPremium" = "Nog %ld deze maand";
+"scan.limit.title" = "Maandlimiet bereikt";
+"scan.limit.text" = "Premium bevat %ld bonfoto's per maand. Volgende maand gaat het verder; zelf intikken kan altijd.";
 "plus.expense" = "Uitgave intikken";
 "plus.expense.sub" = "Bedrag, tik op een potje, klaar";
 "plus.income" = "Inkomsten intikken";

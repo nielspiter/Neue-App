@@ -6,6 +6,9 @@
 "plus.title" = "Nuevo";
 "plus.scan" = "Fotografiar tique";
 "plus.scan.sub" = "Quedan %ld gratis este mes";
+"plus.scan.subPremium" = "Quedan %ld este mes";
+"scan.limit.title" = "Límite mensual alcanzado";
+"scan.limit.text" = "Premium incluye %ld fotos de tiques al mes. Podrás seguir el mes que viene; escribir a mano siempre funciona.";
 "plus.expense" = "Escribir un gasto";
 "plus.expense.sub" = "Importe, toca un sobre, listo";
 "plus.income" = "Escribir un ingreso";
