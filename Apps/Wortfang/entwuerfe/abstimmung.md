@@ -110,3 +110,17 @@ Logo blind (/25): **unser c2 Sucherecken/LEX 19**, Astra-B 17, c1 17, Astra-A (T
 Band größer, roter Punkt weg oder als Bandende.
 Gesamturteil: „Agentur“, nicht KI-Standard. Hinweis: Entwürfe zeigen noch „Wortfang“ – in der App steht bereits Pictolex.
 Vorläufig bis Astra Runde 2: Heute/Runde/Fangen/Bezahlseite = V2 (gebaut); Szenen, Wörter, Ich und Logo offen zwischen den Kandidaten oben.
+
+## Runde 2 – Ergebnis (Astra blind r2-1/r2-2/logo-r2 + Claude blind), Mittelwerte /100
+| Bildschirm | Claude blind | Astra blind | Platz 1 (Mittel) | Folge |
+|---|---|---|---|---|
+| 1 Heute | V2 90 · Astra-b 83 | Astra-b 90 · V2 80 | Astra-b 86,5 vs V2 85 | zu knapp → Runde 3 |
+| 2 Tagesrunde | V2 90 | Astra-b 89 · V2 76 | **V2 83,0** (Astra-b 81) | bleibt (gebaut) |
+| 3 Fangen | V2 92 | Astra-a 80 · V2 77 | **V2 84,5** (Astra-a 79,5) | bleibt (gebaut) |
+| 4 Szenen | Astra-a 82 · Astra-b 78 · V2 70 | Astra-b 90 | **Astra-b 84,0** | einbauen (Prägeband-Stil) |
+| 5 Wörter | Astra-a 84 · Astra-b 73 · V2 81 | Astra-b 90 · V2 58 | **Astra-b 81,5** (Astra-a 79) | einbauen |
+| 6 Ich | V3 86 · Astra-a 81 | Astra-a 90 · V3 68 | **Astra-a 85,5** | einbauen |
+| 7 Bezahlseite | V2 88 · Astra-a 81 | Astra-a 90 · V2 66 | **Astra-a 85,5** | einbauen |
+Logo: Mittel Tasse (Astra-A) 19,0 · Sucher/LEX (c2) 19,0 · Foto-P (Astra-B) 19,0 → Gleichstand → Runde 3 mit verbesserten Fassungen
+(r3-tasse-lex: „CUP“ → „LEX“ wie von Astra empfohlen; r3-sucher-band: echtes Prägeband, größer, roter Punkt weg, wie vom blinden Claude-Prüfer empfohlen).
+Grundstil bleibt Prägeband (Astra r2: keine Stilabstimmung in diesem Lauf). Kein Einwand „hoch“ offen.
