@@ -92,7 +92,17 @@ Konto 1 hört nach Regel 18:05 hier auf; folgendes ist fertig oder läuft:
   (Platz 1 der Abstimmung) bleibt. Prüfläufe 49341816305/49405485451 beide OHNE Mac-Rechner abgebrochen (nie gebaut).
   Nächster Schritt: Astra-Entwürfe nach Standard (design-nachtbuch-3) + Blindtest, Bildschirmfotos, sobald CI baut.
 
+- 15.12. 04:05 Wien (Konto 2, Teil 2 → Übergabe an Teil 3): **CI 49443169159 GRÜN** (Bau + Tests mit Design-Standard, Name Tintono).
+  TestFlight (app=SchlafTagebuch) und Bildschirmfotos (apps=SchlafTagebuch, teile=1) per workflow_dispatch gestartet (Ids per
+  `gh api "repos/nielspiter/neue-app/actions/runs?branch=claude/schlaf-leitbild"`). Astra-Ergebnis `frage-design-tintono-3.md` (cznay1) liegt vor,
+  NOCH NICHT GELESEN. Teil 3 übernimmt mit gleichem Wecker.
+
 ## Nächster Schritt
+00. (Teil 3) Zuerst: Läufe TestFlight/Bildschirmfotos prüfen (bei „cancelled ohne Rechner“: erneut per workflow_dispatch). Fotos in
+    docs/screenshots/ ansehen und gegen DESIGN_STANDARD prüfen (hell, Lavendelblau, keine Serifen). Dann frage-design-tintono-3.md lesen:
+    Akzent-Urteil, Astra-Entwürfe (HTML rendern → entwuerfe/astra-v3/), Blindtest mit Claude-Unter-Agent nach Standard §4, Platz 1 einbauen,
+    Symbol (Lavendelblau) wählen und AppIcon ersetzen (icon_motif.py), Entwurfs-Frage fragen/schlaf-entwuerfe-v2.json (vorab freigegeben).
+    Offen außerdem: Abo-Zustände (Preis/Verlängerung) in „Ich“, docs/nachtbuch/ → Tintono (privacy/support), Store-Texte 8 Sprachen.
 0a. NAME GEWÄHLT: **Tintono** (marke/ergebnis.md), Anzeigename + Texte umgestellt; App-Symbol (Lavendelblau) mit Astra-Ergebnis frage-design-tintono-3 abstimmen.
     Astra-Entwürfe nach Design-Standard + Blindtest abholen (frage-design-tintono-3.md auf cznay1), vergleichen, Platz 1 einbauen.
 0. Astra-Ergebnisse frage-name-nachtbuch-1.md und frage-design-nachtbuch-2.md (cznay1) abholen. Name: Runde 2 = beide Listen blind
