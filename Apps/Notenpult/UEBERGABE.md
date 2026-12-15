@@ -12,6 +12,11 @@ Zweig: claude/instrument-leitbild (von claude/project-thread-hebc7k). Chat: „1
 - App geschrieben (Sources, 8 Sprachen, 44 Tests), Grundstil Stichplatte in NotenpultStyle.swift (Schriften in Resources/Fonts, OFL).
 - Prüflauf CI gestartet mit Commit 9cb2d7ec.
 
+## Stand 15.12.2026 ~08:00 Wien (Teil 2 vertretungsweise)
+- **Einigung Claude + Astra nach Runde 2:** Stil **Kammerton**; Bildschirme 1-2, 2-2, 3-3, 4-2, 5-2, 6-3, 7-4 (v2/wahl.json, abstimmung.md).
+- NÄCHSTER SCHRITT (Teil 3): NotenpultStyle.kammerton bauen (Readex Pro, Farben v2/stile.json), current umstellen, Bildschirm 6 (Fahrplan V3) und 7 (Einstellungsliste V4)
+  angleichen, Ehrlichkeits-Auflagen (Tempo/schwere Stellen als Schätzung), Prüflauf, Logo-Farbe an Kammerton anpassen, Frage instrument-entwuerfe-v2.json mit Ergebnis.
+
 ## Stand 15.12.2026 ~03:50 Wien (Teil 2 vertretungsweise, Teil 3 hatte keinen Wecker)
 - CI 49405560420 (Stil Volta + Entwürfe v2) GRÜN.
 - Alle Astra-Antworten da, Kopie in entwuerfe/v2/astra-antworten/; Astra-Entwürfe mit lies_astra.py eingelesen (noch nicht gerendert).
