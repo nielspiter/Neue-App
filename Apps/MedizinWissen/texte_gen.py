@@ -225,6 +225,10 @@ fix("learn.done.body","de","%d von %d gewusst. Die Karten kommen wieder, kurz be
 fix("learn.pick","en","Select one answer.")
 fix("subject.emergency","pt","Medicina de emergência")
 
+# Design-Standard 14.12. 23:25: keine Großbuchstaben-Etiketten
+S["learn.card"] = ("Karteikarte","Flashcard","Fiche","Tarjeta","Flashcard","Cartão","Flashcard","Fiszka")
+S["learn.question"] = ("Fallfrage","Case question","Cas clinique","Caso clínico","Caso clinico","Caso clínico","Casusvraag","Przypadek kliniczny")
+
 LANGS = ["de","en","fr","es","it","pt","nl","pl"]
 import pathlib, sys
 res = pathlib.Path(sys.argv[1])

@@ -50,7 +50,7 @@ struct StartView: View {
                     .font(.headline)
                     .foregroundStyle(Palette.ink)
                 Text("\(due.count)")
-                    .font(.system(size: 72, weight: .bold, design: .monospaced))
+                    .font(.system(size: 64, weight: .light, design: .rounded).monospacedDigit())
                     .foregroundStyle(Palette.blue)
                     .accessibilityLabel(T("start.due.a11y", due.count))
                 Text(due.isEmpty ? T("start.done") : T("start.minutes", Repetition.minutes(for: due), goal))
@@ -100,7 +100,7 @@ struct StartView: View {
             HStack(spacing: 6) {
                 ForEach(0..<5, id: \.self) { i in Kaestchen(state: i == 0 ? .crossed : .empty, size: 26) }
             }
-            Text(T("start.empty.title")).font(.title2.weight(.heavy)).foregroundStyle(Palette.ink)
+            Text(T("start.empty.title")).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
             Text(T("start.empty.body")).foregroundStyle(Palette.muted)
             Button(T("start.empty.button"), action: onScan).buttonStyle(.primary)
         }
@@ -120,9 +120,8 @@ struct StackEdge: View {
     var body: some View {
         VStack(spacing: 3) {
             ForEach(0..<min(max(count, 1), 12), id: \.self) { i in
-                Rectangle()
-                    .fill(count == 0 ? Palette.line : (i == 0 ? Palette.blue : Palette.card))
-                    .overlay(Rectangle().stroke(count == 0 ? Palette.line : Palette.blue, lineWidth: 1))
+                Capsule()
+                    .fill(count == 0 ? Palette.line : (i == 0 ? Palette.blue : Palette.blueSoft))
                     .frame(width: 64 - CGFloat(i % 2) * 4, height: 6)
             }
         }
@@ -156,8 +155,8 @@ struct ExamRuler: View {
                         path.addLine(to: CGPoint(x: x, y: long ? 18 : 9))
                     }
                 }
-                .stroke(Palette.line, lineWidth: 1)
-                Rectangle().fill(Palette.blue).frame(width: 3, height: 22)
+                .stroke(Palette.line, style: StrokeStyle(lineWidth: 1, lineCap: .round))
+                Capsule().fill(Palette.blue).frame(width: 4, height: 22)
             }
             .frame(height: 22)
             .accessibilityHidden(true)

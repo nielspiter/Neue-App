@@ -19,7 +19,7 @@
 "disclaimer.long" = "TintaTempo is a study aid for training and university. Cards and questions are made from your own notes and may contain errors. Check them against the given source. TintaTempo does not diagnose and does not replace medical advice.";
 "disclaimer.short" = "Study aid, not diagnosis or treatment.";
 "learn.again" = "Again";
-"learn.card" = "FLASHCARD";
+"learn.card" = "Flashcard";
 "learn.check" = "Please check against your notes.";
 "learn.close" = "End";
 "learn.done.body" = "Knew %d of %d. Cards come back just before you would forget them.";
@@ -29,7 +29,7 @@
 "learn.pick" = "Select one answer.";
 "learn.pick2" = "Select another answer.";
 "learn.progress" = "Card %d of %d";
-"learn.question" = "CASE QUESTION";
+"learn.question" = "Case question";
 "learn.reveal" = "Show answer";
 "learn.secondChance" = "Not quite – you have one more try.";
 "learn.source" = "From your photo %d · %@";

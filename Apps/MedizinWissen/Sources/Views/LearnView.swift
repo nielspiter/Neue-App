@@ -152,7 +152,7 @@ struct LearnView: View {
                 Image(systemName: "photo").foregroundStyle(Palette.muted).padding(12)
             }
             .background(Palette.card)
-            .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.line, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("learn.source.hint"))
@@ -192,7 +192,7 @@ struct LearnView: View {
         VStack(spacing: 16) {
             Spacer()
             Kaestchen(state: .crossed, size: 56)
-            Text(T("learn.done.title")).font(.title.weight(.heavy)).foregroundStyle(Palette.ink)
+            Text(T("learn.done.title")).font(.title.weight(.semibold)).foregroundStyle(Palette.ink)
             Text(T("learn.done.body", right, cards.count)).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
             Button(T("learn.done.button"), action: onClose).buttonStyle(.primary)
             Spacer()
@@ -256,7 +256,7 @@ struct SourceSheet: View {
                 VStack(alignment: .leading, spacing: 12) {
                     if let image {
                         Image(uiImage: image).resizable().scaledToFit()
-                            .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
+                            .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.line, lineWidth: 1))
                             .accessibilityLabel(T("source.photo.a11y", card.sourcePhoto))
                     } else {
                         Text(T("source.nophoto")).foregroundStyle(Palette.muted)

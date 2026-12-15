@@ -58,7 +58,7 @@ struct DecksView: View {
                 }
                 .padding(.horizontal, 2)
             }
-            Rectangle().fill(Palette.ink).frame(height: 3)
+            Capsule().fill(Palette.line).frame(height: 2)
         }
     }
 
@@ -77,7 +77,7 @@ struct DecksView: View {
             .padding(8)
         }
         .frame(width: 96, height: height)
-        .overlay(Rectangle().stroke(Palette.blue, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.line, lineWidth: 1))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("decks.a11y", deck.title, deck.cards.count, Repetition.securePercent(deck.cards)))
     }

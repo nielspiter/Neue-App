@@ -19,7 +19,7 @@
 "disclaimer.long" = "TintaTempo to pomoc w nauce na studiach i w szkole. Fiszki i pytania powstają z Twoich materiałów i mogą zawierać błędy. Sprawdzaj je w podanym źródle. TintaTempo nie stawia diagnoz i nie zastępuje porady lekarza.";
 "disclaimer.short" = "Pomoc w nauce, nie diagnoza ani leczenie.";
 "learn.again" = "Jeszcze raz";
-"learn.card" = "FISZKA";
+"learn.card" = "Fiszka";
 "learn.check" = "Sprawdź w swoim skrypcie.";
 "learn.close" = "Zakończ";
 "learn.done.body" = "Znasz %d z %d. Fiszki wrócą, zanim zdążą wylecieć Ci z głowy.";
@@ -29,7 +29,7 @@
 "learn.pick" = "Zaznacz jedną odpowiedź.";
 "learn.pick2" = "Zaznacz inną odpowiedź.";
 "learn.progress" = "Fiszka %d z %d";
-"learn.question" = "PRZYPADEK KLINICZNY";
+"learn.question" = "Przypadek kliniczny";
 "learn.reveal" = "Pokaż odpowiedź";
 "learn.secondChance" = "Nie do końca – masz jeszcze jedną próbę.";
 "learn.source" = "Z Twojego zdjęcia %d · %@";

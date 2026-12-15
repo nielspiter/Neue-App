@@ -69,3 +69,10 @@ alles aus derselben Markenidee; jede Stufe Claude + Astra, bis 3 Runden, dann ü
 ## Nachtrag 14.12.2026 ~23:00: Name und Symbol entschieden (Abstimmung Claude + Astra, Runde 1)
 Name **TintaTempo** (Recallo fällt aus: „Recallio“ im App Store). Markenidee: eigene Unterlagen → prüfungsnahe Karten und Fallfragen mit Belegstelle, rechtzeitig vor dem Examen.
 App-Symbol Astra B. Grundstil „Antwortbogen“ passt weiter (Kreuz-Blau, Blaupapier). Hürde: Markenprüfung (Nähe „Tempo“). Einzelheiten marke/ABSTIMMUNG.md.
+
+## Nachtrag 15.12.2026 ~03:00: Design-Standard umgesetzt (koordination/DESIGN_STANDARD.md, Auftrag 14.12. 23:25)
+Grundstil „Leicht · Himmelblau“ statt „Antwortbogen“: Hintergrund #F6F7F9 (dunkel #0B0B0F), weiße Karten Radius 20 mit feiner Linie #ECEDF0 und sehr leichtem Schatten,
+SF Pro (Zahlen SF Pro Rounded, leicht), Titel semibold, keine Großbuchstaben-Etiketten, Pillen-Knöpfe. Akzent Himmelblau #1A8FE3 (Familie im Stilregister frei),
+Rot #E5484D nur als kleiner Akzent für „falsch“/„bitte prüfen“. Markenzeichen bleiben: Antwort-Kästchen (abgerundet, Haken/Kreuz), Stapel-Kante, Prüfungs-Lineal.
+App-Symbol: Astra B in Himmelblau auf Weiß. Offen: Blindtest „leicht/menschlich/ähnelt anderer App?“ (Unter-Agent + Astra), Astra-Gegenentwurf im neuen Standard.
+Aus Astras Entwurf übernommen (Inhalte): Quelle sichtbar als Teil der Oberfläche, Karten und Fallfragen getrennt messen, keine „Prüfungsreife“-Prognose.

@@ -12,7 +12,7 @@ struct PlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(T("plan.title"))
-                    .font(.largeTitle.weight(.heavy))
+                    .font(.largeTitle.weight(.semibold))
                     .foregroundStyle(Palette.ink)
                 Text(T("plan.sub")).foregroundStyle(Palette.muted)
                 VStack(spacing: 0) {
@@ -23,7 +23,7 @@ struct PlanView: View {
                     row(T("plan.boxes"), Repetition.intervals.dropFirst().map { String($0) }.joined(separator: " · "))
                 }
                 .background(Palette.card)
-                .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.line, lineWidth: 1))
                 HStack(alignment: .top, spacing: 10) {
                     Kaestchen(state: .crossed, size: 20)
                     Text(T("plan.how")).font(.subheadline).foregroundStyle(Palette.ink)

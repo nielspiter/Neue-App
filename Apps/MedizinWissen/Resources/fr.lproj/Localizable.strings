@@ -19,7 +19,7 @@
 "disclaimer.long" = "TintaTempo est une aide à l'apprentissage pour la formation et les études. Les fiches et questions proviennent de vos propres cours et peuvent contenir des erreurs. Vérifiez-les avec la source indiquée. TintaTempo ne pose aucun diagnostic et ne remplace pas un avis médical.";
 "disclaimer.short" = "Aide à l'apprentissage, ni diagnostic ni traitement.";
 "learn.again" = "À revoir";
-"learn.card" = "FICHE";
+"learn.card" = "Fiche";
 "learn.check" = "À vérifier dans votre cours.";
 "learn.close" = "Terminer";
 "learn.done.body" = "Fiches sues : %d sur %d. Les fiches reviennent juste avant que vous ne les oubliiez.";
@@ -29,7 +29,7 @@
 "learn.pick" = "Cochez une réponse.";
 "learn.pick2" = "Cochez une autre réponse.";
 "learn.progress" = "Fiche %d sur %d";
-"learn.question" = "CAS CLINIQUE";
+"learn.question" = "Cas clinique";
 "learn.reveal" = "Afficher la réponse";
 "learn.secondChance" = "Pas tout à fait – il vous reste un essai.";
 "learn.source" = "De votre photo %d · %@";

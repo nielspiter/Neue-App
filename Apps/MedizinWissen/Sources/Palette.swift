@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil „Antwortbogen“: kühles Blaupapier, Kreuz-Blau, Korrekturrot nur für „falsch“, nur Kästchen (keine runden Ecken),
-/// Zahlen in Mono-Schrift. Alle Stil-Werte stehen hier, damit ein späterer Wechsel des Grundstils eine Datei betrifft.
+/// Grundstil „Leicht · Himmelblau“ nach koordination/DESIGN_STANDARD.md (14.12.2026): weiß/kühles Hellgrau, feine Karten (Radius 20),
+/// eine Akzentfarbe Himmelblau, Rot nur als kleiner Akzent für „falsch“, große Zahlen leicht (SF Pro Rounded).
+/// Alle Stil-Werte stehen hier, damit ein späterer Wechsel des Grundstils eine Datei betrifft. (Variablennamen aus „Antwortbogen“ beibehalten.)
 enum Palette {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -14,29 +15,32 @@ enum Palette {
     }
 
     /// Kreuz-Blau: Hauptfarbe, Quelle, „richtig“.
-    static let blue = dynamic(0x1238A8, 0x7E9DFF)
+    static let blue = dynamic(0x1A8FE3, 0x5AB8FF)
     /// Korrekturrot: nur für „falsch“ und „bitte prüfen“.
-    static let red = dynamic(0xD9461A, 0xFF7A4D)
-    static let paper = dynamic(0xF3F7FF, 0x0B1430)
-    static let card = dynamic(0xFFFFFF, 0x121D40)
-    static let ink = dynamic(0x0D1A3A, 0xEEF2FF)
-    static let muted = dynamic(0x5A6890, 0xA3B0D6)
-    static let line = dynamic(0xB9C8EA, 0x2C3A66)
-    static let blueSoft = dynamic(0xE3EAFB, 0x1A2A5C)
+    static let red = dynamic(0xE5484D, 0xFF6B6F)
+    static let paper = dynamic(0xF6F7F9, 0x0B0B0F)
+    static let card = dynamic(0xFFFFFF, 0x16171C)
+    static let ink = dynamic(0x111318, 0xF2F3F5)
+    static let muted = dynamic(0x6B7280, 0x9CA3AF)
+    static let line = dynamic(0xECEDF0, 0x26272E)
+    static let blueSoft = dynamic(0xE6F3FC, 0x10263A)
 
-    /// Mono-Zahlen wie auf dem Bogen (wachsen mit der eingestellten Schriftgröße).
+    /// Zahlen leicht und rund (wachsen mit der eingestellten Schriftgröße).
     static func number(_ style: Font.TextStyle = .title) -> Font {
-        .system(style, design: .monospaced, weight: .semibold)
+        .system(style, design: .rounded, weight: .regular).monospacedDigit()
     }
+
+    static let radius: CGFloat = 20
 }
 
 extension View {
-    /// Feld im Antwortbogen: weiße Fläche, feine blaue Kante, eckig.
+    /// Karte: weiße Fläche, Radius 20, feine Linie, sehr leichter Schatten.
     func bogenFeld(padding: CGFloat = 16) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.card)
-            .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.line, lineWidth: 1))
+            .shadow(color: .black.opacity(0.04), radius: 8, y: 4)
     }
 
     func bogenHintergrund() -> some View {
@@ -44,7 +48,7 @@ extension View {
     }
 }
 
-/// Ankreuz-Kästchen (Markenzeichen): leer, angekreuzt (blau) oder als falsch markiert (rot).
+/// Antwort-Kästchen (Markenzeichen, abgerundet): leer, richtig (Haken, Akzent) oder falsch (Kreuz, Rot).
 struct Kaestchen: View {
     enum Mark { case empty, crossed, wrong }
     var state: Mark = .empty
@@ -54,14 +58,23 @@ struct Kaestchen: View {
         Canvas { context, canvas in
             let s = min(canvas.width, canvas.height)
             let rect = CGRect(x: 1, y: 1, width: s - 2, height: s - 2)
+            let box = Path(roundedRect: rect, cornerRadius: s * 0.28)
             let color = state == .wrong ? Palette.red : Palette.blue
-            context.stroke(Path(rect), with: .color(color), lineWidth: max(1.5, s / 12))
-            guard state != .empty else { return }
-            var cross = Path()
-            let i = s * 0.26
-            cross.move(to: CGPoint(x: i, y: i)); cross.addLine(to: CGPoint(x: s - i, y: s - i))
-            cross.move(to: CGPoint(x: s - i, y: i)); cross.addLine(to: CGPoint(x: i, y: s - i))
-            context.stroke(cross, with: .color(color), style: StrokeStyle(lineWidth: max(2, s / 7), lineCap: .square))
+            guard state != .empty else {
+                context.stroke(box, with: .color(Palette.muted.opacity(0.6)), lineWidth: max(1.2, s / 16))
+                return
+            }
+            context.fill(box, with: .color(color))
+            var mark = Path()
+            if state == .crossed {
+                mark.move(to: CGPoint(x: s * 0.28, y: s * 0.52)); mark.addLine(to: CGPoint(x: s * 0.44, y: s * 0.68))
+                mark.addLine(to: CGPoint(x: s * 0.73, y: s * 0.34))
+            } else {
+                let i = s * 0.32
+                mark.move(to: CGPoint(x: i, y: i)); mark.addLine(to: CGPoint(x: s - i, y: s - i))
+                mark.move(to: CGPoint(x: s - i, y: i)); mark.addLine(to: CGPoint(x: i, y: s - i))
+            }
+            context.stroke(mark, with: .color(.white), style: StrokeStyle(lineWidth: max(1.6, s / 9), lineCap: .round, lineJoin: .round))
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)

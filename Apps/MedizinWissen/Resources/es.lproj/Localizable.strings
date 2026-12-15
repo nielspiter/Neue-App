@@ -19,7 +19,7 @@
 "disclaimer.long" = "TintaTempo es una ayuda al estudio para la formación profesional y la carrera. Las tarjetas y preguntas salen de tus propios apuntes y pueden contener errores. Compruébalas con la fuente indicada. TintaTempo no diagnostica ni sustituye el consejo médico.";
 "disclaimer.short" = "Ayuda para estudiar, no diagnóstico ni tratamiento.";
 "learn.again" = "Otra vez";
-"learn.card" = "TARJETA";
+"learn.card" = "Tarjeta";
 "learn.check" = "Compruébalo en tus apuntes.";
 "learn.close" = "Terminar";
 "learn.done.body" = "Sabías %d de %d. Las tarjetas vuelven justo antes de que las olvides.";
@@ -29,7 +29,7 @@
 "learn.pick" = "Marca una respuesta.";
 "learn.pick2" = "Marca otra respuesta.";
 "learn.progress" = "Tarjeta %d de %d";
-"learn.question" = "CASO CLÍNICO";
+"learn.question" = "Caso clínico";
 "learn.reveal" = "Mostrar respuesta";
 "learn.secondChance" = "Casi – te queda un intento más.";
 "learn.source" = "De tu foto %d · %@";

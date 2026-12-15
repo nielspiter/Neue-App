@@ -85,11 +85,11 @@ struct ResultView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(Subjects.title(analysis.subject).uppercased())
+            Text(Subjects.title(analysis.subject))
                 .font(.caption.weight(.bold))
                 .foregroundStyle(Palette.blue)
             Text(analysis.sourceTitle.isEmpty ? analysis.topic : analysis.sourceTitle)
-                .font(.title.weight(.heavy))
+                .font(.title.weight(.semibold))
                 .foregroundStyle(Palette.ink)
             if !analysis.sourceTitle.isEmpty && analysis.topic != analysis.sourceTitle {
                 Text(analysis.topic).foregroundStyle(Palette.muted)
@@ -107,7 +107,7 @@ struct ResultView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .background(Palette.card)
-        .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 
     private func count(_ value: Int, _ label: String) -> some View {
@@ -132,7 +132,7 @@ struct ResultView: View {
             Spacer(minLength: 0)
         }
         .background(Palette.card)
-        .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.line, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 

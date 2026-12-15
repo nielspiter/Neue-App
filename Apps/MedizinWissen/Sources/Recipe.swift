@@ -3,7 +3,7 @@ import PhotoCore
 
 /// Das „Rezept“ dieser App: aus Fotos des eigenen Skripts werden Karteikarten und Prüfungsfragen mit Quelle.
 /// Lernhilfe, keine Diagnose. Name vorläufig „TintaTempo“ (Abstimmung Claude + Astra läuft, marke/namen.md).
-/// Grundstil „Antwortbogen“ (entwuerfe/bewertung.md, Platz 1 vorläufig); Werte zentral in `Palette`.
+/// Grundstil „Leicht · Himmelblau“ (koordination/DESIGN_STANDARD.md); Werte zentral in `Palette`.
 enum AppRecipe {
     /// Muss zur Rezept-id im Proxy passen (proxy/src/recipes/medizinwissen.ts).
     static let appID = "medizinwissen"
@@ -13,14 +13,14 @@ enum AppRecipe {
         accentSecondary: Palette.red,
         onAccent: .white,
         fontDesign: .default,
-        // Antwortbogen: nur Kästchen, keine runden Ecken.
-        cornerRadius: 0,
+        // Leicht (DESIGN_STANDARD 14.12.): runde Karten, Pillen-Knöpfe.
+        cornerRadius: 20,
         scanSymbol: "doc.viewfinder",
-        surface: .outlined,
-        buttonShape: .block,
+        surface: .elevated,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .plain,
-        headingWeight: .heavy,
+        headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .dock,
             onboardingProgress: .counter,

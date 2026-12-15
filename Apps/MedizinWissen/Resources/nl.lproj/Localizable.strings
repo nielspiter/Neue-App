@@ -19,7 +19,7 @@
 "disclaimer.long" = "TintaTempo is een leerhulp voor opleiding en studie. Kaarten en vragen komen uit je eigen materiaal en kunnen fouten bevatten. Controleer ze met de aangegeven bron. TintaTempo stelt geen diagnoses en vervangt geen medisch advies.";
 "disclaimer.short" = "Leerhulp, geen diagnose of behandeling.";
 "learn.again" = "Opnieuw";
-"learn.card" = "FLASHCARD";
+"learn.card" = "Flashcard";
 "learn.check" = "Controleer dit met je dictaat.";
 "learn.close" = "Stoppen";
 "learn.done.body" = "%d van %d goed. Kaarten komen terug vlak voordat je ze zou vergeten.";
@@ -29,7 +29,7 @@
 "learn.pick" = "Kruis één antwoord aan.";
 "learn.pick2" = "Kies een ander antwoord.";
 "learn.progress" = "Kaart %d van %d";
-"learn.question" = "CASUSVRAAG";
+"learn.question" = "Casusvraag";
 "learn.reveal" = "Antwoord tonen";
 "learn.secondChance" = "Bijna – je hebt nog één poging.";
 "learn.source" = "Uit je foto %d · %@";
