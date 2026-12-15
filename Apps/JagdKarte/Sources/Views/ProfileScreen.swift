@@ -4,7 +4,7 @@ import StoreKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Profil „Ich“ (Platz 1: Ich-B1): Reviere mit Größe, Region, Daten sichern, Abo verwalten und kündigen, Datenschutz.
+/// Profil „Ich“ (Entwürfe v3 Platz 1 „Große Felder“ + Revierumriss aus „Revier-Kacheln mit Karte“, heller Stil): Reviere mit Größe, Region, Daten sichern, Abo verwalten und kündigen, Datenschutz.
 /// Eigene Seite statt `CoreSettingsView`, weil diese App keine KI-Auswertung hat (deren Zustimmungs-Zeilen wären falsch).
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
@@ -26,26 +26,26 @@ struct ProfileScreen: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    HStack {
-                        stat("\(reviere.count)", T("me.reviere"))
-                        stat("\(facilities.count)", T("me.facilities"))
-                        stat("\(harvests.count + sightings.count)", T("me.entries"))
-                    }
-                    .padding(.vertical, 4)
-                }
                 Section(T("me.section.reviere")) {
                     ForEach(reviere) { r in
                         Button {
                             newName = r.name
                             renaming = r
                         } label: {
-                            LabeledContent {
-                                Text(T("me.facilityCount", facilities.filter { $0.revierID == r.id }.count))
-                            } label: {
-                                Text(r.name).foregroundStyle(.primary)
-                                Text(T("me.hectares", r.hectares.whole))
+                            HStack(spacing: 14) {
+                                RevierOutline(points: r.boundary)
+                                    .frame(width: 52, height: 52)
+                                    .accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(r.name).jkRole(.bodyStrong).foregroundStyle(.primary)
+                                    Text(T("me.facilityCount", facilities.filter { $0.revierID == r.id }.count))
+                                        .jkRole(.note).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Text(T("me.hectares", r.hectares.whole)).font(JKFont.display(26)).foregroundStyle(.primary).monospacedDigit()
                             }
+                            .padding(.vertical, 6)
+                            .accessibilityElement(children: .combine)
                         }
                     }
                     .onDelete { idx in
@@ -130,14 +130,6 @@ struct ProfileScreen: View {
         }
     }
 
-    private func stat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value).font(JKFont.display(30)).foregroundStyle(.primary).monospacedDigit()
-            Text(label).jkRole(.note).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
     private func deleteAll() {
         try? context.delete(model: Harvest.self)
         try? context.delete(model: Sighting.self)
@@ -220,5 +212,30 @@ enum Backup {
     /// Vergleichsschlüssel: Sekunden genau (ISO-Datum verliert Bruchteile), Stelle auf etwa 1 m.
     static func key(_ species: String, _ date: Date, _ lat: Double, _ lon: Double) -> String {
         "\(species)|\(Int(date.timeIntervalSince1970))|\(Int((lat * 1e5).rounded()))|\(Int((lon * 1e5).rounded()))"
+    }
+}
+
+/// Umriss eines Reviers als kleines Bild (man erkennt sein Revier an der Form), Fläche in der hellen Akzent-Tönung.
+struct RevierOutline: View {
+    let points: [Coord]
+
+    var body: some View {
+        Canvas { ctx, size in
+            guard points.count >= 3,
+                  let minLat = points.map(\.lat).min(), let maxLat = points.map(\.lat).max(),
+                  let minLon = points.map(\.lon).min(), let maxLon = points.map(\.lon).max() else { return }
+            let w = max(maxLon - minLon, 1e-9), h = max(maxLat - minLat, 1e-9)
+            let scale = min((size.width - 8) / w, (size.height - 8) / h)
+            let ox = (size.width - w * scale) / 2, oy = (size.height - h * scale) / 2
+            var path = Path()
+            for (i, p) in points.enumerated() {
+                let pt = CGPoint(x: ox + (p.lon - minLon) * scale, y: oy + (maxLat - p.lat) * scale)
+                if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+            }
+            path.closeSubpath()
+            ctx.fill(path, with: .color(AppRecipe.signalTint))
+            ctx.stroke(path, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+        }
+        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }

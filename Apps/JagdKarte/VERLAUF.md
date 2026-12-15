@@ -26,3 +26,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 15.12.2026 02:30 · Konto 2 · Wecker (nach Neustarts) · App-Symbol Hochsitz in Gelb/Schwarz eingebaut; sichtbarer Name VentoMap in App, 8 Sprachen und Datenschutz-/Hilfeseite.
 - 15.12.2026 03:00 · Konto 2 · Wecker · Karte: Wind-Kopf mit Büchsenlicht und Sitz-Ampel-Reihe (Platz 1 „Daumen-Karte“) im hellen Stil.
 - 15.12.2026 03:30 · Konto 2 · Wecker · Strecke: große Stückzahl, Balken je Wildart mit Aufschlüsselung nach Geschlecht/Alter (heller Stil).
+- 15.12.2026 04:00 · Konto 2 · Wecker · Ich: Reviere mit Umriss und Hektar groß, Zahlen-Kacheln entfernt (heller Stil).

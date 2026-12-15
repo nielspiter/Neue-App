@@ -114,6 +114,10 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   gewählt ist; Sitz-Karte mit `.jkCard()`. Neuer Text `map.fitShort` in 8 Sprachen. Offen im Design-Standard: Abschuss, Strecke, Ich, Blindtest, Entwurfs-Frage v2.
 - 15.12. ~03:30 Wien (Konto 2): **Strecke nach Platz 1 „Große Zahlen“ im hellen Stil** (nicht kompiliert): Stückzahl groß und leicht (SF Rounded 56), je Wildart
   feiner gelber Balken auf grauer Spur und darunter die Aufschlüsselung „männl. Jährling 2 · weibl. Kitz 1“ (Verbesserung des Zweitbewerters). Offen: Abschuss, Ich.
+- 15.12. ~04:00 Wien (Konto 2): **Ich nach Platz 1 „Große Felder“ + Revierumriss** (nicht kompiliert): Zahlen-Reihe oben entfernt (Kachel-Muster), Reviere als Zeilen mit
+  kleinem Umriss des Reviers (`RevierOutline`, Fläche in gelber Tönung), Name, Einrichtungen, Hektar groß rechts. Damit sind alle 6 Bildschirme im hellen Stil umgestellt
+  (Karte, Plus, Abschuss-Formular nur über Theme/Schrift – eigener Umbau zur „Daumen-Seite“ steht noch aus –, Strecke, Ansitz, Ich).
+  Nächstes: Entwurfs-Frage v2 mit Bildern (HTML-Nachbau der neuen Bildschirme) + Blindtest Standard §4 (Unter-Agent + Astra), dann Abschuss-Daumen-Seite.
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
