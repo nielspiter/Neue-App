@@ -35,3 +35,21 @@ Geändert: nur `Apps/Hausakte/Resources/<sprache>.lproj/Localizable.strings` (8 
 - `paywall.b.deadlines`: Der Text ist übernommen. Den Schlüssel in `paywall.b.emergency` umzubenennen bräuchte eine Code-Änderung und unterbleibt.
 - Der Name „Folenda“ steht jetzt in einigen Texten (`archive.noDeadlines`, `search.none`, `me.stamp.body`, `sheet.out.2`, FR `sheet.never.1`).
   Falls sich der Name ändert, müssen diese Texte mitgeändert werden.
+
+## Mehrzahl (stringsdict)
+
+Die zurückgestellten Plural-Zeilen sind jetzt umgesetzt. Neu ist je Sprache eine Datei `Resources/<sprache>.lproj/Localizable.stringsdict`
+(DE, EN, FR, ES, IT, PT, NL, PL). Sie gilt vor der gleichnamigen Zeile in `Localizable.strings`, die als Rückfall stehen bleibt.
+Am Code ändert sich nichts. Es gibt also kein „1 Papiere“ mehr.
+
+- Abgedeckt (19 Schlüssel): `archive.meta.count`, `emergency.papers`, `me.papers`, `folder.meta`, `search.placeholder`, `search.results`,
+  `folder.gaps`, `doc.pages`, `emergency.pages`, `filing.pages`, `emergency.pagesShort`, `emergency.share`, `filing.reading`,
+  `deadlines.gap`, `lead.days`, `lead.weeks`, `lead.months`, `doc.inDays`, `doc.daysAgo`.
+- Formen: Einzahl und Mehrzahl in DE, EN, ES, IT, PT, NL. Französisch zählt 0 und 1 als Einzahl („0 document“).
+  Polnisch hat drei Formen (1 / 2–4 / 5 und mehr), z. B. „1 dokument“, „3 dokumenty“, „5 dokumentów“. Damit entfällt im Polnischen
+  die Umgehung „Dokumenty: %d“; dort steht jetzt die Zahl vor dem Wort wie in den anderen Sprachen.
+- ES/PT `emergency.pagesShort`: Mehrzahl „págs.“, Einzahl „pág.“ (wie von der Prüfung vorgeschlagen).
+- Nicht aufgenommen: `me.freeNote`/`paywall.free`/`me.freeUsed` (Grenze fest 15), `days.left` (der Code zeigt bei 1 schon einen eigenen Text),
+  `me.meta`, `deadlines.meta`, `archive.complete` (stehen schon in der zahlneutralen Form „Wort: Zahl“).
+- Noch offen: Die Anzeige muss auf einem echten Gerät bzw. in der CI auf dem Mac nachgesehen werden. `check_strings.py` prüft die
+  `.stringsdict`-Dateien nicht mit.
