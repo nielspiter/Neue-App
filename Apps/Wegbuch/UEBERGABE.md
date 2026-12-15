@@ -4,6 +4,9 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~03:30 Wien (Konto 2, Teil 4): **Store-Paket Entwurf** `STORE.md` (neu): Regeln (kein „finanzamtsicher“, ehrlicher Datenschutz,
+  keine Konkurrenten), Name/Untertitel = Markenzeile „Jede Fahrt. Ein Fahrtenbuch.“/Werbetext in 8 Sprachen (Längen nachgezählt),
+  Stichwörter DE/EN, Beschreibung DE/EN. Offen: Beschreibung in 6 weiteren Sprachen, Gegenlesen, Store-Bilder nach Prüflauf.
 - 15.12.2026 ~03:15 Wien (Konto 2, Teil 4): **Video-Lücke 4 gebaut** (nicht kompiliert): Routen-km bei Fahrt von Hand. `Sources/RouteKm.swift`
   (neu: CLGeocoder für Start/Ziel – gespeicherte Orte mit ihrer Adresse –, `MKDirections` Auto mit Alternativen), Regeln `Rules.routeChoices`
   (≤ 3, gerundet, kürzeste zuerst) und `Rules.applyingRoute` (mit Tacho Beginn → Vorschlag Tacho Ende, sonst neues Feld `Trip.routeKm`;

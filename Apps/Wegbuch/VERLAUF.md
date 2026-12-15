@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-15 ~03:30 Wien · Konto 2 (Teil 4) · gleiche Runde, nächster Schritt (UEBERGABE: „Store-Markenzeile“) · STORE.md: Name, Untertitel (Markenzeile), Werbetext in 8 Sprachen, Stichwörter und Beschreibung DE/EN.
 - 2026-12-15 ~03:15 Wien · Konto 2 (Teil 4) · gleiche Runde, nächster Schritt · Video-Lücke 4: Kilometer aus Route bei Fahrt von Hand (Apple-Karten auf Knopfdruck, bis 3 Routen, 5 Texte × 8 Sprachen, 2 Tests, Datenschutzseite; nicht kompiliert). Alle 5 Video-Lücken gebaut.
 - 2026-12-15 ~02:50 Wien · Konto 2 (Teil 4) · gleiche Runde, nächster Schritt · Video-Lücke 5: Fahrten zusammenführen (Regeln, Knopf mit Rückfrage im Fahrt-Blatt, Protokollvermerk, 5 Texte × 8 Sprachen, 3 Tests; nicht kompiliert).
 - 2026-12-15 ~02:30 Wien · Konto 2 (Teil 4) · Wecker „Stündliche Runde“ · Video-Lücke 3: Anlass zum Antippen und Geschäftspartner-Vorschläge im Einordnen und im Fahrt-Blatt (Regeln, Pillenreihe, 6 Texte × 8 Sprachen, 3 Tests; nicht kompiliert).
