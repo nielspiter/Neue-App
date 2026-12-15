@@ -97,6 +97,8 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
   läuft. Danach AppIcon (Assets.xcassets/AppIcon.appiconset, 1024 px PNG aus SVG) ersetzen.
 - Danach: Entwurfs-Frage v2 mit Bildschirmfotos (DESIGN_STANDARD Nr. 5), Blindtest „leicht/menschlich/ähnlich?“ (Nr. 4), Strenge „Bei unbekannter Herkunft“.
 
+- (3:25 Wien) Symbol übernommen: S1 „L mit Fußnoten-Stern“ (Durchschnitt 21,5 vor S3 20,5), AppIcon ersetzt (kommt mit dem nächsten Prüflauf/TestFlight).
+
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
 2. (erledigt 17:30: Astra Runde 1 = Einigung.) Neu: Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich

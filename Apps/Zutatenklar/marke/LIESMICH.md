@@ -21,3 +21,6 @@
 ## Symbol Runde 1 (15.12.2026 ca. 2:45 Wien)
 - Anonym S1–S6 (Zuordnung `symbol-blind-zuordnung.txt`). Claude blind (`bewertung-symbol-claude-blind.md`): 1 S1 (21/25) = Astra „L mit Fußnoten-Stern“
   (`logo-astra-r2-5.svg`), 2 S2 (19) = Claude E, 3 S3 (18) = Astra r2-4. Astra-Bewertung `frage-logo-zutatenklar-1` läuft. Vorläufig Platz 1: S1.
+- Astra Runde 1 (`frage-logo-zutatenklar-1`): 1 S3 23/25, 2 S1 22, 3 S2 19. Keine Einigung → höchste Durchschnitts-Summe (SOLL.md 17:45/19:40):
+  S1 21,5 · S3 20,5 · S2 19. **Übernommen: S1** = `symbol-gewaehlt.svg` (Astra „L mit Fußnoten-Stern“), als AppIcon (1024 px, ohne Transparenz) eingebaut 15.12. ca. 3:25 Wien.
+  S3 bleibt Gegenkandidat (Astra: „S3 weiterentwickeln, S1 behalten“). Nachbesserung möglich bei 45/75 Videos (SOLL.md 23:40).

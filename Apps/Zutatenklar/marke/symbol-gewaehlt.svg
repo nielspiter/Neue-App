@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024">
+  <title>Listinta – Monogramm mit Fußnote</title>
+  <desc>
+    Weißes, individuell konstruiertes L mit
+    schrägem Markerabschluss und schwarzem
+    Fußnotenzeichen auf Mandarine.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#F2610D"/>
+
+  <!-- Individuell gezeichnetes Listinta-L -->
+  <path fill="#FFFFFF"
+        d="M253 176
+           H443
+           L367 658
+           H875
+           L815 844
+           H150
+           Z"/>
+
+  <!-- Schwarzes typografisches Fußnotenzeichen -->
+  <g fill="none"
+     stroke="#000000"
+     stroke-width="76"
+     stroke-linecap="butt">
+    <path d="M680 172 V532"/>
+    <path d="M524 262 L836 442"/>
+    <path d="M524 442 L836 262"/>
+  </g>
+</svg>

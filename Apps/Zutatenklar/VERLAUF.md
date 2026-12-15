@@ -17,3 +17,4 @@
 | 2026-12-14 ca. 23:20–23:55 Wien | Konto 2 (Teil 3) | Wecker; Aufträge 23:25/23:35 Projektstandard Design, 22:00 Engstellen zuerst | Grundstil „Leicht“ (hell, runde Karten, SF Pro, Mandarine) zentral eingebaut; Astra-Namen Runde 1 abgeholt, Runde 2 (blind) eingereicht |
 | 2026-12-15 ca. 2:20–2:50 Wien | Konto 2 (Teil 3) | Wecker; SOLL.md 19:40 (Ergebnis ohne Rückfrage übernehmen) | Name Listinta übernommen (Einigung), Prüflauf grün (177 Tests), TestFlight gestartet, Symbol-Runde 1 blind |
 | 2026-12-15 ca. 2:40 Wien | Konto 2 (Teil 3) | Grundregel 14:00 (TestFlight ohne Rückfrage) | Erste Testversion Listinta auf TestFlight hochgeladen |
+| 2026-12-15 ca. 3:25 Wien | Konto 2 (Teil 3) | Wecker; SOLL.md 19:40 (Logo mit Astra, dann übernehmen) | Astra-Symbolbewertung abgeholt, S1 nach Durchschnitt übernommen, AppIcon ersetzt |
