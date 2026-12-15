@@ -82,7 +82,7 @@ struct VorherNachher: View {
                 Rectangle().fill(Farbe.cyan).frame(width: 3).offset(x: geo.size.width / 2 - 1.5)
             }
         }
-        .overlay(Rectangle().stroke(Farbe.linie, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityHidden(true)
     }
 }

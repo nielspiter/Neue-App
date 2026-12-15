@@ -176,7 +176,7 @@ struct LichtView: View {
                 Image(uiImage: bild)
                     .resizable()
                     .scaledToFit()
-                    .overlay(Rectangle().stroke(Farbe.linie, lineWidth: 1.5))
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .overlay(alignment: .topLeading) {
                         Text(zeigeOriginal ? T("ergebnis.vorher") : T("ergebnis.nachher"))
                             .font(Schrift.etikett)
@@ -192,7 +192,7 @@ struct LichtView: View {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(pruefung.befunde) { b in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Rectangle().fill(Farbe.marke(b.art)).frame(width: 10, height: 10)
+                        Circle().fill(Farbe.marke(b.art)).frame(width: 10, height: 10)
                         Text(BefundText.erledigt(b))
                             .font(Schrift.text)
                             .foregroundStyle(Farbe.tinte)
@@ -208,7 +208,7 @@ struct LichtView: View {
                             .font(.headline)
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .foregroundStyle(Farbe.tinte)
-                            .overlay(Rectangle().stroke(Farbe.linie, lineWidth: 1.5))
+                            .overlay(Capsule().stroke(Farbe.linie, lineWidth: 1.5))
                     }
                 } else {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 52)
@@ -266,7 +266,7 @@ struct BefundBild: View {
                 }
                 .allowsHitTesting(false)
             }
-            .overlay(Rectangle().stroke(Farbe.linie, lineWidth: 1.5))
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .accessibilityElement()
             .accessibilityLabel(T("befund.bild", befunde.count))
     }
@@ -295,7 +295,7 @@ struct MiniStreifen: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
                 .clipped()
-                .overlay(Rectangle().stroke(i == 2 ? Farbe.cyan : .clear, lineWidth: 3))
+                .overlay(alignment: .bottom) { if i == 2 { Capsule().fill(Farbe.gelb).frame(height: 4).padding(.horizontal, 6).padding(.bottom, 4) } }
             }
         }
         .accessibilityElement()
@@ -332,7 +332,7 @@ struct ProbestreifenMarke: View {
                             .foregroundStyle(.white)
                             .padding(4)
                     }
-                    .overlay(Rectangle().stroke(i == 3 ? Farbe.cyan : .clear, lineWidth: 3))
+                    .overlay(alignment: .bottom) { if i == 3 { Capsule().fill(Farbe.gelb).frame(height: 4).padding(.horizontal, 6).padding(.bottom, 4) } }
                 }
             }
             .overlay {
@@ -340,7 +340,7 @@ struct ProbestreifenMarke: View {
                     p.move(to: CGPoint(x: 0, y: geo.size.height * 0.62))
                     p.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height * 0.52))
                 }
-                .stroke(Farbe.magenta, style: StrokeStyle(lineWidth: 3, dash: [10, 6]))
+                .stroke(Farbe.cyan, style: StrokeStyle(lineWidth: 3, dash: [10, 6]))
             }
         }
         .accessibilityHidden(true)

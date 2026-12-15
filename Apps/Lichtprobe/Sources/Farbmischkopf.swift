@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// Grundstil „Farbmischkopf“ (Platz 1, entwuerfe/bewertung.md): helles Laborgrau, Cyan als Hauptfarbe,
-/// Magenta und Gelb nur für Markierungen und Probestreifen. Keine Karten, Haarlinien, eckige Formen.
+/// Grundstil „Stufenlicht“ v2 (Projektstandard Design 14.12. 23:25, entwuerfe/bewertung.md): Weiß, kühlgraue Flächen,
+/// schwarzer Pillen-Hauptknopf, Laborcyan nur für Markierungen und Nummern, Gelb nur für die gewählte Stufe. Feine Linien, Radius 20.
 /// Alle Stil-Werte stehen nur hier, damit ein späterer Wechsel (Astra-Abstimmung, neuer Name) leicht ist.
 enum Farbe {
     static func dynamisch(_ hell: UInt32, _ dunkel: UInt32) -> Color {
@@ -13,51 +13,57 @@ enum Farbe {
         })
     }
 
-    static let grund = dynamisch(0xEDEDEA, 0x121313)
-    static let flaeche = dynamisch(0xF7F7F5, 0x1C1D1D)
-    static let tinte = dynamisch(0x101010, 0xEDEDEA)
-    static let leise = dynamisch(0x5E5F5C, 0xA3A49F)
-    static let linie = dynamisch(0x101010, 0x5A5B58)
-    static let cyan = dynamisch(0x0089B8, 0x3FB8E3)
-    static let magenta = dynamisch(0xD6006F, 0xFF4FA3)
-    static let gelb = dynamisch(0xB89F00, 0xF2D600)
+    static let grund = dynamisch(0xFFFFFF, 0x0B0B0F)
+    static let flaeche = dynamisch(0xF6F7F9, 0x16171C)
+    static let tinte = dynamisch(0x0E1116, 0xF2F3F5)
+    static let leise = dynamisch(0x6B7280, 0x9CA3AF)
+    static let linie = dynamisch(0xECEDF0, 0x2A2C33)
+    static let cyan = dynamisch(0x0A7EAA, 0x3FB4E0)
+    static let magenta = dynamisch(0x0E1116, 0xF2F3F5)
+    static let gelb = dynamisch(0xFFD21F, 0xFFD21F)
+    /// Hauptknopf: Schwarz (dunkel: Weiß) mit Schrift in Gegenfarbe.
+    static let knopf = dynamisch(0x0E1116, 0xF2F3F5)
+    static let aufKnopf = dynamisch(0xFFFFFF, 0x0B0B0F)
+    /// Helle Cyan-Tönung hinter gewählten Dingen.
+    static let ton = dynamisch(0xE6F4FA, 0x10303D)
     /// Schrift auf Cyan.
     static let aufCyan = Color.white
 
     /// Markierungsfarbe je Befund (gleiche Farbe in Bild und Liste, Zweitprüfer Runde 1).
     static func marke(_ art: BefundArt) -> Color {
         switch art {
-        case .horizont: return magenta
-        case .dunkel, .hell, .gesichtImSchatten: return cyan
-        case .zuBlau, .zuWarm: return gelb
+        case .horizont: return cyan
+        case .dunkel, .hell, .gesichtImSchatten: return tinte
+        case .zuBlau, .zuWarm: return leise
         case .unscharf: return leise
         }
     }
 }
 
-/// Drei Schriftstufen: Messwerte und Köpfe in Monoschrift, Lesetext in der Grundschrift. Alle wachsen mit der Schriftgröße.
+/// Schriftstufen nach Projektstandard: SF Pro, Titel semibold, große Werte leicht und gerundet, keine Versalien. Alle wachsen mit der Schriftgröße.
 enum Schrift {
-    static let titel = Font.system(.title, design: .monospaced, weight: .bold)
-    static let kopf = Font.system(.title3, design: .monospaced, weight: .bold)
-    static let wert = Font.system(.subheadline, design: .monospaced, weight: .bold)
-    static let etikett = Font.system(.caption, design: .monospaced, weight: .bold)
+    static let titel = Font.system(.largeTitle, design: .default, weight: .semibold)
+    static let kopf = Font.system(.title3, design: .default, weight: .semibold)
+    static let wert = Font.system(.title3, design: .rounded, weight: .light)
+    static let etikett = Font.system(.subheadline, design: .default, weight: .regular)
+    static let gross = Font.system(size: 44, weight: .light, design: .rounded)
     static let text = Font.body
     static let klein = Font.subheadline
 }
 
 extension View {
-    /// Laborgrauer Grund über die ganze Fläche.
+    /// Weißer Grund über die ganze Fläche (Name aus v1 beibehalten).
     func laborGrund() -> some View {
         background(Farbe.grund.ignoresSafeArea())
     }
 
-    /// Etikett in Großbuchstaben mit Sperrung (z. B. „BEFUND 3 PUNKTE“).
-    func etikett(_ farbe: Color = Farbe.tinte) -> some View {
-        font(Schrift.etikett).tracking(1.2).textCase(.uppercase).foregroundStyle(farbe)
+    /// Kleine Beschriftung in Grau, normale Schreibweise (v1: Versalien, nach Projektstandard verboten).
+    func etikett(_ farbe: Color = Farbe.leise) -> some View {
+        font(Schrift.etikett).foregroundStyle(farbe)
     }
 }
 
-/// Haupt-Knopf: volle Breite, eckig, Cyan.
+/// Haupt-Knopf: volle Breite, Pillenform, Schwarz.
 struct HauptKnopf: View {
     let titel: String
     var aktiv = true
@@ -67,16 +73,16 @@ struct HauptKnopf: View {
         Button(action: aktion) {
             Text(titel)
                 .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .foregroundStyle(Farbe.aufCyan)
-                .background(aktiv ? Farbe.cyan : Farbe.leise)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .foregroundStyle(Farbe.aufKnopf)
+                .background(aktiv ? Farbe.knopf : Farbe.leise, in: Capsule())
         }
         .buttonStyle(.plain)
         .disabled(!aktiv)
     }
 }
 
-/// Zweiter Knopf: Rahmen in Tinte, kein Füllton.
+/// Zweiter Knopf: feiner Rahmen, Pillenform.
 struct NebenKnopf: View {
     let titel: String
     let aktion: () -> Void
@@ -85,9 +91,9 @@ struct NebenKnopf: View {
         Button(action: aktion) {
             Text(titel)
                 .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 52)
+                .frame(maxWidth: .infinity, minHeight: 56)
                 .foregroundStyle(Farbe.tinte)
-                .overlay(Rectangle().stroke(Farbe.linie, lineWidth: 1.5))
+                .overlay(Capsule().stroke(Farbe.linie, lineWidth: 1.5))
         }
         .buttonStyle(.plain)
     }
@@ -96,6 +102,6 @@ struct NebenKnopf: View {
 /// Haarlinie zwischen Zeilen.
 struct Haarlinie: View {
     var body: some View {
-        Rectangle().fill(Farbe.linie.opacity(0.85)).frame(height: 1)
+        Rectangle().fill(Farbe.linie).frame(height: 1)
     }
 }

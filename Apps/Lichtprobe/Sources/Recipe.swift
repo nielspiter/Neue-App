@@ -8,7 +8,7 @@ enum AppRecipe {
     /// Anzeigename an einer Stelle (Name wird nach SOLL.md Nachtrag 19:50 mit Astra geprüft, ggf. ersetzt).
     static let displayName = "Gradino"
 
-    /// Grundstil „Farbmischkopf“; Aufbau-Variante siehe APP.md.
+    /// Grundstil „Stufenlicht“ v2 (Projektstandard leicht); Aufbau-Variante siehe APP.md.
     static let theme: Theme = {
         var theme = baseTheme
         theme.system = .premium
@@ -16,17 +16,17 @@ enum AppRecipe {
     }()
 
     private static let baseTheme = Theme(
-        accent: Farbe.cyan,
-        accentSecondary: Farbe.magenta,
-        onAccent: .white,
-        fontDesign: .monospaced,
-        cornerRadius: 0,
+        accent: Farbe.knopf,
+        accentSecondary: Farbe.cyan,
+        onAccent: Farbe.aufKnopf,
+        fontDesign: .default,
+        cornerRadius: 20,
         scanSymbol: "viewfinder",
         surface: .outlined,
-        buttonShape: .block,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .plain,
-        headingWeight: .bold,
+        headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .quiet,
             onboardingProgress: .counter,

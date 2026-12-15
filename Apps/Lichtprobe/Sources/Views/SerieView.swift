@@ -141,11 +141,11 @@ struct SerieView: View {
     private func lageZeichen(_ lage: SerienBild.Lage) -> some View {
         switch lage {
         case .gerichtet:
-            Rectangle().fill(Farbe.cyan).frame(width: 14, height: 14)
+            Circle().fill(Farbe.cyan).frame(width: 14, height: 14)
         case .gut:
-            Rectangle().stroke(Color(white: 0.85), lineWidth: 2).frame(width: 12, height: 12)
+            Circle().stroke(Color(white: 0.85), lineWidth: 2).frame(width: 12, height: 12)
         case .ansehen:
-            Circle().stroke(Farbe.magenta, lineWidth: 3).frame(width: 16, height: 16)
+            Circle().fill(Farbe.gelb).overlay(Circle().stroke(Color.black.opacity(0.35), lineWidth: 1.5)).frame(width: 16, height: 16)
         }
     }
 
@@ -205,7 +205,7 @@ struct SerienBildAnsicht: View {
             Image(uiImage: vorher ? bild.vorher : bild.nachher)
                 .resizable()
                 .scaledToFit()
-                .overlay(Rectangle().stroke(Farbe.linie, lineWidth: 1.5))
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .onLongPressGesture(minimumDuration: 0.05, maximumDistance: 40, perform: {}, onPressingChanged: { vorher = $0 })
             Text(T("ergebnis.halten")).etikett(Farbe.leise)
             if bild.befunde.isEmpty {
@@ -213,7 +213,7 @@ struct SerienBildAnsicht: View {
             }
             ForEach(bild.befunde) { b in
                 HStack(alignment: .firstTextBaseline) {
-                    Rectangle().fill(Farbe.marke(b.art)).frame(width: 10, height: 10)
+                    Circle().fill(Farbe.marke(b.art)).frame(width: 10, height: 10)
                     Text(b.reparierbar ? BefundText.erledigt(b) : BefundText.titel(b.art) + " – " + T("befund.nichtReparierbar"))
                         .font(Schrift.text)
                         .foregroundStyle(Farbe.tinte)

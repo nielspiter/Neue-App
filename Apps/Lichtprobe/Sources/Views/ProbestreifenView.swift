@@ -95,7 +95,7 @@ struct ProbestreifenView: View {
                                     .padding(5)
                             }
                             .contentShape(Rectangle())
-                            .overlay(Rectangle().stroke(i == gewaehlt ? Farbe.cyan : .clear, lineWidth: 4))
+                            .overlay(Rectangle().stroke(i == gewaehlt ? Farbe.gelb : .clear, lineWidth: 4))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("streifen.stufe", BefundText.streifen[i]))
