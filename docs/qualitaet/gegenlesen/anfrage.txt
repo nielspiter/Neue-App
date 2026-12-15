@@ -381,3 +381,5 @@ frage-uebersetzung-folenda-1: docs/qualitaet/gegenlesen/eingabe/uebersetzung-fol
 frage-design-wegbuch-v2: docs/qualitaet/gegenlesen/eingabe/design-wegbuch-v2-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-wegbuch-v2/bildschirm-1.jpg docs/qualitaet/gegenlesen/eingabe/design-wegbuch-v2/bildschirm-2.jpg docs/qualitaet/gegenlesen/eingabe/design-wegbuch-v2/bildschirm-3.jpg docs/qualitaet/gegenlesen/eingabe/design-wegbuch-v2/bildschirm-4.jpg docs/qualitaet/gegenlesen/eingabe/design-wegbuch-v2/bildschirm-5.jpg docs/qualitaet/gegenlesen/eingabe/design-wegbuch-v2/bildschirm-6.jpg docs/qualitaet/gegenlesen/eingabe/design-wegbuch-v2/bildschirm-7.jpg
 # Lauf: Metriva (Handfest) – App-Symbol blind, 3 Entwürfe, Konto 2 Teil 5
 frage-symbol-metriva-1: docs/qualitaet/gegenlesen/eingabe/symbol-metriva-auftrag.md docs/qualitaet/gegenlesen/eingabe/symbol-metriva/symbol-1.jpg docs/qualitaet/gegenlesen/eingabe/symbol-metriva/symbol-2.jpg docs/qualitaet/gegenlesen/eingabe/symbol-metriva/symbol-3.jpg
+# Lauf: Getrennte Eltern – Name Runde 2, blinde gemeinsame Wahl (Konto 2)
+frage-name-eltern-2: docs/qualitaet/gegenlesen/eingabe/name-eltern-runde2-auftrag.md
