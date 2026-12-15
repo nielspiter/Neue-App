@@ -5,14 +5,14 @@
  "zustaendig": "Konto 2",
  "leitbild": "OurFamilyWizard (Co-Parenting-Führer US); Abgleich TalkingParents, 2houses, Elterntakt (DE)",
  "kurz": "„Pendelplan“ (Arbeitsname): Umgangsplan, Übergaben, Ausgaben mit Saldo, Kinder-Infos nur auf dem iPhone; Foto von Elternbrief/Beleg wird Termin/Ausgabe.",
- "aktualisiert": "2026-12-15 04:45 Wien",
+ "aktualisiert": "2026-12-15 07:30 Wien",
  "von": "1 App-Programmierung › Getrennte Eltern (Konto 2)",
  "ampel": "gelb",
  "fortschritt": 60,
  "stand": "Alternio: Abstimmungsergebnis (Name, Stil Zeitkarte, Platz 1 je Bildschirm) eingebaut, CI 49444953314 grün (34 Tests).",
  "stand_datum": "2026-12-14",
  "naechstes": "Schulferien-Daten, Datenschutzseite, TestFlight; Astra-Symbol nach Aufladen.",
- "niels_muss": "",
+ "niels_muss": "App-Eintrag „Alternio“ bei Apple anlegen (Frage auf der Seite, 3 Minuten)",
  "aufgaben": [
   {
    "nr": 1,
@@ -227,7 +227,7 @@
    "titel": "Testversion auf TestFlight für Ihr iPhone",
    "status": "offen",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "wartet auf App-Eintrag bei Apple (Frage eltern-appstore-eintrag); Bundle com.nielspiter.alternio",
    "link": ""
   },
   {
