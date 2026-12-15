@@ -15,12 +15,12 @@
  },
  "zustaendig": "Konto 2 (bis Mi 16.12. 9:00 Wien)",
  "ampel": "gruen",
- "fortschritt": 68,
- "stand": "Name CookTab entschieden. Helles Design nach Projektstandard eingebaut, Prüflauf grün; Feinschliff mit Astra (eigene Speise-Illustrationen) läuft.",
+ "fortschritt": 72,
+ "stand": "CookTab: helles Design mit gezeichneten Gerichten eingebaut, Prüflauf grün. Astra wartet auf Guthaben; Wochenplan-Feinschliff läuft. Testversion braucht den App-Eintrag bei Apple.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht (SOLL.md), noch nichts gebaut.",
  "naechstes": "Astra-Abstimmung abschließen, Prüflauf-Fehler beheben, Testversion.",
- "niels_muss": "App-Eintrag bei Apple anlegen (Anleitung unter Fragen), damit die Testversion auf Ihr iPhone kann.",
+ "niels_muss": "OpenAI-Guthaben aufladen (Frage astra-guthaben-1512); App-Eintrag bei Apple (Frage rezepte-appstore-eintrag), damit eine Testversion aufs iPhone kann.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -424,7 +424,7 @@
    "titel": "Design-Abstimmung mit Astra (Astra bewertet blind und entwirft selbst, bis 3 Runden)",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "Runde 1 einig 6/8; Runde 2 an Astra; Runde 3 Blindwahl aller Entwürfe inkl. Astra-Entwürfe: Claude-Prüfer 6/8 für unsere, Astra ausstehend",
+   "ergebnis": "Astra: Name einig (CookTab); Design Runde 2 und Symbol wegen leerem Guthaben ausstehend",
    "stunden": 1.5
   },
   {
@@ -480,7 +480,7 @@
    "titel": "Grundstil an Name und Markenidee anpassen, in App übernehmen",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "Neuer Projektstandard: helles Design „Safranfaden“ eingebaut (Prüflauf grün); Astra-Blindtest Runde 2 läuft",
+   "ergebnis": "Design Runde 2 (gezeichnete Gerichte) eingebaut, Prüflauf grün; Astra-Bestätigung nachholen (Guthaben)",
    "stunden": 2
   },
   {
@@ -596,6 +596,6 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-15T02:35:00Z",
+ "aktualisiert": "2026-12-15T06:25:00Z",
  "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 2)"
 }
