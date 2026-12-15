@@ -19,7 +19,7 @@
  "stand": "Testversion 4 ist auf TestFlight: Name Finmetra, helles Aussehen „Messbrett“ und Feinschliff nach beiden Prüfern (Längenbalken, Tageslinie, größere Texte, „Messwert eintragen“). Prüflauf grün.",
  "stand_datum": "2026-12-15",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
- "naechstes": "Neue Bildschirmfotos ansehen und prüfen, danach nächste Verbesserungsrunde.",
+ "naechstes": "Prüflauf und neue Bildschirmfotos abwarten und ansehen; danach nächste Verbesserungsrunde.",
  "niels_muss": "Nichts. Wenn Sie mögen: Grunddesign und Bildschirme auf der neuen Entwurfsseite wählen; Testversion in TestFlight ansehen.",
  "meilensteine": [
   {
@@ -598,6 +598,10 @@
  "verlauf": [
   {
    "datum": "2026-12-15",
+   "text": "Abgleich mit dem Bildschirm-Katalog (40 Bildschirme): Gewässer-Seite zeigt jetzt den besten Köder je Art und eine Route in Apple Karten; ein unzutreffender Satz zum Standort wurde korrigiert. Prüflauf 49455037381."
+  },
+  {
+   "datum": "2026-12-15",
    "text": "Prüflauf 49446935196 grün, Testversion 4 auf TestFlight (Lauf 49451000524), Fotolauf 49453804941."
   },
   {
@@ -646,6 +650,6 @@
   "uebergabe": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/UEBERGABE.md",
   "verlauf": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VERLAUF.md"
  },
- "aktualisiert": "2026-12-15 05:10 Wien",
+ "aktualisiert": "2026-12-15 05:30 Wien",
  "von": "Konto 2 · Fangbuch (Teil 4)"
 }
