@@ -1,10 +1,10 @@
 # Erzeugt STORE.md: App-Store-Texte in 8 Sprachen, prüft die Längen (Name/Untertitel ≤30, Werbetext ≤170, Stichwörter ≤100).
 import pathlib
 T = {
-"de": dict(name="Wohnidee: Einrichten mit KI", sub="Raum fotografieren, Plan holen",
+"de": dict(name="Etapio: Einrichten mit KI", sub="Vom Foto zum Einrichtungsplan",
  promo="Zimmer fotografieren, Stil und Budget wählen: Farben, Möbel und Licht für genau Ihren Raum, mit grobem Preis und Plan bis zum Nachher-Foto.",
  kw="einrichten,wohnzimmer,raumplaner,deko,wandfarbe,möbel,stil,renovieren,inneneinrichtung,ideen,budget",
- desc="""Wohnidee macht aus einem Foto Ihres Zimmers einen Plan, den Sie wirklich umsetzen können.
+ desc="""Etapio macht aus einem Foto Ihres Zimmers einen Plan, den Sie wirklich umsetzen können.
 
 So geht es:
 • Stil und Budget wählen (16 Stile, 100 € bis frei)
@@ -20,10 +20,10 @@ Weitere Werkzeuge: Haus außen, Garten & Balkon, Farbe & Boden, ein einzelnes Te
 Ehrlich: Die ersten drei Vorschläge sind gratis. Danach Jahres- oder Monatsabo, kein Wochenabo, jederzeit kündbar. Räume, Fahrplan und Fotos bleiben nur auf Ihrem iPhone gespeichert; zur Auswertung geht das Foto kurz an einen KI-Dienst und wird dort nicht gespeichert.
 
 Preise sind grobe Richtwerte. In 8 Sprachen, wählbar im Profil."""),
-"en": dict(name="Wohnidee: AI Room Ideas", sub="Snap your room, get a plan",
+"en": dict(name="Etapio: AI Room Ideas", sub="From Photo to Room Design Plan",
  promo="Photograph a room, pick a style and budget: colours, furniture and light for exactly your space, with rough prices and a plan up to the after photo.",
  kw="interior,decor,room,design,living room,paint colour,furniture,style,makeover,home,budget,ideas",
- desc="""Wohnidee turns a photo of your room into a plan you can actually carry out.
+ desc="""Etapio turns a photo of your room into a plan you can actually carry out.
 
 How it works:
 • Pick a style and budget (16 styles, from 100 € to open)
@@ -39,10 +39,10 @@ More tools: house exterior, garden & balcony, colour & floor, change one piece.
 Honest: your first three proposals are free. Then a yearly or monthly subscription, no weekly plan, cancel any time. Rooms, plans and photos are stored only on your iPhone; for the analysis the photo is briefly sent to an AI service and not stored there.
 
 Prices are rough guides. In 8 languages, selectable in your profile."""),
-"fr": dict(name="Wohnidee : déco avec l’IA", sub="Photographiez, obtenez un plan",
+"fr": dict(name="Etapio : déco avec l’IA", sub="De la photo au plan déco",
  promo="Photographiez une pièce, choisissez style et budget : couleurs, meubles et lumière pour votre espace, avec prix indicatifs et plan jusqu’à la photo « après ».",
  kw="décoration,intérieur,salon,peinture murale,meubles,relooking,rénovation,idées,aménagement,chambre",
- desc="""Wohnidee transforme la photo de votre pièce en un plan réalisable.
+ desc="""Etapio transforme la photo de votre pièce en un plan réalisable.
 
 Comment ça marche :
 • Choisissez un style et un budget (16 styles, budget de 100 € à illimité)
@@ -58,10 +58,10 @@ Autres outils : façade de maison, jardin & balcon, couleur & sol, modifier un s
 En toute transparence : les trois premières propositions sont gratuites. Ensuite abonnement annuel ou mensuel, sans formule hebdomadaire, résiliable à tout moment. Pièces, plans et photos sont enregistrés uniquement sur votre iPhone ; pour l’analyse, la photo est brièvement envoyée à un service d’IA et n’y est pas conservée.
 
 Prix indicatifs. En 8 langues, au choix dans le profil."""),
-"es": dict(name="Wohnidee: decora con IA", sub="Haz una foto y recibe un plan",
+"es": dict(name="Etapio: decora con IA", sub="De la foto al plan de diseño",
  promo="Fotografía una habitación, elige estilo y presupuesto: colores, muebles y luz para tu espacio, con precios orientativos y un plan hasta la foto final.",
  kw="decoración,interiorismo,salón,pintura paredes,muebles,reforma,ideas,hogar,presupuesto,dormitorio",
- desc="""Wohnidee convierte la foto de tu habitación en un plan que de verdad puedes llevar a cabo.
+ desc="""Etapio convierte la foto de tu habitación en un plan que de verdad puedes llevar a cabo.
 
 Así funciona:
 • Elige estilo y presupuesto (16 estilos, presupuesto de 100 € a sin límite)
@@ -77,10 +77,10 @@ Más herramientas: fachada, jardín y balcón, color y suelo, cambiar un solo el
 Con total transparencia: las tres primeras propuestas son gratis. Después, suscripción anual o mensual, sin plan semanal, cancelable cuando quieras. Habitaciones, planes y fotos se guardan solo en tu iPhone; para el análisis la foto se envía brevemente a un servicio de IA y no se guarda allí.
 
 Precios orientativos. En 8 idiomas, a tu elección en el perfil."""),
-"it": dict(name="Wohnidee: arredare con l’IA", sub="Fotografa e ricevi un progetto",
+"it": dict(name="Etapio: arredare con l’IA", sub="Dalla foto al piano d’arredo",
  promo="Fotografa una stanza, scegli stile e budget: colori, mobili e illuminazione per il tuo spazio, con prezzi indicativi e un piano fino alla foto del dopo.",
  kw="arredamento,interior design,soggiorno,pittura pareti,mobili,ristrutturazione,idee,casa,camera",
- desc="""Wohnidee trasforma la foto della tua stanza in un piano davvero realizzabile.
+ desc="""Etapio trasforma la foto della tua stanza in un piano davvero realizzabile.
 
 Come funziona:
 • Scegli stile e budget (16 stili, budget da 100 € a illimitato)
@@ -96,10 +96,10 @@ Altri strumenti: facciata, giardino e balcone, colore e pavimento, cambia un sin
 In tutta trasparenza: le prime tre proposte sono gratis. Poi abbonamento annuale o mensile, nessun piano settimanale, annullabile in qualsiasi momento. Stanze, piani e foto sono salvati solo sul tuo iPhone; per l’analisi la foto viene inviata brevemente a un servizio di IA e non viene conservata lì.
 
 Prezzi indicativi. In 8 lingue, da scegliere nel profilo."""),
-"pt": dict(name="Wohnidee: decorar com IA", sub="Fotografe e receba um plano",
+"pt": dict(name="Etapio: decorar com IA", sub="Da foto ao plano de decoração",
  promo="Fotografe uma divisão, escolha estilo e orçamento: cores, móveis e luz para o seu espaço, com preços indicativos e um plano até à foto final.",
  kw="decoração,interiores,sala de estar,pintar paredes,móveis,remodelação,ideias,casa,quarto,orçamento",
- desc="""A Wohnidee transforma a foto da sua divisão num plano que pode mesmo pôr em prática.
+ desc="""A Etapio transforma a foto da sua divisão num plano que pode mesmo pôr em prática.
 
 Como funciona:
 • Escolha estilo e orçamento (16 estilos, orçamento de 100 € a sem limite)
@@ -115,10 +115,10 @@ Mais ferramentas: fachada, jardim e varanda, cor e pavimento, alterar um só ele
 Com toda a transparência: as três primeiras propostas são grátis. Depois, subscrição anual ou mensal, sem plano semanal, cancelável a qualquer momento. Divisões, planos e fotos ficam guardados só no seu iPhone; para a análise, a foto é enviada brevemente a um serviço de IA e não é guardada lá.
 
 Preços indicativos. Em 8 idiomas, à escolha no perfil."""),
-"nl": dict(name="Wohnidee: inrichten met AI", sub="Foto maken, plan krijgen",
+"nl": dict(name="Etapio: inrichten met AI", sub="Van foto naar inrichtingsplan",
  promo="Fotografeer een kamer, kies stijl en budget: kleuren, meubels en licht voor precies jouw ruimte, met prijsindicaties en een plan tot aan de eindfoto.",
  kw="interieur,woninginrichting,woonkamer,muurverf,meubels,verbouwen,ideeën,slaapkamer,styling,budget",
- desc="""Wohnidee maakt van een foto van je kamer een plan dat je echt kunt uitvoeren.
+ desc="""Etapio maakt van een foto van je kamer een plan dat je echt kunt uitvoeren.
 
 Zo werkt het:
 • Kies stijl en budget (16 stijlen, budget van 100 € tot onbeperkt)
@@ -134,10 +134,10 @@ Meer functies: gevel, tuin & balkon, kleur & vloer, één onderdeel aanpassen.
 Eerlijk: de eerste drie voorstellen zijn gratis. Daarna een jaar- of maandabonnement, geen weekabonnement, op elk moment opzegbaar. Kamers, plannen en foto's worden alleen op je iPhone bewaard; voor de analyse gaat de foto kort naar een AI-dienst en wordt daar niet bewaard.
 
 Prijzen zijn globale richtprijzen. In 8 talen, te kiezen in het profiel."""),
-"pl": dict(name="Wohnidee: wnętrza z AI", sub="Zrób zdjęcie, otrzymaj plan",
+"pl": dict(name="Etapio: wnętrza z AI", sub="Od zdjęcia do planu wnętrza",
  promo="Sfotografuj pokój, wybierz styl i budżet: kolory, meble i światło dla Twojego wnętrza, z orientacyjnymi cenami i planem aż do zdjęcia „po”.",
  kw="aranżacja,urządzanie,salon,farba do ścian,meble,remont,pomysły,dom,sypialnia,dekoracje",
- desc="""Wohnidee zamienia zdjęcie Twojego pokoju w plan, który naprawdę zrealizujesz.
+ desc="""Etapio zamienia zdjęcie Twojego pokoju w plan, który naprawdę zrealizujesz.
 
 Jak to działa:
 • Wybierz styl i budżet (16 stylów, budżet od 100 € bez limitu)
@@ -157,7 +157,7 @@ Ceny są orientacyjne. W 8 językach, do wyboru w profilu."""),
 LIM = dict(name=30, sub=30, promo=170, kw=100, desc=4000)
 errs = [f"{l}.{k}: {len(v[k])}>{m}" for l, v in T.items() for k, m in LIM.items() if len(v[k]) > m]
 assert not errs, errs
-out = ["# Wohnidee: Store-Paket (Entwurf, Stand 14.12.2026)", "",
+out = ["# Etapio: Store-Paket (Entwurf, Stand 15.12.2026)", "",
  "Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel der Messlatte und mit dem Ja des Inhabers.",
  "Erzeugt von `qa/store_gen.py` (prüft Längen: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter ≤ 100).", "",
  "Regeln: kein Konkurrent und keine fremde Marke in Text oder Stichwörtern (Richtlinie 2.3.7); keine Euro-Abopreise, solange nicht in App Store Connect bestätigt;",

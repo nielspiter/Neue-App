@@ -111,7 +111,7 @@
 "profile.data.finished" = "Fertige Räume";
 "profile.data.footer" = "Räume, Vorschläge und Fahrplan liegen nur auf diesem iPhone.";
 "profile.badges" = "Abzeichen %d von %d";
-"q.welcome.title" = "Willkommen bei Wohnidee";
+"q.welcome.title" = "Willkommen bei Etapio";
 "q.welcome.sub" = "Ihr Raum, Ihre Fenster, Ihr Budget – Ideen, die wirklich passen.";
 "q.welcome.b1" = "Foto machen, Stil wählen";
 "q.welcome.b2" = "Farben, Möbel und Licht mit grobem Preis";
@@ -121,7 +121,7 @@
 "q.housing.rent" = "Zur Miete";
 "q.housing.own" = "Eigentum";
 "q.finish" = "Erstes Foto machen";
-"paywall.headline" = "Wohnidee Plus";
+"paywall.headline" = "Etapio Plus";
 "paywall.sub" = "Unbegrenzt Vorschläge für jeden Raum. Alles andere bleibt gratis.";
 "paywall.b.proposals" = "Vorschläge";
 "paywall.b.rooms" = "Meine Räume";

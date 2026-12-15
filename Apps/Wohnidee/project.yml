@@ -29,15 +29,15 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Wohnidee
+        CFBundleDisplayName: Etapio
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Wohnidee fotografiert Ihren Raum, um passende Einrichtungsideen vorzuschlagen."
-        NSPhotoLibraryUsageDescription: "Wohnidee nutzt ein Foto aus Ihrer Mediathek als Nachher-Foto."
+        NSCameraUsageDescription: "Etapio fotografiert Ihren Raum, um passende Einrichtungsideen vorzuschlagen."
+        NSPhotoLibraryUsageDescription: "Etapio nutzt ein Foto aus Ihrer Mediathek als Nachher-Foto."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

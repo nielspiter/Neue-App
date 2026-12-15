@@ -111,7 +111,7 @@
 "profile.data.finished" = "Gotowe pokoje";
 "profile.data.footer" = "Pokoje, propozycje i plany są tylko na tym iPhonie.";
 "profile.badges" = "Odznaki %d z %d";
-"q.welcome.title" = "Witaj w Wohnidee";
+"q.welcome.title" = "Witaj w Etapio";
 "q.welcome.sub" = "Twoje wnętrze, okna i budżet – pomysły, które naprawdę pasują.";
 "q.welcome.b1" = "Zrób zdjęcie, wybierz styl";
 "q.welcome.b2" = "Kolory, meble i światło z orientacyjnymi cenami";
@@ -121,7 +121,7 @@
 "q.housing.rent" = "Wynajmuję";
 "q.housing.own" = "Własne";
 "q.finish" = "Zrób pierwsze zdjęcie";
-"paywall.headline" = "Wohnidee Plus";
+"paywall.headline" = "Etapio Plus";
 "paywall.sub" = "Nieograniczone propozycje. Reszta zostaje za darmo.";
 "paywall.b.proposals" = "Propozycje";
 "paywall.b.rooms" = "Moje pokoje";

@@ -1,4 +1,4 @@
-# Wohnidee: Store-Paket (Entwurf, Stand 14.12.2026)
+# Etapio: Store-Paket (Entwurf, Stand 15.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel der Messlatte und mit dem Ja des Inhabers.
 Erzeugt von `qa/store_gen.py` (prüft Längen: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter ≤ 100).
@@ -9,14 +9,14 @@ nie pauschal „alles bleibt auf dem iPhone“ (das Foto geht kurz an den KI-Die
 
 ## DE
 
-- Name (27): Wohnidee: Einrichten mit KI
-- Untertitel (30): Raum fotografieren, Plan holen
+- Name (25): Etapio: Einrichten mit KI
+- Untertitel (29): Vom Foto zum Einrichtungsplan
 - Werbetext (139): Zimmer fotografieren, Stil und Budget wählen: Farben, Möbel und Licht für genau Ihren Raum, mit grobem Preis und Plan bis zum Nachher-Foto.
 - Stichwörter (99): einrichten,wohnzimmer,raumplaner,deko,wandfarbe,möbel,stil,renovieren,inneneinrichtung,ideen,budget
 
 Beschreibung:
 
-Wohnidee macht aus einem Foto Ihres Zimmers einen Plan, den Sie wirklich umsetzen können.
+Etapio macht aus einem Foto Ihres Zimmers einen Plan, den Sie wirklich umsetzen können.
 
 So geht es:
 • Stil und Budget wählen (16 Stile, 100 € bis frei)
@@ -35,14 +35,14 @@ Preise sind grobe Richtwerte. In 8 Sprachen, wählbar im Profil.
 
 ## EN
 
-- Name (23): Wohnidee: AI Room Ideas
-- Untertitel (26): Snap your room, get a plan
+- Name (21): Etapio: AI Room Ideas
+- Untertitel (30): From Photo to Room Design Plan
 - Werbetext (148): Photograph a room, pick a style and budget: colours, furniture and light for exactly your space, with rough prices and a plan up to the after photo.
 - Stichwörter (94): interior,decor,room,design,living room,paint colour,furniture,style,makeover,home,budget,ideas
 
 Beschreibung:
 
-Wohnidee turns a photo of your room into a plan you can actually carry out.
+Etapio turns a photo of your room into a plan you can actually carry out.
 
 How it works:
 • Pick a style and budget (16 styles, from 100 € to open)
@@ -61,14 +61,14 @@ Prices are rough guides. In 8 languages, selectable in your profile.
 
 ## FR
 
-- Name (25): Wohnidee : déco avec l’IA
-- Untertitel (30): Photographiez, obtenez un plan
+- Name (23): Etapio : déco avec l’IA
+- Untertitel (24): De la photo au plan déco
 - Werbetext (158): Photographiez une pièce, choisissez style et budget : couleurs, meubles et lumière pour votre espace, avec prix indicatifs et plan jusqu’à la photo « après ».
 - Stichwörter (97): décoration,intérieur,salon,peinture murale,meubles,relooking,rénovation,idées,aménagement,chambre
 
 Beschreibung:
 
-Wohnidee transforme la photo de votre pièce en un plan réalisable.
+Etapio transforme la photo de votre pièce en un plan réalisable.
 
 Comment ça marche :
 • Choisissez un style et un budget (16 styles, budget de 100 € à illimité)
@@ -87,14 +87,14 @@ Prix indicatifs. En 8 langues, au choix dans le profil.
 
 ## ES
 
-- Name (23): Wohnidee: decora con IA
-- Untertitel (29): Haz una foto y recibe un plan
+- Name (21): Etapio: decora con IA
+- Untertitel (28): De la foto al plan de diseño
 - Werbetext (150): Fotografía una habitación, elige estilo y presupuesto: colores, muebles y luz para tu espacio, con precios orientativos y un plan hasta la foto final.
 - Stichwörter (96): decoración,interiorismo,salón,pintura paredes,muebles,reforma,ideas,hogar,presupuesto,dormitorio
 
 Beschreibung:
 
-Wohnidee convierte la foto de tu habitación en un plan que de verdad puedes llevar a cabo.
+Etapio convierte la foto de tu habitación en un plan que de verdad puedes llevar a cabo.
 
 Así funciona:
 • Elige estilo y presupuesto (16 estilos, presupuesto de 100 € a sin límite)
@@ -113,14 +113,14 @@ Precios orientativos. En 8 idiomas, a tu elección en el perfil.
 
 ## IT
 
-- Name (27): Wohnidee: arredare con l’IA
-- Untertitel (30): Fotografa e ricevi un progetto
+- Name (25): Etapio: arredare con l’IA
+- Untertitel (28): Dalla foto al piano d’arredo
 - Werbetext (152): Fotografa una stanza, scegli stile e budget: colori, mobili e illuminazione per il tuo spazio, con prezzi indicativi e un piano fino alla foto del dopo.
 - Stichwörter (93): arredamento,interior design,soggiorno,pittura pareti,mobili,ristrutturazione,idee,casa,camera
 
 Beschreibung:
 
-Wohnidee trasforma la foto della tua stanza in un piano davvero realizzabile.
+Etapio trasforma la foto della tua stanza in un piano davvero realizzabile.
 
 Come funziona:
 • Scegli stile e budget (16 stili, budget da 100 € a illimitato)
@@ -139,14 +139,14 @@ Prezzi indicativi. In 8 lingue, da scegliere nel profilo.
 
 ## PT
 
-- Name (24): Wohnidee: decorar com IA
-- Untertitel (27): Fotografe e receba um plano
+- Name (22): Etapio: decorar com IA
+- Untertitel (29): Da foto ao plano de decoração
 - Werbetext (141): Fotografe uma divisão, escolha estilo e orçamento: cores, móveis e luz para o seu espaço, com preços indicativos e um plano até à foto final.
 - Stichwörter (97): decoração,interiores,sala de estar,pintar paredes,móveis,remodelação,ideias,casa,quarto,orçamento
 
 Beschreibung:
 
-A Wohnidee transforma a foto da sua divisão num plano que pode mesmo pôr em prática.
+A Etapio transforma a foto da sua divisão num plano que pode mesmo pôr em prática.
 
 Como funciona:
 • Escolha estilo e orçamento (16 estilos, orçamento de 100 € a sem limite)
@@ -165,14 +165,14 @@ Preços indicativos. Em 8 idiomas, à escolha no perfil.
 
 ## NL
 
-- Name (26): Wohnidee: inrichten met AI
-- Untertitel (24): Foto maken, plan krijgen
+- Name (24): Etapio: inrichten met AI
+- Untertitel (29): Van foto naar inrichtingsplan
 - Werbetext (149): Fotografeer een kamer, kies stijl en budget: kleuren, meubels en licht voor precies jouw ruimte, met prijsindicaties en een plan tot aan de eindfoto.
 - Stichwörter (96): interieur,woninginrichting,woonkamer,muurverf,meubels,verbouwen,ideeën,slaapkamer,styling,budget
 
 Beschreibung:
 
-Wohnidee maakt van een foto van je kamer een plan dat je echt kunt uitvoeren.
+Etapio maakt van een foto van je kamer een plan dat je echt kunt uitvoeren.
 
 Zo werkt het:
 • Kies stijl en budget (16 stijlen, budget van 100 € tot onbeperkt)
@@ -191,14 +191,14 @@ Prijzen zijn globale richtprijzen. In 8 talen, te kiezen in het profiel.
 
 ## PL
 
-- Name (22): Wohnidee: wnętrza z AI
-- Untertitel (27): Zrób zdjęcie, otrzymaj plan
+- Name (20): Etapio: wnętrza z AI
+- Untertitel (27): Od zdjęcia do planu wnętrza
 - Werbetext (139): Sfotografuj pokój, wybierz styl i budżet: kolory, meble i światło dla Twojego wnętrza, z orientacyjnymi cenami i planem aż do zdjęcia „po”.
 - Stichwörter (86): aranżacja,urządzanie,salon,farba do ścian,meble,remont,pomysły,dom,sypialnia,dekoracje
 
 Beschreibung:
 
-Wohnidee zamienia zdjęcie Twojego pokoju w plan, który naprawdę zrealizujesz.
+Etapio zamienia zdjęcie Twojego pokoju w plan, który naprawdę zrealizujesz.
 
 Jak to działa:
 • Wybierz styl i budżet (16 stylów, budżet od 100 € bez limitu)

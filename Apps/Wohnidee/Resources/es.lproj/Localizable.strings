@@ -111,7 +111,7 @@
 "profile.data.finished" = "Espacios terminados";
 "profile.data.footer" = "Espacios, propuestas y planes se guardan solo en este iPhone.";
 "profile.badges" = "Insignias %d de %d";
-"q.welcome.title" = "Bienvenido a Wohnidee";
+"q.welcome.title" = "Bienvenido a Etapio";
 "q.welcome.sub" = "Tu espacio, tus ventanas, tu presupuesto: ideas que encajan de verdad.";
 "q.welcome.b1" = "Haz una foto, elige un estilo";
 "q.welcome.b2" = "Colores, muebles y luz con precios orientativos";
@@ -121,7 +121,7 @@
 "q.housing.rent" = "De alquiler";
 "q.housing.own" = "En propiedad";
 "q.finish" = "Hacer la primera foto";
-"paywall.headline" = "Wohnidee Plus";
+"paywall.headline" = "Etapio Plus";
 "paywall.sub" = "Propuestas ilimitadas. Todo lo demás sigue gratis.";
 "paywall.b.proposals" = "Propuestas";
 "paywall.b.rooms" = "Mis espacios";
