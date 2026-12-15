@@ -53,7 +53,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Zutatenklar",
+        displayName: "Listinta",
         theme: theme,
         freeScans: freeScans,
         // Bewusst kein Wochenabo (Messlatte A4).

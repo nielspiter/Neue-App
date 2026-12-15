@@ -64,7 +64,7 @@ enum AnswerReminder {
         let body = T("rem.answer", check.productName.isEmpty ? T("product.unknown") : check.productName)
         Task {
             guard await Reminders.requestPermission() else { return }
-            await Reminders.scheduleOnce(id: id, afterDays: 7, hour: 18, title: "Zutatenklar", body: body)
+            await Reminders.scheduleOnce(id: id, afterDays: 7, hour: 18, title: "Listinta", body: body)
         }
     }
 }

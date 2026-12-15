@@ -10,7 +10,7 @@ final class Z2CoverageRecipeTests: XCTestCase {
     func testRecipeIdentityAndFreeScans() {
         XCTAssertEqual(AppRecipe.appID, "halal", "muss zum Rezept im Proxy passen")
         XCTAssertEqual(AppRecipe.config.id, AppRecipe.appID)
-        XCTAssertEqual(AppRecipe.config.displayName, "Zutatenklar")
+        XCTAssertEqual(AppRecipe.config.displayName, "Listinta")
         XCTAssertEqual(AppRecipe.config.freeScans, AppRecipe.freeScans)
         XCTAssertGreaterThanOrEqual(AppRecipe.freeScans, 3)
     }

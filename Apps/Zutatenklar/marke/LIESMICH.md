@@ -11,3 +11,9 @@
 - Claude-Blindbewertung aller 13 Namen (`bewertung-name-claude-blind.md`, Unter-Agent ohne Wissen, wer was vorschlug): 1 **Listinta** 25/30, 2 Alimodo 23, 3 Okalo 23, 4 Komposa 22, 5 Alinota 22.
 - Damit vorläufige Einigung auf **Listinta** (beide Seiten Platz 1). Astra Runde 2 (blinde Bewertung, `frage-name-zutatenklar-2`) bestätigt oder ändert; danach
   App-Name, Symbol und Texte umstellen. Markenprüfung DPMA/EUIPO/USPTO und Domains als Hürde vor Veröffentlichung.
+
+## Ergebnis (15.12.2026 ca. 2:25 Wien): EINIGUNG auf **Listinta**
+- Astra Runde 2 (blind, `frage-name-zutatenklar-2`): 1 Listinta 26/30, 2 Markilo 25, 3 Komposa 23, 4 Alimodo 23, 5 Scanota 23. Claude blind: 1 Listinta 25/30.
+- Übernommen (SOLL.md 19:40 Nr. 4, ohne Rückfrage): sichtbarer App-Name „Listinta“ (Startbildschirm, Texte in 8 Sprachen, Kamera-Hinweis, Erinnerungen).
+  Store-Titel DE „Listinta – Zutaten prüfen“, EN „Listinta: Ingredient Check“. Interne Namen (Ordner, Ziel, Bundle-ID com.nielspiter.zutatenklar) bleiben.
+- Hürde: Marke (DPMA/EUIPO/USPTO), Domains, App-Store-Name vor Veröffentlichung prüfen. Astras Symbol-Entwürfe Runde 2 in der Antwortdatei (cznay1).
