@@ -3,6 +3,10 @@
 ## ANTWORT INHABER 14.12. ~23:10 Wien: Kostenbremse bleibt bei 250 $ (NICHT anheben). Keine weiteren bezahlten Auswertungen. Jetzt nur noch kostenlose Schritte: BILDSCHIRME.md/ZUSAMMENFASSUNG.md aus vorhandenen video-*.md (ohne Gemini-Aufrufe über der Bremse), Meldung „KATALOG <App>“. Selbstlauf danach abschalten (update_trigger enabled=false). Siehe koordination/SOLL.md Nachtrag 23:10.
 
 
+## STAND 15.12.2026 ~00:40 UTC (Selbstlauf, Endphase)
+- Keine bezahlten Läufe mehr (Inhaber 23:10). Kataloge BILDSCHIRME.md: 19 von 44 Ordnern fertig. Restliche schreibt Claude (Helfer je Ordner, Vorbild Wandklar),
+  4 je Stunde, alphabetisch. Hinweis: Selbstlauf-Text sagt noch „lauf.py starten“ – NICHT tun (Umstellen des Auftrags brauchte Freigabe, kam nicht an).
+
 ## STAND 14.12.2026 ~19:30 UTC (Selbstlauf)
 - 1391 Auswertungen; alle 44 ZUSAMMENFASSUNG.md neu (19:20 UTC). Neues Werkzeug werkzeug/bildschirme.py (BILDSCHIRME.md, Test Wandklar 23 Bildschirme);
   läuft je App bei 45 und 75 Videos (Geld fließt vor allem in Videos). werkzeug/recherche_zahlen.py füllt recherche.json. SPEC.txt liegt in werkzeug/.
