@@ -19,7 +19,7 @@
   "stand": "Konto 2 (Teil 6): Neues Aussehen (Schlussfassung v2, alle 7 Bildschirme inkl. „Auftrag im Verlauf“) eingebaut, Prüflauf grün (39 Tests), Testversion 1.0.0 (3) auf TestFlight.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
-  "naechstes": "XRechnung-Prüfung mit KoSIT-Prüfer, neue Bildschirmfotos, App-Store-Texte in 8 Sprachen.",
+  "naechstes": "Store-Texte (8 Sprachen, Entwurf fertig) gegenlesen lassen, neue Bildschirmfotos, XRechnung-Prüfung mit KoSIT-Prüfer.",
   "niels_muss": "Nichts. Wenn Sie mögen: Testversion 1.0.0 (3) in TestFlight ansehen.",
   "meilensteine": [
     {
@@ -786,7 +786,7 @@
     "konto": "Konto 2",
     "chat": "1 App-Programmierung › Angebote & E-Rechnung (Teil 6)",
     "sitzung": "session_017o49zATEegrG3oKcr4Barw",
-    "zeit": "2026-12-15 05:30 Wien",
+    "zeit": "2026-12-15 07:45 Wien",
     "wecker": "trig_01VfgtW8Wd16d9aXB5BpZ7Q3"
   },
   "name_neu": "Metriva"
