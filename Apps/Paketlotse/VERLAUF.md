@@ -3,6 +3,7 @@
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 Zeiten: Uhr des Containers (die Steuerung schreibt teils etwa eine Stunde später).
 
+- 2026-12-15 03:45 Wien · Konto 2 · Wecker + Astra Runde 2 · Ergebnis: Astra wählt unseren Entwurf „Leicht“ (7:1) und Pink; eingebaut: größere Beschriftungen, Dringlichkeit ohne Orange, „Datenschutz“ statt „Datenblatt“; offen für Runde 3: Plus-Aktionsblatt, Einstieg neu, Erinnerungen.
 - 2026-12-15 02:35 Wien · Konto 2 · (Schritt) Prüflauf · Ergebnis: grün (Lauf 49438438840) mit Blindtest-Verbesserungen (Paketdienst als Farbpunkt + Name, nur aktive Station beschriftet).
 - 2026-12-15 02:40 Wien · Konto 2 · (Schritt) Prüflauf + Blindtest „Leicht“ · Ergebnis: Prüflauf grün (Lauf 49408746454, Pakuno/Leicht); Entwurf „Leicht“ (entwuerfe/leicht) blind geprüft: leicht ja, eher menschlich, keine verbotenen Muster; Astra-Abstimmung Runde 2 (mit Astras Entwürfen) gestellt.
 - 2026-12-15 00:05 Wien · Konto 2 · auftraege.md 23:25/23:35 (DESIGN_STANDARD „leicht wie Cal AI“) + Astra-Namensbericht · Ergebnis: Name Pakuno (Einigung), Design auf Weiß/Systemschrift/Pink umgestellt (Briefmarke abgelöst), Anzeigename Pakuno, Prüflauf 47502a5b gestartet.

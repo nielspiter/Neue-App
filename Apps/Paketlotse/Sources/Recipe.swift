@@ -95,7 +95,8 @@ enum Palette {
     static let accent2 = dynamic(0x111318, 0xF2F3F5)
     static let onAccent = dynamic(0xFFFFFF, 0x1A0610)
     static let ink = dynamic(0x111318, 0xF2F3F5)
-    static let signal = dynamic(0xC2410C, 0xFF8A4C)
+    /// Dringlichkeit ohne zweite Akzentfarbe (Astra Runde 2): dunkle Schrift, Hervorhebung über Gewicht und Text.
+    static let signal = dynamic(0x111318, 0xF2F3F5)
     static let good = dynamic(0x15803D, 0x4ADE80)
     static let bad = dynamic(0xB91C1C, 0xF87171)
     static let muted = dynamic(0x6B7280, 0x9CA3AF)

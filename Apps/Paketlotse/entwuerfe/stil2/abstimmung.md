@@ -27,3 +27,11 @@ Bericht: `docs/qualitaet/gegenlesen/frage-design-paket-1.md` (cznay1). Kandidat 
 
 ## Runde 2 (offen)
 Überarbeitete Entwürfe (`gen_stil2.py`) neu rendern, zusammen mit Astras eigenen Entwürfen (`frage-design-paket-entwurf-1`, sobald da) blind bewerten lassen.
+
+## Runde 2 „Leicht“ (DESIGN_STANDARD.md) – Ergebnis 15.12.2026, Bericht `docs/qualitaet/gegenlesen/frage-design-paket-leicht-1.md`
+- Kandidat A = unser Entwurf „Leicht“ (Pink), B = Astras eigene Entwürfe (Violett). Astra: **A gewinnt 7:1** (Ø 75,0 gegen 67,4), **Pink** vor Violett,
+  A „menschlich“, keine verbotenen Muster; Pflichtfrage „leicht/hochwertig wie Spitzen-App“ für beide noch „nein“ (zu kleine Beschriftungen, gedrängt, Menü unfertig).
+  Claude-Unter-Agent: „ja, mit Abstrichen“. **Einigung: Platz 1 = A in Pink**, mit Bedienlogik aus B (Plus als helles Aktionsblatt, Retouren-Gruppen, Erinnerungen).
+- Eingebaut 15.12. 03:40: Beschriftungen größer (14/12/12,5 pt), Dringlichkeit ohne Orange (nur Gewicht/Text), Pink nur für Handlung/Auswahl, „Datenblatt“ → „Datenschutz“.
+- Offen für Runde 3: Plus-Aktionsblatt (App öffnet bisher direkt „Hinzufügen“), Erinnerungen bearbeiten, Einstieg neu („Heute geliefert. Rechtzeitig abgeholt.“), mehr Luft oben;
+  danach Bilder neu und Astra Runde 3 (letzte).
