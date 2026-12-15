@@ -1,5 +1,9 @@
 # Design-Abstimmung Claude + Astra
 
+## Runde v2b (15.12. 02:55 Wien)
+- Astra Runde 2: Takt, Lot, Bogen (Platz 1 Takt). Claude blind: Bogen 82,5 · Limette 78 · Lot 77 · Takt 74,5 → noch keine Einigung.
+- Runde 3 (blind an Astra, alle vier ohne Urheber) eingereiht: `frage-design-satzbuch-3`. Danach Entscheidung; spätestens nach Runde 3 gilt die höhere gemeinsame Summe.
+
 ## Runde v2 (14.12. ab 23:40 Wien): leichte Grundstile
 - Claude: 3 Grundstile (Magnesia, Eisluft, Limette), Platz 1 **Limette** (siehe bewertung.md, blinder Zweitbewerter 83,5).
 - Astra: Auftrag ≥ 3 eigene leichte Grundstile eingereiht (Teil 5, 21:55 UTC) → Ergebnis `frage-design-satzbuch-2.md` offen. Danach blinde Gegenbewertung, bis 3 Runden.

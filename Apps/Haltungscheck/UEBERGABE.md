@@ -1,5 +1,13 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 15.12.2026 ca. 02:55 Wien (Teil 6)
+- Prüflauf 49412606101 **rot**: Brand.swift `.system(style, weight:, design:)` falsche Reihenfolge → behoben (`design:` vor `weight:`). Push ohne [skip ci] → **Prüflauf 49441216091** (2d647ae1, enthält Limette + Setfolio + Symbol) läuft.
+  Bei Grün: Fotos (screenshots.yml) + TestFlight 3 (testflight.yml) starten.
+- Astra Design Runde 2 da (Takt/Lot/Bogen, Astra-Platz 1 Takt). Blinde Claude-Runde: **Bogen 82,5** vor Limette 78 (entwuerfe/bewertung.md „v2b“). Astra blind Runde 3 eingereiht
+  (`frage-design-satzbuch-3`, Bilder `docs/qualitaet/gegenlesen/eingabe/design-satzbuch-3/entwurf-P/Q/R/T/M.jpg`; P=Limette, Q=Takt, R=Lot, T=Bogen – Zuordnung nur hier).
+  Ergebnis abholen → bei Bogen: Bogen einbauen (Farben #F3F6FA/#FFFFFF, Text #19212D, Akzent Orange #BE450F, Rekord #087467; Plus Jakarta Sans + Outfit; Radius 30/18; Bogen je Satz als Markenzeichen,
+  auch im Symbol und in der Leiste), Limette-Ideen behalten (übernehmen, Steigern?). Astra-HTML: `entwuerfe/astra-v2/`.
+
 ## Stand 15.12.2026 ca. 00:15 Wien (Teil 6)
 - Prüflauf 49387052151 **grün** (alter Stand d91d8b05). Neuer Prüflauf per dispatch für Limette gestartet (22:48 UTC) → Ergebnis prüfen, Fehler beheben, dann Fotos + TestFlight 3.
 - **Name entschieden: Setfolio** (Astra Runde 1 und blinde Runde 2 Platz 1, 23/25; Claude stimmt zu: Platelog zu nah an GainPlate). Websuche: keine App „Setfolio“ gefunden

@@ -1,5 +1,19 @@
 # Bewertung der Entwürfe (Satzbuch)
 
+## Runde v2b · 15.12.2026 ca. 02:55 Wien (Teil 6) · Claude Limette gegen Astras Takt, Lot, Bogen (blind)
+Astra lieferte 3 eigene leichte Grundstile (`docs/qualitaet/gegenlesen/frage-design-satzbuch-2.md`, Bilder/HTML `astra-v2/A=Takt, B=Lot, C=Bogen`), Astra-Platz 1: Takt.
+Blinder Claude-Unter-Agent (ohne Urheber; P = Limette, Q = Takt, R = Lot, T = Bogen):
+
+| Stil | leicht & modern | menschlich/KI | Abstand Hevy | A25 | B20 | C15 | D10 | E20 | F10 | Summe |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Bogen (Astra)** | ja | menschlich (Bogen-Motiv in Logo, Leiste, Satzanzeige, Wochenziel) | 6/6 | 8 | 8 | 9 | 7 | 9 | 8 | **82,5** |
+| Limette (Claude) | ja (Limette „laut, trendig“) | eher menschlich | 4/6 (Leisten-Symbole, Pausenleiste wie Hevy) | 9 | 8 | 7 | 8 | 6 | 9 | 78 |
+| Lot (Astra) | ja, mit Abstrich | menschlich | 5/6 | 8 | 8 | 8 | 7 | 7 | 8 | 77 |
+| Takt (Astra) | ja | **KI-Standard** (Petrol/Mint) | 5/6 | 8 | 8 | 7 | 7 | 6 | 9 | 74,5 |
+
+Noch **keine Einigung** (Astra: Takt; Claude-Blindbewerter: Bogen, Limette 2.). Astra-Runde 3 (blind, gleiche 4 Entwürfe) eingereiht: `frage-design-satzbuch-3`.
+Wenn Astra ebenfalls Bogen (oder Bogen vor Limette) wählt → Bogen einbauen, mit Verbesserungen aus Limette: „Letztes Mal … übernehmen“, „Steigern?“-Zeile, eingeklappte Übungszeilen unter der Satzkarte; Lastlot (Lot) als Übungs-Detail. Bis dahin bleibt Limette eingebaut.
+
 ## Runde v2 · 14.12.2026 ca. 23:40 Wien (Teil 6) · Grundstil „leicht und modern“ (SOLL.md 22:55, 23:00)
 Alte Wettkampfscheibe fällt durch (zu schwer, dunkel); alte Entwürfe in `alt/`. Drei neue leichte Claude-Grundstile in `bauen3.py`, alle sieben Bildschirme
 in jedem Stil umfärbbar (`auswahl.html`), Bilder `bilder/` (Hauptstil) und `bilder/stil-<id>-*.png`.
