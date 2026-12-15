@@ -1,0 +1,93 @@
+{
+ "id": "jagdkarte-entwuerfe-v2",
+ "projekt": "jagdkarte",
+ "titel": "VentoMap (Jagd-Karte): neuer leichter Grundstil und Bildschirme (zum Ansehen, vorab freigegeben)",
+ "text": "Nach dem Projektstandard Design (23:25): weiß/kühl-hell, feine Karten, Systemschrift, ein Akzent Warnwesten-Gelb (Orange war schon an zwei Apps vergeben), schwarzer Hauptknopf. Name VentoMap und Symbol Hochsitz (Claude und Astra einig). Platz 1 je Bildschirm ist schon in der App gebaut; Blindtest durch Prüfer und Astra läuft. Blindtest Runde 1 (Prüfer ohne Vorwissen): noch nicht bestanden (6/10) – Runde 2 läuft (Wind-Kompass je Sitz als Markenzeichen, ruhigere Auswahl).",
+ "stile": [
+  {
+   "name": "Warnlicht",
+   "marke": "empfehlung",
+   "inspiration": "Warnweste und Hutband der Drückjagd, leicht gesetzt wie Cal AI",
+   "hauptfarbe": "#FFC700",
+   "hintergrund": "#FFFFFF / #F6F7F9",
+   "schrift": "SF Pro / SF Pro Rounded"
+  }
+ ],
+ "stile_bild": "Apps/JagdKarte/entwuerfe/v4/bilder/alle.png",
+ "zweig": "claude/jagdkarte-leitbild",
+ "bildschirme": [
+  {
+   "titel": "1 Karte (Start)",
+   "varianten": [
+    {
+     "name": "Platz 1 (gebaut)",
+     "text": "Wind-Kopf „SW 2 · Sitze passend“ mit Büchsenlicht oben, Sitz-Ampel-Reihe unten, Witterungskegel an jedem Sitz.",
+     "bild_repo": "Apps/JagdKarte/entwuerfe/v4/bilder/1-karte.png",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "2 Plus-Menü",
+   "varianten": [
+    {
+     "name": "Platz 1 (gebaut)",
+     "text": "Abschuss als großes gelbes Feld in der Daumenzone, übrige Einträge als schlichte große Zeilen.",
+     "bild_repo": "Apps/JagdKarte/entwuerfe/v4/bilder/2-plus.png",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "3 Abschuss eintragen",
+   "varianten": [
+    {
+     "name": "Platz 1 (gebaut)",
+     "text": "Alles auf einer Seite: Name entsteht oben, große Wahlfelder, Gewicht mit Plus/Minus, schwarzer Speichern-Knopf. (In der App noch nicht ganz umgesetzt.)",
+     "bild_repo": "Apps/JagdKarte/entwuerfe/v4/bilder/3-abschuss.png",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "4 Strecke",
+   "varianten": [
+    {
+     "name": "Platz 1 (gebaut)",
+     "text": "Stückzahl groß, je Wildart feiner Balken mit Aufschlüsselung nach Geschlecht und Alter (Vorlage für die Meldung).",
+     "bild_repo": "Apps/JagdKarte/entwuerfe/v4/bilder/4-strecke.png",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "5 Ansitz heute",
+   "varianten": [
+    {
+     "name": "Platz 1 (gebaut)",
+     "text": "Wind und Büchsenlicht als große Zahlen, jeder Sitz als Karte mit Ampel-Schild und Begründung.",
+     "bild_repo": "Apps/JagdKarte/entwuerfe/v4/bilder/5-ansitz.png",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "6 Ich",
+   "varianten": [
+    {
+     "name": "Platz 1 (gebaut)",
+     "text": "Reviere mit Umriss und Hektar groß, Einstellungen, Sicherung, Abo.",
+     "bild_repo": "Apps/JagdKarte/entwuerfe/v4/bilder/6-ich.png",
+     "marke": "empfehlung"
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Empfehlung bauen (vorausgewählt)",
+  "Andere Wahl (bitte im Kommentar)"
+ ],
+ "empfehlung": "Empfehlung bauen (vorausgewählt)",
+ "status": "offen",
+ "datum": "2026-12-15"
+}
