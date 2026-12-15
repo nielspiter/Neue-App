@@ -7,14 +7,17 @@ struct CarrierBadge: View {
     var size: CGFloat = 40
 
     var body: some View {
-        Text(carrier.initials)
-            .font(Typo.text(size * 0.3, .heavy, .caption))
-            .foregroundStyle(Palette.ink)
-            .lineLimit(1).minimumScaleFactor(0.6)
-            .padding(.horizontal, 4)
-            .frame(minWidth: size * 0.9, minHeight: size * 0.55)
-            .overlay(RoundedRectangle(cornerRadius: 3).stroke(Palette.frame, lineWidth: 1))
-            .accessibilityLabel(carrier.displayName)
+        // Kleiner Farbpunkt des Dienstes + Name (kein fremdes Logo; Blindtest „Leicht“ Nr. 5).
+        HStack(spacing: 5) {
+            Circle().fill(Palette.hex(carrier.hue)).frame(width: 8, height: 8)
+            Text(carrier.displayName)
+                .font(Typo.text(13, .medium, .footnote))
+                .foregroundStyle(Palette.muted)
+                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: size * 2.4, alignment: .trailing)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(carrier.displayName)
     }
 }
 

@@ -274,7 +274,8 @@ struct RouteStations: View {
                         Rectangle().fill(i == 4 ? Color.clear : (i + 1 < n ? Palette.accent : Palette.line)).frame(height: 2)
                     }
                     .frame(height: 14)
-                    Text(T(keys[i])).font(Typo.text(11, .semibold, .caption2)).foregroundStyle(Palette.ink)
+                    // Nur die aktuelle Station beschriftet (Blindtest „Leicht“ Nr. 1: lange Wörter in 8 Sprachen).
+                    Text(i == n - 1 ? T(keys[i]) : " ").font(Typo.text(12, .semibold, .caption)).foregroundStyle(Palette.accent)
                         .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity)
