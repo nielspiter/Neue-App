@@ -896,3 +896,12 @@ Inhaber: „Nein, die Kostenbremse will ich nicht weiter anheben. Zur Not die An
 Inhaber: „fast alle Apps grün, braun, rot … schwerfällig … sieht aus wie von Claude gemacht … billig … individuelles, leichtes Design wie Cal AI oder GainPlate … menschlich.“
 Der Standard (helle/weiße Grundlage, feine Karten, SF Pro/moderne Grotesk, je App eine eigene frische Akzentfarbe ohne Grün/Braun/Rot, Blindtest „menschlich gemacht?“)
 hat Vorrang vor älteren Stil-Beispielen. Alle Designs werden jetzt danach überarbeitet (Claude + Astra, ohne Rückfrage einbauen).
+
+## Nachtrag 15.12.2026 ca. 15:30 Wien: PAUSE aller Coding-Projekte bis Mi 16.12.2026 11:00 Wien, danach Hauptarbeit Konto 1 (Inhaber, bindend, beide Konten)
+Inhaber: „Ich halte bis 11 Uhr am Mittwoch sämtliche Coding-Projekte auf und pausiere sie … ab Mittwoch 11 Uhr wieder beginnen, weil Zugang 1 neue Token hat … dann
+hauptsächlich vom Zugang 1.“
+- Bis Mi 16.12. 11:00 Wien: keine Arbeit an Apps, Milchglas, Apotheke, Baukasten, keine Astra- oder Video-Läufe, keine Bauläufe. Chats, die geweckt werden, beenden sofort
+  still (nur Übergabe aktuell halten, falls noch nicht geschehen). Diese Pause geht ausnahmsweise vor „nie anhalten“.
+- Konto 1 (erledigt 15.12. 15:30): alle Wecker aus; die Steuerrunde ist einmalig auf Mi 16.12. 11:00 gestellt und startet dann alles wieder (Hauptarbeit Konto 1).
+- Konto 2: eigene Wecker bis Mi 11:00 abschalten (update_trigger enabled=false) und ab Mi 11:00 nur noch unterstützend arbeiten (Wecker der Apps, deren Besitzer
+  Konto 2 bleibt, wieder ein; sonst Übergabe an Konto 1).

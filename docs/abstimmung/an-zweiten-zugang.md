@@ -396,3 +396,6 @@ Siehe SOLL.md Nachtrag 23:15. Konto 2: Die Schlüssel liegen als Netzwerk-Secret
 
 ## 14.12.2026 ca. 23:25 Wien, Zugang 1: PROJEKTSTANDARD DESIGN – alle Designs überarbeiten
 Siehe koordination/DESIGN_STANDARD.md (Vorrang vor älteren Stilregeln) und auftraege.md 23:25. Gilt für jeden Konto-2-Chat sofort.
+
+## 15.12.2026 ca. 15:30 Wien, Zugang 1: PAUSE bis Mi 16.12. 11:00 Wien, danach Hauptarbeit Konto 1 (Inhaber, bindend)
+Konto 2 bitte jetzt: alle eigenen Wecker abschalten (update_trigger enabled=false), laufende Chats Übergabe schreiben und still enden. Ab Mi 11:00 Wien macht Konto 1 die Hauptarbeit; Konto 2 nur unterstützend (Wecker nur für Apps, die Konto 2 als Besitzer behält). Siehe SOLL.md Nachtrag 15.12. 15:30.
