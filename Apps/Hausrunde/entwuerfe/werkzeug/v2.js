@@ -13,7 +13,7 @@ const STILE = [
     vars: { ...basis, '--ac': '#2F5BFF', '--ac2': '#12B886', '--tint': '#EAF0FF', '--font': "'Inter',sans-serif", '--font-head': "'Inter',sans-serif", '--font-num': "'Inter',sans-serif" },
     fonts: gf('family=Inter:wght@300;400;500;600') },
   { id: 'B', name: 'Reflex', idee: 'Reflexstreifen an der Laufjacke: Schwarz-Weiß, Neon-Reflexgelb nur als Fläche (nie Schrift), schwarzer Hauptknopf',
-    vars: { ...basis, '--bg': '#FFFFFF', '--card': '#F6F7F9', '--ac': '#111318', '--ac2': '#DDFF3D', '--tint': '#F4FFD0', '--font': "'Manrope',sans-serif", '--font-head': "'Manrope',sans-serif", '--font-num': "'Manrope',sans-serif" },
+    vars: { ...basis, '--bg': '#FFFFFF', '--card': '#F6F7F9', '--ac': '#111318', '--ac2': '#C8F031', '--tint': '#E9EBEF', '--ok': '#0F7F63', '--font': "'Manrope',sans-serif", '--font-head': "'Manrope',sans-serif", '--font-num': "'Manrope',sans-serif" },
     fonts: gf('family=Manrope:wght@300;400;600;700') },
   { id: 'C', name: 'Tartan', idee: 'rote Kunststoffbahn im Stadion: Bahnrot als einziger Akzent, viel Weiß, feine Bahnlinien',
     vars: { ...basis, '--ac': '#F0433A', '--ac2': '#2F5BFF', '--tint': '#FDECEB', '--font': "'Plus Jakarta Sans',sans-serif", '--font-head': "'Plus Jakarta Sans',sans-serif", '--font-num': "'Plus Jakarta Sans',sans-serif" },

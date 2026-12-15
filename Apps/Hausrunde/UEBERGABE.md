@@ -34,6 +34,10 @@ Stand 14.12.2026 22:15 Wien. Zweig claude/laufen-leitbild (von claude/project-th
   (Ergebnis kommt als docs/qualitaet/gegenlesen/frage-name-laufen-1.md). Danach blinde gemeinsame Rangliste → Name übernehmen (texte/strings4.py INFO, Recipe.displayName).
 - Akzent #2F5BFF zu nah an Kilovia-Kobalt #1F4FD8 → Astra schlägt mit dem Namen eine eigene Akzentfarbe vor; danach Style.swift + STILREGISTER.
 
+- Entwürfe Fassung 2: Apps/Hausrunde/entwuerfe/v2/ (README). 6 Bildschirme leicht neu (werkzeug/v2_screens.js, `node werkzeug/v2.js`), Stile A Morgenlauf / B Reflex / C Tartan;
+  alte Entwürfe in entwuerfe/alt/. Claude-Prüfer blind: **Reflex** vorn (79). Astra frage-prio-design-laufen-v2-1 offen → Ergebnis docs/qualitaet/gegenlesen/frage-prio-design-laufen-v2-1.md.
+  Frage laufen-entwuerfe-v2.json (zum Ansehen) auf cznay1. Wenn Astra zustimmt (oder nach Runde 2/3): Sieger in Views/Style.swift einbauen + STILREGISTER + App-Symbol.
+
 ## Nächste Schritte (Teil 2/3)
 1. Sobald die Frage „Erledigt“ hat (koordination/projektseite/antworten/) oder „Apple einrichten“ den Eintrag meldet:
 2. TestFlight-Lauf (einmal am Tag): Workflow „TestFlight“ mit Ordner Hausrunde. Abo-IDs/App-ID in App Store Connect = Teil des Inhabers (docs/EINRICHTUNG.md).

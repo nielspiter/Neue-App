@@ -11,3 +11,8 @@ Neu: die 6 Platz-1-Bildschirme komplett leicht neu gezeichnet (werkzeug/v2_scree
   Verbesserungen: Reflexgelb kräftiger (#C8F031) nur als Fläche mit dunkler Schrift; Grün für „schneller“ kühler/dunkler; Bestzeit-Ich als „Geisterpunkt“
   (Gelb mit schwarzem Ring) überall gleich, auch im Symbol; echte Symbole in der Menüleiste; große Zahlen enger, Einheiten klein grau; Heute unten füllen (letzte Runde gegen Bestzeit).
 - Astra: frage-prio-design-laufen-v2-1 (Blindbewertung + 3 eigene Stile) eingereicht 15.12. – Ergebnis abwarten, dann Runde 2 und Einbau Platz 1.
+
+## Runde 1b (15.12., Claude, nach Prüfer-Hinweisen, alle Stile)
+Echte Symbole in der Menüleiste; Bestzeit-Ich als „Geisterpunkt“ (Zweitfarbe mit Ring) in Aufzeichnen und Heute; Heute unten mit „Zuletzt · Seerunde gegen Bestzeit“;
+Reflex: Gelb #C8F031 nur für den Geisterpunkt/Höhenprofil, alte Tage/Wochen hellgrau #E9EBEF, aktuelle schwarz; Grün „schneller“ dunkler #0F7F63.
+Astra bewertet die Fassung von Runde 1 (Tafeln auf cznay1); Runde 2 zeigt ihr diese Fassung + ihre eigenen Stile.
