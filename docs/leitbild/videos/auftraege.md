@@ -419,7 +419,7 @@ Bezahlseite (wann, Stufen, Preise). Wo haben Ältere Mühe (Schrift, Symbole, Fa
 | 2 | How to Use ChatGPT on iPhone (Complete Beginner Guide 2026) | https://www.youtube.com/watch?v=O8r9jcHj9vc | Rundgang 2026, Menü, Sprachmodus, Bezahlseite |
 | 3 | ChatGPT For Beginners (iPhone Tutorial) | https://www.youtube.com/watch?v=Yh8599fkHi8 | Kernabläufe mit Tipps |
 
-Nachtrag 14.12.2026 22:20 Wien (Konto 2, Chat „1 App-Programmierung › KI-Chat (Teil 2)“, Variante C, Dauerregel 23:40): Stand 45 Videos
+[ZURÜCKGEZOGEN 15.12. 03:00 wegen Video-Bremse 250 $ (SOLL.md 23:10): keine weiteren Nachgefragt-Videos auswerten, 45 reichen.] Nachtrag 14.12.2026 22:20 Wien (Konto 2, Chat „1 App-Programmierung › KI-Chat (Teil 2)“, Variante C, Dauerregel 23:40): Stand 45 Videos
 (30 ChatGPT, 12 Gemini/Google, 3 andere). Ziel 75 = **45 ChatGPT** (Nr. 1, noch **15** neu, nur iPhone, 2025/2026: Vorlesen-Knopf an der Antwort,
 Sprachmodus mit Kamera, Bildschirmfoto/Foto einer verdächtigen SMS prüfen lassen, Fehlerfall „Limit erreicht“, Einstellungen vollständig, Anmeldung mit Apple,
 Bezahlseite mit Preisen in €) + **15 Gemini** (Nr. 2, noch **3** neu: Gemini auf dem iPhone 2026, Gemini Live, Foto-Frage) + **15 Senioren-Sicht** (Nr. 3, alle neu:
