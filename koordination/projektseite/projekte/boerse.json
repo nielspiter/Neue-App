@@ -8,10 +8,10 @@
   "aktualisiert": "2026-12-15",
   "von": "1 App-Programmierung › Börse (Teil 5, Konto 2)",
   "ampel": "gruen",
-  "fortschritt": 52,
-  "stand": "Drei Bildschirme nach gemeinsamer Wahl eingebaut, Prüflauf grün; Übersetzungen nach Astra-Prüfung überarbeitet. Warten auf Astra Runde 3 und den App-Eintrag bei Apple.",
+  "fortschritt": 60,
+  "stand": "Alle 7 Bildschirme nach der gemeinsamen Wahl von Claude und Astra gebaut, Prüflauf grün, Übersetzungen nach Astra-Prüfung überarbeitet. Testversion wartet nur noch auf den App-Eintrag bei Apple.",
   "stand_datum": "2026-12-15",
-  "naechstes": "Astra Runde 3 (Depot, Position, Ausschüttungen) abholen und einbauen; Prüflauf auswerten; Testversion, sobald der App-Eintrag bei Apple da ist.",
+  "naechstes": "Testversion starten, sobald der App-Eintrag „Belego“ bei Apple angelegt ist; danach Feinschliff (Originalausschnitt als Bild in der Prüfmaske).",
   "niels_muss": "App-Eintrag „Belego“ bei Apple anlegen (Frage boerse-appstore-eintrag, ca. 3 Minuten) – dann kommt die Testversion aufs iPhone.",
   "aufgaben": [
     {
@@ -400,10 +400,10 @@
     },
     {
       "titel": "Varianten überarbeiten: leicht und modern, kein Beige (Auftrag 23:05) – Claude 4 Grundstile + Astra 3, Abstimmung, Platz 1 einbauen",
-      "status": "in_arbeit",
+      "status": "erledigt",
       "datum": "2026-12-14",
       "stunden": 6,
-      "ergebnis": "Runde 1: Claude blind → Grundstil Lagune (Petrol, Sora/Figtree), eingebaut in Stil.swift; Start als Satz; Prüfmaske mit Rechenprobe. Astra-Runde frage-prio-abstimmung-boerse-1 angefragt."
+      "ergebnis": "3 Runden Claude + Astra; Platz 1 aller 7 Bildschirme eingebaut (c3d99b5), Prüflauf 49451006109 grün"
     },
     {
       "titel": "Platz 1 einbauen (Abstimmung Runde 2): Wissen am eigenen Beleg, Auswertung „Von je 100 €“, Prüfmaske mit Einzelbestätigung",
@@ -420,6 +420,14 @@
       "stunden": 2,
       "stunden_ist": 0.5,
       "ergebnis": "307 von 322 Hinweisen übernommen, IT Lei-Form, PL neutral, STORE.md angeglichen (Apps/Boerse/marke/uebersetzung-astra-1.md)"
+    },
+    {
+      "titel": "Platz 1 Runde 3 einbauen: Depot, Position, Ausschüttungen (Astra Y)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "stunden": 3,
+      "stunden_ist": 1,
+      "ergebnis": "c3d99b5, Prüflauf grün"
     }
   ],
   "meilensteine": [
