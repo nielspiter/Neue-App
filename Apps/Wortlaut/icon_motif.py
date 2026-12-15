@@ -1,4 +1,4 @@
-"""App-Symbol-Motiv für Wortlaut (Grunddesign „Graphit“, 14.12.2026): weiße Sprechblase auf Graphit mit Schreibzeilen und Aufnahme-Punkt."""
+"""ABGELÖST 15.12.2026: Das App-Symbol kommt jetzt aus marke/logo/fonotinta-C2-hell.svg (node marke/logo/icon.js). Alt: Motiv „Graphit“."""
 
 
 def draw(d, S, W):
