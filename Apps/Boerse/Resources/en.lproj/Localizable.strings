@@ -283,3 +283,32 @@
 "profile.data.documents" = "Documents";
 "profile.data.bookings" = "Entries";
 "profile.data.footer" = "Stored only on this iPhone, no account. Export and delete are further down.";
+
+/* Teil 5: Wissen am eigenen Beleg, Von je 100 €, Prüfmaske */
+"analysis.hundred.title" = "Of every %@ in your portfolio …";
+"analysis.hundred.empty" = "Once positions are added, you will see here how your money is spread.";
+"analysis.hundred.open" = "not stated (open)";
+"analysis.hundred.open.note" = "Your documents do not state this for this part. You can add it in the position.";
+"analysis.costs.hundred" = "And every %@ costs you per year";
+"analysis.costs.sum" = "Together %@ in running costs per year: custody fee %@, fund costs %@.";
+"analysis.costs.once" = "Order fees come on top, once (last 12 months: %@).";
+"analysis.source" = "Based on your statements and contract notes, as of %@. No live prices.";
+"glossary.search" = "Look up a term";
+"glossary.more" = "More terms from your documents";
+"glossary.none" = "No term found.";
+"glossary.own.from" = "From your contract note “%@” · %@";
+"glossary.own.position" = "From your position %@";
+"glossary.own.fee.q" = "What is the %@ for?";
+"glossary.own.fee.buy" = "Your bank charged a fee for carrying out this purchase. It is added to the price of the securities.";
+"glossary.own.fee.sell" = "Your bank charged a fee for carrying out this sale. It is deducted from the proceeds.";
+"glossary.own.fee.example" = "For your %@ of %@ units";
+"glossary.own.ter.q" = "What does %@ mean for you?";
+"glossary.own.ter.x" = "These are the fund's running costs per year. They are paid quietly out of the fund and appear on no contract note.";
+"glossary.own.ter.example" = "For your current holding, per year about";
+"confirm.title.n" = "Please check · %@ of %@";
+"confirm.missing" = "not read";
+"confirm.original" = "Your document says:";
+"confirm.hint" = "Does the value match your document? If not, tap the row below and change it.";
+"confirm.enter" = "Please enter the value in the row below.";
+"confirm.ok" = "That's right";
+"confirm.left" = "Confirm %@ uncertain values, then you can save.";

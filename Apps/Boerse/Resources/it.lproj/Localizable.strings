@@ -283,3 +283,32 @@
 "profile.data.documents" = "Documenti";
 "profile.data.bookings" = "Movimenti";
 "profile.data.footer" = "Salvato solo su questo iPhone, senza account. Esporta ed elimina più in basso.";
+
+/* Teil 5: Wissen am eigenen Beleg, Von je 100 €, Prüfmaske */
+"analysis.hundred.title" = "Di ogni %@ nel tuo deposito …";
+"analysis.hundred.empty" = "Quando avrai inserito delle posizioni, qui vedrai come si distribuisce il tuo denaro.";
+"analysis.hundred.open" = "non indicato (aperto)";
+"analysis.hundred.open.note" = "I tuoi documenti non indicano questo dato per questa parte. Puoi aggiungerlo nella posizione.";
+"analysis.costs.hundred" = "E ogni %@ ti costa all'anno";
+"analysis.costs.sum" = "In tutto %@ di costi correnti all'anno: costo del deposito %@, costi dei fondi %@.";
+"analysis.costs.once" = "Le commissioni di negoziazione si aggiungono una volta (ultimi 12 mesi: %@).";
+"analysis.source" = "Secondo i tuoi fissati bollati ed estratti, al %@. Nessuna quotazione in tempo reale.";
+"glossary.search" = "Cerca un termine";
+"glossary.more" = "Altri termini dai tuoi documenti";
+"glossary.none" = "Nessun termine trovato.";
+"glossary.own.from" = "Dal tuo fissato bollato «%@» · %@";
+"glossary.own.position" = "Dalla tua posizione %@";
+"glossary.own.fee.q" = "A cosa servono i %@?";
+"glossary.own.fee.buy" = "La tua banca ha addebitato una commissione per eseguire questo acquisto. Si aggiunge al prezzo dei titoli.";
+"glossary.own.fee.sell" = "La tua banca ha addebitato una commissione per eseguire questa vendita. Viene detratta dal ricavato.";
+"glossary.own.fee.example" = "Per il tuo %@ di %@ quote";
+"glossary.own.ter.q" = "Che cosa significa %@ per te?";
+"glossary.own.ter.x" = "Sono i costi correnti annui del fondo. Vengono pagati silenziosamente dal fondo e non compaiono su nessun fissato bollato.";
+"glossary.own.ter.example" = "Con la tua posizione attuale, all'anno circa";
+"confirm.title.n" = "Da controllare · %@ di %@";
+"confirm.missing" = "non letto";
+"confirm.original" = "Sul tuo documento c'è scritto:";
+"confirm.hint" = "Il valore corrisponde al documento? Altrimenti tocca la riga qui sotto e modificalo.";
+"confirm.enter" = "Inserisci il valore nella riga qui sotto.";
+"confirm.ok" = "È corretto";
+"confirm.left" = "Conferma ancora %@ dati incerti, poi potrai salvare.";

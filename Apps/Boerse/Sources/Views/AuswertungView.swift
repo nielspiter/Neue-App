@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Auswertung (zweite Ebene im Depot): Streuung als gestapelter Waagen-Balken, Kosten-Beleg, Klumpen als Feststellung.
+/// Auswertung (zweite Ebene im Depot), Platz 1 „Von je 100 €“ (Claude v4, Astra Platz 1): 100 Punkte zeigen, wie sich je 100 €
+/// auf Länder, Branchen oder Anbieter verteilen; der Anteil ohne Angabe bleibt als „offen“ sichtbar. Darunter die Kosten je 100 €.
 struct AuswertungView: View {
     @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
     @Environment(CoreServices.self) private var core
@@ -17,9 +18,10 @@ struct AuswertungView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: stil.abstandAbschnitt) {
                 if Zugang.plus(core) {
-                    streuung
-                    roentgen
+                    hundert
+                    kosten
                     klumpen
+                    quelle
                 } else {
                     PlusHinweis(titel: T("analysis.locked.title"), text: T("analysis.locked.text")) {
                         core.isPaywallPresented = true
@@ -36,41 +38,76 @@ struct AuswertungView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    // MARK: Streuung
+    // MARK: Von je 100 €
 
-    private var streuung: some View {
-        let anteile = Rechner.streuung(daten, nach: merkmal)
-        return VStack(alignment: .leading, spacing: 14) {
-            Marke(T("analysis.spread"))
+    private var hundert: some View {
+        let teile = Rechner.jeHundert(Rechner.streuung(daten, nach: merkmal)).filter { $0.euro > 0 }
+        let bekannt = teile.filter { !$0.name.isEmpty }
+        let offen = teile.first { $0.name.isEmpty }?.euro ?? 0
+        return VStack(alignment: .leading, spacing: 16) {
+            Text(T("analysis.hundred.title", Self.hundertText))
+                .font(stil.titel)
+                .foregroundStyle(stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             Picker(T("analysis.spread"), selection: $merkmal) {
                 Text(T("analysis.by.country")).tag(Rechner.Merkmal.land)
                 Text(T("analysis.by.sector")).tag(Rechner.Merkmal.branche)
                 Text(T("analysis.by.provider")).tag(Rechner.Merkmal.anbieter)
             }
             .pickerStyle(.segmented)
-            StreuungsBalken(anteile: anteile)
-            VStack(spacing: 8) {
-                ForEach(Array(anteile.enumerated()), id: \.offset) { eintrag in
-                    HStack(spacing: 10) {
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(farbe(eintrag.offset))
-                            .frame(width: 12, height: 12)
-                        Text(titel(eintrag.element.name))
-                            .font(stil.text)
-                            .foregroundStyle(stil.tinte)
-                        Spacer()
-                        Text(eintrag.element.prozent.prozent)
-                            .font(stil.zahl)
-                            .foregroundStyle(stil.tinte)
+            if teile.isEmpty {
+                Text(T("analysis.hundred.empty"))
+                    .font(stil.text)
+                    .foregroundStyle(stil.gedaempft)
+            } else {
+                HundertPunkte(gruppen: (bekannt + teile.filter { $0.name.isEmpty }).map { teil in
+                    (farbe: farbe(fuer: teil.name, in: bekannt), anzahl: teil.euro)
+                })
+                VStack(spacing: 0) {
+                    ForEach(Array(bekannt.enumerated()), id: \.offset) { eintrag in
+                        zeile(farbe: farbe(fuer: eintrag.element.name, in: bekannt),
+                              text: satz(eintrag.element.name), euro: eintrag.element.euro)
                     }
+                    if offen > 0 {
+                        zeile(farbe: stil.linie, text: T("analysis.hundred.open"), euro: offen)
+                    }
+                }
+                if offen > 0 {
+                    Text(T("analysis.hundred.open.note"))
+                        .font(stil.notiz)
+                        .foregroundStyle(stil.gedaempft)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
-        .depotKarte()
     }
 
-    private func titel(_ name: String) -> String {
-        if name.isEmpty { return T("common.unknown") }
+    private func zeile(farbe: Color, text: String, euro: Int) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Circle().fill(farbe).frame(width: 10, height: 10)
+                Text(text)
+                    .font(stil.text)
+                    .foregroundStyle(stil.tinte)
+                Spacer(minLength: 12)
+                Text(Self.euroText(Double(euro), stellen: 0))
+                    .font(stil.zahl)
+                    .foregroundStyle(stil.tinte)
+            }
+            .padding(.vertical, 12)
+            Divider().overlay(stil.linie)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Farbe einer bekannten Gruppe nach ihrem Rang; „offen“ ist immer hellgrau.
+    private func farbe(fuer name: String, in bekannt: [(name: String, euro: Int)]) -> Color {
+        guard !name.isEmpty, let index = bekannt.firstIndex(where: { $0.name == name }) else { return stil.linie }
+        return stil.streuung[index % stil.streuung.count]
+    }
+
+    private func satz(_ name: String) -> String {
         switch merkmal {
         case .land: return LandName.titel(name)
         case .branche: return Branche.titel(name)
@@ -78,42 +115,34 @@ struct AuswertungView: View {
         }
     }
 
-    private func farbe(_ index: Int) -> Color {
-        stil.streuung[index % stil.streuung.count]
-    }
+    // MARK: Kosten je 100 €
 
-    // MARK: Kosten-Beleg
-
-    private var roentgen: some View {
+    private var kosten: some View {
         let kosten = Rechner.kostenImJahr(positionen: daten, buchungen: buchungen.map(\.daten), depotgebuehr: depotgebuehr, stichtag: .now)
-        let teile = [
-            KostenTeil(titel: T("costs.custody"), wert: kosten.depotgebuehr),
-            KostenTeil(titel: T("costs.funds"), wert: kosten.fondskosten),
-            KostenTeil(titel: T("costs.once.title"), wert: kosten.ordergebuehren)
-        ]
-        let groesster = max(teile.map { $0.wert }.max() ?? 0, 0.01)
-        return VStack(alignment: .leading, spacing: 12) {
-            Marke(T("analysis.xray"))
-            ForEach(teile) { teil in
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(teil.titel).font(stil.text).foregroundStyle(stil.tinte)
-                        Spacer()
-                        Text(teil.wert.geld).font(stil.zahl).foregroundStyle(stil.tinte)
-                    }
-                    GeometryReader { geo in
-                        Rectangle()
-                            .fill(stil.akzent)
-                            .frame(width: geo.size.width * CGFloat(teil.wert / groesster))
-                    }
-                    .frame(height: stil.streifenHoehe)
-                }
-            }
+        let wert = Rechner.depotwert(daten)
+        let jeHundert = wert > 0 ? kosten.laufend * 100 / wert : 0
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(T("analysis.costs.hundred", Self.hundertText))
+                .font(stil.titel)
+                .foregroundStyle(stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(Self.euroText(jeHundert, stellen: 2))
+                .font(stil.gesamtwertStark)
+                .foregroundStyle(stil.tinte)
+            Text(T("analysis.costs.sum", kosten.laufend.geld, kosten.depotgebuehr.geld, kosten.fondskosten.geld))
+                .font(stil.text)
+                .foregroundStyle(stil.gedaempft)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("analysis.costs.once", kosten.ordergebuehren.geld))
+                .font(stil.text)
+                .foregroundStyle(stil.gedaempft)
+                .fixedSize(horizontal: false, vertical: true)
             Text(T("analysis.xray.funds", Rechner.fondskosten(daten).geld))
                 .font(stil.notiz)
                 .foregroundStyle(stil.gedaempft)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .depotKarte()
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Klumpen
@@ -147,31 +176,46 @@ struct AuswertungView: View {
             return T("cluster.country", LandName.titel(code), prozent.prozent)
         }
     }
-}
 
-/// Gestapelter Balken: jeder Abschnitt so breit wie sein Anteil.
-struct StreuungsBalken: View {
-    let anteile: [Rechner.Anteil]
+    // MARK: Quelle und Stand
 
-    var body: some View {
-        GeometryReader { geo in
-            HStack(spacing: 1) {
-                ForEach(Array(anteile.enumerated()), id: \.offset) { eintrag in
-                    Rectangle()
-                        .fill(stil.streuung[eintrag.offset % stil.streuung.count])
-                        .frame(width: max(1, (geo.size.width - CGFloat(max(0, anteile.count - 1))) * CGFloat(eintrag.element.prozent / 100)))
-                }
-            }
-        }
-        .frame(height: stil.balkenHoehe)
-        .clipShape(RoundedRectangle(cornerRadius: stil.radiusKlein, style: .continuous))
-        .accessibilityHidden(true)
+    private var quelle: some View {
+        Text(T("analysis.source", (Rechner.stand(daten) ?? .now).local(date: .long, time: .omitted)))
+            .font(stil.notiz)
+            .foregroundStyle(stil.gedaempft)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// „100 €“ bzw. „100 CHF“ – ein Verhältnis, darum auch bei ausgeblendeten Beträgen sichtbar.
+    static var hundertText: String { euroText(100, stellen: 0) }
+
+    static func euroText(_ wert: Double, stellen: Int) -> String {
+        wert.formatted(.currency(code: Steuerland.aktuell.waehrung).precision(.fractionLength(stellen)).locale(AppSprache.locale))
     }
 }
 
-/// Ein Teil des Kosten-Belegs.
-struct KostenTeil: Identifiable {
-    let titel: String
-    let wert: Double
-    var id: String { titel }
+/// 100 Punkte (5 Reihen × 20), je Punkt 1 €; Gruppen in der übergebenen Reihenfolge („offen“ zuletzt, hellgrau).
+struct HundertPunkte: View {
+    let gruppen: [(farbe: Color, anzahl: Int)]
+
+    private var farben: [Color] {
+        var liste: [Color] = []
+        for gruppe in gruppen {
+            liste.append(contentsOf: Array(repeating: gruppe.farbe, count: max(0, gruppe.anzahl)))
+        }
+        while liste.count < 100 { liste.append(stil.linie) }
+        return Array(liste.prefix(100))
+    }
+
+    var body: some View {
+        let raster = Array(repeating: GridItem(.flexible(), spacing: 4), count: 20)
+        LazyVGrid(columns: raster, spacing: 4) {
+            ForEach(Array(farben.enumerated()), id: \.offset) { eintrag in
+                Circle()
+                    .fill(eintrag.element)
+                    .aspectRatio(1, contentMode: .fit)
+            }
+        }
+        .accessibilityHidden(true)
+    }
 }

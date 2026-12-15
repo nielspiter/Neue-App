@@ -283,3 +283,32 @@
 "profile.data.documents" = "Dokumenty";
 "profile.data.bookings" = "Operacje";
 "profile.data.footer" = "Zapisane tylko na tym iPhonie, bez konta. Eksport i usuwanie znajdziesz niżej.";
+
+/* Teil 5: Wissen am eigenen Beleg, Von je 100 €, Prüfmaske */
+"analysis.hundred.title" = "Z każdych %@ w Twoim portfelu …";
+"analysis.hundred.empty" = "Gdy dodasz pozycje, zobaczysz tu, jak rozkładają się Twoje pieniądze.";
+"analysis.hundred.open" = "brak danych (otwarte)";
+"analysis.hundred.open.note" = "Twoje dokumenty nie podają tej informacji dla tej części. Możesz ją uzupełnić w pozycji.";
+"analysis.costs.hundred" = "A każde %@ kosztuje Cię rocznie";
+"analysis.costs.sum" = "Razem %@ kosztów bieżących rocznie: opłata za rachunek %@, koszty funduszy %@.";
+"analysis.costs.once" = "Prowizje transakcyjne dochodzą jednorazowo (ostatnie 12 miesięcy: %@).";
+"analysis.source" = "Według Twoich potwierdzeń i wyciągów, stan na %@. Bez bieżących kursów.";
+"glossary.search" = "Wyszukaj pojęcie";
+"glossary.more" = "Więcej pojęć z Twoich dokumentów";
+"glossary.none" = "Nie znaleziono pojęcia.";
+"glossary.own.from" = "Z Twojego potwierdzenia „%@” · %@";
+"glossary.own.position" = "Z Twojej pozycji %@";
+"glossary.own.fee.q" = "Za co jest %@?";
+"glossary.own.fee.buy" = "Twój bank pobrał opłatę za realizację tego zakupu. Dolicza się ją do ceny papierów.";
+"glossary.own.fee.sell" = "Twój bank pobrał opłatę za realizację tej sprzedaży. Odejmuje się ją od przychodu.";
+"glossary.own.fee.example" = "Przy Twojej transakcji „%@” na %@ szt.";
+"glossary.own.ter.q" = "Co oznacza %@ dla Ciebie?";
+"glossary.own.ter.x" = "To roczne koszty bieżące funduszu. Są pobierane po cichu z funduszu i nie widnieją na żadnym potwierdzeniu.";
+"glossary.own.ter.example" = "Przy obecnym stanie rocznie około";
+"confirm.title.n" = "Sprawdź · %@ z %@";
+"confirm.missing" = "nie odczytano";
+"confirm.original" = "W Twoim dokumencie jest:";
+"confirm.hint" = "Czy wartość zgadza się z dokumentem? Jeśli nie, stuknij wiersz poniżej i zmień ją.";
+"confirm.enter" = "Wpisz wartość w wierszu poniżej.";
+"confirm.ok" = "Zgadza się";
+"confirm.left" = "Potwierdź jeszcze %@ niepewne dane, potem możesz zapisać.";

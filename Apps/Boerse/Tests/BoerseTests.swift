@@ -302,4 +302,47 @@ final class BoerseTests: XCTestCase {
         XCTAssertEqual(Rechner.klumpen(demo).count, 1)
         XCTAssertTrue(Rechner.csv(positionen: demo, buchungen: []).hasPrefix("Typ;Datum;ISIN"))
     }
+
+    // MARK: Von je 100 €
+
+    func testPerHundredSumsToExactly100() {
+        let anteile = [Rechner.Anteil(name: "US", wert: 1, prozent: 33.4),
+                       Rechner.Anteil(name: "DE", wert: 1, prozent: 33.3),
+                       Rechner.Anteil(name: "", wert: 1, prozent: 33.3)]
+        let euro = Rechner.jeHundert(anteile)
+        XCTAssertEqual(euro.map(\.euro).reduce(0, +), 100)
+        XCTAssertEqual(euro.first?.name, "US")
+        XCTAssertEqual(euro.first?.euro, 34)
+        XCTAssertEqual(euro.last?.name, "")
+        XCTAssertTrue(Rechner.jeHundert([]).isEmpty)
+    }
+
+    func testOpenShareCountsPositionsWithoutData() {
+        let stand = date(2026, 3, 1)
+        let mit = PositionsDaten(isin: "A", name: "A", art: .etf, stueck: 1, einstand: 75, kurs: 75, kursStand: stand, land: "US")
+        let ohne = PositionsDaten(isin: "B", name: "B", art: .aktie, stueck: 1, einstand: 25, kurs: 25, kursStand: stand)
+        XCTAssertEqual(Rechner.offenProzent([mit, ohne], nach: .land), 25, accuracy: 0.001)
+        XCTAssertEqual(Rechner.offenProzent([mit], nach: .land), 0)
+    }
+
+    // MARK: Prüfmaske
+
+    func testCleanContractNoteNeedsNoExtraConfirmation() {
+        let entwurf = Entwurf(erkannt: DokumentLeser.parse(text: kaufETF), quelltext: kaufETF)
+        XCTAssertTrue(entwurf.unsicher.isEmpty)
+        XCTAssertTrue(entwurf.offenePruefung.isEmpty)
+        XCTAssertEqual(entwurf.originalZeile(.stueck)?.hasPrefix("Stück 25"), true)
+    }
+
+    func testMismatchMarksFieldsUntilEachIsConfirmed() {
+        var erkannt = DokumentLeser.parse(text: kaufETF)
+        erkannt.kurswert = 3000
+        var entwurf = Entwurf(erkannt: erkannt, quelltext: kaufETF)
+        XCTAssertEqual(entwurf.offenePruefung, [.stueck, .kurs, .betrag])
+        entwurf.bestaetigt.insert(.stueck)
+        entwurf.bestaetigt.insert(.kurs)
+        XCTAssertEqual(entwurf.offenePruefung, [.betrag])
+        entwurf.bestaetigt.insert(.betrag)
+        XCTAssertTrue(entwurf.offenePruefung.isEmpty)
+    }
 }

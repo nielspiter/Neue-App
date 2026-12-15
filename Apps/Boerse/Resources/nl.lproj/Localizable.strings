@@ -283,3 +283,32 @@
 "profile.data.documents" = "Documenten";
 "profile.data.bookings" = "Boekingen";
 "profile.data.footer" = "Alleen op deze iPhone bewaard, zonder account. Exporteren en wissen vindt u verderop.";
+
+/* Teil 5: Wissen am eigenen Beleg, Von je 100 €, Prüfmaske */
+"analysis.hundred.title" = "Van elke %@ in uw depot …";
+"analysis.hundred.empty" = "Zodra er posities zijn ingevoerd, ziet u hier hoe uw geld verdeeld is.";
+"analysis.hundred.open" = "niet vermeld (open)";
+"analysis.hundred.open.note" = "Uw papieren vermelden dit voor dit deel niet. U kunt het aanvullen bij de positie.";
+"analysis.costs.hundred" = "En elke %@ kost u per jaar";
+"analysis.costs.sum" = "Samen %@ lopende kosten per jaar: bewaarloon %@, fondskosten %@.";
+"analysis.costs.once" = "Transactiekosten komen er eenmalig bij (laatste 12 maanden: %@).";
+"analysis.source" = "Volgens uw nota's en overzichten, stand %@. Geen actuele koersen.";
+"glossary.search" = "Begrip opzoeken";
+"glossary.more" = "Meer begrippen uit uw papieren";
+"glossary.none" = "Geen begrip gevonden.";
+"glossary.own.from" = "Uit uw nota ‘%@’ · %@";
+"glossary.own.position" = "Uit uw positie %@";
+"glossary.own.fee.q" = "Waarvoor is de %@?";
+"glossary.own.fee.buy" = "Uw bank heeft kosten berekend voor het uitvoeren van deze aankoop. Die komen bij de prijs van de effecten.";
+"glossary.own.fee.sell" = "Uw bank heeft kosten berekend voor het uitvoeren van deze verkoop. Die worden van de opbrengst afgetrokken.";
+"glossary.own.fee.example" = "Bij uw %@ van %@ stuks";
+"glossary.own.ter.q" = "Wat betekent %@ voor u?";
+"glossary.own.ter.x" = "Dit zijn de lopende kosten van het fonds per jaar. Ze worden stil uit het fonds betaald en staan op geen enkele nota.";
+"glossary.own.ter.example" = "Bij uw huidige bezit per jaar ongeveer";
+"confirm.title.n" = "Controleren · %@ van %@";
+"confirm.missing" = "niet gelezen";
+"confirm.original" = "Op uw document staat:";
+"confirm.hint" = "Klopt de waarde met uw document? Zo niet, tik hieronder op de regel en wijzig hem.";
+"confirm.enter" = "Vul de waarde hieronder in de regel in.";
+"confirm.ok" = "Klopt";
+"confirm.left" = "Bevestig nog %@ onzekere gegevens, daarna kunt u opslaan.";

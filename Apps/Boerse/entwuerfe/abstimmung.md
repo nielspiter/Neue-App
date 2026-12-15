@@ -55,3 +55,13 @@ klar „Schätzung nach Vorjahr – nicht erhalten“; Streuung nur mit Quelle u
 
 ## Runde 3 (angefragt)
 Astra `frage-prio-abstimmung-boerse-2` (Bilder `eingabe/design-boerse-abstimmung-3/`, Schlüssel `runde2/r3-schluessel.json`: A/B/C je Bildschirm).
+
+## Eingebaut nach Runde 2 (15.12.2026, Teil 5)
+- s3 Wissen nach astra-x: Suche „Begriff nachschlagen“, oben ein Begriff aus der eigenen Abrechnung mit den eigenen Zahlen
+  (Ordergebühr der neuesten Kauf-/Verkaufsabrechnung mit Rechnung „Betrag + Gebühr = Summe“, sonst laufende Kosten eines Fonds), darunter alle Begriffe.
+- s5 Auswertung nach claude-v4: „Von je 100 € in Ihrem Depot liegen …“ als 100 Punkte (Land/Branche/Anbieter umschaltbar), Anteil ohne Angabe
+  hellgrau als „offen“, „Und je 100 € kosten Sie im Jahr …“, Quelle und Stand („laut Ihren Abrechnungen, Stand …“). Kosten-Balken entfallen.
+  Streuungsfarben jetzt nur Petrol-Familie (Magenta bleibt allein für „bitte prüfen“).
+- s2 Prüfmaske: unsichere Felder (fehlend, nur errechnet, Rechenprobe passt nicht) einzeln groß bestätigen („Stimmt so“ oder Zeile ändern),
+  Speichern erst danach; Originalausschnitt als erkannte Zeile des Dokuments („Auf Ihrem Dokument steht: …“).
+  Abweichung: Ausschnitt als Text statt Bildausschnitt (Bildausschnitt mit Rahmen aus der Texterkennung später möglich).

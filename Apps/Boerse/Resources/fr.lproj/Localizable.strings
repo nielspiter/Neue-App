@@ -283,3 +283,32 @@
 "profile.data.documents" = "Documents";
 "profile.data.bookings" = "Écritures";
 "profile.data.footer" = "Enregistré uniquement sur cet iPhone, sans compte. Export et suppression plus bas.";
+
+/* Teil 5: Wissen am eigenen Beleg, Von je 100 €, Prüfmaske */
+"analysis.hundred.title" = "Sur chaque tranche de %@ de votre portefeuille …";
+"analysis.hundred.empty" = "Dès que des positions sont saisies, vous voyez ici comment votre argent est réparti.";
+"analysis.hundred.open" = "non indiqué (ouvert)";
+"analysis.hundred.open.note" = "Vos documents n'indiquent rien pour cette part. Vous pouvez le compléter dans la position.";
+"analysis.costs.hundred" = "Et chaque tranche de %@ vous coûte par an";
+"analysis.costs.sum" = "Au total %@ de frais courants par an : droits de garde %@, frais des fonds %@.";
+"analysis.costs.once" = "Les frais de courtage s'y ajoutent une seule fois (12 derniers mois : %@).";
+"analysis.source" = "D'après vos avis d'opéré et relevés, état au %@. Pas de cours en direct.";
+"glossary.search" = "Chercher un terme";
+"glossary.more" = "Autres termes de vos documents";
+"glossary.none" = "Aucun terme trouvé.";
+"glossary.own.from" = "De votre avis d'opéré « %@ » · %@";
+"glossary.own.position" = "De votre position %@";
+"glossary.own.fee.q" = "À quoi servent les %@ ?";
+"glossary.own.fee.buy" = "Votre banque a facturé des frais pour exécuter cet achat. Ils s'ajoutent au prix des titres.";
+"glossary.own.fee.sell" = "Votre banque a facturé des frais pour exécuter cette vente. Ils sont déduits du produit.";
+"glossary.own.fee.example" = "Pour votre %@ de %@ parts";
+"glossary.own.ter.q" = "Que signifient %@ pour vous ?";
+"glossary.own.ter.x" = "Ce sont les frais courants annuels du fonds. Ils sont prélevés discrètement sur le fonds et ne figurent sur aucun avis d'opéré.";
+"glossary.own.ter.example" = "Pour votre position actuelle, par an environ";
+"confirm.title.n" = "À vérifier · %@ sur %@";
+"confirm.missing" = "non lu";
+"confirm.original" = "Votre document indique :";
+"confirm.hint" = "La valeur correspond-elle à votre document ? Sinon, touchez la ligne ci-dessous et modifiez-la.";
+"confirm.enter" = "Veuillez saisir la valeur dans la ligne ci-dessous.";
+"confirm.ok" = "C'est exact";
+"confirm.left" = "Confirmez encore %@ valeurs incertaines, puis vous pourrez enregistrer.";

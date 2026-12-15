@@ -41,9 +41,9 @@ struct Stil {
     /// Farben der Abschnitte im Streuungs-Balken (kühl, gut unterscheidbar, Reihenfolge fest).
     var streuung: [Color] = [
         Stil.farbe(0x005C6F, 0x5CC3D6),
-        Stil.farbe(0x3C7DBF, 0x7FB2E6),
-        Stil.farbe(0x9C2C63, 0xF08DBC),
+        Stil.farbe(0x2E8A9C, 0x3FA3B5),
         Stil.farbe(0x7FB3BC, 0x4E8A94),
+        Stil.farbe(0x3C7DBF, 0x7FB2E6),
         Stil.farbe(0x9AA6B8, 0x6E7889),
         Stil.farbe(0xCDD3DC, 0x454C58)
     ]

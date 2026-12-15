@@ -283,3 +283,32 @@
 "profile.data.documents" = "Documentos";
 "profile.data.bookings" = "Movimentos";
 "profile.data.footer" = "Guardado só neste iPhone, sem conta. Exportar e apagar estão mais abaixo.";
+
+/* Teil 5: Wissen am eigenen Beleg, Von je 100 €, Prüfmaske */
+"analysis.hundred.title" = "De cada %@ na sua carteira …";
+"analysis.hundred.empty" = "Assim que houver posições registadas, verá aqui como o seu dinheiro está distribuído.";
+"analysis.hundred.open" = "sem indicação (em aberto)";
+"analysis.hundred.open.note" = "Os seus documentos não indicam este dado para esta parte. Pode completá-lo na posição.";
+"analysis.costs.hundred" = "E cada %@ custa-lhe por ano";
+"analysis.costs.sum" = "No total %@ de custos correntes por ano: custódia %@, custos dos fundos %@.";
+"analysis.costs.once" = "As comissões de negociação somam-se uma única vez (últimos 12 meses: %@).";
+"analysis.source" = "Segundo as suas notas de execução e extratos, à data de %@. Sem cotações em tempo real.";
+"glossary.search" = "Procurar um termo";
+"glossary.more" = "Mais termos dos seus documentos";
+"glossary.none" = "Nenhum termo encontrado.";
+"glossary.own.from" = "Da sua nota de execução «%@» · %@";
+"glossary.own.position" = "Da sua posição %@";
+"glossary.own.fee.q" = "Para que são os %@?";
+"glossary.own.fee.buy" = "O seu banco cobrou uma comissão pela execução desta compra. Soma-se ao preço dos títulos.";
+"glossary.own.fee.sell" = "O seu banco cobrou uma comissão pela execução desta venda. É descontada do valor recebido.";
+"glossary.own.fee.example" = "Na sua %@ de %@ unidades";
+"glossary.own.ter.q" = "O que significam %@ para si?";
+"glossary.own.ter.x" = "São os custos correntes anuais do fundo. São pagos discretamente a partir do fundo e não aparecem em nenhuma nota.";
+"glossary.own.ter.example" = "Com a sua posição atual, por ano cerca de";
+"confirm.title.n" = "Verificar · %@ de %@";
+"confirm.missing" = "não lido";
+"confirm.original" = "O seu documento indica:";
+"confirm.hint" = "O valor corresponde ao documento? Se não, toque na linha abaixo e altere-o.";
+"confirm.enter" = "Introduza o valor na linha abaixo.";
+"confirm.ok" = "Está certo";
+"confirm.left" = "Confirme ainda %@ dados incertos e poderá guardar.";

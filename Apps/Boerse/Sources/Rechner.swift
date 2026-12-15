@@ -269,6 +269,27 @@ enum Rechner {
             .sorted { $0.wert == $1.wert ? $0.name < $1.name : $0.wert > $1.wert }
     }
 
+    /// „Von je 100 €“: Anteile als ganze Euro, die zusammen genau 100 ergeben (größter Rest bekommt den Rundungs-Euro).
+    /// Unbekannte Angaben (leerer Name) bleiben als eigener Teil „offen“ erhalten.
+    static func jeHundert(_ anteile: [Anteil]) -> [(name: String, euro: Int)] {
+        let gesamt = anteile.reduce(0.0) { $0 + max(0, $1.prozent) }
+        guard gesamt > 0 else { return [] }
+        let roh = anteile.map { max(0, $0.prozent) * 100 / gesamt }
+        var euro = roh.map { Int($0.rounded(.down)) }
+        var rest = 100 - euro.reduce(0, +)
+        let nachRest = roh.indices.sorted { (roh[$0] - Double(euro[$0])) > (roh[$1] - Double(euro[$1])) }
+        for index in nachRest where rest > 0 {
+            euro[index] += 1
+            rest -= 1
+        }
+        return anteile.indices.map { (anteile[$0].name, euro[$0]) }
+    }
+
+    /// Anteil (0–100) des Depotwerts ohne Angabe zu diesem Merkmal.
+    static func offenProzent(_ positionen: [PositionsDaten], nach merkmal: Merkmal) -> Double {
+        streuung(positionen, nach: merkmal).first { $0.name.isEmpty }?.prozent ?? 0
+    }
+
     static let grenzeEinzelwert = 20.0
     static let grenzeLand = 60.0
 

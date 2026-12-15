@@ -283,3 +283,32 @@
 "profile.data.documents" = "Documentos";
 "profile.data.bookings" = "Apuntes";
 "profile.data.footer" = "Guardado solo en este iPhone, sin cuenta. Exportar y borrar, más abajo.";
+
+/* Teil 5: Wissen am eigenen Beleg, Von je 100 €, Prüfmaske */
+"analysis.hundred.title" = "De cada %@ de su cartera …";
+"analysis.hundred.empty" = "Cuando haya posiciones registradas, verá aquí cómo se reparte su dinero.";
+"analysis.hundred.open" = "sin dato (abierto)";
+"analysis.hundred.open.note" = "Sus documentos no indican este dato para esta parte. Puede completarlo en la posición.";
+"analysis.costs.hundred" = "Y cada %@ le cuesta al año";
+"analysis.costs.sum" = "En total %@ de costes corrientes al año: custodia %@, costes de fondos %@.";
+"analysis.costs.once" = "Las comisiones de compraventa se suman una sola vez (últimos 12 meses: %@).";
+"analysis.source" = "Según sus liquidaciones y extractos, a fecha %@. Sin cotizaciones en directo.";
+"glossary.search" = "Buscar un término";
+"glossary.more" = "Más términos de sus documentos";
+"glossary.none" = "No se encontró ningún término.";
+"glossary.own.from" = "De su liquidación «%@» · %@";
+"glossary.own.position" = "De su posición %@";
+"glossary.own.fee.q" = "¿Para qué son los %@?";
+"glossary.own.fee.buy" = "Su banco cobró una comisión por ejecutar esta compra. Se suma al precio de los valores.";
+"glossary.own.fee.sell" = "Su banco cobró una comisión por ejecutar esta venta. Se descuenta del importe obtenido.";
+"glossary.own.fee.example" = "En su %@ de %@ participaciones";
+"glossary.own.ter.q" = "¿Qué significa %@ para usted?";
+"glossary.own.ter.x" = "Son los costes corrientes anuales del fondo. Se pagan discretamente desde el fondo y no aparecen en ninguna liquidación.";
+"glossary.own.ter.example" = "Con su posición actual, al año aprox.";
+"confirm.title.n" = "Revisar · %@ de %@";
+"confirm.missing" = "no leído";
+"confirm.original" = "Su documento indica:";
+"confirm.hint" = "¿Coincide el valor con su documento? Si no, toque la fila de abajo y cámbielo.";
+"confirm.enter" = "Introduzca el valor en la fila de abajo.";
+"confirm.ok" = "Es correcto";
+"confirm.left" = "Confirme aún %@ datos dudosos y podrá guardar.";

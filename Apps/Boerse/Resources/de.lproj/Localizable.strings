@@ -283,3 +283,32 @@
 "profile.data.documents" = "Belege";
 "profile.data.bookings" = "Buchungen";
 "profile.data.footer" = "Gespeichert nur auf diesem iPhone, ohne Konto. Export und Löschen finden Sie weiter unten.";
+
+/* Teil 5: Wissen am eigenen Beleg, Von je 100 €, Prüfmaske */
+"analysis.hundred.title" = "Von je %@ in Ihrem Depot liegen …";
+"analysis.hundred.empty" = "Sobald Positionen erfasst sind, sehen Sie hier, wie sich Ihr Geld verteilt.";
+"analysis.hundred.open" = "ohne Angabe (offen)";
+"analysis.hundred.open.note" = "Für diesen Teil fehlt in Ihren Unterlagen eine Angabe. Sie können sie in der Position ergänzen.";
+"analysis.costs.hundred" = "Und je %@ kosten Sie im Jahr";
+"analysis.costs.sum" = "Zusammen %@ laufende Kosten im Jahr: Depotgebühr %@, Fondskosten %@.";
+"analysis.costs.once" = "Ordergebühren kommen einmalig hinzu (letzte 12 Monate: %@).";
+"analysis.source" = "Laut Ihren Abrechnungen und Auszügen, Stand %@. Keine laufenden Kurse.";
+"glossary.search" = "Begriff nachschlagen";
+"glossary.more" = "Weitere Begriffe aus Ihren Unterlagen";
+"glossary.none" = "Kein Begriff gefunden.";
+"glossary.own.from" = "Aus Ihrer Abrechnung „%@“ · %@";
+"glossary.own.position" = "Aus Ihrer Position %@";
+"glossary.own.fee.q" = "Wofür sind die %@?";
+"glossary.own.fee.buy" = "Ihre Bank hat für die Ausführung dieses Kaufs eine Gebühr berechnet. Sie kommt zum Preis der Wertpapiere hinzu.";
+"glossary.own.fee.sell" = "Ihre Bank hat für die Ausführung dieses Verkaufs eine Gebühr berechnet. Sie wird vom Erlös abgezogen.";
+"glossary.own.fee.example" = "Bei Ihrem %@ von %@ Stück";
+"glossary.own.ter.q" = "Was bedeuten %@ für Sie?";
+"glossary.own.ter.x" = "Das sind die laufenden Kosten des Fonds im Jahr. Sie werden still aus dem Fonds bezahlt und stehen auf keiner Abrechnung.";
+"glossary.own.ter.example" = "Bei Ihrem heutigen Bestand im Jahr etwa";
+"confirm.title.n" = "Bitte prüfen · %@ von %@";
+"confirm.missing" = "nicht gelesen";
+"confirm.original" = "Auf Ihrem Dokument steht:";
+"confirm.hint" = "Stimmt der Wert mit Ihrem Dokument überein? Sonst tippen Sie unten auf die Zeile und ändern ihn.";
+"confirm.enter" = "Bitte tragen Sie den Wert unten in der Zeile ein.";
+"confirm.ok" = "Stimmt so";
+"confirm.left" = "Noch %@ unsichere Angaben bestätigen, dann können Sie speichern.";
