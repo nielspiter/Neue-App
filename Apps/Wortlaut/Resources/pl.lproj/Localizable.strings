@@ -102,6 +102,7 @@
 "search.title" = "Szukaj";
 "search.placeholder" = "Słowo lub imię";
 "search.clear" = "Wyczyść wyszukiwanie";
+"search.places" = "Miejsca: %d w rozmowach: %d";
 "search.hits" = "Wyniki: %d";
 "search.none" = "Nic nie znaleziono.";
 "search.hint" = "Przeszukuje wszystkie transkrypcje na tym iPhonie.";

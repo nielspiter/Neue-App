@@ -102,6 +102,7 @@
 "search.title" = "Pesquisa";
 "search.placeholder" = "Palavra ou nome";
 "search.clear" = "Limpar pesquisa";
+"search.places" = "%d trechos em %d conversas";
 "search.hits" = "%d resultados";
 "search.none" = "Nada encontrado.";
 "search.hint" = "Pesquisa em todas as transcrições deste iPhone.";

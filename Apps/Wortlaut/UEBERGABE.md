@@ -3,7 +3,8 @@
 ---
 ## Teil 3 (Wecker, 15.12. ~02:45 Wien) – Nachtrag, weil Teil 4 im Nutzungslimit ist (kein eigener Wecker)
 - Astra R3 + Logo R1 ausgewertet (`entwuerfe/abstimmung.md` unten): **Einigung für alle 7 Bildschirme**, **Suche jetzt v2** (statt v5); **Logo C „Tintentropfen“** gemeinsam.
-- Nächster Schritt (Teil 4 oder wer den Wecker hat): Suche in der App auf v2 umbauen, Astra-Verbesserungen (Aufnahme/Suche/Ich/Ordner) einbauen, Logo C überarbeiten
+- **Erledigt 15.12. ~03:45:** Suche in der App auf v2 umgebaut (SearchView: Feld oben, „N Stellen in M Gesprächen“, Gruppen je Gespräch, Zeitspalte + Sprecher, ganze Zeile tippbar, Text 17 pt; neuer Schlüssel search.places in 8 Sprachen), Prüflauf gestartet.
+- Nächster Schritt (Teil 4 oder wer den Wecker hat): Prüflauf-Ergebnis prüfen, Astra-Verbesserungen (Aufnahme/Suche/Ich/Ordner) einbauen, Logo C überarbeiten
   (ein Wellenzug → Schriftzeile; Dunkelfassung hell) und als App-Symbol übernehmen, Astra nach „Kopiertinte“ fragen (R3 sah noch Orange). Prüflauf.
 
 ## Teil 4 (session_017o49zCssnNF5CR4Dw8e2RP) · Stand 15.12. ~00:35 Wien – ZUERST LESEN

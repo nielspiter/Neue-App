@@ -102,6 +102,7 @@
 "search.title" = "Zoeken";
 "search.placeholder" = "Woord of naam";
 "search.clear" = "Zoekopdracht wissen";
+"search.places" = "%d plekken in %d gesprekken";
 "search.hits" = "%d resultaten";
 "search.none" = "Niets gevonden.";
 "search.hint" = "Doorzoekt alle transcripten op deze iPhone.";

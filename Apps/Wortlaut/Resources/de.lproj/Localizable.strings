@@ -102,6 +102,7 @@
 "search.title" = "Suche";
 "search.placeholder" = "Wort oder Name";
 "search.clear" = "Suche leeren";
+"search.places" = "%d Stellen in %d Gesprächen";
 "search.hits" = "%d Treffer";
 "search.none" = "Nichts gefunden.";
 "search.hint" = "Durchsucht alle Abschriften auf diesem iPhone.";

@@ -1,20 +1,16 @@
 import SwiftUI
 import SwiftData
-import UIKit
 import PhotoCore
 
-/// Suche nach Such-Empfehlung (Variante 4): oben „Zuletzt gesucht“, Treffer als Karten mit Satz, Fundstelle in
-/// Marker-Gelb, „Datum · bei mm:ss · Ordner“ und rundem Abspiel-Knopf; das Suchfeld liegt unten über der Leiste
-/// und bleibt beim Tippen über der Tastatur. Ein Tipp springt genau an die Stelle.
+/// Suche nach Platz 1 (Variante 2 „Fundstellen mit Randzeit“, Einigung Claude + Astra 15.12.): Suchfeld oben,
+/// Überschrift „5 Stellen in 3 Gesprächen“, Treffer nach Gespräch gruppiert; links die Zeitspalte (Uhrzeit im Gespräch
+/// + Sprecher), rechts der Satz mit markierter Fundstelle an der Akzentlinie. Die ganze Zeile springt an die Stelle.
 struct SearchView: View {
     @Query(sort: \Conversation.createdAt, order: .reverse) private var conversations: [Conversation]
     @State private var query = ""
     @State private var path: [SearchTarget] = []
     @State private var recent: [String] = RecentSearches.load()
     @FocusState private var fieldFocused: Bool
-    /// Untere Kante des Suchfelds ohne Anheben und obere Kante der Tastatur (beides in Bildschirm-Punkten).
-    @State private var fieldBottom: CGFloat = 0
-    @State private var keyboardTop: CGFloat = .greatestFiniteMagnitude
 
     private typealias P = AppRecipe.Palette
 
@@ -22,11 +18,9 @@ struct SearchView: View {
         NavigationStack(path: $path) {
             List {
                 Section {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("search.title")).paperTitle()
-                        Text(T("search.hint")).font(.subheadline).foregroundStyle(P.muted)
-                    }
-                    .padding(.top, 8)
+                    Text(T("search.title")).paperTitle()
+                        .padding(.top, 8)
+                    searchField
                     if !recent.isEmpty && trimmed.count < 2 { recentBlock }
                     statusLine
                 }
@@ -34,67 +28,54 @@ struct SearchView: View {
                 .listRowBackground(P.paper)
                 .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 6, trailing: 20))
 
-                ForEach(hits) { hit in
-                    HitCard(hit: hit, query: trimmed, meta: meta(for: hit)) { open(hit) }
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(P.paper)
-                        .listRowInsets(EdgeInsets(top: 5, leading: 20, bottom: 5, trailing: 20))
+                ForEach(groups, id: \.id) { group in
+                    Section {
+                        ForEach(group.hits) { hit in
+                            HitRow(hit: hit, query: trimmed, speaker: speaker(for: hit)) { open(hit) }
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(P.paper)
+                                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+                        }
+                    } header: {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(group.title).font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline))
+                                .foregroundStyle(P.ink).lineLimit(1)
+                            Spacer(minLength: 8)
+                            Text(group.day).font(.subheadline).foregroundStyle(P.muted)
+                        }
+                        .textCase(nil)
+                        .padding(.top, 10)
+                    }
+                    .listSectionSeparator(.hidden)
                 }
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .background(P.paper)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                searchField
-                    .offset(y: -lift)
-                    .frame(maxWidth: .infinity)
-                    .background {
-                        // Gemessen ohne Anheben (der Hintergrund bewegt sich nicht mit), damit sich nichts aufschaukelt.
-                        GeometryReader { geo in
-                            Color.clear
-                                .onAppear { fieldBottom = geo.frame(in: .global).maxY }
-                                .onChange(of: geo.frame(in: .global).maxY) { _, value in fieldBottom = value }
-                        }
-                    }
-            }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: SearchTarget.self) { target in
                 if let conversation = conversations.first(where: { $0.id == target.id }) {
                     TranscriptView(conversation: conversation, startAt: target.time)
                 }
             }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
-                guard let value = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue else { return }
-                let frame = value.cgRectValue
-                withAnimation(.easeOut(duration: 0.25)) { keyboardTop = frame.minY }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-                withAnimation(.easeOut(duration: 0.25)) { keyboardTop = .greatestFiniteMagnitude }
-            }
         }
-    }
-
-    /// So weit wird das Feld angehoben, damit es über der Tastatur steht.
-    private var lift: CGFloat {
-        guard fieldFocused, fieldBottom > 0 else { return 0 }
-        return max(0, fieldBottom + 8 - keyboardTop)
     }
 
     private var trimmed: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var recentBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("search.recent")).font(.footnote.weight(.semibold)).foregroundStyle(P.muted)
+            Text(T("search.recent")).font(.subheadline.weight(.semibold)).foregroundStyle(P.muted)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(recent, id: \.self) { term in
                         Button { query = term } label: {
                             Label(term, systemImage: "clock")
-                                .font(.footnote.weight(.medium))
+                                .font(.subheadline.weight(.medium))
                                 .foregroundStyle(P.ink)
                                 .lineLimit(1)
-                                .padding(.horizontal, 12).padding(.vertical, 7)
+                                .padding(.horizontal, 12).padding(.vertical, 8)
                                 .background(P.card, in: Capsule())
                                 .overlay(Capsule().stroke(P.line))
                         }
@@ -108,13 +89,14 @@ struct SearchView: View {
     @ViewBuilder
     private var statusLine: some View {
         if !hits.isEmpty {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("search.hits", hits.count)).font(.footnote.weight(.semibold)).foregroundStyle(P.muted)
-                Spacer(minLength: 8)
-                Text(T("search.tapHint")).font(.caption).foregroundStyle(P.muted)
-            }
+            Text(T("search.places", hits.count, groups.count))
+                .font(AppRecipe.Typo.gantari(22, .semibold, relativeTo: .title2))
+                .foregroundStyle(P.ink)
+                .padding(.top, 4)
         } else if trimmed.count >= 2 {
-            Text(T("search.none")).font(.subheadline).foregroundStyle(P.muted)
+            Text(T("search.none")).font(.body).foregroundStyle(P.muted)
+        } else {
+            Text(T("search.hint")).font(.subheadline).foregroundStyle(P.muted)
         }
     }
 
@@ -139,10 +121,6 @@ struct SearchView: View {
         .background(P.card, in: RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous)
             .stroke(fieldFocused ? P.ink : P.line, lineWidth: fieldFocused ? 1.5 : 1))
-        .shadow(color: Color.black.opacity(0.10), radius: 10, x: 0, y: 4)
-        .padding(.horizontal, 12)
-        .padding(.top, 6)
-        .padding(.bottom, 10)
     }
 
     private var hits: [TranscriptSearch.Hit] {
@@ -150,6 +128,20 @@ struct SearchView: View {
             TranscriptSearch.Source(id: conversation.id, title: conversation.title, segments: conversation.segments)
         }
         return TranscriptSearch.run(query, in: sources)
+    }
+
+    /// Treffer je Gespräch, in der Reihenfolge der Suche.
+    private var groups: [HitGroup] {
+        var order: [UUID] = []
+        var byID: [UUID: [TranscriptSearch.Hit]] = [:]
+        for hit in hits {
+            if byID[hit.conversationID] == nil { order.append(hit.conversationID) }
+            byID[hit.conversationID, default: []].append(hit)
+        }
+        return order.map { id in
+            let list = byID[id] ?? []
+            return HitGroup(id: id, title: list.first?.title ?? "", day: day(for: id), hits: list)
+        }
     }
 
     private func open(_ hit: TranscriptSearch.Hit) {
@@ -162,17 +154,25 @@ struct SearchView: View {
         recent = RecentSearches.add(term, to: recent)
     }
 
-    /// „Heute · bei 11:30 · Gesundheit“.
-    private func meta(for hit: TranscriptSearch.Hit) -> String {
-        guard let conversation = conversations.first(where: { $0.id == hit.conversationID }) else {
-            return T("search.at", TimeText.clock(hit.time))
-        }
-        let date = conversation.createdAt
-        let day = Calendar.current.isDateInToday(date) ? T("day.today") : date.formatted(.dateTime.day().month(.abbreviated))
-        var parts = [day, T("search.at", TimeText.clock(hit.time))]
-        if let folder = conversation.folder { parts.append(folder.name) }
-        return parts.joined(separator: " · ")
+    private func speaker(for hit: TranscriptSearch.Hit) -> String? {
+        guard let conversation = conversations.first(where: { $0.id == hit.conversationID }) else { return nil }
+        let segments = conversation.segments
+        guard segments.indices.contains(hit.segmentIndex) else { return nil }
+        return segments[hit.segmentIndex].speaker
     }
+
+    /// „Heute“ oder „3. Feb.“.
+    private func day(for id: UUID) -> String {
+        guard let date = conversations.first(where: { $0.id == id })?.createdAt else { return "" }
+        return Calendar.current.isDateInToday(date) ? T("day.today") : date.formatted(.dateTime.day().month(.abbreviated))
+    }
+}
+
+struct HitGroup {
+    let id: UUID
+    let title: String
+    let day: String
+    let hits: [TranscriptSearch.Hit]
 }
 
 /// Die letzten fünf Suchbegriffe, nur auf diesem Gerät (UserDefaults).
@@ -201,43 +201,53 @@ struct SearchTarget: Hashable {
     let time: Double
 }
 
-/// Treffer als Karte: Titel, Satz mit markierter Fundstelle, „Datum · bei mm:ss · Ordner“, runder Abspiel-Knopf.
-struct HitCard: View {
+/// Eine Fundstelle: links Zeitspalte (Uhrzeit im Gespräch, Sprecher), rechts der Satz an der Akzentlinie.
+/// Die ganze Zeile ist der Knopf und springt an die Stelle.
+struct HitRow: View {
     let hit: TranscriptSearch.Hit
     let query: String
-    let meta: String
+    let speaker: String?
     let action: () -> Void
+
+    private typealias P = AppRecipe.Palette
 
     var body: some View {
         Button(action: action) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(hit.title).font(.headline).foregroundStyle(AppRecipe.Palette.ink).lineLimit(1)
-                    Text(highlighted).font(.subheadline).foregroundStyle(AppRecipe.Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(meta).font(.caption).monospacedDigit().foregroundStyle(AppRecipe.Palette.muted)
+            HStack(alignment: .top, spacing: 0) {
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(TimeText.clock(hit.time))
+                        .font(AppRecipe.Typo.gantari(16, .semibold, relativeTo: .callout))
+                        .monospacedDigit()
+                        .foregroundStyle(P.ink)
+                    if let speaker, !speaker.isEmpty {
+                        Text(speaker).font(.footnote).foregroundStyle(P.muted).lineLimit(1)
+                    }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "play.fill")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(AppRecipe.Palette.onFir)
-                    .frame(width: 36, height: 36)
-                    .background(AppRecipe.Palette.fir, in: Circle())
-                    .accessibilityHidden(true)
+                .frame(width: 64, alignment: .trailing)
+                .padding(.trailing, 12)
+                .padding(.vertical, 10)
+                Text(highlighted)
+                    .font(.body)
+                    .foregroundStyle(P.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 14)
+                    .padding(.vertical, 10)
+                    .overlay(alignment: .leading) { Rectangle().fill(P.brick).frame(width: 2) }
             }
-            .paperCard(padding: 12)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint(T("search.play"))
     }
 
-    /// Satz in Anführungszeichen, Fundstelle in Marker-Gelb.
+    /// Satz in Anführungszeichen, Fundstelle in der Markertönung.
     private var highlighted: AttributedString {
         var text = AttributedString("„" + hit.snippet + "“")
         if !query.isEmpty, let range = text.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) {
-            text[range].backgroundColor = AppRecipe.Palette.marker
-            text[range].font = .subheadline.weight(.semibold)
+            text[range].backgroundColor = P.marker
+            text[range].font = .body.weight(.semibold)
         }
         return text
     }

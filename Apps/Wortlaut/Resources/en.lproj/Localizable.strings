@@ -102,6 +102,7 @@
 "search.title" = "Search";
 "search.placeholder" = "Word or name";
 "search.clear" = "Clear search";
+"search.places" = "%d places in %d conversations";
 "search.hits" = "%d results";
 "search.none" = "Nothing found.";
 "search.hint" = "Searches every transcript on this iPhone.";
