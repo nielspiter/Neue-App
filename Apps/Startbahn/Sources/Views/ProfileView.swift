@@ -23,7 +23,7 @@ struct ProfileView: View {
                     Text(T("tab.me")).font(Typo.head(30)).foregroundStyle(Palette.ink).textCase(nil)
                 }
 
-                Section(T("me.settings")) {
+                Section {
                     Picker(selection: $language) {
                         Text(T("settings.language.system")).tag("")
                         ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
@@ -47,6 +47,9 @@ struct ProfileView: View {
                     } label: {
                         Label(T("settings.appearance"), systemImage: "moon")
                     }
+                } header: {
+                    // Überschriften normal geschrieben statt in Großbuchstaben (Blindprüfung 15.12.).
+                    Text(T("me.settings")).font(Typo.text(13, .semibold, .footnote)).foregroundStyle(Palette.muted).textCase(nil)
                 }
 
                 Section {
@@ -59,6 +62,7 @@ struct ProfileView: View {
                 }
             }
             // Gleicher heller Grund wie die übrigen Reiter (Nachbildung 15.12.: grauer Systemgrund fiel aus dem Rahmen).
+            .font(Typo.text(16))
             .scrollContentBackground(.hidden)
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)

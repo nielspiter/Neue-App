@@ -68,11 +68,19 @@ struct FlapText: View {
     var body: some View {
         Group {
             if size < 20 {
-                Text(text)
-                    .font(Typo.text(12, .semibold, .caption))
-                    .foregroundStyle(warn ? Palette.signal : Palette.accent)
-                    .padding(.horizontal, 9).padding(.vertical, 5)
-                    .background(warn ? Palette.signalTint : Palette.tint, in: Capsule())
+                if warn {
+                    // Nur Ausnahmen bekommen eine Marke (Blindprüfung 15.12.: Pillen für „Planmäßig“ wirkten wie Standard).
+                    Text(text)
+                        .font(Typo.text(12, .semibold, .caption))
+                        .foregroundStyle(Palette.signal)
+                        .padding(.horizontal, 9).padding(.vertical, 5)
+                        .background(Palette.signalTint, in: Capsule())
+                } else {
+                    HStack(spacing: 5) {
+                        Circle().fill(Palette.good).frame(width: 6, height: 6)
+                        Text(text).font(Typo.text(13, .regular, .caption)).foregroundStyle(Palette.muted)
+                    }
+                }
             } else {
                 HStack(spacing: 1) {
                     ForEach(Array(text.enumerated()), id: \.offset) { _, ch in
@@ -121,9 +129,8 @@ struct BoardingPass<Main: View, Stub: View>: View {
         }
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
-            .stroke(emphasized ? Palette.accent : Palette.hair, lineWidth: emphasized ? 2 : Palette.rule))
-        .shadow(color: Palette.shadow, radius: 10, y: 4)
-        // Kerben genau über der Perforation, halb in die Karte geschnitten (nur die innere Hälfte hat eine Linie).
+            .stroke(emphasized ? Palette.accent : Palette.hair, lineWidth: emphasized ? 1.5 : Palette.rule))
+        // Kein Schatten, nur feine Linie (Blindprüfung 15.12.). Kerben genau über der Perforation, halb in die Karte geschnitten (nur die innere Hälfte hat eine Linie).
         .overlay(alignment: .topTrailing) { notch(top: true).offset(x: -(stubWidth - 6), y: -7) }
         .overlay(alignment: .bottomTrailing) { notch(top: false).offset(x: -(stubWidth - 6), y: 7) }
     }

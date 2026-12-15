@@ -44,7 +44,7 @@
 "conn.arrive" = "Llegada";
 "conn.atGate" = "en la puerta (estimado)";
 "conn.gateClose" = "Cierre de puerta (supuesto)";
-"conn.assume" = "Supuestos: %d min de trayecto, puerta cerrada %d min antes de salir.";
+"conn.assume" = "Supuesto: %d min de trayecto, puerta cerrada %d min antes.";
 "detail.departure" = "Salida";
 "detail.arrival" = "Llegada";
 "detail.asPlanned" = "según lo previsto";
@@ -62,7 +62,7 @@
 "add.button" = "Añadir";
 "add.or" = "O";
 "add.manual" = "Introducir a mano";
-"add.sampleNote" = "La versión 1 busca en datos de ejemplo hasta conectar una fuente de vuelos. Los resultados llevan la marca EJEMPLO.";
+"add.sampleNote" = "Aún sin datos en directo: los resultados son vuelos de ejemplo.";
 "add.privacy" = "Para buscar solo se envían número y día al servicio de datos. El vuelo se guarda solo en este iPhone.";
 "manual.from" = "Desde";
 "manual.to" = "A";
@@ -155,6 +155,7 @@
 "log.flights" = "Vuelos";
 "log.km" = "Kilómetros";
 "log.hours" = "En el aire";
+"log.summary" = "%d vuelos · %@ en el aire";
 "log.earth" = "Una vuelta a la Tierra";
 "log.earthLeft" = "faltan %@ km";
 "log.earthDone" = "logrado +%@ km";

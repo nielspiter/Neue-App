@@ -122,23 +122,24 @@ struct AddFlightView: View {
             VStack(spacing: 4) {
                 Text(top)
                     .font(Typo.text(12, .regular, .caption))
-                    .foregroundStyle(on ? Palette.onAccent.opacity(0.85) : Palette.muted)
+                    .foregroundStyle(on ? Palette.accent : Palette.muted)
                     .lineLimit(1)
                 if let date {
                     Text(date)
                         .font(Typo.text(17, .semibold, .headline))
-                        .foregroundStyle(on ? Palette.onAccent : Palette.ink)
+                        .foregroundStyle(on ? Palette.accent : Palette.ink)
                         .lineLimit(1)
                 } else {
                     Image(systemName: "calendar")
                         .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(on ? Palette.onAccent : Palette.ink)
+                        .foregroundStyle(on ? Palette.accent : Palette.ink)
                 }
             }
             .padding(.horizontal, 12)
             .frame(minWidth: 64, minHeight: 68)
-            .background(on ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Palette.accent : Palette.hair, lineWidth: 1))
+            // Leicht: gewählt = getönte Fläche + feine Akzentlinie, sonst nur Haarlinie (Blindprüfung 15.12.).
+            .background(on ? Palette.tint : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Palette.accent : Palette.hair, lineWidth: on ? 1.5 : 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

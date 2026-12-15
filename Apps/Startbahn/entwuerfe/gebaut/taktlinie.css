@@ -8,8 +8,8 @@
 
 :root {
   /* Palette (Recipe.swift), helle Ansicht */
-  --accent: #C8175F; --onAccent: #FFFFFF; --ink: #142338; --signal: #C8175F; --good: #087052;
-  --muted: #58687D; --hair: #DCE3EC; --tint: #FCE8F0; --signalTint: #FCE8F0; --surface: #EEF2F7;
+  --accent: #9C1A9A; --onAccent: #FFFFFF; --ink: #142338; --signal: #9C1A9A; --good: #087052;
+  --muted: #58687D; --hair: #DCE3EC; --tint: #F6E9F6; --signalTint: #F6E9F6; --surface: #EEF2F7;
   --paper: #F7F9FC; --card: #FFFFFF; --radius: 18px;
   --shadow: 0 4px 20px rgba(0,0,0,.06);
   --sys: "SF Pro Text", -apple-system, "Inter", system-ui, sans-serif;

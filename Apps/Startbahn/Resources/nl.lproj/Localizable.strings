@@ -44,7 +44,7 @@
 "conn.arrive" = "Aankomst";
 "conn.atGate" = "bij de gate (geschat)";
 "conn.gateClose" = "Gate sluit (aanname)";
-"conn.assume" = "Aannames: %d min lopen, gate sluit %d min voor vertrek.";
+"conn.assume" = "Aanname: %d min lopen, gate sluit %d min vooraf.";
 "detail.departure" = "Vertrek";
 "detail.arrival" = "Aankomst";
 "detail.asPlanned" = "zoals gepland";
@@ -62,7 +62,7 @@
 "add.button" = "Toevoegen";
 "add.or" = "Of";
 "add.manual" = "Handmatig invoeren";
-"add.sampleNote" = "Versie 1 zoekt in voorbeeldgegevens zolang er geen vluchtgegevensbron is. Resultaten zijn gemarkeerd als VOORBEELD.";
+"add.sampleNote" = "Nog zonder live-gegevens: resultaten zijn voorbeeldvluchten.";
 "add.privacy" = "Voor het zoeken gaan alleen vluchtnummer en dag naar de gegevensdienst. De vlucht wordt alleen op deze iPhone bewaard.";
 "manual.from" = "Van";
 "manual.to" = "Naar";
@@ -155,6 +155,7 @@
 "log.flights" = "Vluchten";
 "log.km" = "Kilometer";
 "log.hours" = "In de lucht";
+"log.summary" = "%d vluchten · %@ in de lucht";
 "log.earth" = "Eén keer rond de aarde";
 "log.earthLeft" = "nog %@ km";
 "log.earthDone" = "gehaald +%@ km";

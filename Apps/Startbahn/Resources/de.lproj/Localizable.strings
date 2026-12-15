@@ -44,7 +44,7 @@
 "conn.arrive" = "Ankunft";
 "conn.atGate" = "am Gate (geschätzt)";
 "conn.gateClose" = "Gateschluss (Annahme)";
-"conn.assume" = "Annahmen: %d min Weg, Gateschluss %d min vor Abflug.";
+"conn.assume" = "Annahme: %d min Weg, Gate schließt %d min vorher.";
 "detail.departure" = "Abflug";
 "detail.arrival" = "Ankunft";
 "detail.asPlanned" = "wie geplant";
@@ -62,7 +62,7 @@
 "add.button" = "Hinzufügen";
 "add.or" = "Oder";
 "add.manual" = "Von Hand eintragen";
-"add.sampleNote" = "Fassung 1 sucht in Beispieldaten, solange keine Flugdaten-Quelle angebunden ist. Treffer sind als BEISPIEL markiert.";
+"add.sampleNote" = "Noch ohne Live-Daten: Treffer sind Beispielflüge.";
 "add.privacy" = "Zur Suche gehen nur Flugnummer und Tag an den Flugdaten-Dienst. Gespeichert wird der Flug nur auf diesem iPhone.";
 "manual.from" = "Von";
 "manual.to" = "Nach";
@@ -155,6 +155,7 @@
 "log.flights" = "Flüge";
 "log.km" = "Kilometer";
 "log.hours" = "In der Luft";
+"log.summary" = "%d Flüge · %@ in der Luft";
 "log.earth" = "Einmal um die Erde";
 "log.earthLeft" = "noch %@ km";
 "log.earthDone" = "geschafft +%@ km";

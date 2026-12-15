@@ -44,7 +44,7 @@
 "conn.arrive" = "Arrival";
 "conn.atGate" = "at the gate (est.)";
 "conn.gateClose" = "Gate closes (assumed)";
-"conn.assume" = "Assumed: %d min walk, gate closes %d min before departure.";
+"conn.assume" = "Assumed: %d min walk, gate closes %d min before.";
 "detail.departure" = "Departure";
 "detail.arrival" = "Arrival";
 "detail.asPlanned" = "as scheduled";
@@ -62,7 +62,7 @@
 "add.button" = "Add";
 "add.or" = "Or";
 "add.manual" = "Enter by hand";
-"add.sampleNote" = "Version 1 searches sample data until a flight data source is connected. Results are marked SAMPLE.";
+"add.sampleNote" = "No live data yet: results are sample flights.";
 "add.privacy" = "Only flight number and day go to the flight data service for the search. The flight is saved only on this iPhone.";
 "manual.from" = "From";
 "manual.to" = "To";
@@ -155,6 +155,7 @@
 "log.flights" = "Flights";
 "log.km" = "Kilometres";
 "log.hours" = "In the air";
+"log.summary" = "%d flights · %@ in the air";
 "log.earth" = "Once around the Earth";
 "log.earthLeft" = "%@ km to go";
 "log.earthDone" = "done +%@ km";

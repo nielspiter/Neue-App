@@ -86,19 +86,19 @@ enum AppRecipe {
 }
 
 /// Grundstil „Taktlinie“ (gemeinsamer Platz 1 Claude + Astra, Runde 2; `entwuerfe/abstimmung.md`): fast weißes kühles Grau,
-/// Himbeere als einziger Akzent, Dunkelgrün nur für gute Zustände; Zeit als Markenzeichen (große leichte Ziffern, Zweistrich-Doppelpunkt,
+/// Dämmerungs-Orchidee als einziger Akzent (15.12.: Himbeere ersetzt, weil Pulsbuch/Pakuno dieselbe Farbfamilie tragen), Dunkelgrün nur für gute Zustände; Zeit als Markenzeichen (große leichte Ziffern, Zweistrich-Doppelpunkt,
 /// maßstäbliche Zeitachse). Alle Farben nur hier, damit ein Stilwechsel ohne Umbau geht. Ältere Stile: `entwuerfe/alt/`, `entwuerfe/auswahl.html`.
 enum Palette {
-    static let accent = dynamic(0xC8175F, 0xFF5C9A)
+    static let accent = dynamic(0x9C1A9A, 0xE58BE2)
     static let onAccent = dynamic(0xFFFFFF, 0xFFFFFF)
     static let ink = dynamic(0x142338, 0xEEF2F8)
-    /// Verspätung und Geld: dieselbe Himbeere (ein Akzent), Text daneben sagt die Bedeutung.
-    static let signal = dynamic(0xC8175F, 0xFF5C9A)
+    /// Verspätung und Geld: derselbe Akzent (ein Akzent), Text daneben sagt die Bedeutung.
+    static let signal = dynamic(0x9C1A9A, 0xE58BE2)
     static let good = dynamic(0x087052, 0x3CC79A)
     static let muted = dynamic(0x58687D, 0x9AA8BB)
     static let hair = dynamic(0xDCE3EC, 0x253041)
-    static let tint = dynamic(0xFCE8F0, 0x3A1A2A)
-    static let signalTint = dynamic(0xFCE8F0, 0x3A1A2A)
+    static let tint = dynamic(0xF6E9F6, 0x2E1830)
+    static let signalTint = dynamic(0xF6E9F6, 0x2E1830)
     static let surface = dynamic(0xEEF2F7, 0x161C26)
     static let paper = dynamic(0xF7F9FC, 0x0B0E14)
     static let card = dynamic(0xFFFFFF, 0x121821)

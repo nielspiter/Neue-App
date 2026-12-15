@@ -62,50 +62,52 @@ struct LogbookView: View {
         return ys.sorted(by: >)
     }
 
+    /// Große leichte Kilometerzahl frei auf dem Grund, darunter Flüge und Stunden als Satz, dann „Einmal um die Erde“
+    /// als feine Linie mit einem Strich je Flug (Blindprüfung 15.12.: kein Zahlenkasten).
     private var counters: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top) { counterItems }
-                VStack(alignment: .leading, spacing: 10) { counterItems }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(stats.km.whole).font(Typo.light(56)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.5)
+                Text("km").font(Typo.light(22)).foregroundStyle(Palette.muted)
             }
+            .padding(.top, 6)
+            Text(T("log.summary", stats.flights, "\(stats.minutes / 60) h"))
+                .font(Typo.text(15)).foregroundStyle(Palette.muted).padding(.top, 2)
+
             let share = min(1, stats.km / LogbookStats.earthCircumferenceKm)
-            FieldLabel(text: T("log.earth")).padding(.top, 14)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.surface)
-                    Capsule().fill(Palette.accent).frame(width: max(8, geo.size.width * share))
-                }
-            }
-            .frame(height: 10)
             HStack {
-                FieldLabel(text: "0 km")
+                FieldLabel(text: T("log.earth"))
                 Spacer()
                 FieldLabel(text: stats.km >= LogbookStats.earthCircumferenceKm
                            ? T("log.earthDone", (stats.km - LogbookStats.earthCircumferenceKm).whole)
                            : T("log.earthLeft", (LogbookStats.earthCircumferenceKm - stats.km).whole))
             }
-            .padding(.top, 4)
+            .padding(.top, 22)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(Palette.hair).frame(height: 1)
+                    Rectangle().fill(Palette.accent).frame(width: max(2, geo.size.width * share), height: 2)
+                    ForEach(Array(flightMarks.enumerated()), id: \.offset) { _, x in
+                        Rectangle().fill(Palette.accent).frame(width: 1, height: 9)
+                            .offset(x: min(geo.size.width - 1, geo.size.width * x))
+                    }
+                }
+                .frame(maxHeight: .infinity)
+            }
+            .frame(height: 12)
+            .padding(.top, 6)
         }
-        .padding(16)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: Palette.rule))
-        .shadow(color: Palette.shadow, radius: 10, y: 4)
+        .padding(.bottom, 6)
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
-    private var counterItems: some View {
-        counter(T("log.flights"), "\(stats.flights)")
-        Spacer(minLength: 8)
-        counter(T("log.km"), String(Int(stats.km.rounded())))
-        Spacer(minLength: 8)
-        counter(T("log.hours"), "\(stats.minutes / 60)H")
-    }
-
-    private func counter(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            FieldLabel(text: label)
-            Text(value).font(Typo.light(34)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
+    /// Lage jedes Flugs auf der Erdumrundung (aufsummierte Kilometer, Anteil 0…1).
+    private var flightMarks: [Double] {
+        var sum = 0.0
+        return flown.reversed().compactMap { f in
+            guard let km = f.distanceKm else { return nil }
+            sum += km
+            return min(1, sum / LogbookStats.earthCircumferenceKm)
         }
     }
 

@@ -44,7 +44,7 @@
 "conn.arrive" = "Przylot";
 "conn.atGate" = "przy bramce (szac.)";
 "conn.gateClose" = "Zamknięcie bramki (zał.)";
-"conn.assume" = "Założenia: %d min przejścia, bramka zamyka się %d min przed odlotem.";
+"conn.assume" = "Założenie: %d min drogi, bramka zamyka się %d min wcześniej.";
 "detail.departure" = "Odlot";
 "detail.arrival" = "Przylot";
 "detail.asPlanned" = "zgodnie z planem";
@@ -62,7 +62,7 @@
 "add.button" = "Dodaj";
 "add.or" = "Lub";
 "add.manual" = "Wpisz ręcznie";
-"add.sampleNote" = "Wersja 1 szuka w danych przykładowych, dopóki nie podłączono źródła danych lotów. Wyniki są oznaczone jako PRZYKŁAD.";
+"add.sampleNote" = "Jeszcze bez danych na żywo: wyniki to przykładowe loty.";
 "add.privacy" = "Do wyszukiwania wysyłany jest tylko numer lotu i dzień. Lot zapisuje się tylko na tym iPhonie.";
 "manual.from" = "Skąd";
 "manual.to" = "Dokąd";
@@ -155,6 +155,7 @@
 "log.flights" = "Loty";
 "log.km" = "Kilometry";
 "log.hours" = "W powietrzu";
+"log.summary" = "%d lotów · %@ w powietrzu";
 "log.earth" = "Raz dookoła Ziemi";
 "log.earthLeft" = "jeszcze %@ km";
 "log.earthDone" = "zrobione +%@ km";
