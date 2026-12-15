@@ -94,6 +94,7 @@
 "storage.graded" = "Gegradet";
 "binder.title" = "Mein Ordner";
 "binder.search" = "Karte oder Set suchen";
+"binder.search.clear" = "Suche leeren";
 "binder.hero.caption" = "Wert deiner Sammlung";
 "binder.hero.empty" = "Dein Ordner ist noch leer";
 "binder.hero.count" = "%1$ld Karten · %2$d verschiedene";

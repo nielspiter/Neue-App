@@ -94,6 +94,7 @@
 "storage.graded" = "Gradeada";
 "binder.title" = "Mi carpeta";
 "binder.search" = "Buscar carta o expansión";
+"binder.search.clear" = "Borrar búsqueda";
 "binder.hero.caption" = "Valor de tu colección";
 "binder.hero.empty" = "Tu carpeta aún está vacía";
 "binder.hero.count" = "%1$ld cartas · %2$d distintas";

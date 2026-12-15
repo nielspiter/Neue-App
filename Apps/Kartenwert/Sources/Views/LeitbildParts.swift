@@ -37,7 +37,7 @@ struct VerdictBand: View {
     }
 }
 
-/// Seltenheit als fünf feine Striche 4 pt (nur Anzeige): links häufig, rechts sehr selten.
+/// Seltenheit als fünf feine Striche 4 pt mit 3 pt Lücke (nur Anzeige): gefüllt in Akzent, leer #E9EBEF (Blindtest 2 Nr. 3).
 struct RarityMeter: View {
     /// 0…1
     let fraction: Double
@@ -61,10 +61,10 @@ struct RarityMeter: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            HStack(spacing: 4) {
+            HStack(spacing: 3) {
                 ForEach(0..<5, id: \.self) { index in
                     Capsule()
-                        .fill(index < filled ? KWStyle.fg.opacity(0.8) : KWStyle.line)
+                        .fill(index < filled ? KWStyle.ac : KWStyle.barEmpty)
                         .frame(height: 4)
                 }
             }
@@ -200,7 +200,7 @@ struct EditionPicker: View {
     }
 
     /// Leise Text-Knöpfe in einer Zeile (bei wenig Platz untereinander): „alle Ausgaben zeigen“ (nur während der Fragen)
-    /// und „Selbst eintragen“. Ohne Unterstreichung.
+    /// und „Selbst eintragen“. Ohne Unterstreichung, in Akzent mit 44 pt Tippfläche, damit sie als Knöpfe erkennbar sind.
     @ViewBuilder
     private var quietLinks: some View {
         let showAll = current != nil
@@ -211,7 +211,7 @@ struct EditionPicker: View {
                     if let onFix { fixButton(onFix) }
                     Spacer(minLength: 0)
                 }
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 0) {
                     if showAll { showAllButton }
                     if let onFix { fixButton(onFix) }
                 }
@@ -226,9 +226,11 @@ struct EditionPicker: View {
         } label: {
             Text(T("choose.showAll"))
                 .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
-                .foregroundStyle(KWStyle.fg)
+                .foregroundStyle(KWStyle.ac)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -237,9 +239,11 @@ struct EditionPicker: View {
         Button(action: onFix) {
             Text(T("choose.none"))
                 .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
-                .foregroundStyle(KWStyle.fg)
+                .foregroundStyle(KWStyle.ac)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -252,7 +256,7 @@ struct EditionPicker: View {
                     .font(KWStyle.body(13, relativeTo: .footnote))
                     .foregroundStyle(KWStyle.mute)
                 Text(T("choose.ask", option.hint))
-                    .font(KWStyle.head(24, relativeTo: .title2))
+                    .font(KWStyle.head(20, relativeTo: .title3))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -270,19 +274,19 @@ struct EditionPicker: View {
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .kwCard()
-            KWButtonPair {
+            KWButtonPair(spacing: 12) {
                 Button {
                     Haptics.success()
                     option.action()
                 } label: { Text(T("choose.yes")) }
-                .buttonStyle(.kwOutline)
+                .buttonStyle(.kwSoft)
             } second: {
                 Button {
                     Haptics.tick()
                     let next = (asking ?? 0) + 1
                     asking = next < askable.count ? next : nil
                 } label: { Text(T("choose.no")) }
-                .buttonStyle(.kwOutline)
+                .buttonStyle(.kwSoft)
             }
         }
         .foregroundStyle(KWStyle.fg)

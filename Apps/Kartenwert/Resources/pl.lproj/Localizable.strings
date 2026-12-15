@@ -94,6 +94,7 @@
 "storage.graded" = "Gradowana";
 "binder.title" = "Mój album";
 "binder.search" = "Szukaj karty lub dodatku";
+"binder.search.clear" = "Wyczyść wyszukiwanie";
 "binder.hero.caption" = "Wartość twojej kolekcji";
 "binder.hero.empty" = "Twój album jest jeszcze pusty";
 "binder.hero.count" = "Karty: %1$ld · różne: %2$d";

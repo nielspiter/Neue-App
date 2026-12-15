@@ -160,8 +160,9 @@ struct KWShell: View {
                     Label(scanTitle, systemImage: "viewfinder")
                         .lineLimit(2)
                 }
-                .buttonStyle(.kwFilled)
-                .padding(.horizontal, 16)
+                // 50 pt hoch, Pille, 17 pt halbfett, seitlich 20 pt (Blindtest 2 Nr. 5).
+                .buttonStyle(.kwScan)
+                .padding(.horizontal, 20)
                 .padding(.top, 10)
             }
             HStack(spacing: 0) {
@@ -173,9 +174,15 @@ struct KWShell: View {
             .padding(.top, hidesScanOn.contains(selection) ? 8 : 0)
         }
         .background {
-            KWStyle.card
-                .overlay(alignment: .top) { Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline) }
-                .ignoresSafeArea(edges: .bottom)
+            // Statt harter Kante ein weicher Übergang: 24 pt Verlauf vom Bildschirmgrund 0 % auf 100 % über der Leiste.
+            VStack(spacing: 0) {
+                LinearGradient(colors: [KWStyle.bg.opacity(0), KWStyle.bg], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 24)
+                KWStyle.bg
+            }
+            .padding(.top, -24)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
         }
     }
 

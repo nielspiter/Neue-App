@@ -94,6 +94,7 @@
 "storage.graded" = "Gradée";
 "binder.title" = "Mon classeur";
 "binder.search" = "Chercher une carte ou une extension";
+"binder.search.clear" = "Effacer la recherche";
 "binder.hero.caption" = "Valeur de ta collection";
 "binder.hero.empty" = "Ton classeur est encore vide";
 "binder.hero.count" = "%1$ld cartes · %2$d différentes";

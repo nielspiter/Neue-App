@@ -94,6 +94,7 @@
 "storage.graded" = "Gegradeerd";
 "binder.title" = "Mijn map";
 "binder.search" = "Kaart of set zoeken";
+"binder.search.clear" = "Zoekopdracht wissen";
 "binder.hero.caption" = "Waarde van je collectie";
 "binder.hero.empty" = "Je map is nog leeg";
 "binder.hero.count" = "%1$ld kaarten · %2$d verschillende";

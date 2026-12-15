@@ -64,7 +64,9 @@ struct CoinFacts: Codable, Equatable {
 
     /// „Deutschland · 1972 · Prägezeichen D“.
     var issueLine: String {
-        [country, year, mintMark.isEmpty ? "" : T("coin.mintMark", mintMark)].filter { !$0.isEmpty }.joined(separator: " · ")
+        // Geschütztes Leerzeichen: „Prägezeichen A“ bricht nicht um, das „A“ steht nie allein (Blindtest 2 Nr. 4).
+        [country, year, mintMark.isEmpty ? "" : T("coin.mintMark", mintMark).replacingOccurrences(of: " ", with: "\u{00A0}")]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     /// Edelmetall? (Nur Metall und Gewicht, kein Schmelzwert in Euro, siehe LEITBILD.md Abschnitt 3.)

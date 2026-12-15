@@ -33,7 +33,7 @@ struct ValueView: View {
                     KWSectionTitle(T("value.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
                     KWLabel { BadgeGrid(store: badges) }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
                 .padding(.bottom, 100)
             }
             .kwScreen()
@@ -48,7 +48,7 @@ struct ValueView: View {
             VStack(alignment: .leading, spacing: 8) {
                 KWLabelHead(text: T("value.total"))
                 Text(Valuation.sumText(low: summary.low, high: summary.high))
-                    .font(KWStyle.head(40, relativeTo: .largeTitle))
+                    .font(KWStyle.head(44, relativeTo: .largeTitle))
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
@@ -108,7 +108,7 @@ struct ValueView: View {
                     }
                     .clipShape(Capsule())
                 }
-                .frame(height: 8)
+                .frame(height: 6)
                 .accessibilityHidden(true)
                 ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
                     HStack(spacing: 10) {
@@ -125,8 +125,8 @@ struct ValueView: View {
     }
 
     private func color(_ index: Int) -> Color {
-        // Nur Graustufen (eine Akzentfarbe in der App): dunkel, mittel, hell, sehr hell.
-        [KWStyle.fg, KWStyle.fg.opacity(0.5), KWStyle.fg.opacity(0.25), KWStyle.fg.opacity(0.12)][index % 4]
+        // Stufen der Akzentfarbe statt Schwarz (Blindtest 2 Nr. 3: keine dunklen Balken).
+        [KWStyle.ac, KWStyle.ac.opacity(0.55), KWStyle.ac.opacity(0.3), KWStyle.ac.opacity(0.15)][index % 4]
     }
 
     private var topCards: some View {
@@ -207,7 +207,10 @@ struct ProfileScreen: View {
                         HStack {
                             Text(T("profile.gradingCost"))
                             Spacer()
-                            Text(Money.format(gradingCost)).foregroundStyle(.secondary).monospacedDigit()
+                            Text(Money.format(gradingCost))
+                                .font(KWStyle.body(17, relativeTo: .body))
+                                .foregroundStyle(KWStyle.fg)
+                                .monospacedDigit()
                         }
                     }
                     Button(T("profile.redo")) { OnboardingStore.reset() }
@@ -238,6 +241,10 @@ struct ProfileScreen: View {
                     Text(T("profile.independent"))
                 }
             }
+            // Einheitlicher Grund #F6F7F9 wie auf allen anderen Bildschirmen (Blindtest 2 Nr. 8); die Liste des Kerns
+            // zeichnet dann keinen eigenen Hintergrund.
+            .scrollContentBackground(.hidden)
+            .kwScreen()
             .navigationTitle(T("tab.profile"))
         }
     }
@@ -296,7 +303,7 @@ struct SubscriptionReceipt: View {
         .padding(16)
         .padding(.bottom, 10)
         .background { ReceiptShape().fill(KWStyle.card) }
-        .overlay { ReceiptShape().stroke(KWStyle.line, lineWidth: KWStyle.border) }
+        .shadow(color: .black.opacity(0.04), radius: 1.5, x: 0, y: 1)
         .manageSubscriptionsSheet(isPresented: $showManage)
         .task(id: core.purchases.isPremium) { await load() }
     }
@@ -310,12 +317,12 @@ struct SubscriptionReceipt: View {
     private var premiumBody: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(planTitle)
-                .font(KWStyle.head(28, relativeTo: .title))
+                .font(KWStyle.head(22, relativeTo: .title2))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 8)
             if info != nil, let price = (isYearly ? core.purchases.yearly : core.purchases.monthly)?.displayPrice {
-                Text(price).font(KWStyle.head(26, relativeTo: .title2)).monospacedDigit()
+                Text(price).font(KWStyle.head(22, relativeTo: .title2)).monospacedDigit()
             }
         }
         KWHairline()
@@ -342,7 +349,7 @@ struct SubscriptionReceipt: View {
     @ViewBuilder
     private var freeBody: some View {
         Text(T("receipt.free"))
-            .font(KWStyle.head(28, relativeTo: .title))
+            .font(KWStyle.head(22, relativeTo: .title2))
         KWHairline()
         if core.gate.freeScans > 0 {
             HStack {
@@ -354,8 +361,17 @@ struct SubscriptionReceipt: View {
                     .monospacedDigit()
             }
         }
-        Button(T("receipt.getPremium")) { core.isPaywallPresented = true }
-            .buttonStyle(.kwOutline)
+        // Textknopf in Akzent, 44 pt Tippfläche, statt großer umrandeter Pille (Blindtest 2 Nr. 8).
+        Button {
+            core.isPaywallPresented = true
+        } label: {
+            Text(T("receipt.getPremium"))
+                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+                .foregroundStyle(KWStyle.ac)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func row(_ title: String, _ date: Date) -> some View {

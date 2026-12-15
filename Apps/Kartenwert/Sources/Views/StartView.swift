@@ -80,7 +80,7 @@ struct StartView: View {
                     KWLabelHead(text: T("start.label.head", pieces, folders))
                     if pieces > 0 {
                         Text(Valuation.coarseRangeText(totalLow, totalHigh))
-                            .font(KWStyle.head(40, relativeTo: .largeTitle))
+                            .font(KWStyle.head(44, relativeTo: .largeTitle))
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
@@ -110,10 +110,11 @@ struct StartView: View {
             let total = core.gate.freeScans
             VStack(alignment: .leading, spacing: 4) {
                 if total > 0 {
-                    HStack(spacing: 4) {
+                    // Striche 4 pt, Lücke 3 pt, gefüllt in Akzent, leer #E9EBEF (Blindtest 2 Nr. 3).
+                    HStack(spacing: 3) {
                         ForEach(0..<min(total, 10), id: \.self) { index in
                             Capsule()
-                                .fill(index < left ? KWStyle.fg.opacity(0.8) : KWStyle.line)
+                                .fill(index < left ? KWStyle.ac : KWStyle.barEmpty)
                                 .frame(width: 14, height: 4)
                         }
                     }
@@ -176,7 +177,6 @@ struct StartView: View {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 KWSectionTitle(T("start.recent"))
-                    .padding(.top, 6)
                 ForEach(items) { item in
                     NavigationLink {
                         if let card = item.card {

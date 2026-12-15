@@ -45,6 +45,22 @@ enum KWStyle {
     static let warn = dynamic(0x9A6400, 0xF2C14E)
     /// Leere Felder (Seltenheit, Fächer, Gratis-Kästchen).
     static let empty = dynamic(0xE5E7EB, 0x2E3038)
+    /// Leere Teile feiner Balken (Seltenheit, Gratis-Zähler, Füllstand), Blindtest 2 Nr. 3.
+    static let barEmpty = dynamic(0xE9EBEF, 0x2E3038)
+    /// Spur des Wertbands, Blindtest 2 Nr. 2.
+    static let track = dynamic(0xECEEF1, 0x2A2C33)
+    /// Neutrale Fläche: Kamerakreis, Ja/Nein, Zustandsmarken (Blindtest 2 Nr. 5–7).
+    static let soft = dynamic(0xF1F2F4, 0x23252C)
+    /// Schrift auf `soft` (Zustandsmarken).
+    static let onSoft = dynamic(0x5B5F66, 0xC4C7CE)
+    /// Leerer Sicherheitspunkt (neutral, nicht rot).
+    static let dotEmpty = dynamic(0xD1D5DB, 0x3A3D45)
+    /// Hilfslinien im Diagramm 0,5 pt.
+    static let grid = dynamic(0xE6E8EC, 0x2A2C33)
+    /// Achsentext im Diagramm.
+    static let axis = dynamic(0x9AA0A6, 0x8B9099)
+    /// Rahmen der nicht gewählten Filter 0,5 pt.
+    static let chipLine = dynamic(0xE3E5E8, 0x2A2C33)
 
     // MARK: Maße
 
@@ -98,8 +114,8 @@ enum KWStyle {
 
     /// Etikett-Kleinschrift (nur im Etikett-Kopf in Großbuchstaben).
     static let labelSize: CGFloat = 12
-    /// Abschnittstitel: normale Schreibweise, mindestens 12 pt.
-    static let sectionSize: CGFloat = 14
+    /// Abschnittstitel: normale Schreibweise, 17 pt halbfett (Blindtest 2 Nr. 4).
+    static let sectionSize: CGFloat = 17
 
     // MARK: Hilfen
 
@@ -145,14 +161,17 @@ extension View {
         background(KWStyle.bg.ignoresSafeArea())
     }
 
-    /// Gerahmte Fläche: Etikett-Weiß, Rahmen 1,5 pt, Ecken 3 pt, kein Schatten.
-    func kwCard(border color: Color = KWStyle.line) -> some View {
+    /// Karte: Weiß, Ecken 20, kein Rahmen, sehr leichter Schatten 0/1/3 mit 4 % (Blindtest 2 Nr. 8).
+    /// Mit `border` ausnahmsweise eine feine Linie (z. B. für eine gewählte Zeile).
+    func kwCard(border color: Color? = nil) -> some View {
         let shape = RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous)
         return background(KWStyle.card, in: shape)
             .overlay {
-                shape.strokeBorder(color, lineWidth: KWStyle.hairline)
+                if let color {
+                    shape.strokeBorder(color, lineWidth: KWStyle.hairline)
+                }
             }
-            .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 4)
+            .shadow(color: .black.opacity(0.04), radius: 1.5, x: 0, y: 1)
     }
 }
 
@@ -213,30 +232,32 @@ struct KWSectionTitle: View {
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(text)
-                    .font(KWStyle.body(KWStyle.sectionSize, weight: .bold, relativeTo: .subheadline))
-                    .foregroundStyle(KWStyle.mute)
+                    .font(KWStyle.body(KWStyle.sectionSize, weight: .semibold, relativeTo: .headline))
+                    .foregroundStyle(KWStyle.fg)
                 Spacer(minLength: 8)
                 if let trailing {
                     Text(trailing)
-                        .font(KWStyle.body(KWStyle.sectionSize, weight: .medium, relativeTo: .subheadline))
+                        .font(KWStyle.body(13, relativeTo: .footnote))
                         .foregroundStyle(KWStyle.mute)
                         .multilineTextAlignment(.trailing)
                 }
             }
         }
+        // 16 pt Abstand im Stapel + 12 pt = 28 pt vor Abschnittstiteln (Blindtest 2 Nr. 8).
+        .padding(.top, 12)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Großer Seitentitel („Valtago“, „Sammlung“): 28 pt halbfett (Projektstandard, nicht fett 32).
+/// Großer Seitentitel („Valtago“, „Sammlung“): 34 pt fett wie der große iOS-Titel (Blindtest 2 Nr. 4).
 struct KWPageTitle: View {
     let text: String
-    private var scaledSize: CGFloat { KWStyle.scaled(28, .largeTitle) }
+    private var scaledSize: CGFloat { KWStyle.scaled(34, .largeTitle) }
 
     var body: some View {
         Text(text)
-            .font(.system(size: scaledSize, weight: .semibold))
+            .font(.system(size: scaledSize, weight: .bold))
             .foregroundStyle(KWStyle.fg)
             .lineLimit(2)
             .minimumScaleFactor(0.8)
@@ -318,6 +339,46 @@ struct KWOutlineButtonStyle: ButtonStyle {
     }
 }
 
+/// Breiter Scan-Knopf über den Reitern: 50 pt hoch, Pille (Ecken 25), 17 pt halbfett (Blindtest 2 Nr. 5).
+struct KWScanButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+            .foregroundStyle(KWStyle.onAc)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(KWStyle.ac, in: Capsule())
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+/// Ruhiger Antwort-Knopf (Ja/Nein): 48 pt hoch, neutrale Fläche ohne Rahmen, 17 pt mittel (Blindtest 2 Nr. 6).
+struct KWSoftButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(KWStyle.body(17, weight: .medium, relativeTo: .headline))
+            .foregroundStyle(KWStyle.fg)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(KWStyle.soft, in: Capsule())
+            .opacity(configuration.isPressed ? 0.7 : (isEnabled ? 1 : 0.5))
+    }
+}
+
+extension ButtonStyle where Self == KWScanButtonStyle {
+    static var kwScan: KWScanButtonStyle { KWScanButtonStyle() }
+}
+
+extension ButtonStyle where Self == KWSoftButtonStyle {
+    static var kwSoft: KWSoftButtonStyle { KWSoftButtonStyle() }
+}
+
 extension ButtonStyle where Self == KWFilledButtonStyle {
     static var kwFilled: KWFilledButtonStyle { KWFilledButtonStyle() }
 }
@@ -328,16 +389,17 @@ extension ButtonStyle where Self == KWOutlineButtonStyle {
 
 /// Zwei Knöpfe nebeneinander; bei großer Schrift rutschen sie untereinander.
 struct KWButtonPair<First: View, Second: View>: View {
+    var spacing: CGFloat = 10
     @ViewBuilder var first: First
     @ViewBuilder var second: Second
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) {
+            HStack(spacing: spacing) {
                 first
                 second
             }
-            VStack(spacing: 10) {
+            VStack(spacing: spacing) {
                 first
                 second
             }
@@ -383,7 +445,8 @@ struct KWSegmented<Value: Hashable>: View {
 
 // MARK: - Wertband
 
-/// Wertband: die Spanne als roter Balken auf einer Skala von 0 bis zur nächsten runden Obergrenze, mit Teilstrichen.
+/// Wertband: die Spanne als Balken 6 pt (Akzent) auf einer Spur von 0 bis zur nächsten runden Obergrenze.
+/// Die Zahl steht groß darüber; das Band wiederholt sie nicht als Text (Blindtest 2 Nr. 2), VoiceOver liest sie vor.
 struct ValueBand: View {
     let low: Double
     let high: Double
@@ -393,29 +456,25 @@ struct ValueBand: View {
 
     var body: some View {
         let lower = max(0, min(low, high)), upper = max(low, high)
-        VStack(alignment: .leading, spacing: 4) {
-            GeometryReader { proxy in
-                let width = proxy.size.width
-                let start = width * CGFloat(lower / top)
-                let end = width * CGFloat(upper / top)
-                ZStack(alignment: .topLeading) {
-                    // Feine Grundbahn (Projektstandard: leicht, ohne Teilstriche).
-                    Capsule().fill(KWStyle.empty).frame(width: width, height: 6).offset(y: 5)
-                    // Spanne.
-                    Capsule()
-                        .fill(KWStyle.ac)
-                        .frame(width: max(10, end - start), height: 10)
-                        .offset(x: min(start, width - 10), y: 3)
-                }
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            let start = width * CGFloat(lower / top)
+            let end = width * CGFloat(upper / top)
+            ZStack(alignment: .leading) {
+                // Spur #ECEEF1, Ecken 3 pt.
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    .fill(KWStyle.track)
+                    .frame(width: width, height: 6)
+                // Spanne in Akzent.
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    .fill(KWStyle.ac)
+                    .frame(width: max(6, end - start), height: 6)
+                    .offset(x: min(start, max(0, width - 6)))
             }
-            .frame(height: 17)
-            // Nur die Spanne beschriften; die Skala dient der Lage, ihre Enden sind keine Aussage (Astra-Abstimmung Runde 1).
-            Text(rangeCaption)
-                .frame(maxWidth: .infinity, alignment: .center)
-            .font(KWStyle.body(12, relativeTo: .caption))
-            .foregroundStyle(KWStyle.mute)
-            .monospacedDigit()
         }
+        .frame(height: 6)
+        // Abstand Zahl zu Balken etwa 12 pt (8–10 pt Stapelabstand + 4 pt).
+        .padding(.top, 4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("band.a11y", rangeCaption))
     }
@@ -450,6 +509,37 @@ struct AINote: View {
     }
 }
 
+/// Sicherheit der Erkennung als drei 6-pt-Punkte, neutral dunkel statt rot (Blindtest 2 Nr. 3); ersetzt in der App
+/// `ConfidenceBadge(style: .dots)` des Kerns, der die Akzentfarbe nimmt. Gleiche Angaben und gleicher VoiceOver-Text.
+struct KWConfidenceDots: View {
+    let confidence: Confidence
+    var reason: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                HStack(spacing: 4) {
+                    ForEach(1...3, id: \.self) { step in
+                        Circle()
+                            .fill(step <= confidence.level ? KWStyle.fg : KWStyle.dotEmpty)
+                            .frame(width: 6, height: 6)
+                    }
+                }
+                Text(confidence.title)
+                    .font(KWStyle.body(13, weight: .semibold, relativeTo: .footnote))
+            }
+            if let reason, !reason.isEmpty {
+                Text(reason)
+                    .font(KWStyle.body(13, relativeTo: .footnote))
+                    .foregroundStyle(KWStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([confidence.title, reason].compactMap { $0 }.joined(separator: ". "))
+    }
+}
+
 // MARK: - Urteil-Stempel
 
 extension Valuation.Tier {
@@ -475,8 +565,8 @@ struct VerdictChip: View {
 
 // MARK: - Bestimmen-Karte
 
-/// Weiße Karte „Bestimmen“ (feine Linie, Radius 20): Titel 28 pt halbfett, Untertext grau, rechts ein Kamera-Symbol im
-/// hellen Akzent-Kreis. Optional darunter eine leise Zeile mit Pfeil (z. B. „Zustand schätzen“) in derselben Karte.
+/// Weiße Karte „Bestimmen“ (Radius 20): Titel 22 pt halbfett, Untertext grau, rechts ein Kamera-Symbol im
+/// neutralen Kreis. Optional darunter eine leise Zeile mit Pfeil (z. B. „Zustand schätzen“) in derselben Karte.
 /// Kein zweiter roter Knopf: der Hauptknopf bleibt in der Menüleiste.
 struct ViewfinderField: View {
     let title: String
@@ -495,7 +585,7 @@ struct ViewfinderField: View {
                 HStack(alignment: .center, spacing: 16) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(title)
-                            .font(KWStyle.head(28, relativeTo: .title))
+                            .font(KWStyle.head(22, relativeTo: .title2))
                             .foregroundStyle(KWStyle.fg)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -508,11 +598,12 @@ struct ViewfinderField: View {
                         }
                     }
                     Spacer(minLength: 0)
+                    // Neutraler Kreis 48 pt (#F1F2F4), Symbol in Akzent: keine zweite rote Hauptaktion (Blindtest 2 Nr. 5).
                     Image(systemName: "camera")
-                        .font(.system(size: 22, weight: .regular))
+                        .font(.system(size: 20, weight: .regular))
                         .foregroundStyle(KWStyle.ac)
-                        .frame(width: 56, height: 56)
-                        .background(KWStyle.ac.opacity(0.1), in: Circle())
+                        .frame(width: 48, height: 48)
+                        .background(KWStyle.soft, in: Circle())
                         .accessibilityHidden(true)
                 }
                 .padding(20)
@@ -553,7 +644,7 @@ struct ViewfinderField: View {
 
 // MARK: - Fächer, Münz-Symbol, Beleg
 
-/// Füllstand der letzten Ordnerseite (neun Fächer) als feine Linie 4 pt: gefüllt dunkel gedämpft, Rest in Linienfarbe.
+/// Füllstand der letzten Ordnerseite (neun Fächer) als feine Linie 4 pt: gefüllt in Akzent, Rest #E9EBEF (Blindtest 2 Nr. 3).
 struct FillStrip: View {
     let filled: Int
     var width: CGFloat = 54
@@ -561,9 +652,9 @@ struct FillStrip: View {
     var body: some View {
         let fraction = CGFloat(min(max(filled, 0), 9)) / 9
         ZStack(alignment: .leading) {
-            Capsule().fill(KWStyle.line)
+            Capsule().fill(KWStyle.barEmpty)
             Capsule()
-                .fill(KWStyle.fg.opacity(0.8))
+                .fill(KWStyle.ac)
                 .frame(width: width * fraction)
         }
         .frame(width: width, height: 4)

@@ -103,13 +103,13 @@ struct GradeBadge: View {
     var large = false
 
     var body: some View {
-        // Einheitlich grau (eine Akzentfarbe): helle Fläche, dunkle Schrift; die Note steht im Text.
+        // Neutrale Marke (Blindtest 2 Nr. 7): Fläche #F1F2F4, Schrift #5B5F66, 11 pt mittel, Ecken 6 pt.
         Text(condition.short)
-            .font(.system(size: large ? 20 : 11, weight: .semibold, design: .rounded))
-            .foregroundStyle(KWStyle.fg)
+            .font(.system(size: large ? 20 : 11, weight: large ? .semibold : .medium, design: .rounded))
+            .foregroundStyle(KWStyle.onSoft)
             .padding(.horizontal, large ? 12 : 6)
             .padding(.vertical, large ? 6 : 3)
-            .background(KWStyle.empty.opacity(0.7), in: Capsule())
+            .background(KWStyle.soft, in: RoundedRectangle(cornerRadius: large ? 8 : 6, style: .continuous))
             .accessibilityLabel(condition.title)
     }
 }

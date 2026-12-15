@@ -89,6 +89,7 @@ struct CoinResultView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, 16)
+            .padding(.top, 8)
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) { actionBar }
@@ -110,7 +111,7 @@ struct CoinResultView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         KWLabelHead(text: T("kind.coin"))
                         Text(analysis.coin.name)
-                            .font(KWStyle.head(28, relativeTo: .title))
+                            .font(KWStyle.head(22, relativeTo: .title2))
                             .lineLimit(3)
                             .minimumScaleFactor(0.8)
                             .fixedSize(horizontal: false, vertical: true)
@@ -121,7 +122,7 @@ struct CoinResultView: View {
                         if !extra.isEmpty {
                             Text(extra.joined(separator: " · ")).font(KWStyle.body(14, relativeTo: .subheadline))
                         }
-                        ConfidenceBadge(Confidence(analysis.identificationConfidence), reason: T("result.idConfidence.coin"), style: .dots)
+                        KWConfidenceDots(confidence: Confidence(analysis.identificationConfidence), reason: T("result.idConfidence.coin"))
                     }
                     Spacer(minLength: 0)
                 }
@@ -139,7 +140,7 @@ struct CoinResultView: View {
             StepBar(current: 2)
             VStack(alignment: .leading, spacing: 6) {
                 Text(T("coin.choose.title"))
-                    .font(KWStyle.head(24, relativeTo: .title2))
+                    .font(KWStyle.head(22, relativeTo: .title2))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text(T("coin.choose.body"))
@@ -202,7 +203,7 @@ struct CoinResultView: View {
                                     Text(T("coin.grade.yours"))
                                         .font(KWStyle.body(12, weight: .medium, relativeTo: .caption2))
                                         .padding(.horizontal, 8).padding(.vertical, 2)
-                                        .background(KWStyle.empty.opacity(0.7), in: Capsule())
+                                        .background(KWStyle.soft, in: Capsule())
                                 }
                                 Spacer()
                                 Text(Valuation.coarseRangeText(row.low, row.high, currency: price.currency))

@@ -94,6 +94,7 @@
 "storage.graded" = "Gradata";
 "binder.title" = "Il mio raccoglitore";
 "binder.search" = "Cerca carta o espansione";
+"binder.search.clear" = "Cancella ricerca";
 "binder.hero.caption" = "Valore della tua collezione";
 "binder.hero.empty" = "Il tuo raccoglitore è ancora vuoto";
 "binder.hero.count" = "%1$ld carte · %2$d diverse";

@@ -105,7 +105,7 @@ struct PriceBlock: View {
             }
         case .unverified:
             Text(T("price.unverified.title"))
-                .font(KWStyle.head(26, relativeTo: .title2))
+                .font(KWStyle.head(22, relativeTo: .title2))
                 .fixedSize(horizontal: false, vertical: true)
             Text(unverifiedText)
                 .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
@@ -119,8 +119,9 @@ struct PriceBlock: View {
                 .buttonStyle(.kwOutline)
             }
         case .open:
+            // „Noch offen“ klein (17 pt halbfett, Text 15 pt): die Karte bleibt flach (Blindtest 2 Nr. 4 und 6).
             Text(T("price.open.title"))
-                .font(KWStyle.head(26, relativeTo: .title2))
+                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
                 .fixedSize(horizontal: false, vertical: true)
             Text(T("price.open.detail"))
                 .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
@@ -136,7 +137,7 @@ struct PriceBlock: View {
 
     private func bigValue(_ text: String) -> some View {
         Text(text)
-            .font(KWStyle.head(46, relativeTo: .largeTitle))
+            .font(KWStyle.head(44, relativeTo: .largeTitle))
             .foregroundStyle(KWStyle.fg)
             .monospacedDigit()
             .minimumScaleFactor(0.5)
@@ -222,6 +223,8 @@ struct PriceTag: View {
     let currency: String
     var quantity = 1
     var font: Font.TextStyle = .caption
+    /// Zeilen; eine Spanne darf im Ordner-Fach zwei Zeilen haben (Blindtest 2 Nr. 7).
+    var lines = 1
 
     private var size: CGFloat {
         switch font {
@@ -233,11 +236,13 @@ struct PriceTag: View {
 
     var body: some View {
         Text(text)
-            .font(basis.isProven ? KWStyle.headBold(size + 2, relativeTo: font) : KWStyle.body(size, weight: .medium, relativeTo: font))
+            // Einheitlich halbfett in einer Größe; belegt dunkel, geschätzt grau (Blindtest 2 Nr. 7).
+            .font(KWStyle.body(size, weight: .semibold, relativeTo: font))
             .monospacedDigit()
             .foregroundStyle(color)
-            .lineLimit(1)
+            .lineLimit(lines)
             .minimumScaleFactor(0.7)
+            .fixedSize(horizontal: false, vertical: lines > 1)
     }
 
     private var text: String {
@@ -282,7 +287,7 @@ struct IdentityConfirmCard: View {
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text(T("choose.question"))
-                    .font(KWStyle.head(24, relativeTo: .title2))
+                    .font(KWStyle.head(22, relativeTo: .title2))
                     .fixedSize(horizontal: false, vertical: true)
                     .minimumScaleFactor(0.8)
                     .accessibilityAddTraits(.isHeader)
@@ -338,19 +343,40 @@ struct ValueHistoryCard: View {
     var body: some View {
         let points = Valuation.history(cards)
         let lastID = points.last?.id
+        let domain = Self.yDomain(points.map(\.value))
         KWLabel {
             VStack(alignment: .leading, spacing: 12) {
                 KWLabelHead(text: T("history.title"))
                 if points.count >= 2 {
-                    // Grundstil: Wert je Monat als Säule (Wertband) statt Linie und Fläche, kein Verlauf.
+                    // Wert je Monat als Säule (Blindtest 2 Nr. 1): vergangene Monate Akzent 18 %, der aktuelle in voller
+                    // Akzentfarbe, Breite 28 pt. Die Achse beginnt bei etwa 90 % des kleinsten Werts, damit Unterschiede sichtbar sind.
                     Chart(points) { point in
-                        BarMark(x: .value(T("history.month"), point.date, unit: .month), y: .value(T("history.value"), point.value))
-                            .foregroundStyle(point.id == lastID ? KWStyle.fg : KWStyle.fg.opacity(0.15))
-                            .cornerRadius(4)
+                        BarMark(
+                            x: .value(T("history.month"), point.date, unit: .month),
+                            yStart: .value(T("history.value"), domain.lowerBound),
+                            yEnd: .value(T("history.value"), point.value),
+                            width: .fixed(28)
+                        )
+                        .foregroundStyle(point.id == lastID ? KWStyle.ac : KWStyle.ac.opacity(0.18))
+                        .cornerRadius(6)
                     }
+                    .chartYScale(domain: domain)
                     .chartXAxis {
                         AxisMarks(values: .stride(by: .month)) { _ in
                             AxisValueLabel(format: .dateTime.month(.abbreviated))
+                                .font(KWStyle.body(11, relativeTo: .caption2))
+                                .foregroundStyle(KWStyle.axis)
+                        }
+                    }
+                    .chartYAxis {
+                        AxisMarks(values: .automatic(desiredCount: 3)) { value in
+                            AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                                .foregroundStyle(KWStyle.grid)
+                            AxisValueLabel {
+                                Text(value.as(Double.self).map { Money.format($0) } ?? "")
+                                    .font(KWStyle.body(11, relativeTo: .caption2))
+                                    .foregroundStyle(KWStyle.axis)
+                            }
                         }
                     }
                     .frame(height: 160)
@@ -359,7 +385,7 @@ struct ValueHistoryCard: View {
                         let since = Self.monthLabel(change.since)
                         Label(T("history.same", (change.change >= 0 ? "+" : "−") + Money.format(abs(change.change)), since),
                               systemImage: change.change >= 0 ? "arrow.up.right" : "arrow.down.right")
-                            .font(theme.font(.subheadline, weight: .semibold))
+                            .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
                             .foregroundStyle(change.change >= 0 ? KWStyle.fg : KWStyle.warn)
                     }
                     Text(T("history.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
@@ -371,6 +397,14 @@ struct ValueHistoryCard: View {
                 }
             }
         }
+    }
+
+    /// Wertachse: unten etwa 90 % des kleinsten Werts (nicht 0), oben etwas Luft über dem größten.
+    static func yDomain(_ values: [Double]) -> ClosedRange<Double> {
+        let low = values.min() ?? 0, high = values.max() ?? 1
+        let lower = max(0, low * 0.9)
+        let upper = max(high * 1.02, lower + 1)
+        return lower...upper
     }
 
     private static func monthLabel(_ month: String) -> String {

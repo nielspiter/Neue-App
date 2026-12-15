@@ -54,6 +54,8 @@ struct BinderView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     header
+                    // Suchfeld unter dem großen Titel (iOS-Gewohnheit, Blindtest 2 Nr. 8) statt in der Leiste darüber.
+                    searchField
                     valueHero
                     nextStep
                     if cards.isEmpty && coins.isEmpty {
@@ -83,7 +85,6 @@ struct BinderView: View {
             .kwScreen()
             .navigationTitle(T("binder.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $search, prompt: T("binder.search"))
             .refreshable { await refreshPrices(all: true) }
             .sheet(isPresented: $showLookup) { PriceLookupView() }
             .sheet(isPresented: $showBundle) { BundleListingSheet(cards: cards) }
@@ -137,6 +138,37 @@ struct BinderView: View {
         }
     }
 
+    /// Suchfeld 36 pt hoch auf #ECEEF1, unter dem Titel.
+    private var searchField: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .font(.subheadline)
+                .foregroundStyle(KWStyle.mute)
+                .accessibilityHidden(true)
+            TextField(T("binder.search"), text: $search)
+                .font(KWStyle.body(17, relativeTo: .body))
+                .foregroundStyle(KWStyle.fg)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+            if !search.isEmpty {
+                Button {
+                    search = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(KWStyle.mute)
+                        .frame(minWidth: 28, minHeight: 36)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("binder.search.clear"))
+            }
+        }
+        .padding(.horizontal, 10)
+        .frame(minHeight: 36)
+        .background(KWStyle.track, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
     /// Wert-Etikett: Summe als Spanne mit Wertband (belegte Preise plus geschätzte Spanne); Karten ohne Beleg oder offen
     /// stehen daneben, nicht darin.
     private var valueHero: some View {
@@ -147,7 +179,7 @@ struct BinderView: View {
                 if !cards.isEmpty {
                     Text(summary.isAllProven ? Valuation.sumText(low: summary.low, high: summary.high)
                                              : Valuation.coarseRangeText(summary.low, summary.high))
-                        .font(KWStyle.head(40, relativeTo: .largeTitle))
+                        .font(KWStyle.head(44, relativeTo: .largeTitle))
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -299,8 +331,9 @@ struct BinderView: View {
         .padding(.top, 4)
     }
 
+    /// Filter-Reihe rechts 24 pt ausgeblendet, Sortierknopf mit 12 pt Abstand daneben (Blindtest 2 Nr. 7).
     private var filters: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 12) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     filterChip(title: T("binder.all"), selected: gameFilter == nil) { gameFilter = nil }
@@ -309,6 +342,14 @@ struct BinderView: View {
                             filterChip(title: game.title, selected: gameFilter == game) { gameFilter = game }
                         }
                     }
+                }
+                .padding(.trailing, 24)
+            }
+            .mask {
+                HStack(spacing: 0) {
+                    Color.black
+                    LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 24)
                 }
             }
             Menu {
@@ -342,12 +383,14 @@ struct BinderView: View {
             Haptics.tick()
             withAnimation(.spring(response: 0.3)) { action() }
         } label: {
+            // Gewählt: Akzent 10 % mit Akzent-Schrift statt Schwarz; sonst Weiß mit 0,5-pt-Linie, 36 pt hoch.
             Text(title)
-                .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
-                .padding(.horizontal, 14).padding(.vertical, 8)
-                .foregroundStyle(selected ? KWStyle.onFg : KWStyle.fg)
-                .background(selected ? KWStyle.fg : KWStyle.card, in: RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous).strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
+                .font(KWStyle.body(15, weight: selected ? .semibold : .medium, relativeTo: .subheadline))
+                .padding(.horizontal, 14)
+                .frame(minHeight: 36)
+                .foregroundStyle(selected ? KWStyle.ac : KWStyle.fg)
+                .background(selected ? KWStyle.ac.opacity(0.1) : KWStyle.card, in: Capsule())
+                .overlay { Capsule().strokeBorder(selected ? Color.clear : KWStyle.chipLine, lineWidth: 0.5) }
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -408,11 +451,13 @@ struct BinderSlot: View {
                 CardThumb(data: card.photo, game: card.gameKind, name: card.name, width: proxy.size.width)
                     .overlay(alignment: .topTrailing) {
                         if card.quantity > 1 {
+                            // Helle Marke statt dunklem Kreis (Blindtest 2 Nr. 7).
                             Text("×\(card.quantity)")
-                                .font(.system(size: 11, weight: .heavy, design: .rounded))
-                                .foregroundStyle(.white)
+                                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                .foregroundStyle(Color(uiColor: KWStyle.uiColor(0x1C1C1E)))
                                 .padding(.horizontal, 6).padding(.vertical, 3)
-                                .background(.black.opacity(0.6), in: Capsule())
+                                .background(Color.white.opacity(0.9), in: Capsule())
+                                .background(.ultraThinMaterial, in: Capsule())
                                 .padding(5)
                         }
                     }
@@ -422,15 +467,18 @@ struct BinderSlot: View {
                                 .font(.system(size: 11, weight: .bold))
                                 .foregroundStyle(AppRecipe.gold)
                                 .padding(5)
-                                .background(.black.opacity(0.45), in: Circle())
+                                .background(Color.white.opacity(0.9), in: Circle())
+                                .background(.ultraThinMaterial, in: Circle())
                                 .padding(4)
                         }
                     }
             }
             .aspectRatio(cardAspect, contentMode: .fit)
-            Text(card.name).font(theme.font(.caption, weight: .semibold)).lineLimit(1)
-            HStack(spacing: 4) {
-                PriceTag(basis: Valuation.basis(of: card), currency: Valuation.currency(of: card))
+            Text(card.name).font(theme.font(.caption, weight: .semibold)).lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            // Preis einheitlich 15 pt halbfett; eine Spanne darf zwei Zeilen haben (Blindtest 2 Nr. 7).
+            HStack(alignment: .top, spacing: 4) {
+                PriceTag(basis: Valuation.basis(of: card), currency: Valuation.currency(of: card), font: .subheadline, lines: 2)
                 Spacer(minLength: 0)
                 if let analysis { GradeBadge(condition: analysis.condition) }
             }

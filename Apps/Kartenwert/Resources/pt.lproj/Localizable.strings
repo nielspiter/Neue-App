@@ -94,6 +94,7 @@
 "storage.graded" = "Com grading";
 "binder.title" = "O meu álbum";
 "binder.search" = "Procurar carta ou expansão";
+"binder.search.clear" = "Limpar pesquisa";
 "binder.hero.caption" = "Valor da tua coleção";
 "binder.hero.empty" = "O teu álbum ainda está vazio";
 "binder.hero.count" = "%1$ld cartas · %2$d diferentes";

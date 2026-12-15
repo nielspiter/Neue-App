@@ -94,6 +94,7 @@
 "storage.graded" = "Graded";
 "binder.title" = "My binder";
 "binder.search" = "Search card or set";
+"binder.search.clear" = "Clear search";
 "binder.hero.caption" = "Value of your collection";
 "binder.hero.empty" = "Your binder is still empty";
 "binder.hero.count" = "%1$ld cards · %2$d different";

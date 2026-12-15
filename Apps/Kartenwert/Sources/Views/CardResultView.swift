@@ -142,6 +142,7 @@ struct CardResultView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, 16)
+            .padding(.top, 8)
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) { actionBar }
@@ -165,7 +166,7 @@ struct CardResultView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         KWLabelHead(text: T("result.kind.card", analysis.card.gameKind.title))
                         Text(analysis.card.name)
-                            .font(KWStyle.head(28, relativeTo: .title))
+                            .font(KWStyle.head(22, relativeTo: .title2))
                             .lineLimit(3)
                             .minimumScaleFactor(0.8)
                             .fixedSize(horizontal: false, vertical: true)
@@ -175,7 +176,7 @@ struct CardResultView: View {
                         if !editionLine.isEmpty {
                             Text(editionLine).font(KWStyle.body(14, relativeTo: .subheadline))
                         }
-                        ConfidenceBadge(Confidence(analysis.identificationConfidence), reason: T("result.idConfidence"), style: .dots)
+                        KWConfidenceDots(confidence: Confidence(analysis.identificationConfidence), reason: T("result.idConfidence"))
                     }
                     Spacer(minLength: 0)
                 }
