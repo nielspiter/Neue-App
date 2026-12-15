@@ -1,5 +1,11 @@
 # Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
 
+## Stand 15.12.2026 ca. 07:50 Wien (Teil 7)
+- Prüflauf **49450537937 grün** (86b12cf6: Bogen, Bögen in Fokus/Verlauf, Aufwärm-Rechner, Supersätze; alle Tests). 49449807650 wurde wie erwartet ersetzt.
+- Gestartet: **TestFlight 3** = Lauf 49482165818, **Store-Fotos** = Lauf 49482169113 (beide bf6697c6). Nächste Runde: Ergebnis prüfen, Fotos ansehen (Bogen-Aussehen, Lesbarkeit Orange in Kern-Bildschirmen).
+- Weckrufe 04:46–06:46 kamen gebündelt an (Sitzung war neu gestartet).
+- Danach: Warnung bei sehr kurzer Dauer, Einheit lbs, Pausenleiste als dünner Ring.
+
 ## Stand 15.12.2026 ca. 04:05 Wien (Teil 7, session_017o49zDVMyeg5B9PWq6YEjr)
 - Wecker trig_01FVHY4mosdLnMPvS8aJMrho (xx:46) zeigt auf Teil 7. Besitzer in training.json = Teil 7.
 - Prüflauf **49450537937** (dispatch, 86b12cf6 = Bogen + Bögen in Fokus/Verlauf + Aufwärm-Rechner + Supersätze) gestartet 02:55 UTC; er ersetzt den wartenden 49449807650 (47636ab0),
