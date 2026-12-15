@@ -70,6 +70,14 @@ Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlege
 - Astra abgeholt: Abstimmung Runde 1 + eigener Entwurf 2 (entwuerfe/astra/, gerendert). Runde 2 blind (entwuerfe/runde2/). Ergebnis in entwuerfe/abstimmung.md.
 - Eingebaut: Ich „Was die App von Ihnen weiß“ (3 Zähler, 5 Texte × 8 Sprachen). Astra Runde 3 (frage-prio-abstimmung-boerse-2) für s1/s4/s6 angefragt.
 
+## Teil 5 (15.12. ab ca. 03:00 UTC)
+- Eingebaut (cda8645): s3 Wissen nach astra-x (Begriff am eigenen Beleg, Suche), s5 Auswertung „Von je 100 €“ (100 Punkte, „offen“, Kosten je 100 €,
+  Quelle/Stand; Rechner.jeHundert/offenProzent + Tests), s2 Prüfmaske (unsichere Felder einzeln bestätigen, Speichern erst danach,
+  Originalzeile des Dokuments; Entwurf.unsichereFelder/originalZeile + Tests). Streuungsfarben nur Petrol-Familie. 27 Texte × 8 Sprachen.
+- Prüflauf 49442917577 (Stand cda8645) gestartet.
+- Astra frage-uebersetzung-boerse-1 (332 Punkte) liegt vor → Unter-Agent arbeitet ein (Liste marke/uebersetzung-astra-1.md).
+- Astra frage-prio-abstimmung-boerse-2 noch nicht da (anfrage.txt Zeile ~411).
+
 ## Offen (Reihenfolge, Teil 5)
 1. Einbauen (einig, entwuerfe/abstimmung.md Runde 2): s3 Wissen nach astra/html/s3-x.html (Begriffe an der eigenen Abrechnung erklärt);
    s5 Auswertung nach bilder/s5-v4.jpg („Von je 100 € in Ihrem Depot“, Anteil „offen“ zeigen, Quelle/Stand);
