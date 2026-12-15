@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Pult-Taste im Stil „Stellwerk“: eckig, Haarlinie, Beschriftung in Schmalschrift. Festhalten wiederholt (Lautstärke, Pfeile).
+/// Taste im leichten Stil (Projektstandard Design): weiße, weich gerundete Fläche, feine Linie, Systemschrift. Festhalten wiederholt (Lautstärke, Pfeile).
 struct PultKey<Label: View>: View {
     var lit = false
-    /// Zustand „an“ (z. B. Zahlenblock offen): nur gelber Rahmen. Volles Gelb bleibt der einen Hauptaktion vorbehalten.
+    /// Zustand „an“ (z. B. Zahlenblock offen): nur farbiger Rahmen. Volle Akzentfarbe bleibt der einen Hauptaktion vorbehalten.
     var selected = false
     var danger = false
     var height: CGFloat = 52
@@ -42,20 +42,19 @@ struct PultKey<Label: View>: View {
 
     private func face(_ down: Bool) -> some View {
         label()
-            .font(StyleFont.label(15))
-            .textCase(.uppercase)
-            .tracking(0.6)
+            .font(StyleFont.label(16))
             .foregroundStyle(lit ? Palette.onAccent : Palette.ink)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(lit ? Palette.accent : (down ? Palette.tint : Palette.card))
-            .overlay(Rectangle().stroke(danger ? Palette.warn : (selected ? Palette.accent : Palette.hair),
-                                        lineWidth: danger || selected ? 2 : 1))
-            .contentShape(Rectangle())
+            .background(lit ? Palette.accent : (down ? Palette.tint : Palette.card), in: RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous).stroke(danger ? Palette.warn : (selected ? Palette.accent : Palette.hair),
+                                lineWidth: danger || selected ? 2 : 1))
+            .shadow(color: Palette.shadow, radius: 8, y: 4)
+            .contentShape(RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous))
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
-/// Gedrückt: Fläche kurz abgedunkelt (statt Federn oder Schatten).
+/// Gedrückt: Fläche kurz abgeblendet.
 struct PressDim: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.opacity(configuration.isPressed ? 0.65 : 1)
@@ -75,56 +74,52 @@ extension PultKey where Label == AnyView {
     }
 }
 
-/// Quadratische Meldelampe (grün = gut, gelb = Achtung, rot = Fehler, grau = offen).
+/// Runde Meldelampe wie im App-Symbol (grün = gut, orange = Achtung, rot = Fehler, grau = offen).
 struct Lamp: View {
     enum Status { case ok, warn, fail, off }
     let state: Status
     var size: CGFloat = 12
     var body: some View {
-        Rectangle()
+        Circle()
             .fill(color)
             .frame(width: size, height: size)
-            .overlay(Rectangle().stroke(Palette.ink.opacity(0.25), lineWidth: 1))
             .accessibilityHidden(true)
     }
     private var color: Color {
         switch state {
         case .ok: Palette.ok
-        case .warn: Palette.accent
+        case .warn: Palette.caution
         case .fail: Palette.warn
         case .off: Palette.hair
         }
     }
 }
 
-/// Kleine Überschrift über einem Feld („GERÄT · SCHALTER“).
+/// Kleine graue Überschrift über einem Feld.
 struct FieldTitle: View {
     let text: String
     var body: some View {
         Text(text)
-            .font(StyleFont.label(12))
-            .tracking(1.2)
-            .textCase(.uppercase)
+            .font(StyleFont.text(13))
             .foregroundStyle(Palette.sub)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Seitentitel links, groß, in Schmalschrift.
+/// Seitentitel links, groß.
 struct PageTitle: View {
     let text: String
     var body: some View {
         Text(text)
             .font(StyleFont.label(30))
-            .textCase(.uppercase)
             .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Hauptknopf: gelbe Fläche, eckig.
+/// Hauptknopf: schwarze Pille (eine je Bildschirm); `filled: false` = feine Pille.
 struct SignalButton: View {
     let title: String
     var symbol: String? = nil
@@ -134,28 +129,28 @@ struct SignalButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if let symbol { Image(systemName: symbol) }
-                Text(title).textCase(.uppercase)
+                Text(title)
             }
-            .font(StyleFont.label(16))
-            .tracking(0.6)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .foregroundStyle(filled ? Palette.onAccent : Palette.ink)
-            .background(filled ? Palette.accent : Color.clear)
-            .overlay(Rectangle().stroke(filled ? Palette.accent : Palette.hair, lineWidth: 1))
+            .font(StyleFont.label(17))
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .foregroundStyle(filled ? Palette.onPrimary : Palette.ink)
+            .background(filled ? Palette.primary : Palette.card, in: Capsule())
+            .overlay(Capsule().stroke(filled ? Color.clear : Palette.hair, lineWidth: 1))
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }
 }
 
-/// Feld mit Haarlinie (statt Schatten).
+/// Weiße Karte mit sehr leichtem Schatten.
 struct Panel<Content: View>: View {
     @ViewBuilder let content: () -> Content
     var body: some View {
         VStack(alignment: .leading, spacing: 10, content: content)
-            .padding(14)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.card)
-            .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+            .shadow(color: Palette.shadow, radius: 8, y: 4)
     }
 }
 
@@ -171,8 +166,8 @@ struct ErrorBar: View {
             Button(T("check.open"), action: onCheck).font(StyleFont.label(13)).foregroundStyle(Palette.accent)
         }
         .padding(10)
-        .background(Palette.tint)
-        .overlay(Rectangle().stroke(Palette.warn, lineWidth: 1))
+        .background(Palette.tint, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.warn.opacity(0.4), lineWidth: 1))
     }
 }
 

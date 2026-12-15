@@ -4,20 +4,20 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Kauf, Bezahlseite, Fragebogen, Typenschild-Foto.
 /// Aufbau-Variante (Vorschlag, Zeile bei der Steuerung erbeten): quiet · counter · tiles · links · planThenMain · comparison ·
-/// checklist · corners · stepper · filled · block, solid · tinted · monospaced, semibold. Die Menüleiste ist eigen (Stelltisch-Leiste).
+/// checklist · corners · stepper · filled · capsule, solid · tinted · default, semibold. Die Menüleiste ist eigen (Leiste mit Punkt).
 enum AppRecipe {
     /// Kennung = Proxy-Rezept `proxy/src/recipes/schaltpult.ts` (Typenschild lesen).
     static let appID = "schaltpult"
 
     static let theme: Theme = Theme(
         accent: Palette.accent,
-        accentSecondary: Palette.ink,
+        accentSecondary: Palette.primary,
         onAccent: Palette.onAccent,
-        fontDesign: .monospaced,
+        fontDesign: .default,
         cornerRadius: Palette.radius,
         scanSymbol: "camera.viewfinder",
         surface: .filled,
-        buttonShape: .block,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .tinted,
         headingWeight: .semibold,
@@ -101,32 +101,52 @@ enum AppRecipe {
     }
 }
 
-/// Grundstil „Stellwerk“ (Platz 1, `entwuerfe/stile.json`): mattes Grüngrau, eine gelbe Meldelampe, weiße Gleislinien,
-/// Ecken 2 px, Linien statt Schatten. Alle Farben und Schriften nur hier, damit ein Stilwechsel ohne Umbau geht.
+/// Grundstil „Bereitschaftslicht“ nach dem Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026):
+/// weißer bzw. kühl-heller Grund, weiße Karten mit sehr leichtem Schatten, Systemschrift, schwarzer Pillenknopf,
+/// EIN Akzent Signalgrün (Bereitschafts-LED, nur Lampe/OK/verbunden). Hell und dunkel. Alle Farben und Schriften nur hier.
 enum Palette {
-    static let bg = hex(0x2E3330)
-    static let card = hex(0x3B423E)
-    static let tint = hex(0x434A45)
-    static let ink = hex(0xF1F3EC)
-    static let sub = hex(0xA8B1AA)
-    static let hair = hex(0x56605A)
-    static let accent = hex(0xFFC61A)
-    static let onAccent = hex(0x191B19)
-    static let warn = hex(0xF0553A)
-    static let ok = hex(0x4FD27E)
-    static let radius: CGFloat = 2
-    static let rule: CGFloat = 3
+    static let bg = dyn(0xF6F7F9, 0x0B0B0F)
+    static let card = dyn(0xFFFFFF, 0x16171C)
+    static let tint = dyn(0xEEF0F3, 0x1F2026)
+    static let ink = dyn(0x0B0B0F, 0xF5F5F7)
+    static let sub = dyn(0x6B7280, 0x9CA3AF)
+    static let hair = dyn(0xECEDF0, 0x2A2B31)
+    /// Akzent: Signalgrün (Tönung für Flächen dahinter: `accentTint`).
+    static let accent = dyn(0x087F55, 0x34D399)
+    static let accentTint = dyn(0xE7F6EF, 0x0F2A20)
+    static let onAccent = dyn(0xFFFFFF, 0x0B0B0F)
+    /// Hauptknopf: Schwarz (dunkel: Weiß).
+    static let primary = dyn(0x0B0B0F, 0xF5F5F7)
+    static let onPrimary = dyn(0xFFFFFF, 0x0B0B0F)
+    static let warn = dyn(0xD92D20, 0xF97066)
+    static let caution = dyn(0xD97706, 0xFBBF24)
+    static let ok = accent
+    static let shadow = Color.black.opacity(0.05)
+    static let radius: CGFloat = 20
+    static let keyRadius: CGFloat = 16
+    static let rule: CGFloat = 2
 
-    static func hex(_ v: UInt32) -> Color {
-        Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
+    static func hex(_ v: UInt32) -> Color { Color(uiColor: ui(v)) }
+
+    private static func ui(_ v: UInt32) -> UIColor {
+        UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: 1)
+    }
+
+    /// Farbe für hell und dunkel.
+    static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
+        let l = ui(light), d = ui(dark)
+        return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? d : l })
     }
 }
 
-/// Schriften des Stils: Oswald (Beschriftung), Titillium Web (Text), Sometype Mono (Zählwerk-Ziffern).
+/// Schriften: iOS-Systemschrift (SF Pro), Ziffern in SF Pro Rounded. Größen wachsen mit der Textgröße des iPhones.
 enum StyleFont {
-    static func label(_ size: CGFloat) -> Font { .custom("Oswald", size: size, relativeTo: .headline).weight(.semibold) }
-    static func text(_ size: CGFloat = 16, bold: Bool = false) -> Font {
-        .custom(bold ? "TitilliumWeb-SemiBold" : "TitilliumWeb-Regular", size: size, relativeTo: .body)
+    private static func scaled(_ size: CGFloat, _ style: UIFont.TextStyle) -> CGFloat {
+        UIFontMetrics(forTextStyle: style).scaledValue(for: size)
     }
-    static func number(_ size: CGFloat) -> Font { .custom("Sometype Mono", size: size, relativeTo: .title).weight(.bold) }
+    static func label(_ size: CGFloat) -> Font { .system(size: scaled(size, .headline), weight: .semibold) }
+    static func text(_ size: CGFloat = 16, bold: Bool = false) -> Font {
+        .system(size: scaled(size, .body), weight: bold ? .semibold : .regular)
+    }
+    static func number(_ size: CGFloat) -> Font { .system(size: scaled(size, .title1), weight: .regular, design: .rounded) }
 }

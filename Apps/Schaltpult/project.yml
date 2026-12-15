@@ -35,12 +35,10 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
-        UIAppFonts: [TitilliumWeb-Regular.ttf, TitilliumWeb-SemiBold.ttf, Oswald-Variable.ttf, SometypeMono-Variable.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Zapuno fotografiert auf Wunsch das Typenschild Ihres Fernsehers, um Marke und Modell zu erkennen. Das Foto wird nur dafür übertragen und nicht gespeichert."
         NSLocalNetworkUsageDescription: "Zapuno sucht Ihren Fernseher im eigenen WLAN und schickt ihm die Tasten. Nichts davon verlässt Ihr Zuhause."
         NSBonjourServices: [_googlecast._tcp, _androidtvremote2._tcp, _airplay._tcp]
-        UIUserInterfaceStyle: Dark
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         ITSAppUsesNonExemptEncryption: false

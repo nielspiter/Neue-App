@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Start „Stelltisch mit Daumenrad“ (Platz 1): Geräte-Schalter oben, Verbindung als Klartext-Satz,
-/// eckiges Steuerkreuz links, hohes Lautstärke-Rad am rechten Rand für den Daumen.
+/// Start „Fernbedienung mit Daumenrad“ (Platz 1, leichter Stil): Geräte-Umschalter oben, Verbindung als Klartext-Satz,
+/// Steuerkreuz mit grüner OK-Lampe links, hohes Lautstärke-Rad am rechten Rand für den Daumen.
 struct PultView: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -56,25 +56,28 @@ struct PultView: View {
             if store.devices.isEmpty {
                 SignalButton(title: T("pult.addFirst"), symbol: "plus") { nav.tab = .devices }
             } else {
-                HStack(spacing: 0) {
+                // Geräte als Pillen-Umschalter: gewähltes Gerät weiß mit grünem Punkt, die anderen auf grauem Grund.
+                HStack(spacing: 4) {
                     ForEach(store.devices) { d in
                         let on = d.id == store.current?.id
                         Button { store.select(d.id) } label: {
-                            Text(d.name)
-                                .font(StyleFont.label(15))
-                                .textCase(.uppercase)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                                .frame(maxWidth: .infinity, minHeight: 46)
-                                .foregroundStyle(Palette.ink)
-                                .background(Palette.card)
-                                .overlay(Rectangle().stroke(on ? Palette.accent : Palette.hair, lineWidth: on ? 2 : 1))
+                            HStack(spacing: 6) {
+                                if on { Circle().fill(Palette.accent).frame(width: 7, height: 7) }
+                                Text(d.name).lineLimit(1).minimumScaleFactor(0.7)
+                            }
+                            .font(StyleFont.label(15))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .foregroundStyle(on ? Palette.ink : Palette.sub)
+                            .background(on ? Palette.card : Color.clear, in: Capsule())
+                            .shadow(color: on ? Palette.shadow : .clear, radius: 6, y: 2)
+                            .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
-                .overlay(Rectangle().stroke(Palette.ink, lineWidth: Palette.rule))
+                .padding(4)
+                .background(Palette.tint, in: Capsule())
             }
         }
     }
@@ -109,11 +112,10 @@ struct PultView: View {
             HStack(spacing: 6) {
                 PultKey("", symbol: "chevron.left", height: s, repeats: true) { store.press(.left) }.frame(width: s)
                     .accessibilityLabel(T("key.left"))
-                // Runde gelbe Meldelampe wie im App-Symbol: die eine Hauptaktion.
+                // Runde grüne Lampe wie im App-Symbol: die eine Hauptaktion.
                 Button { store.press(.ok) } label: {
                     Text("OK")
                         .font(StyleFont.label(17))
-                        .tracking(0.6)
                         .foregroundStyle(Palette.onAccent)
                         .frame(width: s, height: s)
                         .background(Circle().fill(Palette.accent))
@@ -151,16 +153,16 @@ struct PultView: View {
         var id: String { key.rawValue }
     }
 
-    /// Farbtasten für Videotext und Mediatheken: flache Leisten in Signalfarben, Reihenfolge wie auf jeder Fernbedienung.
+    /// Farbtasten für Videotext und Mediatheken: schmale Farbpillen, Reihenfolge wie auf jeder Fernbedienung.
     private var colorKeys: some View {
         let keys = [ColorKey(key: .red, color: Color(red: 0.85, green: 0.20, blue: 0.18), label: "key.red"),
                     ColorKey(key: .green, color: Color(red: 0.20, green: 0.62, blue: 0.30), label: "key.green"),
-                    ColorKey(key: .yellow, color: Palette.accent, label: "key.yellow"),
+                    ColorKey(key: .yellow, color: Color(red: 0.96, green: 0.76, blue: 0.10), label: "key.yellow"),
                     ColorKey(key: .blue, color: Color(red: 0.20, green: 0.42, blue: 0.80), label: "key.blue")]
         return HStack(spacing: 6) {
             ForEach(keys) { c in
                 PultKey(height: 34, action: { store.press(c.key) }) {
-                    Rectangle().fill(c.color).frame(height: 10).padding(.horizontal, 8)
+                    Capsule().fill(c.color).frame(height: 8).padding(.horizontal, 14)
                 }
                 .accessibilityLabel(T(c.label))
             }
@@ -178,7 +180,7 @@ struct PultView: View {
     }
 }
 
-/// Hohes Lautstärke-Rad: mit dem Daumen schieben = lauter/leiser; Plus/Minus an den Enden.
+/// Hohes Lautstärke-Rad (Pillenform): mit dem Daumen schieben = lauter/leiser; Plus/Minus an den Enden.
 /// Die echte Lautstärke liefern nicht alle Marken, darum zeigt das Feld die Änderung dieser Sitzung (ehrlich, kein Schein-Wert).
 struct VolumeWheel: View {
     @Environment(TVStore.self) private var store
@@ -199,9 +201,10 @@ struct VolumeWheel: View {
                     }
                     Text(delta == 0 ? "±0" : (delta > 0 ? "+\(delta)" : "\(delta)"))
                         .font(StyleFont.number(20))
-                        .foregroundStyle(Palette.onAccent)
+                        .foregroundStyle(Palette.ink)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(Palette.accent)
+                        .background(Palette.tint, in: Capsule())
+                        .padding(.horizontal, 6)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
@@ -217,8 +220,9 @@ struct VolumeWheel: View {
         }
         .font(.system(size: 20, weight: .semibold))
         .foregroundStyle(Palette.ink)
-        .background(Palette.card)
-        .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
+        .background(Palette.card, in: Capsule())
+        .overlay(Capsule().stroke(Palette.hair, lineWidth: 1))
+        .shadow(color: Palette.shadow, radius: 8, y: 4)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(T("pult.volume"))
         .accessibilityAdjustableAction { dir in

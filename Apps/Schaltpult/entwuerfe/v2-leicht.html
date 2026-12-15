@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zapuno leicht v2</title>
+<style>
+:root{--bg:#F6F7F9;--card:#fff;--tint:#EEF0F3;--ink:#0B0B0F;--sub:#6B7280;--hair:#ECEDF0;--acc:#087F55;--accT:#E7F6EF;--warn:#D92D20;--sh:0 4px 16px rgba(0,0,0,.05)}
+.dark{--bg:#0B0B0F;--card:#16171C;--tint:#1F2026;--ink:#F5F5F7;--sub:#9CA3AF;--hair:#2A2B31;--acc:#34D399;--accT:#0F2A20}
+body{margin:0;background:#E5E7EB;font-family:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:24px;padding:24px;justify-content:center}
+.ph{width:390px;height:844px;border-radius:44px;background:var(--bg);color:var(--ink);overflow:hidden;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.15);display:flex;flex-direction:column}
+.cap{width:100%;text-align:center;font:600 13px system-ui;color:#374151;margin-bottom:6px}
+.top{height:47px}.in{padding:8px 16px;flex:1;display:flex;flex-direction:column;gap:12px}
+.seg{display:flex;gap:4px;background:var(--tint);border-radius:99px;padding:4px}
+.seg div{flex:1;text-align:center;padding:11px 0;border-radius:99px;font-weight:600;font-size:15px;color:var(--sub)}
+.seg .on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px}
+.st{display:flex;gap:10px;align-items:flex-start}.st b{font-size:16px}.st small{display:block;color:var(--sub);font:13px ui-rounded,system-ui}
+.row{display:flex;gap:8px}.k{flex:1;background:var(--card);border:1px solid var(--hair);border-radius:16px;box-shadow:var(--sh);min-height:52px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;gap:6px}
+.k.d{border-color:rgba(217,45,32,.5);color:var(--warn)}
+.main{display:flex;gap:12px}.left{flex:1;display:flex;flex-direction:column;gap:10px}
+.pad{display:grid;grid-template-columns:72px 72px 72px;grid-template-rows:72px 72px 72px;gap:6px;justify-content:center}
+.pad .k{min-height:72px;font-size:20px}.ok{border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px}
+.dark .ok{color:#0B0B0F}
+.vol{width:74px;background:var(--card);border:1px solid var(--hair);border-radius:99px;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0;font-size:22px;font-weight:600}
+.vol .lines{flex:1;width:50px;background:repeating-linear-gradient(var(--hair) 0 1px,transparent 1px 10px);margin:10px 0;display:flex;align-items:center}
+.vol .v{width:100%;background:var(--tint);border-radius:99px;text-align:center;padding:10px 0;font:500 18px ui-rounded,system-ui}
+.hint{color:var(--sub);font-size:15px}
+.tab{display:flex;background:var(--card);border-top:1px solid var(--hair);padding:8px 0 28px}
+.tab div{flex:1;text-align:center;font-weight:600;font-size:13px;color:var(--sub)}.tab .on{color:var(--ink)}
+.tab i{display:block;width:6px;height:6px;border-radius:50%;margin:0 auto 6px;background:transparent}.tab .on i{background:var(--acc)}
+h1{font-size:30px;margin:4px 0 0;font-weight:700;letter-spacing:-.3px}.lbl{color:var(--sub);font-size:13px}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:16px}
+.dev{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--hair)}.dev:last-child{border:0}
+.c{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--sub);flex:none;margin-top:3px}.c.on{background:var(--acc);border-color:var(--acc)}
+.dev b{font-size:18px}.dev small{display:block;color:var(--sub);font-size:15px}.links{display:flex;gap:14px;margin-top:6px;font-weight:600;font-size:14px;color:var(--acc)}
+.pill{background:var(--ink);color:var(--card);border-radius:99px;text-align:center;padding:16px;font-weight:600;font-size:17px}
+.verd{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:600}.verd i{width:12px;height:12px;border-radius:50%;background:var(--acc)}
+.fact{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--hair);font-size:15px}.fact span:last-child{font-family:ui-rounded,system-ui}
+.steps li{margin:6px 0;font-size:16px}
+</style></head><body>
+<div><div class="cap">1 · Fernbedienung (hell) – Empfehlung</div>
+<div class="ph"><div class="top"></div><div class="in">
+<div class="lbl">Fernseher</div>
+<div class="seg"><div class="on"><span class="dot"></span>Wohnzimmer</div><div>Küche</div></div>
+<div class="st"><span class="dot" style="margin-top:6px"></span><div><b>LG OLED65C3 hört dich – 40 ms</b><small>192.168.1.23</small></div></div>
+<div class="main"><div class="left">
+<div class="row"><div class="k d">⏻ Aus</div><div class="k">Quelle</div><div class="k">123</div></div>
+<div class="pad"><div></div><div class="k">⌃</div><div></div><div class="k">‹</div><div class="ok">OK</div><div class="k">›</div><div></div><div class="k">⌄</div><div></div></div>
+<div class="row"><div class="k">↩ Zurück</div><div class="k">⌂ Start</div><div class="k">🔇︎</div></div>
+<div class="row"><div class="k">Prog –</div><div class="k">Prog +</div></div>
+<div class="row"><div class="k">Tastatur</div><div class="k">Touchpad</div></div>
+</div><div class="vol">+<div class="lines"><div class="v">±0</div></div>–</div></div>
+<div class="hint">Rad mit dem Daumen schieben: lauter oder leiser.</div>
+</div><div class="tab"><div class="on"><i></i>Fernbedienung</div><div><i></i>Tafel</div><div><i></i>Apps</div><div><i></i>Geräte</div><div><i></i>Ich</div></div></div></div>
+
+<div><div class="cap">1 · Fernbedienung (dunkel)</div>
+<div class="ph dark"><div class="top"></div><div class="in">
+<div class="lbl">Fernseher</div>
+<div class="seg"><div class="on"><span class="dot"></span>Wohnzimmer</div><div>Küche</div></div>
+<div class="st"><span class="dot" style="margin-top:6px"></span><div><b>LG OLED65C3 hört dich – 40 ms</b><small>192.168.1.23</small></div></div>
+<div class="main"><div class="left">
+<div class="row"><div class="k d">⏻ Aus</div><div class="k">Quelle</div><div class="k">123</div></div>
+<div class="pad"><div></div><div class="k">⌃</div><div></div><div class="k">‹</div><div class="ok">OK</div><div class="k">›</div><div></div><div class="k">⌄</div><div></div></div>
+<div class="row"><div class="k">↩ Zurück</div><div class="k">⌂ Start</div><div class="k">🔇︎</div></div>
+<div class="row"><div class="k">Prog –</div><div class="k">Prog +</div></div>
+<div class="row"><div class="k">Tastatur</div><div class="k">Touchpad</div></div>
+</div><div class="vol">+<div class="lines"><div class="v">+3</div></div>–</div></div>
+</div><div class="tab"><div class="on"><i></i>Fernbedienung</div><div><i></i>Tafel</div><div><i></i>Apps</div><div><i></i>Geräte</div><div><i></i>Ich</div></div></div></div>
+
+<div><div class="cap">2 · Geräte</div>
+<div class="ph"><div class="top"></div><div class="in">
+<h1>Geräte</h1><div class="lbl">Meine Fernseher</div>
+<div class="card">
+<div class="dev"><div class="c on"></div><div><b>Wohnzimmer</b><small>LG OLED65C3</small><div class="links"><span style="color:var(--sub)">In Gebrauch</span><span>Umbenennen</span><span style="color:var(--warn)">Entfernen</span></div></div></div>
+<div class="dev"><div class="c"></div><div><b>Küche</b><small>Samsung QE43Q60B</small><div class="links"><span>Benutzen</span><span>Umbenennen</span><span style="color:var(--warn)">Entfernen</span></div></div></div>
+</div>
+<div class="pill">Fernseher im WLAN suchen</div>
+<div class="k" style="flex:none">Typenschild fotografieren</div>
+</div><div class="tab"><div><i></i>Fernbedienung</div><div><i></i>Tafel</div><div><i></i>Apps</div><div class="on"><i></i>Geräte</div><div><i></i>Ich</div></div></div></div>
+
+<div><div class="cap">3 · Typenschild-Ergebnis</div>
+<div class="ph"><div class="top"></div><div class="in">
+<div class="lbl">Typenschild gelesen</div>
+<div class="verd"><i></i>Geht mit Zapuno</div>
+<div class="card"><div class="fact"><span>Marke</span><span>Samsung</span></div><div class="fact"><span>Modell</span><span>QE43Q60B</span></div><div class="fact" style="border:0"><span>Baujahr</span><span>2022</span></div></div>
+<div class="card"><b>So geht's</b><ol class="steps"><li>Fernseher einschalten, gleiches WLAN.</li><li>„Gerät suchen“ tippen.</li><li>Am Fernseher „Zulassen“ wählen.</li></ol></div>
+<div style="flex:1"></div><div class="pill">Gerät suchen</div>
+</div><div class="tab"><div><i></i>Fernbedienung</div><div><i></i>Tafel</div><div><i></i>Apps</div><div class="on"><i></i>Geräte</div><div><i></i>Ich</div></div></div></div>
+</body></html>

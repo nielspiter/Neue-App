@@ -47,11 +47,11 @@ struct CheckView: View {
         HStack(alignment: .top, spacing: 14) {
             VStack(spacing: 0) {
                 Lamp(state: lamp(line.status), size: 18)
-                if !last { Rectangle().fill(Palette.ink).frame(width: Palette.rule).frame(maxHeight: .infinity) }
+                if !last { Rectangle().fill(Palette.hair).frame(width: Palette.rule).frame(maxHeight: .infinity) }
             }
             .frame(width: 18)
             VStack(alignment: .leading, spacing: 3) {
-                Text("\(n) · " + T(line.key)).font(StyleFont.label(16)).textCase(.uppercase).foregroundStyle(Palette.ink)
+                Text("\(n) · " + T(line.key)).font(StyleFont.label(16)).foregroundStyle(Palette.ink)
                 Text(line.ms.map { T(line.detailKey) + " · \($0) ms" } ?? T(line.detailKey))
                     .font(StyleFont.text(15)).foregroundStyle(Palette.sub)
             }

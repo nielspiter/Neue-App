@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Typenschild fotografieren → „Prüfschein“ (Platz 1): Foto, Marke/Modell/Baujahr mit Sicherheitsstufe,
-/// Urteils-Stempel (geht / unsicher / noch nicht / geht nicht) und die genaue Einstellung in wenigen Schritten.
+/// Urteil in Klartext (geht / unsicher / noch nicht / geht nicht) und die genaue Einstellung in wenigen Schritten.
 struct LabelScanView: View {
     @Environment(AppNav.self) private var nav
 
@@ -33,7 +33,7 @@ struct LabelResultView: View {
                 if isDemo { Text(T("label.demo")).font(StyleFont.text(15)).foregroundStyle(Palette.accent) }
                 if let image {
                     Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 200)
-                        .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                         .accessibilityHidden(true)
                 }
                 stamp
@@ -69,24 +69,22 @@ struct LabelResultView: View {
         .stellwerkBackground()
     }
 
-    /// Urteils-Stempel: groß, eckig, gedreht wie ein Prüfstempel.
+    /// Urteil groß in Klartext mit farbigem Punkt (statt Stempel, Projektstandard Design).
     private var stamp: some View {
         let pair: (key: String, color: Color) = switch result.verdict {
         case .yes: ("label.verdict.yes", Palette.ok)
-        case .unsure: ("label.verdict.unsure", Palette.accent)
-        case .notYet: ("label.verdict.notYet", Palette.accent)
+        case .unsure: ("label.verdict.unsure", Palette.caution)
+        case .notYet: ("label.verdict.notYet", Palette.caution)
         case .no: ("label.verdict.no", Palette.warn)
         }
         let key = pair.key, color = pair.color
-        return Text(T(key))
-            .font(StyleFont.label(24))
-            .textCase(.uppercase)
-            .foregroundStyle(color)
-            .padding(.horizontal, 14).padding(.vertical, 8)
-            .overlay(Rectangle().stroke(color, lineWidth: 3))
-            .rotationEffect(.degrees(-3))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
+        return HStack(spacing: 10) {
+            Circle().fill(color).frame(width: 12, height: 12)
+            Text(T(key)).font(StyleFont.label(24)).foregroundStyle(Palette.ink)
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
     }
 
     private var retakeTitle: String {
@@ -101,7 +99,7 @@ struct LabelResultView: View {
 
     private func fact(_ label: String, _ value: String) -> some View {
         HStack {
-            Text(label).font(StyleFont.label(13)).textCase(.uppercase).foregroundStyle(Palette.sub)
+            Text(label).font(StyleFont.label(13)).foregroundStyle(Palette.sub)
             Spacer()
             Text(value).font(StyleFont.number(16)).foregroundStyle(Palette.ink)
         }

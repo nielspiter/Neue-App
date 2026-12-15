@@ -51,7 +51,7 @@ struct DevicesView: View {
         }
     }
 
-    /// Gleisplan: senkrechte Linie, jede Station ein Quadrat mit Raum und Modell.
+    /// Geräteliste als feine Zeitleiste: jede Station ein Punkt (grün = in Gebrauch) mit Raum und Modell.
     private var track: some View {
         VStack(alignment: .leading, spacing: 0) {
             FieldTitle(text: T("devices.mine"))
@@ -59,14 +59,14 @@ struct DevicesView: View {
                 let on = d.id == store.current?.id
                 HStack(alignment: .top, spacing: 14) {
                     VStack(spacing: 0) {
-                        Rectangle().fill(Palette.ink).frame(width: Palette.rule, height: 12)
-                        Rectangle().fill(on ? Palette.accent : Palette.card).frame(width: 18, height: 18)
-                            .overlay(Rectangle().stroke(Palette.ink, lineWidth: 2))
-                        Rectangle().fill(Palette.ink).frame(width: Palette.rule).frame(maxHeight: .infinity)
+                        Rectangle().fill(Palette.hair).frame(width: Palette.rule, height: 12)
+                        Circle().fill(on ? Palette.accent : Palette.card).frame(width: 16, height: 16)
+                            .overlay(Circle().stroke(on ? Palette.accent : Palette.sub.opacity(0.5), lineWidth: 1.5))
+                        Rectangle().fill(Palette.hair).frame(width: Palette.rule).frame(maxHeight: .infinity)
                     }
                     .frame(width: 18)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(d.name).font(StyleFont.label(20)).textCase(.uppercase).foregroundStyle(Palette.ink)
+                        Text(d.name).font(StyleFont.label(20)).foregroundStyle(Palette.ink)
                         Text(d.subtitle).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                         Text(d.host).font(StyleFont.number(12)).foregroundStyle(Palette.sub)
                         HStack(spacing: 14) {
@@ -126,7 +126,7 @@ struct DevicesView: View {
                     .font(StyleFont.number(17))
                     .foregroundStyle(Palette.ink)
                     .padding(10)
-                    .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                 Button(T("devices.manual.check")) { Task { await checkManual() } }
                     .font(StyleFont.label(14)).foregroundStyle(Palette.accent)
                     .disabled(!LocalNet.isValidIPv4(manualIP))
@@ -142,8 +142,8 @@ struct DevicesView: View {
             Text(T("devices.allowOnTV")).font(StyleFont.text(16, bold: true)).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
         }
         .padding(24)
-        .background(Palette.card)
-        .overlay(Rectangle().stroke(Palette.accent, lineWidth: 2))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.accent, lineWidth: 2))
         .padding(32)
     }
 

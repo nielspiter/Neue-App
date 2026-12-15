@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Fünf Bereiche mit eigener Stelltisch-Leiste unten (Wörter, gelber Strich über dem aktiven Bereich, kein Kamera-Mittelknopf).
+/// Fünf Bereiche mit eigener Leiste unten (Wörter, grüner Punkt über dem aktiven Bereich, kein Kamera-Mittelknopf).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(TVStore.self) private var store
@@ -39,11 +39,9 @@ struct RootView: View {
                     nav.tab = tab
                 } label: {
                     VStack(spacing: 8) {
-                        Rectangle().fill(on ? Palette.accent : Color.clear).frame(width: 22, height: 4)
+                        Circle().fill(on ? Palette.accent : Color.clear).frame(width: 6, height: 6)
                         Text(T(tab.titleKey))
                             .font(StyleFont.label(14))
-                            .textCase(.uppercase)
-                            .tracking(0.8)
                             .foregroundStyle(on ? Palette.ink : Palette.sub)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -53,13 +51,10 @@ struct RootView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
-                if tab != AppNav.Tab.allCases.last {
-                    Rectangle().fill(Palette.hair).frame(width: 1, height: 26)
-                }
             }
         }
         .padding(.bottom, 4)
-        .background(Palette.bg)
-        .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: Palette.rule) }
+        .background(Palette.card.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
 }

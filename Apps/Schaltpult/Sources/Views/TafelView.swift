@@ -58,13 +58,13 @@ struct TafelView: View {
         HStack(spacing: 10) {
             Image(systemName: unlocked ? "lock.open" : "lock")
             Text(unlocked ? T("tafel.unlocked") : (holding ? T("tafel.holding") : T("tafel.locked")))
-                .font(StyleFont.label(14)).textCase(.uppercase)
+                .font(StyleFont.label(14))
             Spacer()
         }
         .padding(12)
         .foregroundStyle(Palette.ink)
-        .background(unlocked ? Palette.card : Palette.tint)
-        .overlay(Rectangle().stroke(unlocked ? Palette.accent : Palette.hair, lineWidth: unlocked ? 2 : 1))
+        .background(unlocked ? Palette.card : Palette.tint, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(unlocked ? Palette.accent : Palette.hair, lineWidth: unlocked ? 2 : 1))
         .onLongPressGesture(minimumDuration: 2, pressing: { holding = $0 }) {
             unlocked = true
             UINotificationFeedbackGenerator().notificationOccurred(.success)

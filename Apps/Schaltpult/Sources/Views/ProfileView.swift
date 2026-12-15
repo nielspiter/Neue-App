@@ -22,7 +22,7 @@ struct ProfileView: View {
                         Label(T("check.title"), systemImage: "checklist")
                     }
                 } header: {
-                    Text(T("tab.me")).font(StyleFont.label(30)).foregroundStyle(Palette.ink).textCase(.uppercase)
+                    Text(T("tab.me")).font(StyleFont.label(30)).foregroundStyle(Palette.ink)
                 }
                 Section {
                     NavigationLink { DataSheetView() } label: {

@@ -21,7 +21,7 @@ struct KeyboardView: View {
                         .font(StyleFont.text(18))
                         .foregroundStyle(Palette.ink)
                         .padding(12)
-                        .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                     PultKey(T("kb.send"), lit: !text.isEmpty) { send() }.frame(width: 96)
                 }
                 if store.current?.brand == .androidTV {
@@ -63,9 +63,9 @@ struct KeyboardView: View {
             while y <= size.height { ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(Palette.hair)); y += step }
         }
         .frame(maxWidth: .infinity, minHeight: 240)
-        .background(Palette.card)
-        .overlay(Rectangle().stroke(Palette.ink, lineWidth: 2))
-        .overlay(Text(T("kb.padHint")).font(StyleFont.label(13)).textCase(.uppercase).foregroundStyle(Palette.sub))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
+        .overlay(Text(T("kb.padHint")).font(StyleFont.label(13)).foregroundStyle(Palette.sub))
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 18).onEnded { v in
             let dx = v.translation.width, dy = v.translation.height
