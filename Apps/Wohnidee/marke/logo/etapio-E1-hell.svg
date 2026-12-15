@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#ECEEEF"/>
+  <g fill="#2B3BE8">
+    <rect x="281" y="200" width="92" height="112"/>
+    <circle cx="327" cy="366" r="110"/>
+  </g>
+  <path fill="#14161A" fill-rule="evenodd" d="
+    M178 476 H476 V178 H846 V846 H178 Z
+    M548 250 H774 V476 H548 Z
+    M250 548 H476 V774 H250 Z
+    M548 548 H774 V774 H548 Z"/>
+</svg>

@@ -25,3 +25,4 @@ Format: Zeit (Wien) · Konto · Anweisung wörtlich · Ergebnis
 - 2026-12-15 ca. 02:22 Wien · Konto 2 (Teil 2) · Neue Funktion „Stil aus einem Foto“: Stil-Auswahl-Zeile, zweites Foto als Vorbild (auch aus der Mediathek), keine Sofort-Auswertung nach dem ersten Foto; Proxy-Rezept interior liest style_source=photo (Test ergänzt, 96/96 grün, tsc ok); Datenblatt, Datenschutzseite und „Was wird übertragen?“ ergänzt; 4 Texte × 8 Sprachen; App nicht kompiliert.
 - 2026-12-15 ca. 02:23 Wien · Konto 2 (Teil 2) · Erster Prüflauf: scripts/aktive_apps.txt auf diesem Zweig nur „Wohnidee“ (BAUHANDBUCH, beim Einmischen nicht übernehmen); Push ohne [skip ci].
 - 2026-12-15 ca. 02:34 Wien · Konto 2 (Teil 2) · Erster Prüflauf 49437807275 grün: Wohnidee baut, Tests bestanden.
+- 2026-12-15 ca. 03:16 Wien · Konto 2 (Teil 2) · Logo entschieden: Stufenregal mit Vase (Astra E 22/25, Claude blind S 20/25 Platz 1) → App-Symbol hell + dunkel gesetzt; Astra-Runde 2 eingereiht.

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024">
+  <title>Etapio – Stufenregal</title>
+
+  <rect width="1024" height="1024" fill="#ECEEEF"/>
+
+  <!-- Vase: organischer Kontrast zur Grundrissgeometrie -->
+  <path fill="#2B3BE8" d="
+    M272 196
+    H388
+    C372 237 373 253 398 274
+    C438 308 451 348 440 393
+    C432 427 414 457 392 483
+    H268
+    C246 457 228 427 220 393
+    C209 348 222 308 262 274
+    C287 253 288 237 272 196
+    Z"/>
+
+  <!-- Stufenregal: drei gleich große Fächer -->
+  <path fill="#14161A" fill-rule="evenodd" d="
+    M178 481
+    H481
+    V178
+    H846
+    V846
+    H178
+    Z
+
+    M543 240
+    H784
+    V481
+    H543
+    Z
+
+    M240 543
+    H481
+    V784
+    H240
+    Z
+
+    M543 543
+    H784
+    V784
+    H543
+    Z"/>
+</svg>
