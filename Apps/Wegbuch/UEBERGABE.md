@@ -4,6 +4,9 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~05:15 Wien (Konto 2, Teil 7): **`OdometerField` angeglichen**: Einheit über `T("unit.km")` (wie `KmField`), VoiceOver liest den Feldtitel.
+  **Annahme:** In Formularen (Fahrt-Blatt, Aufteilen, Fahrzeug) bleibt die kompakte Zeile; die große `KmField`-Zahl (46 pt) gehört auf Anzeigen und
+  eigene Blätter (Tachostand, Ersteinrichtung) – sonst sprengt sie die Formularzeilen. Erst nach den Bildschirmfotos des ersten Prüflaufs neu prüfen.
 - 15.12.2026 ~05:10 Wien (Konto 2, Teil 7): **Berichts-Mitteilung öffnet den Bericht** (nicht kompiliert): `NotificationRelay` reicht jetzt auch die Kennung der
   Mitteilung weiter; beginnt sie mit `wegbuch.report`, setzt `TripNotifier.openReport`; RootView schließt offene Blätter, wählt den Vormonat
   (`ReportView.previousMonthIndex` = 2) und springt in den Bericht. `ReportView.choice` ist dafür ein `@Binding` (aus RootView `reportChoice`).

@@ -385,8 +385,10 @@ struct OdometerField: View {
                     .multilineTextAlignment(.trailing)
                     .font(W.font(.rowTitle).monospacedDigit())
                     .frame(maxWidth: 140)
-                // Buchfalz: kleine Einheit in Nebentextgrau wie bei KmField.
-                Text("km").weg(.note).foregroundStyle(W.mute)
+                    .accessibilityLabel(title)
+                // Buchfalz: kleine Einheit in Nebentextgrau wie bei KmField (gleicher Text, übersetzt).
+                Text(T("unit.km")).weg(.note).foregroundStyle(W.mute)
+                    .accessibilityHidden(true)
                 if scannable {
                     OdoScanButton(value: $value, hint: scanHint, note: $scanNote, iconOnly: true)
                 }
