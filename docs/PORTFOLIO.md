@@ -52,11 +52,11 @@ Bau in der CI: `scripts/aktive_apps.txt` steuert nur, was die CI baut, und ist k
 Sammelzweig trägt sie der Anforderungs-Strang (seit 4.12. abends nur GainPlate); auf einem App-Zweig nennt
 sie nur die eigene App (Handbuch Schritt 5).
 
-## Neu aufgenommen (Inhaber, 15.12.2026, ~21:17 Wien): vier Pharmazie-Apps
+## App-Ideen im Standby (Inhaber, 15.12.2026, ~21:21 Wien): vier Pharmazie-Apps
 
-Der Inhaber hat beide Ideen ausdrücklich in die App-Programmierung aufgenommen. Sie zählen ab jetzt zu den Apps (47 statt 43).
+**STANDBY:** Mögliche App-Ideen, NICHT bauen. Pläne, Steckbriefe und Arbeitspakete dürfen erstellt und verbessert werden; Bau oder Fertigstellung nur auf ausdrückliches Ja des Inhabers. Sie zählen nicht zu den 43 Apps.
 Ziel: innovative Apps mit Pharmazie-Fachwissen, geeignet für Gründerförderung (EXIST über die Uni Bonn).
-Bau frühestens nach der Pause (Mi 16.12. 11:00 Wien), vorher Standardabfrage `koordination/INNOVATIONS_CHECKLISTE.md` beantworten.
+Vor jedem späteren Bau: Standardabfrage `koordination/INNOVATIONS_CHECKLISTE.md` beantworten.
 Steckbrief: `koordination/projektordner/nachschub/PHARMA_IDEEN_STECKBRIEF.md`. Hürden: `koordination/HUERDEN.md` (15.12.2026).
 
 | App (Arbeitsname) | Kurz | Erster Schritt | Hürde |

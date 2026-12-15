@@ -442,7 +442,7 @@ Herkunft: Gespräch mit dem Inhaber am 15.12.2026 über eine mögliche UG und Gr
 Gründungsstipendium Mecklenburg-Vorpommern). Fördergeber verlangen eine innovative Idee mit eigenem Fachwissen; ein
 weiterer Kalorienzähler reicht dafür nicht. Der Inhaber ist Pharmaziestudent, das ist der Vorsprung. Beide Ideen hat
 der Inhaber ausdrücklich aufgenommen. Sie stehen außerhalb der Punkte-Rangliste und werden nicht nach der Zieh-Regel,
-sondern nach seiner Entscheidung gezogen. Noch nicht bewertet, nicht gebaut (Pause bis 16.12. 11:00 gilt).
+sondern nach seiner Entscheidung gezogen. STANDBY: nur Planung, kein Bau ohne ausdrückliches Ja des Inhabers. Dazu P3 Tabletten-Check Pflege und P4 Lieferengpass-Assistent, siehe PHARMA_IDEEN_STECKBRIEF.md.
 
 ### P1. Essen-und-Medikamente-Abgleich (Arbeitsname)
 

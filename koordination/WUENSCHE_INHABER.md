@@ -17,7 +17,7 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Pause aller Coding-Projekte bis Mi 16.12. 11:00 Wien; danach Hauptarbeit Konto 1 (neue Tokens), Konto 2 unterstützt.
 - Projektseite: Fortschritt in %, Stunden, Recherche-Spalte, Aufgaben, Ergebnisse, Branchenführer, Apple-Login/iCloud/Web; regelmäßig aktualisieren.
 
-## Apps (47) und Projekte
+## Apps (43) und Projekte
 - 20 + 23 Apps aus dem Branchenreport, gleiches Verfahren; „Familie orten“ ausgenommen; Getrennte Eltern nur Daten auf dem Gerät.
 - Milchglas wie die Apps. Apotheken-Gehirn und KI-Baukasten: Design bleibt, nur Funktionslogik recherchieren/nachbauen; Baukasten nur Apotheke + Friseur (Elektro pausiert).
 - Jede App: internationaler Name, 8 Sprachen (DE EN FR ES IT PT NL PL) mit Sprachumschalter, eigener Nutzen (Apple 4.3).
@@ -25,6 +25,7 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - 15.12.2026 ~21:16 Wien · Standardabfrage für JEDE App: koordination/INNOVATIONS_CHECKLISTE.md vor dem Bau beantworten (Problem, Betroffene, Fehler, Lösung, Nutzen, Aufwand, Kosten, Dauer + Innovations-Ergänzungen)
 - 15.12.2026 ~21:17 Wien · Pharmazie-Apps P1 (Essen-und-Medikamente-Abgleich) und P2 (KI-Beratungshilfe Apotheke) in die App-Programmierung aufgenommen (docs/PORTFOLIO.md), Bau nach der Pause
 - 15.12.2026 ~21:20 Wien · P3 Tabletten-Check Pflege und P4 Lieferengpass-Assistent ebenfalls aufgenommen; Annahme: Claude programmiert alles selbst, Lizenzen werden gekauft; Arbeitspakete: koordination/projektordner/nachschub/PHARMA_ARBEITSPAKETE.md
+- 15.12.2026 ~21:21 Wien · Pharmazie-Ideen P1–P4 nur STANDBY als App-Ideen (docs/PORTFOLIO.md): Pläne ja, nicht bauen/fertigstellen ohne ausdrückliches Ja; ersetzt die Aufnahme in die App-Programmierung von 21:17/21:20
 
 ## Recherche
 - Videos: Bremse 250 $ bleibt (14.12. 23:10) – alle bisher ausgewerteten Videos (meist 30–53 je App) reichen; Lücken kostenlos per Internet-Recherche. (Früher: 75 je App), Bildschirm-Katalog, Internet (App Store DE/US, Hilfeseiten, ≥ 40 Bewertungen, Tests, Foren).

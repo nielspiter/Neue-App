@@ -2,7 +2,7 @@
 
 Annahme des Inhabers: Claude programmiert alles selbst (stärkstes Modell für Konzept und Prüfung), Lizenzen werden gekauft.
 Design ist hier bewusst ausgeklammert. Zeiten = Arbeitstage Claude, grobe Schätzung. [I] = braucht den Inhaber (Geld, Vertrag, Recht).
-Bau erst nach der Pause (ab Mi 16.12. 11:00 Wien). Vor Bau: Standardabfrage `koordination/INNOVATIONS_CHECKLISTE.md`.
+**STANDBY (Inhaber 15.12.2026 21:21): nur Planung, kein Bau ohne ausdrückliches Ja.** Vor Bau: Standardabfrage `koordination/INNOVATIONS_CHECKLISTE.md`.
 
 ## Gemeinsame Grundlage für alle vier (einmal bauen)
 
