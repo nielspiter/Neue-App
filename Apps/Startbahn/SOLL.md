@@ -42,6 +42,7 @@ Verspätung oder Ausfall sofort, ob und wie viel Entschädigung zusteht (EU 261)
 | V1 | **Fluggastrechte-Prüfer** (EU 261): Betrag, Begründung, Frist (DE: 3 Jahre zum Jahresende), Schreiben zum Kopieren | Rechner-Tests |
 | V2 | **Umsteige-Zeitstreifen**: Puffer zwischen zwei Flügen, Ampel „knapp/gut“ | Bildschirmfoto |
 | V3 | Deutsch + 7 Sprachen, ohne Konto, Daten auf dem Handy | Datenblatt |
+| V4 | **Bordkarte scannen** auf dem Gerät (IATA-Strichcode, Kamera oder Bildschirmfoto), Name wird nie übernommen | `BoardingPassTests` |
 
 ## 7. Vermeiden
 Werbung; Konto-Pflicht; Mail-Postfach-Zugriff; erfundene Zeiten; Rechtsberatung versprechen; Wochenabo.
@@ -62,7 +63,7 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
 - Keine weichen Schattenkarten, keine 2×2-Zahlenkacheln, kein Symbol im farbigen Kreis, keine Begrüßung, kein Fortschrittsring,
   keine Verläufe/Glas, keine Emoji, keine zentrierten Leer-Zustände.
 - Eigene Markenzeichen (Runde 2): **große, leichte Abflugzeit** mit feiner Ziffernfuge und **helle Bordkarte** mit feiner Perforation
-  (Schatten statt Rahmen); eigenes Schriftbild (Geist Light/Regular/SemiBold), Grundstil „Höhenluft“ aus 3 Claude- und ≥ 3 Astra-Stilen,
+  (Schatten statt Rahmen); Stand 15.12.: Grundstil „Taktlinie“ (Onest/Outfit, Zweistrich-Doppelpunkt) ersetzt „Höhenluft“ (Astra: KI-Look),
   Prüfung blind durch Unter-Agent und Astra.
 
 ## Grundstil leicht und modern (Inhaber 14.12.2026, SOLL.md Nachträge 22:55 und 23:00, Sperrkriterium)
@@ -70,3 +71,12 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
   Onest (Text) / Outfit (Zahlen, Titel); große leichte Zeiten mit Zweistrich-Doppelpunkt; Umstieg als maßstäbliche Zeitachse; feine Linien, dezente Schatten.
 - Verboten: Beige/Creme/Papier, Serifen-Titel, Stempel, dunkle Bänder und Kästen, dicke Rahmen, Retro/Etiketten. Runde 1 „Bordkarte“ ist deshalb ersetzt (`entwuerfe/alt/`).
 - Prüfung: `entwuerfe/gen2.py` prüft den Hintergrund automatisch gegen den Beige-Bereich; Blindfrage „leicht und modern? KI-/Claude-Look?“ an Unter-Agent und Astra.
+
+## Marke und Gestaltung (SOLL.md Nachtrag 19:50)
+- **Name:** Avinota („Aviation“ + „Nota“ = Notiz, Aufzeichnung: das persönliche Verzeichnis der eigenen Flüge, Astra), in allen 8 Sprachen gleich gesprochen, keine unangenehme Bedeutung bekannt.
+  Gemeinsam mit Astra gewählt (15.12.); Paxly war vergeben; Ersatz JetFolio. Vorprüfung ohne Treffer, amtliche Recherche = Hürde (`marke/namen.md`).
+- **Markenidee:** „Ihre Zeit im Blick – und Ihr Recht dazu.“ Zeit ist das Thema jeder Reise: große ruhige Zeiten, Puffer als Zeitachse,
+  und wenn die Zeit schiefgeht, der Betrag, der zusteht.
+- **Symbol:** Fallblatt-„A“ in Outfit Light mit feiner Fuge und zwei Himbeer-Strichen (`marke/symbol-avinota.svg`, Astra-Idee).
+- **Markenzeichen in der App:** Zweistrich-Doppelpunkt in allen Zeiten; Umstieg als maßstäbliche Zeitachse; Betrag im Rechte-Reiter in Himbeere.
+- **Ton:** Sie-Form, ruhig, sachlich, „voraussichtlich“ statt Versprechen; nie „Live“, solange Beispieldaten laufen.
