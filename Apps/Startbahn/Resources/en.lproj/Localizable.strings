@@ -9,6 +9,7 @@
 "action.done" = "Done";
 "action.delete" = "Delete";
 "delete.confirm" = "Delete this flight?";
+"day.yesterday" = "Yesterday";
 "day.today" = "Today";
 "day.tomorrow" = "Tomorrow";
 "sample.tag" = "SAMPLE";
@@ -47,7 +48,7 @@
 "add.number" = "Flight number";
 "add.number.hint" = "e.g. LH 400";
 "add.day" = "Day";
-"add.otherDay" = "other day";
+"add.otherDay" = "Other day";
 "add.found" = "Found";
 "add.none" = "Nothing found for %@ on this day. You can enter the flight by hand.";
 "add.button" = "Add";

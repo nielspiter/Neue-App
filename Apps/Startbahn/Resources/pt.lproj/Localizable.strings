@@ -9,6 +9,7 @@
 "action.done" = "Concluído";
 "action.delete" = "Apagar";
 "delete.confirm" = "Apagar este voo?";
+"day.yesterday" = "Ontem";
 "day.today" = "Hoje";
 "day.tomorrow" = "Amanhã";
 "sample.tag" = "EXEMPLO";
@@ -47,7 +48,7 @@
 "add.number" = "Número do voo";
 "add.number.hint" = "ex.: LH 400";
 "add.day" = "Dia";
-"add.otherDay" = "outro dia";
+"add.otherDay" = "Outro dia";
 "add.found" = "Encontrado";
 "add.none" = "Nada encontrado para %@ neste dia. Pode introduzir o voo à mão.";
 "add.button" = "Adicionar";
@@ -127,14 +128,14 @@
 "rights.check.cause" = "Motivo da companhia";
 "rights.ask" = "perguntar";
 "rights.askNote" = "A carta pergunta também o motivo.";
-"rights.deadline" = "Prazo (Alemanha)";
+"rights.deadline" = "Prazo (referência Alemanha)";
 "rights.deadlineNote" = "Na Alemanha, 3 anos a contar do fim do ano do voo. Noutros países há outros prazos.";
 "rights.copy" = "Copiar carta à companhia";
 "rights.copied" = "Copiado: cole no formulário da companhia";
 "rights.markClaimed" = "Marcar como reclamado";
 "rights.unmarkClaimed" = "Ainda não reclamado";
 "rights.correct" = "Corrigir dados";
-"rights.disclaimer" = "Não é aconselhamento jurídico. O resultado é uma estimativa segundo o Regulamento UE 261/2004. Com mau tempo ou greve de controladores, em regra não há direito.";
+"rights.disclaimer" = "Não é aconselhamento jurídico. O resultado é uma estimativa segundo o Regulamento UE 261/2004. Se houve circunstâncias extraordinárias depende de cada caso.";
 "letter.delayed" = "chegou ao destino com %@ de atraso";
 "letter.cancelled" = "foi cancelado";
 "letter.denied" = "partiu sem mim contra a minha vontade (embarque recusado)";

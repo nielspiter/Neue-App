@@ -9,6 +9,7 @@
 "action.done" = "Fine";
 "action.delete" = "Elimina";
 "delete.confirm" = "Eliminare questo volo?";
+"day.yesterday" = "Ieri";
 "day.today" = "Oggi";
 "day.tomorrow" = "Domani";
 "sample.tag" = "ESEMPIO";
@@ -47,7 +48,7 @@
 "add.number" = "Numero di volo";
 "add.number.hint" = "es. LH 400";
 "add.day" = "Giorno";
-"add.otherDay" = "altro giorno";
+"add.otherDay" = "Altro giorno";
 "add.found" = "Trovato";
 "add.none" = "Nessun risultato per %@ in questo giorno. Può inserire il volo a mano.";
 "add.button" = "Aggiungi";
@@ -127,14 +128,14 @@
 "rights.check.cause" = "Motivo della compagnia";
 "rights.ask" = "chiedere";
 "rights.askNote" = "La lettera chiede anche il motivo.";
-"rights.deadline" = "Termine (Germania)";
+"rights.deadline" = "Termine (valore indicativo Germania)";
 "rights.deadlineNote" = "In Germania 3 anni dalla fine dell'anno del volo. In altri paesi valgono altri termini.";
 "rights.copy" = "Copia lettera alla compagnia";
 "rights.copied" = "Copiato: incollalo nel modulo della compagnia";
 "rights.markClaimed" = "Segna come richiesto";
 "rights.unmarkClaimed" = "Non ancora richiesto";
 "rights.correct" = "Correggi dati";
-"rights.disclaimer" = "Non è consulenza legale. Il risultato è una stima secondo il regolamento UE 261/2004. Con maltempo o sciopero dei controllori di solito il diritto decade.";
+"rights.disclaimer" = "Non è consulenza legale. Il risultato è una stima secondo il regolamento UE 261/2004. Se vi fossero circostanze eccezionali dipende dal singolo caso.";
 "letter.delayed" = "è arrivato a destinazione con %@ di ritardo";
 "letter.cancelled" = "è stato cancellato";
 "letter.denied" = "è partito senza di me contro la mia volontà (imbarco negato)";

@@ -23,7 +23,8 @@ struct AddFlightView: View {
     private var days: [Date] {
         let cal = Calendar.current
         let today = cal.startOfDay(for: .now)
-        return (0..<3).compactMap { cal.date(byAdding: .day, value: $0, to: today) }
+        // Gestern (gelandeter Flug fürs Logbuch/Rechte) bis 6 Tage voraus (Astra-Runde 2, Punkt 7: größere Datumswahl).
+        return (-1..<7).compactMap { cal.date(byAdding: .day, value: $0, to: today) }
     }
 
     var body: some View {
@@ -45,18 +46,28 @@ struct AddFlightView: View {
                         .accessibilityIdentifier("flightNumber")
 
                     FieldLabel(text: T("add.day")).padding(.top, 14)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(days, id: \.self) { d in chip(label(d), on: Calendar.current.isDate(d, inSameDayAs: day)) { day = d; search() } }
-                            chip(isOtherDay ? day.shortDay : T("add.otherDay"), on: isOtherDay) { showDatePicker = true }
+                    ScrollViewReader { proxy in
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(days, id: \.self) { d in
+                                    dayCard(top: label(d), date: d.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)),
+                                            on: Calendar.current.isDate(d, inSameDayAs: day)) { day = d; showDatePicker = false; search() }
+                                        .id(d)
+                                }
+                                dayCard(top: T("add.otherDay"), date: isOtherDay ? day.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)) : nil,
+                                        on: isOtherDay) { withAnimation(.snappy) { showDatePicker.toggle() } }
+                            }
+                            .padding(.vertical, 6)
                         }
-                        .padding(.vertical, 6)
+                        .onAppear {
+                            if let today = days.first(where: { Calendar.current.isDateInToday($0) }) { proxy.scrollTo(today, anchor: .leading) }
+                        }
                     }
                     if showDatePicker {
                         DatePicker(T("add.day"), selection: $day, displayedComponents: .date)
                             .datePickerStyle(.graphical)
                             .tint(Palette.accent)
-                            .onChange(of: day) { _, _ in showDatePicker = false; search() }
+                            .onChange(of: day) { _, _ in if showDatePicker { showDatePicker = false; search() } }
                     }
 
                     if !searched.isEmpty {
@@ -83,19 +94,40 @@ struct AddFlightView: View {
     private var isOtherDay: Bool { !days.contains { Calendar.current.isDate($0, inSameDayAs: day) } }
 
     private func label(_ d: Date) -> String {
-        Calendar.current.isDateInToday(d) ? T("day.today") : Calendar.current.isDateInTomorrow(d) ? T("day.tomorrow") : d.shortDay
+        let cal = Calendar.current
+        if cal.isDateInToday(d) { return T("day.today") }
+        if cal.isDateInTomorrow(d) { return T("day.tomorrow") }
+        if cal.isDateInYesterday(d) { return T("day.yesterday") }
+        return d.formatted(.dateTime.weekday(.abbreviated).locale(AppLang.locale))
     }
 
-    private func chip(_ text: String, on: Bool, action: @escaping () -> Void) -> some View {
+    /// Tageskarte: oben „Heute“/„Morgen“/Wochentag, darunter groß das Datum; Daumen-gerechte 64 × 68 pt.
+    private func dayCard(top: String, date: String?, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(text)
-                .font(Typo.text(13, .semibold, .footnote))
-                .padding(.horizontal, 13).padding(.vertical, 8)
-                .foregroundStyle(on ? Palette.onAccent : Palette.ink)
-                .background(on ? Palette.accent : Palette.card, in: Capsule())
-                .overlay(Capsule().stroke(on ? Palette.accent : Palette.hair, lineWidth: 1))
+            VStack(spacing: 4) {
+                Text(top)
+                    .font(Typo.text(12, .regular, .caption))
+                    .foregroundStyle(on ? Palette.onAccent.opacity(0.85) : Palette.muted)
+                    .lineLimit(1)
+                if let date {
+                    Text(date)
+                        .font(Typo.text(17, .semibold, .headline))
+                        .foregroundStyle(on ? Palette.onAccent : Palette.ink)
+                        .lineLimit(1)
+                } else {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 17, weight: .regular))
+                        .foregroundStyle(on ? Palette.onAccent : Palette.ink)
+                }
+            }
+            .padding(.horizontal, 12)
+            .frame(minWidth: 64, minHeight: 68)
+            .background(on ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Palette.accent : Palette.hair, lineWidth: 1))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 

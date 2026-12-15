@@ -9,6 +9,7 @@
 "action.done" = "Klaar";
 "action.delete" = "Verwijderen";
 "delete.confirm" = "Deze vlucht verwijderen?";
+"day.yesterday" = "Gisteren";
 "day.today" = "Vandaag";
 "day.tomorrow" = "Morgen";
 "sample.tag" = "VOORBEELD";
@@ -47,7 +48,7 @@
 "add.number" = "Vluchtnummer";
 "add.number.hint" = "bijv. LH 400";
 "add.day" = "Dag";
-"add.otherDay" = "andere dag";
+"add.otherDay" = "Andere dag";
 "add.found" = "Gevonden";
 "add.none" = "Niets gevonden voor %@ op deze dag. U kunt de vlucht handmatig invoeren.";
 "add.button" = "Toevoegen";
@@ -127,14 +128,14 @@
 "rights.check.cause" = "Reden volgens airline";
 "rights.ask" = "navragen";
 "rights.askNote" = "De brief vraagt meteen naar de reden.";
-"rights.deadline" = "Termijn (Duitsland)";
+"rights.deadline" = "Termijn (richtwaarde Duitsland)";
 "rights.deadlineNote" = "In Duitsland 3 jaar vanaf het einde van het vluchtjaar. In andere landen gelden andere termijnen.";
 "rights.copy" = "Brief aan de airline kopiëren";
 "rights.copied" = "Gekopieerd – plak in het formulier van de airline";
 "rights.markClaimed" = "Als geclaimd markeren";
 "rights.unmarkClaimed" = "Toch nog niet geclaimd";
 "rights.correct" = "Gegevens corrigeren";
-"rights.disclaimer" = "Geen juridisch advies. Het resultaat is een schatting volgens EU-verordening 261/2004. Bij noodweer of staking van de luchtverkeersleiding vervalt het recht meestal.";
+"rights.disclaimer" = "Geen juridisch advies. Het resultaat is een schatting volgens EU-verordening 261/2004. Of er buitengewone omstandigheden waren, hangt af van het geval.";
 "letter.delayed" = "kwam met %@ vertraging op de bestemming aan";
 "letter.cancelled" = "is geannuleerd";
 "letter.denied" = "is tegen mijn wil zonder mij vertrokken (instappen geweigerd)";

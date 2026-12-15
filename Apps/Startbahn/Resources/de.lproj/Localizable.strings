@@ -9,6 +9,7 @@
 "action.done" = "Fertig";
 "action.delete" = "Löschen";
 "delete.confirm" = "Diesen Flug löschen?";
+"day.yesterday" = "Gestern";
 "day.today" = "Heute";
 "day.tomorrow" = "Morgen";
 "sample.tag" = "BEISPIEL";
@@ -47,7 +48,7 @@
 "add.number" = "Flugnummer";
 "add.number.hint" = "z. B. LH 400";
 "add.day" = "Tag";
-"add.otherDay" = "anderer Tag";
+"add.otherDay" = "Anderer Tag";
 "add.found" = "Gefunden";
 "add.none" = "Zu %@ an diesem Tag nichts gefunden. Sie können den Flug von Hand eintragen.";
 "add.button" = "Hinzufügen";

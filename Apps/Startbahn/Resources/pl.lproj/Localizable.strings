@@ -9,6 +9,7 @@
 "action.done" = "Gotowe";
 "action.delete" = "Usuń";
 "delete.confirm" = "Usunąć ten lot?";
+"day.yesterday" = "Wczoraj";
 "day.today" = "Dziś";
 "day.tomorrow" = "Jutro";
 "sample.tag" = "PRZYKŁAD";
@@ -47,7 +48,7 @@
 "add.number" = "Numer lotu";
 "add.number.hint" = "np. LH 400";
 "add.day" = "Dzień";
-"add.otherDay" = "inny dzień";
+"add.otherDay" = "Inny dzień";
 "add.found" = "Znaleziono";
 "add.none" = "Nie znaleziono %@ w tym dniu. Możesz wpisać lot ręcznie.";
 "add.button" = "Dodaj";
@@ -127,14 +128,14 @@
 "rights.check.cause" = "Powód podany przez linię";
 "rights.ask" = "zapytać";
 "rights.askNote" = "Pismo od razu pyta o powód.";
-"rights.deadline" = "Termin (Niemcy)";
+"rights.deadline" = "Termin (orientacyjnie Niemcy)";
 "rights.deadlineNote" = "W Niemczech 3 lata od końca roku lotu. W innych krajach obowiązują inne terminy.";
 "rights.copy" = "Kopiuj pismo do linii";
 "rights.copied" = "Skopiowano – wklej w formularzu linii";
 "rights.markClaimed" = "Oznacz jako zgłoszone";
 "rights.unmarkClaimed" = "Jednak nie zgłoszono";
 "rights.correct" = "Popraw dane";
-"rights.disclaimer" = "To nie porada prawna. Wynik to szacunek wg rozporządzenia UE 261/2004. Przy burzy lub strajku kontrolerów prawo zwykle nie przysługuje.";
+"rights.disclaimer" = "To nie porada prawna. Wynik to szacunek wg rozporządzenia UE 261/2004. Czy wystąpiły nadzwyczajne okoliczności, zależy od konkretnego przypadku.";
 "letter.delayed" = "przyleciał do celu z opóźnieniem %@";
 "letter.cancelled" = "został odwołany";
 "letter.denied" = "odleciał beze mnie wbrew mojej woli (odmowa przyjęcia na pokład)";
