@@ -28,7 +28,7 @@ final class SurfaceContrastTests: XCTestCase {
     }
 
     func testAllTextColorsReachAA() {
-        for style in [SurfaceStyle.stage1, SurfaceStyle.stage2, SurfaceStyle.priceTag] {
+        for style in [SurfaceStyle.stage1, SurfaceStyle.stage2, SurfaceStyle.priceTag, SurfaceStyle.orchid] {
             XCTAssertGreaterThanOrEqual(style.textPairs.count, 13)
             for pair in style.textPairs {
                 XCTAssertGreaterThanOrEqual(ratio(pair.text.light, pair.on.light), minimum, "\(pair.name) hell")
@@ -50,22 +50,26 @@ final class SurfaceContrastTests: XCTestCase {
         }
     }
 
-    /// Grundstil „Preisauszeichner“ (Design-Abstimmung 14.12.2026): aktiv, Etiketten-Pink (Rot über Blau über Grün,
-    /// also weder Kleinanzeigen-Grün noch Vinted-Türkis), harte Ecken, kräftige Linien, eigene Schriften.
-    func testPriceTagIsCurrent() {
+    /// Grundstil „Orchidee“ (Projektstandard Design 14.12.2026 23:25): aktiv, Orchidee (Rot über Blau über Grün, also weder
+    /// Kleinanzeigen-Grün noch Vinted-Türkis), hell, Radius 20, Pillen-Knopf, feine Linien, Systemschrift.
+    func testOrchidIsCurrent() {
         let style = SurfaceStyle.current
-        XCTAssertEqual(style, SurfaceStyle.priceTag)
+        XCTAssertEqual(style, SurfaceStyle.orchid)
         XCTAssertEqual(style.primaryButtonFill, style.accent)
         for hex in [style.accent.light, style.accent.dark] {
             let red = (hex >> 16) & 0xFF, green = (hex >> 8) & 0xFF, blue = hex & 0xFF
             XCTAssertGreaterThan(red, blue)
             XCTAssertGreaterThan(blue, green)
         }
-        XCTAssertEqual(style.cardRadius, 3)
-        XCTAssertEqual(style.lineWidth, 1.5)
-        XCTAssertNotNil(style.line)
-        XCTAssertTrue(style.ownFonts)
-        XCTAssertFalse(style.cardStyle.shadow)
+        XCTAssertEqual(style.cardRadius, 20)
+        XCTAssertEqual(style.buttonShape, .capsule)
+        XCTAssertEqual(style.lineWidth, 1)
+        XCTAssertNil(style.line)
+        XCTAssertFalse(style.ownFonts)
+        // Standard: Grund Weiß oder kühles Hellgrau (kein Beige): Blau mindestens so stark wie Rot.
+        let bg = style.background.light
+        XCTAssertGreaterThanOrEqual(bg & 0xFF, (bg >> 16) & 0xFF)
+        XCTAssertGreaterThanOrEqual((bg >> 16) & 0xFF, 0xF0)
     }
 
     func testShapesAndSpacing() {

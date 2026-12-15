@@ -5,6 +5,7 @@ import UIKit
 /// Zahlen und Preise in DM Mono (wie aus der Etikettierpistole), Fließtext bleibt die Systemschrift (Textrollen des Kerns).
 /// Beide Schriften liegen unter `Resources/Fonts` (SIL Open Font License, Lizenztexte daneben) und sind in `project.yml`
 /// unter `UIAppFonts` eingetragen. Alle Größen wachsen mit der eingestellten Schriftgröße (`relativeTo`).
+/// Seit dem Projektstandard Design (15.12.2026, Stil „Orchidee“) ist das der Normalfall: SF Pro, Zahlen in SF Pro Rounded.
 /// Hat der aktive Stil keine eigenen Schriften (`SurfaceStyle.ownFonts == false`) oder fehlt die Datei, gilt die Systemschrift.
 enum WWFont {
     static let headName = "BricolageGrotesque-ExtraBold"
@@ -23,7 +24,7 @@ enum WWFont {
 
     /// Zahl oder Preis (Laufband, Etikett, Summe).
     static func figure(_ size: CGFloat, relativeTo style: Font.TextStyle = .title2) -> Font {
-        guard on, isAvailable(figureName) else { return .system(style, weight: .semibold).monospacedDigit() }
+        guard on, isAvailable(figureName) else { return .system(style, design: .rounded, weight: .medium).monospacedDigit() }
         return .custom(figureName, size: size, relativeTo: style)
     }
 

@@ -20,8 +20,8 @@ enum AppRecipe {
     static var activeTheme: Theme {
         guard NewSurface.isOn else { return theme }
         var themed = theme
-        themed.accent = SurfaceStyle.priceTag.accent.color
-        themed.accentSecondary = SurfaceStyle.priceTag.accentText.color
+        themed.accent = SurfaceStyle.current.accent.color
+        themed.accentSecondary = SurfaceStyle.current.accentText.color
         return themed
     }
 

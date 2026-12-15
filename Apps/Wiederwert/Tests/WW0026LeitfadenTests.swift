@@ -26,6 +26,14 @@ final class WW0026LeitfadenTests: XCTestCase {
         XCTAssertEqual(Set([style.cardRadius, style.buttonRadius, style.thumbnailRadius]).count, 1)
     }
 
+    /// „Orchidee“ (Projektstandard Design): Karte 20, Pillen-Knopf, Bild 12 – höchstens drei Radien, Karte runder als Bild.
+    func testOrchidThreeRadii() {
+        let style = SurfaceStyle.orchid
+        XCTAssertLessThanOrEqual(Set([style.cardRadius, style.buttonRadius, style.thumbnailRadius]).count, 3)
+        XCTAssertGreaterThanOrEqual(style.cardRadius, style.thumbnailRadius)
+        XCTAssertTrue((16...24).contains(style.cardRadius))
+    }
+
     /// Karten (auch die Stapel-Zeilen, eine Liste) tragen keinen Schatten, sondern einen feinen Rand.
     func testCardsWithoutShadow() {
         for style in [SurfaceStyle.stage1, SurfaceStyle.current] {

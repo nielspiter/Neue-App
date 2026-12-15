@@ -186,8 +186,36 @@ struct SurfaceStyle: Equatable {
         ownFonts: true
     )
 
-    /// Aktive Fassung: der vom Inhaber vorab freigegebene Platz 1 („Preisauszeichner“). Zurück auf Violett: `stage1`.
-    static var current: SurfaceStyle { priceTag }
+    /// Grundstil „Orchidee“ nach Projektstandard Design (Inhaber 14.12.2026 23:25, `koordination/DESIGN_STANDARD.md`; Entwürfe
+    /// `entwuerfe/v2/`, Platz 1 im Claude-Blindtest 15.12., Astra-Stimme offen): kühles Hellgrau, weiße Karten mit feiner Linie,
+    /// Radius 20, ein Pillen-Hauptknopf in Orchidee #B5179E (Weiß darauf 5,9:1), Systemschrift (Zahlen gerundet), keine Etiketten,
+    /// Stempel oder dicken Linien. Orchidee nur für Handlungen; Smaragd war an Zapuno vergeben, Grün erinnert an Kleinanzeigen.
+    static let orchid = SurfaceStyle(
+        background: SurfaceColor(light: 0xF4F5F7, dark: 0x0B0B0F),
+        card: SurfaceColor(light: 0xFFFFFF, dark: 0x1C1C1E),
+        cardBorder: SurfaceColor(light: 0xECEDF0, dark: 0x38383A),
+        accentTint: SurfaceColor(light: 0xF8E6F4, dark: 0x3A1433),
+        accent: SurfaceColor(light: 0xB5179E, dark: 0xF290E2),
+        accentText: SurfaceColor(light: 0xA3168F, dark: 0xF290E2),
+        accentTextOnTint: SurfaceColor(light: 0x8E1380, dark: 0xFBB8EE),
+        primaryButtonFill: SurfaceColor(light: 0xB5179E, dark: 0xF290E2),
+        primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x1A0716),
+        secondaryButtonFill: SurfaceColor(light: 0xFFFFFF, dark: 0x1C1C1E),
+        secondaryButtonText: SurfaceColor(light: 0xA3168F, dark: 0xF290E2),
+        primaryText: SurfaceColor(light: 0x111318, dark: 0xF5F5F7),
+        secondaryText: SurfaceColor(light: 0x5B6270, dark: 0xA1A1A6, lightHigh: 0x3F4552, darkHigh: 0xD1D1D6),
+        secondaryTextOnTint: SurfaceColor(light: 0x4B5260, dark: 0xB0B0B5, lightHigh: 0x3A3F4B, darkHigh: 0xD1D1D6),
+        cardRadius: 20,
+        buttonRadius: 27,
+        buttonShape: .capsule,
+        cardStyle: SurfaceCardStyle(shadow: false, border: true),
+        buttonHeight: 54,
+        thumbnailRadius: 12,
+        spacing: SurfaceSpacing(xs: 4, s: 8, m: 16, l: 24, xl: 32)
+    )
+
+    /// Aktive Fassung: „Orchidee“ (Projektstandard Design). Vorher „Preisauszeichner“ (`priceTag`, Testversion 157), davor `stage1`.
+    static var current: SurfaceStyle { orchid }
 
     /// Alle Paare (Schrift, Fläche), die mindestens 4,5:1 erreichen müssen (Test `SurfaceContrastTests`).
     var textPairs: [(name: String, text: SurfaceColor, on: SurfaceColor)] {
