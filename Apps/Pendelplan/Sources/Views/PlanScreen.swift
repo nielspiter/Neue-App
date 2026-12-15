@@ -219,8 +219,8 @@ struct MonthGrid: View {
             }
             ShareScale(share: share, names: names)
             HStack(spacing: 14) {
-                legend(color: Style.homeA, text: T("at.me", names(.me)))
-                legend(color: Style.homeB, text: T("at.other", names(.other)))
+                legend(.me, text: T("at.me", names(.me)))
+                legend(.other, text: T("at.other", names(.other)))
             }
             Text(T("plan.month.marks")).font(Style.text(.caption)).foregroundStyle(Style.mute)
         }
@@ -239,17 +239,29 @@ struct MonthGrid: View {
             }
             .frame(height: 7)
         }
-        .foregroundStyle(Style.onHome)
+        .foregroundStyle(role == .me ? Style.onHomeAAction : Style.onHome)
         .frame(maxWidth: .infinity, minHeight: 40)
-        .background(Style.home(role), in: RoundedRectangle(cornerRadius: 2))
+        .background(cellFill(role), in: RoundedRectangle(cornerRadius: 2))
+        .overlay(alignment: .bottom) {
+            // Ohne Farbe unterscheidbar: Tage beim anderen Elternteil mit Strich unten.
+            if role == .other {
+                Rectangle().fill(Style.onHome).frame(height: 2).padding(.horizontal, 8).padding(.bottom, 3)
+            }
+        }
         .overlay(RoundedRectangle(cornerRadius: 2).stroke(isToday ? Style.ink : Color.clear, lineWidth: 2))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(Fmt.day(day)), \(T("at.\(role.rawValue)", names(role)))")
     }
 
-    private func legend(color: Color, text: String) -> some View {
+    /// Tageszelle: Koralle dunkel (Schrift lesbar) bei mir, Kobalt mit Strich beim anderen Elternteil.
+    private func cellFill(_ role: ParentRole) -> Color { role == .me ? Style.homeAAction : Style.homeB }
+
+    private func legend(_ role: ParentRole, text: String) -> some View {
         HStack(spacing: 6) {
-            Rectangle().fill(color).frame(width: 14, height: 10)
+            Rectangle().fill(cellFill(role)).frame(width: 14, height: 10)
+                .overlay(alignment: .bottom) {
+                    if role == .other { Rectangle().fill(Style.onHome).frame(height: 2).padding(.horizontal, 3).padding(.bottom, 1) }
+                }
             Text(text).font(Style.text(.footnote)).foregroundStyle(Style.ink)
         }
     }
