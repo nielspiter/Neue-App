@@ -821,7 +821,7 @@
   "stand": "Gebaut (nicht kompiliert): alle Hauptfunktionen inkl. Fahrterkennung, Video-Lücken, freier Berichtszeitraum; Grundstil „Buchfalz“ in allen Bildschirmen. Name Kilovia, Symbol Straßenbuch.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "Erster Prüflauf, sobald Wegbuch gebaut werden darf (Bau-Liste, Steuerung gebeten); Bildschirmfotos; Store-Texte gegenlesen; Kurzbefehle.",
+  "naechstes": "Astra-Gegenlesen der Store-Texte (8 Sprachen, Lauf läuft) einarbeiten; erster Prüflauf, sobald Wegbuch gebaut werden darf; Bildschirmfotos.",
   "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
   "festlegungen": [
     {
@@ -934,8 +934,8 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-15T04:05:00Z",
-  "von": "1 App-Programmierung › Fahrtenbuch (Teil 6, Konto 2)",
+  "aktualisiert": "2026-12-15T03:31:00Z",
+  "von": "1 App-Programmierung › Fahrtenbuch (Teil 7, Konto 2)",
   "ergebnisse": [
     {
       "titel": "Entwürfe v2 nach Design-Standard (3 Stile, 7 Bildschirme)",
