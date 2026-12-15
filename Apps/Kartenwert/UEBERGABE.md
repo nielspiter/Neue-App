@@ -3,6 +3,19 @@
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
+**Teil 6 – START HIER (Übergabe von Teil 5, 15.12.2026 ca. 03:40 Wien):**
+Stand: App heißt jetzt **Valtago** (Ordner/Kennungen bleiben „Kartenwert“). Prüflauf CI 49439670999 grün, **TestFlight 49441023534 grün** (enthält
+Astra-Runde-1-Ergebnis, Name, App-Symbol Astra A, leichtes Design nach `koordination/DESIGN_STANDARD.md`). Nächste Schritte in dieser Reihenfolge:
+1. **Blindtest leichtes Design (Standard Abschnitt 4, Pflicht):** Bildschirme der jetzigen App als HTML nachbauen (oder Fotos aus der CI, falls
+   `-startTab`-Bildschirmfotos verfügbar) → Claude-Unter-Agent + Astra (`frage-design-kartenwert-3`, Zeile in `docs/qualitaet/gegenlesen/anfrage.txt`
+   auf cznay1, Auftrag mit Cal-AI-Fragen a–c; Astra entwirft ≥ 2 Varianten je Bildschirm + Grundstil mit). Bis 3 Runden, Platz 1 einbauen (vorab freigegeben).
+   Ergebnis als `koordination/projektseite/fragen/kartenwert-entwuerfe-v2.json`. Gegenlesen-Läufe nie parallel starten.
+2. STORE.md: Namenszeilen FR–PL auf „Valtago: …“ (≤ 30 Zeichen), Untertitel nach `marke/ergebnis.md`; Fließtext „Kartenwert“ → „Valtago“.
+3. Encode-Schriften + `UIAppFonts` (project.yml) entfernen (unbenutzt), `Tests/StyleTests.swift` prüfen.
+4. Astra Runde 2 (`frage-design-kartenwert-2`, Fundstück vs. Etikett) ist überholt; Bericht nur als Anregung.
+5. Videos/Bildschirm-Katalog (SOLL 23:40) → Nachbesserung; Hürde Markenprüfung Valtago (HUERDEN.md Zeile ~137).
+Wecker: „Wecker › Kartenwert (stündlich)“ wurde auf Teil 6 umgehängt. Arbeitskopie cznay1 als Worktree (`git worktree add /home/user/czn origin/claude/project-thread-cznay1`).
+
 **Teil 5 – 15.12. 03:10 Wien (neueste):** Prüflauf CI 49439670999 **grün**. TestFlight-Lauf **49441023534** gestartet → Ergebnis prüfen. Nächster Schritt danach: Blindtest leichtes Design (Claude-Unter-Agent + Astra, `frage-design-kartenwert-3`), Bildschirmfotos dafür aus Entwurfs-HTML oder CI.
 
 **Teil 5 – 15.12. 02:40 Wien:** Prüflauf 49410590692 rot (nur `KWButtonPair` ohne `second:` in LeitbildParts.swift), behoben in 6e7240bf; **neuer Prüflauf CI 49439670999** → bei Grün TestFlight, sonst Log: `gh api repos/nielspiter/neue-app/actions/runs/<id>/jobs`, dann `.../actions/jobs/<job>/logs | grep error:`.
