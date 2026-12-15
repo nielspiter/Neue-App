@@ -34,6 +34,18 @@ struct DocumentView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    private func subtitle(_ doc: Doc) -> String {
+        let person: String = store.person(doc.personID)?.name ?? T("person.household")
+        let pages: String = T("doc.pages", doc.pageCount)
+        return [doc.kind.title, pages, person].joined(separator: " · ")
+    }
+
+    private func metaLine(_ doc: Doc) -> Text {
+        let folder: Text = Text(doc.folder.title).foregroundColor(Palette.tab).bold()
+        let rest: String = " · " + T("doc.meta", doc.reference, doc.created.numeric)
+        return folder + Text(rest).foregroundColor(Palette.sub)
+    }
+
     private func content(_ doc: Doc) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -41,13 +53,11 @@ struct DocumentView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 20)
                     .accessibilityAddTraits(.isHeader)
-                Text(doc.kind.title + " · " + T("doc.pages", doc.pageCount) + " · "
-                     + (store.person(doc.personID)?.name ?? T("person.household")))
+                Text(subtitle(doc))
                     .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 20).padding(.top, 4)
-                (Text(doc.folder.title).foregroundColor(Palette.tab).bold()
-                    + Text(" · " + T("doc.meta", doc.reference, doc.created.numeric)).foregroundColor(Palette.sub))
+                metaLine(doc)
                     .font(Typo.text(13, .regular, .footnote))
                     .padding(.horizontal, 20).padding(.top, 4)
 
