@@ -7,7 +7,7 @@ Grundlage: `LEITBILD.md` Abschnitt 8 (Lob und Klage im Markt), `SOLL.md`, `APP.m
 ## Regeln für diesen Text
 - Kein Konkurrent wird genannt, auch nicht in Stichwörtern oder Bildern (Richtlinie 2.3.7).
 - Datenschutz ehrlich (Messlatte A17), nie pauschal „alles bleibt auf dem iPhone“: Buchungen, Töpfe und Fixkosten bleiben auf dem iPhone;
-  nur wenn der Nutzer „Bon lesen“ wählt, geht das Bon-Foto über unseren Vermittler zur KI-Auswertung und wird dort nicht gespeichert.
+  nur wenn der Nutzer „Bon fotografieren“ wählt, geht das Bon-Foto über unseren Vermittler zur KI-Auswertung und wird dort nicht gespeichert.
 - Die KI liest den Bon, der Nutzer bestätigt. Kein „automatisch gebucht“, kein „100 % genau“.
 - Keine Finanzberatung, keine Spar-Versprechen („spart X € im Monat“).
 - Keine festen Euro-Preise in der Beschreibung, bis der Inhaber die Preise in App Store Connect bestätigt hat.
@@ -43,7 +43,7 @@ TÖPFE UND FIXKOSTEN
 
 DEINE DATEN
 • Kein Bankzugang, kein Konto, keine Werbung.
-• Buchungen, Töpfe und Fixkosten bleiben auf deinem iPhone. Nur wenn du „Bon lesen“ wählst, geht das Bon-Foto über unseren Vermittler zur KI-Auswertung und wird dort nicht gespeichert.
+• Buchungen, Töpfe und Fixkosten bleiben auf deinem iPhone. Nur wenn du „Bon fotografieren“ wählst, geht das Bon-Foto über unseren Vermittler zur KI-Auswertung und wird dort nicht gespeichert.
 • Export als CSV, wann du willst.
 
 GRATIS UND PREMIUM
@@ -72,7 +72,7 @@ ENVELOPES AND BILLS
 
 YOUR DATA
 • No bank login, no account, no ads.
-• Entries, envelopes and bills stay on your iPhone. Only when you choose "Read receipt" is the photo sent through our relay for AI analysis, and it is not stored there.
+• Entries, envelopes and bills stay on your iPhone. Only when you choose "Photograph receipt" is the photo sent through our relay for AI analysis, and it is not stored there.
 • Export to CSV whenever you like.
 
 FREE AND PREMIUM
@@ -96,15 +96,15 @@ COMMENT ÇA MARCHE
 
 ENVELOPPES ET CHARGES FIXES
 • Des enveloppes pour les courses, les loisirs ou le carburant : une fine barre montre ce qu'il reste dans chacune.
-• Loyer, électricité, téléphone, assurances : des charges fixes à n'importe quel rythme (du mensuel à l'annuel), avec préavis de résiliation. Une charge déjà enregistrée ne compte jamais deux fois.
+• Loyer, électricité, téléphone, assurances : des charges fixes de toute périodicité (de mensuelle à annuelle), avec délai de résiliation. Une charge déjà enregistrée ne compte jamais deux fois.
 
 VOS DONNÉES
 • Pas d'accès bancaire, pas de compte, pas de publicité.
-• Écritures, enveloppes et charges fixes restent sur votre iPhone. Seulement si vous choisissez « Lire le ticket », la photo passe par notre relais pour l'analyse par l'IA, et elle n'y est pas conservée.
+• Écritures, enveloppes et charges fixes restent sur votre iPhone. Ce n'est que si vous choisissez « Photographier le ticket » que la photo passe par notre relais pour être analysée par l'IA ; elle n'y est pas conservée.
 • Export CSV quand vous voulez.
 
 GRATUIT ET PREMIUM
-Gratuit : saisie manuelle illimitée, reste du mois, 3 enveloppes et 10 photos de tickets par mois. Premium (mensuel ou annuel, 7 jours d'essai gratuit) : jusqu'à 150 photos de tickets par mois, enveloppes illimitées. L'abonnement se renouvelle automatiquement sauf résiliation au moins 24 heures avant la fin de la période dans les réglages de votre compte Apple.
+Gratuit : saisie manuelle illimitée, reste du mois, 3 enveloppes et 10 photos de tickets par mois. Premium (mensuel ou annuel, 7 jours d'essai gratuit) : jusqu'à 150 photos de tickets par mois, enveloppes illimitées. L'abonnement se renouvelle automatiquement sauf résiliation dans les réglages de votre compte Apple au moins 24 heures avant la fin de la période en cours.
 
 En 8 langues. Monatsrest ne constitue pas un conseil financier.
 
@@ -119,20 +119,20 @@ En 8 langues. Monatsrest ne constitue pas un conseil financier.
 
 CÓMO FUNCIONA
 • Introduce una vez tus ingresos y gastos fijos. Tu mes empieza cuando quieras, por ejemplo el día de cobro.
-• Anota gastos en segundos: escribe el importe o fotografía el tique. La IA lee total, tienda, fecha y artículos; tú lo revisas y confirmas.
+• Anota gastos en segundos: escribe el importe o fotografía el tique. La IA lee el total, la tienda, la fecha y los artículos; tú lo revisas y confirmas.
 • La cifra grande es lo que queda de tu mes, con «por día» debajo. La línea del día muestra en qué punto del mes estás.
 
 SOBRES Y GASTOS FIJOS
 • Sobres para la compra, el ocio o la gasolina: una barra fina muestra lo que queda en cada uno.
-• Alquiler, luz, móvil, seguros: gastos fijos con cualquier ritmo (de mensual a anual) y plazo de preaviso. Los gastos fijos ya anotados nunca cuentan dos veces.
+• Alquiler, luz, móvil, seguros: gastos fijos con cualquier periodicidad (de mensual a anual) y plazo de preaviso. Los gastos fijos ya anotados nunca cuentan dos veces.
 
 TUS DATOS
 • Sin acceso al banco, sin cuenta, sin anuncios.
-• Movimientos, sobres y gastos fijos se quedan en tu iPhone. Solo cuando eliges «Leer tique», la foto se envía a través de nuestro intermediario para el análisis con IA, y allí no se guarda.
+• Movimientos, sobres y gastos fijos se quedan en tu iPhone. Solo cuando eliges «Fotografiar tique», la foto se envía a través de nuestro servidor intermediario para que la IA la analice, y allí no se guarda.
 • Exporta a CSV cuando quieras.
 
 GRATIS Y PREMIUM
-Gratis: anotaciones a mano sin límite, lo que queda del mes, 3 sobres y 10 fotos de tiques al mes. Premium (mensual o anual, 7 días de prueba gratis): hasta 150 fotos de tiques al mes, sobres ilimitados. La suscripción se renueva automáticamente salvo que la canceles al menos 24 horas antes del final del periodo en los ajustes de tu cuenta de Apple.
+Gratis: anotaciones a mano sin límite, lo que queda del mes, 3 sobres y 10 fotos de tiques al mes. Premium (mensual o anual, 7 días de prueba gratis): hasta 150 fotos de tiques al mes, sobres ilimitados. La suscripción se renueva automáticamente salvo que la canceles en los ajustes de tu cuenta de Apple al menos 24 horas antes del final del periodo en curso.
 
 En 8 idiomas. Monatsrest no es asesoramiento financiero.
 
@@ -152,15 +152,15 @@ COME FUNZIONA
 
 BUSTE E SPESE FISSE
 • Buste per la spesa, il tempo libero o il carburante: una barra sottile mostra quanto resta in ciascuna.
-• Affitto, luce, telefono, assicurazioni: spese fisse con qualsiasi cadenza (da mensile ad annuale) e preavviso di disdetta. Le spese fisse già registrate non contano mai due volte.
+• Affitto, luce, telefono, assicurazioni: spese fisse con qualsiasi cadenza (da mensile ad annuale) e termine di disdetta. Le spese fisse già registrate non contano mai due volte.
 
 I TUOI DATI
 • Nessun accesso alla banca, nessun account, nessuna pubblicità.
-• Movimenti, buste e spese fisse restano sul tuo iPhone. Solo se scegli «Leggi scontrino», la foto passa dal nostro intermediario per l'analisi con l'IA e lì non viene salvata.
+• Movimenti, buste e spese fisse restano sul tuo iPhone. Solo se scegli «Fotografa lo scontrino» la foto passa dal nostro server intermediario per l'analisi con l'IA, e lì non viene salvata.
 • Esporta in CSV quando vuoi.
 
 GRATIS E PREMIUM
-Gratis: inserimento manuale senza limiti, quanto resta del mese, 3 buste e 10 foto di scontrini al mese. Premium (mensile o annuale, 7 giorni di prova gratuita): fino a 150 foto di scontrini al mese, buste illimitate. L'abbonamento si rinnova automaticamente se non lo disdici almeno 24 ore prima della fine del periodo nelle impostazioni del tuo account Apple.
+Gratis: inserimento manuale senza limiti, quanto resta del mese, 3 buste e 10 foto di scontrini al mese. Premium (mensile o annuale, 7 giorni di prova gratuita): fino a 150 foto di scontrini al mese, buste illimitate. L'abbonamento si rinnova automaticamente se non lo disdici nelle impostazioni del tuo account Apple almeno 24 ore prima della fine del periodo in corso.
 
 In 8 lingue. Monatsrest non è una consulenza finanziaria.
 
@@ -171,11 +171,11 @@ In 8 lingue. Monatsrest non è una consulenza finanziaria.
 **Keywords (94):** orçamento,despesas,talão,recibo,contas,poupança,dinheiro,finanças,casa,mês,envelopes,numerário
 
 **Description:**
-Quanto posso ainda gastar hoje? O Monatsrest responde exatamente a isso – todos os dias, num relance.
+Quanto ainda posso gastar hoje? O Monatsrest responde exatamente a isso – todos os dias, num relance.
 
 COMO FUNCIONA
 • Introduza uma vez o seu rendimento e as despesas fixas. O seu mês começa quando quiser – no dia do ordenado, por exemplo.
-• Registe despesas em segundos: escreva o valor ou fotografe o talão. A IA lê total, loja, data e artigos; o utilizador verifica e confirma.
+• Registe despesas em segundos: escreva o valor ou fotografe o talão. A IA lê o total, a loja, a data e os artigos; depois é só verificar e confirmar.
 • O número grande é o que sobra do seu mês, com «por dia» por baixo. A linha do dia mostra em que ponto do mês está.
 
 ENVELOPES E DESPESAS FIXAS
@@ -184,11 +184,11 @@ ENVELOPES E DESPESAS FIXAS
 
 OS SEUS DADOS
 • Sem acesso ao banco, sem conta, sem anúncios.
-• Movimentos, envelopes e despesas fixas ficam no seu iPhone. Só quando escolhe «Ler talão» é que a foto segue pelo nosso intermediário para a análise com IA, e não é guardada lá.
-• Exportação em CSV sempre que quiser.
+• Movimentos, envelopes e despesas fixas ficam no seu iPhone. Só quando escolhe «Fotografar talão» é que a foto segue pelo nosso servidor intermediário para ser analisada pela IA, e não fica lá guardada.
+• Exportação para CSV sempre que quiser.
 
 GRÁTIS E PREMIUM
-Grátis: registos manuais sem limite, o que sobra do mês, 3 envelopes e 10 fotos de talões por mês. Premium (mensal ou anual, 7 dias de teste grátis): até 150 fotos de talões por mês, envelopes ilimitados. A subscrição renova-se automaticamente, a menos que seja cancelada pelo menos 24 horas antes do fim do período nas definições da sua conta Apple.
+Grátis: registos manuais sem limite, o que sobra do mês, 3 envelopes e 10 fotos de talões por mês. Premium (mensal ou anual, 7 dias de avaliação gratuita): até 150 fotos de talões por mês, envelopes ilimitados. A subscrição renova-se automaticamente, a menos que seja cancelada nas definições da sua conta Apple pelo menos 24 horas antes do fim do período em curso.
 
 Em 8 idiomas. O Monatsrest não é aconselhamento financeiro.
 
@@ -202,7 +202,7 @@ Em 8 idiomas. O Monatsrest não é aconselhamento financeiro.
 Hoeveel kan ik vandaag nog uitgeven? Monatsrest beantwoordt precies die vraag – elke dag, in één oogopslag.
 
 ZO WERKT HET
-• Vul één keer je inkomen en vaste lasten in. Je maand begint wanneer jij wilt – bijvoorbeeld op de dag van je salaris.
+• Vul één keer je inkomen en vaste lasten in. Je maand begint wanneer jij wilt – bijvoorbeeld op je salarisdag.
 • Uitgaven in een paar seconden: tik het bedrag in of fotografeer de kassabon. De AI leest totaal, winkel, datum en artikelen; jij controleert en bevestigt.
 • Het grote getal is wat er van je maand overblijft, met „per dag” eronder. De daglijn laat zien waar je in de maand staat.
 
@@ -212,11 +212,11 @@ POTJES EN VASTE LASTEN
 
 JOUW GEGEVENS
 • Geen bankkoppeling, geen account, geen reclame.
-• Boekingen, potjes en vaste lasten blijven op je iPhone. Alleen als je „Bon lezen” kiest, gaat de foto via onze tussenschakel naar de AI-analyse, en daar wordt hij niet bewaard.
+• Boekingen, potjes en vaste lasten blijven op je iPhone. Alleen als je „Bon fotograferen” kiest, gaat de foto via onze tussenserver naar de AI voor analyse, en daar wordt hij niet bewaard.
 • Exporteer naar CSV wanneer je wilt.
 
 GRATIS EN PREMIUM
-Gratis: onbeperkt zelf intikken, je maandrest, 3 potjes en 10 bonfoto's per maand. Premium (maand- of jaarabonnement, 7 dagen gratis proberen): tot 150 bonfoto's per maand, onbeperkt potjes. Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde van de periode opzegt in de instellingen van je Apple-account.
+Gratis: onbeperkt zelf intikken, je maandrest, 3 potjes en 10 bonfoto's per maand. Premium (maand- of jaarabonnement, 7 dagen gratis proberen): tot 150 bonfoto's per maand, een onbeperkt aantal potjes. Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde van de lopende periode opzegt in de instellingen van je Apple-account.
 
 In 8 talen. Monatsrest is geen financieel advies.
 
@@ -227,7 +227,7 @@ In 8 talen. Monatsrest is geen financieel advies.
 **Keywords (90):** budżet,wydatki,paragon,rachunki,oszczędzanie,pieniądze,finanse,dom,miesiąc,koperty,gotówka
 
 **Description:**
-Ile mogę dziś jeszcze wydać? Monatsrest odpowiada właśnie na to pytanie – codziennie, w jednym spojrzeniu.
+Ile mogę dziś jeszcze wydać? Monatsrest odpowiada właśnie na to pytanie – codziennie, na pierwszy rzut oka.
 
 JAK TO DZIAŁA
 • Raz wpisz dochód i koszty stałe. Twój miesiąc zaczyna się, kiedy chcesz – na przykład w dniu wypłaty.
@@ -236,20 +236,20 @@ JAK TO DZIAŁA
 
 KOPERTY I KOSZTY STAŁE
 • Koperty na zakupy, rozrywkę czy paliwo: cienki pasek pokazuje, ile zostało w każdej.
-• Czynsz, prąd, telefon, ubezpieczenia: koszty stałe w dowolnym rytmie (od miesięcznego do rocznego) z okresem wypowiedzenia. Już zapisane koszty stałe nigdy nie liczą się podwójnie.
+• Czynsz, prąd, telefon, ubezpieczenia: koszty stałe z dowolną częstotliwością (od miesięcznej do rocznej) i okresem wypowiedzenia. Już zapisane koszty stałe nigdy nie liczą się podwójnie.
 
 TWOJE DANE
 • Bez dostępu do banku, bez konta, bez reklam.
-• Wpisy, koperty i koszty stałe zostają na twoim iPhonie. Tylko gdy wybierzesz „Odczytaj paragon”, zdjęcie trafia przez nasz pośrednik do analizy AI i nie jest tam przechowywane.
+• Wpisy, koperty i koszty stałe zostają na twoim iPhonie. Tylko gdy wybierzesz „Zrób zdjęcie paragonu”, zdjęcie trafia przez nasz serwer pośredniczący do analizy przez AI i nie jest tam przechowywane.
 • Eksport do CSV, kiedy chcesz.
 
 GRATIS I PREMIUM
-Gratis: ręczne wpisy bez limitu, reszta miesiąca, 3 koperty i 10 zdjęć paragonów w miesiącu. Premium (abonament miesięczny lub roczny, 7 dni za darmo): do 150 zdjęć paragonów w miesiącu, nieograniczona liczba kopert. Subskrypcja odnawia się automatycznie, chyba że anulujesz ją co najmniej 24 godziny przed końcem okresu w ustawieniach konta Apple.
+Gratis: ręczne wpisy bez limitu, kwota pozostała w miesiącu, 3 koperty i 10 zdjęć paragonów w miesiącu. Premium (subskrypcja miesięczna lub roczna, 7-dniowy bezpłatny okres próbny): do 150 zdjęć paragonów w miesiącu, nieograniczona liczba kopert. Subskrypcja odnawia się automatycznie, chyba że anulujesz ją w ustawieniach konta Apple co najmniej 24 godziny przed końcem bieżącego okresu.
 
 W 8 językach. Monatsrest nie jest doradztwem finansowym.
 
 ## Offen
-- FR, ES, IT, PT (Portugal), NL, PL sind entworfen (15.12.2026); Gegenlesen durch das zweite Modell steht noch aus.
+- FR, ES, IT, PT (Portugal), NL, PL sind entworfen und am 15.12.2026 von einem zweiten Prüfer gegengelesen.
 - Bildschirmfotos (Plan in `screenshots.txt`), erst nach dem Gerätetest.
 - Preise und Premium-Grenze (Annahme 150 Bons im Monat) entscheidet der Inhaber; danach Text anpassen.
 - App-Store-Datenschutzangaben: „Fotos“ (nicht mit Identität verknüpft, nicht zum Tracking, nur zur App-Funktion), sonst keine Daten erhoben.
