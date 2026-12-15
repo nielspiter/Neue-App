@@ -326,6 +326,10 @@
 "basis.homeWork" = "de rit verbindt thuis en werk";
 "basis.homeWork.short" = "thuis ↔ werk";
 "more.rule.odo" = "Herinner me aan de kilometerstand %@";
+"more.rule.report" = "Herinner me aan het maandrapport %@";
+"more.rule.report.when" = "op de eerste werkdag";
+"reminder.report.title" = "Maandrapport klaar";
+"reminder.report.text" = "%@ is afgesloten: controleer open ritten en maak het rapport.";
 "more.rule.odo.when" = "aan het eind van de maand";
 "reminder.odo.title" = "Kilometerstand noteren";
 "reminder.odo.text" = "Einde van de maand: voer de kilometerstand in, dan blijft de reeks compleet.";

@@ -194,7 +194,7 @@ Status: **haben wir** = in `Sources/` gebaut (nicht kompiliert) · **besser** = 
 | 26 | Bericht nach Änderung nur über „Apply Updates“, Bericht nicht änderbar | Bericht wird immer frisch aus dem Buch gebaut | besser |
 | 27 | Änderungsprotokoll (DE Pflicht), **nur im PDF** | Änderungsverlauf je Fahrt **in der App** + Prüfsummen-Kette + Siegelkasten im Bericht (`SealedChain`) | besser |
 | 28 | 7-Tage-Hinweis DE | Fristzähler je Fahrt, Erinnerung 2 Tage vorher, „nach Frist eingeordnet“-Vermerk | besser |
-| 29 | Berichtszeiträume + E-Mail-Erinnerung | Monat/Jahr; keine Berichts-Erinnerung | fehlt (klein) |
+| 29 | Berichtszeiträume + E-Mail-Erinnerung | Monat/Jahr; Berichts-Erinnerung am 1. Werktag 9 Uhr (lokal, abschaltbar, 15.12.) | haben wir |
 | 30 | Erstattungssatz / Kostenrechnung (amtlich oder eigen) | – | fehlt; geplant: Vergleich Fahrtenbuch gegen 1-%-Regel (SOLL V2) |
 | 31 | Kurzbefehle / CarPlay „Fahrt starten“ | – | fehlt |
 | 32 | CarPlay/Android Auto: Strecke, Betrag, Zweck während der Fahrt | – | bewusst nicht im ersten Stand |

@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-15 ~04:30 Wien · Konto 2 (Teil 7) · Wecker „Lies Apps/Wegbuch/UEBERGABE.md … mach weiter“ · Erinnerung an den Monatsbericht gebaut (erster Werktag, 9 Uhr, abschaltbar; 1 Test, 8 Sprachen; nicht kompiliert).
 - 2026-12-15 ~04:30 Wien · Konto 2 (Teil 6 endet) · Wecker-Runde + Startauftrag Punkt 6 · Store-Texte an Astra (frage-store-wegbuch-1, Lauf 49455287330). Nachfolger Teil 7 = session_017o49zALmiJVgjaWk74SZAN; neuer Wecker trig_01UMRdn76hoWSm4DSW2D91Vf (stündlich :27) weckt Teil 7; Löschen des alten Weckers trig_01TCP4Y3RQVrvreGH7EhW1qq (Teil 6) von der Freigabe-Prüfung blockiert – bitte bei Gelegenheit löschen (wie trig_017ETKz5avnLudBX5E6hmdF5, trig_01SUmgMhYxdPpWnQBa2sUBvT, trig_01Gzs9qrN9VRrcXwLPAjQvd7).
 - 2026-12-15 ~05:05 Wien · Konto 2 (Teil 6) · gleiche Runde, nächster Schritt (RECHERCHE-Lücke Kurzbefehle) · Siri-Kurzbefehle „Fahrt starten“, „Fahrt beenden“, „Offene Fahrten zeigen“ gebaut (2 Tests; nicht kompiliert).
 - 2026-12-15 ~04:45 Wien · Konto 2 (Teil 6) · gleiche Runde, nächster Schritt (UEBERGABE: „Tacho-Foto (Prio 3)“) · Tacho-Foto gebaut: Zahl wird auf dem iPhone gelesen, Foto verlässt das Gerät nicht (5 Tests, 8 Sprachen; nicht kompiliert).

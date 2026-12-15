@@ -326,6 +326,10 @@
 "basis.homeWork" = "die Fahrt verbindet Zuhause und Büro";
 "basis.homeWork.short" = "Zuhause ↔ Büro";
 "more.rule.odo" = "An den Tachostand erinnern %@";
+"more.rule.report" = "An den Monatsbericht erinnern %@";
+"more.rule.report.when" = "am ersten Werktag";
+"reminder.report.title" = "Monatsbericht bereit";
+"reminder.report.text" = "%@ ist abgeschlossen: Prüfen Sie offene Fahrten und erstellen Sie den Bericht.";
 "more.rule.odo.when" = "am Monatsende";
 "reminder.odo.title" = "Tachostand ablesen";
 "reminder.odo.text" = "Monatsende: Tragen Sie den Stand vom Tacho ein, dann bleibt die Kette lückenlos.";

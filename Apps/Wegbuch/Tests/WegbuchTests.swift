@@ -739,6 +739,18 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(dates.map { cal.component(.month, from: $0) }, [1, 2])
     }
 
+    // MARK: Berichts-Erinnerung
+
+    func testReportReminderOnFirstWorkday() {
+        // 1.1.2027 Freitag, 1.2.2027 Montag, 1.5.2027 Samstag → 3.5. Montag
+        let dates = Rules.reportReminderDates(now: date(2026, 12, 15), count: 3, calendar: cal)
+        XCTAssertEqual(dates.map { cal.component(.day, from: $0) }, [1, 1, 1])
+        XCTAssertEqual(dates.map { cal.component(.month, from: $0) }, [1, 2, 3])
+        XCTAssertEqual(cal.component(.hour, from: dates[0]), 9)
+        let may = Rules.reportReminderDates(now: date(2027, 4, 10), count: 1, calendar: cal)
+        XCTAssertEqual(may.map { cal.component(.day, from: $0) }, [3])
+    }
+
     // MARK: Ziel als Ort merken
 
     func testPlaceDraftOnlyForUnknownDestination() {

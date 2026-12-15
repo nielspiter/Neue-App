@@ -326,6 +326,10 @@
 "basis.homeWork" = "a viagem liga casa e trabalho";
 "basis.homeWork.short" = "casa ↔ trabalho";
 "more.rule.odo" = "Lembrar-me de ler o conta-quilómetros %@";
+"more.rule.report" = "Lembrar-me do relatório mensal %@";
+"more.rule.report.when" = "no primeiro dia útil";
+"reminder.report.title" = "Relatório mensal pronto";
+"reminder.report.text" = "%@ terminou: verifique as viagens em aberto e crie o relatório.";
 "more.rule.odo.when" = "no fim do mês";
 "reminder.odo.title" = "Leia o conta-quilómetros";
 "reminder.odo.text" = "Fim do mês: registe a leitura para manter a cadeia completa.";

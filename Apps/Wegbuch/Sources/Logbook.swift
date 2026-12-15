@@ -689,6 +689,32 @@ extension Rules {
     }
 }
 
+// MARK: Berichts-Erinnerung (RECHERCHE Funktionsvergleich Nr. 29)
+
+extension Rules {
+    /// Erster Werktag (Mo–Fr) der nächsten `count` Monate nach `now`, jeweils 9:00 Uhr.
+    /// Zu diesem Zeitpunkt ist der Vormonat abgeschlossen und der Monatsbericht kann erstellt werden.
+    static func reportReminderDates(now: Date, count: Int = 3, calendar: Calendar = .current) -> [Date] {
+        var result: [Date] = []
+        var start = calendar.dateInterval(of: .month, for: now)?.end
+        var guardCount = 0
+        while result.count < count, let monthStart = start, guardCount < count + 2 {
+            guardCount += 1
+            var day = monthStart
+            while calendar.isDateInWeekend(day), let next = calendar.date(byAdding: .day, value: 1, to: day) { day = next }
+            if let due = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day), due > now { result.append(due) }
+            start = calendar.dateInterval(of: .month, for: monthStart)?.end
+        }
+        return result
+    }
+
+    /// Name des Monats, über den an `date` berichtet wird (der Vormonat), z. B. „November 2026“.
+    static func reportMonthName(for date: Date, calendar: Calendar = .current) -> String {
+        let previous = calendar.date(byAdding: .month, value: -1, to: date) ?? date
+        return previous.formatted(.dateTime.month(.wide).year())
+    }
+}
+
 // MARK: Ziel als Ort merken (VIDEO_AUSWERTUNG Prio 3)
 
 extension Rules {

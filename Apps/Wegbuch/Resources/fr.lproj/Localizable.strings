@@ -326,6 +326,10 @@
 "basis.homeWork" = "le trajet relie domicile et travail";
 "basis.homeWork.short" = "domicile ↔ travail";
 "more.rule.odo" = "Me rappeler de relever le compteur %@";
+"more.rule.report" = "Me rappeler le rapport mensuel %@";
+"more.rule.report.when" = "le premier jour ouvré";
+"reminder.report.title" = "Rapport mensuel prêt";
+"reminder.report.text" = "%@ est terminé : vérifiez les trajets en attente et créez le rapport.";
 "more.rule.odo.when" = "en fin de mois";
 "reminder.odo.title" = "Relevez le compteur";
 "reminder.odo.text" = "Fin du mois : saisissez le relevé du compteur pour garder la chaîne complète.";

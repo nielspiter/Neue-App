@@ -15,6 +15,7 @@ struct MoreView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage("wb.remindersOn") private var remindersOn = true
     @AppStorage(OdoReminders.key) private var odoReminderOn = true
+    @AppStorage(ReportReminders.key) private var reportReminderOn = true
     @AppStorage(TripNotice.settingKey) private var notifyTrips = true
     @State private var notifyDenied = false
     @AppStorage(WegLanguage.key) private var language = ""
@@ -243,6 +244,19 @@ struct MoreView: View {
                 Task {
                     if on { _ = await Reminders.requestPermission() }
                     await OdoReminders.refresh(readings: store.readings)
+                }
+            }
+            .padding(.vertical, 10)
+            WegRule()
+            Toggle(isOn: $reportReminderOn) {
+                sentence(T("more.rule.report"), T("more.rule.report.when"))
+            }
+            .toggleStyle(.switch)
+            .tint(W.ac)
+            .onChange(of: reportReminderOn) { _, on in
+                Task {
+                    if on { _ = await Reminders.requestPermission() }
+                    await ReportReminders.refresh()
                 }
             }
             .padding(.vertical, 10)

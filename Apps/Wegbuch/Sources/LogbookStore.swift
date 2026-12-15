@@ -338,6 +338,7 @@ final class LogbookStore {
         Task {
             await DueReminders.cancelAll(group: DeadlineReminders.group)
             await DueReminders.cancelAll(group: OdoReminders.group)
+            await DueReminders.cancelAll(group: ReportReminders.group)
         }
     }
 
@@ -353,6 +354,7 @@ final class LogbookStore {
             Task {
                 await DeadlineReminders.refresh(open: open)
                 await OdoReminders.refresh(readings: known)
+                await ReportReminders.refresh()
             }
             return true
         } catch {
@@ -408,5 +410,24 @@ enum OdoReminders {
             DueItem(id: "odo-\(Int(date.timeIntervalSince1970))", date: date, text: T("reminder.odo.text"))
         }
         await DueReminders.schedule(items, group: group, title: T("reminder.odo.title"), leadDays: 0, hour: 18)
+    }
+}
+
+/// Erinnerung „Monatsbericht erstellen“ am ersten Werktag jedes Monats um 9 Uhr (abschaltbar unter Mehr).
+enum ReportReminders {
+    static let group = "wegbuch.report"
+    static let key = "wb.reportReminderOn"
+
+    @MainActor
+    static func refresh() async {
+        guard UserDefaults.standard.object(forKey: key) as? Bool ?? true else {
+            await DueReminders.cancelAll(group: group)
+            return
+        }
+        let items = Rules.reportReminderDates(now: .now).map { date in
+            DueItem(id: "report-\(Int(date.timeIntervalSince1970))", date: date,
+                    text: T("reminder.report.text", Rules.reportMonthName(for: date)))
+        }
+        await DueReminders.schedule(items, group: group, title: T("reminder.report.title"), leadDays: 0, hour: 9)
     }
 }

@@ -4,6 +4,13 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~04:30 Wien (Konto 2, **Teil 7**): **Berichts-Erinnerung gebaut** (RECHERCHE Nr. 29, nicht kompiliert): `Rules.reportReminderDates`
+  (erster Werktag Mo–Fr der nächsten 3 Monate, 9:00), `Rules.reportMonthName` (Vormonat, „November 2026“), `ReportReminders` in LogbookStore.swift
+  (Gruppe `wegbuch.report`, Schlüssel `wb.reportReminderOn`, Standard an; bei jedem Schreiben neu geplant, beim Löschen entfernt), Schalter in Mehr › Erinnerungen.
+  4 Texte × 8 Sprachen, 1 Test. Feiertage zählen nicht (nur Wochenende). Projektseite (cznay1) L2 + Verlauf nachgezogen.
+  **Nächste Schritte:** 1) Prüflauf, sobald `Wegbuch` gebaut werden darf (aktive_apps.txt enthält weiter nur GainPlate/Wiederwert) → Fehler beheben, Bildschirmfotos;
+  2) Astra-Ergebnis `frage-store-wegbuch-1` (Lauf 49455287330) abholen → STORE.md korrigieren, Zeile „# erledigt:“; 3) Siri-Sätze weiterer Sprachen (AppShortcuts.strings);
+  4) Tipp auf die Berichts-Mitteilung öffnet den Bericht (noch offen: öffnet nur die App).
 - 15.12.2026 ~04:30 Wien (Konto 2, **Teil 6 endet**): Store-Texte zum Gegenlesen an Astra: Zeile `frage-store-wegbuch-1` in anfrage.txt (cznay1),
   Auftrag `docs/qualitaet/gegenlesen/eingabe/store-wegbuch-auftrag.md` + Kopie `store-wegbuch.md`; Lauf „Konzept-Gegenlesen“ 49455287330 per Dispatch gestartet
   (Push mit [skip ci] startet keinen Lauf!). Gebaut in Teil 6 (alle nicht kompiliert): A1 Buchfalz in allen 7 Bildschirmen, Tacho-Foto (auf dem Gerät), Kurzbefehle.

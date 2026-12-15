@@ -326,6 +326,10 @@
 "basis.homeWork" = "il viaggio collega casa e lavoro";
 "basis.homeWork.short" = "casa ↔ lavoro";
 "more.rule.odo" = "Ricordami di leggere il contachilometri %@";
+"more.rule.report" = "Ricordami il rapporto mensile %@";
+"more.rule.report.when" = "il primo giorno lavorativo";
+"reminder.report.title" = "Rapporto mensile pronto";
+"reminder.report.text" = "%@ è concluso: controlla i viaggi aperti e crea il rapporto.";
 "more.rule.odo.when" = "a fine mese";
 "reminder.odo.title" = "Leggi il contachilometri";
 "reminder.odo.text" = "Fine mese: inserisci la lettura per mantenere la catena completa.";
