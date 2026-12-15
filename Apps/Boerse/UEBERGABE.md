@@ -78,14 +78,18 @@ Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlege
 - Astra frage-uebersetzung-boerse-1 (332 Punkte) liegt vor → Unter-Agent arbeitet ein (Liste marke/uebersetzung-astra-1.md).
 - Astra frage-prio-abstimmung-boerse-2 noch nicht da (anfrage.txt Zeile ~411).
 
-## Offen (Reihenfolge, Teil 5)
-1. Einbauen (einig, entwuerfe/abstimmung.md Runde 2): s3 Wissen nach astra/html/s3-x.html (Begriffe an der eigenen Abrechnung erklärt);
-   s5 Auswertung nach bilder/s5-v4.jpg („Von je 100 € in Ihrem Depot“, Anteil „offen“ zeigen, Quelle/Stand);
-   s2 Prüfmaske: unsicheres Feld einzeln bestätigen, Speichern erst danach, Originalausschnitt anzeigen. Texte 8 Sprachen, check_strings.
-2. Astra frage-prio-abstimmung-boerse-2 abholen → s1/s4/s6 entscheiden (Schlüssel entwuerfe/runde2/r3-schluessel.json), einbauen.
-   Bei weiterem Patt: die Variante mit höherer Summe beider Bewertungen nehmen (Runde 3 ist die letzte).
-3. Danach Prüflauf (Commit ohne [skip ci]); fragen/boerse-entwuerfe-v2.json Empfehlungen je Bildschirm auf Endstand setzen (inkl. Astra-Bilder astra/bilder/).
-4. Astra frage-uebersetzung-boerse-1 einarbeiten (noch nicht da), STORE.md mitprüfen.
-5. TestFlight erneut starten, sobald Inhaber die Frage boerse-appstore-eintrag mit „Erledigt“ beantwortet (koordination/projektseite/antworten/).
+- Prüflauf 49442917577 GRÜN (Stand cda8645).
+- Astra-Übersetzung eingearbeitet: 307/322 übernommen, IT Lei, PL neutral, DE „Anschaffungswert“/„Kostenübersicht“/„Steuerübersicht“,
+  NL „portefeuille“, ES „distribuciones“; STORE.md angeglichen; Liste marke/uebersetzung-astra-1.md.
+- Astra Runde 3 (1A 4B 6A): Platz 1 s1/s4/s6 = astra-y (s4-Patt per Rangsumme), entwuerfe/abstimmung.md Runde 3; fragen/boerse-entwuerfe-v2.json Endstand (cznay1).
+- Einbau s1/s4/s6 durch Unter-Agenten (DepotView, PositionView, AusschuettungenView + Texte + Tests) – Ergebnis prüfen, committen, Prüflauf.
+
+## Offen (Reihenfolge, Teil 6)
+1. Falls noch nicht committet: Einbau s1/s4/s6 prüfen (git diff), check_strings, committen OHNE [skip ci] → Prüflauf „App bauen (Boerse)“ auswerten, Fehler beheben.
+2. TestFlight (gh api -X POST repos/nielspiter/neue-app/actions/workflows/testflight.yml/dispatches -f ref=claude/boerse-leitbild -f "inputs[app]=Boerse")
+   erst, wenn koordination/projektseite/antworten/ eine Antwort auf boerse-appstore-eintrag mit „Erledigt“ hat.
+3. Prüfmaske: Originalausschnitt als Bild (Vision-Rahmen der Zeile, Ausschnitt aus dem Foto) statt Textzeile – nachrüsten.
+4. Stilregister/HUERDEN prüfen; Video-/Bildschirm-Katalog-Nachbesserung laut auftraege.md, falls neue Aufträge.
+
 ## Meilensteine (Schätzung)
 Leitbild+Soll 15.12. · Abstimmung/Platz 1 16.12. · Testversion 20.12. · 8 Sprachen + Store-Texte 23.12. · Hürden 10.1.2027 · App Store 20.1.2027.
