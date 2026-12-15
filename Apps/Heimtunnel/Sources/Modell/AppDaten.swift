@@ -57,6 +57,17 @@ final class AppDaten: ObservableObject {
         return home
     }
 
+    /// Legt ein WireGuard-Zuhause an: die geprüfte Konfiguration (mit privatem Schlüssel) kommt in den Schlüsselbund,
+    /// die JSON-Datei kennt nur Name, Router-Adresse und den Verweis.
+    func anlegenWireGuard(name: String, konfig: WireGuardKonfig) throws -> HomeTunnel {
+        var home = HomeTunnel.wireGuard(name: name, ersatzName: T("wg.name.default"), konfig: konfig)
+        home.passwortRef = try keychain.speichern(konfig.wgQuickText, konto: WireGuardVerwaltung.konto(fuer: home.id))
+        zuhause.append(home)
+        aktiveID = home.id
+        sichern()
+        return home
+    }
+
     func entfernen(_ home: HomeTunnel) {
         keychain.loeschen(home.passwortRef)
         keychain.loeschen(home.geheimnisRef)

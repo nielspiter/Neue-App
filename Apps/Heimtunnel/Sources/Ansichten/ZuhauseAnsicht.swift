@@ -98,7 +98,7 @@ struct ZuhauseAnsicht: View {
     // MARK: Standard-Ziel
 
     private func artText(_ home: HomeTunnel) -> String {
-        T(home.art == .fritzIPSec ? "kind.fritz" : "kind.ikev2")
+        T(home.art.textKey)
     }
 
     private func standardZiel(_ home: HomeTunnel) -> some View {
@@ -308,6 +308,10 @@ struct ZuhauseAnsicht: View {
     private func loeschen(_ home: HomeTunnel) async {
         let warEingerichtet = tunnel.eingerichteteID == home.id
         daten.entfernen(home)
-        if warEingerichtet { await tunnel.entfernen() }
+        if warEingerichtet {
+            await tunnel.entfernen()
+        } else if home.art == .wireGuard {
+            await tunnel.wireGuardAufraeumen(home.id)
+        }
     }
 }

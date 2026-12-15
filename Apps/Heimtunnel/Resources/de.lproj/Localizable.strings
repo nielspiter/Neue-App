@@ -173,7 +173,7 @@
 "homes.title" = "Meine Zuhause";
 "kind.fritz" = "FRITZ!Box (IPSec)";
 "kind.ikev2" = "Eigener Server (IKEv2)";
-"kind.wireguard" = "WireGuard per QR-Code – kommt bald";
+"kind.wireguard" = "WireGuard";
 "lang.system" = "Wie das iPhone";
 "origin.address" = "Adresse ok";
 "origin.diary" = "Tagebuch";
@@ -370,6 +370,8 @@
 "setup.title" = "Zuhause einrichten";
 "setup.title.fritz" = "FRITZ!Box einrichten";
 "setup.title.ikev2" = "Eigenen Server einrichten";
+"setup.wg.hint" = "Neuere FRITZ!Boxen (ab FRITZ!OS 7.50) und viele Router können WireGuard. Dann reicht ein QR-Code.";
+"setup.wg.open" = "Mit WireGuard einrichten";
 "start.auto.off" = "Auto-Schutz ist aus. Einschalten unter „Ich“.";
 "start.auto.on" = "Auto-Schutz ist an: In fremden WLANs baut iOS den Tunnel selbst auf.";
 "start.auto.paused" = "Auto-Schutz pausiert, weil du von Hand getrennt hast. „Nach Hause tunneln“ schaltet ihn wieder ein.";
@@ -420,6 +422,7 @@
 "wg.error.privateKey" = "Der private Schlüssel ist ungültig.";
 "wg.error.publicKey" = "Der öffentliche Schlüssel des Routers ist ungültig.";
 "wg.import.address" = "Adresse im Heimnetz";
+"wg.import.again" = "Anderen Code einlesen";
 "wg.import.file" = "Datei wählen";
 "wg.import.help" = "Die FRITZ!Box zeigt unter Internet › Freigaben › VPN (WireGuard) einen QR-Code und eine Datei. Lies eins davon ein – nichts davon verlässt dein iPhone.";
 "wg.import.route" = "Geht über Zuhause";
@@ -429,3 +432,4 @@
 "wg.import.server" = "Router";
 "wg.import.title" = "WireGuard von der FRITZ!Box";
 "wg.import.use" = "Diese Einstellungen nehmen";
+"wg.name.default" = "Zuhause";

@@ -18,8 +18,9 @@ enum TunnelZustand: Equatable {
     }
 }
 
-/// Steuert das iOS-eigene VPN (NEVPNManager): Einstellungen schreiben, verbinden, trennen, Zustand beobachten.
-/// Kein eigener Server, keine Erweiterung: iOS baut den Tunnel direkt zum Router des Nutzers.
+/// Steuert das VPN: Einstellungen schreiben, verbinden, trennen, Zustand beobachten. Kein eigener Server: der Tunnel führt
+/// direkt zum Router des Nutzers. IPSec/IKEv2 über das iOS-eigene VPN (`NEVPNManager.shared()`), WireGuard über die
+/// eigene Packet-Tunnel-Erweiterung (`NETunnelProviderManager`, eine Unterklasse – Verbinden, Regeln und Status gleich).
 @MainActor
 final class TunnelController: ObservableObject {
     @Published private(set) var zustand: TunnelZustand = .nichtEingerichtet
@@ -36,8 +37,10 @@ final class TunnelController: ObservableObject {
     /// Wird beim Ende einer Verbindung aufgerufen (Beginn, Dauer) – für das Tagebuch.
     var beiVerbindungsende: ((Date, TimeInterval) -> Void)?
 
-    private let manager = NEVPNManager.shared()
+    /// Die gerade eingerichtete Konfiguration: das iOS-eigene VPN oder die WireGuard-Erweiterung.
+    private var manager: NEVPNManager = NEVPNManager.shared()
     private let keychain = KeychainStore()
+    private let wireGuard = WireGuardVerwaltung()
     private var beobachter: NSObjectProtocol?
     private var geladen = false
 
@@ -68,6 +71,12 @@ final class TunnelController: ObservableObject {
     /// Liest die gespeicherte Konfiguration (beim Start und nach Rückkehr in die App).
     func laden() async {
         do {
+            // Ist eine WireGuard-Konfiguration von Homevia eingeschaltet, gilt sie; sonst das iOS-eigene VPN.
+            if let wg = try await wireGuard.eingeschaltet() {
+                manager = wg
+            } else {
+                manager = NEVPNManager.shared()
+            }
             try await ladenRoh()
             geladen = true
             eingerichteteID = KonfigName.id(aus: manager.localizedDescription)
@@ -88,18 +97,24 @@ final class TunnelController: ObservableObject {
     func uebernehmen(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?) async -> Bool {
         fehlerKey = nil
         do {
-            try await ladenRoh()
-            let p = protokoll(fuer: home)
-            TunnelVerkehr.aus(autoSchutz).anwenden(auf: p)
-            manager.protocolConfiguration = p
-            manager.localizedDescription = KonfigName.text(fuer: home)
-            manager.isEnabled = true
-            let regeln = autoSchutz.map(AutoSchutzRegeln.regeln) ?? []
-            manager.onDemandRules = regeln
-            manager.isOnDemandEnabled = !regeln.isEmpty
-            try await speichernRoh()
-            // Apple empfiehlt, nach dem Speichern neu zu laden, bevor verbunden wird.
-            try await ladenRoh()
+            if home.art == .wireGuard {
+                // Eigene Erweiterung: Konfiguration liegt schon im Schlüsselbund (AppDaten.anlegenWireGuard).
+                manager = try await wireGuard.einrichten(home, autoSchutz: autoSchutz)
+            } else {
+                manager = NEVPNManager.shared()
+                try await ladenRoh()
+                guard let p = protokoll(fuer: home) else { return false }
+                TunnelVerkehr.aus(autoSchutz).anwenden(auf: p)
+                manager.protocolConfiguration = p
+                manager.localizedDescription = KonfigName.text(fuer: home)
+                manager.isEnabled = true
+                let regeln = autoSchutz.map(AutoSchutzRegeln.regeln) ?? []
+                manager.onDemandRules = regeln
+                manager.isOnDemandEnabled = !regeln.isEmpty
+                try await speichernRoh()
+                // Apple empfiehlt, nach dem Speichern neu zu laden, bevor verbunden wird.
+                try await ladenRoh()
+            }
             geladen = true
             eingerichteteID = home.id
             autoPausiert = false
@@ -111,7 +126,8 @@ final class TunnelController: ObservableObject {
         }
     }
 
-    private func protokoll(fuer home: HomeTunnel) -> NEVPNProtocol {
+    /// Protokoll des iOS-eigenen VPN (nil bei WireGuard – das schreibt `WireGuardVerwaltung`).
+    private func protokoll(fuer home: HomeTunnel) -> NEVPNProtocol? {
         switch home.art {
         case .fritzIPSec:
             // FRITZ!Box: IPSec (IKEv1) mit Gruppenname, gemeinsamem Schlüssel und Benutzer/Kennwort (XAuth).
@@ -136,6 +152,8 @@ final class TunnelController: ObservableObject {
             p.useExtendedAuthentication = true
             p.disconnectOnSleep = false
             return p
+        case .wireGuard:
+            return nil
         }
     }
 
@@ -149,7 +167,17 @@ final class TunnelController: ObservableObject {
                 }
             }
             eingerichteteID = nil
+            manager = NEVPNManager.shared()
             statusUebernehmen()
+        } catch {
+            fehlerKey = Fehlertexte.schluessel(fuer: error)
+        }
+    }
+
+    /// Löscht die (nicht eingerichtete) WireGuard-Konfiguration eines entfernten Zuhauses aus den iOS-Einstellungen.
+    func wireGuardAufraeumen(_ id: UUID) async {
+        do {
+            try await wireGuard.entfernen(id)
         } catch {
             fehlerKey = Fehlertexte.schluessel(fuer: error)
         }

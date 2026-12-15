@@ -1,11 +1,22 @@
 import Foundation
 
-/// Art des Tunnels. Phase 1 nur iOS-eigene Verfahren (SOLL „Technik“); WireGuard folgt als eigener Schritt.
+/// Art des Tunnels. IPSec und IKEv2 baut iOS selbst; WireGuard läuft über die eigene Packet-Tunnel-Erweiterung (Tunnel/).
 enum TunnelArt: String, Codable, CaseIterable, Identifiable {
     /// FRITZ!Box-VPN mit IPSec (IKEv1, Gruppenname + gemeinsamer Schlüssel + Benutzer/Kennwort „XAuth“).
     case fritzIPSec
     /// Eigener Server oder Router mit IKEv2 (Benutzer/Kennwort).
     case ikev2
+    /// WireGuard (FRITZ!OS 7.50+ oder eigener Router): Einstellungen per QR-Code/Datei, Text im Schlüsselbund (`passwortRef`).
+    case wireGuard
+
+    /// Text-Schlüssel für die Art (Zuhause-Liste, Einrichten).
+    var textKey: String {
+        switch self {
+        case .fritzIPSec: return "kind.fritz"
+        case .ikev2: return "kind.ikev2"
+        case .wireGuard: return "kind.wireguard"
+        }
+    }
 
     var id: String { rawValue }
 }
@@ -26,7 +37,7 @@ struct HomeTunnel: Codable, Identifiable, Equatable, Hashable {
     var konto: String
     /// FRITZ!Box: Gruppenname (meist gleich dem Benutzernamen). IKEv2: Kennung des Servers (Remote-ID).
     var gruppe: String
-    /// Kennwort des Kontos – nur als Schlüsselbund-Verweis.
+    /// Kennwort des Kontos – nur als Schlüsselbund-Verweis. Bei WireGuard: die ganze Konfiguration (wg-quick-Text).
     var passwortRef: KeychainRef?
     /// Gemeinsamer Schlüssel (Shared Secret, nur IPSec) – nur als Schlüsselbund-Verweis.
     var geheimnisRef: KeychainRef?
@@ -43,6 +54,14 @@ struct HomeTunnel: Codable, Identifiable, Equatable, Hashable {
         self.passwortRef = passwortRef
         self.geheimnisRef = geheimnisRef
         self.angelegt = angelegt
+    }
+
+    /// Zuhause aus geprüften WireGuard-Einstellungen (ohne Schlüsselbund; den Verweis setzt `AppDaten`).
+    /// Leerer Name → `ersatzName` (die App gibt „Zuhause“ in der gewählten Sprache; diese Datei läuft auch in der Erweiterung ohne Texte).
+    static func wireGuard(name: String, ersatzName: String, konfig: WireGuardKonfig, id: UUID = UUID()) -> HomeTunnel {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return HomeTunnel(id: id, name: n.isEmpty ? ersatzName : n, art: .wireGuard,
+                          serverAdresse: konfig.serverName ?? "", konto: "", gruppe: "")
     }
 
     /// Schlüsselbund-Namen für die Geheimnisse dieses Zuhauses.

@@ -4,7 +4,7 @@ import SwiftUI
 /// Seite 1: Titel groß und leicht, drei ruhige nummerierte Schritte (1 fritz.box öffnen, 2 Menüfinder als Baum im Feld,
 /// 3 Zugangsdaten notieren), Hinweis auf die iOS-Abfrage, Hauptknopf „Daten eintragen“, darunter der Wechsel zu IKEv2.
 /// Danach die Eingaben (Adresse, Zugang, Name) an der feinen Schritt-Linie; der letzte Halt zeigt die iOS-Abfrage vorab.
-/// FRITZ!Box per IPSec, eigener Server per IKEv2. WireGuard erscheint nur, wenn `WireGuardFreigabe.sichtbar` an ist.
+/// FRITZ!Box per IPSec, eigener Server per IKEv2, WireGuard per QR-Code/Datei (eigenes Blatt, `WireGuardImportAnsicht`).
 struct EinrichtenAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
@@ -82,7 +82,12 @@ struct EinrichtenAnsicht: View {
                 }
             }
             .sheet(isPresented: $zeigeWireGuard) {
-                WireGuardImportAnsicht(fertig: { _ in zeigeWireGuard = false })
+                ScrollView {
+                    WireGuardImportAnsicht(fertig: { konfig, name in
+                        Task { await wireGuardFertig(konfig, name: name) }
+                    }, speichert: speichert)
+                }
+                .background(HTStyle.Farbe.grund)
             }
         }
     }
@@ -126,9 +131,14 @@ struct EinrichtenAnsicht: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 14)
             if WireGuardFreigabe.sichtbar {
-                Button(T("wg.import.scan")) { zeigeWireGuard = true }
-                    .buttonStyle(HTNebenKnopf())
+                Text(T("setup.wg.hint"))
+                    .font(HTStyle.Schrift.klein)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, HTStyle.Mass.abstand)
+                Button(T("setup.wg.open")) { zeigeWireGuard = true }
+                    .buttonStyle(HTNebenKnopf())
+                    .padding(.top, HTStyle.Mass.eng)
             }
         }
     }
@@ -455,6 +465,25 @@ struct EinrichtenAnsicht: View {
             _ = await tunnel.uebernehmen(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
             schliessen()
         } catch {
+            speicherFehler = T("setup.error.keychain")
+        }
+    }
+
+    /// WireGuard: Zuhause aus den geprüften Einstellungen anlegen, dann wie bei IPSec an iOS übergeben (Abfrage „VPN hinzufügen?“).
+    private func wireGuardFertig(_ konfig: WireGuardKonfig, name: String) async {
+        guard plus.freischaltung.darfZuhauseAnlegen(vorhanden: daten.zuhause.count) else {
+            zeigeWireGuard = false
+            return
+        }
+        speichert = true
+        defer { speichert = false }
+        do {
+            let home = try daten.anlegenWireGuard(name: name, konfig: konfig)
+            zeigeWireGuard = false
+            _ = await tunnel.uebernehmen(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
+            schliessen()
+        } catch {
+            zeigeWireGuard = false
             speicherFehler = T("setup.error.keychain")
         }
     }

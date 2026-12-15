@@ -4,19 +4,22 @@ import VisionKit
 
 /// WireGuard Schritt 2 (Oberfläche, TECHNIK.md „WireGuard“ Nr. 3): Einstellungen der FRITZ!Box per QR-Code (Kamera, VisionKit)
 /// oder als Datei (.conf) einlesen und mit `WireGuardKonfig` prüfen. Das Kamerabild verlässt das iPhone nicht.
-/// Die Verbindung selbst kommt mit der Packet-Tunnel-Erweiterung; bis dahin ist der Weg nur sichtbar, wenn `WireGuardFreigabe.sichtbar` an ist.
+/// Die Verbindung läuft über die Packet-Tunnel-Erweiterung (Tunnel/, WireGuardVerwaltung).
 enum WireGuardFreigabe {
-    /// Erst einschalten, wenn die Packet-Tunnel-Erweiterung gebaut ist (sonst verspricht die App etwas, das sie nicht kann).
-    static let sichtbar = false
+    /// An seit WireGuard Nr. 3 (Erweiterung + Weiche im TunnelController). Aus = Weg im Einrichten verborgen.
+    static let sichtbar = true
 }
 
 struct WireGuardImportAnsicht: View {
-    /// Gibt die geprüften Einstellungen zurück (privater Schlüssel kommt danach in den Schlüsselbund).
-    let fertig: (WireGuardKonfig) -> Void
+    /// Gibt die geprüften Einstellungen und den gewählten Namen zurück (privater Schlüssel kommt danach in den Schlüsselbund).
+    let fertig: (WireGuardKonfig, String) -> Void
+    /// Läuft das Anlegen gerade (Knopf gesperrt).
+    var speichert = false
     @State private var sucherOffen = false
     @State private var dateiOffen = false
     @State private var fehler: String?
     @State private var gelesen: WireGuardKonfig?
+    @State private var name = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.abstand) {
@@ -30,8 +33,21 @@ struct WireGuardImportAnsicht: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let k = gelesen {
                 zusammenfassung(k)
-                Button(T("wg.import.use")) { fertig(k) }
-                    .buttonStyle(HTHauptKnopf())
+                namensFeld
+                Text(T("setup.name.ios"))
+                    .font(HTStyle.Schrift.klein)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("wg.import.use")) { fertig(k, name) }
+                    .buttonStyle(HTHauptKnopf(aktiv: !speichert))
+                    .disabled(speichert)
+                Button(T("wg.import.again")) {
+                    gelesen = nil
+                    fehler = nil
+                }
+                .font(HTStyle.Schrift.zeileMittel)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .frame(minHeight: HTStyle.Mass.minZiel)
             } else {
                 Button(T("wg.import.scan")) { sucherOffen = true }
                     .buttonStyle(HTHauptKnopf(aktiv: WireGuardQRSucher.moeglich))
@@ -78,6 +94,22 @@ struct WireGuardImportAnsicht: View {
         case .failure(let f):
             gelesen = nil
             fehler = T(f.rawValue)
+        }
+    }
+
+    private var namensFeld: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("setup.name.field"))
+                .font(HTStyle.Schrift.kleinStark)
+                .foregroundStyle(HTStyle.Farbe.text)
+            TextField(T("wg.name.default"), text: $name)
+                .font(HTStyle.Schrift.zeile)
+                .padding(.horizontal, HTStyle.Mass.eng)
+                .frame(minHeight: HTStyle.Mass.minZiel)
+                .background(HTStyle.Farbe.flaeche)
+                .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
+                .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
+                .accessibilityLabel(T("setup.name.field"))
         }
     }
 

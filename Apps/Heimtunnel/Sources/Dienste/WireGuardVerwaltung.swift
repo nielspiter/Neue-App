@@ -4,6 +4,8 @@ import NetworkExtension
 /// WireGuard Schritt 2: legt das Zuhause als iOS-VPN mit der eigenen Packet-Tunnel-Erweiterung an (NETunnelProviderManager).
 /// Der wg-quick-Text (mit privatem Schlüssel) kommt in den Schlüsselbund; das Protokoll trägt nur den Verweis darauf.
 /// Verbinden, Trennen und Status laufen wie beim iOS-eigenen VPN über `connection` (NEVPNConnection).
+enum WireGuardFehler: Error { case konfigFehlt }
+
 @MainActor
 final class WireGuardVerwaltung {
     /// Bundle-ID der Erweiterung (project.yml, Ziel HeimtunnelTunnel).
@@ -20,14 +22,22 @@ final class WireGuardVerwaltung {
         return alle.first { KonfigName.id(aus: $0.localizedDescription) == id }
     }
 
+    /// Die eingeschaltete WireGuard-Konfiguration von Homevia (falls es eine gibt).
+    func eingeschaltet() async throws -> NETunnelProviderManager? {
+        let alle = try await NETunnelProviderManager.loadAllFromPreferences()
+        return alle.first { $0.isEnabled && KonfigName.id(aus: $0.localizedDescription) != nil }
+    }
+
     /// Speichert Konfiguration + Regeln. Beim ersten Mal fragt iOS „VPN-Konfiguration hinzufügen?“.
-    func einrichten(_ home: HomeTunnel, konfigText: String, autoSchutz: AutoSchutzEinstellungen?) async throws -> NETunnelProviderManager {
-        let ref = try keychain.speichern(konfigText, konto: Self.konto(fuer: home.id))
+    /// Der wg-quick-Text liegt schon im Schlüsselbund (`home.passwortRef`, angelegt von `AppDaten.anlegenWireGuard`).
+    func einrichten(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?) async throws -> NETunnelProviderManager {
+        let ref = home.passwortRef ?? KeychainRef(account: Self.konto(fuer: home.id))
+        guard let persistent = keychain.persistentRef(ref) else { throw WireGuardFehler.konfigFehlt }
         let m = try await manager(fuer: home.id) ?? NETunnelProviderManager()
         let p = NETunnelProviderProtocol()
         p.providerBundleIdentifier = Self.erweiterung
-        p.serverAddress = home.serverAdresse
-        p.passwordReference = keychain.persistentRef(ref)
+        p.serverAddress = home.serverAdresse.isEmpty ? "WireGuard" : home.serverAdresse
+        p.passwordReference = persistent
         TunnelVerkehr.aus(autoSchutz).anwenden(auf: p)
         m.protocolConfiguration = p
         m.localizedDescription = KonfigName.text(fuer: home)

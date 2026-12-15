@@ -33,6 +33,7 @@ enum Fehlertexte {
     }
 
     static func schluessel(fuer error: Error) -> String {
+        if error is WireGuardFehler { return "error.config.invalid" }
         let ns = error as NSError
         return schluessel(domain: ns.domain, code: ns.code, nachricht: ns.localizedDescription)
     }
