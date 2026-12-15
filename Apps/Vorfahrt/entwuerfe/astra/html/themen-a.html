@@ -1,0 +1,49 @@
+<!-- Astra 4-a Lernstrecke: Vier direkt anwählbare Lernabschnitte entlang einer versetzten Route ersetzen die Liste gleichartiger Themen-Fortschrittsbalken. -->
+<div class="vf" style="width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font)">
+  <main style="position:absolute;inset:0 0 77px;overflow:auto;padding:54px 24px 23px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between">
+      <h1 style="font:450 33px var(--font-head);margin:0;letter-spacing:-1px">Deine Strecke</h1>
+      <span style="font-size:14px;color:var(--mute)">1.038 Fragen</span>
+    </div>
+    <div style="margin-top:14px;font-size:16px;line-height:1.5;color:var(--mute)">Jede Frage hat ihren Platz. Was du falsch beantwortest, kommt wieder.</div>
+    <div style="position:relative;margin-top:26px;padding-left:58px">
+      <svg width="48" height="287" viewBox="0 0 48 287" style="position:absolute;left:0;top:0;color:var(--ac)">
+        <path d="M14 35C14 68 36 72 36 107S14 143 14 179S36 213 36 251" fill="none" stroke="var(--card)" stroke-width="21"/>
+        <path d="M14 35C14 68 36 72 36 107S14 143 14 179S36 213 36 251" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="20 6 12 6"/>
+        <circle cx="14" cy="35" r="5" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.5"/>
+        <circle cx="36" cy="107" r="6" fill="var(--ac2)" stroke="var(--warn)" stroke-width="1"/>
+        <circle cx="14" cy="179" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M34 262V237H48L43 244L48 250H34" fill="var(--ok)" stroke="var(--ok)" stroke-width="1.5"/>
+      </svg>
+      <a style="display:flex;align-items:center;justify-content:space-between;min-height:72px;border-bottom:1px solid var(--line)">
+        <span style="font-size:18px">Neu</span>
+        <span style="font:350 31px var(--font-head)">412</span>
+      </a>
+      <a style="display:flex;align-items:center;justify-content:space-between;min-height:72px;border-bottom:1px solid var(--line)">
+        <span style="font-size:18px;color:var(--warn)">Unsicher</span>
+        <span style="font:350 31px var(--font-head)">96</span>
+      </a>
+      <a style="display:flex;align-items:center;justify-content:space-between;min-height:72px;border-bottom:1px solid var(--line)">
+        <span style="font-size:18px">Fast sicher</span>
+        <span style="font:350 31px var(--font-head)">141</span>
+      </a>
+      <a style="display:flex;align-items:center;justify-content:space-between;min-height:72px">
+        <span style="font-size:18px;color:var(--ok)">Sicher</span>
+        <span style="font:350 31px var(--font-head)">389</span>
+      </a>
+    </div>
+    <button style="width:100%;min-height:54px;margin-top:21px;background:var(--ac);color:var(--bg);border:0;border-radius:var(--radius);font:550 17px var(--font)">Unsichere Fragen üben</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:26px">
+      <span style="font:500 21px var(--font-head)">Nach Thema</span>
+      <a style="display:flex;align-items:center;min-height:44px;color:var(--ac)">Alle Themen</a>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+      <a style="display:flex;align-items:center;min-height:46px;padding:0 15px;border:1px solid var(--line);border-radius:var(--radius)">Technik</a>
+      <a style="display:flex;align-items:center;min-height:46px;padding:0 15px;border:1px solid var(--line);border-radius:var(--radius)">Vorfahrt</a>
+      <a style="display:flex;align-items:center;min-height:46px;padding:0 15px;border:1px solid var(--line);border-radius:var(--radius)">Schilder</a>
+    </div>
+  </main>
+  <nav style="position:absolute;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:14px;line-height:52px;padding-bottom:22px;border-top:1px solid var(--line)">
+    <a>Heute</a><a style="color:var(--ac);font-weight:650;border-top:1.5px solid var(--ac)">Themen</a><a>Prüfung</a><a>Schilder</a><a>Ich</a>
+  </nav>
+</div>

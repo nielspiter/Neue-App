@@ -1,0 +1,47 @@
+{
+ "A": {
+  "--bg": "#FFFFFF",
+  "--fg": "#202333",
+  "--mute": "#616779",
+  "--ac": "#5945C6",
+  "--ac2": "#FFD23F",
+  "--card": "#F3F4FA",
+  "--line": "#DFE2EC",
+  "--radius": "18px",
+  "--font": "'DM Sans', sans-serif",
+  "--font-head": "'Plus Jakarta Sans', sans-serif",
+  "--ok": "#14765B",
+  "--warn": "#956000",
+  "--bad": "#BF354A"
+ },
+ "B": {
+  "--bg": "#F7F9FC",
+  "--fg": "#192D37",
+  "--mute": "#586D77",
+  "--ac": "#00756E",
+  "--ac2": "#A8E6DC",
+  "--card": "#FFFFFF",
+  "--line": "#DCE6EA",
+  "--radius": "24px",
+  "--font": "'Noto Sans', sans-serif",
+  "--font-head": "'Urbanist', sans-serif",
+  "--ok": "#167653",
+  "--warn": "#916000",
+  "--bad": "#BC3952"
+ },
+ "C": {
+  "--bg": "#FFFFFF",
+  "--fg": "#282331",
+  "--mute": "#706779",
+  "--ac": "#A53373",
+  "--ac2": "#EBC5DE",
+  "--card": "#F6F5FA",
+  "--line": "#E6E2EC",
+  "--radius": "14px",
+  "--font": "'Mulish', sans-serif",
+  "--font-head": "'Schibsted Grotesk', sans-serif",
+  "--ok": "#18735C",
+  "--warn": "#925D00",
+  "--bad": "#BB3547"
+ }
+}
