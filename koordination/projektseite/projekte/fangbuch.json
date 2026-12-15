@@ -15,11 +15,11 @@
  },
  "zustaendig": "Konto 2 (Chat „1 App-Programmierung › Fangbuch (Teil 5)“, bis Mi 16.12. 9:00 Wien), Zweig claude/fangbuch-leitbild",
  "ampel": "gruen",
- "fortschritt": 70,
- "stand": "Feinschliff nach beiden Prüfern eingebaut: Fangliste mit Längenbalken und Mindestmaß-Strich, „Heute“ mit kompakter Tageslinie, größere Nebentexte, „Messwert eintragen“ als Hauptknopf bei knappen Fängen. Prüflauf läuft.",
+ "fortschritt": 72,
+ "stand": "Testversion 4 ist auf TestFlight: Name Finmetra, helles Aussehen „Messbrett“ und Feinschliff nach beiden Prüfern (Längenbalken, Tageslinie, größere Texte, „Messwert eintragen“). Prüflauf grün.",
  "stand_datum": "2026-12-15",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
- "naechstes": "Prüflauf abwarten; wenn grün: neue Testversion auf TestFlight und neue Bildschirmfotos.",
+ "naechstes": "Neue Bildschirmfotos ansehen und prüfen, danach nächste Verbesserungsrunde.",
  "niels_muss": "Nichts. Wenn Sie mögen: Grunddesign und Bildschirme auf der neuen Entwurfsseite wählen; Testversion in TestFlight ansehen.",
  "meilensteine": [
   {
@@ -471,6 +471,12 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Testversion 4 (Finmetra, Messbrett + Feinschliff)",
+   "datum": "2026-12-15",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49451000524",
+   "fassung": "4"
+  },
+  {
    "titel": "Design v4: drei Claude-Stile + Astra Peilmaß",
    "art": "Entwürfe",
    "version": "4",
@@ -592,6 +598,10 @@
  "verlauf": [
   {
    "datum": "2026-12-15",
+   "text": "Prüflauf 49446935196 grün, Testversion 4 auf TestFlight (Lauf 49451000524), Fotolauf 49453804941."
+  },
+  {
+   "datum": "2026-12-15",
    "text": "Feinschliff nach beiden Blind-Prüfern gebaut (d2bef469), Prüflauf 49446935196 gestartet."
   },
   {
@@ -636,6 +646,6 @@
   "uebergabe": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/UEBERGABE.md",
   "verlauf": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VERLAUF.md"
  },
- "aktualisiert": "2026-12-15 03:55 Wien",
+ "aktualisiert": "2026-12-15 05:10 Wien",
  "von": "Konto 2 · Fangbuch (Teil 4)"
 }
