@@ -33,7 +33,16 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker: t
   „Alle Themen“ klappt Suche, Themen-Fahrbahnen, Filter auf). SignsView-Ergebnis = Astra-a („Schild erkannt“, Neu scannen, gezeichnetes Zeichen
   neben Nummer/Name/Erkennung, Bedeutung, eigenes Foto „wird nicht gespeichert“, passende Fragen, „Falsches Schild erkannt?“ mit Hinweis).
   Frage: „Mehrere Antworten möglich – tippe alle richtigen an“. +23 Texte (8 Sprachen, 205 Schlüssel). Kein Violett (Tinte + Leuchtstift).
-- Prüflauf **49451452794** (Lauf-Zweig neu gesetzt) prüft das. Rot → Log lesen, auf claude/fuehrerschein-leitbild beheben, Lauf-Zweig neu setzen.
+- Fragen 210 → **251** (Abstand, Lkw-Überholen/Abbiegen, Wildunfall, Splitt, Linksabbieger voreinander, Ampel aus, Wenden, rechts überholen,
+  Fahrradstraße, Tempo-30-Zone, 100er-Anhänger, Baustelle, Zeichen 267/250/209/310/314, „bei Nässe“, 8 Sitzplätze, Auto verleihen, Umzug,
+  Führerschein verloren, Reifenschaden, Bremsflüssigkeit, Ladekontrolle, Wischer, Tagfahrlicht, Erkältungsmittel, Restalkohol, Sehen, laute Musik, Umwelt).
+- **Fehler behoben**: App erzwang dunkles Erscheinungsbild (.preferredColorScheme(.dark)) → Statusleiste weiß auf Weiß; jetzt .light (App, RootView, Profil).
+- **Store-Fotos vorbereitet**: Apps/Vorfahrt/screenshots.txt (8 deutsche + je 3 in 7 Sprachen über `-app.language xx`); Startschalter
+  `-seedDemo YES` (LearningStore.seedDemo: Etappe 12, 3 Übungsprüfungen, Prüfung in 38 Tagen, 7 Fragen der Etappe beantwortet),
+  `-startTab topics|exam|signs|me`, `-shotSign YES` (Ergebnis „Vorfahrt gewähren“ ohne Netz).
+- Prüflauf **49452379369** (Lauf-Zweig neu gesetzt, alter 49451452794 abgebrochen, weil noch nicht begonnen). Grün → Fotos:
+  `gh api -X POST repos/nielspiter/neue-app/actions/workflows/screenshots.yml/dispatches -f ref=claude/fuehrerschein-leitbild -f inputs[apps]=Vorfahrt`
+  (Ergebnis in docs/screenshots/ auf dem App-Zweig; ansehen und Fehler beheben). Rot → Log lesen, beheben, Lauf-Zweig neu setzen.
 
 ## Für den Nachfolger „… (Teil 5)“ (Stand 15.12. ~04:10 Wien = 03:10 UTC)
 Prüflauf 49443440400 **GRÜN** (Ergebnis-Regel). Name: Astra Runde 3 bestätigt **Etavo + Etappen-E** → Namenssuche abgeschlossen (nur noch Markenprüfung = Hürde).
