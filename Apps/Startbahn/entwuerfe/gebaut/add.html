@@ -4,12 +4,13 @@
 .field { margin-top: 6px; padding: 12px; background: var(--surface); border-radius: 14px; font: 300 26px "Outfit"; color: var(--ink); }
 .days { overflow: hidden; margin: 0; }
 .days .track { display: flex; gap: 8px; padding: 6px 0; transform: translateX(-102px); /* scrollTo(heute, anchor: .leading) */ }
-.day { flex: none; min-width: 64px; min-height: 68px; padding: 0 12px; border-radius: 16px; background: var(--card);
+.day { flex: none; min-width: 64px; min-height: 68px; padding: 0 12px; border-radius: 16px; background: transparent;
   box-shadow: inset 0 0 0 1px var(--hair); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .day .top { font: 400 12px "Onest"; color: var(--muted); white-space: nowrap; }
 .day .date { font: 600 17px "Onest"; color: var(--ink); white-space: nowrap; }
-.day.on { background: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.day.on .top { color: rgba(255,255,255,.85); } .day.on .date { color: #fff; }
+/* gewählt: getönte Fläche + 1,5-pt-Akzentlinie, Schrift in Akzent */
+.day.on { background: var(--tint); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.day.on .top, .day.on .date { color: var(--accent); }
 .day svg { width: 20px; height: 20px; display: block; }
 </style>
 <body data-tab="add"><div class="phone">
@@ -49,7 +50,7 @@
 
   <div class="section-row"><span class="label">Oder</span></div>
   <div class="btn out">Von Hand eintragen</div>
-  <div style="font:400 12px Onest;color:var(--muted);padding-top:8px">Fassung 1 sucht in Beispieldaten, solange keine Flugdaten-Quelle angebunden ist. Treffer sind als BEISPIEL markiert.</div>
+  <div style="font:400 12px Onest;color:var(--muted);padding-top:8px">Noch ohne Live-Daten: Treffer sind Beispielflüge.</div>
 </div></div>
 </div><script src="common.js"></script>
 <script>

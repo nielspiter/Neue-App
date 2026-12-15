@@ -52,7 +52,10 @@ body { -webkit-font-smoothing: antialiased; }
 .sample { font: 600 9.5px "Onest"; color: var(--muted); padding: 3px 7px; background: var(--surface); border-radius: 99px; white-space: nowrap; }
 .stamp { font: 600 12px "Onest"; color: var(--accent); padding: 6px 10px; background: var(--tint); border-radius: 99px; white-space: nowrap; }
 .otag { font: 600 11px "Onest"; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
-.flap-small { font: 600 12px "Onest"; color: var(--accent); padding: 5px 9px; background: var(--tint); border-radius: 99px; white-space: nowrap; }
+/* FlapText unter 20 pt: Warnung = Pille in Signalfarbe, sonst grüner Punkt 6 pt + grauer Text 13 pt */
+.flap-small { font: 600 12px "Onest"; color: var(--signal); padding: 5px 9px; background: var(--signalTint); border-radius: 99px; white-space: nowrap; }
+.flap-ok { display: inline-flex; align-items: center; gap: 5px; font: 400 13px "Onest"; color: var(--muted); white-space: nowrap; }
+.flap-ok::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
 
 .trow { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--hair); }
 .trow .stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -75,7 +78,7 @@ body { -webkit-font-smoothing: antialiased; }
 
 /* BoardingPass */
 .pass { position: relative; display: flex; align-items: center; background: var(--card); border-radius: var(--radius);
-  box-shadow: inset 0 0 0 1px var(--hair), var(--shadow); }
+  box-shadow: inset 0 0 0 1px var(--hair); /* kein Schatten mehr */ }
 .pass .main { flex: 1; min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
 .pass .perf { align-self: stretch; width: 2px; position: relative; }
 .pass .perf::before, .pass .perf::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1.5px;
@@ -83,9 +86,11 @@ body { -webkit-font-smoothing: antialiased; }
 .pass .perf::before { left: -0.75px; } .pass .perf::after { left: 1.25px; }
 .pass .stub { width: 96px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .pass .stub .v { font: 600 17px "Onest"; color: var(--ink); white-space: nowrap; }
-.pass .notch { position: absolute; right: 89px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--hair); }
-.pass .notch.t { top: -9px; } .pass .notch.b { bottom: -9px; }
+/* Kerben: Mitte genau über der Perforation (rechter Rand 90 pt vor Kartenrand), halb in der Karte; Linie nur auf der inneren Hälfte */
+.pass .notch { position: absolute; right: 90px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); }
+.pass .notch::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--hair); }
+.pass .notch.t { top: -7px; } .pass .notch.t::after { clip-path: inset(7px 0 0 0); }
+.pass .notch.b { bottom: -7px; } .pass .notch.b::after { clip-path: inset(0 0 7px 0); }
 .pass .iata { font: 300 36px "Outfit"; }
 .pass .r1 { display: flex; align-items: baseline; }
 .pass .r1 .sp { flex: 1 1 0; min-width: 4px; }
