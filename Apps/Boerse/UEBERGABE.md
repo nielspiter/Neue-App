@@ -86,13 +86,13 @@ Wecker „Wecker › Börse (stündlich)“ besteht bereits (keinen neuen anlege
   s4 Position (Was ist das?, Was habe ich? = Zeitleiste der Käufe, Was habe ich bezahlt? ohne Prozente; Felder/Buchungen in PositionAngabenView),
   s6 Ausschüttungen (Jahr ‹ ›, netto/Steuer, Monatsliste, „Noch nicht im Auszug“, keine Prognose). Rechner: ausschuettungsJahr, netto, erhalteneAusschuettungen,
   ausschuettend, bestandsEntstehung (+3 Tests). Abweichungen: „laut Ihren Unterlagen“ statt „laut Depotauszug“ (Quelle des Kurses wird nicht gespeichert);
-  kein Link zum Originalbeleg (Originale werden nicht gespeichert). Prüflauf **49451006109** (Stand c3d99b5) läuft → auswerten.
+  kein Link zum Originalbeleg (Originale werden nicht gespeichert). Prüflauf **49451006109** (Stand c3d99b5) GRÜN.
 
 - Nachfolger „Börse (Teil 6)“ angelegt (session_017o49zBRieioWBauC7nagfy), Start wegen Sitzungsgrenze vorerst abgelehnt;
   Wecker bleibt so lange auf Teil 5 und wird umgestellt, sobald Teil 6 läuft.
 
 ## Offen (Reihenfolge, Teil 6)
-1. Prüflauf 49451006109 („App bauen (Boerse)“) auswerten; bei Fehlern Log lesen (gh api .../actions/jobs/<id>/logs), beheben, Commit OHNE [skip ci], erneut.
+1. (erledigt: Prüflauf 49451006109 grün.) Nach jeder Swift-Änderung: Commit OHNE [skip ci], Job „App bauen (Boerse)“ auswerten.
 2. TestFlight (gh api -X POST repos/nielspiter/neue-app/actions/workflows/testflight.yml/dispatches -f ref=claude/boerse-leitbild -f "inputs[app]=Boerse")
    erst, wenn koordination/projektseite/antworten/ eine Antwort auf boerse-appstore-eintrag mit „Erledigt“ hat.
 3. Prüfmaske: Originalausschnitt als Bild (Vision-Rahmen der Zeile, Ausschnitt aus dem Foto) statt Textzeile – nachrüsten.
