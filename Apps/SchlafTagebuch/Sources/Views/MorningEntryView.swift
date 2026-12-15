@@ -24,7 +24,7 @@ struct MorningEntryView: View {
                     timesBar
                     feelingCard
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T("morning.more")).font(Typo.book(21, relativeTo: .title3))
+                        Text(T("morning.more")).font(Typo.title(21))
                         Text(T("morning.more.sub")).font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
                     }
                     .padding(.top, 10)
@@ -84,11 +84,10 @@ struct MorningEntryView: View {
                         Spacer()
                         if on { Image(systemName: "checkmark").font(.body.weight(.semibold)) }
                     }
-                    .foregroundStyle(on ? Palette.onAccent : Palette.ink)
-                    .padding(.horizontal, on ? 14 : 0)
+                    .foregroundStyle(on ? Palette.accent : Palette.ink)
+                    .padding(.horizontal, 14)
                     .frame(minHeight: 56)
-                    .background(on ? Palette.mint : .clear)
-                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: on ? 0 : 1) }
+                    .background(on ? Palette.accentSoft : .clear, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -96,7 +95,9 @@ struct MorningEntryView: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: 1) }
+        .padding(6)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 
     /// Bettzeit als Linie von–bis, ganze Zeile antippbar („Bettzeiten ändern“). Dauer = Zeit im Bett, nicht Schlaf.
@@ -139,9 +140,9 @@ struct MorningEntryView: View {
                             .font(Typo.text(16, bold: on))
                             .lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .foregroundStyle(on ? Palette.onAccent : Palette.ink)
-                            .background(on ? Palette.mint : .clear, in: Rectangle())
-                            .overlay(Rectangle().stroke(on ? Palette.mint : Palette.line, lineWidth: 1))
+                            .foregroundStyle(on ? Palette.accent : Palette.ink)
+                            .background(on ? Palette.accentSoft : Palette.card, in: Capsule())
+                            .overlay(Capsule().stroke(on ? Palette.accent : Palette.line, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -189,9 +190,9 @@ struct MorningEntryView: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.headline)
-                .foregroundStyle(Palette.mint)
+                .foregroundStyle(Palette.accent)
                 .frame(width: 44, height: 44)
-                .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
+                .background(Palette.accentSoft, in: Circle())
         }
         .buttonStyle(.plain)
     }

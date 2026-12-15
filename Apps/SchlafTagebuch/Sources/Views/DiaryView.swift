@@ -39,14 +39,14 @@ struct DiaryView: View {
                 }
                 if finished.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(T("diary.empty.title")).font(Typo.book(21, relativeTo: .title3))
+                        Text(T("diary.empty.title")).font(Typo.title(21))
                         Text(T("diary.empty.body")).font(Typo.text(16)).foregroundStyle(Palette.muted)
                     }
                     .padding(.top, 24)
                 }
                 ForEach(weeks) { month in
                     HStack(alignment: .firstTextBaseline) {
-                        Text(month.start.local(.dateTime.month(.wide).year())).font(Typo.book(23, relativeTo: .title3))
+                        Text(month.start.local(.dateTime.month(.wide).year())).font(Typo.title(23))
                         Spacer()
                         Text(T("diary.count", month.nights.count)).font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
                     }
@@ -85,7 +85,7 @@ struct DiaryView: View {
         return Button { onOpen(night) } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(day.local(.dateTime.weekday(.abbreviated))).font(Typo.text(13, relativeTo: .caption)).textCase(.uppercase).foregroundStyle(Palette.muted)
+                    Text(day.local(.dateTime.weekday(.abbreviated))).font(Typo.text(13, relativeTo: .caption)).foregroundStyle(Palette.muted)
                     Text(day.local(.dateTime.day(.twoDigits))).font(Typo.book(25, relativeTo: .title2))
                         .foregroundStyle(isToday ? Palette.accent : Palette.ink)
                 }

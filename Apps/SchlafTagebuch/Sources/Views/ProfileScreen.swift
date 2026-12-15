@@ -45,8 +45,8 @@ struct ProfileScreen: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(T("profile.pdf.kicker")).font(Typo.label).textCase(.uppercase).tracking(0.6).foregroundStyle(Palette.muted)
-                        Text(T("profile.pdf.title")).font(Typo.book(24, relativeTo: .title2))
+                        Text(T("profile.pdf.kicker")).font(Typo.label).foregroundStyle(Palette.muted)
+                        Text(T("profile.pdf.title")).font(Typo.title(24))
                         Text(T("profile.pdf.footer")).font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
                         Rectangle().fill(Palette.line).frame(height: 1).padding(.vertical, 4)
                         Group {
@@ -68,7 +68,8 @@ struct ProfileScreen: View {
                         .frame(minHeight: 44)
                     }
                     .padding(16)
-                    .overlay(Rectangle().stroke(Palette.accent, lineWidth: 1))
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.line, lineWidth: 1))
                     .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
                     .listRowBackground(Palette.ground)
                     .listRowSeparator(.hidden)

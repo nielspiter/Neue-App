@@ -2,10 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Farben von Nachtbuch: Grundstil 6 „Nachtdruck“ (Design-Abstimmung Claude + Astra, Runde 2, 14.12.2026, einig).
-/// Immer dunkel (Info.plist UIUserInterfaceStyle = Dark). Farblogik (Astra Runde 2, 3.2):
-/// Creme = Inhalt · Grau = Nebeninformation · Orange = Hauptaktion und Weckton · Mint = Auswahl, aktiver Reiter, bestätigter Zustand.
-/// Orange nie für „schlechte Nacht“, Mint nie für „gute Nacht“.
+/// Farben von Nachtbuch nach dem Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026, Vorrang vor „Nachtdruck“):
+/// helle, kühle Grundlage wie Cal AI, weiße Karten, eine eigene Akzentfarbe „Lavendelblau“, echtes Dunkel im dunklen Modus.
+/// Der Nachtbildschirm ist immer tiefschwarz (blendet nachts nicht).
 enum Palette {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -15,50 +14,54 @@ enum Palette {
         })
     }
 
-    /// Hauptaktion und Weckton (Orange, 9,5:1 auf dem Grund).
-    static let accent = Color(hex: 0xFFB476)
-    /// Schrift auf Orange (dunkel, 9,5:1).
-    static let onAccent = Color(hex: 0x211D27)
-    /// Auswahl, aktiver Reiter, bestätigter Zustand (Mint).
-    static let mint = Color(hex: 0x8FDED1)
-    /// Hinterlegung einer Auswahl.
-    static let accentSoft = Color(hex: 0x23363A)
-    static let ground = Color(hex: 0x211D27)
-    static let card = Color(hex: 0x312A36)
-    static let line = Color(hex: 0x4A4150)
-    static let ink = Color(hex: 0xF5E9D5)
-    static let muted = Color(hex: 0xC6B9C5)
-    /// Zweite Farbe (früher Salbei) = Mint.
-    static let sage = mint
+    /// Akzent Lavendelblau: Hauptknopf, Auswahl, Weckton (Weiß darauf ca. 5:1).
+    static let accent = dynamic(0x4F5BD5, 0x9AA4FF)
+    /// Schrift auf dem Akzent.
+    static let onAccent = dynamic(0xFFFFFF, 0x0B0B0F)
+    /// Auswahl = derselbe Akzent (eine Akzentfarbe je App).
+    static let mint = accent
+    /// Helle Tönung des Akzents (Hinterlegung einer Auswahl).
+    static let accentSoft = dynamic(0xEEF0FD, 0x23264A)
+    static let ground = dynamic(0xF6F7F9, 0x0B0B0F)
+    static let card = dynamic(0xFFFFFF, 0x16171C)
+    static let line = dynamic(0xECEDF0, 0x26272D)
+    static let ink = dynamic(0x111827, 0xF3F4F6)
+    static let muted = dynamic(0x6B7280, 0x9CA3AF)
+    static let sage = accent
     static let sageSoft = accentSoft
-    /// Nachtbildschirm (noch dunkler als der Grund).
-    static let night = Color(hex: 0x16131B)
-    static let nightInk = Color(hex: 0xF5E9D5)
+    /// Nachtbildschirm (immer dunkel).
+    static let night = Color(hex: 0x0B0B0F)
+    static let nightInk = Color(hex: 0xF3F4F6)
+    static let nightMuted = Color(hex: 0x9CA3AF)
+    static let nightLine = Color(hex: 0x26272D)
 }
 
-/// Schriften von Nachtdruck: Literata (Buchschrift) für Überschriften, große Uhrzeiten und einzelne Zahlen,
-/// Source Sans 3 für Bedienung, Tabellen und Text. Beide unter SIL Open Font License (Resources/Fonts/OFL-*.txt).
-/// Wachsen mit der eingestellten Schriftgröße (relativeTo).
+/// Schrift nach Projektstandard: iOS-Systemschrift, große Zahlen und Uhrzeiten in SF Pro Rounded (leicht),
+/// Titel semibold, Text regular. Wächst mit der eingestellten Schriftgröße.
 enum Typo {
+    /// Zahlen, Uhrzeiten (SF Pro Rounded). `bold` = semibold.
     static func book(_ size: CGFloat, relativeTo style: Font.TextStyle = .body, bold: Bool = false) -> Font {
-        .custom(bold ? "Literata-SemiBold" : "Literata-Regular", size: size, relativeTo: style)
+        .system(size: size, weight: bold ? .semibold : (size >= 34 ? .light : .regular), design: .rounded)
     }
     static func text(_ size: CGFloat = 17, relativeTo style: Font.TextStyle = .body, bold: Bool = false) -> Font {
-        .custom(bold ? "SourceSans3-SemiBold" : "SourceSans3-Regular", size: size, relativeTo: style)
+        .system(size: size, weight: bold ? .semibold : .regular)
     }
+    static func title(_ size: CGFloat) -> Font { .system(size: size, weight: .semibold) }
     static let body = text(17)
     static let label = text(13, relativeTo: .footnote, bold: true)
 }
 
 extension View {
-    /// Abschnitt im Stil Nachtdruck: keine Karte, sondern eine Linie darüber (Linien statt Karten, kein Schatten).
+    /// Weiße Karte (Radius 20, sehr leichter Schatten, feine Linie) nach Projektstandard.
     func nachtCard(padding: CGFloat = 16) -> some View {
-        self.padding(.vertical, padding)
+        self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.line, lineWidth: 1))
+            .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 4)
     }
 
-    /// Dunkler Aubergine-Grund über die ganze Fläche, Grundschrift Source Sans 3.
+    /// Helle kühle Grundfläche, Grundschrift System.
     func nachtBackground() -> some View {
         self.font(Typo.body)
             .foregroundStyle(Palette.ink)
@@ -66,7 +69,7 @@ extension View {
     }
 }
 
-/// Überschrift in der Buchschrift Literata (wächst mit der eingestellten Schriftgröße).
+/// Überschrift in SF Pro semibold (keine Serifen, Projektstandard).
 struct SerifTitle: View {
     let text: String
     var style: Font.TextStyle = .largeTitle
@@ -78,7 +81,7 @@ struct SerifTitle: View {
 
     var body: some View {
         Text(text)
-            .font(Typo.book(Self.size(style), relativeTo: style))
+            .font(Typo.title(Self.size(style)))
             .foregroundStyle(Palette.ink)
             .accessibilityAddTraits(.isHeader)
     }
@@ -103,14 +106,12 @@ struct SectionLabel: View {
     var body: some View {
         Text(text)
             .font(Typo.label)
-            .textCase(.uppercase)
-            .tracking(0.6)
             .foregroundStyle(Palette.muted)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Gefühl 1 bis 5 als neutrale Zahl in der Buchschrift (Nachtdruck: keine Gesichter, keine Wertungsfarbe; Astra Runde 2).
+/// Gefühl 1 bis 5 als neutrale Zahl in SF Pro Rounded (keine Gesichter, keine Wertungsfarbe; Astra Runde 2).
 /// Name bleibt für die Aufrufstellen.
 struct FeelingFace: View {
     let value: Int

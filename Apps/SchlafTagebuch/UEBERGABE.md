@@ -85,6 +85,13 @@ Konto 1 hört nach Regel 18:05 hier auf; folgendes ist fertig oder läuft:
   Nachtbildschirm/Ich nach Platz 1 umgebaut, 30 neue Textschlüssel in 8 Sprachen. Noch NICHT übersetzt (CI-Mac-Warteschlange).
   Name: Astra Runde 1 Favorit „Tintono“ (Claude: „Aubade“) → Runde 2 blind angefragt (`frage-name-nachtbuch-2`).
 
+- 15.12. 03:15 Wien (Konto 2, Teil 2): NEUER PROJEKTSTANDARD DESIGN (koordination/DESIGN_STANDARD.md, Inhaber 14.12. 23:25/23:35, Vorrang):
+  „Nachtdruck“ verletzt ihn (Serifen-Titel, Aubergine-Grund, Großbuchstaben-Etiketten) → Grundlage umgestellt: Palette hell #F6F7F9/weiße Karten
+  (dunkel #0B0B0F), Akzent **Lavendelblau #4F5BD5** (Tönung #EEF0FD, dunkel #9AA4FF), Systemschrift (Zahlen SF Pro Rounded), Pillenknöpfe,
+  Karten Radius 20 mit leichtem Schatten; Schriften Literata/Source Sans entfernt; Nachtbildschirm immer #0B0B0F. Aufbau der Bildschirme
+  (Platz 1 der Abstimmung) bleibt. Prüfläufe 49341816305/49405485451 beide OHNE Mac-Rechner abgebrochen (nie gebaut).
+  Nächster Schritt: Astra-Entwürfe nach Standard (design-nachtbuch-3) + Blindtest, Bildschirmfotos, sobald CI baut.
+
 ## Nächster Schritt
 0. Astra-Ergebnisse frage-name-nachtbuch-1.md und frage-design-nachtbuch-2.md (cznay1) abholen. Name: Runde 2 = beide Listen blind
    gemeinsam bewerten (Auftrag mit beiden Listen ohne Herkunft), dann Name übernehmen, Symbol (Claude ≥ 3 SVG + Astra), danach Stil prüfen.

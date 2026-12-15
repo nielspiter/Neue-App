@@ -108,7 +108,7 @@ struct TrendView: View {
 
     private var spanChart: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("trend.spans.title")).font(Typo.book(21, relativeTo: .title3))
+            Text(T("trend.spans.title")).font(Typo.title(21))
             Chart(spans) { span in
                 BarMark(xStart: .value(T("trend.axis.hours"), span.start),
                         xEnd: .value(T("trend.axis.hours"), span.end),
@@ -172,7 +172,7 @@ struct TrendView: View {
     private var comparisonCard: some View {
         let comparisons = SleepMath.comparisons(facts).prefix(3)
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("trend.compare")).font(Typo.book(21, relativeTo: .title3))
+            Text(T("trend.compare")).font(Typo.title(21))
             if !hasAccess {
                 Button { core.isPaywallPresented = true } label: {
                     Label(T("trend.compare.locked"), systemImage: "lock")
@@ -211,7 +211,7 @@ struct TrendView: View {
 
     private var lockedCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("trend.locked.title")).font(Typo.book(21, relativeTo: .title3)).frame(maxWidth: .infinity, alignment: .leading)
+            Text(T("trend.locked.title")).font(Typo.title(21)).frame(maxWidth: .infinity, alignment: .leading)
             Text(T("trend.locked.body")).font(Typo.text(16)).foregroundStyle(Palette.muted)
             Button(T("trend.locked.button")) { core.isPaywallPresented = true }
                 .buttonStyle(.primary)

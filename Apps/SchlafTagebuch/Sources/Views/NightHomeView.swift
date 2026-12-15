@@ -58,7 +58,7 @@ struct NightHomeView: View {
         Button { showSettings = true } label: {
             VStack(alignment: .leading, spacing: 6) {
                 Text(enabled ? T("home.alarm.full", alarm.local(.dateTime.weekday(.abbreviated).day().month(.abbreviated))) : T("home.alarm.off"))
-                    .font(Typo.label).textCase(.uppercase).tracking(0.8)
+                    .font(Typo.label)
                     .foregroundStyle(enabled ? Palette.accent : Palette.muted)
                 Text(SleepMath.clockText(minutesOfDay: hour * 60 + minute))
                     .font(Typo.book(84, relativeTo: .largeTitle))
@@ -136,7 +136,7 @@ struct NightHomeView: View {
     private var sleepButton: some View {
         Button(action: onSleep) {
             HStack(alignment: .firstTextBaseline) {
-                Text(T("sleep.button")).font(Typo.book(26, relativeTo: .title2))
+                Text(T("sleep.button")).font(Typo.title(26))
                 Spacer(minLength: 8)
                 Text(enabled ? "\(SleepMath.clockText(minutesOfDay: hour * 60 + minute)) →" : "→")
                     .font(Typo.text(17, bold: true)).monospacedDigit()
@@ -144,7 +144,7 @@ struct NightHomeView: View {
             .foregroundStyle(Palette.onAccent)
             .padding(.horizontal, 20)
             .frame(maxWidth: .infinity, minHeight: 64)
-            .background(Palette.accent, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+            .background(Palette.accent, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("sleep.button"))

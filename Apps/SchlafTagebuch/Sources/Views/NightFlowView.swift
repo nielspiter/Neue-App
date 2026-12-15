@@ -101,9 +101,9 @@ struct NoteChips: View {
                         .font(Typo.text(16, bold: on))
                         .padding(.horizontal, 14)
                         .frame(minHeight: 44)
-                        .foregroundStyle(on ? Palette.onAccent : Palette.ink)
-                        .background(on ? Palette.mint : .clear, in: Rectangle())
-                        .overlay(Rectangle().stroke(on ? Palette.mint : Palette.line, lineWidth: 1))
+                        .foregroundStyle(on ? Palette.accent : Palette.ink)
+                        .background(on ? Palette.accentSoft : Palette.card, in: Capsule())
+                        .overlay(Capsule().stroke(on ? Palette.accent : Palette.line, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])

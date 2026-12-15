@@ -77,7 +77,7 @@ struct NachtShell<Content: View>: View {
             }
             .padding(.horizontal, 12)
             .padding(.top, 6)
-            .background(Palette.night.ignoresSafeArea(edges: .bottom))
+            .background(Palette.card.ignoresSafeArea(edges: .bottom))
         }
         .background(Palette.ground.ignoresSafeArea())
     }
