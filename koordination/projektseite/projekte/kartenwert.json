@@ -14,7 +14,7 @@
     "stand": "2026-12-14"
   },
   "kurz": "Sammelkarte oder Münze fotografieren: was ist es, welcher Zustand, was ist es wert – immer als Spanne mit Quelle. Sammlung mit Ordnern und Gesamtwert. 8 Sprachen.",
-  "aktualisiert": "2026-12-14",
+  "aktualisiert": "2026-12-15",
   "von": "1 App-Programmierung › Kartenwert (Konto 1)",
   "links": [
     {
@@ -41,10 +41,10 @@
   ],
   "ampel": "gruen",
   "fortschritt": 70,
-  "stand": "Testversion auf TestFlight. App auf den eigenen Stil „Grading-Etikett“ umgebaut (blind geprüft: klar andere App als der Marktführer, kein KI-Look); Prüflauf läuft, Astra-Abstimmung in der Warteschlange.",
-  "stand_datum": "2026-12-14",
+  "stand": "Testversion „Valtago“ (neuer Name, Symbol, leichtes Design, Astra-Runde-1-Ergebnis) bei TestFlight, 15.12.",
+  "stand_datum": "2026-12-15",
   "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
-  "naechstes": "TestFlight 49441023534 prüfen; Blindtest Claude + Astra zum leichten Design.",
+  "naechstes": "Blindtest Claude + Astra zum leichten Design (Standard 23:25), Platz 1 einbauen; Store-Texte auf Valtago.",
   "niels_muss": "Nichts nötig; Testversion in der TestFlight-App ansehen, wenn Sie mögen. Vor der Einreichung: Ihr Ja (Frage auf der Seite).",
   "meilensteine": [
     {
@@ -583,7 +583,7 @@
       "status": "erledigt",
       "datum": "2026-12-15",
       "stunden": 3,
-      "ergebnis": "Eingebaut, Prüflauf CI 49439670999 grün (15.12.), TestFlight-Lauf 49441023534 gestartet.",
+      "ergebnis": "Eingebaut, Prüflauf CI 49439670999 grün, TestFlight 49441023534 grün (15.12.): Testversion „Valtago“.",
       "stunden_ist": 3
     },
     {
