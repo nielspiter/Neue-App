@@ -6,6 +6,9 @@ Nachfolger ab 14.12.2026 ca. 22:00 Wien: „1 App-Programmierung › Haushaltsbu
 Offen jetzt: Prüflauf CI 49339122146 (claude/haushaltsbuch-leitbild) auswerten und grün machen.
 
 ## Stand (neueste oben)
+- 15.12.2026 ca. 02:55 Wien (Teil 2 → Teil 3): Prüflauf 49408931912 scheiterte nur an einer überzähligen „}“ in ProfileView.swift:239 → behoben,
+  **neuer Prüflauf 49441808819 läuft** (weitere Compilerfehler waren hinter dem Parserfehler verdeckt, also Log genau lesen). Klammer-/Klammerpaar-Prüfung
+  aller Monatsrest-Swift-Dateien ausgeglichen. Nachfolger „(Teil 3)“ übernimmt; Wecker auf ihn umgestellt.
 - 14.12.2026 ca. 23:55 Wien (Teil 2): **Frühlicht eingebaut** (Commit f4ae7cf12, OHNE [skip ci]): MRStil = fruehlicht (Standard)/glashaus/himbeere/kobaltluft mit
   Hell/Dunkel, neue Bausteine in MRStyle.swift (MRPill, MRPerDayPill, MRSegment, Kapsel-Knöpfe …), alle Views nach entwuerfe/theme-platz1-v2.md, Schriften
   Onest (Light/Regular/Medium/SemiBold) + Figtree (Regular/Medium/SemiBold) statt Geologica/Reddit, Texte 8 Sprachen neu (check_strings OK).
@@ -43,7 +46,7 @@ Offen jetzt: Prüflauf CI 49339122146 (claude/haushaltsbuch-leitbild) auswerten 
 - 14.12.2026 19:45 Wien: Start, Name Monatsrest (Annahme), Projektseite, Hürde (Bonfoto → KI) in `koordination/HUERDEN.md`.
 
 ## Nächste Schritte
-1. Prüflauf 49408931912 (Frühlicht) bis grün bringen.
+1. Prüflauf 49441808819 (Frühlicht) bis grün bringen (Logs: gh api repos/nielspiter/Neue-App/actions/jobs/<job>/logs | grep error:).
 2. Inhaber-Antwort auf `fragen/haushaltsbuch-appstore-eintrag.json` (koordination/projektseite/antworten/) prüfen; nach „Erledigt“ testflight.yml app=Monatsrest
    auf diesem Zweig starten (gh api -X POST …/workflows/testflight.yml/dispatches -f ref=claude/haushaltsbuch-leitbild -f inputs[app]=Monatsrest).
 3. Astra-Ergebnisse abholen: docs/qualitaet/gegenlesen/frage-prio-design-monatsrest-v2-1.md (blind; Schlüssel entwuerfe/astra-schluessel-v2.md) und
