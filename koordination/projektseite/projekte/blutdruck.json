@@ -19,7 +19,7 @@
  "stand": "Design nach dem neuen Standard ist mit Astra abgestimmt (Himbeere für Knöpfe, Messwerte neutral) und eingebaut; alle Prüfläufe grün.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
- "naechstes": "Name und Logo mit Astra, App-Symbol neu, Bildschirmfotos aus der App, Testversion auf TestFlight.",
+ "naechstes": "Name und Symbol mit Astra abstimmen und einbauen, dann Bildschirmfotos aus der App und Testversion auf TestFlight.",
  "niels_muss": "App-Eintrag in App Store Connect anlegen (ca. 3 Minuten, Anleitung im Fragendurchgang). Wenn Sie mögen: auf der Entwurfsseite Grunddesign und Varianten wählen.",
  "meilensteine": [
   {
@@ -450,6 +450,16 @@
    "link": "",
    "stunden": 3,
    "stunden_ist": 2
+  },
+  {
+   "nr": 34,
+   "phase": "Marke",
+   "titel": "Internationaler Name, Markenidee und App-Symbol mit Astra (bis 3 Runden)",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "ergebnis": "Runde 1: Claude 8 Namen + 3 Symbole, Astra unabhängig angefragt",
+   "link": "",
+   "stunden": 3
   }
  ],
  "ergebnisse": [
@@ -503,6 +513,6 @@
   "chat": "1 App-Programmierung › Blutdruck-Tagebuch (Teil 2)",
   "sitzung": "session_017o49zAi2eb2ncJkEEmj4eR",
   "wecker": "trig_01TG63BAQy1x7b3AQ7Jhsxwm (stündlich :38)",
-  "zeit": "2026-12-15T03:50Z"
+  "zeit": "2026-12-15T06:55Z"
  }
 }
