@@ -123,13 +123,15 @@ struct BoardingPass<Main: View, Stub: View>: View {
         .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
             .stroke(emphasized ? Palette.accent : Palette.hair, lineWidth: emphasized ? 2 : Palette.rule))
         .shadow(color: Palette.shadow, radius: 10, y: 4)
-        .overlay(alignment: .topTrailing) { notch.offset(x: -(stubWidth - 7), y: -9) }
-        .overlay(alignment: .bottomTrailing) { notch.offset(x: -(stubWidth - 7), y: 9) }
+        // Kerben genau über der Perforation, halb in die Karte geschnitten (nur die innere Hälfte hat eine Linie).
+        .overlay(alignment: .topTrailing) { notch(top: true).offset(x: -(stubWidth - 6), y: -7) }
+        .overlay(alignment: .bottomTrailing) { notch(top: false).offset(x: -(stubWidth - 6), y: 7) }
     }
 
-    private var notch: some View {
+    private func notch(top: Bool) -> some View {
         Circle().fill(Palette.paper).frame(width: 14, height: 14)
-            .overlay(Circle().stroke(Palette.hair, lineWidth: Palette.rule))
+            .overlay(Circle().trim(from: top ? 0 : 0.5, to: top ? 0.5 : 1)
+                .stroke(Palette.hair, lineWidth: Palette.rule))
             .accessibilityHidden(true)
     }
 }

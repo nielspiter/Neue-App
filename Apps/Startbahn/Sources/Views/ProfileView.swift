@@ -58,6 +58,9 @@ struct ProfileView: View {
                     Text(T("me.datasheet.footer"))
                 }
             }
+            // Gleicher heller Grund wie die übrigen Reiter (Nachbildung 15.12.: grauer Systemgrund fiel aus dem Rahmen).
+            .scrollContentBackground(.hidden)
+            .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
         }
     }
