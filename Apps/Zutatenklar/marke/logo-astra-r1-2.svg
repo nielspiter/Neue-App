@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024"
+     height="1024"
+     viewBox="0 0 1024 1024">
+  <title>Scanota – Die erste Fußnote</title>
+
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+
+  <!-- Obere linke Erfassungsecke -->
+  <path fill="#111111"
+        d="M146 146
+           H568
+           V246
+           H246
+           V376
+           H146
+           Z"/>
+
+  <!-- Untere rechte Erfassungsecke -->
+  <path fill="#111111"
+        d="M878 648
+           V878
+           H456
+           V778
+           H778
+           V648
+           Z"/>
+
+  <!-- Markierter Textbestandteil -->
+  <path fill="#FFE14D"
+        d="M184 430
+           H700
+           L654 654
+           H138
+           Z"/>
+
+  <!-- Abstrahiertes Wort -->
+  <rect x="218"
+        y="496"
+        width="378"
+        height="92"
+        fill="#111111"/>
+
+  <!-- Hochgestellte Fußnotenziffer 1 -->
+  <path fill="#111111"
+        d="M702 302
+           L790 242
+           H854
+           V454
+           H890
+           V516
+           H704
+           V454
+           H766
+           V340
+           L702 380
+           Z"/>
+</svg>

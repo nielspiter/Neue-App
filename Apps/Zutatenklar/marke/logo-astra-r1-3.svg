@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024"
+     height="1024"
+     viewBox="0 0 1024 1024">
+  <title>Alimodo – Die Zutat im A</title>
+
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+
+  <!-- Massive Grundform des A -->
+  <path fill="#111111"
+        d="M126 866
+           L406 150
+           H618
+           L898 866
+           H718
+           L512 318
+           L306 866
+           Z"/>
+
+  <!-- Textmarker als Querbalken -->
+  <path fill="#FFE14D"
+        d="M184 506
+           H896
+           L846 708
+           H134
+           Z"/>
+
+  <!-- Markierter Zutatenbegriff -->
+  <rect x="252"
+        y="562"
+        width="318"
+        height="90"
+        fill="#111111"/>
+
+  <!-- Zweiter Textbestandteil -->
+  <rect x="620"
+        y="562"
+        width="152"
+        height="90"
+        fill="#111111"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><!-- E Listinta: weißes Feld, eine Zutatenzeile mandarine angestrichen, Fußnote 1 -->
+<rect width="1024" height="1024" fill="#FFFFFF"/>
+<rect x="170" y="300" width="560" height="56" rx="28" fill="#111318"/>
+<rect x="150" y="450" width="620" height="130" rx="22" fill="#F2610D"/>
+<rect x="190" y="487" width="430" height="56" rx="28" fill="#FFFFFF"/>
+<rect x="170" y="670" width="400" height="56" rx="28" fill="#111318"/>
+<path d="M800 372 L846 344 L874 344 L874 560 L832 560 L832 398 L800 414 Z" fill="#F2610D"/></svg>

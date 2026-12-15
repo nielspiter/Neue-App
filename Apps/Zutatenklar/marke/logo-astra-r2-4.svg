@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024">
+  <title>Listinta – Angestrichene Zutat</title>
+  <desc>
+    Schwarze Textzeilen auf weißem Grund.
+    Die mittlere Zutat ist mandarinefarben
+    angestrichen und mit einer Fußnote versehen.
+  </desc>
+
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+
+  <!-- Erste Zutatenzeile -->
+  <g fill="#000000">
+    <rect x="151" y="219"
+          width="400" height="80" rx="40"/>
+    <rect x="597" y="219"
+          width="276" height="80" rx="40"/>
+  </g>
+
+  <!-- Flacher Textmarker-Anstrich -->
+  <path fill="#F2610D"
+        d="M148 402
+           H704
+           L650 622
+           H94
+           Z"/>
+
+  <!-- Markierte Zutat -->
+  <rect x="151" y="472"
+        width="448" height="80" rx="40"
+        fill="#000000"/>
+
+  <!-- Typografisches Fußnotenzeichen -->
+  <g fill="none"
+     stroke="#000000"
+     stroke-width="40"
+     stroke-linecap="round">
+    <path d="M811 365 V531"/>
+    <path d="M739 406.5 L883 489.5"/>
+    <path d="M739 489.5 L883 406.5"/>
+  </g>
+
+  <!-- Dritte Zutatenzeile -->
+  <g fill="#000000">
+    <rect x="151" y="725"
+          width="251" height="80" rx="40"/>
+    <rect x="448" y="725"
+          width="425" height="80" rx="40"/>
+  </g>
+</svg>

@@ -1,0 +1,6 @@
+S1=logo-astra-r2-5.svg
+S2=logo-claude-E.svg
+S3=logo-astra-r2-4.svg
+S4=logo-claude-D.svg
+S5=logo-astra-r1-1.svg
+S6=logo-claude-A.svg

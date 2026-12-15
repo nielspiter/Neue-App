@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024"
+     height="1024"
+     viewBox="0 0 1024 1024">
+  <title>Listinta – Das Etikett-L</title>
+
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+
+  <!-- L als schwere Etikettenkante -->
+  <path fill="#111111"
+        d="M156 160
+           H292
+           V728
+           H868
+           V864
+           H156
+           Z"/>
+
+  <!-- Erste Zutatenzeile -->
+  <rect x="376"
+        y="164"
+        width="476"
+        height="84"
+        fill="#111111"/>
+
+  <!-- Textmarker unter der zweiten Zutat -->
+  <path fill="#FFE14D"
+        d="M378 306
+           H882
+           L842 498
+           H338
+           Z"/>
+
+  <!-- Markierte Zutat -->
+  <rect x="390"
+        y="360"
+        width="396"
+        height="84"
+        fill="#111111"/>
+
+  <!-- Dritte Zutatenzeile -->
+  <rect x="376"
+        y="558"
+        width="300"
+        height="84"
+        fill="#111111"/>
+</svg>
