@@ -215,3 +215,20 @@
 "q.first.home" = "Contratto d'affitto";
 "q.first.receipt" = "Scontrino con garanzia";
 "q.finish" = "Scansiona il primo documento";
+/* Design „Klammer“ (Runde 2) */
+"archive.folders" = "Cartelle";
+"archive.heroNext" = "Prossima scadenza · %@";
+"days.today" = "oggi";
+"days.one" = "manca 1 giorno";
+"days.left" = "mancano %d giorni";
+"deadline.enter" = "Da inserire";
+"certainty.sureShort" = "rilevata con sicurezza";
+"filing.fileInto" = "Archivia in «%@»";
+"deadlines.all" = "Tutte";
+"emergency.chosen" = "cartelle scelte";
+"emergency.chosenOne" = "cartella scelta";
+"emergency.noPreselect" = "Nessuna preselezione.";
+"emergency.whatInside" = "Cosa deve contenere?";
+"emergency.pickFirst" = "Scegliere le cartelle";
+"me.freeUsed" = "di %d documenti gratuiti";
+"me.view" = "Vedi";

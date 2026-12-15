@@ -215,3 +215,20 @@
 "q.first.home" = "Contrato de alquiler";
 "q.first.receipt" = "Recibo con garantía";
 "q.finish" = "Escanear el primer documento";
+/* Design „Klammer“ (Runde 2) */
+"archive.folders" = "Carpetas";
+"archive.heroNext" = "Próximo plazo · %@";
+"days.today" = "hoy";
+"days.one" = "queda 1 día";
+"days.left" = "quedan %d días";
+"deadline.enter" = "Introdúzcalo";
+"certainty.sureShort" = "reconocido con seguridad";
+"filing.fileInto" = "Archivar en «%@»";
+"deadlines.all" = "Todos";
+"emergency.chosen" = "carpetas elegidas";
+"emergency.chosenOne" = "carpeta elegida";
+"emergency.noPreselect" = "No hay nada preseleccionado.";
+"emergency.whatInside" = "¿Qué debe incluir?";
+"emergency.pickFirst" = "Elegir carpetas";
+"me.freeUsed" = "de %d documentos gratuitos";
+"me.view" = "Ver";

@@ -215,3 +215,20 @@
 "q.first.home" = "Huurcontract";
 "q.first.receipt" = "Kassabon met garantie";
 "q.finish" = "Eerste document scannen";
+/* Design „Klammer“ (Runde 2) */
+"archive.folders" = "Mappen";
+"archive.heroNext" = "Volgende termijn · %@";
+"days.today" = "vandaag";
+"days.one" = "nog 1 dag";
+"days.left" = "nog %d dagen";
+"deadline.enter" = "Vul in a.u.b.";
+"certainty.sureShort" = "zeker herkend";
+"filing.fileInto" = "Opbergen in ‘%@’";
+"deadlines.all" = "Alle";
+"emergency.chosen" = "mappen gekozen";
+"emergency.chosenOne" = "map gekozen";
+"emergency.noPreselect" = "Er is niets vooraf gekozen.";
+"emergency.whatInside" = "Wat moet erin?";
+"emergency.pickFirst" = "Mappen kiezen";
+"me.freeUsed" = "van %d gratis documenten";
+"me.view" = "Bekijken";

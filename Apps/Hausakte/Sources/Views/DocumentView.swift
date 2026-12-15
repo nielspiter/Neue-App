@@ -2,8 +2,9 @@ import SwiftUI
 import PDFKit
 import PhotoCore
 
-/// Ein Papier als „Deckblatt“ (Platz 1): Aktenzeichen, Frist mit Textstelle, deutlicher Umschalter „Original“ / „Text“,
-/// Teilen als ein breiter Knopf. Kein Wasserzeichen.
+/// Ein Papier im Stil „Klammer“: Titel und Angaben, die Seiten in einer grauen Fläche (Umschalter „Original“ /
+/// „Text“), darunter die Frist mit großer Zahl in Amethyst und die Textstelle in der Klammer; Teilen als Pille.
+/// Kein Wasserzeichen.
 struct DocumentView: View {
     let docID: UUID
     @Environment(DocStore.self) private var store
@@ -27,7 +28,7 @@ struct DocumentView: View {
         .background(Palette.paper.ignoresSafeArea())
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(T("common.close")) { dismiss() }.foregroundStyle(Palette.ink)
+                Button(T("common.close")) { dismiss() }.foregroundStyle(Palette.tab)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -36,31 +37,38 @@ struct DocumentView: View {
     private func content(_ doc: Doc) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("doc.meta", doc.reference, doc.created.numeric))
-                    .font(Typo.mono(12)).tracking(0.6).foregroundStyle(Palette.sub)
-                    .padding(.horizontal, 20)
-                Text(doc.title).font(Typo.head(36)).foregroundStyle(Palette.ink)
+                Text(doc.title).font(Typo.title).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 20).padding(.top, 2)
+                    .padding(.horizontal, 20)
                     .accessibilityAddTraits(.isHeader)
-                Text(doc.kind.title + " · " + (store.person(doc.personID)?.name ?? T("person.household")) + " · "
-                     + T("doc.pages", doc.pageCount))
-                    .font(Typo.text(15)).foregroundStyle(Palette.sub)
+                Text(doc.kind.title + " · " + T("doc.pages", doc.pageCount) + " · "
+                     + (store.person(doc.personID)?.name ?? T("person.household")))
+                    .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 20).padding(.top, 4)
-                folderTag(doc)
+                (Text(doc.folder.title).foregroundColor(Palette.tab).bold()
+                    + Text(" · " + T("doc.meta", doc.reference, doc.created.numeric)).foregroundColor(Palette.sub))
+                    .font(Typo.text(13, .regular, .footnote))
+                    .padding(.horizontal, 20).padding(.top, 4)
 
-                deadlineBlock(doc).padding(.horizontal, 20).padding(.top, 16)
-
-                switcher.padding(.horizontal, 20).padding(.top, 18)
-                if showText {
-                    textPages(doc).padding(.horizontal, 20).padding(.top, 10)
-                } else {
-                    PDFKitView(url: store.pdfURL(for: doc))
-                        .frame(height: 470)
-                        .ruled(Palette.hair)
-                        .padding(.horizontal, 20).padding(.top, 10)
-                        .accessibilityLabel(T("doc.original"))
+                VStack(spacing: 12) {
+                    switcher
+                    if showText {
+                        textPages(doc)
+                    } else {
+                        PDFKitView(url: store.pdfURL(for: doc))
+                            .frame(height: 400)
+                            .background(Palette.card)
+                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .shadow(color: Color.black.opacity(0.08), radius: 10, x: 0, y: 4)
+                            .accessibilityLabel(T("doc.original"))
+                    }
                 }
+                .padding(14)
+                .surfaceBox()
+                .padding(.horizontal, 20).padding(.top, 16)
+
+                deadlineBlock(doc).padding(.horizontal, 20).padding(.top, 18)
 
                 ShareLink(item: store.pdfURL(for: doc), preview: SharePreview(doc.title)) {
                     HStack(spacing: 10) {
@@ -69,7 +77,7 @@ struct DocumentView: View {
                     }
                 }
                 .buttonStyle(.slab)
-                .padding(.horizontal, 20).padding(.top, 18)
+                .padding(.horizontal, 20).padding(.top, 22)
 
                 HStack(spacing: 18) {
                     UnderlineLink(title: T("doc.editDeadline")) { editDeadline = true }
@@ -78,23 +86,25 @@ struct DocumentView: View {
                             Button(f.title) { var d = doc; d.folder = f; store.update(d) }
                         }
                     } label: {
-                        Text(T("doc.moveFolder")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub).underline()
+                        Text(T("doc.moveFolder")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.tab)
                     }
                     Menu {
                         Button(T("person.household")) { var d = doc; d.personID = nil; store.update(d) }
                         ForEach(store.people) { p in Button(p.name) { var d = doc; d.personID = p.id; store.update(d) } }
                     } label: {
-                        Text(T("filing.person")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub).underline()
+                        Text(T("filing.person")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.tab)
                     }
                     UnderlineLink(title: T("doc.rename")) { newTitle = doc.title; renaming = true }
                 }
-                .padding(.horizontal, 20).padding(.top, 14)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .padding(.horizontal, 20).padding(.top, 16)
 
                 Button(T("doc.delete"), role: .destructive) { confirmDelete = true }
                     .font(Typo.text(15, .semibold))
                     .foregroundStyle(Palette.warn)
                     .padding(.horizontal, 20).padding(.top, 22)
             }
+            .padding(.top, 4)
             .padding(.bottom, 30)
         }
         .sheet(isPresented: $editDeadline) {
@@ -122,35 +132,55 @@ struct DocumentView: View {
         }
     }
 
-    private func folderTag(_ doc: Doc) -> some View {
-        Text(doc.folder.title).font(Typo.text(13, .bold, .caption)).foregroundStyle(Palette.ink)
-            .padding(.leading, 8).padding(.vertical, 2)
-            .overlay(alignment: .leading) { Rectangle().fill(Palette.tab).frame(width: 5) }
-            .padding(.horizontal, 20).padding(.top, 8)
-    }
-
+    /// Frist: Datum groß in Amethyst (dringend: Fristrot), Art und Erinnerung daneben, darunter die Textstelle.
     @ViewBuilder private func deadlineBlock(_ doc: Doc) -> some View {
         if let d = doc.deadline {
-            let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now),
-                                                       to: Calendar.current.startOfDay(for: d.date)).day ?? 0
-            VStack(alignment: .leading, spacing: 6) {
-                Text(d.kind.label + " " + d.date.numeric).font(Typo.text(22, .bold, .title3)).foregroundStyle(Palette.warn)
-                (Text(days >= 0 ? T("doc.inDays", days) : T("doc.daysAgo", -days)).foregroundColor(Palette.ink)
-                    + Text(d.remind ? " · " + T("doc.remindOn", d.reminderDate().numeric) : " · " + T("remind.off"))
-                    .foregroundColor(Palette.sub))
-                    .font(Typo.text(15))
+            let days = daysUntil(d.date)
+            let urgent = days <= 7
+            let kindLabel: String = d.kind.label.prefix(1).uppercased() + String(d.kind.label.dropFirst())
+            VStack(alignment: .leading, spacing: 10) {
+                Button { editDeadline = true } label: {
+                    HStack(alignment: .center, spacing: 14) {
+                        Text(d.date.dayMonth)
+                            .font(Typo.hero(52))
+                            .foregroundStyle(urgent ? Palette.warn : Palette.tab)
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(kindLabel)
+                                .font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                            Text(d.date.yearString + " · " + daysLeftText(days))
+                                .font(Typo.text(14, .regular, .subheadline))
+                                .foregroundStyle(urgent ? Palette.warn : Palette.sub)
+                            Text(d.remind ? T("doc.remindOn", d.reminderDate().numeric) : T("remind.off"))
+                                .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                        }
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
                 if let q = d.quote {
                     QuoteBox(quote: q, source: sourceLine(d))
                 } else {
-                    Text(T("certainty.manual")).font(Typo.mono(11.5)).foregroundStyle(Palette.sub)
+                    Text(T("certainty.manual")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
                 }
             }
         } else {
             Button { editDeadline = true } label: {
-                Text(T("deadline.notFound") + " ›").font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(10)
-                    .ruled(Palette.warn, dashed: true)
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("deadline.enter")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.warn)
+                        Text(T("deadline.notFound")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .ruled(Palette.warn, dashed: true)
             }
             .buttonStyle(.plain)
         }
@@ -158,19 +188,20 @@ struct DocumentView: View {
 
     /// Deutlicher Umschalter „Original ansehen“ / „Text“.
     private var switcher: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 4) {
             segment(T("doc.original"), on: !showText) { showText = false }
             segment(T("doc.text"), on: showText) { showText = true }
         }
-        .ruled()
+        .padding(4)
+        .background(Palette.paper, in: Capsule())
     }
 
     private func segment(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(Typo.text(16, .bold))
-                .foregroundStyle(on ? Palette.onInk : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(on ? Palette.ink : Color.clear)
+            Text(title).font(Typo.text(15, .semibold))
+                .foregroundStyle(on ? Palette.onTab : Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 38)
+                .background(on ? Palette.tab : Color.clear, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -180,12 +211,15 @@ struct DocumentView: View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(Array(doc.pageTexts.enumerated()), id: \.offset) { i, text in
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("doc.textPage", i + 1)).font(Typo.mono(11.5)).foregroundStyle(Palette.sub)
+                    Text(T("doc.textPage", i + 1)).font(Typo.text(12.5, .regular, .caption)).foregroundStyle(Palette.sub)
                     Text(text.isEmpty ? T("doc.noText") : text).font(Typo.text(15)).foregroundStyle(Palette.ink)
                         .textSelection(.enabled)
                 }
             }
         }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 

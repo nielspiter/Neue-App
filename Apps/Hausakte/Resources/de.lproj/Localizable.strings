@@ -215,3 +215,20 @@
 "q.first.home" = "Mietvertrag";
 "q.first.receipt" = "Kaufbeleg mit Garantie";
 "q.finish" = "Erstes Papier scannen";
+/* Design „Klammer“ (Runde 2) */
+"archive.folders" = "Mappen";
+"archive.heroNext" = "Nächste Frist · %@";
+"days.today" = "heute";
+"days.one" = "noch 1 Tag";
+"days.left" = "noch %d Tage";
+"deadline.enter" = "Bitte eintragen";
+"certainty.sureShort" = "sicher erkannt";
+"filing.fileInto" = "In „%@“ ablegen";
+"deadlines.all" = "Alle";
+"emergency.chosen" = "Mappen gewählt";
+"emergency.chosenOne" = "Mappe gewählt";
+"emergency.noPreselect" = "Nichts ist vorausgewählt.";
+"emergency.whatInside" = "Was soll hinein?";
+"emergency.pickFirst" = "Mappen auswählen";
+"me.freeUsed" = "von %d kostenlosen Papieren";
+"me.view" = "Ansehen";

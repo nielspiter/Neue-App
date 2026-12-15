@@ -215,3 +215,20 @@
 "q.first.home" = "Contrato de arrendamento";
 "q.first.receipt" = "Talão com garantia";
 "q.finish" = "Digitalizar o primeiro documento";
+/* Design „Klammer“ (Runde 2) */
+"archive.folders" = "Pastas";
+"archive.heroNext" = "Próximo prazo · %@";
+"days.today" = "hoje";
+"days.one" = "falta 1 dia";
+"days.left" = "faltam %d dias";
+"deadline.enter" = "Introduza a data";
+"certainty.sureShort" = "reconhecido com segurança";
+"filing.fileInto" = "Arquivar em «%@»";
+"deadlines.all" = "Todos";
+"emergency.chosen" = "pastas escolhidas";
+"emergency.chosenOne" = "pasta escolhida";
+"emergency.noPreselect" = "Nada está pré-selecionado.";
+"emergency.whatInside" = "O que deve incluir?";
+"emergency.pickFirst" = "Escolher pastas";
+"me.freeUsed" = "de %d documentos gratuitos";
+"me.view" = "Ver";

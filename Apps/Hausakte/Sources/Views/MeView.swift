@@ -2,9 +2,9 @@ import SwiftUI
 import PhotoCore
 import StoreKit
 
-/// „Ich“ als „Datenschutz zuerst“ (Bewertung Claude + Zweitbewerter): oben groß, was wo liegt, darunter wenige
-/// Einstellungen (Haushalt, Face ID, Erinnerungen, Sprache) und der sichtbare Preis. Abo, Datenschutz, Hilfe und
-/// Rechtliches kommen aus dem Kern (`CoreSettingsView`).
+/// „Ich“ im Stil „Klammer“: oben die Hauptkarte mit der großen Zahl der genutzten Gratis-Papiere, Fortschrittsbalken
+/// und „Voll“ mit Preis, darunter „Nur auf diesem iPhone“, Haushalt und wenige Einstellungen (Face ID, Erinnerungen,
+/// Sprache, Aussehen). Abo, Datenschutz, Hilfe und Rechtliches kommen aus dem Kern (`CoreSettingsView`).
 struct MeView: View {
     @Environment(DocStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -21,38 +21,62 @@ struct MeView: View {
             CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]),
                              onDeleteAllData: deleteAll) {
                 Section {
-                    privacyStamp
-                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 8, trailing: 0))
+                    usageHero
+                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 10, trailing: 0))
                         .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    privacyStamp
+                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 8, trailing: 0))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                 } header: {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .center) {
+                            Text(T("tab.me")).font(Typo.title).foregroundStyle(Palette.ink)
+                                .accessibilityAddTraits(.isHeader)
+                            Spacer()
+                            BrandMark()
+                        }
                         Text(T("me.meta", store.docs.count, store.upcoming().count))
-                            .font(Typo.mono(12)).foregroundStyle(Palette.sub)
-                        Text(T("tab.me")).font(Typo.head(40)).foregroundStyle(Palette.ink)
+                            .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                     }
                     .textCase(nil)
+                    .padding(.bottom, 8)
+                } footer: {
+                    Text(core.purchases.hasAccess ? T("me.vollActive") : T("me.freeNote", DocStore.freeDocuments))
                 }
 
-                Section(T("me.household")) {
+                Section {
                     TextField(T("me.householdName"), text: $household)
                         .font(Typo.text(17))
                         .onSubmit { store.setHousehold(household) }
                         .submitLabel(.done)
+                        .listRowBackground(Palette.surface)
                     ForEach(store.people) { person in
-                        HStack {
-                            Text(person.name).font(Typo.text(17, .semibold))
+                        HStack(spacing: 12) {
+                            Text(String(person.name.prefix(1)).uppercased())
+                                .font(Typo.text(15, .semibold)).foregroundStyle(Palette.tab)
+                                .frame(width: 32, height: 32)
+                                .background(Palette.tint, in: Circle())
+                                .accessibilityHidden(true)
+                            Text(person.name).font(Typo.text(17, .medium)).foregroundStyle(Palette.ink)
                             Spacer()
-                            Text(T("me.papers", store.count(for: person))).font(Typo.mono(12.5)).foregroundStyle(Palette.sub)
+                            Text(T("me.papers", store.count(for: person))).font(Typo.text(14, .regular, .subheadline))
+                                .foregroundStyle(Palette.sub)
                         }
+                        .listRowBackground(Palette.surface)
                     }
                     .onDelete { offsets in
                         offsets.map { store.people[$0] }.forEach(store.removePerson)
                     }
                     Button(T("me.addPerson")) { newPerson = ""; addingPerson = true }
-                        .font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
+                        .font(Typo.text(16, .semibold)).foregroundStyle(Palette.tab)
+                        .listRowBackground(Palette.surface)
+                } header: {
+                    sectionTitle(T("me.household"))
                 }
 
-                Section(T("me.settings")) {
+                Section {
                     Toggle(isOn: $lock) {
                         Text(T("me.faceID")).font(Typo.text(17))
                     }
@@ -61,6 +85,7 @@ struct MeView: View {
                         guard on else { return }
                         Task { if !(await AppLock.unlock()) { lock = false } }
                     }
+                    .listRowBackground(Palette.surface)
                     Toggle(isOn: $reminders) {
                         Text(T("me.reminders")).font(Typo.text(17))
                     }
@@ -70,12 +95,14 @@ struct MeView: View {
                             await ReminderPlanner.refresh(docs: store.docs)
                         }
                     }
+                    .listRowBackground(Palette.surface)
                     Picker(selection: $language) {
                         Text(T("settings.language.system")).tag("")
                         ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
                     } label: {
                         Text(T("settings.language")).font(Typo.text(17))
                     }
+                    .listRowBackground(Palette.surface)
                     Picker(selection: $appearance) {
                         Text(T("settings.appearance.system")).tag(0)
                         Text(T("settings.appearance.light")).tag(1)
@@ -83,33 +110,25 @@ struct MeView: View {
                     } label: {
                         Text(T("settings.appearance")).font(Typo.text(17))
                     }
+                    .listRowBackground(Palette.surface)
                     HStack {
                         Text(T("me.icloud")).font(Typo.text(17))
                         Spacer()
                         Text(T("me.later")).font(Typo.text(14)).foregroundStyle(Palette.sub)
                     }
-                }
-
-                Section {
-                    Button { core.isPaywallPresented = true } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(T("me.voll")).font(Typo.text(17, .bold)).foregroundStyle(Palette.ink)
-                                Text(priceLine).font(Typo.text(15)).foregroundStyle(Palette.ink)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
-                        }
-                    }
-                    .disabled(core.purchases.hasAccess)
-                } footer: {
-                    Text(core.purchases.hasAccess ? T("me.vollActive") : T("me.freeNote", DocStore.freeDocuments))
+                    .listRowBackground(Palette.surface)
+                } header: {
+                    sectionTitle(T("me.settings"))
                 }
 
                 Section {
                     NavigationLink { DataSheetView() } label: { Text(T("me.datasheet")).font(Typo.text(17)) }
+                        .listRowBackground(Palette.surface)
                 }
             }
+            .tint(Palette.tab)
+            .scrollContentBackground(.hidden)
+            .background(Palette.paper.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .alert(T("me.addPerson"), isPresented: $addingPerson) {
                 TextField(T("me.personName"), text: $newPerson)
@@ -121,21 +140,72 @@ struct MeView: View {
         .onDisappear { if household != store.index.household { store.setHousehold(household) } }
     }
 
-    /// Karte „Nur auf diesem iPhone“ mit Zahlen (Projektstandard: weiße Karte, feine Linie, grünes Häkchen als Akzent).
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title).font(Typo.section).foregroundStyle(Palette.ink).textCase(nil)
+    }
+
+    /// Hauptkarte: große Zahl der abgelegten Papiere von den Gratis-Papieren, Balken, „Voll“ mit Preis.
+    private var usageHero: some View {
+        let used = store.docs.count
+        let free = DocStore.freeDocuments
+        let fraction = CGFloat(min(Double(used) / Double(max(free, 1)), 1))
+        let full = core.purchases.hasAccess
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .lastTextBaseline, spacing: 8) {
+                Text("\(used)").font(Typo.hero(64)).foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                Text(full ? T("me.papers", used) : T("me.freeUsed", free))
+                    .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !full {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Palette.card)
+                        Capsule().fill(Palette.tab).frame(width: geo.size.width * fraction)
+                    }
+                }
+                .frame(height: 8)
+                .accessibilityHidden(true)
+            }
+            Button { core.isPaywallPresented = true } label: {
+                HStack(alignment: .center) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(AppBrand.displayName + " " + T("me.voll")).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
+                        Text(full ? T("me.vollActive") : priceLine).font(Typo.text(13, .regular, .footnote))
+                            .foregroundStyle(Palette.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    if !full {
+                        Text(T("me.view")).font(Typo.text(16, .semibold)).foregroundStyle(Palette.tab)
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(full)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .heroCard()
+    }
+
+    /// Karte „Nur auf diesem iPhone“ mit Zahlen (graue Fläche, grünes Schild als Akzent).
     private var privacyStamp: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(T("me.stamp.title"), systemImage: "checkmark.shield")
-                .font(Typo.text(18, .semibold, .title3)).foregroundStyle(Palette.ok)
-            Text(T("me.stamp.body")).font(Typo.text(16)).foregroundStyle(Palette.ink)
+                .font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ok)
+            Text(T("me.stamp.body")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("me.stamp.ai")).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
+            Text(T("me.stamp.ai")).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("me.stamp.stats", store.docs.count)).font(Typo.mono(11.5)).foregroundStyle(Palette.sub)
+            Text(T("me.stamp.stats", store.docs.count)).font(Typo.text(12.5, .regular, .caption)).foregroundStyle(Palette.sub)
                 .padding(.top, 2)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .ruled()
+        .surfaceBox()
         .accessibilityElement(children: .combine)
     }
 

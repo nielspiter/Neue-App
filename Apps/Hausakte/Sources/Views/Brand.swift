@@ -1,9 +1,10 @@
 import SwiftUI
 import UIKit
+import PDFKit
 import PhotoCore
 
-/// Schriften nach Projektstandard Design (14.12.2026 23:25): iOS-Systemschrift (SF Pro), Zahlen und Daten in SF Pro Rounded.
-/// Keine Versal-Titel, keine Serifen. Alle Größen wachsen mit der Textgröße des iPhones mit.
+/// Schriften nach Design „Klammer“: iOS-Systemschrift (SF Pro), Titel halbfett 32, Abschnitte halbfett 19,
+/// die eine Hauptzahl je Bildschirm groß und leicht mit gleich breiten Ziffern. Alle Größen wachsen mit der Textgröße mit.
 enum Typo {
     private static func scaled(_ size: CGFloat, _ style: Font.TextStyle) -> CGFloat {
         UIFontMetrics(forTextStyle: uiStyle(style)).scaledValue(for: size)
@@ -41,24 +42,36 @@ enum Typo {
 
     /// Kleine Überschrift über einem Abschnitt.
     static let label = text(13, .semibold, .footnote)
+
+    /// Bildschirmtitel (halbfett 32).
+    static var title: Font { .system(size: scaled(32, .largeTitle), weight: .semibold) }
+
+    /// Abschnittstitel (halbfett 19).
+    static var section: Font { .system(size: scaled(19, .title3), weight: .semibold) }
+
+    /// Die eine große Zahl je Bildschirm (Datum, Anzahl): leicht, gleich breite Ziffern.
+    static func hero(_ size: CGFloat = 62) -> Font {
+        .system(size: scaled(size, .largeTitle), weight: .light).monospacedDigit()
+    }
 }
 
-/// Eigene Strich-Symbole (Entwurf „Registratur“: keine Farbkreise, keine SF-Symbole in der Leiste).
+/// Eigene Strich-Symbole (Entwurf „Klammer“: Linien mit runden Enden, keine SF-Symbole in der Leiste).
 enum Glyph: String {
-    case shelf, deadlines, scan, emergency, person, search, share, check, back
+    case shelf, deadlines, scan, emergency, person, search, share, check, back, mark
 
     /// Pfade im 24er-Raster (aus den Entwürfen übernommen).
     var path: String {
         switch self {
-        case .shelf: return "M4 3h6v18H4zM10 5h4v16h-4M14 7h6v14h-6M6 16h2"
-        case .deadlines: return "M3 13h18M7 9v8M12 6v14M17 10v6"
-        case .scan: return "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"
-        case .emergency: return "M3 7h7l2 2h9v11H3zM12 11v6M9 14h6"
+        case .shelf: return "M3 6.5h6l2 2h10V19H3z"
+        case .deadlines: return "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"
+        case .scan: return "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"
+        case .emergency: return "M5 4h14v17H5zM12 8v6M9 11h6"
         case .person: return ""
         case .search: return "M15.5 15.5L21 21"
         case .share: return "M12 3v12M7 8l5-5 5 5M5 12v9h14v-9"
         case .check: return "M5 12l4 4 10-10"
         case .back: return "M15 5l-7 7 7 7"
+        case .mark: return "M9 4H5v16h4M15 4h4v16h-4"
         }
     }
 }
@@ -93,7 +106,7 @@ struct GlyphView: View {
 
     var body: some View {
         GlyphShape(glyph: glyph)
-            .stroke(style: StrokeStyle(lineWidth: weight, lineCap: .square, lineJoin: .miter))
+            .stroke(style: StrokeStyle(lineWidth: weight, lineCap: .round, lineJoin: .round))
             .frame(width: size, height: size)
             .accessibilityHidden(true)
     }
@@ -165,26 +178,28 @@ enum SVGPath {
     }
 }
 
-/// Kopf eines Hauptbildschirms: Aktenzeichen-Zeile in Schreibmaschinenschrift über einem schmalen Versal-Titel.
+/// Kopf eines Hauptbildschirms: Titel halbfett 32, rechts optional die Marke, darunter eine graue Nebenzeile.
 struct ScreenHeader<Trailing: View>: View {
     let meta: String
     let title: String
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
-        HStack(alignment: .bottom) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(meta).font(Typo.mono(12)).foregroundStyle(Palette.sub).tracking(0.6)
-                    .lineLimit(2).minimumScaleFactor(0.8)
-                Text(title).font(Typo.head(40)).foregroundStyle(Palette.ink)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .center) {
+                Text(title).font(Typo.title).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                trailing()
             }
-            Spacer(minLength: 8)
-            trailing()
+            if !meta.isEmpty {
+                Text(meta).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 8)
+        .padding(.top, 12)
     }
 }
 
@@ -194,34 +209,45 @@ extension ScreenHeader where Trailing == EmptyView {
     }
 }
 
-/// Abschnitts-Zeile in Versalien mit Nebenangabe rechts (z. B. „Nächste Fristen · alle 6 ›“).
+/// Marke „Textstellen-Klammer“ als kleines Zeichen oben rechts.
+struct BrandMark: View {
+    var size: CGFloat = 24
+
+    var body: some View {
+        GlyphView(glyph: .mark, size: size, weight: 2.4)
+            .foregroundStyle(Palette.tab)
+    }
+}
+
+/// Abschnittstitel (halbfett 19) mit Nebenangabe rechts in Amethyst (z. B. „Mappen · 3 von 7 vollständig“).
 struct SectionLabel: View {
     let title: String
     var detail: String? = nil
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(Typo.label).foregroundStyle(Palette.ink)
+            Text(title).font(Typo.section).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
-            if let detail { Text(detail).font(Typo.text(13, .semibold, .footnote)).foregroundStyle(Palette.sub) }
+            if let detail { Text(detail).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.tab) }
         }
         .padding(.horizontal, 20)
     }
 }
 
-/// Großer Pillenknopf in Schwarz (kein Verlauf, kein Schatten).
+/// Hauptknopf: Amethyst-Pille, Höhe 54. `filled: false` = weiße Pille mit Amethyst-Schrift (Nebenknopf).
+/// Ausgeschaltet: graue Pille.
 struct SlabButtonStyle: ButtonStyle {
     var filled = true
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.text(17, .semibold, .headline))
-            .foregroundStyle(filled ? Palette.onInk : Palette.ink)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .foregroundStyle(!isEnabled ? Palette.sub : filled ? Palette.onTab : Palette.tab)
+            .frame(maxWidth: .infinity, minHeight: 54)
             .padding(.horizontal, 12)
-            .background(filled ? Palette.ink : Palette.card, in: Capsule())
-            .overlay(Capsule().stroke(Palette.hair, lineWidth: filled ? 0 : Palette.rule))
+            .background(!isEnabled ? Palette.off : filled ? Palette.tab : Palette.card, in: Capsule())
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }
@@ -231,16 +257,69 @@ extension ButtonStyle where Self == SlabButtonStyle {
     static var slabOutline: SlabButtonStyle { SlabButtonStyle(filled: false) }
 }
 
-/// Unterstrichener Textknopf („ändern“).
+/// Textknopf in Amethyst („ändern“, „Umbenennen“).
 struct UnderlineLink: View {
     let title: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(title).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub).underline()
+            Text(title).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.tab)
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Eine Seite der Textstellen-Klammer: offene eckige Klammer mit leicht runden Ecken.
+struct BracketShape: Shape {
+    var leading = true
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let r = min(4, rect.width, rect.height / 2)
+        let edge = leading ? rect.minX : rect.maxX
+        let open = leading ? rect.maxX : rect.minX
+        let dir: CGFloat = leading ? 1 : -1
+        p.move(to: CGPoint(x: open, y: rect.minY))
+        p.addLine(to: CGPoint(x: edge + dir * r, y: rect.minY))
+        p.addQuadCurve(to: CGPoint(x: edge, y: rect.minY + r), control: CGPoint(x: edge, y: rect.minY))
+        p.addLine(to: CGPoint(x: edge, y: rect.maxY - r))
+        p.addQuadCurve(to: CGPoint(x: edge + dir * r, y: rect.maxY), control: CGPoint(x: edge, y: rect.maxY))
+        p.addLine(to: CGPoint(x: open, y: rect.maxY))
+        return p
+    }
+}
+
+/// Marke der App, die „Textstellen-Klammer“: eine wörtliche Stelle aus dem Papier, links von einer Amethyst-Klammer
+/// (2 pt, voll) und rechts von einer blassen Klammer (35 %) gefasst. Überall, wo die Quelle einer Frist steht.
+struct QuoteBracket: View {
+    let text: String
+    /// Mit „…“ (Zitat) oder ohne (hervorgehobene Zeile im Textauszug).
+    var quoted = true
+    /// Größer und halbfett (Textauszug beim Ablegen).
+    var emphasized = false
+    /// Hintergrund in der Klammer (z. B. weiß auf der getönten Hauptkarte).
+    var fill: Color? = nil
+
+    var body: some View {
+        Text(quoted ? "„" + text + "“" : text)
+            .font(emphasized ? Typo.text(17, .semibold) : Typo.text(14, .regular, .subheadline))
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, 12).padding(.trailing, 10).padding(.vertical, emphasized ? 7 : 5)
+            .background(fill ?? Color.clear, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+            .overlay(alignment: .leading) {
+                BracketShape(leading: true)
+                    .stroke(Palette.tab, lineWidth: 2)
+                    .frame(width: 7)
+                    .padding(.vertical, 1).padding(.leading, 1)
+            }
+            .overlay(alignment: .trailing) {
+                BracketShape(leading: false)
+                    .stroke(Palette.tab.opacity(0.35), lineWidth: 2)
+                    .frame(width: 7)
+                    .padding(.vertical, 1).padding(.trailing, 1)
+            }
     }
 }
 
@@ -248,42 +327,169 @@ struct UnderlineLink: View {
 struct QuoteBox: View {
     let quote: String
     let source: String
+    var fill: Color? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text("„" + quote + "“").font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.ink)
+        VStack(alignment: .leading, spacing: 6) {
+            QuoteBracket(text: quote, fill: fill)
+            Text(source).font(Typo.text(12.5, .regular, .caption)).foregroundStyle(Palette.sub)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(source).font(Typo.mono(11.5)).foregroundStyle(Palette.sub)
         }
-        .padding(.horizontal, 11).padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.tint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Weiße Karte mit feiner Linie (Projektstandard Design: Radius 16, Linie #ECEDF0, sehr leichter Schatten).
-struct RuledBox: ViewModifier {
-    var color: Color = Palette.hair
-    var dashed = false
+/// Kleines Etikett in einer Kapsel (z. B. „sicher erkannt“, „noch 3 Tage“).
+struct TagChip: View {
+    let text: String
+    var color: Color = Palette.sub
+    var fill: Color = Palette.surface
 
-    func body(content: Content) -> some View {
-        content
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(color, style: StrokeStyle(lineWidth: Palette.rule, dash: dashed ? [6, 4] : []))
-            )
-            .shadow(color: .black.opacity(dashed ? 0 : 0.05), radius: 8, x: 0, y: 4)
+    var body: some View {
+        Text(text).font(Typo.text(12.5, .medium, .caption)).foregroundStyle(color)
+            .lineLimit(1).minimumScaleFactor(0.8)
+            .padding(.horizontal, 9).padding(.vertical, 4)
+            .background(fill, in: Capsule())
+    }
+}
+
+/// Kästchen zum Ankreuzen (Notfallmappe): leer mit grauem Rand, gewählt in Amethyst mit Haken.
+struct CheckSquare: View {
+    let on: Bool
+    var round = false
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: round ? 12 : 7, style: .continuous)
+                .fill(on ? Palette.tab : Color.clear)
+            RoundedRectangle(cornerRadius: round ? 12 : 7, style: .continuous)
+                .stroke(on ? Palette.tab : Palette.sub.opacity(0.45), lineWidth: 1.6)
+            if on {
+                GlyphView(glyph: .check, size: 16, weight: 2.4).foregroundStyle(Palette.onTab)
+            }
+        }
+        .frame(width: 24, height: 24)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Gezeichnete Mini-Seite (graue Zeilen, eine Zeile in Amethyst), wenn es kein Bild der Seite gibt.
+struct MiniPage: View {
+    let width: CGFloat
+    let height: CGFloat
+    var marked = true
+
+    var body: some View {
+        let pad = max(4, width / 11)
+        let inner = max(width - 2 * pad, 4)
+        let lineH: CGFloat = max(2, height / 36)
+        let gap: CGFloat = max(2, height / 36)
+        let count = max(2, Int((height - 2 * pad - lineH - 6) / (lineH + gap)))
+        let mark = min(3, count - 1)
+        return VStack(alignment: .leading, spacing: gap) {
+            RoundedRectangle(cornerRadius: 1)
+                .fill(Color(white: 0.62))
+                .frame(width: inner * 0.55, height: lineH + 1)
+                .padding(.bottom, 3)
+            ForEach(0..<count, id: \.self) { k in
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(marked && k == mark ? Palette.tab : Color(white: 0.86))
+                    .frame(width: inner * (0.92 - CGFloat((k * 37) % 30) / 100), height: lineH)
+            }
+        }
+        .padding(pad)
+        .frame(width: width, height: height, alignment: .topLeading)
+    }
+}
+
+/// Kleine Bilder der ersten Seite einer abgelegten PDF (nur auf dem Gerät erzeugt, im Speicher zwischengelagert).
+enum PageThumbs {
+    private static let cache = NSCache<NSURL, UIImage>()
+
+    static func image(for url: URL) -> UIImage? {
+        let key = url as NSURL
+        if let hit = cache.object(forKey: key) { return hit }
+        guard let page = PDFDocument(url: url)?.page(at: 0) else { return nil }
+        let bounds = page.bounds(for: .mediaBox)
+        guard bounds.width > 0, bounds.height > 0 else { return nil }
+        let width: CGFloat = 220
+        let image = page.thumbnail(of: CGSize(width: width, height: width * bounds.height / bounds.width), for: .mediaBox)
+        cache.setObject(image, forKey: key)
+        return image
+    }
+}
+
+/// Echte Vorschau einer Seite (Bild oder erste PDF-Seite), sonst die gezeichnete Mini-Seite.
+struct PageThumb: View {
+    var url: URL? = nil
+    var image: UIImage? = nil
+    let width: CGFloat
+    let height: CGFloat
+    var marked = true
+    @State private var loaded: UIImage?
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            Color.white
+            if let shown = image ?? loaded {
+                Image(uiImage: shown).resizable().scaledToFill()
+                    .frame(width: width, height: height, alignment: .top)
+                    .clipped()
+            } else {
+                MiniPage(width: width, height: height, marked: marked)
+            }
+        }
+        .frame(width: width, height: height)
+        .clipShape(RoundedRectangle(cornerRadius: max(3, width / 13), style: .continuous))
+        .shadow(color: Color.black.opacity(0.10), radius: 6, x: 0, y: 3)
+        .accessibilityHidden(true)
+        .task(id: url) {
+            guard image == nil, let url else { return }
+            loaded = PageThumbs.image(for: url)
+        }
     }
 }
 
 extension View {
-    func ruled(_ color: Color = Palette.hair, dashed: Bool = false) -> some View { modifier(RuledBox(color: color, dashed: dashed)) }
+    /// Frühere „Karte mit Linie“, jetzt im Stil „Klammer“: graue Fläche ohne Rahmen; gestrichelt = offener Rahmen
+    /// in der angegebenen Farbe (z. B. Fristrot für „Bitte eintragen“).
+    func ruled(_ color: Color = Palette.hair, dashed: Bool = false) -> some View {
+        modifier(RuledBox(color: color, dashed: dashed))
+    }
+
+    /// Graue Fläche ohne Rahmen (Listen, Mappen, Felder).
+    func surfaceBox(_ radius: CGFloat = Palette.radius) -> some View {
+        background(Palette.surface, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+    }
+
+    /// Getönte Hauptkarte (nur eine je Bildschirm).
+    func heroCard() -> some View {
+        background(Palette.tint, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+    }
 
     /// Haarlinie unter einer Zeile.
     func hairline() -> some View {
         overlay(alignment: .bottom) { Rectangle().fill(Palette.hair).frame(height: 1) }
+    }
+}
+
+struct RuledBox: ViewModifier {
+    var color: Color = Palette.hair
+    var dashed = false
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if dashed {
+            content
+                .background(Palette.paper, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(color, style: StrokeStyle(lineWidth: 1.2, dash: [6, 4]))
+                )
+        } else {
+            content.background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
     }
 }
 
@@ -293,4 +499,29 @@ func sourceLine(_ d: Deadline) -> String {
     if let page = d.page, let line = d.line { parts.append(T("source.pageLine", page, line)) }
     parts.append(d.certainty.label)
     return parts.joined(separator: " · ")
+}
+
+/// Tage von heute bis zum Datum (heute = 0, gestern = -1).
+func daysUntil(_ date: Date, from now: Date = .now) -> Int {
+    let cal = Calendar.current
+    return cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: date)).day ?? 0
+}
+
+/// „heute“, „noch 1 Tag“, „noch 12 Tage“, „vor 3 Tagen abgelaufen“.
+func daysLeftText(_ days: Int) -> String {
+    if days < 0 { return T("doc.daysAgo", -days) }
+    if days == 0 { return T("days.today") }
+    return days == 1 ? T("days.one") : T("days.left", days)
+}
+
+extension Date {
+    /// Tag und Monat für die große Zahl, z. B. „18. Dez.“ bzw. „Dec 18“.
+    var dayMonthShort: String {
+        formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale))
+    }
+
+    /// Nur der Tag, zweistellig, z. B. „03“.
+    var dayNumber: String {
+        formatted(.dateTime.day(.twoDigits).locale(AppLang.locale))
+    }
 }

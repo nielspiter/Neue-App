@@ -24,7 +24,9 @@ struct FilingDraft {
     }
 }
 
-/// „Ablegen“ als Laufzettel (Platz 1): Art, Mappe, Person, Frist mit Textstelle, Erinnerung; ein Tipp auf „So ablegen“
+/// „Ablegen“ im Stil „Klammer“: oben Titel und Seiten, darunter groß das gefundene Datum (z. B. „18.12.2026“,
+/// leicht) und der getönte Textauszug mit der gefundenen Stelle in der Klammer; dann die Angaben als Zeilen (Art,
+/// Mappe, Person, Frist mit Sicherheit, Erinnerung als eigene Zeile). Ein Tipp auf „In „Wohnen“ ablegen“
 /// bestätigt alles (Tipp 4 von 4, SOLL.md P2).
 struct FilingView: View {
     let pages: [UIImage]
@@ -54,7 +56,7 @@ struct FilingView: View {
             .background(Palette.paper.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.discard"), action: onClose).foregroundStyle(Palette.ink)
+                    Button(T("common.discard"), action: onClose).foregroundStyle(Palette.tab)
                 }
             }
         }
@@ -73,9 +75,9 @@ struct FilingView: View {
     private var working: some View {
         VStack(spacing: 14) {
             Spacer()
-            ProgressView().tint(Palette.ink)
+            ProgressView().tint(Palette.tab)
             Text(T("filing.reading", pages.count)).font(Typo.text(16)).foregroundStyle(Palette.sub)
-            Text(T("filing.onDevice")).font(Typo.mono(12)).foregroundStyle(Palette.sub)
+            Text(T("filing.onDevice")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
             Spacer()
         }
         .frame(maxWidth: .infinity)
@@ -86,6 +88,8 @@ struct FilingView: View {
             VStack(alignment: .leading, spacing: 0) {
                 header(d)
                 titleChips
+                hero(d)
+                excerpt(d)
                 slip(d)
                 if [.idCard, .passport, .driverLicense].contains(d.kind) {
                     Text(T("filing.idNote")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub)
@@ -98,46 +102,45 @@ struct FilingView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
                 Button(action: file) {
-                    HStack(spacing: 10) {
-                        GlyphView(glyph: .check, size: 22, weight: 2.4)
-                        Text(T("filing.file"))
-                    }
+                    Text(T("filing.fileInto", d.folder.title)).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .buttonStyle(.slab)
                 .accessibilityIdentifier("fileButton")
                 Text(T("filing.storedHere")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 8)
             .background(Palette.paper)
         }
     }
 
+    /// Titel (änderbar), Seitenzahl und Stand der Erkennung; links die echten Seiten als kleiner Stapel.
     private func header(_ d: FilingDraft) -> some View {
         HStack(alignment: .top, spacing: 14) {
             ZStack(alignment: .topLeading) {
                 ForEach(Array(pages.prefix(3).enumerated().reversed()), id: \.offset) { i, image in
-                    Image(uiImage: image).resizable().scaledToFill()
-                        .frame(width: 56, height: 74).clipped()
-                        .overlay(Rectangle().stroke(Palette.hair, lineWidth: 1))
-                        .offset(x: CGFloat(i) * 4, y: CGFloat(i) * 4)
+                    PageThumb(image: image, width: 52, height: 70, marked: false)
+                        .offset(x: CGFloat(i) * 5, y: CGFloat(i) * 5)
                 }
             }
-            .frame(width: 66, height: 84, alignment: .topLeading)
+            .frame(width: 64, height: 82, alignment: .topLeading)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 TextField(T("filing.titlePlaceholder"), text: Binding(
                     get: { draft?.title ?? "" }, set: { draft?.title = $0; touched.insert("title") }))
-                    .font(Typo.head(30, .title))
+                    .font(Typo.title)
                     .textInputAutocapitalization(.words)
                     .foregroundStyle(Palette.ink)
-                Text(T("filing.pages", d.pageCount)).font(Typo.text(15)).foregroundStyle(Palette.sub)
+                Text(T("filing.pages", d.pageCount)).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                 if recognizing {
                     HStack(spacing: 6) {
-                        ProgressView().controlSize(.small).tint(Palette.ink)
-                        Text(T("filing.recognizing")).font(Typo.text(15)).foregroundStyle(Palette.sub)
+                        ProgressView().controlSize(.small).tint(Palette.tab)
+                        Text(T("filing.recognizing")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
-                    Text(T("filing.recognizedHere")).font(Typo.text(15)).foregroundStyle(Palette.sub)
+                    Text(T("filing.recognizedHere")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                 }
             }
         }
@@ -154,18 +157,17 @@ struct FilingView: View {
                         Button {
                             toggleTitlePart(part)
                         } label: {
-                            Text(on ? "✓ " + part : "+ " + part).font(Typo.text(14, .semibold, .subheadline))
-                                .foregroundStyle(on ? Palette.onInk : Palette.ink)
-                                .padding(.horizontal, 9).padding(.vertical, 5)
-                                .background(on ? Palette.ink : Color.clear)
-                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.hair, lineWidth: 1))
+                            Text(on ? "✓ " + part : "+ " + part).font(Typo.text(14, .medium, .subheadline))
+                                .foregroundStyle(on ? Palette.onTab : Palette.ink)
+                                .padding(.horizontal, 12).padding(.vertical, 6)
+                                .background(on ? Palette.tab : Palette.surface, in: Capsule())
                         }
                         .buttonStyle(.plain)
                     }
                 }
                 .padding(.horizontal, 20)
             }
-            .padding(.top, 10)
+            .padding(.top, 12)
             .accessibilityLabel(T("filing.titleParts"))
         }
     }
@@ -180,15 +182,64 @@ struct FilingView: View {
         touched.insert("title")
     }
 
+    /// Die eine große Zahl: das gefundene Datum, darunter die Art der Frist in Amethyst (unsicher: in Fristrot).
+    @ViewBuilder private func hero(_ d: FilingDraft) -> some View {
+        if let dl = d.deadline {
+            let unsure = dl.certainty == .likely
+            VStack(alignment: .leading, spacing: 0) {
+                Text(dl.date.numeric)
+                    .font(Typo.hero(60))
+                    .foregroundStyle(unsure ? Palette.warn : Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.4)
+                Text(capitalized(dl.kind.label) + (unsure ? " · " + T("certainty.check") : ""))
+                    .font(Typo.text(16, .semibold))
+                    .foregroundStyle(unsure ? Palette.warn : Palette.tab)
+            }
+            .padding(.horizontal, 20).padding(.top, 18)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Getönter Textauszug: Ort der Stelle, Zeilen davor, die gefundene Stelle in der Klammer, Zeile danach.
+    @ViewBuilder private func excerpt(_ d: FilingDraft) -> some View {
+        if let dl = d.deadline, let quote = dl.quote {
+            let ctx = context(d, dl)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(sourceLine(dl)).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
+                ForEach(Array(ctx.before.enumerated()), id: \.offset) { _, line in
+                    Text(line).font(Typo.text(15)).foregroundStyle(Palette.ink).lineLimit(2)
+                }
+                QuoteBracket(text: quote, quoted: false, emphasized: true, fill: Palette.card)
+                ForEach(Array(ctx.after.enumerated()), id: \.offset) { _, line in
+                    Text(line).font(Typo.text(15)).foregroundStyle(Palette.ink).lineLimit(2)
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .heroCard()
+            .padding(.horizontal, 20).padding(.top, 14)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Bis zu zwei Zeilen vor und eine Zeile nach der Stelle (aus dem erkannten Text derselben Seite).
+    private func context(_ d: FilingDraft, _ dl: Deadline) -> (before: [String], after: [String]) {
+        guard let page = dl.page, let line = dl.line, page >= 1, page <= d.pageTexts.count else { return ([], []) }
+        let lines = d.pageTexts[page - 1].components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        let i = line - 1
+        guard i >= 0, i < lines.count else { return ([], []) }
+        let before = Array(lines[max(0, i - 2)..<i]).filter { !$0.isEmpty }
+        let quote = dl.quote ?? ""
+        var j = i + 1
+        if j < lines.count, !lines[j].isEmpty, quote.contains(lines[j]) { j += 1 }
+        let after: [String] = j < lines.count && !lines[j].isEmpty ? [lines[j]] : []
+        return (before, after)
+    }
+
     private func slip(_ d: FilingDraft) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("filing.slip")).font(Typo.text(13, .semibold, .footnote))
-                .foregroundStyle(Palette.tab)
-                .padding(.horizontal, 12).padding(.vertical, 8)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.tint)
-
-            row(T("filing.kind")) {
+            row(T("filing.kind"), divider: false) {
                 Text(d.kind.title)
             } change: {
                 Menu {
@@ -206,12 +257,10 @@ struct FilingView: View {
             }
 
             row(T("filing.folder")) {
-                HStack(spacing: 6) {
-                    Text(d.folder.title).font(Typo.text(17, .bold))
-                        .padding(.leading, 7)
-                        .overlay(alignment: .leading) { Rectangle().fill(Palette.tab).frame(width: 6).offset(x: -6) }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(d.folder.title).font(Typo.text(17, .semibold))
                     if d.folderCertainty == .likely {
-                        Text(T("certainty.check")).font(Typo.mono(11)).foregroundStyle(Palette.sub)
+                        TagChip(text: T("certainty.check"), color: Palette.warn, fill: Palette.card)
                     }
                 }
             } change: {
@@ -231,20 +280,28 @@ struct FilingView: View {
                 } label: { changeLabel }
             }
 
-            row(T("filing.deadline")) {
+            // Jede Fristart unter ihrem eigenen Namen (z. B. „Kündbar bis“), mit Sicherheit der Erkennung.
+            row(d.deadline.map { capitalized($0.kind.label) } ?? T("filing.deadline")) {
                 if let dl = d.deadline {
-                    Text(dl.kind.label + " " + dl.date.numeric).font(Typo.text(17, .bold)).foregroundStyle(Palette.warn)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(dl.date.numeric).font(Typo.text(17, .semibold))
+                            .foregroundStyle(dl.certainty == .likely ? Palette.warn : Palette.ink)
+                        TagChip(text: certaintyShort(dl.certainty), color: dl.certainty == .likely ? Palette.warn : Palette.sub,
+                                fill: Palette.card)
+                    }
+                } else if recognizing {
+                    Text("…").foregroundStyle(Palette.sub)
                 } else {
-                    Text(T("deadline.notFound")).font(Typo.text(15)).foregroundStyle(Palette.sub)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(T("deadline.enter")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.warn)
+                        TagChip(text: T("deadlines.notFound"), fill: Palette.card)
+                    }
                 }
             } change: {
                 Button { editDeadline = true } label: { changeLabel }.buttonStyle(.plain)
             }
 
-            if let dl = d.deadline, let quote = dl.quote {
-                QuoteBox(quote: quote, source: sourceLine(dl)).padding(.horizontal, 10).padding(.bottom, 10)
-            }
-
+            // Erinnerung als eigene Zeile.
             if let dl = d.deadline {
                 row(T("filing.remind")) {
                     Text(dl.remind ? T("remind.when", dl.reminderDate().numeric, leadText(dl.leadDays)) : T("remind.off"))
@@ -258,18 +315,31 @@ struct FilingView: View {
                 }
             }
         }
-        .ruled()
+        .surfaceBox()
         .padding(.horizontal, 20).padding(.top, 14)
     }
 
     private var changeLabel: some View {
-        Text(T("common.change")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub).underline()
+        Text(T("common.change")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.tab)
     }
 
-    /// Zeile des Laufzettels; bei großer Schrift steht die Beschriftung über dem Wert.
-    private func row<V: View, C: View>(_ label: String, @ViewBuilder value: () -> V, @ViewBuilder change: () -> C) -> some View {
+    private func capitalized(_ s: String) -> String {
+        s.prefix(1).uppercased() + String(s.dropFirst())
+    }
+
+    private func certaintyShort(_ c: Certainty) -> String {
+        switch c {
+        case .sure: return T("certainty.sureShort")
+        case .likely: return T("certainty.check")
+        case .manual: return T("certainty.manual")
+        }
+    }
+
+    /// Zeile der Angaben; bei großer Schrift steht die Beschriftung über dem Wert.
+    private func row<V: View, C: View>(_ label: String, divider: Bool = true, @ViewBuilder value: () -> V,
+                                       @ViewBuilder change: () -> C) -> some View {
         let stacked = typeSize >= .xxLarge
-        let labelText = Text(label).font(Typo.text(12.5, .bold, .caption)).tracking(0.6)
+        let labelText = Text(label).font(Typo.text(15, .regular, .subheadline))
             .foregroundStyle(Palette.sub)
         return Group {
             if stacked {
@@ -283,15 +353,17 @@ struct FilingView: View {
                 }
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    labelText.frame(width: 84, alignment: .leading)
+                    labelText.frame(width: 104, alignment: .leading)
                     value().font(Typo.text(17)).foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
                     change()
                 }
             }
         }
-        .padding(.horizontal, 10).padding(.vertical, 10)
-        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
+        .padding(.horizontal, 16).padding(.vertical, 13)
+        .overlay(alignment: .top) {
+            if divider { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
+        }
     }
 
     private func leadText(_ days: Int) -> String {
@@ -371,6 +443,7 @@ struct DeadlineEditor: View {
                     }
                 }
             }
+            .tint(Palette.tab)
             .navigationTitle(T("deadline.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

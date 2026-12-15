@@ -215,3 +215,20 @@
 "q.first.home" = "Umowa najmu";
 "q.first.receipt" = "Paragon z gwarancją";
 "q.finish" = "Zeskanuj pierwszy dokument";
+/* Design „Klammer“ (Runde 2) */
+"archive.folders" = "Teczki";
+"archive.heroNext" = "Najbliższy termin · %@";
+"days.today" = "dzisiaj";
+"days.one" = "pozostał 1 dzień";
+"days.left" = "pozostało dni: %d";
+"deadline.enter" = "Proszę uzupełnić";
+"certainty.sureShort" = "rozpoznano na pewno";
+"filing.fileInto" = "Zapisz w teczce „%@”";
+"deadlines.all" = "Wszystkie";
+"emergency.chosen" = "wybrane teczki";
+"emergency.chosenOne" = "wybrana teczka";
+"emergency.noPreselect" = "Nic nie jest wybrane z góry.";
+"emergency.whatInside" = "Co ma się znaleźć w środku?";
+"emergency.pickFirst" = "Wybierz teczki";
+"me.freeUsed" = "z %d bezpłatnych dokumentów";
+"me.view" = "Zobacz";

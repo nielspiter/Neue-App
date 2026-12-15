@@ -26,6 +26,7 @@ struct RootView: View {
     @AppStorage(Prefs.lockKey) private var lockEnabled = false
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
     @MainActor private static var didSeed = false
+    private static let barHeight: CGFloat = 64
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -39,7 +40,8 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.paper.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 66) }
+            // Platz für die Leiste, damit nichts verdeckt wird (Leiste 64 pt + Luft).
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: Self.barHeight + 8) }
 
             bar
         }
@@ -90,31 +92,30 @@ struct RootView: View {
         }
     }
 
-    /// Flache Leiste mit 2-px-Linie oben; Scannen als beschrifteter Graphit-Block in der Mitte (Entwurf „Registratur“).
+    /// Flache weiße Leiste mit Haarlinie oben; Scannen als Amethyst-Kreis in der Mitte (Entwurf „Klammer“).
     private var bar: some View {
-        HStack(alignment: .top, spacing: 0) {
+        HStack(alignment: .center, spacing: 0) {
             tabButton(.archive, T("tab.archive"), .shelf)
             tabButton(.deadlines, T("tab.deadlines"), .deadlines)
             Button(action: startScan) {
-                VStack(spacing: 1) {
-                    GlyphView(glyph: .scan, size: 22, weight: 2)
-                    Text(T("tab.scan")).font(Typo.text(13, .bold, .caption)).lineLimit(1).minimumScaleFactor(0.7)
-                }
-                .foregroundStyle(Palette.onTab)
-                .frame(width: 92, height: 50)
-                .background(Palette.tab, in: Capsule())
+                GlyphView(glyph: .scan, size: 24, weight: 2)
+                    .foregroundStyle(Palette.onTab)
+                    .frame(width: 54, height: 54)
+                    .background(Palette.tab, in: Circle())
+                    .shadow(color: Palette.tab.opacity(0.25), radius: 8, x: 0, y: 4)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 2)
             .accessibilityLabel(T("tab.scan"))
             .accessibilityIdentifier("scanButton")
             tabButton(.emergency, T("tab.emergency"), .emergency)
             tabButton(.me, T("tab.me"), .person)
         }
         .padding(.horizontal, 6)
-        .padding(.top, 7)
         .frame(maxWidth: .infinity)
-        .background(Palette.card.ignoresSafeArea(edges: .bottom))
+        .frame(height: Self.barHeight)
+        .background(Palette.paper.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
 
@@ -124,11 +125,10 @@ struct RootView: View {
             if !on { Haptics.tick() }
             nav.tab = tab
         } label: {
-            VStack(spacing: 3) {
-                GlyphView(glyph: glyph, size: 22)
-                Text(title).font(Typo.text(11.5, .semibold, .caption2)).lineLimit(1).minimumScaleFactor(0.6)
-                    .padding(.bottom, 1)
-                                }
+            VStack(spacing: 4) {
+                GlyphView(glyph: glyph, size: 24)
+                Text(title).font(Typo.text(11, .medium, .caption2)).lineLimit(1).minimumScaleFactor(0.6)
+            }
             .foregroundStyle(on ? Palette.tab : Palette.sub)
             .frame(maxWidth: .infinity, minHeight: 50)
             .contentShape(Rectangle())
@@ -206,8 +206,8 @@ struct LockView: View {
     var body: some View {
         VStack(spacing: 18) {
             Spacer()
-            Rectangle().fill(Palette.tab).frame(width: 40, height: 6)
-            Text(AppBrand.displayName).font(Typo.head(44)).foregroundStyle(Palette.ink)
+            BrandMark(size: 44)
+            Text(AppBrand.displayName).font(Typo.title).foregroundStyle(Palette.ink)
             Text(T("lock.title")).font(Typo.text(17)).foregroundStyle(Palette.sub).multilineTextAlignment(.center)
             Spacer()
             Button(T("lock.unlock"), action: onUnlock).buttonStyle(.slab).padding(.horizontal, 20)

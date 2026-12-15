@@ -16,9 +16,9 @@ enum AppRecipe {
     static let appID = "hausakte"
 
     static let theme: Theme = Theme(
-        accent: Palette.ink,
-        accentSecondary: Palette.tab,
-        onAccent: Palette.onInk,
+        accent: Palette.tab,
+        accentSecondary: Palette.ink,
+        onAccent: Palette.onTab,
         fontDesign: .default,
         cornerRadius: Palette.radius,
         scanSymbol: "doc.viewfinder",
@@ -96,23 +96,30 @@ enum AppRecipe {
     }
 }
 
-/// Grundstil „Registratur“ (Platz 1, `entwuerfe/entwuerfe.json`): Stahlgrau und Graphit, Zinnober nur für Reiter und
-/// Markierungen, Fristrot nur für Fristen. Harte 2-px-Linien statt Schatten, Ecken 3 px. Alle Farben nur hier.
+/// Grundstil „Klammer“ (Design Platz 1, Runde 2, `entwuerfe/claude-v2`, Stil K): weißer Grund, abgestufte graue Flächen
+/// ohne Rahmen, Amethyst-Tönung nur für die eine Hauptkarte je Bildschirm, Amethyst als einzige Akzentfarbe,
+/// Fristrot nur für dringende Fristen und „Bitte eintragen“. Alle Farben nur hier.
 enum Palette {
-    /// Projektstandard Design (14.12.2026 23:25): kühles helles Grau, weiße Karten, eine Akzentfarbe (Amethyst).
-    static let paper = dynamic(0xF6F7F9, 0x0B0B0F)
-    static let card = dynamic(0xFFFFFF, 0x16171C)
-    static let ink = dynamic(0x111318, 0xF2F3F5)
+    /// Grund jedes Bildschirms.
+    static let paper = dynamic(0xFFFFFF, 0x0B0B0F)
+    /// Graue Fläche für Listen, Mappen und Felder (ohne Rahmen).
+    static let surface = dynamic(0xF6F7F9, 0x16171C)
+    /// Weiße Karte auf Flächen (z. B. Zitat in der Hauptkarte, Knopf auf Tönung).
+    static let card = dynamic(0xFFFFFF, 0x1E1F25)
+    static let ink = dynamic(0x16171C, 0xF2F3F5)
     static let onInk = dynamic(0xFFFFFF, 0x0B0B0F)
     static let sub = dynamic(0x6B7280, 0x9CA3AF)
     static let hair = dynamic(0xECEDF0, 0x2A2C33)
-    /// Amethyst: Akzent für Markierungen, Reiter, aktive Stellen (Stilregister: Folenda).
+    /// Amethyst: einzige Akzentfarbe (Knöpfe, Klammer, aktive Stellen).
     static let tab = dynamic(0x9A3BD9, 0xC58BF2)
     static let onTab = dynamic(0xFFFFFF, 0x1A0E24)
-    /// Fristrot: nur für Fristen und „fehlt“.
+    /// Fristrot: nur für dringende Fristen und „Bitte eintragen“.
     static let warn = dynamic(0xD92D45, 0xFF6B7F)
     static let ok = dynamic(0x1E8A5A, 0x5BD69B)
-    static let tint = dynamic(0xF5ECFD, 0x2A1F36)
+    /// Amethyst-Tönung: nur für die eine Hauptkarte je Bildschirm.
+    static let tint = dynamic(0xF5ECFD, 0x2A1838)
+    /// Ausgeschalteter Knopf.
+    static let off = dynamic(0xECEDF0, 0x24252B)
 
     static let radius: CGFloat = 20
     static let rule: CGFloat = 1

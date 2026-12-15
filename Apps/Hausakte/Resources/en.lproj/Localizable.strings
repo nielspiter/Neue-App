@@ -215,3 +215,20 @@
 "q.first.home" = "Tenancy agreement";
 "q.first.receipt" = "Receipt with warranty";
 "q.finish" = "Scan your first document";
+/* Design „Klammer“ (Runde 2) */
+"archive.folders" = "Folders";
+"archive.heroNext" = "Next deadline · %@";
+"days.today" = "today";
+"days.one" = "1 day left";
+"days.left" = "%d days left";
+"deadline.enter" = "Please enter";
+"certainty.sureShort" = "clearly recognised";
+"filing.fileInto" = "File in “%@”";
+"deadlines.all" = "All";
+"emergency.chosen" = "folders chosen";
+"emergency.chosenOne" = "folder chosen";
+"emergency.noPreselect" = "Nothing is preselected.";
+"emergency.whatInside" = "What should go in?";
+"emergency.pickFirst" = "Choose folders";
+"me.freeUsed" = "of %d free documents";
+"me.view" = "View";

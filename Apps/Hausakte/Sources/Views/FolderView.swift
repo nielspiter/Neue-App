@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Eine Mappe: Vollständigkeits-Check (SOLL.md V3) oben, darunter die Papiere mit Aktenzeichen.
+/// Eine Mappe im Stil „Klammer“: Vollständigkeits-Check (SOLL.md V3) als graue Fläche, darunter die Papiere mit
+/// Seitenvorschau und Frist.
 struct FolderView: View {
     let folder: Folder
     @Environment(DocStore.self) private var store
@@ -16,9 +17,9 @@ struct FolderView: View {
                 Button { dismiss() } label: {
                     HStack(spacing: 4) {
                         GlyphView(glyph: .back, size: 16, weight: 2)
-                        Text(T("tab.archive")).font(Typo.text(15, .semibold))
+                        Text(T("tab.archive")).font(Typo.text(16))
                     }
-                    .foregroundStyle(Palette.ink)
+                    .foregroundStyle(Palette.tab)
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 20).padding(.top, 8)
@@ -29,16 +30,20 @@ struct FolderView: View {
                 if !folder.expectedKinds.isEmpty {
                     SectionLabel(title: T("folder.check"),
                                  detail: check.isComplete ? T("folder.complete") : T("folder.gaps", check.missing.count))
-                        .padding(.top, 18)
+                        .padding(.top, 22)
                     VStack(spacing: 0) {
-                        ForEach(folder.expectedKinds) { kind in checkRow(kind, present: check.present.contains(kind)) }
+                        ForEach(Array(folder.expectedKinds.enumerated()), id: \.element.id) { i, kind in
+                            checkRow(kind, present: check.present.contains(kind), divider: i > 0)
+                        }
                     }
-                    .padding(.horizontal, 20).padding(.top, 6)
+                    .surfaceBox()
+                    .padding(.horizontal, 20).padding(.top, 10)
                 }
 
-                SectionLabel(title: T("folder.papers")).padding(.top, 22)
+                SectionLabel(title: T("folder.papers")).padding(.top, 24)
                 if docs.isEmpty {
                     Text(T("folder.emptyHint")).font(Typo.text(15)).foregroundStyle(Palette.sub)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 20).padding(.top, 8)
                 }
                 VStack(spacing: 0) {
@@ -46,7 +51,7 @@ struct FolderView: View {
                         Button { nav.openDoc = doc } label: { docRow(doc) }.buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 20).padding(.top, 4)
+                .padding(.horizontal, 20).padding(.top, 6)
             }
             .padding(.bottom, 24)
         }
@@ -54,9 +59,9 @@ struct FolderView: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    private func checkRow(_ kind: DocKind, present: Bool) -> some View {
+    private func checkRow(_ kind: DocKind, present: Bool, divider: Bool) -> some View {
         let dismissed = store.index.dismissedKinds.contains(kind)
-        return HStack(spacing: 10) {
+        return HStack(spacing: 12) {
             Text(present ? "✓" : dismissed ? "–" : "!")
                 .font(Typo.text(17, .bold))
                 .foregroundStyle(present ? Palette.ok : dismissed ? Palette.sub : Palette.warn)
@@ -73,27 +78,30 @@ struct FolderView: View {
                     Button(T("tab.scan")) { nav.scanRequest += 1 }
                     Button(dismissed ? T("check.needAgain") : T("check.markNotNeeded")) { store.toggleDismissed(kind) }
                 } label: {
-                    Text(T("common.change")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub).underline()
+                    Text(T("common.change")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.tab)
                 }
             }
         }
-        .padding(.vertical, 9)
-        .hairline()
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .overlay(alignment: .top) {
+            if divider { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
+        }
         .accessibilityElement(children: .combine)
     }
 
     private func docRow(_ doc: Doc) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(doc.reference).font(Typo.mono(12)).foregroundStyle(Palette.sub).frame(width: 48, alignment: .leading)
+        HStack(alignment: .top, spacing: 12) {
+            PageThumb(url: store.pdfURL(for: doc), width: 40, height: 54, marked: false)
             VStack(alignment: .leading, spacing: 2) {
-                Text(doc.title).font(Typo.text(17, .bold)).foregroundStyle(Palette.ink)
+                Text(doc.title).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
                 let person = store.person(doc.personID)?.name ?? T("person.household")
                 Text(doc.kind.title + " · " + person + " · " + T("doc.pages", doc.pageCount))
                     .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                 if let d = doc.deadline {
-                    Text(d.kind.label + " " + d.date.numeric).font(Typo.text(14, .bold, .subheadline)).foregroundStyle(Palette.warn)
+                    Text(d.kind.label + " " + d.date.numeric).font(Typo.text(14, .semibold, .subheadline))
+                        .foregroundStyle(daysUntil(d.date) <= 30 ? Palette.warn : Palette.tab)
                 } else if doc.missingDeadline {
-                    Text("! " + T("deadline.notFound")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                    Text(T("deadline.enter")).font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.warn)
                 }
             }
             Spacer()
