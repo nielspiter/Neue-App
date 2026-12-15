@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Gauth (ByteDance; US 4,8 bei ca. 1,4 Mio. Bewertungen); Nachbar für Eltern: GradeUp",
  "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 11).",
- "aktualisiert": "2026-12-15 03:20 Wien",
+ "aktualisiert": "2026-12-15 04:30 Wien",
  "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Teil 2) (Konto 2)",
  "ampel": "gelb",
- "fortschritt": 44,
- "stand": "Name Margino festgelegt (Claude + Astra einig) und eingebaut, 8 Sprachen. Design „Graphit + Marker“ (Weiß, schwarzer Knopf, Textmarker-Gelb nur unter Fehlern) von Claude, Zweitprüfer und Astra einig gewählt und eingebaut; Bildschirme Start/Ergebnis/Lernstand Platz 1 fest, Feinschliff nach Astra läuft. Prüflauf Theme grün. Prüflauf 49438611182 grün (Name, Zeichen, Notenschlüssel-Link, Strichliste mit Bezugsgröße).",
+ "fortschritt": 47,
+ "stand": "Name Margino und Design Graphit + Marker (Claude + Astra einig) eingebaut, neues App-Symbol. Feinschliff nach Astra gebaut: Fehler zuerst, Notenschlüssel neben dem Notenvorschlag, Strichliste mit Bezugsgröße, Filter „Nur offene Stellen“, Beispielprüfung vor dem ersten Foto. Letzter fertiger Prüflauf grün.",
  "stand_datum": "2026-12-15",
- "naechstes": "Feinschliff Ergebnis (Erklärung unter der Aufgabe, Notenschlüssel) und Lernstand (Strichliste mit Bezugsgröße); App-Symbol in Graphit + Gelb; Übersetzungen gegenlesen; TestFlight.",
+ "naechstes": "Prüflauf für Filter und Beispielprüfung; Astra-Urteil zum Symbol; Kinderansicht nach Astra; Übersetzungen gegenlesen; App-Store-Untertitel; TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -354,7 +354,7 @@
    "titel": "Design v2 nach Projektstandard 23:25 (Grundstile + alle Bildschirme leicht und modern, Claude + Astra, bis 3 Runden)",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Abstimmung fertig (Apps/Rotstift/entwuerfe/abstimmung.md), Grundstil + Name eingebaut, Feinschliff Bildschirme läuft",
+   "ergebnis": "Abstimmung fertig; Grundstil, Name, Symbol und Feinschliff (Fehler zuerst, Schlüssel, Strichliste, Filter, Beispielprüfung) eingebaut",
    "link": "Apps/Rotstift/entwuerfe/bewertung.md",
    "stunden": 4
   }
