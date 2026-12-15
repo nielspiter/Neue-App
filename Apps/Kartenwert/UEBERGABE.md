@@ -3,7 +3,9 @@
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
-**Teil 5 – Stand 14.12. ca. 23:45 Wien (neueste):** Auftrag 23:25 **Projektstandard Design** (`koordination/DESIGN_STANDARD.md`, Vorrang vor allen älteren
+**Teil 5 – 15.12. 02:40 Wien:** Prüflauf 49410590692 rot (nur `KWButtonPair` ohne `second:` in LeitbildParts.swift), behoben in 6e7240bf; **neuer Prüflauf CI 49439670999** → bei Grün TestFlight, sonst Log: `gh api repos/nielspiter/neue-app/actions/runs/<id>/jobs`, dann `.../actions/jobs/<job>/logs | grep error:`.
+
+**Teil 5 – Stand 14.12. ca. 23:45 Wien:** Auftrag 23:25 **Projektstandard Design** (`koordination/DESIGN_STANDARD.md`, Vorrang vor allen älteren
 Stilregeln) → „Grading-Etikett“ ist verboten (Etiketten, Stempel, Großbuchstaben-Köpfe, dicke Rahmen). Umgestellt (Commit 13ba4c63): `Style.swift` Farben
 Weiß/#F6F7F9 (dunkel #0B0B0F), Systemschrift (SF Pro, Zahlen/Titel Rounded, über `UIFontMetrics` mitwachsend), Radius 20, Linien #ECEDF0 1 pt, Schatten 5 %,
 Pillenknöpfe, Umschalter als Pille, Sucher-Feld hell rot getönt (`acTint`), Urteil als helle Pille, Wertband feine Pille, `BarcodeEdge` leer, Beleg ohne
