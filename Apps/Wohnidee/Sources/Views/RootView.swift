@@ -59,7 +59,7 @@ struct RootView: View {
                 onClose: { scan = nil }
             ) { result in
                 AnyView(ProposalView(
-                    photo: result.image, proposal: result.output, isDemo: result.isDemo, request: request,
+                    photo: Self.storePhoto(result.isDemo) ?? result.image, proposal: result.output, isDemo: result.isDemo && !Self.isScreenshotRun, request: request,
                     onRetake: result.retake,
                     onSave: { room in
                         result.close()
@@ -106,6 +106,15 @@ struct RootView: View {
             context.insert(room)
         }
         try? context.save()
+    }
+
+    /// Automatische Store-Bildschirmfotos (`-shotScan YES`): ein eigenes gezeichnetes Beispiel-Wohnzimmer statt des
+    /// leeren Simulator-Kamerabilds, ohne Demo-Etikett (die echte App zeigt das Foto des Nutzers und kein Etikett).
+    private static var isScreenshotRun: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
+
+    private static func storePhoto(_ isDemo: Bool) -> UIImage? {
+        guard isDemo, isScreenshotRun else { return nil }
+        return UIImage(named: "DemoRoom")
     }
 
     private func open(_ room: SavedRoom) {

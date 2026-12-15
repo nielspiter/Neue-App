@@ -136,10 +136,7 @@ struct ProfileScreen: View {
                     .overlay(Rectangle().strokeBorder(Grundriss.ink, lineWidth: 2))
                     .frame(width: 28, height: 28)
             }
-            Text(T("profile.free.left", left, total))
-                .font(Grundriss.figure)
-                .foregroundStyle(Grundriss.ink)
-                .padding(.leading, 8)
+            // Keine eigene Beschriftung: die Kopfzeile nennt die Zahl schon (Bildschirmfoto 15.12.).
             Spacer(minLength: 0)
         }
         .padding(.vertical, 4)
