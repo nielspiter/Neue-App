@@ -3,6 +3,7 @@
 Regel (Steuerung, SOLL.md Nachtrag 14.12. 02:40 Wien): neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. Die jüngste Anweisung zum Projekt gilt.
 
+- 15.12. 03:45 Wien · Konto 2 · Wecker · Name „Calendula“ + helles Design v3.1 mit Astra abgestimmt und eingebaut (ff76a5212), neues Symbol; Prüflauf 5 gestartet.
 - 14.12. 23:15 Wien · Konto 2 · Wecker · Astra-Abstimmung Design eingebaut (Prüflauf 3 läuft); neuer Design-Standard 23:25 → Entwürfe v3 (hell, Koralle) begonnen; Namens-Runde 2 mit Astra angemeldet.
 - 14.12. 18:10 Wien · Konto 2 · Wecker (stündlich) · Prüflauf grün (Bau + 13 Tests), Recherche (78 Quellen, 61 Bewertungen, 52 Funktionen), 20 Videos beantragt, Marke (Calendula, Stempel „1“), Erststart-Fix. TestFlight: „Apple einrichten“ aus diesem Chat abgelehnt → gemeldet. Astra wieder da (SOLL 20:20): Lauf läuft, Ergebnis wird abgeholt.
 - 14.12. ca. 17:10 Wien · Konto 2 · Inhaber: „Lies docs/abstimmung/an-zweiten-zugang.md … alle Einträge vom 14.12. ab 17:55, übernimm alle Apps und starte die 23 neuen Apps, jeden Chat mit stündlichem Wecker.“ · 23 Chats + 23 Wecker angelegt, 10 Wecker auf Nachfolge-Chats umgestellt (koordination/konto2-chats.md). Zyklus: Prüflauf 2 läuft.

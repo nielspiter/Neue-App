@@ -82,8 +82,15 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 - Name: Astra Runde 1 = Ritmera, Kaleno, Orbinota; Claude = Calendula, Prevista, Ciclara. Runde 2 blind gemeinsam angemeldet (frage-name-zyklus-2, cznay1).
   Danach Symbol im neuen Standard (Koralle auf Weiß), Namen in AppConfig.displayName + Texte, Hürde Marke.
 
+## Stand 15.12. ca. 03:45 Wien (Konto 2) – App heißt jetzt „Calendula“
+- Name Calendula (Einigung mit Astra), Design v3/v3.1 nach DESIGN_STANDARD (hell, Koralle #F2655A nur Flächen, Text dunkle Koralle #B8392F/#F47A70,
+  Markenzeichen Zykluslineal; Platz 1 Heute a, Eintragen a, Kalender a, Verlauf b, Ich a). Alles in entwuerfe/abstimmung.md.
+- Code: ff76a5212 (Sources/Ruler.swift neu, Leicht.swift statt Taschenkalender, Symbol icon_motif.py → AppIcon/icon.png). Bundle-ID bleibt com.nielspiter.zyklus, Ordner bleibt Apps/Zyklus.
+- Prüflauf 5 auf claude/zyklus-lauf gestartet (Läufe 3 und 4 abgebrochen, weil durch neuere Stände überholt). Letzter grüner Lauf: 49327815107 (Taschenkalender-Stand).
+- Offen bei Astra: frage-design-zyklus-entwurf-1 (Astras eigene Entwürfe, alter Standard → nur noch Ideen).
+
 ## Nächster Schritt
-1. Ergebnis Prüflauf 3 auswerten / Fehler beheben.
-2. Entwürfe v3 prüfen, committen, Astra-Auftrag frage-design-zyklus-3 (v3-Bilder bewerten + eigene Variante), Frage fragen/zyklus-entwuerfe-v2.json (vorab freigegeben).
-3. App auf v3 umbauen, Prüflauf 4; Name/Symbol nach Runde 2 einbauen.
+1. Prüflauf 5 auswerten, Baufehler beheben (Unsicher: accessibilityRepresentation am Lineal, DateIntervalFormatter, LabelColumn-Layout, ShareLink).
+2. Danach Blindtest v3.1 (Bildschirmfotos aus der CI, falls vorhanden, sonst v3-Bilder neu rendern) mit Unter-Agent + Astra (frage-design-zyklus-4).
+3. App-Store-Texte 8 Sprachen (Name Calendula, Untertitel je Sprache), Datenschutz-Seite.
 4. TestFlight wartet auf App-ID + App-Eintrag (Inhaber/Steuerung).
