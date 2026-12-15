@@ -1,11 +1,12 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><title>Avinota · Flug eintragen</title>
 <link rel="stylesheet" href="taktlinie.css">
 <style>
-.field { margin-top: 6px; padding: 12px; background: var(--surface); border-radius: 14px; font: 300 26px "Outfit"; color: var(--ink); }
+/* Nummernfeld: keine Fläche, 10 pt oben/unten, feine Linie unten (nicht fokussiert: 1 pt hair) */
+.field { margin-top: 2px; padding: 10px 0; border-bottom: 1px solid var(--hair); font: 300 26px "Outfit"; color: var(--ink); }
 .days { overflow: hidden; margin: 0; }
 .days .track { display: flex; gap: 8px; padding: 6px 0; transform: translateX(-102px); /* scrollTo(heute, anchor: .leading) */ }
 .day { flex: none; min-width: 64px; min-height: 68px; padding: 0 12px; border-radius: 16px; background: transparent;
-  box-shadow: inset 0 0 0 1px var(--hair); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .day .top { font: 400 12px "Onest"; color: var(--muted); white-space: nowrap; }
 .day .date { font: 600 17px "Onest"; color: var(--ink); white-space: nowrap; }
 /* gewählt: getönte Fläche + 1,5-pt-Akzentlinie, Schrift in Akzent */

@@ -8,8 +8,8 @@
 
 :root {
   /* Palette (Recipe.swift), helle Ansicht */
-  --accent: #9C1A9A; --onAccent: #FFFFFF; --ink: #142338; --signal: #9C1A9A; --good: #087052;
-  --muted: #58687D; --hair: #DCE3EC; --tint: #F6E9F6; --signalTint: #F6E9F6; --surface: #EEF2F7;
+  --accent: #9C1A9A; --onAccent: #FFFFFF; --ink: #142338; --signal: #B45309; --good: #087052;
+  --muted: #58687D; --hair: #DCE3EC; --tint: #F6E9F6; --signalTint: #FDF0E4; --surface: #EEF2F7;
   --paper: #F7F9FC; --card: #FFFFFF; --radius: 18px;
   --shadow: 0 4px 20px rgba(0,0,0,.06);
   --sys: "SF Pro Text", -apple-system, "Inter", system-ui, sans-serif;
@@ -49,9 +49,12 @@ body { -webkit-font-smoothing: antialiased; }
 .page-title { font: 500 30.08px "Outfit"; letter-spacing: -0.4px; color: var(--ink); padding: 6px 0 10px; flex: 1; }
 .section-row { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 8px; }
 
-.sample { font: 600 9.5px "Onest"; color: var(--muted); padding: 3px 7px; background: var(--surface); border-radius: 99px; white-space: nowrap; }
+/* SampleTag: nur grauer Text 11 pt, ohne Fläche */
+.sample { font: 400 11px "Onest"; color: var(--muted); white-space: nowrap; }
 .stamp { font: 600 12px "Onest"; color: var(--accent); padding: 6px 10px; background: var(--tint); border-radius: 99px; white-space: nowrap; }
-.otag { font: 600 11px "Onest"; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+/* OutlineTag: Punkt 6 pt + Wort 12 pt SemiBold in derselben Farbe (Standard muted), ohne Pille */
+.otag { display: inline-flex; align-items: center; gap: 5px; font: 600 12px "Onest"; color: var(--muted); white-space: nowrap; }
+.otag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 /* FlapText unter 20 pt: Warnung = Pille in Signalfarbe, sonst grüner Punkt 6 pt + grauer Text 13 pt */
 .flap-small { font: 600 12px "Onest"; color: var(--signal); padding: 5px 9px; background: var(--signalTint); border-radius: 99px; white-space: nowrap; }
 .flap-ok { display: inline-flex; align-items: center; gap: 5px; font: 400 13px "Onest"; color: var(--muted); white-space: nowrap; }
@@ -66,12 +69,10 @@ body { -webkit-font-smoothing: antialiased; }
 
 /* FlapText ab 20 pt: einzelne Ziffern Outfit Light (size × 1.6), Fuge darunter, Zweistrich-Doppelpunkt */
 .flap { display: inline-flex; align-items: center; gap: 1px; color: var(--ink); }
-.flap .d { position: relative; font-family: "Outfit"; font-weight: 300; line-height: normal; }
-.flap .d::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--hair); }
+.flap .d { position: relative; font-family: "Outfit"; font-weight: 300; line-height: normal; } /* keine Striche unter den Ziffern mehr */
 .flap .c { display: flex; flex-direction: column; }
 .flap .c i { display: block; height: 3px; border-radius: 2px; background: var(--accent); }
 .flap.warn { color: var(--signal); }
-.flap.warn .d::after { background: var(--signal); }
 
 /* Karte (Detail, Logbuch) */
 .card { background: var(--card); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--hair), var(--shadow); padding: 16px; }

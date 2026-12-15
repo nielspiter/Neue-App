@@ -267,12 +267,14 @@ struct OutlineTag: View {
 /// Kennzeichen „EU 261“ beim Betrag (Runde 2: ruhige getönte Marke statt Stempel).
 struct Stamp: View {
     let text: String
+    /// Geldbeträge in der Warnfarbe (Bernstein), sonst Akzent.
+    var money = false
     var body: some View {
         Text(text)
             .font(Typo.text(12, .semibold, .caption))
-            .foregroundStyle(Palette.accent)
+            .foregroundStyle(money ? Palette.signal : Palette.accent)
             .padding(.horizontal, 10).padding(.vertical, 6)
-            .background(Palette.tint, in: Capsule())
+            .background(money ? Palette.signalTint : Palette.tint, in: Capsule())
     }
 }
 

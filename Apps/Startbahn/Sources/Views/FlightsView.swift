@@ -109,7 +109,7 @@ struct FlightsView: View {
             }
             Spacer(minLength: 0)
             if r.amount > 0, f.claimedAt == nil {
-                Stamp(text: T("flights.check", r.amount))
+                Stamp(text: T("flights.check", r.amount), money: true)
             }
         }
         .foregroundStyle(Palette.ink)

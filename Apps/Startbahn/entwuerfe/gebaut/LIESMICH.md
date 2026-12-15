@@ -1,7 +1,7 @@
 # Nachbildung der eingebauten Bildschirme (ohne Mac)
 
 HTML-Nachbildungen der sechs Bildschirme von Avinota, so wie der Swift-Code sie zeichnet (Stand: Swift-Quellen in
-`Apps/Startbahn/Sources`, angepasst an Commit 6ee1cf51: Akzent #9C1A9A, Status ohne Pille, Bordkarte ohne Schatten mit neuen Kerben, leichte Tageskarten, Logbuch ohne Zahlenkasten, Ich mit Onest und hellem Grund). Größe 390 × 844 pt (iPhone 14/15), helle Ansicht, Deutsch, Beispielflüge aus `DemoData`
+`Apps/Startbahn/Sources`, angepasst an Commit 6cc572f7: Akzent #9C1A9A, Warnfarbe Bernstein #B45309 für Verspätung und Geld, Ziffern ohne Striche, Stand als Punkt + Wort, „Jetzt fordern“, Eingabe mit feiner Linie, Erdlinie 3 pt, Jahr-Umschalter, „Überblick“ im Ich-Reiter). Größe 390 × 844 pt (iPhone 14/15), helle Ansicht, Deutsch, Beispielflüge aus `DemoData`
 mit „heute“ = Di., 15.12.2026.
 
 | Datei | Bildschirm | Zustand |
