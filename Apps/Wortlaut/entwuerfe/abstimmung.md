@@ -66,3 +66,15 @@ Sprachmemos teilweise. Fehler: „gratis 2 Ordner“ vs. 5 Ordner, Uhrzeit vs. S
   (Zeitspalte, Sprecherspur, „Nirgendwohin. 0 Byte“, „Wer?“) werden jedes Mal als eigenständig gelobt. Entscheidung: v10 ist Platz 1 und wird gebaut;
   Astra R3 (`frage-design-wortlaut-3`, Bilder auf v10 getauscht, Zuordnung unverändert: Aufnahme A=v2/B=v4, Suche A=v5/B=v2, Ich A=v2/B=v5) entscheidet Farbe
   und Restpunkte; Wechsel ist billig (Werte zentral in Recipe.swift).
+
+## Astra Runde 3 + Logo-Runde 1 ausgewertet (Teil 3, 15.12. ~02:45 Wien; Teil 4 im Nutzungslimit)
+- `frage-design-wortlaut-3.md` (22:40 UTC) bewertete noch die **v7-Bilder (Orange)** – Lauf vor dem Bildtausch auf v10. Urteil: (a) noch nicht Spitzenniveau (kleine Beschriftungen,
+  uneinheitliche Bedienelemente, Kontraste), (b) „eher menschliches Studio, mit KI-typischen Resten“, (c) nicht Otter-nah. Abschrift 8,5/10 stärkster Bildschirm, Start 8, Bezahl 6,5, Ordner 6 (Kürzel raus).
+- A/B (Zuordnung unverändert): **Aufnahme B = v4** (79 : 59) · **Suche B = v2** (83 : 74) · **Ich A = v2** (73 : 69).
+- **Einigung Claude + Astra jetzt für alle 7:** Start v3 · Aufnahme v4 · Abschrift v2 · Ordner v4 · **Suche v2** (Claude-Hellzeile-Test 4,00 : 3,95 knapp v5, frühere Claude-Runden v2;
+  Astra klar v2 → v2) · Bezahl v5 · Ich v2. **Änderung gegenüber Teil-4-Annahme: Suche v5 → v2.**
+- Verbesserungen Astra: Aufnahme – Live-Abschrift (2–3 Zeilen groß), Stopp weniger dominant; Suche – ganze Trefferzeile antippbar, „Zur Stelle“-Links weg, Treffertext größer;
+  Ich – Vertrauenskarte „Ton und Abschrift bleiben auf diesem iPhone.“, Einstellungszeilen groß wie v5, „Alle Gespräche löschen“ abgesetzt + Bestätigung; Ordner – Kürzel weg.
+- Farbe: Astra hält Orange für richtig; Orange ist aber im Stilregister an Fundwert vergeben → Teil-4-Wahl **Kopiertinte #8C1C9A** bleibt. Kopiertinte-Frage an Astra offen (nächste Runde).
+- **Logo (`frage-logo-wortlaut-1.md`):** Astra Gesamtplatz 1 **C – Tintentropfen** (22/25) = Claude-Favorit C → **Einigung Logo C**. Verbesserungen: Welle auf einen Wellenzug
+  reduzieren, der rechts in eine gerade Schriftzeile übergeht; im Dunkelmodus Welle hell zeichnen (Kopiertinte auf #0B0B0F nur 2,6 : 1). Platz 2 G „Zitatzug“, 3 E „Sprechfeder“.

@@ -1,6 +1,11 @@
 # Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~18:05 Wien
 
 ---
+## Teil 3 (Wecker, 15.12. ~02:45 Wien) – Nachtrag, weil Teil 4 im Nutzungslimit ist (kein eigener Wecker)
+- Astra R3 + Logo R1 ausgewertet (`entwuerfe/abstimmung.md` unten): **Einigung für alle 7 Bildschirme**, **Suche jetzt v2** (statt v5); **Logo C „Tintentropfen“** gemeinsam.
+- Nächster Schritt (Teil 4 oder wer den Wecker hat): Suche in der App auf v2 umbauen, Astra-Verbesserungen (Aufnahme/Suche/Ich/Ordner) einbauen, Logo C überarbeiten
+  (ein Wellenzug → Schriftzeile; Dunkelfassung hell) und als App-Symbol übernehmen, Astra nach „Kopiertinte“ fragen (R3 sah noch Orange). Prüflauf.
+
 ## Teil 4 (session_017o49zCssnNF5CR4Dw8e2RP) · Stand 15.12. ~00:35 Wien – ZUERST LESEN
 - **Design Platz 1 (Annahme): Hellzeile v10** (`entwuerfe/bilder-v10/`, themes.js `hell` ★, CSS-Blöcke „Hellzeile v8/v9/v10“ in build.js, Verlauf in `entwuerfe/abstimmung.md`).
   Grund #FAFAFB, Flächen weiß mit Haarlinie #E6E7EB (kein Schatten), Text #111827, Grau #5B6270, **Akzent „Kopiertinte“ #8C1C9A** (Tönung #F6E3F8), Löschen Rot #D92D20,

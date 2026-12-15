@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 
+- 15.12. 02:45 · Konto 2 (Teil 3, Wecker; Teil 4 im Nutzungslimit) · Stündlicher Wecker · Astra R3 und Logo R1 ausgewertet: Einigung Claude + Astra für alle 7 Bildschirme (Suche v2) und Logo C „Tintentropfen“.
 - 15.12. 00:15 · Konto 2 (Teil 3) · Stündlicher Wecker + Auftrag 23:25/23:35 „Projektstandard Design … ALLE Designs jetzt überarbeiten“ · Stenoblock verworfen, neuer heller Grundstil Hellzeile (Orange) gebaut, Claude-Blindtest (leicht ja, noch eher KI-Standard), Astra R3 eingereiht; Name Fonotinta gemeinsam mit Astra.
 - 14.12. 23:00 · Konto 2 (Teil 3) · Stündlicher Wecker („Stündliche Runde … nächsten Arbeitsschritt erledigen …“) · Astra R1 ausgewertet (Stenoblock beruhigt als Grundstil), umgesetzt (bilder-v6), Claude-Blindprüfung „Agentur“ bestanden; einig bei Stil, Start, Abschrift, Ordner, Bezahl; Astra R2 für Aufnahme/Suche/Ich eingereiht.
 - 14.12. 21:45 · Konto 2 (Teil 3) · Stündlicher Wecker („Stündliche Runde … nächsten Arbeitsschritt erledigen …“) · App-Store-Prüfung der Namensvorschläge: Verba (gleiche App vorhanden) und weitere raus, vorläufiger Favorit Ipsis (marke/namen-pruefung.md).
