@@ -52,9 +52,9 @@ Bau in der CI: `scripts/aktive_apps.txt` steuert nur, was die CI baut, und ist k
 Sammelzweig trägt sie der Anforderungs-Strang (seit 4.12. abends nur GainPlate); auf einem App-Zweig nennt
 sie nur die eigene App (Handbuch Schritt 5).
 
-## Neu aufgenommen (Inhaber, 15.12.2026, ~21:17 Wien): zwei Pharmazie-Apps
+## Neu aufgenommen (Inhaber, 15.12.2026, ~21:17 Wien): vier Pharmazie-Apps
 
-Der Inhaber hat beide Ideen ausdrücklich in die App-Programmierung aufgenommen. Sie zählen ab jetzt zu den Apps (45 statt 43).
+Der Inhaber hat beide Ideen ausdrücklich in die App-Programmierung aufgenommen. Sie zählen ab jetzt zu den Apps (47 statt 43).
 Ziel: innovative Apps mit Pharmazie-Fachwissen, geeignet für Gründerförderung (EXIST über die Uni Bonn).
 Bau frühestens nach der Pause (Mi 16.12. 11:00 Wien), vorher Standardabfrage `koordination/INNOVATIONS_CHECKLISTE.md` beantworten.
 Steckbrief: `koordination/projektordner/nachschub/PHARMA_IDEEN_STECKBRIEF.md`. Hürden: `koordination/HUERDEN.md` (15.12.2026).
@@ -63,6 +63,8 @@ Steckbrief: `koordination/projektordner/nachschub/PHARMA_IDEEN_STECKBRIEF.md`. H
 |---|---|---|---|
 | Essen-und-Medikamente-Abgleich (P1) | Mahlzeit-Foto gegen eigene Medikamente prüfen, Wechselwirkungen mit Begründung und Quelle | Erst als Wissens-App ohne persönliche Warnung; Bereich in GainPlate oder eigene App | Medizinprodukt (MDR), Lizenz für geprüfte Arzneimitteldaten |
 | KI-Beratungshilfe für die Apotheke (P2) | Helfer für das Apothekenteam am Tresen: Rückfragen, Warnzeichen, Beratungspunkte aus geprüften Quellen | Als Bereich im Apotheken-Gehirn prüfen (Repo nielspiter/apotheken-gehirn) | Keine Patientendaten an fremde Server, Medizinprodukt-Frage |
+| Tabletten-Check für Pflege (P3) | Foto von Tablette/Packung: darf man teilen, mörsern, auflösen; sonst Alternative | Erkennung über Packung, Daten mit Lizenz | Datenlizenz, Medizinprodukt-Frage |
+| Lieferengpass-Assistent (P4) | Alternativen bei nicht lieferbaren Medikamenten, Austausch-Regeln, Arzt-Rückfrage vorbereiten | Als Bereich im Apotheken-Gehirn | Schnittstellen Großhandel/Apotheken-Software |
 
 ## Stand der Arbeit (Inhaber, 3.12.2026, 18:04 UTC): drei Apps bis Monatsende
 

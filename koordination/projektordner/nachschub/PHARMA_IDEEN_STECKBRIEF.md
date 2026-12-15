@@ -1,4 +1,4 @@
-# Steckbrief der Pharmazie-Ideen P1 und P2 (15.12.2026)
+# Steckbrief der Pharmazie-Ideen P1 bis P4 (15.12.2026)
 
 Beantwortet nach `koordination/INNOVATIONS_CHECKLISTE.md`. Alle Kosten und Zeiten sind grobe Schätzungen ohne geöffnete Quelle.
 
@@ -28,7 +28,39 @@ Beantwortet nach `koordination/INNOVATIONS_CHECKLISTE.md`. Alle Kosten und Zeite
 - Kosten: Prototyp gering; Wissensdaten-Lizenz und Datenschutz-Prüfung mehrere tausend Euro; Verkauf als Monatsabo an Apotheken möglich.
 - Innovativ, weil: Fachwissen aus der Pharmazie plus geprüfte Quellen; B2B mit klar zahlender Kundschaft.
 
+## P3. Tabletten-Check für Pflege (darf ich mörsern oder teilen?)
+
+- Worum geht es: Pflegekraft oder Angehöriger fotografiert Tablette oder Packung; die App sagt, ob man sie teilen, mörsern oder in Wasser auflösen darf, und was die Alternative ist (z. B. Saft, andere Darreichungsform, Rücksprache mit Apotheke).
+- Problem: In Heimen und Pflege zu Hause werden Tabletten für Menschen mit Schluckstörung oder Sonde oft gemörsert, auch Retard- oder magensaftresistente Tabletten. Das kann zu Überdosis oder Wirkverlust führen.
+- Wer: Pflegekräfte, Pflegedienste, Heime, pflegende Angehörige; indirekt Bewohner und Patienten.
+- Fehler und Unsicherheiten: Tablette falsch erkannt; Daten zur Teilbarkeit fehlen oder sind veraltet; Nutzer verlässt sich ohne Nachfrage.
+- Lösung: Erkennung über Packung/PZN statt nur über das Tablettenbild; Antwort nur aus geprüften Daten mit Quelle; bei Unsicherheit immer „Apotheke fragen“.
+- Wer profitiert: Pflege, Heime (Haftung, Qualität), Apotheken, die Heime beliefern.
+- Aufwand: Prototyp 2 bis 3 Monate; Datenlizenz nötig.
+- Zahler: Pflegedienste und Heime im Abo; Apotheken als Vertriebspartner.
+
+## P4. Lieferengpass-Assistent für Apotheken
+
+- Worum geht es: Ein Medikament ist nicht lieferbar; der Assistent zeigt verfügbare Alternativen mit gleichem Wirkstoff, prüft Stärke, Packungsgröße und Darreichungsform, sagt, ob der Austausch ohne Arzt erlaubt ist, und bereitet die Rückfrage an den Arzt vor.
+- Problem: Engpässe kosten Apotheken täglich viel Zeit (Großhandel anrufen, Arzt anrufen, Patient wartet).
+- Wer: Apothekenteams, Ärzte, Patienten.
+- Fehler und Unsicherheiten: falscher Austauschvorschlag; Verfügbarkeitsdaten veraltet; Rechtsregeln ändern sich.
+- Lösung: nur Vorschläge, Apotheker entscheidet; Regeln mit Quelle und Datum; Anbindung an Großhandel und Apotheken-Software.
+- Aufwand: mittel bis hoch wegen Schnittstellen; Prototyp einige Monate.
+- Zahler: Apotheken im Monatsabo. Passt als Bereich ins Apotheken-Gehirn.
+
+## Medizinprodukt: was die Zulassung kostet (Ergänzung 15.12.2026)
+
+- Nicht jede Gesundheits-App ist ein Medizinprodukt. Reines Wissen oder ein Tagebuch zum Eintragen ist oft keins.
+- Niedrigste Klasse (I): Hersteller prüft sich selbst. Kosten eher einige tausend Euro (Unterlagen, Risikoanalyse, Qualitätssystem in kleinem Umfang).
+- Gibt die App selbst persönliche Warnungen oder Empfehlungen, landet sie nach EU-Recht meist mindestens in Klasse IIa. Dann muss eine Prüfstelle (benannte Stelle) zertifizieren: grob 50.000 bis 150.000 Euro und 1 bis 2 Jahre.
+- Vor 2021 (alte Regeln) kamen viele Apps noch in Klasse I; deshalb gibt es günstige Beispiele aus dieser Zeit.
+- Strategie: zuerst als Wissens-/Nachschlage-App ohne persönliche Warnung starten (kein oder Klasse-I-Produkt), später zulassen, wenn Geld (z. B. Förderung) da ist. Vor dem Start mit einer Regulatorik-Beratung die Einstufung schriftlich klären.
+- Alle Zahlen grobe Schätzungen ohne geöffnete Quelle.
+
 ## Empfehlung
 
 P2 zuerst: weniger Zulassungsrisiko, zahlende Kunden (Apotheken), passt zum vorhandenen Apotheken-Gehirn und zu EXIST.
 P1 als zweites, zuerst als reine Wissens-App ohne persönliche Warnung.
+
+Wer programmiert: Claude kann Code, Prototyp und Tests weitgehend selbst bauen; das senkt die Kosten deutlich. Nicht übernehmen kann Claude: Datenlizenzen, Verträge (Großhandel, Software-Anbieter), Zulassung, Tests in echten Apotheken und Heimen. Arbeitspakete: `koordination/projektordner/nachschub/PHARMA_ARBEITSPAKETE.md`.
