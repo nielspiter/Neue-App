@@ -60,11 +60,11 @@
 "check.scan.title" = "Kod kreskowy karty pokładowej";
 "check.manual" = "Wpisz dane";
 "check.private" = "Kod kreskowy jest odczytywany na iPhonie i nigdzie nie jest wysyłany.";
-"check.read" = "Odczytano";
+"check.read" = "Pana/Pani dane";
 "check.edit" = "Edytuj";
 "check.follows" = "Co dalej";
 "check.missing" = "Brakuje niektórych danych, np. lotnisk, odległości lub ceny biletu.";
-"check.source" = "Podstawa: %1$@ · Pewność: %2$@";
+"check.source" = "Podstawa: %1$@ · %2$@";
 "check.create" = "Utwórz pismo";
 "check.create.note" = "Pismo pisze Pan/Pani sam(a) – portal zatrzymałby około %@.";
 "check.again" = "Sprawdź ponownie";
@@ -102,9 +102,9 @@
 "verdict.likely" = "Odszkodowanie jest prawdopodobne.";
 "verdict.uncertain" = "Odszkodowanie jest możliwe, jeśli przyczyna nie była nadzwyczajna.";
 "verdict.unlikely" = "Odszkodowanie jest mało prawdopodobne.";
-"certainty.high" = "wysoka";
-"certainty.medium" = "średnia";
-"certainty.low" = "niska";
+"certainty.high" = "warunki spełnione";
+"certainty.medium" = "zależy jeszcze od przyczyny";
+"certainty.low" = "raczej niepewne";
 "src.eu261" = "Rozporządzenie (WE) nr 261/2004";
 "src.eu261.art7" = "Rozporządzenie (WE) nr 261/2004, art. 7";
 "src.rail2021" = "Rozporządzenie (UE) 2021/782, art. 19";

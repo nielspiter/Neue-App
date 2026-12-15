@@ -40,6 +40,7 @@ Bis dahin gilt: Weckt der Wecker Teil 2, macht Teil 2 nur dann weiter, wenn Teil
   „Diese Voraussetzungen sind erfüllt“, Verspätung nicht als „aus der Bordkarte gelesen“ (stammt aus Eingabe/Flugdaten), IBAN im Brief nicht maskiert
   kopieren bzw. klar sagen, was übergeben wird, Land als eigener Filter, Inkasso-Satz aus Akten streichen, Name „söp“ → vermutlich jetzt
   „Schlichtungsstelle Reise & Verkehr“ (prüfen, dann Text/Link anpassen).
+- 04:10 Wien: Prüflauf 23bc1f69 **grün** (Bau + alle Tests). „Gelesen“ → „Ihre Angaben“, „Sicherheit: hoch“ → „Voraussetzungen erfüllt / hängt noch von der Ursache ab / eher unsicher“ (8 Sprachen). Astra-Lauf für Runde 2 gestartet (03:08 UTC).
 - **Astra Runde 2** eingereicht: `frage-prio-design-sammelklagen-blind-2` (Start „Ein Satz“ blau vs. gelb, Tinte-Bildschirme, Akten-Wahl). Ein Lauf war gerade aktiv →
   nach dessen Ende Lauf starten (`gh api -X POST repos/nielspiter/neue-app/actions/workflows/gegenlesen.yml/dispatches -f ref=claude/project-thread-cznay1`,
   nur wenn keiner läuft). Antwort entscheidet Blau/Gelb und Akten V2/V3; danach Platz 1 endgültig.

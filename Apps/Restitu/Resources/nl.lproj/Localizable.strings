@@ -60,11 +60,11 @@
 "check.scan.title" = "Barcode van de instapkaart";
 "check.manual" = "Gegevens invoeren";
 "check.private" = "De barcode wordt op de iPhone gelezen en nergens naartoe gestuurd.";
-"check.read" = "Gelezen";
+"check.read" = "Uw gegevens";
 "check.edit" = "Wijzigen";
 "check.follows" = "Wat volgt";
 "check.missing" = "Er ontbreken gegevens, bijv. luchthavens, afstand of ticketprijs.";
-"check.source" = "Grondslag: %1$@ · Zekerheid: %2$@";
+"check.source" = "Grondslag: %1$@ · %2$@";
 "check.create" = "Brief opstellen";
 "check.create.note" = "U schrijft hem zelf – een claimbureau zou ongeveer %@ ervan houden.";
 "check.again" = "Opnieuw controleren";
@@ -102,9 +102,9 @@
 "verdict.likely" = "Compensatie is waarschijnlijk.";
 "verdict.uncertain" = "Compensatie is mogelijk als de oorzaak niet buitengewoon was.";
 "verdict.unlikely" = "Compensatie is onwaarschijnlijk.";
-"certainty.high" = "hoog";
-"certainty.medium" = "gemiddeld";
-"certainty.low" = "laag";
+"certainty.high" = "voorwaarden vervuld";
+"certainty.medium" = "hangt nog af van de oorzaak";
+"certainty.low" = "eerder onzeker";
 "src.eu261" = "Verordening (EG) nr. 261/2004";
 "src.eu261.art7" = "Verordening (EG) nr. 261/2004, artikel 7";
 "src.rail2021" = "Verordening (EU) 2021/782, artikel 19";

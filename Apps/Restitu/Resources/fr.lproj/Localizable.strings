@@ -60,11 +60,11 @@
 "check.scan.title" = "Code-barres de la carte d’embarquement";
 "check.manual" = "Saisir les informations";
 "check.private" = "Le code-barres est lu sur l’iPhone et n’est envoyé nulle part.";
-"check.read" = "Lu";
+"check.read" = "Vos informations";
 "check.edit" = "Modifier";
 "check.follows" = "La suite";
 "check.missing" = "Il manque certaines informations, p. ex. aéroports, distance ou prix du billet.";
-"check.source" = "Base : %1$@ · Fiabilité : %2$@";
+"check.source" = "Base : %1$@ · %2$@";
 "check.create" = "Créer la lettre";
 "check.create.note" = "Vous l’écrivez vous-même – un portail en garderait environ %@.";
 "check.again" = "Vérifier à nouveau";
@@ -102,9 +102,9 @@
 "verdict.likely" = "Une indemnisation est probable.";
 "verdict.uncertain" = "Une indemnisation est possible si la cause n’était pas extraordinaire.";
 "verdict.unlikely" = "Une indemnisation est peu probable.";
-"certainty.high" = "élevée";
-"certainty.medium" = "moyenne";
-"certainty.low" = "faible";
+"certainty.high" = "conditions remplies";
+"certainty.medium" = "dépend encore de la cause";
+"certainty.low" = "plutôt incertain";
 "src.eu261" = "Règlement (CE) n° 261/2004";
 "src.eu261.art7" = "Règlement (CE) n° 261/2004, article 7";
 "src.rail2021" = "Règlement (UE) 2021/782, article 19";

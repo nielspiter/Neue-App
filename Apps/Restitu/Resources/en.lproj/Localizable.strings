@@ -60,11 +60,11 @@
 "check.scan.title" = "Boarding pass barcode";
 "check.manual" = "Type in details";
 "check.private" = "The barcode is read on the iPhone and not sent anywhere.";
-"check.read" = "Read";
+"check.read" = "Your details";
 "check.edit" = "Edit";
 "check.follows" = "What follows";
 "check.missing" = "Some details are missing, e.g. airports, distance or ticket price.";
-"check.source" = "Basis: %1$@ · Certainty: %2$@";
+"check.source" = "Basis: %1$@ · %2$@";
 "check.create" = "Create letter";
 "check.create.note" = "You write it yourself – a portal would keep about %@ of it.";
 "check.again" = "Check again";
@@ -102,9 +102,9 @@
 "verdict.likely" = "Compensation is likely.";
 "verdict.uncertain" = "Compensation is possible if the cause was not extraordinary.";
 "verdict.unlikely" = "Compensation is unlikely.";
-"certainty.high" = "high";
-"certainty.medium" = "medium";
-"certainty.low" = "low";
+"certainty.high" = "conditions met";
+"certainty.medium" = "depends on the cause";
+"certainty.low" = "rather uncertain";
 "src.eu261" = "Regulation (EC) No 261/2004";
 "src.eu261.art7" = "Regulation (EC) No 261/2004, Article 7";
 "src.rail2021" = "Regulation (EU) 2021/782, Article 19";

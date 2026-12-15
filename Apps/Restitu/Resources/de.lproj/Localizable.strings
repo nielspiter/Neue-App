@@ -60,11 +60,11 @@
 "check.scan.title" = "Strichcode der Bordkarte";
 "check.manual" = "Angaben eintippen";
 "check.private" = "Der Strichcode wird auf dem iPhone gelesen und nirgends hingeschickt.";
-"check.read" = "Gelesen";
+"check.read" = "Ihre Angaben";
 "check.edit" = "Bearbeiten";
 "check.follows" = "Was daraus folgt";
 "check.missing" = "Es fehlen noch Angaben, z. B. Flughäfen, Entfernung oder Ticketpreis.";
-"check.source" = "Grundlage: %1$@ · Sicherheit: %2$@";
+"check.source" = "Grundlage: %1$@ · %2$@";
 "check.create" = "Anschreiben erstellen";
 "check.create.note" = "Sie schreiben selbst – ein Portal würde davon etwa %@ behalten.";
 "check.again" = "Neu prüfen";
@@ -102,9 +102,9 @@
 "verdict.likely" = "Eine Entschädigung kommt in Frage.";
 "verdict.uncertain" = "Eine Entschädigung kommt in Frage, wenn der Grund nicht außergewöhnlich war.";
 "verdict.unlikely" = "Eine Entschädigung kommt eher nicht in Frage.";
-"certainty.high" = "hoch";
-"certainty.medium" = "mittel";
-"certainty.low" = "gering";
+"certainty.high" = "Voraussetzungen erfüllt";
+"certainty.medium" = "hängt noch von der Ursache ab";
+"certainty.low" = "eher unsicher";
 "src.eu261" = "Verordnung (EG) Nr. 261/2004";
 "src.eu261.art7" = "Verordnung (EG) Nr. 261/2004, Artikel 7";
 "src.rail2021" = "Verordnung (EU) 2021/782, Artikel 19";
