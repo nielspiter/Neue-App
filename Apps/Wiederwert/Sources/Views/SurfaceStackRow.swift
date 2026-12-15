@@ -53,7 +53,8 @@ struct SurfaceStackRow: View {
             if let price = content.price, tagPrice(large: large) {
                 Text(price)
                     .font(WWFont.figure(22, relativeTo: .title3))
-                    .foregroundStyle(content.priceOpen ? Color.openText : style.accentText.color)
+                    // Akzent nur für Handlungen (Blindtest 15.12., Verbesserung 4): Preis in Schriftfarbe.
+                    .foregroundStyle(content.priceOpen ? Color.openText : (style.ownFonts ? style.accentText.color : style.primaryText.color))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .layoutPriority(1)
@@ -82,6 +83,6 @@ struct SurfaceStackRow: View {
         .accessibilityHint(T("stack.row.menuHint"))
     }
 
-    /// Preis rechts als Etikett-Zahl: nur im Grundstil mit eigenen Schriften und nicht bei sehr großer Schrift.
-    private func tagPrice(large: Bool) -> Bool { SurfaceStyle.current.ownFonts && !large }
+    /// Preis rechts als große Zahl (Entwurf v2 „Orchidee“ wie zuvor „Preisauszeichner“), nicht bei sehr großer Schrift.
+    private func tagPrice(large: Bool) -> Bool { !large }
 }

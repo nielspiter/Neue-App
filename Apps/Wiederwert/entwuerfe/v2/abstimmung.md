@@ -20,3 +20,9 @@ Bezeichnung/Wert bei großer Schrift untereinander, lange Sprachen testen.
 ## Astra
 Auftrag `frage-prio-design-etikami-v2-1` (cznay1, eingereiht 15.12. ca. 02:30 UTC, Eingabe `docs/qualitaet/gegenlesen/eingabe/design-etikami-v2*`). Ergebnis folgt hier.
 Vorläufig (Regel 22:00: bis Einigung gilt der Claude-Platz-1): Orchidee + Karten (Stil 1-Aufbau) + 5 Verbesserungen.
+
+## Umsetzung der 5 Verbesserungen (Stand 15.12.)
+- (4) teilweise: Preis in der Stapel-Zeile rechts als große gerundete Zahl in Schriftfarbe statt Akzent (`SurfaceStackRow`).
+- (5) Hinweise ≥ 15 pt: steht gegen die feste Regel „vier Textrollen“ (Titel 34, Kennzahl 32, Inhalt 17, Zusatz 13; Test `testNewSurfacePagesUseOnlyTextRoles`,
+  Leitfaden Frage 15). Nicht umgesetzt; der Zusatz wächst mit der eingestellten Schriftgröße. Frage an Astra-Runde mitnehmen.
+- (1)–(3) folgen nach Astras Stimme.
