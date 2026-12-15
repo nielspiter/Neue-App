@@ -6,6 +6,12 @@ Zuständig seit 14.12.2026 ca. 16:20 Wien: **Konto 2** (ab ~16:20 Chat „Fangbu
 Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-thread-cznay1`). Arbeitszweig `claude/fangbuch-leitbild`,
 abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[skip ci]`; ein Prüflauf erst für die fertige Testversion.
 
+## STAND TEIL 5 (15.12. ~03:50 Wien, Teil 5 läuft) – hier anfangen
+- Feinschliff 1–5 GEBAUT (nicht kompiliert bis Prüflauf): `LengthBar` (FangComponents) in jeder Fangzeile; `DayLine` auf Heute (WaterView);
+  caption/caption2 → footnote, label(10/11) → 12/13; `CatchResultView.asksForMeasure` (measure/borderline → Hauptknopf „Messwert eintragen“,
+  neuer Text `result.measure.primary`), Schicksal (Zurückgesetzt/Entnommen) in der Zeile unter dem Knopf. Rekord-Karte gab es auf Heute schon nicht mehr.
+- Prüflauf ohne [skip ci] mit diesem Push gestartet → grün: Testversion über testflight.yml (app=Fangbuch), dann Fotos.
+
 ## STAND FÜR TEIL 5 (15.12. ~03:40 Wien, von Teil 4) – hier anfangen
 - Name **Finmetra** + Symbol (Fisch im Messbrett, Petrol) eingebaut (marke/NAME.md). Hürde Markenprüfung in koordination/HUERDEN.md.
 - Design-Standard 23:25 ERLEDIGT: Platz 1 „Messbrett mit Tusche-Ruhe“ (entwuerfe/v4/abstimmung.md: blind Claude + Astra, Tusche 80, Messbrett 79, Peilmaß 69, Seenebel 66).

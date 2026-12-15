@@ -476,3 +476,7 @@
 "me.head.kicker" = "Il tuo diario · solo su questo iPhone";
 "me.head.count" = "%d catture";
 "me.head.detail" = "%d specie · da %@";
+"today.line" = "La tua giornata · 24 ore";
+"today.line.best" = "Barra: il tuo orario migliore %@–%@ · punti: catture di oggi";
+"today.line.none" = "Punti: catture di oggi · l'orario migliore appare dopo le prime catture";
+"result.measure.primary" = "Inserisci misura";

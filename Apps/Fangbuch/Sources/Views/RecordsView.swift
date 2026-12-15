@@ -95,7 +95,7 @@ struct RecordsView: View {
                         Spacer()
                         Text(scale.whole)
                     }
-                    .font(FangStyle.label(10))
+                    .font(FangStyle.label(12))
                     .foregroundStyle(FangStyle.ink)
                 }
                 Color.clear.frame(width: RecordBar.valueWidth, height: 1)
@@ -176,7 +176,7 @@ struct RecordBar: View {
                     .monospacedDigit()
                 if record.estimatedCm > (record.longestMeasured ? record.longestCm : 0) {
                     Text(T("length.approx", record.estimatedCm.whole))
-                        .font(FangStyle.text(.caption2, bold: true))
+                        .font(FangStyle.text(.footnote, bold: true))
                         .lineLimit(1)
                 }
             }

@@ -298,7 +298,7 @@ struct SeasonBand: View {
         .overlay(alignment: .leading) {
             if segments.isEmpty, let emptyText {
                 Text(emptyText)
-                    .font(FangStyle.text(.caption))
+                    .font(FangStyle.text(.footnote))
                     .foregroundStyle(FangStyle.sub)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -338,7 +338,7 @@ struct MonthInitialsRow: View {
         HStack(spacing: 0) {
             ForEach(Array(SeasonBandMath.monthInitials.enumerated()), id: \.offset) { _, initial in
                 Text(initial)
-                    .font(FangStyle.label(11))
+                    .font(FangStyle.label(12))
                     .foregroundStyle(FangStyle.sub)
                     .frame(maxWidth: .infinity)
             }
@@ -429,10 +429,10 @@ struct CatchTableHeader: View {
                     Image(systemName: "checkmark")
                     Image(systemName: "arrow.uturn.backward")
                 }
-                .font(.system(size: 10, weight: .bold))
+                .font(.system(size: 12, weight: .bold))
                 .frame(width: CatchTable.mark)
             }
-            .font(FangStyle.label(11))
+            .font(FangStyle.label(13))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(FangStyle.ink)
@@ -463,9 +463,13 @@ struct CatchTableRow: View {
                         .font(FangStyle.text(.body))
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
+                    if item.lengthCm > 0 {
+                        LengthBar(lengthCm: item.lengthCm, minCm: item.minSizeCm, measured: item.measured)
+                            .padding(.vertical, 3)
+                    }
                     if let note = CatchTable.note(item.verdict) {
                         Text(note)
-                            .font(FangStyle.label(10))
+                            .font(FangStyle.label(13))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                             .foregroundStyle(VerdictBanner.color(item.verdict))
@@ -518,5 +522,41 @@ struct CatchTableRow: View {
 
     private var column: some View {
         Rectangle().fill(FangStyle.hairline).frame(width: FangStyle.hair)
+    }
+}
+
+/// Längenbalken einer Fangzeile: Petrol-Strich bis zur Länge, kurzer Strich beim Mindestmaß (falls es eins gibt).
+/// Unter dem Mindestmaß wird der Balken in der Warnfarbe gezeichnet; geschätzte Längen sind heller.
+struct LengthBar: View {
+    let lengthCm: Double
+    let minCm: Double
+    var measured = true
+
+    /// Anteil der Länge und des Mindestmaßes an der Balkenbreite (reine Logik, getestet).
+    static func fractions(lengthCm: Double, minCm: Double) -> (length: Double, min: Double?) {
+        let scale = max(max(lengthCm, minCm) * 1.25, 1)
+        return (min(lengthCm / scale, 1), minCm > 0 ? minCm / scale : nil)
+    }
+
+    var body: some View {
+        let parts = Self.fractions(lengthCm: lengthCm, minCm: minCm)
+        let below = minCm > 0 && lengthCm < minCm
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(FangStyle.hairline).frame(height: 3)
+                Capsule()
+                    .fill(below ? FangStyle.warn : FangStyle.petrol)
+                    .opacity(measured ? 1 : 0.55)
+                    .frame(width: max(geo.size.width * parts.length, 3), height: 3)
+                if let mark = parts.min {
+                    Rectangle().fill(FangStyle.ink)
+                        .frame(width: 1.5, height: 9)
+                        .offset(x: geo.size.width * mark - 0.75)
+                }
+            }
+            .frame(maxHeight: .infinity)
+        }
+        .frame(height: 9)
+        .accessibilityHidden(true)
     }
 }

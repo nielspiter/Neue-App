@@ -144,7 +144,7 @@ struct CatchResultView: View {
                     .minimumScaleFactor(0.5)
                     .accessibilityAddTraits(.isHeader)
                 Text(chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed"))
-                    .font(FangStyle.label(11))
+                    .font(FangStyle.label(13))
                     .lineLimit(2)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
@@ -239,7 +239,7 @@ struct CatchResultView: View {
                     .monospacedDigit()
             }
             .disabled(saved)
-            Text(T("result.measure.hint")).font(FangStyle.text(.caption)).foregroundStyle(FangStyle.sub)
+            Text(T("result.measure.hint")).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
         }
         .foregroundStyle(FangStyle.ink)
     }
@@ -258,7 +258,7 @@ struct CatchResultView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(alternative.name).font(FangStyle.text(.subheadline, bold: true))
                                 if !alternative.difference.isEmpty {
-                                    Text(alternative.difference).font(FangStyle.text(.caption)).foregroundStyle(FangStyle.sub)
+                                    Text(alternative.difference).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
                                 }
                             }
                             Spacer(minLength: 0)
@@ -383,8 +383,18 @@ struct CatchResultView: View {
                         .buttonStyle(FangOutlineButtonStyle())
                 }
             } else {
-                Button(action: save) { Label(T("result.save.short"), systemImage: "list.bullet.rectangle") }
+                if Self.asksForMeasure(verdict) && !measuredOn {
+                    // Knapp oder Länge unklar: der eine Schritt zu Grün ist das Nachmessen (Prüfer v4).
+                    Button { withAnimation { measuredOn = true } } label: {
+                        Label(T("result.measure.primary"), systemImage: "ruler")
+                    }
                     .buttonStyle(FangPrimaryButtonStyle())
+                    Button(action: save) { Label(T("result.save.short"), systemImage: "list.bullet.rectangle") }
+                        .buttonStyle(FangOutlineButtonStyle())
+                } else {
+                    Button(action: save) { Label(T("result.save.short"), systemImage: "list.bullet.rectangle") }
+                        .buttonStyle(FangPrimaryButtonStyle())
+                }
                 Text(logLine)
                     .font(FangStyle.text(.footnote, bold: true))
                     .foregroundStyle(FangStyle.ink)
@@ -402,10 +412,16 @@ struct CatchResultView: View {
         }
     }
 
-    /// „Ammersee · Wobbler“ unter dem Knopf: wohin der Fang eingetragen wird.
+    /// Bei „knapp“ und „Länge unklar“ ist Nachmessen der Hauptknopf (reine Logik, getestet).
+    static func asksForMeasure(_ verdict: Verdict) -> Bool {
+        verdict == .measure || verdict == .borderline
+    }
+
+    /// „Ammersee · Wobbler · Zurückgesetzt“ unter dem Knopf: wohin der Fang eingetragen wird und was mit ihm geschieht.
     private var logLine: String {
         let place = water.trimmingCharacters(in: .whitespaces)
-        return [place.isEmpty ? T("water.unknown") : place, bait == .other ? "" : bait.title]
+        return [place.isEmpty ? T("water.unknown") : place, bait == .other ? "" : bait.title,
+                released ? T("result.log.released") : T("result.log.kept")]
             .filter { !$0.isEmpty }
             .joined(separator: " · ")
     }
@@ -502,14 +518,14 @@ struct RulesSummary: View {
                     KeyValueRow(T("result.rules.min"), value: minText(rule), systemImage: "ruler")
                     KeyValueRow(T("result.rules.season"), value: seasonText(rule), systemImage: "calendar")
                     ForEach(notes(rule), id: \.self) { key in
-                        Text(T(key)).font(FangStyle.text(.caption)).foregroundStyle(FangStyle.sub)
+                        Text(T(key)).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
                     }
                 } else {
                     Text(T("rules.speciesNotListed")).font(FangStyle.text(.subheadline))
                 }
                 Link(destination: table.sourceURL) {
                     Label(T("rules.source", table.source, table.version, table.checked, table.reviewBy), systemImage: "doc.text")
-                        .font(FangStyle.text(.caption))
+                        .font(FangStyle.text(.footnote))
                 }
             } else {
                 Label(T("rules.notVerified", region.phrase), systemImage: "doc.text.magnifyingglass")

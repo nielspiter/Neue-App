@@ -67,7 +67,7 @@ struct BiteView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("calendar.title")).font(FangStyle.text(.body, bold: true))
-                    Text(T("calendar.sub", profile.region.title)).font(FangStyle.text(.caption)).foregroundStyle(FangStyle.sub)
+                    Text(T("calendar.sub", profile.region.title)).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
@@ -108,7 +108,7 @@ struct BiteSection: View {
                             .fill(months[index] > 0 ? FangStyle.petrol : FangStyle.hairline)
                             .frame(height: months[index] > 0 ? max(40 * CGFloat(months[index]) / CGFloat(maxMonth), 3) : 1)
                         Text(index < initials.count ? initials[index] : "")
-                            .font(FangStyle.label(10))
+                            .font(FangStyle.label(12))
                             .foregroundStyle(FangStyle.ink)
                     }
                     .frame(maxWidth: .infinity)
@@ -124,7 +124,7 @@ struct BiteSection: View {
                             Image(systemName: entry.phase.symbol).font(.footnote)
                             Text(verbatim: String(entry.count)).font(FangStyle.display(22, relativeTo: .title3)).monospacedDigit()
                         }
-                        Text(entry.phase.title).font(FangStyle.text(.caption2)).foregroundStyle(FangStyle.sub)
+                        Text(entry.phase.title).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
                             .lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .foregroundStyle(FangStyle.ink)
@@ -133,7 +133,7 @@ struct BiteSection: View {
                 }
             }
             Text(T("bite.basis", catches.count, catches.filter { $0.pressureHPa != nil }.count))
-                .font(FangStyle.text(.caption)).foregroundStyle(FangStyle.sub)
+                .font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
             if let top = pressure.max(by: { $0.count < $1.count }), pressure.map(\.count).reduce(0, +) >= 3 {
                 Text(T("bite.pressure", top.band.title))
                     .font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.ink)
@@ -187,7 +187,7 @@ struct BiteClock: View {
                     let major = hour % 6 == 0
                     context.fill(Path(CGRect(x: hx - 0.5, y: axisY, width: 1, height: major ? 7 : 4)), with: .color(FangStyle.ink))
                     if major {
-                        context.draw(Text(verbatim: String(hour)).font(FangStyle.label(11)).foregroundColor(FangStyle.ink),
+                        context.draw(Text(verbatim: String(hour)).font(FangStyle.label(12)).foregroundColor(FangStyle.ink),
                                      at: CGPoint(x: min(max(hx, 6), size.width - 8), y: axisY + 13))
                     }
                 }
@@ -223,7 +223,7 @@ struct BiteClock: View {
                 Text(T("bite.legend.box"))
             }
         }
-        .font(FangStyle.text(.caption))
+        .font(FangStyle.text(.footnote))
         .foregroundStyle(FangStyle.ink)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
@@ -301,7 +301,7 @@ struct SeasonBandTable: View {
                 .frame(height: 16)
                 .accessibilityHidden(true)
                 Text(T("season.today.source", table.checked) + " · " + T("rules.stricter"))
-                    .font(FangStyle.text(.caption))
+                    .font(FangStyle.text(.footnote))
                     .foregroundStyle(FangStyle.sub)
             } else {
                 Text(T("rules.notVerified", region.phrase))

@@ -476,3 +476,7 @@
 "me.head.kicker" = "Je logboek · alleen op deze iPhone";
 "me.head.count" = "%d vangsten";
 "me.head.detail" = "%d soorten · sinds %@";
+"today.line" = "Je dag · 24 uur";
+"today.line.best" = "Balk: je beste tijd %@–%@ uur · stippen: vangsten van vandaag";
+"today.line.none" = "Stippen: vangsten van vandaag · je beste tijd verschijnt na je eerste vangsten";
+"result.measure.primary" = "Meting invoeren";

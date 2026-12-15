@@ -476,3 +476,7 @@
 "me.head.kicker" = "Your logbook · only on this iPhone";
 "me.head.count" = "%d catches";
 "me.head.detail" = "%d species · since %@";
+"today.line" = "Your day · 24 hours";
+"today.line.best" = "Bar: your best time %@–%@ h · dots: today's catches";
+"today.line.none" = "Dots: today's catches · your best time appears after your first catches";
+"result.measure.primary" = "Enter measurement";

@@ -476,3 +476,7 @@
 "me.head.kicker" = "Dein Fangbuch · nur auf diesem iPhone";
 "me.head.count" = "%d Fänge";
 "me.head.detail" = "%d Arten · seit %@";
+"today.line" = "Dein Tag · 24 Stunden";
+"today.line.best" = "Strich: deine beste Zeit %@–%@ Uhr · Punkte: heutige Fänge";
+"today.line.none" = "Punkte: heutige Fänge · beste Zeit erscheint nach den ersten Fängen";
+"result.measure.primary" = "Messwert eintragen";

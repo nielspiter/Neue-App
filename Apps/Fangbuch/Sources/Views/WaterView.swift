@@ -30,6 +30,7 @@ struct WaterView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     header
                     sessionRow
+                    DayLine(today: today, best: CatchInsights.bestWindows(CatchInsights.hourCounts(catches), limit: 1).first)
                     FangRuler()
                     seasonToday
                     todayTable
@@ -129,11 +130,11 @@ struct WaterView: View {
                     SeasonBand(segments: segments, today: SeasonBandMath.middle(MonthDay(date: .now)), height: 22)
                         .accessibilityHidden(true)
                     Text(T("season.today.source", table.checked))
-                        .font(FangStyle.text(.caption))
+                        .font(FangStyle.text(.footnote))
                         .foregroundStyle(FangStyle.sub)
                 } else {
                     Text(T("rules.notVerified", region.phrase))
-                        .font(FangStyle.text(.caption))
+                        .font(FangStyle.text(.footnote))
                         .foregroundStyle(FangStyle.sub)
                 }
             }
@@ -183,7 +184,7 @@ struct WaterView: View {
                 if !core.purchases.hasAccess {
                     Spacer(minLength: 0)
                     Text(T("water.free", core.gate.freeScansLeft))
-                        .font(FangStyle.text(.caption))
+                        .font(FangStyle.text(.footnote))
                         .foregroundStyle(FangStyle.sub)
                         .lineLimit(2)
                         .multilineTextAlignment(.trailing)
@@ -214,6 +215,70 @@ struct WaterView: View {
             .font(FangStyle.text(.footnote))
             .foregroundStyle(FangStyle.sub)
             .padding(.top, 4)
+    }
+}
+
+/// Kompakte Tageslinie auf „Heute“: 24 Stunden als feine Linie, die beste Beißzeit aus allen eigenen Fängen als Petrol-Strich,
+/// heutige Fänge als Punkte, die aktuelle Uhrzeit als kurzer Strich (ersetzt die große Rekord-Karte, Prüfer v4).
+struct DayLine: View {
+    let today: [Catch]
+    let best: CatchInsights.BiteWindow?
+    var now: Date = .now
+
+    /// Lage einer Uhrzeit auf der Linie (0 bis 1, reine Logik, getestet).
+    static func position(_ date: Date, calendar: Calendar = .current) -> Double {
+        let parts = calendar.dateComponents([.hour, .minute], from: date)
+        return min(max((Double(parts.hour ?? 0) * 60 + Double(parts.minute ?? 0)) / 1440, 0), 1)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            FangLabel(T("today.line"))
+            GeometryReader { geo in
+                let width = geo.size.width
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(FangStyle.hairline).frame(height: 2)
+                    if let best {
+                        let start = Double(best.start) / 24
+                        let length = Double(best.end - best.start) / 24
+                        // Über Mitternacht: zwei Stücke.
+                        Capsule().fill(FangStyle.petrol)
+                            .frame(width: width * min(length, 1 - start), height: 6)
+                            .offset(x: width * start)
+                        if start + length > 1 {
+                            Capsule().fill(FangStyle.petrol)
+                                .frame(width: width * (start + length - 1), height: 6)
+                        }
+                    }
+                    ForEach(today) { item in
+                        Circle().fill(FangStyle.ink)
+                            .frame(width: 9, height: 9)
+                            .overlay(Circle().stroke(FangStyle.paper, lineWidth: 1.5))
+                            .offset(x: width * Self.position(item.date) - 4.5)
+                    }
+                    Rectangle().fill(FangStyle.bad)
+                        .frame(width: 1.5, height: 14)
+                        .offset(x: width * Self.position(now) - 0.75)
+                }
+                .frame(maxHeight: .infinity)
+            }
+            .frame(height: 16)
+            HStack {
+                ForEach([0, 6, 12, 18, 24], id: \.self) { hour in
+                    Text(verbatim: String(hour))
+                    if hour < 24 { Spacer(minLength: 0) }
+                }
+            }
+            .font(FangStyle.label(12))
+            .foregroundStyle(FangStyle.sub)
+            .monospacedDigit()
+            Text(best.map { T("today.line.best", $0.startLabel, $0.endLabel) } ?? T("today.line.none"))
+                .font(FangStyle.text(.footnote))
+                .foregroundStyle(FangStyle.sub)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("today.line") + ", " + (best.map { T("today.line.best", $0.startLabel, $0.endLabel) } ?? T("today.line.none")))
     }
 }
 

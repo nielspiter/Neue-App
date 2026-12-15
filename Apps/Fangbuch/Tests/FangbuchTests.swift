@@ -711,4 +711,32 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(item.displaySpecies, FishSpecies.pike.title)
         XCTAssertNotEqual(FishSpecies.pike.title, "Hecht")
     }
+
+    /// Längenbalken: Mindestmaß-Strich bei 80 % der Skala, wenn der Fang darunter liegt; ohne Mindestmaß kein Strich.
+    @MainActor
+    func testLengthBarFractions() {
+        let below = LengthBar.fractions(lengthCm: 40, minCm: 50)
+        XCTAssertEqual(below.length, 0.64, accuracy: 0.001)
+        XCTAssertEqual(below.min ?? 0, 0.8, accuracy: 0.001)
+        let free = LengthBar.fractions(lengthCm: 30, minCm: 0)
+        XCTAssertNil(free.min)
+        XCTAssertEqual(free.length, 0.8, accuracy: 0.001)
+        XCTAssertEqual(LengthBar.fractions(lengthCm: 0, minCm: 0).length, 0)
+    }
+
+    /// Tageslinie: 6:00 liegt bei einem Viertel, 18:30 kurz hinter drei Vierteln.
+    @MainActor
+    func testDayLinePosition() {
+        XCTAssertEqual(DayLine.position(calendar.date(from: DateComponents(year: 2026, month: 5, day: 3, hour: 6))!, calendar: calendar), 0.25, accuracy: 0.0001)
+        XCTAssertEqual(DayLine.position(calendar.date(from: DateComponents(year: 2026, month: 5, day: 3, hour: 18, minute: 30))!, calendar: calendar), 1110.0 / 1440, accuracy: 0.0001)
+    }
+
+    /// Fang-Ergebnis: Nachmessen ist nur bei „knapp“ und „Länge unklar“ der Hauptknopf.
+    @MainActor
+    func testMeasureIsPrimaryOnlyWhenUnclear() {
+        XCTAssertTrue(CatchResultView.asksForMeasure(.measure))
+        XCTAssertTrue(CatchResultView.asksForMeasure(.borderline))
+        XCTAssertFalse(CatchResultView.asksForMeasure(.legal))
+        XCTAssertFalse(CatchResultView.asksForMeasure(.undersized))
+    }
 }

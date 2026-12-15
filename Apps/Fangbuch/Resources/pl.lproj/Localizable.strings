@@ -476,3 +476,7 @@
 "me.head.kicker" = "Twój dziennik · tylko na tym iPhonie";
 "me.head.count" = "%d połowów";
 "me.head.detail" = "%d gatunków · od %@";
+"today.line" = "Twój dzień · 24 godziny";
+"today.line.best" = "Pasek: twoja najlepsza pora %@–%@ · kropki: dzisiejsze połowy";
+"today.line.none" = "Kropki: dzisiejsze połowy · najlepsza pora pojawi się po pierwszych połowach";
+"result.measure.primary" = "Wpisz pomiar";

@@ -476,3 +476,7 @@
 "me.head.kicker" = "Ton carnet · seulement sur cet iPhone";
 "me.head.count" = "%d prises";
 "me.head.detail" = "%d espèces · depuis %@";
+"today.line" = "Votre journée · 24 heures";
+"today.line.best" = "Trait : votre meilleur moment %@–%@ h · points : prises du jour";
+"today.line.none" = "Points : prises du jour · le meilleur moment apparaît après vos premières prises";
+"result.measure.primary" = "Saisir la mesure";

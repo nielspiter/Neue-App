@@ -61,7 +61,7 @@ struct WatersView: View {
                         .minimumScaleFactor(0.7)
                     if CatchInsights.speciesKey(stat.name) == CatchInsights.speciesKey(currentWater) {
                         Text(T("waters.today"))
-                            .font(FangStyle.label(11))
+                            .font(FangStyle.label(13))
                             .padding(.horizontal, 5)
                             .padding(.vertical, 2)
                             .overlay(
@@ -80,7 +80,7 @@ struct WatersView: View {
                     .font(FangStyle.display(40, relativeTo: .largeTitle))
                     .monospacedDigit()
                 Text(T("water.today.count"))
-                    .font(FangStyle.text(.caption))
+                    .font(FangStyle.text(.footnote))
             }
         }
         .foregroundStyle(FangStyle.ink)
@@ -110,7 +110,7 @@ struct WaterCatchesView: View {
                     Button { opened = item } label: {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(item.date.formatted(.dateTime.day().month(.abbreviated).year().locale(FangLanguage.locale)))
-                                .font(FangStyle.label(11))
+                                .font(FangStyle.label(13))
                                 .foregroundStyle(FangStyle.sub)
                                 .padding(.top, 6)
                             CatchTableRow(item: item)

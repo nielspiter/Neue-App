@@ -80,7 +80,7 @@ struct MeasureBoard: View {
             if minSize > 0 {
                 let mx = x(minSize)
                 context.fill(Path(CGRect(x: mx - 1.25, y: 12, width: 2.5, height: boardTop + boardHeight - 8)), with: .color(FangStyle.bad))
-                let label = context.resolve(Text(minLabel).font(FangStyle.label(11)).foregroundColor(FangStyle.bad))
+                let label = context.resolve(Text(minLabel).font(FangStyle.label(12)).foregroundColor(FangStyle.bad))
                 let labelSize = label.measure(in: size)
                 let lx = min(max(mx, labelSize.width / 2), width - labelSize.width / 2)
                 context.draw(label, at: CGPoint(x: lx, y: 6))
