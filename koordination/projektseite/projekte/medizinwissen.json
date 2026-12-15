@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
  "kurz": "Recallo (vorläufig): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
- "aktualisiert": "2026-12-14T23:10",
+ "aktualisiert": "2026-12-15T03:00",
  "von": "1 App-Programmierung › Medizin-Wissen (Konto 2)",
  "ampel": "gruen",
  "fortschritt": 55,
- "stand": "Name „TintaTempo“ und App-Symbol mit Astra abgestimmt und eingebaut. App mit allen Bildschirmen, 8 Sprachen, Verbesserungen aus 45 Videos. Prüflauf wartet auf einen Mac-Rechner; Astra-Entwürfe der Bildschirme stehen noch aus.",
+ "stand": "Name TintaTempo, App gebaut (Prüflauf grün), Design auf den neuen leichten Standard umgestellt (Himmelblau, Weiß, runde Karten). TestFlight wartet auf den App-Eintrag bei Apple und auf freie Mac-Rechner. Astra entwirft den Gegenentwurf im neuen Standard.",
  "stand_datum": "2026-12-14",
- "naechstes": "Testversion auf TestFlight (wartet auf den App-Eintrag); Astra-Bildschirmentwürfe abstimmen.",
+ "naechstes": "Blindtest „leicht/menschlich“, Astra-Abstimmung; TestFlight nach App-Eintrag.",
  "niels_muss": "App-Eintrag „TintaTempo“ in App Store Connect anlegen (3 Minuten, Anleitung in der Frage).",
  "aufgaben": [
   {
@@ -271,7 +271,7 @@
    "titel": "Testversion auf TestFlight für Ihr iPhone",
    "status": "in_arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "TestFlight-Lauf 49403485895 gestartet; App-Eintrag bei Apple nötig (Frage medizinwissen-appstore-eintrag)",
+   "ergebnis": "TestFlight-Lauf 49403485895 bekam keinen Mac (abgebrochen). Neuer Versuch, sobald der App-Eintrag bei Apple da ist (Frage medizinwissen-appstore-eintrag).",
    "link": "",
    "stunden": 4
   },
@@ -428,6 +428,16 @@
    "ergebnis": "",
    "link": "",
    "stunden": 2
+  },
+  {
+   "nr": 40,
+   "phase": "Entwurf",
+   "titel": "Design-Standard „leicht“ (23:25): Grundstil + alle Bildschirme umstellen, Blindtest, Astra-Abstimmung",
+   "status": "in_arbeit",
+   "datum": "2026-12-15",
+   "ergebnis": "Claude-Stil „Leicht · Himmelblau“ gebaut (Weiß/kühles Grau, runde Karten, Pillen-Knöpfe, Akzent #1A8FE3); Astra-Auftrag frage-design-medizinwissen-leicht-1 gestellt",
+   "link": "Apps/MedizinWissen/SOLL.md (claude/medizinwissen-leitbild)",
+   "stunden": 3
   }
  ],
  "meilensteine": [
@@ -491,6 +501,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-15",
+   "text": "Design auf den Standard „leicht“ umgestellt (Himmelblau); Astra-Gegenentwurf beauftragt."
+  },
   {
    "datum": "2026-12-14",
    "text": "Prüflauf grün; TestFlight gestartet, App-Eintrag bei Apple angefragt."
