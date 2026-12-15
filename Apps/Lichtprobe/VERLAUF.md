@@ -7,3 +7,4 @@
 | 14.12.2026 23:15 Wien | Konto 2 (Teil 2) | (Übergabe von Teil 1: „Weiterarbeiten … Bau fortsetzen … 8 Sprachen, check_strings, ein Prüflauf, TestFlight“) | App-Rahmen und 5 Bildschirme gebaut, 8 Sprachen, Tests; Prüflauf gestartet; Name fällt nach 19:50 durch → Astra-Auftrag; Astra-Guthaben leer (Hürde) |
 | 14.12.2026 22:10 Wien | Konto 2 (Teil 2) | (stündlicher Wecker) | Prüflauf grün (13 Tests), TestFlight-Upload gestartet |
 | 14.12.2026 23:10 Wien | Konto 2 (Teil 2) | (stündlicher Wecker; SOLL 19:40/19:50) | Astra-Namensergebnis abgeholt, blind gegenbewertet, Einigung: Name Gradino + Stufen-G-Symbol übernommen, Texte in 8 Sprachen umgestellt |
+| 15.12.2026 03:05 Wien | Konto 2 (Teil 2) | (stündlicher Wecker) | TestFlight scheiterte: App-Eintrag bei Apple fehlt → Frage an Inhaber, Hürde; App-ID-Einrichtung gestartet |
