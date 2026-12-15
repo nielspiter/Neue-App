@@ -5,7 +5,7 @@
  "zustaendig": "Konto 2",
  "leitbild": "OurFamilyWizard (Co-Parenting-Führer US); Abgleich TalkingParents, 2houses, Elterntakt (DE)",
  "kurz": "„Pendelplan“ (Arbeitsname): Umgangsplan, Übergaben, Ausgaben mit Saldo, Kinder-Infos nur auf dem iPhone; Foto von Elternbrief/Beleg wird Termin/Ausgabe.",
- "aktualisiert": "2026-12-15 03:45 Wien",
+ "aktualisiert": "2026-12-15 04:20 Wien",
  "von": "1 App-Programmierung › Getrennte Eltern (Konto 2)",
  "ampel": "gelb",
  "fortschritt": 55,
@@ -301,6 +301,15 @@
    "datum": "2026-12-14",
    "ergebnis": "",
    "link": ""
+  },
+  {
+   "nr": 33,
+   "phase": "Entwürfe",
+   "titel": "App-Symbol Claude + Astra (Abstimmung)",
+   "status": "in Arbeit",
+   "datum": "2026-12-15",
+   "ergebnis": "Claude: 4 Symbole, Empfehlung „lochrand“ (vorläufig eingebaut); Astra: nachholen – OpenAI-Guthaben leer (429)",
+   "link": "claude/eltern-leitbild:Apps/Pendelplan/marke/symbole-claude/"
   }
  ],
  "meilensteine": [
