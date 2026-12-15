@@ -130,9 +130,14 @@
 "start.empty.title" = "Van je dictaat naar examenvragen";
 "start.exam" = "Tot het tentamen";
 "start.exam.days" = "%d dagen";
+"start.exam.in" = "Tentamen over %d dagen";
 "start.exam.past" = "voorbij";
 "start.learn" = "Nu leren";
 "start.minutes" = "ongeveer %d min · doel %d min";
+"start.pulse" = "Leerhartslag";
+"start.pulse.a11y" = "Laatste 7 dagen: %d kaarten geleerd";
+"start.pulse.today" = "vandaag";
+"start.pulse.week" = "7 dagen geleden";
 "start.title" = "Leren";
 "subject.anatomy" = "Anatomie";
 "subject.biochemistry" = "Biochemie";

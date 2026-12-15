@@ -130,9 +130,14 @@
 "start.empty.title" = "Vos cours deviennent des questions d'examen";
 "start.exam" = "Avant l'examen";
 "start.exam.days" = "%d jours";
+"start.exam.in" = "Examen dans %d jours";
 "start.exam.past" = "passé";
 "start.learn" = "Réviser maintenant";
 "start.minutes" = "environ %d min · objectif %d min";
+"start.pulse" = "Pouls d'étude";
+"start.pulse.a11y" = "7 derniers jours : %d fiches révisées";
+"start.pulse.today" = "aujourd'hui";
+"start.pulse.week" = "il y a 7 jours";
 "start.title" = "Réviser";
 "subject.anatomy" = "Anatomie";
 "subject.biochemistry" = "Biochimie";

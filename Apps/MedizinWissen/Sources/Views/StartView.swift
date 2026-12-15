@@ -25,7 +25,7 @@ struct StartView: View {
                         empty
                     } else {
                         todayField
-                        if let exam { ExamRuler(exam: exam) }
+                        LearnPulse(cards: cards, exam: exam)
                         deckList
                     }
                     Text(T("disclaimer.short"))
@@ -44,28 +44,24 @@ struct StartView: View {
     }
 
     private var todayField: some View {
-        HStack(alignment: .bottom, spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(T("start.due"))
-                    .font(.headline)
-                    .foregroundStyle(Palette.ink)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("start.due")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text("\(due.count)")
-                    .font(.system(size: 64, weight: .light, design: .rounded).monospacedDigit())
-                    .foregroundStyle(Palette.blue)
+                    .font(.system(size: 72, weight: .light, design: .rounded).monospacedDigit())
+                    .foregroundStyle(Palette.ink)
                     .accessibilityLabel(T("start.due.a11y", due.count))
                 Text(due.isEmpty ? T("start.done") : T("start.minutes", Repetition.minutes(for: due), goal))
                     .font(.subheadline)
                     .foregroundStyle(Palette.muted)
-                if !due.isEmpty {
-                    Button(T("start.learn")) {
-                        session = LearnSession(cards: Repetition.dueCards(cards, limit: max(10, goal * 3)))
-                    }
-                    .buttonStyle(.primary)
-                    .padding(.top, 8)
-                }
             }
-            Spacer(minLength: 0)
-            StackEdge(count: due.count)
+            if !due.isEmpty {
+                Button(T("start.learn")) {
+                    session = LearnSession(cards: Repetition.dueCards(cards, limit: max(10, goal * 3)))
+                }
+                .buttonStyle(.primary)
+                .padding(.top, 10)
+            }
         }
         .bogenFeld(padding: 18)
     }
@@ -79,13 +75,21 @@ struct StartView: View {
                     session = LearnSession(cards: deckDue.isEmpty ? deck.cards.shuffled() : deckDue)
                 } label: {
                     HStack(spacing: 12) {
-                        Kaestchen(state: deckDue.isEmpty ? .crossed : .empty, size: 20)
+                        Text(String(Subjects.title(deck.subject).prefix(2)))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Palette.muted)
+                            .frame(width: 36, height: 36)
+                            .background(Palette.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(deck.title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(2)
                             Text(Subjects.title(deck.subject)).font(.caption).foregroundStyle(Palette.muted)
                         }
                         Spacer()
-                        Text("\(deckDue.count)").font(Palette.number(.body)).foregroundStyle(deckDue.isEmpty ? Palette.muted : Palette.blue)
+                        Text("\(deckDue.count)")
+                            .font(.footnote.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(deckDue.isEmpty ? Palette.muted : Palette.accentText)
+                            .padding(.horizontal, 10).padding(.vertical, 5)
+                            .background(deckDue.isEmpty ? Palette.line : Palette.blueSoft, in: Capsule())
                     }
                     .bogenFeld(padding: 12)
                 }
@@ -113,54 +117,76 @@ struct LearnSession: Identifiable {
     let cards: [StudyCard]
 }
 
-/// Stapel-Kante: so viele Karten-Kanten übereinander, wie fällig sind (höchstens 12 gezeichnet).
-struct StackEdge: View {
-    let count: Int
-
-    var body: some View {
-        VStack(spacing: 3) {
-            ForEach(0..<min(max(count, 1), 12), id: \.self) { i in
-                Capsule()
-                    .fill(count == 0 ? Palette.line : (i == 0 ? Palette.blue : Palette.blueSoft))
-                    .frame(width: 64 - CGFloat(i % 2) * 4, height: 6)
-            }
+/// Lernpuls (Markenzeichen, Blindtest v2.1): eine Herzschlag-Linie der letzten 7 Tage – je Tag ein Ausschlag, so hoch wie die
+/// an diesem Tag gelernten Karten –, danach gestrichelt bis zur Prüfungsfahne.
+struct LearnPulse: View {
+    let cards: [StudyCard]
+    let exam: Date?
+    private var left: Int? { exam.flatMap { Repetition.daysLeft(until: $0) } }
+    private var perDay: [Int] {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: .now)
+        return (0..<7).reversed().map { back in
+            let day = cal.date(byAdding: .day, value: -back, to: today)!
+            return cards.filter { $0.lastSeen.map { cal.isDate($0, inSameDayAs: day) } ?? false }.count
         }
-        .accessibilityHidden(true)
     }
-}
-
-/// Prüfungs-Lineal: Striche je Tag bis zur Prüfung (höchstens 60), heute markiert.
-struct ExamRuler: View {
-    let exam: Date
-
-    private var left: Int { Repetition.daysLeft(until: exam) ?? 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(T("start.exam")).font(.headline).foregroundStyle(Palette.ink)
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("start.pulse")).font(.headline).foregroundStyle(Palette.ink)
                 Spacer()
-                Text(left >= 0 ? T("start.exam.days", left) : T("start.exam.past"))
-                    .font(Palette.number(.body))
-                    .foregroundStyle(left <= 7 ? Palette.red : Palette.blue)
+                if let left {
+                    Text(left >= 0 ? T("start.exam.in", left) : T("start.exam.past"))
+                        .font(.subheadline)
+                        .foregroundStyle(left <= 7 && left >= 0 ? Palette.red : Palette.muted)
+                }
             }
-            GeometryReader { geo in
-                let ticks = min(max(left, 1), 60)
-                let step = geo.size.width / CGFloat(ticks)
-                Path { path in
-                    for i in 0...ticks {
-                        let x = CGFloat(i) * step
-                        let long = i == 0 || i == ticks || i % 7 == 0
-                        path.move(to: CGPoint(x: x, y: 0))
-                        path.addLine(to: CGPoint(x: x, y: long ? 18 : 9))
+            Canvas { context, size in
+                let counts = perDay
+                let peak = CGFloat(max(counts.max() ?? 1, 1))
+                let hasExam = left != nil
+                let pulseWidth = hasExam ? size.width * 0.6 : size.width
+                let base = size.height * 0.7
+                let step = pulseWidth / 7
+                var line = Path()
+                line.move(to: CGPoint(x: 0, y: base))
+                for (i, n) in counts.enumerated() {
+                    let x = CGFloat(i) * step + step * 0.3
+                    line.addLine(to: CGPoint(x: x, y: base))
+                    if n > 0 {
+                        let h = 8 + (base - 6) * CGFloat(n) / peak
+                        line.addLine(to: CGPoint(x: x + 4, y: base - h))
+                        line.addLine(to: CGPoint(x: x + 8, y: base + 8))
+                        line.addLine(to: CGPoint(x: x + 12, y: base))
                     }
                 }
-                .stroke(Palette.line, style: StrokeStyle(lineWidth: 1, lineCap: .round))
-                Capsule().fill(Palette.blue).frame(width: 4, height: 22)
+                line.addLine(to: CGPoint(x: pulseWidth, y: base))
+                context.stroke(line, with: .color(Palette.blue), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                context.fill(Path(ellipseIn: CGRect(x: pulseWidth - 5, y: base - 5, width: 10, height: 10)), with: .color(Palette.blue))
+                if hasExam {
+                    var rest = Path()
+                    rest.move(to: CGPoint(x: pulseWidth + 8, y: base))
+                    rest.addLine(to: CGPoint(x: size.width - 14, y: base))
+                    context.stroke(rest, with: .color(Palette.muted.opacity(0.4)), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 5]))
+                    var flag = Path()
+                    let fx = size.width - 8
+                    flag.move(to: CGPoint(x: fx, y: base + 8)); flag.addLine(to: CGPoint(x: fx, y: base - 26))
+                    flag.addLine(to: CGPoint(x: fx + 8, y: base - 26)); flag.addLine(to: CGPoint(x: fx + 5, y: base - 21))
+                    flag.addLine(to: CGPoint(x: fx + 8, y: base - 16)); flag.addLine(to: CGPoint(x: fx, y: base - 16))
+                    context.stroke(flag, with: .color(Palette.ink), style: StrokeStyle(lineWidth: 1.6, lineJoin: .round))
+                }
             }
-            .frame(height: 22)
-            .accessibilityHidden(true)
-            Text(exam.local(date: .long, time: .omitted)).font(.caption).foregroundStyle(Palette.muted)
+            .frame(height: 64)
+            .accessibilityElement()
+            .accessibilityLabel(T("start.pulse.a11y", perDay.reduce(0, +)))
+            HStack {
+                Text(T("start.pulse.week")); Spacer(); Text(T("start.pulse.today"))
+                if let exam { Spacer(); Text(exam.local(date: .abbreviated, time: .omitted)) }
+            }
+            .font(.caption)
+            .foregroundStyle(Palette.muted)
         }
         .bogenFeld()
     }

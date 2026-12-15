@@ -130,9 +130,14 @@
 "start.empty.title" = "Sua apostila vira questões de prova";
 "start.exam" = "Até a prova";
 "start.exam.days" = "%d dias";
+"start.exam.in" = "Prova em %d dias";
 "start.exam.past" = "passou";
 "start.learn" = "Estudar agora";
 "start.minutes" = "cerca de %d min · meta %d min";
+"start.pulse" = "Pulso de estudo";
+"start.pulse.a11y" = "Últimos 7 dias: %d cartões estudados";
+"start.pulse.today" = "hoje";
+"start.pulse.week" = "há 7 dias";
 "start.title" = "Estudar";
 "subject.anatomy" = "Anatomia";
 "subject.biochemistry" = "Bioquímica";

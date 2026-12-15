@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil „Leicht · Himmelblau“ nach koordination/DESIGN_STANDARD.md (14.12.2026): weiß/kühles Hellgrau, feine Karten (Radius 20),
-/// eine Akzentfarbe Himmelblau, Rot nur als kleiner Akzent für „falsch“, große Zahlen leicht (SF Pro Rounded).
+/// Grundstil „Leicht · Klee“ (15.12.: Himmelblau war für Murento reserviert) nach koordination/DESIGN_STANDARD.md (14.12.2026): weiß/kühles Hellgrau, feine Karten (Radius 20),
+/// eine Akzentfarbe Klee-Grün, Rot nur als kleiner Akzent für „falsch“, große Zahlen leicht (SF Pro Rounded).
 /// Alle Stil-Werte stehen hier, damit ein späterer Wechsel des Grundstils eine Datei betrifft. (Variablennamen aus „Antwortbogen“ beibehalten.)
 enum Palette {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -14,8 +14,10 @@ enum Palette {
         })
     }
 
-    /// Kreuz-Blau: Hauptfarbe, Quelle, „richtig“.
-    static let blue = dynamic(0x1A8FE3, 0x5AB8FF)
+    /// Akzent Klee-Grün: Hauptknopf, Lernpuls, „richtig“ (Name „blue“ aus älterem Stil beibehalten).
+    static let blue = dynamic(0x12A150, 0x34D27A)
+    /// Dunkleres Grün für kleine Schrift (Kontrast ≥ 4,5:1 auf Weiß).
+    static let accentText = dynamic(0x0B7F3E, 0x5BE095)
     /// Korrekturrot: nur für „falsch“ und „bitte prüfen“.
     static let red = dynamic(0xE5484D, 0xFF6B6F)
     static let paper = dynamic(0xF6F7F9, 0x0B0B0F)
@@ -23,7 +25,7 @@ enum Palette {
     static let ink = dynamic(0x111318, 0xF2F3F5)
     static let muted = dynamic(0x6B7280, 0x9CA3AF)
     static let line = dynamic(0xECEDF0, 0x26272E)
-    static let blueSoft = dynamic(0xE6F3FC, 0x10263A)
+    static let blueSoft = dynamic(0xE3F5EA, 0x0E2A1A)
 
     /// Zahlen leicht und rund (wachsen mit der eingestellten Schriftgröße).
     static func number(_ style: Font.TextStyle = .title) -> Font {

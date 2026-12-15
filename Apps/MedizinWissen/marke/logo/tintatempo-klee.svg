@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024"
+     height="1024"
+     viewBox="0 0 1024 1024"
+     role="img"
+     aria-labelledby="title">
+  <title id="title">TintaTempo – Erfasste Prüfungsfrage</title>
+
+  <style>
+    .background { fill: #FFFFFF; }
+    .frame {
+      fill: none;
+      stroke: #12A150;
+      stroke-width: 94;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+    }
+    .ink { fill: #12A150; }
+    .answer {
+      fill: none;
+      stroke: #FFFFFF;
+      stroke-width: 43;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #08183F; }
+      .frame { stroke: #91B4FF; }
+      .ink { fill: #F5F8FF; }
+      .answer { stroke: #08183F; }
+    }
+  </style>
+
+  <!-- Weiß -->
+  <rect class="background"
+        width="1024"
+        height="1024"/>
+
+  <!-- Aufnahme-Ecken -->
+  <path class="frame"
+        d="M 166 366
+           V 166
+           H 366
+
+           M 658 166
+           H 858
+           V 366
+
+           M 858 658
+           V 858
+           H 658
+
+           M 366 858
+           H 166
+           V 658"/>
+
+  <!-- Antwortkästchen -->
+  <rect class="ink"
+        x="212"
+        y="406"
+        width="212"
+        height="212"
+        rx="23"/>
+
+  <!-- Antwortmarkierung -->
+  <path class="answer"
+        d="M 260 510
+           L 302 552
+           L 376 470"/>
+
+  <!-- Frage und Antwort -->
+  <rect class="ink"
+        x="476"
+        y="426"
+        width="336"
+        height="67"
+        rx="8"/>
+
+  <rect class="ink"
+        x="476"
+        y="539"
+        width="242"
+        height="59"
+        rx="8"/>
+</svg>

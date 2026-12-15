@@ -130,9 +130,14 @@
 "start.empty.title" = "Your notes become exam questions";
 "start.exam" = "Until the exam";
 "start.exam.days" = "%d days";
+"start.exam.in" = "Exam in %d days";
 "start.exam.past" = "past";
 "start.learn" = "Study now";
 "start.minutes" = "about %d min · goal %d min";
+"start.pulse" = "Study pulse";
+"start.pulse.a11y" = "Last 7 days: %d cards studied";
+"start.pulse.today" = "today";
+"start.pulse.week" = "7 days ago";
 "start.title" = "Learn";
 "subject.anatomy" = "Anatomy";
 "subject.biochemistry" = "Biochemistry";

@@ -1,0 +1,79 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>TintaTempo – Nachbau Leicht · Himmelblau</title>
+<style>
+:root{--blue:#1A8FE3;--red:#E5484D;--paper:#F6F7F9;--card:#fff;--ink:#111318;--muted:#6B7280;--line:#ECEDF0;--soft:#E6F3FC}
+*{box-sizing:border-box}body{margin:0;background:#dfe3e8;font-family:-apple-system,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;display:flex;gap:28px;padding:28px;color:var(--ink)}
+.ph{width:390px;height:844px;background:var(--paper);border-radius:44px;overflow:hidden;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.sb{height:47px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-weight:600;font-size:15px}
+.in{padding:0 20px}
+h1{font-size:34px;font-weight:700;margin:6px 0 4px;letter-spacing:.2px}
+.date{color:var(--muted);font-weight:600;font-size:15px;margin:4px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 8px rgba(0,0,0,.04);padding:18px;margin-bottom:16px}
+.h{font-weight:600;font-size:17px}
+.num{font-family:"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:300;font-size:64px;color:var(--blue);line-height:1.05;font-variant-numeric:tabular-nums}
+.mut{color:var(--muted);font-size:15px}
+.btn{display:inline-block;background:var(--blue);color:#fff;font-weight:600;border-radius:999px;padding:14px 22px;font-size:17px;margin-top:12px;text-align:center}
+.btn2{display:inline-block;background:var(--soft);color:var(--blue);font-weight:600;border-radius:999px;padding:13px 0;font-size:16px;text-align:center;flex:1}
+.row{display:flex;align-items:flex-end;justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:3px}.stack i{display:block;height:6px;border-radius:3px;background:var(--soft)}.stack i:first-child{background:var(--blue)}
+.ruler{height:22px;position:relative;margin-top:10px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 12px);background-size:100% 9px;background-repeat:repeat-x}
+.ruler b{position:absolute;left:0;top:0;width:4px;height:22px;background:var(--blue);border-radius:2px}
+.deck{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:10px}
+.kx{width:22px;height:22px;border-radius:6px;border:1.6px solid #9CA3AF;flex:none;display:flex;align-items:center;justify-content:center}
+.kx.on{background:var(--blue);border-color:var(--blue)}.kx.bad{background:var(--red);border-color:var(--red)}
+.kx svg{width:14px;height:14px}
+.tab{position:absolute;bottom:0;left:0;right:0;height:84px;background:rgba(255,255,255,.92);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:10px;font-size:11px;color:var(--muted)}
+.tab div{text-align:center}.tab .a{color:var(--blue)}.tab .ic{width:26px;height:22px;margin:0 auto 4px;border-radius:6px;border:2px solid currentColor}
+.fab{position:absolute;right:22px;bottom:100px;width:58px;height:58px;border-radius:29px;background:var(--blue);box-shadow:0 6px 16px rgba(26,143,227,.35);display:flex;align-items:center;justify-content:center}
+.lbl{color:var(--muted);font-size:13px;font-weight:600;margin-bottom:6px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.opt:last-child{border:none}
+.src{background:var(--soft);border-radius:14px;padding:12px;font-size:13px;color:var(--ink)}
+.src b{color:var(--blue)}
+.prog{height:4px;background:var(--line);border-radius:2px;margin:6px 0 16px}.prog i{display:block;width:40%;height:4px;background:var(--blue);border-radius:2px}
+.stat{display:flex;gap:10px;margin-bottom:16px}.stat .card{flex:1;margin:0;padding:14px;text-align:left}
+.stat .num{font-size:38px}
+.pc{padding:14px;margin-bottom:10px}.pc .q{font-weight:600}.pc .a{color:var(--muted);font-size:14px;margin-top:4px}
+.chk{border-left:3px solid var(--red)}
+</style></head><body>
+<!-- Start -->
+<div class="ph"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="in">
+<h1>Lernen</h1><div class="date">Dienstag, 15. Dezember</div>
+<div class="card"><div class="row"><div><div class="h">Heute fällig</div><div class="num">23</div><div class="mut">etwa 12 Min. · Ziel 15 Min.</div><div class="btn">Jetzt lernen</div></div>
+<div class="stack"><i style="width:64px"></i><i style="width:60px"></i><i style="width:64px"></i><i style="width:60px"></i><i style="width:64px"></i><i style="width:60px"></i><i style="width:64px"></i><i style="width:60px"></i><i style="width:64px"></i><i style="width:60px"></i><i style="width:64px"></i><i style="width:60px"></i></div></div></div>
+<div class="card"><div class="row" style="align-items:center"><div class="h">Bis zur Prüfung</div><div style="font-family:'SF Pro Rounded',system-ui;color:var(--blue)">38 Tage</div></div><div class="ruler"><b></b></div></div>
+<div class="h" style="margin:4px 0 10px">Deine Stapel</div>
+<div class="card deck"><span class="kx"></span><div style="flex:1"><div style="font-weight:600">Innere: Diabetes mellitus</div><div class="mut" style="font-size:12px">Innere Medizin</div></div><span style="color:var(--blue)">14</span></div>
+<div class="card deck"><span class="kx"></span><div style="flex:1"><div style="font-weight:600">Pharmakologie: Antidiabetika</div><div class="mut" style="font-size:12px">Pharmakologie</div></div><span style="color:var(--blue)">9</span></div>
+<div class="card deck"><span class="kx on"><svg viewBox="0 0 14 14"><path d="M3 7.3l2.4 2.4L11 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><div style="flex:1"><div style="font-weight:600">Anatomie: Pankreas</div><div class="mut" style="font-size:12px">Anatomie</div></div><span class="mut">0</span></div>
+</div><div class="fab"><svg width="26" height="22" viewBox="0 0 26 22"><rect x="1.5" y="4" width="23" height="16" rx="4" stroke="#fff" stroke-width="2" fill="none"/><circle cx="13" cy="12" r="4.5" stroke="#fff" stroke-width="2" fill="none"/></svg></div>
+<div class="tab"><div class="a"><div class="ic"></div>Lernen</div><div><div class="ic"></div>Skripte</div><div><div class="ic" style="border-radius:13px"></div>Ich</div></div></div>
+<!-- Lernen -->
+<div class="ph"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="in">
+<div class="row" style="align-items:center"><span style="color:var(--blue);font-size:17px">Beenden</span><span class="mut">Karte 4 von 10</span></div>
+<div class="prog"><i></i></div>
+<div class="card"><div class="lbl">Fallfrage</div>
+<div style="font-size:15px;margin-bottom:10px">58-jähriger Patient, BMI 31, HbA1c 8,1 %, eGFR 72. Metformin seit 2 Jahren.</div>
+<div style="font-weight:700;font-size:19px;margin-bottom:6px">Welches Medikament ergänzt die Therapie am ehesten?</div>
+<div class="opt"><span class="kx"></span><span>A&nbsp;&nbsp;Glibenclamid</span></div>
+<div class="opt"><span class="kx bad"><svg viewBox="0 0 14 14"><path d="M4 4l6 6M10 4l-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span>B&nbsp;&nbsp;Insulin glargin<div style="color:var(--red);font-size:13px;margin-top:3px">Noch kein Insulin bei HbA1c unter 9 % ohne Symptome.</div></span></div>
+<div class="opt"><span class="kx"></span><span>C&nbsp;&nbsp;Empagliflozin</span></div>
+<div class="opt" style="color:var(--muted)"><span class="kx" style="opacity:.4"></span><span style="text-decoration:line-through">D&nbsp;&nbsp;Acarbose</span></div>
+<div class="opt"><span class="kx"></span><span>E&nbsp;&nbsp;Pioglitazon</span></div>
+<div style="color:var(--red);font-weight:600;font-size:15px;margin-top:8px">Nicht ganz – du hast noch einen Versuch.</div>
+</div>
+<div class="src"><b>Aus deinem Foto 2 · Seite 14, Kasten „Stufentherapie“</b><div style="margin-top:4px">„Bei unzureichender Einstellung unter Metformin …“</div></div>
+<div class="mut" style="font-size:13px;margin-top:14px;text-align:center">Kreuze eine andere Antwort an.</div>
+</div></div>
+<!-- Ergebnis -->
+<div class="ph"><div class="sb"><span>9:41</span><span>●●●</span></div><div class="in">
+<h1 style="font-size:28px">Neuer Stapel</h1><div class="date">Innere: Diabetes mellitus · aus 3 Fotos</div>
+<div class="stat"><div class="card"><div class="num">18</div><div class="mut">Karteikarten</div></div><div class="card"><div class="num">6</div><div class="mut">Fallfragen</div></div></div>
+<div class="card" style="padding:14px;display:flex;gap:10px;align-items:center"><span class="kx bad"><svg viewBox="0 0 14 14"><path d="M7 3v5M7 10.5v.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span style="font-size:15px">2 Karten sind rot markiert: bitte mit dem Skript prüfen.</span></div>
+<div class="h" style="margin:4px 0 10px">Vorschau</div>
+<div class="card pc"><div class="q">Ab welchem HbA1c gilt Diabetes als gesichert?</div><div class="a">≥ 6,5 % (48 mmol/mol) · Foto 1</div></div>
+<div class="card pc chk"><div class="q">Wirkprinzip der SGLT2-Hemmer?</div><div class="a">Hemmen die Glukose-Rückresorption in der Niere · Foto 2</div></div>
+<div class="card pc"><div class="q">Typische Nebenwirkung von Metformin?</div><div class="a">Magen-Darm-Beschwerden · Foto 2</div></div>
+<div class="btn" style="display:block;margin-top:14px">Als Stapel speichern</div>
+<div style="text-align:center;color:var(--blue);font-weight:600;margin-top:14px">Anderes Foto</div>
+</div></div>
+</body></html>

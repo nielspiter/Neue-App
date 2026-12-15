@@ -130,9 +130,14 @@
 "start.empty.title" = "I tuoi appunti diventano domande d'esame";
 "start.exam" = "Fino all'esame";
 "start.exam.days" = "%d giorni";
+"start.exam.in" = "Esame tra %d giorni";
 "start.exam.past" = "passato";
 "start.learn" = "Studia ora";
 "start.minutes" = "circa %d min · obiettivo %d min";
+"start.pulse" = "Battito di studio";
+"start.pulse.a11y" = "Ultimi 7 giorni: %d flashcard studiate";
+"start.pulse.today" = "oggi";
+"start.pulse.week" = "7 giorni fa";
 "start.title" = "Studio";
 "subject.anatomy" = "Anatomia";
 "subject.biochemistry" = "Biochimica";

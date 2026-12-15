@@ -34,6 +34,11 @@ S = {
 "start.learn": ("Jetzt lernen","Study now","Réviser maintenant","Estudiar ahora","Studia ora","Estudar agora","Nu leren","Ucz się teraz"),
 "start.decks": ("Deine Stapel","Your decks","Vos paquets","Tus mazos","I tuoi mazzi","Seus baralhos","Je stapels","Twoje talie"),
 "start.deck.a11y": ("%@, %d fällig","%@, %d due","%@, %d à revoir","%@, %d pendientes","%@, %d da ripassare","%@, %d pendentes","%@, %d aan de beurt","%@, %d do powtórki"),
+"start.pulse": ("Lernpuls","Study pulse","Pouls d'étude","Pulso de estudio","Battito di studio","Pulso de estudo","Leerhartslag","Puls nauki"),
+"start.pulse.a11y": ("Letzte 7 Tage: %d Karten gelernt","Last 7 days: %d cards studied","7 derniers jours : %d fiches révisées","Últimos 7 días: %d tarjetas estudiadas","Ultimi 7 giorni: %d carte studiate","Últimos 7 dias: %d cartões estudados","Laatste 7 dagen: %d kaarten geleerd","Ostatnie 7 dni: przerobione fiszki: %d"),
+"start.pulse.week": ("vor 7 Tagen","7 days ago","il y a 7 jours","hace 7 días","7 giorni fa","há 7 dias","7 dagen geleden","7 dni temu"),
+"start.pulse.today": ("heute","today","aujourd'hui","hoy","oggi","hoje","vandaag","dziś"),
+"start.exam.in": ("Prüfung in %d Tagen","Exam in %d days","Examen dans %d jours","Examen en %d días","Esame tra %d giorni","Prova em %d dias","Tentamen over %d dagen","Dni do egzaminu: %d"),
 "start.exam": ("Bis zur Prüfung","Until the exam","Avant l'examen","Hasta el examen","Fino all'esame","Até a prova","Tot het tentamen","Do egzaminu"),
 "start.exam.days": ("%d Tage","%d days","%d jours","%d días","%d giorni","%d dias","%d dagen","%d dni"),
 "start.exam.past": ("vorbei","past","passé","pasado","passato","passou","voorbij","minął"),
@@ -44,8 +49,8 @@ S = {
 "disclaimer.long": ("TintaTempo ist eine Lernhilfe für Ausbildung und Studium. Karten und Fragen entstehen aus deinen eigenen Unterlagen und können Fehler enthalten. Prüfe sie mit der angegebenen Quelle. TintaTempo stellt keine Diagnosen und ersetzt keine ärztliche Beratung.","TintaTempo is a study aid for training and university. Cards and questions are made from your own notes and may contain errors. Check them against the given source. TintaTempo does not diagnose and does not replace medical advice.","TintaTempo est une aide à l'apprentissage pour la formation et les études. Les fiches et questions proviennent de vos propres cours et peuvent contenir des erreurs. Vérifiez-les avec la source indiquée. TintaTempo ne pose aucun diagnostic et ne remplace pas un avis médical.","TintaTempo es una ayuda para la formación y la carrera. Las tarjetas y preguntas salen de tus propios apuntes y pueden contener errores. Compruébalas con la fuente indicada. TintaTempo no diagnostica ni sustituye el consejo médico.","TintaTempo è un aiuto allo studio per formazione e università. Carte e domande nascono dai tuoi appunti e possono contenere errori. Verificale con la fonte indicata. TintaTempo non fa diagnosi e non sostituisce il parere medico.","O TintaTempo é um apoio ao estudo para formação e faculdade. Cartões e questões vêm do seu próprio material e podem conter erros. Confira com a fonte indicada. O TintaTempo não faz diagnósticos nem substitui orientação médica.","TintaTempo is een leerhulp voor opleiding en studie. Kaarten en vragen komen uit je eigen materiaal en kunnen fouten bevatten. Controleer ze met de aangegeven bron. TintaTempo stelt geen diagnoses en vervangt geen medisch advies.","TintaTempo to pomoc w nauce na studiach i w szkole. Fiszki i pytania powstają z Twoich materiałów i mogą zawierać błędy. Sprawdzaj je w podanym źródle. TintaTempo nie stawia diagnoz i nie zastępuje porady lekarza."),
 "learn.close": ("Beenden","End","Terminer","Terminar","Termina","Encerrar","Stoppen","Zakończ"),
 "learn.progress": ("Karte %d von %d","Card %d of %d","Fiche %d sur %d","Tarjeta %d de %d","Carta %d di %d","Cartão %d de %d","Kaart %d van %d","Fiszka %d z %d"),
-"learn.card": ("KARTEIKARTE","FLASHCARD","FICHE","TARJETA","FLASHCARD","CARTÃO","FLASHCARD","FISZKA"),
-"learn.question": ("FALLFRAGE","CASE QUESTION","CAS CLINIQUE","CASO CLÍNICO","CASO CLINICO","CASO CLÍNICO","CASUSVRAAG","PYTANIE KAZUISTYCZNE"),
+"learn.card": ("Karteikarte","Flashcard","Fiche","Tarjeta","Flashcard","Cartão","Flashcard","Fiszka"),
+"learn.question": ("Fallfrage","Case question","Cas clinique","Caso clínico","Caso clinico","Caso clínico","Casusvraag","Pytanie kazuistyczne"),
 "learn.reveal": ("Antwort zeigen","Show answer","Afficher la réponse","Mostrar respuesta","Mostra risposta","Mostrar resposta","Antwoord tonen","Pokaż odpowiedź"),
 "learn.pick": ("Kreuze eine Antwort an.","Tick one answer.","Cochez une réponse.","Marca una respuesta.","Seleziona una risposta.","Marque uma resposta.","Kruis één antwoord aan.","Zaznacz jedną odpowiedź."),
 "learn.next": ("Weiter","Next","Suivant","Siguiente","Avanti","Próximo","Verder","Dalej"),
@@ -191,7 +196,7 @@ fix("decks.a11y","pl","%@, fiszki: %d, opanowano %d procent")
 fix("result.check","pl","Fiszki oznaczone na czerwono: %d – sprawdź je w skrypcie.")
 fix("start.exam.days","pl","Dni: %d")
 fix("learn.done.body","pl","Znasz %d z %d. Fiszki wrócą, zanim zdążą wylecieć Ci z głowy.")
-fix("learn.question","pl","PRZYPADEK KLINICZNY")
+fix("learn.question","pl","Przypadek kliniczny")
 fix("result.questions","pl","Przypadki kliniczne")
 fix("paywall.b.questions","pl","Fiszki i przypadki kliniczne")
 fix("start.empty.body","pl","Sfotografuj stronę. TintaTempo tworzy fiszki i przypadki kliniczne – każdy z miejscem, z którego pochodzi.")

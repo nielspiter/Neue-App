@@ -78,19 +78,24 @@ struct LearnView: View {
 
     private func questionBody(_ card: StudyCard) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(T("learn.question")).font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+            Text(T("learn.question")).font(.footnote.weight(.medium)).foregroundStyle(Palette.muted)
             if !card.vignette.isEmpty {
-                Text(card.vignette).foregroundStyle(Palette.ink)
+                Text(card.vignette)
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.ink)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             Text(card.front).font(.title3.weight(.bold)).foregroundStyle(Palette.ink)
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 8) {
                 ForEach(card.options.indices, id: \.self) { i in
                     HStack(alignment: .top, spacing: 8) {
                         Button { pick(i, card) } label: {
                             HStack(alignment: .top, spacing: 12) {
-                                Kaestchen(state: mark(i, card), size: 24)
+                                LetterDot(letter: letter(i), state: mark(i, card))
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("\(letter(i))  \(card.options[i])")
+                                    Text(card.options[i])
                                         .strikethrough(struck.contains(i) && !revealed, color: Palette.muted)
                                         .foregroundStyle(struck.contains(i) && !revealed ? Palette.muted : Palette.ink)
                                     if isWrongPick(i, card), i < card.wrongExplanations.count {
@@ -100,6 +105,7 @@ struct LearnView: View {
                                 Spacer(minLength: 0)
                             }
                             .padding(.vertical, 12)
+                            .padding(.leading, 12)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -117,9 +123,7 @@ struct LearnView: View {
                             .accessibilityLabel(struck.contains(i) ? T("learn.unstrike", letter(i)) : T("learn.strike", letter(i)))
                         }
                     }
-                    if i < card.options.count - 1 {
-                        Rectangle().fill(Palette.line).frame(height: 1)
-                    }
+                    .background(rowColor(i, card), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
             }
             if !revealed, choice != nil {
@@ -131,28 +135,35 @@ struct LearnView: View {
         }
     }
 
-    /// Quellen-Kante: blaue Kante links, Zitat und Fundstelle; antippen zeigt das Foto.
+    /// Quelle: kleines Foto-Symbol links, Zitat mit Textmarker-Hinterlegung; antippen zeigt das Foto.
     private func sourceEdge(_ card: StudyCard) -> some View {
         Button { showSource = true } label: {
-            HStack(spacing: 0) {
-                Rectangle().fill(card.needsCheck ? Palette.red : Palette.blue).frame(width: 4)
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: card.fromMaterial ? "doc.text.image" : "books.vertical")
+                    .font(.title3)
+                    .foregroundStyle(Palette.muted)
+                    .frame(width: 40, height: 52)
+                    .background(Palette.paper, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(card.fromMaterial ? T("learn.source", card.sourcePhoto, card.sourceHint) : T("learn.source.general"))
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(card.needsCheck ? Palette.red : Palette.blue)
+                        .font(.caption)
+                        .foregroundStyle(Palette.muted)
                     if !card.sourceQuote.isEmpty {
-                        Text("„\(card.sourceQuote)“").font(.footnote).foregroundStyle(Palette.ink)
+                        Text("„\(card.sourceQuote)“")
+                            .font(.footnote)
+                            .foregroundStyle(Palette.ink)
+                            .padding(.horizontal, 3)
+                            .background(Palette.blueSoft, in: RoundedRectangle(cornerRadius: 4))
                     }
                     if card.needsCheck {
-                        Text(T("learn.check")).font(.footnote).foregroundStyle(Palette.red)
+                        Label(T("learn.check"), systemImage: "exclamationmark.circle.fill")
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(Palette.red)
                     }
                 }
-                .padding(12)
                 Spacer(minLength: 0)
-                Image(systemName: "photo").foregroundStyle(Palette.muted).padding(12)
             }
-            .background(Palette.card)
-            .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.line, lineWidth: 1))
+            .bogenFeld(padding: 14)
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("learn.source.hint"))
@@ -205,6 +216,14 @@ struct LearnView: View {
     /// Falsch angekreuzt (erste oder zweite Wahl).
     private func isWrongPick(_ i: Int, _ card: StudyCard) -> Bool {
         i != card.correctIndex && (i == choice || i == second)
+    }
+
+    private func rowColor(_ i: Int, _ card: StudyCard) -> Color {
+        switch mark(i, card) {
+        case .wrong: return Palette.red.opacity(0.1)
+        case .crossed: return Palette.blueSoft
+        case .empty: return Palette.paper
+        }
     }
 
     private func mark(_ i: Int, _ card: StudyCard) -> Kaestchen.Mark {
@@ -275,5 +294,20 @@ struct SourceSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
         }
+    }
+}
+
+/// Buchstaben-Kreis vor jeder Antwort: weiß (offen), Akzent (gewählt/richtig) oder Rot (falsch).
+struct LetterDot: View {
+    let letter: String
+    let state: Kaestchen.Mark
+
+    var body: some View {
+        Text(letter)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(state == .empty ? Palette.muted : .white)
+            .frame(width: 28, height: 28)
+            .background(state == .empty ? Palette.card : (state == .wrong ? Palette.red : Palette.blue), in: Circle())
+            .accessibilityHidden(true)
     }
 }

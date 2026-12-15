@@ -130,9 +130,14 @@
 "start.empty.title" = "Aus deinem Skript werden Prüfungsfragen";
 "start.exam" = "Bis zur Prüfung";
 "start.exam.days" = "%d Tage";
+"start.exam.in" = "Prüfung in %d Tagen";
 "start.exam.past" = "vorbei";
 "start.learn" = "Jetzt lernen";
 "start.minutes" = "etwa %d Min. · Ziel %d Min.";
+"start.pulse" = "Lernpuls";
+"start.pulse.a11y" = "Letzte 7 Tage: %d Karten gelernt";
+"start.pulse.today" = "heute";
+"start.pulse.week" = "vor 7 Tagen";
 "start.title" = "Lernen";
 "subject.anatomy" = "Anatomie";
 "subject.biochemistry" = "Biochemie";

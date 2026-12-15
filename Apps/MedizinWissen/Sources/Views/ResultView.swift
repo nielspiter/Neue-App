@@ -121,18 +121,17 @@ struct ResultView: View {
     }
 
     private func preview(front: String, back: String, source: String, needsCheck: Bool) -> some View {
-        HStack(spacing: 0) {
-            Rectangle().fill(needsCheck ? Palette.red : Palette.blue).frame(width: 4)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(front).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                Text(back).font(.subheadline).foregroundStyle(Palette.muted)
-                Text(source).font(.caption.weight(.bold)).foregroundStyle(needsCheck ? Palette.red : Palette.blue)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(front).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+            Text("\(back) · \(source)").font(.subheadline).foregroundStyle(Palette.muted)
+            if needsCheck {
+                Label(T("learn.check"), systemImage: "exclamationmark.circle.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Palette.red)
+                    .padding(.top, 2)
             }
-            .padding(12)
-            Spacer(minLength: 0)
         }
-        .background(Palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .bogenFeld(padding: 14)
         .accessibilityElement(children: .combine)
     }
 

@@ -130,9 +130,14 @@
 "start.empty.title" = "Twój skrypt staje się pytaniami egzaminacyjnymi";
 "start.exam" = "Do egzaminu";
 "start.exam.days" = "Dni: %d";
+"start.exam.in" = "Dni do egzaminu: %d";
 "start.exam.past" = "minął";
 "start.learn" = "Ucz się teraz";
 "start.minutes" = "ok. %d min · cel %d min";
+"start.pulse" = "Puls nauki";
+"start.pulse.a11y" = "Ostatnie 7 dni: przerobione fiszki: %d";
+"start.pulse.today" = "dziś";
+"start.pulse.week" = "7 dni temu";
 "start.title" = "Nauka";
 "subject.anatomy" = "Anatomia";
 "subject.biochemistry" = "Biochemia";

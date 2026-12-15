@@ -3,7 +3,7 @@ import PhotoCore
 
 /// Das „Rezept“ dieser App: aus Fotos des eigenen Skripts werden Karteikarten und Prüfungsfragen mit Quelle.
 /// Lernhilfe, keine Diagnose. Name vorläufig „TintaTempo“ (Abstimmung Claude + Astra läuft, marke/namen.md).
-/// Grundstil „Leicht · Himmelblau“ (koordination/DESIGN_STANDARD.md); Werte zentral in `Palette`.
+/// Grundstil „Leicht · Klee“ v2.1 (koordination/DESIGN_STANDARD.md, Blindtest entwuerfe/v2/BLINDTEST.md); Werte zentral in `Palette`.
 enum AppRecipe {
     /// Muss zur Rezept-id im Proxy passen (proxy/src/recipes/medizinwissen.ts).
     static let appID = "medizinwissen"

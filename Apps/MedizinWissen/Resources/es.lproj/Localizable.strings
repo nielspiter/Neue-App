@@ -130,9 +130,14 @@
 "start.empty.title" = "Tus apuntes se convierten en preguntas de examen";
 "start.exam" = "Hasta el examen";
 "start.exam.days" = "%d días";
+"start.exam.in" = "Examen en %d días";
 "start.exam.past" = "pasado";
 "start.learn" = "Estudiar ahora";
 "start.minutes" = "unos %d min · objetivo %d min";
+"start.pulse" = "Pulso de estudio";
+"start.pulse.a11y" = "Últimos 7 días: %d tarjetas estudiadas";
+"start.pulse.today" = "hoy";
+"start.pulse.week" = "hace 7 días";
 "start.title" = "Aprender";
 "subject.anatomy" = "Anatomía";
 "subject.biochemistry" = "Bioquímica";
