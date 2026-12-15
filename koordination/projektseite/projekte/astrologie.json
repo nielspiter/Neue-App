@@ -1,15 +1,15 @@
 {
  "id": "astrologie",
- "name": "Astrologie",
+ "name": "Aspekta (Astrologie)",
  "bereich_id": "apps",
  "zustaendig": "Konto 2",
  "leitbild": "Co–Star (Vergleich: Nebula)",
  "kurz": "Neue App aus dem Branchenreport (aussortiert (4.3 Wahrsagen)).",
- "aktualisiert": "2026-12-14 23:30 Wien",
+ "aktualisiert": "2026-12-15 03:30 Wien",
  "von": "1 App-Programmierung › Astrologie (Konto 2)",
  "ampel": "gelb",
  "fortschritt": 18,
- "stand": "Rechen-Kern fertig. Namenswahl Runde 1 fertig (SkyTally/Aspekta vorne), Runde 2 mit Astra läuft. Design wird nach Projektstandard (leicht, weiß) neu angelegt.",
+ "stand": "Name gewählt: Aspekta. Markenidee + Akzentfarbe (Mitternachtsblau) fertig, Symbole mit Astra in Abstimmung. Rechen-Kern fertig.",
  "stand_datum": "2026-12-14",
  "naechstes": "Name mit Astra abstimmen, dann Markenidee, Logo, 5 Grundstile und Bildschirm-Entwürfe; parallel App-Ordner und Horoskop-Rechnung bauen.",
  "niels_muss": "",
@@ -323,10 +323,11 @@
    "nr": 32,
    "phase": "Marke",
    "titel": "Name international (Claude ≥ 8 + Astra ≥ 8, blind bewertet, bis 3 Runden)",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Runde 1: Claude 8 + Astra 9 Namen, blind bewertet → SkyTally und Aspekta vorne (je 24/30), Sextant verworfen („Sex“-Anfang). Runde 2 (Astra blind über alle 16) eingereiht. Apps/Astrologie/marke/abstimmung.md",
-   "stunden": 2
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Name „Aspekta“ (App Store: „Aspekta – Astro-Tagebuch“): höchste Summe beider Blindbewertungen (Claude-Prüfer 24 + Astra 25 = 49), Runde 3 wegen Engstellen-Regel entfallen; Apps/Astrologie/marke/abstimmung.md",
+   "stunden": 2,
+   "stunden_ist": 2
   },
   {
    "nr": 33,
@@ -335,7 +336,7 @@
    "status": "in Arbeit",
    "stunden": 2,
    "datum": "2026-12-14",
-   "ergebnis": "Claude: 3 Symbole (SVG) in Apps/Astrologie/marke/logo-claude/; Astra-Symbole kommen mit dem Namensauftrag"
+   "ergebnis": "Markenidee fertig; Claude-Symbole v2 (weiß, Mitternachtsblau #1B2550 + Sonnenorange) in marke/logo-v2, Empfehlung „A aus drei Aspekt-Linien“; Astra frage-symbol-astrologie-1 eingereiht"
   },
   {
    "nr": 34,

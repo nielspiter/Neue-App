@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><!-- Winkel mit Gradbogen: zwei Strahlen von einem Punkt, kleiner Bogen = Aspekt -->
+<rect width="1024" height="1024" fill="#F6F7F9"/>
+<g stroke="#1B2550" stroke-width="40" stroke-linecap="round" fill="none"><line x1="300" y1="740" x2="800" y2="740"/><line x1="300" y1="740" x2="640" y2="270"/>
+<path d="M520 740 A220 220 0 0 0 429 562"/></g>
+<circle cx="300" cy="740" r="62" fill="#1B2550"/><circle cx="640" cy="270" r="70" fill="#FF7A2F"/>
+</svg>
