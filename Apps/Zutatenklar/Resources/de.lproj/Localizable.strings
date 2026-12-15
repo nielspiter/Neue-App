@@ -13,8 +13,8 @@
 "q.welcome.b3" = "E-Nummern-Lexikon ohne Netz und ohne Abo";
 "q.diets.title" = "Wie isst du?";
 "q.diets.sub" = "Mehrere sind möglich. Diese Angabe bleibt auf deinem iPhone und wird nie verschickt.";
-"q.strict.title" = "Wie genau soll ich sein?";
-"q.strict.sub" = "Bei manchen Zutaten unterscheiden sich die Auslegungen. Du kannst das jederzeit im Profil ändern.";
+"q.strict.title" = "Was tun, wenn die Herkunft unklar ist?";
+"q.strict.sub" = "Oft steht nicht auf der Packung, woher eine Zutat stammt (zum Beispiel Gelatine ohne Tierart). Du kannst das jederzeit im Profil ändern.";
 "q.finish" = "Mein Prüfprofil ansehen";
 "diet.halal" = "Halal";
 "diet.halal.sub" = "Kein Schwein, kein Alkohol, Fleisch nur richtig geschlachtet";
@@ -28,10 +28,10 @@
 "diet.vegan" = "Vegan";
 "diet.vegan.sub" = "Gar nichts vom Tier, auch keine Milch, Eier oder Honig";
 "diet.vegan.short" = "V";
-"strict.normal" = "Übliche Auslegung";
-"strict.normal.sub" = "Was die meisten Auslegungen erlauben, gilt als passend, mit Hinweis.";
-"strict.strict" = "Streng";
-"strict.strict.sub" = "Alles Strittige gilt als fraglich, zum Beispiel Alkohol als Trägerstoff in Aromen.";
+"strict.normal" = "Als fraglich anzeigen";
+"strict.normal.sub" = "Unklare Herkunft erscheint als „fraglich“. Was die meisten Auslegungen erlauben, gilt als passend, mit Hinweis.";
+"strict.strict" = "Vorsorglich ausschließen";
+"strict.strict.sub" = "Unklare Herkunft gilt als „passt nicht“, der Grund bleibt sichtbar. Strittiges wie Alkohol als Trägerstoff in Aromen gilt als fraglich.";
 "plan.title" = "Dein Prüfprofil";
 "plan.sub" = "So gleicht Listinta jede Zutatenliste für dich ab.";
 "plan.profile" = "DU ACHTEST AUF";
@@ -303,7 +303,7 @@
 "shelf.export.foot" = "Erstellt mit Listinta. Kein religiöses Urteil; im Zweifel zählen Siegel und Hersteller.";
 "profile.section.diets" = "Ich achte auf";
 "profile.diets.footer" = "Mindestens eine bleibt gewählt. Änderungen gleichen alle Prüfungen sofort neu ab, ohne neues Foto. Dein Profil bleibt auf dem iPhone.";
-"profile.strict" = "Auslegung";
+"profile.strict" = "Bei unklarer Herkunft";
 "profile.badges" = "Abzeichen";
 "paywall.headline" = "Listinta ohne Grenze";
 "paywall.sub" = "Die ersten %d Prüfungen sind gratis. Mit dem Abo prüfst du so viele Zutatenlisten, wie du willst. Lexikon, Hersteller-Fragen und Regal bleiben immer frei.";
@@ -347,3 +347,4 @@
 "shelf.more" = "Mehr";
 "shelf.kept" = "gemerkt";
 "tab.home" = "Start";
+"why.precaution" = "Vorsorglich ausgeschlossen, weil die Herkunft nicht feststeht (deine Einstellung).";

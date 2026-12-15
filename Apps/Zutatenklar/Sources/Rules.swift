@@ -141,19 +141,31 @@ enum Rules {
         let alcohol = override.map { !$0.alcoholFree && ingredient.alcohol } ?? ingredient.alcohol
 
         var result: DietVerdict
+        let applied: RuleValue
         if stated, entry == nil || entry!.isAmbiguous, source != .unknown {
             // Die Packung (oder der Nutzer) sagt, woher es kommt: das schlägt die "kann tierisch sein"-Regel.
             let rule = sourceRule(source, diet)
+            applied = rule
             result = DietVerdict(verdict: rule.verdict(strictness), reason: T("why.\(source.rawValue)"),
                                  basis: override != nil ? .user : .label, disputed: rule.isDisputed)
         } else if let entry {
             let rule = entry.rule(diet)
+            applied = rule
             result = DietVerdict(verdict: rule.verdict(strictness), reason: entry.why, basis: .table, disputed: rule.isDisputed)
         } else {
             let rule = sourceRule(source, diet)
+            applied = rule
             // Nr. 38: Eine KI-Einordnung ist eine Vermutung und wird überall so formuliert.
             result = DietVerdict(verdict: rule.verdict(strictness), reason: T("why.ai", T("why.\(source.rawValue)")),
                                  basis: .ai, disputed: rule.isDisputed)
+        }
+
+        // Einstellung „Bei unklarer Herkunft: vorsorglich ausschließen“ (Astra Runde 1): Herkunft unbekannt oder mehrdeutig
+        // → „passt nicht“, aber die Unsicherheit bleibt im Grund sichtbar (nie als festgestellte Tatsache ausgeben).
+        let unknownOrigin = source == .unknown && (entry == nil || entry!.isAmbiguous)
+        if strictness == .strict, applied == .unclearStrictNo || (applied == .unclear && unknownOrigin) {
+            result = DietVerdict(verdict: .conflicts, reason: result.reason + " " + T("why.precaution"),
+                                 basis: result.basis, disputed: result.disputed)
         }
 
         // Strittiger Punkt mit eigener Wahl: "für mich in Ordnung" oder "meide ich" statt der allgemeinen Strenge.

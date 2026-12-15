@@ -13,8 +13,8 @@
 "q.welcome.b3" = "Lessico dei numeri E senza rete e senza abbonamento";
 "q.diets.title" = "Come mangi?";
 "q.diets.sub" = "Puoi sceglierne più di uno. Questa scelta resta sul tuo iPhone e non viene mai inviata.";
-"q.strict.title" = "Quanto devo essere rigoroso?";
-"q.strict.sub" = "Per alcuni ingredienti le interpretazioni divergono. Puoi cambiarlo in qualsiasi momento nel profilo.";
+"q.strict.title" = "Cosa fare se l’origine non è chiara?";
+"q.strict.sub" = "Spesso la confezione non dice da dove proviene un ingrediente (per esempio gelatina senza l’animale). Puoi cambiarlo in qualsiasi momento nel profilo.";
 "q.finish" = "Vedi il mio profilo di verifica";
 "diet.halal" = "Halal";
 "diet.halal.sub" = "Niente maiale, niente alcol, carne solo se macellata correttamente";
@@ -28,10 +28,10 @@
 "diet.vegan" = "Vegano";
 "diet.vegan.sub" = "Niente di origine animale, nemmeno latte, uova o miele";
 "diet.vegan.short" = "V";
-"strict.normal" = "Interpretazione comune";
-"strict.normal.sub" = "Ciò che la maggior parte delle interpretazioni consente è considerato adatto, con una nota.";
-"strict.strict" = "Rigorosa";
-"strict.strict.sub" = "Tutto ciò che è controverso è considerato dubbio, per esempio l'alcol come supporto negli aromi.";
+"strict.normal" = "Mostra come dubbio";
+"strict.normal.sub" = "Un’origine non chiara appare come «dubbio». Ciò che la maggior parte delle interpretazioni consente è considerato adatto, con una nota.";
+"strict.strict" = "Escludi per prudenza";
+"strict.strict.sub" = "Un’origine non chiara conta come «non adatto»; il motivo resta visibile. I punti controversi come l’alcol come supporto negli aromi contano come dubbi.";
 "plan.title" = "Il tuo profilo di verifica";
 "plan.sub" = "Così Listinta confronta per te ogni elenco degli ingredienti.";
 "plan.profile" = "FAI ATTENZIONE A";
@@ -303,7 +303,7 @@
 "shelf.export.foot" = "Creato con Listinta. Nessun giudizio religioso; in caso di dubbio contano il marchio e il produttore.";
 "profile.section.diets" = "Faccio attenzione a";
 "profile.diets.footer" = "Almeno uno resta selezionato. Le modifiche riconfrontano subito tutte le verifiche, senza nuova foto. Il tuo profilo resta sull'iPhone.";
-"profile.strict" = "Interpretazione";
+"profile.strict" = "Se l’origine non è chiara";
 "profile.badges" = "Distintivi";
 "paywall.headline" = "Listinta senza limiti";
 "paywall.sub" = "Le prime %d verifiche sono gratuite. Con l'abbonamento verifichi tutti gli elenchi di ingredienti che vuoi. Lessico, domande ai produttori e scaffale restano sempre gratuiti.";
@@ -347,3 +347,4 @@
 "shelf.more" = "Altro";
 "shelf.kept" = "salvato";
 "tab.home" = "Home";
+"why.precaution" = "Escluso per prudenza perché l’origine non è nota (tua impostazione).";

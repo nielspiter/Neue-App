@@ -13,8 +13,8 @@
 "q.welcome.b3" = "Léxico de números E sem rede e sem subscrição";
 "q.diets.title" = "Como te alimentas?";
 "q.diets.sub" = "Podes escolher vários. Esta indicação fica no teu iPhone e nunca é enviada.";
-"q.strict.title" = "Quão rigoroso devo ser?";
-"q.strict.sub" = "Para alguns ingredientes, as interpretações divergem. Podes alterar isto no perfil a qualquer momento.";
+"q.strict.title" = "E se a origem não for clara?";
+"q.strict.sub" = "Muitas vezes a embalagem não diz de onde vem um ingrediente (por exemplo, gelatina sem o animal). Podes alterar isto no perfil a qualquer momento.";
 "q.finish" = "Ver o meu perfil de verificação";
 "diet.halal" = "Halal";
 "diet.halal.sub" = "Sem porco, sem álcool, carne só se abatida corretamente";
@@ -28,10 +28,10 @@
 "diet.vegan" = "Vegano";
 "diet.vegan.sub" = "Nada de origem animal, nem leite, ovos ou mel";
 "diet.vegan.short" = "V";
-"strict.normal" = "Interpretação comum";
-"strict.normal.sub" = "O que a maioria das interpretações permite conta como adequado, com uma nota.";
-"strict.strict" = "Rigorosa";
-"strict.strict.sub" = "Tudo o que é controverso conta como duvidoso, por exemplo o álcool como veículo em aromas.";
+"strict.normal" = "Mostrar como duvidoso";
+"strict.normal.sub" = "Uma origem pouco clara aparece como «duvidoso». O que a maioria das interpretações permite conta como adequado, com uma nota.";
+"strict.strict" = "Excluir por precaução";
+"strict.strict.sub" = "Uma origem pouco clara conta como «não se adequa»; o motivo continua visível. Pontos controversos como o álcool como veículo em aromas contam como duvidosos.";
 "plan.title" = "O teu perfil de verificação";
 "plan.sub" = "É assim que o Listinta compara cada lista de ingredientes por ti.";
 "plan.profile" = "TENS EM CONTA";
@@ -303,7 +303,7 @@
 "shelf.export.foot" = "Criado com o Listinta. Não é um juízo religioso; em caso de dúvida, contam o selo e o fabricante.";
 "profile.section.diets" = "Tenho em conta";
 "profile.diets.footer" = "Pelo menos uma fica selecionada. As alterações comparam de novo todas as verificações de imediato, sem nova foto. O teu perfil fica no iPhone.";
-"profile.strict" = "Interpretação";
+"profile.strict" = "Se a origem não for clara";
 "profile.badges" = "Medalhas";
 "paywall.headline" = "Listinta sem limites";
 "paywall.sub" = "As primeiras %d verificações são grátis. Com a subscrição verificas quantas listas de ingredientes quiseres. Léxico, perguntas aos fabricantes e prateleira ficam sempre gratuitos.";
@@ -347,3 +347,4 @@
 "shelf.more" = "Mais";
 "shelf.kept" = "guardado";
 "tab.home" = "Início";
+"why.precaution" = "Excluído por precaução porque a origem não é conhecida (a tua definição).";

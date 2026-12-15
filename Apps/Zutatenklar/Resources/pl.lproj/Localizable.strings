@@ -13,8 +13,8 @@
 "q.welcome.b3" = "Leksykon E-numerów bez internetu i bez subskrypcji";
 "q.diets.title" = "Jak się odżywiasz?";
 "q.diets.sub" = "Możesz wybrać kilka. Ta informacja zostaje na twoim iPhonie i nigdy nie jest wysyłana.";
-"q.strict.title" = "Jak dokładny mam być?";
-"q.strict.sub" = "Przy niektórych składnikach interpretacje się różnią. Możesz to w każdej chwili zmienić w profilu.";
+"q.strict.title" = "Co zrobić, gdy pochodzenie jest niejasne?";
+"q.strict.sub" = "Na opakowaniu często nie ma informacji, skąd pochodzi składnik (na przykład żelatyna bez gatunku zwierzęcia). Możesz to w każdej chwili zmienić w profilu.";
 "q.finish" = "Zobacz mój profil sprawdzania";
 "diet.halal" = "Halal";
 "diet.halal.sub" = "Bez wieprzowiny, bez alkoholu, mięso tylko z właściwego uboju";
@@ -28,10 +28,10 @@
 "diet.vegan" = "Wegańska";
 "diet.vegan.sub" = "Nic od zwierząt, także bez mleka, jajek i miodu";
 "diet.vegan.short" = "V";
-"strict.normal" = "Typowa interpretacja";
-"strict.normal.sub" = "To, na co pozwala większość interpretacji, uznaje się za pasujące, z uwagą.";
-"strict.strict" = "Rygorystycznie";
-"strict.strict.sub" = "Wszystko sporne uznaje się za wątpliwe, na przykład alkohol jako nośnik w aromatach.";
+"strict.normal" = "Pokaż jako wątpliwe";
+"strict.normal.sub" = "Niejasne pochodzenie pojawia się jako „wątpliwe”. To, na co pozwala większość interpretacji, uznaje się za pasujące, z uwagą.";
+"strict.strict" = "Wyklucz na wszelki wypadek";
+"strict.strict.sub" = "Niejasne pochodzenie liczy się jako „nie pasuje”; powód pozostaje widoczny. Kwestie sporne, jak alkohol jako nośnik w aromatach, liczą się jako wątpliwe.";
 "plan.title" = "Twój profil sprawdzania";
 "plan.sub" = "Tak Listinta porównuje dla ciebie każdą listę składników.";
 "plan.profile" = "ZWRACASZ UWAGĘ NA";
@@ -303,7 +303,7 @@
 "shelf.export.foot" = "Utworzono w Listinta. Nie jest to orzeczenie religijne; w razie wątpliwości liczy się certyfikat i producent.";
 "profile.section.diets" = "Zwracam uwagę na";
 "profile.diets.footer" = "Co najmniej jedna pozostaje wybrana. Zmiany od razu ponownie porównują wszystkie sprawdzenia, bez nowego zdjęcia. Twój profil zostaje na iPhonie.";
-"profile.strict" = "Interpretacja";
+"profile.strict" = "Gdy pochodzenie jest niejasne";
 "profile.badges" = "Odznaki";
 "paywall.headline" = "Listinta bez ograniczeń";
 "paywall.sub" = "Bezpłatne pierwsze sprawdzenia: %d. Z subskrypcją sprawdzasz tyle list składników, ile chcesz. Leksykon, pytania do producentów i półka zawsze pozostają za darmo.";
@@ -347,3 +347,4 @@
 "shelf.more" = "Więcej";
 "shelf.kept" = "zapamiętane";
 "tab.home" = "Start";
+"why.precaution" = "Wykluczono na wszelki wypadek, bo pochodzenie nie jest znane (twoje ustawienie).";

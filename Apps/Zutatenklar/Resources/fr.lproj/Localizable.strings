@@ -13,8 +13,8 @@
 "q.welcome.b3" = "Lexique des numéros E hors ligne et sans abonnement";
 "q.diets.title" = "Comment manges-tu ?";
 "q.diets.sub" = "Plusieurs choix sont possibles. Cette information reste sur ton iPhone et n’est jamais envoyée.";
-"q.strict.title" = "À quel point dois-je être strict ?";
-"q.strict.sub" = "Pour certains ingrédients, les interprétations divergent. Tu peux changer cela à tout moment dans le profil.";
+"q.strict.title" = "Que faire si l’origine n’est pas claire ?";
+"q.strict.sub" = "L’emballage n’indique souvent pas l’origine d’un ingrédient (par exemple la gélatine sans l’animal). Tu peux changer cela à tout moment dans le profil.";
 "q.finish" = "Voir mon profil de vérification";
 "diet.halal" = "Halal";
 "diet.halal.sub" = "Pas de porc, pas d’alcool, viande seulement si abattue selon les règles";
@@ -28,10 +28,10 @@
 "diet.vegan" = "Végan";
 "diet.vegan.sub" = "Rien d’origine animale, ni lait, ni œufs, ni miel";
 "diet.vegan.short" = "V";
-"strict.normal" = "Interprétation courante";
-"strict.normal.sub" = "Ce que la plupart des interprétations autorisent est accepté, avec une remarque.";
-"strict.strict" = "Strict";
-"strict.strict.sub" = "Tout ce qui est controversé est considéré comme douteux, par exemple l’alcool comme support dans les arômes.";
+"strict.normal" = "Afficher comme douteux";
+"strict.normal.sub" = "Une origine incertaine apparaît comme « douteux ». Ce que la plupart des interprétations autorisent est accepté, avec une remarque.";
+"strict.strict" = "Exclure par précaution";
+"strict.strict.sub" = "Une origine incertaine compte comme « ne convient pas » ; la raison reste visible. Les points controversés comme l’alcool comme support dans les arômes comptent comme douteux.";
 "plan.title" = "Ton profil de vérification";
 "plan.sub" = "Voici comment Listinta compare chaque liste d’ingrédients pour toi.";
 "plan.profile" = "TU FAIS ATTENTION À";
@@ -303,7 +303,7 @@
 "shelf.export.foot" = "Créé avec Listinta. Pas un avis religieux ; en cas de doute, le label et le fabricant font foi.";
 "profile.section.diets" = "Je fais attention à";
 "profile.diets.footer" = "Au moins un choix reste sélectionné. Les changements recomparent aussitôt toutes les vérifications, sans nouvelle photo. Ton profil reste sur l’iPhone.";
-"profile.strict" = "Interprétation";
+"profile.strict" = "Si l’origine n’est pas claire";
 "profile.badges" = "Badges";
 "paywall.headline" = "Listinta sans limite";
 "paywall.sub" = "Les %d premières vérifications sont gratuites. Avec l’abonnement, tu vérifies autant de listes d’ingrédients que tu veux. Le lexique, les questions aux fabricants et l’étagère restent toujours gratuits.";
@@ -347,3 +347,4 @@
 "shelf.more" = "Plus";
 "shelf.kept" = "gardé";
 "tab.home" = "Accueil";
+"why.precaution" = "Exclu par précaution, car l’origine n’est pas connue (ton réglage).";

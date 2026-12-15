@@ -118,9 +118,29 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 - Dann Prüflauf (ohne [skip ci]; Tageszähler 15.12.: 1 von 3) → TestFlight (testflight.yml app=Zutatenklar, enthält neues Symbol) → Bildschirmfotos (screenshots.yml apps=Zutatenklar).
 - Danach: Strenge „Bei unbekannter Herkunft“ (Nächste Schritte 2), Entwurfs-Frage `fragen/zutatenklar-entwuerfe-v2.json` mit den neuen Fotos (Standard Nr. 5).
 
+## Stand 15.12.2026 ca. 7:50 Wien (Konto 2, Teil 4, session_017o49zBftS6TEiDSPs6Dhfw)
+- Astra-Blindtest `frage-prio-design-zutatenklar-v2` ist eingereicht (anfrage.txt Zeile, cznay1), aber Astra hat KEIN Guthaben: alle Läufe „Konzept-Gegenlesen“
+  seit ca. 03:00 UTC scheitern mit HTTP 429 insufficient_quota (zuletzt Lauf 49456253531). Kein eigener Lauf gestartet (wäre zwecklos). Nachholen, sobald Guthaben da ist.
+- Claude-Blindtest eingebaut (Commit 00621846), Prüflauf 49479253625 läuft (Tageszähler 15.12.: 2 von 3):
+  - Nr. 1 Verlauf: Name zweizeilig, gemerkt = ein Mandarinen-Stern (statt „★ ☐“), Einkaufsliste = kleiner Wagen, Urteil als Pille (`StatusPill`, HomeView.swift)
+    in Zeile 2, Datum ohne Jahr; Zählleiste als weiße Karte mit farbigem Punkt und kurzen Wörtern (`CheckStatus.shortWord`, Texte `status.short.*`).
+  - Nr. 2 Ergebnis-Kopf: Symbol + Urteil 34 pt fett; bei einer Ernährungsweise graue Pille beim Namen statt doppelter Zeile; „früher geprüft“ als graue Infokarte.
+  - Nr. 3 Farben: eigene Urteilsfarben in `ZKStyle.fits/unclear/conflicts` (Bernstein #B7791F / dunkel #E0A43A), Mandarine nur für Antippbares.
+  - Nr. 4 Start: Etikett „Zutaten:“ weg, Karten für „Offene Fragen“ und „Zuletzt geprüft“, Abschnittstitel 15 pt halbfett (`SectionTitle`),
+    Reiter links heißt „Start“ mit Haus-Symbol (`tab.home`).
+  - Nr. 5/6: Hinweise in einer grauen Zeile, „Zutaten, wie gelesen“ 15 pt halbfett, Fußnoten als Karten mit rundem Abzeichen, Wege als Pillen
+    (`ZKPillButtonStyle`), Originaltext + Berichtigen in einer Karte.
+  - Nr. 7 Profil (Funkel-Symbol „Premium“, springende Textkante) liegt im Kern (`CoreSettingsView`) → nicht geändert, als Hinweis an die Steuerung.
+  - Nr. 8: Kamera oben im Verlauf entfernt; Einkaufsliste + Teilen im Menü „…“; „Nur gemerkte“ als Filter-Pille.
+- Danach: grün → TestFlight (testflight.yml app=Zutatenklar) → Bildschirmfotos (screenshots.yml apps=Zutatenklar).
+- Strenge „Bei unklarer Herkunft“ (Nächste Schritte 2) gebaut, noch nicht kompiliert: Einstellung heißt jetzt „Bei unklarer Herkunft“ mit
+  „Als fraglich anzeigen“ (normal) / „Vorsorglich ausschließen“ (strict); intern bleibt `Strictness`. Neu in `Rules.evaluate`: bei strict wird
+  unbekannte/mehrdeutige Herkunft (auch Regel `.unclear`) zu „passt nicht“, Grund + „why.precaution“ bleibt sichtbar. Test
+  `testUnknownOriginPrecautionKeepsUncertaintyVisible`. Texte 8 Sprachen (q.strict.*, strict.*, profile.strict, why.precaution).
+
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
-2. (erledigt 17:30: Astra Runde 1 = Einigung.) Neu: Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich
+2. (gebaut 15.12. Teil 4, siehe oben) Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich
    ausschließen“ (Rules.swift, Tests, Texte) – nach grünem Prüflauf.
 3. (eingereicht 18:45 UTC durch Konto 1: Zeile `frage-design-zutatenklar-entwurf-1` in anfrage.txt, Auftrag + Soll-Kurzfassung in eingabe/; ein Gegenlesen-Lauf lief schon, darum kein eigener Start – Antwort kommt nach `docs/qualitaet/gegenlesen/frage-design-zutatenklar-entwurf-1.md`.) SOLL.md Nachtrag 18:35 (cznay1): Astra-Entwurfsauftrag `docs/qualitaet/gegenlesen/eingabe/design-zutatenklar-entwurf-auftrag.md`
    (≥ 2 eigene HTML-Varianten je Bildschirm + 1 Grundstil, ohne unsere Entwürfe, mit Soll, Marktführer-Bildern, Regeln 16:30/17:15/17:30/18:15 B),

@@ -13,8 +13,8 @@
 "q.welcome.b3" = "E-number lexicon, offline and free";
 "q.diets.title" = "How do you eat?";
 "q.diets.sub" = "You can pick several. This stays on your iPhone and is never sent anywhere.";
-"q.strict.title" = "How strict should I be?";
-"q.strict.sub" = "For some ingredients, interpretations differ. You can change this in your profile at any time.";
+"q.strict.title" = "What if the origin is unclear?";
+"q.strict.sub" = "Packs often don’t say where an ingredient comes from (for example gelatine without the animal). You can change this in your profile at any time.";
 "q.finish" = "See my check profile";
 "diet.halal" = "Halal";
 "diet.halal.sub" = "No pork, no alcohol, meat only if properly slaughtered";
@@ -28,10 +28,10 @@
 "diet.vegan" = "Vegan";
 "diet.vegan.sub" = "Nothing from animals at all, including milk, eggs and honey";
 "diet.vegan.short" = "V";
-"strict.normal" = "Common interpretation";
-"strict.normal.sub" = "What most interpretations allow counts as fitting, with a note.";
-"strict.strict" = "Strict";
-"strict.strict.sub" = "Anything disputed counts as unclear, for example alcohol as a carrier in flavorings.";
+"strict.normal" = "Show as unclear";
+"strict.normal.sub" = "Unclear origin shows as “unclear”. What most interpretations allow counts as fitting, with a note.";
+"strict.strict" = "Exclude to be safe";
+"strict.strict.sub" = "Unclear origin counts as “does not fit”; the reason stays visible. Disputed points such as alcohol as a carrier in flavorings count as unclear.";
 "plan.title" = "Your check profile";
 "plan.sub" = "This is how Listinta checks every ingredient list for you.";
 "plan.profile" = "WHAT YOU FOLLOW";
@@ -303,7 +303,7 @@
 "shelf.export.foot" = "Made with Listinta. Not a religious ruling; if in doubt, the seal and the manufacturer decide.";
 "profile.section.diets" = "I follow";
 "profile.diets.footer" = "At least one stays selected. Changes recheck all products right away, without a new photo. Your profile stays on your iPhone.";
-"profile.strict" = "Interpretation";
+"profile.strict" = "If the origin is unclear";
 "profile.badges" = "Badges";
 "paywall.headline" = "Listinta without limits";
 "paywall.sub" = "Your first %d checks are free. With a subscription you can check as many ingredient lists as you like. Lexicon, manufacturer questions and shelf always stay free.";
@@ -347,3 +347,4 @@
 "shelf.more" = "More";
 "shelf.kept" = "kept";
 "tab.home" = "Home";
+"why.precaution" = "Excluded to be safe because the origin is not known (your setting).";

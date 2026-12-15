@@ -202,6 +202,26 @@ final class Z2CoverageRulesTests: XCTestCase {
         XCTAssertEqual(eval(insect, .halal, .normal, topics: [.shellfish: .avoid]).verdict, .unclear, "anderer Punkt ändert nichts")
     }
 
+    func testUnknownOriginPrecautionKeepsUncertaintyVisible() {
+        // „Als fraglich anzeigen“: unbekannte Herkunft bleibt fraglich.
+        let unknown = item("Xqzvb")
+        XCTAssertEqual(eval(unknown, .halal, .normal).verdict, .unclear)
+        // „Vorsorglich ausschließen“: passt nicht, der Grund nennt die Vorsicht.
+        let precaution = eval(unknown, .halal, .strict)
+        XCTAssertEqual(precaution.verdict, .conflicts)
+        XCTAssertTrue(precaution.reason.contains(T("why.precaution")))
+        // Mehrdeutiger Tabelleneintrag (z. B. Gelatine ohne Tierart) ebenso.
+        let table = lexicon([entry("gel", keys: ["gelatine"], origins: [.pork, .beef], halal: .unclear)])
+        XCTAssertEqual(eval(item("Gelatine"), .halal, .normal, lexicon: table).verdict, .unclear)
+        XCTAssertEqual(eval(item("Gelatine"), .halal, .strict, lexicon: table).verdict, .conflicts)
+        // Angegebene Herkunft wird nie vorsorglich ausgeschlossen.
+        XCTAssertEqual(eval(item("Gelatine", source: .beef, stated: true), .vegetarian, .strict, lexicon: table).verdict, .conflicts)
+        XCTAssertEqual(eval(item("Xqzvb", source: .plant, stated: true), .halal, .strict).verdict, .fits)
+        // Eindeutiger Tabelleneintrag mit „fraglich“ (Herkunft bekannt, Regel offen) bleibt fraglich.
+        let known = lexicon([entry("x", keys: ["xstoff"], origins: [.plant], halal: .unclear)])
+        XCTAssertEqual(eval(item("Xstoff"), .halal, .strict, lexicon: known).verdict, .unclear)
+    }
+
     func testTopicChoiceIgnoredForUndisputedRules() {
         // Schwein ist nie strittig, auch wenn jemand "Insekten sind in Ordnung" gewählt hat.
         XCTAssertEqual(eval(item("Xqzvb", source: .pork, stated: true), topics: [.insect: .acceptable, .shellfish: .acceptable]).verdict, .conflicts)

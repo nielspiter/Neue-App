@@ -13,8 +13,8 @@
 "q.welcome.b3" = "Léxico de números E sin conexión y sin suscripción";
 "q.diets.title" = "¿Cómo comes?";
 "q.diets.sub" = "Puedes elegir varias. Este dato se queda en tu iPhone y nunca se envía.";
-"q.strict.title" = "¿Qué tan estricto debo ser?";
-"q.strict.sub" = "Para algunos ingredientes, las interpretaciones difieren. Puedes cambiarlo en el perfil cuando quieras.";
+"q.strict.title" = "¿Qué hacer si el origen no está claro?";
+"q.strict.sub" = "El envase a menudo no indica de dónde procede un ingrediente (por ejemplo, gelatina sin el animal). Puedes cambiarlo en el perfil cuando quieras.";
 "q.finish" = "Ver mi perfil de revisión";
 "diet.halal" = "Halal";
 "diet.halal.sub" = "Sin cerdo, sin alcohol, carne solo si se sacrificó correctamente";
@@ -28,10 +28,10 @@
 "diet.vegan" = "Vegano";
 "diet.vegan.sub" = "Nada de origen animal, tampoco leche, huevos ni miel";
 "diet.vegan.short" = "V";
-"strict.normal" = "Interpretación habitual";
-"strict.normal.sub" = "Lo que permiten la mayoría de las interpretaciones se acepta, con una nota.";
-"strict.strict" = "Estricto";
-"strict.strict.sub" = "Todo lo discutido se considera dudoso, por ejemplo el alcohol como soporte en los aromas.";
+"strict.normal" = "Mostrar como dudoso";
+"strict.normal.sub" = "Un origen poco claro aparece como «dudoso». Lo que permiten la mayoría de las interpretaciones se acepta, con una nota.";
+"strict.strict" = "Excluir por precaución";
+"strict.strict.sub" = "Un origen poco claro cuenta como «no encaja»; el motivo sigue visible. Lo discutido, como el alcohol como soporte en los aromas, cuenta como dudoso.";
 "plan.title" = "Tu perfil de revisión";
 "plan.sub" = "Así compara Listinta cada lista de ingredientes para ti.";
 "plan.profile" = "TE FIJAS EN";
@@ -303,7 +303,7 @@
 "shelf.export.foot" = "Creado con Listinta. No es un juicio religioso; en caso de duda, cuentan el sello y el fabricante.";
 "profile.section.diets" = "Me fijo en";
 "profile.diets.footer" = "Siempre queda al menos una elegida. Los cambios comparan de nuevo todas las revisiones al instante, sin foto nueva. Tu perfil se queda en el iPhone.";
-"profile.strict" = "Interpretación";
+"profile.strict" = "Si el origen no está claro";
 "profile.badges" = "Insignias";
 "paywall.headline" = "Listinta sin límites";
 "paywall.sub" = "Las primeras %d revisiones son gratis. Con la suscripción revisas todas las listas de ingredientes que quieras. El léxico, las preguntas a fabricantes y la estantería siempre siguen gratis.";
@@ -347,3 +347,4 @@
 "shelf.more" = "Más";
 "shelf.kept" = "guardado";
 "tab.home" = "Inicio";
+"why.precaution" = "Excluido por precaución porque el origen no se conoce (tu ajuste).";

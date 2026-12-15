@@ -13,8 +13,8 @@
 "q.welcome.b3" = "E-nummerlexicon, zonder internet en zonder abonnement";
 "q.diets.title" = "Hoe eet jij?";
 "q.diets.sub" = "Je kunt er meerdere kiezen. Dit blijft op je iPhone en wordt nooit verstuurd.";
-"q.strict.title" = "Hoe streng moet ik zijn?";
-"q.strict.sub" = "Bij sommige ingrediënten verschillen de opvattingen. Je kunt dit altijd in je profiel wijzigen.";
+"q.strict.title" = "Wat als de herkomst onduidelijk is?";
+"q.strict.sub" = "Op de verpakking staat vaak niet waar een ingrediënt vandaan komt (bijvoorbeeld gelatine zonder diersoort). Je kunt dit altijd in je profiel wijzigen.";
 "q.finish" = "Mijn controleprofiel bekijken";
 "diet.halal" = "Halal";
 "diet.halal.sub" = "Geen varkensvlees, geen alcohol, vlees alleen als het correct geslacht is";
@@ -28,10 +28,10 @@
 "diet.vegan" = "Veganistisch";
 "diet.vegan.sub" = "Helemaal niets van dieren, ook geen melk, eieren of honing";
 "diet.vegan.short" = "V";
-"strict.normal" = "Gangbare opvatting";
-"strict.normal.sub" = "Wat de meeste opvattingen toestaan, geldt als passend, met een opmerking.";
-"strict.strict" = "Streng";
-"strict.strict.sub" = "Alles wat omstreden is, geldt als twijfelachtig, bijvoorbeeld alcohol als drager in aroma's.";
+"strict.normal" = "Als twijfelachtig tonen";
+"strict.normal.sub" = "Onduidelijke herkomst verschijnt als „twijfelachtig”. Wat de meeste opvattingen toestaan, geldt als passend, met een opmerking.";
+"strict.strict" = "Voor de zekerheid uitsluiten";
+"strict.strict.sub" = "Onduidelijke herkomst geldt als „past niet”; de reden blijft zichtbaar. Omstreden punten zoals alcohol als drager in aroma’s gelden als twijfelachtig.";
 "plan.title" = "Jouw controleprofiel";
 "plan.sub" = "Zo vergelijkt Listinta elke ingrediëntenlijst voor jou.";
 "plan.profile" = "JIJ LET OP";
@@ -303,7 +303,7 @@
 "shelf.export.foot" = "Gemaakt met Listinta. Geen religieus oordeel; bij twijfel tellen keurmerk en fabrikant.";
 "profile.section.diets" = "Ik let op";
 "profile.diets.footer" = "Er blijft er minstens één gekozen. Wijzigingen vergelijken alle controles meteen opnieuw, zonder nieuwe foto. Je profiel blijft op je iPhone.";
-"profile.strict" = "Opvatting";
+"profile.strict" = "Bij onduidelijke herkomst";
 "profile.badges" = "Badges";
 "paywall.headline" = "Listinta zonder limiet";
 "paywall.sub" = "De eerste %d controles zijn gratis. Met het abonnement controleer je zoveel ingrediëntenlijsten als je wilt. Lexicon, vragen aan fabrikanten en schap blijven altijd gratis.";
@@ -347,3 +347,4 @@
 "shelf.more" = "Meer";
 "shelf.kept" = "bewaard";
 "tab.home" = "Start";
+"why.precaution" = "Voor de zekerheid uitgesloten, omdat de herkomst niet bekend is (jouw instelling).";
