@@ -26,6 +26,9 @@ struct StartView: View {
                     } else {
                         todayField
                         LearnPulse(cards: cards, exam: exam)
+                        if let focus = Repetition.focusSubject(cards) {
+                            focusField(focus.subject, focus.cards)
+                        }
                         deckList
                     }
                     Text(T("disclaimer.short"))
@@ -62,6 +65,24 @@ struct StartView: View {
                 .buttonStyle(.primary)
                 .padding(.top, 10)
             }
+        }
+        .bogenFeld(padding: 18)
+    }
+
+    /// „Gezielt üben“ (Astra-Runde 1): das Fach mit den meisten zuletzt falschen Karten.
+    private func focusField(_ subject: String, _ weak: [StudyCard]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("start.focus")).font(.headline).foregroundStyle(Palette.ink)
+            HStack(spacing: 10) {
+                ErrorTrail(answers: Repetition.errorTrail(cards, subject: subject), size: 14)
+                Text(T("start.focus.body", Subjects.title(subject), weak.count))
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.muted)
+            }
+            Button(T("start.focus.button")) {
+                session = LearnSession(cards: Array(weak.prefix(max(10, goal * 3))))
+            }
+            .buttonStyle(.primary)
         }
         .bogenFeld(padding: 18)
     }

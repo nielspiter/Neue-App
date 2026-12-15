@@ -118,6 +118,8 @@ final class StudyCard {
     var lastSeen: Date?
     var timesRight: Int = 0
     var timesWrong: Int = 0
+    /// Letzte Antwort (für die Fehlerspur): -1 = noch nie, 0 = nochmal, 1 = unsicher, 2 = sicher.
+    var lastAnswer: Int = -1
 
     var isQuestion: Bool { options.count == 5 }
 

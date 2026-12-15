@@ -95,4 +95,19 @@ final class MedizinWissenTests: XCTestCase {
         XCTAssertEqual(lines.count, 2 + deck.cards.count)
         XCTAssertTrue(lines.dropFirst(2).allSatisfy { $0.split(separator: "\t", omittingEmptySubsequences: false).count == 2 })
     }
+
+    /// Fehlerspur und „Gezielt üben“ (Astra-Runde 1).
+    func testErrorTrailAndFocus() throws {
+        let deck = try demo().makeDeck(photos: [], now: day("2026-12-14 08:00"))
+        XCTAssertNil(Repetition.focusSubject(deck.cards))
+        let answers: [Repetition.Answer] = [.sure, .again, .unsure, .again, .sure, .sure, .again]
+        for (i, answer) in answers.enumerated() {
+            Repetition.apply(answer, to: deck.cards[i], now: day("2026-12-14 09:0\(i)"), calendar: calendar)
+        }
+        let trail = Repetition.errorTrail(deck.cards, subject: deck.subject)
+        XCTAssertEqual(trail, [.again, .unsure, .again, .sure, .sure, .again]) // älteste links, höchstens 6
+        let focus = try XCTUnwrap(Repetition.focusSubject(deck.cards))
+        XCTAssertEqual(focus.subject, deck.subject)
+        XCTAssertEqual(focus.cards.count, 3)
+    }
 }

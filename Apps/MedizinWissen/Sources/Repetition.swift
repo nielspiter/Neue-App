@@ -44,6 +44,24 @@ enum Repetition {
         card.due = nextDue(box: card.box, now: now, exam: exam, calendar: calendar)
         card.lastSeen = now
         if answer == .again { card.timesWrong += 1 } else { card.timesRight += 1 }
+        card.lastAnswer = answer == .again ? 0 : (answer == .unsure ? 1 : 2)
+    }
+
+    /// Fehlerspur (Astra-Runde 1): die letzten `count` Antworten eines Fachs, älteste zuerst (je Karte die letzte Antwort).
+    static func errorTrail(_ cards: [StudyCard], subject: String, count: Int = 6) -> [Answer] {
+        let seen = cards.filter { ($0.deck?.subject ?? "other") == subject && $0.lastAnswer >= 0 && $0.lastSeen != nil }
+            .sorted { $0.lastSeen! > $1.lastSeen! }
+            .prefix(count)
+        return seen.reversed().map { $0.lastAnswer == 0 ? .again : ($0.lastAnswer == 1 ? .unsure : .sure) }
+    }
+
+    /// „Gezielt üben“: das Fach mit den meisten Karten, deren letzte Antwort falsch war (mind. 2), samt diesen Karten.
+    static func focusSubject(_ cards: [StudyCard]) -> (subject: String, cards: [StudyCard])? {
+        let weak = cards.filter { $0.lastAnswer == 0 }
+        let groups = Dictionary(grouping: weak) { $0.deck?.subject ?? "other" }
+        guard let best = groups.max(by: { $0.value.count < $1.value.count || ($0.value.count == $1.value.count && $0.key > $1.key) }),
+              best.value.count >= 2 else { return nil }
+        return (best.key, best.value.sorted { $0.timesWrong > $1.timesWrong })
     }
 
     /// Fallfrage mit zweiter Chance: gleich richtig = sicher, im zweiten Versuch richtig = unsicher, sonst nochmal.

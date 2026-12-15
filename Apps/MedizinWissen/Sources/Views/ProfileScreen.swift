@@ -2,9 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Ich“: Prüfungskarte oben (Datum, Tagesziel), Sprache, dann Abo, Datenschutz, Hilfe aus dem Kern.
+/// „Ich“: Prüfungskarte oben (Datum, Tagesziel), Fehlerspur je Fach (Astra-Runde 1), Sprache, dann Abo, Datenschutz, Hilfe aus dem Kern.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
+    @Query private var cards: [StudyCard]
     @AppStorage(AppSprache.key) private var language = ""
     @AppStorage(StudyPlan.minutesKey) private var minutes = 20
     @State private var hasExam = StudyPlan.exam() != nil
@@ -25,6 +26,26 @@ struct ProfileScreen: View {
                     Text(T("profile.plan"))
                 } footer: {
                     Text(T("profile.plan.footer"))
+                }
+                Section {
+                    let subjects = Array(Set(cards.filter { $0.lastAnswer >= 0 }.map { $0.deck?.subject ?? "other" })).sorted()
+                    if subjects.isEmpty {
+                        Text(T("profile.trail.empty")).foregroundStyle(Palette.muted)
+                    }
+                    ForEach(subjects, id: \.self) { subject in
+                        let trail = Repetition.errorTrail(cards, subject: subject)
+                        HStack {
+                            Text(Subjects.title(subject)).foregroundStyle(Palette.ink)
+                            Spacer()
+                            ErrorTrail(answers: trail, size: 16)
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(T("profile.trail.a11y", Subjects.title(subject), trail.filter { $0 != .again }.count, trail.count))
+                    }
+                } header: {
+                    Text(T("profile.trail"))
+                } footer: {
+                    Text(T("profile.trail.footer"))
                 }
                 Section {
                     Picker(T("profile.language"), selection: $language) {

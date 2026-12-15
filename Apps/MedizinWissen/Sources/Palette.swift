@@ -82,3 +82,19 @@ struct Kaestchen: View {
         .accessibilityHidden(true)
     }
 }
+
+/// Fehlerspur (Astra-Runde 1): letzte Antworten als kleine Kästchen, älteste links – gewusst = Haken (Akzent, unsicher heller), nochmal = Kreuz (Rot).
+struct ErrorTrail: View {
+    let answers: [Repetition.Answer]
+    var size: CGFloat = 16
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(Array(answers.enumerated()), id: \.offset) { _, answer in
+                Kaestchen(state: answer == .again ? .wrong : .crossed, size: size)
+                    .opacity(answer == .unsure ? 0.5 : 1)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
