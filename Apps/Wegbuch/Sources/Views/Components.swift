@@ -363,18 +363,38 @@ struct BlockButton: View {
 struct OdometerField: View {
     let title: String
     @Binding var value: Double?
+    /// Mit Kamera-Knopf (Tacho-Foto, nur auf dem Gerät gelesen); `scanHint` = erwarteter Stand.
+    var scannable = false
+    var scanHint: Double?
+    @State private var scanNote: String?
+
+    init(title: String, value: Binding<Double?>, scannable: Bool = false, scanHint: Double? = nil) {
+        self.title = title
+        self._value = value
+        self.scannable = scannable
+        self.scanHint = scanHint
+    }
 
     var body: some View {
-        HStack {
-            Text(title).weg(.body)
-            Spacer()
-            TextField("0", value: $value, format: .number.precision(.fractionLength(0)))
-                .keyboardType(.numberPad)
-                .multilineTextAlignment(.trailing)
-                .font(W.font(.rowTitle).monospacedDigit())
-                .frame(maxWidth: 140)
-            // Buchfalz: kleine Einheit in Nebentextgrau wie bei KmField.
-            Text("km").weg(.note).foregroundStyle(W.mute)
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(title).weg(.body)
+                Spacer()
+                TextField("0", value: $value, format: .number.precision(.fractionLength(0)))
+                    .keyboardType(.numberPad)
+                    .multilineTextAlignment(.trailing)
+                    .font(W.font(.rowTitle).monospacedDigit())
+                    .frame(maxWidth: 140)
+                // Buchfalz: kleine Einheit in Nebentextgrau wie bei KmField.
+                Text("km").weg(.note).foregroundStyle(W.mute)
+                if scannable {
+                    OdoScanButton(value: $value, hint: scanHint, note: $scanNote, iconOnly: true)
+                }
+            }
+            if let scanNote {
+                Text(scanNote).weg(.note).foregroundStyle(W.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 }

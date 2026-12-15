@@ -2,3 +2,4 @@
 "NSLocationWhenInUseUsageDescription" = "Kilovia détecte vos trajets et ajoute départ, arrivée, heure et kilomètres comme trajet à trier. Les points de position sont effacés après le trajet.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Avec « Toujours », Kilovia détecte les trajets même app fermée. Seuls départ, arrivée, heure et kilomètres sont enregistrés sur cet iPhone ; les points de position sont effacés après le trajet. Désactivable dans Plus.";
 "NSMotionUsageDescription" = "Kilovia utilise le capteur de mouvement pour savoir si vous êtes en voiture, afin que la marche et le vélo ne comptent pas comme trajets.";
+"NSCameraUsageDescription" = "Kilovia lit le kilométrage sur une photo de votre compteur. La photo est traitée uniquement sur cet iPhone, ni enregistrée ni envoyée.";

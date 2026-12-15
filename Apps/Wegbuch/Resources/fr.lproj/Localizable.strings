@@ -72,7 +72,10 @@
 "odo.value" = "Compteur";
 "odo.known" = "Dernier connu : %@ km";
 "odo.inconsistent" = "Inférieur au dernier relevé connu. Vérifiez.";
-"odo.photoLater" = "La lecture par photo arrivera plus tard ; vous confirmez toujours le chiffre vous-même.";
+"odo.scan" = "Photographier le compteur";
+"odo.scan.read" = "Lu : %@ km – vérifiez";
+"odo.scan.none" = "Aucun nombre reconnu – saisissez-le";
+"odo.scan.privacy" = "La photo du compteur est lue uniquement sur cet iPhone, ni enregistrée ni envoyée. Vous confirmez toujours le nombre vous-même.";
 "record.since" = "En cours depuis";
 "record.start" = "Démarrer";
 "record.stop" = "Terminer";

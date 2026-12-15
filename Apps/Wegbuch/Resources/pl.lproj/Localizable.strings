@@ -72,7 +72,10 @@
 "odo.value" = "Stan licznika";
 "odo.known" = "Ostatni znany: %@ km";
 "odo.inconsistent" = "Mniejszy niż ostatni znany stan. Sprawdź.";
-"odo.photoLater" = "Odczyt ze zdjęcia pojawi się później; liczbę zawsze potwierdzasz samodzielnie.";
+"odo.scan" = "Zrób zdjęcie licznika";
+"odo.scan.read" = "Odczytano: %@ km – sprawdź";
+"odo.scan.none" = "Nie rozpoznano liczby – wpisz ją";
+"odo.scan.privacy" = "Zdjęcie licznika jest odczytywane tylko na tym iPhonie, nie jest zapisywane ani wysyłane. Liczbę zawsze potwierdzasz sam.";
 "record.since" = "Trwa od";
 "record.start" = "Start";
 "record.stop" = "Zakończ";

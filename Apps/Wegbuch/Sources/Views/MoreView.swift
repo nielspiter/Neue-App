@@ -671,8 +671,11 @@ struct FirstSetupView: View {
                         Text(readAt.formatted(.dateTime.day().month(.abbreviated).year().locale(WegLanguage.locale)))
                             .weg(.note).monospacedDigit().foregroundStyle(W.mute)
                     } content: {
-                        KmField(input: $odo, caption: T("setup.odo.now"), note: T("setup.odo.hint"), fold: false,
-                                focus: $odoFocus)
+                        VStack(alignment: .leading, spacing: 4) {
+                            KmField(input: $odo, caption: T("setup.odo.now"), note: T("setup.odo.hint"), fold: false,
+                                    focus: $odoFocus)
+                            OdoScanRow(value: $odo, hint: nil)
+                        }
                     }
                 }
                 .padding(.horizontal, 16)

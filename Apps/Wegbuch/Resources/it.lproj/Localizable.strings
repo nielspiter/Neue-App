@@ -72,7 +72,10 @@
 "odo.value" = "Chilometraggio";
 "odo.known" = "Ultimo noto: %@ km";
 "odo.inconsistent" = "Inferiore all'ultima lettura. Controlla.";
-"odo.photoLater" = "La lettura da foto arriverà più avanti; confermi sempre tu il numero.";
+"odo.scan" = "Fotografa il contachilometri";
+"odo.scan.read" = "Letto: %@ km – controlla";
+"odo.scan.none" = "Nessun numero riconosciuto – inseriscilo";
+"odo.scan.privacy" = "La foto del contachilometri viene letta solo su questo iPhone, senza essere salvata né inviata. Il numero lo confermi sempre tu.";
 "record.since" = "In corso dalle";
 "record.start" = "Inizia";
 "record.stop" = "Termina";

@@ -72,7 +72,10 @@
 "odo.value" = "Kilometerstand";
 "odo.known" = "Zuletzt bekannt: %@ km";
 "odo.inconsistent" = "Kleiner als der zuletzt bekannte Stand. Bitte prüfen.";
-"odo.photoLater" = "Ablesen per Foto folgt in einer späteren Fassung; die Zahl bestätigen Sie immer selbst.";
+"odo.scan" = "Tacho fotografieren";
+"odo.scan.read" = "Gelesen: %@ km – bitte prüfen";
+"odo.scan.none" = "Keine Zahl erkannt – bitte eintippen";
+"odo.scan.privacy" = "Das Tacho-Foto wird nur auf diesem iPhone gelesen, weder gespeichert noch gesendet. Die Zahl bestätigen Sie immer selbst.";
 "record.since" = "Läuft seit";
 "record.start" = "Fahrt starten";
 "record.stop" = "Fahrt beenden";

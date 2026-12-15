@@ -2,3 +2,4 @@
 "NSLocationWhenInUseUsageDescription" = "Kilovia herkent je ritten en zet begin, bestemming, tijd en kilometers als open rit in de inbox. De losse locatiepunten worden na de rit gewist.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Met „Altijd” herkent Kilovia ritten ook als de app gesloten is. Alleen begin, bestemming, tijd en kilometers worden op deze iPhone bewaard; locatiepunten worden na de rit gewist. Uit te zetten via Meer.";
 "NSMotionUsageDescription" = "Kilovia gebruikt de bewegingssensor om te zien of je in de auto zit, zodat wandelen en fietsen niet als rit tellen.";
+"NSCameraUsageDescription" = "Kilovia leest de kilometerstand uit een foto van je teller. De foto wordt alleen op deze iPhone verwerkt, niet bewaard en niet verstuurd.";

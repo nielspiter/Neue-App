@@ -72,7 +72,10 @@
 "odo.value" = "Odometer";
 "odo.known" = "Last known: %@ km";
 "odo.inconsistent" = "Lower than the last known reading. Please check.";
-"odo.photoLater" = "Reading by photo will follow in a later version; you always confirm the number yourself.";
+"odo.scan" = "Photograph odometer";
+"odo.scan.read" = "Read: %@ km – please check";
+"odo.scan.none" = "No number recognised – please type it in";
+"odo.scan.privacy" = "The odometer photo is read only on this iPhone, neither saved nor sent. You always confirm the number yourself.";
 "record.since" = "Running since";
 "record.start" = "Start trip";
 "record.stop" = "End trip";

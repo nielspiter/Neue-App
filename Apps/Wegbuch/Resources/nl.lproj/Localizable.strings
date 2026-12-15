@@ -72,7 +72,10 @@
 "odo.value" = "Kilometerstand";
 "odo.known" = "Laatst bekend: %@ km";
 "odo.inconsistent" = "Lager dan de laatst bekende stand. Controleer.";
-"odo.photoLater" = "Aflezen via foto volgt later; je bevestigt het getal altijd zelf.";
+"odo.scan" = "Teller fotograferen";
+"odo.scan.read" = "Gelezen: %@ km – controleer dit";
+"odo.scan.none" = "Geen getal herkend – typ het in";
+"odo.scan.privacy" = "De foto van de teller wordt alleen op deze iPhone gelezen, niet bewaard en niet verstuurd. Het getal bevestig je altijd zelf.";
 "record.since" = "Loopt sinds";
 "record.start" = "Starten";
 "record.stop" = "Beëindigen";

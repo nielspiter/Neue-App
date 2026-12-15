@@ -2,3 +2,4 @@
 "NSLocationWhenInUseUsageDescription" = "Kilovia detects your trips and adds start, destination, time and kilometres as an open trip to your inbox. The individual location points are deleted after the trip.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "With “Always”, Kilovia detects trips even when the app is closed. Only start, destination, time and kilometres are saved on this iPhone; location points are deleted after the trip. You can switch it off in More.";
 "NSMotionUsageDescription" = "Kilovia uses the motion sensor to tell whether you are in a car, so walks and bike rides do not count as trips.";
+"NSCameraUsageDescription" = "Kilovia reads the odometer reading from a photo of your dashboard. The photo is processed only on this iPhone, not saved and not sent.";

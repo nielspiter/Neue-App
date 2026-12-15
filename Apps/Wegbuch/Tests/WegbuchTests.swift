@@ -761,4 +761,36 @@ final class WegbuchTests: XCTestCase {
         XCTAssertTrue(p.interval.contains(date(2026, 3, 31, 22)))
         XCTAssertFalse(p.interval.contains(date(2026, 4, 1, 1)))
     }
+
+    // MARK: Tacho-Foto (Zahl aus erkannten Zeilen wählen)
+
+    func testOdoReadPrefersLongWholeNumberOverTripMeter() {
+        let lines: [(String, Float)] = [("TRIP A 123.4 km", 0.95), ("ODO 48 215 km", 0.8), ("12:30", 0.99)]
+        XCTAssertEqual(OdoRead.pick(lines, hint: nil), 48215)
+    }
+
+    func testOdoReadStripsSeparatorsAndDropsDecimals() {
+        XCTAssertEqual(OdoRead.pick([("48.215", 0.9)], hint: nil), 48215)
+        XCTAssertEqual(OdoRead.pick([("48\u{2009}215 km", 0.9)], hint: nil), 48215)
+        XCTAssertEqual(OdoRead.pick([("1.234,5", 0.9)], hint: nil), 1234)
+        XCTAssertEqual(OdoRead.pick([("048215", 0.9)], hint: nil), 48215)
+    }
+
+    func testOdoReadRejectsWrongLengthsAndNoise() {
+        XCTAssertNil(OdoRead.pick([("12:30", 0.9), ("21,5 °C", 0.9), ("12345678", 0.9), ("D", 0.9)], hint: nil))
+        XCTAssertNil(OdoRead.pick([], hint: 1000))
+    }
+
+    func testOdoReadPicksClosestNotBelowHint() {
+        let lines: [(String, Float)] = [("47999", 1.0), ("48190", 0.95), ("48215", 0.6), ("49100", 0.9), ("123.4", 0.9)]
+        XCTAssertEqual(OdoRead.pick(lines, hint: 48200), 48215)
+    }
+
+    func testOdoReadOutsideWindowFallsBackOrGivesUp() {
+        // Nichts innerhalb +5.000 km: irgendeine Zahl darüber, sonst nichts (Tacho läuft nicht rückwärts).
+        XCTAssertEqual(OdoRead.pick([("30000", 0.9), ("2500", 0.99)], hint: 10000), 30000)
+        XCTAssertNil(OdoRead.pick([("30000", 0.9)], hint: 50000))
+        // Ohne erwarteten Stand entscheidet bei gleicher Länge die Sicherheit.
+        XCTAssertEqual(OdoRead.pick([("12345", 0.4), ("54321", 0.9)], hint: nil), 54321)
+    }
 }

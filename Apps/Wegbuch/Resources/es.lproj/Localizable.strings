@@ -72,7 +72,10 @@
 "odo.value" = "Kilometraje";
 "odo.known" = "Último conocido: %@ km";
 "odo.inconsistent" = "Menor que la última lectura. Revisa.";
-"odo.photoLater" = "La lectura por foto llegará más adelante; tú siempre confirmas el número.";
+"odo.scan" = "Fotografiar el cuentakilómetros";
+"odo.scan.read" = "Leído: %@ km – revísalo";
+"odo.scan.none" = "No se reconoció ningún número – escríbelo";
+"odo.scan.privacy" = "La foto del cuentakilómetros se lee solo en este iPhone, sin guardarse ni enviarse. El número lo confirmas siempre tú.";
 "record.since" = "En curso desde";
 "record.start" = "Iniciar";
 "record.stop" = "Terminar";

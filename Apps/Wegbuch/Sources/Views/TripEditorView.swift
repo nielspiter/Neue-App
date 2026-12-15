@@ -104,8 +104,12 @@ struct TripEditorView: View {
                     routeSection
                 }
                 Section(T("editor.odometer")) {
-                    OdometerField(title: T("field.odoStart"), value: $trip.odoStart).listRowBackground(highlight(.odoStart))
-                    OdometerField(title: T("field.odoEnd"), value: $trip.odoEnd).listRowBackground(highlight(.odoEnd))
+                    OdometerField(title: T("field.odoStart"), value: $trip.odoStart, scannable: true,
+                                  scanHint: Rules.odoBefore(trip, trips: store.trips, readings: store.readings))
+                        .listRowBackground(highlight(.odoStart))
+                    OdometerField(title: T("field.odoEnd"), value: $trip.odoEnd, scannable: true,
+                                  scanHint: trip.odoStart ?? Rules.odoBefore(trip, trips: store.trips, readings: store.readings))
+                        .listRowBackground(highlight(.odoEnd))
                     if Rules.odometerProblem(trip) {
                         Text(T("editor.odoProblem"))
                             .weg(.noteStrong)
@@ -330,6 +334,7 @@ struct OdometerSheet: View {
                 Section {
                     KmField(input: $value, caption: T("odo.value"))
                         .padding(.vertical, 6)
+                    OdoScanRow(value: $value, hint: store.suggestedOdoStart(vehicleID: store.activeVehicleID))
                 } footer: {
                     if let known = store.suggestedOdoStart(vehicleID: store.activeVehicleID) {
                         Text(T("odo.known", known.odo))
@@ -344,7 +349,7 @@ struct OdometerSheet: View {
                         .background(W.ac2, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
                 Section {
-                    Text(T("odo.photoLater")).weg(.note).foregroundStyle(W.mute)
+                    Text(T("odo.scan.privacy")).weg(.note).foregroundStyle(W.mute)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -385,6 +390,7 @@ struct RecordSheet: View {
                     Section {
                         KmField(input: $odo, caption: T("field.odoEnd"))
                             .padding(.vertical, 6)
+                        OdoScanRow(value: $odo, hint: running.odoStart ?? store.suggestedOdoStart(vehicleID: store.activeVehicleID))
                         TextField(T("field.to"), text: $destination)
                     }
                     Section {
@@ -402,6 +408,7 @@ struct RecordSheet: View {
                     Section {
                         KmField(input: $odo, caption: T("field.odoStart"))
                             .padding(.vertical, 6)
+                        OdoScanRow(value: $odo, hint: store.suggestedOdoStart(vehicleID: store.activeVehicleID))
                     } footer: {
                         Text(T("record.hint"))
                     }
