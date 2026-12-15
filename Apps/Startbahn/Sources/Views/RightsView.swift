@@ -114,6 +114,17 @@ struct RightsDetailView: View {
                     Text(T("rights.perPerson") + (r.reduced ? " · " + T("rights.reduced", Double(r.tier).money()) : ""))
                         .font(Typo.text(13)).foregroundStyle(Palette.muted)
                 }
+                // Verbesserung Astra Runde 2: offene Ursache direkt unter dem Betrag, nicht erst in der Liste.
+                if case .depends = r.verdict {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("rights.causeOpen")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
+                        Text(T("rights.causeOpenText")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.top, 10)
+                }
 
                 SectionRow(title: T("rights.why"))
                 ForEach(Array(r.checks.enumerated()), id: \.offset) { i, c in
@@ -127,9 +138,6 @@ struct RightsDetailView: View {
                                 .foregroundStyle(c.passed == true ? Palette.good : c.passed == false ? Palette.signal : Palette.ink)
                         }
                     }
-                }
-                if case .depends = r.verdict {
-                    Text(T("rights.askNote")).font(Typo.text(12)).foregroundStyle(Palette.muted).padding(.bottom, 6)
                 }
 
                 SectionRow(title: T("rights.deadline"), trailing: r.deadline.formatted(.dateTime.day().month(.twoDigits).year().locale(AppLang.locale)))

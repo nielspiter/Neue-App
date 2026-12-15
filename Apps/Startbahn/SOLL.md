@@ -1,4 +1,4 @@
-# Soll-Konzept: Startbahn (Flug-Tracker mit Fluggastrechte-Prüfer)
+# Soll-Konzept: Avinota (Arbeitsname Startbahn; Flug-Tracker mit Fluggastrechte-Prüfer)
 
 Stand: 14.12.2026 · Leitbild: Flighty (`LEITBILD.md`) · Code-Stand: Gerüst mit Beispieldaten (ungeprüft kompiliert) · Punktzahl: keine · Vermerk: Vorsprung ungeprüft
 
@@ -66,7 +66,7 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
   Prüfung blind durch Unter-Agent und Astra.
 
 ## Grundstil leicht und modern (Inhaber 14.12.2026, SOLL.md Nachträge 22:55 und 23:00, Sperrkriterium)
-- Hell und luftig wie eine aktuelle Spitzen-App (Bezug Cal AI): reines Weiß #FFFFFF, kühles Hellgrau #F3F5F9 für Flächen, ein Akzent Kobalt #2459FF,
-  Koralle #F0483E nur für Verspätung und Geld; große leichte Zahlen, feine Linien, dezente Schatten, sanft gerundet (18 pt).
+- Grundstil „Taktlinie“ (gemeinsamer Platz 1 mit Astra, 15.12.): Grund #F7F9FC, Karten weiß, ein Akzent Himbeere #C8175F, Dunkelgrün #087052 nur für gute Zustände;
+  Onest (Text) / Outfit (Zahlen, Titel); große leichte Zeiten mit Zweistrich-Doppelpunkt; Umstieg als maßstäbliche Zeitachse; feine Linien, dezente Schatten.
 - Verboten: Beige/Creme/Papier, Serifen-Titel, Stempel, dunkle Bänder und Kästen, dicke Rahmen, Retro/Etiketten. Runde 1 „Bordkarte“ ist deshalb ersetzt (`entwuerfe/alt/`).
 - Prüfung: `entwuerfe/gen2.py` prüft den Hintergrund automatisch gegen den Beige-Bereich; Blindfrage „leicht und modern? KI-/Claude-Look?“ an Unter-Agent und Astra.

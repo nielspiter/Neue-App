@@ -1,4 +1,4 @@
-# Startbahn: Store-Paket (Entwurf, Stand 14.12.2026)
+# Avinota (Arbeitsordner Apps/Startbahn): Store-Paket (Entwurf, Stand 15.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
 Grundlage: App-Stand `claude/flugtracker-leitbild` (noch ohne Prüflauf), `SOLL.md`.
@@ -10,7 +10,7 @@ Längen nachgezählt mit `len()`: Name/Untertitel ≤ 30, Werbetext ≤ 170, Sti
 
 ## Deutsch
 
-**Name (25):** Startbahn: Flüge & Rechte
+**Name (23):** Avinota: Flüge & Rechte
 
 **Untertitel (29):** Flüge, Umstieg, Entschädigung
 
@@ -19,7 +19,7 @@ Längen nachgezählt mit `len()`: Name/Untertitel ≤ 30, Werbetext ≤ 170, Sti
 **Stichwörter (88):** flug,flugstatus,verspätung,entschädigung,fluggastrechte,eu261,logbuch,umstieg,gate,reise
 
 **Beschreibung:**
-Startbahn ordnet Ihre Flüge – und sagt Ihnen bei Verspätung, was Ihnen zusteht.
+Avinota ordnet Ihre Flüge – und sagt Ihnen bei Verspätung, was Ihnen zusteht.
 
 NÄCHSTER ABFLUG AUF EINEN BLICK
 Abflugzeit groß wie auf der Anzeigetafel, darunter Ihre Bordkarte mit Gate, Sitz und Terminal. Bei Umstieg zeigt ein Zeitstreifen, wie viel Puffer bleibt.
@@ -28,7 +28,7 @@ FLUG EINTRAGEN
 Flugnummer und Tag, fertig. Oder von Hand mit Start, Ziel und Zeit.
 
 FLUGGASTRECHTE-PRÜFER (IMMER GRATIS)
-Kam Ihr Flug 3 Stunden später an, wurde er annulliert oder wurden Sie nicht mitgenommen? Startbahn rechnet nach EU-Verordnung 261 aus, ob voraussichtlich 250, 400 oder 600 € pro Person zustehen – mit Begründung, Frist und einem fertigen Schreiben an die Airline. Ohne Portal, ohne Anteil am Geld. Keine Rechtsberatung.
+Kam Ihr Flug 3 Stunden später an, wurde er annulliert oder wurden Sie nicht mitgenommen? Avinota rechnet nach EU-Verordnung 261 aus, ob voraussichtlich 250, 400 oder 600 € pro Person zustehen – mit Begründung, Frist und einem fertigen Schreiben an die Airline. Ohne Portal, ohne Anteil am Geld. Keine Rechtsberatung.
 
 LOGBUCH
 Flüge, Kilometer, Stunden in der Luft, Flughäfen, Länder und Airlines. Mit Plus als Tabelle teilen.
@@ -38,7 +38,7 @@ Kein Konto, keine Werbung, kein Zugriff auf Ihr Postfach. Ihre Flüge werden nur
 
 Hinweis zur ersten Fassung: Flugzeiten kommen noch nicht automatisch; Beispielflüge sind als „Beispiel“ gekennzeichnet.
 
-Gratis: 3 kommende Flüge, Rechte-Prüfer und Logbuch. Startbahn Plus (Jahr oder Monat, 7 Tage gratis testen): unbegrenzt viele Flüge, Erinnerungen vor Abflug, Logbuch-Export. Kein Wochenabo. Kündbar jederzeit in den iPhone-Einstellungen.
+Gratis: 3 kommende Flüge, Rechte-Prüfer und Logbuch. Avinota Plus (Jahr oder Monat, 7 Tage gratis testen): unbegrenzt viele Flüge, Erinnerungen vor Abflug, Logbuch-Export. Kein Wochenabo. Kündbar jederzeit in den iPhone-Einstellungen.
 
 In 8 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch.
 
@@ -46,7 +46,7 @@ In 8 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugies
 
 ## English
 
-**Name (27):** Startbahn: Flights & Rights
+**Name (25):** Avinota: Flights & Rights
 
 **Untertitel (29):** Flights, connections, payouts
 
@@ -55,7 +55,7 @@ In 8 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugies
 **Stichwörter (86):** flight,status,delay,compensation,passenger,rights,eu261,logbook,connection,gate,travel
 
 **Description:**
-Startbahn keeps your flights in order – and tells you what you are owed when you are delayed.
+Avinota keeps your flights in order – and tells you what you are owed when you are delayed.
 
 NEXT DEPARTURE AT A GLANCE
 Departure time large, like on the airport board, with your boarding pass below: gate, seat and terminal. For connections, a time strip shows how much buffer is left.
@@ -64,7 +64,7 @@ ADD A FLIGHT
 Flight number and day, done. Or by hand with origin, destination and time.
 
 PASSENGER RIGHTS CHECKER (ALWAYS FREE)
-Arrived 3 hours late, cancelled or denied boarding? Startbahn works out under EU Regulation 261 whether €250, €400 or €600 per person is likely due – with reasons, deadline and a ready letter to the airline. No claim portal, no cut of your money. Not legal advice.
+Arrived 3 hours late, cancelled or denied boarding? Avinota works out under EU Regulation 261 whether €250, €400 or €600 per person is likely due – with reasons, deadline and a ready letter to the airline. No claim portal, no cut of your money. Not legal advice.
 
 LOGBOOK
 Flights, kilometres, hours in the air, airports, countries and airlines. Share as a table with Plus.
@@ -74,7 +74,7 @@ No account, no ads, no access to your mailbox. Your flights are saved only in th
 
 Note on the first version: flight times are not fetched automatically yet; sample flights are marked “Sample”.
 
-Free: 3 upcoming flights, rights checker and logbook. Startbahn Plus (yearly or monthly, 7-day free trial): unlimited flights, reminders before departure, logbook export. No weekly plan. Cancel any time in iPhone Settings.
+Free: 3 upcoming flights, rights checker and logbook. Avinota Plus (yearly or monthly, 7-day free trial): unlimited flights, reminders before departure, logbook export. No weekly plan. Cancel any time in iPhone Settings.
 
 In 8 languages: German, English, French, Spanish, Italian, Portuguese, Dutch, Polish.
 
@@ -82,7 +82,7 @@ In 8 languages: German, English, French, Spanish, Italian, Portuguese, Dutch, Po
 
 ## Français
 
-**Name (26):** Startbahn : vols et droits
+**Name (24):** Avinota : vols et droits
 
 **Untertitel (25):** Vols, escales, indemnités
 
@@ -94,7 +94,7 @@ In 8 languages: German, English, French, Spanish, Italian, Portuguese, Dutch, Po
 
 ## Español
 
-**Name (28):** Startbahn: vuelos y derechos
+**Name (26):** Avinota: vuelos y derechos
 
 **Untertitel (30):** Vuelos, conexión, compensación
 
@@ -106,7 +106,7 @@ In 8 languages: German, English, French, Spanish, Italian, Portuguese, Dutch, Po
 
 ## Italiano
 
-**Name (25):** Startbahn: voli e diritti
+**Name (23):** Avinota: voli e diritti
 
 **Untertitel (27):** Voli, coincidenze, rimborso
 
@@ -118,7 +118,7 @@ In 8 languages: German, English, French, Spanish, Italian, Portuguese, Dutch, Po
 
 ## Português
 
-**Name (26):** Startbahn: voos e direitos
+**Name (24):** Avinota: voos e direitos
 
 **Untertitel (28):** Voos, ligações, indemnização
 
@@ -130,7 +130,7 @@ In 8 languages: German, English, French, Spanish, Italian, Portuguese, Dutch, Po
 
 ## Nederlands
 
-**Name (29):** Startbahn: vluchten & rechten
+**Name (27):** Avinota: vluchten & rechten
 
 **Untertitel (25):** Vluchten, overstap, claim
 
@@ -142,7 +142,7 @@ In 8 languages: German, English, French, Spanish, Italian, Portuguese, Dutch, Po
 
 ## Polski
 
-**Name (23):** Startbahn: loty i prawa
+**Name (21):** Avinota: loty i prawa
 
 **Untertitel (30):** Loty, przesiadki, rekompensata
 

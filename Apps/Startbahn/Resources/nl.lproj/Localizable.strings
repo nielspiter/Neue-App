@@ -1,4 +1,4 @@
-/* Startbahn – nl (erzeugt von strings_gen.py) */
+/* Avinota – nl (erzeugt von strings_gen.py) */
 "tab.flights" = "Vluchten";
 "tab.add" = "Zoeken";
 "tab.rights" = "Rechten";
@@ -25,13 +25,24 @@
 "flights.past" = "Recent gevlogen";
 "flights.check" = "€ %d nakijken";
 "flights.empty.title" = "Nog geen vlucht";
-"flights.empty.text" = "Voeg uw volgende vlucht toe met vluchtnummer en dag. Startbahn toont tijden, gate en overstap en controleert bij vertraging uw rechten.";
+"flights.empty.text" = "Voeg uw volgende vlucht toe met vluchtnummer en dag. Avinota toont tijden, gate en overstap en controleert bij vertraging uw rechten.";
 "conn.title" = "Overstap %@";
 "conn.walk" = "Looptijd";
 "conn.spare" = "Buffer %@";
 "conn.good" = "Overstap ruim";
 "conn.tight" = "Overstap krap";
 "conn.missed" = "Overstap in gevaar";
+"conn.arrive" = "Aankomst";
+"conn.atGate" = "bij de gate (geschat)";
+"conn.gateClose" = "Gate sluit (aanname)";
+"conn.assume" = "Aannames: %d min lopen, gate sluit %d min voor vertrek.";
+"detail.departure" = "Vertrek";
+"detail.arrival" = "Aankomst";
+"detail.asPlanned" = "zoals gepland";
+"detail.planned" = "gepland %@";
+"detail.arrTerminal" = "Aankomstterminal";
+"rights.causeOpen" = "Oorzaak nog onbekend";
+"rights.causeOpenText" = "De airline kan zich op buitengewone omstandigheden beroepen als zij de verstoring ondanks redelijke maatregelen niet kon voorkomen. De brief vraagt naar de reden.";
 "add.title" = "Vlucht toevoegen";
 "add.number" = "Vluchtnummer";
 "add.number.hint" = "bijv. LH 400";
@@ -170,7 +181,7 @@
 "sheet.never.3" = "Geen toegang tot uw mailbox";
 "remind.checkin" = "Morgen vertrekt u. Inchecken is meestal nu open.";
 "remind.soon" = "Vertrek om %@ over 3 uur";
-"paywall.headline" = "Startbahn Plus";
+"paywall.headline" = "Avinota Plus";
 "paywall.sub" = "De rechtencheck blijft altijd gratis.";
 "paywall.b.unlimited" = "Geplande vluchten";
 "paywall.b.reminders" = "Herinneringen voor vertrek";

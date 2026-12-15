@@ -7,7 +7,7 @@ import PhotoCore
 /// outlined · block, solid · plain · default, bold.
 enum AppRecipe {
     /// Keine Foto-KI, kein Proxy-Rezept: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
-    static let appID = "startbahn"
+    static let appID = "avinota"
 
     static let theme: Theme = Theme(
         accent: Palette.accent,
@@ -36,20 +36,20 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Startbahn",
+        displayName: "Avinota",
         theme: theme,
         freeScans: 0,
         subscriptions: SubscriptionConfig(
-            yearlyID: "startbahn.plus.yearly",
-            monthlyID: "startbahn.plus.monthly",
+            yearlyID: "avinota.plus.yearly",
+            monthlyID: "avinota.plus.monthly",
             trialDays: 7,
             sampleYearlyPrice: 19.99,
             sampleMonthlyPrice: 2.99
         ),
         legal: LegalLinks(
-            privacy: URL(string: "https://nielspiter.github.io/Neue-App/startbahn/privacy.html")!,
+            privacy: URL(string: "https://nielspiter.github.io/Neue-App/avinota/privacy.html")!,
             terms: LegalLinks.appleStandardTerms,
-            support: URL(string: "https://nielspiter.github.io/Neue-App/startbahn/support.html")
+            support: URL(string: "https://nielspiter.github.io/Neue-App/avinota/support.html")
         )
     )
 
@@ -85,22 +85,23 @@ enum AppRecipe {
     }
 }
 
-/// Grundstil „Höhenluft“ (Entwürfe Runde 2, SOLL.md 22:55 „leicht und modern“ und 23:00 „kein Beige“): reines Weiß, kühles Hellgrau
-/// für Flächen, Kobaltblau als einziger Akzent, Korallrot nur für Verspätung und Geld. Alle Farben nur hier (gleiche Rollen wie
-/// `entwuerfe/gen2.py`), damit ein Stilwechsel ohne Umbau geht. Runde 1 („Bordkarte“) liegt in `entwuerfe/alt/`.
+/// Grundstil „Taktlinie“ (gemeinsamer Platz 1 Claude + Astra, Runde 2; `entwuerfe/abstimmung.md`): fast weißes kühles Grau,
+/// Himbeere als einziger Akzent, Dunkelgrün nur für gute Zustände; Zeit als Markenzeichen (große leichte Ziffern, Zweistrich-Doppelpunkt,
+/// maßstäbliche Zeitachse). Alle Farben nur hier, damit ein Stilwechsel ohne Umbau geht. Ältere Stile: `entwuerfe/alt/`, `entwuerfe/auswahl.html`.
 enum Palette {
-    static let accent = dynamic(0x2459FF, 0x6E8FFF)
+    static let accent = dynamic(0xC8175F, 0xFF5C9A)
     static let onAccent = dynamic(0xFFFFFF, 0xFFFFFF)
-    static let ink = dynamic(0x0B1220, 0xEEF1F6)
-    static let signal = dynamic(0xF0483E, 0xFF6B62)
-    static let good = dynamic(0x12A06B, 0x3BC98F)
-    static let muted = dynamic(0x6B7385, 0x9AA3B5)
-    static let hair = dynamic(0xE4E8EF, 0x262C38)
-    static let tint = dynamic(0xEDF2FF, 0x1C2640)
-    static let signalTint = dynamic(0xFFECEB, 0x3A1C1C)
-    static let surface = dynamic(0xF3F5F9, 0x161A22)
-    static let paper = dynamic(0xFFFFFF, 0x0C0F14)
-    static let card = dynamic(0xFFFFFF, 0x12161D)
+    static let ink = dynamic(0x142338, 0xEEF2F8)
+    /// Verspätung und Geld: dieselbe Himbeere (ein Akzent), Text daneben sagt die Bedeutung.
+    static let signal = dynamic(0xC8175F, 0xFF5C9A)
+    static let good = dynamic(0x087052, 0x3CC79A)
+    static let muted = dynamic(0x58687D, 0x9AA8BB)
+    static let hair = dynamic(0xDCE3EC, 0x253041)
+    static let tint = dynamic(0xFCE8F0, 0x3A1A2A)
+    static let signalTint = dynamic(0xFCE8F0, 0x3A1A2A)
+    static let surface = dynamic(0xEEF2F7, 0x161C26)
+    static let paper = dynamic(0xF7F9FC, 0x0B0E14)
+    static let card = dynamic(0xFFFFFF, 0x121821)
     /// Ecken und Linien des Stils.
     static let radius: CGFloat = 18
     static let rule: CGFloat = 1

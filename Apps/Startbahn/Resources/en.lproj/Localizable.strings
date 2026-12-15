@@ -1,4 +1,4 @@
-/* Startbahn – en (erzeugt von strings_gen.py) */
+/* Avinota – en (erzeugt von strings_gen.py) */
 "tab.flights" = "Flights";
 "tab.add" = "Search";
 "tab.rights" = "Rights";
@@ -25,13 +25,24 @@
 "flights.past" = "Recently flown";
 "flights.check" = "Check €%d";
 "flights.empty.title" = "No flight yet";
-"flights.empty.text" = "Add your next flight with flight number and day. Startbahn shows times, gate and connection, and checks your rights if you are delayed.";
+"flights.empty.text" = "Add your next flight with flight number and day. Avinota shows times, gate and connection, and checks your rights if you are delayed.";
 "conn.title" = "Connection %@";
 "conn.walk" = "Walk";
 "conn.spare" = "Spare %@";
 "conn.good" = "Connection fine";
 "conn.tight" = "Connection tight";
 "conn.missed" = "Connection at risk";
+"conn.arrive" = "Arrival";
+"conn.atGate" = "at the gate (est.)";
+"conn.gateClose" = "Gate closes (assumed)";
+"conn.assume" = "Assumed: %d min walk, gate closes %d min before departure.";
+"detail.departure" = "Departure";
+"detail.arrival" = "Arrival";
+"detail.asPlanned" = "as scheduled";
+"detail.planned" = "scheduled %@";
+"detail.arrTerminal" = "Arrival terminal";
+"rights.causeOpen" = "Cause still open";
+"rights.causeOpenText" = "The airline can rely on extraordinary circumstances if it could not avoid the disruption despite reasonable measures. The letter asks for the reason.";
 "add.title" = "Add flight";
 "add.number" = "Flight number";
 "add.number.hint" = "e.g. LH 400";
@@ -116,14 +127,14 @@
 "rights.check.cause" = "Reason given by airline";
 "rights.ask" = "ask";
 "rights.askNote" = "The letter asks for the reason at the same time.";
-"rights.deadline" = "Deadline (Germany)";
+"rights.deadline" = "Deadline (guide value Germany)";
 "rights.deadlineNote" = "In Germany 3 years from the end of the year of the flight. Other countries have other deadlines.";
 "rights.copy" = "Copy letter to the airline";
 "rights.copied" = "Copied – paste it into the airline's form";
 "rights.markClaimed" = "Mark as claimed";
 "rights.unmarkClaimed" = "Not claimed after all";
 "rights.correct" = "Correct details";
-"rights.disclaimer" = "Not legal advice. The result is an estimate under EU Regulation 261/2004. Severe weather or air traffic control strikes usually rule out a claim.";
+"rights.disclaimer" = "Not legal advice. The result is an estimate under EU Regulation 261/2004. Whether extraordinary circumstances applied depends on the individual case.";
 "letter.delayed" = "arrived at the destination %@ late";
 "letter.cancelled" = "was cancelled";
 "letter.denied" = "left without me against my will (denied boarding)";
@@ -170,7 +181,7 @@
 "sheet.never.3" = "No access to your mailbox";
 "remind.checkin" = "You fly tomorrow. Check-in is usually open now.";
 "remind.soon" = "Departure at %@ in 3 hours";
-"paywall.headline" = "Startbahn Plus";
+"paywall.headline" = "Avinota Plus";
 "paywall.sub" = "The rights checker always stays free.";
 "paywall.b.unlimited" = "Upcoming flights";
 "paywall.b.reminders" = "Reminders before departure";

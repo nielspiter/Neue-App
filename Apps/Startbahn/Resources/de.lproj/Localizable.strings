@@ -1,4 +1,4 @@
-/* Startbahn – de (erzeugt von strings_gen.py) */
+/* Avinota – de (erzeugt von strings_gen.py) */
 "tab.flights" = "Flüge";
 "tab.add" = "Suche";
 "tab.rights" = "Rechte";
@@ -25,13 +25,24 @@
 "flights.past" = "Zuletzt geflogen";
 "flights.check" = "%d € prüfen";
 "flights.empty.title" = "Noch kein Flug";
-"flights.empty.text" = "Tragen Sie Ihren nächsten Flug mit Flugnummer und Tag ein. Startbahn zeigt Zeiten, Gate und Umstieg und prüft bei Verspätung Ihre Rechte.";
+"flights.empty.text" = "Tragen Sie Ihren nächsten Flug mit Flugnummer und Tag ein. Avinota zeigt Zeiten, Gate und Umstieg und prüft bei Verspätung Ihre Rechte.";
 "conn.title" = "Umstieg %@";
 "conn.walk" = "Weg";
 "conn.spare" = "Puffer %@";
 "conn.good" = "Umstieg gut";
 "conn.tight" = "Umstieg knapp";
 "conn.missed" = "Umstieg kaum zu schaffen";
+"conn.arrive" = "Ankunft";
+"conn.atGate" = "am Gate (geschätzt)";
+"conn.gateClose" = "Gateschluss (Annahme)";
+"conn.assume" = "Annahmen: %d min Weg, Gateschluss %d min vor Abflug.";
+"detail.departure" = "Abflug";
+"detail.arrival" = "Ankunft";
+"detail.asPlanned" = "wie geplant";
+"detail.planned" = "geplant %@";
+"detail.arrTerminal" = "Terminal bei Ankunft";
+"rights.causeOpen" = "Ursache noch offen";
+"rights.causeOpenText" = "Die Airline kann sich auf außergewöhnliche Umstände berufen, wenn sie die Störung trotz zumutbarer Maßnahmen nicht vermeiden konnte. Das Schreiben fragt den Grund ab.";
 "add.title" = "Flug eintragen";
 "add.number" = "Flugnummer";
 "add.number.hint" = "z. B. LH 400";
@@ -116,14 +127,14 @@
 "rights.check.cause" = "Grund laut Airline";
 "rights.ask" = "erfragen";
 "rights.askNote" = "Das Schreiben fragt den Grund gleich mit ab.";
-"rights.deadline" = "Frist (Deutschland)";
+"rights.deadline" = "Frist (Richtwert Deutschland)";
 "rights.deadlineNote" = "In Deutschland 3 Jahre ab Ende des Flugjahres. In anderen Ländern gelten andere Fristen.";
 "rights.copy" = "Schreiben an die Airline kopieren";
 "rights.copied" = "Kopiert – jetzt ins Formular der Airline einfügen";
 "rights.markClaimed" = "Als gefordert markieren";
 "rights.unmarkClaimed" = "Doch noch nicht gefordert";
 "rights.correct" = "Angaben korrigieren";
-"rights.disclaimer" = "Keine Rechtsberatung. Das Ergebnis ist eine Schätzung nach EU-Verordnung 261/2004. Bei Unwetter oder Fluglotsenstreik entfällt der Anspruch meist.";
+"rights.disclaimer" = "Keine Rechtsberatung. Das Ergebnis ist eine Schätzung nach EU-Verordnung 261/2004. Ob außergewöhnliche Umstände vorlagen, hängt vom Einzelfall ab.";
 "letter.delayed" = "mit einer Verspätung von %@ am Ziel angekommen";
 "letter.cancelled" = "annulliert worden";
 "letter.denied" = "ohne meine Zustimmung ohne mich abgeflogen (Nichtbeförderung)";
@@ -170,7 +181,7 @@
 "sheet.never.3" = "Kein Zugriff auf Ihr Mail-Postfach";
 "remind.checkin" = "Morgen geht es los. Der Check-in ist meist jetzt offen.";
 "remind.soon" = "Abflug um %@ in 3 Stunden";
-"paywall.headline" = "Startbahn Plus";
+"paywall.headline" = "Avinota Plus";
 "paywall.sub" = "Der Rechte-Prüfer bleibt immer gratis.";
 "paywall.b.unlimited" = "Kommende Flüge";
 "paywall.b.reminders" = "Erinnerungen vor Abflug";

@@ -1,0 +1,36 @@
+# Abstimmung Claude + Astra · Runde 2 (15.12.2026 02:50 Wien)
+
+Grundlagen: Astra `docs/qualitaet/gegenlesen/frage-design-flugtracker-2.md` und `frage-name-flugtracker-1.md` (cznay1), Claude `bewertung.md`,
+`marke/namen.md`; Regeln SOLL.md 22:55/23:00 und `koordination/DESIGN_STANDARD.md` (Sperre: „KI-/Claude-Look = ja“ kann nicht Platz 1 werden).
+Runde 1 (Bordkarte) wurde von der Inhaber-Regel 23:00 überholt; das Astra-Urteil `frage-design-flugtracker-1.md` ist damit erledigt.
+
+## Grundstil
+| Stil | Claude | Astra | leicht & modern (Astra) | KI-/Claude-Look (Astra) | gemeinsam |
+|---|---|---|---|---|---|
+| **Taktlinie** (Astra) | 88 | 89 | ja | nein | **Platz 1** |
+| Sichtweite (Astra) | 80 | 84 | ja | nein | 2 (Grün als Hauptakzent nach Standard nur Akzent → schwächer) |
+| Höhenluft (Claude) | 89 | 79 | ja | **ja → gesperrt** | 3 |
+| Lagune / Luftraum / Startlicht | 77–82 | 71–77 | ja | ja | – |
+
+Claude stimmt Astra zu: Höhenluft ist sauber, aber generisch (blaue Pille, graue Kleinbeschriftung, Statuskürzel „O K“). Taktlinie hat ein eigenes
+Markenzeichen aus dem Nutzerproblem „Zeit“ (Zweistrich-Doppelpunkt, maßstäbliche Umsteige-Achse). Einigung in Runde 1 der Abstimmung → übernommen.
+Anpassung: Akzent Himbeere #C8175F statt #AC1357 (nach DESIGN_STANDARD keine Weinrot-Nähe als Hauptakzent), Grund #F7F9FC, Onest/Outfit.
+
+## Bildschirm-Verbesserungen von Astra (übernommen)
+1. Start: Umstieg als Zeitachse Ankunft → am Gate → Gateschluss mit Puffer (Annahmen sichtbar) – eingebaut (`ConnectionStrip`).
+2. Status in der Liste als Wort („Planmäßig“, „+25 min“) statt Kürzel „OK“ – eingebaut.
+3. Detail: schmaler Abriss weg, eine Zeit groß + „wie geplant“ bzw. „geplant 12:55 · +15 min“, Infozeile Terminal · Gate · Sitz · Band – eingebaut.
+4. Rechte: „Ursache noch offen“ direkt unter dem Betrag; Hinweis weniger pauschal; Frist als „Richtwert Deutschland“ – eingebaut (Texte DE/EN; übrige Sprachen beim Gegenlesen).
+5. Logbuch: kein dunkler Balken – schon in Runde 2 ersetzt (feine Linie).
+6. Bezahlseite: nur heute verfügbare Leistungen (kein „Live-Stand“) – App-Bezahlseite nennt nur Flüge, Erinnerungen, Export, Prüfer ✓.
+7. Datumswahl größer (Heute/Morgen/Wochentag + Datum) – offen für die nächste Runde.
+
+## Name
+| Name | Claude | Astra | Prüfung 15.12. (Websuche) | gemeinsam |
+|---|---|---|---|---|
+| **Avinota** | 17 | 18 | keine Treffer als App/Marke; Ähnlichkeit „Avinor“ (norweg. Flughafenbetreiber) → Register prüfen | **Platz 1** |
+| JetFolio | 16 | 18 | kein Treffer; Nähe „Folio“ (Reise-Wallet-App) | Ersatz |
+| Paxly | 18 | – | **vergeben** (App Store: Angst-Tagebuch „Paxly“) | raus |
+| Volmira / Boarda / Volaro | 15–17 | 17 / – / – | ungeprüft | Reserve |
+Übernommen ohne Rückfrage (SOLL.md 19:40): **Avinota** (Anzeigename, Bundle `com.nielspiter.avinota`, Texte). Hürde: Marken-Registerprüfung EUIPO/USPTO vor Einreichung.
+Symbol: Astras Idee „Fallblatt-A“, leicht umgesetzt (Outfit Light, feine Fuge, zwei Himbeer-Striche) – `marke/symbol-avinota.svg`.

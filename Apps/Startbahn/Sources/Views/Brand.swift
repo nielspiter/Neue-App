@@ -1,29 +1,29 @@
 import SwiftUI
 import PhotoCore
 
-/// Schriften des Grundstils „Höhenluft“: nur Geist (SIL Open Font License, `Resources/Fonts`) in Light, Regular und SemiBold –
+/// Schriften des Grundstils „Taktlinie“: Onest für Text, Outfit für Zahlen und Überschriften (SIL Open Font License, `Resources/Fonts`) –
 /// moderne Grotesk, große Zahlen leicht. Alle Größen wachsen mit der Textgröße des iPhones mit.
 enum Typo {
     static func head(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
-        .custom("Geist-SemiBold", size: size, relativeTo: style)
+        .custom("Outfit-Medium", size: size, relativeTo: style)
     }
 
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
         switch weight {
-        case .bold, .heavy, .black, .semibold, .medium: return .custom("Geist-SemiBold", size: size, relativeTo: style)
-        case .light, .thin, .ultraLight: return .custom("Geist-Light", size: size, relativeTo: style)
-        default: return .custom("Geist-Regular", size: size, relativeTo: style)
+        case .bold, .heavy, .black, .semibold, .medium: return .custom("Onest-SemiBold", size: size, relativeTo: style)
+        case .light, .thin, .ultraLight: return .custom("Outfit-Light", size: size, relativeTo: style)
+        default: return .custom("Onest-Regular", size: size, relativeTo: style)
         }
     }
 
     /// Zeiten, Nummern, Kürzel: gleich breite Ziffern.
     static func mono(_ size: CGFloat, _ style: Font.TextStyle = .body) -> Font {
-        .custom("Geist-SemiBold", size: size, relativeTo: style).monospacedDigit()
+        .custom("Onest-SemiBold", size: size, relativeTo: style).monospacedDigit()
     }
 
     /// Große, leichte Zahlen (Zeiten, Beträge, Zähler).
     static func light(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
-        .custom("Geist-Light", size: size, relativeTo: style).monospacedDigit()
+        .custom("Outfit-Light", size: size, relativeTo: style).monospacedDigit()
     }
 
     /// Kleine Bezeichnung über einem Wert.
@@ -76,6 +76,14 @@ struct FlapText: View {
             } else {
                 HStack(spacing: 1) {
                     ForEach(Array(text.enumerated()), id: \.offset) { _, ch in
+                        if ch == ":" {
+                            // Markenzeichen „Taktlinie“: Doppelpunkt aus zwei kurzen Strichen in der Akzentfarbe.
+                            VStack(spacing: size * 0.28) {
+                                Capsule().fill(Palette.accent).frame(width: size * 0.42, height: 3)
+                                Capsule().fill(Palette.accent).frame(width: size * 0.42, height: 3)
+                            }
+                            .padding(.horizontal, size * 0.12)
+                        } else {
                         Text(String(ch))
                             .font(Typo.light(size * 1.6))
                             .foregroundStyle(warn ? Palette.signal : Palette.ink)
@@ -84,6 +92,7 @@ struct FlapText: View {
                                     Rectangle().fill(warn ? Palette.signal : Palette.hair).frame(height: 1.5)
                                 }
                             }
+                        }
                     }
                 }
             }
@@ -170,32 +179,53 @@ struct FlightPass: View {
     }
 }
 
-/// Umsteige-Zeitstreifen (SOLL.md V2): Weg zum Anschluss und freier Puffer als Streifen, Ampel in Worten.
+/// Umstieg als Zeitachse (SOLL.md V2, Verbesserung Astra Runde 2): Ankunft → am Gate (Weg angenommen) → Gateschluss (angenommen),
+/// darüber der Puffer bis zum Gateschluss. Die Achse ist maßstäblich; Annahmen stehen darunter.
 struct ConnectionStrip: View {
     let connection: Plan.Connection
+    var arrival: Date
+    var departure: Date
+    var timeZone: TimeZone?
 
     var body: some View {
-        let walk = max(1, connection.walkMinutes)
-        let spare = connection.spareMinutes
+        let atGate = arrival.addingTimeInterval(TimeInterval(connection.walkMinutes * 60))
+        let gateClose = departure.addingTimeInterval(TimeInterval(-Plan.gateCloseMinutes * 60))
         let tone: Color = connection.buffer == .good ? Palette.good : Palette.signal
-        GeometryReader { geo in
-            let total = CGFloat(max(connection.gapMinutes, walk))
-            let walkW = geo.size.width * CGFloat(walk) / total
-            HStack(spacing: 0) {
-                Text(T("conn.walk")).frame(width: max(0, min(walkW, geo.size.width)))
-                    .background(Palette.muted)
-                if spare > 0 {
-                    Text(T("conn.spare", spare.hoursMinutes)).frame(maxWidth: .infinity).background(tone)
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T(bufferKey) + " · " + T("conn.spare", max(connection.spareMinutes, 0).hoursMinutes))
+                .font(Typo.text(15, .semibold, .headline)).foregroundStyle(tone)
+            GeometryReader { geo in
+                let total = max(1, departure.timeIntervalSince(arrival))
+                func x(_ d: Date) -> CGFloat { geo.size.width * CGFloat(min(1, max(0, d.timeIntervalSince(arrival) / total))) }
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Palette.hair).frame(height: 2)
+                    Capsule().fill(tone).frame(width: max(0, x(gateClose) - x(atGate)), height: 4).offset(x: x(atGate))
+                    ForEach([arrival, atGate, gateClose], id: \.self) { d in
+                        Circle().fill(Palette.card).frame(width: 9, height: 9)
+                            .overlay(Circle().stroke(Palette.ink, lineWidth: 1.5)).offset(x: x(d) - 4.5)
+                    }
                 }
+                .frame(height: 12)
             }
-            .font(Typo.text(11, .semibold, .caption)).foregroundStyle(Color.white)
-            .lineLimit(1).minimumScaleFactor(0.6)
+            .frame(height: 12)
+            HStack(alignment: .top) {
+                moment(arrival, T("conn.arrive"), .leading)
+                Spacer()
+                moment(atGate, T("conn.atGate"), .center)
+                Spacer()
+                moment(gateClose, T("conn.gateClose"), .trailing)
+            }
+            Text(T("conn.assume", connection.walkMinutes, Plan.gateCloseMinutes))
+                .font(Typo.text(11.5, .regular, .caption)).foregroundStyle(Palette.muted)
         }
-        .frame(height: 26)
-        .background(Palette.surface)
-        .clipShape(Capsule())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T(bufferKey) + ", " + T("conn.spare", max(spare, 0).hoursMinutes))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func moment(_ d: Date, _ label: String, _ align: HorizontalAlignment) -> some View {
+        VStack(alignment: align, spacing: 2) {
+            Text(d.clock(in: timeZone)).font(Typo.text(15, .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
+            Text(label).font(Typo.text(11.5, .regular, .caption)).foregroundStyle(Palette.muted)
+        }
     }
 
     var bufferKey: String {

@@ -1,4 +1,4 @@
-/* Startbahn – fr (erzeugt von strings_gen.py) */
+/* Avinota – fr (erzeugt von strings_gen.py) */
 "tab.flights" = "Vols";
 "tab.add" = "Chercher";
 "tab.rights" = "Droits";
@@ -25,13 +25,24 @@
 "flights.past" = "Vols récents";
 "flights.check" = "Vérifier %d €";
 "flights.empty.title" = "Aucun vol pour l'instant";
-"flights.empty.text" = "Ajoutez votre prochain vol avec son numéro et sa date. Startbahn affiche horaires, porte et correspondance et vérifie vos droits en cas de retard.";
+"flights.empty.text" = "Ajoutez votre prochain vol avec son numéro et sa date. Avinota affiche horaires, porte et correspondance et vérifie vos droits en cas de retard.";
 "conn.title" = "Correspondance %@";
 "conn.walk" = "Trajet";
 "conn.spare" = "Marge %@";
 "conn.good" = "Correspondance confortable";
 "conn.tight" = "Correspondance serrée";
 "conn.missed" = "Correspondance compromise";
+"conn.arrive" = "Arrivée";
+"conn.atGate" = "à la porte (estimé)";
+"conn.gateClose" = "Fermeture porte (hyp.)";
+"conn.assume" = "Hypothèses : %d min de trajet, porte fermée %d min avant le départ.";
+"detail.departure" = "Départ";
+"detail.arrival" = "Arrivée";
+"detail.asPlanned" = "comme prévu";
+"detail.planned" = "prévu %@";
+"detail.arrTerminal" = "Terminal d'arrivée";
+"rights.causeOpen" = "Cause encore inconnue";
+"rights.causeOpenText" = "La compagnie peut invoquer des circonstances extraordinaires si elle n'a pas pu éviter la perturbation malgré des mesures raisonnables. La lettre demande le motif.";
 "add.title" = "Ajouter un vol";
 "add.number" = "Numéro de vol";
 "add.number.hint" = "p. ex. LH 400";
@@ -170,7 +181,7 @@
 "sheet.never.3" = "Aucun accès à votre messagerie";
 "remind.checkin" = "Départ demain. L'enregistrement est en général ouvert.";
 "remind.soon" = "Départ à %@ dans 3 heures";
-"paywall.headline" = "Startbahn Plus";
+"paywall.headline" = "Avinota Plus";
 "paywall.sub" = "Le vérificateur de droits reste toujours gratuit.";
 "paywall.b.unlimited" = "Vols à venir";
 "paywall.b.reminders" = "Rappels avant le départ";

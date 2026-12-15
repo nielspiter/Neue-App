@@ -1,0 +1,533 @@
+<!doctype html><meta charset='utf-8'><style>
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap');
+
+body { margin: 0; }
+
+#takt-start {
+  --bg: #F7F9FC;
+  --fg: #142338;
+  --mute: #58687D;
+  --ac: #AC1357;
+  --ac2: #087052;
+  --card: #FFFFFF;
+  --line: #DCE3EC;
+  --radius: 18px;
+  --font: "Onest", sans-serif;
+  --font-head: "Outfit", sans-serif;
+  --onac: #FFFFFF;
+  --shadow: 0 3px 13px rgba(20,35,56,.055);
+  --gutter: 22px;
+  --nav-height: 83px;
+
+  position: relative;
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 14px/1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+#takt-start,
+#takt-start * { box-sizing: border-box; }
+
+#takt-start :is(h1,h2,p) { margin: 0; }
+
+#takt-start button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+#takt-start svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+#takt-start .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#takt-start .status {
+  height: 44px;
+  padding: 0 28px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#takt-start main { padding: 0 var(--gutter); }
+
+#takt-start .top { height: 56px; }
+
+#takt-start h1 {
+  font: 600 32px/1.1 var(--font-head);
+  letter-spacing: -.9px;
+}
+
+#takt-start .tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: -10px;
+}
+
+#takt-start .example {
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+#takt-start .add {
+  display: grid;
+  place-items: center;
+  color: var(--ac);
+  width: 44px;
+  height: 44px;
+}
+
+#takt-start .departure { margin-top: 20px; }
+
+#takt-start .labels {
+  color: var(--mute);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#takt-start .hero {
+  align-items: baseline;
+  margin-top: 3px;
+}
+
+#takt-start .clock {
+  display: inline-flex;
+  align-items: center;
+  font: 300 82px/1.06 var(--font-head);
+  letter-spacing: -4px;
+  margin-left: -3px;
+}
+
+#takt-start .colon {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin: 7px 7px 0 10px;
+}
+
+#takt-start .colon::before,
+#takt-start .colon::after {
+  content: "";
+  width: 8px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ac);
+}
+
+#takt-start .gate {
+  font: 400 40px/1 var(--font-head);
+  letter-spacing: -1.3px;
+}
+
+#takt-start .ticket {
+  display: grid;
+  grid-template-columns: 1fr 81px;
+  height: 123px;
+  margin-top: 17px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+#takt-start .route {
+  padding: 15px 17px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+#takt-start .iata {
+  font: 400 34px/1 var(--font-head);
+  letter-spacing: -.9px;
+}
+
+#takt-start .cities {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+#takt-start .flight-meta {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+#takt-start .stub {
+  margin: 12px 0;
+  border-left: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  text-align: center;
+}
+
+#takt-start .stub small {
+  display: block;
+  color: var(--mute);
+  font-size: 11px;
+}
+
+#takt-start .stub strong {
+  display: block;
+  font: 500 21px/1.15 var(--font-head);
+}
+
+#takt-start .change { margin-top: 32px; }
+
+#takt-start h2 {
+  font: 600 17px/1.3 var(--font);
+  letter-spacing: -.45px;
+}
+
+#takt-start .buffer {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ac2);
+}
+
+#takt-start .axis { margin-top: 18px; }
+
+#takt-start .moments {
+  display: grid;
+  grid-template-columns: 35.55% 1fr;
+  position: relative;
+  margin-top: 6px;
+}
+
+#takt-start .moment {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#takt-start .moment b {
+  font: 500 19px/1.2 var(--font-head);
+}
+
+#takt-start .moment small {
+  font-size: 12px;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+#takt-start .moment.mid {
+  position: absolute;
+  left: 35.55%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+#takt-start .moment.end { text-align: right; }
+
+#takt-start .note {
+  color: var(--mute);
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+#takt-start .upcoming { margin-top: 28px; }
+
+#takt-start .section-heading {
+  height: 42px;
+  border-bottom: 1px solid var(--line);
+}
+
+#takt-start .history {
+  min-height: 42px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ac);
+}
+
+#takt-start .flight {
+  width: 100%;
+  height: 71px;
+  display: grid;
+  grid-template-columns: 81px 1fr 47px 13px;
+  gap: 5px;
+  align-items: center;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+#takt-start .flight time {
+  font: 400 25px/1 var(--font-head);
+  letter-spacing: -.6px;
+}
+
+#takt-start .flight strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#takt-start .flight small {
+  display: block;
+  margin-top: 3px;
+  color: var(--mute);
+  font-size: 12px;
+}
+
+#takt-start .date {
+  color: var(--mute);
+  text-align: right;
+  font-size: 13px;
+}
+
+#takt-start .chevron { color: var(--mute); }
+
+#takt-start nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-height);
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  padding: 10px 7px 21px;
+}
+
+#takt-start nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  color: var(--mute);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+#takt-start nav svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#takt-start nav [aria-current="page"] {
+  color: var(--ac);
+  font-weight: 600;
+}
+</style>
+
+<div id="takt-start" lang="de">
+  <header class="status row" aria-hidden="true">
+    <span>9:41</span>
+    <svg width="67" height="15" viewBox="0 0 67 15">
+      <g fill="currentColor">
+        <rect x="0" y="9" width="3" height="5" rx=".6"/>
+        <rect x="4" y="7" width="3" height="7" rx=".6"/>
+        <rect x="8" y="4" width="3" height="10" rx=".6"/>
+        <rect x="12" y="1" width="3" height="13" rx=".6"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round">
+        <path d="M21 5Q28-1 35 5M24 8Q28 4 32 8M27 11Q28 10 29 11"/>
+      </g>
+      <rect x="41" y="2" width="23" height="11" rx="3"
+            fill="none" stroke="currentColor" opacity=".45"/>
+      <rect x="43" y="4" width="18" height="7" rx="1.5"
+            fill="currentColor"/>
+      <path d="M66 6v3" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+  </header>
+
+  <main>
+    <section class="top row">
+      <h1>Flüge</h1>
+      <span class="tools">
+        <span class="example">Beispieldaten</span>
+        <button class="add" aria-label="Flug hinzufügen">
+          <svg width="25" height="25" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round">
+            <path d="M12 4v16M4 12h16"/>
+          </svg>
+        </button>
+      </span>
+    </section>
+
+    <section class="departure">
+      <p class="labels row">
+        <span>Morgen · Di., 15. Dez.</span>
+        <span>Gate</span>
+      </p>
+
+      <p class="hero row">
+        <time class="clock" datetime="2026-12-15T06:50"
+              aria-label="06:50 Uhr">
+          <span>06</span>
+          <i class="colon" aria-hidden="true"></i>
+          <span>50</span>
+        </time>
+        <span class="gate">F27</span>
+      </p>
+
+      <article class="ticket" aria-label="Flug OS 111">
+        <section class="route">
+          <p class="iata row">
+            <span>VIE</span>
+            <svg width="77" height="24" viewBox="0 0 77 24"
+                 aria-hidden="true">
+              <path d="M0 12H26M51 12H77"
+                    stroke="var(--line)" stroke-width="1.2"/>
+              <path d="M28 12l8-1 4-7h2l-1 7 6 1
+                       -6 1 1 7h-2l-4-7-8-1z"
+                    fill="var(--ac)"/>
+            </svg>
+            <span>FRA</span>
+          </p>
+
+          <p class="cities row">
+            <span>Wien</span>
+            <span>Frankfurt</span>
+          </p>
+
+          <p class="flight-meta row">
+            <span>OS 111 · A320</span>
+            <span>An 08:15</span>
+          </p>
+        </section>
+
+        <aside class="stub">
+          <p><small>Terminal</small><strong>3</strong></p>
+          <p><small>Sitz</small><strong>14A</strong></p>
+        </aside>
+      </article>
+    </section>
+
+    <section class="change">
+      <header class="row">
+        <h2>Umstieg in Frankfurt</h2>
+        <span class="buffer">58 Min. Puffer · gut</span>
+      </header>
+
+      <svg class="axis" width="346" height="16"
+           viewBox="0 0 346 16" role="img"
+           aria-label="32 Minuten Weg, danach 58 Minuten Puffer">
+        <path d="M1 8H123" stroke="var(--mute)"
+              stroke-width="2" stroke-dasharray="3 4"/>
+        <path d="M123 8H345" stroke="var(--ac2)"
+              stroke-width="2.5"/>
+        <path d="M1 3V13M345 3V13"
+              stroke="var(--fg)" stroke-width="1.5"/>
+        <path d="M123 1V15"
+              stroke="var(--ac)" stroke-width="2"/>
+      </svg>
+
+      <section class="moments">
+        <span class="moment">
+          <b>08:15</b><small>Ankunft</small>
+        </span>
+        <span class="moment mid">
+          <b>08:47</b><small>Am Gate*</small>
+        </span>
+        <span class="moment end">
+          <b>09:45</b><small>Gateschluss</small>
+        </span>
+      </section>
+
+      <p class="note">* 32 Min. für den Weg zum Gate geschätzt.</p>
+    </section>
+
+    <section class="upcoming">
+      <header class="section-heading row">
+        <h2>Weitere Flüge</h2>
+        <button class="history">Vergangene</button>
+      </header>
+
+      <button class="flight">
+        <time>10:05</time>
+        <span>
+          <strong>New York JFK</strong>
+          <small>LH 400 · ab Frankfurt</small>
+        </span>
+        <span class="date">15.12.</span>
+        <svg class="chevron" width="13" height="18"
+             viewBox="0 0 13 18" fill="none"
+             stroke="currentColor" stroke-width="1.4"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4l5 5-5 5"/>
+        </svg>
+      </button>
+
+      <button class="flight">
+        <time>18:40</time>
+        <span>
+          <strong>Wien</strong>
+          <small>OS 88</small>
+        </span>
+        <span class="date">20.12.</span>
+        <svg class="chevron" width="13" height="18"
+             viewBox="0 0 13 18" fill="none"
+             stroke="currentColor" stroke-width="1.4"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4l5 5-5 5"/>
+        </svg>
+      </button>
+    </section>
+  </main>
+
+  <nav aria-label="Hauptmenü">
+    <button aria-current="page">
+      <svg viewBox="0 0 24 24">
+        <path d="M3 14l7-3 7-7q2-2 3-1t-1 3l-6 7
+                 -2 7-2-1v-5l-5 2z"/>
+        <path d="M4 7l2-1 6 2"/>
+      </svg>
+      Flüge
+    </button>
+
+    <button>
+      <svg viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5"/>
+        <path d="M15.5 15.5L21 21"/>
+      </svg>
+      Suche
+    </button>
+
+    <button>
+      <svg viewBox="0 0 24 24">
+        <path d="M6 3h9l4 4v14H6zM15 3v5h4"/>
+        <path d="M9 12h7M9 16h5"/>
+      </svg>
+      Rechte
+    </button>
+
+    <button>
+      <svg viewBox="0 0 24 24">
+        <rect x="5" y="3" width="14" height="18" rx="2"/>
+        <path d="M9 3v18M12 8h4M12 12h4"/>
+      </svg>
+      Logbuch
+    </button>
+
+    <button>
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="3.7"/>
+        <path d="M4 21c0-7 16-7 16 0"/>
+      </svg>
+      Ich
+    </button>
+  </nav>
+</div>

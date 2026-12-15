@@ -1,4 +1,4 @@
-/* Startbahn – pl (erzeugt von strings_gen.py) */
+/* Avinota – pl (erzeugt von strings_gen.py) */
 "tab.flights" = "Loty";
 "tab.add" = "Szukaj";
 "tab.rights" = "Prawa";
@@ -25,13 +25,24 @@
 "flights.past" = "Ostatnie loty";
 "flights.check" = "Sprawdź %d €";
 "flights.empty.title" = "Brak lotów";
-"flights.empty.text" = "Dodaj następny lot z numerem i dniem. Startbahn pokaże godziny, bramkę i przesiadkę, a przy opóźnieniu sprawdzi Twoje prawa.";
+"flights.empty.text" = "Dodaj następny lot z numerem i dniem. Avinota pokaże godziny, bramkę i przesiadkę, a przy opóźnieniu sprawdzi Twoje prawa.";
 "conn.title" = "Przesiadka %@";
 "conn.walk" = "Przejście";
 "conn.spare" = "Zapas %@";
 "conn.good" = "Przesiadka spokojna";
 "conn.tight" = "Przesiadka na styk";
 "conn.missed" = "Przesiadka zagrożona";
+"conn.arrive" = "Przylot";
+"conn.atGate" = "przy bramce (szac.)";
+"conn.gateClose" = "Zamknięcie bramki (zał.)";
+"conn.assume" = "Założenia: %d min przejścia, bramka zamyka się %d min przed odlotem.";
+"detail.departure" = "Odlot";
+"detail.arrival" = "Przylot";
+"detail.asPlanned" = "zgodnie z planem";
+"detail.planned" = "planowo %@";
+"detail.arrTerminal" = "Terminal przylotu";
+"rights.causeOpen" = "Przyczyna jeszcze nieznana";
+"rights.causeOpenText" = "Linia może powołać się na nadzwyczajne okoliczności, jeśli mimo rozsądnych środków nie mogła uniknąć zakłócenia. Pismo pyta o powód.";
 "add.title" = "Dodaj lot";
 "add.number" = "Numer lotu";
 "add.number.hint" = "np. LH 400";
@@ -170,7 +181,7 @@
 "sheet.never.3" = "Brak dostępu do skrzynki e-mail";
 "remind.checkin" = "Jutro lot. Odprawa online jest zwykle już otwarta.";
 "remind.soon" = "Odlot o %@ za 3 godziny";
-"paywall.headline" = "Startbahn Plus";
+"paywall.headline" = "Avinota Plus";
 "paywall.sub" = "Sprawdzanie praw jest zawsze bezpłatne.";
 "paywall.b.unlimited" = "Nadchodzące loty";
 "paywall.b.reminders" = "Przypomnienia przed odlotem";

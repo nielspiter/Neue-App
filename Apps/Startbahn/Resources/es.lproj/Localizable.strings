@@ -1,4 +1,4 @@
-/* Startbahn – es (erzeugt von strings_gen.py) */
+/* Avinota – es (erzeugt von strings_gen.py) */
 "tab.flights" = "Vuelos";
 "tab.add" = "Buscar";
 "tab.rights" = "Derechos";
@@ -25,13 +25,24 @@
 "flights.past" = "Volados hace poco";
 "flights.check" = "Revisar %d €";
 "flights.empty.title" = "Aún no hay vuelos";
-"flights.empty.text" = "Añada su próximo vuelo con número y día. Startbahn muestra horarios, puerta y conexión, y revisa sus derechos si hay retraso.";
+"flights.empty.text" = "Añada su próximo vuelo con número y día. Avinota muestra horarios, puerta y conexión, y revisa sus derechos si hay retraso.";
 "conn.title" = "Conexión %@";
 "conn.walk" = "Trayecto";
 "conn.spare" = "Margen %@";
 "conn.good" = "Conexión holgada";
 "conn.tight" = "Conexión justa";
 "conn.missed" = "Conexión en riesgo";
+"conn.arrive" = "Llegada";
+"conn.atGate" = "en la puerta (estimado)";
+"conn.gateClose" = "Cierre de puerta (supuesto)";
+"conn.assume" = "Supuestos: %d min de trayecto, puerta cerrada %d min antes de salir.";
+"detail.departure" = "Salida";
+"detail.arrival" = "Llegada";
+"detail.asPlanned" = "según lo previsto";
+"detail.planned" = "previsto %@";
+"detail.arrTerminal" = "Terminal de llegada";
+"rights.causeOpen" = "Causa aún abierta";
+"rights.causeOpenText" = "La aerolínea puede alegar circunstancias extraordinarias si no pudo evitar la incidencia pese a medidas razonables. El escrito pregunta el motivo.";
 "add.title" = "Añadir vuelo";
 "add.number" = "Número de vuelo";
 "add.number.hint" = "p. ej. LH 400";
@@ -170,7 +181,7 @@
 "sheet.never.3" = "Sin acceso a su correo";
 "remind.checkin" = "Vuela mañana. El check-in suele estar abierto.";
 "remind.soon" = "Salida a las %@ en 3 horas";
-"paywall.headline" = "Startbahn Plus";
+"paywall.headline" = "Avinota Plus";
 "paywall.sub" = "El comprobador de derechos sigue siendo gratis.";
 "paywall.b.unlimited" = "Próximos vuelos";
 "paywall.b.reminders" = "Recordatorios antes de salir";

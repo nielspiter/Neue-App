@@ -9,3 +9,6 @@ Runde 1 (Grundstil „Bordkarte“: Creme-Papier, Hepta-Slab-Serife, dunkle Klap
   **Lagune** (Manrope; Petrol #008C95 auf #F7FAFB), **Startlicht** (Inter Tight; Signal-Orange #FF6A13 auf #FFFFFF).
 - Markenzeichen neu: große, leichte Zeit mit feiner Ziffernfuge (statt dunkler Klappziffer-Kästen) und helle Bordkarte mit feiner Perforation, Schatten statt Rahmen.
 - Astra entwirft ≥ 3 eigene Grundstile (Auftrag `frage-design-flugtracker-2`), danach gemeinsame Blindbewertung bis 3 Runden (`abstimmung.md`).
+
+## Ergebnis Abstimmung (15.12. 02:50): Platz 1 **Taktlinie** (Astra), Akzent Himbeere #C8175F auf #F7F9FC, Onest/Outfit – in der App eingebaut.
+Astras Entwürfe: `astra/taktlinie-start.html`, `astra/taktlinie-rechte.html` → `bilder/taktlinie-*.png` (`node entwuerfe/astra/render.js`).

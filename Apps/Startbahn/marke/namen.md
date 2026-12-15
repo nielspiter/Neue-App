@@ -26,3 +26,6 @@ Startbahn-Mittellinie, (3) Stempel-Kreis „EU 261“-frei, nur Pfeil nach oben 
 
 Nächster Schritt: Astra-Ergebnis `frage-name-flugtracker-1.md` abholen, blind gemeinsam bewerten, Prüfung Marken/App Store/Domains für Platz 1–3,
 dann Ergebnis ohne Rückfrage übernehmen (Anzeigename in project.yml, InfoPlist, Texte, STORE.md). Bis dahin bleibt „Startbahn“ Arbeitsname.
+
+## Ergebnis (15.12.2026 02:50 Wien, gemeinsam mit Astra, siehe `entwuerfe/abstimmung.md`)
+**Avinota** (Astra Platz 1; Paxly ist im App Store vergeben). Ersatz: JetFolio. Registerprüfung EUIPO/USPTO steht als Hürde aus.

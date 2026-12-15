@@ -37,9 +37,15 @@ Wecker „Wecker › Flug-Tracker (stündlich)“ legt die Steuerung an – kein
   Platz 1 **Höhenluft** in der App eingebaut (Palette, Brand-Bausteine, Schriften nur noch Geist Light/Regular/SemiBold, App-Symbol blau/weiß). Runde 1 in `entwuerfe/alt/`.
 - Astra: Auftrag `frage-design-flugtracker-2` (≥ 3 eigene Stile + Blindurteil) in anfrage.txt; Entwurfs-Frage `fragen/flugtracker-entwuerfe-v2.json` (cznay1).
 
+## Stand 15.12.2026 02:55 Wien
+- Astra-Ergebnisse da und eingearbeitet (`entwuerfe/abstimmung.md`): **Name Avinota** (Paxly vergeben), **Grundstil Taktlinie** (Höhenluft laut Astra „KI-Look“ → gesperrt),
+  Himbeere #C8175F, Onest/Outfit, Zweistrich-Doppelpunkt, Umstieg als Zeitachse, Detail mit Infozeile, Rechte mit „Ursache noch offen“. Bundle `com.nielspiter.avinota`.
+- Symbol neu (`marke/symbol-avinota.svg`, `node marke/render_symbol.js`). Ordner/Ziel heißen weiter `Startbahn` (nur Arbeitsname, kein Kundentext).
+- Offen aus Astra: größere Datumswahl beim Hinzufügen; Rechte-Hinweis in FR–PL an DE/EN angleichen; Marken-Registerprüfung Avinota.
+
 ## Nächste Schritte (in dieser Reihenfolge)
-1. Astra-Ergebnisse `frage-design-flugtracker-2.md` (gilt vor -1) und `frage-name-flugtracker-1.md` lesen; blind gemeinsam bewerten, bis 3 Runden, `entwuerfe/abstimmung.md`; Sieger in `Palette`/Brand übernehmen.
-2. Marke (SOLL.md Nachtrag 19:40/19:50 auf cznay1): Name „Startbahn“ international prüfen (8 Sprachen, Marken, App Store), ≥ 8 Namen + ≥ 3 Symbole mit Astra, Abschnitt „Marke und Gestaltung“ in SOLL.md.
+1. Blindprüfung „leicht, menschlich, nicht KI“ des eingebauten Taktlinie-Stands durch Claude-Unter-Agent (DESIGN_STANDARD 4); Datumswahl größer; Texte FR–PL nachziehen.
+2. Marke: Avinota in EUIPO/USPTO/App Store prüfen (Hürde), Abschnitt „Marke und Gestaltung“ in SOLL.md ausbauen.
 3. STORE.md (8 Sprachen), Hilfe-/Datenschutzseite `docs/startbahn/` (Pfad wie andere Apps prüfen), screenshots.txt.
 4. Bordkarte scannen (Strichcode BCBP lesen, auf dem Gerät) als nächste Funktion; Live-Aktivität später.
 5. Prüflauf auf GitHub (eine App: Startbahn) – erst wenn die Steuerung/Inhaber die Pause in scripts/aktive_apps.txt für Startbahn freigibt oder per Mac-Bauer; dann TestFlight.

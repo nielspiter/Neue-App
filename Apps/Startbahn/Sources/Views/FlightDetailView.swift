@@ -26,39 +26,30 @@ struct FlightDetailView: View {
                 .padding(.top, 4)
                 PageTitle(text: T("detail.route", flight.origin, flight.destination), size: 30)
 
-                BoardingPass {
-                    VStack(alignment: .leading, spacing: 4) {
-                        FieldLabel(text: T("detail.dep.planned"))
-                        HStack(spacing: 8) {
-                            FlapText(text: flight.scheduledDeparture.clock(in: depTZ), size: 20)
-                            Text("→").foregroundStyle(Palette.muted)
-                            FlapText(text: flight.departure.clock(in: depTZ), size: 20, warn: flight.departureDelayMinutes >= 15)
-                        }
-                        FieldLabel(text: T("detail.arr.planned")).padding(.top, 8)
-                        HStack(spacing: 8) {
-                            FlapText(text: flight.scheduledArrival.clock(in: arrTZ), size: 20)
-                            Text("→").foregroundStyle(Palette.muted)
-                            FlapText(text: flight.arrival.clock(in: arrTZ), size: 20, warn: flight.arrivalDelayMinutes >= 15)
-                        }
-                        if flight.status == .cancelled {
-                            Text(T("status.cancelled")).font(Typo.mono(12, .caption)).foregroundStyle(Palette.signal)
-                        } else if flight.arrivalDelayMinutes >= 15 {
-                            Text("+" + flight.arrivalDelayMinutes.hoursMinutes).font(Typo.mono(12, .caption)).foregroundStyle(Palette.signal)
-                        }
+                // Verbesserung Astra Runde 2: je eine große Zeit (geplant nur, wenn abweichend), darunter eine ruhige Infozeile statt schmalem Abriss.
+                VStack(alignment: .leading, spacing: 14) {
+                    timeBlock(T("detail.departure"), planned: flight.scheduledDeparture, actual: flight.departure,
+                              late: flight.departureDelayMinutes, tz: depTZ)
+                    timeBlock(T("detail.arrival"), planned: flight.scheduledArrival, actual: flight.arrival,
+                              late: flight.arrivalDelayMinutes, tz: arrTZ)
+                    if flight.status == .cancelled {
+                        Text(T("status.cancelled")).font(Typo.text(14, .semibold)).foregroundStyle(Palette.signal)
                     }
-                } stub: {
-                    VStack(spacing: 4) {
-                        FieldLabel(text: T("detail.gate"))
-                        Text(flight.gate.isEmpty ? "–" : flight.gate).font(Typo.mono(17)).lineLimit(1).minimumScaleFactor(0.6)
-                        FieldLabel(text: T("detail.seat")).padding(.top, 4)
-                        Text(flight.seat.isEmpty ? "–" : flight.seat).font(Typo.mono(17)).lineLimit(1).minimumScaleFactor(0.6)
+                    Rectangle().fill(Palette.hair).frame(height: 1)
+                    HStack(alignment: .top, spacing: 0) {
+                        infoCell(T("detail.terminal"), flight.terminal)
+                        infoCell(T("detail.gate"), flight.gate)
+                        infoCell(T("detail.seat"), flight.seat)
+                        infoCell(T("detail.belt"), flight.baggageBelt)
                     }
-                    .foregroundStyle(Palette.ink)
                 }
+                .padding(16)
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: Palette.rule))
+                .shadow(color: Palette.shadow, radius: 10, y: 4)
 
                 SectionRow(title: T("detail.facts"))
-                fact(T("detail.terminal"), [flight.terminal, flight.arrivalTerminal].map { $0.isEmpty ? "–" : $0 }.joined(separator: " → "), strong: true)
-                fact(T("detail.belt"), flight.baggageBelt.isEmpty ? "–" : flight.baggageBelt)
+                fact(T("detail.arrTerminal"), flight.arrivalTerminal.ifEmpty("–"), strong: true)
                 fact(T("detail.aircraft"), [flight.aircraft, flight.registration].filter { !$0.isEmpty }.joined(separator: " · ").ifEmpty("–"))
                 fact(T("detail.distance"), flight.distanceKm.map { $0.whole + " km" } ?? "–")
                 fact(T("detail.duration"), flight.durationMinutes.hoursMinutes)
@@ -118,6 +109,33 @@ struct FlightDetailView: View {
                 dismiss()
             }
         }
+    }
+
+    private func timeBlock(_ label: String, planned: Date, actual: Date, late: Int, tz: TimeZone?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            FieldLabel(text: label)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                FlapText(text: actual.clock(in: tz), size: 22, warn: late >= 15)
+                if late >= 15 {
+                    Text(T("detail.planned", planned.clock(in: tz)) + " · +" + late.hoursMinutes)
+                        .font(Typo.text(13)).foregroundStyle(Palette.signal)
+                } else {
+                    Text(T("detail.asPlanned")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func infoCell(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            FieldLabel(text: label)
+            Text(value.isEmpty ? "–" : value.replacingOccurrences(of: " ", with: "\u{00A0}"))
+                .font(Typo.text(17, .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private func fact(_ label: String, _ value: String, strong: Bool = false) -> some View {

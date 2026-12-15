@@ -77,7 +77,8 @@ struct FlightsView: View {
 
         if upcoming.count > 1, let c = Plan.connection(from: upcoming[0], to: upcoming[1]) {
             SectionRow(title: T("conn.title", Airports.find(c.airport)?.city ?? c.airport), trailing: c.gapMinutes.hoursMinutes)
-            ConnectionStrip(connection: c)
+            ConnectionStrip(connection: c, arrival: upcoming[0].arrival, departure: upcoming[1].departure,
+                            timeZone: Airports.find(c.airport)?.timeZone)
         }
     }
 
@@ -89,7 +90,7 @@ struct FlightsView: View {
                 Text(f.displayNumber + " · " + f.departure.shortDay).font(Typo.mono(12, .caption)).foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
-            FlapText(text: f.departureDelayMinutes >= 15 ? "+\(f.departureDelayMinutes)" : f.status.boardCode, size: 14,
+            FlapText(text: f.departureDelayMinutes >= 15 ? "+" + f.departureDelayMinutes.hoursMinutes : T(f.status.titleKey), size: 14,
                      warn: f.departureDelayMinutes >= 15 || f.status == .cancelled)
         }
         .foregroundStyle(Palette.ink)

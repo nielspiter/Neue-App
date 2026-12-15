@@ -127,6 +127,9 @@ enum Plan {
     /// Mindestumsteigezeit, wenn nichts bekannt ist (übliche Werte großer Drehkreuze 45–60 min).
     static let defaultConnectionMinutes = 45
 
+    /// Gateschluss, wenn nichts bekannt ist (übliche Angabe 15–20 min vor Abflug).
+    static let gateCloseMinutes = 20
+
     enum Buffer: Equatable { case good, tight, missed }
 
     struct Connection: Equatable {
@@ -134,7 +137,8 @@ enum Plan {
         /// Zeit zwischen Ankunft und nächstem Abflug.
         let gapMinutes: Int
         let walkMinutes: Int
-        var spareMinutes: Int { gapMinutes - walkMinutes }
+        /// Puffer bis zum (angenommenen) Gateschluss.
+        var spareMinutes: Int { gapMinutes - walkMinutes - Plan.gateCloseMinutes }
         var buffer: Buffer { spareMinutes < 0 ? .missed : spareMinutes < 30 ? .tight : .good }
     }
 

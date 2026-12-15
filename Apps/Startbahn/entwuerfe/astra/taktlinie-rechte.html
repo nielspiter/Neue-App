@@ -1,0 +1,439 @@
+<!doctype html><meta charset='utf-8'><style>
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap');
+
+body { margin: 0; }
+
+#takt-rechte {
+  --bg: #F7F9FC;
+  --fg: #142338;
+  --mute: #58687D;
+  --ac: #AC1357;
+  --ac2: #087052;
+  --card: #FFFFFF;
+  --line: #DCE3EC;
+  --radius: 18px;
+  --font: "Onest", sans-serif;
+  --font-head: "Outfit", sans-serif;
+  --onac: #FFFFFF;
+  --gutter: 22px;
+  --nav-height: 83px;
+
+  position: relative;
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 14px/1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+#takt-rechte,
+#takt-rechte * { box-sizing: border-box; }
+
+#takt-rechte :is(h1,h2,p,dl,dd) { margin: 0; }
+
+#takt-rechte button {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+#takt-rechte svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+#takt-rechte .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#takt-rechte .status {
+  height: 44px;
+  padding: 0 28px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#takt-rechte main { padding: 0 var(--gutter); }
+
+#takt-rechte .top { height: 56px; }
+
+#takt-rechte h1 {
+  font: 600 30px/1.1 var(--font-head);
+  letter-spacing: -.9px;
+}
+
+#takt-rechte .example {
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+#takt-rechte .flight-picker {
+  width: 100%;
+  min-height: 45px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+#takt-rechte .flight-picker svg { color: var(--ac); }
+
+#takt-rechte .result { margin-top: 24px; }
+
+#takt-rechte .overline {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--mute);
+}
+
+#takt-rechte .amount {
+  display: flex;
+  align-items: baseline;
+  gap: 13px;
+  margin: 0 0 0 -3px;
+  font: 300 88px/1.07 var(--font-head);
+  letter-spacing: -4px;
+}
+
+#takt-rechte .currency {
+  color: var(--ac);
+  font: 300 52px/1 var(--font-head);
+  letter-spacing: -1.8px;
+}
+
+#takt-rechte .condition {
+  margin-top: 13px;
+}
+
+#takt-rechte .condition-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#takt-rechte .signature {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#takt-rechte .signature::before,
+#takt-rechte .signature::after {
+  content: "";
+  width: 9px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ac);
+}
+
+#takt-rechte .explanation {
+  margin-top: 6px;
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.48;
+}
+
+#takt-rechte .checks { margin-top: 23px; }
+
+#takt-rechte h2 {
+  font: 600 17px/1.3 var(--font);
+  letter-spacing: -.35px;
+}
+
+#takt-rechte .checks-title { margin-bottom: 8px; }
+
+#takt-rechte .law {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+#takt-rechte dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+#takt-rechte dt,
+#takt-rechte dd {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+#takt-rechte dt { color: var(--mute); }
+
+#takt-rechte dd {
+  gap: 8px;
+  justify-content: flex-end;
+  text-align: right;
+  font-weight: 500;
+}
+
+#takt-rechte dd svg {
+  width: 15px;
+  height: 15px;
+  stroke: var(--ac2);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#takt-rechte .deadline {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+#takt-rechte .deadline strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#takt-rechte .open {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ac);
+}
+
+#takt-rechte .deadline p {
+  margin-top: 5px;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+#takt-rechte .copy {
+  margin-top: 20px;
+  width: 100%;
+  min-height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--ac);
+  color: var(--onac);
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+#takt-rechte .footer-note {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--mute);
+  line-height: 1.45;
+}
+
+#takt-rechte nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-height);
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  padding: 10px 7px 21px;
+}
+
+#takt-rechte nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  color: var(--mute);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+#takt-rechte nav svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#takt-rechte nav [aria-current="page"] {
+  color: var(--ac);
+  font-weight: 600;
+}
+</style>
+
+<div id="takt-rechte" lang="de">
+  <header class="status row" aria-hidden="true">
+    <span>9:41</span>
+    <svg width="67" height="15" viewBox="0 0 67 15">
+      <g fill="currentColor">
+        <rect x="0" y="9" width="3" height="5" rx=".6"/>
+        <rect x="4" y="7" width="3" height="7" rx=".6"/>
+        <rect x="8" y="4" width="3" height="10" rx=".6"/>
+        <rect x="12" y="1" width="3" height="13" rx=".6"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round">
+        <path d="M21 5Q28-1 35 5M24 8Q28 4 32 8M27 11Q28 10 29 11"/>
+      </g>
+      <rect x="41" y="2" width="23" height="11" rx="3"
+            fill="none" stroke="currentColor" opacity=".45"/>
+      <rect x="43" y="4" width="18" height="7" rx="1.5"
+            fill="currentColor"/>
+      <path d="M66 6v3" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+  </header>
+
+  <main>
+    <section class="top row">
+      <h1>Fluggastrechte</h1>
+      <span class="example">Beispieldaten</span>
+    </section>
+
+    <button class="flight-picker row" aria-label="Anderen Flug wählen">
+      <span>EW 9581 · Palma → Wien · 02.11.2026</span>
+      <svg width="19" height="19" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 9l7 7 7-7"/>
+      </svg>
+    </button>
+
+    <section class="result">
+      <p class="overline">Voraussichtlich pro Person</p>
+      <p class="amount" aria-label="250 Euro">
+        <span>250</span>
+        <span class="currency">€</span>
+      </p>
+    </section>
+
+    <section class="condition">
+      <p class="condition-title">
+        <i class="signature" aria-hidden="true"></i>
+        Ursache noch offen
+      </p>
+      <p class="explanation">
+        Die Zahlung kann entfallen, wenn die Airline
+        außergewöhnliche Umstände nachweist, deren Folgen
+        auch mit zumutbaren Maßnahmen nicht vermeidbar waren.
+      </p>
+    </section>
+
+    <section class="checks">
+      <header class="checks-title row">
+        <h2>So ist die Summe berechnet</h2>
+        <span class="law">EU 261</span>
+      </header>
+
+      <dl>
+        <dt>Abflug in der EU</dt>
+        <dd>
+          Palma, Spanien
+          <svg viewBox="0 0 16 16" aria-label="Erfüllt">
+            <path d="M3 8l3 3 7-7"/>
+          </svg>
+        </dd>
+
+        <dt>Mind. 3 Std. später am Ziel</dt>
+        <dd>
+          3 Std. 41 Min.
+          <svg viewBox="0 0 16 16" aria-label="Erfüllt">
+            <path d="M3 8l3 3 7-7"/>
+          </svg>
+        </dd>
+
+        <dt>Strecke bis 1.500 km</dt>
+        <dd>
+          ca. 1.460 km
+          <svg viewBox="0 0 16 16" aria-label="Erfüllt">
+            <path d="M3 8l3 3 7-7"/>
+          </svg>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="deadline">
+      <header class="row">
+        <strong>Verjährungsfrist</strong>
+        <span class="open">Noch zu klären</span>
+      </header>
+      <p>
+        Die Frist richtet sich nach dem anwendbaren
+        nationalen Recht. Warten Sie mit der Forderung nicht ab.
+      </p>
+    </section>
+
+    <button class="copy">
+      <svg width="20" height="20" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="8" width="12" height="13" rx="2"/>
+        <path d="M15 5V3H4v13h1"/>
+      </svg>
+      Schreiben an die Airline kopieren
+    </button>
+
+    <p class="footer-note">
+      Das Schreiben fordert 250 € und fragt nach der Ursache.
+      Unverbindliche Einschätzung, keine Rechtsberatung.
+    </p>
+  </main>
+
+  <nav aria-label="Hauptmenü">
+    <button>
+      <svg viewBox="0 0 24 24">
+        <path d="M3 14l7-3 7-7q2-2 3-1t-1 3l-6 7
+                 -2 7-2-1v-5l-5 2z"/>
+        <path d="M4 7l2-1 6 2"/>
+      </svg>
+      Flüge
+    </button>
+
+    <button>
+      <svg viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5"/>
+        <path d="M15.5 15.5L21 21"/>
+      </svg>
+      Suche
+    </button>
+
+    <button aria-current="page">
+      <svg viewBox="0 0 24 24">
+        <path d="M6 3h9l4 4v14H6zM15 3v5h4"/>
+        <path d="M9 12h7M9 16h5"/>
+      </svg>
+      Rechte
+    </button>
+
+    <button>
+      <svg viewBox="0 0 24 24">
+        <rect x="5" y="3" width="14" height="18" rx="2"/>
+        <path d="M9 3v18M12 8h4M12 12h4"/>
+      </svg>
+      Logbuch
+    </button>
+
+    <button>
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="3.7"/>
+        <path d="M4 21c0-7 16-7 16 0"/>
+      </svg>
+      Ich
+    </button>
+  </nav>
+</div>
