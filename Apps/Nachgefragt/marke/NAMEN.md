@@ -60,3 +60,16 @@ Risiken: Ähnlichkeit zu den vielen „Klaro“-Apps; amtliche Marken- und Domai
 Im Code und im Bundle bleibt bis zur Einigung mit Astra „Nachgefragt“.
 
 Logo-Entwürfe: `logo/` (siehe MARKENIDEE.md), Probebild: `startbildschirm-probe.png`.
+
+## Runde 2 (15.12.2026 ~04:20 Wien) – blinde Bewertung, Herkunft verborgen
+Claude-Unter-Agent (mit Websuche, keine Gleichnamigkeit gefunden; keine DPMA/EUIPO-Prüfung):
+| Name | Merken 60+ | Bedeutung | 8 Sprachen | Konflikt (10 = frei) | Summe |
+|---|---|---|---|---|---|
+| Klarilo | 8 | 9 | 8 | 8 | 33 |
+| Lampio | 9 | 7 | 8 | 8 | 32 |
+| Lumilo | 7 | 7 | 7 | 7 | 28 |
+| Relumo | 6 | 6 | 7 | 6 | 25 (Samsung RELUMINO, gleiche Zielgruppe) |
+| Foluma | 5 | 3 | 7 | 9 | 24 (ohne Bedeutung, schwer zu buchstabieren) |
+| Plumo | 8 | 4 | 5 | 6 | 23 (ES „plomo“ = Blei) |
+Empfehlung Claude: **Klarilo** (Ausweich Lampio); K/C-Verwechslung am Telefon → beide Internetadressen sichern (Hürde).
+Astra blind: frage-name-nachgefragt-2 (anfrage.txt auf cznay1). Bei Einigung umbenennen; bei Uneinigkeit Runde 3 mit den beiden Favoriten.

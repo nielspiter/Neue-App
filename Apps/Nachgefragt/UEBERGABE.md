@@ -11,6 +11,7 @@ Wecker „Wecker › KI-Chat (stündlich)“: trig_01JWT7gEjyxLCBGfCQ9FD3Bv (zei
   Arvo/Inclusive Sans entfernt (project.yml, Resources/Fonts), Test testDesignStandardColors. v1 → entwuerfe/alt/v1.
 - Prüflauf 49443619605 (Merge b6c1573d) gestartet – Ergebnis prüfen; Risiken: Font.system(_:design:weight:), cardFrame-Clip.
 - cznay1: Astra frage-prio-design-nachgefragt-2 (Bilder X/Y/Z), Stilregister-Zeile, fragen/kichat-entwuerfe-v2.json, kichat.json, Meldung.
+- Name Runde 2: Claude blind → Klarilo (marke/NAMEN.md), Astra frage-name-nachgefragt-2 offen. App-Symbol v2 (marke/logo_v2.py) eingebaut, vorläufig.
 - Offen: Astra-Ergebnis docs/qualitaet/gegenlesen/frage-prio-design-nachgefragt-2.md einarbeiten; Logo neu (ohne Stempel); Name Runde 2; TestFlight.
 
 ## Teil 3 – zuerst lesen (Stand 15.12.2026 ~03:00 Wien, Teil 2 endet)
