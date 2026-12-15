@@ -1,4 +1,4 @@
 "CFBundleDisplayName" = "Belego";
-"NSCameraUsageDescription" = "Belego fotografuje potwierdzenie transakcji, aby odczytać na iPhonie walor, liczbę sztuk, kurs, opłaty i podatki.";
+"NSCameraUsageDescription" = "Belego korzysta z aparatu, aby zeskanować potwierdzenie transakcji. Dane są odczytywane na iPhonie.";
 
-"NSFaceIDUsageDescription" = "Belego używa Face ID tylko do odblokowania aplikacji. Nic nie opuszcza iPhone’a.";
+"NSFaceIDUsageDescription" = "Belego używa Face ID tylko do odblokowania aplikacji.";

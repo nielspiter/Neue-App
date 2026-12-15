@@ -1,4 +1,4 @@
 "CFBundleDisplayName" = "Belego";
-"NSCameraUsageDescription" = "Belego fotografa il fissato bollato per leggere titolo, quantità, prezzo, commissioni e imposte sull’iPhone.";
+"NSCameraUsageDescription" = "Belego usa la fotocamera per acquisire la conferma dell’operazione. I dati vengono letti sull’iPhone.";
 
-"NSFaceIDUsageDescription" = "Belego usa Face ID solo per sbloccare l’app. Nulla lascia l’iPhone.";
+"NSFaceIDUsageDescription" = "Belego usa Face ID solo per sbloccare l’app.";

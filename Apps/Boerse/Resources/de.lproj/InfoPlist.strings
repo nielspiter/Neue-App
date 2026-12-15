@@ -1,4 +1,4 @@
 "CFBundleDisplayName" = "Belego";
-"NSCameraUsageDescription" = "Belego fotografiert Ihre Wertpapier-Abrechnung, um Wertpapier, Stückzahl, Kurs, Gebühren und Steuern auf dem iPhone auszulesen.";
+"NSCameraUsageDescription" = "Belego nutzt die Kamera, um Ihre Wertpapierabrechnung zu erfassen. Die Daten werden auf dem iPhone ausgelesen.";
 
-"NSFaceIDUsageDescription" = "Belego nutzt Face ID nur, um die App für Sie zu entsperren. Nichts verlässt das iPhone.";
+"NSFaceIDUsageDescription" = "Belego nutzt Face ID nur, um die App für Sie zu entsperren.";

@@ -1,4 +1,4 @@
 "CFBundleDisplayName" = "Belego";
-"NSCameraUsageDescription" = "Belego fotografía su liquidación para leer el valor, los títulos, la cotización, las comisiones y los impuestos en el iPhone.";
+"NSCameraUsageDescription" = "Belego utiliza la cámara para escanear su liquidación de valores. Los datos se leen en su iPhone.";
 
-"NSFaceIDUsageDescription" = "Belego usa Face ID solo para desbloquear la app. Nada sale del iPhone.";
+"NSFaceIDUsageDescription" = "Belego usa Face ID solo para desbloquear la app.";
