@@ -94,3 +94,19 @@ vor dem ersten Hochladen erklärt; keine festen Knopfbreiten (8 Sprachen). Umset
 Auftrag `docs/qualitaet/gegenlesen/eingabe/design-wortfang-runde2-auftrag.md` (cznay1), Bilder `eingabe/design-wortfang-r2/` (je Bildschirm 4 Kandidaten K–N:
 unsere zwei besten + Astras zwei, gemischt; 6 Logos + 60-px-Probe). Zeilen in `anfrage.txt`: `frage-design-wortfang-r2-1` (Bildschirme 1–4, 16 Bilder),
 `frage-design-wortfang-r2-2` (5–7, 12 Bilder), `frage-logo-pictolex-r2` (7 Bilder). Danach: Mittel beider Wertungen je Bildschirm, Platz 1 bauen.
+
+## Claude blind (Unter-Agent ohne Vorwissen, 15.12.2026 ~03:30 Wien) – ersetzt die nicht-blinde Claude-Wertung von Runde 1
+Material: dieselben neutral benannten Bilder K–N wie Astra Runde 2 (Schlüssel: abstimmung-schluessel.json). Summen /100:
+| Bildschirm | Platz 1 blind | Werte (K/L/M/N) | unsere gebaute V2 |
+|---|---|---|---|
+| 1 Heute | **unsere V2** 90 | Astra-b 83 / V3 76 / V2 90 / Astra-a 76 | bestätigt |
+| 2 Tagesrunde | **unsere V2** 90 | V2 90 / V4 82 / Astra-b 73 / Astra-a 74 | bestätigt |
+| 3 Fangen | **unsere V2** 92 | Astra-b 79 / Astra-a 79 / V2 92 / V4 80 | bestätigt |
+| 4 Szenen | **Astra-a** 82 | Astra-b 78 / V3 78 / V2 70 / Astra-a 82 | V2 fällt zurück |
+| 5 Wörter | **Astra-a** („Lernkartei“) 84 | V5 74 / Astra-a 84 / Astra-b 73 / V2 81 | knapp dahinter |
+| 6 Ich | **unsere V3** 86 | Astra-a 81 / V2 79 / V3 86 / Astra-b 74 | V2 fällt zurück |
+| 7 Bezahlseite | **unsere V2** 88 | V2 88 / Astra-a 81 / V4 68 / Astra-b 79 | bestätigt |
+Logo blind (/25): **unser c2 Sucherecken/LEX 19**, Astra-B 17, c1 17, Astra-A (Tasse) 15, c3 15, Astra-C 12. Verbesserung: echtes Prägeband mit erhabenen Buchstaben,
+Band größer, roter Punkt weg oder als Bandende.
+Gesamturteil: „Agentur“, nicht KI-Standard. Hinweis: Entwürfe zeigen noch „Wortfang“ – in der App steht bereits Pictolex.
+Vorläufig bis Astra Runde 2: Heute/Runde/Fangen/Bezahlseite = V2 (gebaut); Szenen, Wörter, Ich und Logo offen zwischen den Kandidaten oben.
