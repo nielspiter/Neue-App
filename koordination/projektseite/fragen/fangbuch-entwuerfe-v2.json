@@ -1,0 +1,227 @@
+{
+ "id": "fangbuch-entwuerfe-v2",
+ "projekt": "fangbuch",
+ "titel": "Finmetra (Fangbuch): neue helle Entwürfe (Runde v2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht wie Cal AI“ neu: drei helle Claude-Stile und Astras eigener Entwurf. Zwei Prüfer, die nur die Bilder sahen (Claude und Astra), lagen fast gleich: Tusche 80, Messbrett 79, Peilmaß 69, Seenebel 66 Punkte. Beide empfehlen dieselbe Mischung: Messbrett als Grundlage, so ruhig wie Tusche, mit „Bitte nachmessen“ an der Mindestmaß-Grenze. Das ist eingebaut und getestet. Die App heißt jetzt Finmetra (Fisch + Messen), Symbol: Fisch im Messbrett in Türkis. Vorab freigegeben, Sie können jederzeit anders wählen.",
+ "stile": [
+  {
+   "name": "Messbrett",
+   "marke": "empfehlung",
+   "inspiration": "Ein gutes Messgerät: weiß, genau, feine Teilstriche",
+   "text": "Weiß, Petrol-Türkis #0E9AA7, iPhone-Schrift, große leichte Zahlen, Pillen-Knöpfe, keine Schatten.",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--fg": "#0B0B0C",
+    "--ac": "#0E9AA7"
+   }
+  },
+  {
+   "name": "Tusche",
+   "marke": "",
+   "inspiration": "Sauber gesetztes Notizbuch",
+   "text": "Schwarz auf Weiß, Sätze statt Kästen, Petrol-Spur.",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--fg": "#0B0B0C",
+    "--ac": "#0E7C86"
+   }
+  },
+  {
+   "name": "Seenebel",
+   "marke": "",
+   "inspiration": "Wintermorgen am See",
+   "text": "Hellgrau, weiße Karten mit Hauchschatten, runde Formen.",
+   "vars": {
+    "--bg": "#F6F7F9",
+    "--fg": "#0B0B0C",
+    "--ac": "#0891B2"
+   }
+  },
+  {
+   "name": "Peilmaß (Astra)",
+   "marke": "",
+   "inspiration": "Digitales Messinstrument + privates Tagebuch",
+   "text": "Fast-weiß, dunkleres Petrol #007C89, SF Pro Rounded für Messwerte.",
+   "vars": {
+    "--bg": "#F7F8FA",
+    "--fg": "#15242C",
+    "--ac": "#007C89"
+   }
+  }
+ ],
+ "zweig": "claude/fangbuch-leitbild",
+ "bildschirme": [
+  {
+   "titel": "1 Heute",
+   "varianten": [
+    {
+     "name": "Messbrett (Empfehlung, eingebaut)",
+     "text": "Weiß, Petrol-Türkis, große leichte Zahlen, feine Messskala.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/a-1.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Tusche",
+     "text": "Ganze Sätze statt Kästen, Schwarz auf Weiß, nur Haarlinien.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/c-1.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Seenebel",
+     "text": "Kühles Hellgrau, weiße Karten, Beißzeit-Ring.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/b-1.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Peilmaß (Astra)",
+     "text": "Astras eigener Entwurf: Messlinien überall, „Bitte nachmessen“ an der Grenze.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/astra/bilder/1-a.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "2 Fang-Ergebnis",
+   "varianten": [
+    {
+     "name": "Messbrett (Empfehlung, eingebaut)",
+     "text": "Weiß, Petrol-Türkis, große leichte Zahlen, feine Messskala.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/a-2.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Tusche",
+     "text": "Ganze Sätze statt Kästen, Schwarz auf Weiß, nur Haarlinien.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/c-2.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Seenebel",
+     "text": "Kühles Hellgrau, weiße Karten, Beißzeit-Ring.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/b-2.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Peilmaß (Astra)",
+     "text": "Astras eigener Entwurf: Messlinien überall, „Bitte nachmessen“ an der Grenze.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/astra/bilder/2-a.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "3 Fangbuch",
+   "varianten": [
+    {
+     "name": "Messbrett (Empfehlung, eingebaut)",
+     "text": "Weiß, Petrol-Türkis, große leichte Zahlen, feine Messskala.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/a-3.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Tusche",
+     "text": "Ganze Sätze statt Kästen, Schwarz auf Weiß, nur Haarlinien.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/c-3.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Seenebel",
+     "text": "Kühles Hellgrau, weiße Karten, Beißzeit-Ring.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/b-3.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Peilmaß (Astra)",
+     "text": "Astras eigener Entwurf: Messlinien überall, „Bitte nachmessen“ an der Grenze.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/astra/bilder/4-b.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "4 Statistik",
+   "varianten": [
+    {
+     "name": "Messbrett (Empfehlung, eingebaut)",
+     "text": "Weiß, Petrol-Türkis, große leichte Zahlen, feine Messskala.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/a-4.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Tusche",
+     "text": "Ganze Sätze statt Kästen, Schwarz auf Weiß, nur Haarlinien.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/c-4.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Seenebel",
+     "text": "Kühles Hellgrau, weiße Karten, Beißzeit-Ring.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/b-4.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Peilmaß (Astra)",
+     "text": "Astras eigener Entwurf: Messlinien überall, „Bitte nachmessen“ an der Grenze.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/astra/bilder/5-a.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "5 Ich",
+   "varianten": [
+    {
+     "name": "Messbrett (Empfehlung, eingebaut)",
+     "text": "Weiß, Petrol-Türkis, große leichte Zahlen, feine Messskala.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/a-5.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Tusche",
+     "text": "Ganze Sätze statt Kästen, Schwarz auf Weiß, nur Haarlinien.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/c-5.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Seenebel",
+     "text": "Kühles Hellgrau, weiße Karten, Beißzeit-Ring.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/bilder/b-5.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    },
+    {
+     "name": "Peilmaß (Astra)",
+     "text": "Astras eigener Entwurf: Messlinien überall, „Bitte nachmessen“ an der Grenze.",
+     "bild_repo": "Apps/Fangbuch/entwuerfe/v4/astra/bilder/7-b.jpg",
+     "zweig": "claude/fangbuch-leitbild",
+     "marke": ""
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Empfehlung bauen (vorausgewählt)",
+  "Andere Wahl (bitte im Kommentar)"
+ ],
+ "empfehlung": "Empfehlung bauen (vorausgewählt)",
+ "status": "offen",
+ "datum": "2026-12-15"
+}
