@@ -2,6 +2,7 @@
 
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 
+- 2026-12-15 07:30 Wien · Konto 2 (Teil 5) · Wecker-Runden 05:25/06:25/07:25 (Neustart dazwischen) · Ergebnis: Prüflauf 49455037381 grün, Fotos 49453804941 angesehen, verdeckter Fang-Knopf auf Heute behoben; Prüflauf gestartet.
 - 2026-12-15 05:30 Wien · Konto 2 (Teil 5) · Wecker-Runde · Ergebnis: Katalog-Abgleich, Gewässer-Seite mit bestem Köder je Art + Route in Karten, falscher Standort-Satz korrigiert; Prüflauf gestartet.
 - 2026-12-15 05:10 Wien · Konto 2 (Teil 5) · Wecker-Runde · Ergebnis: Prüflauf 49446935196 grün, Testversion 4 auf TestFlight (49451000524), Fotolauf 49453804941 gestartet.
 - 2026-12-15 03:50 Wien · Konto 2 (Teil 5) · Startauftrag Teil 5: „Feinschliff nach beiden Blind-Prüfern, Prüflauf, Testversion“ · Ergebnis: Fangliste mit Längenbalken + Mindestmaß-Strich, „Heute“ mit kompakter 24-h-Tageslinie (Fänge als Punkte, beste Zeit als Petrol-Strich), Nebentexte mind. 12–13 pt, Fang-Ergebnis: bei knapp/unklar Hauptknopf „Messwert eintragen“, Zurückgesetzt/Entnommen unter dem Knopf sichtbar; 3 neue Tests; Prüflauf gestartet.

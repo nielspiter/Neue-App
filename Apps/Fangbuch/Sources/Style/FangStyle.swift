@@ -58,6 +58,8 @@ enum FangStyle {
     static let cornerLarge: CGFloat = 20
     /// Seitenrand der Bildschirme.
     static let gutter: CGFloat = 20
+    /// So weit ragt der runde Mittelknopf der Menüleiste über die Leiste hinaus (Abstand für Knöpfe am unteren Rand).
+    static let dockOverhang: CGFloat = 30
 
     // MARK: Schriften
 

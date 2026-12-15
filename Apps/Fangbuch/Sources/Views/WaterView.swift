@@ -193,6 +193,8 @@ struct WaterView: View {
         }
         .padding(.horizontal, FangStyle.gutter)
         .padding(.top, 10)
+        // Der runde Fang-Knopf der Menüleiste ragt über die Leiste hinaus; ohne diesen Abstand verdeckt er den Knopf (Fotos 15.12.).
+        .padding(.bottom, FangStyle.dockOverhang)
         .background {
             FangStyle.paper
                 .overlay(alignment: .top) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
