@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// „Ausgabe tippen“ – Platz 1 v2 „Große Zahl, Topf-Tipp speichert“ (`entwuerfe/bilder/tippen-2.jpg`).
-/// Drei Tipps: ＋, Betrag, Topf antippen = gespeichert. Datum (heute) und Notiz sind freiwillig.
+/// „Ausgabe tippen“ – Tagspur 2-a „Betrag zuerst“ (`entwuerfe/astra/tippen-a.jpg`): oben der Betrag, darunter Notiz,
+/// Datum und die Vorschau „danach … pro Tag“, dann die Kategorien (ein Tipp speichert), unten die Zifferntastatur.
+/// Nach dem Speichern zeigt der Hauptbereich „… gebucht · Rückgängig“.
 struct EntryPadView: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -25,17 +26,21 @@ struct EntryPadView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             topBar
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 24)
                 .padding(.top, 8)
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 0) {
                     amountLine
+                        .padding(.top, 18)
                     noteLine
+                        .padding(.top, 18)
+                    dateLine
+                    afterLine
                     potList
+                        .padding(.top, 22)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 18)
-                .padding(.bottom, 12)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 16)
             }
             if !noteFocused { keypad }
         }
@@ -44,7 +49,7 @@ struct EntryPadView: View {
             NavigationStack {
                 DatePicker(T("pad.date"), selection: $date, in: ...Date(), displayedComponents: .date)
                     .datePickerStyle(.graphical)
-                    .tint(MR.ink)
+                    .tint(MR.active)
                     .padding()
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { pickingDate = false } }
@@ -61,76 +66,98 @@ struct EntryPadView: View {
 
     private var topBar: some View {
         HStack(spacing: 8) {
-            Button { dismiss() } label: { MRRoundIcon(glyph: .close) }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("common.close"))
-            Spacer(minLength: 0)
-            MRSegment(options: [(value: false, title: T("pad.expense")), (value: true, title: T("pad.income"))], selection: $income)
-            Spacer(minLength: 0)
-            Menu {
-                Button(T("pad.today")) { date = Date() }
-                Button(T("pad.yesterday")) { date = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date() }
-                Button(T("pad.pick")) { pickingDate = true }
-            } label: {
-                HStack(spacing: 3) {
-                    Text(dateLabel).mr(.pill)
-                    MRIcon(glyph: .chevronDown, size: 12)
-                }
-                .foregroundStyle(MR.sub)
-                .frame(minHeight: 44)
+            Button { dismiss() } label: {
+                MRLink(T("common.cancel"), color: MR.sub)
             }
+            .buttonStyle(.plain)
+            Spacer(minLength: 8)
+            MRSegment(options: [(value: false, title: T("pad.expense")), (value: true, title: T("pad.income"))], selection: $income)
         }
     }
 
+    /// „Heute, 14. Dezember“ / „Gestern, 13. Dezember“ / „10. Dezember“.
     private var dateLabel: String {
         let cal = Calendar.current
-        if cal.isDateInToday(date) { return T("pad.today") }
-        if cal.isDateInYesterday(date) { return T("pad.yesterday") }
-        return date.dayMonth
+        let day = date.formatted(.dateTime.day().month(.wide).locale(MRLanguage.locale))
+        if cal.isDateInToday(date) { return T("pad.todayDate", day) }
+        if cal.isDateInYesterday(date) { return T("pad.yesterdayDate", day) }
+        return day
     }
 
     // MARK: Betrag
 
     private var amountLine: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(display)
-                .mr(.hero)
-                .foregroundStyle(MR.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            Rectangle()
-                .fill(MR.ac)
-                .frame(width: 2, height: 64)
-                .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 4 }
-            Text(MRCurrency.symbol(store.currency)).mr(.unitLarge).foregroundStyle(MR.sub)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("edit.amount")).mr(.bodyLarge).foregroundStyle(MR.sub)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(display)
+                    .mr(.hero)
+                    .foregroundStyle(MR.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Rectangle()
+                    .fill(MR.ac)
+                    .frame(width: 1, height: 60)
+                    .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 4 }
+                Text(MRCurrency.symbol(store.currency)).mr(.unitLarge).foregroundStyle(MR.sub)
+                    .padding(.leading, 4)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("pad.amount", MRCurrency.symbol(store.currency)))
         .accessibilityValue(display)
     }
 
-    // MARK: Wofür?
+    // MARK: Notiz, Datum, Vorschau
 
     private var noteLine: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(T("pad.what")).mr(.pill).foregroundStyle(MR.mute)
-            TextField(T("pad.what.placeholder"), text: $note)
-                .font(MR.font(.pill))
+        VStack(spacing: 0) {
+            TextField(T("pad.what.placeholder2"), text: $note)
+                .font(MR.font(.bodyLarge))
                 .foregroundStyle(MR.ink)
                 .focused($noteFocused)
                 .submitLabel(.done)
-            Spacer(minLength: 4)
-            if !income {
-                let after = store.perDayAfter(amount ?? 0)
-                (Text(T("pad.after") + " ").font(MR.font(.pill)).foregroundStyle(MR.sub)
-                    + Text(after.money(store.currency)).font(MR.font(.moneyStrong)).foregroundStyle(MR.ink))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
+                .padding(.vertical, 14)
+            MRRule(color: MR.line)
         }
     }
 
-    // MARK: Töpfe
+    private var dateLine: some View {
+        HStack(spacing: 8) {
+            Text(T("pad.date")).mr(.body).foregroundStyle(MR.sub)
+            Spacer(minLength: 8)
+            Menu {
+                Button(T("pad.today")) { date = Date() }
+                Button(T("pad.yesterday")) { date = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date() }
+                Button(T("pad.pick")) { pickingDate = true }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(dateLabel).mr(.body).lineLimit(1).minimumScaleFactor(0.8)
+                    MRIcon(glyph: .chevronDown, size: 12)
+                }
+                .foregroundStyle(MR.ac)
+                .frame(minHeight: 44)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    /// Vorschau „danach 46,78 € pro Tag“ (nur bei Ausgaben).
+    @ViewBuilder
+    private var afterLine: some View {
+        if !income {
+            let after = store.perDayAfter(amount ?? 0)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(T("pad.after")).mr(.note).foregroundStyle(MR.sub)
+                Spacer(minLength: 6)
+                Text(after.money(store.currency)).mr(.moneyStrong).foregroundStyle(MR.ink)
+                    .lineLimit(1)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    // MARK: Kategorie
 
     /// Zuletzt benutzte zuerst, dann Töpfe, dann die übrigen Kategorien.
     private var categories: [Category] {
@@ -142,13 +169,20 @@ struct EntryPadView: View {
     private var potList: some View {
         let list = categories
         let suggested = list.first
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: 0) {
+            MRSectionHead(title: T("pad.chooseCategory"))
             Text(income ? T("pad.saveIncome") : T("pad.tapPot")).mr(.note).foregroundStyle(MR.sub)
-                .accessibilityAddTraits(.isHeader)
-            FlowLayout(spacing: 8) {
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+            FlowLayout(spacing: 9) {
                 ForEach(list, id: \.self) { category in
-                    potTile(category, highlighted: category == suggested && !note.trimmed.isEmpty)
+                    potTile(category, highlighted: category == suggested)
                 }
+            }
+            .padding(.top, 14)
+            if !income, let suggested {
+                Text(T("pad.lastUsed", suggested.title)).mr(.note).foregroundStyle(MR.sub)
+                    .padding(.top, 12)
             }
         }
     }
@@ -156,20 +190,19 @@ struct EntryPadView: View {
     private func potTile(_ category: Category, highlighted: Bool) -> some View {
         Button { save(category) } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(category.title).mr(.bodyStrong).foregroundStyle(MR.ink)
+                Text(category.title).mr(highlighted ? .bodyBold : .body)
+                    .foregroundStyle(highlighted ? MR.ac : MR.ink)
                     .lineLimit(1)
-                if highlighted {
-                    Text(T("pad.fits", note.trimmed)).mr(.note).foregroundStyle(MR.sub).lineLimit(1)
-                } else if let pot = store.pot(for: category) {
+                if let pot = store.pot(for: category), !income {
                     Text(T("pad.left", store.remaining(pot).money(store.currency)))
-                        .mr(.note).foregroundStyle(MR.sub).lineLimit(1)
+                        .mr(.caption).foregroundStyle(MR.sub).lineLimit(1)
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .frame(minWidth: 104, minHeight: 56, alignment: .leading)
-            .mrOutline(radius: 16, color: highlighted ? MR.ink : MR.line, width: highlighted ? 1.25 : 1)
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(.horizontal, 15)
+            .padding(.vertical, 11)
+            .frame(minHeight: 48, alignment: .leading)
+            .background(highlighted ? MR.tint : MR.surf, in: RoundedRectangle(cornerRadius: MR.radius, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: MR.radius, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("pad.saveHint"))
@@ -194,34 +227,33 @@ struct EntryPadView: View {
 
     private var keypad: some View {
         let keys: [[String]] = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], [separator, "0", "⌫"]]
-        return VStack(spacing: 6) {
+        return VStack(spacing: 2) {
             ForEach(keys, id: \.self) { row in
-                HStack(spacing: 6) {
+                HStack(spacing: 2) {
                     ForEach(row, id: \.self) { key in
                         keyButton(key)
                     }
                 }
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 8)
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
         .padding(.bottom, 8)
-        .background(MR.bg)
+        .background(MR.surf.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { MRRule() }
     }
 
     private func keyButton(_ key: String) -> some View {
-        let plain = key == "⌫" || key == separator
-        return Button { press(key) } label: {
+        Button { press(key) } label: {
             Group {
                 if key == "⌫" {
-                    MRIcon(glyph: .backspace, size: 24)
+                    MRIcon(glyph: .backspace, size: 26)
                 } else {
                     Text(key).mr(.digit)
                 }
             }
             .foregroundStyle(MR.ink)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(plain ? Color.clear : MR.surf, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

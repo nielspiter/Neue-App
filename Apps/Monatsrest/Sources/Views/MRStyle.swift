@@ -2,13 +2,15 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Zentrale Stil-Werte von Monatsrest (Bauvorlage `entwuerfe/theme-platz1-v2.md`, Runde 2 „leicht und modern“).
-// Alle Bildschirme nehmen Farben, Schriften, Radien und Linien NUR von hier (`MR.ac`, `.mr(.body)` …).
-// Die vier Grundstile der Runde 2 (`entwuerfe/entwuerfe.json → stile[].vars / .dark`) sind Fälle von `MRStil`;
-// Standard ist Platz 1 „Frühlicht“. Gewählt wird im Profil (oder zum Ausprobieren `-mr.stil glashaus`).
+// Zentrale Stil-Werte von Monatsrest. Alle Bildschirme nehmen Farben, Schriften, Radien und Linien NUR von hier
+// (`MR.ac`, `.mr(.body)` …). Standard ist „Tagspur“ (Ergebnis der Design-Abstimmung, `entwuerfe/abstimmung.md`;
+// Werte aus Astras Entwurf: DM Sans + Manrope, Weiß, Irisviolett, keine schwarzen Knöpfe).
+// Die vier Grundstile der Runde 2 (`entwuerfe/entwuerfe.json → stile[].vars / .dark`) bleiben wählbar.
+// Gewählt wird im Profil (oder zum Ausprobieren `-mr.stil glashaus`).
 
-/// Die vier Grundstile. Platz 1 = Frühlicht.
+/// Die Grundstile. Standard = Tagspur.
 enum MRStil: String, CaseIterable, Identifiable, Sendable {
+    case tagspur
     case fruehlicht
     case glashaus
     case himbeere
@@ -17,7 +19,7 @@ enum MRStil: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
 
     static let key = "mr.stil"
-    static let standard: MRStil = .fruehlicht
+    static let standard: MRStil = .tagspur
 
     /// Gewählter Stil; unbekannte (alte) Werte fallen auf den Standard zurück.
     static var current: MRStil {
@@ -145,6 +147,10 @@ enum MRType: Sendable {
     case moneyStrong
     /// „Danach pro Tag noch“ (22 pt).
     case moneyLarge
+    /// „47,05 € pro Tag noch“ auf „Monat“ (25 pt, halbfett).
+    case perDay
+    /// Abschnittstitel („Ausgaben im Monat“, „Zahlungstage“, 19 pt, halbfett).
+    case sectionHead
     /// Ziffern der Tastatur (26 pt).
     case digit
     /// Menüleiste.
@@ -156,8 +162,8 @@ enum MRType: Sendable {
 
     var family: Family {
         switch self {
-        case .big, .hero, .figure, .sentence, .sentenceStrong, .unit, .unitLarge, .title, .titleSmall, .dayHead: return .head
-        case .money, .moneySmall, .value, .moneyStrong, .moneyLarge, .digit: return .number
+        case .big, .hero, .figure, .sentence, .sentenceStrong, .unit, .unitLarge, .title, .titleSmall, .dayHead, .sectionHead: return .head
+        case .money, .moneySmall, .value, .moneyStrong, .moneyLarge, .digit, .perDay: return .number
         default: return .text
         }
     }
@@ -183,6 +189,8 @@ enum MRType: Sendable {
         case .moneySmall: return 13
         case .value, .moneyStrong: return 17
         case .moneyLarge: return 22
+        case .perDay: return 25
+        case .sectionHead: return 19
         case .digit: return 26
         case .tab: return 10.5
         case .button: return 16
@@ -193,7 +201,8 @@ enum MRType: Sendable {
         switch self {
         case .big, .hero: return .largeTitle
         case .figure, .sentence, .sentenceStrong, .unit, .unitLarge, .title: return .title
-        case .digit, .moneyLarge: return .title2
+        case .digit, .moneyLarge, .perDay: return .title2
+        case .sectionHead: return .title3
         case .titleSmall, .button, .value, .moneyStrong, .bodyLarge: return .headline
         case .dayHead, .body, .bodyStrong, .bodyBold, .money, .pill: return .subheadline
         case .section, .field, .note, .noteStrong, .moneySmall: return .footnote
@@ -206,7 +215,7 @@ enum MRType: Sendable {
         switch self {
         case .big, .hero, .figure, .sentence, .unit, .unitLarge: return light
         case .title, .titleSmall, .dayHead, .section, .field, .bodyStrong, .pill, .tab, .button, .moneyStrong, .sentenceStrong: return .medium
-        case .bodyBold, .noteStrong, .captionStrong: return .semibold
+        case .bodyBold, .noteStrong, .captionStrong, .perDay, .sectionHead: return .semibold
         case .body, .bodyLarge, .note, .caption, .money, .moneySmall, .value, .moneyLarge, .digit: return .regular
         }
     }
@@ -215,8 +224,8 @@ enum MRType: Sendable {
     var trackingEm: CGFloat {
         switch self {
         case .big, .hero, .figure, .unit, .unitLarge: return -0.045
-        case .sentence, .sentenceStrong, .title, .titleSmall: return -0.02
-        case .money, .moneySmall, .value, .moneyStrong, .moneyLarge: return -0.01
+        case .sentence, .sentenceStrong, .title, .titleSmall, .sectionHead: return -0.02
+        case .money, .moneySmall, .value, .moneyStrong, .moneyLarge, .perDay: return -0.01
         default: return 0
         }
     }
@@ -224,7 +233,7 @@ enum MRType: Sendable {
     /// Gleich breite Ziffern.
     var tabular: Bool {
         switch self {
-        case .big, .hero, .figure, .money, .moneySmall, .value, .moneyStrong, .moneyLarge, .digit: return true
+        case .big, .hero, .figure, .money, .moneySmall, .value, .moneyStrong, .moneyLarge, .digit, .perDay: return true
         default: return false
         }
     }
@@ -249,6 +258,9 @@ struct MRStyle {
     let onBtnHex: MRHex   // --onbtn
     let barHex: MRHex     // --bar    Säulen im Plan
     let okHex: MRHex      // --ok     nur Erfolgsmeldung
+    /// Sanfte Akzentfläche (`--tint`): ＋ in der Menüleiste, gewählte Kategorie, Hinweisleiste (nur Tagspur;
+    /// die übrigen Stile nehmen hier `acsoft`).
+    var tintHex: MRHex? = nil
 
     let headFont: MRFontSource
     let textFont: MRFontSource
@@ -280,6 +292,24 @@ struct MRStyle {
     var onBtn: Color { onBtnHex.color }
     var bar: Color { barHex.color }
     var ok: Color { okHex.color }
+    var tint: Color { (tintHex ?? acsoftHex).color }
+
+    /// Tagspur: Violett für Handlung und Auswahl, Text-Verweise statt Rund-Knöpfen.
+    var isTagspur: Bool { stil == .tagspur }
+    /// Farbe aktiver Elemente (Menüleiste, gewählter Wert): Tagspur `ac`, sonst `ink`.
+    var active: Color { isTagspur ? ac : ink }
+    /// Gewählte Pille: Fläche und Schrift.
+    var selectedFill: Color { isTagspur ? tint : ink }
+    var selectedText: Color { isTagspur ? ac : bg }
+    /// ＋ in der Menüleiste: Tagspur hell-violette Fläche mit violettem Zeichen, sonst Hauptknopf-Farben.
+    var plusFill: Color { isTagspur ? tint : btn }
+    var plusText: Color { isTagspur ? ac : onBtn }
+    /// Hinweisleiste „… gebucht · Rückgängig“: Tagspur hell, sonst dunkel.
+    var toastFill: Color { isTagspur ? tint : ink }
+    var toastText: Color { isTagspur ? ink : bg }
+    var toastAction: Color { isTagspur ? ac : bg }
+    /// Ecken des Hauptknopfs (Tagspur `--radius`, sonst Kapsel).
+    func buttonRadius(height: CGFloat) -> CGFloat { isTagspur ? radius : height / 2 }
     /// Papier des Bon-Abbilds: hell weiß, dunkel wie `surf`.
     var paper: Color { MRHex(0xFFFFFF, surfHex.dark).color }
 
@@ -368,6 +398,23 @@ struct MRStyle {
 
     static func make(_ stil: MRStil) -> MRStyle {
         switch stil {
+        case .tagspur:
+            // Eingebettet: Manrope (Zahlen, Titel) + DM Sans (Text), Dateien in Resources/Fonts.
+            // Hell = Astras CSS-Variablen; dunkel abgeleitet (kühles Dunkelgrau, Violett heller).
+            let manrope = MRFontSource.custom("Manrope", weights: [.light, .regular, .medium, .semibold])
+            let dmsans = MRFontSource.custom("DMSans", weights: [.regular, .medium, .semibold])
+            var style = MRStyle(
+                stil: stil,
+                bgHex: MRHex(0xFFFFFF, 0x15171E), surfHex: MRHex(0xF6F7FB, 0x1F222B), inkHex: MRHex(0x20232E, 0xECEEF4),
+                subHex: MRHex(0x606678, 0xA4AABA), muteHex: MRHex(0x7B8194, 0x80869A), hairHex: MRHex(0xEDF0F5, 0x252934),
+                lineHex: MRHex(0xDCE0E9, 0x343947), acHex: MRHex(0x6542CE, 0xA690F7), overHex: MRHex(0xAD3956, 0xEC7C96),
+                acsoftHex: MRHex(0xF2EFFF, 0x2B2448), btnHex: MRHex(0x6542CE, 0x7B5CE6), onBtnHex: MRHex(0xFFFFFF, 0xFFFFFF),
+                barHex: MRHex(0xA0AEC7, 0x4D5B78), okHex: MRHex(0x24734E, 0x55C08E),
+                headFont: manrope, textFont: dmsans, numberFont: manrope,
+                lightWeight: .light, radius: 18, radiusSmall: 12, shadow: false
+            )
+            style.tintHex = MRHex(0xF2EFFF, 0x2B2448)
+            return style
         case .fruehlicht:
             // Eingebettet: Onest (Zahlen, Titel) + Figtree (Text), Dateien in Resources/Fonts.
             let onest = MRFontSource.custom("Onest", weights: [.light, .regular, .medium, .semibold])
@@ -538,7 +585,7 @@ struct MRButtonStyle: ButtonStyle {
         let height: CGFloat = compact ? 44 : 52
         let primary = kind == .primary
         let round = kind == .round
-        let shape = Capsule(style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: style.buttonRadius(height: height), style: .continuous)
         return configuration.label
             .mr(.button)
             .lineLimit(1)
@@ -555,7 +602,7 @@ struct MRButtonStyle: ButtonStyle {
     }
 }
 
-/// Kapsel-Wort (Filter, Vorschläge); gewählt = Fläche `ink`, Text `bg`.
+/// Kapsel-Wort (Filter, Vorschläge); gewählt = Fläche `selectedFill` (Tagspur hell-violett, sonst `ink`).
 struct MRPill: View {
     let title: String
     var selected = false
@@ -566,12 +613,12 @@ struct MRPill: View {
             Text(title).mr(.pill).lineLimit(1)
             if let glyph { MRIcon(glyph: glyph, size: 12) }
         }
-        .foregroundStyle(selected ? MR.bg : MR.ink)
+        .foregroundStyle(selected ? MR.selectedText : MR.ink)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .frame(minHeight: 34)
-        .background(selected ? MR.ink : Color.clear, in: Capsule(style: .continuous))
-        .overlay(Capsule(style: .continuous).strokeBorder(selected ? MR.ink : MR.line, lineWidth: 1))
+        .background(selected ? MR.selectedFill : Color.clear, in: Capsule(style: .continuous))
+        .overlay(Capsule(style: .continuous).strokeBorder(selected ? MR.selectedFill : MR.line, lineWidth: 1))
         .contentShape(Capsule(style: .continuous))
     }
 }
@@ -654,7 +701,7 @@ struct MRRoundIcon: View {
 
     var body: some View {
         MRIcon(glyph: glyph, size: 20)
-            .foregroundStyle(MR.ink)
+            .foregroundStyle(MR.active)
             .frame(width: size, height: size)
             .overlay(Circle().strokeBorder(MR.line, lineWidth: 1))
             .frame(minWidth: 44, minHeight: 44)
@@ -704,7 +751,7 @@ struct MRToggleStyle: ToggleStyle {
                 configuration.label
                 Spacer(minLength: 8)
                 ZStack(alignment: configuration.isOn ? .trailing : .leading) {
-                    Capsule(style: .continuous).fill(configuration.isOn ? MR.ink : MR.hair)
+                    Capsule(style: .continuous).fill(configuration.isOn ? MR.active : MR.hair)
                     Circle().fill(Color.white)
                         .frame(width: 22, height: 22)
                         .shadow(color: Color.black.opacity(0.12), radius: 1.5, x: 0, y: 1)
@@ -729,5 +776,66 @@ func mrSeriesColor(_ index: Int) -> Color {
     case 1: return MR.over
     case 2: return MR.bar
     default: return MR.mute
+    }
+}
+
+/// Text-Verweis in Akzentfarbe („Profil“, „Alle“, „＋ Neu“) mit 44 pt Tippfläche.
+struct MRLink: View {
+    let title: String
+    var type: MRType = .body
+    var color: Color?
+
+    init(_ title: String, type: MRType = .body, color: Color? = nil) {
+        self.title = title
+        self.type = type
+        self.color = color
+    }
+
+    var body: some View {
+        Text(title)
+            .mr(type)
+            .foregroundStyle(color ?? MR.ac)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Abschnittskopf: Titel links (Manrope halbfett), rechts optional ein Wert oder Verweis.
+struct MRSectionHead<Trailing: View>: View {
+    let title: String
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(title).mr(.sectionHead).foregroundStyle(MR.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            trailing
+        }
+    }
+}
+
+extension MRSectionHead where Trailing == EmptyView {
+    init(title: String) {
+        self.title = title
+        self.trailing = EmptyView()
+    }
+}
+
+/// Die offene Tagesmarke: zwei feine Striche (links gerade, rechts mit Knick), Markenzeichen von Tagspur.
+struct MRDayMark: Shape {
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 17
+        let sy = rect.height / 29
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX + 2 * sx, y: rect.minY + 3 * sy))
+        p.addLine(to: CGPoint(x: rect.minX + 2 * sx, y: rect.minY + 26 * sy))
+        p.move(to: CGPoint(x: rect.minX + 9 * sx, y: rect.minY + 3 * sy))
+        p.addLine(to: CGPoint(x: rect.minX + 9 * sx, y: rect.minY + 18 * sy))
+        p.addLine(to: CGPoint(x: rect.minX + 15 * sx, y: rect.minY + 24 * sy))
+        return p
     }
 }

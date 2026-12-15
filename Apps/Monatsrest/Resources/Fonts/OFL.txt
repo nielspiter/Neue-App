@@ -1,6 +1,8 @@
 Onest: Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest)
 Figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
-(Statische Schnitte aus den variablen Google-Fonts-Dateien erzeugt, unverändert in Form und Namen.)
+DM Sans: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+Manrope: Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+(Statische Schnitte aus den variablen Google-Fonts-Dateien erzeugt, unverändert in Form und Namen; DM Sans mit optischer Größe 14 pt.)
 
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

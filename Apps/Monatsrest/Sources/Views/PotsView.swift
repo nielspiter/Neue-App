@@ -329,7 +329,7 @@ struct PotEditView: View {
             }
             .scrollContentBackground(.hidden)
             .mrScreen()
-            .tint(MR.ink)
+            .tint(MR.active)
             .navigationTitle(isNew ? T("pots.add") : T("pots.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

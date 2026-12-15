@@ -1,9 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-/// „Profil“ – Platz 1 v2 „Dein Monat als Satz“ (`entwuerfe/bilder/profil-2.jpg`), geöffnet oben rechts auf „Monat“.
-/// Oben der Satz mit unterstrichenen Werten (antippen = ändern), darunter Daten, Aussehen, Abo;
-/// danach die Profil-Blöcke des Kerns (Abo, Datenschutz, Hilfe, Rechtliches, Alle Daten löschen).
+/// „Profil“ – Tagspur 7-a „Mein Monat“ (`entwuerfe/astra/profil-a.jpg`), geöffnet oben rechts auf „Monat“.
+/// Zuerst die Berechnungsgrundlagen (Monatsbeginn, Geld im Monat, Währung, Sprache, Aussehen), dann die Daten
+/// (Export, ehrlicher Datenschutz-Satz) und das Abo; danach die Profil-Blöcke des Kerns (Abo, Datenschutz, Hilfe,
+/// Rechtliches, Alle Daten löschen).
 struct ProfileView: View {
     @Environment(BudgetStore.self) private var store
     @AppStorage(MRLanguage.key) private var language = ""
@@ -11,7 +12,7 @@ struct ProfileView: View {
     @State private var csvURL: URL?
     @State private var monthSheet: MonthValue?
 
-    /// Welcher Wert im Satz angetippt wurde.
+    /// Welcher Wert geändert werden soll.
     enum MonthValue: String, Identifiable {
         case start, income
         var id: String { rawValue }
@@ -20,12 +21,14 @@ struct ProfileView: View {
     var body: some View {
         CoreSettingsView(appSectionFirst: true, onDeleteAllData: { store.eraseAll() }) {
             Section {
-                sentenceBlock
-                    .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 16, trailing: 20))
+                titleBlock
+                    .listRowInsets(EdgeInsets(top: 4, leading: 24, bottom: 8, trailing: 24))
+                myMonth
+                    .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24))
                 myData
-                    .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 12, trailing: 20))
+                    .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24))
                 subscription
-                    .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 12, trailing: 20))
+                    .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 16, trailing: 24))
             }
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
@@ -34,12 +37,9 @@ struct ProfileView: View {
         }
         .scrollContentBackground(.hidden)
         .mrScreen()
-        .tint(MR.ink)
+        .tint(MR.active)
         .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text(T("profile.title")).mr(.titleSmall).foregroundStyle(MR.ink)
-                    .accessibilityAddTraits(.isHeader)
-            }
+            ToolbarItem(placement: .principal) { EmptyView() }
         }
         .navigationTitle(T("profile.title"))
         .navigationBarTitleDisplayMode(.inline)
@@ -51,158 +51,119 @@ struct ProfileView: View {
         }
     }
 
-    // MARK: Satz
+    // MARK: Titel
 
-    private var sentenceBlock: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            MRField(T("profile.myMonth"))
-            Text(sentence)
-                .mr(.sentence)
-                .lineSpacing(9)
-                .foregroundStyle(MR.ink)
-                .tint(MR.ink)
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("profile.title")).mr(.title).foregroundStyle(MR.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(T("profile.noAccount")).mr(.body).foregroundStyle(MR.sub)
                 .fixedSize(horizontal: false, vertical: true)
-                .environment(\.openURL, OpenURLAction { url in
-                    switch url.host {
-                    case "start": monthSheet = .start
-                    case "income": monthSheet = .income
-                    default: return .discarded
-                    }
-                    return .handled
-                })
-            Text(T("profile.tapHint")).mr(.note).foregroundStyle(MR.mute)
         }
     }
 
-    /// „Er beginnt am 1., bringt 2.340,00 €, und nach den Fixkosten bleiben 1.368,82 € für den Alltag.“
-    /// Die ersten beiden Werte sind unterstrichene Verweise (öffnen das Ändern-Blatt), der dritte ist hervorgehoben.
-    private var sentence: AttributedString {
-        let s = store.summary()
+    // MARK: Dein Monat
+
+    private var myMonth: some View {
         let code = store.currency
-        let free = max(0, s.income - s.fixed)
-        let markers: [Character] = ["\u{E000}", "\u{E001}", "\u{E002}"]
-        let raw = T("profile.sentence2", String(markers[0]), String(markers[1]), String(markers[2]))
-        let values: [(text: String, link: URL?)] = [
-            (text: "\(store.monthStartDay).", link: URL(string: "monatsrest://start")),
-            (text: store.monthlyIncome > 0 ? store.monthlyIncome.money(code) : T("profile.income.placeholder"),
-             link: URL(string: "monatsrest://income")),
-            (text: free.money(code), link: nil)
-        ]
-        var out = AttributedString()
-        var plain = ""
-        for ch in raw {
-            if let index = markers.firstIndex(of: ch) {
-                out += AttributedString(plain)
-                plain = ""
-                out += Self.piece(values[index].text, link: values[index].link)
-            } else {
-                plain.append(ch)
+        let income = store.monthlyIncome > 0 ? store.monthlyIncome.money(code) : T("profile.income.placeholder")
+        return VStack(alignment: .leading, spacing: 0) {
+            MRSectionHead(title: T("profile.yourMonth"))
+                .padding(.bottom, 4)
+            Button { monthSheet = .start } label: {
+                ProfileRow(title: T("profile.monthStart"), value: T("profile.monthStart.value", store.monthStartDay))
             }
-        }
-        out += AttributedString(plain)
-        return out
-    }
-
-    private static func piece(_ text: String, link: URL?) -> AttributedString {
-        var piece = AttributedString(text)
-        if let link {
-            piece[AttributeScopes.FoundationAttributes.LinkAttribute.self] = link
-            piece[AttributeScopes.SwiftUIAttributes.UnderlineStyleAttribute.self] = Text.LineStyle.single
-        } else {
-            piece[AttributeScopes.SwiftUIAttributes.FontAttribute.self] = MR.font(.sentenceStrong)
-        }
-        return piece
-    }
-
-    // MARK: Daten
-
-    private var myData: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MRField(T("profile.myData")).padding(.bottom, 10)
-            HStack(alignment: .top, spacing: 10) {
-                MRIcon(glyph: .lock, size: 18).foregroundStyle(MR.ink)
-                Text(T("profile.local")).mr(.note).foregroundStyle(MR.sub)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.bottom, 8)
-            if let csvURL, !store.entries.isEmpty {
-                ShareLink(item: csvURL) {
-                    row(T("profile.export")) { EmptyView() }
-                }
-            } else {
-                Text(T("profile.export.empty")).mr(.note).foregroundStyle(MR.mute)
-                    .padding(.vertical, 12)
+            Text(T("profile.monthStart.hint")).mr(.note).foregroundStyle(MR.sub)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 8)
+            MRRule()
+            Button { monthSheet = .income } label: {
+                ProfileRow(title: T("profile.income"), value: income)
             }
             MRRule()
-            currencyLanguageRow
+            currencyRow
+            MRRule()
+            languageRow
             MRRule()
             styleRow
-            MRRule()
         }
     }
 
-    private var currencyLanguageRow: some View {
-        HStack(spacing: 8) {
-            Text(T("profile.currencyLanguage")).mr(.body).foregroundStyle(MR.ink)
-                .lineLimit(1).minimumScaleFactor(0.8)
-            Spacer(minLength: 6)
-            Menu {
-                ForEach(MRCurrency.codes, id: \.self) { code in
-                    Button(MRCurrency.name(code)) { store.setCurrency(code) }
-                }
-            } label: {
-                menuLabel(MRCurrency.symbol(store.currency))
+    private var currencyRow: some View {
+        Menu {
+            ForEach(MRCurrency.codes, id: \.self) { code in
+                Button(MRCurrency.name(code)) { store.setCurrency(code) }
             }
-            Text(verbatim: "·").mr(.body).foregroundStyle(MR.mute)
-            Menu {
-                Picker(selection: $language) {
-                    ForEach(MRLanguage.codes, id: \.self) { Text(MRLanguage.name($0)).tag($0) }
-                } label: {
-                    EmptyView()
-                }
-            } label: {
-                menuLabel(MRLanguage.name(language))
-            }
+        } label: {
+            ProfileRow(title: T("profile.currency"), value: MRCurrency.name(store.currency))
         }
-        .frame(minHeight: 48)
+    }
+
+    private var languageRow: some View {
+        Menu {
+            Picker(selection: $language) {
+                ForEach(MRLanguage.codes, id: \.self) { Text(MRLanguage.name($0)).tag($0) }
+            } label: {
+                EmptyView()
+            }
+        } label: {
+            ProfileRow(title: T("profile.language"), value: MRLanguage.name(language))
+        }
     }
 
     private var styleRow: some View {
-        HStack(spacing: 8) {
-            Text(T("profile.style")).mr(.body).foregroundStyle(MR.ink)
-            Spacer(minLength: 6)
-            Menu {
-                Picker(selection: $stil) {
-                    ForEach(MRStil.allCases) { s in
-                        Text(T(s.titleKey)).tag(s.storedValue)
-                    }
-                } label: {
-                    EmptyView()
+        Menu {
+            Picker(selection: $stil) {
+                ForEach(MRStil.allCases) { s in
+                    Text(T(s.titleKey)).tag(s.storedValue)
                 }
             } label: {
-                menuLabel(T(MRStil.current.titleKey))
+                EmptyView()
             }
+        } label: {
+            ProfileRow(title: T("profile.style"), value: T(MRStil.current.titleKey))
         }
-        .frame(minHeight: 48)
     }
 
-    private func menuLabel(_ title: String) -> some View {
-        HStack(spacing: 4) {
-            Text(title).mr(.body).lineLimit(1).minimumScaleFactor(0.7)
-            MRIcon(glyph: .chevronDown, size: 12)
+    // MARK: Deine Daten
+
+    private var myData: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MRSectionHead(title: T("profile.yourData"))
+                .padding(.bottom, 4)
+            if let csvURL, !store.entries.isEmpty {
+                ShareLink(item: csvURL) {
+                    exportRow
+                }
+            } else {
+                Text(T("profile.export.empty")).mr(.note).foregroundStyle(MR.sub)
+                    .padding(.vertical, 12)
+            }
+            MRRule()
+            HStack(alignment: .top, spacing: 10) {
+                MRIcon(glyph: .lock, size: 18).foregroundStyle(MR.ac)
+                Text(T("profile.privacy")).mr(.note).foregroundStyle(MR.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, 14)
+            .accessibilityElement(children: .combine)
         }
-        .foregroundStyle(MR.sub)
-        .frame(minHeight: 44)
     }
 
-    private func row<Trailing: View>(_ title: String, @ViewBuilder trailing: () -> Trailing) -> some View {
-        HStack(spacing: 8) {
-            Text(title).mr(.body).foregroundStyle(MR.ink)
-            Spacer(minLength: 6)
-            trailing()
-            MRIcon(glyph: .chevronRight, size: 14).foregroundStyle(MR.mute)
+    private var exportRow: some View {
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(T("profile.export2")).mr(.bodyLarge).foregroundStyle(MR.ink)
+                Text(T("profile.export.sub")).mr(.note).foregroundStyle(MR.sub)
+            }
+            Spacer(minLength: 8)
+            HStack(spacing: 6) {
+                MRIcon(glyph: .share, size: 18)
+                Text(T("profile.share")).mr(.body)
+            }
+            .foregroundStyle(MR.ac)
         }
-        .frame(minHeight: 48)
+        .frame(minHeight: 56)
         .contentShape(Rectangle())
     }
 
@@ -210,7 +171,8 @@ struct ProfileView: View {
 
     private var subscription: some View {
         VStack(alignment: .leading, spacing: 8) {
-            MRField(T("profile.subscription"))
+            Text(T("paywall.headline")).mr(.titleSmall).foregroundStyle(MR.ink)
+                .accessibilityAddTraits(.isHeader)
             (Text(T("profile.free.label") + " ").font(MR.font(.bodyStrong))
                 + Text(T("profile.free", AppRecipe.freePots, AppRecipe.freeReceiptsPerMonth)).font(MR.font(.body)))
                 .foregroundStyle(MR.ink)
@@ -219,10 +181,13 @@ struct ProfileView: View {
                 + Text(T("profile.full")).font(MR.font(.body)))
                 .foregroundStyle(MR.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("profile.noAdvice")).mr(.note).foregroundStyle(MR.mute)
+            Text(T("profile.noAdvice")).mr(.note).foregroundStyle(MR.sub)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
+                .padding(.top, 2)
         }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .mrSurface()
     }
 
     /// CSV-Datei im Zwischenspeicher (wird nur geteilt, wenn der Nutzer es selbst tut).
@@ -234,6 +199,38 @@ struct ProfileView: View {
         } catch {
             return nil
         }
+    }
+}
+
+/// Profil-Zeile: Name links, aktueller Wert rechts in Akzentfarbe mit „›“; bei großer Schrift untereinander.
+struct ProfileRow: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                Text(title).mr(.bodyLarge).foregroundStyle(MR.ink).lineLimit(1)
+                Spacer(minLength: 8)
+                valueLabel
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).mr(.bodyLarge).foregroundStyle(MR.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                valueLabel
+            }
+        }
+        .padding(.vertical, 8)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+    }
+
+    private var valueLabel: some View {
+        HStack(spacing: 4) {
+            Text(value).mr(.body).lineLimit(1).minimumScaleFactor(0.8)
+            MRIcon(glyph: .chevronRight, size: 12)
+        }
+        .foregroundStyle(MR.ac)
     }
 }
 
@@ -281,7 +278,7 @@ struct MonthValuesSheet: View {
             }
             .scrollContentBackground(.hidden)
             .mrScreen()
-            .tint(MR.ink)
+            .tint(MR.active)
             .navigationTitle(T("profile.myMonth"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -355,7 +352,7 @@ struct FirstSetupView: View {
             }
             .scrollContentBackground(.hidden)
             .mrScreen()
-            .tint(MR.ink)
+            .tint(MR.active)
             .navigationTitle(T("setup.title"))
         }
     }

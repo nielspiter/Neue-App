@@ -44,6 +44,8 @@ struct MRActions {
     var scan: @MainActor () -> Void = {}
     var type: @MainActor (_ income: Bool) -> Void = { _ in }
     var edit: @MainActor (Entry) -> Void = { _ in }
+    /// Zu einem Reiter wechseln („Alle“ auf „Monat“).
+    var show: @MainActor (MRTab) -> Void = { _ in }
 }
 
 private struct MRActionsKey: EnvironmentKey {
@@ -96,7 +98,8 @@ struct RootView: View {
         .environment(\.mrActions, MRActions(
             scan: openScan,
             type: { income in cover = income ? .income : .expense },
-            edit: { entry in sheet = .edit(entry) }
+            edit: { entry in sheet = .edit(entry) },
+            show: { next in tab = next }
         ))
         .sheet(item: $sheet) { item in
             switch item {
@@ -184,15 +187,18 @@ struct RootView: View {
         }
     }
 
-    /// Leiste „Gespeichert · Rückgängig“ (5 Sekunden) über der Menüleiste.
+    /// Leiste „4,80 € gebucht · Rückgängig“ (5 Sekunden) über der Menüleiste.
     private func undoBar(_ entry: Entry) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(T("undo.saved")).mr(.noteStrong)
-                Text(verbatim: entry.category.title + " · " + entry.amount.signedMoney(store.currency, income: entry.isIncome))
-                    .mr(.moneySmall)
+                Text(T("undo.booked", entry.amount.money(store.currency))).mr(.noteStrong)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text(verbatim: entry.category.title)
+                    .mr(.note)
                     .lineLimit(1)
             }
+            .foregroundStyle(MR.toastText)
             Spacer(minLength: 8)
             Button {
                 store.delete(entry)
@@ -200,15 +206,14 @@ struct RootView: View {
                 withAnimation { undo = nil }
                 Haptics.tick()
             } label: {
-                Text(T("undo.action")).mr(.bodyBold).underline()
+                Text(T("undo.action")).mr(.bodyBold).underline().foregroundStyle(MR.toastAction)
             }
             .buttonStyle(.plain)
             .frame(minHeight: 44)
         }
-        .foregroundStyle(MR.bg)
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
-        .background(MR.ink, in: RoundedRectangle(cornerRadius: MR.radiusSmall + 2, style: .continuous))
+        .background(MR.toastFill, in: RoundedRectangle(cornerRadius: MR.radiusSmall + 2, style: .continuous))
         .padding(.horizontal, 20)
         .padding(.bottom, 8)
         .accessibilityElement(children: .contain)
@@ -223,7 +228,8 @@ struct RootView: View {
     }
 }
 
-/// Eigene Menüleiste: fünf Plätze, oben 1 pt `hair`; aktiv = `ink` statt `mute`, ＋ als schwarze Fläche (52 × 40, Radius 14).
+/// Eigene Menüleiste: fünf Plätze, oben 1 pt `hair`; aktiv = `active` (Tagspur violett) statt `mute`,
+/// ＋ als Fläche `plusFill` (Tagspur hell-violett mit violettem Zeichen, 52 × 40, Radius 14).
 struct MRDock: View {
     @Binding var selection: MRTab
     let onPlus: () -> Void
@@ -262,7 +268,7 @@ struct MRDock: View {
                         .minimumScaleFactor(0.7)
                 }
             }
-            .foregroundStyle(active ? MR.ink : MR.mute)
+            .foregroundStyle(active ? MR.active : MR.mute)
             .frame(maxWidth: .infinity, minHeight: 46, alignment: .top)
             .contentShape(Rectangle())
         }
@@ -277,9 +283,9 @@ struct MRDock: View {
             onPlus()
         } label: {
             MRIcon(glyph: .plus, size: 22, lineWidth: 1.8)
-                .foregroundStyle(MR.onBtn)
+                .foregroundStyle(MR.plusText)
                 .frame(width: 52, height: 40)
-                .background(MR.btn, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(MR.plusFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

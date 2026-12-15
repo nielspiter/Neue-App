@@ -1,7 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fix“ – Platz 1 v2 „Monats-Linie + kommt noch/bezahlt“ (`entwuerfe/bilder/fix-2.jpg`).
+/// „Fix“ – Tagspur 6-b „Terminspur“ (`entwuerfe/astra/fix-b.jpg`): Summe dieses Monats, nächste Kündigungsfrist,
+/// dann die Zahlungstage als senkrechte Spur. Jede Fälligkeit ist „berücksichtigt“ (kommt noch, schon vom Monatsrest
+/// abgezogen), „fällig“ (Termin erreicht, noch nicht als bezahlt markiert) oder „bezahlt“. Bezahlt markieren bucht eine
+/// Zeile mit `fixedID`; die Rechnung in `Budget.swift` zieht sie nicht doppelt ab.
 struct FixedView: View {
     @Environment(BudgetStore.self) private var store
     @State private var editing: FixedCost?
@@ -10,26 +13,24 @@ struct FixedView: View {
     var body: some View {
         let month = store.currentMonth
         let dues = store.fixedDues(month)
-        let open = dues.filter { !$0.booked }
-        let paid = dues.filter(\.booked)
-        let monthly = store.fixed.filter { !$0.isIncome }.reduce(Decimal(0)) { $0 + $1.monthlyShare }
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                MRHeader(title: T("tab.fixed"), subtitle: T("fix.deducted")) {
-                    Button { editing = newCost(name: "", category: .other, rhythm: .monthly) } label: { MRRoundIcon(glyph: .plus) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T("fix.add"))
-                }
-                total(monthly)
-                FixedLine(month: month, dues: dues, today: store.now())
-                section(T("fix.section.coming"), open, paid: false)
-                if !paid.isEmpty {
-                    section(T("fix.section.paid"), paid, paid: true)
-                }
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                totalBlock(month, dues: dues)
+                    .padding(.top, 14)
+                noticeCard
+                MRSectionHead(title: T("fix.days"))
+                    .padding(.top, 26)
+                track(dues)
+                    .padding(.top, 10)
+                footer(month, dues: dues)
+                    .padding(.top, 8)
                 notThisMonth(dues)
+                    .padding(.top, 18)
                 suggestions
+                    .padding(.top, 18)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 24)
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
@@ -57,66 +58,128 @@ struct FixedView: View {
         }
     }
 
-    // MARK: Summe
+    // MARK: Kopf und Summe
 
-    private func total(_ monthly: Decimal) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(monthly.money(store.currency)).mr(.figure).foregroundStyle(MR.ink)
+    private var header: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text(T("fix.title")).mr(.title).foregroundStyle(MR.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            Button { editing = newCost(name: "", category: .other, rhythm: .monthly) } label: {
+                MRLink(T("fix.new"))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("fix.add"))
+        }
+    }
+
+    /// „In diesem Monat berücksichtigt“ = alle Fälligkeiten des Monats (genau das, was der Monatsrest abzieht).
+    private func totalBlock(_ month: BudgetMonth, dues: [FixedDue]) -> some View {
+        let costs = store.fixed.filter { !$0.isIncome }
+        let thisMonth = dues.reduce(Decimal(0)) { $0 + $1.cost.amount }
+        let yearly = costs.reduce(Decimal(0)) { $0 + $1.yearly }
+        let average = costs.reduce(Decimal(0)) { $0 + $1.monthlyShare }
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(T("fix.counted", month.start.monthName)).mr(.body).foregroundStyle(MR.sub)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(thisMonth.money(store.currency)).mr(.figure).foregroundStyle(MR.ink)
                 .lineLimit(1).minimumScaleFactor(0.5)
-            Text(T("fix.inMonth")).mr(.bodyLarge).foregroundStyle(MR.sub)
-                .lineLimit(1)
+            Text(T("fix.countYear", costs.count, yearly.money(store.currency))).mr(.body).foregroundStyle(MR.sub)
+                .fixedSize(horizontal: false, vertical: true)
+            if (average - thisMonth).double.magnitude >= 0.01 {
+                Text(T("fix.average", average.money(store.currency))).mr(.note).foregroundStyle(MR.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: Listen
+    // MARK: Nächste Kündigungsfrist
 
-    private func section(_ title: String, _ list: [FixedDue], paid: Bool) -> some View {
-        let sum = list.reduce(Decimal(0)) { $0 + $1.cost.amount }
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                MRField(title)
-                Spacer()
-                Text(sum.money(store.currency)).mr(.moneySmall).foregroundStyle(MR.sub)
+    private var nextNotice: (cost: FixedCost, deadline: Date)? {
+        let now = store.now()
+        var best: (cost: FixedCost, deadline: Date)?
+        for cost in store.fixed where !cost.isIncome {
+            guard let deadline = cost.noticeDeadline(), deadline > now else { continue }
+            if best == nil || deadline < (best?.deadline ?? deadline) {
+                best = (cost: cost, deadline: deadline)
             }
-            .padding(.bottom, 8)
-            MRRule()
-            if list.isEmpty {
-                Text(T("fix.none")).mr(.note).foregroundStyle(MR.sub).padding(.vertical, 12)
+        }
+        return best
+    }
+
+    @ViewBuilder
+    private var noticeCard: some View {
+        if let next = nextNotice {
+            Button { editing = next.cost } label: {
+                NoticeCard(name: next.cost.name,
+                           deadline: next.deadline.formatted(.dateTime.day().month(.wide).locale(MRLanguage.locale)),
+                           detail: noticeDetail(next.cost))
             }
-            ForEach(list) { due in
-                Button { asking = due } label: {
-                    dueRow(due, paid: paid)
+            .buttonStyle(.plain)
+            .padding(.top, 24)
+        }
+    }
+
+    private func noticeDetail(_ cost: FixedCost) -> String {
+        let end = cost.contractEnd?.formatted(.dateTime.day().month(.wide).year().locale(MRLanguage.locale)) ?? ""
+        return T("fix.noticeDetail", end, cost.noticeMonths)
+    }
+
+    // MARK: Terminspur
+
+    private func status(_ due: FixedDue) -> FixedStatus {
+        if due.booked { return .paid }
+        let today = Calendar.current.startOfDay(for: store.now())
+        return due.due <= today ? .due : .counted
+    }
+
+    @ViewBuilder
+    private func track(_ dues: [FixedDue]) -> some View {
+        if dues.isEmpty {
+            Text(T("fix.none")).mr(.body).foregroundStyle(MR.sub).padding(.vertical, 8)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(dues.enumerated()), id: \.element.id) { index, due in
+                    Button { asking = due } label: {
+                        FixedTrackRow(date: due.due.dayMonth,
+                                      name: due.cost.name,
+                                      detail: detail(due),
+                                      amount: due.cost.amount.money(store.currency),
+                                      status: status(due),
+                                      isFirst: index == 0,
+                                      isLast: index == dues.count - 1)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(due.booked ? T("fix.unbook") : T("fix.book.hint"))
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(paid ? T("fix.unbook") : T("fix.book.hint"))
-                MRRule()
             }
         }
     }
 
-    private func dueRow(_ due: FixedDue, paid: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(verbatim: "\(due.due.dayNumber).").mr(.note).foregroundStyle(MR.mute)
-                .frame(width: 28, alignment: .leading)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(due.cost.name).mr(.body).foregroundStyle(MR.ink)
-                if let deadline = due.cost.noticeDeadline(), deadline > store.now() {
-                    Text(T("fix.notice", deadline.dayMonthYear)).mr(.note).foregroundStyle(MR.over)
-                } else {
-                    Text(T("rhythm.\(due.cost.rhythm.rawValue)")).mr(.note).foregroundStyle(MR.sub)
-                }
-            }
-            Spacer(minLength: 6)
-            Text(due.cost.amount.money(store.currency))
-                .mr(.money)
-                .foregroundStyle(paid ? MR.mute : MR.ink)
+    /// „monatlich · kündigen bis 30.11.2026“ oder „monatlich“.
+    private func detail(_ due: FixedDue) -> String {
+        let rhythm = T("rhythm.\(due.cost.rhythm.rawValue)")
+        if let deadline = due.cost.noticeDeadline(), deadline > store.now() {
+            return rhythm + " · " + T("fix.notice", deadline.dayMonthYear)
         }
-        .padding(.vertical, 13)
-        .contentShape(Rectangle())
+        return rhythm
     }
 
-    /// Fixkosten, die diesen Monat nicht fällig sind (z. B. Jahresverträge): „zurückgelegt“.
+    /// „Im Dezember noch fällig: 175,00 €. Im Monatsrest bereits berücksichtigt.“ und die Erklärung der drei Zustände.
+    private func footer(_ month: BudgetMonth, dues: [FixedDue]) -> some View {
+        let open = dues.filter { !$0.booked }.reduce(Decimal(0)) { $0 + $1.cost.amount }
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(T("fix.stillDue", month.start.monthName, open.money(store.currency)))
+                .mr(.pill).foregroundStyle(MR.sub)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("fix.legend")).mr(.note).foregroundStyle(MR.sub)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Fixkosten, die diesen Monat nicht fällig sind (z. B. Jahresverträge).
     @ViewBuilder
     private func notThisMonth(_ dues: [FixedDue]) -> some View {
         let dueIDs = Set(dues.map(\.cost.id))
@@ -124,12 +187,13 @@ struct FixedView: View {
         if !rest.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text(T("fix.reserved", rest.map { $0.name + " " + $0.monthlyShare.money(store.currency) }.joined(separator: " · ")))
-                    .mr(.note).foregroundStyle(MR.mute)
+                    .mr(.note).foregroundStyle(MR.sub)
                     .fixedSize(horizontal: false, vertical: true)
                 FlowLayout(spacing: 6) {
                     ForEach(rest) { cost in
                         Button { editing = cost } label: {
-                            Text(cost.name).mr(.note).underline().foregroundStyle(MR.ink)
+                            Text(cost.name).mr(.note).foregroundStyle(MR.ac)
+                                .frame(minHeight: 32)
                         }
                         .buttonStyle(.plain)
                     }
@@ -157,100 +221,141 @@ struct FixedView: View {
     }
 }
 
-/// Monats-Linie: waagrecht 1 pt `line`, bis heute 1,5 pt `ink`; Abbuchungstage als Kreis (ab 100 € größer):
-/// bezahlt gefüllt `ink`, kommend Umriss `over`; Heute-Strich `ac` mit „heute“; Tageszahlen darüber.
-struct FixedLine: View {
-    let month: BudgetMonth
-    let dues: [FixedDue]
-    let today: Date
+/// Stand einer Fälligkeit im Monat.
+enum FixedStatus {
+    /// Kommt noch, schon vom Monatsrest abgezogen.
+    case counted
+    /// Termin erreicht, noch nicht als bezahlt markiert.
+    case due
+    /// Als bezahlt markiert.
+    case paid
 
-    /// Ein Abbuchungstag mit Summe und Stand.
-    struct Mark {
-        let index: Int
-        let day: Int
-        let sum: Decimal
-        let paid: Bool
-    }
-
-    var body: some View {
-        let cal = Calendar.current
-        let days = month.days()
-        let todayStart = cal.startOfDay(for: today)
-        let todayIndex = days.firstIndex(of: todayStart) ?? (todayStart < (days.first ?? todayStart) ? 0 : max(0, days.count - 1))
-        let marks = Self.marks(days: days, dues: dues, cal: cal)
-        FixedLineCanvas(count: days.count, todayIndex: todayIndex, marks: marks, todayLabel: T("pad.today"))
-            .frame(height: 64)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("tab.fixed"))
-            .accessibilityValue(dues.map { $0.due.dayMonth + " " + $0.cost.name }.joined(separator: ", "))
-    }
-
-    private static func marks(days: [Date], dues: [FixedDue], cal: Calendar) -> [Mark] {
-        var out: [Mark] = []
-        for (i, day) in days.enumerated() {
-            let onDay = dues.filter { cal.isDate($0.due, inSameDayAs: day) }
-            guard !onDay.isEmpty else { continue }
-            let sum = onDay.reduce(Decimal(0)) { $0 + $1.cost.amount }
-            out.append(Mark(index: i, day: day.dayNumber, sum: sum, paid: onDay.allSatisfy(\.booked)))
+    var titleKey: String {
+        switch self {
+        case .counted: return "fix.status.counted"
+        case .due: return "fix.status.due"
+        case .paid: return "fix.status.paid"
         }
-        return out
     }
 }
 
-/// Zeichnung der Monats-Linie (eigene Ansicht, damit der Compiler den Ausdruck schnell prüft).
-struct FixedLineCanvas: View {
-    let count: Int
-    let todayIndex: Int
-    let marks: [FixedLine.Mark]
-    let todayLabel: String
+/// Karte „Nächste Kündigungsfrist“ auf `surf`.
+struct NoticeCard: View {
+    let name: String
+    let deadline: String
+    let detail: String
 
     var body: some View {
-        let style = MR
-        let ink = style.ink
-        let line = style.line
-        let over = style.over
-        let ac = style.ac
-        let bg = style.bg
-        let sub = style.sub
-        let small = style.font(.caption)
-        let strong = style.font(.captionStrong)
-        Canvas { ctx, size in
-            let pad: CGFloat = 7
-            let y: CGFloat = 30
-            let span = max(1, CGFloat(count - 1))
-            func x(_ i: Int) -> CGFloat { pad + (size.width - 2 * pad) * CGFloat(i) / span }
-            var base = Path()
-            base.move(to: CGPoint(x: pad, y: y))
-            base.addLine(to: CGPoint(x: size.width - pad, y: y))
-            ctx.stroke(base, with: .color(line), lineWidth: 1)
-            var done = Path()
-            done.move(to: CGPoint(x: pad, y: y))
-            done.addLine(to: CGPoint(x: x(todayIndex), y: y))
-            ctx.stroke(done, with: .color(ink), lineWidth: 1.5)
-            var lastLabel: CGFloat = -100
-            for mark in marks {
-                let cx = x(mark.index)
-                let r: CGFloat = mark.sum >= 100 ? 6 : 4
-                let circle = Path(ellipseIn: CGRect(x: cx - r, y: y - r, width: r * 2, height: r * 2))
-                if mark.paid {
-                    ctx.fill(circle, with: .color(ink))
-                } else {
-                    ctx.fill(circle, with: .color(bg))
-                    ctx.stroke(circle, with: .color(over), lineWidth: 1.25)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("fix.nextNotice")).mr(.titleSmall).foregroundStyle(MR.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                MRIcon(glyph: .chevronRight, size: 14).foregroundStyle(MR.ac)
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(name).mr(.body).foregroundStyle(MR.ink).lineLimit(1)
+                    Spacer(minLength: 8)
+                    Text(deadline).mr(.bodyBold).foregroundStyle(MR.ac).lineLimit(1)
                 }
-                if cx - lastLabel >= 20 {
-                    ctx.draw(Text(verbatim: "\(mark.day).").font(small).foregroundColor(sub), at: CGPoint(x: cx, y: 10), anchor: .center)
-                    lastLabel = cx
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name).mr(.body).foregroundStyle(MR.ink)
+                    Text(deadline).mr(.bodyBold).foregroundStyle(MR.ac)
                 }
             }
-            let tx = x(todayIndex)
-            var todayLine = Path()
-            todayLine.move(to: CGPoint(x: tx, y: y - 12))
-            todayLine.addLine(to: CGPoint(x: tx, y: y + 10))
-            ctx.stroke(todayLine, with: .color(ac), lineWidth: 1.5)
-            let labelX = min(max(tx, 18), size.width - 18)
-            ctx.draw(Text(todayLabel).font(strong).foregroundColor(ink), at: CGPoint(x: labelX, y: y + 22), anchor: .center)
+            Text(detail).mr(.note).foregroundStyle(MR.sub)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .mrSurface()
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Eine Zeile der Terminspur: Datum · Spur mit Punkt · Name und Stand · Betrag.
+/// Punkt: berücksichtigt `ac`, fällig `over`, bezahlt `sub` (Betrag dann gedämpft).
+struct FixedTrackRow: View {
+    let date: String
+    let name: String
+    let detail: String
+    let amount: String
+    let status: FixedStatus
+    let isFirst: Bool
+    let isLast: Bool
+
+    private var dotColor: Color {
+        switch status {
+        case .counted: return MR.ac
+        case .due: return MR.over
+        case .paid: return MR.sub
+        }
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            Text(date).mr(.value).foregroundStyle(status == .paid ? MR.sub : MR.ink)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(minWidth: 58, alignment: .leading)
+                .padding(.top, 14)
+            FixedTrackLine(color: dotColor, isFirst: isFirst, isLast: isLast)
+                .frame(width: 20)
+            VStack(alignment: .leading, spacing: 4) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(name).mr(.bodyLarge).foregroundStyle(MR.ink).lineLimit(1)
+                        Spacer(minLength: 8)
+                        amountText
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name).mr(.bodyLarge).foregroundStyle(MR.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        amountText
+                    }
+                }
+                statusLine
+            }
+            .padding(.top, 14)
+            .padding(.bottom, 16)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var amountText: some View {
+        Text(amount).mr(.money).foregroundStyle(status == .paid ? MR.sub : MR.ink).lineLimit(1)
+    }
+
+    private var statusLine: some View {
+        (Text(T(status.titleKey)).font(MR.font(.noteStrong)).foregroundStyle(dotColor)
+            + Text(verbatim: " · " + detail).font(MR.font(.note)).foregroundStyle(MR.sub))
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Senkrechte Spur (1 pt `line`) mit Punkt (r 3) auf Höhe der Zeilenschrift.
+struct FixedTrackLine: View {
+    let color: Color
+    let isFirst: Bool
+    let isLast: Bool
+
+    var body: some View {
+        let line = MR.line
+        Canvas { ctx, size in
+            let x: CGFloat = 5
+            let dotY: CGFloat = 24
+            var path = Path()
+            path.move(to: CGPoint(x: x, y: isFirst ? dotY : 0))
+            path.addLine(to: CGPoint(x: x, y: isLast ? dotY : size.height))
+            ctx.stroke(path, with: .color(line), lineWidth: 1)
+            let dot = CGRect(x: x - 3, y: dotY - 3, width: 6, height: 6)
+            ctx.fill(Path(ellipseIn: dot), with: .color(color))
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -318,7 +423,7 @@ struct FixedEditView: View {
             }
             .scrollContentBackground(.hidden)
             .mrScreen()
-            .tint(MR.ink)
+            .tint(MR.active)
             .navigationTitle(isNew ? T("fix.add") : T("fix.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Buchungen“ – Platz 1 v2 „Tage mit Tagesbalken“ (`entwuerfe/bilder/buchungen-2.jpg`).
+/// „Buchungen“ – Tagspur 4-a „Tagesjournal“ (`entwuerfe/astra/buchungen-a.jpg`): Suche, Monat mit beschrifteter
+/// Monatssumme und Filter, dann Tage mit Tagessumme und vollständigen Buchungszeilen.
 struct BookingsView: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.mrActions) private var actions
@@ -23,29 +24,26 @@ struct BookingsView: View {
         let spent = store.summary(month).spent
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                header(month, spent: spent)
-                    .padding(.bottom, 14)
+                Text(T("tab.bookings")).mr(.title).foregroundStyle(MR.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
                 search
-                filters
-                    .padding(.top, 12)
-                    .padding(.bottom, 8)
+                    .padding(.top, 20)
+                monthRow(month)
+                    .padding(.top, 10)
+                Text(T("book.monthSum", month.start.monthName, spent.money(store.currency)))
+                    .mr(.note).foregroundStyle(MR.sub)
+                    .fixedSize(horizontal: false, vertical: true)
                 if days.isEmpty {
-                    Text(query.isEmpty ? T("book.empty") : T("book.noMatch"))
+                    Text(query.isEmpty && filter == .all && category == nil ? T("book.empty") : T("book.noMatch"))
                         .mr(.body).foregroundStyle(MR.sub)
                         .padding(.vertical, 24)
                 }
-                ForEach(Array(days.enumerated()), id: \.element.day) { index, block in
-                    if index > 0 { MRRule() }
+                ForEach(days, id: \.day) { block in
                     dayBlock(block.day, block.entries, plan: plan)
                 }
-                if !days.isEmpty && plan > 0 {
-                    MRRule()
-                    Text(T("book.legend", plan.money(store.currency)))
-                        .mr(.note).foregroundStyle(MR.mute)
-                        .padding(.top, 12)
-                }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 24)
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
@@ -60,74 +58,76 @@ struct BookingsView: View {
         }
     }
 
-    // MARK: Kopf, Suche, Filter
-
-    private func header(_ month: BudgetMonth, spent: Decimal) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(T("tab.bookings")).mr(.title).foregroundStyle(MR.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 4)
-            Button { offset -= 1 } label: { MRIcon(glyph: .chevronLeft, size: 16).foregroundStyle(MR.sub) }
-                .buttonStyle(.plain)
-                .frame(minWidth: 30, minHeight: 44)
-                .accessibilityLabel(T("book.prev"))
-            Text(offset == 0 ? spent.money(store.currency) : month.start.monthShort + " · " + spent.money(store.currency))
-                .mr(.pill).foregroundStyle(MR.sub)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            Button { offset = min(0, offset + 1) } label: {
-                MRIcon(glyph: .chevronRight, size: 16).foregroundStyle(offset < 0 ? MR.sub : MR.hair)
-            }
-            .buttonStyle(.plain)
-            .frame(minWidth: 30, minHeight: 44)
-            .disabled(offset >= 0)
-            .accessibilityLabel(T("book.next"))
-        }
-    }
+    // MARK: Suche, Monat, Filter
 
     private var search: some View {
-        HStack(spacing: 8) {
-            MRIcon(glyph: .search, size: 18).foregroundStyle(MR.mute)
-            TextField(T("book.search"), text: $query)
-                .font(MR.font(.pill))
+        HStack(spacing: 10) {
+            MRIcon(glyph: .search, size: 19).foregroundStyle(MR.sub)
+            TextField(T("book.search2"), text: $query)
+                .font(MR.font(.body))
                 .foregroundStyle(MR.ink)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
         }
-        .padding(.horizontal, 12)
-        .frame(minHeight: 42)
-        .mrSurface(radius: 12)
+        .padding(.horizontal, 15)
+        .frame(minHeight: 48)
+        .mrSurface()
     }
 
-    private var filters: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                filterPill(T("book.f.all"), active: filter == .all && category == nil) { filter = .all; category = nil }
-                filterPill(T("book.f.receipt"), active: filter == .receipt) { filter = .receipt }
-                filterPill(T("book.f.hand"), active: filter == .hand) { filter = .hand }
-                Menu {
-                    Button(T("book.f.allPots")) { category = nil }
-                    ForEach(Category.allCases) { c in
-                        Button(c.title) { category = c }
-                    }
-                } label: {
-                    MRPill(title: category?.title ?? T("book.f.pot"), selected: category != nil, glyph: .chevronDown)
+    private func monthRow(_ month: BudgetMonth) -> some View {
+        HStack(spacing: 4) {
+            Button { offset -= 1 } label: {
+                MRIcon(glyph: .chevronLeft, size: 14).foregroundStyle(MR.sub)
+                    .frame(minWidth: 28, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("book.prev"))
+            Text(month.start.formatted(.dateTime.month(.wide).year().locale(MRLanguage.locale)))
+                .mr(.bodyLarge).foregroundStyle(MR.ink)
+                .lineLimit(1).minimumScaleFactor(0.8)
+            Button { offset = min(0, offset + 1) } label: {
+                MRIcon(glyph: .chevronRight, size: 14).foregroundStyle(offset < 0 ? MR.sub : MR.hair)
+                    .frame(minWidth: 28, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(offset >= 0)
+            .accessibilityLabel(T("book.next"))
+            Spacer(minLength: 8)
+            filterMenu
+        }
+    }
+
+    private var filterTitle: String {
+        if let category { return category.title }
+        switch filter {
+        case .all: return T("book.filter")
+        case .receipt: return T("book.f.receipt")
+        case .hand: return T("book.f.hand")
+        }
+    }
+
+    private var filterMenu: some View {
+        Menu {
+            Button(T("book.f.all")) { filter = .all; category = nil }
+            Button(T("book.f.receipt")) { filter = .receipt }
+            Button(T("book.f.hand")) { filter = .hand }
+            Menu(T("book.f.pot")) {
+                Button(T("book.f.allPots")) { category = nil }
+                ForEach(Category.allCases) { c in
+                    Button(c.title) { category = c }
                 }
             }
-            .padding(.vertical, 1)
-        }
-    }
-
-    private func filterPill(_ title: String, active: Bool, action: @escaping () -> Void) -> some View {
-        Button {
-            Haptics.tick()
-            action()
         } label: {
-            MRPill(title: title, selected: active)
-                .frame(minHeight: 44)
+            HStack(spacing: 4) {
+                Text(filterTitle).mr(.body).lineLimit(1)
+                MRIcon(glyph: .chevronDown, size: 12)
+            }
+            .foregroundStyle(MR.ac)
+            .frame(minHeight: 44)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(active ? [.isSelected] : [])
+        .accessibilityLabel(T("book.filter") + ": " + filterTitle)
     }
 
     private func filtered(_ entries: [Entry]) -> [Entry] {
@@ -153,48 +153,40 @@ struct BookingsView: View {
 
     // MARK: Tagesblock
 
+    /// „Heute, 14. Dezember“ · „Gestern, 13. Dezember“ · „Samstag, 12. Dezember“.
     private func dayTitle(_ day: Date) -> String {
-        if Calendar.current.isDate(day, inSameDayAs: store.now()) { return T("month.today") }
-        return day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(MRLanguage.locale))
+        let cal = Calendar.current
+        let date = day.formatted(.dateTime.day().month(.wide).locale(MRLanguage.locale))
+        let now = store.now()
+        if cal.isDate(day, inSameDayAs: now) { return T("pad.todayDate", date) }
+        if let yesterday = cal.date(byAdding: .day, value: -1, to: now), cal.isDate(day, inSameDayAs: yesterday) {
+            return T("pad.yesterdayDate", date)
+        }
+        return day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(MRLanguage.locale))
     }
 
     private func dayBlock(_ day: Date, _ entries: [Entry], plan: Decimal) -> some View {
         let spentToday = entries.filter { !$0.isIncome && $0.fixedID == nil }.reduce(Decimal(0)) { $0 + $1.amount }
         let over = plan > 0 && spentToday > plan
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(dayTitle(day)).mr(.dayHead).foregroundStyle(MR.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                Text(spentToday.money(store.currency)).mr(.money).foregroundStyle(over ? MR.over : MR.sub)
+            MRSectionHead(title: dayTitle(day)) {
+                if spentToday > 0 {
+                    Text("−" + spentToday.money(store.currency)).mr(.pill).foregroundStyle(over ? MR.over : MR.sub)
+                        .lineLimit(1)
+                }
             }
-            .padding(.bottom, 4)
-            ForEach(entries) { entry in
+            ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                if index > 0 { MRRule() }
                 row(entry)
             }
-            if spentToday > 0 || plan > 0 {
-                DayBar(spent: spentToday, plan: plan, currency: store.currency)
-                    .padding(.top, 6)
-            }
         }
-        .padding(.vertical, 14)
+        .padding(.top, 26)
     }
 
     private func row(_ entry: Entry) -> some View {
         Button { actions.edit(entry) } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                (Text(store.title(of: entry)).font(MR.font(.body)).foregroundStyle(MR.ink)
-                    + Text(verbatim: " · " + entry.category.title).font(MR.font(.note)).foregroundStyle(MR.mute))
-                    .lineLimit(1)
-                Spacer(minLength: 6)
-                sourceTag(entry)
-                Text(entry.amount.signedMoney(store.currency, income: entry.isIncome))
-                    .mr(.value).foregroundStyle(MR.ink)
-                    .lineLimit(1)
-                    .frame(minWidth: 72, alignment: .trailing)
-            }
-            .padding(.vertical, 9)
-            .contentShape(Rectangle())
+            BookingRow(title: store.title(of: entry), detail: detail(entry),
+                       amount: entry.amount.signedMoney(store.currency, income: entry.isIncome), income: entry.isIncome)
         }
         .buttonStyle(.plain)
         .contextMenu {
@@ -203,42 +195,47 @@ struct BookingsView: View {
         }
     }
 
-    @ViewBuilder
-    private func sourceTag(_ entry: Entry) -> some View {
+    /// „Lebensmittel · Bon vorhanden“, „Wohnen · aus Fixkosten“.
+    private func detail(_ entry: Entry) -> String {
         switch entry.source {
-        case .receipt: Text(T("tag.receipt")).mr(.caption).foregroundStyle(MR.mute).fixedSize()
-        case .fixed: Text(T("tag.fixed")).mr(.caption).foregroundStyle(MR.mute).fixedSize()
-        case .hand: EmptyView()
+        case .hand: return entry.category.title
+        case .receipt: return entry.category.title + " · " + T("book.hasReceipt")
+        case .fixed: return entry.category.title + " · " + T("book.fromFixed")
         }
     }
 }
 
-/// Tagesbalken gegen den Tagesplan: Spur 4 pt `surf`, Füllung `bar` (über Plan `over`), Plan-Strich 1 pt `ink` in der Mitte.
-struct DayBar: View {
-    let spent: Decimal
-    let plan: Decimal
-    let currency: String
+/// Buchungszeile: Geschäft groß, darunter Kategorie; Betrag rechts (bei großer Schrift darunter).
+struct BookingRow: View {
+    let title: String
+    let detail: String
+    let amount: String
+    let income: Bool
 
     var body: some View {
-        let s = spent.double
-        let p = plan.double
-        let scale = p > 0 ? p * 2 : max(s, 1)
-        let fraction = min(1, s / scale)
-        let over = p > 0 && s > p
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule(style: .continuous).fill(MR.surf).frame(height: 4)
-                Capsule(style: .continuous).fill(over ? MR.over : MR.bar)
-                    .frame(width: geo.size.width * CGFloat(fraction), height: 4)
-                if p > 0 {
-                    Rectangle().fill(MR.ink).frame(width: 1, height: 10)
-                        .position(x: geo.size.width / 2, y: geo.size.height / 2)
-                }
+        let amountText = Text(amount).mr(.value).foregroundStyle(income ? MR.ok : MR.ink).lineLimit(1)
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 10) {
+                texts
+                Spacer(minLength: 8)
+                amountText
             }
-            .frame(height: geo.size.height)
+            VStack(alignment: .leading, spacing: 4) {
+                texts
+                amountText
+            }
         }
-        .frame(height: 12)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("book.dayTotal", spent.money(currency)) + ", " + T("book.plan", plan.money(currency)))
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var texts: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).mr(.bodyLarge).foregroundStyle(MR.ink)
+                .lineLimit(2)
+            Text(detail).mr(.note).foregroundStyle(MR.sub)
+                .lineLimit(2)
+        }
     }
 }

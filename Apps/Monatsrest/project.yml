@@ -41,9 +41,16 @@ targets:
         NSCameraUsageDescription: "Monatsrest fotografiert deinen Kassenbon, damit Summe, Geschäft und Datum nicht getippt werden müssen."
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
-        # Schriften „Frühlicht“ (Onest, Figtree; OFL, Lizenz: Resources/Fonts/OFL.txt).
+        # Schriften „Tagspur“ (Manrope, DM Sans) und „Frühlicht“ (Onest, Figtree); OFL, Lizenz: Resources/Fonts/OFL.txt.
         # Namen = PostScript-Namen in Sources/Views/MRStyle.swift.
         UIAppFonts:
+          - Manrope-Light.ttf
+          - Manrope-Regular.ttf
+          - Manrope-Medium.ttf
+          - Manrope-SemiBold.ttf
+          - DMSans-Regular.ttf
+          - DMSans-Medium.ttf
+          - DMSans-SemiBold.ttf
           - Onest-Light.ttf
           - Onest-Regular.ttf
           - Onest-Medium.ttf
