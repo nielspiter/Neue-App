@@ -11,3 +11,4 @@
 | 14.12.2026 ~23:00 | 2 | Wecker-Runde | Astra-Namen gelesen, belegte Namen geprüft, Name TintaTempo + Symbol Astra B übernommen (beide Platz 1) |
 | 14.12.2026 ~23:10 | 2 | (Prüflauf fertig) | Prüflauf grün; TestFlight gestartet; Frage App-Eintrag an den Inhaber |
 | 15.12.2026 ~03:05 | 2 | Wecker-Runden + Auftrag 23:25 (Design-Standard) | Design „Leicht · Himmelblau“ gebaut, Stilregister, Astra-Auftrag; Übergabe an Teil 4 |
+| 15.12.2026 ~04:10–07:55 | 2 | Startauftrag Teil 5 + Wecker-Runden | Astra-Elemente eingebaut (Fundklammer, Umschalter, Gezielt üben, Fehlerspur), Prüflauf 49451440276 GRÜN, Nachbau v2.2, Astra-Auftrag Runde 2 vorbereitet, App-Store-Texte Entwurf 1 |

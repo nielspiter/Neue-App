@@ -7,7 +7,7 @@ Keinen weiteren Wecker anlegen. Verboten: send_message, send_later, ArtifactData
 ## Kurzstand (wichtigste Fakten)
 - **Teil 5 (15.12. ~04:10 Wien):** Astra-Elemente Runde 1 EINGEBAUT (Commit 25b3bc7f): ResultView Umschalter Karten/Fallfragen + Fundklammer + Bearbeiten/Verwerfen,
   Start „Gezielt üben“, Ich „Fehlerspur“ (StudyCard.lastAnswer neu, Repetition.errorTrail/focusSubject, Test testErrorTrailAndFocus), 173 Texte.
-  Prüflauf **49451440276** (Stand 04:10: wartet auf Mac). HTML-Nachbau entwuerfe/v2/v22.html + v22.png (render22.js).
+  Prüflauf **49451440276** GRÜN (Bau + Tests). App-Store-Texte Entwurf 1 DE/EN: marke/APPSTORE_TEXTE.md. HTML-Nachbau entwuerfe/v2/v22.html + v22.png (render22.js).
   Astra-Auftrag Runde 2 liegt fertig in entwuerfe/v2/design-medizinwissen-leicht-2-auftrag.md – NOCH NICHT auf cznay1 (Push auf fremde Zweige braucht in dieser
   Sitzung die ausdrückliche Erlaubnis des Inhabers; ist sie da: Datei nach docs/qualitaet/gegenlesen/eingabe/ kopieren, Zeile
   `frage-design-medizinwissen-leicht-2: docs/qualitaet/gegenlesen/eingabe/design-medizinwissen-leicht-2-auftrag.md` in anfrage.txt, kein paralleler Lauf).
