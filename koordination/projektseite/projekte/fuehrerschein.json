@@ -9,9 +9,9 @@
   "von": "1 App-Programmierung › Führerschein-Theorie (Teil 4, Konto 2)",
   "ampel": "gruen",
   "fortschritt": 80,
-  "stand": "Etavo: Design v2 eingebaut – Heute als ruhiger Satz („Noch 11 Fragen …“), Themen als Lernstrecke, Schild-Kamera „Schild erkannt“. 210 Übungsfragen. Prüflauf läuft. Testversion wartet auf den App-Eintrag bei Apple (Ihre Aufgabe, 3 Minuten).",
+  "stand": "Etavo: Design v2 eingebaut (Heute als ruhiger Satz, Themen als Lernstrecke, Schild-Kamera „Schild erkannt“), 251 Übungsfragen, Store-Fotos in 8 Sprachen vorbereitet. Prüflauf läuft. Testversion wartet auf den App-Eintrag bei Apple (Ihre Aufgabe, 3 Minuten).",
   "stand_datum": "2026-12-15",
-  "naechstes": "Prüflauf auswerten, dann Store-Bildschirmfotos (8 Sprachen) und Fragen 210 → 250. Nach Ihrem App-Eintrag: TestFlight.",
+  "naechstes": "Prüflauf auswerten, dann Store-Bildschirmfotos (8 Sprachen) machen und prüfen. Nach Ihrem App-Eintrag: TestFlight.",
   "niels_muss": "App-Eintrag „Etavo: Führerschein Theorie“ in App Store Connect anlegen (3 Minuten, Anleitung in der Frage).",
   "aufgaben": [
     {
@@ -529,6 +529,10 @@
     {
       "datum": "2026-12-15",
       "text": "Teil 5: Design v2 in SwiftUI gebaut (Heute, Themen, Kamera), Hinweis „mehrere Antworten möglich“, Prüflauf 49451452794."
+    },
+    {
+      "datum": "2026-12-15",
+      "text": "Fragen 210 → 251; Fehler „Statusleiste unsichtbar“ behoben; Startschalter und Liste für Store-Fotos; Prüflauf 49452379369."
     }
   ],
   "ergebnisse": [
