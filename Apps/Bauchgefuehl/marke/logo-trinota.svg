@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#17324F"/>
+
+  <g fill="#F1F4F6">
+    <path d="M710 208H830Q880 208 880 258V318
+             Q880 368 830 368H710Z"/>
+    <path d="M710 432H830Q880 432 880 482V542
+             Q880 592 830 592H710Z"/>
+    <path d="M710 656H830Q880 656 880 706V766
+             Q880 816 830 816H710Z"/>
+    <rect x="144" y="128" width="624" height="768" rx="72"/>
+  </g>
+
+  <rect x="224" y="192" width="44" height="640"
+        rx="22" fill="#17324F"/>
+
+  <circle cx="518" cy="512" r="208" fill="#D9533A"/>
+
+  <path fill="#F1F4F6"
+        transform="rotate(-8 518 512)"
+        d="M392 396H644V470H560V648H476V470H392Z"/>
+</svg>

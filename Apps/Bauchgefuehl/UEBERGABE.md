@@ -1,5 +1,10 @@
 # Übergabe Schwangerschaft (Bauchgefühl) · Stand 14.12.2026 ca. 20:30 Wien (Konto 2)
 
+## Stand 15.12. ca. 02:30 Wien
+- NAME jetzt **Trinota** (Einigung Claude + Astra Runde 2), Symbol Trimesterheft mit T-Stempel eingebaut; Design-Einigung Runde 2 (Mutterpass + Sicherheits-Aufbau).
+- Nächste Schritte: Prüflauf abwarten → TestFlight „Trinota“ (mit Vorsorge-Fahrplan); dann Rest aus abstimmung.md Runde 2 (kleine Schrift prüfen, Käufe
+  wiederherstellen sichtbar), Wochen-Aufgaben (Katalog, mittel), weitere Videos (Video-Chat).
+
 ## Stand 14.12. ca. 21:45 Wien
 - CI grün auf 4a432cf3 (Bau + Tests Bauchgefuehl). Astra wieder aktiv: Runde 1 = EINIGUNG auf Mutterpass (alle 6 Bildschirme, „Agentur“).
 - Astra-Entwürfe „Nachtmaß“ gerendert (`entwuerfe/astra/`); gemeinsame Wahl Runde 2: Unter-Agent punktet Astra höher, aber „nah am KI-Standard“ → Mutterpass bleibt;

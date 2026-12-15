@@ -393,8 +393,8 @@ gelaufen ist und die Fotos die Punkte bestätigen, gilt die Rechnung darunter (F
 - Prüfung: Claude-Unter-Agent blind „Agentur“ (14.12.); Astra Runde 1 siehe `entwuerfe/abstimmung.md`. Alle früheren Entwürfe bleiben austauschbar erhalten.
 
 ## Marke und Gestaltung (SOLL.md cznay1 Nachträge 19:40/19:50)
-- Internationaler Name **Mamora** (8 Sprachen gleich, 6 Zeichen), Untertitel im App Store je Sprache übersetzt. Herleitung und alle Vorschläge: `marke/README.md`.
-- Markenidee: persönliches Vorsorgeheft für 40 Wochen, ruhig, genau, warm. Logo: Stempel-Oval mit „M“. Grundstil „Mutterpass“ ist aus derselben Idee abgeleitet.
+- Internationaler Name **Trinota** (Einigung Claude + Astra, Runde 2; vorher Mamora verworfen) (8 Sprachen gleich, 6 Zeichen), Untertitel im App Store je Sprache übersetzt. Herleitung und alle Vorschläge: `marke/README.md`.
+- Markenidee: persönliches Vorsorgeheft für 40 Wochen, ruhig, genau, warm. Logo: Trimesterheft mit T-Stempel (Astra). Grundstil „Mutterpass“ ist aus derselben Idee abgeleitet.
 - 8 Sprachen und Sprachumschalter (Ich → Sprache) sind vorhanden. Marken- und App-Store-Prüfung vor der Veröffentlichung (koordination/HUERDEN.md).
 
 ## Abgleich Bildschirm-Katalog (23 Videos, 14.12.2026; `docs/leitbild/videos/Bauchgefuehl/BILDSCHIRME.md` auf cznay1)

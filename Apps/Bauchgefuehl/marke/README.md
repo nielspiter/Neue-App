@@ -34,3 +34,11 @@ eine Ersatzschrift statt Epilogue; das wird beim nächsten Symbol-Lauf korrigier
   Websuche: keine Marke/App „Trinota“ oder „Nidario“ gefunden.
 - Claude zieht Mamora zurück und schlägt **Trinota** vor; Astra Runde 2 (`frage-name-schwangerschaft-2`) eingereicht. Bis zur Einigung bleibt „Mamora“ in der App
   (kein doppelter Umbau); danach Name, Symbol und Texte in einem Schritt.
+
+## Runde 2 → EINIGUNG: **Trinota** (14.12. 22:40 UTC, Astra 0,09 $)
+Astra bestätigt Trinota als Platz 1, kein Einwand „hoch“ (Nido-Risiko nur „mittel“). Claude hatte Trinota vorgeschlagen → beide gleich.
+Markenidee: „Trinota – dein persönliches Schwangerschaftsheft für alle drei Trimester, das jede Woche, jeden Termin und jede wichtige Veränderung festhält
+und deine Daten bei dir lässt.“
+Logo: Astras „Trimesterheft mit T-Stempel“ (`logo-trinota.svg`, Probe `logo-trinota-probe.png`), eingebaut als App-Symbol. Regeln: Geometrie unverändert
+(drei gleiche Laschen, kräftige Bindung, T um 8° geneigt); Rot nur für den Stempel; dunkel = Tinte-Grund/Papier-Heft, hell = Papier-Grund/Tinte-Heft.
+Name in App, Texten (8 Sprachen) und App-Store-Texten jetzt „Trinota“. Ordner, Bundle-ID, Abo-Kennungen bleiben (`bauchgefuehl`). Markenprüfung: HUERDEN.md.

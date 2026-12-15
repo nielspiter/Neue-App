@@ -1,5 +1,4 @@
-"""App-Symbol-Motiv für Mamora (Arbeitsordner Bauchgefuehl): Stempel-Oval in Stempelrot mit „M“ in Tinte-Blau.
-Das fertige Symbol liegt als Resources/Assets.xcassets/AppIcon.appiconset/icon.png vor (aus marke/logo-1-stempel.svg mit der Schrift Epilogue).
+"""App-Symbol-Motiv für Trinota (Ordner Bauchgefuehl): Heft mit drei Laschen und rotem T-Stempel. Fertiges Symbol: Resources/Assets.xcassets/AppIcon.appiconset/icon.png aus marke/logo-trinota.svg (Astra Runde 2).
 Diese Datei zeichnet nur eine Näherung ohne eigene Schrift, falls scripts/make_icon.py neu erzeugt."""
 
 

@@ -21,3 +21,4 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 - 2026-12-14 22:57 Wien · Konto 2 · (Vorrang c, Testversion) · Testversion Mamora auf TestFlight hochgeladen (Lauf 49390601843, grün).
 - 2026-12-14 23:23 Wien · Konto 2 · Wecker-Runde (Stau zuerst: Name/Logo) · Astra Name Runde 1 ausgewertet (Trinota vorn), zweite Claude-Bewertung (Nidario/Trinota vorn, Mamora zurückgezogen); Astra Runde 2 eingereicht; Prüflauf Fahrplan wartet.
 - 2026-12-14 23:38 Wien · Konto 2 · Prüflauf 49391926678 grün (Vorsorge-Fahrplan). Nächster TestFlight-Upload erst nach der Namensentscheidung (spart Mac-Läufe, Regel 22:10).
+- 2026-12-15 02:23 Wien · Konto 2 · Wecker-Runden (3 nachgeholt) · Astra Runde 2 zu Name und Design: Einigung auf Name Trinota + Logo Trimesterheft, Design Mutterpass mit Sicherheits-Aufbau aus Astras Entwürfen; Name/Symbol umgestellt, Datenschutzsatz vereinheitlicht.

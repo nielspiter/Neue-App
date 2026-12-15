@@ -31,3 +31,11 @@ Grundstil „Nachtmaß“ (dunkles Marineblau, Signalgelb, DM Sans / Source Seri
 - Übernommen aus Astras Entwürfen: „Wehen messen“ als Hauptknopf auf Werkzeuge, Plus-Marke nicht rot, Rückfrage statt Behauptung bei der Essens-Prüfung (Baustein
   vorhanden), Nachtfassung über die dunklen Pass-Farben.
 - Astra Runde 2 eingereicht (`frage-design-schwangerschaft-2`); Ergebnis ausstehend.
+
+## Runde 2 · Astra (14.12., frage-design-schwangerschaft-2) → EINIGUNG
+Blindurteil Astra: helle Familie 85 % Agentur, dunkle „Nachtmaß“ 65 % KI-Standard (stimmt dem Claude-Unter-Agenten zu). Endurteil: heller Grundstil
+gewinnt als Designsystem, Nachtmaß als Quelle für funktionale Verbesserungen; keine weitere Grundstilrunde.
+Verbindlich (hoch): Essen = Prüf- und Rückfragelogik aus 6/K1 (Ja/Nein/Unklar, Unbekanntes offen lassen; in der App vorhanden, „weiß ich nicht“ bleibt Gelb);
+Wehen = Warnzeichen und Anruf oben, kein Zielwert, Timer + Knopf unten (gebaut, Prüfknopf ausgeblendet); Datenschutzsatz einheitlich (tools.footer angepasst);
+kleine Schrift vermeiden; Plus nicht rot (gebaut); „Käufe wiederherstellen“ im Profil (Kern-Einstellungen).
+Platz 1 je Bildschirm (Gestaltung): Heute 1/K1, Wehen 2/K2, Woche 3/K3, Werkzeuge 4/K1, Ich 5/K3, Essen 6/K2 – alle im Mutterpass-Stil (siehe Schlüssel).
