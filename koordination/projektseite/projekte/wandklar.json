@@ -604,11 +604,12 @@
    "nr": 48,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte auf Murento umstellen (8 Sprachen)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Apps/Wandklar/STORE.md (8 Sprachen), Titel DE „Murento: Schimmel-Check“, EN „Murento: Mold Check“",
    "link": "",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.3
   }
  ],
  "ergebnisse": [
