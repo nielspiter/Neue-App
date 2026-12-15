@@ -1,4 +1,4 @@
-/* Zeilenweise – nl */
+/* ManuLinea – nl */
 "action.copied" = "Gekopieerd";
 "action.copy" = "Kopiëren";
 "action.pdf" = "PDF";
@@ -48,9 +48,9 @@
 "event.occupation" = "Beroep";
 "event.other" = "Gebeurtenis";
 "event.residence" = "Woonplaats";
-"export.footer" = "Gelezen met Zeilenweise. Controleer onzekere passages in het origineel.";
+"export.footer" = "Gelezen met ManuLinea. Controleer onzekere passages in het origineel.";
 "folder.copyList" = "Lijst kopiëren";
-"folder.empty" = "Hier verzamelen zich uw pagina's, geordend per persoon. Zeilenweise haalt namen en data er zelf uit.";
+"folder.empty" = "Hier verzamelen zich uw pagina's, geordend per persoon. ManuLinea haalt namen en data er zelf uit.";
 "folder.facts" = "Namen & data";
 "folder.facts.none" = "Nog geen gegevens over deze persoon.";
 "folder.facts.unsure" = "? = datum alleen afgeleid, controleer het origineel";
@@ -58,7 +58,7 @@
 "folder.noPerson" = "Zonder persoon";
 "folder.pages" = "Pagina's over deze persoon: %d";
 "home.continue" = "Verder lezen vanaf regel %d";
-"home.empty.body" = "Fotografeer een oude brief, een ansichtkaart of een inschrijving uit een kerkboek. Zeilenweise leest regel voor regel, markeert onzekere woorden en vertaalt. %d pagina's zijn gratis.";
+"home.empty.body" = "Fotografeer een oude brief, een ansichtkaart of een inschrijving uit een kerkboek. ManuLinea leest regel voor regel, markeert onzekere woorden en vertaalt. %d pagina's zijn gratis.";
 "home.empty.demo" = "Voorbeeld bekijken";
 "home.empty.sample" = "Wir sind gestern in Rendsburg angekommen";
 "home.empty.sample.translation" = "We zijn gisteren in Rendsburg aangekomen";
@@ -80,7 +80,7 @@
 "me.appLanguage" = "Taal van de app";
 "me.appLanguage.hint" = "Sommige systeemteksten veranderen pas bij de volgende start.";
 "me.data" = "Uw gegevens";
-"me.data.noConsent" = "U hebt nog geen toestemming gegeven om uw foto's naar de leesdienst te sturen. Zeilenweise vraagt het vóór de eerste foto.";
+"me.data.noConsent" = "U hebt nog geen toestemming gegeven om uw foto's naar de leesdienst te sturen. ManuLinea vraagt het vóór de eerste foto.";
 "me.data.text" = "Foto's gaan alleen naar de leesdienst om gelezen te worden en worden na het lezen niet bewaard. Uw map en lezingen blijven op deze iPhone.";
 "me.data.withdraw" = "Toestemming intrekken";
 "me.more" = "Abonnement, juridisch, gegevens wissen";
@@ -114,7 +114,7 @@
 "q.welcome.sub" = "Kurrent, Sütterlin, Latijn in kerkboeken: fotograferen, lezen, begrijpen.";
 "q.welcome.title" = "Oud handschrift, regel voor regel";
 "reading.a11y.line" = "Regel %1$d: %2$@. Vertaling: %3$@";
-"reading.honest" = "Zeilenweise leest wat te zien is. Controleer namen en data altijd in het origineel.";
+"reading.honest" = "ManuLinea leest wat te zien is. Controleer namen en data altijd in het origineel.";
 "reading.illegible" = "onleesbaar";
 "reading.page" = "Pagina %1$d van %2$d";
 "reading.pages.short" = "%d p.";

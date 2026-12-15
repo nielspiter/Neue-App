@@ -1,4 +1,4 @@
-/* Zeilenweise – en */
+/* ManuLinea – en */
 "action.copied" = "Copied";
 "action.copy" = "Copy";
 "action.pdf" = "PDF";
@@ -48,9 +48,9 @@
 "event.occupation" = "Occupation";
 "event.other" = "Event";
 "event.residence" = "Residence";
-"export.footer" = "Read with Zeilenweise. Please check uncertain passages in the original.";
+"export.footer" = "Read with ManuLinea. Please check uncertain passages in the original.";
 "folder.copyList" = "Copy list";
-"folder.empty" = "Your pages collect here, sorted by person. Zeilenweise picks out names and dates by itself.";
+"folder.empty" = "Your pages collect here, sorted by person. ManuLinea picks out names and dates by itself.";
 "folder.facts" = "Names & dates";
 "folder.facts.none" = "No dates for this person yet.";
 "folder.facts.unsure" = "? = date only inferred, please check the original";
@@ -58,7 +58,7 @@
 "folder.noPerson" = "No person";
 "folder.pages" = "Pages about this person: %d";
 "home.continue" = "Continue at line %d";
-"home.empty.body" = "Photograph an old letter, a postcard or a parish register entry. Zeilenweise reads it line by line, marks uncertain words and translates. %d pages are free.";
+"home.empty.body" = "Photograph an old letter, a postcard or a parish register entry. ManuLinea reads it line by line, marks uncertain words and translates. %d pages are free.";
 "home.empty.demo" = "See an example";
 "home.empty.sample" = "Wir sind gestern in Rendsburg angekommen";
 "home.empty.sample.translation" = "We arrived in Rendsburg yesterday";
@@ -80,7 +80,7 @@
 "me.appLanguage" = "App language";
 "me.appLanguage.hint" = "Some system messages change only after you reopen the app.";
 "me.data" = "Your data";
-"me.data.noConsent" = "You have not yet agreed to your photos being sent to the reading service. Zeilenweise asks before the first photo.";
+"me.data.noConsent" = "You have not yet agreed to your photos being sent to the reading service. ManuLinea asks before the first photo.";
 "me.data.text" = "Photos are sent to the reading service only to be read and are not stored after the reading. Your folder and readings stay on this iPhone.";
 "me.data.withdraw" = "Withdraw consent";
 "me.more" = "Subscription, legal, delete data";
@@ -114,7 +114,7 @@
 "q.welcome.sub" = "Kurrent, Sütterlin, Latin parish records: photograph, read, understand.";
 "q.welcome.title" = "Old handwriting, line by line";
 "reading.a11y.line" = "Line %1$d: %2$@. Translation: %3$@";
-"reading.honest" = "Zeilenweise reads what can be seen. Always check names and dates in the original.";
+"reading.honest" = "ManuLinea reads what can be seen. Always check names and dates in the original.";
 "reading.illegible" = "illegible";
 "reading.page" = "Page %1$d of %2$d";
 "reading.pages.short" = "%d p.";

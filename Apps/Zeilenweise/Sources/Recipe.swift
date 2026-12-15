@@ -36,7 +36,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Zeilenweise",
+        displayName: "ManuLinea",
         theme: theme,
         freeScans: freePages,
         subscriptions: SubscriptionConfig(

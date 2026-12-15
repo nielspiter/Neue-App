@@ -1,4 +1,4 @@
-/* Zeilenweise – es */
+/* ManuLinea – es */
 "action.copied" = "Copiado";
 "action.copy" = "Copiar";
 "action.pdf" = "PDF";
@@ -48,9 +48,9 @@
 "event.occupation" = "Profesión";
 "event.other" = "Evento";
 "event.residence" = "Residencia";
-"export.footer" = "Leído con Zeilenweise. Compruebe los pasajes dudosos en el original.";
+"export.footer" = "Leído con ManuLinea. Compruebe los pasajes dudosos en el original.";
 "folder.copyList" = "Copiar lista";
-"folder.empty" = "Aquí se reúnen sus páginas, ordenadas por persona. Zeilenweise extrae por sí mismo nombres y fechas.";
+"folder.empty" = "Aquí se reúnen sus páginas, ordenadas por persona. ManuLinea extrae por sí mismo nombres y fechas.";
 "folder.facts" = "Nombres y fechas";
 "folder.facts.none" = "Aún no hay fechas para esta persona.";
 "folder.facts.unsure" = "? = fecha solo deducida, compruébela en el original";
@@ -58,7 +58,7 @@
 "folder.noPerson" = "Sin persona";
 "folder.pages" = "Páginas sobre esta persona: %d";
 "home.continue" = "Seguir en la línea %d";
-"home.empty.body" = "Fotografíe una carta antigua, una postal o una partida de un registro parroquial. Zeilenweise la lee línea por línea, marca las palabras dudosas y traduce. %d páginas son gratuitas.";
+"home.empty.body" = "Fotografíe una carta antigua, una postal o una partida de un registro parroquial. ManuLinea la lee línea por línea, marca las palabras dudosas y traduce. %d páginas son gratuitas.";
 "home.empty.demo" = "Ver un ejemplo";
 "home.empty.sample" = "Wir sind gestern in Rendsburg angekommen";
 "home.empty.sample.translation" = "traducido: Llegamos ayer a Rendsburg";
@@ -80,7 +80,7 @@
 "me.appLanguage" = "Idioma de la app";
 "me.appLanguage.hint" = "Algunos textos del sistema solo cambian en el próximo inicio.";
 "me.data" = "Sus datos";
-"me.data.noConsent" = "Aún no ha aceptado el envío de sus fotos al servicio de lectura. Zeilenweise se lo pregunta antes de la primera foto.";
+"me.data.noConsent" = "Aún no ha aceptado el envío de sus fotos al servicio de lectura. ManuLinea se lo pregunta antes de la primera foto.";
 "me.data.text" = "Las fotos se envían al servicio de lectura solo para leerlas y no se guardan después de la lectura. Su carpeta y sus lecturas permanecen en este iPhone.";
 "me.data.withdraw" = "Retirar el consentimiento";
 "me.more" = "Suscripción, aviso legal, borrar datos";
@@ -114,7 +114,7 @@
 "q.welcome.sub" = "Kurrent, Sütterlin, latín de registros parroquiales: fotografiar, leer, entender.";
 "q.welcome.title" = "Escritura antigua, línea por línea";
 "reading.a11y.line" = "Línea %1$d: %2$@. Traducción: %3$@";
-"reading.honest" = "Zeilenweise lee lo que se ve. Compruebe siempre nombres y fechas en el original.";
+"reading.honest" = "ManuLinea lee lo que se ve. Compruebe siempre nombres y fechas en el original.";
 "reading.illegible" = "ilegible";
 "reading.page" = "Página %1$d de %2$d";
 "reading.pages.short" = "%d pág.";

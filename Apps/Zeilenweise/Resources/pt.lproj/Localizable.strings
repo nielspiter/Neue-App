@@ -1,4 +1,4 @@
-/* Zeilenweise – pt */
+/* ManuLinea – pt */
 "action.copied" = "Copiado";
 "action.copy" = "Copiar";
 "action.pdf" = "PDF";
@@ -48,9 +48,9 @@
 "event.occupation" = "Profissão";
 "event.other" = "Acontecimento";
 "event.residence" = "Residência";
-"export.footer" = "Lido com Zeilenweise. Verifique as passagens incertas no original.";
+"export.footer" = "Lido com ManuLinea. Verifique as passagens incertas no original.";
 "folder.copyList" = "Copiar lista";
-"folder.empty" = "As suas páginas reúnem-se aqui, ordenadas por pessoa. O Zeilenweise extrai sozinho nomes e datas.";
+"folder.empty" = "As suas páginas reúnem-se aqui, ordenadas por pessoa. O ManuLinea extrai sozinho nomes e datas.";
 "folder.facts" = "Nomes e datas";
 "folder.facts.none" = "Ainda não há datas para esta pessoa.";
 "folder.facts.unsure" = "? = data apenas deduzida, verifique no original";
@@ -58,7 +58,7 @@
 "folder.noPerson" = "Sem pessoa";
 "folder.pages" = "Páginas sobre esta pessoa: %d";
 "home.continue" = "Continuar na linha %d";
-"home.empty.body" = "Fotografe uma carta antiga, um postal ou um registo paroquial. O Zeilenweise lê linha a linha, assinala palavras incertas e traduz. %d páginas são gratuitas.";
+"home.empty.body" = "Fotografe uma carta antiga, um postal ou um registo paroquial. O ManuLinea lê linha a linha, assinala palavras incertas e traduz. %d páginas são gratuitas.";
 "home.empty.demo" = "Ver um exemplo";
 "home.empty.sample" = "Wir sind gestern in Rendsburg angekommen";
 "home.empty.sample.translation" = "Chegámos ontem a Rendsburg";
@@ -80,7 +80,7 @@
 "me.appLanguage" = "Idioma da app";
 "me.appLanguage.hint" = "Alguns textos do sistema só mudam no próximo arranque.";
 "me.data" = "Os seus dados";
-"me.data.noConsent" = "Ainda não aceitou o envio das suas fotos para o serviço de leitura. O Zeilenweise pergunta antes da primeira foto.";
+"me.data.noConsent" = "Ainda não aceitou o envio das suas fotos para o serviço de leitura. O ManuLinea pergunta antes da primeira foto.";
 "me.data.text" = "As fotos são enviadas ao serviço de leitura apenas para serem lidas e não são guardadas após a leitura. A pasta e as leituras ficam neste iPhone.";
 "me.data.withdraw" = "Retirar consentimento";
 "me.more" = "Assinatura, aspetos legais, apagar dados";
@@ -114,7 +114,7 @@
 "q.welcome.sub" = "Kurrent, Sütterlin, latim nos registos paroquiais: fotografar, ler, compreender.";
 "q.welcome.title" = "Caligrafia antiga, linha a linha";
 "reading.a11y.line" = "Linha %1$d: %2$@. Tradução: %3$@";
-"reading.honest" = "O Zeilenweise lê o que se consegue ver. Verifique sempre nomes e datas no original.";
+"reading.honest" = "O ManuLinea lê o que se consegue ver. Verifique sempre nomes e datas no original.";
 "reading.illegible" = "ilegível";
 "reading.page" = "Página %1$d de %2$d";
 "reading.pages.short" = "%d p.";

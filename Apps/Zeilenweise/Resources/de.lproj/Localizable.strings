@@ -1,4 +1,4 @@
-/* Zeilenweise – de */
+/* ManuLinea – de */
 "action.copied" = "Kopiert";
 "action.copy" = "Kopieren";
 "action.pdf" = "PDF";
@@ -48,9 +48,9 @@
 "event.occupation" = "Beruf";
 "event.other" = "Ereignis";
 "event.residence" = "Wohnort";
-"export.footer" = "Gelesen mit Zeilenweise. Unsichere Stellen bitte im Original prüfen.";
+"export.footer" = "Gelesen mit ManuLinea. Unsichere Stellen bitte im Original prüfen.";
 "folder.copyList" = "Liste kopieren";
-"folder.empty" = "Hier sammeln sich Ihre Seiten, geordnet nach Personen. Namen und Daten zieht Zeilenweise selbst heraus.";
+"folder.empty" = "Hier sammeln sich Ihre Seiten, geordnet nach Personen. Namen und Daten zieht ManuLinea selbst heraus.";
 "folder.facts" = "Namen & Daten";
 "folder.facts.none" = "Noch keine Daten zu dieser Person.";
 "folder.facts.unsure" = "? = Datum nur erschlossen, bitte im Original prüfen";
@@ -58,7 +58,7 @@
 "folder.noPerson" = "Ohne Person";
 "folder.pages" = "Seiten zu dieser Person: %d";
 "home.continue" = "Weiterlesen ab Zeile %d";
-"home.empty.body" = "Fotografieren Sie einen alten Brief, eine Postkarte oder einen Kirchenbuch-Eintrag. Zeilenweise liest Zeile für Zeile, markiert unsichere Wörter und übersetzt. %d Seiten sind frei.";
+"home.empty.body" = "Fotografieren Sie einen alten Brief, eine Postkarte oder einen Kirchenbuch-Eintrag. ManuLinea liest Zeile für Zeile, markiert unsichere Wörter und übersetzt. %d Seiten sind frei.";
 "home.empty.demo" = "Beispiel ansehen";
 "home.empty.sample" = "Wir sind gestern in Rendsburg angekommen";
 "home.empty.sample.translation" = "übersetzt: We arrived in Rendsburg yesterday";
@@ -80,7 +80,7 @@
 "me.appLanguage" = "Sprache der App";
 "me.appLanguage.hint" = "Einige Systemtexte wechseln erst beim nächsten Start.";
 "me.data" = "Ihre Daten";
-"me.data.noConsent" = "Sie haben der Übermittlung Ihrer Fotos an den Lesedienst noch nicht zugestimmt. Vor dem ersten Foto fragt Zeilenweise.";
+"me.data.noConsent" = "Sie haben der Übermittlung Ihrer Fotos an den Lesedienst noch nicht zugestimmt. Vor dem ersten Foto fragt ManuLinea.";
 "me.data.text" = "Fotos gehen nur zum Lesen an den Lesedienst und werden nach der Auswertung nicht gespeichert. Mappe und Lesungen bleiben auf diesem iPhone.";
 "me.data.withdraw" = "Zustimmung widerrufen";
 "me.more" = "Abo, Rechtliches, Daten löschen";
@@ -114,7 +114,7 @@
 "q.welcome.sub" = "Kurrent, Sütterlin, Latein im Kirchenbuch: fotografieren, lesen, verstehen.";
 "q.welcome.title" = "Alte Handschrift, Zeile für Zeile";
 "reading.a11y.line" = "Zeile %1$d: %2$@. Übersetzung: %3$@";
-"reading.honest" = "Zeilenweise liest, was zu sehen ist. Namen und Daten bitte immer im Original prüfen.";
+"reading.honest" = "ManuLinea liest, was zu sehen ist. Namen und Daten bitte immer im Original prüfen.";
 "reading.illegible" = "unlesbar";
 "reading.page" = "Seite %1$d von %2$d";
 "reading.pages.short" = "%d S.";

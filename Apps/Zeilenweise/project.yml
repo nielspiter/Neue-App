@@ -29,16 +29,15 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Zeilenweise
+        CFBundleDisplayName: ManuLinea
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Zeilenweise fotografiert alte Briefe und Urkunden, um die Handschrift zu lesen."
+        NSCameraUsageDescription: "ManuLinea fotografiert alte Briefe und Urkunden, um die Handschrift zu lesen."
         ITSAppUsesNonExemptEncryption: false
-        UIAppFonts: [AlegreyaSans-Regular.ttf, AlegreyaSans-Medium.ttf, AlegreyaSans-Bold.ttf, AlegreyaSans-Italic.ttf, AlegreyaSansSC-Bold.ttf, SometypeMono.ttf]
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
     settings:

@@ -15,7 +15,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("Zeilenweise").font(Typo.caps(22)).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
+                        Text("ManuLinea").font(Typo.caps(22)).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
                         Spacer()
                         if let last = documents.first {
                             Text(T("home.lastRead", last.lastOpened.formatted(.relative(presentation: .named).locale(AppLang.locale))))

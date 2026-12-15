@@ -416,7 +416,7 @@ enum PDFExport {
         let page = CGRect(x: 0, y: 0, width: 595, height: 842)
         let margin: CGFloat = 48
         let width = page.width - 2 * margin
-        let name = (reading.title.isEmpty ? "Zeilenweise" : reading.title)
+        let name = (reading.title.isEmpty ? "ManuLinea" : reading.title)
             .components(separatedBy: CharacterSet(charactersIn: "/\\:?*\"<>|")).joined(separator: "-")
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).pdf")
         let titleFont = UIFont.systemFont(ofSize: 22, weight: .semibold)

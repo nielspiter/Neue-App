@@ -21,8 +21,8 @@ enum Ink {
     /// Feine Linien (Kartenrand, Trennlinien).
     static let rule = dynamic(0xE3E5EA, 0x2C2E35)
     static let hair = dynamic(0xECEDF0, 0x23252B)
-    /// UV-Orchidee: Handlung, Auswahl, Markierung (Weiß darauf 6,4:1).
-    static let accent = dynamic(0xA3229E, 0xC04DBB)
+    /// UV-Orchidee: Handlung, Auswahl, Markierung (Weiß darauf 6,4:1; dunkel #B444AF: Weiß darauf 4,8:1, auf Grund 4,0:1).
+    static let accent = dynamic(0xA3229E, 0xB444AF)
     /// Helle Tönung der Akzentfarbe (Flächen hinter Auswahl und zweiten Knöpfen).
     static let tint = dynamic(0xFBEFFA, 0x2A1A2A)
     /// Unsicher gelesen (Bernstein nur als Status-Akzent; immer zusammen mit Punktmuster oder „?“, nie nur Farbe).
