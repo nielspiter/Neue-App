@@ -722,10 +722,10 @@
       "nr": "V3",
       "phase": "Bau",
       "titel": "Aus Video-Auswertung Prio 3: Ziel als Ort merken, freier Berichtszeitraum, Tacho-Foto",
-      "status": "laeuft",
+      "status": "erledigt",
       "stunden": 5,
       "datum": "2026-12-15",
-      "ergebnis": "Ziel als Ort merken und freier Berichtszeitraum (Vorjahr, von–bis) gebaut (nicht kompiliert, 2 Tests). Offen: Tacho-Foto.",
+      "ergebnis": "Ziel als Ort merken und freier Berichtszeitraum (Vorjahr, von–bis) gebaut (nicht kompiliert, 2 Tests). Offen: Tacho-Foto. Tacho-Foto gebaut (15.12.): Zahl wird auf dem iPhone gelesen, Foto verlässt das Gerät nicht; 5 Tests.",
       "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch"
     }
   ],
@@ -813,7 +813,7 @@
     }
   ],
   "ampel": "gruen",
-  "fortschritt": 46,
+  "fortschritt": 50,
   "leitbild": "Driversnote (Abgleich MileIQ, Vimcar)",
   "zustaendig": "Konto 2",
   "name": "Fahrtenbuch",
@@ -821,7 +821,7 @@
   "stand": "Gebaut (nicht kompiliert): alle Hauptfunktionen inkl. Fahrterkennung, Video-Lücken, freier Berichtszeitraum; Grundstil „Buchfalz“ in allen Bildschirmen. Name Kilovia, Symbol Straßenbuch.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "Erster Prüflauf, sobald Wegbuch gebaut werden darf (Bau-Liste, Steuerung gebeten); Bildschirmfotos danach; Tacho-Foto; Store-Texte gegenlesen.",
+  "naechstes": "Erster Prüflauf, sobald Wegbuch gebaut werden darf (Bau-Liste, Steuerung gebeten); Bildschirmfotos; Store-Texte gegenlesen; Kurzbefehle.",
   "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
   "festlegungen": [
     {
@@ -841,6 +841,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "Tacho-Foto: Kilometerstand abfotografieren, die Zahl wird direkt auf dem iPhone gelesen – das Foto wird weder gespeichert noch verschickt."
+    },
     {
       "datum": "2026-12-15",
       "text": "Neuer Grundstil „Buchfalz“ in allen Bildschirmen: Kilometerstände links in einer Randspalte, feine blaue Doppellinie als lückenlose Kette, schwarzer Hauptknopf."
@@ -926,7 +930,7 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-15T03:20:00Z",
+  "aktualisiert": "2026-12-15T03:50:00Z",
   "von": "1 App-Programmierung › Fahrtenbuch (Teil 6, Konto 2)",
   "ergebnisse": [
     {
