@@ -25,6 +25,20 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
   Neuer Prüflauf 49390977284 (Lauf-Zweig neu gesetzt) prüft das. Nächste Runde laut SOLL 9c: Freitextsuche, Abgabe-Sperre, Kurz-Tipp.
 - Astra: kein Ergebnis für frage-name-fuehrerschein-1 / frage-design-fuehrerschein-entwurf-1 bisher; nur dispatchen, wenn kein Konzept-Gegenlesen läuft.
 
+## Für den Nachfolger „… (Teil 4)“ (Stand 15.12. ~03:45 Wien)
+Lies zuerst diesen Abschnitt und „Stand Teil 3“ darunter. Arbeitsbaum für cznay1: eigener git worktree (fetch + rebase, [skip ci]); Konflikte in
+anfrage.txt/an-steuerung.md: beide Seiten behalten. Commits auf dem App-Zweig immer mit Pfadangabe (git commit -- Apps/Vorfahrt), weil Helfer parallel arbeiten.
+1. **TestFlight**: wartet auf den App-Eintrag des Inhabers (fragen/fuehrerschein-appstore-eintrag.json). Antwort in koordination/projektseite/antworten/
+   prüfen; bei „Erledigt“ testflight.yml mit App „Vorfahrt“ anstoßen (gh api …/workflows/testflight.yml/dispatches). Prüflauf 49405825338 ist grün.
+2. **Design-Abstimmung v2**: entwuerfe/abstimmung-v2.md. Claude-Blind: Frage + Ergebnis = unser V2 (bleibt); Heute = V4, Ich = V4, Themen = Astra-a,
+   Kamera = Astra-b. Astra-Blindbewertung derselben Tafeln: frage-design-fuehrerschein-v2-1 (Ergebnis docs/qualitaet/gegenlesen/…). Gleicher Platz 1 → einbauen
+   (Bilder bilder/<screen>-V4.jpg bzw. astra/<screen>-a/b.jpg, HTML in astra/html/), sonst Runde 2 (bis 3). Ideen ohne Streit (abstimmung-v2.md oben):
+   Regel „zwei 5-Punkte-Fehler = nicht bestanden“ im Ergebnis zeigen, Fehler nach Thema mit „zuerst üben“, leerer Zustand für Bestehens-Chance,
+   Kamera „Falsches Schild erkannt?“, gleiche 4 Lernkasten-Namen überall. Danach Prüflauf (Lauf-Zweig neu setzen, siehe oben).
+3. **Name Runde 3**: frage-name-fuehrerschein-3 (Zebro kollidiert mit „ZeBro“-Lern-App). Bei Zustimmung oder Patt: Etavo bleibt (Entscheidung notiert).
+4. **Store-Gegenlesen**: frage-store-fuehrerschein-1 → Verbesserungen in store/texte.md übernehmen.
+5. Danach: Bildschirmfotos für den Store (8 Sprachen) nach dem Bau der Abstimmungs-Sieger; Themen-Netzdiagramm prüfen; Fragen weiter ausbauen (160 → 250).
+
 ## Stand Teil 3 (15.12. ~03:20 Wien)
 - Erledigt: Name **Etavo** + App-Symbol „Etappen-E“ (marke/logo-platz1-etappen-e*.svg, render_appicon.js, AppIcon hell/dunkel/getönt).
   SOLL 9c: Fragensuche, Abgabe-Bestätigung, „Kurz gesagt“-Tipp (+ Tests). 160 Übungsfragen (Sie-Form wie die Prüfung). Store-Texte 8 Sprachen (store/texte.md).
