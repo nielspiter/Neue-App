@@ -109,7 +109,10 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
 - Prüfläufe: 49441752805 rot (WireGuardKitC.h ohne <sys/types.h> → ergänzt, HERKUNFT.md), 49443143995 rot (doppeltes `fehlerText` in EinrichtenAnsicht → entfernt),
   **49444379661 (Commit 369deb43) GRÜN: Bau inkl. Tunnel-Erweiterung + Go-Brücke, 62 Tests.** WireGuard ist damit gebaut, getestet (ohne Gerät) und sichtbar.
 - STORE.md (texte/store_texte.py): WireGuard-Punkt + „(IPSec, IKEv2 oder WireGuard)“ + Markenhinweis in 8 Sprachen; WireGuard bewusst kein Stichwort (gleichnamige App).
-- Offen: Astra frage-store-vpn-1 / frage-uebersetzung-vpn-1 (lagen 04:00 nicht vor), Test auf echtem Gerät (TestFlight, wartet auf App-Eintrag + Zusatz-ID .tunnel).
+- Astra frage-store-vpn-1 + frage-uebersetzung-vpn-1 eingearbeitet (Unter-Agent, 04:30): Store-Texte neu in 8 Sprachen (mit WireGuard), 178 App-Texte korrigiert,
+  Umbenennungen Notbremse (EN „Disconnect protection“ usw., DE bleibt), Tagebuch (EN „History“, ES/IT/PT), Übersicht entwuerfe/astra_runde_store_uebersetzung.md,
+  PRUEFNOTIZ.md (Review Notes EN + Prüfliste: Apple 5.4 Organisation, Datenschutz-Bildschirm vor erster VPN-Einrichtung fehlt noch → nächste Aufgabe).
+- Erledigt (war offen): Astra-Ergebnisse, Test auf echtem Gerät (TestFlight, wartet auf App-Eintrag + Zusatz-ID .tunnel).
 
 ## Nächste Schritte für Teil 6
 1. Prüflauf 49441304359 auswerten, Fehler beheben (ein Lauf zur Zeit).

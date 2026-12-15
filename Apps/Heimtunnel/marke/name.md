@@ -73,3 +73,11 @@ Astra: 8 eigene Namen (CasaPing, Pontevia, LanHop, HomeDot, Nidaro, Portuno, Far
 Claude Platz 1 ebenfalls Homevia → **Einigung in Runde 1, übernommen** (SOLL 19:40: ohne Rückfrage). Offen vor Veröffentlichung: Markenprüfung EUIPO/USPTO/WIPO Kl. 9/38/42,
 App-Store-Namen in 8 Märkten, Hörtest durch Muttersprachler (HUERDEN.md). Astra-Vorschlag Untertitel DE „Über deinen eigenen Router“ (Alternative zu STORE.md).
 Astra-Einwand: Grüne Leuchte nie gleichzeitig für „WLAN verschlüsselt“, „Zuhause erreichbar“ und „Tunnel an“ – Farbe immer mit Text (beim Neuentwurf beachten).
+
+## Astra frage-store-vpn-1, Abschnitt 5 (15.12.2026)
+Astra (Name „Homevia“, 8 Sprachen): in keiner Sprache eine bekannte negative Bedeutung; Noten 3,5–4 von 5 (Aussprache international uneinheitlich,
+„Home + via“ gut verständlich, könnte aber auch eine Immobilien-, Reise- oder Smart-Home-Marke sein). Wichtigster Einwand: nicht die Aussprache, sondern die
+ungeprüfte Marken- und App-Store-Verfügbarkeit. Empfehlung: Homevia als bevorzugten Arbeitsnamen behalten, aber vor Wortmarke, teuren Grafiken oder Werbung
+prüfen: App Store (Homevia, HomeVia, Home Via, ähnlich klingend), Google Play, EUIPO/TMview, DPMA, WIPO, USPTO, UKIPO (Klassen 9 und 42, ggf. 38),
+Firmennamen, Domains, Hörtest (vorsprechen, aufschreiben lassen); Schreibvarianten Homvia, Homivia, Homevya, Homevea, Homeway mitsuchen.
+**Name bleibt Homevia** (vorläufig, Hürden wie oben).
