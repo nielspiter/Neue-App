@@ -104,7 +104,7 @@ struct PassView: View {
                 .overlay(alignment: .topTrailing) {
                     if drag.width > 40 {
                         Text(T("pass.keep")).lFont(.mono(16, .bold)).padding(6)
-                            .overlay(Rectangle().strokeBorder(LStyle.ok, lineWidth: 2))
+                            .overlay(RoundedRectangle(cornerRadius: LStyle.smallRadius, style: .continuous).strokeBorder(LStyle.ok, lineWidth: 2))
                             .foregroundStyle(LStyle.ok).rotationEffect(.degrees(6)).padding(16)
                     }
                 }

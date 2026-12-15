@@ -84,9 +84,9 @@ struct ExpiredView: View {
                 .textRole(.note)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .foregroundStyle(on ? LStyle.bg : LStyle.fg)
-                .background(Rectangle().fill(on ? LStyle.fg : Color.clear))
-                .overlay(Rectangle().strokeBorder(LStyle.fg, lineWidth: 1.2))
+                .foregroundStyle(on ? Color.white : LStyle.fg)
+                .background(Capsule().fill(on ? LStyle.ac : Color.clear))
+                .lEdge()
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -101,7 +101,7 @@ struct ExpiredView: View {
                 CheckBox(on: on, dashed: !shot.isSure)
                 AssetThumb(item: shot.item)
                     .frame(width: 40, height: 60)
-                    .overlay(Rectangle().strokeBorder(LStyle.line, lineWidth: 1))
+                    .lEdge()
                 VStack(alignment: .leading, spacing: 4) {
                     Text(shot.displayTitle).textRole(.bodyStrong).foregroundStyle(LStyle.fg).lineLimit(2)
                     Text(shot.reasonText).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(2)

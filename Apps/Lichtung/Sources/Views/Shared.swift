@@ -119,7 +119,7 @@ struct ScanningCard: View {
             Text(T("scan.running.detail")).textRole(.note).foregroundStyle(LStyle.mute)
         }
         .padding(16)
-        .overlay(Rectangle().strokeBorder(LStyle.fg, lineWidth: 1.5))
+        .lEdge()
     }
 }
 

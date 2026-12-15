@@ -1,0 +1,50 @@
+{
+ "1-start": {
+  "N": "claude c2",
+  "V": "claude c1",
+  "S": "astra a",
+  "M": "astra b"
+ },
+ "2-abgelaufen": {
+  "P": "claude c2",
+  "T": "astra b",
+  "Z": "claude c1",
+  "Y": "astra a"
+ },
+ "3-serie": {
+  "N": "astra a",
+  "X": "claude c1",
+  "Q": "astra b",
+  "V": "claude c2"
+ },
+ "4-durchgang": {
+  "P": "claude c1",
+  "Z": "astra a",
+  "T": "claude c2",
+  "N": "astra b"
+ },
+ "5-bilanz": {
+  "K": "astra a",
+  "P": "claude c2",
+  "Z": "claude c1",
+  "V": "astra b"
+ },
+ "6-videos": {
+  "K": "claude c2",
+  "X": "astra b",
+  "N": "claude c1",
+  "W": "astra a"
+ },
+ "7-ich": {
+  "S": "claude c1",
+  "L": "astra a",
+  "K": "astra b",
+  "W": "claude c2"
+ },
+ "0-grundstile": {
+  "M": "Claude G1 Saldo Karten",
+  "P": "Astra Prüfrand (Original)",
+  "K": "Claude G2 Saldo Weiß",
+  "S": "Claude G3 Saldo Tönung"
+ }
+}

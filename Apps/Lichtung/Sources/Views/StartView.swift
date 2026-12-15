@@ -141,7 +141,7 @@ struct StartView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(Rectangle().strokeBorder(LStyle.line, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+        .lEdge()
     }
 
     private var emptyBlock: some View {
@@ -151,7 +151,7 @@ struct StartView: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(Rectangle().strokeBorder(LStyle.fg, lineWidth: 2))
+        .lEdge()
     }
 }
 
@@ -184,7 +184,7 @@ private struct NextBlock: View {
             }
         }
         .padding(18)
-        .overlay(Rectangle().strokeBorder(LStyle.fg, lineWidth: 2))
+        .lEdge()
     }
 
     /// Vorschau: drei Beispiele des Bereichs, bei Abgelaufenem mit Stempel.
@@ -196,7 +196,7 @@ private struct NextBlock: View {
                 AssetThumb(item: item)
                     .frame(maxWidth: .infinity)
                     .frame(height: 112)
-                    .overlay(Rectangle().strokeBorder(LStyle.line, lineWidth: 1))
+                    .lEdge()
                     .overlay(alignment: .bottomTrailing) {
                         if area == .expired, offset == items.prefix(3).count - 1 {
                             Stamp(text: T("stamp.expiredPlain"), size: 11).padding(6)

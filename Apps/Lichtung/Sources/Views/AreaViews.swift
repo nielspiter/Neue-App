@@ -203,7 +203,7 @@ struct OldScreenshotsView: View {
                             } label: {
                                 AssetThumb(item: shot)
                                     .frame(height: 110)
-                                    .overlay(Rectangle().strokeBorder(LStyle.line, lineWidth: 1))
+                                    .lEdge()
                                     .overlay(alignment: .topLeading) { CheckBox(on: on).padding(4) }
                                     .opacity(on ? 1 : 0.5)
                             }

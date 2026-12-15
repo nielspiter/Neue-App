@@ -58,7 +58,7 @@ struct SeriesListView: View {
                                 Image(systemName: "chevron.right").foregroundStyle(LStyle.mute)
                             }
                             .padding(12)
-                            .overlay(Rectangle().strokeBorder(LStyle.fg, lineWidth: 1.5))
+                            .lEdge()
                         }
                         .buttonStyle(.plain)
                     }
@@ -121,7 +121,7 @@ struct FilmStrip: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
                         .overlay { if let keep, i != keep { CrossMark().padding(4) } }
-                        .overlay { if i == keep { Rectangle().strokeBorder(LStyle.ac, lineWidth: 3) } }
+                        .overlay { if i == keep { RoundedRectangle(cornerRadius: LStyle.smallRadius, style: .continuous).strokeBorder(LStyle.ac, lineWidth: 3) } }
                 }
             }
             perforation

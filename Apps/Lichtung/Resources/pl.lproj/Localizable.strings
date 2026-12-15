@@ -23,10 +23,10 @@
 "balance.air" = "+%@ luzu";
 "balance.deleted" = "Usunięto: %d –";
 "balance.done" = "Gotowe";
-"balance.explain" = "Miejsce zwolni się dopiero po opróżnieniu „Ostatnio usunięte” – inaczej samo po 30 dniach. Tak działa iOS, FotoSaldo nie ma tam dostępu. Od razu można tak:";
+"balance.explain" = "Usunięte zdjęcia zostają do 30 dni w „Ostatnio usunięte” i do tego czasu zajmują miejsce. FotoSaldo nie ma tam dostępu. Aby zwolnić miejsce od razu: otwórz folder i zaznacz tylko zdjęcia do usunięcia – mogą tam być też zdjęcia usunięte gdzie indziej. Trwale usuniętych nie da się odzyskać.";
 "balance.freed" = "usunięto";
 "balance.inTrash" = "teraz w „Ostatnio usunięte”";
-"balance.items" = "zdjęcia: %d";
+"balance.items" = "Zdjęcia: %d";
 "balance.kicker" = "Gotowe · %@";
 "balance.month" = "Bilans: %@";
 "balance.nowFree" = "wolne teraz: jeszcze nic";
@@ -34,7 +34,7 @@
 "balance.step1" = "Aplikacja Zdjęcia";
 "balance.step2" = "Kolekcje";
 "balance.step3" = "Ostatnio usunięte";
-"balance.step4" = "Usuń wszystko";
+"balance.step4" = "Sprawdź i usuń";
 "bar.bestStays" = "najlepsze zdjęcie każdej serii zostaje";
 "bar.iosAsks" = "iOS zapyta jeszcze raz";
 "bar.selected" = "Wybrano %1$d · %2$@";
@@ -63,7 +63,7 @@
 "demo.v.timelapse" = "Droga do szkoły, timelapse";
 "demo.v.wedding" = "Ślub Leny, taniec";
 "demo.voucher" = "Kupon księgarnia";
-"detail.duplicates" = "Identyczne kopie: %d · oryginał zostaje";
+"detail.duplicates" = "Dokładne kopie: %d · oryginał zostaje";
 "detail.expired" = "Karty pokładowe, kody odbioru, bilety z minioną datą.";
 "detail.old" = "starsze niż rok, bez wykrytej daty";
 "detail.series" = "Serie: %d · najlepsze z każdej zostaje";
@@ -71,7 +71,7 @@
 "dups.bar" = "te same piksele, ten sam plik · oryginał zostaje";
 "dups.detail" = "Kopie: %1$d · %2$@ · pierwsze zdjęcie z grupy zostaje";
 "dups.empty" = "Nie znaleziono dokładnych kopii.";
-"dups.row" = "Identyczne: %1$d · kopie do usunięcia: %2$d · %3$@";
+"dups.row" = "%1$d identyczne · do usunięcia: %2$d · %3$@";
 "effort.minutes" = "ok. %d min sprawdzania";
 "effort.videos" = "największe najpierw";
 "expired.detail" = "Zrzuty z wykrytą datą: %1$d · %2$@ · rozpoznane na iPhonie";
@@ -121,7 +121,7 @@
 "me.reminder" = "Przegląd miesiąca";
 "me.reminder.denied" = "Powiadomienia wyłączone (Ustawienia iOS)";
 "me.reminder.when" = "Przypomnienie 1. dnia o 9:00";
-"me.since" = "%1$@ zwolnione od: %2$@";
+"me.since" = "Od %2$@ usunięto %1$@";
 "me.since.none" = "Jeszcze nic nie usunięto.";
 "nav.back" = "← Wstecz";
 "nav.back.label" = "Wstecz";
@@ -130,12 +130,12 @@
 "next.old" = "Stare zrzuty: %d";
 "next.series" = "Serie z najlepszym zdjęciem: %d";
 "next.videos" = "Duże filmy: %d";
-"old.detail" = "Zrzuty starsze niż rok bez daty: %d · dotknij, by zachować";
+"old.detail" = "Zrzuty starsze niż rok bez wykrytej daty: %d · stuknij, aby zachować";
 "old.item" = "Zrzut";
-"pass.away" = "Usuń";
-"pass.away.button" = "← Usuń";
-"pass.deleteAll" = "usuń wszystko";
-"pass.done.body" = "Teraz usuń stos za jednym razem. iOS zapyta jeszcze raz.";
+"pass.away" = "Do usunięcia";
+"pass.away.button" = "← Do usunięcia";
+"pass.deleteAll" = "Usuń zaznaczone";
+"pass.done.body" = "Usuń zdjęcia zaznaczone do usunięcia. iOS poprosi o potwierdzenie.";
 "pass.done.nothing" = "Wszystko zachowane. Też dobrze.";
 "pass.done.title" = "Miesiąc gotowy.";
 "pass.keep" = "Zachowaj";
@@ -147,7 +147,7 @@
 "pass.reason.expired" = "Zrzut · %1$@ · %2$@ · %3$@";
 "pass.reason.none" = "Zrobione %1$@ · %2$@ · bez propozycji, ty decydujesz";
 "pass.reason.series" = "Część serii, lepsze zdjęcie zostaje · %@";
-"pass.stack" = "Do usunięcia: %1$d zdjęć · %2$@";
+"pass.stack" = "Do usunięcia: %1$d · %2$@";
 "pass.undo" = "Cofnij";
 "paywall.b.balance" = "Bilans miesięczny";
 "paywall.b.delete" = "Usuwanie zdjęć miesięcznie";

@@ -88,7 +88,7 @@ struct BalanceView: View {
                     Rectangle().fill(LStyle.ac).frame(width: 3)
                 }
                 .frame(width: geo.size.width, height: 18)
-                .overlay(Rectangle().strokeBorder(LStyle.fg, lineWidth: 1))
+                .lEdge()
             }
             .frame(height: 18)
             HStack {
@@ -117,7 +117,7 @@ struct BalanceView: View {
         }
         .padding(8)
         .frame(maxWidth: .infinity, minHeight: 74, alignment: .topLeading)
-        .overlay(Rectangle().strokeBorder(LStyle.fg, lineWidth: 1.5))
+        .lEdge()
     }
 
     private func line(_ title: String, _ value: String, bold: Bool) -> some View {

@@ -19,7 +19,7 @@ struct AccessView: View {
                     row("2", T("access.b2"))
                     row("3", T("access.b3"))
                 }
-                .overlay(Rectangle().strokeBorder(LStyle.fg, lineWidth: 1.5))
+                .lEdge()
                 Text(T("access.limited")).textRole(.note).foregroundStyle(LStyle.mute)
 
                 if store.access == .denied {
