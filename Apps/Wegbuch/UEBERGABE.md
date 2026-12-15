@@ -4,6 +4,10 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~04:45 Wien (Konto 2, Teil 7): **Store-Texte selbst gegengelesen** – Astra-Lauf 49455287330 scheiterte (OpenAI ohne Guthaben, HTTP 429, von anderen
+  Chats schon gemeldet), freie Modelle hier gesperrt. STORE.md: Tacho-Foto + Monatsbericht-Erinnerung in allen 8 Beschreibungen (Siri nur DE/EN), Namen
+  ES „Kilometraje“, PT „Quilometragem“, PL „Ewidencja przebiegu“, Stichwörter ohne Namenswörter (DE 100, EN 94 Zeichen). Kopie für Astra
+  (`docs/qualitaet/gegenlesen/eingabe/store-wegbuch.md`, cznay1) aktualisiert; Zeile `frage-store-wegbuch-1` bleibt offen und läuft mit, sobald Guthaben da ist.
 - 15.12.2026 ~04:30 Wien (Konto 2, **Teil 7**): **Berichts-Erinnerung gebaut** (RECHERCHE Nr. 29, nicht kompiliert): `Rules.reportReminderDates`
   (erster Werktag Mo–Fr der nächsten 3 Monate, 9:00), `Rules.reportMonthName` (Vormonat, „November 2026“), `ReportReminders` in LogbookStore.swift
   (Gruppe `wegbuch.report`, Schlüssel `wb.reportReminderOn`, Standard an; bei jedem Schreiben neu geplant, beim Löschen entfernt), Schalter in Mehr › Erinnerungen.
