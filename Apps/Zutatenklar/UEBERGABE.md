@@ -107,6 +107,15 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 - Auffällig, aber Kern (nicht ändern): Profil „Premium freischalten“ mit Funkel-Symbol – als Hinweis an die Steuerung melden.
 - Astra-Entwürfe `frage-design-zutatenklar-entwurf-1` (alte Stilregeln) liegen vor; durch Standard 23:25 überholt, nur Aufbau-Ideen übernehmen.
 
+## Stand 15.12.2026 ca. 7:45 Wien – ÜBERGABE AN TEIL 4 (Kontext von Teil 3 voll)
+- Claude-Blindtest da (`entwuerfe/blindtest-v2-claude.md`): (a) teilweise, (b) gemischt, (c) etwas (Cal AI: schwarzer runder Mittelknopf + großer Titel).
+  Verlauf schwächster Bildschirm. Top 3: Verlauf ohne Abschneiden (Status als Pille in Zeile 2, Datum ohne Jahr, „★ □“ → ein Mandarine-Stern, Zählleiste als Karte
+  mit kurzen Wörtern); Ergebnis-Kopf ohne doppelte Zeile, Hinweis „früher geprüft“ als graue Infokarte, Symbol vor dem Urteil; Farben trennen (Mandarine nur für
+  Antippbares, „fraglich“ eigenes Bernstein statt Senfgelb – Farben je Urteil in `CheckStatus`/`Verdict.color`). Fünf weitere Punkte in der Datei.
+- Astra-Blindtest `frage-prio-design-zutatenklar-v2` abwarten (Antwort `docs/qualitaet/gegenlesen/frage-prio-design-zutatenklar-v2.md`, cznay1), beide zusammen einbauen.
+- Dann Prüflauf (ohne [skip ci]; Tageszähler 15.12.: 1 von 3) → TestFlight (testflight.yml app=Zutatenklar, enthält neues Symbol) → Bildschirmfotos (screenshots.yml apps=Zutatenklar).
+- Danach: Strenge „Bei unbekannter Herkunft“ (Nächste Schritte 2), Entwurfs-Frage `fragen/zutatenklar-entwuerfe-v2.json` mit den neuen Fotos (Standard Nr. 5).
+
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
 2. (erledigt 17:30: Astra Runde 1 = Einigung.) Neu: Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich
