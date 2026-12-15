@@ -1,4 +1,4 @@
-# Übergabe Heimtunnel / „Homevia“ (Projekt vpn) – Stand 15.12.2026 ca. 00:50 Wien (Teil 4 arbeitet, session_017o49zB2KUwiErttTzaPxq7)
+# Übergabe Heimtunnel / „Homevia“ (Projekt vpn) – Stand 15.12.2026 ca. 03:15 Wien (Teil 5, session_017o49zEavNyRo44MjDZQn4N)
 
 Teil 5 = session_017o49zEavNyRo44MjDZQn4N (gestartet 15.12. ca. 01:30 Wien), Wecker trig_01CW7zjcep5VoU94adVJcvKe weckt Teil 5 (alter trig_01JzVU46… gelöscht).
 
@@ -84,7 +84,25 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
   wireguard-go-Pakete kompilieren für ios/arm64. Noch offen: TunnelArt `.wireGuard` + Einrichten-Weg + TunnelController-Weiche, dann `WireGuardFreigabe.sichtbar = true`.
 - Merge-Commits immer mit `-m "… [skip ci]"` (ein Merge ohne skip ci hat 49410425580 ausgelöst → abgebrochen).
 
-## Nächste Schritte für Teil 5 (Reihenfolge)
+- Runde 3 (Astra blind frage-design-vpn-v2-1): Stillgrau Rang 1, „keine weitere Stilrunde“ → Design ABGESCHLOSSEN (abstimmung.md Abschnitt Runde 3).
+  Umbau durch Unter-Agent fertig: Start 1-a, Einrichten 4-a + Menüfinder (IPSec-Weg System › FRITZ!Box-Benutzer › VPN), Tagebuch 5-a (Einträge mit zuhauseName/automatisch,
+  `nachTagen()`, Tests/TagebuchTageTests.swift), Profil 6-a (+ Unterseiten), Bezahlen 7-b (+ Gratis/Plus-Vergleich, Familienfreigabe nur wenn `isFamilyShareable`),
+  WLAN „Zuerst anmelden“, Zuhause „kein Konto“. Texte texte/texte_f.py (68 Schlüssel). Sicherheits-Sätze nach Astra 4.4 entschärft (check.enc.*, profile.privacy.lead, route.unprotected).
+  Unsichere Kompilierstellen laut Agent: ProfilAnsicht 96/175/182 NavigationLink, RootView 53 MainActor-Zugriff, EinrichtenAnsicht ~120 ebene()/fixedSize,
+  NummerSchritt @ViewBuilder var zusatz, BezahlAnsicht 180 isFamilyShareable, TagebuchAnsicht 77 let im ViewBuilder.
+- **Prüflauf 49441304359 (Commit 601661b6) = Umbau + WireGuard-Erweiterung** – Ergebnis prüfen; bei Fehlern: `gh api repos/nielspiter/Neue-App/actions/jobs/<id>/logs | grep -E "error:|wg_go|warning: Go" | head -60`.
+  Größtes Risiko: Ziel WireGuardGoBridge (Go auf dem CI-Mac, SourcePackages-Pfad, Simulator). Notfall-Ausweg: in project.yml die Abhängigkeit `- target: HeimtunnelTunnel`
+  der App auskommentieren (Erweiterung baut dann nicht mit) und getrennt reparieren.
+- Entwurfs-Frage projektseite/fragen/vpn-entwuerfe-v2.json (cznay1) neu: Stillgrau-Bilder (entwuerfe/bilder neu gerendert, stile.json Stillgrau = empfehlung), Astra-Varianten.
+
+## Nächste Schritte für Teil 6
+1. Prüflauf 49441304359 auswerten, Fehler beheben (ein Lauf zur Zeit).
+2. WireGuard Nr. 3: `TunnelArt.wireGuard` (Achtung: Bedienung.swift:~188 switch, ZuhauseAnsicht Art-Text, AppDaten, EinrichtenAnsicht), HomeTunnel ohne Konto/Kennwort,
+   TunnelController-Weiche auf `WireGuardVerwaltung` (NETunnelProviderManager; Status über `connection`), Einrichten: WireGuardImportAnsicht → Zuhause anlegen
+   (konfigText in den Schlüsselbund), dann `WireGuardFreigabe.sichtbar = true`, Tests, Prüflauf. Danach WireGuard in STORE.md.
+3. Astra Store (frage-store-vpn-1) / Übersetzung (frage-uebersetzung-vpn-1) abholen, sobald da. TestFlight nach App-Eintrag (Inhaber; neu auch Zusatz-ID .tunnel).
+
+## Nächste Schritte für Teil 5 (erledigt bis auf WireGuard Nr. 3) (Reihenfolge)
 1. Astra-Ergebnisse frage-prio-design-vpn-entwurf-2 / frage-design-vpn-v2-1 (docs/qualitaet/gegenlesen/ auf cznay1) abholen, Astras HTML nach entwuerfe/astra/
    rendern (basis.py/render.js), Abstimmung Runde 2/3 in entwuerfe/abstimmung.md; bleibt Stillgrau vorn → nichts ändern, sonst HTStyle.aktiv tauschen.
    Store (frage-store-vpn-1) und Übersetzung (frage-uebersetzung-vpn-1) einarbeiten.
