@@ -11,7 +11,7 @@
 "add.linkOptional" = "Product page link (optional)";
 "add.notOffer" = "No price could be found in the photo. Move closer or enter it by hand.";
 "add.paste" = "Paste";
-"add.photo.hint" = "A shelf tag in a store or a screenshot of an offer: product, price and shop are read for you.";
+"add.photo.hint" = "A shelf tag in a store or a screenshot of an offer: product, price and shop are read for you. Please check the details. Update in-store prices later with a new photo.";
 "add.price" = "Price today";
 "add.product" = "Product";
 "add.reading" = "Reading the price tag …";
@@ -24,13 +24,13 @@
 "alarm.after" = "Now %1$@ – %2$@ less than you paid. Ask for a refund.";
 "alarm.deadline" = "Your deadline ends on %@. Check the price once more?";
 "alarm.reached" = "Your price is here: %1$@ at %2$@.";
-"bought.back" = "Claim back";
+"bought.back" = "Ask for a refund";
 "bought.date" = "Bought on";
 "bought.days" = "Deadline: %d days";
 "bought.done" = "Done";
 "bought.empty" = "Nothing bought yet. Tap “Bought” on a watch – LimitBell keeps watching until the return period ends.";
 "bought.expired" = "Deadline passed";
-"bought.hint" = "If the price drops within the deadline (returns or price guarantee), LimitBell lets you know.";
+"bought.hint" = "If the price drops within the deadline (returns or price guarantee), LimitBell lets you know. Whether you get money back is up to the seller.";
 "bought.lead" = "Watching continues after you buy.";
 "bought.left" = "%d days left";
 "bought.paid" = "Paid";
@@ -115,7 +115,7 @@
 "list.next.target" = "Your price %1$@ · %2$@";
 "list.others" = "Other watches";
 "chart.target" = "Your price %@";
-"bought.total" = "Claimable now";
+"bought.total" = "Cheaper since you bought";
 "bought.total.count" = "%1$d of %2$d purchases got cheaper";
 "bought.total.next" = "Next deadline: %d days left";
 "bought.claim.message" = "Hello, I bought “%1$@” on %2$@ for %3$@. Today you sell it for %4$@. Please refund me the difference of %5$@. Thank you!";

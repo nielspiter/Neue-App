@@ -58,7 +58,7 @@ struct BoughtView: View {
             Text(T("bought.total").upper).font(Typo.label).foregroundStyle(Palette.muted)
             Text(total.money(currency))
                 .font(Typo.price(68, .bold, .largeTitle))
-                .foregroundStyle(total > 0 ? Palette.down : Palette.ink)
+                .foregroundStyle(Palette.ink)
                 .minimumScaleFactor(0.5).lineLimit(1)
             Text(T("bought.total.count", open.count, bought.count)).font(Typo.text(14, .medium)).foregroundStyle(Palette.muted)
             if let next {
@@ -146,7 +146,7 @@ struct ReceiptRow: View {
                     Text(T("bought.back").upper).font(Typo.label).foregroundStyle(Palette.onMark)
                         .padding(.horizontal, 6).padding(.vertical, 2).background(Palette.mark)
                     Spacer()
-                    Text(saving.money(watch.currency)).font(Typo.price(22)).foregroundStyle(Palette.down)
+                    Text(saving.money(watch.currency)).font(Typo.price(22)).foregroundStyle(Palette.ink)
                 }
             }
         }

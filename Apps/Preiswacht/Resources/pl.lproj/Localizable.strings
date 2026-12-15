@@ -11,7 +11,7 @@
 "add.linkOptional" = "Link do strony produktu (opcjonalnie)";
 "add.notOffer" = "Na zdjęciu nie widać ceny. Podejdź bliżej lub wpisz ją ręcznie.";
 "add.paste" = "Wklej";
-"add.photo.hint" = "Metka w sklepie lub zrzut ekranu oferty: produkt, cena i sklep zostaną odczytane.";
+"add.photo.hint" = "Metka w sklepie lub zrzut ekranu oferty: produkt, cena i sklep zostaną odczytane. Sprawdź dane. Ceny ze sklepu stacjonarnego zaktualizujesz później nowym zdjęciem.";
 "add.price" = "Cena dziś";
 "add.product" = "Produkt";
 "add.reading" = "Odczytywanie metki …";
@@ -24,13 +24,13 @@
 "alarm.after" = "Teraz %1$@ – o %2$@ mniej, niż zapłaciłeś. Poproś o zwrot różnicy.";
 "alarm.deadline" = "Twój termin kończy się %@. Sprawdzić cenę jeszcze raz?";
 "alarm.reached" = "Twoja cena osiągnięta: %1$@ w %2$@.";
-"bought.back" = "Do odzyskania";
+"bought.back" = "Poproś o zwrot";
 "bought.date" = "Kupione";
 "bought.days" = "Termin: %d dni";
 "bought.done" = "Gotowe";
 "bought.empty" = "Jeszcze nic nie kupiono. Stuknij „Kupione” przy pilnowanej cenie – LimitBell pilnuje dalej do końca terminu zwrotu.";
 "bought.expired" = "Termin minął";
-"bought.hint" = "Jeśli cena spadnie w terminie (zwrot lub gwarancja ceny), LimitBell da znać.";
+"bought.hint" = "Jeśli cena spadnie w terminie (zwrot lub gwarancja ceny), LimitBell da znać. O zwrocie pieniędzy decyduje sprzedawca.";
 "bought.lead" = "Po zakupie pilnowanie trwa dalej.";
 "bought.left" = "Zostało %d dni";
 "bought.paid" = "Zapłacono";
@@ -115,7 +115,7 @@
 "list.next.target" = "Twoja cena %1$@ · %2$@";
 "list.others" = "Pozostałe obserwacje";
 "chart.target" = "Twoja cena %@";
-"bought.total" = "Do odzyskania teraz";
+"bought.total" = "Taniej od zakupu";
 "bought.total.count" = "%1$d z %2$d zakupów potaniało";
 "bought.total.next" = "Najbliższy termin: zostało %d dni";
 "bought.claim.message" = "Dzień dobry, kupiłem/kupiłam „%1$@” dnia %2$@ za %3$@. Dziś u Państwa kosztuje %4$@. Proszę o zwrot różnicy %5$@. Dziękuję!";

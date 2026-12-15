@@ -11,7 +11,7 @@
 "add.linkOptional" = "Link para a página do produto (opcional)";
 "add.notOffer" = "Nenhum preço visível na foto. Aproxime-se ou introduza-o à mão.";
 "add.paste" = "Colar";
-"add.photo.hint" = "Etiqueta na loja ou captura de ecrã de uma oferta: produto, preço e loja são lidos por si.";
+"add.photo.hint" = "Etiqueta na loja ou captura de ecrã de uma oferta: produto, preço e loja são lidos por si. Verifique os dados. Atualize os preços da loja física mais tarde com uma nova foto.";
 "add.price" = "Preço hoje";
 "add.product" = "Produto";
 "add.reading" = "A ler a etiqueta …";
@@ -24,13 +24,13 @@
 "alarm.after" = "Agora %1$@ – %2$@ menos do que pagou. Peça um reembolso.";
 "alarm.deadline" = "O seu prazo termina a %@. Verificar o preço mais uma vez?";
 "alarm.reached" = "O seu preço chegou: %1$@ em %2$@.";
-"bought.back" = "A recuperar";
+"bought.back" = "Pedir reembolso";
 "bought.date" = "Comprado em";
 "bought.days" = "Prazo: %d dias";
 "bought.done" = "Concluído";
 "bought.empty" = "Ainda nada comprado. Toque em «Comprado» num preço vigiado – o LimitBell continua até ao fim do prazo de devolução.";
 "bought.expired" = "Prazo terminado";
-"bought.hint" = "Se o preço descer dentro do prazo (devolução ou garantia de preço), o LimitBell avisa-o.";
+"bought.hint" = "Se o preço descer dentro do prazo (devolução ou garantia de preço), o LimitBell avisa-o. O reembolso depende do vendedor.";
 "bought.lead" = "A vigilância continua depois da compra.";
 "bought.left" = "Faltam %d dias";
 "bought.paid" = "Pago";
@@ -115,7 +115,7 @@
 "list.next.target" = "O seu preço %1$@ · %2$@";
 "list.others" = "Outras vigilâncias";
 "chart.target" = "O seu preço %@";
-"bought.total" = "Recuperável agora";
+"bought.total" = "Mais barato desde a compra";
 "bought.total.count" = "%1$d de %2$d compras ficaram mais baratas";
 "bought.total.next" = "Próximo prazo: faltam %d dias";
 "bought.claim.message" = "Olá, comprei «%1$@» em %2$@ por %3$@. Hoje custa %4$@ na vossa loja. Peço o reembolso da diferença de %5$@. Obrigado!";

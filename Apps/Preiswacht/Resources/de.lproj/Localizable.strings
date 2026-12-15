@@ -11,7 +11,7 @@
 "add.linkOptional" = "Link zur Produktseite (freiwillig)";
 "add.notOffer" = "Auf dem Foto war kein Preis zu erkennen. Bitte näher heran oder von Hand eintragen.";
 "add.paste" = "Einfügen";
-"add.photo.hint" = "Preisschild im Laden oder Bildschirmfoto eines Angebots: Produkt, Preis und Laden werden ausgelesen.";
+"add.photo.hint" = "Preisschild im Laden oder Bildschirmfoto eines Angebots: Produkt, Preis und Laden werden ausgelesen. Bitte prüfen Sie die Angaben. Ladenpreise aktualisieren Sie später mit einem neuen Foto.";
 "add.price" = "Preis heute";
 "add.product" = "Produkt";
 "add.reading" = "Preisschild wird gelesen …";
@@ -24,13 +24,13 @@
 "alarm.after" = "Jetzt %1$@ – %2$@ weniger, als Sie bezahlt haben. Fragen Sie nach einer Erstattung.";
 "alarm.deadline" = "Ihre Frist endet am %@. Preis noch einmal prüfen?";
 "alarm.reached" = "Ihr Wunschpreis ist erreicht: %1$@ bei %2$@.";
-"bought.back" = "Zurückholen";
+"bought.back" = "Erstattung anfragen";
 "bought.date" = "Gekauft am";
 "bought.days" = "Frist: %d Tage";
 "bought.done" = "Erledigt";
 "bought.empty" = "Noch nichts gekauft. Tippen Sie bei einer Wache auf „Gekauft“ – dann wacht LimitBell weiter, bis die Rückgabefrist endet.";
 "bought.expired" = "Frist vorbei";
-"bought.hint" = "Fällt der Preis innerhalb der Frist (Rückgabe oder Preisgarantie), meldet sich LimitBell.";
+"bought.hint" = "Fällt der Preis innerhalb der Frist (Rückgabe oder Preisgarantie), meldet sich LimitBell. Ob Sie Geld zurückbekommen, entscheidet der Händler.";
 "bought.lead" = "Nach dem Kauf wird weiter bewacht.";
 "bought.left" = "Noch %d Tage";
 "bought.paid" = "Bezahlt";
@@ -115,7 +115,7 @@
 "list.next.target" = "Ihr Preis %1$@ · %2$@";
 "list.others" = "Weitere Wachen";
 "chart.target" = "Ihr Preis %@";
-"bought.total" = "Jetzt zurückholbar";
+"bought.total" = "Seit dem Kauf günstiger";
 "bought.total.count" = "%1$d von %2$d Käufen günstiger geworden";
 "bought.total.next" = "Nächste Frist: noch %d Tage";
 "bought.claim.message" = "Guten Tag, ich habe „%1$@“ am %2$@ für %3$@ gekauft. Heute kostet es bei Ihnen %4$@. Bitte erstatten Sie mir die Differenz von %5$@. Vielen Dank!";

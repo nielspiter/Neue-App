@@ -11,7 +11,7 @@
 "add.linkOptional" = "Lien vers la page produit (facultatif)";
 "add.notOffer" = "Aucun prix visible sur la photo. Rapprochez-vous ou saisissez-le à la main.";
 "add.paste" = "Coller";
-"add.photo.hint" = "Étiquette en magasin ou capture d'écran d'une offre : produit, prix et magasin sont lus pour vous.";
+"add.photo.hint" = "Étiquette en magasin ou capture d'écran d'une offre : produit, prix et magasin sont lus pour vous. Vérifiez les informations. Mettez à jour les prix en magasin plus tard avec une nouvelle photo.";
 "add.price" = "Prix aujourd'hui";
 "add.product" = "Produit";
 "add.reading" = "Lecture de l'étiquette …";
@@ -24,13 +24,13 @@
 "alarm.after" = "Maintenant %1$@ – %2$@ de moins que ce que vous avez payé. Demandez un remboursement.";
 "alarm.deadline" = "Votre délai se termine le %@. Vérifier le prix une dernière fois ?";
 "alarm.reached" = "Votre prix est atteint : %1$@ chez %2$@.";
-"bought.back" = "À récupérer";
+"bought.back" = "Demander un remboursement";
 "bought.date" = "Acheté le";
 "bought.days" = "Délai : %d jours";
 "bought.done" = "Terminé";
 "bought.empty" = "Rien acheté pour l'instant. Touchez « Acheté » sur une surveillance – LimitBell continue jusqu'à la fin du délai de retour.";
 "bought.expired" = "Délai dépassé";
-"bought.hint" = "Si le prix baisse pendant le délai (retour ou garantie de prix), LimitBell vous prévient.";
+"bought.hint" = "Si le prix baisse pendant le délai (retour ou garantie de prix), LimitBell vous prévient. Le remboursement dépend du vendeur.";
 "bought.lead" = "La surveillance continue après l'achat.";
 "bought.left" = "Encore %d jours";
 "bought.paid" = "Payé";
@@ -115,7 +115,7 @@
 "list.next.target" = "Votre prix %1$@ · %2$@";
 "list.others" = "Autres veilles";
 "chart.target" = "Votre prix %@";
-"bought.total" = "À récupérer maintenant";
+"bought.total" = "Moins cher depuis l'achat";
 "bought.total.count" = "%1$d achats sur %2$d moins chers";
 "bought.total.next" = "Prochaine échéance : encore %d jours";
 "bought.claim.message" = "Bonjour, j’ai acheté « %1$@ » le %2$@ pour %3$@. Aujourd’hui, il coûte %4$@ chez vous. Merci de me rembourser la différence de %5$@.";

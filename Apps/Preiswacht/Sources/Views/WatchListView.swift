@@ -150,7 +150,10 @@ struct WatchRow: View {
                     status
                 }
             }
-            PegelBar(fill: PriceRules.fill(current: watch.currentTotal, target: watch.targetPrice), height: 6)
+            HStack {
+                ZielSpalt(fill: PriceRules.fill(current: watch.currentTotal, target: watch.targetPrice))
+                Spacer()
+            }
             if watch.url != nil, let last = watch.lastCheck {
                 Text(T("status.checked", last.ago())).font(Typo.text(11.5, .medium, .caption)).foregroundStyle(Palette.muted)
             }
@@ -163,8 +166,7 @@ struct WatchRow: View {
     @ViewBuilder private var status: some View {
         if let gap = PriceRules.gap(current: watch.currentTotal, target: watch.targetPrice), let target = watch.targetPrice {
             if gap == 0 {
-                Text(T("status.reached").upper).font(Typo.label).foregroundStyle(Palette.onMark)
-                    .padding(.horizontal, 6).padding(.vertical, 2).background(Palette.mark)
+                Text(T("status.reached")).font(Typo.text(12.5, .medium, .caption)).foregroundStyle(Palette.down)
             } else {
                 Text(T("status.gap", gap.money(watch.currency), target.money(watch.currency)))
                     .font(Typo.text(12.5, .medium, .caption)).foregroundStyle(Palette.muted)
@@ -191,8 +193,10 @@ struct NextHitHero: View {
                     .font(Typo.price(60, .bold, .largeTitle)).foregroundStyle(Palette.ink)
                     .minimumScaleFactor(0.5).lineLimit(1)
                 if reached {
-                    Text(T("status.reached").upper).font(Typo.label).foregroundStyle(Palette.onMark)
-                        .padding(.horizontal, 6).padding(.vertical, 3).background(Palette.mark)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("status.reached")).font(Typo.text(14, .medium)).foregroundStyle(Palette.down)
+                        ZielSpalt(fill: 1, width: 70)
+                    }
                 } else {
                     TrendMark(trend: watch.trend)
                 }
