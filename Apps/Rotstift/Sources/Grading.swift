@@ -237,6 +237,13 @@ enum Insights {
             .sorted { $0.1 == $1.1 ? $0.0.rawValue < $1.0.rawValue : $0.1 > $1.1 }
     }
 
+    /// Bezugsgröße für die Strichliste: alle bewerteten Aufgaben (ohne unsichere und ausgenommene).
+    static func gradedTaskCount(_ corrections: [Correction]) -> Int {
+        corrections.compactMap(\.analysis).reduce(0) { sum, analysis in
+            sum + analysis.tasks.filter { !$0.needsCheck && !$0.excluded }.count
+        }
+    }
+
     static func practiceSolved(_ corrections: [Correction]) -> Int {
         corrections.reduce(0) { $0 + $1.practiceDone.count }
     }

@@ -356,13 +356,20 @@ struct ProgressScreen: View {
                 SectionHeader(T("progress.errors"))
                 Card {
                     VStack(alignment: .leading, spacing: 12) {
+                        // Markenzeichen Strichliste mit Bezugsgröße (Abstimmung mit Astra: „7 von 23 Aufgaben“ statt nur „7×“).
+                        let graded = max(Insights.gradedTaskCount(shown), counts.prefix(4).map(\.1).max() ?? 0)
                         ForEach(Array(counts.prefix(4).enumerated()), id: \.offset) { _, entry in
-                            HStack(spacing: 10) {
-                                Label(entry.0.title, systemImage: entry.0.symbol)
-                                    .font(theme.font(.subheadline))
-                                Spacer()
-                                Text("\(entry.1)×").font(.system(.subheadline, weight: .semibold)).monospacedDigit()
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack(spacing: 10) {
+                                    Label(entry.0.title, systemImage: entry.0.symbol)
+                                        .font(theme.font(.subheadline))
+                                    Spacer()
+                                    Text(T("progress.errors.of", entry.1, graded))
+                                        .font(.system(.caption)).foregroundStyle(Color.subtleText).monospacedDigit()
+                                }
+                                TallyMarks(count: entry.1)
                             }
+                            .accessibilityElement(children: .combine)
                         }
                         Divider()
                         Text(T("progress.errors.tip", top.0.title)).font(theme.font(.subheadline, weight: .semibold))
@@ -519,5 +526,34 @@ struct GradingKeyView: View {
         } else {
             label
         }
+    }
+}
+
+/// Strichliste (Markenzeichen): je fünf Striche ein Bündel mit Querstrich, höchstens 20 gezeichnet, darüber „+n“.
+struct TallyMarks: View {
+    let count: Int
+
+    var body: some View {
+        let shown = min(count, 20)
+        HStack(alignment: .center, spacing: 10) {
+            ForEach(0..<((shown + 4) / 5), id: \.self) { group in
+                let inGroup = min(5, shown - group * 5)
+                ZStack {
+                    HStack(spacing: 4) {
+                        ForEach(0..<min(inGroup, 4), id: \.self) { _ in
+                            Capsule().fill(Color.primary).frame(width: 1.6, height: 16)
+                        }
+                    }
+                    if inGroup == 5 {
+                        Capsule().fill(Color.primary).frame(width: 26, height: 1.6).rotationEffect(.degrees(-24))
+                    }
+                }
+            }
+            if count > 20 {
+                Text("+\(count - 20)").font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
+            }
+        }
+        .frame(height: 18)
+        .accessibilityHidden(true)
     }
 }

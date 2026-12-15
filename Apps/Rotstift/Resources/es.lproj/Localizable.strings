@@ -430,3 +430,4 @@
 "profile.language.system" = "Como el iPhone";
 "profile.language.footer" = "Se aplica al instante a todos los textos de la app.";
 "result.key.link" = "Ver la escala de notas";
+"progress.errors.of" = "%d de %d ejercicios";
