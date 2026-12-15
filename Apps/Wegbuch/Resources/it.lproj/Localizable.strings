@@ -397,3 +397,12 @@
 "inbox.review.one" = "Controlla 1 viaggio";
 "inbox.review" = "Controlla %ld viaggi";
 "trips.summary" = "%ld lacune · %ld da ordinare";
+"shortcut.start.title" = "Inizia viaggio";
+"shortcut.start.desc" = "Apre Kilovia e avvia la registrazione di un viaggio con ora e chilometri.";
+"shortcut.stop.title" = "Termina viaggio";
+"shortcut.stop.desc" = "Apre Kilovia per terminare il viaggio in corso; finisce in «In arrivo».";
+"shortcut.inbox.title" = "Mostra viaggi da ordinare";
+"shortcut.inbox.desc" = "Apre Kilovia in «In arrivo» con i viaggi non ancora ordinati.";
+"shortcut.inbox.none" = "Nessun viaggio da ordinare.";
+"shortcut.inbox.one" = "1 viaggio da ordinare.";
+"shortcut.inbox.count" = "%ld viaggi da ordinare.";

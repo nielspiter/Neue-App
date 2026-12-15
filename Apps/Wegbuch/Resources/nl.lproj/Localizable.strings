@@ -397,3 +397,12 @@
 "inbox.review.one" = "1 rit nakijken";
 "inbox.review" = "%ld ritten nakijken";
 "trips.summary" = "%ld gaten · %ld open";
+"shortcut.start.title" = "Rit starten";
+"shortcut.start.desc" = "Opent Kilovia en start het vastleggen van een rit met tijd en kilometerstand.";
+"shortcut.stop.title" = "Rit beëindigen";
+"shortcut.stop.desc" = "Opent Kilovia om de lopende rit te beëindigen; die komt open in de inbox.";
+"shortcut.inbox.title" = "Open ritten tonen";
+"shortcut.inbox.desc" = "Opent Kilovia in de inbox met de nog niet ingedeelde ritten.";
+"shortcut.inbox.none" = "Geen open ritten.";
+"shortcut.inbox.one" = "1 open rit.";
+"shortcut.inbox.count" = "%ld open ritten.";

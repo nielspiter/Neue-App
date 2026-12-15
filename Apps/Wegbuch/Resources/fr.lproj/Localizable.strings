@@ -397,3 +397,12 @@
 "inbox.review.one" = "Vérifier 1 trajet";
 "inbox.review" = "Vérifier %ld trajets";
 "trips.summary" = "%ld écarts · %ld à trier";
+"shortcut.start.title" = "Démarrer un trajet";
+"shortcut.start.desc" = "Ouvre Kilovia et démarre l'enregistrement d'un trajet avec heure et compteur.";
+"shortcut.stop.title" = "Terminer le trajet";
+"shortcut.stop.desc" = "Ouvre Kilovia pour terminer le trajet en cours ; il arrive dans « À trier ».";
+"shortcut.inbox.title" = "Afficher les trajets à trier";
+"shortcut.inbox.desc" = "Ouvre Kilovia sur « À trier » avec les trajets pas encore classés.";
+"shortcut.inbox.none" = "Aucun trajet à trier.";
+"shortcut.inbox.one" = "1 trajet à trier.";
+"shortcut.inbox.count" = "%ld trajets à trier.";

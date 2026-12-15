@@ -103,6 +103,8 @@ struct RootView: View {
         .onChange(of: core.purchases.hasAccess) { _, access in tracker.setAccess(access) }
         // Tippen auf die Mitteilung „Fahrt erkannt“: Eingang und Einordnen dieser Fahrt öffnen.
         .onChange(of: notifier.openTripID, initial: true) { _, id in openFromNotice(id) }
+        // Kurzbefehl (Siri, Kurzbefehle-App): „Fahrt starten / beenden“, „Offene Fahrten zeigen“.
+        .onChange(of: ShortcutRouter.shared.pending, initial: true) { _, _ in openFromShortcut() }
         // App verlassen: wartende Einordnungen („Rückgängig“) sofort ins Buch schreiben.
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { store.commitPending() }
@@ -119,6 +121,19 @@ struct RootView: View {
         } else {
             sheet = nil
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { sheet = .edit(trip) }
+        }
+    }
+
+    /// Führt den Wunsch eines Kurzbefehls aus wie ein Tippen im Plus-Menü (`open(.record)`), sonst Eingang.
+    private func openFromShortcut() {
+        guard let action = ShortcutRouter.shared.take() else { return }
+        tab = "inbox"
+        guard ShortcutRoute.route(for: action, isRunning: store.running != nil) == .record else { return }
+        if sheet == nil {
+            open(.record)
+        } else {
+            sheet = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { open(.record) }
         }
     }
 

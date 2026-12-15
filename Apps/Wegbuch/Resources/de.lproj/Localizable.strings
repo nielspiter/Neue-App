@@ -397,3 +397,12 @@
 "inbox.review.one" = "1 Fahrt prüfen";
 "inbox.review" = "%ld Fahrten prüfen";
 "trips.summary" = "%ld Lücken · %ld offen";
+"shortcut.start.title" = "Fahrt starten";
+"shortcut.start.desc" = "Öffnet Kilovia und startet die Aufzeichnung einer Fahrt mit Uhrzeit und Tachostand.";
+"shortcut.stop.title" = "Fahrt beenden";
+"shortcut.stop.desc" = "Öffnet Kilovia zum Beenden der laufenden Fahrt; sie landet offen im Eingang.";
+"shortcut.inbox.title" = "Offene Fahrten zeigen";
+"shortcut.inbox.desc" = "Öffnet Kilovia im Eingang mit den noch nicht eingeordneten Fahrten.";
+"shortcut.inbox.none" = "Keine offenen Fahrten.";
+"shortcut.inbox.one" = "1 offene Fahrt.";
+"shortcut.inbox.count" = "%ld offene Fahrten.";

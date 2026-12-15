@@ -397,3 +397,12 @@
 "inbox.review.one" = "Revisar 1 viaje";
 "inbox.review" = "Revisar %ld viajes";
 "trips.summary" = "%ld huecos · %ld pendientes";
+"shortcut.start.title" = "Iniciar viaje";
+"shortcut.start.desc" = "Abre Kilovia y empieza a registrar un viaje con hora y kilometraje.";
+"shortcut.stop.title" = "Terminar viaje";
+"shortcut.stop.desc" = "Abre Kilovia para terminar el viaje en curso; queda pendiente en la bandeja.";
+"shortcut.inbox.title" = "Mostrar viajes pendientes";
+"shortcut.inbox.desc" = "Abre Kilovia en la bandeja con los viajes aún sin clasificar.";
+"shortcut.inbox.none" = "No hay viajes pendientes.";
+"shortcut.inbox.one" = "1 viaje pendiente.";
+"shortcut.inbox.count" = "%ld viajes pendientes.";

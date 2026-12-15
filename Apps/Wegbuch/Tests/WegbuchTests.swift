@@ -793,4 +793,20 @@ final class WegbuchTests: XCTestCase {
         // Ohne erwarteten Stand entscheidet bei gleicher Länge die Sicherheit.
         XCTAssertEqual(OdoRead.pick([("12345", 0.4), ("54321", 0.9)], hint: nil), 54321)
     }
+
+    func testShortcutRouteStartsOrStopsOnlyWhenItMakesSense() {
+        XCTAssertEqual(ShortcutRoute.route(for: .startTrip, isRunning: false), .record)
+        XCTAssertEqual(ShortcutRoute.route(for: .startTrip, isRunning: true), .inbox)
+        XCTAssertEqual(ShortcutRoute.route(for: .stopTrip, isRunning: true), .record)
+        XCTAssertEqual(ShortcutRoute.route(for: .stopTrip, isRunning: false), .inbox)
+        XCTAssertEqual(ShortcutRoute.route(for: .openInbox, isRunning: true), .inbox)
+    }
+
+    @MainActor
+    func testShortcutRouterHandsOutRequestOnce() {
+        let router = ShortcutRouter()
+        router.request(.stopTrip)
+        XCTAssertEqual(router.take(), .stopTrip)
+        XCTAssertNil(router.take())
+    }
 }

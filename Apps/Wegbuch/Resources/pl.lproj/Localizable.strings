@@ -397,3 +397,12 @@
 "inbox.review.one" = "Sprawdź 1 przejazd";
 "inbox.review" = "Sprawdź przejazdy: %ld";
 "trips.summary" = "Luki: %ld · otwarte: %ld";
+"shortcut.start.title" = "Rozpocznij przejazd";
+"shortcut.start.desc" = "Otwiera Kilovia i rozpoczyna zapis przejazdu z godziną i stanem licznika.";
+"shortcut.stop.title" = "Zakończ przejazd";
+"shortcut.stop.desc" = "Otwiera Kilovia, by zakończyć trwający przejazd; trafi do sprawdzenia.";
+"shortcut.inbox.title" = "Pokaż przejazdy do sprawdzenia";
+"shortcut.inbox.desc" = "Otwiera Kilovia na przejazdach jeszcze nieprzypisanych.";
+"shortcut.inbox.none" = "Brak przejazdów do sprawdzenia.";
+"shortcut.inbox.one" = "1 przejazd do sprawdzenia.";
+"shortcut.inbox.count" = "Przejazdy do sprawdzenia: %ld.";

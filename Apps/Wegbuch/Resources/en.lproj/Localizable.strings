@@ -397,3 +397,12 @@
 "inbox.review.one" = "Review 1 trip";
 "inbox.review" = "Review %ld trips";
 "trips.summary" = "%ld gaps · %ld open";
+"shortcut.start.title" = "Start trip";
+"shortcut.start.desc" = "Opens Kilovia and starts recording a trip with time and odometer.";
+"shortcut.stop.title" = "End trip";
+"shortcut.stop.desc" = "Opens Kilovia to end the running trip; it lands open in the inbox.";
+"shortcut.inbox.title" = "Show open trips";
+"shortcut.inbox.desc" = "Opens Kilovia in the inbox with the trips not yet sorted.";
+"shortcut.inbox.none" = "No open trips.";
+"shortcut.inbox.one" = "1 open trip.";
+"shortcut.inbox.count" = "%ld open trips.";

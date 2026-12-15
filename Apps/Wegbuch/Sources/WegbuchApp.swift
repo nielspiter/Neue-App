@@ -16,6 +16,8 @@ struct WegbuchApp: App {
     init() {
         let store = LogbookStore()
         _store = State(initialValue: store)
+        // Kurzbefehle lesen dasselbe Buch (nur die Zahl offener Fahrten), statt ein zweites anzulegen.
+        ShortcutRouter.shared.store = store
         _tracker = State(initialValue: AutoTracker(store: store))
         _notifier = State(initialValue: TripNotifier(store: store))
     }
