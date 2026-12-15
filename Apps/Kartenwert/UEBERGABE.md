@@ -3,6 +3,8 @@
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
+**Teil 5 – 15.12. 03:10 Wien (neueste):** Prüflauf CI 49439670999 **grün**. TestFlight-Lauf **49441023534** gestartet → Ergebnis prüfen. Nächster Schritt danach: Blindtest leichtes Design (Claude-Unter-Agent + Astra, `frage-design-kartenwert-3`), Bildschirmfotos dafür aus Entwurfs-HTML oder CI.
+
 **Teil 5 – 15.12. 02:40 Wien:** Prüflauf 49410590692 rot (nur `KWButtonPair` ohne `second:` in LeitbildParts.swift), behoben in 6e7240bf; **neuer Prüflauf CI 49439670999** → bei Grün TestFlight, sonst Log: `gh api repos/nielspiter/neue-app/actions/runs/<id>/jobs`, dann `.../actions/jobs/<job>/logs | grep error:`.
 
 **Teil 5 – Stand 14.12. ca. 23:45 Wien:** Auftrag 23:25 **Projektstandard Design** (`koordination/DESIGN_STANDARD.md`, Vorrang vor allen älteren
