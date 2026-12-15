@@ -77,9 +77,13 @@ struct ExamResultView: View {
                         .minimumScaleFactor(0.6).lineLimit(1).padding(.top, 6)
                     Text(summary).font(AppFont.bodyBold).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     PointsRuler(wrong: wrong).padding(.top, 20)
+                    // Volle Prüfungsregel immer sichtbar (Abstimmung v2, Idee ohne Streit): nicht nur 10 Punkte, auch zweimal 5 Punkte.
+                    Text(T("exam.fiveRule")).font(AppFont.small).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
                     if !wrong.isEmpty {
                         Text(T("result.cost")).font(AppFont.section).foregroundStyle(Palette.ink).padding(.top, 28)
-                        ForEach(wrong) { q in
+                        // Teuerste Fehler zuerst = zuerst üben.
+                        ForEach(wrong.sorted { $0.points > $1.points }) { q in
                             HStack(alignment: .top, spacing: 12) {
                                 Rectangle().fill(q.points >= 4 ? Palette.bad : q.points == 3 ? Palette.warn : Palette.muted).frame(width: 4)
                                 VStack(alignment: .leading, spacing: 2) {
