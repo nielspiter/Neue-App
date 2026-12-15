@@ -30,6 +30,11 @@ final class LibraryStore {
         didSet { if !isDemo { UserDefaults.standard.set(Array(passKept), forKey: Self.keptKey) } }
     }
     static let keptKey = "lichtung.pass.kept"
+    /// Serien, bei denen „Alle behalten“ gewählt wurde (Kennungen der Bilder); kommen nicht wieder.
+    var seriesKept: Set<String> = [] {
+        didSet { if !isDemo { UserDefaults.standard.set(Array(seriesKept), forKey: Self.seriesKeptKey) } }
+    }
+    static let seriesKeptKey = "lichtung.series.kept"
 
     init(demo: Bool = DemoLibrary.isOn) {
         isDemo = demo
@@ -50,6 +55,7 @@ final class LibraryStore {
             allowance = FreeAllowance.load()
             access = Self.currentAccess()
             passKept = Set(UserDefaults.standard.stringArray(forKey: Self.keptKey) ?? [])
+            seriesKept = Set(UserDefaults.standard.stringArray(forKey: Self.seriesKeptKey) ?? [])
         }
     }
 
@@ -92,9 +98,17 @@ final class LibraryStore {
         let result = await Task.detached(priority: .userInitiated) { () -> LibraryReport in
             await LibraryScanner().scan(now: now, progress: update)
         }.value
-        report = result
+        var filtered = result
+        filtered.series.removeAll { s in s.members.allSatisfy { seriesKept.contains($0.id) } }
+        report = filtered
         isScanning = false
         progress = 1
+    }
+
+    /// „Alle behalten“: Serie verschwindet aus den Vorschlägen und kommt bei der nächsten Durchsicht nicht wieder.
+    func keepSeries(_ series: PhotoSeries) {
+        seriesKept.formUnion(series.members.map(\.id))
+        report?.series.removeAll { $0.id == series.id }
     }
 
     // MARK: Löschen
@@ -199,6 +213,7 @@ final class LibraryStore {
         ledger.save()
         passTrash = []
         passKept = []
+        seriesKept = []
     }
 }
 

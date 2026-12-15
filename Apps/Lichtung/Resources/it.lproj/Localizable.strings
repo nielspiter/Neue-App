@@ -263,3 +263,4 @@
 "me.plus.perMonth" = "%@ al mese";
 "me.plus.renew" = "L’abbonamento si rinnova automaticamente, a meno che non lo disdici nelle Impostazioni di iOS almeno 24 ore prima della scadenza. Il pagamento viene addebitato sul tuo account Apple.";
 "me.plus.manage" = "Gestisci abbonamento";
+"series.keepAll" = "Tieni tutte";

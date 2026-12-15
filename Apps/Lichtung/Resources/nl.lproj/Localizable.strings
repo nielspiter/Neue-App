@@ -263,3 +263,4 @@
 "me.plus.perMonth" = "%@ per maand";
 "me.plus.renew" = "Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde opzegt in de iOS-instellingen. Betaling via je Apple-account.";
 "me.plus.manage" = "Abonnement beheren";
+"series.keepAll" = "Alles houden";

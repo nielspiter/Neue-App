@@ -263,3 +263,4 @@
 "me.plus.perMonth" = "%@ per month";
 "me.plus.renew" = "The subscription renews automatically unless you cancel it in iOS Settings at least 24 hours before it ends. Payment is charged to your Apple account.";
 "me.plus.manage" = "Manage subscription";
+"series.keepAll" = "Keep all";

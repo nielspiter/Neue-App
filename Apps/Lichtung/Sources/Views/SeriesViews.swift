@@ -179,6 +179,13 @@ struct SeriesDetailView: View {
                             .textRole(.note).foregroundStyle(LStyle.mute)
                             .fixedSize(horizontal: false, vertical: true)
                         grid(s, k)
+                        Button {
+                            store.keepSeries(s)
+                            dismiss()
+                        } label: {
+                            Text(T("series.keepAll")).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(LButtonStyle(kind: .outline))
                         meters(s, k).lCard(padding: 16)
                     }
                     .padding(.horizontal, LStyle.gutter)

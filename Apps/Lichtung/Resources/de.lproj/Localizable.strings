@@ -263,3 +263,4 @@
 "me.plus.perMonth" = "%@ im Monat";
 "me.plus.renew" = "Das Abo verlängert sich automatisch, bis du es mindestens 24 Stunden vor Ablauf in den iOS-Einstellungen kündigst. Abgerechnet wird über dein Apple-Konto.";
 "me.plus.manage" = "Abo verwalten";
+"series.keepAll" = "Alle behalten";

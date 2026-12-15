@@ -263,3 +263,4 @@
 "me.plus.perMonth" = "%@ miesięcznie";
 "me.plus.renew" = "Subskrypcja odnawia się automatycznie, chyba że anulujesz ją w Ustawieniach iOS co najmniej 24 godziny przed końcem. Płatność pobiera konto Apple.";
 "me.plus.manage" = "Zarządzaj subskrypcją";
+"series.keepAll" = "Zachowaj wszystkie";

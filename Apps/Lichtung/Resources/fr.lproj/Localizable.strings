@@ -263,3 +263,4 @@
 "me.plus.perMonth" = "%@ par mois";
 "me.plus.renew" = "L’abonnement se renouvelle automatiquement sauf si tu l’annules dans les Réglages iOS au moins 24 heures avant la fin. Le paiement est débité de ton compte Apple.";
 "me.plus.manage" = "Gérer l’abonnement";
+"series.keepAll" = "Tout garder";

@@ -263,3 +263,4 @@
 "me.plus.perMonth" = "%@ al mes";
 "me.plus.renew" = "La suscripción se renueva automáticamente salvo que la canceles en los Ajustes de iOS al menos 24 horas antes de que termine. El cobro se hace en tu cuenta de Apple.";
 "me.plus.manage" = "Gestionar suscripción";
+"series.keepAll" = "Conservar todas";
