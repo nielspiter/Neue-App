@@ -112,6 +112,8 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
   Verlauf schwächster Bildschirm. Top 3: Verlauf ohne Abschneiden (Status als Pille in Zeile 2, Datum ohne Jahr, „★ □“ → ein Mandarine-Stern, Zählleiste als Karte
   mit kurzen Wörtern); Ergebnis-Kopf ohne doppelte Zeile, Hinweis „früher geprüft“ als graue Infokarte, Symbol vor dem Urteil; Farben trennen (Mandarine nur für
   Antippbares, „fraglich“ eigenes Bernstein statt Senfgelb – Farben je Urteil in `CheckStatus`/`Verdict.color`). Fünf weitere Punkte in der Datei.
+- Nachfolger: „1 App-Programmierung › Zutatenklar (Teil 4)“ session_017o49zBftS6TEiDSPs6Dhfw, Wecker trig_01DJH18pKXKV8DwMtphPgCJY (Minute 20).
+  Der alte Wecker von Teil 3 (trig_011QkQm1k8sNiBSUc16bBjSF) ließ sich nicht löschen (Freigabe nötig); Teil 3 arbeitet beim Wecken nicht mehr, verweist auf Teil 4.
 - Astra-Blindtest `frage-prio-design-zutatenklar-v2` abwarten (Antwort `docs/qualitaet/gegenlesen/frage-prio-design-zutatenklar-v2.md`, cznay1), beide zusammen einbauen.
 - Dann Prüflauf (ohne [skip ci]; Tageszähler 15.12.: 1 von 3) → TestFlight (testflight.yml app=Zutatenklar, enthält neues Symbol) → Bildschirmfotos (screenshots.yml apps=Zutatenklar).
 - Danach: Strenge „Bei unbekannter Herkunft“ (Nächste Schritte 2), Entwurfs-Frage `fragen/zutatenklar-entwuerfe-v2.json` mit den neuen Fotos (Standard Nr. 5).
