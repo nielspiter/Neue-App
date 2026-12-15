@@ -19,7 +19,7 @@ Nächste Schritte:
    Astra-Design-Ergebnis: docs/qualitaet/gegenlesen/frage-design-nachgefragt-entwurf-1.md (nach altem Stil – nur Aufbau-Ideen verwerten).
 3. Danach Prüflauf (ohne [skip ci]), bei Grün TestFlight (testflight.yml).
 4. Astra Store-Texte: frage-store-nachgefragt-1 → Ergebnis einarbeiten in Apps/Nachgefragt/STORE.md (PL: Anrede angleichen).
-Videos: Bremse 250 $ – keine weiteren (Nachbestellung zurückgezogen). Wecker: siehe unten (auf Teil 3 umgestellt).
+Videos: Bremse 250 $ – keine weiteren (Nachbestellung zurückgezogen). Wecker Teil 3: trig_01FPpoC3F1G5sdtKMs5DzGu3. Alte Wecker trig_013eog… (Teil 2) und trig_01JWT7… (Teil 1) noch aktiv (Löschen verweigert) – Steuerung informiert.
 
 ## Teil 2 (ab 14.12.2026 ~22:00 Wien)
 - 22:15: 45 Video-Auswertungen gegen das Soll geprüft (SOLL.md Abschnitt 15). Neu: MicIntroSheet.swift (Erklärseite vor Apples Mikrofon-Abfrage,
