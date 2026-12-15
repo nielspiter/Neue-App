@@ -17,10 +17,10 @@
  "zustaendig": "Konto 2 · 1 App-Programmierung › Wiederwert",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "Name entschieden: Etikami. Testversion 157 auf TestFlight. Design wird nach dem neuen Projektstandard (leicht, hell, Akzent Smaragd) neu entworfen und eingebaut.",
- "stand_datum": "2026-12-14",
+ "stand": "Name Etikami in der App umgesetzt (alle 8 Sprachen), neues App-Symbol. Neuer heller Stil nach dem Projektstandard eingebaut: Akzent Orchidee (Smaragd war an Zapuno vergeben; Grün fiel im Blindtest durch). Prüflauf läuft, danach Testversion. Astras Stimme zum Stil läuft.",
+ "stand_datum": "2026-12-15",
  "soll_ist": "Soll nach „Mein Film 12“ ist in Testversion 140 gebaut; offen sind Rückmeldung, Name/Logo, Freischalten für alle und die Schritte bis zum App Store.",
- "naechstes": "Rückmeldung zum Fenster einarbeiten: Feldnamen je Börse fest eintragen, Kategorie und Zustand mit ausfüllen.",
+ "naechstes": "Prüflauf abwarten, dann Testversion mit Name Etikami und Orchidee-Stil auf TestFlight; Astras Stilstimme einarbeiten; danach Rückmeldung zum Börsen-Fenster.",
  "niels_muss": "Testversion 157: Fenster bei willhaben und Kleinanzeigen ausprobieren und sagen, was leer bleibt.",
  "meilensteine": [
   {
@@ -482,6 +482,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-15",
+   "text": "Name Etikami und App-Symbol eingebaut; heller Stil Orchidee nach Projektstandard aktiv; Prüflauf gestartet."
+  },
+  {
    "datum": "2026-12-14",
    "text": "Testversion 157: Fenster für willhaben/Kleinanzeigen, Archiv „Angebot prüfen“, neues Aussehen."
   },
@@ -516,6 +520,6 @@
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/VERLAUF.md"
   }
  ],
- "aktualisiert": "2026-12-15T02:30:00Z",
+ "aktualisiert": "2026-12-15T03:10:00Z",
  "von": "Konto 2"
 }
