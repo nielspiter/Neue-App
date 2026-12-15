@@ -3,7 +3,9 @@ import UIKit
 import PhotoCore
 
 /// Farben von Nachtbuch nach dem Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026, Vorrang vor „Nachtdruck“):
-/// helle, kühle Grundlage wie Cal AI, weiße Karten, eine eigene Akzentfarbe „Lavendelblau“, echtes Dunkel im dunklen Modus.
+/// helle, kühle Grundlage wie Cal AI, weiße Karten, eine eigene Akzentfarbe „Nachtlicht-Bernstein“ (15.12.2026: Lavendelblau fiel bei Astra
+/// und im Blindtest durch, zu nah an Indigo; Grün ist im Portfolio vierfach belegt), echtes Dunkel im dunklen Modus.
+/// Bernstein nur als Fläche (Knopf, Treppe, Unterstreichung); Schrift bleibt Grafit, weil Bernstein auf Weiß zu schwach ist.
 /// Der Nachtbildschirm ist immer tiefschwarz (blendet nachts nicht).
 enum Palette {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -14,14 +16,16 @@ enum Palette {
         })
     }
 
-    /// Akzent Lavendelblau: Hauptknopf, Auswahl, Weckton (Weiß darauf ca. 5:1).
-    static let accent = dynamic(0x4F5BD5, 0x9AA4FF)
-    /// Schrift auf dem Akzent.
-    static let onAccent = dynamic(0xFFFFFF, 0x0B0B0F)
-    /// Auswahl = derselbe Akzent (eine Akzentfarbe je App).
-    static let mint = accent
+    /// Akzent Nachtlicht-Bernstein (Honig): Hauptknopf, Treppe, Auswahl-Strich. Nur Fläche, nie kleine Schrift auf Weiß.
+    static let accent = dynamic(0xDE9226, 0xD99A3E)
+    /// Schrift auf dem Akzent (Grafit, ca. 7:1).
+    static let onAccent = dynamic(0x191C23, 0x0B0B0F)
+    /// Hervorgehobene Schrift und Symbole: hell Grafit (lesbar), dunkel gedämpftes Bernstein.
+    static let accentInk = dynamic(0x191C23, 0xE0A957)
+    /// Früherer Name für hervorgehobene Schrift.
+    static let mint = accentInk
     /// Helle Tönung des Akzents (Hinterlegung einer Auswahl).
-    static let accentSoft = dynamic(0xEEF0FD, 0x23264A)
+    static let accentSoft = dynamic(0xFCF1DF, 0x2E2414)
     static let ground = dynamic(0xF6F7F9, 0x0B0B0F)
     static let card = dynamic(0xFFFFFF, 0x16171C)
     static let line = dynamic(0xECEDF0, 0x26272D)
@@ -34,6 +38,8 @@ enum Palette {
     static let nightInk = Color(hex: 0xF3F4F6)
     static let nightMuted = Color(hex: 0x9CA3AF)
     static let nightLine = Color(hex: 0x26272D)
+    /// Gedämpftes Bernstein für den Nachtbildschirm (blendet im dunklen Raum nicht).
+    static let nightAccent = Color(hex: 0xC98A2E)
 }
 
 /// Schrift nach Projektstandard: iOS-Systemschrift, große Zahlen und Uhrzeiten in SF Pro Rounded (leicht),

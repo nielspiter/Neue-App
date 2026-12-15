@@ -55,7 +55,7 @@ struct AlarmSettingsSheet: View {
                                 Label(T("settings.sound"), systemImage: "bell")
                                 Spacer()
                                 Text(T("settings.sound.name")).foregroundStyle(.secondary)
-                                Image(systemName: "play.circle").foregroundStyle(Palette.accent)
+                                Image(systemName: "play.circle").foregroundStyle(Palette.accentInk)
                             }
                         }
                         Stepper(value: $snooze, in: 5...15) {

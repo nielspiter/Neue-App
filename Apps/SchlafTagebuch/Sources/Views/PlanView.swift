@@ -38,7 +38,7 @@ struct PlanView: View {
 
     private func row(_ symbol: String, _ title: String, _ value: String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(Palette.accent).frame(width: 28)
+            Image(systemName: symbol).foregroundStyle(Palette.accentInk).frame(width: 28)
             Text(title).foregroundStyle(Palette.ink)
             Spacer()
             Text(value).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)

@@ -87,7 +87,7 @@ struct DiaryView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(day.local(.dateTime.weekday(.abbreviated))).font(Typo.text(13, relativeTo: .caption)).foregroundStyle(Palette.muted)
                     Text(day.local(.dateTime.day(.twoDigits))).font(Typo.book(25, relativeTo: .title2))
-                        .foregroundStyle(isToday ? Palette.accent : Palette.ink)
+                        .foregroundStyle(isToday ? Palette.accentInk : Palette.ink)
                 }
                 .frame(width: 52, alignment: .leading)
                 .overlay(alignment: .trailing) { Rectangle().fill(Palette.line).frame(width: 1) }

@@ -83,7 +83,7 @@ struct TrendView: View {
                     VStack(spacing: 4) {
                         Text(value == 7 ? T("trend.7") : T("trend.30")).font(Typo.text(17, bold: on))
                             .foregroundStyle(on ? Palette.mint : Palette.ink)
-                        Rectangle().fill(on ? Palette.mint : .clear).frame(height: 2)
+                        Rectangle().fill(on ? Palette.accent : .clear).frame(height: 2)
                     }
                     .fixedSize()
                     .frame(minHeight: 44)

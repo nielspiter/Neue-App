@@ -53,14 +53,14 @@ struct ProfileScreen: View {
                             if core.purchases.hasAccess {
                                 if let protocolURL {
                                     ShareLink(item: protocolURL) {
-                                        Text(T("profile.pdf.share")).font(Typo.text(17, bold: true)).foregroundStyle(Palette.accent)
+                                        Text(T("profile.pdf.share")).font(Typo.text(17, bold: true)).foregroundStyle(Palette.accentInk)
                                     }
                                 } else {
                                     Text(T("profile.pdf.empty")).foregroundStyle(Palette.muted)
                                 }
                             } else {
                                 Button { core.isPaywallPresented = true } label: {
-                                    Text(T("profile.pdf.locked")).font(Typo.text(17, bold: true)).foregroundStyle(Palette.accent)
+                                    Text(T("profile.pdf.locked")).font(Typo.text(17, bold: true)).foregroundStyle(Palette.accentInk)
                                 }
                                 .buttonStyle(.plain)
                             }

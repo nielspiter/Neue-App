@@ -59,7 +59,7 @@ struct NightHomeView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(enabled ? T("home.alarm.full", alarm.local(.dateTime.weekday(.abbreviated).day().month(.abbreviated))) : T("home.alarm.off"))
                     .font(Typo.label)
-                    .foregroundStyle(enabled ? Palette.accent : Palette.muted)
+                    .foregroundStyle(enabled ? Palette.accentInk : Palette.muted)
                 Text(SleepMath.clockText(minutesOfDay: hour * 60 + minute))
                     .font(Typo.book(84, relativeTo: .largeTitle))
                     .monospacedDigit()
@@ -85,7 +85,7 @@ struct NightHomeView: View {
         return VStack(alignment: .leading, spacing: 3) {
             Text(allowed ? T("home.notify.on.title") : T("home.notify.off.title"))
                 .font(Typo.text(15, relativeTo: .subheadline, bold: true))
-                .foregroundStyle(allowed ? Palette.mint : Palette.accent)
+                .foregroundStyle(allowed ? Palette.mint : Palette.accentInk)
             Text(allowed ? T("home.notify.on.sub", alarm.local(date: .omitted, time: .shortened)) : T("home.notify.off.sub"))
                 .font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -100,7 +100,7 @@ struct NightHomeView: View {
         Button { onOpenNight(night) } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("home.open.title")).font(Typo.text(17, bold: true)).foregroundStyle(Palette.accent)
+                    Text(T("home.open.title")).font(Typo.text(17, bold: true)).foregroundStyle(Palette.accentInk)
                     Text(T("home.open.sub")).font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
                 }
                 Spacer()

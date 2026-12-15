@@ -97,8 +97,17 @@ Konto 1 hört nach Regel 18:05 hier auf; folgendes ist fertig oder läuft:
   `gh api "repos/nielspiter/neue-app/actions/runs?branch=claude/schlaf-leitbild"`). Astra-Ergebnis `frage-design-tintono-3.md` (cznay1) liegt vor,
   NOCH NICHT GELESEN. Teil 3 übernimmt mit gleichem Wecker.
 
+- 15.12. 04:35 Wien (Konto 2, Teil 3): Astra frage-design-tintono-3 gelesen und gerendert (`entwuerfe/astra-v3/`). Aufbau einig (entspricht der App).
+  Akzent: Lavendelblau verworfen (Astra: zu nah an Indigo; blinder Claude-Prüfer: „KI-Standard-Indigo“), Astras Tannengrün wäre 5. Grün →
+  **Nachtlicht-Bernstein #DE9226** (nur Fläche; Schrift Grafit über `Palette.accentInk`; dunkel #D99A3E; Nachtbildschirm `Palette.nightAccent` #C98A2E).
+  App-Symbol: Astra A „klingendes Buch“ in Bernstein/Grafit eingebaut. `entwuerfe/abstimmung-v3.md`, Stilregister + Meldung (cznay1).
+  NOCH NICHT ÜBERSETZT: Prüflauf mit Bernstein nötig, sobald TestFlight 49451570834 / Fotos 49451573489 (alte Lavendel-Fassung) durch sind.
+
 ## Nächster Schritt
-00. (Teil 3) Zuerst: Läufe TestFlight/Bildschirmfotos prüfen (bei „cancelled ohne Rechner“: erneut per workflow_dispatch). Fotos in
+000. (Teil 3, ab 04:35) CI per workflow_dispatch für Bernstein-Stand starten (wenn TestFlight/Fotos durch), danach TestFlight + Fotos neu;
+    Fotos gegen Standard prüfen (Bernstein nur Fläche, Schrift lesbar; Kern-Knöpfe/Toolbar-Tönung prüfen); Entwurfs-Frage
+    koordination/projektseite/fragen/schlaf-entwuerfe-v2.json mit Bildern aus entwuerfe/astra-v3/ (vorab freigegeben); Tagebuch-Feinschliff (linksbündig).
+00. (Teil 3, erledigt bis auf Fotos) Zuerst: Läufe TestFlight/Bildschirmfotos prüfen (bei „cancelled ohne Rechner“: erneut per workflow_dispatch). Fotos in
     docs/screenshots/ ansehen und gegen DESIGN_STANDARD prüfen (hell, Lavendelblau, keine Serifen). Dann frage-design-tintono-3.md lesen:
     Akzent-Urteil, Astra-Entwürfe (HTML rendern → entwuerfe/astra-v3/), Blindtest mit Claude-Unter-Agent nach Standard §4, Platz 1 einbauen,
     Symbol (Lavendelblau) wählen und AppIcon ersetzen (icon_motif.py), Entwurfs-Frage fragen/schlaf-entwuerfe-v2.json (vorab freigegeben).

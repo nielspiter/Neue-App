@@ -101,7 +101,7 @@ struct NoteChips: View {
                         .font(Typo.text(16, bold: on))
                         .padding(.horizontal, 14)
                         .frame(minHeight: 44)
-                        .foregroundStyle(on ? Palette.accent : Palette.ink)
+                        .foregroundStyle(on ? Palette.accentInk : Palette.ink)
                         .background(on ? Palette.accentSoft : Palette.card, in: Capsule())
                         .overlay(Capsule().stroke(on ? Palette.accent : Palette.line, lineWidth: 1))
                 }
@@ -147,14 +147,14 @@ struct NightScreen: View {
                     .lineLimit(1)
                 if let alarm = night.alarmTime {
                     let start = AlarmPlan.windowStart(alarm: alarm, windowMinutes: night.windowMinutes)
-                    StepRamp(steps: 20, color: isRinging ? Palette.accent : Palette.line)
+                    StepRamp(steps: 20, color: isRinging ? Palette.nightAccent : Palette.line)
                         .frame(height: 48).padding(.top, 18).accessibilityHidden(true)
                     HStack {
                         Text(night.windowMinutes > 0 ? T("night.ramp.start", start.local(date: .omitted, time: .shortened)) : T("window.off"))
                             .foregroundStyle(Palette.muted)
                         Spacer()
                         Text(T("night.ramp.full", alarm.local(date: .omitted, time: .shortened)))
-                            .font(Typo.text(15, relativeTo: .subheadline, bold: true)).foregroundStyle(Palette.accent)
+                            .font(Typo.text(15, relativeTo: .subheadline, bold: true)).foregroundStyle(Palette.nightAccent)
                     }
                     .font(Typo.text(15, relativeTo: .subheadline))
                     Text(T("night.backup.at", alarm.local(date: .omitted, time: .shortened)) + " · " + T("night.tip"))
@@ -170,7 +170,7 @@ struct NightScreen: View {
                         Text(T("night.stop")).font(Typo.text(21, relativeTo: .title3, bold: true))
                             .foregroundStyle(Palette.onAccent)
                             .frame(maxWidth: .infinity, minHeight: 64)
-                            .background(Palette.accent, in: Rectangle())
+                            .background(Palette.nightAccent, in: Rectangle())
                     }
                     .buttonStyle(.plain)
                     Button { engine.snooze(minutes: snooze) } label: {

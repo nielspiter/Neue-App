@@ -95,7 +95,7 @@ struct NachtShell<Content: View>: View {
                         .lineLimit(2)
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.9)
-                    Rectangle().fill(on ? Palette.mint : .clear).frame(height: 2)
+                    Rectangle().fill(on ? Palette.accent : .clear).frame(height: 2)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())

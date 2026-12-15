@@ -38,7 +38,7 @@ struct MorningEntryView: View {
                     .nachtCard(padding: 14)
                     Text(T("morning.private")).font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
                     Button(role: .destructive) { confirmDelete = true } label: {
-                        Text(T("morning.delete")).font(Typo.text(16)).foregroundStyle(Palette.accent).frame(maxWidth: .infinity, minHeight: 44)
+                        Text(T("morning.delete")).font(Typo.text(16)).foregroundStyle(Palette.accentInk).frame(maxWidth: .infinity, minHeight: 44)
                     }
                 }
                 .padding(.horizontal, 22).padding(.vertical, 12)
@@ -84,7 +84,7 @@ struct MorningEntryView: View {
                         Spacer()
                         if on { Image(systemName: "checkmark").font(.body.weight(.semibold)) }
                     }
-                    .foregroundStyle(on ? Palette.accent : Palette.ink)
+                    .foregroundStyle(on ? Palette.accentInk : Palette.ink)
                     .padding(.horizontal, 14)
                     .frame(minHeight: 56)
                     .background(on ? Palette.accentSoft : .clear, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -140,7 +140,7 @@ struct MorningEntryView: View {
                             .font(Typo.text(16, bold: on))
                             .lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .foregroundStyle(on ? Palette.accent : Palette.ink)
+                            .foregroundStyle(on ? Palette.accentInk : Palette.ink)
                             .background(on ? Palette.accentSoft : Palette.card, in: Capsule())
                             .overlay(Capsule().stroke(on ? Palette.accent : Palette.line, lineWidth: 1))
                     }
@@ -190,7 +190,7 @@ struct MorningEntryView: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.headline)
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentInk)
                 .frame(width: 44, height: 44)
                 .background(Palette.accentSoft, in: Circle())
         }
