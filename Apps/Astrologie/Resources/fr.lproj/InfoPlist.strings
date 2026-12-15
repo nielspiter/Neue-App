@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "Aspekta utilise la caméra pour la photo de ton journal et pour montrer les planètes dans le vrai ciel.";
+"NSLocationWhenInUseUsageDescription" = "Aspekta calcule sur ton iPhone où se trouvent en ce moment le Soleil, la Lune et les planètes au-dessus de toi. Ta position ne quitte jamais l'appareil.";

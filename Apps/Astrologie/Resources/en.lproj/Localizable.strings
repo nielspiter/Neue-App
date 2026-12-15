@@ -50,7 +50,7 @@
 "compare.delete" = "Delete person";
 "compare.easy" = "With %@ a lot flows naturally.";
 "compare.empty" = "Compare yourself with friends or your partner. Every person is included, nothing is paid per person.";
-"compare.form.note" = "The details stay on this iPhone.";
+"compare.form.note" = "This person's birth details are only stored and calculated on this iPhone.";
 "compare.growth" = "With %@ you learn a lot from each other, precisely because you're different.";
 "compare.kind.conjunction" = "Merges: you both emphasise the same theme.";
 "compare.kind.opposition" = "Opposites that attract.";
@@ -184,7 +184,7 @@
 "q.use.title" = "What are you curious about?";
 "q.welcome.b1" = "Your birth chart, calculated precisely on your iPhone";
 "q.welcome.b2" = "A journal that honestly shows whether the stars match your days";
-"q.welcome.b3" = "No account. Your birth data never leaves your phone.";
+"q.welcome.b3" = "No account. Birth details are only calculated on your phone.";
 "q.welcome.sub" = "Astrology as a mirror, not fortune-telling.";
 "q.welcome.title" = "Your sky, your journal";
 "reject.tip" = "A bit more light or another angle helps. You can also log the day without a photo.";

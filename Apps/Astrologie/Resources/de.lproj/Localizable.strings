@@ -50,7 +50,7 @@
 "compare.delete" = "Person löschen";
 "compare.easy" = "Mit %@ fließt vieles von selbst.";
 "compare.empty" = "Vergleiche dich mit Freunden oder deinem Partner. Jede Person ist im Preis enthalten, nichts wird einzeln bezahlt.";
-"compare.form.note" = "Die Daten bleiben auf diesem iPhone.";
+"compare.form.note" = "Geburtsdaten dieser Person werden nur auf diesem iPhone gespeichert und berechnet.";
 "compare.growth" = "Mit %@ lernt ihr viel voneinander, gerade weil ihr verschieden seid.";
 "compare.kind.conjunction" = "Verschmilzt: ihr betont dasselbe Thema.";
 "compare.kind.opposition" = "Gegenpole, die sich anziehen.";
@@ -184,7 +184,7 @@
 "q.use.title" = "Was interessiert dich?";
 "q.welcome.b1" = "Dein Geburtshoroskop, genau auf dem iPhone berechnet";
 "q.welcome.b2" = "Ein Tagebuch, das ehrlich zeigt, ob die Sterne zu deinen Tagen passen";
-"q.welcome.b3" = "Kein Konto. Deine Geburtsdaten verlassen das Handy nie.";
+"q.welcome.b3" = "Kein Konto. Geburtsdaten werden nur auf dem Handy berechnet.";
 "q.welcome.sub" = "Astrologie als Spiegel, nicht als Wahrsagerei.";
 "q.welcome.title" = "Dein Himmel, dein Tagebuch";
 "reject.tip" = "Etwas mehr Licht oder ein anderer Ausschnitt hilft. Du kannst den Tag auch ohne Foto eintragen.";
