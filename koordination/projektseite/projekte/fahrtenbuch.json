@@ -942,6 +942,13 @@
       "datum": "2026-12-14",
       "repo_pfad": "Apps/Wegbuch/entwuerfe/index.html",
       "zweig": "claude/fahrtenbuch-leitbild"
+    },
+    {
+      "titel": "Grundstil „Buchfalz“ (Platz 1 Claude + Astra): 7 Bildschirme",
+      "fassung": "v2",
+      "datum": "2026-12-15",
+      "repo_pfad": "Apps/Wegbuch/entwuerfe/v2/astra/a1-1-eingang.png",
+      "zweig": "claude/fahrtenbuch-leitbild"
     }
   ]
 }
