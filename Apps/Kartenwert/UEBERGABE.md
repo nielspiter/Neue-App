@@ -3,6 +3,10 @@
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
+**Teil 6 – 15.12. Stand (neueste):** Schritt 2 (STORE.md: Namen + Untertitel 8 Sprachen auf Valtago, Fließtext umgestellt) und Schritt 3 (Encode-Schriften,
+`UIAppFonts`, Font-Test entfernt → `testNoCustomFontsBundled`) erledigt, Commit 9d1779cc (nicht kompiliert). Schritt 1 läuft: HTML-Nachbau der 8 Bildschirme
+nach `entwuerfe/v2/ist/` (Unter-Agent), Astra-Auftrag `design-kartenwert-3-auftrag.md` entworfen; danach Claude-Blindtest + Zeile `frage-design-kartenwert-3`.
+
 **Teil 6 – START HIER (Übergabe von Teil 5, 15.12.2026 ca. 03:40 Wien):**
 Stand: App heißt jetzt **Valtago** (Ordner/Kennungen bleiben „Kartenwert“). Prüflauf CI 49439670999 grün, **TestFlight 49441023534 grün** (enthält
 Astra-Runde-1-Ergebnis, Name, App-Symbol Astra A, leichtes Design nach `koordination/DESIGN_STANDARD.md`). Nächste Schritte in dieser Reihenfolge:
