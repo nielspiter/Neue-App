@@ -32,3 +32,21 @@ Hürden (koordination/HUERDEN.md): Apple 4.3 (Astrologie = volle Kategorie), Nam
 | Erste Testversion (TestFlight) | 28.12.2026 |
 | 8 Sprachen, Prüfung nach Messlatte | 08.01.2027 |
 | Veröffentlichung im App Store (Endziel, 4.3-Risiko) | 25.01.2027 |
+
+## Übergabe an „1 App-Programmierung › Astrologie (Teil 2)“ (15.12.2026 ca. 04:15 Wien)
+Grund: Gesprächslänge (~150.000 Tokens, Startauftrag). Alles Wichtige steht hier und in marke/abstimmung.md, SOLL.md, koordination/entscheidungen/astrologie.md.
+
+**Nächste Schritte in dieser Reihenfolge:**
+1. Astra-Symbol abholen: `git show origin/claude/project-thread-cznay1:docs/qualitaet/gegenlesen/frage-symbol-astrologie-1.md`; blind gemeinsam wählen
+   (Claude-Unter-Agent ohne Vorwissen + Astras Bewertung), Ergebnis in marke/abstimmung.md, Zeile in anfrage.txt auf `# erledigt:` setzen.
+   Meine Empfehlung bisher: marke/logo-v2/aspekt-a.svg.
+2. **App-Ordner** (damit der Rechen-Kern zum ersten Mal in der CI übersetzt wird). Vorlage: `Apps/Blattkunde` auf Zweig `claude/pflanzen-leitbild`
+   (gleiche Gruppe, CI grün, Projektstandard Design, Sprachauswahl in L10n.swift). Ziel/Modul **Aspekta**, Bundle `com.nielspiter.aspekta`,
+   appID `astrologie`, Abo-IDs `astrologie.premium.yearly/monthly` (Beispielpreise 34,99/4,99), Tests-Import `@testable import Aspekta`
+   (Tests/EphemerisTests.swift heißt noch `Astrologie` → umbenennen). Menü: Heute · Horoskop · [Tagebuch-Foto] · Himmel · Profil.
+   Proxy-Rezept `proxy/src/recipes/astrologie.ts` (Tagebuch-Foto + Satz → Stichworte/Stimmung; KEINE Geburtsdaten im Kontext), `cd proxy && npm test`.
+   Ortssuche Geburtsort: MKLocalSearch/CLGeocoder (Datenblatt: Suchwort an Apple), Zeitzone aus CLPlacemark.timeZone.
+   8 Sprachen (de en fr es it pt nl pl .lproj), `python3 scripts/check_strings.py`. Erster Push ohne [skip ci], dann CI prüfen.
+3. Grundstile nach Projektstandard (koordination/DESIGN_STANDARD.md) + Bildschirm-Entwürfe (Marktführer-Nachzeichnung Co–Star + eigene + Astra), Platz 1 bauen.
+4. Recherche-Mindestumfang nachholen (≥ 15 Videos, ≥ 40 Bewertungen) – Aufgaben 30/31.
+Kosten Astra bisher: 0,47 $ + 0,37 $ (Namen).
