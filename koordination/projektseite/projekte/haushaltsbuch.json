@@ -9,7 +9,7 @@
   "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
   "ampel": "gelb",
   "fortschritt": 40,
-  "stand": "Prüflauf mit dem neuen leichten Aussehen grün (Bau + Tests). Design-Abstimmung Runde 2: Töpfe (feine Balken) und Fixkosten einstimmig, Töpfe schon umgebaut; Astras Antwort zu Grundstil und Profil steht aus. Testversion wartet auf den App-Eintrag bei Apple.",
+  "stand": "Design entschieden (Claude + Astra einstimmig): heller Stil „Tagspur“ mit Violett, ohne schwarze Knöpfe. Alle Bildschirme danach umgebaut, Prüflauf läuft. Testversion wartet auf den App-Eintrag bei Apple.",
   "stand_datum": "2026-12-15",
   "naechstes": "Neue leichte Grundstile (Claude ≥ 3, Astra ≥ 3) und alle Bildschirm-Varianten, Abstimmung, Platz 1 einbauen; Testversion prüfen.",
   "niels_muss": "App-Eintrag „Monatsrest“ in App Store Connect anlegen (Frage auf der Projektseite, ca. 3 Minuten).",
@@ -331,9 +331,9 @@
       "nr": 33,
       "phase": "Entwürfe",
       "titel": "Varianten überarbeiten: Grundstile + alle Bildschirme leicht und modern (Cal AI-Vorbild, kein Beige), Claude ≥ 3 + Astra ≥ 3, Abstimmung, Platz 1 einbauen",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Frühlicht eingebaut, Prüflauf 49441808819 grün. Runde 2 (alle Varianten blind, Claude): Töpfe feine Balken + Fix einstimmig (Töpfe umgebaut), Stil-Favorit Astra „Tagspur“; Astra-Antwort Runde 2 läuft",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Abstimmung in 2 Runden (Claude-Blindbewerter + Astra): Grundstil Tagspur, 6 Astra-Bildschirme + Töpfe (Claude) Platz 1, eingebaut (Commit f16299d), Apps/Monatsrest/entwuerfe/abstimmung.md",
       "link": "",
       "stunden": 6
     }
@@ -420,6 +420,6 @@
     "konto": 2,
     "chat": "1 App-Programmierung › Haushaltsbuch (Teil 3)",
     "sitzung": "session_017o49zEe4t8tvzosWZ6yW8n",
-    "zeit": "2026-12-15 04:30 Wien"
+    "zeit": "2026-12-15 05:15 Wien"
   }
 }
