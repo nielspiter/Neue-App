@@ -1,6 +1,6 @@
 # Murento (früher Wandklar): App-Store-Angaben in 8 Sprachen (Entwurf, Stand 14.12.2026)
 
-Fertig zum Einfügen in App Store Connect. Name „Murento“ (Claude + Astra abgestimmt, 14.12.; Marken- und App-Store-Prüfung vor dem Start: koordination/HUERDEN.md). Früherer Arbeitsname: Murento.
+Fertig zum Einfügen in App Store Connect. Name „Murento“ (Claude + Astra abgestimmt, 14.12.; Marken- und App-Store-Prüfung vor dem Start: koordination/HUERDEN.md). Früherer Arbeitsname: Wandklar.
 
 Regeln für diesen Text:
 - Nur Funktionen, die es im Code gibt (`Sources`, 14.12.2026). Kein Gutachten, keine medizinische oder Rechtsberatung.
