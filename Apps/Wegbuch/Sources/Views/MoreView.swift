@@ -645,6 +645,9 @@ struct FirstSetupView: View {
 
     private enum Field: Hashable { case plate, name, home, work }
 
+    /// Eigener init: Der automatische wäre wegen des privaten `Field` im `@FocusState` evtl. nicht von außen aufrufbar.
+    init(onContinue: @escaping () -> Void) { self.onContinue = onContinue }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {

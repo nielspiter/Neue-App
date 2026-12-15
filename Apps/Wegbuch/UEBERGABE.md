@@ -4,6 +4,10 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~08:00 Wien (Konto 2, Teil 7): **Kompilier-Durchsicht aller Quellen** (Hilfs-Agent, ohne Compiler, gegen PhotoCore-Deklarationen): keine sicheren oder
+  wahrscheinlichen Fehler; alle gelisteten Risikostellen geprüft und für gültig befunden (Swift 5, Xcode 26; Concurrency nur Warnungen). Vorsorglich: eigener
+  `init(onContinue:)` für `FirstSetupView` (privates `Field` im `@FocusState`). Restrisiko gering: `Report.swift:49–68` großes Literal („reasonable time“) →
+  falls der Bau das meldet, Paare vorher als `let` bauen. Weiter blockiert: Prüflauf (aktive_apps.txt nur GainPlate), Astra (Guthaben).
 - 15.12.2026 ~05:25 Wien (Konto 2, Teil 7): **Bezahlseite gegen DESIGN_STANDARD geprüft – besteht** (ohne Änderung): Kern-`PaywallView` mit `.timeline`,
   im Stil `.leicht` Pillen-Knopf (`buttonShape .capsule`), schlichter weißer Hintergrund (`backdrop .plain`), feine Ränder (`surface .outlined`), Titel semibold;
   6 Vorteilszeilen ehrlich (Export/Lesen gratis, Gratis-Grenze genannt). Kern nicht ändern → keine weiteren Stilwünsche möglich. Tacho-Foto, Siri und Erinnerungen sind

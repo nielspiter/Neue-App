@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-15 ~08:00 Wien · Konto 2 (Teil 7) · Wecker (stündliche Runde) · Ganze App ohne Compiler auf Baufehler durchgesehen: nichts Sicheres gefunden, eine Vorsorge-Änderung (Ersteinrichtung).
 - 2026-12-15 ~07:30 Wien · Konto 2 (Teil 6, beendet) · alter Wecker feuerte weiter · Wecker trig_01TCP4Y3RQVrvreGH7EhW1qq (Teil 6) abgeschaltet (nicht gelöscht); Teil 6 arbeitet nicht mehr, Arbeit liegt bei Teil 7.
 - 2026-12-15 ~05:25 Wien · Konto 2 (Teil 7) · gleiche Runde, nächster Schritt · Bezahlseite gegen den Design-Standard geprüft: besteht, keine Änderung; Bau-Zugang zum 4. Mal erbeten.
 - 2026-12-15 ~05:20 Wien · Konto 2 (Teil 7) · gleiche Runde, nächster Schritt · Datenschutz- und Hilfeseite auf Kilovia umgestellt, Erinnerungen und Siri ergänzt, Kurzfassung zum Kartendienst ehrlich formuliert.
