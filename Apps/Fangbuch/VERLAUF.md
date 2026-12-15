@@ -2,6 +2,7 @@
 
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 
+- 2026-12-15 05:10 Wien · Konto 2 (Teil 5) · Wecker-Runde · Ergebnis: Prüflauf 49446935196 grün, Testversion 4 auf TestFlight (49451000524), Fotolauf 49453804941 gestartet.
 - 2026-12-15 03:50 Wien · Konto 2 (Teil 5) · Startauftrag Teil 5: „Feinschliff nach beiden Blind-Prüfern, Prüflauf, Testversion“ · Ergebnis: Fangliste mit Längenbalken + Mindestmaß-Strich, „Heute“ mit kompakter 24-h-Tageslinie (Fänge als Punkte, beste Zeit als Petrol-Strich), Nebentexte mind. 12–13 pt, Fang-Ergebnis: bei knapp/unklar Hauptknopf „Messwert eintragen“, Zurückgesetzt/Entnommen unter dem Knopf sichtbar; 3 neue Tests; Prüflauf gestartet.
 - 2026-12-15 03:40 Wien · Konto 2 (Teil 4) · Wecker-Runde · Ergebnis: Prüflauf 49438114857 grün (Grundstil Messbrett + Testkorrektur); Astra blind Messbrett 41 > Tusche 40 > Peilmaß 36 > Seenebel 33; Summe mit Claude → Platz 1 Messbrett mit Tusche-Ruhe (eingebaut); Frage fangbuch-entwuerfe-v2.json; Übergabe an Teil 5.
 - 2026-12-15 02:35 Wien · Konto 2 (Teil 4) · Wecker-Runde · Ergebnis: Astra-Entwürfe Peilmaß gerendert (entwuerfe/v4/astra), Claude-Blindtest S3 Tusche 40 > Messbrett 38 > Seenebel 33 = Astra 33, Astra-Blindtest angefragt; Prüflauf 49385033035 ein Test rot (Artname in App-Sprache) → Test korrigiert, neuer Prüflauf mit Grundstil Messbrett.
