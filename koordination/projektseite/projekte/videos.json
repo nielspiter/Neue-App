@@ -5,7 +5,7 @@
  "zustaendig": "Konto 1, Chat „1 App-Programmierung › Hilfsmittel: Videos der Marktführer lesen“",
  "ampel": "gelb",
  "fortschritt": 90,
- "stand": "Kostenbremse bleibt (Inhaber). Keine bezahlten Auswertungen mehr. Bildschirm-Kataloge: 23 von 44 fertig; Rest schreibt Claude ohne Gemini, 4 je Stunde.",
+ "stand": "Kostenbremse bleibt (Inhaber). Keine bezahlten Auswertungen mehr. Bildschirm-Kataloge: 27 von 44 fertig; Rest schreibt Claude ohne Gemini, 4 je Stunde.",
  "stand_datum": "2026-12-14",
  "soll_ist": "107 Videos gelesen; 9 von Google gesperrt. Die pkge-App selbst zeigt weiterhin kein lesbares Video.",
  "naechstes": "Lauf bis 45 je App fertig; restliche Links Nr. 2/3 suchen (Suchgrenze je Runde erreicht); dann Lauf mit Ziel 75, BILDSCHIRME.md und Zusammenfassungen.",
@@ -445,6 +445,6 @@
    "text": "Selbstlauf 19:11: 252 weitere Links, 44 Zusammenfassungen neu, Werkzeug Bildschirm-Katalog (Test Wandklar: 23 Bildschirme)."
   }
  ],
- "aktualisiert": "2026-12-15T01:35:00Z",
+ "aktualisiert": "2026-12-15T02:45:00Z",
  "von": "Konto 1 · Videos (Teil 3)"
 }
