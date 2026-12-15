@@ -24,3 +24,4 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 - 2026-12-15 02:23 Wien · Konto 2 · Wecker-Runden (3 nachgeholt) · Astra Runde 2 zu Name und Design: Einigung auf Name Trinota + Logo Trimesterheft, Design Mutterpass mit Sicherheits-Aufbau aus Astras Entwürfen; Name/Symbol umgestellt, Datenschutzsatz vereinheitlicht.
 - 2026-12-15 02:53 Wien · Konto 2 · (Vorrang c) · Prüflauf 49437835696 grün; Testversion Trinota (mit Vorsorge-Fahrplan, neues Symbol) auf TestFlight (Lauf 49440131860).
 - 2026-12-15 03:26 Wien · Konto 2 · Projektstandard Design 23:25 · Neubau „Trinota leicht“ (Weiß, feine Karten, SF Pro, Akzent Malve), Blindtest Claude 77/100 → Hauptpunkte umgesetzt; Astra-Blindtest eingereicht; eigene Schriften entfernt.
+- 2026-12-15 04:04 Wien · Konto 2 · Prüflauf 49446736134 grün; Testversion „Trinota leicht“ auf TestFlight (Lauf 49449393678). Astra-Blindtest noch offen.

@@ -4,7 +4,7 @@
 - „Trinota leicht“: Weiß/#F6F7F9, feine Karten, SF Pro (Zahlen Rounded leicht), Akzent Malve #B43E7C; Mutterpass (Stempel/Papier) abgelöst.
   Zentral in `Sources/Style.swift` (Namen Pass.* blieben). Eigene Schriften entfernt. Logo umgefärbt. Entwurf `entwuerfe/trinota-v2.html`, Bilder `bilder-v2/`.
 - Claude-Blindtest umgesetzt (77/100 → Symbole statt Nummern, Drittel-Linie, kein Lineal). Astra `frage-design-trinota-v2-1` offen → Einwände einbauen,
-  bis (a) ja / (b) menschlich; dann TestFlight. Entwurfs-Frage `fragen/schwangerschaft-entwuerfe-v2.json` geschrieben.
+  bis (a) ja / (b) menschlich. TestFlight „Trinota leicht“ schon hochgeladen (Lauf 49449393678); nach Astra-Einwänden erneut. Entwurfs-Frage `fragen/schwangerschaft-entwuerfe-v2.json` geschrieben.
 
 ## Stand 15.12. ca. 02:30 Wien
 - NAME jetzt **Trinota** (Einigung Claude + Astra Runde 2), Symbol Trimesterheft mit T-Stempel eingebaut; Design-Einigung Runde 2 (Mutterpass + Sicherheits-Aufbau).
