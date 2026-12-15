@@ -660,9 +660,11 @@
       "nr": "V1",
       "phase": "Bau",
       "titel": "Aus Video-Auswertung: Mitteilung nach Fahrt, Rückgängig, Anlass-Auswahl, Routen-km, Fahrten zusammenführen",
-      "status": "laeuft",
+      "status": "erledigt",
       "stunden": 8,
-      "ergebnis": "Teil 1–3 und 5 gebaut (15.12.): Mitteilung nach Fahrt, Rückgängig 5 s, Anlass + Partner zum Antippen, Fahrten zusammenführen (nicht kompiliert). Offen: Routen-km bei Fahrt von Hand."
+      "ergebnis": "Alle 5 gebaut (15.12., nicht kompiliert): Mitteilung nach Fahrt, Rückgängig 5 s, Anlass + Partner zum Antippen, Kilometer aus Route (Apple-Karten auf Knopfdruck), Fahrten zusammenführen.",
+      "datum": "2026-12-15",
+      "stunden_ist": 2.5
     },
     {
       "nr": "13.5",
@@ -788,12 +790,12 @@
     }
   ],
   "ampel": "gruen",
-  "fortschritt": 44,
+  "fortschritt": 46,
   "leitbild": "Driversnote (Abgleich MileIQ, Vimcar)",
   "zustaendig": "Konto 2",
   "name": "Fahrtenbuch",
   "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
-  "stand": "Gebaut (nicht kompiliert): alle Hauptfunktionen inkl. Fahrterkennung mit Mitteilung, Rückgängig, Einordnen mit Pflichtangaben, Anlass und Partner zum Antippen, Fahrten zusammenführen; neues helles Design (Kobalt) nach Projektstandard; Symbol Straßenbuch; Name Kilovia bestätigt. Astra prüft Design v2.",
+  "stand": "Gebaut (nicht kompiliert): alle Hauptfunktionen inkl. Fahrterkennung mit Mitteilung, Rückgängig, Einordnen mit Pflichtangaben, Anlass und Partner zum Antippen, Fahrten zusammenführen, Kilometer aus Route; neues helles Design (Kobalt) nach Projektstandard; Symbol Straßenbuch; Name Kilovia bestätigt. Astra prüft Design v2.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
   "naechstes": "Astra-Ergebnis Design v2 einarbeiten (bis 3 Runden); Video-Lücken 3–5; Prüflauf sobald Wegbuch in der Bau-Liste steht.",
@@ -881,7 +883,7 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-15T01:50:00Z",
+  "aktualisiert": "2026-12-15T02:15:00Z",
   "von": "1 App-Programmierung › Fahrtenbuch (Teil 3, Konto 2)",
   "ergebnisse": [
     {
