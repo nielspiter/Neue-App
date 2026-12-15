@@ -32,7 +32,7 @@ Entwurfsseite 15.12. · Bau erster Stand 19.12. · Prüflauf + Testversion 22.12
 
 ## Offen / für den Nachfolger
 - Vor dem Prüflauf: Wohnidee in `scripts/aktive_apps.txt` (nur Steuerung), App-Eintrag in App Store Connect, Proxy mit Rezept `interior` veröffentlichen.
-- Niederländisch: Store-Texte duzen („je“), App-Texte siezen („u“) – vor der Einreichung angleichen.
+- ✅ 15.12.: Niederländisch angeglichen (Store-Texte jetzt „u“ wie die App).
 - Texte: `qa/strings_gen.py` ist die Quelle aller 8 Sprachen (danach `python3 qa/strings_gen.py`).
 - Quelltext-Wächter meldet 2 Treffer, die nur Wandklar-Tests (DataSheetTests) betreffen; Wohnidee hat diese Tests nicht.
 - Bild der Umgestaltung (Fassung 2) braucht Bild-Ausgang im Proxy (zentrale Aufgabe) + Ja des Inhabers zu laufenden Kosten (Frage `einrichten-bildki`).
@@ -71,3 +71,8 @@ Nächste Schritte:
 3. TestFlight: wartet auf App-Eintrag bei Apple (BITTE an Steuerung c187a6ac auf cznay1). Danach `testflight.yml` für Wohnidee.
 4. Store-Texte gegenlesen lassen (zweites Modell / `qa/frei_llm.py`), Proxy-Rezept beim nächsten Proxy-Veröffentlichen mitnehmen (Steuerung).
 Grenzen: höchstens 3 Bau-Läufe am Tag; reine Text-Stände [skip ci]; Kern nie ändern; Apple-Einreichung nur mit Ja des Inhabers.
+
+## Stand Teil 3 (15.12.2026 ca. 08:00 Wien)
+- ✅ Nr. 2: Profil-Doppelangabe entfernt; Store-Foto „Ergebnis“ mit eigenem gezeichnetem Beispiel-Wohnzimmer (Asset `DemoRoom`, Quelle `marke/beispielbild/demo-room.svg`), Demo-Etikett nur im Bildschirmfoto-Lauf ausgeblendet. **Noch nicht kompiliert** → am 16.12. erster Bau-Lauf, danach Bildschirmfoto-Lauf (Foto 4 + 7 neu).
+- ✅ Nr. 4: Store-Texte 8 Sprachen gegengelesen (Claude-Unter-Agent; freie Modelle hier gesperrt: Netz verbietet groq/mistral/cerebras/nvidia): ~30 Korrekturen, neuer Absatz „Stil aus einem Foto“ + Farbkarte, Datenschutz-Satz nennt Vorbild-Bild; NL auf „u“.
+- Offen: Nr. 1 Astra `frage-logo-wohnidee-2` (noch nicht da); Nr. 3 TestFlight (App-Eintrag bei Apple, Steuerung).
