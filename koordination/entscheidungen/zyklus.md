@@ -2,6 +2,8 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-15 03:20 Wien · NAME: „Calendula“ (Einigung Claude + Astra, Runde 2: Astra 20/25 Platz 1, Claude Platz 1); vorab freigegeben (SOLL 19:40). Markenidee: Ringelblume, lat. calendae = erster Tag des Monats; eigener Rhythmus, ehrlich vorausgesagt. Bundle-ID bleibt com.nielspiter.zyklus. Hürde Marke (Klasse 9) vor Veröffentlichung. · Abstimmung · Apps/Zyklus/entwuerfe/abstimmung.md
+- 2026-12-15 03:20 Wien · DESIGN nach Standard 23:25: hell, Koralle #F2655A (nur Flächen/Markierungen, Text dunkel), Markenzeichen Zykluslineal; Platz 1 Heute a, Eintragen a, Kalender a, Verlauf b, Ich a (Einigung mit Astra), Nachbesserung v3.1 gegen KI-Look. · Abstimmung · Apps/Zyklus/entwuerfe/abstimmung.md
 - 2026-12-14 17:45 Wien · Annahme bestätigt mit neuer Quelle: Preis bleibt 35,99 €/Jahr, 6,99 €/Monat. Korrektur: Clue Plus kostet inzwischen ca. 39,99 $/Jahr (nicht 9 €); Flo US 59,99 $/Jahr, 14,99 $/Monat. Wir liegen unter beiden. · Projekt (Annahme) · Apps/Zyklus/recherche/FUNKTIONEN.md (Preistabelle)
 - 2026-12-14 17:40 Wien · Name muss international sein (SOLL 19:50) → „Zyklusbuch“ fällt durch; Claude-Vorschlag Platz 1 „Calendula“, Symbol Datumsstempel „1“; endgültig nach Abstimmung mit Astra (ohne Rückfrage, SOLL 19:40). · Inhaber-Regel + Projekt · Apps/Zyklus/marke/
 - 2026-12-14 15:40 Wien · Annahme: Preis bleibt 35,99 €/Jahr, 6,99 €/Monat, obwohl Flo laut Video 59,99 $/Jahr nimmt – Grund: Clue (9 €/Jahr) als DE-Umfeld und Vorsprung „gratis viel“; Erhöhung erst nach Messlatten-Prüfung. · Projekt (Annahme) · LEITBILD.md Nachtrag Videos
