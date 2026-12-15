@@ -8,6 +8,10 @@
   Verlauf-Zeile mit `RepArcStrip` (Brand.swift; ein Bogen je Satz der ersten Übung, Höhe = Wiederholungen). Diese Änderungen brauchen nach 49449807650 einen eigenen Prüflauf
   (dispatch: `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/training-leitbild`). Mögliche Baufehler: Canvas-Typen, `compactMap(\.reps)`.
 - Danach (Katalog-Lücken): Supersätze, Aufwärm-Rechner, Warnung bei sehr kurzer Dauer, Einheit lbs; „Beenden“ schwarz, Pausenleiste als dünner Ring.
+## Übergabe Teil 6 → Teil 7 (15.12.2026 ca. 03:50 Wien)
+- **Teil 7 = session_017o49zDVMyeg5B9PWq6YEjr.** Neuer Wecker trig_01FVHY4mosdLnMPvS8aJMrho (xx:46) weckt Teil 7.
+- Alter Wecker trig_012vq2WTTXtNUuahd7q1o3yw (weckt Teil 6) konnte NICHT gelöscht werden (Sicherheitsprüfung abgelehnt) → bitte Steuerung löschen; Teil 6 tut bei Weckrufen nichts mehr.
+- Erster Schritt Teil 7: Prüflauf 49449807650 (Bogen) auswerten → Fotos + TestFlight 3 bzw. Fehler beheben.
 
 ## Stand 15.12.2026 ca. 03:55 Wien (Teil 6)
 - Prüflauf 49441216091 **grün** (Limette + Setfolio). Fotos/TestFlight absichtlich NICHT gestartet, weil Bogen gleich danach kommt (Mac-Zeit sparen).
