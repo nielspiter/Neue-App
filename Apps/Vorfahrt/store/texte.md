@@ -1,82 +1,206 @@
-# App-Store-Texte Etavo (8 Sprachen) – Fassung 1, 14.12.2026
+# App-Store-Texte Etavo (8 Sprachen) – Fassung 2, 15.12.2026
 
-Regeln: ehrlich (nie „amtlich“/„offizieller Fragenkatalog“, solange keine Lizenz – Hürde), Untertitel ≤ 30 Zeichen, Werbetext ≤ 170, Stichwörter ≤ 100.
-Gegenlesen: Astra (frage-store-fuehrerschein-1) und Muttersprachler vor Veröffentlichung. Preis: gratis mit Tagesetappe; „Bis zur Prüfung“ 9,99 € einmalig.
-Hinweis: Fassung 1 ist für Klasse B in Deutschland. In anderen Ländern nur als Übungs-App zum deutschen Stoff anbieten (oder Verkauf zunächst auf DE/AT/CH beschränken – Annahme: DE, AT, CH, weitere Länder im 2. Schritt).
+Fassung 2 = Astra-Gegenlesen (docs/qualitaet/gegenlesen/frage-store-fuehrerschein-1.md auf cznay1) übernommen, plus Kauf-Zeile (was der Einmalkauf
+freischaltet, laut App: unbegrenzt Etappen, Übungsprüfungen, Schild-Fotos). Fassung 1 steht in store/texte-fassung1.md.
+Übernommen: Land + Klasse in Name/Untertitel („in Deutschland“), kein Preis im Text (Apple 2.3.7, je Land andere Preise), keine Bestehens-Versprechen,
+Fehlerpunkte-Regel nicht verkürzt im Text (App zeigt die volle Regel inkl. „zweimal 5 Punkte“), Foto-Satz vorsichtig („wird zur Analyse übertragen“),
+Stichwörter ohne Wiederholung von Name/Untertitel und unter 100 Bytes, NL-Hinweis „Lernsprache ≠ Prüfungssprache“.
+Verworfen: nichts Wesentliches. Offen (Hürden): Muttersprachler-Gegenlesen vor Veröffentlichung; „Bestehens-Chance“ in der App → siehe SOLL.md 15.12.
+Länder: zuerst DE, AT, CH (Annahme), weitere später. pt-PT ist europäisches Portugiesisch (nicht pt-BR). en-GB als Grundfassung, en-US: „license“.
+Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter ≤ 100 Bytes).
 
-## Deutsch
-- Name: Etavo: Führerschein Theorie
-- Untertitel: Täglich üben für Klasse B
-- Werbetext: Jeden Tag eine Etappe bis zur Prüfung: Etavo plant deine Fragen aus deinem Prüfungstermin und zeigt ehrlich, wie gut deine Chancen stehen.
-- Beschreibung:
-  Etavo bringt dich in kleinen Etappen sicher zur Theorieprüfung.
-  • Tagesetappe: Aus deinem Prüfungstermin und deinem Lernstand plant Etavo jeden Tag die passenden Fragen – neue und Wiederholungen.
-  • Lernstrecke: Jede Frage läuft durch vier Abschnitte von „neu“ bis „sicher“. Was du falsch hattest, kommt planmäßig wieder.
-  • Wie in der Prüfung: ankreuzen, Zahlen eintippen, Fehlerpunkte – und danach eine kurze Erklärung mit Paragraf.
-  • Übungsprüfung: 30 Fragen, höchstens 10 Fehlerpunkte, Auswertung nach Themen.
-  • Ehrliche Prüfungsreife: eine Spanne mit Begründung statt grüner Ampel.
-  • Schild-Kamera: Verkehrszeichen fotografieren und erklären lassen (das Foto wird nur dafür übertragen und nicht gespeichert).
-  • Suche, gemerkte Fragen, Zahlenfragen, noch nie gesehene Fragen.
-  • 8 Sprachen, ohne Konto, ohne Werbung. Dein Lernstand bleibt auf deinem iPhone.
-  Hinweis: Etavo enthält eigene Übungsfragen nach dem Prüfungsstoff (StVO, FeV). Es ist kein amtlicher Fragenkatalog.
-  Gratis: Tagesetappe mit 15 Fragen am Tag, eine Übungsprüfung am Tag, Schilder-Übersicht, 3 Schild-Fotos. „Bis zur Prüfung“: einmal 9,99 €, kein Abo.
-- Stichwörter: fahrschule,theorie,prüfung,führerschein klasse b,verkehrszeichen,stvo,fahrprüfung,lernen,übungsbogen
+## Deutsch – de-DE
+- Name: Etavo: Führerschein Klasse B
+- Untertitel: Theorieprüfung in Deutschland
+- Werbetext: Täglich 15 Fragen gratis für die Theorieprüfung in Deutschland. Dein Prüfungstermin und dein Lernstand bestimmen, was du übst.
+- Beschreibung – Einstieg:
+  Du machst deinen Führerschein in Deutschland? Mit Etavo übst du jeden Tag für die Theorieprüfung der Klasse B.
 
-## English
-- Name: Etavo: Driving Theory DE
-- Subtitle: Daily practice for German B
-- Promo: One stage a day until your test: Etavo plans your questions from your exam date and honestly shows how good your chances are.
-- Description:
-  Etavo gets you ready for the German car theory test (class B) in small daily stages.
-  • Daily stage planned from your exam date and progress – new questions and reviews.
-  • Learning track with four sections from "new" to "solid"; mistakes come back on schedule.
-  • Exam-style questions with tick boxes, number input and penalty points, then a short explanation with the legal reference.
-  • Practice exam: 30 questions, max. 10 penalty points, results by topic.
-  • Honest readiness as a range with reasons – no green traffic light.
-  • Sign camera: photograph a traffic sign and get it explained (the photo is only sent for this and not stored).
-  • Search, saved questions, number questions, never-seen questions. 8 languages, no account, no ads. Your progress stays on your iPhone.
-  Note: Etavo contains its own practice questions based on the German test syllabus (StVO, FeV). It is not the official question catalogue.
-  Free: daily stage of 15 questions, one practice exam per day, sign overview, 3 sign photos. "Until the test": one-time €9.99, no subscription.
-- Keywords: driving theory,germany,driving test,license,traffic signs,stvo,practice,learner,car,quiz
+  Etavo verwendet selbst entwickelte Übungsfragen zum deutschen Prüfungsstoff, unter anderem zur StVO und FeV. Die App enthält nicht den amtlichen Fragenkatalog.
+- Beschreibung – Funktionen:
+  Das erwartet dich:
+  • Dein täglicher Lernplan: Etavo wählt anhand deines Prüfungstermins und Lernstands neue Fragen und Wiederholungen aus.
+  • Vier Lernstufen: Fragen, die du falsch beantwortest, kommen gezielt wieder.
+  • Antworten auswählen, Zahlen eingeben und Fehlerpunkte verstehen – mit kurzen Erklärungen und Verweisen auf die Vorschriften.
+  • Übungstests mit 30 Fragen und einer Auswertung nach Themen.
+  • Eine Einschätzung deines Lernstands mit Begründung statt einer einfachen grünen oder roten Ampel.
+  • Fotografiere ein Verkehrszeichen und lass dir seine Bedeutung erklären. Das Foto wird zur Analyse übertragen.
+  • Suche nach Fragen, speichere schwierige Aufgaben und übe gezielt Zahlenfragen.
 
-## Français
-- Nom : Etavo : Code de la route DE
-- Sous-titre : Permis B allemand au quotidien
-- Texte promo : Une étape par jour jusqu’à l’examen : Etavo planifie tes questions selon ta date d’examen et montre honnêtement tes chances.
-- Description : Etavo te prépare à l’examen théorique allemand du permis B par petites étapes quotidiennes. Étape du jour selon ta date d’examen, parcours d’apprentissage en quatre sections, questions comme à l’examen avec points de pénalité et explication courte, examen blanc (30 questions, 10 points max.), préparation honnête sous forme de fourchette, caméra pour panneaux (photo envoyée uniquement pour l’analyse, non conservée). 8 langues, sans compte, sans publicité, progression sur ton iPhone. Questions d’entraînement propres selon le programme allemand (StVO, FeV) – pas le catalogue officiel. Gratuit : 15 questions par jour, un examen blanc par jour. « Jusqu’à l’examen » : 9,99 € une seule fois, sans abonnement.
-- Mots-clés : code de la route,allemagne,permis b,examen théorique,panneaux,auto-école,entraînement,quiz
+  In acht Sprachen verfügbar. Ohne Konto und ohne Werbung. Dein Lernstand bleibt auf deinem iPhone.
+- Beschreibung – Preis:
+  Kostenlos enthalten: 15 Fragen und ein Übungstest pro Tag, die Verkehrszeichenübersicht und drei Fotoanalysen.
 
-## Español
-- Nombre: Etavo: Teórico de conducir DE
-- Subtítulo: Carné B alemán cada día
-- Promo: Una etapa al día hasta el examen: Etavo planifica tus preguntas según la fecha del examen y muestra con honestidad tus opciones.
-- Descripción: Etavo te prepara para el examen teórico alemán del carné B en pequeñas etapas diarias. Etapa del día según tu fecha de examen, recorrido de aprendizaje en cuatro tramos, preguntas como en el examen con puntos de penalización y explicación breve, simulacro (30 preguntas, máx. 10 puntos), preparación honesta como rango, cámara de señales (la foto solo se envía para el análisis y no se guarda). 8 idiomas, sin cuenta, sin anuncios, tu progreso queda en tu iPhone. Preguntas de práctica propias según el temario alemán (StVO, FeV), no el catálogo oficial. Gratis: 15 preguntas al día, un simulacro al día. «Hasta el examen»: 9,99 € una vez, sin suscripción.
-- Palabras clave: teórico,alemania,carné b,examen de conducir,señales,autoescuela,práctica,test
+  „Bis zur Prüfung“: einmaliger In-App-Kauf, kein Abo. Damit übst du ohne Tageslimit: unbegrenzt Fragen, Übungstests und Fotoanalysen.
+- Stichwörter: fahrschule,verkehrszeichen,vorfahrt,stvo,übungsfragen,fehlerpunkte,verkehrsregeln,lernen 
 
-## Italiano
-- Nome: Etavo: Teoria patente DE
-- Sottotitolo: Patente B tedesca ogni giorno
-- Promo: Una tappa al giorno fino all’esame: Etavo pianifica le domande dalla data d’esame e mostra con onestà le tue possibilità.
-- Descrizione: Etavo ti prepara all’esame di teoria tedesco per la patente B in piccole tappe quotidiane. Tappa del giorno dalla data d’esame, percorso in quattro sezioni, domande come all’esame con punti di errore e breve spiegazione, simulazione (30 domande, max. 10 punti), preparazione onesta come intervallo, fotocamera per i cartelli (la foto è inviata solo per l’analisi e non salvata). 8 lingue, nessun account, nessuna pubblicità, progressi sul tuo iPhone. Domande di esercizio proprie secondo il programma tedesco (StVO, FeV), non il catalogo ufficiale. Gratis: 15 domande al giorno, una simulazione al giorno. «Fino all’esame»: 9,99 € una volta, nessun abbonamento.
-- Parole chiave: teoria patente,germania,patente b,esame,segnali stradali,autoscuola,quiz,esercizi
+## English – en-GB
+- Name: Etavo: Driving Test in Germany
+- Untertitel: Car theory practice (Class B)
+- Werbetext: Get 15 free questions a day for the driving theory test in Germany. Etavo picks them based on your test date and how you’re doing.
+- Beschreibung – Einstieg:
+  Taking your driving theory test in Germany? Practise for your Class B car licence with a short session every day.
 
-## Português
-- Nome: Etavo: Código de estrada DE
-- Subtítulo: Carta B alemã todos os dias
-- Promo: Uma etapa por dia até ao exame: a Etavo planeia as tuas perguntas a partir da data do exame e mostra com honestidade as tuas hipóteses.
-- Descrição: A Etavo prepara-te para o exame teórico alemão da carta B em pequenas etapas diárias. Etapa do dia a partir da data do exame, percurso em quatro secções, perguntas como no exame com pontos de penalização e explicação curta, exame de treino (30 perguntas, máx. 10 pontos), preparação honesta como intervalo, câmara de sinais (a foto só é enviada para a análise e não é guardada). 8 idiomas, sem conta, sem anúncios, progresso no teu iPhone. Perguntas de treino próprias segundo o programa alemão (StVO, FeV), não o catálogo oficial. Grátis: 15 perguntas por dia, um exame de treino por dia. «Até ao exame»: 9,99 € uma vez, sem subscrição.
-- Palavras-chave: código,alemanha,carta b,exame teórico,sinais,escola de condução,treino,quiz
+  Etavo uses its own practice questions based on the German test syllabus, including the StVO and FeV. It does not include the official question bank.
+- Beschreibung – Funktionen:
+  What you can do with Etavo:
+  • Follow a daily study plan based on your test date and progress.
+  • Work through four learning stages and revisit questions you got wrong.
+  • Practise multiple-choice and numerical questions, with short explanations and references to German traffic law.
+  • Take 30-question mock tests and review your results by topic.
+  • See how prepared you are, with an explanation of your estimated level.
+  • Take a photo of a road sign to find out what it means. The photo is sent for analysis.
+  • Search for questions, save difficult ones and practise numerical questions separately.
 
-## Nederlands
-- Naam: Etavo: Rijtheorie Duitsland
-- Ondertitel: Dagelijks oefenen voor B (DE)
-- Promo: Elke dag een etappe tot je examen: Etavo plant je vragen vanaf je examendatum en laat eerlijk zien hoe groot je kans is.
-- Beschrijving: Etavo bereidt je in kleine dagelijkse etappes voor op het Duitse theorie-examen rijbewijs B. Dagetappe vanaf je examendatum, leertraject in vier delen, vragen zoals op het examen met foutpunten en korte uitleg, proefexamen (30 vragen, max. 10 punten), eerlijke examenrijpheid als bandbreedte, bordcamera (de foto wordt alleen hiervoor verstuurd en niet bewaard). 8 talen, geen account, geen reclame, voortgang op je iPhone. Eigen oefenvragen volgens de Duitse examenstof (StVO, FeV), niet de officiële vragenlijst. Gratis: 15 vragen per dag, één proefexamen per dag. „Tot het examen”: eenmalig € 9,99, geen abonnement.
-- Trefwoorden: rijtheorie,duitsland,rijbewijs b,theorie-examen,verkeersborden,rijschool,oefenen,quiz
+  Available in eight languages. No account, no ads. Your progress stays on your iPhone.
+- Beschreibung – Preis:
+  Free: 15 questions and one mock test a day, a road sign guide and three photo analyses.
 
-## Polski
-- Nazwa: Etavo: Teoria prawa jazdy DE
-- Podtytuł: Codziennie do prawa jazdy B
-- Promo: Jeden etap dziennie aż do egzaminu: Etavo planuje pytania według daty egzaminu i uczciwie pokazuje twoje szanse.
-- Opis: Etavo przygotowuje do niemieckiego egzaminu teoretycznego na kategorię B małymi codziennymi etapami. Etap dnia według daty egzaminu, trasa nauki w czterech odcinkach, pytania jak na egzaminie z punktami karnymi i krótkim wyjaśnieniem, egzamin próbny (30 pytań, maks. 10 punktów), uczciwa gotowość jako przedział, kamera znaków (zdjęcie jest wysyłane tylko do analizy i nie jest zapisywane). 8 języków, bez konta, bez reklam, postępy na twoim iPhonie. Własne pytania ćwiczeniowe według niemieckiego programu (StVO, FeV), nie oficjalny katalog. Za darmo: 15 pytań dziennie, jeden egzamin próbny dziennie. „Do egzaminu”: jednorazowo 9,99 €, bez subskrypcji.
-- Słowa kluczowe: teoria,niemcy,prawo jazdy b,egzamin,znaki drogowe,szkoła jazdy,ćwiczenia,quiz
+  “Until the Test” is a one-time in-app purchase. No subscription. It removes the daily limits: unlimited questions, mock tests and photo analyses.
+- Stichwörter: licence,road signs,traffic rules,mock exam,learner,quiz,right of way,stvo,penalty points,questions 
+
+## Français – fr-FR
+- Name: Etavo : Permis B en Allemagne
+- Untertitel: Révise le code de la route
+- Werbetext: Tu passes le permis B en Allemagne ? Révise gratuitement avec 15 questions par jour, choisies en fonction de ta date d’examen et de tes progrès.
+- Beschreibung – Einstieg:
+  Tu prépares le permis B en Allemagne ? Avec Etavo, révise un peu chaque jour pour l’examen théorique.
+
+  Etavo propose ses propres questions d’entraînement, conçues à partir du programme allemand, notamment du StVO et de la FeV. L’application ne contient pas la banque officielle de questions.
+- Beschreibung – Funktionen:
+  Avec Etavo, tu peux :
+  • Suivre un programme de révision adapté à la date de ton examen et à tes progrès.
+  • Avancer en quatre étapes et revoir les questions qui t’ont posé problème.
+  • T’entraîner avec des questions à choix multiple ou à réponse chiffrée et comprendre tes erreurs grâce à de courtes explications.
+  • Passer des examens blancs de 30 questions et consulter tes résultats par thème.
+  • Obtenir une estimation de ton niveau de préparation et comprendre sur quoi elle repose.
+  • Photographier un panneau pour découvrir sa signification. La photo est envoyée pour analyse.
+
+  Disponible en huit langues, sans compte ni publicité. Ta progression reste sur ton iPhone.
+- Beschreibung – Preis:
+  Gratuit : 15 questions et un examen blanc par jour, un guide des panneaux et trois analyses de photos.
+
+  « Jusqu’à l’examen » : un achat intégré unique, sans abonnement. Il supprime les limites quotidiennes : questions, examens blancs et analyses de photos en illimité.
+- Stichwörter: examen théorique,auto-école,panneaux,priorités,quiz,signalisation,conduite,série,entraînement 
+
+## Español – es-ES
+- Name: Etavo: Permiso B en Alemania
+- Untertitel: Prepara el examen teórico
+- Werbetext: ¿Vas a sacarte el permiso B en Alemania? Practica gratis con 15 preguntas al día. Etavo las elige según la fecha de tu examen y tus resultados.
+- Beschreibung – Einstieg:
+  ¿Quieres sacarte el permiso B en Alemania? Con Etavo puedes preparar el examen teórico practicando un poco cada día.
+
+  Etavo utiliza preguntas de elaboración propia basadas en el temario alemán, incluidas las normas StVO y FeV. No contiene el banco oficial de preguntas.
+- Beschreibung – Funktionen:
+  Con Etavo puedes:
+  • Seguir un plan de estudio adaptado a la fecha de tu examen y a tus resultados.
+  • Avanzar en cuatro etapas y volver a practicar las preguntas que has fallado.
+  • Resolver preguntas de opción múltiple y de respuesta numérica, con explicaciones breves y referencias a la normativa alemana.
+  • Hacer simulacros de 30 preguntas y consultar tus resultados por temas.
+  • Ver una estimación de tu nivel de preparación y entender cómo se calcula.
+  • Hacer una foto de una señal de tráfico para descubrir qué significa. La foto se envía para su análisis.
+
+  Disponible en ocho idiomas, sin cuenta y sin anuncios. Tu progreso se guarda en tu iPhone.
+- Beschreibung – Preis:
+  Gratis: 15 preguntas y un simulacro al día, una guía de señales de tráfico y tres análisis de fotos.
+
+  «Hasta el examen»: una única compra dentro de la app, sin suscripción. Elimina los límites diarios: preguntas, simulacros y análisis de fotos sin límite.
+- Stichwörter: carné,conducir,autoescuela,test,señales,tráfico,simulacro,prioridad,normas,coche,preguntas 
+
+## Italiano – it-IT
+- Name: Etavo: Patente B in Germania
+- Untertitel: Quiz per l’esame di teoria
+- Werbetext: Prendi la patente B in Germania? Allenati gratis con 15 domande al giorno. Etavo le sceglie in base alla data dell’esame e ai tuoi progressi.
+- Beschreibung – Einstieg:
+  Vuoi prendere la patente B in Germania? Con Etavo ti prepari all’esame di teoria esercitandoti un po’ ogni giorno.
+
+  Etavo propone domande create appositamente per l’app sulla base del programma d’esame tedesco, comprese le norme StVO e FeV. Non contiene la banca dati ufficiale dei quiz.
+- Beschreibung – Funktionen:
+  Con Etavo puoi:
+  • Seguire un piano di studio personalizzato in base alla data dell’esame e ai tuoi progressi.
+  • Avanzare in quattro fasi e ripassare le domande a cui hai risposto in modo errato.
+  • Esercitarti con domande a scelta multipla e a risposta numerica, con brevi spiegazioni e riferimenti alle norme tedesche.
+  • Fare simulazioni d’esame da 30 domande e consultare i risultati per argomento.
+  • Vedere una stima del tuo livello di preparazione e capire su cosa si basa.
+  • Fotografare un segnale stradale per scoprirne il significato. La foto viene inviata per l’analisi.
+
+  Disponibile in otto lingue, senza account e senza pubblicità. I tuoi progressi restano sul tuo iPhone.
+- Beschreibung – Preis:
+  Gratis: 15 domande e una simulazione al giorno, una guida ai segnali stradali e tre analisi di foto.
+
+  «Fino all’esame»: un unico acquisto in-app, senza abbonamento. Elimina i limiti giornalieri: domande, simulazioni e analisi di foto senza limiti.
+- Stichwörter: autoscuola,segnali stradali,precedenza,simulazione,domande,codice della strada,esercizi,guida 
+
+## Português – pt-PT
+- Name: Etavo: Carta B na Alemanha
+- Untertitel: Pratica para o exame de código
+- Werbetext: Vais tirar a carta na Alemanha? Treina com 15 perguntas grátis por dia, escolhidas de acordo com a data do exame e o teu progresso.
+- Beschreibung – Einstieg:
+  Vais tirar a carta de condução da categoria B na Alemanha? Com a Etavo, podes preparar-te para o exame de código um pouco todos os dias.
+
+  A Etavo utiliza perguntas próprias, elaboradas com base no programa do exame alemão, incluindo os regulamentos StVO e FeV. A aplicação não contém o banco oficial de perguntas.
+- Beschreibung – Funktionen:
+  Com a Etavo, podes:
+  • Seguir um plano de estudo adaptado à data do exame e ao teu progresso.
+  • Avançar em quatro etapas e voltar a praticar as perguntas a que respondeste incorretamente.
+  • Resolver perguntas de escolha múltipla e de resposta numérica, com explicações breves e referências à legislação alemã.
+  • Fazer testes de 30 perguntas e consultar os resultados por tema.
+  • Ver uma estimativa do teu nível de preparação e perceber como é calculada.
+  • Fotografar um sinal de trânsito para saber o que significa. A fotografia é enviada para análise.
+
+  Disponível em oito línguas, sem conta e sem publicidade. O teu progresso fica guardado no teu iPhone.
+- Beschreibung – Preis:
+  Grátis: 15 perguntas e um teste por dia, um guia de sinais de trânsito e três análises de fotografias.
+
+  «Até ao exame»: uma única compra na aplicação, sem subscrição. Remove os limites diários: perguntas, testes e análises de fotografias sem limite.
+- Stichwörter: condução,escola,sinais,trânsito,testes,teórico,prioridade,simulação,perguntas,estrada 
+
+## Nederlands – nl-NL
+- Name: Etavo: Duits rijbewijs B
+- Untertitel: Oefen voor je theorie-examen
+- Werbetext: Doe je theorie-examen in Duitsland? Oefen gratis met 15 vragen per dag. Etavo kiest ze op basis van je examendatum en je voortgang.
+- Beschreibung – Einstieg:
+  Wil je in Duitsland je rijbewijs B halen? Met Etavo oefen je elke dag voor het Duitse theorie-examen.
+
+  Etavo gebruikt zelfgemaakte oefenvragen op basis van de Duitse examenstof, waaronder de StVO en de FeV. De app bevat niet de officiële vragenbank.
+
+  Je kunt in het Nederlands oefenen. Dat betekent niet dat je het examen in het Nederlands kunt afleggen.
+- Beschreibung – Funktionen:
+  Met Etavo kun je:
+  • Een dagelijks leerplan volgen dat past bij je examendatum en je voortgang.
+  • In vier stappen leren en vragen die je fout had opnieuw oefenen.
+  • Meerkeuzevragen en vragen met een getal als antwoord oefenen, met korte uitleg en verwijzingen naar de Duitse verkeersregels.
+  • Proefexamens van 30 vragen maken en je resultaten per onderwerp bekijken.
+  • Zien hoe goed je bent voorbereid en waarop die inschatting is gebaseerd.
+  • Een verkeersbord fotograferen om te ontdekken wat het betekent. De foto wordt voor analyse verstuurd.
+
+  Beschikbaar in acht talen, zonder account en zonder advertenties. Je voortgang blijft op je iPhone.
+- Beschreibung – Preis:
+  Gratis: 15 vragen en één proefexamen per dag, een overzicht van verkeersborden en drie fotoanalyses.
+
+  ‘Tot het examen’: een eenmalige in-app aankoop, geen abonnement. Daarmee vervallen de daglimieten: onbeperkt vragen, proefexamens en fotoanalyses.
+- Stichwörter: duitsland,autotheorie,verkeersborden,voorrang,rijschool,proefexamen,verkeersregels,quiz 
+
+## Polski – pl-PL
+- Name: Etavo: Prawo jazdy w Niemczech
+- Untertitel: Egzamin teoretyczny kat. B
+- Werbetext: Zdajesz egzamin na prawo jazdy w Niemczech? Codziennie dostajesz 15 pytań za darmo. Etavo dobiera je do terminu egzaminu i Twoich postępów.
+- Beschreibung – Einstieg:
+  Chcesz zdobyć prawo jazdy kategorii B w Niemczech? Z Etavo możesz codziennie przygotowywać się do egzaminu teoretycznego.
+
+  Etavo zawiera autorskie pytania opracowane na podstawie niemieckiego zakresu materiału egzaminacyjnego, w tym przepisów StVO i FeV. Aplikacja nie zawiera oficjalnej bazy pytań egzaminacyjnych.
+- Beschreibung – Funktionen:
+  Z Etavo możesz:
+  • Uczyć się według planu dopasowanego do terminu egzaminu i Twoich postępów.
+  • Przechodzić przez cztery etapy nauki i wracać do pytań, które sprawiły Ci trudność.
+  • Rozwiązywać pytania wielokrotnego wyboru i zadania wymagające wpisania liczby. Krótkie wyjaśnienia pomogą Ci zrozumieć błędy.
+  • Rozwiązywać egzaminy próbne składające się z 30 pytań i sprawdzać wyniki według tematów.
+  • Sprawdzić swój poziom przygotowania i dowiedzieć się, na czym opiera się ta ocena.
+  • Zrobić zdjęcie znaku drogowego i poznać jego znaczenie. Zdjęcie jest przesyłane do analizy.
+
+  Aplikacja jest dostępna w ośmiu językach, bez konta i bez reklam. Twoje postępy są zapisywane na Twoim iPhonie.
+- Beschreibung – Preis:
+  Za darmo: 15 pytań i jeden egzamin próbny dziennie, przegląd znaków drogowych oraz trzy analizy zdjęć.
+
+  „Do egzaminu” to jednorazowy zakup w aplikacji, bez subskrypcji. Znosi dzienne limity: bez ograniczeń pytania, egzaminy próbne i analizy zdjęć.
+- Stichwörter: testy,znaki drogowe,pierwszeństwo,przepisy,szkoła,ćwiczenia,próbny,pytania,ruch,quiz 

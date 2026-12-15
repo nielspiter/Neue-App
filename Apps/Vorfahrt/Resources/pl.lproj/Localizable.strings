@@ -153,9 +153,9 @@
 "today.leg" = "Etap %ld";
 "today.minutes" = "ok. %ld minut · tyle, co jazda autobusem";
 "today.noDate" = "Brak terminu egzaminu";
-"today.passChance" = "szansy na zdanie";
+"today.passChance" = "szacowana gotowość";
 "today.questions" = "%ld pytań";
-"today.range.a11y" = "Szansa zdania między %ld a %ld procent";
+"today.range.a11y" = "Szacowana gotowość między %ld a %ld procent";
 "today.readiness" = "Gotowość";
 "today.reason" = "Dlaczego: %@ jeszcze słabo (%ld niepewnych), zdane %ld z %ld egzaminów próbnych.";
 "today.reason.none" = "Brak odpowiedzi – dlatego przedział jest szeroki.";

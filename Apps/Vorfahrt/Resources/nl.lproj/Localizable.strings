@@ -153,9 +153,9 @@
 "today.leg" = "Etappe %ld";
 "today.minutes" = "ca. %ld minuten · past in één busrit";
 "today.noDate" = "Geen examendatum";
-"today.passChance" = "slagingskans";
+"today.passChance" = "geschatte examenrijpheid";
 "today.questions" = "%ld vragen";
-"today.range.a11y" = "Slagingskans tussen %ld en %ld procent";
+"today.range.a11y" = "Geschatte examenrijpheid tussen %ld en %ld procent";
 "today.readiness" = "Examenrijpheid";
 "today.reason" = "Waarom: %@ nog wankel (%ld onzeker), %ld van %ld proefexamens gehaald.";
 "today.reason.none" = "Nog geen antwoorden – daarom is de marge breed.";

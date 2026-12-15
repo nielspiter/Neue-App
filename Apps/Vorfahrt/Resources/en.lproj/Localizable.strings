@@ -153,9 +153,9 @@
 "today.leg" = "Stage %ld";
 "today.minutes" = "about %ld minutes · fits one bus ride";
 "today.noDate" = "No exam date";
-"today.passChance" = "chance to pass";
+"today.passChance" = "estimated readiness";
 "today.questions" = "%ld questions";
-"today.range.a11y" = "Chance to pass between %ld and %ld percent";
+"today.range.a11y" = "Estimated readiness between %ld and %ld percent";
 "today.readiness" = "Exam readiness";
 "today.reason" = "Why: %@ still shaky (%ld shaky), %ld of %ld practice exams passed.";
 "today.reason.none" = "No answers yet – so the range is wide.";

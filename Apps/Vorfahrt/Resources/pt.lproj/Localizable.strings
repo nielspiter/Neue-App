@@ -153,9 +153,9 @@
 "today.leg" = "Etapa %ld";
 "today.minutes" = "cerca de %ld minutos · cabe numa viagem de autocarro";
 "today.noDate" = "Sem data de exame";
-"today.passChance" = "de passar";
+"today.passChance" = "preparação estimada";
 "today.questions" = "%ld perguntas";
-"today.range.a11y" = "Probabilidade de passar entre %ld e %ld por cento";
+"today.range.a11y" = "Preparação estimada entre %ld e %ld por cento";
 "today.readiness" = "Preparação";
 "today.reason" = "Porquê: %@ ainda frágil (%ld inseguras), %ld de %ld exames de treino aprovados.";
 "today.reason.none" = "Ainda sem respostas – por isso o intervalo é largo.";

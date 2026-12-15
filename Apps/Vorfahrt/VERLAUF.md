@@ -12,3 +12,4 @@
 | 15.12.2026 ~00:50 | 2 | (Fortsetzung Teil 3) | 160 Fragen; helle Entwürfe Fassung 2, Platz 1 „Etappe“ eingebaut (Nata Sans); Prüflauf 49405825338 |
 | 15.12.2026 ~03:20 | 2 | (Wecker) | Prüflauf grün; TestFlight braucht App-Eintrag (Aufgabe an Sie); Namensrunde 3 (Zebro kollidiert); Astra-Entwürfe v2 im Blindvergleich |
 | 15.12.2026 ~03:45 | 2 | (Fortsetzung) | Blindbewertung Entwürfe v2 (Claude); Astra-Blindrunde eingereiht; Übergabe an Teil 4 |
+| 15.12.2026 ~04:15 | 2 | (Teil 4 übernimmt) | Store-Texte Fassung 2 nach Astra-Gegenlesen (8 Sprachen); „Bestehens-Chance“ → „Prüfungsreife (Schätzung)“ |

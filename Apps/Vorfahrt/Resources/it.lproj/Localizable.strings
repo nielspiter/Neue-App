@@ -153,9 +153,9 @@
 "today.leg" = "Tappa %ld";
 "today.minutes" = "circa %ld minuti · basta un viaggio in autobus";
 "today.noDate" = "Nessuna data d’esame";
-"today.passChance" = "di passare";
+"today.passChance" = "preparazione stimata";
 "today.questions" = "%ld domande";
-"today.range.a11y" = "Probabilità di passare tra %ld e %ld per cento";
+"today.range.a11y" = "Preparazione stimata tra %ld e %ld per cento";
 "today.readiness" = "Preparazione";
 "today.reason" = "Perché: %@ ancora incerto (%ld incerte), %ld esami di prova superati su %ld.";
 "today.reason.none" = "Ancora nessuna risposta: per questo l’intervallo è ampio.";

@@ -153,9 +153,9 @@
 "today.leg" = "Etappe %ld";
 "today.minutes" = "ca. %ld Minuten · passt in eine Busfahrt";
 "today.noDate" = "Kein Prüfungstermin";
-"today.passChance" = "Bestehens-Chance";
+"today.passChance" = "Prüfungsreife (Schätzung)";
 "today.questions" = "%ld Fragen";
-"today.range.a11y" = "Bestehens-Chance zwischen %ld und %ld Prozent";
+"today.range.a11y" = "Geschätzte Prüfungsreife zwischen %ld und %ld Prozent";
 "today.readiness" = "Prüfungsreife";
 "today.reason" = "Warum: %@ noch wackelig (%ld unsicher), %ld von %ld Übungsprüfungen bestanden.";
 "today.reason.none" = "Noch keine Antworten – die Spanne ist darum breit.";

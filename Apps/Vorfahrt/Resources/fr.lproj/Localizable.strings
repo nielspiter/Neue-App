@@ -153,9 +153,9 @@
 "today.leg" = "Étape %ld";
 "today.minutes" = "env. %ld minutes · le temps d’un trajet en bus";
 "today.noDate" = "Pas de date d’examen";
-"today.passChance" = "chance de réussite";
+"today.passChance" = "préparation estimée";
 "today.questions" = "%ld questions";
-"today.range.a11y" = "Chance de réussite entre %ld et %ld pour cent";
+"today.range.a11y" = "Préparation estimée entre %ld et %ld pour cent";
 "today.readiness" = "Prêt pour l’examen ?";
 "today.reason" = "Pourquoi : %@ encore fragile (%ld incertaines), %ld examens blancs réussis sur %ld.";
 "today.reason.none" = "Pas encore de réponses – la fourchette est donc large.";

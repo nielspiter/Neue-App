@@ -153,9 +153,9 @@
 "today.leg" = "Etapa %ld";
 "today.minutes" = "unos %ld minutos · cabe en un viaje en bus";
 "today.noDate" = "Sin fecha de examen";
-"today.passChance" = "de aprobar";
+"today.passChance" = "preparación estimada";
 "today.questions" = "%ld preguntas";
-"today.range.a11y" = "Probabilidad de aprobar entre %ld y %ld por ciento";
+"today.range.a11y" = "Preparación estimada entre %ld y %ld por ciento";
 "today.readiness" = "Preparación";
 "today.reason" = "Por qué: %@ aún flojo (%ld inseguras), %ld de %ld exámenes de prueba aprobados.";
 "today.reason.none" = "Aún sin respuestas: por eso el rango es amplio.";

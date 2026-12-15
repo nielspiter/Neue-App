@@ -25,6 +25,12 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker �
   Neuer Prüflauf 49390977284 (Lauf-Zweig neu gesetzt) prüft das. Nächste Runde laut SOLL 9c: Freitextsuche, Abgabe-Sperre, Kurz-Tipp.
 - Astra: kein Ergebnis für frage-name-fuehrerschein-1 / frage-design-fuehrerschein-entwurf-1 bisher; nur dispatchen, wenn kein Konzept-Gegenlesen läuft.
 
+## Stand Teil 4 (15.12. ~04:15 Wien)
+- Punkt 4 erledigt: Store-Texte **Fassung 2** (store/texte.md; alt: store/texte-fassung1.md) nach Astra-Gegenlesen: „in Deutschland“ + Klasse B im Namen,
+  kein Preis im Text, keine Bestehens-Versprechen, Kauf-Zeile (Einmalkauf hebt Tageslimits auf), Stichwörter < 100 Bytes, NL-Hinweis Prüfungssprache.
+- In der App: „Bestehens-Chance“ → „Prüfungsreife (Schätzung)“ in 8 Sprachen (Astra 3.4: unvalidierte Bestehens-Wahrscheinlichkeit nicht versprechen).
+- Offen wie unten: 1 TestFlight (wartet auf App-Eintrag), 2 Design v2 (wartet auf Astra), 3 Name Runde 3 (wartet auf Astra).
+
 ## Für den Nachfolger „… (Teil 4)“ (Stand 15.12. ~03:45 Wien)
 Lies zuerst diesen Abschnitt und „Stand Teil 3“ darunter. Arbeitsbaum für cznay1: eigener git worktree (fetch + rebase, [skip ci]); Konflikte in
 anfrage.txt/an-steuerung.md: beide Seiten behalten. Commits auf dem App-Zweig immer mit Pfadangabe (git commit -- Apps/Vorfahrt), weil Helfer parallel arbeiten.
