@@ -734,6 +734,7 @@
 "stats.free" = "Ganzer Zeitraum gratis, ohne Abo.";
 "workout.replace" = "Übung tauschen";
 "plates.title" = "Scheibenrechner";
+"warmup.add" = "Aufwärmsätze einfügen";
 "plates.target" = "Zielgewicht";
 "plates.bar" = "Stange";
 "plates.bar.kg" = "Stange %@ kg";

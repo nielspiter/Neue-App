@@ -734,6 +734,7 @@
 "stats.free" = "Tutto lo storico gratis, senza abbonamento.";
 "workout.replace" = "Sostituisci esercizio";
 "plates.title" = "Calcolatore dischi";
+"warmup.add" = "Aggiungi serie di riscaldamento";
 "plates.target" = "Peso obiettivo";
 "plates.bar" = "Bilanciere";
 "plates.bar.kg" = "Bilanciere %@ kg";

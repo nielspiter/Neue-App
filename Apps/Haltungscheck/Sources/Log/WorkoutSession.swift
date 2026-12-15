@@ -107,6 +107,15 @@ final class WorkoutSession {
         current?.entries[e] = LoggedExercise(liftID: liftID, sets: sets.isEmpty ? [LoggedSet()] : sets, targetReps: old.targetReps)
     }
 
+    /// Aufwärmsätze vor die Arbeitssätze setzen (nur, wenn die Übung noch keine hat).
+    func addWarmups(to entry: UUID, workKg: Double, bar: Double, step: Double) {
+        guard let e = index(of: entry), let sets = current?.entries[e].sets,
+              !sets.contains(where: { $0.kind == .warmup }) else { return }
+        let warmups = LogMath.warmupSets(workKg: workKg, bar: bar, step: step)
+        guard !warmups.isEmpty else { return }
+        current?.entries[e].sets.insert(contentsOf: warmups, at: 0)
+    }
+
     /// Beim Beenden: alle Sätze mit eingetragenen Wiederholungen als erledigt zählen.
     func completeFilledSets() {
         guard let entries = current?.entries else { return }

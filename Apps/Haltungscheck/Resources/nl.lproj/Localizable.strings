@@ -734,6 +734,7 @@
 "stats.free" = "Volledige geschiedenis gratis, zonder abonnement.";
 "workout.replace" = "Oefening vervangen";
 "plates.title" = "Schijvencalculator";
+"warmup.add" = "Opwarmsets toevoegen";
 "plates.target" = "Doelgewicht";
 "plates.bar" = "Stang";
 "plates.bar.kg" = "Stang %@ kg";

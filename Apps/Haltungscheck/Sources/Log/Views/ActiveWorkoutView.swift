@@ -334,6 +334,12 @@ struct ActiveWorkoutView: View {
                 Button { replacing = entry } label: { Label(T("workout.replace"), systemImage: "arrow.triangle.2.circlepath") }
                 if lift.equipment == .barbell || lift.equipment == .ezBar {
                     Button { platesFor = entry } label: { Label(T("plates.title"), systemImage: "circle.circle") }
+                    if let work = entry.sets.filter({ $0.kind.isWorking }).compactMap(\.kg).max(),
+                       !entry.sets.contains(where: { $0.kind == .warmup }) {
+                        Button {
+                            session.addWarmups(to: entry.id, workKg: work, bar: lift.equipment == .ezBar ? 10 : 20, step: lift.increment)
+                        } label: { Label(T("warmup.add"), systemImage: "flame") }
+                    }
                 }
                 Button { session.move(entry: entry.id, by: -1) } label: { Label(T("workout.up"), systemImage: "arrow.up") }
                 Button { session.move(entry: entry.id, by: 1) } label: { Label(T("workout.down"), systemImage: "arrow.down") }

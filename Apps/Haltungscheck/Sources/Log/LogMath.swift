@@ -236,6 +236,22 @@ enum LogMath {
         return (result, max(0, (left * 100).rounded() / 100))
     }
 
+    // MARK: Aufwärmsätze
+
+    /// Aufwärmsätze vor einem Arbeitsgewicht (wie Strongs Aufwärm-Rechner): leere Stange × 10, dann 40 % × 5, 60 % × 3, 80 % × 2,
+    /// abgerundet auf `step`; nur Gewichte zwischen Stange und Arbeitsgewicht, ohne Doppelte.
+    static func warmupSets(workKg: Double, bar: Double, step: Double) -> [LoggedSet] {
+        guard workKg > bar else { return [] }
+        let step = step > 0 ? step : 2.5
+        var result = [LoggedSet(kind: .warmup, kg: bar, reps: 10)]
+        for (share, reps) in [(0.4, 5), (0.6, 3), (0.8, 2)] {
+            let kg = (workKg * share / step).rounded(.down) * step
+            guard kg > (result.last?.kg ?? bar), kg < workKg else { continue }
+            result.append(LoggedSet(kind: .warmup, kg: kg, reps: reps))
+        }
+        return result
+    }
+
     // MARK: Freies Training als Routine
 
     /// Routine aus einem gespeicherten Training: je Übung Zahl der Arbeitssätze, Wiederholungen und Gewicht des letzten Arbeitssatzes.

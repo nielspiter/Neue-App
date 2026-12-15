@@ -734,6 +734,7 @@
 "stats.free" = "Cała historia za darmo, bez subskrypcji.";
 "workout.replace" = "Zamień ćwiczenie";
 "plates.title" = "Kalkulator talerzy";
+"warmup.add" = "Dodaj serie rozgrzewkowe";
 "plates.target" = "Docelowy ciężar";
 "plates.bar" = "Gryf";
 "plates.bar.kg" = "Gryf %@ kg";

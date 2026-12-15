@@ -7,7 +7,9 @@
 - **Neu, NICHT kompiliert (Commit [skip ci], nach 47636ab0):** Fokus-Karte zeigt Sätze als Bögen (`SetDots` → Bögen, `SetArc` in ActiveWorkoutView.swift: erledigt Tinte + Wdh., aktuell gestrichelt Orange, offen graue Linie);
   Verlauf-Zeile mit `RepArcStrip` (Brand.swift; ein Bogen je Satz der ersten Übung, Höhe = Wiederholungen). Diese Änderungen brauchen nach 49449807650 einen eigenen Prüflauf
   (dispatch: `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/training-leitbild`). Mögliche Baufehler: Canvas-Typen, `compactMap(\.reps)`.
-- Danach (Katalog-Lücken): Supersätze, Aufwärm-Rechner, Warnung bei sehr kurzer Dauer, Einheit lbs; „Beenden“ schwarz, Pausenleiste als dünner Ring.
+- **Aufwärm-Rechner** (NICHT kompiliert): Menü der Fokus-Karte „Aufwärmsätze einfügen“ (Langhantel/SZ): Stange × 10, 40 % × 5, 60 % × 3, 80 % × 2 vor die Arbeitssätze
+  (`LogMath.warmupSets`, `WorkoutSession.addWarmups`, Text `warmup.add` 8 Sprachen, Test `testWarmupSets`).
+- Danach (Katalog-Lücken): Supersätze, Warnung bei sehr kurzer Dauer, Einheit lbs; „Beenden“ schwarz, Pausenleiste als dünner Ring.
 ## Übergabe Teil 6 → Teil 7 (15.12.2026 ca. 03:50 Wien)
 - **Teil 7 = session_017o49zDVMyeg5B9PWq6YEjr.** Neuer Wecker trig_01FVHY4mosdLnMPvS8aJMrho (xx:46) weckt Teil 7.
 - Alter Wecker trig_012vq2WTTXtNUuahd7q1o3yw (weckt Teil 6) konnte NICHT gelöscht werden (Sicherheitsprüfung abgelehnt) → bitte Steuerung löschen; Teil 6 tut bei Weckrufen nichts mehr.

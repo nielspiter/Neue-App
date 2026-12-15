@@ -734,6 +734,7 @@
 "stats.free" = "Todo o histórico grátis, sem assinatura.";
 "workout.replace" = "Trocar exercício";
 "plates.title" = "Calculadora de anilhas";
+"warmup.add" = "Adicionar séries de aquecimento";
 "plates.target" = "Peso-alvo";
 "plates.bar" = "Barra";
 "plates.bar.kg" = "Barra %@ kg";

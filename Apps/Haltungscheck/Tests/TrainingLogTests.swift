@@ -137,6 +137,15 @@ final class TrainingLogTests: XCTestCase {
         XCTAssertEqual(LogMath.platesPerSide(target: 21, bar: 20).rest, 0.5)
     }
 
+    func testWarmupSets() {
+        let sets = LogMath.warmupSets(workKg: 100, bar: 20, step: 2.5)
+        XCTAssertEqual(sets.map(\.kg), [20, 40, 60, 80])
+        XCTAssertEqual(sets.map(\.reps), [10, 5, 3, 2])
+        XCTAssertTrue(sets.allSatisfy { $0.kind == .warmup && !$0.done })
+        XCTAssertEqual(LogMath.warmupSets(workKg: 30, bar: 20, step: 2.5).map(\.kg), [20, 22.5])
+        XCTAssertTrue(LogMath.warmupSets(workKg: 20, bar: 20, step: 2.5).isEmpty)
+    }
+
     func testReplaceKeepsSetCountAndClearsValues() {
         let session = WorkoutSession()
         session.discard()

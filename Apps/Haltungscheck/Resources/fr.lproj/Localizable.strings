@@ -734,6 +734,7 @@
 "stats.free" = "Tout l'historique gratuit, sans abonnement.";
 "workout.replace" = "Remplacer l’exercice";
 "plates.title" = "Calculateur de disques";
+"warmup.add" = "Ajouter des séries d'échauffement";
 "plates.target" = "Poids visé";
 "plates.bar" = "Barre";
 "plates.bar.kg" = "Barre %@ kg";

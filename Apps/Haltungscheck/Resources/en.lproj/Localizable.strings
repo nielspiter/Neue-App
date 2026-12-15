@@ -734,6 +734,7 @@
 "stats.free" = "Full history free, no subscription.";
 "workout.replace" = "Replace exercise";
 "plates.title" = "Plate calculator";
+"warmup.add" = "Add warm-up sets";
 "plates.target" = "Target weight";
 "plates.bar" = "Bar";
 "plates.bar.kg" = "Bar %@ kg";

@@ -2,7 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis. Die jüngste Anweisung zum Projekt gilt.
 
-- 15.12. 04:05 · Konto 2 (Teil 7) · Startsatz „Lies Apps/Haltungscheck/UEBERGABE.md … und mach weiter … Erster Schritt: Prüflauf 49449807650 auswerten“ · Ergebnis: Prüflauf wartet noch auf Mac; Wecker zeigt auf Teil 7; Sätze in der Fokus-Karte und im Verlauf als Bögen (Markenzeichen Bogen), nicht kompiliert
+- 15.12. 04:05 · Konto 2 (Teil 7) · Startsatz „Lies Apps/Haltungscheck/UEBERGABE.md … und mach weiter … Erster Schritt: Prüflauf 49449807650 auswerten“ · Ergebnis: Prüflauf wartet noch auf Mac; Wecker zeigt auf Teil 7; Sätze in der Fokus-Karte und im Verlauf als Bögen (Markenzeichen Bogen); Aufwärm-Rechner (wie Strong) mit Test; nicht kompiliert
 - 15.12. 03:50 · Konto 2 (Teil 6) · (Verlaufslänge) · Ergebnis: Übergabe an Teil 7 (session_017o49zDVMyeg5B9PWq6YEjr), neuer Wecker trig_01FVHY4mosdLnMPvS8aJMrho; alter Wecker trig_012vq2WTTXtNUuahd7q1o3yw nicht löschbar (bitte Steuerung)
 - 15.12. 03:55 · Konto 2 (Teil 6) · Wecker „Stündliche Runde“ · Ergebnis: Prüflauf grün; Astra blind Runde 3: Bogen Platz 1 (88) – Claude und Astra einig; Bogen eingebaut (Orange-Akzent, Plus Jakarta Sans + Outfit, Bögen als Wochenziel, neues Symbol), Prüflauf gestartet
 - 15.12. 02:55 · Konto 2 (Teil 6) · Wecker (3 aufgelaufene Weckrufe, Sitzung war neu gestartet) · Ergebnis: Baufehler behoben, Prüflauf 49441216091 läuft; Astra-Stile Takt/Lot/Bogen als Bilder, blinde Claude-Runde: Bogen vor Limette; Astra blind Runde 3 eingereiht
