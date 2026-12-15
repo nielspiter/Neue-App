@@ -1,0 +1,59 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Avinota · Ich</title>
+<link rel="stylesheet" href="taktlinie.css">
+<style>
+/* CoreSettingsView = SwiftUI-List ohne eigenen Stil → iOS-Standard „insetGrouped“ in Systemschrift und Systemfarben */
+.phone.list { background: #F2F2F7; }
+.list .content { background: #F2F2F7; }
+.lst { padding: 0 20px; font: 400 17px/22px var(--sys); color: #000; letter-spacing: -0.2px; }
+.hdr { font: 400 13px/18px var(--sys); color: rgba(60,60,67,.6); text-transform: uppercase; padding: 0 16px 7px; margin-top: 17px; letter-spacing: 0; }
+.ftr { font: 400 13px/18px var(--sys); color: rgba(60,60,67,.6); padding: 7px 16px 0; letter-spacing: 0; }
+.grp { background: #fff; border-radius: 10px; overflow: hidden; }
+.cell { position: relative; min-height: 44px; display: flex; align-items: center; padding: 11px 16px; gap: 0; }
+.cell + .cell::before { content: ""; position: absolute; top: 0; right: 0; left: var(--sep, 16px); height: .5px; background: rgba(60,60,67,.29); }
+.cell .ic { width: 28px; margin-right: 12px; display: flex; justify-content: center; color: var(--accent); }
+.cell .ic svg { width: 22px; height: 22px; display: block; }
+.cell.icon { --sep: 56px; }
+.val { color: rgba(60,60,67,.6); display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.tint { color: var(--accent); }
+.toggle { width: 51px; height: 31px; border-radius: 16px; background: var(--accent); position: relative; flex: none; }
+.toggle::after { content: ""; position: absolute; right: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+  box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16); }
+.banner { background: var(--accent); color: #fff; padding: 19px 16px; display: flex; align-items: center; gap: 14px; }
+</style>
+<body data-tab="me"><div class="phone list">
+<div class="content"><div class="lst">
+  <div class="hdr" style="text-transform:none;font:500 30px/1.25 Outfit;color:var(--ink);margin-top:14px;padding-bottom:7px">Ich</div>
+  <div class="grp">
+    <div class="cell">Flüge gespeichert<span class="spacer"></span><span class="val">6</span></div>
+    <div class="cell">Davon kommend<span class="spacer"></span><span class="val">3</span></div>
+  </div>
+
+  <div class="hdr" style="margin-top:35px">Einstellungen</div>
+  <div class="grp">
+    <div class="cell icon"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 5.5a2.5 2.5 0 0 1 2.5-2.5h8a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5H9l-3.5 3v-3A2.5 2.5 0 0 1 3 10.5z"/><path d="M18 8.5h.5A2.5 2.5 0 0 1 21 11v5a2.5 2.5 0 0 1-2.5 2.5V21L15 18.5h-4a2.5 2.5 0 0 1-2.4-1.8"/><path d="M6.3 10.3l2.2-5.3 2.2 5.3M7 8.7h3" stroke-linecap="round"/></svg></span>
+      Sprache<span class="spacer"></span><span class="val">Wie das iPhone <svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5L4.5 2l3 3M1.5 9l3 3 3-3"/></svg></span></div>
+    <div class="cell icon" style="padding-top:6px;padding-bottom:6px"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v4.2L4.6 16.5h14.8l-1.9-3.8V8.5A5.5 5.5 0 0 0 12 3z"/><path d="M9.8 19.3a2.3 2.3 0 0 0 4.4 0" stroke-linecap="round"/></svg></span>
+      Erinnerungen vor Abflug<span class="spacer"></span><span class="toggle"></span></div>
+    <div class="cell icon"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M14.5 3.3A8.7 8.7 0 1 0 20.7 15 7.2 7.2 0 0 1 14.5 3.3z"/></svg></span>
+      Aussehen<span class="spacer"></span><span class="val">Wie das iPhone <svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5L4.5 2l3 3M1.5 9l3 3 3-3"/></svg></span></div>
+  </div>
+
+  <div class="grp" style="margin-top:35px">
+    <div class="cell icon"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M9.5 9h8M9.5 12h8M9.5 15h8" stroke-linecap="round"/><g fill="currentColor" stroke="none"><circle cx="6.6" cy="9" r="1"/><circle cx="6.6" cy="12" r="1"/><circle cx="6.6" cy="15" r="1"/></g></svg></span>
+      Datenblatt<span class="spacer"></span><svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="rgba(60,60,67,.3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l5 5-5 5"/></svg></div>
+    <div class="cell tint">Beispielflüge neu laden</div>
+  </div>
+  <div class="ftr">Ohne Konto. Ihre Flüge werden nur auf diesem iPhone gespeichert.</div>
+
+  <div class="hdr" style="margin-top:35px">Abo</div>
+  <div class="grp">
+    <div class="banner">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M9 2.5l1.6 4.9 4.9 1.6-4.9 1.6L9 15.5l-1.6-4.9L2.5 9l4.9-1.6zM17.5 12.5l1 3 3 1-3 1-1 3-1-3-3-1 3-1zM18 2l.7 2.1 2.1.7-2.1.7L18 7.6l-.7-2.1-2.1-.7 2.1-.7z"/></svg>
+      <div style="display:flex;flex-direction:column;gap:2px"><span style="font:600 17px/22px var(--sys)">Alle Funktionen freischalten</span><span style="font:400 13px/18px var(--sys);opacity:.9">Auswertungen gehören zu Premium</span></div>
+      <span class="spacer"></span><svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l5 5-5 5"/></svg>
+    </div>
+    <div class="cell tint">Käufe wiederherstellen</div>
+    <div class="cell icon tint"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span>Abo verwalten oder kündigen</div>
+  </div>
+</div></div>
+</div><script src="common.js"></script></body></html>

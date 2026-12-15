@@ -1,4 +1,4 @@
-# Übergabe Flug-Tracker (Arbeitsname „Startbahn“) · Stand 14.12.2026 18:10 Wien (Teil 2, Konto 2)
+# Übergabe Flug-Tracker (Arbeitsname „Startbahn“) · Stand 15.12.2026 04:00 Wien (Teil 3, Konto 2)
 
 Startauftrag `koordination/start/flugtracker.md` (cznay1). Projekt-id `flugtracker`, Projektseite …PY2xeB2Wor974HWYvf41ii#p-flugtracker.
 Zweig `claude/flugtracker-leitbild` (von `claude/project-thread-hebc7k`), Commits `[skip ci]`. Entscheidungen: `koordination/entscheidungen/flugtracker.md`.
@@ -47,11 +47,21 @@ Wecker „Wecker › Flug-Tracker (stündlich)“ legt die Steuerung an – kein
 - Nachfolger-Chat „1 App-Programmierung › Flug-Tracker (Teil 3)“ (session_017o49zCvcFRRytqmm2YZM9s) gestartet; neuer Wecker trig_01BtfLuxd3ZVdAW8CVAuzFA8 zeigt auf ihn.
 - Alter Wecker trig_017GmHAKupsTgGmH4kWQThaJ (auf Teil 2) ließ sich nicht automatisch löschen → Inhaber/Steuerung bitte löschen; bis dahin weckt er Teil 2, der dann still endet.
 
+## Stand 15.12.2026 04:00 Wien (Teil 3)
+- Datumswahl größer: Tageskarten gestern bis +6 Tage (oben Heute/Morgen/Wochentag, darunter Datum) + „Anderer Tag“ mit Kalender (Astra-Punkt 7 erledigt).
+- Rechte-Hinweis und Frist-Titel FR–PL an DE/EN angeglichen; Store-Beschreibungen FR–PL geschrieben (Gegenlesen durch zweites Modell offen; freie Modelle hier nicht erreichbar).
+- Marke: Vorprüfung Avinota per Websuche (`marke/namen.md`): kein Treffer, ähnlich Avinode (Charter-Software) und Avinor → amtliche Recherche bleibt Hürde.
+- Hilfe- und Datenschutzseite `docs/avinota/` (Links in Recipe.swift), `screenshots.txt`.
+- **Bordkarte scannen** eingebaut: `BoardingPass.swift` (IATA-BCBP, mehrere Teilstrecken, Datum ohne Jahr → nächstliegendes), `BoardingPassScanView.swift`
+  (VisionKit-Kamera + Foto/Bildschirmfoto mit Vision), in „Suche“; Treffer nur bei passender Strecke, sonst „Von Hand“ vorbelegt. Tests `BoardingPassTests`.
+- Alter Wecker von Teil 2 abgeschaltet; aktiv ist nur „Wecker › Flug-Tracker (stündlich)“ auf Teil 3.
+- Blindprüfung des eingebauten Stands läuft (Nachbildung der Swift-Bildschirme als HTML/PNG in `entwuerfe/gebaut/`).
+
 ## Nächste Schritte (in dieser Reihenfolge)
-1. Blindprüfung „leicht, menschlich, nicht KI“ des eingebauten Taktlinie-Stands durch Claude-Unter-Agent (DESIGN_STANDARD 4); Datumswahl größer; Texte FR–PL nachziehen.
-2. Marke: Avinota in EUIPO/USPTO/App Store prüfen (Hürde), Abschnitt „Marke und Gestaltung“ in SOLL.md ausbauen.
-3. STORE.md (8 Sprachen), Hilfe-/Datenschutzseite `docs/startbahn/` (Pfad wie andere Apps prüfen), screenshots.txt.
-4. Bordkarte scannen (Strichcode BCBP lesen, auf dem Gerät) als nächste Funktion; Live-Aktivität später.
+1. Blindprüfung „leicht, menschlich, nicht KI“ des eingebauten Taktlinie-Stands durch Claude-Unter-Agent (DESIGN_STANDARD 4) – läuft; danach Astra-Zeile mit denselben Bildern + Gegenlesen FR–PL.
+2. Marke: Vorprüfung ✓; amtliche EUIPO/USPTO-Recherche bleibt Hürde. Abschnitt „Marke und Gestaltung“ in SOLL.md ausbauen.
+3. STORE.md 8 Sprachen ✓, Hilfe/Datenschutz `docs/avinota/` ✓, screenshots.txt ✓ (Gegenlesen offen).
+4. Bordkarte scannen ✓ (15.12.); als Nächstes Startargumente für Bildschirmfotos (Detail, Scan), Live-Aktivität später.
 5. Prüflauf auf GitHub (eine App: Startbahn) – erst wenn die Steuerung/Inhaber die Pause in scripts/aktive_apps.txt für Startbahn freigibt oder per Mac-Bauer; dann TestFlight.
 6. Recherche-Mindestumfang (auftraege 19:30): ≥ 15 Videos, ≥ 40 Bewertungen nachholen (Video-Auftrag docs/leitbild/videos/auftraege.md).
 

@@ -7,9 +7,14 @@ const all = ['start', 'add', 'detail', 'rechte', 'logbuch', 'ich'];
   const pg = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   for (const n of names) {
     await pg.goto('file://' + __dirname + `/${n}.html`, { waitUntil: 'networkidle' });
-    await pg.evaluate(() => document.fonts.ready);
-    const missing = await pg.evaluate(() => ['400 12px Onest', '600 12px Onest', '300 12px Outfit', '500 12px Outfit']
-      .filter(f => !document.fonts.check(f)));
+    // Alle vier App-Schriften laden und prüfen (Dateien aus Resources/Fonts), sonst Warnung.
+    const missing = await pg.evaluate(async () => {
+      const want = ['400 12px Onest', '600 12px Onest', '300 12px Outfit', '500 12px Outfit'];
+      const out = [];
+      for (const f of want) { const got = await document.fonts.load(f); if (!got.length) out.push(f); }
+      await document.fonts.ready;
+      return out;
+    });
     if (missing.length) console.warn(n + ': Schrift fehlt: ' + missing.join(', '));
     await pg.waitForTimeout(300);
     await pg.screenshot({ path: __dirname + `/${n}.png` });
