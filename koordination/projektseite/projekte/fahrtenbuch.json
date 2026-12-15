@@ -653,7 +653,7 @@
       "status": "erledigt",
       "stunden": 3,
       "datum": "2026-12-14",
-      "ergebnis": "Fahrzeugwahl auch beim Ändern/Einordnen, mit Grund protokolliert.",
+      "ergebnis": "Fahrzeugwahl auch beim Ändern/Einordnen, mit Grund protokolliert. Kurzbefehle für Siri (Fahrt starten/beenden, offene Fahrten) am 15.12. gebaut.",
       "stunden_ist": 0.2
     },
     {
@@ -843,6 +843,10 @@
   "verlauf": [
     {
       "datum": "2026-12-15",
+      "text": "Siri-Kurzbefehle: „Fahrt starten“, „Fahrt beenden“ und „Offene Fahrten zeigen“."
+    },
+    {
+      "datum": "2026-12-15",
       "text": "Tacho-Foto: Kilometerstand abfotografieren, die Zahl wird direkt auf dem iPhone gelesen – das Foto wird weder gespeichert noch verschickt."
     },
     {
@@ -930,7 +934,7 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-15T03:50:00Z",
+  "aktualisiert": "2026-12-15T04:05:00Z",
   "von": "1 App-Programmierung › Fahrtenbuch (Teil 6, Konto 2)",
   "ergebnisse": [
     {
