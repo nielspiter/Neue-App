@@ -17,3 +17,7 @@
 - Übernommen (SOLL.md 19:40 Nr. 4, ohne Rückfrage): sichtbarer App-Name „Listinta“ (Startbildschirm, Texte in 8 Sprachen, Kamera-Hinweis, Erinnerungen).
   Store-Titel DE „Listinta – Zutaten prüfen“, EN „Listinta: Ingredient Check“. Interne Namen (Ordner, Ziel, Bundle-ID com.nielspiter.zutatenklar) bleiben.
 - Hürde: Marke (DPMA/EUIPO/USPTO), Domains, App-Store-Name vor Veröffentlichung prüfen. Astras Symbol-Entwürfe Runde 2 in der Antwortdatei (cznay1).
+
+## Symbol Runde 1 (15.12.2026 ca. 2:45 Wien)
+- Anonym S1–S6 (Zuordnung `symbol-blind-zuordnung.txt`). Claude blind (`bewertung-symbol-claude-blind.md`): 1 S1 (21/25) = Astra „L mit Fußnoten-Stern“
+  (`logo-astra-r2-5.svg`), 2 S2 (19) = Claude E, 3 S3 (18) = Astra r2-4. Astra-Bewertung `frage-logo-zutatenklar-1` läuft. Vorläufig Platz 1: S1.
