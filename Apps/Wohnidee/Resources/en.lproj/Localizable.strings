@@ -170,6 +170,10 @@
 "result.budget.fits" = "Your budget %@ · fits";
 "result.budget.over" = "Your budget %@ · up to %@ over";
 "result.budget.above" = "Your budget %@ · at least %@ over";
+"result.palette.share" = "Share colours";
+"result.palette.copy" = "Copy colour codes";
+"result.palette.copied" = "Copied";
+"result.palette.title" = "Colour card · %@";
 "rooms.book" = "Room book";
 "plan.next.title" = "Up next";
 "plan.rest" = "After that";

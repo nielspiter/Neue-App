@@ -184,6 +184,7 @@ struct RoomDetailView: View {
     @Bindable var room: SavedRoom
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(CoreServices.self) private var core
     @State private var afterItem: PhotosPickerItem?
     @State private var confirmDelete = false
 
@@ -277,12 +278,14 @@ struct RoomDetailView: View {
         var lines = ["\(room.name): \(p.styleTitle)", p.idea, ""]
         lines += p.changes.map { "• \($0.title) (\($0.priceText))" }
         lines.append(T("result.total", p.totalText))
+        if !p.palette.isEmpty { lines += ["", p.paletteText] }
         return lines.joined(separator: "\n")
     }
 
     private func toggle(_ index: Int) {
         var done = room.done
-        if done.contains(index) { done.remove(index) } else { done.insert(index) }
+        // Erledigter Schritt = gelungener Moment; die Bewertungsbitte kommt so erst nach echtem Fortschritt (Video-Nachprüfung).
+        if done.contains(index) { done.remove(index) } else { done.insert(index); core.notePositiveMoment() }
         room.done = done
         try? context.save()
     }

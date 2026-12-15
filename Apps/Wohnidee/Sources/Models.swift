@@ -17,6 +17,12 @@ struct InteriorProposal: Codable, Equatable {
         var hex: String
         var use: String
         var color: Color { Color(hexString: hex) }
+        /// Farbcode zum Mitnehmen in den Baumarkt („#A1B2C3“); leer, wenn die KI keinen gültigen Code geliefert hat.
+        var code: String {
+            let cleaned = hex.replacingOccurrences(of: "#", with: "").uppercased()
+            guard cleaned.count == 6, UInt32(cleaned, radix: 16) != nil else { return "" }
+            return "#" + cleaned
+        }
         /// Dunkle Farbe → helle Schrift darauf.
         var isDark: Bool {
             let cleaned = hex.replacingOccurrences(of: "#", with: "")
@@ -73,6 +79,12 @@ struct InteriorProposal: Codable, Equatable {
     }
 
     var isUsable: Bool { isSpace && !changes.isEmpty }
+    /// Farbkarte als Text zum Teilen/Kopieren: je Farbe Name, Code und Verwendung.
+    var paletteText: String {
+        ([T("result.palette.title", styleTitle)] + palette.map { swatch in
+            [swatch.name, swatch.code, swatch.use].filter { !$0.isEmpty }.joined(separator: " · ")
+        }).joined(separator: "\n")
+    }
     var totalMin: Int { changes.reduce(0) { $0 + max(0, $1.priceMin) } }
     var totalMax: Int { changes.reduce(0) { $0 + max(0, $1.priceMax) } }
     var totalText: String { totalMax <= 0 ? T("price.free") : "\(totalMin.euro) – \(totalMax.euro)" }

@@ -12,6 +12,7 @@ struct PlanTab: View {
     let onNew: () -> Void
     /// Räume, deren erledigte Schritte aufgeklappt sind.
     @State private var expanded: Set<UUID> = []
+    @Environment(CoreServices.self) private var core
 
     var body: some View {
         NavigationStack {
@@ -155,7 +156,7 @@ struct PlanTab: View {
     /// Schritt abhaken oder wieder öffnen (gleiche Logik wie im Raum).
     private func toggle(_ room: SavedRoom, _ index: Int) {
         var done = room.done
-        if done.contains(index) { done.remove(index) } else { done.insert(index) }
+        if done.contains(index) { done.remove(index) } else { done.insert(index); core.notePositiveMoment() }
         room.done = done
     }
 

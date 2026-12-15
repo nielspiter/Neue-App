@@ -78,6 +78,7 @@ struct ProposalContent: View {
     var budget: Int = 0
     var done: Set<Int>
     var onToggle: ((Int) -> Void)?
+    @State private var copied = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: PremiumMetrics.row) {
@@ -132,10 +133,14 @@ struct ProposalContent: View {
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.trailing, 2)
+                        Text(swatch.code)
+                            .font(Grundriss.label)
+                            .foregroundStyle(Grundriss.mute)
+                            .textSelection(.enabled)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(swatch.name): \(swatch.use)")
+                    .accessibilityLabel("\(swatch.name), \(swatch.code): \(swatch.use)")
                 }
             }
             Text(proposal.palette.map { "\($0.name): \($0.use)" }.joined(separator: " · "))
@@ -143,6 +148,22 @@ struct ProposalContent: View {
                 .foregroundStyle(Grundriss.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
+            HStack(spacing: 16) {
+                ShareLink(item: proposal.paletteText) {
+                    Label(T("result.palette.share"), systemImage: "square.and.arrow.up")
+                }
+                Button {
+                    UIPasteboard.general.string = proposal.paletteText
+                    copied = true
+                } label: {
+                    Label(copied ? T("result.palette.copied") : T("result.palette.copy"),
+                          systemImage: copied ? "checkmark" : "doc.on.doc")
+                }
+                .accessibilityIdentifier("result.palette.copy")
+            }
+            .font(Grundriss.note.weight(.semibold))
+            .foregroundStyle(Grundriss.accent)
+            .padding(.top, 2)
         }
     }
 

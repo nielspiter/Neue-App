@@ -170,6 +170,10 @@
 "result.budget.fits" = "Tu presupuesto %@ · encaja";
 "result.budget.over" = "Tu presupuesto %@ · hasta %@ más";
 "result.budget.above" = "Tu presupuesto %@ · al menos %@ más";
+"result.palette.share" = "Compartir colores";
+"result.palette.copy" = "Copiar códigos";
+"result.palette.copied" = "Copiado";
+"result.palette.title" = "Carta de colores · %@";
 "rooms.book" = "Libro de espacios";
 "plan.next.title" = "A continuación";
 "plan.rest" = "Después";

@@ -170,6 +170,10 @@
 "result.budget.fits" = "Uw budget %@ · past";
 "result.budget.over" = "Uw budget %@ · tot %@ erboven";
 "result.budget.above" = "Uw budget %@ · minstens %@ erboven";
+"result.palette.share" = "Kleuren delen";
+"result.palette.copy" = "Kleurcodes kopiëren";
+"result.palette.copied" = "Gekopieerd";
+"result.palette.title" = "Kleurenkaart · %@";
 "rooms.book" = "Ruimteboek";
 "plan.next.title" = "Hierna";
 "plan.rest" = "Daarna";

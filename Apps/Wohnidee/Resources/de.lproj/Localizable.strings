@@ -170,6 +170,10 @@
 "result.budget.fits" = "Ihr Budget %@ · passt";
 "result.budget.over" = "Ihr Budget %@ · bis zu %@ darüber";
 "result.budget.above" = "Ihr Budget %@ · mindestens %@ darüber";
+"result.palette.share" = "Farbkarte teilen";
+"result.palette.copy" = "Farbcodes kopieren";
+"result.palette.copied" = "Kopiert";
+"result.palette.title" = "Farbkarte · %@";
 "rooms.book" = "Raumbuch";
 "plan.next.title" = "Als Nächstes";
 "plan.rest" = "Danach";
