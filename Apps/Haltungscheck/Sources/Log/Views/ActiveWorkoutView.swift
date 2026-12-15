@@ -84,6 +84,7 @@ struct ActiveWorkoutView: View {
                         }
                     }
                     .fontWeight(.semibold)
+                    .tint(Brand.ink)
                     .disabled((session.current?.doneSetCount ?? 0) == 0 && (session.current?.openFilledCount ?? 0) == 0)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
@@ -552,9 +553,9 @@ struct FocusSetPanel: View {
             } label: {
                 Label(T("set.done"), systemImage: "checkmark")
                     .font(Brand.font(.title3, weight: .heavy))
-                    .foregroundStyle(theme.onAccent)
+                    .foregroundStyle(Color(uiColor: .systemBackground))
                     .frame(maxWidth: .infinity, minHeight: 62)
-                    .background(theme.accent.opacity(filled.reps == nil ? 0.4 : 1),
+                    .background(Brand.ink.opacity(filled.reps == nil ? 0.4 : 1),
                                 in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
             }
             .buttonStyle(.plain)
