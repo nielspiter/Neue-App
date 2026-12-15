@@ -113,6 +113,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | sammelklagen | Apple 5.1.1/1.1.6: keine irreführenden Geld-Versprechen | Apple | nur Spannen mit Quelle, keine „bis zu“-Lockbeträge | Chat | offen |
 | sammelklagen | Name „Restitu“ (vorher Mitklage) Markenprüfung EU/USA, App-Store-Name, Domain; US-Fassung: „not legal advice“, keine Einreichung für Dritte, Werberecht | Recht | prüfen lassen vor Veröffentlichung | Inhaber | offen |
 | fotobearbeitung | Apple 4.3: volle Kategorie Foto-/Video-Bearbeitung – Nische „Befund + Probestreifen, alles auf dem Gerät“ muss im Prüfer-Text klar werden | Apple-Regeln | Prüfer-Notiz und Bildschirmfotos auf die Nische ausrichten | Chat | offen |
+| fotobearbeitung | App-Eintrag in App Store Connect für com.nielspiter.lichtprobe (Name Gradino) fehlt – TestFlight-Lauf 49398806171 scheiterte daran (Bau grün) | Apple | Neue App anlegen (Frage fotobearbeitung-appstore-eintrag), danach TestFlight erneut | Inhaber | offen |
 | fotobearbeitung | Abo-Produkte (3,99 €/Monat, 24,99 €/Jahr, 49,99 € einmal) in App Store Connect anlegen | Geld | Preise bestätigen, Produkte anlegen | Inhaber | offen |
 | fotobearbeitung | Schriften Hanken Grotesk + Sometype Mono in der App | Lizenz | OFL-Lizenztexte beilegen | Chat | offen |
 | fotobearbeitung | Schreiben in die Fotomediathek (PhotoKit, Bearbeitung nicht-zerstörend) | Daten | Zugriffs-Texte (NSPhotoLibrary…) ehrlich formulieren, nichts verlässt das Handy | Chat | offen |
