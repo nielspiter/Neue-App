@@ -1,6 +1,6 @@
-/* Nachtbuch: Texte (it) */
+/* Tintono: Texte (it) */
 "alarm.backup.badge" = "Riserva attiva";
-"alarm.backup.body" = "La tua sveglia. Tocca per aprire Nachtbuch e annotare la mattina.";
+"alarm.backup.body" = "La tua sveglia. Tocca per aprire Tintono e annotare la mattina.";
 "alarm.backup.title" = "Buongiorno";
 "common.cancel" = "Annulla";
 "common.done" = "Fine";
@@ -12,7 +12,7 @@
 "evening.alarm" = "Sveglia alle %@, il suono cresce piano piano prima";
 "evening.start" = "Buonanotte";
 "evening.sub" = "Scegli cosa è successo oggi. Ti aiuta a fare confronti più avanti. Puoi saltare questo passaggio.";
-"evening.tip" = "Lascia Nachtbuch aperto e l’iPhone in carica.";
+"evening.tip" = "Lascia Tintono aperto e l’iPhone in carica.";
 "evening.title" = "Com’è andata la serata?";
 "feeling.0" = "non annotato";
 "feeling.1" = "Male";
@@ -72,7 +72,7 @@
 "paywall.b.history.free" = "7 giorni";
 "paywall.b.pdf" = "Registro del sonno in PDF";
 "paywall.free" = "Sempre gratis: sveglia, diario e lo storico degli ultimi 7 giorni.";
-"paywall.headline" = "Nachtbuch Plus";
+"paywall.headline" = "Tintono Plus";
 "paywall.sub" = "Sveglia e diario restano gratis. Con Plus vedi tutto lo storico e puoi portare un registro alla visita dal medico.";
 "pdf.avgBedtime" = "Ora media di andare a letto";
 "pdf.avgDuration" = "Sonno medio";
@@ -87,10 +87,10 @@
 "pdf.col.wake" = "Alzata";
 "pdf.col.wakeups" = "Risvegli";
 "pdf.filename" = "Registro del sonno";
-"pdf.footer" = "Nachtbuch non fornisce alcuna diagnosi.";
+"pdf.footer" = "Tintono non fornisce alcuna diagnosi.";
 "pdf.nights" = "Notti";
 "pdf.note" = "Tutti i dati provengono dalle annotazioni della persona. Il tempo di sonno va da “Buonanotte” al momento di alzarsi, meno il tempo stimato per addormentarsi; non è stato misurato nulla.";
-"pdf.subtitle" = "Creato con Nachtbuch il %@";
+"pdf.subtitle" = "Creato con Tintono il %@";
 "pdf.title" = "Registro del sonno";
 "plan.bed" = "A letto verso le";
 "plan.private" = "Il tuo diario e lo storico restano sul tuo iPhone.";
@@ -104,15 +104,15 @@
 "profile.alarm.value" = "%@ · %@";
 "profile.delete" = "Elimina tutti i dati";
 "profile.delete.confirm" = "Eliminare tutte le notti da questo iPhone?";
-"profile.disclaimer" = "Nachtbuch mostra ciò che annoti e non valuta nulla. Se i problemi di sonno persistono, rivolgiti a un medico.";
+"profile.disclaimer" = "Tintono mostra ciò che annoti e non valuta nulla. Se i problemi di sonno persistono, rivolgiti a un medico.";
 "profile.help" = "Aiuto e contatti";
 "profile.language.footer" = "La lingua cambia subito. Alcune schermate, come la pagina dell’abbonamento, seguono la lingua dell’iPhone.";
 "profile.pdf.empty" = "Quando avrai annotato delle notti, il registro apparirà qui.";
 "profile.pdf.footer" = "Per la visita dal medico: orari di letto e risveglio, tempo per addormentarti, risvegli, sensazione e note della sera.";
-"profile.pdf.locked" = "Registro con Nachtbuch Plus";
+"profile.pdf.locked" = "Registro con Tintono Plus";
 "profile.pdf.share" = "Condividi PDF delle ultime 14 notti";
 "profile.privacy" = "Informativa sulla privacy";
-"profile.private" = "Nachtbuch non misura il sonno e non fa diagnosi. Le tue voci sono salvate localmente; Nachtbuch non le invia a server propri.";
+"profile.private" = "Tintono non misura il sonno e non fa diagnosi. Le tue voci sono salvate localmente; Tintono non le invia a server propri.";
 "profile.reminder" = "Promemoria per andare a letto";
 "profile.reminder.time" = "Ora";
 "profile.restore" = "Ripristina acquisti";
@@ -125,9 +125,9 @@
 "profile.section.sub" = "Abbonamento";
 "profile.snooze" = "Posticipa";
 "profile.snooze.value" = "%d min";
-"profile.sub.active" = "Nachtbuch Plus è attivo";
+"profile.sub.active" = "Tintono Plus è attivo";
 "profile.sub.footer" = "Puoi disdire quando vuoi, anche nelle Impostazioni dell’iPhone sotto il tuo nome, “Abbonamenti”.";
-"profile.sub.get" = "Scopri Nachtbuch Plus";
+"profile.sub.get" = "Scopri Tintono Plus";
 "profile.sub.manage" = "Gestisci o disdici l’abbonamento";
 "profile.terms" = "Condizioni d’uso";
 "q.finish" = "Mostra il piano";
@@ -148,7 +148,7 @@
 "q.welcome.b2" = "Annota in pochi secondi come hai dormito.";
 "q.welcome.b3" = "Il tuo diario e lo storico restano sul tuo iPhone.";
 "q.welcome.sub" = "Diario del sonno e sveglia dolce.";
-"q.welcome.title" = "Ti diamo il benvenuto in Nachtbuch";
+"q.welcome.title" = "Ti diamo il benvenuto in Tintono";
 "q.window.0" = "Senza crescendo, all’ora esatta";
 "q.window.10" = "Crescendo di 10 minuti";
 "q.window.20" = "Crescendo di 20 minuti";
@@ -160,12 +160,12 @@
 "settings.alarm.on" = "Sveglia attiva";
 "settings.alarm.time" = "Ora della sveglia";
 "settings.alarm.title" = "Sveglia";
-"settings.backup.footer" = "Come riserva, all’ora della sveglia arriva anche una notifica con suono, nel caso Nachtbuch fosse chiuso. Per questo lascia attive le notifiche.";
+"settings.backup.footer" = "Come riserva, all’ora della sveglia arriva anche una notifica con suono, nel caso Tintono fosse chiuso. Per questo lascia attive le notifiche.";
 "settings.snooze" = "Posticipa %d min";
 "settings.sound" = "Suono della sveglia";
 "settings.sound.name" = "Campane del mattino";
 "settings.window" = "Risveglio graduale";
-"settings.window.footer" = "Durante il risveglio graduale il suono parte piano e raggiunge il volume pieno all’ora della sveglia. Nachtbuch non misura il tuo sonno.";
+"settings.window.footer" = "Durante il risveglio graduale il suono parte piano e raggiunge il volume pieno all’ora della sveglia. Tintono non misura il tuo sonno.";
 "sleep.button" = "Buonanotte";
 "tab.diary" = "Diario";
 "tab.me" = "Io";
@@ -179,7 +179,7 @@
 "trend.bedtime" = "Ora di andare a letto";
 "trend.compare" = "Le tue serate a confronto (sensazione con / senza)";
 "trend.compare.empty" = "Per un confronto servono almeno due notti con e senza una nota.";
-"trend.compare.locked" = "Confronto con Nachtbuch Plus";
+"trend.compare.locked" = "Confronto con Tintono Plus";
 "trend.compare.note" = "Una tendenza nelle tue annotazioni, non una causa.";
 "trend.compare.values" = "%@ vs %@";
 "trend.compare.with" = "Notti con %@";
@@ -188,8 +188,8 @@
 "trend.feeling" = "Ø sensazione";
 "trend.feeling.value" = "%@ su 5";
 "trend.locked.body" = "Gratis vedi gli ultimi 7 giorni. Con Plus vedi tutto lo storico, il confronto delle serate e il registro in PDF.";
-"trend.locked.button" = "Scopri Nachtbuch Plus";
-"trend.locked.title" = "30 giorni con Nachtbuch Plus";
+"trend.locked.button" = "Scopri Tintono Plus";
+"trend.locked.title" = "30 giorni con Tintono Plus";
 "trend.range" = "Periodo";
 "trend.spread" = "Variazione ± %d min";
 "window.minutes" = "%d min";
@@ -203,7 +203,7 @@
 "home.notify.on.title" = "Notifiche consentite";
 "home.notify.on.sub" = "Toccando «Buonanotte» viene programmato anche un promemoria alle %@.";
 "home.notify.off.title" = "Notifiche non consentite";
-"home.notify.off.sub" = "Ti sveglia solo il suono. Lascia Nachtbuch aperto e l’iPhone in carica.";
+"home.notify.off.sub" = "Ti sveglia solo il suono. Lascia Tintono aperto e l’iPhone in carica.";
 "diary.add.text" = "Aggiungi";
 "diary.col.day" = "Giorno";
 "diary.col.bed" = "A letto";

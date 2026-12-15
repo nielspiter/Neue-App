@@ -1,11 +1,11 @@
-# Hinweis für Apples Prüfer (App Review Notes) · Nachtbuch
+# Hinweis für Apples Prüfer (App Review Notes) · Tintono
 
 Wird beim Einreichen in App Store Connect unter „App-Prüfinformationen → Hinweise“ eingefügt (Englisch, weil Apple prüft).
 Stand 14.12.2026. Hürde in `koordination/HUERDEN.md` (cznay1): „Hintergrund-Ton hält die App nachts wach (Apple-Regel 2.5.4)“.
 
 ## Text (Englisch, zum Einfügen)
 
-Nachtbuch is a manual sleep diary with a gentle alarm clock. It does not measure anything (no microphone, no motion sensors,
+Tintono is a manual sleep diary with a gentle alarm clock. It does not measure anything (no microphone, no motion sensors,
 no HealthKit) and makes no medical claims. All data stays on the device; there is no account and no server.
 
 Background audio (UIBackgroundModes: audio) is used only for the alarm clock:
@@ -22,7 +22,7 @@ How to test: open the app, tap the large alarm time on the Night tab, set the al
 Lock the phone. The bell starts quietly at once (inside the window) and becomes loud at the alarm time.
 Tap "Get up" to stop it and fill in the morning entry.
 
-Subscriptions (Nachtbuch Plus, 35.99 €/year, 8.99 €/month) unlock 30-day history, the notes comparison and the PDF
+Subscriptions (Tintono Plus, 35.99 €/year, 8.99 €/month) unlock 30-day history, the notes comparison and the PDF
 sleep log. Alarm, diary and 7-day history are free. Sandbox test accounts work; no login is needed.
 
 ## Deutsch (für den Inhaber)

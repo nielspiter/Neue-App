@@ -1,6 +1,6 @@
-/* Nachtbuch: Texte (nl) */
+/* Tintono: Texte (nl) */
 "alarm.backup.badge" = "Reserve aan";
-"alarm.backup.body" = "Je wekker. Tik om Nachtbuch te openen en je ochtend in te vullen.";
+"alarm.backup.body" = "Je wekker. Tik om Tintono te openen en je ochtend in te vullen.";
 "alarm.backup.title" = "Goedemorgen";
 "common.cancel" = "Annuleer";
 "common.done" = "Klaar";
@@ -12,7 +12,7 @@
 "evening.alarm" = "Wekker %@, het geluid wordt eerst langzaam luider";
 "evening.start" = "Welterusten";
 "evening.sub" = "Kies wat er vandaag was. Zo kun je later vergelijken. Je kunt dit ook overslaan.";
-"evening.tip" = "Laat Nachtbuch open en je iPhone aan de oplader.";
+"evening.tip" = "Laat Tintono open en je iPhone aan de oplader.";
 "evening.title" = "Hoe was je avond?";
 "feeling.0" = "niet ingevuld";
 "feeling.1" = "Slecht";
@@ -72,7 +72,7 @@
 "paywall.b.history.free" = "7 dagen";
 "paywall.b.pdf" = "Slaaplog als pdf";
 "paywall.free" = "Altijd gratis: wekker, dagboek en de laatste 7 dagen in het verloop.";
-"paywall.headline" = "Nachtbuch Plus";
+"paywall.headline" = "Tintono Plus";
 "paywall.sub" = "Wekker en dagboek blijven gratis. Met Plus zie je je hele verloop en neem je een slaaplog mee naar je afspraak bij de arts.";
 "pdf.avgBedtime" = "Gemiddelde bedtijd";
 "pdf.avgDuration" = "Gemiddelde slaaptijd";
@@ -87,10 +87,10 @@
 "pdf.col.wake" = "Op";
 "pdf.col.wakeups" = "Wakker";
 "pdf.filename" = "Slaaplog";
-"pdf.footer" = "Nachtbuch stelt geen diagnose.";
+"pdf.footer" = "Tintono stelt geen diagnose.";
 "pdf.nights" = "Nachten";
 "pdf.note" = "Alle gegevens komen uit de eigen invoer. De slaaptijd is de tijd van “Welterusten” tot opstaan min de geschatte inslaaptijd; er is niets gemeten.";
-"pdf.subtitle" = "Gemaakt met Nachtbuch op %@";
+"pdf.subtitle" = "Gemaakt met Tintono op %@";
 "pdf.title" = "Slaaplog";
 "plan.bed" = "Naar bed rond";
 "plan.private" = "Je dagboek en verloop blijven op je iPhone.";
@@ -104,15 +104,15 @@
 "profile.alarm.value" = "%@ · %@";
 "profile.delete" = "Alle gegevens wissen";
 "profile.delete.confirm" = "Alle nachten van deze iPhone wissen?";
-"profile.disclaimer" = "Nachtbuch laat zien wat je invult en beoordeelt niets. Houden slaapproblemen aan, praat er dan over met een arts.";
+"profile.disclaimer" = "Tintono laat zien wat je invult en beoordeelt niets. Houden slaapproblemen aan, praat er dan over met een arts.";
 "profile.help" = "Hulp en contact";
 "profile.language.footer" = "De taal verandert meteen. Sommige schermen, zoals de abonnementspagina, volgen de taal van de iPhone.";
 "profile.pdf.empty" = "Zodra je nachten hebt ingevuld, verschijnt hier je slaaplog.";
 "profile.pdf.footer" = "Voor je afspraak bij de arts: bed- en opstatijden, inslaaptijd, nachtelijk wakker worden, gevoel en avondnotities.";
-"profile.pdf.locked" = "Slaaplog met Nachtbuch Plus";
+"profile.pdf.locked" = "Slaaplog met Tintono Plus";
 "profile.pdf.share" = "Pdf van de laatste 14 nachten delen";
 "profile.privacy" = "Privacybeleid";
-"profile.private" = "Nachtbuch meet je slaap niet en stelt geen diagnose. Je notities worden lokaal bewaard; Nachtbuch stuurt ze niet naar een eigen server.";
+"profile.private" = "Tintono meet je slaap niet en stelt geen diagnose. Je notities worden lokaal bewaard; Tintono stuurt ze niet naar een eigen server.";
 "profile.reminder" = "Bedtijdherinnering";
 "profile.reminder.time" = "Tijd";
 "profile.restore" = "Aankopen herstellen";
@@ -125,9 +125,9 @@
 "profile.section.sub" = "Abonnement";
 "profile.snooze" = "Sluimeren";
 "profile.snooze.value" = "%d min";
-"profile.sub.active" = "Nachtbuch Plus is actief";
+"profile.sub.active" = "Tintono Plus is actief";
 "profile.sub.footer" = "Je kunt altijd opzeggen, ook in de iPhone-instellingen onder je naam, “Abonnementen”.";
-"profile.sub.get" = "Bekijk Nachtbuch Plus";
+"profile.sub.get" = "Bekijk Tintono Plus";
 "profile.sub.manage" = "Abonnement beheren of opzeggen";
 "profile.terms" = "Gebruiksvoorwaarden";
 "q.finish" = "Toon plan";
@@ -148,7 +148,7 @@
 "q.welcome.b2" = "Vul in een paar seconden in hoe je hebt geslapen.";
 "q.welcome.b3" = "Je dagboek en verloop blijven op je iPhone.";
 "q.welcome.sub" = "Slaapdagboek en zachte wekker.";
-"q.welcome.title" = "Welkom bij Nachtbuch";
+"q.welcome.title" = "Welkom bij Tintono";
 "q.window.0" = "Geen opbouw, precies op tijd";
 "q.window.10" = "10 minuten opbouw";
 "q.window.20" = "20 minuten opbouw";
@@ -160,12 +160,12 @@
 "settings.alarm.on" = "Wekker aan";
 "settings.alarm.time" = "Wektijd";
 "settings.alarm.title" = "Wekker";
-"settings.backup.footer" = "Als reserve komt er op je wektijd ook een melding met geluid, voor het geval Nachtbuch gesloten was. Laat meldingen hiervoor aan.";
+"settings.backup.footer" = "Als reserve komt er op je wektijd ook een melding met geluid, voor het geval Tintono gesloten was. Laat meldingen hiervoor aan.";
 "settings.snooze" = "Sluimeren %d min";
 "settings.sound" = "Wekgeluid";
 "settings.sound.name" = "Ochtendklokjes";
 "settings.window" = "Zacht wekken";
-"settings.window.footer" = "Bij zacht wekken begint het geluid zacht en is het op je wektijd op vol volume. Nachtbuch meet je slaap niet.";
+"settings.window.footer" = "Bij zacht wekken begint het geluid zacht en is het op je wektijd op vol volume. Tintono meet je slaap niet.";
 "sleep.button" = "Welterusten";
 "tab.diary" = "Dagboek";
 "tab.me" = "Ik";
@@ -179,7 +179,7 @@
 "trend.bedtime" = "Bedtijd";
 "trend.compare" = "Je avonden vergeleken (gevoel met / zonder)";
 "trend.compare.empty" = "Voor een vergelijking zijn minstens twee nachten met en twee zonder notitie nodig.";
-"trend.compare.locked" = "Vergelijking met Nachtbuch Plus";
+"trend.compare.locked" = "Vergelijking met Tintono Plus";
 "trend.compare.note" = "Een patroon in je invoer, geen oorzaak.";
 "trend.compare.values" = "%@ vs %@";
 "trend.compare.with" = "Nachten met %@";
@@ -188,8 +188,8 @@
 "trend.feeling" = "Ø gevoel";
 "trend.feeling.value" = "%@ van 5";
 "trend.locked.body" = "Gratis zie je de laatste 7 dagen. Met Plus je hele verloop, de vergelijking van je avonden en je slaaplog als pdf.";
-"trend.locked.button" = "Bekijk Nachtbuch Plus";
-"trend.locked.title" = "30 dagen met Nachtbuch Plus";
+"trend.locked.button" = "Bekijk Tintono Plus";
+"trend.locked.title" = "30 dagen met Tintono Plus";
 "trend.range" = "Periode";
 "trend.spread" = "Spreiding ± %d min";
 "window.minutes" = "%d min";
@@ -203,7 +203,7 @@
 "home.notify.on.title" = "Meldingen toegestaan";
 "home.notify.on.sub" = "Bij „Welterusten” wordt ook een herinnering om %@ gepland.";
 "home.notify.off.title" = "Meldingen niet toegestaan";
-"home.notify.off.sub" = "Alleen het geluid wekt je. Laat Nachtbuch open en je iPhone aan de lader.";
+"home.notify.off.sub" = "Alleen het geluid wekt je. Laat Tintono open en je iPhone aan de lader.";
 "diary.add.text" = "Toevoegen";
 "diary.col.day" = "Dag";
 "diary.col.bed" = "In bed";
