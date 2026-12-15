@@ -4,9 +4,15 @@ Chat: „1 App-Programmierung › Haushaltsbuch“ (Konto 2, Startauftrag `koord
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-haushaltsbuch · Entscheidungen: `koordination/entscheidungen/haushaltsbuch.md` (cznay1)
 Nachfolger ab 14.12.2026 ca. 22:00 Wien: „1 App-Programmierung › Haushaltsbuch (Teil 2)“ (session_017o49zBhgb4gWVDE2V2hH2h); Wecker „Wecker › Haushaltsbuch (Teil 2) (stündlich)“ (trig_01WbWgHLkHp28QXTj3E3w31m) zeigt auf ihn. Keinen weiteren anlegen.
 Besitzer ab 15.12.2026 ca. 03:30 Wien: „(Teil 3)“ (session_017o49zEe4t8tvzosWZ6yW8n), Wecker trig_01SVJfsC9geit4hSqgBurGqL zeigt auf ihn.
-Offen jetzt: Astra-Runde 2 (Lauf 49442957842 → docs/qualitaet/gegenlesen/frage-prio-design-monatsrest-v3-1.md), danach Umbau + EIN Prüflauf.
+Offen jetzt: Prüflauf 49447137278 (Tagspur + Astra-Bildschirme, Commit f16299d) bis grün bringen.
 
 ## Stand (neueste oben)
+- 15.12.2026 ca. 05:15 Wien (Teil 3): **Abstimmung abgeschlossen** (entwuerfe/abstimmung.md „Ergebnis“): Grundstil **Tagspur** (Astra, #6542CE, DM Sans + Manrope,
+  keine schwarzen Knöpfe) einstimmig; Bildschirme Astra 1-a/2-a/3-a/4-a/6-b/7-a, Töpfe Claude V3. Stilregister-Zeile auf cznay1. **Eingebaut** (Commit f16299d,
+  ohne [skip ci]): MRStil.tagspur = Standard (andere wählbar), Schriften Manrope Light–SemiBold + DMSans Regular–SemiBold (Resources/Fonts, UIAppFonts),
+  alle Views umgebaut, 60 neue Texte × 8 Sprachen (check_strings OK). **Prüflauf 49447137278 läuft.** Compiler-Risiken laut Bau-Agent: ForEach über
+  Tupel-Array (id: \.day), MRStyle-Feld tintHex mit Standardwert in Memberwise-Init, DatePicker in ViewThatFits, Image(uiImage:).
+  Bei Fehlern: Log lesen (gh api …/actions/jobs/<id>/logs | grep error:), nur Monatsrest-Dateien fixen, Push ohne [skip ci].
 - 15.12.2026 ca. 04:30 Wien (Teil 3): **Prüflauf 49441808819 grün** (Frühlicht, Bau + Tests). Claude-Blindbewerter Runde 2 fertig (abstimmung.md):
   Töpfe V3 + Fix V2 einstimmig; Stil-Platz 1 Astra „Tagspur“ (Frühlicht: schwarzer Knopf zu schwer), Profil Astra 7-a. **Töpfe als feine Balken
   eingebaut** (PotsView.swift: PotRow/PotBar, Glas im Bearbeiten-Blatt; Texte pots.row/over/perDayShort, check_strings OK) – committet mit [skip ci],
@@ -57,11 +63,10 @@ Offen jetzt: Astra-Runde 2 (Lauf 49442957842 → docs/qualitaet/gegenlesen/frage
 - 14.12.2026 19:45 Wien: Start, Name Monatsrest (Annahme), Projektseite, Hürde (Bonfoto → KI) in `koordination/HUERDEN.md`.
 
 ## Nächste Schritte
-1. Prüflauf 49441808819 (Frühlicht) bis grün bringen (Logs: gh api repos/nielspiter/Neue-App/actions/jobs/<job>/logs | grep error:).
+1. Prüflauf 49447137278 (Tagspur) bis grün bringen (Logs: gh api repos/nielspiter/Neue-App/actions/jobs/<job>/logs | grep error:).
 2. Inhaber-Antwort auf `fragen/haushaltsbuch-appstore-eintrag.json` (koordination/projektseite/antworten/) prüfen; nach „Erledigt“ testflight.yml app=Monatsrest
    auf diesem Zweig starten (gh api -X POST …/workflows/testflight.yml/dispatches -f ref=claude/haushaltsbuch-leitbild -f inputs[app]=Monatsrest).
-3. Astra-Ergebnisse abholen: docs/qualitaet/gegenlesen/frage-prio-design-monatsrest-v2-1.md (blind; Schlüssel entwuerfe/astra-schluessel-v2.md) und
-   …-entwurf-2.md (Astra-eigene 3 Stile + 14 HTML-Varianten → entwuerfe/astra/ rendern, mitbewerten). Bis 3 Runden → entwuerfe/abstimmung.md; weicht Platz 1 ab: umbauen.
+3. Design-Abstimmung erledigt (abstimmung.md). Danach: Entwurfs-Frage v3 mit Bildern für den Inhaber (fragen/haushaltsbuch-entwuerfe-v3.json, zum Ansehen, vorab freigegeben).
 4. Texte mit pauschalem „bleibt auf dem Gerät“ ehrlich machen, falls check_strings sie Monatsrest zuordnet (MESSLATTE A17); unbenutzte cat.*-Schlüssel prüfen.
 5. Ab ca. 150.000 Tokens: Nachfolger „(Teil n+1)“ starten, Wecker trig_01WbWgHLkHp28QXTj3E3w31m umstellen (delete_trigger + create_trigger mit persistent_session_id).
 
