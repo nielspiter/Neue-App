@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-15 ~03:40 Wien · Konto 2 (Teil 5) · gleiche Runde (UEBERGABE: STORE.md 6 Sprachen) · Beschreibung FR/ES/IT/PT/NL/PL ergänzt; Gegenlesen mit freien Modellen hier gesperrt (403); Bau-Liste bei der Steuerung erneut erbeten.
 - 2026-12-15 ~03:30 Wien · Konto 2 (Teil 5) · gleiche Runde, nächster Schritt (Prio 3) · Freier Berichtszeitraum: Vorjahr mit einem Tipp oder von–bis (1 Test, 7 Texte × 8 Sprachen; nicht kompiliert).
 - 2026-12-15 ~03:15 Wien · Konto 2 (Teil 5) · gleiche Runde, nächster Schritt (Prio 3) · „Ziel als Ort merken“ im Fahrt-Blatt (1 Test, 1 Text × 8 Sprachen; nicht kompiliert).
 - 2026-12-15 ~03:05 Wien · Konto 2 (Teil 5) · gleiche Runde, nächster Schritt (UEBERGABE: VIDEO_AUSWERTUNG Prio 2) · Zuhause/Büro im Einstieg (Fahrten dazwischen → Vorschlag Arbeitsweg) und Tacho-Erinnerung am Monatsende (4 Tests, 11 Texte × 8 Sprachen; nicht kompiliert).

@@ -4,6 +4,11 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~03:40 Wien (Konto 2, Teil 5): **STORE.md Beschreibung FR/ES/IT/PT/NL/PL** ergänzt (Hilfs-Agent; 1565–1808 Zeichen, Fachwörter wie
+  in `texte.py`, keine Finanzamt-Zusagen). Gegenlesen durch freie Modelle **nicht möglich** (groq/cerebras/mistral/nvidia hier gesperrt, HTTP 403) →
+  offen: Astra/Muttersprachler; PL „ewidencja przebiegu“ prüfen. Bitte an Steuerung (Bau-Liste) in an-steuerung.md erneuert.
+  **Nächste Schritte:** 1) Astra v2 abholen/einbauen; 2) Prüflauf, sobald `Wegbuch` in `scripts/aktive_apps.txt`; 3) Tacho-Foto (Prio 3, Proxy-Rezept,
+  Kern nicht ändern); 4) Store-Gegenlesen über Astra-Zeile (`frage-…`), wenn Astra frei.
 - 15.12.2026 ~03:30 Wien (Konto 2, Teil 5): **Freier Berichtszeitraum** (Prio 3, nicht kompiliert): „…“-Knopf am Ende der Monatsleiste im Bericht
   öffnet `PeriodPicker` (ReportView.swift): „Ganzes Jahr <Vorjahr>“ mit einem Tipp oder „Von – bis“; erscheint dann als Pille „Frei“
   (Index 5; Jahr bleibt Index 4). `ReportBuilder.custom(from:to:)` (ganze Tage, Reihenfolge egal), Dateiname ohne „/“. 7 Texte × 8 Sprachen, 1 Test.
