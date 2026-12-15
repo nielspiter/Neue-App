@@ -92,6 +92,11 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   SF Pro/Rounded, Pillen-Knopf schwarz, Akzent Himbeere sparsam – vorläufig), Schriftdateien entfernt. Entwürfe `entwuerfe/c3/`,
   Blindtest + Astra Runde 3 (`frage-design-pulsbuch-3`) laufen → `entwuerfe/abstimmung.md`. CI 49440493822 gestartet.
   Danach: Akzent endgültig, Stilregister-Zeile (Pulsbuch · Standard 23:25) eintragen, Frage `fragen/blutdruck-entwuerfe-v2.json`.
+- 15.12. ~03:55 Wien (Teil 2): CI 49440493822 grün. **Astra Runde 3: Himbeere, einig** → Farbregel (Himbeere nur Bedienung,
+  Messdaten neutral `Praxis.data`), Ziel-Zeile, größere Nebentexte, Einstellungen-Seite umgesetzt; CI 49448521244. Stilregister-Zeile
+  eingetragen. Offen: Entwurfs-Frage `fragen/blutdruck-entwuerfe-v2.json` (vorab freigegeben, Bilder aus `c3/himbeere`); Fragebogen/
+  Bezahlseite (Kern-Theme `AppRecipe.theme` noch Pflaume → auf Himbeere/kühles Grau umstellen); Symbol; Name + Logo mit Astra;
+  Bildschirmfotos aus der App (Workflow screenshots.yml) statt HTML; TestFlight.
 
 ## Nächster Schritt
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,

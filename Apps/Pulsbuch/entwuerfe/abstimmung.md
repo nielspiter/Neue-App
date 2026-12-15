@@ -44,3 +44,11 @@ Grundlage: Entwurfssatz C (`entwuerfe/c/`, Erzeuger `gen_c.py`, Bewertung `bewer
   aktiver Reiter, Auswahl), Nebenschrift dunkler #4B5563. Astra Runde 3: `frage-design-pulsbuch-3` (eingereicht 01:40 UTC).
 - Offen nach Astra: endgültiger Akzent, Großbuchstaben-Zeilen und „·“-Trenner reduzieren, Bericht-Legende kürzen,
   Mindestschrift 15 pt überall prüfen.
+- **Astra Runde 3** (01:45 UTC, `frage-design-pulsbuch-3.md`): Platz 1 **A Himbeere** („Ja, einig“), keine weitere Stilrunde.
+  Verbindlich: Himbeere = Bedienung/Auswahl (Knöpfe, aktive Filter, Reiter-Strich, Schalter, Links), **Messdaten neutral**
+  (Säule, Balken, Eingabefokus dunkelgrau #374151). Graustufen 5 × „klar andere App“. Hinweis: mehrere Punkte aus Runde 2 fehlten
+  nur in den Entwurfsbildern (App hatte sie schon: Einheiten, Anzahl, Pfeile) – Bilder künftig aus der App erzeugen.
+- Umgesetzt (CI 49448521244): Farbregel; Ziel als eigene Zeile „Ihr eingetragenes Ziel: unter 135/85 mmHg“; Skala 15 pt, Achse
+  14 pt, Ziel-Beschriftungen 15 pt, Nebengrau #4B5563; Abstand vor dem PDF-Knopf; Einstellungen als eigene Seite mit Titel
+  „Einstellungen“ und „Fertig“. **Abstimmung zum Projektstandard abgeschlossen.** Blinder Claude-Prüfer bevorzugte B (Monochrom);
+  Astra-Wahl A gilt (Familie frei, Alarm-Anmutung durch neutrale Messdaten behoben).
