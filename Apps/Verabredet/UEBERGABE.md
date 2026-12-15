@@ -126,3 +126,4 @@ Nächste Schritte (Reihenfolge nach „Stau zuerst“):
   9 neue Textschlüssel in 8 Sprachen), Bezahlseite nur Text. Uneinig 1/2/3 → Astra `frage-design-verabredet-screens-3` (Runde 2).
   **TestFlight:** Start per `gh api … testflight.yml/dispatches` wurde in dieser Sitzung vom Sicherheitsfilter blockiert → Freigabe beim Inhaber angefragt; sonst
   nachholen, sobald erlaubt (Prüflauf mit neuestem Stand vorher grün).
+- 07:50 Wien: Prüflauf 49449329886 **grün** (Stil E + Wochenblatt). Neuer Lauf **49481900257** (Treffen + Steckbrief). Astra `frage-design-verabredet-screens-3` offen. TestFlight-Start bleibt blockiert (Freigabe nötig).
