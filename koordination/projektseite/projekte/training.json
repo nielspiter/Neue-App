@@ -17,7 +17,7 @@
  "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
  "ampel": "gruen",
  "fortschritt": 70,
- "stand": "Grundstil Bogen eingebaut (Claude + Astra einig), Prüflauf wartet auf einen Mac-Rechner; Sätze jetzt auch im Training und Verlauf als Bögen. Danach Testversion 3 und neue Store-Fotos.",
+ "stand": "Neues Aussehen „Bogen“ fertig und geprüft (Prüflauf grün), dazu Aufwärm-Rechner und Supersätze. Testversion 3 und neue Store-Fotos laufen.",
  "stand_datum": "2026-12-15",
  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
  "naechstes": "Prüflauf auswerten, Bildschirmfotos und Testversion 3; Entwurfsseite auf Bogen umstellen.",
@@ -620,20 +620,43 @@
    "nr": 48,
    "phase": "Test",
    "titel": "Prüflauf mit Limette + Setfolio, dann Bildschirmfotos und Testversion 3",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-15",
    "ergebnis": "Prüflauf mit Limette grün (49441216091); Prüflauf mit Bogen 49449807650 läuft; danach Fotos und Testversion 3.",
    "link": "",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 1
   },
   {
    "nr": 49,
    "phase": "Design",
    "titel": "Markenzeichen Bogen in Training und Verlauf",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-15",
    "ergebnis": "Sätze in der Fokus-Karte als Bögen (erledigt, jetzt, offen), Verlauf zeigt je Satz einen Bogen (Höhe = Wiederholungen). Prüfung durch den Compiler folgt nach dem laufenden Prüflauf.",
    "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/Sources/Log",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 50,
+   "phase": "Bau",
+   "titel": "Aufwärm-Rechner und Supersätze (Lücken laut Video-Katalog)",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Aufwärmsätze per Knopf (Stange, 40/60/80 %), Supersätze mit automatischem Wechsel; Prüflauf grün.",
+   "link": "",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 51,
+   "phase": "Test",
+   "titel": "TestFlight 3 und neue Store-Fotos (Bogen)",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "ergebnis": "Prüflauf grün; Hochladen und Fotos laufen.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49482165818",
    "stunden": 1
   }
  ],
@@ -801,12 +824,12 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-15T03:05:00Z",
+ "aktualisiert": "2026-12-15T06:50:00Z",
  "von": "Konto 2 · Trainings-Tagebuch (Teil 5)",
  "besitzer": {
   "konto": "Konto 2",
   "chat": "1 App-Programmierung › Trainings-Tagebuch (Teil 7)",
   "sitzung": "session_017o49zDVMyeg5B9PWq6YEjr",
-  "zeit": "2026-12-15T03:05:00Z"
+  "zeit": "2026-12-15T06:50:00Z"
  }
 }
