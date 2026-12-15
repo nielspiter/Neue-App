@@ -982,3 +982,4 @@
 "inv.value.from" = "van %@";
 "inv.value.to" = "tot %@";
 "inv.value.a11y" = "Geschatte waarde: %1$@ tot %2$@";
+"inv.start.title.book" = "Je vondstenboek";

@@ -14,7 +14,7 @@ final class InventarTests: XCTestCase {
                     "inv.tool.furniture.d", "inv.tool.mark.d", "inv.tool.condition.d", "inv.stamp.estimated",
                     "inv.ruler.asking", "inv.ruler.a11y", "inv.ruler.a11y.asking", "questions.count", "inv.market.quick", "inv.market.patient", "inv.market.dealer", "inv.market.dealer.d", "inv.market.around",
                     "inv.start.title", "inv.start.capture", "inv.start.flea", "inv.start.all", "inv.basis.private", "inv.section.why",
-                    "inv.section.age", "inv.section.sell", "inv.result.addphoto", "inv.result.period", "inv.ask.field", "inv.ask.other", "inv.first.label", "inv.lot", "inv.lot.a11y", "inv.value.from", "inv.value.to", "inv.value.a11y"]
+                    "inv.section.age", "inv.section.sell", "inv.result.addphoto", "inv.result.period", "inv.ask.field", "inv.ask.other", "inv.first.label", "inv.lot", "inv.lot.a11y", "inv.value.from", "inv.value.to", "inv.value.a11y", "inv.start.title.book"]
         for option in FundLanguage.options {
             UserDefaults.standard.set(option.id, forKey: FundLanguage.key)
             for key in keys {

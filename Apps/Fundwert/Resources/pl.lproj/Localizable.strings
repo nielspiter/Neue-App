@@ -982,3 +982,4 @@
 "inv.value.from" = "od %@";
 "inv.value.to" = "do %@";
 "inv.value.a11y" = "Szacowana wartość: od %1$@ do %2$@";
+"inv.start.title.book" = "Twój zeszyt znalezisk";

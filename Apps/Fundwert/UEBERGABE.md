@@ -130,12 +130,16 @@ Der Wecker von Teil 3 (trig_01FuxN6Ln8bcNAbzMeThnXe2) weckt noch Teil 3; Lösche
   VoiceOver „Geschätzter Wert: … bis …“ (`inv.value.from/to/a11y`, 8 Sprachen); Losnummern aus Start/Fragen entfernt (`LosMarke` bleibt ungenutzt).
 - Stilregister „GEWÄHLT“, Frage v2 und Projektseite (Aufgabe 14.11 erledigt), Meldung an Steuerung.
 
+### Teil 4, Runde 4 (15.12. 04:10 Wien)
+- Prüflauf 49444779267 grün (adaptive Wertklammer). Start-Titel: Erststart „Was hast du gefunden?“, mit Stücken „Dein Fundbuch“ (`inv.start.title.book`, 8 Sprachen).
+- KI-Rezept `proxy/src/recipes/antique.ts` (answer): keine allgemeinen Preisgrenzen/Käuferbehauptungen, bedingte Ratschläge (Astra Nr. 4). Wirkt nach Proxy-Veröffentlichung.
+- Geprüft, nichts zu ändern: Wertgrundlage (`valueBasis`) wird schon unter der Spanne gezeigt; „Bodenfoto ergänzen“ bei geringer Sicherheit vorhanden;
+  Standpreis-Urteil sagt schon „falls es kein Nachbau ist“; Sammlung ist eine Liste (kein Raster). Lokale Proxy-Tests: 8 Fehler auch ohne Änderung (Umgebung), CI maßgeblich.
+
 ## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
 1. Neuesten Prüflauf des Zweigs prüfen („App bauen (Fundwert)“ muss laufen; „cancelled“ ohne Rechner = Warteschlange → `rerun-failed-jobs`). Fehler beheben.
-2. Prüflauf zu 14f39852 prüfen. Dann Swift-Details nach `entwuerfe/v3/jpg2/klammer-orange-*` (Design entschieden):
-   Sicherheit als Begründung mit fehlender Information + „Boden fotografieren“ (Zusatzfoto je Objektart, Astra Nr. 3), Standpreis-Satz ohne „fairer Kauf“,
-   Original/Nachbau „Offen“, Start „Dein Fundbuch“ mit Werkzeugen als Zeilen, große Schrift: Sammlung einspaltig, Start-Spanne unter dem Foto.
-   KI-Rezept (`proxy/src/recipes/antique.ts`) auf unbelegte Preisgrenzen/Käuferbehauptungen prüfen (Astra Nr. 4). Datenschutztexte sind schon ehrlich (KI-Dienst kann vorhalten).
+2. Neuesten Prüflauf prüfen. Offen aus dem Entwurf: Zusatzfoto-Hinweis je Objektart in der Aufnahme (Kern `ScanFlowView`, nur über Texte der ExtraShots),
+   „Original oder Nachbau: Offen“ als Kurzwert im Ergebnis-Abschnitt, Proxy veröffentlichen lassen (proxy.yml, nur Steuerung/Inhaber?).
 3. ERLEDIGT 15.12.: App-Symbol `marke/logo/e2-estimaro-auktionslicht.svg` (weißes E auf #E5470F) als `AppIcon.appiconset/icon.png`, AccentColor Orange. Astra kann es noch mitbewerten.
 4. ERLEDIGT 15.12.: Schriften Archivo/Plex entfernt (UIAppFonts, Resources/Fonts, Test).
 5. Recherche-Mindestumfang (SOLL 19:30) nachholen, Stau-Regel beachten.

@@ -982,3 +982,4 @@
 "inv.value.from" = "from %@";
 "inv.value.to" = "to %@";
 "inv.value.a11y" = "Estimated value: %1$@ to %2$@";
+"inv.start.title.book" = "Your find book";

@@ -25,7 +25,8 @@ struct DiscoverView: View {
                     // Platz 1 nach Abstimmung mit Astra (entwuerfe/abstimmung.md): Fundbuch-Aufbau.
                     // Oben die Frage und genau ein großer Aufnahme-Knopf, darunter „Standpreis prüfen“ als zweite Handlung.
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(T("inv.start.title")).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
+                        // Erststart: Frage; sobald Stücke da sind: „Dein Fundbuch“ (Entwurf Wertklammer, Claude + Astra einig).
+                        Text(T(finds.isEmpty ? "inv.start.title" : "inv.start.title.book")).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(T("inv.start.lead")).font(InvFont.text(16)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

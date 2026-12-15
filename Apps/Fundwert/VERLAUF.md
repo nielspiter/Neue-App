@@ -2,6 +2,7 @@
 
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 
+- 2026-12-15 04:10 Wien · Konto 2 (Teil 4) · Wecker „Stündliche Runde“ · Ergebnis: Prüflauf grün; Startseite „Dein Fundbuch“, sobald Stücke da sind; KI-Antworten ohne pauschale Preisgrenzen (Astra-Hinweis).
 - 2026-12-15 03:30 Wien · Konto 2 (Teil 4) · Wecker „Stündliche Runde“ · Ergebnis: Prüflauf grün; Astra Runde 2 „einig“ auf Wertklammer Orange – Design entschieden; Wertklammer passt sich jetzt an (nie abgeschnitten, sonst zweizeilig), Vorlesetext in 8 Sprachen, Losnummern entfernt.
 - 2026-12-15 02:40 Wien · Konto 2 (Teil 4) · Wecker „Stündliche Runde“ · Ergebnis: Prüflauf grün (App gebaut); Astra-Vorschlag „Wertklammer“ übernommen, Runde 2 mit Handyfotos, Claude-Prüfer: Wertklammer Orange Platz 1; eingebaut (Klammer um Wertspannen, Orange #CC3F0B, Symbol); Astra Runde 2 angefragt.
 - 2026-12-15 00:25 Wien · Konto 2 (Teil 4) · (Schritt) Entwürfe v2 nach Projektstandard · Ergebnis: 3 helle Grundstile × 6 Bildschirme, 3 Runden Blindtest, Platz 1 „Auktionslicht“ (Weiß + Orange #E5470F, Losnummern, Studio-Grau) eingebaut, Astra-Auftrag gestellt, Frage v2 auf der Projektseite.
