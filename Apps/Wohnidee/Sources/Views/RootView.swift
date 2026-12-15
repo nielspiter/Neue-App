@@ -73,7 +73,12 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            choosing = .room
+            // Bildschirmfoto „Ergebnis“ (-shotScan YES): direkt zum Beispiel-Ergebnis, ohne Stil-Auswahl davor.
+            if UserDefaults.standard.bool(forKey: "shotScan") {
+                scan = ScanRequest(tool: .room, style: .japandi, budget: .medium, swapItem: "")
+            } else {
+                choosing = .room
+            }
         }
         .onChange(of: rooms.count) { _, _ in Achievements.evaluate(rooms: rooms, badges: badges) }
         .task { prepareScreenshotRun() }
