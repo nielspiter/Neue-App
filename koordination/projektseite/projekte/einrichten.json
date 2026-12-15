@@ -18,10 +18,10 @@
   },
   "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
   "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
-  "stand": "Konto 2: Name „Etapio“ eingebaut (App, 8 Sprachen, Store); Logo Runde 1 (Claude 4 Entwürfe, Astra eingereiht); Meine Räume nach gemeinsamer Wahl umgebaut; neue Funktionen Stil aus Foto + Farbkarte teilen; erster Prüflauf grün.",
+  "stand": "Konto 2: Etapio mit eigenem App-Symbol; alle Bildschirme nach gemeinsamer Wahl Claude + Astra gebaut; neue Funktionen Stil aus Foto + Farbkarte teilen; 2 Bau-Läufe grün.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "Prüflauf auswerten und Fehler beheben; Astra-Logo auswerten und App-Symbol setzen; alle-1/-4 auswerten.",
+  "naechstes": "3. Bau-Lauf (Profil-Umbau + ggf. Logo-Feinschliff aus Astra Runde 2); dann TestFlight-Vorbereitung (App-Eintrag bei Apple: Steuerung/Inhaber).",
   "niels_muss": "Bei Gelegenheit: Ja oder Nein zu laufenden Kosten für Umgestaltungs-Bilder (Frage auf dieser Seite).",
   "meilensteine": [
     {
@@ -357,7 +357,7 @@
       "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
       "status": "laeuft",
       "datum": "2026-12-16",
-      "ergebnis": "Auswahl-Frage mit allen 35 Entwurfsbildern direkt in der Frage (Auftrag 15:25); gebaut wird mit den Empfehlungen.",
+      "ergebnis": "Gemeinsame Wahl aller Bildschirme abgeschlossen: Stil & Budget (Stoffregister), Meine Räume, Profil (V2) umgebaut; Start, Fahrplan (M), Ergebnis, Menüleiste bleiben.",
       "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
       "stunden": 2.5
     },
@@ -657,11 +657,12 @@
       "nr": 35,
       "phase": "Marke",
       "titel": "Markenidee, Logo (je ≥ 3 Symbole Claude + Astra), Grundstil gegen Namen prüfen",
-      "status": "in Arbeit",
+      "status": "erledigt",
       "datum": "2026-12-15",
-      "ergebnis": "Claude: 4 Symbole (A Grundriss+Maßkette, B Etappen-Stufen, C Raum mit Etappenweg, D Raum+Etappenpunkt auf Ultramarin; Claude-Favorit D); Astra-Auftrag frage-logo-wohnidee-1 eingereiht",
-      "link": "Apps/Wohnidee/marke/logo/",
-      "stunden": 2.0
+      "ergebnis": "App-Symbol „Stufenregal“ (Regal in Etappen mit Vase, Ultramarin): Astra Platz 1 (22/25), Claude blind Platz 1 (20/25) → gesetzt, hell + dunkel. Astra-Bestätigung Runde 2 eingereiht.",
+      "link": "Apps/Wohnidee/marke/logo.md",
+      "stunden": 2.0,
+      "stunden_ist": 1.2
     },
     {
       "nr": 36,
@@ -823,6 +824,6 @@
     "Apps/Wohnidee/APP.md",
     "koordination/entscheidungen/einrichten.md"
   ],
-  "aktualisiert": "2026-12-15T02:30:00Z",
+  "aktualisiert": "2026-12-15T03:30:00Z",
   "von": "Einrichten mit KI (Konto 2)"
 }
