@@ -3,6 +3,22 @@
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
+**Teil 7 – START HIER (Übergabe von Teil 6, 15.12.2026 ca. 07:40 Wien):**
+Stand: Testversion mit leichtem Design nach Claude-Blindtest bei TestFlight (Prüflauf CI 49444705375 grün, TestFlight 49448072696 grün).
+Danach nur noch [skip ci]: doppelte Zählzeile in der Ausgabe-Frage weg (StepBar nur Linie, LeitbildParts.swift) – beim nächsten Prüflauf mitprüfen.
+**Astra hat kein Guthaben** (HTTP 429 insufficient_quota, Lauf 49479263314; gemeldet in meldungen/an-steuerung.md, Hürde wie HUERDEN.md Zeile 138).
+Zeile `frage-design-kartenwert-3` (cznay1, anfrage.txt ~434) liegt; ihre Bilder zeigen den Stand VOR dem Blindtest-Umbau.
+Nächste Schritte:
+1. Bildschirme des neuen Stands nachbauen (Vorlage `entwuerfe/v2/ist/` + README; Erzeuger-Skripte lagen nur im Scratch – per Unter-Agent neu aus dem
+   Swift-Code) nach `entwuerfe/v2/ist2/`, dann **Claude-Blindtest Runde 2** (frischer Unter-Agent, nur Bilder + Fragen a–c, Ergebnis
+   `entwuerfe/v2/blindtest-claude-2.md`), Verbesserungen einbauen, Prüflauf, bei Grün TestFlight.
+2. Sobald Astra wieder Guthaben hat: Bilder in `docs/qualitaet/gegenlesen/eingabe/design-kartenwert-3/` durch `ist2` ersetzen (Zeile unverändert),
+   Lauf nur starten, wenn kein „Konzept-Gegenlesen“ läuft. Bericht → Abgleich, Platz 1 einbauen, Akzentfrage (Claude: #F2463A statt #D7263D), Stilregister.
+3. Entwurfs-Frage `koordination/projektseite/fragen/kartenwert-entwuerfe-v2.json` (Format wie training-entwuerfe-v2.json, `bild_repo` auf
+   `Apps/Kartenwert/entwuerfe/v2/ist2/*.jpg`, Zweig claude/kartenwert-leitbild), status offen, vorab freigegeben.
+4. Videos/Bildschirm-Katalog (SOLL 23:40) → Nachbesserung; Hürde Markenprüfung Valtago (HUERDEN.md).
+Wecker „Wecker › Kartenwert (stündlich)“ ist auf Teil 7 umgehängt.
+
 **Teil 6 – 15.12. ca. 03:40 Wien (neueste):** Prüflauf 49442572652 (Store-Texte + Schriften weg) **grün**. Claude-Blindtest Runde 1
 (`entwuerfe/v2/blindtest-claude-1.md`): kein Bildschirm bestand (Schnitt 76/100; Stempel, dicke Balken, rosa Scan-Kachel, rote Diagramm-Balken,
 abgeschnittene Kennzahlen, bunte Abzeichen, Großbuchstaben im Profil). Alle 8 Verbesserungen eingebaut (Commit 28d4dbeb: VerdictBand als graue Kapsel,

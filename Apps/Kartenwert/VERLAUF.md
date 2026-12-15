@@ -2,6 +2,7 @@
 
 Format: `JJJJ-MM-TT HH:MM Wien · Konto 1|2 · Anweisung (wörtlich) · Ergebnis`. Gültig ist immer die jüngste Anweisung des Inhabers.
 
+- 2026-12-15 07:40 Wien · Konto 2 Teil 6 · Wecker (3 zusammengefasst) · Ergebnis: Astra ohne Guthaben (429), gemeldet; Übergabe an Teil 7 (Claude-Blindtest Runde 2, Astra nachholen, Entwurfs-Frage v2).
 - 2026-12-15 04:35 Wien · Konto 2 Teil 6 · Wecker · Ergebnis: TestFlight 49448072696 grün (leichtes Design); Astra-Lauf angestoßen (Bericht frage-design-kartenwert-3 fehlt noch); doppelte Zählzeile in der Ausgabe-Frage entfernt.
 - 2026-12-15 03:36 Wien · Konto 2 Teil 6 · Wecker · Ergebnis: Prüflauf CI 49444705375 grün (leichtes Design nach Blindtest); TestFlight 49448072696 gestartet. Astra-Bericht frage-design-kartenwert-3 noch nicht da.
 - 2026-12-15 03:40 Wien · Konto 2 Teil 6 · Ergebnis: Prüflauf 49442572652 grün; Claude-Blindtest (76/100, nicht bestanden) → 8 Verbesserungen eingebaut (28d4dbeb), Prüflauf CI 49444705375 läuft; Astra-Bericht steht aus.
