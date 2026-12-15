@@ -21,7 +21,7 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 
 ## Stand 03:15 UTC 15.12. (Teil 4) – ZUERST LESEN
 - **Design Runde 2:** Claude-Entwürfe K Klammer / S Stapel / Z Zeitband (entwuerfe/claude-v2/, gen.py + render.js, png/, uebersicht.png). Claude-Unter-Agent blind: **K gewinnt 6/7** (Ablegen: Z-Held-Datum). Astra **frage-design-folenda-3** eingereiht (cznay1, Tafeln eingabe/design-folenda-3/, Schlüssel nur claude-v2/blind/schluessel.json) → Ergebnis abholen, entschlüsseln, in entwuerfe/abstimmung.md eintragen; bei Abweichung Runde 3.
-- **K eingebaut** (Commit 85c1b259 auf leitbild, 18 Dateien). Prüflauf **49445785382** auf scanner-lauf (a382e35b = leitbild + aktive_apps-Commit, Vorlage 9ba7dbeb; f9e558e2 gibt es lokal nicht mehr). Bei Fehlern: Log lesen, auf leitbild beheben, scanner-lauf neu aufsetzen.
+- **K eingebaut** (Commit 85c1b259 auf leitbild, 18 Dateien). Prüflauf 49445785382 rot (DocumentView Compiler-Zeitlimit) → behoben, **Prüflauf 49446739251 grün** (c90cfbe3) auf scanner-lauf (a382e35b = leitbild + aktive_apps-Commit, Vorlage 9ba7dbeb; f9e558e2 gibt es lokal nicht mehr). Bei Fehlern: Log lesen, auf leitbild beheben, scanner-lauf neu aufsetzen.
   Nicht umgesetzt: eigene Kamera (VisionKit), Knöpfe „Kündigung vorbereiten/Erledigt“ (Funktion fehlt), mehrere Fristen je Dokument, Seite „Alle Mappen“.
 - **Übersetzungen** nach Astra eingearbeitet (Commit auf leitbild, marke/uebersetzung-runde1.md): 353 übernommen; offen: 32 Mehrzahl-Zeilen brauchen .stringsdict (eigener Schritt), Kurz-Tab „Notfall“ braucht eigenen Schlüssel.
 - **Notfallmappe ohne Vorauswahl** eingebaut (EmergencyView). Fristarten getrennt: erfüllt.
