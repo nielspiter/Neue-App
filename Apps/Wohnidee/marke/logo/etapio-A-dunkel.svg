@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#0E0F12"/><g fill="none" stroke-linecap="butt" stroke-linejoin="miter">
+<path d="M560 712 H232 V232 H792 V712 H700" stroke="#ECEEEF" stroke-width="48"/>
+<path d="M700 712 V560" stroke="#ECEEEF" stroke-width="28"/>
+<path d="M560 712 A152 152 0 0 1 700 560" stroke="#ECEEEF" stroke-width="14"/>
+<path d="M232 846 H792" stroke="#6E7BFF" stroke-width="30"/>
+<path d="M232 800 V892 M418 816 V876 M605 816 V876 M792 800 V892" stroke="#6E7BFF" stroke-width="30"/></g></svg>
