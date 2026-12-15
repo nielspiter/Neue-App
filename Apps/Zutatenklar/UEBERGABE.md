@@ -99,6 +99,14 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 
 - (3:25 Wien) Symbol übernommen: S1 „L mit Fußnoten-Stern“ (Durchschnitt 21,5 vor S3 20,5), AppIcon ersetzt (kommt mit dem nächsten Prüflauf/TestFlight).
 
+## Stand 15.12.2026 ca. 7:30 Wien (Teil 3)
+- Bildschirmfotos neu (Lauf 49454210443, `docs/screenshots/Zutatenklar-*.jpg`): Aussehen „Leicht“ sichtbar, wirkt hell und ruhig.
+- Danach behoben (noch ohne Prüflauf, harmlos): Verlauf-Trennlinien fein statt dunkel, Zählleiste ohne abgeschnittene Wörter (`ShelfView.swift`).
+- Blindtest nach DESIGN_STANDARD Nr. 4 eingereicht: Astra `frage-prio-design-zutatenklar-v2` (5 Fotos), Claude-Unter-Agent → `entwuerfe/blindtest-v2-claude.md`.
+  Danach: Verbesserungen beider einbauen, dann Prüflauf (heute 1 von 3 verbraucht) + TestFlight mit neuem Symbol.
+- Auffällig, aber Kern (nicht ändern): Profil „Premium freischalten“ mit Funkel-Symbol – als Hinweis an die Steuerung melden.
+- Astra-Entwürfe `frage-design-zutatenklar-entwurf-1` (alte Stilregeln) liegen vor; durch Standard 23:25 überholt, nur Aufbau-Ideen übernehmen.
+
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
 2. (erledigt 17:30: Astra Runde 1 = Einigung.) Neu: Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich
