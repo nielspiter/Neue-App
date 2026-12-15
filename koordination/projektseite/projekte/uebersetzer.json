@@ -5,14 +5,14 @@
   "zustaendig": "Konto 2",
   "leitbild": "iTranslate (Übersetzer-Führer US/DE); Nische-Abgleich Transkribus",
   "kurz": "Alte Handschrift (Kurrent, Sütterlin, Kirchenbuch-Latein, Feldpost) fotografieren und Zeile für Zeile lesen, in heutige Schreibweise bringen und übersetzen – Nische, die Apple Übersetzen nicht kann.",
-  "aktualisiert": "2026-12-15 03:40 Wien",
+  "aktualisiert": "2026-12-15 04:15 Wien",
   "von": "1 App-Programmierung › Übersetzer (Teil 4), Konto 2",
   "ampel": "gruen",
   "fortschritt": 32,
-  "stand": "Name ManuLinea eingebaut (Anzeige, 8 Sprachen, Hilfeseiten, Store-Untertitel). Stil „UV-Licht“ (Weiß, UV-Orchidee) gebaut; Bau-Lauf mit Bildschirmfotos wartet auf freien Mac-Rechner. Logo Runde 1: 5 Symbole, blinde Bewertung, vorläufiges App-Symbol eingesetzt; Astra bewertet. Astras inhaltliche Punkte eingebaut (Latein „Aufgelöst“, keine automatische Namens-Verschmelzung, ehrlicher Abo-Text, Paket 100 Seiten, Wörterbuch mit Fundstellen).",
+  "stand": "Name ManuLinea eingebaut (Anzeige, 8 Sprachen, Hilfeseiten, Store-Untertitel). Stil „UV-Licht“ (Weiß, UV-Orchidee) gebaut; Bau-Läufe 1 und 2 grün; Bildschirmfotos laufen. TestFlight scheiterte nur am fehlenden App-Eintrag bei Apple. Logo Runde 1: 5 Symbole, blinde Bewertung, vorläufiges App-Symbol eingesetzt; Astra bewertet. Astras inhaltliche Punkte eingebaut (Latein „Aufgelöst“, keine automatische Namens-Verschmelzung, ehrlicher Abo-Text, Paket 100 Seiten, Wörterbuch mit Fundstellen).",
   "stand_datum": "2026-12-15",
   "naechstes": "Bau-Lauf prüfen (Fehler beheben), Bildschirmfotos für Design-Blindtest, Astra-Logo-Ergebnis einarbeiten, TestFlight.",
-  "niels_muss": "",
+  "niels_muss": "App-Eintrag „ManuLinea“ bei Apple anlegen (Frage uebersetzer-appstore-eintrag), damit die Testversion hochgeladen werden kann.",
   "aufgaben": [
     {
       "nr": 1,
