@@ -15,11 +15,11 @@
   "stand": "2026-12-14"
  },
  "ampel": "gruen",
- "fortschritt": 74,
- "stand": "Neuer Design-Standard des Inhabers wird umgesetzt: heller Grund, weiße Karten, iPhone-Schrift, schwarzer Hauptknopf, Himbeere als sparsame Erkennungsfarbe (vorläufig). Aufbau wie mit Astra abgestimmt. Prüfläufe bisher grün.",
+ "fortschritt": 76,
+ "stand": "Design nach dem neuen Standard ist mit Astra abgestimmt (Himbeere für Knöpfe, Messwerte neutral) und eingebaut; alle Prüfläufe grün.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
- "naechstes": "Astra-Urteil zum neuen Standard einarbeiten, Akzentfarbe festlegen, dann Name/Logo und TestFlight.",
+ "naechstes": "Fragebogen und Bezahlseite angleichen, Name und Logo mit Astra, Bildschirmfotos aus der App, Testversion auf TestFlight.",
  "niels_muss": "App-Eintrag in App Store Connect anlegen (ca. 3 Minuten, Anleitung im Fragendurchgang). Wenn Sie mögen: auf der Entwurfsseite Grunddesign und Varianten wählen.",
  "meilensteine": [
   {
@@ -443,11 +443,12 @@
    "nr": 33,
    "phase": "Entwürfe",
    "titel": "Design nach Projektstandard 23:25 (heller Grund, Karten, SF Pro, eigene Akzentfarbe) mit Blindtest und Astra",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-15",
-   "ergebnis": "Vorläufig eingebaut: Knopf schwarz, Akzent Himbeere sparsam; Blindtest gemacht, Astra Runde 3 läuft",
+   "ergebnis": "Astra Runde 3 einig: Himbeere für Bedienung, Messdaten neutral; eingebaut, Prüfläufe grün",
    "link": "",
-   "stunden": 3
+   "stunden": 3,
+   "stunden_ist": 2
   }
  ],
  "ergebnisse": [
@@ -501,6 +502,6 @@
   "chat": "1 App-Programmierung › Blutdruck-Tagebuch (Teil 2)",
   "sitzung": "session_017o49zAi2eb2ncJkEEmj4eR",
   "wecker": "trig_01TG63BAQy1x7b3AQ7Jhsxwm (stündlich :38)",
-  "zeit": "2026-12-15T01:45Z"
+  "zeit": "2026-12-15T02:55Z"
  }
 }
