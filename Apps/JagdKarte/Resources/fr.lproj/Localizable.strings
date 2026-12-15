@@ -233,7 +233,7 @@
 "me.section.hunt" = "Chasse";
 "me.region" = "Land/pays";
 "me.backup" = "Sauvegarder les données";
-"me.backup.name" = "Sauvegarde Jagd-Karte";
+"me.backup.name" = "Sauvegarde VentoMap";
 "me.backup.footer" = "La sauvegarde est un fichier texte avec tous les territoires, installations et entrées (sans photos). Range-la dans « Fichiers ».";
 "me.section.abo" = "Abonnement";
 "me.premium.active" = "Premium est actif";
@@ -249,7 +249,7 @@
 "me.privacy.footer" = "Pas de compte, pas de services d’analyse. Territoires, installations, tableau et observations sont enregistrés uniquement sur cet iPhone.";
 "me.deleteAll" = "Supprimer toutes les données";
 "me.deleteAll.q" = "Supprimer tous les territoires, installations et entrées ?";
-"paywall.headline" = "Jagd-Karte Premium";
+"paywall.headline" = "VentoMap Premium";
 "paywall.sub" = "Tous tes territoires et postes sur une carte, chaque jour le bon poste selon le vent.";
 "paywall.b.reviere" = "Territoires";
 "paywall.b.facilities" = "Installations";
@@ -289,7 +289,7 @@
 "form.update" = "Enregistrer";
 "me.import" = "Restaurer une sauvegarde";
 "me.import.ok" = "%d entrées restaurées, entrées existantes ignorées.";
-"me.import.fail" = "Ce fichier n’est pas une sauvegarde de Jagd-Karte.";
+"me.import.fail" = "Ce fichier n’est pas une sauvegarde de VentoMap.";
 "move.button" = "Déplacer";
 "move.title" = "Déplacer l’installation";
 "move.hint" = "Touche le nouvel emplacement de « %@ ».";

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt Resources/<sprache>.lproj/Localizable.strings und InfoPlist.strings der Jagd-Karte in 8 Sprachen.
+"""Erzeugt Resources/<sprache>.lproj/Localizable.strings und InfoPlist.strings der VentoMap in 8 Sprachen.
 Quelle: DE/EN hier in S, die übrigen Sprachen in i18n/<sprache>.json (gleiche Schlüssel, übersetzt aus i18n/quelle.json,
 von einem zweiten Modell gegengelesen). Nach jeder Änderung an S: i18n/quelle.json neu schreiben (python3 strings_gen.py --quelle),
 die neuen Schlüssel in allen i18n/<sprache>.json ergänzen, dann python3 strings_gen.py. Aufruf aus dem App-Ordner."""
@@ -119,7 +119,7 @@ S = {
  "me.noReviere": ("Noch kein Revier. Zeichne es auf der Karte.", "No hunting ground yet. Draw it on the map."),
  "me.rename": ("Revier umbenennen", "Rename hunting ground"),
  "me.section.hunt": ("Jagd", "Hunting"), "me.region": ("Bundesland/Land", "State/country"),
- "me.backup": ("Daten sichern", "Back up data"), "me.backup.name": ("Jagd-Karte Sicherung", "Jagd-Karte backup"),
+ "me.backup": ("Daten sichern", "Back up data"), "me.backup.name": ("VentoMap Sicherung", "VentoMap backup"),
  "me.backup.footer": ("Die Sicherung ist eine Textdatei mit allen Revieren, Einrichtungen und Einträgen (ohne Fotos). Lege sie in „Dateien“ ab.", "The backup is a text file with all grounds, facilities and entries (without photos). Save it in Files."),
  "me.section.abo": ("Abo", "Subscription"), "me.premium.active": ("Premium ist aktiv", "Premium is active"), "me.premium.show": ("Premium ansehen", "See Premium"),
  "me.manage": ("Abo verwalten oder kündigen", "Manage or cancel subscription"), "me.restore": ("Käufe wiederherstellen", "Restore purchases"),
@@ -129,7 +129,7 @@ S = {
  "me.privacy.footer": ("Kein Konto, keine Analyse-Dienste. Reviere, Einrichtungen, Strecke und Sichtungen werden nur auf diesem iPhone gespeichert.", "No account, no analytics. Grounds, facilities, harvests and sightings are saved on this iPhone only."),
  "me.deleteAll": ("Alle Daten löschen", "Delete all data"), "me.deleteAll.q": ("Alle Reviere, Einrichtungen und Einträge löschen?", "Delete all grounds, facilities and entries?"),
  # Bezahlseite
- "paywall.headline": ("Jagd-Karte Premium", "Jagd-Karte Premium"),
+ "paywall.headline": ("VentoMap Premium", "VentoMap Premium"),
  "paywall.sub": ("Alle Reviere und Sitze auf einer Karte, jeden Tag der passende Sitz zum Wind.", "All grounds and stands on one map, the right stand for the wind every day."),
  "paywall.b.reviere": ("Reviere", "Hunting grounds"), "paywall.b.facilities": ("Einrichtungen", "Facilities"),
  "paywall.b.wind": ("Strecke je Sitz", "Harvest per stand"), "paywall.b.export": ("Streckenliste als Tabelle", "Harvest list as table"),
@@ -160,14 +160,14 @@ S = {
  "form.edit.harvest": ("Abschuss bearbeiten", "Edit harvest"), "form.update": ("Änderungen sichern", "Save changes"),
  "me.import": ("Sicherung einlesen", "Restore backup"),
  "me.import.ok": ("%d Einträge eingelesen, schon vorhandene übersprungen.", "%d entries restored, existing ones skipped."),
- "me.import.fail": ("Diese Datei ist keine Sicherung der Jagd-Karte.", "This file is not a Jagd-Karte backup."),
+ "me.import.fail": ("Diese Datei ist keine Sicherung der VentoMap.", "This file is not a VentoMap backup."),
  "move.button": ("Verschieben", "Move"), "move.title": ("Einrichtung verschieben", "Move facility"),
  "move.hint": ("Tippe auf die neue Stelle von „%@“.", "Tap the new spot for “%@”."),
 }
 
 PLIST = {
- "NSLocationWhenInUseUsageDescription": ("Jagd-Karte zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
-                                         "Jagd-Karte shows your location on the map and uses it for new entries. It is saved on your iPhone only."),
+ "NSLocationWhenInUseUsageDescription": ("VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
+                                         "VentoMap shows your location on the map and uses it for new entries. It is saved on your iPhone only."),
  "NSPhotoLibraryUsageDescription": ("Für Fotos zu einem Abschuss (nur auf deinem iPhone).", "For photos of a harvest (on your iPhone only)."),
 }
 LANGS = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]

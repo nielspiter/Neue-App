@@ -86,7 +86,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Jagd-Karte",
+        displayName: "VentoMap",
         theme: theme,
         freeScans: 0,
         subscriptions: SubscriptionConfig(

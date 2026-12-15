@@ -233,7 +233,7 @@
 "me.section.hunt" = "Caza";
 "me.region" = "Estado/país";
 "me.backup" = "Copia de seguridad";
-"me.backup.name" = "Copia de Jagd-Karte";
+"me.backup.name" = "Copia de VentoMap";
 "me.backup.footer" = "La copia es un archivo de texto con todos los cotos, instalaciones y entradas (sin fotos). Guárdala en «Archivos».";
 "me.section.abo" = "Suscripción";
 "me.premium.active" = "Premium está activo";
@@ -249,7 +249,7 @@
 "me.privacy.footer" = "Sin cuenta ni servicios de análisis. Cotos, instalaciones, capturas y avistamientos se guardan solo en este iPhone.";
 "me.deleteAll" = "Eliminar todos los datos";
 "me.deleteAll.q" = "¿Eliminar todos los cotos, instalaciones y entradas?";
-"paywall.headline" = "Jagd-Karte Premium";
+"paywall.headline" = "VentoMap Premium";
 "paywall.sub" = "Todos los cotos y puestos en un mapa, cada día el puesto adecuado al viento.";
 "paywall.b.reviere" = "Cotos";
 "paywall.b.facilities" = "Instalaciones";
@@ -289,7 +289,7 @@
 "form.update" = "Guardar cambios";
 "me.import" = "Restaurar copia";
 "me.import.ok" = "%d entradas restauradas, las existentes se omitieron.";
-"me.import.fail" = "Este archivo no es una copia de Jagd-Karte.";
+"me.import.fail" = "Este archivo no es una copia de VentoMap.";
 "move.button" = "Mover";
 "move.title" = "Mover instalación";
 "move.hint" = "Toca el nuevo lugar de «%@».";

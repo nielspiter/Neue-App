@@ -233,7 +233,7 @@
 "me.section.hunt" = "Jacht";
 "me.region" = "Deelstaat/land";
 "me.backup" = "Gegevens back-uppen";
-"me.backup.name" = "Jagd-Karte back-up";
+"me.backup.name" = "VentoMap back-up";
 "me.backup.footer" = "De back-up is een tekstbestand met alle jachtvelden, voorzieningen en invoer (zonder foto's). Bewaar hem in ‘Bestanden’.";
 "me.section.abo" = "Abonnement";
 "me.premium.active" = "Premium is actief";
@@ -249,7 +249,7 @@
 "me.privacy.footer" = "Geen account, geen analysediensten. Jachtvelden, voorzieningen, afschot en waarnemingen worden alleen op deze iPhone bewaard.";
 "me.deleteAll" = "Alle gegevens verwijderen";
 "me.deleteAll.q" = "Alle jachtvelden, voorzieningen en invoer verwijderen?";
-"paywall.headline" = "Jagd-Karte Premium";
+"paywall.headline" = "VentoMap Premium";
 "paywall.sub" = "Alle jachtvelden en hoogzitten op één kaart, elke dag de juiste hoogzit voor de wind.";
 "paywall.b.reviere" = "Jachtvelden";
 "paywall.b.facilities" = "Voorzieningen";
@@ -289,7 +289,7 @@
 "form.update" = "Wijzigingen bewaren";
 "me.import" = "Back-up terugzetten";
 "me.import.ok" = "%d items teruggezet, bestaande overgeslagen.";
-"me.import.fail" = "Dit bestand is geen back-up van Jagd-Karte.";
+"me.import.fail" = "Dit bestand is geen back-up van VentoMap.";
 "move.button" = "Verplaatsen";
 "move.title" = "Voorziening verplaatsen";
 "move.hint" = "Tik op de nieuwe plek voor ‘%@’.";

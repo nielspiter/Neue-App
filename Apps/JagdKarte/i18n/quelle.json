@@ -936,8 +936,8 @@
   "en": "Back up data"
  },
  "me.backup.name": {
-  "de": "Jagd-Karte Sicherung",
-  "en": "Jagd-Karte backup"
+  "de": "VentoMap Sicherung",
+  "en": "VentoMap backup"
  },
  "me.backup.footer": {
   "de": "Die Sicherung ist eine Textdatei mit allen Revieren, Einrichtungen und Einträgen (ohne Fotos). Lege sie in „Dateien“ ab.",
@@ -1000,8 +1000,8 @@
   "en": "Delete all grounds, facilities and entries?"
  },
  "paywall.headline": {
-  "de": "Jagd-Karte Premium",
-  "en": "Jagd-Karte Premium"
+  "de": "VentoMap Premium",
+  "en": "VentoMap Premium"
  },
  "paywall.sub": {
   "de": "Alle Reviere und Sitze auf einer Karte, jeden Tag der passende Sitz zum Wind.",
@@ -1160,8 +1160,8 @@
   "en": "%d entries restored, existing ones skipped."
  },
  "me.import.fail": {
-  "de": "Diese Datei ist keine Sicherung der Jagd-Karte.",
-  "en": "This file is not a Jagd-Karte backup."
+  "de": "Diese Datei ist keine Sicherung der VentoMap.",
+  "en": "This file is not a VentoMap backup."
  },
  "move.button": {
   "de": "Verschieben",
@@ -1176,8 +1176,8 @@
   "en": "Tap the new spot for “%@”."
  },
  "plist.NSLocationWhenInUseUsageDescription": {
-  "de": "Jagd-Karte zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
-  "en": "Jagd-Karte shows your location on the map and uses it for new entries. It is saved on your iPhone only."
+  "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
+  "en": "VentoMap shows your location on the map and uses it for new entries. It is saved on your iPhone only."
  },
  "plist.NSPhotoLibraryUsageDescription": {
   "de": "Für Fotos zu einem Abschuss (nur auf deinem iPhone).",

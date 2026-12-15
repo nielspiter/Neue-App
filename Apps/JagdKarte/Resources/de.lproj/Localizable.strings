@@ -233,7 +233,7 @@
 "me.section.hunt" = "Jagd";
 "me.region" = "Bundesland/Land";
 "me.backup" = "Daten sichern";
-"me.backup.name" = "Jagd-Karte Sicherung";
+"me.backup.name" = "VentoMap Sicherung";
 "me.backup.footer" = "Die Sicherung ist eine Textdatei mit allen Revieren, Einrichtungen und Einträgen (ohne Fotos). Lege sie in „Dateien“ ab.";
 "me.section.abo" = "Abo";
 "me.premium.active" = "Premium ist aktiv";
@@ -249,7 +249,7 @@
 "me.privacy.footer" = "Kein Konto, keine Analyse-Dienste. Reviere, Einrichtungen, Strecke und Sichtungen werden nur auf diesem iPhone gespeichert.";
 "me.deleteAll" = "Alle Daten löschen";
 "me.deleteAll.q" = "Alle Reviere, Einrichtungen und Einträge löschen?";
-"paywall.headline" = "Jagd-Karte Premium";
+"paywall.headline" = "VentoMap Premium";
 "paywall.sub" = "Alle Reviere und Sitze auf einer Karte, jeden Tag der passende Sitz zum Wind.";
 "paywall.b.reviere" = "Reviere";
 "paywall.b.facilities" = "Einrichtungen";
@@ -289,7 +289,7 @@
 "form.update" = "Änderungen sichern";
 "me.import" = "Sicherung einlesen";
 "me.import.ok" = "%d Einträge eingelesen, schon vorhandene übersprungen.";
-"me.import.fail" = "Diese Datei ist keine Sicherung der Jagd-Karte.";
+"me.import.fail" = "Diese Datei ist keine Sicherung der VentoMap.";
 "move.button" = "Verschieben";
 "move.title" = "Einrichtung verschieben";
 "move.hint" = "Tippe auf die neue Stelle von „%@“.";

@@ -233,7 +233,7 @@
 "me.section.hunt" = "Hunting";
 "me.region" = "State/country";
 "me.backup" = "Back up data";
-"me.backup.name" = "Jagd-Karte backup";
+"me.backup.name" = "VentoMap backup";
 "me.backup.footer" = "The backup is a text file with all grounds, facilities and entries (without photos). Save it in Files.";
 "me.section.abo" = "Subscription";
 "me.premium.active" = "Premium is active";
@@ -249,7 +249,7 @@
 "me.privacy.footer" = "No account, no analytics. Grounds, facilities, harvests and sightings are saved on this iPhone only.";
 "me.deleteAll" = "Delete all data";
 "me.deleteAll.q" = "Delete all grounds, facilities and entries?";
-"paywall.headline" = "Jagd-Karte Premium";
+"paywall.headline" = "VentoMap Premium";
 "paywall.sub" = "All grounds and stands on one map, the right stand for the wind every day.";
 "paywall.b.reviere" = "Hunting grounds";
 "paywall.b.facilities" = "Facilities";
@@ -289,7 +289,7 @@
 "form.update" = "Save changes";
 "me.import" = "Restore backup";
 "me.import.ok" = "%d entries restored, existing ones skipped.";
-"me.import.fail" = "This file is not a Jagd-Karte backup.";
+"me.import.fail" = "This file is not a VentoMap backup.";
 "move.button" = "Move";
 "move.title" = "Move facility";
 "move.hint" = "Tap the new spot for “%@”.";

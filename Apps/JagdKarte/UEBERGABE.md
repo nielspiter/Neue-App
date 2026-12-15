@@ -104,6 +104,11 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   App umgestellt (nicht kompiliert): `Recipe.swift` (signal=Gelb, ink=Schwarz/Weiß, onInk, hairline, cardRadius 20; Theme accent=ink, Knopf capsule/solid,
   Ecken 20), `Fonts.swift` auf SF Pro/SF Pro Rounded + `.jkCard()`, Anton/Public Sans aus dem Bundle genommen (liegen in `entwuerfe/v3/schriften/`, UIAppFonts entfernt),
   Hinweis/Plus-Menü/Ansitz ohne dicke Rahmen und Großbuchstaben, Kontraste (Punkte, Plan, Schilder) angepasst.
+- 15.12. ~02:30 Wien (Konto 2; Wecker 23:49–01:28 wegen Neustarts verpasst): **App-Symbol eingebaut** (Hochsitz mit Witterungskeil, Gelb #FFC700/Schwarz, ohne
+  Verlauf; `icon_motif.py`, `make_icon.py … "#FFC700" "#FFC700"`, Kopie `marke/app-symbol-endfassung.png`). **Sichtbarer Name = VentoMap** (CFBundleDisplayName,
+  `Recipe.displayName`, Standort-Text, alle Texte in 8 Sprachen, privacy/support.html). Unverändert intern: Ordner `Apps/JagdKarte`, appID `jagdkarte`,
+  Bundle `com.nielspiter.jagdkarte` (App-Store-Eintrag noch nicht angelegt → Bundle könnte vorher noch auf `…ventomap` geändert werden, Frage an Inhaber/Steuerung offen).
+  STORE.md/APP.md noch mit altem Namen (beim Store-Text-Schritt).
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –

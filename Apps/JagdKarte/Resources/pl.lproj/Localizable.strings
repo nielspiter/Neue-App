@@ -233,7 +233,7 @@
 "me.section.hunt" = "Łowiectwo";
 "me.region" = "Kraj związkowy/państwo";
 "me.backup" = "Kopia zapasowa danych";
-"me.backup.name" = "Kopia Jagd-Karte";
+"me.backup.name" = "Kopia VentoMap";
 "me.backup.footer" = "Kopia to plik tekstowy ze wszystkimi łowiskami, urządzeniami i wpisami (bez zdjęć). Zapisz ją w „Plikach”.";
 "me.section.abo" = "Subskrypcja";
 "me.premium.active" = "Premium jest aktywne";
@@ -249,7 +249,7 @@
 "me.privacy.footer" = "Bez konta, bez usług analitycznych. Łowiska, urządzenia, pokot i obserwacje są zapisywane tylko na tym iPhonie.";
 "me.deleteAll" = "Usuń wszystkie dane";
 "me.deleteAll.q" = "Usunąć wszystkie łowiska, urządzenia i wpisy?";
-"paywall.headline" = "Jagd-Karte Premium";
+"paywall.headline" = "VentoMap Premium";
 "paywall.sub" = "Wszystkie łowiska i ambony na jednej mapie, co dzień ambona dopasowana do wiatru.";
 "paywall.b.reviere" = "Łowiska";
 "paywall.b.facilities" = "Urządzenia";
@@ -289,7 +289,7 @@
 "form.update" = "Zapisz zmiany";
 "me.import" = "Przywróć kopię";
 "me.import.ok" = "Przywrócone wpisy: %d, istniejące pominięto.";
-"me.import.fail" = "Ten plik nie jest kopią Jagd-Karte.";
+"me.import.fail" = "Ten plik nie jest kopią VentoMap.";
 "move.button" = "Przesuń";
 "move.title" = "Przesuń urządzenie";
 "move.hint" = "Dotknij nowego miejsca dla „%@”.";
