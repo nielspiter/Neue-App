@@ -188,3 +188,8 @@
 "returns.next.refundLate" = "Terugbetaling te laat – vraag het de winkel";
 "returns.next.setDeadline" = "Retourtermijn invullen";
 "band.title" = "Deze week";
+"plus.title" = "Wat wil je toevoegen?";
+"plus.shipment" = "Pakket toevoegen";
+"plus.shipment.sub" = "Label scannen of nummer plakken";
+"plus.return" = "Retour toevoegen";
+"plus.return.sub" = "Termijn en bedrag bijhouden";

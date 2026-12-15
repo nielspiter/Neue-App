@@ -33,5 +33,6 @@ Bericht: `docs/qualitaet/gegenlesen/frage-design-paket-1.md` (cznay1). Kandidat 
   A „menschlich“, keine verbotenen Muster; Pflichtfrage „leicht/hochwertig wie Spitzen-App“ für beide noch „nein“ (zu kleine Beschriftungen, gedrängt, Menü unfertig).
   Claude-Unter-Agent: „ja, mit Abstrichen“. **Einigung: Platz 1 = A in Pink**, mit Bedienlogik aus B (Plus als helles Aktionsblatt, Retouren-Gruppen, Erinnerungen).
 - Eingebaut 15.12. 03:40: Beschriftungen größer (14/12/12,5 pt), Dringlichkeit ohne Orange (nur Gewicht/Text), Pink nur für Handlung/Auswahl, „Datenblatt“ → „Datenschutz“.
-- Offen für Runde 3: Plus-Aktionsblatt (App öffnet bisher direkt „Hinzufügen“), Erinnerungen bearbeiten, Einstieg neu („Heute geliefert. Rechtzeitig abgeholt.“), mehr Luft oben;
+- Eingebaut 15.12. 04:35: Plus-Aktionsblatt.
+- Offen für Runde 3: Erinnerungen bearbeiten, Einstieg neu („Heute geliefert. Rechtzeitig abgeholt.“), mehr Luft oben;
   danach Bilder neu und Astra Runde 3 (letzte).

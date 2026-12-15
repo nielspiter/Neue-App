@@ -47,6 +47,8 @@ final class AppNav {
     var tab: Tab = .shipments
     var showAdd = false
     var addReturn = false
+    /// Helles Aktionsblatt nach ＋ (Astra Runde 2: Plus als Auswahl über dem aktuellen Bildschirm).
+    var showPlus = false
 }
 
 /// Lokale Erinnerungen: Liefertag, Abholfrist, Rücksendefrist, Erstattung (SOLL.md P6). Alles bleibt auf dem iPhone.

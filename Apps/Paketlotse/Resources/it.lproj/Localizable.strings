@@ -188,3 +188,8 @@
 "returns.next.refundLate" = "Rimborso in ritardo – chiedi al negozio";
 "returns.next.setDeadline" = "Aggiungi scadenza del reso";
 "band.title" = "Questa settimana";
+"plus.title" = "Cosa vuoi aggiungere?";
+"plus.shipment" = "Aggiungi pacco";
+"plus.shipment.sub" = "Scansiona l’etichetta o incolla il numero";
+"plus.return" = "Aggiungi reso";
+"plus.return.sub" = "Ricorda scadenza e importo";

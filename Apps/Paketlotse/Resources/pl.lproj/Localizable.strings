@@ -188,3 +188,8 @@
 "returns.next.refundLate" = "Zwrot opóźniony – zapytaj sklep";
 "returns.next.setDeadline" = "Dodaj termin zwrotu";
 "band.title" = "Ten tydzień";
+"plus.title" = "Co chcesz dodać?";
+"plus.shipment" = "Dodaj paczkę";
+"plus.shipment.sub" = "Zeskanuj etykietę lub wklej numer";
+"plus.return" = "Dodaj zwrot";
+"plus.return.sub" = "Pilnuj terminu i kwoty";
