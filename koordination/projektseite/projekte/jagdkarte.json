@@ -551,7 +551,7 @@
    "titel": "Projektstandard Design 23:25 (hell, feine Karten, SF Pro, Akzent Gelb): alle Bildschirme umstellen, Entwurfs-Frage v2, Blindtest Claude + Astra",
    "status": "in Arbeit",
    "datum": "2026-12-15",
-   "ergebnis": "Akzent Gelb reserviert; Grundlage (Farben, Schrift, Karten), Plus-Menü, Ansitz, Hinweise umgestellt. Offen: Karte, Abschuss, Strecke, Ich, Symbol, Blindtest. App-Symbol (Hochsitz, Gelb/Schwarz) eingebaut; sichtbarer Name VentoMap. Karte mit Wind-Kopf und Sitz-Ampel-Reihe. Strecke mit großer Zahl und Aufschlüsselung. Ich mit Revierumriss. Entwürfe v4 + Blindtest Runde 1: nicht bestanden (6/10); Runde 2 geplant.",
+   "ergebnis": "Akzent Gelb reserviert; Grundlage (Farben, Schrift, Karten), Plus-Menü, Ansitz, Hinweise umgestellt. Offen: Karte, Abschuss, Strecke, Ich, Symbol, Blindtest. App-Symbol (Hochsitz, Gelb/Schwarz) eingebaut; sichtbarer Name VentoMap. Karte mit Wind-Kopf und Sitz-Ampel-Reihe. Strecke mit großer Zahl und Aufschlüsselung. Ich mit Revierumriss. Entwürfe v4 + Blindtest Runde 1: nicht bestanden (6/10); Runde 2 geplant. Runde 2: Wind-Kompass je Sitz als Markenzeichen eingebaut; Astra wartet auf Guthaben.",
    "link": "koordination/DESIGN_STANDARD.md",
    "stunden": 6
   }
@@ -629,6 +629,10 @@
  "verlauf": [
   {
    "datum": "2026-12-15",
+   "text": "Eigenes Markenzeichen: kleiner Wind-Kompass an jedem Sitz (zeigt gute Windrichtungen und heutigen Wind)."
+  },
+  {
+   "datum": "2026-12-15",
    "text": "Neue Entwürfe im hellen Stil; erster Blindtest noch nicht bestanden, Verbesserungen geplant."
   },
   {
@@ -704,6 +708,6 @@
    "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
   }
  ],
- "aktualisiert": "2026-12-15T03:50:00Z",
+ "aktualisiert": "2026-12-15T06:45:00Z",
  "von": "1 App-Programmierung › Jagd-Karte (Konto 2)"
 }
