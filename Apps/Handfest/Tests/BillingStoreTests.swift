@@ -125,6 +125,29 @@ final class BillingStoreTests: XCTestCase {
         XCTAssertEqual(store.paidThisMonth(today: date(2027, 1, 2)), 0)
     }
 
+    func testJobTimelineFollowsOfferPartialAndFinalInvoice() throws {
+        let store = BillingStore(fileURL: nil)
+        let source = offer(in: store)
+        store.markSent(source.id, date: date(2026, 12, 1))
+        let partial = try XCTUnwrap(store.partialInvoice(from: source.id, basisPoints: 3000, date: date(2026, 12, 2)))
+        store.markSent(partial.id, date: date(2026, 12, 2))
+        store.markPaid(partial.id, date: date(2026, 12, 5))
+        let final = try XCTUnwrap(store.convertToInvoice(source.id, date: date(2026, 12, 10)))
+        store.markSent(final.id, date: date(2026, 12, 10))
+
+        let line = try XCTUnwrap(store.timeline(forOffer: source.id, today: date(2027, 1, 20)))
+        XCTAssertEqual(line.offerCents, 21_420)
+        XCTAssertEqual(line.paidCents, 6_426, "Abschlag 30 % ist bezahlt")
+        XCTAssertEqual(line.openCents, 14_994)
+        XCTAssertEqual(line.overdueCents, 14_994)
+        XCTAssertEqual(line.overdueInvoiceID, final.id)
+        XCTAssertEqual(line.events.map(\.marker), [.done, .accepted, .done, .alert, .pending])
+        XCTAssertEqual(line.events[3].kind, .finalInvoice(number: final.number))
+        XCTAssertTrue(line.events[3].afterPrepaid)
+        XCTAssertEqual(line.events[3].cents, 14_994)
+        XCTAssertNil(store.timeline(forOffer: final.id), "Nur Angebote haben einen Verlauf")
+    }
+
     func testPersistsToFileAndReloads() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("handfest-test-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: url) }

@@ -124,6 +124,8 @@ struct CustomerDetailView: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                 }
+                // s7: Aufträge (Angebot mit seinen Rechnungen) mit Verlauf.
+                CustomerJobsSection(customer: customer)
                 let docs = store.documents(for: customer)
                 if !docs.isEmpty {
                     Section(T("customer.documents")) {
