@@ -88,6 +88,15 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
   `frage-name-zutatenklar-2` eingereicht; Claude-Blindbewertung läuft → `marke/bewertung-name-claude-blind.md`. Danach Summen zusammenführen, Platz 1 übernehmen.
   Margo gestrichen (zu nah an unserer App „Margino“).
 
+## Stand 15.12.2026 ca. 2:50 Wien (Teil 3) – NAME LISTINTA, PRÜFLAUF GRÜN
+- Name: Einigung Claude + Astra auf **Listinta** (Astra Runde 2 blind 26/30, Claude blind 25/30). Sichtbarer Name überall umgestellt (Texte 8 Sprachen,
+  CFBundleDisplayName, Kamera-Hinweis, Erinnerung, Test). Interne Namen/Bundle-ID bleiben `Zutatenklar`/`com.nielspiter.zutatenklar`.
+- Prüflauf 49437434698 GRÜN: gebaut, 177 Tests bestanden (Grundstil „Leicht“ + Listinta). Heute 1 von 3 Prüfläufen verbraucht.
+- TestFlight gestartet (Lauf 49438537401, testflight.yml app=Zutatenklar). Viele andere Apps scheiterten dort zuletzt – bei Fehler Ursache in den Logs lesen.
+- Symbol: 6 anonyme Entwürfe S1–S6; Claude blind Platz 1 S1 = Astra „L mit Fußnoten-Stern“ (`marke/logo-astra-r2-5.svg`); Astra-Bewertung `frage-logo-zutatenklar-1`
+  läuft. Danach AppIcon (Assets.xcassets/AppIcon.appiconset, 1024 px PNG aus SVG) ersetzen.
+- Danach: Entwurfs-Frage v2 mit Bildschirmfotos (DESIGN_STANDARD Nr. 5), Blindtest „leicht/menschlich/ähnlich?“ (Nr. 4), Strenge „Bei unbekannter Herkunft“.
+
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
 2. (erledigt 17:30: Astra Runde 1 = Einigung.) Neu: Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich
