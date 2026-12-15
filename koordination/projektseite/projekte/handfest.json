@@ -15,12 +15,12 @@
   },
   "zustaendig": "Konto 1 und Konto 2 (gemeinsamer Zweig)",
   "ampel": "gruen",
-  "fortschritt": 85,
-  "stand": "Konto 2 (Teil 6): Alle 7 Bildschirme der abgestimmten Schlussfassung in der App umgesetzt (Start, Rechnung, Neu, Angebote, Senden, Mehr, neu: Auftrag im Verlauf), Texte in 8 Sprachen. Prüflauf läuft.",
+  "fortschritt": 88,
+  "stand": "Konto 2 (Teil 6): Neues Aussehen (Schlussfassung v2, alle 7 Bildschirme inkl. „Auftrag im Verlauf“) eingebaut, Prüflauf grün (39 Tests), Testversion 1.0.0 (3) auf TestFlight.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
-  "naechstes": "Prüflauf auswerten und Fehler beheben, dann Testversion 1.0.0 (3) auf TestFlight; XRechnung-Prüfung mit KoSIT-Prüfer.",
-  "niels_muss": "Nichts. Wenn Sie mögen: das neue Aussehen und App-Symbol ansehen (Frage auf dieser Seite, vorab freigegeben).",
+  "naechstes": "XRechnung-Prüfung mit KoSIT-Prüfer, neue Bildschirmfotos, App-Store-Texte in 8 Sprachen.",
+  "niels_muss": "Nichts. Wenn Sie mögen: Testversion 1.0.0 (3) in TestFlight ansehen.",
   "meilensteine": [
     {
       "titel": "Leitbild und Soll",
@@ -696,6 +696,12 @@
       "datum": "2026-12-14",
       "url": "https://github.com/nielspiter/Neue-App/tree/claude/handfest-erechnung/Apps/Handfest",
       "beschreibung": "Noch nicht kompiliert."
+    },
+    {
+      "titel": "Testversion 1.0.0 (3) – neues Aussehen v2",
+      "fassung": "1.0.0 (3)",
+      "datum": "2026-12-15",
+      "link": "TestFlight"
     }
   ],
   "festlegungen": [
@@ -780,7 +786,7 @@
     "konto": "Konto 2",
     "chat": "1 App-Programmierung › Angebote & E-Rechnung (Teil 6)",
     "sitzung": "session_017o49zATEegrG3oKcr4Barw",
-    "zeit": "2026-12-15 05:00 Wien",
+    "zeit": "2026-12-15 05:30 Wien",
     "wecker": "trig_01VfgtW8Wd16d9aXB5BpZ7Q3"
   },
   "name_neu": "Metriva"
