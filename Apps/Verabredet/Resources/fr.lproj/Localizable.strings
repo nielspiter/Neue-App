@@ -148,7 +148,7 @@
 "paywall.b.verify" = "Vérification d’authenticité";
 "paywall.free" = "Gratuit : %1$d projet à toi et %2$d candidatures par semaine, vérification toujours incluse.";
 "paywall.headline" = "%@ Plus";
-"paywall.sub" = "Plus de projets et de candidatures. Personne ne peut acheter une meilleure place.";
+"paywall.sub" = "Plus de projets et de candidatures. Personne ne peut acheter une meilleure place. Résiliable à tout moment.";
 "plan.answered" = "répondu";
 "plan.applied" = "postulé";
 "plan.gone" = "Ce projet n’existe plus.";

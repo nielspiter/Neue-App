@@ -148,7 +148,7 @@
 "paywall.b.verify" = "Echtheits-Prüfung";
 "paywall.free" = "Gratis: %1$d eigener Plan und %2$d Bewerbungen pro Woche, Echtheits-Prüfung immer.";
 "paywall.headline" = "%@ Plus";
-"paywall.sub" = "Mehr Pläne und Bewerbungen. Niemand kann sich nach oben kaufen.";
+"paywall.sub" = "Mehr Pläne und Bewerbungen. Niemand kann sich nach oben kaufen. Jederzeit kündbar.";
 "plan.answered" = "beantwortet";
 "plan.applied" = "beworben";
 "plan.gone" = "Dieser Plan ist nicht mehr da.";

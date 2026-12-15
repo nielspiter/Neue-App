@@ -148,7 +148,7 @@
 "paywall.b.verify" = "Authenticity check";
 "paywall.free" = "Free: %1$d plan of your own and %2$d applications per week, authenticity check always.";
 "paywall.headline" = "%@ Plus";
-"paywall.sub" = "More plans and applications. Nobody can buy their way to the top.";
+"paywall.sub" = "More plans and applications. Nobody can buy their way to the top. Cancel anytime.";
 "plan.answered" = "answered";
 "plan.applied" = "applied";
 "plan.gone" = "This plan is no longer available.";

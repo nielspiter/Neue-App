@@ -148,7 +148,7 @@
 "paywall.b.verify" = "Verificação de autenticidade";
 "paywall.free" = "Grátis: %1$d plano teu e %2$d candidaturas por semana, verificação sempre.";
 "paywall.headline" = "%@ Plus";
-"paywall.sub" = "Mais planos e candidaturas. Ninguém pode comprar um lugar mais acima.";
+"paywall.sub" = "Mais planos e candidaturas. Ninguém pode comprar um lugar mais acima. Cancela quando quiseres.";
 "plan.answered" = "respondida";
 "plan.applied" = "candidatado";
 "plan.gone" = "Este plano já não existe.";

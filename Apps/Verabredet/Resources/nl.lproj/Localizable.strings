@@ -148,7 +148,7 @@
 "paywall.b.verify" = "Echtheidscheck";
 "paywall.free" = "Gratis: %1$d eigen plan en %2$d reacties per week, echtheidscheck altijd.";
 "paywall.headline" = "%@ Plus";
-"paywall.sub" = "Meer plannen en reacties. Niemand kan zich naar boven kopen.";
+"paywall.sub" = "Meer plannen en reacties. Niemand kan zich naar boven kopen. Altijd opzegbaar.";
 "plan.answered" = "beantwoord";
 "plan.applied" = "gereageerd";
 "plan.gone" = "Dit plan bestaat niet meer.";
