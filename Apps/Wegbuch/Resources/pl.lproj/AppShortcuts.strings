@@ -1,0 +1,13 @@
+/* Siri-Sätze für die Kurzbefehle (Shortcuts.swift). Schlüssel = Satz im Quelltext, Wert = Satz in dieser Sprache. Jeder Satz braucht ${applicationName}. */
+"Fahrt mit ${applicationName} starten" = "Rozpocznij przejazd w ${applicationName}";
+"${applicationName} Fahrt starten" = "${applicationName} rozpocznij przejazd";
+"Start a trip with ${applicationName}" = "Nowy przejazd w ${applicationName}";
+"Start trip in ${applicationName}" = "Zacznij jazdę w ${applicationName}";
+"Fahrt mit ${applicationName} beenden" = "Zakończ przejazd w ${applicationName}";
+"${applicationName} Fahrt beenden" = "${applicationName} zakończ przejazd";
+"End the trip with ${applicationName}" = "Zatrzymaj przejazd w ${applicationName}";
+"Stop trip in ${applicationName}" = "Koniec jazdy w ${applicationName}";
+"Offene Fahrten in ${applicationName} zeigen" = "Pokaż otwarte przejazdy w ${applicationName}";
+"${applicationName} Eingang öffnen" = "Otwórz Do sprawdzenia w ${applicationName}";
+"Show open trips in ${applicationName}" = "Otwarte przejazdy w ${applicationName}";
+"Open ${applicationName} inbox" = "Przypisz przejazdy w ${applicationName}";

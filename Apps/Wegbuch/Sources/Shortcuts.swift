@@ -98,6 +98,7 @@ struct OpenInboxIntent: AppIntent {
 }
 
 /// Fertige Kurzbefehle, sofort in der Kurzbefehle-App und für Siri verfügbar (jede Formulierung nennt den App-Namen).
+/// Die Sätze unten sind Schlüssel; die Fassung je Sprache steht in Resources/<sprache>.lproj/AppShortcuts.strings (8 Sprachen).
 struct KiloviaShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(

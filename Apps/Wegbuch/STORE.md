@@ -80,7 +80,7 @@ Kilovia follows the common requirements for a mileage log; please check with you
 
 Kilovia tient votre carnet de bord sans que vous ayez à y penser.
 
-**Les trajets arrivent tout seuls** – Si vous le souhaitez, Kilovia détecte vos trajets automatiquement et vous demande, une fois garé : professionnel ou personnel ? Un toucher dans la notification suffit. Ajouter un trajet à la main est tout aussi rapide, avec les kilomètres de l'itinéraire ou du compteur. Photographiez simplement le compteur : Kilovia lit le chiffre directement sur l'iPhone et ne conserve pas la photo.
+**Les trajets arrivent tout seuls** – Si vous le souhaitez, Kilovia détecte vos trajets automatiquement et vous demande, une fois garé : professionnel ou personnel ? Un toucher dans la notification suffit. Ajouter un trajet à la main est tout aussi rapide, avec les kilomètres de l'itinéraire ou du compteur. Photographiez simplement le compteur : Kilovia lit le chiffre directement sur l'iPhone et ne conserve pas la photo. Démarrez et terminez vos trajets avec Siri.
 
 **Classé en quelques secondes** – Les trajets à classer attendent dans « À trier », le plus ancien en haut avec son délai. Glisser, confirmer, terminé – avec annulation possible. Kilovia propose le motif d'après vos lieux, vos trajets précédents et vos horaires de travail, et vous dit pourquoi. Le motif du déplacement et le partenaire visité se choisissent d'un toucher, sans rien taper.
 
@@ -93,13 +93,13 @@ Kilovia tient votre carnet de bord sans que vous ayez à y penser.
 Gratuit : 15 nouveaux trajets par mois, consultation et export toujours inclus. Avec Kilovia Premium : trajets illimités et détection automatique des trajets.
 Kilovia est conçu selon les exigences courantes d'un carnet de bord ; vérifiez auprès de votre conseiller fiscal s'il convient à votre situation.
 
-*1989 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+*2033 Zeichen (≤ 4000), mit `python3` nachgezählt.*
 
 ## Beschreibung ES
 
 Kilovia lleva tu libro de viajes sin que tengas que pensar en ello.
 
-**Los viajes llegan solos** – Si quieres, Kilovia detecta los viajes automáticamente y te pregunta al aparcar: ¿trabajo o personal? Basta un toque en el aviso. Añadir viajes a mano es igual de rápido, con los kilómetros de la ruta o del cuentakilómetros. Haz una foto del cuentakilómetros: Kilovia lee la cifra en el propio iPhone y no guarda la foto.
+**Los viajes llegan solos** – Si quieres, Kilovia detecta los viajes automáticamente y te pregunta al aparcar: ¿trabajo o personal? Basta un toque en el aviso. Añadir viajes a mano es igual de rápido, con los kilómetros de la ruta o del cuentakilómetros. Haz una foto del cuentakilómetros: Kilovia lee la cifra en el propio iPhone y no guarda la foto. Inicia y termina viajes con Siri.
 
 **Clasificados en segundos** – Los viajes pendientes esperan en la bandeja, el más antiguo arriba con su plazo. Desliza, confirma y listo, con opción de deshacer. Kilovia sugiere el motivo a partir de tus lugares, tus viajes anteriores y tu horario laboral, y te explica por qué. El motivo del viaje y el cliente o contacto se eligen con un toque, sin escribir.
 
@@ -112,13 +112,13 @@ Kilovia lleva tu libro de viajes sin que tengas que pensar en ello.
 Gratis: 15 viajes nuevos al mes; consultar y exportar, siempre. Con Kilovia Premium: viajes ilimitados y detección automática de viajes.
 Kilovia sigue los requisitos habituales de un libro de viajes; consulta con tu asesor fiscal si es suficiente en tu caso.
 
-*1797 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+*1831 Zeichen (≤ 4000), mit `python3` nachgezählt.*
 
 ## Beschreibung IT
 
 Kilovia tiene il tuo registro chilometrico senza che tu debba pensarci.
 
-**I viaggi arrivano da soli** – Se vuoi, Kilovia rileva i viaggi automaticamente e, dopo che hai parcheggiato, ti chiede: lavoro o privato? Basta un tocco nella notifica. Aggiungere un viaggio a mano è altrettanto rapido, con i chilometri dal percorso o dal contachilometri. Basta fotografare il contachilometri: Kilovia legge il numero direttamente sull'iPhone e non conserva la foto.
+**I viaggi arrivano da soli** – Se vuoi, Kilovia rileva i viaggi automaticamente e, dopo che hai parcheggiato, ti chiede: lavoro o privato? Basta un tocco nella notifica. Aggiungere un viaggio a mano è altrettanto rapido, con i chilometri dal percorso o dal contachilometri. Basta fotografare il contachilometri: Kilovia legge il numero direttamente sull'iPhone e non conserva la foto. Avvia e termina i viaggi con Siri.
 
 **Ordinati in pochi secondi** – I viaggi da ordinare aspettano in «In arrivo», il più vecchio in alto con la sua scadenza. Scorri, conferma, fatto – con la possibilità di annullare. Kilovia propone lo scopo in base ai tuoi luoghi, ai viaggi precedenti e all'orario di lavoro, e ti spiega perché. Motivo del viaggio e partner visitato si scelgono con un tocco, senza scrivere.
 
@@ -131,13 +131,13 @@ Kilovia tiene il tuo registro chilometrico senza che tu debba pensarci.
 Gratis: 15 nuovi viaggi al mese, consultazione ed esportazione sempre. Con Kilovia Premium: viaggi illimitati e rilevamento automatico dei viaggi.
 Kilovia segue i requisiti comuni di un registro chilometrico; verifica con il tuo consulente fiscale se è sufficiente nel tuo caso.
 
-*1897 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+*1932 Zeichen (≤ 4000), mit `python3` nachgezählt.*
 
 ## Beschreibung PT
 
 O Kilovia mantém o seu livro de viagens sem que tenha de pensar nisso.
 
-**As viagens chegam sozinhas** – Se quiser, o Kilovia deteta as viagens automaticamente e pergunta depois de estacionar: profissional ou pessoal? Basta um toque na notificação. Adicionar viagens à mão é igualmente rápido, com os quilómetros do percurso ou do conta-quilómetros. Basta fotografar o conta-quilómetros: o Kilovia lê o número no próprio iPhone e não guarda a foto.
+**As viagens chegam sozinhas** – Se quiser, o Kilovia deteta as viagens automaticamente e pergunta depois de estacionar: profissional ou pessoal? Basta um toque na notificação. Adicionar viagens à mão é igualmente rápido, com os quilómetros do percurso ou do conta-quilómetros. Basta fotografar o conta-quilómetros: o Kilovia lê o número no próprio iPhone e não guarda a foto. Inicie e termine viagens com a Siri.
 
 **Classificadas em segundos** – As viagens por classificar esperam na Entrada, a mais antiga no topo com o respetivo prazo. Deslize, confirme, feito – com opção de anular. O Kilovia sugere a finalidade com base nos seus locais, nas viagens anteriores e no horário de trabalho, e explica porquê. O motivo da viagem e o parceiro visitado escolhem-se com um toque, sem escrever.
 
@@ -150,13 +150,13 @@ O Kilovia mantém o seu livro de viagens sem que tenha de pensar nisso.
 Grátis: 15 novas viagens por mês; consulta e exportação sempre. Com o Kilovia Premium: viagens ilimitadas e deteção automática de viagens.
 O Kilovia segue os requisitos habituais de um livro de viagens; confirme com o seu contabilista se é suficiente no seu caso.
 
-*1866 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+*1903 Zeichen (≤ 4000), mit `python3` nachgezählt.*
 
 ## Beschreibung NL
 
 Kilovia houdt je rittenregistratie bij zonder dat je eraan hoeft te denken.
 
-**Ritten komen vanzelf** – Als je wilt, herkent Kilovia ritten automatisch en vraagt na het parkeren: zakelijk of privé? Eén tik in de melding is genoeg. Een rit handmatig toevoegen gaat net zo snel, met kilometers uit de route of van de kilometerteller. Maak gewoon een foto van de kilometerteller: Kilovia leest het getal op je iPhone zelf en bewaart de foto niet.
+**Ritten komen vanzelf** – Als je wilt, herkent Kilovia ritten automatisch en vraagt na het parkeren: zakelijk of privé? Eén tik in de melding is genoeg. Een rit handmatig toevoegen gaat net zo snel, met kilometers uit de route of van de kilometerteller. Maak gewoon een foto van de kilometerteller: Kilovia leest het getal op je iPhone zelf en bewaart de foto niet. Start en stop ritten met Siri.
 
 **Ingedeeld in seconden** – Open ritten wachten in de inbox, de oudste bovenaan met de termijn erbij. Vegen, bevestigen, klaar – ongedaan maken kan ook. Kilovia stelt het doel voor op basis van je plaatsen, eerdere ritten en werktijden, en vertelt waarom. De reden van de rit en de zakenpartner tik je aan in plaats van ze te typen.
 
@@ -169,13 +169,13 @@ Kilovia houdt je rittenregistratie bij zonder dat je eraan hoeft te denken.
 Gratis: 15 nieuwe ritten per maand, bekijken en exporteren altijd. Met Kilovia Premium: onbeperkt ritten en automatische ritherkenning.
 Kilovia is opgezet volgens de gangbare eisen aan een rittenregistratie; vraag je belastingadviseur of het in jouw situatie volstaat.
 
-*1749 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+*1780 Zeichen (≤ 4000), mit `python3` nachgezählt.*
 
 ## Beschreibung PL
 
 Kilovia prowadzi Twoją ewidencję przebiegu, a Ty nie musisz o tym pamiętać.
 
-**Przejazdy pojawiają się same** – Jeśli chcesz, Kilovia automatycznie wykrywa przejazdy i po zaparkowaniu pyta: służbowy czy prywatny? Wystarczy jedno dotknięcie w powiadomieniu. Ręczne dodanie przejazdu jest równie szybkie – z kilometrami z trasy albo ze stanu licznika. Wystarczy sfotografować licznik: Kilovia odczytuje liczbę bezpośrednio na iPhonie i nie zapisuje zdjęcia.
+**Przejazdy pojawiają się same** – Jeśli chcesz, Kilovia automatycznie wykrywa przejazdy i po zaparkowaniu pyta: służbowy czy prywatny? Wystarczy jedno dotknięcie w powiadomieniu. Ręczne dodanie przejazdu jest równie szybkie – z kilometrami z trasy albo ze stanu licznika. Wystarczy sfotografować licznik: Kilovia odczytuje liczbę bezpośrednio na iPhonie i nie zapisuje zdjęcia. Rozpoczynaj i kończ przejazdy za pomocą Siri.
 
 **Przypisane w kilka sekund** – Otwarte przejazdy czekają w zakładce „Do sprawdzenia”, najstarszy na górze, z terminem. Przesuń, potwierdź, gotowe – z możliwością cofnięcia. Kilovia proponuje cel na podstawie Twoich miejsc, wcześniejszych przejazdów i godzin pracy, i wyjaśnia dlaczego. Cel podróży i kontrahenta wybierasz jednym dotknięciem, zamiast je wpisywać.
 
@@ -188,14 +188,14 @@ Kilovia prowadzi Twoją ewidencję przebiegu, a Ty nie musisz o tym pamiętać.
 Bezpłatnie: 15 nowych przejazdów miesięcznie, przeglądanie i eksport zawsze. Z Kilovia Premium: nieograniczona liczba przejazdów i automatyczne wykrywanie przejazdów.
 Kilovia jest zbudowana zgodnie z typowymi wymaganiami dotyczącymi ewidencji przebiegu; czy wystarczy w Twoim przypadku, ustal z doradcą podatkowym.
 
-*1863 Zeichen (≤ 4000), mit `python3` nachgezählt.*
+*1909 Zeichen (≤ 4000), mit `python3` nachgezählt.*
 
 ## Offen
 - Beschreibung FR/ES/IT/PT/NL/PL: erledigt am 15.12. (Fachwörter wie in `werkzeuge/texte.py`, je ≤ 4000 Zeichen). Gegenlesen durch zweites Modell (`qa/frei_llm.py`) war nicht möglich: kein freier Anbieter erreichbar (Netz der Umgebung sperrt die Anbieter-Hosts). Offen: Gegenlesen durch zweites Modell und Astra, am besten auch durch Muttersprachler.
 - Store-Bilder (6) aus dem Prüflauf: Eingang, Einordnen, Fahrten-Kette, Bericht, Mitteilung, Mehr – Markenzeile als Überschrift des ersten Bildes.
-- Längen Name/Untertitel/Werbetext/Stichwörter am 15.12. nachgezählt (alle in der Grenze); Beschreibungen nachgezählt (alle 1.587–1.989 Zeichen).
+- Längen Name/Untertitel/Werbetext/Stichwörter am 15.12. nachgezählt (alle in der Grenze); Beschreibungen nachgezählt (alle unter 2.100 Zeichen).
 - Gegenlesen Claude (Teil 7, 15.12. ~04:45 Wien), weil Astra ohne Guthaben (Lauf 49455287330: HTTP 429) und freie Modelle hier gesperrt:
-  (1) Tacho-Foto und Monatsbericht-Erinnerung in alle 8 Beschreibungen, Siri nur DE/EN (Siri-Sätze gibt es bisher nur dort);
+  (1) Tacho-Foto und Monatsbericht-Erinnerung in alle 8 Beschreibungen, Siri in allen 8 (AppShortcuts.strings je Sprache seit Teil 7);
   (2) Namen ES/PT/PL suchtauglicher: „Kilometraje“, „Quilometragem“, „Ewidencja przebiegu“ statt „Libro de viajes“/„Diário de viagens“
       (klingen nach Reisetagebuch), Untertitel PT „Um livro.“ wie in der App („Livro de viagens“);
   (3) Stichwörter ohne Wörter aus dem Namen (Apple wertet den Namen schon): DE ohne „fahrtenbuch“, „auto“ (+ reisekosten, fahrtkosten, gps),
