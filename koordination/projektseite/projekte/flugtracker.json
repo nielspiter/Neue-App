@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "Flighty – Live Flight Tracker",
   "kurz": "Eigene Flüge verfolgen, Logbuch, und bei Verspätung sofort sehen, ob Entschädigung (EU 261) zusteht.",
-  "aktualisiert": "2026-12-15T04:00",
+  "aktualisiert": "2026-12-15T05:30",
   "von": "1 App-Programmierung › Flug-Tracker (Teil 3, Konto 2)",
   "ampel": "gruen",
-  "fortschritt": 42,
-  "stand": "Avinota (Grundstil Taktlinie) mit Beispieldaten, EU-261-Rechner, 8 Sprachen; neu: Bordkarte scannen (auf dem Gerät), größere Datumswahl, Store-Texte in 8 Sprachen, Hilfe- und Datenschutzseite. Noch kein Prüflauf.",
+  "fortschritt": 45,
+  "stand": "Avinota mit Beispieldaten, EU-261-Rechner, Bordkarte scannen, 8 Sprachen, Store-Texte, Hilfe/Datenschutz. Design nach 3 Blindprüfungen überarbeitet: neue Akzentfarbe Rollfeld-Grün (vorher zu nah an anderen eigenen Apps). Astra-Urteil steht aus (Guthaben). Noch kein Prüflauf.",
   "stand_datum": "2026-12-15",
-  "naechstes": "Blindprüfung des eingebauten Designs, Astra-Gegenlesen, Prüflauf",
+  "naechstes": "Astra-Urteil zum eingebauten Design einarbeiten, dann Prüflauf",
   "niels_muss": "Später: Ja zu Kosten der Flugdaten (Frage).",
   "aufgaben": [
     {
@@ -25,8 +25,9 @@
       "titel": "Blindprüfung des eingebauten Designs (DESIGN_STANDARD 4) + Astra",
       "status": "in Arbeit",
       "datum": "",
-      "ergebnis": "",
-      "stunden": 1
+      "ergebnis": "Claude 3 Runden (62/66/64), Farbe → Rollfeld-Grün #2F7A14; Astra offen",
+      "stunden": 1,
+      "stunden_ist": 2
     },
     {
       "titel": "Bordkarte scannen (eigene Funktion)",
