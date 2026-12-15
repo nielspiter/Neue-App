@@ -2,7 +2,7 @@
 
 ## Stand 15.12. ca. 02:30 Wien
 - NAME jetzt **Trinota** (Einigung Claude + Astra Runde 2), Symbol Trimesterheft mit T-Stempel eingebaut; Design-Einigung Runde 2 (Mutterpass + Sicherheits-Aufbau).
-- Nächste Schritte: Prüflauf abwarten → TestFlight „Trinota“ (mit Vorsorge-Fahrplan); dann Rest aus abstimmung.md Runde 2 (kleine Schrift prüfen, Käufe
+- Erledigt: Prüflauf grün, TestFlight „Trinota“ mit Fahrplan hochgeladen (Lauf 49440131860). Nächste Schritte: Rest aus abstimmung.md Runde 2 (kleine Schrift prüfen, Käufe
   wiederherstellen sichtbar), Wochen-Aufgaben (Katalog, mittel), weitere Videos (Video-Chat).
 
 ## Stand 14.12. ca. 21:45 Wien
