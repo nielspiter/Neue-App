@@ -3,17 +3,14 @@ import UIKit
 import SwiftUI
 @testable import Kartenwert
 
-/// Tests für den Grundstil „Grading-Etikett“ (Style.swift): Schriften im Bundle, Wertband-Skala, Seltenheitsfelder,
+/// Tests für den leichten Grundstil (Style.swift): keine eigenen Schriften, Wertband-Skala, Seltenheitsfelder,
 /// Fächer der letzten Seite, Sprach-Kürzel und Kontrast der Handlungsfarbe.
 @MainActor
 final class StyleTests: XCTestCase {
-    /// Die Schriften liegen im Bundle und sind über `UIAppFonts` angemeldet (PostScript-Namen wie in `KWStyle`).
-    func testFontsAreBundledAndRegistered() {
-        for name in [KWStyle.headFont, KWStyle.headBoldFont, KWStyle.textRegular, KWStyle.textMedium, KWStyle.textBold] {
-            XCTAssertNotNil(Bundle.main.url(forResource: name, withExtension: "ttf"), "\(name).ttf fehlt im Bundle")
-            XCTAssertNotNil(UIFont(name: name, size: 14), "\(name) ist nicht angemeldet")
-        }
-        XCTAssertNotNil(Bundle.main.url(forResource: "OFL", withExtension: "txt"), "Lizenztext fehlt")
+    /// Leichter Grundstil: nur Systemschrift, keine eigenen Schriftdateien mehr im Bundle.
+    func testNoCustomFontsBundled() {
+        XCTAssertNil(Bundle.main.url(forResource: "EncodeSans-Regular", withExtension: "ttf"))
+        XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "UIAppFonts"))
     }
 
     func testValueBandScaleIsRoundAndAboveTheRange() {

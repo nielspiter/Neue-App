@@ -1,6 +1,6 @@
 # Kartenwert: Store-Paket (Entwurf, Stand 14.12.2026)
 
-> **Neuer Name ab 14.12.2026: Valtago** (Claude + Astra, `marke/ergebnis.md`). Im Fließtext unten „Kartenwert“ als „Valtago“ lesen; Namenszeilen FR–PL beim nächsten Durchgang nachziehen.
+> **Neuer Name ab 14.12.2026: Valtago** (Claude + Astra, `marke/ergebnis.md`). Fließtext, Namen und Untertitel sind seit 15.12.2026 auf Valtago umgestellt (Untertitel nach Astra-Vorschlag, `marke/ergebnis.md`).
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
 Grundlage: App-Stand auf `claude/kartenwert-leitbild` (Bau nach Platz 1 vom 14.12.2026, Sprachauswahl mit 8 Sprachen),
@@ -34,7 +34,7 @@ Stichwörter mit Komma ohne Leerzeichen danach). Die Zahl in Klammern ist die Ze
 | Ärgernis im Markt | Unsere Aussage | Darf stehen, weil |
 | --- | --- | --- |
 | Bezahlseite sofort, Wochenabos | „5 Auswertungen gratis. Kein Konto, kein Wochenabo.“ | `freeScans: 5`, im Rezept nur `yearlyID` und `monthlyID` |
-| Falsche Ausgabe, Fantasiepreis | „Ist die Ausgabe unsicher, fragt Kartenwert nach. Einen Wert siehst du erst nach deiner Wahl.“ | `IdentityConfirmCard` („Welche Ausgabe ist es?“), `price.open.detail` |
+| Falsche Ausgabe, Fantasiepreis | „Ist die Ausgabe unsicher, fragt Valtago nach. Einen Wert siehst du erst nach deiner Wahl.“ | `IdentityConfirmCard` („Welche Ausgabe ist es?“), `price.open.detail` |
 | Deutsche Karte mit englischem Preis | „Die Sprache der Karte steht im Ergebnis. Stammt der Preis von der englischen Ausgabe, steht das dabei.“ | Zeile „Deutsch · ändern“, `live.caveat.english` |
 | Preis ohne Herkunft | „Wert als Spanne, mit Quelle und Abrufzeit.“ | `LiveQuote` mit `source` und `fetchedAt`, KI-Schätzung als Spanne gekennzeichnet |
 | Angebotspreise statt Verkäufe | „Mit einem Tipp echte Verkäufe ansehen und den Preis selbst eintragen.“ | `SoldItemsButton` (eBay, verkaufte Artikel, im Browser), eigener Preis |
@@ -43,15 +43,15 @@ Stichwörter mit Komma ohne Leerzeichen danach). Die Zahl in Klammern ist die Ze
 
 ## Deutsch
 
-**Name, Vorschlag (25):** Valtago: Karten & Münzen
+**Name, Vorschlag (24):** Valtago: Karten & Münzen
 
-**Untertitel (30):** Sammelkarten per Foto bewerten
+**Untertitel (24):** Karten & Münzen bewerten
 
 **Werbetext (155):** Karte oder Münze fotografieren: was es ist, Zustand und Wert als Spanne mit Quelle. Dazu echte Verkäufe. 5 Auswertungen gratis, kein Konto, kein Wochenabo.
 
 **Beschreibung:**
 
-Kartenwert sagt dir, welche Sammelkarte oder Münze du in der Hand hast, in welchem Zustand sie ist und was sie grob wert ist. Für deine Sammlung, die Kiste vom Dachboden, die Karten deiner Kinder und bevor du tauschst oder verkaufst.
+Valtago sagt dir, welche Sammelkarte oder Münze du in der Hand hast, in welchem Zustand sie ist und was sie grob wert ist. Für deine Sammlung, die Kiste vom Dachboden, die Karten deiner Kinder und bevor du tauschst oder verkaufst.
 
 SO GEHT'S
 • Oben Karte oder Münze wählen und fotografieren. Bis zu vier Fotos: Vorderseite, Rückseite, Nahaufnahme der Ecken oder des Prägezeichens.
@@ -60,7 +60,7 @@ SO GEHT'S
 • Ein Satz ganz oben sagt dir sofort, woran du bist: wertvoll, ein paar Euro oder Kleinkram.
 
 WERT MIT HERKUNFT
-• Für Karten aus Pokémon, Magic: The Gathering und Yu-Gi-Oh! holt Kartenwert aktuelle europäische Marktpreise in Euro aus freien Karten-Datenbanken und passt sie an den Zustand an. Dafür gehen nur Kartenname, Set und Nummer hinaus, nie dein Foto.
+• Für Karten aus Pokémon, Magic: The Gathering und Yu-Gi-Oh! holt Valtago aktuelle europäische Marktpreise in Euro aus freien Karten-Datenbanken und passt sie an den Zustand an. Dafür gehen nur Kartenname, Set und Nummer hinaus, nie dein Foto.
 • Für alle anderen Karten schätzt die KI eine Spanne nach deinem Foto.
 • Jeder Wert zeigt, woher er stammt und wann er abgerufen wurde. Stammt der Preis von der englischen Ausgabe, steht das dabei.
 • „Echte Verkäufe ansehen“ öffnet im Browser die verkauften Artikel bei eBay. Findest du einen echten Preis, trägst du ihn selbst ein.
@@ -84,7 +84,7 @@ GUT ZU WISSEN
 • Zur Auswertung gehen deine Fotos und wenige Angaben (Sprache, Land, ein freiwillig eingetippter Text, deine Antworten aus dem Einstieg) über unseren Vermittler an einen KI-Dienst (OpenAI). Der Vermittler speichert nichts, wir verwenden nichts zum Training, der KI-Dienst kann Anfragen kurz vorhalten. Vor der ersten Auswertung fragt die App dich.
 • Die App gibt es in 8 Sprachen, umstellbar im Profil.
 • Die Einschätzung macht eine KI. Sie kann sich irren. Alle Werte sind Schätzungen ohne Gewähr und keine Kauf- oder Anlageempfehlung. Ob eine Karte oder Münze echt ist, kann die App nicht sicher sagen.
-• Kartenwert ist unabhängig und nicht mit Kartenherstellern, Cardmarket, eBay oder Kleinanzeigen verbunden. Pokémon, Magic: The Gathering und Yu-Gi-Oh! sind Marken ihrer Inhaber.
+• Valtago ist unabhängig und nicht mit Kartenherstellern, Cardmarket, eBay oder Kleinanzeigen verbunden. Pokémon, Magic: The Gathering und Yu-Gi-Oh! sind Marken ihrer Inhaber.
 
 PREMIUM
 • Ohne Abo: 5 Auswertungen gratis, insgesamt, nicht pro Tag. Sammlung, Marktpreise, Grading-Rechner und „Preis nachsehen“ bleiben gratis.
@@ -102,22 +102,22 @@ PREMIUM
 
 **Name, proposal (26):** Valtago: Card & Coin Value
 
-**Subtitle (28):** Value trading cards by photo
+**Subtitle (19):** Value Cards & Coins
 
 **Promotional text (147):** Snap a card or coin: see what it is, its condition and a value range with source. Check real sold prices. 5 free scans, no account, no weekly plan.
 
 **Description:**
 
-Kartenwert tells you which trading card or coin you're holding, what condition it's in and roughly what it's worth. For your own collection, the box from the loft, your kids' cards, and before you swap or sell.
+Valtago tells you which trading card or coin you're holding, what condition it's in and roughly what it's worth. For your own collection, the box from the loft, your kids' cards, and before you swap or sell.
 
 HOW IT WORKS
 • Choose card or coin at the top and take a photo. Up to four photos: front, back, a close-up of the corners or the mint mark.
-• Kartenwert names the card, set, number, rarity, variant (such as holo or 1st edition) and language.
+• Valtago names the card, set, number, rarity, variant (such as holo or 1st edition) and language.
 • If the edition isn't clear, the app asks: "Which edition is it?" You only see a value once you've picked.
 • One line at the very top tells you where you stand: valuable, a few euros or bulk.
 
 VALUES WITH A SOURCE
-• For Pokémon, Magic: The Gathering and Yu-Gi-Oh! cards, Kartenwert fetches current European market prices in euros from free card databases and adjusts them for condition. Only the card name, set and number are sent, never your photo. Where the app shows prices in pounds, you get an AI estimate as a range instead.
+• For Pokémon, Magic: The Gathering and Yu-Gi-Oh! cards, Valtago fetches current European market prices in euros from free card databases and adjusts them for condition. Only the card name, set and number are sent, never your photo. Where the app shows prices in pounds, you get an AI estimate as a range instead.
 • For all other cards, the AI estimates a range from your photo.
 • Every value shows where it comes from and when it was fetched. If the price is for the English edition, it says so.
 • "See real sales" opens eBay sold listings in your browser. Found a real price? Enter it yourself.
@@ -141,7 +141,7 @@ GOOD TO KNOW
 • For analysis, your photos and a few details (language, country, optional typed text, your answers from the intro) go through our relay to an AI service (OpenAI). The relay stores nothing, we use nothing for training, the AI service may keep requests for a short time. The app asks you before the first analysis.
 • The app comes in 8 languages; switch in your profile.
 • The estimate is made by an AI. It can be wrong. All values are estimates without guarantee and not buying or investment advice. The app cannot say for certain whether a card or coin is genuine.
-• Kartenwert is independent and not affiliated with any card publisher, Cardmarket or eBay. Pokémon, Magic: The Gathering and Yu-Gi-Oh! are trademarks of their respective owners.
+• Valtago is independent and not affiliated with any card publisher, Cardmarket or eBay. Pokémon, Magic: The Gathering and Yu-Gi-Oh! are trademarks of their respective owners.
 
 PREMIUM
 • Without a subscription: 5 free scans in total, not per day. Collection, market prices, grading calculator and price look-up stay free.
@@ -157,24 +157,24 @@ PREMIUM
 
 ## Français
 
-**Nom, proposition (27):** Kartenwert: Cartes & Pièces
+**Nom, proposition (24):** Valtago: Cartes & Pièces
 
-**Sous-titre (27):** Scanne et estime tes cartes
+**Sous-titre (23):** Estime cartes et pièces
 
 **Texte promotionnel (154):** Photographie une carte ou une pièce : identification, état et valeur en fourchette avec source. Vois les ventes réelles. 5 analyses offertes, sans compte.
 
 **Description :**
 
-Kartenwert te dit quelle carte à collectionner ou quelle pièce tu as entre les mains, dans quel état elle est et ce qu'elle vaut à peu près. Pour ta collection, le carton retrouvé au grenier, les cartes de tes enfants, et avant d'échanger ou de vendre.
+Valtago te dit quelle carte à collectionner ou quelle pièce tu as entre les mains, dans quel état elle est et ce qu'elle vaut à peu près. Pour ta collection, le carton retrouvé au grenier, les cartes de tes enfants, et avant d'échanger ou de vendre.
 
 COMMENT ÇA MARCHE
 • Choisis carte ou pièce en haut, puis prends la photo. Jusqu'à quatre photos : recto, verso, gros plan sur les coins ou sur la marque d'atelier.
-• Kartenwert indique le nom, l'extension, le numéro, la rareté, la variante (holo, 1re édition…) et la langue.
+• Valtago indique le nom, l'extension, le numéro, la rareté, la variante (holo, 1re édition…) et la langue.
 • Si l'édition n'est pas sûre, l'appli te demande : « Quelle édition est-ce ? » Tu ne vois une valeur qu'après avoir choisi.
 • Une phrase tout en haut te dit tout de suite où tu en es : précieuse, quelques euros ou vrac.
 
 UNE VALEUR AVEC SA SOURCE
-• Pour les cartes Pokémon, Magic: The Gathering et Yu-Gi-Oh!, Kartenwert récupère les prix actuels du marché européen en euros dans des bases de cartes gratuites et les ajuste à l'état. Seuls le nom, l'extension et le numéro sont envoyés, jamais ta photo.
+• Pour les cartes Pokémon, Magic: The Gathering et Yu-Gi-Oh!, Valtago récupère les prix actuels du marché européen en euros dans des bases de cartes gratuites et les ajuste à l'état. Seuls le nom, l'extension et le numéro sont envoyés, jamais ta photo.
 • Pour toutes les autres cartes, l'IA estime une fourchette d'après ta photo.
 • Chaque valeur indique sa source et l'heure de consultation. Si le prix concerne la version anglaise, c'est écrit.
 • « Voir les ventes réelles » ouvre dans ton navigateur les objets vendus sur eBay. Tu trouves un vrai prix ? Saisis-le toi-même.
@@ -198,7 +198,7 @@ BON À SAVOIR
 • Pour l'analyse, tes photos et quelques informations (langue, pays, un texte facultatif, tes réponses du début) passent par notre relais vers un service d'IA (OpenAI). Le relais ne conserve rien, nous n'utilisons rien pour l'entraînement, le service d'IA peut garder les requêtes peu de temps. L'appli te demande ton accord avant la première analyse.
 • L'appli existe en 8 langues, à choisir dans ton profil.
 • L'estimation est faite par une IA. Elle peut se tromper. Toutes les valeurs sont des estimations sans garantie, pas un conseil d'achat ni d'investissement. L'appli ne peut pas dire avec certitude si une carte ou une pièce est authentique.
-• Kartenwert est indépendante et n'est affiliée à aucun éditeur de cartes, ni à Cardmarket ni à eBay. Pokémon, Magic: The Gathering et Yu-Gi-Oh! sont des marques de leurs propriétaires respectifs.
+• Valtago est indépendante et n'est affiliée à aucun éditeur de cartes, ni à Cardmarket ni à eBay. Pokémon, Magic: The Gathering et Yu-Gi-Oh! sont des marques de leurs propriétaires respectifs.
 
 PREMIUM
 • Sans abonnement : 5 analyses offertes au total, pas par jour. Collection, prix du marché, calculateur de grading et recherche de prix restent gratuits.
@@ -214,24 +214,24 @@ PREMIUM
 
 ## Español
 
-**Nombre, propuesta (28):** Kartenwert: Cartas y Monedas
+**Nombre, propuesta (25):** Valtago: Cartas y Monedas
 
-**Subtítulo (27):** Escanea y valora tus cartas
+**Subtítulo (23):** Valora cartas y monedas
 
 **Texto promocional (156):** Haz una foto a una carta o moneda: qué es, su estado y su valor en un rango con fuente. Mira ventas reales. 5 análisis gratis, sin cuenta, sin plan semanal.
 
 **Descripción:**
 
-Kartenwert te dice qué carta coleccionable o qué moneda tienes en la mano, en qué estado está y cuánto vale más o menos. Para tu colección, la caja del trastero, las cartas de tus hijos y antes de cambiar o vender.
+Valtago te dice qué carta coleccionable o qué moneda tienes en la mano, en qué estado está y cuánto vale más o menos. Para tu colección, la caja del trastero, las cartas de tus hijos y antes de cambiar o vender.
 
 ASÍ FUNCIONA
 • Elige carta o moneda arriba y haz la foto. Hasta cuatro fotos: anverso, reverso, primer plano de las esquinas o de la marca de ceca.
-• Kartenwert te dice el nombre, la expansión, el número, la rareza, la variante (holo, 1.ª edición…) y el idioma.
+• Valtago te dice el nombre, la expansión, el número, la rareza, la variante (holo, 1.ª edición…) y el idioma.
 • Si la edición no está clara, la app pregunta: «¿Qué edición es?». Solo ves un valor cuando has elegido.
 • Una frase arriba del todo te dice al momento a qué atenerte: valiosa, unos euros o de montón.
 
 VALOR CON FUENTE
-• Para cartas de Pokémon, Magic: The Gathering y Yu-Gi-Oh!, Kartenwert obtiene precios actuales del mercado europeo en euros de bases de datos de cartas gratuitas y los ajusta al estado. Solo se envían el nombre, la expansión y el número, nunca tu foto.
+• Para cartas de Pokémon, Magic: The Gathering y Yu-Gi-Oh!, Valtago obtiene precios actuales del mercado europeo en euros de bases de datos de cartas gratuitas y los ajusta al estado. Solo se envían el nombre, la expansión y el número, nunca tu foto.
 • Para el resto de cartas, la IA estima un rango a partir de tu foto.
 • Cada valor muestra de dónde viene y cuándo se consultó. Si el precio es de la versión inglesa, lo indica.
 • «Ver ventas reales» abre en el navegador los artículos vendidos en eBay. ¿Encuentras un precio real? Lo apuntas tú.
@@ -255,7 +255,7 @@ BUENO SABER
 • Para el análisis, tus fotos y unos pocos datos (idioma, país, un texto opcional, tus respuestas del inicio) pasan por nuestro intermediario a un servicio de IA (OpenAI). El intermediario no guarda nada, no usamos nada para entrenar y el servicio de IA puede conservar las solicitudes poco tiempo. La app te pregunta antes del primer análisis.
 • La app está en 8 idiomas; cámbialo en tu perfil.
 • La estimación la hace una IA. Puede equivocarse. Todos los valores son estimaciones sin garantía, no una recomendación de compra ni de inversión. La app no puede asegurar si una carta o moneda es auténtica.
-• Kartenwert es independiente y no está vinculada a ninguna editorial de cartas, ni a Cardmarket ni a eBay. Pokémon, Magic: The Gathering y Yu-Gi-Oh! son marcas de sus respectivos titulares.
+• Valtago es independiente y no está vinculada a ninguna editorial de cartas, ni a Cardmarket ni a eBay. Pokémon, Magic: The Gathering y Yu-Gi-Oh! son marcas de sus respectivos titulares.
 
 PREMIUM
 • Sin suscripción: 5 análisis gratis en total, no por día. Colección, precios de mercado, calculadora de gradeo y consulta de precios siguen gratis.
@@ -271,24 +271,24 @@ PREMIUM
 
 ## Italiano
 
-**Nome, proposta (26):** Kartenwert: Carte e Monete
+**Nome, proposta (23):** Valtago: Carte e Monete
 
-**Sottotitolo (27):** Scansiona e valuta le carte
+**Sottotitolo (21):** Valuta carte e monete
 
 **Testo promozionale (139):** Fotografa una carta o una moneta: cos'è, stato e valore in una forbice con fonte. Guarda le vendite reali. 5 analisi gratis, senza account.
 
 **Descrizione:**
 
-Kartenwert ti dice quale carta collezionabile o quale moneta hai in mano, in che stato è e quanto vale all'incirca. Per la tua collezione, la scatola ritrovata in soffitta, le carte dei tuoi figli e prima di scambiare o vendere.
+Valtago ti dice quale carta collezionabile o quale moneta hai in mano, in che stato è e quanto vale all'incirca. Per la tua collezione, la scatola ritrovata in soffitta, le carte dei tuoi figli e prima di scambiare o vendere.
 
 COME FUNZIONA
 • Scegli carta o moneta in alto e scatta. Fino a quattro foto: fronte, retro, primo piano degli angoli o del segno di zecca.
-• Kartenwert indica nome, espansione, numero, rarità, variante (holo, 1ª edizione…) e lingua.
+• Valtago indica nome, espansione, numero, rarità, variante (holo, 1ª edizione…) e lingua.
 • Se l'edizione non è sicura, l'app chiede: «Quale edizione è?». Vedi un valore solo dopo aver scelto.
 • Una frase in cima ti dice subito come stai messo: di valore, pochi euro o carte da mazzo.
 
 VALORE CON FONTE
-• Per le carte Pokémon, Magic: The Gathering e Yu-Gi-Oh!, Kartenwert recupera i prezzi attuali del mercato europeo in euro da database di carte gratuiti e li adatta allo stato. Vengono inviati solo nome, espansione e numero, mai la tua foto.
+• Per le carte Pokémon, Magic: The Gathering e Yu-Gi-Oh!, Valtago recupera i prezzi attuali del mercato europeo in euro da database di carte gratuiti e li adatta allo stato. Vengono inviati solo nome, espansione e numero, mai la tua foto.
 • Per tutte le altre carte l'IA stima una forbice dalla tua foto.
 • Ogni valore mostra da dove viene e quando è stato rilevato. Se il prezzo si riferisce alla versione inglese, è indicato.
 • «Vedi vendite reali» apre nel browser gli oggetti venduti su eBay. Trovi un prezzo reale? Lo inserisci tu.
@@ -312,7 +312,7 @@ BUONO A SAPERSI
 • Per l'analisi, le tue foto e pochi dati (lingua, paese, un testo facoltativo, le tue risposte iniziali) passano dal nostro intermediario a un servizio di IA (OpenAI). L'intermediario non salva nulla, non usiamo nulla per l'addestramento, il servizio di IA può conservare le richieste per poco tempo. L'app ti chiede il consenso prima della prima analisi.
 • L'app è disponibile in 8 lingue, da scegliere nel profilo.
 • La stima è fatta da un'IA. Può sbagliare. Tutti i valori sono stime senza garanzia, non consigli di acquisto o di investimento. L'app non può dire con certezza se una carta o una moneta è autentica.
-• Kartenwert è indipendente e non è affiliata a editori di carte, Cardmarket o eBay. Pokémon, Magic: The Gathering e Yu-Gi-Oh! sono marchi dei rispettivi proprietari.
+• Valtago è indipendente e non è affiliata a editori di carte, Cardmarket o eBay. Pokémon, Magic: The Gathering e Yu-Gi-Oh! sono marchi dei rispettivi proprietari.
 
 PREMIUM
 • Senza abbonamento: 5 analisi gratis in totale, non al giorno. Collezione, prezzi di mercato, calcolatore di grading e ricerca prezzi restano gratis.
@@ -328,24 +328,24 @@ PREMIUM
 
 ## Português (PT)
 
-**Nome, proposta (27):** Kartenwert: Cartas e Moedas
+**Nome, proposta (24):** Valtago: Cartas e Moedas
 
-**Subtítulo (26):** Avalia cartas com uma foto
+**Subtítulo (22):** Avalia cartas e moedas
 
 **Texto promocional (148):** Fotografa uma carta ou moeda: o que é, o estado e o valor num intervalo com fonte. Vê vendas reais. 5 análises grátis, sem conta, sem plano semanal.
 
 **Descrição:**
 
-O Kartenwert diz-te que carta colecionável ou que moeda tens na mão, em que estado está e quanto vale, mais ou menos. Para a tua coleção, a caixa encontrada no sótão, as cartas dos teus filhos e antes de trocares ou venderes.
+O Valtago diz-te que carta colecionável ou que moeda tens na mão, em que estado está e quanto vale, mais ou menos. Para a tua coleção, a caixa encontrada no sótão, as cartas dos teus filhos e antes de trocares ou venderes.
 
 COMO FUNCIONA
 • Escolhe carta ou moeda no topo e tira a foto. Até quatro fotos: frente, verso, grande plano dos cantos ou da marca da casa da moeda.
-• O Kartenwert indica o nome, a expansão, o número, a raridade, a variante (holo, 1.ª edição…) e o idioma.
+• O Valtago indica o nome, a expansão, o número, a raridade, a variante (holo, 1.ª edição…) e o idioma.
 • Se a edição não for certa, a app pergunta: «Que edição é?». Só vês um valor depois de escolheres.
 • Uma frase logo no topo diz-te de imediato o que tens: valiosa, uns euros ou sem valor especial.
 
 VALOR COM FONTE
-• Para cartas de Pokémon, Magic: The Gathering e Yu-Gi-Oh!, o Kartenwert obtém preços atuais do mercado europeu em euros a partir de bases de dados de cartas gratuitas e ajusta-os ao estado. Só são enviados o nome, a expansão e o número, nunca a tua foto.
+• Para cartas de Pokémon, Magic: The Gathering e Yu-Gi-Oh!, o Valtago obtém preços atuais do mercado europeu em euros a partir de bases de dados de cartas gratuitas e ajusta-os ao estado. Só são enviados o nome, a expansão e o número, nunca a tua foto.
 • Para todas as outras cartas, a IA estima um intervalo a partir da tua foto.
 • Cada valor mostra de onde vem e quando foi consultado. Se o preço for da versão inglesa, isso fica indicado.
 • «Ver vendas reais» abre no navegador os artigos vendidos no eBay. Encontraste um preço real? Registas tu mesmo.
@@ -369,7 +369,7 @@ BOM SABER
 • Para a análise, as tuas fotos e poucos dados (idioma, país, um texto opcional, as tuas respostas do início) passam pelo nosso intermediário até um serviço de IA (OpenAI). O intermediário não guarda nada, não usamos nada para treino e o serviço de IA pode guardar os pedidos por pouco tempo. A app pede-te autorização antes da primeira análise.
 • A app está disponível em 8 idiomas, à escolha no teu perfil.
 • A estimativa é feita por uma IA. Pode enganar-se. Todos os valores são estimativas sem garantia, não uma recomendação de compra nem de investimento. A app não consegue dizer com certeza se uma carta ou moeda é autêntica.
-• O Kartenwert é independente e não está associado a nenhuma editora de cartas, à Cardmarket nem ao eBay. Pokémon, Magic: The Gathering e Yu-Gi-Oh! são marcas dos respetivos titulares.
+• O Valtago é independente e não está associado a nenhuma editora de cartas, à Cardmarket nem ao eBay. Pokémon, Magic: The Gathering e Yu-Gi-Oh! são marcas dos respetivos titulares.
 
 PREMIUM
 • Sem subscrição: 5 análises grátis no total, não por dia. Coleção, preços de mercado, calculadora de gradação e consulta de preços continuam grátis.
@@ -385,24 +385,24 @@ PREMIUM
 
 ## Nederlands
 
-**Naam, voorstel (28):** Kartenwert: Kaarten & Munten
+**Naam, voorstel (25):** Valtago: Kaarten & Munten
 
-**Ondertitel (27):** Scan en waardeer je kaarten
+**Ondertitel (26):** Waardeer kaarten en munten
 
 **Promotietekst (146):** Fotografeer een kaart of munt: wat het is, de staat en de waarde als bandbreedte met bron. Bekijk echte verkopen. 5 analyses gratis, geen account.
 
 **Beschrijving:**
 
-Kartenwert vertelt je welke verzamelkaart of munt je in handen hebt, in welke staat die is en wat die ongeveer waard is. Voor je eigen verzameling, de doos van zolder, de kaarten van je kinderen en voordat je ruilt of verkoopt.
+Valtago vertelt je welke verzamelkaart of munt je in handen hebt, in welke staat die is en wat die ongeveer waard is. Voor je eigen verzameling, de doos van zolder, de kaarten van je kinderen en voordat je ruilt of verkoopt.
 
 ZO WERKT HET
 • Kies bovenin kaart of munt en maak een foto. Tot vier foto's: voorkant, achterkant, een close-up van de hoeken of het muntteken.
-• Kartenwert noemt naam, set, nummer, zeldzaamheid, variant (bijvoorbeeld holo of 1e editie) en taal.
+• Valtago noemt naam, set, nummer, zeldzaamheid, variant (bijvoorbeeld holo of 1e editie) en taal.
 • Is de editie niet zeker, dan vraagt de app: "Welke editie is het?" Een waarde zie je pas als je gekozen hebt.
 • Eén zin helemaal bovenaan vertelt je meteen waar je staat: waardevol, een paar euro of bulk.
 
 WAARDE MET BRON
-• Voor kaarten van Pokémon, Magic: The Gathering en Yu-Gi-Oh! haalt Kartenwert actuele Europese marktprijzen in euro uit gratis kaartdatabases en past ze aan de staat aan. Alleen kaartnaam, set en nummer gaan de deur uit, nooit je foto.
+• Voor kaarten van Pokémon, Magic: The Gathering en Yu-Gi-Oh! haalt Valtago actuele Europese marktprijzen in euro uit gratis kaartdatabases en past ze aan de staat aan. Alleen kaartnaam, set en nummer gaan de deur uit, nooit je foto.
 • Voor alle andere kaarten schat de AI een bandbreedte op basis van je foto.
 • Elke waarde laat zien waar die vandaan komt en wanneer die is opgehaald. Gaat de prijs over de Engelse uitgave, dan staat dat erbij.
 • "Echte verkopen bekijken" opent in je browser de verkochte artikelen op eBay. Vind je een echte prijs? Vul hem zelf in.
@@ -426,7 +426,7 @@ GOED OM TE WETEN
 • Voor de analyse gaan je foto's en een paar gegevens (taal, land, een optionele getypte tekst, je antwoorden uit de start) via onze doorgeefdienst naar een AI-dienst (OpenAI). De doorgeefdienst bewaart niets, wij gebruiken niets voor training, de AI-dienst kan verzoeken kort bewaren. De app vraagt je toestemming vóór de eerste analyse.
 • De app is er in 8 talen, te kiezen in je profiel.
 • De inschatting maakt een AI. Die kan zich vergissen. Alle waarden zijn schattingen zonder garantie, geen koop- of beleggingsadvies. De app kan niet met zekerheid zeggen of een kaart of munt echt is.
-• Kartenwert is onafhankelijk en niet verbonden aan kaartuitgevers, Cardmarket of eBay. Pokémon, Magic: The Gathering en Yu-Gi-Oh! zijn merken van hun respectieve eigenaren.
+• Valtago is onafhankelijk en niet verbonden aan kaartuitgevers, Cardmarket of eBay. Pokémon, Magic: The Gathering en Yu-Gi-Oh! zijn merken van hun respectieve eigenaren.
 
 PREMIUM
 • Zonder abonnement: in totaal 5 analyses gratis, niet per dag. Verzameling, marktprijzen, grading-calculator en prijs opzoeken blijven gratis.
@@ -442,24 +442,24 @@ PREMIUM
 
 ## Polski
 
-**Nazwa, propozycja (26):** Kartenwert: Karty i Monety
+**Nazwa, propozycja (23):** Valtago: Karty i Monety
 
-**Podtytuł (27):** Wyceń karty kolekcjonerskie
+**Podtytuł (20):** Wyceń karty i monety
 
 **Tekst promocyjny (140):** Zrób zdjęcie karty lub monety: co to jest, stan i wartość w przedziale ze źródłem. Zobacz prawdziwe sprzedaże. 5 analiz za darmo, bez konta.
 
 **Opis:**
 
-Kartenwert powie ci, jaką kartę kolekcjonerską lub monetę trzymasz w ręku, w jakim jest stanie i ile mniej więcej jest warta. Do twojej kolekcji, pudełka ze strychu, kart twoich dzieci i zanim coś wymienisz albo sprzedasz.
+Valtago powie ci, jaką kartę kolekcjonerską lub monetę trzymasz w ręku, w jakim jest stanie i ile mniej więcej jest warta. Do twojej kolekcji, pudełka ze strychu, kart twoich dzieci i zanim coś wymienisz albo sprzedasz.
 
 JAK TO DZIAŁA
 • Wybierz u góry kartę albo monetę i zrób zdjęcie. Do czterech zdjęć: awers, rewers, zbliżenie rogów albo znaku mennicy.
-• Kartenwert podaje nazwę, dodatek, numer, rzadkość, wariant (np. holo albo 1. edycja) i język.
+• Valtago podaje nazwę, dodatek, numer, rzadkość, wariant (np. holo albo 1. edycja) i język.
 • Jeśli edycja nie jest pewna, aplikacja pyta: „Która to edycja?”. Wartość zobaczysz dopiero po wyborze.
 • Jedno zdanie na samej górze od razu mówi ci, na czym stoisz: cenna, kilka euro albo drobnica.
 
 WARTOŚĆ ZE ŹRÓDŁEM
-• Dla kart Pokémon, Magic: The Gathering i Yu-Gi-Oh! Kartenwert pobiera aktualne ceny z rynku europejskiego w euro z darmowych baz danych kart i dopasowuje je do stanu. Wysyłane są tylko nazwa karty, dodatek i numer, nigdy twoje zdjęcie. Gdy aplikacja pokazuje ceny w złotych, dostajesz zamiast tego szacunek AI w przedziale.
+• Dla kart Pokémon, Magic: The Gathering i Yu-Gi-Oh! Valtago pobiera aktualne ceny z rynku europejskiego w euro z darmowych baz danych kart i dopasowuje je do stanu. Wysyłane są tylko nazwa karty, dodatek i numer, nigdy twoje zdjęcie. Gdy aplikacja pokazuje ceny w złotych, dostajesz zamiast tego szacunek AI w przedziale.
 • Dla wszystkich innych kart AI szacuje przedział na podstawie zdjęcia.
 • Każda wartość pokazuje, skąd pochodzi i kiedy została pobrana. Jeśli cena dotyczy wersji angielskiej, jest to zaznaczone.
 • „Zobacz prawdziwe sprzedaże” otwiera w przeglądarce sprzedane przedmioty w serwisie eBay. Znalazłeś prawdziwą cenę? Wpisz ją sam.
@@ -483,7 +483,7 @@ DOBRZE WIEDZIEĆ
 • Do analizy twoje zdjęcia i kilka informacji (język, kraj, opcjonalny wpisany tekst, twoje odpowiedzi z początku) trafiają przez naszego pośrednika do usługi AI (OpenAI). Pośrednik niczego nie zapisuje, niczego nie używamy do trenowania, a usługa AI może krótko przechowywać zapytania. Przed pierwszą analizą aplikacja pyta cię o zgodę.
 • Aplikacja jest dostępna w 8 językach, do wyboru w profilu.
 • Ocenę wykonuje AI. Może się mylić. Wszystkie wartości to szacunki bez gwarancji, a nie porada zakupowa ani inwestycyjna. Aplikacja nie potrafi z pewnością stwierdzić, czy karta lub moneta jest oryginalna.
-• Kartenwert jest niezależny i nie jest powiązany z żadnym wydawcą kart, Cardmarket ani eBay. Pokémon, Magic: The Gathering i Yu-Gi-Oh! są znakami towarowymi ich właścicieli.
+• Valtago jest niezależny i nie jest powiązany z żadnym wydawcą kart, Cardmarket ani eBay. Pokémon, Magic: The Gathering i Yu-Gi-Oh! są znakami towarowymi ich właścicieli.
 
 PREMIUM
 • Bez subskrypcji: łącznie 5 analiz za darmo, nie dziennie. Kolekcja, ceny rynkowe, kalkulator gradingu i sprawdzanie cen pozostają darmowe.
@@ -501,14 +501,14 @@ PREMIUM
 
 | Sprache | Name | Untertitel | Werbetext | Stichwörter | Beschreibung |
 | --- | --- | --- | --- | --- | --- |
-| Deutsch | 27/30 | 30/30 | 155/170 | 99/100 | 3685/4000 |
-| English (UK) | 29/30 | 28/30 | 147/170 | 96/100 | 3618/4000 |
-| Français | 27/30 | 27/30 | 154/170 | 97/100 | 3924/4000 |
-| Español | 28/30 | 27/30 | 156/170 | 92/100 | 3680/4000 |
-| Italiano | 26/30 | 27/30 | 139/170 | 93/100 | 3657/4000 |
-| Português (PT) | 27/30 | 26/30 | 148/170 | 90/100 | 3681/4000 |
-| Nederlands | 28/30 | 27/30 | 146/170 | 98/100 | 3689/4000 |
-| Polski | 26/30 | 27/30 | 140/170 | 97/100 | 3797/4000 |
+| Deutsch | 24/30 | 24/30 | 155/170 | 99/100 | 3685/4000 |
+| English (UK) | 26/30 | 19/30 | 147/170 | 96/100 | 3618/4000 |
+| Français | 24/30 | 23/30 | 154/170 | 97/100 | 3924/4000 |
+| Español | 25/30 | 23/30 | 156/170 | 92/100 | 3680/4000 |
+| Italiano | 23/30 | 21/30 | 139/170 | 93/100 | 3657/4000 |
+| Português (PT) | 24/30 | 22/30 | 148/170 | 90/100 | 3681/4000 |
+| Nederlands | 25/30 | 26/30 | 146/170 | 98/100 | 3689/4000 |
+| Polski | 23/30 | 20/30 | 140/170 | 97/100 | 3797/4000 |
 
 ## Offene Punkte (vor dem Einreichen)
 

@@ -57,14 +57,7 @@ enum KWStyle {
     /// Höhe der Strichcode-Kante.
     static let barcodeHeight: CGFloat = 10
 
-    // MARK: Schriften (Encode Sans / Encode Sans Condensed, SIL OFL 1.1, Resources/Fonts)
-
-    /// Titel und Zahlen: Encode Sans Condensed ExtraBold. Fehlt die Datei, nimmt iOS die Systemschrift.
-    static let headFont = "EncodeSansCondensed-ExtraBold"
-    static let headBoldFont = "EncodeSansCondensed-Bold"
-    static let textRegular = "EncodeSans-Regular"
-    static let textMedium = "EncodeSans-Medium"
-    static let textBold = "EncodeSans-Bold"
+    // MARK: Schriften (Systemschrift SF Pro / SF Pro Rounded)
 
     /// Titel- und Zahlenschrift; wächst mit der eingestellten Schriftgröße (`relativeTo`).
     /// Projektstandard Design 23:25: Systemschrift SF Pro, Zahlen und Titel in SF Pro Rounded; große Zahlen leicht, Titel halbfett.
@@ -101,12 +94,6 @@ enum KWStyle {
         case .caption2: return .caption2
         default: return .body
         }
-    }
-
-    static func textFontName(_ weight: Font.Weight) -> String {
-        if weight == .bold || weight == .heavy || weight == .black || weight == .semibold { return textBold }
-        if weight == .medium { return textMedium }
-        return textRegular
     }
 
     /// Etikett-Kleinschrift (nur im Etikett-Kopf in Großbuchstaben).
