@@ -21,3 +21,4 @@
 - 15.12.2026 04:00 Annahme: Bordkarte scannen läuft komplett auf dem Gerät (VisionKit/Vision); der Name auf der Bordkarte wird nie gespeichert; Treffer der Flugdaten-Quelle nur bei gleicher Strecke, sonst „Von Hand“ vorbelegt. Funktion gratis (eigener Nutzen).
 - 15.12.2026 04:00 Annahme: Name Avinota bleibt nach Websuche-Vorprüfung (Ähnlichkeit Avinode/Avinor gering); amtliche Recherche vor Einreichung (Hürde).
 - 15.12.2026 04:30 Konto 2 (Teil 3): Claude-Blindprüfung des eingebauten Stands 62/100, Ähnlichkeit zu Pulsbuch (Himbeere). Annahme: Avinota wechselt den Akzent auf Dämmerungs-Orchidee #9C1A9A (freier Farbton 301°), Grundstil Taktlinie bleibt; Bestätigung durch Astra in frage-design-flugtracker-3.
+- 15.12.2026 05:20 Konto 2 (Teil 3): Blindprüfungen 2 (66) und 3 (64) nicht bestanden, Farbe zu nah an ManuLinea/Fonotinta. Annahme: Akzent Rollfeld-Grün #2F7A14 (größte freie Farbton-Lücke), nur ein Akzent; Astra entscheidet in frage-design-flugtracker-3 mit.
