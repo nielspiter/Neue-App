@@ -25,7 +25,7 @@ Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, L
   projekte/fahrzeugcheck.json, entscheidungen, WUENSCHE, an-steuerung.
 
 ## Sofort als Nächstes
-1. Prüflauf 4 = 49406153092 **grün** (Stil v2.3 + Name). TestFlight wartet auf den App-Eintrag bei Apple (Frage fahrzeugcheck-appstore-eintrag, Hürde
+1. Prüflauf 5 = **49451461335** (Startseite Flanke + Symbol; 2 von 3 Läufen am 15.12.) auswerten. Lauf 4 = 49406153092 grün (Stil v2.3 + Name). TestFlight wartet auf den App-Eintrag bei Apple (Frage fahrzeugcheck-appstore-eintrag, Hürde
    eingetragen; Bundle com.nielspiter.autolupe, Name „Rondaro: Gebrauchtwagen prüfen“, SKU rondaro). Antwort in koordination/projektseite/antworten/ prüfen;
    bei „Erledigt“: `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/fahrzeugcheck-lauf -f inputs[app]=Autolupe`
    (Lauf-Zweig vorher mergen; Merge löst selbst einen CI-Lauf aus, NICHT zusätzlich ci.yml dispatchen; Läufe 15.12.: 1 von 3 verbraucht).
