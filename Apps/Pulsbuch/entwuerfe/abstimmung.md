@@ -32,3 +32,15 @@ Grundlage: Entwurfssatz C (`entwuerfe/c/`, Erzeuger `gen_c.py`, Bewertung `bewer
   (5) Durchschnitt je Tageszeit mit Anzahl; 30/90 Tage gleiche Spannen-Darstellung mit schmaleren Balken; (6) Ich: „Von Ihnen
   selbst eingetragen.“ Astra: „Nach den sechs genannten Änderungen würde ich die Design-Abstimmung abschließen.“
   → **Abstimmung abgeschlossen, Platz 1 gilt als vorab freigegeben (SOLL 18:15 A).** Keine Runde 3 (Kosten gespart).
+
+## Runde 3 · Projektstandard Design (Inhaber 14.12. 23:25, Vorrang vor Praxisblatt) · 15.12. ~02:45 Wien
+- Praxisblatt verstößt gegen den Standard (Schreibmaschinen-Titel = Serifen, dicke Rahmen, Etiketten) → neu `gen_c3.py` → `c3/`:
+  gleicher abgestimmter Aufbau, 3 Akzent-Kandidaten auf #F6F7F9, weiße Karten r20, SF Pro / SF Pro Rounded, Pillen-Knöpfe:
+  A Himbeere #C2255C (Familie frei), B Monochrom Schwarz (Familie mehrfach vergeben), C Schwarz + Gelb sparsam.
+- Blinder Claude-Prüfer: Rang B > A > C; alle drei „KI-Standard“ (Pillen über volle Breite, Chip-Reihe, Titel + graue Unterzeile,
+  „ZULETZT“ in Großbuchstaben, viele „·“); A: Rot wirkt bei Blutdruck wie Alarm; C: Gold-Kontrast zu schwach. Graustufen 5 × „klar
+  andere App“. Er möchte „Ich“ wieder als 4. Reiter (widerspricht Astra Runde 2 → Astra-Lösung bleibt, Sperrregel 2).
+- Vorläufig gebaut (CI 49440493822): Grund/Karten/Schrift nach Standard, Hauptknopf **schwarz**, Himbeere nur sparsam (Säule,
+  aktiver Reiter, Auswahl), Nebenschrift dunkler #4B5563. Astra Runde 3: `frage-design-pulsbuch-3` (eingereicht 01:40 UTC).
+- Offen nach Astra: endgültiger Akzent, Großbuchstaben-Zeilen und „·“-Trenner reduzieren, Bericht-Legende kürzen,
+  Mindestschrift 15 pt überall prüfen.

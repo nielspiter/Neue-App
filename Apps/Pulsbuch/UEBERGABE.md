@@ -87,6 +87,11 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Offen: Entwurfs-Frage `fragen/blutdruck-entwuerfe.json` („erledigt – vorab freigegeben“, mit Bildern) schreiben; Fragebogen,
   Bezahlseite und `MeView`-Form noch im Kern-Theme (Pflaume) → `AppRecipe.theme` auf Praxis-Farben umstellen; Symbol/Icon an
   Praxisblatt anpassen; danach Name + Logo mit Astra (SOLL 19:40/19:50), Recherche-Mindestumfang (19:30/23:40), TestFlight.
+- 15.12. ~02:45 Wien (Teil 2): CI 49411139945 grün (Astra-Runde-2-Stand). **Neuer Projektstandard Design 23:25**
+  (`koordination/DESIGN_STANDARD.md`, Vorrang): Praxisblatt abgelöst. `Style.swift` umgestellt (Grund #F6F7F9, Karten weiß r20,
+  SF Pro/Rounded, Pillen-Knopf schwarz, Akzent Himbeere sparsam – vorläufig), Schriftdateien entfernt. Entwürfe `entwuerfe/c3/`,
+  Blindtest + Astra Runde 3 (`frage-design-pulsbuch-3`) laufen → `entwuerfe/abstimmung.md`. CI 49440493822 gestartet.
+  Danach: Akzent endgültig, Stilregister-Zeile (Pulsbuch · Standard 23:25) eintragen, Frage `fragen/blutdruck-entwuerfe-v2.json`.
 
 ## Nächster Schritt
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,
