@@ -1,0 +1,35 @@
+<!-- Folenda App-Symbol: Astra M1 Fristmappe, Hintergrund #F6F7F9 (Claude-Vorschlag), Einigung Runde 2, 15.12.2026 -->
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024"
+     viewBox="0 0 1024 1024">
+
+  <rect width="1024" height="1024" fill="#F6F7F9"/>
+
+  <path fill="#9A3BD9"
+        d="
+          M 248 212
+          H 402
+          C 431 212 448 220 467 240
+          L 528 304
+          H 776
+          C 836 304 874 342 874 402
+          V 714
+          C 874 774 836 812 776 812
+          H 248
+          C 188 812 150 774 150 714
+          V 310
+          C 150 250 188 212 248 212
+          Z
+        "/>
+
+  <circle cx="512" cy="558" r="184"
+          fill="#FFFFFF"/>
+
+  <path d="M 512 454 V 558 L 600 610"
+        fill="none"
+        stroke="#9A3BD9"
+        stroke-width="46"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+</svg>

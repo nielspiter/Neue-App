@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024"
+     viewBox="0 0 1024 1024">
+
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+
+  <path fill="#9A3BD9"
+        d="
+          M 248 220
+          H 412
+          Q 446 220 469 245
+          L 526 306
+          H 776
+          Q 870 306 870 400
+          V 710
+          Q 870 804 776 804
+          H 248
+          Q 154 804 154 710
+          V 314
+          Q 154 220 248 220
+          Z
+        "/>
+
+  <path d="M 512 414 V 552 L 636 624"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="68"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <circle cx="512" cy="552" r="44"
+          fill="#FFFFFF"/>
+
+</svg>

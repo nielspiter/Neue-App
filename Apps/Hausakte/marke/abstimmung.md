@@ -29,3 +29,10 @@ Neue Runde mit hellen Symbolen in der neuen Akzentfarbe: Claude-Satz marke/logo-
 ### Logo-Runde 1 – Claude-Seite (Unter-Agent blind, 14.12. ca. 23:05 UTC)
 K1 F mit Reiter 22/30 · **K2 Mappe mit Uhr 25/30** · K3 Blatt mit Markierung 20/30 (wirkt wie Standard-Scanner-Bild).
 Verbesserung umgesetzt: logo-v2/c2b-mappe-termin.svg (Linie dicker und dunkelgrau, Uhr größer) – vorläufig Claude-Platz 1. Astra frage-logo-folenda-1 steht aus.
+
+### Logo-Runde 1 – Astra (frage-logo-folenda-1, 01:13 UTC, 0,27 $)
+Astra blind über K1–K3: K2 Mappe mit Uhr 27 · K1 24 · K3 23. Eigene: S1 Mappenzeit 28, S2 Falz-F 25, S3 Fundstelle 26; zusammengeführt **M1 Fristmappe** (volle Amethyst-Mappe + weiße Uhrscheibe) 29 (Prognose). Akzent Amethyst bestätigt. SVGs: astra/logo-1/.
+
+### Logo-Runde 2 – blind gemeinsam (logos-blind-r2.png: K1 = Astra S1, K2 = Claude K2b, K3 = Astra M1, K4 = Astra S3)
+Claude-Unter-Agent blind: **K3 (M1) 26** · K1 24 · K2 23 · K4 21. Astra: M1 Platz 1.
+**Einigung: M1 Fristmappe** → übernommen (15.12.2026 02:05 UTC) mit Claude-Verbesserung Hintergrund #F6F7F9 statt Reinweiß: final/folenda-icon.svg, als App-Symbol in Resources/Assets.xcassets/AppIcon.appiconset/icon.png.
