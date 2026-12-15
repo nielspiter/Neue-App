@@ -16,7 +16,7 @@
   "zustaendig": "Konto 1 und Konto 2 (gemeinsamer Zweig)",
   "ampel": "gruen",
   "fortschritt": 80,
-  "stand": "Konto 2 (Teil 5) arbeitet. Neues leichtes Aussehen nach Projektstandard in 3 Runden mit Claude-Prüfer und Astra abgestimmt (Astra: Richtung freigeben). Neues App-Symbol: Gelenk-M auf Limette, eingebaut. Prüflauf für Stand Metriva läuft; Bau Handfest im letzten Lauf grün.",
+  "stand": "Konto 2 (Teil 6) arbeitet: setzt die abgestimmte Schlussfassung der Bildschirme in der App um (Start, Rechnung, Neu, Angebote, Senden, Mehr).",
   "stand_datum": "2026-12-15",
   "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
   "naechstes": "Schlussfassung der Bildschirme in der App umsetzen (Start, Rechnung, Neu, Angebote, Senden, Mehr), Prüflauf, Testversion 1.0.0 (3); XRechnung-Prüfung mit KoSIT-Prüfer.",
@@ -778,10 +778,10 @@
   "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
   "besitzer": {
     "konto": "Konto 2",
-    "chat": "1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
-    "sitzung": "session_017o49zD4qbmoMMuTtGSx7ex",
-    "zeit": "2026-12-15 03:10 Wien",
-    "wecker": "trig_01F63s8YUkjHnFvKxoXg7HHd"
+    "chat": "1 App-Programmierung › Angebote & E-Rechnung (Teil 6)",
+    "sitzung": "session_017o49zATEegrG3oKcr4Barw",
+    "zeit": "2026-12-15 03:45 Wien",
+    "wecker": "trig_01VfgtW8Wd16d9aXB5BpZ7Q3"
   },
   "name_neu": "Metriva"
 }
