@@ -1,0 +1,262 @@
+{
+ "id": "handfest-entwuerfe-v2",
+ "projekt": "handfest",
+ "titel": "Metriva: neues leichtes Aussehen und App-Symbol (Runde v2, zum Ansehen)",
+ "text": "Nach Ihrer Vorgabe „leicht, modern, menschlich, wie Cal AI“ hat Metriva ein neues Aussehen: Weiß und helles Grau, schwarze runde Knöpfe, Limettengrün nur dort, wo es etwas bedeutet (bezahlt, angenommen, das App-Symbol). Zwei Markenzeichen: ein schmaler Limetten-Strich unter dem wichtigsten Betrag und eine Leiste, die zeigt, wie viel Geld offen oder überfällig ist. Drei Runden mit einem unabhängigen Claude-Prüfer und Astra; Astra empfiehlt die Richtung freizugeben. Neues App-Symbol: ein „M“ als aufgeklappter Zollstock auf Limette (Claude und Astra zusammen vorne). Abläufe und Bildschirm-Aufbau bleiben wie abgestimmt. Vorab freigegeben, Sie können jederzeit anders wählen.",
+ "stile": [
+  {
+   "name": "Metriva leicht",
+   "marke": "empfehlung",
+   "text": "Weiß/#F6F7F9, Systemschrift, große leichte Zahlen, schwarze Pillenknöpfe, Limette #A3E635 nur als Fläche mit Bedeutung.",
+   "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/final-s1.jpg",
+   "zweig": "claude/project-thread-cznay1"
+  },
+  {
+   "name": "App-Symbol",
+   "marke": "empfehlung",
+   "text": "Gelenk-M mit Skalenstrichen: Metriva + Zollstock, gut lesbar auch ganz klein.",
+   "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/symbol.jpg",
+   "zweig": "claude/project-thread-cznay1"
+  }
+ ],
+ "bildschirme": [
+  {
+   "titel": "1 Start „Rechnungen“",
+   "varianten": [
+    {
+     "name": "Schlussfassung",
+     "text": "Schlussfassung: Runde 3 plus Astras Wünsche (schmaler Limetten-Strich unter dem Hauptbetrag, Briefkopf als sauber gesetztes Blatt).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/final-s1.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Runde 3",
+     "text": "Runde 3 nach zwei Prüfungen: Leiste Offen/Überfällig, Plus-Blatt mit nächster Nummer, Verlauf eines Auftrags.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r3-s1.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 2",
+     "text": "Runde 2: kein Markierstift, ein schwarzer Hauptknopf je Bildschirm, Listen ohne Karten.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r2-s1.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 1",
+     "text": "Runde 1: erster Entwurf im neuen leichten Stil (Astra: Richtung freigeben).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r1-s1.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "2 Rechnung schreiben",
+   "varianten": [
+    {
+     "name": "Schlussfassung",
+     "text": "Schlussfassung: Runde 3 plus Astras Wünsche (schmaler Limetten-Strich unter dem Hauptbetrag, Briefkopf als sauber gesetztes Blatt).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/final-s2.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Runde 3",
+     "text": "Runde 3 nach zwei Prüfungen: Leiste Offen/Überfällig, Plus-Blatt mit nächster Nummer, Verlauf eines Auftrags.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r3-s2.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 2",
+     "text": "Runde 2: kein Markierstift, ein schwarzer Hauptknopf je Bildschirm, Listen ohne Karten.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r2-s2.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 1",
+     "text": "Runde 1: erster Entwurf im neuen leichten Stil (Astra: Richtung freigeben).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r1-s2.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "3 Leiste und „Neu“",
+   "varianten": [
+    {
+     "name": "Schlussfassung",
+     "text": "Schlussfassung: Runde 3 plus Astras Wünsche (schmaler Limetten-Strich unter dem Hauptbetrag, Briefkopf als sauber gesetztes Blatt).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/final-s3.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Runde 3",
+     "text": "Runde 3 nach zwei Prüfungen: Leiste Offen/Überfällig, Plus-Blatt mit nächster Nummer, Verlauf eines Auftrags.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r3-s3.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 2",
+     "text": "Runde 2: kein Markierstift, ein schwarzer Hauptknopf je Bildschirm, Listen ohne Karten.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r2-s3.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 1",
+     "text": "Runde 1: erster Entwurf im neuen leichten Stil (Astra: Richtung freigeben).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r1-s3.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "4 Angebote und Umwandeln",
+   "varianten": [
+    {
+     "name": "Schlussfassung",
+     "text": "Schlussfassung: Runde 3 plus Astras Wünsche (schmaler Limetten-Strich unter dem Hauptbetrag, Briefkopf als sauber gesetztes Blatt).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/final-s4.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Runde 3",
+     "text": "Runde 3 nach zwei Prüfungen: Leiste Offen/Überfällig, Plus-Blatt mit nächster Nummer, Verlauf eines Auftrags.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r3-s4.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 2",
+     "text": "Runde 2: kein Markierstift, ein schwarzer Hauptknopf je Bildschirm, Listen ohne Karten.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r2-s4.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 1",
+     "text": "Runde 1: erster Entwurf im neuen leichten Stil (Astra: Richtung freigeben).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r1-s4.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "5 Senden und E-Rechnung",
+   "varianten": [
+    {
+     "name": "Schlussfassung",
+     "text": "Schlussfassung: Runde 3 plus Astras Wünsche (schmaler Limetten-Strich unter dem Hauptbetrag, Briefkopf als sauber gesetztes Blatt).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/final-s5.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Runde 3",
+     "text": "Runde 3 nach zwei Prüfungen: Leiste Offen/Überfällig, Plus-Blatt mit nächster Nummer, Verlauf eines Auftrags.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r3-s5.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 2",
+     "text": "Runde 2: kein Markierstift, ein schwarzer Hauptknopf je Bildschirm, Listen ohne Karten.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r2-s5.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 1",
+     "text": "Runde 1: erster Entwurf im neuen leichten Stil (Astra: Richtung freigeben).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r1-s5.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "6 Mehr (Briefkopf, Abo, Sprache)",
+   "varianten": [
+    {
+     "name": "Schlussfassung",
+     "text": "Schlussfassung: Runde 3 plus Astras Wünsche (schmaler Limetten-Strich unter dem Hauptbetrag, Briefkopf als sauber gesetztes Blatt).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/final-s6.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Runde 3",
+     "text": "Runde 3 nach zwei Prüfungen: Leiste Offen/Überfällig, Plus-Blatt mit nächster Nummer, Verlauf eines Auftrags.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r3-s6.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 2",
+     "text": "Runde 2: kein Markierstift, ein schwarzer Hauptknopf je Bildschirm, Listen ohne Karten.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r2-s6.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 1",
+     "text": "Runde 1: erster Entwurf im neuen leichten Stil (Astra: Richtung freigeben).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r1-s6.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "7 Ein Auftrag im Verlauf",
+   "varianten": [
+    {
+     "name": "Schlussfassung",
+     "text": "Schlussfassung: Runde 3 plus Astras Wünsche (schmaler Limetten-Strich unter dem Hauptbetrag, Briefkopf als sauber gesetztes Blatt).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/final-s7.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Runde 3",
+     "text": "Runde 3 nach zwei Prüfungen: Leiste Offen/Überfällig, Plus-Blatt mit nächster Nummer, Verlauf eines Auftrags.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r3-s7.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 2",
+     "text": "Runde 2: kein Markierstift, ein schwarzer Hauptknopf je Bildschirm, Listen ohne Karten.",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r2-s7.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    },
+    {
+     "name": "Runde 1",
+     "text": "Runde 1: erster Entwurf im neuen leichten Stil (Astra: Richtung freigeben).",
+     "bild_repo": "docs/qualitaet/gegenlesen/eingabe/design-metriva-v2-final/r1-s7.jpg",
+     "zweig": "claude/project-thread-cznay1",
+     "marke": ""
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Schlussfassung bauen (vorausgewählt)",
+  "Anders: bitte im Kommentar sagen, was"
+ ],
+ "empfehlung": "Schlussfassung bauen (vorausgewählt)",
+ "status": "erledigt",
+ "datum": "2026-12-15"
+}

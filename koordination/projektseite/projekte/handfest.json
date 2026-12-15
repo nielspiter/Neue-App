@@ -1,5 +1,5 @@
 {
-  "name": "Angebote & E-Rechnung",
+  "name": "Metriva (Angebote & E-Rechnung)",
   "kurz": "Handfest: Angebote und Rechnungen auf dem iPhone schreiben, mit E-Rechnung (XRechnung) und Positionen aus einem Foto; für Handwerker und Kleinbetriebe. In 8 Sprachen.",
   "leitbild": "Invoice Simple (Abgleich sevdesk, Invoice2go)",
   "leitbild_info": {
@@ -16,11 +16,11 @@
   "zustaendig": "Konto 1 und Konto 2 (gemeinsamer Zweig)",
   "ampel": "gruen",
   "fortschritt": 80,
-  "stand": "Konto 2 arbeitet (Teil 5). App heißt jetzt Metriva; Design wird nach dem neuen leichten Standard umgebaut (Akzent Limette). Design-Abläufe mit Astra abgestimmt. Testversion 1.0.0 (2) auf TestFlight.",
-  "stand_datum": "2026-12-14",
+  "stand": "Konto 2 (Teil 5) arbeitet. Neues leichtes Aussehen nach Projektstandard in 3 Runden mit Claude-Prüfer und Astra abgestimmt (Astra: Richtung freigeben). Neues App-Symbol: Gelenk-M auf Limette, eingebaut. Prüflauf für Stand Metriva läuft; Bau Handfest im letzten Lauf grün.",
+  "stand_datum": "2026-12-15",
   "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
-  "naechstes": "Prüflauf + TestFlight Fassung 1.0.0 (2); danach XRechnung-Prüfung (KoSIT) und App-Store-Texte in 8 Sprachen.",
-  "niels_muss": "Nichts Dringendes. Wenn Sie mögen: Grunddesign und Bildschirme auf der Entwurfsseite wählen (Frage auf dieser Seite).",
+  "naechstes": "Schlussfassung der Bildschirme in der App umsetzen (Start, Rechnung, Neu, Angebote, Senden, Mehr), Prüflauf, Testversion 1.0.0 (3); XRechnung-Prüfung mit KoSIT-Prüfer.",
+  "niels_muss": "Nichts. Wenn Sie mögen: das neue Aussehen und App-Symbol ansehen (Frage auf dieser Seite, vorab freigegeben).",
   "meilensteine": [
     {
       "titel": "Leitbild und Soll",
@@ -774,13 +774,13 @@
     "Apps/Handfest/UEBERGABE.md",
     "koordination/entscheidungen/handfest.md"
   ],
-  "aktualisiert": "2026-12-14",
+  "aktualisiert": "2026-12-15",
   "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
   "besitzer": {
     "konto": "Konto 2",
     "chat": "1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
     "sitzung": "session_017o49zD4qbmoMMuTtGSx7ex",
-    "zeit": "2026-12-14 23:45 Wien",
+    "zeit": "2026-12-15 03:10 Wien",
     "wecker": "trig_01F63s8YUkjHnFvKxoXg7HHd"
   },
   "name_neu": "Metriva"
