@@ -1,12 +1,12 @@
 {
  "id": "schwangerschaft",
- "stand": "Die App heißt jetzt Trinota (Einigung mit Astra), neues Symbol „Heft mit T-Stempel“. Aussehen „Mutterpass“ mit Astra abgestimmt. Neue Testversion folgt nach dem Prüflauf.",
+ "stand": "Testversion „Trinota“ (neuer Name, neues Symbol, Aussehen „Mutterpass“, Vorsorge-Fahrplan) ist auf TestFlight.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
  "fortschritt": 70,
  "naechstes": "Übrige Bildschirme im neuen Aussehen bauen, Astra-Urteil einarbeiten, neue Testversion",
  "niels_muss": [
-  "Wenn Sie mögen: neue Testversion „Mamora“ in der TestFlight-App ansehen (nichts zu entscheiden)"
+  "Wenn Sie mögen: Testversion „Trinota“ in der TestFlight-App ansehen (nichts zu entscheiden)"
  ],
  "leitbild": "Pregnancy+ (Schwangerschaft+), dazu Nara",
  "leitbild_info": {
@@ -450,9 +450,9 @@
   },
   {
    "titel": "Testversion Trinota (mit Vorsorge-Fahrplan) auf TestFlight",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-15",
-   "ergebnis": ""
+   "ergebnis": "Hochgeladen (Lauf 49440131860), Prüflauf grün"
   }
  ],
  "ergebnisse": [
