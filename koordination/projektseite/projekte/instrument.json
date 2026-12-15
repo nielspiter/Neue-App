@@ -9,9 +9,9 @@
  "von": "1 App-Programmierung › Instrument lernen (Teil 2, Konto 2)",
  "ampel": "gelb",
  "fortschritt": 70,
- "stand": "Neue leichte Entwürfe fertig (Claude: 3 Grundstile, 21 Varianten); blinde Claude-Bewertung: Grundstil Volta Platz 1. Volta ist eingebaut, Prüflauf läuft. Astra entwirft und bewertet blind (Warteschlange). Entwurfs-Frage v2 mit Bildern steht.",
+ "stand": "Neuer leichter Grundstil eingebaut, Prüflauf grün. Astra-Abstimmung v2 Runde 1: einig bei 4 von 7 Bildschirmen; Runde 2 für Bildschirm 2, 6, 7 und den Grundstil (Volta oder Kammerton) offen.",
  "stand_datum": "2026-12-14",
- "naechstes": "Abstimmung Claude + Astra (bis 3 Runden), Platz 1 einbauen, Entwurfs-Frage v2 mit Bildern; danach TestFlight (wartet auf App-Eintrag).",
+ "naechstes": "Abstimmung Runde 2, Platz 1 einbauen, Logo-Runde 2; TestFlight sobald App-Eintrag bei Apple angelegt.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -527,6 +527,10 @@
   {
    "datum": "2026-12-14",
    "text": "Name NotaVolta mit Astra entschieden und eingebaut; App-Symbol vorläufig; Astra Logo-Runde 2 angefragt."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Prüflauf grün mit neuem Stil; Astra-Bewertung v2: einig bei 4 von 7 Bildschirmen."
   }
  ],
  "ergebnisse": [
