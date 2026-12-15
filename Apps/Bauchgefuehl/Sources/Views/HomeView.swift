@@ -84,9 +84,9 @@ struct HomeView: View {
 
     private func weekNumber(_ progress: (week: Int, day: Int)) -> some View {
         (Text("\(progress.week)").foregroundColor(Pass.ink)
-         + Text("+\(progress.day)").font(Pass.head(58, relativeTo: .largeTitle)).foregroundColor(Pass.stamp))
-            .font(Pass.head(112, relativeTo: .largeTitle))
-            .tracking(-4)
+         + Text("+\(progress.day)").font(Pass.number(50)).foregroundColor(Pass.stamp))
+            .font(Pass.number(96))
+            .tracking(-2)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .accessibilityLabel(Pregnancy.label(week: progress.week, day: progress.day))
@@ -112,7 +112,6 @@ struct HomeView: View {
     private func babyField(_ info: WeekInfo) -> some View {
         PassField {
             PassCaption(T("home.baby.today"))
-            if info.lengthCm >= 1 { TapeMeasure(lengthCm: info.lengthCm) }
             Text(info.measures).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
             Text(T("home.baby.like", info.size)).font(Pass.body(14)).foregroundStyle(Pass.mute)
         }
@@ -158,13 +157,13 @@ struct HomeView: View {
     private var quickRows: some View {
         VStack(spacing: 0) {
             PassRule()
-            NavigationLink { KickCounterView() } label: { PassRow(number: "01", title: T("tool.kicks")) }
+            NavigationLink { KickCounterView() } label: { PassRow(number: "shoeprints.fill", title: T("tool.kicks")) }
             PassRule(strong: false)
-            NavigationLink { ContractionTimerView() } label: { PassRow(number: "02", title: T("tool.contractions")) }
+            NavigationLink { ContractionTimerView() } label: { PassRow(number: "stopwatch", title: T("tool.contractions")) }
             PassRule(strong: false)
-            NavigationLink { MeasureView(kind: .weight) } label: { PassRow(number: "03", title: T("tool.measure")) }
+            NavigationLink { MeasureView(kind: .weight) } label: { PassRow(number: "scalemass", title: T("tool.measure")) }
             PassRule(strong: false)
-            NavigationLink { AppointmentsView() } label: { PassRow(number: "04", title: T("tool.appointments")) }
+            NavigationLink { AppointmentsView() } label: { PassRow(number: "calendar", title: T("tool.appointments")) }
         }
         .buttonStyle(.plain)
     }

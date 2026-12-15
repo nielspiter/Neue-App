@@ -39,3 +39,11 @@ Verbindlich (hoch): Essen = Prüf- und Rückfragelogik aus 6/K1 (Ja/Nein/Unklar,
 Wehen = Warnzeichen und Anruf oben, kein Zielwert, Timer + Knopf unten (gebaut, Prüfknopf ausgeblendet); Datenschutzsatz einheitlich (tools.footer angepasst);
 kleine Schrift vermeiden; Plus nicht rot (gebaut); „Käufe wiederherstellen“ im Profil (Kern-Einstellungen).
 Platz 1 je Bildschirm (Gestaltung): Heute 1/K1, Wehen 2/K2, Woche 3/K3, Werkzeuge 4/K1, Ich 5/K3, Essen 6/K2 – alle im Mutterpass-Stil (siehe Schlüssel).
+
+## Projektstandard Design 23:25 (Vorrang vor allen älteren Stilregeln) → Neubau „Trinota leicht“ (15.12. ca. 04:00 Wien)
+Mutterpass verletzt den Standard (Stempel, Papier, Großbuchstaben-Etiketten, dunkle Bänder) → neu: Weiß/#F6F7F9, feine Karten (Radius 20, Schatten 0 4 16 .05),
+SF Pro (große Zahlen SF Pro Rounded leicht), Akzent **Malve #B43E7C** (Tönung #F8EBF2; Koralle = Calendula, Tintenblau = Restitu belegt), Pillen-Knöpfe.
+Funktionen und Abläufe unverändert; alle Bildschirme folgen über die zentralen Werte (`Sources/Style.swift`). Entwurf `trinota-v2.html`, Bilder `bilder-v2/`.
+Blindtest Claude-Unter-Agent Runde 1: (a) knapp nein, (b) knapp KI, (c) nein; 77/100. Umgesetzt: Nummern → feine Symbole, 40 Säulen → ruhige Drittel-Linie,
+Lineal entfernt, Plus grau mit Schloss, Wehen-Werte bei großer Schrift untereinander, ein Hauptknopf + Textknopf beim Ergebnis. Astra-Blindtest: `frage-design-trinota-v2-1`.
+Logo-Farben angepasst: Malve-Grund, weißes Heft, Stempelscheibe Tinte (#111827) mit weißem T (`marke/logo-trinota.svg`; alte Fassung `logo-trinota-mutterpass.svg`).

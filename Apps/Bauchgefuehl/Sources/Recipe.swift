@@ -6,20 +6,20 @@ enum AppRecipe {
     static let appID = "pregnancy"
 
     /// Zeile „Trinota“ in docs/VARIANTEN.md (Welle 2).
-    /// Grundstil „Mutterpass“ (entwuerfe/stile-neu.json): Tinte-Blau, Stempelrot, fast eckig, keine Verläufe.
+    /// Grundstil „Trinota leicht“ (Projektstandard Design 23:25): Weiß/kühles Grau, Akzent Malve, feine Karten, Pillen-Knöpfe.
     /// App-eigene Bildschirme nehmen Farben und Schriften aus `Pass` (Style.swift); der Kern nimmt diese Werte.
     static let theme = Theme(
-        accent: Color(hex: 0x17324F),
-        accentSecondary: Color(hex: 0xD9533A),
+        accent: Color(hex: 0xB43E7C),
+        accentSecondary: Color(hex: 0xF8EBF2),
         onAccent: .white,
         fontDesign: .default,
-        cornerRadius: 4,
+        cornerRadius: 20,
         scanSymbol: "camera.viewfinder",
         surface: .outlined,
-        buttonShape: .block,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .plain,
-        headingWeight: .heavy,
+        headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .dock,
             onboardingProgress: .bar,

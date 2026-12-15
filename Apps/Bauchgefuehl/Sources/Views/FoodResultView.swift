@@ -271,8 +271,7 @@ struct CheckDetailContent: View {
                 .foregroundStyle(Pass.ink)
                 .padding(.horizontal, 10).padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Pass.paper)
-                .overlay(alignment: .leading) { Rectangle().fill(Pass.blue).frame(width: 4) }
+                .background(Pass.blue, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             Text(verdict == .ok && answers.isEmpty ? T("result.ok.sub") : analysis.verdictReason)
                 .font(Pass.body(16))
                 .foregroundStyle(Pass.ink)

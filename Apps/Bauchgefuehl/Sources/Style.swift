@@ -1,31 +1,58 @@
 import SwiftUI
 import PhotoCore
 
-/// Grundstil „Mutterpass“ (entwuerfe/stile-neu.json, Platz 1 nach SOLL.md cznay1 Nachträge 16:30–18:15).
+/// Grundstil „Trinota leicht“ (Projektstandard Design 23:25; vorher „Mutterpass“, entwuerfe/stile-neu.json).
 /// Alle Farben, Schriften und Formen der App-eigenen Bildschirme kommen nur von hier,
 /// damit ein Wechsel auf einen anderen Grundstil ohne Umbau der Abläufe geht.
 enum Pass {
-    // MARK: Farben (hell/dunkel)
-    static let ink = Color.dynamic(light: 0x17324F, dark: 0xE6EDF3)
-    static let mute = Color.dynamic(light: 0x4A5D70, dark: 0x9FB0C0)
-    static let rule = Color.dynamic(light: 0xC5D2DC, dark: 0x2C3B49)
-    static let blue = Color.dynamic(light: 0x8FB3CF, dark: 0x5E86A6)
-    static let stamp = Color.dynamic(light: 0xD9533A, dark: 0xF07A5E)
-    static let paper = Color.dynamic(light: 0xFBFCFD, dark: 0x16212C)
-    static let background = Color.dynamic(light: 0xF1F4F6, dark: 0x0E161E)
-    static let tape = Color.dynamic(light: 0xF5E6B8, dark: 0x5A5236)
+    // Projektstandard Design 23:25 (koordination/DESIGN_STANDARD.md): weiß/kühles Hellgrau, feine Karten, SF Pro,
+    // eine eigene Akzentfarbe „Malve“. Namen der Werte bleiben, damit alle Bildschirme ohne Umbau folgen.
+    static let ink = Color.dynamic(light: 0x111827, dark: 0xF3F4F6)
+    static let mute = Color.dynamic(light: 0x6B7280, dark: 0x9CA3AF)
+    static let rule = Color.dynamic(light: 0xECEDF0, dark: 0x2A2B31)
+    /// Helle Tönung der Akzentfarbe (Flächen, Marken).
+    static let blue = Color.dynamic(light: 0xF8EBF2, dark: 0x3A1F2E)
+    /// Akzentfarbe Malve (Weiß darauf ca. 5,3:1).
+    static let stamp = Color.dynamic(light: 0xB43E7C, dark: 0xE37DB0)
+    static let paper = Color.dynamic(light: 0xFFFFFF, dark: 0x16171C)
+    static let background = Color.dynamic(light: 0xF6F7F9, dark: 0x0B0B0F)
+    static let tape = Color.dynamic(light: 0xF8EBF2, dark: 0x3A1F2E)
 
-    // MARK: Schriften (Epilogue für Titel und Zahlen, Atkinson Hyperlegible für Text), wachsen mit der Systemschrift
+    // MARK: Schriften: SF Pro (Titel semibold), große Zahlen SF Pro Rounded leicht; wachsen mit der Systemschrift
     static func head(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        .custom("Epilogue-ExtraBold", size: size, relativeTo: style)
+        .system(size: scaled(size, style), weight: .semibold)
+    }
+    static func number(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
+        .system(size: scaled(size, style), weight: .light, design: .rounded)
     }
     static func body(_ size: CGFloat = 16, bold: Bool = false, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom(bold ? "AtkinsonHyperlegible-Bold" : "AtkinsonHyperlegible-Regular", size: size, relativeTo: style)
+        .system(size: scaled(size, style), weight: bold ? .semibold : .regular)
     }
-    /// Feldname wie im Vorsorgeheft: klein, fett, gesperrt, Großbuchstaben.
-    static let caption = Font.custom("AtkinsonHyperlegible-Bold", size: 12.5, relativeTo: .caption)
+    static var caption: Font { .system(size: scaled(13, .footnote), weight: .regular) }
 
-    static let corner: CGFloat = 3
+    private static func scaled(_ size: CGFloat, _ style: Font.TextStyle) -> CGFloat {
+        UIFontMetrics(forTextStyle: style.uiStyle).scaledValue(for: size)
+    }
+
+    static let corner: CGFloat = 20
+}
+
+extension Font.TextStyle {
+    var uiStyle: UIFont.TextStyle {
+        switch self {
+        case .largeTitle: return .largeTitle
+        case .title: return .title1
+        case .title2: return .title2
+        case .title3: return .title3
+        case .headline: return .headline
+        case .subheadline: return .subheadline
+        case .callout: return .callout
+        case .footnote: return .footnote
+        case .caption: return .caption1
+        case .caption2: return .caption2
+        default: return .body
+        }
+    }
 }
 
 extension Color {
@@ -47,29 +74,25 @@ struct PassCaption: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text.uppercased())
+        Text(text)
             .font(Pass.caption)
-            .tracking(0.9)
             .foregroundStyle(Pass.mute)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Stempel: Rahmen in Stempelrot, leicht schräg.
+/// Kleine Marke als Pille in der Akzentfarbe (ersetzt den früheren Stempel; Standard 23:25 verbietet Stempel).
 struct PassStamp: View {
     let text: String
-    var angle: Double = -4
-    init(_ text: String, angle: Double = -4) { self.text = text; self.angle = angle }
+    init(_ text: String, angle: Double = 0) { self.text = text }
     var body: some View {
-        Text(text.uppercased())
-            .font(Pass.head(12, relativeTo: .caption))
-            .tracking(0.8)
+        Text(text)
+            .font(.system(size: 13, weight: .semibold))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(Pass.stamp)
-            .padding(.horizontal, 7).padding(.vertical, 4)
-            .overlay(RoundedRectangle(cornerRadius: 2).stroke(Pass.stamp, lineWidth: 2))
-            .rotationEffect(.degrees(angle))
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .background(Pass.blue, in: Capsule())
     }
 }
 
@@ -77,42 +100,43 @@ struct PassStamp: View {
 struct PassRule: View {
     var strong = true
     var body: some View {
-        Rectangle().fill(strong ? Pass.ink : Pass.rule).frame(height: strong ? 1.5 : 1)
+        Rectangle().fill(Pass.rule).frame(height: 1)
     }
 }
 
-/// Formularfeld mit Kante links in Pass-Blau.
+/// Feine weiße Karte (Radius 20, sehr leichter Schatten), wie im Projektstandard.
 struct PassField<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) { content }
-            .padding(.horizontal, 12).padding(.vertical, 10)
+        VStack(alignment: .leading, spacing: 8) { content }
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Pass.paper)
-            .overlay(alignment: .leading) { Rectangle().fill(Pass.blue).frame(width: 4) }
-            .overlay(RoundedRectangle(cornerRadius: Pass.corner).stroke(Pass.rule, lineWidth: 1))
-            .clipShape(RoundedRectangle(cornerRadius: Pass.corner))
+            .background(Pass.paper, in: RoundedRectangle(cornerRadius: Pass.corner, style: .continuous))
+            .shadow(color: .black.opacity(0.05), radius: 8, y: 4)
     }
 }
 
-/// Markenzeichen 1: Wochen-Streifen wie das Gravidogramm im Mutterpass (40 Säulen, Drittel-Grenzen).
+/// Markenzeichen: ruhige Linie über 40 Wochen mit den drei Dritteln und einem Punkt für heute (Blindtest v2: statt 40 Säulen).
 struct GravidogramStrip: View {
     let week: Int
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Canvas { ctx, size in
-                let w = size.width / 40
-                for i in 0..<40 {
-                    let current = i == week, done = i < week
-                    let height = size.height * (current ? 1 : (done ? 0.7 : 0.35))
-                    let rect = CGRect(x: CGFloat(i) * w + 1, y: size.height - height, width: max(w - 2.2, 1), height: height)
-                    ctx.fill(Path(rect), with: .color(current ? Pass.stamp : (done ? Pass.ink : Pass.rule)))
+        VStack(alignment: .leading, spacing: 6) {
+            GeometryReader { proxy in
+                let w = proxy.size.width
+                let x = w * CGFloat(min(max(week, 0), 40)) / 40
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Pass.rule).frame(height: 6)
+                    Capsule().fill(Pass.stamp).frame(width: max(x, 6), height: 6)
+                    ForEach([13, 27], id: \.self) { k in
+                        Rectangle().fill(Pass.paper).frame(width: 2, height: 6).offset(x: w * CGFloat(k) / 40 - 1)
+                    }
+                    Circle().fill(Pass.paper).frame(width: 18, height: 18)
+                        .overlay(Circle().stroke(Pass.stamp, lineWidth: 4))
+                        .offset(x: min(max(x - 9, 0), w - 18))
                 }
-                for k in [13, 27] {
-                    ctx.fill(Path(CGRect(x: CGFloat(k) * w - 1.2, y: 0, width: 1.5, height: size.height)), with: .color(Pass.mute))
-                }
+                .frame(height: 18)
             }
-            .frame(height: 40)
+            .frame(height: 18)
             HStack {
                 Text(T("home.trimester.short", 1))
                 Spacer()
@@ -140,9 +164,9 @@ struct TapeMeasure: View {
             for c in 0...50 {
                 let x = inset + CGFloat(c) * step
                 let h: CGFloat = c % 10 == 0 ? 14 : (c % 5 == 0 ? 10 : 6)
-                ctx.fill(Path(CGRect(x: x, y: 6, width: 1, height: h)), with: .color(Pass.ink))
+                ctx.fill(Path(CGRect(x: x, y: 6, width: 1, height: h)), with: .color(Pass.mute.opacity(0.6)))
                 if c % 10 == 0 {
-                    ctx.draw(Text("\(c)").font(.system(size: 8, weight: .semibold)).foregroundColor(Pass.ink),
+                    ctx.draw(Text("\(c)").font(.system(size: 8, weight: .semibold)).foregroundColor(Pass.mute),
                              at: CGPoint(x: x + 6, y: size.height - 9))
                 }
             }
@@ -155,20 +179,24 @@ struct TapeMeasure: View {
     }
 }
 
-/// Nummerierte Zeile mit Wert rechts (statt Kacheln mit Symbol im Farbkreis).
+/// Zeile mit feinem Symbol, Titel und Wert rechts (Blindtest v2: keine Nummern in Akzentfarbe).
 struct PassRow: View {
-    let number: String
+    let symbol: String
     let title: String
     var value: String = ""
+    init(number: String, title: String, value: String = "") { self.symbol = number; self.title = title; self.value = value }
     var body: some View {
-        HStack(spacing: 12) {
-            Text(number).font(Pass.head(13, relativeTo: .footnote)).foregroundStyle(Pass.stamp).frame(minWidth: 26, alignment: .leading)
+        HStack(spacing: 14) {
+            Image(systemName: symbol.count > 2 ? symbol : "arrow.right")
+                .font(.system(size: 17, weight: .regular))
+                .foregroundStyle(Pass.mute)
+                .frame(width: 26)
             Text(title).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
             Spacer(minLength: 8)
-            Text(value).font(Pass.body(13, relativeTo: .footnote)).foregroundStyle(Pass.mute).monospacedDigit()
-            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Pass.rule)
+            Text(value).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute).monospacedDigit()
+            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Pass.mute.opacity(0.5))
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 13)
         .contentShape(Rectangle())
     }
 }

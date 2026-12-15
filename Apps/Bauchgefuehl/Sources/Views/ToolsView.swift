@@ -64,13 +64,13 @@ struct ToolsView: View {
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 16)
                         .frame(maxWidth: .infinity, minHeight: 58)
-                        .background(Pass.ink, in: RoundedRectangle(cornerRadius: 2))
+                        .background(Pass.ink, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .padding(.vertical, 6)
                     ForEach(Self.groups) { group in
-                        Text(T(group.key).uppercased())
-                            .font(Pass.caption).tracking(0.9)
+                        Text(T(group.key))
+                            .font(Pass.head(17, relativeTo: .headline))
                             .foregroundStyle(Pass.ink)
                             .padding(.top, 18).padding(.bottom, 6)
                             .accessibilityAddTraits(.isHeader)
@@ -104,9 +104,9 @@ struct ToolsView: View {
             Spacer(minLength: 8)
             if tool.isPlus && !core.purchases.isPremium {
                 // Plus nicht in Rot (wirkt sonst wie eine Warnung, Prüfer-Runde 2).
-                Text(T("tools.plus")).font(Pass.head(12, relativeTo: .footnote)).foregroundStyle(Pass.ink)
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .overlay(RoundedRectangle(cornerRadius: 2).stroke(Pass.ink, lineWidth: 1))
+                Label(T("tools.plus"), systemImage: "lock.fill").font(.system(size: 12, weight: .semibold)).foregroundStyle(Pass.mute)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Pass.background, in: Capsule())
             }
         }
         .padding(.vertical, 11)

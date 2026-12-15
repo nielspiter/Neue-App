@@ -28,19 +28,16 @@ struct TrafficLight: View {
     }
 }
 
-/// Urteil als Stempel (Grundstil „Mutterpass“), ersetzt die Ampel im Ergebnis.
+/// Urteil als Pille über dem Foto (Projektstandard: kein Stempel).
 struct VerdictStamp: View {
     let verdict: Verdict
 
     var body: some View {
-        Text(verdict.short.uppercased())
+        Text(verdict.short)
             .font(Pass.head(15, relativeTo: .headline))
-            .tracking(0.8)
             .foregroundStyle(verdict.color)
             .padding(.horizontal, 9).padding(.vertical, 6)
-            .background(Pass.paper)
-            .overlay(RoundedRectangle(cornerRadius: 2).stroke(verdict.color, lineWidth: 2.5))
-            .rotationEffect(.degrees(-6))
+            .background(Pass.paper, in: Capsule())
             .accessibilityLabel(verdict.title)
     }
 }
@@ -55,7 +52,7 @@ struct VerdictDot: View {
             .font(.system(size: size * 0.55, weight: .bold))
             .foregroundStyle(.white)
             .frame(width: size, height: size)
-            .background(verdict.color, in: RoundedRectangle(cornerRadius: 2))
+            .background(verdict.color, in: Circle())
             .accessibilityLabel(verdict.short)
     }
 }
@@ -72,7 +69,7 @@ struct VerdictTag: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .foregroundStyle(verdict.color)
-            .overlay(RoundedRectangle(cornerRadius: 2).stroke(verdict.color.opacity(0.6), lineWidth: 1))
+            .background(verdict.color.opacity(0.12), in: Capsule())
     }
 }
 

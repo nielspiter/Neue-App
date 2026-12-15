@@ -19,7 +19,7 @@ struct KickCounterView: View {
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
                         VStack(spacing: 4) {
                             Text("\(running?.count ?? 0)")
-                                .font(Pass.head(96, relativeTo: .largeTitle))
+                                .font(Pass.number(88))
                                 .foregroundStyle(Pass.ink)
                                 .contentTransition(.numericText())
                             Text(running.map { T("kick.running", DurationText.clock($0.duration)) } ?? T("kick.idle"))
@@ -32,7 +32,7 @@ struct KickCounterView: View {
                             .font(Pass.head(20, relativeTo: .title3))
                             .foregroundStyle(Color.white)
                             .frame(maxWidth: .infinity, minHeight: 66)
-                            .background(Pass.stamp, in: RoundedRectangle(cornerRadius: 2))
+                            .background(Pass.stamp, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint(T("kick.button.hint"))
@@ -145,11 +145,10 @@ struct ContractionTimerView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text(T("ctr.safety"))
                     .font(Pass.body(15, bold: true))
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(Pass.stamp)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 18).padding(.vertical, 12)
-                    .background(Pass.ink)
-                    .padding(.horizontal, -18)
+                    .padding(14)
+                    .background(Pass.blue, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .accessibilityAddTraits(.isHeader)
                 let hour = ContractionMath.lastHour(all)
                 if !hour.isEmpty { hourFields(hour) }
@@ -160,7 +159,7 @@ struct ContractionTimerView: View {
                         .foregroundStyle(Pass.stamp)
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .overlay(RoundedRectangle(cornerRadius: 2).stroke(Pass.stamp, lineWidth: 2))
+                        .background(Pass.blue, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 table
             }
@@ -186,15 +185,25 @@ struct ContractionTimerView: View {
     }
 
     private func hourFields(_ hour: [Contraction]) -> some View {
-        HStack(spacing: 0) {
-            field(T("ctr.avg.interval"), ContractionMath.averageInterval(hour).map(DurationText.clock) ?? "–")
-            Rectangle().fill(Pass.rule).frame(width: 1)
-            field(T("ctr.avg.duration"), ContractionMath.averageDuration(hour).map(DurationText.clock) ?? "–")
-            Rectangle().fill(Pass.rule).frame(width: 1)
-            field(T("ctr.count"), "\(hour.count)")
+        let interval = ContractionMath.averageInterval(hour).map(DurationText.clock) ?? "–"
+        let duration = ContractionMath.averageDuration(hour).map(DurationText.clock) ?? "–"
+        // Große Schrift / lange Sprachen: untereinander statt nebeneinander (Blindtest v2).
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                field(T("ctr.avg.interval"), interval)
+                Rectangle().fill(Pass.rule).frame(width: 1)
+                field(T("ctr.avg.duration"), duration)
+                Rectangle().fill(Pass.rule).frame(width: 1)
+                field(T("ctr.count"), "\(hour.count)")
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 0) {
+                field(T("ctr.avg.interval"), interval)
+                field(T("ctr.avg.duration"), duration)
+                field(T("ctr.count"), "\(hour.count)")
+            }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .overlay(RoundedRectangle(cornerRadius: 2).stroke(Pass.ink, lineWidth: 1.5))
+        .background(Pass.paper, in: RoundedRectangle(cornerRadius: Pass.corner, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(T("ctr.hour"))
     }
@@ -241,7 +250,7 @@ struct ContractionTimerView: View {
                 VStack(spacing: 0) {
                     Text(running.map { DurationText.clock(context.date.timeIntervalSince($0.start)) }
                          ?? done.first.map { DurationText.clock(context.date.timeIntervalSince($0.start)) } ?? "0:00")
-                        .font(Pass.head(52, relativeTo: .largeTitle))
+                        .font(Pass.number(52))
                         .monospacedDigit()
                         .foregroundStyle(Pass.ink)
                     Text(running != nil ? T("ctr.during") : (done.isEmpty ? T("ctr.idle") : T("ctr.since")))
@@ -254,7 +263,7 @@ struct ContractionTimerView: View {
                     .font(Pass.head(20, relativeTo: .title3))
                     .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity, minHeight: 66)
-                    .background(running == nil ? Pass.ink : Pass.stamp, in: RoundedRectangle(cornerRadius: 2))
+                    .background(running == nil ? Pass.ink : Pass.stamp, in: Capsule())
             }
             .buttonStyle(.plain)
         }

@@ -41,7 +41,7 @@ struct CarePlanView: View {
                     PassRule(strong: false)
                 }
                 NavigationLink { AppointmentsView() } label: {
-                    PassRow(number: "→", title: T("tool.appointments"))
+                    PassRow(number: "calendar", title: T("tool.appointments"))
                 }
                 .buttonStyle(.plain)
             }
