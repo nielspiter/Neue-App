@@ -17,10 +17,10 @@
   "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
   "ampel": "gruen",
   "fortschritt": 70,
-  "stand": "Neuer Name „Setfolio“ (gemeinsame Wahl von Claude und dem zweiten Modell Astra) und neues helles Aussehen „Limette“ sind eingebaut, dazu ein neues helles App-Symbol. Der vorige Prüflauf war grün; der Prüflauf für das neue Aussehen läuft.",
-  "stand_datum": "2026-12-14T23:15:00Z",
+  "stand": "Name Setfolio, helles Aussehen und neues Symbol sind eingebaut; ein kleiner Baufehler ist behoben, der Prüflauf läuft. Beim Aussehen vergleichen Claude und Astra jetzt blind die besten hellen Stile (Limette von Claude, Bogen von Astra liegt im ersten Blindtest vorn); danach wird der gemeinsame Sieger eingebaut.",
+  "stand_datum": "2026-12-15T01:55:00Z",
   "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
-  "naechstes": "Prüflauf auswerten, dann Bildschirmfotos und Testversion 3; Astra-Gegenrunde zum Aussehen einarbeiten.",
+  "naechstes": "Prüflauf auswerten, dann Bildschirmfotos und Testversion 3; Astra-Blindrunde abholen und gemeinsamen Grundstil festlegen.",
   "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
   "meilensteine": [
     {
@@ -589,7 +589,7 @@
       "titel": "Varianten überarbeiten: leicht und modern (Vorbild Cal AI), kein Beige (Auftrag 23:05)",
       "status": "laeuft",
       "datum": "2026-12-14",
-      "ergebnis": "Claude: 3 leichte Grundstile (Limette, Eisluft, Magnesia), alle 7 Bildschirme × 5 Varianten neu gezeichnet, Beige-Prüfung bestanden, blinder Zweitbewerter: Limette Platz 1 (83,5 von 100). Alte Entwürfe in entwuerfe/alt/. Astra-Gegenrunde offen, Einbau Limette folgt.",
+      "ergebnis": "Claude: 3 leichte Grundstile (Limette, Eisluft, Magnesia), alle 7 Bildschirme × 5 Varianten neu gezeichnet, Beige-Prüfung bestanden, blinder Zweitbewerter: Limette Platz 1 (83,5 von 100). Alte Entwürfe in entwuerfe/alt/. Astra-Gegenrunde offen, Einbau Limette folgt. 15.12.: Astra lieferte Takt/Lot/Bogen; blind bei Claude Bogen (82,5) vor Limette (78). Astra blind Runde 3 läuft, danach gemeinsamer Platz 1.",
       "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/entwuerfe/bewertung.md",
       "stunden": 8
     },
@@ -621,7 +621,7 @@
       "titel": "Prüflauf mit Limette + Setfolio, dann Bildschirmfotos und Testversion 3",
       "status": "laeuft",
       "datum": "2026-12-15",
-      "ergebnis": "Prüflauf für Limette gestartet (22:48 UTC); Name und Symbol folgen im nächsten Lauf.",
+      "ergebnis": "Erster Lauf rot (eine Schrift-Zeile), behoben; Prüflauf 49441216091 mit Limette, Setfolio und Symbol läuft.",
       "link": "",
       "stunden": 2
     }
@@ -790,12 +790,12 @@
       "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
     }
   ],
-  "aktualisiert": "2026-12-14T23:15:00Z",
+  "aktualisiert": "2026-12-15T01:55:00Z",
   "von": "Konto 2 · Trainings-Tagebuch (Teil 5)",
   "besitzer": {
     "konto": "Konto 2",
     "chat": "1 App-Programmierung › Trainings-Tagebuch (Teil 6)",
     "sitzung": "session_017o49zDQSKVeDHEy2oZg4pb",
-    "zeit": "2026-12-14T22:05:00Z"
+    "zeit": "2026-12-15T01:55:00Z"
   }
 }
