@@ -19,3 +19,26 @@
 4. Verlauf (Variante 4): oben „Ø 28 Tage · Spanne 27–30 · 6 abgeschlossene Zyklen“ (laufender Zyklus nicht im Schnitt); Tabelle mit Umbruch bei großer Schrift; Strichliste aufklappbar; Bericht mit Vorschau/Auswahl vor dem Export.
 5. Ich (Variante 3): Datenschutz-Satz ehrlich („Kein Konto, keine Cloud: gespeichert auf diesem iPhone und in Ihrer eigenen Geräte-Sicherung“); „Sichern/Übertragen“ getrennt von „Alle Daten löschen“ (abgesichert); „Zyklus: 28 Tage“ / „Periode: 5 Tage“ getrennt, berechnet vs. selbst gesetzt unterscheidbar.
 6. Heute: „1 Tipp“ und „Seite 24“ streichen; Schnellzugriff „Periode hat heute begonnen“ mit Rückgängig; Abkürzungen (ZT, LH) beim ersten Auftreten erklären; Zustände für 0, 1 und wenige Zyklen ehrlich.
+
+## Design-Standard 23:25 (Entwürfe v3, hell) – Abstimmung
+| Runde | Wer | Ergebnis |
+|---|---|---|
+| v3-0 | App-Chat + Blindtest-Unter-Agent (v3/blindtest.md) | leicht ja; „eher KI-Standard“ (fehlende Markenidee); Heute b und Verlauf b besser |
+| v3-1 | Astra blind (`frage-design-zyklus-3`, 12 Bilder) | Platz 1: Heute a (81), Eintragen a (81), Kalender a (80), **Verlauf b** (82), Ich a (83); leicht ja / menschlich nein / Flo-ähnlich nein; Markenzeichen = **Zykluslineal** |
+| v3-2 | Stellungnahme App-Chat | Übernommen: a–a–a–b–a (Heute a statt b: Zykluslineal ist laut Astra das stärkste eigene Element). Einigung. Nachbesserung v3.1 gegen den KI-Look (unten) – gilt als vorab freigegeben. |
+
+### Einbau v3.1 (Astra H1–H9, M1–M6 + Blindtest)
+- Zykluslineal als durchgehendes Markenzeichen (Heute, Kalender, Verlauf), exakt skaliert; weniger Karten (nur für zusammengehörige Bereiche), keine Kachel-Trios, kein dekoratives Mini-Diagramm, keine Erklärsätze über die Oberfläche.
+- Vorausschau: Zeitraum zuerst („Beginn voraussichtlich 18.–20. Dez.“), „in etwa 4 Tagen“ kleiner; eine Datenquelle für Beginn, Dauer, Fenster; „Geschätztes fruchtbares Fenster: 2.–7. Dez.“, nie „vorbei“.
+- Koralle nur für Flächen/Markierungen; Text schwarz/dunkelgrau; Links/Text in dunkler Koralle (≥ 4,5:1) oder Schwarz; Hauptknopf schwarz mit weißer Schrift.
+- Eine Hauptaktion: tägliches Eintragen; „Periode hat begonnen“ nur kontextabhängig (um den erwarteten Beginn) hervorgehoben.
+- Eintragen: sichtbares Abbrechen/Verwerfen; Statistik „in 4 von 6 Zyklen notiert“ (fehlend ≠ nein).
+- Zustände für 0/1 Zyklus, Lücken, unregelmäßig; große Schrift/8 Sprachen mit Umbruch.
+
+## Name (SOLL 19:40/19:50)
+| Runde | Ergebnis |
+|---|---|
+| 1 | Claude: Calendula, Prevista, Ciclara · Astra: Ritmera, Kaleno, Orbinota |
+| 2 | Astra blind über alle 6: **Calendula 20**, Kaleno 19, Ritmera 18 … · Claude Platz 1 Calendula → **Einigung: Calendula** |
+Markenidee: Calendula (Ringelblume, lat. calendae = erster Tag des Monats) – warm, natürlich, ruhig; der eigene Rhythmus, ehrlich vorausgesagt. Bildwelt: Zykluslineal + Koralle.
+Hürde: Marke (Klasse 9/44) vor Veröffentlichung prüfen (HUERDEN.md).
