@@ -5,14 +5,14 @@
 "latin": "colonus",
 "cat": "job",
 "meaning": {
-"de": "Bauer mit eigenem Hof und einer vollen Hufe Land.",
-"en": "Farmer owning his farm and a full hide of land.",
-"fr": "Paysan possédant sa ferme et une manse entière de terre.",
-"es": "Campesino dueño de su granja y de un manso completo de tierra.",
-"it": "Contadino proprietario del podere e di un manso intero di terra.",
-"pt": "Camponês dono da sua quinta e de um manso inteiro de terra.",
-"nl": "Boer met een eigen hoeve en een volle hoeve land.",
-"pl": "Chłop posiadający własne gospodarstwo i pełny łan ziemi."
+"de": "Bauer, der einen Hof mit einer vollen Hufe Land bewirtschaftete; Größe und Rechtsstellung waren je nach Gegend verschieden.",
+"en": "Farmer who held and worked a farm with a full hide (Hufe) of land; size and legal status varied by region.",
+"fr": "Paysan qui tenait et exploitait une ferme avec un manse entier de terre ; taille et statut juridique variaient selon les régions.",
+"es": "Campesino que tenía y trabajaba una granja con un manso completo de tierra; extensión y estatus jurídico variaban según la región.",
+"it": "Contadino che teneva e lavorava un podere con un manso intero di terra; estensione e condizione giuridica variavano da regione a regione.",
+"pt": "Camponês que detinha e cultivava uma quinta com um manso inteiro de terra; a extensão e o estatuto jurídico variavam conforme a região.",
+"nl": "Boer die een hoeve met een volle Hufe land bewerkte; omvang en rechtspositie verschilden per streek.",
+"pl": "Chłop gospodarujący na pełnym łanie ziemi; wielkość gospodarstwa i status prawny różniły się w zależności od regionu."
 },
 "today": {
 "de": "Landwirt mit Vollhof",
@@ -21,7 +21,7 @@
 "es": "agricultor con granja completa",
 "it": "agricoltore con podere intero",
 "pt": "agricultor com exploração inteira",
-"nl": "volle boer",
+"nl": "boer met volle hoeve",
 "pl": "rolnik z pełnym gospodarstwem"
 }
 },
@@ -34,7 +34,7 @@
 "de": "Besitzer einer kleinen Kate mit wenig Land; meist Tagelöhner nebenbei.",
 "en": "Owner of a small cottage with little land, often also a day labourer.",
 "fr": "Propriétaire d’une petite chaumière avec peu de terre, souvent aussi journalier.",
-"es": "Dueño de una pequeña choza con poca tierra, a menudo también jornalero.",
+"es": "Dueño de una pequeña casa rural con poca tierra, a menudo también jornalero.",
 "it": "Proprietario di una piccola casupola con poca terra, spesso anche bracciante.",
 "pt": "Dono de uma pequena casa com pouca terra, muitas vezes também jornaleiro.",
 "nl": "Bezitter van een klein huisje met weinig land, vaak ook dagloner.",
@@ -215,7 +215,7 @@
 "meaning": {
 "de": "Kirchendiener; oft zugleich Lehrer und Schreiber der Kirchenbücher.",
 "en": "Sexton; often also teacher and keeper of the parish registers.",
-"fr": "Sacristain ; souvent aussi instituteur et tenant des registres paroissiaux.",
+"fr": "Sacristain ; souvent aussi instituteur et chargé de tenir les registres paroissiaux.",
 "es": "Sacristán; a menudo también maestro y encargado de los libros parroquiales.",
 "it": "Sagrestano; spesso anche maestro e custode dei registri parrocchiali.",
 "pt": "Sacristão; muitas vezes também professor e guarda dos registos paroquiais.",
@@ -369,24 +369,24 @@
 "latin": "modius",
 "cat": "measure",
 "meaning": {
-"de": "Hohlmaß für Getreide, in Preußen knapp 55 Liter.",
-"en": "Dry measure for grain, about 55 litres in Prussia.",
-"fr": "Mesure de capacité pour les grains, environ 55 litres en Prusse.",
-"es": "Medida de capacidad para grano, unos 55 litros en Prusia.",
-"it": "Misura di capacità per il grano, circa 55 litri in Prussia.",
-"pt": "Medida de capacidade para cereais, cerca de 55 litros na Prússia.",
-"nl": "Inhoudsmaat voor graan, ongeveer 55 liter in Pruisen.",
-"pl": "Miara objętości zboża, około 55 litrów w Prusach."
+"de": "Hohlmaß für Getreide, je nach Gegend verschieden; in Preußen knapp 55 Liter.",
+"en": "Dry measure for grain, varying by region; about 55 litres in Prussia.",
+"fr": "Mesure de capacité pour les grains, variable selon les régions ; environ 55 litres en Prusse.",
+"es": "Medida de capacidad para grano, variable según la región; unos 55 litros en Prusia.",
+"it": "Misura di capacità per il grano, variabile da regione a regione; circa 55 litri in Prussia.",
+"pt": "Medida de capacidade para cereais, variável conforme a região; cerca de 55 litros na Prússia.",
+"nl": "Inhoudsmaat voor graan, verschillend per streek; ongeveer 55 liter in Pruisen.",
+"pl": "Miara objętości zboża, różna w zależności od regionu; około 55 litrów w Prusach."
 },
 "today": {
-"de": "etwa 55 Liter",
-"en": "about 55 litres",
-"fr": "environ 55 litres",
-"es": "unos 55 litros",
-"it": "circa 55 litri",
-"pt": "cerca de 55 litros",
-"nl": "ongeveer 55 liter",
-"pl": "około 55 litrów"
+"de": "in Preußen etwa 55 Liter",
+"en": "about 55 litres in Prussia",
+"fr": "environ 55 litres en Prusse",
+"es": "unos 55 litros en Prusia",
+"it": "circa 55 litri in Prussia",
+"pt": "cerca de 55 litros na Prússia",
+"nl": "ongeveer 55 liter in Pruisen",
+"pl": "około 55 litrów w Prusach"
 }
 },
 {
@@ -395,24 +395,24 @@
 "latin": "",
 "cat": "measure",
 "meaning": {
-"de": "Maß für Holz oder Tiefe: Spannweite der Arme, etwa 1,8–1,9 m.",
-"en": "Fathom: arm span, about 1.8–1.9 m; also a stack of firewood.",
-"fr": "Brasse : envergure des bras, environ 1,8–1,9 m ; aussi une pile de bois de chauffage.",
-"es": "Braza: envergadura de los brazos, unos 1,8–1,9 m; también una pila de leña.",
-"it": "Braccio: apertura delle braccia, circa 1,8–1,9 m; anche una catasta di legna.",
-"pt": "Braça: envergadura dos braços, cerca de 1,8–1,9 m; também uma pilha de lenha.",
-"nl": "Vadem: armspanne, ongeveer 1,8–1,9 m; ook een stapel brandhout.",
-"pl": "Sążeń: rozpiętość ramion, około 1,8–1,9 m; także stos drewna opałowego."
+"de": "Längenmaß nach der Spannweite der Arme, etwa 1,8–1,9 m; bei Brennholz ein Raummaß für geschichtetes Holz (je nach Gegend verschieden).",
+"en": "Fathom: arm span, about 1.8–1.9 m; for firewood, a volume measure of stacked wood (varied by region).",
+"fr": "Brasse : envergure des bras, environ 1,8–1,9 m ; pour le bois de chauffage, mesure de volume de bois empilé (variable selon les régions).",
+"es": "Braza: envergadura de los brazos, unos 1,8–1,9 m; para la leña, medida de volumen de madera apilada (variable según la región).",
+"it": "Antica misura di lunghezza pari all’apertura delle braccia, circa 1,8–1,9 m; per la legna accatastata, misura di volume (variabile da regione a regione).",
+"pt": "Braça: envergadura dos braços, cerca de 1,8–1,9 m; para a lenha, medida de volume de madeira empilhada (variável conforme a região).",
+"nl": "Vadem: armspanne, ongeveer 1,8–1,9 m; bij brandhout een inhoudsmaat voor gestapeld hout (verschillend per streek).",
+"pl": "Sążeń: rozpiętość ramion, około 1,8–1,9 m; dla drewna opałowego miara objętości ułożonego drewna (różna w zależności od regionu)."
 },
 "today": {
-"de": "etwa 1,8 m",
-"en": "about 1.8 m",
-"fr": "environ 1,8 m",
-"es": "unos 1,8 m",
-"it": "circa 1,8 m",
-"pt": "cerca de 1,8 m",
-"nl": "ongeveer 1,8 m",
-"pl": "około 1,8 m"
+"de": "etwa 1,8 m; bei Holz ein Raummaß",
+"en": "about 1.8 m; for wood, a volume",
+"fr": "environ 1,8 m ; pour le bois, un volume",
+"es": "unos 1,8 m; para leña, un volumen",
+"it": "circa 1,8 m; per la legna, un volume",
+"pt": "cerca de 1,8 m; para lenha, um volume",
+"nl": "ongeveer 1,8 m; bij hout een inhoudsmaat",
+"pl": "około 1,8 m; dla drewna miara objętości"
 }
 },
 {
@@ -528,21 +528,21 @@
 "de": "Langsames Abmagern, meist Tuberkulose.",
 "en": "Slow wasting away, mostly tuberculosis.",
 "fr": "Dépérissement lent, le plus souvent la tuberculose.",
-"es": "Consunción lenta, casi siempre tuberculosis.",
+"es": "Consunción lenta, por lo general tuberculosis.",
 "it": "Lento deperimento, per lo più tubercolosi.",
-"pt": "Definhamento lento, quase sempre tuberculose.",
+"pt": "Definhamento lento, na maioria dos casos tuberculose.",
 "nl": "Langzaam wegkwijnen, meestal tuberculose.",
 "pl": "Powolne wyniszczenie, najczęściej gruźlica."
 },
 "today": {
-"de": "Tuberkulose",
-"en": "tuberculosis",
-"fr": "tuberculose",
-"es": "tuberculosis",
-"it": "tubercolosi",
-"pt": "tuberculose",
-"nl": "tuberculose",
-"pl": "gruźlica"
+"de": "Abmagerung, oft Tuberkulose",
+"en": "wasting, often tuberculosis",
+"fr": "dépérissement, souvent tuberculose",
+"es": "consunción, a menudo tuberculosis",
+"it": "deperimento, spesso tubercolosi",
+"pt": "definhamento, muitas vezes tuberculose",
+"nl": "uittering, vaak tuberculose",
+"pl": "wyniszczenie, często gruźlica"
 }
 },
 {
@@ -554,21 +554,21 @@
 "de": "Fieber mit Verwirrtheit, meist Typhus oder Fleckfieber.",
 "en": "Fever with confusion, mostly typhoid or typhus.",
 "fr": "Fièvre avec confusion, le plus souvent typhoïde ou typhus.",
-"es": "Fiebre con confusión, casi siempre fiebre tifoidea o tifus.",
+"es": "Fiebre con confusión, por lo general fiebre tifoidea o tifus.",
 "it": "Febbre con confusione mentale, per lo più tifo addominale o petecchiale.",
-"pt": "Febre com confusão, quase sempre febre tifoide ou tifo.",
+"pt": "Febre com confusão, na maioria dos casos febre tifoide ou tifo.",
 "nl": "Koorts met verwardheid, meestal buiktyfus of vlektyfus.",
 "pl": "Gorączka z zaburzeniami świadomości, najczęściej dur brzuszny lub plamisty."
 },
 "today": {
-"de": "Typhus",
-"en": "typhoid fever",
-"fr": "fièvre typhoïde",
-"es": "fiebre tifoidea",
-"it": "febbre tifoide",
-"pt": "febre tifoide",
-"nl": "tyfus",
-"pl": "dur brzuszny"
+"de": "meist Typhus oder Fleckfieber",
+"en": "mostly typhoid or typhus",
+"fr": "le plus souvent typhoïde ou typhus",
+"es": "por lo general, fiebre tifoidea o tifus",
+"it": "per lo più tifo addominale o petecchiale",
+"pt": "na maioria dos casos, febre tifoide ou tifo",
+"nl": "meestal buik- of vlektyfus",
+"pl": "najczęściej dur brzuszny lub plamisty"
 }
 },
 {
@@ -613,14 +613,14 @@
 "pl": "Obrzęk od płynu w ciele, często choroba serca lub nerek."
 },
 "today": {
-"de": "Ödeme, Herzschwäche",
-"en": "oedema, heart failure",
-"fr": "œdème, insuffisance cardiaque",
-"es": "edema, insuficiencia cardiaca",
-"it": "edema, scompenso cardiaco",
-"pt": "edema, insuficiência cardíaca",
-"nl": "oedeem, hartfalen",
-"pl": "obrzęki, niewydolność serca"
+"de": "Ödeme (Wasseransammlung)",
+"en": "oedema (fluid retention)",
+"fr": "œdème (rétention d’eau)",
+"es": "edema (retención de líquidos)",
+"it": "edema (ritenzione di liquidi)",
+"pt": "edema (retenção de líquidos)",
+"nl": "oedeem (vochtophoping)",
+"pl": "obrzęki (zatrzymanie płynów)"
 }
 },
 {
@@ -658,21 +658,21 @@
 "de": "Plötzlicher Tod oder Lähmung, meist Schlaganfall.",
 "en": "Sudden death or paralysis, mostly a stroke.",
 "fr": "Mort subite ou paralysie, le plus souvent un AVC.",
-"es": "Muerte súbita o parálisis, casi siempre un ictus.",
+"es": "Muerte súbita o parálisis, por lo general un ictus.",
 "it": "Morte improvvisa o paralisi, per lo più un ictus.",
-"pt": "Morte súbita ou paralisia, quase sempre um AVC.",
+"pt": "Morte súbita ou paralisia, na maioria dos casos um AVC.",
 "nl": "Plotselinge dood of verlamming, meestal een beroerte.",
 "pl": "Nagła śmierć lub paraliż, najczęściej udar."
 },
 "today": {
-"de": "Schlaganfall",
-"en": "stroke",
-"fr": "accident vasculaire cérébral",
-"es": "ictus",
-"it": "ictus",
-"pt": "AVC",
-"nl": "beroerte",
-"pl": "udar mózgu"
+"de": "meist Schlaganfall",
+"en": "usually a stroke",
+"fr": "le plus souvent un AVC",
+"es": "por lo general, un ictus",
+"it": "per lo più ictus",
+"pt": "na maioria dos casos, AVC",
+"nl": "meestal een beroerte",
+"pl": "najczęściej udar mózgu"
 }
 },
 {
@@ -691,14 +691,14 @@
 "pl": "Zakażenie gardła z dusznością, często błonica."
 },
 "today": {
-"de": "Diphtherie",
-"en": "diphtheria",
-"fr": "diphtérie",
-"es": "difteria",
-"it": "difterite",
-"pt": "difteria",
-"nl": "difterie",
-"pl": "błonica"
+"de": "oft Diphtherie",
+"en": "often diphtheria",
+"fr": "souvent diphtérie",
+"es": "a menudo difteria",
+"it": "spesso difterite",
+"pt": "muitas vezes difteria",
+"nl": "vaak difterie",
+"pl": "często błonica"
 }
 },
 {
@@ -974,7 +974,7 @@
 "it": "Nome sconosciuto.",
 "pt": "Nome desconhecido.",
 "nl": "Naam onbekend.",
-"pl": "Imię nieznane."
+"pl": "Imię lub nazwisko nieznane."
 },
 "today": {
 "de": "unbekannt",
@@ -989,28 +989,28 @@
 },
 {
 "term": "p. m.",
-"also": "post mortem",
+"also": "post mortem, post meridiem",
 "latin": "",
 "cat": "abbr",
 "meaning": {
-"de": "Nach dem Tod (z. B. Kind nach dem Tod des Vaters geboren).",
-"en": "After death (e.g. child born after the father died).",
-"fr": "Après la mort (p. ex. enfant né après le décès du père).",
-"es": "Después de la muerte (p. ej., hijo nacido tras morir el padre).",
-"it": "Dopo la morte (ad es. figlio nato dopo la morte del padre).",
-"pt": "Após a morte (p. ex. filho nascido depois da morte do pai).",
-"nl": "Na de dood (bv. kind geboren na het overlijden van de vader).",
-"pl": "Po śmierci (np. dziecko urodzone po śmierci ojca)."
+"de": "Je nach Zusammenhang: post mortem, nach dem Tod (z. B. Kind nach dem Tod des Vaters geboren), oder bei Uhrzeiten post meridiem, nachmittags.",
+"en": "Depending on context: post mortem, after death (e.g. child born after the father died), or with times post meridiem, after noon.",
+"fr": "Selon le contexte : post mortem, après la mort (p. ex. enfant né après le décès du père), ou avec une heure post meridiem, l’après-midi.",
+"es": "Según el contexto: post mortem, después de la muerte (p. ej., hijo nacido tras morir el padre), o con horas post meridiem, por la tarde.",
+"it": "A seconda del contesto: post mortem, dopo la morte (ad es. figlio nato dopo la morte del padre), oppure con un orario post meridiem, di pomeriggio.",
+"pt": "Conforme o contexto: post mortem, após a morte (p. ex. filho nascido depois da morte do pai), ou com horas post meridiem, à tarde.",
+"nl": "Afhankelijk van de context: post mortem, na de dood (bv. kind geboren na het overlijden van de vader), of bij tijden post meridiem, 's middags.",
+"pl": "Zależnie od kontekstu: post mortem, po śmierci (np. dziecko urodzone po śmierci ojca), albo przy godzinach post meridiem, po południu."
 },
 "today": {
-"de": "nach dem Tod",
-"en": "after death",
-"fr": "après le décès",
-"es": "tras la muerte",
-"it": "dopo la morte",
-"pt": "após a morte",
-"nl": "na de dood",
-"pl": "po śmierci"
+"de": "nach dem Tod oder nachmittags",
+"en": "after death or after noon",
+"fr": "après le décès ou l’après-midi",
+"es": "tras la muerte o por la tarde",
+"it": "dopo la morte o di pomeriggio",
+"pt": "após a morte ou à tarde",
+"nl": "na de dood of 's middags",
+"pl": "po śmierci lub po południu"
 }
 },
 {
