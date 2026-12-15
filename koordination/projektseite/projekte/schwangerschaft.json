@@ -1,12 +1,12 @@
 {
  "id": "schwangerschaft",
- "stand": "Trinota hat nach dem neuen Design-Standard ein leichtes Aussehen (Weiß, feine Karten, Farbe Malve); Prüflauf läuft, Astra prüft. Testversion folgt.",
+ "stand": "Testversion „Trinota“ im neuen leichten Aussehen (Weiß, Farbe Malve) ist auf TestFlight. Astra prüft das Design noch.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
  "fortschritt": 70,
  "naechstes": "Übrige Bildschirme im neuen Aussehen bauen, Astra-Urteil einarbeiten, neue Testversion",
  "niels_muss": [
-  "Wenn Sie mögen: Testversion „Trinota“ in der TestFlight-App ansehen (nichts zu entscheiden)"
+  "Wenn Sie mögen: Testversion „Trinota“ (neues helles Aussehen) in TestFlight ansehen – nichts zu entscheiden"
  ],
  "leitbild": "Pregnancy+ (Schwangerschaft+), dazu Nara",
  "leitbild_info": {
@@ -458,7 +458,7 @@
    "titel": "Design nach Projektstandard 23:25 (leicht, Cal-AI-Bezug) überarbeiten",
    "status": "in Arbeit",
    "datum": "2026-12-15",
-   "ergebnis": "Gebaut, Claude-Blindtest umgesetzt; Astra-Blindtest läuft"
+   "ergebnis": "Gebaut, Prüflauf grün, auf TestFlight (Lauf 49449393678); Astra-Blindtest offen"
   }
  ],
  "ergebnisse": [
