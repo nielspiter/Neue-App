@@ -178,6 +178,13 @@
 "style.photo.m" = "Vorbild-Bild als zweites Foto, z. B. aus dem Netz";
 "scan.extra.inspo" = "Jetzt das Vorbild";
 "scan.extra.inspo.hint" = "Ein Raum, dessen Stil Ihnen gefällt – Foto oder Bild aus der Mediathek";
+"pick.title" = "Stil & Budget";
+"pick.all" = "Alle %d Stile ansehen";
+"pick.budget.q" = "Was möchten Sie höchstens ausgeben?";
+"pick.budget.scope" = "Für alle neuen Teile zusammen.";
+"pick.budget.less" = "Weniger Budget";
+"pick.budget.more" = "Mehr Budget";
+"pick.free" = "Dafür nutzen Sie %d von %d Gratisvorschlägen.";
 "rooms.book" = "Raumbuch";
 "plan.next.title" = "Als Nächstes";
 "plan.rest" = "Danach";

@@ -36,7 +36,7 @@ final class WohnideeTests: XCTestCase {
         // Gleiche Kennungen wie proxy/src/recipes/interior.ts (TOOLS, STYLES).
         XCTAssertEqual(Tool.allCases.map(\.rawValue), ["room", "exterior", "garden", "color", "swap"])
         XCTAssertEqual(Style.allCases.count, 16)
-        XCTAssertEqual(Budget.allCases.map(\.rawValue), [100, 500, 2000, 0])
+        XCTAssertEqual(Budget.allCases.map(\.rawValue), [100, 200, 300, 500, 800, 1000, 1500, 2000, 0])
     }
 
     func testEveryLanguageHasAllKeys() throws {

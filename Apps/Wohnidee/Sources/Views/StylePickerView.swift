@@ -7,6 +7,7 @@ struct StylePickerView: View {
     let tool: Tool
     let onStart: (ScanRequest) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(CoreServices.self) private var core
     @State private var style: Style? = .japandi
     @State private var budget: Budget = .medium
     @State private var swapItem = ""
@@ -14,12 +15,13 @@ struct StylePickerView: View {
     @State private var fromPhoto = false
 
     /// So viele Stile stehen ohne „weitere Stile“ da (wie im Entwurf).
-    private static let shortList = 5
+    private static let shortList = 3
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+                    GrundrissTitle(title: T("pick.title"), label: tool.title)
                     if tool == .swap { swapField }
                     styleSection
                     budgetSection
@@ -27,14 +29,21 @@ struct StylePickerView: View {
                 .padding(Grundriss.gutter)
             }
             .safeAreaInset(edge: .bottom) {
-                Button(T("pick.start")) {
-                    onStart(ScanRequest(tool: tool, style: fromPhoto ? nil : style, budget: budget, swapItem: swapItem, styleFromPhoto: fromPhoto))
+                VStack(alignment: .leading, spacing: 10) {
+                    if !core.purchases.hasAccess, core.gate.freeScans > 0, core.gate.freeScansLeft > 0 {
+                        Text(T("pick.free", core.gate.freeScans - core.gate.freeScansLeft + 1, core.gate.freeScans))
+                            .font(Grundriss.note)
+                            .foregroundStyle(Grundriss.ink)
+                    }
+                    Button(T("pick.start")) {
+                        onStart(ScanRequest(tool: tool, style: fromPhoto ? nil : style, budget: budget, swapItem: swapItem, styleFromPhoto: fromPhoto))
+                    }
+                    .buttonStyle(.grundriss)
+                    .accessibilityIdentifier("pick.start")
                 }
-                .buttonStyle(.grundriss)
                 .padding(Grundriss.gutter)
                 .background(Grundriss.bg)
                 .overlay(alignment: .top) { Hairline() }
-                .accessibilityIdentifier("pick.start")
             }
             .navigationTitle(tool.title)
             .navigationBarTitleDisplayMode(.inline)
@@ -69,7 +78,7 @@ struct StylePickerView: View {
 
     private var styleSection: some View {
         VStack(alignment: .leading, spacing: 0) {
-            GrundrissTitle(title: T("pick.style"), font: Grundriss.title2)
+            SectionLabel(T("pick.style"))
                 .padding(.bottom, PremiumMetrics.row)
             VStack(spacing: -1) {
                 inspirationRow
@@ -80,10 +89,15 @@ struct StylePickerView: View {
                 let hidden = Style.allCases.count - visibleStyles.count
                 if hidden > 0 {
                     Button { showsAllStyles = true } label: {
-                        Text(T("pick.more", hidden))
-                            .font(Grundriss.figure)
-                            .foregroundStyle(Grundriss.accent)
-                            .frame(minHeight: PremiumMetrics.tapTarget)
+                        HStack {
+                            Text(T("pick.all", Style.allCases.count))
+                            Spacer(minLength: 8)
+                            Image(systemName: "arrow.right")
+                        }
+                        .font(Grundriss.rowTitle)
+                        .foregroundStyle(Grundriss.accent)
+                        .frame(minHeight: PremiumMetrics.tapTarget)
+                        .accessibilityHint(T("pick.more", hidden))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("pick.more")
@@ -168,42 +182,44 @@ struct StylePickerView: View {
 
     // MARK: Budget
 
-    private var budgetProgress: Double {
-        let all = Budget.allCases
-        guard let index = all.firstIndex(of: budget) else { return 0 }
-        return Double(index + 1) / Double(all.count)
-    }
-
+    /// Budget als große Zahl mit −/+ (gemeinsame Wahl Stil & Budget E), Stufen aus `Budget`, ganz oben „frei“.
     private var budgetSection: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            SectionLabel(T("pick.budget"))
-            HStack(spacing: 0) {
-                ForEach(Budget.allCases) { item in
-                    Button { budget = item } label: {
-                        Text(item.title)
-                            .font(Grundriss.figure)
-                            .underline(item == budget)
-                            .foregroundStyle(item == budget ? Grundriss.accent : Grundriss.ink)
-                            .frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget, alignment: alignment(for: item))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("pick.budget") + ": " + item.title)
-                    .accessibilityAddTraits(item == budget ? .isSelected : [])
-                }
+        let all = Budget.allCases
+        let index = all.firstIndex(of: budget) ?? 0
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(T("pick.budget.q")).font(Grundriss.rowTitle).foregroundStyle(Grundriss.ink)
+            HStack(spacing: 12) {
+                stepButton("minus", enabled: index > 0) { budget = all[index - 1] }
+                    .accessibilityLabel(T("pick.budget.less"))
+                Text(budget.title)
+                    .font(.system(size: 44, weight: .heavy, design: .default))
+                    .monospacedDigit()
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                    .foregroundStyle(Grundriss.ink)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityLabel(T("pick.budget") + ": " + budget.title)
+                stepButton("plus", enabled: index < all.count - 1) { budget = all[index + 1] }
+                    .accessibilityLabel(T("pick.budget.more"))
             }
-            Masskette(progress: budgetProgress)
-            Text(T("pick.budget.note"))
+            Text(T("pick.budget.scope") + " " + T("pick.budget.note"))
                 .font(Grundriss.note)
                 .foregroundStyle(Grundriss.mute)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, PremiumMetrics.tight)
         }
+        .accessibilityElement(children: .contain)
     }
 
-    private func alignment(for item: Budget) -> Alignment {
-        if item == Budget.allCases.first { return .leading }
-        if item == Budget.allCases.last { return .trailing }
-        return .center
+    private func stepButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(.title3, weight: .semibold))
+                .foregroundStyle(enabled ? Grundriss.ink : Grundriss.mute.opacity(0.5))
+                .frame(width: 60, height: 52)
+                .overlay(Rectangle().strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
     }
 }

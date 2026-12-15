@@ -167,8 +167,9 @@ extension Style {
 }
 
 /// Budget-Stufen (Soll V3). 0 = frei.
+/// Stufen für die −/+-Knöpfe (Stil & Budget nach gemeinsamer Wahl „Stoffregister“), zuletzt „frei“.
 enum Budget: Int, CaseIterable, Identifiable {
-    case small = 100, medium = 500, large = 2000, open = 0
+    case b100 = 100, b200 = 200, b300 = 300, medium = 500, b800 = 800, b1000 = 1000, b1500 = 1500, large = 2000, open = 0
     var id: Int { rawValue }
     var title: String { self == .open ? T("budget.open") : rawValue.euro }
 }

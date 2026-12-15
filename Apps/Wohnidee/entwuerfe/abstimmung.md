@@ -50,3 +50,10 @@ Ergebnis nach höchstens 3 Runden (SOLL.md 18:35 Nr. 3): Platz 1 = P1 (Stil und 
 | Meine Räume | F (P1) 3,95 / E (Astra A1) 3,85 | E (Astra A1) 4,35 / F 3,75 | **E 4,10** > P1 3,85 | **umgebaut auf E**, ohne dunkle Hauptkarte (Astra-Verbesserung + DESIGN_STANDARD hell): helle Hauptkarte mit Foto, Etappen-Segmente, „x von y“, Budget, geschätzte Spanne, „+ Neuen Raum aufnehmen“ |
 | Fahrplan | E (Astra A2) 4,50 | F (Astra A1) 4,80 | – | **M bleibt** (Runde 2 hat M über beide gestellt, 4,45, EINIG); Astra-Verbesserung übernommen: Knopf „Als erledigt abhaken“ |
 frage-design-wohnidee-alle-1 (Start, Stil und Budget) und -4 (Profil) liegen noch nicht vor.
+
+## Gemeinsame Wahl – Astra alle-1/-4 + Claude blind (15.12.2026, Teil 2)
+| Bildschirm | Claude blind | Astra | Ergebnis |
+|---|---|---|---|
+| Startseite | A (Astra A1) 4,15 | C (Astra A2) 4,60 / A 4,50 | **M bleibt** (Zusammenführung, in Runde 2 von Astra mit 4,35 über beide gestellt, EINIG); Hinweis „Nächster Schritt: …“ ist in M schon umgesetzt („Als Nächstes“) |
+| Stil und Budget | E (Astra A1) 4,60 | E (Astra A1) 4,70 | **einig E „Stoffregister“ → umgebaut**: Titel „Stil & Budget“, 3 Stile + „Alle 16 Stile ansehen →“, Budget als große Zahl mit −/+ (9 Stufen 100 € … 2.000 €, frei), Hinweis „Für alle neuen Teile zusammen“, „Dafür nutzen Sie 1 von 3 Gratisvorschlägen“ über dem Knopf. Astra-Verbesserung übernommen: Material- und Farbzeilen statt abstrakter Stilgrafiken (aus P1). Inspirationsfoto-Zeile bleibt. |
+| Profil | D (V2) 4,25 | D (V2) | **einig D → Umbau offen** (nächster Schritt; Astra-Verbesserung: Kontingent-Block als klar bedienbarer Tarifzugang mit ehrlicher Folge) |

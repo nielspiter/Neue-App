@@ -178,6 +178,13 @@
 "style.photo.m" = "Immagine d’ispirazione come 2ª foto, es. dal web";
 "scan.extra.inspo" = "Ora l’ispirazione";
 "scan.extra.inspo.hint" = "Una stanza di cui ti piace lo stile: foto o immagine dalla libreria";
+"pick.title" = "Stile e budget";
+"pick.all" = "Vedi tutti i %d stili";
+"pick.budget.q" = "Quanto vuoi spendere al massimo?";
+"pick.budget.scope" = "Per tutti i nuovi pezzi insieme.";
+"pick.budget.less" = "Meno budget";
+"pick.budget.more" = "Più budget";
+"pick.free" = "Questo usa la proposta gratuita %d di %d.";
 "rooms.book" = "Registro delle stanze";
 "plan.next.title" = "Prossimamente";
 "plan.rest" = "Dopo";

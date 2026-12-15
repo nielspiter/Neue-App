@@ -26,3 +26,4 @@ Format: Zeit (Wien) · Konto · Anweisung wörtlich · Ergebnis
 - 2026-12-15 ca. 02:23 Wien · Konto 2 (Teil 2) · Erster Prüflauf: scripts/aktive_apps.txt auf diesem Zweig nur „Wohnidee“ (BAUHANDBUCH, beim Einmischen nicht übernehmen); Push ohne [skip ci].
 - 2026-12-15 ca. 02:34 Wien · Konto 2 (Teil 2) · Erster Prüflauf 49437807275 grün: Wohnidee baut, Tests bestanden.
 - 2026-12-15 ca. 03:16 Wien · Konto 2 (Teil 2) · Logo entschieden: Stufenregal mit Vase (Astra E 22/25, Claude blind S 20/25 Platz 1) → App-Symbol hell + dunkel gesetzt; Astra-Runde 2 eingereiht.
+- 2026-12-15 ca. 03:17 Wien · Konto 2 (Teil 2) · alle-1/-4 ausgewertet: Stil & Budget einig E → umgebaut (−/+ Budget in 9 Stufen, 3 Stile + alle ansehen, Gratis-Hinweis; Material-Zeilen bleiben), Start M bleibt, Profil einig D (Umbau offen); 7 Texte × 8 Sprachen; Bau-Lauf gestartet.

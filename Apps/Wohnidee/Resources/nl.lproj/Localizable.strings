@@ -178,6 +178,13 @@
 "style.photo.m" = "Voorbeeldbeeld als tweede foto, bijv. van internet";
 "scan.extra.inspo" = "Nu het voorbeeld";
 "scan.extra.inspo.hint" = "Een ruimte waarvan u de stijl mooi vindt – foto of beeld uit uw bibliotheek";
+"pick.title" = "Stijl & budget";
+"pick.all" = "Alle %d stijlen bekijken";
+"pick.budget.q" = "Wat wilt u maximaal uitgeven?";
+"pick.budget.scope" = "Voor alle nieuwe stukken samen.";
+"pick.budget.less" = "Minder budget";
+"pick.budget.more" = "Meer budget";
+"pick.free" = "Hiervoor gebruikt u gratis voorstel %d van %d.";
 "rooms.book" = "Ruimteboek";
 "plan.next.title" = "Hierna";
 "plan.rest" = "Daarna";
