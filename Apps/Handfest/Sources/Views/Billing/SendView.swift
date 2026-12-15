@@ -45,7 +45,7 @@ struct SendView: View {
                 .padding(.top, 12)
 
                 VStack(spacing: 4) {
-                    Text(T("send.headline", doc.totals.grossCents.euro, doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name))
+                    Text(headline(doc))
                         .font(.title3.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(Palette.ink)
@@ -119,6 +119,12 @@ struct SendView: View {
         .sheet(isPresented: $showCompany) {
             NavigationStack { CompanyForm() }
         }
+    }
+
+    private func headline(_ doc: BillingDocument) -> String {
+        let name: String = doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name
+        let amount: String = doc.totals.grossCents.euro
+        return T("send.headline", amount, name)
     }
 
     // MARK: Prüfliste als eine Karte
@@ -290,58 +296,86 @@ struct MiniSheet: View {
     let company: Company
     let showsXML: Bool
 
+    // In kleine Teile zerlegt: ein einziger großer Ausdruck überfordert die Typprüfung des Compilers.
+    private static let paperInk = Color(hex: 0x0B0B0F)
+    private static let paperMuted = Color(hex: 0x6B7280)
+    private static let paperFaint = Color(hex: 0xA1A7B0)
+    private static let paperLine = Color(hex: 0xE8EAEE)
+
+    private var headLine: String {
+        let date: String = doc.issueDate.formatted(.dateTime.day().month(.twoDigits).year().locale(LanguageSettings.shared.locale))
+        let parts: [String] = [DocumentPDF.title(doc), doc.number, "·", date]
+        return parts.joined(separator: " ")
+    }
+
+    private var items: [LineItem] { Array(doc.items.filter { !$0.isSuggestion }.prefix(4)) }
+
     var body: some View {
-        let locale = LanguageSettings.shared.locale
-        let items = doc.items.filter { !$0.isSuggestion }
         VStack(alignment: .leading, spacing: 0) {
-            Text(company.party.name.isEmpty ? " " : company.party.name)
-                .font(.system(size: 11, weight: .semibold))
-            Text(DocumentPDF.title(doc) + " " + doc.number + " · " + doc.issueDate.formatted(.dateTime.day().month(.twoDigits).year().locale(locale)))
-                .font(.system(size: 8))
-                .foregroundStyle(Color(hex: 0xA1A7B0))
-                .padding(.top, 2)
-            Text(DocumentPDF.lines(doc.customer))
-                .font(.system(size: 8))
-                .foregroundStyle(Color(hex: 0x6B7280))
-                .lineLimit(3)
-                .padding(.top, 12)
-            Rectangle().fill(Color(hex: 0xE8EAEE)).frame(height: 1).padding(.vertical, 10)
-            ForEach(items.prefix(4)) { item in
-                HStack {
-                    Text(item.title).lineLimit(1)
-                    Spacer(minLength: 4)
-                    Text(Input.text(cents: item.netCents)).monospacedDigit()
-                }
-                .font(.system(size: 8))
-                .padding(.bottom, 2)
+            header
+            Rectangle().fill(Self.paperLine).frame(height: 1).padding(.vertical, 10)
+            ForEach(items) { item in
+                itemRow(item)
             }
-            HStack {
-                Text(T("sum.total"))
-                Spacer()
-                Text(doc.totals.grossCents.euro).monospacedDigit()
-            }
-            .font(.system(size: 9, weight: .semibold))
-            .padding(.top, 8)
+            totalRow
             Spacer(minLength: 8)
-            if showsXML {
-                HStack {
-                    Spacer()
-                    Text("+ XML")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 4)
-                        .background(Color(hex: 0x0B0B0F), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-                }
-            }
+            if showsXML { xmlBadge }
         }
-        .foregroundStyle(Color(hex: 0x0B0B0F))
+        .foregroundStyle(Self.paperInk)
         .padding(14)
         .frame(width: 150, height: 200, alignment: .topLeading)
         .background(Color.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .shadow(color: .black.opacity(0.08), radius: 10, y: 3)
+        .shadow(color: Color.black.opacity(0.08), radius: 10, y: 3)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(DocumentPDF.title(doc) + " " + doc.number)
+        .accessibilityLabel(Text(DocumentPDF.title(doc) + " " + doc.number))
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(company.party.name.isEmpty ? " " : company.party.name)
+                .font(.system(size: 11, weight: .semibold))
+            Text(headLine)
+                .font(.system(size: 8))
+                .foregroundStyle(Self.paperFaint)
+                .padding(.top, 2)
+            Text(DocumentPDF.lines(doc.customer))
+                .font(.system(size: 8))
+                .foregroundStyle(Self.paperMuted)
+                .lineLimit(3)
+                .padding(.top, 12)
+        }
+    }
+
+    private func itemRow(_ item: LineItem) -> some View {
+        HStack {
+            Text(item.title).lineLimit(1)
+            Spacer(minLength: 4)
+            Text(Input.text(cents: item.netCents)).monospacedDigit()
+        }
+        .font(.system(size: 8))
+        .padding(.bottom, 2)
+    }
+
+    private var totalRow: some View {
+        HStack {
+            Text(T("sum.total"))
+            Spacer()
+            Text(doc.totals.grossCents.euro).monospacedDigit()
+        }
+        .font(.system(size: 9, weight: .semibold))
+        .padding(.top, 8)
+    }
+
+    private var xmlBadge: some View {
+        HStack {
+            Spacer()
+            Text("+ XML")
+                .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 4)
+                .background(Self.paperInk, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        }
     }
 }
 
