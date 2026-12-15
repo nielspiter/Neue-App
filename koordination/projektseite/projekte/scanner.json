@@ -5,13 +5,13 @@
   "zustaendig": "Konto 2",
   "leitbild": "CamScanner (INTSIG); Abgleich Adobe Scan, Genius Scan",
   "kurz": "Hausakte: wichtige Papiere des Haushalts scannen, automatisch in Mappen ablegen, an Ablaufdaten und Kündigungsfristen erinnern, Notfallmappe als ein PDF. Alles auf dem Gerät.",
-  "aktualisiert": "2026-12-14T22:58:00Z",
+  "aktualisiert": "2026-12-15T02:25:00Z",
   "von": "1 App-Programmierung › Scanner & PDF (Konto 2)",
   "ampel": "gruen",
-  "fortschritt": 50,
-  "stand": "Name steht: Folenda (Claude und Astra unabhängig auf Platz 1). App auf den neuen hellen Projektstandard umgestellt (weiß, Systemschrift, Akzent Amethyst, feine Linien). Prüflauf läuft. Astra entwirft Logo und Bildschirme im neuen Stil.",
-  "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf prüfen; Astra-Logo und Astra-Entwürfe (neuer Stil) abholen, gemeinsam bewerten, Platz 1 einbauen; Bildschirmfotos; Übersetzungen gegenlesen; TestFlight.",
+  "fortschritt": 55,
+  "stand": "Name Folenda und App-Symbol „Fristmappe“ (lila Mappe mit Uhr) stehen – Claude und Astra einig. App im neuen hellen Stil, Prüflauf grün. Astras Bildschirm-Entwürfe sind da; die blinde Prüfung fand sie noch zu gleichförmig, deshalb folgt Runde 2.",
+  "stand_datum": "2026-12-15",
+  "naechstes": "Design Runde 2 (eigene Claude-Entwürfe + Astra blind), Platz 1 einbauen; Übersetzungsprüfung abholen; Bildschirmfotos; TestFlight.",
   "niels_muss": "",
   "aufgaben": [
     {
@@ -145,9 +145,10 @@
     {
       "phase": "Marke",
       "titel": "Blinde gemeinsame Abstimmung Name/Logo (bis 3 Runden), Markenidee, Grundstile anpassen",
-      "status": "in Arbeit",
+      "status": "erledigt",
       "stunden": 2,
-      "ergebnis": "Name Folenda übernommen (Astra 26/30, Claude-Unter-Agent 25/30, beide Platz 1). Logo-Runde neu im hellen Stil: Claude K1–K3 (marke/logo-v2), Astra frage-logo-folenda-1 eingereiht."
+      "ergebnis": "Name Folenda + Logo Fristmappe (blind, Claude + Astra einig, 2 Runden); Akzent Amethyst.",
+      "datum": "2026-12-15"
     },
     {
       "nr": 12,
@@ -420,6 +421,10 @@
     {
       "datum": "2026-12-14",
       "text": "Name „Folenda“ (Folio + Agenda), Akzentfarbe Amethyst #9A3BD9, Grundlage Weiß/Hellgrau nach Projektstandard Design 23:25."
+    },
+    {
+      "datum": "2026-12-15",
+      "text": "App-Symbol „Fristmappe“ (Einigung Claude + Astra)."
     }
   ],
   "verlauf": [
@@ -430,6 +435,10 @@
     {
       "datum": "2026-12-14",
       "text": "Name Folenda nach blinder Einigung übernommen; Aussehen nach Projektstandard Design umgestellt (Amethyst); Astra-Aufträge Logo und Entwürfe Fassung 2."
+    },
+    {
+      "datum": "2026-12-15",
+      "text": "Prüflauf grün; Logo Fristmappe als App-Symbol eingebaut; Astra-Entwürfe Fassung 2 bewertet, Runde 2 nötig."
     }
   ],
   "ergebnisse": [
@@ -465,6 +474,20 @@
       "repo_pfad": "Apps/Hausakte/Sources",
       "zweig": "claude/scanner-leitbild",
       "datum": "2026-12-14"
+    },
+    {
+      "titel": "Folenda: App-Symbol (Fristmappe)",
+      "repo_pfad": "Apps/Hausakte/marke/final/folenda-icon-1024.png",
+      "zweig": "claude/scanner-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-15"
+    },
+    {
+      "titel": "Folenda: Astra-Entwürfe heller Stil (14 Bildschirme)",
+      "repo_pfad": "Apps/Hausakte/entwuerfe/astra/uebersicht.png",
+      "zweig": "claude/scanner-leitbild",
+      "fassung": "2",
+      "datum": "2026-12-15"
     }
   ],
   "leitbild_info": {
