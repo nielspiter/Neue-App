@@ -1,12 +1,28 @@
 # Wiederwert: Übergabe (für jeden Chat beider Konten)
 
-Stand: 14.12.2026 ca. 22:30 UTC · Chat „1 App-Programmierung › Wiederwert (Teil 2)“ (Konto 2, session_017o49zAnEf3icVmNk45BwJu; davor session_017o49zEeGnLs3xLxMSi3ucV; übernommen von Konto 1 session_01MbRKuDXfV4g4rgN44wMM37). Wecker „Wecker › Wiederwert (stündlich)“ bis Mi 16.12. 9:00 Wien.
+Stand: 15.12.2026 ca. 02:30 UTC · Chat „1 App-Programmierung › Wiederwert (Teil 2)“ (Konto 2, session_017o49zAnEf3icVmNk45BwJu; davor session_017o49zEeGnLs3xLxMSi3ucV; übernommen von Konto 1 session_01MbRKuDXfV4g4rgN44wMM37). Wecker „Wecker › Wiederwert (stündlich)“ bis Mi 16.12. 9:00 Wien.
 Startsatz für einen Nachfolger oder den gleichnamigen Chat in Konto 2: „Lies Apps/Wiederwert/UEBERGABE.md auf deinem Zweig und mach weiter.“
 
 Vor jeder Arbeit lesen (alle auf `claude/project-thread-cznay1`, mit `git fetch origin claude/project-thread-cznay1; git show FETCH_HEAD:<pfad>`):
 `koordination/auftraege.md`, `koordination/entscheidungen/wiederwert.md`, `koordination/SOLL.md` (Nachträge 14.12.),
 `koordination/zugang1/wiederwert-uebergabe-2026-12-11.md` (Regeln und Restrisiken), `docs/LEITBILD_VERFAHREN.md`.
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-wiederwert (Fragen: #p-wiederwert-fragen).
+
+## JETZT (für Teil 3, Konto 2) – zuerst lesen
+1. **Testversion 157** ist auf TestFlight (Design „Preisauszeichner“ Platz 1 + Fenster der Börse, Konto 1 hat Testfehler behoben). Kein Lauf offen.
+2. **Name ENTSCHIEDEN: Etikami**; Symbol „ausgestanztes E“ (`marke/logos/astra-1.svg`); Akzent **Smaragd #0E9F6E** (frei im Stilregister). Alles in `marke/LIESMICH.md`.
+   Noch zu tun: Akzent in koordination/STILREGISTER.md reservieren (Zeile „Wiederwert → Etikami | Standard 23:25 …“), Symbol in Smaragd neu einfärben
+   (hell + dunkel, hellere Kachel auf Schwarz), Namen in der App an einer Stelle umsetzen (Anzeigename Info.plist/`project.yml`, `AppName`/`AreaName`,
+   Texte mit „Wiederwert“ in 8 Sprachen prüfen – Bundle-ID NICHT ändern), App-Symbol in Assets; Hürde Markenprüfung bleibt in HUERDEN.md.
+3. **DESIGN NEU nach koordination/DESIGN_STANDARD.md (Inhaber 14.12. 23:25/23:35, Vorrang vor allem):** Etiketten, Stempel, Papier, Serifen, Versal-Etiketten,
+   dicke Rahmen verboten → „Preisauszeichner“ (gebaut in 157) und Astras „Doppelfalz“ fallen beide durch. Neu: Weiß/#F6F7F9, SF Pro (+Rounded für Zahlen),
+   feine Karten Radius 20, ein Pillen-Hauptknopf, Akzent Smaragd. AUFBAU der Runde-2-Sieger übernehmen (siehe `entwuerfe/abstimmung.md` Schluss).
+   Schritte: (a) Claude-Entwürfe v2 (6 Bildschirme, je 2–3 Varianten, HTML, Playwright-Bilder) + Astra-Auftrag `frage-design-wiederwert-v2` (nach Standard,
+   unabhängig) → (b) Blindtest Unter-Agent + Astra mit Standard-Fragen (leicht/modern? menschlich? ähnelt anderer App?) → (c) Platz 1 bauen: zuerst
+   zentrale Stil-Werte (`Sources/Design/SurfaceStyle.swift` neue Stufe statt `priceTag`, `WWFont` auf System/Rounded, `ownFonts` aus), dann Bildschirme
+   (Hängeetikett-Lochung, Stempel, DM Mono, Kassenzettel-Strichlinie, Fotokiste-Rahmen entfernen/ersetzen; Logik in `Video12Offer`, `ResultHead`,
+   `SoldReceipt` bleibt). Tests anpassen (`WWFontTests`, `SurfaceContrastTests`, `WWPriceTagTests`). (d) Entwurfs-Frage `fragen/wiederwert-entwuerfe-v2.json`.
+4. Wecker: „Wecker › Wiederwert (Teil 3) (stündlich)“ weckt den Nachfolger; die zwei alten Wecker dieses Chats sind gelöscht.
 
 ## Ziel
 Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: Testlinks für Bekannte, dann Veröffentlichung im App Store.

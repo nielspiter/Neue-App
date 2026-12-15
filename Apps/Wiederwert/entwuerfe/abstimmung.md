@@ -56,3 +56,11 @@ Einigung zwischen Claude-Stimmen und Astras Entwurfsempfehlung schon jetzt bei S
 Entscheidung: erst nach Astras Runde-2-Stimme (`frage-design-wiederwert-2`). Weicht sie ab → Runde 3 mit Stellungnahme. Bis dahin bleibt der gebaute Stand (Testversion 157).
 Umbau-Folge, falls Astras Stil gewinnt: Stil-Werte zentral (`SurfaceStyle`, `WWFont`) auf Literata/Source Sans 3 + Violett/Gelb, dann die Bildschirme in der Reihenfolge
 Inserat → Veröffentlichen → Start → Inserate → Profil.
+
+## Ende Runde 2 – überholt durch DESIGN_STANDARD (Inhaber 14.12. 23:25/23:35, Vorrang)
+Astra Runde 2 (`frage-design-wiederwert-2`): Platz 1 meist Astras Entwürfe, mit Zusammenführung (Fotos: Aufbau unser E + Fotofunktionen Astra; Inserate: Astra 3-a als
+Standard, 3-b als Arbeitsansicht; Profil: Astra 6-a; Start: Astra 1-a mit „Teil aufnehmen“ weiter oben); „LIEGT BEREIT 103 €“ als Ehrlichkeitsfehler.
+ABER: Der neue Projektstandard verbietet Etiketten, Stempel, Papier, Serifen-Titel, Großbuchstaben-Etiketten und dicke Rahmen → beide Grundstile
+(Preisauszeichner, Doppelfalz) fallen durch. Übernommen wird nur der AUFBAU der Sieger (Arbeitsliste zuerst, Prüfblatt mit fehlender Angabe oben,
+Übergabezettel mit ehrlichem „Öffnen veröffentlicht nichts“, Verbindungsbuch im Profil). Neuer Grundstil nach Standard: Weiß/#F6F7F9, SF Pro (Rounded für Zahlen),
+Karten Radius 20 fein, ein Pillen-Hauptknopf, Akzent Smaragd #0E9F6E. Neue Runde: Claude + Astra entwerfen nach Standard (v2), Abstimmung, dann Umbau.

@@ -14,6 +14,13 @@ Ausschließen: Vendora (griechische Wiederverkaufs-App, nah an Vendoo), Resello 
 Symbole: Platz 1 symbol-2 = **astra-1 „Das ausgestanzte E“** (bei 60 px klar; auf Schwarz hellere Kachel/Rand nötig); für Tagora E → T-Etikett umbauen.
 Stimme App-Chat (Claude): Etikett-Idee ist bei allen drei Bewertern vorn; Namen Etikami/Etiqo/Tagora offen bis Astras Runde 2, Symbol astra-1 als gemeinsamer Favorit.
 
+### Runde 2 – Astra (blind): Namen 1 **Etikami**, 2 Etiqo (q bremst Weiterempfehlung), 3 Relisto; Symbol Platz 1 symbol-2 = astra-1 „ausgestanztes E“.
+
+## ENTSCHIEDEN (14./15.12.2026, Einigung Astra R1+R2 und App-Chat; Unter-Agent Tagora/Etiqo/Etikami)
+- **Name: Etikami** (international, 7 Zeichen, „Ein Foto. Fertig zum Verkaufen.“). Markenprüfung EUIPO/USPTO/App Store/Domains = Hürde vor Veröffentlichung.
+- **Symbol: „ausgestanztes E“ (astra-1)**, Farbe auf den neuen Akzent umstellen, auf Dunkel hellere Kachel/Rand (beide Bewerter).
+- **Akzent nach DESIGN_STANDARD 23:25: Smaragd #0E9F6E** (Tönung #E7F6EF; Grün nur Akzent, nie Fläche; frei im Stilregister – Pink ist an Pakuno vergeben).
+
 ## Symbole (`logos/`, je SVG + Probebild groß / 60 px / dunkel)
 - Astra: astra-1 „Das ausgestanzte E“ (Etikami), astra-2 „Einmal, mehrfach“ (Taguno), astra-3 „Das Wertzeichen“ (Valisto).
 - Claude: claude-1 „Gefaltetes Hängeetikett“ (Etikett mit Faltecke und Lochung), claude-2 „Etikettenfächer“ (ein Teil, mehrere Börsen), claude-3 „e mit Lochung“.
