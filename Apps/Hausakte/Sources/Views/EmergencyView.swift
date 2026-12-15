@@ -18,20 +18,22 @@ struct EmergencyView: View {
 
     @Environment(DocStore.self) private var store
     @Environment(CoreServices.self) private var core
-    @State private var choice: Choice = .recipient(.family)
-    @State private var custom: Set<Folder> = [.ids, .health, .insurance]
+    // Keine Vorauswahl (Astra-Sperrgrund, Runde 1): Empfänger und Mappen wählt der Nutzer selbst.
+    @State private var choice: Choice?
+    @State private var custom: Set<Folder> = []
     @State private var shared: SharedFile?
     @State private var editContacts = false
 
     private var folders: [Folder] {
         switch choice {
-        case .recipient(let r): return r.folders
-        case .custom: return Folder.allCases.filter { custom.contains($0) }
+        case .recipient(let r)?: return r.folders
+        case .custom?: return Folder.allCases.filter { custom.contains($0) }
+        case nil: return []
         }
     }
 
     /// Gratis ist eine Notfallmappe (Für die Familie); alle anderen mit „Voll“ (SOLL.md 11).
-    private var isLocked: Bool { choice != .recipient(.family) && !core.purchases.hasAccess }
+    private var isLocked: Bool { choice != nil && choice != .recipient(.family) && !core.purchases.hasAccess }
 
     var body: some View {
         let plan = currentPlan
