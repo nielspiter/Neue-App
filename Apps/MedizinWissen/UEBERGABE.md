@@ -1,6 +1,6 @@
 # Übergabe Medizin-Wissen / „TintaTempo“ (für Nachfolger-Chat oder Konto 1)
 
-Stand 15.12.2026 ~03:05 Wien: Teil 3 → Übergabe an „1 App-Programmierung › Medizin-Wissen (Teil 4)“, Neuer Wecker trig_018so9P1C539AAMDoyGmSwZ2 (stündlich :52) weckt Teil 4 (session_017o49zCHULcbwKhhmaRzW38). Alter Wecker trig_016PagcRJrdLKY1GK48oKped (weckt Teil 3) konnte nicht gelöscht werden – Teil 3 beendet seine Runden dann still.
+Stand 15.12.2026 ~04:00 Wien: Teil 4 → Übergabe an „1 App-Programmierung › Medizin-Wissen (Teil 5)“ (session_017o49zDRre37m11FWSgKk58). Wecker trig_01MTYkJDQnwidScSHFcrBuNX (stündlich :52) weckt Teil 5; alter Wecker trig_018so9P1C539AAMDoyGmSwZ2 gelöscht.
 Konto 2. Zweig: claude/medizinwissen-leitbild. Ordner Apps/MedizinWissen. Projektseite: koordination/projektseite/projekte/medizinwissen.json (cznay1).
 Keinen weiteren Wecker anlegen. Verboten: send_message, send_later, ArtifactData, Workflow. Commits mit [skip ci] + Mitautor-Zeile; Code-Prüflauf = Push ohne [skip ci].
 
