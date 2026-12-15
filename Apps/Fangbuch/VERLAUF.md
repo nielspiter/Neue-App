@@ -2,6 +2,7 @@
 
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 
+- 2026-12-15 02:35 Wien · Konto 2 (Teil 4) · Wecker-Runde · Ergebnis: Astra-Entwürfe Peilmaß gerendert (entwuerfe/v4/astra), Claude-Blindtest S3 Tusche 40 > Messbrett 38 > Seenebel 33 = Astra 33, Astra-Blindtest angefragt; Prüflauf 49385033035 ein Test rot (Artname in App-Sprache) → Test korrigiert, neuer Prüflauf mit Grundstil Messbrett.
 - 2026-12-14 23:40 Wien · Konto 2 (Teil 4) · Startauftrag Teil 4: „Astra Name Runde 2 auswerten und Namen einbauen; Design-Standard 23:25“ · Ergebnis: Name **Finmetra** (Claude + Astra blind, Summe 51 vor Pescanota 50), Symbol S4 in Petrol als App-Symbol, Anzeigename/Texte/Store 8 Sprachen (5de39b7f); Grundstil Messbrett vorläufig eingebaut (3b11a001, nicht kompiliert); Astra-Entwürfe Fassung 2 stehen noch aus; Prüflauf 49385033035 weiter in der Mac-Schlange.
 - 2026-12-14 22:45 Wien · Konto 2 (Teil 3) · Wecker/Startauftrag: „Befund 2c beheben, Astra-Ergebnisse abholen“ · Ergebnis: Artnamen in App-Sprache + Einzahl/Mehrzahl 8 Sprachen (7492cbbe; Prüflauf 49385033035: Mac-Rechner nicht verfügbar, neu angestoßen, wartet). Astra-Namen Runde 1 abgeholt (Pescala), Runde 2 blind angefragt (frage-name-fangbuch-2), blinde Claude-Bewertung: Pescanota + Symbol „Fisch im Messbrett“ (a4).
 - 2026-12-14 21:30 Wien · Konto 2 (Teil 2) · Wecker-Runden + SOLL 19:40/19:50/23:40 · Ergebnis: Name-Vorschläge + 3 Symbole (marke/), Astra-Entwürfe + Name angefragt, Testversion 3 auf TestFlight; Übergabe an Teil 3.

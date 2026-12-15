@@ -14,10 +14,10 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
   bleiben als Aliase: chartreuse = Petrol-Fläche #0A7F8A, neu `petrol`, `petrolSoft`), Ecken 10/16/20, Linien 1 pt; Knöpfe als Pille;
   `VerdictStamp` = Pille mit Ampelpunkt (keine Drehung); Großbuchstaben/Sperrung überall entfernt; Schonzeit-Band als leise Fläche;
   Schriften (Sofia/Atkinson) und `UIAppFonts` entfernt. Kern-Theme: Akzent Petrol, capsule, semibold.
-- Offen Design: Astra `frage-prio-design-fangbuch-entwurf-2` (cznay1 anfrage.txt Z. 339) → Ergebnis docs/qualitaet/gegenlesen/frage-prio-design-fangbuch-entwurf-2.md;
+- Design: Astra-Entwürfe da (`entwuerfe/v4/astra/`, 14 Bilder). Claude blind: S3 Tusche 40, S4 Messbrett 38, S1 33, Astra 33 (`entwuerfe/v4/abstimmung.md`). Astra blind angefragt (`frage-prio-design-fangbuch-blind-3`). Danach Summe bilden, Platz 1 (vermutlich „Tusche + Petrol“ mit Elementen aus Messbrett/Peilmaß) bauen, Frage fangbuch-entwuerfe-v2.json.
   HTML nach `entwuerfe/v4/astra/` rendern (werkzeug/shot.js), Blindtest Claude-Unter-Agent + Astra (DESIGN_STANDARD §4), Platz 1 bauen,
   Frage `koordination/projektseite/fragen/fangbuch-entwuerfe-v2.json`. Dann EIN Prüflauf ohne [skip ci] (bricht 49385033035 ab und testet alles zusammen).
-- Prüflauf 49385033035 (Befund 2c): Mac-Job noch „queued“ (Mac-Schlange sehr voll, ~20 Läufe).
+- Prüflauf 49385033035 (Befund 2c): Bau ok, 1 Test rot (testUncertainCatchNeverLooksSureDownstream erwartete den gespeicherten Namen statt `speciesName`) → Test korrigiert, neuer Prüflauf mit dem neuen Grundstil.
 
 ## STAND FÜR TEIL 4 (14.12. ~23:45 Wien, von Teil 3) – hier anfangen
 - NEU und vorrangig: Projektstandard Design (cznay1 koordination/DESIGN_STANDARD.md, auftraege 23:05/23:25): ALLES leicht/hell wie Cal AI neu,

@@ -324,9 +324,9 @@ final class FangbuchTests: XCTestCase {
         XCTAssertFalse(unsure.countsAsRecord)
         XCTAssertNotEqual(unsure.verdict, .legal)
         // Liste und Teilen: Art markiert, Länge mit "ca."
-        XCTAssertEqual(unsure.displaySpecies, T("species.unconfirmed", unsure.species))
+        XCTAssertEqual(unsure.displaySpecies, T("species.unconfirmed", unsure.speciesName))
         XCTAssertEqual(unsure.displayLength, T("length.approx", CatchInsights.cm(70)))
-        XCTAssertTrue(unsure.shareText.contains(T("species.unconfirmed", unsure.species)))
+        XCTAssertTrue(unsure.shareText.contains(T("species.unconfirmed", unsure.speciesName)))
         XCTAssertTrue(unsure.shareText.contains(T("length.approx", CatchInsights.cm(70))))
         // Rekorde: eigene Gruppe ohne Rekordlänge, der geschätzte 70er schlägt den gemessenen 60er nicht
         let records = CatchInsights.records(catches)
