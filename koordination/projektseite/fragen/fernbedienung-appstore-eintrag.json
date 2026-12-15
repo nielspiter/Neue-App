@@ -1,0 +1,24 @@
+{
+ "id": "fernbedienung-appstore-eintrag",
+ "projekt": "fernbedienung",
+ "art": "aufgabe",
+ "frage": "Für die erste Testversion von „Zapuno“ (TV-Fernbedienung) auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
+ "warum": "Die App-ID ist bei Apple angelegt (Lauf 49445001971), aber den App-Eintrag in App Store Connect kann nur Ihr Apple-Konto anlegen, nicht ich. Ohne ihn scheitert das Hochladen zu TestFlight. Bis dahin baue und prüfe ich weiter.",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Auf dem Computer https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
+  "Oben links neben „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
+  "Plattform: Haken bei „iOS“. Name: „Zapuno“ (falls vergeben: „Zapuno: TV-Fernbedienung“).",
+  "Primäre Sprache: Deutsch. Bundle-ID: „com.nielspiter.schaltpult“ aus der Liste wählen (fehlt sie, bitte „Geht nicht“ wählen).",
+  "SKU: zapuno. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "docs/EINRICHTUNG.md Abschnitt 1d; Apple-Einrichtung Lauf 49445001971 (✗ fehlt Schaltpult)",
+ "erstellt": "2026-12-15T02:16:00Z"
+}
