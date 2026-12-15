@@ -22,7 +22,7 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
 - Astra-Hinweis erledigt: proposedBytes zählt jedes Bild nur einmal (+ Tests). passKept-Init-Reihenfolge korrigiert (Observable-Init).
 - Entwurfs-Frage koordination/projektseite/fragen/speicher-entwuerfe-v2.json (cznay1) gepusht, projekte/speicher.json nachgezogen.
 - OFFEN: Astra frage-prio-design-lichtung-v2-1 + frage-logo-fotosaldo-1 (noch keine Ergebnisdatei; Gegenlesen-Lauf lief 02:13 UTC); Symbol-Runde 2;
-  Bau-Liste (Lichtung nicht in scripts/aktive_apps.txt). Datenschutzsatz-Hinweis Astra („lädt sie nicht hoch“) noch prüfen. fileSize per KVC = Hürde.
+  Bau-Liste (Lichtung nicht in scripts/aktive_apps.txt). Datenschutzsätze auf „lädt nichts hoch“ umgestellt. fileSize per KVC = Hürde.
 
 ## Stand 15.12.2026 ~04:45 Wien (Ende Teil 3) – ZUERST LESEN
 - Seit 04:15 erledigt (ungebaut): StartView im Saldo-Aufbau (große Zahl Summe inkl. Videos + Hinweis Dateigröße≠frei, Saldo-Balken, Gruppen
