@@ -43,6 +43,7 @@
 "devices.pin.title" = "Code PIN du téléviseur";
 "devices.remove" = "Supprimer";
 "devices.rename" = "Renommer";
+"devices.actions" = "Actions";
 "devices.rename.placeholder" = "p. ex. Salon";
 "devices.search" = "Chercher sur le Wi-Fi";
 "devices.search.start" = "Lancer la recherche";

@@ -32,6 +32,14 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
   Guide (Typenschild-Ergebnis → geht/geht nicht, Schritt-Schlüssel guide.<marke>.<n>), Store (Geräte, Taste mit Tippgefühl, Kopplung, Prüfung);
   `Tests/SchaltpultTests.swift`; Proxy-Rezept `proxy/src/recipes/schaltpult.ts` + Test (lokal 94/94 grün). Swift noch nie kompiliert.
 
+## Stand Teil 5 (15.12. ab 04:00 Wien)
+- Blindtest-Befunde 3 a–g eingebaut (ein Code-Commit, löst neuen Prüflauf aus; ersetzt den wartenden Lauf 49444046155):
+  (a) rundes Steuerkreuz 220 pt, OK-Kern 88 pt, Pfeile 22 pt (`DpadArrow`, Festhalten wiederholt); (b) Tastatur/Touchpad als Symbole rechts in der
+  Verbindungszeile, 24 pt Luft ums Kreuz; (c) dunkel Tasten #1C1C1E, Rand #2C2C2E; (d) Menüleiste mit SF-Symbolen (`AppNav.Tab.symbol`), aktiv grün+fett;
+  (e) Grau #6B6B70, IP-Zeilen 13 pt, Rad-Striche `Palette.tick` 1,5 pt; (f) Ergebnis-Kopf: Typenschild-Vorschau 96 pt + Haken/Zeichen + Urteil;
+  (g) Geräte-Aktionen im „…“-Menü (neuer Text `devices.actions`, 8 Sprachen), Stumm-Symbol 22 pt gefüllt.
+  „Linker Rand“ aus (d) als Seitenränder 16 pt verstanden (unverändert).
+
 ## Nächste Schritte Teil 5 (Stand 15.12. 03:45 Wien, Teil 4 endet wegen Speichergrenze)
 0. Wecker dieses Projekts: trig_01REMVQ4pCTbCCdrZ29L8GC3 (ist auf Teil 5 umgestellt). Keinen weiteren anlegen.
 1. Prüflauf 49444046155 (Commit a912d7e8 = Design v2 + alle ungeprüften Teil-4-Änderungen: Google-TV-Texteingabe, Gelb-Befund, runde OK-Taste,

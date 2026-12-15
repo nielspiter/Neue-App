@@ -68,19 +68,27 @@ struct DevicesView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(d.name).font(StyleFont.label(20)).foregroundStyle(Palette.ink)
                         Text(d.subtitle).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
-                        Text(d.host).font(StyleFont.number(12)).foregroundStyle(Palette.sub)
-                        HStack(spacing: 14) {
-                            Button(on ? T("devices.active") : T("devices.use")) { store.select(d.id); nav.tab = .pult }
-                                .foregroundStyle(on ? Palette.sub : Palette.accent)
-                            Button(T("devices.rename")) { newName = d.name; renaming = d }
-                            Button(T("devices.remove"), role: .destructive) { store.remove(d.id) }
+                        Text(d.host).font(StyleFont.number(13)).foregroundStyle(Palette.sub)
+                        if on {
+                            Text(T("devices.active")).font(StyleFont.label(13)).foregroundStyle(Palette.accent).padding(.top, 4)
                         }
-                        .font(StyleFont.label(13))
-                        .foregroundStyle(Palette.accent)
-                        .padding(.top, 4)
                     }
                     .padding(.vertical, 10)
                     Spacer()
+                    // Aktionen ruhig in einem „…“-Menü statt drei farbiger Textlinks (Blindtest g).
+                    Menu {
+                        if !on { Button(T("devices.use"), systemImage: "checkmark.circle") { store.select(d.id); nav.tab = .pult } }
+                        Button(T("devices.rename"), systemImage: "pencil") { newName = d.name; renaming = d }
+                        Button(T("devices.remove"), systemImage: "trash", role: .destructive) { store.remove(d.id) }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Palette.ink)
+                            .frame(width: 44, height: 44)
+                            .background(Palette.tint, in: Circle())
+                    }
+                    .accessibilityLabel(T("devices.actions"))
+                    .padding(.top, 12)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }

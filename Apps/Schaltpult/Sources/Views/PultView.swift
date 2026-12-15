@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Start „Fernbedienung mit Daumenrad“ (Platz 1, leichter Stil): Geräte-Umschalter oben, Verbindung als Klartext-Satz,
-/// Steuerkreuz mit grüner OK-Lampe links, hohes Lautstärke-Rad am rechten Rand für den Daumen.
+/// rundes Steuerkreuz mit grüner OK-Lampe links, hohes Lautstärke-Rad am rechten Rand für den Daumen.
 struct PultView: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -23,19 +23,18 @@ struct PultView: View {
                             PultKey(T("key.source")) { store.press(.source) }
                             PultKey("123", selected: showDigits) { showDigits.toggle() }
                         }
-                        if showDigits { digits } else { dpad }
+                        if showDigits { digits } else { dpad.padding(.vertical, 24) }
                         HStack(spacing: 8) {
                             PultKey(T("key.back"), symbol: "arrow.uturn.backward") { store.press(.back) }
                             PultKey(T("key.home"), symbol: "house") { store.press(.home) }
-                            PultKey(T("key.mute"), symbol: "speaker.slash") { store.press(.mute) }
+                            PultKey(height: 52, action: { store.press(.mute) }) {
+                                Image(systemName: "speaker.slash.fill").font(.system(size: 22, weight: .semibold))
+                            }
+                            .accessibilityLabel(T("key.mute"))
                         }
                         HStack(spacing: 8) {
                             PultKey(T("key.chDown"), symbol: "chevron.down", repeats: true) { store.press(.channelDown) }
                             PultKey(T("key.chUp"), symbol: "chevron.up", repeats: true) { store.press(.channelUp) }
-                        }
-                        HStack(spacing: 8) {
-                            PultKey(T("key.keyboard"), symbol: "keyboard") { nav.showKeyboard = true }
-                            PultKey(T("key.touchpad"), symbol: "hand.point.up.left") { nav.showKeyboard = true }
                         }
                     }
                     VolumeWheel()
@@ -92,43 +91,61 @@ struct PultView: View {
                             (replyMs.map { T("pult.status.ok", d.subtitle, $0) } ?? T("pult.status.wait", d.subtitle)))
                         .font(StyleFont.text(16, bold: true))
                         .foregroundStyle(Palette.ink)
-                    Text(d.host).font(StyleFont.number(12)).foregroundStyle(Palette.sub)
+                    Text(d.host).font(StyleFont.number(13)).foregroundStyle(Palette.sub)
                 } else {
                     Text(T("pult.status.none")).font(StyleFont.text(16, bold: true)).foregroundStyle(Palette.ink)
                 }
             }
             Spacer()
+            // Tastatur und Touchpad als kleine Symbole in der Kopfzeile (Blindtest b), mehr Luft für das Steuerkreuz.
+            headerIcon("keyboard", T("key.keyboard"))
+            headerIcon("hand.point.up.left", T("key.touchpad"))
         }
+        .contentShape(Rectangle())
         .onTapGesture { nav.showCheck = true }
         .accessibilityElement(children: .combine)
         .accessibilityHint(T("check.open"))
     }
 
-    private var dpad: some View {
-        let s: CGFloat = 72
-        return VStack(spacing: 6) {
-            PultKey("", symbol: "chevron.up", height: s, repeats: true) { store.press(.up) }.frame(width: s)
-                .accessibilityLabel(T("key.up"))
-            HStack(spacing: 6) {
-                PultKey("", symbol: "chevron.left", height: s, repeats: true) { store.press(.left) }.frame(width: s)
-                    .accessibilityLabel(T("key.left"))
-                // Runde grüne Lampe wie im App-Symbol: die eine Hauptaktion.
-                Button { store.press(.ok) } label: {
-                    Text("OK")
-                        .font(StyleFont.label(17))
-                        .foregroundStyle(Palette.onAccent)
-                        .frame(width: s, height: s)
-                        .background(Circle().fill(Palette.accent))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressDim())
-                .accessibilityLabel(T("key.ok"))
-                PultKey("", symbol: "chevron.right", height: s, repeats: true) { store.press(.right) }.frame(width: s)
-                    .accessibilityLabel(T("key.right"))
-            }
-            PultKey("", symbol: "chevron.down", height: s, repeats: true) { store.press(.down) }.frame(width: s)
-                .accessibilityLabel(T("key.down"))
+    private func headerIcon(_ symbol: String, _ label: String) -> some View {
+        Button { nav.showKeyboard = true } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(Palette.ink)
+                .frame(width: 44, height: 44)
+                .background(Palette.card, in: Circle())
+                .overlay(Circle().stroke(Palette.hair, lineWidth: 1))
         }
+        .buttonStyle(PressDim())
+        .accessibilityLabel(label)
+    }
+
+    /// Steuerkreuz als EIN runder Körper wie im App-Symbol (Blindtest a): Ring ~220 pt, grüner OK-Kern 88 pt, Pfeile ≥ 20 pt.
+    private var dpad: some View {
+        let ring: CGFloat = 220, core: CGFloat = 88, reach: CGFloat = 76
+        return ZStack {
+            Circle().fill(Palette.card)
+                .overlay(Circle().stroke(Palette.hair, lineWidth: 1))
+                .shadow(color: Palette.shadow, radius: 10, y: 4)
+            Circle().stroke(Palette.hair, lineWidth: 1).frame(width: core + 22, height: core + 22)
+            DpadArrow(symbol: "chevron.up", label: T("key.up")) { store.press(.up) }.offset(y: -reach)
+            DpadArrow(symbol: "chevron.down", label: T("key.down")) { store.press(.down) }.offset(y: reach)
+            DpadArrow(symbol: "chevron.left", label: T("key.left")) { store.press(.left) }.offset(x: -reach)
+            DpadArrow(symbol: "chevron.right", label: T("key.right")) { store.press(.right) }.offset(x: reach)
+            // Runde grüne Lampe wie im App-Symbol: die eine Hauptaktion.
+            Button { store.press(.ok) } label: {
+                Text("OK")
+                    .font(StyleFont.label(19))
+                    .foregroundStyle(Palette.onAccent)
+                    .frame(width: core, height: core)
+                    .background(Circle().fill(Palette.accent))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(PressDim())
+            .accessibilityLabel(T("key.ok"))
+        }
+        .frame(width: ring, height: ring)
+        .frame(maxWidth: .infinity)
     }
 
     private var digits: some View {
@@ -180,6 +197,36 @@ struct PultView: View {
     }
 }
 
+/// Pfeil im runden Steuerkreuz: große Trefferfläche, Festhalten wiederholt alle 0,18 s.
+struct DpadArrow: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+    @State private var timer: Timer?
+    @State private var pressed = false
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 22, weight: .semibold))
+            .foregroundStyle(pressed ? Palette.accent : Palette.ink)
+            .frame(width: 64, height: 64)
+            .contentShape(Rectangle())
+            .onLongPressGesture(minimumDuration: 60, maximumDistance: 40, pressing: { down in
+                pressed = down
+                timer?.invalidate(); timer = nil
+                if down {
+                    action()
+                    timer = Timer.scheduledTimer(withTimeInterval: 0.18, repeats: true) { _ in Task { @MainActor in action() } }
+                }
+            }, perform: {})
+            .onDisappear { timer?.invalidate(); timer = nil }
+            .accessibilityElement()
+            .accessibilityLabel(label)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { action() }
+    }
+}
+
 /// Hohes Lautstärke-Rad (Pillenform): mit dem Daumen schieben = lauter/leiser; Plus/Minus an den Enden.
 /// Die echte Lautstärke liefern nicht alle Marken, darum zeigt das Feld die Änderung dieser Sitzung (ehrlich, kein Schein-Wert).
 struct VolumeWheel: View {
@@ -196,7 +243,7 @@ struct VolumeWheel: View {
                 ZStack {
                     VStack(spacing: 9) {
                         ForEach(0..<Int(geo.size.height / 10), id: \.self) { _ in
-                            Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 12)
+                            Rectangle().fill(Palette.tick).frame(height: 1.5).padding(.horizontal, 14)
                         }
                     }
                     Text(delta == 0 ? "±0" : (delta > 0 ? "+\(delta)" : "\(delta)"))

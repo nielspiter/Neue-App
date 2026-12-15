@@ -106,11 +106,14 @@ enum AppRecipe {
 /// EIN Akzent Signalgrün (Bereitschafts-LED, nur Lampe/OK/verbunden). Hell und dunkel. Alle Farben und Schriften nur hier.
 enum Palette {
     static let bg = dyn(0xF6F7F9, 0x0B0B0F)
-    static let card = dyn(0xFFFFFF, 0x16171C)
-    static let tint = dyn(0xEEF0F3, 0x1F2026)
+    static let card = dyn(0xFFFFFF, 0x1C1C1E)
+    static let tint = dyn(0xEEF0F3, 0x26262A)
     static let ink = dyn(0x0B0B0F, 0xF5F5F7)
-    static let sub = dyn(0x6B7280, 0x9CA3AF)
-    static let hair = dyn(0xECEDF0, 0x2A2B31)
+    /// Nebentexte (Blindtest e): neutrales Grau, nie kleiner als 13 pt.
+    static let sub = dyn(0x6B6B70, 0x9CA3AF)
+    static let hair = dyn(0xECEDF0, 0x2C2C2E)
+    /// Skalenstriche am Lautstärke-Rad (kräftiger als `hair`).
+    static let tick = dyn(0xC7C9CF, 0x4A4A50)
     /// Akzent: Signalgrün (Tönung für Flächen dahinter: `accentTint`).
     static let accent = dyn(0x087F55, 0x34D399)
     static let accentTint = dyn(0xE7F6EF, 0x0F2A20)

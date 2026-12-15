@@ -55,6 +55,16 @@ final class AppNav {
         case pult, tafel, apps, devices, me
         var id: String { rawValue }
         var titleKey: String { "tab.\(rawValue)" }
+        /// SF-Symbol der Menüleiste (Blindtest d).
+        var symbol: String {
+            switch self {
+            case .pult: "av.remote"
+            case .tafel: "square.grid.2x2"
+            case .apps: "play.rectangle.on.rectangle"
+            case .devices: "tv"
+            case .me: "person.crop.circle"
+            }
+        }
     }
     var tab: Tab = .pult
     var showKeyboard = false

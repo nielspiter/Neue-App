@@ -43,6 +43,7 @@
 "devices.pin.title" = "PIN del televisore";
 "devices.remove" = "Rimuovi";
 "devices.rename" = "Rinomina";
+"devices.actions" = "Azioni";
 "devices.rename.placeholder" = "ad es. Soggiorno";
 "devices.search" = "Cerca nel Wi-Fi";
 "devices.search.start" = "Avvia ricerca";

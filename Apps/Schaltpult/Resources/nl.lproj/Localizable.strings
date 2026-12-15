@@ -43,6 +43,7 @@
 "devices.pin.title" = "Pincode van de tv";
 "devices.remove" = "Verwijderen";
 "devices.rename" = "Wijzig naam";
+"devices.actions" = "Acties";
 "devices.rename.placeholder" = "bijv. Woonkamer";
 "devices.search" = "Wifi doorzoeken";
 "devices.search.start" = "Zoeken starten";

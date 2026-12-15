@@ -31,11 +31,6 @@ struct LabelResultView: View {
             VStack(alignment: .leading, spacing: 14) {
                 PageTitle(text: T("label.result.title"))
                 if isDemo { Text(T("label.demo")).font(StyleFont.text(15)).foregroundStyle(Palette.accent) }
-                if let image {
-                    Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 200)
-                        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
-                        .accessibilityHidden(true)
-                }
                 stamp
                 Panel {
                     fact(T("label.brand"), result.tvBrand?.name ?? (result.brand == "unknown" ? T("label.unknown") : result.brand.capitalized))
@@ -69,21 +64,35 @@ struct LabelResultView: View {
         .stellwerkBackground()
     }
 
-    /// Urteil groß in Klartext mit farbigem Punkt (statt Stempel, Projektstandard Design).
+    /// Kopf des Ergebnisses (Blindtest f): Vorschau des Typenschild-Fotos links, Haken bzw. Zeichen und Urteil in Klartext rechts.
     private var stamp: some View {
-        let pair: (key: String, color: Color) = switch result.verdict {
-        case .yes: ("label.verdict.yes", Palette.ok)
-        case .unsure: ("label.verdict.unsure", Palette.caution)
-        case .notYet: ("label.verdict.notYet", Palette.caution)
-        case .no: ("label.verdict.no", Palette.warn)
+        let v: (key: String, color: Color, symbol: String) = switch result.verdict {
+        case .yes: ("label.verdict.yes", Palette.ok, "checkmark.circle.fill")
+        case .unsure: ("label.verdict.unsure", Palette.caution, "questionmark.circle.fill")
+        case .notYet: ("label.verdict.notYet", Palette.caution, "clock.fill")
+        case .no: ("label.verdict.no", Palette.warn, "xmark.circle.fill")
         }
-        let key = pair.key, color = pair.color
-        return HStack(spacing: 10) {
-            Circle().fill(color).frame(width: 12, height: 12)
-            Text(T(key)).font(StyleFont.label(24)).foregroundStyle(Palette.ink)
+        return HStack(alignment: .center, spacing: 14) {
+            if let image {
+                Image(uiImage: image).resizable().scaledToFill()
+                    .frame(width: 96, height: 96)
+                    .clipShape(RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Image(systemName: v.symbol)
+                    .font(.system(size: 34, weight: .semibold))
+                    .foregroundStyle(v.color)
+                    .accessibilityHidden(true)
+                Text(T(v.key)).font(StyleFont.label(22)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 6)
+        .padding(16)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .shadow(color: Palette.shadow, radius: 8, y: 4)
         .accessibilityElement(children: .combine)
     }
 

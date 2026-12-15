@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Fünf Bereiche mit eigener Leiste unten (Wörter, grüner Punkt über dem aktiven Bereich, kein Kamera-Mittelknopf).
+/// Fünf Bereiche mit eigener Leiste unten (Symbol + Wort, aktiver Bereich grün und fett, kein Kamera-Mittelknopf).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(TVStore.self) private var store
@@ -38,15 +38,19 @@ struct RootView: View {
                 Button {
                     nav.tab = tab
                 } label: {
-                    VStack(spacing: 8) {
-                        Circle().fill(on ? Palette.accent : Color.clear).frame(width: 6, height: 6)
+                    // Symbol + Wort; aktiver Reiter in Signalgrün und fett (Blindtest d).
+                    VStack(spacing: 4) {
+                        Image(systemName: tab.symbol)
+                            .font(.system(size: 20, weight: on ? .semibold : .regular))
+                            .frame(height: 24)
                         Text(T(tab.titleKey))
-                            .font(StyleFont.label(14))
-                            .foregroundStyle(on ? Palette.ink : Palette.sub)
+                            .font(on ? StyleFont.label(13) : StyleFont.text(13))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
+                    .foregroundStyle(on ? Palette.accent : Palette.sub)
                     .frame(maxWidth: .infinity, minHeight: 56)
+                    .padding(.top, 6)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
