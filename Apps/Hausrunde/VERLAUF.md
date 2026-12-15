@@ -7,3 +7,4 @@
 | 14.12.2026 21:25 Wien | Konto 2 | (Wecker/Startauftrag) | Entwürfe fertig, blind zweitbewertet, Platz 1 fest; Übergabe an Teil 2 |
 - 14.12.2026 22:10 · Konto 2 (Teil 2) · Wecker „Stündliche Runde … nächsten Arbeitsschritt erledigen“ · App-Gerüst + alle 6 Bildschirme nach Platz 1, GPS-Aufzeichnung, Hausrunden-Erkennung, 8 Sprachen gebaut; CI-Lauf 49392460143 gestartet.
 - 14.12.2026 23:30 · Konto 2 (Teil 2) · Auftrag 22:55/23:00 „leicht und modern, kein Claude-Look“ · Stil Startnummer fiel durch; gebaute App auf Grundstil „Leicht“ umgestellt (Jost, #F4F6F9, #2F5BFF, Minze), neues Symbol; CI-Testfehler (Rundung) behoben, Lauf 49404645521.
+- 15.12.2026 03:15 · Konto 2 (Teil 2) · Wecker-Runde · CI grün; App-ID bei Apple angelegt; Frage an Inhaber: App-Eintrag in App Store Connect (für TestFlight).

@@ -26,8 +26,11 @@ Stand 14.12.2026 22:15 Wien. Zweig claude/laufen-leitbild (von claude/project-th
 - Style.swift neu: Grundstil „Leicht“ (Werte in SOLL.md 7d); Oswald entfernt, Jost Light ergänzt; neues App-Symbol (weiße Runde auf Blau, Minzpunkt).
 - CI: Lauf 1 (27d607ed) kompilierte, 2 Tests scheiterten an Rundung → behoben (bdc12f0c). Lauf 49404645521 (412b9b75) prüft Stil + Tests.
 
+## Stand 15.12. ca. 03:15
+- CI grün (Lauf 49404645521, 412b9b75). „Apple einrichten“ (49443711052): App-ID com.nielspiter.hausrunde angelegt; App-Eintrag in App Store Connect fehlt → Frage laufen-appstore-eintrag.json (cznay1).
+
 ## Nächste Schritte (Teil 2/3)
-1. CI-Lauf auswerten, Kompilierfehler beheben (Push ohne [skip ci]), bis grün.
+1. Sobald die Frage „Erledigt“ hat (koordination/projektseite/antworten/) oder „Apple einrichten“ den Eintrag meldet:
 2. TestFlight-Lauf (einmal am Tag): Workflow „TestFlight“ mit Ordner Hausrunde. Abo-IDs/App-ID in App Store Connect = Teil des Inhabers (docs/EINRICHTUNG.md).
 3. Noch offen im Bau: Sperrbildschirm-Anzeige (Live Activity), Apple Health (braucht Berechtigung in der App-ID → Hürde), Teilen als Bild mit Wohnungs-Schutzzone, Karte in der Auswertung.
 4. Marke (SOLL 19:40/19:50): internationaler Name + Logo mit Astra (Hürde Name), dann Anzeigename nur in texte/strings4.py INFO und Recipe.displayName ändern.
