@@ -5,7 +5,7 @@
  "zustaendig": "Konto 2",
  "leitbild": "Gauth (ByteDance; US 4,8 bei ca. 1,4 Mio. Bewertungen); Nachbar für Eltern: GradeUp",
  "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 11).",
- "aktualisiert": "2026-12-15 04:30 Wien",
+ "aktualisiert": "2026-12-15 07:40 Wien",
  "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Teil 2) (Konto 2)",
  "ampel": "gelb",
  "fortschritt": 47,
@@ -245,10 +245,10 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "ergebnis": "Store-Paket (Name, Untertitel, Werbetext, Stichwörter) in 8 Sprachen, Längen geprüft; Astra liest gegen",
+   "link": "Apps/Rotstift/STORE.md"
   },
   {
    "nr": 27,
