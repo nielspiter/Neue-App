@@ -1,0 +1,15 @@
+{
+ "id": "wandklar-ansprache",
+ "projekt": "wandklar",
+ "art": "entscheidung",
+ "frage": "Murento (früher Wandklar): Soll die App die Nutzer mit „du“ oder mit „Sie“ ansprechen?",
+ "warum": "Die App sagt bisher „du“, die Entwürfe sagten „Sie“. Zielgruppe sind Mieter und Eigentümer jeden Alters. Bis zu Ihrer Antwort bleibt es bei „du“.",
+ "optionen": [
+  "„du“ (wie bisher)",
+  "„Sie“"
+ ],
+ "empfehlung": 0,
+ "prio": 3,
+ "status": "offen",
+ "erstellt": "2026-12-15T03:05:00Z"
+}
