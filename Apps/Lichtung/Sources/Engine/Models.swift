@@ -201,4 +201,14 @@ struct DeletionResult: Identifiable, Equatable {
     let count: Int
     let area: AreaKind?
     let date: Date
+    /// Posten des Auszugs („Bordkarte VIE → BER −4 MB“).
+    var lines: [DeletionLine] = []
+    /// Was danach noch als Vorschlag übrig ist („Kann noch weg“).
+    var remaining: Int64 = 0
+}
+
+/// Ein Posten im Auszug der Bilanz.
+struct DeletionLine: Hashable {
+    let title: String
+    let bytes: Int64
 }

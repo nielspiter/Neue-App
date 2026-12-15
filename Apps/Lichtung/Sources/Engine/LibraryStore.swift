@@ -47,9 +47,9 @@ final class LibraryStore {
             if let r = report { passTrash = Array(r.passOrder.dropFirst(60).prefix(23).map(\.id)) }
         } else {
             ledger = Ledger.load()
-            passKept = Set(UserDefaults.standard.stringArray(forKey: Self.keptKey) ?? [])
             allowance = FreeAllowance.load()
             access = Self.currentAccess()
+            passKept = Set(UserDefaults.standard.stringArray(forKey: Self.keptKey) ?? [])
         }
     }
 
@@ -128,10 +128,44 @@ final class LibraryStore {
             ledger.save()
         }
         let removed = Set(ids)
+        let lines = Self.lines(for: unique, in: report)
         report?.remove(removed)
         passTrash.removeAll { removed.contains($0) }
-        lastDeletion = DeletionResult(bytes: bytes, count: unique.count, area: area, date: now)
+        lastDeletion = DeletionResult(bytes: bytes, count: unique.count, area: area, date: now,
+                                      lines: lines, remaining: report?.proposedBytes ?? 0)
         return true
+    }
+
+    /// Posten für den Auszug der Bilanz: abgelaufene Screenshots einzeln (bis 5), der Rest nach Art zusammengefasst,
+    /// größte zuerst.
+    static func lines(for items: [LibItem], in report: LibraryReport?) -> [DeletionLine] {
+        var single: [DeletionLine] = []
+        var groups: [String: (bytes: Int64, count: Int)] = [:]
+        var order: [String] = []
+        func add(_ title: String, _ bytes: Int64) {
+            if groups[title] == nil { order.append(title) }
+            groups[title, default: (0, 0)].bytes += bytes
+            groups[title, default: (0, 0)].count += 1
+        }
+        let sorted = items.sorted { $0.bytes > $1.bytes }
+        for item in sorted {
+            if let shot = report?.expired.first(where: { $0.id == item.id }) {
+                if single.count < 5 { single.append(DeletionLine(title: shot.displayTitle, bytes: item.bytes)) }
+                else { add(AreaKind.expired.title, item.bytes) }
+            } else if report?.series.contains(where: { s in s.members.contains { $0.id == item.id } }) == true {
+                add(AreaKind.series.title, item.bytes)
+            } else if report?.duplicates.contains(where: { g in g.extras.contains { $0.id == item.id } }) == true {
+                add(AreaKind.duplicates.title, item.bytes)
+            } else if item.isVideo {
+                add(T("balance.line.videos"), item.bytes)
+            } else if item.isScreenshot {
+                add(T("balance.line.screenshots"), item.bytes)
+            } else {
+                add(T("balance.line.photos"), item.bytes)
+            }
+        }
+        let grouped = order.map { t in DeletionLine(title: T("balance.line.count", t, groups[t]?.count ?? 0), bytes: groups[t]?.bytes ?? 0) }
+        return single + grouped.sorted { $0.bytes > $1.bytes }
     }
 
     /// Wie viele man diesen Monat noch gratis löschen kann.

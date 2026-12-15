@@ -18,6 +18,8 @@ enum Fmt {
     static func monthYear(_ date: Date) -> String { formatter("MMMMyyyy").string(from: date) }
     /// "Dezember"
     static func month(_ date: Date) -> String { formatter("MMMM").string(from: date) }
+    /// "Dez."
+    static func monthShort(_ date: Date) -> String { formatter("MMM").string(from: date) }
     /// "9:40"
     static func time(_ date: Date) -> String { formatter("Hm").string(from: date) }
     /// "14.12., 10:02"

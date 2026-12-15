@@ -140,5 +140,14 @@ enum DemoLibrary {
     }
 
     /// Beispiel-Löschung für das Bildschirmfoto der Bilanz (`-shotBalance YES`).
-    static let deletion = DeletionResult(bytes: 1_908_000_000, count: 132, area: nil, date: .now)
+    static var deletion: DeletionResult {
+        DeletionResult(bytes: 1_908_000_000, count: 132, area: nil, date: .now, lines: [
+            DeletionLine(title: T("balance.line.count", AreaKind.series.title, 118), bytes: 980_000_000),
+            DeletionLine(title: T("balance.line.count", T("balance.line.videos"), 2), bytes: 890_000_000),
+            DeletionLine(title: T("demo.concert"), bytes: 5_100_000),
+            DeletionLine(title: T("demo.boarding"), bytes: 4_200_000),
+            DeletionLine(title: T("demo.parcel"), bytes: 3_100_000),
+            DeletionLine(title: T("balance.line.count", AreaKind.expired.title, 9), bytes: 25_600_000),
+        ], remaining: 2_470_000_000)
+    }
 }
