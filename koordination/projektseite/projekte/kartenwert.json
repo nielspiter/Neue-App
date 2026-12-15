@@ -44,7 +44,7 @@
   "stand": "Testversion auf TestFlight. App auf den eigenen Stil „Grading-Etikett“ umgebaut (blind geprüft: klar andere App als der Marktführer, kein KI-Look); Prüflauf läuft, Astra-Abstimmung in der Warteschlange.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
-  "naechstes": "Prüflauf 49439670999 (Fehler aus 49410590692 behoben) abwarten, dann TestFlight; Blindtest Claude + Astra zum leichten Design.",
+  "naechstes": "TestFlight 49441023534 prüfen; Blindtest Claude + Astra zum leichten Design.",
   "niels_muss": "Nichts nötig; Testversion in der TestFlight-App ansehen, wenn Sie mögen. Vor der Einreichung: Ihr Ja (Frage auf der Seite).",
   "meilensteine": [
     {
@@ -580,10 +580,11 @@
     {
       "nr": 39,
       "titel": "Ergebnis Astra Runde 1 einbauen (Menü breiter Knopf, Ausgabe Frage für Frage, Etikett entschärft), Prüflauf, TestFlight",
-      "status": "laeuft",
+      "status": "erledigt",
       "datum": "2026-12-15",
       "stunden": 3,
-      "ergebnis": "Eingebaut (a04c7242) + Name Valtago (45d24a43); Prüflauf CI 49398886035 läuft, danach TestFlight."
+      "ergebnis": "Eingebaut, Prüflauf CI 49439670999 grün (15.12.), TestFlight-Lauf 49441023534 gestartet.",
+      "stunden_ist": 3
     },
     {
       "nr": 40,
