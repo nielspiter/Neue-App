@@ -53,7 +53,7 @@ s5 claude-v3 4,45 (2. claude-v4) · s6 astra-y 4,40 (2. astra-x) · s7 claude-v4
 Einwände beider, übernommen: Klappziffern und Kassenbon-Kanten raus (erledigt); „laut Auszug vom …“ statt Kurs-Anschein; erwartete Zahlungen
 klar „Schätzung nach Vorjahr – nicht erhalten“; Streuung nur mit Quelle und sichtbarem Anteil „offen“; kein „monatlich kündbar“ beim Jahresabo.
 
-## Runde 3 (angefragt)
+## Runde 3 (15.12.2026, ca. 02:50 UTC) – letzte Runde
 Astra `frage-prio-abstimmung-boerse-2` (Bilder `eingabe/design-boerse-abstimmung-3/`, Schlüssel `runde2/r3-schluessel.json`: A/B/C je Bildschirm).
 
 ## Eingebaut nach Runde 2 (15.12.2026, Teil 5)
@@ -65,3 +65,18 @@ Astra `frage-prio-abstimmung-boerse-2` (Bilder `eingabe/design-boerse-abstimmung
 - s2 Prüfmaske: unsichere Felder (fehlend, nur errechnet, Rechenprobe passt nicht) einzeln groß bestätigen („Stimmt so“ oder Zeile ändern),
   Speichern erst danach; Originalausschnitt als erkannte Zeile des Dokuments („Auf Ihrem Dokument steht: …“).
   Abweichung: Ausschnitt als Text statt Bildausschnitt (Bildausschnitt mit Rahmen aus der Texterkennung später möglich).
+
+Astra `frage-prio-abstimmung-boerse-2` (auf cznay1): **1A · 4B · 6A** = s1 astra-y, s4 astra-y, s6 astra-y.
+
+| Punkt | Ergebnis | Begründung |
+|---|---|---|
+| 1 Depot | **astra-y** – einig | Claude blind R2 Platz 1, Astra R3 Platz 1 |
+| 4 Position | **astra-y** (Patt aufgelöst) | Claude blind R2: claude-v5 4,65 / astra-y 4,55; Astra: astra-y in Entwurf und R3 Platz 1. Regel „höhere Summe beider Bewertungen“ (Rangsumme): astra-y 1+2 vor claude-v5 1+≥2 |
+| 6 Ausschüttungen | **astra-y** – einig | Claude blind R2 Platz 1, Astra R3 Platz 1 |
+
+Übernommene Korrekturen (Astra R3): Depot ohne „seit Kauf ±“ je Zeile, Quelle/Zeitraum bei Gebühren und Freistellung, „Freistellungsauftrag“,
+„Direkt bezahlte Gebühren“, Link „Auswertung“, dezenter Foto-Zugang. Position: Fragen „Was habe ich?“/„Was habe ich bezahlt?“, Entstehung des
+Bestands aus den Käufen mit Gebühr je Kauf, „Wert laut Depotauszug vom …“, Differenz nachrangig und „ohne Ausschüttungen“, keine Renditeprozente,
+„ausschüttend“ + bereits ausgezahlte Beträge. Ausschüttungen: Monatsliste (Wertpapier, Datum, netto, Steuer), „Netto gutgeschrieben · Stand …“,
+„Aus n erfassten Gutschriften“, Monate nach dem Stichtag „Noch nicht im Auszug“, Jahreswechsel mit Pfeilen, keine Prognose in dieser Ansicht
+(Schätzung nach Vorjahr entfällt hier).
