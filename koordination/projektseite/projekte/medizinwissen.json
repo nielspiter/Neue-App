@@ -9,7 +9,7 @@
  "von": "1 App-Programmierung › Medizin-Wissen (Konto 2)",
  "ampel": "gruen",
  "fortschritt": 55,
- "stand": "Design „Leicht · Klee“ v2.1 nach Blindtest eingebaut (Lernpuls, neue Antwortflächen, grünes App-Symbol); Prüflauf läuft; Astra-Gegenprüfung und Apple-App-Eintrag offen.",
+ "stand": "Design „Leicht · Klee“ v2.1 nach Blindtest eingebaut (Lernpuls, neue Antwortflächen, grünes App-Symbol); Prüflauf 49443708771 grün; Astra-Gegenprüfung und Apple-App-Eintrag offen.",
  "stand_datum": "2026-12-15",
  "naechstes": "Prüflauf grün → Astra-Ergebnis abstimmen → TestFlight nach App-Eintrag.",
  "niels_muss": "App-Eintrag „TintaTempo“ in App Store Connect anlegen (3 Minuten, Anleitung in der Frage).",
@@ -435,7 +435,7 @@
    "titel": "Design-Standard „leicht“ (23:25): Grundstil + alle Bildschirme umstellen, Blindtest, Astra-Abstimmung",
    "status": "in_arbeit",
    "datum": "2026-12-15",
-   "ergebnis": "Blindtest (2 Claude-Prüfer, 2 Runden) bestanden mit „Leicht · Klee“ v2.1 (Himmelblau war an Murento vergeben); eingebaut 15.12., Prüflauf läuft. Astra-Gegenprüfung offen.",
+   "ergebnis": "Blindtest (2 Claude-Prüfer, 2 Runden) bestanden mit „Leicht · Klee“ v2.1 (Himmelblau war an Murento vergeben); eingebaut 15.12., Prüflauf grün. Astra-Gegenprüfung offen.",
    "link": "Apps/MedizinWissen/entwuerfe/v2/BLINDTEST.md (claude/medizinwissen-leitbild)",
    "stunden": 3
   }
