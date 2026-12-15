@@ -188,3 +188,8 @@
 "returns.next.refundLate" = "Refund overdue – ask the shop";
 "returns.next.setDeadline" = "Add return deadline";
 "band.title" = "This week";
+"plus.title" = "What would you like to add?";
+"plus.shipment" = "Add parcel";
+"plus.shipment.sub" = "Scan the label or paste the number";
+"plus.return" = "Add return";
+"plus.return.sub" = "Keep track of deadline and amount";

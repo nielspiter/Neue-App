@@ -188,3 +188,8 @@
 "returns.next.refundLate" = "Erstattung überfällig – beim Shop nachfragen";
 "returns.next.setDeadline" = "Rücksendefrist eintragen";
 "band.title" = "Diese Woche";
+"plus.title" = "Was kommt dazu?";
+"plus.shipment" = "Paket hinzufügen";
+"plus.shipment.sub" = "Etikett scannen oder Nummer einfügen";
+"plus.return" = "Rücksendung eintragen";
+"plus.return.sub" = "Frist und Betrag merken";

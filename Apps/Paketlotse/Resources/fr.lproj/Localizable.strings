@@ -188,3 +188,8 @@
 "returns.next.refundLate" = "Remboursement en retard – contacte la boutique";
 "returns.next.setDeadline" = "Ajouter le délai de retour";
 "band.title" = "Cette semaine";
+"plus.title" = "Que voulez-vous ajouter ?";
+"plus.shipment" = "Ajouter un colis";
+"plus.shipment.sub" = "Scanner l’étiquette ou coller le numéro";
+"plus.return" = "Ajouter un retour";
+"plus.return.sub" = "Suivre le délai et le montant";

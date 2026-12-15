@@ -3,6 +3,7 @@
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 Zeiten: Uhr des Containers (die Steuerung schreibt teils etwa eine Stunde später).
 
+- 2026-12-15 04:35 Wien · Konto 2 · (Schritt) Astra-Runde-2-Punkt Plus · Ergebnis: ＋ öffnet ein helles Aktionsblatt (Paket hinzufügen / Rücksendung eintragen) mit feinen Symbolen, 8 Sprachen; Kamera-Schnellstart bleibt direkt.
 - 2026-12-15 03:54 Wien · Konto 2 · (Schritt) Prüflauf · Ergebnis: grün (Lauf 49446730036) mit Astra-Runde-2-Änderungen.
 - 2026-12-15 03:45 Wien · Konto 2 · Wecker + Astra Runde 2 · Ergebnis: Astra wählt unseren Entwurf „Leicht“ (7:1) und Pink; eingebaut: größere Beschriftungen, Dringlichkeit ohne Orange, „Datenschutz“ statt „Datenblatt“; offen für Runde 3: Plus-Aktionsblatt, Einstieg neu, Erinnerungen.
 - 2026-12-15 02:35 Wien · Konto 2 · (Schritt) Prüflauf · Ergebnis: grün (Lauf 49438438840) mit Blindtest-Verbesserungen (Paketdienst als Farbpunkt + Name, nur aktive Station beschriftet).

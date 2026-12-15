@@ -188,3 +188,8 @@
 "returns.next.refundLate" = "Reembolso em atraso – contacte a loja";
 "returns.next.setDeadline" = "Adicionar prazo de devolução";
 "band.title" = "Esta semana";
+"plus.title" = "O que quer adicionar?";
+"plus.shipment" = "Adicionar encomenda";
+"plus.shipment.sub" = "Ler a etiqueta ou colar o número";
+"plus.return" = "Adicionar devolução";
+"plus.return.sub" = "Guardar prazo e valor";

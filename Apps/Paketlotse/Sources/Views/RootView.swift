@@ -39,6 +39,15 @@ struct RootView: View {
                 AddShipmentView()
             }
         }
+        .sheet(isPresented: $nav.showPlus) {
+            PlusSheet(
+                addShipment: { nav.showPlus = false; openAddShipment() },
+                addReturn: { nav.showPlus = false; openAddReturn() }
+            )
+            .presentationDetents([.height(250)])
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(28)
+        }
         .environment(nav)
         .reviewPrompt(core: core, isBusy: nav.showAdd)
         .onAppear(perform: start)
@@ -52,7 +61,7 @@ struct RootView: View {
         HStack(spacing: 0) {
             tabButton(.shipments, "tab.shipments", "shippingbox", "shippingbox.fill", badge: 0)
             tabButton(.pickup, "tab.pickup", "building.2", "building.2.fill", badge: pickupCount)
-            Button(action: openAdd) {
+            Button { Haptics.tap(); nav.showPlus = true } label: {
                 Image(systemName: "plus")
                     .font(.system(size: 26, weight: .bold))
                     .foregroundStyle(Palette.onAccent)
@@ -103,24 +112,34 @@ struct RootView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
+    /// Direkt hinzufügen (Kamera-Schnellstart, Retouren-Bereich): ohne Aktionsblatt.
     private func openAdd() {
         core.wantsImmediateScan = false
-        if nav.tab == .returns {
-            guard Ledger.canAddReturn(openCount: returns.filter { $0.phase != .done }.count,
-                                      hasAccess: core.purchases.hasAccess) else {
-                core.isPaywallPresented = true
-                return
-            }
-            nav.addReturn = true
-            nav.showAdd = true
-            return
-        }
+        if nav.tab == .returns { openAddReturn() } else { openAddShipment() }
+    }
+
+    private func openAddShipment() {
         guard Ledger.canAdd(openCount: openCount, hasAccess: core.purchases.hasAccess) else {
             core.isPaywallPresented = true
             return
         }
         nav.addReturn = false
-        nav.showAdd = true
+        presentAdd()
+    }
+
+    private func openAddReturn() {
+        guard Ledger.canAddReturn(openCount: returns.filter { $0.phase != .done }.count,
+                                  hasAccess: core.purchases.hasAccess) else {
+            core.isPaywallPresented = true
+            return
+        }
+        nav.addReturn = true
+        presentAdd()
+    }
+
+    /// Das Aktionsblatt schließt erst; danach öffnet sich das Hinzufügen (zwei Blätter gleichzeitig gehen nicht).
+    private func presentAdd() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showAdd = true }
     }
 
     private func start() {
@@ -184,5 +203,43 @@ enum DemoData {
         shirt.refundedAt = day(-3)
         [dress, boots, shirt].forEach { context.insert($0) }
         try? context.save()
+    }
+}
+
+/// Aktionsblatt nach ＋: zwei klare Wege mit feinen Symbolen, hell und rund (DESIGN_STANDARD.md).
+struct PlusSheet: View {
+    let addShipment: () -> Void
+    let addReturn: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(T("plus.title")).font(Typo.head(20, .title3)).foregroundStyle(Palette.ink)
+                .padding(.bottom, 4)
+            row("barcode.viewfinder", T("plus.shipment"), T("plus.shipment.sub"), addShipment)
+                .accessibilityIdentifier("plusShipment")
+            row("arrow.uturn.backward", T("plus.return"), T("plus.return.sub"), addReturn)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.paper)
+    }
+
+    private func row(_ symbol: String, _ title: String, _ sub: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: symbol).font(.system(size: 20, weight: .regular)).foregroundStyle(Palette.accent)
+                    .frame(width: 28)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+                    Text(sub).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+            }
+            .padding(14)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
