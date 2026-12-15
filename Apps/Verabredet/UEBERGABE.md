@@ -120,3 +120,4 @@ Nächste Schritte (Reihenfolge nach „Stau zuerst“):
 - 02:20 Wien: Wochenblatt (`WeekView.swift`) im Stil E umgebaut (Vorlage `entwuerfe/v2/astra/stil-E-doppelpunkt.html`): Kopf Logo-Zeile + „Wochenblatt“ + Woche/Stadt
   + großer eigener Wochenzähler (neuer Text `week.left.caption`, 8 Sprachen), Tagesname mit Haarlinie, Pläne nach Uhrzeit sortiert, Uhrzeit 34 leicht in 104-pt-Spalte.
   Offen: übrige Bildschirme (Plan+Bewerben, Vorschlagen, Meine, Treffen, Echtheit, Ich, Bezahlseite) im Stil E + Astra-Varianten ≥ 2 je Bildschirm; Prüflauf 49440910331.
+- Astra-Auftrag `frage-design-verabredet-screens-2` (6 Bildschirme × ≥ 2 Varianten im Stil E) eingereiht. Danach: Claude-Varianten je Bildschirm + Blindprüfung, Platz 1 einbauen.
