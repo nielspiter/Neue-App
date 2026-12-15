@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2",
  "leitbild": "Co–Star (Vergleich: Nebula)",
  "kurz": "Neue App aus dem Branchenreport (aussortiert (4.3 Wahrsagen)).",
- "aktualisiert": "2026-12-15 03:30 Wien",
- "von": "1 App-Programmierung › Astrologie (Konto 2)",
+ "aktualisiert": "2026-12-15 06:00 Wien",
+ "von": "1 App-Programmierung › Astrologie (Teil 2, Konto 2)",
  "ampel": "gelb",
- "fortschritt": 18,
- "stand": "Name gewählt: Aspekta. Markenidee + Akzentfarbe (Mitternachtsblau) fertig, Symbole mit Astra in Abstimmung. Rechen-Kern fertig.",
- "stand_datum": "2026-12-14",
- "naechstes": "Name mit Astra abstimmen, dann Markenidee, Logo, 5 Grundstile und Bildschirm-Entwürfe; parallel App-Ordner und Horoskop-Rechnung bauen.",
+ "fortschritt": 30,
+ "stand": "App-Ordner Aspekta gebaut: Heute (Tagessatz mit Begründung), Horoskop-Kreis, Vergleiche, Himmel per Kamera, Foto-Tagebuch mit Muster-Bericht, Profil; 8 Sprachen; erster Cloud-Bau läuft.",
+ "stand_datum": "2026-12-15",
+ "naechstes": "Cloud-Bau grün machen, Astra-Symbol abholen und blind wählen, dann Grundstile und Bildschirm-Entwürfe nach Projektstandard.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -380,6 +380,17 @@
    "link": "Apps/Astrologie/Sources/Astro/Sky.swift (Zweig claude/astrologie-leitbild)",
    "stunden": 2,
    "stunden_ist": 1
+  },
+  {
+   "nr": 39,
+   "phase": "Bau",
+   "titel": "App-Ordner Aspekta (project.yml, 6 Bildschirme, Proxy-Rezept astrologie, 8 Sprachen)",
+   "status": "in Arbeit",
+   "datum": "2026-12-15",
+   "ergebnis": "Code + Proxy-Test grün (94/94), Übersetzungsprüfung grün; erster Cloud-Bau (Lauf 49455071383) läuft",
+   "link": "Apps/Astrologie (Zweig claude/astrologie-leitbild)",
+   "stunden": 4,
+   "stunden_ist": 2
   }
  ],
  "meilensteine": [
