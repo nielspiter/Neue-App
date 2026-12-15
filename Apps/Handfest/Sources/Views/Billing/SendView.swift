@@ -1,16 +1,19 @@
 import SwiftUI
 import PhotoCore
 
-/// Senden (Entwurf Senden-B1): PDF mit Betrag, Prüfliste der Pflichtangaben, Schalter „XRechnung (EN 16931)“,
-/// Hinweis auf den Steuerberater, ein Knopf zum Teilen. Danach „Als gesendet markieren“.
+/// Senden (Schlussfassung v2, s5): kleines Beleg-Blatt als Vorschau (mit „+ XML“), Betrag und Empfänger,
+/// Prüfliste als eine Karte („7 von 8“, fehlende Angabe rot mit Pfeil, Schalter XRechnung), Hinweis auf den Steuerberater.
+/// Unten nur EIN Hauptknopf (fehlende Angabe eintragen bzw. teilen; bei Überfälligkeit: erinnern) und der Textweg
+/// „Als gesendet markieren“. „Nur PDF teilen“ und die Vorschau liegen im „…“-Menü.
 struct SendView: View {
     @Environment(BillingStore.self) private var store
-    @Environment(\.theme) private var theme
     let documentID: UUID
     @AppStorage("handfest.sendXRechnung") private var withXRechnung = true
     @State private var files: [URL] = []
+    @State private var pdfOnly: [URL] = []
     @State private var showPreview = false
     @State private var showCompany = false
+    @State private var showAllChecks = false
     @State private var buyerReference = ""
     @FocusState private var buyerReferenceFocused: Bool
     @Environment(\.dismiss) private var dismiss
@@ -27,154 +30,88 @@ struct SendView: View {
         let company = store.issuer(for: doc)
         let isInvoice = doc.kind.isInvoice
         let checks = Checklist.check(doc, company: company).filter { isInvoice && withXRechnung ? true : !$0.eInvoiceOnly }
-        let okCount = checks.filter(\.ok).count
-        // Fehlt eine Pflichtangabe der E-Rechnung, wird keine XML-Datei erzeugt; der Hauptknopf führt zur Lücke (siehe unten).
+        // Fehlt eine Pflichtangabe der E-Rechnung, wird keine XML-Datei erzeugt; der Hauptknopf führt zur Lücke.
         let eInvoiceReady = Checklist.readyForEInvoice(doc, company: company)
         let shareXML = isInvoice && withXRechnung && eInvoiceReady
-        return List {
-            Section {
-                Button {
-                    showPreview = true
-                } label: {
-                    HStack(spacing: 14) {
-                        Image(systemName: "doc.richtext.fill")
-                            .font(.system(size: 34))
-                            .foregroundStyle(theme.accent)
-                            .frame(width: 56, height: 70)
-                            .background(theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(DocumentPDF.title(doc) + " " + doc.number).font(.headline).foregroundStyle(.primary)
-                            Text(doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name)
-                                .font(.subheadline).foregroundStyle(.secondary)
-                            Text(doc.totals.grossCents.euro).font(.title3.weight(.bold)).monospacedDigit().foregroundStyle(.primary)
-                        }
-                        Spacer()
-                        Image(systemName: "eye").foregroundStyle(.secondary)
-                    }
+        let blocked = isInvoice && withXRechnung && !eInvoiceReady
+        let overdue = isInvoice && DocumentStatus.of(doc) == .overdue
+        return ScrollView {
+            VStack(spacing: 0) {
+                Button { showPreview = true } label: {
+                    MiniSheet(doc: doc, company: company, showsXML: shareXML)
                 }
+                .buttonStyle(.plain)
                 .accessibilityHint(T("send.preview.hint"))
-            }
+                .padding(.top, 12)
 
-            Section {
-                ForEach(checks, id: \.key) { item in
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: item.ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                            .foregroundStyle(item.ok ? .green : .orange)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("check.\(item.key.rawValue)"))
-                            if !item.ok {
-                                Text(T("check.\(item.key.rawValue).fix")).font(.footnote).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
+                VStack(spacing: 4) {
+                    Text(T("send.headline", doc.totals.grossCents.euro, doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name))
+                        .font(.title3.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.center)
+                    Text(shareXML ? T("send.format.both") : T("send.format.pdf"))
+                        .font(.subheadline)
+                        .foregroundStyle(Palette.muted)
                 }
-                if isInvoice && withXRechnung && doc.buyerReference.isEmpty {
-                    HStack {
-                        TextField(T("send.buyerRef.placeholder"), text: $buyerReference)
-                            .focused($buyerReferenceFocused)
-                            .textInputAutocapitalization(.characters)
-                            .autocorrectionDisabled()
-                            .submitLabel(.done)
-                            .onSubmit { saveBuyerReference(doc) }
-                        Button(T("send.buyerRef.save")) { saveBuyerReference(doc) }
-                            .disabled(buyerReference.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-                }
-                if checks.contains(where: { !$0.ok && $0.key != .buyerReference }) {
-                    Button(T("send.fixCompany")) { showCompany = true }
-                }
-            } header: {
-                Text(T("send.checks", okCount, checks.count))
-            } footer: {
-                Text(T("send.advice"))
-            }
+                .padding(.top, 24)
 
-            if isInvoice {
-                Section {
-                    Toggle(isOn: $withXRechnung) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("send.xrechnung"))
-                            Text(T("send.xrechnung.sub")).font(.footnote).foregroundStyle(.secondary)
-                        }
-                    }
-                    .tint(theme.accent)
-                } footer: {
-                    if withXRechnung && !eInvoiceReady {
-                        Text(T("send.xrechnung.incomplete"))
-                    }
-                }
-            }
+                checkCard(doc, checks: checks, isInvoice: isInvoice)
+                    .padding(.top, 24)
 
-            Section {
-                if files.isEmpty {
-                    ProgressView().frame(maxWidth: .infinity)
-                } else if isInvoice && withXRechnung && !eInvoiceReady {
-                    // Astra Runde 2 (Einwand „hoch“ 1): die gewählte E-Rechnung bleibt gewählt. Der Hauptknopf führt zur fehlenden
-                    // Angabe; „Nur PDF teilen“ ist eine bewusste zweite Wahl, kein stiller Ersatz.
-                    Button {
-                        fixMissing(doc, checks: checks)
-                    } label: {
-                        Label(T("send.fixMissing"), systemImage: "exclamationmark.triangle")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.primary)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-                    .listRowBackground(Color.clear)
-                    ShareLink(items: files) {
-                        Text(T("send.share.pdfOnly")).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.secondary)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-                    .listRowBackground(Color.clear)
-                } else {
-                    ShareLink(items: files) {
-                        Label(shareXML ? T("send.share.both") : T("send.share.pdf"), systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.primary)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-                    .listRowBackground(Color.clear)
-                }
+                Text(T("send.advice.short"))
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 4)
+                    .padding(.top, 12)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .background(Palette.canvas.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 6) {
+                mainButton(doc, checks: checks, company: company, blocked: blocked, overdue: overdue, shareXML: shareXML)
                 if let sent = doc.sentAt {
-                    Label(T("send.sentOn", sent.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale))), systemImage: "checkmark.seal.fill")
-                        .foregroundStyle(.green)
+                    Text(T("send.sentOn", sent.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale))))
+                        .font(.subheadline)
+                        .foregroundStyle(Palette.limeInk)
+                        .frame(minHeight: 44)
                 } else {
-                    Button {
-                        store.markSent(doc.id)
-                    } label: {
-                        Text(T("send.markSent")).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.secondary)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-                    .listRowBackground(Color.clear)
-                }
-            } footer: {
-                Text(T("send.footer"))
-            }
-
-            if isInvoice, DocumentStatus.of(doc) == .overdue, !files.isEmpty {
-                Section {
-                    ShareLink(items: files,
-                              subject: Text(T("reminder.subject", doc.number)),
-                              message: Text(reminderText(doc, company: company))) {
-                        Label(T("reminder.share"), systemImage: "bell.badge")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.secondary)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-                    .listRowBackground(Color.clear)
-                } header: {
-                    Text(T("reminder.title"))
-                } footer: {
-                    Text(T("reminder.footer"))
+                    Button(T("send.markSentLong")) { store.markSent(doc.id) }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Palette.ink)
+                        .buttonStyle(.plain)
+                        .frame(minHeight: 44)
                 }
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .background(Palette.canvas.opacity(0.96).ignoresSafeArea())
         }
         .navigationTitle(T("send.title"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button(T("editor.preview"), systemImage: "doc.richtext") { showPreview = true }
+                    if !pdfOnly.isEmpty {
+                        ShareLink(items: pdfOnly) { Label(T("send.share.pdfOnly"), systemImage: "doc") }
+                    }
+                    if overdue, !files.isEmpty {
+                        ShareLink(items: files) { Label(shareXML ? T("send.share.both") : T("send.share.pdf"), systemImage: "square.and.arrow.up") }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .foregroundStyle(Palette.ink)
+                        .accessibilityLabel(T("editor.more"))
+                }
+            }
+        }
         .task(id: FileKey(doc: doc, company: company, xml: shareXML)) {
             files = SendFiles.write(doc: doc, company: company, includeXML: shareXML)
+            pdfOnly = files.filter { $0.pathExtension.lowercased() == "pdf" }
         }
         .sheet(isPresented: $showPreview) {
             PDFPreviewSheet(doc: doc, company: company)
@@ -184,13 +121,140 @@ struct SendView: View {
         }
     }
 
-    /// Führt zur ersten fehlenden Angabe: Käuferreferenz hier, Firmendaten im Firmenblatt, sonst zurück ins Formular.
-    private func fixMissing(_ doc: BillingDocument, checks: [ChecklistItem]) {
-        let missing = Set(checks.filter { !$0.ok }.map(\.key))
+    // MARK: Prüfliste als eine Karte
+
+    private func checkCard(_ doc: BillingDocument, checks: [ChecklistItem], isInvoice: Bool) -> some View {
+        let missing = checks.filter { !$0.ok }
+        return VStack(spacing: 0) {
+            Button {
+                withAnimation(.snappy) { showAllChecks.toggle() }
+            } label: {
+                HStack {
+                    Text(T("send.checks.title")).foregroundStyle(Palette.ink)
+                    Spacer()
+                    Text(T("send.checks.count", checks.count - missing.count, checks.count))
+                        .font(.body.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink)
+                    Image(systemName: showAllChecks ? "chevron.up" : "chevron.down")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Palette.faint)
+                }
+                .padding(.vertical, 16)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(showAllChecks ? T("offers.collapse") : T("offers.expand"))
+
+            if showAllChecks {
+                ForEach(checks, id: \.key) { item in
+                    divider
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: item.ok ? "checkmark" : "exclamationmark")
+                            .font(.footnote.weight(.bold))
+                            .foregroundStyle(item.ok ? Palette.limeInk : Palette.alert)
+                            .frame(width: 16)
+                        Text(T("check.\(item.key.rawValue)"))
+                            .font(.subheadline)
+                            .foregroundStyle(item.ok ? Palette.muted : Palette.alert)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, 10)
+                    .accessibilityElement(children: .combine)
+                }
+            } else if let first = missing.first {
+                divider
+                Button { fix(first.key) } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("send.missingItem", T("check.\(first.key.rawValue)")))
+                                .foregroundStyle(Palette.alert)
+                                .multilineTextAlignment(.leading)
+                            Text(T("check.\(first.key.rawValue).fix"))
+                                .font(.subheadline)
+                                .foregroundStyle(Palette.muted)
+                                .multilineTextAlignment(.leading)
+                            if missing.count > 1 {
+                                Text(T("send.moreMissing", missing.count - 1))
+                                    .font(.footnote)
+                                    .foregroundStyle(Palette.muted)
+                            }
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right").foregroundStyle(Palette.faint)
+                    }
+                    .padding(.vertical, 14)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+
+            if isInvoice && withXRechnung && doc.buyerReference.isEmpty && (buyerReferenceFocused || missing.first?.key == .buyerReference) {
+                divider
+                HStack {
+                    TextField(T("send.buyerRef.placeholder"), text: $buyerReference)
+                        .focused($buyerReferenceFocused)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .onSubmit { saveBuyerReference(doc) }
+                    Button(T("send.buyerRef.save")) { saveBuyerReference(doc) }
+                        .font(.subheadline.weight(.semibold))
+                        .disabled(buyerReference.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                .padding(.vertical, 12)
+            }
+
+            if isInvoice {
+                divider
+                Toggle(T("send.xrechnung.attach"), isOn: $withXRechnung)
+                    .tint(AppRecipe.ink)
+                    .foregroundStyle(Palette.ink)
+                    .padding(.vertical, 12)
+            }
+        }
+        .padding(.horizontal, 20)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .shadow(color: .black.opacity(0.04), radius: 8, y: 2)
+    }
+
+    private var divider: some View {
+        Rectangle().fill(Palette.line).frame(height: 1).padding(.horizontal, -20)
+    }
+
+    // MARK: Hauptknopf
+
+    @ViewBuilder
+    private func mainButton(_ doc: BillingDocument, checks: [ChecklistItem], company: Company,
+                            blocked: Bool, overdue: Bool, shareXML: Bool) -> some View {
+        if files.isEmpty {
+            ProgressView().frame(maxWidth: .infinity, minHeight: 54)
+        } else if blocked, let first = checks.first(where: { !$0.ok }) {
+            // Astra Runde 2: die gewählte E-Rechnung bleibt gewählt; der Hauptknopf führt zur fehlenden Angabe.
+            Button(first.key == .buyerReference ? T("send.fixBuyerRef") : T("send.fixMissing")) { fix(first.key) }
+                .buttonStyle(InkPillStyle())
+        } else if overdue {
+            ShareLink(items: files,
+                      subject: Text(T("reminder.subject", doc.number)),
+                      message: Text(reminderText(doc, company: company))) {
+                Text(T("reminder.share"))
+            }
+            .buttonStyle(InkPillStyle())
+        } else {
+            ShareLink(items: files) {
+                Text(shareXML ? T("send.share.both") : T("send.share.pdf"))
+            }
+            .buttonStyle(InkPillStyle())
+        }
+    }
+
+    /// Führt zu einer fehlenden Angabe: Käuferreferenz hier, Firmendaten im Firmenblatt, sonst zurück ins Formular.
+    private func fix(_ key: ChecklistItem.Key) {
         let companyKeys: Set<ChecklistItem.Key> = [.sellerName, .sellerAddress, .sellerTaxID, .sellerEmail, .sellerContact, .iban]
-        if missing.contains(.buyerReference) {
+        if key == .buyerReference {
             buyerReferenceFocused = true
-        } else if !missing.isDisjoint(with: companyKeys) {
+        } else if companyKeys.contains(key) {
             showCompany = true
         } else {
             dismiss()
@@ -204,6 +268,7 @@ struct SendView: View {
         updated.buyerReference = value
         store.save(updated)
         buyerReference = ""
+        buyerReferenceFocused = false
     }
 
     /// Freundliche Zahlungserinnerung (Leitbild K4) mit Nummer, Datum, offenem Betrag und Firmenname.
@@ -216,6 +281,67 @@ struct SendView: View {
         let doc: BillingDocument
         let company: Company
         let xml: Bool
+    }
+}
+
+/// Kleines Beleg-Blatt als Vorschau (immer hell wie Papier, ohne Schatten-Effekte).
+struct MiniSheet: View {
+    let doc: BillingDocument
+    let company: Company
+    let showsXML: Bool
+
+    var body: some View {
+        let locale = LanguageSettings.shared.locale
+        let items = doc.items.filter { !$0.isSuggestion }
+        VStack(alignment: .leading, spacing: 0) {
+            Text(company.party.name.isEmpty ? " " : company.party.name)
+                .font(.system(size: 11, weight: .semibold))
+            Text(DocumentPDF.title(doc) + " " + doc.number + " · " + doc.issueDate.formatted(.dateTime.day().month(.twoDigits).year().locale(locale)))
+                .font(.system(size: 8))
+                .foregroundStyle(Color(hex: 0xA1A7B0))
+                .padding(.top, 2)
+            Text(DocumentPDF.lines(doc.customer))
+                .font(.system(size: 8))
+                .foregroundStyle(Color(hex: 0x6B7280))
+                .lineLimit(3)
+                .padding(.top, 12)
+            Rectangle().fill(Color(hex: 0xE8EAEE)).frame(height: 1).padding(.vertical, 10)
+            ForEach(items.prefix(4)) { item in
+                HStack {
+                    Text(item.title).lineLimit(1)
+                    Spacer(minLength: 4)
+                    Text(Input.text(cents: item.netCents)).monospacedDigit()
+                }
+                .font(.system(size: 8))
+                .padding(.bottom, 2)
+            }
+            HStack {
+                Text(T("sum.total"))
+                Spacer()
+                Text(doc.totals.grossCents.euro).monospacedDigit()
+            }
+            .font(.system(size: 9, weight: .semibold))
+            .padding(.top, 8)
+            Spacer(minLength: 8)
+            if showsXML {
+                HStack {
+                    Spacer()
+                    Text("+ XML")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 4)
+                        .background(Color(hex: 0x0B0B0F), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                }
+            }
+        }
+        .foregroundStyle(Color(hex: 0x0B0B0F))
+        .padding(14)
+        .frame(width: 150, height: 200, alignment: .topLeading)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .shadow(color: .black.opacity(0.08), radius: 10, y: 3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(DocumentPDF.title(doc) + " " + doc.number)
     }
 }
 

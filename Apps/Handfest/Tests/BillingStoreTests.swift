@@ -121,6 +121,8 @@ final class BillingStoreTests: XCTestCase {
         store.markPaid(invoice.id, date: date(2026, 12, 5))
         XCTAssertEqual(DocumentStatus.of(try XCTUnwrap(store.document(invoice.id)), today: date(2026, 12, 6)), .paid)
         XCTAssertEqual(store.paidThisYear(today: date(2026, 12, 6)), 21_420)
+        XCTAssertEqual(store.paidThisMonth(today: date(2026, 12, 20)), 21_420, "Start › Zuletzt bezahlt: Summe im Monat")
+        XCTAssertEqual(store.paidThisMonth(today: date(2027, 1, 2)), 0)
     }
 
     func testPersistsToFileAndReloads() throws {

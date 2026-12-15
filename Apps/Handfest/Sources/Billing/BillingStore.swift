@@ -306,6 +306,14 @@ final class BillingStore {
         return (open, overdue)
     }
 
+    /// Bezahlte Beträge im laufenden Monat (Start › „Zuletzt bezahlt“).
+    func paidThisMonth(today: Date = .now) -> Int {
+        let cal = Calendar.current
+        return data.documents.filter(\.kind.isInvoice).flatMap(\.payments)
+            .filter { cal.isDate($0.date, equalTo: today, toGranularity: .month) }
+            .reduce(0) { $0 + $1.amountCents }
+    }
+
     /// Bezahlte Beträge im laufenden Jahr (Mehr › Übersicht).
     func paidThisYear(today: Date = .now) -> Int {
         let year = Calendar.current.component(.year, from: today)

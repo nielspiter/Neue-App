@@ -34,6 +34,26 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
     Handfest nicht gibt (kein `DataSheetTests`) → 0 echte Treffer.
 - Netz: `apps.apple.com`, `invoicesimple.com`, `download.swift.org` gesperrt; kein Swift-Compiler in der Umgebung.
 
+## Stand Teil 6 (Konto 2, 15.12.2026 ca. 04:30 Wien) – NEUESTER STAND
+- Besitzer: Teil 6, Sitzung session_017o49zATEegrG3oKcr4Barw, Wecker trig_01VfgtW8Wd16d9aXB5BpZ7Q3 (Teil-5-Wecker abgeschaltet).
+- **Schlussfassung v2 in SwiftUI umgesetzt (Schritte 1–6, noch NICHT kompiliert):**
+  - Farben zentral: `AppRecipe.Palette` in `Sources/Recipe.swift` (canvas, card, line, muted, faint, alert, limeSoft, limeInk, ink; hell/dunkel).
+  - Bausteine `Views/Billing/MetrivaParts.swift`: `BigAmount` (leichte Zahl + Limetten-Strich), `GroupTitle`, `LedgerRow` (Liste ohne Karte),
+    `OutlinePillStyle`, `InkPillStyle`, `LimeSoftStyle`, `.softCard()`, `StatusDotLabel` (Punkt + Wort, „abgerechnet“ mit Haken).
+  - Start (`InvoiceListView`): Summe + `AmountBar` + Legende, Gruppen Überfällig/Offen/Zuletzt bezahlt (5, Monatssumme `paidThisMonth`).
+  - Angebote (`OfferListView`): Karte „dran“ (angenommen & nicht abgerechnet, sonst neuestes gesendetes) mit Umwandeln + „Erst 30 % Abschlag“,
+    darunter „Alle Angebote“; Filter-Leiste entfällt (Suche bleibt).
+  - Neu (`NewDocumentSheet`): zwei Karten mit nächster Nummer, „Zuletzt: …“.
+  - Rechnung (`DocumentEditorView`): Kundenkarte (Leistung/Zahlbar in), Positionen-Liste (Kontextmenü: übernehmen/löschen), „+ Position
+    hinzufügen“ + „oder aus Artikeln“, hellgrüner Foto-Knopf, Summen ohne Karte, unten „Weiter zum Senden“; Angaben/Notiz/Fotos/Zahlungen
+    eine Ebene tiefer (`DocumentDetailsSheet`, `PaymentsView`). Vorschau oben rechts, „…“ mit Duplizieren/Löschen.
+  - Senden (`SendView`): `MiniSheet` mit „+ XML“, Prüfkarte (n von m, erste Lücke rot, aufklappbar), Schalter „XRechnung beilegen“, EIN Hauptknopf
+    (Lücke eintragen / teilen / bei Überfälligkeit erinnern), Textweg „Schon verschickt? …“, „Nur PDF teilen“ im „…“-Menü.
+  - Mehr: Briefkopf als Blatt mit Raster (Steuernummer, USt-IdNr., Zahlungsziel, Kleinunternehmer, IBAN); Rest unverändert (Kern-Einstellungen).
+  - 42 neue Texte in 8 Sprachen (`check_strings.py` OK).
+- Offen: Prüflauf (Bau + Tests) für diesen Stand, Fehler beheben; dann s7 „Auftrag im Verlauf“ (neue Ansicht Kunde → Auftrag mit Zeitleiste);
+  dann `CURRENT_PROJECT_VERSION` 3 + TestFlight. XRechnung mit KoSIT-Prüfer weiter offen (siehe unten).
+
 ## Für Teil 6 (Konto 2) – ZUERST LESEN (Stand 15.12.2026 ca. 03:15 Wien)
 - Du bist Besitzer: `koordination/projektseite/projekte/handfest.json` → `besitzer` auf deine Sitzung umschreiben, Wecker übernehmen.
   Dein Wecker: **trig_01VfgtW8Wd16d9aXB5BpZ7Q3** (stündlich :37, schon auf deine Sitzung session_017o49zATEegrG3oKcr4Barw gestellt). Der alte Wecker von

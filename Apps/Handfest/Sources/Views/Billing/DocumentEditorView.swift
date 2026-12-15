@@ -2,12 +2,13 @@ import SwiftUI
 import PDFKit
 import PhotoCore
 
-/// Rechnung oder Angebot schreiben (Entwurf Rechnung-B1): ein Formular wie beim Leitbild,
-/// unten „Vorschau“ und „Weiter zum Senden“. Änderungen werden sofort gesichert.
+/// Rechnung oder Angebot schreiben (Schlussfassung v2, s2): oben Nummer und „Vorschau“, Kundenkarte mit Leistung und
+/// Zahlungsziel, Positionen als Liste ohne Karte, „+ Position hinzufügen“ als Zeile, „Positionen aus Foto vorschlagen“
+/// als hellgrüner Knopf, Summen ohne Karte mit großer leichter Zahl, unten ein schwarzer Knopf „Weiter zum Senden“.
+/// Seltene Angaben (Nummer, Daten, Rabatt, Notiz, Fotos, Zahlungen) liegen eine Ebene tiefer. Änderungen werden sofort gesichert.
 struct DocumentEditorView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     let documentID: UUID
 
@@ -18,13 +19,13 @@ struct DocumentEditorView: View {
     @State private var showScan = false
     @State private var showPreview = false
     @State private var showSend = false
-    @State private var showPayment = false
+    @State private var showDetails = false
     @State private var confirmDelete = false
 
     var body: some View {
         Group {
             if let binding = Binding($doc) {
-                form(binding)
+                editor(binding)
             } else {
                 ProgressView()
             }
@@ -41,62 +42,54 @@ struct DocumentEditorView: View {
         }
         .onDisappear {
             // Ein nie ausgefülltes neues Dokument nicht als leere Leiche liegen lassen.
-            if !showSend, !showScan, let doc, doc.items.isEmpty, doc.customer.name.isEmpty, doc.sentAt == nil { store.delete(doc.id) }
+            if !showSend, !showScan, !showDetails, let doc, doc.items.isEmpty, doc.customer.name.isEmpty, doc.sentAt == nil {
+                store.delete(doc.id)
+            }
         }
     }
 
-    private func form(_ doc: Binding<BillingDocument>) -> some View {
+    private func editor(_ doc: Binding<BillingDocument>) -> some View {
         let value = doc.wrappedValue
-        return Form {
-            if value.kind == .offer { offerActions(value) }
-            customerSection(doc)
-            detailsSection(doc)
-            itemsSection(doc)
-            Section(T("editor.discount")) {
-                Stepper(value: Binding(get: { doc.wrappedValue.discountBasisPoints / 100 },
-                                       set: { doc.wrappedValue.discountBasisPoints = $0 * 100 }), in: 0...50) {
-                    Text(T("editor.discount.value", doc.wrappedValue.discountBasisPoints / 100))
-                }
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if value.kind == .offer { offerActions(value).padding(.bottom, 16) }
+                customerCard(doc)
+                itemsBlock(doc)
+                photoButton
+                    .padding(.top, 22)
+                totalsBlock(value)
+                    .padding(.top, 24)
+                moreBlock(doc)
+                    .padding(.top, 20)
             }
-            totalsSection(value)
-            Section(T("editor.note")) {
-                TextField(T("editor.note.placeholder"), text: doc.note, axis: .vertical)
-                    .lineLimit(2...6)
-            }
-            AttachmentsSection(doc: doc)
-            if value.kind.isInvoice { paymentsSection(value) }
-            Section {
-                Button {
-                    showPreview = true
-                } label: {
-                    Label(T("editor.preview"), systemImage: "doc.richtext")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.secondary)
-                .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-                .listRowBackground(Color.clear)
-                Button {
-                    showSend = true
-                } label: {
-                    Label(T("editor.toSend"), systemImage: "paperplane.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.primary)
-                .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-                .listRowBackground(Color.clear)
-            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
-        .navigationTitle(value.kind.title + " " + value.number)
+        .background(Palette.canvas.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom) {
+            Button(T("editor.toSend")) { showSend = true }
+                .buttonStyle(InkPillStyle())
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+                .padding(.bottom, 8)
+                .background(Palette.canvas.opacity(0.96).ignoresSafeArea())
+        }
+        .navigationTitle(value.number)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button(T("editor.preview")) { showPreview = true }
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Palette.ink)
                 Menu {
                     Button(T("editor.duplicate"), systemImage: "plus.square.on.square") {
                         if let copy = store.duplicate(value.id) { navigator.open(copy) }
                     }
                     Button(T("editor.delete"), systemImage: "trash", role: .destructive) { confirmDelete = true }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Image(systemName: "ellipsis")
+                        .foregroundStyle(Palette.ink)
                         .accessibilityLabel(T("editor.more"))
                 }
             }
@@ -137,10 +130,8 @@ struct DocumentEditorView: View {
         .sheet(isPresented: $showPreview) {
             PDFPreviewSheet(doc: value, company: store.issuer(for: value))
         }
-        .sheet(isPresented: $showPayment) {
-            PaymentSheet(dueCents: value.totals.dueCents) { payment in
-                doc.wrappedValue.payments.append(payment)
-            }
+        .sheet(isPresented: $showDetails) {
+            DocumentDetailsSheet(doc: doc)
         }
         .navigationDestination(isPresented: $showSend) {
             SendView(documentID: value.id)
@@ -168,213 +159,273 @@ struct DocumentEditorView: View {
 
     // MARK: Abschnitte
 
+    /// Angebot: Umwandeln als Hauptknopf, Abschlag und Duplizieren als Textwege, Antwort des Kunden als Menü.
     private func offerActions(_ offer: BillingDocument) -> some View {
-        Section {
-            Button {
+        VStack(alignment: .leading, spacing: 4) {
+            Button(T("offer.convert")) {
                 if let invoice = store.convertToInvoice(offer.id) {
                     self.doc = store.document(offer.id)
                     navigator.open(invoice)
                 }
-            } label: {
-                Label(T("offer.convert"), systemImage: "arrow.right.doc.on.clipboard")
-                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.primary)
+            .buttonStyle(InkPillStyle())
             .disabled(offer.items.filter { !$0.isSuggestion }.isEmpty)
-            .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-            .listRowBackground(Color.clear)
-            HStack(spacing: 10) {
-                Button {
+            HStack {
+                Button(T("offer.partialFirst")) {
                     if let invoice = store.partialInvoice(from: offer.id, basisPoints: 3000) {
                         self.doc = store.document(offer.id)
                         navigator.open(invoice)
                     }
-                } label: {
-                    Text(T("offer.partial30")).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.secondary)
                 .disabled(offer.totals.grossCents <= 0)
-                Button {
-                    if let copy = store.duplicate(offer.id) { navigator.open(copy) }
-                } label: {
-                    Text(T("editor.duplicate")).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.secondary)
-            }
-            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 8, trailing: 0))
-            .listRowBackground(Color.clear)
-            Picker(T("offer.decision"), selection: Binding(
-                get: { offer.decision?.rawValue ?? "open" },
-                set: { store.setDecision(OfferDecision(rawValue: $0), for: offer.id); self.doc = store.document(offer.id) }
-            )) {
-                Text(T("ofilter.open")).tag("open")
-                Text(T("ofilter.accepted")).tag("accepted")
-                Text(T("ofilter.declined")).tag("declined")
-            }
-        } footer: {
-            Text(T("offer.convert.footer"))
-        }
-    }
-
-    private func customerSection(_ doc: Binding<BillingDocument>) -> some View {
-        Section(T("editor.customer")) {
-            Button {
-                showCustomerPicker = true
-            } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(doc.wrappedValue.customer.name.isEmpty ? T("editor.customer.choose") : doc.wrappedValue.customer.name)
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(doc.wrappedValue.customer.name.isEmpty ? theme.accent : .primary)
-                        let address = DocumentPDF.lines(doc.wrappedValue.customer)
-                            .components(separatedBy: "\n").dropFirst().joined(separator: ", ")
-                        if !address.isEmpty {
-                            Text(address).font(.footnote).foregroundStyle(.secondary)
-                        }
-                    }
-                    Spacer()
-                    Image(systemName: "person.crop.circle.badge.plus")
-                        .foregroundStyle(theme.accent)
-                }
-            }
-            if !doc.wrappedValue.customer.name.isEmpty {
-                NavigationLink(T("editor.customer.edit")) {
-                    Form { PartyFields(party: doc.customer, showsTax: true) }
-                        .navigationTitle(T("editor.customer"))
-                }
-            }
-        }
-    }
-
-    private func detailsSection(_ doc: Binding<BillingDocument>) -> some View {
-        let isInvoice = doc.wrappedValue.kind.isInvoice
-        let d = doc.wrappedValue
-        let fmt = Date.FormatStyle.dateTime.day().month(.twoDigits).year().locale(LanguageSettings.shared.locale)
-        let head = [d.number, d.issueDate.formatted(fmt),
-                    d.dueDate.map { (isInvoice ? T("editor.due") : T("editor.validUntil")) + " " + $0.formatted(fmt) }]
-            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-        return Section {
-            // Belegkopf als eine offene Datenzeile (Astra Runde 1): Nummer, Datum, Ziel auf einen Blick.
-            Text(head)
-                .font(.footnote.weight(.semibold).monospacedDigit())
-                .lineLimit(2)
-                .accessibilityLabel(head)
-            HStack {
-                Text(T("editor.number"))
                 Spacer()
-                TextField(T("editor.number"), text: doc.number)
-                    .multilineTextAlignment(.trailing)
-                    .autocorrectionDisabled()
+                Picker(T("offer.decision"), selection: Binding(
+                    get: { offer.decision?.rawValue ?? "open" },
+                    set: { store.setDecision(OfferDecision(rawValue: $0), for: offer.id); self.doc = store.document(offer.id) }
+                )) {
+                    Text(T("ofilter.open")).tag("open")
+                    Text(T("ofilter.accepted")).tag("accepted")
+                    Text(T("ofilter.declined")).tag("declined")
+                }
+                .pickerStyle(.menu)
+                .tint(Palette.ink)
             }
-            DatePicker(T("editor.date"), selection: doc.issueDate, displayedComponents: .date)
-            if isInvoice {
-                DatePicker(T("editor.serviceDate"), selection: dateBinding(doc, \.serviceDate), displayedComponents: .date)
-            }
-            DatePicker(isInvoice ? T("editor.due") : T("editor.validUntil"), selection: dateBinding(doc, \.dueDate), displayedComponents: .date)
-            TextField(T("editor.reference"), text: doc.buyerReference)
-                .autocorrectionDisabled()
-        } header: {
-            Text(T("editor.details"))
-        } footer: {
-            Text(T("editor.reference.footer"))
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Palette.ink)
+            .buttonStyle(.plain)
+            .frame(minHeight: 44)
+            Text(T("offer.convert.footer"))
+                .font(.footnote)
+                .foregroundStyle(Palette.muted)
         }
     }
 
-    private func itemsSection(_ doc: Binding<BillingDocument>) -> some View {
-        Section {
-            ForEach(doc.wrappedValue.items) { item in
-                Button {
-                    editingItem = item
-                } label: {
-                    LineItemRow(item: item, isSmallBusiness: store.company.isSmallBusiness)
+    /// Kundenkarte: Name und Anschrift, darunter zwei Angaben (Leistung, Zahlbar in / Gültig bis).
+    private func customerCard(_ doc: Binding<BillingDocument>) -> some View {
+        let d = doc.wrappedValue
+        let address = DocumentPDF.lines(d.customer).components(separatedBy: "\n").dropFirst().joined(separator: ", ")
+        let locale = LanguageSettings.shared.locale
+        let short = Date.FormatStyle.dateTime.day().month(.abbreviated).locale(locale)
+        return VStack(alignment: .leading, spacing: 0) {
+            Button { showCustomerPicker = true } label: {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(d.customer.name.isEmpty ? T("editor.customer.choose") : d.customer.name)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.leading)
+                    if !address.isEmpty {
+                        Text(address).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
+                    }
                 }
-                .swipeActions(edge: .leading) {
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("editor.customer"))
+            Button { showDetails = true } label: {
+                HStack(alignment: .top, spacing: 36) {
+                    if d.kind.isInvoice {
+                        fact(T("editor.service"), (d.serviceDate ?? d.issueDate).formatted(short))
+                    } else {
+                        fact(T("editor.date"), d.issueDate.formatted(short))
+                    }
+                    if d.kind.isInvoice {
+                        fact(T("editor.payableIn"), paymentDaysText(d))
+                    } else if let due = d.dueDate {
+                        fact(T("editor.validUntil"), due.formatted(short))
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.top, 16)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("editor.details"))
+        }
+        .softCard()
+    }
+
+    private func fact(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.subheadline).foregroundStyle(Palette.muted)
+            Text(value).font(.body).foregroundStyle(Palette.ink)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func paymentDaysText(_ d: BillingDocument) -> String {
+        guard let due = d.dueDate else { return "–" }
+        let cal = Calendar.current
+        let days = cal.dateComponents([.day], from: cal.startOfDay(for: d.issueDate), to: cal.startOfDay(for: due)).day ?? 0
+        return days <= 0 ? T("editor.payableNow") : T("editor.payableDays", days)
+    }
+
+    private func itemsBlock(_ doc: Binding<BillingDocument>) -> some View {
+        let items = doc.wrappedValue.items
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("editor.items"))
+                    .font(.headline)
+                    .foregroundStyle(Palette.ink)
+                Spacer()
+                if items.contains(where: \.isSuggestion) {
+                    Button(T("item.acceptAll")) {
+                        for i in doc.wrappedValue.items.indices { doc.wrappedValue.items[i].isSuggestion = false }
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Palette.limeInk)
+                }
+            }
+            .padding(.top, 28)
+            .padding(.bottom, 4)
+            ForEach(items) { item in
+                Button { editingItem = item } label: {
+                    VStack(spacing: 0) {
+                        LineItemRow(item: item, isSmallBusiness: store.company.isSmallBusiness)
+                            .padding(.vertical, 12)
+                        Rectangle().fill(Palette.line).frame(height: 1)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .contextMenu {
                     if item.isSuggestion {
-                        Button(T("item.accept")) { accept(item.id, in: doc) }
-                            .tint(.green)
+                        Button(T("item.accept"), systemImage: "checkmark") { accept(item.id, in: doc) }
+                    }
+                    Button(T("editor.delete"), systemImage: "trash", role: .destructive) {
+                        doc.wrappedValue.items.removeAll { $0.id == item.id }
                     }
                 }
             }
-            .onDelete { doc.wrappedValue.items.remove(atOffsets: $0) }
-            .onMove { doc.wrappedValue.items.move(fromOffsets: $0, toOffset: $1) }
-            if doc.wrappedValue.items.contains(where: \.isSuggestion) {
-                Button(T("item.acceptAll")) {
-                    for i in doc.wrappedValue.items.indices { doc.wrappedValue.items[i].isSuggestion = false }
+            if items.contains(where: \.isSuggestion) {
+                Text(T("item.suggestion.footer"))
+                    .font(.footnote)
+                    .foregroundStyle(Palette.muted)
+                    .padding(.top, 8)
+            }
+            // „+ Position hinzufügen“ als Zeile, Artikel als leiser zweiter Weg rechts.
+            HStack(alignment: .firstTextBaseline) {
+                Button {
+                    editingItem = LineItem(title: "", unitPriceCents: 0,
+                                           tax: store.company.isSmallBusiness ? .smallBusiness : .full)
+                } label: {
+                    Text("+ " + T("item.addLong"))
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Palette.ink)
                 }
-                .font(.subheadline.weight(.semibold))
+                Spacer(minLength: 8)
+                Button(T("item.orArticles")) { showArticles = true }
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.muted)
             }
-            // Astra Runde 1 (Rechnung V2): „+ Position“ ist die Hauptaktion; Artikel und Foto sind zweite Wege.
-            Button {
-                editingItem = LineItem(title: "", unitPriceCents: 0,
-                                       tax: store.company.isSmallBusiness ? .smallBusiness : .full)
-            } label: {
-                Label(T("item.add"), systemImage: "plus").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.primary)
-            .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 2, trailing: 0))
-            .listRowBackground(Color.clear)
-            HStack(spacing: 18) {
-                Button(T("item.fromArticles")) { showArticles = true }
-                Button(T("item.fromPhoto")) { showScan = true }
-                Spacer(minLength: 0)
-            }
-            .buttonStyle(.borderless)
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(.primary)
-            .listRowBackground(Color.clear)
-        } header: {
-            Text(T("editor.items"))
-        } footer: {
-            if doc.wrappedValue.items.contains(where: \.isSuggestion) { Text(T("item.suggestion.footer")) }
+            .buttonStyle(.plain)
+            .frame(minHeight: 48)
         }
     }
 
-    private func totalsSection(_ doc: BillingDocument) -> some View {
+    private var photoButton: some View {
+        Button { showScan = true } label: {
+            Label(T("item.photoSuggest"), systemImage: "camera")
+        }
+        .buttonStyle(LimeSoftStyle())
+    }
+
+    /// Summen ohne Karte: kleine graue Zeilen, darunter „Gesamt“ mit großer leichter Zahl.
+    private func totalsBlock(_ doc: BillingDocument) -> some View {
         let totals = doc.totals
         let small = store.company.isSmallBusiness
-        return Section(T("editor.totals")) {
-            SumRow(title: T("sum.net"), cents: totals.lineNetCents)
+        return VStack(alignment: .leading, spacing: 6) {
             if totals.allowanceCents != 0 {
-                SumRow(title: T("sum.discount", Input.text(cents: doc.discountBasisPoints)), cents: totals.allowanceCents, negative: true)
+                quietRow(T("sum.netAfterDiscount", String(doc.discountBasisPoints / 100)), totals.lineNetCents - totals.allowanceCents)
+            } else {
+                quietRow(T("sum.net"), totals.lineNetCents)
             }
             if small {
-                Text(T("sum.smallBusiness")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("sum.smallBusiness")).font(.footnote).foregroundStyle(Palette.muted)
             } else {
                 ForEach(totals.breakdown.filter { $0.rate.category == .standard }, id: \.rate) { part in
-                    SumRow(title: T("sum.vat.short", part.rate.percentText), cents: part.taxCents)
+                    quietRow(T("sum.vat.short", part.rate.percentText), part.taxCents)
                 }
                 if totals.breakdown.contains(where: { $0.rate.category == .reverseCharge }) {
-                    Text(T("sum.reverseCharge")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("sum.reverseCharge")).font(.footnote).foregroundStyle(Palette.muted)
                 }
             }
-            SumRow(title: doc.kind.isInvoice ? T("sum.gross") : T("sum.offerTotal"), cents: totals.grossCents, bold: true)
             if totals.prepaidCents != 0 {
-                SumRow(title: T("sum.paid"), cents: totals.prepaidCents, negative: true)
-                SumRow(title: T("sum.due"), cents: totals.dueCents, bold: true)
+                quietRow(T("sum.paid"), -totals.prepaidCents)
             }
+            HStack(alignment: .lastTextBaseline) {
+                Text(totals.prepaidCents != 0 ? T("sum.due") : T("sum.total"))
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Palette.ink)
+                Spacer(minLength: 8)
+                BigAmount(text: (totals.prepaidCents != 0 ? totals.dueCents : totals.grossCents).euro, size: 40)
+            }
+            .padding(.top, 10)
+            .accessibilityElement(children: .combine)
         }
     }
 
-    private func paymentsSection(_ doc: BillingDocument) -> some View {
-        Section {
-            ForEach(doc.payments) { payment in
-                HStack {
-                    Text(payment.date.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale)))
-                    if !payment.note.isEmpty { Text(payment.note).foregroundStyle(.secondary) }
-                    Spacer()
-                    Text(payment.amountCents.euro).monospacedDigit()
-                }
-            }
-            .onDelete { offsets in self.doc?.payments.remove(atOffsets: offsets) }
-            if doc.totals.dueCents > 0, doc.totals.grossCents > 0 {
-                Button(T("pay.add"), systemImage: "eurosign.circle") { showPayment = true }
-                Button(T("pay.full"), systemImage: "checkmark.circle") {
-                    self.doc?.payments.append(Payment(date: .now, amountCents: doc.totals.dueCents))
-                }
-            }
-        } header: {
-            Text(T("pay.title"))
+    private func quietRow(_ title: String, _ cents: Int) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(cents.euro).monospacedDigit()
         }
+        .font(.subheadline)
+        .foregroundStyle(Palette.muted)
+    }
+
+    /// Seltene Angaben eine Ebene tiefer, als leise Liste ohne Karte.
+    private func moreBlock(_ doc: Binding<BillingDocument>) -> some View {
+        let d = doc.wrappedValue
+        return VStack(spacing: 0) {
+            Rectangle().fill(Palette.line).frame(height: 1)
+            Button { showDetails = true } label: {
+                moreRow(T("editor.details"), detail: d.discountBasisPoints > 0 ? T("editor.discount.value", d.discountBasisPoints / 100) : "")
+            }
+            NavigationLink {
+                Form {
+                    Section(T("editor.note")) {
+                        TextField(T("editor.note.placeholder"), text: doc.note, axis: .vertical)
+                            .lineLimit(3...10)
+                    }
+                }
+                .navigationTitle(T("editor.note"))
+                .navigationBarTitleDisplayMode(.inline)
+            } label: {
+                moreRow(T("editor.note"), detail: d.note.isEmpty ? "" : "✓")
+            }
+            NavigationLink {
+                Form { AttachmentsSection(doc: doc) }
+                    .navigationTitle(T("attach.title"))
+                    .navigationBarTitleDisplayMode(.inline)
+            } label: {
+                moreRow(T("attach.title"), detail: d.photoFileNames.isEmpty && !d.hasSignature
+                        ? "" : "\(d.photoFileNames.count + (d.hasSignature ? 1 : 0))")
+            }
+            if d.kind.isInvoice {
+                NavigationLink {
+                    PaymentsView(doc: doc)
+                } label: {
+                    moreRow(T("pay.title"), detail: d.payments.isEmpty ? "" : d.totals.prepaidCents.euro)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func moreRow(_ title: String, detail: String) -> some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(title).foregroundStyle(Palette.ink)
+                Spacer()
+                Text(detail).font(.subheadline).foregroundStyle(Palette.muted).monospacedDigit()
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+            }
+            .padding(.vertical, 14)
+            Rectangle().fill(Palette.line).frame(height: 1)
+        }
+        .contentShape(Rectangle())
     }
 
     private func accept(_ id: UUID, in doc: Binding<BillingDocument>) {
@@ -382,9 +433,96 @@ struct DocumentEditorView: View {
             doc.wrappedValue.items[index].isSuggestion = false
         }
     }
+}
 
-    private func dateBinding(_ doc: Binding<BillingDocument>, _ path: WritableKeyPath<BillingDocument, Date?>) -> Binding<Date> {
-        Binding(get: { doc.wrappedValue[keyPath: path] ?? .now }, set: { doc.wrappedValue[keyPath: path] = $0 })
+/// Belegdaten als Blatt: Nummer, Datum, Leistung, Ziel, Leitweg-ID/Bestellnummer, Rabatt.
+struct DocumentDetailsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Binding var doc: BillingDocument
+
+    var body: some View {
+        let isInvoice = doc.kind.isInvoice
+        NavigationStack {
+            Form {
+                Section {
+                    HStack {
+                        Text(T("editor.number"))
+                        Spacer()
+                        TextField(T("editor.number"), text: $doc.number)
+                            .multilineTextAlignment(.trailing)
+                            .autocorrectionDisabled()
+                    }
+                    DatePicker(T("editor.date"), selection: $doc.issueDate, displayedComponents: .date)
+                    if isInvoice {
+                        DatePicker(T("editor.serviceDate"), selection: dateBinding(\.serviceDate), displayedComponents: .date)
+                    }
+                    DatePicker(isInvoice ? T("editor.due") : T("editor.validUntil"), selection: dateBinding(\.dueDate), displayedComponents: .date)
+                    TextField(T("editor.reference"), text: $doc.buyerReference)
+                        .autocorrectionDisabled()
+                } footer: {
+                    Text(T("editor.reference.footer"))
+                }
+                Section(T("editor.discount")) {
+                    Stepper(value: Binding(get: { doc.discountBasisPoints / 100 },
+                                           set: { doc.discountBasisPoints = $0 * 100 }), in: 0...50) {
+                        Text(T("editor.discount.value", doc.discountBasisPoints / 100))
+                    }
+                }
+                if !doc.customer.name.isEmpty {
+                    Section(T("editor.customer")) {
+                        PartyFields(party: $doc.customer, showsTax: true)
+                    }
+                }
+            }
+            .navigationTitle(T("editor.details"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.done")) { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func dateBinding(_ path: WritableKeyPath<BillingDocument, Date?>) -> Binding<Date> {
+        Binding(get: { doc[keyPath: path] ?? .now }, set: { doc[keyPath: path] = $0 })
+    }
+}
+
+/// Zahlungen einer Rechnung (eine Ebene tiefer).
+struct PaymentsView: View {
+    @Binding var doc: BillingDocument
+    @State private var showPayment = false
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(doc.payments) { payment in
+                    HStack {
+                        Text(payment.date.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale)))
+                        if !payment.note.isEmpty { Text(payment.note).foregroundStyle(.secondary) }
+                        Spacer()
+                        Text(payment.amountCents.euro).monospacedDigit()
+                    }
+                }
+                .onDelete { doc.payments.remove(atOffsets: $0) }
+                if doc.totals.dueCents > 0, doc.totals.grossCents > 0 {
+                    Button(T("pay.add"), systemImage: "eurosign.circle") { showPayment = true }
+                    Button(T("pay.full"), systemImage: "checkmark.circle") {
+                        doc.payments.append(Payment(date: .now, amountCents: doc.totals.dueCents))
+                    }
+                }
+            } footer: {
+                Text(T("sum.due") + ": " + doc.totals.dueCents.euro)
+            }
+        }
+        .navigationTitle(T("pay.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showPayment) {
+            PaymentSheet(dueCents: doc.totals.dueCents) { payment in
+                doc.payments.append(payment)
+            }
+        }
     }
 }
 
@@ -396,34 +534,38 @@ struct LineItemRow: View {
 
     private var detailLine: String {
         let quantity: String = Input.text(milli: item.quantityMilli) + " " + DocumentPDF.unitText(item.unit)
-        let price: String = quantity + " × " + item.unitPriceCents.euro
+        let price: String = T("item.qtyAt", quantity, item.unitPriceCents.euro)
         if isSmallBusiness { return price }
         return price + " · " + T("item.taxShort", item.tax.percentText)
     }
 
     var body: some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 if item.isSuggestion {
                     Text(T("item.suggestion"))
                         .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Palette.limeInk)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
-                        .background(AppRecipe.lime.opacity(0.35), in: Capsule())
+                        .background(Palette.limeSoft, in: Capsule())
                 }
                 Text(item.title.isEmpty ? T("item.untitled") : item.title)
-                    .foregroundStyle(.primary)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
                 Text(detailLine)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.muted)
                 if !item.detail.isEmpty {
-                    Text(item.detail).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                    Text(item.detail).font(.footnote).foregroundStyle(Palette.muted).lineLimit(2)
                 }
             }
-            Spacer()
+            Spacer(minLength: 8)
             Text(item.netCents.euro)
+                .font(.body.weight(.medium))
                 .monospacedDigit()
-                .foregroundStyle(item.isSuggestion ? .secondary : .primary)
+                .foregroundStyle(item.isSuggestion ? Palette.muted : Palette.ink)
         }
         .accessibilityElement(children: .combine)
     }

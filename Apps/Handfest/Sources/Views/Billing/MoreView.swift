@@ -7,44 +7,61 @@ struct MoreView: View {
     @Environment(BillingStore.self) private var store
     @Environment(\.theme) private var theme
 
-    /// Mehr V3 (Astra Runde 1): oben der Briefkopf so, wie er auf jeder Rechnung steht – Logo oder Kürzel, Name,
-    /// Anschrift, Steuer, Bank, Zahlungsziel. Ein Blick zeigt, ob die Rechnung vollständig wird.
+    /// Mehr (Schlussfassung v2, s6, Astras Gegenentwurf): oben der Briefkopf als gesetztes Blatt mit Raster –
+    /// Name, Inhaber, Anschrift, dann Steuernummer, USt-IdNr., Zahlungsziel, Kleinunternehmer und IBAN als Zeilen.
     private var letterhead: some View {
         let c = store.company
         let p = c.party
-        let lines = [
-            [p.street, [p.postcode, p.city].filter { !$0.isEmpty }.joined(separator: " ")].filter { !$0.isEmpty }.joined(separator: " · "),
-            [p.taxNumber.isEmpty ? "" : T("more.letterhead.tax", p.taxNumber), p.vatID.isEmpty ? "" : T("more.letterhead.vat", p.vatID)]
-                .filter { !$0.isEmpty }.joined(separator: " · "),
-            c.iban.isEmpty ? "" : "IBAN " + c.iban,
-            T("more.letterhead.terms", c.paymentDays) + (c.isSmallBusiness ? " · § 19 UStG" : "")
-        ].filter { !$0.isEmpty }
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                if let logo = ImageStore.load(c.logoFileName) {
-                    Image(uiImage: logo).resizable().scaledToFit().frame(width: 52, height: 52)
-                } else {
-                    Text(initials(p.name))
-                        .font(.system(size: 19, weight: .semibold, design: .rounded))
-                        .foregroundStyle(theme.onAccent)
-                        .frame(width: 52, height: 52)
-                        .background(theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
-                VStack(alignment: .leading, spacing: 2) {
+        let address = [p.street, [p.postcode, p.city].filter { !$0.isEmpty }.joined(separator: " ")]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(p.name.isEmpty ? T("more.company.missing") : p.name)
                         .font(.title3.weight(.semibold))
+                        .foregroundStyle(p.name.isEmpty ? Palette.alert : Palette.ink)
                         .lineLimit(2)
                     if !p.contactPerson.isEmpty {
-                        Text(p.contactPerson).font(.footnote).foregroundStyle(.secondary)
+                        Text(p.contactPerson).font(.subheadline).foregroundStyle(Palette.muted)
+                    }
+                    if !address.isEmpty {
+                        Text(address).font(.subheadline).foregroundStyle(Palette.muted)
                     }
                 }
+                Spacer(minLength: 8)
+                if let logo = ImageStore.load(c.logoFileName) {
+                    Image(uiImage: logo).resizable().scaledToFit().frame(width: 44, height: 44)
+                        .accessibilityHidden(true)
+                }
             }
-            Divider()
-            VStack(alignment: .leading, spacing: 3) {
-                ForEach(lines, id: \.self) { Text($0).font(.footnote.monospacedDigit()).foregroundStyle(.secondary) }
+            Rectangle().fill(Palette.line).frame(height: 1).padding(.vertical, 14)
+            VStack(spacing: 8) {
+                gridRow(T("more.grid.taxNumber"), p.taxNumber)
+                gridRow(T("more.grid.vatID"), p.vatID)
+                gridRow(T("more.grid.terms"), T("more.grid.days", c.paymentDays))
+                gridRow(T("more.grid.small"), c.isSmallBusiness ? T("common.yes") : T("common.no"))
             }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("IBAN").font(.subheadline).foregroundStyle(Palette.muted)
+                Text(c.iban.isEmpty ? "–" : c.iban)
+                    .font(.body.monospacedDigit())
+                    .foregroundStyle(c.iban.isEmpty ? Palette.faint : Palette.ink)
+            }
+            .padding(.top, 12)
+            .accessibilityElement(children: .combine)
         }
-        .padding(.vertical, 6)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func gridRow(_ title: String, _ value: String) -> some View {
+        HStack {
+            Text(title).foregroundStyle(Palette.muted)
+            Spacer(minLength: 8)
+            Text(value.isEmpty ? "–" : value)
+                .monospacedDigit()
+                .foregroundStyle(value.isEmpty ? Palette.faint : Palette.ink)
+        }
+        .font(.subheadline)
         .accessibilityElement(children: .combine)
     }
 
@@ -61,15 +78,22 @@ struct MoreView: View {
                 onDeleteAllData: { store.deleteAll() }
             ) {
                 Section {
-                    letterhead
-                    NavigationLink {
-                        CompanyForm()
-                    } label: {
-                        Text(T("more.letterhead.edit"))
-                            .font(.subheadline.weight(.semibold))
+                    VStack(spacing: 0) {
+                        letterhead
+                        NavigationLink {
+                            CompanyForm()
+                        } label: {
+                            Text(T("more.letterhead.edit"))
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Palette.ink)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 10)
                     }
+                    .padding(.vertical, 8)
                 } header: {
-                    Text(T("more.letterhead"))
+                    Text(T("more.letterhead.onInvoices"))
                 }
                 Section {
                     NavigationLink {

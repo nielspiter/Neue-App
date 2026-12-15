@@ -13,6 +13,28 @@ enum AppRecipe {
         ? UIColor(red: 0.067, green: 0.071, blue: 0.078, alpha: 1) : .white })
     static let lime = Color(hex: 0xA3E635)
 
+    /// Farben der Schlussfassung v2 (entwuerfe/v2/metriva-v2.html), hell/dunkel. Nur hier ändern.
+    enum Palette {
+        static let canvas = dyn(0xF6F7F9, 0x0B0C0E)
+        static let card = dyn(0xFFFFFF, 0x1A1B1F)
+        static let line = dyn(0xE8EAEE, 0x2B2D32)
+        static let muted = dyn(0x6B7280, 0x9CA3AF)
+        static let faint = dyn(0xA1A7B0, 0x6B7280)
+        static let alert = dyn(0xD93D42, 0xF87171)
+        static let alertSoft = dyn(0xFCEDED, 0x3A1C1D)
+        static let limeSoft = dyn(0xEFF9DD, 0x22301A)
+        static let limeInk = dyn(0x3F6212, 0xBEF264)
+        /// Schwarz der Zahlen und Mengenleiste (dunkel: fast Weiß).
+        static let ink = dyn(0x0B0B0F, 0xF3F4F6)
+
+        private static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
+            func ui(_ v: UInt32) -> UIColor {
+                UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: 1)
+            }
+            return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
+        }
+    }
+
     /// Kennung beim Proxy: „Aus Foto“ nutzt die Auswertung `repair` (Arbeit und Kostenposten aus einem Foto).
     static let appID = "repair"
 
