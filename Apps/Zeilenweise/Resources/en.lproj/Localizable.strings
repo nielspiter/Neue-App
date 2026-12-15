@@ -28,7 +28,8 @@
 "dict.cat.job" = "Trades";
 "dict.cat.measure" = "Measures & money";
 "dict.count" = "%d terms · offline";
-"dict.inYourPages" = "in your pages";
+"dict.found.title" = "Found in your pages";
+"dict.foundIn" = "Found in: %@";
 "dict.none" = "No term found. Try another spelling.";
 "dict.search" = "old term, e.g. Hufner";
 "dict.today" = "today: %@";

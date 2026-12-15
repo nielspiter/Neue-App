@@ -110,7 +110,8 @@ struct FolderView: View {
     }
 }
 
-/// Wörterbuch (Platz 1, Entwurf 6-2): Register mit Daumenindex, offline, „in Ihren Seiten“ markiert.
+/// Wörterbuch (Platz 1, Entwurf 6-2, mit Astras Korrektur): statt Daumenindex A–Z oben die Fundstellen aus Ihrer Mappe,
+/// darunter Suche, Bereiche und die Liste (offline). Je Begriff steht, auf welchen Seiten er vorkommt.
 struct DictionaryView: View {
     @Query private var documents: [SavedDocument]
     @State private var query = ""
@@ -118,41 +119,40 @@ struct DictionaryView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollViewReader { reader in
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(T("tab.dictionary")).font(Typo.screenTitle).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
-                        Spacer()
-                        Text(T("dict.count", Glossary.all.count)).font(Typo.mono(14, .caption)).foregroundStyle(Ink.muted)
-                    }
-                    HStack(spacing: 10) {
-                        Image(systemName: "magnifyingglass").foregroundStyle(Ink.muted)
-                        TextField(T("dict.search"), text: $query)
-                            .font(Typo.body)
-                            .autocorrectionDisabled()
-                            .textInputAutocapitalization(.never)
-                    }
-                    .frame(minHeight: 48)
-                    .overlay(alignment: .bottom) { Rectangle().fill(Ink.rule).frame(height: 1) }
-                    if query.isEmpty { categories }
-                    HStack(alignment: .top, spacing: 4) {
-                        ScrollView {
-                            LazyVStack(alignment: .leading, spacing: 0) {
-                                ForEach(entries) { entry in
-                                    row(entry).id(entry.term)
-                                    Rectangle().fill(Ink.hair).frame(height: 1)
-                                }
-                                if entries.isEmpty {
-                                    Text(T("dict.none")).font(Typo.body).foregroundStyle(Ink.muted).padding(.vertical, 20)
-                                }
-                            }
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("tab.dictionary")).font(Typo.screenTitle).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Text(T("dict.count", Glossary.all.count)).font(Typo.mono(14, .caption)).foregroundStyle(Ink.muted)
+                }
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(Ink.muted)
+                    TextField(T("dict.search"), text: $query)
+                        .font(Typo.body)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                }
+                .frame(minHeight: 48)
+                .overlay(alignment: .bottom) { Rectangle().fill(Ink.rule).frame(height: 1) }
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        if query.isEmpty {
+                            let found = foundIn
+                            if !found.isEmpty { foundCard(found) }
+                            categories
                         }
-                        thumbIndex(reader)
+                        ForEach(entries) { entry in
+                            row(entry, pages: foundIn[entry.term] ?? [])
+                            Rectangle().fill(Ink.hair).frame(height: 1)
+                        }
+                        if entries.isEmpty {
+                            Text(T("dict.none")).font(Typo.body).foregroundStyle(Ink.muted).padding(.vertical, 20)
+                        }
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 10)
             }
+            .padding(.horizontal, 18)
+            .padding(.top, 10)
             .deskBackground()
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -162,9 +162,37 @@ struct DictionaryView: View {
         Glossary.search(query, category: query.isEmpty ? category : nil)
     }
 
-    private var used: Set<String> {
-        let texts = documents.compactMap(\.reading).flatMap { reading in reading.lines.map(\.modern) + reading.terms.map(\.term) }
-        return Glossary.used(in: texts)
+    /// Begriff → Titel der Seiten in der Mappe, auf denen er vorkommt (nur auf diesem iPhone berechnet).
+    private var foundIn: [String: [String]] {
+        var out: [String: [String]] = [:]
+        for document in documents {
+            guard let reading = document.reading else { continue }
+            let texts = reading.lines.map(\.modern) + reading.terms.map(\.term)
+            for term in Glossary.used(in: texts) where !(out[term] ?? []).contains(document.title) {
+                out[term, default: []].append(document.title)
+            }
+        }
+        return out
+    }
+
+    /// „In Ihren Seiten gefunden“: Begriffe aus der eigenen Mappe als Pillen; ein Tipp sucht den Begriff.
+    private func foundCard(_ found: [String: [String]]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            RuleLabel(text: T("dict.found.title"), trailing: "\(found.count)")
+            FlowTabs(spacing: 8) {
+                ForEach(found.keys.sorted(), id: \.self) { term in
+                    Button { query = term } label: {
+                        Text(term).font(Typo.medium(16)).foregroundStyle(Ink.accent)
+                            .padding(.horizontal, 14).frame(minHeight: 40)
+                            .background(Ink.tint, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(14)
+        .sheetBox()
+        .padding(.vertical, 8)
     }
 
     private var categories: some View {
@@ -185,43 +213,21 @@ struct DictionaryView: View {
         }
     }
 
-    private func row(_ entry: GlossaryEntry) -> some View {
+    private func row(_ entry: GlossaryEntry, pages: [String]) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(entry.term).font(Typo.bold(24, .title2)).foregroundStyle(Ink.text)
-                if used.contains(entry.term) {
-                    Text(T("dict.inYourPages")).font(Typo.mono(14, .caption)).foregroundStyle(Ink.accent)
-                }
-            }
+            Text(entry.term).font(Typo.bold(24, .title2)).foregroundStyle(Ink.text)
             let also = [entry.also, entry.latin.isEmpty ? "" : "lat. \(entry.latin)"].filter { !$0.isEmpty }.joined(separator: " · ")
             if !also.isEmpty { Text(T("dict.also", also)).font(Typo.monoSmall).foregroundStyle(Ink.muted) }
             Text(entry.meaningText()).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
             if !entry.todayText().isEmpty {
                 Text(T("dict.today", entry.todayText())).font(Typo.italic(17)).foregroundStyle(Ink.translation)
             }
+            if !pages.isEmpty {
+                Label(T("dict.foundIn", pages.joined(separator: " · ")), systemImage: "doc.text")
+                    .font(Typo.small).foregroundStyle(Ink.accent)
+            }
         }
         .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
-    }
-
-    /// Daumenindex: Buchstaben am Rand; vorhandene sind dunkel, Treffer in Ihren Seiten rot.
-    private func thumbIndex(_ reader: ScrollViewProxy) -> some View {
-        let letters = Set(entries.map(\.letter))
-        let usedLetters = Set(entries.filter { used.contains($0.term) }.map(\.letter))
-        return VStack(spacing: 0) {
-            ForEach(Array("ABCDEFGHIJKLMNOPQRSTUVWZ").map(String.init), id: \.self) { letter in
-                Button {
-                    if let first = entries.first(where: { $0.letter == letter }) { withAnimation { reader.scrollTo(first.term, anchor: .top) } }
-                } label: {
-                    Text(letter)
-                        .font(Typo.mono(12, .caption2))
-                        .foregroundStyle(usedLetters.contains(letter) ? Ink.accent : (letters.contains(letter) ? Ink.text : Ink.rule))
-                        .frame(width: 22, height: 19)
-                }
-                .buttonStyle(.plain)
-                .disabled(!letters.contains(letter))
-                .accessibilityHidden(!letters.contains(letter))
-            }
-        }
     }
 }

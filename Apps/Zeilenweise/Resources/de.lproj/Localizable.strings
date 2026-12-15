@@ -28,7 +28,8 @@
 "dict.cat.job" = "Berufe";
 "dict.cat.measure" = "Maße & Geld";
 "dict.count" = "%d Begriffe · offline";
-"dict.inYourPages" = "in Ihren Seiten";
+"dict.found.title" = "In Ihren Seiten gefunden";
+"dict.foundIn" = "Gefunden in: %@";
 "dict.none" = "Kein Begriff gefunden. Versuchen Sie eine andere Schreibweise.";
 "dict.search" = "alter Begriff, z. B. Hufner";
 "dict.today" = "heute: %@";

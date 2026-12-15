@@ -28,7 +28,8 @@
 "dict.cat.job" = "Oficios";
 "dict.cat.measure" = "Medidas y monedas";
 "dict.count" = "%d términos · sin conexión";
-"dict.inYourPages" = "en sus páginas";
+"dict.found.title" = "Encontrado en sus páginas";
+"dict.foundIn" = "Encontrado en: %@";
 "dict.none" = "No se encontró ningún término. Pruebe otra grafía.";
 "dict.search" = "término antiguo, p. ej. Hufner";
 "dict.today" = "hoy: %@";

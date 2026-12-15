@@ -28,7 +28,8 @@
 "dict.cat.job" = "Ofícios";
 "dict.cat.measure" = "Medidas e moeda";
 "dict.count" = "%d termos · offline";
-"dict.inYourPages" = "nas suas páginas";
+"dict.found.title" = "Encontrado nas suas páginas";
+"dict.foundIn" = "Encontrado em: %@";
 "dict.none" = "Nenhum termo encontrado. Experimente outra grafia.";
 "dict.search" = "termo antigo, p. ex. Hufner";
 "dict.today" = "hoje: %@";

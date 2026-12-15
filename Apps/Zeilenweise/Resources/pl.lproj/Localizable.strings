@@ -28,7 +28,8 @@
 "dict.cat.job" = "Zawody";
 "dict.cat.measure" = "Miary i pieniądze";
 "dict.count" = "%d haseł · offline";
-"dict.inYourPages" = "na Państwa stronach";
+"dict.found.title" = "Znalezione na zapisanych stronach";
+"dict.foundIn" = "Znaleziono w: %@";
 "dict.none" = "Nie znaleziono hasła. Proszę spróbować innej pisowni.";
 "dict.search" = "dawne słowo, np. Hufner";
 "dict.today" = "dziś: %@";

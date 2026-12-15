@@ -28,7 +28,8 @@
 "dict.cat.job" = "Beroepen";
 "dict.cat.measure" = "Maten & geld";
 "dict.count" = "%d begrippen · offline";
-"dict.inYourPages" = "in uw pagina's";
+"dict.found.title" = "Gevonden in uw pagina's";
+"dict.foundIn" = "Gevonden in: %@";
 "dict.none" = "Geen begrip gevonden. Probeer een andere spelling.";
 "dict.search" = "oud begrip, bijv. Hufner";
 "dict.today" = "nu: %@";
