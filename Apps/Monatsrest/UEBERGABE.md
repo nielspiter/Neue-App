@@ -4,9 +4,10 @@ Chat: „1 App-Programmierung › Haushaltsbuch“ (Konto 2, Startauftrag `koord
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-haushaltsbuch · Entscheidungen: `koordination/entscheidungen/haushaltsbuch.md` (cznay1)
 Nachfolger ab 14.12.2026 ca. 22:00 Wien: „1 App-Programmierung › Haushaltsbuch (Teil 2)“ (session_017o49zBhgb4gWVDE2V2hH2h); Wecker „Wecker › Haushaltsbuch (Teil 2) (stündlich)“ (trig_01WbWgHLkHp28QXTj3E3w31m) zeigt auf ihn. Keinen weiteren anlegen.
 Nachfolger ab 15.12.2026 ca. 05:30 Wien: „1 App-Programmierung › Haushaltsbuch (Teil 4)“; (session_017o49zBh87TxVyp29K6LA1k); Wecker „Wecker › Haushaltsbuch (Teil 4) (stündlich)“ (trig_01JEL9EjKU7CogXLFTYbXHWn) zeigt auf ihn, Teil-3-Wecker gelöscht.
-Offen jetzt: Prüflauf für Prüffall-Tests + faire Bon-Grenze abwarten; Inhaber-Antwort App-Eintrag (dann TestFlight); Store-Texte FR–PL.
+Offen jetzt: Inhaber-Antwort App-Eintrag (dann TestFlight); danach Gerätetest-Fälle (große Schrift, offline) und Store-Bildschirmfotos.
 
 ## Stand (neueste oben)
+- 15.12.2026 ca. 08:00 Wien (Teil 4): **Prüflauf 49450605029 grün** (17 Tests inkl. Prüffälle, faire Bon-Grenze). Store-Texte 8 Sprachen gegengelesen (zweiter Prüfer, Knopfnamen wie in der App). Keine Inhaber-Antwort zum App-Eintrag.
 - 15.12.2026 ca. 06:30 Wien (Teil 4): **Entwurfs-Frage v3** (`fragen/haushaltsbuch-entwuerfe-v3.json`, Tagspur + je Bildschirm gewählt/2 andere, Bilder) und
   Projektseite (Besitzer Teil 4, Aufgaben 12/13 erledigt, Ergebnisse) auf cznay1. **Prüffälle als Logik-Tests** (7 neue: Rest 0, 12.846,90 €, Gehaltstag
   25. über Jahresende, letzter Tag, Fälligkeit am 31., 40 Fixkosten + 18 Töpfe, 35 Bonposten). **Fehler behoben:** „2.400“ wurde als 2,40 € gelesen
