@@ -377,6 +377,101 @@ struct OdometerField: View {
     }
 }
 
+/// Die eine Kilometer-Komponente (Design A1 Buchfalz, Abstimmung v2 Nr. 4): große Zahl (46 pt Regular, gleich breite
+/// Ziffern), kleine Einheit „km“ in Nebentextgrau, links ein feiner blauer Doppelfalz. Zum Anzeigen (`value:`) und als
+/// Eingabe für Tachostände (`input:`). In einer `MarginRow` mit `fold: false`, weil die Randspalte den Falz schon zeichnet.
+/// Kein Rollentacho, keine Pille.
+struct KmField: View {
+    private let shown: Double?
+    private let input: Binding<Double?>?
+    private let focus: FocusState<Bool>.Binding?
+    var caption: String?
+    var note: String?
+    var fold = true
+    @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 46
+    @ScaledMetric(relativeTo: .body) private var unitSize: CGFloat = 17
+
+    /// Anzeige eines Kilometerstands (ohne Stand: Strich).
+    init(value: Double?, caption: String? = nil, note: String? = nil, fold: Bool = true) {
+        self.shown = value
+        self.input = nil
+        self.focus = nil
+        self.caption = caption
+        self.note = note
+        self.fold = fold
+    }
+
+    /// Eingabe eines Tachostands (ganze Kilometer, Ziffernblock).
+    init(input: Binding<Double?>, caption: String? = nil, note: String? = nil, fold: Bool = true,
+         focus: FocusState<Bool>.Binding? = nil) {
+        self.shown = nil
+        self.input = input
+        self.focus = focus
+        self.caption = caption
+        self.note = note
+        self.fold = fold
+    }
+
+    private var numberFont: Font {
+        Font.system(size: numberSize, weight: .regular, design: .default).monospacedDigit()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let caption {
+                Text(caption).weg(.note).foregroundStyle(W.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                number
+                Text(T("unit.km"))
+                    .font(.system(size: unitSize, weight: .regular))
+                    .foregroundStyle(W.mute)
+                    .fixedSize()
+                    .accessibilityHidden(true)
+            }
+            if let note {
+                Text(note).weg(.note).foregroundStyle(W.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.leading, fold ? 16 : 0)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .leading) {
+            if fold {
+                DoubleFold(lineWidth: 1, spacing: 1.5)
+                    .fill(W.ac)
+                    .frame(width: 4)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var number: some View {
+        if let input {
+            let field = TextField("", value: input, format: .number.precision(.fractionLength(0)),
+                                  prompt: Text(verbatim: "0"))
+                .font(numberFont)
+                .keyboardType(.numberPad)
+                .foregroundStyle(W.fg)
+                .accessibilityLabel(caption ?? T("odo.value"))
+            if let focus {
+                field.focused(focus)
+            } else {
+                field
+            }
+        } else {
+            Text(shown?.odo ?? "–")
+                .font(numberFont)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .foregroundStyle(W.fg)
+                .accessibilityLabel(shown.map { T("a11y.km", $0.odo) } ?? T("a11y.noOdo"))
+        }
+    }
+}
+
 /// Leitpfosten-Streifen: je Fahrt des Monats ein feiner Balken (Höhe ∝ km, offene Fahrt mit kleinem gelben Kopf).
 struct PostStrip: View {
     let trips: [Trip]

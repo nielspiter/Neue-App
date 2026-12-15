@@ -199,7 +199,7 @@
 "classify.field.odo" = "Odometer";
 "classify.odo" = "Odometer %@";
 "classify.required.count" = "%ld of %ld complete";
-"classify.stillMissing" = "Still missing: %@. You can accept anyway and add it later.";
+"classify.stillMissing" = "Still missing: %@. Please add it first.";
 "classify.take.business" = "Accept as business";
 "classify.take.commute" = "Accept as commute";
 "classify.take.privat" = "Accept as personal";
@@ -248,6 +248,8 @@
 "plus.recent.a11y" = "Manual trip to %@";
 "plus.odometer.last" = "Last read on %@ · next time by %@";
 "plus.odometer.none" = "No reading yet · ideally by %@";
+"plus.card.start" = "Leave now";
+"plus.card.running" = "Trip running since %@";
 "trips.chain.ok" = "Chain verified";
 "trips.odo.start" = "Odo %@";
 "trips.odo.now" = "today";

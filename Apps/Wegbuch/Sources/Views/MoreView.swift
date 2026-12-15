@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 
 /// „Mehr“ – Platz 1 Astra „Betriebsblatt“ mit Fahrzeugtafel aus „Fahrzeugschein oben“ (Abstimmung Runde 1b, Bildschirm 6):
-/// oben das Fahrzeug mit Kennzeichen und Kilometer-Rolle, darunter die Gruppen Vorschläge · Aufzeichnung · Erinnerungen ·
+/// oben das Fahrzeug mit Kennzeichen (schlichte Textzeile) und letztem Stand (`KmField`) in der Randspalte, darunter die Gruppen Vorschläge · Aufzeichnung · Erinnerungen ·
 /// Verwaltung mit echten iOS-Schaltern, die Vorschlagsregeln als Sätze und die Datensicherung als eigene Zeile, unten eine
 /// schlichte Zeile „nur auf diesem iPhone“ (Aussehen nach Design-Standard: Gruppenköpfe in Nebentextgrau, feine Linien).
 /// Darunter das Profil des Kerns (Abo, Datenschutz, Hilfe, Rechtliches, Alle Daten löschen).
@@ -60,67 +60,45 @@ struct MoreView: View {
 
     // MARK: Fahrzeug
 
+    /// Fahrzeugkarte (Design A1 Buchfalz, `a1-6-mehr`): Name, „wechseln“, „seit … im Buch“; darunter in der Randspalte
+    /// das Kennzeichen als schlichte Textzeile (kein nachgezeichnetes Kennzeichenblech) und der letzte Stand im Buch.
     private var vehicleCard: some View {
         let vehicle = store.activeVehicle
         let odo = store.suggestedOdoStart(vehicleID: store.activeVehicleID)
         let plate = vehicle?.plate.trimmed ?? ""
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(vehicle?.name ?? T("vehicle.default")).weg(.screenTitle).foregroundStyle(W.fg)
+                    Text(vehicle?.name ?? T("vehicle.default")).weg(.rowTitle).foregroundStyle(W.fg)
                     Text(sinceText).weg(.note).foregroundStyle(W.mute)
                 }
                 Spacer(minLength: 8)
                 NavigationLink { VehiclesView() } label: {
-                    Text(T("more.vehicle.switch")).weg(.noteStrong).foregroundStyle(W.ac)
+                    Text(T("more.vehicle.switch")).weg(.body).foregroundStyle(W.ac)
                 }
             }
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    plateView(plate)
-                    odoBlock(odo)
-                }
-            } else {
-                HStack(alignment: .center) {
-                    plateView(plate)
-                    Spacer(minLength: 8)
-                    odoBlock(odo)
-                }
+            MarginRow(bottom: 0) {
+                plateView(plate)
+            } content: {
+                // Letzter Stand im Buch (nie als scheinbar aktueller Tachostand).
+                KmField(value: odo, note: T("more.odo.last"), fold: false)
             }
         }
         .padding(16)
         .wegFrame()
     }
 
-    /// Kilometer-Rolle mit „letzter Stand im Buch“ (nie als scheinbar aktueller Tachostand).
-    private func odoBlock(_ odo: Double?) -> some View {
-        VStack(alignment: .trailing, spacing: 4) {
-            KmRoll(value: odo, compact: true)
-            Text(T("more.odo.last")).weg(.note).foregroundStyle(W.mute)
-                .multilineTextAlignment(.trailing)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// Kennzeichen als ruhige Pille mit feiner Linie; ohne Kennzeichen ein Hinweis zum Eintragen.
+    /// Kennzeichen als schlichte Textzeile; ohne Kennzeichen ein Hinweis zum Eintragen.
     @ViewBuilder
     private func plateView(_ plate: String) -> some View {
         if plate.isEmpty {
             NavigationLink { VehiclesView() } label: {
-                Text(T("more.plate.add")).weg(.bodyStrong).foregroundStyle(W.ac)
+                Text(T("more.plate.add")).weg(.note).foregroundStyle(W.ac)
             }
         } else {
             Text(plate)
-                .weg(.rowTitle)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .weg(.bodyStrong)
                 .foregroundStyle(W.fg)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(W.bg, in: Capsule(style: .continuous))
-                .overlay(Capsule(style: .continuous).strokeBorder(W.line, lineWidth: W.hairline))
-                .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("vehicle.plate") + ": " + plate)
         }
     }
@@ -133,14 +111,22 @@ struct MoreView: View {
 
     // MARK: Gruppen
 
-    /// Gruppenkopf: Wort in normaler Schreibweise in Nebentextgrau, darunter eine feine Linie.
+    /// Gruppenkopf (A1 Buchfalz): halbfetter Titel in Textfarbe, darunter eine feine Linie (#ECEDF0).
     private func groupHead(_ title: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).weg(.label).foregroundStyle(W.mute)
+            Text(title).font(.system(.title3, design: .default, weight: .semibold)).foregroundStyle(W.fg)
                 .accessibilityAddTraits(.isHeader)
             WegRule()
         }
-        .padding(.top, 8)
+        .padding(.top, 20)
+    }
+
+    /// Feiner Pfeil am Zeilenende (SF Symbol, leicht).
+    private var chevron: some View {
+        Image(systemName: "chevron.right")
+            .font(.system(size: 14, weight: .light))
+            .foregroundStyle(W.mute)
+            .accessibilityHidden(true)
     }
 
     /// Vorschläge: die Regeln als ganze Sätze („So ordnet Kilovia vor“).
@@ -169,7 +155,7 @@ struct MoreView: View {
             NavigationLink { PlacesView() } label: {
                 HStack(alignment: .center, spacing: 12) {
                     sentence(T("more.rule.places"), T("more.rule.places.link", store.places.count))
-                    WegIcon(kind: .arrowRight, size: 16).foregroundStyle(W.mute)
+                    chevron
                 }
             }
             .padding(.vertical, 10)
@@ -347,11 +333,12 @@ struct MoreView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Button { exportBackup() } label: {
                     HStack(spacing: 8) {
-                        WegIcon(kind: .share, size: 18)
+                        Image(systemName: "square.and.arrow.up").font(.system(size: 17, weight: .regular))
                         Text(T("backup.export")).weg(.button).multilineTextAlignment(.center)
                     }
                 }
-                .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
+                .buttonStyle(WegButtonStyle(kind: .block))
+                .padding(.top, 4)
                 if backupError {
                     Text(T("backup.error")).weg(.noteStrong).foregroundStyle(W.danger)
                 }
@@ -439,9 +426,7 @@ struct MoreView: View {
                 Text(value).weg(.note).monospacedDigit().foregroundStyle(W.mute)
                     .multilineTextAlignment(.trailing)
             }
-            if arrow {
-                WegIcon(kind: .arrowRight, size: 14).foregroundStyle(W.mute)
-            }
+            if arrow { chevron }
         }
         .padding(.vertical, 12)
         .frame(minHeight: 44)
@@ -451,7 +436,7 @@ struct MoreView: View {
     /// Schlichte Zeile in Nebentext (früher Stempel): alles bleibt auf diesem iPhone.
     private var stamp: some View {
         HStack(alignment: .top, spacing: 8) {
-            WegIcon(kind: .lock, size: 14).foregroundStyle(W.mute)
+            Image(systemName: "lock").font(.system(size: 13, weight: .light)).foregroundStyle(W.mute)
             Text(T("more.local")).weg(.note).foregroundStyle(W.mute)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -628,8 +613,8 @@ struct WorkHoursView: View {
     private var weekdayOrder: [Int] { [2, 3, 4, 5, 6, 7, 1] }
 }
 
-/// Erste Einrichtung nach dem Fragebogen (Astra „Erster Eintrag“): ein Blatt mit großem Kennzeichen und großem
-/// Tachostand, „Abgelesen am“, optionalem Fahrzeugnamen und dem Start direkt ins Buch (A7).
+/// Erste Einrichtung nach dem Fragebogen (Astra „Erster Eintrag“, Design A1 `a1-7-ersteinrichtung`): Karte mit Randspalte,
+/// Kennzeichen als schlichte Eingabezeile und Tachostand als Kilometer-Komponente (`KmField`), „Abgelesen am“, optionalem Fahrzeugnamen und dem Start direkt ins Buch (A7).
 /// Der Knopf nennt den Anfangsstand („Mit 35.186 km beginnen“, aus Astra „Kilometer null“).
 struct FirstSetupView: View {
     @Environment(LogbookStore.self) private var store
@@ -642,8 +627,9 @@ struct FirstSetupView: View {
     @State private var home = ""
     @State private var work = ""
     @FocusState private var focus: Field?
+    @FocusState private var odoFocus: Bool
 
-    private enum Field: Hashable { case plate, odo, name, home, work }
+    private enum Field: Hashable { case plate, name, home, work }
 
     var body: some View {
         ScrollView {
@@ -662,35 +648,37 @@ struct FirstSetupView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
 
-                fieldTitle(T("vehicle.plate")).padding(.top, 22)
-                TextField("", text: $plate, prompt: Text(verbatim: "B AB 123"))
-                    .font(W.font(.figure).monospaced())
-                    .textInputAutocapitalization(.characters)
-                    .autocorrectionDisabled()
-                    .focused($focus, equals: .plate)
-                    .submitLabel(.next)
-                    .onSubmit { focus = .odo }
-                    .foregroundStyle(W.fg)
-                    .bigField()
-
-                fieldTitle(T("setup.odo.now")).padding(.top, 18)
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    TextField("", value: $odo, format: .number.precision(.fractionLength(0)),
-                              prompt: Text(verbatim: "0"))
-                        .font(W.font(.display).monospacedDigit())
-                        .keyboardType(.numberPad)
-                        .focused($focus, equals: .odo)
-                        .foregroundStyle(W.fg)
-                    Text(T("unit.km")).weg(.bodyStrong).foregroundStyle(W.mute)
+                // Karte mit Randspalte (A1 Buchfalz, `a1-7-ersteinrichtung`): links „Fahrzeug“ bzw. der Ablesetag,
+                // rechts Kennzeichen als schlichte Eingabezeile und der Tachostand als Kilometer-Komponente.
+                VStack(alignment: .leading, spacing: 0) {
+                    MarginRow(capStart: true, bottom: 20) {
+                        Text(T("setup.vehicle")).weg(.note).foregroundStyle(W.mute)
+                    } content: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(T("vehicle.plate")).weg(.note).foregroundStyle(W.mute)
+                            TextField("", text: $plate, prompt: Text(verbatim: "B AB 123"))
+                                .font(.system(.title2, design: .default, weight: .semibold))
+                                .textInputAutocapitalization(.characters)
+                                .autocorrectionDisabled()
+                                .focused($focus, equals: .plate)
+                                .submitLabel(.next)
+                                .onSubmit { odoFocus = true }
+                                .foregroundStyle(W.fg)
+                                .accessibilityLabel(T("vehicle.plate"))
+                        }
+                    }
+                    MarginRow(capEnd: true, bottom: 4) {
+                        Text(readAt.formatted(.dateTime.day().month(.abbreviated).year().locale(WegLanguage.locale)))
+                            .weg(.note).monospacedDigit().foregroundStyle(W.mute)
+                    } content: {
+                        KmField(input: $odo, caption: T("setup.odo.now"), note: T("setup.odo.hint"), fold: false,
+                                focus: $odoFocus)
+                    }
                 }
-                .bigField()
-                HStack(alignment: .center, spacing: 8) {
-                    Text(T("setup.odo.hint")).weg(.note).foregroundStyle(W.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 8)
-                    if let odo { KmRoll(value: odo, compact: true) }
-                }
-                .padding(.top, 8)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 20)
+                .wegFrame()
+                .padding(.top, 28)
 
                 WegRule().padding(.top, 16)
                 DatePicker(selection: $readAt, in: ...Date(), displayedComponents: .date) {
@@ -714,7 +702,7 @@ struct FirstSetupView: View {
                     } label: {
                         HStack(spacing: 6) {
                             Text(T("setup.name.add")).weg(.bodyStrong)
-                            WegIcon(kind: .arrowRight, size: 14)
+                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .light))
                         }
                         .foregroundStyle(W.ac)
                         .frame(minHeight: 44)
@@ -727,7 +715,7 @@ struct FirstSetupView: View {
                 placesBlock
 
                 HStack(alignment: .top, spacing: 8) {
-                    WegIcon(kind: .lock, size: 14).foregroundStyle(W.mute)
+                    Image(systemName: "lock").font(.system(size: 13, weight: .light)).foregroundStyle(W.mute)
                     Text(T("setup.noAccount")).weg(.note).foregroundStyle(W.mute)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -739,16 +727,15 @@ struct FirstSetupView: View {
                         Text(odo.map { T("setup.startWith", $0.odo) } ?? T("setup.create"))
                             .weg(.button)
                             .multilineTextAlignment(.center)
-                        WegIcon(kind: .arrowRight, size: 18)
                     }
                 }
-                .buttonStyle(WegButtonStyle(kind: .sign))
+                .buttonStyle(WegButtonStyle(kind: .block))
                 .padding(.top, 24)
                 Text(T("more.local")).weg(.note).foregroundStyle(W.mute)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 10)
             }
-            .padding(.horizontal, 16)
+            .wegMargin()
             .padding(.top, 24)
             .padding(.bottom, 32)
         }

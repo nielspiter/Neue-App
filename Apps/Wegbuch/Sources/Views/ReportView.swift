@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Bericht“ – Aufbau aus Platz 1 „Monatsbogen mit Siegel“, Aussehen nach Design-Standard: Monatsumschalter als Pille,
-/// Streckenband mit Summen (dienstliche Kilometer groß und leicht), Karte zur Kette (Prüfsumme, Änderungen), Abgabe-Stand,
+/// „Bericht“ – Aufbau aus Platz 1 „Monatsbogen mit Siegel“, Aussehen nach Design A1 Buchfalz (`a1-5-bericht`): Monatsleiste
+/// mit Doppelfalz unter dem gewählten Zeitraum, Summe groß, feines Streckenband, Kilometer je Zweck in der Randspalte, Karte zur Kette (Prüfsumme, Änderungen), Abgabe-Stand,
 /// Hauptknopf „PDF teilen“ als Pille in der Akzentfarbe, CSV als heller Knopf mit feiner Linie.
 /// Lesen und Exportieren gespeicherter Fahrten geht immer, auch ohne Abo. Monat → Teilen = drei Tipps (PDF liegt bereit).
 struct ReportView: View {
@@ -55,7 +55,7 @@ struct ReportView: View {
                         .padding(.top, 6)
                     shareButtons(vehicle: vehicle)
                 }
-                .padding(.horizontal, 16)
+                .wegMargin()
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             }
@@ -93,80 +93,86 @@ struct ReportView: View {
 
     // MARK: Teile
 
+    /// Monatsleiste (A1 Buchfalz, `a1-5-bericht`): Wörter in Nebentextgrau, der gewählte Zeitraum in Kobalt mit Doppelfalz
+    /// als Unterstrich; „…“ öffnet den freien Zeitraum.
     private func periodBar(_ labels: [String], selected: Int) -> some View {
         HStack(spacing: 0) {
             ForEach(Array(labels.enumerated()), id: \.offset) { i, label in
+                let active = i == selected
                 Button {
                     if choice != i { Haptics.tick() }
                     choice = i
                     pdfURL = nil
                     csvURL = nil
                 } label: {
-                    Text(label)
-                        .weg(.label)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .foregroundStyle(i == selected ? W.ac : W.mute)
-                        .frame(maxWidth: .infinity, minHeight: 36)
-                        .background(i == selected ? W.acTint : Color.clear, in: Capsule(style: .continuous))
-                        .contentShape(Capsule(style: .continuous))
+                    VStack(spacing: 6) {
+                        Text(label)
+                            .weg(.body)
+                            .fontWeight(active ? .semibold : .regular)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .foregroundStyle(active ? W.ac : W.mute)
+                        DoubleFold(axis: .horizontal)
+                            .fill(active ? W.ac : Color.clear)
+                            .frame(width: 28, height: 4)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(i == selected ? [.isSelected] : [])
+                .accessibilityAddTraits(active ? [.isSelected] : [])
             }
             Button { pickingPeriod = true } label: {
-                WegIcon(kind: .more, size: 16)
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 17, weight: .light))
                     .foregroundStyle(W.mute)
-                    .frame(minWidth: 36, minHeight: 36)
-                    .contentShape(Capsule(style: .continuous))
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("report.custom.title"))
         }
-        .padding(4)
-        .background(W.card, in: Capsule(style: .continuous))
-        .overlay(Capsule(style: .continuous).strokeBorder(W.line, lineWidth: W.hairline))
     }
 
+    /// Summe groß (46 pt), darunter das Streckenband und in der Randspalte die Kilometer je Zweck
+    /// (links die Zahl, Doppelfalz, rechts Zweck mit Anteil).
     private func summary(period: ReportBuilder.Period, sorted: Int, totals: [Purpose: Double], sum: Double, isYear: Bool) -> some View {
-        let business = totals[.business, default: 0]
-        let share = sum > 0 ? Int((business / sum * 100).rounded()) : 0
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("report.sorted", period.title, sorted)).weg(.note).foregroundStyle(W.mute)
-                Spacer(minLength: 8)
-                Text(T("report.km", sum.kmShort)).weg(.noteStrong).monospacedDigit().foregroundStyle(W.fg)
+        let purposes: [Purpose] = [.business, .commute, .privat]
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(sum.kmShort).weg(.display).monospacedDigit().foregroundStyle(W.fg)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(T("unit.km")).weg(.body).foregroundStyle(W.mute)
             }
+            .accessibilityElement(children: .combine)
+            Text(T("report.sorted", period.title, sorted)).weg(.body).foregroundStyle(W.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
             SplitBar(totals: totals, sum: sum)
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline) {
-                    figure(business, T("report.business.share", share), big: true)
-                    Spacer(minLength: 8)
-                    figure(totals[.commute, default: 0], T("purpose.commute"))
-                    Spacer(minLength: 8)
-                    figure(totals[.privat, default: 0], T("purpose.privat"), trailing: true)
+                .padding(.top, 14)
+                .padding(.bottom, 22)
+            ForEach(Array(purposes.enumerated()), id: \.offset) { i, purpose in
+                let km = totals[purpose, default: 0]
+                MarginRow(capStart: i == 0, capEnd: i == purposes.count - 1, bottom: i == purposes.count - 1 ? 2 : 14) {
+                    Text(T("report.km", km.kmShort)).weg(purpose == .business ? .bodyStrong : .body)
+                        .monospacedDigit().foregroundStyle(W.fg)
+                } content: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        PurposeMark(purpose: purpose)
+                        Spacer(minLength: 8)
+                        Text(shareText(km, of: sum)).weg(.note).monospacedDigit().foregroundStyle(W.mute)
+                    }
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    figure(business, T("report.business.share", share), big: true)
-                    figure(totals[.commute, default: 0], T("purpose.commute"))
-                    figure(totals[.privat, default: 0], T("purpose.privat"))
-                }
+                .accessibilityElement(children: .combine)
             }
-            PurposeLegend(withOpen: false)
         }
-        .padding(16)
-        .wegFrame()
     }
 
-    private func figure(_ km: Double, _ label: String, big: Bool = false, trailing: Bool = false) -> some View {
-        VStack(alignment: trailing ? .trailing : .leading, spacing: 0) {
-            Text(km.kmShort).weg(big ? .display : .figure).monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(label).weg(.note).foregroundStyle(W.mute)
-        }
-        .foregroundStyle(W.fg)
-        .accessibilityElement(children: .combine)
+    private func shareText(_ km: Double, of sum: Double) -> String {
+        let share: Double = sum > 0 ? km / sum : 0
+        return share.formatted(.percent.precision(.fractionLength(0)).locale(WegLanguage.locale))
     }
 
     private var seal: some View {
@@ -175,7 +181,8 @@ struct ReportView: View {
         let hash = String(store.headHash.prefix(8)).uppercased()
         let grouped = hash.count == 8 ? "\(hash.prefix(4)) \(hash.suffix(4))" : hash
         return HStack(alignment: .center, spacing: 12) {
-            WegIcon(kind: .lock, size: 22)
+            Image(systemName: "lock")
+                .font(.system(size: 20, weight: .light))
                 .foregroundStyle(store.chainProblem == nil ? W.fg : W.danger)
             VStack(alignment: .leading, spacing: 2) {
                 if store.chainProblem == nil {
@@ -198,7 +205,9 @@ struct ReportView: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 ZStack {
                     Circle().fill(done ? W.ac : W.ac2)
-                    if done { WegIcon(kind: .check, size: 12).foregroundStyle(W.onAc) }
+                    if done {
+                        Image(systemName: "checkmark").font(.system(size: 9, weight: .semibold)).foregroundStyle(W.onAc)
+                    }
                 }
                 .frame(width: 18, height: 18)
                 .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 4 }
@@ -217,17 +226,17 @@ struct ReportView: View {
         VStack(spacing: 8) {
             if let pdfURL {
                 ShareLink(item: pdfURL) {
-                    shareLabel(T("report.share.pdf.tax"), glyph: .share, style: .button)
+                    shareLabel(T("report.share.pdf.tax"), symbol: "square.and.arrow.up", style: .button)
                 }
                 .buttonStyle(WegButtonStyle(kind: .sign))
             } else {
-                Button {} label: { shareLabel(T("report.preparing"), glyph: nil, style: .button) }
+                Button {} label: { shareLabel(T("report.preparing"), symbol: nil, style: .button) }
                     .buttonStyle(WegButtonStyle(kind: .sign))
                     .disabled(true)
             }
             if let csvURL {
                 ShareLink(item: csvURL) {
-                    shareLabel(T("report.share.csv.tax"), glyph: nil, style: .bodyStrong)
+                    shareLabel(T("report.share.csv.tax"), symbol: nil, style: .bodyStrong)
                 }
                 .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
             }
@@ -235,9 +244,9 @@ struct ReportView: View {
         }
     }
 
-    private func shareLabel(_ title: String, glyph: WegGlyphKind?, style: WegType) -> some View {
+    private func shareLabel(_ title: String, symbol: String?, style: WegType) -> some View {
         HStack(spacing: 10) {
-            if let glyph { WegIcon(kind: glyph, size: 20) }
+            if let symbol { Image(systemName: symbol).font(.system(size: 17, weight: .regular)) }
             Text(title).weg(style).multilineTextAlignment(.center)
         }
     }
@@ -263,8 +272,8 @@ struct SplitBar: View {
                 }
             }
         }
-        .frame(height: 14)
-        .background(W.bg)
+        .frame(height: 6)
+        .background(W.line)
         .clipShape(Capsule(style: .continuous))
         .accessibilityHidden(true)
     }

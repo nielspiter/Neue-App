@@ -16,6 +16,8 @@ struct ClassifyView: View {
     @State private var done = 0
     @State private var showEditor = false
     @State private var drag: CGFloat = 0
+    /// Vom Nutzer gewählter Zweck, solange Pflichtangaben dafür fehlen (Karte zeigt dann diesen Zweck statt des Vorschlags).
+    @State private var chosen: Purpose?
     @FocusState private var focus: Field?
 
     private enum Field: Hashable { case from, to, reason, partner }
@@ -26,8 +28,8 @@ struct ClassifyView: View {
     }
 
     var body: some View {
-        let suggested = store.suggestion(for: draft).purpose
-        let basis = store.suggestionBasis(for: draft)
+        let suggested = chosen ?? store.suggestion(for: draft).purpose
+        let basis: SuggestionBasis? = chosen == nil ? store.suggestionBasis(for: draft) : nil
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
@@ -74,7 +76,7 @@ struct ClassifyView: View {
     /// Zustand einer Pflichtangaben-Zeile: erfüllt (Häkchen), fehlt (gelb markiert) oder hier nicht nötig.
     private enum RowState { case done, missing, optional }
 
-    private func proposal(suggested: Purpose, basis: SuggestionBasis) -> some View {
+    private func proposal(suggested: Purpose, basis: SuggestionBasis?) -> some View {
         let missing: [MissingField] = Rules.missing(draft, as: suggested)
         let business: Bool = suggested == .business
         let odoState: RowState = state([.odoStart, .odoEnd], in: missing, filled: true)
@@ -95,15 +97,14 @@ struct ClassifyView: View {
             Text(routeLine).weg(.rowTitle).monospacedDigit().foregroundStyle(W.fg)
                 .fixedSize(horizontal: false, vertical: true)
             Text(odoLine).weg(.note).monospacedDigit().foregroundStyle(W.mute)
-            Text(T(suggested.titleKey)).weg(.hero).foregroundStyle(W.fg)
+            // Zweck in Kobalt, die Begründung („weil …“) darunter in Nebentextgrau (A1 Buchfalz, `a1-2-einordnen`).
+            Text(T(suggested.titleKey)).weg(.hero).foregroundStyle(W.ac)
                 .accessibilityLabel(T("classify.purpose.a11y", T(suggested.titleKey)))
                 .padding(.top, 4)
-            HStack(spacing: 8) {
-                Capsule(style: .continuous).fill(W.ac).frame(width: 3)
-                Text(T("classify.because", BasisText.long(basis))).weg(.body).foregroundStyle(W.fg)
+            if let basis {
+                Text(T("classify.because", BasisText.long(basis))).weg(.body).foregroundStyle(W.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(T("classify.tax")).weg(.label).foregroundStyle(W.mute)
                 Spacer(minLength: 8)
@@ -134,7 +135,10 @@ struct ClassifyView: View {
             .overlay(alignment: .top) { WegRule() }
         }
         .padding(16)
-        .wegFrame()
+        .background(W.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(W.line, lineWidth: W.hairline)
+        }
     }
 
     /// Tacho-Abgleich aus GPS: „Laut Standort 12,4 km · Tacho Ende etwa 84.542“ mit „Übernehmen“ (nur Vorschlag).
@@ -278,7 +282,9 @@ struct ClassifyView: View {
 
     // MARK: Knöpfe unten
 
-    /// Hauptknopf „Als dienstlich übernehmen“ (Astra), darunter die beiden anderen Zwecke.
+    /// Hauptknopf „Als dienstlich übernehmen“ (Astra), darunter die beiden anderen Zwecke. Der Hauptknopf bleibt
+    /// deaktiviert, bis die Pflichtangaben für diesen Zweck vollständig sind (Abstimmung v2 Nr. 3); der Hinweis
+    /// „Noch offen: …“ nennt, was fehlt.
     private func actions(suggested: Purpose) -> some View {
         let others = Purpose.allCases.filter { $0 != suggested }
         let missing: [MissingField] = Rules.missing(draft, as: suggested)
@@ -297,6 +303,7 @@ struct ClassifyView: View {
                     .multilineTextAlignment(.center)
             }
             .buttonStyle(WegButtonStyle(kind: .sign))
+            .disabled(!missing.isEmpty)
             HStack(spacing: 8) {
                 ForEach(others) { purpose in
                     Button { confirm(purpose) } label: {
@@ -351,6 +358,15 @@ struct ClassifyView: View {
 
     private func confirm(_ purpose: Purpose) {
         guard let original = currentTrip else { advance(); return }
+        // Fehlen Pflichtangaben für diesen Zweck: nicht übernehmen, sondern den Zweck zeigen und zur Fehlstelle springen.
+        let missing: [MissingField] = Rules.missing(draft, as: purpose)
+        if !missing.isEmpty {
+            chosen = purpose
+            Haptics.warning()
+            let order: [(MissingField, Field)] = [(.from, .from), (.to, .to), (.reason, .reason), (.partner, .partner)]
+            focus = order.first { missing.contains($0.0) }?.1
+            return
+        }
         focus = nil
         var next = draft
         next.purpose = purpose
@@ -374,6 +390,7 @@ struct ClassifyView: View {
         }
         currentID = next.id
         draft = next
+        chosen = nil
         prefill()
     }
 }

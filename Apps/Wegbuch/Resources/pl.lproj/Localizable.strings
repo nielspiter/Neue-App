@@ -199,7 +199,7 @@
 "classify.field.odo" = "Stany licznika";
 "classify.odo" = "Licznik %@";
 "classify.required.count" = "uzupełniono %ld z %ld";
-"classify.stillMissing" = "Jeszcze brakuje: %@. Możesz mimo to przyjąć i uzupełnić później.";
+"classify.stillMissing" = "Jeszcze brakuje: %@. Najpierw uzupełnij.";
 "classify.take.business" = "Przyjmij jako służbowy";
 "classify.take.commute" = "Przyjmij jako dojazd do pracy";
 "classify.take.privat" = "Przyjmij jako prywatny";
@@ -248,6 +248,8 @@
 "plus.recent.a11y" = "Przejazd ręczny do %@";
 "plus.odometer.last" = "Ostatni odczyt %@ · następny do %@";
 "plus.odometer.none" = "Brak odczytu · najlepiej do %@";
+"plus.card.start" = "Ruszaj teraz";
+"plus.card.running" = "Przejazd trwa od %@";
 "trips.chain.ok" = "Łańcuch sprawdzony";
 "trips.odo.start" = "Licznik %@";
 "trips.odo.now" = "dziś";

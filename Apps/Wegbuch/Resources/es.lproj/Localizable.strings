@@ -199,7 +199,7 @@
 "classify.field.odo" = "Kilometraje";
 "classify.odo" = "Cuentakilómetros %@";
 "classify.required.count" = "%ld de %ld completos";
-"classify.stillMissing" = "Aún falta: %@. Puedes aceptarlo igualmente y completarlo después.";
+"classify.stillMissing" = "Aún falta: %@. Complétalo primero.";
 "classify.take.business" = "Aceptar como trabajo";
 "classify.take.commute" = "Aceptar como ida al trabajo";
 "classify.take.privat" = "Aceptar como personal";
@@ -248,6 +248,8 @@
 "plus.recent.a11y" = "Viaje manual a %@";
 "plus.odometer.last" = "Última lectura el %@ · próxima antes del %@";
 "plus.odometer.none" = "Sin lectura · mejor antes del %@";
+"plus.card.start" = "Salir ahora";
+"plus.card.running" = "Viaje en curso desde las %@";
 "trips.chain.ok" = "Cadena comprobada";
 "trips.odo.start" = "Km %@";
 "trips.odo.now" = "hoy";

@@ -243,7 +243,9 @@ struct WegDock: View {
     }
 }
 
-/// Plus-Menü als eigener Bildschirm: Kopf, Tacho laut Buch als Kilometer-Rolle, drei Tafeln.
+/// Plus-Menü als eigener Bildschirm (Design A1 Buchfalz, `entwuerfe/v2/astra/a1-3-plus`): großer Titel, Fahrzeug,
+/// Tacho laut Buch als Kilometer-Komponente in der Randspalte, eine weiße Karte „Fahrt starten“ mit schwarzem
+/// Hauptknopf, darunter zwei schlichte Zeilen mit feinen Symbolen in der Randspalte (Fahrt von Hand, Kilometerstand).
 struct PlusView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -254,23 +256,34 @@ struct PlusView: View {
         let vehicle = store.activeVehicle
         let odo = store.suggestedOdoStart(vehicleID: store.activeVehicleID)
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                WegHeader(title: T("plus.header")) {
-                    Button { dismiss() } label: { WegIcon(kind: .close, size: 22).foregroundStyle(W.fg) }
-                        .buttonStyle(.plain)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .accessibilityLabel(T("common.close"))
+            VStack(alignment: .leading, spacing: 0) {
+                WegHeader(title: T("plus.title")) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 20, weight: .light))
+                            .foregroundStyle(W.fg)
+                    }
+                    .buttonStyle(.plain)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityLabel(T("common.close"))
                 }
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .center) { odoLabel(vehicle); Spacer(minLength: 8); KmRoll(value: odo) }
-                    VStack(alignment: .leading, spacing: 8) { odoLabel(vehicle); KmRoll(value: odo) }
+                Text(vehicleLine(vehicle)).weg(.body).foregroundStyle(W.mute)
+                    .padding(.top, 28)
+                MarginRow(bottom: 0) {
+                    Text(T("plus.odoByBook")).weg(.note).foregroundStyle(W.mute)
+                } content: {
+                    KmField(value: odo, fold: false)
                 }
-                .padding(.vertical, 8)
-                startPanel
-                manualPanel
-                odometerPanel
+                .padding(.top, 12)
+                startCard
+                    .padding(.top, 32)
+                VStack(alignment: .leading, spacing: 0) {
+                    manualRow
+                    odometerRow
+                }
+                .padding(.top, 32)
             }
-            .padding(.horizontal, 16)
+            .wegMargin()
             .padding(.top, 16)
             .padding(.bottom, 24)
         }
@@ -279,98 +292,109 @@ struct PlusView: View {
 
     private var showsSubtitles: Bool { typeSize < .xxLarge }
 
-    private func odoLabel(_ vehicle: Vehicle?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(T("plus.odoByBook")).weg(.note).foregroundStyle(W.mute)
-            Text(vehicleLine(vehicle)).weg(.noteStrong).foregroundStyle(W.fg)
-        }
-    }
-
     private func vehicleLine(_ vehicle: Vehicle?) -> String {
         guard let vehicle else { return T("vehicle.default") }
         return [vehicle.name, vehicle.plate].filter { !$0.trimmed.isEmpty }.joined(separator: " · ")
     }
 
-    /// Tafel 1: das einzige Schild dieser Seite.
-    private var startPanel: some View {
+    /// Karte „Fahrt starten“ bzw. „Fahrt beenden“: weiß mit feiner Linie, schwarzer Hauptknopf (der einzige der Seite).
+    private var startCard: some View {
         let running = store.running != nil
-        return Button { choose(.record) } label: {
-            WegSign {
-                VStack(alignment: .leading, spacing: 10) {
-                    panelHead(glyph: running ? .stop : .play,
-                              title: running ? T("plus.record.stop") : T("plus.record"),
-                              sub: running ? T("plus.record.running", store.running?.start.timeShort ?? "") : T("plus.record.sub"),
-                              color: W.onAc)
-                    if showsSubtitles {
-                        WegRule(color: W.onAc.opacity(0.3))
-                        Text(running ? T("plus.record.footStop") : T("plus.record.foot")).weg(.note)
-                    }
-                }
+        let title: String = running
+            ? T("plus.card.running", store.running?.start.timeShort ?? "")
+            : T("plus.card.start")
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.system(.title3, design: .default, weight: .semibold)).foregroundStyle(W.fg)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(running ? T("plus.record.footStop") : T("plus.record.sub")).weg(.body).foregroundStyle(W.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            if showsSubtitles && !running {
+                Text(T("plus.record.foot")).weg(.note).foregroundStyle(W.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            Button { choose(.record) } label: {
+                Text(running ? T("plus.record.stop") : T("plus.record"))
+                    .weg(.button)
+                    .multilineTextAlignment(.center)
+            }
+            .buttonStyle(WegButtonStyle(kind: .block))
+            .padding(.top, 12)
         }
-        .buttonStyle(.plain)
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .wegFrame()
     }
 
-    /// Tafel 2: Fahrt von Hand mit den letzten Zielen.
-    private var manualPanel: some View {
+    /// Zeile „Fahrt von Hand“ mit den letzten Zielen (Tippen auf ein Ziel legt die Fahrt dorthin an).
+    private var manualRow: some View {
         let recent = recentDestinations
-        return VStack(alignment: .leading, spacing: 10) {
-            Button { choose(.newTrip) } label: {
-                panelHead(glyph: .pencil, title: T("plus.manual"), sub: T("plus.manual.sub"), color: W.fg)
-            }
-            .buttonStyle(.plain)
-            if !recent.isEmpty {
-                WegRule()
-                FlowLayout(spacing: 6) {
-                    Text(T("plus.recent")).weg(.note).foregroundStyle(W.mute)
-                    ForEach(recent, id: \.self) { place in
-                        Button { choose(.newTripTo(place)) } label: {
-                            Text(place)
-                                .weg(.note)
-                                .lineLimit(1)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 4)
-                                .foregroundStyle(W.fg)
-                                .background(W.bg, in: Capsule(style: .continuous))
-                                .overlay(Capsule(style: .continuous).strokeBorder(W.line, lineWidth: W.hairline))
+        return MarginRow(capStart: true, bottom: 28) {
+            rowSymbol("square.and.pencil")
+        } content: {
+            VStack(alignment: .leading, spacing: 6) {
+                Button { choose(.newTrip) } label: {
+                    rowHead(T("plus.manual"), sub: T("plus.manual.sub"))
+                }
+                .buttonStyle(.plain)
+                if !recent.isEmpty {
+                    FlowLayout(spacing: 6) {
+                        Text(T("plus.recent")).weg(.note).foregroundStyle(W.mute)
+                        ForEach(recent, id: \.self) { place in
+                            Button { choose(.newTripTo(place)) } label: {
+                                Text(place)
+                                    .weg(.noteStrong)
+                                    .lineLimit(1)
+                                    .foregroundStyle(W.ac)
+                                    .frame(minHeight: 32)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(T("plus.recent.a11y", place))
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T("plus.recent.a11y", place))
                     }
                 }
             }
         }
-        .padding(16)
-        .wegFrame()
     }
 
-    /// Tafel 3: Kilometerstand.
-    private var odometerPanel: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button { choose(.odometer) } label: {
-                panelHead(glyph: .gauge, title: T("plus.odometer"), sub: T("plus.odometer.sub"), color: W.fg)
-            }
-            .buttonStyle(.plain)
-            if showsSubtitles {
-                WegRule()
+    /// Zeile „Kilometerstand“ mit dem letzten Ablesen.
+    private var odometerRow: some View {
+        MarginRow(capEnd: true, bottom: 4) {
+            rowSymbol("gauge.with.dots.needle.33percent")
+        } content: {
+            VStack(alignment: .leading, spacing: 6) {
+                Button { choose(.odometer) } label: {
+                    rowHead(T("plus.odometer"), sub: T("plus.odometer.sub"))
+                }
+                .buttonStyle(.plain)
                 Text(lastReadingText).weg(.note).foregroundStyle(W.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(16)
-        .wegFrame()
     }
 
-    private func panelHead(glyph: WegGlyphKind, title: String, sub: String, color: Color) -> some View {
-        HStack(alignment: .center, spacing: 14) {
-            WegIcon(kind: glyph, size: 26)
+    private func rowSymbol(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 22, weight: .light))
+            .foregroundStyle(W.ac)
+            .accessibilityHidden(true)
+    }
+
+    private func rowHead(_ title: String, sub: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).weg(.rowTitle)
-                if showsSubtitles { Text(sub).weg(.note).opacity(0.8) }
+                Text(title).weg(.bodyStrong).foregroundStyle(W.fg)
+                if showsSubtitles {
+                    Text(sub).weg(.note).foregroundStyle(W.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 8)
-            WegIcon(kind: .arrowRight, size: 22)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 15, weight: .light))
+                .foregroundStyle(W.mute)
         }
-        .foregroundStyle(color)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
     }
 

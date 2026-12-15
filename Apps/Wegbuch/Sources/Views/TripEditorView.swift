@@ -328,7 +328,8 @@ struct OdometerSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    OdometerField(title: T("odo.value"), value: $value)
+                    KmField(input: $value, caption: T("odo.value"))
+                        .padding(.vertical, 6)
                 } footer: {
                     if let known = store.suggestedOdoStart(vehicleID: store.activeVehicleID) {
                         Text(T("odo.known", known.odo))
@@ -382,7 +383,8 @@ struct RecordSheet: View {
                         if let a = running.odoStart { KeyValueRow(T("field.odoStart"), value: a.odo) }
                     }
                     Section {
-                        OdometerField(title: T("field.odoEnd"), value: $odo)
+                        KmField(input: $odo, caption: T("field.odoEnd"))
+                            .padding(.vertical, 6)
                         TextField(T("field.to"), text: $destination)
                     }
                     Section {
@@ -398,7 +400,8 @@ struct RecordSheet: View {
                     }
                 } else {
                     Section {
-                        OdometerField(title: T("field.odoStart"), value: $odo)
+                        KmField(input: $odo, caption: T("field.odoStart"))
+                            .padding(.vertical, 6)
                     } footer: {
                         Text(T("record.hint"))
                     }

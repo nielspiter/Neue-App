@@ -492,28 +492,6 @@ struct WegSign<Content: View>: View {
     }
 }
 
-/// Kilometerstand als ruhige Zahl (gleich breite, gerundete Ziffern) auf heller Pille.
-struct KmRoll: View {
-    let value: Double?
-    var compact = false
-
-    var body: some View {
-        let text: String = value?.odo ?? "–"
-        let type: WegType = compact ? .cellFigure : .figure
-        Text(text)
-            .font(W.font(type).monospacedDigit())
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
-            .foregroundStyle(W.fg)
-            .padding(.horizontal, compact ? 10 : 14)
-            .padding(.vertical, compact ? 4 : 6)
-            .background(W.bg, in: Capsule(style: .continuous))
-            .overlay(Capsule(style: .continuous).strokeBorder(W.line, lineWidth: W.hairline))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(value.map { T("a11y.km", $0.odo) } ?? T("a11y.noOdo"))
-    }
-}
-
 /// Knopf-Arten aus dem Stil: Hauptknopf (Akzent), zweiter Hauptknopf (Akzent), feine Linie.
 enum WegButtonKind {
     case sign
@@ -526,12 +504,14 @@ enum WegButtonKind {
 struct WegButtonStyle: ButtonStyle {
     var kind: WegButtonKind = .block
     var compact = false
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = Capsule(style: .continuous)
         let filled: Bool = kind != .frame
-        let fill: Color = filled ? W.primaryFill : W.card
-        let text: Color = filled ? W.onPrimary : W.fg
+        // Deaktiviert: hellgraue Fläche mit Nebentext (z. B. „Übernehmen“, solange Pflichtangaben fehlen).
+        let fill: Color = filled ? (isEnabled ? W.primaryFill : W.line) : W.card
+        let text: Color = filled ? (isEnabled ? W.onPrimary : W.mute) : (isEnabled ? W.fg : W.mute)
         let stroke: Color = filled ? Color.clear : W.line
         let height: CGFloat = compact ? 44 : W.primaryHeight
         return configuration.label
@@ -542,32 +522,6 @@ struct WegButtonStyle: ButtonStyle {
             .overlay(shape.strokeBorder(stroke, lineWidth: W.hairline))
             .opacity(configuration.isPressed ? 0.75 : 1)
             .contentShape(shape)
-    }
-}
-
-/// Schalter mit „an/aus“ (Pillenform, feine Linie).
-struct WegToggleStyle: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Button {
-            configuration.isOn.toggle()
-            Haptics.tick()
-        } label: {
-            HStack(spacing: 10) {
-                configuration.label
-                Spacer(minLength: 8)
-                Text(configuration.isOn ? T("toggle.on") : T("toggle.off")).weg(.noteStrong).foregroundStyle(W.mute)
-                ZStack(alignment: configuration.isOn ? .trailing : .leading) {
-                    Capsule(style: .continuous).fill(configuration.isOn ? W.ac : W.pv)
-                    Circle().fill(Color.white).frame(width: 20, height: 20).padding(3)
-                }
-                .frame(width: 46, height: 26)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityRepresentation {
-            Toggle(isOn: configuration.$isOn) { configuration.label }
-        }
     }
 }
 

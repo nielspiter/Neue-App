@@ -199,7 +199,7 @@
 "classify.field.odo" = "Tachostände";
 "classify.odo" = "Tacho %@";
 "classify.required.count" = "%ld von %ld erfüllt";
-"classify.stillMissing" = "Noch offen: %@. Sie können trotzdem übernehmen und später ergänzen.";
+"classify.stillMissing" = "Noch offen: %@. Bitte zuerst ergänzen.";
 "classify.take.business" = "Als dienstlich übernehmen";
 "classify.take.commute" = "Als Arbeitsweg übernehmen";
 "classify.take.privat" = "Als privat übernehmen";
@@ -248,6 +248,8 @@
 "plus.recent.a11y" = "Fahrt von Hand nach %@";
 "plus.odometer.last" = "Zuletzt abgelesen am %@ · nächstes Mal bis %@";
 "plus.odometer.none" = "Noch kein Stand abgelesen · am besten bis %@";
+"plus.card.start" = "Jetzt losfahren";
+"plus.card.running" = "Fahrt läuft seit %@";
 "trips.chain.ok" = "Kette geprüft";
 "trips.odo.start" = "Tacho %@";
 "trips.odo.now" = "heute";
