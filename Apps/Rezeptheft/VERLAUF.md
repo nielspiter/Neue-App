@@ -3,6 +3,7 @@
 Regel (Steuerung, SOLL.md Nachtrag 14.12. 02:20/02:40 Wien): neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. Die jüngste Anweisung zum Projekt gilt.
 
+- 15.12. ca. 05:00 Wien · Konto 2 · Wecker · Name CookTab entschieden; Design v3 Runde 2 eingebaut (c3da0382), Prüflauf 49455828748; Astra-Guthaben leer → gemeldet, Astra-Schritte nachholen.
 - 15.12. ca. 04:00 Wien · Konto 2 · Wecker (DESIGN_STANDARD 23:25/23:35) · Bonschiene verworfen (Standard: hell wie Cal AI); Entwürfe v3 „Safranfaden“, Blindtest Claude-Prüfer bestanden, eingebaut (4a2ea73e), Prüflauf 49441339618; Namen Runde 3: Claude-Prüfer CookTab, Astra ausstehend.
 - 14.12. 22:10 Wien · Konto 2 · Wecker (Aufträge 20:20, 23:40) · Astra Runde 1: einig 6/8 + Bonschiene; Runde 2 (Bon-Reiter-Menüleiste, Kochmodus, Einkauf „Im Laden“) entworfen, an Astra und in die App (5419cd05); Katalog-Abgleich (45 Videos) → 8 Funktionen eingebaut (bcd4b2d6); Prüflauf 49387592778.
 - 14.12. 18:25 Wien · Konto 2 · Wecker (Aufträge 19:30–20:20) · Prüflauf 49326355473 grün (Bonschiene); Soll um „Kein KI-Look“/„Marke und Gestaltung“ ergänzt; Namen Claude (Platz 1 Cookrail); Recherche nachgeholt (27 Videos, 64 Stimmen); Entwurfs-Frage vorab freigegeben; Astra-Aufträge warten in der Schlange.

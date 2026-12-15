@@ -39,6 +39,14 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
   (16 fehlen noch; wichtigste Lücken: Teilen-Erweiterung, Einkaufsliste teilen/exportieren, Sicherung/Import aus Paprika, Tags/Filter/Favoriten, „gekocht“-Anzeige
   und Plan verschieben). Achtung: ReciMe fasst Zutaten evtl. inzwischen zusammen (WhistleOut) → Vorsprung V1 prüfen (Video Nr. 14).
 
+## Stand 15.12. ca. 05:00 Wien (neuester)
+- Name **CookTab** (Claude + Astra einig); Anzeigename in der App gesetzt, Bundle-ID/Ordner unverändert. Hürde Markenprüfung in `koordination/HUERDEN.md`.
+- Design v3 Runde 2 (Speise-Zeichnungen `Views/DishView.swift` + `Logic/DishArt.swift`, Einkauf-Verzweigung, Rückfrage-Knöpfe, Kochmodus hell) eingebaut: c3da0382, Prüflauf 49455828748.
+  Vorläufiger Platz 1 (Claude-Prüfer bestanden; Astra nachholen). Offen: Wochenplan nach §6, lange Titel über Zeichnung, Zeichnung wechselt in der Prüfansicht.
+- **Astra-Guthaben leer** (15.12. ca. 02:50 UTC): gemeldet (GUTHABEN, Frage `astra-guthaben-1512`). Nachholen: `frage-design-rezepte-5`, `frage-logo-rezepte-1`
+  (Zeilen stehen in anfrage.txt; nach dem Aufladen ggf. Lauf per workflow dispatch starten, wenn kein Lauf läuft).
+- Symbol: Claude-Entwürfe `marke/claude/` (Empfehlung Symbol 3 „C mit Reiter“); gemeinsame Wahl nach Astras Antwort.
+
 ## Stand 15.12. ca. 04:00 Wien (gilt vor allem Älteren)
 - Projektstandard Design (`koordination/DESIGN_STANDARD.md`, 14.12. 23:25) hat Vorrang: Bonschiene verworfen. Neu: `entwuerfe/v3/` Grundstil **Safranfaden**
   (#F6F7F9, weiße Karten, Systemschrift, Akzent Safran #F59614, schwarzer Pillenknopf); Platz 1 je Bildschirm aus den Runden 1–3 abgeleitet.
