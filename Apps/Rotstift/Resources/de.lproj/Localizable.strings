@@ -432,3 +432,6 @@
 "result.key.link" = "Notenschlüssel ansehen";
 "progress.errors.of" = "%d von %d Aufgaben";
 "result.onlyOpen" = "Nur offene Stellen";
+"home.example.title" = "So sieht eine Prüfung aus";
+"home.example.right" = "richtig wäre %@";
+"home.example.half" = "Rechnung stimmt, Kürzen fehlt";

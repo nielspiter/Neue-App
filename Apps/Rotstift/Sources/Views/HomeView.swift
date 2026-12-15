@@ -85,6 +85,7 @@ struct HomeView: View {
                         .buttonStyle(.primary)
                 }
             }
+            exampleCheck
             SectionHeader(T("home.how"))
             ForEach(1...3, id: \.self) { index in
                 HStack(alignment: .top, spacing: 14) {
@@ -102,6 +103,39 @@ struct HomeView: View {
                 .font(.system(.footnote)).foregroundStyle(Color.subtleText)
                 .padding(.top, 4)
         }
+    }
+
+    /// Erstnutzung (Astra 1-a): vor dem ersten Foto an einer Beispielaufgabe zeigen, was Eltern bekommen – Zeichen in der Randspalte.
+    private var exampleCheck: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(T("home.example.title"))
+            Card(padding: 14) {
+                VStack(alignment: .leading, spacing: 0) {
+                    exampleRow(.correct, "3/4 + 1/8 = 7/8", nil)
+                    Divider()
+                    exampleRow(.wrong, "5/6 − 1/4 = 4/2", T("home.example.right", "7/12"))
+                    Divider()
+                    exampleRow(.partly, "2 · 3/8 = 6/8", T("home.example.half"))
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func exampleRow(_ verdict: Verdict, _ task: String, _ note: String?) -> some View {
+        HStack(spacing: 12) {
+            VerdictMark(verdict: verdict)
+                .frame(width: 40)
+                .overlay(alignment: .trailing) { Rectangle().fill(Color.primary.opacity(0.7)).frame(width: 1.5) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(task).font(.system(.body)).monospacedDigit()
+                if let note {
+                    Text(note).font(.system(.caption)).foregroundStyle(Color.subtleText)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 8)
     }
 
     // MARK: Offene Stelle (unsicher gelesen)

@@ -432,3 +432,6 @@
 "result.key.link" = "Voir le barème";
 "progress.errors.of" = "%d sur %d exercices";
 "result.onlyOpen" = "Seulement les points ouverts";
+"home.example.title" = "Voici à quoi ressemble une correction";
+"home.example.right" = "la bonne réponse : %@";
+"home.example.half" = "Calcul juste, simplification manquante";

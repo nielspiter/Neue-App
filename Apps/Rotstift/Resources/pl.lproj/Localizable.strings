@@ -432,3 +432,6 @@
 "result.key.link" = "Zobacz skalę ocen";
 "progress.errors.of" = "%d z %d zadań";
 "result.onlyOpen" = "Tylko otwarte miejsca";
+"home.example.title" = "Tak wygląda sprawdzenie";
+"home.example.right" = "poprawnie: %@";
+"home.example.half" = "Rachunek dobry, brak skrócenia";

@@ -432,3 +432,6 @@
 "result.key.link" = "Cijfersleutel bekijken";
 "progress.errors.of" = "%d van %d opgaven";
 "result.onlyOpen" = "Alleen open punten";
+"home.example.title" = "Zo ziet een controle eruit";
+"home.example.right" = "goed zou zijn: %@";
+"home.example.half" = "Berekening klopt, vereenvoudigen ontbreekt";

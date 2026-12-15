@@ -432,3 +432,6 @@
 "result.key.link" = "View grading key";
 "progress.errors.of" = "%d of %d tasks";
 "result.onlyOpen" = "Only open items";
+"home.example.title" = "What a check looks like";
+"home.example.right" = "correct would be %@";
+"home.example.half" = "Calculation right, simplifying missing";

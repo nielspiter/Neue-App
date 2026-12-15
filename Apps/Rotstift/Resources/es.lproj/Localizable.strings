@@ -432,3 +432,6 @@
 "result.key.link" = "Ver la escala de notas";
 "progress.errors.of" = "%d de %d ejercicios";
 "result.onlyOpen" = "Solo puntos abiertos";
+"home.example.title" = "Así se ve una revisión";
+"home.example.right" = "lo correcto sería %@";
+"home.example.half" = "Cálculo bien, falta simplificar";
