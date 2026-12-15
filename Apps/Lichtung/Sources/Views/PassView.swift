@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Durchgang (Entwurf 2 „Monat mit Ablaufband und Wischfeldern“): Bilder des laufenden Monats, zuerst Abgelaufenes,
-/// dann Serien, dann der Rest. Wischen nach links = weg, nach rechts = behalten. Gelöscht wird gesammelt am Ende.
+/// Durchgang (Fassung 2, Platz 1 c1 + Astra-Übernahmen): Monat als Kopf, „noch 112 von 128 · 16 gesehen“ mit feinem
+/// Fortschritt, großes Bild mit Chips (Datum · MB, Grund), Pillen „← Weg“ / „Behalten →“, darunter der Weg-Stapel
+/// „vorgemerkt – noch nichts gelöscht“. Zuerst Abgelaufenes, dann Serien, dann der Rest. Gelöscht wird gesammelt.
 struct PassView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -42,38 +43,37 @@ struct PassView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(T("pass.kicker")).lFont(.label).foregroundStyle(LStyle.mute)
+        let seen = all.count - queue.count
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center) {
+                Text(Fmt.month(.now)).lFont(.head(28)).foregroundStyle(LStyle.fg)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if !history.isEmpty {
                     Button(T("pass.undo")) { undo() }
-                        .textRole(.note)
-                        .foregroundStyle(LStyle.fg)
+                        .textRole(.bodyStrong)
+                        .foregroundStyle(LStyle.ac)
+                        .buttonStyle(.plain)
                 }
                 Button(action: onClose) {
-                    Image(systemName: "xmark").font(.system(size: 17, weight: .bold)).foregroundStyle(LStyle.fg)
+                    Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(LStyle.fg)
                         .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(T("action.close"))
             }
-            HStack(alignment: .bottom) {
-                Text(Fmt.monthYear(.now)).lFont(.head(26)).foregroundStyle(LStyle.fg)
+            HStack {
+                Text(T("pass.progress", queue.count, all.count)).textRole(.note).foregroundStyle(LStyle.mute)
                 Spacer()
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text("\(queue.count)").lFont(.display(40)).foregroundStyle(LStyle.fg)
-                    Text(T("pass.left")).textRole(.note).foregroundStyle(LStyle.mute)
-                }
-                .accessibilityElement(children: .combine)
+                Text(T("pass.seen", seen)).textRole(.note).foregroundStyle(LStyle.mute)
             }
-            LengthBar(fraction: all.isEmpty ? 1 : 1 - Double(queue.count) / Double(all.count), color: LStyle.ac, height: 5)
-            Text(T("pass.order")).textRole(.note).foregroundStyle(LStyle.mute)
+            .accessibilityElement(children: .combine)
+            LengthBar(fraction: all.isEmpty ? 1 : Double(seen) / Double(all.count), color: LStyle.ac, height: 4)
         }
         .padding(.horizontal, LStyle.gutter)
         .padding(.top, 8)
     }
 
-    private func hint(_ item: LibItem) -> (stamp: String?, reason: String) {
+    private func hint(_ item: LibItem) -> (chip: String?, reason: String) {
         guard let found = report?.passReason(for: item.id) else {
             let day = item.date.map(Fmt.dayMonth) ?? ""
             return (nil, T("pass.reason.none", day, Fmt.bytes(item.bytes)))
@@ -81,35 +81,48 @@ struct PassView: View {
         switch found {
         case .expired(let shot):
             return (shot.stampText, T("pass.reason.expired", shot.displayTitle, Fmt.bytes(item.bytes), shot.reasonText))
-        case .series(let reason):
-            return (reason.label, T("pass.reason.series", Fmt.bytes(item.bytes)))
+        case .series:
+            return (T("pass.chip.series"), T("pass.reason.series", Fmt.bytes(item.bytes)))
         case .duplicate:
             return (T("reason.duplicate"), T("pass.reason.duplicate", Fmt.bytes(item.bytes)))
         }
     }
 
+    /// Weißer Chip auf dem Bild („16.11. · 4 MB“, „Teil einer Serie“).
+    private func photoChip(_ text: String) -> some View {
+        Text(text)
+            .lFont(.mono(13, .semibold))
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .foregroundStyle(Color(white: 0.04))
+            .background(Capsule().fill(Color.white.opacity(0.92)))
+    }
+
     private func card(_ item: LibItem) -> some View {
         let h = hint(item)
         return VStack(alignment: .leading, spacing: 8) {
-            AssetThumb(item: item, contentMode: .fit)
+            AssetThumb(item: item, contentMode: .fill)
                 .frame(maxWidth: .infinity)
-                .frame(height: 360)
-                .background(Color(white: 0.1))
-                .overlay(alignment: .bottomLeading) {
-                    if let stamp = h.stamp { Stamp(text: stamp, size: 13).padding(12) }
+                .frame(height: 400)
+                .background(LStyle.tint)
+                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .overlay(alignment: .bottom) {
+                    HStack(spacing: 8) {
+                        photoChip([item.date.map(Fmt.dayMonth), Fmt.bytes(item.bytes)].compactMap { $0 }.joined(separator: " · "))
+                        Spacer(minLength: 4)
+                        if let chip = h.chip { photoChip(chip) }
+                    }
+                    .padding(14)
                 }
                 .overlay(alignment: .topLeading) {
-                    if drag.width < -40 { Stamp(text: T("pass.away"), rotation: -8, size: 16).padding(16) }
+                    if drag.width < -40 { Stamp(text: T("pass.away"), size: 16).padding(16) }
                 }
                 .overlay(alignment: .topTrailing) {
-                    if drag.width > 40 {
-                        Text(T("pass.keep")).lFont(.mono(16, .bold)).padding(6)
-                            .overlay(RoundedRectangle(cornerRadius: LStyle.smallRadius, style: .continuous).strokeBorder(LStyle.ok, lineWidth: 2))
-                            .foregroundStyle(LStyle.ok).rotationEffect(.degrees(6)).padding(16)
-                    }
+                    if drag.width > 40 { photoChip(T("pass.keep")).padding(16) }
                 }
                 .offset(x: drag.width)
-                .rotationEffect(.degrees(Double(drag.width / 30)))
+                .rotationEffect(.degrees(Double(drag.width / 40)))
                 .gesture(
                     DragGesture()
                         .onChanged { drag = $0.translation }
@@ -123,7 +136,7 @@ struct PassView: View {
                 .accessibilityLabel(h.reason)
                 .accessibilityAction(named: Text(T("pass.away"))) { decide(item, keep: false) }
                 .accessibilityAction(named: Text(T("pass.keep"))) { decide(item, keep: true) }
-            Text(h.reason).textRole(.note).foregroundStyle(LStyle.fg).lineLimit(2)
+            Text(h.reason).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(2)
         }
     }
 
@@ -136,7 +149,7 @@ struct PassView: View {
             Button { decide(item, keep: true) } label: {
                 Text(T("pass.keep.button")).frame(maxWidth: .infinity)
             }
-            .buttonStyle(LButtonStyle(kind: .outline))
+            .buttonStyle(LButtonStyle(kind: .black))
         }
     }
 
@@ -149,14 +162,15 @@ struct PassView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Weg-Stapel: vorgemerkt, noch nichts gelöscht; Löschen erst auf Knopfdruck (eine iOS-Rückfrage).
     private var trashBar: some View {
         let bytes = trashItems.reduce(0) { $0 + $1.bytes }
         return VStack(spacing: 0) {
-            HeavyRule()
+            ThinRule()
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("pass.stack", trashItems.count, Fmt.bytes(bytes))).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-                    Text(T("bar.iosAsks")).textRole(.note).foregroundStyle(LStyle.mute)
+                    Text(T("pass.marked")).textRole(.note).foregroundStyle(LStyle.mute)
                 }
                 Spacer(minLength: 8)
                 Button(T("pass.deleteAll")) {
@@ -167,13 +181,14 @@ struct PassView: View {
                         busy = false
                     }
                 }
-                .buttonStyle(LButtonStyle(kind: .black))
+                .buttonStyle(LButtonStyle(kind: .red))
                 .disabled(trashItems.isEmpty || busy)
                 .opacity(trashItems.isEmpty ? 0.4 : 1)
             }
             .padding(.horizontal, LStyle.gutter)
             .padding(.vertical, 12)
         }
+        .background(LStyle.card)
     }
 
     private func decide(_ item: LibItem, keep: Bool) {

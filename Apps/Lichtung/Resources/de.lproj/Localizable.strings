@@ -131,9 +131,6 @@
 "pass.done.title" = "Monat durch.";
 "pass.keep" = "Behalten";
 "pass.keep.button" = "Behalten →";
-"pass.kicker" = "Monatssaldo";
-"pass.left" = "noch übrig";
-"pass.order" = "Reihenfolge: zuerst Abgelaufenes, dann Serien, dann der Rest";
 "pass.reason.duplicate" = "Exakte Kopie, das Original bleibt · %@";
 "pass.reason.expired" = "Screenshot · %1$@ · %2$@ · %3$@";
 "pass.reason.none" = "Aufgenommen am %1$@ · %2$@ · kein Vorschlag, du entscheidest";
@@ -257,3 +254,7 @@
 "expired.source.guess" = "Datum unsicher · %@";
 "expired.hint" = "iOS fragt vor dem Löschen noch einmal. Danach liegt alles 30 Tage in „Zuletzt gelöscht“. Liegt ein Bild nur in iCloud, spart es auf dem iPhone kaum Platz.";
 "expired.deleteN" = "%1$d löschen · %2$@";
+"pass.progress" = "noch %1$d von %2$d";
+"pass.seen" = "%d gesehen";
+"pass.marked" = "vorgemerkt – noch nichts gelöscht";
+"pass.chip.series" = "Teil einer Serie";

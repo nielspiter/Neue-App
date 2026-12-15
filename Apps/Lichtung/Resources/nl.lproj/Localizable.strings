@@ -131,9 +131,6 @@
 "pass.done.title" = "Maand klaar.";
 "pass.keep" = "Houden";
 "pass.keep.button" = "Houden →";
-"pass.kicker" = "Maandronde";
-"pass.left" = "nog over";
-"pass.order" = "Volgorde: eerst verlopen, dan series, dan de rest";
 "pass.reason.duplicate" = "Exacte kopie, het origineel blijft · %@";
 "pass.reason.expired" = "Screenshot · %1$@ · %2$@ · %3$@";
 "pass.reason.none" = "Gemaakt op %1$@ · %2$@ · geen voorstel, jij beslist";
@@ -257,3 +254,7 @@
 "expired.source.guess" = "Datum onzeker · %@";
 "expired.hint" = "iOS vraagt vóór het verwijderen nog één keer. Daarna staat alles 30 dagen in ‘Recent verwijderd’. Staat een foto alleen in iCloud, dan levert verwijderen op de iPhone weinig ruimte op.";
 "expired.deleteN" = "%1$d verwijderen · %2$@";
+"pass.progress" = "nog %1$d van %2$d";
+"pass.seen" = "%d bekeken";
+"pass.marked" = "gemarkeerd – nog niets verwijderd";
+"pass.chip.series" = "Deel van een serie";

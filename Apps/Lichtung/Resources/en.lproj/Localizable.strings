@@ -131,9 +131,6 @@
 "pass.done.title" = "Month done.";
 "pass.keep" = "Keep";
 "pass.keep.button" = "Keep →";
-"pass.kicker" = "Monthly review";
-"pass.left" = "left";
-"pass.order" = "Order: expired first, then series, then the rest";
 "pass.reason.duplicate" = "Exact copy, the original stays · %@";
 "pass.reason.expired" = "Screenshot · %1$@ · %2$@ · %3$@";
 "pass.reason.none" = "Taken on %1$@ · %2$@ · no suggestion, you decide";
@@ -257,3 +254,7 @@
 "expired.source.guess" = "Date uncertain · %@";
 "expired.hint" = "iOS asks once more before deleting. Afterwards everything stays in “Recently Deleted” for 30 days. If a photo is only in iCloud, deleting it saves little space on the iPhone.";
 "expired.deleteN" = "Delete %1$d · %2$@";
+"pass.progress" = "%1$d of %2$d left";
+"pass.seen" = "%d seen";
+"pass.marked" = "marked – nothing deleted yet";
+"pass.chip.series" = "Part of a series";

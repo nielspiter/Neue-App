@@ -131,9 +131,6 @@
 "pass.done.title" = "Mês feito.";
 "pass.keep" = "Manter";
 "pass.keep.button" = "Manter →";
-"pass.kicker" = "Ronda do mês";
-"pass.left" = "faltam";
-"pass.order" = "Ordem: primeiro o expirado, depois séries, depois o resto";
 "pass.reason.duplicate" = "Cópia exata, o original fica · %@";
 "pass.reason.expired" = "Captura · %1$@ · %2$@ · %3$@";
 "pass.reason.none" = "Tirada a %1$@ · %2$@ · sem sugestão, decides tu";
@@ -257,3 +254,7 @@
 "expired.source.guess" = "Data incerta · %@";
 "expired.hint" = "O iOS pergunta mais uma vez antes de apagar. Depois, tudo fica 30 dias em «Apagados recentemente». Se uma fotografia estiver só no iCloud, apagá-la poupa pouco espaço no iPhone.";
 "expired.deleteN" = "Apagar %1$d · %2$@";
+"pass.progress" = "faltam %1$d de %2$d";
+"pass.seen" = "%d vistas";
+"pass.marked" = "marcadas – ainda nada foi apagado";
+"pass.chip.series" = "Parte de uma série";

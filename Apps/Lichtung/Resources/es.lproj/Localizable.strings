@@ -131,9 +131,6 @@
 "pass.done.title" = "Mes terminado.";
 "pass.keep" = "Conservar";
 "pass.keep.button" = "Conservar →";
-"pass.kicker" = "Repaso del mes";
-"pass.left" = "quedan";
-"pass.order" = "Orden: primero lo caducado, luego series, luego el resto";
 "pass.reason.duplicate" = "Copia exacta, el original se queda · %@";
 "pass.reason.expired" = "Captura · %1$@ · %2$@ · %3$@";
 "pass.reason.none" = "Tomada el %1$@ · %2$@ · sin propuesta, decides tú";
@@ -257,3 +254,7 @@
 "expired.source.guess" = "Fecha dudosa · %@";
 "expired.hint" = "iOS vuelve a preguntar antes de borrar. Después todo queda 30 días en «Eliminado». Si una foto solo está en iCloud, borrarla ahorra poco espacio en el iPhone.";
 "expired.deleteN" = "Borrar %1$d · %2$@";
+"pass.progress" = "quedan %1$d de %2$d";
+"pass.seen" = "%d vistas";
+"pass.marked" = "marcadas: aún no se ha borrado nada";
+"pass.chip.series" = "Parte de una serie";

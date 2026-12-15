@@ -131,9 +131,6 @@
 "pass.done.title" = "Mois terminé.";
 "pass.keep" = "Garder";
 "pass.keep.button" = "Garder →";
-"pass.kicker" = "Passage du mois";
-"pass.left" = "restantes";
-"pass.order" = "Ordre : d’abord les expirés, puis les séries, puis le reste";
 "pass.reason.duplicate" = "Copie exacte, l’original reste · %@";
 "pass.reason.expired" = "Capture · %1$@ · %2$@ · %3$@";
 "pass.reason.none" = "Prise le %1$@ · %2$@ · pas de suggestion, à toi de voir";
@@ -257,3 +254,7 @@
 "expired.source.guess" = "Date incertaine · %@";
 "expired.hint" = "iOS redemande avant de supprimer. Ensuite, tout reste 30 jours dans « Supprimés récemment ». Si une photo n’est que dans iCloud, la supprimer libère peu d’espace sur l’iPhone.";
 "expired.deleteN" = "Supprimer %1$d · %2$@";
+"pass.progress" = "encore %1$d sur %2$d";
+"pass.seen" = "%d vues";
+"pass.marked" = "mises de côté – rien n’est encore supprimé";
+"pass.chip.series" = "Fait partie d’une série";
