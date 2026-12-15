@@ -11,3 +11,4 @@
 | 14.12.2026 ~22:10 | Konto 2 (Teil 3) | Wecker: „den nächsten Arbeitsschritt erledigen“ | Prüflauf 1 ohne Mac-Rechner abgebrochen → neuer Lauf 49392126209; Astra-Aufträge (Name, Entwürfe, Übersetzungen) warten in der Schlange |
 | 15.12.2026 ~03:40 | Konto 2 (Teil 3) | Wecker: „den nächsten Arbeitsschritt erledigen“ | Prüflauf grün, TestFlight gestartet; Name ManuLinea gemeinsam gewählt; Übersetzungen nach Astra korrigiert; Grundstil UV-Licht nach Projektstandard; Bau mit [fotos] |
 | 15.12.2026 03:45 Wien | Konto 2 (Teil 4) | Weckauftrag: Bau prüfen, Name ManuLinea einbauen, Logo, Design-Blindtest | Name eingebaut; Logo Runde 1 + vorläufiges Symbol K1b; Astra frage-logo-manulinea-1; Astra-Inhaltspunkte gebaut; Bau-Läufe warten auf Mac |
+| 15.12.2026 04:15 Wien | Konto 2 (Teil 4) | Stündliche Runde | Bau-Läufe 1+2 grün; TestFlight scheiterte am fehlenden App-Eintrag → Frage an Inhaber; Fotos-Lauf läuft |
