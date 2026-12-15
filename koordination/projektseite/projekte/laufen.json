@@ -5,14 +5,14 @@
   "zustaendig": "Konto 2",
   "leitbild": "Strava (Lauf & Rad; 415–490 Mio. $ Umsatz 2025, US-Führer, DE Top-3)",
   "kurz": "Hausrunde: privates Lauf- und Rad-Tagebuch ohne Konto; erkennt Ihre wiederholten Runden und vergleicht nur mit Ihnen selbst.",
-  "aktualisiert": "2026-12-14T23:35",
+  "aktualisiert": "2026-12-15T03:15",
   "von": "1 App-Programmierung › Laufen & Rad (Konto 2)",
   "ampel": "gruen",
-  "fortschritt": 45,
-  "stand": "App gebaut, Aussehen auf „leicht und modern“ umgestellt (kühles Hellgrau, frisches Blau, Jost). Erster Prüflauf: baut, 2 Rundungsfehler in Tests behoben; neuer Prüflauf läuft.",
+  "fortschritt": 52,
+  "stand": "App baut fehlerfrei (alle Tests grün), Aussehen leicht und modern. App-Kennung bei Apple angelegt; für die Testversion fehlt der App-Eintrag (Frage an Sie).",
   "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf grün → Testversion (TestFlight); danach Varianten leicht neu mit Astra.",
-  "niels_muss": "",
+  "naechstes": "Nach Ihrem App-Eintrag: Testversion hochladen. Inzwischen Name/Logo und leichte Entwürfe mit Astra.",
+  "niels_muss": "App-Eintrag in App Store Connect anlegen (Anleitung in der Frage, ca. 3 Minuten).",
   "aufgaben": [
     {
       "nr": 1,
@@ -254,19 +254,20 @@
       "nr": 23,
       "phase": "Test",
       "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-      "status": "in_arbeit",
-      "datum": "",
-      "ergebnis": "CI-Lauf 49392460143 gestartet (Commit 27d607ed)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Bau und alle Tests grün (Lauf 49404645521, Commit 412b9b75)",
       "link": "",
-      "stunden": 1
+      "stunden": 1,
+      "stunden_ist": 1.5
     },
     {
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "offen",
+      "status": "blockiert",
       "datum": "",
-      "ergebnis": "",
+      "ergebnis": "App-Kennung bei Apple angelegt; wartet auf App-Eintrag in App Store Connect (Frage laufen-appstore-eintrag)",
       "link": "",
       "stunden": 1
     },
@@ -470,6 +471,10 @@
     "Kern gratis, Plus 3,99 €/24,99 € (Annahme)"
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-15",
+      "text": "Prüflauf grün; App-Kennung bei Apple angelegt; Frage: App-Eintrag anlegen."
+    },
     {
       "datum": "2026-12-14",
       "text": "Aussehen auf „leicht und modern“ umgestellt; Prüflauf-Fehler (Rundung) behoben."
