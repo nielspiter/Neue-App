@@ -18,7 +18,7 @@
   },
   "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
   "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
-  "stand": "Konto 2: Etapio mit eigenem App-Symbol; alle Bildschirme nach gemeinsamer Wahl Claude + Astra gebaut; neue Funktionen Stil aus Foto + Farbkarte teilen; 2 Bau-Läufe grün.",
+  "stand": "Konto 2: Etapio mit eigenem App-Symbol; alle Bildschirme nach gemeinsamer Wahl gebaut; 3 Bau-Läufe grün; erste Store-Bildschirmfotos; wartet auf App-Eintrag bei Apple für TestFlight.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
   "naechstes": "3. Bau-Lauf (Profil-Umbau + ggf. Logo-Feinschliff aus Astra Runde 2); dann TestFlight-Vorbereitung (App-Eintrag bei Apple: Steuerung/Inhaber).",
@@ -535,10 +535,10 @@
       "nr": 26.2,
       "phase": "Veröffentlichung",
       "titel": "Bildschirmfotos für den Store in 8 Sprachen (aus dem Simulator der CI)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
+      "status": "laeuft",
+      "datum": "2026-12-15",
+      "ergebnis": "9 Store-Bildschirmfotos (DE) in docs/screenshots/Wohnidee-*; Ergebnis-Foto braucht noch echtes Beispiel-Raumbild statt Platzhalter.",
+      "link": "docs/screenshots/",
       "stunden": 2
     },
     {
@@ -824,6 +824,6 @@
     "Apps/Wohnidee/APP.md",
     "koordination/entscheidungen/einrichten.md"
   ],
-  "aktualisiert": "2026-12-15T03:30:00Z",
+  "aktualisiert": "2026-12-15T07:40:00Z",
   "von": "Einrichten mit KI (Konto 2)"
 }
