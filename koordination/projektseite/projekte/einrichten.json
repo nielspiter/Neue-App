@@ -18,7 +18,7 @@
   },
   "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
   "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
-  "stand": "Konto 2: Etapio mit eigenem App-Symbol; alle Bildschirme nach gemeinsamer Wahl gebaut; 3 Bau-Läufe grün; erste Store-Bildschirmfotos; wartet auf App-Eintrag bei Apple für TestFlight.",
+  "stand": "Alle Bildschirme nach gemeinsamer Wahl Claude + Astra gebaut, 3 Bau-Läufe grün, Store-Fotos und Store-Texte (8 Sprachen) fertig; wartet auf App-Eintrag bei Apple für TestFlight.",
   "stand_datum": "2026-12-15",
   "soll_ist": "Soll steht, noch nichts gebaut.",
   "naechstes": "3. Bau-Lauf (Profil-Umbau + ggf. Logo-Feinschliff aus Astra Runde 2); dann TestFlight-Vorbereitung (App-Eintrag bei Apple: Steuerung/Inhaber).",
@@ -695,6 +695,28 @@
       "link": "Apps/Wohnidee/VERLAUF.md",
       "stunden": 0.5,
       "stunden_ist": 0.3
+    },
+    {
+      "nr": 39,
+      "phase": "Store",
+      "titel": "Store-Foto „Ergebnis“ mit eigenem Beispiel-Raumbild, Profil-Doppelangabe entfernt",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Eigenes gezeichnetes Wohnzimmer statt blauem Platzhalter; noch zu kompilieren (Bau-Lauf 16.12.)",
+      "link": "Apps/Wohnidee/VERLAUF.md",
+      "stunden": 0.5,
+      "stunden_ist": 0.4
+    },
+    {
+      "nr": 40,
+      "phase": "Store",
+      "titel": "Store-Texte 8 Sprachen nach Namenswechsel gegenlesen",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "~30 Korrekturen, Absatz „Stil aus einem Foto“ + Farbkarte, NL auf „u“ angeglichen",
+      "link": "Apps/Wohnidee/STORE.md",
+      "stunden": 0.5,
+      "stunden_ist": 0.3
     }
   ],
   "ergebnisse": [
@@ -798,6 +820,10 @@
     {
       "datum": "2026-12-14",
       "text": "In die Liste der 20 Apps aufgenommen."
+    },
+    {
+      "datum": "2026-12-15",
+      "text": "Teil 3: Beispiel-Raumbild für Store-Foto, Store-Texte gegengelesen, NL angeglichen."
     }
   ],
   "links": [
@@ -824,6 +850,6 @@
     "Apps/Wohnidee/APP.md",
     "koordination/entscheidungen/einrichten.md"
   ],
-  "aktualisiert": "2026-12-15T07:40:00Z",
+  "aktualisiert": "2026-12-15",
   "von": "Einrichten mit KI (Konto 2)"
 }
