@@ -310,6 +310,11 @@
 "merge.message" = "Le trajet suivant (%@–%@) sera ajouté. Les deux modifications restent visibles dans le journal.";
 "merge.confirm" = "Fusionner";
 "reason.merged" = "Fusionné";
+"route.calculate" = "Calculer les km de l'itinéraire";
+"route.used" = "selon l'itinéraire";
+"route.footer" = "Le départ et l'arrivée sont envoyés à Plans d'Apple. Touchez un itinéraire ; le compteur reste déterminant.";
+"route.error.address" = "Adresse introuvable. Précisez (rue, ville).";
+"route.error.route" = "Aucun itinéraire trouvé. Réessayez plus tard.";
 "editor.split" = "Diviser le trajet";
 "editor.more.footer" = "Retour : départ et arrivée inversés, informations reprises. Diviser : p. ex. un arrêt privé pendant un trajet professionnel.";
 "split.km" = "Kilomètres jusqu’à l’arrêt";

@@ -310,6 +310,11 @@
 "merge.message" = "The next trip (%@–%@) will be attached. Both changes stay visible in the log.";
 "merge.confirm" = "Merge";
 "reason.merged" = "Merged";
+"route.calculate" = "Calculate distance from route";
+"route.used" = "by route";
+"route.footer" = "Start and destination are sent to Apple Maps for this. Tap a route; the odometer reading stays decisive.";
+"route.error.address" = "Address not found. Please be more specific (street, town).";
+"route.error.route" = "No route found. Please try again later.";
 "editor.split" = "Split trip";
 "editor.more.footer" = "Return trip: start and destination swapped, details copied. Split: e.g. a private stop during a business trip.";
 "split.km" = "Kilometres to the stop";

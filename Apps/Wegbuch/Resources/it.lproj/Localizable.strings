@@ -310,6 +310,11 @@
 "merge.message" = "Il viaggio successivo (%@–%@) verrà aggiunto. Entrambe le modifiche restano visibili nel registro.";
 "merge.confirm" = "Unisci";
 "reason.merged" = "Unito";
+"route.calculate" = "Calcola km dal percorso";
+"route.used" = "secondo il percorso";
+"route.footer" = "Partenza e arrivo vengono inviati a Mappe di Apple. Tocca un percorso; il contachilometri resta determinante.";
+"route.error.address" = "Indirizzo non trovato. Inseriscilo in modo più preciso (via, città).";
+"route.error.route" = "Nessun percorso trovato. Riprova più tardi.";
 "editor.split" = "Dividi viaggio";
 "editor.more.footer" = "Ritorno: partenza e destinazione invertite, dati copiati. Dividi: ad es. una sosta privata durante un viaggio di lavoro.";
 "split.km" = "Chilometri fino alla sosta";

@@ -310,6 +310,11 @@
 "merge.message" = "Następny przejazd (%@–%@) zostanie dołączony. Obie zmiany pozostaną widoczne w dzienniku.";
 "merge.confirm" = "Połącz";
 "reason.merged" = "Połączono";
+"route.calculate" = "Oblicz km z trasy";
+"route.used" = "według trasy";
+"route.footer" = "Start i cel są w tym celu wysyłane do Map Apple. Stuknij trasę; decydujący pozostaje stan licznika.";
+"route.error.address" = "Nie znaleziono adresu. Podaj dokładniej (ulica, miejscowość).";
+"route.error.route" = "Nie znaleziono trasy. Spróbuj później.";
 "editor.split" = "Podziel przejazd";
 "editor.more.footer" = "Powrót: start i cel zamienione, dane skopiowane. Podział: np. prywatny postój w trakcie przejazdu służbowego.";
 "split.km" = "Kilometry do postoju";

@@ -310,6 +310,11 @@
 "merge.message" = "Die nächste Fahrt (%@–%@) wird angehängt. Beide Änderungen bleiben im Protokoll sichtbar.";
 "merge.confirm" = "Zusammenführen";
 "reason.merged" = "Zusammengeführt";
+"route.calculate" = "Kilometer aus Route berechnen";
+"route.used" = "laut Route";
+"route.footer" = "Start und Ziel gehen dafür an Apples Kartendienst. Tippen Sie eine Route an; der Tachostand bleibt maßgeblich.";
+"route.error.address" = "Adresse nicht gefunden. Bitte genauer eingeben (Straße, Ort).";
+"route.error.route" = "Keine Route gefunden. Bitte später erneut versuchen.";
 "editor.split" = "Fahrt aufteilen";
 "editor.more.footer" = "Rückfahrt: Start und Ziel getauscht, Angaben übernommen. Aufteilen: z. B. privater Halt auf einer Dienstfahrt.";
 "split.km" = "Kilometer bis zum Halt";

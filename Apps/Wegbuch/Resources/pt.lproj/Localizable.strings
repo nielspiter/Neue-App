@@ -310,6 +310,11 @@
 "merge.message" = "A viagem seguinte (%@–%@) será anexada. Ambas as alterações ficam visíveis no registo.";
 "merge.confirm" = "Juntar";
 "reason.merged" = "Juntada";
+"route.calculate" = "Calcular km pela rota";
+"route.used" = "segundo a rota";
+"route.footer" = "A origem e o destino são enviados para o Mapas da Apple. Toque numa rota; o conta-quilómetros continua a ser decisivo.";
+"route.error.address" = "Morada não encontrada. Indique mais detalhes (rua, localidade).";
+"route.error.route" = "Nenhuma rota encontrada. Tente mais tarde.";
 "editor.split" = "Dividir viagem";
 "editor.more.footer" = "Regresso: origem e destino trocados, dados copiados. Dividir: p. ex. uma paragem privada numa viagem de trabalho.";
 "split.km" = "Quilómetros até à paragem";

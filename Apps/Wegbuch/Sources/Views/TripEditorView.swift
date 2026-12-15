@@ -24,6 +24,10 @@ struct TripEditorView: View {
     @State private var returnDraft: Trip?
     @State private var splitting = false
     @State private var mergeTarget: Trip?
+    @State private var routeOptions: [Double] = []
+    @State private var routeState: RouteState = .idle
+
+    private enum RouteState: Equatable { case idle, loading, failed(String) }
 
     /// Für „Fahrt von Hand“ mit vorgewähltem Ziel (`presetTo`) oder zum Nachtragen einer Lücke (`presetOdo`).
     /// `presetTrip`: vorbereiteter Entwurf (z. B. Rückfahrt), wird als neue Fahrt gespeichert.
@@ -89,6 +93,9 @@ struct TripEditorView: View {
                             }
                         }
                     }
+                }
+                if !trip.from.trimmed.isEmpty && !trip.to.trimmed.isEmpty {
+                    routeSection
                 }
                 Section(T("editor.odometer")) {
                     OdometerField(title: T("field.odoStart"), value: $trip.odoStart).listRowBackground(highlight(.odoStart))
@@ -219,6 +226,60 @@ struct TripEditorView: View {
             trip.purpose = suggestion.purpose
             if trip.reason.isEmpty { trip.reason = suggestion.reason }
             if trip.partner.isEmpty { trip.partner = suggestion.partner }
+        }
+    }
+
+    /// „Kilometer aus Route“: Start und Ziel gehen erst auf Knopfdruck an Apples Kartendienst; bis zu drei Routen zur Wahl.
+    private var routeSection: some View {
+        Section {
+            Button {
+                Task { await loadRoutes() }
+            } label: {
+                HStack {
+                    Text(T("route.calculate"))
+                    Spacer()
+                    if routeState == .loading { ProgressView() }
+                }
+            }
+            .disabled(routeState == .loading)
+            if case .failed(let message) = routeState {
+                Text(message).weg(.note).foregroundStyle(W.mute)
+            }
+            if !routeOptions.isEmpty {
+                SuggestionChips(items: routeOptions.map { "\($0.km) km" }) { picked in
+                    if let km = routeOptions.first(where: { "\($0.km) km" == picked }) {
+                        trip = Rules.applyingRoute(km, to: trip)
+                    }
+                }
+            }
+            if let km = trip.routeKm, trip.odoStart == nil {
+                KeyValueRow(T("route.used"), value: km.km)
+            }
+        } footer: {
+            Text(T("route.footer"))
+        }
+    }
+
+    /// Adresse zum Text: gespeicherter Ort mit Adresse, sonst der Text selbst.
+    private func address(for text: String) -> String {
+        let key = text.trimmed.lowercased()
+        if let place = store.places.first(where: { $0.name.trimmed.lowercased() == key }), !place.address.trimmed.isEmpty {
+            return place.address
+        }
+        return text
+    }
+
+    @MainActor
+    private func loadRoutes() async {
+        routeState = .loading
+        routeOptions = []
+        do {
+            routeOptions = try await RouteKm.options(from: address(for: trip.from), to: address(for: trip.to))
+            routeState = .idle
+        } catch RouteKm.Failure.address {
+            routeState = .failed(T("route.error.address"))
+        } catch {
+            routeState = .failed(T("route.error.route"))
         }
     }
 

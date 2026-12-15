@@ -53,6 +53,8 @@ struct Trip: Codable, Equatable, Identifiable, Sendable {
     var origin: TripOrigin = .manual
     /// Kilometer laut Standort (nur bei automatisch erkannten Fahrten; Tachostände trägt der Nutzer ein).
     var gpsKm: Double?
+    /// Kilometer laut gewählter Route (nur bei Fahrten von Hand ohne Tachostände, `RouteKm`).
+    var routeKm: Double?
     /// Zeitpunkt der Einordnung (für „nach Frist eingeordnet“, A3).
     var classifiedTime: Double?
     /// Gelöschte Fahrten bleiben im Buch und im Protokoll sichtbar.
@@ -64,7 +66,7 @@ struct Trip: Codable, Equatable, Identifiable, Sendable {
     /// Gefahrene Kilometer aus den Tachoständen; ohne Tachostände die Kilometer laut Standort.
     var distance: Double {
         if let a = odoStart, let b = odoEnd { return b >= a ? b - a : 0 }
-        return gpsKm ?? 0
+        return gpsKm ?? routeKm ?? 0
     }
 
     var isOpen: Bool { purpose == nil && !deleted }
@@ -422,6 +424,32 @@ enum Rules {
             second.gpsKm = total - km
         }
         return (first, second)
+    }
+
+    // MARK: Routen-km bei Fahrt von Hand (Video-Lücke 4)
+
+    /// Routenlängen zur Auswahl: auf 0,1 km gerundet, ohne Doppelte, kürzeste zuerst, höchstens drei, nur > 0.
+    static func routeChoices(_ km: [Double]) -> [Double] {
+        var seen = Set<Int>()
+        return km.filter { $0 > 0 }
+            .map { ($0 * 10).rounded() / 10 }
+            .sorted()
+            .filter { seen.insert(Int($0 * 10)).inserted }
+            .prefix(3)
+            .map { $0 }
+    }
+
+    /// Übernimmt eine Routenlänge: mit Tachostand Beginn als Vorschlag für den Stand am Ende (Tacho bleibt maßgeblich),
+    /// sonst als Kilometer laut Route.
+    static func applyingRoute(_ km: Double, to trip: Trip) -> Trip {
+        var next = trip
+        if let a = trip.odoStart {
+            next.odoEnd = a + km
+            next.routeKm = nil
+        } else {
+            next.routeKm = km
+        }
+        return next
     }
 
     // MARK: Zusammenführen (Video-Lücke 5: kurzer Halt teilt eine Fahrt)

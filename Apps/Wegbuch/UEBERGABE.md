@@ -4,6 +4,13 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~03:15 Wien (Konto 2, Teil 4): **Video-Lücke 4 gebaut** (nicht kompiliert): Routen-km bei Fahrt von Hand. `Sources/RouteKm.swift`
+  (neu: CLGeocoder für Start/Ziel – gespeicherte Orte mit ihrer Adresse –, `MKDirections` Auto mit Alternativen), Regeln `Rules.routeChoices`
+  (≤ 3, gerundet, kürzeste zuerst) und `Rules.applyingRoute` (mit Tacho Beginn → Vorschlag Tacho Ende, sonst neues Feld `Trip.routeKm`;
+  `distance` = Tacho → GPS → Route). Abschnitt „Kilometer aus Route berechnen“ im Fahrt-Blatt (nur auf Knopfdruck, Routen als Pillen).
+  5 Texte × 8 Sprachen, 2 Tests, Datenschutzseite (DE/EN) ergänzt. Risiken: `MKPlacemark(placemark:)` evtl. veraltet-Warnung, `Section{…} footer:`,
+  `catch RouteKm.Failure.address`. Damit sind alle 5 Video-Lücken gebaut. **Nächste Schritte:** Astra v2 abholen/einbauen;
+  Store-Markenzeile „Jede Fahrt. Ein Fahrtenbuch.“; Statuszeile Automatik im Eingang + Orte im Einstieg (VIDEO_AUSWERTUNG Prio 2); Prüflauf.
 - 15.12.2026 ~02:50 Wien (Konto 2, Teil 4): **Video-Lücke 5 gebaut** (nicht kompiliert): Fahrten zusammenführen. Regeln
   `Rules.mergeCandidate` (nächste Fahrt desselben Fahrzeugs, Pause ≤ 30 Min.) und `Rules.merge` (Start der ersten, Ende/Ziel/Tacho-Ende der
   zweiten, fehlende Angaben ergänzt, Standort-km addiert); `LogbookStore.merge` schreibt Korrekturzeile „Zusammengeführt“ und löscht die zweite

@@ -644,4 +644,19 @@ final class WegbuchTests: XCTestCase {
         var b = trip(date(2026, 12, 7, 9).addingTimeInterval(21 * 60), minutes: 10); b.gpsKm = 2
         XCTAssertEqual(Rules.merge(a, with: b).distance, 6.5, accuracy: 0.001)
     }
+
+    // MARK: Routen-km (Video-Lücke 4)
+
+    func testRouteChoicesRoundSortAndLimit() {
+        XCTAssertEqual(Rules.routeChoices([18.94, 17.46, 23.8, 17.5, 30, 0]), [17.5, 18.9, 23.8])
+    }
+
+    func testApplyingRouteFillsOdometerEndOrRouteKm() {
+        let withOdo = Rules.applyingRoute(17.5, to: trip(date(2026, 12, 7), odo: (1000, 0)))
+        XCTAssertEqual(withOdo.odoEnd, 1017.5)
+        XCTAssertNil(withOdo.routeKm)
+        let without = Rules.applyingRoute(17.5, to: trip(date(2026, 12, 7)))
+        XCTAssertEqual(without.routeKm, 17.5)
+        XCTAssertEqual(without.distance, 17.5)
+    }
 }

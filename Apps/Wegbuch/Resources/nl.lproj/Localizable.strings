@@ -310,6 +310,11 @@
 "merge.message" = "De volgende rit (%@–%@) wordt toegevoegd. Beide wijzigingen blijven zichtbaar in het logboek.";
 "merge.confirm" = "Samenvoegen";
 "reason.merged" = "Samengevoegd";
+"route.calculate" = "Kilometers via route berekenen";
+"route.used" = "volgens route";
+"route.footer" = "Start en bestemming gaan hiervoor naar Apple Kaarten. Tik op een route; de kilometerstand blijft doorslaggevend.";
+"route.error.address" = "Adres niet gevonden. Vul preciezer in (straat, plaats).";
+"route.error.route" = "Geen route gevonden. Probeer het later opnieuw.";
 "editor.split" = "Rit splitsen";
 "editor.more.footer" = "Terugrit: vertrek en bestemming omgedraaid, gegevens overgenomen. Splitsen: bijv. een privéstop tijdens een zakelijke rit.";
 "split.km" = "Kilometers tot de stop";
