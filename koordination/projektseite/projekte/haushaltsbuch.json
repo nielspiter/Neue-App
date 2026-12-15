@@ -8,8 +8,8 @@
   "aktualisiert": "2026-12-15",
   "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
   "ampel": "gelb",
-  "fortschritt": 45,
-  "stand": "Design entschieden (Claude + Astra einstimmig): heller Stil „Tagspur“ mit Violett. Eingebaut, Prüflauf 49447137278 grün. Testversion wartet nur noch auf den App-Eintrag bei Apple.",
+  "fortschritt": 50,
+  "stand": "Design „Tagspur“ eingebaut; Prüffälle als Tests, faire Bon-Grenze; Prüflauf 49450605029 grün. Store-Texte in 8 Sprachen entworfen und gegengelesen. Testversion wartet nur auf den App-Eintrag bei Apple.",
   "stand_datum": "2026-12-15",
   "naechstes": "Feinschliff mit Prüffällen (Rest 0 €, große Beträge, Monatsbeginn am 25., viele Bonposten/Töpfe/Fixkosten) als Tests; danach Testversion.",
   "niels_muss": "App-Eintrag „Monatsrest“ in App Store Connect anlegen (Frage auf der Projektseite, ca. 3 Minuten).",
@@ -267,7 +267,7 @@
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
       "status": "in Arbeit",
       "datum": "",
-      "ergebnis": "Store-Texte DE/EN entworfen (Apps/Monatsrest/STORE.md), übrige 6 Sprachen in Arbeit; Datenschutzseite passt zum Datenblatt (Name/Anschrift fehlt)",
+      "ergebnis": "Store-Texte 8 Sprachen entworfen und gegengelesen (Apps/Monatsrest/STORE.md); Bildschirmfotos nach Gerätetest; Datenschutzseite: Name/Anschrift fehlt",
       "link": ""
     },
     {
@@ -438,6 +438,6 @@
     "konto": 2,
     "chat": "1 App-Programmierung › Haushaltsbuch (Teil 4)",
     "sitzung": "session_017o49zBh87TxVyp29K6LA1k",
-    "zeit": "2026-12-15 06:40 Wien"
+    "zeit": "2026-12-15 08:00 Wien"
   }
 }
