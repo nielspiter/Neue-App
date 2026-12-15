@@ -410,6 +410,11 @@
 "tab.homes" = "Zuhause";
 "tab.profile" = "Ich";
 "tab.start" = "Unterwegs";
+"vpninfo.p1" = "Homevia verbindet dein iPhone mit deinem eigenen Router oder Server. Wir betreiben keine VPN-Server, und dein Internetverkehr läuft nicht über uns.";
+"vpninfo.p2" = "Zugangsdaten und WireGuard-Einstellungen speichert Homevia im Schlüsselbund dieses iPhones. Für die WLAN-Prüfung liest die App den Namen des WLANs und ruft eine Prüfseite von Apple auf, um Anmeldeseiten zu erkennen.";
+"vpninfo.p3" = "Wenn du das Tagebuch nutzt, speichert Homevia Verbindungszeiten und WLAN-Namen auf diesem Gerät. Du kannst die Einträge exportieren oder löschen.";
+"vpninfo.p4" = "Wir erhalten weder deinen Browserverlauf noch den Inhalt deines Verkehrs. Wir erheben keine Daten über dich, verkaufen nichts und geben nichts weiter.";
+"vpninfo.title" = "Deine VPN-Verbindung und deine Daten";
 "wg.error.address" = "Eine Adresse ist ungültig.";
 "wg.error.allowedIPs" = "Die erlaubten Netze sind ungültig.";
 "wg.error.empty" = "Darin stehen keine WireGuard-Einstellungen.";

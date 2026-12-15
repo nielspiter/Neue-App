@@ -410,6 +410,11 @@
 "tab.homes" = "Thuis";
 "tab.profile" = "Ik";
 "tab.start" = "Onderweg";
+"vpninfo.p1" = "Homevia verbindt je iPhone met je eigen router of server. Wij hebben geen VPN-servers en je internetverkeer loopt niet via ons.";
+"vpninfo.p2" = "Homevia bewaart inloggegevens en WireGuard-instellingen in de sleutelhanger van deze iPhone. Voor de wifi-controle leest de app de netwerknaam en opent een testpagina van Apple om aanmeldpagina’s te herkennen.";
+"vpninfo.p3" = "Als je het logboek gebruikt, bewaart Homevia verbindingstijden en wifinamen op dit apparaat. Je kunt de items exporteren of verwijderen.";
+"vpninfo.p4" = "We ontvangen je browsegeschiedenis niet en ook niet de inhoud van je verkeer. We verzamelen geen gegevens over jou, verkopen niets en delen niets.";
+"vpninfo.title" = "Je VPN-verbinding en je gegevens";
 "wg.error.address" = "Een adres is ongeldig.";
 "wg.error.allowedIPs" = "De toegestane netwerken zijn ongeldig.";
 "wg.error.empty" = "Hierin staan geen WireGuard-instellingen.";

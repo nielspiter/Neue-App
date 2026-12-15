@@ -410,6 +410,11 @@
 "tab.homes" = "Casas";
 "tab.profile" = "Eu";
 "tab.start" = "Em viagem";
+"vpninfo.p1" = "O Homevia liga o teu iPhone ao teu próprio router ou servidor. Não temos servidores VPN e o teu tráfego de internet não passa por nós.";
+"vpninfo.p2" = "O Homevia guarda os dados de acesso e as definições WireGuard no porta-chaves deste iPhone. Para verificar o Wi-Fi, a app lê o nome da rede e abre uma página de teste da Apple para detetar páginas de acesso.";
+"vpninfo.p3" = "Se usares o histórico, o Homevia guarda as horas de ligação e os nomes das redes Wi-Fi neste dispositivo. Podes exportar ou apagar os registos.";
+"vpninfo.p4" = "Não recebemos o teu histórico de navegação nem o conteúdo do teu tráfego. Não recolhemos dados sobre ti, não vendemos nada e não partilhamos nada.";
+"vpninfo.title" = "A tua ligação VPN e os teus dados";
 "wg.error.address" = "Um endereço é inválido.";
 "wg.error.allowedIPs" = "As redes permitidas são inválidas.";
 "wg.error.empty" = "Aqui não há definições WireGuard.";

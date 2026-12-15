@@ -33,6 +33,8 @@ struct EinrichtenAnsicht: View {
     @State private var speichert = false
     @State private var speicherFehler: String?
     @State private var zeigeWireGuard = false
+    /// Aufklärung (VPNDatenHinweisSeite) einmal vor der ersten Einrichtung.
+    @AppStorage(VPNDatenHinweisSpeicher.schluessel) private var hinweisGesehen = false
 
     private var istFritz: Bool { eingabe.art == .fritzIPSec }
 
@@ -79,6 +81,11 @@ struct EinrichtenAnsicht: View {
                     Text(T("setup.step", String(schritt.rawValue + 1), String(Schritt.allCases.count)))
                         .font(HTStyle.Schrift.abschnitt)
                         .foregroundStyle(HTStyle.Farbe.leise)
+                }
+            }
+            .overlay {
+                if !hinweisGesehen {
+                    VPNDatenHinweisSeite { hinweisGesehen = true }
                 }
             }
             .sheet(isPresented: $zeigeWireGuard) {

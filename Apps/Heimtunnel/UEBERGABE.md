@@ -112,6 +112,8 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
 - Astra frage-store-vpn-1 + frage-uebersetzung-vpn-1 eingearbeitet (Unter-Agent, 04:30): Store-Texte neu in 8 Sprachen (mit WireGuard), 178 App-Texte korrigiert,
   Umbenennungen Notbremse (EN „Disconnect protection“ usw., DE bleibt), Tagebuch (EN „History“, ES/IT/PT), Übersicht entwuerfe/astra_runde_store_uebersetzung.md,
   PRUEFNOTIZ.md (Review Notes EN + Prüfliste: Apple 5.4 Organisation, Datenschutz-Bildschirm vor erster VPN-Einrichtung fehlt noch → nächste Aufgabe).
+- Aufklärungs-Bildschirm „Deine VPN-Verbindung und deine Daten“ (Ansichten/VPNDatenHinweis.swift, Texte vpninfo.* in texte_g.py): einmal vor dem ersten
+  Einrichten (Overlay in EinrichtenAnsicht, @AppStorage vpnDatenHinweisGesehen) und dauerhaft im Profil › Datenschutz. Noch ohne Link: Datenschutzerklärung im Netz fehlt (Hürde).
 - Erledigt (war offen): Astra-Ergebnisse, Test auf echtem Gerät (TestFlight, wartet auf App-Eintrag + Zusatz-ID .tunnel).
 
 ## Nächste Schritte für Teil 6
