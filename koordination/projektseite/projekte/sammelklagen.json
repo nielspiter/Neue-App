@@ -5,13 +5,13 @@
  "zustaendig": "Konto 2 (Chat Teil 3)",
  "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
  "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
- "aktualisiert": "2026-12-15",
+ "aktualisiert": "2026-12-15 03:30 Wien",
  "von": "1 App-Programmierung › Sammelklagen (Konto 2)",
  "ampel": "gelb",
  "fortschritt": 55,
- "stand": "App Restitu gebaut: 5 Bildschirme nach dem gewählten Design, Bordkarte wird auf dem iPhone gelesen, eigenes Anschreiben ohne Provision, Fristen mit Erinnerung, 8 Sprachen. Erster Prüflauf läuft; Astra bewertet die Entwürfe.",
+ "stand": "App Restitu ist gebaut (fünf Bereiche, acht Sprachen) und lässt sich auf dem Prüfrechner übersetzen; zwei Prüffälle hatten einen Zeitzonen-Fehler im Test, behoben. Astra hat die Entwürfe bewertet: zu dicht und dem Start der Zyklus-App zu ähnlich; der neue Start mit einem Satz ist umgesetzt, Astra prüft ihn in Runde 2 (Blau oder Gelb).",
  "stand_datum": "2026-12-15",
- "naechstes": "Prüflauf grün machen, dann Testversion (TestFlight).",
+ "naechstes": "Astra Runde 2 abholen, Platz 1 endgültig; Auflagen einbauen (Erststart, Wortwahl ohne Versprechen); Prüflauf grün, dann TestFlight.",
  "niels_muss": "",
  "aufgaben": [
   {
