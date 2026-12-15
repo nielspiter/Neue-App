@@ -8,7 +8,7 @@ TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nich
 abgeschnittene Kennzahlen, bunte Abzeichen, Großbuchstaben im Profil). Alle 8 Verbesserungen eingebaut (Commit 28d4dbeb: VerdictBand als graue Kapsel,
 4-pt-Leisten, StepBar als Text, Start-Karte weiß mit Kamera-Kreis, „NR“ weg, Abzeichen grau, Wert-Karte 40 pt statt Kacheln, Diagramm grau,
 `KWOutlineButtonStyle` weiß mit Haarlinie (überall!), Profil ohne Großbuchstaben/Strichellinie/roten Knopf, Münze „Erkennung der Münze“, Schlüssel
-`result.idConfidence.coin`, `binder.hero.how` in 8 Sprachen). **Prüflauf CI 49444705375 läuft** → bei Rot Log lesen und beheben, bei Grün TestFlight.
+`result.idConfidence.coin`, `binder.hero.how` in 8 Sprachen). Prüflauf CI 49444705375 **grün**; **TestFlight 49448072696 gestartet** (03:40 Wien) → Ergebnis prüfen.
 Offen: Astra-Bericht `frage-design-kartenwert-3` (cznay1) abholen → Abgleich mit Claude (Runde 2, auch Akzent: Claude schlägt #F2463A statt #D7263D vor),
 Astra-HTML nach `entwuerfe/v2/astra/` rendern, Platz 1 einbauen, `koordination/projektseite/fragen/kartenwert-entwuerfe-v2.json` schreiben.
 Kleinigkeit: in der Ausgabe-Frage stehen jetzt „Schritt x von 3“ und „Frage 1 von 3“ untereinander – eins davon streichen.
