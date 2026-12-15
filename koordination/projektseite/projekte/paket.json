@@ -3,7 +3,7 @@
   "zustaendig": "Konto 1",
   "leitbild": "pkge (Abgleich Parcel)",
   "kurz": "Alle Pakete in einer Liste: was heute kommt, was abgeholt werden muss, wo noch Geld aus einer Rücksendung aussteht. Sendung in 3 Tipps (scannen oder einfügen).",
-  "aktualisiert": "2026-12-15 02:50 Wien",
+  "aktualisiert": "2026-12-15 07:35 Wien",
   "von": "1 App-Programmierung › Paket-Verfolgung (Konto 2)",
   "links": [
     {
@@ -31,7 +31,7 @@
   ],
   "ampel": "gelb",
   "fortschritt": 60,
-  "stand": "Pakuno im neuen leichten Design baut fehlerfrei. Blindtest bestanden („leicht, modern, eher menschlich“, keine verbotenen Muster); erste Verbesserungen eingebaut. Astra prüft gerade unseren und seinen eigenen Entwurf.",
+  "stand": "Pakuno: Astra wählte in Runde 2 unseren leichten Entwurf in Pink (7 von 8 Bildschirmen). Verbesserungen eingebaut (größere Schrift, ein Akzent, Plus-Auswahlblatt, neuer Einstieg), Probebauten grün. Letzte Astra-Runde läuft.",
   "stand_datum": "2026-12-14",
   "soll_ist": "Soll steht; Bau begonnen.",
   "naechstes": "Astra-Ergebnis Runde 2 einbauen, App-Symbol in Pink, dann Testversion (wartet auf App-Eintrag bei Apple).",
