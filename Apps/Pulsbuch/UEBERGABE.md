@@ -100,6 +100,12 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - 15.12. ~04:50 Wien (Teil 2): CI 49448521244 grün (Astra-Runde-3-Stand). Kern-Theme in `Recipe.swift` auf Himbeere/Standard
   (Fragebogen, Bezahlseite, Abzeichen: Kapsel-Knöpfe einfarbig, Karten mit Linie, Systemschrift), Aprikosen-Knopf → Himbeer-Pille,
   Hinweise neutral; CI 49456697189. App-Symbol noch Pflaume (`icon_motif.py`) → kommt mit Name + Logo (Astra, SOLL 19:40/19:50).
+- 15.12. ~07:55 Wien (Teil 2): CI 49456697189 grün (Fragebogen/Bezahlseite Himbeere). **Name + Logo gestartet** (SOLL 19:40/19:50):
+  Astra Runde 1 unabhängig (`frage-name-pulsbuch-1`, Auftrag `eingabe/name-pulsbuch-auftrag.md`); Claude-Vorschläge `marke/namen-claude.md`
+  (Platz 1 Tenly, 2 Pulsnote, 3 Rivalog) und 3 Symbole `marke/symbole/claude-*.svg` (+ PNG, `vorschau-claude.png`). App-Store-/Domain-/
+  Markenprüfung aus der Umgebung gesperrt → Hürde in HUERDEN.md. Nächster Schritt: Astra-Antwort holen, alle Namen + Symbole blind gemeinsam
+  bewerten (Claude-Unter-Agent + Astra Runde 2), dann Name/Markenidee/Symbol übernehmen, `SOLL.md` Abschnitt „Marke und Gestaltung“, App-Name
+  (`CFBundleDisplayName`, Texte, STORE.md) und App-Symbol (`icon_motif.py`/AppIcon) umstellen.
 
 ## Nächster Schritt
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,

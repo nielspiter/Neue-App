@@ -19,3 +19,4 @@ Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. Die jüngste An
 - 15.12. ~02:45 Wien · Teil 2 · Wecker · CI grün; Projektstandard Design 23:25 eingebaut (vorläufig Himbeere sparsam, Knopf schwarz); Blindtest + Astra Runde 3 laufen.
 - 15.12. ~03:55 Wien · Teil 2 · Wecker · Astra Runde 3: Himbeere einig, Farbregel (Messdaten neutral) und Lesbarkeit umgesetzt; CI 49448521244.
 - 15.12. ~04:50 Wien · Teil 2 · Wecker · Fragebogen/Bezahlseite auf Himbeere-Standard; CI gestartet.
+- 15.12. ~07:55 Wien · Teil 2 · Wecker · CI grün; Name + Logo Runde 1 gestartet (Astra unabhängig, Claude 8 Namen + 3 Symbole).
