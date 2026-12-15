@@ -1,0 +1,205 @@
+{
+ "stile": [
+  {
+   "id": "A",
+   "name": "Stufenlicht",
+   "marke": "empfehlung",
+   "inspiration": "Das Stufen-G des App-Symbols: fünf Belichtungsstufen, eine davon gelb markiert",
+   "text": "Weiß, kühlgraue Flächen, Laborcyan als einziger Akzent (Hauptknopf, Markierungen, Tönung hellcyan), Gelb nur als kleiner Balken für die gewählte Stufe. SF Pro, große Zahlen leicht, Radius 20, feine Linien.",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--card": "#F6F7F9",
+    "--fg": "#0E1116",
+    "--mute": "#6B7280",
+    "--ac": "#0A7EAA",
+    "--ton": "#E6F4FA",
+    "--line": "#ECEDF0",
+    "--gelb": "#FFD21F",
+    "--knopf": "#0A7EAA"
+   }
+  },
+  {
+   "id": "B",
+   "name": "Magentaprobe",
+   "marke": "",
+   "inspiration": "Der Magenta-Filter im Farbmischkopf: die eine Farbe, die Grünstich und Blaustich ausgleicht",
+   "text": "Kühles Hellgrau als Grund, weiße Karten, Druck-Magenta als Akzent, Tönung zartrosa nur hinter gewählten Dingen. SF Pro, Radius 22, sehr leichte Schatten.",
+   "vars": {
+    "--bg": "#F6F7F9",
+    "--card": "#FFFFFF",
+    "--fg": "#111114",
+    "--mute": "#6B7280",
+    "--ac": "#C8146F",
+    "--ton": "#FCE8F1",
+    "--line": "#E9EAEE",
+    "--gelb": "#C8146F",
+    "--knopf": "#C8146F"
+   }
+  },
+  {
+   "id": "C",
+   "name": "Graukeil",
+   "marke": "",
+   "inspiration": "Der Graukeil aus der Fotografie: Schwarz bis Weiß in gleichen Stufen",
+   "text": "Weiß, fast monochrom (Grafit), Stufen in Grautönen, einziger Farbtupfer Probegelb für die gewählte Stufe. SF Pro, Radius 16, Haarlinien statt Schatten.",
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--card": "#F5F6F7",
+    "--fg": "#16171A",
+    "--mute": "#6E717A",
+    "--ac": "#16171A",
+    "--ton": "#F0F1F3",
+    "--line": "#E7E8EB",
+    "--gelb": "#F5C400",
+    "--knopf": "#16171A"
+   }
+  }
+ ],
+ "bildschirme": [
+  {
+   "titel": "1 Start",
+   "varianten": [
+    {
+     "id": "1",
+     "name": "So macht es der Marktführer (CapCut)",
+     "marke": "marktfuehrer",
+     "text": "Nachzeichnung: Plus-Kachel „Neues Projekt“, Reihe Schnellwerkzeuge, Projektliste, Pro-Knopf oben. Wird nie gebaut."
+    },
+    {
+     "id": "2",
+     "name": "Befund-Karte",
+     "marke": "empfehlung",
+     "text": "Das zuletzt aufgenommene Foto steht schon geprüft da: Markierungen im Bild, Probestreifen darunter, drei Befunde als ruhige Liste, ein Knopf „Alles richten“. Anders als CapCut: Hauptelement Befund statt Projektliste."
+    },
+    {
+     "id": "3",
+     "name": "Ein Knopf",
+     "marke": "",
+     "text": "Fast leer: großer runder Knopf „Foto prüfen“, darunter die letzte Reparatur als Vorher/Nachher. Anders: kein Raster, kein Plus."
+    },
+    {
+     "id": "4",
+     "name": "Offene Fotos",
+     "marke": "",
+     "text": "Liste der neuen Fotos mit Befund, nach Wichtigkeit sortiert, je Zeile ein kleiner Probestreifen. Anders: Befund-Liste statt Projekte."
+    }
+   ]
+  },
+  {
+   "titel": "2 Befund",
+   "varianten": [
+    {
+     "id": "1",
+     "name": "So macht es der Marktführer (CapCut)",
+     "marke": "marktfuehrer",
+     "text": "Nachzeichnung: Editor mit Vorschau, Zeitleiste, Werkzeugleiste unten, Export oben. Wird nie gebaut."
+    },
+    {
+     "id": "2",
+     "name": "Befund mit Markierungen",
+     "marke": "empfehlung",
+     "text": "Kein Editor, sondern ein Befund: nummerierte Markierungen im Bild, je Punkt eine Zeile mit Messwert und kleinem Knopf, unten „Alles richten“. Anders: Liste statt Zeitleiste."
+    },
+    {
+     "id": "3",
+     "name": "Nacheinander",
+     "marke": "",
+     "text": "Ein Punkt pro Bildschirm, groß erklärt, wischen zum nächsten. Anders: geführter Ablauf statt Werkzeugleiste."
+    },
+    {
+     "id": "4",
+     "name": "Vorher | Nachher",
+     "marke": "",
+     "text": "Bild geteilt: links mit Markierungen, rechts schon gerichtet; darunter die Punkte als Häkchen. Anders: Ergebnis sofort sichtbar."
+    }
+   ]
+  },
+  {
+   "titel": "3 Korrektur (Probestreifen)",
+   "varianten": [
+    {
+     "id": "1",
+     "name": "So macht es der Marktführer (CapCut)",
+     "marke": "marktfuehrer",
+     "text": "Nachzeichnung: „Anpassen“ mit Reihe runder Werkzeuge und einem Schieberegler mit Zahl. Wird nie gebaut."
+    },
+    {
+     "id": "2",
+     "name": "Probestreifen über dem Bild",
+     "marke": "empfehlung",
+     "text": "Wie in der Dunkelkammer liegen 5 Stufen als Streifen direkt über dem Bild; antippen wählt. Gelber Balken = gewählt. Feinregler nur auf Wunsch. Anders: Stufen statt Schieberegler."
+    },
+    {
+     "id": "3",
+     "name": "Fünf Abzüge",
+     "marke": "",
+     "text": "Fünf kleine ganze Bilder untereinander (−1 bis +1), das beste antippen. Anders: Vergleich ganzer Bilder."
+    },
+    {
+     "id": "4",
+     "name": "Streifen unter dem Bild",
+     "marke": "",
+     "text": "Großes Bild, darunter eine Reihe aus 5 Stufen-Vorschauen wie Daumennagel-Abzüge; Wert groß. Anders: Stufenleiste statt Werkzeugreihe."
+    }
+   ]
+  },
+  {
+   "titel": "4 Serie",
+   "varianten": [
+    {
+     "id": "1",
+     "name": "So macht es der Marktführer (CapCut)",
+     "marke": "marktfuehrer",
+     "text": "Nachzeichnung: Vorlagen-Strom mit großen Kacheln und „Vorlage verwenden“. Wird nie gebaut."
+    },
+    {
+     "id": "2",
+     "name": "Filmstreifen",
+     "marke": "empfehlung",
+     "text": "Die ganze Urlaubsreihe als Filmstreifen; je Foto ein Punkt (gerichtet / ansehen). Oben eine große leichte Zahl, unten „19 sichern · 5 ansehen“. Anders: Serie nach Befund gruppiert statt Vorlagen."
+    },
+    {
+     "id": "3",
+     "name": "Rezept",
+     "marke": "",
+     "text": "Oben ein Rezept (Richtung und Stärke), darunter drei Beispiele vorher/nachher. Anders: Rezept statt Vorlage."
+    },
+    {
+     "id": "4",
+     "name": "Liste mit Werten",
+     "marke": "",
+     "text": "Tabelle: Foto, Licht, Horizont, Farbe je Zeile. Anders: Zahlen statt Vorlagen."
+    }
+   ]
+  },
+  {
+   "titel": "5 Bezahlseite",
+   "varianten": [
+    {
+     "id": "1",
+     "name": "So macht es der Marktführer (CapCut)",
+     "marke": "marktfuehrer",
+     "text": "Nachzeichnung: Werbebild, Vorteile mit Häkchen, Monat/Jahr, „Kostenlos testen“. Wird nie gebaut."
+    },
+    {
+     "id": "2",
+     "name": "Preiszettel",
+     "marke": "empfehlung",
+     "text": "Ehrlich: oben, was gratis bleibt (5 Befunde pro Woche, kein Wasserzeichen), dann drei Preise nebeneinander mit Dauerkauf, Jahr vorausgewählt, Verlängerung und Kündigung klar. Anders: keine Probezeit-Falle, kein Werbebild."
+    },
+    {
+     "id": "3",
+     "name": "Vorher-Nachher-Beweis",
+     "marke": "",
+     "text": "Zeigt das eigene, gerade gerichtete Foto als Beweis, darunter ein Preis und der Gratis-Weg. Anders: eigenes Foto statt Werbebild."
+    },
+    {
+     "id": "4",
+     "name": "Umschalter Gratis / Voll",
+     "marke": "",
+     "text": "Ein Umschalter zeigt, was sich ändert; Preise erst beim Umschalten. Anders: Vergleich statt Werbung."
+    }
+   ]
+  }
+ ]
+}
