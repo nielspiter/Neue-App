@@ -383,3 +383,4 @@ frage-design-wegbuch-v2: docs/qualitaet/gegenlesen/eingabe/design-wegbuch-v2-auf
 frage-symbol-metriva-1: docs/qualitaet/gegenlesen/eingabe/symbol-metriva-auftrag.md docs/qualitaet/gegenlesen/eingabe/symbol-metriva/symbol-1.jpg docs/qualitaet/gegenlesen/eingabe/symbol-metriva/symbol-2.jpg docs/qualitaet/gegenlesen/eingabe/symbol-metriva/symbol-3.jpg
 # Lauf: Getrennte Eltern – Name Runde 2, blinde gemeinsame Wahl (Konto 2)
 frage-name-eltern-2: docs/qualitaet/gegenlesen/eingabe/name-eltern-runde2-auftrag.md
+frage-prio-design-fundwert-v2-2: docs/qualitaet/gegenlesen/eingabe/design-fundwert-v2-2-auftrag.md docs/qualitaet/gegenlesen/eingabe/design-fundwert-v2-2/stil-wertklammer-kobalt.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert-v2-2/stil-wertklammer-orange.jpg docs/qualitaet/gegenlesen/eingabe/design-fundwert-v2-2/stil-galerie-kontrolle.jpg docs/qualitaet/gegenlesen/frage-prio-design-fundwert-v2-1.md
