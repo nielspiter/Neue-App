@@ -19,7 +19,7 @@
  "stand": "Design nach dem neuen Standard ist mit Astra abgestimmt (Himbeere für Knöpfe, Messwerte neutral) und eingebaut; alle Prüfläufe grün.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
- "naechstes": "Fragebogen und Bezahlseite angleichen, Name und Logo mit Astra, Bildschirmfotos aus der App, Testversion auf TestFlight.",
+ "naechstes": "Name und Logo mit Astra, App-Symbol neu, Bildschirmfotos aus der App, Testversion auf TestFlight.",
  "niels_muss": "App-Eintrag in App Store Connect anlegen (ca. 3 Minuten, Anleitung im Fragendurchgang). Wenn Sie mögen: auf der Entwurfsseite Grunddesign und Varianten wählen.",
  "meilensteine": [
   {
@@ -433,11 +433,12 @@
    "nr": 32,
    "phase": "Bau",
    "titel": "Bildschirme auf abgestimmten Platz 1 umbauen (Satz C Runde 2, Stil Praxisblatt)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "",
-   "ergebnis": "Alle Hauptbildschirme umgebaut (Start, Leiste, Eintragen, Verlauf, Bericht, Einstellungen-Text); Prüflauf 49411139945; Fragebogen/Bezahlseite-Farben folgen",
+   "ergebnis": "Alle Bildschirme inkl. Fragebogen und Bezahlseite im abgestimmten Design (Himbeere); Prüfläufe grün",
    "link": "",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 4
   },
   {
    "nr": 33,
@@ -502,6 +503,6 @@
   "chat": "1 App-Programmierung › Blutdruck-Tagebuch (Teil 2)",
   "sitzung": "session_017o49zAi2eb2ncJkEEmj4eR",
   "wecker": "trig_01TG63BAQy1x7b3AQ7Jhsxwm (stündlich :38)",
-  "zeit": "2026-12-15T02:55Z"
+  "zeit": "2026-12-15T03:50Z"
  }
 }
