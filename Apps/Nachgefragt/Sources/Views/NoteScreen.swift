@@ -187,7 +187,7 @@ struct NoteScreen: View {
                     .lineLimit(1)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
-                    .overlay(Rectangle().stroke(Look.onAccent, lineWidth: 2))
+                    .overlay(Capsule().strokeBorder(Look.onAccent, lineWidth: 1.5))
                     .fixedSize()
                 Text(reader.isSpeaking ? T("note.read.running") : T("note.read.hint"))
                     .font(Look.body)
@@ -255,7 +255,7 @@ struct NoteScreen: View {
     private func carefulBox(_ note: HelperNote) -> some View {
         switch note.topic {
         case .health, .money, .law:
-            SideBarBox(bar: Look.highlight) {
+            SideBarBox(bar: Look.accent) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("careful.\(note.topic.rawValue)"))
                         .font(Look.sectionTitle)

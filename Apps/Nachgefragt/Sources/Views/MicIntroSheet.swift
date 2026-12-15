@@ -18,7 +18,7 @@ struct MicIntroSheet: View {
                         .accessibilityAddTraits(.isHeader)
                     point(T("mic.intro.why.title"), T("mic.intro.why.text"))
                     point(T("mic.intro.stays.title"), T("mic.intro.stays.text"))
-                    SideBarBox(bar: Look.highlight, fill: Look.card, framed: false) {
+                    SideBarBox(bar: Look.accent, fill: Look.card, framed: false) {
                         Text(T("mic.intro.next.hint"))
                             .font(Look.body)
                             .foregroundStyle(Look.ink)

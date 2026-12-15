@@ -15,6 +15,15 @@ enum MainTab: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Feines Linien-Symbol über dem Wort (SF Symbols, einheitliche Strichstärke).
+    var symbol: String {
+        switch self {
+        case .ask: return "bubble.left"
+        case .scam: return "checkmark.shield"
+        case .notes: return "doc.text"
+        }
+    }
+
     /// Überschrift in der Kopfzeile (darf länger sein als das Menüwort).
     var headerTitle: String {
         switch self {
@@ -126,15 +135,15 @@ struct ProfileButton: View {
                 .lineLimit(1)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 48)
-                .overlay(Rectangle().stroke(Look.rule, lineWidth: Look.border))
+                .cardFrame()
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 }
 
-/// Menü unten: drei Wörter in einer Zeile, der gewählte Punkt schwarz mit blauem Balken darüber.
-/// Keine Symbole ohne Wort. Die Wörter wachsen nur bis „xxLarge“ mit, damit sie in einer Zeile bleiben;
+/// Menü unten: drei feine Symbole mit Wort, der gewählte Punkt in Smaragd.
+/// Nie Symbole ohne Wort. Die Wörter wachsen nur bis „xxLarge“ mit, damit sie in einer Zeile bleiben;
 /// bei größerer Schrift zeigt langes Drücken das Wort groß (Large Content Viewer).
 struct BottomMenu: View {
     @Binding var selection: MainTab
@@ -146,18 +155,18 @@ struct BottomMenu: View {
                 Button {
                     selection = tab
                 } label: {
-                    Text(tab.title)
-                        .font(Look.tab)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .foregroundStyle(isSelected ? Look.ink : Look.mute)
-                        .padding(.horizontal, 4)
-                        .frame(maxWidth: .infinity, minHeight: 60)
-                        .overlay(alignment: .top) {
-                            if isSelected {
-                                Rectangle().fill(Look.accent).frame(height: Look.menuMarker)
-                            }
-                        }
+                    VStack(spacing: 4) {
+                        Image(systemName: tab.symbol)
+                            .font(.system(size: 22, weight: isSelected ? .semibold : .regular))
+                            .accessibilityHidden(true)
+                        Text(tab.title)
+                            .font(Look.tab)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                    }
+                    .foregroundStyle(isSelected ? Look.accent : Look.mute)
+                    .padding(.horizontal, 4)
+                    .frame(maxWidth: .infinity, minHeight: 60)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

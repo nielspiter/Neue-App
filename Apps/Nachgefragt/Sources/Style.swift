@@ -3,57 +3,59 @@ import UIKit
 import PhotoCore
 
 /// Alle Farben, Schriften, Linien und Maße von Nachgefragt an einer Stelle.
-/// Grundstil „Rätselheft“ (entwuerfe/v1/stile.json, Marke „empfehlung“; Bewertung in entwuerfe/v1/bewertung.md):
-/// schwarze 3-pt-Linien statt Schatten, 0-pt-Ecken, Rätselblau = handeln, Lösungsgelb = Hinweis, Stempelrot nur für Urteile.
-/// Titelschrift Arvo (Slab), Grundschrift Inclusive Sans; beide SIL OFL, in Resources/Fonts. Fehlt eine Schrift,
-/// nimmt die App die Systemschrift. Keine Verläufe, keine Schatten, keine Emojis, keine Funkel-Symbole (SOLL.md Abschnitt 9).
+/// Grundstil v2 „Smaragd leicht“ (Blindtest-Platz 1 von 3, entwuerfe/v2/bewertung.md) nach koordination/DESIGN_STANDARD.md (14.12.2026 23:25, Vorrang; Entwürfe in entwuerfe/v2/):
+/// weißer Grund, hellgraue Flächen mit Radius 20 und feiner Linie, Systemschrift (SF Pro), EINE Akzentfarbe (Smaragd, nur als Akzent)
+/// für Sprech-Knopf, Hauptknöpfe und Auswahl. Keine Stempel, kein Papier, keine Serifen, keine dicken Rahmen, keine Emojis.
+/// Große Schrift für Menschen ab 60 bleibt (Text auf Grund mindestens 7:1).
 enum Look {
-    // MARK: Farben (jeweils hell / dunkel; Text auf Papier mindestens 7:1)
+    // MARK: Farben (jeweils hell / dunkel)
 
-    /// Papier: Hintergrund aller Seiten (`--bg`).
-    static let paper = dynamic(light: 0xFFFFFF, dark: 0x0B0B0B)
-    /// Zettel-Fläche, Eingabefelder, abgesetzte Bereiche (`--card`).
-    static let card = dynamic(light: 0xEEF1F8, dark: 0x1A1D26)
-    /// Haupttext (`--fg`).
-    static let ink = dynamic(light: 0x111111, dark: 0xF4F4F4)
-    /// Nebentext, gut lesbar (`--mute`).
-    static let mute = dynamic(light: 0x454545, dark: 0xC9C9C9)
-    /// Linien und Rahmen (`--line`).
-    static let rule = dynamic(light: 0x111111, dark: 0xE6E6E6)
-    /// Rätselblau: Haupt-Knöpfe, Sprechfeld, Auswahl (`--ac`).
-    static let accent = dynamic(light: 0x1F44D6, dark: 0x8DA2FF)
-    /// Schrift auf Rätselblau und auf Stempel-Flächen (`--on-ac`).
-    static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x000000)
-    /// Lösungsgelb: Betrugs-Check-Leiste, Schritt-Kästchen, Filter-Auswahl (`--ac2`).
-    static let highlight = dynamic(light: 0xFFD23F, dark: 0xFFD23F)
-    /// Schrift auf Lösungsgelb (`--on-ac2`).
-    static let onHighlight = dynamic(light: 0x111111, dark: 0x111111)
-    /// Stempel „Vorsicht“, Warnungen, Löschen (`--warn`).
-    static let caution = dynamic(light: 0xC4122F, dark: 0xFF8A8A)
-    /// Stempel „Unklar“ (`--wait`).
-    static let unclear = dynamic(light: 0xA15C00, dark: 0xFFC766)
-    /// Stempel „Wohl harmlos“ (`--ok`).
-    static let harmless = dynamic(light: 0x18733A, dark: 0x8FD694)
+    /// Seitengrund (kühles Hellgrau; dunkel: echtes Dunkel).
+    static let paper = dynamic(light: 0xFFFFFF, dark: 0x0B0B0F)
+    /// Karten, Eingabefelder, abgesetzte Bereiche.
+    static let card = dynamic(light: 0xF6F7F9, dark: 0x17181D)
+    /// Haupttext.
+    static let ink = dynamic(light: 0x111317, dark: 0xF4F4F6)
+    /// Nebentext, gut lesbar.
+    static let mute = dynamic(light: 0x4E5462, dark: 0xB9BDC7)
+    /// Feine Linien und Rahmen.
+    static let rule = dynamic(light: 0xE6E8EC, dark: 0x2A2C33)
+    /// Smaragd: Sprech-Knopf, Hauptknöpfe, Auswahl.
+    static let accent = dynamic(light: 0x0E7C53, dark: 0x5CCB98)
+    /// Schrift auf Smaragd.
+    static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x04170F)
+    /// Helle Smaragd-Tönung: Hinweis-Flächen, Schritt-Nummern, Filter-Auswahl.
+    static let highlight = dynamic(light: 0xE6F3EE, dark: 0x123326)
+    /// Schrift auf der Tönung.
+    static let onHighlight = dynamic(light: 0x0A5C3D, dark: 0xC5EEDB)
+    /// Urteil „Vorsicht“, Warnungen, Löschen.
+    static let caution = dynamic(light: 0xC5233B, dark: 0xFF7A8A)
+    /// Urteil „Unklar“.
+    static let unclear = dynamic(light: 0x9A5B00, dark: 0xF5B94A)
+    /// Urteil „Wohl harmlos“.
+    static let harmless = dynamic(light: 0x17784A, dark: 0x6FD49E)
     /// Roter Notfall-Kasten (Fläche) und seine Schrift.
-    static let emergencyFill = dynamic(light: 0xC4122F, dark: 0xC4122F)
+    static let emergencyFill = dynamic(light: 0xC5233B, dark: 0xC5233B)
     static let onEmergency = Color.white
 
     // MARK: Linien, Ecken, Maße
 
-    /// Rahmenstärke aller Knöpfe, Kästen und Trennlinien (3 px im Entwurf).
-    static let border: CGFloat = 3
+    /// Stärke feiner Linien und Rahmen.
+    static let border: CGFloat = 1
     /// Dünne Trennlinie zwischen Listenzeilen.
-    static let hairline: CGFloat = 2
+    static let hairline: CGFloat = 1
     /// Linie unter Tages-Überschriften in „Meine Zettel“.
-    static let dayRule: CGFloat = 5
-    /// Ecken: eckig wie im Rätselheft.
-    static let radius: CGFloat = 0
-    /// Balken über dem gewählten Menüpunkt.
-    static let menuMarker: CGFloat = 7
-    /// Linker Balken bei Hinweis-Kästen („Was Sie jetzt tun“, Gesundheit/Geld/Recht).
-    static let sideBar: CGFloat = 10
-    /// Durchmesser der Lochrand-Punkte.
-    static let punch: CGFloat = 9
+    static let dayRule: CGFloat = 0
+    /// Ecken der Karten und Kästen.
+    static let radius: CGFloat = 20
+    /// Ecken kleiner Elemente (Nummern, Vorschaubilder).
+    static let smallRadius: CGFloat = 12
+    /// Kein Balken über dem gewählten Menüpunkt (Auswahl zeigt die Farbe).
+    static let menuMarker: CGFloat = 0
+    /// Feiner Farbstrich links bei Hinweis-Kästen.
+    static let sideBar: CGFloat = 4
+    /// Früher Lochrand-Punkte (nicht mehr gezeichnet).
+    static let punch: CGFloat = 0
     /// Seitenrand links und rechts.
     static let gutter: CGFloat = 20
     /// Abstand zwischen Blöcken.
@@ -61,66 +63,47 @@ enum Look {
     /// Kleiner Abstand innerhalb eines Blocks.
     static let tight: CGFloat = 8
     /// Mindesthöhe jedes Knopfs.
-    static let buttonHeight: CGFloat = 60
-    /// Mindesthöhe des großen Sprechfelds.
+    static let buttonHeight: CGFloat = 58
+    /// Durchmesser des runden Sprech-Knopfs (Markenzeichen 1).
     static let speakHeight: CGFloat = 150
-    /// Neigung des großen Stempels und der Mini-Stempel (Grad).
-    static let stampTilt: Double = -8
-    static let stampTiltMini: Double = -5
+    /// Keine gedrehten Stempel mehr.
+    static let stampTilt: Double = 0
+    static let stampTiltMini: Double = 0
+    /// Sehr leichter Schatten unter Karten.
+    static let shadow = Color.black.opacity(0.05)
 
-    // MARK: Schriften
-
-    /// Eingebettete Schriften (PostScript-Namen der Dateien in Resources/Fonts, eingetragen in project.yml → UIAppFonts).
-    static let textRegularName = "InclusiveSans-Regular"
-    static let textBoldName = "InclusiveSans-Bold"
-    static let headName = "Arvo-Bold"
-
-    /// Sind die eingebetteten Schriften geladen? Sonst Systemschrift.
-    static let hasTextFont: Bool = UIFont(name: textRegularName, size: 12) != nil && UIFont(name: textBoldName, size: 12) != nil
-    static let hasHeadFont: Bool = UIFont(name: headName, size: 12) != nil
-
-    /// Arvo hat keine polnischen Sonderzeichen (ą, ę, ł, ś, ż …). Auf Polnisch darum Titel in der Systemschrift (Serif).
-    static var usesHeadFont: Bool { hasHeadFont && AppLanguageChoice.resolvedCode != "pl" }
+    // MARK: Schriften (iOS-Systemschrift SF Pro, Zahlen SF Pro Rounded)
 
     enum Face { case text, textBold, head }
 
-    /// Schrift mit fester Grundgröße, die mit der Schriftgröße des iPhones (Dynamic Type) und dem Profil mitwächst.
+    /// Systemschrift in der Textstufe `style`: wächst mit der Schriftgröße des iPhones und mit der Einstellung im Profil
+    /// (SwiftUI-Umgebung `dynamicTypeSize`). `size` ist die Größe bei normaler Schrift und nur zur Orientierung.
     static func font(_ face: Face, _ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
         switch face {
-        case .text:
-            return hasTextFont ? .custom(textRegularName, size: size, relativeTo: style) : .system(style, design: .default, weight: .regular)
-        case .textBold:
-            return hasTextFont ? .custom(textBoldName, size: size, relativeTo: style) : .system(style, design: .default, weight: .bold)
-        case .head:
-            return usesHeadFont ? .custom(headName, size: size, relativeTo: style) : .system(style, design: .serif, weight: .bold)
+        case .text: return .system(style, design: .default, weight: .regular)
+        case .textBold, .head: return .system(style, design: .default, weight: .semibold)
         }
     }
 
     // Schriftstufen (Grundgröße bei normaler Schrift; die App stellt ab Werk „Groß“ ein, dann ist alles rund ein Drittel größer).
-    /// „Sprechen“ im Sprechfeld.
-    static var display: Font { font(.head, 34, relativeTo: .largeTitle) }
-    /// Große Seitenfrage („Was möchten Sie wissen?“).
+    static var display: Font { font(.head, 30, relativeTo: .largeTitle) }
     static var screenTitle: Font { font(.head, 28, relativeTo: .largeTitle) }
-    /// Überschrift eines Zettels.
-    static var noteTitle: Font { font(.head, 27, relativeTo: .title) }
-    /// Kopfzeile („Nachgefragt“, „Betrugs-Check“, „Meine Zettel“).
-    static var headerTitle: Font { font(.head, 21, relativeTo: .title3) }
-    /// Abschnitts-Überschriften, Tages-Überschriften, Leisten-Titel.
-    static var sectionTitle: Font { font(.head, 21, relativeTo: .title3) }
-    /// Antworttext und Eingaben.
+    static var noteTitle: Font { font(.head, 26, relativeTo: .title) }
+    static var headerTitle: Font { font(.head, 20, relativeTo: .title3) }
+    static var sectionTitle: Font { font(.head, 20, relativeTo: .title3) }
     static var lead: Font { font(.text, 19, relativeTo: .title3) }
     static var body: Font { font(.text, 17, relativeTo: .body) }
     static var bodyStrong: Font { font(.textBold, 17, relativeTo: .body) }
-    /// Titel einer Listenzeile.
     static var rowTitle: Font { font(.textBold, 19, relativeTo: .title3) }
     static var button: Font { font(.textBold, 18, relativeTo: .body) }
     static var small: Font { font(.text, 15, relativeTo: .callout) }
-    /// Kleine Überschrift in Großbuchstaben („SCHRIFT: SEHR GROSS“) und Stufenleiste.
+    /// Kleine Überschrift (normale Schreibweise, keine Großbuchstaben-Etiketten).
     static var capsLabel: Font { font(.textBold, 15, relativeTo: .subheadline) }
-    static var stepNumber: Font { font(.head, 18, relativeTo: .body).monospacedDigit() }
-    static var stamp: Font { font(.head, 26, relativeTo: .title) }
-    static var stampMini: Font { font(.textBold, 12, relativeTo: .caption) }
-    static var tab: Font { font(.textBold, 17, relativeTo: .body) }
+    static var stepNumber: Font { Font.system(.callout, design: .rounded, weight: .semibold).monospacedDigit() }
+    /// Urteil groß (Betrugs-Check), leicht und groß wie eine Zahl bei Cal AI.
+    static var stamp: Font { font(.head, 34, relativeTo: .largeTitle) }
+    static var stampMini: Font { font(.textBold, 13, relativeTo: .caption) }
+    static var tab: Font { font(.textBold, 14, relativeTo: .footnote) }
 
     // MARK: Aussehen der Kern-Bausteine (Profil, Bezahlseite, Fragebogen)
 
@@ -162,8 +145,8 @@ enum Look {
     }
 }
 
-/// Großer Knopf mit Wort: blau gefüllt (Hauptsache), schwarz umrandet (Nebensache), rot umrandet (Löschen),
-/// rot gefüllt (Notfall) oder schwarz gefüllt („Prüfen ›“). Eckig, 3-pt-Rahmen, keine Schatten, kein Verlauf.
+/// Großer Knopf mit Wort in Pillenform: Smaragd gefüllt (Hauptsache), hell mit feiner Linie (Nebensache), rot beschriftet (Löschen),
+/// rot gefüllt (Notfall) oder schwarz gefüllt. Keine Schatten, kein Verlauf.
 struct WordButtonStyle: ButtonStyle {
     enum Kind { case filled, outlined, destructive, danger, dark }
     var kind: Kind = .filled
@@ -193,11 +176,11 @@ struct WordButtonBody: View {
             .multilineTextAlignment(.center)
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity, minHeight: Look.buttonHeight)
-            .padding(.horizontal, 12)
-            .background(background)
-            .overlay(Rectangle().stroke(border, lineWidth: Look.border))
+            .padding(.horizontal, 16)
+            .background(background, in: Capsule())
+            .overlay(Capsule().strokeBorder(border, lineWidth: Look.border))
             .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
-            .contentShape(Rectangle())
+            .contentShape(Capsule())
     }
 
     private var foreground: Color {
@@ -213,7 +196,7 @@ struct WordButtonBody: View {
     private var background: Color {
         switch kind {
         case .filled: return Look.accent
-        case .outlined, .destructive: return Look.paper
+        case .outlined, .destructive: return Look.card
         case .danger: return Look.emergencyFill
         case .dark: return Look.ink
         }
@@ -222,8 +205,7 @@ struct WordButtonBody: View {
     private var border: Color {
         switch kind {
         case .filled: return Look.accent
-        case .outlined: return Look.rule
-        case .destructive: return Look.caution
+        case .outlined, .destructive: return Look.rule
         case .danger: return Look.emergencyFill
         case .dark: return Look.ink
         }
@@ -237,22 +219,38 @@ extension ButtonStyle where Self == WordButtonStyle {
     static var wordDanger: WordButtonStyle { WordButtonStyle(kind: .danger) }
 }
 
-/// Abgesetzter Kasten mit 3-pt-Rahmen (statt runder Karte mit Schatten).
+/// Abgesetzte Fläche: Radius 20, feine Linie, kein Schatten.
 struct BoxedModifier: ViewModifier {
     var color: Color = Look.rule
-    var fill: Color = Look.paper
+    var fill: Color = Look.card
 
     func body(content: Content) -> some View {
         content
-            .padding(14)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(fill)
-            .overlay(Rectangle().stroke(color, lineWidth: Look.border))
+            .background(fill, in: RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Look.radius, style: .continuous).strokeBorder(color, lineWidth: Look.border))
+    }
+}
+
+/// Runde Ecken + feine Linie für Flächen, die ihren Hintergrund schon gesetzt haben.
+struct CardFrameModifier: ViewModifier {
+    var radius: CGFloat = Look.radius
+    var color: Color = Look.rule
+
+    func body(content: Content) -> some View {
+        content
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(color, lineWidth: Look.border))
     }
 }
 
 extension View {
-    func boxed(color: Color = Look.rule, fill: Color = Look.paper) -> some View {
+    func boxed(color: Color = Look.rule, fill: Color = Look.card) -> some View {
         modifier(BoxedModifier(color: color, fill: fill))
+    }
+
+    func cardFrame(radius: CGFloat = Look.radius, color: Color = Look.rule) -> some View {
+        modifier(CardFrameModifier(radius: radius, color: color))
     }
 }

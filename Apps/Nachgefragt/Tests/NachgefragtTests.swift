@@ -304,12 +304,12 @@ final class NachgefragtTests: XCTestCase {
 
     // MARK: Schriften des Grundstils (Resources/Fonts, project.yml → UIAppFonts)
 
-    func testBundledFontsAreRegistered() {
-        for name in ["InclusiveSans-Regular", "InclusiveSans-Bold", "Arvo-Bold"] {
-            XCTAssertNotNil(Bundle.main.url(forResource: name, withExtension: "ttf"), name)
-            XCTAssertNotNil(UIFont(name: name, size: 17), "Schrift nicht geladen: \(name)")
+    func testDesignStandardColors() {
+        // Grundstil v2 nach DESIGN_STANDARD: keine eingebetteten Schriften mehr, Systemschrift.
+        for name in ["InclusiveSans-Regular", "Arvo-Bold"] {
+            XCTAssertNil(Bundle.main.url(forResource: name, withExtension: "ttf"), name)
         }
-        XCTAssertTrue(Look.hasTextFont)
-        XCTAssertTrue(Look.hasHeadFont)
+        XCTAssertEqual(Look.radius, 20)
+        XCTAssertEqual(Look.border, 1)
     }
 }

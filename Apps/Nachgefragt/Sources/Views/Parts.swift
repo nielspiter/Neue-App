@@ -1,7 +1,8 @@
 import SwiftUI
 
-// Kleine Bausteine des Grundstils „Rätselheft“: Lochrand-Zettel, Stempel, Stufenleiste, Nummern-Kästchen,
-// Hinweis-Kasten mit Seitenbalken. Alle Maße und Farben aus `Look` (Style.swift).
+// Kleine Bausteine des Grundstils v2 „Smaragd leicht“ (DESIGN_STANDARD 23:25): Zettel-Karte, Urteils-Zeichen, Betrugs-Check-Skala
+// (Markenzeichen 2), Nummern-Kreise, Hinweis-Fläche. Typnamen aus Grundstil v1 bleiben, damit die Bildschirme unverändert bleiben.
+// Alle Maße und Farben aus `Look` (Style.swift).
 
 /// Rechteck ohne obere Kante: Rahmen des Lochrand-Zettels (oben sitzt der Lochrand).
 struct OpenTopRectangle: Shape {
@@ -15,7 +16,7 @@ struct OpenTopRectangle: Shape {
     }
 }
 
-/// Lochrand: eine Reihe runder Punkte wie beim abgerissenen Blockzettel.
+/// Früher Lochrand des Blockzettels; im Grundstil v2 bewusst leer (keine Papier-Optik).
 struct PunchedEdge: View {
     var color: Color = Look.rule
 
@@ -24,21 +25,11 @@ struct PunchedEdge: View {
     }
 
     var body: some View {
-        Canvas { context, size in
-            let diameter = Look.punch
-            let count = max(2, Int((size.width - diameter) / (diameter * 2)) + 1)
-            let step = (size.width - diameter) / CGFloat(count - 1)
-            for index in 0..<count {
-                let dot = CGRect(x: CGFloat(index) * step, y: 0, width: diameter, height: diameter)
-                context.fill(Path(ellipseIn: dot), with: .color(color))
-            }
-        }
-        .frame(height: Look.punch)
-        .accessibilityHidden(true)
+        EmptyView()
     }
 }
 
-/// Zettel mit Lochrand oben, Zettel-Fläche und 3-pt-Rahmen. Der Inhalt bringt seinen Innenabstand selbst mit.
+/// Zettel als ruhige Karte: hellgraue Fläche, Radius 20, feine Linie. Der Inhalt bringt seinen Innenabstand selbst mit.
 struct PaperNote<Content: View>: View {
     let fill: Color
     let content: Content
@@ -49,27 +40,19 @@ struct PaperNote<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            PunchedEdge()
-            content
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .background {
-            fill.padding(.top, Look.punch / 2)
-        }
-        .overlay {
-            OpenTopRectangle()
-                .stroke(Look.rule, lineWidth: Look.border)
-                .padding(.top, Look.punch / 2)
-        }
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(fill, in: RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Look.radius, style: .continuous).strokeBorder(Look.rule, lineWidth: Look.border))
     }
 }
 
-/// Gedrehter Rechteck-Stempel („VORSICHT“). Groß mit Doppelrahmen im Betrugs-Ergebnis, klein in Listen.
+/// Urteil („Vorsicht“): groß als leichtes, großes Wort mit Farbpunkt, klein als Punkt + Wort in Listen. Kein Stempel, nicht gedreht.
 struct Stamp: View {
     let text: String
     let color: Color
     let mini: Bool
+    @ScaledMetric(relativeTo: .body) private var dot: CGFloat = 10
 
     init(text: String, color: Color, mini: Bool = false) {
         self.text = text
@@ -78,27 +61,17 @@ struct Stamp: View {
     }
 
     var body: some View {
-        Text(text)
-            .font(mini ? Look.stampMini : Look.stamp)
-            .textCase(.uppercase)
-            .tracking(mini ? 0.4 : 1.5)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .foregroundStyle(color)
-            .padding(.horizontal, mini ? 5 : 12)
-            .padding(.vertical, mini ? 1 : 3)
-            .background(Look.paper)
-            .overlay(Rectangle().stroke(color, lineWidth: mini ? Look.border : 4))
-            .padding(mini ? 0 : 5)
-            .overlay {
-                if !mini {
-                    Rectangle().stroke(color, lineWidth: 2)
-                }
-            }
-            .rotationEffect(.degrees(mini ? Look.stampTiltMini : Look.stampTilt))
-            .padding(.vertical, mini ? 2 : 8)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(text)
+        HStack(spacing: mini ? 6 : 10) {
+            Circle().fill(color).frame(width: mini ? dot * 0.8 : dot * 1.4, height: mini ? dot * 0.8 : dot * 1.4)
+            Text(text)
+                .font(mini ? Look.stampMini : Look.stamp)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundStyle(color)
+        }
+        .padding(.vertical, mini ? 0 : 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
     }
 }
 
@@ -110,7 +83,8 @@ extension ScamVerdict {
     var scaleLevel: ScamVerdict { self == .none ? .unclear : self }
 }
 
-/// Dreiteilige Stempelleiste: alle drei Stufen sichtbar, die zutreffende ist in ihrer Stempelfarbe gefüllt.
+/// Betrugs-Check-Skala (Markenzeichen 2): feiner dreiteiliger Balken, die zutreffende Stufe in voller Farbe mit Punkt,
+/// darunter die drei Wörter. Bedeutung nie nur über Farbe: das Wort der Stufe ist fett.
 struct StampScale: View {
     let verdict: ScamVerdict
 
@@ -119,38 +93,47 @@ struct StampScale: View {
     }
 
     var body: some View {
-        HStack(spacing: -Look.border) {
-            ForEach(ScamVerdict.scale, id: \.self) { level in
-                let active = level == verdict.scaleLevel
-                let color = VerdictStamp.color(level)
-                Text(VerdictStamp.title(level))
-                    .font(Look.capsLabel)
-                    .textCase(.uppercase)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .foregroundStyle(active ? Look.onAccent : Look.mute)
-                    .padding(.horizontal, 4)
-                    .padding(.vertical, 6)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(active ? color : Look.paper)
-                    .overlay(Rectangle().stroke(active ? color : Look.rule, lineWidth: Look.border))
-                    .zIndex(active ? 1 : 0)
+        VStack(spacing: 8) {
+            HStack(spacing: 4) {
+                ForEach(ScamVerdict.scale, id: \.self) { level in
+                    let active = level == verdict.scaleLevel
+                    Capsule()
+                        .fill(VerdictStamp.color(level).opacity(active ? 1 : 0.22))
+                        .frame(height: 8)
+                        .overlay {
+                            if active {
+                                Circle().fill(Look.card).frame(width: 20, height: 20)
+                                    .overlay(Circle().strokeBorder(Look.ink, lineWidth: 3))
+                            }
+                        }
+                }
+            }
+            HStack(spacing: 4) {
+                ForEach(ScamVerdict.scale, id: \.self) { level in
+                    let active = level == verdict.scaleLevel
+                    Text(VerdictStamp.title(level))
+                        .font(active ? Look.bodyStrong : Look.small)
+                        .foregroundStyle(active ? VerdictStamp.color(level) : Look.mute)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity)
+                }
             }
         }
-        .padding(.horizontal, Look.border / 2)
+        .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("scam.scale.a11y", VerdictStamp.title(verdict.scaleLevel)))
     }
 }
 
-/// Nummer im Kästchen (Schritte gelb mit Rahmen, Gründe schwarz).
+/// Nummer im Kreis (Schritte und Gründe), helle Akzent-Tönung, Rounded-Ziffern.
 struct NumberSquare: View {
     let number: Int
     let fill: Color
     let ink: Color
     let framed: Bool
-    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 32
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 30
 
     init(_ number: Int, fill: Color = Look.highlight, ink: Color = Look.onHighlight, framed: Bool = true) {
         self.number = number
@@ -165,12 +148,7 @@ struct NumberSquare: View {
             .foregroundStyle(ink)
             .minimumScaleFactor(0.6)
             .frame(width: side, height: side)
-            .background(fill)
-            .overlay {
-                if framed {
-                    Rectangle().stroke(Look.rule, lineWidth: Look.border)
-                }
-            }
+            .background(fill, in: Circle())
             .accessibilityHidden(true)
     }
 }
@@ -207,14 +185,14 @@ struct NumberedList: View {
     }
 }
 
-/// Kasten mit 3-pt-Rahmen und dickem farbigem Balken links („Was Sie jetzt tun“, Hinweise).
+/// Hinweis-Fläche mit feinem Farbstrich links („Was Sie jetzt tun“, Hinweise), Radius 20.
 struct SideBarBox<Content: View>: View {
     let bar: Color
     let fill: Color
     let framed: Bool
     let content: Content
 
-    init(bar: Color, fill: Color = Look.paper, framed: Bool = true, @ViewBuilder content: () -> Content) {
+    init(bar: Color, fill: Color = Look.card, framed: Bool = true, @ViewBuilder content: () -> Content) {
         self.bar = bar
         self.fill = fill
         self.framed = framed
@@ -223,17 +201,17 @@ struct SideBarBox<Content: View>: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Rectangle().fill(bar).frame(width: Look.sideBar)
+            Capsule().fill(bar).frame(width: Look.sideBar).padding(.vertical, 12).padding(.leading, 12)
             content
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 14)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .background(fill)
+        .background(fill, in: RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
         .overlay {
             if framed {
-                Rectangle().stroke(Look.rule, lineWidth: Look.border)
+                RoundedRectangle(cornerRadius: Look.radius, style: .continuous).strokeBorder(Look.rule, lineWidth: Look.border)
             }
         }
     }
@@ -263,7 +241,7 @@ struct ButtonPair<First: View, Second: View>: View {
     }
 }
 
-/// Zwei aneinanderstoßende Wort-Schalter („Kleiner | Größer“, „An | Aus“, „Alle | Nur Prüfungen“).
+/// Zwei Wort-Schalter als ruhige Umschalt-Leiste („Kleiner | Größer“, „An | Aus“, „Alle | Nur Prüfungen“).
 /// `selected`: welcher Knopf gefüllt ist (nil = keiner).
 struct SegmentPair: View {
     let left: String
@@ -296,11 +274,13 @@ struct SegmentPair: View {
     }
 
     var body: some View {
-        HStack(spacing: -Look.border) {
+        HStack(spacing: 4) {
             segment(left, isOn: selected == 0, enabled: leftEnabled, action: onLeft)
             segment(right, isOn: selected == 1, enabled: rightEnabled, action: onRight)
         }
-        .padding(.horizontal, Look.border / 2)
+        .padding(4)
+        .background(Look.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Look.rule, lineWidth: Look.border))
     }
 
     private func segment(_ title: String, isOn: Bool, enabled: Bool, action: @escaping () -> Void) -> some View {
@@ -311,11 +291,10 @@ struct SegmentPair: View {
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(isOn ? selectedInk : Look.ink)
                 .padding(.horizontal, 6)
-                .frame(maxWidth: .infinity, minHeight: 54)
-                .background(isOn ? selectedFill : Look.paper)
-                .overlay(Rectangle().stroke(isOn ? selectedBorder : Look.rule, lineWidth: Look.border))
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background(isOn ? selectedFill : Color.clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .opacity(enabled ? 1 : 0.4)
-                .contentShape(Rectangle())
+                .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
         .disabled(!enabled)

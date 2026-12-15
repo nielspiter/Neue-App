@@ -52,7 +52,7 @@ struct PhotoInput: View {
                                     .scaledToFill()
                                     .frame(width: 96, height: 96)
                                     .clipped()
-                                    .overlay(Rectangle().stroke(Look.rule, lineWidth: Look.border))
+                                    .cardFrame()
                                     .accessibilityLabel(T("photo.number", index + 1))
                                 Button(T("photo.remove")) {
                                     images.remove(at: index)

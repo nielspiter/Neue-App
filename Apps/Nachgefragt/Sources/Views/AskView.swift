@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// „Fragen“ (Entwurf F2): große Frage, riesiges blaues Sprechfeld, darunter „Foto zeigen“ und „Schreiben“,
-/// die gelbe Betrugs-Check-Leiste mit „Prüfen ›“ und der letzte Zettel mit Lochrand.
+/// „Fragen“ (Grundstil v2): große Frage, runder Sprech-Knopf (Markenzeichen 1), darunter „Foto zeigen“ und „Schreiben“,
+/// die Betrugs-Check-Leiste mit „Prüfen ›“ und der letzte Zettel.
 struct AskView: View {
     @Environment(CoreServices.self) private var core
     @Environment(NoteStore.self) private var store
@@ -91,29 +91,28 @@ struct AskView: View {
                 startListening()
             }
         } label: {
-            HStack(spacing: 16) {
-                Image(systemName: speech.isListening ? "stop.fill" : "mic.fill")
-                    .font(.system(size: 40, weight: .bold))
-                    .foregroundStyle(Look.onHighlight)
-                    .frame(width: 76, height: 100)
-                    .background(Look.highlight)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 6) {
+            VStack(spacing: 12) {
+                VStack(spacing: 6) {
+                    Image(systemName: speech.isListening ? "stop.fill" : "mic")
+                        .font(.system(size: 36, weight: .medium))
+                        .accessibilityHidden(true)
                     Text(speech.isListening ? T("ask.speak.stop") : T("ask.speak"))
-                        .font(Look.display)
+                        .font(Look.button)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                    Text(speech.isListening ? T("ask.speak.stop.sub") : T("ask.speak.sub"))
-                        .font(Look.body)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 12)
                 }
                 .foregroundStyle(Look.onAccent)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(width: Look.speakHeight, height: Look.speakHeight)
+                .background(speech.isListening ? Look.caution : Look.accent, in: Circle())
+                Text(speech.isListening ? T("ask.speak.stop.sub") : T("ask.speak.sub"))
+                    .font(Look.body)
+                    .foregroundStyle(Look.mute)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .multilineTextAlignment(.leading)
-            .padding(18)
-            .frame(maxWidth: .infinity, minHeight: Look.speakHeight, alignment: .leading)
-            .background(speech.isListening ? Look.caution : Look.accent)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -178,7 +177,7 @@ struct AskView: View {
             .focused($typing)
             .padding(12)
             .background(Look.card)
-            .overlay(Rectangle().stroke(Look.rule, lineWidth: Look.border))
+            .cardFrame()
             .submitLabel(.send)
     }
 
@@ -217,7 +216,7 @@ struct AskView: View {
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Look.highlight)
-            .overlay(Rectangle().stroke(Look.rule, lineWidth: Look.border))
+            .cardFrame()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -246,7 +245,7 @@ struct AskView: View {
             .lineLimit(1)
             .padding(.horizontal, 14)
             .frame(minHeight: 52)
-            .background(Look.onHighlight)
+            .background(Look.onHighlight, in: Capsule())
             .fixedSize()
     }
 

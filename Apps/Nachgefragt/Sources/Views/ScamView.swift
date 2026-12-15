@@ -68,7 +68,7 @@ struct ScamView: View {
                 .foregroundStyle(Look.ink)
                 .boxed(fill: Look.card)
 
-                SideBarBox(bar: Look.highlight, fill: Look.card, framed: false) {
+                SideBarBox(bar: Look.accent, fill: Look.card, framed: false) {
                     Text(T("scam.never"))
                         .font(Look.bodyStrong)
                         .foregroundStyle(Look.ink)
@@ -135,7 +135,7 @@ struct ScamView: View {
                 .focused($typing)
                 .padding(12)
                 .background(Look.card)
-                .overlay(Rectangle().stroke(Look.rule, lineWidth: Look.border))
+                .cardFrame()
             // Einfügen ohne Rückfrage des Systems: Apples Einfügen-Knopf.
             PasteButton(payloadType: String.self) { strings in
                 if let text = strings.first { draft = text }

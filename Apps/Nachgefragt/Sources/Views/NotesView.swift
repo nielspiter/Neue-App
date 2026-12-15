@@ -107,7 +107,7 @@ struct NotesView: View {
             .fixedSize(horizontal: true, vertical: false)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .overlay(Rectangle().stroke(Look.rule, lineWidth: Look.border))
+        .cardFrame()
     }
 
     @ViewBuilder

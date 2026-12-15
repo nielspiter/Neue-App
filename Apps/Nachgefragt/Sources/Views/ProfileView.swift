@@ -138,7 +138,6 @@ struct ProfileView: View {
             }
         }
         .font(Look.capsLabel)
-        .textCase(.uppercase)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
@@ -209,12 +208,12 @@ struct ProfileView: View {
             .lineLimit(1)
             .padding(.horizontal, 12)
             .frame(minHeight: 48)
-            .overlay(Rectangle().stroke(Look.rule, lineWidth: Look.border))
+            .cardFrame()
             .fixedSize()
     }
 
     private var noAccountNote: some View {
-        SideBarBox(bar: Look.highlight, fill: Look.card, framed: false) {
+        SideBarBox(bar: Look.accent, fill: Look.card, framed: false) {
             Text(T("profile.noAccount"))
                 .font(Look.body)
                 .foregroundStyle(Look.ink)
@@ -301,6 +300,6 @@ struct TrustedPersonSheet: View {
             .foregroundStyle(Look.ink)
             .padding(12)
             .background(Look.card)
-            .overlay(Rectangle().stroke(Look.rule, lineWidth: Look.border))
+            .cardFrame()
     }
 }
