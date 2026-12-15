@@ -578,10 +578,10 @@
       "nr": 26,
       "phase": "Veröffentlichung",
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
+      "status": "laeuft",
+      "datum": "2026-12-15",
+      "ergebnis": "Entwurf Apps/Wegbuch/STORE.md: Name, Untertitel „Jede Fahrt. Ein Fahrtenbuch.“, Werbetext in 8 Sprachen, Beschreibung DE/EN. Offen: 6 Sprachen Beschreibung, Bilder, Gegenlesen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/STORE.md",
       "stunden": 8
     },
     {
@@ -883,7 +883,7 @@
     "Apps/Wegbuch/ANNAHMEN.md",
     "koordination/entscheidungen/fahrtenbuch.md"
   ],
-  "aktualisiert": "2026-12-15T02:15:00Z",
+  "aktualisiert": "2026-12-15T02:30:00Z",
   "von": "1 App-Programmierung › Fahrtenbuch (Teil 3, Konto 2)",
   "ergebnisse": [
     {
