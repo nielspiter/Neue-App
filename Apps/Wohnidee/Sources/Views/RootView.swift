@@ -9,6 +9,8 @@ struct ScanRequest: Identifiable {
     var style: Style?
     var budget: Budget
     var swapItem: String
+    /// Stil aus einem Inspirationsfoto übernehmen (zweites Foto, Video-Nachprüfung Empfehlung 3).
+    var styleFromPhoto = false
 }
 
 struct RootView: View {
@@ -52,7 +54,7 @@ struct RootView: View {
         }
         .fullScreenCover(item: $scan) { request in
             ScanFlowView<InteriorProposal, AnyView>(
-                config: AppRecipe.scanConfig(tool: request.tool, style: request.style, budget: request.budget, swapItem: request.swapItem),
+                config: AppRecipe.scanConfig(tool: request.tool, style: request.style, budget: request.budget, swapItem: request.swapItem, styleFromPhoto: request.styleFromPhoto),
                 countsAsScan: { $0.isUsable },
                 onClose: { scan = nil }
             ) { result in

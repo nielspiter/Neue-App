@@ -73,16 +73,19 @@ enum AppRecipe {
     }
 
     /// Kamera-Ablauf für ein Werkzeug mit gewähltem Stil und Budget.
-    static func scanConfig(tool: Tool, style: Style?, budget: Budget, swapItem: String) -> ScanFlowConfig {
+    static func scanConfig(tool: Tool, style: Style?, budget: Budget, swapItem: String, styleFromPhoto: Bool = false) -> ScanFlowConfig {
         ScanFlowConfig(
             title: tool.title,
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3")],
-            extraShots: [ExtraShot(title: T("scan.extra.other"), hint: T("scan.extra.other.hint"))],
-            autoAnalyzeAfterFirstShot: true,
+            // Mit Inspirationsfoto: erst der eigene Raum, dann das Vorbild (auch aus der Mediathek); nicht schon nach dem ersten Foto auswerten.
+            extraShots: styleFromPhoto
+                ? [ExtraShot(title: T("scan.extra.inspo"), hint: T("scan.extra.inspo.hint"))]
+                : [ExtraShot(title: T("scan.extra.other"), hint: T("scan.extra.other.hint"))],
+            autoAnalyzeAfterFirstShot: !styleFromPhoto,
             context: {
                 var values: [String: String] = ["tool": tool.rawValue, "budget": String(budget.rawValue)]
-                if let style { values["style"] = style.rawValue }
+                if styleFromPhoto { values["style_source"] = "photo" } else if let style { values["style"] = style.rawValue }
                 if tool == .swap, !swapItem.isEmpty { values["swap_item"] = String(swapItem.prefix(80)) }
                 if OnboardingStore.load()["housing"] == "rent" { values["housing"] = "rent" }
                 return values

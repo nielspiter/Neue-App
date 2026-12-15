@@ -75,7 +75,13 @@ Rules:
       case "swap": lines.push(`Tool: change one item. Focus on replacing: ${ctx.swap_item || "the most dominant piece of furniture"}. Keep everything else.`); break;
       default: lines.push("Tool: restyle the whole room.");
     }
-    if (ctx.style && (STYLES as readonly string[]).includes(ctx.style)) lines.push(`Style: ${ctx.style}.`);
+    if (ctx.style_source === "photo") {
+      lines.push(
+        "Style: take it from the inspiration picture. The FIRST photo is the user's own space; the LAST photo is an inspiration picture of another space (possibly a screenshot).",
+        "Adopt the inspiration's style, colours and materials for the FIRST space and name the style in style_title. Base keeps, places and all changes only on the FIRST photo; never describe the inspiration space as the user's.",
+        "If only one photo arrives, choose what suits the room best.",
+      );
+    } else if (ctx.style && (STYLES as readonly string[]).includes(ctx.style)) lines.push(`Style: ${ctx.style}.`);
     else lines.push("Style: choose what suits the room best and name it in style_title.");
     const budget = Number(ctx.budget);
     if (budget > 0) lines.push(`Budget: about ${Math.round(budget)} euros in total.`);

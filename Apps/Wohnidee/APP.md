@@ -24,5 +24,5 @@ Grundriss bleiben, wie sie sind. Leitbild: Home AI (HUBX), Abgleich AI Decor (`L
 - Abgrenzung: Leichtraum (Ausmisten), Wandklar (Schimmel), Fundwert (Möbelwert) – Wohnidee gestaltet, bewertet nicht.
 
 ## Datenblatt
-Raumfoto(s), Stil, Raumtyp, Budget, Sprache gehen beim Tipp auf „Vorschlag machen“ an den Proxy und von dort an die KI; nichts
+Raumfoto(s), bei „Stil aus einem Foto“ das Vorbild-Bild, Stil, Raumtyp, Budget, Sprache gehen beim Tipp auf „Vorschlag machen“ an den Proxy und von dort an die KI; nichts
 wird gespeichert. Alles andere bleibt auf dem iPhone.

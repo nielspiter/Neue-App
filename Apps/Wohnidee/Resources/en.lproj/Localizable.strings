@@ -174,6 +174,10 @@
 "result.palette.copy" = "Copy colour codes";
 "result.palette.copied" = "Copied";
 "result.palette.title" = "Colour card · %@";
+"style.photo" = "Style from a photo";
+"style.photo.m" = "Inspiration picture as second photo, e.g. from the web";
+"scan.extra.inspo" = "Now the inspiration";
+"scan.extra.inspo.hint" = "A room whose style you like – photo or picture from your library";
 "rooms.book" = "Room book";
 "plan.next.title" = "Up next";
 "plan.rest" = "After that";
@@ -195,7 +199,7 @@
 "plan.estimate" = "est. %@";
 "plan.cost.done" = "Estimated for done steps %@";
 "profile.leaves" = "What gets sent?";
-"profile.leaves.photo" = "Room photo";
+"profile.leaves.photo" = "Room photo (and inspiration picture)";
 "profile.leaves.photo.v" = "→ to our analysis service (AI), not stored";
 "profile.leaves.input" = "Style, budget, housing";
 "profile.leaves.input.v" = "→ analysis";

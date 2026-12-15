@@ -29,3 +29,10 @@ test("interior: schema lists the enums the app knows", () => {
   assert.match(recipe.system("fr"), /French/);
   assert.match(recipe.system("de"), /windows/);
 });
+
+test("interior: style from an inspiration photo uses the last photo only for style", () => {
+  const text = recipe.userText(cleanContext({ tool: "room", style_source: "photo", style: "boho", budget: "500" }), "en");
+  assert.match(text, /inspiration picture/);
+  assert.match(text, /FIRST photo is the user's own space/);
+  assert.doesNotMatch(text, /Style: boho/);
+});

@@ -174,6 +174,10 @@
 "result.palette.copy" = "Kopiuj kody";
 "result.palette.copied" = "Skopiowano";
 "result.palette.title" = "Karta kolorów · %@";
+"style.photo" = "Styl ze zdjęcia";
+"style.photo.m" = "Zdjęcie inspiracji jako drugie, np. z internetu";
+"scan.extra.inspo" = "Teraz inspiracja";
+"scan.extra.inspo.hint" = "Wnętrze, którego styl Ci się podoba – zdjęcie lub obraz z biblioteki";
 "rooms.book" = "Księga pomieszczeń";
 "plan.next.title" = "Następnie";
 "plan.rest" = "Potem";
@@ -195,7 +199,7 @@
 "plan.estimate" = "szac. %@";
 "plan.cost.done" = "Szacunkowo za zrobione %@";
 "profile.leaves" = "Co jest przesyłane?";
-"profile.leaves.photo" = "Zdjęcie pokoju";
+"profile.leaves.photo" = "Zdjęcie pokoju (i inspiracji)";
 "profile.leaves.photo.v" = "→ do naszej usługi analizy (AI), bez zapisywania";
 "profile.leaves.input" = "Styl, budżet, mieszkanie";
 "profile.leaves.input.v" = "→ analiza";

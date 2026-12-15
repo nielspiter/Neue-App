@@ -11,6 +11,7 @@ struct StylePickerView: View {
     @State private var budget: Budget = .medium
     @State private var swapItem = ""
     @State private var showsAllStyles = false
+    @State private var fromPhoto = false
 
     /// So viele Stile stehen ohne „weitere Stile“ da (wie im Entwurf).
     private static let shortList = 5
@@ -27,7 +28,7 @@ struct StylePickerView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 Button(T("pick.start")) {
-                    onStart(ScanRequest(tool: tool, style: style, budget: budget, swapItem: swapItem))
+                    onStart(ScanRequest(tool: tool, style: fromPhoto ? nil : style, budget: budget, swapItem: swapItem, styleFromPhoto: fromPhoto))
                 }
                 .buttonStyle(.grundriss)
                 .padding(Grundriss.gutter)
@@ -71,6 +72,7 @@ struct StylePickerView: View {
             GrundrissTitle(title: T("pick.style"), font: Grundriss.title2)
                 .padding(.bottom, PremiumMetrics.row)
             VStack(spacing: -1) {
+                inspirationRow
                 materialRow(nil)
                 ForEach(visibleStyles) { materialRow($0) }
             }
@@ -90,13 +92,49 @@ struct StylePickerView: View {
         }
     }
 
+    /// „Stil aus einem Foto“: Vorbild (z. B. Bildschirmfoto aus dem Netz) als zweites Foto, die KI übernimmt Stil und Farben.
+    private var inspirationRow: some View {
+        Button { fromPhoto = true } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "photo.on.rectangle.angled")
+                    .font(.system(.title3, weight: .semibold))
+                    .foregroundStyle(Grundriss.accent)
+                    .frame(width: 66, height: 38)
+                    .background(Grundriss.tint)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("style.photo")).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
+                    Text(T("style.photo.m")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                if fromPhoto {
+                    Image(systemName: "checkmark")
+                        .font(.system(.body, design: .default, weight: .semibold))
+                        .foregroundStyle(Grundriss.accent)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(fromPhoto ? Grundriss.tint : Grundriss.card)
+            .overlay(Rectangle().strokeBorder(fromPhoto ? Grundriss.accent : Grundriss.line,
+                                              lineWidth: fromPhoto ? 2 : Grundriss.hairline))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .zIndex(fromPhoto ? 1 : 0)
+        .accessibilityLabel(T("style.photo") + ", " + T("style.photo.m"))
+        .accessibilityAddTraits(fromPhoto ? .isSelected : [])
+        .accessibilityIdentifier("pick.style.photo")
+    }
+
     /// Materialtafel-Zeile; die gewählte mit 2-pt-Akzentrand und hellem Akzentgrund.
     private func materialRow(_ item: Style?) -> some View {
-        let selected = item == style
+        let selected = !fromPhoto && item == style
         let colors = item?.materialColors ?? Style.autoColors
         let name = item?.title ?? T("style.auto")
         let materials = item?.materials ?? T("style.auto.m")
-        return Button { style = item } label: {
+        return Button { style = item; fromPhoto = false } label: {
             HStack(spacing: 12) {
                 HStack(spacing: 0) {
                     ForEach(0..<colors.count, id: \.self) { colors[$0] }
