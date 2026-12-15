@@ -17,6 +17,7 @@ struct HomeView: View {
     @Query private var listedRecipes: [ShoppingRecipe]
     @State private var cooking: CookTarget?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Link in der Zwischenablage (nur nachgesehen, nicht gelesen: keine Einfüge-Abfrage von iOS).
     @State private var clipboardHasLink = false
     /// Stand der Zwischenablage, dessen Link schon angeboten und genutzt oder weggeklickt wurde.
@@ -283,28 +284,37 @@ struct HomeView: View {
     }
 
     private func todayHero(recipe: SavedRecipe, servings: Int, kicker: String, planLink: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
-            ZStack(alignment: .topLeading) {
-                DishPlate(style: recipe.dishStyle, photo: recipe.imageData, size: Self.heroSize)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .offset(x: Self.heroCut + 16)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(kicker)
-                        .font(Typo.note())
-                        .foregroundStyle(Palette.sub)
-                    Text(recipe.title)
-                        .titleStyle()
-                        .lineLimit(4)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(metaLine(recipe: recipe, servings: servings))
-                        .font(Typo.note())
-                        .foregroundStyle(Palette.sub)
-                        .lineLimit(2)
+        let dish = DishPlate(style: recipe.dishStyle, photo: recipe.imageData, size: Self.heroSize)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .offset(x: Self.heroCut + 16)
+        let text = VStack(alignment: .leading, spacing: 6) {
+            Text(kicker)
+                .font(Typo.note())
+                .foregroundStyle(Palette.sub)
+            FittedTitle(recipe.title)
+                .accessibilityAddTraits(.isHeader)
+            Text(metaLine(recipe: recipe, servings: servings))
+                .font(Typo.note())
+                .foregroundStyle(Palette.sub)
+                .lineLimit(2)
+        }
+        return VStack(alignment: .leading, spacing: 18) {
+            if typeSize.isAccessibilitySize {
+                // Sehr große Schrift: Titel über die ganze Breite, Gericht darunter.
+                VStack(alignment: .leading, spacing: 8) {
+                    text
+                    dish
                 }
-                .padding(.top, 34)
-                .padding(.trailing, 96)
+            } else {
+                // Titel nur so breit, dass er das sichtbare Gericht nicht überdeckt.
+                ZStack(alignment: .topLeading) {
+                    dish
+                    text
+                        .padding(.top, 34)
+                        .padding(.trailing, Self.heroSize - Self.heroCut - 16 + 8)
+                }
+                .frame(minHeight: Self.heroSize, alignment: .topLeading)
             }
-            .frame(minHeight: Self.heroSize, alignment: .topLeading)
             HStack(spacing: 18) {
                 Button {
                     Haptics.tap()

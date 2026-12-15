@@ -107,6 +107,14 @@ enum DishArt {
         return DishStyle(motif: chosen, variant: Int((seed >> 8) % UInt64(variantCount)), seed: seed)
     }
 
+    /// Stil mit beim Prüfen festgelegtem Motiv (`fixed` = `DishMotif.rawValue`). Farbe und Ränder kommen wie immer aus der
+    /// Kennung; ist nichts (Gültiges) festgelegt, wie `style(key:title:ingredients:)`.
+    static func style(key: String, fixed: String, title: String, ingredients: [String] = []) -> DishStyle {
+        guard let chosen = DishMotif(rawValue: fixed) else { return style(key: key, title: title, ingredients: ingredients) }
+        let seed = stableHash(key)
+        return DishStyle(motif: chosen, variant: Int((seed >> 8) % UInt64(variantCount)), seed: seed)
+    }
+
     /// Nebeneinander stehende Gerichte (Listen, Kochbuch-Stapel): gleicht ein Gericht seinem Vorgänger, bekommt es die nächste
     /// Farbvariante. So sehen keine zwei benachbarten Zeichnungen gleich aus.
     static func avoidingRepeats(_ styles: [DishStyle]) -> [DishStyle] {

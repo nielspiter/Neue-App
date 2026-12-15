@@ -29,8 +29,8 @@ struct AddRecipeSheet: View {
                 case .link: linkScreen
                 case .text: textScreen
                 case .review:
-                    ReviewRecipeView(draft: $flow.draft, books: $flow.books, isNew: true, isSaving: flow.busy,
-                                     onCancel: cancelDraft, onSave: save)
+                    ReviewRecipeView(draft: $flow.draft, books: $flow.books, dishKey: flow.draftID.uuidString,
+                                     isNew: true, isSaving: flow.busy, onCancel: cancelDraft, onSave: save)
                 }
             }
             .screenBg()
@@ -587,7 +587,7 @@ struct AddRecipeSheet: View {
         guard !draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         flow.busy = true
         let wasFirst = allRecipes.isEmpty
-        let recipe = SavedRecipe(draft: draft, cookbookIDs: Array(flow.books))
+        let recipe = SavedRecipe(draft: draft, cookbookIDs: Array(flow.books), id: flow.draftID)
         recipe.apply(draft)
         context.insert(recipe)
         try? context.save()

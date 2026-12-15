@@ -13,6 +13,8 @@ struct RecipeDraft: Equatable, Sendable {
     var imageData: Data?
     /// Woher: web, social, text, photo, screenshot, manual
     var origin: String = "manual"
+    /// Beim Prüfen festgelegtes Zeichnungs-Motiv (`DishMotif.rawValue`); leer = noch nicht festgelegt.
+    var dishMotif: String = ""
 
     var parsedIngredients: [IngredientLine] { ingredients.map(IngredientParser.parse) }
     var uncertainCount: Int { parsedIngredients.filter { !$0.confident }.count }

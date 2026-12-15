@@ -48,8 +48,11 @@ final class AddFlow {
     var error: String?
     /// Was beim gescheiterten Import gelesen wurde (Titel, Text). Damit geht „Trotzdem prüfen“.
     var partial: RecipeDraft?
+    /// Kennung des Entwurfs: wird beim Speichern zur Kennung des Rezepts (gleiche Zeichnung beim Prüfen und danach).
+    var draftID = UUID()
 
     func reset() {
+        draftID = UUID()
         screen = .choose
         linkText = ""
         pasteText = ""

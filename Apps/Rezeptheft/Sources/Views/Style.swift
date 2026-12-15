@@ -216,6 +216,68 @@ struct BigNumber: View {
     }
 }
 
+/// Großer Rezeptname neben einer angeschnittenen Zeichnung (Start, Rezeptkopf): höchstens drei Zeilen. Ist ein einzelnes
+/// Wort zu breit für die Spalte (lange Wörter wie „Zitronenrisotto“), wird die Schrift stufenweise kleiner, statt das Wort
+/// mitten zu brechen; zuletzt verkleinert `minimumScaleFactor` noch etwas. Wächst mit der Schriftgröße (`.largeTitle`).
+struct FittedTitle: View {
+    let text: String
+    var lines: Int = 3
+    @ScaledMetric private var size: CGFloat
+
+    init(_ text: String, size: CGFloat = 34, lines: Int = 3) {
+        self.text = text
+        self.lines = lines
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle)
+    }
+
+    var body: some View {
+        let word = Self.longestWord(text)
+        // Die erste Stufe, in der das längste Wort in eine Zeile passt, wird gezeigt.
+        ViewThatFits(in: .horizontal) {
+            step(1.0, word: word)
+            step(0.88, word: word)
+            step(0.76, word: word)
+            title(0.66)
+        }
+    }
+
+    private func font(_ scale: CGFloat) -> Font {
+        .system(size: size * scale, weight: .semibold)
+    }
+
+    /// Der Titel selbst; meldet als Wunschbreite 0, damit nur das längste Wort über die Stufe entscheidet.
+    private func title(_ scale: CGFloat) -> some View {
+        Text(text)
+            .font(font(scale))
+            .tracking(Typo.titleTracking)
+            .foregroundStyle(Palette.ink)
+            .lineLimit(lines)
+            .minimumScaleFactor(0.8)
+            .allowsTightening(true)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func step(_ scale: CGFloat, word: String) -> some View {
+        ZStack(alignment: .topLeading) {
+            Text(word)
+                .font(font(scale))
+                .tracking(Typo.titleTracking)
+                .lineLimit(1)
+                .fixedSize()
+                .hidden()
+                .accessibilityHidden(true)
+            title(scale)
+        }
+    }
+
+    /// Längstes Wort (Trennung an Leerzeichen und Bindestrichen, dort darf die Zeile ohnehin umbrechen).
+    static func longestWord(_ text: String) -> String {
+        let words = text.split(whereSeparator: { $0.isWhitespace || $0 == "-" || $0 == "–" || $0 == "/" })
+        return words.max(by: { $0.count < $1.count }).map(String.init) ?? text
+    }
+}
+
 /// Schild „Plus“.
 struct PlusBadge: View {
     var body: some View {

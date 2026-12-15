@@ -8,6 +8,8 @@ import PhotoCore
 struct ReviewRecipeView: View {
     @Binding var draft: RecipeDraft
     @Binding var books: Set<UUID>
+    /// Kennung für die Zeichnung (Entwurfs- bzw. Rezept-Kennung): Farbe und Ränder bleiben nach dem Speichern gleich.
+    var dishKey: String
     var isNew: Bool
     var isSaving: Bool
     var onCancel: () -> Void
@@ -25,6 +27,7 @@ struct ReviewRecipeView: View {
     /// „Original ansehen“: Quelltext der Zeile und Link der Quelle.
     @State private var original: IngredientLine?
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var parsed: [IngredientLine] { draft.parsedIngredients }
 
@@ -107,6 +110,7 @@ struct ReviewRecipeView: View {
         .sheet(isPresented: $pickBooks) {
             CookbookPicker(selection: $books)
         }
+        .onAppear(perform: fixDish)
         .alert(T("review.original.title"), isPresented: Binding(get: { original != nil }, set: { if !$0 { original = nil } })) {
             if let link = sourceLink {
                 Button(T("review.original.open")) {
@@ -120,30 +124,51 @@ struct ReviewRecipeView: View {
         }
     }
 
+    /// Zeichnung beim Öffnen einmal festlegen: Tippen am Titel lässt sie nicht springen, und sie wird mitgespeichert.
+    private func fixDish() {
+        guard draft.dishMotif.isEmpty else { return }
+        draft.dishMotif = DishArt.style(key: dishKey, title: draft.title, ingredients: draft.ingredients).motif.rawValue
+    }
+
+    private var dishStyle: DishStyle {
+        DishArt.style(key: dishKey, fixed: draft.dishMotif, title: draft.title, ingredients: draft.ingredients)
+    }
+
     /// Kopf: Gericht (Foto oder Zeichnung, 64 pt) neben dem Rezeptnamen, Quelle; Portionen und Minuten zum Anpassen.
+    /// Bei sehr großer Schrift steht das Gericht unter dem Namen.
     private var head: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 14) {
-                DishPlate(style: DishArt.style(key: draft.sourceURL ?? draft.title, title: draft.title,
-                                               ingredients: draft.ingredients),
-                          photo: draft.imageData, size: 64)
-                VStack(alignment: .leading, spacing: 2) {
-                    TextField(T("review.title.placeholder"), text: $draft.title, axis: .vertical)
-                        .font(Typo.dishTitle())
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1...4)
-                    if let source = draft.sourceName ?? draft.sourceURL {
-                        Text(source)
-                            .font(Typo.note())
-                            .foregroundStyle(Palette.sub)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    }
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 10) {
+                    titleBlock
+                    DishPlate(style: dishStyle, photo: draft.imageData, size: 64)
+                }
+            } else {
+                HStack(alignment: .center, spacing: 14) {
+                    DishPlate(style: dishStyle, photo: draft.imageData, size: 64)
+                    titleBlock
                 }
             }
             pills
                 .padding(.top, 4)
         }
+    }
+
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            TextField(T("review.title.placeholder"), text: $draft.title, axis: .vertical)
+                .font(Typo.dishTitle())
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1...3)
+            if let source = draft.sourceName ?? draft.sourceURL {
+                Text(source)
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.sub)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Rückfrage an Ort und Stelle (ruhige Fläche): die Zeile wie gelesen, Safran-Punkt, die Frage und klare Antwortknöpfe.

@@ -20,8 +20,13 @@ final class SavedRecipe {
     var createdAt: Date = Date()
     var lastCookedAt: Date?
     var favorite: Bool = false
+    /// Festgelegtes Zeichnungs-Motiv (`DishMotif.rawValue`), beim Prüfen einmal gewählt; leer = aus Titel und Zutaten.
+    /// Neues Feld mit Standardwert: bestehende Speicher werden ohne Zutun übernommen.
+    var dishMotif: String = ""
 
-    init(draft: RecipeDraft, cookbookIDs: [UUID] = [], now: Date = .now) {
+    /// `id`: Kennung aus dem Entwurf (damit die Zeichnung beim Prüfen und nach dem Speichern dieselbe ist).
+    init(draft: RecipeDraft, cookbookIDs: [UUID] = [], now: Date = .now, id: UUID? = nil) {
+        if let id { self.id = id }
         title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
         sourceURL = draft.sourceURL
         sourceName = draft.sourceName
@@ -31,6 +36,7 @@ final class SavedRecipe {
         ingredients = draft.ingredients
         steps = draft.steps
         imageData = draft.imageData
+        dishMotif = draft.dishMotif
         self.cookbookIDs = cookbookIDs
         createdAt = now
     }
@@ -39,7 +45,8 @@ final class SavedRecipe {
 
     var draft: RecipeDraft {
         RecipeDraft(title: title, sourceURL: sourceURL, sourceName: sourceName, servings: servings, minutes: minutes,
-                    ingredients: ingredients, steps: steps, imageURL: nil, imageData: imageData, origin: origin)
+                    ingredients: ingredients, steps: steps, imageURL: nil, imageData: imageData, origin: origin,
+                    dishMotif: dishMotif)
     }
 
     func apply(_ d: RecipeDraft) {
@@ -49,6 +56,7 @@ final class SavedRecipe {
         ingredients = d.ingredients.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         steps = d.steps.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         if d.imageData != nil { imageData = d.imageData }
+        if !d.dishMotif.isEmpty { dishMotif = d.dishMotif }
     }
 
     /// Kurzer Herkunftstext („von instagram.com“, „aus dem Kochbuch fotografiert“).

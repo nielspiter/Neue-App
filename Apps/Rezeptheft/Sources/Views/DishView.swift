@@ -6,9 +6,9 @@ import UIKit
 // Zuordnung (Motiv, Farbe, Zufallswert): Sources/Logic/DishArt.swift.
 
 extension SavedRecipe {
-    /// Zeichnung dieses Rezepts (aus Titel und Zutaten, sonst fest aus der Kennung).
+    /// Zeichnung dieses Rezepts: beim Prüfen festgelegtes Motiv, sonst aus Titel und Zutaten, sonst fest aus der Kennung.
     var dishStyle: DishStyle {
-        DishArt.style(key: id.uuidString, title: title, ingredients: ingredients)
+        DishArt.style(key: id.uuidString, fixed: dishMotif, title: title, ingredients: ingredients)
     }
 }
 

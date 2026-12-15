@@ -391,6 +391,22 @@ final class DishArtTests: XCTestCase {
         XCTAssertGreaterThan(motifs.count, 3)
     }
 
+    /// Beim Prüfen festgelegtes Motiv bleibt, auch wenn sich der Titel danach ändert; Farbe und Ränder aus der Kennung.
+    func testFixedMotifIgnoresLaterTitle() {
+        let shown = DishArt.style(key: "draft-1", title: "Shakshuka")
+        let fixed = shown.motif.rawValue
+        let afterTyping = DishArt.style(key: "draft-1", fixed: fixed, title: "Apfelkuchen")
+        XCTAssertEqual(afterTyping, shown)
+        XCTAssertEqual(DishArt.style(key: "draft-1", fixed: "", title: "Apfelkuchen").motif, .cake)
+        XCTAssertEqual(DishArt.style(key: "draft-1", fixed: "unbekannt", title: "Apfelkuchen").motif, .cake)
+    }
+
+    func testLongestWordForTitle() {
+        XCTAssertEqual(FittedTitle.longestWord("Linsen-Dal mit Spinatblättern"), "Spinatblättern")
+        XCTAssertEqual(FittedTitle.longestWord("Omas Weihnachtsplätzchen"), "Weihnachtsplätzchen")
+        XCTAssertEqual(FittedTitle.longestWord("Pho"), "Pho")
+    }
+
     func testNeighboursNeverLookTheSame() {
         let same = DishStyle(motif: .soup, variant: 1, seed: 7)
         let out = DishArt.avoidingRepeats([same, same, same, DishStyle(motif: .cake, variant: 1, seed: 8)])

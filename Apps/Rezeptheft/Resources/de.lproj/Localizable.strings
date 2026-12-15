@@ -217,7 +217,7 @@
 "plan.add.recipes" = "Gespeicherte Rezepte";
 "plan.add.norecipes" = "Noch keine Rezepte gespeichert.";
 "plan.entry.missing" = "Rezept gelöscht";
-"plan.entry.servings" = "%d P.";
+"plan.entry.servings" = "%d Port.";
 "plan.entry.more" = "Eine Portion mehr";
 "plan.entry.less" = "Eine Portion weniger";
 "plan.entry.remove" = "Aus dem Plan entfernen";
@@ -316,7 +316,6 @@
 "detail.steps.head" = "Zubereitung · %d Schritte";
 "cook.after" = "Danach";
 "plan.week.title" = "KW %d";
-"plan.add.long" = "Rezept einplanen";
 "shop.bon.sum" = "%1$d Posten aus %2$d Rezepten · %3$d erledigt";
 "shop.sort.a11y" = "Ordnen: %@";
 "add.sheet.title" = "Neues Rezept holen";
@@ -360,9 +359,6 @@
 /* Design Runde 2 (Bon-Reiter, Kochmodus, Einkauf im Laden, Kleinpunkte) */
 "home.search" = "Rezepte suchen";
 "home.settings" = "Einstellungen";
-"plan.meal.today" = "%@ · heute";
-"plan.shop.update" = "Einkaufsliste aktualisieren";
-"plan.shop.update.sub" = "%d Rezepte · nur Neues kommt dazu";
 "cook.exit" = "Kochmodus verlassen";
 "cook.resumed" = "Bei Schritt %d weitergemacht";
 "cook.restart" = "Von vorn";
@@ -425,3 +421,9 @@
 "review.answer.enter" = "Menge eingeben";
 "review.answer.unknown" = "Unbekannt – ohne Größe übernehmen";
 "review.answer.noAmount" = "Ohne Menge übernehmen";
+"plan.shop.title" = "Einkauf";
+"plan.shop.items" = "%1$d Posten aus %2$d Rezepten";
+"plan.shop.items.one" = "%d Posten aus 1 Rezept";
+"plan.shop.done" = "alles abgehakt";
+"plan.meals.recipes" = "aus %d Rezepten";
+"plan.meal.one" = "1 Mahlzeit";

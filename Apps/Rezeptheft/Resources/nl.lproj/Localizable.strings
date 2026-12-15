@@ -316,7 +316,6 @@
 "detail.steps.head" = "Bereiding · %d stappen";
 "cook.after" = "Daarna";
 "plan.week.title" = "Week %d";
-"plan.add.long" = "Recept inplannen";
 "shop.bon.sum" = "%1$d posten uit %2$d recepten · %3$d klaar";
 "shop.sort.a11y" = "Ordenen: %@";
 "add.sheet.title" = "Nieuw recept ophalen";
@@ -360,9 +359,6 @@
 /* Design Runde 2 (Bon-Reiter, Kochmodus, Einkauf im Laden, Kleinpunkte) */
 "home.search" = "Recepten zoeken";
 "home.settings" = "Instellingen";
-"plan.meal.today" = "%@ · vandaag";
-"plan.shop.update" = "Boodschappenlijst bijwerken";
-"plan.shop.update.sub" = "%d recepten · alleen nieuwe items erbij";
 "cook.exit" = "Kookmodus verlaten";
 "cook.resumed" = "Verder bij stap %d";
 "cook.restart" = "Opnieuw";
@@ -425,3 +421,9 @@
 "review.answer.enter" = "Hoeveelheid invullen";
 "review.answer.unknown" = "Onbekend – zonder maat overnemen";
 "review.answer.noAmount" = "Zonder hoeveelheid overnemen";
+"plan.shop.title" = "Boodschappen";
+"plan.shop.items" = "%1$d items uit %2$d recepten";
+"plan.shop.items.one" = "%d items uit 1 recept";
+"plan.shop.done" = "alles afgevinkt";
+"plan.meals.recipes" = "uit %d recepten";
+"plan.meal.one" = "1 maaltijd";

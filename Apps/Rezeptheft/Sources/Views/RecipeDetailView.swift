@@ -10,6 +10,7 @@ struct RecipeDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var entries: [PlanEntry]
     @Query private var listed: [ShoppingRecipe]
     @Query(sort: \Cookbook.sortIndex) private var cookbooks: [Cookbook]
@@ -89,7 +90,8 @@ struct RecipeDetailView: View {
         }
         .sheet(isPresented: $editing) {
             NavigationStack {
-                ReviewRecipeView(draft: $editDraft, books: $editBooks, isNew: false, isSaving: false,
+                ReviewRecipeView(draft: $editDraft, books: $editBooks, dishKey: recipe.id.uuidString,
+                                 isNew: false, isSaving: false,
                                  onCancel: { editing = false },
                                  onSave: saveEdit)
             }
@@ -112,28 +114,45 @@ struct RecipeDetailView: View {
     private static let heroCut: CGFloat = 70
 
     /// Kopf ohne Karte: Gericht groß rechts (angeschnitten), Titel links mit Zeit, Kochbuch und Quelle.
+    /// Titel nur so breit, dass er das sichtbare Gericht nicht überdeckt; bei sehr großer Schrift steht das Gericht darunter.
+    @ViewBuilder
     private var header: some View {
-        ZStack(alignment: .topLeading) {
-            DishPlate(style: recipe.dishStyle, photo: recipe.imageData, size: Self.heroSize)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .offset(x: Self.heroCut + 20, y: -24)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(recipe.title)
-                    .titleStyle()
-                    .lineLimit(4)
-                    .accessibilityAddTraits(.isHeader)
-                if !metaLine.isEmpty {
-                    Text(metaLine)
-                        .font(Typo.note())
-                        .foregroundStyle(Palette.sub)
-                        .lineLimit(2)
-                }
-                sourceLink
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                headerText
+                    .padding(.top, 8)
+                heroDish
             }
-            .padding(.top, 64)
-            .padding(.trailing, 110)
+        } else {
+            ZStack(alignment: .topLeading) {
+                heroDish
+                    .offset(y: -24)
+                headerText
+                    .padding(.top, 64)
+                    .padding(.trailing, Self.heroSize - Self.heroCut - 20 + 8)
+            }
+            .frame(minHeight: Self.heroSize - 40, alignment: .topLeading)
         }
-        .frame(minHeight: Self.heroSize - 40, alignment: .topLeading)
+    }
+
+    private var heroDish: some View {
+        DishPlate(style: recipe.dishStyle, photo: recipe.imageData, size: Self.heroSize)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .offset(x: Self.heroCut + 20)
+    }
+
+    private var headerText: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            FittedTitle(recipe.title)
+                .accessibilityAddTraits(.isHeader)
+            if !metaLine.isEmpty {
+                Text(metaLine)
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.sub)
+                    .lineLimit(2)
+            }
+            sourceLink
+        }
     }
 
     /// „35 Min · Schnell & warm“ (Minuten als normaler Text).

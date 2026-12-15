@@ -316,7 +316,6 @@
 "detail.steps.head" = "Preparazione · %d passaggi";
 "cook.after" = "Dopo";
 "plan.week.title" = "Settimana %d";
-"plan.add.long" = "Pianifica una ricetta";
 "shop.bon.sum" = "%1$d voci da %2$d ricette · %3$d fatte";
 "shop.sort.a11y" = "Ordina: %@";
 "add.sheet.title" = "Aggiungi una ricetta";
@@ -360,9 +359,6 @@
 /* Design Runde 2 (Bon-Reiter, Kochmodus, Einkauf im Laden, Kleinpunkte) */
 "home.search" = "Cerca ricette";
 "home.settings" = "Impostazioni";
-"plan.meal.today" = "%@ · oggi";
-"plan.shop.update" = "Aggiorna la lista della spesa";
-"plan.shop.update.sub" = "%d ricette · si aggiunge solo il nuovo";
 "cook.exit" = "Esci dalla modalità cucina";
 "cook.resumed" = "Ripreso dal passo %d";
 "cook.restart" = "Da capo";
@@ -425,3 +421,9 @@
 "review.answer.enter" = "Inserisci quantità";
 "review.answer.unknown" = "Non so – tieni senza formato";
 "review.answer.noAmount" = "Tieni senza quantità";
+"plan.shop.title" = "Spesa";
+"plan.shop.items" = "%1$d articoli da %2$d ricette";
+"plan.shop.items.one" = "%d articoli da 1 ricetta";
+"plan.shop.done" = "tutto spuntato";
+"plan.meals.recipes" = "da %d ricette";
+"plan.meal.one" = "1 pasto";

@@ -316,7 +316,6 @@
 "detail.steps.head" = "Method · %d steps";
 "cook.after" = "Next up";
 "plan.week.title" = "Week %d";
-"plan.add.long" = "Plan a recipe";
 "shop.bon.sum" = "%1$d items from %2$d recipes · %3$d done";
 "shop.sort.a11y" = "Sort: %@";
 "add.sheet.title" = "Get a new recipe";
@@ -360,9 +359,6 @@
 /* Design Runde 2 (Bon-Reiter, Kochmodus, Einkauf im Laden, Kleinpunkte) */
 "home.search" = "Search recipes";
 "home.settings" = "Settings";
-"plan.meal.today" = "%@ · today";
-"plan.shop.update" = "Update shopping list";
-"plan.shop.update.sub" = "%d recipes · only new items are added";
 "cook.exit" = "Leave cooking mode";
 "cook.resumed" = "Picked up at step %d";
 "cook.restart" = "Start over";
@@ -425,3 +421,9 @@
 "review.answer.enter" = "Enter amount";
 "review.answer.unknown" = "Unknown – keep without size";
 "review.answer.noAmount" = "Keep without amount";
+"plan.shop.title" = "Shopping";
+"plan.shop.items" = "%1$d items from %2$d recipes";
+"plan.shop.items.one" = "%d items from 1 recipe";
+"plan.shop.done" = "all ticked off";
+"plan.meals.recipes" = "from %d recipes";
+"plan.meal.one" = "1 meal";
