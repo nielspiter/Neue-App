@@ -12,7 +12,9 @@ Offen jetzt: Prüflauf für Prüffall-Tests + faire Bon-Grenze abwarten; Inhaber
   25. über Jahresende, letzter Tag, Fälligkeit am 31., 40 Fixkosten + 18 Töpfe, 35 Bonposten). **Fehler behoben:** „2.400“ wurde als 2,40 € gelesen
   (Tausenderpunkt, `Decimal.parse`). Unbenutzt entfernt: MRPerDayPill, pots.col.*. **Ehrliche Bezahlseite:** Premium versprach „∞“ Bons → faire Grenze
   `AppRecipe.premiumReceiptsPerMonth = 150` (Annahme), Hinweis bei Erreichen, Plus-Menü zeigt Rest auch für Premium (3 Texte × 8 Sprachen).
-  **Store-Texte DE/EN** in `STORE.md` (Längen geprüft). APP.md: pauschaler Datenschutz-Satz ersetzt. Prüflauf für beides gebündelt (siehe VERLAUF).
+  **Store-Texte DE/EN** in `STORE.md` (Längen geprüft). APP.md: pauschaler Datenschutz-Satz ersetzt. **Prüflauf 49450605029** (Commit 04e214a, deckt beides) wartet auf einen Mac-Rechner (14 Läufe in der Warteschlange); alter Lauf 49450243014 abgebrochen.
+  Danach Store-Texte FR/ES/IT/PT/NL/PL ergänzt (STORE.md, [skip ci]; Begriffe „Bon lesen“, „senza banca“/„bez banku“ beim Gegenlesen prüfen).
+  Nächste Runde zuerst: Lauf 49450605029 prüfen (gh api …/runs/49450605029/jobs, bei Fehler Logs | grep error:).
 - 15.12.2026 ca. 05:30 Wien (Teil 3 → Teil 4): **Prüflauf 49447137278 grün** beim ersten Versuch (Tagspur + Astra-Bildschirme, Bau + Tests).
   Inhaber hat `fragen/haushaltsbuch-appstore-eintrag.json` noch nicht beantwortet. Übergabe an Teil 4, Wecker umgestellt.
 - 15.12.2026 ca. 05:15 Wien (Teil 3): **Abstimmung abgeschlossen** (entwuerfe/abstimmung.md „Ergebnis“): Grundstil **Tagspur** (Astra, #6542CE, DM Sans + Manrope,
