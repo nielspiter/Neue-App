@@ -5,11 +5,11 @@
   "zustaendig": "Konto 2",
   "leitbild": "Tinder (Abgleich Hinge)",
   "kurz": "„Verabredet“: Partnersuche – erst der Plan, dann die Person. Treffen vorschlagen statt wischen, Chat nur mit Termin, Echtheits-Prüfung per Foto-KI.",
-  "aktualisiert": "2026-12-15T03:00:00+01:00",
+  "aktualisiert": "2026-12-15T04:30:00+01:00",
   "von": "1 App-Programmierung › Partnersuche (Konto 2)",
   "ampel": "gelb",
   "fortschritt": 40,
-  "stand": "Name PlanDuo, Symbol und Grundstil „Doppelpunkt“ mit Astra entschieden und eingebaut; als Nächstes alle Bildschirme im neuen Stil; Prüflauf 49440910331 läuft.",
+  "stand": "Prüflauf grün (Bau + Tests). Stil „Doppelpunkt“ eingebaut; Wochenblatt, Treffen, Steckbrief neu; drei Bildschirme in Astra-Runde 2. TestFlight-Start wartet auf Freigabe in der Sitzung.",
   "stand_datum": "2026-12-14",
   "naechstes": "Bildschirm-Varianten v2 im Stil „Doppelpunkt“ mit Astra, Platz 1 einbauen; Prüflauf auswerten; TestFlight.",
   "niels_muss": "",
@@ -411,6 +411,16 @@
       "ergebnis": "",
       "link": "koordination/HUERDEN.md",
       "stunden": 3
+    },
+    {
+      "nr": 39,
+      "phase": "Entwürfe",
+      "titel": "Bildschirme v2 im Stil „Doppelpunkt“ (Claude + Astra, bis 3 Runden)",
+      "status": "läuft",
+      "datum": "2026-12-15",
+      "ergebnis": "Wochenblatt, Treffen, Steckbrief, Bezahlseite gebaut; Plan/Vorschlagen/Meine in Runde 2",
+      "link": "Apps/Verabredet/entwuerfe/v2/abstimmung-bildschirme.md",
+      "stunden": 6
     }
   ],
   "meilensteine": [
@@ -508,6 +518,6 @@
     "konto": 2,
     "chat": "1 App-Programmierung › Partnersuche (Teil 2)",
     "sitzung": "session_017o49zCy4LbVu49vGPLdcUj",
-    "zeit": "2026-12-15T03:00:00+01:00"
+    "zeit": "2026-12-15T04:30:00+01:00"
   }
 }
