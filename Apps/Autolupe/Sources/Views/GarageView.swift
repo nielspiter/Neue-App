@@ -31,31 +31,62 @@ struct GarageView: View {
         }
     }
 
+    @ViewBuilder
     private var header: some View {
         let cars = store.activeCars
         let index = store.currentCar.flatMap { car in cars.firstIndex { $0.id == car.id } }
         let label = index.map { T("garage.label.count", $0 + 1, cars.count) } ?? T("garage.label")
-        return LupeHeader(label: label, title: nil) {
-            HStack(spacing: 8) {
-                Button { sheet = .vin } label: {
-                    HStack(spacing: 6) {
-                        Glyph(kind: .camera, size: 16)
-                        Text(T("garage.vin"))
+        if Lupe.light {
+            HStack(alignment: .center, spacing: 8) {
+                if cars.count > 1 {
+                    // Fahrzeugwechsel in der Kopfzeile statt zweiter Liste (Astra „Flanke“).
+                    Menu {
+                        ForEach(cars) { car in
+                            Button(car.displayName) {
+                                Haptics.tick()
+                                store.select(car.id)
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(label).lupe(.noteStrong)
+                            Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+                        }
+                        .foregroundStyle(Lupe.mute)
+                        .frame(minHeight: 44)
                     }
+                } else {
+                    FieldLabel(label)
                 }
-                .buttonStyle(LupeChipStyle())
-                // Im leichten Stil gibt es keinen Startknopf in der Leiste: neues Auto hier.
-                if Lupe.light, store.currentCar != nil {
-                    Button { sheet = .newInspection } label: { Text(T("garage.newCar")) }
-                        .buttonStyle(LupeChipStyle())
+                Spacer(minLength: 8)
+                headerChips
+            }
+        } else {
+            LupeHeader(label: label, title: nil) { headerChips }
+        }
+    }
+
+    private var headerChips: some View {
+        HStack(spacing: 8) {
+            Button { sheet = .vin } label: {
+                HStack(spacing: 6) {
+                    Glyph(kind: .camera, size: 16)
+                    Text(T("garage.vin"))
                 }
+            }
+            .buttonStyle(LupeChipStyle())
+            // Im leichten Stil gibt es keinen Startknopf in der Leiste: neues Auto hier.
+            if Lupe.light, store.currentCar != nil {
+                Button { sheet = .newInspection } label: { Text(T("garage.newCar")) }
+                    .buttonStyle(LupeChipStyle())
             }
         }
     }
 
-    // MARK: Aktuelles Auto, leicht (v2.2)
+    // MARK: Aktuelles Auto, leicht (v2.4 „Flanke“)
 
-    /// bewertung-v2.md Nr. 6: Auto + eine große Zahl + eine Hauptaktion; der Rest klappt auf.
+    /// Gemeinsamer Platz 1 nach Runde 2 (Astra „Flanke“ + blinder Prüfer, `entwuerfe/abstimmung.md`): Ergebnis links
+    /// (große leichte Zahl, benannte Befunde, Spanne), Draufsicht mit allen 12 Stationen rechts, darunter eine Hauptaktion.
     @ViewBuilder
     private func lightCarFile(_ car: Car) -> some View {
         let inspection = store.latestInspection(for: car.id)
@@ -71,37 +102,28 @@ struct GarageView: View {
                 Text(subline(car)).lupe(.body).foregroundStyle(Lupe.mute)
             }
         }
-        VStack(alignment: .leading, spacing: 6) {
-            if let inspection, inspection.doneCount > 0 {
-                let counted = inspection.counted
-                let range = Rules.negotiation(inspection.findings, askingPrice: car.askingPrice)
-                if range.high > 0 {
-                    FieldLabel(T("garage.negotiate"))
-                    Text(Fmt.euroRange(range.low, range.high)).lupe(.figure).foregroundStyle(Lupe.fg)
-                        .lineLimit(1).minimumScaleFactor(0.5)
-                } else {
-                    Text("\(counted.count)").lupe(.figure).foregroundStyle(Lupe.fg)
-                        .accessibilityHidden(true)
-                }
-                HStack(spacing: 8) {
-                    Circle().fill(inspection.flagCount > 0 ? Lupe.warn : Lupe.ac).frame(width: 8, height: 8)
-                    Text(T("garage.findings", counted.count, inspection.clearCount)).lupe(.body).foregroundStyle(Lupe.fg)
-                        .fixedSize(horizontal: false, vertical: true)
+        let map = TopViewDamageMap(inspection: inspection, width: typeSize.isAccessibilitySize ? 120 : 150) { _ in
+            startWalk(car.id)
+        }
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 16) {
+                    resultColumn(car, inspection)
+                    map
                 }
             } else {
-                Text(T("garage.noWalk.title")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
-                Text(T("garage.noWalk.text")).lupe(.body).foregroundStyle(Lupe.mute)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .center, spacing: 12) {
+                    resultColumn(car, inspection)
+                    map
+                }
             }
         }
-        .padding(.top, 8)
-        if inspection.map({ $0.doneCount < StationID.allCases.count }) ?? true {
-            Button { startWalk(car.id) } label: {
-                Text(inspection.map { $0.doneCount > 0 ? T("garage.continue", $0.doneCount) : T("garage.startWalk") } ?? T("garage.startWalk"))
-            }
-            .buttonStyle(LupeButtonStyle(kind: .accent))
-            .padding(.top, 4)
+        .padding(.top, 18)
+        Button { startWalk(car.id) } label: {
+            Text(mainActionTitle(inspection))
         }
+        .buttonStyle(LupeButtonStyle(kind: .accent))
+        .padding(.top, 10)
         DisclosureGroup(isExpanded: $showsDetails) {
             VStack(alignment: .leading, spacing: 14) {
                 if !car.vin.isEmpty {
@@ -110,7 +132,6 @@ struct GarageView: View {
                         FinLegend(vin: VIN(car.vin))
                     }
                 }
-                mapBlock(car, inspection)
                 InspectionTimeline(car: car)
             }
             .padding(.top, 10)
@@ -119,6 +140,54 @@ struct GarageView: View {
         }
         .tint(Lupe.mute)
         .padding(.top, 6)
+    }
+
+    /// Knopf je nach Stand (Prüfer Runde 2, Nr. 2): starten, fortsetzen oder neuer Rundgang.
+    private func mainActionTitle(_ inspection: Inspection?) -> String {
+        guard let inspection, inspection.doneCount > 0 else { return T("garage.startWalk") }
+        if inspection.doneCount < StationID.allCases.count { return T("garage.continue", inspection.doneCount) }
+        return T("garage.newWalk")
+    }
+
+    @ViewBuilder
+    private func resultColumn(_ car: Car, _ inspection: Inspection?) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let inspection, inspection.doneCount > 0 {
+                let counted = inspection.counted
+                FieldLabel(T("garage.lastWalk"))
+                Text("\(counted.count)")
+                    .font(.system(size: 72, weight: .light).monospacedDigit())
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(inspection.flagCount > 0 ? Lupe.warn : Lupe.fg)
+                    .accessibilityHidden(true)
+                Text(T("garage.findings", counted.count, inspection.clearCount)).lupe(.body).foregroundStyle(Lupe.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(counted.prefix(3)) { finding in
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text("\(finding.station.number)").lupe(.noteStrong)
+                                .foregroundStyle(finding.isFlag ? Lupe.warn : Lupe.mute)
+                                .frame(minWidth: 18, alignment: .leading)
+                            Text(finding.title).lupe(.body).foregroundStyle(Lupe.fg)
+                                .lineLimit(2)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .padding(.top, 6)
+                let range = Rules.negotiation(inspection.findings, askingPrice: car.askingPrice)
+                if range.high > 0 {
+                    FieldLabel(T("garage.negotiate")).padding(.top, 10)
+                    Text(Fmt.euroRange(range.low, range.high)).lupe(.monoBig).foregroundStyle(Lupe.fg)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                }
+            } else {
+                Text(T("garage.noWalk.title")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                Text(T("garage.noWalk.text")).lupe(.body).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: Aktuelles Auto
@@ -252,7 +321,7 @@ struct GarageView: View {
     @ViewBuilder
     private var others: some View {
         let rest = store.activeCars.filter { $0.id != store.currentCar?.id }
-        if !rest.isEmpty {
+        if !rest.isEmpty, !Lupe.light {
             VStack(alignment: .leading, spacing: 0) {
                 FieldLabel(T("garage.saved")).padding(.bottom, 6).padding(.top, 8)
                 ForEach(rest) { car in

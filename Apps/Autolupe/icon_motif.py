@@ -1,3 +1,4 @@
+# ÜBERHOLT 15.12.2026: App-Symbol ist jetzt marke/symbol-rondaro.svg (Einigung Claude + Astra), nicht dieses Motiv.
 """App-Symbol Autolupe: Auto in der Draufsicht (Linien wie im Prüfbericht), ein Befund-Punkt in Zinnober
 und ein Lupenring um ihn (eigenes Motiv, keine Marke). Aufruf über scripts/make_icon.py (Funktion draw)."""
 def draw(d, S, W):

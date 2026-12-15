@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Autolupe – Flanke</title>
+<style>
+:root {
+  --width:390px;
+  --height:844px;
+  --inset:22px;
+  --rows:94px 116px 464px 86px 84px;
+
+  --white:#ffffff;
+  --ink:#17241f;
+  --muted:#68756f;
+  --line:#e8eeeb;
+  --brand:#006b50;
+  --brand-ink:#005a43;
+  --brand-soft:#d8f5e9;
+  --warning:#bb391d;
+  --metal:#f6f9f8;
+  --glass:#e4efeb;
+  --edge:#91a69e;
+  --detail:#bdccc6;
+  --wheel:#d9e3df;
+
+  --font:"Helvetica Neue",-apple-system,BlinkMacSystemFont,
+          "Segoe UI",Arial,sans-serif;
+  --title:29px;
+  --header:19px;
+  --number:88px;
+  --metric:18px;
+  --body:14px;
+  --small:13px;
+  --nav:11px;
+  --station:12px;
+  --light:300;
+  --normal:400;
+  --medium:500;
+  --bold:600;
+  --stroke:1.35;
+  --icon-stroke:1.55;
+  --pin:11.5px;
+  --cta-height:56px;
+  --cta-radius:17px;
+  --icon:23px;
+
+  --s1:4px;
+  --s2:8px;
+  --s3:12px;
+  --s4:16px;
+  --s5:20px;
+  --s6:24px;
+  --s7:32px;
+  --s8:36px;
+}
+* { box-sizing:border-box }
+html { background:var(--white) }
+body {
+  margin:0 auto;
+  width:var(--width);
+  height:var(--height);
+  display:grid;
+  grid-template-rows:var(--rows);
+  background:var(--white);
+  color:var(--ink);
+  font-family:var(--font);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,p { margin:0 }
+button { font:inherit; border:0; cursor:pointer }
+header,.vehicle,.summary,.action {
+  padding-inline:var(--inset);
+}
+header,.identity,.switch,.action button,nav,nav span {
+  display:flex;
+  align-items:center;
+}
+header {
+  padding-top:var(--s8);
+  justify-content:space-between;
+}
+.identity {
+  gap:var(--s2);
+  font-size:var(--header);
+  font-weight:var(--bold);
+  letter-spacing:-.55px;
+}
+.icon {
+  width:var(--icon);
+  height:var(--icon);
+  fill:none;
+  stroke:currentColor;
+  stroke-width:var(--icon-stroke);
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.identity .icon { color:var(--brand) }
+.switch {
+  background:transparent;
+  padding:var(--s2) 0 var(--s2) var(--s2);
+  color:var(--muted);
+  gap:var(--s2);
+  font-size:var(--small);
+}
+.switch .icon { width:var(--s4); height:var(--s4) }
+.vehicle { padding-top:var(--s5) }
+h1 {
+  font-size:var(--title);
+  font-weight:var(--medium);
+  line-height:1.25;
+  letter-spacing:-1.15px;
+}
+.vehicle p {
+  margin-top:var(--s2);
+  font-size:var(--body);
+  line-height:1.5;
+  color:var(--muted);
+}
+.summary {
+  display:grid;
+  grid-template-columns:148px 198px;
+  align-items:center;
+  padding-bottom:var(--s7);
+}
+.eyebrow {
+  font-size:var(--small);
+  color:var(--muted);
+  line-height:1.4;
+}
+.count {
+  margin-top:var(--s2);
+  font-size:var(--number);
+  font-weight:var(--light);
+  line-height:1;
+  letter-spacing:-5px;
+  color:var(--warning);
+}
+h2 {
+  margin-top:var(--s1);
+  font-size:var(--metric);
+  font-weight:var(--medium);
+  letter-spacing:-.55px;
+}
+.faults {
+  list-style:none;
+  padding:0;
+  margin:var(--s7) 0 0;
+}
+.faults li {
+  display:flex;
+  align-items:center;
+  gap:var(--s2);
+  height:38px;
+  font-size:var(--body);
+  white-space:nowrap;
+}
+.faults b {
+  width:19px;
+  color:var(--warning);
+  font-weight:var(--bold);
+}
+.car {
+  display:block;
+  width:100%;
+  height:auto;
+}
+.shell {
+  fill:var(--metal);
+  stroke:var(--edge);
+  stroke-width:var(--stroke);
+  stroke-linejoin:round;
+}
+.glass {
+  fill:var(--glass);
+  stroke:var(--edge);
+  stroke-width:var(--stroke);
+}
+.seam {
+  fill:none;
+  stroke:var(--detail);
+  stroke-width:var(--stroke);
+  stroke-linecap:round;
+}
+.wheel { fill:var(--wheel) }
+.pin circle {
+  r:var(--pin);
+  fill:var(--white);
+  stroke:var(--detail);
+  stroke-width:var(--stroke);
+}
+.pin text {
+  text-anchor:middle;
+  dominant-baseline:central;
+  font:var(--medium) var(--station) var(--font);
+  fill:var(--muted);
+}
+.pin .bad circle {
+  fill:var(--warning);
+  stroke:var(--warning);
+}
+.pin .bad text {
+  fill:var(--white);
+  font-weight:var(--bold);
+}
+.action button {
+  width:100%;
+  height:var(--cta-height);
+  justify-content:space-between;
+  padding-inline:var(--s6);
+  background:var(--brand-soft);
+  color:var(--brand-ink);
+  border-radius:var(--cta-radius);
+  font-size:17px;
+  font-weight:var(--bold);
+  letter-spacing:-.25px;
+}
+nav {
+  border-top:1px solid var(--line);
+  justify-content:space-around;
+  padding-bottom:var(--s6);
+}
+nav span {
+  width:25%;
+  flex-direction:column;
+  justify-content:center;
+  gap:var(--s1);
+  color:var(--muted);
+  font-size:var(--nav);
+  font-weight:var(--normal);
+}
+nav [aria-current] {
+  color:var(--brand);
+  font-weight:var(--bold);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="identity">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 19V9l9-6 9 6v10M7 19v-7h10v7M7 15h10"/>
+    </svg>
+    Garage
+  </div>
+  <button class="switch" aria-label="Fahrzeug wechseln">
+    1 von 3
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"/>
+    </svg>
+  </button>
+</header>
+
+<section class="vehicle">
+  <h1>VW Golf VII 1.4 TSI</h1>
+  <p>03/2016 · 118.400 km · 12.900 €</p>
+</section>
+
+<main class="summary">
+  <section>
+    <p class="eyebrow">Letzter Rundgang</p>
+    <div class="count">3</div>
+    <h2>Stellen auffällig</h2>
+
+    <ul class="faults">
+      <li><b>1</b> Spaltmaß</li>
+      <li><b>2</b> Lack rechts</li>
+      <li><b>11</b> Reifenprofil</li>
+    </ul>
+  </section>
+
+  <svg class="car" viewBox="0 0 200 380" role="img"
+       aria-label="Fahrzeug von oben. Zwölf Stationen.
+       Auffällig sind die Stationen 1, 2 und 11.">
+
+    <g class="wheel">
+      <rect x="36" y="80" width="10" height="44" rx="4"/>
+      <rect x="154" y="80" width="10" height="44" rx="4"/>
+      <rect x="36" y="254" width="10" height="44" rx="4"/>
+      <rect x="154" y="254" width="10" height="44" rx="4"/>
+    </g>
+
+    <path class="shell"
+      d="M100 42
+         C68 42 48 47 44 66
+         Q39 91 41 145
+         L41 286
+         Q40 321 57 331
+         Q100 343 143 331
+         Q160 321 159 286
+         L159 145
+         Q161 91 156 66
+         C152 47 132 42 100 42Z"/>
+
+    <path class="shell"
+      d="M42 136 30 142 30 151 42 151Z
+         M158 136 170 142 170 151 158 151Z"/>
+
+    <path class="glass"
+      d="M51 125
+         Q100 108 149 125
+         L138 159
+         Q100 151 62 159Z"/>
+
+    <path class="glass"
+      d="M61 264
+         Q100 270 139 264
+         L148 290
+         Q100 303 52 290Z"/>
+
+    <path class="glass"
+      d="M49 145 57 162 57 257 49 277Z
+         M151 145 143 162 143 257 151 277Z"/>
+
+    <g class="seam">
+      <path d="M53 75Q100 63 147 75"/>
+      <path d="M55 76 51 118M145 76 149 118"/>
+      <path d="M52 60 71 56M148 60 129 56"/>
+      <path d="M42 207H57M143 207H158"/>
+      <path d="M57 165Q100 155 143 165"/>
+      <path d="M57 254Q100 261 143 254"/>
+      <path d="M56 314Q100 324 144 314"/>
+      <path d="M54 304H68M132 304H146"/>
+    </g>
+
+    <g class="pin">
+      <g class="bad" transform="translate(100 17)">
+        <circle/><text>1</text>
+      </g>
+      <g class="bad" transform="translate(177 74)">
+        <circle/><text>2</text>
+      </g>
+      <g transform="translate(182 194)">
+        <circle/><text>3</text>
+      </g>
+      <g transform="translate(180 278)">
+        <circle/><text>4</text>
+      </g>
+      <g transform="translate(100 362)">
+        <circle/><text>5</text>
+      </g>
+      <g transform="translate(20 278)">
+        <circle/><text>6</text>
+      </g>
+      <g transform="translate(18 194)">
+        <circle/><text>7</text>
+      </g>
+      <g transform="translate(23 74)">
+        <circle/><text>8</text>
+      </g>
+      <g transform="translate(100 94)">
+        <circle/><text>9</text>
+      </g>
+      <g transform="translate(100 205)">
+        <circle/><text>10</text>
+      </g>
+      <g class="bad" transform="translate(180 122)">
+        <circle/><text>11</text>
+      </g>
+      <g transform="translate(100 311)">
+        <circle/><text>12</text>
+      </g>
+    </g>
+  </svg>
+</main>
+
+<div class="action">
+  <button>
+    Besichtigung starten
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="M4 12h16m-7-7 7 7-7 7"/>
+    </svg>
+  </button>
+</div>
+
+<nav aria-label="Hauptmenü">
+  <span aria-current="page">
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="M3 20V9l9-6 9 6v11H3ZM7 20v-8h10v8M7 16h10"/>
+    </svg>
+    Garage
+  </span>
+  <span>
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="M5 3h10l4 4v14H5ZM14 3v5h5M8 12h8M8 16h6"/>
+    </svg>
+    Berichte
+  </span>
+  <span>
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="M8 5H4v16h16V5h-4M8 3h8v4H8Z
+               M8 13l2 2 5-5M8 18h8"/>
+    </svg>
+    Checklisten
+  </span>
+  <span>
+    <svg class="icon" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 21v-2q0-5 8-5t8 5v2"/>
+    </svg>
+    Profil
+  </span>
+</nav>
+
+</body>
+</html>

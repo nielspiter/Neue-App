@@ -1,6 +1,6 @@
 # Übergabe Rondaro (Ordner Autolupe, Projekt fahrzeugcheck) – Konto 2, „1 App-Programmierung › Fahrzeug-Check (Teil 3)“
 
-Stand 15.12.2026 ~00:45 Wien (Teil 3 läuft). Zuerst koordination/WUENSCHE_INHABER.md (cznay1) lesen. Zweig `claude/fahrzeugcheck-leitbild` (von `hebc7k`), Lauf-Zweig `claude/fahrzeugcheck-lauf` (Wegwerf: `scripts/aktive_apps.txt` = nur
+Stand 15.12.2026 ~05:00 Wien (Teil 3 läuft). Zuerst koordination/WUENSCHE_INHABER.md (cznay1) lesen. Zweig `claude/fahrzeugcheck-leitbild` (von `hebc7k`), Lauf-Zweig `claude/fahrzeugcheck-lauf` (Wegwerf: `scripts/aktive_apps.txt` = nur
 Autolupe; nach jedem Fix `git checkout claude/fahrzeugcheck-lauf && git merge --no-edit claude/fahrzeugcheck-leitbild && git push`, dann
 `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/fahrzeugcheck-lauf`; höchstens 3 echte Bau-Läufe am Tag).
 Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, Listen vollständig überschreiben). Entscheidungen/Annahmen: `koordination/entscheidungen/fahrzeugcheck.md`.
@@ -25,11 +25,14 @@ Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, L
   projekte/fahrzeugcheck.json, entscheidungen, WUENSCHE, an-steuerung.
 
 ## Sofort als Nächstes
-1. Prüflauf 3 = 49392083950 (stand „queued“) auswerten: `gh api repos/nielspiter/Neue-App/actions/runs/49392083950/jobs`, Log „App bauen (Autolupe)“,
-   `grep error:`. Ab 15.12. (neuer Tag, 3 Läufe): Lauf-Zweig mergen (`git checkout claude/fahrzeugcheck-lauf && git merge --no-edit claude/fahrzeugcheck-leitbild && git push`)
-   und dispatchen – enthält dann Stil v2.3 + Name. Grün → testflight.yml (Ordner Autolupe; App-Store-Connect-Eintrag „Rondaro“ fehlt evtl. → Hürde).
-2. Astra-Ergebnisse abholen: `frage-design-autolupe-v2-1` (3 Astra-Grundstile → gemeinsame Abstimmung ≤ 3 Runden, ggf. Platz 1 tauschen) und
-   `frage-symbol-rondaro-1` (Logo: Claude-Idee Draufsicht-Kontur + 12-Punkte-Kreis; Einigung → Assets.xcassets AppIcon, icon_motif.py).
+1. Prüflauf 4 = 49406153092 **grün** (Stil v2.3 + Name). TestFlight wartet auf den App-Eintrag bei Apple (Frage fahrzeugcheck-appstore-eintrag, Hürde
+   eingetragen; Bundle com.nielspiter.autolupe, Name „Rondaro: Gebrauchtwagen prüfen“, SKU rondaro). Antwort in koordination/projektseite/antworten/ prüfen;
+   bei „Erledigt“: `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/fahrzeugcheck-lauf -f inputs[app]=Autolupe`
+   (Lauf-Zweig vorher mergen; Merge löst selbst einen CI-Lauf aus, NICHT zusätzlich ci.yml dispatchen; Läufe 15.12.: 1 von 3 verbraucht).
+   Seit Lauf 4 nur noch Pillen-Knöpfe geändert (ungeprüft kompiliert, harmlos).
+2. Astra erledigt (15.12. ~05:00): Startseite = gemeinsame Wahl „Flanke“ (entwuerfe/abstimmung.md, App GarageView.lightCarFile, ungeprüft kompiliert –
+   neue Texte garage.lastWalk/newWalk; Menu im Kopf). App-Symbol = Synthese Astra A + 12-Punkte-Ring (marke/einigung-symbol.md, icon.png ersetzt).
+   Weitere Bildschirme (Bericht, Rundgang) bei Bedarf mit Astra nach demselben Prinzip (eine Aufgabe je Bildschirm) – nächster Astra-Auftrag möglich.
 3. Videos: 44 da; neue video-47… einarbeiten (Bildschirm-Katalog), Ampel-Statuskarten/Bericht-Reiter prüfen.
 4. Offen im Code: ZAHLEN.md (WMI-Liste, VW-Werke, USA-Laufleistung; Feld Kraftstoff fehlt → Spanne je Kraftstoff); Datenschutz: Verantwortlicher fehlt (Hürde).
 5. Freie Modelle (qa/frei_llm.py) für Übersetzungs-Gegenlesen (Aufgabe 21).

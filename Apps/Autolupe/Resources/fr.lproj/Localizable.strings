@@ -47,6 +47,8 @@
 "garage.empty.text" = "Placez-vous devant la voiture et lancez l'inspection. Les infos de l'annonce sont facultatives.";
 "garage.saved" = "Enregistrées";
 "garage.newCar" = "Nouvelle voiture";
+"garage.lastWalk" = "Dernier tour";
+"garage.newWalk" = "Nouveau tour du véhicule";
 "garage.details" = "Détails";
 "ms.vin" = "VIN";
 "ms.walk" = "Tour";

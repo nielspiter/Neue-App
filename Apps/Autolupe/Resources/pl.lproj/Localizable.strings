@@ -47,6 +47,8 @@
 "garage.empty.text" = "Stań przed autem i rozpocznij oględziny. Dane z ogłoszenia są opcjonalne.";
 "garage.saved" = "Zapisane";
 "garage.newCar" = "Nowe auto";
+"garage.lastWalk" = "Ostatni obchód";
+"garage.newWalk" = "Nowy obchód auta";
 "garage.details" = "Szczegóły";
 "ms.vin" = "VIN";
 "ms.walk" = "Obchód";

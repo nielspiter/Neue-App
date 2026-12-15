@@ -418,7 +418,8 @@ struct LupeButtonStyle: ButtonStyle {
     var compact = false
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous)
+        // DESIGN_STANDARD §1: im leichten Stil Pillenform (halbe Knopfhöhe als Radius).
+        let shape = RoundedRectangle(cornerRadius: Lupe.light ? (compact ? 22 : 26) : Lupe.radius, style: .continuous)
         let fill: Color
         let text: Color
         switch kind {
@@ -452,9 +453,10 @@ struct LupeChipStyle: ButtonStyle {
         configuration.label
             .font(Lupe.font(.noteStrong))
             .foregroundStyle(Lupe.fg)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, Lupe.light ? 14 : 10)
             .frame(minHeight: 44)
-            .lupeBox()
+            .background(Lupe.light ? Lupe.bg : Lupe.card, in: RoundedRectangle(cornerRadius: Lupe.light ? 22 : Lupe.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Lupe.light ? 22 : Lupe.radius, style: .continuous).strokeBorder(Lupe.line, lineWidth: Lupe.border))
             .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(Rectangle())
     }
