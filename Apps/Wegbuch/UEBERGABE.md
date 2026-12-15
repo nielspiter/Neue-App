@@ -4,6 +4,11 @@ Chat: „1 App-Programmierung › Fahrtenbuch“ (seit 14.12.2026 Konto 2, Start
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-fahrtenbuch · Entscheidungen: `koordination/entscheidungen/fahrtenbuch.md` (cznay1)
 
 ## Stand (neueste oben)
+- 15.12.2026 ~05:10 Wien (Konto 2, Teil 7): **Berichts-Mitteilung öffnet den Bericht** (nicht kompiliert): `NotificationRelay` reicht jetzt auch die Kennung der
+  Mitteilung weiter; beginnt sie mit `wegbuch.report`, setzt `TripNotifier.openReport`; RootView schließt offene Blätter, wählt den Vormonat
+  (`ReportView.previousMonthIndex` = 2) und springt in den Bericht. `ReportView.choice` ist dafür ein `@Binding` (aus RootView `reportChoice`).
+  **Nächste Schritte:** 1) Prüflauf, sobald `Wegbuch` gebaut werden darf; 2) Astra `frage-store-wegbuch-1`, sobald Guthaben; 3) `OdometerField` ganz auf `KmField`;
+  4) Bezahlseite/Abo-Texte gegen DESIGN_STANDARD, Datum Datenschutzseite.
 - 15.12.2026 ~05:00 Wien (Konto 2, Teil 7): **Siri-Sätze in 8 Sprachen**: `Resources/<sprache>.lproj/AppShortcuts.strings` (12 Schlüssel = die Sätze aus
   `Shortcuts.swift`, je Sprache 4 Formulierungen pro Kurzbefehl, alle mit `${applicationName}`); Siri-Satz in allen 8 Store-Beschreibungen.
   Bau-Risiko: Xcode prüft AppShortcuts.strings beim Bauen (jeder Wert braucht `${applicationName}`, keine doppelten Sätze – geprüft).

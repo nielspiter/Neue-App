@@ -43,6 +43,8 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = "inbox"
     @State private var sheet: Sheet?
+    /// Gewählter Zeitraum im Bericht (nil = laufender Monat); hier, damit die Berichts-Erinnerung den Vormonat vorwählen kann.
+    @State private var reportChoice: Int?
     @MainActor private static var didSeed = false
 
     var body: some View {
@@ -54,7 +56,7 @@ struct RootView: View {
                 TripsView(sheet: $sheet)
                     .tag("trips")
                     .toolbar(.hidden, for: .tabBar)
-                ReportView()
+                ReportView(choice: $reportChoice)
                     .tag("report")
                     .toolbar(.hidden, for: .tabBar)
                 MoreView()
@@ -103,6 +105,14 @@ struct RootView: View {
         .onChange(of: core.purchases.hasAccess) { _, access in tracker.setAccess(access) }
         // Tippen auf die Mitteilung „Fahrt erkannt“: Eingang und Einordnen dieser Fahrt öffnen.
         .onChange(of: notifier.openTripID, initial: true) { _, id in openFromNotice(id) }
+        // Tippen auf „Monatsbericht bereit“: Bericht mit dem Vormonat öffnen.
+        .onChange(of: notifier.openReport, initial: true) { _, open in
+            guard open else { return }
+            notifier.openReport = false
+            sheet = nil
+            reportChoice = ReportView.previousMonthIndex
+            tab = "report"
+        }
         // Kurzbefehl (Siri, Kurzbefehle-App): „Fahrt starten / beenden“, „Offene Fahrten zeigen“.
         .onChange(of: ShortcutRouter.shared.pending, initial: true) { _, _ in openFromShortcut() }
         // App verlassen: wartende Einordnungen („Rückgängig“) sofort ins Buch schreiben.

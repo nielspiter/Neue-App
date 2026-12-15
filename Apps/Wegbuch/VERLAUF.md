@@ -2,6 +2,7 @@
 
 Zeit · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben.
 
+- 2026-12-15 ~05:10 Wien · Konto 2 (Teil 7) · gleiche Runde, nächster Schritt · Tippen auf die Erinnerung „Monatsbericht bereit“ öffnet direkt den Bericht des Vormonats (nicht kompiliert).
 - 2026-12-15 ~05:00 Wien · Konto 2 (Teil 7) · gleiche Runde, nächster Schritt (Siri-Sätze weiterer Sprachen) · Siri versteht die Kurzbefehle jetzt in allen 8 Sprachen (nicht kompiliert).
 - 2026-12-15 ~04:45 Wien · Konto 2 (Teil 7) · gleiche Runde, nächster Schritt (Store-Texte gegenlesen) · Astra ohne Guthaben → Store-Texte selbst gegengelesen: neue Funktionen ergänzt, Namen ES/PT/PL suchtauglicher, Stichwörter bereinigt.
 - 2026-12-15 ~04:30 Wien · Konto 2 (Teil 7) · Wecker „Lies Apps/Wegbuch/UEBERGABE.md … mach weiter“ · Erinnerung an den Monatsbericht gebaut (erster Werktag, 9 Uhr, abschaltbar; 1 Test, 8 Sprachen; nicht kompiliert).

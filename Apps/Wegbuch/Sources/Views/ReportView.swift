@@ -7,7 +7,10 @@ import PhotoCore
 /// Lesen und Exportieren gespeicherter Fahrten geht immer, auch ohne Abo. Monat → Teilen = drei Tipps (PDF liegt bereit).
 struct ReportView: View {
     @Environment(LogbookStore.self) private var store
-    @State private var choice: Int?
+    /// Index in `periods` (0–2 Vormonate, 3 laufender Monat, 4 Jahr, 5 frei); nil = laufender Monat.
+    @Binding var choice: Int?
+    /// Vormonat in `periods` (für die Berichts-Erinnerung am Monatsanfang).
+    static let previousMonthIndex = 2
     @State private var pdfURL: URL?
     @State private var csvURL: URL?
     @State private var isVisible = false

@@ -80,13 +80,22 @@ enum TripNotice {
 final class TripNotifier {
     /// Fahrt, deren Einordnen geöffnet werden soll (Tippen auf die Mitteilung). `RootView` öffnet sie und setzt zurück.
     var openTripID: UUID?
+    /// Tippen auf die Erinnerung „Monatsbericht bereit“: `RootView` öffnet den Bericht mit dem Vormonat und setzt zurück.
+    var openReport = false
 
     private let store: LogbookStore
     private let relay = NotificationRelay()
 
     init(store: LogbookStore) {
         self.store = store
-        relay.onResponse = { [weak self] action, tripID in self?.handle(action: action, tripID: tripID) }
+        relay.onResponse = { [weak self] action, tripID, requestID in
+            guard let self else { return }
+            if requestID.hasPrefix(ReportReminders.group) {
+                if action == UNNotificationDefaultActionIdentifier { self.openReport = true }
+                return
+            }
+            self.handle(action: action, tripID: tripID)
+        }
         // Früh beim Start setzen: Ein Knopf in der Mitteilung startet die App im Hintergrund und landet hier.
         UNUserNotificationCenter.current().delegate = relay
         TripNotice.registerCategory()
@@ -106,15 +115,16 @@ final class TripNotifier {
 
 /// Empfänger der Mitteilungs-Antworten (NSObject für das Delegate-Protokoll). Reicht Knopf und Fahrt an den Hauptthread.
 final class NotificationRelay: NSObject, UNUserNotificationCenterDelegate {
-    var onResponse: (@MainActor (String, UUID?) -> Void)?
+    var onResponse: (@MainActor (String, UUID?, String) -> Void)?
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let action: String = response.actionIdentifier
         let tripID: UUID? = TripNotice.tripID(from: response.notification.request.content.userInfo)
+        let requestID: String = response.notification.request.identifier
         let handler = onResponse
         Task { @MainActor in
-            handler?(action, tripID)
+            handler?(action, tripID, requestID)
             completionHandler()
         }
     }
