@@ -1,0 +1,4 @@
+S1=C1-auszug.png
+S2=C2-waage.png
+S3=C3-minus.png
+S4=C4-saeulen.png

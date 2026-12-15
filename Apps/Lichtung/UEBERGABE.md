@@ -13,6 +13,24 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
   bis 3 Runden, Ergebnis abstimmung.md, Platz 1 ggf. tauschen (Stil zentral in Sources/Style.swift), (3) CI grün machen, TestFlight (1×/Tag),
   (4) Übersetzungen gegenlesen lassen, (5) Lichtung in scripts/aktive_apps.txt + docs/VARIANTEN.md: bei der Steuerung beantragt (Meldung), nicht selbst ändern.
 
+## Stand 15.12.2026 ~04:15 Wien (Teil 3) – ZUERST LESEN
+- DESIGN Fassung 2 (DESIGN_STANDARD 23:25): Astra-Entwürfe gerendert (entwuerfe/astra/ Original, v2/astra/ im Projektstil), Claude neu (Markenidee „Saldo“,
+  3 Grundstile, 7×2 Varianten, v2/claude/, Werkzeug werkzeug/v2_claude.py + v2_astra_reskin.py + v2_tafeln.py + render_v2.js). Fassung 1 → entwuerfe/alt/.
+- Blinde Tafeln v2/tafeln/ (Schlüssel v2/schluessel.json). Claude-Unter-Agent blind: Grundstil G1 „Saldo Karten“, Platz 1 Start c2, Abgelaufen c1, Serie c2,
+  Durchgang c1, Bilanz c1, Videos c1, Ich c1 + Übernahmen aus Astra (Liste in entwuerfe/abstimmung.md, Abschnitt Fassung 2).
+- Astra blind: frage-prio-design-lichtung-v2-1 (cznay1 anfrage.txt) OFFEN → Ergebnis docs/qualitaet/gegenlesen/frage-prio-design-lichtung-v2-1.md abholen,
+  mit Schlüssel auflösen, Summe mit Claude bilden, ggf. Runde 2 (Erwiderung).
+- Stil zentral umgestellt (Sources/Style/Style.swift: #F6F7F9, Karten weiß, SF Pro leicht, Azur #1D7CF2, Pillenknöpfe, Kreis-Auswahl, Chips statt Stempel,
+  lCard()/lEdge() neu; dicke Rahmen in Views → lEdge()). UNGEBAUT. Offen: Bildschirm-AUFBAU nach Platz 1 umbauen (StartView → Saldo-Kontoauszug mit Gruppen
+  Sicher weg/Kurz prüfen/Groß + gestapeltem Balken; SeriesViews → 3er-Raster „Welches bleibt?“ mit Grund je Bild + „Alle behalten“; BalanceView → Auszug
+  mit Posten −MB + 6-Monats-Balken; Videos ohne Vorauswahl; Ich: Gratis-Zähler „114 von 150 frei“ + Jahr/Monat-Kacheln + Verlängerungstext/Links).
+- Übersetzungen: sprachen-lichtung-1 eingearbeitet (4 hohe + mittlere Punkte), check_strings grün. Annahme pt-PT/es-ES.
+- SYMBOL: 4 Claude-Ideen marke/symbole-fotosaldo/ (C1 Auszug, C2 Waage, C3 Minus-Karte, C4 Säulen; Schlüssel S1–S4 in schluessel-runde1.txt),
+  Astra frage-logo-fotosaldo-1 OFFEN (bewertet blind + entwirft ≥ 3 SVG). Danach Runde 2: alle blind (Claude-Prüfer + Astra), Sieger als AppIcon (icon_motif.py ersetzen).
+- Astra-Hinweise (technisch, offen): fileSize per KVC (LibraryScanner.fileSize, abgesichert) als Hürde App-Review; Bereiche können sich überschneiden →
+  Startsumme nur über eindeutige Bilder bilden (prüfen!); Datenschutzsatz „lädt sie nicht hoch“ statt „nichts verlässt das iPhone“.
+- Bau-Liste: Lichtung weiterhin NICHT in scripts/aktive_apps.txt (cznay1, hebc7k) → kein Swift-Bau.
+
 ## Stand 15.12.2026 ~03:10 Wien (Ende Teil 2) – ZUERST LESEN
 - NAME ENTSCHIEDEN: **FotoSaldo** (Claude+Astra 32 Pkt., marke/abstimmung-name.md). Anzeigename + Texte 8 Sprachen umgestellt, check_strings grün. Intern bleibt „Lichtung“.
 - NEU DA auf cznay1 (noch NICHT verarbeitet): docs/qualitaet/gegenlesen/frage-design-lichtung-entwurf-1.md (Astra-Entwürfe → rendern nach entwuerfe/astra/,
