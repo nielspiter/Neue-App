@@ -11,10 +11,9 @@ configFiles:
   Debug: Config/Base.xcconfig
   Release: Config/Base.xcconfig
 packages:
-  # WireGuard Schritt 2: WireGuardKit (MIT) für die Packet-Tunnel-Erweiterung, fest auf Version 1.0.16-27.
+  # WireGuard Schritt 2: WireGuardKit (MIT) als lokale Kopie von 1.0.16-27 (Vendor/WireGuardKit/HERKUNFT.md).
   WireGuardKit:
-    url: https://github.com/WireGuard/wireguard-apple
-    revision: 2fec12a6e1f6e3460b6ee483aa00ad29cddadab1
+    path: Vendor/WireGuardKit
 settings:
   base:
     SWIFT_VERSION: "5.0"

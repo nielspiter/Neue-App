@@ -6,7 +6,7 @@
 set -e
 AKTION="${1:-build}"
 [ -z "$AKTION" ] && AKTION=build
-WG="${BUILD_DIR%Build/*}SourcePackages/checkouts/wireguard-apple/Sources/WireGuardKitGo"
+WG="${SRCROOT:-$(cd "$(dirname "$0")/.." && pwd)}/Vendor/WireGuardKit/Sources/WireGuardKitGo"
 if [ ! -d "$WG" ]; then
   echo "error: WireGuardKit-Quellen nicht gefunden: $WG" >&2
   exit 1

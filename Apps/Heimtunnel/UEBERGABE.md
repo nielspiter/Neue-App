@@ -92,7 +92,7 @@ cznay1 pushen: Arbeitsbaum `git worktree add <scratch>/cz origin/claude/project-
   WLAN „Zuerst anmelden“, Zuhause „kein Konto“. Texte texte/texte_f.py (68 Schlüssel). Sicherheits-Sätze nach Astra 4.4 entschärft (check.enc.*, profile.privacy.lead, route.unprotected).
   Unsichere Kompilierstellen laut Agent: ProfilAnsicht 96/175/182 NavigationLink, RootView 53 MainActor-Zugriff, EinrichtenAnsicht ~120 ebene()/fixedSize,
   NummerSchritt @ViewBuilder var zusatz, BezahlAnsicht 180 isFamilyShareable, TagebuchAnsicht 77 let im ViewBuilder.
-- **Prüflauf 49441304359 (Commit 601661b6) = Umbau + WireGuard-Erweiterung** – Ergebnis prüfen; bei Fehlern: `gh api repos/nielspiter/Neue-App/actions/jobs/<id>/logs | grep -E "error:|wg_go|warning: Go" | head -60`.
+- Prüflauf 49441304359 scheiterte an der Paket-Auflösung (WireGuardKit Package.swift 5.3: „v12 is unavailable“) → WireGuardKit als Kopie in Vendor/WireGuardKit (tools 5.9). **NEUER Prüflauf zum Commit „Vendor WireGuardKit“ (Teil 5, ca. 03:00) auswerten – NICHT 49441304359.** Alt: – Ergebnis prüfen; bei Fehlern: `gh api repos/nielspiter/Neue-App/actions/jobs/<id>/logs | grep -E "error:|wg_go|warning: Go" | head -60`.
   Größtes Risiko: Ziel WireGuardGoBridge (Go auf dem CI-Mac, SourcePackages-Pfad, Simulator). Notfall-Ausweg: in project.yml die Abhängigkeit `- target: HeimtunnelTunnel`
   der App auskommentieren (Erweiterung baut dann nicht mit) und getrennt reparieren.
 - Entwurfs-Frage projektseite/fragen/vpn-entwuerfe-v2.json (cznay1) neu: Stillgrau-Bilder (entwuerfe/bilder neu gerendert, stile.json Stillgrau = empfehlung), Astra-Varianten.
