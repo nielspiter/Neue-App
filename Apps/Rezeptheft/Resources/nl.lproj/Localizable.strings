@@ -58,7 +58,7 @@
 "shop.alsoAs" = "ook: %@";
 
 /* Abonnementspagina */
-"paywall.headline" = "Rezeptheft Plus";
+"paywall.headline" = "CookTab Plus";
 "paywall.sub" = "Bewaar zoveel recepten als je wilt – ook uit foto’s en kookboeken.";
 "paywall.b.imports" = "Recepten importeren";
 "paywall.b.imports.free" = "%d/week";
@@ -69,7 +69,7 @@
 "paywall.free" = "Zonder abonnement blijven weekplanning, boodschappenlijst, kookmodus en zelf geschreven recepten onbeperkt.";
 
 /* Vragenlijst */
-"q.welcome.title" = "Welkom bij Rezeptheft";
+"q.welcome.title" = "Welkom bij CookTab";
 "q.welcome.sub" = "Al je recepten op één plek – gepland en ingekocht in een paar tikken.";
 "q.welcome.b1" = "Bewaar recepten van Instagram, TikTok, websites en uit kookboeken";
 "q.welcome.b2" = "Plan je week";
@@ -120,24 +120,15 @@
 "ready.fast.title" = "De snelste manier";
 "ready.fast.text" = "Tik in Safari of Instagram op Deel → Kopieer link. Tik dan hier op plus → Plak link.";
 "ready.continue" = "Ga door";
-"home.today" = "Vandaag gepland";
-"home.today.none" = "Voor vandaag is nog niets gepland";
+"home.today.none" = "Vandaag plannen";
 "home.recent" = "Onlangs bewaard";
 "home.all" = "Alle";
 "home.empty.kicker" = "Eerste stap";
 "home.empty.title" = "Bewaar je eerste recept";
 "home.empty.text" = "Plak een link, plak tekst of schrijf het zelf. Plan daarna je week en krijg je boodschappenlijst.";
 "home.empty.button" = "Bewaar recept";
-"home.tile.open" = "te kopen";
-"home.tile.shopping.detail" = "uit %d recepten, opgeteld";
 "home.tile.shopping.empty" = "Plan recepten, dan vult de lijst zich vanzelf.";
-"home.tile.week" = "Deze week";
-"home.tile.planned" = "gepland";
-"home.tile.free" = "Nog niets gepland op %@";
-"home.tile.full" = "De week is helemaal gepland";
-"home.imports" = "Nog %d van %d imports vrij deze week";
 "add.title" = "Bewaar recept";
-"add.sub" = "Waar komt het recept vandaan?";
 "add.link" = "Plak link";
 "add.link.sub" = "Instagram, TikTok, YouTube of website";
 "add.link.ready" = "Er staat een link klaar op het klembord";
@@ -145,15 +136,12 @@
 "add.link.placeholder" = "https://…";
 "add.link.go" = "Lees recept";
 "add.text" = "Plak tekst";
-"add.text.sub" = "Uit notities of berichten";
 "add.text.help" = "Plak het hele recept, het liefst met de kopjes “Ingrediënten” en “Bereiding”.";
 "add.text.go" = "Lees tekst";
 "add.text.empty" = "In deze tekst zijn geen ingrediënten of stappen gevonden. Je kunt het recept ook zelf schrijven.";
 "add.photo" = "Foto van een kookboekpagina";
-"add.photo.sub" = "Ook handgeschreven";
 "add.photo.unsupported" = "De documentcamera is niet beschikbaar op dit apparaat.";
 "add.screenshot" = "Screenshot";
-"add.screenshot.sub" = "Kies uit je foto’s";
 "add.manual" = "Zelf schrijven";
 "add.manual.sub" = "Altijd gratis, zonder limiet";
 "add.remaining" = "Nog %d van %d imports vrij deze week. Zelf schrijven telt niet mee.";
@@ -161,12 +149,7 @@
 "add.reading" = "Recept wordt gelezen…";
 "review.title" = "Controleer";
 "review.edit" = "Wijzig recept";
-"review.read" = "Recept gelezen";
 "review.title.placeholder" = "Titel van het recept";
-"review.columns" = "Hoeveelheid · Ingrediënt";
-"review.check" = "Controleer";
-"review.unsure.title" = "Niet zeker gelezen:";
-"review.unsure.many" = "%d regels – kijk er even naar";
 "review.ingredients.add" = "Voer ingrediënten in";
 "review.steps.add" = "Voer stappen in";
 "review.edit.ingredients.hint" = "Eén regel per ingrediënt, bijv. “200 g bloem”.";
@@ -175,7 +158,6 @@
 "review.minutes.less" = "5 minuten minder";
 "review.minutes.more" = "5 minuten meer";
 "review.book" = "Kookboek";
-"review.book.none" = "Geen";
 "detail.ingredients" = "Ingrediënten";
 "detail.ingredients.none" = "Nog geen ingrediënten.";
 "detail.steps" = "Bereiding";
@@ -200,10 +182,10 @@
 "units.us.short" = "VS";
 "share.servings" = "Voor %d porties";
 "share.source" = "Bron: %@";
-"share.footer" = "Gedeeld vanuit Rezeptheft";
+"share.footer" = "Gedeeld vanuit CookTab";
 "cook.step" = "Stap %d van %d";
 "cook.noSteps" = "Voor dit recept zijn geen stappen bewaard. De ingrediënten zie je bovenaan.";
-"cook.screenOn" = "Het scherm blijft aan";
+"cook.screenOn" = "Scherm blijft aan";
 "cook.back" = "Terug";
 "cook.next" = "Volgende";
 "cook.done" = "Klaar met koken";
@@ -242,7 +224,6 @@
 "plan.pick.day" = "Dag";
 "plan.pick.meal" = "Maaltijd";
 "plan.pick.add" = "Plan in";
-"shop.counts" = "%d te kopen · %d afgevinkt";
 "shop.byAisle" = "per afdeling";
 "shop.byRecipe" = "per recept";
 "shop.week" = "Planning %@";
@@ -252,14 +233,12 @@
 "shop.empty.title" = "De lijst is leeg";
 "shop.empty.text" = "Plan recepten voor deze week – de ingrediënten verschijnen hier, dezelfde opgeteld.";
 "shop.empty.button" = "Naar planning";
-"shop.fromRecipes" = "uit %d recepten";
 "shop.check" = "controleer: %@";
 "shop.own" = "Eigen items";
 "shop.staple" = "Heb ik altijd";
 "shop.done" = "Afgevinkt";
 "shop.clearDone" = "Wis afgevinkte";
 "shop.staples.title" = "Heb ik altijd";
-"shop.staples.hidden" = "(verborgen)";
 "shop.staples.none" = "Nog niets. Houd een regel ingedrukt om hem te verbergen.";
 "staples.placeholder" = "bijv. zout";
 "staples.footer" = "Deze ingrediënten verschijnen nooit op de boodschappenlijst.";
@@ -322,13 +301,11 @@
 
 /* Grundstil Bonschiene (14.12.2026) */
 "tab.add" = "Recept";
-"home.week.title" = "Deze week";
 "home.dateline" = "%1$@ · Week %2$d";
 "home.day.today" = "vandaag";
 "home.day.free" = "vrij";
 "home.today.stamp" = "Vandaag · %@";
-"home.recipe" = "Recept";
-"home.shop.go" = "Naar de lijst";
+"home.recipe" = "Recept bekijken";
 "stamp.web" = "Website";
 "stamp.photo" = "Kookboek";
 "stamp.screenshot" = "Screenshot";
@@ -342,9 +319,6 @@
 "plan.add.long" = "Recept inplannen";
 "shop.bon.sum" = "%1$d posten uit %2$d recepten · %3$d klaar";
 "shop.sort.a11y" = "Ordenen: %@";
-"review.unsure.stamp" = "Niet zeker gelezen";
-"review.keep" = "Zo laten";
-"review.amount.add" = "Hoeveelheid invullen";
 "add.sheet.title" = "Nieuw recept ophalen";
 "add.link.found" = "Link gevonden";
 "add.link.clipboard" = "van het klembord";
@@ -356,8 +330,8 @@
 "tolist.add" = "%d ingrediënten op de lijst";
 "tolist.none" = "Niets geselecteerd";
 "tolist.remove" = "Van de lijst halen";
-"detail.toList" = "Op de boodschappenlijst";
-"detail.toList.done" = "Op de boodschappenlijst – wijzigen";
+"detail.toList" = "Naar boodschappen";
+"detail.toList.done" = "Op de lijst";
 "detail.tick.hint" = "Tik om af te vinken. Wordt niet bewaard.";
 "shop.listed" = "Zonder plan op de lijst";
 "shop.listed.skipped" = "%d weggelaten";
@@ -390,18 +364,14 @@
 "plan.shop.update" = "Boodschappenlijst bijwerken";
 "plan.shop.update.sub" = "%d recepten · alleen nieuwe items erbij";
 "cook.exit" = "Kookmodus verlaten";
-"cook.screenOn.short" = "Scherm aan";
 "cook.resumed" = "Verder bij stap %d";
 "cook.restart" = "Opnieuw";
-"cook.of" = "van %d · stand wordt onthouden";
 "shop.store" = "In de winkel";
 "shop.store.hint" = "Toont één item tegelijk, groot, om af te vinken.";
 "shop.store.list" = "Lijst";
 "shop.store.left" = "nog %d";
 "shop.store.inCart" = "In de kar";
 "shop.noAmount" = "Zonder vaste hoeveelheid";
-"shop.origin.show" = "Toont uit welke recepten het item komt.";
-"shop.origin.hide" = "Verbergt de recepten weer.";
 "shop.undo" = "Ongedaan maken";
 "shop.undo.done" = "%@ afgevinkt";
 "shop.undo.a11y" = "Vinkje bij %@ ongedaan maken";
@@ -418,9 +388,8 @@
 "review.more.lines" = "+ %d andere ingrediënten";
 
 /* Grundstil „Safranfaden“ (Entwürfe v3) */
-"home.minutes.unit" = "minuten";
 "home.cookNow" = "Nu koken";
-"home.shop.title" = "Boodschappen";
+"home.shop.title" = "Boodschappen van de week";
 "home.shop.open" = "%d open";
 "add.group.web" = "Van internet";
 "add.group.image" = "Van een afbeelding";
@@ -429,18 +398,30 @@
 "add.oneImport" = "1 import";
 "review.ask.one" = "1 vraag";
 "review.ask.many" = "%d vragen";
-"review.unsure.raw" = "In het origineel staat alleen ‘%@’.";
 "review.col.amount" = "Hoev.";
 "review.col.unit" = "Eenheid";
 "review.col.name" = "Ingrediënt";
 "review.noAmount" = "geen vaste hoeveelheid · wordt zo overgenomen";
 "detail.units" = "Eenheden";
 "cook.forStep" = "Voor deze stap";
-"cook.timer.about" = "ongeveer %@";
 "cook.timer.approx" = "geschatte bereidingstijd";
-"cook.timer.go" = "Timer starten";
 "plan.shop.view" = "Bekijken";
 "plan.meals.count" = "%d maaltijden";
 "shop.summary" = "open · uit %d recepten";
-"books.all.sub" = "ook zonder kookboek";
 "books.openAll" = "Alle %d openen";
+
+/* Runde 2: CookTab, Speise-Zeichnungen, Einkauf mit Verzweigung, Rückfragen mit Antwortknöpfen. */
+"home.today.latest" = "Laatst bewaard";
+"home.shop.sub" = "opgeteld uit %d recepten";
+"detail.steps.all" = "Alle %d stappen";
+"books.all.count" = "Alle recepten · %d";
+"books.count" = "%d recepten";
+"books.latest" = "Laatst: %@";
+"review.ask.size.can" = "Hoeveel zit er in het blik?";
+"review.ask.size.jar" = "Hoeveel zit er in de pot?";
+"review.ask.size.pack" = "Hoeveel zit er in het pak?";
+"review.ask.amount" = "Hoeveel?";
+"review.answer.other" = "Anders";
+"review.answer.enter" = "Hoeveelheid invullen";
+"review.answer.unknown" = "Onbekend – zonder maat overnemen";
+"review.answer.noAmount" = "Zonder hoeveelheid overnemen";

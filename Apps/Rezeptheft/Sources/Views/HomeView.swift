@@ -3,8 +3,9 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Start (Safranfaden, Platz 1): Kopf „Diese Woche“, feiner Wochenstreifen, Heute-Karte mit großer Minutenzahl,
-/// Einkaufskarte (zusammengezählt), danach „Zuletzt gespeichert“ als schlichte Liste ohne Karte.
+/// Start (Safranfaden, Runde 2): Wortmarke „CookTab“, Wochenstreifen als feine Zeile, offener Heute-Bereich mit großer
+/// angeschnittener Gericht-Zeichnung, „Einkauf der Woche“ als Liste mit Mengen-Spalte und Herkunft als Verzweigung,
+/// danach „Zuletzt gespeichert“ als schlichte Liste. Keine Karten außer dem Link-Hinweis.
 struct HomeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
@@ -75,8 +76,8 @@ struct HomeView: View {
                     if recipes.isEmpty {
                         emptyCard
                     } else {
-                        todayCard
-                        shoppingCard
+                        todaySection
+                        shoppingSection
                         recentSection
                     }
                 }
@@ -148,16 +149,10 @@ struct HomeView: View {
 
     // MARK: Kopf
 
+    /// Wortmarke „CookTab“ mit Safran-Punkt, rechts Suche und Einstellungen.
     private var header: some View {
-        HStack(alignment: .bottom) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(dateLine)
-                    .font(Typo.note())
-                    .foregroundStyle(Palette.sub)
-                Text(T("home.week.title"))
-                    .titleStyle()
-                    .accessibilityAddTraits(.isHeader)
-            }
+        HStack(alignment: .center, spacing: 10) {
+            Wordmark()
             Spacer(minLength: 8)
             // Suche über alle Rezepte (Titel und Zutaten).
             NavigationLink {
@@ -177,18 +172,22 @@ struct HomeView: View {
             .accessibilityLabel(T("home.settings"))
         }
         .padding(.top, 8)
-        .padding(.horizontal, 4)
     }
 
     // MARK: Wochenstreifen
 
+    /// Wochenstreifen ohne Karte als feine Zeile (unten 1-pt-Linie).
     private var weekRail: some View {
-        HStack(alignment: .top, spacing: 0) {
-            ForEach(Week.days(from: weekStart), id: \.self) { day in
-                dayColumn(day)
+        VStack(spacing: 8) {
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(Week.days(from: weekStart), id: \.self) { day in
+                    dayColumn(day)
+                }
             }
+            Hairline()
         }
-        .panel(padding: 10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(dateLine)
     }
 
     private func dayColumn(_ day: Date) -> some View {
@@ -236,7 +235,7 @@ struct HomeView: View {
                 }
                 .frame(height: 5)
             }
-            .frame(maxWidth: .infinity, minHeight: 84)
+            .frame(maxWidth: .infinity, minHeight: 76)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -271,109 +270,126 @@ struct HomeView: View {
 
     // MARK: Heute
 
+    /// Heute-Bereich ohne Karte: Titel groß links, Gericht rechts angeschnitten; darunter „Jetzt kochen“ + „Rezept ansehen“.
+    /// Ohne Plan für heute: das zuletzt gespeicherte Rezept, mit Link zum Plan.
     @ViewBuilder
-    private var todayCard: some View {
+    private var todaySection: some View {
         if let pair = today {
-            let entry = pair.0
-            let recipe = pair.1
-            VStack(alignment: .leading, spacing: 18) {
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("home.today.stamp", entry.mealKind.title))
-                            .font(Typo.note())
-                            .foregroundStyle(Palette.sub)
-                        Text(recipe.title)
-                            .titleStyle(Typo.dishTitle())
-                        Text(metaLine(recipe: recipe, servings: entry.servings))
-                            .font(Typo.note())
-                            .foregroundStyle(Palette.sub)
-                            .lineLimit(2)
-                    }
-                    Spacer(minLength: 4)
-                    if let m = recipe.minutes {
-                        VStack(alignment: .trailing, spacing: 0) {
-                            BigNumber("\(m)", size: 48)
-                            Text(T("home.minutes.unit"))
-                                .font(Typo.small())
-                                .foregroundStyle(Palette.sub)
-                        }
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(T("common.minutes", m))
-                    }
-                }
-                HStack(spacing: 10) {
-                    Button {
-                        Haptics.tap()
-                        cooking = CookTarget(recipe: recipe, servings: entry.servings)
-                    } label: {
-                        Text(T("home.cookNow"))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                    .buttonStyle(FilledButtonStyle())
-                    .layoutPriority(1)
-                    NavigationLink {
-                        RecipeDetailView(recipe: recipe)
-                    } label: {
-                        Text(T("home.recipe"))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                    .buttonStyle(SoftButtonStyle())
-                }
-            }
-            .panel(padding: 20)
-        } else {
-            Button {
-                nav.tab = .plan
-            } label: {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("home.today"))
-                            .font(Typo.note())
-                            .foregroundStyle(Palette.sub)
-                        Text(T("home.today.none"))
-                            .font(Typo.rowTitle())
-                            .foregroundStyle(Palette.ink)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Palette.sub)
-                }
-                .panel(padding: 20)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            todayHero(recipe: pair.1, servings: pair.0.servings, kicker: T("home.today.stamp", pair.0.mealKind.title),
+                      planLink: false)
+        } else if let latest = recipes.first {
+            todayHero(recipe: latest, servings: latest.servings, kicker: T("home.today.latest"), planLink: true)
         }
     }
 
-    private func metaLine(recipe: SavedRecipe, servings: Int) -> String {
-        [T("common.servings", servings), recipe.originLabel].joined(separator: " · ")
-    }
-
-    // MARK: Einkaufskarte
-
-    private var shoppingCard: some View {
-        let lines = Array(openLines.prefix(2))
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(T("home.shop.title"))
-                    .font(Typo.rowTitle())
-                    .foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text(T("home.shop.open", openShoppingCount))
+    private func todayHero(recipe: SavedRecipe, servings: Int, kicker: String, planLink: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            ZStack(alignment: .topLeading) {
+                DishPlate(style: recipe.dishStyle, photo: recipe.imageData, size: Self.heroSize)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .offset(x: Self.heroCut + 16)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(kicker)
+                        .font(Typo.note())
+                        .foregroundStyle(Palette.sub)
+                    Text(recipe.title)
+                        .titleStyle()
+                        .lineLimit(4)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(metaLine(recipe: recipe, servings: servings))
+                        .font(Typo.note())
+                        .foregroundStyle(Palette.sub)
+                        .lineLimit(2)
+                }
+                .padding(.top, 34)
+                .padding(.trailing, 96)
+            }
+            .frame(minHeight: Self.heroSize, alignment: .topLeading)
+            HStack(spacing: 18) {
+                Button {
+                    Haptics.tap()
+                    cooking = CookTarget(recipe: recipe, servings: servings)
+                } label: {
+                    Text(T("home.cookNow"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 12)
+                }
+                .buttonStyle(FilledButtonStyle())
+                .fixedSize(horizontal: true, vertical: false)
+                NavigationLink {
+                    RecipeDetailView(recipe: recipe)
+                } label: {
+                    Text(T("home.recipe"))
+                        .font(Typo.button())
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                Spacer(minLength: 0)
+            }
+            if planLink {
+                Button {
+                    Haptics.tick()
+                    nav.tab = .plan
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(T("home.today.none"))
+                        Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
+                    }
                     .font(Typo.note())
                     .foregroundStyle(Palette.sub)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.top, 6)
+    }
+
+    /// Großes Gericht: 222 pt, rechts um 46 pt angeschnitten.
+    private static let heroSize: CGFloat = 222
+    private static let heroCut: CGFloat = 46
+
+    /// „35 Min · 2 Portionen“ (Minuten als normaler Text: die große Zahl hat nur der Einkauf).
+    private func metaLine(recipe: SavedRecipe, servings: Int) -> String {
+        var parts: [String] = []
+        if let m = recipe.minutes { parts.append(T("common.minutes", m)) }
+        parts.append(T("common.servings", servings))
+        return parts.joined(separator: " · ")
+    }
+
+    // MARK: Einkauf der Woche
+
+    /// Einkauf der Woche als Liste ohne Karte: Mengen-Spalte (78 pt), Artikel, darunter die Herkunft als Verzweigung.
+    private var shoppingSection: some View {
+        let lines = Array(openLines.prefix(3))
+        let recipeCount = Set(weekEntries.compactMap(\.recipeID)
+                              + ShoppingBuilder.extras(listedRecipes, weekStart: weekStart).map(\.recipeID)).count
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("home.shop.title"))
+                        .font(Typo.section())
+                        .foregroundStyle(Palette.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    if recipeCount > 0 {
+                        Text(T("home.shop.sub", recipeCount))
+                            .font(Typo.small())
+                            .foregroundStyle(Palette.sub)
+                    }
+                }
                 Spacer(minLength: 4)
                 Button {
                     Haptics.tick()
                     nav.tab = .shopping
                 } label: {
                     HStack(spacing: 4) {
-                        Text(T("home.shop.go"))
+                        Text(T("home.shop.open", openShoppingCount))
                         Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
                     }
                     .font(Typo.bodyBold())
@@ -383,6 +399,7 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
             }
+            .padding(.bottom, 6)
             if lines.isEmpty {
                 Hairline()
                 Text(T("home.tile.shopping.empty"))
@@ -393,27 +410,29 @@ struct HomeView: View {
             }
             ForEach(lines) { line in
                 Hairline()
-                HStack(alignment: .center, spacing: 12) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(amountText(line))
-                        .font(Typo.quantity())
+                        .font(.system(.headline, design: .default, weight: .semibold).monospacedDigit())
                         .foregroundStyle(Palette.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .frame(width: 72, alignment: .leading)
-                    Text(line.name)
-                        .font(Typo.body())
-                        .foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if line.recipes.count > 1 {
-                        Pill(T("shop.fromRecipes", line.recipes.count))
+                        .frame(width: 78, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(line.name)
+                            .font(Typo.body())
+                            .foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if !line.parts.isEmpty {
+                            OriginBranch(parts: line.parts, unit: line.unit)
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(.vertical, 10)
+                .padding(.vertical, 12)
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(.top, -4)
-        .panel(padding: 20)
+        .padding(.top, 8)
     }
 
     private func amountText(_ line: ShoppingLine) -> String {
@@ -425,7 +444,17 @@ struct HomeView: View {
     // MARK: Zuletzt gespeichert
 
     /// Zuletzt gespeichert: schlichte Liste ohne Karte (ohne Importzähler: der steht nur im Plus-Blatt).
+    /// Ohne Plan für heute steht das neueste Rezept schon oben im Heute-Bereich und wird hier nicht wiederholt.
+    @ViewBuilder
     private var recentSection: some View {
+        let shown = Array((today == nil ? Array(recipes.dropFirst()) : recipes).prefix(3))
+        let styles = shown.dishStyles
+        if !shown.isEmpty {
+            recentList(shown, styles: styles)
+        }
+    }
+
+    private func recentList(_ shown: [SavedRecipe], styles: [UUID: DishStyle]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(T("home.recent"))
@@ -445,12 +474,12 @@ struct HomeView: View {
                 .buttonStyle(.plain)
             }
             .padding(.top, 8)
-            ForEach(Array(recipes.prefix(3))) { recipe in
+            ForEach(shown) { recipe in
                 NavigationLink {
                     RecipeDetailView(recipe: recipe)
                 } label: {
                     HStack(spacing: 10) {
-                        RecipeRow(recipe: recipe)
+                        RecipeRow(recipe: recipe, style: styles[recipe.id])
                         Image(systemName: "chevron.right")
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(Palette.sub)
@@ -461,6 +490,6 @@ struct HomeView: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 4)
+        .padding(.top, 8)
     }
 }

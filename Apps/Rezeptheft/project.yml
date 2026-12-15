@@ -29,12 +29,12 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: "Rezeptheft"
+        CFBundleDisplayName: "CookTab"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
-        NSCameraUsageDescription: "Rezeptheft fotografiert Kochbuch-Seiten, um das Rezept auf dem iPhone zu lesen."
+        NSCameraUsageDescription: "CookTab fotografiert Kochbuch-Seiten, um das Rezept auf dem iPhone zu lesen."
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false

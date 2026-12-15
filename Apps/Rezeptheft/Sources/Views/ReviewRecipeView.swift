@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Prüfen vor dem Speichern (Safranfaden). Nichts geht still verloren: eine unsichere Zeile klappt an Ort und Stelle als Rückfrage auf.
+/// Prüfen vor dem Speichern (Safranfaden, Runde 2). Nichts geht still verloren: eine unsichere Zeile klappt an Ort und Stelle als
+/// Rückfrage mit klaren Antwortknöpfen auf („Wie viel enthält die Dose?“ · 400 g · 800 g · Andere · Unbekannt).
 /// Wird auch zum Bearbeiten eines gespeicherten Rezepts benutzt (`isNew == false`).
 struct ReviewRecipeView: View {
     @Binding var draft: RecipeDraft
@@ -35,16 +36,19 @@ struct ReviewRecipeView: View {
     }
     private var canSave: Bool { !draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSaving }
 
-    /// Unsichere Zeilen mit ihrer Stelle in `draft.ingredients` (ohne die mit „So lassen“ bestätigten).
+    /// Offene Rückfragen mit ihrer Stelle in `draft.ingredients` (ohne die mit „Unbekannt“ / „So übernehmen“ bestätigten).
     private var openUnsure: [UnsureItem] {
-        parsed.enumerated()
-            .filter { !$0.element.confident && !kept.contains($0.element.raw) }
-            .map { UnsureItem(index: $0.offset, line: $0.element) }
+        parsed.enumerated().compactMap { pair -> UnsureItem? in
+            let line = pair.element
+            guard !kept.contains(line.raw), let question = ReviewQuestion.make(for: line) else { return nil }
+            return UnsureItem(index: pair.offset, line: line, question: question)
+        }
     }
 
     struct UnsureItem: Identifiable {
         let index: Int
         let line: IngredientLine
+        let question: ReviewQuestion
         var id: Int { index }
     }
 
@@ -116,57 +120,74 @@ struct ReviewRecipeView: View {
         }
     }
 
-    /// Kopf: Rezeptname, Quelle, Portionen und Minuten zum Anpassen.
+    /// Kopf: Gericht (Foto oder Zeichnung, 64 pt) neben dem Rezeptnamen, Quelle; Portionen und Minuten zum Anpassen.
     private var head: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TextField(T("review.title.placeholder"), text: $draft.title, axis: .vertical)
-                .font(Typo.screenTitle())
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1...4)
-            if let source = draft.sourceName ?? draft.sourceURL {
-                Text(source)
-                    .font(Typo.note())
-                    .foregroundStyle(Palette.sub)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+            HStack(alignment: .center, spacing: 14) {
+                DishPlate(style: DishArt.style(key: draft.sourceURL ?? draft.title, title: draft.title,
+                                               ingredients: draft.ingredients),
+                          photo: draft.imageData, size: 64)
+                VStack(alignment: .leading, spacing: 2) {
+                    TextField(T("review.title.placeholder"), text: $draft.title, axis: .vertical)
+                        .font(Typo.dishTitle())
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1...4)
+                    if let source = draft.sourceName ?? draft.sourceURL {
+                        Text(source)
+                            .font(Typo.note())
+                            .foregroundStyle(Palette.sub)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                }
             }
             pills
                 .padding(.top, 4)
         }
     }
 
-    /// Rückfrage an Ort und Stelle: leichte Safran-Tönung ohne Randstreifen, drei Antworten:
-    /// ohne Menge übernehmen, Menge ergänzen, Original ansehen (ohne Quelle stattdessen Löschen). Keine erfundenen Mengen.
-    private func unsureField(index: Int, line: IngredientLine) -> some View {
+    /// Rückfrage an Ort und Stelle (ruhige Fläche): die Zeile wie gelesen, Safran-Punkt, die Frage und klare Antwortknöpfe.
+    /// Gebinde: übliche Größen (400 g · 800 g), „Andere“ (Zeile bearbeiten), „Unbekannt“ (ohne Größe übernehmen).
+    /// Vage Menge: „Menge eingeben“, „Ohne Menge übernehmen“. Keine erfundenen Mengen: die Wahl trifft der Nutzer.
+    private func unsureField(index: Int, line: IngredientLine, question: ReviewQuestion) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: line.raw)
-                .font(Typo.bodyBold())
-                .foregroundStyle(Palette.onTint)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(systemName: "info.circle")
-                    .font(.system(size: 15, weight: .regular))
-                Text(T("review.unsure.stamp"))
-                    .font(Typo.bodyBold())
-            }
-            .foregroundStyle(Palette.onTint)
-            Text(T("review.unsure.raw", line.raw))
-                .font(Typo.small())
-                .foregroundStyle(Palette.onTint.opacity(0.7))
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
-                Button {
-                    editIngredients = true
-                } label: {
-                    Text(T("review.amount.add"))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if let q = line.quantity {
+                    Text([Quantity.format(q), line.unit?.label].compactMap { $0 }.joined(separator: " "))
+                        .font(Typo.bodyBold().monospacedDigit())
+                        .frame(width: 78, alignment: .leading)
                 }
-                .buttonStyle(SoftButtonStyle(height: Look.smallButton, outlined: true))
+                Text(verbatim: line.quantity == nil ? line.raw : line.name)
+                    .font(Typo.body())
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                Circle()
+                    .fill(Palette.accent)
+                    .frame(width: 8, height: 8)
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(Palette.ink)
+            Text(questionText(question))
+                .font(Typo.bodyBold())
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .center, spacing: 8) {
+                ForEach(Array(question.options.enumerated()), id: \.offset) { _, option in
+                    answerChip(option.label) {
+                        Haptics.tick()
+                        if index >= 0 && index < draft.ingredients.count {
+                            draft.ingredients[index] = option.replacement
+                        }
+                    }
+                }
+                answerChip(question.options.isEmpty ? T("review.answer.enter") : T("review.answer.other")) {
+                    editIngredients = true
+                }
                 Spacer(minLength: 0)
             }
             HStack(alignment: .center, spacing: 8) {
-                textAction(T("review.keep"), bold: true) {
+                textAction(question.options.isEmpty ? T("review.answer.noAmount") : T("review.answer.unknown"), bold: true) {
                     Haptics.tick()
                     kept.insert(line.raw)
                 }
@@ -188,8 +209,39 @@ struct ReviewRecipeView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .softFill(Palette.tint, radius: 16)
+        .softFill(Palette.soft, radius: 16)
         .padding(.vertical, 6)
+    }
+
+    /// „Wie viel enthält die Dose?“ / „Welche Menge?“
+    private func questionText(_ question: ReviewQuestion) -> String {
+        switch question.kind {
+        case .size(let unit):
+            switch unit {
+            case .jar: return T("review.ask.size.jar")
+            case .pack: return T("review.ask.size.pack")
+            default: return T("review.ask.size.can")
+            }
+        case .amount:
+            return T("review.ask.amount")
+        }
+    }
+
+    /// Antwortknopf: weiße Kapsel mit feiner Linie, mindestens 44 pt hoch.
+    private func answerChip(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(Typo.bodyBold().monospacedDigit())
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .background(Capsule().fill(Palette.card))
+                .overlay(Capsule().strokeBorder(Palette.line2, lineWidth: Look.line))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private func textAction(_ title: String, symbol: String? = nil, bold: Bool = false,
@@ -202,7 +254,7 @@ struct ReviewRecipeView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .font(bold ? Typo.note().weight(.semibold) : Typo.note())
-            .foregroundStyle(bold ? Palette.onTint : Palette.onTint.opacity(0.75))
+            .foregroundStyle(bold ? Palette.ink : Palette.sub)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
@@ -280,8 +332,8 @@ struct ReviewRecipeView: View {
                 .buttonStyle(.plain)
             }
             ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
-                if !line.confident && !kept.contains(line.raw) {
-                    unsureField(index: index, line: line)
+                if !kept.contains(line.raw), let question = ReviewQuestion.make(for: line) {
+                    unsureField(index: index, line: line, question: question)
                 } else {
                     Hairline()
                     ingredientRow(line)
@@ -338,7 +390,7 @@ struct ReviewRecipeView: View {
     /// Zeilen der Tabelle: zuerst nur die ersten sechs, wenn der Rest sicher gelesen ist.
     private var visibleLines: [IngredientLine] {
         let rest = parsed.dropFirst(Self.collapsedLines)
-        if showAllLines || rest.isEmpty || rest.contains(where: { !$0.confident }) { return parsed }
+        if showAllLines || rest.isEmpty || rest.contains(where: { ReviewQuestion.make(for: $0) != nil }) { return parsed }
         return Array(parsed.prefix(Self.collapsedLines))
     }
 

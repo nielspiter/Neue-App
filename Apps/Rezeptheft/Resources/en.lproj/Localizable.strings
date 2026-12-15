@@ -58,7 +58,7 @@
 "shop.alsoAs" = "also: %@";
 
 /* Paywall */
-"paywall.headline" = "Rezeptheft Plus";
+"paywall.headline" = "CookTab Plus";
 "paywall.sub" = "Save as many recipes as you like – from photos and cookbooks too.";
 "paywall.b.imports" = "Import recipes";
 "paywall.b.imports.free" = "%d/week";
@@ -69,7 +69,7 @@
 "paywall.free" = "Without a subscription, the weekly plan, shopping list, cook mode and recipes you write yourself stay unlimited.";
 
 /* Onboarding */
-"q.welcome.title" = "Welcome to Rezeptheft";
+"q.welcome.title" = "Welcome to CookTab";
 "q.welcome.sub" = "All your recipes in one place – planned and shopped in a few taps.";
 "q.welcome.b1" = "Save recipes from Instagram, TikTok, websites and cookbooks";
 "q.welcome.b2" = "Plan your week";
@@ -120,24 +120,15 @@
 "ready.fast.title" = "The fastest way";
 "ready.fast.text" = "In Safari or Instagram tap Share → Copy link. Then here tap plus → Paste link.";
 "ready.continue" = "Continue";
-"home.today" = "Planned for today";
-"home.today.none" = "Nothing planned for today yet";
+"home.today.none" = "Plan today";
 "home.recent" = "Recently saved";
 "home.all" = "All";
 "home.empty.kicker" = "First step";
 "home.empty.title" = "Save your first recipe";
 "home.empty.text" = "Paste a link, paste text or write it yourself. Then plan your week and get your shopping list.";
 "home.empty.button" = "Save a recipe";
-"home.tile.open" = "to buy";
-"home.tile.shopping.detail" = "from %d recipes, added up";
 "home.tile.shopping.empty" = "Plan recipes and the list fills itself.";
-"home.tile.week" = "This week";
-"home.tile.planned" = "planned";
-"home.tile.free" = "%@ is still free";
-"home.tile.full" = "The week is fully planned";
-"home.imports" = "%d of %d imports left this week";
 "add.title" = "Save a recipe";
-"add.sub" = "Where is the recipe from?";
 "add.link" = "Paste link";
 "add.link.sub" = "Instagram, TikTok, YouTube or a website";
 "add.link.ready" = "A link is ready on your clipboard";
@@ -145,15 +136,12 @@
 "add.link.placeholder" = "https://…";
 "add.link.go" = "Read recipe";
 "add.text" = "Paste text";
-"add.text.sub" = "From notes or messages";
 "add.text.help" = "Paste the whole recipe. Headings like “Ingredients” and “Method” help.";
 "add.text.go" = "Read text";
 "add.text.empty" = "No ingredients or steps were found in this text. You can also write the recipe by hand.";
 "add.photo" = "Photo of a cookbook page";
-"add.photo.sub" = "Handwritten works too";
 "add.photo.unsupported" = "The document camera isn’t available on this device.";
 "add.screenshot" = "Screenshot";
-"add.screenshot.sub" = "Choose from your photos";
 "add.manual" = "Write by hand";
 "add.manual.sub" = "Always free, no limit";
 "add.remaining" = "%d of %d imports left this week. Writing by hand doesn’t count.";
@@ -161,12 +149,7 @@
 "add.reading" = "Reading the recipe …";
 "review.title" = "Review";
 "review.edit" = "Edit recipe";
-"review.read" = "Recipe read";
 "review.title.placeholder" = "Recipe title";
-"review.columns" = "Amount · Ingredient";
-"review.check" = "Check";
-"review.unsure.title" = "Not read with certainty:";
-"review.unsure.many" = "%d lines – please take a quick look";
 "review.ingredients.add" = "Add ingredients";
 "review.steps.add" = "Add steps";
 "review.edit.ingredients.hint" = "One line per ingredient, e.g. “200 g flour”.";
@@ -175,7 +158,6 @@
 "review.minutes.less" = "5 minutes less";
 "review.minutes.more" = "5 minutes more";
 "review.book" = "Cookbook";
-"review.book.none" = "None";
 "detail.ingredients" = "Ingredients";
 "detail.ingredients.none" = "No ingredients yet.";
 "detail.steps" = "Method";
@@ -200,10 +182,10 @@
 "units.us.short" = "US";
 "share.servings" = "Serves %d";
 "share.source" = "Source: %@";
-"share.footer" = "Shared from Rezeptheft";
+"share.footer" = "Shared from CookTab";
 "cook.step" = "Step %d of %d";
 "cook.noSteps" = "No steps are saved for this recipe. You can see the ingredients at the top.";
-"cook.screenOn" = "The screen stays on";
+"cook.screenOn" = "Screen stays on";
 "cook.back" = "Back";
 "cook.next" = "Next";
 "cook.done" = "Done cooking";
@@ -242,7 +224,6 @@
 "plan.pick.day" = "Day";
 "plan.pick.meal" = "Meal";
 "plan.pick.add" = "Add to plan";
-"shop.counts" = "%d to buy · %d done";
 "shop.byAisle" = "by aisle";
 "shop.byRecipe" = "by recipe";
 "shop.week" = "Plan %@";
@@ -252,14 +233,12 @@
 "shop.empty.title" = "The list is empty";
 "shop.empty.text" = "Plan recipes for this week – the ingredients appear here, with the same ones added up.";
 "shop.empty.button" = "Go to plan";
-"shop.fromRecipes" = "from %d recipes";
 "shop.check" = "check: %@";
 "shop.own" = "Your items";
 "shop.staple" = "Always in stock";
 "shop.done" = "Done";
 "shop.clearDone" = "Clear done";
 "shop.staples.title" = "Always in stock";
-"shop.staples.hidden" = "(hidden)";
 "shop.staples.none" = "Nothing yet. Press and hold an item to hide it.";
 "staples.placeholder" = "e.g. salt";
 "staples.footer" = "These ingredients never appear on the shopping list.";
@@ -322,13 +301,11 @@
 
 /* Grundstil Bonschiene (14.12.2026) */
 "tab.add" = "Recipe";
-"home.week.title" = "This week";
 "home.dateline" = "%1$@ · Week %2$d";
 "home.day.today" = "today";
 "home.day.free" = "free";
 "home.today.stamp" = "Today · %@";
-"home.recipe" = "Recipe";
-"home.shop.go" = "To the list";
+"home.recipe" = "View recipe";
 "stamp.web" = "Website";
 "stamp.photo" = "Cookbook";
 "stamp.screenshot" = "Screenshot";
@@ -342,9 +319,6 @@
 "plan.add.long" = "Plan a recipe";
 "shop.bon.sum" = "%1$d items from %2$d recipes · %3$d done";
 "shop.sort.a11y" = "Sort: %@";
-"review.unsure.stamp" = "Not read for sure";
-"review.keep" = "Keep as is";
-"review.amount.add" = "Add amount";
 "add.sheet.title" = "Get a new recipe";
 "add.link.found" = "Link found";
 "add.link.clipboard" = "from the clipboard";
@@ -356,8 +330,8 @@
 "tolist.add" = "Add %d ingredients to the list";
 "tolist.none" = "Nothing selected";
 "tolist.remove" = "Remove from the list";
-"detail.toList" = "Add to shopping list";
-"detail.toList.done" = "On the shopping list – change";
+"detail.toList" = "To shopping list";
+"detail.toList.done" = "On the list";
 "detail.tick.hint" = "Tap to tick off. Not saved.";
 "shop.listed" = "On the list without a plan";
 "shop.listed.skipped" = "%d left out";
@@ -390,18 +364,14 @@
 "plan.shop.update" = "Update shopping list";
 "plan.shop.update.sub" = "%d recipes · only new items are added";
 "cook.exit" = "Leave cooking mode";
-"cook.screenOn.short" = "Screen on";
 "cook.resumed" = "Picked up at step %d";
 "cook.restart" = "Start over";
-"cook.of" = "of %d · progress is saved";
 "shop.store" = "In the shop";
 "shop.store.hint" = "Shows one item at a time, large, to tick off.";
 "shop.store.list" = "List";
 "shop.store.left" = "%d left";
 "shop.store.inCart" = "In the cart";
 "shop.noAmount" = "No fixed amount";
-"shop.origin.show" = "Shows which recipes the item comes from.";
-"shop.origin.hide" = "Hides the recipes again.";
 "shop.undo" = "Undo";
 "shop.undo.done" = "%@ ticked off";
 "shop.undo.a11y" = "Undo tick for %@";
@@ -418,9 +388,8 @@
 "review.more.lines" = "+ %d more ingredients";
 
 /* Grundstil „Safranfaden“ (Entwürfe v3) */
-"home.minutes.unit" = "minutes";
 "home.cookNow" = "Cook now";
-"home.shop.title" = "Shopping";
+"home.shop.title" = "This week’s shopping";
 "home.shop.open" = "%d to buy";
 "add.group.web" = "From the web";
 "add.group.image" = "From a picture";
@@ -429,18 +398,30 @@
 "add.oneImport" = "1 import";
 "review.ask.one" = "1 question";
 "review.ask.many" = "%d questions";
-"review.unsure.raw" = "The original only says “%@”.";
 "review.col.amount" = "Qty";
 "review.col.unit" = "Unit";
 "review.col.name" = "Ingredient";
 "review.noAmount" = "no fixed amount · kept as written";
 "detail.units" = "Units";
 "cook.forStep" = "For this step";
-"cook.timer.about" = "about %@";
 "cook.timer.approx" = "approximate cooking time";
-"cook.timer.go" = "Start timer";
 "plan.shop.view" = "View";
 "plan.meals.count" = "%d meals";
 "shop.summary" = "to buy · from %d recipes";
-"books.all.sub" = "including those without a cookbook";
 "books.openAll" = "Open all %d";
+
+/* Runde 2: CookTab, Speise-Zeichnungen, Einkauf mit Verzweigung, Rückfragen mit Antwortknöpfen. */
+"home.today.latest" = "Recently saved";
+"home.shop.sub" = "combined from %d recipes";
+"detail.steps.all" = "All %d steps";
+"books.all.count" = "All recipes · %d";
+"books.count" = "%d recipes";
+"books.latest" = "Latest: %@";
+"review.ask.size.can" = "How much is in the can?";
+"review.ask.size.jar" = "How much is in the jar?";
+"review.ask.size.pack" = "How much is in the pack?";
+"review.ask.amount" = "How much?";
+"review.answer.other" = "Other";
+"review.answer.enter" = "Enter amount";
+"review.answer.unknown" = "Unknown – keep without size";
+"review.answer.noAmount" = "Keep without amount";

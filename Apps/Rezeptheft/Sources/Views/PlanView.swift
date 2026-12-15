@@ -191,6 +191,9 @@ struct PlanView: View {
     private func entryCard(_ entry: PlanEntry, isToday: Bool) -> some View {
         let recipe = entry.recipeID.flatMap { byID[$0] }
         let card = HStack(alignment: .top, spacing: 10) {
+            if let recipe {
+                DishThumb(style: recipe.dishStyle, photo: recipe.imageData, size: 40, radius: 12)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(isToday ? T("plan.meal.today", entry.mealKind.title) : entry.mealKind.title)
                     .font(Typo.small())

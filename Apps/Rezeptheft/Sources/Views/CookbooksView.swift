@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kochbücher (Safranfaden): Karte „Alle Rezepte“ mit großer Zahl, eigene Kochbücher mit großen leichten Zahlen zum Aufklappen
-/// (anlegen, umbenennen, löschen), Suche über Titel und Zutaten.
+/// Kochbücher (Safranfaden, Runde 2): „Alle Rezepte · 42“ als normale Zeile, je Kochbuch ein Stapel aus den zwei zuletzt
+/// gespeicherten Gerichten des Buchs (Zeichnung oder Foto), Name, „12 Rezepte · Zuletzt: Shakshuka“, Pfeil zum Aufklappen
+/// (anlegen, umbenennen, löschen); Suche über Titel und Zutaten.
 struct CookbooksView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -37,9 +38,12 @@ struct CookbooksView: View {
                                 .foregroundStyle(Palette.sub)
                                 .flatRow()
                         }
+                        let styles = results.dishStyles
                         ForEach(results) { recipe in
-                            NavigationLink { RecipeDetailView(recipe: recipe) } label: { RecipeRow(recipe: recipe) }
-                                .flatRow(rule: true)
+                            NavigationLink { RecipeDetailView(recipe: recipe) } label: {
+                                RecipeRow(recipe: recipe, style: styles[recipe.id])
+                            }
+                            .flatRow(rule: true)
                         }
                     }
                 }
@@ -85,36 +89,22 @@ struct CookbooksView: View {
         }
     }
 
-    /// Karte „Alle Rezepte · auch ohne Kochbuch“ mit großer Zahl, darunter die Kochbücher (Name, zwei Beispielrezepte,
-    /// große leichte Zahl, Aufklapp-Pfeil); aufgeklappt drei Rezepte mit Dauer und „Alle 12 öffnen“.
+    /// „Alle Rezepte · 42“ als normale Zeile, darunter die Kochbücher.
     private var booksSection: some View {
         Section {
             NavigationLink {
                 RecipeListView(bookID: nil, title: T("books.all"))
             } label: {
                 HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("books.all"))
-                            .font(Typo.rowTitle())
-                            .foregroundStyle(Palette.ink)
-                        Text(T("books.all.sub"))
-                            .font(Typo.small())
-                            .foregroundStyle(Palette.sub)
-                    }
+                    Text(T("books.all.count", recipes.count))
+                        .font(Typo.rowTitle())
+                        .foregroundStyle(Palette.ink)
                     Spacer(minLength: 0)
-                    BigNumber("\(recipes.count)", size: 44)
                 }
-                .frame(minHeight: 64)
+                .frame(minHeight: 52)
                 .accessibilityElement(children: .combine)
             }
-            .listRowInsets(EdgeInsets(top: 8, leading: 36, bottom: 8, trailing: 32))
-            .listRowBackground(
-                RoundedRectangle(cornerRadius: Look.radius, style: .continuous)
-                    .fill(Palette.card)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 2)
-            )
-            .listRowSeparator(.hidden)
+            .flatRow()
             ForEach(cookbooks) { book in
                 bookRows(book)
             }
@@ -125,6 +115,15 @@ struct CookbooksView: View {
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
         }
+    }
+
+    /// Stapel eines Kochbuchs: die zwei zuletzt gespeicherten Gerichte (verschieden gefärbt); leer: Zeichnung aus dem Buch selbst.
+    private func stackStyles(_ book: Cookbook, list: [SavedRecipe]) -> [DishStyle] {
+        let newest = Array(list.sorted { $0.createdAt > $1.createdAt }.prefix(2))
+        if newest.isEmpty {
+            return [DishArt.style(key: book.id.uuidString, title: book.name)]
+        }
+        return DishArt.avoidingRepeats(newest.map(\.dishStyle))
     }
 
     /// Ein Kochbuch: Kopfzeile (aufklappen) und aufgeklappt bis zu drei Rezepte + „Alle öffnen“.
@@ -138,26 +137,25 @@ struct CookbooksView: View {
                 if open { expanded.remove(book.id) } else { expanded.insert(book.id) }
             }
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 14) {
+                DishStack(styles: stackStyles(book, list: list))
+                    .frame(width: 74, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(book.name)
                         .font(Typo.rowTitle())
                         .foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    if !list.isEmpty {
-                        Text(list.prefix(2).map(\.title).joined(separator: ", "))
-                            .font(Typo.small())
-                            .foregroundStyle(Palette.sub)
-                            .lineLimit(1)
-                    }
+                    Text(bookLine(list))
+                        .font(Typo.small())
+                        .foregroundStyle(Palette.sub)
+                        .lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                BigNumber("\(list.count)", size: 34)
                 Image(systemName: open ? "chevron.up" : "chevron.down")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Palette.sub)
             }
-            .frame(minHeight: 60)
+            .frame(minHeight: 64)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -225,10 +223,18 @@ struct CookbooksView: View {
         }
     }
 
+    /// „12 Rezepte · Zuletzt: Shakshuka“.
+    private func bookLine(_ list: [SavedRecipe]) -> String {
+        guard let latest = list.max(by: { $0.createdAt < $1.createdAt }) else { return T("books.count", 0) }
+        return T("books.count", list.count) + " · " + T("books.latest", latest.title)
+    }
+
     private var recentSection: some View {
-        Section {
-            ForEach(Array(recipes.prefix(10))) { recipe in
-                NavigationLink { RecipeDetailView(recipe: recipe) } label: { RecipeRow(recipe: recipe) }
+        let shown = Array(recipes.prefix(10))
+        let styles = shown.dishStyles
+        return Section {
+            ForEach(shown) { recipe in
+                NavigationLink { RecipeDetailView(recipe: recipe) } label: { RecipeRow(recipe: recipe, style: styles[recipe.id]) }
                     .flatRow(rule: true)
             }
         } header: {
@@ -291,7 +297,8 @@ struct RecipeListView: View {
     }
 
     var body: some View {
-        List {
+        let styles = items.dishStyles
+        return List {
             if items.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(query.isEmpty ? T("books.empty") : T("books.search.none"))
@@ -311,7 +318,7 @@ struct RecipeListView: View {
                 .flatRow()
             }
             ForEach(items) { recipe in
-                NavigationLink { RecipeDetailView(recipe: recipe) } label: { RecipeRow(recipe: recipe) }
+                NavigationLink { RecipeDetailView(recipe: recipe) } label: { RecipeRow(recipe: recipe, style: styles[recipe.id]) }
                     .swipeActions(edge: .trailing) {
                         if let bookID {
                             Button {

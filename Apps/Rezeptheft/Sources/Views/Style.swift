@@ -56,8 +56,9 @@ enum Look {
     static let dash: [CGFloat] = [5, 4]
     /// Runder Symbol-Knopf.
     static let icon: CGFloat = 44
-    /// Abhakfeld.
-    static let check: CGFloat = 36
+    /// Abhakfeld (34 × 34, Radius 11, Rand 1,8 pt).
+    static let check: CGFloat = 34
+    static let checkBorder: CGFloat = 1.8
     /// Hauptknopf und kleiner Knopf.
     static let buttonHeight: CGFloat = 56
     static let smallButton: CGFloat = 44
@@ -222,27 +223,92 @@ struct PlusBadge: View {
     }
 }
 
-/// Rezeptbild: immer das echte Foto, wenn es eins gibt; sonst eine ruhige helle Tönungsfläche mit feinem Besteck-Symbol.
-struct RecipeImage: View {
-    let data: Data?
-    let title: String
-    var radius: CGFloat = 12
+/// Wortmarke „CookTab“: Safran-Punkt (9 pt) und Name, halbfett, enge Laufweite.
+struct Wordmark: View {
+    var body: some View {
+        HStack(spacing: 7) {
+            Circle()
+                .fill(Palette.accent)
+                .frame(width: 9, height: 9)
+            Text(verbatim: "CookTab")
+                .font(.system(.title3, design: .default, weight: .bold))
+                .tracking(-0.6)
+                .foregroundStyle(Palette.ink)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "CookTab"))
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Herkunft einer Einkaufszeile. Ein Rezept: Safran-Punkt + Name. Mehrere: Verzweigung vom Punkt zu je einem Ast
+/// „2 · Zitronenrisotto“ / „1 · Ofengemüse“ (Teilmengen je Rezept), statt gleicher Doppelpunkte.
+struct OriginBranch: View {
+    let parts: [ShoppingPart]
+    let unit: MeasureUnit?
 
     var body: some View {
-        ZStack {
-            if let data, let image = UIImage(data: data) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
+        VStack(alignment: .leading, spacing: 0) {
+            if parts.count == 1 {
+                HStack(spacing: 6) {
+                    Circle().fill(Palette.accent).frame(width: 7, height: 7)
+                    Text(parts[0].recipe)
+                        .lineLimit(2)
+                }
             } else {
-                Palette.tint
-                Image(systemName: "fork.knife")
-                    .font(.system(size: 16, weight: .light))
-                    .foregroundStyle(Palette.onTint.opacity(0.55))
+                ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
+                    HStack(spacing: 6) {
+                        BranchConnector(first: index == 0, last: index == parts.count - 1)
+                            .stroke(Palette.accent, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                            .frame(width: 18)
+                            .overlay(alignment: .leading) {
+                                if index == 0 {
+                                    Circle().fill(Palette.accent).frame(width: 7, height: 7)
+                                }
+                            }
+                        Text(label(part))
+                            .lineLimit(2)
+                            .padding(.vertical, 3)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-        .accessibilityHidden(true)
+        .font(Typo.small())
+        .foregroundStyle(Palette.sub)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(parts.map(label).joined(separator: ", "))
+    }
+
+    private func label(_ part: ShoppingPart) -> String {
+        guard let q = part.quantity, q > 0 else { return part.recipe }
+        let amount = [Quantity.format(q), unit?.label].compactMap { $0 }.joined(separator: " ")
+        return amount + " · " + part.recipe
+    }
+}
+
+/// Linien der Verzweigung: Stamm links, je Zeile ein Bogen zum Text.
+struct BranchConnector: Shape {
+    var first: Bool
+    var last: Bool
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let x = rect.minX + 3.5
+        let y = rect.midY
+        if first {
+            p.move(to: CGPoint(x: x, y: y))
+            p.addLine(to: CGPoint(x: rect.maxX, y: y))
+        } else {
+            p.move(to: CGPoint(x: x, y: rect.minY))
+            p.addLine(to: CGPoint(x: x, y: max(rect.minY, y - 6)))
+            p.addQuadCurve(to: CGPoint(x: rect.maxX, y: y), control: CGPoint(x: x, y: y))
+        }
+        if !last {
+            p.move(to: CGPoint(x: x, y: y))
+            p.addLine(to: CGPoint(x: x, y: rect.maxY))
+        }
+        return p
     }
 }
 
@@ -331,14 +397,15 @@ struct RoundIcon: View {
     }
 }
 
-/// Zeile einer Rezeptliste: Bild 44, Titel, Herkunft, Minuten.
+/// Zeile einer Rezeptliste: Gericht-Kachel 44 (Foto oder Zeichnung), Titel, Herkunft, Minuten.
 struct RecipeRow: View {
     let recipe: SavedRecipe
+    /// Zeichnung aus der Liste (Nachbarn verschieden); ohne Angabe die des Rezepts.
+    var style: DishStyle?
 
     var body: some View {
         HStack(spacing: 12) {
-            RecipeImage(data: recipe.imageData, title: recipe.title, radius: 10)
-                .frame(width: 44, height: 44)
+            DishThumb(style: style ?? recipe.dishStyle, photo: recipe.imageData, size: 44, radius: 12)
             VStack(alignment: .leading, spacing: 2) {
                 Text(recipe.title)
                     .font(Typo.rowTitle())

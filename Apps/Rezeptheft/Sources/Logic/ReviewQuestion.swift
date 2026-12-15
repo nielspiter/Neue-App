@@ -1,0 +1,51 @@
+import Foundation
+
+/// Rückfrage beim Prüfen eines eingelesenen Rezepts (Übernahme aus Astras Entwurf): klare Antwortknöpfe statt Freitext.
+/// „1 Dose Tomaten“ → „Wie viel enthält die Dose?“ · 400 g · 800 g · Andere · Unbekannt.
+/// Unsicher gelesene Zeilen („etwas Feta nach Geschmack“) → Menge eingeben oder ohne Menge übernehmen.
+/// Reine Funktion: erfindet keine Mengen, schlägt nur übliche Größen vor; die Wahl trifft der Nutzer.
+struct ReviewQuestion: Equatable, Sendable {
+    enum Kind: Equatable, Sendable {
+        /// Gebinde ohne Größe (Dose, Glas, Packung).
+        case size(MeasureUnit)
+        /// Menge fehlt oder ist vage.
+        case amount
+    }
+
+    struct Option: Equatable, Sendable {
+        /// Knopf, z. B. „400 g“.
+        var label: String
+        /// Neue Zutatenzeile, z. B. „400 g Tomaten“ (wird wie jede Zeile neu gelesen).
+        var replacement: String
+    }
+
+    var kind: Kind
+    var options: [Option]
+
+    /// Übliche Größen je Gebinde in Gramm.
+    static let sizes: [MeasureUnit: [Int]] = [
+        .can: [400, 800],
+        .jar: [250, 500],
+        .pack: [250, 500]
+    ]
+
+    /// Rückfrage zu einer Zeile, oder nil, wenn die Zeile klar ist.
+    static func make(for line: IngredientLine) -> ReviewQuestion? {
+        if let q = line.quantity, q > 0, let unit = line.unit, let list = sizes[unit], !hasSize(line.name) {
+            let options = list.map { grams -> Option in
+                let total = Int((q * Double(grams)).rounded())
+                return Option(label: "\(grams) g", replacement: "\(total) g \(line.name)")
+            }
+            return ReviewQuestion(kind: .size(unit), options: options)
+        }
+        if !line.confident {
+            return ReviewQuestion(kind: .amount, options: [])
+        }
+        return nil
+    }
+
+    /// Steht die Größe schon im Namen („(400 g) Tomaten“, „Tomaten, 14 oz“)?
+    static func hasSize(_ name: String) -> Bool {
+        name.range(of: #"\d+([.,]\d+)?\s?(g|kg|ml|l|cl|oz|lb)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+}

@@ -43,7 +43,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Rezeptheft",
+        displayName: "CookTab",
         theme: theme,
         freeScans: 0,
         subscriptions: SubscriptionConfig(
@@ -156,6 +156,8 @@ enum Palette {
     static let line = dynamic(0xECEDF0, 0x26272E)
     /// Ränder von Abhakfeldern, Zweitknöpfen, Tageringen.
     static let line2 = dynamic(0xD9DCE1, 0x34363F)
+    /// Rand der Abhakfelder (3:1 zum Grund).
+    static let checkLine = dynamic(0xA9AEB8, 0x6B7080)
     /// Zweitknopf-Fläche, Aufklapp-Flächen, Portionen-Leiste.
     static let soft = dynamic(0xEEF0F3, 0x1F2027)
     /// Safran: heutiger Tag, Punkte geplanter Mahlzeiten, Fortschritt, Timer, Portionenzahl, Abhaken. Nie als Schriftfarbe.

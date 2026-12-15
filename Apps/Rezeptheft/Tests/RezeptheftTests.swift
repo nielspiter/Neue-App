@@ -312,3 +312,117 @@ final class StepTimesTests: XCTestCase {
         XCTAssertEqual(StepTimes.clock(-3), "0:00")
     }
 }
+
+final class ShoppingPartsTests: XCTestCase {
+    private func item(_ s: String, _ r: String) -> ShoppingMerger.Item { .init(line: IngredientParser.parse(s), recipe: r) }
+
+    func testPartsPerRecipe() {
+        let lines = ShoppingMerger.merge([item("2 Zitronen", "Pasta"), item("1 Zitrone", "Ofenfeta")])
+        XCTAssertEqual(lines.count, 1)
+        XCTAssertEqual(lines[0].quantity, 3)
+        XCTAssertEqual(lines[0].parts, [ShoppingPart(recipe: "Pasta", quantity: 2), ShoppingPart(recipe: "Ofenfeta", quantity: 1)])
+    }
+
+    func testPartsInUnitOfSum() {
+        let lines = ShoppingMerger.merge([item("500 g Mehl", "Brot"), item("1 kg Mehl", "Kuchen")])
+        XCTAssertEqual(lines[0].unit, .kg)
+        XCTAssertEqual(lines[0].parts.count, 2)
+        XCTAssertEqual(lines[0].parts[0].quantity ?? 0, 0.5, accuracy: 0.0001)
+        XCTAssertEqual(lines[0].parts[1].quantity ?? 0, 1, accuracy: 0.0001)
+    }
+
+    func testSameRecipeTwiceAddsUp() {
+        let lines = ShoppingMerger.merge([item("1 Zitrone", "Risotto"), item("1 Zitrone", "Risotto")])
+        XCTAssertEqual(lines[0].parts, [ShoppingPart(recipe: "Risotto", quantity: 2)])
+    }
+
+    func testVaguePartHasNoAmount() {
+        let lines = ShoppingMerger.merge([item("200 g Feta", "Ofenfeta"), item("etwas Feta nach Geschmack", "Salat")])
+        XCTAssertEqual(lines[0].parts, [ShoppingPart(recipe: "Ofenfeta", quantity: 200), ShoppingPart(recipe: "Salat", quantity: nil)])
+    }
+}
+
+final class DishArtTests: XCTestCase {
+    func testTitlesInEightLanguages() {
+        XCTAssertEqual(DishArt.motif(title: "Zitronenrisotto"), .risotto)
+        XCTAssertEqual(DishArt.motif(title: "Shakshuka"), .skillet)
+        XCTAssertEqual(DishArt.motif(title: "Linsen-Dal mit Spinat"), .dal)
+        XCTAssertEqual(DishArt.motif(title: "Ofengemüse mit Feta"), .traybake)
+        XCTAssertEqual(DishArt.motif(title: "Apfelkuchen"), .cake)
+        XCTAssertEqual(DishArt.motif(title: "Tomato soup"), .soup)
+        XCTAssertEqual(DishArt.motif(title: "Soupe à l'oignon"), .soup)
+        XCTAssertEqual(DishArt.motif(title: "Ensalada mixta"), .salad)
+        XCTAssertEqual(DishArt.motif(title: "Spaghetti alla carbonara"), .pasta)
+        XCTAssertEqual(DishArt.motif(title: "Bolo de cenoura"), .cake)
+        XCTAssertEqual(DishArt.motif(title: "Erwtensoep"), .soup)
+        XCTAssertEqual(DishArt.motif(title: "Sałatka grecka"), .salad)
+        XCTAssertEqual(DishArt.motif(title: "Buddha Bowl"), .bowl)
+        XCTAssertEqual(DishArt.motif(title: "Bananenbrot"), .bread)
+    }
+
+    func testLongestKeywordWins() {
+        XCTAssertEqual(DishArt.motif(title: "Flammkuchen"), .bread)
+        XCTAssertEqual(DishArt.motif(title: "Tortellini in brodo"), .pasta)
+    }
+
+    func testShortKeywordsNeedWholeWords() {
+        XCTAssertNil(DishArt.motif(title: "Schweinemedaillons"))
+        XCTAssertNil(DishArt.motif(title: "Crème brûlée"))
+    }
+
+    func testIngredientsAsFallback() {
+        XCTAssertEqual(DishArt.motif(title: "Omas Liebling", ingredients: ["200 g Spaghetti", "2 Eier"]), .pasta)
+        XCTAssertEqual(DishArt.motif(title: "Sonntag", ingredients: ["250 g Mehl", "1 Päckchen Backpulver", "3 Eier"]), .cake)
+        XCTAssertNil(DishArt.motif(title: "Etwas Feines", ingredients: ["1 Gurke"]))
+    }
+
+    func testStyleIsStable() {
+        let a = DishArt.style(key: "A1B2", title: "Etwas Feines")
+        let b = DishArt.style(key: "A1B2", title: "Etwas Feines")
+        XCTAssertEqual(a, b)
+        XCTAssertTrue((0..<DishArt.variantCount).contains(a.variant))
+        XCTAssertEqual(DishArt.stableHash("abc"), DishArt.stableHash("abc"))
+        XCTAssertNotEqual(DishArt.stableHash("abc"), DishArt.stableHash("abd"))
+    }
+
+    func testTitleBeatsIdButIdChoosesWithoutMatch() {
+        XCTAssertEqual(DishArt.style(key: "x", title: "Tomatensuppe").motif, .soup)
+        let motifs = Set((0..<40).map { DishArt.style(key: "id-\($0)", title: "Etwas Feines").motif })
+        XCTAssertGreaterThan(motifs.count, 3)
+    }
+
+    func testNeighboursNeverLookTheSame() {
+        let same = DishStyle(motif: .soup, variant: 1, seed: 7)
+        let out = DishArt.avoidingRepeats([same, same, same, DishStyle(motif: .cake, variant: 1, seed: 8)])
+        for i in 1..<out.count {
+            XCTAssertFalse(out[i].motif == out[i - 1].motif && out[i].variant == out[i - 1].variant)
+        }
+    }
+}
+
+final class ReviewQuestionTests: XCTestCase {
+    func testCanAsksForSize() {
+        let q = ReviewQuestion.make(for: IngredientParser.parse("1 Dose Tomaten"))
+        XCTAssertEqual(q?.kind, .size(.can))
+        XCTAssertEqual(q?.options.map(\.label), ["400 g", "800 g"])
+        XCTAssertEqual(q?.options.map(\.replacement), ["400 g Tomaten", "800 g Tomaten"])
+    }
+
+    func testTwoCansDoubleTheAmount() {
+        let q = ReviewQuestion.make(for: IngredientParser.parse("2 Dosen Kichererbsen"))
+        XCTAssertEqual(q?.options.first?.replacement, "800 g Kichererbsen")
+        XCTAssertEqual(IngredientParser.parse(q?.options.first?.replacement ?? "").quantity, 800)
+    }
+
+    func testSizeAlreadyKnown() {
+        XCTAssertNil(ReviewQuestion.make(for: IngredientParser.parse("1 Dose (400 g) Tomaten")))
+        XCTAssertNil(ReviewQuestion.make(for: IngredientParser.parse("400 g Tomaten")))
+        XCTAssertNil(ReviewQuestion.make(for: IngredientParser.parse("Salz")))
+    }
+
+    func testVagueAsksForAmount() {
+        let q = ReviewQuestion.make(for: IngredientParser.parse("etwas Feta nach Geschmack"))
+        XCTAssertEqual(q?.kind, .amount)
+        XCTAssertEqual(q?.options.isEmpty, true)
+    }
+}

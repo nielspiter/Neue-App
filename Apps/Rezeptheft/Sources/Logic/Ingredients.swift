@@ -314,6 +314,14 @@ struct ShoppingLine: Identifiable, Equatable, Sendable {
     /// Teile, die nicht addiert werden konnten (andere Einheit, vage) → „prüfen“.
     var unmerged: [String]
     var aisle: Aisle
+    /// Teilmengen je Rezept in der Einheit der Zeile („3 Zitronen“ → 2 · Pasta, 1 · Ofenfeta); Menge nil = ohne feste Menge.
+    var parts: [ShoppingPart] = []
+}
+
+/// Anteil eines Rezepts an einer zusammengezählten Zeile der Einkaufsliste.
+struct ShoppingPart: Equatable, Sendable {
+    var recipe: String
+    var quantity: Double?
 }
 
 enum ShoppingMerger {
@@ -377,10 +385,14 @@ enum ShoppingMerger {
                     id: "\(key)|none", name: displayName(noneItems.map(\.line), total: nil), quantity: nil, unit: nil,
                     recipes: unique(noneItems.map(\.recipe)),
                     unmerged: noneItems.filter { !$0.line.confident }.map(\.line.raw),
-                    aisle: Aisle.classify(first.name)))
+                    aisle: Aisle.classify(first.name),
+                    parts: unique(noneItems.map(\.recipe)).map { ShoppingPart(recipe: $0, quantity: nil) }))
             } else {
                 lines[0].unmerged += noneItems.map(\.line.raw)
                 lines[0].recipes = unique(lines[0].recipes + noneItems.map(\.recipe))
+                for recipe in unique(noneItems.map(\.recipe)) where !lines[0].parts.contains(where: { $0.recipe == recipe }) {
+                    lines[0].parts.append(ShoppingPart(recipe: recipe, quantity: nil))
+                }
             }
         }
         // Mehrere Mengen-Eimer derselben Zutat (z. B. „2 EL Mehl“ und „200 g Mehl“): Hinweis „prüfen“ an jede Zeile.
@@ -417,7 +429,28 @@ enum ShoppingMerger {
             id: "\(key)|\(bucket)", name: displayName(lines, total: quantity), quantity: quantity, unit: unit,
             recipes: unique(items.map(\.recipe)),
             unmerged: lines.filter { !$0.confident }.map(\.raw),
-            aisle: Aisle.classify(lines[0].name))
+            aisle: Aisle.classify(lines[0].name),
+            parts: parts(items, unit: unit))
+    }
+
+    /// Teilmengen je Rezept, umgerechnet in die Einheit der Summe (gleiches Rezept zweimal geplant → zusammengezählt).
+    static func parts(_ items: [Item], unit: MeasureUnit?) -> [ShoppingPart] {
+        var result: [ShoppingPart] = []
+        for item in items {
+            let amount = item.line.quantity.map { convert($0, from: item.line.unit, to: unit) }
+            if let i = result.firstIndex(where: { $0.recipe == item.recipe }) {
+                if let amount { result[i].quantity = (result[i].quantity ?? 0) + amount }
+            } else {
+                result.append(ShoppingPart(recipe: item.recipe, quantity: amount))
+            }
+        }
+        return result
+    }
+
+    /// Menge von einer Einheit in eine andere derselben Art (g → kg, EL → ml); sonst unverändert.
+    static func convert(_ value: Double, from: MeasureUnit?, to: MeasureUnit?) -> Double {
+        guard from != to, let a = from?.toBase, let b = to?.toBase, b > 0 else { return value }
+        return value * a / b
     }
 
     private static func bestUnit(base: Double, kind: MeasureUnit.Kind) -> (Double, MeasureUnit) {

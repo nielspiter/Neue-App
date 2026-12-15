@@ -4,8 +4,9 @@ import PhotoCore
 
 /// Einkaufsliste (Safranfaden): große leichte Zahl offener Posten, aus dem Plan der gewählten Woche berechnet, gleiche Zutaten
 /// zusammengezählt, eigene Einträge getrennt; nach Gang oder nach Rezept; „Habe ich immer“ ausgeblendet.
-/// Herkunft je Zeile aufklappbar, Zutaten ohne Menge im eigenen Abschnitt „Ohne feste Menge“ (nie zu einer Zahl zusammengezählt),
-/// Abhaken (Feld rechts, abgehakt in Safran) mit „Rückgängig“ (ca. 5 s) und „Im Laden“: eine Zutat groß, „Im Wagen“, die nächsten drei.
+/// Mengen-Spalte (78 pt), Herkunft je Zeile als Verzweigung mit Teilmengen je Rezept („3 Zitronen → 2 · Pasta / 1 · Ofenfeta“),
+/// Zutaten ohne Menge im eigenen Abschnitt „Ohne feste Menge“ (nie zu einer Zahl zusammengezählt), Abhaken (Feld 34 pt rechts,
+/// ganze Zeile tippbar) mit heller „Rückgängig“-Kapsel (ca. 5 s) und „Im Laden“: eine Zutat groß, „Im Wagen“, die nächsten drei.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -20,8 +21,6 @@ struct ShoppingView: View {
     @State private var showStaples = false
     /// Einzelansicht „Im Laden“ (ersetzt die Liste, bis „‹ Liste“ getippt wird).
     @State private var inStore = false
-    /// Zeilen, deren Herkunft aufgeklappt ist.
-    @State private var expanded: Set<String> = []
     /// Zuletzt abgehakt (für „Rückgängig“).
     @State private var undo: UndoItem?
 
@@ -48,6 +47,9 @@ struct ShoppingView: View {
         let unmerged: [String]
         let aisle: Aisle
         let checked: Bool
+        /// Teilmengen je Rezept (für die Verzweigung).
+        var parts: [ShoppingPart] = []
+        var unit: MeasureUnit?
 
         /// Berechnete Zeile ohne Menge („etwas Feta nach Geschmack“): eigener Abschnitt „Ohne feste Menge“.
         var withoutAmount: Bool {
@@ -82,7 +84,7 @@ struct ShoppingView: View {
             Item(id: "line:" + line.id, source: .line(line),
                  amount: Self.amountText(line),
                  name: line.name, recipes: line.recipes, unmerged: line.unmerged, aisle: line.aisle,
-                 checked: done.contains(line.id))
+                 checked: done.contains(line.id), parts: line.parts, unit: line.unit)
         }
         result += extras.map { extra in
             Item(id: "extra:" + extra.id.uuidString, source: .extra(extra), amount: "", name: extra.text, recipes: [],
@@ -320,8 +322,8 @@ struct ShoppingView: View {
         }
     }
 
-    /// Zeile: Menge groß und leicht, Zutat, darunter die Herkunft (bei mehreren Rezepten Pille zum Aufklappen),
-    /// rechts das Abhakfeld (36 pt); die ganze Zeile ist tippbar. Ohne Menge steht der Originaltext darunter.
+    /// Zeile: Mengen-Spalte (halbfett, gleich breite Ziffern), Zutat, darunter die Herkunft (mehrere Rezepte als Verzweigung),
+    /// rechts das Abhakfeld (34 pt); die ganze Zeile ist tippbar. Ohne Menge steht der Originaltext darunter.
     private func row(_ item: Item) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
@@ -329,10 +331,11 @@ struct ShoppingView: View {
             } label: {
                 HStack(alignment: .top, spacing: 12) {
                     Text(item.withoutAmount ? "" : item.amount)
-                        .font(Typo.quantity())
+                        .font(.system(.headline, design: .default, weight: .semibold).monospacedDigit())
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .frame(width: Self.amountWidth, alignment: .leading)
+                        .padding(.top, 3)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.name)
                             .font(.system(.body, design: .default, weight: .medium))
@@ -351,6 +354,10 @@ struct ShoppingView: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
+                        if showsOrigin(item) {
+                            origin(item)
+                                .padding(.top, 3)
+                        }
                     }
                     .padding(.top, 3)
                     Spacer(minLength: 0)
@@ -359,20 +366,13 @@ struct ShoppingView: View {
                 .foregroundStyle(Palette.ink)
                 .strikethrough(item.checked, color: Palette.sub)
                 .opacity(item.checked ? 0.5 : 1)
-                .padding(.top, 12)
-                .padding(.bottom, showsOrigin(item) ? 2 : 12)
+                .padding(.vertical, 12)
                 .frame(minHeight: 56)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(item.checked ? .isSelected : [])
-            if showsOrigin(item) {
-                origin(item)
-                    .padding(.leading, Self.amountWidth + 12)
-                    .padding(.trailing, Look.check + 12)
-                    .padding(.bottom, 8)
-            }
         }
         .contextMenu {
             switch item.source {
@@ -400,62 +400,20 @@ struct ShoppingView: View {
         }
     }
 
-    private static let amountWidth: CGFloat = 72
+    private static let amountWidth: CGFloat = 78
 
     /// Herkunft zeigen: nach Gang immer, nach Rezept nur bei mehreren Rezepten; nie bei Erledigtem.
     private func showsOrigin(_ item: Item) -> Bool {
         !item.checked && !item.recipes.isEmpty && (grouping == Grouping.aisle.rawValue || item.recipes.count > 1)
     }
 
-    /// Ein Rezept: der Name. Mehrere: Pille „aus 2 Rezepten ⌄“, aufgeklappt die Rezepte auf ruhiger Fläche.
+    /// Herkunft: ein Rezept als Punkt + Name, mehrere als Verzweigung mit Teilmengen („2 · Pasta“ / „1 · Ofenfeta“).
     @ViewBuilder
     private func origin(_ item: Item) -> some View {
-        if item.recipes.count == 1 {
-            Text(item.recipes[0])
-                .font(Typo.small())
-                .foregroundStyle(Palette.sub)
-                .lineLimit(2)
+        if item.parts.isEmpty {
+            OriginBranch(parts: item.recipes.map { ShoppingPart(recipe: $0, quantity: nil) }, unit: nil)
         } else {
-            let open = expanded.contains(item.id)
-            VStack(alignment: .leading, spacing: 6) {
-                Button {
-                    Haptics.tick()
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        if open { expanded.remove(item.id) } else { expanded.insert(item.id) }
-                    }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(T("shop.fromRecipes", item.recipes.count))
-                            .lineLimit(1)
-                        Image(systemName: open ? "chevron.up" : "chevron.down")
-                            .font(.system(size: 10, weight: .semibold))
-                    }
-                    .font(Typo.label())
-                    .foregroundStyle(Palette.onTint)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(Capsule().fill(Palette.tint))
-                    .frame(minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("shop.fromRecipes", item.recipes.count))
-                .accessibilityValue(open ? item.recipes.joined(separator: ", ") : "")
-                .accessibilityHint(open ? T("shop.origin.hide") : T("shop.origin.show"))
-                if open {
-                    VStack(alignment: .leading, spacing: 6) {
-                        ForEach(item.recipes, id: \.self) { title in
-                            Text(title)
-                                .font(Typo.note())
-                                .foregroundStyle(Palette.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .softFill(Palette.soft, radius: 12)
-                }
-            }
+            OriginBranch(parts: item.parts, unit: item.unit)
         }
     }
 
@@ -693,12 +651,12 @@ struct ShoppingView: View {
 
     // MARK: Rückgängig
 
-    /// Dunkle Kapsel über der Menüleiste: „Risottoreis abgehakt · ↶ Rückgängig“.
+    /// Helle Kapsel über der Menüleiste (Karte, feine Linie, leichter Schatten): „Risottoreis abgehakt · ↶ Rückgängig“.
     private func undoBar(_ undo: UndoItem, all: [Item]) -> some View {
         HStack(alignment: .center, spacing: 10) {
             Text(T("shop.undo.done", undo.name))
                 .font(Typo.note())
-                .foregroundStyle(Palette.onPrimary)
+                .foregroundStyle(Palette.ink)
                 .lineLimit(2)
             Spacer(minLength: 6)
             Button {
@@ -709,7 +667,7 @@ struct ShoppingView: View {
                     Text(T("shop.undo"))
                 }
                 .font(Typo.bodyBold())
-                .foregroundStyle(Palette.onPrimary)
+                .foregroundStyle(Palette.ink)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
@@ -718,7 +676,12 @@ struct ShoppingView: View {
         }
         .padding(.horizontal, 20)
         .frame(minHeight: 52)
-        .background(Capsule().fill(Palette.primary))
+        .background(
+            Capsule()
+                .fill(Palette.card)
+                .shadow(color: Color.black.opacity(0.08), radius: 10, x: 0, y: 4)
+        )
+        .overlay(Capsule().strokeBorder(Palette.line, lineWidth: Look.line))
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
         .transition(.move(edge: .bottom).combined(with: .opacity))

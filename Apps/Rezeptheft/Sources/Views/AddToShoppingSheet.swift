@@ -2,16 +2,16 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Abhakfeld im Grundstil: weiche Ecken, feiner Rand; abgehakt in Safran mit dunklem Haken.
+/// Abhakfeld im Grundstil (34 × 34, Radius 11): Rand 1,8 pt mit 3:1-Kontrast; abgehakt in Safran mit dunklem Haken.
 struct CheckBox: View {
     let checked: Bool
     var size: CGFloat = Look.check
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
         ZStack {
             shape.fill(checked ? Palette.accent : Palette.card)
-            shape.strokeBorder(checked ? Color.clear : Palette.line2, lineWidth: Look.border)
+            shape.strokeBorder(checked ? Color.clear : Palette.checkLine, lineWidth: Look.checkBorder)
             if checked {
                 Image(systemName: "checkmark")
                     .font(.system(size: size * 0.42, weight: .semibold))

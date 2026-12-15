@@ -58,7 +58,7 @@
 "shop.alsoAs" = "también: %@";
 
 /* Pantalla de suscripción */
-"paywall.headline" = "Rezeptheft Plus";
+"paywall.headline" = "CookTab Plus";
 "paywall.sub" = "Guarda todas las recetas que quieras, también desde fotos y libros de cocina.";
 "paywall.b.imports" = "Importar recetas";
 "paywall.b.imports.free" = "%d/semana";
@@ -69,7 +69,7 @@
 "paywall.free" = "Sin suscripción, el plan semanal, la lista de la compra, el modo cocina y las recetas que escribas tú siguen siendo ilimitados.";
 
 /* Cuestionario */
-"q.welcome.title" = "Te damos la bienvenida a Rezeptheft";
+"q.welcome.title" = "Te damos la bienvenida a CookTab";
 "q.welcome.sub" = "Todas tus recetas en un solo lugar: planificadas y compradas en pocos toques.";
 "q.welcome.b1" = "Guarda recetas de Instagram, TikTok, webs y libros de cocina";
 "q.welcome.b2" = "Planifica la semana";
@@ -120,24 +120,15 @@
 "ready.fast.title" = "La forma más rápida";
 "ready.fast.text" = "En Safari o Instagram, toca Compartir → Copiar enlace. Luego, aquí, toca más → Pegar enlace.";
 "ready.continue" = "Continuar";
-"home.today" = "Planificado para hoy";
-"home.today.none" = "Aún no hay nada planificado para hoy";
+"home.today.none" = "Planificar hoy";
 "home.recent" = "Guardadas recientemente";
 "home.all" = "Todas";
 "home.empty.kicker" = "Primer paso";
 "home.empty.title" = "Guarda tu primera receta";
 "home.empty.text" = "Pega un enlace, pega un texto o escríbela tú. Después planifica la semana y obtén la lista de la compra.";
 "home.empty.button" = "Guardar receta";
-"home.tile.open" = "por comprar";
-"home.tile.shopping.detail" = "de %d recetas, sumado";
 "home.tile.shopping.empty" = "Planifica recetas y la lista se llenará.";
-"home.tile.week" = "Esta semana";
-"home.tile.planned" = "planificadas";
-"home.tile.free" = "Nada planificado el %@";
-"home.tile.full" = "La semana está completa";
-"home.imports" = "Te quedan %d de %d importaciones esta semana";
 "add.title" = "Guardar receta";
-"add.sub" = "¿De dónde es la receta?";
 "add.link" = "Pegar enlace";
 "add.link.sub" = "Instagram, TikTok, YouTube o una web";
 "add.link.ready" = "Hay un enlace listo en el portapapeles";
@@ -145,15 +136,12 @@
 "add.link.placeholder" = "https://…";
 "add.link.go" = "Leer receta";
 "add.text" = "Pegar texto";
-"add.text.sub" = "De notas o mensajes";
 "add.text.help" = "Pega la receta completa. Mejor con los títulos “Ingredientes” y “Preparación”.";
 "add.text.go" = "Leer texto";
 "add.text.empty" = "No se han reconocido ingredientes ni pasos en este texto. También puedes escribir la receta a mano.";
 "add.photo" = "Foto de un libro de cocina";
-"add.photo.sub" = "También escrito a mano";
 "add.photo.unsupported" = "La cámara para documentos no está disponible en este dispositivo.";
 "add.screenshot" = "Captura de pantalla";
-"add.screenshot.sub" = "Elige de tus fotos";
 "add.manual" = "Escribir a mano";
 "add.manual.sub" = "Siempre gratis, sin límite";
 "add.remaining" = "Te quedan %d de %d importaciones esta semana. Escribir a mano no cuenta.";
@@ -161,12 +149,7 @@
 "add.reading" = "Leyendo la receta…";
 "review.title" = "Revisar";
 "review.edit" = "Editar receta";
-"review.read" = "Receta leída";
 "review.title.placeholder" = "Título de la receta";
-"review.columns" = "Cantidad · Ingrediente";
-"review.check" = "Revisar";
-"review.unsure.title" = "Lectura dudosa:";
-"review.unsure.many" = "%d líneas: échales un vistazo";
 "review.ingredients.add" = "Añadir ingredientes";
 "review.steps.add" = "Añadir pasos";
 "review.edit.ingredients.hint" = "Una línea por ingrediente, p. ej., “200 g de harina”.";
@@ -175,7 +158,6 @@
 "review.minutes.less" = "5 minutos menos";
 "review.minutes.more" = "5 minutos más";
 "review.book" = "Recetario";
-"review.book.none" = "Ninguno";
 "detail.ingredients" = "Ingredientes";
 "detail.ingredients.none" = "Aún no hay ingredientes.";
 "detail.steps" = "Preparación";
@@ -200,10 +182,10 @@
 "units.us.short" = "EE. UU.";
 "share.servings" = "Para %d raciones";
 "share.source" = "Fuente: %@";
-"share.footer" = "Compartido desde Rezeptheft";
+"share.footer" = "Compartido desde CookTab";
 "cook.step" = "Paso %d de %d";
 "cook.noSteps" = "No hay pasos guardados para esta receta. Los ingredientes están arriba.";
-"cook.screenOn" = "La pantalla se queda encendida";
+"cook.screenOn" = "Pantalla encendida";
 "cook.back" = "Atrás";
 "cook.next" = "Siguiente";
 "cook.done" = "¡Terminado!";
@@ -242,7 +224,6 @@
 "plan.pick.day" = "Día";
 "plan.pick.meal" = "Momento";
 "plan.pick.add" = "Planificar";
-"shop.counts" = "%d por comprar · %d hechos";
 "shop.byAisle" = "por pasillo";
 "shop.byRecipe" = "por receta";
 "shop.week" = "Plan %@";
@@ -252,14 +233,12 @@
 "shop.empty.title" = "La lista está vacía";
 "shop.empty.text" = "Planifica recetas para esta semana: los ingredientes aparecerán aquí, con los repetidos sumados.";
 "shop.empty.button" = "Ir al plan";
-"shop.fromRecipes" = "de %d recetas";
 "shop.check" = "revisar: %@";
 "shop.own" = "Tus artículos";
 "shop.staple" = "Siempre en casa";
 "shop.done" = "Hecho";
 "shop.clearDone" = "Borrar hechos";
 "shop.staples.title" = "Siempre en casa";
-"shop.staples.hidden" = "(oculto)";
 "shop.staples.none" = "Nada todavía. Mantén pulsada una línea para ocultarla.";
 "staples.placeholder" = "p. ej., sal";
 "staples.footer" = "Estos ingredientes nunca aparecen en la lista de la compra.";
@@ -322,13 +301,11 @@
 
 /* Grundstil Bonschiene (14.12.2026) */
 "tab.add" = "Receta";
-"home.week.title" = "Esta semana";
 "home.dateline" = "%1$@ · Semana %2$d";
 "home.day.today" = "hoy";
 "home.day.free" = "libre";
 "home.today.stamp" = "Hoy · %@";
-"home.recipe" = "Receta";
-"home.shop.go" = "A la lista";
+"home.recipe" = "Ver receta";
 "stamp.web" = "Web";
 "stamp.photo" = "Recetario";
 "stamp.screenshot" = "Captura";
@@ -342,9 +319,6 @@
 "plan.add.long" = "Planificar receta";
 "shop.bon.sum" = "%1$d artículos de %2$d recetas · %3$d hechos";
 "shop.sort.a11y" = "Ordenar: %@";
-"review.unsure.stamp" = "Lectura dudosa";
-"review.keep" = "Dejar así";
-"review.amount.add" = "Añadir cantidad";
 "add.sheet.title" = "Añadir una receta";
 "add.link.found" = "Enlace encontrado";
 "add.link.clipboard" = "del portapapeles";
@@ -356,8 +330,8 @@
 "tolist.add" = "Añadir %d ingredientes a la lista";
 "tolist.none" = "Nada seleccionado";
 "tolist.remove" = "Quitar de la lista";
-"detail.toList" = "Añadir a la lista de la compra";
-"detail.toList.done" = "En la lista de la compra: cambiar";
+"detail.toList" = "A la compra";
+"detail.toList.done" = "En la lista";
 "detail.tick.hint" = "Toca para marcar. No se guarda.";
 "shop.listed" = "En la lista sin plan";
 "shop.listed.skipped" = "%d quitados";
@@ -390,18 +364,14 @@
 "plan.shop.update" = "Actualizar la lista de la compra";
 "plan.shop.update.sub" = "%d recetas · solo se añade lo nuevo";
 "cook.exit" = "Salir del modo cocina";
-"cook.screenOn.short" = "Pantalla activa";
 "cook.resumed" = "Retomado en el paso %d";
 "cook.restart" = "Desde el principio";
-"cook.of" = "de %d · se guarda el progreso";
 "shop.store" = "En la tienda";
 "shop.store.hint" = "Muestra un artículo cada vez, en grande, para marcar.";
 "shop.store.list" = "Lista";
 "shop.store.left" = "quedan %d";
 "shop.store.inCart" = "En el carro";
 "shop.noAmount" = "Sin cantidad fija";
-"shop.origin.show" = "Muestra de qué recetas viene el artículo.";
-"shop.origin.hide" = "Vuelve a ocultar las recetas.";
 "shop.undo" = "Deshacer";
 "shop.undo.done" = "%@ marcado";
 "shop.undo.a11y" = "Deshacer la marca de %@";
@@ -418,9 +388,8 @@
 "review.more.lines" = "+ %d ingredientes más";
 
 /* Grundstil „Safranfaden“ (Entwürfe v3) */
-"home.minutes.unit" = "minutos";
 "home.cookNow" = "Cocinar ahora";
-"home.shop.title" = "Compra";
+"home.shop.title" = "Compra de la semana";
 "home.shop.open" = "%d pendientes";
 "add.group.web" = "Desde internet";
 "add.group.image" = "Desde una imagen";
@@ -429,18 +398,30 @@
 "add.oneImport" = "1 importación";
 "review.ask.one" = "1 pregunta";
 "review.ask.many" = "%d preguntas";
-"review.unsure.raw" = "El original solo dice «%@».";
 "review.col.amount" = "Cant.";
 "review.col.unit" = "Unidad";
 "review.col.name" = "Ingrediente";
 "review.noAmount" = "sin cantidad fija · se guarda así";
 "detail.units" = "Unidades";
 "cook.forStep" = "Para este paso";
-"cook.timer.about" = "unos %@";
 "cook.timer.approx" = "tiempo de cocción aproximado";
-"cook.timer.go" = "Iniciar temporizador";
 "plan.shop.view" = "Ver";
 "plan.meals.count" = "%d comidas";
 "shop.summary" = "pendientes · de %d recetas";
-"books.all.sub" = "también sin recetario";
 "books.openAll" = "Abrir las %d";
+
+/* Runde 2: CookTab, Speise-Zeichnungen, Einkauf mit Verzweigung, Rückfragen mit Antwortknöpfen. */
+"home.today.latest" = "Guardada hace poco";
+"home.shop.sub" = "sumada de %d recetas";
+"detail.steps.all" = "Los %d pasos";
+"books.all.count" = "Todas las recetas · %d";
+"books.count" = "%d recetas";
+"books.latest" = "Última: %@";
+"review.ask.size.can" = "¿Cuánto contiene la lata?";
+"review.ask.size.jar" = "¿Cuánto contiene el tarro?";
+"review.ask.size.pack" = "¿Cuánto contiene el paquete?";
+"review.ask.amount" = "¿Qué cantidad?";
+"review.answer.other" = "Otra";
+"review.answer.enter" = "Escribir cantidad";
+"review.answer.unknown" = "No lo sé – guardar sin tamaño";
+"review.answer.noAmount" = "Guardar sin cantidad";
