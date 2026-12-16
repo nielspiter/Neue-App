@@ -52,6 +52,8 @@ struct MoreView: View {
                 .buttonStyle(.plain)
             }
             .scrollContentBackground(.hidden)
+            // Luft unten, damit auch die letzte Gruppe ganz über die Menüleiste geschoben werden kann.
+            .contentMargins(.bottom, 100, for: .scrollContent)
             .wegScreen()
             .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.more"))
@@ -730,7 +732,7 @@ struct FirstSetupView: View {
 
                 // Ohne Randspalte und senkrechte Linie: schlichte Felder auf hellgrauer Fläche, damit klar ist, was einzutragen ist.
                 fieldCaption(T("vehicle.plate")).padding(.top, 32)
-                TextField("", text: $plate, prompt: Text(verbatim: "B AB 123"))
+                TextField("", text: $plate, prompt: Self.prompt(Text(verbatim: "B AB 123")))
                     .font(.system(.title2, design: .default, weight: .semibold))
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
@@ -744,7 +746,7 @@ struct FirstSetupView: View {
                 fieldCaption(T("setup.odo.now")).padding(.top, 24)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     TextField("", value: $odo, format: .number.precision(.fractionLength(0)),
-                              prompt: Text(T("setup.odo.prompt")))
+                              prompt: Self.prompt(Text(T("setup.odo.prompt"))))
                         .font(.system(.title2, design: .default, weight: .semibold).monospacedDigit())
                         .keyboardType(.numberPad)
                         .focused($odoFocus)
@@ -796,22 +798,28 @@ struct FirstSetupView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 32)
-
-                Button { finish() } label: {
-                    HStack(spacing: 10) {
-                        Text(odo.map { T("setup.startWith", $0.odo) } ?? T("setup.create"))
-                            .weg(.button)
-                            .multilineTextAlignment(.center)
-                    }
-                }
-                .buttonStyle(WegButtonStyle(kind: .block))
-                .padding(.top, 16)
             }
             .wegMargin()
             .padding(.top, 24)
-            .padding(.bottom, 32)
+            .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
+        // Weiter-Knopf fest unten, damit er ohne Scrollen erreichbar ist (gleiche Aktion wie bisher).
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button { finish() } label: {
+                HStack(spacing: 10) {
+                    Text(odo.map { T("setup.startWith", $0.odo) } ?? T("setup.create"))
+                        .weg(.button)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .buttonStyle(WegButtonStyle(kind: .block))
+            .wegMargin()
+            .padding(.top, 12)
+            .padding(.bottom, 12)
+            .background(W.bg)
+            .wegTopFade()
+        }
         .wegScreen()
         .onAppear {
             if let vehicle = store.activeVehicle {
@@ -825,6 +833,11 @@ struct FirstSetupView: View {
             if home.isEmpty { home = store.places.first { $0.role == .home }?.address ?? "" }
             if work.isEmpty { work = store.places.first { $0.role == .work }?.address ?? "" }
         }
+    }
+
+    /// Platzhalter: kleiner und leichter als der eingegebene Wert, in ruhigem Grau mit ausreichendem Kontrast.
+    private static func prompt(_ text: Text) -> Text {
+        text.font(.system(.title3, design: .default, weight: .regular)).foregroundColor(W.mute)
     }
 
     private func fieldTitle(_ text: String) -> some View {
