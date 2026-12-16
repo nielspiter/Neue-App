@@ -1,10 +1,10 @@
 {
  "id": "schwangerschaft",
- "stand": "Neue Testversion „Trinota“ (helles Aussehen, verbessert nach Prüfung mit echten Bildschirmfotos) ist auf TestFlight.",
+ "stand": "Konto 1 wieder zuständig. App „Trinota“ im hellen Aussehen (Design-Standard) auf TestFlight. Astra-Urteil zum Design steht aus: Astra hat kein Guthaben.",
  "stand_datum": "2026-12-14",
  "ampel": "gruen",
  "fortschritt": 70,
- "naechstes": "Übrige Bildschirme im neuen Aussehen bauen, Astra-Urteil einarbeiten, neue Testversion",
+ "naechstes": "Astra-Blindtest (sobald Guthaben da), Einwände einbauen; danach Bildschirmfotos in 8 Sprachen und neue Testversion",
  "niels_muss": [
   "Wenn Sie mögen: Testversion „Trinota“ (neues helles Aussehen) in TestFlight ansehen – nichts zu entscheiden"
  ],
@@ -518,6 +518,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-16",
+   "text": "Konto 1 wieder Besitzer; Design nach Standard fertig, Astra-Prüfung wegen fehlendem Guthaben blockiert."
+  },
+  {
    "datum": "2026-12-14",
    "text": "App-Store-Texte in 8 Sprachen, Datenschutzseite ergänzt."
   },
@@ -542,6 +546,7 @@
    "text": "Gestartet; Leitbild und Soll fertig; Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-14T15:45:00Z",
- "von": "1 App-Programmierung › Schwangerschaft"
+ "aktualisiert": "2026-12-16T11:55:00Z",
+ "von": "1 App-Programmierung › Schwangerschaft",
+ "besitzer": "Konto 1"
 }
