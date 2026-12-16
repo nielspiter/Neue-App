@@ -29,7 +29,9 @@ enum AppRecipe {
             paywall: .spotlight,
             discovery: .beam,
             captureFrame: .corners,
-            roadmap: .stepper
+            roadmap: .stepper,
+            // Entwurf „Wertklammer“ (v3, Profil): Karte mit Zahl der freien Schätzungen, Balken und Abo-Knopf ganz oben.
+            profile: .card
         )
     )
 
