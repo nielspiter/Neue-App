@@ -296,7 +296,7 @@
    "titel": "Nachbesserung bei 30/45/75 Videos: Funktionen, Bedienwege, Designvorlagen, Platz 1 erneut prüfen (Claude + Astra, bis 3 Runden)",
    "status": "laeuft",
    "datum": "2026-12-16",
-   "ergebnis": "Bei 46 Videos: Abgleich fertig, 3 von 10 Verbesserungen gebaut; Astra-Gegenprüfung offen.",
+   "ergebnis": "Bei 46 Videos: Abgleich fertig, 4 von 10 Verbesserungen gebaut (inkl. Senden per Mail); Astra-Gegenprüfung offen.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/nachbesserung-46-videos.md",
    "stunden": 4
   },
@@ -633,6 +633,14 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Testversion 1.0.0 (6) auf TestFlight",
+   "art": "Testversion",
+   "version": "1.0.0 (6)",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49890283238",
+   "beschreibung": "Neu: Rechnung direkt per E-Mail senden (Kundenadresse vorbelegt, danach automatisch „gesendet“)."
+  },
+  {
    "titel": "Testversion 1.0.0 (5) auf TestFlight",
    "art": "Testversion",
    "version": "1.0.0 (5)",
@@ -776,6 +784,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "Direkt per E-Mail senden; Testversion 1.0.0 (6)."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Nachbesserung nach 46 Videos: Bezahlt mit einem Tipp, XRechnung je Kunde, Nummern nie doppelt; Testversion 1.0.0 (5)."
   },
   {
@@ -839,7 +851,7 @@
   "Apps/Handfest/UEBERGABE.md",
   "koordination/entscheidungen/handfest.md"
  ],
- "aktualisiert": "2026-12-16T19:25:00Z",
+ "aktualisiert": "2026-12-16T20:20:00Z",
  "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
  "besitzer": {
   "konto": "Konto 2",
