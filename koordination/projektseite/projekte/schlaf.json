@@ -16,8 +16,8 @@
  },
  "zustaendig": "Konto 1 (Besitzer ab 16.12. 11:00), Konto 2 unterstützt",
  "ampel": "gruen",
- "fortschritt": 65,
- "stand": "Design nach Projektstandard eingebaut (hell, Akzent Nachtlicht-Bernstein), Name Tintono, Prüflauf grün. TestFlight scheitert nur am fehlenden App-Eintrag bei Apple (Frage schlaf-appstore-eintrag). Bildschirmfotos der Bernstein-Fassung laufen.",
+ "fortschritt": 70,
+ "stand": "Design nach Projektstandard (hell, Bernstein) gebaut und auf Bildschirmfotos geprüft; Name Tintono. TestFlight wartet nur auf den App-Eintrag bei Apple (Frage schlaf-appstore-eintrag).",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild (ohne Messung) gebaut; Compiler-Prüfung läuft.",
  "naechstes": "Bildschirmfotos prüfen; sobald der App-Eintrag da ist: TestFlight.",
@@ -536,6 +536,14 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Bildschirmfotos Tintono (Bernstein, 8 Sprachen)",
+   "art": "Bildschirme",
+   "version": "1.0 (Bernstein)",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild/docs/screenshots",
+   "beschreibung": "Nacht, Morgen-Eintrag, Tagebuch, Verlauf, Ich, Nachtbildschirm, Bezahlseite; auch Französisch/Polnisch"
+  },
+  {
    "titel": "Leitbild Sleep Cycle",
    "art": "Analyse",
    "version": "1",
@@ -601,6 +609,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "Bildschirmfotos der Bernstein-Fassung geprüft; kleine Korrektur (Systemmeldung auf Fotos)."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Konto 1 wieder Besitzer; TestFlight-Fehler geklärt (App-Eintrag fehlt); Bildschirmfotos der Bernstein-Fassung gestartet."
   },
   {
@@ -630,7 +642,7 @@
    "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild"
   }
  ],
- "aktualisiert": "2026-12-16 12:35",
+ "aktualisiert": "2026-12-16 13:30",
  "von": "1 App-Programmierung › Schlaf-Tagebuch (Konto 1)",
  "besitzer": "Konto 1"
 }
