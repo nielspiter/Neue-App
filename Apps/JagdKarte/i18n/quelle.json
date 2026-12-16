@@ -1187,14 +1187,6 @@
   "de": "Tippe auf die neue Stelle von „%@“.",
   "en": "Tap the new spot for “%@”."
  },
- "me.season": {
-  "de": "Stück im Jagdjahr %@",
-  "en": "Harvested in season %@"
- },
- "me.season.sightings": {
-  "de": "Sichtungen: %d",
-  "en": "Sightings: %d"
- },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
   "en": "VentoMap shows your location on the map and uses it for new entries. It is saved on your iPhone only."

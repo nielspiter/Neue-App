@@ -38,3 +38,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 16.12.2026 ~21:00 · Konto 1 (Besitzer) · Plan Runde 3 Nr. 5 · Texte menschlicher: „1 Sitz passt heute“ / „Heute passt kein Sitz“ / „%d Sitze passen heute“; Hektar ohne „etwa“ (8 Sprachen).
 - 16.12.2026 ~22:00 · Konto 1 (Besitzer) · Plan Runde 3 Nr. 3 · Strecke: Aufschlüsselung je Wildart als kleine Zählfelder (z. B. „Rehbock 2“) statt grauem Fließtext. Prüflauf gestartet.
 - 16.12.2026 ~23:00 · Konto 1 (Besitzer) · Plan Runde 3 Nr. 2 · Abschuss: weidmännischer Name groß oben mit Ort darunter (statt kleiner Zeile im Abschnitt Geschlecht/Alter).
+- 16.12.2026 ~23:50 · Konto 1 (Besitzer) · Plan Runde 3 Nr. 4 · Ich: Jahresbilanz wieder entfernt (doppelt zu Strecke, Blindtest), Sicherung erstellen/einlesen als eine Zeile.

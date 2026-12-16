@@ -296,5 +296,3 @@
 "move.button" = "Verschieben";
 "move.title" = "Einrichtung verschieben";
 "move.hint" = "Tippe auf die neue Stelle von „%@“.";
-"me.season" = "Stück im Jagdjahr %@";
-"me.season.sightings" = "Sichtungen: %d";

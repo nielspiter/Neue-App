@@ -296,5 +296,3 @@
 "move.button" = "Przesuń";
 "move.title" = "Przesuń urządzenie";
 "move.hint" = "Dotknij nowego miejsca dla „%@”.";
-"me.season" = "Pozyskane w sezonie %@";
-"me.season.sightings" = "Obserwacje: %d";

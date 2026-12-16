@@ -296,5 +296,3 @@
 "move.button" = "Sposta";
 "move.title" = "Sposta struttura";
 "move.hint" = "Tocca il nuovo punto per «%@».";
-"me.season" = "Capi abbattuti nella stagione %@";
-"me.season.sightings" = "Avvistamenti: %d";

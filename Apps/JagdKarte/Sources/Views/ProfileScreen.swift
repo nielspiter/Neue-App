@@ -26,7 +26,6 @@ struct ProfileScreen: View {
     var body: some View {
         NavigationStack {
             Form {
-                seasonSection
                 Section(T("me.section.reviere")) {
                     ForEach(reviere) { r in
                         Button {
@@ -66,11 +65,19 @@ struct ProfileScreen: View {
                     Picker(T("me.region"), selection: $regionRaw) {
                         ForEach(HuntingRegion.allCases) { Text($0.title).tag($0.rawValue) }
                     }
-                    ShareLink(item: Backup.json(reviere: reviere, facilities: facilities, harvests: harvests, sightings: sightings),
-                              preview: SharePreview(T("me.backup.name"))) {
-                        Label(T("me.backup"), systemImage: "square.and.arrow.up")
+                    // Runde 3, Nr. 4: Sicherung als eine Zeile mit zwei Knöpfen.
+                    HStack {
+                        ShareLink(item: Backup.json(reviere: reviere, facilities: facilities, harvests: harvests, sightings: sightings),
+                                  preview: SharePreview(T("me.backup.name"))) {
+                            Label(T("me.backup"), systemImage: "square.and.arrow.up").lineLimit(1).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        Button { importing = true } label: {
+                            Label(T("me.import"), systemImage: "square.and.arrow.down").lineLimit(1).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
                     }
-                    Button { importing = true } label: { Label(T("me.import"), systemImage: "square.and.arrow.down") }
+                    .minimumScaleFactor(0.8)
                 } header: {
                     Text(T("me.section.hunt"))
                 } footer: {
@@ -128,26 +135,6 @@ struct ProfileScreen: View {
                 }
                 Button(T("common.cancel"), role: .cancel) { renaming = nil }
             }
-        }
-    }
-
-    /// Jahresbilanz oben (Blindtest Runde 2, Nr. 5): Strecke des laufenden Jagdjahres groß und leicht, Sichtungen klein daneben.
-    private var seasonSection: some View {
-        let start = HuntingYear.startYear(of: Date())
-        let range = HuntingYear.range(startYear: start)
-        let pieces = harvests.filter { range.contains($0.date) }.count
-        let seen = sightings.filter { range.contains($0.date) }.reduce(0) { $0 + $1.count }
-        return Section {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text("\(pieces)").font(JKFont.display(56)).monospacedDigit()
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("me.season", HuntingYear.title(startYear: start))).jkRole(.bodyStrong)
-                    Text(T("me.season.sightings", seen)).jkRole(.note).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.vertical, 6)
-            .accessibilityElement(children: .combine)
         }
     }
 

@@ -294,8 +294,6 @@
  "sit.lightUntil": "Luz de tiro hasta",
  "sit.remaining": "quedan %@",
  "map.fitShort": "Hoy encajan %d puestos",
- "me.season": "Capturas en la temporada %@",
- "me.season.sightings": "Avistamientos: %d",
  "map.fitOne": "Hoy encaja 1 puesto",
  "map.fitNone": "Hoy no encaja ningún puesto",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap muestra tu ubicación en el mapa y la usa para nuevas entradas. Solo se guarda en tu iPhone.",
