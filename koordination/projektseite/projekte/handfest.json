@@ -574,9 +574,9 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos, Datenschutzangaben in 8 Sprachen",
-   "status": "offen",
-   "datum": "2027-01-05",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-16",
+   "ergebnis": "Store-Texte in 8 Sprachen gegengelesen, Bildschirmfotos v2 fertig (deutsch); Fotos je Sprache und Datenschutzangaben folgen.",
    "link": "",
    "stunden": 6
   },
@@ -632,6 +632,16 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Bildschirmfotos v2 (16 Stück, hell und dunkel)",
+   "art": "Bildschirme",
+   "version": "v2",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/handfest-erechnung/docs/screenshots",
+   "repo_pfad": "docs/screenshots/Handfest-*.jpg",
+   "zweig": "claude/handfest-erechnung",
+   "beschreibung": "Neue Bildschirmfotos der App Metriva für den App Store."
+  },
   {
    "titel": "Testversion 1.0.0 (4) auf TestFlight",
    "art": "Testversion",
@@ -748,6 +758,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "Bildschirmfotos v2 (16 Stück) erstellt."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "E-Rechnungen mit Prüfprogramm geprüft (Fehler behoben); Store-Texte gegengelesen; Testversion 1.0.0 (4) auf TestFlight."
   },
   {
@@ -803,7 +817,7 @@
   "Apps/Handfest/UEBERGABE.md",
   "koordination/entscheidungen/handfest.md"
  ],
- "aktualisiert": "2026-12-16T14:30:00Z",
+ "aktualisiert": "2026-12-16T18:15:00Z",
  "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
  "besitzer": {
   "konto": "Konto 2",
