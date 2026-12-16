@@ -200,3 +200,7 @@
 "detail.expected.unknown" = "Data sconosciuta";
 "detail.source.carrier" = "Secondo %@ · controllato %@";
 "detail.source.user" = "Inserito da te · %@";
+"me.plan.count" = "%d di %d spedizioni attive (gratis)";
+"me.plan.free" = "Un posto si libera appena una spedizione viene consegnata o eliminata.";
+"me.plan.full" = "Tutti i posti occupati. Uno si libera alla consegna di una spedizione, oppure illimitati con Plus.";
+"me.plan.see" = "Vedi Plus";

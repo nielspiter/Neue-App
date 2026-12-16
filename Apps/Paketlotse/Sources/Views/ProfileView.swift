@@ -5,6 +5,7 @@ import PhotoCore
 /// „Ich“: Zahlen, Einstellungen (Sprache, Erinnerungen, Aussehen), Datenblatt; Abo, Datenschutz, Hilfe und Rechtliches
 /// kommen aus dem Kern (`CoreSettingsView`).
 struct ProfileView: View {
+    @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Query private var shipments: [Shipment]
     @Query private var returns: [ReturnCase]
@@ -23,6 +24,7 @@ struct ProfileView: View {
                         stat(returns.filter { $0.phase != .done }.count, T("me.returns"))
                     }
                     .padding(.vertical, 6)
+                    if !core.purchases.hasAccess { planRow }
                 } header: {
                     Text(T("tab.me")).font(.largeTitle.weight(.heavy)).foregroundStyle(.primary).textCase(nil)
                 }
@@ -62,6 +64,24 @@ struct ProfileView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
         }
+    }
+
+    /// Gratis-Stand in Klartext (Astra Runde 1, Punkt 6): „4 von 5 aktiven Sendungen“, wann ein Platz frei wird, „Plus ansehen“.
+    private var planRow: some View {
+        let open = shipments.filter(\.isOpen).count
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(T("me.plan.count", min(open, Ledger.freeOpenShipments), Ledger.freeOpenShipments))
+                .font(Typo.text(16, .semibold, .headline)).foregroundStyle(Palette.ink)
+            ProgressView(value: Double(min(open, Ledger.freeOpenShipments)), total: Double(Ledger.freeOpenShipments))
+                .tint(open >= Ledger.freeOpenShipments ? Palette.signal : Palette.accent)
+            Text(T(open >= Ledger.freeOpenShipments ? "me.plan.full" : "me.plan.free"))
+                .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+            Button(T("me.plan.see")) { core.isPaywallPresented = true }
+                .font(Typo.text(15, .semibold, .subheadline))
+                .foregroundStyle(Palette.accent)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .contain)
     }
 
     private func stat(_ n: Int, _ label: String) -> some View {

@@ -84,7 +84,7 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
   (5) fragen/paket-entwuerfe-v2.json (vorab freigegeben) schreiben.
 
 ## Stand 16.12.2026 12:45 Wien (Konto 1, Besitzer) – HIER WEITERMACHEN
-- Bau-Liste Punkt 3 (Detail) gebaut; Prüflauf 49785083669 grün (Bau + Tests). Offen aus der Bau-Liste: 6 Ich, 9 Zackenrand/Begriffe; aus Runde 2: Erinnerungen bearbeiten, mehr Luft oben.
+- Bau-Liste Punkt 3 (Detail) gebaut; Prüflauf 49785083669 grün (Bau + Tests). Punkt 6 Ich 13:25 gebaut. Offen aus der Bau-Liste: 9 Zackenrand/Begriffe; aus Runde 2: Erinnerungen bearbeiten, mehr Luft oben.
 - Astra Runde 3 `frage-design-paket-leicht-3` wartet in der Schlange (cznay1 anfrage.txt Zeile 485) → Ergebnis einarbeiten, `fragen/paket-entwuerfe-v2.json`, App-Symbol Pakuno.
 - TestFlight wartet weiter auf den App-Eintrag (Frage `paket-appstore-eintrag`).
 

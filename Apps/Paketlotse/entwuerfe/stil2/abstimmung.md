@@ -19,7 +19,7 @@ Bericht: `docs/qualitaet/gegenlesen/frage-design-paket-1.md` (cznay1). Kandidat 
    „Abgeholt“ im Vollbild. Produktrisiko (DHL dynamische Codes) in SOLL.md vermerken.
 5. [gebaut 14.12. 21:25, Konto 1] Retouren: Frist-Lineale raus; zwei Summen („noch zurückzuschicken“ / „Erstattung ausstehend“); Zustände geplant → abgeschickt → angekommen → erstattet;
    je Vorgang die nächste Handlung („Bis Freitag abschicken“ / „Erstattung prüfen“); Rückgabefrist ≠ Erstattungsfrist; Teilerstattung.
-6. Ich: „4 von 5 aktiven Sendungen“ + wann ein Platz frei wird; „Plus ansehen“/„Abo verwalten“; „Datenschutz“ statt „Datenblatt“, „Einstellungen“ statt „Ihr Lotse“.
+6. [gebaut 16.12. 13:25, Konto 1] Ich: „4 von 5 aktiven Sendungen“ + wann ein Platz frei wird; „Plus ansehen“/„Abo verwalten“; „Datenschutz“ statt „Datenblatt“, „Einstellungen“ statt „Ihr Lotse“.
 7. Einstieg: Titel „Heute geliefert. Rechtzeitig abgeholt.“; ehrlicher Datensatz („Ohne Konto. Deine Paketliste bleibt auf diesem iPhone.“ – Ansprache an App anpassen);
    Gratisgrenze nennen; „Paket hinzufügen“.
 8. Plus: kompaktes Aktionsblatt von unten (Scannen, Einfügen prominent), Schließen eindeutig, keine Kürzel SCAN/TEXT; Tab-Name einheitlich „Retouren“.

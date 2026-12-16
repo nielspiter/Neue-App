@@ -200,3 +200,7 @@
 "detail.expected.unknown" = "Date unknown";
 "detail.source.carrier" = "According to %@ · checked %@";
 "detail.source.user" = "Entered by you · %@";
+"me.plan.count" = "%d of %d active shipments (free)";
+"me.plan.free" = "A slot frees up as soon as a shipment is delivered or deleted.";
+"me.plan.full" = "All slots used. One frees up when a shipment is delivered – or go unlimited with Plus.";
+"me.plan.see" = "See Plus";
