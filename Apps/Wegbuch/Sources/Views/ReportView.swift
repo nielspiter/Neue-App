@@ -67,8 +67,15 @@ struct ReportView: View {
                 }
                 .wegMargin()
                 .padding(.top, 16)
-                // Luft über der Menüleiste, damit die Knöpfe und der Hinweis ganz sichtbar sind.
-                .padding(.bottom, 48)
+                // Luft über der Menüleiste: auch die letzte Karte und der Hinweis lassen sich ganz darüber schieben.
+                .padding(.bottom, 100)
+            }
+            // Karten laufen über der Menüleiste weich aus statt mit harter Kante.
+            .overlay(alignment: .bottom) {
+                LinearGradient(colors: [W.bg.opacity(0), W.bg], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 20)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
             .wegScreen()
             .toolbar(.hidden, for: .navigationBar)

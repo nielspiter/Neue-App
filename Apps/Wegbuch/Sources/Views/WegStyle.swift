@@ -433,6 +433,18 @@ extension View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .wegFrame()
     }
+
+    /// Weicher Übergang in die Grundfarbe direkt über einer festen unteren Leiste, damit darunter laufende Karten
+    /// nicht mit harter Kante hervorschauen. Zeichnet über dem oberen Rand der Leiste und fängt keine Tipps ab.
+    func wegTopFade(height: CGFloat = 24) -> some View {
+        background(alignment: .top) {
+            LinearGradient(colors: [W.bg.opacity(0), W.bg], startPoint: .top, endPoint: .bottom)
+                .frame(height: height)
+                .offset(y: -height)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
 }
 
 /// Markenzeichen „Kilometerstein“ (Runde 3): eine Reihe schlanker, gerundeter Kapseln. Kobalt = erledigt bzw. Tag mit

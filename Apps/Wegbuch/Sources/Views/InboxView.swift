@@ -90,6 +90,8 @@ struct InboxView: View {
                     if !store.pending.isEmpty { undoBar(edge) }
                     if !open.isEmpty { bottomBar(open, edge: edge) }
                 }
+                // Karten der Liste laufen weich aus, statt mit harter Kante über dem Knopf hervorzuschauen.
+                .wegTopFade(height: open.isEmpty && store.pending.isEmpty ? 0 : 24)
             }
             .wegScreen()
             .toolbar(.hidden, for: .navigationBar)
@@ -446,7 +448,8 @@ struct InboxView: View {
         }
         .padding(.horizontal, edge)
         .padding(.top, 12)
-        .padding(.bottom, 8)
+        // Mehr Luft über der Menüleiste.
+        .padding(.bottom, 20)
         .background(W.bg)
     }
 
