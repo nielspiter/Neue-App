@@ -8,7 +8,20 @@ import PhotoCore
 struct SendView: View {
     @Environment(BillingStore.self) private var store
     let documentID: UUID
-    @AppStorage("handfest.sendXRechnung") private var withXRechnung = true
+    /// XRechnung je Rechnung statt eines Schalters für alle (Abgleich mit 46 Videos): ohne eigene Wahl an, wenn der Kunde
+    /// eine Firma oder Behörde ist (USt-IdNr. oder Käuferreferenz), sonst aus. Privatkunden brauchen nur das PDF.
+    private var withXRechnung: Bool {
+        guard let doc = store.document(documentID) else { return false }
+        return doc.wantsEInvoice ?? EInvoiceDefault.suggested(for: doc)
+    }
+
+    private var withXRechnungBinding: Binding<Bool> {
+        Binding(get: { withXRechnung }, set: { on in
+            guard var doc = store.document(documentID) else { return }
+            doc.wantsEInvoice = on
+            store.save(doc)
+        })
+    }
     @State private var files: [URL] = []
     @State private var pdfOnly: [URL] = []
     @State private var showPreview = false
@@ -213,7 +226,7 @@ struct SendView: View {
 
             if isInvoice {
                 divider
-                Toggle(T("send.xrechnung.attach"), isOn: $withXRechnung)
+                Toggle(T("send.xrechnung.attach"), isOn: withXRechnungBinding)
                     .tint(AppRecipe.ink)
                     .foregroundStyle(Palette.ink)
                     .padding(.vertical, 12)

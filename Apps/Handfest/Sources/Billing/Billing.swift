@@ -178,6 +178,8 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
     var convertedFrom: UUID?
     var photoFileNames: [String] = []
     var hasSignature = false
+    /// XRechnung beilegen? `nil` = noch nicht gewählt, dann `EInvoiceDefault.suggested`.
+    var wantsEInvoice: Bool?
     /// Nur bei Angeboten: angenommen oder abgelehnt (nil = noch offen).
     var decision: OfferDecision?
     /// Firmendaten zum Zeitpunkt des Versands (Astra Runde 2): ausgestellte Dokumente ändern sich nicht mehr,
@@ -319,5 +321,12 @@ enum Checklist {
 
     static func readyForEInvoice(_ doc: BillingDocument, company: Company) -> Bool {
         check(doc, company: company).allSatisfy(\.ok)
+    }
+}
+
+/// Vorschlag, ob einer Rechnung eine XRechnung beiliegt: bei Firmen und Behörden ja, bei Privatkunden nein.
+enum EInvoiceDefault {
+    static func suggested(for doc: BillingDocument) -> Bool {
+        doc.kind.isInvoice && (!doc.buyerReference.isEmpty || !doc.customer.vatID.isEmpty)
     }
 }

@@ -53,6 +53,15 @@ struct DocumentEditorView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if value.kind == .offer { offerActions(value).padding(.bottom, 16) }
+                // Abgleich mit 46 Videos: Zahlung mit einem Tipp oben statt unten in „Zahlungen“ (wie beim Leitbild).
+                if value.kind.isInvoice, value.sentAt != nil, value.totals.dueCents > 0 {
+                    Button(T("pay.full")) {
+                        store.markPaid(value.id)
+                        self.doc = store.document(value.id)
+                    }
+                    .buttonStyle(OutlinePillStyle())
+                    .padding(.bottom, 16)
+                }
                 customerCard(doc)
                 itemsBlock(doc)
                 photoButton

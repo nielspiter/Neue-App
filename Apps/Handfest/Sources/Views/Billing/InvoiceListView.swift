@@ -181,6 +181,7 @@ struct InvoiceListView: View {
             }
             .onTapGesture { navigator.invoicePath.append(DocRoute(id: doc.id)) }
             .accessibilityAddTraits(.isButton)
+            .contextMenu { paidAction(doc) }
         case .paid:
             NavigationLink(value: DocRoute(id: doc.id)) {
                 LedgerRow(title: name,
@@ -195,6 +196,15 @@ struct InvoiceListView: View {
                           showsDivider: !isLast)
             }
             .buttonStyle(.plain)
+            .contextMenu { paidAction(doc) }
+        }
+    }
+
+    /// Langer Druck auf eine offene Rechnung: als bezahlt markieren (Abgleich mit 46 Videos, 2 Tipps wie beim Leitbild).
+    @ViewBuilder
+    private func paidAction(_ doc: BillingDocument) -> some View {
+        if doc.sentAt != nil, doc.totals.dueCents > 0 {
+            Button(T("pay.full"), systemImage: "checkmark.circle") { store.markPaid(doc.id) }
         }
     }
 

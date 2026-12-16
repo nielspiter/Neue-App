@@ -126,4 +126,16 @@ final class BillingTests: XCTestCase {
         let xml2 = XRechnungCII.xml(for: invoice(), company: noVAT)
         XCTAssertTrue(xml2.contains("<ram:SellerTradeParty><ram:ID>143/123/45678</ram:ID>") || xml2.contains("<ram:ID>143/123/45678</ram:ID>"))
     }
+
+    func testEInvoiceSuggestedOnlyForBusinessCustomers() {
+        var d = invoice()
+        XCTAssertTrue(EInvoiceDefault.suggested(for: d))      // Käuferreferenz vorhanden
+        d.buyerReference = ""
+        XCTAssertFalse(EInvoiceDefault.suggested(for: d))     // Privatkunde ohne Kennung
+        d.customer.vatID = "DE999999999"
+        XCTAssertTrue(EInvoiceDefault.suggested(for: d))
+        d.wantsEInvoice = false
+        XCTAssertEqual(d.wantsEInvoice ?? EInvoiceDefault.suggested(for: d), false)
+    }
 }
+
