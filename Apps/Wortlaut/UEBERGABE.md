@@ -8,6 +8,7 @@
 - Astra-Läufe (gegenlesen.yml) zuletzt rot; frage-design-wortlaut-4 noch offen.
 - 16.12. ~17:25: Store-Texte 8 Sprachen (`docs/store-texte.md`). Store-Fotos (`screenshots.txt`, store-<sprache>-1..5) nach Fix c4cc9895 (Beispieldaten je Sprache, Suche „Brandt“, keine Freigrenze-Zeile) neu: Lauf 49818416492 auf 1 Mac nach 75 min abgebrochen → neu mit 3 Macs: 49844786119 (`teile=3`). Fotos danach prüfen.
 - 16.12. ~19:40: 40 Store-Fotos da und geprüft; 4 Fehler behoben (Commit 2177405b: Aufnahme zeigte immer „Deutsch“, fr-3 ohne Abschrift, „1 pasajes“, ES-Reiter getrennt → „Charlas“). Nach grüner CI Fotos neu: screenshots.yml mit auswahl=store-, teile=3, apps=Wortlaut (Eingaben als inputs[...]).
+- 16.12. ~22:45: Alle 40 Store-Fotos neu und geprüft (4 Fehler weg). Rest: Datum im Gespräch war deutsch („Mi.“) → Commit c3bb84e8 (alle Datumsangaben in App-Sprache), Fotos danach in 3 Gruppen neu (Auswahl → immer nur 1 Mac; zwei Läufe auf demselben Zweig brechen sich gegenseitig ab).
 - Nächstes: Store-Fotos neu prüfen, Name Fonotinta (Markenprüfung) in App einsetzen, sobald freigegeben.
 
 ## Teil 3 (Wecker, 15.12. ~02:45 Wien) – Nachtrag, weil Teil 4 im Nutzungslimit ist (kein eigener Wecker)
