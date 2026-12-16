@@ -16,7 +16,7 @@
 "lift.howto.incline_db_press.1" = "Règle le banc à environ 30 à 45 degrés et tiens les haltères à hauteur d'épaules.";
 "lift.howto.incline_db_press.2" = "Pousse-les vers le haut en les rapprochant légèrement au-dessus du haut de la poitrine.";
 "lift.howto.incline_db_press.3" = "Redescends lentement à hauteur d'épaules.";
-"lift.howto.incline_db_press.mistake" = "Régler le banc si raide que les épaules font tout le travail.";
+"lift.howto.incline_db_press.mistake" = "Régler le banc trop incliné, si bien que les épaules font tout le travail.";
 "lift.howto.db_fly.1" = "Allonge-toi sur le banc, haltères au-dessus de la poitrine, coudes légèrement fléchis.";
 "lift.howto.db_fly.2" = "Ouvre les bras en un large arc jusqu'à sentir un étirement dans la poitrine.";
 "lift.howto.db_fly.3" = "Ramène les haltères au-dessus de la poitrine par le même arc.";
@@ -150,7 +150,7 @@
 "lift.howto.squat.3" = "Descends aussi bas que possible avec le dos neutre, genoux dans l'axe des pieds.";
 "lift.howto.squat.4" = "Pousse sur tout le pied pour revenir debout.";
 "lift.howto.squat.mistake" = "Laisser les genoux rentrer vers l'intérieur.";
-"lift.howto.squat.safety" = "Fais-le dans un rack avec les barres de sécurité juste sous ton point le plus bas.";
+"lift.howto.squat.safety" = "Fais tes squats dans un rack avec les barres de sécurité juste sous ton point le plus bas.";
 "lift.howto.front_squat.1" = "Barre sur l'avant des épaules, coudes hauts.";
 "lift.howto.front_squat.2" = "Descends en gardant le buste droit.";
 "lift.howto.front_squat.3" = "Pousse pour revenir debout.";
