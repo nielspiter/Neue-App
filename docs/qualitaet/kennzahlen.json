@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-30 13:49 UTC",
+ "stand": "2026-12-16 11:59 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -62,7 +62,7 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.699,
+    "aehnlichkeit_bild": 0.68,
     "aehnlichkeit_text": 0.008
    }
   },
@@ -208,7 +208,7 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.652,
+    "aehnlichkeit_bild": 0.66,
     "aehnlichkeit_text": 0.003
    }
   },
@@ -256,8 +256,8 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.699,
-    "aehnlichkeit_text": 0.013
+    "aehnlichkeit_bild": 0.695,
+    "aehnlichkeit_text": 0.001
    }
   },
   "Gruenteller": {
@@ -888,7 +888,7 @@
     "ohne_beschriftung": 0,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": 0.785,
-    "aehnlichkeit_text": 0.005
+    "aehnlichkeit_text": 0.004
    }
   },
   "Zutatenklar": {
