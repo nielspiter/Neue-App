@@ -54,7 +54,7 @@
 "plan.how.3" = "Rilascialo o tienilo, poi annota acqua ed esca.";
 "plan.cta" = "Apri il mio diario";
 "paywall.headline" = "Ogni cattura riconosciuta e misurata";
-"paywall.sub" = "Riconoscimento delle specie, stime delle dimensioni e controlli della misura minima senza limiti.";
+"paywall.sub" = "Senza abbonamento riconosci 3 catture gratis, senza scadenza. Con l'abbonamento riconosci con la foto fino a %d catture al giorno e %d al mese. La registrazione senza foto e il verdetto non hanno limiti.";
 "paywall.b.scans" = "Riconoscere le specie";
 "paywall.b.rules" = "Verdetto dalla tabella ufficiale";
 "paywall.b.log" = "Diario con acqua ed esca";
@@ -485,3 +485,12 @@
 "waters.baits.row" = "%@ · %@ (%d catture)";
 "waters.route" = "Percorso in Mappe";
 "waters.route.hint" = "Luogo approssimativo dalle tue catture qui (arrotondato a circa 1 km).";
+"paywall.b.scans.cap" = "fino a %d/giorno";
+"paywall.unlimited.local" = "senza limiti";
+"cap.hint" = "Oggi ancora %d riconoscimenti con la foto";
+"cap.hint.one" = "Oggi ancora 1 riconoscimento con la foto";
+"cap.title" = "Limite equo raggiunto";
+"cap.reached.day" = "I %d riconoscimenti con la foto di oggi sono esauriti. Domani puoi continuare. Fino ad allora registra le catture senza foto, con il verdetto dalla tabella.";
+"cap.reached.month" = "I %d riconoscimenti con la foto di questo mese sono esauriti. Puoi continuare dal 1° del mese prossimo. Fino ad allora registra le catture senza foto, con il verdetto dalla tabella.";
+"cap.reached.trial" = "I %d riconoscimenti con la foto della settimana di prova sono esauriti. Con l'abbonamento puoi continuare dopo la settimana di prova. Fino ad allora registra le catture senza foto, con il verdetto dalla tabella.";
+"cap.stillWorks" = "Diario, record, orari di abboccata e lista delle catture funzionano come sempre. Il conteggio avviene solo su questo iPhone.";

@@ -54,7 +54,7 @@
 "plan.how.3" = "Terugzetten of houden, noteer daarna water en aas.";
 "plan.cta" = "Mijn logboek openen";
 "paywall.headline" = "Elke vangst herkend en gemeten";
-"paywall.sub" = "Onbeperkt soorten herkennen, lengte schatten en minimummaat controleren.";
+"paywall.sub" = "Zonder abonnement laat je 3 vangsten gratis herkennen, zonder einddatum. Met een abonnement laat je per foto tot %d vangsten per dag en %d per maand herkennen. Noteren zonder foto en het oordeel hebben geen grens.";
 "paywall.b.scans" = "Soort herkennen";
 "paywall.b.rules" = "Oordeel uit de officiële tabel";
 "paywall.b.log" = "Logboek met water en aas";
@@ -485,3 +485,12 @@
 "waters.baits.row" = "%@ · %@ (%d vangsten)";
 "waters.route" = "Route in Kaarten";
 "waters.route.hint" = "Geschatte plek uit je vangsten hier (afgerond op ongeveer 1 km).";
+"paywall.b.scans.cap" = "tot %d/dag";
+"paywall.unlimited.local" = "geen grens";
+"cap.hint" = "Vandaag nog %d herkenningen per foto";
+"cap.hint.one" = "Vandaag nog 1 herkenning per foto";
+"cap.title" = "Eerlijke grens bereikt";
+"cap.reached.day" = "De %d herkenningen per foto voor vandaag zijn op. Morgen kun je verder. Tot dan noteer je vangsten zonder foto, met het oordeel uit de tabel.";
+"cap.reached.month" = "De %d herkenningen per foto voor deze maand zijn op. Op de 1e van volgende maand kun je verder. Tot dan noteer je vangsten zonder foto, met het oordeel uit de tabel.";
+"cap.reached.trial" = "De %d herkenningen per foto van de proefweek zijn op. Met het abonnement kun je na de proefweek verder. Tot dan noteer je vangsten zonder foto, met het oordeel uit de tabel.";
+"cap.stillWorks" = "Logboek, records, beettijden en vangstlijst werken gewoon door. Er wordt alleen op deze iPhone geteld.";

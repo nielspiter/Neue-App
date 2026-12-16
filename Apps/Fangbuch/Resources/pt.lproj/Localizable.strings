@@ -54,7 +54,7 @@
 "plan.how.3" = "Devolve ou guarda e depois regista o local e o isco.";
 "plan.cta" = "Abrir o meu diário";
 "paywall.headline" = "Cada captura identificada e medida";
-"paywall.sub" = "Identificação de espécies, estimativas de tamanho e verificações do tamanho mínimo sem limites.";
+"paywall.sub" = "Sem subscrição identificas 3 capturas grátis, sem prazo. Com a subscrição identificas por foto até %d capturas por dia e %d por mês. Registar sem foto e o veredicto não têm limite.";
 "paywall.b.scans" = "Identificar espécies";
 "paywall.b.rules" = "Veredicto da tabela oficial";
 "paywall.b.log" = "Diário com local e isco";
@@ -485,3 +485,12 @@
 "waters.baits.row" = "%@ · %@ (%d capturas)";
 "waters.route" = "Percurso em Mapas";
 "waters.route.hint" = "Local aproximado das suas capturas aqui (arredondado a cerca de 1 km).";
+"paywall.b.scans.cap" = "até %d/dia";
+"paywall.unlimited.local" = "sem limite";
+"cap.hint" = "Hoje ainda tens %d identificações por foto";
+"cap.hint.one" = "Hoje ainda tens 1 identificação por foto";
+"cap.title" = "Limite justo atingido";
+"cap.reached.day" = "As %d identificações por foto de hoje estão esgotadas. Amanhã podes continuar. Até lá, regista capturas sem foto, com o veredicto da tabela.";
+"cap.reached.month" = "As %d identificações por foto deste mês estão esgotadas. Podes continuar no dia 1 do próximo mês. Até lá, regista capturas sem foto, com o veredicto da tabela.";
+"cap.reached.trial" = "As %d identificações por foto da semana de teste estão esgotadas. Com a subscrição podes continuar depois da semana de teste. Até lá, regista capturas sem foto, com o veredicto da tabela.";
+"cap.stillWorks" = "Diário, recordes, horas de picada e lista de capturas funcionam como sempre. A contagem é feita só neste iPhone.";

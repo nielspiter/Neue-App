@@ -54,7 +54,7 @@
 "plan.how.3" = "Devuélvelo o quédatelo, y anota el agua y el cebo.";
 "plan.cta" = "Abrir mi cuaderno";
 "paywall.headline" = "Cada captura identificada y medida";
-"paywall.sub" = "Identificación de especies, estimaciones de tamaño y comprobaciones de talla mínima sin límite.";
+"paywall.sub" = "Sin suscripción identificas 3 capturas gratis, sin caducidad. Con la suscripción identificas por foto hasta %d capturas al día y %d al mes. Registrar sin foto y el veredicto no tienen límite.";
 "paywall.b.scans" = "Identificar especies";
 "paywall.b.rules" = "Veredicto según la tabla oficial";
 "paywall.b.log" = "Cuaderno con agua y cebo";
@@ -485,3 +485,12 @@
 "waters.baits.row" = "%@ · %@ (%d capturas)";
 "waters.route" = "Ruta en Mapas";
 "waters.route.hint" = "Lugar aproximado según tus capturas aquí (redondeado a unos 1 km).";
+"paywall.b.scans.cap" = "hasta %d/día";
+"paywall.unlimited.local" = "sin límite";
+"cap.hint" = "Hoy te quedan %d identificaciones por foto";
+"cap.hint.one" = "Hoy te queda 1 identificación por foto";
+"cap.title" = "Límite justo alcanzado";
+"cap.reached.day" = "Las %d identificaciones por foto de hoy están agotadas. Mañana puedes seguir. Hasta entonces, registra capturas sin foto, con el veredicto de la tabla.";
+"cap.reached.month" = "Las %d identificaciones por foto de este mes están agotadas. Puedes seguir el día 1 del mes que viene. Hasta entonces, registra capturas sin foto, con el veredicto de la tabla.";
+"cap.reached.trial" = "Las %d identificaciones por foto de la semana de prueba están agotadas. Con la suscripción puedes seguir después de la semana de prueba. Hasta entonces, registra capturas sin foto, con el veredicto de la tabla.";
+"cap.stillWorks" = "Cuaderno, récords, horas de picada y lista de capturas funcionan como siempre. El recuento se hace solo en este iPhone.";

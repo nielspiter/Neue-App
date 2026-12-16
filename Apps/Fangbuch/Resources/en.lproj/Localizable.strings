@@ -54,7 +54,7 @@
 "plan.how.3" = "Release or keep, then log water and bait.";
 "plan.cta" = "Open my logbook";
 "paywall.headline" = "Every catch identified and measured";
-"paywall.sub" = "Unlimited species checks, size estimates and minimum size checks.";
+"paywall.sub" = "Without a subscription you identify 3 catches for free, with no expiry. With a subscription you identify up to %d catches a day and %d a month by photo. Logging without a photo and the verdict have no limit.";
 "paywall.b.scans" = "Identify species";
 "paywall.b.rules" = "Verdict from the official table";
 "paywall.b.log" = "Logbook with water and bait";
@@ -485,3 +485,12 @@
 "waters.baits.row" = "%@ · %@ (%d catches)";
 "waters.route" = "Directions in Maps";
 "waters.route.hint" = "Approximate place from your catches here (rounded to about 1 km).";
+"paywall.b.scans.cap" = "up to %d/day";
+"paywall.unlimited.local" = "no limit";
+"cap.hint" = "%d photo identifications left today";
+"cap.hint.one" = "1 photo identification left today";
+"cap.title" = "Fair limit reached";
+"cap.reached.day" = "Today's %d photo identifications are used up. You can continue tomorrow. Until then, log catches without a photo, with the verdict from the table.";
+"cap.reached.month" = "This month's %d photo identifications are used up. You can continue on the 1st of next month. Until then, log catches without a photo, with the verdict from the table.";
+"cap.reached.trial" = "The %d photo identifications of the trial week are used up. With the subscription you can continue after the trial week. Until then, log catches without a photo, with the verdict from the table.";
+"cap.stillWorks" = "Logbook, records, bite times and catch list keep working as usual. Counting happens only on this iPhone.";

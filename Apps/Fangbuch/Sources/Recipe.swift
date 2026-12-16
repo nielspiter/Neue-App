@@ -62,10 +62,15 @@ enum AppRecipe {
 
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
+        // Ehrlich (faire Obergrenze, `FairCap`): mit Abo bis zu 25 Fänge am Tag per Foto bestimmen, nicht „unbegrenzt“.
+        subheadline: T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly),
         benefits: [
-            PaywallBenefit(systemImage: "fish.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "ruler.fill", text: T("paywall.b.rules"), freeValue: "3×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "fish.fill", text: T("paywall.b.scans"), freeValue: "3×",
+                           premiumValue: T("paywall.b.scans.cap", FairCap.subscriptionDaily)),
+            // Die Ampel rechnet mit der Tabelle auf dem iPhone, ohne KI; über „Ohne Foto eintragen“ geht sie auch an der
+            // Grenze weiter. Darum hier keine Grenze, aber ein Wort statt „∞“.
+            PaywallBenefit(systemImage: "ruler.fill", text: T("paywall.b.rules"), freeValue: "✓",
+                           premiumValue: T("paywall.unlimited.local")),
             PaywallBenefit(systemImage: "book.closed.fill", text: T("paywall.b.log"), freeValue: "✓"),
             PaywallBenefit(systemImage: "trophy.fill", text: T("paywall.b.records"), freeValue: "✓"),
             PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export"), freeValue: "✓")

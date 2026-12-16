@@ -29,7 +29,9 @@ Regeln für diesen Text:
 - Keine Konkurrenten- oder Markennamen, weder im Text noch in Stichwörtern noch in Bildern (Richtlinie 2.3.7). Fischarten sind
   keine Marken. OpenAI wird nur im Datenschutz-Satz genannt, weil die App es in der Zustimmung auch nennt.
 - Keine festen Euro-Beträge im Store-Text. Preisvorschlag steht nur unter „Abo-Angaben“ und ist als Vorschlag markiert.
-- Kein „unbegrenzt“ im Store-Text, auch wenn die Bezahlseite das heute sagt (Offene Punkte Nr. 6).
+- Kein „unbegrenzt“ für die Bestimmung per Foto: Seit 16.12.2026 gilt die faire Obergrenze (`Sources/FairCap.swift`, vorläufig
+  25 am Tag und 150 im Monat, Testwoche 10 am Tag und 30 insgesamt). Der Store-Text nennt diese Zahlen; ändert der Inhaber sie,
+  hier in allen acht Sprachen mitändern. „Ohne Grenze“ gilt nur für Eintragen ohne Foto und die Ampel (laufen ohne KI).
 - Gratis-Fänge und Testtage getrennt nennen: 3 Fänge gratis ohne Ablaufdatum; Testzeit nur beim Jahresabo, laut Code 7 Tage.
 - Stichwörter: höchstens 100 Zeichen, Kommas ohne Leerzeichen, kein Wort aus Name oder Untertitel derselben Sprache, keine
   fremden App- oder Markennamen.
@@ -37,6 +39,7 @@ Regeln für diesen Text:
 
 Den Store-Namen legt der Inhaber in App Store Connect fest. Zeichenzahlen in Klammern sind am 14.12.2026 maschinell nachgezählt
 (Name und Untertitel höchstens 30, Werbetext höchstens 170, Beschreibung höchstens 4000, Stichwörter höchstens 100).
+Die Beschreibungen sind am 16.12.2026 nach dem neuen Satz zur fairen Obergrenze (Absatz PREMIUM) neu gezählt.
 
 ## Deutsch
 
@@ -46,7 +49,7 @@ Den Store-Namen legt der Inhaber in App Store Connect fest. Zeichenzahlen in Kla
 
 **Werbetext (146):** Fang fotografieren, Art und Länge als Schätzung sehen, Schonmaß auf dem Messbrett prüfen. Dein Fangbuch bleibt privat. Kein Konto, kein Wochenabo.
 
-**Beschreibung (3519 Zeichen):**
+**Beschreibung (3647 Zeichen):**
 
 Finmetra ist dein privates Fangtagebuch. Du fotografierst deinen Fang, Finmetra schätzt Art und Länge und zeigt dir auf einem digitalen Messbrett, wie die Länge zum Schonmaß deines Bundeslands steht. Dann trägst du den Fang mit Gewässer und Köder ein.
 
@@ -79,7 +82,7 @@ GUT ZU WISSEN
 
 PREMIUM
 • Ohne Abo: 3 Fänge bestimmst du gratis, ohne Ablaufdatum. Fangbuch, Rekorde, Köder-Statistik und Fangliste bleiben immer frei.
-• Mit Abo bestimmst du weitere Fänge mit Foto, Messbrett und Ampel.
+• Mit Abo bestimmst du bis zu 25 Fänge am Tag und 150 im Monat per Foto, mit Messbrett und Ampel (in der Testwoche bis zu 10 am Tag, 30 insgesamt). Eintragen ohne Foto mit Ampel geht ohne Grenze.
 • Zwei klare Preise: jährlich (für neue Abonnenten 7 Tage gratis) oder monatlich. Kein Wochenabo, keine Zusatzkäufe. Den Preis in deinem Land und den Tag der ersten Abbuchung siehst du vor dem Kauf in der App.
 • Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf kündigst. Kündigen: iPhone-Einstellungen, dein Name, Abonnements. Die Zahlung läuft über dein Apple-Konto.
 • Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -99,7 +102,7 @@ Nicht in den Stichwörtern, weil schon in Name oder Untertitel: Fische, bestimme
 
 **Promotional text (139):** Snap your catch, see species and length as an estimate on a digital measuring board and keep a private logbook. No account, no weekly plan.
 
-**Description (3181):**
+**Description (3315):**
 
 Finmetra is your private fishing diary. Photograph your catch and Finmetra estimates species and length, shows them on a digital measuring board and saves the catch with water and bait in your own logbook.
 
@@ -127,7 +130,7 @@ GOOD TO KNOW
 
 PREMIUM
 • Free: identify 3 catches, no expiry. Logbook, records, bait statistics and catch list stay free for good.
-• With a subscription you can identify further catches with photo, measuring board and rule check.
+• With a subscription you can identify up to 25 catches a day and 150 a month by photo, with measuring board and rule check (during the trial week up to 10 a day, 30 in total). Logging without a photo, with rule check, has no limit.
 • Two clear prices: yearly (7 days free for new subscribers) or monthly. No weekly plan, no add-ons. You see the price for your country and the date of the first charge before you buy.
 • The subscription renews automatically unless cancelled at least 24 hours before the end of the period. Cancel in iPhone Settings, your name, Subscriptions. Payment is charged to your Apple account.
 • Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -147,7 +150,7 @@ Not in the keywords because already in name or subtitle: Finmetra, fish, ID, cat
 
 **Texte promotionnel (148):** Photographie ta prise : espèce et longueur estimées sur une réglette numérique, puis tout dans ton carnet privé. Sans compte, sans abonnement hebdo.
 
-**Description (3466):**
+**Description (3629):**
 
 Finmetra est ton carnet de pêche privé. Tu photographies ta prise, l'app estime l'espèce et la longueur, les affiche sur une réglette numérique et range la prise dans ton carnet, avec le plan d'eau et l'appât.
 
@@ -175,7 +178,7 @@ BON À SAVOIR
 
 PREMIUM
 • Gratuit : 3 prises identifiées, sans date limite. Carnet, records, statistiques d'appâts et bilan restent gratuits.
-• Avec l'abonnement, tu identifies d'autres prises avec photo, réglette et contrôle des règles.
+• Avec l'abonnement, tu identifies par photo jusqu'à 25 prises par jour et 150 par mois, avec réglette et contrôle des règles (pendant la semaine d'essai, jusqu'à 10 par jour et 30 au total). La saisie sans photo, avec contrôle des règles, reste sans limite.
 • Deux prix clairs : annuel (7 jours offerts aux nouveaux abonnés) ou mensuel. Pas d'abonnement hebdomadaire, pas d'achats en plus. Le prix dans ton pays et la date du premier prélèvement s'affichent avant l'achat.
 • L'abonnement se renouvelle automatiquement sauf résiliation au moins 24 heures avant la fin de la période. Résilier : Réglages de l'iPhone, ton nom, Abonnements. Paiement via ton compte Apple.
 • Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -195,7 +198,7 @@ Pas dans les mots-clés car déjà dans le nom ou le sous-titre : Finmetra, carn
 
 **Texto promocional (146):** Haz una foto a tu captura: especie y longitud estimadas sobre una regla digital y todo en tu diario privado. Sin cuenta y sin suscripción semanal.
 
-**Descripción (3253):**
+**Descripción (3403):**
 
 Finmetra es tu diario de pesca privado. Fotografías la captura, la app estima especie y longitud, te las muestra sobre una regla digital y guarda la captura con el lugar de pesca y el cebo.
 
@@ -223,7 +226,7 @@ BUENO SABER
 
 PREMIUM
 • Gratis: 3 capturas identificadas, sin caducidad. Diario, récords, estadística de cebos y resumen siguen gratis.
-• Con la suscripción identificas más capturas con foto, regla digital y comprobación de normas.
+• Con la suscripción identificas por foto hasta 25 capturas al día y 150 al mes, con regla digital y comprobación de normas (en la semana de prueba, hasta 10 al día y 30 en total). Registrar sin foto, con comprobación de normas, no tiene límite.
 • Dos precios claros: anual (7 días gratis para nuevos suscriptores) o mensual. Sin suscripción semanal ni compras extra. Antes de comprar ves el precio de tu país y la fecha del primer cargo.
 • La suscripción se renueva automáticamente salvo que la canceles al menos 24 horas antes de que termine el periodo. Cancelar: Ajustes del iPhone, tu nombre, Suscripciones. El pago se carga a tu cuenta de Apple.
 • Condiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -243,7 +246,7 @@ No están en las palabras clave porque ya figuran en nombre o subtítulo: Finmet
 
 **Testo promozionale (148):** Fotografa la cattura: specie e lunghezza stimate su un metro digitale e tutto nel tuo diario privato. Senza account e senza abbonamento settimanale.
 
-**Descrizione (3251):**
+**Descrizione (3419):**
 
 Finmetra è il tuo diario di pesca privato. Fotografi la cattura, l'app stima specie e lunghezza, te le mostra su un metro digitale e salva la cattura con spot ed esca.
 
@@ -271,7 +274,7 @@ BUONO A SAPERSI
 
 PREMIUM
 • Gratis: 3 catture riconosciute, senza scadenza. Diario, record, statistiche delle esche e riepilogo restano gratuiti.
-• Con l'abbonamento riconosci altre catture con foto, metro digitale e controllo delle regole.
+• Con l'abbonamento riconosci con la foto fino a 25 catture al giorno e 150 al mese, con metro digitale e controllo delle regole (nella settimana di prova fino a 10 al giorno e 30 in tutto). La registrazione senza foto, con controllo delle regole, non ha limiti.
 • Due prezzi chiari: annuale (7 giorni gratis per i nuovi abbonati) o mensile. Niente abbonamento settimanale, niente acquisti extra. Prima dell'acquisto vedi il prezzo nel tuo Paese e la data del primo addebito.
 • L'abbonamento si rinnova automaticamente se non lo disdici almeno 24 ore prima della scadenza. Disdire: Impostazioni dell'iPhone, il tuo nome, Abbonamenti. Il pagamento avviene tramite il tuo account Apple.
 • Termini d'uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -291,7 +294,7 @@ Non nelle parole chiave perché già nel nome o nel sottotitolo: Finmetra, diari
 
 **Texto promocional (141):** Fotografa a tua captura: espécie e comprimento estimados numa régua digital e tudo no teu diário privado. Sem conta e sem subscrição semanal.
 
-**Descrição (3276):**
+**Descrição (3417):**
 
 O Finmetra é o teu diário de pesca privado. Fotografas a captura, a app estima a espécie e o comprimento, mostra-os numa régua digital e guarda a captura com o local de pesca e o isco.
 
@@ -319,7 +322,7 @@ BOM SABER
 
 PREMIUM
 • Grátis: 3 capturas identificadas, sem prazo. Diário, recordes, estatística de iscos e resumo continuam grátis.
-• Com a subscrição identificas mais capturas com foto, régua digital e verificação de regras.
+• Com a subscrição identificas por foto até 25 capturas por dia e 150 por mês, com régua digital e verificação de regras (na semana de teste, até 10 por dia e 30 no total). Registar sem foto, com verificação de regras, não tem limite.
 • Dois preços claros: anual (7 dias grátis para novos subscritores) ou mensal. Sem subscrição semanal nem compras extra. Antes de comprar vês o preço no teu país e a data da primeira cobrança.
 • A subscrição renova-se automaticamente, a não ser que a canceles pelo menos 24 horas antes do fim do período. Cancelar: Definições do iPhone, o teu nome, Subscrições. O pagamento é feito pela tua conta Apple.
 • Termos de utilização: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -339,7 +342,7 @@ Não estão nas palavras-chave por já constarem do nome ou do subtítulo: Finme
 
 **Promotietekst (146):** Fotografeer je vangst, zie soort en lengte als schatting op een digitale meetlat en houd een privé logboek bij. Geen account, geen weekabonnement.
 
-**Beschrijving (3193):**
+**Beschrijving (3327):**
 
 Finmetra is je privé visdagboek. Je fotografeert je vangst, de app schat soort en lengte, toont ze op een digitale meetlat en zet de vangst met water en aas in je eigen logboek.
 
@@ -367,7 +370,7 @@ GOED OM TE WETEN
 
 PREMIUM
 • Gratis: 3 vangsten laten herkennen, zonder einddatum. Logboek, records, aasstatistiek en jaaroverzicht blijven gratis.
-• Met een abonnement laat je meer vangsten herkennen, met foto, meetlat en regelcheck.
+• Met een abonnement laat je per foto tot 25 vangsten per dag en 150 per maand herkennen, met meetlat en regelcheck (in de proefweek tot 10 per dag en 30 in totaal). Noteren zonder foto, met regelcheck, heeft geen grens.
 • Twee duidelijke prijzen: per jaar (7 dagen gratis voor nieuwe abonnees) of per maand. Geen weekabonnement, geen extra aankopen. De prijs in jouw land en de datum van de eerste afschrijving zie je vóór de aankoop.
 • Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde van de periode opzegt. Opzeggen: Instellingen op je iPhone, je naam, Abonnementen. Betaling via je Apple-account.
 • Gebruiksvoorwaarden: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -387,7 +390,7 @@ Niet in de trefwoorden omdat ze al in naam of ondertitel staan: Finmetra, vislog
 
 **Tekst promocyjny (146):** Zrób zdjęcie połowu: gatunek i długość jako szacunek na cyfrowej miarce, a wszystko w prywatnym dzienniku. Bez konta, bez abonamentu tygodniowego.
 
-**Opis (3253):**
+**Opis (3395):**
 
 Finmetra to twój prywatny dziennik połowów. Robisz zdjęcie ryby, aplikacja szacuje gatunek i długość, pokazuje je na cyfrowej miarce i zapisuje połów razem z łowiskiem i przynętą.
 
@@ -415,7 +418,7 @@ DOBRZE WIEDZIEĆ
 
 PREMIUM
 • Za darmo: 3 rozpoznane połowy, bez terminu ważności. Dziennik, rekordy, statystyka przynęt i zestawienie zostają darmowe.
-• Z subskrypcją rozpoznajesz kolejne połowy ze zdjęciem, miarką i sprawdzeniem przepisów.
+• Z subskrypcją rozpoznajesz ze zdjęcia do 25 połowów dziennie i do 150 miesięcznie, z miarką i sprawdzeniem przepisów (w tygodniu próbnym do 10 dziennie i 30 łącznie). Zapis bez zdjęcia, ze sprawdzeniem przepisów, jest bez limitu.
 • Dwie jasne ceny: rocznie (7 dni za darmo dla nowych subskrybentów) lub miesięcznie. Bez abonamentu tygodniowego, bez dodatkowych zakupów. Cenę w twoim kraju i datę pierwszego obciążenia widzisz przed zakupem.
 • Subskrypcja odnawia się automatycznie, jeśli nie anulujesz jej co najmniej 24 godziny przed końcem okresu. Anulowanie: Ustawienia iPhone'a, twoje imię i nazwisko, Subskrypcje. Płatność przez twoje konto Apple.
 • Warunki korzystania: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -445,7 +448,10 @@ Abgleich mit der App:
   Köder-Statistik und Fangliste bleiben ohne Abo nutzbar („✓“ in der Gratis-Spalte).
 - Gerechnet: 24,99 € im Jahr sind 2,08 € im Monat, also günstiger als 4,99 €. Ein Schild „günstiger pro Monat“ wäre wahr.
 - In der App steht kein fest eingetragener Preis (Kern baut die Tarife aus StoreKit). Der Store-Text nennt bewusst keinen Betrag.
-- Eine faire Obergrenze (wie bei Wiederwert) gibt es in Fangbuch nicht; die Bezahlseite sagt „Unbegrenzt“ und „∞“. Siehe Offene Punkte Nr. 6.
+- Faire Obergrenze wie bei Wiederwert (`Sources/FairCap.swift`, vorläufig): mit Abo bis zu 25 Bestimmungen per Foto am Tag und 150 im
+  Monat, in der Testwoche bis zu 10 am Tag und 30 insgesamt. Gezählt werden nur gelungene KI-Bestimmungen auf diesem iPhone; Fehlschläge,
+  Fotos ohne Fisch und Beispiel-Ergebnisse zählen nicht. Eintragen ohne Foto und die Ampel zählen nie. Die Bezahlseite zeigt
+  „bis 25/Tag“ und „ohne Grenze“ (Ampel) statt „∞“; `paywall.sub` nennt beide Zahlen. Ohne Abo ändert sich nichts (3 Gratis-Fänge).
 
 ### Abo-Texte für App Store Connect (Vorschlag)
 
@@ -575,9 +581,10 @@ Abos (verlängern sich automatisch, eine Gruppe, zwei Produkte, kein Wochenabo, 
    App-Funktion, nicht mit der Person verknüpft, kein Tracking. Ob die zufällige Gerätekennung anzugeben ist, soll der Kern-Strang sagen.
 5. **Endpreis:** Vorschlag 24,99 € im Jahr und 4,99 € im Monat (aus `APP.md`), nicht entschieden. Testzeit laut Code 7 Tage,
    `APP.md` sagt 3 Tage: vereinheitlichen. Ob die Monats-Variante eine Gratiszeit bekommt, legt die Einrichtung in App Store Connect fest.
-6. **„Unbegrenzt“ auf der Bezahlseite:** `paywall.sub` sagt „Unbegrenzt Fische bestimmen …“ und die Vergleichszeile „∞“. Es gibt
-   keine faire Obergrenze im Code. Der Store-Text vermeidet „unbegrenzt“. Entscheiden, ob eine Obergrenze wie bei Wiederwert kommt;
-   dann Store-Text, Abo-Beschreibung und Bezahlseite angleichen.
+6. **Erledigt (16.12.2026): „Unbegrenzt“ auf der Bezahlseite.** Faire Obergrenze wie bei Wiederwert eingebaut (`Sources/FairCap.swift`);
+   Bezahlseite („bis 25/Tag“, „ohne Grenze“ für die Ampel, ehrlicher `paywall.sub`) und Store-Text in allen acht Sprachen angeglichen.
+   Offen bleibt nur die endgültige Zahl: Die Werte sind vorläufig und stehen an einer Stelle (`FairCap`); der Inhaber kann sie ändern,
+   dann den Absatz PREMIUM in allen acht Sprachen mitändern.
 7. **Store-Bilder je Sprache fehlen:** `screenshots.txt` hat nur deutsche Zeilen. Für EN, FR, ES, IT, PT, NL, PL Zeilen anlegen,
    aufnehmen, ansehen (Texte abgeschnitten?) und Überschriften setzen. Ein Werkzeug dafür gibt es im Repo nicht.
 8. **Farben:** `APP.md` nennt Schilfoliv und Blinker-Gold, `Recipe.swift` setzt seit 14.12. Seeblau und Signalorange. Für

@@ -54,7 +54,7 @@
 "plan.how.3" = "Zurücksetzen oder entnehmen, Gewässer und Köder ins Fangbuch.";
 "plan.cta" = "Zum Fangbuch";
 "paywall.headline" = "Jeder Fang bestimmt und gemessen";
-"paywall.sub" = "Unbegrenzt Fische bestimmen, Länge schätzen und Schonmaß prüfen.";
+"paywall.sub" = "Ohne Abo bestimmst du 3 Fänge gratis, ohne Ablaufdatum. Mit Abo bestimmst du bis zu %d Fänge am Tag und %d im Monat per Foto. Eintragen ohne Foto und die Ampel gehen ohne Grenze.";
 "paywall.b.scans" = "Fischart bestimmen";
 "paywall.b.rules" = "Ampel mit amtlicher Tabelle";
 "paywall.b.log" = "Fangbuch mit Gewässer und Köder";
@@ -485,3 +485,12 @@
 "waters.baits.row" = "%@ · %@ (%d Fänge)";
 "waters.route" = "Route in Karten";
 "waters.route.hint" = "Ungefährer Ort aus deinen Fängen hier (auf etwa 1 km gerundet).";
+"paywall.b.scans.cap" = "bis %d/Tag";
+"paywall.unlimited.local" = "ohne Grenze";
+"cap.hint" = "Heute noch %d Bestimmungen per Foto";
+"cap.hint.one" = "Heute noch 1 Bestimmung per Foto";
+"cap.title" = "Faire Grenze erreicht";
+"cap.reached.day" = "Die %d Bestimmungen per Foto für heute sind aufgebraucht. Morgen geht es weiter. Bis dahin trägst du Fänge ohne Foto ein, mit Ampel aus der Tabelle.";
+"cap.reached.month" = "Die %d Bestimmungen per Foto für diesen Monat sind aufgebraucht. Am 1. des nächsten Monats geht es weiter. Bis dahin trägst du Fänge ohne Foto ein, mit Ampel aus der Tabelle.";
+"cap.reached.trial" = "Die %d Bestimmungen per Foto der Testwoche sind aufgebraucht. Mit dem Abo geht es nach der Testwoche weiter. Bis dahin trägst du Fänge ohne Foto ein, mit Ampel aus der Tabelle.";
+"cap.stillWorks" = "Fangbuch, Rekorde, Beißzeit und Fangliste gehen weiter wie immer. Gezählt wird nur auf diesem iPhone.";

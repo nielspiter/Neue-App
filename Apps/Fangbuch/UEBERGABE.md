@@ -174,5 +174,5 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
    `FishSpecies(rawValue: speciesID)?.title` wenn bekannt (sonst gespeicherter Text), Rekorde/Gruppen nach `speciesID` statt Text;
    Merkmale und Messhinweis der Demo-Antwort (`DemoCatch.json`) sind ebenfalls nur deutsch. (b) Französisch „1 prises · 0 gardées“:
    Einzahl/Mehrzahl fehlt (auch in den anderen Sprachen prüfen; Plural über .stringsdict oder Form „Prises : %d“).
-3. Offene Punkte aus STORE.md: Bezahlseite verspricht „∞“, der Vermittler hat keine faire Obergrenze – klären; Name/Marke, Preis (Inhaber).
+3. (erledigt 16.12.) Bezahlseite: faire Obergrenze `FairCap` statt „∞“ (Abo 25/Tag, 150/Monat; Test 10/Tag, 30 gesamt). Offen: Name/Marke, Preis (Inhaber).
 4. Freigabe nach Messlatte, Einreichen nur mit Ja des Inhabers.

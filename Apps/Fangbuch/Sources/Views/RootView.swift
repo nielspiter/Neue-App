@@ -11,28 +11,30 @@ struct RootView: View {
     @State private var shotCatch: Catch?
     @State private var shotCalendar = false
     @State private var shotClub = false
+    /// Faire Obergrenze erreicht (`FairCap`): ruhiger Satz statt Kamera.
+    @State private var capReached: AnalysisStart?
 
     var body: some View {
         // Menü wie im Leitbild (LEITBILD.md): Heute · Gewässer · [Fang] · Beißzeit · Ich, Mittelknopf aus der Kern-Leiste.
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "sunrise") {
-                    WaterView(onScan: { showScan = true }, onShowLog: { tab = "me" })
+                    WaterView(onScan: { openScan() }, onShowLog: { tab = "me" })
                 },
                 ShellTab(id: "waters", title: T("tab.waters"), systemImage: "water.waves") {
-                    WatersView(onScan: { showScan = true })
+                    WatersView(onScan: { openScan() })
                 },
                 ShellTab(id: "bite", title: T("tab.bite"), systemImage: "clock") {
-                    BiteView(onScan: { showScan = true })
+                    BiteView(onScan: { openScan() })
                 },
                 ShellTab(id: "me", title: T("tab.me"), systemImage: "doc.text") {
-                    ProfileScreen(onScan: { showScan = true })
+                    ProfileScreen(onScan: { openScan() })
                 }
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
             scanTitle: T("tab.catch"),
-            onScan: { showScan = true }
+            onScan: { openScan() }
         )
         .badgeCelebration(store: badges)
         .onAppear {
@@ -47,6 +49,12 @@ struct RootView: View {
                 shotClub = true
             default: break
             }
+            if FairCap.shotReached { capReached = .dayCapReached }
+        }
+        // Testwoche oder Abo: für die faire Obergrenze (`FairCap`), nur aus StoreKit auf diesem iPhone.
+        .task(id: core.purchases.hasAccess) { await FangbuchTrial.refresh() }
+        .sheet(isPresented: Binding(get: { capReached != nil }, set: { if !$0 { capReached = nil } })) {
+            CapReachedSheet(start: capReached ?? .dayCapReached)
         }
         .sheet(item: $shotCatch) { item in
             NavigationStack { CatchDetailView(item: item) }
@@ -58,12 +66,15 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<CatchAnalysis, CatchResultView>(
                 config: AppRecipe.scanConfig(profile: AnglerProfile(answers: OnboardingStore.load())),
-                countsAsScan: { $0.isUsable },
+                // Als Gratis-Fang zählt nur ein brauchbares, echtes Ergebnis (ein Fisch mit Namen). Bei Netz- oder Dienstfehlern
+                // zeigt der Kern die Fehlerseite und zählt nichts; diese Stelle wird dann nie erreicht.
+                // Faire Obergrenze: Dieselbe Stelle zählt jede gelungene Bestimmung für dieses iPhone (`FairCap.noteResult`).
+                countsAsScan: { FairCap.noteResult($0, isDemo: core.analysis.isDemo, inTrial: FangbuchTrial.isInTrial) },
                 onClose: { showScan = false }
             ) { scan in
                 CatchResultView(
                     image: scan.image, analysis: scan.output.cleaned, isDemo: scan.isDemo,
-                    onRetake: scan.retake,
+                    onRetake: { retake(scan.retake, close: scan.close) },
                     onDone: { saved in
                         if saved { tab = "today" }
                         scan.close()
@@ -75,8 +86,80 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            showScan = true
+            openScan()
         }
+    }
+
+    /// Jeder Weg zur Kamera: zuerst die faire Obergrenze (`FairCap`), danach der Ablauf des Kerns wie bisher
+    /// (Zustimmung, Gratis-Fänge, Bezahlseite).
+    private func openScan() {
+        let start: AnalysisStart = FairCap.start(core)
+        guard start == .allowed else {
+            capReached = start
+            return
+        }
+        showScan = true
+    }
+
+    /// „Neues Foto“ aus einem offenen Ergebnis: an der Grenze statt der Kamera erst den Ablauf schließen, dann den ruhigen
+    /// Satz zeigen (zwei Blätter gleichzeitig gehen verloren, darum kurz warten).
+    private func retake(_ retake: @escaping () -> Void, close: @escaping () -> Void) {
+        let start: AnalysisStart = FairCap.start(core)
+        guard start != .allowed else {
+            retake()
+            return
+        }
+        close()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { capReached = start }
+    }
+}
+
+/// Faire Obergrenze erreicht: Ergebnis und nächster Schritt, ruhig, ohne Zähler und ohne Kaufhinweis.
+/// Nächster Schritt ist „Ohne Foto eintragen“: Das läuft ohne KI, mit Ampel aus der Tabelle, und zählt nie.
+struct CapReachedSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let start: AnalysisStart
+    /// Statt des Satzes gleich den Eintrag ohne Foto zeigen (schließt mit „Abbrechen“ oder „Sichern“ das ganze Blatt).
+    @State private var manual = false
+
+    var body: some View {
+        Group {
+            if manual {
+                ManualEntryView()
+            } else {
+                NavigationStack {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            FangTitle(text: T("cap.title"), size: 34)
+                            Text(FairCap.reachedText(start))
+                                .font(FangStyle.text(.body))
+                                .foregroundStyle(FangStyle.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(T("cap.stillWorks"))
+                                .font(FangStyle.text(.footnote))
+                                .foregroundStyle(FangStyle.sub)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Button { manual = true } label: {
+                                Label(T("manual.button"), systemImage: "pencil")
+                            }
+                            .buttonStyle(FangPrimaryButtonStyle())
+                        }
+                        .padding(FangStyle.gutter)
+                    }
+                    .fangBackground()
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(T("common.close")) { dismiss() }
+                        }
+                    }
+                }
+            }
+        }
+        .presentationDetents(detents)
+    }
+
+    private var detents: Set<PresentationDetent> {
+        manual ? [.large] : [.medium, .large]
     }
 }
 

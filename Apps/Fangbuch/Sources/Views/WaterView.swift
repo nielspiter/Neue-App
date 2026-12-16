@@ -170,6 +170,15 @@ struct WaterView: View {
         }
     }
 
+    /// „Heute noch 5 Bestimmungen“: nur mit Abo oder Testwoche und nur kurz vor der Grenze (`FairCap.showsHint`).
+    private var capHint: String? {
+        if FairCap.shotHint { return FairCap.hintText(left: 5) }
+        let inTrial: Bool = FangbuchTrial.isInTrial
+        let usage: AnalysisUsage = AnalysisQuota.standard.usage()
+        guard FairCap.showsHint(hasAccess: core.purchases.hasAccess, inTrial: inTrial, usage: usage) else { return nil }
+        return FairCap.hintText(left: FairCap.left(inTrial: inTrial, usage: usage))
+    }
+
     // MARK: Fang eintragen (unten, breit)
 
     private var catchButtons: some View {
@@ -184,6 +193,14 @@ struct WaterView: View {
                 if !core.purchases.hasAccess {
                     Spacer(minLength: 0)
                     Text(T("water.free", core.gate.freeScansLeft))
+                        .font(FangStyle.text(.footnote))
+                        .foregroundStyle(FangStyle.sub)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.trailing)
+                } else if let capHint {
+                    // Faire Obergrenze (`FairCap`): erst kurz vor der Grenze ein kleiner, ruhiger Satz.
+                    Spacer(minLength: 0)
+                    Text(capHint)
                         .font(FangStyle.text(.footnote))
                         .foregroundStyle(FangStyle.sub)
                         .lineLimit(2)

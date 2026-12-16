@@ -54,7 +54,7 @@
 "plan.how.3" = "Wypuść lub zatrzymaj, potem wpisz łowisko i przynętę.";
 "plan.cta" = "Otwórz mój dziennik";
 "paywall.headline" = "Każdy połów rozpoznany i zmierzony";
-"paywall.sub" = "Bez limitu: rozpoznawanie gatunków, szacowanie długości i kontrola wymiaru ochronnego.";
+"paywall.sub" = "Bez subskrypcji rozpoznajesz 3 połowy za darmo, bez terminu ważności. Z subskrypcją rozpoznajesz ze zdjęcia do %d połowów dziennie i do %d miesięcznie. Zapis bez zdjęcia i werdykt są bez limitu.";
 "paywall.b.scans" = "Rozpoznawanie gatunków";
 "paywall.b.rules" = "Werdykt z oficjalnej tabeli";
 "paywall.b.log" = "Dziennik z łowiskiem i przynętą";
@@ -485,3 +485,12 @@
 "waters.baits.row" = "%@ · %@ (połowy: %d)";
 "waters.route" = "Trasa w Mapach";
 "waters.route.hint" = "Przybliżone miejsce z twoich połowów tutaj (zaokrąglone do ok. 1 km).";
+"paywall.b.scans.cap" = "do %d/dzień";
+"paywall.unlimited.local" = "bez limitu";
+"cap.hint" = "Na dziś zostało rozpoznań ze zdjęcia: %d";
+"cap.hint.one" = "Na dziś zostało 1 rozpoznanie ze zdjęcia";
+"cap.title" = "Osiągnięto uczciwy limit";
+"cap.reached.day" = "Dzisiejszy limit rozpoznań ze zdjęcia (%d) został wykorzystany. Jutro możesz kontynuować. Do tego czasu zapisuj połowy bez zdjęcia, z werdyktem z tabeli.";
+"cap.reached.month" = "Limit rozpoznań ze zdjęcia na ten miesiąc (%d) został wykorzystany. Od 1. dnia następnego miesiąca możesz kontynuować. Do tego czasu zapisuj połowy bez zdjęcia, z werdyktem z tabeli.";
+"cap.reached.trial" = "Limit rozpoznań ze zdjęcia w tygodniu próbnym (%d) został wykorzystany. Z subskrypcją możesz kontynuować po tygodniu próbnym. Do tego czasu zapisuj połowy bez zdjęcia, z werdyktem z tabeli.";
+"cap.stillWorks" = "Dziennik, rekordy, pory brań i lista połowów działają jak zwykle. Liczenie odbywa się tylko na tym iPhonie.";

@@ -54,7 +54,7 @@
 "plan.how.3" = "Relâche ou garde, puis note le plan d'eau et l'appât.";
 "plan.cta" = "Ouvrir mon carnet";
 "paywall.headline" = "Chaque prise identifiée et mesurée";
-"paywall.sub" = "Identifications d'espèces, estimations de taille et contrôles de taille minimale en illimité.";
+"paywall.sub" = "Sans abonnement, tu identifies 3 prises gratuitement, sans date limite. Avec l'abonnement, tu identifies jusqu'à %d prises par jour et %d par mois par photo. La saisie sans photo et le verdict restent sans limite.";
 "paywall.b.scans" = "Identifier l'espèce";
 "paywall.b.rules" = "Verdict d'après le tableau officiel";
 "paywall.b.log" = "Carnet avec plan d'eau et appât";
@@ -485,3 +485,12 @@
 "waters.baits.row" = "%@ · %@ (%d prises)";
 "waters.route" = "Itinéraire dans Plans";
 "waters.route.hint" = "Lieu approximatif d'après vos prises ici (arrondi à environ 1 km).";
+"paywall.b.scans.cap" = "jusqu'à %d/jour";
+"paywall.unlimited.local" = "sans limite";
+"cap.hint" = "Encore %d identifications par photo aujourd'hui";
+"cap.hint.one" = "Encore 1 identification par photo aujourd'hui";
+"cap.title" = "Limite équitable atteinte";
+"cap.reached.day" = "Les %d identifications par photo du jour sont utilisées. Tu pourras continuer demain. D'ici là, note tes prises sans photo, avec le verdict du tableau.";
+"cap.reached.month" = "Les %d identifications par photo du mois sont utilisées. Tu pourras continuer le 1er du mois prochain. D'ici là, note tes prises sans photo, avec le verdict du tableau.";
+"cap.reached.trial" = "Les %d identifications par photo de la semaine d'essai sont utilisées. Avec l'abonnement, tu pourras continuer après la semaine d'essai. D'ici là, note tes prises sans photo, avec le verdict du tableau.";
+"cap.stillWorks" = "Carnet, records, heures de touche et liste des prises fonctionnent comme d'habitude. Le comptage se fait uniquement sur cet iPhone.";
