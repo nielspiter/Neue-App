@@ -64,6 +64,8 @@ struct RootView: View {
                 showMenu = false
             }
             .presentationDetents([.medium, .large])
+            // Blindtest Runde 2, Nr. 2: heller, leicht unscharfer Grund statt grauer Fläche.
+            .presentationBackground(.regularMaterial)
         }
         .sheet(item: $request) { req in
             EntryForm(request: req)
@@ -151,7 +153,7 @@ struct EntryMenu: View {
             Spacer(minLength: 0)
         }
         .padding(16)
-        .background(Color(uiColor: .systemGroupedBackground))
+        .background(Color.clear)
     }
 }
 
