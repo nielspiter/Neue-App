@@ -1,7 +1,7 @@
 {
  "name": "VentoMap (Jagd-Karte)",
  "kurz": "Revierkarte mit Apple-Karten: Revier zeichnen, Sitze mit guten Windrichtungen, „Welcher Sitz passt heute?“, Strecke und Sichtungen. Ohne Flurstücke, alles bleibt auf dem iPhone.",
- "zustaendig": "Konto 2 (bis Mi 16.12. 9:00 Wien), danach Konto 1 + Konto 2",
+ "zustaendig": "Konto 1 (Besitzer ab 16.12. 11:00), Konto 2 unterstützt",
  "leitbild": "Jagdgefährte (Abgleich onX Hunt, Gegner Waidly)",
  "leitbild_info": {
   "apple_login": "unklar",
@@ -706,8 +706,13 @@
   {
    "datum": "2026-12-14",
    "text": "Entwürfe neu nach Auftrag 15:40/16:30: 5 Stile mit Gegenprobe, Marktführer-Vergleich je Bildschirm."
+  },
+  {
+   "datum": "2026-12-16",
+   "text": "Konto 1 übernimmt als Besitzer (Auftrag 16.12. 11:00)."
   }
  ],
  "aktualisiert": "2026-12-15T06:45:00Z",
- "von": "1 App-Programmierung › Jagd-Karte (Konto 2)"
+ "von": "1 App-Programmierung › Jagd-Karte (Konto 2)",
+ "besitzer": "Konto 1"
 }
