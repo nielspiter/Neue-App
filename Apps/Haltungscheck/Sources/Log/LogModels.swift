@@ -159,15 +159,123 @@ final class CustomLift {
     }
 }
 
-/// Körpermaß (Gewicht), nur auf dem iPhone.
+/// Körpermaß, nur auf dem iPhone: Körpergewicht oder (Soll 6b) Körperfett und Umfänge.
 @Model
 final class BodyMeasure {
     var date: Date = Date()
+    /// Wert in der Grundeinheit der Art: kg (Körpergewicht), % (Körperfett), cm (Umfänge).
+    /// Der Name stammt aus der ersten Fassung und bleibt, damit alte Daten ohne Umbau lesbar bleiben.
     var weightKg: Double = 0
+    /// Art als Text (`BodyMeasureKind.rawValue`); `nil` = Körpergewicht. Neu und optional, damit alte Einträge gültig bleiben.
+    var kind: String? = nil
 
     init(date: Date = .now, weightKg: Double) {
         self.date = date
         self.weightKg = weightKg
+        self.kind = nil
+    }
+
+    init(date: Date = .now, kind: BodyMeasureKind, value: Double) {
+        self.date = date
+        self.weightKg = value
+        self.kind = kind == .weight ? nil : kind.rawValue
+    }
+
+    /// Art des Eintrags; ohne Angabe Körpergewicht, eine unbekannte (spätere) Art `nil`.
+    var measureKind: BodyMeasureKind? {
+        guard let raw = kind else { return .weight }
+        return BodyMeasureKind(rawValue: raw)
+    }
+}
+
+/// Art eines Körpermaßes. Gespeichert wird in kg, % oder cm; gezeigt wird bei Einheit lb das Gewicht in lb und Umfänge in Zoll.
+enum BodyMeasureKind: String, CaseIterable, Identifiable {
+    case weight
+    case bodyFat = "body_fat"
+    case waist, chest, hips
+    case upperArm = "upper_arm"
+    case thigh
+
+    var id: String { rawValue }
+    /// 1 Zoll = 2,54 cm (internationale Definition).
+    static let cmPerInch = 2.54
+
+    var title: String {
+        switch self {
+        case .weight: return T("measure.kind.weight")
+        case .bodyFat: return T("measure.kind.body_fat")
+        case .waist: return T("measure.kind.waist")
+        case .chest: return T("measure.kind.chest")
+        case .hips: return T("measure.kind.hips")
+        case .upperArm: return T("measure.kind.upper_arm")
+        case .thigh: return T("measure.kind.thigh")
+        }
+    }
+
+    /// Umfang in cm (bzw. Zoll).
+    var isLength: Bool { self != .weight && self != .bodyFat }
+
+    /// Gespeicherter Wert → Zahl in der Anzeige-Einheit. Zoll auf 0,01 genau, damit eingetippte Werte unverändert zurückkommen.
+    func value(_ stored: Double, unit: WeightUnit) -> Double {
+        switch self {
+        case .weight: return unit.value(stored)
+        case .bodyFat: return stored
+        default: return unit == .lb ? Self.inches(fromCentimeters: stored) : stored
+        }
+    }
+
+    /// Eingetippte Zahl in der Anzeige-Einheit → gespeicherter Wert (kg, %, cm).
+    func stored(from typed: Double, unit: WeightUnit) -> Double {
+        switch self {
+        case .weight: return unit.kilograms(from: typed)
+        case .bodyFat: return typed
+        default: return unit == .lb ? Self.centimeters(fromInches: typed) : typed
+        }
+    }
+
+    static func inches(fromCentimeters cm: Double) -> Double {
+        (cm / cmPerInch * 100).rounded() / 100
+    }
+
+    static func centimeters(fromInches inches: Double) -> Double {
+        inches * cmPerInch
+    }
+
+    /// Kürzel der Anzeige-Einheit: „kg“/„lb“, „%“, „cm“/„in“.
+    func symbol(unit: WeightUnit) -> String {
+        switch self {
+        case .weight: return unit.symbol
+        case .bodyFat: return "%"
+        default: return unit == .lb ? T("measures.unit.in") : T("measures.unit.cm")
+        }
+    }
+
+    /// Wert mit Einheit: „77,9 kg“, „18,5 %“, „84 cm“, „33,1 in“.
+    func format(_ stored: Double, unit: WeightUnit) -> String {
+        if self == .weight { return unit.format(stored) }
+        let number = LogMath.kg((value(stored, unit: unit) * 10).rounded() / 10)
+        switch self {
+        case .bodyFat: return T("measures.value.percent", number)
+        default: return unit == .lb ? T("measures.value.in", number) : T("measures.value.cm", number)
+        }
+    }
+
+    /// Plausibler Bereich des gespeicherten Werts, um Tippfehler abzufangen.
+    var plausible: ClosedRange<Double> {
+        switch self {
+        case .weight: return 20...400
+        case .bodyFat: return 2...75
+        case .waist, .chest, .hips: return 30...250
+        case .upperArm: return 10...80
+        case .thigh: return 20...120
+        }
+    }
+
+    /// Eingabe prüfen und umrechnen; `nil` bei leerer, unlesbarer oder unplausibler Eingabe.
+    func parse(_ typed: Double?, unit: WeightUnit) -> Double? {
+        guard let typed else { return nil }
+        let value = stored(from: typed, unit: unit)
+        return plausible.contains(value) ? value : nil
     }
 }
 

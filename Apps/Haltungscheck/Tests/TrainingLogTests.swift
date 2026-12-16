@@ -455,4 +455,96 @@ final class TrainingLogTests: XCTestCase {
         XCTAssertEqual(lines[2].components(separatedBy: ";").last, "")
         XCTAssertEqual(lines[2].components(separatedBy: ";").count, lines[0].components(separatedBy: ";").count)
     }
+
+    // MARK: Statistik je Woche und Körpermaße (Soll 6b)
+
+    private func fixedCalendar() -> Calendar {
+        var calendar = Calendar(identifier: .iso8601)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        return calendar
+    }
+
+    /// Dauer (Minuten), Wiederholungen (nur erledigte Arbeitssätze, ohne Halte-Übungen), Trainings und Volumen je Woche.
+    func testWeeklyDurationRepsAndCount() {
+        let calendar = fixedCalendar()
+        // Mittwoch, 16.12.2026, 12:00 UTC.
+        let now = Date(timeIntervalSince1970: 1_797_422_400)
+        func at(daysAgo: Int, minutes: Double, _ entries: [LoggedExercise]) -> Workout {
+            let start = calendar.date(byAdding: .day, value: -daysAgo, to: now) ?? now
+            return Workout(start: start, end: start.addingTimeInterval(minutes * 60), title: "T", entries: entries)
+        }
+        let a = at(daysAgo: 1, minutes: 60, [
+            LoggedExercise(liftID: "squat", sets: [set(40, 10, kind: .warmup), set(60, 8), set(60, 8), set(60, 8, done: false)]),
+            LoggedExercise(liftID: "plank", sets: [set(nil, 40)])
+        ])
+        let b = at(daysAgo: 0, minutes: 30, [LoggedExercise(liftID: "push_up", sets: [set(nil, 12)])])
+        let c = at(daysAgo: 7, minutes: 45, [LoggedExercise(liftID: "bench_press", sets: [set(50, 5), set(50, 5), set(50, 5)])])
+        let old = at(daysAgo: 30, minutes: 90, [LoggedExercise(liftID: "squat", sets: [set(60, 8)])])
+        let all = [a, b, c, old]
+
+        XCTAssertEqual(LogMath.repCount(a), 16, "Aufwärmsatz, offener Satz und Halte-Übung zählen nicht")
+        XCTAssertEqual(LogMath.weeklyMinutes(all, weeks: 2, now: now, calendar: calendar).map { $0.value }, [45, 90])
+        XCTAssertEqual(LogMath.weeklyReps(all, weeks: 2, now: now, calendar: calendar).map { $0.value }, [15, 28])
+        XCTAssertEqual(LogMath.weeklyWorkoutCount(all, weeks: 2, now: now, calendar: calendar).map { $0.value }, [1, 2])
+        let volume = LogMath.weeklyMetric(all, metric: .volume, weeks: 2, now: now, calendar: calendar)
+        XCTAssertEqual(volume.map { $0.value }, [750, a.volume + b.volume])
+        // Gleiche Wochen wie das bisherige Volumen-Diagramm.
+        let legacy = LogMath.weeklyVolume(all, weeks: 2, now: now, calendar: calendar)
+        XCTAssertEqual(volume.map { $0.week }, legacy.map { $0.week })
+        XCTAssertEqual(volume.map { $0.value }, legacy.map { $0.volume })
+        XCTAssertEqual(LogMath.weeklyMetric(all, metric: .reps, weeks: 6, now: now, calendar: calendar).count, 6)
+        XCTAssertTrue(LogMath.weeklyMetric(all, metric: .reps, weeks: 0, now: now, calendar: calendar).isEmpty)
+    }
+
+    func testPercentChange() {
+        XCTAssertEqual(LogMath.percentChange([10, 10, 15, 15], weeks: 2), 50)
+        XCTAssertEqual(LogMath.percentChange([20, 20, 10, 10], weeks: 2), -50)
+        XCTAssertNil(LogMath.percentChange([0, 0, 5, 5], weeks: 2), "ohne Wert davor kein Prozent")
+        XCTAssertNil(LogMath.percentChange([5, 5, 5], weeks: 2), "zu kurzer Zeitraum")
+    }
+
+    /// Alte Einträge ohne Art bleiben Körpergewicht; neue Arten werden als Text gespeichert.
+    func testBodyMeasureKindIsBackwardCompatible() {
+        let old = BodyMeasure(weightKg: 78.4)
+        XCTAssertNil(old.kind)
+        XCTAssertEqual(old.measureKind, .weight)
+        let waist = BodyMeasure(kind: .waist, value: 85)
+        XCTAssertEqual(waist.kind, "waist")
+        XCTAssertEqual(waist.measureKind, .waist)
+        XCTAssertEqual(waist.weightKg, 85)
+        XCTAssertNil(BodyMeasure(kind: .weight, value: 80).kind)
+        waist.kind = "neck_later"
+        XCTAssertNil(waist.measureKind, "unbekannte spätere Art wird nicht als Gewicht gezeigt")
+        XCTAssertEqual(BodyMeasureKind.bodyFat.rawValue, "body_fat")
+        XCTAssertEqual(BodyMeasureKind.upperArm.rawValue, "upper_arm")
+        for kind in BodyMeasureKind.allCases {
+            XCTAssertFalse(kind.title.hasPrefix("measure.kind."), kind.rawValue)
+        }
+    }
+
+    /// Umfänge in cm, bei Einheit lb in Zoll (2,54 cm); Körperfett bleibt Prozent, Gewicht folgt kg/lb.
+    func testBodyMeasureUnitConversion() {
+        XCTAssertEqual(BodyMeasureKind.centimeters(fromInches: 1), 2.54, accuracy: 1e-12)
+        XCTAssertEqual(BodyMeasureKind.inches(fromCentimeters: 100), 39.37, accuracy: 1e-9)
+        for typed in [10, 12.5, 33.1, 34.25, 40] as [Double] {
+            let stored = BodyMeasureKind.waist.stored(from: typed, unit: .lb)
+            XCTAssertEqual(BodyMeasureKind.waist.value(stored, unit: .lb), typed, accuracy: 1e-9, "\(typed) in")
+        }
+        XCTAssertEqual(BodyMeasureKind.waist.stored(from: 85, unit: .kg), 85)
+        XCTAssertEqual(BodyMeasureKind.thigh.value(55, unit: .kg), 55)
+        XCTAssertEqual(BodyMeasureKind.bodyFat.stored(from: 18.5, unit: .lb), 18.5)
+        XCTAssertEqual(BodyMeasureKind.bodyFat.value(18.5, unit: .lb), 18.5)
+        XCTAssertEqual(BodyMeasureKind.weight.stored(from: 100, unit: .lb), WeightUnit.lb.kilograms(from: 100), accuracy: 1e-12)
+        XCTAssertEqual(BodyMeasureKind.weight.format(80, unit: .lb), WeightUnit.lb.format(80))
+        XCTAssertTrue(BodyMeasureKind.waist.format(85, unit: .kg).contains(LogMath.kg(85)))
+        XCTAssertTrue(BodyMeasureKind.waist.format(85, unit: .lb).contains(LogMath.kg(33.5)))
+        XCTAssertEqual(BodyMeasureKind.waist.symbol(unit: .kg), T("measures.unit.cm"))
+        XCTAssertEqual(BodyMeasureKind.waist.symbol(unit: .lb), T("measures.unit.in"))
+        // Tippfehler werden abgefangen.
+        XCTAssertNil(BodyMeasureKind.bodyFat.parse(180, unit: .kg))
+        XCTAssertNil(BodyMeasureKind.weight.parse(nil, unit: .kg))
+        XCTAssertEqual(BodyMeasureKind.bodyFat.parse(18, unit: .kg), 18)
+        XCTAssertNil(BodyMeasureKind.upperArm.parse(350, unit: .kg))
+        XCTAssertEqual(BodyMeasureKind.upperArm.parse(14, unit: .lb) ?? 0, 35.56, accuracy: 1e-9)
+    }
 }

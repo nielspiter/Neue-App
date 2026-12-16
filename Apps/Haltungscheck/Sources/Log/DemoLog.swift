@@ -13,6 +13,7 @@ enum DemoLog {
             guard UserDefaults.standard.string(forKey: languageKey) != language else { return }
             try? context.delete(model: Workout.self)
             try? context.delete(model: Routine.self)
+            try? context.delete(model: BodyMeasure.self)
         }
         UserDefaults.standard.set(language, forKey: languageKey)
         func sets(_ kg: Double?, _ reps: [Int], warmup: Double? = nil) -> [LoggedSet] {
@@ -55,6 +56,12 @@ enum DemoLog {
         context.insert(Routine(name: StarterPlan.all[1].title, folder: "Plan 3×", items: StarterPlan.all[1].items))
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -14, to: now) ?? now, weightKg: 78.4))
         context.insert(BodyMeasure(date: now, weightKg: 77.9))
+        // Einige weitere Maße (Soll 6b), damit die Liste je Art mit Diagramm im Bildschirmfoto zu sehen ist.
+        for (days, waist, arm) in [(-21, 86.5, 34.0), (-7, 85.5, 34.5), (0, 85.0, 35.0)] {
+            let day = calendar.date(byAdding: .day, value: days, to: now) ?? now
+            context.insert(BodyMeasure(date: day, kind: .waist, value: waist))
+            context.insert(BodyMeasure(date: day, kind: .upperArm, value: arm))
+        }
         try? context.save()
     }
 }

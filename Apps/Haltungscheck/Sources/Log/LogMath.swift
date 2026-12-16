@@ -189,6 +189,74 @@ enum LogMath {
         }
     }
 
+    // MARK: Statistik je Woche (Soll 6b: Volumen · Dauer · Wiederholungen · Trainings)
+
+    /// Kennzahl im Wochen-Diagramm der Statistik.
+    enum WeeklyMetric: String, CaseIterable, Identifiable {
+        case volume, duration, reps, workouts
+        var id: String { rawValue }
+    }
+
+    /// Wiederholungen eines Trainings: nur erledigte Arbeitssätze (ohne Aufwärmsätze) und ohne Halte-Übungen,
+    /// weil dort Sekunden statt Wiederholungen stehen.
+    static func repCount(_ workout: Workout, custom: [CustomLift] = []) -> Int {
+        var total = 0
+        for entry in workout.entries where LiftLibrary.lift(entry.liftID, custom: custom).measure != .time {
+            for set in entry.doneSets where set.kind.isWorking {
+                total += max(set.reps ?? 0, 0)
+            }
+        }
+        return total
+    }
+
+    /// Wert eines Trainings für eine Kennzahl: Volumen in kg, Dauer in Minuten, Wiederholungen, Trainings (je 1).
+    static func metricValue(_ workout: Workout, metric: WeeklyMetric, custom: [CustomLift] = []) -> Double {
+        switch metric {
+        case .volume: return workout.volume
+        case .duration: return workout.duration / 60
+        case .reps: return Double(repCount(workout, custom: custom))
+        case .workouts: return 1
+        }
+    }
+
+    /// Summe einer Kennzahl je Woche für die letzten `weeks` Wochen (älteste zuerst), dieselben Wochen wie `weeklyVolume`.
+    static func weeklyMetric(_ workouts: [Workout], metric: WeeklyMetric, custom: [CustomLift] = [], weeks: Int = 12,
+                             now: Date = .now, calendar: Calendar = .current) -> [(week: Date, value: Double)] {
+        guard weeks > 0, let current = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
+        return (0..<weeks).reversed().compactMap { back in
+            guard let start = calendar.date(byAdding: .weekOfYear, value: -back, to: current),
+                  let end = calendar.date(byAdding: .weekOfYear, value: 1, to: start) else { return nil }
+            let inWeek = workouts.filter { $0.start >= start && $0.start < end }
+            let sum = inWeek.reduce(0.0) { $0 + metricValue($1, metric: metric, custom: custom) }
+            return (week: start, value: sum)
+        }
+    }
+
+    /// Trainingsdauer je Woche in Minuten (älteste zuerst).
+    static func weeklyMinutes(_ workouts: [Workout], weeks: Int = 12, now: Date = .now, calendar: Calendar = .current) -> [(week: Date, value: Double)] {
+        weeklyMetric(workouts, metric: .duration, weeks: weeks, now: now, calendar: calendar)
+    }
+
+    /// Wiederholungen (erledigte Arbeitssätze) je Woche (älteste zuerst).
+    static func weeklyReps(_ workouts: [Workout], custom: [CustomLift] = [], weeks: Int = 12, now: Date = .now, calendar: Calendar = .current) -> [(week: Date, value: Double)] {
+        weeklyMetric(workouts, metric: .reps, custom: custom, weeks: weeks, now: now, calendar: calendar)
+    }
+
+    /// Zahl der Trainings je Woche (älteste zuerst).
+    static func weeklyWorkoutCount(_ workouts: [Workout], weeks: Int = 12, now: Date = .now, calendar: Calendar = .current) -> [(week: Date, value: Double)] {
+        weeklyMetric(workouts, metric: .workouts, weeks: weeks, now: now, calendar: calendar)
+    }
+
+    /// Veränderung in Prozent: Summe der letzten `weeks` Werte gegenüber der Summe der Werte davor (gleich lang).
+    /// `nil`, wenn es keinen Vergleichszeitraum oder davor nichts gab.
+    static func percentChange(_ values: [Double], weeks: Int) -> Int? {
+        guard weeks > 0, values.count >= weeks * 2 else { return nil }
+        let before = values.prefix(values.count - weeks).reduce(0, +)
+        let now = values.suffix(weeks).reduce(0, +)
+        guard before > 0 else { return nil }
+        return Int(((now - before) / before * 100).rounded())
+    }
+
     /// Erledigte Arbeitssätze je Muskelgruppe in den letzten `days` Tagen.
     static func muscleSets(_ workouts: [Workout], custom: [CustomLift], days: Int = 30, now: Date = .now) -> [(muscle: MuscleGroup, sets: Int)] {
         let since = now.addingTimeInterval(-Double(days) * 86_400)

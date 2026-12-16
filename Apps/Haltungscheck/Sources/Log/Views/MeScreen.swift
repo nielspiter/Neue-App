@@ -159,7 +159,8 @@ struct MeScreen: View {
             Divider().overlay(Brand.line)
             NavigationLink { MeasuresScreen() } label: {
                 RegisterRow(title: T("me.measures.short"),
-                            value: measures.first.map { WeightUnit.current.format($0.weightKg) } ?? "–")
+                            value: measures.first(where: { $0.measureKind == .weight })
+                                .map { WeightUnit.current.format($0.weightKg) } ?? "–")
             }
             Divider().overlay(Brand.line)
             NavigationLink { CalendarScreen() } label: {
@@ -330,8 +331,9 @@ struct MeTile: View {
     }
 }
 
-/// Statistik (Entwurf Statistik-2, „Drei Diagramme untereinander“): Zeitraum 4 Wo. · 3 Mon. · Jahr · Alles; Volumen je Woche
-/// mit Achse und Veränderung in Prozent, Sätze je Muskel mit Prozent, Rekorde mit Datum. Ganzer Zeitraum gratis.
+/// Statistik (Entwurf Statistik-2, „Drei Diagramme untereinander“): Zeitraum 4 Wo. · 3 Mon. · Jahr · Alles; Wochen-Diagramm
+/// mit Kennzahl Volumen · Dauer · Wiederholungen · Trainings (Soll 6b), Achse und Veränderung in Prozent, Sätze je Muskel
+/// mit Prozent, Rekorde mit Datum. Ganzer Zeitraum gratis.
 struct StatsScreen: View {
     @Environment(\.theme) private var theme
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
@@ -344,6 +346,7 @@ struct StatsScreen: View {
     }
 
     @State private var period: Period = .weeks4
+    @State private var metric: LogMath.WeeklyMetric = .volume
 
     /// Zahl der Wochen im gewählten Zeitraum (bei „Alles“ seit dem ersten Training, höchstens fünf Jahre).
     private func weekCount(_ period: Period) -> Int {
@@ -366,7 +369,7 @@ struct StatsScreen: View {
                     ForEach(Period.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                VolumeCard(workouts: workouts, weeks: weeks, comparable: period != .all)
+                VolumeCard(workouts: workouts, custom: custom, weeks: weeks, comparable: period != .all, metric: $metric)
                 MuscleCard(workouts: workouts, custom: custom, days: weeks * 7)
                 RecordsCard(workouts: workouts, custom: custom)
             }
@@ -378,64 +381,90 @@ struct StatsScreen: View {
     }
 }
 
-/// Karte „Volumen je Woche“: Säulen mit y-Achse in Tonnen, aktuelle Woche in Akzentfarbe, Chip mit Veränderung zum Zeitraum davor.
+/// Karte „je Woche“: Umschalter für die Kennzahl, Säulen mit y-Achse (Volumen in Tonnen bzw. Tausend lb, Dauer in Minuten,
+/// Wiederholungen, Trainings), aktuelle Woche in Akzentfarbe, Chip mit Veränderung zum Zeitraum davor.
 struct VolumeCard: View {
     @Environment(\.theme) private var theme
     let workouts: [Workout]
+    let custom: [CustomLift]
     let weeks: Int
     let comparable: Bool
+    @Binding var metric: LogMath.WeeklyMetric
 
     private var unit: WeightUnit { WeightUnit.current }
-    private var title: String { unit == .kg ? T("stats.volume.t") : T("stats.volume.klb") }
+
+    /// Überschrift und Achsen-Name der Kennzahl.
+    private var title: String {
+        switch metric {
+        case .volume: return unit == .kg ? T("stats.volume.t") : T("stats.volume.klb")
+        case .duration: return T("stats.duration")
+        case .reps: return T("stats.reps")
+        case .workouts: return T("stats.workouts")
+        }
+    }
+
+    /// Kurzer Name im Umschalter.
+    private func label(_ item: LogMath.WeeklyMetric) -> String {
+        switch item {
+        case .volume: return T("stats.metric.volume")
+        case .duration: return T("stats.metric.duration")
+        case .reps: return T("stats.metric.reps")
+        case .workouts: return T("stats.metric.workouts")
+        }
+    }
+
+    /// Nur das Volumen hängt an der Gewichts-Einheit; die anderen Kennzahlen bleiben, wie sie sind.
+    private func shown(_ raw: Double) -> Double {
+        metric == .volume ? unit.thousands(raw) : raw
+    }
 
     var body: some View {
-        let all = LogMath.weeklyVolume(workouts, weeks: comparable ? weeks * 2 : weeks)
-        let shown = Array(all.suffix(weeks))
-        let points: [VolumePoint] = shown.enumerated().map { index, item in
-            VolumePoint(week: item.week, tonnes: unit.thousands(item.volume), current: index == shown.count - 1)
+        let all = LogMath.weeklyMetric(workouts, metric: metric, custom: custom, weeks: comparable ? weeks * 2 : weeks)
+        let visible = Array(all.suffix(weeks))
+        let points: [VolumePoint] = visible.enumerated().map { index, item in
+            VolumePoint(week: item.week, value: shown(item.value), current: index == visible.count - 1)
         }
-        let change = comparable ? percentChange(all, weeks: weeks) : nil
+        let change: Int? = comparable ? LogMath.percentChange(all.map { $0.value }, weeks: weeks) : nil
         Card {
             VStack(alignment: .leading, spacing: 12) {
+                Picker(T("stats.metric"), selection: $metric) {
+                    ForEach(LogMath.WeeklyMetric.allCases) { item in
+                        Text(label(item)).tag(item)
+                    }
+                }
+                .pickerStyle(.segmented)
                 HStack(alignment: .firstTextBaseline) {
                     Text(title).font(Brand.font(.headline))
                     Spacer(minLength: 4)
                     if let change {
-                        SmallChip(text: T("stats.change", change), highlighted: !change.hasPrefix("-") && !change.hasPrefix("−"))
+                        SmallChip(text: T("stats.change", change > 0 ? "+\(change)" : "\(change)"), highlighted: change >= 0)
                     }
                 }
                 Chart(points) { point in
                     BarMark(x: .value(T("stats.week"), point.week, unit: .weekOfYear),
-                            y: .value(title, point.tonnes))
+                            y: .value(title, point.value))
                         .foregroundStyle(point.current ? Brand.accentText : Color.gray.opacity(0.55))
                 }
                 .chartYAxis {
                     AxisMarks(position: .leading, values: .automatic(desiredCount: 3))
                 }
                 .frame(height: 190)
-                .accessibilityLabel(T("stats.volume.a11y"))
+                .accessibilityLabel(T("stats.chart.a11y", title))
+                if metric == .reps {
+                    Text(T("stats.reps.d")).font(.caption).foregroundStyle(.secondary)
+                }
                 if change != nil {
                     Text(T("stats.change.d")).font(.caption).foregroundStyle(.secondary)
                 }
             }
         }
     }
-
-    /// Veränderung des Volumens im Zeitraum gegenüber dem gleich langen Zeitraum davor, z. B. „+8“; ohne Vergleichswert `nil`.
-    private func percentChange(_ all: [(week: Date, volume: Double, count: Int)], weeks: Int) -> String? {
-        guard all.count >= weeks * 2 else { return nil }
-        let before = all.prefix(all.count - weeks).reduce(0.0) { $0 + $1.volume }
-        let now = all.suffix(weeks).reduce(0.0) { $0 + $1.volume }
-        guard before > 0 else { return nil }
-        let percent = Int(((now - before) / before * 100).rounded())
-        return percent > 0 ? "+\(percent)" : "\(percent)"
-    }
 }
 
-/// Ein Balken im Volumen-Diagramm.
+/// Ein Balken im Wochen-Diagramm (Wert in der Einheit der gewählten Kennzahl).
 struct VolumePoint: Identifiable {
     let week: Date
-    let tonnes: Double
+    let value: Double
     let current: Bool
     var id: Date { week }
 }
@@ -652,54 +681,75 @@ struct MonthGrid: View {
     }
 }
 
-/// Körpergewicht eintragen (nur auf dem iPhone).
+/// Körpermaße eintragen (nur auf dem iPhone): Körpergewicht wie bisher, dazu freiwillig Körperfett und Umfänge (Soll 6b).
+/// Liste je Art mit kleinem Verlaufs-Diagramm. Gewicht in kg/lb, Umfänge in cm bzw. bei lb in Zoll; gespeichert in kg, %, cm.
 struct MeasuresScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(\.theme) private var theme
     @Query(sort: \BodyMeasure.date, order: .reverse) private var measures: [BodyMeasure]
     @State private var input = ""
+    @State private var kind: BodyMeasureKind = .weight
 
     private var unit: WeightUnit { WeightUnit.current }
+    /// Geprüfter Wert zum Speichern, `nil` bei leerer oder unplausibler Eingabe.
+    private var parsed: Double? { kind.parse(NumberCell.parse(input), unit: unit) }
 
     var body: some View {
         List {
             Section {
-                HStack {
-                    TextField(T("measures.weight", unit.symbol), text: $input).keyboardType(.decimalPad)
-                    Button(T("measures.add")) {
-                        // Eingabe in der gewählten Einheit, gespeichert in kg.
-                        guard let typed = NumberCell.parse(input) else { return }
-                        let value = unit.kilograms(from: typed)
-                        guard value > 20, value < 400 else { return }
-                        context.insert(BodyMeasure(weightKg: value))
-                        try? context.save()
-                        input = ""
+                Picker(T("measures.kind"), selection: $kind) {
+                    ForEach(BodyMeasureKind.allCases) { item in
+                        Text(item.title).tag(item)
                     }
-                    .disabled(NumberCell.parse(input) == nil)
+                }
+                HStack {
+                    TextField(T("measures.field", kind.title, kind.symbol(unit: unit)), text: $input)
+                        .keyboardType(.decimalPad)
+                    Button(T("measures.add")) { add() }
+                        .disabled(parsed == nil)
                 }
             } footer: {
-                Text(T("measures.footer"))
+                Text(T("measures.footer") + " " + T("measures.footer.units"))
             }
-            if measures.count > 1 {
-                Section {
-                    Chart(measures) { m in
-                        LineMark(x: .value(T("detail.date"), m.date), y: .value(T("measures.weight", unit.symbol), unit.value(m.weightKg)))
-                            .foregroundStyle(Brand.accentText)
-                    }
-                    .chartYScale(domain: .automatic(includesZero: false))
-                    .frame(height: 160)
-                }
-            }
-            Section {
-                ForEach(measures) { m in
-                    LabeledContent(m.date.formatted(date: .abbreviated, time: .omitted), value: unit.format(m.weightKg))
-                }
-                .onDelete { offsets in
-                    for index in offsets { context.delete(measures[index]) }
-                    try? context.save()
+            ForEach(BodyMeasureKind.allCases) { item in
+                let entries = measures.filter { $0.measureKind == item }
+                if !entries.isEmpty {
+                    section(item, entries: entries)
                 }
             }
         }
         .navigationTitle(T("me.measures"))
+    }
+
+    private func add() {
+        // Eingabe in der gewählten Einheit, gespeichert in kg, % oder cm.
+        guard let value = parsed else { return }
+        context.insert(BodyMeasure(kind: kind, value: value))
+        try? context.save()
+        input = ""
+    }
+
+    private func section(_ item: BodyMeasureKind, entries: [BodyMeasure]) -> some View {
+        Section {
+            if entries.count > 1 {
+                Chart(entries) { m in
+                    LineMark(x: .value(T("detail.date"), m.date),
+                             y: .value(item.title, item.value(m.weightKg, unit: unit)))
+                        .foregroundStyle(Brand.accentText)
+                }
+                .chartYScale(domain: .automatic(includesZero: false))
+                .frame(height: 140)
+                .accessibilityLabel(T("measures.chart.a11y", item.title))
+            }
+            ForEach(entries) { m in
+                LabeledContent(m.date.formatted(date: .abbreviated, time: .omitted), value: item.format(m.weightKg, unit: unit))
+            }
+            .onDelete { offsets in
+                for index in offsets where index < entries.count { context.delete(entries[index]) }
+                try? context.save()
+            }
+        } header: {
+            Text(item.title)
+        }
     }
 }
