@@ -325,7 +325,7 @@
 "next.confirm.body" = "Not recognised with certainty. Confirm the card and it gets a value.";
 "next.protect.bodyNoPrice" = "Probably valuable and not yet protected. A sleeve and toploader keep its condition.";
 "binder.hero.proven" = "%@ from market prices and your own prices";
-"binder.hero.estimated" = "about %@ estimated";
+"binder.hero.estimated" = "%@ estimated";
 "binder.hero.missing" = "%ld cards without a price, not counted";
 "binder.page.missing" = "(+%ld without price)";
 "value.provenCount" = "with proven price";
@@ -502,3 +502,10 @@
 "history.latest" = "Cards with a market price: %@";
 "history.sameSince" = "since %@, same cards";
 "binder.hero.noGuarantee" = "Estimated values without guarantee.";
+
+/* Blindtest Claude Runde 4 */
+"start.label.head.both" = "Cards and coins · %1$d items · %2$d folders";
+"binder.label.head.cardsOnly" = "Cards only, no coins · %d cards";
+"value.total.cardsOnly" = "Value of cards, without coins";
+"start.action.card" = "Photograph a card";
+"start.action.coin" = "Photograph a coin";

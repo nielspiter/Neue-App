@@ -325,7 +325,7 @@
 "next.confirm.body" = "Nie rozpoznano na pewno. Potwierdź kartę, a otrzyma wartość.";
 "next.protect.bodyNoPrice" = "Prawdopodobnie cenna i jeszcze bez ochrony. Koszulka i toploader zachowają jej stan.";
 "binder.hero.proven" = "%@ z cen rynkowych i twoich cen";
-"binder.hero.estimated" = "ok. %@ szacunkowo";
+"binder.hero.estimated" = "%@ szacunkowo";
 "binder.hero.missing" = "Karty bez ceny: %ld, nie wliczone";
 "binder.page.missing" = "(+%ld bez ceny)";
 "value.provenCount" = "z potwierdzoną ceną";
@@ -502,3 +502,10 @@
 "history.latest" = "Karty z ceną rynkową: %@";
 "history.sameSince" = "od %@, te same karty";
 "binder.hero.noGuarantee" = "Wartości szacunkowe bez gwarancji.";
+
+/* Blindtest Claude Runde 4 */
+"start.label.head.both" = "Karty i monety · %1$d szt. · %2$d segregatory";
+"binder.label.head.cardsOnly" = "Tylko karty, bez monet · %d kart";
+"value.total.cardsOnly" = "Wartość kart, bez monet";
+"start.action.card" = "Zrób zdjęcie karty";
+"start.action.coin" = "Zrób zdjęcie monety";

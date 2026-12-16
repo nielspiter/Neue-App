@@ -219,6 +219,12 @@ final class KartenwertTests: XCTestCase {
         let cheapText = Valuation.priceText(Valuation.basis(of: cheap), currency: "EUR")
         XCTAssertTrue(cheapText.hasPrefix(T("approx")))
         XCTAssertTrue(cheapText.contains("–"))
+        // Listen und große Zahlen (Blindtest Claude Runde 4 Nr. 4): Spanne ohne „etwa“ davor, belegt unverändert.
+        let cheapList = Valuation.listPriceText(Valuation.basis(of: cheap), currency: "EUR")
+        XCTAssertFalse(cheapList.hasPrefix(T("approx")))
+        XCTAssertTrue(cheapList.contains("–"))
+        XCTAssertEqual(Valuation.listPriceText(Valuation.basis(of: market), currency: "EUR"),
+                       Valuation.priceText(Valuation.basis(of: market), currency: "EUR"))
         XCTAssertFalse(Valuation.priceText(.unverified, currency: "EUR").contains(where: \.isNumber))
         XCTAssertFalse(Valuation.priceText(.open, currency: "EUR").contains(where: \.isNumber))
 
@@ -231,6 +237,7 @@ final class KartenwertTests: XCTestCase {
         XCTAssertEqual(summary.missingCount, 2)
         XCTAssertFalse(summary.isAllProven)
         XCTAssertTrue(Valuation.sumText(low: summary.low, high: summary.high).hasPrefix(T("approx")))
+        XCTAssertFalse(Valuation.sumRangeText(low: summary.low, high: summary.high).hasPrefix(T("approx")))
         XCTAssertFalse(Valuation.topCards([open, market]).contains { $0.id == open.id })
 
         // Export: Spanne, Herkunft, Quelle, Beleg; ohne Beleg keine Zahl

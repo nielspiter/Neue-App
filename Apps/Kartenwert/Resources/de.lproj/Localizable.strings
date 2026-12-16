@@ -325,7 +325,7 @@
 "next.confirm.body" = "Nicht sicher erkannt. Bestätige die Karte, dann bekommt sie einen Wert.";
 "next.protect.bodyNoPrice" = "Wahrscheinlich wertvoll und noch ohne Schutz. Hülle und Toploader bewahren den Zustand.";
 "binder.hero.proven" = "%@ aus Marktpreisen und eigenen Angaben";
-"binder.hero.estimated" = "etwa %@ geschätzt";
+"binder.hero.estimated" = "%@ geschätzt";
 "binder.hero.missing" = "%ld Karten ohne Preis, nicht mitgerechnet";
 "binder.page.missing" = "(+%ld ohne Preis)";
 "value.provenCount" = "mit belegtem Preis";
@@ -502,3 +502,10 @@
 "history.latest" = "Karten mit Marktpreis: %@";
 "history.sameSince" = "seit %@, gleiche Karten";
 "binder.hero.noGuarantee" = "Geschätzte Werte ohne Gewähr.";
+
+/* Blindtest Claude Runde 4 */
+"start.label.head.both" = "Karten und Münzen · %1$d Stück · %2$d Ordner";
+"binder.label.head.cardsOnly" = "Ohne Münzen · %d Karten";
+"value.total.cardsOnly" = "Wert der Karten, ohne Münzen";
+"start.action.card" = "Karte fotografieren";
+"start.action.coin" = "Münze fotografieren";

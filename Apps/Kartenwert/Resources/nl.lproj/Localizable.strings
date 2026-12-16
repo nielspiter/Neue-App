@@ -325,7 +325,7 @@
 "next.confirm.body" = "Niet zeker herkend. Bevestig de kaart en hij krijgt een waarde.";
 "next.protect.bodyNoPrice" = "Waarschijnlijk waardevol en nog onbeschermd. Een sleeve en toploader bewaren de staat.";
 "binder.hero.proven" = "%@ uit marktprijzen en je eigen prijzen";
-"binder.hero.estimated" = "ongeveer %@ geschat";
+"binder.hero.estimated" = "%@ geschat";
 "binder.hero.missing" = "%ld kaarten zonder prijs, niet meegeteld";
 "binder.page.missing" = "(+%ld zonder prijs)";
 "value.provenCount" = "met bewezen prijs";
@@ -502,3 +502,10 @@
 "history.latest" = "Kaarten met marktprijs: %@";
 "history.sameSince" = "sinds %@, dezelfde kaarten";
 "binder.hero.noGuarantee" = "Geschatte waarden zonder garantie.";
+
+/* Blindtest Claude Runde 4 */
+"start.label.head.both" = "Kaarten en munten · %1$d stuks · %2$d mappen";
+"binder.label.head.cardsOnly" = "Alleen kaarten, zonder munten · %d kaarten";
+"value.total.cardsOnly" = "Waarde van de kaarten, zonder munten";
+"start.action.card" = "Kaart fotograferen";
+"start.action.coin" = "Munt fotograferen";

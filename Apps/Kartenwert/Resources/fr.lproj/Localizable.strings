@@ -325,7 +325,7 @@
 "next.confirm.body" = "Pas reconnue avec certitude. Confirme la carte et elle aura une valeur.";
 "next.protect.bodyNoPrice" = "Probablement précieuse et pas encore protégée. Une pochette et un toploader préservent son état.";
 "binder.hero.proven" = "%@ d’après les prix du marché et tes propres prix";
-"binder.hero.estimated" = "environ %@ estimés";
+"binder.hero.estimated" = "%@ estimés";
 "binder.hero.missing" = "%ld cartes sans prix, non comptées";
 "binder.page.missing" = "(+%ld sans prix)";
 "value.provenCount" = "avec prix prouvé";
@@ -502,3 +502,10 @@
 "history.latest" = "Cartes avec prix du marché : %@";
 "history.sameSince" = "depuis %@, mêmes cartes";
 "binder.hero.noGuarantee" = "Valeurs estimées sans garantie.";
+
+/* Blindtest Claude Runde 4 */
+"start.label.head.both" = "Cartes et pièces · %1$d objets · %2$d classeurs";
+"binder.label.head.cardsOnly" = "Cartes seules, sans pièces · %d cartes";
+"value.total.cardsOnly" = "Valeur des cartes, sans les pièces";
+"start.action.card" = "Photographier une carte";
+"start.action.coin" = "Photographier une pièce";
