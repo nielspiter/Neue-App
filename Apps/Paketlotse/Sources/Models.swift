@@ -9,6 +9,9 @@ enum ShipmentStatus: String, Codable, CaseIterable, Identifiable, Sendable {
     case pickupReady
     case delivered
     case problem
+    /// Ausnahmen (Astra Runde 1, Punkt 3): Zustellversuch ohne Erfolg, Verzögerung.
+    case attempted
+    case delayed
 
     var id: String { rawValue }
     var titleKey: String { "status.\(rawValue)" }
@@ -21,11 +24,16 @@ enum ShipmentStatus: String, Codable, CaseIterable, Identifiable, Sendable {
         case .pickupReady: return "building.2"
         case .delivered: return "checkmark.seal"
         case .problem: return "exclamationmark.triangle"
+        case .attempted: return "door.left.hand.closed"
+        case .delayed: return "clock.badge.exclamationmark"
         }
     }
 
     /// Reihenfolge in der Auswahl „Stand eintragen“.
-    static let selectable: [ShipmentStatus] = [.inTransit, .outForDelivery, .pickupReady, .delivered, .problem]
+    static let selectable: [ShipmentStatus] = [.inTransit, .outForDelivery, .pickupReady, .delivered, .attempted, .delayed, .problem]
+
+    /// Ausnahme-Stände, die in der Liste unter „Problem“ erscheinen.
+    var isException: Bool { self == .problem || self == .attempted || self == .delayed }
 }
 
 /// Woher ein Eintrag der Zeitleiste stammt.
@@ -226,7 +234,7 @@ enum Ledger {
     }
 
     static func group(of s: Shipment, now: Date = .now, calendar: Calendar = .current) -> Group {
-        if s.status == .problem { return .problem }
+        if s.status.isException { return .problem }
         if s.needsPickup { return .pickup }
         if s.status == .outForDelivery { return .today }
         if let e = s.expectedDate, daysUntil(e, from: now, calendar: calendar) <= 0 { return .today }

@@ -8,7 +8,7 @@ import gen_stil2 as g
 H = os.path.dirname(os.path.abspath(__file__))
 LEICHT = dict(id="leicht", name="Leicht (Pakuno-Pink)", fonts="Inter:wght@400;500;600;700",
     vars={"--bg": "#FFFFFF", "--card": "#F6F7F9", "--ink": "#111318", "--sub": "#6B7280", "--line": "#ECEDF0", "--hair": "#ECEDF0",
-          "--ac": "#C41E6E", "--onac": "#FFFFFF", "--ac2": "#111318", "--warn": "#C2410C", "--ok": "#15803D", "--tint": "#FCE7F1",
+          "--ac": "#C41E6E", "--onac": "#FFFFFF", "--ac2": "#111318", "--warn": "#111318", "--ok": "#15803D", "--tint": "#FCE7F1",
           "--radius": "20px", "--rule": "1px", "--font": "'Inter',-apple-system,sans-serif", "--font-head": "'Inter',-apple-system,sans-serif",
           "--head-stretch": "100%", "--font-num": "'Inter',-apple-system,sans-serif", "--edge": "none"})
 EXTRA = """
@@ -25,8 +25,8 @@ EXTRA = """
 def start():
     days = [("Mo", []), ("Di", [("Jacke", "")]), ("Mi", [("Waage", "")]), ("Do", []), ("Fr", [("Sneaker", ""), ("Schloss", "")]), ("Sa", [("Buch", "")]), ("So", [])]
     band = "".join(f'<div class="d{" t" if n == "Mi" else ""}" style="min-height:74px"><b>{n}</b>' + "".join(f'<em>{x}</em>' for x, _ in it) + "</div>" for n, it in days)
-    today = [("Küchenwaage", "Amazon · In Zustellung · bis 18 Uhr laut Amazon", "AMZ"), ("Kaffeemühle", "DHL · Im Zustellfahrzeug", "DHL")]
-    tr = "".join(f'<div class="tr"><div class="grow"><div class="nm">{n}</div><div class="sub" style="font-size:13px">{s}</div></div><span class="svc">{c}</span></div>' for n, s, c in today)
+    today = [("Küchenwaage", "In Zustellung · bis 18 Uhr laut Amazon", "Amazon|#232F3E"), ("Kaffeemühle", "Im Zustellfahrzeug", "DHL|#D9A400")]
+    tr = "".join(f'<div class="tr"><div class="grow"><div class="nm">{n}</div><div class="sub" style="font-size:13px">{s}</div></div><span class="sub" style="font-size:13px;white-space:nowrap"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{c.split("|")[1]};margin-right:5px"></i>{c.split("|")[0]}</span></div>' for n, s, c in today)
     later = [("Fr", "Sneaker", "DHL · Im Paketzentrum"), ("Sa", "Buch „Der Leuchtturm“", "Hermes · Daten übermittelt")]
     tr2 = "".join(f'<div class="tr"><div class="dcol">{d}</div><div class="grow"><div class="nm">{n}</div><div class="sub" style="font-size:13px">{s}</div></div></div>' for d, n, s in later)
     inner = (f'<div class="pad"><div class="meta">Mittwoch, 16. Dezember</div><div class="h1">Heute 2, abholen 1.</div>'
@@ -36,6 +36,11 @@ def start():
              f'<div class="lab">bis Sa 19.12.</div></div></div>'
              f'<div class="h2">Diese Woche</div><div class="band">{band}</div><div class="h2">Später</div>{tr2}</div>')
     return g.phone(inner, g.tab(0))
+
+def start_inner():
+    import re as _r
+    h = start()
+    return h[h.index('<div class="pad">'):h.index('<div class="tab">')]
 
 def returns():
     def r(what, shop, money, state, action):
@@ -51,7 +56,28 @@ def returns():
              + '<div class="btn o" style="margin-top:16px">+ Rücksendung eintragen</div></div>')
     return g.phone(inner, g.tab(3))
 
-SCREENS = [("start", "Sendungen (Start)", start), ("returns", "Rücksendungen", returns)] + [s for s in g.SCREENS if s[0] not in ("start", "returns")]
+def welcome():
+    inner = (f'<div class="pad" style="padding-top:40px"><div class="meta">Pakuno</div>'
+             f'<div class="h1" style="font-size:38px;margin:14px 0 10px">Alle Pakete an einem Ort</div>'
+             f'<div class="sub" style="font-size:16px;line-height:1.45;margin-bottom:22px">Was heute kommt, was du abholen musst und wo noch Geld aus einer Rücksendung aussteht.</div>'
+             f'<div class="ticket" style="margin-bottom:22px"><div class="l"><div class="lab">Packstation 112 · Hauptstr. 4</div><div class="big">48 12 07</div>'
+             f'<div class="sub" style="font-size:12.5px;margin-top:4px">Handyhülle · DHL</div></div><div class="r"><div class="days">3</div><div class="lab">bis Sa 19.12.</div></div></div>'
+             + "".join(f'<div class="tr"><div class="grow nm" style="font-weight:500">{x}</div></div>' for x in [
+                 "DHL, Hermes, DPD, GLS, UPS und mehr: der Dienst wird erkannt", "Abholcode groß zum Vorzeigen",
+                 "Bis zu 5 aktive Pakete gratis, ohne Konto, ohne Werbung"])
+             + '<div class="btn a" style="margin-top:22px">Paket hinzufügen</div></div>')
+    return g.phone(inner)
+
+def menu():
+    rows = "".join(f'<div style="display:flex;gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:14px;margin-top:10px">'
+                   f'<span style="color:var(--ac);font-size:20px">{i}</span><div class="grow"><div class="nm">{a}</div><div class="sub" style="font-size:13px">{b}</div></div><span class="sub">›</span></div>'
+                   for i, a, b in [("⌁", "Paket hinzufügen", "Etikett scannen oder Nummer einfügen"), ("↩", "Rücksendung eintragen", "Frist und Betrag merken")])
+    sheet = (f'<div style="position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:28px 28px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.08);padding:12px 20px 40px">'
+             f'<div style="width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px"></div><div class="h2" style="margin:0">Was kommt dazu?</div>{rows}</div>')
+    dim = '<div style="position:absolute;inset:0;background:rgba(17,19,24,.25)"></div>'
+    return g.phone(start_inner() + dim + sheet)
+
+SCREENS = [("start", "Sendungen (Start)", start), ("returns", "Rücksendungen", returns), ("welcome", "Einstieg", welcome), ("menu", "Menüleiste", menu)] + [s for s in g.SCREENS if s[0] not in ("start", "returns", "welcome", "menu")]
 
 def main():
     os.makedirs(f"{H}/screens", exist_ok=True)

@@ -19,7 +19,10 @@ struct ShipmentDetailView: View {
                         .font(Typo.head(28, .title))
                         .foregroundStyle(Palette.ink)
                     labelBox
-                    RouteStations(status: shipment.status)
+                    sourceLine
+                    if shipment.status != .added && !shipment.status.isException {
+                        RouteStations(status: shipment.status)
+                    }
                 }
                 .listRowBackground(Palette.paper)
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
@@ -32,6 +35,18 @@ struct ShipmentDetailView: View {
                     }
                     .buttonStyle(.primary)
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                }
+                if shipment.isOpen {
+                    Button {
+                        Haptics.success()
+                        withAnimation { shipment.record(.delivered) }
+                        try? context.save()
+                    } label: {
+                        Label(T("detail.markReceived"), systemImage: "checkmark")
+                            .font(Typo.text(15, .semibold, .subheadline))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .foregroundStyle(Palette.ink)
                 }
             } footer: {
                 Text(T("detail.open.footer"))
@@ -112,18 +127,37 @@ struct ShipmentDetailView: View {
                 .padding(12)
             }
             .buttonStyle(.plain)
-            if let e = shipment.expectedDate, shipment.isOpen {
+            if shipment.isOpen && !shipment.needsPickup {
                 Rectangle().fill(Palette.line).frame(height: 1)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("detail.expected")).font(Typo.label).foregroundStyle(Palette.ink.opacity(0.8))
-                    Text(e.formatted(.dateTime.weekday(.wide).day().month(.wide))).font(Typo.head(20, .title3))
-                        .foregroundStyle(Palette.ink)
+                    Text(expectedText).font(Typo.head(20, .title3))
+                        .foregroundStyle(shipment.expectedDate == nil ? Palette.muted : Palette.ink)
                 }
                 .padding(12)
             }
         }
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.frame, lineWidth: 1))
+    }
+
+    /// Nur ein Tag, nie eine Uhrzeit: „Heute erwartet“, ein Datum oder „Termin unbekannt“ (keine Zusage ohne Datenquelle).
+    private var expectedText: String {
+        guard let e = shipment.expectedDate else { return T("detail.expected.unknown") }
+        if Calendar.current.isDateInToday(e) { return T("detail.expected.today") }
+        return e.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale))
+    }
+
+    /// Woher der letzte Stand stammt und wann (Astra Runde 1, Punkt 3).
+    private var sourceLine: some View {
+        let last = shipment.events.last
+        let when = last?.date.dayAndTime ?? ""
+        let text = last?.source == .carrier
+            ? T("detail.source.carrier", shipment.carrier.displayName, when)
+            : T("detail.source.user", when)
+        return Label(text, systemImage: last?.source == .carrier ? "antenna.radiowaves.left.and.right" : "hand.tap")
+            .font(Typo.text(13, .medium, .footnote))
+            .foregroundStyle(Palette.muted)
     }
 
     private var expectedRow: some View {
@@ -170,7 +204,7 @@ struct ShipmentDetailView: View {
     }
 }
 
-/// Eine Zeile im Fahrplan: Zeit links in fester Spalte, Stand rechts (statt Punkt-Zeitleiste).
+/// Eine Zeile im Sendungsverlauf: Zeit links in fester Spalte, Stand rechts (statt Punkt-Zeitleiste).
 struct TimelineRow: View {
     let event: TrackEvent
     let isFirst: Bool

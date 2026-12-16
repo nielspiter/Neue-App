@@ -62,7 +62,7 @@
 "detail.setStatus" = "Indiquer l’état";
 "detail.expected" = "Attendu le";
 "detail.addExpected" = "Indiquer le jour attendu";
-"detail.timeline" = "Historique";
+"detail.timeline" = "Historique de l’envoi";
 "detail.carrier" = "Transporteur";
 "detail.note" = "Note";
 
@@ -143,7 +143,7 @@
 "q.welcome.sub" = "Pakuno te montre ce qui arrive aujourd’hui, ce que tu dois retirer et où il reste de l’argent à recevoir d’un retour.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS et plus : le transporteur est reconnu";
 "q.welcome.b2" = "Code de retrait en grand, à présenter";
-"q.welcome.b3" = "Pas de compte, pas de pub";
+"q.welcome.b3" = "Jusqu’à 5 colis actifs gratuits, sans compte ni pub";
 "q.focus.title" = "Qu’est-ce qui compte le plus pour toi ?";
 "q.focus.incoming" = "Savoir quand ça arrive";
 "q.focus.pickup" = "Ne pas oublier de retirer";
@@ -193,3 +193,10 @@
 "plus.shipment.sub" = "Scanner l’étiquette ou coller le numéro";
 "plus.return" = "Ajouter un retour";
 "plus.return.sub" = "Suivre le délai et le montant";
+"status.attempted" = "Tentative de livraison";
+"status.delayed" = "Retardé";
+"detail.markReceived" = "Marquer comme reçu";
+"detail.expected.today" = "Attendu aujourd’hui";
+"detail.expected.unknown" = "Date inconnue";
+"detail.source.carrier" = "Selon %@ · consulté %@";
+"detail.source.user" = "Saisi par toi · %@";

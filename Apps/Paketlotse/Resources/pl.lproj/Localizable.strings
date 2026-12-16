@@ -62,7 +62,7 @@
 "detail.setStatus" = "Ustaw status";
 "detail.expected" = "Oczekiwana dnia";
 "detail.addExpected" = "Wpisz oczekiwany dzień";
-"detail.timeline" = "Przebieg";
+"detail.timeline" = "Historia przesyłki";
 "detail.carrier" = "Przewoźnik";
 "detail.note" = "Notatka";
 
@@ -143,7 +143,7 @@
 "q.welcome.sub" = "Pakuno pokazuje, co przyjdzie dziś, co musisz odebrać i gdzie nadal czekają pieniądze za zwrot.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS i inni: przewoźnik jest rozpoznawany";
 "q.welcome.b2" = "Kod odbioru dużymi literami do okazania";
-"q.welcome.b3" = "Bez konta, bez reklam";
+"q.welcome.b3" = "Do 5 aktywnych paczek za darmo, bez konta i reklam";
 "q.focus.title" = "Co jest dla ciebie najważniejsze?";
 "q.focus.incoming" = "Wiedzieć, kiedy przyjdzie";
 "q.focus.pickup" = "Nie zapomnieć o odbiorze";
@@ -193,3 +193,10 @@
 "plus.shipment.sub" = "Zeskanuj etykietę lub wklej numer";
 "plus.return" = "Dodaj zwrot";
 "plus.return.sub" = "Pilnuj terminu i kwoty";
+"status.attempted" = "Próba doręczenia";
+"status.delayed" = "Opóźniona";
+"detail.markReceived" = "Oznacz jako odebraną";
+"detail.expected.today" = "Oczekiwana dziś";
+"detail.expected.unknown" = "Termin nieznany";
+"detail.source.carrier" = "Według %@ · sprawdzono %@";
+"detail.source.user" = "Wpisane przez ciebie · %@";

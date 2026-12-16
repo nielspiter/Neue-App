@@ -62,7 +62,7 @@
 "detail.setStatus" = "Stand eintragen";
 "detail.expected" = "Erwartet am";
 "detail.addExpected" = "Erwarteten Tag eintragen";
-"detail.timeline" = "Verlauf";
+"detail.timeline" = "Sendungsverlauf";
 "detail.carrier" = "Paketdienst";
 "detail.note" = "Notiz";
 
@@ -143,7 +143,7 @@
 "q.welcome.sub" = "Pakuno zeigt, was heute kommt, was du abholen musst und wo noch Geld aus einer Rücksendung aussteht.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS und mehr: der Dienst wird erkannt";
 "q.welcome.b2" = "Abholcode groß zum Vorzeigen";
-"q.welcome.b3" = "Kein Konto, keine Werbung";
+"q.welcome.b3" = "Bis zu 5 aktive Pakete gratis, ohne Konto, ohne Werbung";
 "q.focus.title" = "Was ist dir am wichtigsten?";
 "q.focus.incoming" = "Wissen, wann es kommt";
 "q.focus.pickup" = "Abholen nicht vergessen";
@@ -193,3 +193,10 @@
 "plus.shipment.sub" = "Etikett scannen oder Nummer einfügen";
 "plus.return" = "Rücksendung eintragen";
 "plus.return.sub" = "Frist und Betrag merken";
+"status.attempted" = "Zustellversuch";
+"status.delayed" = "Verzögert";
+"detail.markReceived" = "Als erhalten markieren";
+"detail.expected.today" = "Heute erwartet";
+"detail.expected.unknown" = "Termin unbekannt";
+"detail.source.carrier" = "Laut %@ · abgerufen %@";
+"detail.source.user" = "Von dir eingetragen · %@";

@@ -100,6 +100,9 @@ final class LedgerTests: XCTestCase {
         XCTAssertEqual(Ledger.group(of: s), .pickup)
         s.record(.problem)
         XCTAssertEqual(Ledger.group(of: s), .problem)
+        s.pickupCode = ""
+        s.record(.attempted)
+        XCTAssertEqual(Ledger.group(of: s), .problem)
     }
 }
 

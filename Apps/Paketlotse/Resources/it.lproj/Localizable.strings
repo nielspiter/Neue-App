@@ -62,7 +62,7 @@
 "detail.setStatus" = "Indica lo stato";
 "detail.expected" = "Prevista il";
 "detail.addExpected" = "Indica il giorno previsto";
-"detail.timeline" = "Cronologia";
+"detail.timeline" = "Cronologia della spedizione";
 "detail.carrier" = "Corriere";
 "detail.note" = "Nota";
 
@@ -143,7 +143,7 @@
 "q.welcome.sub" = "Pakuno ti mostra cosa arriva oggi, cosa devi ritirare e dove mancano ancora i soldi di un reso.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS e altri: il corriere viene riconosciuto";
 "q.welcome.b2" = "Codice di ritiro in grande da mostrare";
-"q.welcome.b3" = "Nessun account, nessuna pubblicità";
+"q.welcome.b3" = "Fino a 5 pacchi attivi gratis, senza account né pubblicità";
 "q.focus.title" = "Cosa ti sta più a cuore?";
 "q.focus.incoming" = "Sapere quando arriva";
 "q.focus.pickup" = "Non dimenticare il ritiro";
@@ -193,3 +193,10 @@
 "plus.shipment.sub" = "Scansiona l’etichetta o incolla il numero";
 "plus.return" = "Aggiungi reso";
 "plus.return.sub" = "Ricorda scadenza e importo";
+"status.attempted" = "Tentativo di consegna";
+"status.delayed" = "In ritardo";
+"detail.markReceived" = "Segna come ricevuto";
+"detail.expected.today" = "Previsto oggi";
+"detail.expected.unknown" = "Data sconosciuta";
+"detail.source.carrier" = "Secondo %@ · controllato %@";
+"detail.source.user" = "Inserito da te · %@";

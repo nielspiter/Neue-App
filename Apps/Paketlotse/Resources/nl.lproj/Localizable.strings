@@ -62,7 +62,7 @@
 "detail.setStatus" = "Status invullen";
 "detail.expected" = "Verwacht op";
 "detail.addExpected" = "Verwachte dag invullen";
-"detail.timeline" = "Verloop";
+"detail.timeline" = "Verzendgeschiedenis";
 "detail.carrier" = "Vervoerder";
 "detail.note" = "Notitie";
 
@@ -143,7 +143,7 @@
 "q.welcome.sub" = "Pakuno laat zien wat er vandaag komt, wat je moet ophalen en waar nog geld van een retour openstaat.";
 "q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS en meer: de vervoerder wordt herkend";
 "q.welcome.b2" = "Afhaalcode groot om te laten zien";
-"q.welcome.b3" = "Geen account, geen reclame";
+"q.welcome.b3" = "Tot 5 actieve pakketten gratis, geen account, geen reclame";
 "q.focus.title" = "Wat vind je het belangrijkst?";
 "q.focus.incoming" = "Weten wanneer het komt";
 "q.focus.pickup" = "Ophalen niet vergeten";
@@ -193,3 +193,10 @@
 "plus.shipment.sub" = "Label scannen of nummer plakken";
 "plus.return" = "Retour toevoegen";
 "plus.return.sub" = "Termijn en bedrag bijhouden";
+"status.attempted" = "Bezorgpoging";
+"status.delayed" = "Vertraagd";
+"detail.markReceived" = "Markeren als ontvangen";
+"detail.expected.today" = "Vandaag verwacht";
+"detail.expected.unknown" = "Datum onbekend";
+"detail.source.carrier" = "Volgens %@ · opgevraagd %@";
+"detail.source.user" = "Door jou ingevoerd · %@";
