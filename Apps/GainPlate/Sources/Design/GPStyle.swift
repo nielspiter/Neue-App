@@ -220,13 +220,22 @@ private struct GPCardModifier: ViewModifier {
 private struct GPChoiceModifier: ViewModifier {
     let on: Bool
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> AnyView {
         let shape = RoundedRectangle(cornerRadius: GPRadius.control, style: .continuous)
+        // GP-0361 (Design-Prüfung 16.12.): In „Kreide und Kobalt“ ist die Wahl hell-kobalt mit kobaltblauer Schrift und
+        // feiner Kante statt schwarz gefüllt (eine Akzentfarbe, keine schweren dunklen Flächen).
+        if Recipe.chalkCobaltActive() {
+            let cobalt: Color = SurfaceStyle.current.accentTint.color
+            return AnyView(content
+                .foregroundStyle(on ? cobalt : Color.primary)
+                .background(on ? cobalt.opacity(0.12) : Color(uiColor: .tertiarySystemFill), in: shape)
+                .overlay(shape.strokeBorder(on ? cobalt : Color.clear, lineWidth: 1.5)))
+        }
         let fill: Color = on ? Color.primary : Color(uiColor: .tertiarySystemFill)
         let text: Color = on ? Color(uiColor: .systemBackground) : Color.primary
-        return content
+        return AnyView(content
             .foregroundStyle(text)
-            .background(fill, in: shape)
+            .background(fill, in: shape))
     }
 }
 
