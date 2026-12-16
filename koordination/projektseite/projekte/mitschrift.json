@@ -16,12 +16,12 @@
  },
  "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Mitschrift (Wortlaut)“), Konto 2 gleicher Zweig claude/mitschrift-leitbild",
  "ampel": "gruen",
- "fortschritt": 65,
- "stand": "Neues helles Design eingebaut, Suche und Profil nach gemeinsamer Wahl verbessert, neues App-Symbol (Tintentropfen). Astra prüft die Endfassung samt neuer Farbe; Prüflauf läuft. Danach Testversion. Name „Fonotinta“: Markenprüfung offen.",
+ "fortschritt": 70,
+ "stand": "Alle 7 Bildschirme im hellen Design (Platz 1, mit Astra abgestimmt) gebaut; Prüflauf grün. Testversion wartet nur auf den App-Eintrag bei Apple.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Alle Bildschirme des Solls gebaut, übersetzt und vom Compiler geprüft.",
- "naechstes": "App auf das neue Design umbauen (Farbe, Schrift, Bildschirme) und einmal prüfen lassen; Astra-Ergebnis zu Design und Logo einarbeiten.",
- "niels_muss": "App-Eintrag bei Apple anlegen (3 Minuten, Anleitung in der Frage), dann kommt die Testversion auf Ihr iPhone.",
+ "naechstes": "App-Store-Texte und Bildschirmfotos in 8 Sprachen; Name „Fonotinta“ nach Markenprüfung einsetzen; TestFlight sobald App-Eintrag da.",
+ "niels_muss": "App-Eintrag bei Apple anlegen (3 Minuten, Anleitung in der Frage) – sonst kommt die Testversion nicht auf Ihr iPhone.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -545,6 +545,14 @@
    "datum": "2026-12-15",
    "repo_pfad": "Apps/Wortlaut/marke/logo/fonotinta-entwuerfe.png",
    "zweig": "claude/mitschrift-leitbild"
+  },
+  {
+   "titel": "Prüflauf grün – alle Bildschirme v10",
+   "art": "Test",
+   "version": "1.0 (1)",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49786094338",
+   "beschreibung": "Bau und Tests ohne Fehler"
   }
  ],
  "festlegungen": [
@@ -597,6 +605,10 @@
   {
    "datum": "2026-12-16",
    "text": "Konto 1 ist wieder Besitzer (Auftrag 16.12. 11:00); TestFlight erneut gestartet."
+  },
+  {
+   "datum": "2026-12-16",
+   "text": "Aufnahme, Abschrift, Ordner im neuen Design; Prüflauf grün; TestFlight scheitert weiter am fehlenden App-Eintrag."
   }
  ],
  "links": [
