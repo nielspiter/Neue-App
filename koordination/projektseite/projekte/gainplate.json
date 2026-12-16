@@ -309,6 +309,16 @@
    "ergebnis": "GP-0360 in Testversion 194 auf TestFlight (Foto-Knopf Kobalt, Fortschritt-Diagramm beschriftet, Datum einzeilig)",
    "stunden": 4,
    "stunden_ist": 2.5
+  },
+  {
+   "nr": 24,
+   "phase": "Design",
+   "titel": "Auswahl-Felder hell-kobalt statt schwarz (GP-0361)",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "App-Tests 2.743 grün (CI 49868292091; Kern-Tests in der Warteschlange abgebrochen, unverändert)",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
   }
  ],
  "ergebnisse": [
@@ -410,7 +420,7 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-16T18:00:00Z",
+ "aktualisiert": "2026-12-16T18:45:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)",
  "besitzer": "Konto 1"
 }
