@@ -13,13 +13,13 @@
   "folge": "2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers.",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 2 (Chat „1 App-Programmierung › Fangbuch (Teil 5)“, bis Mi 16.12. 9:00 Wien), Zweig claude/fangbuch-leitbild",
+ "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Fangbuch“, session_01MbRKuEQvTYeu64jSYm19Wt) ab 16.12. 11:00 Wien",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "Testversion 4 ist auf TestFlight: Name Finmetra, helles Aussehen „Messbrett“ und Feinschliff nach beiden Prüfern (Längenbalken, Tageslinie, größere Texte, „Messwert eintragen“). Prüflauf grün.",
- "stand_datum": "2026-12-15",
+ "stand": "Testversion 5 auf TestFlight (Gewässer-Seite, Fang-Knopf frei); Fotos geprüft. Design nach Design-Standard (hell, Petrol, Messbrett) erledigt.",
+ "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
- "naechstes": "Prüflauf abwarten, dann neue Fotos; danach Testversion 5 mit Gewässer-Seite und Knopf-Korrektur.",
+ "naechstes": "Ehrliche Bezahlseite (faire Obergrenze statt „unbegrenzt“), Store-Texte auf Finmetra, Store-Bilder je Sprache, Messlatte-Prüfung.",
  "niels_muss": "Nichts. Wenn Sie mögen: Grunddesign und Bildschirme auf der neuen Entwurfsseite wählen; Testversion in TestFlight ansehen.",
  "meilensteine": [
   {
@@ -597,6 +597,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-16",
+   "text": "Konto 1 übernimmt als Besitzer; Fotos von Testversion 5 geprüft (Knopf frei, Gewässer-Satz neu)."
+  },
+  {
    "datum": "2026-12-15",
    "text": "Neue Bildschirmfotos angesehen: Feinschliff wirkt. Ein alter Fehler (runder Fang-Knopf verdeckte „Fang eintragen“ auf Heute) behoben, Prüflauf 49479258146."
   },
@@ -655,5 +659,6 @@
   "verlauf": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VERLAUF.md"
  },
  "aktualisiert": "2026-12-15 07:30 Wien",
- "von": "Konto 2 · Fangbuch (Teil 4)"
+ "von": "Konto 2 · Fangbuch (Teil 4)",
+ "besitzer": "Konto 1 (Chat „1 App-Programmierung › Fangbuch“, session_01MbRKuEQvTYeu64jSYm19Wt) ab 16.12. 11:00 Wien"
 }
