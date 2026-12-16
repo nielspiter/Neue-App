@@ -34,8 +34,8 @@ Begründung, im Code geprüft:
 - Käufe laufen über StoreKit/Apple; Apple zählt das nicht als Datenerfassung durch die App.
 - Teilen eines Verses oder der Notizen nur über das Teilen-Menü von iOS, ausgelöst vom Nutzer (keine Übertragung an uns).
 - Erinnerungen: lokale Mitteilungen auf dem Gerät.
-Datenschutz-URL: https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html (bisher nur Deutsch; Englisch ergänzen, bevor
-außerhalb DACH eingereicht wird). Alterseinstufung: 4+ (keine anstößigen Inhalte, keine offenen Nutzerinhalte für andere).
+Datenschutz-URL: https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html (Deutsch) und …/privacy-en.html (Englisch, für alle übrigen Länder;
+Links gegenseitig). Alterseinstufung: 4+ (keine anstößigen Inhalte, keine offenen Nutzerinhalte für andere).
 
 ## DE · Deutsch (Deutschland, Österreich, Schweiz)
 
