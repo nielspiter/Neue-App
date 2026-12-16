@@ -70,7 +70,8 @@
     </ram:IncludedSupplyChainTradeLineItem>
     <ram:ApplicableHeaderTradeAgreement>
       <ram:BuyerReference>Auftrag 77</ram:BuyerReference>
-      <ram:SellerTradeParty><ram:ID>143/123/45678</ram:ID>
+      <ram:SellerTradeParty>
+        <ram:ID>143/123/45678</ram:ID>
         <ram:Name>Malerbetrieb Kraus</ram:Name>
         <ram:DefinedTradeContact>
           <ram:PersonName>Jonas Kraus</ram:PersonName>
