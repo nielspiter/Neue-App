@@ -119,26 +119,27 @@ struct ProposalContent: View {
         }
     }
 
-    /// Farbkarte: fünf (oder so viele wie geliefert) benannte Streifen.
+    /// Farbkarte: fünf (oder so viele wie geliefert) benannte Farbkreise.
     private var colourCard: some View {
         VStack(alignment: .leading, spacing: 6) {
             SectionLabel(T("result.palette"))
-            HStack(alignment: .top, spacing: 0) {
+            HStack(alignment: .top, spacing: 8) {
                 ForEach(proposal.palette, id: \.self) { swatch in
-                    VStack(alignment: .leading, spacing: 4) {
-                        swatch.color.frame(height: 54)
+                    VStack(alignment: .center, spacing: 4) {
+                        Circle().fill(swatch.color).frame(width: 44, height: 44)
+                            .overlay(Circle().strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
                         Text(swatch.name)
                             .font(Grundriss.label)
                             .foregroundStyle(Grundriss.ink)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.trailing, 2)
+                            .multilineTextAlignment(.center)
                         Text(swatch.code)
                             .font(Grundriss.label)
                             .foregroundStyle(Grundriss.mute)
                             .textSelection(.enabled)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .center)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(swatch.name), \(swatch.code): \(swatch.use)")
                 }

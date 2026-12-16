@@ -81,9 +81,10 @@ extension View {
 
     /// Karte: hellgraue Fläche, Radius 20, feine Linie (oder Akzentrand für das Wichtigste).
     func grundrissBox(accented: Bool = false) -> some View {
-        background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(accented ? Grundriss.tint : Grundriss.card))
+        background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(accented ? Grundriss.bg : Grundriss.card))
             .overlay(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous)
-                .strokeBorder(accented ? Color.clear : Grundriss.line, lineWidth: Grundriss.hairline))
+                .strokeBorder(accented ? Grundriss.accent.opacity(0.35) : Grundriss.line, lineWidth: Grundriss.hairline))
+            .shadow(color: .black.opacity(accented ? 0.05 : 0), radius: 8, y: 4)
             .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
     }
 }
