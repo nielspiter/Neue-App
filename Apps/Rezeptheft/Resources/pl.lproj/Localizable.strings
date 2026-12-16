@@ -23,6 +23,16 @@
 "unit.piece" = "szt.";
 "unit.handful" = "garść";
 "unit.jar" = "słoik";
+"unit.cup.pl" = "szklanki";
+"unit.pinch.pl" = "szczypty";
+"unit.clove.pl" = "ząbki";
+"unit.can.pl" = "puszki";
+"unit.bunch.pl" = "pęczki";
+"unit.pack.pl" = "opak.";
+"unit.slice.pl" = "plastry";
+"unit.piece.pl" = "szt.";
+"unit.handful.pl" = "garście";
+"unit.jar.pl" = "słoiki";
 
 /* Działy w supermarkecie */
 "aisle.produce" = "Owoce i warzywa";

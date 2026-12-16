@@ -344,7 +344,7 @@ struct OriginBranch: View {
 
     private func label(_ part: ShoppingPart) -> String {
         guard let q = part.quantity, q > 0 else { return part.recipe }
-        let amount = [Quantity.format(q), unit?.label].compactMap { $0 }.joined(separator: " ")
+        let amount = [Quantity.format(q), unit?.label(for: q)].compactMap { $0 }.joined(separator: " ")
         return amount + " · " + part.recipe
     }
 }

@@ -23,6 +23,16 @@
 "unit.piece" = "Stück";
 "unit.handful" = "Handvoll";
 "unit.jar" = "Glas";
+"unit.cup.pl" = "Tassen";
+"unit.pinch.pl" = "Prisen";
+"unit.clove.pl" = "Zehen";
+"unit.can.pl" = "Dosen";
+"unit.bunch.pl" = "Bund";
+"unit.pack.pl" = "Pck.";
+"unit.slice.pl" = "Scheiben";
+"unit.piece.pl" = "Stück";
+"unit.handful.pl" = "Handvoll";
+"unit.jar.pl" = "Gläser";
 
 /* Gänge im Supermarkt */
 "aisle.produce" = "Obst & Gemüse";

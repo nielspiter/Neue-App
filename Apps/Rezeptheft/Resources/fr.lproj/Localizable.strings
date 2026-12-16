@@ -23,6 +23,16 @@
 "unit.piece" = "pièce";
 "unit.handful" = "poignée";
 "unit.jar" = "bocal";
+"unit.cup.pl" = "tasses";
+"unit.pinch.pl" = "pincées";
+"unit.clove.pl" = "gousses";
+"unit.can.pl" = "boîtes";
+"unit.bunch.pl" = "bottes";
+"unit.pack.pl" = "sachets";
+"unit.slice.pl" = "tranches";
+"unit.piece.pl" = "pièces";
+"unit.handful.pl" = "poignées";
+"unit.jar.pl" = "bocaux";
 
 /* Rayons du supermarché */
 "aisle.produce" = "Fruits & légumes";

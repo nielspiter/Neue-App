@@ -442,3 +442,12 @@ final class ReviewQuestionTests: XCTestCase {
         XCTAssertEqual(q?.options.isEmpty, true)
     }
 }
+
+final class UnitPluralTests: XCTestCase {
+    func testCountUnitsUsePluralAboveOne() {
+        XCTAssertEqual(MeasureUnit.cup.label(for: 1), MeasureUnit.cup.label)
+        XCTAssertNotEqual(MeasureUnit.cup.label(for: 2), MeasureUnit.cup.label)
+        XCTAssertEqual(MeasureUnit.g.label(for: 500), MeasureUnit.g.label)
+        XCTAssertEqual(MeasureUnit.clove.label(for: nil), MeasureUnit.clove.label)
+    }
+}

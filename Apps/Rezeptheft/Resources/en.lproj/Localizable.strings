@@ -23,6 +23,16 @@
 "unit.piece" = "piece";
 "unit.handful" = "handful";
 "unit.jar" = "jar";
+"unit.cup.pl" = "cups";
+"unit.pinch.pl" = "pinches";
+"unit.clove.pl" = "cloves";
+"unit.can.pl" = "cans";
+"unit.bunch.pl" = "bunches";
+"unit.pack.pl" = "packs";
+"unit.slice.pl" = "slices";
+"unit.piece.pl" = "pieces";
+"unit.handful.pl" = "handfuls";
+"unit.jar.pl" = "jars";
 
 /* Supermarket aisles */
 "aisle.produce" = "Fruit & veg";

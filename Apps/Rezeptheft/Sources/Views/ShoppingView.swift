@@ -96,7 +96,7 @@ struct ShoppingView: View {
     /// Menge mit Einheit, z. B. „1,2 kg“; ohne Menge leer.
     private static func amountText(_ line: ShoppingLine) -> String {
         guard let q = line.quantity else { return "" }
-        let parts: [String?] = [Quantity.format(q), line.unit?.label]
+        let parts: [String?] = [Quantity.format(q), line.unit?.label(for: q)]
         return parts.compactMap { $0 }.joined(separator: " ")
     }
 

@@ -178,7 +178,7 @@ struct ReviewRecipeView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 if let q = line.quantity {
-                    Text([Quantity.format(q), line.unit?.label].compactMap { $0 }.joined(separator: " "))
+                    Text([Quantity.format(q), line.unit?.label(for: q)].compactMap { $0 }.joined(separator: " "))
                         .font(Typo.bodyBold().monospacedDigit())
                         .frame(width: 78, alignment: .leading)
                 }
@@ -389,7 +389,7 @@ struct ReviewRecipeView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(width: 52, alignment: .leading)
-            Text(line.quantity == nil ? "" : (line.unit?.label ?? ""))
+            Text(line.quantity == nil ? "" : (line.unit?.label(for: line.quantity) ?? ""))
                 .font(Typo.body())
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

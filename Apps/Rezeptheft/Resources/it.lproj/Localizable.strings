@@ -23,6 +23,16 @@
 "unit.piece" = "pezzo";
 "unit.handful" = "manciata";
 "unit.jar" = "barattolo";
+"unit.cup.pl" = "tazze";
+"unit.pinch.pl" = "pizzichi";
+"unit.clove.pl" = "spicchi";
+"unit.can.pl" = "lattine";
+"unit.bunch.pl" = "mazzetti";
+"unit.pack.pl" = "bustine";
+"unit.slice.pl" = "fette";
+"unit.piece.pl" = "pezzi";
+"unit.handful.pl" = "manciate";
+"unit.jar.pl" = "barattoli";
 
 /* Reparti del supermercato */
 "aisle.produce" = "Frutta e verdura";

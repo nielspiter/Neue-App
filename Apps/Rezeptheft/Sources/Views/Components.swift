@@ -72,7 +72,7 @@ enum IngredientFormat {
 
     static func amount(_ line: IngredientLine) -> String {
         guard let q = line.quantity else { return "" }
-        return [Quantity.format(q), line.unit?.label].compactMap { $0 }.joined(separator: " ")
+        return [Quantity.format(q), line.unit?.label(for: q)].compactMap { $0 }.joined(separator: " ")
     }
 
     static func name(_ line: IngredientLine) -> String {

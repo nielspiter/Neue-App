@@ -23,6 +23,16 @@
 "unit.piece" = "stuk";
 "unit.handful" = "handje";
 "unit.jar" = "pot";
+"unit.cup.pl" = "kopjes";
+"unit.pinch.pl" = "snufjes";
+"unit.clove.pl" = "teentjes";
+"unit.can.pl" = "blikken";
+"unit.bunch.pl" = "bossen";
+"unit.pack.pl" = "zakjes";
+"unit.slice.pl" = "plakken";
+"unit.piece.pl" = "stuks";
+"unit.handful.pl" = "handjes";
+"unit.jar.pl" = "potten";
 
 /* Afdelingen in de supermarkt */
 "aisle.produce" = "Groente & fruit";

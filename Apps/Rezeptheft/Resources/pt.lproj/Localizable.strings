@@ -23,6 +23,16 @@
 "unit.piece" = "unid.";
 "unit.handful" = "mão-cheia";
 "unit.jar" = "frasco";
+"unit.cup.pl" = "chávenas";
+"unit.pinch.pl" = "pitadas";
+"unit.clove.pl" = "dentes";
+"unit.can.pl" = "latas";
+"unit.bunch.pl" = "molhos";
+"unit.pack.pl" = "pacotes";
+"unit.slice.pl" = "fatias";
+"unit.piece.pl" = "unid.";
+"unit.handful.pl" = "mãos-cheias";
+"unit.jar.pl" = "frascos";
 
 /* Secções do supermercado */
 "aisle.produce" = "Frutas e legumes";

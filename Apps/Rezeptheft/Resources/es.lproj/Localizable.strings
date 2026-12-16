@@ -23,6 +23,16 @@
 "unit.piece" = "ud.";
 "unit.handful" = "puñado";
 "unit.jar" = "tarro";
+"unit.cup.pl" = "tazas";
+"unit.pinch.pl" = "pizcas";
+"unit.clove.pl" = "dientes";
+"unit.can.pl" = "latas";
+"unit.bunch.pl" = "manojos";
+"unit.pack.pl" = "sobres";
+"unit.slice.pl" = "rebanadas";
+"unit.piece.pl" = "ud.";
+"unit.handful.pl" = "puñados";
+"unit.jar.pl" = "tarros";
 
 /* Pasillos del supermercado */
 "aisle.produce" = "Frutas y verduras";

@@ -39,6 +39,14 @@ enum MeasureUnit: String, Codable, CaseIterable, Sendable {
     /// Kurzform für die Anzeige (übersetzt).
     var label: String { T("unit.\(rawValue)") }
 
+    /// Kurzform passend zur Menge: Stück-Einheiten in der Mehrzahl ab mehr als 1 („2 Tassen“, „3 gousses“).
+    func label(for quantity: Double?) -> String {
+        guard let q = quantity, q > 1, kind == .count else { return label }
+        let key = "unit.\(rawValue).pl"
+        let plural = T(key)
+        return plural == key ? label : plural
+    }
+
     /// Einheiten aus mehreren Wörtern (längste zuerst), z. B. „c. à s.“, „colher de sopa“, „fl oz“.
     static let phrases: [(String, MeasureUnit)] = phraseList.sorted { $0.0.count > $1.0.count }
 
@@ -477,7 +485,7 @@ enum ShoppingMerger {
 
     static func formatted(_ line: ShoppingLine) -> String {
         guard let q = line.quantity else { return line.name }
-        return [Quantity.format(q), line.unit?.label, line.name].compactMap { $0 }.joined(separator: " ")
+        return [Quantity.format(q), line.unit?.label(for: q), line.name].compactMap { $0 }.joined(separator: " ")
     }
 }
 
