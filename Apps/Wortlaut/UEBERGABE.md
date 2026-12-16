@@ -1,6 +1,13 @@
 # Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~18:05 Wien
 
 ---
+## Konto 1 = Besitzer (16.12. ~12:50 Wien, Auftrag 11:00) – ZUERST LESEN
+- Aufnahme v4, Abschrift v2, Ordner v4 nach Hellzeile v10 gebaut (Commit 01eeefa5); Prüflauf grün: https://github.com/nielspiter/Neue-App/actions/runs/49786094338. Damit alle 7 Bildschirme auf Platz 1.
+- Abweichungen: Aufnahme ohne Sprecherspur (Recorder trennt keine Stimmen) → Pegel + „n Stellen markiert“; „…“-Menü für Verwerfen; Ordner umbenennen neu.
+- TestFlight 49784825109 erneut „Error Downloading App Information“ → App-Eintrag fehlt weiter (Frage mitschrift-appstore-eintrag).
+- Astra-Läufe (gegenlesen.yml) zuletzt rot; frage-design-wortlaut-4 noch offen.
+- Nächstes: App-Store-Texte/Bildschirmfotos in 8 Sprachen, Name Fonotinta (Markenprüfung) in App einsetzen, sobald freigegeben.
+
 ## Teil 3 (Wecker, 15.12. ~02:45 Wien) – Nachtrag, weil Teil 4 im Nutzungslimit ist (kein eigener Wecker)
 - Astra R3 + Logo R1 ausgewertet (`entwuerfe/abstimmung.md` unten): **Einigung für alle 7 Bildschirme**, **Suche jetzt v2** (statt v5); **Logo C „Tintentropfen“** gemeinsam.
 - **Erledigt 15.12. ~03:45:** Suche in der App auf v2 umgebaut (SearchView: Feld oben, „N Stellen in M Gesprächen“, Gruppen je Gespräch, Zeitspalte + Sprecher, ganze Zeile tippbar, Text 17 pt; neuer Schlüssel search.places in 8 Sprachen), Prüflauf gestartet.

@@ -2,6 +2,8 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 
+- 16.12. 12:50 · Konto 1 · Auftrag Steuerung 11:00: „Ihr seid ab sofort besitzer eurer App“ · Aufnahme/Abschrift/Ordner nach v10, Prüflauf grün; TestFlight wartet auf App-Eintrag.
+
 - 15.12. 07:40 · Konto 2 (Teil 3, Wecker) · Stündlicher Wecker · Ich-Bildschirm nach Astra verbessert (Vertrauenssatz, Löschen abgesetzt und rot), Astra-Runde 4 zur Farbe „Kopiertinte“ eingereiht; Prüflauf gestartet.
 - 15.12. 04:45 · Konto 2 (Teil 3, Wecker) · Stündlicher Wecker · Prüflauf Suche grün; gemeinsames Logo „Tintentropfen“ mit Astras Verbesserungen als App-Symbol übernommen.
 - 15.12. 03:45 · Konto 2 (Teil 3, Wecker) · Stündlicher Wecker · Suche in der App nach der gemeinsamen Wahl (Variante 2, Fundstellen mit Zeitspalte) umgebaut, Prüflauf gestartet.
