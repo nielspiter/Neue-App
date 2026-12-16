@@ -538,6 +538,8 @@ Data: The catch log is stored only on the device. For the analysis, after consen
 
 Subscriptions (auto-renewable, one group, two products, no weekly plan, no consumables): fangbuch.premium.yearly, [PRICE AS SET IN APP STORE CONNECT] per year with a 7-day free trial for new subscribers; fangbuch.premium.monthly, [PRICE AS SET IN APP STORE CONNECT] per month, no trial. The paywall shows price, period, trial length, date of first charge, restore purchases, terms of use and privacy policy. Restore and manage/cancel are also under "Me".
 
+Fair-use limit (stated on the paywall and in the description): with a subscription up to 25 photo identifications per day and 150 per month; during the free trial up to 10 per day and 30 in total. Logging a catch without a photo and the rule check work without any limit and offline. When the limit is reached, the camera does not open; a short notice explains when it resets and offers "Log without photo". The counter is kept only on the device.
+
 ### Deutsch
 
 Kein Konto und keine Anmeldung nötig. Es gibt kein Demo-Konto, weil es keine Konten gibt.
@@ -555,6 +557,8 @@ Was die KI tut: Sie schätzt Art, Länge und ungefähres Gewicht aus dem Foto. S
 Daten: Das Fangbuch wird nur auf dem Gerät gespeichert. Zur Auswertung gehen nach Zustimmung ein verkleinertes Foto ohne Orts- und Kameradaten sowie Sprache, Region, Zielfische und eine freiwillige Notiz über unseren Vermittler (Cloudflare Workers, speichert nichts) an OpenAI. Ohne Zustimmung wird nichts gesendet; die Zustimmung lässt sich unter „Ich“ zurücknehmen. Getrennt davon: Erlaubt der Nutzer den Standort „beim Benutzen“, sendet die App beim Speichern eines frischen Fangs einmal den ungefähren Ort (auf etwa 1 km gerundet) an Apple WeatherKit, um das Wetter einzutragen. An den KI-Dienst geht nie ein Standort, eine Karte gibt es nicht. Keine Werbung, kein Tracking, keine Analyse-Werkzeuge, keine Community und keine Inhalte, die andere Nutzer sehen.
 
 Abos (verlängern sich automatisch, eine Gruppe, zwei Produkte, kein Wochenabo, keine Verbrauchskäufe): fangbuch.premium.yearly, [PREIS WIE IN APP STORE CONNECT] pro Jahr mit 7 Tagen gratis für neue Abonnenten; fangbuch.premium.monthly, [PREIS WIE IN APP STORE CONNECT] pro Monat, ohne Gratiszeit. Die Bezahlseite zeigt Preis, Zeitraum, Länge der Gratiszeit, Tag der ersten Abbuchung, „Käufe wiederherstellen“, Nutzungsbedingungen und Datenschutz. Wiederherstellen und Abo verwalten oder kündigen stehen auch unter „Ich“.
+
+Faire Obergrenze (steht auf der Bezahlseite und in der Beschreibung): mit Abo bis zu 25 Foto-Bestimmungen am Tag und 150 im Monat; in der Gratiszeit bis zu 10 am Tag und 30 insgesamt. Fang ohne Foto eintragen und die Regel-Ampel gehen ohne Grenze und ohne Netz. Ist die Grenze erreicht, öffnet sich keine Kamera; ein kurzer Hinweis sagt, wann es weitergeht, und bietet „Ohne Foto eintragen“. Der Zähler liegt nur auf dem Gerät.
 
 ### Vor dem Einfügen prüfen
 - Preise in eckigen Klammern durch die Beträge aus App Store Connect ersetzen.
